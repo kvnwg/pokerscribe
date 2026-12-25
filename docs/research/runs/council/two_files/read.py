@@ -93,10 +93,22 @@ def danger(x):
     return (x[0] + 2 * x[1]) / SAFE + max(0.0, x[2]) / 5
 
 
+def known(word):
+    """What was measured before: by its names, the figure and its error."""
+    lines = [x.split() for x in (HERE / "known.txt").read_text().splitlines() if x and x[0] != "#"]
+    return {tuple(x[1:-2]): (float(x[-2]), float(x[-1])) for x in lines if x[0] == word}
+
+
+def pooled(a, b):
+    """Two measurements of the same thing, each by its weight."""
+    v, w = 1 / a[1] ** 2, 1 / b[1] ** 2
+    return (a[0] * v + b[0] * w) / (v + w), (v + w) ** -0.5
+
+
 def struck(folder, form, name="base"):
-    """The worst attacker at five open councils of a form, on top of a second file or (`base`) without one: what it wins more a hand than from five strong files on the same
-    deals, the error, what it is booked more, its error, and who. None if nobody has struck."""
-    odds, out = Path(folder, "strikes", f"odds-{name}.txt"), []
+    """By attacker, at five open councils of a form, on top of a second file or (`base`) without one: what it wins more a hand than from five strong files on the same deals,
+    the error, what it is booked more, its error. Empty if nobody has struck. Without a second file what was measured before counts too."""
+    odds, out = Path(folder, "strikes", f"odds-{name}.txt"), {}
     told = P.councils(odds) if odds.exists() else {}
     for who in ("trap6", "off6"):
         rows, books = {}, []
@@ -110,9 +122,10 @@ def struck(folder, form, name="base"):
             (m, e), (n, f) = booked(path.with_suffix(".books")), booked(strong.with_suffix(".books"))
             books.append((m - n, is_open, math.hypot(e, f)))
         if rows:
-            all_open = sum(o for _, o, _ in books)
-            out.append((*P.gain([rows]), sum(m for m, _, _ in books) / all_open, sum(e * e for *_, e in books) ** 0.5 / all_open, who))
-    return max(out, key=danger) if out else None
+            all_open, x = sum(o for _, o, _ in books), P.gain([rows])
+            before = known("strike").get((form, who)) if name == "base" else None
+            out[who] = (*(pooled(x, before) if before else x), sum(m for m, _, _ in books) / all_open, sum(e * e for *_, e in books) ** 0.5 / all_open)
+    return out
 
 
 NOTHING = (0.0, 0.0, 0.0, 0.0)
@@ -130,7 +143,7 @@ class Account:
         get = lambda n, key: np.array([[float(r[key]) for r in tables[n][s][:hands]] for s in some])
         self.booked, won = {n: get(n, "booked") for n in names}, {n: get(n, "won") for n in names}
         gave = {n: (won["trap6"] - won[n]).mean(1) for n in names}
-        self.cost = {n: (g.mean(), g.std(ddof=1) / len(g) ** 0.5) for n, g in gave.items()}
+        self.cost = {n: known("pays").get((n,)) or (g.mean(), g.std(ddof=1) / len(g) ** 0.5) for n, g in gave.items()}
         self.hands, self.sessions, self.step, self.size, self.shares = hands, len(some), step, int(round(most / step)) + 1, {}
         self.worst = PLANNER.PUSH[0]
         # From an account to the next one, by payer, once a hand is booked. More rows than accounts, for what a strike books on top.
@@ -178,6 +191,10 @@ class Account:
             value = best
         return 100 * value[int(round(credit / self.step))] / hands
 
+    def middle(self, whole, small, strike, second, credit):
+        """The best plan at P and c with full freedom, by the figures as they are."""
+        return self.free([(whole, small, strike[0], second[0], strike[2], second[2], 0, 0)], credit)[0]
+
     def bound(self, whole, small, strike, second, credit, line=None):
         """The upper 95% bound of the best plan at P and c, whatever payer and whatever use of the account, also with full freedom. With `line` it stops as soon as it is above."""
         top = self.fixed(whole, small, strike, second, credit)
@@ -197,39 +214,48 @@ class Account:
         return middle + ((top - middle) ** 2 + sum(max(0.0, x - middle) ** 2 for x in books)) ** 0.5
 
 
-def lowest(some, line, bounds):
-    """The first of a rising row of prices whose bound isn't above `line` (it falls with the price), with its bound, or None."""
+CENTS = [k / 100 for k in range(1, 61)]
+
+
+def lowest(some, holds):
+    """The first of a rising row of prices that holds (a higher one always does too), or None."""
     low, high, found = 0, len(some) - 1, None
     while low <= high:
         at = (low + high) // 2
-        x = bounds(some[at])
-        if x <= line:
-            found, high = (some[at], x), at - 1
+        if holds(some[at]):
+            found, high = some[at], at - 1
         else:
             low = at + 1
     return found
 
 
-CENTS = [k / 100 for k in range(1, 61)]
+def plans(account, form, whole, small, strikes, second):
+    """By attacker at the open council, the best plan of a whole session: its middle and its upper bound."""
+    at = whole, small
+    return {who: (account.middle(*at, x, second, CREDIT[form]), account.bound(*at, x, second, CREDIT[form])) for who, x in strikes.items()}
 
 
-def pair(account, form, strike, second, line):
-    """The lowest pair (P, c) whose bound isn't above `line`: first the lowest P in cents for which any c up to it holds, then the lowest c in cents. (P, c, bound) or None.
-    Without a second file c is NEVER."""
-    bound = lambda P, c: account.bound(P, c, strike, second or NOTHING, CREDIT[form], line)
-    got = lowest(CENTS, line, lambda P: bound(P, P if second else NEVER))
-    if not got or not second:
-        return got and (got[0], NEVER, got[1])
-    return got[0], *lowest([c for c in CENTS if c <= got[0]], line, lambda c: bound(got[0], c))
+def as_safe(by, lines):
+    """No attacker's best plan is worth more than the best one of all attackers against today's bot (`lines`). And at the upper bound none is above the same attacker's there: off6
+    has struck in few sessions, so his bound is wide on both sides."""
+    return all(m <= max(x for x, _ in lines.values()) and top <= lines[who][1] for who, (m, top) in by.items())
+
+
+def pair(account, form, strikes, second, lines):
+    """The lowest pair (P, c) that is as safe as `lines`: first the lowest P in cents for which any c up to it holds, then the lowest c in cents. Without a second file c is
+    NEVER. None: no price will do."""
+    its, most = second or NOTHING, max(x for x, _ in lines.values())
+    holds = lambda P, c: all(account.middle(P, c, x, its, CREDIT[form]) <= most and account.bound(P, c, x, its, CREDIT[form], lines[who][1]) <= lines[who][1] for who, x in strikes.items())
+    whole = lowest(CENTS, lambda P: holds(P, P if second else NEVER))
+    return whole and (whole, lowest([c for c in CENTS if c <= whole], lambda c: holds(whole, c)) if second else NEVER)
 
 
 def on_top(folder, form, name, seen, own=None):
-    """What an open hand of a form on top of a second file gives the attacker: struck in the folder `own`, or the open council's strike and the plain file's, added up."""
-    strike = own and struck(own, form, name)
-    if strike:
-        return strike, "measured"
-    a, b, c, d, w = struck(folder, form)
-    return (a + seen[0], math.hypot(b, seen[1]), c + seen[2], math.hypot(d, seen[3]), w), "the open council's strike and the plain file's, added up"
+    """What an open hand of a form on top of a second file gives each attacker: struck in the folder `own`, or the open council's strike and the plain file's, added up."""
+    strikes = own and struck(own, form, name)
+    if strikes:
+        return strikes, "measured"
+    return {w: (a + seen[w][0], math.hypot(b, seen[w][1]), c + seen[w][2], math.hypot(d, seen[w][3])) for w, (a, b, c, d) in struck(folder, form).items()}, "the open council's strike and the plain file's, added up"
 
 
 def tell(x):
@@ -242,21 +268,30 @@ def worst(folder, name):
     return seen, who
 
 
+def told(strikes):
+    return "; ".join(f"{who} {tell(x)}" for who, x in strikes.items())
+
+
+def values(by):
+    return ", ".join(f"{who} {m:+.1f} ({top:+.1f})" for who, (m, top) in by.items())
+
+
 def priced(job):
     """The lines of one form, with a second file or (`base`) without one."""
-    folder, form, name, line, own = job
-    account = Account(folder)
+    folder, form, name, lines, own = job
+    account, second = Account(folder), None
     if name == "base":
-        strike, second, out = struck(folder, form), None, []
-        out.append(f"# {form} without a second file, open: {strike[4]} {tell(strike)}")
+        strikes, how = struck(folder, form), "measured"
     else:
         seen, who = worst(folder, name)
         second = seen[who]
-        strike, how = on_top(folder, form, name, second, own)
-        out = [f"# {form}:{name}, an open hand: {strike[4]} {tell(strike)} ({how})"]
-    got = pair(account, form, strike, second, line)
-    head = f"{name} {form} "
-    return out + [head + ("none none" if not got else f"{'-' if second is None else format(got[1], '.2f')} {got[0]:.2f} {got[2]:+.1f}")]
+        strikes, how = on_top(folder, form, name, seen, own)
+    got, head = pair(account, form, strikes, second, lines), f"{name} {form} "
+    out = [f"# {form}:{name}, an open hand: {told(strikes)} ({how})"]
+    if not got:
+        return out + [head + "none none"]
+    by = plans(account, form, *got, strikes, second or NOTHING)
+    return out + [f"#   the best plan: {values(by)}", head + f"{'-' if second is None else format(got[1], '.2f')} {got[0]:.2f} {by['trap6'][1]:+.1f}"]
 
 
 def many(f, jobs):
@@ -268,16 +303,22 @@ def many(f, jobs):
         return pool.map(f, jobs, chunksize=1)
 
 
+def today(folder):
+    """Today's bot: what it gives each attacker, and his best plan."""
+    strikes = struck(folder, "T")
+    return strikes, plans(Account(folder), "T", TODAY, NEVER, strikes, NOTHING)
+
+
 def prices(folder, *files):
-    account, now = Account(folder), struck(folder, "T")
-    line = account.bound(TODAY, NEVER, now, NOTHING, CREDIT["T"])
-    print(f"# FILE FORM c P, then the planner's upper bound, bb/100, {account.sessions} sessions of payers. Not above today's bot's. In # lines: blinds a hand")
-    print(f"# today's bot, open: {now[4]} {tell(now)}\nbase T - {TODAY:.2f} {line:+.1f}")
+    strikes, lines = today(folder)
+    print("# FILE FORM c P, then the upper bound of trap6's best plan, bb/100. As safe as today's bot: no attacker's best plan of a whole session is worth more than the best one of all")
+    print("# against today's bot, and at the upper bound (in brackets) each stays under the same attacker's there. In # lines: blinds a hand")
+    print(f"# today's bot, open: {told(strikes)}\n#   the best plan: {values(lines)}\nbase T - {TODAY:.2f} {lines['trap6'][1]:+.1f}")
     for name in files:
         seen, who = worst(folder, name)
         print(f"# {name}, five plain ones: " + "; ".join(f"{w} {tell(x)} ({x[4]})" for w, x in seen.items()) + f". The worst: {who}")
-    for lines in many(priced, [(folder, "V", "base", line, None)] + [(folder, form, name, line, None) for name in files for form in CREDIT]):
-        print("\n".join(lines))
+    for some in many(priced, [(folder, "V", "base", lines, None)] + [(folder, form, name, lines, None) for name in files for form in CREDIT]):
+        print("\n".join(some))
 
 
 def with_own(folders, form, name):
@@ -286,26 +327,24 @@ def with_own(folders, form, name):
 
 
 def own_one(job):
-    folder, form, name, c, whole, line, folders = job
+    folder, form, name, c, whole, lines, folders = job
     at = with_own(folders, form, name)
     if at is None:
         return [f"# {form}:{name}: its own strikes aren't played yet"]
     account, (seen, who) = Account(folder), worst(folder, name)
-    strike, _ = on_top(folder, form, name, seen[who], at)
-    bound = account.bound(whole, c, strike, seen[who], CREDIT[form])
-    out = [f"# {form}:{name}, an open hand, its own strikes: {strike[4]} {tell(strike)}", f"{name} {form} {c:.2f} {whole:.2f} {bound:+.1f}"]
-    if bound > line:
-        out += ["# NOT AS SAFE AS TODAY'S BOT. The pair it needs: " + priced((folder, form, name, line, at))[-1]]
-    return out
+    strikes, _ = on_top(folder, form, name, seen, at)
+    by = plans(account, form, whole, c, strikes, seen[who])
+    held = as_safe(by, lines)
+    out = [f"# {form}:{name}, an open hand, its own strikes: {told(strikes)}", f"#   the best plan: {values(by)}", f"{name} {form} {c:.2f} {whole:.2f} {'yes' if held else 'no'}"]
+    return out if held else out + ["# NOT AS SAFE AS TODAY'S BOT. The pair it needs: " + priced((folder, form, name, lines, at))[-1]]
 
 
 def own(folder, *folders):
-    """Line c: the bound of every candidate at the prices that were played, from strikes at its own open councils."""
-    at = priced_at(folder)
-    line = at["T", "base"][2]
-    print(f"# FILE FORM c P, then the planner's upper bound from the candidate's own strikes. Today's bot's is {line:+.1f}")
-    for lines in many(own_one, [(folder, form, name, float(c), float(whole), line, folders) for (form, name), (c, whole, _) in at.items() if name != "base"]):
-        print("\n".join(lines))
+    """Line c: is every candidate as safe as today's bot at the prices that were played, by strikes at its own open councils?"""
+    lines = today(folder)[1]
+    print(f"# FILE FORM c P, as safe as today's bot or not, by the candidate's own strikes. Today's bot, the best plan: {values(lines)}")
+    for some in many(own_one, [(folder, form, name, float(c), float(whole), lines, folders) for (form, name), (c, whole, _) in priced_at(folder).items() if name != "base"]):
+        print("\n".join(some))
 
 
 def weakly(folder):
@@ -322,12 +361,12 @@ def besides(job):
     folder, form, name, c, whole, folders = job
     account, second = Account(folder), NOTHING
     if name == "base":
-        strike = struck(folder, form)
+        strikes = struck(folder, form)
     else:
         seen, who = worst(folder, name)
         second = seen[who]
-        strike, _ = on_top(folder, form, name, second, with_own(folders, form, name))
-    five = pair(account, form, strike, second if name != "base" else None, BAR)
+        strikes, _ = on_top(folder, form, name, seen, with_own(folders, form, name))
+    strike, five = strikes["trap6"], pair(account, form, strikes, second if name != "base" else None, dict.fromkeys(strikes, (BAR, BAR)))
     out = [f"{form}:{name} at P {whole:.2f}" + ("" if name == "base" else f", c {c:.2f}") + ". For a bound under +5: " + ("no pair" if not five else f"P {five[0]:.2f}" + ("" if name == "base" else f", c {five[1]:.2f}"))]
     best = lambda credit, hands, ours=1, part=1.0, alone=None: account.free([(whole, c, strike[0] * part, second[0] if alone is None else alone, strike[2], second[2], 0, 0)], credit, hands, ours)[0]
     # A new name: some hands of acting weak, and then the best plan at the councils that are open by then.
@@ -518,7 +557,7 @@ class Candidate:
 
 def own_bounds(folders):
     """Line c from the candidates' own strikes, as `read.py own` wrote it, if it is there."""
-    return {(form, name): float(bound) for f in folders if (path := Path(f, "own.txt")).exists() for name, form, _, _, bound in (x.split() for x in path.read_text().splitlines() if x and x[0] != "#")}
+    return {(form, name): held == "yes" for f in folders if (path := Path(f, "own.txt")).exists() for name, form, _, _, held in (x.split() for x in path.read_text().splitlines() if x and x[0] != "#")}
 
 
 def reading(*folders):
@@ -539,8 +578,8 @@ def reading(*folders):
                 rule[f"{line}: more than {words} at its honest tables: {show(g) + f', z {z(g):+.2f}' if g else 'not played'}; asked +{NEED:.0f} and {ERRORS}"] = bool(g) and g[0] >= NEED and z(g) >= ERRORS
         behind = [k for k, p in x.today.items() if z(p.more()) <= -ERRORS]
         rule[f"a: at no kind behind today's bot by {ERRORS} errors{': ' + ', '.join(behind) if behind else ''}"] = not behind and set(x.today) == set(WEAK)
-        bound = strikes.get((form, name))
-        rule[f"c: the planner's upper bound {x.bound:+.1f}, with its own strikes {'not played' if bound is None else f'{bound:+.1f}'}; today's bot's {now:+.1f}"] = bound is not None and bound <= now
+        held = strikes.get((form, name))
+        rule[f"c: as safe as today's bot against somebody who plans a session, by its own strikes{' (not played)' if held is None else ''}"] = bool(held)
         d, lone = x.loses(), x.lone()
         rule[f"d: among strong strangers the second file loses {show(d) if d else 'not played'}; at most {STRONG}"] = bool(d) and -d[0] <= STRONG
         rule[f"e: alone with weak players it loses more: {', '.join(f'{w} {show(v, 3)}' for w, v in lone.items()) or 'not played'}; at most {LONE}"] = len(lone) == 3 and all(v[0] <= LONE for v in lone.values())

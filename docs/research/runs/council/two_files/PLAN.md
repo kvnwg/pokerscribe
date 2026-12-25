@@ -100,6 +100,18 @@ One program says how much more somebody wins who plans a whole session around ou
 - Today's bot and V2= play on all those cards too.
 - **Strong strangers:** 80 of the 120 sessions against five of the outside bot, 40 against strangers of our own making, because those hardly ever meet the second file (the review of 21:19 UTC). Line f takes everything a candidate wins or loses there, not only the second file's part.
 - **Prices:** the shortcut for everybody (the open council's strike plus the plain file's, both errors in), from the strikes played here, the same on every machine. What attackers win from five plain files is the first lab's figure; it is the higher one of the two labs.
+- **The prices (21:58 UTC, `prices.txt`), blinds a hand:**
+
+  | | P | c |
+  | --- | --- | --- |
+  | Today's bot | 0.06 | |
+  | V2= | 0.16 | |
+  | T with `gr10` | 0.11 | 0.05 |
+  | T with `td20` | 0.11 | 0.04 |
+  | V with `gr10` | 0.20 | 0.06 |
+  | V with `td20` | 0.20 | 0.04 |
+
+- **A hole I closed at 21:55 UTC, before anybody played with a price.** My few strikes made today's bot look worse than it is (an upper bound of +25.8 instead of about +14), and that would have made every candidate too cheap. So now: (1) what was measured before with more sessions counts too (`known.txt`); (2) a candidate has to be as safe **in the middle** as well, against the attacker who suits him best, and not only at the upper bound. By that today's bot gives a planner +8.1 (+14.5).
 - **Line c at the end:** the candidates' own strikes are played beside the tables. If one asks for a higher price than was played, that candidate is played again at its price before anything is read.
 - Line e and the strikes are played here and on ...KidQF's machine, if it is free.
 - `gut` is played like the others.

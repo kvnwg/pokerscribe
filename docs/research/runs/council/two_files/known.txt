@@ -1,0 +1,7 @@
+# Measured before by the same programs with more sessions (planner/README.md, planner/reading-shapes.txt and planner/two_files_review/equal.txt on claude/outside-base-1). Blinds a hand, one error.
+# What the two bookkeepers give up a hand, 600 sessions of 300 hands (here: 60 sessions, -0.020 +- 0.023 and +0.089 +- 0.038)
+pays books_trap6_0.5 0.025 0.007
+pays books_trap6_1 0.097 0.012
+# What an open hand wins trap6, 16 sessions: today's bot on the bigger tree's file, V's council on a lab file. Pooled with the strikes here
+strike T trap6 0.298 0.066
+strike V trap6 0.623 0.077
