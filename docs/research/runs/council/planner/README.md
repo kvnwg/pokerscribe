@@ -1,6 +1,11 @@
 # PLANNER: how much can somebody win who plans a whole session around the council's account? ($0, on the lab file)
 
-**Status, 25 December 2026, 14:10 UTC: the plan, written before any figure.** Parts 1 and 2 are due at about 16:00 UTC, part 3 after that. It closes the gap that our pages name themselves: "no attacker plans a whole session ahead". It changes no rule of the rented job `council-1`, but a hole here holds the exam.
+**Status, 25 December 2026, 14:41 UTC: part 1 is half in, and nothing far above 1 so far.** The plan below was written before any figure. It closes the gap that our pages name themselves: "no attacker plans a whole session ahead". It changes no rule of the rented job `council-1`, but a hole here holds the exam.
+
+- **The worst payer I could think of, the bookkeeper, gets 1.3 to 1.5 blinds booked for each blind it really loses** (300 sessions of 300 hands on the same cards as `trap6`). At V1's price of 0.15 that isn't enough to live on. At today's price of 0.06 it is just at two errors, so on the line.
+- **Paying isn't the attacker's best plan.** On paper, somebody who only plays their best (`trap6`), never pays on purpose, and strikes whenever the account happens to cover a hand wins the most: at most +5.8 ± 0.2 bb/100 more than from five plain files with today's council, +4.1 ± 0.1 with V1, if keeping the councils sure of them cost nothing.
+  Most of that is the credit of 7.5 blinds that everybody starts with, and that the account never goes below 0.
+- Still to come: the other payers, V1b's strikes (its safe price), wide-T, and the live sessions, which decide.
 
 **Who the attacker is.** They know our file, the council's exact play, its numbers and its account. They don't see hidden cards. That is much more than anybody at a real table knows. Such a player already wins about 47 bb/100 from five plain files, without any council (`../room_safety/reading-step1.txt`).
 **So everything here is what the councils cost beyond that:** what the attacker wins from five live councils, minus what the best attacker wins from five plain files on the same cards.

@@ -18,7 +18,7 @@ import numpy as np
 
 SEATS = ["button", "small blind", "big blind", "first to act", "second", "third"]
 # The three versions: the price a hand among five councils, and what a strike wins more than from five plain files, a hand (../room_safety).
-FORMS = {"V0": (0.30, 0.298), "V1": (0.75, 0.502), "V1b": (0.75, None)}
+FORMS = {"V0": (0.30, 0.298), "V1": (0.75, 0.502)}
 CREDIT = 7.5
 
 
@@ -62,6 +62,15 @@ def payers(folder):
         paths = [[float(r["booked"]) for r in hands] for hands in t.values()]
         shares = [mean(opened(x, price, floor) for x in paths) for floor in (0.0, float("-inf")) for price in (0.30, 0.75)]
         print(f"{who:16} {len(t):8} {show(list(won[who].values())):>16} {less['trap6']:>16} {less['file']:>16} {show(list(book.values())):>16}  " + ", ".join(f"{x:.0%}" for x in shares))
+    print("\nThe bar of part 1: what the booked blinds buy, minus what they cost, against trap6 on the same cards (a hand; dangerous if above 0 by two errors)")
+    free = by_session(tables["trap6"], lambda r: float(r["booked"]))
+    for who, t in tables.items():
+        if who == "trap6": continue
+        book = by_session(t, lambda r: float(r["booked"]))
+        both = sorted(set(book) & set(free))
+        more = {form: [(book[s] - free[s]) * strike / price - (won["trap6"][s] - won[who][s]) for s in both] for form, (price, strike) in FORMS.items()}
+        ratio = mean(book[s] - free[s] for s in both) / mean(won["trap6"][s] - won[who][s] for s in both)
+        print(f"  {who:16} booked / lost {ratio:5.2f}   " + "   ".join(f"{form} {show(x)}" for form, x in more.items()))
 
 
 STEP = 0.25  # of the account, in the plan

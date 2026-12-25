@@ -3,20 +3,26 @@
 //!
 //! ```text
 //! planner --file 'FILE?tables=DIR&map=1' --who NAME[,NAME...] --seed N [--sessions N] [--first 0] [--hands 300] [--threads 4] --to FOLDER
-//!         [--council 'salt=1&...' --notes FILE --slot SESSION@HANDS] [--salt 1] [--guess SALT] [--books 1]
+//!         [--council 'salt=1&...' [--notes FILE --slot SESSION@HANDS]] [--salt 1] [--guess SALT] [--books 1]
 //! ```
 //!
-//! Without `--council` five copies of our file sit at the table, and one of them keeps a council's notes and never acts on them. With it, five
-//! councils with those notes, which stay as they are.
+//! Without `--council` five copies of our file sit at the table, and one of them keeps a council's notes and never acts on them. With it and
+//! `--notes`, five councils with those notes, which stay as they are. With `--council` alone, five live ones.
 //!
 //! `NAME`: `file`; what `players/mod.rs` knows (`limps:1`, `small:1`, `gives:100`, `calls`, ...); `lowest` raises the smallest amount at every chance before
 //! the flop; `river` calls every bet on the river; `tight` throws away before the flop all but the best tenth of hands; an LBR6 setting (`fcpa6`,
 //! `trap6`, `wide-t`); `books:SETTING:M`, the bookkeeper: the same attacker, but one booked blind is worth M blinds to it, and it knows
 //! what each move will book, the error included. With `--guess` it doesn't know the councils' salt, and knows only what a move books on average.
 //!
+//! `plans:SETTING:M` is for live councils: the bookkeeper who also knows at every hand what each council has written down, and so which of them are
+//! open to it, and what those would do with every hand. While the accounts would pay but the councils aren't sure of it, it limps wherever it can: that
+//! costs little and our file never does it. M is a number, or a file with a line for each number of hands left (the last line is for all
+//! larger ones): what one more blind is worth when the account holds 0, 1, 2, ... blinds.
+//!
 //! One line a hand, in big blinds, into `FOLDER/NAME.csv`: the seat (0 is the button, 1 the small blind), the player's cards as one of 169 and its tenth (0
 //! is the best), what it won with all-in equity in place of the run-outs, whether its cards were shown, what the account books, and how sure the
-//! notes were before the hand that it isn't like our file (the logarithm of the odds; the gate is at 2.94).
+//! notes were before the hand that it isn't like our file (the logarithm of the odds; the gate is at 2.94). For a plan: how many councils were
+//! open when the hand started, and what the accounts held on average.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -25,7 +31,7 @@ use std::sync::{Arc, Mutex};
 use arena::{mix, play_sessions, Agent, Player, SessionConfig, SessionSeen, View};
 use blueprint::seat::visible_state;
 use council::account::{compare, paid, DEALS, WOULD};
-use council::agent::{agent, heard, Council, Listener, Named};
+use council::agent::{agent, heard, Council, Known, Listener, Named};
 use council::cards::Starts;
 use council::fixed::{spot, turned};
 use council::notes::Notes;
@@ -92,8 +98,80 @@ struct Bookkeeper {
     seen: usize,
     /// Booked by its moves so far in the hand, if its cards are shown at the end.
     pending: f64,
+    live: Option<Live>,
     /// Its moves in the hand after which it was still in: the street, and whether it raised.
     moves: Vec<[usize; 2]>,
+}
+
+/// What each council of a session has written down, by its number: about everybody, by theirs.
+type Told = HashMap<u32, HashMap<u32, Notes>>;
+
+/// By session and hand: how many councils were open when it started, and what the accounts held.
+type Stood = HashMap<(u64, u64), (usize, f64)>;
+
+/// What a planner knows of live councils.
+#[derive(Clone)]
+struct Live {
+    council: Arc<Council>,
+    told: Arc<Mutex<HashMap<u64, Told>>>,
+    stood: Arc<Mutex<Stood>>,
+    /// By hands left and by whole blinds in the account: what one more is worth. A single number is one line of one.
+    plan: Arc<Vec<Vec<f64>>>,
+    hands: u64,
+    credit: f64,
+    /// What a hand costs while all five think each other may be a council.
+    price: f64,
+    session: u64,
+    number: u64,
+    /// Which councils its picture of them takes for open, and how many hands old it is.
+    open: [bool; 5],
+    age: u32,
+    /// Paid for, but most councils aren't sure of it: it limps.
+    limps: bool,
+}
+
+/// The planner looks at the open councils' notes again after so many hands, or when another one opens or shuts.
+const LOOKS: u32 = 10;
+
+impl Live {
+    /// A hand starts: the strategies of the five by place if they have changed, and what one booked blind is worth now.
+    fn look(&mut self, file: &Shared) -> (Option<Vec<Shared>>, f64) {
+        let mut told = self.told.lock().expect("no thread has died");
+        if self.number == 0 {
+            told.insert(self.session, Told::default());
+        }
+        let councils = &told[&self.session];
+        let is_open = |me: u32| {
+            let Some(notes) = councils.get(&me) else { return false };
+            // a seat doesn't count for a price, so everybody sits on the chair with their number
+            let known: Known = std::array::from_fn(|id| notes.get(&(id as u32)));
+            self.council.open_against(6, me as usize, &known)[0].is_some()
+        };
+        let open: [bool; 5] = std::array::from_fn(|k| is_open(k as u32 + 1));
+        let accounts: Vec<f64> = councils.values().map(|x| x[&0].paid()).collect();
+        let account = if accounts.is_empty() { self.credit } else { accounts.iter().sum::<f64>() / accounts.len() as f64 };
+        let count = open.iter().filter(|x| **x).count();
+        self.stood.lock().expect("no thread has died").insert((self.session, self.number), (count, account));
+        self.limps = count < 3 && account >= self.price;
+        self.age += 1;
+        let five = (open != self.open || count > 0 && self.age > LOOKS).then(|| {
+            self.age = 0;
+            let of = |k: usize| {
+                if !open[k] {
+                    return Arc::clone(file);
+                }
+                let mut notes: Vec<Option<Notes>> = vec![None; 6];
+                councils[&(k as u32 + 1)].iter().for_each(|(&about, x)| notes[about as usize] = Some(x.clone()));
+                Arc::new(Readable::new(Arc::clone(&self.council), Some(Frozen { place: k + 1, notes }))) as Shared
+            };
+            (0..5).map(of).collect()
+        });
+        self.open = open;
+        let left = (self.hands - self.number) as usize;
+        let line = &self.plan[(left - 1).min(self.plan.len() - 1)];
+        self.number += 1;
+        (five, line[(account as usize).min(line.len() - 1)])
+    }
 }
 
 /// How often it made each kind of move, and how often its cards were shown at the end: the numbers of [`SHOWN`] come from here.
@@ -113,7 +191,23 @@ impl Bookkeeper {
 }
 
 impl Player for Bookkeeper {
+    fn begin_session(&mut self, session: u64) {
+        let Some(live) = &mut self.live else { return };
+        (live.session, live.number, live.open, live.age) = (session, 0, [false; 5], 0);
+        let file = self.setup.play.as_ref().expect("our file");
+        self.setup.opponents = vec![Arc::clone(file); 5];
+    }
+
     fn begin_hand(&mut self, view: &View<'_>) {
+        if let Some(live) = &mut self.live {
+            let me = view.seat();
+            assert!((1..6).all(|k| view.player_id((me + k) % 6) == Some(k as u32)), "the councils sit in order");
+            let (five, worth) = live.look(self.setup.play.as_ref().expect("our file"));
+            if let Some(five) = five {
+                self.setup.opponents = five;
+            }
+            self.worth = worth;
+        }
         let strategies = self.setup.strategies(view.seat(), view.num_players());
         let core = Lbr6::new(Arc::clone(&self.setup.config), strategies, view.seat(), view.hole(), view.seed());
         (self.core, self.seen, self.pending) = (Some(core), 0, 0.0);
@@ -133,6 +227,12 @@ impl Player for Bookkeeper {
         }
         self.seen = view.history().len();
         let street = view.street().index();
+        let limp = street == 0 && state.max_bet() == state.big_blind() && me != state.big_blind_seat();
+        if limp && self.live.as_ref().is_some_and(|x| x.limps) {
+            self.pending += self.book(&state, Action::Call);
+            self.core = Some(core);
+            return Action::Call;
+        }
         // Fold is worth 0 chips and books nothing. Each other move: chips, and what it books.
         let options: Vec<(Action, f64)> = match &self.setup.config.streets[street] {
             StreetPolicy::Local { .. } => {
@@ -157,7 +257,7 @@ impl Player for Bookkeeper {
         }
         for (action, value) in options {
             let raises = matches!(action, Action::RaiseTo(_));
-            let book = self.book(&state, action);
+            let book = if self.worth > 0.0 { self.book(&state, action) } else { 0.0 };
             let score = value / bb + self.worth * SHOWN[street][raises as usize] * (self.pending + book);
             if score > best.0 {
                 best = (score, action, book);
@@ -200,8 +300,9 @@ fn main() {
     assert!(council::is_ours(seed), "--seed: one of the council's");
     let salt = number("salt", "1");
     let sep = if get("file", "").contains('?') { '&' } else { '?' };
+    let name_of = |options: &str| format!("{}{sep}{options}", get("file", ""));
     let open = |options: &str| {
-        let name = format!("{}{sep}{options}", get("file", ""));
+        let name = name_of(options);
         Arc::new(Named::parse(&name).and_then(|x| x.open()).unwrap_or_else(|e| panic!("{name}: {e}")))
     };
     let ours = open("salt=1&home=seat&kinds=none&notes=off&gate=off");
@@ -210,7 +311,21 @@ fn main() {
     let councils = args.get("council").map(|x| open(x));
     // The strategies of the five others, and their seats.
     let sure: Arc<Mutex<HashMap<(u64, u32), f64>>> = Arc::default();
+    let told: Arc<Mutex<HashMap<u64, Told>>> = Arc::default();
+    let stood: Arc<Mutex<Stood>> = Arc::default();
     let (five, others): (Vec<Shared>, Vec<Agent>) = match &councils {
+        Some(council) if !args.contains_key("notes") => {
+            let (told, sure) = (Arc::clone(&told), Arc::clone(&sure));
+            let kinds = council.library().len();
+            let hear: Listener = Arc::new(move |session: u64, hands: u32, me: u32, notes: &HashMap<u32, Notes>| {
+                told.lock().expect("no thread has died").entry(session).or_default().insert(me, notes.clone());
+                if me == 1 {
+                    let odds = (0..kinds).map(|kind| notes[&0].odds(kind)).sum::<f64>() / kinds as f64;
+                    sure.lock().expect("no thread has died").insert((session, hands), odds.ln());
+                }
+            });
+            (vec![Arc::clone(&play)], vec![heard("council", Arc::clone(council), Some(hear)); 5])
+        }
         Some(council) => {
             let notes = std::fs::read_to_string(get("notes", "")).expect("--notes");
             let (session, hands) = get("slot", "").split_once('@').expect("--slot SESSION@HANDS");
@@ -262,23 +377,46 @@ fn main() {
             "lowest" => odd(Odd::Lowest),
             "river" => odd(Odd::River),
             "tight" => odd(Odd::Tight),
-            _ => match (How::named(who), who.strip_prefix("books:")) {
+            _ => match (How::named(who), who.strip_prefix("books:").or(who.strip_prefix("plans:"))) {
                 (Some((how, until)), _) => {
                     let plain = plain.clone();
                     Agent::new(who, move || Box::new(Acts::new(plain.player(), how, until)))
                 }
                 (_, Some(rest)) => {
                     let (name, worth) = rest.split_once(':').expect("books:SETTING:M");
-                    let (setup, worth, file) = (lbr6(name), worth.parse().expect("books:SETTING:M"), Arc::clone(&ours));
+                    let plan: Vec<Vec<f64>> = match worth.parse() {
+                        Ok(x) => vec![vec![x]],
+                        Err(_) => {
+                            let text = std::fs::read_to_string(worth).expect("books:SETTING:M, a number or a file");
+                            text.lines().map(|x| x.split_whitespace().map(|x| x.parse().expect("numbers")).collect()).collect()
+                        }
+                    };
+                    let options = Named::parse(&name_of(get("council", "salt=1&pays=1"))).expect("opened before").options.clone();
+                    let live = who.starts_with("plans:").then(|| Live {
+                        council: Arc::clone(councils.as_ref().expect("plans: --council")),
+                        told: Arc::clone(&told),
+                        stood: Arc::clone(&stood),
+                        plan: Arc::new(plan.clone()),
+                        hands: config.hands as u64,
+                        credit: options.credit,
+                        price: options.pays.expect("plans: a council with pays=") * if options.shared { 5.0 } else { 1.0 },
+                        limps: false,
+                        session: 0,
+                        number: 0,
+                        open: [false; 5],
+                        age: 0,
+                    });
+                    let (setup, worth, file) = (lbr6(name), plan[0][0], Arc::clone(&ours));
                     let salt = args.get("guess").map_or(salt, |x| x.parse().expect("--guess: a number"));
                     Agent::new(who, move || {
-                        Box::new(Bookkeeper { setup: setup.clone(), file: Arc::clone(&file), salt, worth, core: None, seen: 0, pending: 0.0, moves: vec![] })
+                        Box::new(Bookkeeper { setup: setup.clone(), file: Arc::clone(&file), salt, worth, core: None, seen: 0, pending: 0.0, live: live.clone(), moves: vec![] })
                     })
                 }
                 _ => lbr6(who).agent(who),
             },
         };
         sure.lock().expect("no thread has died").clear();
+        stood.lock().expect("no thread has died").clear();
         let rows: Mutex<Vec<Row>> = Mutex::default();
         let seen = |x: SessionSeen<'_>| {
             let us = x.ids.iter().position(|&id| id == 0).expect("the player sits somewhere");
@@ -300,18 +438,20 @@ fn main() {
         let mut rows = rows.into_inner().expect("no thread has died");
         rows.sort_by_key(|x| (x.session, x.hand));
         let sure = sure.lock().expect("no thread has died");
+        let stood = stood.lock().expect("no thread has died");
         let line = |x: &Row| {
             let before = sure.get(&(x.session, x.hand as u32)).map_or(String::new(), |x| format!("{x:.2}"));
             let (tenth, shown) = (tenth(x.class), x.shown as u8);
-            format!("{},{},{},{},{tenth},{:.3},{shown},{:.4},{before}\n", x.session, x.hand, x.seat, x.class, x.won, x.booked)
+            let stood = stood.get(&(x.session, x.hand)).map_or(",".into(), |x| format!("{},{:.2}", x.0, x.1));
+            format!("{},{},{},{},{tenth},{:.3},{shown},{:.4},{before},{stood}\n", x.session, x.hand, x.seat, x.class, x.won, x.booked)
         };
         let text: String = rows.iter().map(line).collect();
-        let path = format!("{}/{}.csv", get("to", "."), who.replace(':', "_"));
-        std::fs::write(&path, format!("session,hand,seat,class,tenth,won,shown,booked,sure\n{text}")).expect("the hands are written");
+        let path = format!("{}/{}.csv", get("to", "."), who.replace([':', '/'], "_"));
+        std::fs::write(&path, format!("session,hand,seat,class,tenth,won,shown,booked,sure,open,account\n{text}")).expect("the hands are written");
         let n = rows.len() as f64;
         let mean = |f: &dyn Fn(&Row) -> f64| rows.iter().map(f).sum::<f64>() / n;
         println!("{who}: won {:+.3} a hand, booked {:+.3}, {:.0} s", mean(&|x| x.won), mean(&|x| x.booked), from.elapsed().as_secs_f64());
-        if who.starts_with("books:") {
+        if who.starts_with("books:") || who.starts_with("plans:") {
             let share = |x: &[AtomicU64; 2]| format!("{}/{}", x[1].swap(0, Ordering::Relaxed), x[0].swap(0, Ordering::Relaxed));
             let all: Vec<String> = MADE.iter().map(|x| format!("{} {}", share(&x[0]), share(&x[1]))).collect();
             println!("  shown after a check or call, and after a raise, by street: {}", all.join(", "));
