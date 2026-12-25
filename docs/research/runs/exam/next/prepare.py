@@ -120,7 +120,7 @@ def code() -> str:
     for folder in council_folders():
         for at, dirs, names in os.walk(os.path.join(ROOT, folder)):
             dirs.sort()
-            for n in sorted(names):
+            for n in sorted(x for x in names if not x.startswith(".")):       # a Mac leaves hidden files of its own in folders
                 p = os.path.join(at, n)
                 with open(p, "rb") as f:
                     sha.update(f"{os.path.relpath(p, ROOT)} {hashlib.sha256(f.read()).hexdigest()}\n".encode())

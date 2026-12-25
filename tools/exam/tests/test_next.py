@@ -158,6 +158,18 @@ def test_no_config_while_a_word_is_missing(change, words):
         assert MC.next_settings({**WORDS, **change, "council": "no"}) is None
 
 
+def test_the_mark_sees_the_code_and_not_a_macs_hidden_files(kit, tmp_path, monkeypatch):
+    monkeypatch.setattr(kit, "ROOT", str(tmp_path))
+    monkeypatch.setattr(kit, "council_folders", lambda: ["src"])
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "lib.rs").write_text("fn a() {}")
+    mark = kit.code()
+    (tmp_path / "src" / ".DS_Store").write_text("x")
+    assert kit.code() == mark
+    (tmp_path / "src" / "lib.rs").write_text("fn a() { }")
+    assert kit.code() != mark
+
+
 def test_another_code_of_the_council_stops_the_launch(kit, tmp_path, monkeypatch):
     kit.file(record(tmp_path))
     changed = []
