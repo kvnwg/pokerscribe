@@ -570,3 +570,28 @@ fn numbers_can_be_moved_into_a_fresh_run() {
         assert!(r[1] > 1e5, "{r:?}");
     });
 }
+
+/// Threads that keep copies of the busiest rows play from the edited numbers at once: with one
+/// action far ahead everywhere, nobody plays another one again, as an old copy would.
+#[test]
+fn edited_numbers_reach_the_threads_copies() {
+    for sharing in sharings() {
+        let mut s = solver(Kuhn::new(3), config(12).threads(4));
+        s.set_sharing(sharing);
+        s.run(20_000);
+        assert_eq!(s.copies().0 > 0, sharing.merge_every > 0);
+        let groups = s.dense_layout().unwrap().groups();
+        s.edit_dense_sets(0..groups, |_, r, sums| {
+            r.fill(-1e6);
+            r[0] = 1e6;
+            sums.fill(0.0);
+        });
+        s.run(1_000);
+        let mut first = 0.0;
+        s.for_each_dense_set(0..groups, |key, _, sums| {
+            first += sums[0];
+            assert_eq!(sums[1..].iter().sum::<f64>(), 0.0, "{sharing:?}: set {key:#x}");
+        });
+        assert!(first > 0.0);
+    }
+}
