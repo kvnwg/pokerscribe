@@ -213,6 +213,16 @@ If one fails, the form fails. There is no second try on other seeds.
 
 **One program does a pair:** `bash docs/research/runs/trainer_hands/weak_seats/programs/pair.sh 3` (for pair 3) from a checkout of `claude/weak-seats-1`. **STOPPED (13:35 UTC): the pilot chose none.** The script was tried from a clean copy to the end and works (READY since 13:05). It reads `none` in `programs/form.txt` and ends by itself. For another form with another rule, only that file has to change.
 
+## The review and what was done about it (`REVIEW.md`, 12:55 UTC, taken in at 13:38)
+
+| Finding | Done |
+| --- | --- |
+| 1. It isn't the restricted Nash response, and attackers win more | The claim is gone from the page and the code. The rule let the attackers decide, and they did |
+| 2. A stopped run would go on without weak seats | Not repaired, because no big training comes of this. The code's README says: for the lab only |
+| 3. At full size the exam's weak tables would be relatives of the practice table | Nothing to do now. Whoever takes this up again leaves two kinds out, or lets the folk and `gut` judge |
+| 4. The discounts end too late when a round costs more | True in the pilot, small, and only against the weak seats (a10: after 32% of its training, not 27%). I don't expect it to bring a10 inside the attacker's limit |
+| 5. A check that a real run skipped | It is a real check now |
+
 ## Trade-offs (safeguard 1)
 
 | Choice | What it may cost | How it is seen |

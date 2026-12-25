@@ -3,8 +3,10 @@
 //!
 //! At the start of each deal every other seat is, with some chance and for the whole hand, a
 //! weak player drawn from a population ([`WeakPlayers`]). Our own strategy learns to answer the
-//! mixture of itself and of them, and nobody tells it who is weak. That is the restricted Nash
-//! response of Johanson, Zinkevich and Bowling (2007), with several types and six players.
+//! mixture of itself and of them, and nobody tells it who is weak. It is not the restricted Nash
+//! response of Johanson, Zinkevich and Bowling (2007): there a free opponent does nothing but punish
+//! our strategy, and here nobody has that job. So attackers win more from what comes out
+//! (`docs/research/runs/trainer_hands/weak_seats/REVIEW.md`).
 //!
 //! **From the tree to a hand.** A decision point of the tree is a betting line whose bets are real
 //! chips. So the line is played out as an `nlhe` hand with the deal's own cards, and the weak player
@@ -145,7 +147,7 @@ impl<B: Bucketer + Sync, P: WeakPlayers> Visiting<TableGame<B>> for Seats<P> {
     fn act(&mut self, game: &TableGame<B>, _: &HandDeal, path: &[u8], id: u32, rng: &mut Rng) -> usize {
         self.play(game, path);
         let (at, hand) = self.line.last().expect("just played");
-        debug_assert_eq!(*at, id);
+        assert_eq!(*at, id, "the line played out leads to another decision point");
         let seat = hand.current_player().expect("somebody is to act");
         let (who, memory) = self.who[seat].as_mut().expect("a weak player's seat");
         let action = self.players.act(*who, hand, memory, rng.next_u64());
