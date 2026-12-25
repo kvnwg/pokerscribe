@@ -1,6 +1,6 @@
 # How much is left at weak tables, and what leaves it there
 
-**Not final. Figures as of 25 December 2026, 01:15 UTC; the runs go on.** `PLAN.md` has what was fixed beforehand, and every change on the way. $0.
+**Not final. Figures as of 25 December 2026, 01:40 UTC; the runs go on.** `PLAN.md` has what was fixed beforehand, and every change on the way. $0.
 
 ## The answer so far
 
@@ -33,7 +33,20 @@ The chips won say the same: +263 ± 6 for step 1.
 | The truth, with one error off and the hedge | +149 ± 3 |
 | One pot for all models, 4 times the deals, with one error off, the hedge and the gate | **+46 ± 4** |
 
-**The one pot** drops the agreement. All models of all kinds are in one list, and each counts as much as it foretold the player. It wins about three times as much as the frozen council. **Don't believe it yet:** it may win only because its models come from the same workshops as the test players. That is being tested now (`PLAN.md`, "Is the pot only good at players it knows?").
+**The one pot** drops the agreement. All models of all kinds are in one list, and each counts as much as it foretold the player.
+
+## Is the pot only good at players it knows?
+
+The doubt: its models come from the same workshops as the test players. The rule was written before (`PLAN.md`): it holds if it beats the frozen council by 2.5 errors in both tests.
+
+| bb/100 more than the plain file | Frozen council | One pot | The pot's lead | Errors |
+| --- | --- | --- | --- | --- |
+| The three kinds, all models | +16 ± 2 | +46 ± 4 | +30 ± 4 | 7.5 |
+| **Test 1:** the three kinds, without the related kind of model | +13 ± 2 | +29 ± 4 | **+16.0 ± 4.5** | **3.6** |
+| **Test 2:** the blind kind (`gut`), 80 sessions | +38 ± 3 | +59 ± 7 | **+21.1 ± 7.0** | **3.0** |
+| The blind kind, both with the account | +30 ± 3 | +42 ± 7 | +12.5 ± 6.7 | 1.9 |
+
+**It holds.** About half of its lead at the three kinds was knowing the maker. With the account, its lead at the blind kind isn't clear.
 
 ## The very loose table
 
