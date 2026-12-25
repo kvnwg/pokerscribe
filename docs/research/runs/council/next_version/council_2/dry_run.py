@@ -37,7 +37,8 @@ SMALL = {
     "trick": {"gave": 20, "acting": 4, "calling": 4, "bar": 100000},
     "exam-kinds": {"sessions": 4, "hands": 60},
     "fresh": {"sessions": 4, "tables": 24, "hands": 60},
-    "strong": {"sessions": 4, "hands": 60}}
+    "strong": {"sessions": 4, "hands": 60},
+    "river-truth": {"numbers": 8}, "river-truth-b": {"numbers": 8}}
 READ = {"price": 3, "gave": 20, "acting": 4, "calling": 4, "exam": 4, "weak": 4, "folk": 24, "strong": 4}
 PLACES = {f"after-fresh--{x}" for x in ("formula.csv", "amateur.csv", "learned.csv", "gut.csv", "folk-000.jsonl")}
 
@@ -45,6 +46,8 @@ PLACES = {f"after-fresh--{x}" for x in ("formula.csv", "amateur.csv", "learned.c
 class DryRun(D.DryRun):
     def config(self) -> str:
         cfg, a = prepare.config(), self.a
+        if not a.b:
+            next(s for s in cfg["steps"] if s["name"] == "river-truth-b").update({"on": "no", "why off": "28 GB of the outside bot aren't fetched for a dry run without --b"})
         for n, f in cfg["files"].items():
             lab, at = {"big-tree": a.big, "second": a.second}[n], os.path.join(self.bucket, prepare.A.RUNS[n], "artifacts")
             os.makedirs(at, exist_ok=True)
@@ -54,9 +57,11 @@ class DryRun(D.DryRun):
             c.update(dir=a.cards, files={x: D.sha256_of(os.path.join(a.cards, x)) for x in c["files"]})
         cfg["engine"] = {**cfg["engine"], "path": self.src, "digest": D.tree_digest(self.src)["digest"]}
         cfg["cargo"] = {"path": D.CARGO, "env": D.RUST}
-        shutil.copytree(os.path.join(HERE, "kit"), os.path.join(self.kits, "kit"), ignore=shutil.ignore_patterns("__pycache__"))     # as the bundle brings it: alone, away from the repository
+        for at in sorted({s["kit"] for s in prepare.load("steps.json")["steps"]}):       # as the bundle brings them: alone, away from the repository
+            shutil.copytree(os.path.join(prepare.ROOT, at), os.path.join(self.kits, os.path.basename(at)), ignore=shutil.ignore_patterns("__pycache__"))
         for s in cfg["steps"]:
-            s["kit"]["dir"] = os.path.join(self.kits, "kit")
+            if s["on"] == "yes":
+                s["kit"]["dir"] = os.path.join(self.kits, os.path.basename(s["kit"]["dir"]))
             for r in s["runs"]:
                 r["cmd"] += [y for k, v in SMALL[s["name"]].items() for y in ("--" + k, str(v))]
         prepare.S.check_config(cfg)
@@ -87,7 +92,7 @@ class DryRun(D.DryRun):
         assert os.path.exists(os.path.join(self.run, "machine-2.deleted"))
         two, states = self.kept(), self.states(cfg)
         assert all(two[n] == one[n] for n in one if "--" in n), "a finished file was made again"
-        assert {s["state"] for s in states.values()} == {"done"} and PLACES <= set(two), states
+        assert {n for n, s in states.items() if s["state"] != "done"} == (set() if self.a.b else {"river-truth-b"}) and PLACES <= set(two), states
         self.report["machine 2"] = {"seconds": round(time.time() - t0), "steps": states}
         self.report["files"] = two
         got = os.path.join(self.root, "got")
@@ -96,6 +101,7 @@ class DryRun(D.DryRun):
             if not n.endswith(".bps"):
                 shutil.copy(self.store.url(D.ARTIFACTS + n), got)
         prepare.read.PLAYED.update(READ)
+        prepare.river.TABLES.update({n: (x[0], 8, x[2]) for n, x in prepare.river.TABLES.items()})
         prepare.read.sums.safe.__defaults__ = (float(SMALL["trick"]["bar"]),)        # the reader's bar as the machine's
         self.report["page"] = prepare.result(got).splitlines()
         assert not any("Not yet" in x or "No answer yet" in x or "ILLEGAL" in x for x in self.report["page"]), self.report["page"]
@@ -112,7 +118,8 @@ def main() -> int:
     p.add_argument("--root", required=True, help="a new folder outside the repo, with 8 GB free")
     for x in ("big", "second", "cards"):
         p.add_argument("--" + x, required=True)
-    p.set_defaults(quick=False, b=None)
+    p.add_argument("--b", help="the outside bot's file and card tables, fetched before (an earlier run's work/outside-file). Without it the last step is off here")
+    p.set_defaults(quick=False)
     d = DryRun(p.parse_args())
     d.prepare()
     try:

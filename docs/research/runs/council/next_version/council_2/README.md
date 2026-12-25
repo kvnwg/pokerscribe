@@ -1,6 +1,6 @@
 # council-2: V2 on the real file, one rented machine
 
-**Written on 25 December 2026, before anything was launched and before V2's words were known (they came at 17:52 UTC). Cap $4, about $1.89. It adopts nothing.** It is a copy of `../council_1/`, the council's first rented job, for the version after it. `../council_1/` stays as it is. The sealed people aren't in this job.
+**Written on 25 December 2026, before anything was launched and before V2's words were known (they came at 17:52 UTC). Cap $4, about $2.04. It adopts nothing.** It is a copy of `../council_1/`, the council's first rented job, for the version after it. `../council_1/` stays as it is. The sealed people aren't in this job.
 
 **V2 is known, its test isn't read yet.** The account's page chose the smaller credit (`../../planner/ACCOUNT.md`): `credit=5&agree=off&bluffs=agree`. It stands in `v2.json`, marked as open, and **the launch refuses until one command says that it is final** (below).
 Single real people as a fifth kind of model didn't pass their own test (25 December 2026, 18:01 UTC: +1.8 ± 1.2 over V1b, 1.5 errors where 2.5 were asked), so nobody sits here with them. The kit still has room for one more form, called V2P in it, which is empty.
@@ -63,10 +63,13 @@ the strikes are played with each form's own account (point 4), and its price is 
 | 3. `exam-kinds` | Formula, amateur and learned players **as the exam seats them**, all kinds of model in every council, 600 sessions a kind | 1,316,674 | 10 | 22 | $0.26 |
 | 4. `fresh` | V0, V1b, V2 and the plain file: 160 sessions at each of formula, amateur, learned and gut, without the kinds of model that are related to the players; 600 tables of single real people with all kinds | 1,318,626 to 629, players 1,316,682; people 1,317,853 | 14 | 28 | $0.36 |
 | 5. `strong` | The same four among five strong strangers, 2,000 sessions of 300 hands | 1,318,624 | 10 | 20 | $0.26 |
+| 6. `river-truth` | **Not the council's:** what search on the river could win on our best bot's file, at five kinds of table (`../../../search_next/river/truth/BIG_TREE.md`) | 1,318,641, players 1,316,700 | 4 | 8 | $0.10 |
+| 7. `river-truth-b` | The same among five of the outside bot's file. It comes down beside the other steps, and only this one waits for it | 1,318,641 | 2 | 5 | $0.05 |
 | The end | The last files, the clean-up | | 3 | | $0.08 |
-| **Together** | | | **74** | | **$1.89** |
+| **Together** | | | **80** | | **$2.04** |
 
-- The minutes are council_1's, which also had three forms, with the planner on top. They were first counted for a V2 with a fifth kind of model, so they are a little high for this one. But nobody has timed the real file, which is ten times as big as the lab's, so they stay. Even if every step ran into its limit, the job would end under the cap.
+- The minutes are council_1's, which also had three forms, with the planner on top. They were first counted for a V2 with a fifth kind of model, so they are a little high for this one. But nobody has timed the real file, which is ten times as big as the lab's, so they stay. Even if every step of the council's ran into its limit, the job would end under the cap.
+- **The two river steps ride along, at the manager's wish.** They come last, each with a limit of its own. One that has no time left isn't started, and one that fails doesn't fail the job: **the council's answer is whole without them.** They ask for a disk of 120 GB, because the outside bot's file has 28.3. Their page is read under the council's, by its own rule.
 - **A form that a trick puts out isn't played any further,** and the other one goes on alone. If both are out, the job ends after about 40 minutes. Today's council needs no new tables then.
 - The machine works out the prices by itself (`kit/sums.py`) and writes them down in `price.json`, with what the planner may win at every cent up to 0.50. Every later step reads them there. V0 keeps 0.06, and gets the same reading: does 0.06 hold on this file?
 
@@ -100,7 +103,7 @@ This job trains nothing and adopts nothing, so no choice here can make the bot w
 ## The seeds
 
 `council-2` in `docs/research/seeds.json`, 1,318,621 to 1,318,640: acting weak 621, its attackers' deals 622, who calls everything 623, strong strangers 624, what acting weak costs 625, the four weak kinds' cards 626 to 629, the planner's ways of paying 630, the known reading 640.
-Players: 1,316,682 for the weak kinds and 1,316,674 for the exam's way of seating them. Both have been used once before, for the outside bot's file, and no council has met either's players. The folk's open tables are 1,317,853, new. Who acts weak acts like 1,316,627, as in council-1.
+Players: 1,316,682 for the weak kinds and 1,316,674 for the exam's way of seating them. Both have been used once before, for the outside bot's file, and no council has met either's players. The folk's open tables are 1,317,853, new. Who acts weak acts like 1,316,627, as in council-1. The river's two steps have a block of their own, `river-truth-big-tree`.
 
 ## The known readings
 
@@ -118,7 +121,7 @@ Written down at the manager's question of 25 December 2026, 17:59 UTC. **Nothing
 | Where the file is | `steps.json`, a new entry `files` beside `steps` | Its name, the run that made it, its file's name, size, checksum, and `"cards": "k200"`. The shared program (`../../../exam/after/prepare.py`) already takes such an entry, so nothing is added to the code for it |
 | Who sits | `prepare.py`, `agents()` | One name in its list |
 | The steps | `steps.json`: `needs` and `{agent:big-tree-file}`, five steps | Ten times the name |
-| The machine | `cloud-council-2.env.example`: `DISK_SIZE_GB=80`; `steps.json`: `start` | About 90 GB and 15 minutes for a file of 23 GB instead of 16.5 (estimated). Memory is no matter: 110 GB, and the file is only read from |
+| The machine | `cloud-council-2.env.example`: `DISK_SIZE_GB=120`; `steps.json`: `start` | About 130 GB and 15 minutes for a file of 23 GB instead of 16.5 (estimated). Memory is no matter: 110 GB, and the file is only read from |
 | The dry run | `dry_run.py`, `config()` | One name, and a small file of that tree in place of `--big` |
 | The tests, this page, `LAUNCH.md` | Whatever says `big-tree` | One test and a few lines |
 

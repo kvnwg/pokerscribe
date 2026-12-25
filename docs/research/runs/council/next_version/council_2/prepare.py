@@ -29,6 +29,9 @@ _spec = importlib.util.spec_from_file_location("council_2_after", os.path.join(A
 A = importlib.util.module_from_spec(_spec)      # type: ignore[arg-type]
 _spec.loader.exec_module(A)                     # type: ignore[union-attr]
 _theirs = A.config
+_spec = importlib.util.spec_from_file_location("big_tree_read", os.path.join(ROOT, "docs", "research", "runs", "search_next", "river", "truth", "big_tree_read.py"))
+river = importlib.util.module_from_spec(_spec)      # type: ignore[arg-type]
+_spec.loader.exec_module(river)                     # type: ignore[union-attr]
 
 import read  # noqa: E402
 
@@ -146,7 +149,11 @@ def result(folder: str) -> str:
             out.append(f"- The known reading `{name}`: " + (f"{len(got['rows'])} sessions, all the same to the last digit" if got["same"] and not other else
                                                             f"**{len(other)} of {len(got['rows'])} sessions came out different** (rows {', '.join(map(str, other))} of known.json, counted from 0)" + (
                                                                 ". So many may: everything here is compared inside the job" if got["same"] else ". That ended the job")))
-    return "\n".join([*out, "", read.page(folder)])
+    try:
+        more = river.page(folder)       # the two last steps, not the council's
+    except Exception as e:      # noqa: BLE001  they never hide the council's answer
+        more = f"**THE RIVER'S RESULTS COULDN'T BE READ** ({type(e).__name__}: {e}). Its files are in the bucket."
+    return "\n".join([*out, "", read.page(folder), "", more])
 
 
 # The other small steps are the shared ones, on this folder's files.

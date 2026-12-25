@@ -64,6 +64,30 @@
    "runs": [
     {"cmd": ["python3", "{kit}/play.py", "strong", "--file", "{agent:big-tree-file}", "FORMS", "--out", "{out}", "--results", "{results}", "--threads", "{threads}", "--lab", "{program:lab}", "--stranger", "{agent:second-file}"]}
    ]
+  },
+  {
+   "name": "river-truth",
+   "about": "Not the council's: what search on the river could win on our best bot's file if it knew the others' hands, at the exam's weak tables, among five of itself and among five of the second stranger. It adopts nothing (docs/research/runs/search_next/river/truth/BIG_TREE.md)",
+   "on": "yes",
+   "expects": 4, "minutes": 5, "limit": 8,
+   "needs": ["big-tree", "second"],
+   "kit": "docs/research/runs/search_next/river/truth/big_tree",
+   "build": [["exam", "example", "truth"]],
+   "runs": [
+    {"cmd": ["python3", "{kit}/play.py", "--truth", "{program:truth}", "--file", "{agent:big-tree-file}", "--out", "{out}", "--threads", "{threads}", "--table", "learned=learned:1316700=1500", "--table", "formula=formula:1316700=2000", "--table", "amateur=amateur:1316700=750", "--table", "itself=strong:same=750", "--table", "second=strong:blueprint:{agent:second-file}=750"]}
+   ]
+  },
+  {
+   "name": "river-truth-b",
+   "about": "The same among five of the outside bot's file. A step of its own: its 28 GB come beside everything else, and if they don't come, only this step fails",
+   "on": "yes",
+   "expects": 2, "minutes": 3, "limit": 5,
+   "needs": ["big-tree", "b"],
+   "kit": "docs/research/runs/search_next/river/truth/big_tree",
+   "build": [["exam", "example", "truth"]],
+   "runs": [
+    {"cmd": ["python3", "{kit}/play.py", "--truth", "{program:truth}", "--file", "{agent:big-tree-file}", "--out", "{out}", "--threads", "{threads}", "--table", "b=strong:plcp:{file:b}?tables={cards:b}=2000"]}
+   ]
   }
  ]
 }

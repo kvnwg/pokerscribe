@@ -388,14 +388,16 @@ def test_the_file_is_our_best_bots_and_v0_is_today(kit, cfg):
     assert list(forms) == ["V0", "V1b", *new] and forms["V0"] == today and forms["V1b"] == today + "&agree=off&bluffs=agree"
     assert all(options(forms[n]) == {**options(today), **options(w)} for n, w in new.items())
     assert MC.council_on(MC.FILE % "big-tree", today).removeprefix("council:") == cfg["agents"]["big-tree-file"] + "&" + today
-    assert all(s["on"] == "yes" for s in cfg["steps"]) and cfg["name"] == "council-2" and not cfg["fetched"]
+    assert all(s["on"] == "yes" for s in cfg["steps"]) and cfg["name"] == "council-2" and cfg["fetched"] == ["b"]
+    # The outside bot's file is for the last step only: the council's own steps never wait for it.
+    assert [s["name"] for s in cfg["steps"] if "b" in S.wants(s)] == ["river-truth-b"] == [cfg["steps"][-1]["name"]]
 
 
 def test_the_page_of_today_makes_a_whole_job(real):
-    """Whatever V2 is on this day: allowed words, a config of five steps with them in every command, and a page that says whether they are final."""
+    """Whatever V2 is on this day: allowed words, a config with them in every command of the council's five steps, and a page that says whether they are final."""
     page, cfg = real.load("v2.json"), real.config()
     assert page["final"] in ("yes", "no") and list(real.forms()) == ["V0", "V1b", *page["forms"]]
-    assert all(s["runs"][0]["cmd"].count("--form") == 2 + len(page["forms"]) and all(f"{n}={w}" in s["runs"][0]["cmd"] for n, w in real.forms().items()) for s in cfg["steps"])
+    assert all(s["runs"][0]["cmd"].count("--form") == 2 + len(page["forms"]) and all(f"{n}={w}" in s["runs"][0]["cmd"] for n, w in real.forms().items()) for s in cfg["steps"][:-2]) and len(cfg["steps"]) == 7
 
 
 def test_the_known_reading_belongs_to_these_forms(real, monkeypatch):
@@ -437,7 +439,7 @@ def test_v2s_page_is_the_only_place_and_nothing_is_launched_before_it(real, tmp_
     bins, words = str(tmp_path), "agree=off&bluffs=agree&credit=5"
 
     def commands():
-        return [json.dumps(s["runs"][0]["cmd"]) for s in kit.config()["steps"]]
+        return [json.dumps(s["runs"][0]["cmd"]) for s in kit.config()["steps"][:-2]]        # the last two are the river's, without a council
     for wrong in ((), ("open",), ("V2=",), ("V2P=" + words, "V2=" + words + "&debts=on"), ("V3=" + words,), ("V2=pays=0.2",), ("V2=" + words, "V2P=" + words)):
         with pytest.raises(SystemExit):
             kit.v2(bins, *wrong)
@@ -461,7 +463,7 @@ def test_v2s_page_is_the_only_place_and_nothing_is_launched_before_it(real, tmp_
 def test_the_settings_are_whole(kit, tmp_path, monkeypatch):
     monkeypatch.setattr(kit, "load", lambda n, load=kit.load: {**load(n), "final": "yes"} if n == "v2.json" else load(n))
     (tmp_path / kit.A.OLD).write_text("PROJECT=p\nBUCKET=secret-bucket\nSERVICE_ACCOUNT=s@p.iam.gserviceaccount.com\nRUN_NAME=old\n")
-    assert kit.settings(str(tmp_path)) == "ready: price, trick, exam-kinds, fresh, strong"
+    assert kit.settings(str(tmp_path)) == "ready: price, trick, exam-kinds, fresh, strong, river-truth, river-truth-b"
     got = kit.A.env(str(tmp_path / kit.A.SETTINGS))
     assert (got["PROJECT"], got["RUN_NAME"], got["TRAINER_PYTHON_MODULE"]) == ("p", "council-2", "tools.exam.steps") and kit.A.SETTINGS == "cloud-council-2.env"
     assert got["TRAINER_FILES"].split(",").count("docs/research/runs/council/next_version/council_2/kit") == 1
@@ -471,12 +473,33 @@ def test_the_settings_are_whole(kit, tmp_path, monkeypatch):
     assert cost < cap == 4
     steps = kit.steps()
     assert all(0 < s["expects"] <= s["minutes"] <= s["limit"] for s in steps)
-    # Even if every step runs into its limit, the cap ends the machine later.
-    assert kit.A.START + sum(s["limit"] for s in steps) + kit.A.END <= cap / kit.A.PRICE * 60 - 15
+    # Even if every step of the council runs into its limit, the cap ends the machine later. The river's two come last: without the time they don't start.
+    ours, more = steps[:-2], steps[-2:]
+    assert [s["name"] for s in more] == ["river-truth", "river-truth-b"] and not any(s["name"].startswith("river") for s in ours)
+    assert kit.A.START + sum(s["limit"] for s in ours) + kit.A.END <= cap / kit.A.PRICE * 60 - 15
+    assert sum(s["expects"] for s in more) <= 6 and sum(s["expects"] for s in more) * kit.A.PRICE / 60 <= 0.20
+
+
+def test_the_rivers_steps_never_hide_the_councils_answer(kit, good, monkeypatch):
+    plain = kit.result(str(good.results))
+    assert "**GO ON: V2" in plain and plain.index("GO ON") < plain.index("Search on the river") and plain.rstrip().endswith("Nothing to read yet.")
+    monkeypatch.setattr(kit.river, "page", lambda folder: 1 / 0)
+    broken = kit.result(str(good.results))
+    assert "**GO ON: V2" in broken and "THE RIVER'S RESULTS COULDN'T BE READ" in broken
+
+
+def test_the_river_plays_the_tables_of_its_page(kit, cfg):
+    """docs/research/runs/search_next/river/truth/BIG_TREE.md: the step plays the tables and the numbers that its reader asks for."""
+    played = {}
+    for s in cfg["steps"][-2:]:
+        cmd = s["runs"][0]["cmd"]
+        for x in (cmd[i + 1] for i, w in enumerate(cmd) if w == "--table"):
+            played[x.partition("=")[0]] = (s["name"], int(x.rpartition("=")[2]))
+    assert played == {n: x[:2] for n, x in kit.river.TABLES.items()}
 
 
 def test_the_seeds_are_the_plans(cfg):
-    text = json.dumps(cfg["steps"]) + open(PLAY, encoding="utf-8").read()
+    text = json.dumps(cfg["steps"][:-2]) + open(PLAY, encoding="utf-8").read()
     with open(os.path.join(J.ROOT, "docs", "research", "seeds.json"), encoding="utf-8") as f:
         ours = next(x["seeds"] for x in json.load(f)["allocations"] if x["name"] == "council-2")
     assert not S.sealed(text)
