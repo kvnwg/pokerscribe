@@ -2,10 +2,12 @@
 
 use std::sync::Arc;
 
+use arena::View;
 use cfr::{Game, Node};
-use exam::forks::{Arm, Five, Job, Sums};
+use exam::forks::{Arm, Five, Hands, Job, Plays, Remembers, Sums};
 use exam::Kind;
 use lbr::{ActionProbs, PublicState, Strategy};
+use lbr6::Lbr6Config;
 use nlhe::{Action, Card, Street};
 use toygames::{Kuhn, Leduc};
 
@@ -76,10 +78,12 @@ struct Cards {
     turned: bool,
     /// It is turned before the flop too.
     always: bool,
+    /// It gives up more than it should after the flop.
+    soft: bool,
 }
 
-const PLAIN: Cards = Cards { turned: false, always: false };
-const OTHER: Cards = Cards { turned: true, always: false };
+const PLAIN: Cards = Cards { turned: false, always: false, soft: false };
+const OTHER: Cards = Cards { turned: true, always: false, soft: false };
 
 impl Strategy for Cards {
     fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
@@ -98,7 +102,7 @@ impl Strategy for Cards {
         if legal.check {
             return out.push(Action::Check, left);
         }
-        let call = left * likes.powi(if first { 4 } else { 1 });
+        let call = left * likes.powi(if first || self.soft { 4 } else { 1 });
         out.push(Action::Call, call);
         out.push(Action::Fold, left - call);
     }
@@ -114,13 +118,13 @@ fn job(arms: Vec<Arm>, five: Five, lone: bool) -> Job {
         seed: 1_318_966,
         hands: 50,
         pairs: 20,
-        same_before_flop: true,
+        ways: Hands::WAYS.to_vec(),
         whole_from: 0.0,
     }
 }
 
 fn arm(plays: Cards) -> Arm {
-    Arm { plays: Arc::new(plays), one_hand: false }
+    Arm { plays: Plays::Every(Arc::new(plays)), same_before_flop: true }
 }
 
 #[test]
@@ -131,6 +135,60 @@ fn a_bot_that_changes_nothing_reads_zero() {
         assert!(s.decisions > 0);
         assert_eq!((s.chips, s.ways, s.forks), (0.0, [0.0; 3], 0));
     }
+}
+
+/// It plays as the file until somebody has shown it a bluff, and likes low cards for the rest of the table's hands: a bot that remembers.
+struct Grudge {
+    angry: bool,
+    hands: u32,
+}
+
+impl Remembers for Grudge {
+    fn begin_session(&mut self, _: u64) {
+        self.angry = false;
+    }
+    fn begin_hand(&mut self, view: &View<'_>) {
+        assert_eq!(view.player_id(view.seat()), Some(view.seat() as u32));
+        self.hands += 1;
+    }
+    fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)> {
+        let mut out = ActionProbs::new();
+        let state = search::agents::visible_state(view);
+        if self.angry { OTHER } else { PLAIN }.action_probs(&PublicState::new(&state), view.hole(), &mut out);
+        out.as_slice().to_vec()
+    }
+    fn end_hand(&mut self, view: &View<'_>) {
+        self.angry |= self.hands > 5 && (0..view.num_players()).any(|s| s != view.seat() && view.shown(s).is_some_and(|h| h[0] / 4 + h[1] / 4 < 8));
+    }
+}
+
+#[test]
+fn a_bot_that_remembers_too() {
+    let new = || Box::new(Grudge { angry: false, hands: 0 }) as Box<dyn Remembers>;
+    for (five, lone) in [(Five::Weak(Kind::Learned), false), (Five::Strong(Arc::new(PLAIN)), true)] {
+        let mut job = job(vec![Arm { plays: Plays::Remembers(Arc::new(new)), same_before_flop: true }], five, lone);
+        job.pairs = 40;
+        agrees(&job, 400);
+    }
+}
+
+#[test]
+fn an_attacker_wins_nothing_more_from_a_bot_that_changes_nothing() {
+    for config in [Lbr6Config::fcpa6(), Lbr6Config::wide()] {
+        let mut job = job(vec![arm(PLAIN)], Five::Attacker(Arc::new(config)), true);
+        job.hands = 20;
+        let s = job.row(0).unwrap().arms[0];
+        assert!(s.decisions > 0);
+        assert_eq!((s.chips, s.ways, s.forks), (0.0, [0.0; 3], 0));
+    }
+}
+
+#[test]
+fn an_attacker_who_knows_the_bot_too() {
+    // He takes milliseconds a move, so fewer hands and play-outs.
+    let mut job = job(vec![arm(Cards { soft: true, ..PLAIN })], Five::Attacker(Arc::new(Lbr6Config::fcpa6())), true);
+    (job.hands, job.pairs, job.ways) = (10, 3, vec![Hands::All]);
+    agrees(&job, 200);
 }
 
 /// The mean of what `f` reads from a table number, and its error.
@@ -149,13 +207,14 @@ fn agrees(job: &Job, numbers: u64) {
         let parts: Vec<_> = (0..4).map(|k| s.spawn(move || (0..numbers).filter(|n| n % 4 == k).map(|n| job.row(n).unwrap().arms).collect::<Vec<_>>())).collect();
         parts.into_iter().flat_map(|p| p.join().unwrap()).collect()
     });
+    assert!(rows.iter().flatten().all(|s| s.odd == 0));
     for a in 0..job.arms.len() {
         let rows: Vec<Sums> = rows.iter().map(|r| r[a]).collect();
         let (chips, off) = read(&rows, |s| s.chips);
         let (calm, by) = read(&rows, |s| s.ways[2]);
         assert!(calm.abs() > 5.0 * by, "there is something to see: {calm} ± {by}");
         let mut before = off;
-        for w in 0..3 {
+        for w in (0..3).filter(|&w| job.ways.contains(&Hands::WAYS[w])) {
             let (value, error) = read(&rows, |s| s.ways[w]);
             let (apart, by) = read(&rows, |s| s.ways[w] - s.chips);
             println!("arm {a}: chips {chips:.0} ± {off:.0}, way {w} {value:.0} ± {error:.0}, apart {apart:.0} ± {by:.0}");
@@ -169,7 +228,7 @@ fn agrees(job: &Job, numbers: u64) {
 
 #[test]
 fn among_copies_of_a_file_the_forks_give_what_the_chips_give() {
-    agrees(&job(vec![arm(OTHER), Arm { plays: Arc::new(OTHER), one_hand: true }], Five::Strong(Arc::new(PLAIN)), false), 400);
+    agrees(&job(vec![arm(OTHER), Arm { plays: Plays::One(Arc::new(OTHER)), same_before_flop: true }], Five::Strong(Arc::new(PLAIN)), false), 400);
 }
 
 #[test]
@@ -186,8 +245,8 @@ fn among_weak_players_of_every_kind_too() {
 
 #[test]
 fn a_bot_that_plays_otherwise_before_the_flop_too() {
-    let mut job = job(vec![arm(Cards { turned: true, always: true })], Five::Strong(Arc::new(PLAIN)), false);
-    job.same_before_flop = false;
+    let mut job = job(vec![arm(Cards { turned: true, always: true, soft: false })], Five::Strong(Arc::new(PLAIN)), false);
+    job.arms[0].same_before_flop = false;
     agrees(&job, 400);
 }
 

@@ -8,8 +8,12 @@ publish = false
 [dependencies]
 arena = { path = "../arena" }
 blueprint = { path = "../blueprint" }
+# A bot that remembers its players (exam::forks).
+council = { path = "../council" }
 eval = { path = "../eval" }
 lbr = { path = "../lbr" }
+# The attackers (exam::forks).
+lbr6 = { path = "../lbr6" }
 nlhe = { path = "../nlhe", features = ["eval"] }
 # A bot somebody else made, running as its own program.
 outside = { path = "../outside" }
@@ -23,7 +27,6 @@ abstract_game = { path = "../abstract_game" }
 # examples/free_check.rs counts the decisions a file's tree couldn't follow.
 blueprint = { path = "../blueprint" }
 cfr = { path = "../cfr" }
-council = { path = "../council" }
 # tests/forks.rs checks the rule of the forks on small games.
 toygames = { path = "../toygames" }
 

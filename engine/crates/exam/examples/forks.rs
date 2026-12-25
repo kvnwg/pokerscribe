@@ -1,19 +1,21 @@
 //! What a bot that thinks wins more than its plain file, by its forks (`exam::forks`): a JSON line for every table number.
 //!
 //! ```text
-//! forks --plain NAME --arms NAME[,NAME...] --table formula|amateur|learned|strong:NAME|strong:same|lone:NAME|lone:same --seed N
-//!       [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200] [--whole-from BB] [--threads 4]
+//! forks --plain NAME --arms NAME[,NAME...] --table formula|amateur|learned|strong:NAME|strong:same|lone:NAME|lone:same|fcpa6|wide-t --seed N
+//!       [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200] [--ways dealt,own,all] [--whole-from BB] [--threads 4]
 //! ```
 //!
-//! An arm's name may begin with `one-hand:` for a searcher that thinks about its own hand alone (`mfocus=on`). `--players`: whose
-//! weak tables (a tuning seed of the exam's). Read with `docs/research/runs/exam/thinker/read.py`.
+//! An arm's name may begin with `one-hand:` for a searcher that thinks about its own hand alone (`mfocus=on`), or with `free:` for a
+//! bot that doesn't play as the file before the flop. `player:` seats any agent, also one that can't say its chances. `same` is the file itself. A `council:` keeps its notes for the hands of one table
+//! number. `--players`: whose weak tables (a tuning seed of the exam's). Read with `docs/research/runs/exam/thinker/read.py`.
 
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
 
-use exam::forks::{Arm, Five, Job, Shared, Sums};
+use exam::forks::{Acts, Arm, Five, Hands, Job, Plays, Remembers, Shared, Sums};
 use exam::Kind;
+use lbr6::Lbr6Config;
 use rayon::prelude::*;
 use serde_json::json;
 
@@ -27,13 +29,33 @@ fn main() -> Result<(), String> {
     let names: Vec<&str> = need("--arms")?.split(',').collect();
     let mut arms = vec![];
     for name in &names {
-        let (one_hand, name) = name.strip_prefix("one-hand:").map_or((false, *name), |x| (true, x));
+        // At this table a council keeps its notes. Read as a strategy it would know nobody.
+        if let Some(council) = search::agents::council_named(name, 0) {
+            let council = council?;
+            let new = move || Box::new(council::agent::Adviser::new(Arc::clone(&council))) as Box<dyn Remembers>;
+            arms.push(Arm { plays: Plays::Remembers(Arc::new(new)), same_before_flop: false });
+            continue;
+        }
+        if let Some(name) = name.strip_prefix("player:") {
+            let agent = search::agents::agent(name, 0, &nlhe::Rake::NONE)?;
+            let new = move || Box::new(Acts(agent.player())) as Box<dyn Remembers>;
+            arms.push(Arm { plays: Plays::Remembers(Arc::new(new)), same_before_flop: false });
+            continue;
+        }
+        let (free, name) = name.strip_prefix("free:").map_or((false, *name), |x| (true, x));
+        let (one, name) = name.strip_prefix("one-hand:").map_or((false, name), |x| (true, x));
         let plays = if name == "same" { Arc::clone(&plain) } else { open(name)? };
-        arms.push(Arm { plays, one_hand });
+        arms.push(Arm { plays: if one { Plays::One(plays) } else { Plays::Every(plays) }, same_before_flop: !free });
     }
     let table = need("--table")?;
-    let lone = table.starts_with("lone:");
+    let attacker = match table {
+        "fcpa6" => Some(Lbr6Config::fcpa6()),
+        "wide-t" => Some(Lbr6Config::wide()),
+        _ => None,
+    };
+    let lone = table.starts_with("lone:") || attacker.is_some();
     let five = match table.strip_prefix("strong:").or(table.strip_prefix("lone:")) {
+        _ if attacker.is_some() => Five::Attacker(Arc::new(attacker.expect("he is"))),
         Some("same") => Five::Strong(Arc::clone(&plain)),
         Some(name) => Five::Strong(open(name)?),
         None => Five::Weak(Kind::named(table).ok_or(format!("no kind is called {table}"))?),
@@ -51,7 +73,7 @@ fn main() -> Result<(), String> {
         seed: seed as u64,
         hands: number("--hands", 300.0)? as u64,
         pairs: number("--pairs", 200.0)? as usize,
-        same_before_flop: true,
+        ways: (0..3).filter(|&w| args.get("--ways").is_none_or(|x| x.split(',').any(|y| y == ["dealt", "own", "all"][w]))).map(|w| Hands::WAYS[w]).collect(),
         whole_from: number("--whole-from", 0.0)?,
     };
     let (first, count) = (number("--first", 0.0)? as u64, number("--count", 1.0)? as u64);
@@ -60,7 +82,7 @@ fn main() -> Result<(), String> {
     let arm = |s: &Sums| {
         json!({
             "chips": short(s.chips), "ways": s.ways.map(short), "noise": s.noise.map(|x| x.round()), "streets": s.streets.map(short),
-            "decisions": s.decisions, "forks": s.forks, "thinking": short(s.thinking), "pricing": short(s.pricing),
+            "decisions": s.decisions, "forks": s.forks, "odd": s.odd, "thinking": short(s.thinking), "pricing": short(s.pricing),
         })
     };
     pool.install(|| {

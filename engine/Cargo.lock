@@ -321,6 +321,7 @@ dependencies = [
  "council",
  "eval",
  "lbr",
+ "lbr6",
  "nlhe",
  "outside",
  "rayon",
