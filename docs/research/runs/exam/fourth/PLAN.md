@@ -111,12 +111,12 @@ They come last, on one page, `settings.json` in this folder. `prepare.py fill` w
 
 ## If a third form comes
 
-The manager asked on 25 December 2026, 15:26 UTC. Real people call huge bets less often than our models think (`../../council/big_bets/README.md`), and a form with a correction for that is being built ("V1c"). **The exam is held until it is read. What would refuse it here, and what is the smallest change?** Tried with a made-up word, `stay=on`, on a stand-in of the council's job. No code is changed yet.
+The manager asked on 25 December 2026, 15:26 UTC. Real people call huge bets less often than our models think (`../../council/big_bets/README.md`), and a form with a correction for that is being built ("V1c"). **The exam is held until it is read. What would refuse it here, and what is the smallest change?** Tried on a stand-in of the council's job, first with a made-up word and at 15:50 UTC with the real one, as it was learned: `shy=` and 24 numbers, six for each kind (`big_bets/learned.txt` on `claude/better-reading-1`). Its check isn't read yet. No code is changed yet.
 
 | What says no today | Where | The smallest change |
 | --- | --- | --- |
-| "options: stay=on isn't allowed here" | `tools/exam/make_config.py` 411, `NEW_COUNCIL_MORE` | One entry: the word and what it may say |
-| "the engine in this checkout doesn't know stay" | `make_config.py` 474, which reads the engine's own list (`WEIGHED`, `engine/crates/council/src/agent.rs` 729) | None here. The form's makers put the word into that list, and their code comes to main first |
+| "options: shy=... isn't allowed here" | `tools/exam/make_config.py` 411, `NEW_COUNCIL_MORE` | One entry: `shy`, and what it may say (six numbers with colons, for all or for each kind) |
+| "the engine in this checkout doesn't know shy" | `make_config.py` 474, which reads the engine's own list (`WEIGHED`, `engine/crates/council/src/agent.rs` 729) | None here. Today `shy=` is for trials only. The form's makers put the word into that list, and their code comes to main first |
 | "known.json belongs to other forms" | The council's job, `council_1/prepare.py` 72 | The job's own turn, below |
 | "THE COUNCIL'S CODE IS ANOTHER ONE" | `prepare.py` 99 in this folder | None in the code. The proof again, then the new mark into `settings.json` |
 | "already holds a council" | `prepare.py` 129, only if somebody has filled the page from council-1 | **Don't run `LAUNCH.md`'s command A on council-1's results now** |
@@ -125,14 +125,14 @@ The manager asked on 25 December 2026, 15:26 UTC. Real people call huge bets les
 **Two more lines, which refuse nothing but would be wrong:**
 
 - `prepare.py` 36 names the folder whose reader is asked. It has to name the new job's.
-- `prepare.py` 38, `LABELS`: without an entry the card says only "Today's council with agree=off&bluffs=agree&stay=on." The entry should say in plain words that it expects fewer calls of big bets, and that this was learned from recorded hands of 2009.
+- `prepare.py` 38, `LABELS`: without an entry the card says only "Today's council with agree=off&bluffs=agree&shy=" and the 24 numbers. The entry should say in plain words that it expects fewer calls of big bets, and that this was learned from recorded hands of 2009.
 
 **So this kit needs three lines and one test changed, and a few minutes.** With the word on the page's list and in the engine the config is made. Nothing else changes: the job, the reader, the sealed people, the chances, the sizes, the price of the exam and BR6 never look at the council's words.
 
 **What the form's makers have to keep to, so that it stays so small:**
 
 1. **One word, off if it isn't named.** Without it V0 and V1b play the very hands of today. If the correction went into the models themselves, today's council would be another one, and the exam would have nobody to compare with.
-2. **On or off, with the numbers in the code.** Numbers in the name work too, but no comma and no space: the job refuses those.
+2. **No comma and no space in the word's value.** `shy=` has only colons, points and `_`, and passes. Any number changed afterwards makes another council, so they are frozen before its turn.
 3. No clock and nothing drawn by chance: a session has to repeat to the last digit.
 
 **The council's own job needs a turn for it** (`../../council/next_version/council_1/`). Its config is never changed once launched, so the turn is a copy of that folder under a new name:
@@ -141,7 +141,8 @@ The manager asked on 25 December 2026, 15:26 UTC. Real people call huge bets les
 | --- | --- |
 | New | The forms in `steps.json`, the folder's name in it (five times), in `prepare.py` and in the settings example, `known.json` (one command, $0), a dry run |
 | Seeds | New ones in `kit/play.py` 24 to 29, with their block in `seeds.json`. On council-1's own cards V1c would be read on tables whose answers are known |
-| Unchanged | The steps and the reader. It takes any forms, by their names. The first new one is its base: **with V0, V1b and V1c in this order, V1c is chosen only if it is ahead of V1b by an error** |
+| **One step has to change** | **`price`, `kit/play.py` 94 to 97.** It makes one set of notes for all forms with the same kinds, and takes the first new form's. With V0, V1b and V1c that is V1b. Notes hold how well each model foretold a player, and `shy=` changes what the models foretell. **So V1c's safe price would come from V1b's notes, and nothing would refuse it.** The cure: a form with `shy=` gets a set of its own (two or three lines and a test; the step then makes two sets, so it takes longer and costs a little more). With V0 and V1c alone V1c's price is right as it is, and only V0's own figure there comes from the wrong notes |
+| Unchanged | The other steps and the reader. It takes any forms, by their names. The first new one is its base: **with V0, V1b and V1c in this order, V1c is chosen only if it is ahead of V1b by an error** |
 | Price | About $1.70 with three forms, as council-1. About $1.40 with V0 and V1c alone (estimated), but then nobody sees V1c beside V1b |
 
 **What the change can't bring along:**
