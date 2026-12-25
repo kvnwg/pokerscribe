@@ -1,0 +1,111 @@
+# A second file for open hands: the kit
+
+**In work since 18:15 UTC on 25 December 2026. Nothing is launched, $0 spent.**
+
+**Like you're five.** Our best bot, `big-tree`, plays well against everybody. A bot that practised with bad players takes much more from bad players, but clever ones take much more from it. So it can't be our bot. The new idea is to keep both: the good one plays, and only when everybody still in the hand is surely a bad player, the practised one plays that one hand. This kit makes the practised one at full size.
+
+**Whether the idea works is not decided here.** The lab of the two files decides it tonight (`docs/research/runs/council/two_files/PLAN.md`, on the branch `claude/better-reading-1`), and it chooses the form. If it says no, this isn't bought.
+
+**What is asked for if it says yes:** one training on a rented machine, **@@PRICE@@, never more than $5.00, under three hours.** It adopts nothing.
+
+| Part | Where it stands |
+| --- | --- |
+| The form: how often a weak player sits there, and which kinds | **Empty.** The lab chooses it. `prepare.py form` takes a chance of 0.1, 0.2 or 0.4 and kinds out of `GTDR` |
+| The length | @@LENGTH@@ (part 1) |
+| The job, with its new stops and measurements | Written and tested (part 2, `tools/full_size/second_job.py`) |
+| Both files on one machine | Fits easily (part 4) |
+| The dry run of what is new | @@DRY@@ |
+| The launch steps | `LAUNCH.md` |
+
+It is the kit of the training with weak seats (`../weak_seats_full/`, parked) for another purpose. The training is that one's. What differs is below, and a test holds the two configs against each other.
+
+| | The parked kit | This one |
+| --- | --- | --- |
+| Rounds | 1,190 million (chance 0.1) | @@ROUNDS@@ |
+| The discounts end after | 450 million, 38% | **31% of the training,** as that kit's review asked (370 of 1,190) |
+| Files after | 409, 818 and the last | 204, 409 and the last |
+| It ends early if | it is too slow or out of time; **a seat among strong players loses too much; an attacker wins too much** | it is too slow or out of time; **or it is broken** |
+| Each file meets | R4, `big-tree` and fcpa6 | The exam's three weak kinds, beside `big-tree` on the same cards |
+| The last file also meets | the same | fcpa6, off6 and trap6, and `big-tree` in both seatings. All four are reported and decide nothing |
+| The machine's disk | 1,000 MB a second | 1,500, so that a save takes 66 seconds of Google's 120 at a Spot stop |
+
+@@PART1@@
+
+## 2. The stops, and what is measured instead
+
+**This file never sits down alone.** So a seat lost among strangers and what an attacker wins from it are no reasons to stop. They are its price instead: what a wrong guess about the table costs. The council's settings need that figure, so it is measured, not judged.
+
+| After | It ends if | Why |
+| --- | --- | --- |
+| 12 minutes of training | Under 91,000 rounds a second | The last file would get under 60% of its rounds. Something is wrong with the machine |
+| The first two files | Under 80,000 with the saves counted in | The same |
+| | **It isn't clearly (2.5 errors) ahead of `big-tree`, on average over the three weak kinds** | That is all it is for. The lab's files are ahead by 11 to 30 after far less training. So a file without it is broken |
+| | It can't be played at all, or it makes an illegal move | Broken |
+| Spot stops | Under 10 minutes of training are left before the next file | The files so far stay |
+| The cap | $5.00. The job asks the cloud program when that is, and ends its training 22 minutes before | Never raise it |
+
+**What is measured, always for the new file and `big-tree` on the same cards:**
+
+| When | What | How much | Error, bb/100 | Minutes |
+| --- | --- | --- | --- | --- |
+| After every file | The plain file at `formula`, `amateur` and `learned`, as the exam seats them | 100,000 sessions of 300 hands a kind, tuning seed 1,316,632 | @@WEAKSE@@ | 1 |
+| After the last | **fcpa6, off6 and trap6**, R4's play before the flop in all three | 300,000 deals a file | About 1.1 | @@ATTMIN@@ |
+| | The new file alone among five `big-tree`, and one `big-tree` among five of it | 2 million deals each | 0.2 | 2 |
+
+- **All three attackers fit,** so the kit doesn't have to guess which two matter. The lab may still say that one is enough: `attack.attackers` in the config.
+- **If one of the last measurements fails, the run still ends well:** the training is paid for by then. `result` then says `ASK THE MANAGER before it plays`, and why.
+- **`result` prints each attacker's figure.** The highest one, with two errors on top, is what the council's price has to cover. The lab's plan makes the price of an open hand out of it: divided by 5 x 0.65. So 13.7 ± 1.4 bb/100, as off6 won in the lab from a chance of 0.1, are 0.05 big blinds a hand.
+- **BR6 isn't in this job.** The lab's plan wants the strongest learned attacker on this file too, before any exam. That took 34 minutes on this machine for `big-tree`, about $0.90, and doesn't fit under $5 with the rest. It belongs to the council's job, or to one of its own.
+- **None of it says how good the two files are together.** At the weak tables here the new file plays every hand. At a real table it gets only the open ones.
+
+## 3. The trade-offs, and what they may cost
+
+| Choice | Possible cost, bb/100 | What shows it |
+| --- | --- | --- |
+@@TRADE@@
+| **No stop for what attackers win** | None at the table if the council's price covers it. **At full size it may be higher than in the lab,** and then the council opens later and the gain shrinks | The three attackers on the last file. The council's settings have to be made from this file's own figures, not from the lab's |
+| It learns another game than the strong players' | In the lab 0.26 to 3.73 alone among strangers, by the chance. It counts only in hands that the council opens by mistake | The two seatings beside `big-tree` |
+| The weak players are our own models of people | Unknown. Real people may err differently. **The exam's weak kinds are relatives of the practice table** (`../weak_seats/REVIEW.md`), so the gain measured here is too kind to it | Only tables whose makers it never met: `gut` for `GTDR`, in the lab and in the council's exam. Not here |
+| One training, one seed | About 0.3 at the weak kinds, 1.3 for an attacker (measured in the lab) | Nothing here |
+| 200 card groups, one tree, lagging copies | As in `big-tree`. Both files have them | `../full_size/PLAN.md` |
+| 300,000 deals an attacker, not 600,000 | An error of 1.1 instead of 0.8. With two errors on top the price of an open hand is 0.002 big blinds higher, so the council opens a little later | The error itself |
+
+**Over the line of 2: nobody knows what attackers win from this file at full size.** In the lab fcpa6 won 7.5 more with a chance of 0.1 and off6 13.7. That is why it never plays alone, and why its price is read before it plays at all.
+
+## 4. Both files on one machine, for the council's job afterwards
+
+**Yes, easily.** The council's job rents the same machine, with 134 GB of memory.
+
+| | Raw | In the small form |
+| --- | --- | --- |
+| `big-tree` | 16.5 GB | 0.99 GB, made and checked (`../../exam/after2/RESULTS.md`) |
+| The second file | 16.5 GB, the same to a few bytes: it is the same tree | **1.2 to 1.8 GB, an estimate** |
+| **Both** | **33 GB** | **About 2.5 GB** |
+| The card tables | Once for both files: they sort cards the same way | The same |
+
+- **All programs share the raw files.** They are mapped, not copied. The last job had seven such files in memory at once, 101 GB, on this machine. So the raw files do, and nothing has to be made small for the council's job.
+- **The small form's builder takes this file as it is.** Tried on the length test's three files (`trainer small look`, `make`, `check`): all 919,740,575 numbers of each came back the same.
+- **A practised file gets less small,** because weak players lead it into more situations. In the length test 129 MB with nobody weak, 162 with a chance of 0.2 and 182 with 0.4. Without the index, which is the same for all, that is 1.5 and 1.8 times as much. From there comes the estimate. A longer training fills the plain file too, so the real one is more likely at the lower end.
+- **Where the small form matters is the owner's own computer,** where both files have to lie beside each other.
+- **It costs the council's job a minute or two more** to fetch the second file from the bucket.
+
+## 5. The four safeguards
+
+1. **Trade-offs:** part 3.
+2. **The free check:** the two-files lab, at $0. It meets weak kinds, strangers and three attackers, and its rule stands on its own page. This kit can't be launched before it: `prepare.py` refuses without the form and the name of the page that says yes.
+3. **Coverage:** this job meets three weak kinds, `big-tree` and three attackers, two of them with bets off the menu. No strangers, no `gut`, no folk and no council. These are in the lab and in the council's exam.
+4. **An independent review** isn't needed under $10. The parked kit had one, and so had the next tree's (`../weak_seats_full/REVIEW.md`, `../../next_tree/full_size/REVIEW.md`). What they asked for is in the job.
+
+## Files
+
+| | |
+| --- | --- |
+| `tools/full_size/second_job.py` | The job: `tools/full_size/job.py`'s training, with these stops and measurements |
+| `tools/full_size/second_file.py`, `tests/test_second_file.py` | This kit's config and what `result` says, and the tests on a stand-in program |
+| `form.json`, `second-file-full.json` | The form (empty until step 0), and the plan |
+| `prepare.py`, `cloud-second-file-1.env.example`, `LAUNCH.md` | The launch steps |
+| `dry_run/` | The dry run and its report |
+| `length/` | The length test: its plans and figures |
+| `engine/crates/trainer` | The rented machine's program. New: `trainer exam`, the exam's own program inside it |
+
+**Seeds.** From the block 1,318,276 to 1,318,295 (`docs/research/seeds.json`, "hands-file-3"), from which nothing has been trained for money: the training 1,318,276, its two seatings beside `big-tree` 1,318,279 and 1,318,280, the invented weak players 1,318,281, the attackers' deals 1,318,282, the dry run 1,318,283 and 1,318,284, the length test 1,318,285 to 1,318,288. The weak tables have the exam's tuning seed 1,316,632, which a small whole run of the exam used before; no tuning seed is free any more. No judging, sealed or held-out seed is used.

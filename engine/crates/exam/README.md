@@ -319,7 +319,7 @@ How often each table folds, calls and raises, beside real people:
 cargo run --release -p exam -- tables --seed 1316603
 ```
 
-One table, several versions on the same cards (the job runs this; one JSON line comes out):
+One table, several versions on the same cards (the job runs this; one JSON line comes out). `trainer exam play ...` is the same program inside the one that trains (`crates/trainer`):
 
 ```bash
 cargo run --release -p exam -- play --seed 1316612 --table learned --arms tag,lbr-call --sessions 100
@@ -393,6 +393,7 @@ same maker, and for a table of the loosest amateurs (no table of the exam). It i
 | 1,316,696, 1,316,697 | Weak tables for softer versions of the new council, if a strike pays for itself (`docs/research/runs/council/room_safety/`) |
 | 1,316,699 | Trying `free_check` on a tiny file |
 | 1,316,700 | The weak players for versions that borrow the outside bot's play at some decisions (`docs/research/runs/outside_bot/WHERE.md`) |
+| 1,316,632 again | The second file for open hands beside `big-tree` at the three weak kinds, in its rented training and in the lab that chose its length (`docs/research/runs/trainer_hands/second_file_full/`) |
 | 1,316,654, 1,316,655 | The play table's small bot at the weak tables: three lengths of training, and the council on top (`docs/PLAY_TABLE.md`). The weak players at that table come from the whole tuning range |
 
 ## How they compare with real people

@@ -52,9 +52,12 @@ def python_sources(root: str = ROOT) -> Dict[str, str]:
     return {rel: sha256_of(os.path.join(root, rel)) for rel in PYTHON_FILES}
 
 
-def check_common(cfg: dict, form: str, kind: str, other: str, about: str, python: Sequence[str]) -> None:
+ALL_MATCHES = tuple(p + s for p in LABELS for s in "abcd")      # each file in both seatings against R4 and against the other file
+
+
+def check_common(cfg: dict, form: str, kind: str, other: str, about: str, python: Sequence[str], matches: Sequence[str] = ALL_MATCHES) -> None:
     """What this job's config has in common with that of a training from nothing (tools/full_size): R4 and one more file, three files to train, the
-    machine's time, and four matches a file."""
+    machine's time, and its ``matches``: four a file, or those that a kit names."""
     need(cfg.get("format") == form and cfg.get("kind") == kind, f"format {form}")
     need(re.match(r"^[0-9a-f]{40}$", str(cfg.get("build"))) is not None and isinstance(cfg.get("sources"), dict),
          "no build or sources: LAUNCH.md's settings step fills them in")
@@ -72,7 +75,7 @@ def check_common(cfg: dict, form: str, kind: str, other: str, about: str, python
          and type(share["merge_every"]) is int and share["merge_every"] > 0 and type(tr.get("written_first")) is bool,
          "sharing and written_first, as in the run before")
     need(t["slowest"] > 0 and t["least_seconds"] > 0 and t["calibration"]["after_seconds"] > 0, "the slowest speed, the least time of a stretch, and when the speed is read")
-    need(sorted(cfg["matches"]) == sorted(p + s for p in LABELS for s in "abcd"), f"both seatings against R4 and against {about}")
+    need(sorted(cfg["matches"]) == sorted(matches), f"both seatings against R4 and against {about}")
     for name, c in cfg["matches"].items():
         need(c["kind"] == "arena" and c["deals"] % c["shard_deals"] == 0, name)
 
