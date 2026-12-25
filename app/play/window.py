@@ -22,7 +22,7 @@ from .small import Choice, FitLabel, Tick
 from .table_view import Picture, TableView
 
 NEXT_HAND_MS = {"at once": 1500, "normal": 4000, "slow": 7000}
-NO_ENGINE = "The table needs the engine part of PokerScribe, and it isn't built yet.\nIn the Terminal, in PokerScribe's folder:  ./tools/play/setup_engine.sh"
+NO_ENGINE = f"The table needs the engine part of PokerScribe, and it isn't built yet.\nIn {bots.TERMINAL}, in PokerScribe's folder:  {bots.ENGINE}"
 
 
 class SettingsDialog(QDialog):
@@ -210,7 +210,7 @@ class PlayWindow(QMainWindow):
         if strategy is None:
             if bots.BY_KEY[key].needs_file:
                 key = "learned"
-            self.problem.setText(f"{problem}\n\nTo make a small one, type this in the Terminal, in PokerScribe's folder:\n{bots.MAKE}\n\n"
+            self.problem.setText(f"{problem}\n\nTo make a small one, type this in {bots.TERMINAL}, in PokerScribe's folder:\n{bots.MAKE}\n\n"
                                  "Or choose a file in the settings. The weak players need none.")
         self.problem.setVisible(strategy is None)
         self.advice_card.setVisible(strategy is not None)

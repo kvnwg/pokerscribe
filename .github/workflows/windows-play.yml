@@ -1,0 +1,165 @@
+name: Windows play table
+
+# The play table on Windows (docs/PLAY_TABLE.md, "On a Windows PC"): the owner's own script on a fresh machine, then the
+# table's tests against what it built. By hand, and on pull requests that touch the table or the engine under it. It takes
+# no other check's place: rust.yml and python.yml run everything, on Linux.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/small-own-file-1]
+  pull_request:
+    paths:
+      - ".github/workflows/windows-play.yml"
+      - "play_windows.cmd"
+      - "tools/play/**"
+      - "app/play/**"
+      - "app/tests/test_play_table.py"
+      - "app/tests/play_window_probe.py"
+      - "engine/Cargo.*"
+      - "engine/crates/play/**"
+      - "engine/crates/py/**"
+      - "engine/crates/blueprint/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-play-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  owner:
+    name: The owner's script, and the table's tests
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      # As it can be on somebody's PC: a name with a space and a letter that isn't English.
+      POKERSCRIBE_HOME: ${{ github.workspace }}\Zoë at home\PokerScribe
+    defaults:
+      run:
+        working-directory: poker scribe
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: poker scribe
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      # The machine has much that a PC at home doesn't: compilers, linkers, Unix tools. The script gets Windows itself,
+      # Python, and Rust where its installer puts it, and nothing else.
+      - name: A search path as on a PC at home
+        run: |
+          $bare = "$env:SystemRoot\system32;$env:SystemRoot;$env:SystemRoot\System32\Wbem;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          "BARE=$bare" >> $env:GITHUB_ENV
+          "PYTHON_FOLDER=$(Split-Path (Get-Command python).Source)" >> $env:GITHUB_ENV
+
+      - name: Without Python and Rust it says what to install
+        run: |
+          $env:PATH = $env:BARE
+          $env:CARGO_HOME = "C:\nowhere"
+          foreach ($x in "HKLM:\Software\Python", "HKCU:\Software\Python") { if (Test-Path $x) { Rename-Item $x "Python hidden" } }
+          $said = (& .\play_windows.cmd | Out-String)
+          $code = $LASTEXITCODE
+          foreach ($x in "HKLM:\Software\Python hidden", "HKCU:\Software\Python hidden") { if (Test-Path $x) { Rename-Item $x "Python" } }
+          $said
+          if ($code -ne 1) { throw "it ended with $code" }
+          foreach ($line in "winget install -e --id Python.Python.3.13", "winget install -e --id Rustlang.Rustup") {
+            if (-not $said.Contains($line)) { throw "it doesn't say: $line" }
+          }
+          if (Test-Path .venv) { throw "it began before everything was there" }
+
+      - name: The owner's script, with a tiny bot
+        run: |
+          $env:PATH = "$env:PYTHON_FOLDER;$env:BARE"
+          .\play_windows.cmd -SetupOnly -Rounds 20000
+          if ($LASTEXITCODE) { throw "it ended with $LASTEXITCODE" }
+          Get-ChildItem -Recurse $env:POKERSCRIBE_HOME | Select-Object FullName, Length
+
+      - name: A second time there is nothing left to do
+        run: |
+          $env:PATH = $env:BARE
+          $env:CARGO_HOME = "C:\nowhere"
+          $before = Get-Date
+          .\play_windows.cmd -SetupOnly
+          if ($LASTEXITCODE) { throw "it ended with $LASTEXITCODE" }
+          if (((Get-Date) - $before).TotalSeconds -gt 60) { throw "it did something again" }
+
+      # The robot plays with the window's own buttons against the bot just made: what the owner will do.
+      - name: The window, our bot and the council, from the bot's file
+        run: .\.venv\Scripts\python app\tests\play_window_probe.py robot --hands 40 --bot "$env:POKERSCRIBE_HOME\bot\strategy.bps" | Tee-Object old.json
+
+      - name: The same hands from the small form
+        run: |
+          cargo build --release --locked --manifest-path engine\Cargo.toml -p blueprint --bin blueprint
+          if ($LASTEXITCODE) { throw "blueprint isn't built" }
+          $blueprint = "engine\target\release\blueprint.exe"
+          New-Item -ItemType Directory "$env:POKERSCRIBE_HOME\small" | Out-Null
+          Copy-Item -Recurse "$env:POKERSCRIBE_HOME\bot\tables" "$env:POKERSCRIBE_HOME\small\tables"
+          foreach ($what in "make", "check") {
+            & $blueprint small $what "$env:POKERSCRIBE_HOME\bot\strategy.bps" "$env:POKERSCRIBE_HOME\small\strategy.bps"
+            if ($LASTEXITCODE) { throw "blueprint small $what ended with $LASTEXITCODE" }
+          }
+          .\.venv\Scripts\python app\tests\play_window_probe.py robot --hands 40 --bot "$env:POKERSCRIBE_HOME\small\strategy.bps" | Tee-Object small.json
+          $marks = "old.json", "small.json" | ForEach-Object { (Get-Content $_ | Select-Object -Last 1 | ConvertFrom-Json)."hands' mark" }
+          if (-not $marks[0] -or $marks[0] -ne $marks[1]) { throw "not the same hands: $marks" }
+        env:
+          CARGO_PROFILE_RELEASE_LTO: "off"
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+
+      # The rest of the app's packages too: one test presses the button in PokerScribe's own window.
+      - name: The table's tests
+        run: |
+          .\.venv\Scripts\python -m pip install --quiet -r requirements-dev.txt -r tools/phh/requirements.txt
+          .\.venv\Scripts\python -m pytest app/tests/test_play_table.py -rfEs --durations=5 --junitxml="$env:RUNNER_TEMP\play.xml"
+          if ($LASTEXITCODE) { throw "a test failed" }
+          $all = ([xml](Get-Content "$env:RUNNER_TEMP\play.xml")).testsuites.testsuite
+          if ([int]$all.skipped -or [int]$all.tests -lt 30) { throw "$($all.skipped) of $($all.tests) tests were skipped" }
+
+  engine:
+    name: cargo test, play and the small form
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: engine
+    env:
+      CARGO_PROFILE_RELEASE_LTO: "off"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustc --version
+      - run: cargo test --release --locked -p play
+      - run: cargo test --release --locked -p blueprint --test small
+
+  # Only while this is being made: the lines that install Python and Rust, on a machine without them.
+  trial:
+    name: Trial, the lines the script prints
+    runs-on: windows-latest
+    timeout-minutes: 60
+    continue-on-error: true
+    env:
+      POKERSCRIBE_HOME: ${{ github.workspace }}\home
+    steps:
+      - uses: actions/checkout@v7
+      - name: No Rust, no Python
+        run: |
+          rustup self uninstall -y
+          foreach ($x in "HKLM:\Software\Python", "HKCU:\Software\Python") { if (Test-Path $x) { Get-ChildItem -Recurse $x -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name; Remove-Item -Recurse $x } }
+          Get-Command winget -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
+          winget --version
+      - name: The lines
+        shell: powershell
+        run: |
+          $winget = Split-Path (Get-Command winget).Source
+          $env:PATH = "$env:SystemRoot\system32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0;$winget"
+          .\play_windows.cmd
+          winget install -e --id Python.Python.3.13 --accept-source-agreements --accept-package-agreements --disable-interactivity
+          "python: $LASTEXITCODE"
+          winget install -e --id Rustlang.Rustup --override "-y --profile minimal --default-host x86_64-pc-windows-gnu" --accept-source-agreements --accept-package-agreements --disable-interactivity
+          "rust: $LASTEXITCODE"
+          & "$env:USERPROFILE\.cargo\bin\rustup.exe" toolchain list
+          .\play_windows.cmd -SetupOnly -Rounds 20000
+          if ($LASTEXITCODE) { throw "it ended with $LASTEXITCODE" }

@@ -10,7 +10,7 @@ def main(argv=None) -> int:
     from . import bots
     from .prefs import Prefs
 
-    parser = argparse.ArgumentParser(prog="./run_mac.sh --play", description="Play against our bots, offline, with play chips.")
+    parser = argparse.ArgumentParser(prog=bots.START, description="Play against our bots, offline, with play chips.")
     parser.add_argument("--against", choices=[x.key for x in bots.LINEUPS],
                         help="; ".join(f"{x.key}: {x.title}" for x in bots.LINEUPS))
     parser.add_argument("--bot", metavar="FILE", help="the strategy file, or its name as the engine writes it: "

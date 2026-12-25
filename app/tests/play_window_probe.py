@@ -1,10 +1,12 @@
 """Plays at the table's window with its own buttons and keys, in a process of its own (app/tests/test_play_table.py):
 
     python app/tests/play_window_probe.py robot|layout|no-engine|no-file|rule4 [--hands 300] [--font FAMILY]
+    python app/tests/play_window_probe.py robot --bot FILE     our bot with the council, from this strategy file
 
 The engine refuses the table in a process that has loaded the app's screen reader, and pytest's has. Prints one line of
 JSON at the end; any error ends it with another exit code."""
 import argparse
+import hashlib
 import json
 import os
 import random
@@ -17,6 +19,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ["POKERSCRIBE_HOME"] = tempfile.mkdtemp(prefix="pokerscribe-play-")
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+BOT = ""  # a strategy file, for the robot
 FONT = None  # the computer's own, unless --font names another
 READERS = ("app.capture", "app.recognition", "app.vision", "app.interact", "app.ui")
 
@@ -30,7 +33,7 @@ def until(app, ready, seconds=30.0):
         time.sleep(0.0005)
 
 
-def window(lineup="learned", seed=5, strategy=None, **prefs):
+def window(lineup="learned", seed=5, strategy=None, file="", **prefs):
     from PySide6.QtGui import QFont, QFontInfo
     from PySide6.QtWidgets import QApplication
 
@@ -44,7 +47,7 @@ def window(lineup="learned", seed=5, strategy=None, **prefs):
         assert QFontInfo(app.font()).family() == FONT, f"the font {FONT} isn't here"
     if strategy:  # a test player of the engine's, which needs no file
         bots.find = lambda _="": (bots.Strategy(strategy, strategy, strategy), "")
-    w = PlayWindow(Prefs(lineup=lineup, **{"speed": "at once", "by_itself": False, "look": "dark", **prefs}), seed=seed)
+    w = PlayWindow(Prefs(lineup=lineup, strategy=file, **{"speed": "at once", "by_itself": False, "look": "dark", **prefs}), seed=seed)
     problems = []
     if w.game:
         w.game.failed.connect(problems.append)
@@ -99,7 +102,8 @@ def robot(hands):
 
     from app.play import words
 
-    app, w, problems = window("mix", strategy="lbr-call-or-raise")
+    app, w, problems = window("council", file=BOT) if BOT else window("mix", strategy="lbr-call-or-raise")
+    assert not BOT or w.lineup.currentData() == "council", w.problem.text()
     dice, moves, pictures, asked = random.Random(1), 0, [], 0
     w.game.changed.connect(pictures.append)
     for hand in range(1, hands + 1):
@@ -139,7 +143,10 @@ def robot(hands):
     total = sum(s["result"]["net"][0] for s in ends) / 100
     assert len(ends) == hands and abs(total - w.score.total) < 1e-6
     w.close()
-    return {"hands": w.score.hands, "moves": moves, "asked": asked, "marked": w.score.asked, "file": str(w.hands.path)}
+    # A mark of the hands without their date: the same players with the same cards make the same one.
+    played = "".join(x for x in w.hands.path.read_text(encoding="utf-8").splitlines(True) if not x.startswith(("year", "month", "day")))
+    return {"hands": w.score.hands, "moves": moves, "asked": asked, "marked": w.score.asked, "file": str(w.hands.path),
+            "hands' mark": hashlib.sha256(played.encode()).hexdigest()[:16]}
 
 
 def painted(w):
@@ -327,9 +334,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("what", choices=["robot", "layout", "no-file", "no-engine", "rule4"])
     parser.add_argument("--hands", type=int, default=300)
+    parser.add_argument("--bot", default="", help="robot: a strategy file for the five others, with the council on top")
     parser.add_argument("--font", help="a family of letters to draw with, instead of the computer's own")
     args = parser.parse_args()
-    FONT = args.font
+    BOT, FONT = args.bot, args.font
     started = time.monotonic()
     answer = globals()[args.what.replace("-", "_")](args.hands)
     answer["seconds"] = round(time.monotonic() - started, 1)

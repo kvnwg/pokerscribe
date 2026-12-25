@@ -14,6 +14,7 @@ from app.play import bots, hands, words
 from app.play.score import Score, error, per_100, signed, with_error
 
 ROOT = Path(__file__).resolve().parents[2]
+WINDOWS = sys.platform.startswith("win")
 MISSING = "the Rust engine module isn't built (engine/crates/py/README.md)"
 
 
@@ -55,7 +56,7 @@ def read_back(path, count, marked):
         assert set(raw.data["players"]) == {"You", "Bot 1", "Bot 2", "Bot 3", "Bot 4", "Bot 5"}
 
 
-@pytest.mark.parametrize("font", [None, "DejaVu Sans", "DejaVu Sans Mono"])
+@pytest.mark.parametrize("font", [None, *(("Verdana", "Courier New") if WINDOWS else ("DejaVu Sans", "DejaVu Sans Mono"))])
 def test_nothing_is_cut_off_and_nothing_overlaps(font):
     """With this computer's own letters and with two much wider ones: every computer draws with others."""
     pytest.importorskip("pokerscribe_engine", reason=MISSING)
@@ -68,15 +69,14 @@ def test_without_a_strategy_file_the_window_says_how_to_get_one():
     out = probe("no-file")
     assert out["lineup"] in bots.WEAK and out["shown"] and not out["problems"]
     assert out["enabled"] == [not x.needs_file for x in bots.LINEUPS]
-    assert bots.MAKE in out["says"] and "/nowhere/x.bps" in out["wrong file"] and bots.MAKE in out["wrong file"]
-    assert (ROOT / bots.MAKE).is_file()
+    assert bots.MAKE in out["says"] and str(Path("/nowhere/x.bps")) in out["wrong file"] and bots.MAKE in out["wrong file"]
+    assert (ROOT / bots.MAKE.split()[0]).is_file()
 
 
 def test_without_the_engine_the_window_says_how_to_build_it():
     out = probe("no-engine")
     assert out["game"] and not out["button"]
-    script = re.search(r"\./tools/\S+", out["says"]).group()
-    assert (ROOT / script).is_file()
+    assert out["says"].endswith("  " + bots.ENGINE) and (ROOT / bots.ENGINE).is_file()
 
 
 def test_the_table_never_runs_beside_the_screen_reader():
@@ -143,8 +143,11 @@ def test_the_council_is_the_frozen_one():
 ])
 def test_a_strategy_is_named_as_everywhere_in_the_engine(text, council, alone):
     s = bots.Strategy.of(text)
+    if WINDOWS:  # the same names, with the paths as Windows writes them; a whole council's name stays as it was given
+        slashes = lambda name: re.sub(r"/(x/[so]\.\w+|t\b)", lambda m: str(Path(m[0])), name)
+        council, alone = council if text.startswith("council:") else slashes(council), slashes(alone)
     assert (s.council, s.alone) == (council, alone)
-    assert "/x/" in s.problem()
+    assert str(Path("/x/_"))[:-1] in s.problem()
 
 
 def test_the_home_made_bot_is_found_with_its_card_groups(tmp_path, monkeypatch):
@@ -154,7 +157,7 @@ def test_the_home_made_bot_is_found_with_its_card_groups(tmp_path, monkeypatch):
     (home / "tables").mkdir(parents=True)
     bots.home_made().write_bytes(b"")
     strategy, problem = bots.find()
-    assert problem == "" and strategy.alone.startswith(f"blueprint:{home}/strategy.bps?tables={home}/tables&")
+    assert problem == "" and strategy.alone.startswith(f"blueprint:{home / 'strategy.bps'}?tables={home / 'tables'}&")
     assert bots.find(str(tmp_path / "other.bps"))[0] is None
 
 
