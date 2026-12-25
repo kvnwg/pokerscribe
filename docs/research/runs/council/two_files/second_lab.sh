@@ -21,7 +21,8 @@ case $M in
 esac
 [ "$M" != 0 ] || { [ -n "${TINY:-}" ] && NOPUSH=1; } || { echo "M=0 is a trial: TINY=1"; exit 1; }
 P=${P:-${CHANCE:-0.2}}; S=$((1318701 + 8 * (M - 1))); case $M in 0) S=1318733;; 5) S=1318737;; esac
-[ -z "${AS:-}" ] || { NAME=$AS; S=$((S + 4)); [ "$M" -lt 5 ] && [ "$M" != 0 ] || { echo "a second file only on machines 1 to 4"; exit 1; }; }
+TRAIN=$S      # a second file trains with S + 4 and plays on the first one's cards, so the three files can be held against each other
+[ -z "${AS:-}" ] || { NAME=$AS; TRAIN=$((S + 4)); [ "$M" -lt 5 ] && [ "$M" != 0 ] || { echo "a second file only on machines 1 to 4"; exit 1; }; }
 MWI=${MWI:-$LAB/files/mwi-2.bps}; K60=${K60:-$LAB/tables/k60}; K36=${K36:-$W/k36}; export MOST_GB=${MOST_GB:-13.5}
 O="$W/out"; F="$W/files"; mkdir -p "$O" "$F"
 if [ -n "${TINY:-}" ]; then SECONDS_=60 DEALS=4000 SESSIONS=100 FOLK=40 ATTACK=400; else SECONDS_=2400 DEALS=1000000 SESSIONS=24000 FOLK=12000 ATTACK=100000; fi
@@ -58,7 +59,7 @@ FULL=23000000; [ "$P" != 0.4 ] || FULL=11000000; [ "$P" != 0 ] || FULL=30760000
 if [ ! -s "$O/train-$NAME.jsonl" ]; then
   log "train $NAME ($KINDS, p = $P)"
   python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); d["abstraction"]=sys.argv[2]; print(json.dumps(d))' "$D/second_lab/spec.json" "$K36" > "$F/$NAME.json"
-  "$W/target-weak/release/examples/practise" "$F/$NAME.json" $S $KINDS "$P" "${EXPECTED:-$((FULL * SECONDS_ / 2400))}" 0 $SECONDS_ "$F/$NAME" > "$W/train.part" 2> "$W/train.err" && [ -s "$F/$NAME-time.bps" ] || stop "train $NAME" "$W/train.err"
+  "$W/target-weak/release/examples/practise" "$F/$NAME.json" $TRAIN $KINDS "$P" "${EXPECTED:-$((FULL * SECONDS_ / 2400))}" 0 $SECONDS_ "$F/$NAME" > "$W/train.part" 2> "$W/train.err" && [ -s "$F/$NAME-time.bps" ] || stop "train $NAME" "$W/train.err"
   mv "$W/train.part" "$O/train-$NAME.jsonl"; log "$NAME trained: $(tail -1 "$O/train-$NAME.jsonl" | cut -c1-300)"; save "$NAME trained"
 fi
 ours() { echo "blueprint:$1?tables=$2&$R&map=1"; }

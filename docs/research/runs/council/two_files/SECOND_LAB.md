@@ -1,8 +1,8 @@
 # Two files, the second lab: does it hold with better files and another training's luck?
 
-SECOND LAB: READY for machines 2, 3, 4 and 5, since 18:47 UTC, with a repaired script. Machine 1 trains `gr20` again since 18:46
+SECOND LAB: READY for machines 2, 3, 4 and 5, since 18:46 UTC, with a repaired script. Machine 1 trains `gr20` again since 18:46
 
-**18:47 UTC, 25 December 2026. No figure yet. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees). Machines 3 and 5 are new, with p = 0.4 (the manager's word of 18:22 UTC, before any figure).
+**18:46 UTC, 25 December 2026. No figure yet. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees). Machines 3 and 5 are new, with p = 0.4 (the manager's word of 18:22 UTC, before any figure).
 
 ## Memory: what went wrong at 18:36 and what is different now
 
@@ -91,7 +91,7 @@ M=2 nohup bash docs/research/runs/council/two_files/second_lab.sh > ~/two-files.
 - **It needs from the next tree's lab,** in `~/next-tree-lab` (or `LAB=...`): `files/mwi-2.bps`, `files/lean-1.bps`, `files/third-1.bps`, `tables/k60`, `tables/k60s`, `b/`. **`wide-*`, `between-*` and `mwi-1.bps` may be deleted there if the disk is short:** it needs 12 GB free. If one of the needed files is gone, it stops at once and says which.
 - **Memory:** up to 13.5 GB in training. Nothing else may run beside it, no tests and no builds either.
 - The same command goes on after a stop. Lines go to `claude/next-tree-lines-M`, folder `lines/M` here.
-- If another p turns out better: `P=0.1 AS=gr10` in front of the same command trains and plays that one too (machines 1 to 4).
+- If another p turns out better: `P=0.1 AS=gr10` in front of the same command trains and plays that one too, on the same cards as the first file (machines 1 to 4).
 
 **What was tried again after the repair (18:40 to 18:46 UTC, practice cards):** the 36 card tables (20 checks, none failed), a training of 4 minutes with p = 0.4, and its file at two tables. No illegal move.
 **What was tried before (18:10 to 18:16 UTC, in miniature on practice cards):** both builds, a training of one minute, all five tables, all three attackers, the reading and the `gut` table. No illegal move. The commands of machines 3 and 5 were only checked against stand-in programs, because my own training runs: every path, seed and size arrives as it should. The program for the tables gets `gut` by a small patch in its own copy of the code (`second_lab/gut.patch`), so the engine on this branch stays as it is.
@@ -119,5 +119,5 @@ M=2 nohup bash docs/research/runs/council/two_files/second_lab.sh > ~/two-files.
 
 ## Seeds
 
-1,318,701 to 1,318,740 (`docs/research/seeds.json`, `two-files-lab`). Machine M has S = 1,318,701 + 8 (M - 1): training S, deals among strong files S+1, cards at the weak tables S+2, attackers S+3, S+4 to S+7 for a second p. Machine 5 has S = 1,318,737 and no second p. 1,318,733 to 1,318,736: practice, never counted.
+1,318,701 to 1,318,740 (`docs/research/seeds.json`, `two-files-lab`). Machine M has S = 1,318,701 + 8 (M - 1): training S, deals among strong files S+1, cards at the weak tables S+2, attackers S+3. A second file trains with S+4 and plays on the same cards as the first (S+5 to S+7 stay unused). Machine 5 has S = 1,318,737 and no second p. 1,318,733 to 1,318,736: practice, never counted.
 The weak players: the exam's kinds from tuning seed 1,316,659 and the folk's open people from 1,317,844, tables 20,000 and up of both (the next tree played lower ones), `gut` 1,317,349. No judging seed, no sealed people, no held-out table.
