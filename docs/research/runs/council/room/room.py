@@ -29,6 +29,9 @@ SIDE = [
     ("see=truth&margin=0&hedge=0&deals=8", "the truth, 8 times the deals"),
     ("see=truth&margin=1&hedge=0.3", "the truth, one error off, hedge 0.3"),
     ("salt=1&home=seat&pool=on&deals=4", "one pot for all kinds, 4 times the deals"),
+    ("salt=1&home=seat&pays=0.06&credit=7.5&pool=on&deals=4", "the same with the account"),
+    ("salt=1&home=seat&pool=on", "the same with the usual deals"),
+    ("salt=1&home=seat&margin=0&hedge=0&gate=off&pool=on&deals=4", "the same without any caution"),
 ]
 PARTS = [("1 to 30", 30), ("31 to 100", 70), ("101 to 300", 200)]
 STREETS = ["before the flop", "flop", "turn", "river"]
@@ -112,7 +115,7 @@ def steps(paths):
         line(label, tables, less(a, b))
     print("-- priced, side arms less the arm they belong to")
     for b, label in side:
-        a = STEPS[0][0] if b.startswith("see=truth") else STEPS[6][0]
+        a = STEPS[0][0] if b.startswith("see=truth") else STEPS[7][0] if "pays=" in b else STEPS[2][0] if "margin=0" in b else STEPS[6][0]
         if all(a in t for t in tables.values()):
             line(label, tables, less(a, b))
     print("-- sessions, and moves that aren't the file's in percent")

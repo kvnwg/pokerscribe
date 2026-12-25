@@ -82,3 +82,23 @@ B0 at the very loose table comes last, and only if it takes less than 20 minutes
 A step can also be a gain: caution helps somebody whose models are wrong. The gate and the account are there for safety, not for winning. A change to them must be weighed against somebody who holds our file, knows the rule and fakes weakness (the bar: 5 bb/100 over a session; the safer council stands at 1.6 ± 0.9).
 
 The one pot is read as a hint and never as a new version. A version needs its own plan, a freeze, the faker's test and an exam.
+
+## Changed on the way (25 December 2026, 00:58 UTC)
+
+Written after the first 40 sessions a kind were read, and before anything below was played.
+
+**Fewer sessions.** The steps take three times as long as I thought: about 26 ms a move for a council and not 10, and the second training runs beside them. The arms also spread more than I guessed: 60 to 90 bb/100 a session for the first three steps. So the
+aim of 1 bb/100 for each step can't be met today. The first four steps are 18 to 108 bb/100 with errors of 3 to 10, which is enough to put them in order. The order of play is now: 80 sessions a kind for the steps, the three arms below, the very loose table, the second
+file. More sessions follow for as long as the clock allows.
+
+**Three arms more.** The one pot read +46 ± 4 where the frozen council read +15 ± 3. But it changes two things at once, the pot and four times the deals, and it has no account. So:
+
+| Arm | What it shows | Words |
+| --- | --- | --- |
+| the one pot with the account | What the change would be worth to the safer council | `salt=1&home=seat&pays=0.06&credit=7.5&pool=on&deals=4` |
+| the one pot, the usual deals | Whether it is the pot or the deals | `salt=1&home=seat&pool=on` |
+| the one pot without any caution | What the error taken off, the hedge and the gate cost it | `salt=1&home=seat&margin=0&hedge=0&gate=off&pool=on&deals=4` |
+
+They play the same sessions as the steps: 40 a kind at first, 80 if there is time. The one with the account sits at the very loose table too.
+
+**B0** played 1,600 sessions at the very loose table instead of 160, because it needs less than a second for one. The plain file played the same 1,600.
