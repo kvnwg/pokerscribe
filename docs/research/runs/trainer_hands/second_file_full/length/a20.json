@@ -1,0 +1,44 @@
+{
+ "spec": {
+  "players": 6,
+  "stack_bb": 100,
+  "menu": "six-mwi",
+  "abstraction": "K20",
+  "training": {
+   "seed": 1318285,
+   "threads": 4,
+   "compact_scale": 100.0,
+   "regret_floor": -3100000.0,
+   "linear": [
+    31250,
+    1250000
+   ],
+   "dense": {},
+   "every_hand": true,
+   "hands_per_deal": 128,
+   "weak_seats": {
+    "chance": 0.2,
+    "kinds": "GTDR",
+    "people": 1318288
+   }
+  },
+  "limp": "merged"
+ },
+ "every_minutes": 60.0,
+ "report_minutes": 1.0,
+ "huge_pages": false,
+ "streamed_export": true,
+ "sharing": {
+  "patient": true,
+  "merge_every": 64
+ },
+ "written_first": true,
+ "until": 6000000,
+ "strategies": {
+  "at": [
+   1500000,
+   3000000
+  ]
+ },
+ "stage_prefix": "a20"
+}
