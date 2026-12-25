@@ -1,4 +1,4 @@
-READY FOR A SECOND MACHINE (25 December 2026, 20:35 UTC). Part 2 can start at once, it waits for nothing.
+READY FOR A SECOND MACHINE (25 December 2026, 20:29 UTC). Part 2 can start at once, it waits for nothing.
 
 # Does fitting the models to each player help the next council?
 

@@ -41,7 +41,7 @@ The players are sessions 1,000 and up of those seeds, so none of them has met a 
 
 **The figure that chooses: the priced one, over the five kinds, each counted once.** Every move that isn't the file's is played out 60 times against the very players at the table. The chips really won stand beside it.
 
-Fixed on 25 December 2026, 20:32 UTC, before the first counted hand. The manager expected chips to be better by the hour. On this code they aren't: most of the time goes into the notes on the players, which both figures need, so the play-outs cost next to nothing.
+Fixed on 25 December 2026, 20:28 UTC, before the first counted hand. The manager expected chips to be better by the hour. On this code they aren't: most of the time goes into the notes on the players, which both figures need, so the play-outs cost next to nothing.
 
 | One session's difference between the two councils, bb/100 | Formula | Amateur | Learned | `gut` | Folk | Hours for an error of 1.0 |
 | --- | --- | --- | --- | --- | --- | --- |
