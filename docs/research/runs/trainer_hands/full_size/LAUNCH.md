@@ -97,5 +97,5 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 
 **7. The exam** is `../../exam/next/LAUNCH.md`, with its own yes and its own cap. Its step `prepare.py file` takes this run's folder: `~/hands-file-2/results`. It finds the right run by itself.
 
-The strategy files (66 GB) and the last checkpoint (99 GB, about $2 a month) stay in the bucket until the exam is read. The manager writes the result and the actual cost into
+The strategy files (66 GB) and the last checkpoint (99 GB, about $2 a month) stay in the bucket until the exam is read **and the owner has answered `LONGER.md`**: the longer training starts from that checkpoint, with this run's `log.jsonl`, its last strategy file and R4. The manager writes the result and the actual cost into
 `docs/research/experiments.md` and `MANAGER.md`, "Spend".

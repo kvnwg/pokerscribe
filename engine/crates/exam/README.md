@@ -374,6 +374,7 @@ same maker, and for a table of the loosest amateurs (no table of the exam). It i
 | 1,316,654 to 1,316,657 again | The fourth exam (`exam/fourth/`): 1,316,655 its pilot, how far two councils lie apart in a session; its small whole run 1,316,654 (test 1), 1,316,655 (test 2), 1,316,656 (the attackers), 1,316,657 (its known reading) |
 | 1,316,654 to 1,316,656 | The next exam's small whole run, with and without the council's version (`exam/next/dry_run.py`): test 1, test 2, the attackers and `off6` |
 | 1,316,657 | Its known reading, and two builds of the engine at the council's tables (`exam/next/same_council.py`) |
+| 1,316,658, and 1,316,680 only for a repeat | Did the bigger tree's file still get better after its first hour? Its four files among the strangers and at the weak tables (`docs/research/runs/trainer_hands/full_size/longer/four_files.py`) |
 | 1,316,656 again | A small BR6 on a lab file, in the dry run of the rented job after the third exam (`exam/after/dry_run.py`) |
 | 1,316,658, and 1,316,680 only for a repeat | Did the bigger tree's file still get better after its first hour? Its four files among the strangers and at the weak tables (`docs/research/runs/trainer_hands/full_size/longer/four_files.py`) |
 | 1,316,660 to 1,316,662 | The bigger tree's free check: `formula`, `amateur`, `learned` (`docs/research/runs/big_tree/free_check/`) |

@@ -9,6 +9,7 @@
 //! - [`playout`] deals hidden cards and plays the hand out; [`rule`] compares the moves.
 //! - [`notes`] remembers how each player of a session has played (a switch).
 //! - [`account`] counts what each player has given away in hands with shown cards (a switch, off).
+//! - [`population`]: the same models as weak players at the trainer's practice table.
 //! - [`gaps`]: what it does where the file under it has no stored answer (the outside bot's; ours always has one).
 //! - [`agent`] seats it at a table, by the name `council:FILE`; [`strategy`] lets an attacker read it.
 //!
@@ -30,6 +31,7 @@ pub mod models;
 pub mod notes;
 pub mod people;
 pub mod playout;
+pub mod population;
 pub mod practice;
 pub mod reading;
 pub mod rule;

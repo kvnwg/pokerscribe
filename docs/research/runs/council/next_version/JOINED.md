@@ -1,6 +1,6 @@
 # The three councils' code in one, and what it was checked against
 
-**Answer (25 December 2026, 17:06 to 19:23 UTC): yes, it is one code now, and no old council plays another hand in it.** The branch `claude/exam-four-1` holds main (#403) and the engine of `claude/outside-base-1` (`debts=on`), `claude/people-kind-1` (the fifth kind, P) and `claude/better-reading-1` (`shy=`). Every new word is off unless it is named.
+**Answer (25 December 2026, 17:06 to 19:23 UTC): yes, it is one code now, and no old council plays another hand in it.** The branch `claude/exam-four-1` holds main (#404) and the engine of `claude/outside-base-1` (`debts=on`), `claude/people-kind-1` (the fifth kind, P) and `claude/better-reading-1` (`shy=`). Every new word is off unless it is named.
 
 | Checked | Against | What came out |
 | --- | --- | --- |
@@ -15,7 +15,9 @@
 | Notes on paper: is the council that the fakers' programs rebuild the one at the table, with every new word? | The council at the table (`--example paper`) | Yes, at each of 766 moves: `debts=on`, `credit=5`, P, and all words at once, against formula players and somebody who acts weak. Again at a price of 0.03, where notes matter more: yes at each of 350 moves, and a council that knew nobody would differ in 34 |
 | V0 and V1b once more, after main's outside bot changes (#403) came in: the exam's own program, 7 tables, 8 sessions each | Main's exam program | The same to the last digit at all 7 tables |
 | V0, V1b and V2 at the folk and at formula, 240 sessions, played by another session | The code of `claude/outside-base-1`, where V2 was tested (`../planner/V2_TEST.md` there, dd9ace93b) | The same to the last byte |
-| The engine's tests, over the whole workspace | | **165 of 226 test programs pass, none failed.** Those of the council, the exam, the folk and the blueprint are among them. I stopped the rest at 19:23 UTC, because main has moved (#404) and the joined code has to be merged with it: all 226 run again on that code |
+| The engine's tests before #404 | | 165 of 226 test programs passed and none failed. I stopped the rest, because main had moved |
+| **With #404 in it:** the tests of the trainer, `cfr`, the council and the exam | | **All 83 test programs pass** (19:43 UTC). The other crates' run in the pull request's checks |
+| **With #404 in it:** V0 and V1b in the exam's own program, 7 tables, 8 sessions each | Main's exam program from before all of it | **Still running at 19:46 UTC.** The same to the last digit at the first table |
 
 Each of the first five lines: 4 sessions of 150 hands a kind and council, practice cards that never count, a small lab file. "To the last byte" means every session's chips and prices and every move that isn't the file's.
 
@@ -46,7 +48,7 @@ Each of the first five lines: 4 sessions of 150 hands a kind and council, practi
 | --- | --- | --- |
 | The engine: `debts=`, `shy=`, `credit=` in a name, the fifth kind P, kind W's trainer code | Yes | Every word is off unless it is named, and the old councils are proved the same (above) |
 | The kit council-2, with the river's truth test as its last steps | Yes, as a base for council-3 | **It isn't bought** (the manager, 18:59 UTC): in the exam's own seating V2 is 4.4 ± 1.3 behind today's council at the amateurs, so the exam would refuse it. Its page refuses the launch |
-| The fourth exam's kit: a page for a third form, the new mark `aca549b1900bbe93` | Yes, **and together with the engine.** With one and not the other, step 2 of its launch refuses | Its page says `council`: "no", so nothing can be launched |
+| The fourth exam's kit: a page for a third form, the new mark `37a69baa593ba117` | Yes, **and together with the engine.** With one and not the other, step 2 of its launch refuses | Its page says `council`: "no", so nothing can be launched |
 | The plan of council-3, the council with two files (`council_3/`) | Yes | A plan and a page that refuses |
 
 **What waits, and isn't in the way of a merge:**
@@ -54,4 +56,14 @@ Each of the first five lines: 4 sessions of 150 hands a kind and council, practi
 1. **The two files' code** (`second=`, `second-pays=`, `moves=`). It changes the council's code, so the mark changes, and the proof has to be played again (about 40 minutes on 4 cores).
 2. **The exam's settings page.** It is filled in from the rented job's results.
 
-**Before the merge comes main's #404** (the trainer's kit, 19:17 UTC). It clashes with this branch and touches the council's code, so the mark changes once more. The merged code gets its own proof below.
+## Main's #404 is in (19:46 UTC)
+
+It brings the trainer's practice with weak players and two kits for full-size training. It clashed with this branch in six files.
+
+| File | How it was solved |
+| --- | --- |
+| `seeds.json` | Both sides' entries stand |
+| `cfr/src/hands.rs`, `blueprint/src/spec.rs` | Main's trainer as it is. Our `goal` (the switch that trained the fifth kind) stays beside it, off unless it is named. **Together with trembling hands or weak seats it is refused,** because nobody has tried that |
+| `blueprint/tests/every_hand.rs`, the trainer's README, `Cargo.lock` | Both sides' |
+
+Two things beyond the clashes: main's practice table knows the four kinds G, T, D and R, as before, and refuses the fifth kind P and W by name, because it never had them. And the mark of the council's code is new: **`37a69baa593ba117`**.

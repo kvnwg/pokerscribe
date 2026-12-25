@@ -48,6 +48,7 @@ use std::sync::Arc;
 
 use abstract_game::{
     map_size, pot_fraction, table_root_with_ante, Bucketer, Limp, Mapping, TableGame, TableNext,
+    TableTree,
 };
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, LegalActions, State, Street};
@@ -238,12 +239,101 @@ pub struct MappedReading {
     pub taken: Vec<(usize, f64)>,
 }
 
-/// How a decision point reads a real action (see `TableBlueprint::read`).
-enum Read {
+/// How a decision point reads a real action (see [`read_action`]).
+pub(crate) enum Read {
     /// As this edge.
     Edge(usize),
     /// As one of two menu raises (edge indices), by the mapping's probabilities.
     Between(Mapping),
+}
+
+/// How the node `at` reads a real action: one edge, or two menu raises with the
+/// pseudo-harmonic mapping's probability of the lower; `None` when the abstract game
+/// can't follow (no such edge). `own`: the action is the reading seat's own
+/// ([`ReadRules::multiway_raise_all_in`] leaves those alone).
+pub(crate) fn read_action(
+    tree: &TableTree,
+    rules: &ReadRules,
+    at: u32,
+    abs: &State,
+    real: &State,
+    action: Action,
+    own: bool,
+) -> Option<Read> {
+    let mut edges = [Action::Fold; MAX_ACTIONS];
+    let mut len = 0;
+    for a in tree.actions(at) {
+        edges[len] = a;
+        len += 1;
+    }
+    let edges = &edges[..len];
+    let find = |want: fn(&Action) -> bool| edges.iter().position(want);
+    let mut raises = [(0usize, 0u32); MAX_ACTIONS];
+    let mut count = 0;
+    for (i, a) in edges.iter().enumerate() {
+        if let Action::RaiseTo(x) = a {
+            raises[count] = (i, *x);
+            count += 1;
+        }
+    }
+    let raises = &raises[..count];
+    Some(match action {
+        Action::Fold => Read::Edge(find(|a| *a == Action::Fold)?),
+        Action::Check | Action::Call => {
+            match find(|a| matches!(a, Action::Check | Action::Call)) {
+                Some(i) => Read::Edge(i),
+                // A limp the tree has no room for: the smallest open.
+                None => Read::Edge(raises.first()?.0),
+            }
+        }
+        Action::RaiseTo(to) => {
+            if raises.is_empty() {
+                return None;
+            }
+            let real_all_in = real.legal_actions().raise.map(|r| r.max_to) == Some(to);
+            let abs_all_in = abs.legal_actions().raise.map(|r| r.max_to);
+            let last = raises[raises.len() - 1];
+            // The near-all-in rule: a raise above the menu's other raises that commits
+            // the raiser counts as all in.
+            let near_all_in = rules.near_all_in
+                && raises.len() > 1
+                && pot_fraction(real, to) > pot_fraction(abs, raises[raises.len() - 2].1)
+                && commits(real, to);
+            let misread = rules.multiway_raise_all_in
+                && !own
+                && abs.street() != Street::Preflop
+                && abs.max_bet() > 0
+                && (0..abs.num_players()).filter(|&i| !abs.is_folded(i)).count() > 2;
+            if (real_all_in || near_all_in || misread) && abs_all_in == Some(last.1) {
+                Read::Edge(last.0)
+            } else {
+                // Item 2a: the menu's all-in is no reading of a raise that isn't all in
+                // where the menu has another raise.
+                let raises = if rules.never_all_in
+                    && abs_all_in == Some(last.1)
+                    && raises.len() > 1
+                {
+                    &raises[..raises.len() - 1]
+                } else {
+                    raises
+                };
+                let mut sizes = [0f64; MAX_ACTIONS];
+                for (k, &(_, y)) in raises.iter().enumerate() {
+                    sizes[k] = pot_fraction(abs, y);
+                }
+                let m = map_size(&sizes[..raises.len()], pot_fraction(real, to));
+                if m.lower == m.upper {
+                    Read::Edge(raises[m.lower].0)
+                } else {
+                    Read::Between(Mapping {
+                        lower: raises[m.lower].0,
+                        upper: raises[m.upper].0,
+                        p_lower: m.p_lower,
+                    })
+                }
+            }
+        }
+    })
 }
 
 /// Whether every read of a stored strategy by node id goes through [`Layout::node_start`] and
@@ -621,10 +711,7 @@ impl<B: Bucketer> TableBlueprint<B> {
         self.place(public).fallback.map(|(at, _)| at)
     }
 
-    /// How the node `at` reads a real action: one edge, or two menu raises with the
-    /// pseudo-harmonic mapping's probability of the lower; `None` when the abstract game
-    /// can't follow (no such edge). `own`: the action is the reading seat's own
-    /// ([`ReadRules::multiway_raise_all_in`] leaves those alone).
+    /// [`read_action`] in this game, by these rules.
     fn read(
         &self,
         at: u32,
@@ -633,81 +720,7 @@ impl<B: Bucketer> TableBlueprint<B> {
         action: Action,
         own: bool,
     ) -> Option<Read> {
-        let tree = self.game.tree();
-        let mut edges = [Action::Fold; MAX_ACTIONS];
-        let mut len = 0;
-        for a in tree.actions(at) {
-            edges[len] = a;
-            len += 1;
-        }
-        let edges = &edges[..len];
-        let find = |want: fn(&Action) -> bool| edges.iter().position(want);
-        let mut raises = [(0usize, 0u32); MAX_ACTIONS];
-        let mut count = 0;
-        for (i, a) in edges.iter().enumerate() {
-            if let Action::RaiseTo(x) = a {
-                raises[count] = (i, *x);
-                count += 1;
-            }
-        }
-        let raises = &raises[..count];
-        Some(match action {
-            Action::Fold => Read::Edge(find(|a| *a == Action::Fold)?),
-            Action::Check | Action::Call => {
-                match find(|a| matches!(a, Action::Check | Action::Call)) {
-                    Some(i) => Read::Edge(i),
-                    // A limp the tree has no room for: the smallest open.
-                    None => Read::Edge(raises.first()?.0),
-                }
-            }
-            Action::RaiseTo(to) => {
-                if raises.is_empty() {
-                    return None;
-                }
-                let real_all_in = real.legal_actions().raise.map(|r| r.max_to) == Some(to);
-                let abs_all_in = abs.legal_actions().raise.map(|r| r.max_to);
-                let last = raises[raises.len() - 1];
-                // The near-all-in rule: a raise above the menu's other raises that commits
-                // the raiser counts as all in.
-                let near_all_in = self.rules.near_all_in
-                    && raises.len() > 1
-                    && pot_fraction(real, to) > pot_fraction(abs, raises[raises.len() - 2].1)
-                    && commits(real, to);
-                let misread = self.rules.multiway_raise_all_in
-                    && !own
-                    && abs.street() != Street::Preflop
-                    && abs.max_bet() > 0
-                    && (0..abs.num_players()).filter(|&i| !abs.is_folded(i)).count() > 2;
-                if (real_all_in || near_all_in || misread) && abs_all_in == Some(last.1) {
-                    Read::Edge(last.0)
-                } else {
-                    // Item 2a: the menu's all-in is no reading of a raise that isn't all in
-                    // where the menu has another raise.
-                    let raises = if self.rules.never_all_in
-                        && abs_all_in == Some(last.1)
-                        && raises.len() > 1
-                    {
-                        &raises[..raises.len() - 1]
-                    } else {
-                        raises
-                    };
-                    let mut sizes = [0f64; MAX_ACTIONS];
-                    for (k, &(_, y)) in raises.iter().enumerate() {
-                        sizes[k] = pot_fraction(abs, y);
-                    }
-                    let m = map_size(&sizes[..raises.len()], pot_fraction(real, to));
-                    if m.lower == m.upper {
-                        Read::Edge(raises[m.lower].0)
-                    } else {
-                        Read::Between(Mapping {
-                            lower: raises[m.lower].0,
-                            upper: raises[m.upper].0,
-                            p_lower: m.p_lower,
-                        })
-                    }
-                }
-            }
-        })
+        read_action(self.game.tree(), &self.rules, at, abs, real, action, own)
     }
 
     /// The edge taken at decision point `at` for a real action; `abs` moves along it.

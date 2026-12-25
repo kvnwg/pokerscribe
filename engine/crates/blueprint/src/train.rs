@@ -50,7 +50,8 @@ use crate::buckets::{Buckets, TablesInfo};
 use crate::file::{Export, FileGame, GroupsInfo, Header, OpenFile, StrategyFile};
 use crate::probs::Load;
 use crate::regrets::RegretSummary;
-use crate::spec::{Spec, TableSpec, Training};
+use crate::spec::{Spec, TableSpec, Training, TrembleSettings, WeakSeatsSettings};
+use crate::weak_seats;
 
 /// The game a blueprint trains on.
 pub type BlueprintGame = AbstractGame<Arc<Buckets>>;
@@ -159,12 +160,20 @@ impl RunSpec for TableSpec {
         self.training.check(true).map_err(bad)?;
         let cfg = self.training.mccfr_config();
         match (dense_layout(self, &game)?, checkpoint) {
-            (Some(layout), Some(path)) if self.training.every_hand => {
-                Mccfr::resume_every_hand(game, layout, path)
-            }
-            (Some(layout), None) if self.training.every_hand => {
-                cfr::hands::fits(&game, &layout).map_err(bad)?;
-                Ok(Mccfr::every_hand(game, cfg, layout))
+            (Some(layout), saved) if self.training.every_hand => {
+                // First of all: a program without them is to stop before it takes any memory.
+                let weak = self.training.weak_seats.as_ref().map(weak_seats::asked_for).transpose().map_err(bad)?;
+                let mut solver = match saved {
+                    Some(path) => Mccfr::resume_every_hand(game, layout, path)?,
+                    None => {
+                        cfr::hands::fits(&game, &layout).map_err(bad)?;
+                        Mccfr::every_hand(game, cfg, layout)
+                    }
+                };
+                // Also after a resume: the checkpoint doesn't know of it.
+                solver.set_tremble(self.training.tremble.map(Into::into));
+                solver.set_visitors(weak);
+                Ok(solver)
             }
             (Some(layout), Some(path)) => Mccfr::resume_dense(game, layout, path),
             (Some(layout), None) => Ok(Mccfr::dense(game, cfg, layout)),
@@ -225,6 +234,13 @@ pub struct Session {
     /// count over. Left out for an unshared game, so its lines are as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub groups: Option<u64>,
+    /// The spec's `training.tremble`, left out without one. A checkpoint doesn't record it, so a
+    /// new machine with the checkpoint and this log, but no `spec.json`, still knows.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tremble: Option<TrembleSettings>,
+    /// The spec's `training.weak_seats`, likewise.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub weak_seats: Option<WeakSeatsSettings>,
 }
 
 /// A run: its spec, its tables and the solver.
@@ -236,6 +252,38 @@ pub struct Trainer<S: RunSpec> {
     sessions: Vec<Session>,
     /// Seconds of the session under way ([`Trainer::train_watched`]), at a snapshot.
     unlogged: f64,
+    /// The bytes free on a folder's disk ([`free_bytes`]; a test brings its own).
+    free: fn(&Path) -> Option<u64>,
+}
+
+/// How long the last save of a run waits for room on the disk: an upload of a large checkpoint
+/// takes half an hour.
+const WAIT_FOR_ROOM: Duration = Duration::from_secs(3600);
+
+/// The bytes that this process may still write on the disk of `dir`, or `None` where the system
+/// doesn't say.
+pub fn free_bytes(dir: &Path) -> Option<u64> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::ffi::OsStrExt;
+        let name = std::ffi::CString::new(dir.as_os_str().as_bytes()).ok()?;
+        let mut said = std::mem::MaybeUninit::<libc::statvfs>::zeroed();
+        // SAFETY: `name` is a C string and `said` has room for the answer, which is read only if
+        // the call says that it was filled in.
+        let said = unsafe {
+            if libc::statvfs(name.as_ptr(), said.as_mut_ptr()) != 0 {
+                return None;
+            }
+            said.assume_init()
+        };
+        #[allow(clippy::unnecessary_cast)] // the types differ by system
+        Some(said.f_bavail as u64 * said.f_frsize as u64)
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = dir;
+        None
+    }
 }
 
 /// How a run is getting on, as [`Trainer::train_watched`] reports it.
@@ -530,6 +578,56 @@ pub fn open_groups(dir: &Path, groups: Option<&GroupsInfo>) -> io::Result<()> {
     }
 }
 
+/// Where the run ended that a new one goes on from ([`Trainer::open_from`]), with the three
+/// settings that may change there. Everything else must be the same.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GoesOnFrom {
+    pub iterations: u64,
+    /// As [`Training::compact_scale`], [`Training::regret_floor`] and [`Training::linear`].
+    pub compact_scale: f64,
+    pub regret_floor: f64,
+    pub linear: Option<[u64; 2]>,
+}
+
+/// Checks a checkpoint's settings against the spec's, which say how the run goes on: the same
+/// but for the thread count, or those of `from` and then changed to the spec's.
+fn settle<G: cfr::Game + Sync>(
+    solver: &mut Mccfr<G>,
+    training: &Training,
+    from: Option<&GoesOnFrom>,
+) -> io::Result<()> {
+    let same = |training: &Training, has: &cfr::MccfrConfig| {
+        training.mccfr_config().threads(has.threads) == *has
+    };
+    if same(training, solver.config()) {
+        return Ok(());
+    }
+    let has = format!(
+        "the checkpoint is of {} iterations with {:?}",
+        solver.iterations(),
+        solver.config()
+    );
+    let Some(from) = from else {
+        return Err(bad(format!("{has}, not the spec's settings")));
+    };
+    let before = Training {
+        compact_scale: Some(from.compact_scale),
+        regret_floor: Some(from.regret_floor),
+        linear: from.linear,
+        ..training.clone()
+    };
+    if !same(&before, solver.config()) || solver.iterations() != from.iterations {
+        return Err(bad(format!("{has}, not the one to go on from: {from:?}")));
+    }
+    let Some(scale) = training.compact_scale else {
+        return Err(bad("a run goes on with whole-number regrets".into()));
+    };
+    let cfg = training.mccfr_config();
+    solver.go_on_with(scale, cfg.regret_floor, cfg.linear);
+    Ok(())
+}
+
 impl<S: RunSpec> Trainer<S> {
     pub fn checkpoint_path(dir: &Path) -> PathBuf {
         checkpoint_in(dir)
@@ -544,6 +642,19 @@ impl<S: RunSpec> Trainer<S> {
 
     /// As [`Trainer::open`] with tables already loaded.
     pub fn open_with(spec: S, dir: &Path, buckets: Arc<Buckets>) -> io::Result<Trainer<S>> {
+        Trainer::open_from(spec, dir, buckets, None)
+    }
+
+    /// As [`Trainer::open_with`]. With `from`, `dir` holds the checkpoint of a run that ended as
+    /// it says, and that run goes on under `spec`: the checkpoint's regrets are put into the
+    /// new unit, and the new discounts count from there. Once a checkpoint of the new run is
+    /// there, that one is resumed. No other checkpoint is taken, and none is no start from nothing.
+    pub fn open_from(
+        spec: S,
+        dir: &Path,
+        buckets: Arc<Buckets>,
+        from: Option<&GoesOnFrom>,
+    ) -> io::Result<Trainer<S>> {
         fs::create_dir_all(dir)?;
         check_saved_spec(&spec, dir)?;
         spec.training().check(S::TABLE).map_err(bad)?;
@@ -557,7 +668,16 @@ impl<S: RunSpec> Trainer<S> {
         // Only a checkpoint that isn't there starts the run: one that can't be looked at is an
         // error, never a run started over it.
         let saved = path.try_exists()?.then_some(path.as_path());
+        if from.is_some() && saved.is_none() {
+            return Err(bad(format!(
+                "the run goes on from a checkpoint, and {} is not there",
+                path.display()
+            )));
+        }
         let mut solver = spec.solver(game, saved)?;
+        if saved.is_some() {
+            settle(&mut solver, spec.training(), from)?;
+        }
         let threads = spec.training().threads;
         if solver.config().threads != threads {
             solver.set_threads(threads);
@@ -571,6 +691,17 @@ impl<S: RunSpec> Trainer<S> {
             Err(e) if e.kind() == io::ErrorKind::NotFound => Vec::new(),
             Err(e) => return Err(e),
         };
+        let Training { tremble, weak_seats, .. } = spec.training();
+        if let Some(s) = sessions.iter().find(|s| (&s.tremble, &s.weak_seats) != (tremble, weak_seats)) {
+            return Err(bad(format!(
+                "{} was trained with {:?} and {:?} up to round {}, and the spec says {tremble:?} and \
+                 {weak_seats:?}: a run keeps its trembling hand and its weak seats",
+                dir.display(),
+                s.tremble,
+                s.weak_seats,
+                s.to
+            )));
+        }
         Ok(Trainer {
             spec,
             buckets,
@@ -578,11 +709,18 @@ impl<S: RunSpec> Trainer<S> {
             dir: dir.to_path_buf(),
             sessions,
             unlogged: 0.0,
+            free: free_bytes,
         })
     }
 
     pub fn dir(&self) -> &Path {
         &self.dir
+    }
+
+    /// For the tests: what the disk says is free.
+    #[doc(hidden)]
+    pub fn set_free(&mut self, free: fn(&Path) -> Option<u64>) {
+        self.free = free;
     }
 
     pub fn sessions(&self) -> &[Session] {
@@ -621,6 +759,11 @@ impl<S: RunSpec> Trainer<S> {
     /// and returns early ([`Stop::Requested`]). Each save ends a session of `log.jsonl`, whose
     /// seconds leave out the snapshots.
     ///
+    /// A save is written beside the one before it, and an upload may still hold an older one. If
+    /// the disk has no room for it and for a strategy file, a save that is due is put off and
+    /// training goes on; the last one, and the one after a SIGTERM, waits. So a large run needs
+    /// room for two and not for four.
+    ///
     /// Reports, snapshots and saves change nothing about the training: on one thread the run
     /// is [`Trainer::train`]'s, bit for bit.
     pub fn train_watched(&mut self, until: u64, watch: Watch<'_, S>) -> io::Result<Stop> {
@@ -636,11 +779,14 @@ impl<S: RunSpec> Trainer<S> {
             let (from, nodes) = (self.solver.iterations(), self.solver.nodes_touched());
             let start = Instant::now();
             let mut aside = Duration::ZERO;
+            let mut put_off = false;
             let stop = loop {
                 let at = self.solver.iterations();
                 let next = watch.snapshots.iter().copied().find(|&s| s > at);
                 let next = next.unwrap_or(until).min(until);
-                let time = left(told.0, watch.report_every).min(left(start, watch.save_every));
+                let (report, save) = (left(told.0, watch.report_every), left(start, watch.save_every));
+                // A save that was put off is tried again after each report.
+                let time = if save.is_zero() { report } else { report.min(save) };
                 let leg = self.solver.train_for(next, time);
                 if leg.is_some() || left(told.0, watch.report_every).is_zero() {
                     let progress = self.progress(told);
@@ -670,9 +816,20 @@ impl<S: RunSpec> Trainer<S> {
                     None => {}
                 }
                 if left(start, watch.save_every).is_zero() {
-                    break None;
+                    let needs = self.save_needs(saves.path());
+                    // A quarter more: a strategy file may come before the next save.
+                    if self.has_room(needs + needs / 4) {
+                        break None;
+                    }
+                    if !put_off {
+                        eprintln!("a save is put off: no room on the disk for it. Tried again after each report");
+                        put_off = true;
+                    }
                 }
             };
+            let waiting = Instant::now();
+            self.wait_for_room("the save", self.save_needs(saves.path()))?;
+            aside += waiting.elapsed();
             let saving = Instant::now();
             self.solver.save(saves.path())?;
             let longest = saving.elapsed();
@@ -690,6 +847,32 @@ impl<S: RunSpec> Trainer<S> {
                 return Ok(stop);
             }
         }
+    }
+
+    /// The bytes that must be free for the next checkpoint: a little more than the one that is there, beside which it is written. What a save
+    /// that was cut off has left behind goes first.
+    fn save_needs(&self, path: &Path) -> u64 {
+        let _ = fs::remove_file(cfr::unfinished(path));
+        fs::metadata(path).map_or(0, |now| now.len() + now.len() / 100)
+    }
+
+    fn has_room(&self, bytes: u64) -> bool {
+        (self.free)(&self.dir).is_none_or(|free| free >= bytes)
+    }
+
+    /// Waits up to an hour for `bytes` to be free: an upload that ends gives an older checkpoint's room back.
+    pub fn wait_for_room(&self, what: &str, bytes: u64) -> io::Result<()> {
+        let waiting = Instant::now();
+        while !self.has_room(bytes) {
+            if waiting.elapsed() > WAIT_FOR_ROOM {
+                return Err(io::Error::other(format!("{what} needs {bytes} bytes on the disk of {}, and there was no room for an hour", self.dir.display())));
+            }
+            if waiting.elapsed() < Duration::from_secs(1) {
+                eprintln!("{what} waits for room on the disk");
+            }
+            std::thread::sleep(Duration::from_secs(1));
+        }
+        Ok(())
     }
 
     /// The report after the one at `before` (when, iterations and nodes).
@@ -750,6 +933,8 @@ impl<S: RunSpec> Trainer<S> {
             longest_save_seconds: longest_save.as_secs_f64(),
             stopped: stop == Stop::Requested,
             groups,
+            tremble: self.spec.training().tremble,
+            weak_seats: self.spec.training().weak_seats.clone(),
         };
         let mut log = fs::OpenOptions::new()
             .create(true)

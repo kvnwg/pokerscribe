@@ -164,8 +164,13 @@ search lbr6 --settings fcpa6 --against 'council:FILE?tables=DIR&map=1&salt=1&hom
 
 LBR6's report counts the spots and the time (`council` in its JSON). What a reading costs: `docs/research/runs/council/PLAN.md`.
 
+**The models at the trainer's practice table**, `--example practise`: a lab training in which every other seat is a player of these kinds with a
+chance p, for a whole hand (`src/population.rs`, `blueprint::WeakSeats`). `docs/research/runs/trainer_hands/weak_seats/` has what came out.
+
 ## What is checked
 
+- **At the practice table they are themselves** (`tests/practice_table.rs`): at 400 random points of the bigger tree a kind, the moves drawn in the
+  trainer are the shares that the model gives, and its bets land on the menu's sizes by the mapping's chances.
 - **It is the audit's council.** `tests/port.rs` plays stored hands again that the audit's program played, and
   makes the same move each time.
 - **The fixed strategy** (`tests/fixed.rs`). The cards nobody sees are dealt again and the chairs moved: no answer may
