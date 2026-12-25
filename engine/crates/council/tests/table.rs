@@ -36,11 +36,14 @@ fn it_plays_sessions_that_repeat() {
 }
 
 /// The trials of `docs/research/runs/council/room` can't be asked for by a name, so none of them can sit an exam. The usual
-/// trial is no trial.
+/// trial is no trial. Since 25 December 2026 a name may ask for the average and for what it leaves out, and for nothing else
+/// of a trial (`a_name_may_ask_for_them` in `allowed.rs`): the next council is made of those (`docs/research/runs/council/next_version/`).
 #[test]
 fn no_name_asks_for_a_trial() {
-    for word in ["agree=off", "margin=0", "deals=4", "pool=on", "see=truth", "see=maker"] {
-        assert!(Named::parse(&format!("file?salt=1&home=seat&{word}")).is_err(), "{word}");
+    for word in ["margin=0", "deals=4", "pool=on", "see=truth", "see=maker", "pull=1:1:0", "fitted=4"] {
+        for beside in ["", "&agree=off", "&agree=off&bluffs=agree"] {
+            assert!(Named::parse(&format!("file?salt=1&home=seat{beside}&{word}")).is_err(), "{word}");
+        }
     }
     // The programs that measure take the words out first.
     let (trial, rest) = Trial::split("salt=1&agree=off&home=seat&margin=0").expect("a trial");

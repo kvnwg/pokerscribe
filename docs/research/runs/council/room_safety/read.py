@@ -187,13 +187,15 @@ def caller(folder, who, price):
 
 def paper(folder):
     """The best trick of each version. Cheap ways of acting weak by pays.py's arithmetic, who calls everything by their chips."""
-    truly = P.gave(f"{folder}/paper/acts_gave.csv")
+    more = Path(folder, "paper/acts_gave_more.csv"); size = 4000 if more.exists() else 200
+    truly = P.gave(more if more.exists() else f"{folder}/paper/acts_gave.csv")
+    for who, x in truly.items(): print(f"{who}: truly gives " + ", ".join(f"{P.show(mean(g), P.error(g))} in {h} hands" for h in (3, 5, 10, 20) for g in [[sum(s[:h]) for s in x]]))
     for key, (name, _, price, loss) in every_version(folder).items():
         if price is None: continue
         P.PAYS, rows = price, []
         for who, sessions in truly.items():
             if who in ("calls", "stays"): continue
-            told = P.councils(f"{folder}/paper/odds_{price}_{who}.txt"); assert len(sessions) == 200
+            told = P.councils(f"{folder}/paper/odds_{price}_{who}.txt"); assert len(sessions) == size
             for hands in (3, 5, 10, 20):
                 every = [c for (_, h), x in told.items() if h == hands for c in x]; assert len(every) == 300
                 gave = [sum(x[:hands]) for x in sessions]

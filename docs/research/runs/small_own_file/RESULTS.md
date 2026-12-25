@@ -1,18 +1,18 @@
 # Our own files made small: the results
 
 25 December 2026, $0. **Our files become 9 to 23 times smaller, and not one answer changes.** All 2,548,872,495 numbers of a lab file with our bigger bot's own tree came back the same.
-**The bigger bot's file isn't made yet.** It is on no free machine. I expect about 1.3 GB instead of 16.5.
+**The bigger bot's own file is made too: 0.99 GB instead of 16.5,** on the rented machine, all 8,250,834,215 numbers asked and none different (`../exam/after2/RESULTS.md`). This page was written before that. Its estimates stand beside the result.
 
 - **Same name in our programs:** `blueprint:FILE?tables=DIR`. The first bytes say which kind of file it is. Old files play as before.
 - **Nothing is adopted here.** It is a way to store a file, not a new version of a bot.
-- **The next step** is the step `small` of the second rented job, which has the big file anyway (`../exam/after2/PLAN.md`). Then three steps for the owner: `docs/PLAY_TABLE.md`, "Our full-size bot, in the small form".
+- **The next step** is the owner's, in three steps: `docs/PLAY_TABLE.md`, "Our full-size bot, in the small form".
 
 ## How small?
 
 | | The play table's small bot | Lab file, the bigger bot's tree, 60 card groups | `big-tree` itself, 200 groups |
 | --- | --- | --- | --- |
 | Before | 320.8 MB | 5,097.7 MB | 16,501.7 MB |
-| **Small** | **36.4 MB** | **219.3 MB** | **0.8 to 1.9 GB, most likely 1.3. An estimate** |
+| **Small** | **36.4 MB** | **219.3 MB** | **0.99 GB.** Expected were 0.8 to 1.9, most likely 1.3 |
 | Times smaller | 8.8 | 23.2 | 9 to 20 |
 | Situations never reached in training | 88.8% | 92.2% | 84 to 90%, estimate |
 | Reached, always one move | 6.8% | 4.6% | |
@@ -127,5 +127,5 @@ Not worth it (`README.md`, at the end). A general packer would save about anothe
 
 ## What isn't shown
 
-- **The big file itself:** its size, its times and its check. That is the step on the rented machine.
+- **The big file at the play table.** It was made and checked on the rented machine. Nobody has played against it from this form yet.
 - **A Mac.** Everything ran on Linux, and the play table also on Windows.

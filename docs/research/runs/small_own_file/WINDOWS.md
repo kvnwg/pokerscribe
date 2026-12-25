@@ -80,6 +80,6 @@ The next exam's settings need the mark of the code they are played with (`../exa
 
 - **A real PC at home,** with a person in front of it. The machine runs Windows Server. Windows 10 and 11 weren't tried.
 - **The download itself and Windows' warnings.** The machine got PokerScribe with `git`. Only the scripts were made to look as from a ZIP file: the same line ends, and Windows' mark "from the internet".
-- **The big file.** Nobody has made its small form yet, and the machine is too small for the old form.
+- **The big file.** This session has no access to the project's storage, so only the small bot's file was tried on Windows.
 - **The way of the big file to a PC:** the folder is copied from the Mac with a USB stick. That is only written down.
 - **A Mac.** Nothing here ran on one.

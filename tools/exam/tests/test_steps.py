@@ -102,6 +102,14 @@ def test_a_step_that_fails_or_is_off_never_stops_the_next_one(lab):
     assert lab.job().run() == 0 and len(lab.calls()) == n       # nothing is played twice, and what failed isn't tried again
 
 
+def test_a_step_can_build_on_what_an_earlier_one_found(lab):
+    lab.step("one", ["says", "0.15"])
+    lab.step("two", ["says", "{results}/after-one--0.txt"])
+    assert lab.job().run() == 0
+    at = lab.dir / "after-one--0.txt"
+    assert (lab.dir / "after-two--0.txt").read_text().split() == ["says", str(at)] and at.read_text().split() == ["says", "0.15"]
+
+
 def test_a_step_starts_only_if_its_time_still_fits_and_is_ended_at_its_limit(lab):
     lab.step("long", ["never"], minutes=50, limit=60)
     lab.step("hung", ["sleep", "30"], minutes=0.001, limit=0.005)
@@ -138,6 +146,22 @@ def test_a_known_reading_that_differs_in_the_last_digit_ends_only_its_own_step(l
     n = len(other.calls())
     assert other.job().run() == 0 and len(other.calls()) == n       # tools/cloud starts it again: nothing is played a second time
     assert not any(x.startswith("never") for x in other.calls())
+
+
+def test_a_known_reading_may_allow_a_few_sessions_to_differ_and_names_them(lab):
+    then = [ROWS[0], [0.3, 7.0], *[[float(i), 1.0] for i in range(4)]]
+    now = [ROWS[0], ROWS[1], *then[2:]]
+    known = {"name": "people", "cmd": ["{program:tool}", "rows", json.dumps(now)], "rows": then, "differ": 1}
+    lab.step("some", ["yes"], known=[known])
+    lab.step("many", ["never"], known=[{**known, "rows": [[0.1], *then[1:]]}])
+    lab.step("fewer", ["never"], known=[{**known, "rows": [*now, ROWS[0]]}])
+    assert lab.job().run() == 0 and [lab.state(n)["state"] for n in ("some", "many", "fewer")] == ["done", "failed", "failed"]
+    some, many = (json.loads((lab.dir / f"after-{n}-known-people.json").read_text()) for n in ("some", "many"))
+    assert (some["same"], some["different"]) == (True, [1]) and (many["same"], many["different"]) == (False, [0, 1])
+    assert "came out different in 1 of 6 sessions (rows 1), and 1 may" in (lab.tmp / "err").read_text()
+    lab.cfg["steps"][0]["known"][0]["differ"] = 6
+    with pytest.raises(S.Refused, match="known reading"):
+        S.check_config(lab.cfg)
 
 
 def test_the_outside_file_is_fetched_only_while_something_still_needs_it(lab, monkeypatch):

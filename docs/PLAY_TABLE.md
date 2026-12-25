@@ -145,6 +145,7 @@ So it is level with R4 at one table and about 6 behind at the other two. R4's fi
 **Against strong players it is surely weaker than that**: it sorts hands into 10 groups a street where R4 has 200, and R4 was
 trained for much longer. Among five of B0, our old rule engine, it lost
 5.1 ± 6.0, where a file of the big size once won 2.5 ± 3.2 and 8.4 ± 3.2. That is a rough sign and no more.
+Among five of the strong outside bot it loses 7.3 ± 0.3 (`docs/research/runs/watch_bot/README.md`).
 
 Longer training would help a little against the amateurs (2.5 million rounds: +2.4, 6 million: +6.8) and nothing that could
 be seen at the other two tables. That is why the script stops at six million.
@@ -182,8 +183,8 @@ disk piece by piece, never loaded whole, so its size matters for the disk and no
 
 ### Our full-size bot, in the small form
 
-Our newest file has 16.5 GB. Its small form should have about 1.3 GB, with not one answer changed (`docs/research/runs/small_own_file/RESULTS.md`). **It
-isn't made yet:** the second rented job makes it and puts it into the project's storage. The table plays either form. Then:
+Our best bot's file has 16.5 GB. **In the small form it has 0.99 GB, and not one answer changed** (`docs/research/runs/exam/after2/RESULTS.md`). It was made on 25 December 2026 and lies in
+the project's storage. The table plays either form. To get it:
 
 **1. The engine part again**, if it was built before 25 December 2026: the old one doesn't know the small form. It takes a few minutes.
 
@@ -210,11 +211,11 @@ Back to the small bot: Settings, and empty the field with the file.
 | The window opens with it in | about 10 seconds. The small bot needs about 3 |
 | Memory | about 1.1 GB. More is used only while it is free |
 | A bot with the council thinks | mostly a few thousandths of a second, half a second at the longest |
-| Disk | about 1.5 GB for the folder, an estimate |
+| Disk | 1.13 GB for the folder: the file and its card groups |
 
 ## What it can't do yet
 
-- **Our full-size bot can't be downloaded yet.** Its small form works on lab files, but nobody has made it from the big file (above). Until then the small bot stands in.
+- **Nobody has sat at the table with our full-size bot yet.** Its file was made and checked, and lab files of the same tree were played here. Until you have it the small bot stands in.
 - Nobody has tried it on a Mac or on a PC at home yet. It was built and tested on Linux, and a robot plays it on a Windows machine at GitHub.
 - B0, the old rule engine, can't sit at the table. It is a Python program and the table's players live in the engine.
 - Only this one game: six players, 100 big blinds, no ante, no rake. No tournaments, no smaller tables.

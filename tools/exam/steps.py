@@ -13,16 +13,17 @@ A step has a switch, its own commands and its own result files. It plays and mea
   goes on where the last machine stopped. A file that isn't finished has the ending ``.part``.
 - **A known reading comes first,** where a step has one: rows that were played before on another machine. If they don't come
   out the same to the last digit, that step has failed before it played anything, because it couldn't be compared with that
-  machine. The other steps don't lean on it, so they go on.
+  machine. The other steps don't lean on it, so they go on. A reading may allow a few sessions to differ (``differ``): only where
+  everything is compared inside the job, and the result names them.
 - **Sealed seeds are refused,** wherever they stand in the config, and so is LBR6-wide-H.
 
 A step in the config: ``name``, ``about``, ``on`` (yes or no), ``why off``, ``expects`` (minutes, for the price), ``minutes`` (what it needs, or it doesn't
 start), ``limit`` (when it is ended), ``needs`` (files), ``build`` (programs as [crate, bin or example, name]), ``gb`` (memory that must be free), ``at_once``, ``whole`` (it can't go on from
-half: it starts over), ``known`` ({``name``, ``cmd``, ``rows``, and ``needs``: files for this reading only}), ``runs`` ({``to``: where the output goes, ``cmd``, ``env``}) and ``keep`` (a file made in ``{scratch}`` and the name it gets in
+half: it starts over), ``known`` ({``name``, ``cmd``, ``rows``, and, if it has them, ``needs``: files for this reading only, ``differ``: how many sessions may come out different}), ``runs`` ({``to``: where the output goes, ``cmd``, ``env``}) and ``keep`` (a file made in ``{scratch}`` and the name it gets in
 D, moved there only when every command has ended well).
 
 In commands: ``{agent:NAME}``, ``{file:NAME}`` and ``{cards:NAME}`` (its path, its card tables), ``{program:NAME}``, ``{out}``, ``{scratch}`` (emptied after the
-step), ``{kit}`` (the step's own scripts), ``{threads}``.
+step), ``{kit}`` (the step's own scripts), ``{threads}``, ``{results}`` (D, for a step that builds on an earlier one's files).
 
 Exits: 0 done, 75 on SIGTERM, 2 on a refusal, 1 on another failure (tools/cloud starts the job again). Standard library only."""
 from __future__ import annotations
@@ -51,7 +52,7 @@ JOB = PREFIX + "job.json"
 SEALED = (R.RANGES["sealed"], (1317861, 1317880))
 KEYS = {"name", "about", "on", "why off", "expects", "minutes", "limit", "needs", "build", "gb", "at_once", "whole", "tries", "known", "runs", "keep", "kit"}
 HOLE = re.compile(r"{([a-z]+)(?::([a-z0-9_.-]+))?}")
-PLAIN = ("out", "scratch", "kit", "threads")
+PLAIN = ("out", "scratch", "kit", "threads", "results")
 SETTLED = 3.0       # seconds without a change, then a file without the ending .part is taken for whole while its step still runs
 
 
@@ -104,7 +105,7 @@ def check_config(cfg: dict) -> None:
         to = [r["to"] for r in s["runs"] if r.get("to")]
         need(len(set(to)) == len(to) and all(re.fullmatch(r"[A-Za-z0-9_.-]+", t) and "--" not in t and not t.endswith(".part") for t in to), f"{n}: a file of its own for each output")
         need(all(set(r) <= {"to", "cmd", "env"} and r["cmd"] and all(isinstance(x, str) for x in r["cmd"]) for r in s["runs"]), f"{n}: runs have to, cmd and env, in words")
-        need(all(set(k) <= {"name", "cmd", "rows", "needs"} and k["rows"] and J.NAME.match(k["name"]) for k in s.get("known", ())), f"{n}: a known reading has a name and rows")
+        need(all(set(k) <= {"name", "cmd", "rows", "needs", "differ"} and k["rows"] and J.NAME.match(k["name"]) and 0 <= k.get("differ", 0) < len(k["rows"]) for k in s.get("known", ())), f"{n}: a known reading has a name and rows")
         need(all(k.startswith("{scratch}/") and "/" not in v for k, v in s.get("keep", {}).items()), f"{n}: keep moves a file out of {{scratch}}")
 
 
@@ -199,7 +200,7 @@ class Steps(J.Job):
         def one(m) -> str:
             kind, what = m[1], m[2]
             return {"agent": lambda: self.agent(what), "file": lambda: self.where(what)["path"], "cards": lambda: self.where(what)["cards"], "program": lambda: self.bins[what],
-                    "out": lambda: self.place(s, "out"), "scratch": lambda: self.place(s, "scratch"), "kit": lambda: s["kit"]["dir"], "threads": lambda: str(self.threads)}[kind]()
+                    "out": lambda: self.place(s, "out"), "scratch": lambda: self.place(s, "scratch"), "kit": lambda: s["kit"]["dir"], "results": lambda: self.dir, "threads": lambda: str(self.threads)}[kind]()
         return HOLE.sub(one, text)
 
     def place(self, s: dict, what: str) -> str:
@@ -244,11 +245,14 @@ class Steps(J.Job):
         if got is None:
             text = self.run_one(f"{s['name']}-known-{k['name']}", [self.fill(s, x) for x in k["cmd"]], limit=limit)
             rows = [x["bb_per_100"] for x in map(json.loads, text.strip().splitlines()) if "session" in x]
-            got = {"same": rows == k["rows"], "rows": rows}
+            other = [i for i, (now, then) in enumerate(zip(rows, k["rows"])) if now != then]
+            got = {"same": len(rows) == len(k["rows"]) and len(other) <= k.get("differ", 0), "different": other, "rows": rows}
             write_json(self.dir, name, got)
         if not got["same"]:
             raise Failed(f"the known reading {k['name']} didn't repeat, so nothing played here can be set beside what was played there")
-        self.log(f"{s['name']}: the known reading {k['name']} is the same to the last digit, {len(k['rows'])} sessions")
+        other = got.get("different")
+        self.log(f"{s['name']}: the known reading {k['name']} " + (f"came out different in {len(other)} of {len(k['rows'])} sessions (rows {', '.join(map(str, other))}), and {k['differ']} may" if other else
+                                                                f"is the same to the last digit, {len(k['rows'])} sessions"))
 
     def play(self, s: dict, until: float) -> None:
         def limit() -> float:
