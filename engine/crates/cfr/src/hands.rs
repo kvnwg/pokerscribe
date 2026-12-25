@@ -170,7 +170,8 @@ pub fn fits<G: HandGame>(game: &G, layout: &DenseLayout) -> Result<(), String> {
 pub struct Sharing {
     /// A thread that finds a row taken looks again less and less often. Off, it looks all the
     /// time: when the row is let go, every waiting thread reaches for it at once, and the more
-    /// they are the longer that takes.
+    /// they are the longer that takes. With this there are also more locks, so that threads
+    /// at different rows seldom meet at one.
     pub patient: bool,
     /// Each thread works on its own copies of the decision points it passes most, and merges
     /// them into the shared rows every this many of its rounds ([`crate::copies`]). 0: no copies.
@@ -183,7 +184,7 @@ pub struct Sharing {
 pub(crate) struct Locks {
     locks: Box<[Lock]>,
     /// [`Sharing::patient`].
-    pub patient: bool,
+    patient: bool,
 }
 
 /// On two cache lines of its own, so that threads taking neighbouring locks don't slow each
@@ -193,17 +194,17 @@ struct Lock(AtomicBool);
 
 pub(crate) struct Held<'a>(&'a AtomicBool);
 
-const LOCK_BITS: u32 = 12;
+const LOCKS: usize = 1 << 12;
+const PATIENT_LOCKS: usize = 1 << 15;
 /// A patient thread's longest pause between two looks at a lock, a few microseconds.
 const LONGEST_PAUSE: u32 = 128;
 
 impl Locks {
-    pub fn new() -> Locks {
+    pub fn new(patient: bool) -> Locks {
+        let n = if patient { PATIENT_LOCKS } else { LOCKS };
         Locks {
-            locks: (0..1usize << LOCK_BITS)
-                .map(|_| Lock(AtomicBool::new(false)))
-                .collect(),
-            patient: false,
+            locks: (0..n).map(|_| Lock(AtomicBool::new(false))).collect(),
+            patient,
         }
     }
 
@@ -211,7 +212,8 @@ impl Locks {
     /// the times it was taken.
     #[inline]
     pub fn hold(&self, group: u32, waited: &mut u64) -> Held<'_> {
-        let i = group.wrapping_mul(0x9E37_79B9) >> (32 - LOCK_BITS);
+        let bits = self.locks.len().trailing_zeros();
+        let i = group.wrapping_mul(0x9E37_79B9) >> (32 - bits);
         let lock = &self.locks[i as usize].0;
         if lock.swap(true, Ordering::Acquire) {
             *waited += 1;
@@ -345,7 +347,7 @@ impl<G: HandGame> EveryHand<G> {
     pub fn new() -> Self {
         EveryHand {
             iteration: iteration::<G>,
-            locks: Locks::new(),
+            locks: Locks::new(false),
             merge_every: 0,
         }
     }

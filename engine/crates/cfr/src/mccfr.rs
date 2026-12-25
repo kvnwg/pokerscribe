@@ -29,7 +29,7 @@ use std::time::Instant;
 use crate::copies::Copies;
 use crate::dense::DenseLayout;
 use crate::game::{child, Game, InfoKey, Node};
-use crate::hands::{Added, EveryHand, HandGame, Sharing};
+use crate::hands::{Added, EveryHand, HandGame, Locks, Sharing};
 use crate::policy::TabularPolicy;
 use crate::rng::Rng;
 use crate::scratch::Scratch;
@@ -805,6 +805,11 @@ impl<G: Game> Mccfr<G> {
         &self.core.game
     }
 
+    /// Gives the game back and frees the rest.
+    pub fn into_game(self) -> G {
+        self.core.game
+    }
+
     pub fn config(&self) -> &MccfrConfig {
         &self.core.cfg
     }
@@ -819,7 +824,8 @@ impl<G: Game> Mccfr<G> {
 
     /// Changes how many threads traverse from now on (a run resumed on a
     /// machine with more or fewer cores). Threads that stay keep their random
-    /// streams; a dropped thread's counters are dropped with it.
+    /// streams; a dropped thread's counters are dropped with it, but not what it added
+    /// ([`Mccfr::added`]).
     pub fn set_threads(&mut self, threads: usize) {
         let cfg = MccfrConfig {
             threads,
@@ -830,11 +836,14 @@ impl<G: Game> Mccfr<G> {
         // Mixing the iteration in keeps a thread that is added back later
         // from replaying the draws it made before it was dropped.
         let seed = cfg.seed ^ self.iteration.wrapping_mul(0x9E37_79B9_7F4A_7C15);
+        let added = self.added();
         self.workers.truncate(threads);
         while self.workers.len() < threads {
             let rng = Rng::for_thread(seed, self.workers.len());
             self.workers.push(Worker::new(rng));
         }
+        self.workers.iter_mut().for_each(|w| w.added = Added::default());
+        self.workers[0].added = added;
         self.new_copies();
     }
 
@@ -843,7 +852,7 @@ impl<G: Game> Mccfr<G> {
     pub fn set_sharing(&mut self, sharing: Sharing) {
         let every = self.core.every_hand.as_mut();
         let every = every.expect("only every-hand runs share rows in more than one way");
-        every.locks.patient = sharing.patient;
+        every.locks = Locks::new(sharing.patient);
         every.merge_every = sharing.merge_every;
         self.new_copies();
     }

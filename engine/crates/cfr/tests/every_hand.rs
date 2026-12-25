@@ -347,8 +347,8 @@ fn held<G: cfr::Game + Sync>(s: &Mccfr<G>, scale: f64) -> (i64, f64) {
 }
 
 /// Every whole number any thread added to any regret is there, and every strategy, after each
-/// of many short stretches: some end by their rounds, some by the clock, and a save and a resume on
-/// another number of threads come in between.
+/// of many short stretches: some end by their rounds, some by the clock, and threads are dropped
+/// and added, and the run saved and resumed on another number of them, in between.
 #[test]
 fn every_update_of_every_thread_is_there_at_every_stop() {
     let dir = TempDir::new("every-hand-exact");
@@ -383,6 +383,11 @@ fn every_update_of_every_thread_is_there_at_every_stop() {
             for _ in 0..5 {
                 let time = std::time::Duration::from_millis(3);
                 assert!(s.train_for(u64::MAX, time).is_none());
+                check(&s, before);
+            }
+            for threads in [2, 6] {
+                s.set_threads(threads);
+                s.run(500);
                 check(&s, before);
             }
             for threads in [8, 1, 3] {
