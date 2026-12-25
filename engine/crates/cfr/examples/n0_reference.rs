@@ -62,7 +62,9 @@ fn run<G: Game + Copy + Sync + 'static>(name: &str, game: G, seeds: &[u64]) {
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let game = args.first().expect("a game: kuhn2, kuhn3, leduc2 or leduc3");
+    let game = args
+        .first()
+        .expect("a game: kuhn2, kuhn3, leduc2 or leduc3");
     let seeds: Vec<u64> = args[1..]
         .iter()
         .map(|s| s.parse().expect("a seed"))

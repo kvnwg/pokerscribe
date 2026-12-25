@@ -96,6 +96,8 @@ pub(crate) trait Raw: Cell {
     const BYTES: usize;
     fn put(&self, out: &mut [u8]);
     fn set(&mut self, raw: &[u8]);
+    fn bits(&self) -> u64;
+    fn set_bits(&self, x: u64);
 }
 
 impl Raw for AtomicU64 {
@@ -108,6 +110,14 @@ impl Raw for AtomicU64 {
     fn set(&mut self, raw: &[u8]) {
         *self.get_mut() = u64::from_le_bytes(raw.try_into().unwrap());
     }
+    #[inline]
+    fn bits(&self) -> u64 {
+        self.load(Ordering::Relaxed)
+    }
+    #[inline]
+    fn set_bits(&self, x: u64) {
+        self.store(x, Ordering::Relaxed);
+    }
 }
 
 impl Raw for AtomicI32 {
@@ -119,6 +129,14 @@ impl Raw for AtomicI32 {
     #[inline]
     fn set(&mut self, raw: &[u8]) {
         *self.get_mut() = i32::from_le_bytes(raw.try_into().unwrap());
+    }
+    #[inline]
+    fn bits(&self) -> u64 {
+        self.load(Ordering::Relaxed) as u32 as u64
+    }
+    #[inline]
+    fn set_bits(&self, x: u64) {
+        self.store(x as u32 as i32, Ordering::Relaxed);
     }
 }
 
@@ -158,6 +176,22 @@ impl<T: Cell> Segments<T> {
             .get()
             .expect("slots used before their segment was allocated");
         &segment[i..i + n]
+    }
+
+    /// Has the system back the cells below `used` with memory now, on `threads` threads, their
+    /// numbers unchanged. Returns the bytes of the big segments, the only ones it does.
+    pub fn write_first(&self, used: usize, threads: usize) -> usize {
+        let mut bytes = 0;
+        for (k, segment) in self.segments.iter().enumerate() {
+            let start = segment_start(k);
+            if let (true, Some(cells)) = (start < used, segment.get()) {
+                bytes += crate::huge_pages::write_first(
+                    &cells[..(used - start).min(cells.len())],
+                    threads,
+                );
+            }
+        }
+        bytes
     }
 
     /// Every allocated cell below `used`, a segment at a time, for the passes
@@ -771,6 +805,90 @@ impl Regrets {
         }
     }
 
+    /// Reads the `n` slots from `offset` into two copies of them, both at `at` ([`crate::copies`]).
+    pub fn copy_to(&self, offset: usize, own: &Regrets, seen: &Regrets, at: usize, n: usize) {
+        match (self, own, seen) {
+            (
+                Regrets::F64 { cells, .. },
+                Regrets::F64 { cells: own, .. },
+                Regrets::F64 { cells: seen, .. },
+            ) => copy(cells.slice(offset, n), own.slice(at, n), seen.slice(at, n)),
+            (
+                Regrets::I32 { cells, .. },
+                Regrets::I32 { cells: own, .. },
+                Regrets::I32 { cells: seen, .. },
+            ) => copy(cells.slice(offset, n), own.slice(at, n), seen.slice(at, n)),
+            _ => unreachable!("a copy is stored as the regrets are"),
+        }
+    }
+
+    /// Adds to the `n` slots from `offset` what the copy `own` gained since it was read
+    /// (`seen`, both at `at`), and reads them again into both. The floor and the largest `i32`
+    /// hold as in [`Regrets::add_rows`]. The caller holds the group's lock.
+    pub fn merge(&self, offset: usize, own: &Regrets, seen: &Regrets, at: usize, n: usize) {
+        match (self, own, seen) {
+            (
+                Regrets::F64 { cells, floor },
+                Regrets::F64 { cells: own, .. },
+                Regrets::F64 { cells: seen, .. },
+            ) => {
+                let floor = floor.unwrap_or(f64::NEG_INFINITY);
+                let cells = cells.slice(offset, n).iter();
+                for ((cell, own), seen) in cells.zip(own.slice(at, n)).zip(seen.slice(at, n)) {
+                    let [now, before] = [own, seen].map(|c| c.load(Ordering::Relaxed));
+                    let mut r = cell.load(Ordering::Relaxed);
+                    if now != before {
+                        let gained = f64::from_bits(now) - f64::from_bits(before);
+                        r = (f64::from_bits(r) + gained).max(floor).to_bits();
+                        cell.store(r, Ordering::Relaxed);
+                    }
+                    own.store(r, Ordering::Relaxed);
+                    seen.store(r, Ordering::Relaxed);
+                }
+            }
+            (
+                Regrets::I32 { cells, floor, .. },
+                Regrets::I32 { cells: own, .. },
+                Regrets::I32 { cells: seen, .. },
+            ) => {
+                let cells = cells.slice(offset, n).iter();
+                for ((cell, own), seen) in cells.zip(own.slice(at, n)).zip(seen.slice(at, n)) {
+                    let [now, before] = [own, seen].map(|c| c.load(Ordering::Relaxed));
+                    let mut r = cell.load(Ordering::Relaxed);
+                    if now != before {
+                        // In 64 bits: the difference of two `i32` may not fit in one.
+                        let x = r as i64 + (now as i64 - before as i64);
+                        r = x.clamp(*floor as i64, i32::MAX as i64) as i32;
+                        cell.store(r, Ordering::Relaxed);
+                    }
+                    own.store(r, Ordering::Relaxed);
+                    seen.store(r, Ordering::Relaxed);
+                }
+            }
+            _ => unreachable!("a copy is stored as the regrets are"),
+        }
+    }
+
+    /// The whole numbers [`Regrets::add_rows`] adds for the first `places` places of `delta`,
+    /// added up (0 for floats): what a test counts to see that no update is lost.
+    pub fn steps(&self, places: usize, delta: &[Row]) -> i64 {
+        let Regrets::I32 { scale, .. } = self else {
+            return 0;
+        };
+        let scale = *scale as f32;
+        let step = |x: f32| ((x * scale) + 0.5f32.copysign(x * scale)) as i32 as i64;
+        let rows = delta.iter().map(|row| &row[..places]);
+        rows.flatten().map(|&x| step(x)).sum()
+    }
+
+    /// Has the system back the first `used` slots with memory now ([`crate::huge_pages`]).
+    pub fn write_first(&self, used: usize, threads: usize) -> usize {
+        match self {
+            Regrets::F64 { cells, .. } => cells.write_first(used, threads),
+            Regrets::I32 { cells, .. } => cells.write_first(used, threads),
+        }
+    }
+
     /// Multiplies every regret below `used` by `factor`. Needs the solver to
     /// itself: no traversal may be running. A zero stays zero and is not written, so the
     /// pages of slots never used stay untouched (the dense layout); `factor` is in 0 to 1,
@@ -834,6 +952,15 @@ impl Regrets {
     }
 }
 
+/// The cells of `from`, one by one, into both copies.
+fn copy<T: Raw>(from: &[T], own: &[T], seen: &[T]) {
+    for ((c, own), seen) in from.iter().zip(own).zip(seen) {
+        let x = c.bits();
+        own.set_bits(x);
+        seen.set_bits(x);
+    }
+}
+
 /// Turns rows of positive regret into chances: each set's numbers over their total, uniform
 /// where the total is 0.
 fn normalize(sets: usize, out: &mut [Row], total: &mut Row) {
@@ -882,6 +1009,24 @@ impl Sums {
             let x = f64::from_bits(c.load(Ordering::Relaxed)) + p;
             c.store(x.to_bits(), Ordering::Relaxed);
         }
+    }
+
+    /// Moves the `n` sums from `at` in `own` to those from `offset` here, leaving zeros
+    /// ([`crate::copies`]). The caller holds the group's lock.
+    pub fn merge(&self, offset: usize, own: &Sums, at: usize, n: usize) {
+        for (c, own) in self.0.slice(offset, n).iter().zip(own.0.slice(at, n)) {
+            let x = f64::from_bits(own.load(Ordering::Relaxed));
+            if x != 0.0 {
+                let sum = f64::from_bits(c.load(Ordering::Relaxed)) + x;
+                c.store(sum.to_bits(), Ordering::Relaxed);
+                own.store(0, Ordering::Relaxed);
+            }
+        }
+    }
+
+    /// As [`Regrets::write_first`].
+    pub fn write_first(&self, used: usize, threads: usize) -> usize {
+        self.0.write_first(used, threads)
     }
 
     #[inline]
