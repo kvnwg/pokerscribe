@@ -59,6 +59,14 @@ history belongs in `experiments.md`, not here. Updated 25 Dec 2026, 19:55 UTC.
 
 - **Follow every branch, not a list of them** (added 25 Dec 2026). A helper finished on a new branch whose name ended in -2, and the watcher
   looked only at the ones named to it: an hour lost. The watcher now asks for all branches under `claude/` and wakes for a new one too.
+- **The waiting list rings, a sentence doesn't** (Kevin, 25 Dec 2026: "stop missing things like this"). This page said all day that the searcher's next
+  runs "wait for the new base file". The file passed its exam at 09:12 UTC, and nobody came back to the sentence until Kevin asked at 22:36.
+  Three causes: the condition stood in prose, a January date from the old plan was taken for a start date, and a day full of small free studies hid that the
+  biggest gap had nobody on it. So now: (1) `tools/waiting.py` and `docs/research/waiting.json`; both watchers print it at every wake, and the merger asks which event
+  came true. A check on every pull request fails if something ready has nobody on it. (2) Every 12 hours the watchers also ask for a goal check: which three gaps to the
+  best bot in the world are the biggest, by the pages' figures, and who is on each right now? (A scheduled task into the manager's session was refused:
+  it is tied to the owner's computer.) (3) Every four days, and after every new best bot, a fresh session that knows only the goal and the repo
+  looks for what is being missed.
 - **Branches that carry the same code drift apart** (added 25 Dec 2026). Two helpers' branches had taken a new rule of the council before its last
   repair, and played an older variant for half a day (3 of 20 sessions differ). So whoever starts a counted run says which commit it
   was built from, and the manager's message about a change in `engine/` goes to everybody who plays it.

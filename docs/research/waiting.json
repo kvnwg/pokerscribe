@@ -1,0 +1,328 @@
+{
+ "about": "What is parked, what it waits for, and who is on what. tools/waiting.py reads it and says what is ready. The goal: the best six-max No-Limit Hold'em bot in the world (the owner, 25 December 2026).",
+ "events": {
+  "exam-in-force": {
+   "what": "The new exam works and judges versions",
+   "happened": "2026-12-24"
+  },
+  "outside-bot-sits": {
+   "what": "A strong bot that somebody else made sits at our tables",
+   "happened": "2026-12-24"
+  },
+  "fast-trainer": {
+   "what": "The trainer runs six times faster on the big rented machine",
+   "happened": "2026-12-25"
+  },
+  "new-base-file": {
+   "what": "Our new big file, big-tree, passed the exam and is our best bot",
+   "happened": "2026-12-25"
+  },
+  "two-files-read": {
+   "what": "The lab test of the council with a second file is read",
+   "happened": null
+  },
+  "second-file-trained": {
+   "what": "The second file is trained at full size",
+   "happened": null
+  },
+  "council-3-read": {
+   "what": "The rented council job with two files is read",
+   "happened": null
+  },
+  "cheaper-safety-read": {
+   "what": "The lab test of the cheaper safety is read",
+   "happened": null
+  },
+  "fitting-read": {
+   "what": "The lab test of models fitted to each player is read",
+   "happened": null
+  },
+  "night-look-read": {
+   "what": "The long lab run on more bet sizes is read",
+   "happened": null
+  },
+  "search-lab-read": {
+   "what": "Full search on today's tree is read among strangers, in the lab",
+   "happened": null
+  },
+  "leaf-values": {
+   "what": "Search has leaf values for big-tree",
+   "happened": null
+  },
+  "search-passes": {
+   "what": "big-tree with full search passed the exam",
+   "happened": null
+  },
+  "big-lab-ready": {
+   "what": "The kit for lab tests on the big rented machine is on main",
+   "happened": null
+  }
+ },
+ "items": [
+  {
+   "name": "full-search",
+   "worth": "big",
+   "what": "Search on the flop, turn and river, in pots of two, on big-tree",
+   "figure": "+4.8 ± 0.8 at seven tables and +8.0 ± 2.0 among copies on R+, +4.3 ± 1.7 among strangers in the lab",
+   "where": "docs/research/runs/s1b/searcher_check/RESULTS_RPLUS.md",
+   "state": "running",
+   "waits_for": [
+    "new-base-file"
+   ],
+   "who": "claude/search-road-1"
+  },
+  {
+   "name": "search-paid",
+   "worth": "big",
+   "what": "Leaf values for big-tree at full size, the match among strangers and the attackers",
+   "figure": "$20 to $45 in the audit's plan; every paid step needs the owner's yes",
+   "where": "docs/research/runs/audit_2026_12_23/REPORT.md, section E, phase 6",
+   "state": "waiting",
+   "waits_for": [
+    "search-lab-read"
+   ]
+  },
+  {
+   "name": "search-big-pots",
+   "worth": "big",
+   "what": "Search in pots of three and more",
+   "figure": "+2.3 ± 1.0 on top of pots of two, on R+; under a ban until four points are shown",
+   "where": "docs/research/runs/search_next/river/BAN.md",
+   "state": "waiting",
+   "waits_for": [
+    "search-lab-read"
+   ]
+  },
+  {
+   "name": "search-before-the-flop",
+   "worth": "big",
+   "what": "Answer bet sizes that ours never learned by search before the flop",
+   "figure": "the outside bot's whole lead over big-tree, 1.23 ± 0.10, comes from such bets",
+   "where": "docs/research/runs/exam/after2/RESULTS.md",
+   "state": "waiting",
+   "waits_for": [
+    "search-lab-read",
+    "night-look-read"
+   ]
+  },
+  {
+   "name": "search-and-council",
+   "worth": "big",
+   "what": "Search and the council in one bot",
+   "figure": "not measured for full search; river search with the council wasn't shown",
+   "where": "docs/research/runs/search_next/both/RESULTS.md",
+   "state": "waiting",
+   "waits_for": [
+    "search-lab-read"
+   ]
+  },
+  {
+   "name": "exam-for-a-searcher",
+   "worth": "big",
+   "what": "An exam that can judge a bot that thinks: few hands, so less luck per hand",
+   "figure": "a version that is 3 better passes only about half the time; it has to stand before search is paid for",
+   "where": "docs/research/runs/audit_2026_12_23/REPORT.md, section 2",
+   "state": "waiting",
+   "waits_for": [
+    "two-files-read"
+   ],
+   "look_again": "2026-12-28"
+  },
+  {
+   "name": "pluribus-yardstick",
+   "worth": "big",
+   "what": "A bot by Pluribus's method at our size, to be beaten",
+   "figure": "the only way to show that level: Pluribus itself was never released",
+   "where": "docs/research/ROADMAP.md, section 2",
+   "state": "waiting",
+   "waits_for": [
+    "leaf-values"
+   ]
+  },
+  {
+   "name": "wider-tree",
+   "worth": "big",
+   "what": "A file that knows more bet sizes, with four times the training",
+   "figure": "-0.40 ± 0.15 at equal short training; the outside bot's lead is 1.23 ± 0.10",
+   "where": "docs/research/runs/next_tree/longer/PLAN.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/next-tree-1"
+  },
+  {
+   "name": "two-files",
+   "worth": "big",
+   "what": "The council takes a file that practised with weak players, only against players who have paid",
+   "figure": "about +3 to +6 over today's bot on paper",
+   "where": "docs/research/runs/council/two_files/PLAN.md",
+   "state": "running",
+   "waits_for": [
+    "new-base-file"
+   ],
+   "who": "claude/better-reading-1"
+  },
+  {
+   "name": "second-file-training",
+   "worth": "big",
+   "what": "One full-size training of the practised file",
+   "figure": "about $4, the owner's yes first",
+   "where": "docs/research/runs/trainer_hands/second_file_full/LAUNCH.md",
+   "state": "waiting",
+   "waits_for": [
+    "two-files-read"
+   ]
+  },
+  {
+   "name": "council-3",
+   "worth": "big",
+   "what": "The council with two files on the real files, the strongest attacker first",
+   "figure": "about $3.50, the owner's yes first",
+   "where": "docs/research/runs/council/next_version/council_3/README.md",
+   "state": "waiting",
+   "waits_for": [
+    "second-file-trained"
+   ]
+  },
+  {
+   "name": "fourth-exam",
+   "worth": "big",
+   "what": "The exam for the next version of the council",
+   "figure": "about $4.50, the owner's yes first; the exam's money allows one more",
+   "where": "docs/research/runs/exam/fourth/README.md",
+   "state": "waiting",
+   "waits_for": [
+    "council-3-read"
+   ]
+  },
+  {
+   "name": "cheaper-safety",
+   "worth": "big",
+   "what": "Give back what was charged too early, once nobody else can be a copy of us",
+   "figure": "+3.1 ± 1.1 on paper at the same safety",
+   "where": "docs/research/runs/council/cheaper_safety/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/cheaper-safety-1"
+  },
+  {
+   "name": "both-council-steps",
+   "worth": "big",
+   "what": "The second file and the cheaper safety in one council",
+   "figure": "not measured together",
+   "where": "docs/research/runs/council/cheaper_safety/README.md",
+   "state": "waiting",
+   "waits_for": [
+    "two-files-read",
+    "cheaper-safety-read"
+   ]
+  },
+  {
+   "name": "fitted-models",
+   "worth": "middle",
+   "what": "Models that adjust to each player",
+   "figure": "+3.4 ± 1.5 together with single real people, a no by a little",
+   "where": "docs/research/runs/council/fitting/PLAN.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/people-kind-1"
+  },
+  {
+   "name": "single-people-models",
+   "worth": "middle",
+   "what": "A fifth kind of model, made of single real people",
+   "figure": "+7.5 ± 2.1 over four weak kinds, +2.6 ± 3.2 at real people",
+   "where": "docs/research/runs/council/people/README.md",
+   "state": "waiting",
+   "waits_for": [
+    "two-files-read",
+    "fitting-read"
+   ]
+  },
+  {
+   "name": "one-week-bot",
+   "worth": "middle",
+   "what": "A bot that an AI builds alone in a few hours, against ours",
+   "figure": "asked by the owner on 25 December",
+   "where": "docs/research/runs/week_bot/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/week-bot-1"
+  },
+  {
+   "name": "big-lab",
+   "worth": "middle",
+   "what": "A kit that plays any lab test on the big rented machine",
+   "figure": "half an hour and about $1 a test instead of hours",
+   "where": "docs/research/runs/lab_job/",
+   "state": "running",
+   "waits_for": [
+    "fast-trainer"
+   ],
+   "who": "claude/many-cores-1"
+  },
+  {
+   "name": "river-truth",
+   "worth": "small",
+   "what": "Is river search worth anything on big-tree?",
+   "figure": "0.15 dollars, rides along with the council job",
+   "where": "docs/research/runs/search_next/river/truth/BIG_TREE.md",
+   "state": "waiting",
+   "waits_for": [
+    "second-file-trained"
+   ]
+  },
+  {
+   "name": "speed-report",
+   "worth": "small",
+   "what": "The best bot's decision speed: p50, p95, p99, worst",
+   "figure": "reported, never a gate",
+   "where": "docs/research/README.md, Decision speed",
+   "state": "waiting",
+   "waits_for": [
+    "council-3-read"
+   ]
+  },
+  {
+   "name": "neural-ladder",
+   "worth": "middle",
+   "what": "The neural ladder N1b to N3",
+   "figure": "paused by the owner on 23 December",
+   "where": "docs/research/runs/n1/PARKED.md",
+   "state": "waiting",
+   "waits_for": [],
+   "look_again": "2027-01-15"
+  },
+  {
+   "name": "l3",
+   "worth": "small",
+   "what": "L3, adapting in pots of two after the flop",
+   "figure": "paused by the owner; the council does the same job on every street",
+   "where": "docs/research/runs/l3/PARKED.md",
+   "state": "waiting",
+   "waits_for": [],
+   "look_again": "2027-01-15"
+  },
+  {
+   "name": "leaf-tables-of-r-plus",
+   "worth": "small",
+   "what": "R+'s leaf tables (119 GB) are deleted on 12 January 2027",
+   "figure": "search_next/old_tables asks whether another file can use them: answer that before they go",
+   "where": "docs/research/runs/search_next/HANDOVER.md, question 4",
+   "state": "waiting",
+   "waits_for": [
+    "search-lab-read"
+   ],
+   "look_again": "2027-01-08"
+  },
+  {
+   "name": "route-l-checkpoints",
+   "worth": "small",
+   "what": "Route L's two checkpoints (88 GB): keep or delete, by 16 January 2027",
+   "figure": "the owner's word",
+   "where": "docs/research/MANAGER.md, Deadlines",
+   "state": "waiting",
+   "waits_for": [],
+   "look_again": "2027-01-12"
+  }
+ ]
+}
