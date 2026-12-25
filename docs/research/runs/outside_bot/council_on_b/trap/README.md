@@ -1,5 +1,23 @@
 # Does `trap6` milk the safer council on the outside bot's file B? ($0)
 
+**Result, 25 December 2026, 06:05 UTC: B stands exactly on the line, as our lab file does.** Against `trap6` five open safer councils lose **+0.301 ± 0.020** big blinds a hand. An open hand costs the faker 0.30. By the rule below the plain figure decides, so the answer is **"yes, a strike pays for itself", but only just: by 0.001**, far
+inside the error. Nothing is to spare. **A price of 0.07 instead of 0.06 would cover it** with one error to spare. Nothing is adopted here.
+
+| Big blinds a hand | `fcpa6`, our usual attacker | `trap6`, who waits for bluffs |
+| --- | --- | --- |
+| **Five open councils on B lose** | +0.096 ± 0.034 | **+0.301 ± 0.020** |
+| The first 16 sessions alone | +0.096 ± 0.058 | +0.304 ± 0.048 |
+| On our lab file, 16 sessions (`../../../council/room_safety/`) | +0.106 ± 0.051 | +0.298 ± 0.066 |
+| Does a strike pay for itself? | No, by two errors | Yes by the plain figure, within the error |
+
+- **How much is it worth to a faker?** On paper little: the best way is to act weak for 5 hands, then strike with `trap6` for 24 hands. That is worth **+2.1 ± 0.2 bb/100** over a session of 300 hands (upper 95% bound +2.4). In the council's own test of tricks +5 was allowed. Acting weak a second time
+  brings nothing there, because a strike just earns back its price.
+- **So today's version isn't milked at 0.30, but it has no reserve.** A slightly better attacker than `trap6` would make it pay to act weak again and again. That is what the higher price would buy.
+- **What 0.07 would cost at the weak tables isn't measured here.** `../../../council/room_safety/` plays that version at the weak tables on the lab file.
+- **Seen by the way: `trap6` is also the better attacker on B alone.** It wins 0.524 ± 0.021 a hand from five plain B, `fcpa6` 0.433 ± 0.024. The difference is 0.091 ± 0.027. That difference is taken into account above: a strike is measured against the better attacker's win from plain files.
+
+The full reading: `reading.txt`. The rows: `rows.tar.xz`. No illegal move. **The rest of this page is the plan as it was pushed before the first counted hand** (at 04:41 UTC; the time below was typed wrong). The counted run ended at 06:04 UTC, so it took 83 minutes.
+
 **This page was written on 25 December 2026, 04:45 UTC, before the first counted hand.** Nothing is adopted here.
 
 **The question.** `trap6` is a new attacker (`../../../council/room_safety/`). It is like our usual one, `fcpa6`, but on the flop and the turn it only folds, checks and calls, lets the council go on betting, and bets again on the river. On our lab file
