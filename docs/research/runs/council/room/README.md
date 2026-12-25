@@ -116,6 +116,21 @@ Being played: the three arms with the account, without the related kind of model
 
 B0, our old rule engine, wins 56.4 ± 2.3 bb/100 more there than our plain file: +71.6 ± 2.3 against +15.2 ± 1.7, 1,600 sessions, the same cards, in chips. The council's arms and the truth follow.
 
+## What a plan for the new version needs
+
+Not built and not frozen. In ten lines:
+
+1. **The words.** One way of weighing becomes a real option of the council. Today only measuring programs take it, and an agent's name refuses it.
+2. **The faker first.** Somebody who holds our file, limps until the councils open, and strikes. The bar stays 5 bb/100 over a session, five councils, the best of the 21 attacks. The safer council reads +1.6 ± 1.0.
+3. **Why that is the real danger:** the new version plays another move than the file's in 12 to 17% of its moves, today's safer council in 3 to 4%. So it is further from the file while it is open.
+4. **The price may have to rise.** An open hand costs a faker 0.30 big blinds against five councils, and today five open councils lose 0.13 to 0.18 a hand to the attacker fcpa6. If the new one loses more than 0.30, a strike pays for itself, and `pays` or `credit` must change. That costs wins at weak tables.
+5. **The smallest free test for it:** 20,000 deals of the open council against fcpa6 (`../hedge.py`, today +14.9 ± 2.7), then `examples/faker`.
+6. **Five strong strangers,** 200 sessions, lower 95% bound above -1, on our file and on the outside bot's.
+7. **A fresh blind kind** of weak player, read once after the freeze. `gut` is used up.
+8. **The outside bot's file.** Every figure here is from our lab files. The bot that passed the exam sits on the other file, so the gain is measured again there.
+9. **The exam.** Weak tables: far above the bar if half of this holds. Strong files: only if line 6 holds, because the gate decides that. The attackers test the file under the council, not the council. BR6 can't run on an agent with memory.
+10. **Thinking time:** nearly the same. 32 to 42 ms a move for the average with the account, 28 to 40 for today's safer council, both next to other runs. It is reported, never a gate.
+
 ## To run it again
 
 ```bash
