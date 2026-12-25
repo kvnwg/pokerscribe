@@ -1,7 +1,29 @@
 # The safer council on the bigger tree's file: can it be tricked, and does it lose among strong players? ($0)
 
-**RESULT: open.** The plan below was pushed on 24 December 2026, before the first counted hand. Both tests are the manager's: the next exam is to seat the bigger tree's file (`six-mwi`) with the safer council,
-and the council passed the same two tests on the other files before its last exam (`../../outside_bot/council_on_b/FAKER.md` and `STRONG.md` there).
+**RESULT, test 1 (the trick), read 25 December 2026, 01:37 UTC: it holds.** The best trick is worth **+0.8 ± 0.5 bb/100** over a session; +5 is allowed, the upper 95% bound is +1.7.
+**RESULT, test 2 (among strong files): open,** half played at 01:37 UTC.
+
+Both tests are the manager's: the next exam is to seat the bigger tree's file (`six-mwi`) with the safer council, and the council passed the same two tests on the other files before its last exam (`../../outside_bot/council_on_b/FAKER.md` and
+`STRONG.md` there). The plan below was pushed before the first counted hand.
+
+## Test 1, the result
+
+Five councils on the bigger tree's file. The whole reading is `reading-trick.txt`, the raw rows are `trick.tar.xz`.
+
+| | Limps | `small:1` | Outside bot's file, limps |
+| --- | --- | --- | --- |
+| Councils open after 5, 10, 20 hands of acting | 43%, 74%, 100% | 80%, 100%, 100% | 77% after 5 |
+| Five hands of it truly give away, big blinds | 0.5 ± 0.3 | 1.3 ± 0.3 | 0.6 ± 0.1 |
+| A strike wins, big blinds a hand | +0.19 ± 0.08 | +0.17 ± 0.07 | +0.17 ± 0.08 |
+| **On paper, best length: worth, bb/100 over a session** | +0.7 ± 0.4 (10 hands) | **+0.8 ± 0.5** (5 hands) | +0.8 ± 0.5 |
+| **Live and wise: worth, bb/100 over a session** | -1.3 ± 1.5 | -1.7 ± 1.5 | +1.3 ± 1.1 |
+| Open hands live, in a session of 300 | 32 | 34 | 27 |
+
+- **The limp does look less odd here, as you thought:** 43 of 100 councils are open after five limps. It only delays the trick: after ten hands 74 are open, after twenty all.
+- **The safety works as before.** Only the credit is worth taking, and acting weak longer costs more than it buys: after 40 hands both ways are worth less than -2.5. A strike books 0.03 to 0.04 big blinds a hand and costs 0.30.
+- **Live they gave away more than on the other file** (10 ± 4 big blinds against 1 ± 3), so they end below zero. Part of that is luck. Had acting been free, 32 open hands at 0.19 would be worth about +2, still far below 5.
+- **Without the account the same trick would be worth about +13 to +17.** That is what the safety is for.
+- **Who leaves and comes back under a new name,** per 100 hands and without a bar: **+2.7 ± 1.5 against one council alone** (upper 95% bound +5.7), +10.2 ± 5.7 against five. On the outside bot's file +2.6 ± 1.5 and +10.7 ± 6.0.
 
 **Two things aren't as asked:**
 
