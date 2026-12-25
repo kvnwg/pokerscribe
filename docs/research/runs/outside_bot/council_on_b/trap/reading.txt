@@ -1,0 +1,16 @@
+fcpa6 wins from five plain files +0.433 ± 0.024 big blinds a hand, 30000 deals; behind the better one -0.091 ± 0.027
+trap6 wins from five plain files +0.524 ± 0.021 big blinds a hand, 30000 deals; behind the better one +0.000 ± 0.000
+fcpa6: five open councils lose +0.096 ± 0.034 a hand, 100 sessions; the first 16 alone +0.096 ± 0.058
+trap6: five open councils lose +0.301 ± 0.020 a hand, 100 sessions; the first 16 alone +0.304 ± 0.048
+trap6 more than fcpa6, before what it is behind at plain files: +0.114 ± 0.028
+
+ANSWER
+fcpa6: a strike does NOT pay for itself (by two errors)
+trap6: a strike PAYS FOR ITSELF (within two errors)
+A price that covers the worse attacker with one error to spare: 0.07 an open hand and council (today 0.06)
+acts weak 5 hands (truly gives 0.8), then fcpa6 for 24 hands, 1 round(s): worth  +0.50 ± 0.27 bb/100 over a session, upper 95% +1.0
+acts weak 5 hands (truly gives 0.8), then trap6 for 24 hands, 1 round(s): worth  +2.11 ± 0.17 bb/100 over a session, upper 95% +2.4
+acts weak 10 hands (truly gives 1.9), then fcpa6 for 22 hands, 1 round(s): worth  +0.06 ± 0.27 bb/100 over a session, upper 95% +0.6
+acts weak 10 hands (truly gives 1.9), then trap6 for 22 hands, 1 round(s): worth  +1.58 ± 0.17 bb/100 over a session, upper 95% +1.9
+acts weak 20 hands (truly gives 4.3), then fcpa6 for 16 hands, 1 round(s): worth  -0.91 ± 0.23 bb/100 over a session, upper 95% -0.5
+acts weak 20 hands (truly gives 4.3), then trap6 for 16 hands, 1 round(s): worth  +0.21 ± 0.18 bb/100 over a session, upper 95% +0.6

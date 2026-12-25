@@ -12373,6 +12373,14 @@ A judge for an agent that adapts to weaker players, written without knowing how 
   least sure part.
 - **Seeds**: 1,317,841 to 1,317,860 tuning, 1,317,861 to 1,317,880 sealed. Nobody has played the sealed ones.
 
+## The new attacker against the safer council on the outside bot's file: exactly on the line (25 Dec 2026, $0)
+
+- **`trap6`** checks and calls on the flop and the turn, lets the council bluff, and bets on the river. On our lab file it wins +0.298 ± 0.066 big blinds a hand from five open safer councils; an open hand costs a faker 0.30.
+- **On B: +0.301 ± 0.020** (100 sessions of 300 deals from six seats, read once). By the rule written before, the plain figure decides: a strike pays for itself, by 0.001. `fcpa6`: +0.096 ± 0.034, it doesn't.
+- **Worth to a faker, on paper:** +2.1 ± 0.2 bb/100 over a session, mostly the credit; +5 is the bar of the council's test of tricks. But no reserve is left. A price of 0.07 instead of 0.06 an open hand would cover it with one error to spare; its cost at weak tables isn't measured here.
+- `trap6` is also better than `fcpa6` against B alone: 0.524 ± 0.021 against 0.433 ± 0.024 a hand from five of them.
+- Nothing adopted. `runs/outside_bot/council_on_b/trap/README.md`, seeds 1,317,981 to 1,317,983.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
