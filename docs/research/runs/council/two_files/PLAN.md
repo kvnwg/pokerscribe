@@ -2,7 +2,7 @@
 
 **The plan, written on 25 December 2026, 18:32 UTC, before the switch was built. The rule was changed at 19:20 and at 20:32 UTC, both times after an outside review and before any figure** (list at the end). Nothing is launched and nothing is adopted by this.
 
-> **TWO FILES, ONE READING, 21:20 UTC.** The owner asks for speed. So there is one reading instead of two, with two files fixed in advance: `gr10` and `td20`. This was decided at 21:06 UTC, **before anybody had seen a figure of the switch.** Where the text below still speaks of two readings, this box and "The one reading" go first.
+> **TWO FILES, ONE READING, 21:20 UTC.** The owner asks for speed. So there is one reading instead of two, with two files fixed in advance: `gr10` and `td20`. This was decided at 21:06 UTC, **before anybody had seen a figure of the switch.** 
 >
 > **One command a machine.** It builds, plays today's bot, waits for the prices, plays the rest on the same cards and packs the rows. Machines 2 and 4 can start now.
 >
@@ -65,18 +65,18 @@ A candidate is a form with **one** file, because we could train only one.
 
 One program says how much more somebody wins who plans a whole session around our accounts: he acts weak or pays on purpose, saves up, and strikes in whichever of the two modes pays better (`../planner/read.py`, full freedom, upper 95% bound).
 
-**The price of a candidate is the lowest pair (P, c) for which this bound isn't above today's bot's.** Same program, same ways of paying, strikes of the same size, and what a strike itself is booked is inside for both. First the lowest P in whole cents for which any c up to P holds, then the lowest c in whole cents.
+**The price of a candidate is the lowest pair (P, c) at which he wins no more than from today's bot:** in the middle, with the attacker who suits him best, and at the upper bound, attacker by attacker. Same program, same ways of paying, strikes of the same size, and what a strike itself is booked is inside for both. First the lowest P in whole cents for which any c up to P holds, then the lowest c in whole cents.
 
 | What goes in | Where it comes from |
 | --- | --- |
 | What an open hand wins the attacker | `trap6` and `off6` against five open councils, minus the same against five strong files on the same deals. The worse one counts |
 | What a hand of FILE2 alone wins him | `fcpa6`, `off6` and `trap6` against five plain FILE2, minus five strong files, 100,000 deals. The worst one counts |
 | What each is booked more | The same strikes, by our own accounts |
-| What paying on purpose costs | Three ways of paying, 120 sessions |
+| What paying on purpose costs | Three ways of paying: what they give up from 600 earlier sessions, what they are booked from 60 here |
 
 **Beside each pair** stands the pair that would bring the bound under +5. That was the old line, and today's bot is over it. So a candidate that passes here is as safe as today's bot and no safer.
 
-*A shortcut in the first reading:* an open hand on top of FILE2 isn't struck for all eight candidates. It is taken as the open council's strike plus the plain file's, with both errors. For those who go on it is measured, and the prices are worked out again before the second reading.
+*A shortcut:* an open hand on top of FILE2 isn't struck before the prices. It is taken as the open council's strike plus the plain file's, with both errors. For line c it is measured, on the same deals.
 
 ## What a table measures *(changed)*
 
@@ -117,46 +117,22 @@ One program says how much more somebody wins who plans a whole session around ou
 - `gut` is played like the others.
 - **The holes I see.** Each training is one draw of luck, and the errors hold only the luck of the cards. Two or three trainings a file stand beside each other; if they disagree by more than their errors, I say so. And with four candidates the best one's figure is a little too good.
 
-## The first reading: which level *(replaced)*
+## The rule
 
-`gut` stays shut. Each candidate plays at its file's two honest open tables, in blocks of 40 sessions of 300 hands.
-
-- After the first block the share of FILE2's hands times what the plain file wins there ("on paper") stands beside the priced figure. **Whoever can't reach +3 by a wide margin gets no more blocks, and I say so.**
-- For each of T with `gr`, T with `td`, V with `gr`, V with `td`: the level with the largest mean gain over today's bot goes on, among those inside lines c, d and e. So at most four. The best of several is always a little too good; that is what the second reading is for.
-- If nobody is ahead of today's bot, it stops there.
-- If a level fails only d or the strong side of f and would else be the best: one surer gate for FILE2, 99%, or a higher c, on these open seeds, before the second reading.
-
-## The rule *(it stands; "second reading" is now the one reading)*
-
-Fresh cards and players, prices worked out anew, on the second lab's files (60 card groups, other trainings). Read once. **A candidate passes if all of this holds:**
+Read once, when everything is played. **A candidate passes if all of this holds:**
 
 | | Line |
 | --- | --- |
 | a | Minus **today's bot,** plain mean of its file's three honest kinds: at least +3 bb/100 and 2.5 errors. At no kind of all five, related or not, behind it by 2.5 errors |
 | b | Minus **the same council without the second file at the same safety,** same mean: at least +3 bb/100 and 2.5 errors. For T this is line a |
-| c | The planner's upper bound isn't above today's bot's |
+| c | As safe as today's bot against somebody who plans a session (see the prices), by strikes at its own open councils |
 | d | Among five strong strangers: what FILE2 loses in **every** hand (exact, 400,000 deals) times the share of hands it plays there is at most 0.4 bb/100 |
-| e | One FILE2 alone with weak players and an attacker loses at most 0.06 blinds a hand more to `fcpa6` and to `off6` than one strong file |
-| f | The exam's own seating (all four kinds of model sit; formula, amateur, learned) minus today's bot: `chances.py by-kind`, with the strong side in it (`strong=` is line d's product, `strong-apart=` the spread of a session among strangers), says one half or more |
+| e | One FILE2 alone with weak players and an attacker loses at most 0.06 blinds a hand more to `fcpa6` and to `off6` than one strong file. `trap6` too |
+| f | The exam's own seating (all four kinds of model sit; formula, amateur, learned) minus today's bot: `chances.py by-kind`, with the strong side in it (`strong=` is everything it wins or loses among strong strangers, `strong-apart=` the spread of a session there), says one half or more |
 
 - **If more than one passes:** the better chance in f. Within two errors there, the larger honest gain in b. Still level: T.
 - **Line f beside its figure:** `gr` is honest at learned only, `td` at formula and amateur.
 - Reported beside it, no rule: V2= against today's bot; how much of a strong stranger's hands FILE2 plays; thinking time.
-
-## Who plays what
-
-`S=docs/research/runs/council/two_files/two_files.sh`. Each machine goes on after a stop with the same command, and pushes its packed rows to its own branch. I bring them together.
-
-| Machine | Files it needs | Command | My estimate, 4 cores |
-| --- | --- | --- | --- |
-| **...kgx9z, now** | The first lab in `/root/weak-lab`: `e0`, `gr10`, `gr20`, `td10`, `td20`, the stranger, and its attackers' rows | `ME=kgx9z FILES="gr10 td10 gr20 td20" bash $S build books today` | 35 minutes |
-| **...kgx9z, once `rows-1-main.tar.gz` lies in this folder** | The same | `ME=kgx9z FILES="gr10 td10 gr20 td20" bash $S take prices tables without strangers read share` | A first reading after 45 minutes |
-| **Here** | `e0`, trained again from its seed | `notes strikes payers`, then the strikes on top of the files that go on | Until about 21:30, then half an hour a candidate |
-| **...KidQF, if free** | `e0` and any of the four practised files, trained from their seeds | `LAB=its folder FILES="..." bash $S build lone own share` | 20 minutes a file |
-| **The second lab** | Its own files | The second reading; its commands come with the candidates | |
-
-- **A trade-off:** the strikes and prices come from another training of the same recipe than the tables. In the second reading each machine works out its own.
-- **More blocks:** `BLOCKS="1 2" bash $S tables without today read`.
 
 ## What else could go wrong
 
@@ -165,7 +141,7 @@ Fresh cards and players, prices worked out anew, on the second lab's files (60 c
 | **P empties the account that FILE2 lives on** | In V nearly every hand of FILE2 costs P. On paper FILE2 then plays 4 to 31% of the hands (`../planner/TWO_FILES_REVIEW.md`) | The share and the paper figure, after the first block |
 | **Strong strangers get FILE2 too** | The gate only knows our own copies. A strong player who isn't one is "surely unlike us" after some hands | Strong tables, line d, and the strong side of f |
 | **FILE2 looks like a weak player** | Whoever plays like FILE2 is "maybe one of us" now. So weak players pass the gate later | The share of hands, by kind |
-| **Our own copies lose each other** | They would open to each other, and the price would fall from 5c to c | The step `own`: two of ours and four weak players, 300 hands. Neither may be "surely unlike us" to the other at the end in more than 5% of the sessions |
+| **Our own copies lose each other** | They would open to each other, and the price would fall from 5c to c | Two of ours and four weak players, 300 hands: neither may be "surely unlike us" to the other at the end in more than 5% of the sessions. ...KidQF played it (`../planner/two_files_review/mates.txt` on `claude/outside-base-1`): with a 0.2 file 2 of 80 lose each other under the old rule, so the rule "one of us if either file explains him" stays |
 | **An attacker who chooses hands** | FILE2 may start in few hands, and those may be the dear ones | Every hand is charged that starts with the gate open. Strikes at live modes |
 | **The strike pays for itself** | A gift is counted against people who play the strong file. Against FILE2 the same move can be right | What a strike is booked is inside the prices |
 | **We sit alone with weak players and one attacker** | FILE2 then plays in most hands with more people still in, and only one price a hand is paid | Line e |
@@ -179,8 +155,8 @@ Fresh cards and players, prices worked out anew, on the second lab's files (60 c
 | FILE2 keeps the hand even if the gate shuts later in it | A strong player who acted oddly once meets it for a hand | Strong tables |
 | Every hand that starts open is charged, also where FILE2 stays out | Some gain at weak tables | Counted; it is on the safe side |
 | As safe as today's bot, not under +5 | An attacker who plans may win up to today's bound, about +11 | The pair for +5 stands beside every price |
-| Added strikes in the first reading | A wrong price, and so a wrong level | Measured for those who go on |
-| `gut` isn't seen before the candidates stand | They may be bad there | The second reading |
+| Added strikes for the prices | A wrong price | Line c, measured at the candidates' own open councils |
+| One reading, and the levels chosen without it | The better level may be another one | Nothing in this test. `gr20` and `td10` can be tried later |
 
 ## Before anything of this goes to an exam (not now)
 
@@ -194,20 +170,15 @@ Fresh cards and players, prices worked out anew, on the second lab's files (60 c
 
 | Seeds | Use |
 | --- | --- |
-| 1,318,651 to 1,318,653 | First reading: acting weak, the strikes' deals, the ways of paying |
-| 1,318,658 to 1,318,661 | First reading, the tables: formula, amateur, learned, folk |
-| 1,318,662 | Strong strangers |
-| 1,318,665 | One FILE2 alone (line e) |
-| 1,318,666 to 1,318,668 | The exam's own seating, tried on the first lab |
-| 1,318,669 | Two of ours and four weak players |
-| 1,318,671 to 1,318,673 | Second reading: acting weak, strikes, ways of paying |
-| 1,318,679 to 1,318,683 | Second reading, the tables, `gut` too |
-| 1,318,684 and 1,318,685 | Second reading: strangers, line e |
-| 1,318,686 to 1,318,688 | Second reading: the exam's own seating |
+| 1,318,651 to 1,318,653 | The strikes: acting weak, the deals, the ways of paying |
+| 1,318,658 to 1,318,662 | Today's bot at the first plan's tables (one machine). Thrown away unread |
+| 1,318,679 to 1,318,683 | The tables: formula, amateur, learned, folk, `gut` |
+| 1,318,684 and 1,318,685 | Strangers, line e |
+| 1,318,686 to 1,318,688 | The exam's own seating |
 | 1,318,691 to 1,318,700 | Practice and speed, never counted |
 | The rest | Held |
 
-The weak players: 1,316,633 of the exam's tuning range for the first reading and 1,316,628 for the second. Both were only used for small runs of attackers so far. The folk's open people of 1,317,854 and 1,317,856, which nobody has used. No judging seed, no sealed people, no held-out table.
+The weak players: 1,316,628 of the exam's tuning range, only used for small runs of attackers so far. The folk's open people of 1,317,856, which nobody has used. No judging seed, no sealed people, no held-out table.
 
 ## What changed, and why
 
@@ -225,5 +196,10 @@ All of it before the first figure. The reviews are in `../planner/TWO_FILES_REVI
 | 20:32 | **Line c: as safe as today's bot, not under +5.** The floors of 0.12 and 0.20 are gone, and P and c come from the planner alone | The candidates had to be twice as safe as the bot they are compared with, and that alone cost T 3.6 |
 | 20:32 | The strong side counts in f | The exam's strong files are its tighter limit |
 | 20:32 | The switch is priced, not counted in chips *(my choice)* | A sixth of the sessions gives the same error |
+| 21:06 | **One reading instead of two, `gr10` and `td20` only, on six machines** | The owner asks for speed. The levels come from the plain files' figures |
+| 21:19 | 80 of 120 sessions among strangers against the outside bot | Strangers of our own making hardly ever meet the second file |
+| 21:19 | Line f takes everything a candidate wins or loses among strong strangers | V's own changes may cost something there too |
+| 21:06 | `trap6` strikes in line e too. Beside it, no rule: one account alone, and new names | Somebody who sits with one of ours alone pays once, not five times |
+| 21:55 | **As safe as today's bot in the middle too, and earlier measurements count** *(my choice)* | Few strikes made today's bot look worse than it is, and the candidates too cheap |
 
 **My choice at 19:20:** the review and the manager suggested the sum of the three guesses with equal starting weight. I take the best of the three instead, each with full weight. The sum would give our strong file only a third of its weight, and a player whom only the strong file explains would pass the gate more easily than today.
