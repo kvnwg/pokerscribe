@@ -143,7 +143,8 @@ half is foretold.
 | 1,317,843 | How they play, beside real people |
 | 1,317,844 | What simple players win from them, and since then everybody who is set beside them on the same tables: the council, the outside bot, B0, `big-tree` (`docs/research/runs/council/folk/`, `docs/research/runs/exam/after/`) |
 | 1,317,845 | Speed |
-| 1,317,846 to 1,317,860 | Held for whoever uses them |
+| 1,317,849 | The council with an account that may go below 0, or a higher price: which wins most at weak tables (`docs/research/runs/council/planner/`) |
+| 1,317,846 to 1,317,860, but 1,317,849 | Held for whoever uses them; say so here |
 
 ## Changes
 

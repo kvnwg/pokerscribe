@@ -16,6 +16,7 @@ use cfr::{Action, Game, InfoKey, Node, Rng};
 use nlhe::{Action as Play, Card, Chips, HandRanker, Rake, State, Street, MAX_PLAYERS};
 
 use crate::bucket::Bucketer;
+use crate::goal::{Goal, Way};
 use crate::hands::BoardRows;
 use crate::ranker::EvalRanker;
 use crate::share::{GroupMap, GroupShape, ShareError, ShareSpec};
@@ -70,6 +71,17 @@ pub struct Ending {
     pub contenders: u8,
     /// The chips the house takes from the pots (0 without a rake): [`nlhe::rake`].
     pub rake: Chips,
+}
+
+impl Ending {
+    /// How the hand ended for `player`.
+    pub fn way(&self, player: usize) -> Way {
+        match (self.contenders >> player & 1, self.contenders.count_ones()) {
+            (0, _) => Way::Folded,
+            (_, 1) => Way::Alone,
+            _ => Way::Shown,
+        }
+    }
 }
 
 /// What a table game adds to the bets: antes and the rake (Phase 10). The default is
@@ -500,6 +512,8 @@ pub struct TableGame<B> {
     groups: Option<Arc<GroupMap>>,
     /// Every hand's bucket on every board, for the every-hand trainer ([`crate::hands`]).
     rows: Option<Arc<BoardRows>>,
+    /// What the players want instead of chips ([`crate::goal`]); `None`: chips.
+    goal: Option<Goal>,
 }
 
 impl<B: Bucketer> TableGame<B> {
@@ -561,6 +575,7 @@ impl<B: Bucketer> TableGame<B> {
             streets,
             groups: None,
             rows: None,
+            goal: None,
         })
     }
 
@@ -573,6 +588,17 @@ impl<B: Bucketer> TableGame<B> {
 
     pub fn board_rows(&self) -> Option<&Arc<BoardRows>> {
         self.rows.as_ref()
+    }
+
+    /// The same game with everybody trained for `goal` instead of for chips: only what an
+    /// ending pays changes, in both ways of training ([`crate::hands`] too).
+    pub fn with_goal(mut self, goal: Goal) -> Self {
+        self.goal = Some(goal);
+        self
+    }
+
+    pub fn goal(&self) -> Option<&Goal> {
+        self.goal.as_ref()
     }
 
     /// The game with its postflop decision points shared by `spec` (design B's E4a; part 2
@@ -948,7 +974,11 @@ impl<B: Bucketer> Game for TableGame<B> {
             _ => self.ranks_of(state),
         };
         let won = winnings_of(ending, self.players, &ranks, player);
-        (won as f64 - ending.committed[player] as f64) / 100.0
+        let won = (won as f64 - ending.committed[player] as f64) / 100.0;
+        match &self.goal {
+            None => won,
+            Some(goal) => goal.feels(won, ending.way(player)),
+        }
     }
 
     fn prune_exempt(&self, state: &TableState) -> bool {

@@ -9,7 +9,7 @@
 //! Like `lab.rs`: the same cards and dice for every arm, the plain file always plays too, and every other move than the
 //! file's is priced against the very players at the table. An arm is one of two things:
 //!
-//! - **A council**, by the options of its name, and with `agree=off`, `margin=X`, `deals=X`, `pool=on`, `within=X`, `between=X`, `pull=X:X:X`
+//! - **A council**, by the options of its name, and with `agree=off`, `margin=X`, `deals=X`, `pool=on`, `within=X`, `between=X`, `keep=X`, `pull=X:X:X`
 //!   weighed in another way (`council::agent::Trial`).
 //! - **Somebody who sees more than anybody at a table can** (`see=`). `see=truth` knows the strategies of the very five who sit
 //!   there, never their cards. `see=maker` has 200 others from the same maker and finds out who fits, as the council does.
@@ -369,13 +369,19 @@ fn arm(words: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed: u64) -> Ag
     let word = |key: &str| rest.split('&').find_map(|x| x.strip_prefix(key));
     let people = lent(word("net="), word("people=").map_or(people::PEOPLE, |x| x.parse().expect("people=: a number")));
     let rest: Vec<&str> = rest.split('&').filter(|x| !["see=", "net=", "people="].iter().any(|key| x.starts_with(key))).collect();
-    // The letter P only leads to people if somebody lends them or the council has its own, so the kinds are read here.
+    // The letter P only leads to people if somebody lends them or the council has its own, so the kinds are read here, and with them W's folder.
     let options = |text: &str| {
-        let (words, kinds): (Vec<&str>, Vec<&str>) = text.split('&').partition(|x| !x.starts_with("kinds=") || *x == "kinds=none");
+        let ours = |x: &str| x.starts_with("wrong=") || x.starts_with("kinds=") && x != "kinds=none";
+        let (kinds, words): (Vec<&str>, Vec<&str>) = text.split('&').partition(|x| ours(x));
         let mut options = Named::parse(&format!("file?{}", words.join("&"))).unwrap_or_else(|e| panic!("{text}: {e}")).options;
         for x in kinds {
-            options.kinds = Kind::of_letters(&x["kinds=".len()..]).unwrap_or_else(|e| panic!("{text}: {e}"));
+            match x.split_once('=') {
+                Some(("wrong", folder)) => options.wrong = Some(folder.into()),
+                Some((_, letters)) => options.kinds = Kind::of_letters(letters).unwrap_or_else(|e| panic!("{text}: {e}")),
+                None => unreachable!("both have a ="),
+            }
         }
+        assert_eq!(options.kinds.contains(&Kind::Wrong), options.wrong.is_some(), "{text}: kind W and wrong=DIR go together");
         options
     };
     let Options { hedge, .. } = options(&rest.join("&"));
@@ -388,7 +394,7 @@ fn arm(words: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed: u64) -> Ag
         "maker" => tables.crowd(crowd_seed),
         _ => panic!("see=truth or see=maker"),
     };
-    let weighing = Weighing { agree: true, margin: trial.margin, hedge, deals: trial.deals, allowed: trial.allowed };
+    let weighing = Weighing { agree: true, margin: trial.margin, hedge, keep: 0.0, deals: trial.deals, allowed: trial.allowed };
     let plain = Arc::new(Council::new(Arc::clone(file), options("kinds=none&notes=off&gate=off")));
     let seer = Arc::new(Seer { plain, tables, crowd: Arc::new(crowd), weighing });
     Agent::new(words, move || {
@@ -504,11 +510,11 @@ fn main() {
     let (seed, weak, table) = (number("seed", "0"), number("tables", "0"), get("table", ""));
     // The folk's open tables that others have played with `folk play` are played on its own cards.
     let as_folk = table == "folk" && weak == seed && [1_317_844, 1_317_850].contains(&seed);
-    assert!((1_317_721..=1_317_780).contains(&seed) || own::SEEDS.contains(&seed) || council::is_ours(seed) || as_folk, "--seed: one of the council's");
+    assert!((1_317_721..=1_317_780).contains(&seed) || own::seed(seed) || council::is_ours(seed) || as_folk, "--seed: one of the council's");
     let own = own::maker(&table);
     let folk = table == "folk";
-    let tuning = if folk { folk::Range::Tuning.seeds() } else if own.is_some() { own::SEEDS } else { 1_316_601..=1_316_700 };
-    assert!(tuning.contains(&weak), "--tables: a tuning seed, or for our own players one of ours");
+    let tuning = if folk { folk::Range::Tuning.seeds().contains(&weak) } else if own.is_some() { own::seed(weak) } else { (1_316_601..=1_316_700).contains(&weak) };
+    assert!(tuning, "--tables: a tuning seed, or for our own players one of ours");
     let kind = |name: &str| exam::Kind::named(name).unwrap_or_else(|| panic!("--table: no kind {name}"));
     let gut = table == "gut";
     let tables = Tables { kind: (table != "loose" && !gut && !folk && own.is_none()).then(|| kind(&table)), own, gut, folk, seed: weak };

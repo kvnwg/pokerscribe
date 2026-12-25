@@ -1,0 +1,31 @@
+{
+ "file": "mwi-2.bps",
+ "lineup": "council",
+ "hands": 100,
+ "seconds to open": 14.3,
+ "a bot's move, ms": {
+  "number": 852,
+  "half": 1.4,
+  "95%": 65.9,
+  "99%": 277.9,
+  "longest": 368.2
+ },
+ "the advice, ms": {
+  "number": 288,
+  "half": 1.0,
+  "95%": 3.1,
+  "99%": 3.9,
+  "longest": 4.9
+ },
+ "memory after opening, MB": {
+  "own": 1028,
+  "files": 13,
+  "most": 1172
+ },
+ "memory at the end, MB": {
+  "own": 1046,
+  "files": 371,
+  "most": 1418
+ },
+ "all moves": "74109097e9011293"
+}

@@ -1,0 +1,14 @@
+test 1, strong mid: 48 sessions, the same to the last digit. In 21 of them the council played otherwise than the file alone
+test 1, strong stranger: 48 sessions, the same to the last digit. In 32 of them the council played otherwise than the file alone
+test 1, weak formula: 48 sessions, the same to the last digit. In 48 of them the council played otherwise than the file alone
+test 1, weak amateur: 48 sessions, the same to the last digit. In 48 of them the council played otherwise than the file alone
+test 1, weak learned: 48 sessions, the same to the last digit. In 48 of them the council played otherwise than the file alone
+test 1, turned mid: 12 sessions, the same to the last digit. In 5 of them the council played otherwise than the file alone
+test 1, turned stranger: 12 sessions, the same to the last digit. In 7 of them the council played otherwise than the file alone
+test 2, strong mid: 48 sessions, the same to the last digit. In 19 of them the council played otherwise than the file alone
+test 2, strong stranger: 48 sessions, the same to the last digit. In 35 of them the council played otherwise than the file alone
+test 2, weak formula: 48 sessions, the same to the last digit. In 48 of them the council played otherwise than the file alone
+test 2, weak amateur: 48 sessions, the same to the last digit. In 48 of them the council played otherwise than the file alone
+test 2, weak learned: 48 sessions, the same to the last digit. In 48 of them the council played otherwise than the file alone
+test 2, turned mid: 12 sessions, the same to the last digit. In 2 of them the council played otherwise than the file alone
+test 2, turned stranger: 12 sessions, the same to the last digit. In 9 of them the council played otherwise than the file alone

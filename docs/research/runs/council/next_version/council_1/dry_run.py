@@ -29,7 +29,7 @@ import prepare  # noqa: E402
 _spec = importlib.util.spec_from_file_location("after_dry_run", os.path.join(prepare.AFTER, "dry_run.py"))
 D = importlib.util.module_from_spec(_spec)      # type: ignore[arg-type]
 _spec.loader.exec_module(D)                     # type: ignore[union-attr]
-D.HERE, D.prepare, D.RUN = HERE, prepare.A, "council-1-dry"
+D.prepare, D.RUN = prepare.A, "council-1-dry"
 
 SMALL = {
     "price": {"sessions": 20, "slots": 3, "deals": 4, "plain": 3},
@@ -53,8 +53,9 @@ class DryRun(D.DryRun):
             c.update(dir=a.cards, files={x: D.sha256_of(os.path.join(a.cards, x)) for x in c["files"]})
         cfg["engine"] = {**cfg["engine"], "path": self.src, "digest": D.tree_digest(self.src)["digest"]}
         cfg["cargo"] = {"path": D.CARGO, "env": D.RUST}
+        shutil.copytree(os.path.join(HERE, "kit"), os.path.join(self.kits, "kit"), ignore=shutil.ignore_patterns("__pycache__"))     # as the bundle brings it: alone, away from the repository
         for s in cfg["steps"]:
-            s["kit"]["dir"] = os.path.join(HERE, "kit")
+            s["kit"]["dir"] = os.path.join(self.kits, "kit")
             for r in s["runs"]:
                 r["cmd"] += [y for k, v in SMALL[s["name"]].items() for y in ("--" + k, str(v))]
         prepare.S.check_config(cfg)
@@ -110,7 +111,7 @@ def main() -> int:
     p.add_argument("--root", required=True, help="a new folder outside the repo, with 8 GB free")
     for x in ("big", "second", "cards"):
         p.add_argument("--" + x, required=True)
-    p.set_defaults(quick=False)
+    p.set_defaults(quick=False, b=None)
     d = DryRun(p.parse_args())
     d.prepare()
     try:

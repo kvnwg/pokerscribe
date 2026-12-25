@@ -1,0 +1,25 @@
+council-new-all 30.7 s, ended with 0
+council-new-all-warm 35.4 s, ended with 0
+plain-new-all 13.7 s, ended with 0
+plain-new-all-warm 10.4 s, ended with 0
+wide-t-new-all 25.9 s, ended with 0
+wide-t-new-all-warm 23.5 s, ended with 0
+council-old-all 41.7 s, ended with 0
+council-old-all-warm 35.8 s, ended with 0
+plain-old-all 12.5 s, ended with 0
+plain-old-all-warm 11.6 s, ended with 0
+wide-t-old-all 24.3 s, ended with 0
+wide-t-old-all-warm 24.5 s, ended with 0
+council-new-small 32.9 s, ended with 0
+council-new-small-warm 36.5 s, ended with 0
+plain-new-small 10.1 s, ended with 0
+plain-new-small-warm 8.7 s, ended with 0
+wide-t-new-small 22.6 s, ended with 0
+wide-t-new-small-warm 27.5 s, ended with 0
+council-old-small 40.8 s, ended with 0
+council-old-small-warm 41.5 s, ended with 0
+plain-old-small 15.7 s, ended with 0
+plain-old-small-warm 14.2 s, ended with 0
+wide-t-old-small 25.7 s, ended with 0
+wide-t-old-small-warm 29.7 s, ended with 0
+finished
