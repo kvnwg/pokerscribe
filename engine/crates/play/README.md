@@ -12,6 +12,7 @@ between what the person may see. The rules come from `nlhe`, the bots from the n
 | `src/table.rs` | `Table`: deal, the bots' moves, the person's move, the advice, and `seen()`, the picture as JSON |
 | `src/seats.rs` | `open`: names to players. A strategy file is opened once, whoever uses it, and read from the disk |
 | `src/bin/small_bot.rs` | `small-bot DIR`: makes a small strategy file in minutes, for `tools/play/make_bot.sh` |
+| `src/bin/watch_record.rs` | `watch-record`: plays hands between bots and writes them down, for the page on which they are watched (`docs/research/runs/watch_bot/README.md`) |
 | `tests/as_the_exam.rs` | The council here plays move for move as in the exam's own arena |
 | `tests/table.rs` | Turns, rules, chips, and that nobody's cards are seen too early |
 

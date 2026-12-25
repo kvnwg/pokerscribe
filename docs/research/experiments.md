@@ -12466,6 +12466,12 @@ bb/100 over R4 in the same seat, both tests together:
 - **The exam is sound:** the four known bad versions refused, a second copy of R+ read 0, the known reading repeated.
 - **Switched on the owner's word** (25 December, 10:00 UTC, "Make ours the best bot"): `big-tree` with the safer council is our best bot, and new files of ours are compared with `big-tree`, no longer with R4.
 
+## The small bot among five of the outside bot: it loses 7.3 (25 Dec 2026, $0)
+
+A reading, not a gate, made for the page on which the owner watches it play (`docs/research/runs/watch_bot/README.md`). One small bot of the play table
+(10 card groups, 6 million rounds, no council) among five of the outside bot's file B, 6 million hands on seed 1,318,247, search off: **-7.30 ± 0.30**
+bb/100 with all-in luck removed, -7.43 ± 0.32 in plain chips. No illegal move. Our best big file was 1.41 ± 0.15 behind B.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
