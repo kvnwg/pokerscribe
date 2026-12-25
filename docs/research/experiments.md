@@ -12380,6 +12380,7 @@ very players. bb/100 more than the plain file, sessions of 300 hands, two lab fi
 - **Off, it is today's trainer:** the trainer from main and this one wrote the same checkpoint and files, with 62 threads and their own copies. On, no update is lost on 64 threads, and a restart trembles on.
 - **No cost in speed that 4 threads can show** (15,300 rounds a second without it, 14,500 to 15,500 with it, the legs differ by up to 30%). 82.7% of the visits fall outside the threads' own copies, with it and without.
 - **Same rounds as `big-tree`**, so that the exam compares two files that differ in one thing. Each early file plays the finished `big-tree`, and each seating is read by itself.
+- **The dry run passed:** two machines, one Spot stop, three files with the right checksums, on the bigger tree with 10 card groups.
 - **The open risk:** somebody who doesn't err may take more from a file that learned among players who do. BR6 in the same tree, for both files, is what can show it.
 
 ## Reading weak players better: corrected models help a little, and only where we don't know the maker (25 Dec 2026, $0)

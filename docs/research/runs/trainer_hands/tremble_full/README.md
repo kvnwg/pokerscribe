@@ -8,7 +8,7 @@
 | --- | --- |
 | The trainer can do it at full size | **Ready** (part 1) |
 | The job, its config, its stops and its tests | **Ready** (part 2, `tools/trembling/`) |
-| The dry run from start to end | @@DRY@@ |
+| The dry run from start to end | **Passed** at 11:52 UTC, with the review's fixes: two machines, one Spot stop, three files whose checksums are right (`dry_run/README.md`) |
 | The launch steps | **Ready**: `LAUNCH.md`. Step 0 fills in the form and the chance, nothing else is open |
 | The independent review | **Done**: launch after its fixes, and they are in (`REVIEW.md`) |
 | The free check's answer | **Open.** The pilot has chosen **plain, 0.005** (25 December, 10:58 UTC). Four pairs of trainings are being played to say yes or no |
@@ -29,8 +29,7 @@
 | Does a trembled branch touch rows that aren't among the copies? | **Yes, and that is safe.** A thread copies only the rows that it passes in at least one of 8 rounds. All others are read and added to in the shared memory, the adding under the row's lock, as in every run. Measured on 4 threads, the bigger tree with 10 card groups: **82.7% of all visits are outside the copies, with the hand and without it** (0.005, 0.01, 0.02 and both corrected ones: 82.6% to 82.8%). The busiest row outside is passed once in 10 rounds, as before, and the chance that another given thread is in the same row at the same moment is 0.00002, as before. The visits spread over 2% more different rows with 0.005 and over 9% more with 0.02 |
 | What does it cost in speed? | **Nothing that can be seen here.** On 4 threads and the same warmed-up numbers, three legs of 12 seconds each: 15,300 rounds a second without it, 14,800 with 0.005, 14,500 with 0.01 and 15,500 with 0.02. The same way differs by up to 30% from leg to leg on this shared machine, so a cost under about 10% would be hidden. A round has 1% to 4% *fewer* visits with the hand. The pilot's files with a small hand even made 10% to 16% more rounds in the same time; nothing here explains that, so it was probably the machine |
 
-**What only the big machine can show:** the real speed with 62 threads. More moves outside the copies mean more reading from slow memory, and 4 threads don't compete for that as 62 do. The lock queue of the first start can't come back this way: it was in the rows that everybody passes, and those are still copied. The job reads the speed in the first 12 minutes and
-stops under 160,000 rounds a second. The memory of the training, the 99 GB checkpoint and the files are `big-tree`'s to the byte, and that run has shown them.
+**What only the big machine can show:** the real speed with 62 threads. More moves outside the copies mean more reading from slow memory, and 4 threads don't compete for that as 62 do. The lock queue of the first start can't come back this way: it was in the rows that everybody passes, and those are still copied. The job reads the speed in the first 12 minutes and stops under 160,000 rounds a second. The memory of the training, the 99 GB checkpoint and the files are `big-tree`'s to the byte, and that run has shown them.
 
 ## 2. The run: `hands-file-3`
 

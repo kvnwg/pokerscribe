@@ -2,12 +2,13 @@
 what stands in for what) with this kit's job, config and settings, and a small file trained without trembling in big-tree's place::
 
     python3 docs/research/runs/trainer_hands/tremble_full/dry_run/rehearse.py --root DIR --tables K20 [--menu six-mwi] [--hand plain:0.005]
-        [--at 40000,80000,141000] [--room 1000]
+        [--at 80000,160000,282000] [--room 1000]
 
 1. Machine 1 reads the speed, trains past its first file, plays its matches and is stopped as Google stops a Spot machine.
 2. Machine 2 starts with an empty disk, takes everything back from the bucket, trains on and runs to the end.
 3. The files in the bucket have the sha256 that the job wrote down, and the engine reads each one and its own checksum.
 
+The first file must come later than the 20 seconds in which the speed is read (56,000 rounds on 3 threads); in the paid run it does, by far.
 ``--room`` is the minutes from the start by which all training is over: with too few, the last file is written where the training stands. No
 speed and no figure is too small here: files of a minute say nothing. Writes ``report.json`` in --root and prints it."""
 import importlib.util
@@ -43,7 +44,7 @@ def option(name: str, default: str) -> str:
     return value
 
 
-AT, ROOM = [int(x) for x in option("--at", "40000,80000,141000").split(",")], float(option("--room", "1000"))
+AT, ROOM = [int(x) for x in option("--at", "80000,160000,282000").split(",")], float(option("--room", "1000"))
 FORM, CHANCE = option("--hand", "plain:0.005").split(":")
 
 
@@ -116,6 +117,8 @@ class Rehearsal(R.Rehearsal):
 
         def past_the_first_file():
             assert p.poll() is None, "machine 1 stopped by itself: see its log"
+            speed = os.path.join(d1, "s1b-bp2-speed.json")
+            assert not os.path.exists(speed) or json.load(open(speed))["trained"] < AT[0], "the speed test ran past the first file: longer --at"
             at = json.load(open(os.path.join(d1, J.POINTS)))["at"] if os.path.exists(os.path.join(d1, J.POINTS)) else []
             return len(at) == 2 and remote_checkpoints(self.st) and self.trained("machine-1") > at[0]
         R.wait_for(past_the_first_file, 3600, "machine 1 past the first file", poll=0.1)

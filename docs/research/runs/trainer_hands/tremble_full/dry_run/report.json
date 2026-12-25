@@ -1,0 +1,215 @@
+{
+ "threads": 4,
+ "menu": "six-mwi",
+ "commit": "5e4a9fcb36e8967069ab719df1a92e32f4572dfa",
+ "machine_1": {
+  "seconds": 296.0929265022278,
+  "saved_at": 97105
+ },
+ "machine_2": {
+  "seconds": 467.7307267189026,
+  "resumed_at": [
+   48162,
+   80000,
+   97105,
+   160000
+  ]
+ },
+ "tremble": {
+  "chance": 0.005
+ },
+ "room": 1000.0,
+ "points": {
+  "at": [
+   80000,
+   160000,
+   282000
+  ],
+  "cut": [],
+  "speeds": [
+   4649.747124084746,
+   1614.747262557427,
+   2790.5241374333377
+  ]
+ },
+ "outcome": {
+  "end": "trained",
+  "exam": "trembling-282000.bps"
+ },
+ "exports": [
+  {
+   "file": "trembling-80000.bps",
+   "bytes": 1024916571,
+   "sha256": "1ca2f7957995a9947f3b4f1e130200605780c6739730171504bcd3ddddb03670",
+   "fingerprint": "fe7cc16c04a19148"
+  },
+  {
+   "file": "trembling-160000.bps",
+   "bytes": 1024916571,
+   "sha256": "6106cc5d3b9affa8f11a1c48132bf1a44c8e73ace13a45b48ef6ede5d103c0b7",
+   "fingerprint": "5380d3c33d5a544a"
+  },
+  {
+   "file": "trembling-282000.bps",
+   "bytes": 1024916574,
+   "sha256": "87e15c1eaa5cfd6870c4c900b275efe4fd84de9766e26c1ec59bd6ec1bb49b6f",
+   "fingerprint": "650d79c4dc5a3b53"
+  }
+ ],
+ "sessions": 5,
+ "training": {
+  "cores": 4,
+  "files": [
+   {
+    "bytes": 1024916571,
+    "core_hours": 0.05504817438,
+    "edges": {
+     "above_half": 0.0,
+     "above_quarter": 0.0,
+     "at_ceiling": 0,
+     "at_floor": 0,
+     "highest": 0.0011128322226520778,
+     "slots": 17118242
+    },
+    "file": "trembling-80000.bps",
+    "fingerprint": "fe7cc16c04a19148",
+    "iterations": 80000,
+    "label": "p1",
+    "sha256": "1ca2f7957995a9947f3b4f1e130200605780c6739730171504bcd3ddddb03670",
+    "train_seconds": 49.543356942,
+    "visited": 6902417
+   },
+   {
+    "bytes": 1024916571,
+    "core_hours": 0.08690200703333334,
+    "edges": {
+     "above_half": 0.0,
+     "above_quarter": 0.0,
+     "at_ceiling": 0,
+     "at_floor": 14,
+     "highest": 0.0018671704464904829,
+     "slots": 21995395
+    },
+    "file": "trembling-160000.bps",
+    "fingerprint": "5380d3c33d5a544a",
+    "iterations": 160000,
+    "label": "p2",
+    "sha256": "6106cc5d3b9affa8f11a1c48132bf1a44c8e73ace13a45b48ef6ede5d103c0b7",
+    "train_seconds": 78.21180633,
+    "visited": 8913072
+   },
+   {
+    "bytes": 1024916574,
+    "core_hours": 0.11848961451777777,
+    "edges": {
+     "above_half": 0.0,
+     "above_quarter": 0.0,
+     "at_ceiling": 0,
+     "at_floor": 88,
+     "highest": 0.002434243914873453,
+     "slots": 26540165
+    },
+    "file": "trembling-282000.bps",
+    "fingerprint": "650d79c4dc5a3b53",
+    "iterations": 282000,
+    "label": "p3",
+    "sha256": "87e15c1eaa5cfd6870c4c900b275efe4fd84de9766e26c1ec59bd6ec1bb49b6f",
+    "train_seconds": 106.640653066,
+    "visited": 10806119
+   }
+  ],
+  "log_misses": null,
+  "peak_resident_bytes": 8083628032
+ },
+ "curve": [
+  {
+   "alone_among_r4": {
+    "bb100": 49.61502526604104,
+    "se": 8.203412782471457
+   },
+   "both": {
+    "bb100": 52.68877165497997,
+    "se": 5.9712193865506045
+   },
+   "core_hours": 0.05504817438,
+   "iterations": 80000,
+   "label": "p1",
+   "plain": {
+    "alone": {
+     "bb100": -2.2903848399024036,
+     "se": 8.294993494404265
+    },
+    "plain_alone": {
+     "bb100": -14.344262037162162,
+     "se": 7.9355029187490596
+    }
+   },
+   "r4_alone_among_it": {
+    "bb100": -55.76251804391892,
+    "se": 8.679047330764766
+   }
+  },
+  {
+   "a_doubling": {
+    "bb100": 5.572530863782539,
+    "se": 8.489318574966312
+   },
+   "alone_among_r4": {
+    "bb100": 59.022516589864864,
+    "se": 8.240935886954443
+   },
+   "both": {
+    "bb100": 58.26130251876251,
+    "se": 6.034324229352469
+   },
+   "core_hours": 0.08690200703333334,
+   "iterations": 160000,
+   "label": "p2",
+   "plain": {
+    "alone": {
+     "bb100": 21.378487423798802,
+     "se": 7.8755666660419985
+    },
+    "plain_alone": {
+     "bb100": -37.586716122247246,
+     "se": 7.793697106863872
+    }
+   },
+   "r4_alone_among_it": {
+    "bb100": -57.50008844766016,
+    "se": 8.816986521873984
+   }
+  },
+  {
+   "a_doubling": {
+    "bb100": 18.7154346564354,
+    "se": 10.513039272678954
+   },
+   "alone_among_r4": {
+    "bb100": 66.48959688308308,
+    "se": 8.284378081131958
+   },
+   "both": {
+    "bb100": 73.56347716829956,
+    "se": 6.121526174234611
+   },
+   "core_hours": 0.11848961451777777,
+   "iterations": 282000,
+   "label": "p3",
+   "plain": {
+    "alone": {
+     "bb100": 28.745472105130126,
+     "se": 7.379612974730529
+    },
+    "plain_alone": {
+     "bb100": -51.26864116656657,
+     "se": 7.4138483005778975
+    }
+   },
+   "r4_alone_among_it": {
+    "bb100": -80.63735745351602,
+    "se": 9.014511113544545
+   }
+  }
+ ]
+}
