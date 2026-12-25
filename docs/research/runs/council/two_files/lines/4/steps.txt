@@ -1,0 +1,6 @@
+2026-12-25T19:05:30Z build
+2026-12-25T19:09:15Z built
+2026-12-25T19:09:15Z train a20 (GTDR, p = 0.2)
+2026-12-25T19:33:11Z a20 stopped after 24 of 40 minutes, not finished (the manager's change); gr10 instead
+2026-12-25T19:33:11Z train gr10 (GR, p = 0.1)
+2026-12-25T20:14:13Z gr10 trained: {"file":"/root/next-tree-lab/two/files/gr10-time","gb":11.69,"rounds":29119090,"seconds":2400.0,"visited":204499570,"without_average":121675539}
