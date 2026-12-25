@@ -39,7 +39,22 @@ Both councils and the plain file in the same seat, with the same players, cards 
 
 The players are sessions 1,000 and up of those seeds, so none of them has met a council of ours. The folk are its tuning people. **The sealed people, the held-out tables and the judging seeds stay shut.**
 
-**The figure that chooses: SIZE AND FIGURE FOLLOW, before the first counted hand** (the practice hands play now).
+**The figure that chooses: the priced one, over the five kinds, each counted once.** Every move that isn't the file's is played out 60 times against the very players at the table. The chips really won stand beside it.
+
+Fixed on 25 December 2026, 20:32 UTC, before the first counted hand. The manager expected chips to be better by the hour. On this code they aren't: most of the time goes into the notes on the players, which both figures need, so the play-outs cost next to nothing.
+
+| One session's difference between the two councils, bb/100 | Formula | Amateur | Learned | `gut` | Folk | Hours for an error of 1.0 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Priced, practice (24 sessions a kind) | 30 | 29 | 8 | 43 | 23 | 1.2 |
+| In chips, the same sessions | 26 | 28 | 22 | 70 | 32 | 2.1 |
+| *Priced, the fitting's pair of the last page (X2 less X1, 120 to 200 sessions a kind)* | *36* | *32* | *15* | *63* | *32* | |
+| Seconds a session for both councils, priced | 5.2 | 4.0 | 2.5 | 9.4 | 7.2 | |
+
+**The size: 1,650 sessions of 300 hands,** in 15 rounds of 24 at formula, 24 at amateur, 14 at learned, 30 at `gut` and 18 at the folk. So 360, 360, 210, 450 and 270. Kinds that jump more get more, kinds that take longer get fewer.
+
+- With the larger spread of the last page the error is 0.90, with the practice's 0.67. **A true lead of +3.5 passes with a chance of 0.92 at least,** one of +3 with 0.80, one of +2.5 with 0.61. Without any true lead it passes with 0.6%.
+- 2.8 hours on one machine. **Part 1 plays 3 rounds after its strikes, part 2 plays 12.** The two parts end at about the same time.
+- **Part 2 doesn't wait for the strikes.** It plays both councils at 0.20 at once. If the strikes ask for more, V2F's tables are played again at its own price, in a new folder, and the ones at 0.20 are never read.
 
 ## The rule
 

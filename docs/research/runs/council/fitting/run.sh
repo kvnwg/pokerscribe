@@ -3,13 +3,13 @@
 #   bash run.sh OUT build                 the programs of this commit, into OUT/bin (5 minutes)
 #   bash run.sh OUT train                 a lab file of big-tree's tree with 60 card groups, into OUT/lab, where there is none (50 minutes, 8 GB of disk)
 #   FILE='x.bps?tables=k&map=1' bash run.sh OUT strikes           what five open councils lose, with and without the fitting (part 1 only)
-#   FILE=... PART=2 ROUNDS=N bash run.sh OUT tables               the weak tables, N rounds with the cards and the players of that part
+#   FILE=... PART=2 bash run.sh OUT tables                       the weak tables, the rounds, cards and players of that part
 # FILE is the lab file with its words; without it OUT/lab's. PRICE: what V2F pays for an open hand (0.20, or more if the strikes ask for it).
 # PRACTICE=1: the practice seeds, for the spread and the time. Never counted.
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../../.." && pwd); mkdir -p "${1:?}"; O=$(cd "$1" && pwd); shift; cd "$O" || exit 1
 T=${THREADS:-4}; X=${BIN:-$O/bin}; F=${FILE:-$O/lab/mwi-1.bps?tables=$O/lab/k60&read=never-all-in+near-all-in&map=1}
-PART=${PART:-1}; PRICE=${PRICE:-0.20}; V='credit=5&agree=off&bluffs=agree'
+PART=${PART:-1}; SIZES=${SIZES:-24,24,14,30,18}; case $PART in 1) R=3;; 2) R=12;; *) R=0;; esac; ROUNDS=${ROUNDS:-$R}; PRICE=${PRICE:-0.20}; V='credit=5&agree=off&bluffs=agree'
 A="salt=1&home=seat&pays=0.20&$V"; B="salt=1&home=seat&pays=$PRICE&$V&pull=1:1:0.03"
 PLAYERS=1316667 FOLK=1317854 FIRST=$((PART * 1000)) CARDS=$((1318768 + 5 * PART))
 [ -n "${PRACTICE:-}" ] && { PLAYERS=1316610 FOLK=1317845 FIRST=$PRACTICE; }
@@ -37,11 +37,11 @@ for step in "$@"; do case $step in
     done; done; done ;;
   tables) # a round is the sessions of SIZES at every kind; the kinds of model related to the players sit out
     mkdir -p chips
-    for ((round = 0; round < ${ROUNDS:?}; round++)); do i=0; for k in formula:TDR amateur:GTD learned:GR gut: folk:; do IFS=: read -r kind letters <<< "$k"
-      n=$(cut -d, -f$((i + 1)) <<< "${SIZES:?}"); cards=$((CARDS + i)); [ -n "${PRACTICE:-}" ] && cards=1318800; i=$((i + 1))
+    for ((round = 0; round < ROUNDS; round++)); do i=0; for k in formula:TDR amateur:GTD learned:GR gut: folk:; do IFS=: read -r kind letters <<< "$k"
+      n=$(cut -d, -f$((i + 1)) <<< "$SIZES"); cards=$((CARDS + i)); [ -n "${PRACTICE:-}" ] && cards=1318800; i=$((i + 1))
       out=chips/$kind-$PART-$(printf %03d $round); [ -s $out.csv ] && continue
       "$X/room" --file "$F" --arms "$A${letters:+&kinds=$letters},$B${letters:+&kinds=$letters}" --table $kind --tables $([ $kind = folk ] && echo $FOLK || echo $PLAYERS) --seed $cards --first $((FIRST + round * n)) --sessions $n \
-        --hands 300 --price ${PLAYOUT:-0} --threads $T --out $out.part > $out.txt 2>&1 && mv $out.part $out.csv && log "$(head -1 $out.txt)" || log "$out FAILED: $(tail -c 200 $out.txt)"
+        --hands 300 --price ${PLAYOUT:-60} --threads $T --out $out.part > $out.txt 2>&1 && mv $out.part $out.csv && log "$(head -1 $out.txt)" || log "$out FAILED: $(tail -c 200 $out.txt)"
     done; done ;;
   *) echo "no step $step"; exit 1 ;;
 esac; done

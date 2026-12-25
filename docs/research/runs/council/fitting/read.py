@@ -27,7 +27,8 @@ V2 = {"salt=1", "home=seat", "pays=0.20", "credit=5", "agree=off", "bluffs=agree
 FITTED = "pull=1:1:0.03"
 PAYS, BAR = 0.20, 2.5
 # Which figure chooses, and how many sessions a kind each part plays: fixed in PLAN.md before the first counted hand.
-CHOOSES, PLANNED = "chips", {}
+CHOOSES, ROUND, ROUNDS = "priced", {"formula": 24, "amateur": 24, "learned": 14, "gut": 30, "folk": 18}, {1: 3, 2: 12}
+PLANNED = {part: {kind: n * rounds for kind, n in ROUND.items()} for part, rounds in ROUNDS.items()}
 STRIKES = (("small1", "fcpa6", 16), ("small1", "trap6", 16), ("gives6", "trap6", 8))
 
 
