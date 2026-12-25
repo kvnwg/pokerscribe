@@ -2,3 +2,13 @@
 2026-12-25T20:58:51Z card tables, 36 groups
 2026-12-25T21:01:06Z train mwi
 2026-12-25T23:42:05Z mwi trained: {"file":"/root/next-tree-lab/longer/files/mwi-time","gb":7.47,"rounds":100850027,"seconds":9600.0,"visited":100279789,"without_average":51296973}
+2026-12-25T23:43:39Z five-b-curve-mwi.jsonl done, 79 s
+2026-12-25T23:44:55Z in-b-curve-mwi.jsonl done, 76 s
+2026-12-25T23:46:07Z five-third-curve-mwi.jsonl done, 72 s
+2026-12-25T23:47:29Z in-third-curve-mwi.jsonl done, 81 s
+2026-12-25T23:48:45Z five-lean-curve-mwi.jsonl done, 76 s
+2026-12-25T23:50:05Z in-lean-curve-mwi.jsonl done, 80 s
+2026-12-25T23:52:11Z folk-curve-mwi.jsonl done, 126 s
+2026-12-25T23:52:20Z formula-curve-mwi.jsonl done, 8 s
+2026-12-25T23:52:30Z amateur-curve-mwi.jsonl done, 10 s
+2026-12-25T23:52:41Z learned-curve-mwi.jsonl done, 11 s
