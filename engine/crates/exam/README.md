@@ -51,6 +51,9 @@ ledger line come out.
   for strong files with real strangers among them. It doesn't name R+. R4 is the stronger one. With both, two of five
   tables would be files of the version's own kind, so a win among its own kind would weigh more, and the exam would cost more. The limits and the
   sizes are the same.
+- **Today's best may be a whole bot,** a file with a council on top, as our best bot is since 25 December 2026. A new council is measured against that bot, not against its plain file: the old council sits in
+  the new one's seat at every table of its, on the same cards (`councils` in `make_config.py`, `docs/research/runs/exam/fourth/PLAN.md`). New plain files are still compared with the plain file `BEST`.
+  In the same exam the config names that one as `best file`. Only a plain file may be measured against it: a bot with a council is refused there, so a council can't win for the file under it.
 - **What this costs:** at that one table a version's figure isn't the same question as in the first exam. The other tables' figures over R+
   still are.
 
@@ -300,7 +303,7 @@ wildcard's ranges, so they were not taken over.
 
 A seed belongs to one range, and each range has learned players from files the others never saw.
 
-**Judging seeds that are used up:** 1,316,719 to 1,316,721 by the second exam (`docs/research/runs/exam/outside/`) and 1,316,713 to 1,316,715 by the third (`docs/research/runs/exam/next/`). **Kept for the next version:** 1,316,722 to 1,316,724. 1,316,716 to 1,316,718 were kept for the council on R4, which isn't needed any more, and nobody played them.
+**Judging seeds that are used up:** 1,316,719 to 1,316,721 by the second exam (`docs/research/runs/exam/outside/`) and 1,316,713 to 1,316,715 by the third (`docs/research/runs/exam/next/`). **Kept for the fourth exam, two councils on one file** (`docs/research/runs/exam/fourth/`): 1,316,722 to 1,316,724. Nobody touches them before it. 1,316,716 to 1,316,718 were kept for the council on R4, which isn't needed any more, and nobody played them.
 
 **1,316,800 and 1,316,801 are left out for good.** On 24 December 2026 a check of the outside bot's file reader dealt random hands on them by mistake. No version played.
 
@@ -368,6 +371,7 @@ same maker, and for a table of the loosest amateurs (no table of the exam). It i
 | 1,316,640 | The outside bot at the exam's table: speed, and the spread of a session (`exam/strangers/outside_bot/`) |
 | 1,316,640, 1,316,641, 1,316,643 | A small whole run with the real outside bot: test 1, test 2, the known reading |
 | 1,316,650 to 1,316,653 | The whole run on a free container: the known reading, test 1, test 2, the attackers |
+| 1,316,654 to 1,316,657 again | The fourth exam (`exam/fourth/`): 1,316,655 its pilot, how far two councils lie apart in a session; its small whole run 1,316,654 (test 1), 1,316,655 (test 2), 1,316,656 (the attackers), 1,316,657 (its known reading) |
 | 1,316,654 to 1,316,656 | The next exam's small whole run, with and without the council's version (`exam/next/dry_run.py`): test 1, test 2, the attackers and `off6` |
 | 1,316,657 | Its known reading, and two builds of the engine at the council's tables (`exam/next/same_council.py`) |
 | 1,316,658, and 1,316,680 only for a repeat | Did the bigger tree's file still get better after its first hour? Its four files among the strangers and at the weak tables (`docs/research/runs/trainer_hands/full_size/longer/four_files.py`) |

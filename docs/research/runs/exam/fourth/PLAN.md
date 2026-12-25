@@ -1,0 +1,378 @@
+# The fourth exam: is the next council better than today's, on the same file?
+
+**Written on 25 December 2026, before any code of this kit and before any judging hand. $0 so far.** The manager launches it, only after the next council has passed its own tests (`../../council/next_version/PLAN.md`) and the owner has said yes.
+
+**READY FOR THE PR: 63e43901f** (25 December 2026, 14:37 UTC; this line and one sentence in `LAUNCH.md` came after it). Main up to #396 is in it. All tests of the exam and the council pass, also with the settings page filled in for V1 and for V1b, with and without the sealed people. The settings page says "no" and stays so until council-1 has said GO ON. Then one small pull request is left
+(`LAUNCH.md`, "The last small pull request"). If council-1 says STOP, there is no exam, and this kit is parked for the version after.
+
+**The question.** Our best bot is the file `big-tree` with today's council on top ("V0": the frozen page `../outside/council-pays-first.json`, option for option). Is the same file with the next council ("V1") better? To beat the plain file isn't
+enough: V0 does that by 12.77 ± 0.53 at the weak tables. So **V1's "today's best" is the bot with V0**, in the same seat, on the same cards, in the same sessions, at every table.
+
+| Who | What it is | What it does here |
+| --- | --- | --- |
+| `new-council` (V1) | `big-tree` with the next council | The only version that gets a verdict |
+| `big-tree-council` (V0) | `big-tree` with today's council | Today's best. It sits in V1's seat at every table of V1 |
+| `big-tree` | The plain file | Sits beside them, so that V1 can be read against R+ in two steps. It gets no verdict |
+| `r-plus` | The fixed file, as in every exam | The second limit, and what the attackers are read against |
+| Strong files | `big-tree`, the small stranger, our second stranger, the outside bot | Five of each at a table. Both seatings |
+| Weak tables | `formula`, `amateur`, `learned` | New players every session |
+| Attackers | fcpa6 100,000 deals, wide-T 22,000 | Against V1. What they can say about it: below |
+| Known bad files | `thinker`, `big-pot`, `likeliest`, `cut`, and `twin` | The exam's checks on itself, as before |
+
+## The rules are the exam's rules
+
+All of them are in `tools/exam/read.py`. None gets softer.
+
+| | |
+| --- | --- |
+| A clear win | V1 minus V0 is at least 2.5 standard errors above 0 in test 1, and again in test 2 on fresh cards: among strong files, or over the three weak kinds together |
+| Strong files, and strangers alone | Not shown to lose more than 0.75 bb/100, error included, against V0 and against R+ |
+| Each weak kind | Not shown to lose more than 2, error included, against V0 and against R+ |
+| The other seating | One strong file among five of V1 may not win more than 0.75 more than among five of V0, or of R+, error included |
+| Attackers | At most 10 (fcpa6) and 20 (wide-T) more than from R+, error included |
+| BR6 | Doesn't run on a council (the owner's rule). It still checks the exam itself on `likeliest` and `cut` |
+| The exam itself | The known reading comes out the same, the bad files are refused, `twin` reads exactly 0, nobody makes an illegal move |
+
+**How V1 is read.** Against V0 in one step, from their own shared sessions. Against R+ in two steps, as in the third exam: V1 minus the plain file on the few sessions, and the plain file minus R+ on its many.
+
+**What the code assumed until now, and what has to change:**
+
+| Where | What it assumed | The change |
+| --- | --- | --- |
+| `read.py`, `measured` | A council's "today's best" also sits at the plain file's own tables | If it doesn't, that figure is read in one step. R+ stays in two |
+| `job.py`, `check_config` | The row it is read through has the same "today's best" | A row that gets no verdict may have its own, if V1's sits in V1's own sessions |
+| `make_config.py` | Today's best is a plain file | A config of its own for two councils. `BEST` stays the plain file for new files |
+| `b0.py` and the pages | Nothing. They take the name from the config | Only a test |
+
+The configs of the finished exams stay the same to the last byte.
+
+## Three points for the manager
+
+**Answered on 25 December 2026, 10:45 UTC, before any judging hand: yes to all three, as proposed here.** M1: the sizes on this page are the exam's full size, every answer but "adopt" is a no, and there is no second try on other seeds. M2: the attackers play V1 in full. M3: the limit of 2 at each weak kind stays, against V0 and against R+.
+
+**M1. One rule doesn't fit two councils: "full size".** A question counts as measured in full when its error is 0.22 or less in each test. At the weak tables two councils would need about 12,400 sessions a kind for that, more than 3 hours of the machine for these tables alone. So
+with less, "no clear win" can't become "don't adopt" by itself; the reader says "not yet".
+**My proposal, the stricter reading:** the sizes on this page are the full size of this exam. Once all of it is played, **every answer but "adopt" is a no.** V0 stays, nobody plays more cards, and nobody tries again on other seeds. `prepare.py result`
+says so. The reader's own words stay as they are, and nothing can pass that wouldn't pass before.
+
+**M2. The attackers stay in for V1.** Leaving them out isn't free: the rule says that a version whose attackers are missing is never adopted. So we would need a softer rule first, and I propose none.
+
+| Choice | Minutes | What it brings |
+| --- | --- | --- |
+| **They play V1 in full, as in every exam (my recommendation)** | About 1 to 2, $0.04 | No rule changes. It shows that V1 with empty notes still plays the file, so a mistake in its new code would show |
+| A short reading | It is one already | The attackers stop at the first look that settles it. In the third exam a quarter of the deals was enough |
+| Left out for V1 | Saves 1 to 2 | Nobody could be adopted, or the rule gets softer |
+
+`likeliest`, `cut` and R+ meet the attackers anyway (about 5 minutes), because the exam checks itself on them. The plain `big-tree` doesn't meet them again: the third exam read it.
+
+**M3. The limit at each weak kind is against V0 now, and it can stop a good version.** The lab saw "no extra bluffs" 24 ahead at `formula`, 12 behind at `amateur` and 2 behind at `learned` (80 sessions a kind, not significant, `../../council/room_safety/README.md`). If V1 truly
+loses more than 2 to V0 at one kind, the exam refuses it, however much it wins on average. I leave that rule as it is. The council's own rented test sees it before we pay. **The manager's bigger look says that this is what V1 is up against** ("The launch's rule", below).
+
+## What this exam can't see, and what each card says
+
+These sentences stand on V1's card whatever the verdict. The figures in them come from the settings page.
+
+1. **The two attackers are strangers to the council in every hand.** Its notes are empty, so nearly always the file underneath plays. "Passed the attackers" is a sentence about `big-tree`, not about V1.
+2. **Who holds our file, knows the council's rule and fakes weakness didn't sit here.** That was played before this exam, by another session, on the real file: what the two attackers win a hand from five open councils, what an open hand costs a faker, and the best trick over a session with its upper bound.
+3. **An attacker who plans ahead for the council played nowhere.** What he could win is unknown.
+4. **No real people sat here.** Tables of single real people are the council's own test, with its own figures.
+5. **V1 and V0 never sat at one table.** They took the same seat, one after the other.
+6. **One of V1's models comes from the same maker as each weak kind here.** A lead that lives from that shows here and not against real people.
+
+**Point 3 is being worked out now,** by another session on a lab file, $0 (`../../council/planner/` on `claude/outside-base-1`, first parts at about 16:00 UTC). Its bar: what five councils cost beyond five plain files over a session of 300 hands has its upper bound under 5. The line for either answer, written before any of its figures (X the win, E its error, U the upper bound):
+
+| What it finds | Point 3 then says |
+| --- | --- |
+| It holds | An attacker who plans a whole session ahead didn't sit here. Before this exam, on a lab file and not on this one, the best plan won X ± E bb/100 more from five of these councils than the best attacker wins from five plain files. Its upper bound U is under the 5 that was asked |
+| A hole | **An attacker who knows our file, the council and its account, and plans a whole session ahead, wins X ± E bb/100 more from five of these councils than the best attacker wins from five plain files (on a lab file). 5 was the most allowed. So V1 doesn't become our best bot at this price, whatever this exam says** |
+| Not finished yet | As it stands above |
+
+- **"It holds" counts only at the price it was played with, or a higher one.** A booked blind buys 1 / (5 x price) open hands: 1.3 at a price of 0.15, but 2.2 at 0.09. The study plays V1 and V1b at 0.15 and V1b at its own lab price. Council-1 works out the price that sits here, on the real file. If that one is lower, the study has to be worked out again at it before this line may be used.
+- **The scorecard prints point 3 from the code** (`new_council_beside` in `tools/exam/make_config.py`), and no field of the settings page changes it. Until that is changed, the card says "played nowhere" whatever the study finds, and the right line has to stand in `RESULTS.md` beside it.
+
+## V1's name and words
+
+They come last, on one page, `settings.json` in this folder. `prepare.py fill` writes most of it from the results of the council's own rented job (`LAUNCH.md`):
+
+| Field | What goes in |
+| --- | --- |
+| `council` | "yes" once V1 may sit. On "no" the kit makes no config |
+| `options` | V1's whole name, all options with its price |
+| `frozen in` | The commit in which that was frozen |
+| `council's code` | The mark of the engine's code that was seen to play V0's very hands, and V1's |
+| `label` | What V1 is, in its makers' words, from before the exam |
+| `strikes` | What the two attackers win a hand from five open councils of V1, and what an open hand costs |
+| `fakes weakness`, `how` | The best trick over a session with its error, and what it was. Its upper bound must be under 5, or the kit refuses |
+| `own tests` | Where the council's own tests are, and what they said |
+| `owner on memory` | The owner's words on point 2 above |
+| `sealed people first`, `word on them` | "no" and empty. The manager may turn it on at the launch: "The sealed people first", below |
+
+**While one field but the last is empty, the kit makes no config and says which one it is.** **The council's words stand in one place only, `options`.** To let another council sit is a change of this page and of nothing else. It takes only the words that an agent's name may hold (`agree`, `bluffs`, `folds`, `calls`, `weak`, and a fifth or sixth letter in `kinds`), and refuses them while this checkout's engine doesn't know them: V1's code comes to main first. `bluffs=agree`, extra bluffs only if all four kinds agree, is allowed too, and main's engine knows it since 13:43 UTC. **V1 is the average without extra bluffs, `agree=off&bluffs=off`** (`../../council/next_version/PLAN.md`), and V1b is the same with the bluffs that all four kinds agree on. Until council-1 has chosen, a stand-in plays in the tests and in the small whole run: V1 with a made-up price, `pays=0.15`.
+
+## The pilot
+
+$0, on this container, 25 December 2026, 10:48 to 11:03 UTC, before any size on this page was fixed. V1's stand-in, V0 and the plain file on a small stand-in for `big-tree` (tree `six-mwi`, ten card groups), a tuning seed that was used before (1,316,655).
+
+| Table | Sessions | V1 minus V0, bb/100 | Spread of one session | V1 minus the file: spread | V0 minus the file: spread | The same in the second exam, full-size files |
+| --- | --- | --- | --- | --- | --- | --- |
+| `formula` | 40 | +11.1 ± 7.6 | 48 | 44 | 24 | 21 |
+| `amateur` | 40 | +20.7 ± 7.0 | 44 | 50 | 26 | 27 |
+| `learned` | 40 | +5.9 ± 5.4 | 34 | 43 | 28 | 22 |
+| Five of a strong file | 24 | +0.3 ± 1.0 | 5 | 4 | 5 | 4 to 10 |
+| Five of the plain file itself | 24 | 0 (they made the same moves) | 0 | 0 | 0 | |
+| One strong file among five | 8 | 0.0 ± 0.1 | under 1 | under 1 | under 1 | 6 to 12 |
+
+- **What it is for: the spreads and the time.** The leads are too noisy to say anything, and the file is a small one.
+- **At the weak tables the small file is a fair stand-in:** today's council lies as far from its file there as on the full-size files.
+- **Among strong files, in both seatings, these few sessions are too few for a good spread:** the council rarely leaves its file there, and then it counts. On the real file V0 lies about 5 from it in a session (the third exam: ± 0.06 after 7,200 sessions). I take 7 for two councils that leave it each in its own places, and 9 for the other seating, where the second exam had 6 to 12 against the file. One row below shows what happens if both are 1.4 times as large.
+- **V1 thinks as long as V0** (0.96 to 1.04 of its core seconds). A council thought 5.1, 5.6 and 27 core seconds a session here among strong files, at the weak tables and in the other seating; the plan below reckons with the third exam's 4.6, 5.2 and 26.7. Nobody made an illegal move.
+
+## Sizes, time and price
+
+| Sessions of 300 hands, each test, each table | `big-tree` and R+ | V1, V0, `big-tree` and R+ |
+| --- | --- | --- |
+| Strong files (4 tables) | 15,000 | 600 |
+| Weak tables (3) | 18,000 | 1,800 |
+| The other seating (4 tables) | 15,000 | 450 |
+
+`c4a-highcpu-64`, Spot, $1.53 an hour. The first rows are the third exam's, which took 82 minutes in all where its plan said 86.
+
+| Part, in this order | Minutes | If the councils think 1.3 times as long |
+| --- | --- | --- |
+| Start, build, the known reading, the files (the outside bot's 28 GB too) | 15 | 15 |
+| The plain file's tables, and the exam's checks on itself | 9 | 9 |
+| The attackers | 5 | 5 |
+| BR6 against R+, `likeliest` and `cut` | 26 | 26 |
+| The two councils' tables | 91 | 118 |
+| **The whole run** | **146, $3.72** | **173, $4.41** |
+
+**The cap: $4.50**, about 176 minutes, so the run ends under it in both columns. The error at the weak tables is about 0.57 in each test. The council's own page asks for 0.75 or less.
+
+## The chances
+
+By simulation with the exam's own reader and V1's real row (`chances.py`), with the pilot's spreads among strong files and 42 bb/100 a session at each weak kind (the manager's 1,200 sessions, below; the pilot's 120 said 48, 44 and 34).
+
+| True lead at each weak kind | 2 | 2.4 | 3 | 4 | 5 | 7 |
+| --- | --- | --- | --- | --- | --- | --- |
+| A clear win at the weak tables | 0.72 | 0.91 | 0.99 | 1.00 | 1.00 | 1.00 |
+| **Adopted** | **0.70** | **0.88** | **0.98** | **0.97** | **0.97** | **0.98** |
+| Adopted, if the two lie 1.4 times as far apart among strong files | 0.61 | 0.78 | 0.83 | 0.84 | 0.85 | 0.84 |
+
+| True loss among strong files, with a lead of 5 at the weak tables | 0 | 0.25 | 0.5 |
+| --- | --- | --- | --- |
+| **Not adopted** | **0.02** | **0.23** | **0.87** |
+
+- **In plain words: if V1 truly wins 4 more than V0 at each of the three weak kinds, this exam sees it and adopts it in 97 of 100 cases,** or in 84 of 100 if the two councils lie further apart among strong files than the pilot says. If it truly wins 2 more, about two times in three.
+- **Nobody knows V1's true lead at these three kinds on the real file yet.** What the lab says, kind by kind, stands in the next section. The council's own rented job measures it before this exam is bought.
+- **Why 1,800 and 450 sessions:** 1,200 a weak kind and 300 in the other seating would cost $0.70 less, but a true lead of 2.4 would then be adopted with a chance of about 0.6, or 0.47 if the spreads are the larger ones.
+- **What can still stop a good version is the other seating,** if the spreads are the larger ones: its limit is 0.75 with the error in it. More sessions there are the dearest of all, because five councils think at that table.
+
+## The launch's rule: the chance by kind
+
+**The manager looked at the exam's three weak kinds** (25 December 2026, 1,200 sessions, both councils with all four kinds of model on a lab file, tuning seed 1,316,680; `../../council/next_version/EXAM_KINDS.md`):
+
+| | `formula` | `amateur` | `learned` | Mean |
+| --- | --- | --- | --- | --- |
+| V1 minus V0 | +8.8 ± 2.1 | **-2.1 ± 2.1** | +11.6 ± 2.1 | +6.1 ± 1.2 |
+
+**So the mean isn't what is in doubt. The limit at one kind is.** The exam refuses V1 if it isn't shown to be less than 2 behind V0 at `amateur`, and that limit stays (M3).
+
+| The true lead at `amateur`, with +8.8 at `formula` and +11.6 at `learned` | Adopted | What stops it |
+| --- | --- | --- |
+| +2 | 0.97 | turned 0.02, wide-t 0.01 |
+| +1 | 0.96 | wide-t 0.02, weak 0.01, turned 0.01 |
+| 0 | 0.79 | weak 0.18, wide-t 0.02 |
+| -0.5 | 0.57 | weak 0.42, wide-t 0.01 |
+| -1 | 0.28 | weak 0.72, wide-t 0.02, turned 0.01 |
+| -1.5 | 0.10 | weak 0.89, wide-t 0.02 |
+| -2 | 0.03 | weak 0.97, wide-t 0.02 |
+| -3 | 0.00 | weak 1.00, wide-t 0.02 |
+
+**The rule (the manager, 25 December 2026, 11:42 UTC): the exam is bought only if its chance to adopt V1 is one half or more, worked out from the council's own rented job, kind by kind, with the errors of those figures in it.** The mean alone doesn't decide it. With the lab's figures above that chance is **0.26**, so with these the exam would not be bought. One command says it:
+
+```bash
+python3 docs/research/runs/exam/fourth/chances.py by-kind formula=+8.8±2.1 amateur=-2.1±2.1 learned=+11.6±2.1
+```
+
+**News from the manager, 12:28 UTC, no change of any rule: another form will probably sit here.** "V1b" keeps the extra bluffs that all four kinds of model agree on (`agree=off&bluffs=agree`). On 320 fresh sessions of the lab file it was ahead of V0 by +16.1 ± 4.1 at `formula` and +13.1 ± 2.7 at `learned`, and by about +2.4 ± 2.1
+at `amateur` with the earlier look counted in. With these the chance is **0.89**. The council's rented job decides between V0, V1 and V1b on the real file, by its own rule. Wherever this page says V1, it means the form that job chooses.
+
+**A question for the manager, not a change: more sessions at `amateur` alone?** The other sizes stay as they are.
+
+| Sessions at `amateur`, each test | Adopted with a true 0 there | With a true -1 | With a true -2 | With the lab's figures and their errors | More minutes | More dollars |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1,800 (this page) | 0.79 | 0.29 | 0.03 | 0.24 | 0 | $0.00 |
+| 2,700 | 0.91 | 0.40 | 0.03 | 0.27 | 5 | $0.12 |
+| 3,600 | 0.96 | 0.51 | 0.02 | 0.28 | 10 | $0.25 |
+| 5,400 | 0.97 | 0.68 | 0.02 | 0.32 | 20 | $0.50 |
+| 7,200 | 0.98 | 0.79 | 0.02 | 0.36 | 29 | $0.75 |
+
+- **3,600 is the best buy:** a true 0 passes with 0.96 instead of 0.79, for $0.25. A true -2 passes no more often than before, so nothing gets softer.
+- **It doesn't rescue the lab's figures.** They stay near 0.3 whatever is bought, because the doubt is in the lead itself, not in the exam.
+- To take it is one number in one place: `TWO_COUNCILS` in `tools/exam/make_config.py` gets `"amateur": 3600`. The job, the reader and B0's part take a size of its own for one table already (checked). **It has to be decided before the first judging hand.** With the sealed people first the run would then take 166 minutes and $4.23.
+
+## What the answer means, fixed now
+
+| The page says | What we then have |
+| --- | --- |
+| adopt | V1 clearly beats V0, twice on fresh cards, and breaks no limit. **Our best bot becomes `big-tree` with V1**, once the owner says yes. New files are still compared with the plain `big-tree` |
+| don't adopt | It breaks a limit, or it has no clear win. V0 stays |
+| not yet, and everything was played | Read as a no (M1). V0 stays |
+| not yet, and something is missing | No answer. The page says what is missing. V0 stays until it is there |
+| (the exam itself is at fault) | No answer about anybody. The owner hears it first |
+
+No second try on other seeds. A win over V0 at the weak tables is a win over weak players, never "stronger among strong players".
+
+## B0's part
+
+After the exam, B0 plays the first 1,000 sessions of the same weak tables on a free container (`tools/exam/b0.py`), $0, about 20 minutes. The page sets it beside V1. The command is in `LAUNCH.md`, step 9. That it works with two councils is checked in the small whole run.
+
+## Seeds
+
+- **Judging seeds, never used: 1,316,722 (test 1), 1,316,723 (test 2), 1,316,724 (attackers and BR6).** Nobody touches them before the exam.
+- **The second exam's kit could still ask for the same three seeds** (its version `fifth`, `../outside/LAUNCH.md`). It was never used, and after this exam it must not be.
+- **The pilot and the small whole run: tuning seeds that were used before**, 1,316,654 to 1,316,657. The figures from them say nothing about any full-size file.
+- **The folk's sealed people:** only seed 1,317,861, only once, and only by the manager's word ("The sealed people first", below). The others (to 1,317,880) and the held-out tables stay shut. The small whole run takes the folk's open seed 1,317,850 in their place.
+
+## The small whole run
+
+The whole job from start to end on a free container, with small files, the step before the exam included (12 tables of open people, and a bar that lets anything through). It is stopped twice and started again: once among the people, once among the councils' tables. **A stand-in has to be made like the real thing**, which the third exam learned the hard way: the one for `big-tree` is in the tree `six-mwi` with merged limps, 128 hands a deal,
+lean storage, ten card groups.
+
+**Passed: 25 December 2026, 12:14 to 13:28 UTC, $0.** On the branch's commit 58596e811 with the engine that had V1's words then (`claude/outside-base-1`, 45ca81c06).
+
+| What was asked | What came out |
+| --- | --- |
+| The job from start to end | Exit 0, every step, the scorecards and the answer in words. 74 minutes by the clock |
+| Stops | **Three, not two:** in the second block of people, in the councils' tables of test 1, and once by accident in the councils' tables of test 2 (my session's own time limit). Each ended with exit 75. Nothing finished was played again, and the run went on from its files |
+| The people first | Three blocks of four open tables, read once, then the exam started by itself |
+| The exam's checks on itself | "It is sound": the known reading came out the same (-2.95 ± 5.15), `thinker`, `big-pot`, `likeliest` and `cut` were refused, each by its own check, `twin` read exactly 0, no illegal move |
+| Arms | Both councils, `big-tree` and R+ in the same sessions at every table of V1. Over V0 in one step, over R+ in two |
+| The answer by the plan's rule | "isn't shown to be better, though everything was played", which is a no (M1). Right for so few sessions |
+| B0 with two councils | `b0.py` played the council's six weak tables in 36 seconds, and its lines stand on V1's card. The command is step 9 of `LAUNCH.md` |
+
+**The spreads of one session, for the chances above.** The stand-ins are small files, so no lead here says anything about the real ones.
+
+| Table | Sessions | V1 minus V0 | One session's spread | Used above |
+| --- | --- | --- | --- | --- |
+| The three weak kinds | 96 each | +6.5 ± 2.7 | 44 to 45 | 42 |
+| Five of a strong file: `big-tree`, the small stranger, the outside bot | 64, 64, 16 | -0.5 ± 0.6 | 0, 13, 4, together about 7.5 | 7 |
+| One strong file among five: the same three | 16 each | -1.3 ± 1.3 | 0, 10, 12, together about 9 | 9 |
+
+`amateur` was the one kind where V1 stood behind again (-4.0 ± 4.5, one error). That fits the manager's look.
+
+## The code to be launched plays the councils' very hands
+
+**Read on 25 December 2026, 13:30 to 14:29 UTC, $0.** The small whole run was played by the code that V1 had at noon. Council-1 (pull request #395) then changed the council's code: V1b came in. So main's engine played the councils again, each alone in the seat, at the small whole run's own tables on the same cards (`same_councils.py`; 14 tables a council, 448 sessions of
+300 hands; the outside bot's tables are left out).
+
+| Council | Played by | Against | What came out |
+| --- | --- | --- | --- |
+| V0, today's | The version it was frozen in (97198bb2) | The small whole run | The same to the last digit at all 14 tables |
+| V0, today's | Main's engine | The small whole run | The same to the last digit at all 14 tables |
+| V1 | Main's engine | The small whole run | The same to the last digit at all 14 tables |
+| V1b | Main's engine | Itself, once with 4 and once with 3 threads, at four of the tables (176 sessions) | The same both times, no illegal move. Other hands than V1 in 133 sessions, than V0 in 168 |
+
+- **V1b has no older version to be compared with.** It was written in this very code, and council-1 plays it with this very code. What stands here is that it is legal, that it repeats, and that it is a third council and not V1 or V0 under another name.
+- The mark of this code is `6fb7f69f4c616221`. It stands in `settings.json` as `council's code`. If somebody changes the council or anything it is built from, step 2 of the launch refuses.
+
+## The sealed people first, off
+
+The council's own plan (`../../council/next_version/PLAN.md`, step 4) says that V1 must first win at 1,000 tables of real people whom nobody has met, read once. A machine of its own for that costs 17 minutes of start and end. So this run can play them first, on the same machine.
+
+| | |
+| --- | --- |
+| The switch | `sealed people first` in `settings.json`, "no" today. On "yes" it needs the manager's `word on them`: who, when, and the commit V1 was frozen in. **Without it no config is made, and the machine refuses too** |
+| What plays | The ten blocks of 100 tables from `tools/council/sealed.py`, with its own commands: V0 first, then V1, then plain `big-tree`, in the same seat on the same cards. B0 isn't played there |
+| The reading | `sealed.py`'s own, once, when all ten blocks are there. V1 has to win more than V0 by 2.5 errors |
+| **V1 doesn't win** | **The exam doesn't start.** No judging seed is touched, the run writes that line and ends well, and the machine goes away. V0 stays |
+| V1 wins | The exam starts right after |
+| A stop in the middle | Each block goes to storage when it is whole. None is played twice, and the answer is made once |
+| Time and price | About 10 minutes more (8 core seconds a council and table, measured here on open people): **156 minutes, $3.97 in all.** If the councils think 1.3 times as long, 185 minutes and $4.72 |
+| The cap | $5.00 instead of $4.50 while the switch is on, the most the manager allowed. If the councils are the slow ones, the exam's last tables would run into it, and the finished ones stay |
+
+**It is a small program of its own, `tools/exam/people_first.py`, and not a part of the exam's job.** The exam's job and reader don't have a line about it: what decides on a version stays the code that three exams have used. With the switch off, the config is the same as without this program. When it is on, step 2 of the launch says so in capitals,
+and stops if the settings file would start the exam without the people.
+
+It asks about V1 only. A "no" there would stop a new file's exam too, so the kit refuses the switch while a new file sits.
+
+## The clock on launch day
+
+**With the sealed people first, about 161 minutes from the first command to the last table,** or 190 if the councils think 1.3 times as long. Launched at 20:19 UTC, the last table ends at about 22:55, or 23:25.
+
+| In this order | Minutes | Together |
+| --- | --- | --- |
+| Steps 1 to 4 of `LAUNCH.md`, by hand (my guess, nobody has timed them) | 5 | 5 |
+| Start, build, the known reading, the files | 15 | 20 |
+| The sealed people | 10 | 30 |
+| The plain file's tables, and the exam's checks on itself | 9 | 39 |
+| The attackers | 5 | 44 |
+| BR6 | 26 | 70 |
+| The two councils' tables. Before the last one there is no answer about V1 | 91 | 161 |
+
+**Before the first command** the settings page has to be on main: commands A to C, about 5 minutes, then the checks of the pull request, about 18 minutes in each of the last four, then the merge. That is about 35 minutes with steps 1 to 4. **So council-1's GO ON is needed by about 19:35 UTC for a launch before 20:20, with ten minutes to spare,** and council-1 (about 70 minutes) has to start by about 18:25.
+If Google takes the Spot machine back after 20:20, step 6 starts it again. That is the same run, begun in time, but whoever launches should know it.
+
+**If only 60 minutes are left until 20:20, nothing has to be left out.** Only the launch has to come before that hour, and it is ready after about 35.
+
+**If the machine itself had only 60 minutes, there would be no answer.** What could go, and what goes with it (nothing here is changed, and the sizes are fixed before the first judging hand):
+
+| Left out | Minutes saved | Price saved | What is lost |
+| --- | --- | --- | --- |
+| The sealed people first | 10 | $0.26 | No rule of the exam. But the council's own plan asks for them before any switch. Later, on a machine of their own, they cost about 27 minutes and $0.69, and the exam's judging seeds are used up even if V1 then fails there |
+| The other seating with 300 sessions instead of 450 | 17 | $0.43 | V1b's chance falls from 0.89 to 0.84 (lab figures with their errors) |
+| That, and 1,200 sessions instead of 1,800 at each weak kind | 26 | $0.67 | V1b's chance falls to 0.82. If it is truly level with V0 at `amateur`: 0.59 instead of 0.79 |
+| That, and 200 in the other seating | 38 | $0.96 | V1b's chance falls to 0.72 |
+| BR6 | 26 | $0.66 | The exam's check on itself. Without it the reader says "it can't be trusted yet", and nobody is adopted |
+| The attackers | 5 | $0.13 | The same: a version whose attackers are missing is never adopted |
+| Start, and the plain file's tables | none | none | They can't go. V1 is read against R+ through them |
+
+- **Start, the plain file's tables and the attackers take 29 minutes.** That leaves 31 of 60 for the councils, with the people and BR6 both out: about 300, 900 and 100 sessions, a chance of 0.42 for V1b, and still no answer before BR6 is played. The launch's rule asks for one half.
+- **What fits into 60 minutes is the sealed people alone:** about 27 minutes, $0.69, with the council's own reader (`tools/council/sealed.py`). This kit has no switch for them alone, because after a win its exam starts by itself.
+- **If time is short, my order is:** first the other seating with 300, then 1,200 at the weak kinds. The people, BR6 and the attackers stay.
+
+## A new file of ours in the same exam ("F"), off
+
+**The manager has said that these two comparisons are the right ones** (25 December 2026, 10:45 UTC). F with V1 needs his word first.
+
+A second switch with a page of its own, `new_file.json` (`sits`: "no"). While it is off, nothing above changes. With it on, F sits twice:
+
+| Row | What it is | Measured against | What a win says |
+| --- | --- | --- | --- |
+| F alone | The plain file | Plain `big-tree`, and R+ | **Only this row can say that F is the better file.** Then new files are compared with F |
+| F with today's council | F with V0 on it, option for option | Today's best bot (`big-tree` with V0), and R+ in two steps through F's own row | The pair beats our best bot. Both have the same council, so the council can't win it for F |
+
+- **The best bot changes only if** F with today's council is adopted, F alone breaks no limit, BR6 was read in F's own tree, and the owner says yes. BR6 there takes 50 minutes, so it is a job of its own, as it is for `big-tree`.
+- **The kit refuses** to measure a bot with a council against a plain file (`job.py`, `check_config`), so nobody can set F's council against plain `big-tree` by mistake.
+- **F with V1 isn't there.** That pair was never played together. If V1 and F are both adopted, the page says that nobody knows which is better, and the manager asks the owner.
+- V1's own page may say "no" while F sits.
+
+| | Minutes | Price | Sessions with a council: strong, weak, other seating | V1 with a true lead of 2.4, 3 or 4 is adopted with a chance of |
+| --- | --- | --- | --- | --- |
+| V1 alone (this page) | 146 | $3.72 | 600, 1,800, 450 | 0.88, 0.97, 0.97 |
+| F, without V1 | 154 | $3.92 | 600, 1,800, 450 | |
+| V1 and F | 160 | $4.07 | 600, 1,200, 300 | 0.62, 0.86, 0.92 |
+
+**With both, V1 pays for F with its chance,** because a third council sits at every table and the cap stays. If V1's lead is small, F should have an exam of its own.
+
+## Trade-offs
+
+| Choice | What it may cost, in bb/100 | What catches it |
+| --- | --- | --- |
+| The attackers meet V1 with empty notes | **Unknown to this exam** | The strikes and the best trick on the real file, before it |
+| Two councils play few sessions | Nothing to play. A true lead under about 2 is seen less often than not | The table above. A miss keeps V0, so it costs a version and no strength |
+| It passes the weak tables with a true loss of up to about 1 at one kind | That much at that kind | The limit of 2 with the error in it |
+| It passes among strong files with a true loss of up to about 0.4 | That much | The limit of 0.75 with the error in it |
+| The outside bot answers through our own reader | None: the same bot to the last digit | `../outside/PLAN.md` |
+
+**Coverage.** Four strong files with other menus or other cards, weak players of three kinds, two attackers with bets off the menu. No real people, and no attacker who knows the council: both are tested before this exam.
+
+## Times
+
+| What | Hoped for | Now |
+| --- | --- | --- |
+| This page | 11:00 UTC | 10:43, the pilot's sizes 11:05 |
+| Config, reader and tests | 12:30 UTC | 10:55, the second switch (F) 11:17 |
+| The sealed people first | | 11:40 UTC |
+| The small whole run passed | 13:30 UTC | 13:28 UTC |
+| The councils' very hands on main's code, and ready for the pull request | 14:20 UTC | 14:29 UTC |
