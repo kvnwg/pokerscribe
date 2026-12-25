@@ -1,5 +1,39 @@
 # Where does the outside bot's lead come from? ($0)
 
+## The answer at full size (25 December 2026, 14:30 UTC)
+
+**For a five-year-old:** the other robot wins because it says numbers that our robot has never learned; when it may only say numbers that ours knows, our robot wins.
+
+`big-tree`, our best full-size file, in the lab file's place. 8,000,000 deals a version and table, played on the rented machine as a step of the job `after-2` (`../exam/after2/results/page.txt`, all three pages word for word). bb/100, ± one error.
+
+**What held:**
+
+- **It is the sizes, even more than in the lab.** B is 1.23 ± 0.10 ahead. Its foreign sizes alone cost us **3.14 ± 0.12**, more than the whole lead. When five of B bet only our sizes, our file wins 1.95 ± 0.11 from them and B wins 0.20 ± 0.08. And B that may bet only our sizes loses 1.9 among five of ours. **So without its foreign sizes B would be behind us.**
+- **They aren't better bets.** B wins 3.01 ± 0.08 more with them against us, and only 0.20 ± 0.08 against players who know them.
+- **The places are the lab's, to the percent:** 73% before the flop (2.24 ± 0.08), 23% on the flop (0.71 ± 0.03), 4% later (0.12 ± 0.01).
+- **Borrowing after the flop opens a door for the attacker.** From `flop+river` fcpa6 wins 4.51 ± 0.65 more than from ours, from `pre+flop+river` 4.24 ± 0.72 more. Both are out by the rule.
+
+**What didn't:**
+
+| | In the lab | With `big-tree` |
+| --- | --- | --- |
+| B's lead by street: before the flop, flop, turn, river | 37%, 16%, 19%, 27% | **102%**, 3%, -15%, 11% |
+| `foreign` among strong files | +1.58 ± 0.12 | **+0.18 ± 0.06** |
+| `foreign` at the exam's weak tables | -0.23 ± 0.51 | **-2.14 ± 0.16** |
+| B itself at the exam's weak tables | -0.80 ± 0.57 | **-2.64 ± 0.18** |
+
+- **The river was the lab file's own weakness** (60 card groups, 40 minutes of training). With a full-size file all of B's lead falls before the flop, and on the turn ours is clearly the better one.
+- **`foreign` isn't the repair that the lab promised.** Among five of B it gains 1.19 ± 0.23. At the tables of R4 and the two strangers those sizes hardly ever come, so there it gains nothing. At weak tables it costs far more than it gains.
+
+**By the plan's own table ("What would settle what"):** the misreading cost is more than `big-tree`'s whole lag, so the next tree gets more sizes to answer. No borrowing version is ahead among strong files and not behind at the weak tables, so **the borrowing bot is closed.**
+
+**Two things to keep:**
+
+- **B's river play wins more from weak players than ours:** +0.85 ± 0.08 at the three kinds, better at each of them, and +1.80 ± 0.53 from the folk. In the lab it was +0.86 ± 0.27, on other cards against some of the same people. Among strong files B's river brings our file nothing (-0.04 ± 0.05 alone). The attacker wasn't tried on it. So it's no bot, but a place to look.
+- **First raises and re-raises apart were measured in the lab only.** The rented machine had the program from before that cut. That re-raises cost twice as much as opens is still the lab's word.
+
+**The question that is left:** why does `foreign` lose at the weak tables? If knowing sizes costs money there, the next tree would pay for its gain. That is `FOREIGN_AT_WEAK_TABLES.md`.
+
 ## The first answer, from the lab (25 December 2026, 11:13 UTC)
 
 **In one sentence:** about three quarters of the lead (74% ± 5%) is bet sizes that our file doesn't know; by the streets, 37% of it falls before the flop, 16% on the flop, 19% on the turn and 27% on the river.
