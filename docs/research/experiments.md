@@ -12428,6 +12428,12 @@ A judge for an agent that adapts to weaker players, written without knowing how 
 - `trap6` is also better than `fcpa6` against B alone: 0.524 ± 0.021 against 0.433 ± 0.024 a hand from five of them.
 - Nothing adopted. `runs/outside_bot/council_on_b/trap/README.md`, seeds 1,317,981 to 1,317,983.
 
+## The small bot among five of the outside bot: it loses 7.3 (25 Dec 2026, $0)
+
+A reading, not a gate, made for the page on which the owner watches it play (`docs/research/runs/watch_bot/README.md`). One small bot of the play table
+(10 card groups, 6 million rounds, no council) among five of the outside bot's file B, 6 million hands on seed 1,318,247, search off: **-7.30 ± 0.30**
+bb/100 with all-in luck removed, -7.43 ± 0.32 in plain chips. No illegal move. Our best big file was 1.41 ± 0.15 behind B.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

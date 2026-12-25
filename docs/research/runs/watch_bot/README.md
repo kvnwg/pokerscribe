@@ -25,6 +25,25 @@ cp tools/watch/page/index.html PAGE/ && node tools/watch/test_page.js PAGE      
 **Another bot**, the big one for example: give its name as `--bot`, and change the texts between the marks `WHO` and `LONG` in the page. Any name the table
 knows works, if the player can say its chances.
 
+## What the small bot wins there in the long run
+
+One small bot among five of B, 1,000,000 deals each played from all six seats (6 million hands), search off, seed 1,318,247. bb/100, one standard error:
+
+| Figure | The small bot |
+| --- | --- |
+| **All-in luck removed** | **-7.30 ± 0.30** |
+| Plain chips | -7.43 ± 0.32 |
+
+No illegal move on either side. Folding every hand loses 25. Our best big file was 1.41 ± 0.15 behind B (`docs/research/runs/outside_bot/full_size/RESULTS.md`). It is a
+reading on one small file and one set of deals, not a gate, and nothing is decided on it. The number of hands was fixed before the run. A trial of 18,000 hands on 1,318,248 came first, for the speed only.
+
+The 200 hands on the page end at -24.46 big blinds. Luck alone moves 200 hands by about 140 (one standard error, from the plain figure of the 6 million).
+
+```bash
+engine/target/release/outside-match --strategies "$B,SMALL/strategy.bps?read=never-all-in+near-all-in" --tables SMALL/tables --map on \
+  --deals 1000000 --seed 1318247 --aivat off
+```
+
 ## What is checked
 
 | Check | By |
@@ -37,4 +56,4 @@ knows works, if the player can say its chances.
 ## Seeds
 
 1,318,246 to 1,318,255 (`docs/research/seeds.json`, "watch-bot"): 1,318,246 the 200 hands, 1,318,247 the long run, 1,318,248 practice hands of test players
-while the page was built, the rest held. The small bot's own are 1,317,701 and 1,317,702.
+while the page was built and the trial for speed, the rest held. The small bot's own are 1,317,701 and 1,317,702.

@@ -927,7 +927,7 @@
       "name": "watch-bot",
       "milestone": "later",
       "seeds": [1318246, 1318255],
-      "use": "The page on which the owner watches the small bot of the play table among five copies of the outside bot's file B, $0 (docs/research/runs/watch_bot/README.md): the 200 hands on the page 1,318,246; what the small bot wins there in the long run 1,318,247; practice hands of test players while the page was built, never counted, 1,318,248; 1,318,249 to 1,318,255 held for later pages. The small bot's own seeds are play-table's. Registered before 1,318,246 and 1,318,247 are used.",
+      "use": "The page on which the owner watches the small bot of the play table among five copies of the outside bot's file B, $0 (docs/research/runs/watch_bot/README.md): the 200 hands on the page 1,318,246; what the small bot wins there in the long run 1,318,247; practice hands of test players while the page was built and a trial for speed, never counted, 1,318,248; 1,318,249 to 1,318,255 held for later pages. The small bot's own seeds are play-table's. Registered before 1,318,246 and 1,318,247 are used.",
       "registered_in": "docs/research/runs/watch_bot/README.md",
       "date": "2026-12-25"
     }

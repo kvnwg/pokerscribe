@@ -119,8 +119,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:a
 <div class="more">
 <section><h2 id="scoretitle">Score</h2><p class="big" id="score">0</p>
 <p>In big blinds, the size of the bigger forced bet. Everybody starts every hand with 100 of them.</p>
-<p>Over 200 hands luck decides: a good player can easily end far down, and a weak one far up.</p></section>
-<section id="long"><h2>In the long run</h2><!--LONG--><p>Still being measured: my bot is playing six million hands at this same table right now. The number will stand here.</p><!--/LONG--></section>
+<p>Over 200 hands luck decides: it alone easily moves the score by 140 up or down.</p></section>
+<section id="long"><h2>In the long run</h2><!--LONG--><p class="big minus">−7.3</p><p>big blinds per 100 hands: my bot <b>loses</b> at this table. Measured over six million hands, with an error of about 0.3 either way.</p>
+<p>For scale: somebody who always folds loses 25. Our best big bot is only about 1.4 behind these opponents.</p><!--/LONG--></section>
 <section><h2>Switches</h2>
 <label class="sw"><input type="checkbox" id="all">Show everybody's cards</label>
 <label class="sw"><input type="checkbox" id="skip"><span>Skip hands my bot folds at once<span id="skipped"></span></span></label>
@@ -129,7 +130,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:a
 <section><h2>This hand so far</h2><ul id="log"></ul></section>
 <section><h2>Who is playing</h2>
 <!--WHO--><p><b>My bot</b> is our small one. It learned in about 12 minutes by playing against itself, and sorts all hands into only 10 groups. It plays alone, without the council.</p>
-<p><b>Bot 1 to Bot 5</b> are five copies of a strong bot that somebody else made. It is a little stronger than our own best big bot.</p><!--/WHO-->
+<p><b>Bot 1 to Bot 5</b> are five copies of Poker Sharingan, a strong bot that somebody else made. It is a little stronger than our own best big bot.</p><!--/WHO-->
 <p>Every card, move and chance comes from our poker engine, written down while they played. No bot sees the others' cards.</p></section>
 <section><h2>Words</h2><dl><dt>Big blind</dt><dd>The unit here. Raise to 3 means 3 big blinds.</dd><dt>Blinds</dt><dd>Two forced bets, 0.5 and 1, before anybody sees their cards.</dd><dt>D</dt><dd>The dealer button. It moves on one seat every hand. The two seats after it pay the blinds.</dd><dt>Pot</dt><dd>All chips bet in this hand.</dd><dt>Check</dt><dd>Stay in without paying, when nobody has bet.</dd><dt>All in</dt><dd>Bet everything you have.</dd></dl></section>
 </div>
