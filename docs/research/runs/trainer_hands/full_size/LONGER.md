@@ -116,8 +116,17 @@ misreads the same hands.
 | Price | $8.66, cap $9.95, and an exam ($3.30) | About $4.20 to $6.15, as this file's own training, and an exam ($3.30) |
 | What it brings among strangers | +0.15, 0 to +0.3 | **Nobody knows yet.** At best what the menu costs us against the outside bot, up to 1.3 at its table. It can be nothing, or less than nothing |
 | Luck of one training | None: it keeps this file's | Two trainings of one recipe differ by 0.3 to 0.5. So one training can't prove a small gain |
-| Can it close the gap to the outside bot? Head to head we are 1.28 ± 0.22 behind (1.29 ± 0.32 and 1.27 ± 0.31, by seating) | **No.** That would take eight times the best guess | Only if the menu is the reason. Session `claude/where-b-leads-1` looks for that at $0 |
+| Can it close the gap to the outside bot? Head to head we are 1.28 ± 0.22 behind (1.29 ± 0.32 and 1.27 ± 0.31, by seating) | **No.** That would take eight times the best guess | Only if the menu is the reason. Another session looks for that at $0 (`../../outside_bot/WHERE.md`, on `claude/where-b-leads-1`) |
 | Ready? | Yes, after one more fresh look at the last changes | No: a menu, its tree in 128 GB, a lab check at $0, a config, a dry run |
+
+**What that session's answer would mean here** (written before there is one; nothing of it is read yet):
+
+| If the outside bot's lead comes from | Then |
+| --- | --- |
+| Bets of a size that our menu doesn't have, theirs or ours | The menu. More training of this file can't mend it |
+| Before the flop | Probably the menu there (which raises and limps exist): no reason for more training. Those are the decisions that a training has seen most often |
+| The turn and the river, in pots with bets of our own sizes | The one answer that speaks for more training: those decisions are seen most rarely. It would fit card groups that are too coarse just as well |
+| Everywhere a little | No answer. Then the nine tables decide alone |
 
 **My advice, in this order:**
 
