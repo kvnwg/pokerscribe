@@ -1,6 +1,8 @@
 # Two files, the second lab: does it hold with better files and another training's luck?
 
-SECOND LAB: READY for machines 2, 3, 4 and 5
+SECOND LAB: STOP, NOT READY. Machines 2, 3, 4 and 5: don't start, and stop `second_lab.sh` if it runs
+
+**18:37 UTC: the training needs more memory than a machine has.** Mine was killed after 20 minutes at 13.9 GB (p = 0.2, 60 card groups), machine 3 after 9 minutes (p = 0.4). My estimate on this page was 11 GB, and that was wrong: the trial of one minute couldn't show it. Weak players lead the training to many more places of the tree, and each new place takes memory. I look for the repair now and write READY here again.
 
 **18:23 UTC, 25 December 2026. My machine trains `gr20` since 18:15. No figure yet. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees). Machines 3 and 5 are new, with p = 0.4 (the manager's word of 18:22 UTC, before any figure).
 
