@@ -9,7 +9,7 @@
 1. **V2 without a second file is as safe as today's bot from a price of 0.12 on.**
 2. **T needs 0.09 with a file like td20 and 0.12 with one like gr20; V needs 0.15 and 0.18.**
 3. **At those prices, on paper, FILE2 adds about 5 bb/100 to T and 3 to V at the four kinds.** But V2 at 0.12, which needs no second file, gets most of what V gets. T is the only one that needs FILE2 to win.
-4. **Equal bounds aren't quite equal safety.** Two attackers get more out of the new forms than out of today's bot: one who comes back under new names, and one who sits alone with one of ours among weak players. Both can be counted. A third one, who pays with the moves that FILE2 rewards, has to be measured.
+4. **Equal bounds aren't quite equal safety.** Two attackers get more out of the new forms than out of today's bot: one who comes back under new names (out of V2 1.4 times, V 1.1 times, T no more; point 3a), and one who sits alone with one of ours among weak players. Both can be counted. A third one, who pays with the moves that FILE2 rewards, has to be measured.
 
 ## 1. The price of V2 without FILE2
 
@@ -67,8 +67,20 @@ At `gut` nobody knows what a practised file brings. Without it, T would be 3 beh
 | 50 | +16 | +13 | +16 | +17 | +12 | +13 |
 | 300 | +6 | +6 | +5 | +6 | +6 | +6 |
 
-- The first line is what they could win if the gate were open from the first hand. It isn't: acting weak takes some hands and chips first. From 25 hands on T is level with today's bot, and the forms with a credit of 5 are better.
-- *The figure that catches them:* bb/100 of the best plan over 10 to 50 hands after the gate has opened, **with the hands and chips of acting weak in front**. The notes for the strikes hold both.
+- That is what they could win if the gate were open from the first hand. It isn't: acting weak takes some hands and chips first. From 25 hands on T is level with today's bot, and the forms with a credit of 5 are better.
+- **The figure, with acting weak in front (21:39 UTC).** Somebody checks and calls everything up to one blind until the gate is open to them at all five of ours, strikes for some hands by the best plan, leaves, and comes back as somebody new. bb/100 over **all** their hands, the weak ones too:
+
+| Hands of strike under one name | 5 | 10 | 25 | 50 | 100 | The best stay |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Today's bot** | +3 | +12 | **+20** | +13 | +9 | **+20** |
+| V2 at 0.12 | +20 | **+29** | +16 | +11 | +8 | **+29** |
+| V2 at 0.13 | +20 | **+26** | +15 | +10 | +7 | **+26** |
+| T, td20, 0.09 | +2 | +13 | **+18** | +12 | +8 | **+18** |
+| V, td20, 0.15 | +15 | **+22** | +14 | +9 | +7 | **+22** |
+
+  - **The gate opens fast: after 4 to 6 hands in the middle,** in all 40 sessions within 22 hands. Acting weak costs only 0.27 ± 0.02 blinds a hand (2,000 sessions of 10 hands, every move priced; the chips say 0.32 ± 0.09).
+  - **So T gives this attacker no more than today's bot, V about the same (1.1 times), V2 about 1.4 times.** The strikes' errors make each figure about 5 to 8 uncertain.
+  - They need to know everything about our accounts, five of ours at one table, and a new name every 15 to 30 hands. Today's bot gives them +20 already: this hole is old, not new.
 - *If it is too much:* the credit is the screw, not the price. T with a credit of 5 loses a third of what a name is worth.
 
 **b. Somebody who sits with one of ours alone among weak players: yes, a little.** There a hand costs P once, not five times, and the credit lasts longer. If one council gives a fifth of what five give, this attacker wins from V2 at 0.12 1.2 times what today's bot gives, from T 1.1 (td20) and 1.3 (gr20), from V 1.2 and 1.3. Over the first 100 hands it is 1.25 to 1.5 times.
