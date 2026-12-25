@@ -31,6 +31,16 @@
 - **The attacker with many sizes (wide-T) wins less from every new form,** from `wide` 23 of about 335. The attacker with few sizes (fcpa6) sees no difference. So more sizes do make the file harder to attack, even where they don't win more.
 - **`nearest` looks like nothing on average.** It takes at the outside bot what it gives at `third`.
 
+## What the manager expects, written down before the reading (17:03 UTC)
+
+From `../outside_bot/FOREIGN_AT_WEAK_TABLES.md` (branch `claude/where-b-leads-2`, soon on main). There the outside bot learns one kind of foreign raise at a time. Knowing **large opens** costs it 1.38 ± 0.09 at the exam's weak kinds (formula 2.41, learned 1.04, amateur 0.68). Knowing small opens or re-raises costs it nothing there.
+
+- **`wide`** knows the re-raise and no second open, so it should not lose at the weak tables for this reason.
+- **`two`** has `between` with the open to 3.5. It should lose something at the weak kinds, most at formula, and then this is the likely reason.
+- **The open to 2 stays out of a full-size tree:** it pays against the outside bot only, and a second open is the dearest size on the list (+3.4 billion slots on top of the re-raise).
+
+**How blind is this?** My first pair, with `two` 2.3 to 2.5 behind at formula, stood on this page before. So only pairs 2 to 4 can test the second point, and I read them for it on their own.
+
 ## HELPERS: ONE MORE COMMAND, NO NEW START
 
 The floor needs more weak tables than planned: with 2,000 a kind, a form that is truly level would fail it by bad luck in about 4 of 10 cases (estimated). **On each helper once, while it runs** (here for machine 2):

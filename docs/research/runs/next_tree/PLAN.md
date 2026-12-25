@@ -141,6 +141,8 @@ That file and a started `third` were thrown away before any hand that counts (`l
 
 Once, by `read.py read`, when all four started machines are through (M = 1 to 4; the manager's word of 12:48 UTC, before any figure was there. Until then this said: at 16:30 UTC with at least two pairs). Before that I look at my own pair's figures, because the times ask for a first pair. **That look decides nothing and changes no rule.**
 
+**If a machine is late or fails:** at 18:45 UTC I read with the pairs that are complete, at least two, and say so (the manager's word, written here at 17:03 UTC, before pairs 2 to 4 were looked at).
+
 ## Seeds
 
 1,318,351 to 1,318,430 (`docs/research/seeds.json`, "next-tree"). Machine M (1 to 6) has S = 1,318,351 + 12 (M - 1): trainings of `lean` S, `third` S+1, `mwi` S+2, `wide` S+3, `between` S+4; deals among strong files S+5; cards at weak tables S+6; fcpa6 S+7; wide-T S+8; S+9 to S+11 held.
