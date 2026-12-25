@@ -317,6 +317,7 @@ dependencies = [
  "abstract_game",
  "arena",
  "blueprint",
+ "cfr",
  "council",
  "eval",
  "lbr",
@@ -325,6 +326,7 @@ dependencies = [
  "rayon",
  "search",
  "serde_json",
+ "toygames",
 ]
 
 [[package]]
