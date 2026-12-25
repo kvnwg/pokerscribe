@@ -1,6 +1,6 @@
 # Two files, the second lab: does it hold with better files and another training's luck?
 
-SECOND LAB: READY for machines 2, 3, 4 and 5, since 18:46 UTC, with a repaired script. Machine 1 trains `gr20` again since 18:46
+SECOND LAB: WAIT until about 19:10 UTC, machines 2 to 5 don't start yet. Machine 1 tries the manager's way (memory that squeezes its pages), which would keep all 60 card groups. The script here with 36 groups works, but it is only the way out if that fails
 
 **18:46 UTC, 25 December 2026. No figure yet. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees). Machines 3 and 5 are new, with p = 0.4 (the manager's word of 18:22 UTC, before any figure).
 
