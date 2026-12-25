@@ -124,6 +124,9 @@ one is the lab's speed for everything that thinks: 1.6 times slower.
 | BR6 in the new tree, 5,060M iterations (an estimate: 1.75M a second, and it was 1.85M for L4096) | 49 | **cut off by the cap** |
 | **The whole run** | **about 136, $3.45** | 143, under $4 |
 
+The council's row is no guess any more: on the bigger tree's lab file it takes 7.3 core seconds a session among strong files, 8.3 at the weak kinds and 42.8 in the other seating (measured, on lab machines). That is
+47 minutes at the lab's speed. The council thinks no longer in the bigger tree than it did on the outside bot's file.
+
 **What decides is through at both speeds.** With the switch on "no": the page after about 55 minutes, the whole run about 105 minutes and $2.65.
 
 **One change to the order asked for:** BR6 against R+, `likeliest` and `cut` comes before the council's tables, not after. The plain file's own answer needs it: two of the known bad versions are caught only by BR6. So if the
