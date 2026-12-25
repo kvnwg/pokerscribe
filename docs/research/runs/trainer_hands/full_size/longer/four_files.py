@@ -82,7 +82,7 @@ def word(strong: R.Fig, late: R.Fig, soft: R.Fig) -> str:
     if late.mean < -2 * late.se:
         return "DON'T BUY: the last file is behind the third"
     if strong.mean >= BUY and strong.mean >= 2 * strong.se:
-        return "BUY the four hours: still better among strangers"
+        return "BUY the four hours, with the bigger exam (../LONGER.md): still better among strangers"
     if soft.mean >= WEAK_BUY and soft.mean >= 2 * soft.se and strong.mean > -2 * strong.se:
         return "BUY the four hours: still better at the weak tables"
     return "DON'T BUY: no gain worth the money" if strong.mean + 2 * strong.se < BUY else "CAN'T TELL: don't buy on this. Play the nine tables once more on the second seed, or leave it"

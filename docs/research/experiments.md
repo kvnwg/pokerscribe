@@ -12362,12 +12362,12 @@ very players. bb/100 more than the plain file, sessions of 300 hands, two lab fi
 - **After 818 million rounds no more gain can be seen in this match.** Whether that's true or the match is blind to it has to be known before anybody buys more rounds.
 - 227,144 rounds a second, 110.8 GB of memory, the highest number at 7.5% of the largest.
 
-## Four more hours for the bigger tree's file: ready, and the advice is not to buy yet (25 Dec 2026, $0)
+## Four more hours for the bigger tree's file: ready, and the advice is not to buy (25 Dec 2026, $0)
 
 **`runs/trainer_hands/full_size/LONGER.md`,** the lab in `longer/README.md` beside it. A kit that lets the same training go on from its own last checkpoint: 4.3 billion rounds in all, $8.66, cap $9.95. Nothing is launched and nothing adopted. Seeds 1,317,827 to 1,317,840.
 
-- **The advice: not yet.** By the first run's own files four more hours bring about +0.1 bb/100, by training alone +0.23 to +0.47. My best guess is +0.15 (0 to +0.3), too little for an exam to see.
-- **A cheap question first, about $0.45 as a step of another rented job:** the first run's four files at nine of the exam's tables, on the same cards (`longer/four_files.py`, tuning seed 1,316,658). Buy at +0.20 or more, last file over second, among strangers, or +0.5 at the weak tables. The whole rule was written before anybody played.
+- **The advice: don't buy.** By the first run's own files four more hours bring about +0.1 bb/100, by training alone +0.23 to +0.47. My best guess is +0.15 (0 to +0.3). The exam compares it with `big-tree` now and would pass it with chance 0.01, over the whole range 0.03. An even chance needs +0.44 (`longer/chances.py`).
+- **A cheap question first, about $0.45 as a step of another rented job:** the first run's four files at nine of the exam's tables, on the same cards (`longer/four_files.py`, tuning seed 1,316,658). It could still change the advice (+0.20 or more, last file over second, among strangers, or +0.5 at the weak tables), and it says whether the next training needs two hours or one. The whole rule was written before anybody played.
 - **The exam's figures speak against "a match beside R4 is blind":** the last file is +0.69 ± 0.15 over R4 beside R4 and +0.34 ± 0.08 among the three strangers.
 - **Going on costs nothing** (real cards, three players, all 200 card groups, two trainings a way, rules written first): against a training planned that long from the start **-0.03 ± 0.02**, with a unit four times as coarse, which leaves room for larger numbers, **+0.01 ± 0.02**. The last doubling brought +0.61 ± 0.02.
 - **The floor under the regrets costs strength once the largest regrets reach it:** 0.33 ± 0.02 bb/100 with the floor at half of the largest regret, and it doesn't fade with length. Lowering it on the way wins two thirds back. In the full-size run it was still far enough away (1.9 times), in a longer one it wouldn't be, so the kit lowers it.

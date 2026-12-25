@@ -37,7 +37,7 @@ def test_the_commands_meet_the_same_cards_and_no_judging_seed(exam):
         F.commands("exam", {**AGENTS, "files": AGENTS["files"][:3]})
 
 
-@pytest.mark.parametrize("levels, word", [((-0.4, 0, 0.1, 0.3), "BUY the four hours: still better among strangers"), ((-0.4, 0, 0, 0), "DON'T BUY: no gain"), ((0, 0, 0.6, 0.3), "DON'T BUY: the last file is behind"),
+@pytest.mark.parametrize("levels, word", [((-0.4, 0, 0.1, 0.3), "BUY the four hours, with the bigger exam"), ((-0.4, 0, 0, 0), "DON'T BUY: no gain"), ((0, 0, 0.6, 0.3), "DON'T BUY: the last file is behind"),
                                           ((-0.4, 0, 0.05, 0.12), "DON'T BUY: no gain"), ((-0.4, 0, 0.05, 0.16), "CAN'T TELL")])
 def test_a_whole_run_and_its_word(exam, tmp_path, levels, word):
     F.play(exam(levels), AGENTS, str(tmp_path / "out"))
@@ -63,3 +63,12 @@ def test_a_failure_keeps_what_is_done(exam, tmp_path):
     assert len(os.listdir(out)) == 8 and not os.path.exists(F.path(out, "lone-bot"))
     F.play(exam((0, 0, 0, 0)), AGENTS, out)
     assert len(F.load(out)) == 9 and len((tmp_path / "calls.log").read_text().splitlines()) == 9 + 1
+
+
+def test_the_exam_sees_a_big_gain_and_not_a_small_one():
+    """longer/chances.py: the page's advice rests on it."""
+    s = importlib.util.spec_from_file_location("longer_chances", os.path.join(os.path.dirname(F.__file__), "chances.py"))
+    C = importlib.util.module_from_spec(s)
+    s.loader.exec_module(C)
+    assert C.error() == pytest.approx(0.143, abs=0.001) and C.error(4) == pytest.approx(C.error() / 2)
+    assert C.adopted(0.15, 0, 200) < 0.06 and C.adopted(0.8, 0, 200) > 0.9 and C.adopted(0.3, 0, 200, 4) > 0.75 and C.adopted(0, 1.0, 200) > 0.9

@@ -1,16 +1,38 @@
 # Going on: four more hours of the same training (for the owner's decision; nothing is launched)
 
-**In plain words: don't buy it yet.** Our new file practised for two hours. This would let the same file practise for four hours more, from exactly where it stopped. **It costs about $8.70, and never more than $9.95.** But the file's own test games say that it stopped getting visibly better after its first
-hour. My best guess for four more hours is **+0.15 bb/100, somewhere between 0 and +0.3**. That is too little for an exam to see. **First spend about $0.45 on one question: did the second hour still help?** Four files that we already have answer it in about 12 minutes.
+**In plain words: don't buy it.** Our best bot's file, `big-tree`, practised for two hours. This would let the same file practise for four hours more, from exactly where it stopped. **It costs about $8.70, never more than $9.95, and then an exam ($2 to $4).** But the file's own test games say that it stopped getting visibly better after its
+first hour. My best guess for four more hours is **+0.15 bb/100, somewhere between 0 and +0.3**. Our exam can't see that little.
 
-> **Buy the four hours only if the file of the second hour is at least 0.20 bb/100 ahead of the file of the first hour among strangers, or at least 0.5 ahead at the weak tables. Otherwise don't.** (The whole rule is right below.)
+> **Don't buy. The longer file would pass its exam with a chance of about 3 in 100. For an even chance it would have to be +0.44 better among strong files, three times my best guess.** The money is better kept for a training on another menu.
 
-**What can go wrong if we buy:** the gain is about nothing, or too small to prove. And it won't bring us level with the outside bot: there we are 1.3 behind.
+**Only one thing would change that:** if the second hour did help after all, and we just couldn't see it. Four files that we already have can tell, in about 12 minutes, for about $0.45 as a step of a rented job that runs anyway. **If the file of the second hour is at least 0.20 ahead of the first hour's among strangers, or at least 0.5 at
+the weak tables, ask again** (the whole rule is below). That step is worth its price in any case: it says whether the next training, on whatever menu, needs two hours or one. An hour costs $1.56.
+
+**What can go wrong if we buy anyway:** the gain is about nothing, or too small to prove. And it won't bring us level with the outside bot: there we are 1.3 behind, and the bigger tree with its training brought us only 0.24 ± 0.15 closer.
 
 **What is ready:** the job, its config, the launch steps and their tests; the dry run on the real engine under the real cloud supervisor, passed three ways (`longer/dry_run/`); the nine tables as one program; and the lab's word that going on loses nothing (part 3). **What is missing:** the lab's word on the attacker (part 7), which is running,
 and one more fresh look at the last changes before any launch. Everything on this page that says "expected" is an estimate.
 
 **Keep until the owner has answered:** the first run's last checkpoint (99 GB, about $2 a month), its `log.jsonl` and all four of its strategy files. Without the checkpoint the first two hours would have to be paid again.
+
+## Could the exam see it? Hardly
+
+`big-tree` is today's best since 25 December (the owner's choice, pull request 392), so a longer file is compared with it and no longer with R4. The exam asks for 2.5 errors in each of two tests, and its error for such a lead among strong files is 0.143 a test. Made-up exams, judged by the exam's own reader (`python3 longer/chances.py`):
+
+| The longer file's true lead over `big-tree`, among strong files | Adopted at today's size (15,000 sessions a table) | With four times the sessions there |
+| --- | --- | --- |
+| +0.10 | 0.00 | 0.02 |
+| **+0.15, my best guess** | **0.01** | **0.12** |
+| +0.20 | 0.02 | 0.38 |
+| +0.30, the top of my range | 0.12 | 0.90 |
+| +0.40 | 0.38 | 0.98 |
+| **+0.44** | **0.51** | 0.98 |
+| +0.50 | 0.70 | 0.98 |
+| Anything from 0 to +0.3, all equally likely | 0.03 | 0.29 |
+
+- **At the weak tables** it would need about +0.5 for an even chance (0.47 at +0.5, 0.73 at +0.6). Nothing says that more training brings that (part 6).
+- **What these chances assume:** two files of one training differ as much from deal to deal as `big-tree` and R4 do. If they differ a third less, the chance is 0.03 at +0.15 and 0.54 at +0.3. That changes nothing in the advice. The attackers are taken to find no more than in `big-tree`.
+- **A trap: the longer file with the council on top would pass, and it would mean nothing.** New files are compared with the plain `big-tree`. The council alone brings +12.8 at the weak tables, so any file with it "clearly wins" there. Whether longer training helps can only be read on the plain file.
 
 ## Before any money: did the second hour still help? (one step of another rented job, about $0.45)
 
@@ -28,9 +50,9 @@ and one more fresh look at the last changes before any launch. Everything on thi
 | 4. Last over second among strangers, plus two errors, is still under +0.20 | **Don't buy** |
 | 5. Anything else: about +0.13 to +0.20 | **Can't tell.** No money on that. Play the nine tables once more on the second seed and read both together, or leave it |
 
-- **Why +0.20.** Four more hours bring about 1.2 times what the step from the second file to the last one brought (0.9 to 2.0 times, by how fast the gain fades). So +0.20 means about +0.24. **That is where an exam with four times today's sessions among strong files gets an even chance to show it** (0.54 at +0.25, 0.8 at +0.3; today's size
-  0.1 or less). A smaller gain is real money for something that nobody could adopt. That bigger exam is about 5 minutes longer, and its size would have to be fixed before the new file is played.
-- **Why +0.5 at the weak tables.** The exam's error there is about 0.13, so it sees such a gain easily, and a clear win there is enough to be adopted. Nothing says that it is likely: R4 over R+, four times the training, was +0.4, +2.4 and -0.5 at the three kinds, and in the small lab more training gave +5.2 ± 0.5, nearly all from made-up players.
+- **Why +0.20.** Four more hours bring about 1.2 times what the step from the second file to the last one brought (0.9 to 2.0 times, by how fast the gain fades). So +0.20 means about +0.24. **An exam with four times today's sessions among strong files then passes it with chance 0.64.** So "buy" always means: with that bigger exam, about 5 minutes
+  longer, its size fixed before the new file is played. With today's size the chance would be 0.04, and the line would have to be +0.37.
+- **Why +0.5 at the weak tables.** It means about +0.6 from the four hours, and today's exam passes that with chance 0.73. Nothing says that it is likely: R4 over R+, four times the training, was +0.4, +2.4 and -0.5 at the three kinds, and in the small lab more training gave +5.2 ± 0.5, nearly all from made-up players.
 - **Why the third file only has a veto.** From the third to the last is a third of a doubling. Training alone would bring about +0.1 there, too little to decide anything.
 
 | If the truth, last over second among strangers, is | It says "buy" | "don't" | "can't tell" |
@@ -94,7 +116,7 @@ python3 .../four_files.py answer OUT OUT2
 **From the second file on the curve is flat: -0.12 ± 0.20 to the end.** By training alone that stretch should have brought +0.23 to +0.38 (`longer/length.py`). So it is 1.8 to 2.5 errors short. That is a warning and no proof. Two readings are left: it is flat for everybody, or it is only flat beside R4, which has our card groups and so
 misreads the same hands.
 
-**What the exam says** (the last file over R4 on the same cards, bb/100, both tests together; the plain file without the council):
+**What the exam says** (the last file over R4 on the same cards, bb/100, both tests together; the plain file without the council; `../../exam/next/RESULTS.md`, pull request 392):
 
 | Table | Ours alone among five | One of them among five of ours (less is better) | Both seatings together |
 | --- | --- | --- | --- |
@@ -132,10 +154,8 @@ misreads the same hands.
 
 1. **Wait for the answer about the outside bot's lead ($0),** and play the nine tables as a step of the next rented job ($0.45).
 2. **If the menu is the reason: the new menu first.** More training of this file would be more training of the wrong tree. This kit isn't lost then: it goes on from any checkpoint of the new trainer, so the longer training is better bought for the tree that stays. (Its checkpoint must be kept, as now.)
-3. **If the menu isn't the reason, and the nine tables say "buy": the four hours.**
+3. **If the menu isn't the reason, and the nine tables say "buy": the four hours, with the bigger exam.**
 4. **If neither: neither.**
-
-If the owner wants only one line: **today no, and probably not for this file.**
 
 ## 1. Is there room for the numbers? Yes
 
@@ -286,6 +306,12 @@ which fcpa6 wins 10 more, error included. **That way of going on isn't ours:** i
 it, and it ran no engine tests. **So the changes since then (the floor, the clock that ends the training in time, the nine tables) need one more fresh look before any launch.**
 
 **The audit's money:** the trainer has used about $6.20 of its $30 (about $2 before, $4.20 for the first two hours). With the nine tables ($0.45) and this run at most $16.60.
+
+## If it ever ends with "buy": where the new file is written down
+
+The exam's kit knows one new file by name, `../../exam/next/file.json`, and that is `big-tree` for good: today's best is found there (`BEST` in `tools/exam/make_config.py`). `prepare.py file` refuses to write over it, which is right. So the longer file gets **a folder of its own beside it, for example `../../exam/longer/`**, with its own
+`file.json`, plan, judging seeds and run name, and with a copy of `prepare.py` whose lines at the top name the new file (`NAME`), the run that trained it (`TRAININGS`: `hands-file-3`) and the seed. `tools/exam/make_config.py` then reads both `file.json` (`NEXT` becomes a list, and `our_files` goes through it), so that `big-tree` stays as
+today's best and the new one is the version. The size of the exam among strong files (`FULL`) is set there for that exam alone. That is a small change with a test, on a branch, before any launch. None of it is written.
 
 ## Launch
 
