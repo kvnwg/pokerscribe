@@ -4,7 +4,7 @@
 
 ## HELPERS: ONE MORE COMMAND, NO NEW START
 
-The floor needs more weak tables than planned: with 2,000 a kind, a form that is truly level would fail it about every third time by bad luck (estimated). **On each helper once, while it runs** (here for machine 2):
+The floor needs more weak tables than planned: with 2,000 a kind, a form that is truly level would fail it by bad luck in about 4 of 10 cases (estimated). **On each helper once, while it runs** (here for machine 2):
 
 ```
 git pull --no-edit origin claude/next-tree-1 && nohup bash docs/research/runs/next_tree/again.sh 2 >> ~/next-tree.txt 2>&1 &
