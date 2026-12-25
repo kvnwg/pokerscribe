@@ -10,6 +10,7 @@
     python docs/research/runs/council/planner/read.py shapes FOLDER STRIKE ERROR     on paper: every shape of the account at every cent, against the best
         way of paying too, and the lowest cent whose upper bound is under +5 bb/100
     python docs/research/runs/council/planner/read.py weak FOLDER [BLOCK]       the account's forms, or V2, at the weak tables (weak.sh, v2.sh)
+    python docs/research/runs/council/planner/read.py files FOLDER BLOCK BLOCK [BLOCK]    V2's test by lab file (V2_TEST.md, "Three machines")
     python docs/research/runs/council/planner/read.py struck FOLDER     V2's own strikes beside V1b's (v2.sh)
     python docs/research/runs/council/planner/read.py live FOLDER       part 3: live sessions, against the better attacker at five plain files
 
@@ -210,8 +211,8 @@ def struck(folder):
 KINDS = ["formula", "amateur", "learned", "gut", "folk"]
 
 
-def weak(folder, block=""):
-    """FOLDER/*.csv of weak.sh, any number of blocks or the one named: every form on the same cards, priced, bb/100."""
+def weak_rows(folder, block=""):
+    """By kind of table, council and session, the rows of weak.sh or v2.sh, any number of blocks or the one named; and the councils in order."""
     by = defaultdict(lambda: defaultdict(dict))
     for path in sorted(Path(folder).glob(f"*-{block}*.csv")):
         with open(path, newline="") as f:
@@ -219,7 +220,29 @@ def weak(folder, block=""):
                 words = "&".join(w for w in r["arm"].split("&") if not w.startswith("kinds="))
                 old = by[r["table"]][words].setdefault(int(r["session"]), r)
                 assert words == "plain" or old is r, f"twice: {r['table']} {words} {r['session']}"
-    arms = sorted({a for t in by.values() for a in t if a != "plain"}, key=lambda a: ("bluffs" in a, "shy" in a or "voice" in a, "debts" in a, a))
+    return by, sorted({a for t in by.values() for a in t if a != "plain"}, key=lambda a: ("bluffs" in a, "shy" in a or "voice" in a, "debts" in a, a))
+
+
+def files(folder, *blocks):
+    """V2_TEST.md, "Three machines": each block sits on a lab file of its own. Every difference over the kinds by block, and how far apart two blocks are."""
+    each = {b: weak_rows(folder, b) for b in blocks}
+    arms = each[blocks[0]][1]
+    assert all(a == arms for _, a in each.values()), "not the same councils in every block"
+    print(f"{'over the kinds, priced, bb/100':100} | " + " | ".join(f"block {b:>6}" for b in blocks) + " | two furthest apart, in errors")
+    of = lambda r: float(r["priced"]) * 100 / int(r["hands"])
+    for i, base in enumerate(arms[:-1]):
+        for a in arms[i + 1:]:
+            got = []
+            for by, _ in each.values():
+                cells = [[of(by[k][a][s]) - of(by[k][base][s]) for s in sorted(by[k][a])] for k in KINDS]
+                got.append((mean(mean(x) for x in cells), sum(stdev(x) ** 2 / len(x) for x in cells) ** 0.5 / len(cells)))
+            far = max(abs(x[0] - y[0]) / (x[1] ** 2 + y[1] ** 2) ** 0.5 for n, x in enumerate(got) for y in got[n + 1:])
+            print(f"{a + '  less  ' + base:100} | " + " | ".join(f"{m:+5.1f} ± {e:3.1f}" for m, e in got) + f" | {far:.1f}" + ("  MORE THAN 2.5" if far > 2.5 else ""))
+
+
+def weak(folder, block=""):
+    """FOLDER/*.csv of weak.sh, any number of blocks or the one named: every form on the same cards, priced, bb/100."""
+    by, arms = weak_rows(folder, block)
     kinds = [k for k in KINDS if k in by]
     some = {k: sorted(set.intersection(*(set(by[k][a]) for a in arms))) for k in kinds}
     print("sessions: " + ", ".join(f"{k} {len(some[k])}" + ("" if all(len(by[k][a]) == len(some[k]) for a in arms) else " (not complete)") for k in kinds))
@@ -317,4 +340,4 @@ def plan(folder, price, strike, hands, out=None):
 
 
 if __name__ == "__main__":
-    {"payers": payers, "plan": plan, "live": live, "prices": prices, "strikes": strikes, "shapes": shapes, "weak": weak, "without": without, "struck": struck}[sys.argv[1]](*sys.argv[2:])
+    {"payers": payers, "plan": plan, "live": live, "prices": prices, "strikes": strikes, "shapes": shapes, "weak": weak, "files": files, "without": without, "struck": struck}[sys.argv[1]](*sys.argv[2:])
