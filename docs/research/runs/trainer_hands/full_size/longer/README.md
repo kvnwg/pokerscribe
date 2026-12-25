@@ -48,6 +48,6 @@ Two-player Leduc, where the distance to perfect play can be computed (NashConv, 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 300,000 | 0.0860 | 0.0563 ± 0.0005 | -0.0014 ± 0.0006 | -0.0015 ± 0.0009 | -0.0012 ± 0.0007 | -0.0006 ± 0.0009 | +0.0004 ± 0.0008 |
 | 1.2 million | 0.0505 | 0.0317 ± 0.0003 | -0.0003 ± 0.0004 | -0.0003 ± 0.0004 | -0.0004 ± 0.0004 | +0.0008 ± 0.0005 | +0.0014 ± 0.0005 |
-| 4.8 million | 0.0282 | 0.0174 ± 0.0002 | -0.0003 ± 0.0002 | -0.0003 ± 0.0002 | -0.0003 ± 0.0002 | +0.0005 ± 0.0002 | still running |
+| 4.8 million | 0.0282 | 0.0174 ± 0.0002 | -0.0003 ± 0.0002 | -0.0003 ± 0.0002 | -0.0003 ± 0.0002 | +0.0005 ± 0.0002 | +0.0005 ± 0.0002 |
 
 The last five columns are the distance to the one planned that long, seed by seed: below zero is better. **Going on is as good as planning it, and a quarter of the units costs nothing.** Discounts that run much longer are worse here.
