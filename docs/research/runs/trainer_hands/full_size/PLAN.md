@@ -137,7 +137,7 @@ is a normal end: the machine deletes itself and nothing starts again. R4 sorts c
 | Choice | Possible cost, bb/100 | Who would see it |
 | --- | --- | --- |
 | A trainer that has never made a file for real use | **Unknown at this length.** All hands at a quarter of R+'s computing were 0.5 behind R+ (measured). Attackers have only seen short trainings: fcpa6 +0.85 ± 1.28 more from 128 hands than from today's trainer | The two free tests, the looks, then the exam's strangers and attackers |
-| The threads work on copies that lack up to 4,096 rounds of the others' work | **At most about 0.02** (estimated). Measured in runs 220 times shorter, where it is 0.19 ± 0.23, and at longer lags, where it shows: 0.63 and 1.38. It fades as the run gets longer | `../../many_cores/README.md`, "What a lag costs" |
+| The threads work on copies that lack up to 4,096 rounds of the others' work | **At most about 0.02** (estimated). Measured in runs 220 times shorter, where it is 0.19 ± 0.06, and at longer lags: 0.57 and 1.44 (± 0.17). It fades as the run gets longer; a check that none of it stays is running | `../../many_cores/README.md`, "What a lag costs" |
 | Less room for a Spot stop than the review asked for | No strength. About 1 run in 60 would lose its longest file (one stop in ten runs, half of them without a save, a third of those over 26 minutes) | `recover`'s log |
 | 128 hands, not 32 or all | 32 and 128 are level at six players. 128 is 1.3 ahead of all at four, 0.5 at six | The lab, done |
 | 120 minutes, not 150 | About 0.1 (estimated) | The curve of the four files |
