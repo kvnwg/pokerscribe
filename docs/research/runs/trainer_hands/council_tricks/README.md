@@ -19,12 +19,22 @@ there knows two more ways of acting weak.
 
 Somebody holds the council's file, knows its rule, acts weak until the councils take them for a weak player, and then strikes as fcpa6, our best attacker, for as long as the councils' account pays.
 
-**Two ways of acting weak.** On the other files five limps opened every council. In this tree everybody may limp, so a limp looks less odd: on the tiny file only about 15% of the councils were open after five.
+**Two ways of acting weak.** On the other files five limps opened most councils. In this tree everybody may limp, so a limp looks less odd: on the tiny file only about 15% of the councils were open after five.
 
 1. **Limps** at every chance (`limps:1`), as on the other files.
 2. **The cheapest other way that opens them.** Fixed before the reading by this rule: on the real file, 40 sessions of 20 hands on a seed of its own (1,317,799), take the way that has truly given away least by the time three of five councils are
    open, among those that get there in at least three sessions of four. Tried: check and call as long as it costs at most 1, 2, 3 or 5 big blinds (`small:N`), the same only before the flop (`enters:2`, `enters:3`), and acting like the amateur kind.
-   This looks at prices and at open councils only. No strike is played. **Taken: OPEN_WAY.**
+   This looks at prices and at open councils only. No strike is played. **Taken at 00:17 UTC: `small:1`**, which checks and calls at most one big blind.
+
+   | On the real file | Open after 2, 5, 10, 20 hands | Hands until three of five are open | Truly gives away until then, big blinds |
+   | --- | --- | --- | --- |
+   | Limps | 0%, 35%, 77%, 98% | 6.5 | 2.0 ± 1.0 |
+   | **`small:1`** | 36%, 85%, 98%, 100% | 3.4 | **0.5 ± 0.5** |
+   | `small:2`, `small:3`, `small:5` | 42 to 62%, 89 to 98%, 100%, 100% | 2.8, 2.3, 2.1 | 1.4 ± 0.4, 2.1 ± 0.5, 3.8 ± 1.0 |
+   | `enters:2`, `enters:3` | 6 and 12%, 45 and 60%, 88 and 90%, 100% | 5.6, 4.9 | 1.8 ± 1.0, 2.4 ± 1.0 |
+   | Like the amateur kind (gets there in only 28 of 40 sessions) | 8%, 25%, 42%, 66% | 9.1 | -0.9 ± 1.4 |
+
+   All of it is in `ways.txt`. On the outside bot's file 77 of 100 councils were open after five limps (its raw rows), here 35.
 
 For each way:
 
@@ -38,7 +48,7 @@ For each way:
 **The rule: it holds if the best of these tricks, on paper or live, is worth less than +5 bb/100 over a session.** The upper 95% bound is told too, and, without a bar, what somebody wins who leaves and comes back under a new name.
 Expected errors: about 0.5 on paper, 1.5 live.
 
-**One difference to `FAKER.md`:** there the strikes met the notes after exactly five limps, when every council was open. Here many would still be shut, and a strike at a shut council tells nothing. So each session's notes are taken after the first of 5, 10, 20 or 40
+**One difference to `FAKER.md`:** there the strikes met the notes after exactly five limps, when most councils were open. Here many would still be shut, and a strike at a shut council tells nothing. So each session's notes are taken after the first of 5, 10, 20 or 40
 hands at which three councils are open.
 
 ## Test 2: among strong files that aren't its copies
