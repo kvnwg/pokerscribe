@@ -1,5 +1,20 @@
 # "Two files", read by somebody who wants to break it ($0)
 
+## SETTLED: the reading said no, and an attacker who minds his bookings gets no more past the gate (23:50 UTC)
+
+- **The one reading (builder's branch, 23:22 UTC) says no to the second file.** What was still open on this page is moot: the step `own` for `gr10` and `td20` isn't played, and the strikes below were stopped after 3 of 16 slots.
+- **The bookkeeper as striker:** `trap6`, and two forms of it that give up chips to be booked less. They strike at five open councils with frozen notes, the same cards at five strong files. 36 sessions of 60 hands a line, blinds a hand:
+
+| Five of | Booked more because of the strike: `trap6`, bookkeeper half, full | Wins more: the same three |
+| --- | --- | --- |
+| Today's bot | +0.01 ± 0.03, +0.01 ± 0.04, -0.03 ± 0.05 | 0.34 ± 0.20, 0.40 ± 0.20, 0.38 ± 0.22 |
+| T, td20 | +0.01 ± 0.03, +0.01 ± 0.04, -0.03 ± 0.05 | 0.51 ± 0.21, 0.53 ± 0.20, 0.50 ± 0.21 |
+| T, gr10 | -0.01 ± 0.04, +0.04 ± 0.03, -0.02 ± 0.05 | 0.33 ± 0.24, 0.38 ± 0.23, 0.34 ± 0.24 |
+| V, td20 | -0.07 ± 0.07, -0.02 ± 0.06, -0.13 ± 0.09 | 0.91 ± 0.27, 0.97 ± 0.26, 1.01 ± 0.26 |
+| V, gr10 | -0.04 ± 0.06, 0.00 ± 0.05, -0.11 ± 0.08 | 0.87 ± 0.28, 0.93 ± 0.27, 1.00 ± 0.29 |
+
+- **The strike isn't booked more in any line** (the feared +0.10 would raise the price by 0.02). The bookkeeper wins about what `trap6` wins, at most 0.13 more, inside the errors. So nothing here asks for a higher price. It is a small run with wide errors, not a proof.
+
 ## THE EXAM'S OTHER SEATING: one strong stranger among five of ours wins no more from the candidates than from today's bot (22:37 UTC)
 
 One of the outside bot's file against five of the same council, the prices of the reading, `gr10` and `td20` trained here. 24 sessions of 300 hands, the same cards for every line, every changed move and every hand of FILE2 played out 60 times. bb/100, **seen from the stranger:** plus is bad for us. The limit is 0.75.
@@ -24,7 +39,7 @@ One of the outside bot's file against five of the same council, the prices of th
 
 - **Strangers for line f:** blocks 20 to 23, 30 and 31 of the plan's own seed, five of the outside bot, today's bot and all four candidates on the same cards. **120 sessions for each file,** `two_files_review/rows-KidQF.tar.gz`. They count beside machine 2's and machine 4's. I haven't opened them.
 - **Line e with `td20`,** 24,000 deals (23:15 UTC), in the same packed file. Not opened either.
-- Then the bookkeeper as striker, with `gr10` and `td20`.
+- Then the bookkeeper as striker, with `gr10` and `td20` (stopped after 3 of 16 slots, see the top).
 
 ## STRONG STRANGERS, a practice run: V's loss did not repeat. Three blocks together: V costs 0.5 ± 0.5, today's bot 0.0 ± 0.5 (21:28 UTC)
 
