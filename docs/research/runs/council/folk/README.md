@@ -13,6 +13,7 @@
 - **The file is the weak part here, as expected.** Real people limp a lot, and this file knows limps from the small blind only. Our next full-size file and the outside bot's both know limps from every seat, so the next question is what they win at these tables.
 - **`tag` came out the same as in the folk's own page**, so these are the same tables.
 - Looked at once before the end, after 400 tables (+19.2 ± 1.9). The size had been fixed before, and nothing was changed.
+- **The same tables with the outside bot's file:** `ON_B.md`.
 
 The plan as it was written before its first figure (04:25 UTC):
 
