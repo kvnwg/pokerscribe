@@ -1,6 +1,6 @@
 # Weak seats: does it help to practise with real kinds of weak players? ($0)
 
-Started on 25 December 2026, 10:39 UTC. The question is the manager's. **VERDICT (13:35 UTC): none. No form passes the pilot's rule, so there is no reading and no big training with weak seats.** The council's test and the other attackers are still being played and can't change that. Nothing is launched and nothing is adopted by this.
+Started on 25 December 2026, 10:39 UTC. The question is the manager's. **VERDICT (13:35 UTC): none. No form passes the pilot's rule, so there is no reading and no big training with weak seats.** The council's test and the other attackers are still being played and can't change that. Nothing is launched and nothing is adopted by this. **One more try, with the cure that the review names, has its own page: `PILOT2.md`.**
 
 **Like you're five.** Our bot learns by playing against itself. Everybody at that table plays well, so it never learns what to do with somebody who plays badly. Now we sit down some bad players at the practice table. We don't tell the bot who they are. It has to notice.
 

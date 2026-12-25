@@ -1,0 +1,77 @@
+# The second pilot: weak seats with a free opponent ($0)
+
+Written on 25 December 2026, 13:57 UTC, on the manager's word, **before I have seen a line of the new code and before any figure.** The first pilot is in `README.md`: none passed. **RESULT: open.** Nothing is launched and nothing is adopted by this.
+
+**Like you're five.** Our bot practised with some bad players at the table and learned to take their money. But nobody at the table told it off when it got greedy, so a clever player can now take money from it. This time somebody at the table has only that job.
+
+**What is new.** The trainer keeps a second set of numbers, for a free opponent. In a round in which ours learns, every other seat is weak with chance p, or plays the free opponent's numbers. In a round in which the free opponent learns, all the others play ours. With two players that is the restricted Nash response (`REVIEW.md`, finding 1). With six nobody has a theorem. Another session builds it on `claude/trainer-average-1`.
+
+## What I check in the code before I train with it (written before seeing it)
+
+1. Switched off, a run is bit for bit today's. With p = 0 and the second set on, it still finds today's kind of answer.
+2. No weak seat sits down in a round in which the free opponent learns, and nobody plays the free opponent's numbers there except the one that learns.
+3. The free opponent's numbers never reach the file, neither its average nor the places that have no average.
+4. Ours is averaged by its own chance to get there. Neither the weak seats' moves nor the free opponent's count for that.
+5. In the small game Leduc with two players: what a perfect attacker wins from it at p = 0.1 is near the exact 0.006 and 0.010 of `REVIEW.md`, and not near 0.154 and 0.168.
+6. Both sets get the same discounts, and "a round" means the same thing for the clock, the discounts and the page.
+7. A run that is stopped can't quietly go on without one of the two (weak seats, second set).
+
+If one of them fails, nothing is trained until it is repaired.
+
+## The trainings
+
+The first pilot's lab, this machine: tree `six-mwi`, 20 card groups, 128 hands a deal, 4 threads, 12 minutes a training by the clock, nothing beside it. The base is e0 again, the same file.
+
+| Training | Who sits there | p | Seed |
+| --- | --- | --- | --- |
+| f10 | All four kinds, and the free opponent | 0.1 | 1,318,302 |
+| f20 | All four kinds, and the free opponent | 0.2 | 1,318,303 |
+| fgr | G and R only, and the free opponent | The better p of the two | 1,318,304 |
+| ftd | T and D only, and the free opponent | The same | 1,318,305 |
+
+- **The better p** is that of the file with the larger mean gain at the four weak tables, among f10 and f20 if they are inside the limits of rule 1. If only one is inside, it is that one. **If none is inside,** fgr and ftd aren't trained, and one smaller p is tried (0.05, seed 1,318,306), decided by these same figures. If that fails too, it is over.
+- **The discounts** end after 27% of the rounds that a file is expected to make: 9,000,000 times its speed against no weak seats, from the speed test. In the first pilot they ended a little late for the weak seats.
+- **Is the machine as fast as this morning?** Before the first training I measure the rounds a second without weak seats once more (11,266 then). If it is more than 10% off, a fresh e0 is trained (seed 1,318,307), and all four are read against that one.
+
+## The judges, the same cards as in the first pilot
+
+- Alone among five strangers and a stranger among five of it, 400,000 deals (1,318,055), each read by itself.
+- The three weak kinds (1,316,699) and the folk (1,317,850), 24,000 sessions each.
+- fcpa6 and off6, 100,000 deals each (1,318,056).
+- **LBR6-wide-T,** 3,000 deals (1,318,056), for e0, a10 and every new file. It tries many more bet sizes on every street. Its error at that size is about 12 bb/100 (estimated), so it can only show a big hole. **Reported, no rule.**
+- The council on top: 100 sessions a table and file, the same ones as in the first pilot.
+
+## The rule, written before any figure
+
+**1. Which form.** f10 or f20 (or f05), with the larger gain, out of those that, as plain figures,
+
+- lose at most 0.4 alone among strangers,
+- let a stranger among five of them win at most 0.4 more,
+- give fcpa6 at most 4 more,
+- give off6 at most 4 more (new).
+
+If fcpa6 or off6 is within 1.3 of the limit, on either side, that match is played again with 200,000 deals, and the longer one counts.
+
+**2. Is it above the trembling hand's curve?** The first pilot's rule with my own correction: **a gain counts at the price of the file that it was read on.**
+
+- The unrelated gain is the mean of `learned` on fgr and of `formula` and `amateur` on ftd.
+- The curve is read three times too, at the loss among strangers of the file behind each of the three figures, and averaged. It goes through -0.38 and 2.93, -0.10 and 5.19, 1.34 and 9.95, and for a larger loss on to 20.83 and 18.52 (the trembling hand with 5%).
+- The unrelated gain must be at least 1.5 times that and at least 1 bb/100 more.
+
+(With this correction the first pilot's a10 would have needed 10.8 instead of 9.6. It had 9.4.)
+
+**3. With the council on top.** fgr at `learned` and the folk, ftd at `formula` and `amateur`, both against e0, all with the same council. Dead if the unrelated gain is then under 1 bb/100, or under 2 of its own errors when that error is 1 or less. If the error is above 1, up to two more hundreds of sessions are played, and then "not known yet" is the answer.
+
+**Reported beside it:** f10 against a10 and f20 against a20, figure by figure: does the free opponent take the attackers' price away, and what does that cost at the weak tables? And what the attackers win from fgr and ftd. If the form is inside the attackers' limits and one of these two isn't, the page says so, because then the unrelated gain was bought at a price that the form doesn't show.
+
+**If a form passes all three,** four fresh pairs are played as planned in `README.md` ("The reading"), with the new form in place of the old one. Its rule stays, and it reads the attackers.
+
+## Trade-offs (safeguard 1)
+
+| Choice | What it may cost | How it is seen |
+| --- | --- | --- |
+| Ours learns in only half of the rounds | Unknown. Half of the training at the same time | It is in every figure, because files are compared at equal time |
+| One training a form | Its luck: about 0.05 among strangers, 0.3 at the weak kinds, 1.3 for the attackers | The four pairs, if it passes |
+| The curve is the trembling hand's mean over three tables, and each of ours is one table | A few bb/100, either way | Not seen here |
+
+**Seeds:** 1,318,302 to 1,318,307, and 1,318,342 to 1,318,345 for trials that are never read for strength, all from this lab's block.
