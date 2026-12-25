@@ -19,7 +19,7 @@
   },
   "two-files-read": {
    "what": "The lab test of the council with a second file is read",
-   "happened": null
+   "happened": "2026-12-25"
   },
   "second-file-trained": {
    "what": "The second file is trained at full size",
@@ -161,12 +161,10 @@
    "name": "two-files",
    "worth": "big",
    "what": "The council takes a file that practised with weak players, only against players who have paid",
-   "figure": "about +3 to +6 over today's bot on paper",
-   "where": "docs/research/runs/council/two_files/PLAN.md",
-   "state": "running",
-   "waits_for": [
-    "new-base-file"
-   ],
+   "figure": "+3.4 ± 1.2 over today's bot at tables it never practised with, as safe as today's bot; at the exam's three kinds about level, chance there 0.10: no",
+   "where": "docs/research/runs/council/two_files/PLAN.md on claude/better-reading-1",
+   "state": "done",
+   "waits_for": [],
    "who": "claude/better-reading-1"
   },
   {
@@ -175,10 +173,9 @@
    "what": "One full-size training of the practised file",
    "figure": "about $4, the owner's yes first",
    "where": "docs/research/runs/trainer_hands/second_file_full/LAUNCH.md",
-   "state": "waiting",
-   "waits_for": [
-    "two-files-read"
-   ]
+   "state": "dropped",
+   "waits_for": [],
+   "why": "The lab test said no on 25 December (a chance of 0.10 in the exam where one half was asked)"
   },
   {
    "name": "council-3",
@@ -186,20 +183,19 @@
    "what": "The council with two files on the real files, the strongest attacker first",
    "figure": "about $3.50, the owner's yes first",
    "where": "docs/research/runs/council/next_version/council_3/README.md",
-   "state": "waiting",
-   "waits_for": [
-    "second-file-trained"
-   ]
+   "state": "dropped",
+   "waits_for": [],
+   "why": "The same; the kit is parked and can be used by the next version"
   },
   {
    "name": "fourth-exam",
    "worth": "big",
-   "what": "The exam for the next version of the council",
-   "figure": "about $4.50, the owner's yes first; the exam's money allows one more",
+   "what": "The exam for the next version of our bot; the exam's money allows one more",
+   "figure": "about $4.50, the owner's yes first",
    "where": "docs/research/runs/exam/fourth/README.md",
    "state": "waiting",
    "waits_for": [
-    "council-3-read"
+    "search-lab-read"
    ]
   },
   {
@@ -285,7 +281,7 @@
    "where": "docs/research/README.md, Decision speed",
    "state": "waiting",
    "waits_for": [
-    "council-3-read"
+    "search-lab-read"
    ]
   },
   {
@@ -348,10 +344,9 @@
    "what": "The owner's word: may copies of real people sit in the exam as a fourth weak kind?",
    "figure": "the council's next version wins 7.7 ± 1.4 more than today's bot over five weak kinds, most of it where the exam doesn't look; as the exam stands it can't pass",
    "where": "docs/research/runs/council/next_version/PLAN.md, lines 11 to 12; EXAM_KINDS_2.md",
-   "state": "waiting",
-   "waits_for": [
-    "two-files-read"
-   ]
+   "state": "dropped",
+   "waits_for": [],
+   "why": "It would not change the answer today: the council's next version is 7.0 ± 2.2 behind at the amateurs, so the exam refuses it with or without a fourth kind"
   },
   {
    "name": "search-quality-real-file",
@@ -392,11 +387,11 @@
    "name": "several-practised-files",
    "worth": "big",
    "what": "Several practised files, the right one chosen during play",
-   "figure": "one practised file wins 27 more at kinds it never met; four such files nearly doubled a two-player bot's win rate (published)",
+   "figure": "one practised file inside the council was worth 3.4 ± 1.2 at the same safety, so a choice among several has to win much more than that; four such files nearly doubled a two-player bot's win rate (published)",
    "where": "docs/research/runs/audit_2026_12_23/APPENDIX.md, line 463",
    "state": "waiting",
    "waits_for": [
-    "two-files-read"
+    "search-lab-read"
    ]
   },
   {
@@ -461,7 +456,7 @@
    "where": "docs/research/runs/council/HANDOVER.md, line 16",
    "state": "waiting",
    "waits_for": [
-    "two-files-read"
+    "search-lab-read"
    ]
   },
   {
@@ -472,7 +467,7 @@
    "where": "docs/research/runs/council/room_safety/README.md, line 66; ACCOUNT.md",
    "state": "waiting",
    "waits_for": [
-    "two-files-read"
+    "search-lab-read"
    ]
   },
   {
