@@ -51,6 +51,11 @@
 //! iterations a second, the situations visited, the memory their numbers take and the memory
 //! of the whole process; stages are then written as the run passes them, with no save first.
 //!
+//! `"goes_on_from": {"iterations": N, "compact_scale": S, "linear": [I, U]}` trains on from
+//! another run's checkpoint of N iterations, copied into the folder: only the regrets' unit and
+//! the discounts may differ in the new spec (`Trainer::open_from`). Without such a checkpoint
+//! there it is an error, never a start from nothing.
+//!
 //! **Every hand at once** (`"every_hand": true` in a table spec's `training`, with
 //! `"dense": {}`; `cfr::hands`): each traversal updates every hand the trained player could
 //! hold instead of the one it was dealt. `train`, the cloud trainer, `export` and `bench` take
@@ -129,8 +134,8 @@ use abstract_game::{
 };
 use blueprint::{
     build_game, export_streamed, gate, lbr_match, menu, peak_resident_bytes, table_menus,
-    with_limp, Blueprint, Buckets, Deals, FileGame, LimpRule, Load, RegretSummary, RunSpec, ShareRule, SmallBets,
-    Spec, StrategyFile, StreamedExport, TableSpec, TablesInfo, Trainer, Watch, MAX_TABLE_DECISIONS,
+    with_limp, Blueprint, Buckets, Deals, FileGame, GoesOnFrom, LimpRule, Load, RegretSummary,
+    RunSpec, ShareRule, SmallBets, Spec, StrategyFile, StreamedExport, TableSpec, TablesInfo, Trainer, Watch, MAX_TABLE_DECISIONS,
 };
 use cfr::{signal, Game, Mccfr, Solver, Stop};
 use lbr::{AlwaysCall, LbrConfig, MatchConfig, Strategy, UniformRandom};
@@ -1081,6 +1086,10 @@ struct CloudConfig<S> {
     sharing: Option<SharingSettings>,
     #[serde(default)]
     written_first: bool,
+    /// The checkpoint in the folder is another run's, which goes on here with this spec's
+    /// `compact_scale` and `linear` (`Trainer::open_from`).
+    #[serde(default)]
+    goes_on_from: Option<GoesOnFrom>,
 }
 
 #[derive(serde::Deserialize, Clone, Copy)]
@@ -1348,7 +1357,10 @@ fn cloud_with<S: RunSpec + 'static>(
     if (config.sharing.is_some() || config.written_first) && !every_hand {
         return Err("--config: sharing and written_first are for an every-hand run".into());
     }
-    let mut run = Trainer::open(config.spec, &dir).map_err(|e| e.to_string())?;
+    let buckets = Buckets::load(config.spec.abstraction()).map_err(|e| e.to_string())?;
+    let from = config.goes_on_from.as_ref();
+    let mut run = Trainer::open_from(config.spec, &dir, Arc::new(buckets), from)
+        .map_err(|e| e.to_string())?;
     if let Some(s) = config.sharing {
         run.solver.set_sharing(cfr::Sharing {
             patient: s.patient,
@@ -1380,6 +1392,9 @@ fn cloud_with<S: RunSpec + 'static>(
     }
     if let Some(written) = written {
         event["written_first"] = written;
+    }
+    if let Some(from) = &config.goes_on_from {
+        event["goes_on_from"] = json!(from);
     }
     // Shared storage only (the progress lines' information sets are then the groups'), so
     // the line is as before without it.

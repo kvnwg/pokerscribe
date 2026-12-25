@@ -803,6 +803,81 @@ fn the_cloud_trainer_and_the_commands_take_it() {
     );
 }
 
+/// A run goes on from another's last checkpoint, in another unit and with other discounts, as
+/// the cloud trainer: only from the one it names, whole after a stop, and not under the old name.
+#[test]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn a_run_goes_on_from_another_ones_checkpoint() {
+    use serde_json::{json, Value};
+    use std::process::{Command, Output};
+
+    let Some(tables) = built() else { return };
+    let base = Scratch::new("going-on");
+    let train = |dir: &str, spec: &TableSpec, until: u64, more: Value| -> Output {
+        let (config, dir) = (base.path("config.json"), base.path(dir));
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut c = json!({"spec": spec, "until": until, "strategies": {"at": [1_000]},
+                           "stage_prefix": dir.file_name().unwrap().to_str().unwrap()});
+        for (k, v) in more.as_object().unwrap() {
+            c[k] = v.clone();
+        }
+        std::fs::write(&config, c.to_string()).unwrap();
+        let mut c = Command::new(env!("CARGO_BIN_EXE_blueprint"));
+        c.arg("--config").arg(&config).arg("--checkpoint-dir").arg(&dir).output().unwrap()
+    };
+    let lines = |out: &Output| -> Vec<Value> {
+        assert!(out.status.success(), "{out:?}");
+        let text = String::from_utf8_lossy(&out.stdout).into_owned();
+        text.lines().map(|l| serde_json::from_str(l).unwrap()).collect()
+    };
+    let refused = |out: Output, why: &str| {
+        let err = String::from_utf8_lossy(&out.stderr).into_owned();
+        assert!(!out.status.success() && err.contains(why), "{err}");
+    };
+    let hand_over = |to: &str| {
+        std::fs::create_dir_all(base.path(to)).unwrap();
+        std::fs::copy(base.path("old/checkpoint.ckpt"), base.path(to).join("checkpoint.ckpt")).unwrap();
+    };
+
+    let old = spec(&tables);
+    let linear = old.training.linear;
+    lines(&train("old", &old, 4_000, json!({})));
+    let mut new = old.clone();
+    new.training.compact_scale = Some(25.0);
+    new.training.linear = Some([500, 6_000]);
+    let from = json!({"goes_on_from": {"iterations": 4_000, "compact_scale": 100.0, "linear": linear}});
+
+    refused(train("new", &new, 8_000, from.clone()), "is not there");
+    hand_over("new");
+    refused(train("new", &new, 8_000, json!({})), "not the spec's settings");
+    let mut wrong = from.clone();
+    wrong["goes_on_from"]["iterations"] = json!(3_999);
+    refused(train("new", &new, 8_000, wrong), "not the one to go on from");
+    let mut other = new.clone();
+    other.training.seed += 1;
+    std::fs::remove_file(base.path("new/spec.json")).unwrap();
+    refused(train("new", &other, 8_000, from.clone()), "not the one to go on from");
+    std::fs::remove_file(base.path("new/spec.json")).unwrap();
+    refused(train("old", &new, 8_000, from.clone()), "holds another run");
+
+    // In one go, and with a stop in the middle: the same file.
+    let first = lines(&train("new", &new, 8_000, from.clone()));
+    assert_eq!((&first[0]["event"], &first[0]["iterations"]), (&json!("resumed"), &json!(4_000)));
+    assert_eq!(first[0]["goes_on_from"], from["goes_on_from"]);
+    hand_over("half");
+    lines(&train("half", &new, 6_000, from.clone()));
+    let rest = lines(&train("half", &new, 8_000, from.clone()));
+    assert_eq!(rest[0]["iterations"], 6_000);
+    let last = |lines: &[Value]| {
+        let stages = lines.iter().filter(|l| l["event"] == "stage");
+        stages.last().unwrap()["fingerprint"].clone()
+    };
+    assert_eq!(last(&first), last(&rest));
+    // The room above is four times as large, and nothing was cut off.
+    let stage = first.iter().rfind(|l| l["event"] == "stage").unwrap();
+    assert_eq!(stage["regrets"]["ceiling"], i32::MAX as f64 / 25.0);
+}
+
 /// The ways of `cfr::Sharing` and memory written first, on built tables: the cloud trainer takes
 /// them, stops on SIGTERM and goes on, also without them, and its files come as before; a run
 /// that isn't every-hand refuses them. `speeds` times the ways and finds every update again.

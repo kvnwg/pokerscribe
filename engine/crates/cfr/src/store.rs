@@ -915,6 +915,38 @@ impl Regrets {
         }
     }
 
+    /// Keeps the regrets in another unit from now on: `scale` units each, `floor` as in
+    /// [`Regrets::new`]. Each is rounded to the nearest new unit and stops at the same ends as
+    /// ever. Integers only, with the solver to itself, as [`Regrets::scale_all`].
+    pub fn change_scale(&mut self, used: usize, to: f64, regret_floor: Option<f64>, threads: usize) {
+        let Regrets::I32 { cells, scale, .. } = self else {
+            panic!("regrets kept as floats have no scale");
+        };
+        let Regrets::I32 { floor, .. } =
+            Regrets::new(RegretStorage::I32 { scale: to }, regret_floor)
+        else {
+            unreachable!()
+        };
+        let factor = to / *scale;
+        cells.for_each_mut_on(used, threads, |segment| {
+            for c in segment {
+                let x = c.get_mut();
+                if *x != 0 {
+                    // `as i32` stops at the largest number.
+                    *x = ((*x as f64 * factor).round() as i32).max(floor);
+                }
+            }
+        });
+        *self = match std::mem::replace(self, Regrets::new(RegretStorage::F64, None)) {
+            Regrets::I32 { cells, .. } => Regrets::I32 {
+                cells,
+                scale: to,
+                floor,
+            },
+            other => other,
+        };
+    }
+
     /// Every slot below `used` as bytes, in order (8 a slot as floats, 4 as
     /// integers): what a checkpoint stores.
     pub fn dump(&self, used: usize, write: impl FnMut(&[u8]) -> io::Result<()>) -> io::Result<()> {
@@ -1119,6 +1151,32 @@ mod tests {
         assert_eq!(no_floor.get(0), i32::MIN as f64);
         no_floor.add(0, -1.0);
         assert_eq!(no_floor.get(0), i32::MIN as f64);
+    }
+
+    #[test]
+    fn regrets_change_their_unit_and_keep_their_value() {
+        let floor = Some(-3.1e6);
+        let mut r = Regrets::new(RegretStorage::I32 { scale: 100.0 }, floor);
+        r.ensure(0);
+        let values = [0.0, 0.01, 0.02, -0.02, 1.23, -5e6, 2e7, 1e9];
+        for (slot, x) in values.into_iter().enumerate() {
+            r.add(slot, x);
+        }
+        r.change_scale(8, 25.0, floor, 2);
+        // A quarter of a unit is nothing, half a unit is one, and what had stopped stays there.
+        let top = (i32::MAX as f64 / 4.0).round() / 25.0;
+        let now: Vec<f64> = (0..8).map(|slot| r.get(slot)).collect();
+        assert_eq!(now, [0.0, 0.0, 0.04, -0.04, 1.24, -3.1e6, 2e7, top]);
+        // There is room above now, the floor holds, and updates come in the new unit.
+        r.add(7, 1e9);
+        assert_eq!(r.get(7), i32::MAX as f64 / 25.0);
+        r.add(5, -1.0);
+        assert_eq!(r.get(5), -3.1e6);
+        r.add(0, 0.05);
+        assert_eq!(r.get(0), 0.04);
+        // And back: what no longer fits stops at the largest number.
+        r.change_scale(8, 100.0, floor, 1);
+        assert_eq!((r.get(4), r.get(7)), (1.24, i32::MAX as f64 / 100.0));
     }
 
     #[test]

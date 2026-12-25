@@ -270,6 +270,73 @@ fn a_resumed_run_is_the_unbroken_one() {
     }
 }
 
+/// Every number of a run by its situation: the regrets and the strategy sums.
+fn numbers<G: cfr::Game + Sync>(s: &Mccfr<G>) -> Vec<(u64, Vec<f64>, Vec<f64>)> {
+    let mut all = Vec::new();
+    (0..s.set_parts()).for_each(|part| {
+        s.for_each_set_in(part, |key, regrets, sums| all.push((key, regrets.to_vec(), sums.to_vec())))
+    });
+    all.sort_by_key(|x| x.0);
+    all
+}
+
+/// A training that goes on past its plan needs room above: a quarter of the units a chip.
+#[test]
+fn a_run_goes_on_in_another_unit() {
+    let dir = TempDir::new("every-hand-unit");
+    let path = dir.file("run.ckpt");
+    let resume = || {
+        let game = Toy::new(Leduc::new(2));
+        let layout = game.layout();
+        Mccfr::resume_every_hand(game, layout, &path).unwrap()
+    };
+    let cfg = real(6).hands_per_deal(2);
+    let mut first = solver(Leduc::new(2), cfg);
+    first.run(20_000);
+    first.save(&path).unwrap();
+    let mut on = resume();
+    on.go_on_with(250.0, cfg.linear);
+    assert_eq!(*on.config(), MccfrConfig { storage: cfg.compact(250.0).storage, ..cfg });
+    let (before, after) = (numbers(&first), numbers(&on));
+    assert_eq!(before.len(), after.len());
+    for ((key, r, sums), (key2, r2, sums2)) in before.iter().zip(&after) {
+        assert_eq!((key, sums), (key2, sums2));
+        assert!(r.iter().zip(r2).all(|(a, b)| (a - b).abs() <= 0.5 / 250.0 + 1e-9), "{r:?} {r2:?}");
+    }
+    // It trains on from there, its checkpoints hold the new unit, and it learns as well as before.
+    on.run(3_000);
+    on.save(&path).unwrap();
+    let mut rest = resume();
+    assert_eq!(rest.config(), on.config());
+    on.run(37_000);
+    rest.run(37_000);
+    assert_eq!(run_state(&rest), run_state(&on));
+    first.run(40_000);
+    let [old, new] = [&first, &on].map(|s| nash_conv(s.game(), &s.average_policy()));
+    assert!((old - new).abs() < 0.03, "{old} in the old unit, {new} in the new one");
+}
+
+/// Discounts that start again count what was learned before as if they had never stopped.
+#[test]
+fn discounts_start_again_where_the_run_stands() {
+    let mass = |s: &Mccfr<Toy<Leduc>>| -> f64 { numbers(s).iter().flat_map(|x| &x.2).sum() };
+    let cfg = MccfrConfig { linear: None, ..real(3) };
+    let mut plain = solver(Leduc::new(2), cfg);
+    let mut again = solver(Leduc::new(2), cfg);
+    plain.run(7_000);
+    again.run(7_000);
+    again.go_on_with(1_000.0, real(3).linear(1_000, 9_000).linear);
+    assert_eq!(run_state(&plain), run_state(&again), "nothing changes at once");
+    let at = mass(&plain);
+    again.run(1_000);
+    plain.run(1_000);
+    // Both ran the same rounds, and the first discount comes after them: 8/9.
+    assert!((mass(&again) / mass(&plain) - 8.0 / 9.0).abs() < 1e-9 && mass(&plain) > at);
+    let left = mass(&again);
+    again.run(1);
+    assert!(mass(&again) > left, "no second discount before round 9,000");
+}
+
 #[test]
 fn the_two_traversals_refuse_each_other_s_checkpoints() {
     let dir = TempDir::new("every-hand-mixed");

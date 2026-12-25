@@ -525,6 +525,53 @@ pub fn open_groups(dir: &Path, groups: Option<&GroupsInfo>) -> io::Result<()> {
     }
 }
 
+/// Where the run ended that a new one goes on from ([`Trainer::open_from`]), with the two
+/// settings that may change there. Everything else must be the same.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GoesOnFrom {
+    pub iterations: u64,
+    /// As [`Training::compact_scale`] and [`Training::linear`].
+    pub compact_scale: f64,
+    pub linear: Option<[u64; 2]>,
+}
+
+/// Checks a checkpoint's settings against the spec's, which say how the run goes on: the same
+/// but for the thread count, or those of `from` and then changed to the spec's.
+fn settle<G: cfr::Game + Sync>(
+    solver: &mut Mccfr<G>,
+    training: &Training,
+    from: Option<&GoesOnFrom>,
+) -> io::Result<()> {
+    let same = |training: &Training, has: &cfr::MccfrConfig| {
+        training.mccfr_config().threads(has.threads) == *has
+    };
+    if same(training, solver.config()) {
+        return Ok(());
+    }
+    let has = format!(
+        "the checkpoint is of {} iterations with {:?}",
+        solver.iterations(),
+        solver.config()
+    );
+    let Some(from) = from else {
+        return Err(bad(format!("{has}, not the spec's settings")));
+    };
+    let before = Training {
+        compact_scale: Some(from.compact_scale),
+        linear: from.linear,
+        ..training.clone()
+    };
+    if !same(&before, solver.config()) || solver.iterations() != from.iterations {
+        return Err(bad(format!("{has}, not the one to go on from: {from:?}")));
+    }
+    let Some(scale) = training.compact_scale else {
+        return Err(bad("a run goes on with whole-number regrets".into()));
+    };
+    solver.go_on_with(scale, training.mccfr_config().linear);
+    Ok(())
+}
+
 impl<S: RunSpec> Trainer<S> {
     pub fn checkpoint_path(dir: &Path) -> PathBuf {
         checkpoint_in(dir)
@@ -539,6 +586,19 @@ impl<S: RunSpec> Trainer<S> {
 
     /// As [`Trainer::open`] with tables already loaded.
     pub fn open_with(spec: S, dir: &Path, buckets: Arc<Buckets>) -> io::Result<Trainer<S>> {
+        Trainer::open_from(spec, dir, buckets, None)
+    }
+
+    /// As [`Trainer::open_with`]. With `from`, `dir` holds the checkpoint of a run that ended as
+    /// it says, and that run goes on under `spec`: the checkpoint's regrets are put into the
+    /// new unit, and the new discounts count from there. Once a checkpoint of the new run is
+    /// there, that one is resumed. No other checkpoint is taken, and none is no start from nothing.
+    pub fn open_from(
+        spec: S,
+        dir: &Path,
+        buckets: Arc<Buckets>,
+        from: Option<&GoesOnFrom>,
+    ) -> io::Result<Trainer<S>> {
         fs::create_dir_all(dir)?;
         check_saved_spec(&spec, dir)?;
         spec.training().check(S::TABLE).map_err(bad)?;
@@ -552,7 +612,16 @@ impl<S: RunSpec> Trainer<S> {
         // Only a checkpoint that isn't there starts the run: one that can't be looked at is an
         // error, never a run started over it.
         let saved = path.try_exists()?.then_some(path.as_path());
+        if from.is_some() && saved.is_none() {
+            return Err(bad(format!(
+                "the run goes on from a checkpoint, and {} is not there",
+                path.display()
+            )));
+        }
         let mut solver = spec.solver(game, saved)?;
+        if saved.is_some() {
+            settle(&mut solver, spec.training(), from)?;
+        }
         let threads = spec.training().threads;
         if solver.config().threads != threads {
             solver.set_threads(threads);
