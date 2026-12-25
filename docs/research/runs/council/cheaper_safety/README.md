@@ -121,9 +121,9 @@ sitting out, on the lab file:
 is F, and F is V2. **The one who gains by G is an attacker who sits with one of ours among weak players: they pay for him.** That is why X isn't chosen for the weak tables, but by this:
 
 > X is the smallest of 0, 0.25, 0.5 and 0.75 with which such an attacker's upper bound isn't above today's bot's at five councils (+12.5 bb/100 by this study's payers). The strike comes from `among` (one of ours,
-> four weak players, `trap6`), four kinds together. If none of them does it, G isn't played.
+> four weak players, `trap6`), four kinds together, 32 tables a kind: the mean of what it really wins more on the same cards and what the raw bills say (`read.py own`). If none of them does it, G isn't played.
 
-**The rule.** 80 sessions of 300 hands at each of the five kinds, cards 1,318,861 to 1,318,865, the same for all three. Read once. **G passes (F, if there is no G) if it is ahead of V2 by 2.5 errors in the plain mean of the five kinds and
+**The rule.** 80 sessions of 300 hands at each of the five kinds, cards 1,318,861 to 1,318,865, the same for all three, and players whom no study has met (sessions 400 to 479 of the tuning seeds). `step2.sh`. Read once. **G passes (F, if there is no G) if it is ahead of V2 by 2.5 errors in the plain mean of the five kinds and
 behind at no kind by 2.5 errors.** F against V2 is told beside it and decides nothing if there is a G.
 
 **Before that:** every old name plays the same hands (the council's whole test set, and a run of old names before and after the change). **At five councils:** the planner's attacker plays live councils of all three kinds on the same cards

@@ -8,6 +8,7 @@
     python read.py pots FOLDER NAME [PART ...]    two tickets a hand: a cheaper one for pots with two or more players in
     python read.py pair FOLDER NAME     two attackers together at four councils: what one ticket (a player at a council) is worth, with one player in and with more
     python read.py among FOLDER NAME    one attacker with one council and four weak players: the same, by kind
+    python read.py own FOLDER NAME PRICE CREDIT    which part of the price a player has to pay alone so that this attacker's bound isn't above today's bot's (the choice of X in README.md)
     python read.py two FOLDER NAME      two councils among weak players: how often one is sure that the other is none
     python read.py acting FOLDER NAME    a price only where the council could act, or only for changed moves
     python read.py flat FOLDER NAME [CREDIT ...]    the flat price in all its forms at equal safety, and what each leaves at the weak tables
@@ -109,7 +110,25 @@ def among(folder, name):
         for all_, x in zip(whole, tickets_worth(f"{name} {who} among {kind}", rows, 1)):
             all_.extend(x)
     if whole[0]:
-        print(f"{'all together':28} really {show(whole[0], 3)}, bills {show(whole[1], 3)}, both together {show((np.array(whole[0]) + np.array(whole[1])) / 2, 3)}")
+        both = (np.array(whole[0]) + np.array(whole[1])) / 2
+        print(f"{'all together':28} really {show(whole[0], 3)}, bills {show(whole[1], 3)}, the mean of the two {show(both, 3)}")
+        return both
+
+
+def own(folder, name, price, credit):
+    """X of the plan: the upper bound of an attacker who sits with one of ours among weak players, if the table pays whatever X leaves open."""
+    worth = among(folder, name)
+    strike, error = worth.mean(), worth.std(ddof=1) / len(worth) ** 0.5
+    payers, price, credit = booked(Path(folder, "payers")), float(price), float(credit)
+    bar = bars(payers)["as safe as V0 at 0.06"]
+    print(f"the strike {strike:+.3f} ± {error:.3f}; the bar {bar:+.1f}; {name} at {price} and credit {credit:g} at five councils: " + "{:+.1f} ({:+.1f})".format(*flat_bound(payers, price, credit, 0.0, *STRIKE[name])[:2]))
+    fits = []
+    for part in (0.0, 0.25, 0.5, 0.75, 1.0):
+        # one council, not five: a fifth of the price that `share` multiplies by five
+        middle, high, open_, who = flat_bound(payers, max(part, 1e-9) * price / 5, credit, 0.0, strike, error)
+        fits += [part] if high <= bar else []
+        print(f"  own {part:4}: middle {middle:+5.1f}, upper bound {high:+5.1f}, open {open_:.0%} of the hands ({who})" + ("" if high <= bar else "   too much"))
+    print(f"X = {fits[0]}" if fits and fits[0] < 1 else "no X: G isn't played")
 
 
 def two(folder, name):
@@ -584,4 +603,4 @@ def bills(folder, name):
 
 if __name__ == "__main__":
     what, rest = sys.argv[1], sys.argv[2:]
-    {"strikes": strikes, "idle": idle, "flat": flat, "spots": spots, "bills": bills, "acting": acting, "pots": pots, "pair": pair, "among": among, "two": two}[what](*rest)
+    {"strikes": strikes, "idle": idle, "flat": flat, "spots": spots, "bills": bills, "acting": acting, "pots": pots, "pair": pair, "among": among, "two": two, "own": own}[what](*rest)
