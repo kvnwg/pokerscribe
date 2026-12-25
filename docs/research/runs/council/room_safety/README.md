@@ -7,11 +7,25 @@
 | Today's safer council | +0.02 ± 0.07 | **+0.29 ± 0.08** |
 | The new one, "the average" | **+0.48 ± 0.12** | **+0.92 ± 0.13** |
 
-**Today's council, all 16 sessions: no, a strike doesn't pay for itself, but only just.** An open hand costs a faker 0.30 big blinds and brings +0.298 ± 0.066 with `trap6`, +0.106 ± 0.051 with `fcpa6` (`reading-today16.txt`).
+**Today's council stays within its bar, also against `trap6` and also on the outside bot's file.** The best trick is worth about +2 bb/100 over a session, and +5 is allowed.
 
-- **The best trick found so far is worth +1.7 ± 0.5 bb/100 over a session, and +5 is allowed.** Somebody calls at most one big blind for 5 hands and then strikes until the credit is used up. That is the earlier test's arithmetic with `trap6`'s figure (+0.8 ± 0.5 with `fcpa6`'s). Even at 0.43 a hand, two errors more, it would be +2.6.
-- **Still open:** somebody who pays for more open hands by calling everything. That is counted next.
-- **This is our own bigger tree's file.** On the outside bot's file `trap6` hasn't played yet. It will, because that version carries today's council.
+**The answer for the outside bot's file comes from the session on `claude/trap-on-b-1`** (`../../outside_bot/council_on_b/trap/`), which plays 100 sessions there. The manager gave it that job at 04:45 UTC. I saw the message at 05:59, when my 16 sessions had played and been read. So they stay here as a first look, and nothing is decided by them. **One thing that reading needs from here:** "a strike brings more than its
+price" doesn't yet mean "it can be milked". The accounts book less than acting weak costs, so the trick over a whole session has to be counted.
+
+| Today's safer council, 16 sessions | Our bigger tree's file | The outside bot's file |
+| --- | --- | --- |
+| `trap6` wins from five open councils, big blinds a hand | +0.298 ± 0.066 | **+0.347 ± 0.049** |
+| `fcpa6` | +0.106 ± 0.051 | +0.193 ± 0.066 |
+| Does a strike bring more than its price of 0.30? | No, but only just | **Yes, by a little** |
+| The best trick over a session: calls at most one big blind for 5 hands, strikes until the credit is gone | +1.7 ± 0.5 | **+2.2 ± 0.4** |
+| Calls everything for 5 hands to buy more open ones | (follows with "A safe version") | -4.2 ± 3.1 |
+| Calls everything for 10 hands | (follows) | -8.8 ± 5.7 |
+
+- **Why a strike can bring more than its price and the trick still doesn't pay:** the accounts book far less than acting weak costs. Who calls everything for 10 hands loses 92 ± 7 big blinds to five open councils, and buys 187 hands that bring 65.
+- **Without a bar:** who leaves when the credit is gone and comes back under a new name wins +5.8 ± 1.0 bb/100 from one council alone, +25 ± 4 from five (the outside bot's file, `trap6`). With `fcpa6` it was +2.6 ± 1.5 and +10.7 ± 6.0. So names that change stay the weak spot, and more so than we thought.
+- **A higher price would leave more room:** 0.09 instead of 0.06. What that costs at weak tables is measured below.
+- **Not counted here:** a live faker with `trap6`, and attackers who plan ahead.
+- Readings: `reading-today16.txt`, `reading-on-b16.txt`, `reading-caller-b.txt`. An earlier sum here said +8.7 ± 4.0 for the caller (`reading-paper-b-gifts.txt`). It was wrong: it took what calling costs among five plain files, 54 big blinds instead of 92.
 
 **Next: what a safe version costs at weak tables.** The plan for it is below, "A safe version".
 
@@ -77,6 +91,7 @@ more sessions play and the plain figure decides. Beside it the best trick on pap
 
 1. **Strikes** against the last three: step 1's eight sessions and deals, both attackers. The manager suggested splitting the loss by kind of move. Playing the banned councils says the same directly, and it also counts what a ban changes in the other moves.
 2. **The best trick on paper,** for every version with a price: 200 sessions show what acting weak truly costs, 60 what the accounts hold after 3, 5, 10 and 20 hands. Six ways: limping, calling at most 1 or 3 big blinds, limping and giving up, never folding (from the start, or only after the flop).
+**Who calls everything** is counted by their chips among five councils instead (400 sessions, 3, 5 and 10 hands of calling), and by strikes at eight councils that met such a caller for 10 hands, both attackers. Added at 06:05 UTC, before its first hand: calling costs far more among open councils than among plain files.
 **A price is safe if the upper 95% bound of the best trick is below +5 bb/100 over a session.** The bar before was the plain figure. This one is stricter, because no live faker plays here.
 3. **Weak tables:** all versions on the same cards, 80 sessions of 300 hands at each of four kinds. At the first three without the kind of model that knows the players' maker, as in the room's confirming run. The fourth is the blind kind (`gut`), with all models. Read once, when all have played.
 
@@ -106,5 +121,5 @@ strike and its plain file from `../../trainer_hands/council_tricks/` came out th
 
 ## Seeds (`docs/research/seeds.json`, "council-room-safety", 1,317,941 to 1,317,980)
 
-Acting weak 1,317,941; the strikes' deals 1,317,942; the live fakers 1,317,943; among strong strangers 1,317,944 to 1,317,946; weak tables 1,317,951 to 1,317,954 with the players 1,316,697 (1,316,696 for practice) of the exam's tuning range;
+Acting weak 1,317,941, who calls everything 1,317,947; the strikes' deals 1,317,942; the live fakers 1,317,943; among strong strangers 1,317,944 to 1,317,946; weak tables 1,317,951 to 1,317,954 with the players 1,316,697 (1,316,696 for practice) of the exam's tuning range;
 practice and speed, never counted, 1,317,980. The rest is held.
