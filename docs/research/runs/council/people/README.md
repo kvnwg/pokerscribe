@@ -9,7 +9,7 @@ The plan, its rules and its seeds were written first: `PLAN.md`. $0, offline. No
 
 - **Not shown is not the same as shown to be nothing.** The true gain of the average of five may lie anywhere from -4 to +9 bb/100 (95%). To find a gain of 4 or 6 with this rule would take about 570 or 250 sessions instead of 80.
 - **The voice of a half looks better (+9.2 ± 4.2), but it doesn't pass either.** It is 6.5 ± 3.9 ahead of the plain average of five, and rule 3 asked for 2.5 errors. It is also the best of several, so its figure is a little too good. Whoever wants to know has to ask on fresh cards.
-- **A better idea of these players brings little.** The lent people know the site itself, and even they bring no more than ours. So for the council as it decides today, the gap at real people isn't mainly about the kinds of model. That is less than the room's study had led us to expect.
+- **A better idea of these players brings little.** The lent people know the site itself, and even they bring no more than ours. So for the council as it decides today, the gap at real people isn't mainly about the kinds of model. That is less than the room's study had led us to expect. More played-out hands don't close it either (below).
 - **The usual caution costs nothing here:** the average of four wins +34.1 with it and +33.0 without. **The price costs about a third:** +22.0 at 0.24.
 - **P is slower:** about 63 thousandths of a second for a move instead of 39, on a busy machine.
 
@@ -52,7 +52,22 @@ bb/100 more than the plain file. **Priced** means that both moves, ours and the 
 **Two things to be careful with:**
 
 1. **P alone had a quarter of the deals.** Every kind gets a full set of deals of its own, so the average of four plays out four times as many hands for a decision. That makes "alone" look worse than its knowledge. I saw this after the figures, so it doesn't change the answer. 
-2. **The truth wins less than the best mixture.** That can't be about knowledge. No mix-up was found: the five that the truth knows are the five who sit there, and the players' copies repeated all 1.97 million moves. Few deals are the likeliest reason. A run on fresh sessions tests it, for the truth and for the average of four (`PLAN.md`, section 2, "Changed at 10:25 UTC").
+2. **The truth wins less than the best mixture.** That can't be about knowledge. No mix-up was found: the five that the truth knows are the five who sit there, and the players' copies repeated all 1.97 million moves. Few deals were the likeliest reason, and a run on fresh sessions fits that, without proving it (next section).
+
+## Does the council need more played-out hands?
+
+**Read once on 25 December 2026, 11:19 UTC. With the usual caution, no: four times as many hands change nothing (-1.5 ± 3.7).** So more hands aren't a proposal for the next version. Without caution they help the average of four a lot. The folk's tuning people, 80 fresh sessions of 300 hands (80 to 159), priced, the error by session.
+
+| | The usual number | 4 times as many | The difference |
+| --- | --- | --- | --- |
+| The truth, without caution | +48.1 ± 7.8 | +59.1 ± 6.5 | +11.0 ± 7.5 (1.5 errors): not shown |
+| The average of four, without caution | +16.7 ± 8.3 | +41.3 ± 7.1 | **+24.5 ± 8.0 (3.1)** |
+| **The average of four, with caution, price 0.06** | +32.9 ± 5.4 | +31.4 ± 4.9 | **-1.5 ± 3.7 (-0.4)** |
+
+- **What perfect knowledge is worth here:** the truth with 4 times the hands, which is as many in all as the average of four has, wins **42.4 ± 9.1 more** than that average (4.7 errors), both without caution.
+- **The caution does the work of many hands.** It leaves a move alone when the lead is within the luck of the few hands played out. Without it, 55 of 100 moves are changed, with it 16. Many of the 55 are luck.
+- **The odd figure above,** that the truth won less than a mixture, fits this. Few hands cost those who decide without caution (shown for the average, not for the truth), and the +82.0 of the best mixture was the highest of eight figures. Here the truth is ahead of every average that played, but the mixtures with single people didn't play.
+- **What is left to win** (looked at afterwards, so it decides nothing): the truth is still 26.2 ± 5.7 ahead of the average of four with caution. Neither single people (+2.6 ± 3.2, or +6.3 ± 3.6 for the right maker) nor more hands close that gap. What the truth has and nobody else has is **who** sits there. So the next thing to try is a faster and better reading of the five at the table.
 
 ## The program for the next version's step 2
 
