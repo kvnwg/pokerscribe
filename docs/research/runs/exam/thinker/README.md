@@ -66,7 +66,7 @@ Rules:
 4. The figure is the way "all hands averaged". Beside `search` stands "own hand averaged": it needs no look into the others' heads, and on the exam's judging seeds nobody may open the weak players' books. It decides nothing here.
 5. Each run is read once, at the size written here. A run that the clock stops is read as far as it came, by table number, and the page says so. How long a hand takes doesn't depend on who wins, so this doesn't lean to one side.
 6. `both` minus `council` is reported, no bar hangs on it. It shows whether the question for our real best bot (does search add something on top of the council?) can be asked this way.
-7. A repeat on fresh deals: the first tables of `search` are played a second time under other seeds.
+7. A repeat on fresh deals: the first tables of `search` are played a second time under other seeds, **and on another training of the lab file** (decided on 25 December, 23:40 UTC, before the first counted hand, so that other machines can play them at the same time). So the repeat also asks whether the reading hangs on one lab file. The two aren't added together.
 
 | Seed | Table | Bots | Hands a number | Numbers | Pairs of play-outs |
 | --- | --- | --- | --- | --- | --- |
@@ -83,7 +83,16 @@ Rules:
 | 1,318,987 | `amateur`, `formula`, `learned`, each, if the night is long enough | `council`, and `both`: the same council with `search` wherever it would play as the file | 300 | 40 | 300 |
 | 1,318,984 to 1,318,986 | As 974 to 976, the repeat | `search` | the same | the same | 1,000 |
 
-`trial.sh` plays them, the most telling first, and `read.py` reads them.
+`trial.sh` plays them, and `read.py` reads them. The main machine plays 970 to 976 and 978. The rest can go to helpers, each with `PART=N bash helper.sh`:
+
+| Part | Rows | Needs |
+| --- | --- | --- |
+| 1 | `strangers-2`, `copies-2` | B and S of its own |
+| 2 | `formula-2`, `amateur-2`, `learned-2` | B of its own |
+| 3 | `lone`, `wide-t` | B and S of its own |
+| 4 | `both` at the three weak tables | B of its own |
+
+A part that nobody takes is played on the main machine afterwards.
 
 ## Seeds
 
@@ -96,6 +105,7 @@ The block 1,318,961 to 1,319,000, "exam-thinker" in `../../../seeds.json`. Weak 
 | 1,318,965 | B's leaf tables |
 | 1,318,966 to 1,318,969 | Practice and the tests. Never counted |
 | 1,318,970 to 1,318,979, 1,318,984 to 1,318,987 | The trial, by the table above |
+| 1,318,988 to 1,318,999 | The helpers' own lab files, three for each part: B, its leaf tables, S (`helper.sh`) |
 | The rest | Held |
 
 ## The lab files
