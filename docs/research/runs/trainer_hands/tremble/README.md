@@ -96,7 +96,8 @@ Files of equal time, minus the file without a trembling hand, bb/100, ± the err
 | Plain, e = 0.02 | -1.34 ± 0.04 | -3.65 ± 0.09 | +9.95 ± 0.37 | +8.19 ± 1.34 | No: strangers, fcpa6 |
 
 - **The gain grows in step with e, the price among strong players much faster.** At the weak tables: +2.9, +5.2, +10.0 for 0.005, 0.01 and 0.02. Alone among strangers: +0.4, +0.1, -1.3, then -20.8 at 0.05. That is what one expects of a small step away from the game itself. So a small tremble is nearly free there, a large one is ruin.
-- **Part of the lead among strangers is speed.** In the same 12 minutes the small trembles made 10% to 16% more rounds than the file without. Why isn't known: a tremble shouldn't make rounds that much faster, so it is probably the machine, which was busy with other work at the start. The reading trains with nothing beside it, and also compares at equal rounds.
+- **Most of the lead among strangers was speed (measured at 11:45 UTC).** The pilot's file without a trembling hand was trained while my machine did other work: 10.0 million rounds in 12 minutes, where the reading's first one, with nothing beside it, made 13.1. So in the pilot "equal time" flatters the forms that came later.
+  At equal rounds e = 0.005 is +0.08 ± 0.02 alone among strangers instead of +0.38, -0.31 ± 0.06 in the other seating, and still +2.79 ± 0.31 at the weak tables. The choice stays: it was made by the rule, and the reading's pairs have nothing beside them.
 - **fcpa6 is the open question.** All five forms, even the corrected ones that hardly change the play, are 3 to 8 above the one file without a trembling hand. So that file was probably lucky against fcpa6. If so, the price of 0.005 is small. The reading's four pairs will say; its limit is written below.
 
 ## The reading: the rule, written at 10:31 UTC, before its first figure and before the pilot has chosen
