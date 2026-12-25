@@ -62,6 +62,21 @@ Both machines have 4 processor threads and a very fast connection. A PC at home 
 - **The owner's own line** opens the table, it stays open, and it closes without an error. A second start has nothing left to do.
 - **Building again while a table is open:** the script asks to close it, waits, and goes on by itself. Windows deletes no file that is in use.
 
+## The owner's page, step by step
+
+**`docs/PLAY_OUR_BEST_BOT.md` was tried as it stands,** twice, on fresh machines without Python and Rust. The trial read the line to type from the page itself. A small bot stood in for the big one.
+
+| Step | First time | Second time |
+| --- | --- | --- |
+| Unpack the ZIP file, 0.21 GB and 14,878 files, with Windows' own program | 66 s | 57 s |
+| Python and Rust, by the two lines the script shows | 98 s | 69 s |
+| The page's line, until the table is open | 141 s | 108 s |
+| The next start, as with a double-click | 3 s | 3 s |
+
+On the disk afterwards: Rust 0.91 GB, Python 0.16, PokerScribe with its packages 0.68, the ZIP file 0.21. With the folder of the big bot, 1.13, that makes 3.1 GB.
+
+The trial isn't kept in the workflow. It is in the pull request's history, commit `3b2c3ef4`, the job `guide`.
+
 ## What had to change
 
 - **Our crates:** Windows takes no hints on how a file will be read, and has no Unix count of the time and memory a program used. Both are left out there, with `cfg`.
@@ -72,6 +87,8 @@ Both machines have 4 processor threads and a very fast connection. A PC at home 
   - The gaps in the column on the right are 2 to 4 points smaller, on every system. Windows' letters are taller, and one line lay on the advice.
 - **The hand files** end their lines the same way on every system.
 - **The table remembers the file named on the start line at once,** on every system. Before, it did so only if its window was closed properly. On Windows the script would then have made a small bot that nobody asked for.
+- **The script waits for a key only where it must.** After an error a double-clicked window would close unread. A line typed with options needs no wait: there the wait would swallow the first letter of the next line
+  that somebody pastes. Typed without options it still waits, and the guide says so.
 - **No new package,** and nothing from Microsoft to install.
 
 ## The council's hands and the code's mark
@@ -86,7 +103,8 @@ same, byte for byte. So on Linux every bot and every council plays the same hand
 ## What isn't shown
 
 - **A real PC at home,** with a person in front of it. The machine runs Windows Server. Windows 10 and 11 weren't tried.
-- **The download itself and Windows' warnings.** The machine got PokerScribe with `git`. Only the scripts were made to look as from a ZIP file: the same line ends, and Windows' mark "from the internet".
+- **Windows' warnings,** as a person sees them after a download with the browser. In the lasting check the machine gets PokerScribe with `git`. In the trial above it got the real ZIP file, with Windows' mark
+  "from the internet", but a program did the clicking.
 - **The big file.** This session has no access to the project's storage, so only the small bot's file was tried on Windows.
 - **The way of the big file to a PC.** The guide's lines were tried on Linux, in a made-up home folder, with a lab file of the same tree and a stand-in for the storage: the download, the start, the second start without the file's name, and the folder copied to a path with a space and a foreign letter. The robot's 40 hands were the same from both folders. With the real file nobody has done it.
 - **A Mac.** Nothing here ran on one.
