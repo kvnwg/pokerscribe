@@ -12490,7 +12490,7 @@ bb/100 with all-in luck removed, -7.43 ± 0.32 in plain chips. No illegal move. 
 A rented job after the third exam, planned and with its bars written before the launch. It adopts and drops nothing. **`runs/exam/after/RESULTS.md`**, bb/100:
 
 - **1,000 tables of single real people (the folk, tuning people, no rake):** `big-tree` with today's council +41.8 ± 2.2, alone +24.2 ± 2.0, R4 alone +16.6 ± 2.1, B0 +45.7 ± 2.2.
-- **Our best bot minus B0: -3.8 ± 2.3**, not to be told apart (-8.4 to +0.7). Minus the outside bot's file with the same council, 600 tables: +5.6 ± 3.0, not to be told apart either.
+- **Our best bot minus B0: -3.8 ± 2.3**, not to be told apart (-8.4 to +0.7). Minus the outside bot's file with the same council: **+7.7 ± 2.4** over all 1,000 tables, clearly ahead (complete at 19:07 UTC, once its last 400 tables were in; the first reading had 600: +5.6 ± 3.0, not told apart).
 - Today's council adds +17.6 ± 1.2 to the file. The council that votes by the average, at 0.24, wins 8.3 ± 1.9 more than today's (not chosen, not safe-tested on this file). `big-tree` alone minus R4 alone +7.6 ± 1.8.
 - **BR6, the attacker that learns, finds no hole in our best bot's file:** +1.66 ± 0.44 from `big-tree` in its own tree, +1.18 ± 0.46 from R+ in R+'s, so 0.48 more. The bar, written before the exam, allows 5. That was the one check the third exam had missed, so our best bot stays.
 - Both known readings came out the same to the last digit, on another kind of processor. 5.05 billion rounds of BR6 in 34 minutes, 78 GB at most. The job took about 50 minutes in all, no Spot stop.
