@@ -141,7 +141,7 @@ the spend log and the audit's total of $170 stay. After 20:20 UTC every paid run
 | 14:30 | **hands-file-3:** the same tree with a trembling hand, the full training | `claude/many-cores-1` | $6 | the lab's reading passes by its own mark (`claude/trainer-average-1`) |
 | 17:30 | **The fourth exam:** the next council against today's best bot | `claude/exam-four-1` | $5 | council-1 passes, the sealed people too, and the exam has a chance of one half or more to see it |
 
-**New in the lab, $0 (10:45 UTC):** training with weak players at the table (`claude/weak-seats-1`): in each deal another seat is with a small chance one of the council's models of weaker players, for the whole hand. The question is whether that wins more at weak tables than random mistakes do, for the same loss among strong files.
+**New in the lab, $0 (10:39 UTC):** training with weak players at the table (`claude/weak-seats-1`): in each deal another seat is with a small chance one of the council's models of weaker players, for the whole hand. The question is whether that wins more at weak tables than random mistakes do, for the same loss among strong files.
 
 Four more hours of training for `big-tree` isn't bought: about $8.70, and an exam would pass the longer file with a chance of about 3 in 100 (`claude/many-cores-1`).
 
