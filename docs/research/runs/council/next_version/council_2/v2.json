@@ -1,0 +1,5 @@
+{
+ "final": "no",
+ "words": "agree=off&bluffs=agree&debts=on&kinds=GTDRP",
+ "about": "A stand-in, for the tests and the dry run: V1b with an account that may go below 0 and with single real people as a fifth kind of model. `prepare.py v2 WORDS BIN` writes what V2 really is."
+}
