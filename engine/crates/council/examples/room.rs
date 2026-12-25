@@ -409,7 +409,7 @@ fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed
         let (kinds, words): (Vec<&str>, Vec<&str>) = text.split('&').partition(|x| ours(x));
         let words = format!("file?{}", words.join("&"));
         let named = Named::parse(&words).unwrap_or_else(|e| panic!("{text}: {e}"));
-        let (second, mut options) = (named.second.map(|(path, pays)| (beside(name, path.to_str().expect("a path")), pays)), named.options);
+        let (second, mut options) = (named.second.map(|(path, pays, gate)| (beside(name, path.to_str().expect("a path")), pays, gate)), named.options);
         for x in kinds {
             match x.split_once('=') {
                 Some(("wrong", folder)) => options.wrong = Some(folder.into()),
@@ -424,8 +424,8 @@ fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed
     let Options { hedge, .. } = ours;
     let Some(see) = see else {
         let council = Council::with_people(Arc::clone(file), ours, people.as_ref()).on_trial(trial);
-        let Some((second, pays)) = second else { return (agent(words, Arc::new(council)), None) };
-        return (agent(words, Arc::new(council.with_second(Arc::clone(&second), pays))), Some(alone(second)));
+        let Some((second, pays, gate)) = second else { return (agent(words, Arc::new(council)), None) };
+        return (agent(words, Arc::new(council.with_second(Arc::clone(&second), pays, gate))), Some(alone(second)));
     };
     let crowd = match see {
         "truth" => vec![],

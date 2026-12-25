@@ -78,6 +78,8 @@ pub struct Followed {
     ranges: Vec<Range>,
     /// By seat: moves read, and what they say if it plays our own file.
     as_file: [(usize, AsFile); SEATS],
+    /// The same for our second file ([`crate::second`]), if anybody asks.
+    as_second: [(usize, AsFile); SEATS],
     /// By seat: whether the council was open against it at one of our decisions.
     pub(crate) open: [bool; SEATS],
     /// By seat: what each player had been through before the hand, if anybody knows. To be written before the first move is read.
@@ -122,11 +124,14 @@ impl Followed {
 
     /// What the moves of `seat` say if it plays our file.
     fn as_file(&mut self, file: &dyn File, seat: usize) -> &AsFile {
-        let (read, as_file) = &mut self.as_file[seat];
-        for (o, before) in &self.seen[seat][*read..] {
+        Self::as_ours(&mut self.as_file[seat], &self.seen[seat], file)
+    }
+
+    fn as_ours<'a>((read, as_file): &'a mut (usize, AsFile), seen: &[(Seen, State)], file: &dyn File) -> &'a AsFile {
+        for (o, before) in &seen[*read..] {
             as_file.weigh(before, o.did, file);
         }
-        *read = self.seen[seat].len();
+        *read = seen.len();
         as_file
     }
 
@@ -144,7 +149,15 @@ impl Followed {
 
     /// The chance our file had of acting as `seat` did. Where it has gaps, the most it can be.
     fn chance_of_file(&mut self, file: &dyn File, seat: usize, free: &[bool]) -> f64 {
-        let as_file = self.as_file(file, seat);
+        Self::chance_of(self.as_file(file, seat), free)
+    }
+
+    /// The same for our second file.
+    fn chance_of_second(&mut self, file: &dyn File, seat: usize, free: &[bool]) -> f64 {
+        Self::chance_of(Self::as_ours(&mut self.as_second[seat], &self.seen[seat], file), free)
+    }
+
+    fn chance_of(as_file: &AsFile, free: &[bool]) -> f64 {
         let most = |i: usize| as_file.most(i).map_or(1.0, |w| w as f64);
         let sum: f64 = free.iter().enumerate().map(|(i, &free)| if free { most(i) } else { 0.0 }).sum();
         sum / free.iter().filter(|x| **x).count() as f64
@@ -287,6 +300,11 @@ impl<'a> Others<'a> {
     pub fn chances(&self, k: usize, followed: &mut Followed, file: &dyn File) -> (Vec<f64>, f64) {
         let chances = (0..self.kinds.len()).map(|kind| self.of_kind(kind, followed).chances[k]).collect();
         (chances, followed.chance_of_file(file, self.live[k], &self.free))
+    }
+
+    /// How likely our second file was to act as `live()[k]` did ([`crate::second`]).
+    pub(crate) fn chance_of_second(&self, k: usize, followed: &mut Followed, file: &dyn File) -> f64 {
+        followed.chance_of_second(file, self.live[k], &self.free)
     }
 }
 

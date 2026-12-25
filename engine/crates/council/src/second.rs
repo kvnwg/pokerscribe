@@ -6,7 +6,11 @@
 //!
 //! - The second file's moves are then the ones the council starts from ([`crate::agent::Council::home_of`]). Whether it changes them is decided as always,
 //!   at the council's own price.
-//! - The strong file stays what everybody is compared with: copies, readings, bookings and the hedge.
+//! - **Who is "maybe one of us": whoever either file explains.** One of us may have played its hands from the strong file, from the second, or from both. A player
+//!   is unlike us only if it is surely unlike each of three guesses: always the strong file, always the second, and either with one half in each hand
+//!   (`Notes::like_us`). That holds for both gates and for the count of councils in a price. By the strong file alone, copies who play the second would
+//!   soon look strange to each other, open to each other, and charge everybody else as if each sat alone.
+//! - The strong file stays what the play-outs take for a copy, what hands are read by, what is booked, and the hedge.
 //! - One account a player. A hand costs the council's price where the council was open, or else the second file's. A hand that starts open and
 //!   covered is charged, whether something was done with it or not, as for the council itself: otherwise an attacker chooses which hands are.
 //! - Nobody who has folded comes back, so everybody met later in the hand was asked at the first decision.
@@ -24,6 +28,8 @@ pub struct Second {
     pub file: Arc<dyn File>,
     /// Big blinds a hand, counted as `pays=` is ([`crate::agent::Options::pays`]).
     pub pays: f64,
+    /// How sure it must be that a player is unlike us, [`crate::notes::GATE`] as for the council or more.
+    pub gate: f64,
 }
 
 /// The hand at the first decision of whoever is to act at `s`.

@@ -3,10 +3,10 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use arena::{play_sessions, Agent, SessionConfig, SessionSeen, View};
+use arena::{play_sessions, Agent, Player, SessionConfig, SessionSeen, View};
 use council::agent::{agent, heard, Council, Known, Named, Trial};
 use council::fixed::turned;
-use council::notes::Notes;
+use council::notes::{Notes, GATE};
 use council::second::{self, Played};
 use council::strategy::{Frozen, Readable};
 use council::File;
@@ -18,8 +18,10 @@ mod toy;
 
 impl File for toy::Toy {}
 
-/// The second file: the toy, but where the toy folds, it calls half the time.
+/// The second file: the toy, but where the toy folds, it calls now and then. Not so often that it plays like the callers here.
 struct Loose;
+
+const CALLS: f64 = 0.3;
 
 impl Strategy for Loose {
     fn action_probs(&self, public: &PublicState<'_>, hand: [Card; 2], out: &mut ActionProbs) {
@@ -28,8 +30,8 @@ impl Strategy for Loose {
         let folds = toys.prob(Action::Fold);
         for &(action, chance) in toys.as_slice() {
             out.push(action, match action {
-                Action::Fold => folds / 2.0,
-                Action::Call => chance + folds / 2.0,
+                Action::Fold => folds * (1.0 - CALLS),
+                Action::Call => chance + folds * CALLS,
                 _ => chance,
             });
         }
@@ -46,7 +48,7 @@ fn council(words: &str, second: Option<(Arc<dyn File>, f64)>) -> Council {
     let (trial, options) = Trial::split(words).expect("options");
     let council = Council::new(Arc::new(toy::Toy), Named::parse(&format!("toy?{options}")).expect("options").options).on_trial(trial);
     match second {
-        Some((file, pays)) => council.with_second(file, pays),
+        Some((file, pays)) => council.with_second(file, pays, GATE),
         None => council,
     }
 }
@@ -118,8 +120,8 @@ fn mixed() -> Vec<Agent> {
     vec![caller(), ours(), caller(), caller(), ours()]
 }
 
-/// The words are off, and without them nothing changes. A second file that is the first one over again changes no move, however often it plays, and neither does a price that
-/// nobody can pay. (The accounts of the first are charged for it, so it has a council that never opens.)
+/// The words are off, and without them nothing changes. A second file that is the first one over again changes no move: not at a price that nobody can pay, beside a council
+/// that opens, and not however often it plays, beside one that never does.
 #[test]
 fn without_it_and_with_the_same_file_twice_the_very_hands_are_played() {
     for words in [V0, V2] {
@@ -127,10 +129,11 @@ fn without_it_and_with_the_same_file_twice_the_very_hands_are_played() {
         assert!(usual.values().all(|x| x.played.is_some_and(|p| !p.second && p.charged[1] == 0)));
         assert!(usual.values().any(|x| x.played.is_some_and(|p| p.open && p.charged[0] > 0)));
         assert_eq!(made(&play(council(&format!("{words}&moves=on"), None), mixed(), 40, 3)), made(&usual));
-        let never = play(loose(words, 1e6), mixed(), 40, 3);
+        let never = play(council(words, Some((Arc::new(toy::Toy), 1e6))), mixed(), 40, 3);
         assert_eq!(made(&never), made(&usual));
         assert!(never.iter().all(|(k, x)| x.played == usual[k].played));
-        let lines = |x: &Hand| (1..6).map(|id| x.after[&id].line()).collect::<Vec<_>>();
+        // The notes too, but for what the second file says.
+        let lines = |x: &Hand| (1..6).map(|id| x.after[&id].line().split(" also=").next().map(String::from)).collect::<Vec<_>>();
         assert!(never.iter().all(|(k, x)| lines(x) == lines(&usual[k])));
     }
     let plain = play(council("kinds=none&notes=off&gate=off", None), mixed(), 40, 3);
@@ -212,12 +215,44 @@ fn among_copies_the_strong_file_plays() {
     assert!(seconds * 20 <= hands.len());
 }
 
+/// Plays the second file in every hand, or in every other one.
+struct Switches([Box<dyn Player>; 2], bool, usize);
+
+impl Player for Switches {
+    fn begin_hand(&mut self, _: &View<'_>) {
+        self.2 = if self.1 { 1 - self.2 } else { 1 };
+    }
+    fn act(&mut self, view: &View<'_>) -> Action {
+        self.0[self.2].act(view)
+    }
+}
+
+/// One of ours may play its hands from the second file, or from both in turn. By our first file alone it soon looks like somebody else. With what the second file says it goes on
+/// being "maybe one of us", so everybody counts it in the price. The notes come back from paper.
+#[test]
+fn whoever_plays_either_file_may_be_one_of_us() {
+    let (hands, sessions, words) = (300, 16, "salt=9&home=seat&credit=2&moves=off");
+    let (us, alone_with_the_first) = (loose(words, 0.05), council("salt=9&home=seat", None));
+    let who = |turns: bool| Agent::new("switches", move || Box::new(Switches([alone(Arc::new(toy::Toy)).player(), alone(Arc::new(Loose)).player()], turns, 1)) as Box<dyn Player>);
+    let told = play(loose(words, 0.05), vec![who(false), who(true), caller(), caller(), caller()], hands, sessions);
+    let strange = |council: &Council, id: u32| {
+        let unlike = |notes: &Notes| (0..council.library().len()).map(|kind| notes.odds(kind)).sum::<f64>() / council.library().len() as f64 >= 19.0;
+        (0..sessions).filter(|&session| unlike(&council.recall(&told[&(session, hands as u64 - 1)].after[&id].line(), hands).expect("the notes"))).count() as u64
+    };
+    assert!(told.iter().all(|((_, number), x)| x.after.values().all(|x| us.recall(&x.line(), *number as u32 + 1).expect("the notes") == *x)));
+    let all = [1, 2, 3].map(|id| (strange(&alone_with_the_first, id), strange(&us, id)));
+    println!("a stranger by the first file alone, and by both, of {sessions}: the second file {:?}, both files in turn {:?}, a caller {:?}", all[0], all[1], all[2]);
+    assert!(all[0].0 * 2 > sessions && all[1].0 > 0, "nothing to repair here");
+    assert!(all[0].1 == 0 && all[1].1 == 0);
+    assert!(all[2].0 == sessions && all[2].1 * 2 > sessions);
+}
+
 /// What an attacker reads with frozen notes is what the council does at the table, in every mode.
 #[test]
 fn an_attacker_reads_the_file_that_plays() {
     let mut count = [0; 2];
     for words in ["salt=9&home=seat&credit=2&moves=off", "salt=9&home=seat&credit=2&pays=0.3&agree=off&bluffs=agree"] {
-        let hands = play(loose(words, 0.05), mixed(), 30, 2);
+        let hands = play(loose(words, 0.05), mixed(), 60, 2);
         let council = Arc::new(loose(words, 0.05));
         for (&(session, number), hand) in hands.iter().filter(|x| x.0 .1 > 0) {
             let before = &hands[&(session, number - 1)].after;
@@ -248,11 +283,12 @@ fn an_attacker_reads_the_file_that_plays() {
 
 #[test]
 fn a_name_may_ask_for_it() {
-    let of = |words: &str| Named::parse(words).map(|x| (x.second.map(|(file, pays)| (file.to_str().expect("a path").to_string(), pays)), x.trial.moves));
+    let of = |words: &str| Named::parse(words).map(|x| (x.second.map(|(file, pays, gate)| (file.to_str().expect("a path").to_string(), pays, gate)), x.trial.moves));
     assert_eq!(of("file?salt=1&pays=0.06"), Ok((None, true)));
-    assert_eq!(of("file?salt=1&second=b.bps&second-pays=0.05"), Ok((Some(("b.bps".into(), 0.05)), true)));
-    assert_eq!(of("file?salt=1&second=b.bps&second-pays=0.05&moves=off"), Ok((Some(("b.bps".into(), 0.05)), false)));
-    for wrong in ["file?salt=1&second=b.bps", "file?salt=1&second-pays=0.05", "file?second=b&second-pays=1", "file?salt=1&notes=off&second=b&second-pays=1", "file?salt=1&gate=off&second=b&second-pays=1", "file?salt=1&second=b&second-pays=0", "file?salt=1&moves=no", "file?moves=off"] {
+    assert_eq!(of("file?salt=1&second=b.bps&second-pays=0.05"), Ok((Some(("b.bps".into(), 0.05, 0.95)), true)));
+    assert_eq!(of("file?salt=1&second=b.bps&second-pays=0.05&moves=off"), Ok((Some(("b.bps".into(), 0.05, 0.95)), false)));
+    assert_eq!(of("file?salt=1&second=b.bps&second-pays=0.05&second-gate=0.99"), Ok((Some(("b.bps".into(), 0.05, 0.99)), true)));
+    for wrong in ["file?salt=1&second=b.bps", "file?salt=1&second-pays=0.05", "file?second=b&second-pays=1", "file?salt=1&notes=off&second=b&second-pays=1", "file?salt=1&gate=off&second=b&second-pays=1", "file?salt=1&second=b&second-pays=0", "file?salt=1&second=b&second-pays=1&second-gate=0.9", "file?salt=1&second-gate=0.99", "file?salt=1&moves=no", "file?moves=off"] {
         assert!(of(wrong).is_err(), "{wrong}");
     }
 }
