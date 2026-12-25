@@ -1,6 +1,13 @@
 # The next tree with four times the training: is it ahead at full size after all? The plan ($0)
 
-**NIGHT'S LOOK, machine 1: training** since 23:00 UTC (`mwi` first, until about 01:43; then `wide`, until about 05:00; the end at about 06:30). Machine 2 trains since 22:53, machine 3 as well. **Start it detached, as under "Commands": a session's background task ends after two hours at most, and one training takes 160 minutes.** No figure of it exists yet
+**NIGHT'S LOOK, all four machines: training** (23:42 UTC). No figure of a match exists yet. The rule is read once, when all four are through, at about 06:30 UTC or a little later. **Start it detached, as under "Commands": a session's background task ends after two hours at most, and one training takes 160 minutes**
+
+| Machine | First file | Second file |
+| --- | --- | --- |
+| 1 | `mwi`, since 23:00 | |
+| 2 | `wide`, since 22:53 | |
+| 3 | `mwi`, done 23:42: 100.85 million rounds, 2.80 million a card group (expected: about 2.8), 7.5 GB | `wide`, since 23:42 |
+| 4 | `wide`, since 22:57 | |
 
 Written on 25 December 2026, 20:00 UTC, before any file of it was trained. The manager's order of 19:58 UTC. A lab test: $0, it adopts nothing, launches nothing and changes no rule.
 
