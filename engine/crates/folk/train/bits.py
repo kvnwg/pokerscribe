@@ -3,10 +3,12 @@
     python bits.py DATA EXAM_DATA PEOPLE --folk FIT.pt[,FIT.pt] --types FILE.bin[,FILE.bin]
 
 Counted as the exam's scorer counts: fold (or check), call or raise in every spot, the hand they held
-averaged over all it can have been. Every model sees the same rows. Errors by person.
+averaged over all it can have been. Every model sees the same rows. Errors by person. The bits after the flop
+are those of the moves there, given the moves before it. One process for each model.
 """
 import argparse
 import math
+import multiprocessing
 import struct
 
 import numpy as np
@@ -35,8 +37,8 @@ def types_of(path: str):
     return np.array(weight, dtype=np.float64), torch.from_numpy(np.stack(chance)).float()
 
 
-def type_logs(hands, chance, rows, size=16384):
-    """The log chance of every row under every type: [rows, types]."""
+def type_logs(hands, chance, rows, after=True, size=16384):
+    """The log chance of every row's moves under every type: [rows, types]. Without `after`, only before the flop."""
     ways = torch.tensor([6.0 if a == b else 4.0 if a < b else 12.0 for a in range(13) for b in range(13)])
     pre = chance[:, :PRE * STARTS].reshape(-1, PRE, STARTS, 3)
     post = chance[:, PRE * STARTS:].reshape(-1, POST, KINDS, 3)
@@ -55,7 +57,7 @@ def type_logs(hands, chance, rows, size=16384):
             t0 = torch.zeros(n, STARTS).index_add(0, x["row"], table(pre[z], x["spot"][:, 0].long(), x["can"], x["did"]))
             x = b[1]
             t1 = torch.zeros(3 * n, KINDS)
-            if len(x["row"]):
+            if after and len(x["row"]):
                 t1 = t1.index_add(0, x["row"] * 3 + x["street"] - 1, table(post[z], x["spot"][:, 0].long() - PRE, x["can"], x["did"]))
             v = torch.logsumexp(t0 + ways.log(), 1) - math.log(1326)
             r, m = b["may_row"], b["may"]
@@ -68,54 +70,70 @@ def type_logs(hands, chance, rows, size=16384):
     return np.concatenate(out)
 
 
+def folk_bits(path: str):
+    hands, _, rows, late, who, people, _ = WORK
+    f = torch.load(path, weights_only=False)
+    k = f["args"]
+    net = Folk(hands.shape["BEFORE"], hands.shape["AFTER"], k["style"], k["wide"], k["traits"], bool(k["moods"]))
+    net.load_state_dict(f["net"])
+    styles, batches = Styles(people, k["style"]), Batches(hands)
+    if k["style"]:
+        fit(net, styles, batches, rows[~late], who, 12, 4096, 0, only="styles", told=lambda *_, **__: None)
+    out = []
+    for after in (True, False):
+        torch.manual_seed(5)
+        draws = 16 if k["style"] else 1
+        out.append(bits(net, batches, rows[late], lambda r: [styles.draw(torch.from_numpy(who[r])) for _ in range(draws)], after=after))
+    return f"folk, {k['style']} numbers a style, moods {k['moods']} ({path.split('/')[-1]})", *out
+
+
+def type_bits(path: str):
+    _, theirs, rows, late, _, people, place = WORK
+    weight, chance = types_of(path)
+    all_, first = type_logs(theirs, chance, rows), type_logs(theirs, chance, rows[late], after=False)
+    post = np.zeros((people, len(weight)))
+    np.add.at(post, place[~late], all_[~late])
+    post += np.log(weight.clip(1e-9))
+    post = np.exp(post - post.max(1, keepdims=True))
+    post /= post.sum(1, keepdims=True)
+    return f"{len(weight)} types ({path.split('/')[-1]})", *(-np.log((np.exp(v) * post[place[late]]).sum(1)) / BIT for v in (all_[late], first))
+
+
+def one(job):
+    torch.set_num_threads(1)
+    return (folk_bits if job[0] == "folk" else type_bits)(job[1])
+
+
+WORK = None
+
+
 def main():
+    global WORK
     p = argparse.ArgumentParser()
     p.add_argument("data"), p.add_argument("exam_data"), p.add_argument("people")
     p.add_argument("--folk", default=""), p.add_argument("--types", default="")
-    p.add_argument("--group", type=int, default=2), p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--group", type=int, default=2), p.add_argument("--jobs", type=int, default=4)
     a = p.parse_args()
-    torch.set_num_threads(a.threads)
     hands = Hands(a.data, a.people)
+    theirs = Hands(a.exam_data, a.people) if a.types else None
+    assert theirs is None or (theirs.u[:, :8] == hands.u[:, :8]).all()
     rows = hands.rows_of(a.group)
     people, place, count = np.unique(hands.person[rows], return_inverse=True, return_counts=True)
     late = nth(hands.person[rows]) >= count[place] / 2
     who = np.zeros(len(hands.person), dtype=np.int64)
     who[rows] = place
-    print(f"{len(people)} people in no fit, {late.sum()} hands foretold from {(~late).sum()}")
-    names, all_ = [], []
-    for path in filter(None, a.folk.split(",")):
-        f = torch.load(path, weights_only=False)
-        k = f["args"]
-        net = Folk(hands.shape["BEFORE"], hands.shape["AFTER"], k["style"], k["wide"], k["traits"], bool(k["moods"]))
-        net.load_state_dict(f["net"])
-        styles, batches = Styles(len(people), k["style"]), Batches(hands)
-        if k["style"]:
-            for q in net.parameters():
-                q.requires_grad_(False)
-            fit(net, styles, batches, rows[~late], who, 12, 4096, 0, only_styles=True, told=lambda *_, **__: None)
-        torch.manual_seed(5)
-        draws = 16 if k["style"] else 1
-        all_.append(bits(net, batches, rows[late], lambda r: [styles.draw(torch.from_numpy(who[r])) for _ in range(draws)]))
-        names.append(f"folk, {k['style']} numbers a style, moods {k['moods']} ({path.split('/')[-1]})")
-    if a.types:
-        theirs = Hands(a.exam_data, a.people)
-        assert (theirs.u[:, [0, 1, 2, 3, 4, 5, 6, 7]] == hands.u[:, [0, 1, 2, 3, 4, 5, 6, 7]]).all()
-        for path in a.types.split(","):
-            weight, chance = types_of(path)
-            v = type_logs(theirs, chance, rows)
-            post = np.zeros((len(people), len(weight)))
-            np.add.at(post, place[~late], v[~late])
-            post += np.log(weight.clip(1e-9))
-            post = np.exp(post - post.max(1, keepdims=True))
-            post /= post.sum(1, keepdims=True)
-            all_.append(-np.log((np.exp(v[late]) * post[place[late]]).sum(1)) / BIT)
-            names.append(f"{len(weight)} types ({path.split('/')[-1]})")
-    street = np.where(hands.u[rows[late], 6] == hands.u[rows[late], 7], 0, 1)
-    print("| Model | bits a hand | hands that ended before the flop | the others | more than the first |\n| --- | --- | --- | --- | --- |")
-    pp = hands.person[rows[late]]
-    for n, x in zip(names, all_):
-        cells = ["%.4f ± %.4f" % spread_of(pp[m], x[m]) for m in (street >= 0, street == 0, street == 1)]
-        print(f"| {n} | {' | '.join(cells)} | {'%+.4f ± %.4f' % spread_of(pp, x - all_[0])} |")
+    print(f"{len(people)} people in no fit, {late.sum()} hands foretold from {(~late).sum()}", flush=True)
+    WORK = (hands, theirs, rows, late, who, len(people), place)
+    jobs = [("folk", x) for x in a.folk.split(",") if x] + [("types", x) for x in a.types.split(",") if x]
+    with multiprocessing.get_context("fork").Pool(min(a.jobs, len(jobs))) as pool:
+        done = pool.map(one, jobs, chunksize=1)
+    flop = hands.u[rows[late], 7] > hands.u[rows[late], 6]
+    pp, best = hands.person[rows[late]], done[0][1]
+    print(f"{flop.sum()} of the foretold hands have moves after the flop\n")
+    print("| Model | bits a hand | before the flop | after it, a hand with moves there | more than the first |\n| --- | --- | --- | --- | --- |")
+    for name, x, first in done:
+        cells = ["%.4f ± %.4f" % spread_of(p, v) for p, v in ((pp, x), (pp, first), (pp[flop], (x - first)[flop]))]
+        print(f"| {name} | {' | '.join(cells)} | {'%+.4f ± %.4f' % spread_of(pp, x - best)} |")
 
 
 if __name__ == "__main__":

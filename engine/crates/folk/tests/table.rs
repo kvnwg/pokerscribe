@@ -8,13 +8,19 @@ use folk::habits::{count, figure, Halves, HABITS};
 use folk::net::Net;
 use folk::tables::{persons, OTHERS};
 use folk::{table, Person, Range};
-use nlhe::{Config, EvalRanker, State};
+use nlhe::Action;
 
 const SEED: u64 = 1_317_842;
 
+const MOVES: u64 = 0x7068_543d_6f20_1b9f;
+
 /// Every hand of a table with six of the folk, move by move, and what each did.
 fn played(seed: u64, number: u64, hands: u32, threads: usize) -> (Vec<String>, Vec<Halves>, u64) {
-    let mut six: Vec<Agent> = persons(seed, number, OTHERS + 1).unwrap().into_iter().map(|p| Agent::of("folk", p)).collect();
+    seated(persons(seed, number, OTHERS + 1).unwrap().into_iter().map(|p| Agent::of("folk", p)).collect(), seed, hands, threads)
+}
+
+/// The same with these six players.
+fn seated(mut six: Vec<Agent>, seed: u64, hands: u32, threads: usize) -> (Vec<String>, Vec<Halves>, u64) {
     let last = six.pop().unwrap();
     let config = SessionConfig { hands, threads, ..SessionConfig::new(seed, 3) };
     let seen = Mutex::new((Vec::new(), vec![Halves::default(); 6]));
@@ -63,7 +69,7 @@ fn the_files_are_whole_and_nobody_is_in_them_alone() {
     for net in &nets {
         assert!(net.solid() > 0.0 && net.solid() <= 0.25);
         // More than a thousand people stand behind each file, at least fifty behind every curve.
-        assert!(net.curves().iter().all(|&n| (1..=8).contains(&n)), "{:?}", net.curves());
+        assert!((1..=8).contains(&net.curves()), "{:?}", net.curves());
     }
     assert!(Net::from_bytes(&tuning[..tuning.len() - 1]).is_err());
     assert!(Net::from_bytes(b"something else").is_err());
@@ -81,42 +87,42 @@ fn a_table_repeats_and_no_two_are_the_same() {
     assert_eq!(names[2], "folk:1317842/7#2");
 }
 
-/// Plays hands `from..to` with these players on fixed cards and dice, and lists the moves. After
-/// `stop` moves of the last hand it hands the players over to `copy`.
-fn hands(players: &mut Vec<Person>, from: u64, to: u64, stop: usize, copy: &mut dyn FnMut(&[Person]) -> Option<Vec<Person>>) -> String {
-    let config = Config::new(&[10_000; 6], 50, 100, 0, 0).unwrap();
-    let mut out = String::new();
-    for h in from..to {
-        let mut state = State::from_seed(&config, 900 + h);
-        while let Some(seat) = state.current_player() {
-            if h + 1 == to && state.history().len() == stop {
-                if let Some(c) = copy(players) {
-                    *players = c;
-                }
-            }
-            let action = players[seat].act(&View::new(&state, seat, 77 * h + seat as u64));
-            state.apply(action).unwrap();
-        }
-        let paid = state.payouts(&EvalRanker).unwrap();
-        for (seat, p) in players.iter_mut().enumerate() {
-            // The arena gives the result with the view; here the seat's own chips say the same.
-            let _ = paid[seat];
-            p.end_hand(&View::new(&state, seat, 0));
-        }
-        out += &format!("{:?}\n", state.history());
+/// Somebody who is swapped for a copy of themselves at every other move.
+#[derive(Clone)]
+struct Swapped(Person, bool);
+
+impl Player for Swapped {
+    fn begin_session(&mut self, session: u64) {
+        self.0.begin_session(session);
     }
-    out
+    fn act(&mut self, view: &View<'_>) -> Action {
+        let mut copy = self.0.clone();
+        let (one, two) = (self.0.act(view), copy.act(view));
+        assert_eq!(one, two);
+        self.1 = !self.1;
+        if self.1 {
+            self.0 = copy;
+        }
+        one
+    }
+    fn end_hand(&mut self, view: &View<'_>) {
+        self.0.end_hand(view);
+    }
 }
 
 #[test]
 fn a_copy_taken_in_the_middle_goes_on_like_the_original() {
-    for stop in [1, 4, 7] {
-        let mut a = persons(SEED, 3, 6).unwrap();
-        let mut b = a.clone();
-        let one = hands(&mut a, 0, 30, usize::MAX, &mut |_| None);
-        let two = hands(&mut b, 0, 30, stop, &mut |p| Some(p.to_vec()));
-        assert_eq!(one, two);
-    }
+    let swapped = |p: Person| Agent::of("folk", Swapped(p, false));
+    assert_eq!(played(SEED, 3, 200, 0).0, seated(persons(SEED, 3, 6).unwrap().into_iter().map(swapped).collect(), SEED, 200, 0).0);
+}
+
+/// The moves as one number. If this fails on one machine only, that machine adds up differently. If the files
+/// or the player were changed, write the new number down.
+#[test]
+fn the_moves_are_the_same_on_every_machine() {
+    let moves = played(SEED, 4, 200, 0).0.concat();
+    let number = moves.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x100_0000_01b3));
+    assert_eq!(number, MOVES, "{number:#x}");
 }
 
 #[test]

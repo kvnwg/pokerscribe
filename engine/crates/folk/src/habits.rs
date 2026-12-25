@@ -159,3 +159,20 @@ pub fn figure(people: &[(f64, Halves)], i: usize, least: u32) -> Figure {
     };
     Figure { mean, mean_error: error(&|x| x.0), spread, spread_error: error(&|x| x.1), people: enough }
 }
+
+/// The rates of figure `i` that a tenth, half and nine tenths of the people stay under, by weight. Only for
+/// figures with many chances a person: the luck of few is still in it.
+pub fn tenths(people: &[(f64, Halves)], i: usize) -> [f64; 3] {
+    let rate = |(w, h): &(f64, Halves)| (h[0][i][0] + h[1][i][0] > 0).then(|| ((h[0][i][1] + h[1][i][1]) as f64 / (h[0][i][0] + h[1][i][0]) as f64, *w));
+    let mut all: Vec<(f64, f64)> = people.iter().filter(|p| p.0 > 0.0).filter_map(rate).collect();
+    all.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let whole: f64 = all.iter().map(|x| x.1).sum();
+    [0.1, 0.5, 0.9].map(|part| {
+        let mut sum = 0.0;
+        all.iter().find(|x| {
+            sum += x.1;
+            sum >= part * whole
+        })
+        .map_or(0.0, |x| x.0)
+    })
+}

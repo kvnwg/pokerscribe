@@ -440,6 +440,13 @@ def exam_play(
     same cards: the line `exam play` prints, as JSON (engine/crates/exam)."""
     ...
 
+def folk_play(
+    seed: int, agents: Sequence[Union[str, Agent]], sessions: int, *, first: int = 0, hands: int = 300
+) -> List[List[float]]:
+    """Tables of five invented people (engine/crates/folk): bb/100 as [agent][session], each agent in the same
+    seat on the same cards. The sessions are those of `folk play --seed`."""
+    ...
+
 def b0_range(range: bytes, seen: bytes) -> bytes:
     """The hands of `range` (card numbers, two a hand) without a card of `seen`, in order."""
     ...

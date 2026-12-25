@@ -641,6 +641,7 @@ dependencies = [
  "cfr",
  "eval",
  "exam",
+ "folk",
  "format",
  "lbr",
  "nlhe",

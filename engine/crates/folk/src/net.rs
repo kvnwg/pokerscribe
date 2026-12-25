@@ -7,10 +7,10 @@
 use nlhe::Rng;
 
 use crate::held::{KINDS, STARTS};
-use crate::num::{bell, exp, pick};
+use crate::num::{bell, exp, pick, unit};
 use crate::spot::{AFTER, BEFORE, MOODS, SIZE_KINDS};
 
-const MAGIC: &[u8; 8] = b"FOLK 01\n";
+const MAGIC: &[u8; 8] = b"FOLK 02\n";
 /// Kinds of size for each kind of bet, and quantiles kept of each.
 pub const SIZES: usize = 8;
 pub const INSIDE: usize = 16;
@@ -55,15 +55,19 @@ struct Side {
     sizes: Layer,
 }
 
-/// A group of the distribution of styles: bell curves over many people each.
+/// The distribution of styles: bell curves over many people each.
 #[derive(Clone, Debug, PartialEq)]
-struct Group {
-    /// Its part of the seats.
-    share: f64,
+struct Styles {
     weights: Vec<f64>,
     middles: Vec<f32>,
     /// Lower triangles, row by row.
     widths: Vec<f32>,
+    /// What people of a style win a hand before the house takes its part: a constant, then a weight for
+    /// each number. Whoever breaks even or better is solid.
+    wins: Vec<f32>,
+    /// The part of the solid ones who may sit down, and the part of the seats they have then.
+    keep: f64,
+    solid: f64,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -76,8 +80,7 @@ pub struct Net {
     kinds: Vec<f32>,
     /// `SIZE_KINDS * SIZES * INSIDE` sizes people used.
     used: Vec<f32>,
-    /// Weak people, then solid ones.
-    groups: [Group; 2],
+    styles: Styles,
 }
 
 /// Reads numbers one after the other.
@@ -119,45 +122,52 @@ impl Net {
         let sides = [side(BEFORE)?, side(AFTER)?];
         let (starts, kinds) = (r.many(STARTS * traits)?, r.many(3 * KINDS * traits)?);
         let used = r.many(SIZE_KINDS * SIZES * INSIDE)?;
-        let mut group = || -> Result<Group, String> {
-            let (share, n) = (r.many(1)?[0] as f64, r.count()?);
-            Ok(Group {
-                share,
-                weights: r.many(n)?.into_iter().map(f64::from).collect(),
-                middles: r.many(n * style)?,
-                widths: r.many(n * style * (style + 1) / 2)?,
-            })
+        let n = r.count()?;
+        let styles = Styles {
+            weights: r.many(n)?.into_iter().map(f64::from).collect(),
+            middles: r.many(n * style)?,
+            widths: r.many(n * style * (style + 1) / 2)?,
+            wins: r.many(1 + style)?,
+            keep: r.many(1)?[0] as f64,
+            solid: r.many(1)?[0] as f64,
         };
-        let groups = [group()?, group()?];
         if !r.0.is_empty() {
             return Err(format!("{} bytes too many", r.0.len()));
         }
-        Ok(Net { style, wide, traits, sides, starts, kinds, used, groups })
+        Ok(Net { style, wide, traits, sides, starts, kinds, used, styles })
     }
 
     /// The part of the seats solid people have.
     pub fn solid(&self) -> f64 {
-        self.groups[1].share
+        self.styles.solid
     }
 
-    /// How many bell curves the weak and the solid people have.
-    pub fn curves(&self) -> [usize; 2] {
-        [self.groups[0].weights.len(), self.groups[1].weights.len()]
+    /// How many bell curves the people come from.
+    pub fn curves(&self) -> usize {
+        self.styles.weights.len()
     }
 
     /// Somebody new: whether they are solid, and their style.
     pub fn somebody(&self, rng: &mut Rng) -> (bool, Vec<f32>) {
-        let g = pick(&[self.groups[0].share, self.groups[1].share], rng);
-        let group = &self.groups[g];
-        let c = pick(&group.weights, rng);
+        loop {
+            let style = self.style(rng);
+            let solid = self.styles.wins[0] + dot(&self.styles.wins[1..], &style) >= 0.0;
+            if !solid || unit(rng) < self.styles.keep {
+                return (solid, style);
+            }
+        }
+    }
+
+    fn style(&self, rng: &mut Rng) -> Vec<f32> {
+        let c = pick(&self.styles.weights, rng);
         let bells: Vec<f64> = (0..self.style).map(|_| bell(rng)).collect();
         let (n, tri) = (self.style, self.style * (self.style + 1) / 2);
-        let widths = &group.widths[c * tri..][..tri];
+        let widths = &self.styles.widths[c * tri..][..tri];
         let one = |i: usize| {
             let row = &widths[i * (i + 1) / 2..][..=i];
-            group.middles[c * n + i] as f64 + row.iter().zip(&bells).map(|(&w, b)| w as f64 * b).sum::<f64>()
+            self.styles.middles[c * n + i] as f64 + row.iter().zip(&bells).map(|(&w, b)| w as f64 * b).sum::<f64>()
         };
-        (g == 1, (0..n).map(|i| one(i) as f32).collect())
+        (0..n).map(|i| one(i) as f32).collect()
     }
 
     /// What a style adds to the first layer of each side: the same at every decision.

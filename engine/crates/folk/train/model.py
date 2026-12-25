@@ -34,12 +34,15 @@ class Side(nn.Module):
         self.style, self.traits, self.kinds = style, traits, kinds
         self.first = nn.Linear(spot, wide)
         self.who = nn.Linear(style, wide, bias=False) if style else None
+        self.mood = nn.Parameter(torch.zeros(MOODS, wide))
         self.second = nn.Linear(wide, wide)
         self.move = nn.Linear(wide, 2 * (traits + 1))
         self.size = nn.Linear(wide, SIZES * (traits + 1))
 
-    def deep(self, spot, z):
+    def deep(self, spot, z, mood=None):
         h = self.first(spot)
+        if mood is not None:
+            h = h + mood @ self.mood
         if self.who is not None:
             h = h + self.who(z)
         h = torch.relu(h)
@@ -47,11 +50,10 @@ class Side(nn.Module):
 
 
 class Folk(nn.Module):
-    def __init__(self, before: int, after: int, style: int, wide: int = 128, traits: int = 24, moods: bool = True):
+    def __init__(self, before: int, after: int, style: int, wide: int = 128, traits: int = 24, moods: bool = False):
         super().__init__()
         self.moods, self.style = moods, style
-        extra = MOODS if moods else 0
-        self.sides = nn.ModuleList([Side(before + extra, style, wide, traits, STARTS), Side(after + extra, style, wide, traits, KINDS)])
+        self.sides = nn.ModuleList([Side(before, style, wide, traits, STARTS), Side(after, style, wide, traits, KINDS)])
         self.register_buffer("starts", start_traits())
         self.start_of = nn.Linear(self.starts.shape[1], traits, bias=False)
         self.start_own = nn.Parameter(torch.zeros(STARTS, traits))
@@ -126,16 +128,16 @@ class Batches:
         return out
 
 
-def row_logs(net: Folk, b: dict, z, sizes=True):
+def row_logs(net: Folk, b: dict, z, sizes=True, after=True):
     """The log chance of each row's moves (and sizes), over the hands the player may have held.
-    `z` is a style for every row."""
+    `z` is a style for every row. Without `after`, only of the moves before the flop."""
     n = b["n"]
     starts, kinds = net.start_table(), net.kind_table()
 
     def deep(k):
         x = b[k]
-        spot = torch.cat([x["spot"], b["moods"][x["row"]]], 1) if net.moods else x["spot"]
-        return net.sides[k].deep(spot, z[x["row"]] if net.style else None)
+        mood = b["moods"][x["row"]] if net.moods else None
+        return net.sides[k].deep(x["spot"], z[x["row"]] if net.style else None, mood)
 
     x = b[0]
     t0 = torch.zeros(n, STARTS)
@@ -145,7 +147,7 @@ def row_logs(net: Folk, b: dict, z, sizes=True):
         t0 = t0.index_add(0, x["row"][sized[0]], sized[1])
     x = b[1]
     t1 = None
-    if len(x["row"]):
+    if after and len(x["row"]):
         parts, places = [], []
         d = deep(1)
         for s in range(3):

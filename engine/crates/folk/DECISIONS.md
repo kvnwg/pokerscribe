@@ -16,8 +16,20 @@ What I saw by accident:
 - `engine/crates/exam/data/README.md`, an allowed file, says that its models learned from other
   sites of the same dataset, from players with 50 to 250 big blinds.
 - Headings and commit titles that say it passed an exam and that a safer version exists.
+- `engine/crates/exam/README.md`, allowed too, says that the agent has a memory ("notes") that starts empty, and
+  that it then plays like the file underneath.
 - The crate list and the seed list say that a fourth kind of weak player exists. Nothing about how
   it plays.
+
+- Later, while building: `folk play` with a misspelt agent prints the names it knows. That list has the
+  agent's name with its options, one word each, without what they do. The seed list and `git log` have
+  lines that name it, no more.
+- A search for the place of this kind's entry in `experiments.md` printed headings and pieces of lines: that
+  the agent sits on top of a strategy file, that a safer version passed an exam with an outside bot's file and
+  with a bigger tree's file, and that a fourth kind of weak player was once written blind to test it. Not how
+  the agent reads anybody, and not how that fourth kind plays.
+- The code that opens agents by their name (`engine/crates/search/src/agents.rs`), looked at for what `lbr-call`
+  is, calls functions with the agent's name in theirs. I didn't open them.
 
 Nothing here was chosen because of any of that.
 
@@ -125,7 +137,7 @@ half is foretold.
 
 | Seed | Use |
 | --- | --- |
-| 1,317,841, 1,317,842 | While building, and tests |
+| 1,317,841, 1,317,842 | While building (the stretch was chosen on the first), and tests |
 | 1,317,843 | How they play, beside real people |
 | 1,317,844 | What simple players win from them |
 | 1,317,845 | Speed |
@@ -138,7 +150,30 @@ half is foretold.
 - **How means are counted.** First a person's own rate, averaged over people with enough chances. That
   favoured whoever had many hands. Now chances and times count by the hand, everybody weighing the same,
   so the mean is what a table of these people does.
-- **What a fitted curve says.** It holds the hands and the common beginning every fit starts from (0,
-  spread 1). The beginning is now taken out before the smooth distribution is fitted. With it in,
-  everybody was pulled to the middle twice and invented people were too much alike. Found by the spread
-  table while building.
+- **From styles to people, three tries.** The first file treated every person's fitted curve as what their
+  hands say, though it holds the common beginning too (0, spread 1), so everybody was pulled to the middle
+  twice. The second took the beginning out again. That was right for the first fit, which left numbers
+  unused, and too wide for the final one: 36% of the invented people were solid and 25% of the real ones.
+  Now the distribution is fitted to draws from everybody's own curve, with nothing taken out.
+- **One distribution for everybody.** The first files had one for weak people and one for solid ones. A bell
+  curve around solid people also gives people who aren't. Now everybody comes from one distribution, and the
+  same rule says of real and of invented people whether they are solid. If more than one in four are, some of
+  them are drawn again.
+- **How many bell curves.** As many as foretell best the styles of people left out, at most three. A fixed
+  price for every curve had allowed only one, which cut off the loosest people. At least 100 people stand
+  behind each curve (it was 50).
+- **Who is solid.** The first rule was a curved function of the style, hardly pulled to flat. It had learned
+  luck: on people left out its slope was 0.07 where 1 is right. Now it is a straight line, pulled to flat as
+  much as foretells best what people win who were left out (slope 0.92, z 6.7).
+- **A stretch of 1.2.** Who isn't well known is fitted closer to the middle than they are. Without a
+  stretch the invented people differed 10 to 25% too little (plays a hand 12.4, real 13.8). 1.0, 1.15 and
+  1.25 were tried on seed 1,317,841, and 1.2 taken for both ranges. The sealed people were not looked at.
+- **How many numbers a style has: 32.** The list above ended at 24, and 24 was the best of it. 32 is as good
+  on the held-back hands (1.4808 bits against 1.4809) and better once sizes count (1.9800 against 1.9827).
+- **How the styles are fitted.** Their price now comes in slowly over the first 40% of the rounds. Before that
+  the network left some of the numbers unused, and people were 20 to 40% too much alike after the flop. The
+  network's weights are pulled a little to 0, because longer fits had begun to foretell held-back hands worse.
+  What a style does isn't pulled. Both were found on the tuning people's held-back hands.
+- **How moods are tested.** Two fits, one with moods and one without, differ by more than moods are worth. So
+  the network and the styles are fitted without moods first. Then only the moods are fitted on top, and the
+  same held-back hands are foretold with and without them.
