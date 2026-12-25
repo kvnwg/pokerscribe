@@ -77,7 +77,7 @@ pub use file::{
 pub use matches::{lbr_match, Deals};
 pub use play::{Blueprint, SmallBets};
 pub use post::{PostProcess, PostStats};
-pub use probs::{map_file, resident_split, Load, Probs, ResidentSplit};
+pub use probs::{map_file, resident_split, Advice, Load, Probs, ResidentSplit};
 pub use respond::{response_value, ResponseGame, ResponseState, ResponseValue};
 pub use route::{open_route, FileRoute, LimpRoute, RouteScope};
 pub use spec::{

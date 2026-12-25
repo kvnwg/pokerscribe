@@ -1,13 +1,9 @@
 //! A Rust strategy that Python asks for the chances of each action at a hand (Phase 8, B8):
 //! the blueprint as the app's seat in tools/simulate.py, compared with B0 in that seat.
 
-use std::path::Path;
 use std::sync::{Arc, Mutex};
 
-use lbr::{
-    ActionProbs, AlwaysCall, AlwaysFold, AlwaysRaise, CallOrRaise, PublicState, RaiseSize,
-    UniformRandom,
-};
+use lbr::{ActionProbs, PublicState};
 use nlhe::Action;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
