@@ -109,7 +109,7 @@ def test_the_page_may_name_what_the_next_council_can_be():
     for more in ("&shy=1:2:3", "&shy=G1:2:3:4:5:6_", "&shy=G1:2:3:4:5:-6", "&debts=yes"):
         with pytest.raises(SystemExit, match="isn't allowed here"):
             MC.new_council_settings({**WORDS, "options": STAND_IN + more})
-    for more in ("&margin=2", "&pool=on", "&within=0.5", "&deals=28", "&pull=1:2:3"):       # words of the measuring programs, which no agent's name may hold
+    for more in ("&margin=2", "&pool=on", "&within=0.5", "&deals=28", "&pull=1:2:3", "&moves=off"):       # words of the measuring programs, which no agent's name may hold
         with pytest.raises(SystemExit, match="isn't allowed here"):
             MC.new_council_settings({**WORDS, "options": STAND_IN + more})
     assert MC.new_council_settings({**WORDS, "options": STAND_IN.replace("kinds=GTDR", "kinds=GTDRW"), "fakes weakness": "-0.4 ± 0.9"})
@@ -117,7 +117,7 @@ def test_the_page_may_name_what_the_next_council_can_be():
 
 def test_the_engine_here_knows_every_word_that_the_page_may_name():
     """The list above is a copy in these tests. This is the engine of this very checkout."""
-    assert set(MC.engine_words()) == set(MC.NEW_COUNCIL_MORE) - {"kinds"} and "P" in MC.engine_kinds()
+    assert set(MC.engine_words()) == set(MC.NEW_COUNCIL_MORE) - {"kinds"} | MC.NOT_IN_AN_EXAM and not MC.NOT_IN_AN_EXAM & set(MC.NEW_COUNCIL_MORE) and "P" in MC.engine_kinds()
 
 
 def test_no_config_for_words_that_this_engine_doesnt_know(kit, tmp_path):

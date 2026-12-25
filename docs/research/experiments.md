@@ -12653,9 +12653,19 @@ The second rented job of the day, planned and with its bars written before the l
 - **A control of the way itself:** practice players with known strategies went down the same path, off by 0.001 to 0.003. It first showed two faults, mended before the reading.
 - **How much hangs on it:** bets of more than three pots carry 28 to 47% of V1b's gain where it gains, and 9 to 39% of today's council's. At the amateurs V1b's lose 9.1 ± 1.8 bb/100.
 - **A correction by size of bet, learned on half of the people, is right about the other half:** the gap goes from -0.0997 to 0.0000 ± 0.0086, with 0.033 ± 0.004 fewer bits a decision.
-- **In chips it stops** (V1b with it less V1b, 120 sessions a table): formula **-7.5 ± 2.8**, amateur +5.2 ± 2.4, folk's open people -2.6 ± 3.3, together -1.7 ± 1.6. The rule was none behind by 2.5 errors.
+- **In chips it stops** (V1b with it less V1b, both with V1b's first weighing of bluffs, 120 sessions a table): formula **-7.5 ± 2.8**, amateur +5.2 ± 2.4, folk's open people -2.6 ± 3.3, together -1.7 ± 1.6. The rule was none behind by 2.5 errors. Beside it, after the stop: with all four kinds sitting, as in the exam, -2.3 ± 1.3 over formula, amateur, learned and the folk, and -4.3 ± 1.7 at learned.
 - **Afterwards, deciding nothing:** it halves our huge bets after the flop. On the flop, where most of them are, those that stay win as much apiece as all of them did. So it costs where they win and helps where they lose. After the say it is the second better forecast that wins less at invented players.
-- Seeds 1,318,531 to 1,318,540. 1,318,541 to 1,318,545 were never played.
+- Seeds 1,318,531 to 1,318,541. 1,318,542 to 1,318,545 were never played.
+
+## What the council believes about its bets of more than three pots: wrong in opposite ways at different tables (25 Dec 2026, $0)
+
+**`runs/council/huge_bets/README.md`.** V1b on the players and cards of the study above, played again with a diary (`diary=`, off by default, changes no move: 16,444 moves the same to the last digit). Then once more with the V1b that is on main, whose bluffs count by the kind that sees the least: the same answer, and its figures stand here. Plan and rule before each reading. Nothing adopted, no idea for a new version.
+
+- **Believed +10.9 ± 0.2 bb a bet over the file's move, won +4.6 ± 0.7** (plain mean of four tables). Formula 7.9 believed and 10.6 ± 1.7 won, amateur 12.0 and **-3.2 ± 0.7**, learned 11.6 and 7.5 ± 1.7, the folk's open people 12.0 and 3.5 ± 0.8.
+- **Too high at the amateurs and the folk, not at formula.** The biggest part is what a call brings: whoever stays in has better hands than the models think at the amateurs (+9.0 ± 1.6 bb a bet) and the folk (+6.4 ± 1.1), and worse ones at formula (-4.1 ± 1.2). So the rule names no culprit.
+- **The chance of a call is about right at three tables** (the folk stay in 0.32 of the time, 0.29 believed). Only the amateurs fold far more than believed (0.11, 0.28).
+- **Wrong the same way at every table, but small:** the luck of choosing the best of several moves (0.8 ± 0.1 bb) and the file's own move, worth 2.0 ± 0.4 more than the play-outs say.
+- One number for all tables, on the call or on the price, can't mend this. No new seeds.
 
 ## The exam would refuse the better council: it is 4.4 behind at the amateurs (25 Dec 2026, $0)
 
