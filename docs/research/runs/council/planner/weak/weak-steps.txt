@@ -1,0 +1,16 @@
+2026-12-25T16:21:31Z built from 24123170
+2026-12-25T16:21:31Z build ended
+2026-12-25T16:24:24Z card groups
+2026-12-25T16:24:36Z trained 134: 
+2026-12-25T16:24:36Z train ended
+2026-12-25T16:25:01Z (the first training stopped at once: Linux refused one request of 16 GiB; vm.overcommit_memory=1 set as in runs/council/HANDOVER.md, nothing had been trained or played, same command again)
+2026-12-25T16:25:12Z card groups
+2026-12-25T17:05:45Z trained 0: mwi-1.bps
+2026-12-25T17:05:45Z train ended
+2026-12-25T17:08:42Z weak/fixed-folk-000.csv
+2026-12-25T17:10:40Z weak/fixed-formula-000.csv
+2026-12-25T17:11:34Z (checked: the program that plays was built from 241231700 of claude/outside-base-1, clean, which holds 5903579d0, V1b's bluffs by the kind that sees the least)
+2026-12-25T17:12:51Z weak/fixed-amateur-000.csv
+2026-12-25T17:14:06Z weak/fixed-learned-000.csv
+2026-12-25T17:17:57Z weak/fixed-gut-000.csv
+2026-12-25T17:17:57Z fixed ended
