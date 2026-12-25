@@ -1,8 +1,8 @@
 # Two files, the second lab: does it hold with better files and another training's luck?
 
-SECOND LAB: first figures, `gr20` and `td20` gain as much at weak tables they never met as the small files did. Strikes at about 20:30 UTC (machines 1 and 2), later for `gr40`, `gr10` and `td40`
+SECOND LAB: `gr40` (p = 0.4) is far too greedy: +61.5 at `learned`, no more than `gr20` at the folk, and -43 alone among strong strangers. `td20` still looks best. Strikes from about 20:30 UTC
 
-**19:54 UTC, 25 December 2026. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees). The next tree's study is on main (#406), so this branch now adds only the second lab.
+**20:02 UTC, 25 December 2026. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees). The next tree's study is on main (#406), so this branch now adds only the second lab.
 
 ## Figures so far
 
@@ -12,7 +12,7 @@ bb/100, practised file minus this machine's `mwi` on the same cards. ± is the l
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `gr20` (machine 1) | 24.13 million, 11.9 GB and 4.7 GB squeezed | **learned +27.5 ± 0.5, folk +26.5 ± 0.8** | -8.3 ± 0.3 | 5% | playing | playing | playing | - |
 | `td20` (machine 2) | 26.75 million | **formula +12.1 ± 0.3, amateur +12.6 ± 0.4** | -1.5 ± 0.2 | 27% | playing | playing | playing | - |
-| `gr40` (machine 3) | **14.91 million**, 7.1 GB squeezed | trained, plays now | | | | | | |
+| `gr40` (machine 3) | **14.91 million**, 7.1 GB squeezed | **learned +61.5 ± 0.7, folk +25.1 ± 1.0** | **-43.3 ± 0.3** | 1% | playing | playing | playing | - |
 | `gr10` (machine 4) | trains | | | | | | | |
 | `td40` (machine 5) | no line pushed yet | | | | | | | |
 | *First lab, `gr20`* | *12 minutes, 20 card groups* | *learned +33.0 ± 0.5, folk +27.0 ± 0.6* | *-9.7 ± 0.1* | *4%* | | | | |
@@ -20,6 +20,7 @@ bb/100, practised file minus this machine's `mwi` on the same cards. ± is the l
 
 - **The gain holds with better files and other trainings,** for both. `mwi` itself wins 32.7 at `learned` and 16.5 at the folk, 29.0 at `formula` and 14.9 at the amateurs.
 - **So does the cost:** alone among strong strangers `gr20` loses 13.3 ± 0.4 to the outside bot's table, 5.9 ± 0.4 at `third` and 5.7 ± 0.4 at `lean`. `td20` loses 2.6, 1.0 and 0.9 there (± 0.4). They can only be let out for hands against players who are surely weak.
+- **`gr40` costs five times as much as `gr20` among strong strangers** (-50.9, -39.1 and -39.9 at the three tables) and wins nothing more at the folk, the honest table made of real people. Its gain at `learned` doubles. It could play in 1 of 100 of a strong stranger's hands. It also has only 0.62 of `gr20`'s rounds, so a part of the loss may be too little training. One training.
 - **With p = 0.4 the squeezed memory slows the training:** about 8,000 rounds a second at first, 2,600 to 5,500 from minute 7 to 16, then 6,000 to 8,700. It got 0.62 of `gr20`'s rounds, partly because a round with more weak players takes longer anyway. With p = 0.2 nothing was lost.
 - The first lab's rows are from `BOLDER.md` (`claude/weak-seats-1`): other cards, other strangers, so they stand beside mine only roughly.
 - No illegal move. Lines: `lines/1` here, the others on `claude/next-tree-lines-M`.
