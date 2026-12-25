@@ -40,7 +40,7 @@ The job reads its own lines by these rules (`tools/many_cores/job.py`, `reading`
 
 The other legs explain, and decide nothing. Three guesses are tested with them:
 
-1. **A jam at the busiest locks that keeps itself going.** Then `today-64` is near 37,000 again with most of the profile in `Locks::hold`, and today's way on 32 threads is as fast as on 64 or faster.
+1. **A jam at the busiest locks that keeps itself going.** Then `today-64` is near 37,000 again with most of the profile in `Locks::wait` (the new way waits in `Locks::wait_patiently`), and today's way on 32 threads is as fast as on 64 or faster.
 2. **No huge pages.** Then `today-written` alone is much faster than `as-it-was`.
 3. **A thread is taken off its core while it holds a busy lock.** Then today's way is much faster on 62 threads than on 64, and `involuntary_switches` is high.
 
