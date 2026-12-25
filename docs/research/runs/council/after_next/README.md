@@ -4,6 +4,20 @@
 
 The plan, its rule and its seeds were written first: `PLAN.md`. $0, offline. Nothing here adopts anything.
 
+## Which V1b this is
+
+Written at 17:15 UTC, before any table was read. **V1b, X1 and X2 here weigh an agreed bluff the first way.** Such a bluff is played only if every kind of model sees a gain, and is then weighed against the other moves by the **average** of the kinds. Since 13:12 UTC the main code weighs it by **the kind that sees the least** (commit 5903579d0), and that is the V1b that would be bought. This branch took V1b in at 12:39 UTC and never got the change. Another session found it (`../next_version/JOINED.md` on `claude/exam-four-1`).
+
+| | Weighing here | Touched? |
+| --- | --- | --- |
+| V0, today's council | | No, the same hands in both codes |
+| V1, no extra bluffs | | No, it makes no such bluff |
+| V1b, X1 and X2 | the first | Yes. V1b played otherwise in 3 of 20 sessions with the second one |
+
+- **The question of this page is still asked fairly:** X1 and V1b differ only by the single people and by their prices. The manager decided that the tables go on.
+- **The strikes and the prices of step 1 belong to the first weighing.** X1's 0.16 is not carried over to a version that would be bought. That one needs strikes of its own on the joined code.
+- **What could differ:** with five kinds the one that sees the least sees a little less than with four. So under the second weighing X1 may bluff a little less often against V1b than here. How much that is worth isn't measured.
+
 ## Step 1: what five open councils lose, and the prices
 
 Read once, 16:50 UTC, when all 16 sessions of both had played (300 deals a session from all six seats, seed 1,318,463, the lab file of `PLAN.md`; `readings/prices-first.txt`). Big blinds a hand more than from five plain files, the error by session:
