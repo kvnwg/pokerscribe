@@ -1,9 +1,9 @@
 # Can the new council be tricked, and does it lose among strong players? ($0)
 
-**Where it stands (25 December 2026, 10:58 UTC): the form that leads is "no extra bluffs", `agree=off&bluffs=off`, price 0.15.** The rented job `council-1` is made for it (`../next_version/council_1/`).
+**Where it stands (25 December 2026, 10:57 UTC): the form that leads is "no extra bluffs", `agree=off&bluffs=off`, price 0.15.** The rented job `council-1` is made for it (`../next_version/council_1/`).
 Three versions that leave out more could still pass it, if one of them is safe at 0.10 or less. Their strikes play now, 5 of 32 sessions are through, and the last is expected between 13:00 and 14:15 UTC.
 
-**The best trick on paper is read with the bigger sample (25 December 2026, 11:00 UTC, once): every version with a safe price passes.** The bar is an upper 95% bound below +5 bb/100 over a session.
+**The best trick on paper is read with the bigger sample (25 December 2026, 10:56 UTC, once): every version with a safe price passes.** The bar is an upper 95% bound below +5 bb/100 over a session.
 
 | | The best trick, by its figure | The highest upper 95% bound | Safe? |
 | --- | --- | --- | --- |
