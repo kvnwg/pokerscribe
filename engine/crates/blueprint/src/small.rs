@@ -41,10 +41,10 @@ use std::io::{self, Read};
 use std::path::Path;
 
 use abstraction::xxh64::Xxh64;
-use memmap2::{Advice, Mmap};
+use memmap2::Mmap;
 
 use crate::file::{check_format, same_file, Header, Layout, ONE};
-use crate::probs::{map_file, open_uncached, Load};
+use crate::probs::{map_file, open_uncached, Advice, Load};
 
 pub const MAGIC: &[u8; 8] = b"PSBLUES\n";
 pub const VERSION: u32 = 1;

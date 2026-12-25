@@ -42,12 +42,11 @@ use std::sync::Arc;
 use abstract_game::{AbstractGame, BettingTree, Bucketer, Rake, TableGame};
 use abstraction::xxh64::Xxh64;
 use cfr::{DenseLayout, Game, Mccfr};
-use memmap2::Advice;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::buckets::TablesInfo;
-use crate::probs::{map_file, open_uncached, Load, Probs};
+use crate::probs::{map_file, open_uncached, Advice, Load, Probs};
 use crate::small::{self, Small};
 use crate::spec::{describe_menu, describe_table_menus, ShareRule, Spec, TableSpec};
 

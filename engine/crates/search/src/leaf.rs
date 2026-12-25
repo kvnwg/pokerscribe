@@ -74,7 +74,7 @@ use std::path::Path;
 use abstract_game::tree::BettingTree;
 use abstract_game::{preflop_class, Bucketer, GroupMap, Next, PREFLOP_CLASSES};
 use blueprint::{Load, RakeInfo};
-use memmap2::{Advice, Mmap};
+use memmap2::Mmap;
 use nlhe::{Action, Card, Config, Rake, State, Street};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -668,7 +668,8 @@ impl LeafTables {
                 let from = start + 4 * (i * blocks + block) * size;
                 // The node's table is about to be read whole (a flop solve reads most of
                 // its cells): ask for all of it at once rather than a page at a time.
-                let _ = map.advise_range(Advice::WillNeed, from, 4 * size);
+                #[cfg(unix)]
+                let _ = map.advise_range(blueprint::Advice::WillNeed, from, 4 * size);
                 Values::File {
                     bytes: &map[from..from + 4 * size],
                     half: *half,
@@ -817,7 +818,7 @@ impl LeafTables {
                 "the file is longer than its header says",
             ));
         }
-        let map = blueprint::probs::map_file(&file, Advice::Normal)?;
+        let map = blueprint::probs::map_file(&file, blueprint::Advice::Normal)?;
         if map.len() != len {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,
