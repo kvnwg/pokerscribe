@@ -12070,6 +12070,21 @@ bb/100 over R4 in the same seat, both tests together:
 - **Not seen by it:** B is public and can't be trained further; no bot of somebody else sat there; the attackers test the file and not the council; nobody who fakes weakness (in the lab +1.3 ± 1.1 on B, 5 are allowed).
 - The owner was asked whether it becomes our bot. Nothing changes for our own files either way: they are compared with R4.
 
+## How much is left at weak tables, and what leaves it there: the four kinds should vote, not agree (25 Dec 2026, $0)
+
+Our council plays another move than the file's only if all four kinds of model say that it gains. How much would somebody win who knows the very players, and what do we lose on the way? All on the same cards, each other move priced against the
+very players. bb/100 more than the plain file, sessions of 300 hands, two lab files. Seeds 1,317,721 to 1,317,780. **`runs/council/room/README.md`**, plan and every change in `PLAN.md` there.
+
+- **The ceiling:** +259 ± 5 at the three weak kinds together, for knowing how they play and never their cards. The same on a second training. Today's safer council: +12 ± 2.
+- **The dearest step:** our models aren't the right people, 106 ± 8 (and 49 ± 7 for the right maker with other people). **Then our own caution:** all four kinds must agree, 64 ± 6. One error off, the hedge, the gate and the account together 25.
+- **More than half of it is on the flop,** and most in betting more, with weak hands (+68) and good ones (+42).
+- **More hands alone don't help:** without caution the four kinds win as much in hands 1 to 30 as in 101 to 300.
+- **The proposal:** the plain average of the four kinds decides, all other cautions stay (`salt=1&home=seat&pays=0.06&credit=7.5&agree=off`). It leads the safer council by +25 ± 3, on the second file by +28 ± 3, at the blind kind by +33 ± 6, among very loose players by +19 ± 6.
+- **Confirmed on fresh cards,** without the kind of model that knows the players: **+11.2 ± 1.6**, 160 sessions a kind, rule written before. Nearly all of it at the formula players (+32.2 ± 3.6); learned +3.0 ± 1.3, amateurs -1.7 ± 3.0.
+- **The other candidate,** one pot of all models weighted by fit, passed the same tests and lost the choice by 12.2 ± 4.0.
+- **B0 still leads at very loose tables:** +56 ± 2 more than the plain file, the proposal +42 ± 6, the truth +259 ± 13.
+- **Not tested: safety.** It plays another move than the file's in 12 to 17% of its moves, today's in 3 to 4%. Next: somebody who fakes weakness (5 bb/100 allowed), five strong strangers, the outside bot's file, a fresh blind kind. No new version, nothing adopted.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
