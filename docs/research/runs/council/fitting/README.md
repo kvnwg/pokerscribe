@@ -1,4 +1,4 @@
-READY FOR A SECOND MACHINE (25 December 2026, 23:00 UTC, with a new price). **V2F now plays at 0.23. Tables already played at 0.20 don't count: please start again with the command below, in its new folder.** If nobody starts by about 23:45 UTC, part 2 runs here.
+**NO SECOND MACHINE IS NEEDED ANY MORE (25 December 2026, 23:37 UTC).** Part 1 is in, and part 2 runs on this machine until about 02:05 UTC. Rows of part 2 from another machine wouldn't be used, so please don't start it.
 
 # Does fitting the models to each player help the next council?
 
@@ -17,20 +17,8 @@ What five open councils lose a hand, on this lab file, by session with 300 deals
 - **V2F pays three cents more than V2: 0.23.** That is the rule of `PLAN.md`, after a mistake in my program was put right (told there).
 - **A warning about V2 itself: on this file 0.20 looks too cheap.** By the planner's bound V2 needs about 0.24 against somebody who acts weak as always (`small:1`) and about 0.29 against somebody who limps and gives up (`gives:6`). The 0.20 came from a strike of 0.62 ± 0.08 on the planner's file. This is a small lab file, 8 to 16 sessions, and the two ways of acting weak differ by one error only, so it is a warning and no result. **Before V2 or V2F is bought, it needs strikes on the real file, and `gives:6` belongs among them.**
 
-## Part 2: the one command
-
-For a machine with 4 cores and 15 GB, nothing heavy beside it, about 2 hours 20 minutes. It builds its programs itself. `FILE` is the lab file with its words, with whole paths, as in `../next_version/exam_kinds_2/`:
-
-```
-git fetch origin claude/people-kind-1 && git worktree add --detach $HOME/fitting-23-code origin/claude/people-kind-1
-FILE='/WHERE/K-3600.bps?tables=/WHERE/ITS-CARD-GROUPS&map=1' PART=2 bash $HOME/fitting-23-code/docs/research/runs/council/fitting/run.sh $HOME/fitting-23 build tables
-```
-
-- **K-3600 is good.** Every difference is taken on one file, so another file or tree on the second machine adds a little noise and nothing else. A file of `big-tree`'s tree would be closer to our best bot, but it takes 50 minutes to train: `... run.sh $HOME/fitting-23 build train tables`, without `FILE`.
-- The same command goes on after a stop. `$HOME/fitting-23/steps.txt` gets a line for each finished table, 60 in all.
-- **Then** please put `$HOME/fitting-23/chips/*.csv`, `chips/*.txt` and `steps.txt` into `docs/research/runs/council/fitting/part2/` on a branch of yours, say which file it was, and don't read the figures. They are read once, together with part 1.
-- **A third machine isn't needed.** It would save about half an hour.
-
 ## What runs here
 
-Part 1: the strikes are done, and 3 of the 15 rounds of tables follow, about 35 minutes. If no second machine has started by then, part 2 runs here too, until about 02:15 UTC.
+- **Part 1 is in:** the strikes, and 3 of the 15 rounds of tables (23:36 UTC, nothing failed, unread).
+- **Part 2, 12 rounds,** on the same machine with the same lab file (`big-tree`'s tree, 60 card groups), its own cards and its own players. Started at 23:37 UTC.
+- To play it again: `bash run.sh OUT build train strikes tables`, then the same with `PART=2` and `tables`. The same command goes on after a stop.
