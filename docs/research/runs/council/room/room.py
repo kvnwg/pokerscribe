@@ -34,8 +34,11 @@ SIDE = [
     (SAFER + "&pool=on&deals=4", "the pot with the account", SAFER),
     (FROZEN + "&pool=on", "the pot with the usual deals", FROZEN),
     ("salt=1&home=seat&margin=0&hedge=0&gate=off&pool=on&deals=4", "the pot without any caution", AVERAGE),
+    (FROZEN + "&agree=off", "THE AVERAGE with the usual caution", FROZEN),
+    (SAFER + "&agree=off", "the average with the account", SAFER),
     (FROZEN + "&related=off", "frozen, without the related kind", FROZEN),
     (FROZEN + "&related=off&pool=on&deals=4", "the pot, without the related kind", FROZEN + "&related=off"),
+    (FROZEN + "&related=off&agree=off", "the average, without the related kind", FROZEN + "&related=off"),
 ]
 # The kinds of model that are left where the players' own workshop is taken away.
 OTHERS = {"formula": "&kinds=TDR", "amateur": "&kinds=GTD", "learned": "&kinds=GR"}

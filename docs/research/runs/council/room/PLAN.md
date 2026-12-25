@@ -131,3 +131,20 @@ their moves the copies repeat. It must be all of them. What our moves do to thei
 **Strong strangers:** a real stranger sorts the cards differently, and there is none on this machine. Making one takes about half an hour of all four cores. That isn't cheap tonight, so it stays for the plan of a new version.
 
 **Order:** the three arms with the account and the usual deals first (they were queued), then test 1, then test 2, then more sessions of the steps, the very loose table and the second file. The second file's training is paused while tests 1 and 2 play.
+
+## A second candidate: the average of the four kinds (25 December 2026, 01:22 UTC)
+
+Written after the first three arms with the pot were read (40 sessions a kind), before the two tests above were read, and before anything below plays.
+
+**What came out:** without any caution the pot wins +71 ± 7, the plain average of the four kinds (step 3) +102 ± 6. So weighing by fit isn't what helps. What helps is that the least hopeful kind no longer decides alone. Then the simpler
+change is the better candidate: **the average of the four kinds, with everything else as in the council** (one error off, the hedge, the gate).
+
+| Arm | Words |
+| --- | --- |
+| the average with the usual caution | `salt=1&home=seat&agree=off` |
+| the same with the account | `salt=1&home=seat&pays=0.06&credit=7.5&agree=off` |
+
+They play where the pot played: the three kinds, 40 sessions each, and the same without the related kind of model (the first arm only); the blind kind, 80 sessions. **The rule is the one above:** it holds if it wins more than the frozen council by 2.5 errors in both tests, the
+one without the related kind and the one at the blind kind.
+
+Two candidates have two chances, so a narrow pass of one of them is worth less. Whichever is proposed must win again on fresh cards, with everything fixed beforehand.
