@@ -4,6 +4,8 @@ Started on 24 December 2026, 22:25 UTC. The question and the bar are the manager
 
 - **Strength: yes.** After the same 1.5 million further rounds, a training from the strategy alone is 2.10 ± 0.02 ahead of X among strangers. The real numbers give 2.62 ± 0.02, so it gets 80% of that. In all four fresh trainings.
 - **The attacker: no.** fcpa6 wins 6.07 ± 0.79 more from d than from X, 7.6 errors. In all four fresh trainings.
+- **Why, measured afterwards:** it is the price of going on from an old file, not of the missing numbers. From X's **real** numbers the attacker's extra win is larger still (+18.0 ± 1.2 against +4.4 ± 1.1 in one more training). From nothing it is small
+  (+1.22 ± 0.62). With three times the rounds it shrinks clearly from the real numbers, and perhaps from the file (1.8 errors). The verdict stays.
 - **With the harder holes it fails twice:** 41% of b's gain (half was asked), and fcpa6 wins 5.57 ± 0.72 more.
 
 **Like you're five.** A player who has practised for years writes down what they do in every situation, but not why. Can somebody else read that notebook and go on practising from there, instead of starting again? The outside bot's file is such a
@@ -169,7 +171,7 @@ Beside it, no rule:
 | Always the smallest raise | +10.64 ± 4.57 | +20, +17, +1, +5: one training here is luck |
 | Always raises the pot | +54.13 ± 9.44 | +66, +48, +30, +72: here too |
 
-The reading had fcpa6 play against X and d only. So it can't say whether the start from the file makes the attacker's win, or any short training the new way.
+The reading had fcpa6 play against X and d only. So it can't say by itself whether the start from the file makes the attacker's win, or any short training the new way. The next section looks for that.
 
 ## Why does the attacker win more? (written on 25 December, 05:58 UTC, before it ran)
 
@@ -179,5 +181,33 @@ The reading had fcpa6 play against X and d only. So it can't say whether the sta
 2. **Do the real numbers have the same price, and does it go away with more rounds?** One more X (seed 1,317,681), its real numbers kept. b and d after 1.5, 3 and 4.5 million further rounds, c after 1.5 and 4.5 million.
 
 If b and c show it too, it is the price of few rounds the new way, and going on from B would pay it whichever way it starts. If only d shows it, the table is to blame. One training in the second part, so only large differences count there.
+
+**What came out (07:23 UTC, measured, `why.txt`). Neither of the two cases I had written down.**
+
+fcpa6 wins more, on the reading's four trainings, the same deals:
+
+| | From c than from X | From d than from c |
+| --- | --- | --- |
+| The four trainings | +0.86, +1.66, +2.02, +0.35 | +4.85, +6.72, +3.38, +4.44 |
+| Together | **+1.22 ± 0.62** | **+4.85 ± 0.70** |
+
+One more X, trained on for longer (X: -1.66 among strangers, fcpa6 wins 39.2 ± 1.1 from it):
+
+| Further rounds | fcpa6 wins more than from X: b, real numbers | **d, the file alone** | c, from nothing | Edge over X: b | d | c |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1.5M | **+18.0 ± 1.2** | **+4.4 ± 1.1** | +2.4 ± 1.2 | +2.61 | +2.21 | -1.83 |
+| 3M | +11.9 ± 1.2 | +2.9 ± 1.1 | | +2.91 | +2.59 | |
+| 4.5M | +9.6 ± 1.2 | +2.6 ± 1.1 | +1.3 ± 1.2 | +3.09 | +2.89 | +1.82 |
+
+(d's rounds include its hold. Edges ± 0.04.)
+
+- **A short training the new way isn't enough to cause it:** c shows little.
+- **The table isn't to blame:** the real numbers pay about four times the price that d pays.
+- **It is the going on itself. Whether d's price fades isn't clear.** From 1.5 to 4.5 million rounds b's falls by 8.45 ± 0.97, d's by 1.77 ± 0.99, 1.8 errors. After 4.5 million rounds d is at +2.6 ± 1.1, 2.3 errors, in one training. That is no pass: nobody set a bar there, and one training can't show that it's gone.
+- **My guess at the reason, not tested:** X's own average hardly counts (a thousandth, which was best for strength), so the file is an average over the new rounds only. Starting from large old numbers the play moves slowly, so that average covers little, and an attacker finds it.
+  c starts from small numbers and swings more. If that's right, X's play at a larger weight, or more rounds, would lower the price. The pilot chose the weight by strength alone and never looked at the attacker. That was a gap in my pilot.
+- **What it doesn't touch:** a training that is carried on from its own checkpoint with its own average at full weight, as our trainer does it. Nobody measured the attacker on the factor 14 or the thousandth before.
+
+**What would settle it ($0, not started):** the weight of X's play (a thousandth, a hundredth, a tenth) and the rounds, chosen on the attacker and the strangers together, on this one X. Then a new bar, and a new reading on fresh trainings.
 
 Programs: `programs/`, and `pilot/` for the ways that lost and all the pilot's matches. Engine: one function that edits a run's numbers (`Mccfr::edit_dense_sets`), which no training calls by itself. Seeds 1,317,601 to 1,317,700.
