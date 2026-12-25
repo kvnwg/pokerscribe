@@ -120,22 +120,26 @@ def idle(folder, *names):
 # A rule: how a hand is charged. `kind`: flat (every hand that starts open), could (hands in which it could act), moved (hands in which it changed a move),
 # bill (the bill of the hand), table (the bill, but one account for the whole table). `price`: blinds; `credit`: at the start; `floor`: how deep an account may
 # fall; `least`: what an account must hold for the council to be open, times the number of possible councils (for the bills; the others ask for the price);
+# `now`: what was charged isn't multiplied, and the credit and the gifts are divided by the number of possible councils as it is now; as good as the
+# usual way for five councils, and better where players turn out to be none (no floor then).
 # `part`: with bill and table, this part of the bill is charged and `price` on top as in `flat` or `could` (`base`).
 class Rule:
-    def __init__(self, kind, price=0.0, credit=7.5, floor=0.0, least=0.0, part=1.0, base="could", key="calm", most=1e9):
+    def __init__(self, kind, price=0.0, credit=7.5, floor=0.0, least=0.0, part=1.0, base="could", key="calm", most=1e9, now=False):
+        self.now = now
         self.kind, self.price, self.credit, self.floor, self.least, self.part, self.base, self.key, self.most = kind, price, credit, floor, least, part, base, key, most
 
     def __str__(self):
         out = f"{self.kind} price {self.price:.3g} credit {self.credit:g}"
         if self.kind in ("bill", "table"):
             out += f" least {self.least:g} part {self.part:g} on {self.base}" + ("" if self.most > 1e8 else f" most {self.most:g}")
-        return out + ("" if self.floor == 0 else f" floor {self.floor:g}")
+        return out + ("" if self.floor == 0 else " debts" if self.floor < -1e8 else f" floor {self.floor:g}") + (" now" if self.now else "")
 
 
 def replay(session, rule):
     """One session at a weak table under a rule: hands in which the council could act, moves changed, what they win (blinds), charged, hands."""
     account = [rule.credit] * 6
     table = rule.credit
+    spent, given, table_spent, table_given = [0.0] * 6, [rule.credit] * 6, 0.0, rule.credit
     acts = moves = 0
     gain = charged = 0.0
     bill_rule = rule.kind in ("bill", "table")
@@ -144,6 +148,9 @@ def replay(session, rule):
         sure = h["sure"]
         many = 6 - len(sure)
         need = many * (max(rule.least, rule.price) if bill_rule else rule.price)
+        if rule.now:
+            account = [g - many * x for g, x in zip(given, spent)]
+            table = table_given - many * table_spent
         if rule.kind == "table":
             open_ = set(sure) if table >= need and table > 0 else set()
         else:
@@ -170,6 +177,13 @@ def replay(session, rule):
                     for p in range(1, 6) if b else ():
                         costs[p] += many * rule.part * max(-rule.most, b[0][which][p])
         charged += sum(costs)
+        if rule.now:
+            for p in range(1, 6):
+                spent[p] += costs[p] / many
+                given[p] += h["gave"][p]
+            table_spent += sum(costs) / many
+            table_given += sum(h["gave"][1:])
+            continue
         for p in range(1, 6):
             account[p] = max(rule.floor, account[p] - costs[p] + h["gave"][p])
         table = max(rule.floor, table - sum(costs) + sum(h["gave"][1:]))
