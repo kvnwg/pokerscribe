@@ -53,27 +53,36 @@ the same attacker, who only folds, checks or calls on the flop and the turn, let
 
 The manager asked for 20,000 deals. These are 2,400 a version and attacker, 14,400 hands, because a deal of the new council takes 2 to 4 times as long, and 20,000 would take hours. Expected error 0.10 to 0.12.
 
-## A safe version (fixed on 25 December 2026, 04:23 UTC, before its first counted hand)
+## Today's council on the outside bot's file (fixed on 25 December 2026, 04:40 UTC, before its first counted hand)
 
-**The idea: a higher price instead of a softer council.** If an open hand costs a faker more than it brings, acting weak again and again doesn't pay. The credit of 7.5 stays, so it is worth the same as today: about 2.5 bb/100 of a session at most.
+The owner's decision is about that version, so it gets the same step 1: `small:1`, 8 sessions, both attackers, 300 deals a session from all seats, 12,000 deals against five plain files. **The same rule:** a strike pays for itself if it brings more than 0.30 by two errors, it doesn't if less by two errors, and in between eight
+more sessions play and the plain figure decides. Beside it the best trick on paper, as in point 2 below, with the bar of +5. It plays on our own small copy of the file (4.2 GB, every answer the same), made on this machine from the download that was here already.
 
-**The rule for a price:** what five open councils lose a hand to the worse of the two attackers, plus one error, divided by five, to the nearest 0.01.
+## A safe version (fixed on 25 December 2026, 04:20 UTC; bans and the stricter price added at 04:40 UTC, before the first hand of either)
+
+**Two ideas.** A higher price: if an open hand costs a faker more than it brings, acting weak again and again doesn't pay. Or a council that leaves out the kinds of move an attacker can use (the manager's idea). The credit of 7.5 stays, so it is worth the same as today: about 2.5 bb/100 of a session at most.
+
+**The rule for a price:** what five open councils lose a hand to the worse of the two attackers, plus two errors, divided by five, rounded up to the next 0.01. So every version stays under its own price by two errors against both.
 
 | Version | Price |
 | --- | --- |
 | Today's | 0.06 |
-| Today's with a safe price | 0.07 |
+| Today's with a safe price | 0.09 |
 | The average, as it is. Not safe, only for comparison | 0.06 |
-| **The average with a safe price** | 0.21 |
-| The average only for what a player has truly paid. The credit buys today's council at 0.07 (the manager's idea: careful while an account is young) | 0.21 |
-| The average, two errors off a gain instead of one. It leaves the file less often, so its price can be lower | from its own strikes |
+| **The average with a safe price** | 0.24 |
+| The average only for what a player has truly paid. The credit buys today's council at 0.09 (careful while an account is young) | 0.24 |
+| The average, two errors off a gain instead of one | from its own strikes |
+| **The average without extra bluffs:** never bets or raises with a weak hand where the file checks, calls or folds. Weak is the room's line: it beats less than 60% of all hands on this board, or of all starting hands | from its own strikes |
+| The same, and it never folds where the file stays in | from its own strikes |
 
-1. **Strikes** against the last one: step 1's eight sessions and deals, both attackers.
+1. **Strikes** against the last three: step 1's eight sessions and deals, both attackers. The manager suggested splitting the loss by kind of move. Playing the banned councils says the same directly, and it also counts what a ban changes in the other moves.
 2. **The best trick on paper,** for every version with a price: 200 sessions show what acting weak truly costs, 60 what the accounts hold after 3, 5, 10 and 20 hands. Six ways: limping, calling at most 1 or 3 big blinds, limping and giving up, never folding (from the start, or only after the flop).
 **A price is safe if the upper 95% bound of the best trick is below +5 bb/100 over a session.** The bar before was the plain figure. This one is stricter, because no live faker plays here.
-3. **Weak tables:** all six versions on the same cards, 80 sessions of 300 hands at each of four kinds. At the first three without the kind of model that knows the players' maker, as in the room's confirming run. The fourth is the blind kind (`gut`), with all models. Read once, when all have played.
+3. **Weak tables:** all versions on the same cards, 80 sessions of 300 hands at each of four kinds. At the first three without the kind of model that knows the players' maker, as in the room's confirming run. The fourth is the blind kind (`gut`), with all models. Read once, when all have played.
 
 **The proposal** is the safe version that wins the most over the four kinds together. It is chosen on these cards, so its figure is a little too good, and it still has to pass steps 2 and 3 below.
+
+**Is there a hole in a council that bluffs less than it bets for value?** Folding against it is right, and `fcpa6` reads its exact play and folds rightly. So that is covered. What neither attacker does is raise as a bluff on the turn after having only called before.
 
 On practice cards (8 sessions at two kinds, never counted) the average kept most of its win at a price of 0.20: +33 of +42 and +67 of +62.
 
@@ -90,7 +99,7 @@ On practice cards (8 sessions at two kinds, never counted) the average kept most
 
 ## The programs
 
-`bash build.sh FOLDER TARGET` makes the lab build: this branch, the council's room (`87c3a6d2`; its later commits change no code) and the reader of the outside bot's small file (`e6306d75`), with `on_room.diff`, which lets a council's name carry the words of a trial, and `softer.diff`, the word `rich=`. It is never pushed. Without those words it plays as before: a
+`bash build.sh FOLDER TARGET` makes the lab build: this branch, the council's room (`87c3a6d2`; its later commits change no code) and the reader of the outside bot's small file (`e6306d75`), with `on_room.diff`, which lets a council's name carry the words of a trial, and `softer.diff`, the words `rich=`, `bluffs=off` and `folds=off`. It is never pushed. Without those words it plays as before: a
 strike and its plain file from `../../trainer_hands/council_tricks/` came out the same, all 600 rows.
 
 `strike` (new, `engine/crates/council/examples`) plays the strikes of a session in one program, with the same rows as `search lbr6`. `step1.sh` plays step 1, `soft.sh` the search for a safe version, `read.py` reads both.

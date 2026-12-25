@@ -1,12 +1,12 @@
 #!/bin/bash
 # The search for a safe version (README.md, "A safe version"), in three stages. The same command goes on after a stop.
-#   FILE=mwi.bps TABLES=k60 OUT=folder BIN=target/release bash soft.sh strikes      two errors off instead of one: the same strikes as step 1
+#   FILE=mwi.bps TABLES=k60 OUT=folder BIN=target/release bash soft.sh strikes      the softer councils: the same strikes as step 1
 #   ... bash soft.sh paper                                                          what acting weak costs and what the accounts hold after it, at every price
 #   ... BLOCKS="0 40" bash soft.sh weak                                             what every version wins at the weak tables, on the same cards
 # OUT is step 1's folder: its notes, sessions and plain strikes are used again.
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); T=${T:-4}; cd "${OUT:?}"; mkdir -p strikes paper weak; X="${BIN:?}/examples"
-F="${FILE:?}?tables=${TABLES:?}&read=never-all-in+near-all-in&map=1"
+F="${NAME:-${FILE:-}?tables=${TABLES:-}&read=never-all-in+near-all-in&map=1}"
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a steps.txt; }
 run() { # its file, command
   local f=$1; shift; [ -s "$f" ] && return
@@ -15,10 +15,11 @@ run() { # its file, command
 versions() { python3 "$D/read.py" versions "$OUT"; }      # name, a tab, its words: the prices come from the strikes
 case "${1:?}" in
 strikes)
-  for slot in 0 1 2 3 4 5 6 7; do [ -s "$(ls strikes/margin_trap6_${slot}_*.csv 2>/dev/null)" ] && continue
-    "$X/strike" --file "$F" --council 'salt=1&home=seat&pays=0.06&credit=7.5&agree=off&margin=2' --notes notes_small1.txt --slots slots_small1.txt --settings fcpa6,trap6 --seed 1317942 \
-      --deals 300 --first $slot --count 1 --threads $T --to strikes/margin >> strikes.log 2>&1; log "slot $slot margin"
-  done;;
+  for who in "margin &margin=2" "nobluff &bluffs=off" "nobluffold &bluffs=off&folds=off"; do for slot in 0 1 2 3 4 5 6 7; do n=${who%% *}
+    ls strikes/${n}_trap6_${slot}_*.csv > /dev/null 2>&1 && continue
+    "$X/strike" --file "$F" --council "salt=1&home=seat&pays=0.06&credit=7.5&agree=off${who#* }" --notes notes_small1.txt --slots slots_small1.txt --settings fcpa6,trap6 --seed 1317942 \
+      --deals 300 --first $slot --count 1 --threads $T --to strikes/$n >> strikes.log 2>&1; log "slot $slot $n"
+  done; done;;
 paper)
   run paper/acts_gave.csv "$X/gifts" --file "$F" --who limps:1,small:1,small:3,gives:6,stays,calls --tables 1316627 --seed 1317941 --sessions 200 --hands 20 --price 100 --shown 400
   versions | cut -f2 | grep -o 'pays=[0-9.]*' | sort -u | while IFS== read -r _ price; do for w in limps:1 small:1 small:3 gives:6 stays calls; do n=${w//:/}

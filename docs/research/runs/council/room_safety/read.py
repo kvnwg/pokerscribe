@@ -92,23 +92,29 @@ def more(folder, who):
 WORDS = "salt=1&home=seat&pays={}&credit=7.5"
 
 
+SOFTER = {"average": "", "margin": "&margin=2", "nobluff": "&bluffs=off", "nobluffold": "&bluffs=off&folds=off"}
+NAMES = {"average": "the average", "margin": "two errors off", "nobluff": "no extra bluffs", "nobluffold": "no extra bluffs, no extra folds"}
+
+
 def lost(folder):
-    """By council: the larger loss a hand of five open ones, to either attacker, with its error."""
-    told, (base, behind) = P.councils(f"{folder}/odds_small1.txt"), plain(folder)
-    return {who: max(loses(folder, who, a, told, base, behind)[:2] for a in ATTACKERS) for who in ("today", "average", "margin")}
+    """By council that has its strikes: the larger loss a hand of five open ones, to either attacker, with its error."""
+    told, (base, behind) = P.councils(f"{folder}/odds_small1.txt"), plain(folder); out = {}
+    for who in ("today", *SOFTER):
+        if not list(Path(folder, "strikes").glob(f"{who}_*.csv")): continue
+        both = [loses(folder, who, a, told, base, behind) for a in ATTACKERS]
+        assert all(len(x[2]) in (8, 16) for x in both) and both[0][2].keys() == both[1][2].keys(), f"{who}: strikes are missing"
+        out[who] = max((x[:2] for x in both), key=lambda x: x[0] + 2 * x[1])
+    return out
 
 
 def versions(folder):
-    """By name: its words, its price, and what five open councils of it lose. The price is a fifth of (the loss plus one error), to the nearest cent."""
-    g = lost(folder); safe = {who: round((x + its) / 5, 2) for who, (x, its) in g.items()}
-    return {
-        "today": (WORDS.format("0.06"), 0.06, g["today"]),
-        "today, safe price": (WORDS.format(safe["today"]), safe["today"], g["today"]),
-        "average": (WORDS.format("0.06") + "&agree=off", 0.06, g["average"]),
-        "average, safe price": (WORDS.format(safe["average"]) + "&agree=off", safe["average"], g["average"]),
-        "average, credit buys today's": (WORDS.format(safe["today"]) + f"&agree=off&rich={safe['average']}", None, None),
-        "average, two errors off, safe price": (WORDS.format(safe["margin"]) + "&agree=off&margin=2", safe["margin"], g["margin"]),
-    }
+    """By name: its words, its price, and what five open councils of it lose. A safe price is a fifth of (that loss and two errors), rounded up to the next cent."""
+    g = lost(folder); safe = {who: math.ceil((x + 2 * its) / 5 * 100) / 100 for who, (x, its) in g.items()}
+    out = {"today": (WORDS.format("0.06"), 0.06, g["today"]), "today, safe price": (WORDS.format(safe["today"]), safe["today"], g["today"])}
+    if "average" in g:
+        out["the average"] = WORDS.format("0.06") + "&agree=off", 0.06, g["average"]
+        out["the average, credit buys today's"] = WORDS.format(safe["today"]) + f"&agree=off&rich={safe['average']}", None, None
+    return out | {f"{NAMES[who]}, safe price": (WORDS.format(safe[who]) + "&agree=off" + SOFTER[who], safe[who], g[who]) for who in SOFTER if who in g}
 
 
 def paper(folder):
@@ -145,7 +151,7 @@ def weak(folder):
     print(f"{n} sessions a kind, bb/100 more than the plain file, priced | formula | amateur | learned | blind kind | all four | the first three")
     for a in order: print(f"{a} | {line(lambda t, s: value(t, a, s))}")
     for a in order[1:]: print(f"{a}, minus today | {line(lambda t, s: value(t, a, s) - value(t, 'today', s))}")
-    for a in order[3:]: print(f"{a}, minus the average | {line(lambda t, s: value(t, a, s) - value(t, 'average', s))}")
+    for a in order[3:]: print(f"{a}, minus the average | {line(lambda t, s: value(t, a, s) - value(t, 'the average', s))}")
     for a in order:
         rows = [r for t in kinds for r in by[t][a].values()]
         print(f"{a}: {sum(int(r['changed']) for r in rows) / sum(int(r['moves']) for r in rows):.1%} of its moves aren't the file's")
