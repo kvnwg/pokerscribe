@@ -17,6 +17,8 @@ The times are estimates for home. On a rented Windows machine with a very fast c
 
 Press Cmd and the space bar, type `Terminal`, press Enter. A window opens. Copy each grey box below into it, one after the other, and press Enter. Wait until it is through: then the line with the blinking cursor is back.
 
+**Enough room?** The apple at the top left, **System Settings**, **General**, **Storage** shows how much is free. With 2 GB you can start. If you have less: empty the Trash, and delete big files you no longer need from Downloads. Leave the folders `pokerscribe`, `abstraction` and `bots` alone.
+
 **1. Get the newest PokerScribe.**
 
 ```
@@ -29,10 +31,16 @@ cd ~/pokerscribe && git switch main && git -c gc.auto=0 -c maintenance.auto=fals
 cd ~/pokerscribe && ./tools/play/setup_engine.sh --again
 ```
 
-**3. Get the bot,** 1.1 GB. If it says that you have to log in, type `gcloud auth login`, log in, and do this step again.
+**3. Get the bot,** 1.1 GB. The last line must be "The bot is there."
 
 ```
-cd ~/pokerscribe && mkdir -p ~/bots/big-tree/tables && cp ~/abstraction/k200/{flop,turn,river}.abs ~/bots/big-tree/tables/ && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-after-2.env artifacts --download ~/bots/big-tree --only 'after-big-tree-small.bps' && mv ~/bots/big-tree/after-big-tree-small.bps ~/bots/big-tree/strategy.bps
+cd ~/pokerscribe && mkdir -p ~/bots/big-tree/tables && cp -f ~/abstraction/k200/{flop,turn,river}.abs ~/bots/big-tree/tables/ && { [ -s ~/bots/big-tree/strategy.bps ] || { python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-after-2.env artifacts --download ~/bots/big-tree --only 'after-big-tree-small.bps' && mv -f ~/bots/big-tree/after-big-tree-small.bps ~/bots/big-tree/strategy.bps; }; } && echo "The bot is there."
+```
+
+If the last line is another one, do this step again, as often as you like. If the connection broke off, it starts the download from the beginning. If the bot is there already, it is through at once. If it says that you have to log in, do this first. It opens the browser:
+
+```
+cd ~/pokerscribe && gcloud auth login
 ```
 
 **4. Play.** The table opens after about 10 seconds. Press the green button.
@@ -52,7 +60,7 @@ cd ~/pokerscribe && ./run_mac.sh --play
 First do step 3 on the Mac. Steps 1, 2 and 4 there aren't needed for the PC.
 
 **1. Take the bot to the PC.** On the Mac: in the Finder press Shift, Cmd and H, open the folder `bots`, and copy the whole folder `big-tree` to a USB stick or into your cloud drive. On the PC: open the Explorer, click into the address bar at the top, type
-`%USERPROFILE%`, press Enter. Make a new folder there, call it `bots`, and put `big-tree` into it.
+`%USERPROFILE%`, press Enter. Make a new folder there, call it `bots`, and put `big-tree` into it. Wait until everything is copied before you take the stick out. If the Mac is short of room and you only want to play on the PC, you can now delete the folder `bots` on the Mac.
 
 **2. Get PokerScribe.** Open its page on GitHub in the browser. Click the green button **Code**, then **Download ZIP**. Right-click the file you got, then **Extract All**.
 
@@ -85,6 +93,7 @@ Everything has a button too. **What would our bot do here?** shows how our bot w
 | What you see | What to do |
 | --- | --- |
 | "The strategy file isn't there" | The folder is in the wrong place. In `bots` there must be `big-tree`, and in that `strategy.bps` and the folder `tables` |
+| "No space left on device", or the Mac says that its disk is full | Nothing is broken. Make room ("Enough room?", above), then do the step that stopped again |
 | Windows warns about a file from the internet | "More info", then "Run anyway" |
 | "There is no strategy file on this computer yet" | Start once with the long line from step 4 |
 | Anything else | Copy what the window says and give it to Claude |
@@ -92,6 +101,6 @@ Everything has a button too. **What would our bot do here?** shows how our bot w
 ## What was tried, and what not
 
 - **The PC's steps:** all of them, one after the other, on a rented Windows machine that had neither Python nor Rust, on 25 December 2026. A program did them, nobody clicked. A small bot stood in for the big one, and lay on that machine's own disk instead of a stick.
-- **The Mac's steps 3 and 4:** on Linux, with a stand-in for the storage and for the bot.
+- **The Mac's steps 3 and 4:** on Linux, with a stand-in for the storage and for the bot. Step 3 also a second time, after a broken connection, with the Terminal closed in the middle, and with a full disk.
 - **Not yet:** a real Mac, a real PC, and the real file of our best bot.
 - **The PC's 3 GB:** the bot 1.1, Python and Rust 1.1, PokerScribe 0.9 with its ZIP file.
