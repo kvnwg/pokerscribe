@@ -21,21 +21,27 @@ N, V = (float(x) for x in sys.argv[1:3]) if len(sys.argv) > 2 else (start["itera
 # 155,000 rounds a second were worth 2.5 to 4.5 times today's trainer's computing (../length.py): so much of R4's training a situation is one round.
 LOW, HIGH = (f * bt.V / 155000 / bt.R4 for f in (2.5, 4.5))
 B = 8.4 / 3.0       # the outside bot's file has 8.4 rounds a situation, R4 3.0 (its own trainer's rounds)
-LAB = 0.44          # the lab's last doubling, 6 to 15 rounds a situation (../../../trainer_length/README.md)
+# The lab's gain a doubling at 10 card groups (../../../trainer_length/README.md), from so many rounds a situation on. Before and after them: carried on,
+# each doubling 0.65 of the one before.
+LAB = ((0.75, 1.55), (1.5, 1.01), (3.0, 0.70), (6.0, 0.44), (15.0, 0.29), (30.0, 0.19), (1e9, 0.0))
 
 
-def lab(times: float) -> float:
-    """The gain of so many times the training by the lab's curve: each doubling brings 0.63 of the one before (0.70, 0.44), from 0.44 on."""
-    d, q = math.log2(times), LAB / 0.70
-    return LAB * (1 - q ** d) / (1 - q) * q
+def lab(start_: float, end_: float) -> float:
+    """The gain from ``start_`` to ``end_`` rounds a situation."""
+    return sum(gain * max(0.0, math.log2(min(end_, to) / max(start_, at))) for (at, gain), (to, _) in zip(LAB, LAB[1:]) if min(end_, to) > max(start_, at))
+
+
+FULL = bt.MORE / lab(0.75, 3.0)         # R+ to R4 at full size, against what the lab's table says for the same step
 
 
 print(f"The first run: {N / 1e9:.2f} billion rounds, {V:,.0f} a second. By training alone, among strong files:")
-print("| Hours more | Rounds in all | Doublings | R4's training a situation, times | Over the first run's file, by length.py's curve | by the lab's | at 0.44 a doubling |")
+print(f"(The lab's table says {lab(0.75, 3.0):+.2f} for the step from R+ to R4, and at full size it was {bt.MORE:+.2f}: {FULL:.2f} of it.)")
+print("| Hours more | Rounds in all | Doublings | R4's training a situation, times | Over the first run's file, by the bigger tree's curve | by the lab's table | the lab's, at full size |")
 for h in (80 / 60, 2, 160 / 60, 3, 4, 5, 6):
     n = N + h * 3600 * V
     a, b = (bt.past(n * x) - bt.past(N * x) for x in (LOW, HIGH))
-    print(f"| {h:.1f} | {n / 1e9:.1f} billion | {math.log2(n / N):.2f} | {n * LOW:.1f} to {n * HIGH:.1f} | {b:+.2f} to {a:+.2f} | {lab(n / N):+.2f} | {LAB * math.log2(n / N):+.2f} |")
+    c, d = (lab(3 * N * x, 3 * n * x) for x in (LOW, HIGH))
+    print(f"| {h:.1f} | {n / 1e9:.1f} billion | {math.log2(n / N):.2f} | {n * LOW:.1f} to {n * HIGH:.1f} | {b:+.2f} to {a:+.2f} | {d:+.2f} to {c:+.2f} | {FULL * d:+.2f} to {FULL * c:+.2f} |")
 end = N + 4 * 3600 * V
 print(f"Against R4: the first run's file {bt.past(N * LOW):+.2f} to {bt.past(N * HIGH):+.2f}, the longest one {bt.past(end * LOW):+.2f} to {bt.past(end * HIGH):+.2f}")
 print(f"The outside bot's file has {B:.1f} times R4's training a situation: {bt.past(B):+.2f} over R4 by the same curve. The longest one against it: "

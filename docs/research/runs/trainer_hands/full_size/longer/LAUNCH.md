@@ -68,7 +68,7 @@ cd ~/pokerscribe && mkdir -p ~/hands-file-3 && caffeinate -i python3 -m tools.cl
 
 | What can go wrong | Then |
 | --- | --- |
-| It ends "stopped early" with a speed | Under 110,000 rounds a second at the start (about $1.75) or in a stretch (about $4.35 after the first file, $6.70 after the second) |
+| It ends "stopped early" with a speed | Under 110,000 rounds a second at the start (about $1.74) or in a stretch (about $3.76 after the first file, $6.21 after the second) |
 | It ends "stopped early" with a gain | The first file was clearly behind the one it went on from, or the second brought less than 0.15 bb/100. The files stay, and whether one of them sits the exam is the owner's word |
 | Google takes the machine away | The disk stays. `recover` starts the same machine again and it goes on from its last checkpoint: 6 to 40 minutes lost |
 | The cap is near | The machine stops 30 minutes before it. The files so far and the last checkpoint are in the bucket, but **the disk stays and goes on billing**: step 7's `leftovers`, then `cleanup`, the same day |

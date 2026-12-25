@@ -397,6 +397,10 @@ the tree, and they carry less luck.
 - **Threads that take turns** (`Mccfr::take_turns`, for tests and measurements): a run's 64 threads
   on 1 to 4 real ones, round by round, so a small machine learns with the lag of a big one. On one
   core the lag is exact and the run repeats bit for bit.
+- **Going on past the plan** (`Mccfr::go_on_with(scale, linear)`): turns the regrets into another
+  unit, at most 1/2 of the new one off, and takes other discounts. At 25 units a big blind the largest
+  regret can be four times as high as at 100. Call it before `set_sharing`. What it costs:
+  `docs/research/runs/trainer_hands/full_size/longer/` and `examples/going_on.rs` (Leduc).
 - **Limits**: no pruning; at most 256 groups and 16 actions at a decision point, 1,024 hands, 4
   rounds and 9 seats.
 - **Some of the hands** (`MccfrConfig::hands_per_deal`, off by default): a traversal draws that many

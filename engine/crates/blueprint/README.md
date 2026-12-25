@@ -233,6 +233,11 @@ rows (`cfr::Sharing`), `"written_first": true` has the arrays take their memory 
 is part of the run's spec, so a restart may change them. The `started` line says both. For measuring only,
 `"cores": 4` in `sharing` has the run's threads take turns on 4 real ones (`cfr::Mccfr::take_turns`).
 
+`"goes_on_from": {"iterations": N, "compact_scale": S, "linear": [I, U]}` lets a run start from another run's
+last checkpoint with a unit or discounts of its own: the checkpoint must stand at exactly N with exactly those
+settings, and is then turned into the spec's. Without it, and on every later start, the checkpoint's settings must
+be the spec's (only the threads may differ). `docs/research/runs/trainer_hands/full_size/LONGER.md`.
+
 With `"streamed_export": true` the stage files are written block by block, as `train --streamed-export on`
 writes them: the same files and the same lines, without the file and its weights in memory (for `six-mwi` at 200
 groups 47 GB less at the peak). It needs `training.dense` and `strategies`.
