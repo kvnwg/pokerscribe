@@ -19,7 +19,7 @@
 
 | Question | Answer |
 | --- | --- |
-| Is a run without it bit for bit today's, also with the threads' own copies? | **Yes.** @@BITS@@ A test holds that against main's engine from before the option: 8 threads with copies that take turns, so the run repeats exactly |
+| Is a run without it bit for bit today's, also with the threads' own copies? | **Yes.** The cloud trainer built from main (`a4288bdb`, the engine before the option) and this one wrote the same checkpoint and the same strategy files, byte for byte but for the clock: 62 threads that take turns, 200,000 rounds of a small game with 128 hands, once with copies merged every 64 rounds and once without copies. A test in `cfr` holds the same |
 | Does an update get lost? | **No.** 64 threads, each with its own copies, for merging every 1, 7 and 64 rounds and without copies, for no hand, the plain and the corrected one: every whole number that any thread added is in the shared rows afterwards |
 | Every hand, 128 hands a deal, lean storage | Yes: tested together, and the dry run uses them all |
 | A stop and a restart | Yes. The checkpoint doesn't know the hand, so the trainer sets it again at every start. Its first line and every session in `log.jsonl` say what it trembles with. **A run keeps its hand:** going on with another one, or with none, is refused |
@@ -116,7 +116,7 @@ The reading's own rule was written before its first figure (`../tremble/README.m
 1. **Trade-offs:** part 4. One is over the line of 2, because nobody knows it. So the owner has to hear it before the launch: *"This bot learned among players who err. Somebody who doesn't might take more from it than from the one we have. We will only know after the exam's last attacker."*
 2. **The free check:** the reading, four pairs of trainings at $0, against strangers, the three weak kinds and two attackers, one of them with raises that aren't on the menu. The share of decisions off the known situations is in the pilot.
 3. **Coverage:** this job meets only `big-tree` and R4, both with the same card groups. Strangers, weak players, bets off the menu and attackers are in the reading and in the exam, not here. No strong player anywhere here limps, and no real people play.
-4. **The independent review:** @@REVIEW@@
+4. **The independent review:** @@REVIEW@@ With the exam after it this comes to more than $10 in caps, so a fresh session reads the plan and the code before the launch.
 
 ## The exam afterwards
 

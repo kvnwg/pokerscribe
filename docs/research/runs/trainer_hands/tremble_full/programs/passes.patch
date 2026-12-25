@@ -1,6 +1,5 @@
-diff -ru /home/user/pokerscribe/engine/crates/blueprint/src/speeds.rs crates/blueprint/src/speeds.rs
---- /home/user/pokerscribe/engine/crates/blueprint/src/speeds.rs	2026-12-25 10:30:29.901912797 +0000
-+++ crates/blueprint/src/speeds.rs	2026-12-25 10:45:28.367699346 +0000
+--- a/engine/crates/blueprint/src/speeds.rs
++++ b/engine/crates/blueprint/src/speeds.rs
 @@ -224,6 +224,7 @@
  fn run_leg(solver: &mut TableSolver, start: &Start, leg: &Leg) -> Result<Value, String> {
      let counters = |s: &TableSolver| (s.iterations(), s.nodes_touched(), s.lock_waits());
@@ -24,9 +23,8 @@ diff -ru /home/user/pokerscribe/engine/crates/blueprint/src/speeds.rs crates/blu
      if let Some(tremble) = leg.tremble {
          line["tremble"] = json!(tremble);
      }
-diff -ru /home/user/pokerscribe/engine/crates/cfr/src/copies.rs crates/cfr/src/copies.rs
---- /home/user/pokerscribe/engine/crates/cfr/src/copies.rs	2026-12-25 03:21:38.449293556 +0000
-+++ crates/cfr/src/copies.rs	2026-12-25 10:45:28.367190379 +0000
+--- a/engine/crates/cfr/src/copies.rs
++++ b/engine/crates/cfr/src/copies.rs
 @@ -36,6 +36,10 @@
  /// While training is young, at most this part of its rounds waits to be merged.
  const YOUNG: u64 = 16;
@@ -80,9 +78,8 @@ diff -ru /home/user/pokerscribe/engine/crates/cfr/src/copies.rs crates/cfr/src/c
          for c in &mut self.copies {
              c.state = State::Old;
          }
-diff -ru /home/user/pokerscribe/engine/crates/cfr/src/lib.rs crates/cfr/src/lib.rs
---- /home/user/pokerscribe/engine/crates/cfr/src/lib.rs	2026-12-25 10:27:15.013916490 +0000
-+++ crates/cfr/src/lib.rs	2026-12-25 10:45:28.367575663 +0000
+--- a/engine/crates/cfr/src/lib.rs
++++ b/engine/crates/cfr/src/lib.rs
 @@ -27,7 +27,7 @@
  pub mod batched;
  pub mod cfr;
