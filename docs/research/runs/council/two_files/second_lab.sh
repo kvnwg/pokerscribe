@@ -28,6 +28,7 @@ O="$W/out"; F="$W/files"; mkdir -p "$O" "$F"
 if [ -n "${TINY:-}" ]; then SECONDS_=60 DEALS=4000 SESSIONS=100 FOLK=40 ATTACK=400; else SECONDS_=2400 DEALS=1000000 SESSIONS=24000 FOLK=12000 ATTACK=100000; fi
 R="read=never-all-in+near-all-in"
 WEAK=f60baf5312abd57b288b9e362476cdb55b9756b2      # the trainer with weak seats (council, --example practise) is read from this commit
+PLAY_AT=e8d90935dba698ea09d573f1afc254cae1040eba   # and the programs that play from this one, the same on every machine
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 save() {
   [ -n "${NOPUSH:-}" ] && return
@@ -40,8 +41,8 @@ for f in "${need[@]}"; do [ -s "$f" ] || { echo "missing: $f" > "$W/missing.txt"
 
 if [ ! -s "$W/built-3" ]; then
   log "build"; rm -f "${O:?}"/*      # lines of a start before the repair are void
-  { cd "$ROOT" && { git cat-file -e $WEAK 2> /dev/null || git fetch -q origin $WEAK; } \
-    && rm -rf "${W:?}/src" "${W:?}/src-weak" && mkdir -p "$W/src" "$W/src-weak" && git archive $WEAK engine data | tar x -C "$W/src-weak" && git archive HEAD engine data docs/research/runs/exam/outside | tar x -C "$W/src" \
+  { cd "$ROOT" && for c in $WEAK $PLAY_AT; do git cat-file -e $c 2> /dev/null || git fetch -q origin $c || break; done \
+    && rm -rf "${W:?}/src" "${W:?}/src-weak" && mkdir -p "$W/src" "$W/src-weak" && git archive $WEAK engine data | tar x -C "$W/src-weak" && git archive $PLAY_AT engine data docs/research/runs/exam/outside | tar x -C "$W/src" \
     && (cd "$W/src" && patch -p1 < "$D/second_lab/gut.patch") \
     && (cd "$W/src-weak" && patch -p1 < "$D/second_lab/memory.patch") \
     && (cd "$W/src-weak/engine" && CARGO_TARGET_DIR="$W/target-weak" cargo build --release -p council --example practise) \
