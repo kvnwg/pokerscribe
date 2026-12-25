@@ -64,7 +64,7 @@ Five strong strangers, 200 sessions. The council minus its plain file, less two 
 The people behind seeds 1,317,861 to 1,317,880 are other real people than all the ones above, and nobody has ever played them. Seed 1,317,861, sessions 0 to 999, 300 hands each.
 
 - **In the seat, on the same cards:** the chosen version, V0, the plain file. B0, the old rule engine, plays the same tables and stands beside them.
-- **It passes if it wins more than V0 by 2.5 errors.** Read once, after all 1,000 tables, by a program that is written before the first one.
+- **It passes if it wins more than V0 by 2.5 errors.** Read once, after all 1,000 tables, by a program that was written before the first one: `tools/council/sealed.py`. It prints the ten commands, and it reads nothing until all ten blocks are there.
 - **Whatever comes out, these people are used up.** If it fails, today's council stays, and the next try needs new people.
 - What they have in common with P: the kind of network and the way of learning. So a win of V2 says a little less than a win of V1. If V2 is the chosen one, V1 plays too, and that figure is reported.
 
