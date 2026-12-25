@@ -336,6 +336,7 @@ dependencies = [
  "abstract_game",
  "arena",
  "blueprint",
+ "council",
  "eval",
  "exam",
  "nlhe",

@@ -18,6 +18,8 @@ serde_json = "1"
 # examples/bet_sizes.rs counts bets as shares of the pot.
 abstract_game = { path = "../abstract_game" }
 blueprint = { path = "../blueprint" }
+# examples/seats.rs opens a council on trial.
+council = { path = "../council" }
 # examples/exam_eyes.rs shows the recorded hands to the exam's learned types.
 exam = { path = "../exam" }
 

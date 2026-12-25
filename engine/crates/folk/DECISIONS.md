@@ -141,7 +141,7 @@ half is foretold.
 | --- | --- |
 | 1,317,841, 1,317,842 | While building (the stretch was chosen on the first), and tests |
 | 1,317,843 | How they play, beside real people |
-| 1,317,844 | What simple players win from them |
+| 1,317,844 | What simple players win from them, and since then everybody who is set beside them on the same tables: the council, the outside bot, B0, `big-tree` (`docs/research/runs/council/folk/`, `docs/research/runs/exam/after/`) |
 | 1,317,845 | Speed |
 | 1,317,844 from table 1,000 on, 1,317,852 | The next tree's lab files (`docs/research/runs/next_tree/PLAN.md`); 852 only for counts of bet sizes |
 | 1,317,846 to 1,317,860 but for that | Held for whoever uses them |

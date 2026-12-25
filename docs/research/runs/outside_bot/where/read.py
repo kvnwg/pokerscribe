@@ -3,7 +3,7 @@
 
   read.py versions other|ours|sized     the versions to play at a table, as --versions takes them
   read.py read FOLDER                   the reading, from every *.jsonl in FOLDER
-  read.py pick FOLDER                   the versions that go on to the weak tables, by the page's rule
+  read.py pick FOLDER                   the versions that go on to the weak tables, by the page's rule, and `foreign`
   read.py tables                        the tables of sizes.sh; `versions TABLE places` are the versions at one
   read.py places FOLDER                 the third reading: at which place the foreign sizes cost us
   read.py weak FOLDER                   the versions for the weak tables: single parts, and the picked ones
@@ -140,6 +140,10 @@ def read(folder):
     print(f"- **What B's own bet sizes are worth to B: {say([(a + b) / 2 for a, b in zip(*sizes.values())])}** ({say(sizes['other'])} among five of B, {say(sizes['ours'])} among five of ours)")
 
 
+# Always played on, beside the picked ones: B answers wherever somebody bet a size that our menu doesn't have.
+ALWAYS = ["foreign"]
+
+
 def pick(folder):
     """The best version that borrows at most a third of our decisions, at most two thirds, and at any number of them (but not all); and the
     second one again with our own play wherever somebody else limped."""
@@ -151,7 +155,7 @@ def pick(folder):
         left = [v for v in names if share[v] <= most and v not in best]
         best.append(max(left, key=gain.get))
     kept = "+".join(f"{k}.!limped" for k in best[1].split("+"))
-    return best + ([kept] if kept not in best else [])
+    return best + ([kept] if kept not in best else []) + ALWAYS
 
 
 # Where B bets only our sizes, for "Which foreign sizes?".
@@ -206,7 +210,7 @@ PARTS = ["none", "all", "pre", "flop", "turn", "river", POST, "!limped"]
 def after(folder):
     out, chosen = Path(folder), pick(folder)
     names = list(dict.fromkeys(PARTS + chosen))
-    print(f"Chosen by the rule: {', '.join(chosen)}\n")
+    print(f"Played on, by the rule: {', '.join(chosen)}\n")
     weak = {}
     for at in WEAK:
         rows = [json.loads(x) for x in (out / f"weak/{at}.jsonl").read_text().splitlines()]

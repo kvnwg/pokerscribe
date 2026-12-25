@@ -10,3 +10,15 @@
 2026-12-25T11:06:01Z part 3, table other
 2026-12-25T11:10:34Z part 3, table ours
 2026-12-25T11:11:10Z part 3, table sized
+2026-12-25T11:16:25Z fresh deals, table other
+2026-12-25T11:21:36Z fresh deals, table ours
+2026-12-25T11:21:58Z weak table formula
+2026-12-25T11:22:23Z weak table amateur
+2026-12-25T11:22:47Z weak table learned
+2026-12-25T11:23:45Z weak table folk
+2026-12-25T11:25:59Z fcpa6 against none
+2026-12-25T11:27:33Z fcpa6 against all
+2026-12-25T11:29:48Z fcpa6 against two
+2026-12-25T11:31:45Z fcpa6 against flop+turn+river
+2026-12-25T11:33:31Z fcpa6 against !limped
+2026-12-25T11:35:37Z fcpa6 against flop.!limped+turn.!limped+river.!limped
