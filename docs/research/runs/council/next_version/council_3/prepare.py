@@ -24,11 +24,9 @@ FILE = ("name", "run", "file", "bytes", "sha256")
 RELATED = {"formula": "G", "amateur": "R", "learned": "TD", "folk": "TD", "gut": ""}
 PAIRS = ("GR", "TD")        # whom the second file may practise with: three tables stay honest. Never all four (the manager, 25 December 2026)
 BIG_TREE = 16.5e9           # bytes: the same tree and the same cards give the same size
-BLINDS = 5 * 0.65           # the old formula: what an attacker may win at most from five councils for a blind paid to each. Only BR6 may still need it (``fallback``)
 ATTACKERS = ("fcpa6", "off6", "trap6")
 BR6_OURS = (1.66, 0.44)     # what BR6 wins from five big-tree, bb/100 (exam/after/RESULTS.md)
 HIGHEST = {"c": 0.15, "P": 0.50}          # above these prices nothing is played. There are no floors any more: as safe as today's bot, not safer (the manager, 25 December 2026, 20:01 UTC)
-HALF = 0.06 / 0.12          # today's council plays at 0.06 and would need 0.12 to be under +5 bb/100 (../../planner/ACCOUNT.md on claude/outside-base-1)
 FORMS = {"T": ("T",), "V": ("V",), "T and V": ("T", "V")}
 MAY = {"credit": r"\d+(\.\d+)?", **MC.NEW_COUNCIL_MORE}
 FIGURE = r"([+-]?\d+(?:\.\d+)?) ± (\d+(?:\.\d+)?)"
@@ -55,14 +53,6 @@ def figure(text: str) -> Tuple[float, float]:
 def br6_more(wins: Tuple[float, float]) -> Tuple[float, float]:
     """BR6's win from five of the second file, less its win from five of ours."""
     return wins[0] - BR6_OURS[0], math.hypot(wins[1], BR6_OURS[1])
-
-
-def fallback(more: Tuple[float, float], booked: float = 0.0) -> float:
-    """The lowest price c that covers BR6 **if it can't enter the planner's program** (README.md, "How the prices are made"): the old formula, halved as today's own price is half of
-    what the old bar asks of it. ``more``: what BR6 wins more from five of the second file than from five of ours, bb/100 with its error. ``booked``: what it is booked more a hand,
-    big blinds. Rounded up to the next 0.005."""
-    c = HALF * ((more[0] + 2 * more[1]) / 100 / BLINDS + max(booked, 0.0) / 5)
-    return max(math.ceil(round(c / 0.005, 9)), 1) * 0.005
 
 
 def missing(page: dict) -> List[str]:

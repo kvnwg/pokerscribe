@@ -3,16 +3,18 @@
 //!
 //! ```text
 //! planner --file 'FILE?tables=DIR&map=1' --who NAME[,NAME...] --seed N [--sessions N] [--first 0] [--hands 300] [--threads 4] --to FOLDER
-//!         [--council 'salt=1&...' [--notes FILE --slot SESSION@HANDS]] [--salt 1] [--guess SALT] [--books 1]
+//!         [--council 'salt=1&...' [--notes FILE --slot SESSION@HANDS]] [--salt 1] [--guess SALT] [--books 1] [--five 'FILE?tables=DIR&map=1']
 //! ```
 //!
 //! Without `--council` five copies of our file sit at the table, and one of them keeps a council's notes and never acts on them. With it and
-//! `--notes`, five councils with those notes, which stay as they are. With `--council` alone, five live ones.
+//! `--notes`, five councils with those notes, which stay as they are. With `--council` alone, five live ones. With `--five` (and `--books 0`) five copies of another file, which the
+//! attackers know: what is booked is still counted against `--file`, as a council with a second file counts it.
 //!
 //! `NAME`: `file`; what `players/mod.rs` knows (`limps:1`, `small:1`, `gives:100`, `calls`, ...); `lowest` raises the smallest amount at every chance before
 //! the flop; `river` calls every bet on the river; `tight` throws away before the flop all but the best tenth of hands; an LBR6 setting (`fcpa6`,
 //! `trap6`, `wide-t`); `books:SETTING:M`, the bookkeeper: the same attacker, but one booked blind is worth M blinds to it, and it knows
-//! what each move will book, the error included. With `--guess` it doesn't know the councils' salt, and knows only what a move books on average.
+//! what each move will book, the error included. With `--guess` it doesn't know the councils' salt, and knows only what a move books on average. `plays:FILE?tables=DIR&map=1`:
+//! somebody who plays that file, for example the answer that BR6 has learned (`blueprint respond --out`). Its rows go into `plays_NAME.csv`, by the file's name.
 //!
 //! `plans:SETTING:M` is for live councils: the bookkeeper who also knows at every hand what each council has written down, and so which of them are
 //! open to it, and what those would do with every hand. While the accounts would pay but the councils aren't sure of it, it limps with the hands
@@ -300,11 +302,12 @@ fn main() {
     let salt = number("salt", "1");
     let sep = if get("file", "").contains('?') { '&' } else { '?' };
     let name_of = |options: &str| format!("{}{sep}{options}", get("file", ""));
-    let open = |options: &str| {
-        let name = name_of(options);
-        Arc::new(Named::parse(&name).and_then(|x| x.open()).unwrap_or_else(|e| panic!("{name}: {e}")))
-    };
-    let ours = open("salt=1&home=seat&kinds=none&notes=off&gate=off");
+    let named = |name: String| Arc::new(Named::parse(&name).and_then(|x| x.open()).unwrap_or_else(|e| panic!("{name}: {e}")));
+    let open = |options: &str| named(name_of(options));
+    // Another plain file, in the words that make a council play nothing but its file.
+    const PLAIN: &str = "salt=1&home=seat&kinds=none&notes=off&gate=off";
+    let another = |file: &str| named(format!("{file}{}{PLAIN}", if file.contains('?') { '&' } else { '?' }));
+    let ours = open(PLAIN);
     let plain = agent("plain", Arc::clone(&ours));
     let play: Shared = Arc::new(Readable::new(Arc::clone(&ours), None));
     // The words of a trial that no name may ask for come out first.
@@ -343,7 +346,9 @@ fn main() {
             (five, seats)
         }
         None => {
-            let mut seats = vec![plain.clone(); 5];
+            let theirs = args.get("five").map(|x| another(x));
+            assert!(theirs.is_none() || number("books", "1") == 0, "--five: with --books 0, nobody keeps notes there");
+            let mut seats = vec![theirs.as_ref().map_or_else(|| plain.clone(), |x| agent("five", Arc::clone(x))); 5];
             if number("books", "1") == 1 {
                 // It never has enough to act, so it plays our file, and its notes are those of any council at the table.
                 let quiet = open(&format!("salt={salt}&home=seat&pays=1000000&credit=900"));
@@ -355,9 +360,10 @@ fn main() {
                 });
                 seats[0] = heard("quiet", quiet, Some(hear));
             }
-            (vec![Arc::clone(&play)], seats)
+            (vec![theirs.map_or_else(|| Arc::clone(&play), |x| Arc::new(Readable::new(x, None)) as Shared)], seats)
         }
     };
+    assert!(!args.contains_key("five") || councils.is_none(), "--five or --council");
     let config = SessionConfig {
         hands: number("hands", "300") as u32,
         threads: number("threads", "4") as usize,
@@ -381,6 +387,7 @@ fn main() {
             "lowest" => odd(Odd::Lowest),
             "river" => odd(Odd::River),
             "tight" => odd(Odd::Tight),
+            _ if who.starts_with("plays:") => agent("plays", another(&who["plays:".len()..])),
             _ => match (How::named(who), who.strip_prefix("books:").or(who.strip_prefix("plans:"))) {
                 (Some((how, until)), _) => {
                     let plain = plain.clone();
@@ -450,7 +457,9 @@ fn main() {
             format!("{},{},{},{},{tenth},{:.3},{shown},{:.4},{before},{stood}\n", x.session, x.hand, x.seat, x.class, x.won, x.booked)
         };
         let text: String = rows.iter().map(line).collect();
-        let path = format!("{}/{}.csv", get("to", "."), who.replace([':', '/'], "_"));
+        let name = who.strip_prefix("plays:").map(|x| std::path::Path::new(x.split('?').next().expect("a file")).file_stem().expect("a file").to_string_lossy());
+        let name = name.map_or_else(|| who.replace([':', '/'], "_"), |x| format!("plays_{x}"));
+        let path = format!("{}/{name}.csv", get("to", "."));
         std::fs::write(&path, format!("session,hand,seat,class,tenth,won,shown,booked,sure,open,account\n{text}")).expect("the hands are written");
         let n = rows.len() as f64;
         let mean = |f: &dyn Fn(&Row) -> f64| rows.iter().map(f).sum::<f64>() / n;

@@ -77,8 +77,7 @@ FILE2 is a full-size file of the same tree and the same card tables as `big-tree
 3. **The pair.** The lowest P, in steps of 0.01 from 0.06 on, at which some c holds (steps of 0.005, below P), and there the lowest c. *P first is my choice:* review 2 shows that FILE2 plays almost only in hands that are charged P anyway. **If the lab's changed plan picks the pair in another way, the lab's way goes here.**
 4. **No pair up to c = 0.15 and P = 0.50: the form is out,** and the page says so first.
 
-**BR6 is one more attacker of FILE2 alone.** What counts there is the worst of four, each with what it wins more a hand from five FILE2 than from five `big-tree`, its error, and what it is booked more. BR6 wins 1.66 ± 0.44 bb/100 from five `big-tree` (`../../../exam/after/RESULTS.md`), and each of the two files has a BR6 of its own. Its answer is an ordinary strategy file, so the program that books the payers can seat it (a few lines, "What the new programs have to be able to do", point 3).
-- **If that can't be built,** BR6 asks for a c of its own by the old formula, halved, because today's own price is half of what the old bar asks of it (0.06 against 0.12): half of the sum of (what it wins more, two errors on top) / 3.25 and (what it is booked more) / 5. The most that one of the three others is booked more counts for it then, c is never below that, **and the page says so.** (`prepare.py`, `fallback`.)
+**BR6 is one more attacker of FILE2 alone.** What counts there is the worst of four, each with what it wins more a hand from five FILE2 than from five `big-tree`, its error, and what it is booked more. BR6 wins 1.66 ± 0.44 bb/100 from five `big-tree` (`../../../exam/after/RESULTS.md`), and each of the two files has a BR6 of its own. **This is possible, tried on 25 December 2026:** its answer is an ordinary strategy file, and the program that books the payers seats it now (`planner --who plays:FILE --five FILE2`). So the old formula isn't needed for it, not even halved.
 - It can only play the plain file, in every hand. A council plays FILE2 in some hands and charges every hand that starts with the gate open, so this is on the safe side.
 
 **The old bar stays on the page as a figure:** each form's bound against +5, and the pair of prices it would need for that. V0 gets the same line.
@@ -96,7 +95,7 @@ By a program that is written before the first counted hand. Its first line is on
 **A. Is it safe?**
 
 1. **It is as safe as today's bot.** The planner's upper bound over a session, both modes together, isn't above that of V0 at 0.06: the same program, strikes of the same size on the same deals, the same ways of paying, what a strike books inside. The best trick on paper (step 3) stays under +5 or, if V0's own is higher there, not above that.
-2. BR6 has ended, and it is in that bound (or c covers it by the halved formula, and the page says so).
+2. BR6 has ended, and it is in that bound.
 3. Among five strong strangers: what FILE2 loses in every hand, times the share of hands it plays there, is at most 0.4 bb/100.
 4. One FILE2 alone with weak players and an attacker loses at most 0.06 blinds a hand more to `fcpa6` and to `off6` than one `big-tree`.
 5. In step 6 it is nowhere behind V0 by 2.5 errors.
@@ -204,7 +203,7 @@ For the session that builds the switch. If one of these is missing, a step here 
 
 1. `strike` and `trap6`'s way in: five councils with FILE2, and in the rows, by deal, **which mode each council was in, whether the hand was charged and what the attacker was booked.** The last one for V0 too.
 2. `warm --odds`: for each council also whether a hand of FILE2 is covered, not only an open one.
-3. `planner`: one more way of paying, `plays:FILE`, somebody who plays another file. So BR6's answer can be booked. (A few lines in a measuring program, no council code.)
+3. `planner`: somebody who plays another file (`--who plays:FILE`), so that BR6's answer can be booked, and five seats on another plain file (`--five FILE2`), while the bookings still go by the strong file. **Built, 25 December 2026** (a measuring program, no council code). With the same file in both places it writes the same rows as before, to the last byte.
 4. `lone`: one of ours with weak players and an attacker, with FILE2 as the whole player.
 5. `room`, `lab`, `seats` and the exam's program: `second=` in a council's name with a path, and a count at each table of the hands with FILE2, open, both, and charged for nothing.
 6. The speed of decisions with FILE2 apart from the others.

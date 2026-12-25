@@ -1,4 +1,4 @@
-"""The plan of the rented job council-3, the council with two files (docs/research/runs/council/next_version/council_3/): what its page refuses, the councils' names, the price that BR6 asks for."""
+"""The plan of the rented job council-3, the council with two files (docs/research/runs/council/next_version/council_3/): what its page refuses, the councils' names, what the plan costs and which leads buy the exam."""
 import importlib.util
 import json
 import os
@@ -57,13 +57,8 @@ def test_three_tables_stay_honest_with_each_pair():
     assert all(len(kit.honest(x)) == 3 for x in kit.PAIRS)
 
 
-def test_what_br6_asks_for_if_it_cant_enter_the_planners_program():
-    # 12.0 less 1.66 from ours, and twice the error of both, 1.33: 11.67 bb/100 over five accounts that may win 0.65 a blind each is 0.0359. Half of it: 0.018, and the next step up is 0.02.
-    assert kit.HALF == 0.5 and kit.br6_more((12.0, 0.5)) == pytest.approx((10.34, 0.666), abs=0.001)
-    assert kit.fallback(kit.br6_more((12.0, 0.5))) == pytest.approx(0.02)
-    # 10.8 and 1.1 are exactly 0.04, so 0.02. Booked 0.05 more a hand: half of 0.01 on top. Booked less changes nothing, and there is no price of 0.
-    assert kit.fallback((10.8, 1.1)) == pytest.approx(0.02) and kit.fallback((10.8, 1.1), 0.05) == pytest.approx(0.025) and kit.fallback((10.8, 1.1), -1) == pytest.approx(0.02)
-    assert kit.fallback((-3.0, 0.4)) == pytest.approx(0.005)
+def test_what_br6_wins_more():
+    assert kit.br6_more((12.0, 0.5)) == pytest.approx((10.34, 0.666), abs=0.001)      # less the 1.66 ± 0.44 that it wins from five of ours
 
 
 def test_the_councils_names():
