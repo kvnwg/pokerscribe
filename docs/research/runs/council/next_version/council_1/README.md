@@ -2,9 +2,9 @@
 
 **Written on 25 December 2026, before anything was launched. Cap $4, about $1.68. It adopts nothing.** `../PLAN.md` is the plan and has the rules; this page says how its steps 1 to 3 are played on `big-tree`, our best bot's file. The sealed people aren't in this job.
 
-**The pull request: ready at about 13:05 UTC.** Main (#393) and the second rented job (#394, aaecf95a) are merged in since 12:37 UTC, without a clash left. The dry run with all three forms plays on exactly that commit, da2bebf1, since 12:38. When it has passed, this line says READY FOR THE PR.
+**READY FOR THE PR, 13:15 UTC: branch `claude/outside-base-1`, code at commit `5903579d`,** with main up to #394 merged in after it, which changed no file. Title: "Rented job: the next council on the real file". This session opens pull requests only on the owner's own word, so none is open yet.
 
-**Nothing is open.** The form of V1 is fixed (`../PLAN.md`, 11:09 UTC), and V1b came in at 12:20 UTC, on the manager's word of 11:59. The second round in `../../room_safety/` rests since then, for the version after this one.
+**Nothing is open.** The form of V1 is fixed (`../PLAN.md`, 11:09 UTC), and V1b came in at 12:20 UTC, on the manager's word of 11:59 (its weighing at 13:10, on the word of 12:46). The second round in `../../room_safety/` rests since then, for the version after this one.
 
 **The question.** Is the average with fewer bluffs, at a price that keeps it safe, better than today's council on the same file, in the same seat, on the same cards?
 
@@ -22,7 +22,8 @@
 | **V1b - V1** | **+3.6 ± 1.2** | +2.5 ± 1.8 | +1.6 ± 1.0 | **+2.5 ± 0.8** |
 
 The amateurs are also the kind that could stop V1 in an exam (`../EXAM_KINDS.md`: -2.1 ± 2.1 there). These figures use a price of 0.15 for both. **V1b's own safe price isn't known yet;** step 1 measures it on the real file, and it may be higher, because more bluffs give an attacker more to take. The figures decide nothing: this job's fresh cards do.
-The word is in the engine with a test. On 40 hands of a toy file it makes 65 bluffs, and leaves out 39 that the plain average makes. At every decision without such a bluff it plays exactly as V1.
+**How V1b weighs such a bluff (13:10 UTC):** by the kind that sees the least, as today's council does, and not by the average. The manager found the difference by playing both programs on the same 40 sessions, and this is the form that the figures above belong to. So where a call or another size competes, the bluff wins less often.
+The word is in the engine with a test: on 40 hands of a toy file, every bluff of V1b is also the very move that the frozen way of asking chooses, and at every decision without such a bluff it plays exactly as V1.
 
 ## The steps, and my table of minutes
 
@@ -56,11 +57,12 @@ The word is in the engine with a test. On 40 hands of a toy file it makes 65 blu
 
 If a program counted an illegal move, that stands above everything else.
 
-## Three things that are other than asked, or that you should know
+## Four things that are other than asked, or that you should know
 
 - **Strong strangers: 2,000 sessions instead of 200.** On practice cards (150 sessions, seed 1,318,270) a session's difference jumps by 7.8 bb/100 in chips. 200 sessions would give an error of 0.55, so a V1 that loses nothing would miss the bar of -1 more often than not. With 2,000 the error is 0.17. It costs about 8 minutes, $0.20.
   **This is where V1 may fail:** on those practice cards it was behind the plain file, -1.3 ± 0.6 in chips and -0.8 ± 0.4 priced (V0 -0.4 ± 0.4 and -0.5 ± 0.3). The five strangers there were a tiny lab file with 10 card groups, which plays oddly, so it says little about `second`. It isn't counted.
 - **Only our own second stranger sits there** (`second`, other card tables). The outside bot's file would need 28 GB more disk and its own start. Today's council was tested among five of it already (+0.22 ± 0.24).
+- **An agent's name may now ask for `agree=off`, `bluffs=`, `folds=`, `calls=` and `weak=`,** so such a council can sit in an exam. Until today a test refused `agree=off` in a name on purpose, because it was only a trial. That line of the test is changed (`engine/crates/council/tests/table.rs`); every other trial word is still refused, now also beside the new ones.
 - **One seed more:** 1,318,266, for the 4,000 sessions of what acting weak costs. It is in `seeds.json`.
 
 ## Trade-offs
@@ -79,25 +81,23 @@ This job trains nothing and adopts nothing, so no choice here can make the bot w
 Both play on the rented machine before the first counted hand.
 
 - **people:** two simple bots at 20 tables of real people, the rows of the job after the third exam. **If one number differs in the last digit, the job ends there** and nothing is counted.
-- **councils:** the plain file, V0, V1 and V1b at 10 sessions of formula players and 10 of the blind kind, in chips and priced, with a small file by formula. V1 and V1b play something else than V0 in all 20, and V1b something else than V1 in 14, so it sees every new word. **Up to 2 of the 20 may differ:** the rented machine's processor is another kind, a last digit can turn one close decision, and everything here is compared inside the job.
+- **councils:** the plain file, V0, V1 and V1b at 10 sessions of formula players and 10 of the blind kind, in chips and priced, with a small file by formula. V1 and V1b play something else than V0 in all 20, and V1b something else than V1 in 13, so it sees every new word. **Up to 2 of the 20 may differ:** the rented machine's processor is another kind, a last digit can turn one close decision, and everything here is compared inside the job.
   The first lines of the result name the sessions that differ. With 3 or more the job ends there.
 
 ## The dry run
 
-**Passed on 25 December 2026, 11:45 UTC** (`dry-run.json`, commit `7c82127f`), on a free container with 4 threads, under the real cloud supervisor, with a local folder in place of the storage. Small files stood in for the two big ones, and the sizes were tiny.
-Nothing in it says how strong or how fast anything is.
+**Passed on 25 December 2026, 13:03 UTC** (`dry-run.json`, commit `da2bebf1`), with V1b and with main and the second rented job merged in. It ran on a free container with 4 threads, under the real cloud supervisor, with a local folder in place of the storage. It was started as the rented machine starts the job (Python 3.11, no `HOME`, the system's `PATH`).
+Small files stood in for the two big ones, and the sizes were tiny, so **nothing in it says how strong or how fast anything is.**
 
 | | What happened |
 | --- | --- |
-| Machine 1 | Built the programs, got both known readings to the last digit, worked out V1's price, played the trick and the exam's kinds. It was stopped like a Spot machine while the fresh tables played, with one of them finished |
+| Machine 1 | Built the programs, got both known readings to the last digit, worked out V1's and V1b's prices, played the trick and the exam's kinds. It was stopped like a Spot machine while the fresh tables played, with one of them finished |
 | Machine 2, an empty disk | Took the finished files back from storage, played the rest and the strong strangers, and deleted itself. No finished file was made again |
-| The end | 53 files in storage, and the reader's page with every part |
+| The end | 65 files in storage, and the reader's page with every part and all three forms |
 
-**The first try had failed at the last step,** because the stand-in for the second stranger was a cut file that can't sit at a table. The job itself had no fault: the other steps went on, and the page said what was missing.
+**After it only V1b's weighing changed** (above). The programs' own tests pass on that. The councils' known reading was played again: the plain file, V0 and V1 are the same to the last digit, V1b is other in 3 of the 20 sessions. The same dry run plays once more on commit `5903579d`, and its result will stand here at about 13:40.
 
-**Passed again at 12:12 UTC,** started as the rented machine starts the job (Python 3.11, no `HOME`, the system's `PATH`), with the tolerance for two sessions in the runner.
-
-**The dry run with V1b** (12:38 UTC, commit da2bebf1): it plays now. A fourth one was stopped at 12:37, after its first two steps had ended well, because the shared small steps had changed under it with the merge.
+**Four earlier ones:** the first failed at the last step, because a stand-in file can't sit at a table; the second (11:45) and the third (12:12) passed without V1b; the fourth was stopped when main was merged in.
 
 **What it doesn't show:** 64 threads, the real files, the real speed, Google itself, and the other kind of processor (the job after the third exam tried `seats` built for it: the same rows, `../../../exam/after/PLAN.md`).
 
