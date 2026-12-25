@@ -1,6 +1,25 @@
 # The outside bot's file B against single real people, alone and with the safer council ($0)
 
-**This page was written on 25 December 2026, before the first counted hand.** It decides nothing and adopts nothing. It is there for the owner's choice of what we field.
+**Result, 25 December 2026, 06:37 UTC. B with the safer council wins +34.1 ± 2.1 bb/100 from single real people. That is 16.0 ± 1.1 more than B alone. The old rule engine B0 still wins more at these tables: +45.7 ± 2.2.** It decides nothing and adopts nothing.
+
+| The same seat at the same 1,000 tables, 300 hands each | bb/100 | More than the plain file |
+| --- | --- | --- |
+| B alone | +18.1 ± 2.1 | |
+| **B with the safer council** | **+34.1 ± 2.1** | **+16.0 ± 1.1** |
+| `tag`, a simple tight player | +27.2 ± 1.8 | +9.2 ± 2.4 |
+| *Read before at the same tables:* our lab file alone | +11.2 ± 2.2 | |
+| Our lab file with the safer council | +30.1 ± 2.2 | +18.9 ± 1.2 |
+| **B0, the old rule engine** | **+45.7 ± 2.2** | |
+
+- **The tables are the same:** `tag` came out at +27.2 ± 1.8, as before.
+- **The council's gain holds on B too**, by 14 errors. It is a bit smaller than on the lab file, because B alone already wins more.
+- **B is better here than our lab file, but not by much:** 6.9 more alone, 4.0 more with the council. The errors of these differences weren't read by session. If the two were independent, they would be about 3.0 each.
+- **So limps aren't the main reason why a strong file lags here.** B knows limps from every seat and alone still wins less than `tag`. Strong files play so that nobody can beat them, not so that they win the most from weak players. That is my reading; this test doesn't show the cause.
+- **B0 is about 12 ahead of B with the council** (about 3 if independent). But B0 loses to strong files: our heads-up file won +16.3 ± 4.1 from it (Phase 6).
+
+No illegal move. The output: `result.jsonl`. **The rest of this page is the plan as it was pushed before the first counted hand.**
+
+**Written on 25 December 2026, before the first counted hand.** It decides nothing and adopts nothing. It is there for the owner's choice of what we field.
 
 **The question.** What does B win from single real people, alone and with today's safer council? The same was read for a lab file of ours (`../../../council/folk/README.md`): alone +11.2 ± 2.2 bb/100, with the safer council +30.1 ± 2.2.
 B0, the old rule engine, wins +45.7 ± 2.2 at the same tables. But that lab file knows limps from the small blind only, and real people limp a lot. B knows limps from every seat. So B is the fair one to ask.

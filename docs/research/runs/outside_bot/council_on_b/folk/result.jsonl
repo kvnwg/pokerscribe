@@ -1,0 +1,3 @@
+{"agent":"plcp:B?tables=DIR","bb_per_100":18.06801549181479,"error":2.0635511850433943,"hands":300,"illegal":0,"seconds":1807.579600373,"seed":1317844,"sessions":1000}
+{"agent":"council:plcp:B?tables=DIR&map=1&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5","bb_per_100":34.10207473474374,"error":2.1482263458048947,"error_of_that":1.1401981776306922,"hands":300,"illegal":0,"more_than_the_first":16.03405924292894,"seconds":1807.579600373,"seed":1317844,"sessions":1000}
+{"agent":"tag","bb_per_100":27.243848598686647,"error":1.8222087050263658,"error_of_that":2.3756722108172803,"hands":300,"illegal":0,"more_than_the_first":9.17583310687187,"seconds":1807.579600373,"seed":1317844,"sessions":1000}

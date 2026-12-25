@@ -12348,6 +12348,13 @@ A judge for an agent that adapts to weaker players, written without knowing how 
   least sure part.
 - **Seeds**: 1,317,841 to 1,317,860 tuning, 1,317,861 to 1,317,880 sealed. Nobody has played the sealed ones.
 
+## The outside bot's file against single real people: the safer council adds 16, B0 still wins more (25 Dec 2026, $0)
+
+- **At the same 1,000 tables as our lab file and B0** (`folk play`, tuning people, 300 hands a session, bb/100): B alone +18.1 ± 2.1, **B with the safer council +34.1 ± 2.1**, by session **+16.0 ± 1.1** more. The check, `tag`, came out the same as before, +27.2 ± 1.8.
+- Read before there: our lab file +11.2 ± 2.2 alone and +30.1 ± 2.2 with the council, B0 +45.7 ± 2.2.
+- B knows limps from every seat, the lab file doesn't. Alone B still wins less than `tag`, so missing limps aren't the main reason why strong files lag at such tables.
+- Read once at the fixed size. Decides and adopts nothing. `runs/outside_bot/council_on_b/folk/README.md`, seed 1,317,844 (timing 1,317,845).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
