@@ -1,7 +1,7 @@
 //! How well is a player foretold? A **measurement**, and no table is played for it but the plain file's own sessions.
 //!
 //! ```text
-//! bits --file 'FILE?tables=DIR&map=1' --maker formula|amateur|learned|G|T|D|R|folk --tables N --seed N [--first K]
+//! bits --file 'FILE?tables=DIR&map=1' --maker formula|amateur|learned|G|T|D|R|folk|gut --tables N --seed N [--first K]
 //!     [--sessions 40] [--before 300] [--test 60] [--at 0,10,30,100,300] [--fit 0.5:0.5:0.02,...] [--play WORDS] [--threads 4]
 //!     [--people folk|own|FILE.bin] [--count 200] [--wrong DIR] --out DIR
 //! ```
@@ -22,6 +22,9 @@
 //!
 //! `--people`: single people (`council::people`) are a fifth kind, `--count` of them, by the folk's network, the council's own or one in a file. **The folk's
 //! network is lent for measuring only** (`data/README.md`), and at `--maker folk` (tuning people) it is the right maker.
+//!
+//! `--maker gut`: the blind kind (`engine/crates/gut`). Nobody looks into it, so there is no truth and no crowd: the truth's numbers are those of somebody who
+//! says nothing (1 for everything), and only the difference of two forecasts means something there.
 //!
 //! Beside our models it asks: the player itself (the truth), 200 others of the exam's maker, and our own file.
 
@@ -115,17 +118,32 @@ impl OpenBook for OurFile {
     }
 }
 
+/// In the place of a truth that nobody knows: every move was sure.
+#[derive(Debug)]
+struct Unknown;
+
+impl OpenBook for Unknown {
+    fn weigh(&self, _: &State, _: Did, _: &mut [f64]) {}
+    fn act(&self, _: &State, _: u64) -> Action {
+        unreachable!("it is only asked")
+    }
+}
+
 #[derive(Clone, Copy)]
 enum Maker {
     Exam(exam::Kind),
     Own(Kind),
     Folk,
+    Gut,
 }
 
 impl Maker {
     fn named(name: &str) -> Maker {
         if name == "folk" {
             return Maker::Folk;
+        }
+        if name == "gut" {
+            return Maker::Gut;
         }
         let own = || own::maker(name).unwrap_or_else(|| panic!("--maker {name}"));
         exam::Kind::named(name).map_or_else(|| Maker::Own(own()), Maker::Exam)
@@ -136,6 +154,7 @@ impl Maker {
             Maker::Exam(kind) => exam::table(*kind, seed, session).expect("a tuning seed"),
             Maker::Own(kind) => own::agents(*kind, seed, session),
             Maker::Folk => folk::table(seed, session).expect("a tuning seed"),
+            Maker::Gut => gut::tables::table(seed, session),
         }
     }
 
@@ -144,13 +163,14 @@ impl Maker {
             Maker::Exam(kind) => Open::table(*kind, seed, session).expect("a tuning seed").into_iter().map(|x| Model::Open(Arc::new(Book(x)))).collect(),
             Maker::Own(kind) => own::truth(*kind, seed, session),
             Maker::Folk => folk::persons(seed, session, 5).expect("a tuning seed").iter().map(exactly).collect(),
+            Maker::Gut => (0..5).map(|_| Model::Open(Arc::new(Unknown))).collect(),
         }
     }
 
     fn crowd(&self) -> Vec<Model> {
         match self {
             Maker::Exam(kind) => (0..CROWD).map(|i| Model::Open(Arc::new(Book(Open::drawn(*kind, &mut Rng::new(mix(CROWD_SEED, i))))))).collect(),
-            Maker::Own(_) => vec![],
+            Maker::Own(_) | Maker::Gut => vec![],
             Maker::Folk => Person::drawn(&Source { net: folks(), count: CROWD as usize }, CROWD_SEED).into_iter().map(|x| Model::Person(Arc::new(x))).collect(),
         }
     }
@@ -359,7 +379,7 @@ fn main() {
     assert!(own::seed(seed) || (1_317_986..=1_318_045).contains(&seed), "--seed: one of the better reading's, of the page about more kinds or of the single people's");
     let maker = Maker::named(&name);
     match maker {
-        Maker::Exam(_) => assert!((1_316_601..=1_316_700).contains(&tables), "--tables: a tuning seed"),
+        Maker::Exam(_) | Maker::Gut => assert!((1_316_601..=1_316_700).contains(&tables), "--tables: a tuning seed"),
         Maker::Own(..) => assert!(own::seed(tables), "--tables: one of the better reading's or of the page about more kinds"),
         Maker::Folk => assert!(folk::Range::Tuning.seeds().contains(&tables), "--tables: a tuning seed of the folk"),
     }

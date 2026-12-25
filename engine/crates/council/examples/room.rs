@@ -9,7 +9,7 @@
 //! Like `lab.rs`: the same cards and dice for every arm, the plain file always plays too, and every other move than the
 //! file's is priced against the very players at the table. An arm is one of two things:
 //!
-//! - **A council**, by the options of its name, and with `agree=off`, `margin=X`, `deals=X`, `pool=on`, `within=X`, `between=X`, `pull=X:X:X`
+//! - **A council**, by the options of its name, and with `agree=off`, `margin=X`, `deals=X`, `pool=on`, `within=X`, `between=X`, `keep=X`, `pull=X:X:X`
 //!   weighed in another way (`council::agent::Trial`).
 //! - **Somebody who sees more than anybody at a table can** (`see=`). `see=truth` knows the strategies of the very five who sit
 //!   there, never their cards. `see=maker` has 200 others from the same maker and finds out who fits, as the council does.
@@ -388,7 +388,7 @@ fn arm(words: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed: u64) -> Ag
         "maker" => tables.crowd(crowd_seed),
         _ => panic!("see=truth or see=maker"),
     };
-    let weighing = Weighing { agree: true, margin: trial.margin, hedge, deals: trial.deals, allowed: trial.allowed };
+    let weighing = Weighing { agree: true, margin: trial.margin, hedge, keep: 0.0, deals: trial.deals, allowed: trial.allowed };
     let plain = Arc::new(Council::new(Arc::clone(file), options("kinds=none&notes=off&gate=off")));
     let seer = Arc::new(Seer { plain, tables, crowd: Arc::new(crowd), weighing });
     Agent::new(words, move || {

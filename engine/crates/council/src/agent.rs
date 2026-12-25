@@ -125,6 +125,8 @@ pub struct Trial {
     /// A kind counts by its fit to this power, in the notes and in the hand being played. 1: as in the plain pot. 0: each kind as much as the
     /// others, as in the plain average. Above 1: as `within`. `None`: the usual, 1 with `pool` and 0 without. It means nothing where all must agree.
     pub between: Option<f64>,
+    /// With `between`: every kind keeps this part of an equal say, however little it foretold. 0: none.
+    pub keep: f64,
     /// Asks models that are fitted to each player during the session ([`crate::fitted`]).
     pub pull: Option<Pull>,
     /// With `pull`: so many models of each kind are fitted, the most different ones ([`crate::unlike`]).
@@ -142,7 +144,7 @@ fn power(p: f64, hands: u32) -> f64 {
 
 impl Trial {
     /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=X`, `pool=on|off`, `within=X`, `between=X`,
-    /// `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, and `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off`, `weak=X`
+    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, and `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off`, `weak=X`
     /// ([`Allowed`]). What is left is for [`Named::parse`].
     pub fn split(words: &str) -> Result<(Trial, String), String> {
         let (mut trial, mut rest) = (Trial::default(), vec![]);
@@ -164,6 +166,7 @@ impl Trial {
                 Some(("margin", x)) => trial.margin = x.parse().ok().filter(|m| (0.0..=10.0).contains(m)).ok_or_else(wrong)?,
                 Some(("within", x)) => trial.within = x.parse().ok().filter(|m| (0.0..=1000.0).contains(m)).ok_or_else(wrong)?,
                 Some(("between", x)) => trial.between = Some(x.parse().ok().filter(|m| (0.0..=1000.0).contains(m)).ok_or_else(wrong)?),
+                Some(("keep", x)) => trial.keep = x.parse().ok().filter(|m| (0.0..=1.0).contains(m)).ok_or_else(wrong)?,
                 Some(("pull", x)) => {
                     let numbers = x.split(':').map(|x| x.parse().ok().filter(|m| (0.0..=10.0).contains(m)).ok_or_else(wrong));
                     let &[before, after, floor] = &numbers.collect::<Result<Vec<f64>, _>>()?[..] else { return Err(wrong()) };
@@ -183,7 +186,7 @@ impl Default for Trial {
     /// None: as every named council weighs them.
     fn default() -> Trial {
         let Weighing { agree, margin, deals, allowed, .. } = Weighing::usual(0.0);
-        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, pull: None, fitted: 64, voice: None, allowed }
+        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed }
     }
 }
 
@@ -233,6 +236,7 @@ impl Council {
     pub fn on_trial(self, trial: Trial) -> Council {
         assert!(self.is_fixed() || trial == Trial::default(), "a trial is of a fixed council");
         assert!(trial.between.is_none() || trial.pool || !trial.agree, "between= means nothing where all kinds must agree");
+        assert!(trial.keep == 0.0 || (trial.between.is_some() && !trial.pool), "keep= is a floor for the kinds' say in an average, with between=");
         assert!(trial.pull.is_none() || !self.options.kinds.contains(&Kind::People), "pull= can't correct single people");
         assert!(trial.voice.is_none() || (!trial.agree && !trial.pool && self.options.kinds.contains(&Kind::People)), "voice= is the part of single people in an average");
         let fitted = self.order.iter().map(|x| x.iter().take(trial.fitted).copied().collect()).collect();
@@ -464,8 +468,8 @@ impl Council {
             return asked.iter().map(|x| x.homes.clone()).collect();
         }
         let seed = mix(fixed.salt, spot(s));
-        let Trial { agree, margin, deals, pool, within, between, pull, allowed, .. } = self.trial;
-        let weighing = Weighing { agree, margin, hedge: self.options.hedge, deals, allowed };
+        let Trial { agree, margin, deals, pool, within, between, keep, pull, allowed, .. } = self.trial;
+        let weighing = Weighing { agree, margin, hedge: self.options.hedge, keep, deals, allowed };
         let pooled;
         let (others, say) = if within != 1.0 || between.is_some() || pull.is_some() {
             pooled = self.on_other_terms(fixed, s, known).feeling(followed.moods).louder(louder);

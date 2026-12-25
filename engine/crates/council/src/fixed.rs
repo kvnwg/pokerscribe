@@ -392,6 +392,8 @@ pub struct Weighing {
     pub margin: f64,
     /// How much a move's worth against copies of our file counts.
     pub hedge: f64,
+    /// Every kind keeps this part of an equal say in the average, however little it foretold ([`crate::agent::Trial::keep`]).
+    pub keep: f64,
     /// This many times the usual number of deals, in both looks. 1.5 is allowed, for a fair comparison of two kinds with three.
     pub deals: f64,
     pub allowed: Allowed,
@@ -399,7 +401,7 @@ pub struct Weighing {
 
 impl Weighing {
     pub fn usual(hedge: f64) -> Weighing {
-        Weighing { agree: true, margin: 1.0, hedge, deals: 1.0, allowed: Allowed::default() }
+        Weighing { agree: true, margin: 1.0, hedge, keep: 0.0, deals: 1.0, allowed: Allowed::default() }
     }
 }
 
@@ -582,6 +584,12 @@ pub fn judge<'a>(
     judge_by(s, others, order, asked, followed, file, &Weighing::usual(hedge), seed, clock)
 }
 
+/// The same shares, of which each now has at least `keep` of an equal one: they add up to 1.
+fn kept(shares: Vec<f64>, keep: f64) -> Vec<f64> {
+    let (whole, least) = (shares.iter().sum::<f64>(), keep / shares.len() as f64);
+    shares.iter().map(|x| least + (1.0 - keep) * x / whole).collect()
+}
+
 /// [`judge`] by any [`Weighing`].
 #[allow(clippy::too_many_arguments)]
 pub fn judge_by<'a>(
@@ -595,7 +603,7 @@ pub fn judge_by<'a>(
     seed: u64,
     clock: &'a Clock,
 ) -> Vec<Vec<Action>> {
-    let &Weighing { agree, margin, hedge, deals, allowed } = weighing;
+    let &Weighing { agree, margin, hedge, keep, deals, allowed } = weighing;
     let times = |n: usize| (n as f64 * deals).round() as usize;
     let looks = [times(FIRST), times(SECOND)];
     let mut all = moves(s);
@@ -686,6 +694,7 @@ pub fn judge_by<'a>(
         let shares: Vec<f64> = order.iter().take(kinds.len()).map(|&kind| others.share(kind)).collect();
         let most = shares.iter().copied().fold(f64::MIN, f64::max);
         let shares: Vec<f64> = shares.iter().map(|x| (x - most).exp()).collect();
+        let shares = if keep > 0.0 { kept(shares, keep) } else { shares };
         let whole = shares.iter().sum::<f64>();
         for (hand, races) in races.iter_mut().enumerate() {
             for r in races {
