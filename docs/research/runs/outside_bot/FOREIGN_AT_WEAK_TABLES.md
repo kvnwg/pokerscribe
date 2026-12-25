@@ -33,6 +33,17 @@ Beside them: how often ours and B fold, call and raise right after such a raise,
 - **What it can't show.** It is B's file that knows or misreads, not a tree of ours. The lab file is much weaker than `big-tree`: here `foreign` lost only 0.23 ± 0.51 at weak tables before. If the loss doesn't show here at all, test 1 has little to split. Tests 2 and 3 don't need our file to be strong.
 - Nothing is chosen or adopted.
 
+## The second part: opens or re-raises? (written at 15:12 UTC, after the first reading and before any of it was played)
+
+The first reading says that knowing costs B 1.24 ± 0.10 at weak tables. The next tree can take the open to 2 big blinds, or the re-raise of 1.25 pots, or both. So it matters **which** knowledge costs.
+
+- `B~blunt-opens` misreads only the first raise before the flop, `B~blunt-reraises` only the second one. Both together are `B~blunt`.
+- What knowing one of them costs is read twice, against B and as the last step against `B~blunt`, and averaged. The two averages add up to the whole.
+- Five versions (ours, B and the three) on **fresh cards**: 40,000 tables a kind, 4,000 of the folk, and 1,000,000 deals among five of B. So it repeats test 3 as well. The people are the same as before.
+- It explains a figure and chooses nothing. The size of our own next raises isn't in it: only the reading of other people's.
+
 ## Seeds
 
-Cards 1,318,179 (the exam's kinds), 1,318,180 (the folk) and 1,318,181 (among five of B). Players: tuning seed 1,316,700 and the folk's open 1,317,851, as in `WHERE.md`. Practice 1,318,224. No sealed people, no judging seed.
+Cards 1,318,179 (the exam's kinds), 1,318,180 (the folk) and 1,318,181 (among five of B); the second part 1,318,182 to 1,318,184 in the same order. Players: tuning seed 1,316,700 and the folk's open 1,317,851, as in `WHERE.md`. Practice 1,318,224.
+
+**A mistake:** the run script counts on from its first seed, and nothing stopped it at the end of our range. Two practice runs dealt cards from 1,318,226 to 1,318,229, which belong to small-own-file: 4,000 deals among five of B (1,318,226, 1,318,229), 400 tables a weak kind (1,318,227) and 100 of the folk (1,318,228), with the lab file and B only. Nothing was chosen by them and none of it is counted. The script now refuses a seed whose six don't fit into our range. No sealed people, no judging seed.

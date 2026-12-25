@@ -9,7 +9,8 @@
 //! `--players` is the people's own seed: the exam's kinds on a tuning seed only, the folk's open people only. `--seed` deals the
 //! cards. Versions as `borrow_lead` takes them (`engine/crates/search/examples`). For
 //! `docs/research/runs/outside_bot/FOREIGN_AT_WEAK_TABLES.md` a version may end in `~stored` (the other file answers only where it has
-//! something stored, ours elsewhere) or `~blunt` (it reads raises before the flop as we would, `Walk::blunt`).
+//! something stored, ours elsewhere) or `~blunt` (it reads raises before the flop as we would, `Walk::blunt`;
+//! `~blunt-opens` and `~blunt-reraises`: only the first raise, only the second).
 //!
 //! `--moves yes`: how often the two files fold, call and raise where the seat faces its first foreign raise, as more lines, by the
 //! words of that raise. Only with one version, `foreign`.
@@ -119,8 +120,8 @@ fn main() -> Result<(), String> {
             "" if compared => Arc::new(Compared { theirs: other.clone(), ours: ours.clone(), menus: menus.clone(), sums: sums.clone() }),
             "" => other.clone(),
             "stored" => Arc::new(Stored(Arc::new(reader("")?), ours.clone())),
-            "blunt" => Arc::new(reader("&gaps=blunt")?),
-            _ => return Err(format!("{version}: ~stored or ~blunt")),
+            _ if how.starts_with("blunt") => Arc::new(reader(&format!("&gaps={how}"))?),
+            _ => return Err(format!("{version}: ~stored, ~blunt, ~blunt-opens or ~blunt-reraises")),
         };
         let (kind, sizes) = search::borrow::version(text)?;
         let borrow = Arc::new(Borrow::new(ours.clone(), other, menus.clone(), kind, sizes));

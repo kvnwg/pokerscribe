@@ -128,7 +128,8 @@ pub struct Gaps {
     /// The rule, but against hands the others would bet with.
     pub careful: bool,
     /// Not a gap: it knows fewer sizes of other people's raises before the flop ([`Walk::blunt`]). For a measurement.
-    pub blunt: bool,
+    /// The first raise, and the second.
+    pub blunt: [bool; 2],
 }
 
 impl Gaps {
@@ -136,14 +137,19 @@ impl Gaps {
     fn named(text: &str) -> Result<Gaps, String> {
         let mut g = Gaps::default();
         for part in text.split('+') {
+            if part == "blunt" {
+                g.blunt = [true; 2];
+                continue;
+            }
             *match part {
                 "shove" => &mut g.shove,
                 "late-shove" => &mut g.late_shove,
                 "group" => &mut g.group,
                 "fold" => &mut g.fold,
                 "careful" => &mut g.careful,
-                "blunt" => &mut g.blunt,
-                _ => return Err(format!("{part}: gaps are shove, late-shove, group, fold or careful, or blunt")),
+                "blunt-opens" => &mut g.blunt[0],
+                "blunt-reraises" => &mut g.blunt[1],
+                _ => return Err(format!("{part}: gaps are shove, late-shove, group, fold or careful, or blunt, blunt-opens or blunt-reraises")),
             } = true;
         }
         Ok(g)
@@ -263,7 +269,7 @@ impl Reader {
             "the outside bot's file is for six equal stacks, blinds of 50 and 100 and no ante"
         );
         let (walk, real) = match self.gaps {
-            Gaps { blunt: true, .. } => Walk::blunt(public),
+            Gaps { blunt, .. } if blunt != [false; 2] => Walk::blunt(public, blunt),
             Gaps { shove, late_shove, .. } if shove || late_shove => Walk::with_shoves(public, shove),
             _ => Walk::to(public),
         };
