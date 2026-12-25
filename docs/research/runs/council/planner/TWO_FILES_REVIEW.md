@@ -1,20 +1,21 @@
 # "Two files", read by somebody who wants to break it ($0)
 
-## THE EXAM'S OTHER SEATING: one strong stranger among five of ours meets the second file in 1 hand of 500 and gains nothing to speak of (22:14 UTC)
+## THE EXAM'S OTHER SEATING: one strong stranger among five of ours wins no more from the candidates than from today's bot (22:37 UTC)
 
-One of the outside bot's file against five of the same council, the prices of the reading, `gr10` and `td20` trained here. 12 sessions of 300 hands, the same cards for every line, every changed move and every hand of FILE2 played out 60 times. bb/100, **seen from the stranger:** plus is bad for us. The limit is 0.75.
+One of the outside bot's file against five of the same council, the prices of the reading, `gr10` and `td20` trained here. 24 sessions of 300 hands, the same cards for every line, every changed move and every hand of FILE2 played out 60 times. bb/100, **seen from the stranger:** plus is bad for us. The limit is 0.75.
 
-| Five of | By changed moves | By FILE2 | **He wins more than from five plain files** | FILE2 plays, of one's hands |
-| --- | --- | --- | --- | --- |
-| Today's bot | +0.12 ± 0.12 | | **+0.12 ± 0.12** | |
-| T, gr10 | +0.86 ± 0.69 | -0.14 ± 0.15 | **+0.72 ± 0.55** | 0.04% |
-| V, gr10 | +0.22 ± 0.15 | -0.15 ± 0.15 | **+0.07 ± 0.13** | 0.02% |
-| T, td20 | 0.00 | -0.20 ± 0.15 | **-0.20 ± 0.15** | 0.04% |
-| V, td20 | +0.18 ± 0.13 | -0.15 ± 0.15 | **+0.02 ± 0.15** | 0.02% |
+| Five of | By changed moves | By FILE2 | **He wins more than from five plain files** | **More than from today's bot** | FILE2 plays, of one's hands |
+| --- | --- | --- | --- | --- | --- |
+| Today's bot | +0.34 ± 0.46 | | +0.34 ± 0.46 | | |
+| T, gr10 | +0.89 ± 0.50 | -0.23 ± 0.12 | +0.65 ± 0.49 | **+0.32 ± 0.45** | 0.08% |
+| V, gr10 | +0.81 ± 0.48 | -0.17 ± 0.09 | +0.64 ± 0.46 | **+0.30 ± 0.34** | 0.03% |
+| T, td20 | +0.28 ± 0.24 | -0.07 ± 0.10 | +0.21 ± 0.28 | **-0.13 ± 0.53** | 0.07% |
+| V, td20 | +0.09 ± 0.08 | -0.09 ± 0.08 | 0.00 ± 0.11 | **-0.33 ± 0.43** | 0.03% |
 
+- **FILE2 is no danger there: it wins a little in the few hands it plays.** The changed moves cost something, as today's bot's do. With `gr10` the middle is close to the limit, but not above today's bot by more than its error.
 - Why so little: FILE2 plays only if everybody still in is surely unlike us. The other four are ours. So all four must have folded before our first decision, and the stranger must have paid.
-- In 3,600 hands 2 to 6 moves were changed by all five together. T's +0.86 with gr10 is five moves. A second block of 12 sessions is coming.
-- The chips really won on the same cards say the same within their errors: -0.56 ± 0.56, +0.94 ± 0.76, -0.42 ± 0.42, +0.41 ± 0.41, +0.04 ± 0.04.
+- In 7,200 hands 7 to 22 moves were changed by all five together. So one unlucky pot is a good part of each figure.
+- The chips really won on the same cards say no more: -0.6 ± 1.8, +0.3 ± 1.3, +0.6 ± 1.1, -0.8 ± 1.0, -0.3 ± 0.3.
 - These files: base 11.1 million rounds, `gr10` 7.3 (a program of mine ran beside it for a few minutes, so it is trained a little short), `td20` 7.8.
 
 
