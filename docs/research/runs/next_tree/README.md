@@ -110,4 +110,4 @@ This test will say more: `wide` knows the re-raise of 4.3 times but not the open
 ## What the trial brought
 
 - **Every table opened its files anew, more than a minute each time.** Now they are opened once for all tables. Same figures to the last digit, about 20 minutes less for every machine.
-- **The complete test suites of the five changed crates pass** (arena, search, blueprint, folk, abstract_game; 16:54 UTC): 713 passed, 0 failed, 34 slow ones are for the nightly run. The other crates run now.
+- **The complete test suites of the five changed crates pass** (arena, search, blueprint, folk, abstract_game): 713 passed, 0 failed, 34 slow ones are for the nightly run. **So do all other crates of the engine:** 662 passed, 0 failed, 17 slow ones left (17:18 UTC).
