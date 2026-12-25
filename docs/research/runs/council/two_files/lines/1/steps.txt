@@ -8,3 +8,10 @@
 2026-12-25T19:37:37Z five-b-gr20.jsonl done, 128 s
 2026-12-25T19:39:22Z five-third-gr20.jsonl done, 104 s
 2026-12-25T19:41:11Z five-lean-gr20.jsonl done, 109 s
+2026-12-25T19:49:23Z fcpa6-mwi.csv done
+2026-12-25T20:06:13Z fcpa6-gr20.csv done
+2026-12-25T20:10:47Z off6-mwi.csv done
+2026-12-25T20:29:48Z off6-gr20.csv done
+2026-12-25T20:33:22Z trap6-mwi.csv done
+2026-12-25T20:40:12Z trap6-gr20.csv done
+2026-12-25T20:40:12Z machine 1: gr20 finished
