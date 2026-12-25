@@ -1,0 +1,43 @@
+2026-12-25T12:39:16Z train lean
+2026-12-25T12:54:45Z train third
+2026-12-25T13:10:01Z B is there
+2026-12-25T13:10:01Z train mwi
+2026-12-25T13:51:29Z train wide
+2026-12-25T14:36:59Z five-b-first.jsonl done, 203 s
+2026-12-25T14:39:46Z in-b-first.jsonl done, 167 s
+2026-12-25T14:41:59Z five-third-first.jsonl done, 133 s
+2026-12-25T14:44:33Z in-third-first.jsonl done, 154 s
+2026-12-25T14:46:56Z five-lean-first.jsonl done, 143 s
+2026-12-25T14:49:20Z in-lean-first.jsonl done, 144 s
+2026-12-25T14:50:30Z five-odd-first.jsonl done, 70 s
+2026-12-25T14:51:21Z folk-first.jsonl done, 51 s
+2026-12-25T14:51:25Z formula-first.jsonl done, 4 s
+2026-12-25T14:51:31Z amateur-first.jsonl done, 6 s
+2026-12-25T14:51:36Z learned-first.jsonl done, 5 s
+2026-12-25T14:51:37Z train between
+2026-12-25T15:35:54Z five-b-second.jsonl done, 116 s
+2026-12-25T15:38:14Z in-b-second.jsonl done, 140 s
+2026-12-25T15:39:42Z five-third-second.jsonl done, 88 s
+2026-12-25T15:41:51Z in-third-second.jsonl done, 129 s
+2026-12-25T15:43:24Z five-lean-second.jsonl done, 93 s
+2026-12-25T15:45:32Z in-lean-second.jsonl done, 127 s
+2026-12-25T15:46:23Z five-odd-second.jsonl done, 52 s
+2026-12-25T15:46:59Z folk-second.jsonl done, 36 s
+2026-12-25T15:47:03Z formula-second.jsonl done, 4 s
+2026-12-25T15:47:07Z amateur-second.jsonl done, 4 s
+2026-12-25T15:47:11Z learned-second.jsonl done, 4 s
+2026-12-25T15:49:48Z fcpa6-mwi.csv done
+2026-12-25T15:56:30Z wide-t-mwi.csv done
+2026-12-25T15:59:01Z fcpa6-wide.csv done
+2026-12-25T16:05:50Z wide-t-wide.csv done
+2026-12-25T16:08:52Z fcpa6-two.csv done
+2026-12-25T16:16:33Z wide-t-two.csv done
+2026-12-25T16:19:06Z fcpa6-two-long.csv done
+2026-12-25T16:25:51Z wide-t-two-long.csv done
+2026-12-25T16:25:52Z machine 1 finished
+2026-12-25T16:26:10Z B is there
+2026-12-25T16:29:41Z folk-more.jsonl done, 119 s
+2026-12-25T16:29:54Z formula-more.jsonl done, 13 s
+2026-12-25T16:30:07Z amateur-more.jsonl done, 14 s
+2026-12-25T16:30:21Z learned-more.jsonl done, 13 s
+2026-12-25T16:30:22Z machine 1 finished

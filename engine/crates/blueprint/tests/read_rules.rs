@@ -38,7 +38,8 @@ fn rules_are_named_and_split_from_a_file_name() {
             last_node: false,
             limp_hu: false,
             near_all_in: false,
-            multiway_raise_all_in: false
+            multiway_raise_all_in: false,
+            nearest: false
         }
     );
     let near = ReadRules {
@@ -846,4 +847,35 @@ fn multiway_raise_all_in_misreads_only_others_raises_of_a_bet_in_pots_of_three()
         off.reading(&PublicState::new(&real)),
         on.reading(&PublicState::new(&real))
     );
+}
+
+/// `nearest`: a raise between two of the menu's is always the likelier reading, whatever the draws; the rest of the reading is the
+/// default's.
+#[test]
+fn nearest_reads_a_raise_as_the_likelier_of_the_two_whatever_the_draw() {
+    let n = 3;
+    let solver = table_trained(n, 40, if cfg!(debug_assertions) { 300 } else { 3_000 });
+    let rules = ReadRules { nearest: true, ..ReadRules::default() };
+    assert_eq!((ReadRules::parse("nearest").unwrap(), rules.name()), (rules, "nearest".to_string()));
+    let default = table_play(&solver);
+    let mut rng = Rng::new(29);
+    let (mut by_lot, mut exact) = (0, 0);
+    for hand in 0..300 {
+        let cards = deal(&mut rng, 2 * n + 5);
+        let hole: Vec<[Card; 2]> = (0..n).map(|k| [cards[2 * k], cards[2 * k + 1]]).collect();
+        let mut real = real_table(4_000, hand % n, &hole, cards[2 * n..].try_into().unwrap());
+        // One raise of any size, then what the next player's decision is read as.
+        let raise = real.legal_actions().raise.unwrap();
+        real.apply(Action::RaiseTo(raise.min_to + rng.below((raise.max_to - raise.min_to + 1) as usize) as u32)).unwrap();
+        let public = PublicState::new(&real);
+        let readings = default.decision_points_mapped(&public);
+        let likelier = readings.iter().copied().reduce(|a, b| if b.1 > a.1 { b } else { a }).unwrap();
+        for seed in 0..8 {
+            let nearest = table_play(&solver).with_read_rules(rules).with_translation_seed(seed);
+            assert_eq!(nearest.decision_point(&public), Some(likelier.0));
+            assert_eq!(nearest.decision_points_mapped(&public), vec![(likelier.0, 1.0)]);
+        }
+        if readings.len() == 2 { by_lot += 1 } else { exact += 1 }
+    }
+    assert!(by_lot > 100, "{by_lot} raises read by lot, {exact} not");
 }
