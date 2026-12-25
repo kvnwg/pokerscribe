@@ -16,7 +16,7 @@ case $M in
   2) NAME=td20 KINDS=TD TABLES="formula amateur";;            # practised without G and R
   3) NAME=gr40 KINDS=GR TABLES="learned folk" CHANCE=0.4;;    # as machines 1 and 2, with twice as many weak players at the practice table
   5) NAME=td40 KINDS=TD TABLES="formula amateur" CHANCE=0.4;;
-  4) NAME=a20 KINDS=GTDR TABLES="gut";;                       # all four kinds: what would really be played; gut is a kind that nobody practised with
+  4) NAME=gr10 KINDS=GR TABLES="learned folk" CHANCE=0.1;;    # the manager, 25 December 2026, 19:36 UTC: instead of a20, with EXPECTED=26500000
   *) echo "M is 1 to 5"; exit 1;;
 esac
 [ "$M" != 0 ] || { [ -n "${TINY:-}" ] && NOPUSH=1; } || { echo "M=0 is a trial: TINY=1"; exit 1; }
