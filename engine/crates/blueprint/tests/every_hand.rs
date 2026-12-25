@@ -13,7 +13,8 @@
 //!   (`docs/research/runs/fast_trainer/README.md`). The slow test is ignored, with a fast one
 //!   beside it.
 //! - With built tables (`BLUEPRINT_TABLES`, ignored without): the trainer itself, the cloud
-//!   trainer's contract, and the commands on its files.
+//!   trainer's contract, and the commands on its files; a trembling hand (`training.tremble`) stays
+//!   a run's own through every stop.
 
 mod common;
 
@@ -25,7 +26,7 @@ use blueprint::seat::answering_agent;
 use blueprint::table_match::{run, OtherSeat, TableMatch};
 use blueprint::{
     response_value, DenseSettings, FileGame, Load, PruneSettings, RegretSummary, ResponseGame,
-    StrategyFile, TableBlueprint, TableSpec, Training,
+    StrategyFile, TableBlueprint, TableSpec, Training, TrembleSettings,
 };
 use cfr::{Mccfr, MccfrConfig, Sampling, Solver};
 use common::{table, Category};
@@ -880,6 +881,59 @@ fn a_run_goes_on_from_another_ones_checkpoint() {
     assert_eq!(stage["regrets"]["ceiling"], i32::MAX as f64 / 25.0);
 }
 
+/// A trembling hand is part of the run: the file's header has it, a run stopped and opened again
+/// trembles on as if it had never stopped, and one that is opened with another hand, or none, is
+/// refused, also on a new machine that has only the checkpoint and the log.
+#[test]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn a_trembling_hand_is_the_runs_own() {
+    use blueprint::{Buckets, TableRun};
+
+    let Some(tables) = built() else { return };
+    let buckets = Arc::new(Buckets::load(&tables).unwrap());
+    let base = Scratch::new("tremble");
+    let spec_with = |tremble| {
+        let mut spec = spec(&tables);
+        spec.training.tremble = tremble;
+        spec
+    };
+    let hand = |chance, corrected| Some(TrembleSettings { chance, corrected });
+    let open = |spec: &TableSpec, name: &str| TableRun::open_with(spec.clone(), &base.path(name), buckets.clone());
+    let probs = |name: &str, tremble, stops: &[u64]| {
+        let spec = spec_with(tremble);
+        for &until in stops {
+            open(&spec, name).unwrap().train(until, None).unwrap();
+        }
+        let file = open(&spec, name).unwrap().export().unwrap().file;
+        assert_eq!(file.header.table.as_ref(), Some(&spec));
+        let text = serde_json::to_string(&file.header).unwrap();
+        assert_eq!(text.contains("tremble"), tremble.is_some());
+        file.probs
+    };
+    let without = probs("without", None, &[2_000]);
+    for (name, tremble) in [("plain", hand(0.05, None)), ("corrected", hand(0.05, Some(0.1)))] {
+        let whole = probs(name, tremble, &[2_000]);
+        assert!(whole != without, "{name}");
+        let stopped = format!("{name}-stopped");
+        assert!(whole == probs(&stopped, tremble, &[700, 2_000]), "{name}");
+
+        for other in [None, hand(0.02, None), hand(0.05, Some(0.2))] {
+            let why = open(&spec_with(other), &stopped).err().unwrap().to_string();
+            assert!(why.contains("holds another run"), "{why}");
+        }
+        // The new machine: no spec.json came from the bucket.
+        for other in [None, hand(0.02, None), hand(0.05, Some(0.2))] {
+            let _ = std::fs::remove_file(base.path(&stopped).join("spec.json"));
+            let why = open(&spec_with(other), &stopped).err().unwrap().to_string();
+            assert!(why.contains("keeps its trembling hand"), "{why}");
+        }
+        std::fs::remove_file(base.path(&stopped).join("spec.json")).unwrap();
+        assert_eq!(open(&spec_with(tremble), &stopped).unwrap().solver.iterations(), 2_000);
+    }
+    let why = open(&spec_with(hand(0.05, None)), "without").err().unwrap().to_string();
+    assert!(why.contains("holds another run"), "{why}");
+}
+
 /// The ways of `cfr::Sharing` and memory written first, on built tables: the cloud trainer takes
 /// them, stops on SIGTERM and goes on, also without them, and its files come as before; a run
 /// that isn't every-hand refuses them. `speeds` times the ways and finds every update again.
@@ -943,6 +997,14 @@ fn the_ways_to_share_rows_reach_the_cloud_trainer_and_speeds() {
     let at = first.last().unwrap()["iterations"].as_u64().unwrap();
     assert!(at < 60_000);
 
+    // A trembling hand is part of it, and the first line says so.
+    assert!(first[0].get("tremble").is_none());
+    let mut trembling = spec.clone();
+    trembling.training.tremble = Some(TrembleSettings { chance: 0.02, corrected: None });
+    let out = trainer(&trembling, new.clone()).output().unwrap();
+    let why = String::from_utf8_lossy(&out.stderr).into_owned();
+    assert!(!out.status.success() && why.contains("holds another run"), "{why}");
+
     // On in today's way: how the threads share rows isn't part of the run.
     let out = trainer(&spec, json!({})).output().unwrap();
     assert!(out.status.success(), "{out:?}");
@@ -954,8 +1016,17 @@ fn the_ways_to_share_rows_reach_the_cloud_trainer_and_speeds() {
         StrategyFile::load(&dir.join(name)).unwrap();
     }
 
+    // From the start with a trembling hand, in one go.
+    std::fs::remove_dir_all(&dir).unwrap();
+    let out = trainer(&trembling, new).output().unwrap();
+    assert!(out.status.success(), "{out:?}");
+    assert_eq!(lines(&out.stdout)[0]["tremble"], json!({"chance": 0.02}));
+    let file = StrategyFile::load(&dir.join("strategy.bps")).unwrap();
+    assert_eq!(file.header.table.unwrap().training.tremble, trembling.training.tremble);
+
     let leg = |name: &str, threads: usize, every: u32| {
         json!({"name": name, "threads": threads, "patient": every > 0, "merge_every": every,
+               "tremble": (name == "two").then_some(json!({"chance": 0.1, "corrected": 0.1})),
                "pieces": [0.2, 0.2]})
     };
     (spec.training.linear, spec.training.compact_scale) = (None, Some(100.0));
@@ -978,6 +1049,7 @@ fn the_ways_to_share_rows_reach_the_cloud_trainer_and_speeds() {
         assert!(x["rounds_per_second"].as_f64().unwrap() > 0.0, "{x}");
         assert_eq!(x["by_piece"].as_array().unwrap().len(), 2);
         assert_eq!(x["copied_points"].as_u64().unwrap() > 0, x["leg"] != "today");
+        assert_eq!(x.get("tremble").is_some(), x["leg"] == "two");
     }
     let updates = got.last().unwrap();
     assert!(updates["added"]["strategies"].as_u64().unwrap() > 0);

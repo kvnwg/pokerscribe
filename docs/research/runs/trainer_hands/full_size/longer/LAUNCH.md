@@ -45,27 +45,27 @@ cd ~/pokerscribe && python3 docs/research/runs/trainer_hands/full_size/longer/pr
 **4. The checks.** `leftovers` finds nothing running. `check` passes. The dry run shows `c4a-highcpu-64`, Spot, a 500 GB disk and $9.95. If today's Spot price is above `SPOT_PRICE_PER_HOUR`, put today's in the settings file. **Above $1.52 an hour for the machine there is no launch: ask first.** The run then doesn't fit under its cap.
 
 ```bash
-cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-hands-file-3.env leftovers
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-longer-1.env leftovers
 ```
 
 ```bash
-cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-hands-file-3.env check
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-longer-1.env check
 ```
 
 ```bash
-cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-hands-file-3.env launch --dry-run
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-longer-1.env launch --dry-run
 ```
 
 **5. Launch. This step spends the money.** It must say that **the machine will resume from** the checkpoint. If it doesn't, step 3 is missing: stop it. If it is cut off before it prints `created`, there is no machine, and it can be run again.
 
 ```bash
-cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-hands-file-3.env launch
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-longer-1.env launch
 ```
 
 **6. Watch over Spot stops**, in its own window, until it says that the run finished: about 5.6 hours. **Leave it running:** after a Spot stop only this command starts the machine again, and until then its disk costs about $2.65 a day.
 
 ```bash
-cd ~/pokerscribe && mkdir -p ~/hands-file-3 && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-hands-file-3.env recover 2>&1 | tee -a ~/hands-file-3/recover.log
+cd ~/pokerscribe && mkdir -p ~/longer-1 && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-longer-1.env recover 2>&1 | tee -a ~/longer-1/recover.log
 ```
 
 | What can go wrong | Then |
@@ -80,18 +80,18 @@ cd ~/pokerscribe && mkdir -p ~/hands-file-3 && caffeinate -i python3 -m tools.cl
 **7. The result: only small files.** Never leave out `--only`: without it three strategy files of 16.5 GB come too.
 
 ```bash
-cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-hands-file-3.env artifacts --download ~/hands-file-3/results --only 's1b-bp2-*'
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-longer-1.env artifacts --download ~/longer-1/results --only 's1b-bp2-*'
 ```
 
 ```bash
-cd ~/pokerscribe && python3 docs/research/runs/trainer_hands/full_size/longer/prepare.py result ~/hands-file-3/results
+cd ~/pokerscribe && python3 docs/research/runs/trainer_hands/full_size/longer/prepare.py result ~/longer-1/results
 ```
 
 **The same day, `leftovers` must find nothing.** A run that ended any other way than by itself can leave a stopped machine with a 500 GB disk, about $2.65 a day. Once the files are in the bucket, this deletes both and keeps the
-bucket: `python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-hands-file-3.env cleanup`.
+bucket: `python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-longer-1.env cleanup`.
 
 ```bash
-cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-hands-file-3.env leftovers
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-longer-1.env leftovers
 ```
 
 **8. The exam** is a job of its own, with its own yes and its own cap. The exam that is ready (`../../../exam/next/`) is for the first run's file. A later one for this run's file needs seeds of its own, and today's best is then whatever that first exam

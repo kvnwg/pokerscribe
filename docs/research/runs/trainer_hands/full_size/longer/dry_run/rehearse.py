@@ -32,7 +32,7 @@ from tools.going_on import make_config as MC  # noqa: E402
 from tools.s1b_b.job import sha256_of, tree_digest  # noqa: E402
 
 FIRST, LINEAR, SEED = "hands-file-2", [2000, 80000], 1317837
-R.RUN, R.MODULE, R.SETTINGS = "going-on-dry", "tools.going_on.job", os.path.join(FOLDER, "cloud-hands-file-3.env.example")
+R.RUN, R.MODULE, R.SETTINGS = "going-on-dry", "tools.going_on.job", os.path.join(FOLDER, "cloud-longer-1.env.example")
 
 
 def option(name: str, default: float) -> float:

@@ -177,6 +177,42 @@ impl DenseSettings {
     }
 }
 
+/// `training.tremble`: the others' hands tremble while the blueprint is trained ([`cfr::Tremble`]).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TrembleSettings {
+    /// The chance that one of the others' moves is drawn evenly from all moves. Above 0, at most 0.5.
+    pub chance: f64,
+    /// Left out: the others really err. A number from 0 to 1: the game itself, nearly
+    /// ([`cfr::Tremble::corrected`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub corrected: Option<f64>,
+}
+
+impl TrembleSettings {
+    pub fn check(&self) -> Result<(), String> {
+        if !(self.chance > 0.0 && self.chance <= 0.5) {
+            return Err(format!(
+                "`training.tremble`: a chance above 0 and at most 0.5, not {} (left out: no trembling)",
+                self.chance
+            ));
+        }
+        if self.corrected.is_some_and(|x| !(0.0..=1.0).contains(&x)) {
+            return Err("`training.tremble`: `corrected` is from 0 to 1".into());
+        }
+        Ok(())
+    }
+}
+
+impl From<TrembleSettings> for cfr::Tremble {
+    fn from(t: TrembleSettings) -> cfr::Tremble {
+        cfr::Tremble {
+            chance: t.chance,
+            corrected: t.corrected,
+        }
+    }
+}
+
 /// How the blueprint is trained: external-sampling MCCFR from the cfr crate, on the one hand
 /// each player is dealt or on every hand of the trained player (`every_hand`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -209,6 +245,11 @@ pub struct Training {
     /// when `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hands_per_deal: Option<u32>,
+    /// With `every_hand`: the others' hands tremble. A checkpoint doesn't record it, so a run's
+    /// `spec.json` and every line of its `log.jsonl` do, and a restart that says otherwise is
+    /// refused. Left out of the JSON when `None`: then nothing trembles, as before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tremble: Option<TrembleSettings>,
 }
 
 impl Default for Training {
@@ -225,6 +266,7 @@ impl Default for Training {
             dense: None,
             every_hand: false,
             hands_per_deal: None,
+            tremble: None,
         }
     }
 }
@@ -259,6 +301,12 @@ impl Training {
                 return Err("`training.hands_per_deal` is at least 1".into());
             }
         }
+        if let Some(tremble) = self.tremble {
+            if !self.every_hand {
+                return Err("`training.tremble` needs `\"every_hand\": true`".into());
+            }
+            tremble.check()?;
+        }
         Ok(())
     }
 
@@ -273,6 +321,7 @@ impl Training {
             pruning: None,
             every_hand: false,
             hands_per_deal: None,
+            tremble: None,
             ..self.clone()
         }
     }
@@ -816,6 +865,44 @@ mod tests {
             ..some
         };
         assert!(today.check(true).unwrap_err().contains("every_hand"));
+    }
+
+    #[test]
+    fn a_trembling_hand_is_in_the_json_only_when_asked_for_and_checked() {
+        let dense = r#"{"seed": 1, "threads": 4, "compact_scale": 100.0, "regret_floor": -3.1e6,
+            "linear": null, "pruning": null, "dense": {}, "every_hand": true"#;
+        let read = |rest: &str| serde_json::from_str::<Training>(&format!("{dense}{rest}}}"));
+        let without = read("").unwrap();
+        assert_eq!(without.tremble, None);
+        assert!(!serde_json::to_string(&without).unwrap().contains("tremble"));
+        for (text, corrected) in [
+            (r#", "tremble": {"chance": 0.02}"#, None),
+            (r#", "tremble": {"chance": 0.02, "corrected": 0.1}"#, Some(0.1)),
+        ] {
+            let with = read(text).unwrap();
+            with.check(true).unwrap();
+            let tremble = TrembleSettings { chance: 0.02, corrected };
+            assert_eq!(with.tremble, Some(tremble));
+            assert_eq!(cfr::Tremble::from(tremble), cfr::Tremble { chance: 0.02, corrected });
+            let back = serde_json::to_string(&with).unwrap();
+            assert_eq!(serde_json::from_str::<Training>(&back).unwrap(), with);
+            assert_eq!(back.contains("corrected"), corrected.is_some());
+            // The cfr crate's settings, which a checkpoint holds, don't know of it.
+            assert_eq!(with.mccfr_config(), without.mccfr_config());
+            // A best response to the file doesn't tremble.
+            assert_eq!(with.of_a_response(7, 2), without.of_a_response(7, 2));
+            let today = Training { every_hand: false, hands_per_deal: None, ..with };
+            assert!(today.check(true).unwrap_err().contains("every_hand"));
+        }
+        for bad in ["0.0", "0.51", "-0.1"] {
+            let t = read(&format!(r#", "tremble": {{"chance": {bad}}}"#)).unwrap();
+            assert!(t.check(true).unwrap_err().contains("above 0"), "{bad}");
+        }
+        let t = read(r#", "tremble": {"chance": 0.1, "corrected": 1.5}"#).unwrap();
+        assert!(t.check(true).unwrap_err().contains("from 0 to 1"));
+        // Words it doesn't know are refused: they would train another file than the one asked for.
+        assert!(read(r#", "tremble": {"chance": 0.1, "least": 0.1}"#).is_err());
+        assert!(read(r#", "tremble": 0.1"#).is_err());
     }
 
     /// Phase 10: antes and the rake. Without them a spec's JSON has neither field, so every

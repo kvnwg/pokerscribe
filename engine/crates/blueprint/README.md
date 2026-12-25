@@ -184,6 +184,10 @@ that reads a strategy file reads these.
   weighting's two numbers are iterations too, so they are chosen again for it.
 - `"hands_per_deal": 32` beside it updates only 32 of the hands in each walk, drawn at random (all of
   them without it). For the lab so far: `docs/research/runs/trainer_hands/`.
+- `"tremble": {"chance": 0.01}` beside it: at each decision of the *others*, the move is drawn evenly from all moves with that chance (the
+  plain form of `cfr::Tremble`; `"corrected": 0.1` in it asks for the corrected one, with that least weight). Off without it, bit for bit.
+  The first line says what a run trembles with, and so does each session in `log.jsonl`. A run keeps its hand: going on with another, or
+  with none, is refused. `speeds` takes it in a leg. `docs/research/runs/trainer_hands/tremble_full/`.
 - Refused: a heads-up spec, a spec without `dense`, pruning, and more than 256 buckets on a street.
 - `train --snapshots N1,N2,...` and the cloud trainer's `"strategies": {"at": [N1, N2, ...]}` write
   the strategy at iterations fixed in advance, without a save first. `--report-minutes R` and

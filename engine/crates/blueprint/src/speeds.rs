@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 use crate::buckets::Buckets;
-use crate::spec::TableSpec;
+use crate::spec::{TableSpec, TrembleSettings};
 use crate::train::{anon_huge_bytes, resident_bytes, RunSpec};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -59,6 +59,9 @@ pub struct Leg {
     pub patient: bool,
     #[serde(default)]
     pub merge_every: u32,
+    /// The others' hands tremble in this leg (`cfr::Tremble`).
+    #[serde(default)]
+    pub tremble: Option<TrembleSettings>,
     /// The leg is trained in pieces, each with a speed of its own in the line, so that a jam
     /// that comes or goes shows.
     pub pieces: Vec<f64>,
@@ -141,6 +144,12 @@ pub fn run(plan: &Plan, mut line: impl FnMut(&Value) -> Result<(), String>) -> R
     if !spec.training.every_hand || spec.training.linear.is_some() {
         return Err("speeds takes an `every_hand` spec without `linear`".into());
     }
+    if spec.training.tremble.is_some() {
+        return Err("speeds: `tremble` is each leg's to say, not the spec's".into());
+    }
+    for tremble in plan.starts.iter().flat_map(|s| &s.legs).filter_map(|l| l.tremble) {
+        tremble.check()?;
+    }
     let scale = spec.training.compact_scale;
     if scale.is_none() && plan.starts.iter().any(|s| s.count_updates) {
         return Err("count_updates needs whole numbers: `compact_scale`".into());
@@ -188,6 +197,7 @@ pub fn run(plan: &Plan, mut line: impl FnMut(&Value) -> Result<(), String>) -> R
                 patient: leg.patient,
                 merge_every: leg.merge_every,
             });
+            solver.set_tremble(leg.tremble.map(Into::into));
             line(
                 &json!({"event": "leg", "start": start.name, "leg": leg.name,
                          "pid": std::process::id()}),
@@ -230,7 +240,7 @@ fn run_leg(solver: &mut TableSolver, start: &Start, leg: &Leg) -> Result<Value, 
     let used = Usage::now()
         .zip(used)
         .map(|(now, before)| now.since(before));
-    Ok(json!({
+    let mut line = json!({
         "event": "speed",
         "start": start.name,
         "leg": leg.name,
@@ -249,5 +259,9 @@ fn run_leg(solver: &mut TableSolver, start: &Start, leg: &Leg) -> Result<Value, 
         "usage": used,
         "resident_bytes": resident_bytes(),
         "anon_huge_bytes": anon_huge_bytes(),
-    }))
+    });
+    if let Some(tremble) = leg.tremble {
+        line["tremble"] = json!(tremble);
+    }
+    Ok(line)
 }

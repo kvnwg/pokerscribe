@@ -50,7 +50,7 @@ use crate::buckets::{Buckets, TablesInfo};
 use crate::file::{Export, FileGame, GroupsInfo, Header, OpenFile, StrategyFile};
 use crate::probs::Load;
 use crate::regrets::RegretSummary;
-use crate::spec::{Spec, TableSpec, Training};
+use crate::spec::{Spec, TableSpec, Training, TrembleSettings};
 
 /// The game a blueprint trains on.
 pub type BlueprintGame = AbstractGame<Arc<Buckets>>;
@@ -159,12 +159,17 @@ impl RunSpec for TableSpec {
         self.training.check(true).map_err(bad)?;
         let cfg = self.training.mccfr_config();
         match (dense_layout(self, &game)?, checkpoint) {
-            (Some(layout), Some(path)) if self.training.every_hand => {
-                Mccfr::resume_every_hand(game, layout, path)
-            }
-            (Some(layout), None) if self.training.every_hand => {
-                cfr::hands::fits(&game, &layout).map_err(bad)?;
-                Ok(Mccfr::every_hand(game, cfg, layout))
+            (Some(layout), saved) if self.training.every_hand => {
+                let mut solver = match saved {
+                    Some(path) => Mccfr::resume_every_hand(game, layout, path)?,
+                    None => {
+                        cfr::hands::fits(&game, &layout).map_err(bad)?;
+                        Mccfr::every_hand(game, cfg, layout)
+                    }
+                };
+                // Also after a resume: the checkpoint doesn't know of it.
+                solver.set_tremble(self.training.tremble.map(Into::into));
+                Ok(solver)
             }
             (Some(layout), Some(path)) => Mccfr::resume_dense(game, layout, path),
             (Some(layout), None) => Ok(Mccfr::dense(game, cfg, layout)),
@@ -225,6 +230,10 @@ pub struct Session {
     /// count over. Left out for an unshared game, so its lines are as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub groups: Option<u64>,
+    /// The spec's `training.tremble`, left out without one. A checkpoint doesn't record it, so a
+    /// new machine with the checkpoint and this log, but no `spec.json`, still knows.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tremble: Option<TrembleSettings>,
 }
 
 /// A run: its spec, its tables and the solver.
@@ -638,6 +647,16 @@ impl<S: RunSpec> Trainer<S> {
             Err(e) if e.kind() == io::ErrorKind::NotFound => Vec::new(),
             Err(e) => return Err(e),
         };
+        let tremble = spec.training().tremble;
+        if let Some(s) = sessions.iter().find(|s| s.tremble != tremble) {
+            return Err(bad(format!(
+                "{} was trained with {:?} up to round {}, and the spec says {tremble:?}: a run keeps \
+                 its trembling hand",
+                dir.display(),
+                s.tremble,
+                s.to
+            )));
+        }
         Ok(Trainer {
             spec,
             buckets,
@@ -817,6 +836,7 @@ impl<S: RunSpec> Trainer<S> {
             longest_save_seconds: longest_save.as_secs_f64(),
             stopped: stop == Stop::Requested,
             groups,
+            tremble: self.spec.training().tremble,
         };
         let mut log = fs::OpenOptions::new()
             .create(true)

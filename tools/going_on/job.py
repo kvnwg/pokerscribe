@@ -52,41 +52,49 @@ def python_sources(root: str = ROOT) -> Dict[str, str]:
     return {rel: sha256_of(os.path.join(root, rel)) for rel in PYTHON_FILES}
 
 
-def check_config(cfg: dict) -> None:
-    need(cfg.get("format") == FORMAT and cfg.get("kind") == KIND, f"format {FORMAT}")
+def check_common(cfg: dict, form: str, kind: str, other: str, about: str, python: Sequence[str]) -> None:
+    """What this job's config has in common with a trembling hand's (tools/trembling): R4 and one more file, three files to train, the
+    machine's time, and four matches a file."""
+    need(cfg.get("format") == form and cfg.get("kind") == kind, f"format {form}")
     need(re.match(r"^[0-9a-f]{40}$", str(cfg.get("build"))) is not None and isinstance(cfg.get("sources"), dict),
          "no build or sources: LAUNCH.md's settings step fills them in")
-    need(set(PYTHON_FILES) <= set(cfg["sources"]["python"]), "the Python files' sha256s")
-    need(sorted(cfg["files"]) == ["R4", "start"] and all(J.SHA.match(x["sha256"] or "") for x in cfg["files"].values()),
-         "R4 and the file that this run goes on from")
+    need(set(python) <= set(cfg["sources"]["python"]), "the Python files' sha256s")
+    need(set(cfg["files"]) == {"R4", other} and all(J.SHA.match(x["sha256"] or "") for x in cfg["files"].values()), f"R4 and {about}")
     need(cfg["agents"] == {k: x["file"] for k, x in cfg["files"].items()}, "the agents")
     t = cfg["training"]
-    tr, spec, old = t["trainer"], t["trainer"]["spec"]["training"], t["trainer"].get("goes_on_from")
+    tr, spec = t["trainer"], t["trainer"]["spec"]["training"]
     H.trainer(spec)
-    need("dense" in spec and "pruning" not in spec, "training is dense, without pruning")
+    need("dense" in spec and "pruning" not in spec and len(spec.get("linear") or []) == 2, "training is dense, without pruning, its discounts fixed beforehand")
     need(tr.get("streamed_export") is True, "a file made in memory doesn't fit")
     need(type(spec["threads"]) is int and t["cores"] <= 2 * spec["threads"] <= 2 * t["cores"], "training is on all the cores at most, and on half of them at least")
     share = tr.get("sharing")
     need(isinstance(share, dict) and set(share) == {"patient", "merge_every"} and share["patient"] is True
          and type(share["merge_every"]) is int and share["merge_every"] > 0 and type(tr.get("written_first")) is bool,
          "sharing and written_first, as in the run before")
+    need(t["slowest"] > 0 and t["least_seconds"] > 0 and t["calibration"]["after_seconds"] > 0, "the slowest speed, the least time of a stretch, and when the speed is read")
+    need(sorted(cfg["matches"]) == sorted(p + s for p in LABELS for s in "abcd"), f"both seatings against R4 and against {about}")
+    for name, c in cfg["matches"].items():
+        need(c["kind"] == "arena" and c["deals"] % c["shard_deals"] == 0, name)
+
+
+def check_config(cfg: dict) -> None:
+    check_common(cfg, FORMAT, KIND, "start", "the file that this run goes on from", PYTHON_FILES)
+    t = cfg["training"]
+    spec, old = t["trainer"]["spec"]["training"], t["trainer"].get("goes_on_from")
+    need("tremble" not in spec, "the first run had no trembling hand, and going on keeps it so")
     need(isinstance(old, dict) and set(old) == {"iterations", "compact_scale", "regret_floor", "linear"} and type(old["iterations"]) is int
          and old["iterations"] > 0, "goes_on_from: the checkpoint's round, unit, floor and discounts")
-    need(spec.get("linear") == old["linear"] and old["linear"][1] <= old["iterations"], "the discounts have ended and don't start again")
+    need(spec["linear"] == old["linear"] and old["linear"][1] <= old["iterations"], "the discounts have ended and don't start again")
     need(0 < spec["compact_scale"] <= old["compact_scale"], "the unit has as much room as before, or more")
     need(-2.0 ** 31 / spec["compact_scale"] <= spec["regret_floor"] <= old["regret_floor"] < 0, "the floor is as low as before or lower, and the numbers reach it")
     m = t["minutes"]
-    need(len(m) == len(LABELS) and m == sorted(set(m)) and t["slowest"] > 0 and 1 < t["over"] <= 2 and t["least_seconds"] > 0,
-         "three rising lengths, the slowest speed, the time over and the least time of a stretch")
+    need(len(m) == len(LABELS) and m == sorted(set(m)) and 1 < t["over"] <= 2, "three rising lengths and the time over")
     need(t["end_by"] > m[-1], "end_by: the machine's minute by which all training is over")
-    need(0 < t["calibration"]["after_seconds"] < m[0] * 60, "the speed is read before the first file")
+    need(t["calibration"]["after_seconds"] < m[0] * 60, "the speed is read before the first file")
     need(t["max_iterations"] > old["iterations"], "the most rounds")
     stop = cfg.get("stop")
     need(isinstance(stop, dict) and set(stop) <= set(LABELS[:-1])
          and all(set(x) == {"least", "errors"} and x["errors"] >= 0 for x in stop.values()), "stop: the least gain at the first files")
-    need(sorted(cfg["matches"]) == sorted(p + s for p in LABELS for s in "abcd"), "both seatings against R4 and against the start")
-    for name, c in cfg["matches"].items():
-        need(c["kind"] == "arena" and c["deals"] % c["shard_deals"] == 0, name)
 
 
 def clock(sessions: Sequence[dict], first: int, last: int) -> Optional[float]:
@@ -187,16 +195,20 @@ class Job(B.Job):
             raise Failed(f"the trainer exited with status {rc}: {J.tail(os.path.join(self.scratch, 'trainer.err'))}")
         return rc, lines, peak
 
+    def most_seconds(self, n: int) -> float:
+        """The stretch to the ``n``-th file may take this long."""
+        t = self.cfg["training"]
+        share = 60 * (t["minutes"][n - 1] - (t["minutes"][n - 2] if n > 1 else 0))
+        left = 60 * t["minutes"][n - 1] - sum(x["seconds"] for x in self.mine())
+        return min(max(left, t["least_seconds"]) + (t["over"] - 1) * share, max(self.beat(), t["least_seconds"]))
+
     def train_to(self, n: int, speed: float) -> List[dict]:
         """The first ``n`` files. The ``n``-th is written after its share of the time, wherever the training is by then."""
         rec, t = read_json(self.dir, TRAINING) or {"files": []}, self.cfg["training"]
         self.until(n, speed)
         if len(rec["files"]) < n:
             name, at = f"{PREFIX}trainer-{LABELS[n - 1]}.json", read_json(self.dir, POINTS)["at"][:n]
-            share = 60 * (t["minutes"][n - 1] - (t["minutes"][n - 2] if n > 1 else 0))
-            left = 60 * t["minutes"][n - 1] - sum(x["seconds"] for x in self.mine())
-            left = min(max(left, t["least_seconds"]) + (t["over"] - 1) * share, max(self.beat(), t["least_seconds"]))
-            rc, lines, peak = self.leg(name, at, left)
+            rc, lines, peak = self.leg(name, at, self.most_seconds(n))
             if rc == EXIT_STOPPED:
                 saved = max(x.get("iterations") or 0 for x in lines)
                 here = min((saved // t["round"] + 1) * t["round"], at[-1])
@@ -214,14 +226,19 @@ class Job(B.Job):
         return rec["files"][:n]
 
     # --- what a file is worth ---
-    def beside(self, files: List[dict]) -> List[dict]:
-        """Every file so far beside R4, and beside the file that this run went on from: half its own seat among five of that one, less
-        half that one's seat among five of it. All files play the same deals. A file's matches are played once."""
+    def figures(self, files: List[dict]) -> Dict[str, dict]:
+        """Every file's four matches. All files play the same deals. A file's matches are played once."""
         figs = {}
         for x in files:
             conds = {x["label"] + s: self.cfg["matches"][x["label"] + s] for s in "abcd"}
             self.play({"label": f"curve-{x['label']}", "conditions": conds})
             figs.update({k: F.matches(self.cfg, self.dir, f"curve-{x['label']}", k, c) for k, c in conds.items()})
+        return figs
+
+    def beside(self, files: List[dict]) -> List[dict]:
+        """Every file so far beside R4, and beside the file that this run went on from: half its own seat among five of that one, less
+        half that one's seat among five of it."""
+        figs = self.figures(files)
         rec = B.curve(files, figs)
         for x in rec:
             a, b = figs[x["label"] + "c"], figs[x["label"] + "d"]

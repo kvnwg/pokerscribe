@@ -319,7 +319,7 @@ def kit(tmp_path, monkeypatch):
     """prepare.py on copies of the committed files that it writes, and a bucket with the first run in it."""
     prep, root = prepare(), tmp_path / "bucket"
     monkeypatch.setattr(MC, "START", str(tmp_path / "start.json"))
-    shutil.copy(os.path.join(FOLDER, "cloud-hands-file-3.env.example"), tmp_path)
+    shutil.copy(os.path.join(FOLDER, "cloud-longer-1.env.example"), tmp_path)
     prep.HERE = prep.B.HERE = str(tmp_path)
     prep.conf = tmp_path / "conf"
     prep.conf.mkdir()
@@ -329,7 +329,7 @@ def kit(tmp_path, monkeypatch):
     (bin_ / "gcloud").write_text(GCLOUD.format(python=sys.executable, root=str(root)))
     (bin_ / "gcloud").chmod(0o755)
     monkeypatch.setenv("PATH", f"{bin_}{os.pathsep}{os.environ['PATH']}")
-    prep.first, prep.this = root / "runs" / "hands-file-2", root / "runs" / "hands-file-3"
+    prep.first, prep.this = root / "runs" / "hands-file-2", root / "runs" / "longer-1"
     for x in ("checkpoints", "artifacts"):
         (prep.first / x).mkdir(parents=True)
     (prep.first / "artifacts" / "log.jsonl").write_text('{"from":0}\n')
@@ -393,14 +393,14 @@ def ready(kit):
 
 def test_the_settings_pass_the_cloud_tools_own_check(kit):
     ready(kit)
-    s = cloud.load(str(kit.conf / "cloud-hands-file-3.env"), environ={}, require_file=True)
+    s = cloud.load(str(kit.conf / "cloud-longer-1.env"), environ={}, require_file=True)
     assert s.problems(for_launch=False) == []
-    assert (s.PROJECT, s.BUCKET, s.SERVICE_ACCOUNT, s.RUN_NAME) == ("p", "bucket-b", "s", "hands-file-3")
+    assert (s.PROJECT, s.BUCKET, s.SERVICE_ACCOUNT, s.RUN_NAME) == ("p", "bucket-b", "s", "longer-1")
     assert s.BUDGET_USD == 9.95 and s.DISK_SIZE_GB == 500 and s.MACHINE_TYPE == "c4a-highcpu-64" and s.spot
     assert s.TERMINATION_ACTION == "STOP" and s.DELETE_WHEN_FINISHED is True and s.TRAINER_PYTHON_MODULE == J.main.__module__
     # The log comes back from this run's own folder, where the bucket step put the first run's.
     assert {"log.jsonl", "stages.jsonl", "longer-*.bps", "s1b-bp2-*"} == set(s.artifact_patterns)
-    with open(kit.conf / "cloud-hands-file-3.env") as f:
+    with open(kit.conf / "cloud-longer-1.env") as f:
         assert "REUSE_ARTIFACTS=six-lean-1:strategy-4096000000.bps,hands-file-2:hands-file-1600000000.bps\n" in f.readlines()
     cfg = json.load(open(s.TRAINER_CONFIG))
     J.check_config(cfg)

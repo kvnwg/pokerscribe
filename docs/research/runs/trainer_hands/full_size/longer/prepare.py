@@ -13,8 +13,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("big_tree_prepare", os.path.join(HERE, *[".."] * 3, "big_tree", "prepare.py"))
 B = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(B)
-B.HERE, B.SETTINGS, B.CONFIG, B.PLAN = HERE, "cloud-hands-file-3.env", "hands-file-3-launch.json", "longer.json"
-FIRST, THIS = "hands-file-2", "hands-file-3"        # the two runs
+B.HERE, B.SETTINGS, B.CONFIG, B.PLAN = HERE, "cloud-longer-1.env", "longer-1-launch.json", "longer.json"
+FIRST, THIS = "hands-file-2", "longer-1"        # the two runs
 # A checkpoint's first bytes (engine/crates/cfr/src/checkpoint.rs): up to the round it stands at.
 HEAD = struct.Struct("<8sIBdQBQQBQddBdBdIIQ")
 BEHIND = 0.6                                        # the exam's chance is small from there on (../PLAN.md)

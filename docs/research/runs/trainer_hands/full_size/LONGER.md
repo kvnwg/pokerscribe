@@ -310,7 +310,7 @@ it, and it ran no engine tests. **So the changes since then (the floor, the cloc
 ## If it ever ends with "buy": where the new file is written down
 
 The exam's kit knows one new file by name, `../../exam/next/file.json`, and that is `big-tree` for good: today's best is found there (`BEST` in `tools/exam/make_config.py`). `prepare.py file` refuses to write over it, which is right. So the longer file gets **a folder of its own beside it, for example `../../exam/longer/`**, with its own
-`file.json`, plan, judging seeds and run name, and with a copy of `prepare.py` whose lines at the top name the new file (`NAME`), the run that trained it (`TRAININGS`: `hands-file-3`) and the seed. `tools/exam/make_config.py` then reads both `file.json` (`NEXT` becomes a list, and `our_files` goes through it), so that `big-tree` stays as
+`file.json`, plan, judging seeds and run name, and with a copy of `prepare.py` whose lines at the top name the new file (`NAME`), the run that trained it (`TRAININGS`: `longer-1`) and the seed. `tools/exam/make_config.py` then reads both `file.json` (`NEXT` becomes a list, and `our_files` goes through it), so that `big-tree` stays as
 today's best and the new one is the version. The size of the exam among strong files (`FULL`) is set there for that exam alone. That is a small change with a test, on a branch, before any launch. None of it is written.
 
 ## Launch

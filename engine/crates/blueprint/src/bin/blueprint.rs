@@ -1397,6 +1397,9 @@ fn cloud_with<S: RunSpec + 'static>(
     if let Some(from) = &config.goes_on_from {
         event["goes_on_from"] = json!(from);
     }
+    if let Some(tremble) = run.spec.training().tremble {
+        event["tremble"] = json!(tremble);
+    }
     // Shared storage only (the progress lines' information sets are then the groups'), so
     // the line is as before without it.
     if let Some(groups) = run.solver.game().game_info().groups {
