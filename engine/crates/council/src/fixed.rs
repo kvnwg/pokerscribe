@@ -390,7 +390,7 @@ pub struct Allowed {
     pub bluffs: bool,
     /// Without it the council never folds where the file stays in.
     pub folds: bool,
-    /// Without it the council never stays in where the file folds.
+    /// Without it the council never calls where the file folds. A raise there is [`Allowed::bluffs`]' matter.
     pub calls: bool,
     /// A hand is weak, for [`Allowed::bluffs`], if it beats less than this share of all hands: on the board as it is, before the flop as
     /// [`Starts::place`] has it.

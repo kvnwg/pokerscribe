@@ -21,7 +21,7 @@ half: it starts over), ``known`` ({``name``, ``cmd``, ``rows``, and ``needs``: f
 D, moved there only when every command has ended well).
 
 In commands: ``{agent:NAME}``, ``{file:NAME}`` and ``{cards:NAME}`` (its path, its card tables), ``{program:NAME}``, ``{out}``, ``{scratch}`` (emptied after the
-step), ``{kit}`` (the step's own scripts), ``{threads}``.
+step), ``{kit}`` (the step's own scripts), ``{threads}``, ``{results}`` (D, for a step that builds on an earlier one's files).
 
 Exits: 0 done, 75 on SIGTERM, 2 on a refusal, 1 on another failure (tools/cloud starts the job again). Standard library only."""
 from __future__ import annotations
@@ -50,7 +50,7 @@ JOB = PREFIX + "job.json"
 SEALED = (R.RANGES["sealed"], (1317861, 1317880))
 KEYS = {"name", "about", "on", "why off", "expects", "minutes", "limit", "needs", "build", "gb", "at_once", "whole", "tries", "known", "runs", "keep", "kit"}
 HOLE = re.compile(r"{([a-z]+)(?::([a-z0-9_.-]+))?}")
-PLAIN = ("out", "scratch", "kit", "threads")
+PLAIN = ("out", "scratch", "kit", "threads", "results")
 SETTLED = 3.0       # seconds without a change, then a file without the ending .part is taken for whole while its step still runs
 
 
@@ -198,7 +198,7 @@ class Steps(J.Job):
         def one(m) -> str:
             kind, what = m[1], m[2]
             return {"agent": lambda: self.agent(what), "file": lambda: self.where(what)["path"], "cards": lambda: self.where(what)["cards"], "program": lambda: self.bins[what],
-                    "out": lambda: self.place(s, "out"), "scratch": lambda: self.place(s, "scratch"), "kit": lambda: s["kit"]["dir"], "threads": lambda: str(self.threads)}[kind]()
+                    "out": lambda: self.place(s, "out"), "scratch": lambda: self.place(s, "scratch"), "kit": lambda: s["kit"]["dir"], "results": lambda: self.dir, "threads": lambda: str(self.threads)}[kind]()
         return HOLE.sub(one, text)
 
     def place(self, s: dict, what: str) -> str:

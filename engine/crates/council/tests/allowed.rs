@@ -62,7 +62,7 @@ fn beats(s: &State, hand: [Card; 2]) -> f64 {
     if s.board().is_empty() { 1.0 - Starts::get().place[at] } else { OnBoard::new(s.board()).place[at] as f64 }
 }
 
-/// How often a council bets with a weak hand where the file doesn't, folds where it stays in, stays in where it folds, and takes another size.
+/// How often a council bets with a weak hand where the file doesn't, folds where it stays in, calls where it folds, and takes another size.
 fn leaves_the_file(words: &str, weak: f64, spots: &[State]) -> [usize; 4] {
     let council = council(words);
     let mut count = [0; 4];
@@ -72,10 +72,7 @@ fn leaves_the_file(words: &str, weak: f64, spots: &[State]) -> [usize; 4] {
         for (home, a) in homes.into_iter().zip(moves).filter(|x| x.0 != x.1) {
             match (home, a) {
                 (Action::RaiseTo(_), Action::RaiseTo(_)) => count[3] += 1,
-                (_, Action::RaiseTo(_)) => {
-                    count[0] += weak as usize;
-                    count[2] += (home == Action::Fold && !weak) as usize;
-                }
+                (_, Action::RaiseTo(_)) => count[0] += weak as usize,
                 (_, Action::Fold) => count[1] += 1,
                 (Action::Fold, _) => count[2] += 1,
                 _ => {}

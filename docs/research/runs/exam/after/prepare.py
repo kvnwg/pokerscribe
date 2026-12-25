@@ -111,7 +111,7 @@ def settings(conf: str = CONF) -> str:
         if os.path.exists(f):
             return f"{f} already exists: stop"
     made, old = config(), env(os.path.join(conf, OLD))
-    kits = [s["kit"] for s in load("steps.json")["steps"] if s["on"] == "yes" and s.get("kit")]
+    kits = list(dict.fromkeys(s["kit"] for s in load("steps.json")["steps"] if s["on"] == "yes" and s.get("kit")))
     change = {**{k: old[k] for k in ACCOUNT}, "TRAINER_CONFIG": path, "REUSE_ARTIFACTS": ",".join(reuse(made)),
               "TRAINER_FILES": ",".join([{"k200": "~/abstraction/k200", "second": "~/abstraction/k200-second"}[c] for c in made["cards"]] + kits)}
     with open(os.path.join(HERE, EXAMPLE), encoding="utf-8") as f:
