@@ -384,6 +384,9 @@ class Steps(J.Job):
         else:
             os.makedirs(self.place(s, "out"), exist_ok=True)
             self.put_back(s)
+            for r in s["runs"] if s.get("each machine") else ():        # its output came back, what it made didn't
+                if r.get("to") and os.path.exists(at := os.path.join(self.place(s, "out"), r["to"])):
+                    os.remove(at)
         shutil.rmtree(self.place(s, "scratch"), ignore_errors=True)
         for x in ("out", "scratch"):
             os.makedirs(self.place(s, x), exist_ok=True)
