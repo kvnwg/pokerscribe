@@ -2,6 +2,9 @@
 
 **Written on 25 December 2026, before any code of this kit and before any judging hand. $0 so far.** The manager launches it, only after the next council has passed its own tests (`../../council/next_version/PLAN.md`) and the owner has said yes.
 
+**READY FOR THE PR: 63e43901f** (25 December 2026, 14:37 UTC; this line and one sentence in `LAUNCH.md` came after it). Main up to #396 is in it. All tests of the exam and the council pass, also with the settings page filled in for V1 and for V1b, with and without the sealed people. The settings page says "no" and stays so until council-1 has said GO ON. Then one small pull request is left
+(`LAUNCH.md`, "The last small pull request"). If council-1 says STOP, there is no exam, and this kit is parked for the version after.
+
 **The question.** Our best bot is the file `big-tree` with today's council on top ("V0": the frozen page `../outside/council-pays-first.json`, option for option). Is the same file with the next council ("V1") better? To beat the plain file isn't
 enough: V0 does that by 12.77 ± 0.53 at the weak tables. So **V1's "today's best" is the bot with V0**, in the same seat, on the same cards, in the same sessions, at every table.
 

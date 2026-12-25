@@ -26,7 +26,7 @@ cd ~/pokerscribe && git switch main && git -c gc.auto=0 -c maintenance.auto=fals
 
 | Field | Who fills it |
 | --- | --- |
-| `council`, `options`, `frozen in`, `label`, `strikes`, `fakes weakness`, `how`, `own tests` | Command A, all as council-1's own reader says them. `frozen in` is the commit of main it ran on |
+| `council`, `options`, `frozen in`, `label`, `strikes`, `fakes weakness`, `how`, `own tests` | Command A, all as council-1's own reader says them. `frozen in` is the commit of main on which command A ran: its engine has the mark in the next row |
 | `council's code` | It stands there already: the mark of the code that was seen to play the councils' very hands (below) |
 | `owner on memory` | It stands there already, in the manager's words of 25 December, 13:30 UTC. Whoever knows newer words of the owner's changes it |
 | `sealed people first`, `word on them` | Command B, by the manager alone |
