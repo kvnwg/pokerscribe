@@ -11,7 +11,7 @@ The full-size training ends after about 1.6 billion rounds, with discounts (earl
 
 ## The trainings
 
-`lab.sh`. Three players, today's tree, all 200 card groups, 128 hands a deal, one thread each, two seeds. The table is small (5.4 million situations), so it gets as far as a full-size file does with six players: `../../RESULTS.md` used it for the same reason. 27 million
+`lab.sh`, `read.sh`, `read.py`. Three players, today's tree, all 200 card groups, 128 hands a deal, one thread each, two seeds. The table is small (5.4 million situations), so it gets as far as a full-size file does with six players: `../../RESULTS.md` used it for the same reason. 27 million
 rounds stand for 4.8 billion, 9 million for 1.6.
 
 | Name | Up to 9 million rounds | From there to 27 million |
