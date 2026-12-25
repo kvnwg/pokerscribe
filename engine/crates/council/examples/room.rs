@@ -9,7 +9,7 @@
 //! Like `lab.rs`: the same cards and dice for every arm, the plain file always plays too, and every other move than the
 //! file's is priced against the very players at the table. An arm is one of two things:
 //!
-//! - **A council**, by the options of its name, and with `agree=off`, `margin=X`, `deals=N`, `pool=on`, `within=X`, `between=X`, `pull=X:X:X`
+//! - **A council**, by the options of its name, and with `agree=off`, `margin=X`, `deals=X`, `pool=on`, `within=X`, `between=X`, `pull=X:X:X`
 //!   weighed in another way (`council::agent::Trial`).
 //! - **Somebody who sees more than anybody at a table can** (`see=`). `see=truth` knows the strategies of the very five who sit
 //!   there, never their cards. `see=maker` has 200 others from the same maker and finds out who fits, as the council does.
@@ -28,7 +28,8 @@
 //! and `net=folk` lends the council the folk's own network. **That is for measuring only:** the network learned from the hands that the exam's people come
 //! from, and a council's own models never may (`data/README.md`). At `--table folk` it is also the right maker.
 //!
-//! `--table folk --tables 1317844 --seed 1317844` are the very tables and cards of `folk play --seed 1317844`, where B0 and others have played.
+//! `--table folk --tables 1317844 --seed 1317844` are the very tables and cards of `folk play --seed 1317844`, where B0 and others have played. The same
+//! goes for 1317850.
 //!
 //! `--out` gets a row for each session and arm, `--moves` one for each move that isn't the file's.
 //! `docs/research/runs/council/room/room.py` reads both.
@@ -501,7 +502,10 @@ fn main() {
     let name = get("file", "");
     let file = open(&name);
     let (seed, weak, table) = (number("seed", "0"), number("tables", "0"), get("table", ""));
-    assert!((1_317_721..=1_317_780).contains(&seed) || own::SEEDS.contains(&seed) || (1_317_986..=1_318_045).contains(&seed) || (seed == 1_317_844 && weak == seed && table == "folk"), "--seed: one of the council's room, of the better reading's, or of the single people's");
+    // The folk's open tables that others have played with `folk play` are played on its own cards.
+    let as_folk = table == "folk" && weak == seed && [1_317_844, 1_317_850].contains(&seed);
+    let ours = [1_317_721..=1_317_780, 1_317_986..=1_318_045, 1_318_256..=1_318_275].iter().any(|x| x.contains(&seed)) || own::SEEDS.contains(&seed);
+    assert!(ours || as_folk, "--seed: one of the council's room, of the better reading's, of the single people's or of the next version's");
     let own = own::maker(&table);
     let folk = table == "folk";
     let tuning = if folk { folk::Range::Tuning.seeds() } else if own.is_some() { own::SEEDS } else { 1_316_601..=1_316_700 };

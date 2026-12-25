@@ -392,13 +392,13 @@ pub struct Weighing {
     pub margin: f64,
     /// How much a move's worth against copies of our file counts.
     pub hedge: f64,
-    /// This many times the usual number of deals, in both looks.
-    pub deals: usize,
+    /// This many times the usual number of deals, in both looks. 1.5 is allowed, for a fair comparison of two kinds with three.
+    pub deals: f64,
 }
 
 impl Weighing {
     pub fn usual(hedge: f64) -> Weighing {
-        Weighing { agree: true, margin: 1.0, hedge, deals: 1 }
+        Weighing { agree: true, margin: 1.0, hedge, deals: 1.0 }
     }
 }
 
@@ -541,7 +541,8 @@ pub fn judge_by<'a>(
     clock: &'a Clock,
 ) -> Vec<Vec<Action>> {
     let &Weighing { agree, margin, hedge, deals } = weighing;
-    let looks = [FIRST * deals, SECOND * deals];
+    let times = |n: usize| (n as f64 * deals).round() as usize;
+    let looks = [times(FIRST), times(SECOND)];
     let mut all = moves(s);
     let tried = all.len();
     let mut races: Vec<Vec<Race>> = vec![];
@@ -582,7 +583,7 @@ pub fn judge_by<'a>(
                     })
                     .feeling(others.moods)
                 };
-                let stream = Stream { deals: vec![], seed: mix(seed, 1 + kind as u64), deal, clock, most: MOST * deals };
+                let stream = Stream { deals: vec![], seed: mix(seed, 1 + kind as u64), deal, clock, most: times(MOST) };
                 kinds.push((stream, vec![0; count], Results::new(count, all.len(), folded, looks)));
             }
             let (stream, from, results) = &mut kinds[turn];
