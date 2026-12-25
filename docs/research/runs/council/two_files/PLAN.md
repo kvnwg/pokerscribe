@@ -113,7 +113,13 @@ One program says how much more somebody wins who plans a whole session around ou
 
 - **A hole I closed at 21:55 UTC, before anybody played with a price.** My few strikes made today's bot look worse than it is (an upper bound of +25.8 instead of about +14), and that would have made every candidate too cheap. So now: (1) what was measured before with more sessions counts too (`known.txt`); (2) a candidate has to be as safe **in the middle** as well, against the attacker who suits him best, and not only at the upper bound. By that today's bot gives a planner +8.1 (+14.5).
 - **Line c at the end:** the candidates' own strikes are played beside the tables. If one asks for a higher price than was played, that candidate is played again at its price before anything is read.
-- Line e and the strikes are played here and on ...KidQF's machine, if it is free.
+- **Line e (22:55 UTC, to save the owner time; no row of it is played yet):** 24,000 deals a file. Machine 5 plays `gr10`, ...KidQF's machine `td20`, each with its own files. One command where the rest was played, with the same variables as before:
+
+  ```
+  ME=M5 FILES=gr10 LONE=24000 bash docs/research/runs/council/two_files/two_files.sh lone share
+  ```
+
+  My machine plays the strikes until about 23:20 and then whatever of line e isn't there.
 - `gut` is played like the others.
 - **The holes I see.** Each training is one draw of luck, and the errors hold only the luck of the cards. Two or three trainings a file stand beside each other; if they disagree by more than their errors, I say so. And with four candidates the best one's figure is a little too good.
 
