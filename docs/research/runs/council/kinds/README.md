@@ -1,6 +1,6 @@
 # Would more makers of model pay?
 
-25 December 2026, $0, one free container. **W doesn't help (deciding figure read 12:21 UTC): +1.5 ± 1.1 bb/100, 1.3 errors where 2.5 were asked.** It wins a lot at the learned players and loses at the two others. Step 1 rose narrowly, and a sixth kind would bring little by itself. The runs beside both are playing.
+25 December 2026, $0, one free container. **W doesn't help (deciding figure read 12:21 UTC): +1.5 ± 1.1 bb/100, 1.3 errors where 2.5 were asked.** It wins a lot at the learned players and loses at the two others. Step 1 rose narrowly, and a sixth kind would bring little by itself. What follows from it, a say that depends on the player, is tried on `../say/PLAN.md`. Nothing here is adopted, and every new word is only for the programs that measure.
 
 Our council asks four kinds of model, and the plain average of their figures decides. A kind that knows the player's maker is worth +27 ± 4 bb/100 with the usual caution (`../reading/README.md`). Real players are mostly strangers to all our kinds. **Does one more kind help too if it is a stranger like the others?**
 
@@ -19,6 +19,17 @@ Our council asks four kinds of model, and the plain average of their figures dec
 | Formula players | +8 ± 4 | +4 ± 3 | +1 ± 4 | (related) |
 | Amateurs | **-5 ± 3** | +6 ± 3 | (related) | **+15 ± 3** |
 
+**Beside it, the formula players with the usual deals for every kind** (120 sessions, three kinds alone 200):
+
+| bb/100 over the plain file | One kind | Two | Three | From one to two | From two to three |
+| --- | --- | --- | --- | --- | --- |
+| Usual caution | +34.0 ± 3.8 | +67.1 ± 3.6 | +70.7 ± 3.3 | **+33.1 ± 3.6** | +5.7 ± 3.5 |
+| With the account | +22.3 ± 3.1 | +44.6 ± 3.3 | +50.6 ± 3.8 | +22.3 ± 3.0 | +6.0 ± 2.6 |
+
+**The gain falls faster than the shape I wrote down.** There the second step is a third of the first, here it is a sixth and a quarter. So +1 for a sixth kind is rather too much than too little. Half as many deals again bring two kinds +2.3 ± 2.6, which can't be told from nothing.
+
+**Not played:** the same runs beside it at the amateurs, the learned players and `gut`. The manager stopped them at 12:27 UTC for the next question, because they couldn't change the verdict.
+
 ## Step 2, what W brings in chips
 
 | bb/100 over the plain file, usual caution, the same deals in all | Formula | Amateur | Learned | Together | |
@@ -30,6 +41,13 @@ Our council asks four kinds of model, and the plain average of their figures dec
 400 sessions a maker that nobody had read, read once. **By the rule W doesn't help, and it isn't kept in any council.** But it isn't noise around nothing. The three makers clearly disagree, and the bits below had said which way each would go: fewer bits lost at the learned players, more at the two others. In all five blocks of 80 sessions W wins at the learned players and loses at the amateurs.
 
 **So a kind that is a stranger isn't good or bad by itself. It helps where it is nearer the player than the others are, and harms where it is further away.**
+
+**Beside it:**
+
+- **With the account** (80 sessions a maker): W brings +4.9 ± 4.7, -5.2 ± 4.1 and +7.8 ± 2.0, together **+2.5 ± 2.2**. The same picture, and no clearer.
+- **Thinking time**, on the busy container: about 18 ms a move instead of 13 at the formula players, 20 instead of 15 at the amateurs, 9 instead of 5 at the learned players. It is reported and never a bar.
+- **Somebody who fakes weakness** gains nothing from W, because no council has it. What a fake can win from the council as it is stands in `../room_safety/`.
+- **Not played:** the second half of the runs with the account, and all kinds with and without W at the same tables. Stopped for the next question.
 
 ## Step 2, W's first bits
 

@@ -3,3 +3,8 @@ THE RULE: strangers and W less the strangers, usual caution. W helps above 2.5 e
   without W  | formula   +70.8 ±  2.5 (400) | amateur   +11.0 ±  2.1 (400) | learned   +17.9 ±  1.3 (400) | together   +33.3 ±  1.2, +28.6 errors
   with W     | formula   +67.7 ±  2.6 (400) | amateur    +4.5 ±  2.2 (400) | learned   +32.0 ±  1.6 (400) | together   +34.7 ±  1.3, +27.6 errors
   W brings   | formula    -3.1 ±  2.1 (400) | amateur    -6.5 ±  2.1 (400) | learned   +14.0 ±  1.4 (400) | together    +1.5 ±  1.1, +1.3 errors
+
+The same with the account
+  without W  | formula   +55.0 ±  5.3 (80) | amateur    +7.8 ±  4.6 (80) | learned    +7.2 ±  2.0 (80) | together   +23.4 ±  2.4, +9.6 errors
+  with W     | formula   +59.9 ±  5.1 (80) | amateur    +2.6 ±  4.0 (80) | learned   +15.0 ±  2.5 (80) | together   +25.8 ±  2.3, +11.2 errors
+  W brings   | formula    +4.9 ±  4.7 (80) | amateur    -5.2 ±  4.1 (80) | learned    +7.8 ±  2.0 (80) | together    +2.5 ±  2.2, +1.1 errors
