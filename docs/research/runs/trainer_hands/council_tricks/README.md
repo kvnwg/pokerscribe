@@ -1,9 +1,13 @@
 # The safer council on the bigger tree's file: can it be tricked, and does it lose among strong players? ($0)
 
-**RESULT, test 1 (the trick), read 25 December 2026, 01:37 UTC: it holds.** The best trick is worth **+0.8 ± 0.5 bb/100** over a session; +5 is allowed, the upper 95% bound is +1.7.
-**RESULT, test 2 (among strong files): open,** half played at 01:37 UTC.
+**RESULT: both hold.** Each was read once, on 25 December 2026, on one lab pair.
 
-Both tests are the manager's: the next exam is to seat the bigger tree's file (`six-mwi`) with the safer council, and the council passed the same two tests on the other files before its last exam (`../../outside_bot/council_on_b/FAKER.md` and
+| | Read | Allowed |
+| --- | --- | --- |
+| **1. The trick:** what the best one is worth over a session, bb/100 (01:37 UTC) | **+0.8 ± 0.5**, upper 95% bound +1.7 | below +5 |
+| **2. Among strong files:** the council minus the plain file, bb/100 (01:55 UTC) | **+0.11 ± 0.12** in chips, **-0.02 ± 0.06** priced; less two errors -0.12 and -0.15 | above -1 |
+
+*From "Test 1: the trick" on, everything was written before the reading.* Both tests are the manager's: the next exam is to seat the bigger tree's file (`six-mwi`) with the safer council, and the council passed the same two tests on the other files before its last exam (`../../outside_bot/council_on_b/FAKER.md` and
 `STRONG.md` there). The plan below was pushed before the first counted hand.
 
 ## Test 1, the result
@@ -19,13 +23,26 @@ Five councils on the bigger tree's file. The whole reading is `reading-trick.txt
 | **Live and wise: worth, bb/100 over a session** | -1.3 ± 1.5 | -1.7 ± 1.5 | +1.3 ± 1.1 |
 | Open hands live, in a session of 300 | 32 | 34 | 27 |
 
-- **The limp does look less odd here, as you thought:** 43 of 100 councils are open after five limps. It only delays the trick: after ten hands 74 are open, after twenty all.
+- **The limp does look less odd here, as the manager expected:** 43 of 100 councils are open after five limps. It only delays the trick: after ten hands 74 are open, after twenty all.
 - **The safety works as before.** Only the credit is worth taking, and acting weak longer costs more than it buys: after 40 hands both ways are worth less than -2.5. A strike books 0.03 to 0.04 big blinds a hand and costs 0.30.
 - **Live they gave away more than on the other file** (10 ± 4 big blinds against 1 ± 3), so they end below zero. Part of that is luck. Had acting been free, 32 open hands at 0.19 would be worth about +2, still far below 5.
-- **Without the account the same trick would be worth about +13 to +17.** That is what the safety is for.
+- **Without the account the same trick would be worth up to about +17.** That is what the safety is for. (A sum from the same rows. The version without it wasn't played.)
 - **Who leaves and comes back under a new name,** per 100 hands and without a bar: **+2.7 ± 1.5 against one council alone** (upper 95% bound +5.7), +10.2 ± 5.7 against five. On the outside bot's file +2.6 ± 1.5 and +10.7 ± 6.0.
 
-**Two things aren't as asked:**
+## Test 2, the result
+
+The council minus the plain file on the same cards, 600 sessions of 300 hands each, bb/100. The whole reading is `reading-strong.txt`, the raw rows are `strong.tar.xz`.
+
+| Among five of | Plain file | Council minus plain, chips | Priced | Moves changed | Sessions exactly the same |
+| --- | --- | --- | --- | --- | --- |
+| Today's tree of this pair | +1.4 | +0.01 ± 0.02 | +0.01 ± 0.01 | under 0.01% | 592 of 600 |
+| The small stranger | +10.5 | +0.22 ± 0.24 | -0.06 ± 0.13 | 0.22% | 350 of 600 |
+
+- **Today's tree is an easy test, so don't count it for much.** It sorts cards by the same 60 groups as the file, so the council takes it for one of its own and stays quiet. My plan called it a stranger, and it is only half of one.
+- **The small stranger is the real one, and it holds there alone too:** less two errors -0.26 in chips and -0.32 priced. In 4 of 10 sessions the council did leave the file's play. That cost nothing we can see.
+- No illegal move. The slowest of 70,000 council decisions in the last part among today's tree took 11 ms.
+
+## Two things aren't as asked
 
 - **One pair, not two.** The six pairs' files stayed on the six machines and are too big to send (7 GB a pair). So one new pair was trained here, and everything is read on that pair alone. The luck of one training is large, so this says less than two pairs would.
   The bigger tree's file, the one under test, is trained exactly as theirs (`../pairs/run.sh`: 128 hands a deal, 60 card groups, 40 minutes on 4 threads).
@@ -34,7 +51,7 @@ Five councils on the bigger tree's file. The whole reading is `reading-trick.txt
 
 Building, speed tests and the rehearsal used an old tiny pair (40 seconds of training).
 
-**The version:** the frozen "pays first" council (`../../council/FROZEN_PAYS.md`), code of main at `14caacf5`, nothing under any `src` changed. Three lab programs in `engine/crates/council/examples` take this job's seeds, and `players/mod.rs`
+**The version:** the frozen "pays first" council (`../../council/FROZEN_PAYS.md`), code of main at `14caacf5`, nothing under any `src` changed. Five lab programs in `engine/crates/council/examples` take this job's seeds, and `players/mod.rs`
 there knows two more ways of acting weak.
 
 ## Test 1: the trick
