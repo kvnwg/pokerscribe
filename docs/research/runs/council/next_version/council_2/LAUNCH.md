@@ -4,7 +4,7 @@
 
 **Names on the screen.** Never write a project, bucket, service account or billing account name in a reply, a file you write or the repo. Write `<project>`, `<bucket>`, `<account>`.
 
-**Before step 1:** this folder is on main, and `v2.json` says `"final": "yes"`. While it says no, V2 is still under test: `price` in step 2 works and `settings` refuses. Then the final words come first, one command (`README.md`, "What V2 can be"), in a pull request of their own.
+**Before step 1:** this folder is on main, and `v2.json` says `"final": "yes"`. **It says no, because this job isn't bought** (`README.md`, at the top). While it does, `price` in step 2 works and `settings` refuses. Then the final words come first, one command (`README.md`, "What V2 can be"), in a pull request of their own.
 On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second` and `~/.config/pokerscribe/cloud-s1b-bp2-a0.env`. No strategy file is needed there, and only small result files come down.
 
 **1. The code.** After the pull nothing may be listed. Until step 5 don't pull anything else.

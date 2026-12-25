@@ -2,8 +2,8 @@
 
 **Written on 25 December 2026, before anything was launched and before V2's words were known (they came at 17:52 UTC). Cap $4, about $2.04. It adopts nothing.** It is a copy of `../council_1/`, the council's first rented job, for the version after it. `../council_1/` stays as it is. The sealed people aren't in this job.
 
-**V2 has passed its own lab test** (25 December 2026, 18:19 UTC, read once: 7.7 ± 1.4 ahead of today's council over five kinds of weak player, nowhere behind by 2.5 errors, and not behind V1b; `../../planner/V2_TEST.md`). So its words `credit=5&agree=off&bluffs=agree` stand in `v2.json` as final since 19:09 UTC.
-**What that test also says:** the lead comes from two kinds that nobody built a model of. At the exam's three kinds together V2 was level with today's council (-1.2 ± 1.2), and at `amateur` and `learned` rather behind, with the related models sitting out. In the exam they all sit. What the exam would see then is being measured at $0 (`../EXAM_KINDS_2.md`). **It should be read before this job is paid for:** point 7 below asks the same question, and with a clear no there the job can't end in GO ON.
+**V2 has passed its own lab test** (25 December 2026, 18:19 UTC, read once: 7.7 ± 1.4 ahead of today's council over five kinds of weak player, nowhere behind by 2.5 errors, and not behind V1b; `../../planner/V2_TEST.md`). Its words are `credit=5&agree=off&bluffs=agree`.
+**But this job isn't bought** (the manager, 25 December 2026, 18:59 UTC). In the exam's own seating V2 is ahead of today's council by 6.9 ± 2.0 at `formula` and 6.3 ± 1.2 at `learned`, and **behind by 4.4 ± 1.3 at `amateur`**. The exam lets no kind fall behind by 2, so its chance there is 0.00 (`../EXAM_KINDS_2.md`, on `claude/gifted-hypatia-gvgjrh`). The kit stays as the base of `../council_3/`. `v2.json` says "no", so nothing here can be launched.
 Single real people as a fifth kind of model didn't pass their own test (25 December 2026, 18:01 UTC: +1.8 ± 1.2 over V1b, 1.5 errors where 2.5 were asked), so nobody sits here with them. The kit still has room for one more form, called V2P in it, which is empty.
 
 **The question.** Is V2 better than today's council on the same file, in the same seat, on the same cards, at a price that holds against both kinds of trick we know?
@@ -25,7 +25,7 @@ Every word is in the engine, off unless it is named, and checked against its own
 | `kinds=GTDRP` | Single real people as a fifth kind of model | `../../after_next/PLAN.md`. **It was stopped there on 25 December 2026, 18:01 UTC** |
 | `shy=` and its numbers | Models that fold to big bets more often than they say | `../../big_bets/README.md`. **It was stopped there on 25 December 2026, 16:31 UTC:** right about people, but 7.5 ± 2.8 behind in chips at the formula players. The code knows the word, nobody plans to use it |
 
-**To say what goes into the job** (one command, about a minute; the words without a price, because the job works that out). The first line was said on 25 December 2026, 19:09 UTC. The second one is there in case the manager takes V2 back:
+**To say what goes into the job** (one command, about a minute; the words without a price, because the job works that out). The first line, if this job is ever bought after all:
 
 ```
 (cd engine && cargo build --release -p council --example room)

@@ -1,6 +1,6 @@
 # The three councils' code in one, and what it was checked against
 
-**Begun on 25 December 2026, 17:06 UTC. Part of the proof still runs: the lines below say which.** The branch `claude/exam-four-1` holds main (#403) and the engine of `claude/outside-base-1` (`debts=on`), `claude/people-kind-1` (the fifth kind, P) and `claude/better-reading-1` (`shy=`). Every new word is off unless it is named.
+**Answer (25 December 2026, 17:06 to 19:23 UTC): yes, it is one code now, and no old council plays another hand in it.** The branch `claude/exam-four-1` holds main (#403) and the engine of `claude/outside-base-1` (`debts=on`), `claude/people-kind-1` (the fifth kind, P) and `claude/better-reading-1` (`shy=`). Every new word is off unless it is named.
 
 | Checked | Against | What came out |
 | --- | --- | --- |
@@ -10,10 +10,12 @@
 | `shy=`, and `between=` with `keep=` | The program of `claude/better-reading-1`, with the same 11 lines put into it | The same to the last byte, at five kinds of table |
 | All words in one council: `agree=off&bluffs=agree&debts=on&shy=...&kinds=GTDRP` | Itself, with 4 and with 3 threads | The same twice, no illegal move, and another council than V1b at every kind |
 | V0 in the exam's own program, 14 tables, 448 sessions of 300 hands | The small whole run of the fourth exam, played by main's code (`../../exam/fourth/same_councils.py`) | The same to the last digit at all 14 tables |
-| V1b in the exam's own program, 7 tables, 224 sessions | Main's exam program | **Still running** |
-| All words in the exam's own program, asked for by name | Itself, with 4 and with 3 threads | **Still running** |
-| Notes on paper: is the council that the fakers' programs rebuild the one at the table, with every new word? | The council at the table (`--example paper`) | Yes, at each of 766 moves: `debts=on`, `credit=5`, P, and all words at once, against formula players and somebody who acts weak |
-| Every engine test | | Those of `council`, `folk`, `folknet`, `exam` and `gut` pass. The others still run |
+| V1b in the exam's own program, 7 tables, 224 sessions of 300 hands | Main's exam program | The same to the last digit at all 7 tables |
+| All words in the exam's own program, asked for by name, at the same 7 tables | Itself, with 4 and with 3 threads | The same twice, no illegal move. Other chips than V1b in 169 of the 224 sessions |
+| Notes on paper: is the council that the fakers' programs rebuild the one at the table, with every new word? | The council at the table (`--example paper`) | Yes, at each of 766 moves: `debts=on`, `credit=5`, P, and all words at once, against formula players and somebody who acts weak. Again at a price of 0.03, where notes matter more: yes at each of 350 moves, and a council that knew nobody would differ in 34 |
+| V0 and V1b once more, after main's outside bot changes (#403) came in: the exam's own program, 7 tables, 8 sessions each | Main's exam program | The same to the last digit at all 7 tables |
+| V0, V1b and V2 at the folk and at formula, 240 sessions, played by another session | The code of `claude/outside-base-1`, where V2 was tested (`../planner/V2_TEST.md` there, dd9ace93b) | The same to the last byte |
+| The engine's tests, over the whole workspace | | **165 of 226 test programs pass, none failed.** Those of the council, the exam, the folk and the blueprint are among them. I stopped the rest at 19:23 UTC, because main has moved (#404) and the joined code has to be merged with it: all 226 run again on that code |
 
 Each of the first five lines: 4 sessions of 150 hands a kind and council, practice cards that never count, a small lab file. "To the last byte" means every session's chips and prices and every move that isn't the file's.
 
@@ -33,5 +35,23 @@ Each of the first five lines: 4 sessions of 150 hands a kind and council, practi
 | Today's council (V0), and `bluffs=off` | No. They play the same hands in all four codes |
 | V1b in the tables and strikes of those two branches | Yes. In 4 sessions of 150 hands at formula players it already played some hands otherwise (chips of 0 to 2 sessions of 4) |
 | The STOP of `shy=` (7.5 ± 2.8 behind V1b at formula) | Both sides had the first weighing, so it is a fair comparison of `shy=`, but not with the V1b on main |
-| **The test of the fifth kind that runs now (X1 against V1b)** | The same: both sides have the first weighing. **X1's strikes and its price (0.16) aren't those of V1b with P on this code.** Whoever prices V1b with P for the rented job has to play its strikes on this code |
+| The test of the fifth kind (X1 against V1b: +1.8 ± 1.2, so a no) | The same: both sides have the first weighing. Its strikes and its price (0.16) aren't those of V1b with P on this code. Nobody plans to use them |
 | V1b's own test, the kit council_1, the fourth exam's kit | No. They have the second weighing |
+
+## What may go to main now, and what has to wait
+
+**All of the branch may go to main now.** Nothing in it launches by itself, and no bot of ours plays another hand because of it.
+
+| What is in the branch | To main now? | Why |
+| --- | --- | --- |
+| The engine: `debts=`, `shy=`, `credit=` in a name, the fifth kind P, kind W's trainer code | Yes | Every word is off unless it is named, and the old councils are proved the same (above) |
+| The kit council-2, with the river's truth test as its last steps | Yes, as a base for council-3 | **It isn't bought** (the manager, 18:59 UTC): in the exam's own seating V2 is 4.4 ± 1.3 behind today's council at the amateurs, so the exam would refuse it. Its page refuses the launch |
+| The fourth exam's kit: a page for a third form, the new mark `aca549b1900bbe93` | Yes, **and together with the engine.** With one and not the other, step 2 of its launch refuses | Its page says `council`: "no", so nothing can be launched |
+| The plan of council-3, the council with two files (`council_3/`) | Yes | A plan and a page that refuses |
+
+**What waits, and isn't in the way of a merge:**
+
+1. **The two files' code** (`second=`, `second-pays=`, `moves=`). It changes the council's code, so the mark changes, and the proof has to be played again (about 40 minutes on 4 cores).
+2. **The exam's settings page.** It is filled in from the rented job's results.
+
+**Before the merge comes main's #404** (the trainer's kit, 19:17 UTC). It clashes with this branch and touches the council's code, so the mark changes once more. The merged code gets its own proof below.

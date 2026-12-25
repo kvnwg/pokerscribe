@@ -320,7 +320,17 @@ lean storage, ten card groups.
 | V1b | Main's engine | Itself, once with 4 and once with 3 threads, at four of the tables (176 sessions) | The same both times, no illegal move. Other hands than V1 in 133 sessions, than V0 in 168 |
 
 - **V1b has no older version to be compared with.** It was written in this very code, and council-1 plays it with this very code. What stands here is that it is legal, that it repeats, and that it is a third council and not V1 or V0 under another name.
-- The mark of this code is `6fb7f69f4c616221`. It stands in `settings.json` as `council's code`. If somebody changes the council or anything it is built from, step 2 of the launch refuses.
+- The mark of that code was `6fb7f69f4c616221`.
+
+**Read again later that day, 17:06 to 19:23 UTC, for the code that holds the next version's words** (`debts=`, `shy=`, a fifth kind of model), all off unless they are named. The whole proof is on `../../council/next_version/JOINED.md`.
+
+| Council | Played by | Against | What came out |
+| --- | --- | --- | --- |
+| V0, today's | The joined code | The small whole run | The same to the last digit at all 14 tables |
+| V1b | The joined code | Main's code, at seven of the tables (224 sessions) | The same to the last digit |
+| V0 and V1b | The same code with the outside bot's new measuring switch from main (#403) | Main's code, 8 sessions at the seven tables | The same to the last digit at all 7 tables |
+
+- **The mark of this code is `aca549b1900bbe93`.** It stands in `settings.json` as `council's code`. If somebody changes the council or anything it is built from, step 2 of the launch refuses.
 
 ## The sealed people first, off
 
