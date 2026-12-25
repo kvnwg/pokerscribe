@@ -2,7 +2,8 @@
 
     python3 bits.py known DIR MAKER [MAKER ...]             the known ones: bits lost against the truth, by six measures
     python3 bits.py soft DIR MAKER [MAKER ...] [--away]     softer weights: a table of the powers a and b
-        --away: without the models related to the maker
+        --away: without the models related to the maker; --measures=AB: which measures; --asked=12: models asked of each kind
+    python3 bits.py fitted DIR MAKER [MAKER ...] [--away]   fitted models, for every pull that was tried; --powers=a:b,...
 
 Bits a decision. The session is the unit of every error. Needs numpy.
 """
@@ -35,6 +36,7 @@ class Session:
     """One session: the notes and what every model said about every decision of the test hands."""
 
     def __init__(self, folder, maker, number, about):
+        self.number = number
         with open(f"{folder}/{maker}-{number}.csv", newline="") as f:
             rows = list(csv.DictReader(f))
         self.rows = {k: np.array([float(r[k]) for r in rows]) for k in rows[0]}
@@ -52,6 +54,26 @@ def load(folder, maker):
     about = json.load(open(f"{folder}/{maker}.json"))
     numbers = sorted(int(p.name.split("-")[-1][:-4]) for p in __import__("pathlib").Path(folder).glob(f"{maker}-*.csv"))
     return about, [Session(folder, maker, n, about) for n in numbers]
+
+
+class Fitted:
+    """The fitted models of one session (`--fit`, number `fit`): what [`says`] needs, in the same shape."""
+
+    def __init__(self, folder, maker, number, about, session, fit):
+        self.rows, self.who, self.truth = session.rows, session.who, session.truth
+        kinds, kept, times = about["kinds"], [min(k, about["kept"]) for k in about["kinds"]], len(about["at"])
+        n = sum(kept)
+        who = np.fromfile(f"{folder}/{maker}-{number}.who{fit}", dtype="<f4").reshape(times, 5, 2 * n + 4).astype(float)
+        self.fits = who[:, :, 2 * n:]
+        self.best = who[:, :, 1:2 * n:2]
+        self.said = np.fromfile(f"{folder}/{maker}-{number}.said{fit}", dtype="<f4").reshape(times, len(self.who), n, 4).astype(float)
+        edges = np.cumsum([0] + kept)
+        self.groups = {k: slice(edges[i], edges[i + 1]) for i, k in enumerate(KINDS)}
+
+    def part(self, about, group, at, count):
+        g = self.groups[group]
+        g = slice(g.start, min(g.stop, g.start + count))
+        return self.said[at][:, g], self.best[at][:, g], self.fits[at][:, KINDS.index(group)]
 
 
 def lse(x, axis):
@@ -78,14 +100,18 @@ def says(session, about, groups, at, power=1.0, between=0.0, within=1.0, count=A
     who = session.who
     parts, fits = [], []
     for g in groups:
-        chosen, notes = asked(session, about, g, at, count)
-        told = np.take_along_axis(session.told[:, session.groups[g]], chosen[who][:, :, None], axis=1)
+        if isinstance(session, Fitted):
+            told, notes, fit = session.part(about, g, at, count)
+        else:
+            chosen, notes = asked(session, about, g, at, count)
+            told = np.take_along_axis(session.told[:, session.groups[g]], chosen[who][:, :, None], axis=1)
+            # How well the whole group fits, every model of it as likely as the others before anything was seen.
+            n = session.notes[at][:, session.groups[g]]
+            fit = lse(n, 1) - np.log(n.shape[1])
         w = power * (notes - notes.max(axis=1, keepdims=True))[who]
         b, a, cb, ca = (lse(w + told[:, :, k], 1) for k in range(4))
         parts.append((b, a, cb, ca, lse(w, 1)))
-        # How well the whole group fits, every model of it as likely as the others before anything was seen.
-        n = session.notes[at][:, session.groups[g]]
-        fits.append((lse(n, 1) - np.log(n.shape[1]))[who])
+        fits.append(fit[who])
     b, a, cb, ca, w0 = (np.stack([p[k] for p in parts], 1) for k in range(5))
     share = between * (np.stack(fits, 1) + b - w0)  # the hand so far counts too
     share = share - lse(share, 1)[:, None]
@@ -152,10 +178,63 @@ def known(folder, makers):
             print(f"{name:18}" + "".join(f" | {c:>15}" for c in cells) + "".join(f" | {cell(*mean(v[:, late].mean(axis=1))):>16}" for v in x.values()))
 
 
+POWERS = [0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0]
+
+
+def soft(folder, makers, away, measures, count):
+    """Every pair of powers: bits lost less those of the average (a = 1, b = 0), over the notes after 30, 100 and 300 hands."""
+    data = {m: load(folder, m) for m in makers}
+    for measure in measures:
+        base, all_ = {}, {}
+        for m, (about, sessions) in data.items():
+            groups = [k for k in KINDS if not (away and k in RELATED[m])]
+            late = [i for i, n in enumerate(about["at"]) if n >= 30]
+            of = lambda a, b, c: np.array([np.mean([lost(s, says(s, about, groups, i, a, b, count=c), measure) for i in late]) for s in sessions])
+            base[m] = of(1.0, 0.0, ASKED)
+            all_[m] = {(a, b): of(a, b, count) for a in POWERS for b in POWERS}
+        print(f"\n== {measure}, {count} asked of each kind{', without the related kind' if away else ''}. The average: " + ", ".join(f"{m} {cell(*mean(x))}" for m, x in base.items()))
+        print("a \\ b  " + "".join(f"{b:>17}" for b in POWERS))
+        for a in POWERS:
+            cells = []
+            for b in POWERS:
+                each = [mean(all_[m][a, b] - base[m]) for m in makers]
+                cells.append(f"{np.mean([e[0] for e in each]):+7.4f} ± {sum(e[1] ** 2 for e in each) ** 0.5 / len(each):6.4f}")
+            print(f"{a:5} " + "".join(f"{c:>17}" for c in cells))
+
+
+def fitted(folder, makers, away, measures, powers):
+    """Every pull, for some pairs of powers: bits less those of the average of today, over the notes after 30, 100 and 300 hands."""
+    data = {m: load(folder, m) for m in makers}
+    pulls = data[makers[0]][0]["fits"]
+    x = {m: [[Fitted(folder, m, s.number, a, s, f) for s in d] for f in range(len(pulls))] for m, (a, d) in data.items()}
+    late = {m: [i for i, n in enumerate(a["at"]) if n >= 30] for m, (a, _) in data.items()}
+    for measure in measures:
+        def of(m, sessions, a, b):
+            about = data[m][0]
+            groups = [k for k in KINDS if not (away and k in RELATED[m])]
+            return np.array([np.mean([lost(s, says(s, about, groups, i, a, b), measure) for i in late[m]]) for s in sessions])
+        base = {m: of(m, data[m][1], 1.0, 0.0) for m in makers}
+        print(f"\n== {measure}{', without the related kind' if away else ''}. The average: " + ", ".join(f"{m} {cell(*mean(v))}" for m, v in base.items()))
+        print(f"{'pull; a, b':28}" + "".join(f"{f'{a}, {b}':>18}" for a, b in powers))
+        for name, sessions in [("as they are", {m: data[m][1] for m in makers})] + [(str(p), {m: x[m][f] for m in makers}) for f, p in enumerate(pulls)]:
+            cells = []
+            for a, b in powers:
+                each = [mean(of(m, sessions[m], a, b) - base[m]) for m in makers]
+                cells.append(f"{np.mean([e[0] for e in each]):+7.4f} ± {sum(e[1] ** 2 for e in each) ** 0.5 / len(each):6.4f}")
+            print(f"{name:28}" + "".join(f"{c:>18}" for c in cells))
+
+
 def main():
     words = [w for w in sys.argv[1:] if not w.startswith("--")]
     if words[0] == "known":
         known(words[1], words[2:])
+    elif words[0] == "soft":
+        option = lambda name, usual: next((w.split("=")[1] for w in sys.argv if w.startswith(f"--{name}=")), usual)
+        soft(words[1], words[2:], "--away" in sys.argv, [m for m in MEASURES if m[0] in option("measures", "AB")], int(option("asked", ASKED)))
+    elif words[0] == "fitted":
+        option = lambda name, usual: next((w.split("=")[1] for w in sys.argv if w.startswith(f"--{name}=")), usual)
+        powers = [tuple(float(x) for x in p.split(":")) for p in option("powers", "1:0,0.3:0,0.1:0,0.3:0.1,0.1:0.1,0.3:0.3,0.1:0.3,1:1").split(",")]
+        fitted(words[1], words[2:], "--away" in sys.argv, [m for m in MEASURES if m[0] in option("measures", "AB")], powers)
     else:
         raise SystemExit(__doc__)
 

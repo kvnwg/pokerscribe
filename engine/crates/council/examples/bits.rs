@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! bits --file 'FILE?tables=DIR&map=1' --maker formula|amateur|learned|G|T|D|R --tables N --seed N [--first K]
-//!     [--sessions 40] [--before 300] [--test 60] [--at 0,10,30,100,300] [--threads 4] --out DIR
+//!     [--sessions 40] [--before 300] [--test 60] [--at 0,10,30,100,300] [--fit 0.5:0.5:0.02,...] [--threads 4] --out DIR
 //! ```
 //!
 //! The plain file sits with five players of one maker: the exam's (tuning seeds only) or our own practice players
@@ -13,6 +13,8 @@
 //! For every decision and model it writes four numbers, as logarithms: how likely the player's moves of the hand were
 //! before this one and with it, over all hands it could hold; and the same with the hand it really held. All else is
 //! worked out from these by `docs/research/runs/council/reading/bits.py`.
+//!
+//! `--fit` asks fitted models too (`council::fitted`): the usual size of a correction before the flop and after it, and the floor.
 //!
 //! Beside our models it asks: the player itself (the truth), 200 others of the exam's maker, and our own file.
 
@@ -26,6 +28,7 @@ use council::cards::{mask, Starts, HANDS};
 use council::dice::Dice;
 use council::learned::Types;
 use council::doubles::Doubles;
+use council::fitted::{learn, places, weigh, ByHand, Curves, Fit, Pull, Range};
 use council::models::{library, Boards, Kind, Model, OpenBook};
 use council::notes::Notes;
 use council::practice::{Others, Practice};
@@ -252,6 +255,65 @@ fn foretold(models: &[&Model], truth: &[Model], (s, ids): &Played, hand: usize, 
     }
 }
 
+/// No chance is nearer to 0 or 1 than this while corrections are learned.
+const FLOOR: f64 = 0.02;
+/// Fitted models written down of each kind, the best ones.
+const KEPT: usize = 24;
+
+/// The fitted models of one player: which ones, how well each foretold it, and its corrections; and by kind how well all of them did.
+struct Fitted {
+    chosen: Vec<(usize, f64, Fit)>,
+    kinds: Vec<f64>,
+}
+
+impl Fitted {
+    fn of(curves: &[Curves], sizes: &[usize], pull: &Pull) -> Fitted {
+        let (mut chosen, mut kinds, mut from) = (vec![], vec![], 0);
+        for &n in sizes {
+            let mut all: Vec<(usize, f64, Fit)> = (from..from + n).map(|i| { let (fit, told) = curves[i].fit(pull); (i, told, fit) }).collect();
+            all.sort_by(|a, b| b.1.total_cmp(&a.1));
+            let best = all[0].1;
+            kinds.push(best + (all.iter().map(|x| (x.1 - best).exp()).sum::<f64>() / n as f64).ln());
+            chosen.extend(all.into_iter().take(KEPT));
+            from += n;
+        }
+        Fitted { chosen, kinds }
+    }
+}
+
+/// [`foretold`] by the fitted models of each player: four numbers for each decision and model.
+fn foretold_by_fitted(models: &[&Model], fitted: &[Fitted], (s, ids): &Played, us: usize, numbers: &mut Vec<f32>) {
+    let starts = Starts::get();
+    let mut ranges: Vec<Vec<Range>> = vec![vec![]; s.num_players()];
+    let mut boards = Boards::default();
+    let mut at = begun(s);
+    for m in s.history() {
+        let seat = m.seat as usize;
+        if seat != us {
+            boards.see(at.board());
+            let board = mask(at.board());
+            let held = starts.at(s.hole_cards(seat));
+            let fitted = &fitted[ids[seat] as usize - 1].chosen;
+            let all = &mut ranges[seat];
+            if all.is_empty() {
+                *all = vec![Range::any(); fitted.len()];
+            }
+            let o = Seen::new(&at, m.action);
+            let places = places(&boards, o.street);
+            let count = starts.hands.iter().filter(|h| board & mask(&h[..]) == 0).count() as f64;
+            for ((i, _, fit), range) in fitted.iter().zip(all) {
+                if o.street > 0 {
+                    range.after(board);
+                }
+                let (before, with) = (range.sum() / count, range.of(held));
+                weigh(&ByHand::of(models[*i], &boards, &o, range), fit, &o, &places, range);
+                numbers.extend([before, range.sum() / count, with, range.of(held)].map(|x| x.max(1e-30).ln() as f32));
+            }
+        }
+        at.apply(m.action).expect("a legal move");
+    }
+}
+
 fn main() {
     let mut args: HashMap<String, String> = HashMap::new();
     let mut words = std::env::args().skip(1);
@@ -275,6 +337,15 @@ fn main() {
     let (before, test) = (number("before", "300") as usize, number("test", "60") as usize);
     let when: Vec<usize> = get("at", "0,10,30,100,300").split(',').map(|x| x.parse().expect("--at: numbers")).collect();
     assert!(when.iter().all(|&n| n <= before), "--at: not more than --before");
+    // Corrections: their usual size before the flop and after it, and the floor; several, with a comma between two.
+    let pulls: Vec<Pull> = get("fit", "")
+        .split(',')
+        .filter(|x| !x.is_empty())
+        .map(|x| {
+            let n: Vec<f64> = x.split(':').map(|x| x.parse().expect("--fit: numbers")).collect();
+            Pull { before: n[0], after: n[1], floor: n[2] }
+        })
+        .collect();
     let threads = number("threads", "4") as usize;
     let config = SessionConfig {
         first: number("first", "0"),
@@ -306,7 +377,8 @@ fn main() {
     let sizes: Vec<usize> = ours.iter().map(Vec::len).collect();
     std::fs::write(
         format!("{out}/{name}.json"),
-        format!("{{\"maker\":\"{name}\",\"tables\":{tables},\"seed\":{seed},\"at\":{when:?},\"test\":{test},\"kinds\":{sizes:?},\"crowd\":{},\"order\":{order:?}}}\n", crowd.len()),
+        format!("{{\"maker\":\"{name}\",\"tables\":{tables},\"seed\":{seed},\"at\":{when:?},\"test\":{test},\"kinds\":{sizes:?},\"crowd\":{},\"kept\":{KEPT},\"fits\":[{}],\"order\":{order:?}}}\n",
+            crowd.len(), pulls.iter().map(|p| format!("[{},{},{}]", p.before, p.after, p.floor)).collect::<Vec<_>>().join(",")),
     )
     .expect("written");
     let us_at = |ids: &[u32]| ids.iter().position(|&id| id == 0).expect("we sit somewhere");
@@ -317,10 +389,21 @@ fn main() {
         let others: Vec<Model> = crowd.iter().cloned().chain([us_too.clone()]).collect();
         let mut more = vec![vec![0.0; others.len()]; 5];
         let mut kept: Vec<f32> = vec![];
+        let library: Vec<&Model> = ours.iter().flatten().collect();
+        let mut curves = vec![vec![Curves::default(); if pulls.is_empty() { 0 } else { library.len() }]; 5];
+        // By pull: which models and how well they foretold, then what they say.
+        let mut fits = vec![(vec![], vec![]); pulls.len()];
         for n in 0..=before {
             if when.contains(&n) {
                 for (notes, more) in notes.iter().zip(&more) {
                     kept.extend(notes.foretold().iter().flatten().chain(more).map(|&x| x as f32));
+                }
+                for (pull, (who, said)) in pulls.iter().zip(&mut fits) {
+                    let fitted: Vec<Fitted> = curves.iter().map(|x| Fitted::of(x, &sizes, pull)).collect();
+                    for x in &fitted {
+                        who.extend(x.chosen.iter().flat_map(|x| [x.0 as f32, x.1 as f32]).chain(x.kinds.iter().map(|&x| x as f32)));
+                    }
+                    hands[before..].iter().for_each(|hand| foretold_by_fitted(&library, &fitted, hand, us_at(&hand.1), said));
                 }
             }
             if n == before {
@@ -334,6 +417,11 @@ fn main() {
                 notes[ids[seat] as usize - 1].add(&ours, &reading, s, us, seat);
             }
             note(&others, &hands[n], us, &mut more);
+            if !pulls.is_empty() {
+                for seat in (0..s.num_players()).filter(|&p| p != us) {
+                    learn(&library, s, us, seat, FLOOR, &mut curves[ids[seat] as usize - 1]);
+                }
+            }
         }
         let all: Vec<&Model> = ours.iter().flatten().chain(&others).collect();
         let (mut rows, mut numbers) = (vec![], vec![]);
@@ -346,6 +434,10 @@ fn main() {
         };
         write("notes", &kept);
         write("told", &numbers);
+        for (i, (who, said)) in fits.iter().enumerate() {
+            write(&format!("who{i}"), who);
+            write(&format!("said{i}"), said);
+        }
         let mut f = std::fs::File::create(format!("{out}/{name}-{session}.csv")).expect("written");
         writeln!(f, "who,hand,turn,street,free,did,pot,owed,live,we,shown,place").expect("written");
         rows.iter().for_each(|x| writeln!(f, "{x}").expect("written"));

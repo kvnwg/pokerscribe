@@ -21,6 +21,7 @@ pub mod cards;
 pub mod deals;
 pub mod dice;
 pub mod doubles;
+pub mod fitted;
 pub mod fixed;
 pub mod gaps;
 pub mod invented;
