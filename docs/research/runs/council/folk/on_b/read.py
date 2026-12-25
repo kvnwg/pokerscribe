@@ -36,9 +36,13 @@ def main(folder, first, end):
         m, e = mean(d)
         print(f"  {NAMES[a]} minus {NAMES[b]}: {show(d)}, {m / e:+.1f} errors   " + ", ".join(show(d[b:b + 200]) for b in blocks))
     if (first, end) == (0, 1000):
-        # as claude/folk-on-b-1 read them, to the last digit (the mean is summed in the same order)
+        # as claude/folk-on-b-1 read them, to the last digit. Added one by one as there: sum() rounds less since Python 3.12.
         for a, was in ((0, 18.06801549181479), (1, 34.10207473474374)):
-            print(f"  {NAMES[a]}: {mean(won[a])[0]!r}, before {was!r}: {'THE SAME' if mean(won[a])[0] == was else 'NOT THE SAME'}")
+            now = 0.0
+            for x in won[a]:
+                now += x
+            now /= len(won[a])
+            print(f"  {NAMES[a]}: {now!r}, before {was!r}: {'THE SAME' if now == was else 'NOT THE SAME'}")
 
 
 if __name__ == "__main__":
