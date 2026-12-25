@@ -17,7 +17,7 @@
 | V0, V1b and V2 at the folk and at formula, 240 sessions, played by another session | The code of `claude/outside-base-1`, where V2 was tested (`../planner/V2_TEST.md` there, dd9ace93b) | The same to the last byte |
 | The engine's tests before #404 | | 165 of 226 test programs passed and none failed. I stopped the rest, because main had moved |
 | **With #404 in it:** the tests of the trainer, `cfr`, the council and the exam | | **All 83 test programs pass** (19:43 UTC). The other crates' run in the pull request's checks |
-| **With #404 in it:** V0 and V1b in the exam's own program, 7 tables, 8 sessions each | Main's exam program from before all of it | **Still running at 19:46 UTC.** The same to the last digit at the first table |
+| **With #404 in it:** V0 and V1b in the exam's own program, 7 tables, 8 sessions each | Main's exam program from before all of it | **Still running at 19:49 UTC.** The same to the last digit at the first 4 of 7 tables |
 
 Each of the first five lines: 4 sessions of 150 hands a kind and council, practice cards that never count, a small lab file. "To the last byte" means every session's chips and prices and every move that isn't the file's.
 
