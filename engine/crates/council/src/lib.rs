@@ -33,6 +33,7 @@ pub mod playout;
 pub mod practice;
 pub mod reading;
 pub mod rule;
+pub mod shy;
 pub mod spot;
 pub mod strategy;
 pub mod unlike;

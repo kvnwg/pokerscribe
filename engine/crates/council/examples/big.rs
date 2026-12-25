@@ -2,7 +2,9 @@
 //!
 //! ```text
 //! big count LINES OUT                     every time somebody faces a bet, and what they did
-//! big ask LINES CASES OUT [--threads 4]   the same places through the models' eyes, at the cases that CASES names
+//! big ask LINES CASES OUT [--threads 4] [--shy WORDS]  the same places through the models' eyes, at the cases that CASES names. WORDS: with the
+//!                                         correction of `council::shy` in everything
+//! big learn LINES CASES OUT [--threads 4]  how often they stay in there for each c of a grid of that correction, at this one move only
 //! big play MAKER SESSIONS LINES           the control: hands that our own practice players play (G, T, D or R), as such lines
 //! big truth MAKER SESSIONS LINES CASES OUT  the control's truth: what those very players do there, by their own strategies
 //! ```
@@ -28,10 +30,12 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
 use arena::{play_sessions, SessionConfig, SessionSeen};
-use council::cards::{mask, Starts, HANDS};
+use council::cards::{mask, OnBoard, Starts, HANDS};
 use council::models::{library_with, likely_before, range, Boards, Kind, Model};
 use council::people::{self, Moods, PEOPLE};
 use council::spot::{Did, Seen, SEATS};
+use council::agent::corrected;
+use council::shy::{left, ByKind};
 use council::unlike;
 use nlhe::{card_string, Action};
 use rayon::prelude::*;
@@ -151,6 +155,8 @@ const MOVES: [Did; 3] = [Did::Fold, Did::Call, Did::Raise];
 /// A hand up to a move: what everybody did before it, by seat, and the move itself as it could be.
 struct Spot {
     boards: Boards,
+    /// The board at the move, if there is one.
+    on: Option<OnBoard>,
     dead: u64,
     seat: usize,
     live: Vec<usize>,
@@ -167,6 +173,7 @@ impl Spot {
         let seat = now.current_player().expect("somebody to act");
         let mut spot = Spot {
             boards: Boards::default(),
+            on: (!now.board().is_empty()).then(|| OnBoard::new(now.board())),
             dead: mask(now.board()),
             seat,
             live: (0..now.num_players()).filter(|&p| p != seat && !now.is_folded(p)).collect(),
@@ -226,9 +233,8 @@ fn others_hold(seats: &[usize], range: impl Fn(usize) -> Vec<f64>) -> Vec<f64> {
     free
 }
 
-/// What `spot`'s player is thought to do, by kind: with these notes, and without any.
-fn ask(library: &[Vec<Model>], order: &[Vec<usize>], spot: &Spot, notes: &[Vec<f64>]) -> [Vec<[f64; 3]>; 2] {
-    // Everybody else is read by the first models of our own four kinds, each kind with the same say, and without notes.
+/// Everybody but `spot`'s player, read by the first models of our own four kinds, each kind with the same say, and without notes: [`others_hold`].
+fn free_of(library: &[Vec<Model>], order: &[Vec<usize>], spot: &Spot) -> Vec<f64> {
     let read = |p: usize| {
         let mut all = vec![0.0; HANDS];
         for (kind, order) in library.iter().zip(order).take(Kind::ALL.len()) {
@@ -240,33 +246,56 @@ fn ask(library: &[Vec<Model>], order: &[Vec<usize>], spot: &Spot, notes: &[Vec<f
         }
         all
     };
-    let free = others_hold(&spot.live, read);
+    others_hold(&spot.live, read)
+}
+
+/// The mean of `does` over the best models of a kind, weighed by the notes and by this hand so far. `free`: see [`free_of`].
+fn of_kind<const N: usize>(models: &[Model], order: &[usize], spot: &Spot, free: &[f64], notes: &[f64], does: impl Fn(&Model, &[f64]) -> [f64; N]) -> [f64; N] {
     let live = Starts::get().hands.iter().filter(|h| spot.dead & mask(&h[..]) == 0).count() as f64;
-    let say = |kind: usize, notes: &[f64]| {
-        let mut best = order[kind].clone();
-        best.sort_by(|&a, &b| notes[b].total_cmp(&notes[a]));
-        best.truncate(ASKED);
-        let most = notes[best[0]];
-        let (mut all, mut whole) = ([0.0; 3], 0.0);
-        for &i in &best {
-            let model = &library[kind][i];
-            let mut weights = spot.range(model, spot.seat);
-            let counts = (notes[i] - most).exp() * weights.iter().sum::<f64>() / live;
-            weights.iter_mut().zip(&free).for_each(|(w, x)| *w *= x);
-            if counts > 0.0 && weights.iter().sum::<f64>() > 0.0 {
-                all.iter_mut().zip(spot.does(model, &weights)).for_each(|(a, x)| *a += counts * x);
-                whole += counts;
-            }
+    let mut best = order.to_vec();
+    best.sort_by(|&a, &b| notes[b].total_cmp(&notes[a]));
+    best.truncate(ASKED);
+    let most = notes[best[0]];
+    let (mut all, mut whole) = ([0.0; N], 0.0);
+    for &i in &best {
+        let mut weights = spot.range(&models[i], spot.seat);
+        let counts = (notes[i] - most).exp() * weights.iter().sum::<f64>() / live;
+        weights.iter_mut().zip(free).for_each(|(w, x)| *w *= x);
+        if counts > 0.0 && weights.iter().sum::<f64>() > 0.0 {
+            all.iter_mut().zip(does(&models[i], &weights)).for_each(|(a, x)| *a += counts * x);
+            whole += counts;
         }
-        if whole > 0.0 {
-            return normal(all);
-        }
-        // None of them could have acted so: any hand, then, as in the council.
-        let any: Vec<f64> = Starts::get().hands.iter().zip(&free).map(|(h, x)| if spot.dead & mask(h) == 0 { *x } else { 0.0 }).collect();
-        spot.does(&library[kind][best[0]], &any)
-    };
+    }
+    if whole > 0.0 {
+        return all.map(|x| x / whole);
+    }
+    // None of them could have acted so: any hand, then, as in the council.
+    let any: Vec<f64> = Starts::get().hands.iter().zip(free).map(|(h, x)| if spot.dead & mask(h) == 0 { *x } else { 0.0 }).collect();
+    does(&models[best[0]], &any)
+}
+
+/// What `spot`'s player is thought to do, by kind: with these notes, and without any.
+fn ask(library: &[Vec<Model>], order: &[Vec<usize>], spot: &Spot, notes: &[Vec<f64>]) -> Vec<f64> {
+    let free = free_of(library, order, spot);
     let none: Vec<Vec<f64>> = library.iter().map(|x| vec![0.0; x.len()]).collect();
-    [notes, &none].map(|notes| (0..library.len()).map(|kind| say(kind, &notes[kind])).collect())
+    let say = |notes: &[f64], kind: usize| of_kind(&library[kind], &order[kind], spot, &free, notes, |model, weights| spot.does(model, weights));
+    [notes, &none].iter().flat_map(|notes| (0..library.len()).flat_map(|kind| say(&notes[kind], kind))).collect()
+}
+
+/// Values of c that are tried (`council::shy`).
+const GRID: [f64; 16] = [0.0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 14.0, 20.0];
+
+/// By kind and by [`GRID`]: how often `spot`'s player stays in, with the correction at this move only.
+fn learn(library: &[Vec<Model>], order: &[Vec<usize>], spot: &Spot, notes: &[Vec<f64>]) -> Vec<f64> {
+    let free = free_of(library, order, spot);
+    let place = &spot.on.as_ref().expect("after the flop").place;
+    let stays = |model: &Model, weights: &[f64]| {
+        let mut folds = weights.to_vec();
+        model.weigh_at(&spot.boards, spot.may[0].as_ref().expect("a bet can be folded to"), &spot.may[0].as_ref().expect("so").at, &mut folds);
+        let whole: f64 = weights.iter().sum();
+        GRID.map(|c| weights.iter().zip(&folds).zip(place).map(|((w, f), &x)| (w - f) * left(c, x as f64)).sum::<f64>() / whole)
+    };
+    (0..library.len()).flat_map(|kind| of_kind(&library[kind], &order[kind], spot, &free, &notes[kind], stays)).collect()
 }
 
 /// The moves that CASES names, by line.
@@ -279,10 +308,15 @@ fn cases_of(cases: &str) -> HashMap<usize, Vec<usize>> {
     wanted
 }
 
-fn ask_all(lines: &str, cases: &str, out: &str, threads: usize) {
+/// `shy`: the correction in everything. `learning`: [`learn`] instead of [`ask`].
+fn ask_all(lines: &str, cases: &str, out: &str, threads: usize, shy: Option<ByKind>, learning: bool) {
     let wanted = cases_of(cases);
     let library = library_with(&KINDS, 1, people::own().as_ref(), None);
     let order: Vec<Vec<usize>> = library.iter().map(|x| unlike::order(x)).collect();
+    let library = match shy {
+        Some(shy) => corrected(library, &KINDS, &shy),
+        None => library,
+    };
     // The hands of one table, and which of them have a case.
     type Table = (Vec<Recorded>, Vec<(usize, usize, usize)>);
     let done = AtomicUsize::new(0);
@@ -306,17 +340,20 @@ fn ask_all(lines: &str, cases: &str, out: &str, threads: usize) {
         for (n, x) in before.iter().enumerate().skip(before.len().saturating_sub(NOTES)) {
             note(&library, &Look::at(x, x.seat_of(person).expect("they played it"), &feels(n)), &mut notes);
         }
-        let says = ask(&library, &order, &Spot::at(hand, k, &feels(before.len())), &notes);
+        let spot = Spot::at(hand, k, &feels(before.len()));
+        let says = if learning { learn(&library, &order, &spot, &notes) } else { ask(&library, &order, &spot, &notes) };
         let n = done.fetch_add(1, Ordering::Relaxed) + 1;
         if n % 1000 == 0 {
             eprintln!("{n} asked");
         }
-        let numbers: Vec<String> = says.iter().flatten().flatten().map(|x| format!("{x:.5}")).collect();
+        let numbers: Vec<String> = says.iter().map(|x| format!("{x:.5}")).collect();
         format!("{line},{k},{},{}", before.len().min(NOTES), numbers.join(","))
     };
     let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build().expect("a thread pool");
     let mut f = BufWriter::new(std::fs::File::create(out).expect("OUT: a file"));
-    let head: Vec<String> = ["", "0"].iter().flat_map(|n| KINDS.iter().flat_map(move |k| ["f", "c", "r"].map(|m| format!("{}{n}{m}", k.letter())))).collect();
+    let grid = || KINDS.iter().flat_map(|k| GRID.map(|c| format!("{}{c}", k.letter()))).collect();
+    let moves = || ["", "0"].iter().flat_map(|n| KINDS.iter().flat_map(move |k| ["f", "c", "r"].map(|m| format!("{}{n}{m}", k.letter())))).collect();
+    let head: Vec<String> = if learning { grid() } else { moves() };
     writeln!(f, "line,move,notes,{}", head.join(",")).expect("written");
     let mut say = |tables: &mut Vec<Table>| {
         let jobs: Vec<(&[Recorded], &(usize, usize, usize))> = tables.iter().flat_map(|(hands, cases)| cases.iter().map(move |x| (&hands[..], x))).collect();
@@ -430,8 +467,17 @@ fn main() {
     assert_eq!(people::own().expect("the council has people of its own").count, PEOPLE);
     match words[..] {
         ["count", lines, out] => count(lines, out),
-        ["ask", lines, cases, out] => ask_all(lines, cases, out, 4),
-        ["ask", lines, cases, out, "--threads", n] => ask_all(lines, cases, out, n.parse().expect("--threads: a number")),
+        [what @ ("ask" | "learn"), lines, cases, out, ref rest @ ..] => {
+            let (mut threads, mut shy) = (4, None);
+            for x in rest.chunks(2) {
+                match *x {
+                    ["--threads", n] => threads = n.parse().expect("--threads: a number"),
+                    ["--shy", words] => shy = Some(ByKind::of_words(words).expect("--shy: as in a trial")),
+                    _ => panic!("{x:?}"),
+                }
+            }
+            ask_all(lines, cases, out, threads, shy, what == "learn");
+        }
         ["play", maker, sessions, out] => play(maker, sessions.parse().expect("SESSIONS: a number"), out),
         ["truth", maker, sessions, lines, cases, out] => truth(maker, sessions.parse().expect("SESSIONS: a number"), lines, cases, out),
         _ => panic!("big count LINES OUT, big play MAKER SESSIONS LINES, big truth MAKER SESSIONS LINES CASES OUT, or big ask LINES CASES OUT [--threads N]"),

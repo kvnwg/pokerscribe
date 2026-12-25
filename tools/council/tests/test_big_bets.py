@@ -158,3 +158,46 @@ def test_a_kind_is_asked_about_its_own_players(tmp_path):
     (tmp_path / "truth.csv").write_text("line,move,alone,still_in,all\n" + "".join(f"{i},0,0.5,0.6,0.6\n" for i in range(600)))
     (name, n, gap, error, *_), = read.off(tmp_path, tmp_path / "asked.csv", tmp_path / "truth.csv", "G", 1000)
     assert (name, n) == ("1.5 to 3", 600) and gap == pytest.approx(-0.1) and error == pytest.approx(0, abs=1e-9)
+
+
+def test_both_halves_have_all_cases_and_no_person_twice():
+    rows = cases(3000, people=500)
+    mine = read.halves(rows)
+    assert not set(rows["person"][mine]) & set(rows["person"][~mine]) and 0.4 < mine.mean() < 0.6
+
+
+def forecasts(sample, start, seed=3):
+    """{kind: by case and grid} of models that stay in with a chance near `start[kind]`, and the grid."""
+    grid, luck = np.array([0.0, 0.5, 1, 2, 4, 8]), np.random.default_rng(seed)
+    base = {k: np.clip(start[k] + luck.normal(0, 0.05, len(sample)), 0.01, 0.99) for k in read.FOUR}
+    return {k: x[:, None] * np.exp(-0.6 * grid) for k, x in base.items()}, grid
+
+
+def test_the_correction_is_learned_where_the_foretold_is_the_seen():
+    sample = np.concatenate([cases(700, street, size, seed=10 * street + i) for street in (1, 2, 3) for i, size in enumerate((0.5, 0.9, 1.2, 2.0, 4.0, 8.0))])
+    luck = np.random.default_rng(4)
+    sample["did"] = np.where(luck.random(len(sample)) < 0.3, read.CALL, read.FOLD)
+    curves, grid = forecasts(sample, {"G": 0.5, "T": 0.4, "D": 0.25, "R": 0.45})
+    forms, lost = read.correction(curves, grid, sample, sample)
+    seen = (sample["did"] != read.FOLD).astype(float)
+    # D says too little already, and nobody is made to call more.
+    assert forms["each"]["D"] == pytest.approx([0] * 6, abs=0.02) and all(x > 0.3 for x in forms["each"]["G"])
+    for form in ("one", "each"):
+        told = np.zeros(len(sample))
+        for k, size in enumerate(np.unique(np.digitize(sample["size"], read.EDGES))):
+            here = np.digitize(sample["size"], read.EDGES) == size
+            told[here] = np.mean([read.bent(curves[x][here], grid, forms[form][x][size]) for x in read.FOUR], axis=0)
+        assert (told - seen).mean() == pytest.approx(0 if form == "one" else -0.012, abs=0.004)
+        assert lost[form].mean() < lost["no"].mean()
+
+
+def test_words_are_what_a_trial_takes():
+    assert read.words(dict.fromkeys("GTDR", [0, 0, 0.5, 1, 1.25, 2.0])) == "0:0:0.5:1:1.25:2"
+    each = {k: [i] * 6 for i, k in enumerate("GTDR")}
+    assert read.words(each) == "G0:0:0:0:0:0_T1:1:1:1:1:1_D2:2:2:2:2:2_R3:3:3:3:3:3"
+
+
+def test_bits_are_fewer_for_who_is_right():
+    seen = np.array([1.0, 0, 0, 0])
+    assert read.bits(np.full(4, 0.25), seen).mean() < read.bits(np.full(4, 0.5), seen).mean() == 1
+    assert read.bits(np.array([0.0, 0, 0, 0]), seen)[0] == pytest.approx(-np.log2(1e-6))

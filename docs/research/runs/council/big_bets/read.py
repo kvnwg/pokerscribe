@@ -5,6 +5,9 @@
     python3 read.py truth DIR TRUTH.csv [1000]           the control of the way: the practice players less what their own strategies say
     python3 read.py control DIR ASKED.csv TRUTH.csv MAKER [400]   the maker's own kind of model about its own players
     python3 read.py ask DIR ASKED.csv OFF  step 2's tables and the rule; OFF: the control's figure, for the stricter reading
+    python3 read.py halves DIR LEARN.txt CHECK.txt        step 4: the same sample, half of the people in each
+    python3 read.py learned DIR CURVES.csv                the correction, both forms, from `big learn` on the first half
+    python3 read.py check DIR ASKED.csv CORRECTED.csv     the check on the other half, from `big ask` without and with `--shy`
     python3 read.py gain ROWS.moves.csv... step 3: all files of one maker together
     python3 read.py moves ROWS.moves.csv... beside it: which moves V1b's bets of more than three pots after the flop are
 
@@ -32,7 +35,7 @@ KNOWN = 60
 SEED, A_CELL, A_PERSON = 1_318_536, 1000, 2
 KINDS = "GTDRP"
 FOUR = "GTDR"
-CLEAR, ERRORS = 0.05, 2.5
+CLEAR, ERRORS, NEAR = 0.05, 2.5, 0.03
 
 
 def clustered(influence, group):
@@ -263,6 +266,107 @@ def show_ask(folder, path, off):
     print(f"\nThe rule, over {', '.join(SIZES[k] for k in counts)}: seen less foretold {gap:+.4f} ± {error:.4f}, {abs(gap) / error:.1f} errors: {says(clear(gap, error))}. Less the control's {float(off):+.3f}: {gap - float(off):+.4f}, {says(clear(gap, error, float(off)))}")
 
 
+def halves(rows):
+    """Which half of the people each row belongs to: True for the half that is learned from."""
+    return (scrambled(rows["person"]) >> np.uint64(7)) % np.uint64(2) == 0
+
+
+def write_halves(folder, learn, check):
+    sample = drawn(pool(*load(folder)))
+    mine = halves(sample)
+    for out, rows in ((learn, sample[mine]), (check, sample[~mine])):
+        with open(out, "w") as f:
+            f.writelines(f"{r['line']} {r['move']}\n" for r in rows)
+        print(out, len(rows), "cases of", len(np.unique(rows["person"])), "people")
+
+
+def bits(chance, seen):
+    """What a forecast of staying in loses, case by case."""
+    return -np.log2(np.clip(np.where(seen > 0, chance, 1 - chance), 1e-6, 1))
+
+
+def bent(curves, grid, c):
+    """The chance of staying in with c between two values of the grid; `curves`: by case and grid."""
+    k = min(int(np.searchsorted(grid, c, side="right")) - 1, len(grid) - 2)
+    part = (c - grid[k]) / (grid[k + 1] - grid[k])
+    return curves[:, k] * (1 - part) + curves[:, k + 1] * part
+
+
+def fitted(curves, grid, seen, w):
+    """The c where the mean of the forecast is what was seen; 0 if it is below that already."""
+    if (curves[:, 0] * w).sum() <= (seen * w).sum():
+        return 0.0
+    low, high = 0.0, float(grid[-1])
+    for _ in range(40):
+        middle = (low + high) / 2
+        low, high = (middle, high) if (bent(curves, grid, middle) * w).sum() > (seen * w).sum() else (low, middle)
+    return round((low + high) / 2, 2)
+
+
+def correction(curves, grid, sample, population):
+    """({form: {kind: [c by size]}}, {form: the bits of the average, case by case}); `curves`: {kind: by case and grid}. "no": without a correction."""
+    seen, size, by_size = (sample["did"] != FOLD).astype(float), np.digitize(sample["size"], EDGES), weights(sample, population)
+    average = np.mean([curves[k] for k in FOUR], axis=0)
+    one = [fitted(average, grid, seen, w) for w in by_size]
+    forms = {"no": dict.fromkeys(FOUR, [0.0] * len(SIZES)), "one": dict.fromkeys(FOUR, one), "each": {k: [fitted(curves[k], grid, seen, w) for w in by_size] for k in FOUR}}
+    lost = {}
+    for name, c in forms.items():
+        chance = np.zeros(len(sample))
+        for s in range(len(SIZES)):
+            here = size == s
+            chance[here] = np.mean([bent(curves[k][here], grid, c[k][s]) for k in FOUR], axis=0)
+        lost[name] = bits(chance, seen)
+    return forms, lost
+
+
+def words(c):
+    """As `shy=` takes it."""
+    each = {k: ":".join(f"{x:g}" for x in c[k]) for k in FOUR}
+    return each["G"] if len(set(each.values())) == 1 else "_".join(k + x for k, x in each.items())
+
+
+def show_learned(folder, path):
+    population = pool(*load(folder))
+    sample = drawn(population)
+    sample = sample[halves(sample)]
+    numbers, names = answers(sample, path)
+    grid = np.array([float(x[1:]) for x in names if x[0] == "G"])
+    curves = {k: numbers[:, [i for i, x in enumerate(names) if x[0] == k and x != "notes"]] for k in FOUR}
+    forms, lost = correction(curves, grid, sample, population)
+    for name, c in forms.items():
+        less = lost[name] - lost["no"]
+        error = max(clustered((less - less.mean()) / len(less), sample[k]) for k in ("table", "person"))
+        print(f"{name:5} {lost[name].mean():.4f} bits a decision, less than without {less.mean():+.4f} ± {error:.4f}   shy={words(c)}")
+    print("Goes on:", min(("one", "each"), key=lambda x: lost[x].mean()))
+
+
+def show_check(folder, plain, corrected):
+    population = pool(*load(folder))
+    sample = drawn(population)
+    sample = sample[~halves(sample)]
+    seen, size, by_size = (sample["did"] != FOLD).astype(float), np.digitize(sample["size"], EDGES), weights(sample, population)
+    (before, names), (after, _) = answers(sample, plain), answers(sample, corrected)
+    was, now = stays(before, names, FOUR), stays(after, names, FOUR)
+    print(f"{len(sample)} cases of {len(np.unique(sample['person']))} people\n| Bet, in pots | Cases | Seen | Without | Seen less foretold | With the correction | Seen less foretold |\n| --- | --- | --- | --- | --- | --- | --- |")
+    show = lambda x, w: "{:+.3f} ± {:.3f}".format(*mean_of(seen - x, w, sample))
+    for k, name in enumerate(SIZES):
+        if (size == k).sum() < LEAST_CASES:
+            print(f"| {name} | {(size == k).sum()} | too few |")
+            continue
+        w = by_size[k]
+        print(f"| {name} | {(size == k).sum()} | {(seen * w).sum():.3f} | {(was * w).sum():.3f} | {show(was, w)} | {(now * w).sum():.3f} | {show(now, w)} |")
+    for street in (1, 2, 3):
+        big = (size >= BIG[0]) & (sample["street"] == street)
+        print(f"over 1.5 pots, {STREETS[street]:5} ({big.sum()} cases): seen less foretold {(seen - was)[big].mean():+.3f} without, {(seen - now)[big].mean():+.3f} with")
+    for name, x in (("without", was), ("with the correction", now)):
+        gap, error, counts = rule(seen - x, by_size, sample)
+        print(f"The rule's figure {name}, over {', '.join(SIZES[k] for k in counts)}: {gap:+.4f} ± {error:.4f}")
+    less = bits(now, seen) - bits(was, seen)
+    error = max(clustered((less - less.mean()) / len(less), sample[k]) for k in ("table", "person"))
+    print(f"Bits a decision: {bits(was, seen).mean():.4f} without, {bits(now, seen).mean():.4f} with, less {less.mean():+.4f} ± {error:.4f}, {-less.mean() / error:.1f} errors")
+    print("The check:", "holds" if abs(gap) <= NEAR and -less.mean() >= ERRORS * error else "doesn't hold")
+
+
 SESSIONS, HANDS = 40, 300
 
 
@@ -318,4 +422,4 @@ def show_moves(paths, arm="2"):
 
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
-    {"count": show_count, "draw": draw, "truth": show_truth, "control": show_control, "ask": show_ask, "gain": lambda *x: show_gain(x), "moves": lambda *x: show_moves(x)}[what](*rest)
+    {"count": show_count, "draw": draw, "truth": show_truth, "control": show_control, "halves": write_halves, "learned": show_learned, "check": show_check, "ask": show_ask, "gain": lambda *x: show_gain(x), "moves": lambda *x: show_moves(x)}[what](*rest)

@@ -25,6 +25,7 @@ use crate::notes::{Notes, GATE};
 use crate::people::{self, Moods, Source};
 use crate::reading::{turn, Reading};
 use crate::rule::{choose, HEDGE};
+use crate::shy::{ByKind, Shy};
 use crate::spot::SEATS;
 use crate::{unlike, File};
 
@@ -135,6 +136,17 @@ pub struct Trial {
     pub voice: Option<f64>,
     /// [`Weighing::allowed`]: what it leaves out.
     pub allowed: Allowed,
+    /// The models fold to big bets more often than they say ([`crate::shy`]).
+    pub shy: Option<ByKind>,
+}
+
+/// The same library, where the models of these kinds fold to big bets more often than they say.
+pub fn corrected(library: Vec<Vec<Model>>, kinds: &[Kind], shy: &ByKind) -> Vec<Vec<Model>> {
+    let of = |(models, kind): (Vec<Model>, &Kind)| match shy.of(*kind) {
+        x if x == Shy::default() => models,
+        x => models.into_iter().map(|m| Model::Shy(m.into(), x)).collect(),
+    };
+    library.into_iter().zip(kinds).map(of).collect()
 }
 
 /// A power of [`Trial::within`] or [`Trial::between`] after so many hands.
@@ -145,7 +157,7 @@ fn power(p: f64, hands: u32) -> f64 {
 impl Trial {
     /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=X`, `pool=on|off`, `within=X`, `between=X`,
     /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, and `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off`, `weak=X`
-    /// ([`Allowed`]). What is left is for [`Named::parse`].
+    /// ([`Allowed`]), and `shy=...` ([`ByKind::of_words`]). What is left is for [`Named::parse`].
     pub fn split(words: &str) -> Result<(Trial, String), String> {
         let (mut trial, mut rest) = (Trial::default(), vec![]);
         for word in words.split('&') {
@@ -174,6 +186,7 @@ impl Trial {
                 }
                 Some(("fitted", x)) => trial.fitted = x.parse().ok().filter(|n| (1..=1000).contains(n)).ok_or_else(wrong)?,
                 Some(("voice", x)) => trial.voice = Some(x.parse().ok().filter(|m| (0.01..=0.99).contains(m)).ok_or_else(wrong)?),
+                Some(("shy", x)) => trial.shy = Some(ByKind::of_words(x).ok_or_else(wrong)?),
                 Some(("deals", x)) => trial.deals = x.parse().ok().filter(|n| (1.0..=100.0).contains(n)).ok_or_else(wrong)?,
                 _ => rest.push(word),
             }
@@ -186,7 +199,7 @@ impl Default for Trial {
     /// None: as every named council weighs them.
     fn default() -> Trial {
         let Weighing { agree, margin, deals, allowed, .. } = Weighing::usual(0.0);
-        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed }
+        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, shy: None }
     }
 }
 
@@ -239,8 +252,14 @@ impl Council {
         assert!(trial.keep == 0.0 || (trial.between.is_some() && !trial.pool), "keep= is a floor for the kinds' say in an average, with between=");
         assert!(trial.pull.is_none() || !self.options.kinds.contains(&Kind::People), "pull= can't correct single people");
         assert!(trial.voice.is_none() || (!trial.agree && !trial.pool && self.options.kinds.contains(&Kind::People)), "voice= is the part of single people in an average");
+        assert!(trial.shy.is_none() || trial.pull.is_none(), "shy= and pull= are two ways to correct a model");
         let fitted = self.order.iter().map(|x| x.iter().take(trial.fitted).copied().collect()).collect();
-        Council { trial, fitted, ..self }
+        // The order stays that of the models as they were.
+        let library = match trial.shy {
+            Some(shy) => corrected(self.library, &self.options.kinds, &shy),
+            None => self.library,
+        };
+        Council { trial, fitted, library, ..self }
     }
 
     pub fn file(&self) -> &dyn File {

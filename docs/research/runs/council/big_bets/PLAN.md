@@ -108,7 +108,7 @@ Step 2's gap is clear by both readings, so this may begin. It is an input for th
 | --- | --- | --- | --- |
 | Formula | TDR | 1,316,676 | 1,318,538 |
 | Amateur | GTD | 1,316,676 | 1,318,539 |
-| Folk, open people | GTDR | 1,317,852 | 1,318,540 |
+| Folk, open people | GTDR | 1,317,848 | 1,318,540 |
 
 These two of the exam's kinds are fixed now because step 3 has them at the two ends: at formula huge bets win most of the exam's own kinds, at amateur they lose.
 

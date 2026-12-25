@@ -13,6 +13,7 @@ use crate::fitted::{self, places, ByHand, Fit, Range};
 use crate::invented::{Invented, LEAST};
 use crate::learned::{self, Types};
 use crate::people::{self, Moods, Person, Sorted, Source};
+use crate::shy::{left, Shy};
 use crate::spot::{drawn, Did, Facts, Seen};
 use crate::wrong::{self, Wrong};
 
@@ -86,6 +87,8 @@ pub enum Model {
     /// One of the others with the corrections of [`crate::fitted`]. No kind of model is made of these either: a council makes them during a session if it is
     /// asked to.
     Fitted(Arc<Model>, Fit),
+    /// One of the others who folds to big bets more often than it says ([`crate::shy`]). Only in a council that a trial asks for it.
+    Shy(Arc<Model>, Shy),
 }
 
 /// The files the models come from, in the program itself (`data/README.md`).
@@ -188,6 +191,7 @@ impl Model {
             Model::Wrong(w) => w.before(&o.at, o.did),
             Model::Person(m) => m.before(o),
             Model::Open(_) => unreachable!("{NEEDS_STATE}"),
+            Model::Shy(m, _) => m.before(o),
             Model::Fitted(..) => {
                 let mut range = Range(vec![1.0; STARTS]);
                 self.weigh_fitted(&Boards::default(), o, &mut range);
@@ -227,6 +231,9 @@ impl Model {
     /// Multiplies each hand's weight by the chance that this player does `o` with it. Hands of
     /// weight 0 stay there.
     pub fn weigh(&self, boards: &Boards, o: &Seen, weights: &mut [f64]) {
+        if let Model::Shy(m, shy) = self {
+            return m.weigh_shy(shy, boards, o, weights);
+        }
         if o.street == 0 {
             let before = self.before(o);
             let start = &Starts::get().start;
@@ -257,12 +264,28 @@ impl Model {
             Model::Wrong(w) => w.weigh(&o.at, b, o.did, weights),
             Model::Person(m) => m.weigh(o, boards.sorted(o.street), weights),
             Model::Open(_) => unreachable!("{NEEDS_STATE}"),
+            Model::Shy(..) => unreachable!("it was asked above"),
             Model::Fitted(..) => {
                 let mut range = Range(weights.to_vec());
                 self.weigh_fitted(boards, o, &mut range);
                 weights.copy_from_slice(&range.0);
             }
         }
+    }
+}
+
+impl Model {
+    /// [`Model::weigh`] by this model with a correction.
+    fn weigh_shy(&self, shy: &Shy, boards: &Boards, o: &Seen, weights: &mut [f64]) {
+        let Some(c) = shy.at(&o.facts) else { return self.weigh(boards, o, weights) };
+        let place = &boards.on(o.street).place;
+        if o.did != Did::Fold {
+            self.weigh(boards, o, weights);
+            return weights.iter_mut().zip(place).for_each(|(w, &x)| *w *= left(c, x as f64));
+        }
+        let mut folds: Vec<f64> = weights.iter().map(|&w| if w > 0.0 { 1.0 } else { 0.0 }).collect();
+        self.weigh(boards, o, &mut folds);
+        weights.iter_mut().zip(&folds).zip(place).for_each(|((w, &fold), &x)| *w *= 1.0 - (1.0 - fold) * left(c, x as f64));
     }
 }
 
@@ -305,6 +328,11 @@ impl Model {
             Model::Double(person) => files().doubles.chance(*person, o, i, on.map(|b| (b.place[i], b.kind[i]))),
             Model::Person(m) => m.chance(o, people::sort(Starts::get().hands[i], if o.street == 0 { &[] } else { boards.cards(o.street) })),
             Model::Open(_) => unreachable!("{NEEDS_STATE}"),
+            Model::Shy(m, shy) => {
+                let chance = m.chance(boards, o, i);
+                let left = shy.at(&o.facts).map_or(1.0, |c| left(c, boards.on(o.street).place[i] as f64));
+                if o.did == Did::Fold { 1.0 - (1.0 - chance) * left } else { chance * left }
+            }
             Model::Wrong(_) | Model::Fitted(..) => {
                 let mut one: Vec<f64> = (0..HANDS).map(|k| if k == i { 1.0 } else { 0.0 }).collect();
                 self.weigh(boards, o, &mut one);
@@ -338,7 +366,7 @@ pub fn likely_before(model: &Model, seen: &[Seen]) -> f64 {
 #[derive(Clone, Copy, Default)]
 pub struct Memo([Option<Held>; 4]);
 
-/// What a hand is to a player on one street, and for a fitted model how good it is, from -1 to 1.
+/// What a hand is to a player on one street, and for a corrected model how good it is, from -1 to 1.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Held(What, f64);
 
@@ -360,7 +388,7 @@ impl Model {
     /// What `hand` is to this player on this board (none before the flop). Some guess its place from
     /// a few random hands of `dice`.
     pub(crate) fn hold(&self, hand: [Card; 2], board: &[Card], dice: &mut Dice) -> Held {
-        let Model::Fitted(model, _) = self else { return Held(self.what(hand, board, dice), f64::NAN) };
+        let (Model::Fitted(model, _) | Model::Shy(model, _)) = self else { return Held(self.what(hand, board, dice), f64::NAN) };
         let what = model.what(hand, board, dice);
         let starts = Starts::get();
         let place = if board.is_empty() { 1.0 - starts.place[starts.at(hand)] } else { beaten(hand, board, dice) };
@@ -382,7 +410,7 @@ impl Model {
             Model::Double(_) => What::Double(doubles::holding(hand, board, dice)),
             Model::Person(_) => What::Sort(people::sort(hand, board)),
             Model::Open(_) | Model::Wrong(_) => What::Open(hand),
-            Model::Fitted(..) => unreachable!("a fitted model of a fitted model"),
+            Model::Fitted(..) | Model::Shy(..) => unreachable!("a corrected model of a corrected model"),
         }
     }
 
@@ -405,6 +433,11 @@ impl Model {
             (Model::Wrong(w), What::Open(hand)) => w.act(s, *hand, dice),
             (Model::Open(book), What::Open(_)) => book.act(s, dice.next()),
             (Model::Fitted(model, fit), what) => model.act_corrected(s, &f, what, held.1, fit, dice),
+            (Model::Shy(model, shy), _) => {
+                let action = model.act_feeling(s, held, moods, dice);
+                let goes = |c: f64| dice.unit() >= left(c, (held.1 + 1.0) / 2.0);
+                if action != Action::Fold && shy.at(&f).is_some_and(goes) { Action::Fold } else { action }
+            }
             _ => unreachable!("a hand held by another kind of model"),
         }
     }
@@ -436,9 +469,14 @@ impl Model {
         }
     }
 
+    /// Without the correction for big bets, if it has one.
+    fn as_it_was(&self) -> &Model {
+        if let Model::Shy(model, _) = self { model } else { self }
+    }
+
     /// The move of a player of this model holding `hand`. `dice` is new at every decision.
     pub fn act(&self, s: &State, hand: [Card; 2], memo: &mut Memo, dice: &mut Dice) -> Action {
-        if let Model::Double(_) = self {
+        if let Model::Double(_) = self.as_it_was() {
             // The doubles look at their hand anew each time, as in the audit's program.
             let held = self.hold(hand, s.board(), dice);
             return self.act_holding(s, &held, dice);
@@ -449,7 +487,7 @@ impl Model {
 
     /// The audit's program seeded the invented players' dice in another way than the others'.
     pub(crate) fn dice(&self, seed: u64, seat: usize, turn: u64) -> Dice {
-        let (seed, turn) = match self {
+        let (seed, turn) = match self.as_it_was() {
             Model::Invented(_) => (seed ^ 0x61, turn),
             _ => (seed, turn + 1),
         };
