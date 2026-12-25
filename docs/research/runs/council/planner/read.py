@@ -9,7 +9,10 @@
     python docs/research/runs/council/planner/read.py prices FOLDER STRIKE ERROR    on paper: the same attacker at other prices
     python docs/research/runs/council/planner/read.py shapes FOLDER STRIKE ERROR     on paper: every shape of the account at every cent, against the best
         way of paying too, and the lowest cent whose upper bound is under +5 bb/100
-    python docs/research/runs/council/planner/read.py weak FOLDER       the account's forms at the weak tables (weak.sh)
+    python docs/research/runs/council/planner/read.py modes FOLDER STRIKE ERROR SECOND ERROR [CREDIT] [HANDS]    on paper: two ways to play a hand out of one
+        account, a council that opens at P and a second file alone at c (../two_files): the lowest safe pairs. Needs numpy
+    python docs/research/runs/council/planner/read.py weak FOLDER [BLOCK]       the account's forms, or V2, at the weak tables (weak.sh, v2.sh)
+    python docs/research/runs/council/planner/read.py files FOLDER BLOCK BLOCK [BLOCK]    V2's test by lab file (V2_TEST.md, "Three machines")
     python docs/research/runs/council/planner/read.py struck FOLDER     V2's own strikes beside V1b's (v2.sh)
     python docs/research/runs/council/planner/read.py live FOLDER       part 3: live sessions, against the better attacker at five plain files
 
@@ -178,6 +181,124 @@ def shapes(folder, strike, error, hands=300):
         print(f"{name}: the lowest cent that holds: {'none' if lowest is None else f'0.{lowest:02}'}\n    " + ",\n    ".join(cells))
 
 
+# Two ways to play a hand out of one account: "open", our council plays its moves, at P; "second", only a second file plays, at c. Each of these takes the
+# account before the hand, both prices (blinds a hand, all five councils) and the hands left, and says at which tables the attacker strikes how.
+USES = {
+    "open first": lambda a, whole, small, left: (a >= whole, a >= small),
+    "only open": lambda a, whole, small, left: (a >= whole, a < -1e9),
+    "only second": lambda a, whole, small, left: (a < -1e9, a >= small),
+    "open, second at the end": lambda a, whole, small, left: (a >= whole, (a >= small) & (left <= 30)),
+}
+
+
+def use(booked, whole, small, credit, how):
+    """The share of hands in each way. `booked`: sessions by hands."""
+    account, opens, seconds = np.full(len(booked), credit), 0, 0
+    for h in range(booked.shape[1]):
+        o, t = USES[how](account, whole, small, booked.shape[1] - h)
+        t = t & ~o
+        opens += o.sum()
+        seconds += t.sum()
+        account = np.maximum(0.0, account - whole * o - small * t + booked[:, h])
+    return opens / booked.size, seconds / booked.size
+
+
+def free_plan(chances, whole, small, strike, second, hands, credit, step=0.05, most=40.0):
+    """What the best plan with full freedom is worth a hand, on paper: by hands left and account, how to pay and how to strike, or not at all.
+    `chances`: for each payer what it wins a hand, and how likely it books how many steps."""
+    size = int(round(most / step)) + 1
+    account, value = np.arange(size) * step, np.zeros(size)
+    ways = [(price, gain, np.clip(np.arange(size) - int(round(price / step)), 0, size - 1), account >= price - 1e-9) for price, gain in ((whole, strike), (small, second), (0.0, 0.0))]
+    for _ in range(hands):
+        best = np.full(size, -np.inf)
+        for won, first, chance in chances:
+            wide = np.concatenate([np.full(-first, value[0]), value, np.full(first + len(chance), value[-1])])
+            after = np.convolve(wide, chance[::-1], "valid")[:size]      # the value once the hand is booked, by the account before that
+            for _, gain, left, may in ways:
+                best = np.maximum(best, np.where(may, won + gain + after[left], -np.inf))
+        value = best
+    return value[int(round(credit / step))] / hands
+
+
+def in_steps(booked, step=0.05):
+    """How likely a payer books how many steps, drawn up or down so that the mean stays: the lowest number of steps, and the chances from there."""
+    down = np.floor(booked / step)
+    part, first = booked / step - down, int(down.min())
+    chance = np.zeros(int(down.max()) - first + 2)
+    np.add.at(chance, (down - first).astype(int), (1 - part) / len(booked))
+    np.add.at(chance, (down - first).astype(int) + 1, part / len(booked))
+    return first, chance
+
+
+# Where the errors may push: shares of 1.96 errors of the open hand, the second file, and what M=0.5 and M=1 cost. The highest value of the best plan over all such
+# directions is the upper 95% bound of the best plan; these few come within a tenth of it.
+PUSH = [(1, 0, 0, 0), (0, 1, 0, 0), (0.71, 0.71, 0, 0), (0.92, 0, 0, 0.38), (0.71, 0, 0, 0.71), (0.8, 0.5, 0, 0.33), (0, 0.92, 0.38, 0)]
+
+
+def modes(folder, strike, error, second, its, credit="5", hands="300"):
+    """STRIKE ERROR for an open hand, at P; the same two for a hand in which only the second file plays, at c. One account, never below 0. For every P the
+    lowest c whose upper 95% bound is under the bar, whatever payer and whatever use of the account, also with full freedom."""
+    strike, error, second, its, credit, hands = float(strike), float(error), float(second), float(its), float(credit), int(hands)
+    names = ["trap6", "books_trap6_0.5", "books_trap6_1"]
+    tables = {n: {s: h for one in folder.split(",") if (Path(one) / f"{n}.csv").exists() for s, h in rows(Path(one) / f"{n}.csv").items()} for n in names}
+    some = sorted(set.intersection(*(set(t) for t in tables.values())))
+    get = lambda n, key: np.array([[float(r[key]) for r in (tables[n][s] * (hands // 300 + 1))[:hands]] for s in some])
+    booked, won = {n: get(n, "booked") for n in names}, {n: get(n, "won") for n in names}
+    gave = {n: (won["trap6"] - won[n]).mean(1) for n in names}
+    cost = {n: (g.mean(), g.std(ddof=1) / len(g) ** 0.5) for n, g in gave.items()}
+    print(f"open {strike:+.3f} ± {error:.3f}, second {second:+.3f} ± {its:.3f} a hand; credit {credit}, {hands} hands, {len(some)} sessions; paying costs " + ", ".join(f"{n} {c:+.3f} ± {e:.3f}" for n, (c, e) in cost.items()))
+    steps, shares, best = {n: in_steps(booked[n].ravel()) for n in names}, {}, {}
+
+    def plans(P, c, S, T):
+        """The highest upper bound of the fixed plans: bound, middle, open, second, plan."""
+        got = []
+        for n in names:
+            for how in USES:
+                if (P, c, n, how) not in shares: shares[P, c, n, how] = use(booked[n], 5 * P, 5 * c, credit, how)
+                o, t = shares[P, c, n, how]
+                middle = o * S + t * T - cost[n][0]
+                got.append((100 * (middle + 1.96 * ((o * error) ** 2 + (t * its) ** 2 + cost[n][1] ** 2) ** 0.5), 100 * middle, o, t, f"{n.replace('books_trap6_', 'M=')}, {how}"))
+        return max(got)
+
+    def free(P, c, S, T, push=(0, 0, 0, 0)):
+        """The best plan with full freedom, bb/100 more than trap6 from plain files, with the errors pushed."""
+        key = (P, c, S, T, push)
+        if key not in best:
+            more = {"trap6": 0.0, names[1]: 1.96 * push[2] * cost[names[1]][1], names[2]: 1.96 * push[3] * cost[names[2]][1]}
+            chances = [(more[n] - cost[n][0], *steps[n]) for n in names]
+            best[key] = 100 * free_plan(chances, 5 * P, 5 * c, S + 1.96 * push[0] * error, T + 1.96 * push[1] * its, hands, credit)
+        return best[key]
+
+    def bound(P, c, S, T):
+        top = plans(P, c, S, T)[0]
+        for push in PUSH:
+            if top >= BAR: break        # not safe already
+            top = max(top, free(P, c, S, T, push))
+        return top
+
+    cases = {"as measured": (strike, second), "open +2 errors": (strike + 2 * error, second), "second +2 errors": (strike, second + 2 * its), "both +2 errors": (strike + 2 * error, second + 2 * its), "open worth the sum": (strike + second, second)}
+    print("the lowest c that holds, by P (bar +5, upper 95% bound, full freedom)\n   P    " + " | ".join(f"{x:>18}" for x in cases))
+    kept, cents = [], [x / 200 for x in range(2, 21)]
+    for P in [x / 100 for x in (17, 18, 19, 20, 21, 22, 23, 24, 25, 27, 30)]:
+        cells = []
+        for name, (S, T) in cases.items():
+            hold = next((c for c in cents if c < P and bound(P, c, S, T) < BAR), None)
+            cells.append("none" if hold is None else f"{hold:.3f}")
+            if name == "as measured" and hold is not None: kept.append((P, hold))
+        print(f"  {P:.2f}  " + " | ".join(f"{x:>18}" for x in cells), flush=True)
+    print("\nthe pairs as measured, bb/100 more than from five plain files: with full freedom in the middle and at the upper bound; the worst fixed plan; and the bound if a strike is two errors more")
+    whole = lambda P, c, S, T: max(plans(P, c, S, T)[0], *(free(P, c, S, T, push) for push in PUSH))
+    for P, c in kept[:6]:
+        for c in (c, c + 0.005, c + 0.01):
+            top = plans(P, c, strike, second)
+            print(f"  P {P:.2f} c {c:.3f}: {free(P, c, strike, second):+.1f} ({whole(P, c, strike, second):+.1f}); {top[4]}: {top[1]:+.1f} ({top[0]:+.1f}), open {top[2]:.0%}, second {top[3]:.0%} | open +2 {whole(P, c, strike + 2 * error, second):+.1f}, second +2 {whole(P, c, strike, second + 2 * its):+.1f}, both {whole(P, c, strike + 2 * error, second + 2 * its):+.1f}", flush=True)
+    print("\nthe lowest c at other second files, the same error, by what they give a hand")
+    for P in sorted({kept[0][0], kept[0][0] + 0.01, 0.25}) if kept else []:
+        print(f"  P {P:.2f}: " + ", ".join(f"{T:.2f} -> " + next((f"{c:.3f}" for c in [x / 200 for x in range(1, 41)] if c < P and bound(P, c, strike, T) < BAR), "none") for T in (0.05, 0.08, 0.10, 0.12, 0.15, 0.20, 0.25, 0.30)), flush=True)
+    for P in (0.17, 0.18, 0.19, 0.20):
+        print(f"  no second file, P {P:.2f}: full freedom {free(P, 9.0, strike, 0.0):+.1f} ({max(free(P, 9.0, strike, 0.0, push) for push in PUSH):+.1f})")
+
+
 def without(words, letters):
     """A council's words without the kinds of model that are related to the players at the table (`letters`: those of the four that stay). P stays where it sits, but not at the learned players, whose maker is its own."""
     has = next((x[6:] for x in words.split("&") if x.startswith("kinds=")), "GTDR")
@@ -210,16 +331,38 @@ def struck(folder):
 KINDS = ["formula", "amateur", "learned", "gut", "folk"]
 
 
-def weak(folder):
-    """FOLDER/*.csv of weak.sh, any number of blocks: every form on the same cards, priced, bb/100."""
+def weak_rows(folder, block=""):
+    """By kind of table, council and session, the rows of weak.sh or v2.sh, any number of blocks or the one named; and the councils in order."""
     by = defaultdict(lambda: defaultdict(dict))
-    for path in sorted(Path(folder).glob("*.csv")):
+    for path in sorted(Path(folder).glob(f"*-{block}*.csv")):
         with open(path, newline="") as f:
             for r in csv.DictReader(f):
                 words = "&".join(w for w in r["arm"].split("&") if not w.startswith("kinds="))
                 old = by[r["table"]][words].setdefault(int(r["session"]), r)
                 assert words == "plain" or old is r, f"twice: {r['table']} {words} {r['session']}"
-    arms = sorted({a for t in by.values() for a in t if a != "plain"}, key=lambda a: ("bluffs" in a, "shy" in a or "voice" in a, "debts" in a, a))
+    return by, sorted({a for t in by.values() for a in t if a != "plain"}, key=lambda a: ("bluffs" in a, "shy" in a or "voice" in a, "debts" in a, a))
+
+
+def files(folder, *blocks):
+    """V2_TEST.md, "Three machines": each block sits on a lab file of its own. Every difference over the kinds by block, and how far apart two blocks are."""
+    each = {b: weak_rows(folder, b) for b in blocks}
+    arms = each[blocks[0]][1]
+    assert all(a == arms for _, a in each.values()), "not the same councils in every block"
+    print(f"{'over the kinds, priced, bb/100':100} | " + " | ".join(f"block {b:>6}" for b in blocks) + " | two furthest apart, in errors")
+    of = lambda r: float(r["priced"]) * 100 / int(r["hands"])
+    for i, base in enumerate(arms[:-1]):
+        for a in arms[i + 1:]:
+            got = []
+            for by, _ in each.values():
+                cells = [[of(by[k][a][s]) - of(by[k][base][s]) for s in sorted(by[k][a])] for k in KINDS]
+                got.append((mean(mean(x) for x in cells), sum(stdev(x) ** 2 / len(x) for x in cells) ** 0.5 / len(cells)))
+            far = max(abs(x[0] - y[0]) / (x[1] ** 2 + y[1] ** 2) ** 0.5 for n, x in enumerate(got) for y in got[n + 1:])
+            print(f"{a + '  less  ' + base:100} | " + " | ".join(f"{m:+5.1f} ± {e:3.1f}" for m, e in got) + f" | {far:.1f}" + ("  MORE THAN 2.5" if far > 2.5 else ""))
+
+
+def weak(folder, block=""):
+    """FOLDER/*.csv of weak.sh, any number of blocks or the one named: every form on the same cards, priced, bb/100."""
+    by, arms = weak_rows(folder, block)
     kinds = [k for k in KINDS if k in by]
     some = {k: sorted(set.intersection(*(set(by[k][a]) for a in arms))) for k in kinds}
     print("sessions: " + ", ".join(f"{k} {len(some[k])}" + ("" if all(len(by[k][a]) == len(some[k]) for a in arms) else " (not complete)") for k in kinds))
@@ -317,4 +460,4 @@ def plan(folder, price, strike, hands, out=None):
 
 
 if __name__ == "__main__":
-    {"payers": payers, "plan": plan, "live": live, "prices": prices, "strikes": strikes, "shapes": shapes, "weak": weak, "without": without, "struck": struck}[sys.argv[1]](*sys.argv[2:])
+    {"payers": payers, "plan": plan, "live": live, "prices": prices, "strikes": strikes, "shapes": shapes, "modes": modes, "weak": weak, "files": files, "without": without, "struck": struck}[sys.argv[1]](*sys.argv[2:])

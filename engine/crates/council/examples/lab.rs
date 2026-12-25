@@ -41,7 +41,9 @@ const CHANGES: u64 = 150;
 
 fn options(text: &str) -> Options {
     let name = format!("file?{text}");
-    Named::parse(&name).unwrap_or_else(|e| panic!("{text}: {e}")).options
+    let named = Named::parse(&name).unwrap_or_else(|e| panic!("{text}: {e}"));
+    assert!(named.second.is_none(), "{text}: a second file is priced by `room` only");
+    named.options
 }
 
 /// The council of an arm: its options, and the words of a trial if there are any ([`Trial`]).

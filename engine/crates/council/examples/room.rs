@@ -11,6 +11,8 @@
 //!
 //! - **A council**, by the options of its name, and with `agree=off`, `margin=X`, `deals=X`, `pool=on`, `within=X`, `between=X`, `keep=X`, `pull=X:X:X`
 //!   weighed in another way (`council::agent::Trial`).
+//!   With `second=FILE2&second-pays=X` a second file plays some of its hands (`council::second`). Its moves are then the ones that the council's are priced against.
+//! - **`file=PATH`**: that file alone in every hand, on the same card groups as `--file`. Its chips count, and nothing of it is priced.
 //! - **Somebody who sees more than anybody at a table can** (`see=`). `see=truth` knows the strategies of the very five who sit
 //!   there, never their cards. `see=maker` has 200 others from the same maker and finds out who fits, as the council does.
 //!   Hands are read, moves are played out and one is chosen as in the council, by `margin=`, `deals=` and `hedge=`. **These are
@@ -30,6 +32,9 @@
 //!
 //! `--table folk --tables 1317844 --seed 1317844` are the very tables and cards of `folk play --seed 1317844`, where B0 and others have played. The same
 //! goes for 1317850.
+//!
+//! `--table files --five 'NAME;NAME;...'` seats strategy files, the same five in every session (fewer names go round). A name is `FILE?tables=DIR&map=1`,
+//! or `council:FILE?...` for a live council. Those remember, so no change can be priced beside them: `--price 0` leaves all prices out.
 //!
 //! `--out` gets a row for each session and arm, `--moves` one for each move that isn't the file's. `--diary` gets the same moves of every arm that has the
 //! word `diary=X`, with what the council believed when it chose, what it says asked anew on X times the deals, and what the price is made of.
@@ -51,6 +56,7 @@ use council::dice::Dice;
 use council::fixed::{judge_by, spot, turned, Asked, Candidate, Clock, Followed, Others, Weighing};
 use council::models::{Kind, Model, OpenBook};
 use council::people::{self, Moods, Person, Source};
+use council::second;
 use council::spot::{Did, SEATS};
 use council::File;
 use exam::open_book::{hands, Open};
@@ -115,12 +121,14 @@ struct Tables {
     /// Players with moods: the blind kind, or the folk.
     gut: bool,
     folk: bool,
+    /// Strategy files, for `--table files`; empty otherwise.
+    files: &'static [Agent],
     seed: u64,
 }
 
 impl Tables {
     fn open(&self, session: u64) -> Vec<Open> {
-        assert!(!self.gut, "nobody looks into the blind kind");
+        assert!(!self.gut && self.files.is_empty(), "nobody looks into the blind kind, or into files");
         match self.kind {
             Some(kind) => Open::table(kind, self.seed, session).expect("a tuning seed"),
             None => Open::loose_table(self.seed, session).expect("a tuning seed"),
@@ -141,6 +149,9 @@ impl Tables {
     }
 
     fn agents(&self, session: u64) -> Vec<Agent> {
+        if !self.files.is_empty() {
+            return self.files.iter().cycle().take(5).cloned().collect();
+        }
         if let Some(maker) = self.own {
             return own::agents(maker, self.seed, session);
         }
@@ -364,8 +375,29 @@ impl Player for SeerSeated {
     }
 }
 
-/// An arm by its words: a seer, or a council with its options.
-fn arm(words: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed: u64) -> Agent {
+/// A file that plays alone, as a council that asks nobody.
+fn alone(file: Arc<dyn File>) -> Council {
+    Council::new(file, Named::parse("f?kinds=none&notes=off&gate=off").expect("options").options)
+}
+
+/// Another file on the same card groups and read in the same way as `name`.
+fn beside(name: &str, path: &str) -> Arc<dyn File> {
+    open(&name.split_once('?').map_or(path.to_string(), |(_, options)| format!("{path}?{options}")))
+}
+
+/// Somebody for `--five`.
+fn opponent(name: &str) -> Agent {
+    match name.strip_prefix("council:") {
+        Some(rest) => agent(name, Arc::new(Named::open_on_trial(rest).unwrap_or_else(|e| panic!("{name}: {e}")))),
+        None => agent(name, Arc::new(alone(open(name)))),
+    }
+}
+
+/// An arm by its words: a seer, or a council with its options, and beside it the file that plays some of its hands, alone. `name`: our file's.
+fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed: u64) -> (Agent, Option<Council>) {
+    if let Some(path) = words.strip_prefix("file=") {
+        return (agent(words, Arc::new(alone(beside(name, path)))), None);
+    }
     let (trial, rest) = Trial::split(words).unwrap_or_else(|e| panic!("{e}"));
     let see = rest.split('&').find_map(|x| x.strip_prefix("see="));
     let word = |key: &str| rest.split('&').find_map(|x| x.strip_prefix(key));
@@ -375,7 +407,9 @@ fn arm(words: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed: u64) -> Ag
     let options = |text: &str| {
         let ours = |x: &str| x.starts_with("wrong=") || x.starts_with("kinds=") && x != "kinds=none";
         let (kinds, words): (Vec<&str>, Vec<&str>) = text.split('&').partition(|x| ours(x));
-        let mut options = Named::parse(&format!("file?{}", words.join("&"))).unwrap_or_else(|e| panic!("{text}: {e}")).options;
+        let words = format!("file?{}", words.join("&"));
+        let named = Named::parse(&words).unwrap_or_else(|e| panic!("{text}: {e}"));
+        let (second, mut options) = (named.second.map(|(path, pays)| (beside(name, path.to_str().expect("a path")), pays)), named.options);
         for x in kinds {
             match x.split_once('=') {
                 Some(("wrong", folder)) => options.wrong = Some(folder.into()),
@@ -384,12 +418,14 @@ fn arm(words: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed: u64) -> Ag
             }
         }
         assert_eq!(options.kinds.contains(&Kind::Wrong), options.wrong.is_some(), "{text}: kind W and wrong=DIR go together");
-        options
+        (options, second)
     };
-    let Options { hedge, .. } = options(&rest.join("&"));
+    let (ours, second) = options(&rest.join("&"));
+    let Options { hedge, .. } = ours;
     let Some(see) = see else {
-        let council = Council::with_people(Arc::clone(file), options(&rest.join("&")), people.as_ref()).on_trial(trial);
-        return agent(words, Arc::new(council));
+        let council = Council::with_people(Arc::clone(file), ours, people.as_ref()).on_trial(trial);
+        let Some((second, pays)) = second else { return (agent(words, Arc::new(council)), None) };
+        return (agent(words, Arc::new(council.with_second(Arc::clone(&second), pays))), Some(alone(second)));
     };
     let crowd = match see {
         "truth" => vec![],
@@ -397,12 +433,13 @@ fn arm(words: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed: u64) -> Ag
         _ => panic!("see=truth or see=maker"),
     };
     let weighing = Weighing { agree: true, margin: trial.margin, hedge, keep: 0.0, deals: trial.deals, allowed: trial.allowed };
-    let plain = Arc::new(Council::new(Arc::clone(file), options("kinds=none&notes=off&gate=off")));
+    let plain = Arc::new(alone(Arc::clone(file)));
     let seer = Arc::new(Seer { plain, tables, crowd: Arc::new(crowd), weighing });
-    Agent::new(words, move || {
+    let agent = Agent::new(words, move || {
         let seer = Arc::clone(&seer);
         Box::new(SeerSeated { seer, five: vec![], notes: HashMap::new(), pasts: HashMap::new(), followed: Followed::default(), probs: ActionProbs::new() })
-    })
+    });
+    (agent, None)
 }
 
 /// Counts the time an arm thinks, and its moves.
@@ -494,6 +531,13 @@ struct Count {
     played: [f64; 3],
     moves: u64,
     changed: u64,
+    /// Of a council with notes: hands that the second file played, hands in which it could change moves, accounts charged the council's price and the
+    /// second file's, hands charged for the second file in which it stayed out, and what the others' accounts booked, in big blinds.
+    second: u64,
+    open: u64,
+    charged: [u64; 2],
+    idle: u64,
+    booked: f64,
 }
 
 /// F, X, C, or R with the chips it raises to.
@@ -524,17 +568,23 @@ fn main() {
     assert!((1_317_721..=1_317_780).contains(&seed) || own::seed(seed) || council::is_ours(seed) || as_folk, "--seed: one of the council's");
     let own = own::maker(&table);
     let folk = table == "folk";
-    let tuning = if folk { folk::Range::Tuning.seeds().contains(&weak) } else if own.is_some() { own::seed(weak) } else { (1_316_601..=1_316_700).contains(&weak) };
+    let five: Vec<Agent> = get("five", "").split(';').filter(|x| !x.is_empty()).map(opponent).collect();
+    assert_eq!(table == "files", !five.is_empty(), "--table files and --five go together");
+    let tuning = if table == "files" { true } else if folk { folk::Range::Tuning.seeds().contains(&weak) } else if own.is_some() { own::seed(weak) } else { (1_316_601..=1_316_700).contains(&weak) };
     assert!(tuning, "--tables: a tuning seed, or for our own players one of ours");
     let kind = |name: &str| exam::Kind::named(name).unwrap_or_else(|| panic!("--table: no kind {name}"));
     let gut = table == "gut";
-    let tables = Tables { kind: (table != "loose" && !gut && !folk && own.is_none()).then(|| kind(&table)), own, gut, folk, seed: weak };
+    let tables = Tables { kind: (table != "loose" && !gut && !folk && own.is_none() && five.is_empty()).then(|| kind(&table)), own, gut, folk, files: Vec::leak(five), seed: weak };
     let moody = gut || folk;
     let names: Vec<String> = get("arms", "").split(',').filter(|x| !x.is_empty()).map(String::from).collect();
     let clocks: Vec<Arc<Clocked>> = (0..=names.len()).map(|_| Arc::default()).collect();
-    let judge = Arc::new(Council::new(Arc::clone(&file), Named::parse("f?kinds=none&notes=off&gate=off").expect("options").options));
-    let arms: Vec<Agent> = std::iter::once(agent("plain", Arc::clone(&judge)))
-        .chain(names.iter().map(|x| arm(x, &file, tables, 1_317_723)))
+    let judge = Arc::new(alone(Arc::clone(&file)));
+    let (agents, seconds): (Vec<Agent>, Vec<Option<Council>>) =
+        std::iter::once((agent("plain", Arc::clone(&judge)), None)).chain(names.iter().map(|x| arm(x, &name, &file, tables, 1_317_723))).unzip();
+    // Another file's moves aren't changes of ours.
+    let other: Vec<bool> = std::iter::once(false).chain(names.iter().map(|x| x.starts_with("file="))).collect();
+    let arms: Vec<Agent> = agents
+        .into_iter()
         .zip(&clocks)
         .map(|(a, clock)| {
             let clock = Arc::clone(clock);
@@ -562,6 +612,12 @@ fn main() {
         let part = PARTS.iter().rposition(|&from| x.number >= from).expect("a part");
         let mut count = Count::default();
         count.played[part] = x.won;
+        let played = second::take(0).unwrap_or_default();
+        (count.second, count.open) = (played.second as u64, played.open as u64);
+        (count.charged, count.booked) = (played.charged.map(u64::from), played.booked);
+        count.idle = (played.charged[1] > 0 && !played.second) as u64;
+        // Whose moves were the home moves of this hand.
+        let judge = if played.second { seconds[x.arm].as_ref().expect("a second file") } else { &judge };
         let mut others: Vec<Box<dyn Player>> = vec![];
         let mut probs = ActionProbs::new();
         let mut lines = vec![];
@@ -573,17 +629,21 @@ fn main() {
         for (k, m) in x.hand.state.history().iter().enumerate() {
             if m.seat as usize == us {
                 count.moves += 1;
+                if other[x.arm] {
+                    at.apply(m.action).expect("a legal move");
+                    continue;
+                }
                 let home = judge.home(&View::new(&at, us, x.seeds[us]), &at, &mut probs);
                 if home != m.action {
                     count.changed += 1;
-                    if x.arm > 0 {
+                    if x.arm > 0 && pricing > 0 {
                         if others.is_empty() && !moody {
                             others = tables.agents(x.session).iter().map(Agent::player).collect();
                         }
                         // The same dice for every arm that comes here.
                         let seed = mix(mix(x.seeds[us], 60), k as u64);
                         let mut rest = if moody { Rest::Moody(&moods) } else { Rest::Same(&mut others) };
-                        let priced = price(&at, [m.action, home], seed, pricing, &judge, &mut rest, x.ids);
+                        let priced = price(&at, [m.action, home], seed, pricing, judge, &mut rest, x.ids);
                         let chips = (priced.chips[0] - priced.chips[1]) as f64 / pricing as f64;
                         count.priced[part] += chips;
                         let hand = Starts::get().at(at.hole_cards(us));
@@ -638,6 +698,11 @@ fn main() {
         }
         all.moves += count.moves;
         all.changed += count.changed;
+        all.second += count.second;
+        all.open += count.open;
+        all.charged = std::array::from_fn(|k| all.charged[k] + count.charged[k]);
+        all.idle += count.idle;
+        all.booked += count.booked;
     };
     let from = Instant::now();
     assert!(!gut || names.iter().all(|x| !x.contains("see=")), "nobody looks into the blind kind");
@@ -646,7 +711,7 @@ fn main() {
     let counts = counts.into_inner().expect("no thread has died");
     let all: Vec<&str> = std::iter::once("plain").chain(names.iter().map(String::as_str)).collect();
     if let Some(path) = args.get("out") {
-        let mut text = String::from("table,tables,seed,session,hands,arm,played,priced,played_1,played_2,played_3,priced_1,priced_2,priced_3,moves,changed,illegal\n");
+        let mut text = String::from("table,tables,seed,session,hands,arm,played,priced,played_1,played_2,played_3,priced_1,priced_2,priced_3,moves,changed,illegal,second,open,charged_p,charged_c,idle,booked\n");
         for row in &rows {
             for (arm, name) in all.iter().enumerate() {
                 let c = counts[&(row.session, arm)];
@@ -654,8 +719,9 @@ fn main() {
                 let parts: Vec<String> = c.played.iter().chain(&c.priced).map(|x| format!("{:.3}", x / bb)).collect();
                 let sum = |x: &[f64]| x.iter().sum::<f64>() / bb;
                 text += &format!(
-                    "{table},{weak},{seed},{},{},{name},{:.3},{:.3},{},{},{},{}\n",
-                    row.session, config.hands, sum(&c.played), sum(&c.priced), parts.join(","), c.moves, c.changed, row.illegal[arm]
+                    "{table},{weak},{seed},{},{},{name},{:.3},{:.3},{},{},{},{},{},{},{},{},{},{:.4}\n",
+                    row.session, config.hands, sum(&c.played), sum(&c.priced), parts.join(","), c.moves, c.changed, row.illegal[arm],
+                    c.second, c.open, c.charged[0], c.charged[1], c.idle, c.booked
                 );
             }
         }
@@ -691,8 +757,10 @@ fn main() {
         let priced = of(&|r| counts[&(r.session, arm)].priced.iter().sum::<f64>() * scale);
         let sum = |f: &dyn Fn(&Count) -> u64| rows.iter().map(|r| f(&counts[&(r.session, arm)])).sum::<u64>() as f64;
         let ms = clocks[arm].nanos.load(Ordering::Relaxed) as f64 / 1e6 / clocks[arm].moves.load(Ordering::Relaxed) as f64;
+        let hands = rows.len() as f64 * config.hands as f64;
+        let modes = if seconds[arm].is_some() { format!("  second file {:4.1}% of the hands, open {:4.1}%", 100.0 * sum(&|c| c.second) / hands, 100.0 * sum(&|c| c.open) / hands) } else { String::new() };
         println!(
-            "{name:75} played {:+7.2} ± {:5.2}  priced {:+7.2} ± {:5.2}  changed {:5.2}%  {ms:7.3} ms a move",
+            "{name:75} played {:+7.2} ± {:5.2}  priced {:+7.2} ± {:5.2}  changed {:5.2}%  {ms:7.3} ms a move{modes}",
             played.0, played.1, priced.0, priced.1, 100.0 * sum(&|c| c.changed) / sum(&|c| c.moves)
         );
     }

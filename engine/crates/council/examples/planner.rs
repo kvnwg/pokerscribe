@@ -145,7 +145,8 @@ impl Live {
             let Some(notes) = councils.get(&me) else { return false };
             // a seat doesn't count for a price, so everybody sits on the chair with their number
             let known: Known = std::array::from_fn(|id| notes.get(&(id as u32)));
-            self.council.open_against(6, me as usize, &known)[0].is_some()
+            // Open for changes, or the second file may play against it.
+            self.council.open_against(6, me as usize, &known)[0].is_some() || self.council.second_against(6, me as usize, &known)[0].is_some()
         };
         let open: [bool; 5] = std::array::from_fn(|k| is_open(k as u32 + 1));
         let accounts: Vec<f64> = councils.values().map(|x| x[&0].paid()).collect();
@@ -395,7 +396,10 @@ fn main() {
                             text.lines().map(|x| x.split_whitespace().map(|x| x.parse().expect("numbers")).collect()).collect()
                         }
                     };
-                    let options = Named::parse(&name_of(&council_words)).expect("opened before").options.clone();
+                    let words = name_of(&council_words);
+                    let named = Named::parse(&words).expect("opened before");
+                    let second = named.second.map(|x| x.1);
+                    let options = named.options.clone();
                     let live = who.starts_with("plans:").then(|| Live {
                         council: Arc::clone(councils.as_ref().expect("plans: --council")),
                         told: Arc::clone(&told),
@@ -403,7 +407,7 @@ fn main() {
                         plan: Arc::new(plan.clone()),
                         hands: config.hands as u64,
                         credit: options.credit,
-                        price: options.pays.expect("plans: a council with pays=") * if options.shared { 5.0 } else { 1.0 },
+                        price: options.pays.into_iter().chain(second).reduce(f64::min).expect("plans: a council with pays= or a second file") * if options.shared { 5.0 } else { 1.0 },
                         limps: false,
                         session: 0,
                         number: 0,
