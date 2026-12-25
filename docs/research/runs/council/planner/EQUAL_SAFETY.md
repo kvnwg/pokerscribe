@@ -82,8 +82,18 @@ At `gut` nobody knows what a practised file brings. Without it, T would be 3 beh
 
 ## The other question: do our copies lose sight of each other?
 
-**No.** Two of ours sat with four weak players for 300 hands, the second file a real practised one (0.1 of the seats, trained here, 20 card groups, `c` 0.001 so that it plays whenever the gate allows). At formula and at learned, 40 sessions each, neither was surely unlike us to the other at the end in any of the 160 looks. The nearest came to a log-odds of -16; the gate opens at +2.9.
-So this danger is gone at 0.1. The rule "one of us if either file explains him" isn't needed for it. The same with a 0.2 file is running. What the rule costs at the weak tables I can say when its code is there.
+**With a 0.1 file no, with a 0.2 file now and then** (20:47 UTC; the first version of this page said no without the second half). Two of ours sat with four weak players for 300 hands, the second file a real practised one, trained here, 20 card groups. 40 sessions a line, so 80 ends: each of the two about the other. The gate opens at a log-odds of +2.9.
+
+| Weak seats in the practice, `c` | Table | FILE2 plays | Surely unlike us, share of all looks | At the end, of 80 | Highest log-odds |
+| --- | --- | --- | --- | --- | --- |
+| 0.1, 0.001 | formula | 9.1% | 0.03% | 0 | -20 at the end |
+| 0.1, 0.001 | learned | 8.1% | 0 | 0 | -16 |
+| 0.1, 0.05 | formula | 6.2% | 0.03% | 0 | -16 |
+| 0.1, 0.05 | learned | 5.5% | 0 | 0 | -16 |
+| **0.2, 0.001** | formula | 10.8% | **1.8%** | **2** | **+26** |
+
+- With `c` 0.001 FILE2 plays whenever the gate allows it. The real prices are higher, so it plays less, and the last line should be the worst case. The runs with 0.2 at `c` 0.05 are still going.
+- **So for a 0.2 file (td20, gr20) I would keep the rule "one of us if either file explains him".** Once two of ours are wrong about each other, they are sure of it (+26), and nothing brings them back. What the rule costs at the weak tables I can say when its code is there.
 
 ## How to repeat it
 

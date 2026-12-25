@@ -60,7 +60,7 @@ But whoever plays FILE2 makes moves the strong file hardly ever makes: a10 limps
 | once in 10 | 0.1% | 0% |
 | once in 5 | 12.3% | 13% |
 
-A copy of ours that plays FILE2 in a fifth to a half of the hands limps in about 3 to 7 hands of 100 more than the others. That lies on the safe side of the first two lines. **With a real practised file (0.1 of the seats) two of ours never lose each other:** 0 of 160 looks after 300 hands (`EQUAL_SAFETY.md`). The sum below shows what would happen if they did.
+A copy of ours that plays FILE2 in a fifth to a half of the hands limps in about 3 to 7 hands of 100 more than the others. That lies on the safe side of the first two lines. **With a real practised file (0.1 of the seats) two of ours never lose each other:** 0 of 320 looks after 300 hands. **With 0.2 it happened, 2 of 80** (`EQUAL_SAFETY.md`, last part). The sum below shows what would happen if they did.
 
 **The sum,** for an attacker who is booked like `trap6`, finds the gate always open and wins 0.137 a hand of FILE2, as on paper (600 sessions):
 
