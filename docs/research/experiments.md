@@ -12384,6 +12384,7 @@ The four kinds of model in our council aren't the right people, and weighing the
 
 - **The average with its safe price (0.24) minus today's safer council, on B: +3.4 ± 2.2** (1.6 errors). On a lab file it was +7.4 ± 2.3 at the same tables.
 - B alone +20.3 ± 2.7, with today's council +37.1 ± 2.7, with the new one +40.5 ± 2.9. At the price of 0.06, which isn't safe, +50.8 ± 3.0. B0 won +45.3 ± 3.0 there.
+- **Tables 600 to 999 on their own, later the same day: +8.4 ± 3.0;** all 1,000: +5.4 ± 1.8. The answer fixed beforehand stays the 600's. Over all 1,000 B0 is 6.2 ± 2.6 ahead of the average at 0.24 on B, 11.6 ± 2.5 ahead of today's council there.
 - Whether 0.24 is safe on B was not asked.
 
 ## The council without extra bluffs against single real people: 12.1 more than today's at its safe price (25 Dec 2026, $0)
