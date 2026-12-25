@@ -22,7 +22,7 @@ More than the plain file at the same seat, priced, bb/100, 80 sessions of 300 ha
 3. **The choice is a close one.** V2 is 2.1 ± 1.1 ahead of "as it is" at 0.20, and that comes from `gut`. Over the other four kinds all four forms are the same: +15.4, +15.2, +14.9 and +14.4, each ± 1.5 to 1.7. As the best of four its figure is a little too good.
 4. **Debts don't help.** They were my idea, and the lower price doesn't make up for the hands they keep shut: 4.0 ± 1.3 behind the smaller credit.
 5. **The safety costs nothing we can see:** V2 is +0.3 ± 1.3 beside V1b at 0.15, whose bound is above our bar.
-6. **Today's council isn't as safe as V2.** Its bound is +10.9 at 0.06, where the bar is +5, and it would need a price of 0.12. So this comparison is kind to it. What it wins at 0.12 is played on the same cards afterwards and decides nothing.
+6. **Today's council isn't as safe as V2.** Its bound is +10.9 at 0.06, where the bar is +5, and it would need a price of 0.12. So this comparison is kind to it. **At 0.12, on the same cards (this machine's 8 of the 10 blocks, 18:48 UTC, decides nothing), it wins +15.3 ± 1.3 and V2 is 11.8 ± 2.3 ahead of it,** at the exam's three kinds 3.7 ± 2.3. So the safe price costs today's council 3.6 ± 0.7, everywhere about the same.
 
 Points 1, 2 and 6 were looked at after the reading. By lab file nothing is out of line (`reading-weak-files.txt`: at most 1.9 errors between the blocks). Block 0 of `folk` and `formula` is the helper's, on its own lab file, everything else this machine's.
 

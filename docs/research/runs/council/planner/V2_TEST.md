@@ -22,6 +22,9 @@ V2 is `salt=1&home=seat&pays=0.19&credit=5&agree=off&bluffs=agree`. 120 sessions
 
 **Live, 18:35 UTC, 40 sessions:** the attacker who plans a session won 5.2 ± 3.9 bb/100 *less* from five live V2 than `trap6` from five plain files on the same cards (upper 95% bound +2.5; `reading-live-v2.txt`). The councils were open to it in 5.0% of the hands, as on paper. It decides nothing, but nothing in it speaks against the price.
 
+**Found afterwards, 19:06 UTC, against my own price: 0.19 is on the edge.** The paper sum took for granted that an attacker is booked the same in open and in shut hands. In these live sessions the open ones booked 0.095 ± 0.037 blinds a hand more, in the strikes with frozen notes 0.034 ± 0.031. With that the upper bound at 0.19 is **+5.1** by the first figure and +4.6 by the second, where the bar is +5. At 0.20 it is +4.7 and +4.0.
+**For the rented job:** its price step should count what the strikes themselves are booked, on its own file. V2's words stay; only the price may move by a cent. One cent costs about 0.4 bb/100 at weak tables, by the slope between 0.15 and 0.20.
+
 **The joined code plays the same:** `claude/exam-four-1` at 28544a969 gives V0, V1b and V2 the same rows as this branch to the last byte, at `folk` and `formula`, block 200 (240 sessions of the three councils).
 
 **What the rules don't say, and the job should know**
