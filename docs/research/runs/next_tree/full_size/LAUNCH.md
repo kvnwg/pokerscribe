@@ -13,7 +13,7 @@ What it is for, what it costs and what it risks is in `README.md`. The manager l
 - **On the Mac, Git's clean-up stays off** for every pull while something runs there: `git -c gc.auto=0 -c maintenance.auto=false pull --ff-only`. The step below does it.
 - On the Mac: the card tables in `~/abstraction/k200`, fast64's settings in `~/.config/pokerscribe/cloud-fast64.env`, and 1 GB of free disk.
 
-**0. The form.** On a branch. In place of `FORM` put `wide` or `two`, in place of `LENGTH` `long` or `short`. It writes `form.json` and `next-tree-full.json`, which are then merged to main like any change. It refuses a menu that isn't the lab's. Step 2 refuses while this is missing.
+**0. The form.** On a branch. In place of `FORM` put `wide` or `two`, in place of `LENGTH` `short` (`README.md` says why; `long` is there too, with its own cap). It writes `form.json` and `next-tree-full.json`, which are then merged to main like any change. It refuses a menu that isn't the lab's. Step 2 refuses while this is missing.
 
 ```bash
 cd ~/pokerscribe && python3 docs/research/runs/next_tree/full_size/prepare.py form FORM LENGTH "next_tree/README.md, the reading"
@@ -61,7 +61,7 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-next-tree-1.env launch
 ```
 
-**6. Watch over Spot stops**, in its own window, until it says that the run finished: about four hours (`short`: three). **Leave it running:** after a Spot stop only this command starts the machine again, and until then its disk costs about $5.40 a day.
+**6. Watch over Spot stops**, in its own window, until it says that the run finished: about three hours (`long`: more than four). If another job waits for this one, first keep the Mac awake by itself, for ten hours, in the background: `caffeinate -i -t 36000`. The line below only does it until this run ends. **Leave it running:** after a Spot stop only this command starts the machine again, and until then its disk costs about $5.40 a day.
 
 ```bash
 cd ~/pokerscribe && mkdir -p ~/next-tree-1 && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-next-tree-1.env recover 2>&1 | tee -a ~/next-tree-1/recover.log

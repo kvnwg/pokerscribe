@@ -8,8 +8,10 @@
 
 | Length | Rounds | Hours, sums on the careful side | Price | Cap |
 | --- | --- | --- | --- | --- |
-| **`long`** | 1,438.5 million, as `big-tree` | 4.3 | **about $8.30**, likely $7 | **$9.50** |
-| **`short`** | 817.75 million, where `big-tree` had stopped getting better | 3.1 | **about $6**, likely $5 | **$7.50** |
+| **`short`, the one to take** | 817.75 million, where `big-tree` had stopped getting better | 3.1 | **about $6**, likely $5 | **$7.50** |
+| `long` | 1,438.5 million, as `big-tree` | 4.3 | about $8.30, likely $7 | $9.50 |
+
+**Why `short`:** `big-tree`'s own last 620 million rounds brought -0.02 ± 0.02 among strangers and +0.08 ± 0.04 at weak tables (`../../exam/after2/RESULTS.md`, part 3).
 
 The lab's plan says $6 and $4. It left out the matches, the attackers and the uploads of a state that is 40% bigger.
 
@@ -84,7 +86,7 @@ These sums are careful: `big-tree`'s run came to 190 minutes by them and took 16
 | --- | --- | --- |
 | The same training is spread over 38% more places | About 0.1 (estimated: `big-tree` gained about 0.2 for each doubling) | The lab reads both at equal memory and time. At full size the exam |
 | 23% fewer rounds a second | None, it costs money: the rounds are fixed | The first 12 minutes |
-| `short` instead of `long` | About 0.15 (estimated from the same doubling). `big-tree` itself went from +0.76 to +0.64 ± 0.14 beside R4 in its last 40%, so nothing could be seen | The exam |
+| `short` instead of `long` | About 0.1 (estimated). For each place in this bigger tree, 818 million rounds are what 590 million were for `big-tree`. That lies between two of its files, of which the later one was 0.09 ± 0.02 better among strangers and 0.15 ± 0.05 at weak tables | The exam |
 | It learned new sizes and may play worse against the people who bet the old ones | **Unknown, up to the lab's answer** | The lab's rule, points 3 and 4. Then both seatings here |
 | Weak tables: the outside bot's sizes won among strong files and lost 2.14 ± 0.16 at the weak ones | **Unknown, so over the line of 2 until the lab has read it** | The lab's floor at every weak kind, then the exam. **Nothing in this job sees it** |
 | One training, one seed | In the lab about 0.05 among strangers | The exam reads the file, not the idea |
