@@ -171,7 +171,7 @@ Beside it, no rule:
 
 The reading had fcpa6 play against X and d only. So it can't say whether the start from the file makes the attacker's win, or any short training the new way.
 
-## Why does the attacker win more? (written on 25 December, 06:05 UTC, before it runs)
+## Why does the attacker win more? (written on 25 December, 05:58 UTC, before it ran)
 
 **An explanation, no second try. The verdict above stays, whatever comes out.** Two questions (`programs/why.sh`, `programs/read_why.py`):
 
