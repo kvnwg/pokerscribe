@@ -23,7 +23,7 @@ One of the outside bot's file against five of the same council, the prices of th
 ## WHAT COUNTS IS PLAYED AND PUSHED UNREAD (23:04 UTC)
 
 - **Strangers for line f:** blocks 20 to 23, 30 and 31 of the plan's own seed, five of the outside bot, today's bot and all four candidates on the same cards. **120 sessions for each file,** `two_files_review/rows-KidQF.tar.gz`. They count beside machine 2's and machine 4's. I haven't opened them.
-- **Line e with `td20`,** 24,000 deals, is running.
+- **Line e with `td20`,** 24,000 deals (23:15 UTC), in the same packed file. Not opened either.
 - Then the bookkeeper as striker, with `gr10` and `td20`.
 
 ## STRONG STRANGERS, a practice run: V's loss did not repeat. Three blocks together: V costs 0.5 ± 0.5, today's bot 0.0 ± 0.5 (21:28 UTC)

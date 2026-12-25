@@ -35,3 +35,5 @@
 2026-12-25T23:01:37Z strong/outside.T-td20-0.04-0.11.b31.csv (58 s)
 2026-12-25T23:02:34Z strong/outside.V-td20-0.04-0.20.b31.csv (57 s)
 2026-12-25T23:02:34Z KidQF: early main ended
+2026-12-25T23:15:02Z lone/td20.csv (721 s)
+2026-12-25T23:15:02Z KidQF: lone ended
