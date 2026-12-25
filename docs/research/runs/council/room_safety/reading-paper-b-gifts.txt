@@ -1,0 +1,2 @@
+today                                price 0.06, loses +0.347 ± 0.049: best trick  +8.67 ± 3.99 (calls, 10 hands: gives 53.7, strikes 230 hands, 1 rounds); highest upper 95% bound +16.5 (calls, 10 hands: gives 53.7, strikes 230 hands, 1 rounds)
+today, safe price                    price 0.09, loses +0.347 ± 0.049: best trick  +5.53 ± 3.57 (calls, 10 hands: gives 53.7, strikes 203 hands, 1 rounds); highest upper 95% bound +12.5 (calls, 10 hands: gives 53.7, strikes 203 hands, 1 rounds)

@@ -2,15 +2,16 @@
 
 use std::sync::OnceLock;
 
-use nlhe::{Action, Card, State};
+use nlhe::{Action, Card, State, Street};
 
 use crate::amateur::{Amateur, Holds};
 use crate::cards::{self, made, mask, seen_by_amateur, strength, OnBoard, Starts, HANDS, NO_DRAW, STARTS};
 use crate::dice::{mix, Dice};
 use crate::doubles::{self, Doubles, Holding};
+use crate::fitted::{self, places, ByHand, Fit, Range};
 use crate::invented::{Invented, LEAST};
 use crate::learned::{self, Types};
-use crate::spot::{Facts, Seen};
+use crate::spot::{drawn, Did, Facts, Seen};
 
 /// A kind of model. The council holds several models of each, and every kind has its own say.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -39,14 +40,30 @@ impl Kind {
     }
 }
 
+/// A player whose whole strategy is known: a stand-in for a model when somebody **measures** what perfect
+/// knowledge of the others would win (`docs/research/runs/council/room/README.md`). **Never part of a bot:** no kind of
+/// model is made of these, no agent's name leads to one, and the crate has none of its own.
+pub trait OpenBook: Send + Sync + std::fmt::Debug {
+    /// Multiplies each hand's weight, in the order of [`Starts::hands`], by the chance that the player to act at `s`
+    /// does `did` with it. The cards in `s` aren't looked at.
+    fn weigh(&self, s: &State, did: Did, weights: &mut [f64]);
+    /// The move at `s` with the cards that `s` gives the player to act; `seed` is new at every decision.
+    fn act(&self, s: &State, seed: u64) -> Action;
+}
+
 /// One model of a player.
 #[derive(Clone, Debug)]
 pub enum Model {
+    /// For measurements only ([`OpenBook`]).
+    Open(std::sync::Arc<dyn OpenBook>),
     Invented(Invented),
     Amateur(Amateur),
     /// The file and the type in it.
     Learned(usize, usize),
     Double(usize),
+    /// One of the others with the corrections of [`crate::fitted`]. No kind of model is made of these either: a council makes them during a session if it is
+    /// asked to.
+    Fitted(std::sync::Arc<Model>, Fit),
 }
 
 /// The files the models come from, in the program itself (`data/README.md`).
@@ -101,14 +118,14 @@ impl Boards {
         }
     }
 
-    fn on(&self, street: usize) -> &OnBoard {
+    pub(crate) fn on(&self, street: usize) -> &OnBoard {
         self.0[street - 1].as_ref().expect("the board was seen when the player acted")
     }
 }
 
 impl Model {
     /// The chance that this player does `o`, a move before the flop, by starting hand.
-    fn before(&self, o: &Seen) -> [f64; STARTS] {
+    pub(crate) fn before(&self, o: &Seen) -> [f64; STARTS] {
         let starts = Starts::get();
         match self {
             Model::Invented(m) => *m.before(&o.facts, o.did),
@@ -121,7 +138,41 @@ impl Model {
                 std::array::from_fn(|k| t.chance(o, k as u8))
             }
             Model::Double(person) => files().doubles.before(*person, o),
+            Model::Open(_) => unreachable!("{NEEDS_STATE}"),
+            Model::Fitted(..) => {
+                let mut range = Range(vec![1.0; STARTS]);
+                self.weigh_fitted(&Boards::default(), o, &mut range);
+                range.0.try_into().expect("a number for each start")
+            }
         }
+    }
+
+    /// Multiplies each hand's weight by the chance that a fitted model does `o`.
+    fn weigh_fitted(&self, boards: &Boards, o: &Seen, range: &mut Range) {
+        let Model::Fitted(model, fit) = self else { unreachable!("a fitted model") };
+        let by_hand = ByHand::of(model, boards, o, range);
+        fitted::weigh(&by_hand, fit, o, &places(boards, o.street), range);
+    }
+
+    /// The chances of folding and of raising at the spot of `o`, by starting hand before the flop and by hand after it, wherever `range` isn't 0.
+    pub(crate) fn fold_and_raise(&self, boards: &Boards, o: &Seen, range: &[f64]) -> [Vec<f64>; 2] {
+        let asked = |did: Did, may: bool| {
+            let o = Seen { did, ..o.clone() };
+            match (may, o.street) {
+                (false, _) => vec![0.0; range.len()],
+                (_, 0) => self.before(&o).to_vec(),
+                _ => {
+                    let mut one: Vec<f64> = range.iter().map(|&w| if w > 0.0 { 1.0 } else { 0.0 }).collect();
+                    self.weigh(boards, &o, &mut one);
+                    one
+                }
+            }
+        };
+        if let Model::Double(person) = self {
+            let on = (o.street > 0).then(|| boards.on(o.street));
+            return files().doubles.by_hand(*person, o, on, |i| range[i] > 0.0);
+        }
+        [asked(Did::Fold, !o.facts.free()), asked(Did::Raise, o.facts.can_raise)]
     }
 
     /// Multiplies each hand's weight by the chance that this player does `o` with it. Hands of
@@ -154,6 +205,25 @@ impl Model {
                 weights.iter_mut().zip(&b.kind).for_each(|(w, &c)| *w *= chances[c as usize]);
             }
             Model::Double(person) => files().doubles.weigh(*person, o, b, weights),
+            Model::Open(_) => unreachable!("{NEEDS_STATE}"),
+            Model::Fitted(..) => {
+                let mut range = Range(weights.to_vec());
+                self.weigh_fitted(boards, o, &mut range);
+                weights.copy_from_slice(&range.0);
+            }
+        }
+    }
+}
+
+/// An open book is read from the hand itself ([`Model::weigh_at`]).
+const NEEDS_STATE: &str = "an open book needs the whole spot";
+
+impl Model {
+    /// [`Model::weigh`] where the hand before the move, `s`, is at hand too.
+    pub fn weigh_at(&self, boards: &Boards, o: &Seen, s: &State, weights: &mut [f64]) {
+        match self {
+            Model::Open(book) => book.weigh(s, o.did, weights),
+            _ => self.weigh(boards, o, weights),
         }
     }
 }
@@ -182,6 +252,12 @@ impl Model {
                 files().types[*file].types[*t].chance(o, column)
             }
             Model::Double(person) => files().doubles.chance(*person, o, i, on.map(|b| (b.place[i], b.kind[i]))),
+            Model::Open(_) => unreachable!("{NEEDS_STATE}"),
+            Model::Fitted(..) => {
+                let mut one: Vec<f64> = (0..HANDS).map(|k| if k == i { 1.0 } else { 0.0 }).collect();
+                self.weigh(boards, o, &mut one);
+                one[i]
+            }
         }
     }
 }
@@ -210,13 +286,18 @@ pub fn likely_before(model: &Model, seen: &[Seen]) -> f64 {
 #[derive(Clone, Copy, Default)]
 pub struct Memo([Option<Held>; 4]);
 
-/// What a hand is to a player on one street.
+/// What a hand is to a player on one street, and for a fitted model how good it is, from -1 to 1.
 #[derive(Clone, Copy, Debug)]
-pub(crate) enum Held {
+pub(crate) struct Held(What, f64);
+
+#[derive(Clone, Copy, Debug)]
+enum What {
     Worth(f64),
     Amateur(Holds),
     Column(u8),
     Double(Holding),
+    /// An open book looks for itself.
+    Open,
 }
 
 /// Random hands an invented player compares its own with.
@@ -226,32 +307,67 @@ impl Model {
     /// What `hand` is to this player on this board (none before the flop). Some guess its place from
     /// a few random hands of `dice`.
     pub(crate) fn hold(&self, hand: [Card; 2], board: &[Card], dice: &mut Dice) -> Held {
+        let Model::Fitted(model, _) = self else { return Held(self.what(hand, board, dice), f64::NAN) };
+        let what = model.what(hand, board, dice);
+        let starts = Starts::get();
+        let place = if board.is_empty() { 1.0 - starts.place[starts.at(hand)] } else { beaten(hand, board, dice) };
+        Held(what, 2.0 * place - 1.0)
+    }
+
+    fn what(&self, hand: [Card; 2], board: &[Card], dice: &mut Dice) -> What {
         let starts = Starts::get();
         let before = board.is_empty();
         match self {
-            Model::Invented(_) if before => Held::Worth(starts.place[starts.at(hand)]),
-            Model::Invented(m) => Held::Worth(worth(m, hand, board, dice)),
-            Model::Amateur(_) if before => Held::Amateur(Holds { place: starts.looks[starts.at(hand)], ..Holds::default() }),
+            Model::Invented(_) if before => What::Worth(starts.place[starts.at(hand)]),
+            Model::Invented(m) => What::Worth(worth(m, hand, board, dice)),
+            Model::Amateur(_) if before => What::Amateur(Holds { place: starts.looks[starts.at(hand)], ..Holds::default() }),
             Model::Amateur(_) => {
                 let draw = board.len() < 5 && strength(hand, board).1 != NO_DRAW;
-                Held::Amateur(Holds { place: 0.0, made: seen_by_amateur(hand, board), draw })
+                What::Amateur(Holds { place: 0.0, made: seen_by_amateur(hand, board), draw })
             }
-            Model::Learned(..) => Held::Column(learned::column(hand, board)),
-            Model::Double(_) => Held::Double(doubles::holding(hand, board, dice)),
+            Model::Learned(..) => What::Column(learned::column(hand, board)),
+            Model::Double(_) => What::Double(doubles::holding(hand, board, dice)),
+            Model::Open(_) => What::Open,
+            Model::Fitted(..) => unreachable!("a fitted model of a fitted model"),
         }
     }
 
     /// The move of a player of this model whose hand is `held` on this street.
     pub(crate) fn act_holding(&self, s: &State, held: &Held, dice: &mut Dice) -> Action {
         let f = Facts::of(s);
-        match (self, held) {
-            (Model::Invented(m), Held::Worth(x)) => m.act(s, &f, *x, dice),
-            (Model::Amateur(m), Held::Amateur(h)) => m.act(s, &f, h, dice),
-            (Model::Learned(file, t), Held::Column(c)) => {
+        match (self, &held.0) {
+            (Model::Invented(m), What::Worth(x)) => m.act(s, &f, *x, dice),
+            (Model::Amateur(m), What::Amateur(h)) => m.act(s, &f, h, dice),
+            (Model::Learned(file, t), What::Column(c)) => {
                 files().types[*file].types[*t].act(&files().types[0].sizes, s, &f, *c, dice)
             }
-            (Model::Double(person), Held::Double(h)) => files().doubles.act(*person, s, &f, h, dice),
+            (Model::Double(person), What::Double(h)) => files().doubles.act(*person, s, &f, h, dice),
+            (Model::Open(book), What::Open) => book.act(s, dice.next()),
+            (Model::Fitted(model, fit), what) => model.act_corrected(s, &f, what, held.1, fit, dice),
             _ => unreachable!("a hand held by another kind of model"),
+        }
+    }
+
+    /// The same with corrections, for a hand of this place.
+    fn act_corrected(&self, s: &State, f: &Facts, held: &What, place: f64, fit: &Fit, dice: &mut Dice) -> Action {
+        let all = match (self, held) {
+            (Model::Invented(m), What::Worth(x)) => m.chances(f, *x),
+            (Model::Amateur(m), What::Amateur(h)) => m.chances(f, h, s.street() == Street::River),
+            (Model::Learned(file, t), What::Column(c)) => files().types[*file].types[*t].chances(s, *c),
+            (Model::Double(person), What::Double(h)) => files().doubles.chances_at(*person, s, h),
+            _ => unreachable!("a hand held by another kind of model"),
+        };
+        let chances = fit.chances(s.street().index(), f, all[Did::Fold as usize], all[Did::Raise as usize], place);
+        match drawn(&chances, dice.unit(), if f.free() { Did::Check } else { Did::Call } as usize) {
+            0 => Action::Fold,
+            1 => Action::Check,
+            2 => Action::Call,
+            _ => match (self, held) {
+                (Model::Invented(m), _) => m.raise(s, f, dice.unit()),
+                (Model::Amateur(m), What::Amateur(h)) => m.raise(s, f, h, dice),
+                (Model::Learned(..), _) => files().types[0].sizes.raise(s, f, dice),
+                _ => files().doubles.sizes.raise(s, f, dice),
+            },
         }
     }
 
@@ -278,9 +394,15 @@ impl Model {
 
 /// What a hand is worth to an invented player: its place among a few random hands, or its draw.
 fn worth(m: &Invented, hand: [Card; 2], board: &[Card], dice: &mut Dice) -> f64 {
+    let draw = strength(hand, board).1;
+    m.worth(beaten(hand, board, dice), draw)
+}
+
+/// The share of a few random hands that `hand` beats.
+fn beaten(hand: [Card; 2], board: &[Card], dice: &mut Dice) -> f64 {
     let used = mask(&hand) | mask(board);
-    let (mine, draw) = strength(hand, board);
-    let beaten = |_| {
+    let mine = made(hand, board);
+    let beats = |_| {
         let other = made(dice.hand(used), board);
         if other < mine {
             1.0
@@ -290,7 +412,7 @@ fn worth(m: &Invented, hand: [Card; 2], board: &[Card], dice: &mut Dice) -> f64 
             0.0
         }
     };
-    m.worth((0..COMPARED).map(beaten).sum::<f64>() / COMPARED as f64, draw)
+    (0..COMPARED).map(beats).sum::<f64>() / COMPARED as f64
 }
 
 /// The running sums of weights, for drawing a hand by them.

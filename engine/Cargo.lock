@@ -219,6 +219,7 @@ dependencies = [
  "blueprint",
  "eval",
  "exam",
+ "gut",
  "lbr",
  "lbr6",
  "nlhe",

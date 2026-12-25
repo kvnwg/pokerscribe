@@ -1,0 +1,10 @@
+fcpa6 wins from five plain files: +0.477 ± 0.040 big blinds a hand, 12000 deals; behind the better one +0.000 ± 0.000
+trap6 wins from five plain files: +0.451 ± 0.036 big blinds a hand, 12000 deals; behind the better one -0.026 ± 0.043
+today    fcpa6: five open councils lose +0.019 ± 0.070 a hand, 8 sessions, -0.30 +0.22 -0.00 +0.17 +0.01 -0.07 +0.05 +0.06
+today    trap6: five open councils lose +0.292 ± 0.084 a hand, 8 sessions, +0.35 +0.43 +0.27 +0.51 -0.03 +0.31 +0.41 +0.29
+average  fcpa6: five open councils lose +0.478 ± 0.116 a hand, 8 sessions, +0.41 +0.96 +0.69 +0.67 +0.26 +0.09 +0.69 +0.05
+average  trap6: five open councils lose +0.918 ± 0.125 a hand, 8 sessions, +0.86 +1.37 +1.07 +1.47 +0.56 +0.67 +0.86 +0.69
+the average more than today's, fcpa6: +0.459 ± 0.112
+the average more than today's, trap6: +0.626 ± 0.119
+
+ANSWER: STOP: a strike pays for itself. An open hand costs 0.30.

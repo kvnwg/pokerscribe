@@ -108,14 +108,18 @@ pub fn formula(rng: &mut Rng) -> Style {
     }
 }
 
+/// The dice that draw the player in chair `seat` of a table.
+pub(crate) fn seat_rng(kind: Kind, seed: u64, number: u64, seat: u64) -> Rng {
+    Rng::new(mix(mix(mix(seed, 1 + kind as u64), number), seat))
+}
+
 /// The players of table `number` of `seed`, `count` of them: the first [`OTHERS`] are the table,
 /// a sixth is one more of the same kind (for `exam tables`, which needs a full table).
 pub fn players(kind: Kind, seed: u64, number: u64, count: usize) -> Result<Vec<Agent>, String> {
     let range = Range::of(seed)?;
-    let table = mix(mix(seed, 1 + kind as u64), number);
     Ok((0..count as u64)
         .map(|seat| {
-            let mut rng = Rng::new(mix(table, seat));
+            let mut rng = seat_rng(kind, seed, number, seat);
             let name = format!("{}:{seed}/{number}#{seat}", kind.name());
             match kind {
                 Kind::Formula => Agent::of(name, SimBot::new(formula(&mut rng))),

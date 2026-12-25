@@ -615,3 +615,69 @@ fn some_hands_a_deal_are_refused_elsewhere() {
 fn pruning_is_refused() {
     solver(Kuhn::new(2), config(1).pruning(0, -1.0, 0.95));
 }
+
+/// Copying one run's numbers into a fresh one gives the same strategy, average and further
+/// training as the run itself, in both storages, and writing back what is there changes nothing.
+#[test]
+fn numbers_can_be_moved_into_a_fresh_run() {
+    for cfg in [config(11), real(11)] {
+        let mut old = solver(Leduc::new(3), cfg);
+        old.run(2_000);
+        let groups = old.dense_layout().unwrap().groups();
+        let before = run_state(&old);
+        old.edit_dense_sets(0..groups, |_, _, _| {});
+        assert!(run_state(&old) == before);
+
+        let mut numbers = std::collections::HashMap::new();
+        old.for_each_dense_set(0..groups, |key, r, s| {
+            numbers.insert(key, (r.to_vec(), s.to_vec()));
+        });
+        let mut fresh = solver(Leduc::new(3), cfg);
+        let mut seen = 0;
+        fresh.edit_dense_sets(0..groups, |key, r, s| {
+            let (regrets, sums) = &numbers[&key];
+            r.copy_from_slice(regrets);
+            s.copy_from_slice(sums);
+            seen += 1;
+        });
+        assert_eq!(seen, numbers.len());
+        assert_eq!(fresh.regrets(), old.regrets());
+        assert_eq!(fresh.strategy_sums(), old.strategy_sums());
+    }
+    // Integers stay in their range: at the floor below, at the largest above.
+    let mut s = solver(Leduc::new(2), real(1));
+    s.edit_dense_sets(0..1, |_, r, _| {
+        r[0] = -1e30;
+        r[1] = 1e30;
+    });
+    let floor = real(1).regret_floor.unwrap();
+    s.for_each_dense_set(0..1, |_, r, _| {
+        assert_eq!(r[0], floor);
+        assert!(r[1] > 1e5, "{r:?}");
+    });
+}
+
+/// Threads that keep copies of the busiest rows play from the edited numbers at once: with one
+/// action far ahead everywhere, nobody plays another one again, as an old copy would.
+#[test]
+fn edited_numbers_reach_the_threads_copies() {
+    for sharing in sharings() {
+        let mut s = solver(Kuhn::new(3), config(12).threads(4));
+        s.set_sharing(sharing);
+        s.run(20_000);
+        assert_eq!(s.copies().0 > 0, sharing.merge_every > 0);
+        let groups = s.dense_layout().unwrap().groups();
+        s.edit_dense_sets(0..groups, |_, r, sums| {
+            r.fill(-1e6);
+            r[0] = 1e6;
+            sums.fill(0.0);
+        });
+        s.run(1_000);
+        let mut first = 0.0;
+        s.for_each_dense_set(0..groups, |key, _, sums| {
+            first += sums[0];
+            assert_eq!(sums[1..].iter().sum::<f64>(), 0.0, "{sharing:?}: set {key:#x}");
+        });
+        assert!(first > 0.0);
+    }
+}

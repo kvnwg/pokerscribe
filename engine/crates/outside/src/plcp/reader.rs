@@ -19,6 +19,7 @@ use nlhe::{Action, Card, State};
 use serde_json::json;
 
 use super::walk::{Moves, Walk, MAX_MOVES};
+use super::small::{Lines, Stored};
 use super::{rule, Entries, Groups};
 use crate::NOT_STORED;
 
@@ -31,8 +32,6 @@ const BLINDS: (u32, u32) = (50, 100);
 const NODES: usize = 256;
 const BOARDS: usize = 32;
 
-/// What the file holds for one card group: the chances in 255ths, which add up to 255.
-type Stored = [u8; MAX_MOVES];
 /// What the file holds for one situation, by card group; `None` where it holds nothing.
 type Node = Box<[Option<Stored>]>;
 /// The card group of every hand on one board ([`combo_index`]). Hands that hold a card of it: 0.
@@ -148,10 +147,70 @@ impl Gaps {
     }
 }
 
+/// The bot's strategy file, as its project publishes it or kept by line ([`super::small`]). Both answer the same.
+enum File {
+    Published(Entries),
+    ByLine(Lines),
+}
+
+impl File {
+    /// Tells the two apart by their marker.
+    fn open(path: &Path, groups: &[usize; 4]) -> std::io::Result<File> {
+        use std::io::Read;
+        let mut marker = Vec::new();
+        std::fs::File::open(path)?.take(8).read_to_end(&mut marker)?;
+        if !Lines::is(&marker) {
+            return Ok(File::Published(Entries::open(path)?));
+        }
+        let lines = Lines::open(path)?;
+        if lines.groups != *groups {
+            let what = format!("it was made for {:?} card groups a street, the tables have {groups:?}", lines.groups);
+            return Err(super::bad(path, what));
+        }
+        Ok(File::ByLine(lines))
+    }
+
+    /// An entry's chances, if it is one for this many moves. With another number it belongs to another
+    /// situation that happens to have the same key.
+    fn fits(stored: Option<&[u8]>, moves: usize) -> Option<Stored> {
+        let stored = stored.filter(|s| s.len() == moves)?;
+        let mut out = [0; MAX_MOVES];
+        out[..moves].copy_from_slice(stored);
+        Some(out)
+    }
+
+    /// How many entries it has.
+    fn len(&self) -> usize {
+        match self {
+            File::Published(entries) => entries.len(),
+            File::ByLine(lines) => lines.len(),
+        }
+    }
+
+    /// What it holds at `walk` for one card group, for a situation with this many moves.
+    fn one(&self, walk: &Walk, group: usize, moves: usize) -> Option<Stored> {
+        match self {
+            File::Published(entries) => Self::fits(entries.get(walk.key(group)), moves),
+            File::ByLine(lines) => lines.one(walk.line(), walk.street().index(), group, moves),
+        }
+    }
+
+    /// [`File::one`] for all card groups at once: `out` has a place for each, all `None`.
+    fn all(&self, walk: &Walk, moves: usize, out: &mut [Option<Stored>]) {
+        match self {
+            File::Published(entries) => {
+                let keys: Vec<u64> = (0..out.len()).map(|g| walk.key(g)).collect();
+                entries.get_many(&keys, |g, s| out[g] = Self::fits(s, moves));
+            }
+            File::ByLine(lines) => lines.all(walk.line(), walk.street().index(), moves, out),
+        }
+    }
+}
+
 /// The bot's file, its card groups and its rule (module docs).
 pub struct Reader {
     gaps: Gaps,
-    entries: Entries,
+    file: File,
     groups: Groups,
     rule: rule::Tables,
     /// Tells two readers of one program apart in what a thread keeps.
@@ -161,10 +220,11 @@ pub struct Reader {
 impl Reader {
     pub fn open(file: &Path, tables: &Path) -> std::io::Result<Reader> {
         static OPENED: AtomicU64 = AtomicU64::new(1);
+        let groups = Groups::open(tables)?;
         Ok(Reader {
             gaps: Gaps::default(),
-            entries: Entries::open(file)?,
-            groups: Groups::open(tables)?,
+            file: File::open(file, &groups.counts)?,
+            groups,
             rule: rule::Tables::default(),
             id: OPENED.fetch_add(1, Ordering::Relaxed),
         })
@@ -188,10 +248,6 @@ impl Reader {
         KEPT.with_borrow_mut(|k| *k = Kept::default());
     }
 
-    pub fn entries(&self) -> &Entries {
-        &self.entries
-    }
-
     /// Finds the situation in the bot's game. Its file is for six players, blinds of 50 and 100 and
     /// equal stacks; anything else is a mistake of the caller.
     pub fn situation(&self, public: &PublicState<'_>) -> Situation {
@@ -212,17 +268,8 @@ impl Reader {
         Situation { real, walk, moves }
     }
 
-    /// An entry's chances, if it is one for this many moves. With another number it belongs to another
-    /// situation that happens to have the same key.
-    fn fits(stored: Option<&[u8]>, moves: usize) -> Option<Stored> {
-        let stored = stored.filter(|s| s.len() == moves)?;
-        let mut out = [0; MAX_MOVES];
-        out[..moves].copy_from_slice(stored);
-        Some(out)
-    }
-
     fn stored(&self, at: &Situation, group: usize) -> Option<Stored> {
-        Self::fits(self.entries.get(at.walk.key(group)), at.moves().len())
+        self.file.one(&at.walk, group, at.moves().len())
     }
 
     /// What the bot does with `hole`, to the last bit of its own arithmetic.
@@ -323,11 +370,8 @@ impl Reader {
         // The number of the betting so far tells the street too.
         KEPT.with_borrow_mut(|k| {
             kept(&mut k.nodes, NODES, (self.id, at.walk.line()), || {
-                let groups = 0..self.groups.counts[at.real.street().index()];
-                let keys: Vec<u64> = groups.map(|g| at.walk.key(g)).collect();
-                let mut out: Node = vec![None; keys.len()].into();
-                self.entries
-                    .get_many(&keys, |g, s| out[g] = Self::fits(s, at.moves().len()));
+                let mut out: Node = vec![None; self.groups.counts[at.real.street().index()]].into();
+                self.file.all(&at.walk, at.moves().len(), &mut out);
                 out
             })
         })
@@ -568,7 +612,7 @@ pub fn table_seat(name: &str) -> Option<Result<OtherSeat, String>> {
         Err(e) => return Some(Err(e)),
     };
     let counts = Arc::new(Counts::default());
-    let (shared, entries) = (Arc::clone(&counts), reader.entries.len());
+    let (shared, entries) = (Arc::clone(&counts), reader.file.len());
     Some(Ok(OtherSeat {
         label: "plcp".into(),
         make: Box::new(move |n| counted(n, Arc::clone(&reader), Arc::clone(&shared))),
@@ -587,12 +631,14 @@ pub fn table_seat(name: &str) -> Option<Result<OtherSeat, String>> {
 
 #[cfg(test)]
 mod tests {
+    use super::super::small::make::{make, Source};
     use super::super::tests::{file, temp};
     use super::*;
     use nlhe::Config;
 
-    /// A reader of a made-up file for one situation before the flop. Its groups 0 to 99 have an entry.
-    fn made_up(name: &str, state: &State) -> Reader {
+    /// Readers of a made-up file for one situation before the flop: as the bot's project would publish it, and kept
+    /// by line. Its groups 0 to 99 have an entry.
+    fn made_up(name: &str, state: &State) -> [Reader; 2] {
         let (walk, _) = Walk::to(&PublicState::new(state));
         let n = walk.moves().as_slice().len();
         let entries: Vec<(u64, Vec<u8>)> = (0..100)
@@ -616,11 +662,18 @@ mod tests {
             f.set_len(hands * 2).unwrap();
         }
         let path = temp(name, &file(&entries));
-        let reader = Reader::open(&path, &dir).unwrap();
+        let by_line = dir.join("by-line");
+        make(&Source(path.to_str().unwrap().into()), &by_line, &dir, 2).unwrap();
+        let readers = [&path, &by_line].map(|p| Reader::named(&format!("{}?tables={}", p.display(), dir.display())).unwrap());
+        assert!(matches!(readers[1].file, File::ByLine(_)));
+        // Card groups it wasn't made for are refused.
+        std::fs::write(dir.join("meta.txt"), "buckets 200 200 100\n").unwrap();
+        assert!(Reader::open(&path, &dir).is_ok());
+        assert!(Reader::open(&by_line, &dir).err().unwrap().to_string().contains("card groups a street"));
         // The parts stay mapped.
         std::fs::remove_file(path).unwrap();
         std::fs::remove_dir_all(dir).unwrap();
-        reader
+        readers
     }
 
     #[test]
@@ -646,9 +699,11 @@ mod tests {
             let mut state = State::from_seed(&config, 1);
             hand.iter().for_each(|&a| state.apply(a).unwrap());
             let public = PublicState::new(&state);
-            let reader = made_up(name, &state);
+            let [published, reader] = made_up(name, &state);
             let hands: Vec<_> = (0..NUM_COMBOS).map(combo_cards).collect();
             let all = reader.all_hands(&public);
+            let theirs = published.all_hands(&public);
+            assert_eq!((&all.moves, &all.chances), (&theirs.moves, &theirs.chances));
             let of_all = |h: usize, a: Action| -> f64 {
                 let c = all.moves.iter().zip(all.chances[h]);
                 c.filter(|m| *m.0 == a).map(|m| m.1 as f64).sum()
@@ -657,7 +712,9 @@ mod tests {
             let mut unstored = vec![false; NUM_COMBOS];
             reader.unstored(&public, &hands, &mut unstored);
             for (&hand, &unstored) in hands.iter().zip(&unstored) {
-                assert_eq!(reader.answer(&at, hand, &[]).stored, !unstored);
+                let one = reader.answer(&at, hand, &[]);
+                assert_eq!(one.stored, !unstored);
+                assert_eq!(one, published.answer(&at, hand, &[]));
             }
             let mut by_rule = 0;
             for &a in &all.moves {
@@ -682,7 +739,7 @@ mod tests {
     #[test]
     fn a_version_built_on_the_bot_makes_the_bots_moves() {
         let config = Config::new(&[10_000; 6], 50, 100, 0, 0).unwrap();
-        let reader = Arc::new(made_up("beside", &State::from_seed(&config, 1)));
+        let [_, reader] = made_up("beside", &State::from_seed(&config, 1)).map(Arc::new);
         let played = |bot: Agent| {
             let mut agents = vec![bot];
             agents.extend(["random", "mixed"].map(|n| arena::bots::builtin(n).unwrap()));

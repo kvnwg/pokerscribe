@@ -32,7 +32,35 @@ The new weak players of `engine/crates/folk` are made of single real people, and
 
 **What to expect.** At the exam's three weak kinds the safer council wins 12 more than the file, at the blind kind `gut` 30. Limped pots are common here and this file knows little about them, so the plain file may stand far behind B0.
 
-## A second look: the new council with a safe price (planned on 25 December 2026, 05:35 UTC, before its first counted figure)
+## A third look: a safety that costs less? (planned on 25 December 2026, 08:35 UTC, before its first figure)
+
+The second look (next section) says that the average's safe price of 0.24 costs 13 of its 20 bb/100 at real people. `../room_safety/` found a version that needs a lower price: **the average that never adds a bluff** (`bluffs=off`: no bet or raise with a
+weak hand where the file checks, calls or folds). Its own strikes give it a price of 0.15.
+
+- **The question:** how much more than today's safer council does it win at real people with that price, and how much without?
+- **Played:** the same 600 tables as in the second look (sessions 0 to 599 of seed 1,317,844), the same lab file and lab build, on the same cards: today's at 0.06; `agree=off&bluffs=off` at 0.15; the same at 0.06, which isn't safe and shows what the price costs.
+- **Read once**, when all 600 are played, with the blocks of 200. Today's has to come out as before to the last digit. Beside it stand the figures of the second look: the average at 0.24 +7.4 ± 2.3 more than today's, at 0.06 +20.3 ± 2.7, B0 +45.3 ± 3.0.
+- **It chooses nothing.** The next version is chosen at the weak kinds by the rule in `../room_safety/README.md`, and judged once on the sealed people.
+
+## A second look: the new council with a safe price
+
+**Read on 25 December 2026, 07:11 UTC, once, after all 600 tables. The new council wins more from single real people than today's, also with its safe price: +7.4 ± 2.3 bb/100. Without that price it is +20.3 ± 2.7, and then it stands level with the old rule engine B0 or above it (+7.1, about 1.7 errors). So the price for safety is what keeps us behind B0 here.** It decides nothing and adopts nothing.
+
+| The same seat at the same 600 tables, 300 hands each | bb/100 | More than today's council |
+| --- | --- | --- |
+| Today's safer council, price 0.06 | +32.1 ± 2.8 | |
+| Today's with its own safe price, 0.09 | +30.9 ± 2.8 | **-1.3 ± 0.4** |
+| **The average with its safe price, 0.24** | **+39.5 ± 2.9** | **+7.4 ± 2.3** |
+| The average at 0.06, which isn't safe | +52.4 ± 3.0 | +20.3 ± 2.7 |
+| *From other runs:* the lab file alone, these 600 tables | +13.1 | |
+| **B0, the old rule engine, the same 600 tables** (played after the reading, 07:16 UTC) | **+45.3 ± 3.0** | about +13 |
+
+- **A safe price for today's council is cheap here:** 1.3.
+- **For the average it costs 13**, two thirds of what the average brings. A form that is safe by what it leaves out, and not by its price, may keep more (`../room_safety/`, "A safe version").
+- **By blocks of 200 tables** the average at 0.24 leads by 2.7 ± 4.2, 7.0 ± 3.7 and 12.4 ± 3.9; at 0.06 by 13.3, 22.6 and 24.9, each ± 4.7.
+- **The lab build plays the same as main's:** today's council came out as in the first look in every block (+41.21, +32.78, +22.42).
+
+**The plan as it was written on 25 December 2026, 05:35 UTC, before its first counted figure:**
 
 The new council, "the average" (`../room/`, branch `claude/council-room-1`), wins far more at the exam's weak kinds than today's, but it can be milked at today's price. With a price of 0.24 for a big blind of risk it is meant to be safe (`../room_safety/`, branch `claude/outside-base-1`). What is left of its win then, against people whom nobody built it for?
 
