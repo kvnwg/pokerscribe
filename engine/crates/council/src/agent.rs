@@ -110,7 +110,7 @@ pub struct Trial {
     /// [`Weighing::agree`], [`Weighing::margin`], [`Weighing::deals`].
     pub agree: bool,
     pub margin: f64,
-    pub deals: usize,
+    pub deals: f64,
     /// All kinds are one: a player may be any of the asked models of any kind, and each counts as much as it fits the notes.
     pub pool: bool,
     /// Within a kind, a model counts by its fit to this power. 1: as in every named council. Above 1 it is a number of hands N, and the power
@@ -131,7 +131,7 @@ fn power(p: f64, hands: u32) -> f64 {
 }
 
 impl Trial {
-    /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=N`, `pool=on|off`, `within=X`, `between=X`,
+    /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=X`, `pool=on|off`, `within=X`, `between=X`,
     /// `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`. What is left is
     /// for [`Named::parse`], which knows none of them. For the programs that measure, not for an agent's name.
     pub fn split(words: &str) -> Result<(Trial, String), String> {
@@ -155,7 +155,7 @@ impl Trial {
                     trial.pull = Some(Pull { before, after, floor: Some(floor).filter(|x| *x < 0.5).ok_or_else(wrong)? });
                 }
                 Some(("fitted", x)) => trial.fitted = x.parse().ok().filter(|n| (1..=1000).contains(n)).ok_or_else(wrong)?,
-                Some(("deals", x)) => trial.deals = x.parse().ok().filter(|n| (1..=100).contains(n)).ok_or_else(wrong)?,
+                Some(("deals", x)) => trial.deals = x.parse().ok().filter(|n| (1.0..=100.0).contains(n)).ok_or_else(wrong)?,
                 _ => rest.push(word),
             }
         }

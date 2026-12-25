@@ -903,6 +903,17 @@
       "use": "Whether the council can read weak players better (docs/research/runs/council/reading/PLAN.md, $0). Trials 1,317,881, never counted. How well players are foretold, in bits: cards 1,317,882 (the known ones) and 1,317,883 (the candidates); our own practice players 1,317,891 with cards 1,317,892 (for learning) and 1,317,893 with cards 1,317,894 (for checking). Chips on fresh cards 1,317,901 (formula), 1,317,902 (amateur), 1,317,903 (learned). The rest held for follow-ups. Weak players from the exam's tuning range: 1,316,605 for trials, 1,316,608 (the room's), 1,316,693 and 1,316,694. The lab file's training is the room's 1,317,721. Registered before any of them is used for a counted figure.",
       "registered_in": "docs/research/runs/council/reading/PLAN.md",
       "date": "2026-12-25"
+    },
+    {
+      "name": "council-kinds",
+      "milestone": "later",
+      "seeds": [
+        1318106,
+        1318165
+      ],
+      "use": "Would more makers of model pay in the council, and one new maker (docs/research/runs/council/kinds/README.md, $0). Trials 1,318,106, never counted. The rest is given out on that page before it is used. Step 1 plays the players and cards of council-reading again (1,316,694 with 1,317,901 to 1,317,903) and those of council-room at gut (1,316,655 with 1,317,735).",
+      "registered_in": "docs/research/runs/council/kinds/README.md",
+      "date": "2026-12-25"
     }
   ]
 }
