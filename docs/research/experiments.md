@@ -12439,6 +12439,16 @@ A lab pilot in the trembling hand's lab, one training a form, nothing adopted. `
 - **With our best bot's council on both files** 11.3 ± 1.1 of the 11.9 is left (100 sessions a table): the two win different money, as far as this can see.
 - **Why the attackers win:** nobody at the practice table punishes our strategy for squeezing the weak players (the review, next to this). A second pilot gives that job to a free opponent with numbers of its own: `runs/trainer_hands/weak_seats/PILOT2.md`.
 
+## Weak seats with a free opponent: no form passes, the second set of numbers costs more than it gives back in 12 minutes (25 Dec 2026, $0)
+
+The second pilot in the same lab, one training a form, nothing adopted. `runs/trainer_hands/weak_seats/PILOT2.md`, seeds 1,318,302, 1,318,303, 1,318,306 and 1,318,309.
+
+- **The question:** does somebody at the practice table whose only job is to punish our strategy take the attackers' price away? He has numbers of his own and learns in every second round.
+- **The code is right.** Switched off it is the old trainer byte for byte, and in the small game with two players it comes near the exact answer.
+- **Every form fails the rule written before.** Alone among strangers -1.77, -1.96 and -4.26 bb/100 at p = 0.05, 0.1 and 0.2 (-0.4 allowed). At p = 0.1 fcpa6 wins 8.0 ± 1.3 more and off6 10.7 ± 1.4 (4 allowed). Without a free opponent it was 7.5 and 13.7.
+- **The likely reason:** ours learns in only half of the rounds. With nobody weak at all, such a file already wins 0.5 to 5.0 less at the weak tables than one trained as today.
+- **What it doesn't say:** all of it is after equal time, 12 minutes. A long training may pay for the second set. Nobody has measured that.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

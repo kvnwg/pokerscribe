@@ -1,6 +1,6 @@
 # The second pilot: weak seats with a free opponent ($0)
 
-Written on 25 December 2026, 13:57 UTC, on the manager's word, **before I have seen a line of the new code and before any figure.** The first pilot is in `README.md`: none passed. **RESULT: open, and not looking good. f10 and f20 are both outside the limits (17:10 UTC), so by the plan only p = 0.05 is still tried.** Nothing is launched and nothing is adopted by this.
+Written on 25 December 2026, 13:57 UTC, on the manager's word, **before I have seen a line of the new code and before any figure.** The first pilot is in `README.md`: none passed. **PILOT 2, THE ANSWER (18:10 UTC): no form passes, and it is over.** f05, f10 and f20 all lose far more among strong players than the rule allows, and the free opponent didn't take the attackers' price away in 12 minutes of training. Nothing is launched and nothing is adopted by this.
 
 **Like you're five.** Our bot practised with some bad players at the table and learned to take their money. But nobody at the table told it off when it got greedy, so a clever player can now take money from it. This time somebody at the table has only that job.
 
@@ -95,6 +95,30 @@ Minus e0, bb/100. In brackets the first pilot's file at the same p, which had no
 - **f05,** `0.05+one`, seed 1,318,306, as planned. It is decided by the same limits. If it fails, the pilot is over. Its discounts expect 8,800,000 rounds, read off between the speeds above, not measured.
 - **f00,** `0+one`, seed 1,318,309, **reported only.** Nobody is weak, but the free opponent sits there and takes half of the rounds. It shows what the second set costs all by itself in 12 minutes. If f00 already loses about as much as f10 does, the bill is mostly the halved learning, and a longer training would shrink it. If f00 is near e0, the bill is the weak seats', and time would not help.
 - **fall** (`0.1+all`) after them, reported only, as planned.
+
+## f05, and the answer (18:10 UTC)
+
+| Minus e0 | Limit | f05 | (a05) | f10 | f20 |
+| --- | --- | --- | --- | --- | --- |
+| Alone among strangers | -0.4 or better | **-1.77 ± 0.03** | (+0.23) | **-1.96** | **-4.26** |
+| A stranger among five of it | at most +0.4 | **+1.48 ± 0.07** | (-0.95) | **+0.55** | -2.72 |
+| fcpa6 wins more | at most +4 | +3.95 ± 1.28 | (+4.61) | **+7.99** | **+11.76** |
+| off6 wins more | at most +4 | **+5.25 ± 1.29** | (not played) | **+10.68** | **+17.66** |
+| The exam's three kinds | | +4.67 ± 0.34 | (+7.10) | +11.31 | +24.27 |
+| folk | | +2.75 ± 0.45 | (+8.82) | +9.16 | +20.21 |
+
+**f05 misses both limits among strangers, so rule 1 leaves nobody.** By the plan fgr and ftd aren't trained, and rules 2 and 3 are never asked. The unrelated gain of this form was never measured. fcpa6 and off6 are within 1.3 of their limits, so the plan asks for longer matches. They aren't played, because they can't change the answer.
+
+**What I read from it**
+
+- **The bill is mostly the second set's, not the weak seats'.** Beside the first pilot's file at the same p, the free opponent costs 2.0 alone among strangers at p = 0.05 and 1.7 at p = 0.1. From f05 to f10 the loss hardly moves.
+- **f00 says the same.** Nobody is weak there, but the free opponent sits at the table. It wins less than e0 at every weak table: -1.95 at `formula`, -3.32 at `amateur`, -0.45 at `learned` and -4.98 at the folk's (± 0.3 to 0.4). So I think that the lost half of the learning costs more here than the free opponent gives back. The match that would show it among strangers wasn't played (below).
+- **The thin average is real but small.** Decisions from places with no average or under 8 visits: f10 0.46% at `formula`, 0.57% at `amateur`, 0.31% at `learned`, 1.41% at the folk's. a10 has 0.22, 0.26, 0.15 and 0.73%, e0 0.34, 0.48, 0.19 and 1.22%. Against e0 that is 0.1 to 0.2 more such decisions in 100, about 0.2 to 0.3 in 100 hands. Even at a few big blinds each it stays under 1 bb/100 at these tables (estimated). Among strangers I haven't counted it.
+- **What this doesn't say.** All of it is at equal time, 12 minutes, on a small lab. In a long training the halved learning may cost much less. Nobody has measured that, and in the small game the attackers' price did go away.
+
+**Left out on the manager's word (18:03 UTC): f00's matches and fall.** They only matter for a file that sits at the table all the time. So does LBR6-wide-T for the new files, which wasn't played either. f00 was trained already, so its weak tables and its count are above. Its matches among strangers and against the attackers weren't played. fall wasn't trained.
+
+**What comes instead:** the practised file sits down for a single hand, and only when everybody still in is surely unlike us. `BOLDER.md` has the figures for that.
 
 ## The judges, the same cards as in the first pilot
 

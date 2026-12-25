@@ -25,6 +25,7 @@ blueprint = { path = "../blueprint" }
 council = { path = "../council" }
 # examples/free_check.rs seats them.
 folk = { path = "../folk" }
+gut = { path = "../gut" }
 
 [[bin]]
 name = "exam"
