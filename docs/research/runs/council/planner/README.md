@@ -1,12 +1,18 @@
 # PLANNER: how much can somebody win who plans a whole session around the council's account? ($0, on the lab file)
 
-**Status, 25 December 2026, 14:59 UTC: nothing far above 1 so far, and V1b's own safe price is 0.16, not 0.15.** The plan below was written before any figure. It closes the gap that our pages name themselves: "no attacker plans a whole session ahead". It changes no rule of the rented job `council-1`, but a hole here holds the exam.
+**Status, 25 December 2026, 15:36 UTC: parts 1 and 2 are nearly in, the live sessions go on. The plan below was written before any figure.**
 
-- **V1b's safe price by the old rule is 0.16.** `trap6` wins +0.577 ± 0.107 blinds an open hand more from five open councils of V1b than from five plain files (V1: +0.502 ± 0.107, on the same eight sessions). It was played at 0.15 so far. **For the manager:** one cent, but the rule says 0.16.
-- **The worst payer I could think of, the bookkeeper, gets 1.3 to 1.5 blinds booked for each blind it really loses** (300 sessions of 300 hands on the same cards as `trap6`). At V1's price of 0.15 that isn't enough to live on. At today's price of 0.06 it is just at two errors, so on the line.
-- **Paying isn't the attacker's best plan.** On paper, somebody who only plays their best (`trap6`), never pays on purpose, and strikes whenever the account happens to cover a hand wins the most: at most +5.8 ± 0.2 bb/100 more than from five plain files with today's council, +4.1 ± 0.1 with V1 and +4.7 ± 0.2 with V1b at 0.15, if keeping the councils sure of them cost nothing.
-  Most of that is the credit of 7.5 blinds that everybody starts with, and that the account never goes below 0.
-- Still to come: the other payers, wide-T, and the live sessions, which decide. The first ones play now.
+**What stands so far**
+
+1. **No price is broken by a cheap way of paying.** The worst payer I could build, the bookkeeper, is booked 1.3 to 1.5 blinds for each blind it really loses. Everybody who acts weak in a simple way gets 0.1 to 0.45.
+2. **Planning adds nothing. But the bar isn't met anyway, by a little.** The best plan is no plan: play one's best all the time, and strike whenever the account happens to cover a hand. That comes from the credit of 7.5 blinds, and from the luck of what gets booked: the account never goes below 0, so good luck counts and bad luck is forgotten.
+   The councils are then open in 7% to 8% of the hands.
+3. **V1b at 0.15 costs about +4.7 bb/100 over 300 hands, and the upper 95% bound is +6.4. The bar is +5.** So it isn't shown to hold. 40 live sessions agree, but say little yet: +7.6 ± 4.1.
+4. **It holds at 0.20** (+3.5, upper bound +4.8), **or at 0.15 if the account may go below 0** (+3.6, upper bound +4.9). The second is one line of code and should cost less at weak tables, but it is a new form that nobody has played.
+5. **Today's council at 0.06 is no better:** +5.8 on paper, upper bound +8.3.
+6. **V1b's safe price by the old rule is 0.16, not 0.15.** `trap6` wins +0.577 ± 0.107 blinds an open hand more from five open V1b than from five plain files (V1: +0.502 ± 0.107, on the same eight sessions).
+
+**For the manager:** the fourth exam, if it plays V1b, should know this first. The choice is between 0.15 with this attacker's +4.7 on the page, 0.20, and an account that may go below 0. Most of the width of the bound is the error of the strike; eight more sessions of strikes play now to make it smaller.
 
 **Who the attacker is.** They know our file, the council's exact play, its numbers and its account. They don't see hidden cards. That is much more than anybody at a real table knows. Such a player already wins about 47 bb/100 from five plain files, without any council (`../room_safety/reading-step1.txt`).
 **So everything here is what the councils cost beyond that:** what the attacker wins from five live councils, minus what the best attacker wins from five plain files on the same cards.
@@ -34,6 +40,30 @@ Each payer sits with five councils that never open (they play the file, and keep
 - **What makes a payer dangerous:** a booked blind buys 1 / (5 x price) open hands, and each brings what a strike brings. If booked x (strike / (5 x price)) is more than lost by two errors, paying again and again pays, however long the session. **That is the bar of part 1,** for each version at its price.
 - Sizes: 1,000 sessions of 300 hands for the quick payers, 300 for those who read the file (2 to 4, 13). One seed for all, so they meet the same cards.
 
+**The figures (300 sessions of 300 hands, seed 1,318,561, all on the same cards; a hand, in big blinds; `read.py payers`)**
+
+| | Wins | Loses against `trap6` | Loses against our file | Booked | Booked / lost |
+| --- | --- | --- | --- | --- | --- |
+| Our file | -0.009 ± 0.032 | +0.412 ± 0.036 | | +0.002 ± 0.001 | |
+| `trap6`, plays its best | +0.402 ± 0.037 | | -0.412 ± 0.036 | -0.027 ± 0.005 | |
+| The bookkeeper, M = 0.5 | +0.380 ± 0.039 | +0.022 ± 0.010 | | +0.005 ± 0.005 | **1.5** (against `trap6`) |
+| The bookkeeper, M = 1 | +0.303 ± 0.039 | +0.099 ± 0.017 | | +0.104 ± 0.007 | **1.3** (against `trap6`) |
+| Limps at every chance | -0.275 ± 0.038 | +0.678 ± 0.043 | +0.266 ± 0.029 | +0.041 ± 0.001 | 0.15 (against our file) |
+| Checks and calls up to one blind | -0.404 ± 0.033 | +0.806 ± 0.042 | +0.394 ± 0.033 | +0.179 ± 0.003 | 0.45 (against our file) |
+
+- The bar: what the bookkeeper's booked blinds buy, less what they cost. Today's council: +0.010 ± 0.010 a hand (M = 0.5) and +0.032 ± 0.016 (M = 1), so just at two errors. V1: 0.000 ± 0.010 and -0.011 ± 0.016.
+- An attacker who doesn't know the salt books as much as one who does (practice hands only), so a secret salt wouldn't help.
+- The other payers play now.
+
+**At other prices, on paper** (`trap6` all the time, the gate always open, V1b's strike of +0.577 ± 0.107; bb/100 over 300 hands, the upper 95% bound in brackets; `read.py prices`)
+
+| Price | As it is | The account may go below 0 | Credit of 5 |
+| --- | --- | --- | --- |
+| 0.15 | +4.7 (+6.4) | +3.6 (+4.9) | +4.1 (+5.5) |
+| 0.16 | +4.4 (+6.0) | +3.4 (+4.6) | +3.8 (+5.2) |
+| 0.18 | +3.9 (+5.3) | +3.0 (+4.1) | +3.4 (+4.6) |
+| 0.20 | +3.5 (+4.8) | +2.7 (+3.7) | +3.1 (+4.2) |
+
 ## Part 2: the best strike
 
 - V1b's strikes against `fcpa6` and `trap6`, as above.
@@ -52,7 +82,7 @@ The attacker reads the live notes at every hand, so nothing is frozen. The plans
 **The choice, fixed at 14:59 UTC, before any live hand counted:** on both halves of the payers' sessions the best plan on paper is the simplest one: play one's best all the time as `trap6`, never pay on purpose, and strike whenever the councils are open. The plan of the dynamic program and the bookkeeper with M = 1 win less on the other half than where they were chosen. So this one plays live:
 
 - It reads all five councils' notes and accounts at every hand. Where a council is open, it knows what that one does with every hand; where not, that it plays the file.
-- While the accounts would cover a hand but fewer than three councils are sure of it, it limps wherever it can, which our file never does. That opens them.
+- While the accounts would cover a hand but fewer than three councils are sure of it, it limps with the hands that our file would play. Our file never limps, so that opens them.
 - V1b at 0.15 first, on sessions 0 to 199 of seed 1,318,566, in blocks of 40, and then V0 and V1 on the first 40 or more. Beside it `trap6` and `fcpa6` at five plain files on the same cards: the better of the two over all sessions is what gets subtracted.
 - The bookkeeper with M = 0.5, which is as good on paper, plays V1b after that, if there is time.
 

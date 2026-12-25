@@ -5,6 +5,9 @@
     python docs/research/runs/council/planner/read.py plan FOLDER PRICE STRIKE HANDS [OUT]
         part 3 on paper: PRICE is what a hand costs among five councils, STRIKE what an open hand wins more than from five plain files.
         Works the plan out on the even sessions, values it on the odd ones, and writes it down for `examples/planner.rs`.
+    python docs/research/runs/council/planner/read.py strikes FOLDER    part 2: an open hand by seat and cards, and wide-T beside trap6
+    python docs/research/runs/council/planner/read.py prices FOLDER STRIKE ERROR    on paper: the same attacker at other prices
+    python docs/research/runs/council/planner/read.py live FOLDER       part 3: live sessions, against the better attacker at five plain files
 
 Per hand, in big blinds, one standard error after the ±, by session. All payers of a folder meet the same cards, so they are compared hand by hand.
 """
@@ -39,9 +42,9 @@ def by_session(table, f):
     return {s: mean(f(r) for r in hands) for s, hands in table.items()}
 
 
-def opened(booked, price, floor=0.0):
+def opened(booked, price, floor=0.0, credit=CREDIT):
     """The share of a session's hands that the account pays for, if the gate is always open and nothing else is booked."""
-    account, hands = CREDIT, 0
+    account, hands = credit, 0
     for gave in booked:
         pays = account >= price
         hands += pays
@@ -71,6 +74,68 @@ def payers(folder):
         more = {form: [(book[s] - free[s]) * strike / price - (won["trap6"][s] - won[who][s]) for s in both] for form, (price, strike) in FORMS.items()}
         ratio = mean(book[s] - free[s] for s in both) / mean(won["trap6"][s] - won[who][s] for s in both)
         print(f"  {who:16} booked / lost {ratio:5.2f}   " + "   ".join(f"{form} {show(x)}" for form, x in more.items()))
+
+
+def live(folder, *whom):
+    """FOLDER/plain/FIRST/WHO.csv and FOLDER/FORM/FIRST/WHO.csv, in blocks of sessions."""
+    def of(form, who):
+        out = {}
+        for path in sorted(Path(folder, form).glob(f"*/{who}.csv")): out.update(rows(path))
+        return out
+    plain = {who: of("plain", who) for who in ("trap6", "fcpa6")}
+    totals = {who: by_session(t, lambda r: float(r["won"])) for who, t in plain.items()}
+    print("from five plain files, a hand: " + ", ".join(f"{who} {show(list(x.values()))}" for who, x in totals.items()) + f"; {len(totals['trap6'])} sessions")
+    best = max(totals, key=lambda who: mean(totals[who].values()))
+    for form in sorted(p.name for p in Path(folder).iterdir() if p.is_dir() and p.name != "plain"):
+        for who in sorted({p.stem for p in Path(folder, form).glob("*/*.csv")}):
+            table = of(form, who)
+            both = sorted(set(table) & set(totals[best]))
+            won = by_session(table, lambda r: float(r["won"]))
+            more = [100 * (won[s] - totals[best][s]) for s in both]
+            same = [100 * (won[s] - totals["trap6"][s]) for s in both]
+            its = stdev(same) / len(same) ** 0.5
+            hands = [(r, q) for s in both for r, q in zip(table[s], plain["trap6"][s])]
+            open_ = [(r, q) for r, q in hands if int(r["open"]) >= 3]
+            print(f"{form} {who}, {len(both)} sessions: {show(same, 1)} bb/100 more than trap6 from five plain files on the same cards, upper 95% bound {mean(same) + 1.96 * its:+.1f}; {show(more, 1)} more than {best}")
+            gains = [float(r["won"]) - float(q["won"]) for r, q in open_]
+            shut = [float(r["won"]) - float(q["won"]) for r, q in hands if int(r["open"]) < 3]
+            print(f"  open to it (three councils or more) in {len(open_) / len(hands):.1%} of the hands; it wins {show(gains)} a hand more there than trap6 from plain files, and {show(shut)} in the others")
+            within = 0
+            for s in both:
+                for r, after in zip(table[s], table[s][1:]):
+                    within += int(r["open"]) == 0 and float(after["account"]) < float(r["account"]) + min(float(r["booked"]), 0) - 0.01
+            print(f"  hands that started with every council shut and cost something: {within / len(hands):.2%}; booked {mean(float(r['booked']) for r, _ in hands):+.3f} a hand; same result as trap6 in {mean(x == 0 for x in shut):.0%} of the shut hands")
+            if len(open_) > 500:
+                print("  by seat: " + ", ".join(f"{name} {show([float(r['won']) - float(q['won']) for r, q in open_ if int(r['seat']) == k], 2)}" for k, name in enumerate(SEATS)))
+                print("  by the attacker's cards, best fifth first: " + ", ".join(show([float(r["won"]) - float(q["won"]) for r, q in open_ if int(r["tenth"]) // 2 == k], 2) for k in range(5)))
+
+
+def strikes(folder):
+    """FOLDER/plain/WHO.csv, and FOLDER/SLOT/WHO.csv: the same session of cards at five open councils."""
+    plain = {p.stem: rows(p) for p in Path(folder, "plain").glob("*.csv")}
+    print("from five plain files, a hand: " + ", ".join(f"{who} {show([float(r['won']) for h in t.values() for r in h])}" for who, t in sorted(plain.items())))
+    for who in sorted(plain):
+        pairs = []
+        for path in sorted(Path(folder).glob(f"[0-9]*/{who}.csv")):
+            pairs += [(r, q) for s, hands in rows(path).items() for r, q in zip(hands, plain[who][s])]
+        if not pairs: continue
+        more = lambda some: show([float(r["won"]) - float(q["won"]) for r, q in some], 2)
+        print(f"{who}: {more(pairs)} a hand more from five open councils, {len(pairs)} hands; the strike itself books {show([float(r['booked']) for r, _ in pairs])}")
+        print("  by seat: " + ", ".join(f"{name} {more([x for x in pairs if int(x[0]['seat']) == k])}" for k, name in enumerate(SEATS)))
+        print("  by the attacker's cards, best fifth first: " + ", ".join(more([x for x in pairs if int(x[0]["tenth"]) // 2 == k]) for k in range(5)))
+
+
+def prices(folder, strike, error):
+    """On paper: what trap6 wins more over a session at each price among five councils, if an open hand is worth `strike`, and with two errors on top."""
+    strike, high = float(strike), float(strike) + 1.96 * float(error)
+    paths = [[float(r["booked"]) for r in hands] for hands in rows(Path(folder) / "trap6.csv").values()]
+    print("price  hands open, wins, upper bound (bb/100): as it is | the account may go below 0 | credit 5 | both")
+    for price in (0.06, 0.09, 0.12, 0.15, 0.16, 0.18, 0.20, 0.25, 0.30):
+        cells = []
+        for credit, floor in ((7.5, 0.0), (7.5, float("-inf")), (5.0, 0.0), (5.0, float("-inf"))):
+            share = mean(opened(x, 5 * price, floor, credit) for x in paths)
+            cells.append(f"{share:6.1%} {100 * share * strike:+5.1f} {100 * share * high:+5.1f}")
+        print(f"{price:.2f}   " + " | ".join(cells))
 
 
 STEP = 0.25  # of the account, in the plan
@@ -150,4 +215,4 @@ def plan(folder, price, strike, hands, out=None):
 
 
 if __name__ == "__main__":
-    {"payers": payers, "plan": plan}[sys.argv[1]](*sys.argv[2:])
+    {"payers": payers, "plan": plan, "live": live, "prices": prices, "strikes": strikes}[sys.argv[1]](*sys.argv[2:])

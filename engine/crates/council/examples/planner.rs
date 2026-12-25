@@ -15,8 +15,8 @@
 //! what each move will book, the error included. With `--guess` it doesn't know the councils' salt, and knows only what a move books on average.
 //!
 //! `plans:SETTING:M` is for live councils: the bookkeeper who also knows at every hand what each council has written down, and so which of them are
-//! open to it, and what those would do with every hand. While the accounts would pay but the councils aren't sure of it, it limps wherever it can: that
-//! costs little and our file never does it. M is a number, or a file with a line for each number of hands left (the last line is for all
+//! open to it, and what those would do with every hand. While the accounts would pay but the councils aren't sure of it, it limps with the hands
+//! that our file would play: that costs little and our file never does it. M is a number, or a file with a line for each number of hands left (the last line is for all
 //! larger ones): what one more blind is worth when the account holds 0, 1, 2, ... blinds.
 //!
 //! One line a hand, in big blinds, into `FOLDER/NAME.csv`: the seat (0 is the button, 1 the small blind), the player's cards as one of 169 and its tenth (0
@@ -228,11 +228,6 @@ impl Player for Bookkeeper {
         self.seen = view.history().len();
         let street = view.street().index();
         let limp = street == 0 && state.max_bet() == state.big_blind() && me != state.big_blind_seat();
-        if limp && self.live.as_ref().is_some_and(|x| x.limps) {
-            self.pending += self.book(&state, Action::Call);
-            self.core = Some(core);
-            return Action::Call;
-        }
         // Fold is worth 0 chips and books nothing. Each other move: chips, and what it books.
         let options: Vec<(Action, f64)> = match &self.setup.config.streets[street] {
             StreetPolicy::Local { .. } => {
@@ -244,9 +239,13 @@ impl Player for Bookkeeper {
                 let mut probs = ActionProbs::new();
                 play.action_probs(&PublicState::new(&state), view.hole(), &mut probs);
                 let weights: Vec<f64> = probs.as_slice().iter().map(|x| x.1.max(0.0)).collect();
-                let action = probs.as_slice()[view.pick(&weights)].0;
-                self.core = Some(core);
+                let mut action = probs.as_slice()[view.pick(&weights)].0;
                 // our file's own move books nothing
+                if limp && action != Action::Fold && self.live.as_ref().is_some_and(|x| x.limps) {
+                    action = Action::Call;
+                    self.pending += self.book(&state, action);
+                }
+                self.core = Some(core);
                 return action;
             }
         };
