@@ -50,7 +50,8 @@ use crate::buckets::{Buckets, TablesInfo};
 use crate::file::{Export, FileGame, GroupsInfo, Header, OpenFile, StrategyFile};
 use crate::probs::Load;
 use crate::regrets::RegretSummary;
-use crate::spec::{Spec, TableSpec, Training, TrembleSettings};
+use crate::spec::{Spec, TableSpec, Training, TrembleSettings, WeakSeatsSettings};
+use crate::weak_seats;
 
 /// The game a blueprint trains on.
 pub type BlueprintGame = AbstractGame<Arc<Buckets>>;
@@ -160,6 +161,8 @@ impl RunSpec for TableSpec {
         let cfg = self.training.mccfr_config();
         match (dense_layout(self, &game)?, checkpoint) {
             (Some(layout), saved) if self.training.every_hand => {
+                // First of all: a program without them is to stop before it takes any memory.
+                let weak = self.training.weak_seats.as_ref().map(weak_seats::asked_for).transpose().map_err(bad)?;
                 let mut solver = match saved {
                     Some(path) => Mccfr::resume_every_hand(game, layout, path)?,
                     None => {
@@ -169,6 +172,7 @@ impl RunSpec for TableSpec {
                 };
                 // Also after a resume: the checkpoint doesn't know of it.
                 solver.set_tremble(self.training.tremble.map(Into::into));
+                solver.set_visitors(weak);
                 Ok(solver)
             }
             (Some(layout), Some(path)) => Mccfr::resume_dense(game, layout, path),
@@ -234,6 +238,9 @@ pub struct Session {
     /// new machine with the checkpoint and this log, but no `spec.json`, still knows.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tremble: Option<TrembleSettings>,
+    /// The spec's `training.weak_seats`, likewise.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub weak_seats: Option<WeakSeatsSettings>,
 }
 
 /// A run: its spec, its tables and the solver.
@@ -647,13 +654,14 @@ impl<S: RunSpec> Trainer<S> {
             Err(e) if e.kind() == io::ErrorKind::NotFound => Vec::new(),
             Err(e) => return Err(e),
         };
-        let tremble = spec.training().tremble;
-        if let Some(s) = sessions.iter().find(|s| s.tremble != tremble) {
+        let Training { tremble, weak_seats, .. } = spec.training();
+        if let Some(s) = sessions.iter().find(|s| (&s.tremble, &s.weak_seats) != (tremble, weak_seats)) {
             return Err(bad(format!(
-                "{} was trained with {:?} up to round {}, and the spec says {tremble:?}: a run keeps \
-                 its trembling hand",
+                "{} was trained with {:?} and {:?} up to round {}, and the spec says {tremble:?} and \
+                 {weak_seats:?}: a run keeps its trembling hand and its weak seats",
                 dir.display(),
                 s.tremble,
+                s.weak_seats,
                 s.to
             )));
         }
@@ -837,6 +845,7 @@ impl<S: RunSpec> Trainer<S> {
             stopped: stop == Stop::Requested,
             groups,
             tremble: self.spec.training().tremble,
+            weak_seats: self.spec.training().weak_seats.clone(),
         };
         let mut log = fs::OpenOptions::new()
             .create(true)

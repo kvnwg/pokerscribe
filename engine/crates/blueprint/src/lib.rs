@@ -55,6 +55,7 @@ pub mod pack;
 pub mod play;
 pub mod post;
 pub mod probs;
+pub mod program;
 pub mod regrets;
 pub mod respond;
 pub mod route;
@@ -65,6 +66,7 @@ pub mod stream;
 pub mod table_match;
 pub mod table_play;
 pub mod train;
+pub mod weak_seats;
 
 pub use buckets::{tables_info, Buckets, TablesInfo};
 pub use file::{
@@ -79,7 +81,8 @@ pub use respond::{response_value, ResponseGame, ResponseState, ResponseValue};
 pub use route::{open_route, FileRoute, LimpRoute, RouteScope};
 pub use spec::{
     describe_menu, describe_table_menus, menu, rake_chips, table_menus, with_limp, DenseSettings,
-    LimpRule, PruneSettings, ShareRule, Spec, TableSpec, Training, TrembleSettings, MENU_NAMES,
+    LimpRule, PruneSettings, ShareRule, Spec, TableSpec, Training, TrembleSettings,
+    WeakSeatsSettings, MENU_NAMES,
 };
 pub use regrets::RegretSummary;
 pub use stream::{export_streamed, StreamedExport};
@@ -89,3 +92,4 @@ pub use train::{
     peak_resident_bytes, resident_bytes, BlueprintGame, GoesOnFrom, Progress, Run, RunSpec, Session,
     TableBlueprintGame, TableRun, Trainer, Watch, MAX_TABLE_DECISIONS,
 };
+pub use weak_seats::{AtTheTable, WeakPlayers, WeakSeats};

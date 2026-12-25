@@ -213,6 +213,33 @@ impl From<TrembleSettings> for cfr::Tremble {
     }
 }
 
+/// `training.weak_seats`: some of the others are weak players while the blueprint is trained ([`crate::weak_seats`]).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WeakSeatsSettings {
+    /// The chance that one of the others is a weak player for a whole deal. Above 0, at most 0.5.
+    pub chance: f64,
+    /// Their kinds, a letter each (the council's `GTDR`).
+    pub kinds: String,
+    /// The seed that draws those who aren't in a file.
+    pub people: u64,
+}
+
+impl WeakSeatsSettings {
+    pub fn check(&self) -> Result<(), String> {
+        if !(self.chance > 0.0 && self.chance <= 0.5) {
+            return Err(format!(
+                "`training.weak_seats`: a chance above 0 and at most 0.5, not {} (left out: nobody is weak)",
+                self.chance
+            ));
+        }
+        if self.kinds.is_empty() || !self.kinds.bytes().all(|c| c.is_ascii_uppercase()) {
+            return Err(format!("`training.weak_seats`: a capital letter for each kind, not {:?}", self.kinds));
+        }
+        Ok(())
+    }
+}
+
 /// How the blueprint is trained: external-sampling MCCFR from the cfr crate, on the one hand
 /// each player is dealt or on every hand of the trained player (`every_hand`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -250,6 +277,10 @@ pub struct Training {
     /// refused. Left out of the JSON when `None`: then nothing trembles, as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tremble: Option<TrembleSettings>,
+    /// With `every_hand`: some of the others are weak players. As with `tremble`, a run keeps them and its records name
+    /// them. Left out of the JSON when `None`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub weak_seats: Option<WeakSeatsSettings>,
 }
 
 impl Default for Training {
@@ -267,6 +298,7 @@ impl Default for Training {
             every_hand: false,
             hands_per_deal: None,
             tremble: None,
+            weak_seats: None,
         }
     }
 }
@@ -307,6 +339,12 @@ impl Training {
             }
             tremble.check()?;
         }
+        if let Some(weak) = &self.weak_seats {
+            if !self.every_hand || self.tremble.is_some() {
+                return Err("`training.weak_seats` needs `\"every_hand\": true`, and nobody has tried it with `tremble`".into());
+            }
+            weak.check()?;
+        }
         Ok(())
     }
 
@@ -322,6 +360,7 @@ impl Training {
             every_hand: false,
             hands_per_deal: None,
             tremble: None,
+            weak_seats: None,
             ..self.clone()
         }
     }
@@ -903,6 +942,18 @@ mod tests {
         // Words it doesn't know are refused: they would train another file than the one asked for.
         assert!(read(r#", "tremble": {"chance": 0.1, "least": 0.1}"#).is_err());
         assert!(read(r#", "tremble": 0.1"#).is_err());
+
+        // Weak seats, in the same way.
+        let weak = WeakSeatsSettings { chance: 0.1, kinds: "GTDR".into(), people: 7 };
+        let with = read(r#", "weak_seats": {"chance": 0.1, "kinds": "GTDR", "people": 7}"#).unwrap();
+        assert_eq!((&with.weak_seats, with.check(true)), (&Some(weak), Ok(())));
+        assert_eq!(with.of_a_response(1, 1).weak_seats, None);
+        assert!(!serde_json::to_string(&without).unwrap().contains("weak"));
+        let both = Training { tremble: Some(TrembleSettings { chance: 0.02, corrected: None }), ..with.clone() };
+        assert!(both.check(true).unwrap_err().contains("weak_seats"));
+        let bad = read(r#", "weak_seats": {"chance": 0, "kinds": "G", "people": 7}"#).unwrap();
+        assert!(bad.check(true).unwrap_err().contains("nobody is weak"));
+        assert!(read(r#", "weak_seats": {"chance": 0.1}"#).is_err());
     }
 
     /// Phase 10: antes and the rake. Without them a spec's JSON has neither field, so every
