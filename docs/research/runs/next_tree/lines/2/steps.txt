@@ -43,3 +43,7 @@
 2026-12-25T17:19:17Z push failed, the lines are kept
 2026-12-25T17:19:17Z B is there
 2026-12-25T17:20:15Z push failed, the lines are kept
+2026-12-25T17:22:33Z folk-more.jsonl done, 103 s
+2026-12-25T17:22:43Z formula-more.jsonl done, 10 s
+2026-12-25T17:22:54Z amateur-more.jsonl done, 11 s
+2026-12-25T17:23:05Z learned-more.jsonl done, 11 s
