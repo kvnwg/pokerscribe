@@ -1,6 +1,26 @@
 # The next tree: where it stands
 
-**14:09 UTC, 25 December 2026. No result yet. Four machines run (M = 1 to 4, the helpers since 12:46).** The question, the sizes, the counts, the rule and the full-size estimate are in `PLAN.md`. This page gets the answer.
+**14:54 UTC, 25 December 2026. No result yet: the rule is read once, when all four machines are in (about 17:50).** The question, the sizes, the counts, the rule and the full-size estimate are in `PLAN.md`. This page gets the answer.
+
+## The first pair, only a look
+
+**It decides nothing and changes nothing in the rule.** One pair of trainings of four, `wide` against today's tree, bb/100. The error is the luck of the cards only. How far two trainings of the same tree lie apart isn't in it.
+
+| Minus today's tree, 40 minutes each | Strong tables | Weak tables |
+| --- | --- | --- |
+| **`wide`** | **-0.16 ± 0.22** | **+0.41 ± 0.65** |
+| `nearest`, only another reading | -0.00 ± 0.04 | +0.04 ± 0.15 |
+| Today's tree, 20 minutes | -0.97 ± 0.14 | -0.98 ± 0.46 |
+| `wide`, 20 minutes | -1.29 ± 0.23 | -1.43 ± 0.67 |
+
+| | Outside bot | `third` | `lean` | Folk | Formula | Amateur | Learned |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `wide` | -0.07 ± 0.33 | +0.17 ± 0.32 | -0.57 ± 0.32 | +1.5 ± 1.5 | -1.1 ± 1.1 | -2.2 ± 1.3 | +3.5 ± 1.2 |
+| `nearest` | -0.21 ± 0.10 | +0.21 ± 0.09 | 0.00 | +0.4 ± 0.3 | -0.6 ± 0.3 | +0.2 ± 0.3 | +0.1 ± 0.3 |
+
+- **`wide` isn't ahead in this pair, not even among the outside bot's files,** whose re-raise and flop sizes it knows. For the rule it would have to be ahead by 2.5 errors.
+- **It hardly catches up:** 0.33 ± 0.23 behind after 20 minutes, 0.16 ± 0.22 after 40. The two differ by less than their errors.
+- **`nearest` looks like nothing on average.** It takes at the outside bot what it gives at `third`.
 
 ## HELPERS: ONE MORE COMMAND, NO NEW START
 
@@ -24,21 +44,22 @@ The trees are final. **What was tried, 12:16 to 12:38 UTC:** the whole script in
 | fcpa6 and wide-T, against today's tree, `wide` and `two` | Yes (wide-T against `two` was cut short) |
 | The reading of one machine's figures | Yes |
 | B's two tables | Yes, at 12:56 UTC with `lean`: 48,000 hands, no illegal move |
-| **`wide` and `between` for the full 40 minutes** | Not yet. Memory is the risk: today's tree took 9.5 GB in earlier pairs, for these two I expect 10 to 12 of 15 |
+| **`wide` for the full 40 minutes** | Yes, on machine 1: 10.5 GB of memory of 15, today's tree 9.2 |
+| `between` for the full 40 minutes | Running since 14:51 UTC |
 
-I think starting now is right: a stop would come out on my machine first, at about 14:00, and the script goes on where it stopped. The commands are in `PLAN.md`, "What each machine does".
+The commands are in `PLAN.md`, "What each machine does".
 
-## My machine's times (estimated)
+## My machine's times
 
 | What | UTC |
 | --- | --- |
-| Both strangers trained (from 12:39) | 13:12 |
-| Today's tree and `wide` trained | 14:36 |
-| **`wide` played, the first figures** | **15:10** |
-| `between` trained, `two` played | 16:10 |
-| Attackers, finished | 16:55 |
+| Both strangers trained | 13:10 |
+| Today's tree and `wide` trained | 14:33 |
+| **`wide` played, the first figures** | **14:51** |
+| `between` trained, `two` played | 15:50 (estimated) |
+| Attackers and the extra weak tables, finished | 16:45 (estimated) |
 
-**That is about 40 minutes later than asked** for the first pair. Two reasons: the strangers had to be trained again (`PLAN.md`), and the trial came first. The helpers also build the programs, the card tables and B's file, so they finish about 17:15. With the extra weak tables the reading by the rule comes about 17:50, when all four are in.
+The helpers also build the programs, the card tables and the outside bot's file, so they finish about 17:15. With the extra weak tables the reading by the rule comes about 17:50, when all four are in.
 
 ## Full size says: go on (the rented job, 13:58 UTC)
 

@@ -77,7 +77,7 @@ The base is the training of `big-tree` (`../trainer_hands/full_size/RESULTS.md` 
 | **`between`, 200 card groups**, beside the `big-tree` we have | c4a-standard-64 | about 148 GB | 3.2 hours, about $6 | 2.1 hours, about $4 | 23 GB more, 39 in all |
 | `between`, 145 card groups | c4a-highcpu-64 | about 111 GB | 3.2 hours, about $5 | 2.1 hours, about $3.30 | 16.5 GB more, 33 in all |
 
-- **Hours:** I assume that both new trees make 0.8 of today's rounds a second. Not measured yet. The lab's trainings measure them, and then this table is corrected.
+- **Hours:** the table assumes that both new trees make 0.8 of today's rounds a second. **Measured in the lab for `wide`, machine 1: 0.78** (19.39 million rounds in 40 minutes against 24.81 million). That adds about 4 minutes to 3.2 hours, so the table stays. There `wide` had 42 card groups against 60. With 200 groups for both trees the bigger memory could slow it a little more, which isn't measured. `between` follows.
 - **Price:** a c4a-standard-64 costs 1.19 times a c4a-highcpu-64, a c4a-highmem-64 1.56 times (Google's Spot prices for a core and a GB, read today, region not named). Multiplied by the $1.56 that we really paid. Nobody needs the highmem machine.
 - **The exam isn't in it:** about $2.10 for the last one, a little more for two files or a bigger one.
 - **Disk:** the project may have 500 GB. The last state is about 137 GB and lies there twice while it is saved, with four files of 23 GB. That fits, narrowly.
