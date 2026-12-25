@@ -1,6 +1,6 @@
 # The next tree with four times the training: is it ahead at full size after all? The plan ($0)
 
-**THE NIGHT'S LOOK: READY** (20:56 UTC). It ran through from the start to the end in miniature on practice cards. **Machine 3 can start now** (its commands are under "Commands"). No figure of it exists yet
+**THE NIGHT'S LOOK: running** (22:58 UTC): on machine 1 since 22:57, on machine 3 since about 21:00 by its branch, machines 2 and 4 are starting. **Start it detached, as under "Commands": a session's background task ends after two hours at most, and one training takes 160 minutes.** No figure of it exists yet
 
 Written on 25 December 2026, 20:00 UTC, before any file of it was trained. The manager's order of 19:58 UTC. A lab test: $0, it adopts nothing, launches nothing and changes no rule.
 
@@ -96,7 +96,7 @@ Two minutes a training instead of 160, on practice cards (1,318,833 and up). Eve
 
 ```
 git pull --no-edit origin claude/next-tree-1
-M=3 nohup bash docs/research/runs/next_tree/longer/longer.sh > ~/night.txt 2>&1 &
+M=3 setsid nohup bash docs/research/runs/next_tree/longer/longer.sh > ~/night.txt 2>&1 < /dev/null &
 sleep 20; tail -3 ~/night.txt      # says "build", or what is missing
 ```
 
@@ -105,6 +105,7 @@ sleep 20; tail -3 ~/night.txt      # says "build", or what is missing
 - **If it says "another part of the lab still runs here":** since 22:52 UTC it names the program that it found. Before, a waiting command with a script's name in its own text was enough to stop it (machine 4 at 22:51). `git pull` and start again.
 - **If the disk is short:** it deletes no old file by itself. In the lab's folder these may go once the second lab is over: `files/mwi-*`, `files/wide-*`, `files/between-*` and `two/files/*`. **`files/lean-1.bps`, `files/third-1.bps`, `tables/k60s` and `b/` must stay.**
 - It builds only the trainer (a small patch, `files_at.patch`, in its own copy) and uses the second lab's other programs.
+- **Detached, with `setsid nohup`, never as a session's own background task:** those are stopped after two hours, and a training that is cut off starts again from zero. A second command that only waits keeps the container awake.
 - Nothing else may run beside it. The same command goes on after a stop.
 - Its lines go to `claude/next-tree-lines-M`, folder `next_tree/longer/lines/M`.
 
