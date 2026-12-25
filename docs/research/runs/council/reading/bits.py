@@ -2,6 +2,7 @@
 
     python3 bits.py known DIR MAKER [MAKER ...]             the known ones: bits lost against the truth, by six measures
     python3 bits.py pick DIR ROWS.csv [ROWS.csv ...]        which measure puts the known ones in the order of their chips (chips.py's rows)
+    python3 bits.py sides DIR ROWS.csv [ROWS.csv ...]       the second round: DIR holds sessions that the average played (run.sh's step played)
     python3 bits.py soft DIR MAKER [MAKER ...] [--away]     softer weights: a table of the powers a and b
         --away: without the models related to the maker; --measures=AB: which measures; --asked=12: models asked of each kind; --at=30: only the notes after 30 hands
     python3 bits.py fitted DIR MAKER [MAKER ...] [--away]   fitted models, for every pull that was tried; --powers=a:b,...
@@ -24,6 +25,9 @@ ASKED = 12
 LEAST_SHOWN = 0.02
 # The same for the cards: nobody is called wrong by more than a factor of 50 about them.
 LEAST_CARDS = 0.02
+# bits.rs writes no chance below 1e-30. A model that is down there called what happened impossible, and has nothing more to say about the hand.
+NEVER = np.log(1e-30) + 1e-3
+OUT = -1e4
 MEASURES = {
     "A move": lambda x: (x["move"], None),
     "B with cards": lambda x: (x["with"], None),
@@ -31,7 +35,11 @@ MEASURES = {
     "D against a bet": lambda x: (x["with"], x["free"] == 0),
     "E after the flop": lambda x: (x["with"], x["street"] > 0),
     "F by the pot": lambda x: (x["with"], x["pot"]),
+    # For sessions that a council played (`bits --play`): only while we are still in the hand.
+    "P in the hand": lambda x: (x["with"], x["pot"] * (x["we"] > 0)),
 }
+# The six of the first rule in PLAN.md.
+SIX = [m for m in MEASURES if m[0] in "ABCDEF"]
 
 
 class Session:
@@ -118,16 +126,25 @@ def says(session, about, groups, at, power=1.0, between=0.0, count=ASKED, played
             n = session.notes[at][:, session.groups[g]]
             fit = lse(notes if played else n, 1) - np.log(n.shape[1])
         w = power * (notes - notes.max(axis=1, keepdims=True))[who]
+        told = np.where(told <= NEVER, OUT, told)
         b, a, cb, ca = (lse(w + told[:, :, k], 1) for k in range(4))
         parts.append((b, a, cb, ca, lse(w, 1)))
         fits.append(fit[who])
     b, a, cb, ca, w0 = (np.stack([p[k] for p in parts], 1) for k in range(5))
     share = between * (np.stack(fits, 1) + b - w0)  # the hand so far counts too
+    # A kind that called the hand so far impossible has no say in the rest of it, whether by what everybody saw or with the cards known.
+    share = np.where(b < OUT / 2, OUT, share)
     share = share - lse(share, 1)[:, None]
-    move = lse(share + a - b, 1)
-    cards = lse(share + cb - b, 1)
-    with_cards = lse(share + ca - b, 1) - cards
-    return {"move": move, "with": np.maximum(with_cards, np.log(LEAST_SHOWN)), "cards": np.maximum(cards, np.log(LEAST_CARDS))}
+    a, cb, ca = (np.where(x < OUT / 2, OUT, x - b) for x in (a, cb, ca))
+    move = lse(share + a, 1)
+    cards = lse(share + cb, 1)
+    with_cards = lse(share + ca, 1) - cards
+    said = {"move": np.maximum(move, np.log(LEAST_SHOWN)), "with": np.maximum(with_cards, np.log(LEAST_SHOWN)), "cards": np.maximum(cards, np.log(LEAST_CARDS))}
+    # If nobody has a say left, they paid for it at the move they called impossible. The rest of the hand counts for nothing: what the truth says.
+    truth = of_truth(session)
+    said["move"] = np.where(np.all(b < OUT / 2, axis=1), truth["move"], said["move"])
+    said["with"] = np.where(cards < OUT / 2, truth["with"], said["with"])
+    return said
 
 
 def of_truth(session):
@@ -180,7 +197,7 @@ def known(folder, makers):
     # What each says is worked out once, for all measures.
     said = {(name, m): [[says(s, a, at=i, **arm) for i in range(len(a["at"]))] for s in d]
             for name, arm in ARMS.items() for m, (a, d) in data.items() if name != "the right maker" or a["crowd"]}
-    for measure in MEASURES:
+    for measure in SIX:
         print(f"\n== {measure}: bits lost a decision. The truth itself: " + ", ".join(f"{m} {cell(*mean([level(s, measure) for s in d]))}" for m, (_, d) in data.items()))
         print(f"{'':18}" + "".join(f" | {'after ' + str(n) + ' hands':>15}" for n in about["at"]) + "".join(f" | {m + ' 30-300':>16}" for m in makers))
         late = [i for i, n in enumerate(about["at"]) if n >= 30]
@@ -217,14 +234,14 @@ def pick(folder, paths):
     import chips
     rows = chips.read(paths)
     free = "salt=1&home=seat&margin=0&hedge=0&gate=off&"
-    right = {m: [] for m in MEASURES}
+    right = {m: [] for m in SIX}
     for maker, arms in rows.items():
         about, sessions = load(folder, maker)
         won, lost_ = {}, {}
         for played, name in PLAYED.items():
             arm = arms[chips.words("", played if "see=" in played else free + played)]
             won[name] = {k: chips.figure(r, None, True) for k, r in arm.items()}
-            lost_[name] = np.zeros(len(MEASURES)) if name == "the truth" else over(sessions, about, ARMS[name]["groups"], MEASURES, 0, 1.0, ARMS[name].get("between", 0.0)).mean(axis=0)
+            lost_[name] = np.zeros(len(SIX)) if name == "the truth" else over(sessions, about, ARMS[name]["groups"], SIX, 0, 1.0, ARMS[name].get("between", 0.0)).mean(axis=0)
         names = list(won)
         pairs = []
         for i, one in enumerate(names):
@@ -235,11 +252,11 @@ def pick(folder, paths):
         x = np.array([lost_[n] for n in names])
         y = np.array([mean(list(won[n].values()))[0] for n in names])
         print(f"\n== {maker}: {len(pairs)} pairs of {len(names)} differ clearly in chips")
-        print(f"{'':18} | {'chips':>7}" + "".join(f" | {m:>16}" for m in MEASURES))
+        print(f"{'':18} | {'chips':>7}" + "".join(f" | {m:>16}" for m in SIX))
         for n in sorted(names, key=lambda n: -mean(list(won[n].values()))[0]):
             print(f"{n:18} | {mean(list(won[n].values()))[0]:+7.0f}" + "".join(f" | {v:16.3f}" for v in lost_[n]))
         cells = []
-        for k, m in enumerate(MEASURES):
+        for k, m in enumerate(SIX):
             good = [lost_[a][k] < lost_[b][k] for a, b in pairs]
             right[m] += good
             cells.append(f"{sum(good)} of {len(good)}, {np.corrcoef(x[:, k], y)[0, 1]:+.2f}")
@@ -315,12 +332,51 @@ def fitted(folder, makers, away, measures, powers, only):
             print(f"{name:28}" + "".join(f"{f'{m:+7.4f} ± {e:6.4f}':>18}" for m, e in cells))
 
 
+def arm_of(words, about):
+    """A council's words as a mixture: (number of the pull or -1, a, b), or None if it is something else or these sessions don't have the pull."""
+    ways = dict(w.split("=", 1) for w in words.split("&") if "=" in w)
+    if "away" not in words.split("&") or set(ways) - {"agree", "gate", "hedge", "margin", "within", "between", "pull"} or ways.get("gate") != "off":
+        return None
+    pull = [float(x) for x in ways["pull"].split(":")] if "pull" in ways else None
+    if pull and pull not in about["fits"]:
+        return None
+    return about["fits"].index(pull) if pull else -1, float(ways.get("within", 1)), float(ways.get("between", 0))
+
+
+def sides(folder, paths):
+    """Sessions that the average played, the related kind away: is a candidate with more chips than the average the one with fewer bits, by F and by P?"""
+    import chips
+    measures, right = ["F by the pot", "P in the hand"], {}
+    print(f"{'more than the average':44} | {'chips':>14}" + "".join(f" | {m:>17}" for m in measures))
+    for maker, arms in chips.read(paths).items():
+        about, sessions = load(folder, maker)
+        usual = next(w for w in arms if arm_of(w, about) == (-1, 1.0, 0.0))
+        base = over(sessions, about, groups_of(maker, True), measures, 0, 1.0, 0.0)
+        for words, rows in arms.items():
+            way = arm_of(words, about)
+            if way is None or words == usual:
+                continue
+            f, a, b = way
+            won = mean([chips.figure(r, None, True) - chips.figure(arms[usual][k], None, True) for k, r in rows.items()])
+            x = sessions if f < 0 else [Fitted(folder, maker, s.number, about, s, f) for s in sessions]
+            less = over(x, about, groups_of(maker, True), measures, 0, a, b) - base
+            clear = abs(won[0]) > 1.5 * won[1]
+            name = "&".join(w for w in words.split("&") if w.split("=")[0] in ("within", "between", "pull"))
+            print(f"{maker + ' ' + name:44} | {won[0]:+7.0f} ± {won[1]:4.0f}" + "".join(f" | {'{:+.3f} ± {:.3f}'.format(*mean(less[:, k])):>17}" for k in range(2)) + ("  clear" if clear else ""))
+            if clear:
+                for k, m in enumerate(measures):
+                    right.setdefault(m, []).append((less[:, k].mean() < 0) == (won[0] > 0))
+    print("\nOn the right side, where the chips are 1.5 errors from 0: " + ", ".join(f"{m} {sum(g)} of {len(g)}" for m, g in right.items()))
+
+
 def main():
     words = [w for w in sys.argv[1:] if not w.startswith("--")]
     if words[0] == "known":
         known(words[1], words[2:])
     elif words[0] == "pick":
         pick(words[1], words[2:])
+    elif words[0] == "sides":
+        sides(words[1], words[2:])
     elif words[0] == "soft":
         option = lambda name, usual: next((w.split("=")[1] for w in sys.argv if w.startswith(f"--{name}=")), usual)
         soft(words[1], words[2:], "--away" in sys.argv, [m for m in MEASURES if m[0] in option("measures", "AB")], int(option("asked", ASKED)), int(option("at", 0)))

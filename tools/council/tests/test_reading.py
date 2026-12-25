@@ -76,6 +76,44 @@ def test_bits_are_lost_against_the_truth_and_no_move_counts_for_too_much(session
     assert bits.lost(s, bits.says(s, about, ["R"], 1), "D against a bet") == pytest.approx(floor, rel=1e-5)
 
 
+def test_who_called_the_hand_impossible_has_no_say_in_the_rest_of_it(session):
+    about, (s,) = session
+    never = np.log(1e-30)
+    r = s.groups["R"]
+    # R says that the first move can't happen: then both its numbers are the smallest there is, and their ratio must not count as a chance of 1.
+    s.told[0, r] = [0, never, 0, never]
+    s.told[1, r] = never
+    both = bits.says(s, about, ["G", "R"], 1)
+    assert np.exp(both["move"]) == pytest.approx([0.4, 0.5]) and np.exp(both["with"]) == pytest.approx([0.4, 0.5])
+    # Alone it pays for that move, and the next one counts for nothing: what the truth says, 0.5.
+    alone = bits.says(s, about, ["R"], 1)
+    assert np.exp(alone["with"]) == pytest.approx([0.02, 0.5]) and np.exp(alone["move"]) == pytest.approx([0.02, 0.5])
+    # Only the hand it really held was impossible: with the cards known R is out, by what everybody saw it isn't.
+    s.told[0, r] = np.log([1, 0.6, 1, 1e-30])
+    s.told[1, r] = [np.log(0.6), np.log(0.3), never, never]
+    both = bits.says(s, about, ["G", "R"], 1)
+    assert np.exp(both["move"]) == pytest.approx([0.7, 0.5]) and np.exp(both["with"]) == pytest.approx([0.4, 0.5])
+
+
+def test_a_councils_words_are_a_mixture():
+    about = {"fits": [[1, 1, 0.1], [1, 1, 0.03]]}
+    free = "agree=off&away&gate=off&hedge=0&margin=0"
+    assert bits.arm_of(free, about) == (-1, 1.0, 0.0)
+    assert bits.arm_of(free + "&between=5&pull=1:1:0.03&within=15", about) == (1, 15.0, 5.0)
+    # Another pull than these sessions have, some caution, all four kinds: not to be compared.
+    assert bits.arm_of(free + "&pull=2:2:0.1", about) is None and bits.arm_of("agree=off&away", about) is None
+    assert bits.arm_of("agree=off&gate=off&hedge=0&margin=0", about) is None
+
+
+def test_the_second_measure_only_counts_while_we_are_in_the_hand(session):
+    about, (s,) = session
+    s.rows["we"][0] = 0
+    assert bits.lost(s, bits.says(s, about, ["R"], 1), "P in the hand") == pytest.approx(0.0, abs=1e-6)
+    s.rows["we"][:] = 1
+    # Two decisions, in pots of 150 and 300.
+    assert bits.lost(s, bits.says(s, about, ["R"], 1), "P in the hand") == pytest.approx(math.log2(0.8 / 0.02) * 150 / 450, rel=1e-5)
+
+
 def test_chips_are_paired_by_session(tmp_path):
     columns = ["table", "tables", "seed", "session", "hands", "arm", "played", "priced", "illegal"]
     rows = []
