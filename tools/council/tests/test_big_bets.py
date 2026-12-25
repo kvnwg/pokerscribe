@@ -201,3 +201,22 @@ def test_bits_are_fewer_for_who_is_right():
     seen = np.array([1.0, 0, 0, 0])
     assert read.bits(np.full(4, 0.25), seen).mean() < read.bits(np.full(4, 0.5), seen).mean() == 1
     assert read.bits(np.array([0.0, 0, 0, 0]), seen)[0] == pytest.approx(-np.log2(1e-6))
+
+
+def test_the_chips_are_paired_by_session(tmp_path):
+    head = "table,tables,seed,session,hands,arm,played,priced,illegal\n"
+    rows = [f"folk,1,2,{i},300,{arm},0,{won},0\n" for i in range(3) for arm, won in (("plain", 0), ("salt=1", i), ("salt=1&shy=0:0:0:1:1:1", i + 3))]
+    (tmp_path / "a.csv").write_text(head + "".join(rows))
+    assert read.edges([tmp_path / "a.csv"], 3) == {0: 1.0, 1: 1.0, 2: 1.0}
+    with pytest.raises(AssertionError):
+        read.edges([tmp_path / "a.csv"], 4)
+    with pytest.raises(AssertionError):
+        read.edges([tmp_path / "a.csv"] * 2, 3)
+
+
+def test_the_rule_in_chips():
+    ahead, level, behind = np.array([1.0, 2, 3, 2]), np.array([-1.0, 1, 1, -1]), np.array([-3.0, -2, -1, -2])
+    mean, error, what = read.verdict({"a": ahead, "b": ahead, "c": ahead})
+    assert mean == 2 and error == pytest.approx(np.std(ahead, ddof=1) / 2 / 3**0.5) and what == "ON THE LIST"
+    assert read.verdict({"a": level, "b": level, "c": level})[2] == "NOTHING SHOWN"
+    assert read.verdict({"a": ahead + 9, "b": ahead + 9, "c": behind})[2] == "STOP, behind at c"

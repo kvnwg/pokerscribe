@@ -9,6 +9,7 @@
     python3 read.py learned DIR CURVES.csv                the correction, both forms, from `big learn` on the first half
     python3 read.py check DIR ASKED.csv CORRECTED.csv     the check on the other half, from `big ask` without and with `--shy`
     python3 read.py gain ROWS.moves.csv... step 3: all files of one maker together
+    python3 read.py chips DIR              step 4's one run in chips, from chips.sh: all three tables and the rule
     python3 read.py moves ROWS.moves.csv... beside it: which moves V1b's bets of more than three pots after the flop are
 
 Needs numpy.
@@ -420,6 +421,48 @@ def show_moves(paths, arm="2"):
         print(f"  {kind:45} {x.mean():+6.2f} ± {x.std(ddof=1) / len(x) ** 0.5:4.2f} bb/100, {count[kind]:4} moves")
 
 
+TABLES = ["formula", "amateur", "folk"]
+
+
+def edges(paths, sessions=120):
+    """{session: bb/100 that the corrected council wins more, priced} at one table, on the same cards; `paths`: its rows from chips.sh."""
+    priced = defaultdict(dict)
+    for path in paths:
+        with open(path, newline="") as f:
+            for r in csv.DictReader(f):
+                assert int(r["illegal"]) == 0, r
+                if "=" in r["arm"]:
+                    assert int(r["hands"]) == HANDS and int(r["session"]) not in priced["shy=" in r["arm"]], r
+                    priced["shy=" in r["arm"]][int(r["session"])] = float(r["priced"]) * 100 / HANDS
+    assert priced[True].keys() == priced[False].keys() == set(range(sessions)), f"{paths}: sessions are missing"
+    return {k: priced[True][k] - priced[False][k] for k in sorted(priced[True])}
+
+
+def verdict(by_table):
+    """The plan's rule on {table: edges}: (the plain mean of the tables, its error, what follows)."""
+    means = {k: (np.mean(x), np.std(x, ddof=1) / len(x) ** 0.5) for k, x in by_table.items()}
+    mean, error = np.mean([m for m, _ in means.values()]), sum(e * e for _, e in means.values()) ** 0.5 / len(means)
+    behind = [k for k, (m, e) in means.items() if m < -ERRORS * e]
+    return mean, error, f"STOP, behind at {', '.join(behind)}" if behind else "ON THE LIST" if mean > ERRORS * error else "NOTHING SHOWN"
+
+
+def show_chips(folder):
+    by_table = {}
+    for table in TABLES:
+        paths = sorted(Path(folder).glob(f"chips-{table}-???.csv"))
+        x = np.array(list(edges(paths).values()))
+        by_table[table] = x
+        won, count = gains([p.with_suffix(".moves.csv") for p in paths])
+        part = "over 3 pots"
+        big = won["2"][part] - won["1"][part]
+        print(f"{table:8} {x.mean():+6.2f} ± {x.std(ddof=1) / len(x) ** 0.5:4.2f} bb/100 more with the correction; in bets over 3 pots {big.mean():+6.2f} ± {big.std(ddof=1) / len(big) ** 0.5:4.2f}, "
+              f"{count['1', part]} such bets without, {count['2', part]} with")
+        for p in paths:
+            print("         " + "; ".join(x.split()[-4] + " ms a move " + ("with" if "shy=" in x else "without") for x in p.with_suffix(".txt").read_text().splitlines() if x.startswith("salt=")))
+    mean, error, what = verdict(by_table)
+    print(f"together {mean:+6.2f} ± {error:4.2f}: {what}")
+
+
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
-    {"count": show_count, "draw": draw, "truth": show_truth, "control": show_control, "halves": write_halves, "learned": show_learned, "check": show_check, "ask": show_ask, "gain": lambda *x: show_gain(x), "moves": lambda *x: show_moves(x)}[what](*rest)
+    {"count": show_count, "draw": draw, "truth": show_truth, "control": show_control, "halves": write_halves, "learned": show_learned, "check": show_check, "ask": show_ask, "gain": lambda *x: show_gain(x), "chips": show_chips, "moves": lambda *x: show_moves(x)}[what](*rest)
