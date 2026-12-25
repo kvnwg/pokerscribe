@@ -16,3 +16,4 @@
 2026-12-25T20:13:14Z off6-td20.csv done
 2026-12-25T20:16:41Z trap6-mwi.csv done
 2026-12-25T20:20:47Z trap6-td20.csv done
+2026-12-25T20:21:02Z machine 2: td20 finished
