@@ -18,7 +18,6 @@
 
 **That is later than asked:** the first pair is ten minutes late, and the reading comes about 17:00 instead of 16:00, if helpers start by 12:45. The strangers had to be trained again (`PLAN.md`, "What each machine does").
 
-**Asked of the manager:**
+**Answered by the manager (12:00 and 12:09 UTC):** the exam's three kinds may play, my seeds moved by five, two helpers (M = 2 and 3) come once the script is proven. The sizes proposed for `between` (opens on both sides of ours, a re-raise over 4 times) were already in it.
 
-1. **Helpers, if wanted:** two or three machines with the commands in `PLAN.md`, "What each machine does". With my machine alone there is one pair, and the rule needs two.
-2. **Seeds:** may the exam's three weak kinds play with tuning seed 1,316,700? The registry calls it open, the task calls it judging. Until there is an answer they don't play.
+**Helpers: please wait for the line READY here.** A small trial of the whole script runs since 12:16 on my machine, all trainings and all tables in miniature. That is quicker than waiting for my real trainings. My own run starts after it, about ten minutes later than in the table above.

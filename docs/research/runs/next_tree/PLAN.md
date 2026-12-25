@@ -13,10 +13,8 @@ Written on 25 December 2026, 11:44 UTC, before any file of this test was played.
 - **What settles it:** a file that knows both kinds of sizes, at the same tables. This test makes one (`wide`). Its gain among five of B is the direct answer.
 - **For the rented job (`../outside_bot/where/step.json`, the same two tables):** its figure holds both costs too, so it is an upper limit for ours. **Under 0.3 is therefore a safe reason to stop. A large figure isn't yet a reason to buy.** Its new version `foreign` (B answers where a foreign size was bet) doesn't separate them either: it also brings B's better play there.
 
-**2. A question about seeds, please answer.** The task says that 1,316,601 to 1,316,730 are judging seeds and never played. The registry and the exam's code call 1,316,601 to 1,316,700 the **tuning** range, open to everybody, and judging starts at 1,316,701. I can't tell which is meant.
-
-- **Already done, before I noticed:** the weak players of 1,316,700 were seated for 150 tables a kind, to count their bet sizes (table below). No file of ours was played or measured there.
-- **From now on nothing from 1,316,601 to 1,316,730 is played.** The exam's three kinds take no other seeds, so their part of this test waits. The folk's open people play as planned. If the tuning range is allowed, `run.sh` needs one word more (`PEOPLE=`, below).
+**2. The seeds of the exam's weak kinds, answered (12:15 UTC).** The registry is right: 1,316,601 to 1,316,700 is the tuning range and open, 1,316,701 and up are never played here. The bet sizes below were counted on 1,316,700 and the folk's 1,317,852.
+**The files play other people, whom I haven't looked at:** the exam's three kinds of 1,316,659, and the folk's 1,317,844 from the 1,001st table on.
 
 ## Step 1: which sizes
 
@@ -104,7 +102,7 @@ Every figure is an arm minus `mwi` at 40 minutes, on the same cards. **Error of 
 1. **Among strangers it is ahead by 2.5 errors:** the average of three tables, five of B, five of `third`, five of `lean`, and of both seatings (the arm alone among five, and one of the five alone among five of the arm).
 2. **At `third` alone it is ahead by 2 errors.** Else it only learned B's sizes.
 3. **At `lean` alone, who bets nothing foreign to today's tree, its gap less 2 errors is above -0.75.**
-4. **Weak tables:** on average over the tables that are played it isn't behind by 2 errors, and at none by 3.
+4. **Weak tables:** on average over the four kinds of table it isn't behind by 2 errors, and at none by 3.
 5. **Attackers:** neither fcpa6 nor wide-T wins more from it by 2 errors.
 
 **If both pass:** the one that is ahead of the other by 2 errors among strangers. If neither is, `wide`, because the council, BR6 and the exam take one file as they are. **If none passes, this training isn't proposed.** `two` at 40 + 40 can speak for itself only if it is ahead of `mwi` by more than what `mwi` gained from 20 to 40 minutes, by 2 errors.
@@ -124,17 +122,16 @@ M=2 nohup bash docs/research/runs/next_tree/run.sh > ~/next-tree.txt 2>&1 &
 
 - Nothing else may run beside it, the trainings go by the clock. The same command goes on after a stop.
 - Its lines go to the branch `claude/next-tree-lines-M`.
-- With `PEOPLE=1316700` in front, the exam's three weak kinds play too, at the end. **Only if the question above is answered with yes.**
 
 | Step | Size |
 | --- | --- |
 | The three strong tables, both seatings | 1,000,000 deals each, every deal six times |
 | Resized `lean` | 500,000 deals |
-| The folk's open people | 2,000 tables of 300 hands |
+| The folk's open people, and each of the exam's three weak kinds | 2,000 tables of 300 hands |
 | fcpa6, wide-T | 50,000 and 3,000 deals |
 
 **The strangers train on 3 threads,** because B's download takes the fourth core at the same time. The trainer's threads wait for each other, so a crowded core stops all of them. Seen here at 12:00 UTC: beside my compiling, `lean` made 6.4 million rounds in its 15 minutes instead of about 17.
-That file and a started `third` were thrown away before any hand that counts (`lean` had only played practice hands, seeds 1,318,347 and 1,318,348), and both are trained again. Machine 1 is mine.
+That file and a started `third` were thrown away before any hand that counts (`lean` had only played practice hands), and both are trained again. Machine 1 is mine.
 
 ## Read
 
@@ -142,5 +139,7 @@ Once, by `read.py read`, when all started machines are through, or at 16:30 UTC 
 
 ## Seeds
 
-1,318,346 to 1,318,425 (`docs/research/seeds.json`, "next-tree"). 1,318,346 the size counts, 1,318,347 to 1,318,350 practice. Machine M (1 to 6) has S = 1,318,351 + 12 (M - 1): trainings of `lean` S, `third` S+1, `mwi` S+2, `wide` S+3, `between` S+4; deals among strong files S+5; cards at weak tables S+6;
-fcpa6 S+7; wide-T S+8; S+9 to S+11 held. The strangers' card tables 1,317,477, as in the earlier pairs. The folk's people 1,317,852, open ones. No held-out table, no sealed people, no judging seed.
+1,318,351 to 1,318,430 (`docs/research/seeds.json`, "next-tree"). Machine M (1 to 6) has S = 1,318,351 + 12 (M - 1): trainings of `lean` S, `third` S+1, `mwi` S+2, `wide` S+3, `between` S+4; deals among strong files S+5; cards at weak tables S+6; fcpa6 S+7; wide-T S+8; S+9 to S+11 held.
+Practice, never counted: 1,318,422 to 1,318,430. The strangers' card tables 1,317,477, as in the earlier pairs. No held-out table, no sealed people, no judging seed.
+
+**The block moved by five during the day.** Before that I had used three of the five numbers just below it, which belong to somebody else now: the one ending in 346 for the cards of the size counts, 347 and 348 for two short practice runs. Nothing that counts was played on them.

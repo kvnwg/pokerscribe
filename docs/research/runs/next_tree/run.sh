@@ -4,14 +4,14 @@
 #   echo 1 > /proc/sys/vm/overcommit_memory
 #   M=2 bash docs/research/runs/next_tree/run.sh       from a checkout of claude/next-tree-1; M is 1 to 6
 # Nothing else may run beside it: the trainings go by the clock. The same command goes on after a stop (a training that was cut off starts again).
-# The lines go to the branch claude/next-tree-lines-$M. PEOPLE=N also seats the exam's weak kinds of tuning seed N: only if the manager allows it.
+# The lines go to the branch claude/next-tree-lines-$M.
 # NOPUSH=1 and TINY=1 are for a trial, M=0.
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../.." && pwd); M=${M:?}; T=4; W=${W:-$HOME/next-tree-lab}
 [[ $M =~ ^[0-6]$ ]] || { echo "M is 1 to 6 (0 is the trial)"; exit 1; }
 [ "$M" != 0 ] || [ -n "${NOPUSH:-}" ] || { echo "M=0 is a trial: NOPUSH=1"; exit 1; }
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$ROOT/engine/target}; BIN="$CARGO_TARGET_DIR/release"; F="$W/files"; O="$W/out"; K="$W/tables"; mkdir -p "$F" "$O" "$K"
-S=$((1318351 + 12 * (M - 1))); [ "$M" != 0 ] || S=1318347
+S=$((1318351 + 12 * (M - 1))); [ "$M" != 0 ] || S=1318422
 R="read=never-all-in+near-all-in"
 if [ -n "${TINY:-}" ]; then LONG=40 SHORT=20 DEALS=4000 ODD=2000 SESSIONS=20 FCPA=200 WIDE=20; else LONG=2400 SHORT=900 DEALS=1000000 ODD=500000 SESSIONS=2000 FCPA=50000 WIDE=3000; fi
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
@@ -67,7 +67,9 @@ play() { # the arms' group, the arms
     step "in-$w-$1.jsonl" "$BIN/examples/arms" --arms "$2" --at in --who "$who" --deals $DEALS --seed $((S + 5)) --threads $T
   done
   step "five-odd-$1.jsonl" "$BIN/examples/arms" --arms "$2" --at five --who "odd:$(ours lean-1 k60s)" --deals $ODD --seed $((S + 5)) --threads $T
-  step "folk-$1.jsonl" "$BIN/examples/arms" --arms "$2" --at folk --players 1317852 --sessions $SESSIONS --seed $((S + 6)) --threads $T
+  # Players the sizes weren't chosen on: open people, from the 1,001st table on, and a fresh tuning seed of the exam's three kinds.
+  step "folk-$1.jsonl" "$BIN/examples/arms" --arms "$2" --at folk --players 1317844 --first 1000 --sessions $SESSIONS --seed $((S + 6)) --threads $T
+  for w in formula amateur learned; do step "$w-$1.jsonl" "$BIN/examples/arms" --arms "$2" --at $w --players 1316659 --sessions $SESSIONS --seed $((S + 6)) --threads $T; done
   save "played, $1"
 }
 attack() { # arm, its name
@@ -79,8 +81,4 @@ train between k42 $((S + 4)) 30000000 $LONG 2
 play second "$SECOND"
 arm() { echo "$FIRST;$SECOND" | tr ';' '\n' | sed -n "s/^$1=//p"; }
 for a in mwi wide two two-long; do attack $a "$(arm $a)"; done; save attackers
-if [ -n "${PEOPLE:-}" ]; then
-  for t in formula amateur learned; do step "$t-first.jsonl" "$BIN/examples/arms" --arms "$FIRST" --at $t --players "$PEOPLE" --sessions $SESSIONS --seed $((S + 6)) --threads $T
-    step "$t-second.jsonl" "$BIN/examples/arms" --arms "$SECOND" --at $t --players "$PEOPLE" --sessions $SESSIONS --seed $((S + 6)) --threads $T; done
-fi
 python3 -I "$D/read.py" one "$O" > "$W/one-pair.txt" 2>&1; log "machine $M finished"; save "the end"
