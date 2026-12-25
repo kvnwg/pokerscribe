@@ -2,7 +2,7 @@
 
 **Written on 25 December 2026, before anything was launched. Cap $4, about $1.68. It adopts nothing.** `../PLAN.md` is the plan and has the rules; this page says how its steps 1 to 3 are played on `big-tree`, our best bot's file. The sealed people aren't in this job.
 
-**The pull request:** the branch `claude/outside-base-1` is ready for it, but none is open. This session opens pull requests only on the owner's own word, so please open "Rented job: the next council on the real file" from this branch.
+**The pull request: ready at about 13:05 UTC.** Main (#393) and the second rented job (#394, aaecf95a) are merged in since 12:37 UTC, without a clash left. The dry run with all three forms plays on exactly that commit, da2bebf1, since 12:38. When it has passed, this line says READY FOR THE PR.
 
 **Nothing is open.** The form of V1 is fixed (`../PLAN.md`, 11:09 UTC), and V1b came in at 12:20 UTC, on the manager's word of 11:59. The second round in `../../room_safety/` rests since then, for the version after this one.
 
@@ -97,7 +97,7 @@ Nothing in it says how strong or how fast anything is.
 
 **Passed again at 12:12 UTC,** started as the rented machine starts the job (Python 3.11, no `HOME`, the system's `PATH`), with the tolerance for two sessions in the runner.
 
-@@FOURTH@@
+**The dry run with V1b** (12:38 UTC, commit da2bebf1): it plays now. A fourth one was stopped at 12:37, after its first two steps had ended well, because the shared small steps had changed under it with the merge.
 
 **What it doesn't show:** 64 threads, the real files, the real speed, Google itself, and the other kind of processor (the job after the third exam tried `seats` built for it: the same rows, `../../../exam/after/PLAN.md`).
 
