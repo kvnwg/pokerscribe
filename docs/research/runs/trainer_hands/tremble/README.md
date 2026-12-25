@@ -83,4 +83,30 @@ The file without it: +1.76 alone among strangers; +27.4, +9.5 and +32.3 at the w
 That is about half of what the exam allows (0.75, 0.75 and 10, errors included), because a big training needs room for its own luck. If none is left, the answer is no and there is no reading.
 Also changed: the weak kinds get 24,000 sessions a file instead of 8,000, because they play fast (decided before the first of those figures), and fcpa6 meets one file of each training instead of two.
 
-Programs: `programs/tremble_lab.rs` (one training, and how well each situation was trained), `programs/marks.patch` (counts how often each kind is played from; for the lab only). Seeds 1,318,046 to 1,318,105; the weak kinds on numbers of the exam's tuning range given to this lab before, 1,316,699 for the pilot.
+## The reading: the rule, written at 10:31 UTC, before its first figure and before the pilot has chosen
+
+**What is read.** Four pairs of fresh trainings: without a trembling hand, and with the form that the pilot chooses. Both train 12 minutes on 4 threads, one after the other on the same machine. The trembling one also writes a file after as many rounds as the other made.
+Each pair plays on cards of its own, both files on the same: 200,000 deals in each seating among strangers (exact), 24,000 sessions at each weak kind, 50,000 deals against fcpa6 and against off6. It is read once, when all four pairs are complete.
+
+**The error of a figure** is the larger of two: how far the four pairs lie apart, which holds the luck of the trainings, and the cards alone.
+
+**The form passes if all of this holds, at equal time and at equal rounds** (fcpa6 at equal time only):
+
+| | Holds if | Why this number |
+| --- | --- | --- |
+| 1. It wins more at the weak tables | The three kinds together are at least 0.7 ahead, more than 2.5 errors above 0, and ahead in each of the four pairs. No kind is behind by 2, 2.5 errors included | The exam wants 2.5 errors in both of its tests. Its error is about 0.18 a test, so less than 0.7 would probably not be adopted |
+| 2. It doesn't lose alone among strangers | Above -0.4, 2.5 errors included | The exam allows -0.75. The rest is for a big training's own luck |
+| 3. A stranger among five of it doesn't win more | Below +0.4, 2.5 errors included | The same |
+| 4. fcpa6 doesn't win much more | Below +5, 2.06 errors included | Half of the exam's limit, with the exam's own number of errors |
+
+If one fails, the form fails, and nothing is trained with it at full size on this page's word. There is no second try on other seeds.
+
+**Reported beside it, no rule:** off6; what fcpa6 and off6 win outright; the shares of decisions on situations hardly met; and how much of the gain is left with our best bot's council on top (100 sessions a kind and pair, the same players and cards; it is read after the rule and changes nothing about it).
+
+**What a pass would not show.** The lab trains 0.02 rounds a situation, a full-size file about 0.4. The corrected form's gain comes from situations that were hardly met, and a full-size file has fewer of them, so its gain should be smaller there. The plain form changes the game itself, and that doesn't fade with more training: neither the gain nor the price.
+How often the full-size file plays from a situation it never met can be counted at $0 (`engine/crates/exam/examples/nothing_stored.rs`, on the machine that has it), and that would tell more about the corrected form's worth than this lab can.
+
+**One program does a pair:** `programs/pair.sh` (10:31 UTC: still being tried; start it when this line says READY). Pairs 1 and 2 run here. **Pairs 3 and 4 can run on another machine with 4 free cores** and would save more than an hour: `bash docs/research/runs/trainer_hands/tremble/programs/pair.sh 3 4` from a checkout of `claude/trainer-average-1`. It can start before the pilot has chosen: it builds, trains its own stranger and the first file, and then waits for `programs/form.txt` on this branch.
+It commits and pushes nothing. When a pair is complete it says so and leaves `lines/pair-3.json` and `lines/pair-4.json` here, which I need.
+
+Programs: `programs/tremble_lab.rs` (one training, and how well each situation was trained), `programs/marks.patch` (counts how often each kind is played from; for the lab only), `programs/duel.patch` (the audit's exact evaluator with a second set of card tables), `programs/pair.sh` (the reading). Seeds 1,318,046 to 1,318,105; the weak kinds on numbers of the exam's tuning range given to this lab before, 1,316,699 for the pilot.
