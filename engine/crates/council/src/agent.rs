@@ -18,7 +18,7 @@ use crate::account::paid;
 use crate::cards::{Starts, STARTS};
 use crate::dice::{mix, Dice};
 use crate::fitted::{Pull, Way};
-use crate::fixed::{judge_by, spot, turned, Asked, Candidate, Clock, Followed, Others, Weighing, GROUP};
+use crate::fixed::{judge_by, spot, turned, Allowed, Asked, Candidate, Clock, Followed, Others, Weighing, GROUP};
 use crate::gaps::{unstored, Untold, PLCP, QUIET};
 use crate::models::{library_with, Kind, Model};
 use crate::notes::{Notes, GATE};
@@ -105,8 +105,9 @@ impl Default for Options {
     }
 }
 
-/// Another way of weighing the kinds' words, for a trial. No agent's name asks for one: a council gets it from
-/// [`Council::on_trial`], as `examples/room.rs` does. What it measured: `docs/research/runs/council/room/README.md`.
+/// Another way of weighing the kinds' words, for a trial. A council gets it from [`Council::on_trial`], as in `examples/room.rs`. What it
+/// measured: `docs/research/runs/council/room/README.md`. An agent's name may ask for [`Trial::agree`] and [`Trial::allowed`] only
+/// ([`Named::trial`]): they may become the next version (`docs/research/runs/council/next_version/PLAN.md`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Trial {
     /// [`Weighing::agree`], [`Weighing::margin`], [`Weighing::deals`].
@@ -127,6 +128,8 @@ pub struct Trial {
     pub fitted: usize,
     /// The part of the average that single people have ([`Kind::People`]), whatever the number of kinds. `None`: as much as every other kind.
     pub voice: Option<f64>,
+    /// [`Weighing::allowed`]: what it leaves out.
+    pub allowed: Allowed,
 }
 
 /// A power of [`Trial::within`] or [`Trial::between`] after so many hands.
@@ -136,8 +139,8 @@ fn power(p: f64, hands: u32) -> f64 {
 
 impl Trial {
     /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=X`, `pool=on|off`, `within=X`, `between=X`,
-    /// `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`. What is left is
-    /// for [`Named::parse`], which knows none of them. For the programs that measure, not for an agent's name.
+    /// `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, and `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off`, `weak=X`
+    /// ([`Allowed`]). What is left is for [`Named::parse`].
     pub fn split(words: &str) -> Result<(Trial, String), String> {
         let (mut trial, mut rest) = (Trial::default(), vec![]);
         for word in words.split('&') {
@@ -150,6 +153,10 @@ impl Trial {
             match word.split_once('=') {
                 Some(("agree", x)) => trial.agree = on(x)?,
                 Some(("pool", x)) => trial.pool = on(x)?,
+                Some(("bluffs", x)) => trial.allowed.bluffs = on(x)?,
+                Some(("folds", x)) => trial.allowed.folds = on(x)?,
+                Some(("calls", x)) => trial.allowed.calls = on(x)?,
+                Some(("weak", x)) => trial.allowed.weak = x.parse().ok().filter(|m| (0.0..=1.0).contains(m)).ok_or_else(wrong)?,
                 Some(("margin", x)) => trial.margin = x.parse().ok().filter(|m| (0.0..=10.0).contains(m)).ok_or_else(wrong)?,
                 Some(("within", x)) => trial.within = x.parse().ok().filter(|m| (0.0..=1000.0).contains(m)).ok_or_else(wrong)?,
                 Some(("between", x)) => trial.between = Some(x.parse().ok().filter(|m| (0.0..=1000.0).contains(m)).ok_or_else(wrong)?),
@@ -171,8 +178,8 @@ impl Trial {
 impl Default for Trial {
     /// None: as every named council weighs them.
     fn default() -> Trial {
-        let Weighing { agree, margin, deals, .. } = Weighing::usual(0.0);
-        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, pull: None, fitted: 64, voice: None }
+        let Weighing { agree, margin, deals, allowed, .. } = Weighing::usual(0.0);
+        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, pull: None, fitted: 64, voice: None, allowed }
     }
 }
 
@@ -453,8 +460,8 @@ impl Council {
             return asked.iter().map(|x| x.homes.clone()).collect();
         }
         let seed = mix(fixed.salt, spot(s));
-        let Trial { agree, margin, deals, pool, within, between, pull, .. } = self.trial;
-        let weighing = Weighing { agree, margin, hedge: self.options.hedge, deals };
+        let Trial { agree, margin, deals, pool, within, between, pull, allowed, .. } = self.trial;
+        let weighing = Weighing { agree, margin, hedge: self.options.hedge, deals, allowed };
         let pooled;
         let (others, say) = if within != 1.0 || between.is_some() || pull.is_some() {
             pooled = self.on_other_terms(fixed, s, known).feeling(followed.moods).louder(louder);
@@ -782,7 +789,12 @@ pub struct Named<'a> {
     pub load: Load,
     pub read: ReadRules,
     pub options: Options,
+    /// How it weighs the kinds' words and what it leaves out. Only [`WEIGHED`] can be asked for in a name.
+    pub trial: Trial,
 }
+
+/// The words of a [`Trial`] that an agent's name may hold.
+const WEIGHED: [&str; 5] = ["agree", "bluffs", "folds", "calls", "weak"];
 
 impl<'a> Named<'a> {
     /// Reads the part of the name after [`PREFIX`]. Options: `tables=DIR`, `read=RULES` and `map=1`
@@ -794,7 +806,9 @@ impl<'a> Named<'a> {
     /// `hedge=X` from 0 to 1, how much a move's worth against copies of our file counts ([`Options::hedge`]);
     /// `quiet=X` from 0 to 1 or `off`, for a file with gaps ([`Options::quiet`]);
     /// `salt=N` makes it a fixed strategy, with `asked=N`, `set=N`, `home=salt|seat` and
-    /// `limit=MILLISECONDS` as in [`Fixed`].
+    /// `limit=MILLISECONDS` as in [`Fixed`];
+    /// for a fixed one, `agree=off`, the average of the kinds instead of all of them ([`Trial::agree`]), and `bluffs=off`, `folds=off`,
+    /// `calls=off`, `weak=X`, what it leaves out ([`Allowed`]).
     /// `kinds=none` asks nobody: the plain file. FILE may also be `plcp:FILE`: the outside bot's, read by
     /// our reader (`outside::plcp`); then `tables=` is its folder of card groups.
     pub fn parse(rest: &'a str) -> Result<Named<'a>, String> {
@@ -805,12 +819,14 @@ impl<'a> Named<'a> {
             load: Load::Read,
             read: ReadRules::default(),
             options: Options::default(),
+            trial: Trial::default(),
         };
         let switch = |value: &str| match value {
             "on" | "1" => Ok(true),
             "off" | "0" => Ok(false),
             _ => Err(format!("{value:?} is neither on nor off")),
         };
+        let mut weighed = vec![];
         for option in options.split('&').filter(|x| !x.is_empty()) {
             let (key, value) = option.split_once('=').ok_or(format!("{option:?} is not an option"))?;
             match key {
@@ -868,8 +884,13 @@ impl<'a> Named<'a> {
                     }
                     named.options.kinds = kinds;
                 }
+                _ if WEIGHED.contains(&key) => weighed.push(option),
                 _ => return Err(format!("{key}= is not an option of the council")),
             }
+        }
+        named.trial = Trial::split(&weighed.join("&"))?.0;
+        if named.trial != Trial::default() && named.options.fixed.is_none() {
+            return Err(format!("{}: for a fixed council, give it salt=N", weighed.join("&")));
         }
         if named.options.pays.is_some() && named.options.fixed.is_none() {
             return Err("pays= is for a fixed council: give it salt=N".into());
@@ -884,7 +905,7 @@ impl<'a> Named<'a> {
 
     /// Opens the council on its file, for a table of six.
     pub fn open(&self) -> Result<Council, String> {
-        Ok(Council::new(self.open_file()?, self.options.clone()))
+        Ok(Council::new(self.open_file()?, self.options.clone()).on_trial(self.trial))
     }
 
     /// [`Named::parse`] and [`Named::open`], and `rest` may hold the words of a trial too ([`Trial::split`]). For the programs that measure: the

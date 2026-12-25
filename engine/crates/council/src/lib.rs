@@ -41,6 +41,12 @@ use lbr::{ActionProbs, PublicState, Strategy};
 use arena::View;
 use nlhe::{Action, Card};
 
+/// Whether a number is one of those that `docs/research/seeds.json` gives to the council's measuring programs, for cards: `council-play`,
+/// `council-tricks`, `council-reading`, `council-room-safety`, `council-people`, `council-next-version`, `council-after-next`. They refuse every other one.
+pub fn is_ours(seed: u64) -> bool {
+    matches!(seed, 1_317_111..=1_317_200 | 1_317_781..=1_317_800 | 1_317_881..=1_317_980 | 1_317_986..=1_318_045 | 1_318_256..=1_318_275 | 1_318_461..=1_318_520)
+}
+
 /// A strategy the council can stand on. `chances` is asked millions of times, so a strategy that
 /// counts its questions skips the count there.
 pub trait File: Strategy + Send + Sync {

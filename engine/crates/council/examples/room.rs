@@ -388,7 +388,7 @@ fn arm(words: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed: u64) -> Ag
         "maker" => tables.crowd(crowd_seed),
         _ => panic!("see=truth or see=maker"),
     };
-    let weighing = Weighing { agree: true, margin: trial.margin, hedge, deals: trial.deals };
+    let weighing = Weighing { agree: true, margin: trial.margin, hedge, deals: trial.deals, allowed: trial.allowed };
     let plain = Arc::new(Council::new(Arc::clone(file), options("kinds=none&notes=off&gate=off")));
     let seer = Arc::new(Seer { plain, tables, crowd: Arc::new(crowd), weighing });
     Agent::new(words, move || {
@@ -504,8 +504,7 @@ fn main() {
     let (seed, weak, table) = (number("seed", "0"), number("tables", "0"), get("table", ""));
     // The folk's open tables that others have played with `folk play` are played on its own cards.
     let as_folk = table == "folk" && weak == seed && [1_317_844, 1_317_850].contains(&seed);
-    let ours = [1_317_721..=1_317_780, 1_317_986..=1_318_045, 1_318_256..=1_318_275].iter().any(|x| x.contains(&seed)) || own::SEEDS.contains(&seed);
-    assert!(ours || as_folk, "--seed: one of the council's room, of the better reading's, of the single people's or of the next version's");
+    assert!((1_317_721..=1_317_780).contains(&seed) || own::SEEDS.contains(&seed) || council::is_ours(seed) || as_folk, "--seed: one of the council's");
     let own = own::maker(&table);
     let folk = table == "folk";
     let tuning = if folk { folk::Range::Tuning.seeds() } else if own.is_some() { own::SEEDS } else { 1_316_601..=1_316_700 };
