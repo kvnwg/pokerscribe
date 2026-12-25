@@ -19,6 +19,9 @@ from tools.s1b_bp2 import make_config as MC
 
 ROOT = J.ROOT
 SEED = 1317801          # one for every start: the same rounds in every way
+# Units a big blind. The training's 100 leaves the count no room: a stored regret ends at -2^31 units, and the first run
+# got there (PLAN.md, "The first run"). It changes no step of the work, so every start has it.
+SCALE = 1.0
 # The training's four numbers come from this test, so it can't read them.
 BEFORE = {"threads": 64, "merge_every": 64, "written_first": False, "speed": 155000}
 TODAY, LOCK, NEW = (False, 0), (True, 0), (True, 64)      # patient, merge_every
@@ -47,7 +50,7 @@ def starts() -> List[dict]:
 def plan() -> dict:
     full = H.plan("bigger", BEFORE)
     spec = full["training"]["trainer"]["spec"]
-    spec["training"]["seed"] = SEED
+    spec["training"].update(seed=SEED, compact_scale=SCALE)
     spec["training"].pop("linear")          # no discounts: the legs are too short for one
     w = "new-written"
     return {

@@ -1,6 +1,6 @@
 # The trainer on 64 cores: a speed test (cap $1.50)
 
-**Ready to launch. Nothing is trained for use, and nothing here adopts a version.** What was changed in the trainer and why: `README.md`.
+**Run once on 25 December 2026, and run again with one number changed: the last section. Nothing is trained for use, and nothing here adopts a version.** What was changed in the trainer and why: `README.md`.
 
 ## Goal
 
@@ -60,3 +60,26 @@ The other legs explain, and decide nothing. Three guesses are tested with them:
 file) stay for that. The discounts, 40 passes over all the numbers in two hours, are left out.
 
 **Checked before paying:** `dry_run/README.md`: this job from start to end under tools/cloud's supervisor on 4 cores, with a stop in the middle, at $0.
+
+## The first run, and why it runs again (25 December 2026)
+
+The first run (`many-cores-1`, 15 minutes, $0.27) had the new way at 224,000 to 266,000 rounds a second, where 150,000 were needed. By the rules above its answer was still **don't train**: 82,847,814,805 of
+208,570,348,657,488 regret units weren't in the rows. Of 2,207,523,575 strategies not one was missing.
+
+**The count was at fault, not the sharing.** It takes the regrets' floor away, but a stored regret is a 32-bit number and ends at -2^31 units all the same. At the training's 100 units a big blind that is 21.5 million big blinds
+below zero, and 5 million rounds take the worst moves there. What goes past the end is cut, whoever adds it. Shown on 4 cores at $0, with a scale that brings the end near (`count/`; the lean tree, 20 card groups):
+
+| Threads, way | Units a big blind | Rounds | Regret units missing | Strategies missing |
+| --- | --- | --- | --- | --- |
+| **One, today's way: nobody to clash with** | 10,000 | 148,352 | 58,454,189,489,555 of 438,771,584,974,054 | 0 |
+| One, today's way | 1 | 160,704 | **0** | 0 |
+| Four, the new way | 10,000 | 264,397 | 154,797,317,015,785 of 782,397,704,194,015 | 0 |
+| Four, the new way | 1 | 254,891 | **0** | 0 |
+
+A second reader went through the code for any other way to lose regrets and no strategies, and found none: both are merged under the same lock.
+
+**So the same test runs once more with 1 unit a big blind in place of 100** (`compact_scale`), and nothing else changed. There is room now: had everything that was cut come off one single number, that number would stand 850 million
+big blinds below zero, and the end is at 2,147 million. **The rules above stay as they are: one missing update, and nothing is trained.** The scale changes no step of the work, so the speeds should come out as before;
+they are measured again and compared. The training itself keeps its 100 units and its floor, at 3.1 million big blinds below zero, which it reaches on purpose.
+
+Price about $0.27, inside the same $1.50 for both runs (`BUDGET_USD` 1.20).
