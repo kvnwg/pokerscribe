@@ -113,13 +113,19 @@ pub struct Trial {
     pub deals: usize,
     /// All kinds are one: a player may be any of the asked models of any kind, and each counts as much as it fits the notes.
     pub pool: bool,
-    /// Within a kind, a model counts by its fit to this power. 1: as in every named council.
+    /// Within a kind, a model counts by its fit to this power. 1: as in every named council. Above 1 it is a number of hands N, and the power
+    /// is N / (N + n) after n hands of the session: as if no more than N hands counted.
     pub within: f64,
     /// With `pool`: a kind counts by its fit to this power, in the notes and in the hand being played. 1: the plain pot. 0: each kind as much
-    /// as the others.
+    /// as the others. Above 1: as `within`.
     pub between: f64,
     /// Asks models that are fitted to each player during the session ([`crate::fitted`]).
     pub pull: Option<Pull>,
+}
+
+/// A power of [`Trial::within`] or [`Trial::between`] after so many hands.
+fn power(p: f64, hands: u32) -> f64 {
+    if p <= 1.0 { p } else { p / (p + hands as f64) }
 }
 
 impl Trial {
@@ -139,8 +145,8 @@ impl Trial {
                 Some(("agree", x)) => trial.agree = on(x)?,
                 Some(("pool", x)) => trial.pool = on(x)?,
                 Some(("margin", x)) => trial.margin = x.parse().ok().filter(|m| (0.0..=10.0).contains(m)).ok_or_else(wrong)?,
-                Some(("within", x)) => trial.within = x.parse().ok().filter(|m| (0.0..=1.0).contains(m)).ok_or_else(wrong)?,
-                Some(("between", x)) => trial.between = x.parse().ok().filter(|m| (0.0..=1.0).contains(m)).ok_or_else(wrong)?,
+                Some(("within", x)) => trial.within = x.parse().ok().filter(|m| (0.0..=1000.0).contains(m)).ok_or_else(wrong)?,
+                Some(("between", x)) => trial.between = x.parse().ok().filter(|m| (0.0..=1000.0).contains(m)).ok_or_else(wrong)?,
                 Some(("pull", x)) => {
                     let numbers = x.split(':').map(|x| x.parse().ok().filter(|m| (0.0..=10.0).contains(m)).ok_or_else(wrong));
                     let &[before, after, floor] = &numbers.collect::<Result<Vec<f64>, _>>()?[..] else { return Err(wrong()) };
@@ -310,6 +316,7 @@ impl Council {
             for (seat, asked) in seats.iter_mut().enumerate().filter(|x| !x.1.is_empty()) {
                 let notes = known[seat].filter(|_| self.options.notes);
                 let tailor = notes.and_then(|x| x.tailor.as_deref());
+                let [within, between] = [within, between].map(|p| power(p, notes.map_or(0, |x| x.hands)));
                 match tailor {
                     // Their numbers are their own, as in the pot.
                     Some(x) => *asked = x.best[kind].iter().map(|(i, model, told)| (GROUP / 2 + i, model, (within * (told - x.best[kind][0].2)).exp())).collect(),
@@ -407,7 +414,8 @@ impl Council {
         let pooled;
         let (others, say) = if (within, between) != (1.0, 1.0) || pull.is_some() {
             let asked = Others::at(s, self.on_other_terms(fixed, s, known));
-            pooled = if pool { asked.softly(between) } else { asked };
+            let after = |p: usize| power(between, known[p].map_or(0, |x| x.hands));
+            pooled = if pool { asked.softly(after) } else { asked };
             (&pooled, if pool { &[0][..] } else { &self.say[..] })
         } else if pool {
             pooled = Others::at(s, vec![self.pooled(fixed, s, known)]);
@@ -590,6 +598,7 @@ impl Player for Seated {
                     Some(loudest) => notes.add_capped(library, &self.reading, &s, view.seat(), seat, loudest),
                     None => notes.add(library, &self.reading, &s, view.seat(), seat),
                 }
+                notes.hands += (self.council.trial != Trial::default()) as u32;
                 if let (Some(pull), Some(fixed)) = (&self.council.trial.pull, &self.council.options.fixed) {
                     notes.fit(library, pull, fixed.asked, &s, view.seat(), seat);
                 }

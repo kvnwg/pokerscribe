@@ -97,7 +97,7 @@ fn play(words: &[&str], sessions: u64, threads: usize) -> Vec<SessionRow> {
 /// Every candidate plays legal moves, the same ones on any number of threads, and not those of the council it stands beside.
 #[test]
 fn the_candidates_play_and_repeat() {
-    let words = ["agree=off", "agree=off&within=0.1", "agree=off&pull=1:1:0.05", "pool=on", "pool=on&within=0.1&between=0.1", "pool=on&within=0.3&between=0.1&pull=1:1:0.05"];
+    let words = ["agree=off", "agree=off&within=0.1", "agree=off&pull=1:1:0.05", "pool=on", "pool=on&within=15&between=0.1", "pool=on&within=0.3&between=0.1&pull=1:1:0.05"];
     let words = words.map(|x| format!("{CORE}&{x}"));
     let words = words.each_ref().map(|x| x.as_str());
     let rows = play(&words, 6, 4);
@@ -117,7 +117,7 @@ fn no_name_asks_for_a_better_reading() {
     let (trial, rest) = Trial::split("salt=1&within=0.1&between=0.2&pull=0.5:1:0.05").expect("a trial");
     let pull = Some(Pull { before: 0.5, after: 1.0, floor: 0.05 });
     assert_eq!((trial, rest.as_str()), (Trial { within: 0.1, between: 0.2, pull, ..Trial::default() }, "salt=1"));
-    assert!(["within=2", "between=-1", "pull=1", "pull=1:1:0.5", "pull=1:1:a", "pull=1:1:0:1"].iter().all(|x| Trial::split(x).is_err()));
+    assert!(["within=-2", "between=-1", "pull=1", "pull=1:1:0.5", "pull=1:1:a", "pull=1:1:0:1"].iter().all(|x| Trial::split(x).is_err()));
     let usual = Trial::default();
     assert_eq!((usual.within, usual.between, usual.pull), (1.0, 1.0, None));
 }

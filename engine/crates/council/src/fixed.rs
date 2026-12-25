@@ -170,8 +170,8 @@ pub struct Others<'a> {
     asked: Vec<[Vec<Candidate<'a>>; SEATS]>,
     kinds: Vec<OnceCell<OfKind<'a>>>,
     /// Models of several groups are in one list, by the thousands of their numbers, and what a player did in this hand tells one group
-    /// from another only by this power of its chance ([`crate::agent::Trial::between`]).
-    between: Option<f64>,
+    /// from another only by this power of its chance, by seat ([`crate::agent::Trial::between`]).
+    between: Option<[f64; SEATS]>,
 }
 
 impl<'a> Others<'a> {
@@ -189,8 +189,8 @@ impl<'a> Others<'a> {
     }
 
     /// See [`Others::between`]: for a trial.
-    pub(crate) fn softly(self, between: f64) -> Others<'a> {
-        Others { between: Some(between), ..self }
+    pub(crate) fn softly(self, between: impl Fn(usize) -> f64) -> Others<'a> {
+        Others { between: Some(std::array::from_fn(between)), ..self }
     }
 
     fn of_kind(&self, kind: usize, followed: &mut Followed) -> &OfKind<'a> {
@@ -224,7 +224,7 @@ impl<'a> Others<'a> {
                     }
                 }
                 if let Some(between) = self.between {
-                    who.iter_mut().zip(of).for_each(|(x, at)| x.1 *= (groups[at].2 / groups[at].1).powf(between - 1.0));
+                    who.iter_mut().zip(of).for_each(|(x, at)| x.1 *= (groups[at].2 / groups[at].1).powf(between[p] - 1.0));
                 }
                 if who.is_empty() {
                     // None of them could have acted so: any hand, then.

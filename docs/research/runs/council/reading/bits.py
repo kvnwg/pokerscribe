@@ -92,6 +92,11 @@ def asked(session, about, group, at, count=ASKED):
     return chosen, np.take_along_axis(notes, chosen, axis=1)
 
 
+def power_after(p, hands):
+    """A power up to 1 is itself. Above 1 it is a number of hands N: the power is N / (N + hands), as if no more than N hands counted."""
+    return p if p <= 1 else p / (p + hands)
+
+
 def says(session, about, groups, at, power=1.0, between=0.0, count=ASKED, played=False):
     """What a mixture says about each decision, as logarithms: the move, the move with the cards known, the cards.
 
@@ -99,6 +104,7 @@ def says(session, about, groups, at, power=1.0, between=0.0, count=ASKED, played
     power, in the hand being played. Two groups are two readers with a say each if `between` is 0. `played`: a group's fit counts only the models
     that are asked, as in the pot that the room played (`Council::pooled`): the big kinds then count for little while there are few notes."""
     who = session.who
+    power, between = (power_after(p, about["at"][at]) for p in (power, between))
     parts, fits = [], []
     for g in groups:
         if isinstance(session, Fitted):
@@ -180,7 +186,7 @@ def known(folder, makers):
             print(f"{name:18}" + "".join(f" | {c:>15}" for c in cells) + "".join(f" | {cell(*mean(v[:, late].mean(axis=1))):>16}" for v in x.values()))
 
 
-POWERS = [0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0]
+POWERS = [0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0, 5.0, 10.0, 15.0, 25.0, 40.0]
 
 
 def soft(folder, makers, away, measures, count, only):

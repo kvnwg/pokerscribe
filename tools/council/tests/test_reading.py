@@ -58,6 +58,13 @@ def test_the_pot_counts_the_notes_and_the_hand_so_far(session):
     assert np.exp(bits.says(s, about, list("GTD"), 1, between=0.5)["move"])[0] == pytest.approx((w * [0.8, 0.4, 0.4]).sum() / w.sum())
 
 
+def test_a_number_of_hands_is_a_power_that_falls(session):
+    about, (s,) = session
+    assert bits.power_after(0.3, 100) == 0.3 and bits.power_after(15, 0) == 1 and bits.power_after(15, 30) == pytest.approx(1 / 3)
+    one, two = (bits.says(s, about, list("GTD"), 1, between=b)["move"] for b in (30, 0.5))
+    assert one == pytest.approx(two)
+
+
 def test_bits_are_lost_against_the_truth_and_no_move_counts_for_too_much(session):
     about, (s,) = session
     alone = bits.lost(s, bits.says(s, about, ["G"], 1), "A move")

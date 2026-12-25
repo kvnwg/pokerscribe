@@ -30,6 +30,8 @@ pub struct Notes {
     pub(crate) paid: f64,
     /// Models fitted to the player, if a trial asks for them ([`crate::fitted`]). Never written down by [`Notes::line`].
     pub(crate) tailor: Option<Box<Tailor>>,
+    /// Hands of the session, if a trial counts them. Not in [`Notes::line`] either.
+    pub(crate) hands: u32,
 }
 
 impl Notes {
@@ -40,6 +42,7 @@ impl Notes {
             sure: 0.0,
             paid: 0.0,
             tailor: None,
+            hands: 0,
         }
     }
 
