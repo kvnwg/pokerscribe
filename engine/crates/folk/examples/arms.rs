@@ -7,13 +7,16 @@
 //! ```
 //!
 //! NAME is any agent of `search::agents`; `odd:NAME` (as `--who` only) is one whose bets and raises are resized to 0.4 to 2.3 times
-//! what it meant, as `exam`'s `free_check` does it. `rows` are sums of a block of deals (`--block`, 1,000) or the tables, in bb/100.
+//! what it meant, as `exam`'s `free_check` does it. An arm `nearer:FIRST|SECOND` also prints `asked`: its decisions, and how many of them
+//! the second file answered. `rows` are sums of a block of deals (`--block`, 1,000) or the tables, in bb/100.
 
 use std::sync::Arc;
 use std::time::Instant;
 
 use arena::{mix, play_sessions, run_match_rows, Agent, MatchConfig, Player, SessionConfig, View};
 use nlhe::{Action, Rake};
+use search::agents::{nearer_reader, shared_agent};
+use search::nearer::Nearer;
 use serde_json::json;
 
 /// What a resized bet is multiplied by.
@@ -34,6 +37,21 @@ impl Player for Odd {
     }
 }
 
+/// An arm: its short name, the agent, and what `nearer:` counts.
+struct Arm(String, Agent, Option<Arc<Nearer>>);
+
+impl Arm {
+    fn open(short: &str, name: &str) -> Result<Arm, String> {
+        let Some(nearer) = nearer_reader(name) else { return Ok(Arm(short.into(), open(name)?, None)) };
+        let nearer = nearer?.0;
+        Ok(Arm(short.into(), shared_agent(name, nearer.clone(), true), Some(nearer)))
+    }
+
+    fn asked(&self) -> Option<[u64; 2]> {
+        self.2.as_ref().map(|n| n.counts())
+    }
+}
+
 fn open(name: &str) -> Result<Agent, String> {
     let Some(inner) = name.strip_prefix("odd:") else { return search::agents::agent(name, 0, &Rake::NONE) };
     let inner = Arc::new(search::agents::agent(inner, 0, &Rake::NONE)?);
@@ -51,16 +69,17 @@ fn main() -> Result<(), String> {
     let named = get("arms")?;
     let arms = named.split(';').map(|x| {
         let (short, name) = x.split_once('=').ok_or_else(|| format!("{x}: SHORT=NAME"))?;
-        Ok((short.to_string(), open(name)?))
+        Arm::open(short, name)
     });
-    let arms: Vec<(String, Agent)> = arms.collect::<Result<_, String>>()?;
+    let arms: Vec<Arm> = arms.collect::<Result<_, String>>()?;
     let round = |x: f64| (x * 1e6).round() / 1e6;
     if at == "five" || at == "in" {
         let (five, deals, block) = (open(&get("who")?)?, num("deals", None)?, num("block", Some(1000))?);
         if deals % block != 0 {
             return Err("--deals isn't a number of whole blocks".into());
         }
-        for (short, arm) in &arms {
+        for who in &arms {
+            let (Arm(short, arm, _), before) = (who, who.asked().unwrap_or_default());
             let (clock, mut rows, mut illegal, mut from) = (Instant::now(), Vec::new(), 0, 0);
             let (agents, sign) = if at == "in" { ([five.clone(), arm.clone()], -1.0) } else { ([arm.clone(), five.clone()], 1.0) };
             while from < deals {
@@ -74,7 +93,8 @@ fn main() -> Result<(), String> {
                 from += n;
             }
             let seconds = clock.elapsed().as_secs_f64().round();
-            println!("{}", json!({"at": at, "who": get("who")?, "arm": short, "seed": seed, "deals": deals, "block": block, "illegal": illegal, "seconds": seconds, "rows": rows}));
+            let asked = who.asked().map(|a| [a[0] - before[0], a[1] - before[1]]);
+            println!("{}", json!({"at": at, "who": get("who")?, "arm": short, "seed": seed, "deals": deals, "block": block, "illegal": illegal, "seconds": seconds, "asked": asked, "rows": rows}));
         }
         return Ok(());
     }
@@ -92,10 +112,10 @@ fn main() -> Result<(), String> {
     let seats: Vec<Agent> = arms.iter().map(|x| x.1.clone()).collect();
     let rows = play_sessions(&config, &seats, &|s| table(s).expect("the seed was checked"), &|_| {}).map_err(|e| e.to_string())?;
     let seconds = clock.elapsed().as_secs_f64().round();
-    for (i, (short, _)) in arms.iter().enumerate() {
+    for (i, arm) in arms.iter().enumerate() {
         let illegal: u64 = rows.iter().map(|r| r.illegal[i]).sum();
         let own: Vec<f64> = rows.iter().map(|r| round(r.bb_per_100[i])).collect();
-        println!("{}", json!({"at": at, "players": players, "arm": short, "seed": seed, "sessions": sessions, "illegal": illegal, "seconds": seconds, "rows": own}));
+        println!("{}", json!({"at": at, "players": players, "arm": arm.0, "seed": seed, "sessions": sessions, "illegal": illegal, "seconds": seconds, "asked": arm.asked(), "rows": own}));
     }
     Ok(())
 }
