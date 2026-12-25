@@ -16,7 +16,7 @@ search = { path = "../search" }
 serde_json = "1"
 
 [dev-dependencies]
-# examples/borrow_weak.rs wraps the outside bot's file.
+# examples/folk_bet_sizes.rs counts bets as shares of the pot; examples/borrow_weak.rs wraps the outside bot's file.
 abstract_game = { path = "../abstract_game" }
 lbr = { path = "../lbr" }
 outside = { path = "../outside" }

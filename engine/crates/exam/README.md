@@ -396,6 +396,7 @@ same maker, and for a table of the loosest amateurs (no table of the exam). It i
 | 1,316,670; 1,316,655 and 1,316,693 again | Whether a kind of model should have the more say the better it has foretold a player (`docs/research/runs/council/say/`): chips on fresh players; bits |
 | 1,316,699 | Trying `free_check` on a tiny file |
 | 1,316,700 | The weak players for versions that borrow the outside bot's play at some decisions (`docs/research/runs/outside_bot/WHERE.md`) |
+| 1,316,659 | The next tree's lab files at the three weak kinds (`docs/research/runs/next_tree/PLAN.md`), and files that practised with weak players, tables 20,000 and up (`docs/research/runs/council/two_files/SECOND_LAB.md`); 1,316,700 for its counts of bet sizes, no file of ours at the table |
 | 1,316,654, 1,316,655 | The play table's small bot at the weak tables: three lengths of training, and the council on top (`docs/PLAY_TABLE.md`). The weak players at that table come from the whole tuning range |
 
 ## How they compare with real people
