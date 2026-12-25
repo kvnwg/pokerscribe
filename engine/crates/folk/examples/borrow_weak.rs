@@ -14,7 +14,7 @@ use std::sync::Arc;
 
 use arena::{play_sessions, Agent, SessionConfig};
 use blueprint::{Load, ReadRules, TableBlueprint};
-use search::borrow::{agent, Borrow, Kind};
+use search::borrow::{agent, Borrow};
 use serde_json::json;
 
 fn main() -> Result<(), String> {
@@ -42,8 +42,8 @@ fn main() -> Result<(), String> {
     let names = get("versions")?;
     let mut seats = Vec::new();
     for version in names.split(';') {
-        let (kind, sizes) = version.strip_suffix("@sizes").map_or((version, false), |k| (k, true));
-        let borrow = Arc::new(Borrow::new(ours.clone(), other.clone(), menus.clone(), Kind::parse(kind)?, sizes));
+        let (kind, sizes) = search::borrow::version(version)?;
+        let borrow = Arc::new(Borrow::new(ours.clone(), other.clone(), menus.clone(), kind, sizes));
         seats.push((version, borrow));
     }
     let arms: Vec<Agent> = seats.iter().map(|(name, b)| agent(name, b.clone())).collect();

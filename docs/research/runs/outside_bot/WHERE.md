@@ -1,6 +1,6 @@
 # Where does the outside bot's lead come from? ($0)
 
-## The first answer, from the lab (25 December 2026, 11:20 UTC)
+## The first answer, from the lab (25 December 2026, 11:13 UTC)
 
 **In one sentence:** about three quarters of the lead (74% ± 5%) is bet sizes that our file doesn't know; by the streets, 37% of it falls before the flop, 16% on the flop, 19% on the turn and 27% on the river.
 
@@ -38,10 +38,10 @@ These are two views of the same lead, so they aren't added to each other. B is *
 **What the lab can't say.** The lab file has 60 card groups and 40 minutes of training. `big-tree` has the same bets, but far better answers. The 2.8 from foreign sizes is already more than `big-tree`'s whole 1.3. So either `big-tree` answers them better,
 or it would be ahead of B if B bet only our sizes. The column "of 1.3" is a guess by proportion, not a measurement. The rented machine measures it.
 
-## Which foreign sizes? (added at 11:20 UTC, after the first reading, before this test was built)
+## Which foreign sizes? (added at 11:13 UTC, after the first reading, before this test was built)
 
-**Two more tables:** five of "B in our sizes before the flop, its own after it", and the other way round. With the two tables we have, all four combinations are there. So the misreading cost of 2.94 splits into before and after the flop, averaged over both orders as
-above. The same cut for B's own seat among five of ours. The same 2,000,000 deals (seed 1,318,167), ours and B at each. It explains a figure and chooses nothing.
+**Three places: before the flop, the flop, the turn and river.** Five players play B, but bet only our sizes at some of the three places and B's own at the others. All eight combinations are played (two of them we have). So the misreading cost of 2.94 splits
+into the three places, averaged over every order as above. The same cut for B's own seat among five of ours. The same 2,000,000 deals (seed 1,318,167). It explains a figure and chooses nothing. By `where/sizes.sh`, read once by `read.py places`.
 
 ## The plan
 

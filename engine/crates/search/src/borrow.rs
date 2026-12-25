@@ -1,7 +1,7 @@
 //! Where a lead sits: [`Borrow`] plays one of our files and, at decisions of one kind, asks another file
 //! (`docs/research/runs/outside_bot/WHERE.md`). For measurements, not a way to play.
 //!
-//! By name (`search::agents`): `borrow:OURS|OTHER&when=KIND[&sizes=ours]`. OURS is a table strategy file as `blueprint:` opens it
+//! By name (`search::agents`): `borrow:OURS|OTHER&when=KIND[&sizes=ours[:KIND]]`. OURS is a table strategy file as `blueprint:` opens it
 //! (`blueprint:FILE?tables=DIR`), OTHER any agent that can say its chances.
 //!
 //! - **KIND** ([`Kind`]): one of the words of [`WORDS`]; `A+B` is either, `A.B` both, `!A` not A, `.` before `+`. `all` and
@@ -9,6 +9,7 @@
 //! - **Each file reads the real hand in its own way**, also the moves that the other one has made for our seat.
 //! - **`sizes=ours`**: a bet that OTHER makes for us is moved to the nearest one of OURS's menu at the real situation, by its share of
 //!   the pot; where that menu has no bet, to a check or call. With `when=all` this is OTHER without its own sizes.
+//!   With `:KIND` only at decisions of that kind.
 //! - **The same hands**: at a borrowed decision the move is drawn as the outside bot draws its own, at the others as our files
 //!   do. So `when=all` plays every hand of `plcp:` digit for digit, and `when=none` every hand of `blueprint:`.
 
@@ -139,25 +140,29 @@ pub struct Borrow {
     other: Arc<dyn Strategy + Send + Sync>,
     menus: Arc<dyn Offers + Send + Sync>,
     when: Kind,
-    our_sizes: bool,
+    our_sizes: Kind,
     asked: [AtomicU64; 2],
 }
 
 impl Borrow {
-    /// `menus` are the bets of `ours`.
+    /// `menus` are the bets of `ours`. `our_sizes` says at which borrowed decisions the bets are moved into them.
     pub fn new(
         ours: Arc<dyn Strategy + Send + Sync>,
         other: Arc<dyn Strategy + Send + Sync>,
         menus: Arc<dyn Offers + Send + Sync>,
         when: Kind,
-        our_sizes: bool,
+        our_sizes: Kind,
     ) -> Borrow {
         Borrow { ours, other, menus, when, our_sizes, asked: Default::default() }
     }
 
     /// Whether the player to act asks the other file.
     pub fn borrows(&self, public: &PublicState<'_>) -> bool {
-        self.when.holds(words(public, &*self.menus, self.when.asks_sizes()))
+        self.is(&self.when, public)
+    }
+
+    fn is(&self, kind: &Kind, public: &PublicState<'_>) -> bool {
+        kind.holds(words(public, &*self.menus, kind.asks_sizes()))
     }
 
     /// Decisions its seats have made, and how many of them were borrowed.
@@ -167,7 +172,7 @@ impl Borrow {
 
     /// The other file's chances.
     fn borrowed(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
-        if !self.our_sizes {
+        if !self.is(&self.our_sizes, public) {
             return self.other.action_probs(public, hole, out);
         }
         let mut own = ActionProbs::new();
@@ -194,7 +199,7 @@ impl Strategy for Borrow {
     }
 
     fn action_prob_for_range(&self, public: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
-        match (self.borrows(public), self.our_sizes) {
+        match (self.borrows(public), self.is(&self.our_sizes, public)) {
             (false, _) => self.ours.action_prob_for_range(public, action, hands, out),
             (true, false) => self.other.action_prob_for_range(public, action, hands, out),
             (true, true) => {
@@ -241,17 +246,27 @@ impl Player for Seat {
     }
 }
 
-/// The name without its [`PREFIX`]: OURS, OTHER, the kind, and whether bets are moved into our menu.
-pub fn split(rest: &str) -> Result<(&str, &str, Kind, bool), String> {
-    let form = "borrow:OURS|OTHER&when=KIND[&sizes=ours]";
+/// A version as the measuring programs name it: `KIND`, `KIND@sizes`, or `KIND@sizes:KIND` for where bets are moved into our menu.
+pub fn version(text: &str) -> Result<(Kind, Kind), String> {
+    let (kind, sizes) = match text.split_once("@sizes") {
+        None => (text, "none"),
+        Some((kind, "")) => (kind, "all"),
+        Some((kind, at)) => (kind, at.strip_prefix(':').ok_or_else(|| format!("{text}: KIND@sizes or KIND@sizes:KIND"))?),
+    };
+    Ok((Kind::parse(kind)?, Kind::parse(sizes)?))
+}
+
+/// The name without its [`PREFIX`]: OURS, OTHER, the kind, and where bets are moved into our menu.
+pub fn split(rest: &str) -> Result<(&str, &str, Kind, Kind), String> {
+    let form = "borrow:OURS|OTHER&when=KIND[&sizes=ours[:KIND]]";
     let (files, options) = rest.rsplit_once("&when=").ok_or(form)?;
     let (kind, sizes) = match options.split_once("&sizes=") {
-        None => (options, false),
-        Some((kind, "ours")) => (kind, true),
-        Some((_, other)) => return Err(format!("sizes={other}: ours")),
+        None => (options, "none"),
+        Some((kind, "ours")) => (kind, "all"),
+        Some((kind, sizes)) => (kind, sizes.strip_prefix("ours:").ok_or_else(|| format!("sizes={sizes}: ours or ours:KIND"))?),
     };
     let (ours, other) = files.split_once('|').ok_or(form)?;
-    Ok((ours, other, Kind::parse(kind)?, sizes))
+    Ok((ours, other, Kind::parse(kind)?, Kind::parse(sizes)?))
 }
 
 #[cfg(test)]
@@ -350,7 +365,7 @@ mod tests {
         let line = after(&[RaiseTo(250), RaiseTo(750), RaiseTo(1700), RaiseTo(4000)]);
         assert_eq!(into_menu(&line, &*menus, RaiseTo(6400)), RaiseTo(10_000));
         // Its chances are added up, and a range is answered as each hand.
-        let sized = Borrow::new(Arc::new(CallOrRaise), Arc::new(UniformRandom::Kinds), menus, Kind::parse("all").unwrap(), true);
+        let sized = Borrow::new(Arc::new(CallOrRaise), Arc::new(UniformRandom::Kinds), menus, Kind::parse("all").unwrap(), Kind::parse("pre").unwrap());
         let public = PublicState::new(&pre);
         let mut probs = ActionProbs::new();
         sized.action_probs(&public, [0, 1], &mut probs);
@@ -360,12 +375,18 @@ mod tests {
             sized.action_prob_for_range(&public, a, &[[0, 1], [30, 40]], &mut out);
             assert!((out[0] - p).abs() < 1e-12 && matches!(a, Fold | Call | RaiseTo(250 | 10_000)));
         }
+        // After the flop this one keeps the other's own bets.
+        let flop = after(&[RaiseTo(250), Fold, Fold, Fold, Fold, Call]);
+        let (public, mut kept, mut own) = (PublicState::new(&flop), ActionProbs::new(), ActionProbs::new());
+        sized.action_probs(&public, [0, 1], &mut kept);
+        UniformRandom::Kinds.action_probs(&public, [0, 1], &mut own);
+        assert_eq!(kept.as_slice(), own.as_slice());
     }
 
     #[test]
     fn everything_borrowed_is_the_other_and_nothing_is_ours() {
         let borrow = |kind: &str| {
-            Borrow::new(Arc::new(CallOrRaise), Arc::new(UniformRandom::Kinds), menus(), Kind::parse(kind).unwrap(), false)
+            Borrow::new(Arc::new(CallOrRaise), Arc::new(UniformRandom::Kinds), menus(), Kind::parse(kind).unwrap(), Kind::parse("none").unwrap())
         };
         let played = |seat: Agent| {
             let mut config = MatchConfig::new(&[0, 1, 1, 1, 1, 1], 200, 7);
@@ -386,9 +407,19 @@ mod tests {
     #[test]
     fn a_name_says_the_two_files_and_the_kind() {
         let (ours, other, kind, sizes) = split("blueprint:a.bps?tables=t&read=never-all-in|plcp:b?tables=u&when=river&sizes=ours").unwrap();
-        assert_eq!((ours, other, sizes), ("blueprint:a.bps?tables=t&read=never-all-in", "plcp:b?tables=u", true));
-        assert_eq!(kind, Kind::parse("river").unwrap());
-        for bad in ["a|b", "a&when=river", "a|b&when=river&sizes=theirs", "a|b&when=sometimes"] {
+        assert_eq!((ours, other), ("blueprint:a.bps?tables=t&read=never-all-in", "plcp:b?tables=u"));
+        let parsed = |k: [&str; 2]| k.map(|k| Kind::parse(k).unwrap());
+        assert_eq!([kind, sizes], parsed(["river", "all"]));
+        for (name, kinds) in [("a|b&when=river", ["river", "none"]), ("a|b&when=all&sizes=ours:pre+flop", ["all", "pre+flop"])] {
+            let (_, _, kind, sizes) = split(name).unwrap();
+            assert_eq!([kind, sizes], parsed(kinds));
+        }
+        for (name, kinds) in [("flop", ["flop", "none"]), ("all@sizes", ["all", "all"]), ("all@sizes:pre", ["all", "pre"])] {
+            let (kind, sizes) = version(name).unwrap();
+            assert_eq!([kind, sizes], parsed(kinds));
+        }
+        assert!(version("all@sizespre").is_err() && version("all@sizes:").is_err());
+        for bad in ["a|b", "a&when=river", "a|b&when=river&sizes=theirs", "a|b&when=river&sizes=ours:", "a|b&when=sometimes"] {
             assert!(split(bad).is_err(), "{bad}");
         }
     }

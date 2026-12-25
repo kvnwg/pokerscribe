@@ -4,6 +4,8 @@
   read.py versions other|ours|sized     the versions to play at a table, as --versions takes them
   read.py read FOLDER                   the reading, from every *.jsonl in FOLDER
   read.py pick FOLDER                   the versions that go on to the weak tables, by the page's rule
+  read.py tables                        the tables of sizes.sh; `versions TABLE places` are the versions at one
+  read.py places FOLDER                 the third reading: at which place the foreign sizes cost us
   read.py weak FOLDER                   the versions for the weak tables: single parts, and the picked ones
   read.py after FOLDER                  the second reading: those versions on fresh deals, at weak tables and against fcpa6
 """
@@ -152,6 +154,51 @@ def pick(folder):
     return best + ([kept] if kept not in best else [])
 
 
+# Where B bets only our sizes, for "Which foreign sizes?".
+PLACES = [("before the flop", "pre"), ("on the flop", "flop"), ("on the turn and river", "turn+river")]
+
+
+def some_places():
+    """The combinations that run.sh hasn't played: not none of the places and not all."""
+    return ["+".join(s) for s in subsets([k for _, k in PLACES]) if 0 < len(s) < len(PLACES)]
+
+
+def places(folder):
+    runs = load(folder)
+    deals = sum(d[2] for d in runs["other", "all"]["deals"])
+    for f in (Path(folder) / "places").glob("*.jsonl"):
+        for line in f.read_text().splitlines():
+            r = json.loads(line)
+            assert r["illegal"] == 0 and (r["first"], r["deals"], r["seed"]) == (0, deals, runs["other", "all"]["deals"][0][0]), f
+            runs[r["at"], r["version"]] = {"bb": r["bb100"]}
+    every, less = tuple(k for _, k in PLACES), lambda a, b: [x - y for x, y in zip(a, b)]
+    lead = lambda at: less(runs[at, "all"]["bb"], runs[at, "none"]["bb"])  # noqa: E731
+    among_b, among_ours = {}, {}
+    for s in subsets(every):
+        text = "+".join(s)
+        among_b[s] = less(lead("other"), lead("other" if not s else "sized" if s == every else f"sized:{text}"))
+        among_ours[s] = less(runs["ours", "all"]["bb"], runs["ours", "all" if not s else "all@sizes" if s == every else f"all@sizes:{text}"]["bb"])
+    print(f"{deals:,} deals a version and table. bb/100, ± one error. What B's foreign sizes cost us, by the place where they are bet\n")
+    print("| Foreign sizes | Alone, among B | Last, among B | Share, among B | Share, among ours | **Share, together** | Of it | |\n|" + " --- |" * 8)
+    whole = sum(mean(x[every])[0] for x in (among_b, among_ours)) / 2
+    for label, kind in PLACES:
+        rest, shares = tuple(k for k in every if k != kind), []
+        for v in (among_b, among_ours):
+            total = [0.0] * len(v[every])
+            for s in subsets(rest):
+                w = math.factorial(len(s)) * math.factorial(len(rest) - len(s)) / math.factorial(len(every))
+                more = tuple(k for k in every if k in s or k == kind)
+                total = [t + w * (a - b) for t, a, b in zip(total, v[more], v[s])]
+            shares.append(total)
+        m, e = mean([sum(x) / 2 for x in zip(*shares)])
+        clear = abs(m) > 2.5 * e and len({mean(x)[0] > 0 for x in shares}) == 1
+        print(f"| {label} | {say(among_b[(kind,)])} | {say(less(among_b[every], among_b[rest]))} | {say(shares[0])} | {say(shares[1])} | **{m:+.2f} ± {e:.2f}** | "
+              f"{100 * m / whole:.0f}% | {'clear' if clear else 'not seen'} |")
+    print(f"\nAll of them: {say(among_b[every])} among five of B, {say(among_ours[every])} among five of ours")
+    print("\nB itself against five of B with our sizes there: " + ", ".join(
+        f"{'+'.join(s)} {say(runs['sized' if s == every else 'sized:' + '+'.join(s), 'all']['bb'])}" for s in subsets(every) if s))
+
+
 WEAK = ["formula", "amateur", "learned", "folk"]
 PARTS = ["none", "all", "pre", "flop", "turn", "river", POST, "!limped"]
 
@@ -197,7 +244,13 @@ def after(folder):
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "versions":
+    if sys.argv[1] == "tables":
+        print(" ".join(["ours", *(f"sized:{s}" for s in some_places())]))
+    elif sys.argv[3:] == ["places"]:
+        print(";".join(f"all@sizes:{s}" for s in some_places()) if sys.argv[2] == "ours" else "none;all")
+    elif sys.argv[1] == "places":
+        places(sys.argv[2])
+    elif sys.argv[1] == "versions":
         print(";".join(versions(sys.argv[2])))
     elif sys.argv[1] == "pick":
         print(";".join(pick(sys.argv[2])))

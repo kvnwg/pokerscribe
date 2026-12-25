@@ -7,7 +7,8 @@
 //! ```
 //!
 //! A version is a kind of `search::borrow`, with `@sizes` for its borrowed bets moved into our menu. A table (`--at`) is five of the
-//! other file, five of ours, or five of the other one in our sizes (`all@sizes`). Our file plays with the rules of its gates.
+//! other file, five of ours, or five of the other one in our sizes (`all@sizes`;
+//! `sized:KIND`: only at decisions of that kind). Our file plays with the rules of its gates.
 //!
 //! `--also "r4=blueprint:FILE?tables=DIR&read=...;s1=..."` names more files. `r4` as a table is five of it, and `in-r4` one of it
 //! among five of the version: then the version's figure is what that one loses.
@@ -19,7 +20,7 @@ use std::time::Instant;
 use arena::{run_match_rows, MatchConfig};
 use blueprint::{Load, ReadRules, TableBlueprint};
 use search::agents::{agent, shared_agent, strategy};
-use search::borrow::{agent as seated, Borrow, Kind};
+use search::borrow::{agent as seated, Borrow};
 use serde_json::json;
 
 fn main() -> Result<(), String> {
@@ -39,8 +40,8 @@ fn main() -> Result<(), String> {
     let menus = Arc::new(ours.game().menus().clone());
     let other = strategy(&get("other")?)?.strategy;
     let borrow = |version: &str| -> Result<Arc<Borrow>, String> {
-        let (kind, sizes) = version.strip_suffix("@sizes").map_or((version, false), |k| (k, true));
-        Ok(Arc::new(Borrow::new(ours.clone(), other.clone(), menus.clone(), Kind::parse(kind)?, sizes)))
+        let (kind, sizes) = search::borrow::version(version)?;
+        Ok(Arc::new(Borrow::new(ours.clone(), other.clone(), menus.clone(), kind, sizes)))
     };
     let also = flags.get("also").cloned().unwrap_or_default();
     let also = |name: &str| {
@@ -53,7 +54,7 @@ fn main() -> Result<(), String> {
         let five = match at {
             "other" => agent(&get("other")?, 0, &nlhe::Rake::NONE)?,
             "ours" => shared_agent("ours", ours.clone(), true),
-            "sized" => seated("sized", borrow("all@sizes")?),
+            sized if sized.split(':').next() == Some("sized") => seated("sized", borrow(&sized.replacen("sized", "all@sizes", 1))?),
             name => also(alone.unwrap_or(name))?,
         };
         for version in get("versions")?.split(';') {
