@@ -18,6 +18,15 @@ WORDS = {"council": "yes", "council's code": "0" * 16, "free tests": "", "owner 
 DONE = {"complete": True, "outcome": {"end": "trained", "exam": FILE["file"]}, "training": {"files": [{**FILE, "file": "early.bps"}, FILE]}}
 
 
+TODAY = MC.BEST
+
+
+@pytest.fixture(autouse=True)
+def that_days_best(monkeypatch):
+    """The third exam was made and read while R4 was today's best (25 December 2026, in the morning)."""
+    monkeypatch.setattr(MC, "BEST", "r4")
+
+
 @pytest.fixture
 def kit(monkeypatch, tmp_path):
     spec = importlib.util.spec_from_file_location("exam_next_prepare", os.path.join(FOLDER, "prepare.py"))
@@ -333,3 +342,18 @@ def test_the_chances_page_plays_the_real_exam():
     assert c["plain fails fcpa6"] > 0.9 and c["council yes"] == 0
     c = m.chances((best[0], 1.0, -2.0), 40, rng)
     assert c["plain yes"] > 0.9 and c["council yes"] == 0 and c["council no"] == 1
+
+
+def test_the_exam_after_it_is_against_the_bigger_trees_file(monkeypatch):
+    """The owner's switch of 25 December 2026 (RESULTS.md): a new file meets `big-tree` in its seat and at its own table. R+ stays the fixed file, and R4 is
+    there for the known reading alone."""
+    assert TODAY == "big-tree"
+    monkeypatch.setattr(MC, "BEST", TODAY)
+    cfg = MC.version("newer", "newer.bps", 16501669795, "cd" * 32, 1316722, reader=True)
+    J.check_config(cfg)
+    assert (cfg["best"], cfg["fixed"], cfg["pool"]) == ("big-tree", "r-plus", ["big-tree", "stranger", "second", "bot"])
+    assert cfg["files"]["big-tree"]["sha256"] == "d2c49afacccda34b3ae6cf01220e5281f91aefc70e32f725885a843911489ddd" and "r4" in cfg["files"] and cfg["known"]["agent"] == "r4"
+    assert not [x for x in J.plays(cfg) if x["group"] == "versions" and "r4" in json.dumps(x)]
+    # Both big files play in their own betting tree, and BR6 is read there, beside R+'s own.
+    trees = {R.PREFIX + "sources.json": {"trees": {**dict.fromkeys(cfg["files"], "lean"), "big-tree": "mwi", "newer": "mwi"}}}
+    assert J.own_trees(cfg, trees) == {"newer": "r-plus"}
