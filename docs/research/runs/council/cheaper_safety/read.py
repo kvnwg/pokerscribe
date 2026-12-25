@@ -4,9 +4,10 @@
     python read.py strikes FOLDER NAME        what an open hand wins, by attacker and seat, how often a council could act or acts, and whether the bills are right
     python read.py idle FOLDER NAME...        the idle part on both sides: charges, hands in which the council could act, moves changed
     python read.py spots FOLDER NAME [WHO]    where a strike wins and where the weak ones lose: by players in, seats, street, pot
-    python read.py bills FOLDER NAME [BAR ...]    the bill with a reserve for its overshoot, beside the flat price (weak hands with bills: FOLDER/billed)
-    python read.py acting FOLDER NAME STRIKE ERROR [BAR ...]    a price only where the council could act, or only for changed moves
-    python read.py flat FOLDER NAME STRIKE ERROR [BAR ...]    the flat price in all its forms at equal safety, and what each leaves at the weak tables
+    python read.py bills FOLDER NAME    the bill with a reserve for its overshoot, beside the flat price (weak hands with bills: FOLDER/billed)
+    python read.py pots FOLDER NAME [PART ...]    two tickets a hand: a cheaper one for pots with two or more players in
+    python read.py acting FOLDER NAME    a price only where the council could act, or only for changed moves
+    python read.py flat FOLDER NAME [CREDIT ...]    the flat price in all its forms at equal safety, and what each leaves at the weak tables
 
 FOLDER holds strikes/NAME_WHO_SLOT_PART.jsonl, strikes/plain_WHO_SLOT_PART.jsonl and weak/NAME_KIND_FIRST.jsonl. All figures in big blinds,
 one standard error after the ±, by session.
@@ -124,13 +125,16 @@ def idle(folder, *names):
 # bill (the bill of the hand), table (the bill, where what we win from one player pays for another: with `now` only). `price`: blinds; `credit`: at the start; `floor`: how deep an account may
 # fall; `least`: what an account must hold for the council to be open, times the number of possible councils (for the bills: the reserve for the overshoot);
 # `now`: what was charged isn't multiplied, and the credit and the gifts are divided by the number of possible councils as it is now; as good as the
-# usual way for five councils, and better where players turn out to be none (no floor then).
+# usual way for five councils, and better where players turn out to be none.
+# `more`: with flat, two tickets a hand instead of one: `price` lets us act where one player is left in against us, `more` where two or more are (both are
+# charged whether they are used or not). The first is bought only while the account holds `keep` more than both. None: one ticket for all.
 # `doubt`: who counts as a possible council: everybody whose odds of being unlike us aren't above this (a logarithm; None: the gate's own, 2.94).
 # `several`: with could and moved, this part of the price if two or more are in with us. Five councils never act there: only one of them can be alone with
 # the attacker, and none is sure of another. What an attacker and a weak player together could do there isn't measured.
 # `part`: with bill and table, this part of the bill is charged and `price` on top as in `flat` or `could` (`base`).
 class Rule:
-    def __init__(self, kind, price=0.0, credit=7.5, floor=0.0, least=0.0, part=1.0, base="could", key="calm", most=1e9, now=False, several=1.0, doubt=None):
+    def __init__(self, kind, price=0.0, credit=7.5, floor=0.0, least=0.0, part=1.0, base="could", key="calm", most=1e9, now=False, several=1.0, doubt=None, more=None, keep=0.0):
+        self.more, self.keep = more, keep
         self.now, self.several, self.doubt = now, several, doubt
         self.kind, self.price, self.credit, self.floor, self.least, self.part, self.base, self.key, self.most = kind, price, credit, floor, least, part, base, key, most
 
@@ -138,7 +142,7 @@ class Rule:
         out = f"{self.kind} price {self.price:.3g} credit {self.credit:g}"
         if self.kind in ("bill", "table"):
             out += f" least {self.least:g} part {self.part:g} on {self.base}" + ("" if self.most > 1e8 else f" most {self.most:g}")
-        return out + ("" if self.floor == 0 else " debts" if self.floor < -1e8 else f" floor {self.floor:g}") + (" now" if self.now else "") + ("" if self.several == 1 else f" several {self.several:g}") + ("" if self.doubt is None else f" doubt {self.doubt:g}")
+        return out + ("" if self.floor == 0 else " debts" if self.floor < -1e8 else f" floor {self.floor:g}") + (" now" if self.now else "") + ("" if self.several == 1 else f" several {self.several:g}") + ("" if self.doubt is None else f" doubt {self.doubt:g}") + ("" if self.more is None else f" pots {self.more:.3g}" + (f" keep {self.keep:g}" if self.keep else ""))
 
 
 def replay(session, rule):
@@ -150,6 +154,8 @@ def replay(session, rule):
     gain = charged = 0.0
     bill_rule = rule.kind in ("bill", "table")
     which = 1 if rule.key == "calm" else 2
+    if rule.more is not None:
+        return tickets(session, rule)
     for h in session:
         sure = h["sure"]
         many = 6 - len(sure) if rule.doubt is None else 1 + sum(p not in sure and h["odds"][p] <= rule.doubt for p in range(1, 6))
@@ -182,11 +188,41 @@ def replay(session, rule):
         if rule.now:
             for p in range(1, 6):
                 spent[p] += costs[p] / many
-                given[p] += h["gave"][p]
+                given[p] = max(rule.floor + many * spent[p], given[p] + h["gave"][p])
             table_spent += sum(costs) / many
             continue
         for p in range(1, 6):
             account[p] = max(rule.floor, account[p] - costs[p] + h["gave"][p])
+    return acts, moves, gain, charged, len(session)
+
+
+def tickets(session, rule):
+    """[`replay`] with two tickets a hand, counted by the councils that are possible now."""
+    spent, given = [0.0] * 6, [rule.credit] * 6
+    acts = moves = 0
+    gain = charged = 0.0
+    for h in session:
+        sure = h["sure"]
+        many = 6 - len(sure) if rule.doubt is None else 1 + sum(p not in sure and h["odds"][p] <= rule.doubt for p in range(1, 6))
+        pots, alone = set(), set()
+        for p in sure:
+            account = given[p] - many * spent[p]
+            if len(sure) > 1 and account >= many * rule.more:
+                pots.add(p)
+                account -= many * rule.more
+                spent[p] += rule.more
+                charged += rule.more
+            if account >= many * rule.price + rule.keep:
+                alone.add(p)
+                spent[p] += rule.price
+                charged += rule.price
+        on = [j for j, l in enumerate(h.get("live", [])) if (l[0] in alone if len(l) == 1 else pots.issuperset(l))]
+        acts += bool(on)
+        done = [j for j in on if h["home"][j] >= 10]
+        moves += len(done)
+        gain += sum(h["gain"][j] for j in done)
+        for p in range(1, 6):
+            given[p] = max(rule.floor + many * spent[p], given[p] + h["gave"][p])
     return acts, moves, gain, charged, len(session)
 
 
@@ -387,30 +423,56 @@ def together(by):
     return np.mean(m), np.sqrt(np.sum(np.square(e))) / len(e)
 
 
-def flat(folder, name, strike, error, *bars):
+STRIKE = {"V0": (0.298, 0.066), "V2": (0.623, 0.077)}      # what an open hand is worth to trap6, 16 sessions each (../planner/EQUAL_SAFETY.md)
+FORM = {"V0": (0.06, 7.5), "V2": (0.19, 5.0)}               # the prices and credits these versions have
+
+
+def bars(payers):
+    """The two bars, read from this study's own payers: as safe as today's bot, and as safe as V2 at its safe price (the planner's upper bound under +5)."""
+    return {f"as safe as {n} at {FORM[n][0]}": flat_bound(payers, *FORM[n], 0.0, *STRIKE[n])[1] for n in ("V0", "V2")}
+
+
+def flat(folder, name, *credits):
     """The flat price in all its forms at equal safety: credit, with and without a floor, and counted by the councils that are possible now."""
-    payers = booked(Path(folder, "payers"))
-    strike, error = float(strike), float(error)
-    for bar in [float(x) for x in bars or ("10.9", "5")]:
+    payers, debts = booked(Path(folder, "payers")), float("-inf")
+    strike = STRIKE[name]
+    for title, bar in bars(payers).items():
         rules, notes = [], []
-        for credit in (7.5, 5.0, 3.0, 2.0, 1.0):
-            for floor, now in ((0.0, False), (float("-inf"), False), (float("-inf"), True)):
-                price = cheapest(payers, credit, floor, strike, error, bar)
-                rules.append(Rule("flat", price, credit, floor, now=now))
-                notes.append(flat_bound(payers, price, credit, floor, strike, error))
+        for credit in [float(x) for x in credits or ("7.5", "5", "3", "1.5")]:
+            for floor, now, doubt in ((0.0, False, None), (debts, False, None), (0.0, True, None), (debts, True, None), (0.0, True, 0.0)):
+                price = cheapest(payers, credit, floor, *strike, bar)
+                rules.append(Rule("flat", price, credit, floor, now=now, doubt=doubt))
+                notes.append(flat_bound(payers, price, credit, floor, *strike))
         kinds, out, whole = table(folder, name, rules)
-        print(f"\n{name}, bound at most {bar:+.1f}, strike {strike} ± {error}; without any price: " + "  ".join(f"{k} {show(whole[k], 1)}" for k in kinds) + "  mean {:+.1f} ± {:.1f}".format(*together(whole)))
-        print(f"{'rule':44} middle (bound) | " + " | ".join(f"{k:>22}" for k in kinds) + " | mean of the kinds | less the first")
+        first = [r.credit == FORM[name][1] and r.floor == 0 for r in rules].index(True)
+        print(f"\n{name}, {title}: the upper bound at most {bar:+.1f}. Without any price: " + "  ".join(f"{k} {show(whole[k], 1)}" for k in kinds) + "  mean {:+.1f} ± {:.1f}".format(*together(whole)))
+        print(f"{'rule':44} middle (bound) | bb/100, hands and moves left: " + " | ".join(f"{k:>22}" for k in kinds) + f" | mean of the kinds | less {rules[first]}")
         for rule, note, x in zip(rules, notes, out):
             by = {k: x[k][0] for k in kinds}
-            less = {k: x[k][0] - out[0][k][0] for k in kinds}
+            less = {k: x[k][0] - out[first][k][0] for k in kinds}
             print(f"{str(rule):44} {note[0]:+5.1f} ({note[1]:+5.1f}) | " + " | ".join(f"{show(x[k][0], 1):>13} {x[k][1]:4.0%} {x[k][2]:4.0%}" for k in kinds) + " | {:+5.1f} ± {:.1f}".format(*together(by)) + " | {:+5.1f} ± {:.1f}".format(*together(less)))
 
 
-def acting(folder, name, strike, error, *bars):
+def pots(folder, name, *prices):
+    """Two tickets a hand: what is left at the weak tables if a pot with two or more players in costs less than one with a single player, at the same bound
+    for somebody at five councils (who only ever needs the dearer one)."""
+    payers = booked(Path(folder, "payers"))
+    for title, bar in bars(payers).items():
+        rules = [Rule("flat", cheapest(payers, 5.0, 0.0, *STRIKE[name], bar), 5.0)]
+        for credit in (5.0, 7.5):
+            price = cheapest(payers, credit, 0.0, *STRIKE[name], bar)
+            rules.append(Rule("flat", price, credit, 0.0, now=True))
+            rules += [Rule("flat", price, credit, 0.0, now=True, more=round(part * price, 4), keep=keep) for part in [float(x) for x in prices or ("0", "0.25", "0.5", "1")] for keep in (0.0, 5.0)]
+        kinds, out, whole = table(folder, name, rules)
+        print(f"\n{name}, {title}. Without any price: mean {{:+.1f}} ± {{:.1f}}".format(*together(whole)))
+        for rule, x in zip(rules, out):
+            print(f"{str(rule):58} | " + " | ".join(f"{show(x[k][0], 1):>13} {x[k][1]:4.0%} {x[k][2]:4.0%}" for k in kinds) + " | {:+5.1f} ± {:.1f}".format(*together({k: x[k][0] for k in kinds})) + " | {:+5.1f} ± {:.1f}".format(*together({k: x[k][0] - out[0][k][0] for k in kinds})))
+
+
+def acting(folder, name):
     """Charging only hands in which the council could act (B), or only changed moves (C), against the flat price at equal safety."""
     payers, strikes_ = booked(Path(folder, "payers")), Strikes(folder, name, "trap6")
-    strike, error = float(strike), float(error)
+    strike, error = STRIKE[name]
     could = np.array([x["could"].sum(1).mean() for x in strikes_.of])
     moved = np.array([x["moved"].sum(1).mean() for x in strikes_.of])
     print(f"{name}: of the five councils {show(could, 3)} a hand could act, {show(moved, 3)} change a move; the flat price charges all five")
@@ -424,7 +486,7 @@ def acting(folder, name, strike, error, *bars):
             low, high = (low, mid) if best(Rule(kind, mid, flat_.credit, flat_.floor)) <= goal else (mid, high)
         return high
 
-    for bar in [float(x) for x in bars or ("10.9", "5")]:
+    for title, bar in bars(payers).items():
         rules = []
         for now in (False, True):
             price = cheapest(payers, 5.0, float("-inf"), strike, error, bar)
@@ -433,19 +495,19 @@ def acting(folder, name, strike, error, *bars):
             for several in (1.0, 0.0):
                 rules += [Rule("could", b, 5.0, float("-inf"), now=now, several=several), Rule("moved", c, 5.0, float("-inf"), now=now, several=several)]
         kinds, out, whole = table(folder, name, rules)
-        print(f"\nbound at most {bar:+.1f}")
+        print(f"\n{title}")
         for rule, x in zip(rules, out):
             print(f"{str(rule):50} | " + " | ".join(f"{show(x[k][0], 1):>13} {x[k][1]:4.0%} {x[k][2]:4.0%}" for k in kinds) + " | {:+5.1f} ± {:.1f}".format(*together({k: x[k][0] for k in kinds})) + " | {:+5.1f} ± {:.1f}".format(*together({k: x[k][0] - out[0][k][0] for k in kinds})))
 
 
-def bills(folder, name, *bars):
+def bills(folder, name):
     """The bill with a reserve for its overshoot, beside the flat price at the same bar, on the weak hands that were billed."""
     payers, strikes_ = booked(Path(folder, "payers")), Strikes(folder, name, "trap6")
     mean = np.array([x["raw"].sum(1).mean() for x in strikes_.of])
-    strike, error = mean.mean(), mean.std(ddof=1) / len(mean) ** 0.5
+    strike, error = STRIKE[name]
     debts = float("-inf")
-    print(f"{name}: a strike by its raw bills {strike:+.3f} ± {error:.3f}")
-    rules = [Rule("flat", cheapest(payers, 5.0, 0.0, strike, error, float(b)), 5.0) for b in bars or ("10.9", "5")]
+    print(f"{name}: a strike by its raw bills {show(mean, 3)}")
+    rules = [Rule("flat", cheapest(payers, 5.0, 0.0, strike, error, b), 5.0) for b in bars(payers).values()]
     rules += [Rule(kind, credit=credit, floor=debts, least=least, now=True, key=key) for kind in ("bill", "table") for key in ("calm", "raw") for credit in (2.0, 5.0, 7.5) for least in (0.0, 2.0, 5.0, 10.0)]
     kinds, out, whole = table(folder, name, rules, where="billed")
     print("without any price: " + "  ".join(f"{k} {show(whole[k], 1)}" for k in kinds) + "  mean {:+.1f} ± {:.1f}".format(*together(whole)))
@@ -461,4 +523,4 @@ def bills(folder, name, *bars):
 
 if __name__ == "__main__":
     what, rest = sys.argv[1], sys.argv[2:]
-    {"strikes": strikes, "idle": idle, "flat": flat, "spots": spots, "bills": bills, "acting": acting}[what](*rest)
+    {"strikes": strikes, "idle": idle, "flat": flat, "spots": spots, "bills": bills, "acting": acting, "pots": pots}[what](*rest)

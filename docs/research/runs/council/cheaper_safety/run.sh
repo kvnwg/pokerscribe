@@ -2,12 +2,13 @@
 # The measurements of README.md, in steps; the same command goes on after a stop. $0, offline. 4 cores, nothing else heavy beside it.
 #   build                      the two programs (the planner's own program with this study's seeds let in is a copy that isn't kept)
 #   strikes NAME WHO [SLOTS]   V0 or V2, and trap6, fcpa6, off6, wide-t: 300 hands a slot at five open councils; NAME plain: the same cards at five plain files
+#                              SECOND=3: two attackers, three places apart, at four councils; the rows are called pairV2_... and pairplain_...
 #   payers                     what the books of five shut councils get from three ways of paying
 #   weak KIND FIRST COUNT      both councils without a price at one weak kind; BILL=1: with the bill of every hand (ten times slower), into OUT/billed
 # FILE, TABLES: the lab file and its card groups. OUT: a folder outside the repository. TARGET: cargo's.
 set -uo pipefail
 : "${FILE:?}" "${TABLES:?}" "${OUT:?}" "${TARGET:?}"
-R=$(git -C "$(dirname "$0")" rev-parse --show-toplevel); C=$R/engine/crates/council/examples; X=$TARGET/release/examples; T=${T:-4}
+R=$(git -C "$(dirname "$0")" rev-parse --show-toplevel 2> /dev/null); C=$R/engine/crates/council/examples; X=$TARGET/release/examples; T=${T:-4}
 F="$FILE?tables=$TABLES&read=never-all-in+near-all-in&map=1"; mkdir -p "$OUT"/{strikes,payers,weak,billed}
 V0='salt=1&home=seat'; V2='salt=1&home=seat&agree=off&bluffs=agree'
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$OUT/steps.txt"; }
@@ -17,8 +18,8 @@ build)
   (cd "$R/engine" && CARGO_TARGET_DIR=$TARGET cargo build --release -p council --example bill --example payers_copy); rm -f "$C/payers_copy.rs";;
 strikes)
   n=$2; w=$3; s=${4:-16}
-  if [ "$n" = plain ]; then "$X/bill" plain --file "$F" --who $w --slots $s --parts 1 --hands ${HANDS:-300} --seed ${SEED:-1318842} --threads $T --to "$OUT/strikes" --name plain
-  else "$X/bill" strikes --file "$F" --council "${!n}" --who $w --slots $s --parts 1 --hands ${HANDS:-300} --warm ${WARM:-1318841} --seed ${SEED:-1318842} --threads $T --to "$OUT/strikes" --name $n; fi && log "strikes $n $w $s";;
+  if [ "$n" = plain ]; then "$X/bill" plain --file "$F" --who $w --slots $s --parts 1 --hands ${HANDS:-300} --seed ${SEED:-1318842} --threads $T --second ${SECOND:-0} --to "$OUT/strikes" --name ${SECOND:+pair}plain
+  else "$X/bill" strikes --file "$F" --council "${!n}" --who $w --slots $s --parts 1 --hands ${HANDS:-300} --warm ${WARM:-1318841} --seed ${SEED:-1318842} --threads $T --second ${SECOND:-0} --to "$OUT/strikes" --name ${SECOND:+pair}$n; fi && log "strikes $n $w $s";;
 payers)
   "$X/payers_copy" --file "$F" --books 0 --who ${WHO:-trap6,books:trap6:0.5,books:trap6:1} --seed ${SEED:-1318843} --sessions ${2:-120} --hands ${HANDS:-300} --threads $T --to "$OUT/payers" && log "payers";;
 weak)

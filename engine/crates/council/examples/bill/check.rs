@@ -78,7 +78,7 @@ pub fn check(seed: u64, hands: u64, players: usize) {
         let mine = decisions(&end, us, &council, &file, &free);
         let bills = bills(&end, us, &mine, &free, &file, seed);
         let whole = bills.first();
-        (1..players).map(|p| [(ours[p] - his[p]) as f64 / 100.0, whole.map_or(0.0, |x| x.raw[p]), whole.map_or(0.0, |x| x.calm[p]), 0.0]).collect()
+        (1..players).map(|p| [(ours[p] - his[p]) as f64 / 100.0, whole.map_or(0.0, |x| x.raw[p]), whole.map_or(0.0, |x| x.calm[p]), whole.map_or(0.0, |x| x.calm[p] + x.cards[p])]).collect()
     };
     let rows: Vec<Vec<[f64; 4]>> = (0..hands).into_par_iter().map(one).collect();
     let read = |x: Vec<f64>| {
@@ -88,7 +88,7 @@ pub fn check(seed: u64, hands: u64, players: usize) {
     };
     for p in 0..=players - 1 {
         let of = |k: usize| read(rows.iter().map(|x| if p == 0 { x.iter().map(|x| x[k]).sum() } else { x[p - 1][k] }).collect());
-        println!("{}: really more {} | bill, raw {} | calm {}", if p == 0 { "all others".into() } else { format!("player {p}  ") }, of(0), of(1), of(2));
+        println!("{}: really more {} | bill, raw {} | calm {} | and the cards {}", if p == 0 { "all others".into() } else { format!("player {p}  ") }, of(0), of(1), of(2), of(3));
     }
     println!("bills in {} of {hands} hands", rows.iter().filter(|x| x.iter().any(|x| x[2] != 0.0)).count());
 }

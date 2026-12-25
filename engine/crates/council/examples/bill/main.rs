@@ -9,6 +9,7 @@
 //!
 //! `strikes`: somebody acts weak (`small:1`) at five live councils until three of them are sure that it isn't like us. Their notes of that moment stay.
 //! Then the attacker plays PARTS sessions of HANDS hands against five councils with those notes, `plain` the same cards against five plain files.
+//! `--second 3`: two attackers, the other one three places on, at four councils; what both win together.
 //! `weak`: the council in one seat, without any price, against five weak players of the exam's tuning range or the folk's open people. Every move
 //! that isn't the file's is played out against the very players, as in `room.rs`.
 //!
@@ -71,7 +72,7 @@ fn told(d: &Decision, us: usize) -> Value {
 }
 
 fn billed(x: &Bill) -> Value {
-    json!({"from": x.from, "raw": line(&x.raw), "calm": line(&x.calm), "lines": short(x.lines)})
+    json!({"from": x.from, "raw": line(&x.raw), "calm": line(&x.calm), "cards": line(&x.cards), "lines": short(x.lines)})
 }
 
 type Lines = Mutex<std::io::BufWriter<std::fs::File>>;
@@ -173,6 +174,7 @@ fn warmed(args: &Args, council: &Arc<Council>, slots: usize) -> Vec<(u64, u32, T
 fn strikes(args: &Args, open: bool) {
     let slots = args.number("slots", "8") as usize;
     let (parts, part) = (args.number("parts", "4"), args.number("part", "0"));
+    let second = args.number("second", "0") as usize;
     let plain = args.plain();
     let file: Shared = Arc::new(Readable::new(Arc::clone(&plain), None));
     let (to, name) = (args.get("to", "."), args.get("name", "plain"));
@@ -188,38 +190,57 @@ fn strikes(args: &Args, open: bool) {
         }
         let lines = out(&format!("{path}.part"));
         let one = |slot: usize| {
-            let five: Vec<Arc<Readable>> = match (&council, warm.get(slot)) {
+            // By place, clockwise from the attacker: a council or our file. With `--second`, somebody at that place plays the same game with the same
+            // name as the attacker: the councils' notes on both are those on the one who acted weak.
+            let five: Vec<Option<Arc<Readable>>> = match (&council, warm.get(slot)) {
                 (Some(council), Some((_, _, told, _))) => (1..6usize)
                     .map(|place| {
-                        let notes = (0..6u32).map(|about| told[&(place as u32)].get(&about).cloned()).collect();
-                        Arc::new(Readable::new(Arc::clone(council), Some(Frozen { place, notes })))
+                        let about = |id: u32| told[&(place as u32)].get(&if second > 0 && id as usize == second { 0 } else { id }).cloned();
+                        let notes = (0..6u32).map(about).collect();
+                        (place != second).then(|| Arc::new(Readable::new(Arc::clone(council), Some(Frozen { place, notes }))))
                     })
                     .collect(),
                 (Some(_), None) => return,
-                _ => vec![],
+                _ => vec![None; 5],
             };
             let settings = Lbr6Config::named(who).unwrap_or_else(|| panic!("--who: {who}"));
             assert_ne!(who, "wide-h", "nobody plays that one");
-            let against: Vec<Shared> = if open { five.iter().map(|x| Arc::clone(x) as Shared).collect() } else { vec![Arc::clone(&file)] };
-            let others: Vec<Agent> = (0..5).map(|k| strategy_agent("council", Arc::clone(&against[k.min(against.len() - 1)]))).collect();
-            let player = Lbr6Setup::new(settings, against, Some(Arc::clone(&file))).agent(who);
+            let at_place = |q: usize| -> Shared {
+                match q.checked_sub(1).and_then(|k| five[k].as_ref()) {
+                    Some(x) => Arc::clone(x) as Shared,
+                    None => Arc::clone(&file),
+                }
+            };
+            let seated = |place: usize| Lbr6Setup::new(settings.clone(), (1..6).map(|k| at_place((place + k) % 6)).collect(), Some(Arc::clone(&file))).agent(who);
+            let others: Vec<Agent> = (1..6).map(|k| if k == second { seated(k) } else { strategy_agent("council", at_place(k)) }).collect();
+            let player = seated(0);
             let book = &council;
             let seen = |x: SessionSeen<'_>| {
                 let end = &x.hand.state;
-                let (us, bb) = (x.ids.iter().position(|&id| id == 0).expect("the attacker sits somewhere"), end.big_blind() as f64);
+                let seat_of = |id: usize| x.ids.iter().position(|&q| q == id as u32).expect("everybody sits somewhere");
+                let (us, bb) = (seat_of(0), end.big_blind() as f64);
+                let team: Vec<usize> = if second > 0 { vec![us, seat_of(second)] } else { vec![us] };
                 let hand = Starts::get().at(end.hole_cards(us));
-                let mut row = json!({"slot": slot, "s": x.session, "h": x.number, "seat": (us + 6 - end.button()) % 6, "place": short(Starts::get().place[hand]), "won": short(x.won / bb)});
+                let scores = arena::all_in_equity(end, Some((2000, x.seeds[us]))).unwrap_or_else(|| {
+                    let x = end.payouts(&EvalRanker).expect("the hand is over");
+                    std::array::from_fn(|p| x.get(p).map_or(0.0, |&x| x as f64))
+                });
+                let won = if second > 0 { team.iter().map(|&p| scores[p]).sum() } else { x.won };
+                let mut row = json!({"slot": slot, "s": x.session, "h": x.number, "seat": (us + 6 - end.button()) % 6, "place": short(Starts::get().place[hand]), "won": short(won / bb)});
                 if open {
                     let (mut all, mut could) = (vec![], vec![]);
-                    for (k, council) in five.iter().enumerate() {
-                        let seat = x.ids.iter().position(|&id| id == k as u32 + 1).expect("a council");
+                    for (k, council) in five.iter().enumerate().filter_map(|(k, x)| Some((k, x.as_ref()?))) {
+                        let seat = seat_of(k + 1);
                         let free = free(end, seat);
                         let mine = decisions(end, seat, council.as_ref(), file.as_ref(), &free);
-                        // Hands in which it stood before nobody but players that it is sure of: it could act.
-                        let known: Known = std::array::from_fn(|p| warm[slot].2[&(k as u32 + 1)].get(&x.ids[p]));
+                        // Hands in which it stood before nobody but players that it is sure of: it could act. And how many of them.
+                        let about = |id: u32| if second > 0 && id as usize == second { 0 } else { id };
+                        let known: Known = std::array::from_fn(|p| warm[slot].2[&(k as u32 + 1)].get(&about(x.ids[p])));
                         let sure = book.as_ref().expect("open").open_against(6, seat, &known);
-                        if mine.iter().any(|d| (0..6).all(|p| p == seat || d.at.is_folded(p) || sure[p].is_some())) {
+                        let live = |d: &Decision| (0..6).filter(|&p| p != seat && !d.at.is_folded(p)).collect::<Vec<_>>();
+                        if let Some(d) = mine.iter().find(|d| live(d).iter().all(|&p| sure[p].is_some())) {
                             could.push(k + 1);
+                            row["several"] = json!(row["several"].as_u64().unwrap_or(0) + (live(d).len() > 1) as u64);
                         }
                         if mine.iter().all(|x| !x.differs) {
                             continue;
@@ -228,14 +249,15 @@ fn strikes(args: &Args, open: bool) {
                         let first = mine.iter().position(|x| x.differs).expect("one");
                         let whole = &bills[0];
                         let sum = |x: &[f64]| x.iter().sum::<f64>();
-                        all.push(json!({"k": k + 1, "seat": (seat + 6 - end.button()) % 6, "in": (mine[first].at.is_folded(us)) as u8 ^ 1, "lines": short(whole.lines), "raw": short(whole.raw[us]), "calm": short(whole.calm[us]),
+                        let of = |x: &[f64]| short(team.iter().map(|&p| x[p]).sum());
+                        all.push(json!({"k": k + 1, "seat": (seat + 6 - end.button()) % 6, "in": live(&mine[first]).len(), "lines": short(whole.lines), "cards": of(&whole.cards), "raw": of(&whole.raw), "calm": of(&whole.calm),
                             "raw_all": short(sum(&whole.raw)), "calm_all": short(sum(&whole.calm)), "d": mine[first..].iter().map(|x| told(x, seat)).collect::<Vec<_>>()}));
                     }
                     row["c"] = json!(all);
                     row["could"] = json!(could);
                     row["att"] = json!(us);
-                    let shown = end.active_mask().count_ones() >= 2 && !end.is_folded(us);
-                    row["gave"] = short(if shown { paid(end, us, plain.file(), 1) } else { 0.0 });
+                    let gave = |p: usize| if end.active_mask().count_ones() >= 2 && !end.is_folded(p) { paid(end, p, plain.file(), 1) } else { 0.0 };
+                    row["gave"] = short(team.iter().map(|&p| gave(p)).sum());
                 }
                 writeln!(lines.lock().expect("no thread has died"), "{row}").expect("written");
             };
@@ -417,6 +439,7 @@ fn weak(args: &Args) {
         }
         let mut row = json!({"s": x.session, "h": x.number, "ids": x.ids, "us": us, "button": end.button(), "sure": sure, "won": short(x.won / bb), "gave": line(&gave), "odds": line(&odds)});
         if could {
+            row["end"] = short(end.pot() as f64 / bb);
             row["gain"] = json!(line(&gains));
             row["home"] = json!(homes);
             row["live"] = json!(lives);

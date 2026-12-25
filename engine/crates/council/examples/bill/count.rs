@@ -49,6 +49,8 @@ pub struct Bill {
     /// Without the guesses.
     pub raw: [f64; SEATS],
     pub calm: [f64; SEATS],
+    /// What the board's cards after our first other move did for them, less what they do on average: may be added to either, and changes no mean.
+    pub cards: [f64; SEATS],
     /// 1 less the file's chance of our moves over the council's: its mean is the file's chance of courses that the council never takes.
     pub lines: f64,
 }
@@ -229,6 +231,71 @@ fn shares(board: &[Card], weights: &[f64], seed: u64) -> [Vec<f64>; 2] {
     [against(weights), against(&top)]
 }
 
+/// Flops drawn for the mean over all of them, and boards drawn behind each flop and each turn.
+const FLOPS: usize = 30;
+const BEHIND: usize = 5;
+
+/// A card or a flop was turned: what it did for the share of the pot of each of `weights` (a player's hands) against each of ours, by our hand.
+fn turned(before: &[Card], after: &[Card], weights: &[Vec<f64>], seed: u64) -> Vec<Vec<f64>> {
+    let hands = &Starts::get().hands;
+    let known = mask(before);
+    let mut dice = Dice::new(mix(seed, 11));
+    let mut boards: Vec<Vec<Card>> = vec![after.to_vec()];
+    if before.is_empty() {
+        for _ in 0..FLOPS {
+            let mut used = 0;
+            boards.push((0..3).map(|_| dice.card(&mut used)).collect());
+        }
+    } else {
+        for card in (0..52 as Card).filter(|c| known >> c & 1 == 0 && *c != after[before.len()]) {
+            boards.push(before.iter().copied().chain([card]).collect());
+        }
+    }
+    // By set of weights and our hand: the share on the real board, and the sum and the number of the boards in the mean.
+    let mut real = vec![vec![0.5; HANDS]; weights.len()];
+    let mut sums = vec![vec![(0.0, 0.0); HANDS]; weights.len()];
+    for (k, board) in boards.iter().enumerate() {
+        let behind = if board.len() == 5 { 1 } else { BEHIND };
+        let mut share = vec![vec![(0.0, 0.0); HANDS]; weights.len()];
+        for _ in 0..behind {
+            let (mut full, mut used) = ([0; 5], mask(board));
+            full[..board.len()].copy_from_slice(board);
+            full[board.len()..].iter_mut().for_each(|c| *c = dice.card(&mut used));
+            let ranks: Vec<u32> = hands.iter().map(|h| if used & mask(h) == 0 { rank(*h, &full) } else { 0 }).collect();
+            let mut order: Vec<usize> = (0..HANDS).filter(|&h| ranks[h] > 0).collect();
+            order.sort_unstable_by_key(|&h| ranks[h]);
+            for (w, share) in weights.iter().zip(&mut share) {
+                let total: f64 = order.iter().map(|&h| w[h]).sum();
+                let (mut below, mut i) = (0.0, 0);
+                while i < order.len() && total > 0.0 {
+                    let end = i + order[i..].iter().take_while(|&&h| ranks[h] == ranks[order[i]]).count();
+                    let same: f64 = order[i..end].iter().map(|&h| w[h]).sum();
+                    for &h in &order[i..end] {
+                        share[h].0 += (total - below - 0.5 * same) / total;
+                        share[h].1 += 1.0;
+                    }
+                    below += same;
+                    i = end;
+                }
+            }
+        }
+        for (w, share) in share.iter().enumerate() {
+            for h in (0..HANDS).filter(|&h| share[h].1 > 0.0) {
+                let x = share[h].0 / share[h].1;
+                if k == 0 {
+                    real[w][h] = x;
+                }
+                // All cards are there, the real one with them; of the flops only the drawn ones count.
+                if k > 0 || !before.is_empty() {
+                    sums[w][h] = (sums[w][h].0 + x, sums[w][h].1 + 1.0);
+                }
+            }
+        }
+    }
+    let less = |(x, (sum, n)): (&f64, &(f64, f64))| if *n > 0.0 { x - sum / n } else { 0.0 };
+    real.iter().zip(&sums).map(|(x, y)| x.iter().zip(y).map(less).collect()).collect()
+}
+
 /// A guess of what `p` wins, in chips, after our move `a` at `at` with each hand.
 fn guess(at: &State, us: usize, p: usize, a: Action, share: &[Vec<f64>; 2]) -> Vec<f64> {
     let live = (0..at.num_players()).filter(|&q| q != us && !at.is_folded(q)).count() as f64;
@@ -267,6 +334,8 @@ pub fn bills(end: &State, us: usize, ours: &[Decision], free: &[bool], file: &dy
     let mut held = vec![vec![1.0f64; HANDS]; n];
     let mut folded = vec![usize::MAX; n];
     let mut guessed: Vec<Vec<Option<[Vec<f64>; 2]>>> = vec![];
+    // Cards that were turned while we were in, after our first other move: our decisions before them, and by player what they did, in chips.
+    let mut cards: Vec<(usize, Vec<Option<Vec<f64>>>)> = vec![];
     for (index, m) in end.history().iter().enumerate() {
         let p = m.seat as usize;
         if index > ours[ours.len() - 1].index && m.action != Action::Fold {
@@ -302,7 +371,19 @@ pub fn bills(end: &State, us: usize, ours: &[Decision], free: &[bool], file: &dy
         if m.action == Action::Fold {
             folded[p] = index;
         }
+        let before = at.board().to_vec();
         at.apply(m.action).expect("a legal move");
+        if at.board().len() > before.len() && at.current_player().is_some() && !at.is_folded(us) && guessed.len() > first {
+            let live: Vec<usize> = (0..n).filter(|&q| q != us && !at.is_folded(q)).collect();
+            let dead = mask(&before);
+            let weights: Vec<Vec<f64>> = live.iter().map(|&q| held[q].iter().zip(hands).map(|(w, h)| if dead & mask(h) == 0 { *w } else { 0.0 }).collect()).collect();
+            let (pot, others) = (at.pot() as f64, live.len() as f64);
+            let mut by = vec![None; n];
+            for (q, did) in live.iter().zip(turned(&before, at.board(), &weights, mix(seed, 500 + index as u64))) {
+                by[*q] = Some(did.into_iter().map(|x| x * pot / others).collect());
+            }
+            cards.push((guessed.len(), by));
+        }
     }
     let mut out = vec![];
     for from in first..=last {
@@ -317,7 +398,7 @@ pub fn bills(end: &State, us: usize, ours: &[Decision], free: &[bool], file: &dy
         if start.iter().sum::<f64>() <= 0.0 {
             continue; // the file never comes here
         }
-        let mut bill = Bill { from, raw: [0.0; SEATS], calm: [0.0; SEATS], lines: 0.0 };
+        let mut bill = Bill { from, raw: [0.0; SEATS], calm: [0.0; SEATS], cards: [0.0; SEATS], lines: 0.0 };
         let (mut c, mut f) = (start.clone(), start.clone());
         for d in &ours[from..] {
             let did = d.acts.iter().position(|&a| a == d.did).expect("it is there");
@@ -328,7 +409,7 @@ pub fn bills(end: &State, us: usize, ours: &[Decision], free: &[bool], file: &dy
         for p in (0..n).filter(|&p| p != us) {
             let mine = ours[from..].iter().enumerate().take_while(|x| x.1.index < folded[p]);
             let (mut c, mut f) = (start.clone(), start.clone());
-            let mut calm = 0.0;
+            let (mut calm, mut turned) = (0.0, 0.0);
             for (k, d) in mine {
                 let share = guessed[from + k][p].as_ref().expect("still in");
                 let before: f64 = c.iter().sum();
@@ -348,6 +429,9 @@ pub fn bills(end: &State, us: usize, ours: &[Decision], free: &[bool], file: &dy
                 if after <= 0.0 {
                     break;
                 }
+                for did in cards.iter().filter(|x| x.0 == from + k + 1).filter_map(|x| x.1[p].as_ref()) {
+                    turned -= (0..HANDS).map(|h| (c[h] - f[h]) * did[h]).sum::<f64>() / after;
+                }
                 calm += mean / before - (0..HANDS).map(|h| (c[h] - f[h]) * own[h]).sum::<f64>() / after;
             }
             let all: f64 = c.iter().sum();
@@ -357,6 +441,7 @@ pub fn bills(end: &State, us: usize, ours: &[Decision], free: &[bool], file: &dy
             let raw = (0..HANDS).map(|h| (c[h] - f[h]) * worth[h][p]).sum::<f64>() / all;
             bill.raw[p] = raw / bb;
             bill.calm[p] = (raw + calm) / bb;
+            bill.cards[p] = turned / bb;
         }
         out.push(bill);
     }
