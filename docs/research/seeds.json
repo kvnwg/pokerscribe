@@ -857,6 +857,22 @@
       "use": "Does training past 3 rounds a situation still pay, at lab scale and $0 (docs/research/runs/trainer_length/README.md): the training 1,316,923, a second one 1,316,924, the strangers' card tables 1,316,925 and 1,316,926, their trainings 1,316,927 and 1,316,928, every match 1,316,929, the weaker tables 1,316,930. Its trial in miniature used 1,316,918 to 1,316,921 again (the outside bot's dry run, never read). Registered before any of them is used.",
       "registered_in": "docs/research/runs/trainer_length/README.md",
       "date": "2026-12-24"
+    },
+    {
+      "name": "weak-kind-folk",
+      "milestone": "later",
+      "seeds": [1317841, 1317860],
+      "use": "A kind of weak player made of single real people, written blind, at $0 (engine/crates/folk/DECISIONS.md), tuning people: while building and tests 1,317,841 and 1,317,842; how they play 1,317,843; what simple players win from them 1,317,844; speed 1,317,845; 1,317,846 to 1,317,860 held for whoever uses them. Registered before any of them is used.",
+      "registered_in": "engine/crates/folk/DECISIONS.md",
+      "date": "2026-12-25"
+    },
+    {
+      "name": "weak-kind-folk-sealed",
+      "milestone": "later",
+      "seeds": [1317861, 1317880],
+      "use": "The same kind of weak player, sealed people: other real people than the tuning ones. Refused without a reason (folk::open_sealed, --open-sealed WHY). Nobody plays them before the manager says so.",
+      "registered_in": "engine/crates/folk/DECISIONS.md",
+      "date": "2026-12-25"
     }
   ]
 }

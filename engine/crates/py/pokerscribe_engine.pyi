@@ -440,6 +440,13 @@ def exam_play(
     same cards: the line `exam play` prints, as JSON (engine/crates/exam)."""
     ...
 
+def folk_play(
+    seed: int, agents: Sequence[Union[str, Agent]], sessions: int, *, first: int = 0, hands: int = 300
+) -> List[List[float]]:
+    """Tables of five invented people (engine/crates/folk): bb/100 as [agent][session], each agent in the same
+    seat on the same cards. The sessions are those of `folk play --seed`."""
+    ...
+
 class PlayTable:
     """A table for one person (None among `names`) and our bots, with play chips, one move at a time (app/play,
     engine/crates/play). Names as in run_match, or the exam's for a weak player of its tuning tables,
