@@ -7,6 +7,7 @@ use arena::{play_sessions, SessionConfig, SessionRow};
 use council::agent::{agent, Council, Named, Trial};
 use council::cards::{mask, Starts};
 use council::fitted::{Fit, Pull, QUESTIONS};
+use council::invented::LEAST;
 use council::models::{library, Boards, Kind, Model};
 use council::spot::Seen;
 use council::File;
@@ -62,8 +63,8 @@ fn a_fitted_model_is_the_model_until_it_has_learned() {
             for s in &spots {
                 let plain = chances(model, s);
                 for (a, b) in plain.iter().zip(chances(&with(0.0, 0.0), s)) {
-                    // An invented player never does a thing with less than a chance of 0.004.
-                    assert!(a.iter().zip(&b).all(|(a, b)| (a - b).abs() < 5e-3), "kind {kind}: {a:?} {b:?}");
+                    // Three kinds give no move less than a chance of LEAST, so what is left for the third one is off by two of them at most.
+                    assert!(a.iter().zip(&b).all(|(a, b)| (a - b).abs() < 2.0 * LEAST + 1e-3), "kind {kind}: {a:?} {b:?}");
                 }
                 let raises = |x: &[[f64; 4]]| x.iter().map(|x| x[3]).sum::<f64>();
                 for x in chances(&with(1.5, 0.02), s) {
