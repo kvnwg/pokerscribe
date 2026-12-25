@@ -42,6 +42,7 @@ BASE_RUN, RUN = "six-lean-1", "big-tree-dry"
 R4_FILE = MC.R4["file"]
 MODULE, SETTINGS = "tools.big_tree.job", os.path.join(HERE, "..", "cloud-big-tree.env.example")
 LINEAR = [50000, 2000000]       # tools/hands_file's dry run sets these, J, MC and RUN to its own
+FEWER = 0                       # threads that the training leaves free
 TABLES = ("flop.abs", "turn.abs", "river.abs")
 
 
@@ -119,7 +120,7 @@ class Rehearsal:
         spec.update(menu=self.a.menu, abstraction=self.a.tables)
         if self.a.menu != "six-mwi":
             spec.pop("limp", None)
-        spec["training"].update(threads=n, linear=LINEAR)
+        spec["training"].update(threads=n - FEWER, linear=LINEAR)
         t["trainer"].update(every_minutes=self.a.minutes[0] * 0.8, report_minutes=0.02,
                             huge_pages=False)
         for c in cfg["matches"].values():

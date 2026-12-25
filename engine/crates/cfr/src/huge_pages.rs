@@ -18,6 +18,12 @@
 //! 2 MiB more than the pages it uses; the arrays fill from the front, so that is at most
 //! 2 MiB an array. [`set_enabled`]`(false)` turns the marking off for arrays allocated
 //! afterwards, for measuring the difference.
+//!
+//! **Written first.** The dense arrays are read before they are written. On Linux before 6.13 that
+//! costs them their huge pages: the read maps the system's page of zeros, and the first write
+//! then splits it into 4 KiB pages. (Debian 12 has 6.1: a run there had 1 GB of its 103 in huge
+//! pages.) [`Mccfr::write_first`](crate::Mccfr::write_first) has the system back the arrays
+//! before anything reads them. They then take their whole size in memory from the start.
 
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
@@ -78,6 +84,9 @@ mod sys {
     /// `MADV_HUGEPAGE` from `<asm-generic/mman-common.h>`, the same on every Linux
     /// architecture Rust builds for.
     pub const MADV_HUGEPAGE: c_int = 14;
+    /// `MADV_POPULATE_WRITE`, Linux 5.14 on: backs the range as a write to each page would,
+    /// its contents unchanged.
+    pub const MADV_POPULATE_WRITE: c_int = 23;
 
     extern "C" {
         pub fn madvise(addr: *mut c_void, len: usize, advice: c_int) -> c_int;
@@ -113,6 +122,51 @@ pub(crate) fn advise(ptr: *const u8, bytes: usize) -> bool {
         let _ = (first, len);
         false
     }
+}
+
+/// Bytes a thread asks for at a time.
+const PIECE: usize = 64 * HUGE_PAGE;
+
+/// Has the system back the whole huge pages of `cells` with memory now, their contents
+/// unchanged, on `threads` threads. Returns their bytes: 0 for a small array, or elsewhere than
+/// on Linux. Where the system doesn't know the request (before Linux 5.14), one atomic write of
+/// nothing into each huge page does the same.
+pub(crate) fn write_first<T: crate::store::Cell>(cells: &[T], threads: usize) -> usize {
+    use std::sync::atomic::AtomicU8;
+    let bytes = std::mem::size_of_val(cells);
+    let Some((first, len)) = aligned(cells.as_ptr() as usize, bytes).filter(|_| bytes >= MIN_BYTES)
+    else {
+        return 0;
+    };
+    if cfg!(not(target_os = "linux")) {
+        return 0;
+    }
+    let next = AtomicUsize::new(0);
+    std::thread::scope(|scope| {
+        for _ in 0..threads.clamp(1, len.div_ceil(PIECE)) {
+            scope.spawn(|| loop {
+                let at = next.fetch_add(PIECE, Ordering::Relaxed);
+                if at >= len {
+                    break;
+                }
+                let n = PIECE.min(len - at);
+                #[cfg(target_os = "linux")]
+                // SAFETY: the range is whole pages inside `cells`, and the request leaves what
+                // is in them as it is.
+                if unsafe { sys::madvise((first + at) as *mut _, n, sys::MADV_POPULATE_WRITE) } == 0
+                {
+                    continue;
+                }
+                for page in (at..at + n).step_by(HUGE_PAGE) {
+                    // SAFETY: a byte inside `cells`, whose memory is atomics: any thread may
+                    // write to it through an atomic.
+                    let byte = unsafe { &*((first + page) as *const AtomicU8) };
+                    byte.fetch_or(0, Ordering::Relaxed);
+                }
+            });
+        }
+    });
+    len
 }
 
 /// `len` zeroed 64-bit words, marked for huge pages if big enough. The allocator's zeroed

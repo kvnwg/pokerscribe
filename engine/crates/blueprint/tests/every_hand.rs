@@ -802,3 +802,108 @@ fn the_cloud_trainer_and_the_commands_take_it() {
         "snapshots change nothing"
     );
 }
+
+/// The ways of `cfr::Sharing` and memory written first, on built tables: the cloud trainer takes
+/// them, stops on SIGTERM and goes on, also without them, and its files come as before; a run
+/// that isn't every-hand refuses them. `speeds` times the ways and finds every update again.
+#[test]
+#[cfg(unix)]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn the_ways_to_share_rows_reach_the_cloud_trainer_and_speeds() {
+    use serde_json::{json, Value};
+    use std::process::{Command, Stdio};
+
+    let Some(tables) = built() else { return };
+    let base = Scratch::new("sharing");
+    let (config, dir) = (base.path("config.json"), base.path("run"));
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut spec = spec(&tables);
+    spec.training.threads = 4;
+    let trainer = |spec: &TableSpec, more: Value| {
+        let mut c = json!({"spec": spec, "until": 60_000, "every_minutes": 0.02,
+                           "report_minutes": 0.01, "strategies": {"at": [1_000]}});
+        for (k, v) in more.as_object().unwrap() {
+            c[k] = v.clone();
+        }
+        std::fs::write(&config, c.to_string()).unwrap();
+        let mut c = Command::new(env!("CARGO_BIN_EXE_blueprint"));
+        c.arg("--config").arg(&config);
+        c.arg("--checkpoint-dir").arg(&dir);
+        if dir.join("checkpoint.ckpt").exists() {
+            c.arg("--resume");
+        }
+        c.stdout(Stdio::piped()).stderr(Stdio::piped());
+        c
+    };
+    let lines = |out: &[u8]| -> Vec<Value> {
+        let text = String::from_utf8_lossy(out).into_owned();
+        let read = |l: &str| serde_json::from_str(l).unwrap();
+        text.lines().map(read).collect()
+    };
+    let new = json!({"sharing": {"patient": true, "merge_every": 64}, "written_first": true});
+
+    let mut other = spec.clone();
+    other.training.every_hand = false;
+    let refused = trainer(&other, new.clone()).output().unwrap();
+    assert!(!refused.status.success());
+    let why = String::from_utf8_lossy(&refused.stderr).into_owned();
+    assert!(why.contains("every-hand run"), "{why}");
+
+    let child = trainer(&spec, new.clone()).spawn().unwrap();
+    let started = std::time::Instant::now();
+    while !dir.join("checkpoint.ckpt").exists() {
+        assert!(started.elapsed().as_secs() < 120, "no checkpoint");
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    let stopped = Command::new("kill").arg(child.id().to_string()).status();
+    assert!(stopped.unwrap().success());
+    let out = child.wait_with_output().unwrap();
+    assert_eq!(out.status.code(), Some(75), "{out:?}");
+    let first = lines(&out.stdout);
+    assert_eq!(first[0]["event"], "started");
+    assert_eq!(first[0]["sharing"], new["sharing"]);
+    assert!(first[0]["written_first"]["bytes"].is_u64(), "{}", first[0]);
+    let at = first.last().unwrap()["iterations"].as_u64().unwrap();
+    assert!(at < 60_000);
+
+    // On in today's way: how the threads share rows isn't part of the run.
+    let out = trainer(&spec, json!({})).output().unwrap();
+    assert!(out.status.success(), "{out:?}");
+    let second = lines(&out.stdout);
+    assert_eq!((&second[0]["event"], &second[0]["iterations"]), (&json!("resumed"), &json!(at)));
+    assert!(second[0].get("sharing").is_none() && second[0].get("written_first").is_none());
+    assert_eq!(second.last().unwrap()["event"], "done");
+    for name in ["strategy-1000.bps", "strategy.bps"] {
+        StrategyFile::load(&dir.join(name)).unwrap();
+    }
+
+    let leg = |name: &str, threads: usize, every: u32| {
+        json!({"name": name, "threads": threads, "patient": every > 0, "merge_every": every,
+               "pieces": [0.2, 0.2]})
+    };
+    (spec.training.linear, spec.training.compact_scale) = (None, Some(100.0));
+    let plan = json!({"spec": spec, "starts": [
+        {"name": "fresh", "legs": [leg("today", 4, 0)]},
+        {"name": "count", "written_first": true, "count_updates": true,
+         "legs": [leg("new", 4, 64), leg("two", 2, 7)]}]});
+    let (file, out) = (base.path("plan.json"), base.path("speeds.jsonl"));
+    std::fs::write(&file, plan.to_string()).unwrap();
+    let mut c = Command::new(env!("CARGO_BIN_EXE_blueprint"));
+    let run = c.arg("speeds").arg("--plan").arg(&file).arg("--out").arg(&out);
+    let run = run.output().unwrap();
+    assert!(run.status.success(), "{run:?}");
+    let got = lines(&std::fs::read(&out).unwrap());
+    assert_eq!(got, lines(&run.stdout));
+    let events: Vec<_> = got.iter().map(|x| x["event"].as_str().unwrap()).collect();
+    let expected = "game start leg speed start leg speed leg speed updates";
+    assert_eq!(events.join(" "), expected);
+    for x in got.iter().filter(|x| x["event"] == "speed") {
+        assert!(x["rounds_per_second"].as_f64().unwrap() > 0.0, "{x}");
+        assert_eq!(x["by_piece"].as_array().unwrap().len(), 2);
+        assert_eq!(x["copied_points"].as_u64().unwrap() > 0, x["leg"] != "today");
+    }
+    let updates = got.last().unwrap();
+    assert!(updates["added"]["strategies"].as_u64().unwrap() > 0);
+    assert_eq!(updates["lost"]["regrets"], 0, "{updates}");
+    assert!(updates["lost"]["strategies"].as_f64().unwrap().abs() < 0.5, "{updates}");
+}

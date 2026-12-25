@@ -76,7 +76,7 @@ def check_config(cfg: dict, form: str = FORMAT, kind: str = KIND, trainer: Calla
     need("dense" in spec and "pruning" not in spec and len(spec.get("linear") or []) == 2,
          "training is dense, without pruning, its linear weighting fixed beforehand")
     need(t["trainer"].get("streamed_export") is True, "a file made in memory doesn't fit")
-    need(spec["threads"] == t["cores"], "training is on all the cores")
+    need(type(spec["threads"]) is int and t["cores"] <= 2 * spec["threads"] <= 2 * t["cores"], "training is on all the cores at most, and on half of them at least")
     need(len(t["minutes"]) == len(LABELS) and t["minutes"] == sorted(set(t["minutes"]))
          and 0.5 <= t["factor"] <= 1.5 and t["slowest"] > 0,
          "four rising lengths, a factor and the slowest speed")
@@ -194,7 +194,7 @@ class Job(FT.Job):
             self.say(event="step", step="speed", state="running")
             lines, peak = self.session(PREFIX + "trainer-start.json", True, until=top,
                                        strategies={"at": [top // 2]})
-            rec = {**settled(lines), "threads": self.cfg["training"]["cores"],
+            rec = {**settled(lines), "threads": self.cfg["training"]["trainer"]["spec"]["training"]["threads"],
                    "trained": max(x.get("iterations") or 0 for x in lines), "peak_bytes": peak}
             write_json(self.dir, SPEED, rec)
             self.say(event="step", step="speed", state="done", speed=rec["iterations_per_second"])

@@ -47,7 +47,7 @@
    120.0
   ],
   "factor": 1.0,
-  "slowest": 40000,
+  "slowest": 78000,
   "round": 250000,
   "max_iterations": 2232000000,
   "trainer": {
@@ -74,7 +74,12 @@
    "every_minutes": 30.0,
    "report_minutes": 2.0,
    "huge_pages": true,
-   "streamed_export": true
+   "streamed_export": true,
+   "sharing": {
+    "patient": true,
+    "merge_every": 64
+   },
+   "written_first": false
   }
  },
  "matches": {

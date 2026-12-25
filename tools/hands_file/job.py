@@ -11,6 +11,9 @@ files so far play R4 in both seatings, and the run ends if that file is behind R
 many bb/100 and 2.5 standard errors. Otherwise training goes on from its checkpoint. The run's end
 is then ``trained``, or ``stopped early``, which gives the exam no file.
 
+Its threads work on their own copies of the busiest rows (``sharing``, docs/research/runs/many_cores/):
+without them 64 threads did a quarter of their work.
+
 This trainer can start slowly on many threads, so its speed is read twice. The first stretch sets
 all four lengths, and ends the run only under ``training.slowest``. After the second file the clock
 between the first two sets the third and fourth again, over the planned time that is left
@@ -49,7 +52,11 @@ def trainer(training: dict) -> None:
 
 def check_config(cfg: dict) -> None:
     B.check_config(cfg, FORMAT, KIND, trainer)
-    looks, again, m = cfg.get("stop_behind"), cfg.get("again"), cfg["training"]["minutes"]
+    looks, again, m, t = cfg.get("stop_behind"), cfg.get("again"), cfg["training"]["minutes"], cfg["training"]["trainer"]
+    share = t.get("sharing")
+    B.need(isinstance(share, dict) and set(share) == {"patient", "merge_every"} and share["patient"] is True
+           and type(share["merge_every"]) is int and share["merge_every"] > 0, "sharing: the threads' own copies of the busiest rows")
+    B.need(type(t.get("written_first")) is bool, "written_first: yes or no")
     B.need(isinstance(again, dict) and set(again) == {"slowest", "least_minutes"} and again["slowest"] >= cfg["training"]["slowest"]
            and 0 < again["least_minutes"] <= m[3] - m[1], "again: the slowest speed after the second file, and the least time left then")
     B.need(isinstance(looks, dict) and set(looks) <= set(LABELS[:-1]) and all(x > 0 for x in looks.values()),

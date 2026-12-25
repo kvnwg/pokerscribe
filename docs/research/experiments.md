@@ -12277,6 +12277,20 @@ No file and no strength result. `runs/trainer_hands/full_size/RESULTS.md`.
 - **Huge pages never worked on the rented machine:** 1 GB of 103. Its Linux 6.1 splits a huge page that is read before it is written. Our test machines have a newer one.
 - **Next:** a repair of the trainer, a short speed test on 64 real cores, then the same training again, all inside the owner's $7 for it.
 
+## The trainer on 64 cores: the full-size run stopped itself, a new way to share the busiest rows, a speed test ready (25 Dec 2026, $0; the stopped run $0.84)
+
+**`runs/many_cores/README.md`.** The full-size training of the bigger tree ran at 37,329 rounds a second on 64 cores, not the 155,000 planned, and stopped itself after 12 minutes by its own rule (40,000 at least). No file came of it.
+
+- **Probable cause, not proven:** all threads queue for the same few rows, the first decisions before the flop: 4.2 waits a round. The memory also got almost no huge pages (1 GB of 22), which on that system comes from reading it before writing it.
+- **Built, off unless asked for:** each thread works on its own copies of the busiest rows and merges them every 64 rounds; locks that hold up under many waiting threads; memory written before the first round.
+- **Checked:** no update is lost, compared as whole numbers at every stop, save, resume and SIGTERM, and the tests fail when the merge is broken on purpose. One thread's run is the same bit for bit as before.
+- **On 4 cores:** waits 0.30 to 0.02 a round, speed 4% lower (9% lower on 2 threads, the same on 1). There is no queue to cure there, so this says nothing about 64.
+- **Next, ready and not launched:** `runs/many_cores/PLAN.md`, one 64-core machine for about 26 minutes, about $0.65, cap $1.50. Its rules are fixed: 150,000 rounds a second or more, and the training goes as planned.
+- **The second start of the training is built too, and waits:** new sharing, one speed stop of 78,000, a name of its own, cap $6.15, dry run passed. The test's threads, rounds between two merges, memory and speed go in with one step, and nothing launches before. If the machine makes only 80,000 to 125,000 rounds a second, the file is worth what 62 to 97 of the 120 planned minutes were (`runs/trainer_hands/full_size/PLAN.md`).
+- **What old numbers cost:** the threads play from copies that lack the others' last rounds. The loss hangs on how many times the busiest rows can change in a run. On a toy game it is about 40 / the changes. In poker, 64 threads that take turns on 4 cores for 5 million rounds lose 1.38 ± 0.23 bb/100 to today's way with 76 changes, 0.63 ± 0.23 with 305 and 0.19 ± 0.23 with 1,221. The full-size run has 272,000: at most about 0.02 (estimated).
+- **On 4 threads with 1,221 changes** the new way is 0.18 ± 0.18 behind today's over a stranger: no loss seen. Still running: the two ways against each other (`runs/many_cores/strength.sh`).
+- **How often to merge** (every 64, 16 or 8 rounds) is chosen by the speed test: the fewest rounds within 3% of the best speed. Seeds 1,317,801 to 1,317,840.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
