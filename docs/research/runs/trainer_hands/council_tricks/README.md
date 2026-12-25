@@ -62,7 +62,7 @@ One seat of six, the same cards and dice for both: the plain file, and the counc
 file's own, much less luck). An illegal move stops the reading. Each stranger alone is told, without a bar.
 Expected errors: about 0.3 in chips, 0.1 to 0.2 priced. If the council truly loses nothing, it passes 9 times in 10 or more.
 
-**Both tests are read once,** with `read.py`, when everything is played.
+**Each test is read once,** with `read.py`, when all of it is played. (At 01:05 UTC, before anything was read, changed from "when both are played": the first one is done earlier and the exam waits.)
 
 ## What they can't show
 
