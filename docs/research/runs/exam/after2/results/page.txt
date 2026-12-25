@@ -1,0 +1,133 @@
+# The rented job after-2
+
+## small: done after 1 minutes
+
+big-tree's file in a small form, checked number by number, then into storage. If the check finds one difference, nothing is kept.
+
+**The small file holds all 8,250,834,215 numbers of the old one, none is different.** 16.5 GB became 0.99, 16.7 times smaller. It is in the bucket as `after-big-tree-small.bps`.
+
+
+## where: done after 67 minutes
+
+Where B's lead comes from: big-tree borrows B's play for one part of the game at a time. Then the best versions at strong and weak tables and against fcpa6.
+
+8,000,000 deals a version and table, every deal six times. bb/100, ± one error.
+
+B ahead of ours: +1.38 ± 0.11 (one seat among five of B), +1.09 ± 0.11 (one seat among five of ours), +1.23 ± 0.10 together
+
+## The four streets
+| Kind | Our decisions | Alone | Last | Share, among B | Share, among ours | **Share, together** | Of the whole | |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| before the flop | 65.4% | +1.09 ± 0.08 | +1.31 ± 0.09 | +0.76 ± 0.09 | +1.75 ± 0.08 | **+1.26 ± 0.07** | 102% | clear |
+| flop | 15.5% | -0.11 ± 0.06 | +0.06 ± 0.06 | -0.27 ± 0.06 | +0.34 ± 0.06 | **+0.03 ± 0.05** | 3% | not seen |
+| turn | 9.9% | -0.28 ± 0.06 | -0.18 ± 0.06 | -0.05 ± 0.05 | -0.32 ± 0.05 | **-0.19 ± 0.04** | -15% | clear |
+| river | 7.1% | -0.04 ± 0.05 | +0.22 ± 0.05 | +0.94 ± 0.04 | -0.68 ± 0.05 | **+0.13 ± 0.04** | 11% | not seen |
+
+## Pots of two and of more
+| Kind | Our decisions | Alone | Last | Share, among B | Share, among ours | **Share, together** | Of the whole | |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| before the flop | 65.4% | +1.09 ± 0.08 | +1.31 ± 0.09 | +0.73 ± 0.09 | +1.67 ± 0.09 | **+1.20 ± 0.08** | 97% | clear |
+| after it, two players | 29.6% | -0.13 ± 0.08 | +0.10 ± 0.08 | +0.55 ± 0.08 | -0.59 ± 0.08 | **-0.02 ± 0.07** | -2% | not seen |
+| after it, three or more | 3.3% | +0.00 ± 0.03 | +0.10 ± 0.03 | +0.09 ± 0.03 | +0.01 ± 0.03 | **+0.05 ± 0.02** | 4% | not seen |
+
+## The seats
+| Kind | Our decisions | Alone | Last | Share, among B | Share, among ours | **Share, together** | Of the whole | |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| the two blinds | 41.3% | +0.68 ± 0.07 | +0.68 ± 0.07 | +0.54 ± 0.08 | +0.81 ± 0.09 | **+0.68 ± 0.07** | 55% | clear |
+| the other seats | 60.7% | +0.56 ± 0.08 | +0.56 ± 0.08 | +0.84 ± 0.10 | +0.27 ± 0.09 | **+0.56 ± 0.08** | 45% | clear |
+
+## The sizes met (among five of B only: nobody else bets a foreign size)
+| Kind | Our decisions | Alone | Last | Share, among B | Share, among ours | **Share, together** | Of the whole | |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| before the flop, only sizes we know | 40.5% | +0.19 ± 0.09 | +0.20 ± 0.08 | +0.19 ± 0.07 |  | **+0.19 ± 0.07** | 14% | clear |
+| before the flop, a foreign size | 25.9% | +0.57 ± 0.09 | +0.50 ± 0.08 | +0.54 ± 0.07 |  | **+0.54 ± 0.07** | 39% | clear |
+| after it, only sizes we know | 14.6% | +0.02 ± 0.06 | +0.05 ± 0.06 | +0.02 ± 0.04 |  | **+0.02 ± 0.04** | 2% | not seen |
+| after it, a foreign size | 18.3% | +0.65 ± 0.10 | +0.62 ± 0.08 | +0.63 ± 0.07 |  | **+0.63 ± 0.07** | 46% | clear |
+
+Where somebody else limped (4.7% of our decisions), among five of B: alone +0.02 ± 0.03, last +0.01 ± 0.02
+Where somebody else limped (5.8% of our decisions), among five of ours: alone +0.06 ± 0.03, last +0.06 ± 0.03
+Facing a foreign size right now (29.8% of our decisions), alone: +0.64 ± 0.10
+
+## Our reading of foreign sizes, and B's own sizes
+- Among five of B: ours -1.38 ± 0.11, B +0.00 ± 0.00
+- Among five of B in our sizes: ours +1.95 ± 0.11, B +0.20 ± 0.08
+- **What our misreading costs us: +3.14 ± 0.12** (how much nearer to B we are where nobody bets a foreign size)
+- **What B's own bet sizes are worth to B: +1.60 ± 0.06** (+0.20 ± 0.08 among five of B, +3.01 ± 0.08 among five of ours)
+
+8,000,000 deals a version and table. bb/100, ± one error. What B's foreign sizes cost us, by the place where they are bet
+
+| Foreign sizes | Alone, among B | Last, among B | Share, among B | Share, among ours | **Share, together** | Of it | |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| before the flop | +2.18 ± 0.12 | +2.25 ± 0.11 | +2.22 ± 0.11 | +2.27 ± 0.07 | **+2.24 ± 0.08** | 73% | clear |
+| on the flop | +0.77 ± 0.05 | +0.82 ± 0.04 | +0.80 ± 0.04 | +0.63 ± 0.03 | **+0.71 ± 0.03** | 23% | clear |
+| on the turn and river | +0.12 ± 0.02 | +0.13 ± 0.02 | +0.12 ± 0.01 | +0.11 ± 0.01 | **+0.12 ± 0.01** | 4% | clear |
+
+All of them: +3.14 ± 0.12 among five of B, +3.01 ± 0.08 among five of ours
+
+B itself against five of B with our sizes there: pre +0.30 ± 0.08, flop -0.08 ± 0.02, turn+river -0.00 ± 0.01, pre+flop +0.20 ± 0.08, pre+turn+river +0.29 ± 0.08, flop+turn+river -0.08 ± 0.02, pre+flop+turn+river +0.20 ± 0.08
+
+Played on, by the rule: flop+river, pre, pre+flop+river, pre.!limped, foreign
+
+Minus our file alone, bb/100, ± one error, on the same cards
+
+| Version | Among strong files, fresh deals | The exam's three weak kinds | formula | amateur | learned | folk |
+| --- | --- | --- | --- | --- | --- | --- |
+| all | +0.68 ± 0.18 | **-2.64 ± 0.18** | -2.02 ± 0.26 | -4.19 ± 0.31 | -1.71 ± 0.30 | -7.82 ± 1.15 |
+| pre | +0.73 ± 0.14 | **-2.64 ± 0.14** | -3.09 ± 0.21 | -2.95 ± 0.24 | -1.89 ± 0.25 | -5.74 ± 0.94 |
+| flop |  | **-0.90 ± 0.12** | +0.57 ± 0.18 | -3.18 ± 0.21 | -0.10 ± 0.21 | -5.31 ± 0.87 |
+| turn |  | **+0.25 ± 0.11** | +1.23 ± 0.16 | -1.33 ± 0.19 | +0.87 ± 0.18 | -0.88 ± 0.73 |
+| river |  | **+0.85 ± 0.08** | +0.21 ± 0.13 | +0.90 ± 0.15 | +1.43 ± 0.14 | +1.80 ± 0.53 |
+| flop+turn+river |  | **-0.37 ± 0.15** | +0.96 ± 0.22 | -3.31 ± 0.27 | +1.26 ± 0.26 | -5.81 ± 1.04 |
+| !limped |  | **-1.56 ± 0.15** | -2.28 ± 0.23 | -1.10 ± 0.23 | -1.30 ± 0.29 | -1.35 ± 0.94 |
+| flop+river | -0.48 ± 0.13 | **-0.01 ± 0.13** | +0.75 ± 0.20 | -1.93 ± 0.24 | +1.13 ± 0.24 | -3.70 ± 0.94 |
+| pre+flop+river | +0.91 ± 0.17 | **-2.55 ± 0.17** | -2.08 ± 0.25 | -3.83 ± 0.30 | -1.73 ± 0.29 | -7.90 ± 1.12 |
+| pre.!limped | +0.75 ± 0.14 | **-1.70 ± 0.13** | -3.01 ± 0.19 | -0.68 ± 0.19 | -1.40 ± 0.23 | -0.96 ± 0.76 |
+| foreign | +0.18 ± 0.06 | **-2.14 ± 0.16** | -1.78 ± 0.24 | -3.63 ± 0.27 | -1.02 ± 0.28 | -4.86 ± 1.04 |
+
+The strong tables one by one (other, or a name: one seat among five of that file; ours, or in-: one of the other file among five)
+
+| Version | in-b | in-r4 | in-s1 | in-s2 | other | r4 | s1 | s2 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ours alone, its own figure | -1.12 ± 0.22 | +0.61 ± 0.15 | +8.01 ± 0.21 | +2.14 ± 0.20 | -1.64 ± 0.22 | +0.53 ± 0.15 | +7.71 ± 0.22 | +1.76 ± 0.21 |
+| all | +1.12 ± 0.22 | +1.39 ± 0.26 | -0.11 ± 0.29 | +0.52 ± 0.29 | +1.64 ± 0.22 | +0.99 ± 0.26 | -0.53 ± 0.27 | +0.42 ± 0.28 |
+| flop+river | +0.62 ± 0.21 | -0.87 ± 0.21 | -1.14 ± 0.22 | -0.55 ± 0.22 | +0.69 ± 0.21 | -0.96 ± 0.21 | -1.27 ± 0.22 | -0.38 ± 0.22 |
+| pre | +0.37 ± 0.23 | +1.28 ± 0.21 | +0.24 ± 0.22 | +0.92 ± 0.22 | +0.80 ± 0.23 | +1.03 ± 0.19 | +0.22 ± 0.20 | +1.01 ± 0.20 |
+| pre+flop+river | +1.02 ± 0.24 | +1.48 ± 0.26 | +0.19 ± 0.27 | +1.15 ± 0.27 | +1.49 ± 0.25 | +1.08 ± 0.25 | -0.18 ± 0.26 | +1.07 ± 0.27 |
+| pre.!limped | +0.53 ± 0.23 | +1.26 ± 0.20 | +0.26 ± 0.22 | +0.87 ± 0.22 | +0.92 ± 0.22 | +0.99 ± 0.19 | +0.23 ± 0.20 | +0.93 ± 0.20 |
+| foreign | +0.64 ± 0.23 | -0.06 ± 0.03 | -0.11 ± 0.03 | -0.10 ± 0.03 | +1.19 ± 0.23 | -0.04 ± 0.02 | -0.07 ± 0.02 | -0.05 ± 0.02 |
+
+Our file alone wins +26.57 ± 0.20 at the three kinds, +23.07 ± 1.05 from the folk.
+
+The attacker fcpa6 (A6, bb/100), the same deals for all
+- against none: +41.50 ± 0.57
+- against all: +43.83 ± 0.55
+- against flop+river: +46.01 ± 0.57; more than against ours +4.51 ± 0.65, than against B +2.18 ± 0.68
+- against pre: +43.33 ± 0.56; more than against ours +1.83 ± 0.63, than against B -0.51 ± 0.66
+- against pre+flop+river: +45.73 ± 0.56; more than against ours +4.24 ± 0.72, than against B +1.90 ± 0.51
+- against pre.!limped: +43.37 ± 0.56; more than against ours +1.87 ± 0.62, than against B -0.47 ± 0.66
+- against foreign: +42.92 ± 0.55; more than against ours +1.42 ± 0.66, than against B -0.92 ± 0.55
+- flop+river: OUT, it loses more to fcpa6 than both of its parts
+- pre: not out
+- pre+flop+river: OUT, it loses more to fcpa6 than both of its parts
+- pre.!limped: not out
+- foreign: not out
+
+
+## longer: done after 13 minutes
+
+Does longer training still pay among strangers? big-tree's four stage files in the same seat, on the same cards, at nine tables (docs/research/runs/trainer_hands/full_size/LONGER.md).
+
+| Over the second file (818M rounds), bb/100 | first (409M) | third (1,128M) | last (1,438M) | The last over the third |
+| --- | --- | --- | --- | --- |
+| **The three strangers** | -0.09 ± 0.02 | -0.01 ± 0.02 | -0.02 ± 0.02 | -0.01 ± 0.02 |
+| small | -0.10 ± 0.04 | -0.02 ± 0.03 | -0.08 ± 0.03 | -0.06 ± 0.03 |
+| second | -0.09 ± 0.04 | -0.01 ± 0.03 | +0.01 ± 0.03 | +0.01 ± 0.03 |
+| bot | -0.07 ± 0.04 | -0.00 ± 0.03 | +0.03 ± 0.03 | +0.03 ± 0.03 |
+| **The three weak kinds** | -0.15 ± 0.05 | +0.00 ± 0.04 | +0.08 ± 0.04 | +0.08 ± 0.03 |
+| `formula` | +0.03 ± 0.08 | +0.05 ± 0.06 | +0.11 ± 0.07 | +0.06 ± 0.05 |
+| `amateur` | -0.33 ± 0.09 | -0.05 ± 0.07 | +0.15 ± 0.08 | +0.19 ± 0.06 |
+| `learned` | -0.13 ± 0.09 | +0.00 ± 0.06 | -0.00 ± 0.07 | -0.00 ± 0.06 |
+
+**DON'T BUY: no gain worth the money**
+
+

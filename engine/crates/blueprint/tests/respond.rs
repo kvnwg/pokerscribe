@@ -7,7 +7,7 @@ mod common;
 use std::sync::Arc;
 
 use abstract_game::TableGame;
-use blueprint::{response_value, FileGame, ResponseGame, StrategyFile};
+use blueprint::{response_value, FileGame, ResponseGame, StrategyFile, Training};
 use cfr::{Game, Mccfr, MccfrConfig, Node, Rng, Sampling, Solver};
 use common::{table, Category};
 
@@ -117,4 +117,42 @@ fn a_response_beats_the_strategy_it_answers() {
     let seat0 = response_value(&game, &br, &file, Some(0), 5_000, 3).unwrap();
     assert_eq!(seat0.by_seat[0].2, 5_000);
     assert_eq!(seat0.by_seat[1].2, 0);
+}
+
+/// The third exam's last attacker stopped at its first step: the file it answers was trained on
+/// 128 hands a deal, and the response took that number over without the way of training it is for.
+#[test]
+fn a_response_trains_against_a_file_of_every_kind_of_training() {
+    let (game, file) = weak(three());
+    let one_hand = Training {
+        seed: 3,
+        threads: 1,
+        linear: Some([10, 100]),
+        ..Training::default()
+    };
+    let every_hand = Training {
+        dense: Some(Default::default()),
+        every_hand: true,
+        ..one_hand.clone()
+    };
+    let some_hands = Training {
+        hands_per_deal: Some(128),
+        ..every_hand.clone()
+    };
+    let run = |of: &Training| {
+        of.check(true).unwrap();
+        let training = of.of_a_response(5, 1);
+        training.check(true).unwrap();
+        let response = ResponseGame::new(game.clone(), &file).unwrap();
+        let mut solver = Mccfr::new(response, training.mccfr_config());
+        solver.run(300);
+        StrategyFile::from_file_game(&solver, None, None, None, 0.0).file
+    };
+    let same = run(&one_hand);
+    for of in [&every_hand, &some_hands] {
+        assert!(
+            run(of) == same,
+            "the way the file was trained changes the response"
+        );
+    }
 }

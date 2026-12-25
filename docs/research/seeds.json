@@ -927,8 +927,48 @@
       "name": "where-b-leads",
       "milestone": "later",
       "seeds": [1318166, 1318225],
-      "use": "Which part of the play the outside bot's lead over our files comes from, at $0 (docs/research/runs/outside_bot/WHERE.md): our file borrows its play one part at a time. The lab file's training 1,318,166; the counted deals of the lab 1,318,167; a second lab file, if one is made, 1,318,168, and its deals 1,318,169; the counted deals of the full-size files 1,318,170; fresh deals for a repeat 1,318,171 (lab) and 1,318,172 (full size); cards at the weak tables 1,318,173 (the exam's kinds) and 1,318,174 (the folk), the attacker's deals 1,318,175, and the same three for the full-size files 1,318,176 to 1,318,178; the weak players are the exam's tuning people of 1,316,700 (its first practice runs used tables 0 to 19 of 1,316,698) and the folk's open people of 1,317,851; practice and speed, never counted, 1,318,222 to 1,318,225; the rest held. Registered before any of them is used.",
+      "use": "Which part of the play the outside bot's lead over our files comes from, at $0 (docs/research/runs/outside_bot/WHERE.md): our file borrows its play one part at a time. The lab file's training 1,318,166; the counted deals of the lab 1,318,167; a second lab file, if one is made, 1,318,168, and its deals 1,318,169; the counted deals of the full-size files 1,318,170; fresh deals for a repeat 1,318,171 (lab) and 1,318,172 (full size); cards at the weak tables 1,318,173 (the exam's kinds) and 1,318,174 (the folk), the attacker's deals 1,318,175, and the same three for the full-size files 1,318,176 to 1,318,178; the weak players are the exam's tuning people of 1,316,700 (its first practice runs used tables 0 to 19 of 1,316,698) and the folk's open people of 1,317,851; why foreign sizes cost at weak tables (docs/research/runs/outside_bot/FOREIGN_AT_WEAK_TABLES.md) 1,318,179 to 1,318,181, and its second and third part 1,318,182 to 1,318,187; practice and speed, never counted, 1,318,222 to 1,318,225; the rest held. Registered before any of them is used. By mistake two of the practice runs of that page also dealt cards from 1,318,226 to 1,318,229, which belong to small-own-file: 4,000 deals among five of B (1,318,226, 1,318,229), 400 tables a weak kind (1,318,227) and 100 of the folk (1,318,228), with the lab file and B only. Nothing was chosen by them and none of it is counted.",
       "registered_in": "docs/research/runs/outside_bot/WHERE.md",
+      "date": "2026-12-25"
+    },
+    {
+      "name": "council-next-version",
+      "milestone": "later",
+      "seeds": [1318256, 1318275],
+      "use": "The next version of the council, put together once from its finished parts, at $0 (docs/research/runs/council/next_version/PLAN.md): acting weak 1,318,256, its attackers' deals 1,318,257, who calls everything 1,318,258, strong strangers 1,318,259 to 1,318,261, the weak kinds' cards 1,318,262 to 1,318,265 with the players 1,316,698 of the exam's tuning range, practice and dry runs 1,318,270, what acting weak costs 1,318,266 (docs/research/runs/council/next_version/council_1/README.md), the rest held. The folk's open tables 1,317,850, the sealed ones 1,317,861, once. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/council/next_version/PLAN.md",
+      "date": "2026-12-25"
+    },
+    {
+      "name": "watch-bot",
+      "milestone": "later",
+      "seeds": [1318246, 1318255],
+      "use": "The page on which the owner watches the small bot of the play table among five copies of the outside bot's file B, $0 (docs/research/runs/watch_bot/README.md): the 200 hands on the page 1,318,246; what the small bot wins there in the long run 1,318,247; practice hands of test players while the page was built and a trial for speed, never counted, 1,318,248; 1,318,249 to 1,318,255 held for later pages. The small bot's own seeds are play-table's. Registered before 1,318,246 and 1,318,247 are used.",
+      "registered_in": "docs/research/runs/watch_bot/README.md",
+      "date": "2026-12-25"
+    },
+    {
+      "name": "council-agreed-bluffs",
+      "milestone": "later",
+      "seeds": [1318431, 1318460],
+      "use": "Why the next council gives chips away to amateurs, and a cure, at $0 (docs/research/runs/council/next_version/AGREED_BLUFFS.md): cards at the amateurs 1,318,431, at the formula players 1,318,432, at the learned ones 1,318,433, all with the players of 1,316,681 from the exam's tuning range; 1,318,434 to 1,318,460 held. Exploratory, it decides nothing. Registered on the manager's list before the first hand, here before its page.",
+      "registered_in": "docs/research/runs/council/next_version/AGREED_BLUFFS.md",
+      "date": "2026-12-25"
+    },
+    {
+      "name": "small-own-file",
+      "milestone": "later",
+      "seeds": [1318226, 1318245],
+      "use": "Our own strategy files in a small form, with not one answer changed, at $0 (docs/research/runs/small_own_file/README.md): the training of the lab file 1,318,226, fcpa6 1,318,229, wide-T 1,318,230, speed 1,318,231, the play table 1,318,232, BR6 1,318,233. 1,318,227 and 1,318,228 were meant for sessions, but the exam's program takes only its own seeds: those use its tuning seed 1,316,672 again, as the outside bot's copy did. The rest held. Old file against new on the same cards: no figure of strength comes out of it. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/small_own_file/README.md",
+      "date": "2026-12-25"
+    },
+    {
+      "name": "two-files-lab",
+      "milestone": "later",
+      "seeds": [1318701, 1318740],
+      "use": "The second lab of two files, at $0 (docs/research/runs/council/two_files/SECOND_LAB.md): files that practised with weak players beside the next tree's lab files. Machine M (1 to 4) has S = 1,318,701 + 8 (M - 1), machine 5 S = 1,318,737: training S, deals among strong files S+1, cards at the weak tables S+2, the attackers fcpa6, off6 and trap6 S+3, S+4 to S+7 for a second chance of weak seats; practice, never counted, 1,318,733 to 1,318,736. The weak players: 1,316,659 of the exam's tuning range and the folk's open people of 1,317,844, tables 20,000 and up, and gut 1,317,349. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/council/two_files/SECOND_LAB.md",
       "date": "2026-12-25"
     },
     {

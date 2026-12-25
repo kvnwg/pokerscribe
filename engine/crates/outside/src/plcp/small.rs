@@ -29,7 +29,8 @@ use std::fs::File;
 use std::io;
 use std::path::Path;
 
-use memmap2::{Advice, Mmap};
+use blueprint::Advice;
+use memmap2::Mmap;
 
 use super::bad;
 use super::walk::{key, Walk, MAX_MOVES};

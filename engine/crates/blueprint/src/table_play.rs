@@ -61,6 +61,9 @@ use crate::train::open_table_file;
 /// Up to this many actions at a decision point (fold, call and the menu's 64 sizes).
 const MAX_ACTIONS: usize = 66;
 
+/// Below this many hands a question reads each hand's own numbers, not the whole decision's.
+const FEW_HANDS: usize = 32;
+
 /// Play-time rules for reading real raises (ROADMAP 4.1 item 2). Each is off by default, so
 /// `ReadRules::default()` reads as Phase 8 did; play and the range reading follow the same
 /// rules (they share [`TableBlueprint`]'s reading).
@@ -248,10 +251,10 @@ enum Read {
 /// Whether every read of a stored strategy by node id goes through [`Layout::node_start`] and
 /// [`Layout::node_actions`], so that shared files play. Set by part 5 of
 /// `docs/research/runs/s1b/blueprint2/INTERFACES.md` once each read was checked: the stored
-/// numbers are read only by [`TableBlueprint::strategy`], [`TableBlueprint::strategy_into`]
-/// and `with_stored` (behind `probs_of`, [`Strategy::action_prob_for_range`] and
-/// [`TableBlueprint::mapped_action_prob_for_range`]), each at `node_start` of the decision
-/// point; every count of a decision point's actions (those three, `menu_at`, `probs_of` and
+/// numbers are read only by `with_stored` (behind [`TableBlueprint::strategy`],
+/// [`TableBlueprint::strategy_into`] and `probs_of`) and `for_hands` (behind
+/// [`Strategy::action_prob_for_range`] and [`TableBlueprint::mapped_action_prob_for_range`]),
+/// each at the `block_of` the decision point; every count of a decision point's actions (those three, `menu_at`, `probs_of` and
 /// the two range readings) is `node_actions`, which a group shares with each member's own
 /// edges (`GroupMap::check`, run by `TableGame::with_group_map`). Everything else walks the
 /// full tree by decision point, as for an unshared file. `tests/bp2_p5_play.rs` holds it.
@@ -322,20 +325,15 @@ impl<B: Bucketer> TableBlueprint<B> {
     /// The stored strategy at decision point `node` for a hand in `bucket`, one probability
     /// per action in the tree's order; uniform where training never reached it.
     pub fn strategy(&self, node: u32, bucket: u64) -> Vec<f64> {
-        let n = self.layout.node_actions(node);
-        let start = self.layout.node_start(node, bucket);
-        let mut out = vec![0.0; n];
-        self.probs.with(start, n, |stored| decode(stored, &mut out));
+        let mut out = vec![0.0; self.layout.node_actions(node)];
+        self.with_stored(node, bucket, |stored| decode(stored, &mut out));
         out
     }
 
     /// [`TableBlueprint::strategy`] into `out` (one slot per action of the node), without
     /// allocating: the leaf tables' walk (Phase 8b).
     pub fn strategy_into(&self, node: u32, bucket: u64, out: &mut [f64]) {
-        let n = self.layout.node_actions(node);
-        let start = self.layout.node_start(node, bucket);
-        self.probs
-            .with(start, n, |stored| decode(stored, &mut out[..n]));
+        self.with_stored(node, bucket, |stored| decode(stored, &mut out[..stored.len()]));
     }
 
     /// Decisions answered through [`Strategy::action_probs`] so far.
@@ -973,25 +971,40 @@ impl<B: Bucketer> TableBlueprint<B> {
         }
         let uniform = weight[..n].iter().sum::<f64>() / n as f64;
         let board = &public.board()[..shown];
-        for (hand, slot) in hands.iter().zip(out.iter_mut()) {
-            let bucket = self.game.bucketer().bucket(*hand, board);
-            let (hit, sum) = self.with_stored(at, bucket, |stored| {
-                let (mut hit, mut sum) = (0f64, 0u32);
-                for i in 0..n {
-                    sum += stored[i] as u32;
-                    hit += weight[i] * stored[i] as f64;
-                }
-                (hit, sum)
-            });
-            *slot = if sum == 0 { uniform } else { hit / sum as f64 };
-        }
+        self.for_hands(at, hands, board, out, |stored| {
+            let (mut hit, mut sum) = (0f64, 0u32);
+            for i in 0..n {
+                sum += stored[i] as u32;
+                hit += weight[i] * stored[i] as f64;
+            }
+            if sum == 0 { uniform } else { hit / sum as f64 }
+        });
     }
 
     /// Calls `f` with the stored numbers at `at` for a hand in `bucket`.
     #[inline]
     fn with_stored<R>(&self, at: u32, bucket: u64, f: impl FnOnce(&[u16]) -> R) -> R {
-        let start = self.layout.node_start(at, bucket);
-        self.probs.with(start, self.layout.node_actions(at), f)
+        self.probs.row(&self.layout, self.layout.block_of(at), bucket, f)
+    }
+
+    /// Answers `f` of the stored numbers at `at` for each of `hands` on `board`. For many hands the
+    /// whole decision is read at once, for a few each hand's own numbers: the same answers.
+    #[inline]
+    fn for_hands(&self, at: u32, hands: &[[Card; 2]], board: &[Card], out: &mut [f64], f: impl Fn(&[u16]) -> f64) {
+        let bucket = |hand: &[Card; 2]| self.game.bucketer().bucket(*hand, board);
+        if hands.len() < FEW_HANDS {
+            for (hand, slot) in hands.iter().zip(out.iter_mut()) {
+                *slot = self.with_stored(at, bucket(hand), &f);
+            }
+            return;
+        }
+        let n = self.layout.node_actions(at);
+        self.probs.rows(&self.layout, self.layout.block_of(at), |all| {
+            for (hand, slot) in hands.iter().zip(out.iter_mut()) {
+                let first = bucket(hand) as usize * n;
+                *slot = f(&all[first..first + n]);
+            }
+        });
     }
 }
 
@@ -1128,24 +1141,20 @@ impl<B: Bucketer + Sync> Strategy for TableBlueprint<B> {
         }
         let uniform = mask[..n].iter().filter(|&&m| m).count() as f64 / n as f64;
         let board = &public.board()[..shown];
-        for (hand, slot) in hands.iter().zip(out.iter_mut()) {
-            let bucket = self.game.bucketer().bucket(*hand, board);
-            let (hit, sum) = self.with_stored(at, bucket, |stored| {
-                let (mut hit, mut sum) = (0u32, 0u32);
-                for i in 0..n {
-                    let q = stored[i] as u32;
-                    sum += q;
-                    if mask[i] {
-                        hit += q;
-                    }
+        self.for_hands(at, hands, board, out, |stored| {
+            let (mut hit, mut sum) = (0u32, 0u32);
+            for i in 0..n {
+                let q = stored[i] as u32;
+                sum += q;
+                if mask[i] {
+                    hit += q;
                 }
-                (hit, sum)
-            });
-            *slot = if sum == 0 {
+            }
+            if sum == 0 {
                 uniform
             } else {
                 hit as f64 / sum as f64
-            };
-        }
+            }
+        });
     }
 }
