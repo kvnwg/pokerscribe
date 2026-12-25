@@ -12348,8 +12348,42 @@ very players. bb/100 more than the plain file, sessions of 300 hands, two lab fi
   rounds), read at 1.5, 3, 6 and 15 rounds a situation against two strangers from the new trainer. Four matches a file, 8 million deals each, on the same deals.
 - **Read by the rule written before the training: still pays.** 3 to 15 rounds: **+1.28 ± 0.06 bb/100**, 21.9 errors (the bar: 0.4 and 2.5 errors). Every match alone says the same (+1.14 to +1.42).
 - **A doubling brings less each time:** +1.01, then +0.70, then +0.44 (errors 0.03 to 0.05).
-- **Not in the error: the luck of a training.** Files of one recipe have differed by 0.3 to 0.5. A second training, still running, measures it here. Not shown: that 200 card groups behave the same.
+- **Not in the error: the luck of a training.** Files of one recipe have differed by 0.3 to 0.5. A second training came out **0.08 ± 0.07** (1.5 rounds) and
+  **0.06 ± 0.05** (3 rounds) from the first: next to no luck seen. It is one pair only, so 0.3 isn't ruled out. Not shown: that 200 card groups behave the same.
+- **Weaker tables (reported only):** 3 to 15 rounds brings +5.2 ± 0.5 on average over ten. Nearly all of it comes from three tables of made-up weak players (+11 to +25). The two of average real people
+  gain 2 to 3 (2.4 and 3.3 errors), the other five show nothing.
 - Adopts nothing. `runs/trainer_length/README.md`, seeds 1,316,923 to 1,316,930.
+
+## The bigger tree at full size: trained in two hours, 0.64 ahead of R4 beside it (25 Dec 2026, about $4.2)
+
+**`runs/trainer_hands/full_size/RESULTS.md`.** The second start. 1,438.5 million rounds with the new trainer on the repaired 64 cores, no Spot stop. **Its exam runs since 08:22 UTC** (cap $4). Nothing is adopted.
+
+- **Beside R4, both seatings:** +0.40 ± 0.14 bb/100 after 409 million rounds (half an hour), +0.76 after 818, +0.57 after 1,128, **+0.64 ± 0.14 at the end**. Both files sort cards the same way, so this isn't called strength.
+- **After 818 million rounds no more gain can be seen in this match.** Whether that's true or the match is blind to it has to be known before anybody buys more rounds.
+- 227,144 rounds a second, 110.8 GB of memory, the highest number at 7.5% of the largest.
+
+## Reading weak players better: corrected models help a little, and only where we don't know the maker (25 Dec 2026, $0)
+
+The four kinds of model in our council aren't the right people, and weighing them by a session's notes is worse than their plain average. Can the notes be used better? First by bits (how well a player's moves are foretold), then in chips, priced against the very players. bb/100, tuning seeds only, 1,317,881 to 1,317,940.
+**`runs/council/reading/README.md`**, rules and every change in `PLAN.md` there.
+
+- **Softer weights** (between the average and the pot): a few bits, no chips (+2 ± 7 at our own players), and up to 286 less when the kinds are weighed by fit as well.
+- **Fitted models** (`pull=B:A:F`: every model is corrected towards how often this player folds, calls and raises). The first setting had the fewest bits and lost 37 ± 7.5 to the average at the exam's tuning players. The second, a floor of 0.03, chosen at our own players:
+  - no caution, without the related kind of model: +19.8 ± 6.5, then **the repeat fails, +7.5 ± 5.3**;
+  - **with today's caution +11.8 ± 3.0, with the account +7.7 ± 2.5**, 80 unread sessions a kind, rule written before, without the related kind. Most of it at the formula players;
+  - **with all four kinds nothing shows:** +0.9 ± 4.0, with the account +3.7 ± 3.0. At `gut` +0.9 ± 8.3 and +14.2 ± 7.4, one reading.
+- **Bits:** the right maker loses 0.12 a decision, our average 0.35, the fitted models 0.01 less than that. The right maker is that far ahead before the first hand. So it matters who our models are, more than what a session tells.
+- **A related kind in the vote** is worth +27 ± 4 with the usual caution, +13 ± 3 with the account.
+- **A trap:** bits from sessions of the plain file miss what people do against the council's many raises. Bits from sessions that the council plays are a little better, and chips have the last word.
+- **Not built:** a learned reader (one network, trained on many makers and recorded hands). A guess: 10 to 15 with the account if it closes half of the open bits. Proposed first: more makers of our own.
+- **Not tested: safety.** Corrected models are easier to fool: ten faked folds in a row move a model from 50% to 79%. Nothing is adopted, every switch is off by default.
+
+## The new council against single real people: 7.4 more than today's with a safe price, 20.3 without (25 Dec 2026, $0)
+
+**`runs/council/folk/README.md`, "A second look".** 600 of the same tables, four versions on the same cards, planned before the first figure, read once. It decides nothing.
+
+- Today's safer council +32.1 ± 2.8 bb/100. **The average of the four kinds with its safe price (0.24) wins 7.4 ± 2.3 more, at today's price (0.06, not safe) 20.3 ± 2.7 more.** At +52.4 ± 3.0 that one is the first of ours that isn't behind B0 (+45.3 ± 3.0 at the same tables; the lead of 7 is about 1.7 errors, so not clear).
+- A safe price for today's council (0.09) costs only 1.3 ± 0.4.
 
 ## Today's safer council against single real people: 18.9 more than its file (25 Dec 2026, $0)
 
