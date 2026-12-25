@@ -30,7 +30,16 @@ If one of them fails, nothing is trained until it is repaired.
 | 6. Discounts and rounds | Holds. One counter for both sorts of round, both sets discounted together. So a round is half the learning for ours | |
 | 7. Stopped runs | Holds. The file of a stopped run knows both, and refuses to go on without them or with others | |
 
-**The thing to measure.** Our average now only grows where our own strategy goes. In the first pilot it also grew where weak players went. At a table of five weak players there are pots that ours would hardly ever build, say three limpers who all call the flop. There the new file's average may stand on very few visits, although its regrets were trained there. That isn't an error, but it could cost something at exactly the tables this is for. So I count how well trained the situations are that f10 and a10 play from at the weak tables (`lab.sh seen`, the trembling hand's counter). For the trembling hand's lab file it was 0.07% never met and 0.22% under 8 visits.
+**The thing to measure.** Our average now only grows where our own strategy goes. In the first pilot it also grew where weak players went. At a table of five weak players there are pots that ours would hardly ever build, say three limpers who all call the flop. There the new file's average may stand on very few visits, although its regrets were trained there. That isn't an error, but it could cost something at exactly the tables this is for. So I count how well trained the situations are that f10 and a10 play from at the weak tables (`lab.sh seen`, the trembling hand's counter). The figures to compare with (15:18 UTC, measured, 1,200 sessions a table, share of all decisions):
+
+| Table | e0: never met or no average | e0: under 8 visits | a10: never met or no average | a10: under 8 visits |
+| --- | --- | --- | --- | --- |
+| formula | 0.11% | 0.23% | 0.06% | 0.16% |
+| amateur | 0.16% | 0.32% | 0.06% | 0.20% |
+| learned | 0.06% | 0.13% | 0.03% | 0.12% |
+| folk | 0.50% | 0.72% | 0.24% | 0.49% |
+
+So even at the folk's table it is about one decision in a hundred. If f10 stays near e0's shares, this costs next to nothing.
 
 **There are two forms.** In a round of ours either every seat that isn't weak is a free opponent (`+all`, what I described above), or only one of them, and copies of ours sit in the rest (`+one`). A single attacker among five of ours is what fcpa6 and off6 are. The other session is measuring which is better in the small game with three players. **I train the form that its page recommends,** and say here which one before the first figure.
 
