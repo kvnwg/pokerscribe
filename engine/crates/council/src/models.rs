@@ -382,6 +382,13 @@ impl Model {
         self.act_holding(s, &held, dice)
     }
 
+    /// [`Model::act`] for a hand that is played along many lines at once, as in training: everybody looks at the
+    /// hand once a street, the doubles too.
+    pub fn act_once_seen(&self, s: &State, hand: [Card; 2], memo: &mut Memo, dice: &mut Dice) -> Action {
+        let held = *memo.0[s.street().index()].get_or_insert_with(|| self.hold(hand, s.board(), dice));
+        self.act_holding(s, &held, dice)
+    }
+
     /// The audit's program seeded the invented players' dice in another way than the others'.
     pub(crate) fn dice(&self, seed: u64, seat: usize, turn: u64) -> Dice {
         let (seed, turn) = match self {

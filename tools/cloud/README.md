@@ -176,7 +176,8 @@ Any program that keeps this contract:
   The two go in separate lanes: the checkpoints and the small artifacts in one, the big ones in
   the other, one at a time and the smallest first, so a small result never waits behind a big
   table. Each version of a file goes up once. When the trainer exits: the checkpoints, then the
-  small artifacts (both within `FINAL_UPLOAD_SECONDS`), then the big ones: the one in flight
+  small artifacts (both within `FINAL_UPLOAD_SECONDS`; after a finished run the small ones go
+  first, beside a checkpoint that is still going up), then the big ones: the one in flight
   goes on to its end and the rest follow, with no deadline but the cap, since a big table takes
   longer than that by nature. A stop at the cap then loses the least. If the machine is shut
   down meanwhile (a preemption, or Google's stop at the cap), the run gets no final state: what
@@ -241,7 +242,10 @@ The trainer's sizes can be given, and are then checked before anything is rented
 `TRAINER_MEMORY_GB` (its peak memory, measured) against the machine type's memory (with 10% to
 spare; `check` also compares it with the memory Google reports), and `CHECKPOINT_GB` with
 `ARTIFACTS_GB` against `DISK_SIZE_GB` (4 checkpoints, all the artifacts and 30 GB for the
-system). `watch` warns when the trainer's peak passes 90% of the machine's memory.
+system). `CHECKPOINTS_ON_DISK=2` asks for two checkpoints instead of four, for checkpoints that are
+too large for that. Only for a trainer that puts off a save until there is room for it, as
+`blueprint`'s does: while an older version is still going up, a third one would not fit.
+`watch` warns when the trainer's peak passes 90% of the machine's memory.
 
 ## Secrets
 
@@ -641,7 +645,7 @@ That trains for about 17 minutes and writes a 100 MB checkpoint every minute. Th
       and `DISK_PRICE_PER_GB_MONTH`), and `BUDGET_USD` is what you are willing to spend on this run.
 - [ ] A budget alert is set on the billing account (Setup, step 2).
 - [ ] `RUN_NAME` is new, or its checkpoints in the bucket are the ones to resume from.
-- [ ] The checkpoints fit: `DISK_SIZE_GB` holds 4 of them, the artifacts and 30 GB (set
+- [ ] The checkpoints fit: `DISK_SIZE_GB` holds 4 of them (`CHECKPOINTS_ON_DISK`), the artifacts and 30 GB (set
       `CHECKPOINT_GB` and `ARTIFACTS_GB` and `check` says so); with checkpoints of several GB,
       `DISK_THROUGHPUT_MBPS` is raised; the trainer saves within a minute of SIGTERM.
 - [ ] `TRAINER_FILES` lists everything the config names under `/opt/pscloud/bundle/files/`.

@@ -185,6 +185,10 @@ that reads a strategy file reads these.
   weighting's two numbers are iterations too, so they are chosen again for it.
 - `"hands_per_deal": 32` beside it updates only 32 of the hands in each walk, drawn at random (all of
   them without it). For the lab so far: `docs/research/runs/trainer_hands/`.
+- `"tremble": {"chance": 0.01}` beside it: at each decision of the *others*, the move is drawn evenly from all moves with that chance (the
+  plain form of `cfr::Tremble`; `"corrected": 0.1` in it asks for the corrected one, with that least weight). Off without it, bit for bit.
+  The first line says what a run trembles with, and so does each session in `log.jsonl`. A run keeps its hand: going on with another, or
+  with none, is refused. `speeds` takes it in a leg. `docs/research/runs/trainer_hands/tremble_full/`.
 - Refused: a heads-up spec, a spec without `dense`, pruning, and more than 256 buckets on a street.
 - `train --snapshots N1,N2,...` and the cloud trainer's `"strategies": {"at": [N1, N2, ...]}` write
   the strategy at iterations fixed in advance, without a save first. `--report-minutes R` and
@@ -193,6 +197,11 @@ that reads a strategy file reads these.
   a row taken (`lock_waits`). An every-hand run reports each minute unless told otherwise.
 - With several threads no update is lost (`cfr`'s README); one thread repeats bit for bit.
 - Early work, speeds and the agreement test's tolerances: `docs/research/runs/fast_trainer/README.md`.
+
+- **Weak seats** (`blueprint::WeakSeats`, off, an experiment and not in any spec): at the start of a deal each other seat is, with
+  some chance and for the whole hand, a weak player of a population (`WeakPlayers`; the council's models are one,
+  `council::population`). `src/weak_seats.rs` plays the tree's line out as a real hand for them, and reads their bets as play reads
+  real ones. `docs/research/runs/trainer_hands/weak_seats/`.
 
 A strategy file's **fingerprint** (`info`, `train`'s and the stages' lines,
 `StrategyFile::fingerprint`) is a hash of the file without its training time. The file's own checksum
@@ -233,6 +242,11 @@ Every-hand runs only: `"sharing": {"patient": true, "merge_every": 64}` sets how
 rows (`cfr::Sharing`), `"written_first": true` has the arrays take their memory before the first round. Neither
 is part of the run's spec, so a restart may change them. The `started` line says both. For measuring only,
 `"cores": 4` in `sharing` has the run's threads take turns on 4 real ones (`cfr::Mccfr::take_turns`).
+
+`"goes_on_from": {"iterations": N, "compact_scale": S, "regret_floor": F, "linear": [I, U]}` lets a run start from
+another run's last checkpoint with a unit, a floor or discounts of its own: the checkpoint must stand at exactly N with exactly those
+settings, and is then turned into the spec's. Without it, and on every later start, the checkpoint's settings must
+be the spec's (only the threads may differ). `docs/research/runs/trainer_hands/full_size/LONGER.md`.
 
 With `"streamed_export": true` the stage files are written block by block, as `train --streamed-export on`
 writes them: the same files and the same lines, without the file and its weights in memory (for `six-mwi` at 200

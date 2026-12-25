@@ -217,14 +217,17 @@ dependencies = [
  "abstract_game",
  "arena",
  "blueprint",
+ "cfr",
  "eval",
  "exam",
+ "folk",
  "gut",
  "lbr",
  "lbr6",
  "nlhe",
  "outside",
  "rayon",
+ "serde_json",
 ]
 
 [[package]]
@@ -946,6 +949,16 @@ name = "toygames"
 version = "0.1.0"
 dependencies = [
  "cfr",
+]
+
+[[package]]
+name = "trainer"
+version = "0.1.0"
+dependencies = [
+ "blueprint",
+ "council",
+ "lbr6",
+ "serde_json",
 ]
 
 [[package]]
