@@ -132,6 +132,9 @@ behind at no kind by 2.5 errors.** F against V2 is told beside it and decides no
 **Order, decided at 21:55 UTC after the first of the four kinds (`formula`):** V2 and F are played first. There a strike at one of ours was worth +0.196 ± 0.056 a hand, more than a fifth of what five of ours give (0.12 to 0.18), so G will probably fall by its own rule.
 If the four kinds together allow an X after all, G is played afterwards on the same cards. The rule for passing doesn't change.
 
+**Added at 22:10 UTC, still before the first hand** (the manager's wish): today's bot (V0, `pays=0.06&credit=7.5`) plays the same cards. What F wins more than today's bot is told beside the result, the amateurs in a line of their own, because the exam lets no kind fall
+behind. It doesn't change the rule for passing.
+
 **What it can't tell:** the lab file isn't our best file, and passing adopts nothing.
 
 ## Seeds

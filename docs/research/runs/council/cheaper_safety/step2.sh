@@ -1,12 +1,12 @@
 #!/bin/bash
-# Step 2 of README.md: the councils V2, F and G on the same cards. $0, offline. The same command goes on after a stop.
+# Step 2 of README.md: the councils V2, F, G and today's (V0) on the same cards. $0, offline. The same command goes on after a stop.
 #   OWN=X step2.sh tables FIRST COUNT   sessions FIRST to FIRST + COUNT - 1 at each of the five weak kinds; X is G's own part (none: only V2 and F)
 #   OWN=X step2.sh live [SESSIONS]      somebody who knows the councils' notes at every hand strikes at five live ones of each kind
 # FILE, TABLES: the lab file and its card groups. OUT: a folder outside the repository. BIN: cargo's release folder.
 set -uo pipefail
 : "${FILE:?}" "${TABLES:?}" "${OUT:?}" "${BIN:?}"
 X=$BIN/examples; T=${T:-4}; F="$FILE?tables=$TABLES&read=never-all-in+near-all-in&map=1"; mkdir -p "$OUT/step2"; cd "$OUT/step2"
-W='salt=1&home=seat&pays=0.13&credit=5&agree=off&bluffs=agree'; ARMS=("$W" "$W&counts=now" ${OWN:+"$W&counts=now&own=$OWN"})
+W='salt=1&home=seat&pays=0.13&credit=5&agree=off&bluffs=agree'; ARMS=("$W" "$W&counts=now" ${OWN:+"$W&counts=now&own=$OWN"} "salt=1&home=seat&pays=0.06&credit=7.5")
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a steps.txt; }
 case "${1:?}" in
 tables)
