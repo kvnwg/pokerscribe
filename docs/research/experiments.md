@@ -12533,6 +12533,22 @@ A judge for an agent that adapts to weaker players, written without knowing how 
 - `trap6` is also better than `fcpa6` against B alone: 0.524 ± 0.021 against 0.433 ± 0.024 a hand from five of them.
 - Nothing adopted. `runs/outside_bot/council_on_b/trap/README.md`, seeds 1,317,981 to 1,317,983.
 
+## Somebody who plans a whole session around the council's account: every price so far was too low (25 Dec 2026, $0)
+
+**`runs/council/planner/README.md`**, on the bigger tree's lab file. The attacker knows our file, the council's play, its notes and its account, but no hidden card. Figures are what they win more from five councils than from five plain files, bb/100 over a session of 300 hands. The bar: the upper 95% bound under +5. Nothing adopted.
+
+- **No way of paying is a bargain by itself.** A player who counts what every move will be booked for gets 1.3 to 1.5 blinds in the books for each blind truly lost; who limps, calls small bets or raises small gets 0.1 to 0.45 (300 sessions each).
+- **The best plan is no plan:** play one's best all the time and strike whenever the account covers a hand. It lives on the credit of 7.5 and on an account that forgets bad luck, because it never goes below 0. A plan worked out hand by hand did no better on fresh sessions.
+- **V1b at 0.15: +4.9, upper bound +8.5. Today's council at 0.06: +5.7, upper bound +10.9.** Both miss the bar. If strikes are worth two errors more than measured, paying on purpose begins to pay, and the bound counts that.
+- **The best strike stays `trap6`:** +0.623 ± 0.077 big blinds an open hand at V1b, 16 sessions. wide-T wins 0.68 ± 0.34 less from open councils than from plain files.
+- **Live, 40 sessions of V1b at 0.15:** +7.6 ± 4.1, open in 7.4% of the hands, as on paper.
+- **What mends it:** a price of 0.20, or an account that may go below 0 at 0.17 (new word `debts=on`, off by default). 
+- **The account chosen for the next version (`ACCOUNT.md` there): a credit of 5 instead of 7.5, at 0.19.** Four forms, each at its lowest safe price, 80 sessions at each of five weak kinds, priced, more than the plain file: +26.1 ± 2.0 for it, +24.0 ± 1.9 as it is at 0.20, +23.3 ± 1.8 with both changes at 0.16, +22.1 ± 1.8 with debts at 0.17. The lead comes from `gut`; without it the four are level. Its safety costs nothing we can see (+0.3 ± 1.3 beside V1b at 0.15).
+- **But today's council (+18.3 ± 1.3) is only beaten at the two kinds that were written blind** (`gut` +36.0 ± 7.2, `folk` +8.3 ± 3.5). At the exam's three kinds the new form is -1.6 ± 1.9, at `learned` -5.9 ± 2.2.
+- **Its test on fresh cards, three machines with a lab file each, 120 sessions a kind (`V2_TEST.md`): passed.** +7.7 ± 1.4 over today's council over the five kinds, +0.9 ± 0.6 over V1b at 0.20, nowhere behind by 2.5 errors (`amateur` -6.2 ± 2.8, `learned` -1.8 ± 1.3, `formula` +5.2 ± 3.0, `gut` +31.1 ± 4.7, `folk` +10.0 ± 3.1). V1b at 0.20 fails the same rule at `amateur` (-7.5 ± 2.8). Both tests together: `learned` -3.5 ± 1.2, `amateur` -5.7 ± 2.4, the exam's three kinds -1.2 ± 1.2. So what V2 brings is safety and unknown kinds, not a better exam. Live against the planner, 40 sessions: -5.2 ± 3.9, upper bound +2.5, open in 5.0% of the hands.
+- **On paper, a second file that plays a hand alone out of the same account** is safe at 0.035 beside V2's 0.19 if it gives 0.137 ± 0.014 a hand (`TWO_MODES.md`).
+- Seeds 1,318,561, 1,318,563, 1,318,564, 1,318,566; tables on players 1,316,671 and 1,317,849, cards 1,318,601 to 1,318,610.
+
 ## The third exam: our own bigger bot passes, alone and with the safer council (25 Dec 2026, $2.09)
 
 The bigger tree's full-size file (`big-tree`), and the same file with the safer council on top, against R4 on fresh cards. Rules and chances written before. Seeds 1,316,713 to 1,316,715. **`runs/exam/next/RESULTS.md`**, plan in `PLAN.md` there.
