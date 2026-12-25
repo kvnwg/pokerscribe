@@ -517,6 +517,9 @@ def test_the_bucket_takes_many_files_in_one_gcloud_call(tmp_path):
         cps = [c for c in (root / "calls.log").read_text().splitlines()
                if c.startswith("storage cp")]
         assert cps == ["storage cp " + " ".join(paths) + " gs://b/runs/r/artifacts/"]
+        # One file by itself goes into the folder in the same way.
+        (src / "s1b-r0s-one.json").write_bytes(b"z")
+        assert dict(store.put_files(sup.ARTIFACTS, [str(src / "s1b-r0s-one.json")])) == {**listing, "artifacts/s1b-r0s-one.json": 1}
         # A size the listing doesn't confirm is an error too (the caller sends them all again).
         real_list = store.list
         store.list = lambda prefix: [(n, s + 1 if n.endswith("-03.json") else s)
