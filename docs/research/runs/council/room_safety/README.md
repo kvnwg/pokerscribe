@@ -1,5 +1,25 @@
 # Can the new council be tricked, and does it lose among strong players? ($0)
 
+**Where it stands (25 December 2026, 10:58 UTC): the form that leads is "no extra bluffs", `agree=off&bluffs=off`, price 0.15.** The rented job `council-1` is made for it (`../next_version/council_1/`).
+Three versions that leave out more could still pass it, if one of them is safe at 0.10 or less. Their strikes play now, 5 of 32 sessions are through, and the last is expected between 13:00 and 14:15 UTC.
+
+**The best trick on paper is read with the bigger sample (25 December 2026, 11:00 UTC, once): every version with a safe price passes.** The bar is an upper 95% bound below +5 bb/100 over a session.
+
+| | The best trick, by its figure | The highest upper 95% bound | Safe? |
+| --- | --- | --- | --- |
+| Today's council, 0.06 | +1.7 ± 0.5 | +2.8 | Yes |
+| Today's, 0.07 | +1.4 ± 0.4 | +2.2 | Yes |
+| Today's, 0.09 | +0.9 ± 0.3 | +1.5 | Yes |
+| **No extra bluffs, 0.15** | +0.8 ± 0.3 | **+1.4** | **Yes** |
+| No extra bluffs, no extra folds, 0.16 | +0.9 ± 0.3 | +1.4 | Yes |
+| Two errors off a gain, 0.21 | +0.9 ± 0.2 | +1.3 | Yes |
+| The average, 0.24 | +0.9 ± 0.2 | +1.2 | Yes |
+| The average, 0.06 | +13.0 ± 6.7 | +26.2 | **No** |
+
+- The best trick is always the same: check and call at most one big blind for 5 hands, which gives away 1.6 ± 0.1 big blinds, and strike until the credit is gone. A second round pays for nobody but the attacker of the average at 0.06.
+- Limping for 3 hands does cost something, 0.31 ± 0.06. The first sample of 200 sessions couldn't see that.
+- **It stays a sum on paper.** No live faker played, and no attacker plans a whole session ahead. The reading: `reading-paper-4000.txt`.
+
 **Step 1 is read (25 December 2026, 03:54 UTC): stop. As it stands, the new council can be milked.** An open hand costs a faker 0.30 big blinds. Five open councils of the new kind lose more than that to both attackers, so acting weak again and again pays, and the long test isn't played.
 
 | Five open councils lose a hand, big blinds | `fcpa6`, our usual attacker | `trap6`, who waits for bluffs |
@@ -173,6 +193,9 @@ strike and its plain file from `../../trainer_hands/council_tricks/` came out th
 
 **For the next version** (`../next_version/PLAN.md` on branch `claude/gifted-hypatia-gvgjrh`): `PEOPLE=1 bash build.sh FOLDER TARGET` makes the lab build with the fifth kind of model, single people (`kinds=GTDRP`, commit `c44cb043` with `with_people.diff`). Every version without P plays the same rows as before: seven versions at two kinds of table, both attackers' strikes at five, notes and
 accounts (practice seed). One thing is new there: a line of notes also holds what a player has been through, because the moods of single people come from it. Without that the strikes would have met councils that had forgotten it.
+
+**The words are in the real engine now** (25 December 2026, `engine/crates/council/README.md`, "The next version's words"): `agree=off`, `bluffs=off`, `folds=off`, `calls=off`, `weak=`. Off unless a name asks for them, and only for a fixed council. `rich=` stays in the lab.
+The engine without any patch plays exactly the lab build's rows: six versions, today's council among them, and the plain file at two kinds of weak table, both attackers' strikes at four versions, the notes and the accounts. Everything on the practice seed.
 
 **Can the account book more?** `ACCOUNT.md`: mostly no. One small change is sound and books about a quarter more.
 
