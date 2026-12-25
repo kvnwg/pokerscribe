@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! bits --file 'FILE?tables=DIR&map=1' --maker formula|amateur|learned|G|T|D|R --tables N --seed N [--first K]
-//!     [--sessions 40] [--before 300] [--test 60] [--at 0,10,30,100,300] [--fit 0.5:0.5:0.02,...] [--threads 4] --out DIR
+//!     [--sessions 40] [--before 300] [--test 60] [--at 0,10,30,100,300] [--fit 0.5:0.5:0.02,...] [--play WORDS] [--threads 4] --out DIR
 //! ```
 //!
 //! The plain file sits with five players of one maker: the exam's (tuning seeds only) or our own practice players
@@ -16,6 +16,7 @@
 //!
 //! `--fit` asks fitted models too (`council::fitted`): the usual size of a correction before the flop and after it, and the floor.
 //! `--fitted 64`: so many of each kind are fitted, the most different ones.
+//! `--play WORDS`: the session is played by a council, in the words of `room`'s arms, and not by the plain file. Then our own big raises come up too.
 //!
 //! Beside our models it asks: the player itself (the truth), 200 others of the exam's maker, and our own file.
 
@@ -24,7 +25,7 @@ use std::io::Write;
 use std::sync::{Arc, Mutex};
 
 use arena::{mix, play_sessions, Agent, SessionConfig, SessionSeen, View};
-use council::agent::{agent, Council, Named};
+use council::agent::{agent, Council, Named, Trial};
 use council::cards::{mask, Starts, HANDS};
 use council::fitted::{learn, places, FLOOR, weigh, ByHand, Curves, Fit, Pull, Range};
 use council::models::{library, Boards, Kind, Model, OpenBook};
@@ -196,8 +197,13 @@ fn foretold(models: &[&Model], truth: &[Model], (s, ids): &Played, hand: usize, 
     let mut turns = vec![0; s.num_players()];
     let mut boards = Boards::default();
     let mut at = begun(s);
+    // Who raised last on the street, and how often somebody has.
+    let (mut raiser, mut raises, mut street) = (None, 0, at.street());
     for m in s.history() {
         let seat = m.seat as usize;
+        if at.street() != street {
+            (raiser, raises, street) = (None, 0, at.street());
+        }
         if seat != us {
             boards.see(at.board());
             let board = mask(at.board());
@@ -220,11 +226,14 @@ fn foretold(models: &[&Model], truth: &[Model], (s, ids): &Played, hand: usize, 
             let place = if at.board().is_empty() { 1.0 - starts.place[held] } else { council::cards::OnBoard::new(at.board()).place[held] as f64 };
             let live = (0..s.num_players()).filter(|&p| p != seat && !at.is_folded(p)).count();
             rows.push(format!(
-                "{},{hand},{},{},{},{},{},{},{live},{},{},{place:.3}",
+                "{},{hand},{},{},{},{},{},{},{live},{},{},{place:.3},{},{raises}",
                 who, turns[seat], at.street().index(), o.facts.free() as u8, o.did as u8, at.pot(), o.facts.to_call,
-                !at.is_folded(us) as u8, (shown && !s.is_folded(seat)) as u8
+                !at.is_folded(us) as u8, (shown && !s.is_folded(seat)) as u8, (raiser == Some(us)) as u8
             ));
             turns[seat] += 1;
+        }
+        if Seen::new(&at, m.action).did == Did::Raise {
+            (raiser, raises) = (Some(seat), raises + 1);
         }
         at.apply(m.action).expect("a legal move");
     }
@@ -337,15 +346,17 @@ fn main() {
     let out = get("out", "");
     std::fs::create_dir_all(&out).expect("--out: a folder");
 
-    // Played by the plain file.
-    let plain = agent("plain", Arc::new(Council::new(Arc::clone(&file), Named::parse("f?kinds=none&notes=off&gate=off").expect("options").options)));
+    // Played by the plain file, or by the council that `--play` names.
+    let (trial, words) = Trial::split(&get("play", "kinds=none&notes=off&gate=off")).unwrap_or_else(|e| panic!("{e}"));
+    let options = Named::parse(&format!("f?{words}")).unwrap_or_else(|e| panic!("{words}: {e}")).options;
+    let council = agent("ours", Arc::new(Council::new(Arc::clone(&file), options).on_trial(trial)));
     let played: Mutex<HashMap<u64, Vec<Option<Played>>>> = Mutex::default();
     let seen = |x: SessionSeen<'_>| {
         let mut all = played.lock().expect("no thread has died");
         let hands = all.entry(x.session).or_insert_with(|| vec![None; before + test]);
         hands[x.number as usize] = Some((x.hand.state.clone(), x.ids.to_vec()));
     };
-    play_sessions(&config, &[plain], &|s| maker.agents(tables, s), &seen).expect("a table");
+    play_sessions(&config, &[council], &|s| maker.agents(tables, s), &seen).expect("a table");
     let mut played: Vec<(u64, Vec<Played>)> =
         played.into_inner().expect("no thread has died").into_iter().map(|(s, all)| (s, all.into_iter().map(|x| x.expect("every hand")).collect())).collect();
     played.sort_by_key(|x| x.0);
@@ -427,7 +438,7 @@ fn main() {
             write(&format!("said{i}"), &said.concat());
         }
         let mut f = std::fs::File::create(format!("{out}/{name}-{session}.csv")).expect("written");
-        writeln!(f, "who,hand,turn,street,free,did,pot,owed,live,we,shown,place").expect("written");
+        writeln!(f, "who,hand,turn,street,free,did,pot,owed,live,we,shown,place,ours,raises").expect("written");
         rows.iter().for_each(|x| writeln!(f, "{x}").expect("written"));
         rows.len()
     };
