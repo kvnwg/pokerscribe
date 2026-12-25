@@ -435,7 +435,7 @@ def test_the_configs_that_are_written(tmp_path, monkeypatch):
     for cfg in (trial, second, version):
         J.check_config(copy.deepcopy(cfg))
         assert {r["bad"] for r in cfg["rows"].values() if r.get("bad")} == set(R.MUST_CATCH)
-        assert set(cfg["strangers"]) and cfg["fixed"] == "r-plus" and cfg["best"] == ("r4" if cfg is version else "r-plus")
+        assert set(cfg["strangers"]) and cfg["fixed"] == "r-plus" and cfg["best"] == ("big-tree" if cfg is version else "r-plus")
         assert cfg["known"]["mean"] == "+0.00" and cfg["known"]["se"] == "1.27"
         # The two full-size strangers that the exam needs sit at a version's exam only.
         assert R.full_strangers(cfg) == (["outside", "second"] if cfg is version else [])
@@ -475,14 +475,14 @@ def test_the_exams_that_were_played_keep_their_configs():
 def test_a_new_version_meets_todays_best_and_the_fixed_file():
     cfg = MC.version("new-one", "new.bps", 7, "a" * 64, 1316601)
     J.check_config(cfg)
-    assert (cfg["best"], cfg["fixed"]) == ("r4", "r-plus") and cfg["pool"] == ["r4", "stranger", "outside", "second"]
+    assert (cfg["best"], cfg["fixed"]) == ("big-tree", "r-plus") and cfg["pool"] == ["big-tree", "stranger", "outside", "second"]
     # At every table the version, today's best and the fixed file sit in the same seat on the same cards.
     mine = [x for x in J.plays(cfg) if x["group"] == "versions"]
-    assert mine and all(x["arms"] == ["new-one", "r4", "r-plus"] for x in mine) and "r-plus" not in {x["table"] for x in mine}
+    assert mine and all(x["arms"] == ["new-one", "big-tree", "r-plus"] for x in mine) and "r-plus" not in {x["table"] for x in mine}
     # Whatever the exam checks itself with stays on the fixed file, and so do the attackers and BR6.
     rows = {n: R.row_config(cfg, n) for n in cfg["rows"]}
     assert {n: (r["best"], r["fixed"]) for n, r in rows.items()} == {
-        "new-one": ("r4", "r-plus"), "big-pot": ("small", "small"), **dict.fromkeys(("likeliest", "cut", "thinker", "twin"), ("r-plus", "r-plus"))}
+        "new-one": ("big-tree", "r-plus"), "big-pot": ("small", "small"), **dict.fromkeys(("likeliest", "cut", "thinker", "twin"), ("r-plus", "r-plus"))}
     assert cfg["agents"]["twin"] == cfg["agents"]["r-plus"] and rows["twin"]["turned"] == cfg["pool"] and rows["thinker"]["pool"] == ["r-plus", "stranger"]
     assert {x["of"] for x in cfg["processed"].values()} == {"r-plus"} and (cfg["known"]["agent"], cfg["known"]["fixed"]) == ("r4", "r-plus")
     assert set(J.attacked(cfg).values()) == {"r-plus"} and J.answered(cfg) == ["r-plus", "new-one", "likeliest", "cut"]

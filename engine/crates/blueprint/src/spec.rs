@@ -262,6 +262,21 @@ impl Training {
         Ok(())
     }
 
+    /// The settings of a best response to a file that was trained with these: the same regrets and
+    /// floor, no weighting or pruning yet. A response deals its one seat one hand, whichever way
+    /// the file was trained, so nothing of `every_hand` stays.
+    pub fn of_a_response(&self, seed: u64, threads: usize) -> Training {
+        Training {
+            seed,
+            threads,
+            linear: None,
+            pruning: None,
+            every_hand: false,
+            hands_per_deal: None,
+            ..self.clone()
+        }
+    }
+
     /// The cfr crate's settings for this training.
     pub fn mccfr_config(&self) -> MccfrConfig {
         let sampling = if self.every_hand {
@@ -792,6 +807,10 @@ mod tests {
         assert_eq!(serde_json::from_str::<Training>(&text).unwrap(), some);
         let none = read(r#", "hands_per_deal": 0"#).unwrap();
         assert!(none.check(true).unwrap_err().contains("at least 1"));
+        let response = some.of_a_response(7, 2);
+        response.check(true).unwrap();
+        assert_eq!((response.seed, response.threads), (7, 2));
+        assert_eq!(response.mccfr_config().hands_per_deal, None);
         let today = Training {
             every_hand: false,
             ..some
