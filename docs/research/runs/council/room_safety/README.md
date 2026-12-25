@@ -82,7 +82,7 @@ more sessions play and the plain figure decides. Beside it the best trick on pap
 
 **The proposal** is the safe version that wins the most over the four kinds together. It is chosen on these cards, so its figure is a little too good, and it still has to pass steps 2 and 3 below.
 
-**Is there a hole in a council that bluffs less than it bets for value?** Folding against it is right, and `fcpa6` reads its exact play and folds rightly. So that is covered. What neither attacker does is raise as a bluff on the turn after having only called before.
+**Is there a hole in a council that bluffs less than it bets for value?** Folding against it is right, and `fcpa6` reads its exact play and folds rightly. So that is covered. What neither attacker does is plan ahead, for example call now because a bluff on the next street will work.
 
 On practice cards (8 sessions at two kinds, never counted) the average kept most of its win at a price of 0.20: +33 of +42 and +67 of +62.
 
