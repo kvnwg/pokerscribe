@@ -79,8 +79,7 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 
 **If something isn't as it must be**
 
-- **"The known reading didn't repeat"** (step `folk` says REFUSED, and the job stopped): nothing of step 1 may be set beside B0's or the outside bot's tables. The rows it got are in `after-folk-known-*.json`. BR6 doesn't need them:
-  it can go in a new run (`RUN_NAME=after-2`) with `folk` switched off.
+- **"The known reading didn't repeat"** (step `folk` says FAILED): it played nothing more, because nothing could be set beside B0's or the outside bot's tables. The rows it got are in `after-folk-known-*.json`. BR6 doesn't need them and goes on.
 - **A step says FAILED:** the others played on. Its last words stand on the page. It isn't tried again in this run.
 - **A step says "not started":** its time didn't fit under the cap any more. Never raise the cap. It goes into a next job.
 - **`sources` says SOURCES DIFFER:** something in `engine`, `tools` or this folder isn't the commit's. Take the two files away (`~/.config/pokerscribe/cloud-after-1.env` and `after-1.json`) only if nothing was launched yet, and start again at step 1.

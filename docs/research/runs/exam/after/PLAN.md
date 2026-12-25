@@ -46,7 +46,8 @@ Two main questions, each with one of three sentences, by two errors of the diffe
 
 ## Step 2: BR6 in `big-tree`'s own tree
 
-Exactly as the third exam would have done it: 5,049,849,407 rounds, `linear` and rounds scaled by the size of the file, seed and values 1,316,715, 6 million hands to value it, nothing else running, 60 minutes at most.
+Exactly as the third exam would have done it: 5,049,849,407 rounds, `linear` and rounds scaled by the size of the file, seed and values 1,316,715, 6 million hands to value it, nothing else running.
+**One thing is other than there:** it is ended after 75 minutes and not after 60. 49 are expected. The rounds are the same, so the answer is too, and a slow machine doesn't cost it.
 A test holds the command against the exam's own code. **It needs the repair of `blueprint respond` that came with the exam's result.**
 
 **The bar was written before the exam:** BR6 may win at most 5 bb/100 more from `big-tree` in its tree than from R+ in R+'s, +1.18 ± 0.46. So up to +6.18 there is no hole. The figures count as they are, as in every exam.
@@ -61,8 +62,8 @@ It comes right after step 1, so neither a late step nor the cap can take its hou
 - **A step that fails, or is switched off, never stops the next one.** Each leaves a line that says why.
 - **A step starts only if its time still fits under the cap,** and it is ended at its own limit.
 - **Every result file goes to storage as soon as it is whole.** A new machine takes them back and goes on. Only small files come down to the laptop.
-- **First two known readings,** each played before on another machine: two simple bots at 20 of the tables, and four seats of the outside bot's file at the same 20. If one differs in the last digit, the whole job stops,
-  because then nothing can be set beside B0's and the outside bot's tables. That would cost about $0.50, and BR6 would need a new start with step 1 switched off.
+- **First two known readings,** each played before on another machine: two simple bots at 20 of the tables, and four seats of the outside bot's file at the same 20. If one differs in the last digit, step 1 ends there and plays nothing more,
+  because then nothing could be set beside B0's and the outside bot's tables. BR6 doesn't lean on them, so it goes on.
 - **The sealed people (seeds 1,317,861 to 1,317,880), the exam's sealed seeds and LBR6-wide-H are refused,** on the laptop and again on the machine.
 
 **Does the rented machine's processor count the same?** Yes, as far as it can be tried for free: the note under "The dry run" says how.
@@ -102,8 +103,8 @@ processor's combined multiply-and-add, the one step where the two kinds round di
 
 **What it doesn't show:** 64 threads, BR6 with 70 GB of memory, the real speed, Google itself. The commands of steps 3 and 4 weren't there yet: a small script stood in for each. **They need a dry run of their own before their switch goes on.**
 
-## Open, for the manager
+## After the dry run
 
-- **BR6's limit of 60 minutes is tight.** 49 are expected, and if it isn't done after 60, about $1.50 is spent without an answer. I kept the 60 as asked. 75 would fit under the cap and cost nothing if they aren't needed.
+- **Two small changes by the manager, 25 December 2026, 11:20 UTC, before the launch:** BR6's 75 minutes, and a known reading that ends only its own step (both above, both held by a test). They weren't in the dry runs.
 - **B's tables 600 to 999** and `ON_B.md` should be on main before the answer is read. Without them the second question is answered over 600 tables, and the page says so.
-- **Not from here:** `tools/big_tree/tests/test_free_check.py` fails on main since `BEST` became `big-tree` (#392). GitHub doesn't run that folder, so no check shows it. It belongs to a check that is finished.
+- **Found on the way:** `tools/big_tree/tests/test_free_check.py` failed on main since `BEST` became `big-tree` (#392), and GitHub didn't run that folder. Both are repaired in the pull request that brings this page.
