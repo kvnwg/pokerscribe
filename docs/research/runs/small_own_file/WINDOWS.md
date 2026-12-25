@@ -2,7 +2,8 @@
 
 **It works on Windows,** as far as a rented machine at GitHub can show it. The results are at the end. The guide for the owner: `docs/PLAY_TABLE.md`, "On a Windows PC".
 
-**READY FOR THE PR,** 25 December 2026. The state that was tested: `eceed3af`, with main as of `46f7d93a`. After it only this page and the results' pages changed, and the workflow's trigger for the branch went. Title: "The play table on a Windows PC, and how to play our full-size bot".
+**READY FOR THE PR, the owner's page,** 25 December 2026, 16:48 UTC. Commit: `6d0bceb7`, with main as of `839e92be`. After it only this line changed. Title: "Play against our best bot: a page for the owner, on the Mac and on a PC".
+The Windows trial of the page is green (below). The first pull request of this page, the table on Windows, is merged (#400).
 
 ## The plan
 
