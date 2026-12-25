@@ -140,3 +140,20 @@ def test_the_gain_is_shared_out_by_the_size_of_our_bets(tmp_path):
     total = {k: x.sum() * read.HANDS / 100 for k, x in won["1"].items()}
     assert total == pytest.approx({"all": 5, "over 1.5 pots": 4, "over 3 pots": 3, "over 1.5 pots, after the flop": 3, "over 3 pots, after the flop": 3})
     assert count["1", "all"] == 4
+
+
+def test_a_gap_is_clear_only_if_it_is_big_and_sure_and_not_the_controls_too():
+    assert read.clear(-0.06, 0.01) and not read.clear(-0.04, 0.001) and not read.clear(-0.06, 0.03)
+    assert read.clear(-0.08, 0.01, off=-0.02) and not read.clear(-0.06, 0.01, off=-0.02)
+
+
+def test_a_kind_is_asked_about_its_own_players(tmp_path):
+    """The kind says 0.7 where the truth is 0.6."""
+    rows = cases(600)
+    rows.tofile(tmp_path / "faced.bin")
+    (tmp_path / "people.csv").write_text("hands,entered,learned\n" + "300,60,0\n" * 1000)
+    names = ["notes"] + [f"{k}{n}{m}" for n in ("", "0") for k in read.KINDS for m in "fcr"]
+    (tmp_path / "asked.csv").write_text("line,move," + ",".join(names) + "\n" + "".join(f"{i},0,60" + ",0.3,0.6,0.1" * 10 + "\n" for i in range(600)))
+    (tmp_path / "truth.csv").write_text("line,move,alone,still_in,all\n" + "".join(f"{i},0,0.5,0.6,0.6\n" for i in range(600)))
+    (name, n, gap, error, *_), = read.off(tmp_path, tmp_path / "asked.csv", tmp_path / "truth.csv", "G", 1000)
+    assert (name, n) == ("1.5 to 3", 600) and gap == pytest.approx(-0.1) and error == pytest.approx(0, abs=1e-9)

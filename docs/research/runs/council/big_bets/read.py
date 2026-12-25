@@ -1,8 +1,10 @@
 """Big bets: what people do, what our models foretell, and how much of the council's gain hangs on it (PLAN.md here).
 
     python3 read.py count DIR              step 1, from `big count`: DIR/faced.bin and DIR/people.csv
-    python3 read.py draw DIR CASES         step 2's sample, for `big ask`
-    python3 read.py ask DIR ASKED.csv      step 2's tables and the rule
+    python3 read.py draw DIR CASES [1000]  step 2's sample, for `big ask` and `big truth`: so many cases a cell at most
+    python3 read.py truth DIR TRUTH.csv [1000]           the control of the way: the practice players less what their own strategies say
+    python3 read.py control DIR ASKED.csv TRUTH.csv MAKER [400]   the maker's own kind of model about its own players
+    python3 read.py ask DIR ASKED.csv OFF  step 2's tables and the rule; OFF: the control's figure, for the stricter reading
     python3 read.py gain ROWS.moves.csv... step 3: all files of one maker together
     python3 read.py moves ROWS.moves.csv... beside it: which moves V1b's bets of more than three pots after the flop are
 
@@ -104,7 +106,7 @@ def pool(faced, people):
     return faced[(faced["street"] > 0) & (people["learned"][faced["person"]] == 0)]
 
 
-def drawn(rows):
+def drawn(rows, a_cell=A_CELL):
     """Up to so many cases of each street and size, at most two of a person in a cell."""
     size = np.digitize(rows["size"], EDGES)
     order = np.argsort(scrambled(rows["line"].astype(np.uint64) * np.uint64(256) + rows["move"]), kind="stable")
@@ -114,7 +116,7 @@ def drawn(rows):
             mine, taken = order[(rows["street"][order] == street) & (size[order] == k)], defaultdict(int)
             chosen = []
             for i in mine:
-                if len(chosen) == A_CELL:
+                if len(chosen) == a_cell:
                     break
                 who = int(rows["person"][i])
                 if taken[who] < A_PERSON:
@@ -124,8 +126,8 @@ def drawn(rows):
     return rows[np.sort(np.array(keep, dtype=int))]
 
 
-def draw(folder, out):
-    sample = drawn(pool(*load(folder)))
+def draw(folder, out, a_cell=A_CELL):
+    sample = drawn(pool(*load(folder)), int(a_cell))
     with open(out, "w") as f:
         f.writelines(f"{r['line']} {r['move']}\n" for r in sample)
     print(len(sample), "cases")
@@ -188,11 +190,47 @@ def rule(less, by_size, sample):
     return gap, max(clustered(parts[on], sample[key][on]) for key in ("table", "person")), counts
 
 
-def show_ask(folder, path):
+def answers(sample, path):
+    """What `big` wrote, case by case, and the names of the numbers."""
+    by_case, names = told(path)
+    numbers = np.array([by_case[int(r["line"]), int(r["move"])] for r in sample])
+    assert np.isfinite(numbers).all()
+    return numbers, names
+
+
+def show_truth(folder, path, a_cell=A_CELL):
+    sample = drawn(pool(*load(folder)), int(a_cell))
+    numbers, names = answers(sample, path)
+    less = (sample["did"] != FOLD) - numbers[:, names.index("still_in")]
+    parts = (less - less.mean()) / len(less)
+    print(f"{len(sample)} cases, stayed in less the true strategies: {less.mean():+.4f} ± {max(clustered(parts, sample[k]) for k in ('table', 'person')):.4f}")
+
+
+def off(folder, asked, truth, maker, a_cell=400):
+    """[(size, cases, what the players truly do less what their own kind foretells, error, the same without notes, error)]"""
+    population = pool(*load(folder))
+    sample = drawn(population, int(a_cell))
+    (numbers, names), (true, of) = answers(sample, asked), answers(sample, truth)
+    true, by_size, size = true[:, of.index("still_in")], weights(sample, population), np.digitize(sample["size"], EDGES)
+    few = [(size == k).sum() < LEAST_CASES for k in range(len(SIZES))]
+    return [(SIZES[k], (size == k).sum(), *mean_of(true - stays(numbers, names, maker), by_size[k], sample), *mean_of(true - stays(numbers, names, maker, "0"), by_size[k], sample))
+            for k in range(len(SIZES)) if not few[k]]
+
+
+def show_control(*x):
+    for name, n, a, b, c, d in off(*x):
+        print(f"{x[3]} about its own players, {name:9} {n:5} cases: truly less foretold {a:+.3f} ± {b:.3f}, without notes {c:+.3f} ± {d:.3f}")
+
+
+def clear(gap, error, off=0.0):
+    """The rule: so big, and so many errors. `off`: as much of it as the control has too."""
+    return abs(gap - off) >= CLEAR and abs(gap) >= ERRORS * error
+
+
+def show_ask(folder, path, off):
     population = pool(*load(folder))
     sample = drawn(population)
-    answers, names = told(path)
-    numbers = np.array([answers[int(r["line"]), int(r["move"])] for r in sample])
+    numbers, names = answers(sample, path)
     seen = (sample["did"] != FOLD).astype(float)
     by_size, size = weights(sample, population), np.digitize(sample["size"], EDGES)
     print(f"{len(sample)} cases of {len(np.unique(sample['person']))} people; hands of notes: half of them {np.median(numbers[:, 0]):.0f} or more, {(numbers[:, 0] == 0).mean():.2f} none")
@@ -221,8 +259,8 @@ def show_ask(folder, path):
     if found is None:
         return print("\nThe rule: too few cases")
     gap, error, counts = found
-    clear = abs(gap) >= CLEAR and abs(gap) >= ERRORS * error
-    print(f"\nThe rule, over {', '.join(SIZES[k] for k in counts)}: seen less foretold {gap:+.4f} ± {error:.4f}, {abs(gap) / error:.1f} errors: " + ("a clear gap" if clear else "no clear gap"))
+    says = lambda x: "clear" if x else "not clear"
+    print(f"\nThe rule, over {', '.join(SIZES[k] for k in counts)}: seen less foretold {gap:+.4f} ± {error:.4f}, {abs(gap) / error:.1f} errors: {says(clear(gap, error))}. Less the control's {float(off):+.3f}: {gap - float(off):+.4f}, {says(clear(gap, error, float(off)))}")
 
 
 SESSIONS, HANDS = 40, 300
@@ -280,4 +318,4 @@ def show_moves(paths, arm="2"):
 
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
-    {"count": show_count, "draw": draw, "ask": show_ask, "gain": lambda *x: show_gain(x), "moves": lambda *x: show_moves(x)}[what](*rest)
+    {"count": show_count, "draw": draw, "truth": show_truth, "control": show_control, "ask": show_ask, "gain": lambda *x: show_gain(x), "moves": lambda *x: show_moves(x)}[what](*rest)
