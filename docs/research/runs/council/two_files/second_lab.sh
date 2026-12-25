@@ -16,7 +16,7 @@ case $M in
   2) NAME=td20 KINDS=TD TABLES="formula amateur";;            # practised without G and R
   3) NAME=gr40 KINDS=GR TABLES="learned folk" CHANCE=0.4;;    # as machines 1 and 2, with twice as many weak players at the practice table
   5) NAME=td40 KINDS=TD TABLES="formula amateur" CHANCE=0.4;;
-  4) NAME=a20 KINDS=GTDR TABLES="gut";;                       # all four kinds: what would really be played; gut is a kind that nobody practised with
+  4) NAME=gr10 KINDS=GR TABLES="learned folk" CHANCE=0.1;;    # half as many as machine 1 (the manager, 19:36 UTC: no file of all four kinds will be trained, so not a20)
   *) echo "M is 1 to 5"; exit 1;;
 esac
 [ "$M" != 0 ] || { [ -n "${TINY:-}" ] && NOPUSH=1; } || { echo "M=0 is a trial: TINY=1"; exit 1; }
@@ -58,8 +58,8 @@ squeeze() {
   G=/sys/fs/cgroup/memory$(awk -F: '$2 == "memory" {print $3}' /proc/self/cgroup); G=${G%/training}/training
   mkdir -p "$G" && echo 12000000000 > "$G/memory.limit_in_bytes" && echo 100 > "$G/memory.swappiness"
 }
-# The practised file: `mwi`'s own spec and card tables, 40 minutes by the clock. 23 million rounds are expected with p = 0.2 and 18.5 with 0.4 (they only set the discounts), 30.76 were for `mwi`.
-FULL=23000000; [ "$P" != 0.4 ] || FULL=18500000; [ "$P" != 0 ] || FULL=30760000
+# The practised file: `mwi`'s own spec and card tables, 40 minutes by the clock. 26.5 million rounds are expected with p = 0.1, 23 with 0.2 and 18.5 with 0.4 (they only set the discounts), 30.76 were for `mwi`.
+FULL=23000000; [ "$P" != 0.4 ] || FULL=18500000; [ "$P" != 0.1 ] || FULL=26500000; [ "$P" != 0 ] || FULL=30760000
 if [ ! -s "$O/train-$NAME.jsonl" ]; then
   squeeze > "$W/squeeze.txt" 2>&1 || stop "memory that squeezes (run it as root)" "$W/squeeze.txt"
   log "train $NAME ($KINDS, p = $P)"

@@ -1,10 +1,13 @@
 # Two files, the second lab: does it hold with better files and another training's luck?
 
-SECOND LAB: READY for machines 2, 3, 4 and 5, since 19:05 UTC: start now, with this branch as it is now. Every start before 19:05 is void
+SECOND LAB: machine 4 trains `gr10` instead of `a20` (since 19:34 UTC). Machines 2, 3 and 5 go on as they are. `gr20` is trained, its games run
 
-**19:05 UTC, 25 December 2026. My machine trains `gr20` since 18:49. No figure yet. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees).
+**19:34 UTC, 25 December 2026. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees).
 
-**If an older `second_lab.sh` runs on your machine, stop it** (machine 2 pulled at 18:22 and has no repair, machines 3 and 4 pulled at 18:47 and 18:48 and have the void version with 36 card groups). Then pull, and give the same command again. It builds once more (4 minutes) and trains from zero.
+**Machine 4:** stop `second_lab.sh`, `git pull --no-edit origin claude/next-tree-1`, and give the same command again (`M=4 ...`). It trains `gr10`: formula players and amateurs, p = 0.1, 26.5 million rounds expected. No new build. `files/a20*` may be deleted.
+The manager's reason (19:36 UTC by his clock): only a file like `gr` or `td` will be trained at full size, never one with all four kinds, because then only `gut` would be an honest table.
+
+**A start before 19:05 is void** on every machine: it has no repair or the wrong card groups. Stop it, pull, start again.
 
 ## Memory: what went wrong at 18:36, and the repair
 
@@ -45,8 +48,8 @@ The idea of "two files" is the manager's. The council plays from our strong file
 
 One training's luck is large. So this lab repeats it with other trainings and better files: 60 card groups and 40 minutes instead of 20 and 12.
 
-- **First part, this page: the plain files.** What does the practised file win more from weak players, what does it lose to strong ones, and what do attackers win more from it?
-- **Second part: the switch** with the same files on fresh cards, once `TWO FILES: READY` stands on its page. That is the second reading of the rule on that page, and I read it once for all machines.
+- **First part: the plain files.** What does the practised file win more from weak players, what does it lose to strong ones, and what do attackers win more from it?
+- **Second part: the switch** with the same files on fresh cards, planned below. I read its rule once for all machines.
 
 ## Who trains what
 
@@ -58,7 +61,7 @@ The base on each machine is its own `mwi` file of the next tree's lab (`../../ne
 | 2 | `td20` | 0.2 | Learned types and doubles of real people (T, D) | formula, amateur | It never met their makers |
 | 3 | `gr40` | **0.4** | As machine 1 | learned, folk | With a price on every use of it, a bolder file may be the better one |
 | 5 | `td40` | **0.4** | As machine 2 | formula, amateur | The same. Its `mwi` is another training of the same recipe |
-| 4 | `a20` | 0.2 | All four | gut | The file that would really be played, at a kind that nobody practised with |
+| 4 | `gr10` | 0.1 | As machine 1 | learned, folk | By the first lab's plain files one of the two likeliest, with `td20`: it loses little alone |
 
 **Then on each machine,** practised file and `mwi` on the same cards:
 
@@ -79,7 +82,6 @@ From the first pilot (`../../trainer_hands/weak_seats/README.md` on `claude/weak
 | --- | --- | --- | --- |
 | `gr10`, p = 0.1 | +15.6 learned, +19.2 folk | -1.8 | fcpa6 +12, off6 +20 |
 | `td10`, p = 0.1 | +6.2 formula, +6.4 amateur | -0.1 | fcpa6 +4, off6 +5 |
-| `a20`, p = 0.2 | not played at gut | -3.7 | not played |
 
 With p = 0.2 I expect more of everything, gain and price, and with 0.4 more again. Nobody has trained a file with 0.4 before. Better files could make both smaller. **If the gain at the makers it never met is under a third of the pilot's, or an attacker wins more than 30 bb/100 more, I say so at once.** The switch's rule is on its own page, and this part decides nothing.
 
@@ -96,7 +98,7 @@ M=2 nohup bash docs/research/runs/council/two_files/second_lab.sh > ~/two-files.
 - **It needs from the next tree's lab,** in `~/next-tree-lab` (or `LAB=...`): `files/mwi-2.bps`, `files/lean-1.bps`, `files/third-1.bps`, `tables/k60`, `tables/k60s`, `b/`. **`wide-*`, `between-*` and `mwi-1.bps` may be deleted there if the disk is short:** it needs 12 GB free. If one of the needed files is gone, it stops at once and says which.
 - **Memory:** the training takes all that the machine has. Nothing else may run beside it, no tests and no builds either. The script must run as root.
 - The same command goes on after a stop. Lines go to `claude/next-tree-lines-M`, folder `lines/M` here.
-- If another p turns out better: `P=0.1 AS=gr10` in front of the same command trains and plays that one too, on the same cards as the first file (machines 1 to 4).
+- If another p turns out better: `P=0.1 AS=td10` in front of the same command trains and plays that one too, on the same cards as the first file (machines 1 to 4).
 
 **What was tried (18:10 to 18:16 UTC, in miniature on practice cards):** both builds, a training of one minute, all five tables, all three attackers, the reading and the `gut` table. No illegal move. The commands of machines 3 and 5 were only checked against stand-in programs, because my own training runs: every path, seed and size arrives as it should. The program for the tables gets `gut` by a small patch in its own copy of the code (`second_lab/gut.patch`), so the engine on this branch stays as it is.
 
@@ -112,14 +114,33 @@ M=2 nohup bash docs/research/runs/council/two_files/second_lab.sh > ~/two-files.
 | One training a file, three different files | One training's luck: about 0.2 among strangers. At weak tables and against attackers it isn't known for files this good | The second part has a rule of its own. Here nothing is decided |
 | 60 card groups and 40 minutes instead of 200 and hours | A full-size file may gain and pay more or less | Not seen here |
 | Equal clock time, so fewer rounds with p = 0.4 | Not known | The rounds beside every file |
-| `gut` sits only at machine 4, `learned` and `folk` only at machine 1, and so on | No file is seen at all tables | Accepted: each is read where it never met the maker |
+| `gut` isn't opened in the first part | No file is seen there yet | On purpose: it judges the second part |
+
+## The second part, planned before its first hand
+
+**The rule isn't mine.** It stands in `PLAN.md` on `claude/better-reading-1` ("The second reading"), written by the session that builds the switch. It is for one file at a time now: **a candidate is a form (T, today's rule, or V, the next council's) with one file.**
+
+| Machine | File | Plays | At its three honest tables |
+| --- | --- | --- | --- |
+| 1 | `gr20` | T and V | learned, folk, gut |
+| 2 | `td20` | T and V | formula, amateur, gut |
+| 3 | `gr40` | T and V | learned, folk, gut |
+| 4 | `gr10` | T and V | learned, folk, gut |
+| 5 | `td40` | T and V | formula, amateur, gut |
+
+- **It starts when `TWO FILES: READY` stands on that page** and the candidates of its first reading stand. The script is that session's `two_files.sh` with `READING=2`, not one of mine.
+- **`gut` stays shut until then.** No machine plays or opens it in the first part any more.
+- **Fresh cards:** the cards of my S+2 are used up by the first part. The second part takes the seeds that the other session registered for it: 1,318,671 to 1,318,685, the exam's seating 1,318,686 to 1,318,688, players 1,316,628 and folk 1,317,856. All machines play the same cards, so two files can be held against each other there, but **five machines aren't five independent looks**: the same cards and people come back.
+- **The base of each machine is its own `mwi`**, with the same 60 card groups as its practised file. The switch asks for that.
+- Machine 5 has no strangers. Line d of the rule (strong strangers) for `td40` therefore comes from another machine, or stays open and is said so.
 
 ## What an attacker wins in a hand that is charged
 
 **The figures here are over all hands dealt.** The price `c` of the switch counts for a charged hand (`../planner/TWO_MODES.md` on `claude/outside-base-1`). If the switch charges only a share q of the hands and the attacker picks those, his gain a charged hand can be up to 1/q times the figure here: at one hand of three, three times.
 **Splitting it here isn't cheap:** in these tests there are no notes and no gate, so nothing says which hands the switch would have charged. The switch's own script has to measure it (the manager's second way).
+**The price column,** as on `BOLDER.md` (`claude/weak-seats-1`): c = (what the worst of the three attackers wins more a hand + two errors) / 3.25. What he is booked more isn't in it, because these games keep no notes. So the true price is this or more.
 
 ## Seeds
 
 1,318,701 to 1,318,740 (`docs/research/seeds.json`, `two-files-lab`). Machine M has S = 1,318,701 + 8 (M - 1): training S, deals among strong files S+1, cards at the weak tables S+2, attackers S+3. A second file trains with S+4 and plays on the same cards as the first (S+5 to S+7 stay unused). Machine 5 has S = 1,318,737 and no second p. 1,318,733 to 1,318,736: practice, never counted.
-The weak players: the exam's kinds from tuning seed 1,316,659 and the folk's open people from 1,317,844, tables 20,000 and up of both (the next tree played lower ones), `gut` 1,317,349. No judging seed, no sealed people, no held-out table.
+The weak players: the exam's kinds from tuning seed 1,316,659 and the folk's open people from 1,317,844, tables 20,000 and up of both (the next tree played lower ones), No judging seed, no sealed people, no held-out table.
