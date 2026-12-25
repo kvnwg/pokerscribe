@@ -25,9 +25,10 @@ python3 $L --job $J commands         # for the manager
 | `expects`, `limit` | Minutes. It starts only if `expects` still fits under the cap, and is ended at `limit` |
 | `if it fails` | `goes on`, or `stops the job`: then the later steps are left out and the machine is gone after a few minutes |
 | `each machine` | For a build. After a Spot stop the new machine does it again, if something still has to play |
+| `files` | Only these of the plan's files. The outside bot's file (`b`) is some minutes on its way, so only the step that needs it waits |
 
 - **The scripts are those of the launched commit,** each with its checksum, and the engine lies beside them as in the repo. A script that names a judging or a sealed seed is refused.
-- **Files from the bucket** stand in `files.json` with run, size and sha256. Our full files and both strangers are known already. The script finds each under a plain name, with its card tables.
+- **Files from the bucket** stand in `files.json` with run, size and sha256. Our full files, both strangers and the outside bot are known already. The script finds each under a plain name, with its card tables.
 - **What is kept:** only the files that `keep` names, as they come, and the page. On the Mac `rows` lays them out as the script had them, so any helper can read them again.
 - **The cap** is the plan's own. Never above $5.00 and never more than the cap buys in 3 hours, which is $4.53 at today's price. `settings` refuses more, and the launch command asks `ready` first.
 
@@ -53,4 +54,26 @@ The real supervisor and the real bundle, with a toy script, on 4 cores. `dry_run
 
 ## The first example, not launched: `two_files/`
 
-@@EXAMPLE@@
+The council with a second file (`../council/two_files/`, on the branch `claude/better-reading-1`), on `big-tree`'s small form. Its script stays as it is; the plan only names its steps. **About 76 minutes and $1.92, cap $3.50.**
+
+| Steps | Minutes |
+| --- | --- |
+| Up, build | 13 |
+| What attackers win, the prices | 19 |
+| 192 sessions an arm at each honest table, 64 at the related ones, 192 among strangers, 96 a kind in the exam's seating: all that the plan asks for one file | 23 |
+| One file alone, our copies, the attackers once more at the finished candidates, the reading, down | 21 |
+
+**Tried here in miniature** (25 December, 21:29 to 22:24 UTC, lab files, practice cards, 4 cores), in two goes, because the script's reader was mended in between and wanted more than two strikes: ten of the eleven steps did all they should, and the reading broke off (point 4).
+The minutes above are this run's core seconds, with a rented core 1.6 times as fast as ours (`../exam/council/QUESTIONS.md`), and some room for the slowest session of each call. They are an estimate; each limit is about twice as long or more.
+
+**What is missing before anybody can launch it:**
+
+1. **The second file at full size.** It isn't trained (`../trainer_hands/second_file_full/`, about $4). Its sha256 in the plan is empty, so `settings` refuses. The plan calls it `td-full`. If the lab chooses `GR`, it has to be `gr-full`: the script takes a file's honest tables from the first two letters.
+2. **The script on main,** with the council's new words.
+3. **`big-tree-small`'s sha256.** Nobody wrote it down. `digest` does, once, on the Mac (`LAUNCH.md`).
+4. **Two things in that script's reader,** for whoever keeps it:
+   - Line d reads what the file loses alone among strangers from a table with `gr10` and `td20` only. For another file the reading breaks off there, and the step still says `done`. The full file needs a figure of its own. The council's next job plays it (`../council/next_version/council_3/`, step 5); this script has no step for it.
+   - `known.txt` adds strikes from lab files to those played here. On the full file only its own should count.
+5. **The owner's yes to this very job.**
+
+**Where time could still be saved:** the script strikes at one session after the other, and each waits for its slowest cores. Four side by side with 16 cores each and 512 deals instead of 2,048 would save about 15 minutes. The lab takes 300 deals. That is a change in the script, not here.

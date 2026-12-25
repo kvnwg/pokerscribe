@@ -2,7 +2,7 @@
 
     L=docs/research/runs/lab_machine/lab.py; J=the job's folder, with its plan.json
     python3 $L --job $J price             # the steps, their minutes, the money, and what an hour costs
-    python3 $L --job $J try DIR [STEP..]  # the same job here in miniature ($0): the plan's own small files and sizes, results and page in DIR
+    python3 $L --job $J try DIR [STEP..]  # the same job here in miniature ($0): the plan's own small files and sizes, results and page in DIR. Again with the same DIR it goes on; new sizes want a new one
     python3 $L --job $J commands          # LAUNCH.md with this job's names in it
     python3 $L --job $J settings          # on the owner's Mac: the tools/cloud file, the config and the scripts, outside the repo
     python3 $L --job $J ready             # the last look before a launch. It fails if anything is not as planned, so that `ready && launch` never launches it
