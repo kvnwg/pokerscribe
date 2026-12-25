@@ -93,7 +93,7 @@ They come last, on one page, `settings.json` in this folder. `prepare.py fill` w
 | `owner on memory` | The owner's words on point 2 above |
 | `sealed people first`, `word on them` | "no" and empty. The manager may turn it on at the launch: "The sealed people first", below |
 
-**While one field but the last is empty, the kit makes no config and says which one it is.** **The council's words stand in one place only, `options`.** To let another council sit is a change of this page and of nothing else. It takes only the words that an agent's name may hold (`agree`, `bluffs`, `folds`, `calls`, `weak`, and a fifth or sixth letter in `kinds`), and refuses them while this checkout's engine doesn't know them: V1's code comes to main first. `bluffs=agree`, extra bluffs only if all four kinds agree, is allowed too, once the engine's own text names it (`bluffs=on|off|agree` above the reader in `agent.rs`). Nothing about it is decided. Until V1 is there, a stand-in plays: the average without extra bluffs, `agree=off&bluffs=off` with `pays=0.15`. **Since 11:13 UTC that is V1's form** (`../../council/next_version/PLAN.md`, on its branch today). Only its price on the real file is still open.
+**While one field but the last is empty, the kit makes no config and says which one it is.** **The council's words stand in one place only, `options`.** To let another council sit is a change of this page and of nothing else. It takes only the words that an agent's name may hold (`agree`, `bluffs`, `folds`, `calls`, `weak`, and a fifth or sixth letter in `kinds`), and refuses them while this checkout's engine doesn't know them: V1's code comes to main first. `bluffs=agree`, extra bluffs only if all four kinds agree, is allowed too, and main's engine knows it since 13:43 UTC. **V1 is the average without extra bluffs, `agree=off&bluffs=off`** (`../../council/next_version/PLAN.md`), and V1b is the same with the bluffs that all four kinds agree on. Until council-1 has chosen, a stand-in plays in the tests and in the small whole run: V1 with a made-up price, `pays=0.15`.
 
 ## The pilot
 
@@ -247,6 +247,21 @@ lean storage, ten card groups.
 
 `amateur` was the one kind where V1 stood behind again (-4.0 ± 4.5, one error). That fits the manager's look.
 
+## The code to be launched plays the councils' very hands
+
+**Read on 25 December 2026, 13:30 to 14:29 UTC, $0.** The small whole run was played by the code that V1 had at noon. Council-1 (pull request #395) then changed the council's code: V1b came in. So main's engine played the councils again, each alone in the seat, at the small whole run's own tables on the same cards (`same_councils.py`; 14 tables a council, 448 sessions of
+300 hands; the outside bot's tables are left out).
+
+| Council | Played by | Against | What came out |
+| --- | --- | --- | --- |
+| V0, today's | The version it was frozen in (97198bb2) | The small whole run | The same to the last digit at all 14 tables |
+| V0, today's | Main's engine | The small whole run | The same to the last digit at all 14 tables |
+| V1 | Main's engine | The small whole run | The same to the last digit at all 14 tables |
+| V1b | Main's engine | Itself, once with 4 and once with 3 threads, at four of the tables (176 sessions) | The same both times, no illegal move. Other hands than V1 in 133 sessions, than V0 in 168 |
+
+- **V1b has no older version to be compared with.** It was written in this very code, and council-1 plays it with this very code. What stands here is that it is legal, that it repeats, and that it is a third council and not V1 or V0 under another name.
+- The mark of this code is `6fb7f69f4c616221`. It stands in `settings.json` as `council's code`. If somebody changes the council or anything it is built from, step 2 of the launch refuses.
+
 ## The sealed people first, off
 
 The council's own plan (`../../council/next_version/PLAN.md`, step 4) says that V1 must first win at 1,000 tables of real people whom nobody has met, read once. A machine of its own for that costs 17 minutes of start and end. So this run can play them first, on the same machine.
@@ -311,3 +326,4 @@ A second switch with a page of its own, `new_file.json` (`sits`: "no"). While it
 | Config, reader and tests | 12:30 UTC | 10:55, the second switch (F) 11:17 |
 | The sealed people first | | 11:40 UTC |
 | The small whole run passed | 13:30 UTC | 13:28 UTC |
+| The councils' very hands on main's code, and ready for the pull request | 14:20 UTC | 14:29 UTC |
