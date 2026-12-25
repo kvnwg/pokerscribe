@@ -2,6 +2,27 @@
 
 **Written on 25 December 2026, before the first counted table of the new council. Nothing is chosen or adopted by it.** It says what the next council would add on B, the bot that may become our best.
 
+## The answer (read once, 25 December 2026, 09:41 UTC, 600 tables of 300 hands, no illegal move)
+
+**On B the new council with its safe price wins 3.4 ± 2.2 bb/100 more from single real people than today's safer council. That is 1.6 errors: not shown.** On our lab file it was 7.4 ± 2.3 at the same 600 tables.
+
+| bb/100, ± one error | All 600 | Tables 0 to 199 | 200 to 399 | 400 to 599 |
+| --- | --- | --- | --- | --- |
+| B alone | +20.3 ± 2.7 | +27.2 ± 4.9 | +17.6 ± 4.5 | +16.0 ± 4.5 |
+| Today's safer council | +37.1 ± 2.7 | +44.2 ± 4.8 | +34.0 ± 4.8 | +33.1 ± 4.6 |
+| **The average with its safe price, 0.24** | **+40.5 ± 2.9** | +45.2 ± 5.0 | +41.2 ± 5.2 | +35.1 ± 4.6 |
+| The average at 0.06, not safe | +50.8 ± 3.0 | +59.9 ± 5.4 | +49.4 ± 5.2 | +43.1 ± 4.9 |
+| **0.24 minus today's** | **+3.4 ± 2.2** | +1.0 ± 3.8 | +7.2 ± 3.9 | +2.0 ± 3.6 |
+| 0.06 minus today's | +13.7 ± 2.6 | +15.7 ± 4.6 | +15.4 ± 4.6 | +10.0 ± 4.4 |
+
+- **Nearly all of the gain is there with today's council already:** +16.8 ± 1.4 over B alone, the same in all three blocks.
+- **The price eats most of the new council's extra:** 10.3 ± 2.4 between 0.06 and 0.24. The 0.06 version can be milked, so it isn't a choice.
+- **The old rule bot B0 won 45.3 ± 3.0 at these same tables.** With 0.24 we are 5 behind it, with today's council 8. Those two gaps have no error by table here, since B0's rows by table weren't at hand.
+- **Choosing between the two bots now: this page gives no strong reason to wait for the new council on B.** It would probably add something against such people, perhaps 0 to 8.
+- **It doesn't say that 0.24 is safe on B.** That was worked out on a lab file, and on B only today's council was attacked.
+
+`on_b/results/`: the reader's own print and every table's rows. Tables 600 to 999 play later on 25 December (another test needs the whole machine first). They won't change this answer.
+
 **The question.** On our lab file the new council, "the average" (`agree=off`), wins more from single real people than today's safer council: 7.4 ± 2.3 bb/100 more with its safe price of 0.24, and 20.3 ± 2.7 more at 0.06, which isn't safe
 (`README.md`, "A second look"). Does that hold on B?
 

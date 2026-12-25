@@ -12394,6 +12394,14 @@ A judge for an agent that adapts to weaker players, written without knowing how 
 - `trap6` is also better than `fcpa6` against B alone: 0.524 ± 0.021 against 0.433 ± 0.024 a hand from five of them.
 - Nothing adopted. `runs/outside_bot/council_on_b/trap/README.md`, seeds 1,317,981 to 1,317,983.
 
+## The new council on the outside bot's file, against single real people: +3.4 ± 2.2, not shown (25 Dec 2026, $0)
+
+600 tables of 300 hands, seed 1,317,844, tuning people, planned before the first figure, nothing chosen or adopted. **`runs/council/folk/ON_B.md`**, bb/100:
+
+- **The average with its safe price (0.24) minus today's safer council, on B: +3.4 ± 2.2** (1.6 errors). On a lab file it was +7.4 ± 2.3 at the same tables.
+- B alone +20.3 ± 2.7, with today's council +37.1 ± 2.7, with the new one +40.5 ± 2.9. At the price of 0.06, which isn't safe, +50.8 ± 3.0. B0 won +45.3 ± 3.0 there.
+- Whether 0.24 is safe on B was not asked.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
