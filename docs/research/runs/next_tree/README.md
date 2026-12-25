@@ -1,5 +1,7 @@
 # The next tree: how does our next file learn to answer foreign bet sizes?
 
+READY FOR THE PR: the next tree
+
 **ANSWER: no. Neither form passes, and the full-size training isn't proposed.** (18:00 UTC, 25 December 2026. Read once at 17:59 UTC with all four machines, by the rule in `PLAN.md`. $0.)
 
 Each form minus today's tree (`mwi`, 40 minutes), at equal memory in training and equal training time. bb/100, ± one error over four pairs of trainings:
@@ -14,6 +16,8 @@ Each form minus today's tree (`mwi`, 40 minutes), at equal memory in training an
 **In one sentence:** a file that knows more sizes wins more from the opponent whose sizes we copied, but over all strong opponents it isn't ahead, and at the weak tables it is behind.
 
 **What this "no" doesn't say:** the bigger tree is still catching up. It was 0.83 ± 0.21 behind after 20 minutes and 0.40 ± 0.15 after 40. Full size trains far longer. See "What stays open".
+
+**The manager's decision (25 December 2026, read here at 18:04 UTC): no full-size training of the next tree, and the look with longer lab trainings isn't started now.**
 
 ## All figures
 
@@ -79,7 +83,7 @@ Both are my extrapolations from two points, not measurements. The first is more 
 **2. Is it the sizes or the card groups?** At equal memory `wide` had 42 card groups against 60. A full-size `wide` with all 200 groups wouldn't pay that price, but it needs a machine with 256 GB (`PLAN.md`).
 
 **The cheapest next look, $0, not started:** on free machines, today's tree with 42 card groups for 40 minutes (answers point 2), and today's tree and `wide` for 160 minutes each (two more doublings, answers most of point 1). About 8 hours a machine (estimated), at least two machines.
-**My advice:** don't buy the full-size training now. Do this look only if no better use for free machines is waiting.
+**My advice was:** don't buy the full-size training now, and do this look only if no better use for free machines is waiting. **The manager decided so** (above).
 
 ## Limits
 
@@ -92,7 +96,7 @@ Both are my extrapolations from two points, not measurements. The first is more 
 
 - **The agent `nearer:FIRST|SECOND`** and the reading `+nearest`, both off unless asked for by name. No named tree and no stored file changes.
 - **New trees need no code:** `trees.txt` holds them as text, and the full-size kit takes the same text.
-- **The whole engine's tests passed** on this branch at 17:18 UTC: 1,375 passed, 0 failed, 51 slow ones are for the nightly run. Since then main is merged in, and they run again.
+- **The whole engine's tests passed** on this branch at 17:18 UTC: 1,375 passed, 0 failed, 51 slow ones are for the nightly run. Since then main is merged in twice (#403 was the last). The pull request's own checks run them again.
 - No illegal move in any strong table of the four machines, and the card tables were the same everywhere.
 - Raw lines: `lines/1` to `lines/4`. Reading: `results/reading.txt`, each pair alone in `results/each-pair.txt`. Again with `read.py read OUT1 OUT2 OUT3 OUT4`.
 

@@ -1,5 +1,39 @@
 # Where does the outside bot's lead come from? ($0)
 
+## The answer at full size (25 December 2026, 14:30 UTC)
+
+**For a five-year-old:** the other robot wins because it says numbers that our robot has never learned; when it may only say numbers that ours knows, our robot wins.
+
+`big-tree`, our best full-size file, in the lab file's place. 8,000,000 deals a version and table, played on the rented machine as a step of the job `after-2` (`../exam/after2/results/page.txt`, all three pages word for word). bb/100, ± one error.
+
+**What held:**
+
+- **It is the sizes, even more than in the lab.** B is 1.23 ± 0.10 ahead. Its foreign sizes alone cost us **3.14 ± 0.12**, more than the whole lead. When five of B bet only our sizes, our file wins 1.95 ± 0.11 from them and B wins 0.20 ± 0.08. And B that may bet only our sizes loses 1.9 among five of ours. **So without its foreign sizes B would be behind us.**
+- **They aren't better bets.** B wins 3.01 ± 0.08 more with them against us, and only 0.20 ± 0.08 against players who know them.
+- **The places are the lab's, to the percent:** 73% before the flop (2.24 ± 0.08), 23% on the flop (0.71 ± 0.03), 4% later (0.12 ± 0.01).
+- **Borrowing after the flop opens a door for the attacker.** From `flop+river` fcpa6 wins 4.51 ± 0.65 more than from ours, from `pre+flop+river` 4.24 ± 0.72 more. Both are out by the rule.
+
+**What didn't:**
+
+| | In the lab | With `big-tree` |
+| --- | --- | --- |
+| B's lead by street: before the flop, flop, turn, river | 37%, 16%, 19%, 27% | **102%**, 3%, -15%, 11% |
+| `foreign` among strong files | +1.58 ± 0.12 | **+0.18 ± 0.06** |
+| `foreign` at the exam's weak tables | -0.23 ± 0.51 | **-2.14 ± 0.16** |
+| B itself at the exam's weak tables | -0.80 ± 0.57 | **-2.64 ± 0.18** |
+
+- **The river was the lab file's own weakness** (60 card groups, 40 minutes of training). With a full-size file all of B's lead falls before the flop, and on the turn ours is clearly the better one.
+- **`foreign` isn't the repair that the lab promised.** Among five of B it gains 1.19 ± 0.23. At the tables of R4 and the two strangers those sizes hardly ever come, so there it gains nothing. At weak tables it costs far more than it gains.
+
+**By the plan's own table ("What would settle what"):** the misreading cost is more than `big-tree`'s whole lag, so the next tree gets more sizes to answer. No borrowing version is ahead among strong files and not behind at the weak tables, so **the borrowing bot is closed.**
+
+**Two things to keep:**
+
+- **B's river play wins more from weak players than ours:** +0.85 ± 0.08 at the three kinds, better at each of them, and +1.80 ± 0.53 from the folk. In the lab it was +0.86 ± 0.27, on other cards against some of the same people. Among strong files B's river brings our file nothing (-0.04 ± 0.05 alone). The attacker wasn't tried on it. So it's no bot, but a place to look.
+- **First raises and re-raises apart were measured in the lab only.** The rented machine had the program from before that cut. That re-raises cost twice as much as opens is still the lab's word.
+
+**The question that is left:** why does `foreign` lose at the weak tables? **Answered the same day (`FOREIGN_AT_WEAK_TABLES.md`):** only knowing large opens (3.5 and 6 big blinds) costs there, 1.38 ± 0.09. Knowing the open to 2 brings 0.18 ± 0.03, and the re-raise of 1.25 pots costs nothing we can see. So those two can go into the next tree.
+
 ## The first answer, from the lab (25 December 2026, 11:13 UTC)
 
 **In one sentence:** about three quarters of the lead (74% ± 5%) is bet sizes that our file doesn't know; by the streets, 37% of it falls before the flop, 16% on the flop, 19% on the turn and 27% on the river.
@@ -32,7 +66,7 @@ These are two views of the same lead, so they aren't added to each other. B is *
 1. **It should know more of the sizes that others bet.** That matters more than more card groups or more rounds on one street, as far as this lab can see. What counts is that the file has learned to *answer* them, not that it bets them.
 2. **B's sizes that ours doesn't have:** before the flop, opens to 2, 3.5 and 6 big blinds (we open to 2.5) and re-raises of 0.75 and 1.25 pots; on the flop in pots of two, bets of half the pot and the pot (we have a third, three quarters and one and a half);
    in pots of three or more, a bet of the pot; and raises of the pot in pots of two (we have three quarters). On the turn and river its two bets, half and full pot, are ours too.
-3. **Which of these matter most isn't known yet.** A size met before the flop counts as foreign for the rest of the hand. So the split by sizes can't tell an open to 3.5 from a pot bet on the flop. A small extra test for that is below.
+3. **Those before the flop matter most** (73%), above all the re-raises. Then those on the flop (23%). See "Which foreign sizes?" below.
 4. **Adding exactly B's sizes would partly be training against B.** People bet other sizes again. So such a tree has to show its gain against the strangers and the weak tables too, not only against B.
 
 **What the lab can't say.** The lab file has 60 card groups and 40 minutes of training. `big-tree` has the same bets, but far better answers. The 2.8 from foreign sizes is already more than `big-tree`'s whole 1.3. So either `big-tree` answers them better,
@@ -40,14 +74,15 @@ or it would be ahead of B if B bet only our sizes. The column "of 1.3" is a gues
 
 ## The second answer, from the lab: could a borrowing file be a bot? (11:40 UTC)
 
-**In one sentence:** borrowing keeps most of B's lead among strong files, but no lab version is better everywhere, and the ones that borrow only after the flop open a door for the attacker. Raw reading: `where/results/reading-after.txt`.
+**In one sentence:** borrowing keeps most of B's lead among strong files, but no lab version is shown to be better everywhere; the most promising one asks B only after somebody bet a size that we don't know. Raw reading: `where/results/reading-after.txt`.
 
 Minus our file alone, bb/100. Two million fresh deals among strong files, 12,000 weak tables and 1,000 of the folk's.
 
 | We ask B | Among strong files | The exam's three weak kinds | The folk's open people | fcpa6 wins more than from ours |
 | --- | --- | --- | --- | --- |
 | Always (that is B) | +3.92 ± 0.20 | -0.80 ± 0.57 | -4.30 ± 2.38 | +0.97 |
-| But where somebody else limped | **+3.51 ± 0.19** | -0.93 ± 0.49 | +0.07 ± 1.93 | +1.02 ± 1.82 |
+| **After a size that we don't know (`foreign`)** | +1.58 ± 0.12 (+3.16 among five of B, 0 among five of ours) | -0.23 ± 0.51 | -1.51 ± 2.14 | +2.44 ± 1.68 |
+| Always, but where somebody else limped | **+3.51 ± 0.19** | -0.93 ± 0.49 | +0.07 ± 1.93 | +1.02 ± 1.82 |
 | After the flop | +2.32 ± 0.17 | +1.18 ± 0.49 | -4.15 ± 2.09 | **+4.88 ± 1.72** |
 | After the flop, in pots of two | +1.93 ± 0.16 | +0.61 ± 0.41 | -0.64 ± 1.65 | **+4.97 ± 1.70** |
 | After the flop, but where somebody else limped | +1.89 ± 0.16 | +0.60 ± 0.41 | -1.73 ± 1.66 | +3.28 ± 1.60 |
@@ -63,15 +98,58 @@ Minus our file alone, bb/100. Two million fresh deals among strong files, 12,000
 **The attacker.** By the rule nobody is out: a version had to lose more than both its parts by 2.5 errors each. **But two came close.** After the flop: 2.8 errors more than ours and 2.3 more than B. In pots of two: 2.9 and 2.3. The likely reason is the border:
 before the flop we play our hands, and after it B plays on as if it had come with its own. The version that leaves only the limped pots to us shows nothing of the kind. **At full size the attacker needs more deals, so that this gets a clear answer.**
 
-**What it means:** the version to beat for a borrowing bot is "B, but our own play where somebody limped". That is mostly B's file. In the lab it isn't better than ours at the exam's weak tables, where `big-tree` has its lead. So a borrowing file isn't an obvious way to have both. `big-tree` decides.
+**B only after a size that we don't know** (added at 11:40 UTC, after the first reading and before it was played, because the first answer pointed to it):
 
-**One more version, added at 11:40 UTC, after this reading and before it was played: `foreign`.** B answers only where somebody else has bet a size that our menu doesn't have. The first answer points to it: if misread sizes are the leak, this repairs it without training.
-It is played on the same fresh deals, weak tables and attacker as the others. The whole second half is played again with today's program, so the old figures must come out the same.
+- **It takes 77% of B's lead among five of B** (3.16 of 4.13), at 46% of our decisions. That is the first answer once more, on fresh deals.
+- **Nothing shows that it costs anything:** level at the weak kinds and the folk's tables, and the attacker's gain is 1.5 errors from ours and 1.0 from B.
+- **Where nobody bets such a size it is our file, move for move.** So it keeps what our file has at such tables, and it gains nothing there: B's lead among five of ours stays (3.71).
+- The errors at weak tables are still as large as the leads we look for: 0.5 at the kinds and 2.1 at the folk's.
 
-## Which foreign sizes? (added at 11:13 UTC, after the first reading, before this test was built)
+**What it means:** "B, but our own play where somebody limped" gains most, but it is mostly B's file, and in the lab it isn't better than ours at the exam's weak tables, where `big-tree` has its lead. `foreign` is the better idea to follow: our file stays, and B repairs the one leak
+that we found. It would be a stopgap until our own tree knows those sizes. **With `big-tree` everything has to be measured again:** the lab file's leak of 2.8 is more than `big-tree`'s whole 1.3.
 
-**Three places: before the flop, the flop, the turn and river.** Five players play B, but bet only our sizes at some of the three places and B's own at the others. All eight combinations are played (two of them we have). So the misreading cost of 2.94 splits
-into the three places, averaged over every order as above. The same cut for B's own seat among five of ours. The same 2,000,000 deals (seed 1,318,167). It explains a figure and chooses nothing. By `where/sizes.sh`, read once by `read.py places`.
+**The whole second half was played twice** (the second time with today's program, for the new version). Every figure of the first time came out the same.
+
+## Which foreign sizes? Mostly those before the flop (11:57 UTC)
+
+**In one sentence:** 73% of what foreign sizes cost us is lost to sizes bet before the flop, 23% to sizes on the flop, 4% later.
+
+| B's foreign sizes | What they cost us | Of it |
+| --- | --- | --- |
+| Before the flop | **2.03 ± 0.16** (2.11 among five of B, 1.95 among five of ours) | 73% |
+| On the flop | **0.65 ± 0.06** (0.74 and 0.57) | 23% |
+| On the turn and river | **0.10 ± 0.02** (0.09 and 0.12) | 4% |
+
+Alone and last are close to each other at each place, so the places hardly depend on one another. A size before the flop costs us in the whole hand, not only there: we come to the flop with the wrong hands in mind.
+
+**What B bets** (600,000 hands of six B, `where/results/bet-sizes-of-b.jsonl`):
+
+| Place | Its bets | Ours |
+| --- | --- | --- |
+| First raise before the flop | **to 2 big blinds 67%**, to 2.5 21%, the rest 12% | to 2.5, the small blind to 3 |
+| Second | **1.25 pots 89%**, 0.75 pots 11% | three times the raise |
+| Third | the pot 94% | 2.25 times |
+| First bet on the flop | half the pot 77%, the pot 23% | a third, three quarters, one and a half; half in pots of three or more |
+
+**Before the flop once more, the first raise and the later ones apart (12:06 UTC):**
+
+| B's foreign sizes before the flop | What they cost us | Of it |
+| --- | --- | --- |
+| The first raise | **0.73 ± 0.14** (0.71 among five of B, 0.75 among five of ours) | 35% |
+| Later raises | **1.37 ± 0.11** (1.47 and 1.28) | 65% |
+
+The re-raises cost twice as much as the opens, though B makes four times fewer of them.
+
+**So for the next tree:** a re-raise of about 1.25 pots first, then an open to 2 big blinds, then half the pot on the flop in pots of two. The turn and river can stay as they are.
+(Until 12:06 UTC this page named the open first. That was a guess from how often B bets each size, and this cut shows it was wrong.)
+
+**What was tried before, and what it warns of** (`../s1b/preflop/results/README.md`, 4 December, 10 card groups): a tree with opens to 2 and 5 beside 2.5 was 2.6 times as big. The attacker with many sizes won 69.3 ± 6.8 less from it.
+But after the same number of rounds it lost 7.3 ± 0.8 at the tables of weak bots, so it wasn't taken. A bigger tree needs its training. In the same test, solving the hand anew before the flop when a foreign size comes took 93.6 ± 6.1 from that attacker without any training.
+
+**How it was measured.** Five players play B, but bet only our sizes at some of the three places and B's own at the others. All eight combinations, on the 2,000,000 deals of the first half (seed 1,318,167), averaged over every order as below. The same cut for B's own seat
+among five of ours. By `where/sizes.sh`, read once by `read.py places`. It explains a figure and chooses nothing.
+
+The cut into first and later raises was added at 11:57 UTC, after the three places were read and before it was played. Same deals.
 
 ## The plan
 
