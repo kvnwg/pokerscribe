@@ -1,7 +1,6 @@
 {
  "final": "no",
  "forms": {
-  "V2": "credit=5&agree=off&bluffs=agree",
-  "V2P": "credit=5&agree=off&bluffs=agree&kinds=GTDRP"
+  "V2": "credit=5&agree=off&bluffs=agree"
  }
 }
