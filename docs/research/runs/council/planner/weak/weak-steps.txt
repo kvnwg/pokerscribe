@@ -14,3 +14,4 @@
 2026-12-25T17:14:06Z weak/fixed-learned-000.csv
 2026-12-25T17:17:57Z weak/fixed-gut-000.csv
 2026-12-25T17:17:57Z fixed ended
+2026-12-25T17:25:50Z weak/forms-folk-000.csv
