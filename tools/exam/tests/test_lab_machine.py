@@ -121,6 +121,22 @@ def test_a_plan_with_a_wrong_word_is_refused(lab):
         lab.price() and lab.load("steps.json")
 
 
+def test_a_step_waits_only_for_its_own_files(lab, tmp_path):
+    steps = lab.plan()["steps"]
+    steps[0]["files"], steps[1]["files"] = [], ["big-tree-small"]
+    for x in ("river.abs", "file.bps"):
+        (tmp_path / x).write_text(x)
+    lab.change(files=["big-tree-small", "b"], steps=steps, here={"files": {"big-tree-small": [str(tmp_path / "file.bps"), str(tmp_path)]}, "env": {}, "slower": 1})
+    lab.settings(lab.conf)
+    cfg = json.load(open(os.path.join(lab.conf, lab.P.CONFIG)))
+    assert [s["needs"] for s in cfg["steps"][:3]] == [[], ["big-tree-small"], ["big-tree-small", "b"]] and cfg["fetched"] == ["b"] and cfg["agents"]["b"] == "plcp:{b}"
+    assert all("b" not in s["needs"] for s in lab.small_config()["steps"])        # the outside bot stays away from a small run
+    steps[2]["files"] = ["r4"]
+    lab.change(steps=steps)
+    with pytest.raises(SystemExit, match="a step needs r4, and files doesn't name it"):
+        lab.plan()
+
+
 @pytest.mark.parametrize("seed", ["1316716", "1,316,801", "1_317_861"])
 def test_a_script_that_names_a_judging_or_sealed_seed_never_goes(lab, tmp_path, monkeypatch, seed):
     (tmp_path / "play.sh").write_text(f"play --seed {seed}\n")
@@ -182,6 +198,9 @@ def test_the_first_example_is_within_the_limits_and_waits_for_its_file(lab):
     p = lab.plan()
     if os.path.exists(os.path.join(J.ROOT, p["script"])):
         assert p["script"] in lab.load("steps.json")["repo"]["files"]
+        with open(os.path.join(J.ROOT, p["script"]), encoding="utf-8") as f:
+            text = f.read()
+        assert all(w == "read" or re.search(rf"^{w}\(\)", text, re.M) for s in p["steps"] for w in s["run"].split())       # the script still knows every step
         with pytest.raises(SystemExit, match="td-full has no sha256 yet"):      # the training isn't bought
             lab.settings(lab.conf)
     else:

@@ -15,8 +15,8 @@
 needs: files, or folders with all their small text files), ``files`` (names of files.json or of ../exam/after/prepare.py), ``its own files`` ({name: ``run``, ``file``, ``bytes``, ``sha256``, ``cards``}), ``env``,
 ``keep`` (patterns of paths in $OUT that are results, ``!`` before what never is), ``page`` (text files that ``result`` prints), ``steps`` and ``here``.
 A step: ``name``, ``about``, ``run`` (the script's arguments), ``expects`` (minutes: it starts only if they are left), ``limit`` (minutes: then it is ended), ``if it fails`` (goes on, or stops the job),
-and if it needs them ``each machine`` (true for a build), ``env``, ``script`` (another one).
-``here``: ``files`` ({name: [file, its card tables]}, small ones on this computer), ``env`` (small sizes, practice seeds), ``slower`` (how much longer a limit is here).
+and if it needs them ``each machine`` (true for a build), ``env``, ``script`` (another one), ``files`` (only these of the plan's: the outside bot's file, ``b``, is some minutes on its way, and no other step waits for it).
+``here``: ``files`` ({name: [file, its card tables]}, small ones on this computer; a file that isn't named is left out), ``env`` (small sizes, practice seeds), ``slower`` (how much longer a limit is here).
 
 A script finds OUT (one folder for all steps, where it writes), T (threads), the engine beside it as in the repo, cargo, and python3 with numpy. In ``env``: ``{names}/NAME.bps`` and
 ``{names}/NAME.cards``, and whatever else tools/exam/steps.py fills in. It must go on after a stop: what is there already is never played again.
@@ -46,7 +46,7 @@ from tools.cloud import settings as cloud  # noqa: E402
 S, MC = P.S, P.MC
 MOST_DOLLARS, MOST_HOURS, MACHINE = 5.0, 3.0, "c4a-highcpu-64"      # the owner's limits for a job of this kind
 PLAN = {"name", "about", "cap", "start", "disk", "script", "brings", "files", "its own files", "env", "keep", "page", "steps", "here"}
-STEP = {"name", "about", "run", "expects", "limit", "if it fails", "each machine", "env", "script"}
+STEP = {"name", "about", "run", "expects", "limit", "if it fails", "each machine", "env", "script", "files"}
 TEXT, SMALL = (".py", ".sh", ".txt", ".json", ".csv"), 1e6
 SHARED = "lab"              # the one folder, and its files are after-lab--... in the bucket
 JUDGING = P.S.R.RANGES["judging"]
@@ -59,6 +59,8 @@ def plan() -> dict:
     wrong = sorted(set(p) - PLAN) + sorted({k for s in p["steps"] for k in s} - STEP)
     if wrong:
         raise SystemExit(f"plan.json: {', '.join(wrong)} isn't known")
+    if strange := sorted({f for s in p["steps"] for f in s.get("files", ())} - set(p["files"])):
+        raise SystemExit(f"plan.json: a step needs {', '.join(strange)}, and files doesn't name it")
     if not all(s.get("if it fails") in ("goes on", "stops the job") for s in p["steps"]):
         raise SystemExit("plan.json: every step says if it fails: goes on, or stops the job")
     return p
@@ -99,11 +101,11 @@ def load(name: str, none=None) -> dict:
         own = {**json.load(f)["files"], **p.get("its own files", {})}
     if small_run:
         here = p["here"]
-        own = {n: {"run": "here", "file": f"{n}.bps", "bytes": 1, "sha256": "0" * 64, "cards": "k200"} for n in p["files"]}
+        own = {n: {"run": "here", "file": f"{n}.bps", "bytes": 1, "sha256": "0" * 64, "cards": "k200"} for n in here["files"]}
     steps = []
     for s in p["steps"]:
         words = shlex.split(s["run"])
-        steps.append({"name": s["name"], "about": s["about"], "on": "yes", "expects": s["expects"], "minutes": s["expects"], "limit": s["limit"] * here.get("slower", 1), "needs": p["files"],
+        steps.append({"name": s["name"], "about": s["about"], "on": "yes", "expects": s["expects"], "minutes": s["expects"], "limit": s["limit"] * here.get("slower", 1), "needs": [f for f in s.get("files", p["files"]) if not here or f in here["files"]],
                       "stops": s["if it fails"] == "stops the job", "each machine": bool(s.get("each machine")), "shares": SHARED, "only": p["keep"],
                       "runs": [{"to": f"said-{s['name']}.txt", "cmd": ["bash", "{repo}/" + s.get("script", p["script"]), *words],
                                 "env": {"OUT": "{out}", "T": "{threads}", **p.get("env", {}), **s.get("env", {}), **here.get("env", {})}}]})
@@ -243,7 +245,7 @@ def small_config() -> dict:
     cargo = shutil.which("cargo") or os.path.expanduser("~/.cargo/bin/cargo")
     cfg.update(engine={**cfg["engine"], "path": os.path.join(ROOT, "engine")}, trained={}, fetched=[], agents={}, files={}, cards={},
                cargo={"path": cargo, "env": {k: v for k, v in os.environ.items() if k in ("CARGO_HOME", "RUSTUP_HOME")}})
-    for n in plan()["files"]:
+    for n in here["files"]:
         file, cards = map(os.path.expanduser, here["files"][n])
         cfg["files"][n] = {"file": f"{n}.bps", "bytes": os.path.getsize(file), "sha256": MC.sha256_of(file), "cards": n, "read": MC.READ}
         cfg["cards"][n] = {"dir": os.path.abspath(cards), "files": {c: MC.sha256_of(os.path.join(cards, c)) for c in sorted(os.listdir(cards)) if c.endswith(".abs")}}
