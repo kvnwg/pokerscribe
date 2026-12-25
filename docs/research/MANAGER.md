@@ -2,7 +2,7 @@
 
 The manager session's working notes: who does what, the standing rules, and what is open. A
 new manager session starts here instead of from the old session's history. Keep it short:
-history belongs in `experiments.md`, not here. Updated 25 Dec 2026, 05:10 UTC.
+history belongs in `experiments.md`, not here. Updated 25 Dec 2026, 05:30 UTC.
 
 ## Standing rules (Kevin)
 
@@ -128,8 +128,9 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 ## Approved and waiting
 
 **The speed test on 64 cores (cap $1.50), then the bigger tree's full-size training (cap $6.15), then its exam (cap $4): the owner's yes of 25 Dec, 03:29 UTC, "Start all three".** Each only if the one before passes. If the file comes out 0.6 or more behind R4, the owner sees that before any exam. Nothing beyond these caps.
-**The speed test has passed** ($0.54, `runs/many_cores/RESULTS.md`): 225,000 rounds a second where 150,000 are needed, no update missing. The training waits only for the last free check of
-the new way of sharing: the short trainings lose 0.19 ± 0.06 to today's way, and a longer one must show that this fades (`claude/many-cores-1`, rule fixed beforehand).
+**The speed test has passed** ($0.54, `runs/many_cores/RESULTS.md`): 225,000 rounds a second where 150,000 are needed, no update missing. The last free check of the new way of
+sharing has said yes too, narrowly: 0.10 ± 0.06 is left in a longer run (the line was 0.12), so at worst about 0.1 stays. **The training runs since 05:25 UTC** (`hands-file-2`, from commit `d5c49f3a`), about 3.3 hours. The exam's kit is on main (#388) and follows
+as soon as the training's machine and disk are gone.
 
 **Asked and open:** whether the outside bot's file with the safer council becomes our bot (24 Dec, 22:07 UTC; the manager's advice since 25 Dec: wait for the second reading of `trap6`).
 
