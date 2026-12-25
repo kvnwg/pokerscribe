@@ -1,7 +1,7 @@
 # The trainer on many cores ($0, 25 December 2026)
 
 **The full-size training ran at a quarter of its planned speed on 64 cores and stopped itself. The trainer has a new way for its threads to share the busiest rows. On 4 cores it cuts the waits to a
-fifteenth, loses no update, changes nothing on one thread and costs 4% of the speed. Its threads play from slightly old numbers: that costs strength in very short runs and at most 0.02 bb/100 (estimated) in the full-size one. Whether it is fast on 64 cores is not known: 4 cores can't show it.** The speed test on the real machine is ready (`PLAN.md`, `LAUNCH.md`, cap $1.50).
+fifteenth, loses no update, changes nothing on one thread and costs 4% of the speed. Its threads play from slightly old numbers: that costs strength in very short runs, and in the full-size one at most 0.02 bb/100 (estimated), or about 0.1 if the loss stops fading, which the last check can't rule out. Whether it is fast on 64 cores is not known: 4 cores can't show it.** The speed test on the real machine is ready (`PLAN.md`, `LAUNCH.md`, cap $1.50).
 
 ## What happened
 
@@ -51,13 +51,23 @@ memory. The machine is shared: the same leg varies by up to a third on one threa
 `strength.sh`: two trainings each way of 5 million rounds, on 4 threads, today's tree with 20 card groups. The new way merges every 1,024 rounds there, so its numbers are as old as on 64 threads that merge every 64. **But the run is 220 times shorter than the
 full-size one, so an old number costs far more in it (the next part).** It is a hard test, not a copy of the real run.
 
+**By the rule written before the runs, the new way costs strength at this length: 0.19 ± 0.06 bb/100, 3.3 errors.** The matches against the stranger alone couldn't see it.
+
 | Over the same stranger, bb/100 | First training | Second | Mean |
 | --- | --- | --- | --- |
 | Today's way | +0.92 ± 0.18 | +1.01 ± 0.18 | +0.96 ± 0.13 |
 | The new way | +0.92 ± 0.18 | +0.65 ± 0.18 | +0.78 ± 0.13 |
-| New minus today | | | **-0.18 ± 0.18: no loss seen**, and one of 0.5 would have been |
+| New minus today | | | -0.18 ± 0.18 |
 
-Still running: the four matches of the two ways against each other, which see smaller differences.
+| The new way against today's, bb/100 (AIVAT) | |
+| --- | --- |
+| First against first | -0.26 ± 0.11 |
+| Second against second | -0.21 ± 0.11 |
+| First against second | -0.27 ± 0.11 |
+| Second against first | -0.03 ± 0.11 |
+| **All four** | **-0.19 ± 0.06** |
+
+The errors count the luck of the deals, not how two trainings of one kind differ, and there are only two of each. The size is what the next part expects at 1,221 changes.
 
 The two sets of card tables, about 2 minutes each on 4 cores (the same settings give the same tables). Checksums: river `e04a24ac1213e8b3`, turn `481a3ad62fd807bb`, flop `52128d45eb23640c`; the stranger's `237f270643efee18`, `d62c23781e7b872a`, `6472f35134f55a64`.
 
@@ -89,14 +99,30 @@ further from perfect play a run ends than today's way, the average of 4 to 8 see
 
 **In poker too** (`lag.sh`, `lag.py`): 64 threads that take turns on 4 cores, so the lag is the real machine's, for 5 million rounds as above. Each file against the same stranger:
 
-| Merging every | Changes in the run | Over the stranger | Loses to today's way | The same loss in the full-size run |
-| --- | --- | --- | --- | --- |
-| 1,024 rounds | 76 | -0.42 ± 0.19 | **1.38 ± 0.23** | 0.0004 to 0.023 |
-| 256 | 305 | +0.33 ± 0.19 | **0.63 ± 0.23** | 0.0007 to 0.021 |
-| 64 | 1,221 | +0.77 ± 0.18 | 0.19 ± 0.23 | 0.0009 to 0.013 |
+Done twice, with two strangers and other trainings of today's way, the second half by the manager on another machine. So there are two trainings for each lag:
 
-So the loss is real in a short run and fades as the changes grow, here too. The last column (estimated) lets it fall from there as 1 / changes, as the toy game does, or only as 1 / their root, which is slower than anything measured on the toy game and about what the first two points here show.
-**Either way the full-size run loses at most about 0.02 bb/100**, ten times less than any test here can see. One training a lag; two trainings of one kind differ by up to 0.3.
+| Merging every | Changes in the run | Loses to today's way | The second half | Mean, ± 0.17 | The same loss in the full-size run |
+| --- | --- | --- | --- | --- | --- |
+| 1,024 rounds | 76 | 1.38 ± 0.23 | 1.51 ± 0.26 | **1.44** | 0.0004 to 0.024 |
+| 256 | 305 | 0.63 ± 0.23 | 0.50 ± 0.26 | **0.57** | 0.0006 to 0.019 |
+| 64 | 1,221 | 0.19 ± 0.23 | 0.16 ± 0.26 | 0.18 | 0.0008 to 0.012 |
+
+So the loss is real in a short run and fades as the changes grow, here too: four times as many leave about a third of it. The last column (estimated) lets it fall from there as 1 / changes, as the toy game nearly does, or only as 1 / their root, which is slower than anything measured here.
+**If it keeps falling, the full-size run loses at most about 0.02 bb/100**, too little for any test here to see. The weak point: this goes 223 times past the most changes measured, and a small part of the loss that never fades would look the same up to here.
+
+**Does the loss fade? By the rule fixed beforehand yes, but narrowly: 0.10 ± 0.06 is left with 19,531 changes.** The same trainings on 4 threads, merging every 64 rounds as the real run does, in four matches against today's way (added after the matches above were read). The rule: a loss that fades is 0.05 or
+less there, one that doesn't stays at 0.19, and the line between them is 0.12.
+
+| Merging every 64 rounds against today's way, bb/100 (AIVAT) | |
+| --- | --- |
+| First against first | -0.13 ± 0.11 |
+| Second against second | -0.06 ± 0.11 |
+| First against second | -0.16 ± 0.11 |
+| Second against first | -0.05 ± 0.11 |
+| **All four** | **-0.10 ± 0.06** |
+
+This doesn't settle it: it is 1.8 errors from no loss at all, and 1.6 errors from a loss that hasn't faded. Both sets of matches were played against the same two trainings of today's way, so a lucky pair of those would show as a loss in both. **What is at stake is about 0.1 bb/100**: if none of
+these 0.10 faded any more, that is what the full-size run would lose, in place of 0.02 at most.
 
 **Merging more often is cheap on 4 cores** (the full-size game, legs of 7 seconds, two each and noisy): every 64 rounds 8,300 rounds a second, every 16 7,850, every 8 8,300, every 4 7,400; the waits rise from 0.02 a round to 0.04, 0.06 and 0.09, today's way has
 0.30. On 64 cores each busy row would be merged 2,400 times a second at 64 rounds, 9,700 at 16, 19,400 at 8, and at an estimated 5 to 8 millionths of a second each it would be locked 2%, 6% and 12% of the time. **So 16 and probably 8 should fit, and the speed test times both**:
