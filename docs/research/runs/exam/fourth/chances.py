@@ -19,10 +19,10 @@ dry = importlib.util.module_from_spec(_spec)      # type: ignore[arg-type]
 _spec.loader.exec_module(dry)                     # type: ignore[union-attr]
 MC, R = dry.MC, dry.R
 
-# bb/100 between the two councils in one session of 300 hands, on the same cards (PLAN.md, "The pilot").
-APART = {"strong": 10, "turned": 12, "formula": 48, "amateur": 45, "learned": 35}
+# bb/100 between the two councils in one session of 300 hands, on the same cards: the weak kinds from the pilot, the strong files from the real exams (PLAN.md, "The pilot").
+APART = {"strong": 7, "turned": 9, "formula": 48, "amateur": 44, "learned": 34}
 # The same between the new council and the plain file.
-ON_TOP = {"strong": 10, "turned": 12, "formula": 44, "amateur": 45, "learned": 35}
+ON_TOP = {"strong": 7, "turned": 9, "formula": 44, "amateur": 50, "learned": 43}
 # What today's council wins more than the plain file, and the plain file more than R+ with its error in both tests together: the third exam (exam/next/RESULTS.md).
 TODAY = {"strong": 0.05, "turned": 0.0, "formula": 13.7, "amateur": 14.0, "learned": 10.7}
 FILE = {"strong": (1.4, 0.21), "turned": (-1.3, 0.2), "formula": (3.7, 0.24), "amateur": (5.9, 0.29), "learned": (-0.1, 0.27)}
@@ -89,13 +89,13 @@ def chances(lead: Union[float, dict], strong: float, repeats: int, rng: random.R
     return Counter({k: v / repeats for k, v in said.items()})
 
 
-LEADS, LOSSES = (2, 3, 4, 5, 7), (0.0, 0.25, 0.5)
+LEADS, LOSSES = (2, 2.4, 3, 4, 5, 7), (0.0, 0.25, 0.5)
 
 
 def main() -> None:
     repeats, rng, n = int(sys.argv[1]) if len(sys.argv) > 1 else 2000, random.Random(1), sizes()
-    print("| Part, in this order | Minutes | At the lab's speed |\n| --- | --- | --- |")
-    usual, slow = minutes(n), minutes(n, 1.6)
+    print("| Part, in this order | Minutes | If the councils think 1.3 times as long |\n| --- | --- | --- |")
+    usual, slow = minutes(n), minutes(n, 1.3)
     for k in usual:
         print(f"| {k} | {usual[k]:.0f} | {slow[k]:.0f} |")
     print(f"| **The whole run** | **{sum(usual.values()):.0f}, ${sum(usual.values()) / 60 * PRICE:.2f}** | **{sum(slow.values()):.0f}, ${sum(slow.values()) / 60 * PRICE:.2f}** |\n")
@@ -103,7 +103,13 @@ def main() -> None:
     print(f"The error of the new council minus today's at the weak tables, each test: {error:.2f}. Sessions a kind for 0.22: {n['weak'] * (error / 0.22) ** 2:,.0f}\n")
     print("| True lead at each weak kind | " + " | ".join(map(str, LEADS)) + " |\n| --- |" + " --- |" * len(LEADS))
     got = [chances(x, 0.0, repeats, rng) for x in LEADS]
-    print("| A clear win at the weak tables | " + " | ".join(f"{c['wins']:.2f}" for c in got) + " |\n| **Adopted** | " + " | ".join(f"**{c['adopt']:.2f}**" for c in got) + " |\n")
+    print("| A clear win at the weak tables | " + " | ".join(f"{c['wins']:.2f}" for c in got) + " |\n| **Adopted** | " + " | ".join(f"**{c['adopt']:.2f}**" for c in got) + " |")
+    was = {k: (APART[k], ON_TOP[k]) for k in ("strong", "turned")}
+    for k in was:
+        APART[k], ON_TOP[k] = 1.4 * APART[k], 1.4 * ON_TOP[k]
+    print("| Adopted, if the two lie 1.4 times as far apart among strong files | " + " | ".join(f"{chances(x, 0.0, repeats, rng)['adopt']:.2f}" for x in LEADS) + " |\n")
+    for k, (a, b) in was.items():
+        APART[k], ON_TOP[k] = a, b
     print("| True loss among strong files, with a lead of 5 at the weak tables | " + " | ".join(map(str, LOSSES)) + " |\n| --- |" + " --- |" * len(LOSSES))
     print("| **Not adopted** | " + " | ".join(f"**{1 - chances(5, -x, repeats, rng)['adopt']:.2f}**" for x in LOSSES) + " |\n")
     print("| The same mean lead of 4, by kind (formula, amateur, learned) | Adopted | What stops it |\n| --- | --- | --- |")

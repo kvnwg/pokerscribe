@@ -45,7 +45,7 @@ The configs of the finished exams stay the same to the last byte.
 
 ## Three points for the manager
 
-**M1. One rule doesn't fit two councils: "full size".** A question counts as measured in full when its error is 0.22 or less in each test. At the weak tables two councils would need about 10,000 sessions a kind for that, almost 3 hours of the machine. So
+**M1. One rule doesn't fit two councils: "full size".** A question counts as measured in full when its error is 0.22 or less in each test. At the weak tables two councils would need about 12,400 sessions a kind for that, more than 3 hours of the machine for these tables alone. So
 with less, "no clear win" can't become "don't adopt" by itself; the reader says "not yet".
 **My proposal, the stricter reading:** the sizes on this page are the full size of this exam. Once all of it is played, **every answer but "adopt" is a no.** V0 stays, nobody plays more cards, and nobody tries again on other seeds. `prepare.py result`
 says so. The reader's own words stay as they are, and nothing can pass that wouldn't pass before.
@@ -90,40 +90,74 @@ They come last, from the session that builds V1, on one page, `settings.json` in
 | `own tests` | Where the council's own tests are, and what they said |
 | `owner on memory` | The owner's words on point 2 above |
 
-**While one field is empty, the kit makes no config and says which one it is.** It also refuses words that the engine on main doesn't know. Until V1 is there, a stand-in plays: the average without extra bluffs, `agree=off&bluffs=off` with `pays=0.15`.
+**While one field is empty, the kit makes no config and says which one it is.** It takes only the words that an agent's name may hold (`agree`, `bluffs`, `folds`, `calls`, `weak`, and a fifth or sixth letter in `kinds`), and refuses them while this checkout's engine doesn't know them: V1's code comes to main first. Until V1 is there, a stand-in plays: the average without extra bluffs, `agree=off&bluffs=off` with `pays=0.15`.
+
+## The pilot
+
+$0, on this container, 25 December 2026, 10:48 to 11:03 UTC, before any size on this page was fixed. V1's stand-in, V0 and the plain file on a small stand-in for `big-tree` (tree `six-mwi`, ten card groups), a tuning seed that was used before (1,316,655).
+
+| Table | Sessions | V1 minus V0, bb/100 | Spread of one session | V1 minus the file: spread | V0 minus the file: spread | The same in the second exam, full-size files |
+| --- | --- | --- | --- | --- | --- | --- |
+| `formula` | 40 | +11.1 ± 7.6 | 48 | 44 | 24 | 21 |
+| `amateur` | 40 | +20.7 ± 7.0 | 44 | 50 | 26 | 27 |
+| `learned` | 40 | +5.9 ± 5.4 | 34 | 43 | 28 | 22 |
+| Five of a strong file | 24 | +0.3 ± 1.0 | 5 | 4 | 5 | 4 to 10 |
+| Five of the plain file itself | 24 | 0 (they made the same moves) | 0 | 0 | 0 | |
+| One strong file among five | 8 | 0.0 ± 0.1 | under 1 | under 1 | under 1 | 6 to 12 |
+
+- **What it is for: the spreads and the time.** The leads are too noisy to say anything, and the file is a small one.
+- **At the weak tables the small file is a fair stand-in:** today's council lies as far from its file there as on the full-size files.
+- **Among strong files, in both seatings, these few sessions are too few for a good spread:** the council rarely leaves its file there, and then it counts. On the real file V0 lies about 5 from it in a session (the third exam: ± 0.06 after 7,200 sessions). I take 7 for two councils that leave it each in its own places, and 9 for the other seating, where the second exam had 6 to 12 against the file. One row below shows what happens if both are 1.4 times as large.
+- **V1 thinks as long as V0** (0.96 to 1.04 of its core seconds). A council thought 5.1, 5.6 and 27 core seconds a session here among strong files, at the weak tables and in the other seating; the plan below reckons with the third exam's 4.6, 5.2 and 26.7. Nobody made an illegal move.
 
 ## Sizes, time and price
 
-**These are first sizes, from the third exam's figures. A pilot on this container measures how far V1 and V0 lie apart in a session, and how long V1 thinks. Its figures replace these the same hour.**
-
 | Sessions of 300 hands, each test, each table | `big-tree` and R+ | V1, V0, `big-tree` and R+ |
 | --- | --- | --- |
-| Strong files (4 tables) | 15,000 | 600 to 900 |
-| Weak tables (3) | 18,000 | 1,200 to 1,500 |
-| The other seating (4 tables) | 15,000 | 300 |
+| Strong files (4 tables) | 15,000 | 600 |
+| Weak tables (3) | 18,000 | 1,800 |
+| The other seating (4 tables) | 15,000 | 450 |
 
-`c4a-highcpu-64`, Spot, $1.53 an hour. The first five rows are the third exam's, which took 82 minutes in all where its plan said 86.
+`c4a-highcpu-64`, Spot, $1.53 an hour. The first rows are the third exam's, which took 82 minutes in all where its plan said 86.
 
-| Part, in this order | Minutes |
-| --- | --- |
-| Start, build, the known reading, the files | 15 |
-| The plain file's tables, and the exam's checks on itself | 9 |
-| The attackers | 5 |
-| BR6 against R+, `likeliest` and `cut` | 26 |
-| The two councils' tables | 64 to 75 |
-| **The whole run** | **about 120 to 130, $3.05 to $3.30** |
+| Part, in this order | Minutes | If the councils think 1.3 times as long |
+| --- | --- | --- |
+| Start, build, the known reading, the files (the outside bot's 28 GB too) | 15 | 15 |
+| The plain file's tables, and the exam's checks on itself | 9 | 9 |
+| The attackers | 5 | 5 |
+| BR6 against R+, `likeliest` and `cut` | 26 | 26 |
+| The two councils' tables | 91 | 118 |
+| **The whole run** | **146, $3.72** | **173, $4.41** |
+
+**The cap: $4.50**, about 176 minutes, so the run ends under it in both columns. The error at the weak tables is about 0.58 in each test. The council's own page asks for 0.75 or less.
 
 ## The chances
 
-**First figures**, for 1,200 sessions a weak kind, if V1 and V0 lie 35 to 45 bb/100 apart in one session at the weak kinds, 7 among strong files and 9 in the other seating. The pilot's figures replace these.
+By simulation with the exam's own reader and V1's real row (`chances.py`), with the pilot's spreads.
 
-| True lead of V1 over V0 at the weak tables, the same at each kind | 2 | 3 | 4 | 5 | 7 |
-| --- | --- | --- | --- | --- | --- |
-| Adopted | 0.50 | 0.90 | 0.94 | 0.94 | 0.94 |
+| True lead at each weak kind | 2 | 2.4 | 3 | 4 | 5 | 7 |
+| --- | --- | --- | --- | --- | --- | --- |
+| A clear win at the weak tables | 0.70 | 0.90 | 1.00 | 1.00 | 1.00 | 1.00 |
+| **Adopted** | **0.68** | **0.88** | **0.97** | **0.97** | **0.97** | **0.97** |
+| Adopted, if the two lie 1.4 times as far apart among strong files | 0.60 | 0.77 | 0.84 | 0.84 | 0.85 | 0.83 |
 
-| True loss of V1 to V0 among strong files, with a lead of 5 at the weak tables | 0 | 0.25 | 0.5 |
+| True loss among strong files, with a lead of 5 at the weak tables | 0 | 0.25 | 0.5 |
 | --- | --- | --- | --- |
-| Not adopted | 0.06 | 0.38 | 0.87 |
+| **Not adopted** | **0.02** | **0.21** | **0.88** |
+
+- **Nobody knows V1's true lead at these three kinds yet.** The council's lab saw +3.7 ± 5.3 without the related kind of model, and its page also reckons with 2.4 (`../../council/next_version/EXAM_KINDS.md`, on its branch today). Its rented job measures it on the real file before this exam is bought.
+- **Why 1,800 and 450 sessions:** 1,200 a weak kind and 300 in the other seating would cost $0.70 less, but a true lead of 2.4 would then be adopted with a chance of about 0.6, or 0.47 if the spreads are the larger ones.
+- **What can still stop a good version is the other seating,** if the spreads are the larger ones: its limit is 0.75 with the error in it. More sessions there are the dearest of all, because five councils think at that table.
+
+**M3 in figures:** the same mean lead of 4, but one kind behind V0.
+
+| The same mean lead of 4, by kind (formula, amateur, learned) | Adopted | What stops it |
+| --- | --- | --- |
+| +4, +4, +4 | 0.98 | wide-t 0.01 |
+| +8, +0, +4 | 0.77 | weak 0.22, wide-t 0.01 |
+| +9, -1, +4 | 0.26 | weak 0.74, wide-t 0.02, turned 0.01 |
+| +10, -2, +4 | 0.02 | weak 0.98, wide-t 0.02 |
+| +11, -3, +4 | 0.00 | weak 1.00, wide-t 0.02 |
 
 ## What the answer means, fixed now
 
@@ -139,11 +173,12 @@ No second try on other seeds. A win over V0 at the weak tables is a win over wea
 
 ## B0's part
 
-After the exam, B0 plays the first 1,000 sessions of the same weak tables on a free container (`tools/exam/b0.py`), $0, about 20 minutes. The page sets it beside V1. The command will be in `LAUNCH.md`. That it works with two councils is checked in the small whole run.
+After the exam, B0 plays the first 1,000 sessions of the same weak tables on a free container (`tools/exam/b0.py`), $0, about 20 minutes. The page sets it beside V1. The command is in `LAUNCH.md`, step 9. That it works with two councils is checked in the small whole run.
 
 ## Seeds
 
 - **Judging seeds, never used: 1,316,722 (test 1), 1,316,723 (test 2), 1,316,724 (attackers and BR6).** Nobody touches them before the exam.
+- **The second exam's kit could still ask for the same three seeds** (its version `fifth`, `../outside/LAUNCH.md`). It was never used, and after this exam it must not be.
 - **The pilot and the small whole run: tuning seeds that were used before**, 1,316,654 to 1,316,657. The figures from them say nothing about any full-size file.
 - The folk's sealed people (1,317,861 to 1,317,880) and the held-out tables stay shut.
 
@@ -167,7 +202,7 @@ A second switch, off by default, only once everything above is done. The rule fo
 | The attackers meet V1 with empty notes | **Unknown to this exam** | The strikes and the best trick on the real file, before it |
 | Two councils play few sessions | Nothing to play. A true lead under about 2 is seen less often than not | The table above. A miss keeps V0, so it costs a version and no strength |
 | It passes the weak tables with a true loss of up to about 1 at one kind | That much at that kind | The limit of 2 with the error in it |
-| It passes among strong files with a true loss of up to about 0.5 | That much | The limit of 0.75 with the error in it |
+| It passes among strong files with a true loss of up to about 0.4 | That much | The limit of 0.75 with the error in it |
 | The outside bot answers through our own reader | None: the same bot to the last digit | `../outside/PLAN.md` |
 
 **Coverage.** Four strong files with other menus or other cards, weak players of three kinds, two attackers with bets off the menu. No real people, and no attacker who knows the council: both are tested before this exam.
@@ -176,6 +211,6 @@ A second switch, off by default, only once everything above is done. The rule fo
 
 | What | Hoped for | Now |
 | --- | --- | --- |
-| This page | 11:00 UTC | |
-| Config, reader and tests | 12:30 UTC | |
-| The small whole run passed | 13:30 UTC | |
+| This page | 11:00 UTC | 10:43, the pilot's sizes 11:05 |
+| Config, reader and tests | 12:30 UTC | 10:55 |
+| The small whole run passed | 13:30 UTC | About 13:40: one of its files trains until 12:10, then it plays about 80 minutes |

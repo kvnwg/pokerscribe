@@ -34,6 +34,8 @@ def write(kit, **change):
 def kit(monkeypatch, tmp_path):
     m = load("prepare")
     monkeypatch.setattr(MC, "NEW_COUNCIL", str(tmp_path / "settings.json"))
+    monkeypatch.setattr(MC, "ENGINE_WORDS", str(tmp_path / "agent.rs"))
+    (tmp_path / "agent.rs").write_text('/// Words.\nconst WEIGHED: [&str; 5] = ["agree", "bluffs", "folds", "calls", "weak"];\n')
     write(m)
     (tmp_path / "cloud-s1b-bp2-a0.env").write_text("PROJECT=p\nBUCKET=secret-bucket\nSERVICE_ACCOUNT=s\nRUN_NAME=old\n")
     return m
@@ -96,9 +98,22 @@ def test_no_config_while_something_is_missing_or_wrong(change, words):
 
 
 def test_the_page_may_name_what_the_next_council_can_be():
-    for more in ("&agree=off&bluffs=off&folds=off", "&agree=off&margin=2", "&agree=off&rich=0.24", "&agree=off&deals=28", "&agree=off&weak=0.5"):
+    for more in ("&agree=off&bluffs=off&folds=off", "&agree=off&calls=off", "&agree=off&bluffs=off&weak=0.5", "&bluffs=off"):
         assert MC.new_council_settings({**WORDS, "options": STAND_IN.partition("&agree")[0] + more})
+    for more in ("&margin=2", "&pool=on", "&within=0.5", "&deals=28", "&pull=1:2:3"):       # words of the measuring programs, which no agent's name may hold
+        with pytest.raises(SystemExit, match="isn't allowed here"):
+            MC.new_council_settings({**WORDS, "options": STAND_IN + more})
     assert MC.new_council_settings({**WORDS, "options": STAND_IN.replace("kinds=GTDR", "kinds=GTDRW"), "fakes weakness": "-0.4 ± 0.9"})
+
+
+def test_no_config_for_words_that_this_engine_doesnt_know(kit, tmp_path):
+    assert kit.config() and MC.engine_words() == ["agree", "bluffs", "folds", "calls", "weak"]
+    (tmp_path / "agent.rs").write_text('const WEIGHED: [&str; 1] = ["agree"];\n')
+    with pytest.raises(SystemExit, match="doesn't know bluffs in an agent's name"):
+        kit.config()
+    (tmp_path / "agent.rs").write_text("// an engine from before them\n")
+    with pytest.raises(SystemExit, match="doesn't know agree, bluffs in an agent's name"):
+        kit.config()
 
 
 def test_the_repositorys_own_page_says_no_or_is_whole():
@@ -132,7 +147,7 @@ def exam(gains, *, plain=0.0, se=0.35, attack=0.0, sessions=None, drop=(), **mor
     cfg["agents"]["today"] = MC.council_on("blueprint:{new}&map=1", "kinds=GTDR&notes=on")
     cfg["agents"][NEW] = MC.council_on("blueprint:{new}&map=1", "kinds=GTDR&notes=on&agree=off")
     cfg["rows"]["new"] = {**cfg["rows"]["new"], "group": "file", "best": "rplus", "measures": True, "attack": MC.MEASURES, "br6": MC.MEASURES}
-    cfg["rows"][NEW] = {"agent": NEW, "group": "council", "attack": True, "br6": MC.NOT_A_FILE, "through": "new", "sessions": sessions or {"strong": 600, "weak": 1200, "turned": 300}}
+    cfg["rows"][NEW] = {"agent": NEW, "group": "council", "attack": True, "br6": MC.NOT_A_FILE, "through": "new", "sessions": sessions or dict(MC.TWO_COUNCILS)}
     cfg["keep"] = ["council"]
     cfg["pool"] = ["rplus", "cousin", "stranger", "outsider"]
     J.check_config(cfg)

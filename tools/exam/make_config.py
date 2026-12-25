@@ -403,14 +403,21 @@ OWN_RULE = "its own rule"       # what the outside bot does where its file has n
 # --- two councils on one file (docs/research/runs/exam/fourth/PLAN.md) ---
 
 NEW = "new-council"
-# What a new council may say besides today's words: who decides (``agree``, ``margin``, ``pool``, ``within``, ``between``), what it leaves out (``bluffs``, ``folds``, ``calls``,
-# ``weak``), what the credit buys (``rich``), hands played out (``deals``), a fifth and sixth kind of model and how much the fifth one's voice counts. No clock, no
-# frozen notes and no models fitted to a player: those can't be tested against somebody who fakes weakness (exam/next/AFTER.md, "The review").
-NEW_COUNCIL_MORE = {"kinds": "GTDR[A-Z]{0,2}", "agree": "on|off", "pool": "on|off", "margin": r"\d+(\.\d+)?", "within": r"\d+(\.\d+)?", "between": r"\d+(\.\d+)?",
-                    "bluffs": "on|off", "folds": "on|off", "calls": "on|off", "weak": r"0\.\d+", "rich": r"\d+(\.\d+)?", "deals": r"[1-9]\d*", "voice": r"0\.\d+|1"}
+# What a new council may say besides today's words: a fifth and sixth kind of model, who decides (``agree``) and what it leaves out (``bluffs``, ``folds``, ``calls``, ``weak``). They are
+# the words that the engine takes in an agent's name (``WEIGHED`` in ENGINE_WORDS). No clock, no frozen notes and no models fitted to a player: those can't be tested against
+# somebody who fakes weakness (exam/next/AFTER.md, "The review").
+NEW_COUNCIL_MORE = {"kinds": "GTDR[A-Z]{0,2}", "agree": "on|off", "bluffs": "on|off", "folds": "on|off", "calls": "on|off", "weak": r"0\.\d+"}
+ENGINE_WORDS = os.path.join(J.ROOT, "engine", "crates", "council", "src", "agent.rs")
 FAKER_LIMIT = 5.0       # the council's own bar: the upper bound of the best trick over a session (council/next_version/PLAN.md, "Step 1")
 # Sessions a table and test (exam/fourth/PLAN.md, "Sizes, time and price").
-TWO_COUNCILS = {"strong": 600, "weak": 1200, "turned": 300}
+TWO_COUNCILS = {"strong": 600, "weak": 1800, "turned": 450}
+
+
+def engine_words() -> List[str]:
+    """The new words that this checkout's engine takes in an agent's name. An engine from before them has no such list."""
+    with open(ENGINE_WORDS, encoding="utf-8") as f:
+        got = re.search(r"const WEIGHED: \[&str; \d+\] = \[([^\]]*)\]", f.read())
+    return re.findall(r'"([a-z]+)"', got[1]) if got else []
 
 
 def new_council_settings(x: Optional[dict] = None) -> dict:
@@ -418,6 +425,7 @@ def new_council_settings(x: Optional[dict] = None) -> dict:
     file's, frozen in the commit ``frozen in``. ``council's code``: the mark of the engine's code that was seen to play both councils' very hands. ``label``, ``strikes`` (what
     the two attackers win a hand from five open councils, and what an open hand costs), ``fakes weakness`` and ``how`` (the best trick over a session), ``own tests``: in
     its makers' words, from before the exam. ``owner on memory``: the owner on that the attackers here meet it with empty notes. A blank is refused."""
+    real = x is None
     if x is None:
         with open(NEW_COUNCIL, encoding="utf-8") as f:
             x = json.load(f)
@@ -438,6 +446,8 @@ def new_council_settings(x: Optional[dict] = None) -> dict:
     missing = [k for k in (*COUNCIL_OPTIONS, "pays", "credit") if k not in options]
     need(not missing, f"options: {', '.join(missing)} not named")
     need(x["options"] != todays_council()["options"], "options: that is today's council itself")
+    unknown = [k for k in options if k in NEW_COUNCIL_MORE and k != "kinds" and k not in engine_words()]
+    need(not real or not unknown, f"options: the engine in this checkout doesn't know {', '.join(unknown)} in an agent's name. Its code comes to main first")
     need(re.fullmatch(r"[0-9a-f]{7,40}", x["frozen in"]) is not None, "frozen in is the commit that froze the settings")
     need(re.fullmatch(r"[0-9a-f]{16}", x["council's code"]) is not None, "council's code is the mark that prepare.py code prints")
     got = re.fullmatch(FAKER_FIGURE, x["fakes weakness"])
