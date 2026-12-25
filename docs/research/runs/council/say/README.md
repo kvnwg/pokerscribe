@@ -58,3 +58,8 @@ Bits a decision less than the plain average (below 0 is better), 40 sessions a m
 4. **Steering is slow.** At the power 0.1 a kind needs about 23 nats of evidence more than another to have ten times its say, before the floor. Honest players who really are like one kind give it 0.50 at most after 15 hands, 0.71 after 60 and 0.79 after 200 (the largest of 200 players at each of four makers). A faker who does it for that long gives away chips all the while, but the account books them for him.
 
 **The doubt that is left:** what a wrong belief costs isn't bounded by the say. A single wrong shove costs a stack, whether the kind behind it had 0.79 of the say or 0.3. L was 0.50 ± 0.11 for the plain average without extra bluffs, on another lab file with four kinds (`../room_safety/`). So about 0.25 is left before it can be milked, and nobody knows on paper how much of that the say uses up. **So it has to be measured:** `PLAN.md`, step 4.
+
+## What stays as it was
+
+- **The switch is off by default,** and an agent's name can't ask for it (a test holds that).
+- **The frozen councils play the same hands as before to the last digit.** Checked at 13:34 UTC on this lab file, today's council with and without the account, 4 sessions of 300 hands at each of the three kinds of weak table: the program of last night, before any of these changes, and this one write the same rows and the same moves (trial seed 1,317,881).
