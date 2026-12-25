@@ -1,65 +1,110 @@
-# The next tree: where it stands
+# The next tree: how does our next file learn to answer foreign bet sizes?
 
-**14:09 UTC, 25 December 2026. No result yet. Four machines run (M = 1 to 4, the helpers since 12:46).** The question, the sizes, the counts, the rule and the full-size estimate are in `PLAN.md`. This page gets the answer.
+READY FOR THE PR: the next tree
 
-## HELPERS: ONE MORE COMMAND, NO NEW START
+(The second lab of two files is on this branch too, `../council/two_files/SECOND_LAB.md`: my session may push only here, not to a new branch. It adds a plan, scripts and seeds, no engine code. The pull request can take it along, or stop at commit `9e7886b71`.)
 
-The floor needs more weak tables than planned: with 2,000 a kind, a form that is truly level would fail it by bad luck in about 4 of 10 cases (estimated). **On each helper once, while it runs** (here for machine 2):
+**ANSWER: no. Neither form passes, and the full-size training isn't proposed.** (18:00 UTC, 25 December 2026. Read once at 17:59 UTC with all four machines, by the rule in `PLAN.md`. $0.)
 
-```
-git pull --no-edit origin claude/next-tree-1 && nohup bash docs/research/runs/next_tree/again.sh 2 >> ~/next-tree.txt 2>&1 &
-```
+Each form minus today's tree (`mwi`, 40 minutes), at equal memory in training and equal training time. bb/100, ± one error over four pairs of trainings:
 
-It waits for the end of the running script, then plays 8,000 more tables a kind, about 20 minutes (estimated). Nothing is trained again.
+| | Strong tables | Weak tables | Passes? |
+| --- | --- | --- | --- |
+| **One bigger tree** (`wide`, 40 minutes) | **-0.40 ± 0.15** | **-0.34 ± 0.18** | **No, 5 of 6 points fail** |
+| **Two files, the nearer one answers** (`two`, 20 + 20 minutes) | **-1.10 ± 0.13** | **-2.03 ± 0.17** | **No, 5 of 6 points fail** |
+| Two files with twice the training (40 + 40) | -0.08 ± 0.12 | -0.68 ± 0.27 | No: it had to be ahead by more than 0.83, what today's tree gained from 20 to 40 minutes |
+| Today's file, always taking the nearest known size (`nearest`) | +0.07 ± 0.10 | +0.14 ± 0.13 | No rule for it. Too small to matter |
 
-## READY FOR HELPERS
+**In one sentence:** a file that knows more sizes wins more from the opponent whose sizes we copied, but over all strong opponents it isn't ahead, and at the weak tables it is behind.
 
-The trees are final. **What was tried, 12:16 to 12:38 UTC:** the whole script in miniature (40 seconds a training) on my machine.
+**What this "no" doesn't say:** the bigger tree is still catching up. It was 0.83 ± 0.21 behind after 20 minutes and 0.40 ± 0.15 after 40. Full size trains far longer. See "What stays open".
 
-| Part | Tried? |
+**The manager's decision (25 December 2026, read here at 18:04 UTC): no full-size training of the next tree, and the look with longer lab trainings isn't started now.**
+
+## All figures
+
+| Minus today's tree, 40 minutes | `wide` | `two`, 20 + 20 | `two`, 40 + 40 | `between` alone | Today's tree, 20 minutes | `nearest` |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Strong tables** | **-0.40 ± 0.15** | **-1.10 ± 0.13** | -0.08 ± 0.12 | -0.47 ± 0.19 | -0.83 ± 0.12 | +0.07 ± 0.10 |
+| Outside bot (we know its sizes) | -0.03 ± 0.19 | -0.34 ± 0.18 | **+0.99 ± 0.16** | **+0.78 ± 0.20** | -1.00 ± 0.18 | -0.11 ± 0.11 |
+| `third` (sizes nobody knows) | -0.53 ± 0.28 | -1.86 ± 0.27 | **-1.11 ± 0.22** | -1.08 ± 0.36 | -0.59 ± 0.15 | +0.32 ± 0.11 |
+| `lean` (only today's sizes) | -0.63 ± 0.19 | -1.11 ± 0.15 | -0.12 ± 0.10 | -1.12 ± 0.20 | -0.90 ± 0.15 | 0.00 |
+| `lean` with resized bets | +0.24 ± 0.28 | -0.27 ± 0.33 | +0.83 ± 0.25 | +0.43 ± 0.29 | -1.06 ± 0.27 | +0.15 ± 0.12 |
+| **Weak tables** | **-0.34 ± 0.18** | **-2.03 ± 0.17** | -0.68 ± 0.27 | -2.37 ± 0.38 | -1.28 ± 0.25 | +0.14 ± 0.13 |
+| Folk | -0.20 ± 0.35 | -4.05 ± 0.36 | -0.49 ± 0.78 | -3.72 ± 1.13 | -2.97 ± 0.75 | +0.07 ± 0.19 |
+| Formula | -0.09 ± 0.26 | -1.73 ± 0.25 | -1.29 ± 0.46 | -1.68 ± 0.56 | -0.47 ± 0.47 | +0.07 ± 0.21 |
+| Amateur | **-1.83 ± 0.30** | -3.49 ± 0.33 | -1.94 ± 0.45 | -3.85 ± 0.90 | -1.90 ± 0.56 | +0.13 ± 0.19 |
+| Learned | +0.75 ± 0.32 | +1.13 ± 0.28 | +1.02 ± 0.52 | -0.23 ± 0.66 | +0.24 ± 0.48 | +0.26 ± 0.20 |
+| **fcpa6 wins more** (from 43) | -0.9 ± 1.0 | +0.2 ± 0.8 | -0.3 ± 0.4 | | | |
+| **wide-T wins more** (from 327) | **-21 ± 7** | **-39 ± 9** | **-31 ± 5** | | | |
+
+**The rule, point by point:**
+
+| | `wide` | `two` |
+| --- | --- | --- |
+| 1. Among strangers ahead by 2.5 errors | No | No |
+| 2. At `third` ahead by 2 errors | No | No |
+| 3. At `lean` not far behind (gap less 2 errors above -0.75) | No (-1.02) | No (-1.41) |
+| 4a. Weak tables: not behind by 2 errors on average, nor by 3 at any kind | No (amateur, 6 errors) | No |
+| 4b. The exam's floor at every weak kind (gap less 2 errors above -2) | No (amateur, -2.43) | No |
+| 5. The attackers don't win more | Yes | Yes |
+
+**The four pairs agree.** Among strangers `wide` had -0.16, -0.51, -0.39, -0.53 and `two` -0.92, -1.27, -1.16, -1.07 (cards only: ± 0.22 and ± 0.17).
+
+## What we learn
+
+- **Knowing a size pays against the one who bets it, not against foreign sizes in general.** `between` has the outside bot's open and re-raise. There it is 0.78 ahead, at the two others 1.1 behind. `third` also bets foreign sizes, but others, and there the second file makes it worse.
+  One exception: against `lean` with its bets resized at random, `two` at 40 + 40 is 0.83 ± 0.25 ahead. Its bets lie anywhere between 0.4 and 2.3 times ours, so more known sizes help there.
+- **So "the nearer file answers" isn't a good rule for unknown sizes.** Among five of `third` the second file answers 4 of 10 times. At `third` `two` is 1.11 ± 0.22 behind, even with twice the training.
+- **A second file is no cheap way.** In equal time both files are half trained, and that costs about what today's tree loses with half the time.
+- **More sizes do make the file harder to attack.** wide-T wins 6 to 12% less from every new form. That is the one clear gain here, and it is outside the rule.
+- **`nearest`:** the same file, so only the cards count as its error: +0.07 ± 0.03 at the strong tables, +0.32 ± 0.05 at `third` and -0.11 ± 0.05 at the outside bot (this error was worked out after the reading). It costs nothing, but no attacker was played against it, and a fixed reading is easier to attack than a drawn one. I don't propose it.
+
+## What the manager expected, held against the figures
+
+Written down at 17:04 UTC, from `../outside_bot/FOREIGN_AT_WEAK_TABLES.md`. The first pair stood on this page before, so pairs 2 to 4 are read on their own here.
+
+| Expected | Found, pairs 2 to 4 | |
+| --- | --- | --- |
+| `wide` doesn't lose at weak tables, because it has no second open | -0.39 ± 0.20 on average, level at folk and formula, **amateur -1.68 ± 0.37** | **Not at the amateurs.** Something else costs there |
+| `two` loses something at weak kinds | 40 + 40 minutes: -0.65 ± 0.32. 20 + 20: -2.03 ± 0.19, of which today's tree loses 1.38 ± 0.28 with half the time | Yes |
+| Most of it at formula | 40 + 40 minutes: formula -0.88 ± 0.52, **amateur -1.90 ± 0.51**, learned **+0.94 ± 0.61** | **No.** Most at the amateurs, and it gains at the learned ones |
+| So the open to 3.5 is the likely reason | `wide` has no such open and loses just as much at the amateurs | **Not shown.** Both new files have the re-raise of 4.3 times, more flop sizes and 42 card groups instead of 60. This test can't tell which of them it is |
+
+## What stays open
+
+**1. Does `wide` catch up at full size?** Among strangers the gap shrank by 0.43 ± 0.17 in one doubling of the training. Full size gives each card group 12 to 18 times as many rounds as this lab, about four doublings more.
+
+| If the gap goes on | At full size `wide` is |
 | --- | --- |
-| The build, as the script does it | Yes |
-| All five trainings, both files of each | Yes |
-| All tables but B's, both groups of arms | Yes |
-| fcpa6 and wide-T, against today's tree, `wide` and `two` | Yes (wide-T against `two` was cut short) |
-| The reading of one machine's figures | Yes |
-| B's two tables | Yes, at 12:56 UTC with `lean`: 48,000 hands, no illegal move |
-| **`wide` and `between` for the full 40 minutes** | Not yet. Memory is the risk: today's tree took 9.5 GB in earlier pairs, for these two I expect 10 to 12 of 15 |
+| Halving with each doubling, as it did here | Level, never ahead |
+| Shrinking by the same 0.43 each time | About 1.3 ahead |
 
-I think starting now is right: a stop would come out on my machine first, at about 14:00, and the script goes on where it stopped. The commands are in `PLAN.md`, "What each machine does".
+Both are my extrapolations from two points, not measurements. The first is more usual, because gains from training get smaller. **Nothing here shows that the $6 would buy strength.**
 
-## My machine's times (estimated)
+**2. Is it the sizes or the card groups?** At equal memory `wide` had 42 card groups against 60. A full-size `wide` with all 200 groups wouldn't pay that price, but it needs a machine with 256 GB (`PLAN.md`).
 
-| What | UTC |
-| --- | --- |
-| Both strangers trained (from 12:39) | 13:12 |
-| Today's tree and `wide` trained | 14:36 |
-| **`wide` played, the first figures** | **15:10** |
-| `between` trained, `two` played | 16:10 |
-| Attackers, finished | 16:55 |
+**The cheapest next look, $0, not started:** on free machines, today's tree with 42 card groups for 40 minutes (answers point 2), and today's tree and `wide` for 160 minutes each (two more doublings, answers most of point 1). About 8 hours a machine (estimated), at least two machines.
+**My advice was:** don't buy the full-size training now, and do this look only if no better use for free machines is waiting. **The manager decided so** (above).
 
-**That is about 40 minutes later than asked** for the first pair. Two reasons: the strangers had to be trained again (`PLAN.md`), and the trial came first. The helpers also build the programs, the card tables and B's file, so they finish about 17:15. With the extra weak tables the reading by the rule comes about 17:50, when all four are in.
+## Limits
 
-## Full size says: go on (the rented job, 13:58 UTC)
+- **A lab.** 40 minutes on 4 cores, 42 to 60 card groups. The strangers are the outside bot's file in its small form and two small files of ours.
+- **Equal time means equal clock time.** `wide` made 0.70 to 0.79 of today's rounds in it, `between` 0.72 to 0.92. On machine 3 both were slower than elsewhere, probably a busy neighbour. Its figures don't stand out.
+- **Rounds are part of the price:** the bigger tree is slower at full size too.
+- **The third way isn't tested:** solving foreign sizes at the table (search).
 
-The manager's figures for `big-tree` itself, 8,000,000 deals each: foreign sizes cost it +3.14 ± 0.12 among five of B. The limit for stopping was 0.3. Before the flop 2.24 ± 0.08 of it, on the flop 0.71 ± 0.03, later 0.12 ± 0.01. Where B bets only our sizes, ours wins 1.95 ± 0.11 and B 0.20 ± 0.08.
+## What was built, and is it sound?
 
-- **It is still an upper limit for our own cost** (`PLAN.md`, point 1), and how far below it we are is open again. In the lab a second way of measuring said nearly the same: +3.16 among five of B if B answers after every foreign size (`foreign` in `../outside_bot/WHERE.md`). **For `big-tree` that way says only +1.19 ± 0.23** (the manager, 14:10 UTC).
-  So a player who knows the sizes gains 1.2 there, if it plays as B does. (At 14:00 UTC this page said that I doubt the 3.14 less than before. For `big-tree` that no longer holds.)
-- **The same version loses at the weak tables:** -2.14 ± 0.16 at the three kinds, -4.9 ± 1.0 at the folk's. A gain among strong files can be paid for at the weak ones.
-- **The rule had no floor for the weak kinds. Now it has the exam's** (14:09 UTC, before any figure): at every kind the gap less 2 errors is above -2. The rest stays as written. The results will show strong and weak tables beside each other in the first lines.
+- **The agent `nearer:FIRST|SECOND`** and the reading `+nearest`, both off unless asked for by name. No named tree and no stored file changes.
+- **New trees need no code:** `trees.txt` holds them as text, and the full-size kit takes the same text.
+- **The whole engine's tests passed** on this branch at 17:18 UTC: 1,375 passed, 0 failed, 51 slow ones are for the nightly run. Since then main is merged in twice (#403 was the last). The pull request's own checks run them again.
+- No illegal move in any strong table of the four machines, and the card tables were the same everywhere.
+- Raw lines: `lines/1` to `lines/4`. Reading: `results/reading.txt`, each pair alone in `results/each-pair.txt`. Again with `read.py read OUT1 OUT2 OUT3 OUT4`.
 
-**1. How does `big-tree` read a foreign size, and is there a repair in the reading alone?**
+## Full size, as the rented job measured it (13:58 UTC)
 
-- **Between two of our sizes** it draws one of the two, the nearer one more often. **Beyond our smallest or largest size** it always takes that end size. All in is never taken for a bet that isn't.
-- **B's sizes before the flop lie beyond our ends:** an open to 2 is read as 2.5, a re-raise of 1.25 pots as our three times. There is no second size to mix with, so **no reading rule can repair the 2.24.** The file has no other answer stored.
-- **On the flop there is a choice:** half the pot lies between our third and our three quarters. `nearest` in this test always takes the likelier one. It costs nothing, and at best it wins back part of the 0.71.
-- **The one repair without training that is known to work** is `foreign`: B answers after a size we don't know. It needs B's file at the table.
-
-**2. How much of the 2.24 is the re-raise, how much the small opens?** In the lab's cut the opens were 35% and all later raises 65%. If the shares hold at full size, that is about **0.8 for the opens and 1.45 for the later raises** (estimated). The re-raise and the third raise weren't separated.
-This test will say more: `wide` knows the re-raise of 4.3 times but not the open to 2, `between` knows both.
-
-## What the trial brought
-
-- **Every table opened its files anew, more than a minute each time.** Now they are opened once for all tables. Same figures to the last digit, about 20 minutes less for every machine.
-- **194 tests of the changed code pass**, none fail, 9 slow ones are for the nightly run. The complete suites of the five changed crates come when the machine is free, before anybody merges this.
+- **Foreign sizes cost `big-tree` 3.14 ± 0.12 among five of the outside bot:** 2.24 ± 0.08 before the flop, 0.71 ± 0.03 on the flop, 0.12 ± 0.01 later. That is an upper limit. The second way of measuring says 1.19 ± 0.23.
+- **No reading rule can repair the part before the flop.** The outside bot's sizes there lie beyond our smallest and largest, so the file always takes the end size, and it has no other answer stored.
+- **The repair without training that is known to work there** lets the outside bot's file answer after a foreign size. It loses 2.14 ± 0.16 at the weak tables.
+- **This test agrees with that picture:** the cost is real against that one bot, and what repairs it costs elsewhere.

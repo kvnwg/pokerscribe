@@ -1,0 +1,155 @@
+diff --git a/engine/crates/council/examples/books.rs b/engine/crates/council/examples/books.rs
+new file mode 100644
+index 00000000..76a09474
+--- /dev/null
++++ b/engine/crates/council/examples/books.rs
+@@ -0,0 +1,133 @@
++//! Where the account loses sight of what a weak player gives away (docs/research/runs/council/room_safety/ACCOUNT.md). Lab only.
++//! books --file FILE --kinds formula,amateur,learned --tables N --seed N --sessions N --hands N --price N --threads N --out ROWS
++//! Our plain file sits with five weak players. One row for each of their moves. `--costs OUT`: what a limp or a call before the flop costs with each start.
++use std::collections::HashMap;
++use std::sync::{Arc, Mutex};
++
++use arena::{mix, play_sessions, SessionConfig, SessionSeen};
++use council::account::{compare, WOULD};
++use council::agent::{agent, Council, Named};
++use council::cards::{mask, Starts};
++use council::reading::Reading;
++use lbr::{ActionProbs, PublicState};
++use nlhe::{Action, Config, State, Street};
++
++/// The chance that the player to act folds, by our file, over what it could hold after its moves, without the cards of `dead`.
++fn folds(s: &State, reading: &Reading, council: &Council, dead: u64) -> f64 {
++    let p = s.current_player().expect("a decision");
++    let (mut sum, mut all, mut probs) = (0.0, 0.0, ActionProbs::new());
++    for (i, hand) in Starts::get().hands.iter().enumerate() {
++        let w = reading.copy_weight(p, i);
++        if w <= 0.0 || dead & mask(hand) != 0 {
++            continue;
++        }
++        probs.clear();
++        council.file().chances(&PublicState::new(s), *hand, &mut probs);
++        let total: f64 = probs.as_slice().iter().map(|x| x.1.max(0.0)).sum();
++        let fold: f64 = probs.as_slice().iter().filter(|x| x.0 == Action::Fold).map(|x| x.1.max(0.0)).sum();
++        sum += w * fold / total;
++        all += w;
++    }
++    if all > 0.0 { sum / all } else { 0.0 }
++}
++
++fn main() {
++    let words: Vec<String> = std::env::args().skip(1).collect();
++    let args: HashMap<&str, &str> = words.chunks(2).map(|x| (x[0].trim_start_matches("--"), x[1].as_str())).collect();
++    let get = |key: &str, usual: &'static str| args.get(key).copied().unwrap_or(usual);
++    let number = |key: &str, usual: &'static str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
++    let (seed, tables) = (number("seed", "0"), number("tables", "0"));
++    assert!((1_317_941..=1_317_980).contains(&seed) && (1_316_601..=1_316_700).contains(&tables), "a seed of this job, a tuning table");
++    let name = format!("{}&kinds=none&notes=off&gate=off", get("file", ""));
++    let ours: Arc<Council> = Arc::new(Named::parse(&name).and_then(|x| x.open()).unwrap_or_else(|e| panic!("{name}: {e}")));
++    let config = SessionConfig { hands: number("hands", "100") as u32, threads: number("threads", "4") as usize, ..SessionConfig::new(seed, number("sessions", "40")) };
++    let (game, bb) = (Config::new(&[config.stack; 6], config.small_blind, config.big_blind, 0, 0).expect("a table"), config.big_blind);
++    let price = number("price", "100");
++    if let Some(out) = args.get("costs") {
++        // seats: 0 the button, 1 and 2 the blinds, 3 first to act. Each line: who acts before, then the player calls
++        let mut text = String::from("before,start,count,mean,error\n");
++        let raise = Action::RaiseTo(5 * bb / 2);
++        let f = Action::Fold;
++        let spots: Vec<(&str, Vec<Action>)> = vec![
++            ("first in, utg", vec![]), ("first in, mp", vec![f]), ("first in, co", vec![f, f]), ("first in, btn", vec![f, f, f]), ("first in, sb", vec![f; 4]),
++            ("one limper, mp", vec![Action::Call]), ("one limper, btn", vec![Action::Call, f, f]), ("one limper, sb", vec![Action::Call, f, f, f]),
++            ("a raise from utg, mp", vec![raise]), ("a raise from utg, btn", vec![raise, f, f]), ("a raise from co, btn", vec![f, f, raise]),
++            ("a raise from utg, bb", vec![raise, f, f, f, f]), ("a raise from btn, bb", vec![f, f, f, raise, f]),
++        ];
++        let starts = Starts::get();
++        let lines: Mutex<Vec<(usize, usize, String)>> = Mutex::default();
++        let jobs: Vec<(usize, usize)> = (0..spots.len()).flat_map(|k| (0..starts.stands.len()).map(move |c| (k, c))).collect();
++        let next = std::sync::atomic::AtomicUsize::new(0);
++        std::thread::scope(|scope| for _ in 0..config.threads { scope.spawn(|| while let Some(&(k, c)) = jobs.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
++            let mut cards = (0..52u8).filter(|x| !starts.stands[c].contains(x));
++            let seat = [3, 4, 5, 0, 1, 2][spots[k].1.len()];
++            let mut deal = *State::new(&game, blank()).expect("a deal").deal();
++            for p in 0..6 { deal.hole[p] = if p == seat { starts.stands[c] } else { [cards.next().unwrap(), cards.next().unwrap()] }; }
++            for x in deal.board.iter_mut() { *x = cards.next().unwrap(); }
++            let mut at = State::new(&game, deal).expect("different cards");
++            spots[k].1.iter().for_each(|a| at.apply(*a).expect("a legal move"));
++            let x = compare(&at, Action::Call, &mut Reading::default(), ours.file(), mix(seed, (k * 1000 + c) as u64), price);
++            lines.lock().unwrap().push((k, c, format!("{},{c},{},{:.4},{:.4}\n", spots[k].0.replace(',', ":"), starts.count[c], x.mean / bb as f64, x.variance.sqrt() / bb as f64)));
++        }); });
++        let mut lines = lines.into_inner().unwrap();
++        lines.sort_by_key(|x| (x.0, x.1));
++        lines.iter().for_each(|x| text += &x.2);
++        return std::fs::write(out, text).expect("the costs are written");
++    }
++    let plain = agent("plain", Arc::clone(&ours));
++    let mut rows = String::from("kind,session,hand,player,street,raises,callers,place,start,did,chance,mean,strict,gain,end,weight\n");
++    for name in get("kinds", "formula,amateur,learned").split(',') {
++        let kind = exam::Kind::named(name).expect("--kinds: one of the exam's");
++        let lines: Mutex<Vec<(u64, u64, u32, String)>> = Mutex::default();
++        let seen = |x: SessionSeen<'_>| {
++            let end = &x.hand.state;
++            let left: Vec<usize> = (0..6).filter(|&p| !end.is_folded(p)).collect();
++            let last = end.history().iter().rev().find(|m| m.action == Action::Fold).map(|m| m.seat as usize);
++            for p in (0..6).filter(|&p| x.ids[p] != 0) {
++                // S: cards shown. f: the player folded. u: everybody folded to the player, we last. o: somebody else last
++                let how = if end.is_folded(p) { 'f' } else if left.len() > 1 { 'S' } else if last.is_some_and(|q| x.ids[q] == 0) { 'u' } else { 'o' };
++                let mut at = State::new(&game, *end.deal()).expect("the same cards");
++                let (mut reading, mut mine) = (Reading::default(), vec![]);
++                let hole = end.hole_cards(p);
++                let mut keeps: Vec<(usize, f64)> = vec![];
++                for (k, m) in end.history().iter().enumerate() {
++                    let q = m.seat as usize;
++                    if q == p {
++                        let c = compare(&at, m.action, &mut reading, ours.file(), mix(mix(x.seeds[p], 80), k as u64), price);
++                        let before = at.history();
++                        let raises = before.iter().filter(|m| matches!(m.action, Action::RaiseTo(_))).count();
++                        let callers = before.iter().filter(|m| m.street == Street::Preflop && m.action == Action::Call).count();
++                        let did = match m.action { Action::Fold => 'f', Action::Call => 'c', Action::RaiseTo(_) => 'r', _ => 'k' };
++                        let chance = { let mut probs = ActionProbs::new(); ours.file().chances(&PublicState::new(&at), hole, &mut probs);
++                            let all: f64 = probs.as_slice().iter().map(|x| x.1.max(0.0)).sum();
++                            probs.as_slice().iter().filter(|x| x.0 == m.action).map(|x| x.1.max(0.0)).sum::<f64>() / all };
++                        let start = Starts::get().start[Starts::get().at(hole)];
++                        mine.push((k, format!("{name},{},{},{},{},{raises},{callers},{},{start},{did},{chance:.3},{:.4},{:.4},{:.4},{how}", x.session, x.number, x.ids[p],
++                            m.street as u8, (p + 6 - end.button()) % 6, c.mean / bb as f64, c.gift(WOULD).0 / bb as f64, c.gain(WOULD) / bb as f64)));
++                    } else if x.ids[q] == 0 && how == 'S' && (0..6).filter(|&r| !at.is_folded(r)).count() == 2 {
++                        reading.follow(&at, p, ours.file());
++                        keeps.push((k, 1.0 - folds(&at, &reading, &ours, mask(&hole) | mask(at.board()))));
++                    }
++                    at.apply(m.action).expect("a legal move");
++                }
++                for (k, line) in mine {
++                    let keep: f64 = keeps.iter().filter(|x| x.0 > k).map(|x| x.1).product();
++                    lines.lock().unwrap().push((x.session, x.number, x.ids[p] * 100 + k as u32, format!("{line},{:.4}\n", 1.0 / keep.max(0.01))));
++                }
++            }
++        };
++        play_sessions(&config, &[plain.clone()], &|s| exam::table(kind, tables, s).expect("a tuning seed"), &seen).expect("a table");
++        let mut lines = lines.into_inner().unwrap();
++        lines.sort_by_key(|x| (x.0, x.1, x.2));
++        lines.iter().for_each(|x| rows += &x.3);
++    }
++    std::fs::write(get("out", "books.csv"), rows).expect("the rows are written");
++}
++
++fn blank() -> nlhe::Deal {
++    let mut cards = 0..52u8;
++    let mut deal = nlhe::Deal { hole: Default::default(), board: [0; 5] };
++    deal.hole.iter_mut().flatten().for_each(|c| *c = cards.next().unwrap());
++    deal.board.iter_mut().for_each(|c| *c = cards.next().unwrap());
++    deal
++}
+diff --git a/engine/crates/council/src/reading.rs b/engine/crates/council/src/reading.rs
+index 576b6572..ec5c6f0f 100644
+--- a/engine/crates/council/src/reading.rs
++++ b/engine/crates/council/src/reading.rs
+@@ -147,6 +147,11 @@ impl Reading {
+         sum / count
+     }
+ 
++    /// Lab build only: how likely a copy of our file would hold hand `i` in that seat and act as it did.
++    pub fn copy_weight(&self, seat: usize, i: usize) -> f64 {
++        self.as_file[seat].weight(i).map_or(1.0, |x| x as f64)
++    }
++
+     /// How much of what a seat could hold met a gap in our file at one of its moves ([`crate::gaps`]).
+     pub fn gap(&self, seat: usize) -> f64 {
+         self.as_file[seat].gap()

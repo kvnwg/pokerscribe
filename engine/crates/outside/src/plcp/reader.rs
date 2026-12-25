@@ -127,6 +127,9 @@ pub struct Gaps {
     pub fold: bool,
     /// The rule, but against hands the others would bet with.
     pub careful: bool,
+    /// Not a gap: it knows fewer sizes of other people's raises before the flop ([`Walk::blunt`]). For a measurement.
+    /// First raises below the size it knows, those above it, and second raises.
+    pub blunt: [bool; 3],
 }
 
 impl Gaps {
@@ -134,13 +137,25 @@ impl Gaps {
     fn named(text: &str) -> Result<Gaps, String> {
         let mut g = Gaps::default();
         for part in text.split('+') {
+            let blunt = match part {
+                "blunt" => [true, true, true],
+                "blunt-opens" => [true, true, false],
+                "blunt-small" => [true, false, false],
+                "blunt-large" => [false, true, false],
+                "blunt-reraises" => [false, false, true],
+                _ => [false; 3],
+            };
+            if blunt != [false; 3] {
+                g.blunt = blunt;
+                continue;
+            }
             *match part {
                 "shove" => &mut g.shove,
                 "late-shove" => &mut g.late_shove,
                 "group" => &mut g.group,
                 "fold" => &mut g.fold,
                 "careful" => &mut g.careful,
-                _ => return Err(format!("{part}: gaps are shove, late-shove, group, fold or careful")),
+                _ => return Err(format!("{part}: gaps are shove, late-shove, group, fold or careful, or blunt, blunt-opens, -small, -large or -reraises")),
             } = true;
         }
         Ok(g)
@@ -259,7 +274,11 @@ impl Reader {
                 && public.ante() == 0,
             "the outside bot's file is for six equal stacks, blinds of 50 and 100 and no ante"
         );
-        let (walk, real) = if self.gaps.shove || self.gaps.late_shove { Walk::with_shoves(public, self.gaps.shove) } else { Walk::to(public) };
+        let (walk, real) = match self.gaps {
+            Gaps { blunt, .. } if blunt != [false; 3] => Walk::blunt(public, blunt),
+            Gaps { shove, late_shove, .. } if shove || late_shove => Walk::with_shoves(public, shove),
+            _ => Walk::to(public),
+        };
         let moves = if walk.lost {
             Moves::none()
         } else {

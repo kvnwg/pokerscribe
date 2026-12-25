@@ -77,5 +77,5 @@ class HandFile:
     def add(self, seen: Dict, all_cards: List[List[str]], stack: int, asked: bool, players: Sequence[str]) -> None:
         self.folder.mkdir(parents=True, exist_ok=True)
         self.count += 1
-        with open(self.path, "a", encoding="utf-8") as f:
+        with open(self.path, "a", encoding="utf-8", newline="\n") as f:  # the same file on every computer
             f.write(f"[{self.count}]\n{phh(seen, all_cards, stack, datetime.now(), asked, players)}\n")

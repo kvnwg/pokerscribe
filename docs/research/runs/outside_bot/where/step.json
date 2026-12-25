@@ -1,0 +1,16 @@
+{
+ "name": "where",
+ "about": "Where B's lead comes from: big-tree borrows B's play for one part of the game at a time. Then the best versions at strong and weak tables and against fcpa6",
+ "on": "yes",
+ "expects": 40, "minutes": 55, "limit": 75,
+ "needs": ["big-tree", "r4", "stranger", "second", "b"],
+ "kit": "docs/research/runs/outside_bot/where",
+ "build": [["search", "example", "borrow_lead"], ["folk", "example", "borrow_weak"], ["search", "bin", "search"]],
+ "runs": [
+  {"cmd": ["bash", "{kit}/run.sh"], "env": {"LEAD": "{program:borrow_lead}", "OURS": "{file:big-tree}", "TABLES": "{cards:big-tree}", "B": "{agent:b}", "OUT": "{out}", "T": "{threads}", "SEED": "1318170", "DEALS": "2000000", "PARTS": "4"}},
+  {"cmd": ["bash", "{kit}/sizes.sh"], "env": {"LEAD": "{program:borrow_lead}", "OURS": "{file:big-tree}", "TABLES": "{cards:big-tree}", "B": "{agent:b}", "OUT": "{out}", "T": "{threads}", "SEED": "1318170", "DEALS": "2000000", "PARTS": "4"}},
+  {"cmd": ["bash", "{kit}/after.sh"], "env": {"LEAD": "{program:borrow_lead}", "BORROW_WEAK": "{program:borrow_weak}", "SEARCH": "{program:search}", "OURS": "{file:big-tree}", "TABLES": "{cards:big-tree}", "B": "{agent:b}", "OUT": "{out}", "T": "{threads}",
+   "STRONG": "other in-b r4 in-r4 s1 in-s1 s2 in-s2", "ALSO": "b={agent:b};r4={agent:r4};s1={agent:stranger};s2={agent:second}",
+   "FRESH": "1318172", "CARDS": "1318176", "FRESH_DEALS": "2000000", "SESSIONS": "40000", "FOLK_SESSIONS": "4000", "ATTACK": "400000"}}
+ ]
+}

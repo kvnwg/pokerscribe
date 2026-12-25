@@ -16,6 +16,9 @@ sys.path.insert(0, ROOT)
 from tools.exam import make_config as MC  # noqa: E402
 from tools.exam import read as R  # noqa: E402
 
+# This page asks about the exam of its own day, when R4 was the best file (since 25 December 2026 it is `big-tree`).
+MC.BEST = "r4"
+
 # The first real exam (../exam/first/RESULTS.md), in bb/100 over R+. "turned": what one strong file wins more from five of them, all four together.
 L4096 = {"r-plus": 1.38, "stranger": 1.66, "outside": -0.57, "second": 0.95, "formula": 5.35, "amateur": 5.96, "learned": 0.96, "fcpa6": 8.04, "wide-t": -8.54,
          "turned": -1.58}

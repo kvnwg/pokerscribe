@@ -90,12 +90,27 @@ council:plcp:FILE?tables=DIR&salt=1&home=seat
 - `limit=MS` is the time for one decision at the table. When it is up, the file's move is made. Whoever reads the
   council's chances gets the answer without a clock.
 
+### The next version's words
+
+Off unless a name asks for them, and only with `salt=N` (a fixed council). Without them a council plays its very hands as before: a test holds that, and so do the tables of `docs/research/runs/council/room_safety/`. No frozen council has any of them.
+
+| Word | What it does |
+| --- | --- |
+| `agree=off` | The plain average over the kinds of model decides. Usually every kind has to see a gain |
+| `bluffs=off` | Never bets or raises with a weak hand where the file checks, calls or folds |
+| `bluffs=agree` | The same, unless every kind of model sees the gain. Then the bluff is weighed by the kind that sees the least, as in the frozen council. For `agree=off` |
+| `folds=off` | Never folds where the file stays in |
+| `calls=off` | Never calls where the file folds. A raise there is `bluffs=off`'s matter |
+| `weak=X` (0.6) | For `bluffs=`: a hand is weak if it beats less than this share of all hands |
+
+**A price belongs to one set of words.** `agree=off` alone at today's `pays=0.06` can be milked (`docs/research/runs/council/room_safety/README.md`).
+
 **The lab program**, `cargo run --release -p council --example lab`, plays versions and the plain file at the exam's weak tables
 (tuning seeds only), at five strangers, or at players who change after 150 hands: the same cards and dice for all.
 `docs/research/runs/council/read.py` reads its rows.
 
 **How much is left, and which step leaves it**, `--example room`: the plain file, the council with one step of caution after another, and somebody who knows
-the very strategies that sit there. That last one is **a measuring tool and no bot**: it has no agent's name and may never sit an exam. The other ways of weighing (`agent::Trial`: without agreement, without an
+the very strategies that sit there. That last one is **a measuring tool and no bot**: it has no agent's name and may never sit an exam. The other ways of weighing (`agent::Trial`: without an
 error taken off, more deals, all kinds in one pot) can't be asked for by a name either. `docs/research/runs/council/room/room.py` reads it, `README.md` there has what came out.
 
 **How well our models foretell a player**, `--example bits`: bits lost for each decision, with the player's cards known, by the truth, the right maker, each kind, softer weights and models that are fitted during the session. `docs/research/runs/council/reading/bits.py` reads it.

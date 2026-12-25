@@ -1,0 +1,375 @@
+diff --git a/engine/crates/council/examples/faker.rs b/engine/crates/council/examples/faker.rs
+index 378dc31f..5b854c11 100644
+--- a/engine/crates/council/examples/faker.rs
++++ b/engine/crates/council/examples/faker.rs
+@@ -179,7 +179,7 @@ fn main() {
+     let get = |key: &str, usual: &'static str| args.get(key).copied().unwrap_or(usual);
+     let number = |key: &str, usual: &'static str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
+     let seed = number("seed", "0");
+-    assert!([1_317_111..=1_317_200, 1_317_781..=1_317_800, 1_317_941..=1_317_980].iter().any(|x| x.contains(&seed)), "--seed: one of the council's");
++    assert!([1_317_111..=1_317_200, 1_317_781..=1_317_800, 1_317_941..=1_317_980, 1_318_256..=1_318_275].iter().any(|x| x.contains(&seed)), "--seed: one of the council's");
+     let tables = number("tables", "0");
+     assert!((1_316_601..=1_316_700).contains(&tables), "--tables: a tuning seed");
+     let how = get("how", "station").to_string();
+diff --git a/engine/crates/council/examples/gaps.rs b/engine/crates/council/examples/gaps.rs
+index e7d6b5e4..e49733fd 100644
+--- a/engine/crates/council/examples/gaps.rs
++++ b/engine/crates/council/examples/gaps.rs
+@@ -49,7 +49,7 @@ fn main() {
+     let none = Named::parse("x?kinds=none&notes=off&gate=off&salt=1&home=seat").expect("options").options;
+     let plain = agent("plain", Arc::new(Council::new(Arc::clone(&file), none)));
+     let (seed, weak, table) = (number("seed", "0"), number("tables", "0"), get("table", ""));
+-    assert!([1_317_111..=1_317_200, 1_317_781..=1_317_800, 1_317_941..=1_317_980].iter().any(|x| x.contains(&seed)), "--seed: one of the council's");
++    assert!([1_317_111..=1_317_200, 1_317_781..=1_317_800, 1_317_941..=1_317_980, 1_318_256..=1_318_275].iter().any(|x| x.contains(&seed)), "--seed: one of the council's");
+     let kind = exam::Kind::named(&table);
+     assert!(kind.is_none() || (1_316_601..=1_316_700).contains(&weak), "--tables: a tuning seed");
+     let five = |session: u64| -> Vec<Agent> {
+diff --git a/engine/crates/council/examples/gifts.rs b/engine/crates/council/examples/gifts.rs
+index 2255cd77..748a21be 100644
+--- a/engine/crates/council/examples/gifts.rs
++++ b/engine/crates/council/examples/gifts.rs
+@@ -41,7 +41,7 @@ fn main() {
+     let get = |key: &str, usual: &'static str| args.get(key).copied().unwrap_or(usual);
+     let number = |key: &str, usual: &'static str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
+     let (seed, tables) = (number("seed", "0"), number("tables", "0"));
+-    assert!([1_317_111..=1_317_200, 1_317_781..=1_317_800, 1_317_941..=1_317_980].iter().any(|x| x.contains(&seed)), "--seed: one of the council's");
++    assert!([1_317_111..=1_317_200, 1_317_781..=1_317_800, 1_317_941..=1_317_980, 1_318_256..=1_318_275].iter().any(|x| x.contains(&seed)), "--seed: one of the council's");
+     assert!((1_316_601..=1_316_700).contains(&tables), "--tables: a tuning seed");
+     let open = |name: &str| {
+         let name = format!("{name}{}kinds=none&notes=off&gate=off", if name.contains('?') { '&' } else { '?' });
+diff --git a/engine/crates/council/examples/lab.rs b/engine/crates/council/examples/lab.rs
+index 0fa96ee4..85770567 100644
+--- a/engine/crates/council/examples/lab.rs
++++ b/engine/crates/council/examples/lab.rs
+@@ -220,7 +220,7 @@ fn main() {
+     let table = get("table", "");
+     let kind = |name: &str| exam::Kind::named(name).unwrap_or_else(|| panic!("--table: no kind {name}"));
+     let (seed, weak) = (number("seed", "0"), number("tables", "0"));
+-    assert!([1_317_111..=1_317_200, 1_317_781..=1_317_800, 1_317_941..=1_317_980].iter().any(|x| x.contains(&seed)) || (seed == weak && (1_316_601..=1_316_700).contains(&seed)), "--seed: one of the council's, or the same as --tables");
++    assert!([1_317_111..=1_317_200, 1_317_781..=1_317_800, 1_317_941..=1_317_980, 1_318_256..=1_318_275].iter().any(|x| x.contains(&seed)) || (seed == weak && (1_316_601..=1_316_700).contains(&seed)), "--seed: one of the council's, or the same as --tables");
+     let tables = match (table.strip_prefix("file:"), table.strip_prefix("change:")) {
+         (Some(name), _) => Tables { kind: None, then: Some(plain(&open(name), "stranger")), seed: weak },
+         (_, Some(name)) => Tables { kind: Some(kind(name)), then: Some(plain(&file, "our own file")), seed: weak },
+diff --git a/engine/crates/council/examples/room.rs b/engine/crates/council/examples/room.rs
+index 4a488568..fb2b656f 100644
+--- a/engine/crates/council/examples/room.rs
++++ b/engine/crates/council/examples/room.rs
+@@ -387,7 +387,7 @@ fn arm(words: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed: u64) -> Ag
+         "maker" => tables.crowd(crowd_seed),
+         _ => panic!("see=truth or see=maker"),
+     };
+-    let weighing = Weighing { agree: true, margin: trial.margin, hedge, deals: trial.deals };
++    let weighing = Weighing { agree: true, margin: trial.margin, hedge, deals: trial.deals, bluffs: true, folds: true, calls: true, weak: 0.6 };
+     let plain = Arc::new(Council::new(Arc::clone(file), options("kinds=none&notes=off&gate=off")));
+     let seer = Arc::new(Seer { plain, tables, crowd: Arc::new(crowd), weighing });
+     Agent::new(words, move || {
+@@ -501,7 +501,7 @@ fn main() {
+     let name = get("file", "");
+     let file = open(&name);
+     let (seed, weak, table) = (number("seed", "0"), number("tables", "0"), get("table", ""));
+-    assert!((1_317_721..=1_317_780).contains(&seed) || own::SEEDS.contains(&seed) || (1_317_986..=1_318_045).contains(&seed) || (seed == 1_317_844 && weak == seed && table == "folk"), "--seed: one of the council's room, of the better reading's, or of the single people's");
++    assert!([1_317_721..=1_317_780, 1_317_941..=1_317_980, 1_318_256..=1_318_275].iter().any(|x| x.contains(&seed)) || own::SEEDS.contains(&seed) || (1_317_986..=1_318_045).contains(&seed) || (seed == 1_317_844 && weak == seed && table == "folk"), "--seed: one of the council's room, of the better reading's, or of the single people's");
+     let own = own::maker(&table);
+     let folk = table == "folk";
+     let tuning = if folk { folk::Range::Tuning.seeds() } else if own.is_some() { own::SEEDS } else { 1_316_601..=1_316_700 };
+diff --git a/engine/crates/council/examples/strike.rs b/engine/crates/council/examples/strike.rs
+index 216f9542..a58d22fc 100644
+--- a/engine/crates/council/examples/strike.rs
++++ b/engine/crates/council/examples/strike.rs
+@@ -27,7 +27,7 @@ fn main() {
+     let get = |key: &str, usual: &'static str| args.get(key).copied().unwrap_or(usual);
+     let number = |key: &str, usual: &'static str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
+     let seed = number("seed", "0");
+-    assert!([1_317_111..=1_317_200, 1_317_781..=1_317_800, 1_317_941..=1_317_980].iter().any(|x| x.contains(&seed)), "--seed: one of the council's");
++    assert!([1_317_111..=1_317_200, 1_317_781..=1_317_800, 1_317_941..=1_317_980, 1_318_256..=1_318_275].iter().any(|x| x.contains(&seed)), "--seed: one of the council's");
+     let (deals, first, count) = (number("deals", "300"), number("first", "0"), number("count", "8"));
+     let sep = if get("file", "").contains('?') { '&' } else { '?' };
+     let open = |options: &str| {
+diff --git a/engine/crates/council/examples/warm.rs b/engine/crates/council/examples/warm.rs
+index 0ca6cca4..c80563f0 100644
+--- a/engine/crates/council/examples/warm.rs
++++ b/engine/crates/council/examples/warm.rs
+@@ -33,7 +33,7 @@ fn main() {
+     let get = |key: &str, usual: &'static str| args.get(key).copied().unwrap_or(usual);
+     let number = |key: &str, usual: &'static str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
+     let (seed, tables) = (number("seed", "0"), number("tables", "0"));
+-    assert!([1_317_111..=1_317_200, 1_317_781..=1_317_800, 1_317_941..=1_317_980].iter().any(|x| x.contains(&seed)), "--seed: one of the council's");
++    assert!([1_317_111..=1_317_200, 1_317_781..=1_317_800, 1_317_941..=1_317_980, 1_318_256..=1_318_275].iter().any(|x| x.contains(&seed)), "--seed: one of the council's");
+     assert!((1_316_601..=1_316_700).contains(&tables), "--tables: a tuning seed");
+     let who = get("weak", "").to_string();
+     let acts = How::named(&who);
+diff --git a/engine/crates/council/src/agent.rs b/engine/crates/council/src/agent.rs
+index f1c957a8..1a6e67ed 100644
+--- a/engine/crates/council/src/agent.rs
++++ b/engine/crates/council/src/agent.rs
+@@ -126,6 +126,15 @@ pub struct Trial {
+     pub fitted: usize,
+     /// The part of the average that single people have ([`Kind::People`]), whatever the number of kinds. `None`: as much as every other kind.
+     pub voice: Option<f64>,
++    /// Lab build only (docs/research/runs/council/room_safety). The credit every account starts with buys only the council in which every
++    /// kind must agree. Without agreement it plays only while everybody still in has paid more than that, and such a hand
++    /// has this price instead of [`Options::pays`].
++    pub rich: Option<f64>,
++    /// Lab build only: [`Weighing::bluffs`], [`Weighing::folds`], [`Weighing::calls`], [`Weighing::weak`].
++    pub bluffs: bool,
++    pub folds: bool,
++    pub calls: bool,
++    pub weak: f64,
+ }
+ 
+ /// A power of [`Trial::within`] or [`Trial::between`] after so many hands.
+@@ -149,6 +158,10 @@ impl Trial {
+             match word.split_once('=') {
+                 Some(("agree", x)) => trial.agree = on(x)?,
+                 Some(("pool", x)) => trial.pool = on(x)?,
++                Some(("bluffs", x)) => trial.bluffs = on(x)?,
++                Some(("folds", x)) => trial.folds = on(x)?,
++                Some(("calls", x)) => trial.calls = on(x)?,
++                Some(("weak", x)) => trial.weak = x.parse().ok().filter(|m| (0.0..=1.0).contains(m)).ok_or_else(wrong)?,
+                 Some(("margin", x)) => trial.margin = x.parse().ok().filter(|m| (0.0..=10.0).contains(m)).ok_or_else(wrong)?,
+                 Some(("within", x)) => trial.within = x.parse().ok().filter(|m| (0.0..=1000.0).contains(m)).ok_or_else(wrong)?,
+                 Some(("between", x)) => trial.between = Some(x.parse().ok().filter(|m| (0.0..=1000.0).contains(m)).ok_or_else(wrong)?),
+@@ -159,6 +172,7 @@ impl Trial {
+                 }
+                 Some(("fitted", x)) => trial.fitted = x.parse().ok().filter(|n| (1..=1000).contains(n)).ok_or_else(wrong)?,
+                 Some(("voice", x)) => trial.voice = Some(x.parse().ok().filter(|m| (0.01..=0.99).contains(m)).ok_or_else(wrong)?),
++                Some(("rich", x)) => trial.rich = Some(x.parse().ok().filter(|m| (0.0..=10.0).contains(m)).ok_or_else(wrong)?),
+                 Some(("deals", x)) => trial.deals = x.parse().ok().filter(|n| (1..=100).contains(n)).ok_or_else(wrong)?,
+                 _ => rest.push(word),
+             }
+@@ -171,7 +185,7 @@ impl Default for Trial {
+     /// None: as every named council weighs them.
+     fn default() -> Trial {
+         let Weighing { agree, margin, deals, .. } = Weighing::usual(0.0);
+-        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, pull: None, fitted: 64, voice: None }
++        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, pull: None, fitted: 64, voice: None, rich: None, bluffs: true, folds: true, calls: true, weak: 0.6 }
+     }
+ }
+ 
+@@ -446,8 +460,12 @@ impl Council {
+             return asked.iter().map(|x| x.homes.clone()).collect();
+         }
+         let seed = mix(fixed.salt, spot(s));
+-        let Trial { agree, margin, deals, pool, within, between, pull, .. } = self.trial;
+-        let weighing = Weighing { agree, margin, hedge: self.options.hedge, deals };
++        let Trial { agree, margin, deals, pool, within, between, pull, rich, bluffs, folds, calls, weak, .. } = self.trial;
++        let agree = agree || rich.is_some() && {
++            let prices = self.prices(self.options.pays.unwrap_or(0.0), s.num_players(), s.current_player().expect("our turn"), known);
++            !others.live().iter().all(|&p| self.rich(known[p], prices[p].1))
++        };
++        let weighing = Weighing { agree, margin, hedge: self.options.hedge, deals, bluffs, folds, calls, weak };
+         let pooled;
+         let (others, say) = if within != 1.0 || between.is_some() || pull.is_some() {
+             pooled = self.on_other_terms(fixed, s, known).feeling(followed.moods).louder(louder);
+@@ -486,10 +504,19 @@ impl Council {
+ 
+     /// The price of a hand against each seat's player, where `pays` is asked for: once for us, and with
+     /// [`Options::shared`] once more for everybody else whom the notes don't call surely unlike us.
+-    fn prices(&self, pays: f64, players: usize, us: usize, known: &Known<'_>) -> [f64; SEATS] {
++    fn prices(&self, pays: f64, players: usize, us: usize, known: &Known<'_>) -> [(f64, f64); SEATS] {
+         let others = (0..players).filter(|&p| p != us);
+         let like: Vec<usize> = others.filter(|&p| self.options.shared && !self.known_unlike_us(known[p])).collect();
+-        std::array::from_fn(|p| pays * (1 + like.iter().filter(|&&q| q != p).count()) as f64)
++        std::array::from_fn(|p| {
++            let times = (1 + like.iter().filter(|&&q| q != p).count()) as f64;
++            let dear = self.trial.rich.map_or(f64::INFINITY, |x| x * times);
++            (if self.rich(known[p], dear) { dear } else { pays * times }, dear)
++        })
++    }
++
++    /// Whether a player has paid more than the credit, and enough for a hand at the higher price ([`Trial::rich`]).
++    fn rich(&self, notes: Option<&Notes>, dear: f64) -> bool {
++        notes.is_some_and(|x| x.covers(self.options.credit + dear))
+     }
+ 
+     /// Whether everybody still in beside us has paid for this hand, if that is asked for.
+@@ -498,7 +525,7 @@ impl Council {
+         let us = s.current_player().expect("our turn");
+         let prices = self.prices(pays, s.num_players(), us, known);
+         let mut live = (0..s.num_players()).filter(|&p| p != us && !s.is_folded(p));
+-        live.all(|p| known[p].is_some_and(|notes| notes.covers(prices[p])))
++        live.all(|p| known[p].is_some_and(|notes| notes.covers(prices[p].0)))
+     }
+ 
+     /// The price of a hand against each seat's player if the council is open against them before the hand
+@@ -506,8 +533,8 @@ impl Council {
+     pub fn open_against(&self, players: usize, us: usize, known: &Known<'_>) -> [Option<f64>; SEATS] {
+         let prices = self.prices(self.options.pays.unwrap_or(0.0), players, us, known);
+         std::array::from_fn(|p| {
+-            let covered = p != us && known[p].is_some_and(|notes| notes.covers(prices[p]));
+-            (covered && (!self.options.gate || self.known_unlike_us(known[p]))).then_some(prices[p])
++            let covered = p != us && known[p].is_some_and(|notes| notes.covers(prices[p].0));
++            (covered && (!self.options.gate || self.known_unlike_us(known[p]))).then_some(prices[p].0)
+         })
+     }
+ 
+@@ -641,7 +668,7 @@ impl Player for Seated {
+             let known: Known = std::array::from_fn(|seat| view.player_id(seat).and_then(|id| self.notes.get(&id)));
+             let (prices, open) = (self.council.prices(pays, n, view.seat(), &known), self.council.open_against(n, view.seat(), &known));
+             let found = |seat: usize| self.followed.open[(seat + n - s.button()) % n];
+-            std::array::from_fn(|seat| if open[seat].is_some() || found(seat) { prices[seat] } else { 0.0 })
++            std::array::from_fn(|seat| if open[seat].is_some() || found(seat) { prices[seat].0 } else { 0.0 })
+         });
+         for seat in (0..view.num_players()).filter(|&p| p != view.seat()) {
+             if let Some(id) = view.player_id(seat) {
+@@ -739,6 +766,8 @@ pub struct Named<'a> {
+     pub load: Load,
+     pub read: ReadRules,
+     pub options: Options,
++    /// Lab build only (docs/research/runs/council/room_safety): the words of a trial.
++    pub trial: Trial,
+ }
+ 
+ impl<'a> Named<'a> {
+@@ -762,7 +791,9 @@ impl<'a> Named<'a> {
+             load: Load::Read,
+             read: ReadRules::default(),
+             options: Options::default(),
++            trial: Trial::default(),
+         };
++        named.trial = Trial::split(options)?.0;
+         let switch = |value: &str| match value {
+             "on" | "1" => Ok(true),
+             "off" | "0" => Ok(false),
+@@ -771,6 +802,7 @@ impl<'a> Named<'a> {
+         for option in options.split('&').filter(|x| !x.is_empty()) {
+             let (key, value) = option.split_once('=').ok_or(format!("{option:?} is not an option"))?;
+             match key {
++                "agree" | "margin" | "deals" | "pool" | "within" | "between" | "pull" | "fitted" | "voice" | "rich" | "bluffs" | "folds" | "calls" | "weak" => {}
+                 "tables" => named.tables = Some(Path::new(value)),
+                 "read" => named.read = ReadRules::parse(value)?,
+                 "map" => named.load = if switch(value)? { Load::Map } else { Load::Read },
+@@ -841,7 +873,7 @@ impl<'a> Named<'a> {
+ 
+     /// Opens the council on its file, for a table of six.
+     pub fn open(&self) -> Result<Council, String> {
+-        Ok(Council::new(self.open_file()?, self.options.clone()))
++        Ok(Council::new(self.open_file()?, self.options.clone()).on_trial(self.trial))
+     }
+ 
+     /// The strategy file alone.
+diff --git a/engine/crates/council/src/fixed.rs b/engine/crates/council/src/fixed.rs
+index 4aa82f12..7b523895 100644
+--- a/engine/crates/council/src/fixed.rs
++++ b/engine/crates/council/src/fixed.rs
+@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
+ 
+ use nlhe::{Action, Card, Config, Deal, State};
+ 
+-use crate::cards::{mask, Starts, HANDS};
++use crate::cards::{mask, OnBoard, Starts, HANDS};
+ use crate::deals::{dealt, Dealt, Ours, Round, Way};
+ use crate::dice::{mix, Dice};
+ use crate::models::{Boards, Drawer, Model};
+@@ -394,11 +394,31 @@ pub struct Weighing {
+     pub hedge: f64,
+     /// This many times the usual number of deals, in both looks.
+     pub deals: usize,
++    /// Lab build only (docs/research/runs/council/room_safety). Without them the council never bets or raises with a weak hand where
++    /// the file checks, calls or folds, never folds where the file stays in, and never calls where the file folds. Weak: it beats less
++    /// than this share of all hands.
++    pub bluffs: bool,
++    pub folds: bool,
++    pub calls: bool,
++    pub weak: f64,
+ }
+ 
+ impl Weighing {
++    /// Whether a move is banned for a hand where the file makes another one.
++    fn bans(&self, hand: [Card; 2], place: Option<&OnBoard>, home: Action, a: Action) -> bool {
++        let at = Starts::get().at(hand);
++        let weak = || place.map_or(1.0 - Starts::get().place[at], |x| x.place[at] as f64) < self.weak;
++        match (home, a) {
++            (Action::RaiseTo(_), Action::RaiseTo(_)) => false,
++            (_, Action::RaiseTo(_)) => !self.bluffs && weak(),
++            (_, Action::Fold) => !self.folds,
++            (Action::Fold, _) => !self.calls,
++            _ => false,
++        }
++    }
++
+     pub fn usual(hedge: f64) -> Weighing {
+-        Weighing { agree: true, margin: 1.0, hedge, deals: 1 }
++        Weighing { agree: true, margin: 1.0, hedge, deals: 1, bluffs: true, folds: true, calls: true, weak: 0.6 }
+     }
+ }
+ 
+@@ -540,11 +560,12 @@ pub fn judge_by<'a>(
+     seed: u64,
+     clock: &'a Clock,
+ ) -> Vec<Vec<Action>> {
+-    let &Weighing { agree, margin, hedge, deals } = weighing;
++    let &Weighing { agree, margin, hedge, deals, .. } = weighing;
+     let looks = [FIRST * deals, SECOND * deals];
+     let mut all = moves(s);
+     let tried = all.len();
+     let mut races: Vec<Vec<Race>> = vec![];
++    let place = (!weighing.bluffs && !s.board().is_empty()).then(|| OnBoard::new(s.board()));
+     for x in asked {
+         let mut race = |home: &Action| {
+             let known = all.iter().position(|a| a == home);
+@@ -552,7 +573,8 @@ pub fn judge_by<'a>(
+                 all.push(*home);
+                 all.len() - 1
+             });
+-            Race { home, others: (0..tried).filter(|&a| a != home).map(|a| (a, f64::MAX)).collect() }
++            let others = (0..tried).filter(|&a| a != home && !weighing.bans(x.hand, place.as_ref(), all[home], all[a]));
++            Race { home, others: others.map(|a| (a, f64::MAX)).collect() }
+         };
+         races.push(x.homes.iter().map(&mut race).collect());
+     }
+diff --git a/engine/crates/council/src/notes.rs b/engine/crates/council/src/notes.rs
+index 396fcefd..419876d8 100644
+--- a/engine/crates/council/src/notes.rs
++++ b/engine/crates/council/src/notes.rs
+@@ -60,10 +60,13 @@ impl Notes {
+     pub fn line(&self) -> String {
+         let paid = Some(&self.paid).filter(|&&x| x != 0.0);
+         let all = [&self.sure, &self.file].into_iter().chain(self.models.iter().flatten()).chain(paid);
+-        all.map(|x| format!("{x:?}")).collect::<Vec<_>>().join(" ")
++        // lab build only: what the player has been through, where single people are asked
++        let past = if self.past == Past::default() { String::new() } else { format!(" ; {}", self.past.line()) };
++        all.map(|x| format!("{x:?}")).collect::<Vec<_>>().join(" ") + &past
+     }
+ 
+     pub fn of_line(line: &str, library: &[Vec<Model>]) -> Result<Notes, String> {
++        let (line, past) = line.split_once(" ; ").map_or((line, None), |(a, b)| (a, Some(b)));
+         let numbers: Result<Vec<f64>, _> = line.split_whitespace().map(str::parse).collect();
+         let numbers = numbers.map_err(|e| format!("notes: {e}"))?;
+         let mut notes = Notes::new(library);
+@@ -74,6 +77,9 @@ impl Notes {
+         (notes.sure, notes.file) = (numbers[0], numbers[1]);
+         notes.models.iter_mut().flatten().zip(&numbers[2..]).for_each(|(x, &n)| *x = n);
+         notes.paid = numbers.get(places).copied().unwrap_or(0.0);
++        if let Some(past) = past {
++            notes.past = Past::of_line(past).ok_or("notes: what the player has been through")?;
++        }
+         Ok(notes)
+     }
+ 
+diff --git a/engine/crates/folknet/src/past.rs b/engine/crates/folknet/src/past.rs
+index 851955e4..ec3232e3 100644
+--- a/engine/crates/folknet/src/past.rs
++++ b/engine/crates/folknet/src/past.rs
+@@ -26,6 +26,21 @@ impl Past {
+         self.folds = if entered { 0 } else { self.folds + 1 };
+     }
+ 
++    /// Lab build only: as a line of numbers, and back.
++    pub fn line(&self) -> String {
++        self.nets.iter().map(|x| format!("{x:?} ")).collect::<String>() + &self.folds.to_string()
++    }
++
++    pub fn of_line(line: &str) -> Option<Past> {
++        let (nets, folds) = line.trim().rsplit_once(' ')?;
++        let mut past = Past::default();
++        for x in nets.split(' ') {
++            past.add(x.parse().ok()?, true);
++        }
++        past.folds = folds.parse().ok()?;
++        Some(past)
++    }
++
+     /// Hands since they sat down, won since then, won in the last hand, the last 5 and the last 20,
+     /// the worst and the best of the last 10, hands in a row they didn't enter.
+     pub fn numbers(&self) -> [f32; PAST] {
