@@ -12405,6 +12405,15 @@ A lab test in the bigger tree with 20 card groups, nothing adopted. `runs/traine
 - **With the council on both files** the gain stays: +2.9 ± 0.6 (four pairs).
 - **A trap in the measuring:** half of (a file alone among five strangers, minus a stranger alone among five of it) said +46 for a file that loses 19 alone. Five copies of a file from another game pull the stranger into pots it doesn't know. Read both seatings, each on its own.
 
+### A review of the weak seats, 25 December 2026 ($0)
+
+`docs/research/runs/trainer_hands/weak_seats/REVIEW.md`, of `claude/weak-seats-1` at `52b4da36`, before any money. In Leduc, where the best answer can be computed.
+
+- **The code holds:** against players whose moves give their hands away the every-hand trainer comes as close to the perfect answer as today's trainer does with nobody weak (two and three players, 1 and 4 threads).
+- **It isn't the restricted Nash response it was called.** Solved exactly for two players at p = 0.1: a perfect attacker wins 0.154 and 0.168 chips a hand from the form as built, 0.006 and 0.010 from the real one, for about the same gain from the weak player. With three players a second set of numbers for the free opponents cuts it to a half (p = 0.1) and to a fifth or a half (p = 0.3).
+- **Before money:** the attackers decide, a stopped run must not go on without its weak seats, and the exam's weak tables are relatives of the practice players.
+- **Clock:** 17 to 20% fewer rounds a second at p = 0.1, the same on 1, 2 and 4 threads; the weak players' own code is 11% of a round.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
