@@ -52,7 +52,16 @@ This is the restricted Nash response of Johanson, Zinkevich and Bowling (2007) a
 | 0.1 | 10,504 and 10,276 | 8% fewer |
 | 0.2 | 9,627 and 9,164 | 17% fewer |
 
-Far from a third. A model is asked for one hand only, and what it knows of a street is kept while the deal lasts. The first turns are a little quick, because a fresh solver has seen little. The rounds of the real trainings stand below.
+**This test is kind to the weak seats.** In a real training of 12 minutes p = 0.1 costs more (measured, 11:25 UTC):
+
+| Training | Rounds in 12 minutes | Against none | Situations met |
+| --- | --- | --- | --- |
+| e0, nobody weak | 9,158,611 | | 42.2 million |
+| a10, p = 0.1 | 7,556,339 | 17% fewer | 57.2 million, 36% more |
+
+I think the reason is memory, not the models: the hands go to more places of the tree, and each new place is slow to fetch. I haven't measured that apart. It stays under a third, so nothing is changed. A model is asked for one hand only, and what it knows of a street is kept while the deal lasts.
+
+**The stranger was trained beside tests** and got 4,259,311 rounds in its 11 minutes, about half of what an idle machine makes. Decided at 11:27 UTC, before any figure: it is trained again with nothing beside it, same seed and recipe, and every file is judged against that one. This keeps the figures next to the trembling hand's.
 
 ## The pilot: the plan, written before any figure (10:42 UTC)
 
@@ -101,6 +110,21 @@ The trembling hand never read the folk, so for this comparison the unrelated gai
 **3. With the council on top.** Both files get the same council, the one our best bot plays with (`docs/research/runs/exam/outside/council-pays-first.json`), on the same players and cards. The idea is dead for our best bot if the unrelated gain is then under 1 bb/100, or under 2 of its own errors when that error is 1 or less. If the error is larger than 1 the answer is "not known yet", and I say how many sessions would settle it.
 
 Only a form that passes 1 and 2 and isn't dead by 3 gets a reading with several fresh pairs of trainings. Its own rule is written before it starts.
+
+## The first figures (11:39 UTC, half of the answer)
+
+a10 (all four kinds, p = 0.1) minus e0, bb/100, 24,000 sessions a table, ± the cards alone:
+
+| Table | e0 itself | a10 minus e0 | Did a10 practise with that maker's players? |
+| --- | --- | --- | --- |
+| formula | +27.5 | +10.8 ± 0.3 | Yes (G) |
+| amateur | +9.8 | +17.4 ± 0.4 | Yes (R) |
+| learned | +32.1 | +12.4 ± 0.4 | Yes (T) |
+| folk | +10.0 | +15.6 ± 0.5 | Related ones (T and D) |
+
+- **This lab matches the trembling hand's:** its file without trembling had +27.4, +9.5 and +32.3 at the three kinds.
+- **These aren't the figures that count.** Those come from gr10 and td10. What it costs among strong players isn't read yet.
+- a10 limps first in with 19 to 23% of its hands from the first four seats, e0 with 6 to 9%. The trembling hand's file did much the same (22 to 29%).
 
 ## Trade-offs (safeguard 1)
 
