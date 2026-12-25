@@ -1,6 +1,6 @@
 # "Two files", read by somebody who wants to break it ($0)
 
-## STRONG STRANGERS: V's loss did not repeat. Three blocks together: V costs 0.5 ± 0.5, today's bot 0.0 ± 0.5 (21:30 UTC)
+## STRONG STRANGERS: V's loss did not repeat. Three blocks together: V costs 0.5 ± 0.5, today's bot 0.0 ± 0.5 (21:28 UTC)
 
 Five of the outside bot's file against one of ours, 300 hands a session, every changed move and every switch played out 60 times. bb/100 more than our plain file. `a20` is our own practice file here (0.2 of the seats weak, all four kinds), not one of the plan's; P 0.12 (T, V2) and 0.18 (V), `c` 0.12.
 
@@ -43,7 +43,7 @@ Read: 7fd788bde, everything that differs from d3733edfb, and the script and `rea
 
 **What must change (both make a candidate look better than it is):**
 
-1. **Lines d and f leave out what the council's own changes lose among strong strangers.** `strong()` in `read.py` takes only the switch. But V changes more moves than today's bot. Against five of the outside bot's file V's changes cost **1.95 ± 0.72 bb/100** more than our plain file (24 sessions, only 34 changed moves). Today's bot's cost 1.31 ± 1.40 there, so nobody knows yet whether V is worse than today's bot. *(21:30: fresh cards say no such thing, see above.)* The exam's limit is 0.75. The rows hold the figure already. **Fix:** `strong=` for line f is `priced` plus `switched` (the script's `worth`) less today's bot's, not line d's product.
+1. **Lines d and f leave out what the council's own changes lose among strong strangers.** `strong()` in `read.py` takes only the switch. But V changes more moves than today's bot. Against five of the outside bot's file V's changes cost **1.95 ± 0.72 bb/100** more than our plain file (24 sessions, only 34 changed moves). Today's bot's cost 1.31 ± 1.40 there, so nobody knows yet whether V is worse than today's bot. *(21:28: fresh cards say no such thing, see above.)* The exam's limit is 0.75. The rows hold the figure already. **Fix:** `strong=` for line f is `priced` plus `switched` (the script's `worth`) less today's bot's, not line d's product.
 2. **The one stranger of the plan can't show anything.** It comes from our own recipe and only sorts cards differently. Against five of such a file (another lab file of ours, 60 groups) FILE2 played **5 of 14,400 hands**, against the outside bot **75 of 14,400** (0.5%). So line d is passed before it is played. With the outside bot it still passes: the switch cost 0.18 ± 0.15 there for T and 0.14 ± 0.14 for V. **Fix:** the outside bot as second stranger in `strangers`. I have its file and can play that step here for gr10 and td20: about 5 minutes a candidate and 24 sessions.
 
 **What is missing, and is being measured here:**

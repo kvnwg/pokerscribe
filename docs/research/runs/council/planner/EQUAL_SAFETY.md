@@ -95,8 +95,8 @@ At `gut` nobody knows what a practised file brings. Without it, T would be 3 beh
 | 0.2, 0.05 | formula | 6.2% | 0.17% | 0 | -0.1 |
 | 0.2, 0.05 | learned | 5.5% | 0 | 0 | -16 |
 
-- With `c` 0.001 FILE2 plays whenever the gate allows it. The real prices are higher, so it plays less, and the bold line is the worst case. At `c` 0.05 nobody was lost in 160 ends (the last two lines, added at 21:30 UTC), but one came close (-0.1).
-- **So for a 0.2 file (td20, gr20) I would keep the rule "one of us if either file explains him".** Once two of ours are wrong about each other, they are sure of it (+26), and nothing brings them back. It costs next to nothing at the weak tables: FILE2 plays 0.1 to 1.0 points less of the hands (`TWO_FILES_REVIEW.md`, 21:30 UTC).
+- With `c` 0.001 FILE2 plays whenever the gate allows it. The real prices are higher, so it plays less, and the bold line is the worst case. At `c` 0.05 nobody was lost in 160 ends (the last two lines, added at 21:28 UTC), but one came close (-0.1).
+- **So for a 0.2 file (td20, gr20) I would keep the rule "one of us if either file explains him".** Once two of ours are wrong about each other, they are sure of it (+26), and nothing brings them back. It costs next to nothing at the weak tables: FILE2 plays 0.1 to 1.0 points less of the hands (`TWO_FILES_REVIEW.md`, 21:28 UTC).
 
 ## How to repeat it
 
