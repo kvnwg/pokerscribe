@@ -328,6 +328,10 @@ def leftovers(gcloud: Gcloud, bucket: str | None, disk_monthly,
 # The C4A quota as the console shows it: "CPUs per VM family", vm_family C4A, per region.
 VM_FAMILY_METRIC = "compute.googleapis.com/cpus_per_vm_family"
 VM_FAMILY_QUOTA_ID = "CPUS-PER-VM-FAMILY-per-project-region"
+# All Hyperdisk Balanced of the project in a region, in GB. `regions describe` doesn't show it. On 25 Dec 2026 it
+# was 500, a launch asked for 520, and Google refused the machine.
+DISK_METRIC = "compute.googleapis.com/hyperdisk_balanced_total_storage"
+DISK_QUOTA_ID = "HDB-TOTAL-GB-per-project-region"
 
 
 def parse_vm_family_quota(info, region: str, family: str) -> dict | None:
@@ -338,13 +342,17 @@ def parse_vm_family_quota(info, region: str, family: str) -> dict | None:
     where an entry with fewer dimensions is the default for the rest. The most specific entry
     that matches wins; a value of -1 means no limit. None when nothing matches or the format
     is not the one expected: the caller then says it couldn't read the quota."""
+    return parse_quota(info, region, VM_FAMILY_METRIC, VM_FAMILY_QUOTA_ID, family)
+
+
+def parse_quota(info, region: str, metric: str, quota_id: str, family: str = "") -> dict | None:
+    """The same for any quota per region (``parse_vm_family_quota`` has the format)."""
     infos = info if isinstance(info, list) else [info]
     best = None
     for q in infos:
         if not isinstance(q, dict):
             continue
-        if q.get("metric") != VM_FAMILY_METRIC and \
-                str(q.get("quotaId", "")).upper() != VM_FAMILY_QUOTA_ID.upper():
+        if q.get("metric") != metric and str(q.get("quotaId", "")).upper() != quota_id.upper():
             continue
         for d in q.get("dimensionsInfos") or []:
             if not isinstance(d, dict):
@@ -370,7 +378,17 @@ def parse_vm_family_quota(info, region: str, family: str) -> dict | None:
 def vm_family_quota(gcloud: Gcloud, region: str, family: str) -> dict | None:
     """The CPUs-per-VM-family quota's limit through the Cloud Quotas API (needs
     cloudquotas.googleapis.com and gcloud beta), or None. Usage is not part of that API."""
-    for args in (["beta", "quotas", "info", "describe", VM_FAMILY_QUOTA_ID,
+    return _quota_limit(gcloud, region, VM_FAMILY_METRIC, VM_FAMILY_QUOTA_ID, family)
+
+
+def disk_quota(gcloud: Gcloud, region: str) -> dict | None:
+    """The limit of all Hyperdisk Balanced in the region, in GB, the same way, or None."""
+    return _quota_limit(gcloud, region, DISK_METRIC, DISK_QUOTA_ID)
+
+
+def _quota_limit(gcloud: Gcloud, region: str, metric: str, quota_id: str,
+                 family: str = "") -> dict | None:
+    for args in (["beta", "quotas", "info", "describe", quota_id,
                   "--service=compute.googleapis.com"],
                  ["beta", "quotas", "info", "list", "--service=compute.googleapis.com"]):
         try:
@@ -378,7 +396,7 @@ def vm_family_quota(gcloud: Gcloud, region: str, family: str) -> dict | None:
         except GcloudError:      # not JSON
             continue
         if info:
-            q = parse_vm_family_quota(info, region, family)
+            q = parse_quota(info, region, metric, quota_id, family)
             if q is not None:
                 return q
     return None

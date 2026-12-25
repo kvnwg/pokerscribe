@@ -12241,6 +12241,42 @@ Seeds 1,317,781 to 1,317,800. **`runs/trainer_hands/council_tricks/README.md`**,
 - **Among strong files it holds: +0.11 ± 0.12** in chips, -0.02 ± 0.06 priced, 1,200 sessions (above -1 after two errors). Half of them were among today's tree with the same card groups, an easy test. The small stranger alone: +0.22 ± 0.24 and -0.06 ± 0.13.
 - **Not shown:** a second training, a full-size file, other attackers than fcpa6.
 
+## The small bot for the play table: near R4 at weak tables, made in minutes (24 Dec 2026, $0)
+
+The play table (`docs/PLAY_TABLE.md`) needs a strategy that the owner's laptop can make and hold. `engine/crates/play`'s `small-bot`: 10 card groups by the chance to win, `six-lean`, every hand at once, 6 million
+rounds. The recipe of the council's lab stranger, without the checkpoint (1.9 GB, twice during a save). Only a size and a strength for a page, no version and no gate. Seeds 1,317,701 to 1,317,704, the exam's tuning seeds 1,316,654 and 1,316,655.
+
+- **Size and time:** strategy 321 MB, card groups 138 MB, 1.7 GB of memory at the peak. 4 threads: 12.6 minutes beside other work, about 11,000 rounds a second on an idle machine.
+- **At the exam's weak tables** (1,500 sessions of 300 hands each, bb/100): `formula` +24.3 ± 1.2, `amateur` +6.8 ± 1.5, `learned` +28.1 ± 1.4. R4 read +24.2, +12.8 and +34.1 in the first exam, on other cards.
+- **Rounds:** 1 and 2.5 million on the same cards: `amateur` -0.9 and +2.4, the other two tables level with 6 million within 2 errors.
+- **With the frozen "pays first" council on top** (100 sessions each, same cards): +14.6 ± 2.4, +14.0 ± 2.7 and +10.1 ± 2.2 more.
+- **At the table:** five councils answer in 0.4 ms in the middle and 0.7 s at worst (4 busy cores), with 0.55 GB of memory, mostly the mapped file.
+- **One of it among five B0** (2,000 deals, each in every seat, seeds 1,317,703 and 1,317,704): -5.1 ± 6.0. Mark 3 read +2.5 ± 3.2 and +8.4 ± 3.2 there. Too few deals to say more than "somewhat weaker".
+- **The council's code was moved, not changed** (`Seated::answers`, so that it can also advise): 12 sessions of 300 hands at `learned` with main's code and with this one, the file and the council on it: every row the same.
+
+## The next exam's kit judges two versions: the bigger tree's file, alone and with the safer council (25 Dec 2026, $0)
+
+A kit, no strength result, and nothing launched. `runs/exam/next/PLAN.md` and `LAUNCH.md`.
+
+- **Two versions, one exam, cap $4 as before.** `big-tree` is the plain new file. `big-tree-council` is the same file with the frozen council that passed on the outside bot's file, read in two steps through the plain
+  file. A switch in `settings.json` turns it on, "no" until two free lab tests have passed. With "no" the plain file sees the same cards.
+- **The outside bot plays through our own reader**, the same bot to the last digit. That saves its locked-up server and about 35 minutes, which pays for the council. The seven old tables are gone, after two exams as planned.
+- **What each pair of verdicts means is fixed before any hand**, in the plan and in code with tests. A limit broken by the file refuses the council's version too, except at the weak tables alone. Which bot is fielded is the
+  owner's word; one table sets it beside the outside bot's file with the council, from the second exam.
+- **Time, estimated:** all that decides after about 86 minutes, or 117 at the lab's speed; the whole run about 136 minutes and $3.45. BR6 in the new tree is last and may be cut.
+- **The chances, by the training's own plan** (`chances.py`): the file adopted 0.93, with the council 0.77, if it is 0.2 behind R4 among strong files, +2.4 at the weak tables. At 0.5 behind: 0.31 and 0.11. The loss among strong files decides.
+- **A small whole run** with lab files, 81 minutes on 4 cores, tuning seeds 1,316,654 to 1,316,657: the job works from start to end, all four bad versions refused, `twin` 0, the known reading the same, the plain tables
+  the same to the last digit with the switch on "no". Today's engine plays the frozen council's very hands: 528 sessions at 14 tables, the same as with the build it was frozen in.
+
+## The bigger tree's full-size training stopped itself: 64 cores do a quarter of the planned work (25 Dec 2026, $0.84)
+
+No file and no strength result. `runs/trainer_hands/full_size/RESULTS.md`.
+
+- **37,329 rounds a second on 64 cores, steady for 12 minutes.** Planned were 155,000, from 4 threads. The plan's floor is 40,000, so the job stopped, and the machine deleted itself.
+- **Likely reason: a jam.** All cores pass the same few first decisions behind simple spin locks, 4.2 waits a round. On 24 December 32 cores were faster than 64 there.
+- **Huge pages never worked on the rented machine:** 1 GB of 103. Its Linux 6.1 splits a huge page that is read before it is written. Our test machines have a newer one.
+- **Next:** a repair of the trainer, a short speed test on 64 real cores, then the same training again, all inside the owner's $7 for it.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
