@@ -12277,6 +12277,16 @@ No file and no strength result. `runs/trainer_hands/full_size/RESULTS.md`.
 - **Huge pages never worked on the rented machine:** 1 GB of 103. Its Linux 6.1 splits a huge page that is read before it is written. Our test machines have a newer one.
 - **Next:** a repair of the trainer, a short speed test on 64 real cores, then the same training again, all inside the owner's $7 for it.
 
+## The outside bot's file in a seventh of the room, without changing one answer (25 Dec 2026, $0)
+
+- **The file B, 28.3 GB, now also comes as 4.22 GB.** The old one keeps an 8-byte key for every entry. The new one keeps every betting line once, with its card groups and their chances. Nothing is rounded.
+- **Exactly the same:** all 2,375,883,342 entries, one by one, and nothing more in the new file. 2,131,814 decisions against the bot's own server, 6,000 plain and 240 council sessions, 1,100 attackers' deals: no
+  difference.
+- **Faster where memory is short.** The council on B, 8 sessions with nothing read before: 20 s instead of 129 on a machine with 16 GB, 18 s instead of 276 with 6 GB free.
+- **Making it:** 34 minutes, 9.4 GB of memory, no disk but the result; also straight from the download. So a Mac with 8 GB can use it but not make it.
+- No strength question was asked, nothing is adopted, and no part of B is in the repository. `runs/outside_bot/SMALL.md`; seeds 1,316,902 to 906 and 912, and the exam's tuning seed 1,316,672 again.
+- **Their biggest file** would shrink from 170 GB to about 26, an estimate. A plan only: `runs/outside_bot/BIGGEST.md`.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

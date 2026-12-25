@@ -57,7 +57,7 @@ One free machine (4 cores, 16 GB), nothing else running. "6 GB free": another pr
 | The same again | 1.3 | 1.0 | 1.1 | 0.8 |
 
 - **The small file fits into the memory, the original doesn't.** That is the whole gain. After the first run the disk no longer matters, and the small laptop is as fast as the big machine.
-- **On a machine with more than 30 GB of memory** the gain would be small. There both files lie in memory, and most of the time goes into the council's own thinking.
+- **On a machine with more than 30 GB of memory** the gain should be small, because there both files lie in memory. Not measured.
 
 **One question: all 1,326 hands at a new situation**, in microseconds, one thread, mean of 300 situations:
 
@@ -106,7 +106,7 @@ It works in two passes. The first keeps a short mark for every key and walks thr
 
 **What to free up:** with 3 to 5 GB free today, about 1 to 3 GB more. Removing `engine/target` (`cargo clean` in `engine/`) may be enough; it is built again when needed.
 
-**Step 1, on a rented machine that runs anyway** (nothing is rented for this). It needs 11 GB of free memory and @GETTIME@. It puts six things into one folder: the small file, the card groups, `LICENSE`, `NOTICE` and `CHANGED.txt`, which says what was changed.
+**Step 1, on a rented machine that runs anyway** (nothing is rented for this). It needs 11 GB of free memory and @GETTIME@. It puts five things into one folder: the small file, the card groups, `LICENSE`, `NOTICE` and `CHANGED.txt`, which says what was changed.
 
 ```bash
 bash docs/research/runs/outside_bot/small/get.sh /data/b-small && gcloud storage cp -r /data/b-small gs://BUCKET/outside/
