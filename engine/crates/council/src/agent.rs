@@ -19,8 +19,9 @@ use crate::dice::{mix, Dice};
 use crate::fitted::Pull;
 use crate::fixed::{judge_by, spot, turned, Asked, Candidate, Clock, Followed, Others, Weighing, GROUP};
 use crate::gaps::{unstored, Untold, PLCP, QUIET};
-use crate::models::{library, Kind, Model};
+use crate::models::{library_with, Kind, Model};
 use crate::notes::{Notes, GATE};
+use crate::people::{self, Moods, Source};
 use crate::reading::{turn, Reading};
 use crate::rule::{choose, HEDGE};
 use crate::spot::SEATS;
@@ -123,6 +124,8 @@ pub struct Trial {
     pub pull: Option<Pull>,
     /// With `pull`: so many models of each kind are fitted, the most different ones ([`crate::unlike`]).
     pub fitted: usize,
+    /// The part of the average that single people have ([`Kind::People`]), whatever the number of kinds. `None`: as much as every other kind.
+    pub voice: Option<f64>,
 }
 
 /// A power of [`Trial::within`] or [`Trial::between`] after so many hands.
@@ -132,7 +135,7 @@ fn power(p: f64, hands: u32) -> f64 {
 
 impl Trial {
     /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=N`, `pool=on|off`, `within=X`, `between=X`,
-    /// `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`. What is left is
+    /// `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`. What is left is
     /// for [`Named::parse`], which knows none of them. For the programs that measure, not for an agent's name.
     pub fn split(words: &str) -> Result<(Trial, String), String> {
         let (mut trial, mut rest) = (Trial::default(), vec![]);
@@ -155,6 +158,7 @@ impl Trial {
                     trial.pull = Some(Pull { before, after, floor: Some(floor).filter(|x| *x < 0.5).ok_or_else(wrong)? });
                 }
                 Some(("fitted", x)) => trial.fitted = x.parse().ok().filter(|n| (1..=1000).contains(n)).ok_or_else(wrong)?,
+                Some(("voice", x)) => trial.voice = Some(x.parse().ok().filter(|m| (0.01..=0.99).contains(m)).ok_or_else(wrong)?),
                 Some(("deals", x)) => trial.deals = x.parse().ok().filter(|n| (1..=100).contains(n)).ok_or_else(wrong)?,
                 _ => rest.push(word),
             }
@@ -167,7 +171,7 @@ impl Default for Trial {
     /// None: as every named council weighs them.
     fn default() -> Trial {
         let Weighing { agree, margin, deals, .. } = Weighing::usual(0.0);
-        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, pull: None, fitted: 64 }
+        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, pull: None, fitted: 64, voice: None }
     }
 }
 
@@ -192,7 +196,13 @@ pub type Known<'a> = [Option<&'a Notes>; SEATS];
 
 impl Council {
     pub fn new(file: Arc<dyn File>, options: Options) -> Council {
-        let library = library(&options.kinds, options.library_seed);
+        let own = if options.kinds.contains(&Kind::People) { people::own() } else { None };
+        Council::with_people(file, options, own.as_ref())
+    }
+
+    /// [`Council::new`], where the single people come from `people`: for the programs that measure.
+    pub fn with_people(file: Arc<dyn File>, options: Options, people: Option<&Source>) -> Council {
+        let library = library_with(&options.kinds, options.library_seed, people);
         let order = options.fixed.as_ref().map_or(vec![], |fixed| {
             let of_kind = |models: &Vec<Model>| {
                 let mut order = unlike::order(models);
@@ -201,7 +211,7 @@ impl Council {
             };
             library.iter().map(of_kind).collect()
         });
-        let quickest = [Kind::Learned, Kind::Invented, Kind::Amateurs, Kind::Doubles];
+        let quickest = [Kind::Learned, Kind::Invented, Kind::Amateurs, Kind::Doubles, Kind::People];
         let file: Arc<dyn File> = if options.quiet.is_none() && file.has_gaps() { Arc::new(Untold(file)) } else { file };
         let say = quickest.iter().filter_map(|kind| options.kinds.iter().position(|k| k == kind)).collect();
         Council { file, library, order, say, options, trial: Trial::default(), fitted: vec![], struck: AtomicU64::new(0) }
@@ -211,6 +221,8 @@ impl Council {
     pub fn on_trial(self, trial: Trial) -> Council {
         assert!(self.is_fixed() || trial == Trial::default(), "a trial is of a fixed council");
         assert!(trial.between.is_none() || trial.pool || !trial.agree, "between= means nothing where all kinds must agree");
+        assert!(trial.pull.is_none() || !self.options.kinds.contains(&Kind::People), "pull= can't correct single people");
+        assert!(trial.voice.is_none() || (!trial.agree && !trial.pool && self.options.kinds.contains(&Kind::People)), "voice= is the part of single people in an average");
         let fitted = self.order.iter().map(|x| x.iter().take(trial.fitted).copied().collect()).collect();
         Council { trial, fitted, ..self }
     }
@@ -390,6 +402,11 @@ impl Council {
         asked.iter().map(|x| x.homes.iter().map(|home| of(x, home)).collect()).collect()
     }
 
+    /// What each player had been through before this hand, if single people are asked and there are notes.
+    pub(crate) fn moods(&self, known: &Known<'_>) -> [Moods; SEATS] {
+        known.map(|notes| notes.map_or(Moods::default(), |x| x.past.moods()))
+    }
+
     fn answer_each(
         &self,
         s: &State,
@@ -406,7 +423,11 @@ impl Council {
         if !self.everybody_paid(s, known) {
             return asked.iter().map(|x| x.homes.clone()).collect();
         }
-        let others = Others::at(s, self.asked_of_all(fixed, s, known));
+        let louder = self.trial.voice.and_then(|part| {
+            let kind = self.options.kinds.iter().position(|k| *k == Kind::People)?;
+            Some((kind, (part / (1.0 - part) * (self.library.len() - 1) as f64).ln()))
+        });
+        let others = Others::at(s, self.asked_of_all(fixed, s, known)).feeling(followed.moods).louder(louder);
         if !others.live().iter().all(|&seat| self.hand_counts(|| followed.gap(file, seat))) {
             return asked.iter().map(|x| x.homes.clone()).collect();
         }
@@ -429,10 +450,10 @@ impl Council {
         let weighing = Weighing { agree, margin, hedge: self.options.hedge, deals };
         let pooled;
         let (others, say) = if within != 1.0 || between.is_some() || pull.is_some() {
-            pooled = self.on_other_terms(fixed, s, known);
+            pooled = self.on_other_terms(fixed, s, known).feeling(followed.moods).louder(louder);
             (&pooled, if pool { &[0][..] } else { &self.say[..] })
         } else if pool {
-            pooled = Others::at(s, vec![self.pooled(fixed, s, known)]);
+            pooled = Others::at(s, vec![self.pooled(fixed, s, known)]).feeling(followed.moods);
             (&pooled, &[0][..])
         } else {
             (&others, &self.say[..])
@@ -579,6 +600,7 @@ impl Seated {
             let known = std::array::from_fn(|k| known[(k + button) % n]);
             let clock = Clock::starting(self.council.options.fixed.as_ref().and_then(|x| x.limit));
             let s = turned(s);
+            self.followed.moods = self.council.moods(&known);
             self.followed.follow(&s, s.current_player().expect("our turn"));
             let asked = [Asked { hand: view.hole(), homes }];
             let answers = self.council.answer(&s, &asked, &mut self.followed, &known, &clock).swap_remove(0);
@@ -625,9 +647,13 @@ impl Player for Seated {
             if let Some(id) = view.player_id(seat) {
                 let library = self.council.library();
                 let notes = self.notes.entry(id).or_insert_with(|| self.council.nothing_known());
+                self.reading.feel(seat, &notes.past.moods());
                 match self.council.options.loudest {
                     Some(loudest) => notes.add_capped(library, &self.reading, &s, view.seat(), seat, loudest),
                     None => notes.add(library, &self.reading, &s, view.seat(), seat),
+                }
+                if self.council.options.kinds.contains(&Kind::People) {
+                    notes.lived(&s, seat);
                 }
                 notes.hands += (self.council.trial != Trial::default()) as u32;
                 if let (Some(pull), Some(fixed)) = (&self.council.trial.pull, &self.council.options.fixed) {
@@ -717,7 +743,7 @@ pub struct Named<'a> {
 
 impl<'a> Named<'a> {
     /// Reads the part of the name after [`PREFIX`]. Options: `tables=DIR`, `read=RULES` and `map=1`
-    /// as for a strategy file; `kinds=GTDR` (letters of [`Kind`]), `notes=on|off`, `gate=on|off`;
+    /// as for a strategy file; `kinds=GTDR` (letters of [`Kind`]; P, single people, only once there is a file of the council's own), `notes=on|off`, `gate=on|off`;
     /// `loudest=X`, the most a single hand may say for "not like us" ([`Options::loudest`]);
     /// `pays=X`, big blinds a hand that everybody still in must have paid before ([`Options::pays`]);
     /// `shared=on|off`, whether others who may be councils add to it ([`Options::shared`]); `credit=X`, what
@@ -793,10 +819,9 @@ impl<'a> Named<'a> {
                 }
                 "kinds" if value == "none" => named.options.kinds = vec![],
                 "kinds" => {
-                    let kind = |c| Kind::of_letter(c).ok_or(format!("kinds={value}: {c:?} is no kind of model"));
-                    let kinds = value.chars().map(kind).collect::<Result<Vec<_>, _>>()?;
-                    if kinds.is_empty() || (1..kinds.len()).any(|i| kinds[..i].contains(&kinds[i])) {
-                        return Err(format!("kinds={value}: each kind once, and at least one"));
+                    let kinds = Kind::of_letters(value)?;
+                    if kinds.contains(&Kind::People) && people::own().is_none() {
+                        return Err(format!("kinds={value}: the council has no people of its own yet (P)"));
                     }
                     named.options.kinds = kinds;
                 }

@@ -177,13 +177,14 @@ impl Readable {
         let us = s.current_player().expect("our turn");
         let moves = |x: &Vec<(Action, f64)>| x.iter().map(|x| x.0).collect();
         let asked: Vec<Asked> = hands.iter().zip(&homes).map(|(&hand, x)| Asked { hand, homes: moves(x) }).collect();
-        let mut followed = Followed::default();
-        followed.follow(s, us);
         let known: Known = std::array::from_fn(|seat| {
             let frozen = self.frozen.as_ref()?;
             let n = s.num_players();
             frozen.notes.get((seat + frozen.place + n - us) % n)?.as_ref()
         });
+        let mut followed = Followed::default();
+        followed.moods = self.council.moods(&known);
+        followed.follow(s, us);
         let answers = self.council.answer(s, &asked, &mut followed, &known, &Clock::default());
         let chances = |x: Vec<(Action, f64)>| x.into_iter().map(|x| x.1);
         answers.into_iter().zip(homes).map(|(moves, x)| moves.into_iter().zip(chances(x)).collect()).collect()

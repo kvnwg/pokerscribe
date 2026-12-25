@@ -11,6 +11,7 @@ use crate::doubles::{self, Doubles, Holding};
 use crate::fitted::{self, places, ByHand, Fit, Range};
 use crate::invented::{Invented, LEAST};
 use crate::learned::{self, Types};
+use crate::people::{self, Moods, Person, Sorted, Source};
 use crate::spot::{drawn, Did, Facts, Seen};
 
 /// A kind of model. The council holds several models of each, and every kind has its own say.
@@ -20,9 +21,12 @@ pub enum Kind {
     Learned,
     Doubles,
     Amateurs,
+    /// A fifth kind, only where it is asked for ([`crate::people`]).
+    People,
 }
 
 impl Kind {
+    /// The four that a council asks unless its name says otherwise.
     pub const ALL: [Kind; 4] = [Kind::Invented, Kind::Learned, Kind::Doubles, Kind::Amateurs];
 
     /// Its letter in an agent's name (`kinds=GTDR`) and in the audit's tables.
@@ -32,11 +36,22 @@ impl Kind {
             Kind::Learned => 'T',
             Kind::Doubles => 'D',
             Kind::Amateurs => 'R',
+            Kind::People => 'P',
         }
     }
 
     pub fn of_letter(letter: char) -> Option<Kind> {
-        Kind::ALL.into_iter().find(|k| k.letter() == letter)
+        Kind::ALL.into_iter().chain([Kind::People]).find(|k| k.letter() == letter)
+    }
+
+    /// The kinds that `letters` name: each once, and at least one.
+    pub fn of_letters(letters: &str) -> Result<Vec<Kind>, String> {
+        let kind = |c| Kind::of_letter(c).ok_or(format!("kinds={letters}: {c:?} is no kind of model"));
+        let kinds = letters.chars().map(kind).collect::<Result<Vec<_>, _>>()?;
+        if kinds.is_empty() || (1..kinds.len()).any(|i| kinds[..i].contains(&kinds[i])) {
+            return Err(format!("kinds={letters}: each kind once, and at least one"));
+        }
+        Ok(kinds)
     }
 }
 
@@ -61,6 +76,7 @@ pub enum Model {
     /// The file and the type in it.
     Learned(usize, usize),
     Double(usize),
+    Person(std::sync::Arc<Person>),
     /// One of the others with the corrections of [`crate::fitted`]. No kind of model is made of these either: a council makes them during a session if it is
     /// asked to.
     Fitted(std::sync::Arc<Model>, Fit),
@@ -94,6 +110,11 @@ fn files() -> &'static Files {
 
 /// Every model of the kinds asked for, kind by kind.
 pub fn library(kinds: &[Kind], seed: u64) -> Vec<Vec<Model>> {
+    library_with(kinds, seed, None)
+}
+
+/// [`library`], where the single people come from `people`.
+pub fn library_with(kinds: &[Kind], seed: u64, people: Option<&Source>) -> Vec<Vec<Model>> {
     let files = files();
     let mut dice = Dice::new(mix(seed, 777_001));
     let invented = (0..INVENTED).map(|_| Model::Invented(Invented::drawn(&mut dice))).collect();
@@ -103,23 +124,38 @@ pub fn library(kinds: &[Kind], seed: u64) -> Vec<Vec<Model>> {
     let doubles = (0..files.doubles.len()).map(Model::Double).collect();
     let mut all: [Vec<Model>; 4] = [invented, learned, doubles, amateurs];
     let at = |k: &Kind| Kind::ALL.iter().position(|x| x == k).expect("one of the four");
-    kinds.iter().map(|k| std::mem::take(&mut all[at(k)])).collect()
+    let of = |k: &Kind| match k {
+        Kind::People => Person::drawn(people.expect("somebody lends the people"), seed).into_iter().map(|x| Model::Person(x.into())).collect(),
+        k => std::mem::take(&mut all[at(k)]),
+    };
+    kinds.iter().map(of).collect()
 }
 
 /// A hand's boards so far, sorted once for everybody.
 #[derive(Default)]
-pub struct Boards([Option<OnBoard>; 3]);
+pub struct Boards([Option<OnBoard>; 3], [OnceLock<Sorted>; 3], [Card; 5]);
 
 impl Boards {
     /// Makes sure the board's cards so far are sorted.
     pub fn see(&mut self, board: &[Card]) {
         if board.len() >= 3 {
             self.0[board.len() - 3].get_or_insert_with(|| OnBoard::new(board));
+            self.2[..board.len()].copy_from_slice(board);
         }
     }
 
     pub(crate) fn on(&self, street: usize) -> &OnBoard {
         self.0[street - 1].as_ref().expect("the board was seen when the player acted")
+    }
+
+    /// The board's cards on a street that was seen.
+    fn cards(&self, street: usize) -> &[Card] {
+        &self.2[..street + 2]
+    }
+
+    /// The same as single people sort the hands, worked out when it is first asked for.
+    pub(crate) fn sorted(&self, street: usize) -> &Sorted {
+        self.1[street - 1].get_or_init(|| Sorted::new(self.cards(street)))
     }
 }
 
@@ -138,6 +174,7 @@ impl Model {
                 std::array::from_fn(|k| t.chance(o, k as u8))
             }
             Model::Double(person) => files().doubles.before(*person, o),
+            Model::Person(m) => m.before(o),
             Model::Open(_) => unreachable!("{NEEDS_STATE}"),
             Model::Fitted(..) => {
                 let mut range = Range(vec![1.0; STARTS]);
@@ -205,6 +242,7 @@ impl Model {
                 weights.iter_mut().zip(&b.kind).for_each(|(w, &c)| *w *= chances[c as usize]);
             }
             Model::Double(person) => files().doubles.weigh(*person, o, b, weights),
+            Model::Person(m) => m.weigh(o, boards.sorted(o.street), weights),
             Model::Open(_) => unreachable!("{NEEDS_STATE}"),
             Model::Fitted(..) => {
                 let mut range = Range(weights.to_vec());
@@ -252,6 +290,7 @@ impl Model {
                 files().types[*file].types[*t].chance(o, column)
             }
             Model::Double(person) => files().doubles.chance(*person, o, i, on.map(|b| (b.place[i], b.kind[i]))),
+            Model::Person(m) => m.chance(o, people::sort(Starts::get().hands[i], if o.street == 0 { &[] } else { boards.cards(o.street) })),
             Model::Open(_) => unreachable!("{NEEDS_STATE}"),
             Model::Fitted(..) => {
                 let mut one: Vec<f64> = (0..HANDS).map(|k| if k == i { 1.0 } else { 0.0 }).collect();
@@ -296,6 +335,7 @@ enum What {
     Amateur(Holds),
     Column(u8),
     Double(Holding),
+    Sort(u8),
     /// An open book looks for itself.
     Open,
 }
@@ -327,6 +367,7 @@ impl Model {
             }
             Model::Learned(..) => What::Column(learned::column(hand, board)),
             Model::Double(_) => What::Double(doubles::holding(hand, board, dice)),
+            Model::Person(_) => What::Sort(people::sort(hand, board)),
             Model::Open(_) => What::Open,
             Model::Fitted(..) => unreachable!("a fitted model of a fitted model"),
         }
@@ -334,6 +375,11 @@ impl Model {
 
     /// The move of a player of this model whose hand is `held` on this street.
     pub(crate) fn act_holding(&self, s: &State, held: &Held, dice: &mut Dice) -> Action {
+        self.act_feeling(s, held, &Moods::default(), dice)
+    }
+
+    /// The same of somebody with these moods. Only single people have any.
+    pub(crate) fn act_feeling(&self, s: &State, held: &Held, moods: &Moods, dice: &mut Dice) -> Action {
         let f = Facts::of(s);
         match (self, &held.0) {
             (Model::Invented(m), What::Worth(x)) => m.act(s, &f, *x, dice),
@@ -342,6 +388,7 @@ impl Model {
                 files().types[*file].types[*t].act(&files().types[0].sizes, s, &f, *c, dice)
             }
             (Model::Double(person), What::Double(h)) => files().doubles.act(*person, s, &f, h, dice),
+            (Model::Person(m), What::Sort(x)) => m.act(s, &f, *x, moods, dice),
             (Model::Open(book), What::Open) => book.act(s, dice.next()),
             (Model::Fitted(model, fit), what) => model.act_corrected(s, &f, what, held.1, fit, dice),
             _ => unreachable!("a hand held by another kind of model"),

@@ -10,12 +10,14 @@ abstract_game = { path = "../abstract_game" }
 arena = { path = "../arena" }
 blueprint = { path = "../blueprint" }
 eval = { path = "../eval" }
+folknet = { path = "../folknet" }
 lbr = { path = "../lbr" }
 nlhe = { path = "../nlhe", features = ["eval"] }
 outside = { path = "../outside" }
 
 [dev-dependencies]
 exam = { path = "../exam" }
+folk = { path = "../folk" }
 gut = { path = "../gut" }
 lbr6 = { path = "../lbr6" }
 rayon = "1"

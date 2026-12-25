@@ -1,6 +1,8 @@
 //! What a person has been through at a table: their own chips and their own folds, nothing about
 //! anybody else. Moods are read from it.
 
+use nlhe::{Action, Move, Street};
+
 use crate::spot::MOODS;
 
 /// How many numbers [`Past::numbers`] gives.
@@ -55,4 +57,10 @@ impl Past {
             folds.min(20.0) / 20.0,
         ]
     }
+}
+
+/// Whether a player put chips in before the flop by choice, from a hand's moves.
+pub fn entered(history: &[Move], seat: usize) -> bool {
+    let mine = |m: &&Move| m.seat as usize == seat && m.street == Street::Preflop;
+    history.iter().filter(mine).any(|m| matches!(m.action, Action::Call | Action::RaiseTo(_)))
 }

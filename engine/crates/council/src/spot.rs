@@ -4,6 +4,7 @@ use nlhe::{Action, State, Street, MAX_PLAYERS};
 
 use crate::doubles::{self, Situation};
 use crate::learned;
+use crate::people::{self, Moods, Sight};
 
 /// The council plays at a table of six.
 pub const SEATS: usize = MAX_PLAYERS;
@@ -140,6 +141,8 @@ pub struct Seen {
     pub cell: usize,
     /// The spot as the doubles see it.
     pub situation: Situation,
+    /// The spot as single people see it, with the player's own moods if anybody knows them ([`crate::people`]).
+    pub sight: Sight,
 }
 
 impl Seen {
@@ -151,6 +154,13 @@ impl Seen {
             did: Did::of(action),
             cell: learned::cell(s),
             situation: doubles::situation(s),
+            sight: people::sight(s),
         }
+    }
+
+    /// The same by somebody who feels so.
+    pub fn feeling(mut self, moods: &Moods) -> Seen {
+        people::feel(&mut self.sight, self.street, moods);
+        self
     }
 }

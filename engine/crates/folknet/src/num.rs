@@ -60,7 +60,12 @@ pub fn bell(rng: &mut Rng) -> f64 {
 
 /// An index drawn by its weight.
 pub fn pick(weights: &[f64], rng: &mut Rng) -> usize {
-    let mut x = unit(rng) * weights.iter().sum::<f64>();
+    pick_at(weights, unit(rng))
+}
+
+/// The same with a number in [0, 1) that is there already.
+pub fn pick_at(weights: &[f64], x: f64) -> usize {
+    let mut x = x * weights.iter().sum::<f64>();
     let mut last = 0;
     for (i, &w) in weights.iter().enumerate() {
         if w > 0.0 {

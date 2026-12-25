@@ -2,7 +2,8 @@
 //! our own file did. With them the council asks the models that fit a player best, and only once
 //! it is clear that the player isn't like us. Nothing outlives the session.
 
-use nlhe::State;
+use folknet::past::{entered, Past};
+use nlhe::{EvalRanker, State};
 
 use crate::cards::{mask, Starts};
 use crate::fitted::{Pull, Tailor};
@@ -32,6 +33,9 @@ pub struct Notes {
     pub(crate) tailor: Option<Box<Tailor>>,
     /// Hands of the session, if a trial counts them. Not in [`Notes::line`] either.
     pub(crate) hands: u32,
+    /// What the player has been through at the table, for the moods of single people ([`crate::people`]). Kept only if they are asked, and not in
+    /// [`Notes::line`].
+    pub past: Past,
 }
 
 impl Notes {
@@ -43,6 +47,7 @@ impl Notes {
             paid: 0.0,
             tailor: None,
             hands: 0,
+            past: Past::default(),
         }
     }
 
@@ -85,6 +90,12 @@ impl Notes {
     /// Whether the account covers a hand at `price`.
     pub fn covers(&self, price: f64) -> bool {
         self.paid >= price
+    }
+
+    /// The hand is over at `s`: what `seat` won or lost in it, and whether it entered the pot. Everybody at the table can see both.
+    pub fn lived(&mut self, s: &State, seat: usize) {
+        let net = s.payouts(&EvalRanker).map_or(0, |x| x[seat]);
+        self.past.add(net as f32 / s.big_blind().max(1) as f32, entered(s.history(), seat));
     }
 
     /// The hand is over: takes off what it cost and adds what the player gave away in it. The account never goes below 0.

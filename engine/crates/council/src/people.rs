@@ -1,0 +1,175 @@
+//! Single people (the letter P): one small network and a style of their own for every invented person, by the maker of
+//! `engine/crates/folk` (`engine/crates/folknet`). Off unless its letter is asked for.
+//!
+//! A person's moods come from what everybody at the table sees: the chips they won or lost in every hand since they sat down, and
+//! whether they entered it ([`crate::notes::Notes::past`]).
+//!
+//! **Whose network it is decides what may be done with it.** `data/README.md` has the rule: a council's models never learn from the
+//! hands that the exam's people come from. The folk's own network did. So it is no part of the council, and only a measuring program can lend
+//! it to one ([`Source`], `examples/room.rs`).
+
+use std::sync::{Arc, OnceLock};
+
+use arena::View;
+use folknet::held::{kind, start, KINDS, STARTS as SORTS};
+use folknet::net::{Net, Stance, INSIDE};
+use folknet::spot::{AFTER, BEFORE, MOODS};
+use folknet::{numbers, raise, NUMBERS};
+use nlhe::{Action, Card, Rng, State};
+
+use crate::cards::{mask, Starts, STARTS};
+use crate::dice::{mix, Dice};
+use crate::invented::LEAST;
+use crate::spot::{Did, Facts, Seen};
+
+/// What somebody has been through at the table, as the network reads it.
+pub type Moods = [f32; MOODS];
+/// The spot as the network sees it, with room for the moods.
+pub type Sight = [f32; NUMBERS];
+
+/// People in the library.
+pub const PEOPLE: usize = 200;
+
+/// Where a council's people come from.
+#[derive(Clone, Debug)]
+pub struct Source {
+    pub net: Arc<Net>,
+    pub count: usize,
+}
+
+/// The council's own people, for a council whose name asks for them: none yet.
+pub fn own() -> Option<Source> {
+    None
+}
+
+/// One of them.
+#[derive(Debug)]
+pub struct Person {
+    net: Arc<Net>,
+    /// What the style adds to each side's first layer.
+    seat: [Vec<f32>; 2],
+    /// Below the chance of any move with any hand.
+    least: f64,
+}
+
+/// The spot of the player to act.
+pub fn sight(s: &State) -> Sight {
+    let mut x = [0.0; NUMBERS];
+    numbers(&View::new(s, s.current_player().expect("somebody is to act"), 0), &mut x);
+    x
+}
+
+/// Writes the moods into a spot.
+pub fn feel(sight: &mut Sight, street: usize, moods: &Moods) {
+    let from = if street == 0 { BEFORE } else { AFTER };
+    sight[from..from + MOODS].copy_from_slice(moods);
+}
+
+/// The network's own number for a hand: on this board, or before the flop.
+pub(crate) fn sort(hand: [Card; 2], board: &[Card]) -> u8 {
+    if board.is_empty() { start(hand) as u8 } else { kind(hand, board) as u8 }
+}
+
+/// The hands on a board as the network sorts them.
+pub struct Sorted {
+    /// By hand; [`DEAD`] if it has a card of the board.
+    sort: Vec<u8>,
+    /// Those that there are.
+    there: Vec<u8>,
+}
+
+const DEAD: u8 = 255;
+
+impl Sorted {
+    pub(crate) fn new(board: &[Card]) -> Sorted {
+        let dead = mask(board);
+        let sort: Vec<u8> = Starts::get().hands.iter().map(|h| if dead & mask(h) == 0 { sort(*h, board) } else { DEAD }).collect();
+        let mut seen = [false; KINDS];
+        sort.iter().filter(|x| **x != DEAD).for_each(|&x| seen[x as usize] = true);
+        Sorted { there: (0..KINDS as u8).filter(|&x| seen[x as usize]).collect(), sort }
+    }
+}
+
+/// By the council's number of a starting hand, the network's.
+fn starts() -> &'static [u8; STARTS] {
+    static ALL: OnceLock<[u8; STARTS]> = OnceLock::new();
+    ALL.get_or_init(|| {
+        const { assert!(SORTS == STARTS) };
+        std::array::from_fn(|k| sort(Starts::get().stands[k], &[]))
+    })
+}
+
+impl Person {
+    /// The player who is this very one, and no floor under what they do: for measuring against somebody who knows it.
+    pub fn exactly(net: Arc<Net>, seat: [Vec<f32>; 2]) -> Person {
+        Person { net, seat, least: 0.0 }
+    }
+
+    /// People of a network, as they come: how likely somebody is at a table is how often they are drawn.
+    pub fn drawn(source: &Source, seed: u64) -> Vec<Person> {
+        let one = |i: usize| {
+            let (_, style) = source.net.somebody(&mut Rng::new(mix(seed, 777_005 + i as u64)));
+            Person { seat: source.net.seat(&style), net: Arc::clone(&source.net), least: LEAST }
+        };
+        (0..source.count).map(one).collect()
+    }
+
+    fn stance(&self, street: usize, sight: &Sight) -> (usize, Stance) {
+        let side = (street > 0) as usize;
+        let n = MOODS + if side == 0 { BEFORE } else { AFTER };
+        (side, self.net.stance(side, &self.net.part(side, &sight[..n]), &self.seat[side]))
+    }
+
+    /// The chance of `o` with a hand of each sort asked for.
+    fn of_sorts(&self, o: &Seen) -> impl Fn(u8) -> f64 + '_ {
+        let (_, stance) = self.stance(o.street, &o.sight);
+        let which = match o.did {
+            Did::Fold | Did::Check => 0,
+            Did::Call => 1,
+            Did::Raise => 2,
+        };
+        let (call, raise) = (!o.facts.free(), o.facts.can_raise);
+        let street = o.street;
+        move |sort| self.net.does(&stance, self.net.traits(street, sort as usize), call, raise)[which].max(self.least)
+    }
+
+    /// The chance that this person does `o`, a move before the flop, by starting hand.
+    pub fn before(&self, o: &Seen) -> [f64; STARTS] {
+        let of = self.of_sorts(o);
+        starts().map(of)
+    }
+
+    /// The chance of `o` with one hand.
+    pub fn chance(&self, o: &Seen, sort: u8) -> f64 {
+        self.of_sorts(o)(sort)
+    }
+
+    /// Multiplies each hand's weight by the chance that this person does `o` with it, after the flop. Hands with a card of the board
+    /// keep theirs.
+    pub fn weigh(&self, o: &Seen, on: &Sorted, weights: &mut [f64]) {
+        let of = self.of_sorts(o);
+        let mut chances = [1.0; 256];
+        on.there.iter().for_each(|&x| chances[x as usize] = of(x));
+        weights.iter_mut().zip(&on.sort).for_each(|(w, &x)| *w *= chances[x as usize]);
+    }
+
+    /// What this person does with a hand of a sort.
+    pub(crate) fn act(&self, s: &State, f: &Facts, sort: u8, moods: &Moods, dice: &mut Dice) -> Action {
+        let mut x = sight(s);
+        let street = s.street().index();
+        feel(&mut x, street, moods);
+        let (side, stance) = self.stance(street, &x);
+        let traits = self.net.traits(street, sort as usize);
+        let [_, call, up] = self.net.does(&stance, traits, !f.free(), f.can_raise);
+        let u = dice.unit();
+        if u < up {
+            let view = View::new(s, s.current_player().expect("somebody is to act"), 0);
+            let size = dice.unit();
+            raise(&self.net, &view, side, &stance.deep, traits, size, dice.below(INSIDE))
+        } else if u < up + call {
+            crate::spot::check_or_call(f)
+        } else {
+            crate::spot::check_or_fold(f)
+        }
+    }
+}

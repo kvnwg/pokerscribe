@@ -16,6 +16,7 @@ use nlhe::{Action, Card, Deal, EvalRanker, HandRanker, State};
 use crate::cards::{mask, Starts, HANDS};
 use crate::dice::{mix, Dice};
 use crate::models::{Drawer, Held, Model};
+use crate::people::Moods;
 use crate::playout::{counted, lost, PLANS};
 use crate::spot::{Facts, SEATS};
 use crate::File;
@@ -31,9 +32,16 @@ pub struct Dealt<'a> {
     seed: u64,
     /// What each player's hand is to them, by seat and street, once looked at.
     held: Box<[[Option<Held>; 4]; SEATS]>,
+    /// What each player has been through at the table, by seat; 0 if nobody knows.
+    moods: [Moods; SEATS],
 }
 
 impl Dealt<'_> {
+    /// The same hand among players with these moods.
+    pub(crate) fn feeling(self, moods: [Moods; SEATS]) -> Self {
+        Dealt { moods, ..self }
+    }
+
     pub fn clashes(&self, hand: u64) -> bool {
         self.cards & hand != 0
     }
@@ -87,6 +95,7 @@ pub fn dealt<'a, 'd>(
         cards: used,
         seed: mix(seed, 0xABCD),
         held: Box::default(),
+        moods: Default::default(),
     }
 }
 
@@ -242,7 +251,7 @@ impl Round<'_, '_> {
             let mut dice = Dice::new(mix(seed ^ 0x4E1D, (p as u64) << 8 | street as u64));
             model.hold(hand, s.board(), &mut dice)
         });
-        model.act_holding(s, held, dice)
+        model.act_feeling(s, held, &self.deal.moods[p], dice)
     }
 
     /// Fills in what each of `ways` does at `s`.

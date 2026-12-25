@@ -25,14 +25,14 @@ struct Layer {
 
 impl Layer {
     /// One of the outputs. Sums in blocks of eight, always in the same order.
-    #[inline]
+    #[inline(always)]
     fn one(&self, i: usize, x: &[f32]) -> f32 {
         dot(&self.weights[i * self.from..][..self.from], x) + self.constants[i]
     }
 }
 
 /// The sum of products, in eight lanes added up in a fixed order: fast and the same everywhere.
-#[inline]
+#[inline(always)]
 fn dot(a: &[f32], b: &[f32]) -> f32 {
     debug_assert_eq!(a.len(), b.len());
     let mut lanes = [0.0f32; 8];
@@ -81,6 +81,32 @@ pub struct Net {
     /// `SIZE_KINDS * SIZES * INSIDE` sizes people used.
     used: Vec<f32>,
     styles: Styles,
+}
+
+/// Somebody at a spot ([`Net::stance`]).
+#[derive(Clone, Debug)]
+pub struct Stance {
+    pub deep: Vec<f32>,
+    /// For calling, then for raising: a weight for each trait of a hand, and a constant.
+    rows: Vec<f32>,
+}
+
+/// Runs sums eight numbers at a time where the processor can. The results are the same bit for bit: [`dot`] always adds up in
+/// the same eight lanes, and nothing is multiplied and added in one step.
+#[inline(always)]
+fn by_eight<T>(f: impl FnOnce() -> T) -> T {
+    #[cfg(target_arch = "x86_64")]
+    {
+        #[target_feature(enable = "avx2")]
+        fn wide<T>(f: impl FnOnce() -> T) -> T {
+            f()
+        }
+        if std::arch::is_x86_feature_detected!("avx2") {
+            // SAFETY: the processor has AVX2, asked for one line above.
+            return unsafe { wide(f) };
+        }
+    }
+    f()
 }
 
 /// Reads numbers one after the other.
@@ -206,6 +232,33 @@ impl Net {
         let x = self.weigh(&self.sides[side].moves, deep, traits, 2);
         let of = |on: bool, x: f64| if on { exp(x.clamp(-60.0, 60.0)) } else { 0.0 };
         let (c, r) = (of(call, x[0]), of(raise, x[1]));
+        let all = 1.0 + c + r;
+        [1.0 / all, c / all, r / all]
+    }
+
+    /// The sum of the first layer at a spot (its numbers, then the moods), before anybody's style: the same for all people.
+    pub fn part(&self, side: usize, spot: &[f32]) -> Vec<f32> {
+        by_eight(|| (0..self.wide).map(|i| self.sides[side].first.one(i, spot)).collect())
+    }
+
+    /// What somebody seated does at a spot, before their cards are known: the same sums as [`Net::deep`] and [`Net::moves`], laid
+    /// out so that every kind of hand costs a few products only. `part` is [`Net::part`]'s.
+    pub fn stance(&self, side: usize, part: &[f32], seat: &[f32]) -> Stance {
+        let s = &self.sides[side];
+        by_eight(|| {
+            let h: Vec<f32> = part.iter().zip(seat).map(|(x, y)| (x + y).max(0.0)).collect();
+            let deep: Vec<f32> = (0..self.wide).map(|i| h[i] + s.second.one(i, &h).max(0.0)).collect();
+            let rows = (0..2 * (self.traits + 1)).map(|row| s.moves.one(row, &deep)).collect();
+            Stance { deep, rows }
+        })
+    }
+
+    /// The chances of folding (or checking), calling and raising with a hand of these traits.
+    #[inline]
+    pub fn does(&self, stance: &Stance, traits: &[f32], call: bool, raise: bool) -> [f64; 3] {
+        let (one, two) = stance.rows.split_at(self.traits + 1);
+        let of = |on: bool, row: &[f32]| if on { exp(((dot(&row[..self.traits], traits) + row[self.traits]) as f64).clamp(-60.0, 60.0)) } else { 0.0 };
+        let (c, r) = (of(call, one), of(raise, two));
         let all = 1.0 + c + r;
         [1.0 / all, c / all, r / all]
     }
