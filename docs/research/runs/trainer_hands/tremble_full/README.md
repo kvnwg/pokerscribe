@@ -26,8 +26,8 @@
 | Every hand, 128 hands a deal, lean storage | Yes: tested together, and the dry run uses them all |
 | A stop and a restart | Yes. The checkpoint doesn't know the hand, so the trainer sets it again at every start. Its first line and every session in `log.jsonl` say what it trembles with. **A run keeps its hand:** going on with another one, or with none, is refused |
 | An old program that doesn't know the word | Would train without it and say nothing. So the job reads the trainer's first line as it comes and kills it there if the hand isn't in it, before any training |
-| Does a trembled branch touch rows that aren't among the copies? | **Yes, and that is safe.** A thread copies only the rows that it passes in at least one of 8 rounds. All others are read and added to in the shared memory, the adding under the row's lock, as in every run. @@PASSES@@ |
-| What does it cost in speed? | @@SPEED@@ |
+| Does a trembled branch touch rows that aren't among the copies? | **Yes, and that is safe.** A thread copies only the rows that it passes in at least one of 8 rounds. All others are read and added to in the shared memory, the adding under the row's lock, as in every run. Measured on 4 threads, the bigger tree with 10 card groups: **82.7% of all visits are outside the copies, with the hand and without it** (0.005, 0.01, 0.02 and both corrected ones: 82.6% to 82.8%). The busiest row outside is passed once in 10 rounds, as before, and the chance that another given thread is in the same row at the same moment is 0.00002, as before. The visits spread over 2% more different rows with 0.005 and over 9% more with 0.02 |
+| What does it cost in speed? | **Nothing that can be seen here.** On 4 threads and the same warmed-up numbers, three legs of 12 seconds each: 15,300 rounds a second without it, 14,800 with 0.005, 14,500 with 0.01 and 15,500 with 0.02. The same way differs by up to 30% from leg to leg on this shared machine, so a cost under about 10% would be hidden. A round has 1% to 4% *fewer* visits with the hand. The pilot's files with a small hand even made 10% to 16% more rounds in the same time; nothing here explains that, so it was probably the machine |
 
 **What only the big machine can show:** the real speed with 62 threads. More moves outside the copies mean more reading from slow memory, and 4 threads don't compete for that as 62 do. The lock queue of the first start can't come back this way: it was in the rows that everybody passes, and those are still copied. The job reads the speed in the first 12 minutes and
 stops under 160,000 rounds a second. The memory of the training, the 99 GB checkpoint and the files are `big-tree`'s to the byte, and that run has shown them.
@@ -136,6 +136,8 @@ A job of its own, with its own yes and cap, in a folder of its own like `../../e
 | `hand.json`, `tremble-full.json` | The form and the chance (empty until step 0), and the plan |
 | `prepare.py`, `cloud-hands-file-3.env.example`, `LAUNCH.md` | The launch steps |
 | `dry_run/` | The dry run and its report |
-| `programs/` | The speed test's plans, and the patch that counts the passes (for the lab only) |
+| `programs/` | The speed test's plans (`blueprint speeds`) and lines, and the patch that counts the passes (for the lab only) |
+| `REVIEW.md` | The review's findings and what came of them |
+| `grows/` | A free lab: does the hand's price grow with more training? |
 
 Seeds 1,318,276 to 1,318,295 (`docs/research/seeds.json`, "hands-file-3"): the training 1,318,276, its matches 1,318,277 to 1,318,280, the dry run and the speed tests from 1,318,285. No judging or held-out seed is used.
