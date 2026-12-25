@@ -7,7 +7,8 @@
 //!     [--sessions N] [--hands 300] [--price 60] [--threads 4] [--out FILE]
 //! ```
 //!
-//! `--arms`: options of the council's name, a comma between two. The plain file always plays too.
+//! `--arms`: options of the council's name, a comma between two, and the words of a trial (`agree=off`, `pool=on`, `margin=X`, `deals=N`:
+//! `council::agent::Trial`, `docs/research/runs/council/room/`). The plain file always plays too.
 //! `--tables` is the exam's seed for the weak players, `--seed` the council's own for the cards
 //! (docs/research/runs/council/PLAN.md has both lists).
 //!
@@ -22,7 +23,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use arena::{mix, play_sessions, Agent, Player, SessionConfig, SessionSeen, View};
-use council::agent::{agent, Council, Named, Options};
+use council::agent::{agent, Council, Named, Options, Trial};
 use council::cards::mask;
 use council::dice::Dice;
 use council::File;
@@ -40,6 +41,12 @@ const CHANGES: u64 = 150;
 fn options(text: &str) -> Options {
     let name = format!("file?{text}");
     Named::parse(&name).unwrap_or_else(|e| panic!("{text}: {e}")).options
+}
+
+/// The council of an arm: its options, and the words of a trial if there are any ([`Trial`]).
+fn council(file: &Arc<dyn File>, words: &str) -> Council {
+    let (trial, rest) = Trial::split(words).unwrap_or_else(|e| panic!("{e}"));
+    Council::new(Arc::clone(file), options(&rest)).on_trial(trial)
 }
 
 /// A strategy file, or `toy`: the small one by formula that the tests use.
@@ -200,7 +207,7 @@ fn main() {
     let file = open(&get("file", ""));
     let names: Vec<String> = get("arms", "").split(',').filter(|x| !x.is_empty()).map(String::from).collect();
     let clocks: Vec<Arc<Clock>> = (0..=names.len()).map(|_| Arc::default()).collect();
-    let councils: Vec<Arc<Council>> = names.iter().map(|x| Arc::new(Council::new(Arc::clone(&file), options(x)))).collect();
+    let councils: Vec<Arc<Council>> = names.iter().map(|x| Arc::new(council(&file, x))).collect();
     let arms: Vec<Agent> = std::iter::once(plain(&file, "plain"))
         .chain(names.iter().zip(&councils).map(|(x, council)| agent(x, Arc::clone(council))))
         .zip(&clocks)

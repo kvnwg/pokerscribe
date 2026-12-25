@@ -42,6 +42,11 @@ fn no_name_asks_for_a_trial() {
     for word in ["agree=off", "margin=0", "deals=4", "pool=on", "see=truth", "see=maker"] {
         assert!(Named::parse(&format!("file?salt=1&home=seat&{word}")).is_err(), "{word}");
     }
+    // The programs that measure take the words out first.
+    let (trial, rest) = Trial::split("salt=1&agree=off&home=seat&margin=0").expect("a trial");
+    assert_eq!((trial, rest.as_str()), (Trial { agree: false, margin: 0.0, ..Trial::default() }, "salt=1&home=seat"));
+    assert_eq!(Trial::split("salt=1&home=seat"), Ok((Trial::default(), "salt=1&home=seat".into())));
+    assert!(["agree=no", "deals=0", "margin=-1", "pool=1"].iter().all(|x| Trial::split(x).is_err()));
     let frozen = Named::parse("file?salt=1&home=seat").expect("a name").options;
     let council = || Council::new(Arc::new(toy::Toy), frozen.clone());
     let other = Trial { agree: false, margin: 0.0, ..Trial::default() };

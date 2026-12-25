@@ -114,6 +114,30 @@ pub struct Trial {
     pub pool: bool,
 }
 
+impl Trial {
+    /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=N`, `pool=on|off`. What is left is
+    /// for [`Named::parse`], which knows none of them. For the programs that measure, not for an agent's name.
+    pub fn split(words: &str) -> Result<(Trial, String), String> {
+        let (mut trial, mut rest) = (Trial::default(), vec![]);
+        for word in words.split('&') {
+            let wrong = || format!("{word}: not a trial");
+            let on = |value: &str| match value {
+                "on" => Ok(true),
+                "off" => Ok(false),
+                _ => Err(wrong()),
+            };
+            match word.split_once('=') {
+                Some(("agree", x)) => trial.agree = on(x)?,
+                Some(("pool", x)) => trial.pool = on(x)?,
+                Some(("margin", x)) => trial.margin = x.parse().ok().filter(|m| (0.0..=10.0).contains(m)).ok_or_else(wrong)?,
+                Some(("deals", x)) => trial.deals = x.parse().ok().filter(|n| (1..=100).contains(n)).ok_or_else(wrong)?,
+                _ => rest.push(word),
+            }
+        }
+        Ok((trial, rest.join("&")))
+    }
+}
+
 impl Default for Trial {
     /// None: as every named council weighs them.
     fn default() -> Trial {
