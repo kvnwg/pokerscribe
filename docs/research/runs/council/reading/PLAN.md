@@ -173,6 +173,19 @@ This takes the place of the account's runs on sessions 40 to 119.
 and 40 to 119). So the corrections may only help once there are enough hands, and hurt before. That was found by looking, so it counts for nothing yet. The prediction: in the new sessions with the usual caution the lead in hands 101 to 300 is above zero by 2.5 errors. It is a third figure and decides nothing about the
 candidate as it stands. If it comes true, a version that starts to fit after 100 hands is worth a test of its own.
 
+**Read at 07:05 UTC, sessions 120 to 199, 80 a kind, without the related kind. Both figures pass.**
+
+| Priced, bb/100: the fitted models over the average | Formula | Amateur | Learned | Together | Errors |
+| --- | --- | --- | --- | --- | --- |
+| **The usual caution** | +23.9 ± 6.5 | +3.5 ± 5.0 | +8.0 ± 3.4 | **+11.8 ± 3.0** | 3.9 |
+| **With the account** | +17.1 ± 5.7 | +1.0 ± 4.1 | +5.1 ± 2.5 | **+7.7 ± 2.5** | 3.0 |
+| The prediction: the usual caution, hands 101 to 300 | +33.2 ± 7.9 | +4.9 ± 6.1 | +9.2 ± 5.1 | **+15.7 ± 3.7** | 4.2 |
+
+**So with caution the lead is shown and repeated, without caution it isn't.** The prediction came true too. But a version that starts to fit later isn't needed: with caution the first 100 hands lose nothing (-0.3 ± 6.0 in hands 1 to 30, +5.7 ± 5.8 in 31 to 100).
+
+**One reading at the blind kind, `gut`** (07:07 UTC, before it plays). The candidate is fixed: `pull=1:1:0.03`, all four kinds of model, beside the average, with the usual caution and with the account. 80 sessions, the players and cards of the other session (1,316,655 and 1,317,735). `gut` has been used up for choosing, by the other session, not
+by this one. So it is a hint, whatever comes out, and nothing is changed after it.
+
 ## Seeds
 
 | What | Players | Cards |

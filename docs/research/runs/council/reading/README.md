@@ -1,6 +1,6 @@
 # Reading weak players better
 
-**Not final, 25 December 2026, 06:40 UTC. The second try with fitted models (a floor of 0.03) won once at players nobody had looked at, +19.8 ± 6.5, and the repeat on twice as many sessions says +7.5 ± 5.3. So without caution it isn't shown.** A last question, with today's caution, is playing. `PLAN.md` has what was fixed beforehand. $0.
+**Not final, 25 December 2026, 07:08 UTC. With today's caution the fitted models (a floor of 0.03) win about 12 bb/100 more than the plain average, on sessions nobody had read: +11.8 ± 3.0, and with the account +7.7 ± 2.5.** Without the related kind of model. Without any caution the lead isn't shown: +19.8 ± 6.5 once, +7.5 ± 5.3 in the repeat. `PLAN.md` has what was fixed beforehand. $0.
 
 ## Bits of the known ones
 
