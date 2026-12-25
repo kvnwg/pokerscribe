@@ -72,7 +72,8 @@ So the bound now counts every way of paying, with the error of what each costs. 
 - This machine plays `gut`, `learned` and `amateur`, in this order, as soon as block 40 is done.
 - The helper plays `folk` and `formula`: `KINDS="folk formula" bash $W fixed`, then `KINDS="folk formula" bash $W forms` (new word in `weak.sh`, pull first).
 - When this machine is through and `formula` or `folk` isn't in yet, it goes on with `formula`, then `folk`.
-- If a kind was played twice, the rows count that were pushed first, whatever they say. Each kind's councils sit on one file, so every difference stays a clean one.
+- **A kind of block 0 counts whole, from one machine: all six councils on one lab file.** So at `gut`, `learned` and `amateur` this machine plays today's council and V1b at 0.15 again, and the helper's `fixed` rows at those three kinds don't count (17:27 UTC; the helper found it).
+- If a whole kind was played twice, the rows count that were pushed first, whatever they say.
 
 **For the helper** (4 cores, 14 GB of memory, 10 GB of disk; about an hour, and 50 minutes more if a lab file has to be trained first). Nothing else heavy should run beside it.
 
