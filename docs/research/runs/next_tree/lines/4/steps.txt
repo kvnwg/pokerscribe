@@ -40,3 +40,5 @@
 2026-12-25T17:45:55Z fcpa6-two-long.csv done
 2026-12-25T17:52:43Z wide-t-two-long.csv done
 2026-12-25T17:52:51Z machine 4 finished
+2026-12-25T17:53:04Z push failed, the lines are kept
+2026-12-25T17:53:04Z B is there
