@@ -1,6 +1,6 @@
 # The second pilot: weak seats with a free opponent ($0)
 
-Written on 25 December 2026, 13:57 UTC, on the manager's word, **before I have seen a line of the new code and before any figure.** The first pilot is in `README.md`: none passed. **RESULT: open.** Nothing is launched and nothing is adopted by this.
+Written on 25 December 2026, 13:57 UTC, on the manager's word, **before I have seen a line of the new code and before any figure.** The first pilot is in `README.md`: none passed. **RESULT: open. The code passed my seven checks (15:40 UTC) and the trainings are running.** Nothing is launched and nothing is adopted by this.
 
 **Like you're five.** Our bot practised with some bad players at the table and learned to take their money. But nobody at the table told it off when it got greedy, so a clever player can now take money from it. This time somebody at the table has only that job.
 
@@ -16,19 +16,19 @@ Written on 25 December 2026, 13:57 UTC, on the manager's word, **before I have s
 6. Both sets get the same discounts, and "a round" means the same thing for the clock, the discounts and the page.
 7. A run that is stopped can't quietly go on without one of the two (weak seats, second set).
 
-If one of them fails, nothing is trained until it is repaired.
+If one of them fails, nothing is trained until it is repaired. **None failed.**
 
 ## What I found when I read it (15:13 UTC, their commit `cd715445`, no figure of the new form yet)
 
-| Point | From reading the code and its tests | Still to do when it is ready |
+| Point | From reading the code and its tests | Run here, on the finished code (`55793983`, 15:29 to 15:40 UTC) |
 | --- | --- | --- |
-| 1. Off is today's | Their test holds fixed fingerprints, "taken from the trainer as it was before" | **Done, 15:16 UTC:** the same eight fingerprints come out of this branch's old code. Still to do: one short real run, bit for bit |
-| 2. Who sits where | Holds. In a round of theirs no weak seat is drawn and everybody else plays ours | |
-| 3. Not in the file | Holds. Their numbers lie behind ours, every count and every file stops before them. A test compares files byte for byte | |
-| 4. The average | Holds. It is only filled in rounds of theirs, where all the others play ours. **One thing to measure, below** | Count it |
-| 5. The small game | Their tests compare with the exact answer of another program | Run them here |
+| 1. Off is today's | Their test holds fixed fingerprints, "taken from the trainer as it was before" | **Done, 15:16 UTC:** the same eight fingerprints come out of this branch's old code. And one short real run each with p = 0 and p = 0.1, 20,000 rounds on one thread, old program against new: the same strategy byte for byte. Only the header (it names the weak seats now) and the checksum over it differ |
+| 2. Who sits where | Holds. In a round of theirs no weak seat is drawn and everybody else plays ours | Its test passes |
+| 3. Not in the file | Holds. Their numbers lie behind ours, every count and every file stops before them. A test compares files byte for byte | The test passes |
+| 4. The average | Holds. It is only filled in rounds of theirs, where all the others play ours. **One thing to measure, below** | Its test passes. The count comes with the files |
+| 5. The small game | Their tests compare with the exact answer of another program | A perfect attacker wins 0.024 and 0.027 after 400,000 rounds, where the exact answers give away 0.006 and 0.010 and the first form 0.097 and 0.188. Near the exact ones, and still falling with more rounds (their page) |
 | 6. Discounts and rounds | Holds. One counter for both sorts of round, both sets discounted together. So a round is half the learning for ours | |
-| 7. Stopped runs | Holds. The file of a stopped run knows both, and refuses to go on without them or with others | |
+| 7. Stopped runs | Holds. The file of a stopped run knows both, and refuses to go on without them or with others | Its tests pass |
 
 **The thing to measure.** Our average now only grows where our own strategy goes. In the first pilot it also grew where weak players went. At a table of five weak players there are pots that ours would hardly ever build, say three limpers who all call the flop. There the new file's average may stand on very few visits, although its regrets were trained there. That isn't an error, but it could cost something at exactly the tables this is for. So I count how well trained the situations are that f10 and a10 play from at the weak tables (`lab.sh seen`, the trembling hand's counter). The figures to compare with (15:18 UTC, measured, 1,200 sessions a table, share of all decisions):
 
@@ -64,6 +64,14 @@ The first pilot's lab, this machine: tree `six-mwi`, 20 card groups, 128 hands a
 - **The better p** is that of the file with the larger mean gain at the four weak tables, among f10 and f20 if they are inside the limits of rule 1. If only one is inside, it is that one. **If none is inside,** fgr and ftd aren't trained, and one smaller p is tried (0.05, seed 1,318,306), decided by these same figures. If that fails too, it is over.
 - **The discounts** end after 27% of the rounds that a file is expected to make: 9,000,000 times its speed against no weak seats, from the speed test. In the first pilot they ended a little late for the weak seats.
 - **Is the machine as fast as this morning?** Before the first training I measure the rounds a second without weak seats once more (11,266 then). If it is more than 10% off, a fresh e0 is trained (seed 1,318,307), and all four are read against that one.
+
+**The speed (15:38 UTC, nothing beside it).** This morning's program does 10,228 and 10,850 rounds a second without weak seats in this morning's test, 6% fewer than this morning (11,266). That is inside my 10%, so **e0 stays the base**. It is a small handicap for the new files.
+
+| New program, three turns of 20 seconds | Rounds a second | Against nobody weak | Expected rounds, for the discounts |
+| --- | --- | --- | --- |
+| Nobody weak | 10,786 | | |
+| `0.1+one` | 10,304 | 4% fewer | 8,600,000 |
+| `0.2+one` | 9,882 | 8% fewer | 8,250,000 |
 
 ## The judges, the same cards as in the first pilot
 
