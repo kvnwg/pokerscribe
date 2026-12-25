@@ -12,7 +12,8 @@ A step has a switch, its own commands and its own result files. It plays and mea
   finished there is copied to D as ``after-STEP--FILE``, and a new machine puts it back, so a command that skips what is there
   goes on where the last machine stopped. A file that isn't finished has the ending ``.part``.
 - **A known reading comes first,** where a step has one: rows that were played before on another machine. If they don't come
-  out the same to the last digit, the whole job stops, because then nothing here can be compared with that machine.
+  out the same to the last digit, that step has failed before it played anything, because it couldn't be compared with that
+  machine. The other steps don't lean on it, so they go on.
 - **Sealed seeds are refused,** wherever they stand in the config, and so is LBR6-wide-H.
 
 A step in the config: ``name``, ``about``, ``on`` (yes or no), ``why off``, ``expects`` (minutes, for the price), ``minutes`` (what it needs, or it doesn't
@@ -237,7 +238,7 @@ class Steps(J.Job):
 
     # --- a step ---
     def same(self, s: dict, k: dict, limit: float) -> None:
-        """A known reading, or the end of the whole job."""
+        """A known reading, or the end of this step."""
         name = f"{PREFIX}{s['name']}-known-{k['name']}.json"
         got = read_json(self.dir, name)
         if got is None:
@@ -246,7 +247,7 @@ class Steps(J.Job):
             got = {"same": rows == k["rows"], "rows": rows}
             write_json(self.dir, name, got)
         if not got["same"]:
-            raise Refused(f"the known reading {k['name']} didn't repeat, so nothing played here can be set beside what was played there")
+            raise Failed(f"the known reading {k['name']} didn't repeat, so nothing played here can be set beside what was played there")
         self.log(f"{s['name']}: the known reading {k['name']} is the same to the last digit, {len(k['rows'])} sessions")
 
     def play(self, s: dict, until: float) -> None:

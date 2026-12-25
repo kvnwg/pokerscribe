@@ -22,7 +22,7 @@
    "name": "br6",
    "about": "BR6 against big-tree in its own tree, exactly as the exam would have done it. It needs the machine alone",
    "on": "yes",
-   "expects": 50, "minutes": 60, "limit": 60,
+   "expects": 50, "minutes": 60, "limit": 75,
    "needs": ["big-tree"],
    "build": [["blueprint", "bin", "blueprint"]],
    "gb": 113.6,
