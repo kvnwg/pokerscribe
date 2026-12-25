@@ -9,7 +9,7 @@ Written on 25 December 2026, 09:20 UTC, $0. **It was fixed before three of its p
    may already help, and V2 mustn't win through that.
 3. **The first best trick on paper had too small a sample to say anything** (`../room_safety/README.md`). It is measured again there with 4,000 sessions. The bar stays.
 4. **The exam's three weak kinds may not show what this version is for.** At the lab file the form "no extra bluffs" was 27.7 ± 6.1 ahead over four kinds, but only 3.7 ± 5.3 over the three that sit in the exam. So a rule for buying it, fixed now: **the exam is bought only if step 2 gives it a chance of one half or more to see a clear win** at its three weak kinds, by the exam's own errors.
-   The chance is counted from tables played as the exam plays them, with all four kinds of model in both councils (`EXAM_KINDS.md`, 10:40 UTC). If it is smaller, the sealed people are still read, and the owner gets the figures with one question: whether real people should sit in the exam as a fourth kind. No rule of the exam changes without his word.
+   The chance is counted from tables played as the exam plays them, with all four kinds of model in both councils (`EXAM_KINDS.md`, 10:36 UTC). If it is smaller, the sealed people are still read, and the owner gets the figures with one question: whether real people should sit in the exam as a fourth kind. No rule of the exam changes without his word.
 
 **One more rule, because the exam now compares with a bot and not with a plain file:** a new council has to beat **today's council on the same file, in the same seat and on the same cards.** To beat the plain file isn't enough: today's council does that by 12.8 already.
 

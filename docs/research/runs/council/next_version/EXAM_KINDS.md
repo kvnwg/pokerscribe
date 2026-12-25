@@ -1,6 +1,6 @@
 # What would the exam see of the next council? ($0)
 
-Written on 25 December 2026, 10:40 UTC, before the first counted hand. It adopts nothing.
+Written on 25 December 2026, 10:36 UTC, before the first counted hand. It adopts nothing.
 
 **Why.** The next version of the council is far ahead at tables of single real people (+12.1 ± 2.2 bb/100 more than today's, `../folk/README.md`). At the exam's three weak kinds the lab says only +3.7 ± 5.3 (`../room_safety/README.md`). But the lab's figure isn't the exam's question:
 
