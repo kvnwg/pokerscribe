@@ -47,3 +47,33 @@ An index of 3.5 bytes a decision says where each decision lies. One question tou
 
 - **Seeds:** tuning seeds only. No sealed people, no held-out tables.
 - **What free machines can't show:** the size and the times of the 16.5 GB file itself. It is on no free machine. `look` tells its size without writing anything.
+
+## Added before the first small file was made (25 December 2026, 09:00 UTC)
+
+The plan above stays as it is. The job got wider, so these come on top.
+
+**What size I expect for `big-tree`: 0.8 to 1.8 GB, most likely about 1.3.** Today it is 16.5 GB, and 4 GB was the goal. An estimate, nothing measured on that file:
+
+| What | Low | High | From where |
+| --- | --- | --- | --- |
+| Situations reached in training | 390 million (10%) | 620 million (16%) | The six pairs reached 9.7 to 10.8% of this tree with 60 groups (`../trainer_hands/pairs/reading.txt`), and each doubling of the training added about 1.4 points. Seen from there the full training is four doublings longer |
+| Of them mixed | 45% | 70% | The lab file `K-3600`: 3.0% of the numbers are 65,535 and 4.8% something else |
+| The numbers of the mixed rows | 0.44 GB | 1.17 GB | 1.25 to 1.35 stored numbers a row, 2 bytes each |
+| Which moves are played | 0.11 GB | 0.18 GB | 2.3 bits a row |
+| Which groups were reached | 0.13 GB | 0.30 GB | Up to 25 bytes a decision, for those reached at all |
+| Index and shape | 0.08 GB | 0.08 GB | 4.3 bytes for each of the 19.3 million decisions |
+
+It would pass 4 GB only if more than a third of all situations were reached and mixed. No file of ours was near that: R4 reached 13.3% of its tree.
+
+**More to build:**
+
+- **`blueprint small undo IN OUT`:** the old file again, byte for byte. The small file keeps the old header as it was, and the old checksum. `undo` works the checksum out anew and fails if it isn't the same.
+- **Programs that need the whole old array** (packing, post-processing, responses, going on from a file) stop with an error that names `undo`. None may give a wrong answer.
+- **A row that doesn't add up to 65,535** can't leave out its last number. `make` stops there and says where. It never rounds.
+- **The play table** opens the small file with the council on top: memory and thinking time on 4 cores, and the owner's steps in `docs/PLAY_TABLE.md`.
+- **The step on the rented machine:** `look`, `make`, `check` as three commands. **If the check finds one difference, nothing is uploaded.**
+
+**Packing whole blocks** is measured after all, as a figure beside the form: how much a general packer still gets out of the finished small file. Our engine has no packer among its crates today.
+
+**The lab files,** trained on this machine: the play table's small bot, and one file of the bigger tree (`six-mwi`) with 60 card groups by the pairs' own program, 40 minutes on 4 threads.
+**Seeds:** 1,318,226 to 1,318,245 (`docs/research/seeds.json`, "small-own-file"): the training 1,318,226, council sessions 1,318,227, strong files 1,318,228, fcpa6 1,318,229, wide-T 1,318,230, speed 1,318,231. The rest is held.
