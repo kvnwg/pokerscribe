@@ -83,8 +83,9 @@ cycle on your computer, with a fake trainer and a local folder standing in for t
      makes a new one, so 64 is enough.
    - A request can be granted in minutes or take a couple of days. A new billing account may be
      asked for some payment history first.
-   - If `launch` fails with a quota error that names a disk (Hyperdisk Balanced capacity), ask
-     for that quota the same way.
+   - The disk has a limit too: all Hyperdisk Balanced of the project in the region, 500 GB
+     on a new project (metric `compute.googleapis.com/hyperdisk_balanced_total_storage`).
+     `check` compares `DISK_SIZE_GB` with it. Ask for more the same way.
    - `python -m tools.cloud check` shows the C4A quota. It first looks for `C4A_CPUS` in
      `gcloud compute regions describe` (Google's naming for older families, with its usage),
      which probably isn't there. Then it reads the "CPUs per VM family" quota's limit through

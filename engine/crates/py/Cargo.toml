@@ -29,6 +29,7 @@ exam = { path = "../exam" }
 format = { path = "../format" }
 lbr = { path = "../lbr" }
 nlhe = { path = "../nlhe", features = ["eval"] }
+play = { path = "../play" }
 policynet = { path = "../policynet" }
 search = { path = "../search" }
 serde_json = "1"

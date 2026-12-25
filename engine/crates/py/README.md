@@ -545,6 +545,7 @@ variants part; two processes give the same comparison as one.
 | `src/hand_eval.rs` | `eval5`, `eval6`, `eval7`, `hand_category`. |
 | `src/game.rs` | `State`, `LegalActions`, `new_hand`. |
 | `src/exam_tables.rs` | `exam_play`, `b0_equity`, `b0_range` (the exam's weak tables, for `tools/exam/b0.py`). |
+| `src/play_table.rs` | `PlayTable`: the table where a person plays against our bots (`app/play`). |
 | `src/arena.rs` | `run_match`, `MatchReport`, the `View` a Python agent gets, and the adapter that seats a Python object. |
 | `src/strategy.rs` | `Strategy`: a Rust strategy's chances from Python. |
 | `src/toy.rs` | `ToyGame`, `ToyEnv`: Kuhn and Leduc for learners, scored exactly. |
