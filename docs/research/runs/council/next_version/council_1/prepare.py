@@ -7,7 +7,7 @@
     python3 docs/research/runs/council/next_version/council_1/prepare.py files        # every file the run takes from the bucket: name, size
     python3 docs/research/runs/council/next_version/council_1/prepare.py result DIR   # how each step ended, and the readings that are there
 
-The steps and the forms: ``steps.json``. The steps' own program: ``kit/play.py``. The small steps are those of the job after the third exam (docs/research/runs/exam/after/prepare.py), with
+The steps and the forms: ``steps.json``. The steps' own program: ``kit/play.py``. The small steps are the shared ones (docs/research/runs/exam/after/prepare.py), with
 this folder's files. Standard library only."""
 import importlib.util
 import json
@@ -72,7 +72,7 @@ def config() -> dict:
     if known["councils"]["forms"] != forms():
         raise SystemExit("known.json belongs to other forms: prepare.py known BIN plays it again")
     cfg = _theirs(steps())
-    return {**cfg, "name": NAME, "about": "The next version of the council on the real file (docs/research/runs/council/next_version/council_1/README.md). Written by prepare.py there; never changed once launched."}
+    return {**cfg, "about": "The next version of the council on the real file (docs/research/runs/council/next_version/council_1/README.md). Written by prepare.py there; never changed once launched."}
 
 
 def known(bins: str) -> str:
@@ -109,8 +109,8 @@ def result(folder: str) -> str:
     return "\n".join([*out, "", read.page(folder)])
 
 
-# The other small steps are that job's, on this folder's files.
-A.HERE, A.OLD, A.EXAMPLE, A.SETTINGS, A.CONFIG = HERE, "cloud-s1b-bp2-a0.env", f"cloud-{NAME}.env.example", f"cloud-{NAME}.env", f"{NAME}.json"
+# The other small steps are the shared ones, on this folder's files.
+A.job(HERE)
 A.agents, A.config = agents, config
 price, settings, sources, stored = A.price, A.settings, A.sources, A.stored
 
