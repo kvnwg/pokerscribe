@@ -259,7 +259,7 @@ Rust engine as it does. README.md, "Checks", has the rest.
   somebody else made, running on localhost; `docs/research/runs/outside_bot/`), `council` (the file, and four kinds
   of model of weaker players that must agree before it plays another move),
   `gut` (a fourth kind of weak player, written blind to test the council), `folk` (a fifth, made of single real people, also written
-  blind; its sealed people wait for the manager's word), `py` (Python
+  blind; its sealed people wait for the manager's word), `folknet` (the network both the folk and the council's single people are made of), `py` (Python
   bindings `pokerscribe_engine`).
 - `data/answer_keys/`, `tools/answer_keys/`: 40 spots with TexasSolver's answers (built and run
   outside the repo, `data/answer_keys/README.md`). `data/reference_spots/`: Python solver

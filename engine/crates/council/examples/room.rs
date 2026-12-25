@@ -28,6 +28,8 @@
 //! and `net=folk` lends the council the folk's own network. **That is for measuring only:** the network learned from the hands that the exam's people come
 //! from, and a council's own models never may (`data/README.md`). At `--table folk` it is also the right maker.
 //!
+//! `--table folk --tables 1317844 --seed 1317844` are the very tables and cards of `folk play --seed 1317844`, where B0 and others have played.
+//!
 //! `--out` gets a row for each session and arm, `--moves` one for each move that isn't the file's.
 //! `docs/research/runs/council/room/room.py` reads both.
 
@@ -499,7 +501,7 @@ fn main() {
     let name = get("file", "");
     let file = open(&name);
     let (seed, weak, table) = (number("seed", "0"), number("tables", "0"), get("table", ""));
-    assert!((1_317_721..=1_317_780).contains(&seed) || own::SEEDS.contains(&seed) || (1_317_986..=1_318_045).contains(&seed), "--seed: one of the council's room, of the better reading's, or of the single people's");
+    assert!((1_317_721..=1_317_780).contains(&seed) || own::SEEDS.contains(&seed) || (1_317_986..=1_318_045).contains(&seed) || (seed == 1_317_844 && weak == seed && table == "folk"), "--seed: one of the council's room, of the better reading's, or of the single people's");
     let own = own::maker(&table);
     let folk = table == "folk";
     let tuning = if folk { folk::Range::Tuning.seeds() } else if own.is_some() { own::SEEDS } else { 1_316_601..=1_316_700 };
