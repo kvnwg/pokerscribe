@@ -2,7 +2,7 @@
 
 The manager session's working notes: who does what, the standing rules, and what is open. A
 new manager session starts here instead of from the old session's history. Keep it short:
-history belongs in `experiments.md`, not here. Updated 25 Dec 2026, 05:30 UTC.
+history belongs in `experiments.md`, not here. Updated 25 Dec 2026, 08:30 UTC.
 
 ## Standing rules (Kevin)
 
@@ -129,15 +129,15 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 
 **The speed test on 64 cores (cap $1.50), then the bigger tree's full-size training (cap $6.15), then its exam (cap $4): the owner's yes of 25 Dec, 03:29 UTC, "Start all three".** Each only if the one before passes. If the file comes out 0.6 or more behind R4, the owner sees that before any exam. Nothing beyond these caps.
 **The speed test has passed** ($0.54, `runs/many_cores/RESULTS.md`): 225,000 rounds a second where 150,000 are needed, no update missing. The last free check of the new way of
-sharing has said yes too, narrowly: 0.10 ± 0.06 is left in a longer run (the line was 0.12), so at worst about 0.1 stays. **The training runs since 05:25 UTC** (`hands-file-2`, from commit `d5c49f3a`), about 3.3 hours. The exam's kit is on main (#388) and follows
-as soon as the training's machine and disk are gone.
+sharing has said yes too, narrowly: 0.10 ± 0.06 is left in a longer run (the line was 0.12), so at worst about 0.1 stays. **The training is done** (`runs/trainer_hands/full_size/RESULTS.md`): its longest file is 0.64 ± 0.14
+ahead of R4 beside it. **The exam runs since 25 Dec, 08:22 UTC** (`exam-next-1`, from commit `f53015b2`), about 2.3 hours. The Mac's checkout stays on that commit until the exam is read.
 
-**Asked and open:** whether the outside bot's file with the safer council becomes our bot (24 Dec, 22:07 UTC; the manager's advice since 25 Dec: wait for the second reading of `trap6`).
+**Asked and open:** whether the outside bot's file with the safer council becomes our bot (24 Dec, 22:07 UTC; the second reading of `trap6` holds, without reserve; the manager shows both bots in one table once the exam is read).
 
 ## Spend
 
-**About $80.1** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $13.2 of
-$170 so far.** Every paid run gets a line here: what, cap, actual cost.
+**About $84.3** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $17.4 of
+$170 so far**, without the exam that runs now (cap $4). Every paid run gets a line here: what, cap, actual cost.
 
 | Run | Cap | Cost |
 | --- | --- | --- |
@@ -151,6 +151,7 @@ $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 | The outside exam (24 Dec): the outside bot's file with the safer council passes, R4 with river search doesn't | $5 | $2.95 |
 | The bigger tree's training, first start (25 Dec): stopped itself, a quarter of the planned speed on 64 cores | $7 | $0.84 |
 | The trainer's speed test on 64 cores, two runs (25 Dec): passed, six times faster than before, no update missing | $1.50 | $0.54 |
+| The bigger tree's training, second start (25 Dec): done, 0.64 ± 0.14 ahead of R4 beside it | $6.15 | about $4.2 |
 
 ## Deadlines and loose ends
 
