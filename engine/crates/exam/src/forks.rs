@@ -179,6 +179,8 @@ pub struct Sums {
     /// Decisions where the bot, asked about all its hands at once, says something else for the hand it holds than when it plays it.
     /// Then the sum isn't about the bot that plays. It must stay 0.
     pub odd: u64,
+    /// The pot at the first decision looked at, of one hand. 0 in a sum of hands.
+    pub pot: f64,
     /// Seconds in the bot's own thinking, and in the play-outs.
     pub thinking: f64,
     pub pricing: f64,
@@ -188,6 +190,9 @@ pub struct Row {
     pub number: u64,
     pub hands: u64,
     pub arms: Vec<Sums>,
+    /// By bot, each hand with a decision looked at: the pot at its first one in chips, the seconds of thinking, the sum of its forks
+    /// by the last of the [`Job::ways`], and the chips.
+    pub each: Vec<Vec<[f64; 4]>>,
 }
 
 /// Before two moves are played out, this many deals are drawn, and the play-outs go to those where the moves differ most.
@@ -344,16 +349,20 @@ impl Job {
                 (0..OTHERS + 1).map(seat).collect()
             })
             .collect();
-        let mut out = Row { number, hands: self.hands, arms: vec![Sums::default(); self.arms.len()] };
+        let mut out = Row { number, hands: self.hands, arms: vec![Sums::default(); self.arms.len()], each: vec![vec![]; self.arms.len()] };
         for deal in number * self.hands..(number + 1) * self.hands {
             let config = Config::new(&[10_000; OTHERS + 1], 50, 100, 0, deal as usize % (OTHERS + 1)).expect("a table");
             let own = mix(mix(self.seed, 0x666f_726b), deal);
             let start = State::from_seed(&config, own);
             let (plain, _) = self.play(None, &start, own, &table, &mut players, &mut vec![], &mut Sums::default());
-            for ((arm, minds), sums) in self.arms.iter().zip(&mut minds).zip(&mut out.arms) {
+            for (((arm, minds), sums), each) in self.arms.iter().zip(&mut minds).zip(&mut out.arms).zip(&mut out.each) {
                 let mut mine = Sums::default();
                 let (bot, weight) = self.play(Some(arm), &start, own, &table, &mut players, minds, &mut mine);
                 mine.chips = weight * (bot - plain);
+                if mine.decisions > 0 {
+                    let last = Hands::WAYS.iter().rposition(|w| self.ways.contains(w)).map_or(0.0, |w| mine.ways[w]);
+                    each.push([mine.pot, mine.thinking, last, mine.chips]);
+                }
                 sums.add(&mine);
             }
         }
@@ -608,6 +617,9 @@ impl Job {
     #[allow(clippy::too_many_arguments)]
     fn fork(&self, arm: &Arm, state: &State, seat: usize, said: &ActionProbs, seed: u64, weight: f64, table: &Table, seen: &mut Seen, players: &mut [Box<dyn Player>], attack: Option<&Attack>, sums: &mut Sums) {
         sums.decisions += 1;
+        if sums.pot == 0.0 {
+            sums.pot = state.pot() as f64;
+        }
         let moves = match arm.every() {
             None => self.moves_of_one(said, state, state.hole_cards(seat)),
             Some(bot) => {
