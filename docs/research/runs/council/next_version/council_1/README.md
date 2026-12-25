@@ -1,6 +1,6 @@
 # council-1: the next council on the real file, one rented machine
 
-**Written on 25 December 2026, before anything was launched. Cap $4, about $1.33. It adopts nothing.** `../PLAN.md` is the plan and has the rules; this page says how its steps 1 to 3 are played on `big-tree`, our best bot's file. The sealed people aren't in this job.
+**Written on 25 December 2026, before anything was launched. Cap $4, about $1.38. It adopts nothing.** `../PLAN.md` is the plan and has the rules; this page says how its steps 1 to 3 are played on `big-tree`, our best bot's file. The sealed people aren't in this job.
 
 **What is open before a launch:** the form of V1. It comes from the second round in `../../room_safety/`. The form that leads today is **"no extra bluffs"** (`agree=off&bluffs=off`), and it is filled in. If another one wins there, two small steps change it (below, "Another form").
 
@@ -21,9 +21,9 @@
 | 2. `trick` | What acting weak truly costs, 4,000 sessions of four cheap ways; what the accounts hold after 60 sessions of each; 400 sessions of calling everything | 1,318,256, 258, 266 | 6 | 20 | $0.15 |
 | 3. `exam-kinds` | Formula, amateur and learned players **as the exam seats them**, all four kinds of model in both councils, 600 sessions a kind | 1,316,679 | 7 | 20 | $0.18 |
 | 4. `fresh` | V0, V1 and the plain file: 160 sessions at each of formula, amateur, learned and gut, without the kind of model that is related to the players; 600 tables of single real people with all kinds | 1,318,262 to 265, players 1,316,698; people 1,317,850 | 9 | 30 | $0.23 |
-| 5. `strong` | V0, V1 and the plain file among five strong strangers | 1,318,259 | 5 | 20 | $0.13 |
+| 5. `strong` | V0, V1 and the plain file among five strong strangers, 2,000 sessions of 300 hands | 1,318,259 | 7 | 20 | $0.18 |
 | The end | The last files, the clean-up | | 3 | | $0.08 |
-| **Together** | | | **52** | | **$1.33** |
+| **Together** | | | **54** | | **$1.38** |
 
 - The minutes are reckoned from the same programs on a lab file with 4 cores here, times 4/64. The real file is ten times as big, so they may be too low. Even if every step ran into its limit, the job would end under the cap.
 - **If the trick puts V1 out, nothing after it is played,** and the job ends after about 30 minutes. Today's council needs no new tables then.
@@ -45,7 +45,8 @@ If a program counted an illegal move, that stands above everything else.
 ## Four things that are other than asked, or that you should know
 
 - **An error of 0.75 a test costs more sessions than a council had.** `../EXAM_KINDS.md` expects 1.6 from 400 sessions a kind. So 0.75 takes about 1,800 sessions a kind and test, and a council that sat its own exam had 1,000 (error about 1.0). A true lead of 2.4 is seen with a chance of about 0.6 at 0.75, and of about 0.2 at 1.0. The reader prints both, and how many sessions 0.75 takes.
-- **Strong strangers: 2,000 sessions instead of 200.** @@NOISE@@
+- **Strong strangers: 2,000 sessions instead of 200.** On practice cards (150 sessions, seed 1,318,270) a session's difference jumps by 7.8 bb/100 in chips. 200 sessions would give an error of 0.55, so a V1 that loses nothing would miss the bar of -1 more often than not. With 2,000 the error is 0.17. It costs about 6 minutes, $0.16.
+  **This is where V1 may fail:** on those practice cards it was behind the plain file, -1.3 ± 0.6 in chips and -0.8 ± 0.4 priced (V0 -0.4 ± 0.4 and -0.5 ± 0.3). The five strangers there were a tiny lab file with 10 card groups, which plays oddly, so it says little about `second`. It isn't counted.
 - **Only our own second stranger sits there** (`second`, other card tables). The outside bot's file would need 28 GB more disk and its own start. Today's council was tested among five of it already (+0.22 ± 0.24).
 - **One seed more:** 1,318,266, for the 4,000 sessions of what acting weak costs. It is in `seeds.json`.
 

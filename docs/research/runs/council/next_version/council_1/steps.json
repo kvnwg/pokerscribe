@@ -61,7 +61,7 @@
    "name": "strong",
    "about": "Five strong strangers, our own second one: today's council, the new form and the plain file on the same cards",
    "on": "yes",
-   "expects": 5, "minutes": 7, "limit": 20,
+   "expects": 7, "minutes": 11, "limit": 20,
    "needs": ["big-tree", "second"],
    "kit": "docs/research/runs/council/next_version/council_1/kit",
    "build": [["council", "example", "lab"]],
