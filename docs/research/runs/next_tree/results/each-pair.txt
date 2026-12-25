@@ -1,0 +1,100 @@
+== 1
+| | wide | two | two-long | wide-half | mwi-half | nearest | between |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| among strangers | -0.16 ± 0.22 | -0.92 ± 0.17 | +0.14 ± 0.12 | -1.29 ± 0.23 | -0.97 ± 0.14 | -0.00 ± 0.04 | +0.02 ± 0.25 |
+| &nbsp;&nbsp;b, both seatings | -0.07 ± 0.33 | -0.40 ± 0.29 | +1.11 ± 0.26 | -1.31 ± 0.33 | -1.30 ± 0.22 | -0.21 ± 0.10 | +1.13 ± 0.36 |
+| &nbsp;&nbsp;third, both seatings | +0.17 ± 0.32 | -1.05 ± 0.30 | -0.54 ± 0.25 | -0.49 ± 0.33 | -0.52 ± 0.21 | +0.21 ± 0.09 | -0.21 ± 0.35 |
+| &nbsp;&nbsp;lean, both seatings | -0.57 ± 0.32 | -1.31 ± 0.22 | -0.15 ± 0.04 | -2.09 ± 0.33 | -1.08 ± 0.22 | +0.00 ± 0.00 | -0.86 ± 0.35 |
+| &nbsp;&nbsp;&nbsp;&nbsp;one among five of b | +0.10 ± 0.34 | -0.10 ± 0.32 | +1.26 ± 0.29 | -1.25 ± 0.36 | -1.08 ± 0.23 | -0.19 ± 0.11 | +1.37 ± 0.38 |
+| &nbsp;&nbsp;&nbsp;&nbsp;one among five of third | +0.44 ± 0.35 | -0.97 ± 0.34 | -0.41 ± 0.29 | -0.54 ± 0.36 | -0.57 ± 0.23 | +0.23 ± 0.10 | +0.18 ± 0.39 |
+| &nbsp;&nbsp;&nbsp;&nbsp;one among five of lean | -0.77 ± 0.34 | -1.45 ± 0.24 | -0.13 ± 0.04 | -2.45 ± 0.36 | -1.33 ± 0.23 | +0.00 ± 0.00 | -0.73 ± 0.37 |
+| resized bets | -0.21 ± 0.52 | +0.10 ± 0.52 | +0.90 ± 0.46 | -2.01 ± 0.55 | -1.56 ± 0.38 | -0.07 ± 0.14 | -0.15 ± 0.55 |
+| weak tables | -0.21 ± 0.29 | -2.04 ± 0.27 | -0.77 ± 0.51 | -1.43 ± 0.67 | -0.98 ± 0.46 | +0.04 ± 0.15 | -1.92 ± 0.69 |
+| &nbsp;&nbsp;folk | -0.01 ± 0.67 | -3.33 ± 0.63 | +0.28 ± 1.13 | -1.63 ± 1.54 | -1.62 ± 1.13 | +0.38 ± 0.30 | -2.97 ± 1.61 |
+| &nbsp;&nbsp;formula | -0.14 ± 0.47 | -2.30 ± 0.45 | -2.53 ± 0.88 | -0.68 ± 1.11 | +0.62 ± 0.75 | -0.55 ± 0.25 | -2.54 ± 1.09 |
+| &nbsp;&nbsp;amateur | -2.27 ± 0.56 | -3.90 ± 0.51 | -2.08 ± 0.90 | -4.88 ± 1.30 | -3.04 ± 0.89 | +0.21 ± 0.34 | -1.85 ± 1.33 |
+| &nbsp;&nbsp;learned | +1.60 ± 0.55 | +1.35 ± 0.52 | +1.23 ± 1.01 | +1.47 ± 1.27 | +0.13 ± 0.81 | +0.13 ± 0.34 | -0.30 ± 1.30 |
+| fcpa6 wins more | +1.33 ± 1.89 | +0.61 ± 1.52 | -0.62 ± 0.77 |  |  |  |  |
+| wide-T wins more | -22.82 ± 11.54 | -59.75 ± 10.76 | -32.69 ± 8.93 |  |  |  |  |
+
+wide minus two, among strangers: +0.76 ± 0.21
+
+wide minus mwi, both after 20 minutes, among strangers: -0.33 ± 0.23
+
+The second file of two answered: five-b 40%, in-b 8%, five-third 41%, in-third 7%, five-lean 0%, in-lean 0%, five-odd 45%, folk 31%, formula 33%, amateur 22%, learned 35%
+The second file of two-long answered: five-b 40%, in-b 8%, five-third 41%, in-third 7%, five-lean 0%, in-lean 0%, five-odd 45%, folk 31%, formula 33%, amateur 22%, learned 35%
+== 2
+| | wide | two | two-long | wide-half | mwi-half | nearest | between |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| among strangers | -0.51 ± 0.23 | -1.27 ± 0.17 | -0.32 ± 0.12 | -1.50 ± 0.23 | -0.84 ± 0.14 | +0.12 ± 0.05 | -0.63 ± 0.23 |
+| &nbsp;&nbsp;b, both seatings | -0.07 ± 0.33 | -0.81 ± 0.30 | +0.56 ± 0.26 | -1.44 ± 0.33 | -1.25 ± 0.21 | +0.01 ± 0.10 | +0.50 ± 0.35 |
+| &nbsp;&nbsp;third, both seatings | -0.93 ± 0.32 | -2.18 ± 0.28 | -1.41 ± 0.24 | -1.55 ± 0.32 | -0.63 ± 0.20 | +0.35 ± 0.09 | -1.35 ± 0.33 |
+| &nbsp;&nbsp;lean, both seatings | -0.52 ± 0.35 | -0.82 ± 0.22 | -0.11 ± 0.04 | -1.50 ± 0.34 | -0.63 ± 0.22 | +0.00 ± 0.00 | -1.03 ± 0.35 |
+| &nbsp;&nbsp;&nbsp;&nbsp;one among five of b | -0.26 ± 0.35 | -0.66 ± 0.32 | +0.43 ± 0.29 | -1.76 ± 0.35 | -1.25 ± 0.22 | -0.04 ± 0.10 | +0.61 ± 0.38 |
+| &nbsp;&nbsp;&nbsp;&nbsp;one among five of third | -0.78 ± 0.35 | -2.28 ± 0.31 | -1.53 ± 0.28 | -1.58 ± 0.36 | -0.73 ± 0.22 | +0.39 ± 0.10 | -1.34 ± 0.37 |
+| &nbsp;&nbsp;&nbsp;&nbsp;one among five of lean | -0.63 ± 0.36 | -0.78 ± 0.24 | -0.08 ± 0.04 | -1.88 ± 0.36 | -0.66 ± 0.23 | +0.00 ± 0.00 | -0.96 ± 0.36 |
+| resized bets | +0.97 ± 0.50 | +0.38 ± 0.51 | +1.29 ± 0.47 | -0.86 ± 0.53 | -0.62 ± 0.36 | +0.27 ± 0.14 | +1.19 ± 0.55 |
+| weak tables | -0.32 ± 0.29 | -2.14 ± 0.27 | -0.21 ± 0.51 | -1.80 ± 0.68 | -1.21 ± 0.44 | +0.15 ± 0.16 | -2.06 ± 0.69 |
+| &nbsp;&nbsp;folk | -0.13 ± 0.66 | -3.71 ± 0.62 | +1.14 ± 1.12 | -2.48 ± 1.55 | -1.74 ± 1.04 | +0.01 ± 0.34 | -2.71 ± 1.60 |
+| &nbsp;&nbsp;formula | +0.52 ± 0.47 | -1.95 ± 0.45 | -1.43 ± 0.88 | +1.31 ± 1.06 | -0.06 ± 0.72 | +0.29 ± 0.24 | -1.02 ± 1.11 |
+| &nbsp;&nbsp;amateur | -2.41 ± 0.55 | -4.18 ± 0.48 | -1.98 ± 0.86 | -5.33 ± 1.32 | -2.25 ± 0.87 | -0.23 ± 0.35 | -4.24 ± 1.30 |
+| &nbsp;&nbsp;learned | +0.72 ± 0.54 | +1.28 ± 0.50 | +1.44 ± 1.04 | -0.69 ± 1.25 | -0.80 ± 0.79 | +0.53 ± 0.34 | -0.27 ± 1.31 |
+| fcpa6 wins more | -1.13 ± 1.89 | +0.83 ± 1.54 | -0.81 ± 0.72 |  |  |  |  |
+| wide-T wins more | -13.79 ± 10.66 | -20.71 ± 10.18 | -29.54 ± 9.15 |  |  |  |  |
+
+wide minus two, among strangers: +0.77 ± 0.22
+
+wide minus mwi, both after 20 minutes, among strangers: -0.66 ± 0.23
+
+The second file of two answered: five-b 40%, in-b 8%, five-third 41%, in-third 7%, five-lean 0%, in-lean 0%, five-odd 45%, folk 31%, formula 33%, amateur 22%, learned 35%
+The second file of two-long answered: five-b 40%, in-b 8%, five-third 42%, in-third 7%, five-lean 0%, in-lean 0%, five-odd 45%, folk 31%, formula 33%, amateur 22%, learned 35%
+== 3
+| | wide | two | two-long | wide-half | mwi-half | nearest | between |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| among strangers | -0.39 ± 0.22 | -1.16 ± 0.17 | -0.01 ± 0.12 | -1.99 ± 0.23 | -0.70 ± 0.15 | +0.13 ± 0.04 | -0.43 ± 0.23 |
+| &nbsp;&nbsp;b, both seatings | -0.07 ± 0.33 | -0.19 ± 0.30 | +1.09 ± 0.25 | -1.49 ± 0.34 | -0.52 ± 0.22 | -0.06 ± 0.10 | +0.77 ± 0.35 |
+| &nbsp;&nbsp;third, both seatings | -0.30 ± 0.32 | -2.07 ± 0.28 | -0.97 ± 0.24 | -1.79 ± 0.33 | -0.56 ± 0.21 | +0.44 ± 0.09 | -0.88 ± 0.34 |
+| &nbsp;&nbsp;lean, both seatings | -0.80 ± 0.32 | -1.22 ± 0.23 | -0.16 ± 0.04 | -2.67 ± 0.33 | -1.02 ± 0.22 | +0.00 ± 0.00 | -1.17 ± 0.34 |
+| &nbsp;&nbsp;&nbsp;&nbsp;one among five of b | +0.09 ± 0.36 | +0.07 ± 0.33 | +1.30 ± 0.28 | -1.49 ± 0.37 | -0.46 ± 0.24 | -0.09 ± 0.11 | +1.10 ± 0.38 |
+| &nbsp;&nbsp;&nbsp;&nbsp;one among five of third | -0.57 ± 0.34 | -2.20 ± 0.32 | -1.09 ± 0.28 | -2.19 ± 0.36 | -0.73 ± 0.24 | +0.51 ± 0.10 | -0.76 ± 0.36 |
+| &nbsp;&nbsp;&nbsp;&nbsp;one among five of lean | -1.00 ± 0.34 | -1.46 ± 0.24 | -0.10 ± 0.04 | -3.02 ± 0.35 | -1.38 ± 0.24 | +0.00 ± 0.00 | -1.06 ± 0.36 |
+| resized bets | +0.03 ± 0.52 | -1.13 ± 0.48 | +0.63 ± 0.45 | -2.17 ± 0.53 | -1.51 ± 0.36 | +0.05 ± 0.13 | +0.49 ± 0.54 |
+| weak tables | -0.43 ± 0.29 | -2.13 ± 0.27 | -1.04 ± 0.52 | -2.82 ± 0.67 | -1.42 ± 0.44 | +0.10 ± 0.16 | -3.51 ± 0.69 |
+| &nbsp;&nbsp;folk | -0.40 ± 0.68 | -5.02 ± 0.64 | -2.43 ± 1.18 | -6.62 ± 1.55 | -4.34 ± 1.10 | -0.02 ± 0.32 | -7.06 ± 1.64 |
+| &nbsp;&nbsp;formula | -0.74 ± 0.47 | -1.40 ± 0.46 | -0.77 ± 0.88 | -1.07 ± 1.09 | -0.91 ± 0.75 | +0.21 ± 0.27 | -1.65 ± 1.11 |
+| &nbsp;&nbsp;amateur | -1.20 ± 0.56 | -3.01 ± 0.49 | -2.11 ± 0.86 | -3.42 ± 1.30 | -1.96 ± 0.83 | +0.39 ± 0.33 | -6.12 ± 1.31 |
+| &nbsp;&nbsp;learned | +0.61 ± 0.54 | +0.90 ± 0.51 | +1.15 ± 1.03 | -0.17 ± 1.29 | +1.52 ± 0.82 | -0.20 ± 0.33 | +0.79 ± 1.29 |
+| fcpa6 wins more | -2.52 ± 1.92 | -1.72 ± 1.56 | -0.18 ± 0.78 |  |  |  |  |
+| wide-T wins more | -8.37 ± 10.77 | -28.85 ± 10.63 | -21.69 ± 9.26 |  |  |  |  |
+
+wide minus two, among strangers: +0.77 ± 0.21
+
+wide minus mwi, both after 20 minutes, among strangers: -1.28 ± 0.23
+
+The second file of two answered: five-b 40%, in-b 8%, five-third 41%, in-third 7%, five-lean 0%, in-lean 0%, five-odd 45%, folk 31%, formula 33%, amateur 22%, learned 35%
+The second file of two-long answered: five-b 40%, in-b 8%, five-third 41%, in-third 7%, five-lean 0%, in-lean 0%, five-odd 45%, folk 31%, formula 33%, amateur 22%, learned 35%
+== 4
+| | wide | two | two-long | wide-half | mwi-half | nearest | between |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| among strangers | -0.53 ± 0.22 | -1.07 ± 0.18 | -0.12 ± 0.12 | -1.84 ± 0.23 | -0.80 ± 0.15 | +0.04 ± 0.04 | -0.85 ± 0.24 |
+| &nbsp;&nbsp;b, both seatings | +0.08 ± 0.33 | +0.03 ± 0.30 | +1.20 ± 0.25 | -1.29 ± 0.34 | -0.91 ± 0.22 | -0.16 ± 0.10 | +0.72 ± 0.35 |
+| &nbsp;&nbsp;third, both seatings | -1.05 ± 0.32 | -2.14 ± 0.31 | -1.51 ± 0.24 | -1.99 ± 0.34 | -0.64 ± 0.22 | +0.27 ± 0.09 | -1.88 ± 0.34 |
+| &nbsp;&nbsp;lean, both seatings | -0.62 ± 0.32 | -1.09 ± 0.23 | -0.06 ± 0.04 | -2.24 ± 0.33 | -0.85 ± 0.22 | -0.00 ± 0.00 | -1.41 ± 0.35 |
+| &nbsp;&nbsp;&nbsp;&nbsp;one among five of b | +0.22 ± 0.34 | +0.04 ± 0.32 | +1.35 ± 0.28 | -1.14 ± 0.37 | -1.03 ± 0.24 | -0.17 ± 0.11 | +1.06 ± 0.37 |
+| &nbsp;&nbsp;&nbsp;&nbsp;one among five of third | -1.04 ± 0.35 | -2.26 ± 0.34 | -1.56 ± 0.28 | -2.14 ± 0.37 | -0.75 ± 0.24 | +0.34 ± 0.09 | -1.58 ± 0.37 |
+| &nbsp;&nbsp;&nbsp;&nbsp;one among five of lean | -0.82 ± 0.34 | -1.09 ± 0.24 | -0.02 ± 0.04 | -2.62 ± 0.34 | -0.96 ± 0.23 | -0.00 ± 0.00 | -1.25 ± 0.36 |
+| resized bets | +0.18 ± 0.54 | -0.42 ± 0.53 | +0.51 ± 0.45 | -1.56 ± 0.55 | -0.56 ± 0.36 | +0.34 ± 0.14 | +0.19 ± 0.53 |
+| weak tables | -0.40 ± 0.29 | -1.82 ± 0.27 | -0.69 ± 0.50 | -2.48 ± 0.68 | -1.50 ± 0.45 | +0.26 ± 0.15 | -2.00 ± 0.68 |
+| &nbsp;&nbsp;folk | -0.27 ± 0.68 | -4.16 ± 0.63 | -0.96 ± 1.13 | -5.15 ± 1.57 | -4.19 ± 1.10 | -0.07 ± 0.31 | -2.13 ± 1.59 |
+| &nbsp;&nbsp;formula | -0.00 ± 0.46 | -1.26 ± 0.46 | -0.45 ± 0.87 | -0.87 ± 1.11 | -1.53 ± 0.75 | +0.33 ± 0.25 | -1.53 ± 1.11 |
+| &nbsp;&nbsp;amateur | -1.42 ± 0.56 | -2.85 ± 0.50 | -1.60 ± 0.88 | -4.39 ± 1.28 | -0.37 ± 0.85 | +0.17 ± 0.32 | -3.21 ± 1.30 |
+| &nbsp;&nbsp;learned | +0.08 ± 0.55 | +1.01 ± 0.52 | +0.24 ± 1.04 | +0.51 ± 1.29 | +0.10 ± 0.86 | +0.59 ± 0.34 | -1.13 ± 1.30 |
+| fcpa6 wins more | -1.38 ± 1.88 | +1.24 ± 1.57 | +0.26 ± 0.75 |  |  |  |  |
+| wide-T wins more | -38.59 ± 11.03 | -44.99 ± 11.15 | -38.23 ± 10.06 |  |  |  |  |
+
+wide minus two, among strangers: +0.53 ± 0.21
+
+wide minus mwi, both after 20 minutes, among strangers: -1.04 ± 0.23
+
+The second file of two answered: five-b 40%, in-b 8%, five-third 41%, in-third 7%, five-lean 0%, in-lean 0%, five-odd 45%, folk 31%, formula 33%, amateur 22%, learned 35%
+The second file of two-long answered: five-b 40%, in-b 8%, five-third 41%, in-third 7%, five-lean 0%, in-lean 0%, five-odd 45%, folk 31%, formula 33%, amateur 22%, learned 35%
