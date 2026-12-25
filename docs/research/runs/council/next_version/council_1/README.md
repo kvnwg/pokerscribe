@@ -2,7 +2,7 @@
 
 **Written on 25 December 2026, before anything was launched. Cap $4, about $1.68. It adopts nothing.** `../PLAN.md` is the plan and has the rules; this page says how its steps 1 to 3 are played on `big-tree`, our best bot's file. The sealed people aren't in this job.
 
-**READY FOR THE PR, 13:15 UTC: branch `claude/outside-base-1`, code at commit `5903579d`,** with main up to #394 merged in after it, which changed no file. Title: "Rented job: the next council on the real file". This session opens pull requests only on the owner's own word, so none is open yet.
+**On main since 13:44 UTC (#395), and ready to be launched** by `LAUNCH.md`. The programs on main are the ones that the last dry run played, `5903579d`, without one line of difference.
 
 **Nothing is open.** The form of V1 is fixed (`../PLAN.md`, 11:09 UTC), and V1b came in at 12:20 UTC, on the manager's word of 11:59 (its weighing at 13:10, on the word of 12:46). The second round in `../../room_safety/` rests since then, for the version after this one.
 
@@ -86,7 +86,11 @@ Both play on the rented machine before the first counted hand.
 
 ## The dry run
 
+<<<<<<< HEAD
 **Passed on 25 December 2026, 13:33 UTC** (`dry-run.json`, commit `5903579d`: the code of the pull request, word for word). It ran on a free container with 4 threads, under the real cloud supervisor, with a local folder in place of the storage. It was started as the rented machine starts the job (Python 3.11, no `HOME`, the system's `PATH`).
+=======
+**Passed on 25 December 2026, 13:03 UTC** (`dry-run.json`, commit `da2bebf1`), with V1b and with main and the second rented job merged in. It ran on a free container with 4 threads, under the real cloud supervisor, with a local folder in place of the storage. It was started as the rented machine starts the job (Python 3.11, no `HOME`, the system's `PATH`).
+>>>>>>> origin/main
 Small files stood in for the two big ones, and the sizes were tiny, so **nothing in it says how strong or how fast anything is.**
 
 | | What happened |
@@ -95,7 +99,13 @@ Small files stood in for the two big ones, and the sizes were tiny, so **nothing
 | Machine 2, an empty disk | Took the finished files back from storage, played the rest and the strong strangers, and deleted itself. No finished file was made again |
 | The end | 65 files in storage, and the reader's page with every part and all three forms |
 
+<<<<<<< HEAD
 **Five earlier ones:** the first failed at the last step, because a stand-in file can't sit at a table; the second and the third passed without V1b; the fourth was stopped when main was merged in; the fifth (13:03, commit `da2bebf1`) passed with V1b's first weighing.
+=======
+**After it only V1b's weighing changed** (above). The programs' own tests pass on that. The councils' known reading was played again: the plain file, V0 and V1 are the same to the last digit, V1b is other in 3 of the 20 sessions. The same dry run plays once more on commit `5903579d`, and its result will stand here at about 13:40.
+
+**Four earlier ones:** the first failed at the last step, because a stand-in file can't sit at a table; the second (11:45) and the third (12:12) passed without V1b; the fourth was stopped when main was merged in.
+>>>>>>> origin/main
 
 **What it doesn't show:** 64 threads, the real files, the real speed, Google itself, and the other kind of processor (the job after the third exam tried `seats` built for it: the same rows, `../../../exam/after/PLAN.md`).
 
