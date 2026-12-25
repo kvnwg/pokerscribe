@@ -172,6 +172,9 @@ pub struct Others<'a> {
     /// Models of several groups are in one list, by the thousands of their numbers, and what a player did in this hand tells one group
     /// from another only by this power of its chance, by seat ([`crate::agent::Trial::between`]).
     between: Option<[f64; SEATS]>,
+    /// By kind and seat, how well the kind foretold the player, as a logarithm; and by seat the power at which what was seen in this hand counts too
+    /// ([`Others::share`]). The logarithms have their power already.
+    shares: Option<(Vec<[f64; SEATS]>, [f64; SEATS])>,
 }
 
 impl<'a> Others<'a> {
@@ -185,12 +188,24 @@ impl<'a> Others<'a> {
             kinds: asked.iter().map(|_| OnceCell::new()).collect(),
             asked,
             between: None,
+            shares: None,
         }
     }
 
     /// See [`Others::between`]: for a trial.
-    pub(crate) fn softly(self, between: impl Fn(usize) -> f64) -> Others<'a> {
-        Others { between: Some(std::array::from_fn(between)), ..self }
+    pub(crate) fn softly(self, between: [f64; SEATS]) -> Others<'a> {
+        Others { between: Some(between), ..self }
+    }
+
+    /// See [`Others::shares`]: for a trial.
+    pub(crate) fn with_shares(self, told: Vec<[f64; SEATS]>, powers: [f64; SEATS]) -> Others<'a> {
+        Others { shares: Some((told, powers)), ..self }
+    }
+
+    /// How much a kind counts in an average, as a logarithm: 0, or how well it foretold everybody still in, before this hand and in it. It has been asked.
+    fn share(&self, kind: usize) -> f64 {
+        let (Some((told, powers)), Some(of_kind)) = (&self.shares, self.kinds[kind].get()) else { return 0.0 };
+        self.live.iter().zip(&of_kind.chances).map(|(&p, chance)| told[kind][p] + if powers[p] > 0.0 { powers[p] * chance.max(1e-30).ln() } else { 0.0 }).sum()
     }
 
     fn of_kind(&self, kind: usize, followed: &mut Followed) -> &OfKind<'a> {
@@ -588,12 +603,16 @@ pub fn judge_by<'a>(
             continue;
         }
         // The average over the kinds. A hand that isn't in any race has nothing to be told.
+        let shares: Vec<f64> = order.iter().take(kinds.len()).map(|&kind| others.share(kind)).collect();
+        let most = shares.iter().copied().fold(f64::MIN, f64::max);
+        let shares: Vec<f64> = shares.iter().map(|x| (x - most).exp()).collect();
+        let whole = shares.iter().sum::<f64>();
         for (hand, races) in races.iter_mut().enumerate() {
             for r in races {
                 r.others.retain_mut(|(a, least)| {
-                    let gains = kinds.iter().map(|(_, _, results)| results.gain(hand, *a, r.home));
-                    let (sum, squares) = gains.fold((0.0, 0.0), |(sum, squares), (mean, se)| (sum + mean, squares + se * se));
-                    let (mean, se) = (sum / kinds.len() as f64, squares.sqrt() / kinds.len() as f64);
+                    let gains = kinds.iter().zip(&shares).map(|((_, _, results), &share)| (share, results.gain(hand, *a, r.home)));
+                    let (sum, squares) = gains.fold((0.0, 0.0), |(sum, squares), (share, (mean, se))| (sum + share * mean, squares + (share * se).powi(2)));
+                    let (mean, se) = (sum / whole, squares.sqrt() / whole);
                     if first {
                         return counted[hand] && mean + 1.5 * se > 0.0;
                     }

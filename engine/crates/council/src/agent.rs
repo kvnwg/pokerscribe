@@ -116,9 +116,9 @@ pub struct Trial {
     /// Within a kind, a model counts by its fit to this power. 1: as in every named council. Above 1 it is a number of hands N, and the power
     /// is N / (N + n) after n hands of the session: as if no more than N hands counted.
     pub within: f64,
-    /// With `pool`: a kind counts by its fit to this power, in the notes and in the hand being played. 1: the plain pot. 0: each kind as much
-    /// as the others. Above 1: as `within`.
-    pub between: f64,
+    /// A kind counts by its fit to this power, in the notes and in the hand being played. 1: as in the plain pot. 0: each kind as much as the
+    /// others, as in the plain average. Above 1: as `within`. `None`: the usual, 1 with `pool` and 0 without. It means nothing where all must agree.
+    pub between: Option<f64>,
     /// Asks models that are fitted to each player during the session ([`crate::fitted`]).
     pub pull: Option<Pull>,
 }
@@ -146,7 +146,7 @@ impl Trial {
                 Some(("pool", x)) => trial.pool = on(x)?,
                 Some(("margin", x)) => trial.margin = x.parse().ok().filter(|m| (0.0..=10.0).contains(m)).ok_or_else(wrong)?,
                 Some(("within", x)) => trial.within = x.parse().ok().filter(|m| (0.0..=1000.0).contains(m)).ok_or_else(wrong)?,
-                Some(("between", x)) => trial.between = x.parse().ok().filter(|m| (0.0..=1000.0).contains(m)).ok_or_else(wrong)?,
+                Some(("between", x)) => trial.between = Some(x.parse().ok().filter(|m| (0.0..=1000.0).contains(m)).ok_or_else(wrong)?),
                 Some(("pull", x)) => {
                     let numbers = x.split(':').map(|x| x.parse().ok().filter(|m| (0.0..=10.0).contains(m)).ok_or_else(wrong));
                     let &[before, after, floor] = &numbers.collect::<Result<Vec<f64>, _>>()?[..] else { return Err(wrong()) };
@@ -164,7 +164,7 @@ impl Default for Trial {
     /// None: as every named council weighs them.
     fn default() -> Trial {
         let Weighing { agree, margin, deals, .. } = Weighing::usual(0.0);
-        Trial { agree, margin, deals, pool: false, within: 1.0, between: 1.0, pull: None }
+        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, pull: None }
     }
 }
 
@@ -205,6 +205,7 @@ impl Council {
     /// The same council with another way of weighing, for a fixed one.
     pub fn on_trial(self, trial: Trial) -> Council {
         assert!(self.is_fixed() || trial == Trial::default(), "a trial is of a fixed council");
+        assert!(trial.between.is_none() || trial.pool || !trial.agree, "between= means nothing where all kinds must agree");
         Council { trial, ..self }
     }
 
@@ -308,10 +309,14 @@ impl Council {
         })
     }
 
-    /// Who is asked in a trial with [`Trial::within`], [`Trial::between`] or [`Trial::pull`], and how much each counts: by kind, or all in one list.
-    fn on_other_terms<'a>(&'a self, fixed: &Fixed, s: &State, known: &Known<'a>) -> Vec<[Vec<Candidate<'a>>; SEATS]> {
-        let Trial { within, between, pool, .. } = self.trial;
+    /// Everybody still in, in a trial with [`Trial::within`], [`Trial::between`] or [`Trial::pull`]: by kind, or all kinds in one list.
+    fn on_other_terms<'a>(&'a self, fixed: &Fixed, s: &State, known: &Known<'a>) -> Others<'a> {
+        let Trial { within, pool, .. } = self.trial;
+        let between = self.trial.between.unwrap_or(if pool { 1.0 } else { 0.0 });
         let mut by_kind: Vec<[Vec<Candidate<'a>>; SEATS]> = self.asked_of_all(fixed, s, known);
+        // By kind and seat: how well the kind foretold the player, as a logarithm, at the power that counts.
+        let mut told = vec![[0.0; SEATS]; by_kind.len()];
+        let mut powers = [between; SEATS];
         for (kind, seats) in by_kind.iter_mut().enumerate() {
             for (seat, asked) in seats.iter_mut().enumerate().filter(|x| !x.1.is_empty()) {
                 let notes = known[seat].filter(|_| self.options.notes);
@@ -322,18 +327,23 @@ impl Council {
                     Some(x) => *asked = x.best[kind].iter().map(|(i, model, told)| (GROUP / 2 + i, model, (within * (told - x.best[kind][0].2)).exp())).collect(),
                     None => asked.iter_mut().for_each(|x| x.2 = x.2.powf(within)),
                 }
-                if pool {
-                    let told = |k: usize| tailor.map_or_else(|| notes.map_or(0.0, |x| x.told(k)), |x| x.kinds[k]);
-                    let most = (0..self.library.len()).map(told).fold(f64::MIN, f64::max);
-                    let share = (between * (told(kind) - most)).exp() / asked.iter().map(|x| x.2).sum::<f64>();
-                    asked.iter_mut().for_each(|x| (x.0, x.2) = (GROUP * (kind + 1) + x.0, x.2 * share));
-                }
+                told[kind][seat] = between * tailor.map_or_else(|| notes.map_or(0.0, |x| x.told(kind)), |x| x.kinds[kind]);
+                powers[seat] = between;
             }
         }
         if !pool {
-            return by_kind;
+            return Others::at(s, by_kind).with_shares(told, powers);
         }
-        vec![std::array::from_fn(|seat| by_kind.iter_mut().flat_map(|seats| std::mem::take(&mut seats[seat])).collect())]
+        let one_list = std::array::from_fn(|seat| {
+            let most = told.iter().map(|x| x[seat]).fold(f64::MIN, f64::max);
+            let of_kind = |(kind, seats): (usize, &mut [Vec<Candidate<'a>>; SEATS])| {
+                let asked = std::mem::take(&mut seats[seat]);
+                let share = (told[kind][seat] - most).exp() / asked.iter().map(|x| x.2).sum::<f64>();
+                asked.into_iter().map(move |(i, model, weight)| (GROUP * (kind + 1) + i, model, weight * share)).collect::<Vec<_>>()
+            };
+            by_kind.iter_mut().enumerate().flat_map(of_kind).collect()
+        });
+        Others::at(s, vec![one_list]).softly(powers)
     }
 
     /// As a fixed strategy: our move at `s` for each hand of `asked` and each move the file may make
@@ -412,10 +422,8 @@ impl Council {
         let Trial { agree, margin, deals, pool, within, between, pull } = self.trial;
         let weighing = Weighing { agree, margin, hedge: self.options.hedge, deals };
         let pooled;
-        let (others, say) = if (within, between) != (1.0, 1.0) || pull.is_some() {
-            let asked = Others::at(s, self.on_other_terms(fixed, s, known));
-            let after = |p: usize| power(between, known[p].map_or(0, |x| x.hands));
-            pooled = if pool { asked.softly(after) } else { asked };
+        let (others, say) = if within != 1.0 || between.is_some() || pull.is_some() {
+            pooled = self.on_other_terms(fixed, s, known);
             (&pooled, if pool { &[0][..] } else { &self.say[..] })
         } else if pool {
             pooled = Others::at(s, vec![self.pooled(fixed, s, known)]);

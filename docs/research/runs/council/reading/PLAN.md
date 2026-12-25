@@ -48,6 +48,11 @@ If time allows, the four kinds alone (G, T, D, R) are played for chips too: then
 itself. Bits see only the first. So one more arm is played for chips, on the players and cards of the bits' known ones: **the pot's way of playing with the average's belief** (every kind counts the same, `pool=on&deals=4&within=1&between=0`). If it wins about as much as the pot,
 then the pot doesn't lose by its belief, and the order of average and pot is no test for a measure of belief. Then this arm takes the average's place in the comparison with the pot.
 
+**How the measure is picked with eight known ones** (written at 03:00 UTC, when the chips of the formula kind were there and the other two kinds' weren't). At the formula kind the control wins as much as the pot, +116 ± 10 and +124 ± 12, and the average +160 ± 12.
+So the average's lead there is its way of playing. Eight beliefs are played in one and the same way, by one plan: the truth, the right maker, the pot, the control (which believes what the average believes), and G, T, D and R alone. At each kind of player, every two of
+them whose chips differ by more than 2 errors (paired) are a question: does the measure put them in the same order? **The measure with the most right answers over the three kinds is used; between equals the first in the list.** If the control turns out to win
+as much more than the pot as the average does, the first rule stands.
+
 "The pot" in the bits is the one that was played: a kind's weight counts only the 12 models asked of it, so early in a session the two big kinds count for little. "A fairer pot" counts all models of a kind.
 
 ## The candidates
@@ -59,6 +64,9 @@ other people, from the audit's "odd" files, which the library never saw. **At a 
 2. **Fitted models.** Every model asked gets small corrections during the session, by kind of spot, so that it folds, calls and raises as often as this player did. They are pulled back to nothing when there are few hands. How strongly is learned on the practice players.
 3. **More kinds of our own**, if 1 and 2 leave much.
 4. **A learned reader.** Only an estimate, then the manager decides.
+
+**Two ways to play with a belief** (added at 03:00 UTC, for the same reason). `pool=on`: one list, one plan. `agree=off`: each kind has its own plan, as in the average, and the kinds' figures are averaged, each weighed by its fit to the power b. The candidates
+play the second way, beside the average. If there is time, the best one plays the first way too.
 
 **What counts as better in bits:** fewer bits than the average, by the measure chosen above, after 30, 100 and 300 hands taken together, **without the related kind of model**, by 2.5 errors, at the exam's three tuning kinds together, and not clearly worse (2 errors) at any one.
 The session is the unit of every error. The candidates' numbers are fixed on the practice players first. The exam's tuning players are then read once for each candidate.
