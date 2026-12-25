@@ -15,11 +15,12 @@ import tempfile
 import time
 from pathlib import Path
 
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+# Without a screen Qt finds none of Windows' letters, so there the window is a real one.
+os.environ.setdefault("QT_QPA_PLATFORM", "windows" if sys.platform.startswith("win") else "offscreen")
 os.environ["POKERSCRIBE_HOME"] = tempfile.mkdtemp(prefix="pokerscribe-play-")
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-BOT = ""  # a strategy file, for the robot
+BOT = PICTURE = ""  # for the robot: a strategy file, and where to put a picture of its last hand
 FONT = None  # the computer's own, unless --font names another
 READERS = ("app.capture", "app.recognition", "app.vision", "app.interact", "app.ui")
 
@@ -142,6 +143,8 @@ def robot(hands):
     ends = [s for s in pictures if s["over"]]
     total = sum(s["result"]["net"][0] for s in ends) / 100
     assert len(ends) == hands and abs(total - w.score.total) < 1e-6
+    if PICTURE:
+        w.grab().save(PICTURE)
     w.close()
     # A mark of the hands without their date: the same players with the same cards make the same one.
     played = "".join(x for x in w.hands.path.read_text(encoding="utf-8").splitlines(True) if not x.startswith(("year", "month", "day")))
@@ -335,9 +338,10 @@ if __name__ == "__main__":
     parser.add_argument("what", choices=["robot", "layout", "no-file", "no-engine", "rule4"])
     parser.add_argument("--hands", type=int, default=300)
     parser.add_argument("--bot", default="", help="robot: a strategy file for the five others, with the council on top")
+    parser.add_argument("--picture", default="", help="robot: where to put a picture of the window after the last hand")
     parser.add_argument("--font", help="a family of letters to draw with, instead of the computer's own")
     args = parser.parse_args()
-    BOT, FONT = args.bot, args.font
+    BOT, PICTURE, FONT = args.bot, args.picture, args.font
     started = time.monotonic()
     answer = globals()[args.what.replace("-", "_")](args.hands)
     answer["seconds"] = round(time.monotonic() - started, 1)

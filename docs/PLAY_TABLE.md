@@ -7,6 +7,8 @@ without the internet.
 
 ## Start it
 
+On a Mac or on Linux. For Windows see [below](#on-a-windows-pc).
+
 In the Terminal, in PokerScribe's folder. The first two steps are done once.
 
 **1. The engine part.** It needs Rust, a free programming language. If Rust or Apple's command line tools are missing, the script
@@ -42,6 +44,41 @@ Have about 1 GB of free disk for a while: the setup needs it while it works.
 
 These were measured on a Linux machine with 4 processor cores, not on a Mac. Making the bot took 1.7 GB of memory there. At the
 table the program took about 0.5 GB, and most of that is the file, which the computer can put aside when it needs the room.
+
+## On a Windows PC
+
+One script does everything. It needs Python and Rust, which are free. If one is missing, it says so and prints the line that installs it.
+
+**1. Get PokerScribe.** On its GitHub page: the green button **Code**, then **Download ZIP**. Right-click the file, **Extract All**. Open the folder that has
+`play_windows.cmd` in it.
+
+**2. Open PowerShell there.** Click into the address bar of the folder's window, type `powershell`, press Enter.
+
+**3. Type this:**
+
+```
+.\play_windows.cmd
+```
+
+The first time it will most likely ask for these two. Copy each line, press Enter, wait for it to end, then type `.\play_windows.cmd` again:
+
+```
+winget install -e --id Python.Python.3.13
+winget install -e --id Rustlang.Rustup --override "-y --profile minimal --default-host x86_64-pc-windows-gnu"
+```
+
+Then it works for a while by itself: it builds the engine part, makes a small bot, and opens the table. From then on the same line opens the table at once. A
+double-click on `play_windows.cmd` does the same.
+
+| Want | Type |
+| --- | --- |
+| Play with another file | `.\play_windows.cmd -Bot "FILE"` |
+| Build the engine part again, after an update of PokerScribe | `.\play_windows.cmd -Again` |
+| Make the small bot again | `.\play_windows.cmd -NewBot` |
+
+- **No Visual Studio.** If Rust's installer says it needs Microsoft's build tools, ignore it: the script uses a kind of Rust that doesn't.
+- **After a double-click Windows may warn about a file from the internet:** "More info", then "Run anyway". The script is a text file, so you can read it first.
+- Your hands are kept in `Documents\PokerScribe hands` in your user folder, the small bot in `%APPDATA%\PokerScribe\bot`.
 
 ## Play
 
@@ -104,7 +141,26 @@ be seen at the other two tables. That is why the script stops at six million.
 
 ## Another file
 
-Settings, Choose. Or on the command line, with the same names as everywhere in the engine:
+### Where a big file goes
+
+Anywhere you like, on any disk of the computer. **One rule: the folder `tables` with its card groups lies beside the file.** Then the table finds it by itself:
+
+```
+bots
+  big-tree
+    strategy.bps
+    tables
+      flop.abs
+      turn.abs
+      river.abs
+```
+
+In the table's window: **Settings, Choose,** and pick `strategy.bps`. The table remembers it. A good place is a folder `bots` in your user folder. On the inside disk
+it opens and plays faster than from a USB stick.
+
+### By name
+
+On the command line, with the same names as everywhere in the engine:
 
 ```
 ./run_mac.sh --play --against council --bot "FILE.bps?tables=FOLDER"
@@ -117,29 +173,36 @@ disk piece by piece, never loaded whole, so its size matters for the disk and no
 ### Our full-size bot, in the small form
 
 Our newest file has 16.5 GB. Its small form should have about 1.3 GB, with not one answer changed (`docs/research/runs/small_own_file/RESULTS.md`). **It
-isn't made yet:** a rented machine makes it and puts it into the project's storage. Then three steps, the first two once:
+isn't made yet:** a rented machine makes it and puts it into the project's storage. The table plays either form. Then:
 
-**1. The engine part again**, because the old one doesn't know the small form (about a minute, 0.3 GB of disk while it works):
+**1. The engine part again**, if it was built before 25 December 2026: the old one doesn't know the small form. It takes a few minutes.
 
-```
-./tools/play/setup_engine.sh --again
-```
+- Mac: `./tools/play/setup_engine.sh --again`
+- Windows: `.\play_windows.cmd -Again`
 
-**2. Download the folder** with the file and its card groups (0.14 GB). Whoever makes the file says what stands for `BUCKET/FOLDER`:
+**2. Download the folder** with the file and its card groups (0.14 GB). Whoever makes the file says what stands for `BUCKET/FOLDER`. On a Mac:
 
 ```
 mkdir -p ~/bots && gcloud storage cp -r "gs://BUCKET/FOLDER/big-tree" ~/bots/
 ```
 
-**3. Play.** The table remembers the file, so later `./run_mac.sh --play` is enough:
+On Windows. `gcloud` comes with `winget install -e --id Google.CloudSDK`, and `gcloud.cmd auth login` signs in once:
 
 ```
-./run_mac.sh --play --against council --bot "$HOME/bots/big-tree/strategy.bps?tables=$HOME/bots/big-tree/tables"
+New-Item -ItemType Directory -Force "$HOME\bots"
+gcloud.cmd storage cp -r "gs://BUCKET/FOLDER/big-tree" "$HOME\bots"
 ```
+
+Or copy the folder from another computer with a USB stick, with `tables` in it.
+
+**3. Play.** The table remembers the file, so this is needed once. After that the usual line is enough:
+
+- Mac: `./run_mac.sh --play --against council --bot "$HOME/bots/big-tree/strategy.bps"`
+- Windows: `.\play_windows.cmd -Against council -Bot "$HOME\bots\big-tree\strategy.bps"`
 
 Back to the small bot: Settings, and empty the field with the file.
 
-**What to expect,** measured on Linux with 4 cores and a lab file of the same tree, with fewer card groups. Nobody has tried it on a Mac:
+**What to expect,** measured on Linux with 4 cores and a lab file of the same tree, with fewer card groups. Nobody has tried it on a Mac or a real PC:
 
 | | |
 | --- | --- |
@@ -151,7 +214,7 @@ Back to the small bot: Settings, and empty the field with the file.
 ## What it can't do yet
 
 - **Our full-size bot can't be downloaded yet.** Its small form works on lab files, but nobody has made it from the big file (above). Until then the small bot stands in.
-- Nobody has tried it on a Mac yet. It was built and tested on Linux.
+- Nobody has tried it on a Mac or on a PC at home yet. It was built and tested on Linux, and a robot plays it on a Windows machine at GitHub.
 - B0, the old rule engine, can't sit at the table. It is a Python program and the table's players live in the engine.
 - Only this one game: six players, 100 big blinds, no ante, no rake. No tournaments, no smaller tables.
 - With equal chips for everybody there are no side pots. The engine would split them right.
