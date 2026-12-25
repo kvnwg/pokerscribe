@@ -36,10 +36,14 @@ pub const PREFIX: &str = "borrow:";
 ///   one of its bets, counted as what is added to a call);
 /// - `odd-now`: the last raise of this street is such a one, and somebody else's;
 /// - `limped`: somebody else has limped in this hand (called before the flop while nobody had raised);
-/// - `unraised`: nobody has bet or raised on this street yet (the blinds don't count).
-pub const WORDS: [&str; 11] = ["pre", "flop", "turn", "river", "two", "more", "blinds", "foreign", "odd-now", "limped", "unraised"];
+/// - `unraised`: nobody has bet or raised on this street yet (the blinds don't count);
+/// - about the first foreign raise of this hand by somebody else, always together with `foreign`: `met-pre` and `met-flop`, its
+///   street; `met-small`, below every bet of our menu there, and `met-large`, above all of them but all in; `met-theirs`, the
+///   outside bot's own menu has it there.
+pub const WORDS: [&str; 16] = ["pre", "flop", "turn", "river", "two", "more", "blinds", "foreign", "odd-now", "limped", "unraised", "met-pre", "met-flop", "met-small", "met-large", "met-theirs"];
 const FOREIGN: u32 = 1 << 7;
 const ODD_NOW: u32 = 1 << 8;
+const MET: u32 = 0b11111 << 11;
 
 /// A kind of decision: any of these, each a list of words that must hold and one of words that must not (as bits).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -72,7 +76,7 @@ impl Kind {
 
     /// Whether it asks about sizes, which takes a walk through the hand.
     fn asks_sizes(&self) -> bool {
-        self.0.iter().any(|&(yes, no)| (yes | no) & (FOREIGN | ODD_NOW) != 0)
+        self.0.iter().any(|&(yes, no)| (yes | no) & (FOREIGN | ODD_NOW | MET) != 0)
     }
 }
 
@@ -110,13 +114,40 @@ pub fn words(public: &PublicState<'_>, menus: &dyn Offers, sizes: bool) -> u32 {
                 known.clear();
                 menus.offer(&state, &mut known);
                 now = oddness(&PublicState::new(&state), m.action, known.iter().copied()) > 0;
-                out |= if now { FOREIGN } else { 0 };
+                if now && out & FOREIGN == 0 {
+                    out |= FOREIGN | met(&state, m.action, &known);
+                }
             }
         }
         state.apply(m.action).expect("it was played");
     }
     if now && state.street() == street {
         out |= ODD_NOW;
+    }
+    out
+}
+
+/// The words about `raise`, made in `state`, where our menu has `known`.
+fn met(state: &State, raise: Action, known: &[Action]) -> u32 {
+    let Action::RaiseTo(to) = raise else { return 0 };
+    let public = PublicState::new(state);
+    let me = public.current_player().expect("someone raises");
+    let most = public.bets()[me] + public.stacks()[me];
+    let sizes = |a: &Action| if let Action::RaiseTo(x) = a { Some(*x) } else { None };
+    let (all, bets) = (known.iter().filter_map(sizes), known.iter().filter_map(sizes).filter(|&x| x < most));
+    let mut out = match public.street() {
+        Street::Preflop => 1 << 11,
+        Street::Flop => 1 << 12,
+        _ => 0,
+    };
+    if all.min().is_none_or(|x| to < x) {
+        out |= 1 << 13;
+    } else if bets.max().is_none_or(|x| to > x) {
+        out |= 1 << 14;
+    }
+    let (walk, real) = outside::plcp::walk::Walk::to(&public);
+    if !walk.lost && oddness(&public, raise, walk.real_moves(&walk.moves(), &real).as_slice().iter().copied()) == 0 {
+        out |= 1 << 15;
     }
     out
 }
@@ -333,6 +364,18 @@ mod tests {
             let s = after(&[RaiseTo(to)]);
             assert_eq!((is("foreign", &s), is("odd-now", &s)), (odd, odd), "{to}");
         }
+        // The first one that was met. The outside bot opens to 2, 2.5, 3.5 and 6; not to 3, and not to 9.
+        for (to, small, theirs) in [(200, true, true), (300, false, false), (350, false, true), (900, false, false)] {
+            let s = after(&[RaiseTo(to)]);
+            assert!(is("foreign.met-pre", &s) && is("met-small", &s) == small && is("met-large", &s) != small, "{to}");
+            assert_eq!(is("met-theirs", &s), theirs, "{to}");
+        }
+        // Later ones don't change it: half the pot on the flop after an open to 9.
+        let line = after(&[RaiseTo(900), Fold, Fold, Fold, Fold, Call, Check, RaiseTo(925), Call]);
+        assert!(is("foreign.met-pre.met-large.!met-theirs.!met-flop", &line));
+        // A known open, then half the pot: between a third and three quarters, and the bot has it.
+        let line = after(&[RaiseTo(250), Fold, Fold, Fold, Fold, Call, Check, RaiseTo(275)]);
+        assert!(is("foreign.met-flop.met-theirs.!met-small.!met-large.!met-pre", &line));
         // A known raise over a foreign one: the foreign one is earlier. The one who made it hasn't met any.
         let s = after(&[RaiseTo(350), RaiseTo(1050)]);
         assert!(is("foreign.!odd-now", &s));
