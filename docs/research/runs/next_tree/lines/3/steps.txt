@@ -31,3 +31,11 @@
 2026-12-25T16:31:13Z formula-second.jsonl done, 3 s
 2026-12-25T16:31:16Z amateur-second.jsonl done, 3 s
 2026-12-25T16:31:20Z learned-second.jsonl done, 4 s
+2026-12-25T16:33:59Z fcpa6-mwi.csv done
+2026-12-25T16:40:09Z wide-t-mwi.csv done
+2026-12-25T16:42:55Z fcpa6-wide.csv done
+2026-12-25T16:48:59Z wide-t-wide.csv done
+2026-12-25T16:51:36Z fcpa6-two.csv done
+2026-12-25T16:58:25Z wide-t-two.csv done
+2026-12-25T17:00:58Z fcpa6-two-long.csv done
+2026-12-25T17:07:09Z wide-t-two-long.csv done
