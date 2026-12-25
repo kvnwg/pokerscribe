@@ -64,7 +64,7 @@ def config(steps: List[dict] = None) -> dict:  # type: ignore[assignment]
     """The job's config: only the files, card tables and agents that a step with its switch on needs."""
     steps = json.loads(json.dumps(load("steps.json")["steps"] if steps is None else steps))
     known, on = load("known.json"), [s for s in steps if s["on"] == "yes"]
-    needs = {n for s in on for n in s.get("needs", ())}
+    needs = {n for s in on for n in S.wants(s)}
     have = {n: f for n, f in files().items() if n in needs}
     with open(MC.SECOND, encoding="utf-8") as f:
         cards = {"k200": {"dir": MC.FILES + "/k200", "files": MC.K200}, "second": {"dir": MC.FILES + "/k200-second", "files": json.load(f)["cards"]}}

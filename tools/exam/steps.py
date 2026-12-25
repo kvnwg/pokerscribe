@@ -17,7 +17,7 @@ A step has a switch, its own commands and its own result files. It plays and mea
 
 A step in the config: ``name``, ``about``, ``on`` (yes or no), ``why off``, ``expects`` (minutes, for the price), ``minutes`` (what it needs, or it doesn't
 start), ``limit`` (when it is ended), ``needs`` (files), ``build`` (programs as [crate, bin or example, name]), ``gb`` (memory that must be free), ``at_once``, ``whole`` (it can't go on from
-half: it starts over), ``known``, ``runs`` ({``to``: where the output goes, ``cmd``, ``env``}) and ``keep`` (a file made in ``{scratch}`` and the name it gets in
+half: it starts over), ``known`` ({``name``, ``cmd``, ``rows``, and ``needs``: files for this reading only}), ``runs`` ({``to``: where the output goes, ``cmd``, ``env``}) and ``keep`` (a file made in ``{scratch}`` and the name it gets in
 D, moved there only when every command has ended well).
 
 In commands: ``{agent:NAME}``, ``{file:NAME}`` and ``{cards:NAME}`` (its path, its card tables), ``{program:NAME}``, ``{out}``, ``{scratch}`` (emptied after the
@@ -60,6 +60,11 @@ def sealed(text: str) -> List[str]:
     return [str(n) for n in sorted(numbers) if any(a <= n <= b for a, b in SEALED)] + (["wide-h"] if "wide-h" in text.lower() else [])
 
 
+def wants(s: dict, read: Sequence[str] = ()) -> List[str]:
+    """The files a step needs, with those of its known readings that weren't read yet (``read``: the names of the others)."""
+    return [*s.get("needs", ()), *(n for k in s.get("known", ()) if k["name"] not in read for n in k.get("needs", ()))]
+
+
 def holes(s: dict) -> List[tuple]:
     text = [x for r in [*s.get("known", []), *s.get("runs", [])] for x in [*r["cmd"], *r.get("env", {}).values()]] + list(s.get("keep", {}))
     return [m for x in text for m in HOLE.findall(x)]
@@ -88,17 +93,17 @@ def check_config(cfg: dict) -> None:
         if s["on"] == "no":
             continue
         need(bool(s["runs"]) and 0 < s["minutes"] <= s["limit"], f"{n}: commands, the minutes it needs, and a limit that isn't under them")
-        need(set(s.get("needs", ())) <= known, f"{n}: a file nobody named")
+        need(set(wants(s)) <= known, f"{n}: a file nobody named")
         need(all(len(b) == 3 and b[1] in ("bin", "example") for b in s.get("build", ())), f"{n}: build is [crate, bin or example, name]")
         for kind, what in holes(s):
-            where = {"agent": cfg["agents"], "file": s.get("needs", ()), "cards": s.get("needs", ()), "program": [b[2] for b in s.get("build", ())]}
+            where = {"agent": cfg["agents"], "file": wants(s), "cards": wants(s), "program": [b[2] for b in s.get("build", ())]}
             need(what in where[kind] if kind in where else kind in PLAIN and not what, f"{n}: {{{kind}{':' + what if what else ''}}} isn't there")
             if kind == "agent":
-                need(all(x.partition(".")[0] in s.get("needs", ()) for x in re.findall(r"{([^}]*)}", cfg["agents"][what])), f"{n}: {what} plays a file that the step doesn't need")
+                need(all(x.partition(".")[0] in wants(s) for x in re.findall(r"{([^}]*)}", cfg["agents"][what])), f"{n}: {what} plays a file that the step doesn't need")
         to = [r["to"] for r in s["runs"] if r.get("to")]
         need(len(set(to)) == len(to) and all(re.fullmatch(r"[A-Za-z0-9_.-]+", t) and "--" not in t and not t.endswith(".part") for t in to), f"{n}: a file of its own for each output")
         need(all(set(r) <= {"to", "cmd", "env"} and r["cmd"] and all(isinstance(x, str) for x in r["cmd"]) for r in s["runs"]), f"{n}: runs have to, cmd and env, in words")
-        need(all(k["rows"] and J.NAME.match(k["name"]) for k in s.get("known", ())), f"{n}: a known reading has a name and rows")
+        need(all(set(k) <= {"name", "cmd", "rows", "needs"} and k["rows"] and J.NAME.match(k["name"]) for k in s.get("known", ())), f"{n}: a known reading has a name and rows")
         need(all(k.startswith("{scratch}/") and "/" not in v for k, v in s.get("keep", {}).items()), f"{n}: keep moves a file out of {{scratch}}")
 
 
@@ -140,6 +145,10 @@ class Steps(J.Job):
     def write(self, s: dict, **what) -> None:
         write_json(self.dir, f"{PREFIX}{s['name']}.json", what)
 
+    def wants(self, s: dict) -> List[str]:
+        """What it needs from here on: a machine that took over needn't fetch the outside bot's file again for a reading that was made."""
+        return wants(s, [k["name"] for k in s.get("known", ()) if read_json(self.dir, f"{PREFIX}{s['name']}-known-{k['name']}.json")])
+
     def left(self) -> float:
         return self.stop_at - time.time()
 
@@ -169,11 +178,11 @@ class Steps(J.Job):
 
     def early(self) -> None:
         """The outside bot's file is long on its way, so it starts beside everything else if a step that still has to play needs it."""
-        if any("b" in s.get("needs", ()) and self.record(s).get("state") not in ("done", "failed") for s in self.on()) and self.cfg.get("fetched"):
+        if any("b" in self.wants(s) and self.record(s).get("state") not in ("done", "failed") for s in self.on()) and self.cfg.get("fetched"):
             self.guest = ThreadPoolExecutor(1).submit(self.fetch)
 
     def programs(self, s: dict, limit: float) -> None:
-        todo = [b for b in [*s.get("build", ()), *([["abstraction", "bin", "abstraction-build"]] if set(s.get("needs", ())) & set(self.cfg["trained"]) else [])] if b[2] not in self.bins]
+        todo = [b for b in [*s.get("build", ()), *([["abstraction", "bin", "abstraction-build"]] if set(self.wants(s)) & set(self.cfg["trained"]) else [])] if b[2] not in self.bins]
         if self.given:
             return self.bins.update({b[2]: os.path.join(os.path.dirname(self.bins["exam"]), b[2]) for b in todo})
         if not todo:
@@ -244,7 +253,8 @@ class Steps(J.Job):
         def limit() -> float:
             return max(1.0, until - time.time())
 
-        for name in s.get("needs", ()):
+        needs = self.wants(s)
+        for name in needs:
             if name in self.cfg.get("fetched", ()):
                 self.guest = self.guest or ThreadPoolExecutor(1).submit(self.fetch)
             else:
@@ -254,9 +264,9 @@ class Steps(J.Job):
             if bad:
                 raise Failed(f"{', '.join(bad)}: not the launch commit's")
         self.programs(s, limit())
-        for name in set(s.get("needs", ())) & set(self.cfg["trained"]):
+        for name in set(needs) & set(self.cfg["trained"]):
             self.cards(name, limit())
-        if self.guest is not None and set(s.get("needs", ())) & set(self.cfg.get("fetched", ())):
+        if self.guest is not None and set(needs) & set(self.cfg.get("fetched", ())):
             self.guest.result(timeout=limit())
         if s.get("gb") and (free := J.free_memory() / 1e9) < s["gb"]:
             raise Failed(f"it needs {s['gb']:g} GB of memory and {free:.0f} are free")
@@ -292,6 +302,7 @@ class Steps(J.Job):
             why = f"{max(0.0, left) / 60:.0f} minutes are left under the cap, and it needs {s['minutes']}"
             self.log(f"{s['name']}: not started, {why}")
             return self.write(s, state="no time", why=why, tries=had["tries"])
+        self.log(f"{s['name']}: starts, with " + (f"{left / 60:.0f} minutes left under the cap" if left < float("inf") else "no cap named"))
         # Counted before it starts: if the memory runs out, the machine ends the whole job and starts it again.
         self.write(s, state="started", tries=had["tries"] + 1)
         if s.get("whole"):
