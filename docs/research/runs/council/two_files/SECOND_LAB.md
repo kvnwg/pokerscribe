@@ -150,6 +150,8 @@ M=2 nohup bash docs/research/runs/council/two_files/second_lab.sh > ~/two-files.
 | 4 | `gr10` | T and V | learned, folk, gut |
 | 5 | `td40` | T and V | formula, amateur, gut |
 
+- **The arms at each table** (the manager, 20:01 UTC, before any figure of the second part): the plain `mwi`, V0 at 0.06 (today's bot), V2= (V2's words without the second file, at its own price of equal safety), T and V.
+- **Equal safety with today's bot is the bar now:** a candidate's upper bound of what a planner wins may not lie above that of V0 at 0.06. Before that the bar was "under +5". The prices come from that session's page when READY stands.
 - **It starts when `TWO FILES: READY` stands on that page** and the candidates of its first reading stand. The script is that session's `two_files.sh` with `READING=2`, not one of mine.
 - **`gut` stays shut until then.** No machine plays or opens it in the first part any more.
 - **Fresh cards:** the cards of my S+2 are used up by the first part. The second part takes the seeds that the other session registered for it: 1,318,671 to 1,318,685, the exam's seating 1,318,686 to 1,318,688, players 1,316,628 and folk 1,317,856. All machines play the same cards, so two files can be held against each other there, but **five machines aren't five independent looks**: the same cards and people come back.
