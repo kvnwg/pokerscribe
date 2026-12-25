@@ -2,7 +2,7 @@
 
 SECOND LAB: **the first part is finished, and from here there is one reading, of `gr10` and `td20` only** (changed at 21:04 UTC, before any figure of the switch: the owner asks for speed). Prices before the bookings: `td20` 0.049 big blinds a hand, `gr10` 0.063. `gr20` (0.102) is dear, `gr40` and `td40` are out
 
-**21:05 UTC, 25 December 2026. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees). The next tree's study is on main (#406), so this branch now adds only the second lab.
+**21:45 UTC, 25 December 2026. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees). The next tree's study is on main (#406), so this branch now adds only the second lab.
 
 ## Figures so far
 
@@ -15,7 +15,7 @@ bb/100, practised file minus this machine's `mwi` on the same cards. ± is the l
 | `gr40` (machine 3) | **14.91 million**, 7.1 GB squeezed | **learned +61.5 ± 0.7, folk +25.1 ± 1.0** | **-43.3 ± 0.3** | 1% | **+33.3 ± 1.6** | not kept | not played | at least 0.112 |
 | `gr10` (machine 4) | 29.12 million | **learned +13.8 ± 0.4, folk +19.5 ± 0.7** | **-1.4 ± 0.2** | 29% | **+9.6 ± 1.4** | **+17.6 ± 1.4** | **+8.4 ± 1.2** | **0.063** |
 | `td40` (machine 5) | 17.39 million | **formula +25.2 ± 0.4, amateur +16.5 ± 0.5** | not played, no strangers there | ? | **+26.8 ± 1.6** | **+34.1 ± 1.6** | **+32.8 ± 1.5** | **0.115** |
-| `td20`, second training (machine 1) | trains until about 21:45 | | | | | | | |
+| `td20`, second training (machine 1) | 23.14 million, 0.5 GB squeezed | plays in the one reading | | | | | | |
 | `gr10`, second training (machine 5) | trains | | | | | | | |
 | *First lab, `gr20`* | *12 minutes, 20 card groups* | *learned +33.0 ± 0.5, folk +27.0 ± 0.6* | *-9.7 ± 0.1* | *4%* | *+25.4 ± 1.6* | *+36.5 ± 1.6* | *+28.6 ± 1.4* | *0.122* |
 | *First lab, `td20`* | *the same* | *formula +10.8 ± 0.3, amateur +11.1 ± 0.4* | *-1.8 ± 0.0* | *22%* | *+10.6 ± 1.4* | *+13.4 ± 1.4* | *+11.9 ± 1.2* | *0.050* |
@@ -41,7 +41,7 @@ bb/100, practised file minus this machine's `mwi` on the same cards. ± is the l
 
 | Machine | Now | Then |
 | --- | --- | --- |
-| 1 | Trains a second `td20` on its own base (seed S+4 = 1,318,705), without tables and attackers | The one reading, then the night's look |
+| 1 | **Its part of the one reading, since 21:45 UTC.** Its second `td20` (seed S+4 = 1,318,705) is trained | The night's look |
 | 2 | Has `td20`. `td10` is stopped | The same |
 | 3 | The night's look (`docs/research/runs/next_tree/longer/PLAN.md`) | |
 | 4 | Has `gr10` | The one reading, then the night's look |
