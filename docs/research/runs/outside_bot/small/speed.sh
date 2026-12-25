@@ -13,10 +13,10 @@ run() { # NAME COMMAND...
 all() { # new|old, a word for the memory
   local P="plcp:$2$G"; local C="council:$P&map=1&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5"
   empty; run "questions-$1-$3" "$BIN/outside-reader" speed "$2$G" 300 1316912
-  empty; run "council-$1-$3" "$BIN/exam" play --seed 1316912 --stream 4 --table formula --arms "$C" --sessions 8 --first 0 --keep 8 --threads "$T"
-  run "council-$1-$3-warm" "$BIN/exam" play --seed 1316912 --stream 4 --table formula --arms "$C" --sessions 8 --first 0 --keep 8 --threads "$T"
-  empty; run "plain-$1-$3" "$BIN/exam" play --seed 1316912 --stream 4 --table formula --arms "$P" --sessions 2000 --first 0 --keep 8 --threads "$T"
-  run "plain-$1-$3-warm" "$BIN/exam" play --seed 1316912 --stream 4 --table formula --arms "$P" --sessions 2000 --first 0 --keep 8 --threads "$T"
+  empty; run "council-$1-$3" "$BIN/exam" play --seed 1316672 --stream 4 --table formula --arms "$C" --sessions 8 --first 0 --keep 8 --threads "$T"
+  run "council-$1-$3-warm" "$BIN/exam" play --seed 1316672 --stream 4 --table formula --arms "$C" --sessions 8 --first 0 --keep 8 --threads "$T"
+  empty; run "plain-$1-$3" "$BIN/exam" play --seed 1316672 --stream 4 --table formula --arms "$P" --sessions 2000 --first 0 --keep 8 --threads "$T"
+  run "plain-$1-$3-warm" "$BIN/exam" play --seed 1316672 --stream 4 --table formula --arms "$P" --sessions 2000 --first 0 --keep 8 --threads "$T"
   empty; run "wide-t-$1-$3" "$BIN/outside-lbr6" --against "$P" --settings wide-t --deals 40 --seed 1316912 --threads "$T" --a6 off
   run "wide-t-$1-$3-warm" "$BIN/outside-lbr6" --against "$P" --settings wide-t --deals 40 --seed 1316912 --threads "$T" --a6 off
 }

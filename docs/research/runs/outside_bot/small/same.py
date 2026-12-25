@@ -8,7 +8,7 @@ TIMES = {"seconds", "opened", "against", "strategies", "arms_named", "names"}
 
 def facts(x):
     if isinstance(x, dict):
-        return {k: facts(v) for k, v in x.items() if k not in TIMES and "seconds" not in k and "per_second" not in k}
+        return {k: facts(v) for k, v in x.items() if k not in TIMES and "seconds" not in k and "_ms_" not in k and "per_second" not in k}
     return [facts(v) for v in x] if isinstance(x, list) else x
 
 
@@ -20,7 +20,7 @@ def main(out):
         old = new.with_name(new.name.replace("-new.", "-old."))
         a, b = old.read_text(), new.read_text()
         if new.suffix == ".json":
-            a, b = facts(json.loads(a)), facts(json.loads(b))
+            a, b = (facts(json.loads(x[x.index("{"):])) for x in (a, b))  # lbr6 writes a line of words first
             what = f"{b['sessions']} sessions" if "sessions" in b else f"{b.get('deals')} deals"
         else:
             what = f"{len(b.splitlines()) - 1} deals, one by one"
