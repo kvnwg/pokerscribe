@@ -187,7 +187,7 @@ M=2 nohup bash docs/research/runs/council/two_files/second_lab.sh > ~/two-files.
 - **Nothing is chosen by `prepare`.** The prices follow from the plan's own sum, and nobody goes on or out by them. **`gut` stays shut until `play`.**
 - **The bar is equal safety with today's bot** (the manager, 20:01 UTC): the upper bound of what a planner wins may not lie above that of V0 at 0.06. The plan says the same since 20:32.
 - **The arms** (the manager, 20:01 UTC): the plain `mwi`, V0 at 0.06, V2= (V2's words without the second file, at its own price of equal safety), T and V.
-- **All machines play the same cards** (seeds 1,318,671 to 1,318,688, players 1,316,628, folk 1,317,856), so two files can be held against each other there. But **five machines aren't five independent looks**: the same cards and people come back.
+- **All machines play the same cards** (the seeds, players and folk that the other session registered for its second reading, in `PLAN.md` and `seeds.json` on its branch), so two files can be held against each other there. But **five machines aren't five independent looks**: the same cards and people come back.
 - **The base of each machine is its own `mwi`,** with the same 60 card groups as its practised file. The switch asks for that.
 - **My one change to that session's script** (`second_part/strangers.patch`, one line): among strong strangers sit my three kinds, the outside bot's table, `third` and `lean`, and the bot's table can't take the reading words that the script adds to every name. Line d takes what the file loses alone from my first part (1,000,000 deals a table).
 - Machine 5 has no strangers. Line d for its `gr10` takes nothing from there: machine 4's `gr10` has to answer it.
