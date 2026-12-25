@@ -120,6 +120,7 @@ Not worth it (`README.md`, at the end). A general packer would save about anothe
   each number of made-up files, whole decisions at once, `undo` byte for byte, cut files, broken files, and each program that must refuse.
 - **Python:** the exam's kit, the engine's module, the play table and the smoke test: 350 passed.
 - **A trial of the machine's line** on the small bot: the folder came out as described, and with one wrong byte in the small file the line stopped before the upload.
+- **Again after main was merged in:** the two crates that the merge touched, 181 Rust tests, and the Python tests of the exam, the council's sealed list, the job's supervisor and the play table, 393. All passed.
 - **Run by hand on this machine.** GitHub's checks run when this goes to main.
 
 ## What isn't shown
