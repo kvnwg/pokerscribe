@@ -1,6 +1,6 @@
 # Where does the outside bot's lead come from? ($0)
 
-Written on 25 December 2026, 09:20 UTC, before anything was built, trained or played. The question and the kinds of agents are the manager's. A reading: nothing is chosen or adopted by it.
+Written on 25 December 2026, 09:07 UTC, before anything was built, trained or played. The question and the kinds of agents are the manager's. A reading: nothing is chosen or adopted by it.
 
 **The question.** The outside bot's file B is about 1.3 bb/100 ahead of our best full-size file (`big-tree`). Is that before the flop, on the river, in the blinds, or because we misread its bet sizes? The answer decides what the next tree
 should have.

@@ -1,0 +1,377 @@
+//! Where a lead sits: [`Borrow`] plays one of our files and, at decisions of one kind, asks another file
+//! (`docs/research/runs/outside_bot/WHERE.md`). For measurements, not a way to play.
+//!
+//! By name (`search::agents`): `borrow:OURS|OTHER&when=KIND[&sizes=ours]`. OURS is a table strategy file as `blueprint:` opens it
+//! (`blueprint:FILE?tables=DIR`), OTHER any agent that can say its chances.
+//!
+//! - **KIND** ([`Kind`]): one of the words of [`WORDS`]; `A+B` is either, `A.B` both, `!A` not A, `.` before `+`. `all` and
+//!   `none` too. It is decided from what everybody can see, by our seat, at each decision.
+//! - **Each file reads the real hand in its own way**, also the moves that the other one has made for our seat.
+//! - **`sizes=ours`**: a bet that OTHER makes for us is moved to the nearest one of OURS's menu at the real situation, by its share of
+//!   the pot; where that menu has no bet, to a check or call. With `when=all` this is OTHER without its own sizes.
+//! - **The same hands**: at a borrowed decision the move is drawn as the outside bot draws its own, at the others as our files
+//!   do. So `when=all` plays every hand of `plcp:` digit for digit, and `when=none` every hand of `blueprint:`.
+
+use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
+use std::sync::Arc;
+
+use abstract_game::Offers;
+use arena::{Agent, Player, View};
+use lbr::{ActionProbs, PublicState, Strategy};
+use nlhe::{Action, Card, State, Street};
+
+use crate::quality::rest::oddness;
+use crate::real::{config, rebuild};
+use crate::agents::visible_state;
+
+pub const PREFIX: &str = "borrow:";
+
+/// The words a kind is made of, in the order of the bits of [`Borrow::words`].
+///
+/// - `pre`, `flop`, `turn`, `river`: the street;
+/// - `two`, `more`: after the flop, two players still in, or three and more;
+/// - `blinds`: our seat is a blind;
+/// - `foreign`: somebody else has bet or raised in this hand by a size our menu doesn't have there ([`oddness`]: not within 10% of
+///   one of its bets, counted as what is added to a call);
+/// - `odd-now`: the last raise of this street is such a one, and somebody else's.
+pub const WORDS: [&str; 9] = ["pre", "flop", "turn", "river", "two", "more", "blinds", "foreign", "odd-now"];
+const FOREIGN: u32 = 1 << 7;
+const ODD_NOW: u32 = 1 << 8;
+
+/// A kind of decision: any of these, each a list of words that must hold and one of words that must not (as bits).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Kind(Vec<(u32, u32)>);
+
+impl Kind {
+    pub fn parse(text: &str) -> Result<Kind, String> {
+        match text {
+            "all" => return Ok(Kind(vec![(0, 0)])),
+            "none" => return Ok(Kind(vec![])),
+            _ => {}
+        }
+        let one = |all: &str| {
+            all.split('.').try_fold((0, 0), |(yes, no), w| {
+                let (word, not) = w.strip_prefix('!').map_or((w, false), |w| (w, true));
+                // The seats that aren't a blind have a word of their own.
+                let (word, not) = if word == "others" { ("blinds", !not) } else { (word, not) };
+                let i = WORDS.iter().position(|&x| x == word);
+                let bit = 1 << i.ok_or_else(|| format!("{word}: a kind is made of {}, others, all or none", WORDS.join(", ")))?;
+                Ok(if not { (yes, no | bit) } else { (yes | bit, no) })
+            })
+        };
+        text.split('+').map(one).collect::<Result<_, String>>().map(Kind)
+    }
+
+    /// Whether a decision with these words is of this kind.
+    pub fn holds(&self, words: u32) -> bool {
+        self.0.iter().any(|&(yes, no)| words & yes == yes && words & no == 0)
+    }
+
+    /// Whether it asks about sizes, which takes a walk through the hand.
+    fn asks_sizes(&self) -> bool {
+        self.0.iter().any(|&(yes, no)| (yes | no) & (FOREIGN | ODD_NOW) != 0)
+    }
+}
+
+/// The words of [`WORDS`] that hold for the player to act, `sizes` those about sizes too.
+pub fn words(public: &PublicState<'_>, menus: &dyn Offers, sizes: bool) -> u32 {
+    let me = public.current_player().expect("someone is to act");
+    let mut out = 1 << public.street().index();
+    if public.street() != Street::Preflop {
+        let within = (0..public.num_players()).filter(|&p| !public.is_folded(p)).count();
+        out |= if within == 2 { 1 << 4 } else { 1 << 5 };
+    }
+    if [public.small_blind_seat(), public.big_blind_seat()].contains(&me) {
+        out |= 1 << 6;
+    }
+    let raise = |a: Action| matches!(a, Action::RaiseTo(_));
+    if !sizes || !public.history().iter().any(|m| raise(m.action) && m.seat as usize != me) {
+        return out;
+    }
+    let mut state = rebuild(&config(public), &[], public.board());
+    let (mut known, mut now, mut street) = (Vec::new(), false, state.street());
+    for m in public.history() {
+        if state.street() != street {
+            (street, now) = (state.street(), false);
+        }
+        if raise(m.action) {
+            now = false;
+            if m.seat as usize != me {
+                known.clear();
+                menus.offer(&state, &mut known);
+                now = oddness(&PublicState::new(&state), m.action, known.iter().copied()) > 0;
+                out |= if now { FOREIGN } else { 0 };
+            }
+        }
+        state.apply(m.action).expect("it was played");
+    }
+    if now && state.street() == street {
+        out |= ODD_NOW;
+    }
+    out
+}
+
+/// `action`, or if it is a raise the nearest one of `menus` in `state`, by its share of the pot after a call.
+fn into_menu(state: &State, menus: &dyn Offers, action: Action) -> Action {
+    let Action::RaiseTo(to) = action else { return action };
+    let mut known = Vec::new();
+    menus.offer(state, &mut known);
+    // All shares are of the same pot, so the nearest in chips is the nearest.
+    let raises = known.into_iter().filter_map(|a| match a {
+        Action::RaiseTo(x) => Some(x),
+        _ => None,
+    });
+    match raises.min_by_key(|x| x.abs_diff(to)) {
+        Some(x) => Action::RaiseTo(x),
+        None if state.legal_actions().check => Action::Check,
+        None => Action::Call,
+    }
+}
+
+/// One of our files, and another one asked at decisions of one kind ([module](self)).
+pub struct Borrow {
+    ours: Arc<dyn Strategy + Send + Sync>,
+    other: Arc<dyn Strategy + Send + Sync>,
+    menus: Arc<dyn Offers + Send + Sync>,
+    when: Kind,
+    our_sizes: bool,
+    asked: [AtomicU64; 2],
+}
+
+impl Borrow {
+    /// `menus` are the bets of `ours`.
+    pub fn new(
+        ours: Arc<dyn Strategy + Send + Sync>,
+        other: Arc<dyn Strategy + Send + Sync>,
+        menus: Arc<dyn Offers + Send + Sync>,
+        when: Kind,
+        our_sizes: bool,
+    ) -> Borrow {
+        Borrow { ours, other, menus, when, our_sizes, asked: Default::default() }
+    }
+
+    /// Whether the player to act asks the other file.
+    pub fn borrows(&self, public: &PublicState<'_>) -> bool {
+        self.when.holds(words(public, &*self.menus, self.when.asks_sizes()))
+    }
+
+    /// Decisions its seats have made, and how many of them were borrowed.
+    pub fn counts(&self) -> [u64; 2] {
+        [0, 1].map(|i| self.asked[i].load(Relaxed))
+    }
+
+    /// The other file's chances.
+    fn borrowed(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        if !self.our_sizes {
+            return self.other.action_probs(public, hole, out);
+        }
+        let mut own = ActionProbs::new();
+        self.other.action_probs(public, hole, &mut own);
+        let state = rebuild(&config(public), public.history(), public.board());
+        let mut moved: Vec<(Action, f64)> = Vec::new();
+        for &(a, p) in own.as_slice() {
+            let a = into_menu(&state, &*self.menus, a);
+            match moved.iter_mut().find(|m| m.0 == a) {
+                Some(m) => m.1 += p,
+                None => moved.push((a, p)),
+            }
+        }
+        moved.into_iter().for_each(|(a, p)| out.push(a, p));
+    }
+}
+
+impl Strategy for Borrow {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        match self.borrows(public) {
+            true => self.borrowed(public, hole, out),
+            false => self.ours.action_probs(public, hole, out),
+        }
+    }
+
+    fn action_prob_for_range(&self, public: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
+        match (self.borrows(public), self.our_sizes) {
+            (false, _) => self.ours.action_prob_for_range(public, action, hands, out),
+            (true, false) => self.other.action_prob_for_range(public, action, hands, out),
+            (true, true) => {
+                for (&hand, slot) in hands.iter().zip(out) {
+                    let mut probs = ActionProbs::new();
+                    self.borrowed(public, hand, &mut probs);
+                    *slot = probs.prob(action);
+                }
+            }
+        }
+    }
+}
+
+/// `borrow` at the table: its borrowed moves drawn as the outside bot draws them, its own as our files' are.
+pub fn agent(name: &str, borrow: Arc<Borrow>) -> Agent {
+    Agent::new(name, move || Box::new(Seat { borrow: Arc::clone(&borrow), chances: Vec::new() }))
+}
+
+struct Seat {
+    borrow: Arc<Borrow>,
+    chances: Vec<(Action, f64)>,
+}
+
+impl Player for Seat {
+    fn act(&mut self, view: &View<'_>) -> Action {
+        let state = visible_state(view);
+        let (public, b, mut probs) = (PublicState::new(&state), &self.borrow, ActionProbs::new());
+        let borrows = b.borrows(&public);
+        b.asked[0].fetch_add(1, Relaxed);
+        b.asked[1].fetch_add(u64::from(borrows), Relaxed);
+        if borrows {
+            b.borrowed(&public, view.hole(), &mut probs);
+            self.chances = probs.as_slice().to_vec();
+            return outside::plcp::reader::drawn_as_the_bot(view, &mut self.chances);
+        }
+        b.ours.action_probs(&public, view.hole(), &mut probs);
+        self.chances = probs.as_slice().to_vec();
+        let weights: Vec<f64> = self.chances.iter().map(|c| c.1).collect();
+        self.chances[view.pick(&weights)].0
+    }
+
+    fn probabilities(&self) -> Option<&[(Action, f64)]> {
+        Some(&self.chances)
+    }
+}
+
+/// The name without its [`PREFIX`]: OURS, OTHER, the kind, and whether bets are moved into our menu.
+pub fn split(rest: &str) -> Result<(&str, &str, Kind, bool), String> {
+    let form = "borrow:OURS|OTHER&when=KIND[&sizes=ours]";
+    let (files, options) = rest.rsplit_once("&when=").ok_or(form)?;
+    let (kind, sizes) = match options.split_once("&sizes=") {
+        None => (options, false),
+        Some((kind, "ours")) => (kind, true),
+        Some((_, other)) => return Err(format!("sizes={other}: ours")),
+    };
+    let (ours, other) = files.split_once('|').ok_or(form)?;
+    Ok((ours, other, Kind::parse(kind)?, sizes))
+}
+
+#[cfg(test)]
+mod tests {
+    use abstract_game::TableMenus;
+    use arena::MatchConfig;
+    use lbr::chumps::{CallOrRaise, UniformRandom};
+    use nlhe::Config;
+
+    use super::*;
+
+    fn menus() -> Arc<TableMenus> {
+        Arc::new(TableMenus::by_name("six-mwi").unwrap())
+    }
+
+    /// Seat 0 has the button, 1 and 2 the blinds, 3 is first to act.
+    fn after(moves: &[Action]) -> State {
+        let config = Config::new(&[10_000; 6], 50, 100, 0, 0).unwrap();
+        let mut state = State::from_seed(&config, 1);
+        moves.iter().for_each(|&a| state.apply(a).unwrap());
+        state
+    }
+
+    fn is(kind: &str, state: &State) -> bool {
+        let kind = Kind::parse(kind).unwrap();
+        kind.holds(words(&PublicState::new(state), &*menus(), kind.asks_sizes()))
+    }
+
+    use Action::{Call, Check, Fold, RaiseTo};
+
+    #[test]
+    fn the_kinds_are_what_the_page_says() {
+        let first = after(&[]);
+        for (kind, answer) in [
+            ("all", true), ("none", false), ("pre", true), ("flop", false), ("two", false), ("more", false), ("blinds", false),
+            ("others", true), ("!others", false), ("foreign", false), ("!foreign", true), ("river+pre", true), ("pre.blinds", false),
+            ("pre.!blinds", true), ("flop+pre.others", true), ("flop.pre+blinds", false),
+        ] {
+            assert_eq!(is(kind, &first), answer, "{kind}");
+        }
+        // The small blind, then a flop of three, then of two.
+        assert!(is("blinds.pre", &after(&[Fold, Fold, Fold, Fold])));
+        let three = [RaiseTo(250), Fold, Fold, Call, Fold, Call];
+        assert!(is("flop.more.blinds", &after(&three)) && !is("two", &after(&three)));
+        let two = [&three[..], &[Check, RaiseTo(400), Fold]].concat();
+        assert!(!is("flop.two", &after(&two[..8])) && is("flop.two.blinds", &after(&two)));
+        for bad in ["", "rivers", "river+", "!", "all+river"] {
+            assert!(Kind::parse(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_size_is_foreign_if_our_menu_doesnt_have_it() {
+        // Ours opens to 2.5 only. 2.6 is within 10% (150 more than the big blind, or 160), 2.2 isn't.
+        for (to, odd) in [(250, false), (260, false), (220, true), (350, true), (600, true), (10_000, false)] {
+            let s = after(&[RaiseTo(to)]);
+            assert_eq!((is("foreign", &s), is("odd-now", &s)), (odd, odd), "{to}");
+        }
+        // A known raise over a foreign one: the foreign one is earlier. The one who made it hasn't met any.
+        let s = after(&[RaiseTo(350), RaiseTo(1050)]);
+        assert!(is("foreign.!odd-now", &s));
+        let s = after(&[RaiseTo(350), RaiseTo(1050), Fold, Fold, Fold, Fold]);
+        assert!(is("!foreign", &s));
+        // The next street: the big blind, who is to act, met it before the flop, and faces nothing now.
+        let line = [RaiseTo(350), Fold, Fold, Fold, Fold, Call];
+        assert!(is("flop.foreign.!odd-now", &after(&line)));
+        // Half the pot isn't one of our bets on a flop of two, a third of it is.
+        let known = [RaiseTo(250), Fold, Fold, Fold, Fold, Call, Check];
+        for (to, odd) in [(275, true), (182, false)] {
+            assert_eq!(is("odd-now", &after(&[&known[..], &[RaiseTo(to)]].concat())), odd, "{to}");
+        }
+    }
+
+    #[test]
+    fn bets_are_moved_to_the_nearest_of_our_menu() {
+        let menus = menus();
+        let pre = after(&[]);
+        for (from, to) in [(200, 250), (350, 250), (600, 250), (10_000, 10_000), (7_000, 10_000)] {
+            assert_eq!(into_menu(&pre, &*menus, RaiseTo(from)), RaiseTo(to));
+        }
+        assert_eq!(into_menu(&pre, &*menus, Fold), Fold);
+        // Four raises before the flop: our menu has no other but all in. After an all in in a pot of three, none at all.
+        let line = after(&[RaiseTo(250), RaiseTo(750), RaiseTo(1700), RaiseTo(4000)]);
+        assert_eq!(into_menu(&line, &*menus, RaiseTo(6400)), RaiseTo(10_000));
+        // Its chances are added up, and a range is answered as each hand.
+        let sized = Borrow::new(Arc::new(CallOrRaise), Arc::new(UniformRandom::Kinds), menus, Kind::parse("all").unwrap(), true);
+        let public = PublicState::new(&pre);
+        let mut probs = ActionProbs::new();
+        sized.action_probs(&public, [0, 1], &mut probs);
+        assert!((probs.total() - 1.0).abs() < 1e-12);
+        for &(a, p) in probs.as_slice() {
+            let mut out = [0.0; 2];
+            sized.action_prob_for_range(&public, a, &[[0, 1], [30, 40]], &mut out);
+            assert!((out[0] - p).abs() < 1e-12 && matches!(a, Fold | Call | RaiseTo(250 | 10_000)));
+        }
+    }
+
+    #[test]
+    fn everything_borrowed_is_the_other_and_nothing_is_ours() {
+        let borrow = |kind: &str| {
+            Borrow::new(Arc::new(CallOrRaise), Arc::new(UniformRandom::Kinds), menus(), Kind::parse(kind).unwrap(), false)
+        };
+        let played = |seat: Agent| {
+            let mut config = MatchConfig::new(&[0, 1, 1, 1, 1, 1], 200, 7);
+            config.threads = 2;
+            let r = arena::run_match(&config, &[seat, crate::agents::strategy_agent("rest", CallOrRaise)]).unwrap();
+            serde_json::json!(r.results)
+        };
+        let ours = played(crate::agents::answering_strategy_agent("x", CallOrRaise));
+        let other = played(outside::plcp::reader::agent_beside("x", Arc::new(UniformRandom::Kinds)));
+        assert_ne!(ours, other);
+        assert_eq!(played(agent("x", Arc::new(borrow("none")))), ours);
+        assert_eq!(played(agent("x", Arc::new(borrow("all")))), other);
+        // Three ways to say everything after the flop.
+        let post = ["!pre", "flop+turn+river", "two+more"].map(|k| played(agent("x", Arc::new(borrow(k)))));
+        assert!(post[0] == post[1] && post[1] == post[2] && post[0] != ours && post[0] != other);
+    }
+
+    #[test]
+    fn a_name_says_the_two_files_and_the_kind() {
+        let (ours, other, kind, sizes) = split("blueprint:a.bps?tables=t&read=never-all-in|plcp:b?tables=u&when=river&sizes=ours").unwrap();
+        assert_eq!((ours, other, sizes), ("blueprint:a.bps?tables=t&read=never-all-in", "plcp:b?tables=u", true));
+        assert_eq!(kind, Kind::parse("river").unwrap());
+        for bad in ["a|b", "a&when=river", "a|b&when=river&sizes=theirs", "a|b&when=sometimes"] {
+            assert!(split(bad).is_err(), "{bad}");
+        }
+    }
+}
