@@ -1,8 +1,8 @@
 # PLANNER: how much can somebody win who plans a whole session around the council's account? ($0, on the lab file)
 
-**Status, 25 December 2026, 18:22 UTC: V2 is chosen (`ACCOUNT.md`: a credit of 5 blinds instead of 7.5, at 0.19) and passed its one lab test (`V2_TEST.md`). Its live sessions against the planner play now. The plan below was written before any figure.**
+**Status, 25 December 2026, 18:20 UTC: V2 is chosen (`ACCOUNT.md`: a credit of 5 blinds instead of 7.5, at 0.19) and passed its one lab test (`V2_TEST.md`). Its live sessions against the planner play now. The plan below was written before any figure.**
 
-**To know now:** V2 wins +7.7 ± 1.4 bb/100 more than today's council over five weak kinds on fresh cards. All of it comes from kinds that aren't in the exam: at the exam's three kinds together it is -1.2 ± 1.2 over both tests, and behind today's council at `learned` (3.5 ± 1.2) and `amateur` (5.7 ± 2.4).
+**To know now:** V2 wins +7.7 ± 1.4 bb/100 more than today's council over five weak kinds on fresh cards. On balance all of it comes from kinds that aren't in the exam: at the exam's three kinds together it is -1.2 ± 1.2 over both tests, and behind today's council at `learned` (3.5 ± 1.2) and `amateur` (5.7 ± 2.4).
 
 **On paper, for "two files":** a second file that plays a hand alone is safe at 0.035 beside V2's 0.19, out of the same account (`TWO_MODES.md`).
 
