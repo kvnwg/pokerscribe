@@ -150,6 +150,7 @@ def test_a_gap_is_clear_only_if_it_is_big_and_sure_and_not_the_controls_too():
 def test_a_kind_is_asked_about_its_own_players(tmp_path):
     """The kind says 0.7 where the truth is 0.6."""
     rows = cases(600)
+    rows["person"] = np.arange(600)  # The sample takes two cases of a person at most.
     rows.tofile(tmp_path / "faced.bin")
     (tmp_path / "people.csv").write_text("hands,entered,learned\n" + "300,60,0\n" * 1000)
     names = ["notes"] + [f"{k}{n}{m}" for n in ("", "0") for k in read.KINDS for m in "fcr"]
