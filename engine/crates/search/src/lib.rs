@@ -69,6 +69,7 @@ pub mod flop;
 pub mod leaf;
 pub mod harvest;
 pub mod leaf_job;
+pub mod live;
 pub mod multi;
 pub mod netdata;
 pub mod netleaf;
