@@ -12435,7 +12435,8 @@ A judge for an agent that adapts to weaker players, written without knowing how 
   yet: that is one line on the machine that has it (`ON_THE_MACHINE.md`).
 - **Exactly the same:** 160,397,865 and 2,548,872,495 numbers asked, 0 different, and the old files come back byte for byte. 320 council sessions, 1,600 at strong tables, 4,000 deals of fcpa6 and 200 of wide-T,
   the ordinary file with the old programs against the small one with the new: the same to the last digit. BR6 on the small bot finds the very same response.
-- **Speed:** level where both fit into memory, a bit faster with 6 GB free.
+- **Speed:** level where both fit into memory, a bit faster with 6 GB free. With 200 card groups the council is level too.
+- **Today's council plays its very hands with this build:** 14 tables, 528 sessions, the same to the last digit as with the frozen one. The code's new mark is `6d8114d9ec883e12`; it stands only on the page, because an exam is running.
 - **The play table** opens the small file with the council in about 10 seconds, takes 1.1 GB of memory, and a bot thinks half a second at the longest. Tried on Linux only.
 - No strength question was asked, nothing is adopted. `runs/small_own_file/RESULTS.md`; seeds 1,318,226 and 1,318,229 to 233, and the exam's tuning seed 1,316,672 again.
 

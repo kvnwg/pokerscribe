@@ -1,0 +1,8 @@
+{"street":"preflop","question":"one group","microseconds":0.18,"questions":3000,"sum":196605000}
+{"street":"preflop","question":"all groups","microseconds":0.12,"questions":3000,"sum":32928322890}
+{"street":"flop","question":"one group","microseconds":0.26,"questions":3000,"sum":196605000}
+{"street":"flop","question":"all groups","microseconds":0.30,"questions":3000,"sum":30974265795}
+{"street":"turn","question":"one group","microseconds":0.30,"questions":3000,"sum":196605000}
+{"street":"turn","question":"all groups","microseconds":0.57,"questions":3000,"sum":18040343730}
+{"street":"river","question":"one group","microseconds":0.25,"questions":3000,"sum":196605000}
+{"street":"river","question":"all groups","microseconds":0.60,"questions":3000,"sum":17691435390}

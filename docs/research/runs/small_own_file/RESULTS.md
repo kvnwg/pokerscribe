@@ -38,12 +38,14 @@
 | Attacker `wide-T` | 100 deals, one by one | **0 different** | **0 different** |
 | BR6 | It learns against the file, 200,000 rounds. The response file, and what it wins in 100,000 hands | **the same file, the same result** | not run |
 
+- **A third file has 200 card groups, as `big-tree` has.** It lies on a small test tree: 23,125,169 numbers asked, 0 different.
 - **The old file was played by the old programs,** built before the small form existed. So this also shows that nothing changed for ordinary files.
 - **"The same" means to the last digit.** Left out are clocks, memory and file names, nothing else.
 - **The storage rule in `CLAUDE.md` asks for BR6 and wide-T.** Both see a strategy only through its numbers. All numbers are the same, so the two are the same by construction. The small runs above show it. They say nothing about how strong the file is.
 - **BR6 wasn't run on the bigger tree.** It needs every number several times in memory, more than this machine has.
 - **The council really played:** in 158 of the 160 sessions with the small bot, and 146 of 160 with the bigger tree, it ended with another result than the file alone.
-- **The attackers ran on one thread.** With more, the last digit of a sum moves from run to run with any file.
+- **The attackers ran on one thread.** With more, the last digit of a sum moves from run to run with any file. In the speed runs below, on four threads, wide-T's sums differ by at most 4 parts in 10^16, and the old
+  file differs from itself just so.
 - **The seeds** are tuning seeds. No sealed people, no held-out tables.
 
 Files: `proof/`. Programs: `prove.sh`, `same.py`, `blueprint small check`.
@@ -64,16 +66,18 @@ One free machine (4 cores, 16 GB), nothing else running, the bigger tree's lab f
 - **Level where both files fit into memory, a bit faster where memory is short.** Such times move by 5 to 15% from run to run, so single differences here mean little.
 - **The gain should be larger for `big-tree`.** Its old file has 16.5 GB and doesn't fit. This lab file has 5.1 GB and nearly does.
 
-**One question** at a random decision that training reached, in memory, in microseconds, one thread, mean of 3,000 questions:
+**One question** at a random decision that training reached, in memory, in microseconds, one thread, mean of two runs with 3,000 questions each:
 
 | | Before the flop | Flop | Turn | River |
 | --- | --- | --- | --- | --- |
-| One card group, old | 1.8 | 2.0 | 1.3 | 0.8 |
-| **One card group, small** | **0.8** | **0.8** | **0.7** | **0.8 to 1.7** |
+| One card group, old | 1.9 | 2.0 | 1.3 | 0.8 |
+| **One card group, small** | **0.9** | **0.9** | **0.8** | **1.2** |
 | All groups of the decision, old | 1.1 | 1.1 | 1.0 | 0.8 |
-| **All groups, small** | **1.4** | **1.1** | **1.0** | **1.2 to 2.5** |
+| **All groups, small** | **1.5** | **1.2** | **1.1** | **1.8** |
 
-- **The council asks for all groups at once.** That stays as fast as before within about a microsecond. Here a decision has 60 groups after the flop is dealt; with 200 it should take about three times as long, old and small alike. Not measured.
+- **The council asks for all groups at once.** It stays within about a microsecond of the old file.
+- **With 200 groups, as in `big-tree`,** on a small test tree whose file has only 46 MB: all groups in 0.9 to 1.4 microseconds, old 0.1 to 1.1. One group in 0.1 to 0.3, both alike. That is the hardest case for the small form, because the old
+  file fits into the processor's own memory there. **The council as a whole is level:** 12 sessions in 17.5 ± 1.2 seconds, old 19.3 ± 0.9, eight runs each.
 
 Files: `speed/`. Programs: `speed.sh`, `engine/crates/blueprint/examples/small_speed.rs`.
 
@@ -93,8 +97,8 @@ Files: `speed/`. Programs: `speed.sh`, `engine/crates/blueprint/examples/small_s
 - **Every move, every card and every piece of advice is the same with the small file.** Also with the council in some chairs, and with the file alone.
 - **The memory is the betting tree,** and that is `big-tree`'s own tree. So the big file should also take about 1.1 GB, plus the pages of the file that were asked for. Those the computer can put aside at any time.
 - **A bot's thinking stayed under 0.6 seconds,** so nobody at the table will notice it. With 200 card groups instead of 60 it may take a little longer. Not measured.
-- **With only 2 GB free:** running.
-- **The real window too:** opened on Linux by the owner's own command, with the small file and the council. 16 hands were played in it by key presses, without a problem. No Mac was near.
+- **With only 2 GB free it plays the same way:** opens in 9.7 s, the longest thought 0.33 s. The old file, two and a half times larger than that memory, did as well here (11.8 s, 0.45 s). A few people's hands touch only a small part of a file.
+- **The real window too:** opened on Linux by the command that `run_mac.sh` runs, with the small file and the council. 16 hands were played in it by key presses, without a problem. No Mac was near.
 
 ## Packing whole blocks
 
@@ -102,7 +106,11 @@ Not worth it (`README.md`, at the end). A general packer would save about anothe
 
 ## Does today's council still play its very hands with this build?
 
-Running (`../exam/next/same_council.py`).
+**Yes. All 14 tables, 528 sessions, are the same to the last digit** as with the build the council was frozen in (`../exam/next/same_council.py`). In 418 of them it played otherwise than the file alone.
+
+- **The new mark of the code: `6d8114d9ec883e12`.** This change touches `engine/crates/blueprint/src`, which the exam's mark covers.
+- **It is written only here.** `../exam/next/settings.json` keeps the mark of the exam that is running. Whoever prepares the next exam writes the new one there.
+- **The files** were lab files with 10 card groups, trained for 40 to 160 seconds. That says nothing about strength.
 
 ## The tests
 
