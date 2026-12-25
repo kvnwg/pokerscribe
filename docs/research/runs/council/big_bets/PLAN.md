@@ -27,16 +27,16 @@ Every time somebody faces a bet: does he fold, call or raise? By size, and after
 - by the players still in, himself among them: two, or more,
 - by how loose he is before the flop: the share of his other hands in which he put money in of his own will, under 20%, 20 to 30%, more. Only who has 60 hands or more.
 
-**The error** is by table (one file is one table) or by person, the larger one. **A cell with fewer than 200 cases or fewer than 30 people gets "too few" and no reading.**
+**The error** is by table or by person, the larger one. A table is a site, a stake and the name the site gave it. **A cell with fewer than 200 cases or fewer than 30 people gets "too few" and no reading.**
 
 ## Step 2: what our models foretell there
 
 - **Which cases:** after the flop, by street and size, up to 1,000 cases a cell, drawn by a hash and not by hand, at most two a person in a cell. **Only people from whom P hasn't learned** (it learned from two in five, by a hash of the name). T and D have learned from 400 files that nobody can name any more, not from IPN. They may know some of these people. That can only flatter them.
-- **What a model knows:** the player's last 60 hands at that table before this one, as the council's notes have it, and this hand up to the bet. No cards but those that were shown. It isn't told what he does.
+- **What a model knows:** the player's last 60 hands with six players at that table before this one, as the council's notes have it, and this hand up to the bet. Somebody who was away for more than half an hour starts again from nothing. No cards but those that were shown. It isn't told what he does.
 - **What is asked:** the chance that he folds, calls or raises, over all hands that he may hold by that model's own reading. The twelve best models of a kind, weighed by their fit, as in the council. Then the plain average of G, T, D and R, and the average of five with P.
 - **The table:** seen, foretold, seen less foretold, by size.
 
-**The rule for "a clear gap", one figure, read once:** staying in (calls and raises), seen less foretold by the average of the four kinds, in bets of more than 1.5 pots after the flop. It is the plain mean of the three size classes, within a class as they come. A class with fewer than 200 cases is left out. **The gap is clear if it is at least 0.05 and at least 2.5 errors.** Below that a correction isn't tried.
+**The rule for "a clear gap", one figure, read once:** staying in (calls and raises), seen less foretold by the average of the four kinds, in bets of more than 1.5 pots after the flop. It is the plain mean of the three size classes. Within a class each street counts by its share of all such cases of the people asked about. A class with fewer than 200 cases is left out. **The gap is clear if it is at least 0.05 and at least 2.5 errors.** Below that a correction isn't tried.
 Whatever comes out, the smaller sizes stand beside it: if the models are off everywhere by the same, it isn't about huge bets.
 
 ## Step 3: how much of the gain hangs on it
@@ -63,3 +63,7 @@ One correction for all players: a factor on the chance of staying in, by size of
 ## Seeds
 
 1,318,531 to 1,318,535 for step 3, and 1,318,536 to 1,318,545 for step 4 if it comes to that. They were held for steps 3b and 4 of `../say/PLAN.md`, which weren't played. The sample of step 2 is drawn with 1,318,536's hash. **IPN, the folk's sealed people, the exam's judging seeds and the held-out tables stay shut.**
+
+## Corrected at 14:07 UTC, before any figure
+
+The first version said that one file is one table. The first look at a file showed that this is wrong: a file has about 1,000 hands from many tables, and a table runs on in other files. So the hands are now sorted by table and time, and each hand counts once even if two files have it. The words on the last 60 hands, on who was away and on how streets count in a class are new too, because the old ones left them open. The rule's two bars are the same.
