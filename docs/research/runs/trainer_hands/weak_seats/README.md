@@ -213,6 +213,21 @@ If one fails, the form fails. There is no second try on other seeds.
 
 **One program does a pair:** `bash docs/research/runs/trainer_hands/weak_seats/programs/pair.sh 3` (for pair 3) from a checkout of `claude/weak-seats-1`. **STOPPED (13:35 UTC): the pilot chose none.** The script was tried from a clean copy to the end and works (READY since 13:05). It reads `none` in `programs/form.txt` and ends by itself. For another form with another rule, only that file has to change.
 
+## With the council on both files (14:03 UTC, measured, 100 sessions a table and file)
+
+The same council as our best bot's, on the same players and cards. bb/100, at tables whose makers the file never met:
+
+| File, minus e0 | Table | The plain files | The council wins on e0 | The council wins on the file | Left with the council on both |
+| --- | --- | --- | --- | --- | --- |
+| gr10 | learned | +15.6 ± 0.4 | +10.0 ± 1.7 | +14.0 ± 1.6 | +19.6 ± 2.2 |
+| gr10 | folk | +19.2 ± 0.5 | +18.8 ± 2.4 | +11.7 ± 1.9 | +12.1 ± 2.6 |
+| td10 | formula | +6.2 ± 0.3 | +14.6 ± 1.9 | +16.5 ± 1.6 | +8.1 ± 2.0 |
+| td10 | amateur | +6.4 ± 0.4 | +15.0 ± 2.0 | +14.1 ± 1.9 | +5.5 ± 2.3 |
+| **Together** | | **+11.9 ± 0.4** | | | **+11.3 ± 1.1** |
+
+- **Nearly all of the gain is left.** The council wins 0.5 ± 1.0 less on the files that practised with weak seats. So the two don't take the same money, as far as this can see.
+- By rule 3 that is still "not known yet", because the error is 1.1 and the rule wants 1. A second hundred of sessions is queued and will settle it. It changes nothing about the verdict: rules 1 and 2 failed.
+
 ## The review and what was done about it (`REVIEW.md`, 12:55 UTC, taken in at 13:38)
 
 | Finding | Done |
