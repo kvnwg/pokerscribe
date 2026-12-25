@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 
@@ -54,6 +55,12 @@ def pages():
 
 # --- stand-ins for the engine's programs ---------------------------------------------------------------------------
 
+def header(program):
+    """The columns `room` or `lab` really writes, from its own source."""
+    with open(os.path.join(J.ROOT, "engine", "crates", "council", "examples", f"{program}.rs"), encoding="utf-8") as f:
+        return re.search(r'"(table,tables,seed,session,hands,arm,[^"]*?)\\n"', f.read())[1]
+
+
 TOOL = f"""#!{sys.executable}
 import json, os, random, sys
 me = os.path.basename(sys.argv[0])
@@ -62,6 +69,7 @@ a = dict(zip([x[2:] for x in words[::2]], words[1::2]))
 with open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "calls.log"), "a") as f:
     f.write(json.dumps([me, a]) + "\\n")
 SKILL = json.loads(os.environ.get("SKILL", "{{}}"))
+HEADERS = {json.dumps({p: header(p) for p in ("room", "lab")})}
 def skill(words, where): return SKILL.get(where, 0.0) + ("bluffs=agree" in words) * SKILL.get(("exam" if "exam" in where else "") + "between", 0.0) * (where != "strike") if "agree=off" in words else 0.0
 if me == "warm":
     odds = []
@@ -88,12 +96,16 @@ elif me == "gifts":
     rng = random.Random(3)
     open(a["out"], "w").write("who,session,hand,gift,error,strict,clear,gain,shown,won\\n" + "".join(f"{{w}},{{s}},{{h}},{{rng.gauss(0.4, 1):.4f}},0,0,0,0,1,0\\n" for w in a["who"].split(",") for s in range(int(a["sessions"])) for h in range(int(a["hands"]))))
 elif me in ("room", "lab"):
-    first, out = int(a.get("first", 0)), ["table,session,arm,played,priced,moves,changed,illegal\\n"]
+    first, out = int(a.get("first", 0)), [HEADERS[me] + "\\n"]
+    size = int(a["hands"]) / 100 if me == "room" else 1       # `room` writes the big blinds of the whole session, `lab` bb/100
+    def row(s, arm, played, priced, changed, illegal=0):
+        known = dict(table=a["table"], session=s, hands=a["hands"], arm=arm, played=round(played * size, 3), priced=round(priced * size, 3), moves=1000, changed=changed, illegal=illegal)
+        out.append(",".join(str(known.get(c, 0)) for c in HEADERS[me].split(",")) + "\\n")
     for s in range(first, first + int(a["sessions"])):
-        luck = random.Random(s).gauss(0, 100); out.append(f"{{a['table']}},{{s}},plain,{{luck:.3f}},0.000,1000,0,0\\n")
+        luck = random.Random(s).gauss(0, 100); row(s, "plain", luck, 0.0, 0)
         for i, arm in enumerate(a["arms"].split(",")):
             own = random.Random(f"{{a['table']}} {{s}} {{i}}"); top = 3.0 + skill(arm, a["table"].split(":")[0])
-            out.append(f"{{a['table']}},{{s}},{{arm}},{{luck + top + own.gauss(0, 30):.3f}},{{top + own.gauss(0, 10):.3f}},1000,{{20 + 30 * i}},{{os.environ.get('ILLEGAL', 0)}}\\n")
+            row(s, arm, luck + top + own.gauss(0, 30), top + own.gauss(0, 10), 20 + 30 * i, os.environ.get("ILLEGAL", 0))
     open(a["out"], "w").write("".join(out))
 elif me == "exam":
     n, arms = int(a["sessions"]), a["arms"].split(",")
@@ -308,6 +320,16 @@ def test_a_good_form_goes_on(kit, good):
     assert illegal == 0 and all(abs(d[k][0] - GOOD[k]) < 4 * d[k][1] for k in d)
     m, e = kit.read.together(d, kit.read.FIGURE)
     assert m == pytest.approx(sum(d[k][0] for k in kit.read.KINDS) / 8 + d["folk"][0] / 2) and abs(m - 17.75) < 4 * e
+
+
+def test_every_place_is_in_bb_per_100(kit, good):
+    """`room` writes the big blinds of a session of 300 hands: read as they stand, the four kinds would count three times as much as planned beside the real people."""
+    assert "played_1" in header("room") and "priced_1" in header("room") and "_1" not in header("lab")
+    assert kit.read.per_100({"hands": "300", "played": "60", "played_1": "6"}, "played") == 20 and kit.read.per_100({"hands": "300", "played": "20", "played_early": "6"}, "played") == 20
+    at, _ = kit.read.fresh(str(good.results), ["V0", "V1", "V1b"])
+    with open(good.results / "after-fresh--formula.csv", newline="", encoding="utf-8") as f:
+        first = [r for r in csv.DictReader(f) if r["session"] == "0"]
+    assert at["formula"]["V0"][0]["priced"] == pytest.approx(float(first[1]["priced"]) / 3) and at["formula"]["V0"][0]["played"] == pytest.approx((float(first[1]["played"]) - float(first[0]["played"])) / 3)
 
 
 @pytest.mark.parametrize("skill, why", [

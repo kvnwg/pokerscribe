@@ -72,12 +72,16 @@ jobs:
           foreach ($x in "HKLM:\Software\Python", "HKCU:\Software\Python") { if (Test-Path $x) { Rename-Item $x "Python hidden" } }
           $said = (& .\play_windows.cmd | Out-String)
           $code = $LASTEXITCODE
+          $typed = (& .\play_windows.cmd -Against council | Out-String)
           foreach ($x in "HKLM:\Software\Python hidden", "HKCU:\Software\Python hidden") { if (Test-Path $x) { Rename-Item $x "Python" } }
           $said
           if ($code -ne 1) { throw "it ended with $code" }
           foreach ($line in "winget install -e --id Python.Python.3.13", "winget install -e --id Rustlang.Rustup") {
-            if (-not $said.Contains($line)) { throw "it doesn't say: $line" }
+            if (-not $said.Contains($line) -or -not $typed.Contains($line)) { throw "it doesn't say: $line" }
           }
+          # it waits for a key only where a double-clicked window would close at once
+          if (-not $said.Contains("Press any key")) { throw "a double-clicked window closes unread" }
+          if ($typed.Contains("Press any key")) { throw "it swallows the first letter of the next line" }
           if (Test-Path .venv) { throw "it began before everything was there" }
           exit 0  # not the script's own 1
 

@@ -386,6 +386,7 @@ same maker, and for a table of the loosest amateurs (no table of the exam). It i
 | 1,316,679 | What the exam's three weak kinds would see of the next council on the real file, the step `exam-kinds` of the rented job `council-1` (`docs/research/runs/council/next_version/council_1/`) |
 | 1,316,681, 1,316,682 | The outside bot's file with search on the river against the plain file (`docs/research/runs/outside_bot/river/PLAN.md`): the match; its look and its pilot |
 | 1,316,684 | The safer council on the outside bot's file among five of our lab file (`docs/research/runs/outside_bot/council_on_b/STRONG.md`) |
+| 1,316,684 again, now for its weak players | What the exam would see of the better council (`docs/research/runs/council/next_version/EXAM_KINDS_2.md`), with `council`'s program `room` |
 | 1,316,686 to 1,316,691 | The bigger tree with 128 hands a deal, six pairs of trainings: the three weak kinds, one seed a machine (`docs/research/runs/trainer_hands/pairs/`) |
 | 1,316,692 to 1,316,695 | A better guess of the others' hands for river search (`docs/research/runs/search_next/river/better/PLAN.md`): 692 choosing settings, 695 pilots; 693 and 694, for the test itself, weren't used there |
 | 1,316,605, 1,316,608 again, 1,316,693, 1,316,694 | Reading weak players better (`docs/research/runs/council/reading/`): trials, the known ones, bits of the candidates, their chips |

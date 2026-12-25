@@ -8,7 +8,7 @@ PokerScribe reads a poker table from your screen and turns it into clean, struct
 
 Built for practice with simulators, reviewing recorded sessions, and platforms that allow AI assistance. Most real-money poker sites prohibit real-time assistance software during play, so check a site's rules before using it there.
 
-**Play against our own bots:** `./run_mac.sh --play` (on Windows `play_windows.cmd`) opens a table of our own, offline and with play chips. See [docs/PLAY_TABLE.md](docs/PLAY_TABLE.md).
+**Play against our own bots:** `./run_mac.sh --play` (on Windows `play_windows.cmd`) opens a table of our own, offline and with play chips. Step by step against our best bot: [docs/PLAY_OUR_BEST_BOT.md](docs/PLAY_OUR_BEST_BOT.md). Everything else: [docs/PLAY_TABLE.md](docs/PLAY_TABLE.md).
 
 ## Quick start: just tell me what to do
 

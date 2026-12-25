@@ -78,7 +78,7 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 
 **9. Afterwards, one pull request:** the result files and the page into `results/` here, the result and the real cost into `experiments.md` and `MANAGER.md`, "Spend".
 
-**10. If the owner wants to play against our best bot at home** (only if `small` says done; about 1.3 GB, and the size stands on the page). It puts the file where `docs/PLAY_TABLE.md` expects it, "Our full-size bot, in the small form". Its steps 1 and 3 follow.
+**10. If the owner wants to play against our best bot at home** (only if `small` says done; about 1.3 GB, and the size stands on the page). The owner's own page for it, with all the steps, is `docs/PLAY_OUR_BEST_BOT.md`. Its step 3 does the same as these two lines, and can be done again after an interruption.
 
 ```bash
 cd ~/pokerscribe && df -h ~ | tail -1 && mkdir -p ~/bots/big-tree/tables && cp ~/abstraction/k200/flop.abs ~/abstraction/k200/turn.abs ~/abstraction/k200/river.abs ~/bots/big-tree/tables/
