@@ -59,6 +59,12 @@ The measure is **what the last doubling brings**: `quarter` after 27 million rou
 
 If 1 or 2 fails, that goes to the owner with its size, before anything else.
 
+**6. Is a match beside R4 blind?** (Added at 08:28 UTC, before `old` was trained.) The first run's files gained nothing visible beside R4 after 818 million rounds. R4 sorts cards as they do. Perhaps strangers would still see a gain. So the files that went on, after 9 to 27 million rounds, also play two of `old` on the same deals: a
+   file of our old trainer (one hand a deal) with the same card groups and R4's 3 rounds a situation, seed 1,317,829 (`lab.sh old`, `BESIDE=old read.sh`, `blind.py`). The share is what the training brings from 9 to 27 million rounds beside `old`, over what it brings among strangers.
+   - **0.75 or more:** such a match sees it, so the curve beside R4 counts in full.
+   - **Under 0.5:** it hides half or more, and that curve says little.
+   - In between, it counts for half.
+
 **What it can't show:** six players, 62 threads, the bigger tree, or regrets that really come near the largest value (here they reach about 1% of it). Two trainings a way are few.
 
 Seeds: trainings 1,317,827 and 1,317,828, the stranger's 1,317,829, its card tables 1,317,830, the matches 1,317,832, the attacker's 1,317,831 (`docs/research/seeds.json`, "many-cores").

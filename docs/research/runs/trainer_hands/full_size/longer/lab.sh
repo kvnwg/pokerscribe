@@ -1,6 +1,6 @@
 #!/bin/bash
 # Is a training that went on as good as one planned that long from the start? (README.md has the question and the rule.) $0, 4 cores, 4 GB of memory.
-#   bash docs/research/runs/trainer_hands/full_size/longer/lab.sh BLUEPRINT TABLES OTHER_TABLES FOLDER STEP...     steps: short planned stranger low near on
+#   bash docs/research/runs/trainer_hands/full_size/longer/lab.sh BLUEPRINT TABLES OTHER_TABLES FOLDER STEP...     steps: short planned stranger low near on old
 # Three players and all 200 card groups, one thread a training: a small table that gets as many visits to a situation as a full-size run.
 set -euo pipefail
 BIN=$(realpath "$1") K=$(realpath "$2") KS=$(realpath "$3"); mkdir -p "$4"; W=$(realpath "$4"); shift 4
@@ -32,6 +32,8 @@ for step in "$@"; do case $step in
       run "$n" & done; done ;;
   stranger) # sorts cards by other tables
     config stranger "$KS" 1317829 100.0 $((SHORT * 27 / 8000)) $((SHORT * 27 / 200)) $((SHORT / 2)) $((SHORT / 4)); run stranger & ;;
+  old) # what R4 is to the full-size run: the trainer of one hand a deal, our card groups, 3 rounds a situation
+    N=16000000; config old "$K" 1317829 100.0 $((N * 7 / 4096)) $((N * 280 / 4096)) $N $((N / 2)); sed -i 's/"every_hand":true,"hands_per_deal":128,//' "$W/old.json"; run old & ;;
 esac; done
 wait
 echo done
