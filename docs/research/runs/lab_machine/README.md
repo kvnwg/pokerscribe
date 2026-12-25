@@ -1,6 +1,6 @@
 # A lab on the big machine: one job for every test that has a script
 
-**READY, 25 December 2026, @@TIME@@ UTC. One hour of the 64-core machine costs $1.51 with everything.** About 10 minutes pass before the first step plays, and 3 after the last one, so a test that plays half an hour costs about $1.10.
+**READY, 25 December 2026, 22:55 UTC. One hour of the 64-core machine costs $1.51 with everything.** About 10 minutes pass before the first step plays, and 3 after the last one, so a test that plays half an hour costs about $1.10.
 Nothing is launched by this page. Every use is asked for by itself.
 
 **Like you're five.** Until now every big test needed its own remote control for the rented computer, and building one took hours. This is one remote control for all of them. A new test brings only its own list of games.
@@ -34,7 +34,7 @@ python3 $L --job $J commands         # for the manager
 
 ## What is new, and what isn't
 
-The supervisor, the Spot stops, the clock, the cap, the uploads and the clean-up are tools/cloud's. The steps are `tools/exam/steps.py`, which has run two rented jobs. It got five small things, all off unless a step names them: a step that ends the job, a step for each machine, one folder for all steps, a list of what is kept,
+The supervisor, the Spot stops, the clock, the cap, the uploads and the clean-up are tools/cloud's. The steps are `tools/exam/steps.py`, which has run two rented jobs. It got five things, all off unless a step names them: a step that ends the job, a step for each machine, one folder for all steps, a list of what is kept,
 and the scripts laid out as in the repo. A failed step also leaves its last words now, in every job. `lab.py` only turns the plan into that program's list.
 
 ## The dry run ($0, `dry_run/`)
@@ -43,13 +43,13 @@ The real supervisor and the real bundle, with a toy script, on 4 cores. `dry_run
 
 | | What happened |
 | --- | --- |
-| **Spot stop, the disk is gone** | @@EMPTY@@ rows were played by machine 1 and the rest by machine 2, none twice. The program was built again |
+| **Spot stop, the disk is gone** | 13 of the 20 rows were played by machine 1 and 7 by machine 2, none twice. The program was built again |
 | **Spot stop, the disk is still there** | The same, and nothing was built again |
-| **Cut at the cap** | @@CAP@@ of 20 rows were in the bucket. The later steps say why they are missing |
+| **Cut at the cap** | 9 of 20 rows were in the bucket. The page says that it was the cap, and why the later steps are missing |
 | **A step that everything needs breaks** | The later steps are left out, and the machine deletes itself at once |
 | **A step that fails, a step that never ends** | In both Spot cases: the job went on after both, and the page says why |
 
-- The first try found a real fault: after a Spot stop the build was taken for done, because the note that it was done had come back and the program hadn't. Mended, with a test.
+- **It found two faults, both mended, with tests.** After a Spot stop the build was taken for done, because the note that it was done had come back and the program hadn't. And a step that the cap had ended was shown as "stopped, and goes on".
 - **Not seen yet:** the real machine with this list. New for it are numpy in the scripts' Python (the pinned wheel and tools/cloud's own way, used on a rented machine before) and a build by the script itself.
 
 ## The first example, not launched: `two_files/`

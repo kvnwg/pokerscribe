@@ -1,11 +1,11 @@
 {
  "threads": 4,
  "python": "3.13.18",
- "commit": "aa3b1add5",
+ "commit": "a412bc723",
  "settings": "ready: build, rows, fails, slow, read",
  "ready": "On: build, rows, fails, slow, read. Cap $1.00, 0.7 hours at $1.51",
  "empty": {
-  "seconds": 54,
+  "seconds": 55,
   "steps": {
    "build": "done",
    "rows": "done",
@@ -54,7 +54,7 @@
   ]
  },
  "kept": {
-  "seconds": 39,
+  "seconds": 37,
   "steps": {
    "build": "done",
    "rows": "done",
@@ -102,7 +102,7 @@
   ]
  },
  "cap": {
-  "seconds": 138,
+  "seconds": 115,
   "steps": {
    "build": "done",
    "rows": "failed",
@@ -110,7 +110,7 @@
    "slow": "left out",
    "read": "left out"
   },
-  "rows in the bucket": 12,
+  "rows in the bucket": 9,
   "page": [
    "# The rented job lab-toy",
    "",
@@ -122,7 +122,7 @@
    "",
    "Twenty rows, one after the other.",
    "",
-   "Why: Failed: rows-0: still running after 120 s",
+   "Why: Failed: rows-0: still running after 92 s, because the cap came",
    "",
    "## fails: **left out**",
    "",
@@ -146,7 +146,7 @@
   ]
  },
  "stops": {
-  "seconds": 21,
+  "seconds": 20,
   "steps": {
    "build": "done",
    "rows": "failed",
