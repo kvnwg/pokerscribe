@@ -294,7 +294,7 @@ actions` probabilities each, in decision point order, with no keys:
 `src/small.rs` (the layout, byte by byte) and `src/small/make.rs` (making, checking, undoing). The same numbers in a fraction
 of the room: a decision has a record only if training reached it, the record only the card groups that were reached, and of a
 group's numbers only those that can't be worked out from the others. Nothing is rounded.
-`docs/research/runs/small_own_file/README.md` has the sizes, the proofs and the speed.
+`docs/research/runs/small_own_file/RESULTS.md` has the sizes, the proofs and the speed.
 
 - **The same name.** `StrategyFile::open` sees from the first bytes (`PSBLUES`) which form a file has, so `blueprint:FILE`, the
   matches, the exam, the council, LBR, the search and the play table take both. The header stands in the same place and is the

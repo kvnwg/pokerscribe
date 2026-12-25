@@ -1,5 +1,7 @@
 # Our own strategy files in a small form ($0)
 
+**The results: `RESULTS.md`. The step on the rented machine: `ON_THE_MACHINE.md`.** This page is the plan, and how the form is built.
+
 **The plan, written on 25 December 2026, before the first small file.** Not one answer may change, and nothing is adopted here.
 
 **Why.** Our bigger bot's file (`../big_tree/`) has 16.5 GB. That is too big for a laptop with 8 GB of memory. The outside bot's file became 6.7 times smaller without a change (`../outside_bot/SMALL.md`). Now ours.

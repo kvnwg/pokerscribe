@@ -1,0 +1,31 @@
+{
+ "file": "small.bps",
+ "lineup": "council",
+ "hands": 100,
+ "seconds to open": 8.7,
+ "a bot's move, ms": {
+  "number": 852,
+  "half": 1.7,
+  "95%": 97.7,
+  "99%": 361.0,
+  "longest": 522.9
+ },
+ "the advice, ms": {
+  "number": 288,
+  "half": 1.4,
+  "95%": 3.9,
+  "99%": 5.3,
+  "longest": 7.8
+ },
+ "memory after opening, MB": {
+  "own": 1028,
+  "files": 76,
+  "most": 1172
+ },
+ "memory at the end, MB": {
+  "own": 1046,
+  "files": 208,
+  "most": 1254
+ },
+ "all moves": "74109097e9011293"
+}
