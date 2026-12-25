@@ -1,12 +1,34 @@
 # The council's version after the next one: what came out
 
-**THE ANSWER, X1: not in yet.** Its tables play since 16:50 UTC on 25 December 2026. Against V1b it is read at about 18:20 UTC, against V1 and V0 at about 19:45 UTC. **Its price is in: 0.16.**
+**THE ANSWER, X1: no. Single real people as a fifth kind of model do not go into the next council.** Read once, 25 December 2026, 18:01 UTC, on 680 fresh sessions of 300 hands: X1 is ahead of V1b by **+1.8 ± 1.2 bb/100** in the figure that chooses. That is 1.5 errors, and the rule asked for 2.5. It is behind V1b by 2.5 errors nowhere.
+**This isn't for want of hands.** A true lead of +5 would have shown with a chance of about 0.95. The 95% range is -0.5 to +4.2, and a part of the +1.8 probably comes from X1's lower price, 0.16 against 0.18.
+
+**X2, the same with models fitted to each player, plays now** (at 18:05 UTC on 25 December). Its answer is due at about 19:50 UTC.
 
 The plan, its rule and its seeds were written first: `PLAN.md`. $0, offline. Nothing here adopts anything.
 
+## Step 2: X1 against V1b at the weak tables
+
+Priced (every changed move played out 60 times against the very players), and below it in chips really won. bb/100, the error by session (`readings/chips-first.txt`). The kinds of model related to the players sit out, as in `PLAN.md`.
+
+| | Folk, 200 sessions | Formula, 120 | Amateur, 120 | Learned, 120 | `gut`, 120 | **Half the folk, half the four others** |
+| --- | --- | --- | --- | --- | --- | --- |
+| V1b at 0.18, over the plain file | +32.6 ± 2.8 | +25.2 ± 2.9 | +8.9 ± 2.6 | +3.6 ± 1.1 | +51.3 ± 5.6 | +27.4 ± 1.7 |
+| X1 at 0.16, over the plain file | +36.1 ± 2.8 | +21.7 ± 2.8 | +9.3 ± 2.8 | +4.1 ± 1.3 | +54.6 ± 5.4 | +29.2 ± 1.6 |
+| **X1 less V1b, priced** | +3.5 ± 1.9 | -3.5 ± 2.4 | +0.4 ± 2.0 | +0.5 ± 0.5 | +3.3 ± 4.7 | **+1.8 ± 1.2 (1.5 errors)** |
+| X1 less V1b, in chips | +4.3 ± 3.0 | -5.2 ± 2.3 | +3.2 ± 2.7 | +0.8 ± 1.1 | -0.5 ± 6.3 | +1.9 ± 1.7 |
+
+- **Where it leads, the ground is kind to it.** The folk's tuning people come from the same sort of network as P's people, taught on other sites. That figure is a ceiling, and it is +3.5 ± 1.9.
+- **At the invented players it rather costs:** -3.5 ± 2.4 priced, -5.2 ± 2.3 in chips. The rule's bar for a loss isn't reached (1.5 errors of 2.5), but nothing is won there either.
+- **The +7.5 ± 2.1 of `../people/` at the four other places didn't come back.** Here the mean of those four is about +0.2 ± 1.4. There P was held against the average of four at one price (0.06), here against V1b, each at its own price. A good figure that was not asked for beforehand often shrinks on fresh cards. That is why it was asked again.
+- **At the learned players X1 is V1b with a lower price,** because P sits out there. So its +0.5 ± 0.5 there comes from two cents of price alone. At the folk two cents are worth more, roughly 1 to 2 (`../people/`).
+- **Point 3 of the rule (V1 and V0) can't change this answer any more.** X1 falls at point 2. Those tables still play, for X2 and for V1b's own sake, but after X2's.
+
+**What I would put forward: V1b without single people,** with the account and the price that the planner's test chooses. P stays in the code, off unless its letter is asked for.
+
 ## Which V1b this is
 
-Written at 17:15 UTC, before any table was read. **V1b, X1 and X2 here weigh an agreed bluff the first way.** Such a bluff is played only if every kind of model sees a gain, and is then weighed against the other moves by the **average** of the kinds. Since 13:12 UTC the main code weighs it by **the kind that sees the least** (commit 5903579d0), and that is the V1b that would be bought. This branch took V1b in at 12:39 UTC and never got the change. Another session found it (`../next_version/JOINED.md` on `claude/exam-four-1`).
+Written at 17:11 UTC, before any table was read. **V1b, X1 and X2 here weigh an agreed bluff the first way.** Such a bluff is played only if every kind of model sees a gain, and is then weighed against the other moves by the **average** of the kinds. Since 13:12 UTC the main code weighs it by **the kind that sees the least** (commit 5903579d0), and that is the V1b that would be bought. This branch took V1b in at 12:39 UTC and never got the change. Another session found it (`../next_version/JOINED.md` on `claude/exam-four-1`).
 
 | | Weighing here | Touched? |
 | --- | --- | --- |
