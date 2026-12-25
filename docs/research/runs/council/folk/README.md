@@ -31,3 +31,13 @@ The new weak players of `engine/crates/folk` are made of single real people, and
 - **Read once:** the plain file's win, the council's, and the difference by session with its standard error.
 
 **What to expect.** At the exam's three weak kinds the safer council wins 12 more than the file, at the blind kind `gut` 30. Limped pots are common here and this file knows little about them, so the plain file may stand far behind B0.
+
+## A second look: the new council with a safe price (planned on 25 December 2026, 05:35 UTC, before its first counted figure)
+
+The new council, "the average" (`../room/`, branch `claude/council-room-1`), wins far more at the exam's weak kinds than today's, but it can be milked at today's price. With a price of 0.24 for a big blind of risk it is meant to be safe (`../room_safety/`, branch `claude/outside-base-1`). What is left of its win then, against people whom nobody built it for?
+
+- **Tables:** the same as above, seed 1,317,844, sessions 0 to 599, 300 hands each, the same lab file. The sealed people stay shut.
+- **Four versions in the same seat on the same cards:** today's (price 0.06); today's with its own safe price (0.09); **the average with its safe price (0.24)**; the average at 0.06, which isn't safe and only shows what the price costs.
+- **The question's figure:** the average at 0.24 minus today's at 0.06, by session, with its standard error. Read once, when all 600 have played. The other two differences are read beside it.
+- **It decides nothing.** The safe version is chosen by `../room_safety/`'s own rule. This look only says whether its gain carries over to real people. The sealed people judge the chosen version later, once.
+- **The program:** the lab build of `../room_safety/build.sh` with the folk crate from main, `folk play`. Four practice sessions on seed 1,317,845 took 68 seconds; they aren't counted.
