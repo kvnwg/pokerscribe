@@ -1,6 +1,6 @@
 # The council's version after the next one: two candidates, tested once
 
-Begun on 25 December 2026, 12:15 UTC. **Everything on this page is fixed before the first counted hand** (the commit's time says so). Two numbers are still open and wait for the practice run's times: the sessions of step 1 and the hours. $0, offline, four cores. It adopts nothing.
+Begun on 25 December 2026, 12:15 UTC. **Everything on this page is fixed before the first counted hand** (the commit's time says so). One thing is still open and waits for the practice run: the hours. $0, offline, four cores. It adopts nothing.
 
 **The question, in one sentence:** is the next council (V1b) worth more with single real people as a fifth kind of model, and more still if its models are fitted to each player during a session?
 
@@ -29,7 +29,7 @@ A new lab file of the bigger tree, as our best bot's: `six-mwi`, limps merged, 6
 As in `../room_safety/soft.sh`: somebody acts weak in the cheapest way (`small:1`) until three of five councils are open. With the notes of that moment five councils meet `fcpa6` and `trap6`, 300 deals a session from all six seats. V1b, X1 and X2 each write their own notes, because each reads players with other models. The slots' deals are the same for all three.
 
 - **The price:** the loss a hand to the worse attacker plus two errors, divided by five, rounded up to the next 0.01.
-- **Sessions:** eight or sixteen, whichever the hours allow. Fixed after the practice run.
+- **Sessions:** 16, as in the rented job for V1b. On practice cards one session of all three candidates takes 10.5 minutes, so 16 take under 3 hours.
 - **The best trick on paper** at that price, as there: 4,000 sessions of what acting weak costs, 60 of what the accounts hold after each of four cheap ways, 400 of somebody who calls everything. **A candidate whose highest upper 95% bound is +5 bb/100 or more is out,** whatever it wins.
 
 ## Step 2: fresh weak tables at those prices
@@ -57,7 +57,7 @@ Everything is read once, when all of it has played: `python3 read.py chips OUT`.
 
 - **The folk's tuning tables are kind to P.** Its players come from the same sort of network as P's people, taught on other sites. In `../people/` the fifth kind won +2.6 ± 3.2 there and +7.5 ± 2.1 at the other four places. The honest test is the folk's sealed people, and **they stay shut** until the manager says so.
 - **At the learned players X1 is V1b with another price.** Only X2 can win something there.
-- **The prices are noisy.** Eight sessions leave an error of about 0.02 on a price, and 0.01 more costs about 0.8 bb/100 at the folk (`../people/`: 12 to 16 for 0.18). So a price that is unlucky by 0.02 costs a candidate about 1.5. That is part of the test, because the version that sits down has its own price too.
+- **The prices are noisy.** Sixteen sessions leave an error of about 0.015 on a price, and 0.01 more costs about 0.8 bb/100 at the folk (`../people/`: 12 to 16 for 0.18). So a price that is unlucky by 0.015 costs a candidate about 1.2. That is part of the test, because the version that sits down has its own price too.
 - **One lab file.** Our real file is about ten times as big, and a version that goes on is priced there again.
 
 ## Trade-offs
