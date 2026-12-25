@@ -1088,6 +1088,9 @@ struct CloudConfig<S> {
 struct SharingSettings {
     patient: bool,
     merge_every: u32,
+    /// For measuring only: the threads take turns on this many cores (`cfr::Mccfr::take_turns`).
+    #[serde(default)]
+    cores: usize,
 }
 
 fn strategy_prefix() -> String {
@@ -1351,6 +1354,7 @@ fn cloud_with<S: RunSpec + 'static>(
             patient: s.patient,
             merge_every: s.merge_every,
         });
+        run.solver.take_turns(s.cores);
     }
     let written = config.written_first.then(|| {
         let timer = Instant::now();
@@ -1370,6 +1374,9 @@ fn cloud_with<S: RunSpec + 'static>(
     // Only when asked for, so the line is as before without them.
     if let Some(s) = config.sharing {
         event["sharing"] = json!({"patient": s.patient, "merge_every": s.merge_every});
+        if s.cores > 0 {
+            event["sharing"]["cores"] = json!(s.cores);
+        }
     }
     if let Some(written) = written {
         event["written_first"] = written;

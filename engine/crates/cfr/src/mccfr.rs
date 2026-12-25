@@ -385,6 +385,8 @@ pub struct Mccfr<G: Game> {
     /// iteration.
     pub(crate) workers: Vec<Worker>,
     pub(crate) iteration: u64,
+    /// [`Mccfr::take_turns`]; 0: every worker has a real thread of its own.
+    cores: usize,
 }
 
 /// When a run should stop before its last iteration: a stop was asked for
@@ -779,6 +781,7 @@ impl<G: Game> Mccfr<G> {
                 .map(|t| Worker::new(Rng::for_thread(cfg.seed, t)))
                 .collect(),
             iteration: 0,
+            cores: 0,
         }
     }
 
@@ -870,6 +873,14 @@ impl<G: Game> Mccfr<G> {
                 Box::new(copies)
             });
         }
+    }
+
+    /// The run's threads take turns on `cores` real ones, round by round; 0 gives each its own
+    /// again. So a small machine learns what 64 threads learn, with their lag. On
+    /// one core that lag is exact, and the same run is the same bit for bit every time. For
+    /// tests and measurements: it makes nothing faster, and a checkpoint doesn't record it.
+    pub fn take_turns(&mut self, cores: usize) {
+        self.cores = cores;
     }
 
     /// The decision points the threads keep copies of (the most any thread has now), and the
@@ -1179,12 +1190,17 @@ impl<G: Game + Sync> Mccfr<G> {
             let next = AtomicU64::new(self.iteration + 1);
             let halt = AtomicBool::new(false);
             let core = &self.core;
+            let each = match self.cores {
+                0 => 1,
+                cores => self.workers.len().div_ceil(cores),
+            };
             std::thread::scope(|scope| {
-                for (i, w) in self.workers.iter_mut().enumerate() {
+                for (i, mine) in self.workers.chunks_mut(each).enumerate() {
                     let (next, halt) = (&next, &halt);
                     scope.spawn(move || {
-                        let mut done = 0u64;
+                        let (mut done, turns) = (0u64, mine.len() as u64);
                         while !halt.load(Ordering::Relaxed) {
+                            let w = &mut mine[(done % turns) as usize];
                             let t = next.fetch_add(1, Ordering::Relaxed);
                             if t > end {
                                 break;
@@ -1201,7 +1217,7 @@ impl<G: Game + Sync> Mccfr<G> {
                                 }
                             }
                         }
-                        core.settle(w);
+                        mine.iter_mut().for_each(|w| core.settle(w));
                     });
                 }
             });

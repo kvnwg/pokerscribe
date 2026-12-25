@@ -392,7 +392,11 @@ the tree, and they carry less luck.
   of the others' updates, and never more than a sixteenth of the training so far. `patient` locks
   look less and less often while they wait, and there are more of them. The tests compare every
   whole number added with what the rows hold, at every stop. One thread's run is unchanged bit for
-  bit. `docs/research/runs/many_cores/`.
+  bit. What the lag costs falls with rounds / (`threads x merge_every`), the times the busiest rows'
+  strategies can change in a run: `docs/research/runs/many_cores/`, "What a lag costs".
+- **Threads that take turns** (`Mccfr::take_turns`, for tests and measurements): a run's 64 threads
+  on 1 to 4 real ones, round by round, so a small machine learns with the lag of a big one. On one
+  core the lag is exact and the run repeats bit for bit.
 - **Limits**: no pruning; at most 256 groups and 16 actions at a decision point, 1,024 hands, 4
   rounds and 9 seats.
 - **Some of the hands** (`MccfrConfig::hands_per_deal`, off by default): a traversal draws that many

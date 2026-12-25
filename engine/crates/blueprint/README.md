@@ -230,7 +230,8 @@ At each stage a line goes to `stages.jsonl` in `DIR` (and to standard output) wi
 
 Every-hand runs only: `"sharing": {"patient": true, "merge_every": 64}` sets how the threads share the busiest
 rows (`cfr::Sharing`), `"written_first": true` has the arrays take their memory before the first round. Neither
-is part of the run's spec, so a restart may change them. The `started` line says both.
+is part of the run's spec, so a restart may change them. The `started` line says both. For measuring only,
+`"cores": 4` in `sharing` has the run's threads take turns on 4 real ones (`cfr::Mccfr::take_turns`).
 
 With `"streamed_export": true` the stage files are written block by block, as `train --streamed-export on`
 writes them: the same files and the same lines, without the file and its weights in memory (for `six-mwi` at 200

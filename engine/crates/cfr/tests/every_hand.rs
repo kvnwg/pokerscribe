@@ -406,19 +406,89 @@ fn every_update_of_every_thread_is_there_at_every_stop() {
     }
 }
 
-/// With the discount and the floor of a real run, a run with copies gets as close to perfect
-/// play as one without.
-#[test]
-fn copies_learn_as_well() {
-    let conv = |sharing| {
-        let mut s = solver(Leduc::new(2), real(3).linear(500, 20_000).threads(4));
-        s.set_sharing(sharing);
-        s.run(100_000);
+/// NashConv on Leduc after `rounds` rounds with the discount and the floor of a real run, the
+/// average of `seeds` runs. The threads take turns on one core, so each lacks exactly what it
+/// would lack on cores of its own, however busy the machine is.
+fn conv_in_turns(threads: usize, merge_every: u32, rounds: u64, seeds: u64) -> f64 {
+    let run = |seed| {
+        let cfg = real(seed).linear(rounds / 200, rounds / 5).threads(threads);
+        let mut s = solver(Leduc::new(2), cfg);
+        s.set_sharing(Sharing {
+            patient: true,
+            merge_every,
+        });
+        s.take_turns(1);
+        s.run(rounds);
         nash_conv(s.game(), &s.average_policy())
     };
-    let [today, .., copies] = sharings().map(conv);
+    std::thread::scope(|scope| {
+        let runs: Vec<_> = (1..=seeds).map(|i| scope.spawn(move || run(i))).collect();
+        runs.into_iter().map(|r| r.join().unwrap()).sum::<f64>() / seeds as f64
+    })
+}
+
+/// A strategy at the busiest points is as old as the threads' lag, `threads x merge_every`
+/// rounds, so what counts is how often it can change in a run: rounds / lag. The full-size run
+/// changes it about 270,000 times, this one 25,000 times, and gets as close to perfect play as a
+/// run whose threads share every number at once.
+#[test]
+fn copies_learn_as_well() {
+    let [today, copies] = [0, 4].map(|merge_every| conv_in_turns(4, merge_every, 400_000, 4));
     println!("NashConv: today's locks {today:.4}, copies {copies:.4}");
-    assert!(copies < 0.1 && copies < 1.5 * today, "{copies} and {today}");
+    assert!(copies < 0.1 && copies < 1.1 * today, "{copies} and {today}");
+}
+
+/// With few changes the lag does cost, and the cost falls nearly in step with their number: four
+/// times as many leave about a third of it. So it is measured where it shows, and a long run has
+/// next to none.
+#[test]
+fn a_lags_cost_falls_with_the_number_of_changes() {
+    let rounds = 400_000;
+    let today = conv_in_turns(64, 0, rounds, 2);
+    let [few, many] = [16, 4].map(|merge_every| {
+        let changes = (rounds / (64 * merge_every as u64)) as f64;
+        let cost = conv_in_turns(64, merge_every, rounds, 2) - today;
+        println!(
+            "{changes:.0} changes: {cost:.4} worse, times the changes {:.0}",
+            cost * changes
+        );
+        (cost, cost * changes)
+    });
+    assert!(few.0 > 2.5 * many.0, "{few:?} and {many:?}");
+    assert!(few.1 < 60.0 && many.1 < 60.0, "{few:?} and {many:?}");
+}
+
+/// Turns change where the threads run, not what they do: on one core a run is the same bit for bit
+/// every time, and on any number of cores no update is lost.
+#[test]
+fn threads_that_take_turns_lose_nothing() {
+    let run = |cores, merge_every| {
+        let mut s = solver(Kuhn::new(3), config(4).threads(10));
+        s.set_sharing(Sharing {
+            patient: true,
+            merge_every,
+        });
+        s.take_turns(cores);
+        s.count_updates();
+        for rounds in [1, 9, 20_000] {
+            s.run(rounds);
+        }
+        s
+    };
+    for merge_every in [0, 1, 64] {
+        let [a, b] = [(); 2].map(|_| run(1, merge_every));
+        assert!(run_state(&a) == run_state(&b), "{merge_every}");
+        for cores in [0, 1, 3, 4, 10, 99] {
+            let s = run(cores, merge_every);
+            assert_eq!(s.iterations(), 20_010);
+            let mut strategies = 0.0;
+            s.for_each_set(|_, _, sums| strategies += sums.iter().sum::<f64>());
+            assert!(
+                (strategies - s.added().strategies as f64).abs() < 1.0,
+                "{cores} {merge_every}"
+            );
+        }
+    }
 }
 
 /// One thread shares nothing: its run is the same bit for bit.
