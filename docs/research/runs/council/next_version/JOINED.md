@@ -1,6 +1,6 @@
 # The three councils' code in one, and what it was checked against
 
-**Begun on 25 December 2026, 17:06 UTC. Part of the proof still runs: the lines below say which.** The branch `claude/exam-four-1` holds main (#402) and the engine of `claude/outside-base-1` (`debts=on`), `claude/people-kind-1` (the fifth kind, P) and `claude/better-reading-1` (`shy=`). Every new word is off unless it is named.
+**Begun on 25 December 2026, 17:06 UTC. Part of the proof still runs: the lines below say which.** The branch `claude/exam-four-1` holds main (#403) and the engine of `claude/outside-base-1` (`debts=on`), `claude/people-kind-1` (the fifth kind, P) and `claude/better-reading-1` (`shy=`). Every new word is off unless it is named.
 
 | Checked | Against | What came out |
 | --- | --- | --- |
@@ -9,10 +9,10 @@
 | `kinds=GTDRP`, also with `pull=` | The program of `claude/people-kind-1`, with main's later weighing of V1b's bluffs put into it (below) | The same to the last byte, at five kinds of table |
 | `shy=`, and `between=` with `keep=` | The program of `claude/better-reading-1`, with the same 11 lines put into it | The same to the last byte, at five kinds of table |
 | All words in one council: `agree=off&bluffs=agree&debts=on&shy=...&kinds=GTDRP` | Itself, with 4 and with 3 threads | The same twice, no illegal move, and another council than V1b at every kind |
-| V0 in the exam's own program, 14 tables, 448 sessions of 300 hands | The small whole run of the fourth exam, played by main's code (`../../exam/fourth/same_councils.py`) | **Still running** |
-| V1b in the exam's own program, 4 tables, 176 sessions | Main's exam program | **Still running** |
+| V0 in the exam's own program, 14 tables, 448 sessions of 300 hands | The small whole run of the fourth exam, played by main's code (`../../exam/fourth/same_councils.py`) | The same to the last digit at all 14 tables |
+| V1b in the exam's own program, 7 tables, 224 sessions | Main's exam program | **Still running** |
 | All words in the exam's own program, asked for by name | Itself, with 4 and with 3 threads | **Still running** |
-| Notes on paper: is the council that the fakers' programs rebuild the one at the table, with every new word? | The council at the table (`--example paper`) | **Still running** |
+| Notes on paper: is the council that the fakers' programs rebuild the one at the table, with every new word? | The council at the table (`--example paper`) | Yes, at each of 766 moves: `debts=on`, `credit=5`, P, and all words at once, against formula players and somebody who acts weak |
 | Every engine test | | Those of `council`, `folk`, `folknet`, `exam` and `gut` pass. The others still run |
 
 Each of the first five lines: 4 sessions of 150 hands a kind and council, practice cards that never count, a small lab file. "To the last byte" means every session's chips and prices and every move that isn't the file's.
