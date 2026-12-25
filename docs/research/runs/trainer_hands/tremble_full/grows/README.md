@@ -1,5 +1,23 @@
 # Does the price of a trembling hand grow with more training? ($0, 25 December 2026)
 
+**The answer (read at 16:22 UTC): no, it doesn't grow.** The hand itself was closed at 13:35 UTC, because the attackers win about 3 more from it (`../../tremble/`). So this changes no decision. It tells us how to read a small price in the lab: **here it was as big or bigger after little training as after 25 times more.**
+
+| The file alone among two strangers, with the hand minus without, bb/100 | 0.25 million rounds | 1.25 million | 6.25 million |
+| --- | --- | --- | --- |
+| **0.005** | -0.36 ± 0.04 | -0.81 ± 0.02 | **-0.29 ± 0.02** |
+| 0.02 | -3.43 ± 0.04 | -3.04 ± 0.03 | **-1.82 ± 0.03** |
+
+| A stranger alone among two of it, with the hand minus without | 0.25 million rounds | 1.25 million | 6.25 million |
+| --- | --- | --- | --- |
+| **0.005** | +0.43 ± 0.09 | +0.77 ± 0.07 | **+0.24 ± 0.06** |
+| 0.02 | +3.22 ± 0.10 | +2.60 ± 0.08 | **+1.50 ± 0.07** |
+
+- **By the rule below, 0.005 is closed:** -0.29 minus 2.5 errors is above -0.4. The two trainings say -0.29 and -0.30.
+- **From the shortest to the longest training** the price changes by +0.06 ± 0.04 for 0.005, and gets smaller by 1.61 ± 0.05 for 0.02.
+- **In the middle it was highest for 0.005,** -0.81. Nobody expected that. So one length alone can say up to 0.5 too little.
+- **The errors are the luck of the cards only.** The two trainings of one way lie up to 0.8 apart after 250,000 rounds, and under 0.02 after 6.25 million.
+- **The attacker** plays the longest files since 16:23 UTC. Its figures follow here.
+
 **Why it's asked.** The free check trains each situation about 0.02 times (rounds divided by situations). The full-size run trains it about 0.5 times, 25 times more. A lack of practice fades with more training. A wrong game doesn't: more training brings the file closer to that game's answer. So a hand that is nearly free in the lab could cost more at full size (`../REVIEW.md`, finding 6).
 
 **The lab.** Three players instead of six, the same menu with its limps (`six-mwi`), all 200 card groups, 128 hands a deal: 12.7 million situations. So one core gets as far in 20 minutes as the full-size run in two hours.

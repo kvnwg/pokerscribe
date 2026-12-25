@@ -151,6 +151,6 @@ A job of its own, with its own yes and cap, in a folder of its own like `../../e
 | `dry_run/` | The dry run and its report |
 | `programs/` | The speed test's plans (`blueprint speeds`) and lines, and the patch that counts the passes (for the lab only) |
 | `REVIEW.md` | The review's findings and what came of them |
-| `grows/` | A free lab: does the hand's price grow with more training? |
+| `grows/` | A free lab: does the hand's price grow with more training? No |
 
 Seeds 1,318,276 to 1,318,295 (`docs/research/seeds.json`, "hands-file-3"): the training 1,318,276, its matches 1,318,277 to 1,318,280, the dry run and the speed tests from 1,318,285. No judging or held-out seed is used.
