@@ -104,4 +104,4 @@ The last five columns are the distance to the one planned that long, seed by see
 | A quarter | **+0.0065 ± 0.0006** | +0.0020 ± 0.0006 |
 
 **A floor three times as far down as the largest regret costs nothing. One at a quarter of it makes play 28% worse here, about what 0.7 of a doubling of the training is worth, and that doesn't fade with length** (20% at 300,000 rounds). Lowering it after a third of the training mends most of it. The full-size
-run's old floor should be at 2 to 2.6 times its largest regret when the first run ends, and at 0.9 to 1.3 times after this one (from its own regrets after 409 million rounds).
+run's old floor stood at 1.9 times its largest regret when that run ended (measured), and would be at 0.6 to 1.0 times after this one.
