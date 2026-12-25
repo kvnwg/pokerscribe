@@ -400,6 +400,13 @@ the tree, and they carry less luck.
 - **Threads that take turns** (`Mccfr::take_turns`, for tests and measurements): a run's 64 threads
   on 1 to 4 real ones, round by round, so a small machine learns with the lag of a big one. On one
   core the lag is exact and the run repeats bit for bit.
+- **Going on past the plan** (`Mccfr::go_on_with(scale, regret_floor, linear)`): turns the regrets into
+  another unit, at most 1/2 of the new one off, and takes another floor and other discounts. At 25 units
+  a big blind the largest regret can be four times as high as at 100, and the floor four times as low.
+  Call it before `set_sharing`. What it costs: `docs/research/runs/trainer_hands/full_size/longer/` and
+  `examples/going_on.rs` (Leduc).
+- **The floor costs strength once the largest regrets come near it** (`examples/floor.rs`, Leduc): keep
+  it well past them.
 - **Limits**: no pruning; at most 256 groups and 16 actions at a decision point, 1,024 hands, 4
   rounds and 9 seats.
 - **Some of the hands** (`MccfrConfig::hands_per_deal`, off by default): a traversal draws that many
@@ -407,6 +414,20 @@ the tree, and they carry less luck.
   so a deal is cheaper. With as many hands as there are, or more, the run is the one without the
   setting, bit for bit. A checkpoint records the number, and older builds refuse such a file. What it
   is worth: `docs/research/runs/trainer_hands/`.
+- **A trembling hand** (`Mccfr::set_tremble`, `Tremble`, off by default, an experiment): the *others'*
+  move is drawn evenly with a small chance, and from the strategy otherwise, so moves that nobody makes
+  get trained. Plain, it solves another game, one whose players err. With `corrected` the drawn move
+  counts its strategy over the chance it was drawn with, and the updates behind it as much plus a least
+  weight: nearly the game itself. Off, a run is bit for bit the one without it. A checkpoint doesn't
+  record it. `tests/tremble.rs`; what it does to a file: `docs/research/runs/trainer_hands/tremble/`.
+- **Visitors** (`Mccfr::set_visitors`, the traits `Visitors` and `Visiting`, off by default, an experiment):
+  for a whole deal some of the others may be played from outside, by somebody else's rules. They learn
+  nothing and add nothing to the average, and the traversing player isn't told who they are. So the play that
+  comes out answers the mixture of itself and of them. That isn't the restricted Nash response, where a free
+  opponent does nothing but punish our strategy: attackers win more from this. One move is drawn for each
+  decision of another player, so a visitor is only asked about its own two cards. Off, a run is bit for bit the
+  one without them. A checkpoint doesn't record them, so whoever sets them has to keep them: the trainer's
+  `training.weak_seats` does, in every session of its log. `tests/visitors.rs`; who visits: `blueprint::WeakSeats`.
 
 `tests/every_hand.rs` checks it against a slow version that plays each hand by itself in 64-bit
 numbers, and against known answers:

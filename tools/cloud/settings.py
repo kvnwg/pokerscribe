@@ -135,7 +135,11 @@ SPEC = {
     "TRAINER_MEMORY_GB": ("float", None, "the trainer's peak memory, measured (optional: check "
                                          "and launch then refuse a machine it doesn't fit)"),
     "CHECKPOINT_GB": ("float", None, "one checkpoint's size (optional: the disk is then "
-                                     "checked to hold 4 of them, the artifacts and 30 GB)"),
+                                     "checked to hold CHECKPOINTS_ON_DISK of them, the "
+                                     "artifacts and 30 GB)"),
+    "CHECKPOINTS_ON_DISK": ("int", 4, "how many checkpoints the disk has to hold at once: 4, or "
+                                      "2 for a trainer that puts off a save until there is room "
+                                      "for it (blueprint's does)"),
     "ARTIFACTS_GB": ("float", None, "all the artifacts of the run together (optional, with "
                                     "CHECKPOINT_GB)"),
     "STATUS_SECONDS": ("int", 60, "how often the machine writes status.json"),
@@ -395,12 +399,13 @@ class Settings:
         return C4A_BALANCED_LIMITS.get(int(m.group(1))) if m else None
 
     def disk_needed_gb(self) -> float | None:
-        """Disk the run needs (4 checkpoints, the artifacts, DISK_SPARE_GB), if CHECKPOINT_GB
-        is set."""
+        """Disk the run needs (CHECKPOINTS_ON_DISK checkpoints, the artifacts, DISK_SPARE_GB),
+        if CHECKPOINT_GB is set."""
         ck = self.values.get("CHECKPOINT_GB")
         if ck is None:
             return None
-        return 4 * float(ck) + float(self.values.get("ARTIFACTS_GB") or 0) + DISK_SPARE_GB
+        return self.values["CHECKPOINTS_ON_DISK"] * float(ck) \
+            + float(self.values.get("ARTIFACTS_GB") or 0) + DISK_SPARE_GB
 
     @property
     def artifact_patterns(self) -> list[str]:
@@ -522,9 +527,12 @@ class Settings:
         if mem is not None and need is not None and float(need) > 0.9 * mem:
             out.append(f"TRAINER_MEMORY_GB {float(need):g} does not fit {mt} ({mem:g} GB) with "
                        f"10% to spare: pick a machine with more memory")
+        if v["CHECKPOINTS_ON_DISK"] < 2:
+            out.append("CHECKPOINTS_ON_DISK: at least 2, a new one is written beside the last")
         disk = self.disk_needed_gb()
         if disk is not None and (v.get("DISK_SIZE_GB") or 0) < disk:
-            out.append(f"DISK_SIZE_GB {v.get('DISK_SIZE_GB')} is too small: 4 checkpoints of "
+            out.append(f"DISK_SIZE_GB {v.get('DISK_SIZE_GB')} is too small: "
+                       f"{v['CHECKPOINTS_ON_DISK']} checkpoints of "
                        f"{float(v['CHECKPOINT_GB']):g} GB, {float(v.get('ARTIFACTS_GB') or 0):g} "
                        f"GB of artifacts and {DISK_SPARE_GB} GB for the system need "
                        f"{disk:g} GB")

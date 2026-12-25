@@ -7,7 +7,7 @@ mod slow_hands;
 use std::sync::{Arc, OnceLock};
 
 use abstract_game::{
-    class_combos, class_from_name, winnings, BoardRows, Bucketer, HandDeal, Limp, Lossless,
+    class_combos, class_from_name, winnings, BoardRows, Bucketer, Goal, HandDeal, Limp, Lossless,
     ShareSpec, Size, TableGame, TableMenus, TableRules, TableState, PREFLOP_CLASSES,
 };
 use cfr::{DenseGroup, DenseLayout, HandGame, Mccfr, MccfrConfig, Payoff, Rng, Sampling, Solver};
@@ -63,6 +63,26 @@ fn menus() -> TableMenus {
         opens: Default::default(),
         limp: Limp::SmallBlind,
     }
+}
+
+/// Two seats of 10 big blinds that go all in or fold.
+fn jam_game() -> TableGame<Lossless> {
+    let jam_only = TableMenus {
+        heads_up: [vec![vec![Size::AllIn], vec![]], vec![], vec![], vec![]],
+        multiway: Default::default(),
+        opens: Default::default(),
+        limp: Limp::Nobody,
+    };
+    TableGame::new(2, 10, &jam_only, Lossless, 100).unwrap()
+}
+
+fn jam_layout(game: &TableGame<Lossless>) -> DenseLayout {
+    DenseLayout::new((0..2).map(|id| DenseGroup {
+        sets: 169,
+        actions: 2,
+        player: game.tree().node(id).player as usize,
+        average: true,
+    }))
 }
 
 fn layout<B: Bucketer>(game: &TableGame<B>) -> DenseLayout {
@@ -197,6 +217,57 @@ fn train(game: TableGame<Made>, cfg: MccfrConfig) -> Mccfr<TableGame<Made>> {
     Mccfr::every_hand(game, cfg, layout)
 }
 
+/// A goal that bends everything.
+const WANTS: Goal = Goal { curious: 0.4, bored: 0.3, stubborn: 0.2, scared: 0.5, proud: 0.7, greedy: 0.1, blind: 0.2, slip: 0.0 };
+
+/// Players with a wrong goal are trained on it in both ways: the traversal of every hand gives the regrets of playing
+/// every hand by itself through the game's own rules, which ask the goal at every ending.
+#[test]
+fn a_goal_bends_both_ways_of_training_alike() {
+    for (players, stack_bb, rounds, keep) in [(2, 30, 6, None), (3, 12, 10, Some(32))] {
+        let bent = || game(players, stack_bb, rules(false, 0)).with_goal(WANTS);
+        let slow_game = bent();
+        let mut slow = Slow::new(&slow_game, slow_game.groups(), 5);
+        slow.keep = keep.map(|k| k as usize);
+        let mut cfg = MccfrConfig::new(Sampling::EveryHand, 5);
+        cfg.hands_per_deal = keep;
+        let (mut fast, mut plain) = (train(bent(), cfg.clone()), train(game(players, stack_bb, rules(false, 0)), cfg.clone()));
+        let mut none = train(game(players, stack_bb, rules(false, 0)).with_goal(Goal::default()), cfg);
+        for _ in 0..rounds {
+            slow.iterate();
+            [&mut fast, &mut plain, &mut none].into_iter().for_each(|s| {
+                s.run(1);
+            });
+            slow.check(&format!("{players} seats with a goal"), &fast, 0.02);
+        }
+        assert!(bits(&fast) != bits(&plain), "the goal changes something");
+        assert!(bits(&none) == bits(&plain), "a goal of nothing is no goal");
+    }
+}
+
+/// When the others slip, a player learns to answer it: with 10 big blinds and only all in or fold, the big blind calls with
+/// more hands against a small blind that goes all in by mistake too. What the small blind meant stays in its average.
+#[test]
+fn slips_are_answered_and_not_recorded() {
+    let shares = |slip: f64| {
+        let game = jam_game().with_goal(Goal { slip, ..Goal::default() });
+        let layout = jam_layout(&game);
+        let mut s = Mccfr::every_hand(game, MccfrConfig::new(Sampling::EveryHand, 1), layout);
+        s.run(60_000);
+        let mut share = [0.0; 2];
+        s.for_each_set(|key, _, sums| {
+            let combos = class_combos((key / 2) as u8) as f64 / 1326.0;
+            share[(key % 2) as usize] += combos * sums[1] / (sums[0] + sums[1]);
+        });
+        share
+    };
+    let (never, often) = (shares(0.0), shares(0.6));
+    println!("all in and called: {never:?}, with slips {often:?}");
+    assert!(often[1] > never[1] + 0.05, "{never:?} and {often:?}");
+    // By mistake too, the small blind would be all in with 0.3 of its hands and more than 0.4 of what it meant.
+    assert!((often[0] - never[0]).abs() < 0.12, "{never:?} and {often:?}");
+}
+
 /// On real cards: the traversal's regrets and sums are those of playing every hand by itself
 /// through the game's own rules, all of them or the ones drawn for the deal.
 #[test]
@@ -276,20 +347,9 @@ fn board_rows_change_nothing_but_the_speed() {
 /// iterations for them.
 #[test]
 fn push_or_fold_is_the_exact_solution() {
-    let jam_only = TableMenus {
-        heads_up: [vec![vec![Size::AllIn], vec![]], vec![], vec![], vec![]],
-        multiway: Default::default(),
-        opens: Default::default(),
-        limp: Limp::Nobody,
-    };
-    let game = TableGame::new(2, 10, &jam_only, Lossless, 100).unwrap();
+    let game = jam_game();
     assert_eq!(game.tree().len(), 2);
-    let groups = DenseLayout::new((0..2).map(|id| DenseGroup {
-        sets: 169,
-        actions: 2,
-        player: game.tree().node(id).player as usize,
-        average: true,
-    }));
+    let groups = jam_layout(&game);
     let mut s = Mccfr::every_hand(game, MccfrConfig::new(Sampling::EveryHand, 1), groups);
     s.run(400_000);
     let mut chance = [[0.0; PREFLOP_CLASSES]; 2];

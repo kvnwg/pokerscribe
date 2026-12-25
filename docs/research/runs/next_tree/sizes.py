@@ -1,4 +1,4 @@
-"""Which sizes do others bet, and which menu knows them? Reads the lines of engine/crates/folk/examples/bet_sizes.rs.
+"""Which sizes do others bet, and which menu knows them? Reads the lines of engine/crates/folk/examples/folk_bet_sizes.rs.
   sizes.py show FILE...            each place: how often, and where the sizes lie (tenths by pot)
   sizes.py knows MENUS FILE...     MENUS: lines "NAME place=size,size ..." ; the share of bets (by the chips in the pot) within 10% of a known size,
                                    and how far off the others are on average (as a factor)
