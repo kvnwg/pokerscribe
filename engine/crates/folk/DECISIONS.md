@@ -30,6 +30,8 @@ What I saw by accident:
   the agent reads anybody, and not how that fourth kind plays.
 - The code that opens agents by their name (`engine/crates/search/src/agents.rs`), looked at for what `lbr-call`
   is, calls functions with the agent's name in theirs. I didn't open them.
+- At the very end, after the people were finished, `main` was merged in. A program joined the texts, and I didn't read
+  main's side. I saw the names of its two new seed ranges and one more heading.
 
 Nothing here was chosen because of any of that.
 

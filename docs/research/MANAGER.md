@@ -2,7 +2,7 @@
 
 The manager session's working notes: who does what, the standing rules, and what is open. A
 new manager session starts here instead of from the old session's history. Keep it short:
-history belongs in `experiments.md`, not here. Updated 24 Dec 2026, 22:40 UTC.
+history belongs in `experiments.md`, not here. Updated 25 Dec 2026, 01:45 UTC.
 
 ## Standing rules (Kevin)
 
@@ -127,11 +127,11 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 
 ## Approved and waiting
 
-Nothing paid is approved. The yes to the second exam (24 Dec, 19:30 UTC) is used up. Asked and open: whether that version becomes our bot (22:07 UTC), and the bigger tree's full-size training with its exam (22:32 UTC, caps $7 and $4).
+**The bigger tree's full-size training (cap $7, $0.84 of it spent) and its exam (cap $4): the owner's yes of 24 Dec, 23:35 UTC, "Train and test it".** The first start stopped itself on speed (`runs/trainer_hands/full_size/RESULTS.md`). The next one waits for the trainer's repair and a speed test on the real machine. If the file comes out 0.6 or more behind R4, the owner sees that before any exam. Asked and open: whether the outside bot's file with the safer council becomes our bot (24 Dec, 22:07 UTC).
 
 ## Spend
 
-**About $78.7** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $11.8 of
+**About $79.6** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $12.7 of
 $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 
 | Run | Cap | Cost |
@@ -144,6 +144,7 @@ $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 | Our own second stranger for the exam (24 Dec, step 2.3): it is one | $4 | $1.67 |
 | The first real exam (24 Dec, step 2.7): R4 adopted, L4096 refused | $4 | $1.94 |
 | The outside exam (24 Dec): the outside bot's file with the safer council passes, R4 with river search doesn't | $5 | $2.95 |
+| The bigger tree's training, first start (25 Dec): stopped itself, a quarter of the planned speed on 64 cores | $7 | $0.84 |
 
 ## Deadlines and loose ends
 

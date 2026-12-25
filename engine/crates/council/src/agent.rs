@@ -407,6 +407,39 @@ impl Seated {
         self.reading.follow(&s, view.seat(), self.council.file());
         s
     }
+
+    fn new(council: Arc<Council>, listener: Option<Listener>) -> Seated {
+        Seated {
+            council,
+            listener,
+            session: (0, 0),
+            notes: HashMap::new(),
+            reading: Reading::default(),
+            followed: Followed::default(),
+            probs: ActionProbs::new(),
+        }
+    }
+
+    /// Our move at `view` for each move the file may make there. `s` is what the view shows.
+    fn answers(&mut self, view: &View<'_>, s: &State, homes: Vec<Action>) -> Vec<Action> {
+        if self.council.library.is_empty() {
+            return homes;
+        }
+        let known: Known = std::array::from_fn(|seat| view.player_id(seat).and_then(|id| self.notes.get(&id)));
+        if self.council.options.fixed.is_some() {
+            let (n, button) = (s.num_players(), s.button());
+            let known = std::array::from_fn(|k| known[(k + button) % n]);
+            let clock = Clock::starting(self.council.options.fixed.as_ref().and_then(|x| x.limit));
+            let s = turned(s);
+            self.followed.follow(&s, s.current_player().expect("our turn"));
+            let asked = [Asked { hand: view.hole(), homes }];
+            let answers = self.council.answer(&s, &asked, &mut self.followed, &known, &clock).swap_remove(0);
+            self.council.struck.fetch_add(clock.struck() as u64, Ordering::Relaxed);
+            return answers;
+        }
+        self.reading.follow(s, view.seat(), self.council.file());
+        homes.into_iter().map(|home| self.council.choose(s, home, &self.reading, &known, view.seed())).collect()
+    }
 }
 
 impl Player for Seated {
@@ -423,23 +456,7 @@ impl Player for Seated {
     fn act(&mut self, view: &View<'_>) -> Action {
         let s = visible_state(view);
         let home = self.council.home(view, &s, &mut self.probs);
-        if self.council.library.is_empty() {
-            return home;
-        }
-        let known: Known = std::array::from_fn(|seat| view.player_id(seat).and_then(|id| self.notes.get(&id)));
-        if self.council.options.fixed.is_some() {
-            let (n, button) = (s.num_players(), s.button());
-            let known = std::array::from_fn(|k| known[(k + button) % n]);
-            let clock = Clock::starting(self.council.options.fixed.as_ref().and_then(|x| x.limit));
-            let s = turned(&s);
-            self.followed.follow(&s, s.current_player().expect("our turn"));
-            let asked = [Asked { hand: view.hole(), homes: vec![home] }];
-            let action = self.council.answer(&s, &asked, &mut self.followed, &known, &clock)[0][0];
-            self.council.struck.fetch_add(clock.struck() as u64, Ordering::Relaxed);
-            return action;
-        }
-        self.reading.follow(&s, view.seat(), self.council.file());
-        self.council.choose(&s, home, &self.reading, &known, view.seed())
+        self.answers(view, &s, vec![home])[0]
     }
 
     fn end_hand(&mut self, view: &View<'_>) {
@@ -478,6 +495,52 @@ impl Player for Seated {
     }
 }
 
+/// The council as an adviser. It sits behind somebody else's chair for a session, sees what that player sees, keeps the
+/// notes a council in that chair would keep, and says what it would do there. It never plays.
+pub struct Adviser(Seated);
+
+impl Adviser {
+    pub fn new(council: Arc<Council>) -> Adviser {
+        Adviser(Seated::new(council, None))
+    }
+
+    pub fn begin_session(&mut self, session: u64) {
+        self.0.begin_session(session);
+    }
+
+    pub fn begin_hand(&mut self, view: &View<'_>) {
+        self.0.begin_hand(view);
+    }
+
+    pub fn end_hand(&mut self, view: &View<'_>) {
+        self.0.end_hand(view);
+    }
+
+    /// The chance of each move it could make at `view`: the file's chances, each on the move the council makes where the
+    /// file would make that one.
+    ///
+    /// A council in the chair is asked at every decision, and what it sees there counts for its accounts at the end of the
+    /// hand. So ask at every decision, whether anybody wants to hear the answer or not.
+    pub fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)> {
+        let seated = &mut self.0;
+        if matches!(seated.council.options.fixed, Some(Fixed { home: true, .. })) {
+            return vec![(seated.act(view), 1.0)];
+        }
+        let (council, s) = (Arc::clone(&seated.council), visible_state(view));
+        council.home(view, &s, &mut seated.probs);
+        let homes: Vec<(Action, f64)> = seated.probs.as_slice().iter().copied().filter(|x| x.1 > 0.0).collect();
+        let moves = seated.answers(view, &s, homes.iter().map(|x| x.0).collect());
+        let mut out: Vec<(Action, f64)> = vec![];
+        for (action, (_, chance)) in moves.into_iter().zip(homes) {
+            match out.iter_mut().find(|x| x.0 == action) {
+                Some(x) => x.1 += chance,
+                None => out.push((action, chance)),
+            }
+        }
+        out
+    }
+}
+
 /// Seats the council.
 pub fn agent(name: &str, council: Arc<Council>) -> Agent {
     heard(name, council, None)
@@ -486,15 +549,7 @@ pub fn agent(name: &str, council: Arc<Council>) -> Agent {
 /// Seats the council and lets `listener` read its notes.
 pub fn heard(name: &str, council: Arc<Council>, listener: Option<Listener>) -> Agent {
     Agent::new(name, move || {
-        Box::new(Seated {
-            council: Arc::clone(&council),
-            listener: listener.clone(),
-            session: (0, 0),
-            notes: HashMap::new(),
-            reading: Reading::default(),
-            followed: Followed::default(),
-            probs: ActionProbs::new(),
-        })
+        Box::new(Seated::new(Arc::clone(&council), listener.clone()))
     })
 }
 
