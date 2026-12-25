@@ -129,6 +129,9 @@ behind at no kind by 2.5 errors.** F against V2 is told beside it and decides no
 **Before that:** every old name plays the same hands (the council's whole test set, and a run of old names before and after the change). **At five councils:** the planner's attacker plays live councils of all three kinds on the same cards
 (1,318,866); the hands in which F or G does anything else than V2 are counted. There should be next to none; they come from councils that take each other for strangers for a while.
 
+**Order, decided at 21:57 UTC after the first of the four kinds (`formula`):** V2 and F are played first. There a strike at one of ours was worth +0.196 ± 0.056 a hand, more than a fifth of what five of ours give (0.12 to 0.18), so G will probably fall by its own rule.
+If the four kinds together allow an X after all, G is played afterwards on the same cards. The rule for passing doesn't change.
+
 **What it can't tell:** the lab file isn't our best file, and passing adopts nothing.
 
 ## Seeds
