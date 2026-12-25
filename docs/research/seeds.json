@@ -970,6 +970,14 @@
       "use": "Should a kind of model have the more say the better it has foretold this very player (docs/research/runs/council/say/PLAN.md, $0). Trials 1,318,521, never counted. The rest is given out in that plan before it is used. Its chips weren't played, so 1,318,531 to 1,318,545 went to another question on 25 December 2026, 14:04 UTC, before any use: do real people call our huge bets as often as our models think (docs/research/runs/council/big_bets/PLAN.md). Used there: 1,318,531 to 1,318,535 (step 3), 1,318,536 (the sample), 1,318,537 (the control), 1,318,538 to 1,318,540 (step 4's cards). 1,318,541 (the learned table beside step 4, after its stop). 1,318,538 to 1,318,541 were played again, the same moves, for docs/research/runs/council/huge_bets/PLAN.md. 1,318,544 went to the manager's four practice sessions, never counted (docs/research/runs/council/next_version/EXAM_KINDS_2.md). 1,318,542, 1,318,543 and 1,318,545 stay unused.",
       "registered_in": "docs/research/runs/council/say/PLAN.md",
       "date": "2026-12-25"
+    },
+    {
+      "name": "council-two-files",
+      "milestone": "later",
+      "seeds": [1318651, 1318700],
+      "use": "A second strategy file for hands against players who are surely unlike us, at $0 (docs/research/runs/council/two_files/PLAN.md): acting weak 1,318,651, the attackers' deals 1,318,652, the ways of paying 1,318,653; the first reading's cards 1,318,654 to 1,318,657 in chips and 1,318,658 to 1,318,661 priced (formula, amateur, learned, folk); strong tables 1,318,662 to 1,318,664; a lone council 1,318,665; the second reading 1,318,671 to 1,318,685; practice and speed, never counted, 1,318,691 to 1,318,700; the rest held. The weak players: 1,316,633 (first reading) and 1,316,628 (second) of the exam's tuning range, and the folk's open people of 1,317,854 and 1,317,856. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/council/two_files/PLAN.md",
+      "date": "2026-12-25"
     }
   ]
 }
