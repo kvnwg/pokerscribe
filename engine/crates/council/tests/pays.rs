@@ -105,6 +105,18 @@ fn an_account_with_debts_forgets_nothing() {
     assert!(below > 0);
 }
 
+/// Without the word nothing has changed, and a name may ask for it.
+#[test]
+fn a_name_may_ask_for_debts_and_is_the_same_without() {
+    let same = play(caller(), "toy?salt=9&gate=off&pays=0.06&credit=1", 40, 4);
+    assert_eq!(play(caller(), "toy?salt=9&gate=off&pays=0.06&credit=1&debts=off", 40, 4), same);
+    assert_ne!(play(caller(), "toy?salt=9&gate=off&pays=0.06&credit=1&debts=on", 40, 4).0, same.0);
+    let trial = |words: &str| Named::parse(words).map(|x| x.trial);
+    assert_eq!(trial("file?salt=1&pays=0.15&agree=off&debts=on"), Ok(Trial { agree: false, debts: true, ..Trial::default() }));
+    assert_eq!(trial("file?salt=1&pays=0.06&debts=off"), Ok(Trial::default()));
+    assert!(["file?salt=1&debts=on", "file?pays=0.06&debts=on", "file?salt=1&pays=0.06&debts=1"].iter().all(|x| trial(x).is_err()));
+}
+
 /// Somebody who calls everything pays, and only then does the council play against them.
 #[test]
 fn the_council_waits_until_it_is_paid() {

@@ -43,7 +43,7 @@ use nlhe::{Action, Card};
 /// Whether a number is one of those that `docs/research/seeds.json` gives to the council's measuring programs, for cards: `council-play`,
 /// `council-tricks`, `council-room-safety`, `council-next-version`, `council-planner`. They refuse every other one.
 pub fn is_ours(seed: u64) -> bool {
-    matches!(seed, 1_317_111..=1_317_200 | 1_317_781..=1_317_800 | 1_317_941..=1_317_980 | 1_318_256..=1_318_275 | 1_318_561..=1_318_600)
+    matches!(seed, 1_317_111..=1_317_200 | 1_317_781..=1_317_800 | 1_317_941..=1_317_980 | 1_318_256..=1_318_275 | 1_318_561..=1_318_620)
 }
 
 /// A strategy the council can stand on. `chances` is asked millions of times, so a strategy that

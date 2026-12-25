@@ -40,7 +40,7 @@ fn it_plays_sessions_that_repeat() {
 /// of a trial (`a_name_may_ask_for_them` in `allowed.rs`): the next council is made of those (`docs/research/runs/council/next_version/`).
 #[test]
 fn no_name_asks_for_a_trial() {
-    for word in ["margin=0", "deals=4", "pool=on", "see=truth", "see=maker", "pull=1:1:0", "fitted=4", "debts=on"] {
+    for word in ["margin=0", "deals=4", "pool=on", "see=truth", "see=maker", "pull=1:1:0", "fitted=4"] {
         for beside in ["", "&agree=off", "&agree=off&bluffs=agree"] {
             assert!(Named::parse(&format!("file?salt=1&home=seat{beside}&{word}")).is_err(), "{word}");
         }
