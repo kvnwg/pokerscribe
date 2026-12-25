@@ -5,7 +5,7 @@
 | | |
 | --- | --- |
 | Program | Commit `2b786a375`, built 21:37 UTC. The later commits up to `40301bfe7` change no play of these arms: they refuse two kinds of names that nobody plays here, and they change the strangers and the reader |
-| Prices | The ones of 21:55 UTC, fetched at 21:57 UTC. The copy that was used is in the pack |
+| Prices | `prices.txt` of commit `edb39eb0c` (21:56 UTC), fetched at 21:57 UTC. The copy that was used is in the pack and is the same as the one on the page's branch |
 | Our strong file | Machine 5's own, 29.4 million rounds, sha256 `921188b58d672d92...` |
 | `gr10` | Machine 5's own, the second training of it, seed 1,318,738, 21.3 million rounds in 2,400 s, sha256 `a920dc410a1d53b7...` |
 | Honest tables | learned, folk, gut, blocks 4 to 6: today's bot, V2= at 0.16, T and V with `gr10`. 36 files |
