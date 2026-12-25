@@ -1,6 +1,10 @@
 # The play table on a Windows PC ($0)
 
-**The plan, written on 25 December 2026, before the first run on Windows.** The second part of the job in `README.md`. The owner wants to play against the big bot on a
+**It works on Windows,** as far as a rented machine at GitHub can show it. The results are at the end. The guide for the owner: `docs/PLAY_TABLE.md`, "On a Windows PC".
+
+## The plan
+
+**Written on 25 December 2026, before the first run on Windows.** The second part of the job in `README.md`. The owner wants to play against the big bot on a
 PC. We don't know which system it has, so the table has to work on Windows as well as on Linux and macOS. It has never run on Windows.
 
 ## What the owner gets
@@ -34,3 +38,47 @@ While it is being made it also tries the lines that install Python and Rust. The
 ## What it can't show
 
 A real PC with a screen and a person in front of it, Windows 10 and 11 as people have them at home (the machine runs Windows Server), and the big file itself.
+
+## Results, 25 December 2026
+
+**From a bare PC to an open table: 2 lines that install Python and Rust, and 1 that does the rest.** Tried on a machine from which both had been taken off before.
+
+| Step | One machine | Another | On the disk |
+| --- | --- | --- | --- |
+| Python and Rust, with `winget` | 72 s | 89 s | 0.91 GB for Rust. Python's part wasn't measured |
+| The Python environment | 6 s | 9 s | 0.26 GB |
+| The engine part | 84 s | 125 s | 0.33 GB at the most while it builds, nothing afterwards |
+| The program that makes the bot | 65 s | 92 s | the same 0.33 GB |
+| The small bot, 6 million rounds on 4 threads | 10.1 min | 14.4 min | 0.46 GB |
+| **The third line, all of it** | **12 min 46 s** | **18 min 10 s** | **0.72 GB stay** |
+
+Both machines have 4 processor threads and a very fast connection. A PC at home will take longer for what it downloads. PokerScribe's own folder has 0.4 GB.
+
+- **The same bot as on Linux.** Made with 1 thread and 20,000 rounds on both: the card groups are the same files, and every number of the strategy is the same. The robot's 40 hands against it are the same too, card for card.
+- **The small form works there, and changes nothing:** 160,397,865 numbers asked, 0 different, and the same 40 hands from both forms.
+- **The table's tests:** all 32 passed, none skipped. A robot plays 300 hands with the window's own buttons.
+- **The owner's own line** opens the table, it stays open, and it closes without an error. A second start has nothing left to do.
+- **Building again while a table is open:** the script asks to close it, waits, and goes on by itself. Windows deletes no file that is in use.
+
+## What had to change
+
+- **Our crates:** Windows takes no hints on how a file will be read, and has no Unix count of the time and memory a program used. Both are left out there, with `cfg`.
+- **Linux is untouched.** `exam`, `lbr6` and `blueprint`, built without the line numbers in their error messages, were the same before and after, byte for byte.
+- **The window:**
+  - It names the Windows script when something is missing.
+  - On a small or enlarged screen everything is drawn a little smaller. Else the buttons would lie below the edge of the screen.
+  - The gaps in the column on the right are 2 to 4 points smaller, on every system. Windows' letters are taller, and one line lay on the advice.
+- **The hand files** end their lines the same way on every system.
+- **No new package** and no Visual Studio.
+
+## The council's hands and the code's mark
+
+COUNCIL_RESULT
+
+## What isn't shown
+
+- **A real PC at home,** with a person in front of it. The machine runs Windows Server. Windows 10 and 11 weren't tried.
+- **Windows' warnings about files from the internet.** The machine got PokerScribe with `git`, not as a ZIP file.
+- **The big file.** Nobody has made its small form yet, and the machine is too small for the old form.
+- **The way of the big file to a PC:** the folder is copied from the Mac with a USB stick. That is only written down.
+- **A Mac.** Nothing here ran on one.

@@ -34,16 +34,8 @@ mkdir -p "$OUT/tables" && $B small look "$F" > "$OUT/look.json" && $B small make
 
 ## As a step of the rented job
 
-`../exam/after/steps.json` has it as its step `small`, off until this is on main. **Its three commands are the ones above, so it only needs the switch.** Its 5 minutes expected and 20 at most fit the times below.
-
-**One thing is left after it.** The step keeps the file alone, as `big-tree-small.bps`. The owner downloads one folder with the file and its card groups. So put them together once, inside the storage, from any computer
-(`KEPT` is where the job kept the file, `CARDS` where `big-tree`'s card groups are, `GOAL` the folder for the owner):
-
-```bash
-gcloud storage cp "$KEPT/big-tree-small.bps" "$GOAL/big-tree/strategy.bps" && gcloud storage cp "$CARDS/flop.abs" "$CARDS/turn.abs" "$CARDS/river.abs" "$GOAL/big-tree/tables/"
-```
-
-Not run anywhere: this session has no access to the storage.
+The second rented job has it as its step `small` (`../exam/after2/steps.json`), with the same `make` and `check` as above. It keeps the file alone, as `after-big-tree-small.bps`.
+Its `LAUNCH.md`, step 10, then puts the file and its card groups into one folder on the owner's Mac, the way the play table wants it.
 
 ## Time, memory, disk
 

@@ -40,9 +40,21 @@ jobs:
       run:
         working-directory: poker scribe
     steps:
+      # The owner gets a ZIP file: every line ends as in the repository, and Windows marks what came from the internet.
+      - name: Git leaves the files as they are
+        working-directory: .
+        run: git config --global core.autocrlf false
+
       - uses: actions/checkout@v7
         with:
           path: poker scribe
+
+      - name: The scripts as from a ZIP file
+        run: |
+          foreach ($x in "play_windows.cmd", "tools\play\windows.ps1") {
+            if ((Get-Content -Raw $x).Contains("`r")) { throw "$x isn't as in the ZIP file" }
+            Set-Content $x -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
+          }
 
       - uses: actions/setup-python@v7
         with:
@@ -149,46 +161,3 @@ jobs:
       - run: rustc --version
       - run: cargo test --release --locked -p play
       - run: cargo test --release --locked -p blueprint --test small
-
-  # Only while this is being made: the first evening of an owner, with a bot of the full size.
-  trial:
-    name: Trial, the whole first run
-    runs-on: windows-latest
-    timeout-minutes: 90
-    env:
-      POKERSCRIBE_HOME: ${{ github.workspace }}\home
-    steps:
-      - uses: actions/checkout@v7
-      - name: No Rust, no Python
-        run: |
-          rustup self uninstall -y
-          foreach ($x in "HKLM:\Software\Python", "HKCU:\Software\Python") { if (Test-Path $x) { Remove-Item -Recurse $x } }
-      - name: The first run
-        shell: powershell
-        run: |
-          function Size($folder) { "{0:N2} GB" -f ((Get-ChildItem -Recurse -File -Force $folder -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum / 1e9) }
-          $winget = Split-Path (Get-Command winget).Source
-          $env:PATH = "$env:SystemRoot\system32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0;$winget"
-          $t = Get-Date
-          winget install -e --id Python.Python.3.13 --accept-source-agreements --accept-package-agreements --disable-interactivity | Out-Null
-          winget install -e --id Rustlang.Rustup --override "-y --profile minimal --default-host x86_64-pc-windows-gnu" --accept-source-agreements --accept-package-agreements --disable-interactivity | Out-Null
-          "Python and Rust: $(((Get-Date) - $t).TotalSeconds) s"
-          $watch = Start-Job {
-            function Sum($folders) { [double]$sum = 0; foreach ($f in $folders) { Get-ChildItem -LiteralPath $f -Recurse -File -Force -ErrorAction SilentlyContinue | ForEach-Object { $sum += $_.Length } }; $sum / 1e9 }
-            [double]$build = 0; [double]$bot = 0
-            while ($true) {
-              $build = [math]::Max($build, (Sum @(Get-ChildItem -Directory $env:TEMP -Filter "pokerscribe-build-*" | ForEach-Object { $_.FullName })))
-              $bot = [math]::Max($bot, (Sum @($env:POKERSCRIBE_HOME)))
-              "{0:N2} GB for the build, {1:N2} GB for the bot" -f $build, $bot
-              Start-Sleep 5
-            }
-          }
-          $t = Get-Date
-          .\play_windows.cmd -SetupOnly | ForEach-Object { "{0,6:N0} s  {1}" -f ((Get-Date) - $t).TotalSeconds, $_ }
-          "it ended with $LASTEXITCODE after $(((Get-Date) - $t).TotalSeconds) s"
-          "at the largest: $(Receive-Job $watch | Select-Object -Last 1)"
-          Stop-Job $watch
-          "rustup $(Size "$env:USERPROFILE\.rustup"), cargo $(Size "$env:USERPROFILE\.cargo"), .venv $(Size .venv), bot $(Size home), PokerScribe $(Size .)"
-          "left behind: $(@(Get-ChildItem $env:TEMP -Filter "pokerscribe-build-*").Count)"
-          (Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors | Out-String).Trim()
-          .\.venv\Scripts\python app\tests\play_window_probe.py robot --hands 40 --bot home\bot\strategy.bps

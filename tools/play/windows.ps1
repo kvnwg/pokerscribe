@@ -1,6 +1,6 @@
 # The play table on a Windows PC. Started by play_windows.cmd in PokerScribe's folder:
 #
-#   .\play_windows.cmd              sets up what is missing (the first time about half an hour), then opens the table
+#   .\play_windows.cmd              sets up what is missing (the first time 15 to 30 minutes), then opens the table
 #   .\play_windows.cmd -Bot FILE    plays with this strategy file; its folder "tables" lies beside it
 #   .\play_windows.cmd -Again       builds the engine part again, after an update of PokerScribe
 #   .\play_windows.cmd -NewBot      makes the small bot again
@@ -124,7 +124,7 @@ if ($missing) { Stop-Here (@("Something is missing. Install it, then start this 
 # ----- the Python environment -----
 
 if ($needPackages) {
-    Test-Disk 2 (Get-Location).Path
+    Test-Disk 1 (Get-Location).Path
     Write-Host "Setting up Python for the table (about a minute)."
     & $python -m venv --clear .venv
     if ($LASTEXITCODE) { Stop-Here "The Python environment could not be made. The lines above say why." }
@@ -138,7 +138,7 @@ if ($needPackages) {
 
 if ($needEngine -or $needBot) {
     $work = Join-Path ([IO.Path]::GetTempPath()) ("pokerscribe-build-" + [IO.Path]::GetRandomFileName())
-    Test-Disk 3 $work
+    Test-Disk 2 $work
     New-Item -ItemType Directory $work | Out-Null
     # What this window has now, to put it back at the end.
     $before = @{}

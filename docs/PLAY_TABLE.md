@@ -67,8 +67,18 @@ winget install -e --id Python.Python.3.13
 winget install -e --id Rustlang.Rustup --override "-y --profile minimal --default-host x86_64-pc-windows-gnu"
 ```
 
-Then it works for a while by itself: it builds the engine part, makes a small bot, and opens the table. From then on the same line opens the table at once. A
-double-click on `play_windows.cmd` does the same.
+Then it works by itself for 15 to 30 minutes, longer on an old PC: it builds the engine part, makes a small bot, and opens the table. From then on the
+same line opens the table at once. A double-click on `play_windows.cmd` does the same.
+
+| Step | How long | On the disk afterwards |
+| --- | --- | --- |
+| Python and Rust | 1 to 2 minutes with a fast connection | 0.9 GB for Rust, a little more for Python |
+| The table's own Python packages | under a minute | 0.3 GB |
+| The engine part | 1.5 to 2 minutes | almost nothing |
+| The small bot | 10 to 15 minutes, and 1 to 1.5 to build the program that makes it | 0.5 GB |
+
+Measured on two rented Windows machines with 4 processor threads, not on a PC at home. Have about 3 GB of free disk before the first time. About 2 GB of it stay
+in use, PokerScribe itself included.
 
 | Want | Type |
 | --- | --- |
@@ -173,27 +183,18 @@ disk piece by piece, never loaded whole, so its size matters for the disk and no
 ### Our full-size bot, in the small form
 
 Our newest file has 16.5 GB. Its small form should have about 1.3 GB, with not one answer changed (`docs/research/runs/small_own_file/RESULTS.md`). **It
-isn't made yet:** a rented machine makes it and puts it into the project's storage. The table plays either form. Then:
+isn't made yet:** the second rented job makes it and puts it into the project's storage. The table plays either form. Then:
 
 **1. The engine part again**, if it was built before 25 December 2026: the old one doesn't know the small form. It takes a few minutes.
 
 - Mac: `./tools/play/setup_engine.sh --again`
 - Windows: `.\play_windows.cmd -Again`
 
-**2. Download the folder** with the file and its card groups (0.14 GB). Whoever makes the file says what stands for `BUCKET/FOLDER`. On a Mac:
+**2. The folder `big-tree`,** with the file and its card groups (0.14 GB).
 
-```
-mkdir -p ~/bots && gcloud storage cp -r "gs://BUCKET/FOLDER/big-tree" ~/bots/
-```
-
-On Windows. `gcloud` comes with `winget install -e --id Google.CloudSDK`, and `gcloud.cmd auth login` signs in once:
-
-```
-New-Item -ItemType Directory -Force "$HOME\bots"
-gcloud.cmd storage cp -r "gs://BUCKET/FOLDER/big-tree" "$HOME\bots"
-```
-
-Or copy the folder from another computer with a USB stick, with `tables` in it.
+- **On the Mac that started the job:** the two lines of `docs/research/runs/exam/after2/LAUNCH.md`, step 10. They make `bots/big-tree` in your user folder.
+- **On a PC, or any other computer:** copy that whole folder over with a USB stick, into a folder `bots` in your user folder there. In Windows' Explorer the address `%USERPROFILE%` opens
+  your user folder.
 
 **3. Play.** The table remembers the file, so this is needed once. After that the usual line is enough:
 
