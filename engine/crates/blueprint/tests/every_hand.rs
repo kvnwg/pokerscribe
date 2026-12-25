@@ -610,7 +610,7 @@ fn the_trainer_runs_it_on_built_tables() {
 }
 
 /// A disk with no room for a second checkpoint: a save that is due is put off while training goes on,
-/// the last one waits for room, and the run is the one with room. What a killed save left behind goes.
+/// the last one waits for its room, and the run is the one with room. What a killed save left behind goes.
 #[test]
 #[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
 fn a_save_waits_for_room_on_the_disk() {
@@ -644,9 +644,12 @@ fn a_save_waits_for_room_on_the_disk() {
                     assert!(p.iterations > full_since.get(), "training goes on");
                 }
                 if p.iterations == 3_000 {
-                    std::thread::spawn(|| {
+                    // The last save waits for its own room, and for no more than that.
+                    let save = std::fs::metadata(&path).unwrap().len();
+                    FREE.store(save, SeqCst);
+                    std::thread::spawn(move || {
                         std::thread::sleep(Duration::from_millis(1_500));
-                        FREE.store(u64::MAX, SeqCst);
+                        FREE.store(save + save / 100, SeqCst);
                     });
                 }
                 Ok(())
@@ -657,7 +660,7 @@ fn a_save_waits_for_room_on_the_disk() {
                 if full_since.get() == 0 {
                     full_since.set(s.to);
                     std::fs::write(&half, b"half a save").unwrap();
-                    FREE.store(std::fs::metadata(&path).unwrap().len(), SeqCst);
+                    FREE.store(std::fs::metadata(&path).unwrap().len() * 5 / 4, SeqCst);       // room for a save, but not for a strategy file too
                 }
                 Ok(())
             },
@@ -671,6 +674,17 @@ fn a_save_waits_for_room_on_the_disk() {
     assert!(run.sessions().last().unwrap().seconds < (saved[1].1 - saved[0].1).as_secs_f64() - 1.0, "the wait isn't training time");
     let bytes = |name: &str| std::fs::read(TableRun::checkpoint_path(&base.path(name))).unwrap();
     assert!(bytes("a") == bytes("b"));
+
+    // Anything else that is written waits in the same way, and not for more than it needs.
+    FREE.store(1_000, SeqCst);
+    run.wait_for_room("a file", 1_000).unwrap();
+    let start = Instant::now();
+    std::thread::spawn(|| {
+        std::thread::sleep(Duration::from_millis(1_500));
+        FREE.store(1_001, SeqCst);
+    });
+    run.wait_for_room("a file", 1_001).unwrap();
+    assert!(start.elapsed() > Duration::from_millis(1_400));
 }
 
 /// The cloud trainer's contract and the commands on its files, on built tables: a run stopped

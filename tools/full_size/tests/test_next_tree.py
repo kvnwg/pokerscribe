@@ -69,7 +69,7 @@ def test_the_training_is_big_trees_but_for_the_tree_the_length_and_the_seed(f):
     assert new["spec"].pop("menu") == "spec:" + {"wide": MC.WIDE, "two": MC.BETWEEN}[f["form"]] and before["spec"].pop("menu") == "six-mwi"
     assert before["spec"].pop("limp") == "merged" and "limp" not in new["spec"] and MC.WIDE.endswith(" limp=merged") and MC.BETWEEN.endswith(" limp=merged")
     assert (new["spec"]["training"].pop("seed"), before["spec"]["training"].pop("seed")) == (1318276, 1317451)
-    assert (new.pop("every_minutes"), before.pop("every_minutes")) == (45.0, 30.0)
+    assert (new.pop("every_minutes"), before.pop("every_minutes")) == (50.0, 30.0)
     linear, was = new["spec"]["training"].pop("linear"), before["spec"]["training"].pop("linear")
     assert new == before
     # The discounts take the same part of the training as big-tree's, about 31%, and end before the second file.
@@ -144,6 +144,22 @@ def test_an_attacker_with_other_bets_stops_nothing_but_the_page_asks(machine):
     assert r.returncode == 0 and machine.read("summary")["outcome"]["end"] == "trained", r.err
     text = prepare().STEPS.result(machine.dir)
     assert text.count("NO EXAM before the manager has seen this") == 1 and "the attacker with other bets wins clearly more from it than from big-tree, +" in text
+
+
+def test_both_attackers_take_r4s_play_before_the_flop_against_every_file(machine):
+    """Else the engine takes the attacked file's own, and the two wouldn't be one attacker."""
+    assert machine.run(FAKE_TIES=W.TIES).returncode == 0
+    d = machine.dir
+    said = [json.load(open(os.path.join(d, x)))["command"] for x in os.listdir(d) if ("attack-" in x or "-last-" in x) and x.endswith(".done.json")]
+    assert len(said) == 12 and {x[x.index("--play") + 1].split("?")[0] for x in said} == {"blueprint:strategy-4096000000.bps"}
+
+
+def test_an_attacker_with_other_bets_that_fails_doesnt_take_the_run_with_it(machine):
+    r = machine.run(FAKE_TIES=W.TIES, FAKE_FAIL="lbr6:1318295:0=9")
+    s = machine.read("summary")
+    assert r.returncode == 0 and s["complete"] and s["outcome"]["end"] == "trained" and "attack_last" not in s["curve"][-1], r.err
+    text = prepare().STEPS.result(machine.dir)
+    assert "DONE. For the exam: next-tree-1438500000.bps" in text and "NO EXAM before the manager has seen this: the attacker with other bets didn't get through" in text
 
 
 def test_a_file_that_plays_two_files_part_may_misread_big_tree(machine, tmp_path, monkeypatch):
@@ -239,7 +255,7 @@ def test_the_disk_and_the_memory_hold_it():
     assert s.disk_needed_gb() <= s.DISK_SIZE_GB == 500 and s.CHECKPOINTS_ON_DISK == 2       # the trainer waits for room (engine, `has_room`)
     assert s.CHECKPOINT_GB * 1000 / s.DISK_THROUGHPUT_MBPS < 0.6 * s.PREEMPTION_NOTICE_SECONDS      # a save fits into Google's notice
     c = MC.plan(FORM)
-    # A process takes its memory and a quarter to spare (tools/hands_file/pool.py), and all of a file's matches have to fit.
+    # A process takes its memory and a quarter to spare (tools/s1b_r0s/job.py), and all of a file's matches have to fit.
     assert 1.25 * c["memory"]["shard_gb"]["arena"] * c["slots"] / c["match_threads"] + c["memory"]["reserve_gb"] < 256
 
 
@@ -247,12 +263,13 @@ def test_the_disk_and_the_memory_hold_it():
 def test_the_time_and_the_price(length):
     """All training ends early enough for the last file, its matches and the uploads, and the speed that the lab expects trains every round."""
     s, x = example(), MC.LENGTH[length]
-    hour = 1.79 + s.SPOT_IP_PRICE_PER_HOUR + s.disk_price_per_hour         # the dearest machine that LAUNCH.md, step 4, lets through
-    assert s.SPOT_PRICE_PER_HOUR < 1.79 and x["cap"] <= s.BUDGET_USD
-    cap, after = 60 * x["cap"] / hour, 2.5 + 4.5 + 2.5 + 3         # minutes. After the last training: its file, matches, fcpa6 and the other attacker
+    hour = 1.74 + s.SPOT_IP_PRICE_PER_HOUR + s.disk_price_per_hour         # the dearest machine that LAUNCH.md, step 4, lets through
+    assert s.SPOT_PRICE_PER_HOUR < 1.74 and x["cap"] <= s.BUDGET_USD
+    # Minutes. After a training that the time cut off: its save, one more start with the file and a save, the matches, fcpa6 and the other attacker.
+    cap, after = 60 * x["cap"] / hour, 1.5 + 9 + 4.5 + 2.5 + 2.5
     assert x["end_by"] + after < cap - s.BUDGET_MARGIN_MINUTES and x["end_by"] + 160e9 / 75e6 / 60 < cap
     # Before the last training is over: the build and the files, four starts of the trainer, two files, two files' matches, three files' attacks.
     for_training = 60 * (x["end_by"] - 19 - 27 - 9 - 7.5)
-    assert x["at"][-1] < 0.78 * 198613 * for_training                       # `wide` made 0.78 of today's rounds here (README.md, part 1)
+    assert x["at"][-1] < 0.77 * 198613 * for_training                       # `wide` made 0.77 of today's rounds here (README.md, part 1)
     assert K.ENOUGH < x["slowest"] * for_training / x["at"][-1] < 0.67      # the slowest run that no stop ends still has a file that `result` lets through
     assert x["slowest_start"] / x["slowest"] == pytest.approx(227144 / 198613, rel=0.02)

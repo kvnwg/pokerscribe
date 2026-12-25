@@ -69,7 +69,7 @@
      "hands_per_deal": 128
     }
    },
-   "every_minutes": 45.0,
+   "every_minutes": 50.0,
    "report_minutes": 2.0,
    "huge_pages": true,
    "streamed_export": true,

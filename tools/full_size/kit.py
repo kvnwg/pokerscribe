@@ -189,6 +189,8 @@ class Steps:
             out.append(f"it loses more than {ASK + more:g} to big-tree in one seating, the limit for a finished file")
         if x["attack"]["more"]["bb100"] > ATTACK + more:
             out.append(f"fcpa6 wins over {ATTACK + more:g} more from it than from big-tree, the limit for a finished file")
+        if "attack_last_failed" in x:
+            out.append(f"the attacker with other bets didn't get through: {x['attack_last_failed']}")
         wide = x.get("attack_last")
         if wide and J.clearly_over(wide["more"], 0):
             out.append(f"the attacker with other bets wins clearly more from it than from big-tree, {figure(wide['more'])}")

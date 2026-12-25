@@ -756,8 +756,9 @@ impl<S: RunSpec> Trainer<S> {
     /// seconds leave out the snapshots.
     ///
     /// A save is written beside the one before it, and an upload may still hold an older one. If
-    /// the disk has no room for it, a save that is due is put off and training goes on; the last
-    /// one, and the one after a SIGTERM, waits. So a large run needs room for two and not for four.
+    /// the disk has no room for it and for a strategy file, a save that is due is put off and
+    /// training goes on; the last one, and the one after a SIGTERM, waits. So a large run needs
+    /// room for two and not for four.
     ///
     /// Reports, snapshots and saves change nothing about the training: on one thread the run
     /// is [`Trainer::train`]'s, bit for bit.
@@ -811,7 +812,9 @@ impl<S: RunSpec> Trainer<S> {
                     None => {}
                 }
                 if left(start, watch.save_every).is_zero() {
-                    if self.has_room(saves.path()) {
+                    let needs = self.save_needs(saves.path());
+                    // A quarter more: a strategy file may come before the next save.
+                    if self.has_room(needs + needs / 4) {
                         break None;
                     }
                     if !put_off {
@@ -821,15 +824,7 @@ impl<S: RunSpec> Trainer<S> {
                 }
             };
             let waiting = Instant::now();
-            if !self.has_room(saves.path()) {
-                eprintln!("the save waits for room on the disk");
-            }
-            while !self.has_room(saves.path()) {
-                if left(waiting, WAIT_FOR_ROOM).is_zero() {
-                    return Err(io::Error::other(format!("no room for {} on its disk for an hour", saves.path().display())));
-                }
-                std::thread::sleep(Duration::from_secs(1));
-            }
+            self.wait_for_room("the save", self.save_needs(saves.path()))?;
             aside += waiting.elapsed();
             let saving = Instant::now();
             self.solver.save(saves.path())?;
@@ -850,12 +845,30 @@ impl<S: RunSpec> Trainer<S> {
         }
     }
 
-    /// Whether the next checkpoint fits on the disk beside the one that is there, which is as long.
-    /// What a save that was cut off has left behind goes first.
-    fn has_room(&self, path: &Path) -> bool {
-        let Ok(now) = fs::metadata(path) else { return true };
+    /// The bytes that must be free for the next checkpoint: a little more than the one that is there, beside which it is written. What a save
+    /// that was cut off has left behind goes first.
+    fn save_needs(&self, path: &Path) -> u64 {
         let _ = fs::remove_file(cfr::unfinished(path));
-        (self.free)(&self.dir).is_none_or(|free| free >= now.len() + now.len() / 100)
+        fs::metadata(path).map_or(0, |now| now.len() + now.len() / 100)
+    }
+
+    fn has_room(&self, bytes: u64) -> bool {
+        (self.free)(&self.dir).is_none_or(|free| free >= bytes)
+    }
+
+    /// Waits up to an hour for `bytes` to be free: an upload that ends gives an older checkpoint's room back.
+    pub fn wait_for_room(&self, what: &str, bytes: u64) -> io::Result<()> {
+        let waiting = Instant::now();
+        while !self.has_room(bytes) {
+            if waiting.elapsed() > WAIT_FOR_ROOM {
+                return Err(io::Error::other(format!("{what} needs {bytes} bytes on the disk of {}, and there was no room for an hour", self.dir.display())));
+            }
+            if waiting.elapsed() < Duration::from_secs(1) {
+                eprintln!("{what} waits for room on the disk");
+            }
+            std::thread::sleep(Duration::from_secs(1));
+        }
+        Ok(())
     }
 
     /// The report after the one at `before` (when, iterations and nodes).

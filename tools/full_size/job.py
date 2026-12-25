@@ -18,7 +18,7 @@ tools/full_size/weak_seats.py, ``docs/research/runs/trainer_hands/weak_seats_ful
   file may lose alone among five plain ones, and how much one plain one may win among five of it.
 - Then an attacker (``attack``: fcpa6, who knows the file and asks at every decision what pays best) plays against the file and against the plain
   one, on the same deals. ``attack.stop`` names how much more it may win from the new one. ``attack.last``, if it is there, is a second attacker, who
-  plays only against the last file and the plain one, and stops nothing.
+  plays only against the last file and the plain one, and stops nothing, not even if it fails.
 - The run ends as ``stopped early`` if one of these is clearly over its limit (2.5 standard errors).
 - A process of a match or an attack runs on ``match_threads`` threads, with the same result: two files of this size take 2 GB a process beside the
   mapped ones, and 64 processes don't fit.
@@ -135,6 +135,8 @@ class Job(G.Job):
         task.cores = n
         if self.kinds[name] == "lbr6":
             task.cmd.insert(1, "lbr6")
+            if self.where[name][2]["settings"] == "off6":       # as fcpa6 has it: else the engine takes the attacked file's own play before the flop
+                task.cmd += ["--play", R.lbr6_agent(self.cfg, self.cfg["play"])]
         return task
 
     def until(self, n: int, speed: float) -> int:
@@ -173,7 +175,11 @@ class Job(G.Job):
             x["plain"] = {k: {f: figs[x["label"] + s][f] for f in ("bb100", "se")} for k, s in SEATS.items()}
             x["attack"] = attacked[x["label"]]
         if "last" in a and files[-1]["label"] == LABELS[-1]:
-            rec[-1]["attack_last"] = self.attacked(files[-1:], a["last"], "last")[LABELS[-1]]
+            write_json(self.dir, CURVE, rec)
+            try:
+                rec[-1]["attack_last"] = self.attacked(files[-1:], a["last"], "last")[LABELS[-1]]
+            except (Refused, R.ReadError) as e:         # it only reports, so it can't take the paid run's result with it
+                rec[-1]["attack_last_failed"] = str(e)
         write_json(self.dir, CURVE, rec)
         self.summarize()
         return rec

@@ -1231,6 +1231,8 @@ fn stage<S: RunSpec + 'static>(
         .filter(|&s| s < at)
         .find(|&s| dir.join(stage_file(prefix, s)).exists());
     let earlier = before.map(|b| dir.join(stage_file(prefix, b)));
+    // Two bytes a slot and the header.
+    run.wait_for_room(&name, 2 * run.solver.memory().slots as u64 + (1 << 20)).map_err(|e| e.to_string())?;
     let started = Instant::now();
     let (export, export_seconds, measured) = if streamed {
         // Under a temporary name first: a stage file on the disk is taken as whole, and a stop

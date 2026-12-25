@@ -12375,12 +12375,12 @@ very players. bb/100 more than the plain file, sessions of 300 hands, two lab fi
 
 ## The next tree at full size: the kit (25 Dec 2026, $0)
 
-**`runs/next_tree/full_size/README.md`.** `big-tree`'s training once more in a tree that knows more bet sizes (`wide`, or `between` as a second file beside `big-tree`; 11.4 billion places for a number instead of 8.25). **Waits for the lab's reading** (`runs/next_tree/`), nothing is launched. As long as `big-tree`'s training about $8.10 at the most, cap $9.50; 818 million rounds about $6, cap $7.50.
+**`runs/next_tree/full_size/README.md`.** `big-tree`'s training once more in a tree that knows more bet sizes (`wide`, or `between` as a second file beside `big-tree`; 11.4 billion places for a number instead of 8.25). **Waits for the lab's reading** (`runs/next_tree/`), nothing is launched. As long as `big-tree`'s training about $8.30 at the most, cap $9.50; 818 million rounds about $6.05, cap $7.50.
 
 - **It needs the machine with 256 GB:** 137 GB of numbers, about 152 GB in all (estimated).
 - **Saved states no longer have to fit on the disk four times.** The trainer looks for room and puts a save off while there is none (`CHECKPOINTS_ON_DISK` in tools/cloud). A second thread writes them, 1.5 times as fast, the same bytes.
-- **Speed:** `wide` makes about 0.78 of today's rounds a second, `between` about 0.75 to 0.85 (4 threads, 10 card groups, 100 seconds from nothing).
-- **A second attacker plays the last file:** off6, with bets that no tree of ours knows. It stops nothing.
+- **Speed:** `wide` makes about 0.77 of today's rounds a second, `between` about 0.89 (4 threads, 10 card groups, 100 seconds from nothing).
+- **A second attacker plays the last file:** off6, who also raises half the pot and two pots. It stops nothing.
 - **What the kits share is one module now** (`tools/full_size/kit.py`, `rehearsal.py`).
 
 ## Weak players at the practice table, at full size: the kit (25 Dec 2026, $0)

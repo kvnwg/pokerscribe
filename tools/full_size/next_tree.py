@@ -35,7 +35,7 @@ OTHER = 1318295                                 # the deals of the attacker with
 # training is over, and the cap in dollars. README.md, "Time and price".
 LENGTH = {
     "long": {"at": BIG_TREE, "linear": [11250000, 450000000], "slowest": 95000, "slowest_start": 108000, "end_by": 229, "cap": 9.50},
-    "short": {"at": [204250000, 408750000, 817750000], "linear": [6500000, 260000000], "slowest": 80000, "slowest_start": 91000, "end_by": 170, "cap": 7.50},
+    "short": {"at": [204250000, 408750000, 817750000], "linear": [6500000, 260000000], "slowest": 80000, "slowest_start": 91000, "end_by": 168, "cap": 7.50},
 }
 # bb/100 behind the finished big-tree in either seating, and how much more fcpa6 may win than from it, by the file's rounds.
 BEHIND = {204250000: 3.0, 408750000: 1.5, 817750000: 0.75}
@@ -89,7 +89,7 @@ def plan(f: Optional[dict] = None) -> dict:
                   "last": {"settings": "off6", "deals": 300000, "shard_deals": 9375, "seed": OTHER}},
                  length["slowest"], length["slowest_start"], length["end_by"], {"reserve_gb": 48, "shard_gb": {"arena": 3.2, "lbr6": 3.2}})
     t = cfg["training"]["trainer"]
-    t["every_minutes"] = 45.0       # a checkpoint of 137 GB takes half an hour to go up
+    t["every_minutes"] = 50.0       # a checkpoint of 137 GB takes half an hour to go up, and a stretch between two files about 45 minutes
     t["spec"].pop("limp")           # the menu says it itself
     t["spec"]["menu"] = "spec:" + tree[1]
     t["spec"]["training"]["linear"] = list(length["linear"])
