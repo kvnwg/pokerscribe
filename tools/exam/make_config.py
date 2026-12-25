@@ -32,6 +32,7 @@ import sys
 from typing import List, Optional
 
 from tools.exam import job as J
+from tools.exam import people_first as P
 from tools.exam import read as R
 from tools.s1b_b.job import sha256_of, tree_digest
 
@@ -406,6 +407,7 @@ NEW = "new-council"
 # What a new council may say besides today's words: a fifth and sixth kind of model, who decides (``agree``) and what it leaves out (``bluffs``, ``folds``, ``calls``, ``weak``). They are
 # the words that the engine takes in an agent's name (``WEIGHED`` in ENGINE_WORDS). No clock, no frozen notes and no models fitted to a player: those can't be tested against
 # somebody who fakes weakness (exam/next/AFTER.md, "The review").
+PEOPLE_FIRST, WORD = "sealed people first", "word on them"
 NEW_COUNCIL_MORE = {"kinds": "GTDR[A-Z]{0,2}", "agree": "on|off", "bluffs": "on|off", "folds": "on|off", "calls": "on|off", "weak": r"0\.\d+"}
 ENGINE_WORDS = os.path.join(J.ROOT, "engine", "crates", "council", "src", "agent.rs")
 ENGINE_KINDS = os.path.join(J.ROOT, "engine", "crates", "council", "src", "models.rs")
@@ -437,7 +439,8 @@ def new_council_settings(x: Optional[dict] = None) -> dict:
     """The next council's page (``x``: a made-up one, for tests and the lab), all in words. ``council``: "yes" once it may sit. ``options``: its whole name behind the
     file's, frozen in the commit ``frozen in``. ``council's code``: the mark of the engine's code that was seen to play both councils' very hands. ``label``, ``strikes`` (what
     the two attackers win a hand from five open councils, and what an open hand costs), ``fakes weakness`` and ``how`` (the best trick over a session), ``own tests``: in
-    its makers' words, from before the exam. ``owner on memory``: the owner on that the attackers here meet it with empty notes. A blank is refused."""
+    its makers' words, from before the exam. ``owner on memory``: the owner on that the attackers here meet it with empty notes. ``sealed people first``: "yes" if this run plays the
+    folk's sealed people before the exam (``people_first.py``), with the manager's ``word on them``: who, when, and the commit the council was frozen in. A blank is refused."""
     real = x is None
     if x is None:
         with open(NEW_COUNCIL, encoding="utf-8") as f:
@@ -447,11 +450,13 @@ def new_council_settings(x: Optional[dict] = None) -> dict:
         if not ok:
             raise SystemExit(f"{NEW_COUNCIL}: {what}")
 
-    words = ("council", "options", "frozen in", "council's code", "label", "strikes", "fakes weakness", "how", "own tests", "owner on memory")
+    words = ("council", "options", "frozen in", "council's code", "label", "strikes", "fakes weakness", "how", "own tests", "owner on memory", PEOPLE_FIRST, WORD)
     need(set(x) == set(words) and all(isinstance(v, str) for v in x.values()), f"it has {', '.join(words)}, each in quotes")
     need(x["council"] == "yes", "council isn't yes: the next council hasn't passed its own tests, so there is nothing to launch")
-    blank = [k for k in words if not x[k].strip()]
+    need(x[PEOPLE_FIRST] in ("yes", OUT), f"{PEOPLE_FIRST} is yes or no")
+    blank = [k for k in words if not x[k].strip() and k != WORD]
     need(not blank, f"{', '.join(blank)} still empty. Whoever freezes the council fills them")
+    need(x[PEOPLE_FIRST] == OUT or x["frozen in"] in x[WORD], f"{WORD}: no sealed seed without the manager's word, who and when, and it names the frozen commit ({x['frozen in']})")
     pairs = [o.partition("=")[::2] for o in x["options"].split("&")]
     options, may = dict(pairs), {**COUNCIL_OPTIONS, **COUNCIL_MORE, **NEW_COUNCIL_MORE}
     wrong = [f"{k}={v}" for k, v in pairs if not re.fullmatch(may.get(k, "(?!)"), v)]
@@ -477,6 +482,14 @@ def todays_council() -> dict:
         return json.load(f)
 
 
+def with_people_first(cfg: dict, **how) -> dict:
+    """The same exam, with the folk's people before it (``people_first.py``). ``how``: the word on the sealed ones, or ``practice``."""
+    cfg[P.SECTION] = {"versions": {"today": cfg["best"], "chosen": NEW, "plain": BEST}, **how}
+    cfg["python"] = {**cfg["python"], **{p: sha256_of(os.path.join(J.ROOT, p)) for p in P.PYTHON_FILES}}
+    P.section(cfg)
+    return cfg
+
+
 def new_council_beside(on: str, x: dict) -> List[str]:
     """What the card of a new council on ``on`` says whatever the verdict (exam/fourth/PLAN.md, "What this exam can't see")."""
     return [
@@ -489,6 +502,7 @@ def new_council_beside(on: str, x: dict) -> List[str]:
         "**An attacker who plans ahead for the council played nowhere,** and names that change are only reported. What either could win is unknown.",
         "**No real people sat here.** And one of the council's kinds of model comes from the same maker as each weak kind here, which no real player does. A lead that lives from "
         f"that shows here and not at a real table. Its own tests say: {x['own tests']}",
+        *([] if x[PEOPLE_FIRST] == OUT else ["The folk's sealed people were played on the same machine before this exam's first hand, and it had to win there first. That page isn't part of this one."]),
         "The two councils took the same seat one after the other. They never sat at one table.",
         f"Over today's best its figures come straight from the sessions that both councils played. Over the fixed file they are read in two steps, on each test's own cards: what the council "
         f"adds to {on}, on its few sessions, and how that file alone does, on its many more. The first sessions are the same ones, and the errors count that."]
@@ -559,7 +573,11 @@ def two_councils(seed: int = NEW_COUNCIL_SEED, made_up: Optional[dict] = None, f
             f"Its figures are over {on} alone, not over our best bot, which has a council on top. Nothing on this card comes from a council."])
         cfg["rows"][top].update(group="council", sessions=sizes, through=new["name"], beside=beside_new_file(new["name"], new))
     cfg["keep"], cfg["last"] = ["council"], [["council", part] for part in ("strong", "weak", "turned")]
-    return cfg
+    if x is None or x[PEOPLE_FIRST] == OUT:
+        return cfg
+    if new:
+        raise SystemExit(f"{NEW_COUNCIL}: {PEOPLE_FIRST} asks about the next council only, and a no there would stop the new file's exam too. One of the two has to be off")
+    return with_people_first(cfg, **{"word": x[WORD], "frozen in": x["frozen in"]})
 
 
 def says_no(page: str) -> bool:

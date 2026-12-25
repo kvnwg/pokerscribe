@@ -22,7 +22,9 @@ J, MC, R = prepare.J, prepare.MC, prepare.R
 SEED = 1316654
 STAND_IN = {"council": "yes", "options": MC.todays_council()["options"].replace("pays=0.06", "pays=0.15") + "&agree=off&bluffs=off", "frozen in": "0000000", "council's code": "0" * 16,
             "label": "made up for the small run.", "strikes": "made up for the small run.", "fakes weakness": "+0.0 ± 0.0", "how": "made up for the small run",
-            "own tests": "made up for the small run.", "owner on memory": "made up for the small run."}
+            "own tests": "made up for the small run.", "owner on memory": "made up for the small run.", MC.PEOPLE_FIRST: "no", MC.WORD: ""}
+# The step before the exam, at a few of the folk's open tables. Its bar lets anything through, because the exam has to start here.
+PRACTICE = {"seed": 1317850, "tables": 12, "block": 4, "clear": -1000.0}
 # The outside bot's 28 GB don't fit into a free container's memory, so its tables are the slow ones here.
 SESSIONS = {MC.BEST: {"strong": 1500, "weak": 1800, "turned": 1500, "bot": 60}, MC.NEW: {"strong": 32, "weak": 48, "turned": 8, "bot": 8}}
 DEALS = {"fcpa6": 2000, "wide-t": 100}
@@ -45,15 +47,15 @@ def config(folder: str, engine: str = "", newer: str = "") -> dict:
     rows[on]["best"] = cfg["fixed"]
     if engine:
         cfg["engine"] = {"path": os.path.abspath(engine), "digest": MC.tree_digest(engine)["digest"]}
-    return {**cfg, "name": "councils-lab", "about": "The fourth exam, small.", "best": today, "rows": {**rows, **cfg["rows"]}, "pool": [on, "stranger", "bot"],
-            "strangers": ["stranger", "bot"], "attack": DEALS, "b0": {"sessions": 40}, **{k: real[k] for k in ("old_tables", "fetched", "same cards", "keep", "last", J.BEST_FILE) if k in real}}
+    cfg = {**cfg, "name": "councils-lab", "about": "The fourth exam, small.", "best": today, "rows": {**rows, **cfg["rows"]}, "pool": [on, "stranger", "bot"],
+           "strangers": ["stranger", "bot"], "attack": DEALS, "b0": {"sessions": 40}, **{k: real[k] for k in ("old_tables", "fetched", "same cards", "keep", "last", J.BEST_FILE) if k in real}}
+    return MC.with_people_first(cfg, practice=PRACTICE)
 
 
 def page(path: str, folder: str) -> str:
     with open(path, encoding="utf-8") as f:
         cfg = json.load(f)
-    got = R.load(folder)
-    return R.page(R.reading(cfg, got)) + "\n# The answer, by the plan's own rule\n\n" + "\n\n".join(prepare.outcome(cfg, got)) + "\n"
+    return prepare.whole_page(cfg, R.load(folder))
 
 
 if __name__ == "__main__":

@@ -15,7 +15,9 @@ FOLDER = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "fourth")
 TODAY, NEW = "big-tree-council", MC.NEW
 STAND_IN = MC.todays_council()["options"].replace("pays=0.06", "pays=0.15") + "&agree=off&bluffs=off"
 WORDS = {"council": "yes", "options": STAND_IN, "frozen in": "abcdef0", "council's code": "0" * 16, "label": "Never adds a bluff.", "strikes": "fcpa6 wins +0.36 a hand.",
-         "fakes weakness": "+1.0 ± 0.5", "how": "it limped for five hands", "own tests": "the sealed people +9.0 ± 2.0.", "owner on memory": "yes, 25 December"}
+         "fakes weakness": "+1.0 ± 0.5", "how": "it limped for five hands", "own tests": "the sealed people +9.0 ± 2.0.", "owner on memory": "yes, 25 December",
+         "sealed people first": "no", "word on them": ""}
+YES = {"sealed people first": "yes", "word on them": "the manager, 25 December, 15:00 UTC: the version frozen in abcdef0"}
 
 
 def load(name):
@@ -85,13 +87,15 @@ def test_b0_sits_where_the_new_council_does(kit):
 
 
 @pytest.mark.parametrize("change, words", [
-    ({"council": "no"}, "council isn't yes"), *(({k: " "}, f"{k} still empty") for k in WORDS if k != "council"), ({"more": "x"}, "it has council, options"),
+    ({"council": "no"}, "council isn't yes"), *(({k: " "}, f"{k} still empty") for k in WORDS if k not in ("council", "sealed people first", "word on them")), ({"more": "x"}, "it has council, options"),
     ({"options": STAND_IN + "&limit=50"}, "limit=50 isn't allowed here"), ({"options": STAND_IN + "&bluffs=off"}, "one named twice"),
     ({"options": STAND_IN.replace("gate=on", "gate=off")}, "gate=off isn't allowed"), ({"options": STAND_IN.replace("&pays=0.15", "")}, "pays not named"),
     ({"options": STAND_IN.replace("&notes=on", "")}, "notes not named"), ({"options": MC.todays_council()["options"]}, "that is today's council itself"),
     ({"options": "&".join(reversed(MC.todays_council()["options"].split("&"))) + "&agree=on"}, "that is today's council itself"),
     ({"frozen in": "today"}, "frozen in is the commit"), ({"council's code": "xyz"}, "prepare.py code prints"), ({"fakes weakness": "small"}, "fakes weakness is a figure"),
-    ({"fakes weakness": "+3.2 ± 1.0"}, "its upper bound is 5.2, and it has to be under 5")])
+    ({"fakes weakness": "+3.2 ± 1.0"}, "its upper bound is 5.2, and it has to be under 5"),
+    ({"sealed people first": "maybe"}, "is yes or no"), ({"sealed people first": "yes"}, "no sealed seed without the manager's word"),
+    ({**YES, "frozen in": "1234567"}, "it names the frozen commit (1234567)")])
 def test_no_config_while_something_is_missing_or_wrong(change, words):
     with pytest.raises(SystemExit) as e:
         MC.new_council_settings({**WORDS, **change})
@@ -407,6 +411,44 @@ def test_the_settings_and_the_files(kit, tmp_path, monkeypatch):
     assert kit.sources(str(tmp_path)) == "SOURCES DIFFER: stop"
 
 
+def test_the_sealed_people_first(kit, tmp_path, monkeypatch):
+    """Off, the config and the settings are the exam's own. On, the exam in the config is the same one, and the machine starts the small step before it."""
+    plain = kit.config()
+    assert MC.P.SECTION not in plain and "tools/exam/people_first.py" not in plain["python"]
+    write(kit, **YES)
+    cfg = kit.config()
+    J.check_config(cfg)
+    x = cfg.pop(MC.P.SECTION)
+    assert x == {"versions": {"today": TODAY, "chosen": NEW, "plain": "big-tree"}, "word": YES["word on them"], "frozen in": "abcdef0"}
+    more = {k: v for k, v in cfg["python"].items() if k not in plain["python"]}
+    assert set(more) == {"tools/exam/people_first.py", "tools/council/sealed.py"} and all(os.path.isfile(os.path.join(J.ROOT, p)) and J.SHA.match(s) for p, s in more.items())
+    said = cfg["rows"][NEW]["beside"].pop(6)
+    assert "sealed people were played on the same machine before" in said and {**cfg, "python": plain["python"]} == plain
+    assert kit.settings(str(tmp_path)) == "ready"
+    env = tmp_path / kit.SETTINGS
+    assert env.read_text().count("TRAINER_PYTHON_MODULE=tools.exam.people_first\n") == 1 and "tools.exam.job" not in env.read_text()
+    monkeypatch.setattr(kit.subprocess, "run", lambda cmd, **_: kit.subprocess.CompletedProcess(cmd, 0, "abc1234\n" if cmd[1] == "log" else "\n", ""))
+    assert kit.sources(str(tmp_path)).endswith("THE SEALED PEOPLE ARE OPENED FIRST, once and for good, by this word: " + YES["word on them"])
+    # The exam's job alone would start without the people, so such a pair of files is stopped before it costs anything.
+    env.write_text(env.read_text().replace("tools.exam.people_first", "tools.exam.job"))
+    assert "starts another program than this config asks for: stop" in kit.sources(str(tmp_path))
+    # A no there would stop a new file's exam too.
+    with pytest.raises(SystemExit, match="One of the two has to be off"):
+        MC.two_councils(made_up={**WORDS, **YES}, file=FILE)
+
+
+def test_the_answer_when_the_sealed_people_come_first(kit):
+    cfg, got = exam({"weak": 4.0})
+    cfg[MC.P.SECTION] = {}
+    said = kit.whole_page(cfg, {})
+    assert "The sealed people aren't read yet" in said and f"stays {cfg['best']}" in said and "# The exam: " not in said
+    no = {MC.P.ANSWER: {"passes": False, "page": "**It does not pass:** x"}}
+    said = kit.whole_page(cfg, no)
+    assert said.startswith("# The sealed people, before the exam") and MC.P.NO in said and "refused" in said and "still unused" in said and "adopted" not in said
+    said = kit.whole_page(cfg, {**got, MC.P.ANSWER: {"passes": True, "page": "**It passes:** x"}})
+    assert said.startswith("# The sealed people, before the exam") and ADOPTED in said and "# The exam: " in said
+
+
 def test_the_cloud_settings_are_whole(kit):
     from tools.cloud import settings as cloud
     s = cloud.load(os.path.join(FOLDER, kit.EXAMPLE), environ={}, require_file=True)
@@ -425,6 +467,7 @@ def test_the_small_whole_run_has_the_exams_shape(tmp_path, monkeypatch):
     dry = load("dry_run")
     cfg, real = dry.config(str(tmp_path)), MC.two_councils(made_up=WORDS)
     J.check_config(cfg)
+    assert cfg[MC.P.SECTION]["practice"]["seed"] == 1317850 and MC.P.section(cfg)       # the step before the exam, at open tables
     assert (cfg["best"], cfg["fixed"]) == (TODAY, "one") and set(cfg["seeds"]["test"]) == {1316654, 1316655} and set(cfg["rows"]) == set(real["rows"])
     arms = [{n: [a.replace("r-plus", "one") for a in g["arms"]] for n, g in J.groups(c).items() if n != "thinker"} for c in (cfg, real)]
     assert arms[0] == arms[1] and {n: J.attacked(cfg).get(n) for n in J.attacked(real)} == dict.fromkeys(J.attacked(real), "one")

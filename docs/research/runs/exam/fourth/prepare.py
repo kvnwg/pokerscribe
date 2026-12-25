@@ -26,7 +26,9 @@ third = importlib.util.module_from_spec(_spec)      # type: ignore[arg-type]
 _spec.loader.exec_module(third)                     # type: ignore[union-attr]
 
 J, MC, R = third.J, third.MC, third.R
+P = MC.P        # the sealed people first (tools/exam/people_first.py)
 CONF, OLD, ACCOUNT, SECOND_RUN = third.CONF, third.OLD, third.ACCOUNT, third.SECOND_RUN
+MODULE = "TRAINER_PYTHON_MODULE="
 EXAMPLE, SETTINGS, CONFIG = "cloud-exam-fourth.env.example", "cloud-exam-fourth.env", "exam-fourth.json"
 code, won = third.code, third.won
 
@@ -57,10 +59,16 @@ def settings(conf: str = CONF) -> str:
     file = MC.new_file_settings()
     more = f",{SECOND_RUN}:{made['files']['second']['file']},{ours['run']}:{ours['file']}" + (f",{file['run']}:{file['file']}" if file else "") + "\n"
     lines = [line.rstrip() + more if line.startswith("REUSE_ARTIFACTS=") else line for line in lines]
+    lines = [MODULE + module(made) + "\n" if line.startswith(MODULE) else line for line in lines]
     for path, text in ((cfg, json.dumps(made, indent=1) + "\n"), (new, "".join(lines))):
         with open(path, "x", encoding="utf-8") as f:
             f.write(text)
     return "ready"
+
+
+def module(cfg: dict) -> str:
+    """The program that the machine starts: the exam's job, or the small step before it, which starts that one itself."""
+    return "tools.exam.people_first" if P.SECTION in cfg else "tools.exam.job"
 
 
 def sources(conf: str = CONF) -> str:
@@ -81,6 +89,12 @@ def sources(conf: str = CONF) -> str:
         if x["council's code"] != (now := code()):
             return f"THE COUNCIL'S CODE IS ANOTHER ONE ({now}) than the one that was seen to play both councils' hands ({x["council's code"]}): stop"
         said += f" The next council, frozen in {x['frozen in']}, sits against today's: {x['options']}"
+    with open(os.path.join(conf, SETTINGS), encoding="utf-8") as f:
+        starts = [line.strip() for line in f if line.startswith(MODULE)]
+    if starts != [MODULE + module(got)]:
+        return f"{SETTINGS} starts another program than this config asks for: stop"
+    if P.SECTION in got:
+        said += f" THE SEALED PEOPLE ARE OPENED FIRST, once and for good, by this word: {got[P.SECTION]['word']}"
     new = MC.new_file_settings()
     return said + (f" The new file {new['name']} ({new['file']}) sits too, alone and with today's council." if new else "")
 
@@ -93,8 +107,20 @@ def files(conf: str = CONF) -> str:
 
 # --- the answer, by the plan's rule -----------------------------------------------------------------------
 
+def stopped_before(cfg: dict, got: Dict[str, dict]) -> Optional[str]:
+    """Why there is no exam (yet), if the sealed people come first (PLAN.md, "The sealed people first")."""
+    if P.SECTION not in cfg:
+        return None
+    answer = got.get(P.ANSWER)
+    if answer is None:
+        return "The sealed people aren't read yet, so the exam hasn't started. Our best bot stays " + cfg["best"] + "."
+    return None if answer["passes"] else f"**{P.NO}** The next council is refused, and our best bot stays {cfg['best']}. The sealed people are used up. The three judging seeds are still unused."
+
+
 def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:
     """PLAN.md, "What the answer means". Whatever isn't "adopt" once everything planned was played is a no (its point M1)."""
+    if (why := stopped_before(cfg, got)) is not None:
+        return [why]
     read = R.reading(cfg, got)
     if read["faults"]:
         return ["No answer: the exam itself can't be trusted (" + "; ".join(read["faults"]) + ")."]
@@ -186,11 +212,17 @@ def councils(cfg: dict, got: Dict[str, dict]) -> List[str]:
     return ["\n".join(out)]
 
 
+def whole_page(cfg: dict, got: Dict[str, dict]) -> str:
+    """The sealed people if they came first, then the scorecards, then the answer. No scorecard if there was no exam."""
+    people = [f"# The sealed people, before the exam\n\n{got[P.ANSWER]['page']}\n"] if P.ANSWER in got else []
+    cards = [R.page(R.reading(cfg, got))] if stopped_before(cfg, got) is None else []
+    return "\n".join([*people, *cards, "# The answer, by the plan's own rule\n\n" + "\n\n".join(outcome(cfg, got)) + "\n"])
+
+
 def result(folder: str, conf: str = CONF) -> str:
     with open(os.path.join(conf, CONFIG), encoding="utf-8") as f:
         cfg = json.load(f)
-    got = R.load(os.path.expanduser(folder))
-    return R.page(R.reading(cfg, got)) + "\n# The answer, by the plan's own rule\n\n" + "\n\n".join(outcome(cfg, got)) + "\n"
+    return whole_page(cfg, R.load(os.path.expanduser(folder)))
 
 
 if __name__ == "__main__":
