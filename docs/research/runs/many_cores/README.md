@@ -1,7 +1,7 @@
 # The trainer on many cores ($0, 25 December 2026)
 
 **The full-size training ran at a quarter of its planned speed on 64 cores and stopped itself. The trainer has a new way for its threads to share the busiest rows. On 4 cores it cuts the waits to a
-fifteenth, loses no update, changes nothing on one thread and costs 4% of the speed. Whether it is fast on 64 cores is not known: 4 cores can't show it.** The speed test on the real machine is ready (`PLAN.md`, `LAUNCH.md`, cap $1.50).
+fifteenth, loses no update, changes nothing on one thread and costs 4% of the speed. Its threads play from slightly old numbers: that costs strength in very short runs and at most 0.02 bb/100 (estimated) in the full-size one. Whether it is fast on 64 cores is not known: 4 cores can't show it.** The speed test on the real machine is ready (`PLAN.md`, `LAUNCH.md`, cap $1.50).
 
 ## What happened
 
@@ -48,13 +48,22 @@ memory. The machine is shared: the same leg varies by up to a third on one threa
 
 ## The same strength
 
-Running (`strength.sh`): two trainings each way of the same length, against a stranger and against each other. The new way merges every 1,024 rounds there, so on 4 threads its numbers are as old as on 64 threads that merge every 64.
+`strength.sh`: two trainings each way of 5 million rounds, on 4 threads, today's tree with 20 card groups. The new way merges every 1,024 rounds there, so its numbers are as old as on 64 threads that merge every 64. **But the run is 220 times shorter than the
+full-size one, so an old number costs far more in it (the next part).** It is a hard test, not a copy of the real run.
+
+| Over the same stranger, bb/100 | First training | Second | Mean |
+| --- | --- | --- | --- |
+| Today's way | +0.92 ± 0.18 | +1.01 ± 0.18 | +0.96 ± 0.13 |
+| The new way | +0.92 ± 0.18 | +0.65 ± 0.18 | +0.78 ± 0.13 |
+| New minus today | | | **-0.18 ± 0.18: no loss seen**, and one of 0.5 would have been |
+
+Still running: the four matches of the two ways against each other, which see smaller differences.
 
 ## What a lag costs
 
 A thread plays from copies that lack the others' last rounds. **What that costs hangs on one number: how many times the busiest rows' strategies can change in a run, which is rounds / (threads x rounds between two merges).** Measured on a
 toy game, where the distance to perfect play can be computed (two-player Leduc, the full-size run's discounts and floor). The threads take turns there (`Mccfr::take_turns`), so the lag is exact and no busy machine can change it. The figure is how much
-further from perfect play a run ends than today's way, the average of several seeds:
+further from perfect play a run ends than today's way, the average of 4 to 8 seeds:
 
 | Changes in the run | 64 threads, 100,000 rounds | 400,000 | 1.6 million |
 | --- | --- | --- | --- |
@@ -68,8 +77,19 @@ further from perfect play a run ends than today's way, the average of several se
 - **The same number of changes costs the same**, whatever the length and the lag. Four times as many changes leave a bit more than a quarter of the cost: about 40 divided by the changes, a little more in the longest runs.
 - **4 threads cost about three quarters of what 64 cost** at the same number of changes. So the strength check above is a little kinder than the real machine.
 - **The full-size run makes 272,000 changes** (155,000 rounds a second for two hours, 64 threads, merging every 64 rounds). Drawn on from the table, that costs 0.00015 to 0.00025 on the toy game, a hundredth of what today's way lacks after the longest run here. This goes 87 times past the longest run
-  measured, and a toy game isn't poker.
+  measured.
 - **The first moments don't matter.** At most a sixteenth of the training so far may be missing. With a 256th instead, a run of 800,000 rounds ends in the same place (0.0310 and 0.0312; 0.0457 and 0.0455): the discounts wipe that phase out. So the sixteenth stays.
+
+**In poker too** (`lag.sh`, `lag.py`): 64 threads that take turns on 4 cores, so the lag is the real machine's, for 5 million rounds as above. Each file against the same stranger:
+
+| Merging every | Changes in the run | Over the stranger | Loses to today's way | The same loss in the full-size run |
+| --- | --- | --- | --- | --- |
+| 1,024 rounds | 76 | -0.42 ± 0.19 | **1.38 ± 0.23** | 0.0004 to 0.023 |
+| 256 | 305 | +0.33 ± 0.19 | **0.63 ± 0.23** | 0.0007 to 0.021 |
+| 64 | 1,221 | +0.77 ± 0.18 | 0.19 ± 0.23 | 0.0009 to 0.013 |
+
+So the loss is real in a short run and fades as the changes grow, here too. The last column (estimated) lets it fall from there as 1 / changes, as the toy game does, or only as 1 / their root, which is slower than anything measured on the toy game and about what the first two points here show.
+**Either way the full-size run loses at most about 0.02 bb/100**, ten times less than any test here can see. One training a lag; two trainings of one kind differ by up to 0.3.
 
 **Merging more often is cheap on 4 cores** (the full-size game, legs of 7 seconds, two each and noisy): every 64 rounds 8,300 rounds a second, every 16 7,850, every 8 8,300, every 4 7,400; the waits rise from 0.02 a round to 0.04, 0.06 and 0.09, today's way has
 0.30. On 64 cores each busy row would be merged 2,400 times a second at 64 rounds, 9,700 at 16, 19,400 at 8, and at an estimated 5 to 8 millionths of a second each it would be locked 2%, 6% and 12% of the time. **So 16 and probably 8 should fit, and the speed test times both**:
