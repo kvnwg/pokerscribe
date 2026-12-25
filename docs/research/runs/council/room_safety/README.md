@@ -169,7 +169,12 @@ strike and its plain file from `../../trainer_hands/council_tricks/` came out th
 
 `strike` (new, `engine/crates/council/examples`) plays the strikes of a session in one program, with the same rows as `search lbr6`. `step1.sh` plays step 1, `soft.sh` the search for a safe version, `read.py` reads both.
 
+**For the next version** (`../next_version/PLAN.md` on branch `claude/gifted-hypatia-gvgjrh`): `PEOPLE=1 bash build.sh FOLDER TARGET` makes the lab build with the fifth kind of model, single people (`kinds=GTDRP`, commit `c44cb043` with `with_people.diff`). Every version without P plays the same rows as before: seven versions at two kinds of table, both attackers' strikes at five, notes and
+accounts (practice seed). One thing is new there: a line of notes also holds what a player has been through, because the moods of single people come from it. Without that the strikes would have met councils that had forgotten it.
+
+**Can the account book more?** `ACCOUNT.md`: mostly no. One small change is sound and books about a quarter more.
+
 ## Seeds (`docs/research/seeds.json`, "council-room-safety", 1,317,941 to 1,317,980)
 
-Acting weak 1,317,941, who calls everything 1,317,947; the strikes' deals 1,317,942; the live fakers 1,317,943; among strong strangers 1,317,944 to 1,317,946; weak tables 1,317,951 to 1,317,954 with the players 1,316,697 (1,316,696 for practice) of the exam's tuning range;
+Acting weak 1,317,941, who calls everything 1,317,947; the strikes' deals 1,317,942; the live fakers 1,317,943; among strong strangers 1,317,944 to 1,317,946; what the account doesn't see 1,317,955 and 1,317,956; weak tables 1,317,951 to 1,317,954 with the players 1,316,697 (1,316,696 for practice) of the exam's tuning range;
 practice and speed, never counted, 1,317,980. The rest is held.
