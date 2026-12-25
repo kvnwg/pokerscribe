@@ -107,7 +107,7 @@ Measured with the finished code, the mean of six stretches of 25 seconds each, s
 
 ## At full size, one honest line
 
-Estimated, from the full-size plan (`../../big_tree/DETAILS.md`): 8.25 billion places at 12 bytes are 99 GB, and the second set adds 33, so **132 GB. That doesn't fit the planned machine** (134.8 GB for everything). The next one is c4a-standard-64 with 256 GB, about $1.71 an hour on Spot and $1.86 with a larger disk, instead of $1.56. The same 1.4 billion rounds would take about 2 hours of training instead of 1.7, and the whole run about **$8 instead of $6**. If ours is to learn in as many rounds as planned, it is twice the rounds, about 4 hours of training and about **$12**. That is over $10, so it would need an independent review. The speed on 64 cores with weak seats has never been measured, and the cloud trainer can't seat them yet.
+Estimated, from the full-size plan (`../../big_tree/DETAILS.md`): 8.25 billion places at 12 bytes are 99 GB, and the second set adds 33, so **132 GB. That doesn't fit the planned machine** (134.8 GB for everything). The next one is c4a-standard-64 with 256 GB, about $1.71 an hour on Spot and $1.86 with a larger disk, instead of $1.56. The same 1.4 billion rounds would take about 2 hours of training instead of 1.7, and the whole run about **$8 instead of $6**. If ours is to learn in as many rounds as planned, it is twice the rounds, about 4 hours of training and about **$11**. That is over $10, so it would need an independent review. The speed on 64 cores with weak seats has never been measured, and the cloud trainer can't seat them yet.
 
 ## What isn't proven
 
