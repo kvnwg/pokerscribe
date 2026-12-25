@@ -150,6 +150,52 @@ That is 1.4 errors and it needed 2.5. The first 40 sessions aren't counted in it
 
 The last column was seen in the first two lines and predicted for the third before it was read. With caution the first 100 hands lose nothing, so the fitting needn't start later.
 
+## The second candidate with all four kinds of model
+
+The same players and cards as in the first test (sessions 0 to 39), so the two can be compared.
+
+| bb/100 over the plain file | Formula | Amateur | Learned | Together | The lead |
+| --- | --- | --- | --- | --- | --- |
+| No caution: the average | +178 ± 13 | +51 ± 9 | +81 ± 9 | +103 ± 6 | |
+| No caution: fitted models | +180 ± 13 | +38 ± 10 | +108 ± 10 | +109 ± 6 | +5.2 ± 7.1 |
+| The usual caution: the average | +87 ± 9 | +36 ± 6 | +51 ± 6 | +58 ± 4 | |
+| The usual caution: fitted models | +90 ± 7 | +19 ± 8 | +68 ± 7 | +59 ± 4 | +0.9 ± 4.0 |
+| With the account: the average | +60 ± 8 | +21 ± 5 | +31 ± 5 | +37 ± 4 | |
+| With the account: fitted models | +61 ± 8 | +13 ± 6 | +50 ± 6 | +41 ± 4 | +3.7 ± 3.0 |
+
+**What a kind is worth that knows the maker:** the average with all four, less the average without the related one, on the same cards.
+
+| bb/100 | Formula | Amateur | Learned | Together |
+| --- | --- | --- | --- | --- |
+| No caution | 0 ± 14 | +83 ± 11 | +41 ± 11 | **+41 ± 7** |
+| The usual caution | +11 ± 7 | +31 ± 6 | +37 ± 6 | **+27 ± 4** |
+| With the account | +1 ± 6 | +18 ± 6 | +21 ± 5 | **+13 ± 3** |
+
+At the formula players our 300 invented ones (G) add next to nothing to the three others. There the corrections win the most.
+
+**Bits, in sessions that the average plays** (24 a maker, players 1,316,693, after 30 and 300 hands, `final-bits.txt`). P counts only decisions while we are in the hand.
+
+| Bits lost | F | P |
+| --- | --- | --- |
+| The right maker | 0.104 | 0.108 |
+| Without the related kind: the average | 0.495 | 0.473 |
+| Without the related kind: fitted, floor 0.03 | -0.044 ± 0.011 | -0.041 ± 0.014 |
+| Without the related kind: fitted, floor 0.1 | -0.064 ± 0.012 | -0.051 ± 0.015 |
+| All four kinds: the average | 0.367 | 0.339 |
+| All four kinds: fitted, floor 0.03 | -0.011 ± 0.004 | -0.005 ± 0.005 |
+| All four kinds: fitted, floor 0.1 | +0.005 ± 0.006 | +0.018 ± 0.008 |
+
+## One reading at the blind kind, `gut`
+
+All four kinds of model, 80 sessions, the players and cards of the other session. The candidate was fixed before. A hint only.
+
+| bb/100 over the plain file | The average | Fitted models | The lead | The lead in chips won |
+| --- | --- | --- | --- | --- |
+| The usual caution | +93 ± 7 | +94 ± 8 | +0.9 ± 8.3 | -5 ± 11 |
+| With the account | +62 ± 7 | +77 ± 7 | +14.2 ± 7.4 | +11 ± 9 |
+
+By hands of the session, the usual caution: +34 ± 14, +16 ± 16 and -9 ± 10. So the lead doesn't come late here, as it did at the three kinds.
+
 ## A fault in the measure, found and mended (05:20 UTC)
 
 Our amateur models say of some moves that they never happen. When one did, both of the model's numbers were the smallest that is written down, and `bits.py` took their ratio, 1, as the chance of the rest of the hand. So a model that was wrong was praised for it. Now such a model has no say in the rest of the
