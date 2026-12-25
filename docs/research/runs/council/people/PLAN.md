@@ -42,14 +42,14 @@ Said before any figure: **the average of five with our own people, the usual cau
 
 ## 1. Bits
 
-How well is a player foretold (`bits`, measure F of `../reading/`: the cards known, weighted by the pot)? 40 sessions a kind of player, notes after 30, 100 and 300 hands, 60 test hands.
+How well is a player foretold (`bits`, measure F of `../reading/`: the cards known, weighted by the pot)? 24 sessions a kind of player, notes after 30, 100 and 300 hands, 60 test hands.
 
 | Players | Tables | Cards |
 | --- | --- | --- |
 | The folk (tuning people) | 1,317,847 | 1,317,988 |
 | Formula, amateur, learned | 1,316,652 | 1,317,989 |
 
-Read: each kind alone, the average of four, the average of five, P with a voice of a half, each for the lent and for our own people. It decides nothing.
+Read: each kind alone, the average of four, the average of five, P with a voice of a half, for our own people. At the folk also for the lent ones, who are "the right maker" there. It decides nothing.
 
 ## 2. Chips at the folk's tuning people
 

@@ -74,7 +74,7 @@ impl Player for Person {
         let x = unit(&mut rng);
         if x < raise {
             let size = unit(&mut rng);
-            raise_to(&self.net, view, side, &deep, traits, size, rng.below(INSIDE as u64) as usize)
+            raise_to(&self.net, view, &self.net.sizes(side, &deep, traits), size, rng.below(INSIDE as u64) as usize)
         } else if x < raise + call {
             view.check_or_call()
         } else {

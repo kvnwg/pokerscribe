@@ -7,7 +7,8 @@ only read, inside the zip, and only searched with regular expressions. LINES is 
 
 The line and the search are the folk's own (`engine/crates/folk/train/pull.py`). What differs is which hands: the HandHQ part without the IPN
 folders, because a council's own models never learn from those (`engine/crates/council/data/README.md`), at the folk's stakes, 100NLH to 1000NLH.
-LINES/people.txt lists everybody, with a star for who has at least 60 hands with six players.
+LINES/people.txt lists everybody, with a star for who learns: at least 60 hands with six players, and one of the two in five whom the trainer
+calls group 0 by a hash of their name (`hands.groups`). Hands without any of them are dropped, since nothing reads them.
 """
 import collections
 import glob
@@ -78,10 +79,19 @@ def main():
                 if hand not in hands and len(people) == 6:
                     six.update(people)
                 hands.add(hand)
-    star = {p for p in everybody if six[p] >= folk_pull.LEAST}
+    known = {p for p in everybody if six[p] >= folk_pull.LEAST}
+    star = {p for p in known if int(p[:8], 16) % 5 < 2}
+    print(len(everybody), "people,", len(known), "with enough hands,", len(star), "of them learn", flush=True)
+    kept = 0
+    for path in sorted(glob.glob(f"{folder}/part-*.txt")):
+        with open(path, encoding="ascii") as f:
+            lines = [line for line in f if not star.isdisjoint(line.split("|", 4)[3].split(" "))]
+        with open(path, "w", encoding="ascii") as f:
+            f.writelines(lines)
+        kept += len(lines)
+    print(kept, "hands with somebody who learns")
     with open(f"{folder}/people.txt", "w", encoding="ascii") as f:
         f.writelines(p + ("*" if p in star else "") + "\n" for p in sorted(everybody))
-    print(len(everybody), "people,", len(star), "to learn from")
 
 
 if __name__ == "__main__":

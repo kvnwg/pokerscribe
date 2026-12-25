@@ -10,7 +10,7 @@ pub mod num;
 pub mod past;
 pub mod spot;
 
-use net::{Net, INSIDE};
+use net::{Net, INSIDE, SIZES};
 use num::pick_at;
 use spot::{after, before, raise_of, size_kind, AFTER, BEFORE, MOODS};
 
@@ -28,11 +28,11 @@ pub fn numbers(view: &View<'_>, x: &mut [f32; NUMBERS]) -> usize {
     }
 }
 
-/// Where a raise goes: a size people use, or all in if hardly anything would be left. `x` in [0, 1) picks the kind of size and
+/// Where a raise goes: a size people use, or all in if hardly anything would be left. `sizes` are the chances of the kinds of size, `x` in [0, 1) picks one and
 /// `inside`, below [`INSIDE`], one of the sizes in it.
-pub fn raise(net: &Net, view: &View<'_>, side: usize, deep: &[f32], traits: &[f32], x: f64, inside: usize) -> Action {
+pub fn raise(net: &Net, view: &View<'_>, sizes: &[f64; SIZES], x: f64, inside: usize) -> Action {
     debug_assert!(inside < INSIDE);
-    let size = pick_at(&net.sizes(side, deep, traits), x);
+    let size = pick_at(sizes, x);
     let x = net.used(size_kind(view), size, inside);
     let to = raise_of(view, x).round() as Chips;
     let me = view.seat();

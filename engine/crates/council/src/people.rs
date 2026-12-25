@@ -120,36 +120,34 @@ impl Person {
         (side, self.net.stance(side, &self.net.part(side, &sight[..n]), &self.seat[side]))
     }
 
-    /// The chance of `o` with a hand of each sort asked for.
-    fn of_sorts(&self, o: &Seen) -> impl Fn(u8) -> f64 + '_ {
+    /// The chance of `o` with a hand of each of these sorts.
+    fn of_sorts(&self, o: &Seen, sorts: &[u8]) -> Vec<f64> {
         let (_, stance) = self.stance(o.street, &o.sight);
         let which = match o.did {
             Did::Fold | Did::Check => 0,
             Did::Call => 1,
             Did::Raise => 2,
         };
-        let (call, raise) = (!o.facts.free(), o.facts.can_raise);
-        let street = o.street;
-        move |sort| self.net.does(&stance, self.net.traits(street, sort as usize), call, raise)[which].max(self.least)
+        let mut chances = self.net.does_with(&stance, o.street, sorts, !o.facts.free(), o.facts.can_raise, which);
+        chances.iter_mut().for_each(|x| *x = x.max(self.least));
+        chances
     }
 
     /// The chance that this person does `o`, a move before the flop, by starting hand.
     pub fn before(&self, o: &Seen) -> [f64; STARTS] {
-        let of = self.of_sorts(o);
-        starts().map(of)
+        self.of_sorts(o, starts()).try_into().expect("one for each")
     }
 
     /// The chance of `o` with one hand.
     pub fn chance(&self, o: &Seen, sort: u8) -> f64 {
-        self.of_sorts(o)(sort)
+        self.of_sorts(o, &[sort])[0]
     }
 
     /// Multiplies each hand's weight by the chance that this person does `o` with it, after the flop. Hands with a card of the board
     /// keep theirs.
     pub fn weigh(&self, o: &Seen, on: &Sorted, weights: &mut [f64]) {
-        let of = self.of_sorts(o);
         let mut chances = [1.0; 256];
-        on.there.iter().for_each(|&x| chances[x as usize] = of(x));
+        on.there.iter().zip(self.of_sorts(o, &on.there)).for_each(|(&x, chance)| chances[x as usize] = chance);
         weights.iter_mut().zip(&on.sort).for_each(|(w, &x)| *w *= chances[x as usize]);
     }
 
@@ -165,7 +163,7 @@ impl Person {
         if u < up {
             let view = View::new(s, s.current_player().expect("somebody is to act"), 0);
             let size = dice.unit();
-            raise(&self.net, &view, side, &stance.deep, traits, size, dice.below(INSIDE))
+            raise(&self.net, &view, &self.net.sizes_of(side, &stance, traits), size, dice.below(INSIDE))
         } else if u < up + call {
             crate::spot::check_or_call(f)
         } else {
