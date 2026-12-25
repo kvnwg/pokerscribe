@@ -1,27 +1,27 @@
 # A second file for open hands: the kit
 
-**In work since 18:15 UTC on 25 December 2026. Nothing is launched, $0 spent.**
+**In work, 25 December 2026, 19:20 UTC. Everything stands but two last checks at $0: a second dry run (the disk kept, the cut at the cap), and whether the price grows with the length. Nothing is launched, $0 spent.**
 
 **Like you're five.** Our best bot, `big-tree`, plays well against everybody. A bot that practised with bad players takes much more from bad players, but clever ones take much more from it. So it can't be our bot. The new idea is to keep both: the good one plays, and only when everybody still in the hand is surely a bad player, the practised one plays that one hand. This kit makes the practised one at full size.
 
 **Whether the idea works is not decided here.** The lab of the two files decides it tonight (`docs/research/runs/council/two_files/PLAN.md`, on the branch `claude/better-reading-1`), and it chooses the form. If it says no, this isn't bought.
 
-**What is asked for if it says yes:** one training on a rented machine, **@@PRICE@@, never more than $5.00, under three hours.** It adopts nothing.
+**What is asked for if it says yes:** one training on a rented machine, **about $4, never more than $5.00, under three hours.** It adopts nothing.
 
 | Part | Where it stands |
 | --- | --- |
 | The form: how often a weak player sits there, and which kinds | **Empty.** The lab chooses it. `prepare.py form` takes a chance of 0.1, 0.2 or 0.4 and kinds out of `GTDR` |
-| The length | @@LENGTH@@ (part 1) |
+| The length | **818 million rounds for every chance, about $4**  (part 1) |
 | The job, with its new stops and measurements | Written and tested (part 2, `tools/full_size/second_job.py`) |
 | Both files on one machine | Fits easily (part 4) |
-| The dry run of what is new | @@DRY@@ |
+| The dry run of what is new | **Passed at the first try,** on the real engine: the weak tables, all three attackers, a Spot stop (`dry_run/README.md`) |
 | The launch steps | `LAUNCH.md` |
 
 It is the kit of the training with weak seats (`../weak_seats_full/`, parked) for another purpose. The training is that one's. What differs is below, and a test holds the two configs against each other.
 
 | | The parked kit | This one |
 | --- | --- | --- |
-| Rounds | 1,190 million (chance 0.1) | @@ROUNDS@@ |
+| Rounds | 1,190 million (chance 0.1) | 818 million, for every chance |
 | The discounts end after | 450 million, 38% | **31% of the training,** as that kit's review asked (370 of 1,190) |
 | Files after | 409, 818 and the last | 204, 409 and the last |
 | It ends early if | it is too slow or out of time; **a seat among strong players loses too much; an attacker wins too much** | it is too slow or out of time; **or it is broken** |
@@ -29,7 +29,35 @@ It is the kit of the training with weak seats (`../weak_seats_full/`, parked) fo
 | The last file also meets | the same | fcpa6, off6 and trap6, and `big-tree` in both seatings. All four are reported and decide nothing |
 | The machine's disk | 1,000 MB a second | 1,500, so that a save takes 66 seconds of Google's 120 at a Spot stop |
 
-@@PART1@@
+## 1. The length: 818 million rounds, whatever the chance
+
+**Proposed: 817,750,000 rounds.** The training takes 83 to 98 minutes, the whole job 146 to 161, and it costs **$3.90 to $4.30**. It is the longest that fits under $5 and three hours with some room. **Against the parked kit's 1,190 million it costs 0.1 to 0.8 bb/100 at the weak tables, by the chance: under the 1 that was asked for. Half of it, 409 million, may cost over 1.**
+
+**A practised file needs its rounds more than `big-tree` did.** `big-tree` gained nothing visible after 818 million rounds, and I took that over at first. A test at $0 says that it doesn't carry over by itself (`length/`): one training with nobody weak, one with a chance of 0.2 and one with 0.4, all kinds, 20 card groups, 4 threads. Each file sat at the exam's three weak kinds on the same cards, 24,000 sessions a kind. bb/100, their mean:
+
+| Twice the rounds bring | Nobody weak | Chance 0.2 | Chance 0.4 |
+| --- | --- | --- | --- |
+| From 1.5 to 3 million | +2.49 ± 0.17 | +5.55 ± 0.20 | +6.73 ± 0.23 |
+| **From 3 to 6 million** | +1.64 ± 0.15 | **+3.88 ± 0.18** | **+5.12 ± 0.21** |
+| So the last doubling brings, against nobody weak | | 2.4 times as much | 3.1 times as much |
+| Each doubling brings, of the one before | 0.66 | 0.70 | 0.76 |
+
+- **Why:** weak players lead it into more situations, 66 and 88 million against 38 million, and each of them wants its own rounds. Most is still open at `amateur` (+5.99 and +8.09 from the last doubling).
+- **The practice pays from the start:** ahead of nobody weak by 21.1, 24.1 and 26.4 after 1.5, 3 and 6 million rounds with 0.2, and by 42.4, 46.6 and 50.1 with 0.4 (errors 0.3). These tables are relatives of the practice, so the size of it is too kind. The steps with more rounds are what counts here.
+
+**What that means at full size is an estimate,** and it has a lower and an upper end. Lower: `big-tree`'s own measured step, times 2.4 or 3.1. Upper: the lab's step, faded on to full size, which is 3.8 doublings further (136 times the rounds for ten times the card groups). For `big-tree` this way says 0.34 where 0.15 ± 0.05 was measured, so the upper end is probably too high.
+
+| What a shorter training costs at the weak tables, bb/100 | `big-tree`, measured | Chance 0.2 | Chance 0.4 | Money and time |
+| --- | --- | --- | --- | --- |
+| 409 instead of 818 million | 0.15 ± 0.05 | 0.4 to 1.0 | **0.5 to 1.8** | $1.10 to $1.30 less, 41 to 49 minutes |
+| **818 instead of 1,190 million** | About 0 to 0.1 | 0.1 to 0.4 | 0.2 to 0.8 | $1 to $1.20 less, 38 to 45 minutes |
+
+- **With a chance of 0.1** it lies between `big-tree` and the column of 0.2.
+- **All of it counts only in the hands that this file plays.** At a real table that is a part of them, so the cost shrinks with it.
+- **The job shows it by itself:** its three files, after 204, 409 and 818 million rounds, sit at the same weak tables on the same cards. If the last doubling still brings 1 bb/100 or more, ask for a longer one.
+- **One length for all three chances,** because they are equally fast: the same 6 million rounds took 577 seconds with nobody weak, 651 with 0.2 and 647 with 0.4. An earlier reading with 0.2 was slower, 0.70 of the plain speed. The plan takes that one, 139,000 rounds a second on the big machine. 0.4 was never read with 62 threads. If it is much slower, the first 12 minutes show it.
+- **Fewer rounds than planned aren't a drama:** at minute 135 the training ends wherever it is, and `result` asks only under 60% of them.
+- **Does the price grow with the length too?** fcpa6, off6 and trap6 are playing the length test's files right now (19:20 UTC).
 
 ## 2. The stops, and what is measured instead
 
@@ -48,8 +76,8 @@ It is the kit of the training with weak seats (`../weak_seats_full/`, parked) fo
 
 | When | What | How much | Error, bb/100 | Minutes |
 | --- | --- | --- | --- | --- |
-| After every file | The plain file at `formula`, `amateur` and `learned`, as the exam seats them | 100,000 sessions of 300 hands a kind, tuning seed 1,316,632 | @@WEAKSE@@ | 1 |
-| After the last | **fcpa6, off6 and trap6**, R4's play before the flop in all three | 300,000 deals a file | About 1.1 | @@ATTMIN@@ |
+| After every file | The plain file at `formula`, `amateur` and `learned`, as the exam seats them | 100,000 sessions of 300 hands a kind, tuning seed 1,316,632 | 0.20 to 0.30 a kind, 0.15 their mean | 1 |
+| After the last | **fcpa6, off6 and trap6**, R4's play before the flop in all three | 300,000 deals a file | About 1.1 | About 10 |
 | | The new file alone among five `big-tree`, and one `big-tree` among five of it | 2 million deals each | 0.2 | 2 |
 
 - **All three attackers fit,** so the kit doesn't have to guess which two matter. The lab may still say that one is enough: `attack.attackers` in the config.
@@ -62,7 +90,7 @@ It is the kit of the training with weak seats (`../weak_seats_full/`, parked) fo
 
 | Choice | Possible cost, bb/100 | What shows it |
 | --- | --- | --- |
-@@TRADE@@
+| **818 million rounds, not 1,190 million** | **0.1 to 0.4 with a chance of 0.2, 0.2 to 0.8 with 0.4,** at the weak tables, and less at a real one (part 1, an estimate) | The job's own three files at the weak tables |
 | **No stop for what attackers win** | None at the table if the council's price covers it. **At full size it may be higher than in the lab,** and then the council opens later and the gain shrinks | The three attackers on the last file. The council's settings have to be made from this file's own figures, not from the lab's |
 | It learns another game than the strong players' | In the lab 0.26 to 3.73 alone among strangers, by the chance. It counts only in hands that the council opens by mistake | The two seatings beside `big-tree` |
 | The weak players are our own models of people | Unknown. Real people may err differently. **The exam's weak kinds are relatives of the practice table** (`../weak_seats/REVIEW.md`), so the gain measured here is too kind to it | Only tables whose makers it never met: `gut` for `GTDR`, in the lab and in the council's exam. Not here |

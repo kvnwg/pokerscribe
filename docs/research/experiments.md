@@ -12373,6 +12373,17 @@ very players. bb/100 more than the plain file, sessions of 300 hands, two lab fi
 - **The floor under the regrets costs strength once the largest regrets reach it:** 0.33 ± 0.02 bb/100 with the floor at half of the largest regret, and it doesn't fade with length. Lowering it on the way wins two thirds back. In the full-size run it was still far enough away (1.9 times), in a longer one it wouldn't be, so the kit lowers it.
 - **The attacker finds no more in a file that went on:** fcpa6 wins 0.89 ± 0.74 less than from the file before, and 2.40 ± 0.73 less than from one planned that long (three players, two trainings a way, rule written first). So the harm in `runs/trainer_hands/train_on/` came from its way of going on.
 
+## A second file for open hands, at full size: the kit (25 Dec 2026, $0)
+
+**`runs/trainer_hands/second_file_full/README.md`.** `big-tree`'s training with weak players at the practice table (`"weak_seats"`), for another purpose: this file never plays alone. The council would take it for a hand only when everybody still in is surely unlike us and has paid for it. **Not launched, $0:** the lab of the two files (`runs/council/two_files/`) decides whether it is bought and chooses the form. 818 million rounds, about $4, cap $5.00. It adopts nothing. Seeds 1,318,276 to 1,318,295.
+
+- **Other stops.** None for a seat lost among strong players and none for what attackers win. Those for speed, time and the cap stay, and a file that isn't clearly ahead of `big-tree` at the exam's three weak kinds is broken and ends the run.
+- **Measured instead:** what fcpa6, off6 and trap6 win more from it than from `big-tree`, on the same deals. The highest of them makes the council's price for an open hand.
+- **A practised file needs its rounds more than `big-tree` did** (a lab test, 20 card groups, three trainings, bb/100 at the three weak kinds). The doubling from 3 to 6 million rounds brings +1.64 ± 0.15 with nobody weak, **+3.88 ± 0.18 with a chance of 0.2 and +5.12 ± 0.21 with 0.4.** So half the length would save $1.10 to $1.30 and may cost 0.4 to 1.8 at the weak tables, and 818 instead of 1,190 million costs 0.1 to 0.8 (estimates).
+- **Both files fit on one machine:** 33 GB raw, shared by all programs, of 134. The small form's builder takes such a file as it is, every number the same. It gets 1.3 to 1.4 times as big as a plain one in the lab.
+- **New in the engine:** `trainer exam`, the exam's own program inside the rented machine's program (`engine/crates/exam/src/cli.rs`). It plays the weak tables beside the training, on tuning seeds only.
+- **The dry run passed at the first try** on the real engine and the real tree with 10 card groups: three weak tables, three attackers, one Spot stop.
+
 ## The next tree at full size: the kit (25 Dec 2026, $0)
 
 **`runs/next_tree/full_size/README.md`.** `big-tree`'s training once more in a tree that knows more bet sizes (`wide`, or `between` as a second file beside `big-tree`; 11.4 billion places for a number instead of 8.25). **Not launched, $0:** the lab said no to both forms (18:00 UTC, `runs/next_tree/`): `wide` is 0.40 ± 0.15 behind at the strong tables, `two` 1.10 ± 0.13. The kit is parked, and its form is empty. 818 million rounds, about $6.05, cap $7.50: `big-tree`'s own last 620 million rounds brought nothing (`runs/exam/after2/RESULTS.md`). **The whole answer costs about $12 to $13:** the exam (about $4) and BR6 (about $2 to $2.70) come after it, and only the exam can say whether the file is better.
