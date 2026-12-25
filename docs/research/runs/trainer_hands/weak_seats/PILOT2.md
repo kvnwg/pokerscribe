@@ -1,6 +1,6 @@
 # The second pilot: weak seats with a free opponent ($0)
 
-Written on 25 December 2026, 13:57 UTC, on the manager's word, **before I have seen a line of the new code and before any figure.** The first pilot is in `README.md`: none passed. **RESULT: open. The code passed my seven checks (15:40 UTC) and the trainings are running.** Nothing is launched and nothing is adopted by this.
+Written on 25 December 2026, 13:57 UTC, on the manager's word, **before I have seen a line of the new code and before any figure.** The first pilot is in `README.md`: none passed. **RESULT: open, and not looking good. f10 and f20 are both outside the limits (17:10 UTC), so by the plan only p = 0.05 is still tried.** Nothing is launched and nothing is adopted by this.
 
 **Like you're five.** Our bot practised with some bad players at the table and learned to take their money. But nobody at the table told it off when it got greedy, so a clever player can now take money from it. This time somebody at the table has only that job.
 
@@ -72,6 +72,29 @@ The first pilot's lab, this machine: tree `six-mwi`, 20 card groups, 128 hands a
 | Nobody weak | 10,786 | | |
 | `0.1+one` | 10,304 | 4% fewer | 8,600,000 |
 | `0.2+one` | 9,882 | 8% fewer | 8,250,000 |
+
+## f10 and f20: both outside the limits (17:10 UTC)
+
+Minus e0, bb/100. In brackets the first pilot's file at the same p, which had no free opponent.
+
+| Minus e0 | Limit | f10 | (a10) | f20 | (a20) |
+| --- | --- | --- | --- | --- | --- |
+| Alone among strangers | -0.4 or better | **-1.96 ± 0.04** | (-0.26) | **-4.26 ± 0.06** | (-3.73) |
+| A stranger among five of it | at most +0.4 | **+0.55 ± 0.08** | (-2.98) | -2.72 ± 0.10 | (-8.01) |
+| fcpa6 wins more | at most +4 | **+7.99 ± 1.33** | (+7.48) | **+11.76 ± 1.43** | (not read) |
+| off6 wins more | at most +4 | **+10.68 ± 1.36** | (+13.67) | **+17.66 ± 1.49** | (not read) |
+| The exam's three kinds | | +11.31 ± 0.37 | (+13.52) | +24.27 ± 0.44 | (+26.04) |
+| folk | | +9.16 ± 0.47 | (+15.59) | +20.21 ± 0.52 | (+24.73) |
+
+- **Every limit that f10 misses, it misses clearly,** except the stranger's (0.55 against 0.4). f20 misses three of four.
+- **The free opponent did not take the attackers' price away.** fcpa6 wins as much more as it did without one, off6 a little less. And f10 loses 1.7 more among strangers than a10, and wins less at all the weak tables.
+- **Rounds in 12 minutes:** e0 9.2 million, a10 7.6, f10 and f20 7.1. In f10 and f20 only half of them teach ours. So ours had 3.5 million rounds of learning, where a10 had 7.6.
+
+**What comes now, written before its figures (17:15 UTC):**
+
+- **f05,** `0.05+one`, seed 1,318,306, as planned. It is decided by the same limits. If it fails, the pilot is over. Its discounts expect 8,800,000 rounds, read off between the speeds above, not measured.
+- **f00,** `0+one`, seed 1,318,309, **reported only.** Nobody is weak, but the free opponent sits there and takes half of the rounds. It shows what the second set costs all by itself in 12 minutes. If f00 already loses about as much as f10 does, the bill is mostly the halved learning, and a longer training would shrink it. If f00 is near e0, the bill is the weak seats', and time would not help.
+- **fall** (`0.1+all`) after them, reported only, as planned.
 
 ## The judges, the same cards as in the first pilot
 
