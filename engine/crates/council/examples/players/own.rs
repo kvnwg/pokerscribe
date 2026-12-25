@@ -10,9 +10,9 @@ use council::models::{Kind, Model};
 use council::practice::{Others, Practice};
 use nlhe::Action;
 
-/// Whether a seed of the players or of the cards is one of the better reading's or of the page about more kinds.
+/// Whether a seed of the players or of the cards is one of the better reading's, of the page about more kinds or of the one about each kind's say.
 pub fn seed(seed: u64) -> bool {
-    (1_317_881..=1_317_940).contains(&seed) || (1_318_106..=1_318_165).contains(&seed)
+    (1_317_881..=1_317_940).contains(&seed) || (1_318_106..=1_318_165).contains(&seed) || (1_318_521..=1_318_560).contains(&seed)
 }
 
 /// People whom the council's library has never seen, from the audit's "odd" files.
@@ -30,10 +30,10 @@ fn others() -> &'static Others {
     })
 }
 
-/// A maker by its letter.
+/// A maker by its letter: one of the four, the folk have a crate of their own.
 pub fn maker(name: &str) -> Option<Kind> {
     let mut letters = name.chars();
-    letters.next().and_then(Kind::of_letter).filter(|k| *k != Kind::Wrong && letters.next().is_none())
+    letters.next().and_then(Kind::of_letter).filter(|x| Kind::ALL.contains(x) && letters.next().is_none())
 }
 
 fn drawn(maker: Kind, seed: u64) -> Practice {

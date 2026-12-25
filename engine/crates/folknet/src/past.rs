@@ -1,6 +1,8 @@
 //! What a person has been through at a table: their own chips and their own folds, nothing about
 //! anybody else. Moods are read from it.
 
+use nlhe::{Action, Move, Street};
+
 use crate::spot::MOODS;
 
 /// How many numbers [`Past::numbers`] gives.
@@ -22,6 +24,22 @@ impl Past {
         self.nets.push(net);
         self.total += net;
         self.folds = if entered { 0 } else { self.folds + 1 };
+    }
+
+    /// As words, and back: `FOLDS:NET,NET,...`, every hand's chips.
+    pub fn words(&self) -> String {
+        let nets: Vec<String> = self.nets.iter().map(|x| format!("{x:?}")).collect();
+        format!("{}:{}", self.folds, nets.join(","))
+    }
+
+    pub fn of_words(words: &str) -> Option<Past> {
+        let (folds, nets) = words.split_once(':')?;
+        let mut past = Past::default();
+        for net in nets.split(',').filter(|x| !x.is_empty()) {
+            past.add(net.parse().ok()?, false);
+        }
+        past.folds = folds.parse().ok().filter(|&x| x as usize <= past.nets.len())?;
+        Some(past)
     }
 
     /// Hands since they sat down, won since then, won in the last hand, the last 5 and the last 20,
@@ -55,4 +73,10 @@ impl Past {
             folds.min(20.0) / 20.0,
         ]
     }
+}
+
+/// Whether a player put chips in before the flop by choice, from a hand's moves.
+pub fn entered(history: &[Move], seat: usize) -> bool {
+    let mine = |m: &&Move| m.seat as usize == seat && m.street == Street::Preflop;
+    history.iter().filter(mine).any(|m| matches!(m.action, Action::Call | Action::RaiseTo(_)))
 }

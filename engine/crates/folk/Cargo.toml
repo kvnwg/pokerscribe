@@ -8,6 +8,7 @@ publish = false
 [dependencies]
 arena = { path = "../arena" }
 eval = { path = "../eval" }
+folknet = { path = "../folknet" }
 nlhe = { path = "../nlhe", features = ["eval"] }
 rayon = "1"
 # Every agent by name (search::agents), for `folk play`.
@@ -15,6 +16,8 @@ search = { path = "../search" }
 serde_json = "1"
 
 [dev-dependencies]
+# examples/seats.rs opens a council on trial.
+council = { path = "../council" }
 # examples/exam_eyes.rs shows the recorded hands to the exam's learned types.
 exam = { path = "../exam" }
 

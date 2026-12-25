@@ -2,10 +2,11 @@
 //! our own file did. With them the council asks the models that fit a player best, and only once
 //! it is clear that the player isn't like us. Nothing outlives the session.
 
-use nlhe::State;
+use folknet::past::{entered, Past};
+use nlhe::{EvalRanker, State};
 
 use crate::cards::{mask, Starts};
-use crate::fitted::{Pull, Tailor};
+use crate::fitted::{Tailor, Way};
 use crate::models::{likely_before, range, Model};
 use crate::reading::Reading;
 
@@ -15,6 +16,10 @@ pub const GATE: f64 = 0.95;
 const LEAST_HAND: f64 = 1e-3;
 /// With the cards shown, a single move can't speak louder than this.
 const LEAST_SHOWN: f64 = 0.02;
+/// Between the numbers of a line and the models fitted to the player.
+const FITTED: &str = " fitted=";
+/// Before what the player has been through at the table.
+const PAST: &str = " past=";
 
 /// The notes on one player.
 #[derive(Clone, Debug, PartialEq)]
@@ -28,10 +33,12 @@ pub struct Notes {
     pub(crate) sure: f64,
     /// What it has paid and we haven't used yet, in big blinds ([`crate::account`]); 0 without `pays=`.
     pub(crate) paid: f64,
-    /// Models fitted to the player, if a trial asks for them ([`crate::fitted`]). Never written down by [`Notes::line`].
+    /// Models fitted to the player, if a trial asks for them ([`crate::fitted`]).
     pub(crate) tailor: Option<Box<Tailor>>,
-    /// Hands of the session, if a trial counts them. Not in [`Notes::line`] either.
+    /// Hands of the session, if a trial counts them. Not in [`Notes::line`]: a line of a file says the hands itself ([`crate::strategy::Frozen::line`]).
     pub(crate) hands: u32,
+    /// What the player has been through at the table, for the moods of single people ([`crate::people`]). Kept only if they are asked.
+    pub past: Past,
 }
 
 impl Notes {
@@ -43,6 +50,7 @@ impl Notes {
             paid: 0.0,
             tailor: None,
             hands: 0,
+            past: Past::default(),
         }
     }
 
@@ -51,14 +59,22 @@ impl Notes {
         Notes { paid: credit, ..self }
     }
 
-    /// As one line of numbers, and back. The account comes last, and only if there is something in it.
+    /// As one line, and back. First the numbers every council has, then the account, only if there is something in it, and then what
+    /// the player has been through, only if single people are asked, and the models fitted to the player, only if there are any: about 15 KB with twelve
+    /// of each of the four kinds.
     pub fn line(&self) -> String {
         let paid = Some(&self.paid).filter(|&&x| x != 0.0);
         let all = [&self.sure, &self.file].into_iter().chain(self.models.iter().flatten()).chain(paid);
-        all.map(|x| format!("{x:?}")).collect::<Vec<_>>().join(" ")
+        let numbers = all.map(|x| format!("{x:?}")).collect::<Vec<_>>().join(" ");
+        let past = if self.past == Past::default() { String::new() } else { format!("{PAST}{}", self.past.words()) };
+        let fitted = self.tailor.as_ref().map_or(String::new(), |x| format!("{FITTED}{}", x.words()));
+        numbers + &past + &fitted
     }
 
+    /// What the line says. The notes that a council would have at the table are [`crate::agent::Council::recall`]'s.
     pub fn of_line(line: &str, library: &[Vec<Model>]) -> Result<Notes, String> {
+        let (line, fitted) = line.split_once(FITTED).map_or((line, None), |(line, x)| (line, Some(x)));
+        let (line, past) = line.split_once(PAST).map_or((line, None), |(line, x)| (line, Some(x)));
         let numbers: Result<Vec<f64>, _> = line.split_whitespace().map(str::parse).collect();
         let numbers = numbers.map_err(|e| format!("notes: {e}"))?;
         let mut notes = Notes::new(library);
@@ -69,6 +85,8 @@ impl Notes {
         (notes.sure, notes.file) = (numbers[0], numbers[1]);
         notes.models.iter_mut().flatten().zip(&numbers[2..]).for_each(|(x, &n)| *x = n);
         notes.paid = numbers.get(places).copied().unwrap_or(0.0);
+        notes.past = past.map_or(Some(Past::default()), Past::of_words).ok_or("notes: not what somebody has been through")?;
+        notes.tailor = fitted.map(|x| Tailor::of_words(x, library)).transpose()?.map(Box::new);
         Ok(notes)
     }
 
@@ -85,6 +103,12 @@ impl Notes {
     /// Whether the account covers a hand at `price`.
     pub fn covers(&self, price: f64) -> bool {
         self.paid >= price
+    }
+
+    /// The hand is over at `s`: what `seat` won or lost in it, and whether it entered the pot. Everybody at the table can see both.
+    pub fn lived(&mut self, s: &State, seat: usize) {
+        let net = s.payouts(&EvalRanker).map_or(0, |x| x[seat]);
+        self.past.add(net as f32 / s.big_blind().max(1) as f32, entered(s.history(), seat));
     }
 
     /// The hand is over: takes off what it cost and adds what the player gave away in it. The account never goes below 0.
@@ -139,9 +163,8 @@ impl Notes {
     }
 
     /// The hand is over at `s`: fits models to `seat` anew ([`Tailor::add`]).
-    #[allow(clippy::too_many_arguments)]
-    pub(crate) fn fit(&mut self, library: &[Vec<Model>], who: &[Vec<usize>], pull: &Pull, asked: usize, s: &State, us: usize, seat: usize) {
-        self.tailor.get_or_insert_default().add(library, who, pull, asked, s, us, seat);
+    pub(crate) fn fit(&mut self, library: &[Vec<Model>], who: &[Vec<usize>], way: &Way, s: &State, us: usize, seat: usize) {
+        self.tailor.get_or_insert_default().add(library, who, way, s, us, seat);
     }
 
     /// How well all models of a kind foretold the player, each as likely as the others before anything was seen, as a logarithm.

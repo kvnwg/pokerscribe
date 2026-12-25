@@ -220,7 +220,7 @@ fn main() {
     let table = get("table", "");
     let kind = |name: &str| exam::Kind::named(name).unwrap_or_else(|| panic!("--table: no kind {name}"));
     let (seed, weak) = (number("seed", "0"), number("tables", "0"));
-    assert!((1_317_111..=1_317_200).contains(&seed) || (1_317_781..=1_317_800).contains(&seed) || (seed == weak && (1_316_601..=1_316_700).contains(&seed)), "--seed: one of the council's, or the same as --tables");
+    assert!(council::is_ours(seed) || (seed == weak && (1_316_601..=1_316_700).contains(&seed)), "--seed: one of the council's, or the same as --tables");
     let tables = match (table.strip_prefix("file:"), table.strip_prefix("change:")) {
         (Some(name), _) => Tables { kind: None, then: Some(plain(&open(name), "stranger")), seed: weak },
         (_, Some(name)) => Tables { kind: Some(kind(name)), then: Some(plain(&file, "our own file")), seed: weak },

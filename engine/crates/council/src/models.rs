@@ -12,6 +12,7 @@ use crate::doubles::{self, Doubles, Holding};
 use crate::fitted::{self, places, ByHand, Fit, Range};
 use crate::invented::{Invented, LEAST};
 use crate::learned::{self, Types};
+use crate::people::{self, Moods, Person, Sorted, Source};
 use crate::spot::{drawn, Did, Facts, Seen};
 use crate::wrong::{self, Wrong};
 
@@ -24,10 +25,12 @@ pub enum Kind {
     Amateurs,
     /// Players with a wrong goal ([`crate::wrong`]). Only for a council that is asked for them and given their files.
     Wrong,
+    /// Single people, only where they are asked for ([`crate::people`]).
+    People,
 }
 
 impl Kind {
-    /// The four that every council has unless its name says otherwise.
+    /// The four that a council asks unless its name says otherwise.
     pub const ALL: [Kind; 4] = [Kind::Invented, Kind::Learned, Kind::Doubles, Kind::Amateurs];
 
     /// Its letter in an agent's name (`kinds=GTDR`) and in the audit's tables.
@@ -38,11 +41,22 @@ impl Kind {
             Kind::Doubles => 'D',
             Kind::Amateurs => 'R',
             Kind::Wrong => 'W',
+            Kind::People => 'P',
         }
     }
 
     pub fn of_letter(letter: char) -> Option<Kind> {
-        Kind::ALL.into_iter().chain([Kind::Wrong]).find(|k| k.letter() == letter)
+        Kind::ALL.into_iter().chain([Kind::Wrong, Kind::People]).find(|k| k.letter() == letter)
+    }
+
+    /// The kinds that `letters` name: each once, and at least one.
+    pub fn of_letters(letters: &str) -> Result<Vec<Kind>, String> {
+        let kind = |c| Kind::of_letter(c).ok_or(format!("kinds={letters}: {c:?} is no kind of model"));
+        let kinds = letters.chars().map(kind).collect::<Result<Vec<_>, _>>()?;
+        if kinds.is_empty() || (1..kinds.len()).any(|i| kinds[..i].contains(&kinds[i])) {
+            return Err(format!("kinds={letters}: each kind once, and at least one"));
+        }
+        Ok(kinds)
     }
 }
 
@@ -68,6 +82,7 @@ pub enum Model {
     Learned(usize, usize),
     Double(usize),
     Wrong(Arc<Wrong>),
+    Person(Arc<Person>),
     /// One of the others with the corrections of [`crate::fitted`]. No kind of model is made of these either: a council makes them during a session if it is
     /// asked to.
     Fitted(Arc<Model>, Fit),
@@ -102,6 +117,11 @@ fn files() -> &'static Files {
 /// Every model of the kinds asked for, kind by kind. `wrong`: the folder of kind W, which has to be a good one if it is asked for
 /// ([`wrong::open`]).
 pub fn library(kinds: &[Kind], seed: u64, wrong: Option<&Path>) -> Vec<Vec<Model>> {
+    library_with(kinds, seed, None, wrong)
+}
+
+/// [`library`], where the single people come from `people`.
+pub fn library_with(kinds: &[Kind], seed: u64, people: Option<&Source>, wrong: Option<&Path>) -> Vec<Vec<Model>> {
     let files = files();
     let mut dice = Dice::new(mix(seed, 777_001));
     let invented = (0..INVENTED).map(|_| Model::Invented(Invented::drawn(&mut dice))).collect();
@@ -110,30 +130,43 @@ pub fn library(kinds: &[Kind], seed: u64, wrong: Option<&Path>) -> Vec<Vec<Model
     let learned = types.flat_map(|(f, t)| (0..t.types.len()).map(move |i| Model::Learned(f, i))).collect();
     let doubles = (0..files.doubles.len()).map(Model::Double).collect();
     let mut all: [Vec<Model>; 4] = [invented, learned, doubles, amateurs];
-    let mut of_kind = |k: &Kind| match Kind::ALL.iter().position(|x| x == k) {
-        Some(at) => std::mem::take(&mut all[at]),
-        None => {
+    let at = |k: &Kind| Kind::ALL.iter().position(|x| x == k).expect("one of the four");
+    let of = |k: &Kind| match k {
+        Kind::People => Person::drawn(people.expect("somebody lends the people"), seed).into_iter().map(|x| Model::Person(x.into())).collect(),
+        Kind::Wrong => {
             let dir = wrong.expect("the folder of the players with a wrong goal");
             wrong::open(dir).unwrap_or_else(|e| panic!("{e}")).into_iter().map(Model::Wrong).collect()
         }
+        k => std::mem::take(&mut all[at(k)]),
     };
-    kinds.iter().map(&mut of_kind).collect()
+    kinds.iter().map(of).collect()
 }
 
 /// A hand's boards so far, sorted once for everybody.
 #[derive(Default)]
-pub struct Boards([Option<OnBoard>; 3]);
+pub struct Boards([Option<OnBoard>; 3], [OnceLock<Sorted>; 3], [Card; 5]);
 
 impl Boards {
     /// Makes sure the board's cards so far are sorted.
     pub fn see(&mut self, board: &[Card]) {
         if board.len() >= 3 {
             self.0[board.len() - 3].get_or_insert_with(|| OnBoard::new(board));
+            self.2[..board.len()].copy_from_slice(board);
         }
     }
 
     pub(crate) fn on(&self, street: usize) -> &OnBoard {
         self.0[street - 1].as_ref().expect("the board was seen when the player acted")
+    }
+
+    /// The board's cards on a street that was seen.
+    fn cards(&self, street: usize) -> &[Card] {
+        &self.2[..street + 2]
+    }
+
+    /// The same as single people sort the hands, worked out when it is first asked for.
+    pub(crate) fn sorted(&self, street: usize) -> &Sorted {
+        self.1[street - 1].get_or_init(|| Sorted::new(self.cards(street)))
     }
 }
 
@@ -153,6 +186,7 @@ impl Model {
             }
             Model::Double(person) => files().doubles.before(*person, o),
             Model::Wrong(w) => w.before(&o.at, o.did),
+            Model::Person(m) => m.before(o),
             Model::Open(_) => unreachable!("{NEEDS_STATE}"),
             Model::Fitted(..) => {
                 let mut range = Range(vec![1.0; STARTS]);
@@ -221,6 +255,7 @@ impl Model {
             }
             Model::Double(person) => files().doubles.weigh(*person, o, b, weights),
             Model::Wrong(w) => w.weigh(&o.at, b, o.did, weights),
+            Model::Person(m) => m.weigh(o, boards.sorted(o.street), weights),
             Model::Open(_) => unreachable!("{NEEDS_STATE}"),
             Model::Fitted(..) => {
                 let mut range = Range(weights.to_vec());
@@ -268,6 +303,7 @@ impl Model {
                 files().types[*file].types[*t].chance(o, column)
             }
             Model::Double(person) => files().doubles.chance(*person, o, i, on.map(|b| (b.place[i], b.kind[i]))),
+            Model::Person(m) => m.chance(o, people::sort(Starts::get().hands[i], if o.street == 0 { &[] } else { boards.cards(o.street) })),
             Model::Open(_) => unreachable!("{NEEDS_STATE}"),
             Model::Wrong(_) | Model::Fitted(..) => {
                 let mut one: Vec<f64> = (0..HANDS).map(|k| if k == i { 1.0 } else { 0.0 }).collect();
@@ -312,6 +348,7 @@ enum What {
     Amateur(Holds),
     Column(u8),
     Double(Holding),
+    Sort(u8),
     /// An open book or a player with a wrong goal looks for itself.
     Open([Card; 2]),
 }
@@ -343,6 +380,7 @@ impl Model {
             }
             Model::Learned(..) => What::Column(learned::column(hand, board)),
             Model::Double(_) => What::Double(doubles::holding(hand, board, dice)),
+            Model::Person(_) => What::Sort(people::sort(hand, board)),
             Model::Open(_) | Model::Wrong(_) => What::Open(hand),
             Model::Fitted(..) => unreachable!("a fitted model of a fitted model"),
         }
@@ -350,6 +388,11 @@ impl Model {
 
     /// The move of a player of this model whose hand is `held` on this street.
     pub(crate) fn act_holding(&self, s: &State, held: &Held, dice: &mut Dice) -> Action {
+        self.act_feeling(s, held, &Moods::default(), dice)
+    }
+
+    /// The same of somebody with these moods. Only single people have any.
+    pub(crate) fn act_feeling(&self, s: &State, held: &Held, moods: &Moods, dice: &mut Dice) -> Action {
         let f = Facts::of(s);
         match (self, &held.0) {
             (Model::Invented(m), What::Worth(x)) => m.act(s, &f, *x, dice),
@@ -358,6 +401,7 @@ impl Model {
                 files().types[*file].types[*t].act(&files().types[0].sizes, s, &f, *c, dice)
             }
             (Model::Double(person), What::Double(h)) => files().doubles.act(*person, s, &f, h, dice),
+            (Model::Person(m), What::Sort(x)) => m.act(s, &f, *x, moods, dice),
             (Model::Wrong(w), What::Open(hand)) => w.act(s, *hand, dice),
             (Model::Open(book), What::Open(_)) => book.act(s, dice.next()),
             (Model::Fitted(model, fit), what) => model.act_corrected(s, &f, what, held.1, fit, dice),

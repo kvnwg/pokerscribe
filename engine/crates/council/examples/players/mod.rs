@@ -25,10 +25,13 @@ pub enum How {
     Small(u32),
     /// The same, but only before the flop.
     Enters(u32),
+    /// The limper who gives up: checks, and calls at most one big blind, before the flop. After it he checks and folds to every bet, as
+    /// long as the pot before the bet is at most so many big blinds. In other spots he plays the file's move.
+    Gives(u32),
 }
 
 impl How {
-    /// `limps:N`, `calls`, `stays`, `station`, `small:N` or `enters:N`, and `:M` after it for one who stops after M hands. The second part: M.
+    /// `limps:N`, `calls`, `stays`, `station`, `small:N`, `enters:N` or `gives:N`, and `:M` after it for one who stops after M hands. The second part: M.
     pub fn named(name: &str) -> Option<(How, u32)> {
         let mut parts = name.split(':');
         let how = match parts.next()? {
@@ -38,6 +41,7 @@ impl How {
             "station" => How::Station,
             "small" => How::Small(parts.next()?.parse().ok()?),
             "enters" => How::Enters(parts.next()?.parse().ok()?),
+            "gives" => How::Gives(parts.next()?.parse().ok()?),
             _ => return None,
         };
         let until = parts.next().map_or(Some(u32::MAX), |x| x.parse().ok())?;
@@ -79,6 +83,7 @@ impl Player for Acts {
         }
         let s = blueprint::seat::visible_state(view);
         let preflop = s.street() == nlhe::Street::Preflop;
+        let costs = s.max_bet() - s.bets()[view.seat()];
         match self.how {
             How::Limps(every) => {
                 let limp = preflop && s.max_bet() == s.big_blind() && view.seat() != s.big_blind_seat();
@@ -90,8 +95,17 @@ impl Player for Acts {
             }
             How::Station => view.check_or_call(),
             How::Small(most) | How::Enters(most) => {
-                let cheap = s.max_bet() - s.bets()[view.seat()] <= most * s.big_blind();
+                let cheap = costs <= most * s.big_blind();
                 if cheap && (preflop || matches!(self.how, How::Small(_))) { view.check_or_call() } else { home }
+            }
+            How::Gives(_) if preflop => if costs <= s.big_blind() { view.check_or_call() } else { home },
+            How::Gives(most) => {
+                let before: u32 = s.pot() - s.bets().iter().sum::<u32>();
+                match (before <= most * s.big_blind(), costs) {
+                    (true, 0) => view.check_or_call(),
+                    (true, _) => Action::Fold,
+                    _ => home,
+                }
             }
             How::Stays if preflop => home,
             How::Calls | How::Stays if home == Action::Fold => view.check_or_call(),

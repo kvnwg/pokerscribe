@@ -1,0 +1,49 @@
+bb per 100 hands of one weak player
+truly given away, all hands                                       17.3 ±  4.0     8.2 ±  4.0    33.4 ±  3.0   mean   19.6
+strict minus gain, all hands                                      26.7 ±  2.7    18.4 ±  3.0    35.3 ±  2.4   mean   26.8
+BOOKED TODAY: strict minus gain, shown                             8.7 ±  1.5     8.7 ±  2.2     9.6 ±  1.9   mean    9.0
+  strict alone, shown                                             14.8 ±  1.6    19.3 ±  2.1    16.7 ±  1.8   mean   16.9
+  shown, by the plain difference                                   5.4 ±  2.7     5.0 ±  3.0     8.5 ±  2.4   mean    6.3
+  shown, plain where strict>0, minus gain                         11.2 ±  1.7    11.6 ±  2.3    11.4 ±  1.8   mean   11.4
+  with the weight for our own folds                                8.9 ±  1.5     9.1 ±  2.2     9.8 ±  1.9   mean    9.3
+not shown, the player folded: truly                                6.8 ±  2.3    -2.0 ±  1.8    19.8 ±  2.1   mean    8.2
+not shown, the player folded: strict-gain                         14.0 ±  1.8     5.3 ±  1.3    20.5 ±  1.8   mean   13.3
+not shown, we folded last: truly                                  -0.1 ±  0.2     0.7 ±  0.4     0.8 ±  0.5   mean    0.5
+not shown, we folded last: strict-gain                             0.2 ±  0.2     0.8 ±  0.4     0.8 ±  0.4   mean    0.6
+not shown, another folded last: truly                              5.2 ±  0.8     4.5 ±  0.8     4.4 ±  1.0   mean    4.7
+not shown, another folded last: strict-gain                        3.8 ±  0.6     3.6 ±  0.6     4.4 ±  0.8   mean    3.9
+truly, before the flop                                             5.4 ±  1.2     2.3 ±  1.0    14.6 ±  1.3   mean    7.4
+  booked today, before the flop                                    2.6 ±  0.6     0.9 ±  0.3     2.2 ±  0.9   mean    1.9
+truly, flop                                                        8.5 ±  1.7     3.0 ±  1.6     6.7 ±  1.2   mean    6.1
+  booked today, flop                                               2.2 ±  0.8     1.5 ±  0.4     1.4 ±  0.5   mean    1.7
+truly, turn                                                        3.1 ±  1.3     1.2 ±  1.1     5.0 ±  1.7   mean    3.1
+  booked today, turn                                               1.4 ±  0.6     1.6 ±  0.6     1.7 ±  0.8   mean    1.5
+truly, river                                                       0.2 ±  2.0     1.8 ±  2.6     7.1 ±  2.0   mean    3.0
+  booked today, river                                              2.5 ±  0.8     4.8 ±  1.8     4.3 ±  1.4   mean    3.9
+before the flop, truly, folds                                     -2.9 ±  0.6    -5.1 ±  1.0     5.3 ±  0.9   mean   -0.9
+before the flop, truly, calls                                      7.5 ±  0.9     7.1 ±  0.8     6.6 ±  0.8   mean    7.1
+before the flop, truly, raises                                     0.8 ±  0.5     0.3 ±  0.4     2.6 ±  0.8   mean    1.3
+truly, moves our file makes with chance 0 to 0.0001               24.8 ±  2.8    17.0 ±  3.2    33.8 ±  2.2   mean   25.2
+truly, moves our file makes with chance 0.0001 to 0.05             4.9 ±  0.9     4.3 ±  0.8     4.9 ±  1.0   mean    4.7
+truly, moves our file makes with chance 0.05 to 0.2               -1.7 ±  0.8    -1.7 ±  0.8     0.2 ±  0.7   mean   -1.1
+truly, moves our file makes with chance 0.2 to 1.01              -10.8 ±  2.2   -11.5 ±  2.1    -5.4 ±  0.9   mean   -9.2
+formula {'S': 0.073, 'f': 0.8, 'u': 0.015, 'o': 0.089}
+amateur {'S': 0.06, 'f': 0.8, 'u': 0.018, 'o': 0.103}
+learned {'S': 0.045, 'f': 0.811, 'u': 0.025, 'o': 0.095}
+
+first in, utg           5%:0.003 10%:0.006 20%:0.013 30%:0.027 50%:0.086 75%:0.186 100%:0.382
+first in, mp            5%:0.001 10%:0.002 20%:0.012 30%:0.026 50%:0.083 75%:0.176 100%:0.404
+first in, co            5%:0.002 10%:0.006 20%:0.015 30%:0.027 50%:0.069 75%:0.145 100%:0.309
+first in, btn           5%:0.002 10%:0.007 20%:0.019 30%:0.035 50%:0.076 75%:0.151 100%:0.363
+first in, sb            5%:0.001 10%:0.001 20%:0.004 30%:0.005 50%:0.005 75%:0.013 100%:0.044
+one limper, mp          5%:0.009 10%:0.014 20%:0.025 30%:0.054 50%:0.134 75%:0.266 100%:0.514
+one limper, btn         5%:0.001 10%:0.001 20%:0.003 30%:0.014 50%:0.075 75%:0.191 100%:0.425
+one limper, sb          5%:0.000 10%:0.002 20%:0.003 30%:0.003 50%:0.004 75%:0.040 100%:0.215
+a raise from utg, mp    5%:0.002 10%:0.002 20%:0.040 30%:0.109 50%:0.323 75%:0.639 100%:1.141
+a raise from utg, btn   5%:0.000 10%:0.000 20%:0.000 30%:0.042 50%:0.172 75%:0.436 100%:0.797
+a raise from co, btn    5%:0.000 10%:0.004 20%:0.007 30%:0.030 50%:0.165 75%:0.433 100%:0.797
+a raise from utg, bb    5%:0.000 10%:0.001 20%:0.002 30%:0.001 50%:0.016 75%:0.095 100%:0.246
+a raise from btn, bb    5%:0.000 10%:0.005 20%:0.006 30%:0.006 50%:0.007 75%:0.042 100%:0.172
+formula: first calls before the flop truly cost 6.1 a 100 hands; the least by each player's own count 1.2, by the kind's average player 0.6; calls in a raise from btn, bb 14% of 1846, a raise from co, btn 14% of 3012, a raise from utg, btn 13% of 1000, a raise from utg, mp 15% of 516, first in, btn 14% of 1133, first in, co 15% of 1700, first in, mp 13% of 2411, first in, sb 16% of 748, first in, utg 14% of 3320, one limper, btn 15% of 1442, one limper, mp 11% of 433, one limper, sb 11% of 818
+amateur: first calls before the flop truly cost 6.2 a 100 hands; the least by each player's own count 1.8, by the kind's average player 1.0; calls in a raise from btn, bb 14% of 1605, a raise from co, btn 13% of 2469, a raise from utg, btn 11% of 782, a raise from utg, mp 13% of 422, first in, btn 24% of 971, first in, co 23% of 1509, first in, mp 23% of 2297, first in, sb 21% of 607, first in, utg 22% of 3320, one limper, btn 22% of 2269, one limper, mp 21% of 641, one limper, sb 21% of 1250
+learned: first calls before the flop truly cost 4.0 a 100 hands; the least by each player's own count 0.7, by the kind's average player 0.3; calls in a raise from btn, bb 21% of 2058, a raise from co, btn 12% of 3284, a raise from utg, btn 13% of 961, a raise from utg, mp 15% of 460, first in, btn 5% of 1465, first in, co 5% of 2071, first in, mp 4% of 2695, first in, sb 11% of 905, first in, utg 5% of 3320, one limper, btn 10% of 679, one limper, mp 6% of 205, one limper, sb 33% of 385

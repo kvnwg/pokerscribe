@@ -1,0 +1,73 @@
+{
+ "about": "The steps of the rented job council-1, in the order they are played (README.md). \"on\" is the switch. {agent:X}, {program:X}, {kit}, {out}, {results} and {threads} are filled in on the machine (tools/exam/steps.py). FORMS stands for the forms below, each as --form NAME=WORDS; prepare.py puts them in.",
+ "forms": {
+  "V0": "",
+  "V1": "&agree=off&bluffs=off"
+ },
+ "steps": [
+  {
+   "name": "price",
+   "about": "What five open councils lose a hand to an attacker who reads them, after 16 sessions of acting weak: today's council and the new form, the same notes and deals. The new form's price comes from it",
+   "on": "yes",
+   "expects": 8, "minutes": 14, "limit": 30,
+   "needs": ["big-tree"],
+   "kit": "docs/research/runs/council/next_version/council_1/kit",
+   "build": [["council", "example", "warm"], ["council", "example", "strike"], ["council", "example", "gifts"], ["council", "example", "room"], ["council", "example", "lab"], ["folk", "example", "seats"], ["exam", "bin", "exam"]],
+   "known": [
+    {"name": "people", "cmd": ["{program:seats}", "--agent", "tag,lbr-call", "--seed", "1317844", "--first", "0", "--sessions", "20", "--hands", "300", "--threads", "{threads}"]},
+    {"name": "councils", "differ": 2, "cmd": ["python3", "{kit}/play.py", "known", "FORMS", "--out", "{scratch}", "--threads", "{threads}", "--room", "{program:room}"]}
+   ],
+   "runs": [
+    {"cmd": ["python3", "{kit}/play.py", "price", "--file", "{agent:big-tree-file}", "FORMS", "--out", "{out}", "--threads", "{threads}", "--warm", "{program:warm}", "--strike", "{program:strike}"]}
+   ]
+  },
+  {
+   "name": "trick",
+   "about": "The best trick on paper at that price: what acting weak truly costs (4,000 sessions), and what the accounts hold after it",
+   "on": "yes",
+   "expects": 6, "minutes": 9, "limit": 20,
+   "needs": ["big-tree"],
+   "kit": "docs/research/runs/council/next_version/council_1/kit",
+   "build": [["council", "example", "warm"], ["council", "example", "gifts"]],
+   "runs": [
+    {"cmd": ["python3", "{kit}/play.py", "trick", "--file", "{agent:big-tree-file}", "FORMS", "--out", "{out}", "--results", "{results}", "--threads", "{threads}", "--warm", "{program:warm}", "--gifts", "{program:gifts}"]}
+   ]
+  },
+  {
+   "name": "exam-kinds",
+   "about": "The exam's three weak kinds as the exam seats them, all four kinds of model in both councils: what the exam would see of the new form",
+   "on": "yes",
+   "expects": 7, "minutes": 11, "limit": 20,
+   "needs": ["big-tree"],
+   "kit": "docs/research/runs/council/next_version/council_1/kit",
+   "build": [["exam", "bin", "exam"]],
+   "runs": [
+    {"cmd": ["python3", "{kit}/play.py", "exam-kinds", "--file", "{agent:big-tree-file}", "FORMS", "--out", "{out}", "--results", "{results}", "--threads", "{threads}", "--exam", "{program:exam}"]}
+   ]
+  },
+  {
+   "name": "fresh",
+   "about": "Fresh weak tables, everybody on the same cards: 160 sessions at each of four kinds and 600 tables of single real people",
+   "on": "yes",
+   "expects": 9, "minutes": 14, "limit": 30,
+   "needs": ["big-tree"],
+   "kit": "docs/research/runs/council/next_version/council_1/kit",
+   "build": [["council", "example", "room"], ["folk", "example", "seats"]],
+   "runs": [
+    {"cmd": ["python3", "{kit}/play.py", "fresh", "--file", "{agent:big-tree-file}", "FORMS", "--out", "{out}", "--results", "{results}", "--threads", "{threads}", "--room", "{program:room}", "--seats", "{program:seats}"]}
+   ]
+  },
+  {
+   "name": "strong",
+   "about": "Five strong strangers, our own second one: today's council, the new form and the plain file on the same cards",
+   "on": "yes",
+   "expects": 7, "minutes": 11, "limit": 20,
+   "needs": ["big-tree", "second"],
+   "kit": "docs/research/runs/council/next_version/council_1/kit",
+   "build": [["council", "example", "lab"]],
+   "runs": [
+    {"cmd": ["python3", "{kit}/play.py", "strong", "--file", "{agent:big-tree-file}", "FORMS", "--out", "{out}", "--results", "{results}", "--threads", "{threads}", "--lab", "{program:lab}", "--stranger", "{agent:second-file}"]}
+   ]
+  }
+ ]
+}

@@ -29,7 +29,7 @@ from tools.exam import read as R  # noqa: E402
 
 SECOND_RUN = "stranger2"        # the run that trained our second stranger
 # What the council's moves come from: its own crate, and every crate of ours that it uses.
-CRATES = ("council", "abstract_game", "abstraction", "arena", "blueprint", "cfr", "eval", "format", "lbr", "lbr6", "nlhe", "outside")
+CRATES = ("council", "abstract_game", "abstraction", "arena", "blueprint", "cfr", "eval", "folknet", "format", "lbr", "lbr6", "nlhe", "outside")
 COUNCIL = [f"engine/crates/{c}/src" for c in CRATES] + ["engine/crates/council/data"]
 
 

@@ -34,6 +34,9 @@ cargo build --release -p outside
 decisions. It is a `Strategy` like our own files, so the exam, `outside-lbr6`, `council:plcp:...` and `outside-match` seat it.
 Proofs, speed and the commands of `outside-reader`: `docs/research/runs/outside_bot/READER.md`.
 
+**The same file in 4.2 GB instead of 28.3** (`src/plcp/small.rs`): `outside-small make` writes it, `outside-small check` compares every entry. Same name, same
+answers; the reader sees from the first bytes which kind it is. Proofs, speed and how to get it: `docs/research/runs/outside_bot/SMALL.md`.
+
 ## The attackers against it
 
 `outside-lbr6` is `lbr6` with one more kind of opponent, `outside:127.0.0.1:PORT`. An attacker asks for the chances of all the

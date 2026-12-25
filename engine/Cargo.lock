@@ -219,6 +219,8 @@ dependencies = [
  "blueprint",
  "eval",
  "exam",
+ "folk",
+ "folknet",
  "gut",
  "lbr",
  "lbr6",
@@ -334,12 +336,23 @@ name = "folk"
 version = "0.1.0"
 dependencies = [
  "arena",
+ "council",
  "eval",
  "exam",
+ "folknet",
  "nlhe",
  "rayon",
  "search",
  "serde_json",
+]
+
+[[package]]
+name = "folknet"
+version = "0.1.0"
+dependencies = [
+ "arena",
+ "eval",
+ "nlhe",
 ]
 
 [[package]]

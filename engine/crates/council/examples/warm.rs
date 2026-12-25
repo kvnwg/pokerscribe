@@ -12,6 +12,8 @@
 //! that our file never does. `calls`, `stays` and `station` are other ways to act weak (`players/mod.rs`). `--odds` writes, after each hand and for each council and each player, the logarithm of the
 //! odds that the player isn't like our file, as the gate reads them, and what the account holds. `--chips` writes what the player won, by session.
 //!
+//! `--council` may hold the words of a trial (`council::agent::Trial`). With `pull=` the notes hold the fitted models too.
+//!
 //! It prints what acting weak costs: the chips of the weak player, over all sessions, up to each number of
 //! hands. The notes of the first `--write` sessions are kept. Seeds: as for `lab`.
 
@@ -33,7 +35,7 @@ fn main() {
     let get = |key: &str, usual: &'static str| args.get(key).copied().unwrap_or(usual);
     let number = |key: &str, usual: &'static str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
     let (seed, tables) = (number("seed", "0"), number("tables", "0"));
-    assert!((1_317_111..=1_317_200).contains(&seed) || (1_317_781..=1_317_800).contains(&seed), "--seed: one of the council's");
+    assert!(council::is_ours(seed), "--seed: one of the council's");
     assert!((1_316_601..=1_316_700).contains(&tables), "--tables: a tuning seed");
     let who = get("weak", "").to_string();
     let acts = How::named(&who);
@@ -43,7 +45,7 @@ fn main() {
     let write = number("write", "4");
     let sep = if get("file", "").contains('?') { '&' } else { '?' };
     let name = format!("{}{sep}{}", get("file", ""), get("council", ""));
-    let council = Arc::new(Named::parse(&name).and_then(|x| x.open()).unwrap_or_else(|e| panic!("{name}: {e}")));
+    let council = Arc::new(Named::open_on_trial(&name).unwrap_or_else(|e| panic!("{name}: {e}")));
     assert!(council.remembers(), "a council without notes has nothing to fool");
     let config = SessionConfig {
         hands: after.iter().copied().max().expect("--hands"),

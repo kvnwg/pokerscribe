@@ -22,6 +22,9 @@ Twelve of each kind are asked about each opponent (six in the audit's program).
 **A fifth kind, W, is there for tests and off unless it is named** (`wrong.rs`): players who think a hand through but want the wrong thing. Each is a small
 strategy file whose training had bent results (`training.goal` in the blueprint README). `kinds=GTDRW&wrong=DIR` asks them too, with `DIR` the folder of the files
 and their card groups. `docs/research/runs/council/kinds/README.md` has who they are and what they bring.
+**A fifth kind, off unless its letter is asked for: P, single people** (`people.rs`), 200 of them. Each is one small network with a style of its own, by the
+maker of `engine/crates/folk`, learned from other sites' hands than the folk (`data/README.md`). They have moods: what they do hangs a little on what everybody saw them win and lose. No council
+that is frozen or sits an exam asks them. What they are worth: `docs/research/runs/council/people/`.
 
 ## One decision
 
@@ -94,12 +97,26 @@ council:plcp:FILE?tables=DIR&salt=1&home=seat
 - `limit=MS` is the time for one decision at the table. When it is up, the file's move is made. Whoever reads the
   council's chances gets the answer without a clock.
 
+### The next version's words
+
+Off unless a name asks for them, and only with `salt=N` (a fixed council). Without them a council plays its very hands as before: a test holds that, and so do the tables of `docs/research/runs/council/room_safety/`. No frozen council has any of them.
+
+| Word | What it does |
+| --- | --- |
+| `agree=off` | The plain average over the kinds of model decides. Usually every kind has to see a gain |
+| `bluffs=off` | Never bets or raises with a weak hand where the file checks, calls or folds |
+| `folds=off` | Never folds where the file stays in |
+| `calls=off` | Never calls where the file folds. A raise there is `bluffs=off`'s matter |
+| `weak=X` (0.6) | For `bluffs=off`: a hand is weak if it beats less than this share of all hands |
+
+**A price belongs to one set of words.** `agree=off` alone at today's `pays=0.06` can be milked (`docs/research/runs/council/room_safety/README.md`).
+
 **The lab program**, `cargo run --release -p council --example lab`, plays versions and the plain file at the exam's weak tables
 (tuning seeds only), at five strangers, or at players who change after 150 hands: the same cards and dice for all.
 `docs/research/runs/council/read.py` reads its rows.
 
 **How much is left, and which step leaves it**, `--example room`: the plain file, the council with one step of caution after another, and somebody who knows
-the very strategies that sit there. That last one is **a measuring tool and no bot**: it has no agent's name and may never sit an exam. The other ways of weighing (`agent::Trial`: without agreement, without an
+the very strategies that sit there. That last one is **a measuring tool and no bot**: it has no agent's name and may never sit an exam. The other ways of weighing (`agent::Trial`: without an
 error taken off, more deals, all kinds in one pot) can't be asked for by a name either. `docs/research/runs/council/room/room.py` reads it, `README.md` there has what came out.
 
 **How well our models foretell a player**, `--example bits`: bits lost for each decision, with the player's cards known, by the truth, the right maker, each kind, softer weights and models that are fitted during the session. `docs/research/runs/council/reading/bits.py` reads it.
@@ -130,6 +147,11 @@ search lbr6 --settings fcpa6 --against 'council:FILE?tables=DIR&map=1&salt=1&hom
 - **With notes**, the attacker needs to know what the council knows. `frozen=NOTES@SESSION@HANDS` gives it notes that stay as
   they are, one council a place. `examples/warm.rs` makes them: somebody acts weak among five councils for a while.
   Its `--odds` tells after every hand how sure each council is that a player isn't like our file.
+- **A council on trial can be read too**, by `warm`, `strike`, `lone` and `faker`: `--council` takes the words of a trial, a name still doesn't. With `pull=` a line of
+  notes also holds the models fitted to the player. A council takes only those that were fitted in its own way, and says so if they aren't there. `faker --again N` looks
+  at the notes again every N hands of a strike, for councils that change much from hand to hand.
+- **`--example paper` checks it on a real file:** five councils sit with somebody who acts weak, their notes go to paper, and every move of the next hand is made again from
+  there. It ends with an error if one differs. Run it for every version with new words before it is tested against fakers (`docs/research/runs/council/reading/FAKERS.md`).
 
 LBR6's report counts the spots and the time (`council` in its JSON). What a reading costs: `docs/research/runs/council/PLAN.md`.
 
@@ -142,5 +164,7 @@ LBR6's report counts the spots and the time (`council` in its JSON). What a read
   one. An ignored test does all this on a real strategy file (`COUNCIL_FILE`).
 - **What the attackers read** (`tests/strategy.rs`) is what it plays: at the table, for all hands at once, and with frozen
   notes in the next hand of a session.
+- **Notes on paper** (`tests/paper.rs`) rebuild the council at the table, whatever the trial: no move of the hands that follow may differ. The test also makes the moves from
+  notes without the hands and the fitted models, and wants to see a difference there, so it would notice.
 - `tests/notes.rs`: with the cap no hand says more than it may, and an odd hand now and then opens the gate far less often.
 - `tests/table.rs`: at the arena's tables every move is legal, and nothing is carried from one session to the next.

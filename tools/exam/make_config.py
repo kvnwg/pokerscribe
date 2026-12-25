@@ -43,8 +43,8 @@ FILES = VM + "/bundle/files"
 READ = "never-all-in+near-all-in"
 FILE = "blueprint:{%s}&map=1"
 # Today's best. It plays a new version's seat on the same cards, and it is the file of ours at the strong tables. **The
-# next adoption changes this line and nothing else.** R4 since 24 December 2026 (docs/research/runs/exam/first/RESULTS.md).
-BEST = "r4"
+# next adoption changes this line and nothing else.** big-tree since 25 December 2026, on the owner's word (docs/research/runs/exam/next/RESULTS.md); R4 before it.
+BEST = "big-tree"
 # The file that the attackers' limits are read against, and that the known bad versions are made from. It stays R+.
 FIXED = "r-plus"
 # The file the next exam is about, once its training has passed: name, file, bytes, sha256 and run, written from the training's own

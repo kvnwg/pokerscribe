@@ -155,6 +155,9 @@ Any program that keeps this contract:
   checkpoints yourself.
 - On SIGTERM: save a checkpoint, then exit (75 is a good code). Be done within about a minute
   (see "Spot preemption").
+- Optional: `PSCLOUD_STOP_AT` in its environment is the Unix time at which the cap would stop this machine, with
+  the money of earlier machines counted and `BUDGET_MARGIN_MINUTES` taken off. A trainer with several parts can start only
+  what will still end (`tools/exam/steps.py`).
 - Exit 0 only when the training is finished. Any other exit that wasn't asked for counts as a
   crash: the supervisor restarts the trainer with `--resume`, up to `MAX_TRAINER_CRASHES` times,
   then marks the run failed.

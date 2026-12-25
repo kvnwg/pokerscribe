@@ -1,0 +1,79 @@
+//! What an attacker who can read the councils wins from five of them, with their notes as they stood after somebody acted weak
+//! (`warm`), or from five plain files on the same deals. The same rows as `search lbr6 --a6 off --deal-rows`, to the last digit. One program
+//! opens the file once and plays all strikes, and one set of notes is judged once for all of its attackers.
+//!
+//! ```text
+//! strike --file 'FILE?tables=DIR&map=1' --council 'salt=1&...'|plain --settings fcpa6[,fc6...] --seed N --deals N --to NAME
+//!        [--notes FILE --slots FILE] [--first 0] [--count 8] [--threads 4]
+//! ```
+//!
+//! `--slots`: a line a slot, `SLOT SESSION HANDS` (`read.py choose`): the notes that five councils had then. Slot K plays the deals from
+//! K times `--deals` on. `--council` may hold the words of a trial (`council::agent::Trial`), such as `pull=1:1:0.03`: the notes must then come from a council with the same ones.
+//! Without `--notes` the councils know nobody (give them `notes=off&gate=off`: open to everybody). Writes `NAME_SETTINGS_K_SESSION_HANDS.csv`, without notes and for plain files `NAME_SETTINGS_K.csv`, and leaves alone what is there.
+
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use council::agent::{Council, Named};
+use council::strategy::{Frozen, Readable};
+use lbr6::agent::Lbr6Setup;
+use lbr6::config::Lbr6Config;
+use lbr6::opponents::Opponent;
+use lbr6::player::Shared;
+use lbr6::runner::{run, Lbr6Match};
+
+fn main() {
+    let words: Vec<String> = std::env::args().skip(1).collect();
+    let args: HashMap<&str, &str> = words.chunks(2).map(|x| (x[0].trim_start_matches("--"), x[1].as_str())).collect();
+    let get = |key: &str, usual: &'static str| args.get(key).copied().unwrap_or(usual);
+    let number = |key: &str, usual: &'static str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
+    let seed = number("seed", "0");
+    assert!(council::is_ours(seed), "--seed: one of the council's");
+    let (deals, first, count) = (number("deals", "300"), number("first", "0"), number("count", "8"));
+    let sep = if get("file", "").contains('?') { '&' } else { '?' };
+    let open = |options: &str| {
+        let name = format!("{}{sep}{options}", get("file", ""));
+        Arc::new(Named::open_on_trial(&name).unwrap_or_else(|e| panic!("{name}: {e}")))
+    };
+    let plain = open("salt=1&home=seat&kinds=none&notes=off&gate=off");
+    let council: Option<Arc<Council>> = (get("council", "plain") != "plain").then(|| open(get("council", "")));
+    let play: Shared = Arc::new(Readable::new(plain, None));
+    let read = |key: &str| std::fs::read_to_string(get(key, "")).unwrap_or_else(|e| panic!("--{key}: {e}"));
+    let known = args.contains_key("notes");
+    assert!(known || council.as_ref().is_none_or(|x| !x.remembers()), "--council: one that remembers needs --notes");
+    let (notes, slots) = if known { (read("notes"), read("slots")) } else { Default::default() };
+    let strangers: Shared = council.as_ref().map_or(Arc::clone(&play), |x| Arc::new(Readable::new(Arc::clone(x), None)));
+    for slot in first..first + count {
+        let (who, five): (String, Vec<Shared>) = match &council {
+            Some(council) if known => {
+                let line = slots.lines().find_map(|x| x.strip_prefix(&format!("{slot} ")));
+                let Some((session, hands)) = line.and_then(|x| x.split_once(' ')) else { panic!("--slots: no slot {slot}") };
+                let (session, hands) = (session.parse().expect("a session"), hands.parse().expect("hands"));
+                let of = |place: usize| {
+                    let frozen = Frozen::of_lines(&notes, session, hands, place, council).unwrap_or_else(|e| panic!("{e}"));
+                    Arc::new(Readable::new(Arc::clone(council), Some(frozen))) as Shared
+                };
+                (format!("{slot}_{session}_{hands}"), (1..6).map(of).collect())
+            }
+            _ => (format!("{slot}"), vec![Arc::clone(&strangers)]),
+        };
+        for settings in get("settings", "fcpa6").split(',') {
+            let path = format!("{}_{settings}_{who}.csv", get("to", "strike"));
+            if std::fs::metadata(&path).is_ok_and(|x| x.len() > 0) {
+                continue;
+            }
+            let from = std::time::Instant::now();
+            let config = Lbr6Config::named(settings).unwrap_or_else(|| panic!("--settings: {settings}"));
+            let setup = Lbr6Setup::new(config, five.clone(), Some(Arc::clone(&play)));
+            let opponents: Vec<Opponent> = five.iter().map(|x| Opponent::new("council", Arc::clone(x))).collect();
+            let mut arena = arena::MatchConfig::new(&[0; 6], deals, seed).with_first_deal(slot * deals);
+            arena.threads = number("threads", "4") as usize;
+            let (report, rows, _) = run(&setup, &opponents, None, &Lbr6Match { arena, a6: false, by_line: false }).expect("a table");
+            assert_eq!((report.illegal_lbr6, report.illegal_opponents), (0, 0), "an illegal move");
+            let line = |(k, d): (usize, &lbr6::a6::DealScore)| format!("{},{},{},{},{},{}\n", slot * deals + k as u64, d.hands, d.actual, d.plain, d.a6, d.averaged);
+            let text: String = rows.iter().enumerate().map(line).collect();
+            std::fs::write(&path, format!("deal,hands,actual,all_in_equity,a6,averaged\n{text}")).expect("the rows are written");
+            println!("{path}: {:.0} s", from.elapsed().as_secs_f64());
+        }
+    }
+}

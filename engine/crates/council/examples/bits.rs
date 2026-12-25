@@ -1,8 +1,9 @@
 //! How well is a player foretold? A **measurement**, and no table is played for it but the plain file's own sessions.
 //!
 //! ```text
-//! bits --file 'FILE?tables=DIR&map=1' --maker formula|amateur|learned|G|T|D|R --tables N --seed N [--first K]
-//!     [--sessions 40] [--before 300] [--test 60] [--at 0,10,30,100,300] [--fit 0.5:0.5:0.02,...] [--play WORDS] [--wrong DIR] [--threads 4] --out DIR
+//! bits --file 'FILE?tables=DIR&map=1' --maker formula|amateur|learned|G|T|D|R|folk --tables N --seed N [--first K]
+//!     [--sessions 40] [--before 300] [--test 60] [--at 0,10,30,100,300] [--fit 0.5:0.5:0.02,...] [--play WORDS] [--threads 4]
+//!     [--people folk|own|FILE.bin] [--count 200] [--wrong DIR] --out DIR
 //! ```
 //!
 //! The plain file sits with five players of one maker: the exam's (tuning seeds only) or our own practice players
@@ -19,6 +20,9 @@
 //! `--wrong DIR`: the players with a wrong goal are asked too (`council::wrong`, kind W), as a fifth kind.
 //! `--play WORDS`: the session is played by a council, in the words of `room`'s arms, and not by the plain file. Then our own big raises come up too.
 //!
+//! `--people`: single people (`council::people`) are a fifth kind, `--count` of them, by the folk's network, the council's own or one in a file. **The folk's
+//! network is lent for measuring only** (`data/README.md`), and at `--maker folk` (tuning people) it is the right maker.
+//!
 //! Beside our models it asks: the player itself (the truth), 200 others of the exam's maker, and our own file.
 
 use std::collections::HashMap;
@@ -29,14 +33,16 @@ use arena::{mix, play_sessions, Agent, SessionConfig, SessionSeen, View};
 use council::agent::{agent, Council, Named, Trial};
 use council::cards::{mask, Starts, HANDS};
 use council::fitted::{learn, places, FLOOR, weigh, ByHand, Curves, Fit, Pull, Range};
-use council::models::{library, Boards, Kind, Model, OpenBook};
+use council::models::{library_with, Boards, Kind, Model, OpenBook};
 use council::notes::Notes;
 use council::reading::Reading;
-use council::spot::{Did, Seen};
+use council::people::{self, Moods, Person, Source};
+use council::spot::{Did, Seen, SEATS};
 use council::{unlike, File};
 use exam::open_book::Open;
+use folk::past::{entered, Past};
 use lbr::PublicState;
-use nlhe::{Action, Config, Rng, State};
+use nlhe::{Action, Config, EvalRanker, Rng, State};
 use rayon::prelude::*;
 
 #[path = "players/own.rs"]
@@ -113,10 +119,14 @@ impl OpenBook for OurFile {
 enum Maker {
     Exam(exam::Kind),
     Own(Kind),
+    Folk,
 }
 
 impl Maker {
     fn named(name: &str) -> Maker {
+        if name == "folk" {
+            return Maker::Folk;
+        }
         let own = || own::maker(name).unwrap_or_else(|| panic!("--maker {name}"));
         exam::Kind::named(name).map_or_else(|| Maker::Own(own()), Maker::Exam)
     }
@@ -125,6 +135,7 @@ impl Maker {
         match self {
             Maker::Exam(kind) => exam::table(*kind, seed, session).expect("a tuning seed"),
             Maker::Own(kind) => own::agents(*kind, seed, session),
+            Maker::Folk => folk::table(seed, session).expect("a tuning seed"),
         }
     }
 
@@ -132,6 +143,7 @@ impl Maker {
         match self {
             Maker::Exam(kind) => Open::table(*kind, seed, session).expect("a tuning seed").into_iter().map(|x| Model::Open(Arc::new(Book(x)))).collect(),
             Maker::Own(kind) => own::truth(*kind, seed, session),
+            Maker::Folk => folk::persons(seed, session, 5).expect("a tuning seed").iter().map(exactly).collect(),
         }
     }
 
@@ -139,7 +151,35 @@ impl Maker {
         match self {
             Maker::Exam(kind) => (0..CROWD).map(|i| Model::Open(Arc::new(Book(Open::drawn(*kind, &mut Rng::new(mix(CROWD_SEED, i))))))).collect(),
             Maker::Own(_) => vec![],
+            Maker::Folk => Person::drawn(&Source { net: folks(), count: CROWD as usize }, CROWD_SEED).into_iter().map(|x| Model::Person(Arc::new(x))).collect(),
         }
+    }
+}
+
+/// One of the folk as a model, moods aside.
+fn exactly(x: &folk::Person) -> Model {
+    let (net, seat, _) = x.open();
+    Model::Person(Arc::new(Person::exactly(Arc::clone(net), seat.clone())))
+}
+
+/// The folk's own network.
+fn folks() -> Arc<folk::net::Net> {
+    Arc::clone(folk::persons(1_317_845, 0, 1).expect("a tuning seed")[0].open().0)
+}
+
+/// What everybody has been through, by player.
+type Pasts = [Past; 6];
+
+/// The moods in a hand, by seat.
+fn moods_of(pasts: &Pasts, ids: &[u32]) -> [Moods; SEATS] {
+    std::array::from_fn(|seat| ids.get(seat).map_or(Moods::default(), |&id| pasts[id as usize].moods()))
+}
+
+/// A hand is over.
+fn lived(pasts: &mut Pasts, (s, ids): &Played) {
+    let nets = s.payouts(&EvalRanker).expect("the hand is over");
+    for (seat, &id) in ids.iter().enumerate() {
+        pasts[id as usize].add(nets[seat] as f32 / s.big_blind() as f32, entered(s.history(), seat));
     }
 }
 
@@ -152,7 +192,7 @@ fn begun(s: &State) -> State {
 }
 
 /// What `models` say of a hand that was played, added to `notes` (by player, then by model), as `council::notes` does for the library.
-fn note(models: &[Model], (s, ids): &Played, us: usize, notes: &mut [Vec<f64>]) {
+fn note(models: &[Model], (s, ids): &Played, moods: &[Moods; SEATS], us: usize, notes: &mut [Vec<f64>]) {
     let starts = Starts::get();
     let shown = s.active_mask().count_ones() >= 2;
     let dead = mask(&s.hole_cards(us)) | mask(s.board());
@@ -170,7 +210,7 @@ fn note(models: &[Model], (s, ids): &Played, us: usize, notes: &mut [Vec<f64>]) 
                 let start: Vec<f64> = (0..HANDS).map(|i| if if up { i == hand } else { dead & mask(&starts.hands[i]) == 0 } { 1.0 } else { 0.0 }).collect();
                 chances[seat] = vec![start; models.len()];
             }
-            let o = Seen::new(&at, m.action);
+            let o = Seen::new(&at, m.action).feeling(&moods[seat]);
             for (model, weights) in models.iter().zip(&mut chances[seat]) {
                 let before = if up { std::mem::replace(&mut weights[hand], 1.0) } else { 0.0 };
                 model.weigh_at(&boards, &o, &at, weights);
@@ -191,7 +231,8 @@ fn note(models: &[Model], (s, ids): &Played, us: usize, notes: &mut [Vec<f64>]) 
 }
 
 /// Every decision of a test hand: its line in the table, and four numbers for each model.
-fn foretold(models: &[&Model], truth: &[Model], (s, ids): &Played, hand: usize, us: usize, rows: &mut Vec<String>, numbers: &mut Vec<f32>) {
+#[allow(clippy::too_many_arguments)]
+fn foretold(models: &[&Model], truth: &[Model], (s, ids): &Played, moods: &[Moods; SEATS], hand: usize, us: usize, rows: &mut Vec<String>, numbers: &mut Vec<f32>) {
     let starts = Starts::get();
     let shown = s.active_mask().count_ones() >= 2;
     let mut weights: Vec<Vec<Vec<f64>>> = vec![vec![]; s.num_players()];
@@ -216,7 +257,7 @@ fn foretold(models: &[&Model], truth: &[Model], (s, ids): &Played, hand: usize, 
             if all.is_empty() {
                 *all = vec![vec![1.0; HANDS]; models.len() + 1];
             }
-            let o = Seen::new(&at, m.action);
+            let o = Seen::new(&at, m.action).feeling(&moods[seat]);
             for (model, w) in models.iter().copied().chain([&truth[who]]).zip(all) {
                 w.iter_mut().zip(&free).filter(|x| !x.1).for_each(|(w, _)| *w = 0.0);
                 let (before, with) = (w.iter().sum::<f64>() / count, w[held]);
@@ -315,11 +356,12 @@ fn main() {
     let get = |key: &str, usual: &str| args.get(key).cloned().unwrap_or(usual.into());
     let number = |key: &str, usual: &str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
     let (seed, tables, name) = (number("seed", "0"), number("tables", "0"), get("maker", ""));
-    assert!(own::seed(seed), "--seed: one of the better reading's or of the page about more kinds");
+    assert!(own::seed(seed) || (1_317_986..=1_318_045).contains(&seed), "--seed: one of the better reading's, of the page about more kinds or of the single people's");
     let maker = Maker::named(&name);
     match maker {
         Maker::Exam(_) => assert!((1_316_601..=1_316_700).contains(&tables), "--tables: a tuning seed"),
         Maker::Own(..) => assert!(own::seed(tables), "--tables: one of the better reading's or of the page about more kinds"),
+        Maker::Folk => assert!(folk::Range::Tuning.seeds().contains(&tables), "--tables: a tuning seed of the folk"),
     }
     let file: Arc<dyn File> = match get("file", "").as_str() {
         "toy" => Arc::new(toy::Toy),
@@ -363,10 +405,21 @@ fn main() {
     played.sort_by_key(|x| x.0);
 
     // Foretold.
+    let count = number("count", "200") as usize;
+    let source = match get("people", "").as_str() {
+        "" => None,
+        "folk" => Some(Source { net: folks(), count }),
+        "own" => Some(Source { count, ..people::own().expect("the council has people of its own") }),
+        file => {
+            let bytes = std::fs::read(file).unwrap_or_else(|e| panic!("--people {file}: {e}"));
+            Some(Source { net: Arc::new(folk::net::Net::from_bytes(&bytes).unwrap_or_else(|e| panic!("--people {file}: {e}"))), count })
+        }
+    };
+    assert!(source.is_none() || pulls.is_empty(), "--fit: not for single people");
     let wrong = args.get("wrong").map(std::path::Path::new);
-    let kinds: Vec<Kind> = Kind::ALL.into_iter().chain(wrong.map(|_| Kind::Wrong)).collect();
-    let letters: String = kinds.iter().map(|k| k.letter()).collect();
-    let ours = library(&kinds, 1, wrong);
+    let more = source.as_ref().map(|_| Kind::People).into_iter().chain(wrong.map(|_| Kind::Wrong));
+    let kinds: Vec<Kind> = Kind::ALL.into_iter().chain(more).collect();
+    let ours = library_with(&kinds, 1, source.as_ref(), wrong);
     let crowd = maker.crowd();
     let us_too = Model::Open(Arc::new(OurFile(Arc::clone(&file))));
     let order: Vec<Vec<usize>> = ours.iter().map(|x| unlike::order(x)).collect();
@@ -375,8 +428,8 @@ fn main() {
     let tailored: Vec<Vec<usize>> = order.iter().map(|x| x.iter().take(most).copied().collect()).collect();
     std::fs::write(
         format!("{out}/{name}.json"),
-        format!("{{\"maker\":\"{name}\",\"tables\":{tables},\"seed\":{seed},\"at\":{when:?},\"test\":{test},\"letters\":\"{letters}\",\"kinds\":{sizes:?},\"crowd\":{},\"kept\":{KEPT},\"fits\":[{}],\"order\":{order:?}}}\n",
-            crowd.len(), pulls.iter().map(|p| format!("[{},{},{}]", p.before, p.after, p.floor)).collect::<Vec<_>>().join(",")),
+        format!("{{\"maker\":\"{name}\",\"tables\":{tables},\"seed\":{seed},\"at\":{when:?},\"test\":{test},\"kinds\":{sizes:?},\"letters\":\"{}\",\"crowd\":{},\"kept\":{KEPT},\"fits\":[{}],\"order\":{order:?}}}\n",
+            kinds.iter().map(|x| x.letter()).collect::<String>(), crowd.len(), pulls.iter().map(|p| format!("[{},{},{}]", p.before, p.after, p.floor)).collect::<Vec<_>>().join(",")),
     )
     .expect("written");
     let us_at = |ids: &[u32]| ids.iter().position(|&id| id == 0).expect("we sit somewhere");
@@ -387,6 +440,7 @@ fn main() {
         let others: Vec<Model> = crowd.iter().cloned().chain([us_too.clone()]).collect();
         let mut more = vec![vec![0.0; others.len()]; 5];
         let mut kept: Vec<f32> = vec![];
+        let mut pasts = Pasts::default();
         let library: Vec<&Model> = ours.iter().zip(&tailored).flat_map(|(models, who)| who.iter().map(|&i| &models[i])).collect();
         let sizes: Vec<usize> = tailored.iter().map(Vec::len).collect();
         let mut curves = vec![vec![Curves::default(); if pulls.is_empty() { 0 } else { library.len() }]; 5];
@@ -413,10 +467,13 @@ fn main() {
             let us = us_at(ids);
             let mut reading = Reading::default();
             reading.follow(s, us, &*file);
+            let moods = moods_of(&pasts, ids);
+            (0..s.num_players()).for_each(|seat| reading.feel(seat, &moods[seat]));
             for seat in (0..s.num_players()).filter(|&p| p != us) {
                 notes[ids[seat] as usize - 1].add(&ours, &reading, s, us, seat);
             }
-            note(&others, &hands[n], us, &mut more);
+            note(&others, &hands[n], &moods, us, &mut more);
+            lived(&mut pasts, &hands[n]);
             if !pulls.is_empty() {
                 for seat in (0..s.num_players()).filter(|&p| p != us) {
                     learn(&library, s, us, seat, FLOOR, &mut curves[ids[seat] as usize - 1]);
@@ -426,7 +483,8 @@ fn main() {
         let all: Vec<&Model> = ours.iter().flatten().chain(&others).collect();
         let (mut rows, mut numbers) = (vec![], vec![]);
         for (i, hand) in hands[before..].iter().enumerate() {
-            foretold(&all, &truth, hand, i, us_at(&hand.1), &mut rows, &mut numbers);
+            foretold(&all, &truth, hand, &moods_of(&pasts, &hand.1), i, us_at(&hand.1), &mut rows, &mut numbers);
+            lived(&mut pasts, hand);
         }
         let write = |kind: &str, x: &[f32]| {
             let bytes: Vec<u8> = x.iter().flat_map(|x| x.to_le_bytes()).collect();
