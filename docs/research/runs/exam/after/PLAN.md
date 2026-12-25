@@ -79,7 +79,7 @@ rows, so no source is patched on a paid machine. "The dry run" has the compariso
 
 ## The dry run ($0, 25 December 2026, 10:32 to 11:10 UTC)
 
-**Passed, both times at the first try.** The whole job under the real cloud supervisor, on a free container with 4 threads, with a local folder in place of the storage (`dry_run.py`). `dry-run.json` and `dry-run-small-file.json` have the figures.
+**Passed, twice.** The whole job under the real cloud supervisor, on a free container with 4 threads, with a local folder in place of the storage (`dry_run.py`). `dry-run.json` and `dry-run-small-file.json` have the figures.
 Nothing in them says how strong or how fast anything is.
 
 **The stand-in for `big-tree` was made like the real file this time:** the same trainer, the same tree with merged limps, 128 hands a deal, lean storage. Only the card groups are 10 for 200, and it trained for 4 minutes.
@@ -97,8 +97,8 @@ BR6 trained against it and valued its answer. That is where the third exam's job
 
 **The council of `seats` is the council of the outside bot's tables.** The patched program (`lab.diff` on 56a7d61e) and `seats` give the same rows to the last digit: 20 tables, 4 seats, among them today's council and the average at 0.24.
 
-**The processor.** The machine is ARM, and everything before was played on x86. The outside bot's own program gave the same last digits on both (`../../outside_bot/PLAN_FULL_SIZE.md`). `seats` with the council gives the same 20 tables with and without the
-processor's combined multiply-and-add, the one thing where the two differ in how they round. The ARM build itself is running in an emulator.
+**The processor.** The machine is ARM, and everything before was played on x86. **`seats` built for ARM, in an emulator, gives the same rows to the last digit:** 5 tables, the same 4 seats. All 20 are also the same with and without the
+processor's combined multiply-and-add, the one step where the two kinds round differently. The outside bot's own program had passed the same check (`../../outside_bot/PLAN_FULL_SIZE.md`).
 
 **What it doesn't show:** 64 threads, BR6 with 70 GB of memory, the real speed, Google itself. The commands of steps 3 and 4 weren't there yet: a small script stood in for each. **They need a dry run of their own before their switch goes on.**
 
@@ -106,3 +106,4 @@ processor's combined multiply-and-add, the one thing where the two differ in how
 
 - **BR6's limit of 60 minutes is tight.** 49 are expected, and if it isn't done after 60, about $1.50 is spent without an answer. I kept the 60 as asked. 75 would fit under the cap and cost nothing if they aren't needed.
 - **B's tables 600 to 999** and `ON_B.md` should be on main before the answer is read. Without them the second question is answered over 600 tables, and the page says so.
+- **Not from here:** `tools/big_tree/tests/test_free_check.py` fails on main since `BEST` became `big-tree` (#392). GitHub doesn't run that folder, so no check shows it. It belongs to a check that is finished.
