@@ -265,7 +265,7 @@ def check_config(cfg: dict) -> None:
     need(set(cfg["pool"]) <= set(agents) and set(cfg["strangers"]) <= set(cfg["pool"]), "pool and strangers name agents")
     need({cfg["best"], cfg["fixed"]} <= set(agents), "best and fixed name agents")
     need(cfg.get(BEFORE) is None or cfg[BEFORE] in files, f"{BEFORE}: a file in files")
-    need(cfg.get(BEST_FILE) is None or (R.plain_file(cfg, cfg[BEST_FILE]) in files and cfg[BEST_FILE] != cfg["best"]
+    need(cfg.get(BEST_FILE) is None or (cfg[BEST_FILE] in agents and R.plain_file(cfg, cfg[BEST_FILE]) in files and cfg[BEST_FILE] != cfg["best"]
                                         and re.findall(r"{([^}]*)}", agents[cfg["best"]]) == [R.plain_file(cfg, cfg[BEST_FILE])]), f"{BEST_FILE}: the plain file under today's best")
     need(cfg.get(MORE) is None or (set(cfg[MORE]) == {"setting", "against", "deals", "seed"} and len(cfg[MORE]["against"]) > 1 and cfg[MORE]["deals"] > 1
                                    and all(a in agents and not R.outside(cfg, a) for a in cfg[MORE]["against"])), f"{MORE}: a setting, agents of ours, deals and a seed")

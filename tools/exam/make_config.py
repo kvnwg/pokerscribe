@@ -408,6 +408,7 @@ NEW = "new-council"
 # somebody who fakes weakness (exam/next/AFTER.md, "The review").
 NEW_COUNCIL_MORE = {"kinds": "GTDR[A-Z]{0,2}", "agree": "on|off", "bluffs": "on|off", "folds": "on|off", "calls": "on|off", "weak": r"0\.\d+"}
 ENGINE_WORDS = os.path.join(J.ROOT, "engine", "crates", "council", "src", "agent.rs")
+ENGINE_KINDS = os.path.join(J.ROOT, "engine", "crates", "council", "src", "models.rs")
 FAKER_LIMIT = 5.0       # the council's own bar: the upper bound of the best trick over a session (council/next_version/PLAN.md, "Step 1")
 # Sessions a table and test (exam/fourth/PLAN.md, "Sizes, time and price").
 TWO_COUNCILS = {"strong": 600, "weak": 1800, "turned": 450}
@@ -424,6 +425,12 @@ def engine_words() -> List[str]:
     with open(ENGINE_WORDS, encoding="utf-8") as f:
         got = re.search(r"const WEIGHED: \[&str; \d+\] = \[([^\]]*)\]", f.read())
     return re.findall(r'"([a-z]+)"', got[1]) if got else []
+
+
+def engine_kinds() -> List[str]:
+    """The letters of the kinds of model that this checkout's engine has."""
+    with open(ENGINE_KINDS, encoding="utf-8") as f:
+        return re.findall(r"Kind::\w+ => '([A-Z])'", f.read())
 
 
 def new_council_settings(x: Optional[dict] = None) -> dict:
@@ -451,8 +458,9 @@ def new_council_settings(x: Optional[dict] = None) -> dict:
     need(not wrong and len(options) == len(pairs), f"options: {', '.join(wrong) or 'one named twice'} isn't allowed here")
     missing = [k for k in (*COUNCIL_OPTIONS, "pays", "credit") if k not in options]
     need(not missing, f"options: {', '.join(missing)} not named")
-    need(x["options"] != todays_council()["options"], "options: that is today's council itself")
-    unknown = [k for k in options if k in NEW_COUNCIL_MORE and k != "kinds" and k not in engine_words()]
+    usual = {k: "on" for k in ("agree", "bluffs", "folds", "calls")}        # to name what is so anyway makes no new council, and neither does another order
+    need({**usual, **options} != {**usual, **dict(o.partition("=")[::2] for o in todays_council()["options"].split("&"))}, "options: that is today's council itself")
+    unknown = [k for k in options if k in NEW_COUNCIL_MORE and k != "kinds" and k not in engine_words()] + [f"kind {k}" for k in options["kinds"] if k not in engine_kinds()]
     need(not real or not unknown, f"options: the engine in this checkout doesn't know {', '.join(unknown)} in an agent's name. Its code comes to main first")
     need(re.fullmatch(r"[0-9a-f]{7,40}", x["frozen in"]) is not None, "frozen in is the commit that froze the settings")
     need(re.fullmatch(r"[0-9a-f]{16}", x["council's code"]) is not None, "council's code is the mark that prepare.py code prints")
@@ -527,7 +535,7 @@ def two_councils(seed: int = NEW_COUNCIL_SEED, made_up: Optional[dict] = None, f
     the first page may say no."""
     on, today = BEST, f"{BEST}-council"
     new = new_file_settings(file) if file or not made_up else None
-    x = None if new and not made_up and (file or out(NEW_COUNCIL)) else new_council_settings(made_up)
+    x = None if new and not made_up and (file or says_no(NEW_COUNCIL)) else new_council_settings(made_up)
     about = [f"the next council on {on} (frozen in {x['frozen in']}), against today's council on {on}"] if x else []
     about += [f"{new['name']}, alone against {on} alone, and with today's council on it against today's council on {on}"] if new else []
     have = our_files()
@@ -554,7 +562,7 @@ def two_councils(seed: int = NEW_COUNCIL_SEED, made_up: Optional[dict] = None, f
     return cfg
 
 
-def out(page: str) -> bool:
+def says_no(page: str) -> bool:
     """Whether the next council's page says no."""
     with open(page, encoding="utf-8") as f:
         return json.load(f).get("council") == OUT

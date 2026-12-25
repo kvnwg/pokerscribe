@@ -89,6 +89,7 @@ def test_b0_sits_where_the_new_council_does(kit):
     ({"options": STAND_IN + "&limit=50"}, "limit=50 isn't allowed here"), ({"options": STAND_IN + "&bluffs=off"}, "one named twice"),
     ({"options": STAND_IN.replace("gate=on", "gate=off")}, "gate=off isn't allowed"), ({"options": STAND_IN.replace("&pays=0.15", "")}, "pays not named"),
     ({"options": STAND_IN.replace("&notes=on", "")}, "notes not named"), ({"options": MC.todays_council()["options"]}, "that is today's council itself"),
+    ({"options": "&".join(reversed(MC.todays_council()["options"].split("&"))) + "&agree=on"}, "that is today's council itself"),
     ({"frozen in": "today"}, "frozen in is the commit"), ({"council's code": "xyz"}, "prepare.py code prints"), ({"fakes weakness": "small"}, "fakes weakness is a figure"),
     ({"fakes weakness": "+3.2 ± 1.0"}, "its upper bound is 5.2, and it has to be under 5")])
 def test_no_config_while_something_is_missing_or_wrong(change, words):
@@ -113,6 +114,13 @@ def test_no_config_for_words_that_this_engine_doesnt_know(kit, tmp_path):
         kit.config()
     (tmp_path / "agent.rs").write_text("// an engine from before them\n")
     with pytest.raises(SystemExit, match="doesn't know agree, bluffs in an agent's name"):
+        kit.config()
+
+
+def test_no_config_for_a_kind_of_model_that_this_engine_doesnt_have(kit):
+    assert MC.engine_kinds()[:4] == ["G", "T", "D", "R"] and "Z" not in MC.engine_kinds()
+    write(kit, options=STAND_IN.replace("kinds=GTDR", "kinds=GTDRZ"))
+    with pytest.raises(SystemExit, match="doesn't know kind Z in an agent's name"):
         kit.config()
 
 
@@ -286,6 +294,7 @@ def test_no_other_version_is_measured_against_the_plain_file():
     refused(lambda c: c["rows"]["longer"].update(best="r4"), measured)
     refused(lambda c: c.pop(J.BEST_FILE), measured)
     refused(lambda c: c.update({J.BEST_FILE: "r4"}), "the plain file under today's best")
+    refused(lambda c: c.update({J.BEST_FILE: "nobody"}), "the plain file under today's best")
     refused(lambda c: c["rows"][TOP].update(base="big-tree"), "through:")
 
 
