@@ -126,6 +126,7 @@ It says the same. In the exam's seating the correction helps only at the amateur
 - **At the folk huge bets won without the correction too,** +8.9 bb/100 after the flop, and half as many won 4.4 ± 2.0 less. About 2 of it came back elsewhere, most of it in smaller bets. So my guess in step 3, that the wrong belief makes such bets come too often, isn't borne out there.
 - **It is the second time.** The say (`../say/README.md`) also knew better how often huge bets are called, made fewer of them, and won less, there at our own invented players.
 - **What may be behind it, untested:** V1b bluffs only where all kinds agree. If people fold more, a good hand has less reason to bet huge and a bad hand has more. The correction may take away the first without giving the second.
+- **The next look is in `../huge_bets/`:** what the council believed that its huge bets would win, and what they won. At the folk people stay in against them as often as believed.
 
 ## Can the way itself be trusted?
 

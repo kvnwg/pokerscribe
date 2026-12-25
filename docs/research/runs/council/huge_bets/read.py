@@ -68,6 +68,12 @@ def parts(x):
                      m["won_home"] - m["worth_home_2"]])
 
 
+def when_called(x):
+    """Our chips in the whole hand when somebody stays in, in bb: believed and true."""
+    m = {k: v.mean() for k, v in x.items()}
+    return [m["at_once"] - (m["at_once"] - m[worth]) / max(1 - m[fold], 1e-9) for worth, fold in (("worth_2", "told_fold_2"), ("won", "fold"))]
+
+
 def jackknife(x, of):
     """`of(x)` and its error, by session."""
     here = np.unique(x["session"])
@@ -107,6 +113,7 @@ def show_huge(folder):
         if which == 0:
             chance = lambda x: np.array([1 - x["told_fold_2"].mean(), 1 - x["fold"].mean()])
             print("| somebody stays in, believed and true | " + " | ".join("{:.2f}, {:.2f}".format(*chance(all_moves[t][0])) for t in TABLES) + " | |")
+            print("| our chips when somebody does, believed and true | " + " | ".join("{:+.0f}, {:+.0f}".format(*when_called(all_moves[t][0])) for t in TABLES) + " | |")
             high = [t for t, v, e in zip(TABLES, gap, error) if v > ERRORS * e]
             print(f"\nThe belief is too high at: {', '.join(high) or 'none'}")
             found = culprit(gaps)

@@ -12513,6 +12513,16 @@ bb/100 over R4 in the same seat, both tests together:
 - **Afterwards, deciding nothing:** it halves our huge bets after the flop. On the flop, where most of them are, those that stay win as much apiece as all of them did. So it costs where they win and helps where they lose. After the say it is the second better forecast that wins less at invented players.
 - Seeds 1,318,531 to 1,318,541. 1,318,542 to 1,318,545 were never played.
 
+## What the council believes about its bets of more than three pots: wrong in opposite ways at different tables (25 Dec 2026, $0)
+
+**`runs/council/huge_bets/README.md`.** V1b's moves and prices of the study above, played again with a diary (`diary=`, off by default, changes no move: 16,444 moves the same to the last digit). Plan and rule before the one reading. Nothing adopted, no idea for a new version.
+
+- **Believed +10.9 ± 0.2 bb a bet over the file's move, won +4.8 ± 0.7** (plain mean of four tables). Formula 8.0 believed and 11.5 ± 1.9 won, amateur 12.0 and **-3.2 ± 0.7**, learned 11.8 and 7.7 ± 1.8, the folk's open people 11.8 and 3.4 ± 0.8.
+- **Too high at the amateurs and the folk, not at formula.** The biggest part is what a call brings: whoever stays in has better hands than the models think at the amateurs (+8.7 ± 1.5 bb a bet) and the folk (+6.3 ± 1.1), and worse ones at formula (-4.9 ± 1.3). So the rule names no culprit.
+- **The chance of a call is about right at three tables** (the folk stay in 0.31 of the time, 0.29 believed). Only the amateurs fold far more than believed (0.11, 0.28).
+- **Wrong the same way at every table, but small:** the luck of choosing the best of several moves (0.8 ± 0.1 bb) and the file's own move, worth 2.0 ± 0.4 more than the play-outs say.
+- One number for all tables, on the call or on the price, can't mend this. No new seeds.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

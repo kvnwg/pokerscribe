@@ -38,6 +38,7 @@ def test_the_parts_add_up(tmp_path):
     # Somebody stays in 0.5 of the time for 5 less than the pot, truly 0.25 of the time for 16 less.
     assert calls == pytest.approx(-0.25 * (5 + 16) / 2) and brings == pytest.approx(0.375 * (16 - 5))
     assert luck + calls + brings + home == pytest.approx(believed - won)
+    assert read.when_called(huge) == pytest.approx([-2, -13])
     assert read.gap_and_parts(huge) == pytest.approx([4, luck, calls, brings, home])
 
 
