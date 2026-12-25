@@ -74,5 +74,5 @@ B is the outside bot's file. 8,000,000 deals a version and table, every deal six
 ## 4. The job itself
 
 - **$2.18 of the $4 cap.** Seven minutes to come up, one for the small file, 67 for `where` (55 were planned), 13 for `longer`. No Spot stop, no step failed.
-- `results/page.txt` is the reader's page, `results/after-small--check.json` the small file's check. The rows (5 MB) are on the owner's laptop and aren't here.
+- `results/page.txt` is the reader's page, `results/after-small--check.json` the small file's check. `results/raw.tar.xz` holds all 55 result files with every row (10.5 MB, sha256 `2d0151a7...`). The page printed again from them is the same to the last line.
 - **One thing went wrong, and it wasn't the job:** only the watching program kept the laptop awake, so the laptop fell asleep when the job was done, for 55 minutes, and the next job could not be launched. `../../../MANAGER.md` says how that is avoided.

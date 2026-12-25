@@ -16,18 +16,25 @@ case $M in
   2) NAME=td20 KINDS=TD TABLES="formula amateur";;            # practised without G and R
   3) NAME=gr40 KINDS=GR TABLES="learned folk" CHANCE=0.4;;    # as machines 1 and 2, with twice as many weak players at the practice table
   5) NAME=td40 KINDS=TD TABLES="formula amateur" CHANCE=0.4;;
-  4) NAME=gr10 KINDS=GR TABLES="learned folk" CHANCE=0.1;;    # the manager, 25 December 2026, 19:36 UTC: instead of a20, with EXPECTED=26500000
+  4) NAME=gr10 KINDS=GR TABLES="learned folk" CHANCE=0.1;;    # half as many as machine 1 (the manager, 19:36 UTC: no file of all four kinds will be trained, so not a20)
   *) echo "M is 1 to 5"; exit 1;;
 esac
 [ "$M" != 0 ] || { [ -n "${TINY:-}" ] && NOPUSH=1; } || { echo "M=0 is a trial: TINY=1"; exit 1; }
 P=${P:-${CHANCE:-0.2}}; S=$((1318701 + 8 * (M - 1))); case $M in 0) S=1318733;; 5) S=1318737;; esac
-TRAIN=$S      # a second file trains with S + 4 and plays on the first one's cards, so the three files can be held against each other
-[ -z "${AS:-}" ] || { NAME=$AS; TRAIN=$((S + 4)); [ "$M" -lt 5 ] && [ "$M" != 0 ] || { echo "a second file only on machines 1 to 4"; exit 1; }; }
+TRAIN=$S
+# ONLY_TRAIN=1 stops after the training. AS=td10: a second file on this machine. Its name says who practises (gr or td) and how often (10, 20, 40). It trains with S + 4 (machine 5: S + 1, which it
+# never plays, because it has no strangers) and plays on the first one's cards, so the three files can be held against each other.
+if [ -n "${AS:-}" ]; then
+  [ "$M" != 0 ] || { echo "a second file only on machines 1 to 5"; exit 1; }
+  NAME=$AS; TRAIN=$((S + 4)); [ "$M" != 5 ] || TRAIN=$((S + 1))
+  case $AS in gr[124]0) KINDS=GR TABLES="learned folk";; td[124]0) KINDS=TD TABLES="formula amateur";; *) echo "AS is gr10, td10, gr20 ..."; exit 1;; esac; P=0.${AS:2:1}
+fi
 MWI=${MWI:-$LAB/files/mwi-2.bps}; K60=${K60:-$LAB/tables/k60}; export LEAST_GB=${LEAST_GB:-0.7}
 O="$W/out"; F="$W/files"; mkdir -p "$O" "$F"
 if [ -n "${TINY:-}" ]; then SECONDS_=60 DEALS=4000 SESSIONS=100 FOLK=40 ATTACK=400; else SECONDS_=2400 DEALS=1000000 SESSIONS=24000 FOLK=12000 ATTACK=100000; fi
 R="read=never-all-in+near-all-in"
 WEAK=f60baf5312abd57b288b9e362476cdb55b9756b2      # the trainer with weak seats (council, --example practise) is read from this commit
+PLAY_AT=e8d90935dba698ea09d573f1afc254cae1040eba   # and the programs that play from this one, the same on every machine
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 save() {
   [ -n "${NOPUSH:-}" ] && return
@@ -40,8 +47,8 @@ for f in "${need[@]}"; do [ -s "$f" ] || { echo "missing: $f" > "$W/missing.txt"
 
 if [ ! -s "$W/built-3" ]; then
   log "build"; rm -f "${O:?}"/*      # lines of a start before the repair are void
-  { cd "$ROOT" && { git cat-file -e $WEAK 2> /dev/null || git fetch -q origin $WEAK; } \
-    && rm -rf "${W:?}/src" "${W:?}/src-weak" && mkdir -p "$W/src" "$W/src-weak" && git archive $WEAK engine data | tar x -C "$W/src-weak" && git archive HEAD engine data docs/research/runs/exam/outside | tar x -C "$W/src" \
+  { cd "$ROOT" && for c in $WEAK $PLAY_AT; do git cat-file -e $c 2> /dev/null || git fetch -q origin $c || break; done \
+    && rm -rf "${W:?}/src" "${W:?}/src-weak" && mkdir -p "$W/src" "$W/src-weak" && git archive $WEAK engine data | tar x -C "$W/src-weak" && git archive $PLAY_AT engine data docs/research/runs/exam/outside | tar x -C "$W/src" \
     && (cd "$W/src" && patch -p1 < "$D/second_lab/gut.patch") \
     && (cd "$W/src-weak" && patch -p1 < "$D/second_lab/memory.patch") \
     && (cd "$W/src-weak/engine" && CARGO_TARGET_DIR="$W/target-weak" cargo build --release -p council --example practise) \
@@ -57,8 +64,8 @@ squeeze() {
   G=/sys/fs/cgroup/memory$(awk -F: '$2 == "memory" {print $3}' /proc/self/cgroup); G=${G%/training}/training
   mkdir -p "$G" && echo 12000000000 > "$G/memory.limit_in_bytes" && echo 100 > "$G/memory.swappiness"
 }
-# The practised file: `mwi`'s own spec and card tables, 40 minutes by the clock. 23 million rounds are expected with p = 0.2 and 18.5 with 0.4 (they only set the discounts), 30.76 were for `mwi`.
-FULL=23000000; [ "$P" != 0.4 ] || FULL=18500000; [ "$P" != 0 ] || FULL=30760000
+# The practised file: `mwi`'s own spec and card tables, 40 minutes by the clock. 26.5 million rounds are expected with p = 0.1, 23 with 0.2 and 18.5 with 0.4 (they only set the discounts), 30.76 were for `mwi`.
+FULL=23000000; [ "$P" != 0.4 ] || FULL=18500000; [ "$P" != 0.1 ] || FULL=26500000; [ "$P" != 0 ] || FULL=30760000
 if [ ! -s "$O/train-$NAME.jsonl" ]; then
   squeeze > "$W/squeeze.txt" 2>&1 || stop "memory that squeezes (run it as root)" "$W/squeeze.txt"
   log "train $NAME ($KINDS, p = $P)"
@@ -66,6 +73,7 @@ if [ ! -s "$O/train-$NAME.jsonl" ]; then
   (echo $BASHPID > "$G/cgroup.procs"; exec "$W/target-weak/release/examples/practise" "$F/$NAME.json" $TRAIN $KINDS "$P" "${EXPECTED:-$((FULL * SECONDS_ / 2400))}" 0 $SECONDS_ "$F/$NAME") > "$W/train.part" 2> "$W/train.err" && [ -s "$F/$NAME-time.bps" ] || stop "train $NAME" "$W/train.err"
   mv "$W/train.part" "$O/train-$NAME.jsonl"; cp "$W/train.err" "$O/minutes-$NAME.jsonl"; cat /sys/block/zram0/mm_stat > "$O/squeezed-$NAME.txt"; log "$NAME trained: $(tail -1 "$O/train-$NAME.jsonl" | cut -c1-300)"; save "$NAME trained"
 fi
+[ -z "${ONLY_TRAIN:-}" ] || { log "machine $M: $NAME trained, nothing else asked"; exit 0; }
 ours() { echo "blueprint:$1?tables=$2&$R&map=1"; }
 BASE=$(ours "$MWI" "$K60"); IT=$(ours "$F/$NAME-time.bps" "$K60"); PLAY=$(ours "$LAB/files/lean-1.bps" "$LAB/tables/k60s"); [ "$M" != 5 ] || PLAY=$BASE
 # This machine's weak tables, then one of each file among five strong strangers.

@@ -37,6 +37,7 @@
 
 use std::any::Any;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 
 use crate::copies::{Copies, Own, Shared};
 use crate::dense::DenseLayout;
@@ -132,6 +133,13 @@ pub trait HandGame: Game + Sync {
 
     /// What ending `ending` pays `player`.
     fn payoff(&self, deal: &mut Self::Deal, ending: u32, player: usize) -> Payoff;
+
+    /// How often the *other* players do any of their actions, each as likely, instead of what they meant to: the trained
+    /// player then learns to answer moves that nobody at its table would choose. Their averages keep what they meant.
+    /// 0, and no random number spent on it, unless a game says so.
+    fn slip(&self) -> f64 {
+        0.0
+    }
 }
 
 /// Moves `keep` of `hands` hands to the front, every choice of them equally likely: `swap`
@@ -176,6 +184,52 @@ pub struct Sharing {
     /// Each thread works on its own copies of the decision points it passes most, and merges
     /// them into the shared rows every this many of its rounds ([`crate::copies`]). 0: no copies.
     pub merge_every: u32,
+}
+
+/// A trembling hand: at each decision of the others, with chance `chance` the move is drawn
+/// evenly from all of its moves and not from the strategy. So what we answer to moves that our
+/// own strategies never make is trained too. What is added to the average is the strategy
+/// itself, as always. Nothing trembles unless [`Mccfr::set_tremble`](crate::Mccfr::set_tremble)
+/// asks for it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Tremble {
+    /// Above 0, at most 0.5.
+    pub chance: f64,
+    /// `None`: the others really err, and every value is that of a slightly different game.
+    ///
+    /// `Some(least)`: the game itself, nearly. A drawn move counts `strategy / chance of drawing
+    /// it` times, 0 for one the strategy never makes. That is so in every value *above* it, and
+    /// in the updates *behind* it, where `least` is added to the product of these factors.
+    /// Without `least` a place that no strategy plays to would never learn. With it, it learns
+    /// with a small weight, which regret matching doesn't see, as all of its updates have it.
+    /// Where the strategies do play, the others then tremble with a chance of only
+    /// `chance x least`.
+    pub corrected: Option<f64>,
+}
+
+/// Players from outside at the practice table. For a whole deal some of the others may be played
+/// by somebody else's rules and not by our own strategy. They learn nothing and add nothing to
+/// the average, and the traversing player isn't told who they are. Nobody comes unless
+/// [`Mccfr::set_visitors`](crate::Mccfr::set_visitors) asks for it.
+///
+/// Only one move is drawn for each decision of another player, so a visitor is asked about its
+/// own two cards and nothing else.
+pub trait Visitors<G: HandGame>: Send + Sync {
+    /// A thread's own place for them. It may remember what it likes for speed, but a run must not
+    /// depend on it: everything a deal needs is drawn in [`Visiting::sit`].
+    fn visiting(&self) -> Box<dyn Visiting<G>>;
+}
+
+/// One thread's visitors ([`Visitors::visiting`]).
+pub trait Visiting<G: HandGame>: Send + Sync {
+    /// The others' cards and the board are dealt: which seats are visitors for this whole deal, a
+    /// bit a seat. `player`'s own bit isn't looked at. Whether somebody is one must not depend on
+    /// the cards.
+    fn sit(&mut self, game: &G, deal: &G::Deal, player: usize, rng: &mut Rng) -> u16;
+
+    /// The action of the visitor to act at decision point `id`, by its place there. `path` holds
+    /// the actions from the first decision point to here, in the same way.
+    fn act(&mut self, game: &G, deal: &G::Deal, path: &[u8], id: u32, rng: &mut Rng) -> usize;
 }
 
 /// Locks for the groups of a layout, a few thousand of them shared by all groups: two
@@ -303,6 +357,7 @@ struct Scratch<D> {
     rounds: Vec<Round>,
     ranks: Vec<u32>,
     cuts: Vec<Cut>,
+    path: Vec<u8>,
 }
 
 impl<D: Default> Scratch<D> {
@@ -329,6 +384,7 @@ impl<D: Default> Scratch<D> {
                     count: [[[0.0; ROW]; 3]; MAX_ROUNDS],
                 })
                 .collect(),
+            path: Vec::with_capacity(64),
         }
     }
 }
@@ -343,6 +399,9 @@ pub(crate) struct EveryHand<G: Game> {
     pub locks: Locks,
     /// [`Sharing::merge_every`].
     pub merge_every: u32,
+    pub tremble: Option<Tremble>,
+    /// An `Arc<dyn Visitors<G>>`, seen by [`iteration_with_visitors`] only.
+    pub visitors: Option<Box<dyn Any + Send + Sync>>,
 }
 
 impl<G: HandGame> EveryHand<G> {
@@ -351,7 +410,19 @@ impl<G: HandGame> EveryHand<G> {
             iteration: iteration::<G>,
             locks: Locks::new(false),
             merge_every: 0,
+            tremble: None,
+            visitors: None,
         }
+    }
+}
+
+impl<G: HandGame + 'static> EveryHand<G> {
+    pub fn set_visitors(&mut self, visitors: Option<Arc<dyn Visitors<G>>>) {
+        self.iteration = match visitors {
+            None => iteration::<G>,
+            Some(_) => iteration_with_visitors::<G>,
+        };
+        self.visitors = visitors.map(|v| Box::new(v) as Box<dyn Any + Send + Sync>);
     }
 }
 
@@ -391,6 +462,27 @@ impl<G: Game> Core<G> {
 
 /// One traversal per player, players in order, each on cards of its own.
 fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker) {
+    round(core, w, None);
+}
+
+/// [`iteration`] with some of the others played from outside.
+fn iteration_with_visitors<G: HandGame + 'static>(core: &Core<G>, w: &mut Worker) {
+    let mut visiting: Box<Box<dyn Visiting<G>>> =
+        match w.visiting.take().map(<Box<dyn Any + Send + Sync>>::downcast) {
+            Some(Ok(v)) => v,
+            _ => {
+                let every = core.every_hand.as_ref().expect("an every-hand run");
+                let visitors = every.visitors.as_ref().expect("a run with visitors");
+                let visitors: &Arc<dyn Visitors<G>> =
+                    visitors.downcast_ref().expect("visitors of this game");
+                Box::new(visitors.visiting())
+            }
+        };
+    round(core, w, Some(&mut **visiting));
+    w.visiting = Some(visiting);
+}
+
+fn round<G: HandGame>(core: &Core<G>, w: &mut Worker, mut visiting: Option<&mut dyn Visiting<G>>) {
     let mut scratch: Box<Scratch<G::Deal>> =
         match w.hands.take().map(<Box<dyn Any + Send + Sync>>::downcast) {
             Some(Ok(s)) => s,
@@ -407,6 +499,10 @@ fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker) {
             hands = keep;
         }
         s.rounds.iter_mut().for_each(|r| r.ready = false);
+        let visitors = match &mut visiting {
+            None => 0,
+            Some(v) => v.sit(&core.game, &s.deal, player, &mut w.rng) & !(1 << player),
+        };
         let Places::Dense(layout) = &core.places else {
             unreachable!("every-hand runs have the dense layout");
         };
@@ -418,6 +514,14 @@ fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker) {
             layout,
             locks: together.then_some(&every.locks),
             copies: w.copies.as_deref_mut(),
+            tremble: every.tremble,
+            visiting: match &mut visiting {
+                Some(v) if visitors != 0 => Some(&mut **v),
+                _ => None,
+            },
+            visitors,
+            path: &mut s.path,
+            weight: 1.0,
             player,
             hands,
             some,
@@ -433,6 +537,7 @@ fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker) {
             waits: 0,
             added: core.count_updates.then_some(&mut w.added),
         };
+        t.path.clear();
         let (value, rows) = s.rows.split_at_mut(MAX_HANDS / ROW);
         t.enter(
             core.game.first(),
@@ -453,6 +558,14 @@ struct Traversal<'a, G: HandGame> {
     locks: Option<&'a Locks>,
     /// This thread's own copies of the busiest decision points, if it keeps any.
     copies: Option<&'a mut Copies>,
+    tremble: Option<Tremble>,
+    /// The visitors' thread and their seats. `None` where nobody visits in this deal.
+    visiting: Option<&'a mut dyn Visiting<G>>,
+    visitors: u16,
+    /// The actions that lead to the decision point being played, kept for visitors only.
+    path: &'a mut Vec<u8>,
+    /// The product of the factors of the others' moves so far, with [`Tremble::corrected`].
+    weight: f32,
     player: usize,
     hands: usize,
     /// Only some of the player's hands are there: rows hold the buckets they fall into.
@@ -672,18 +785,57 @@ impl<G: HandGame> Traversal<'_, G> {
             if p.seat as usize == self.player {
                 return self.own(id, p, e, likely, out, rows);
             }
-            let action = self.other(p, e.round);
-            match self.game.after(id, action) {
+            let (action, counts) = if self.visitors >> p.seat & 1 == 1 {
+                (self.visitor(id, p), 1.0)
+            } else {
+                self.other(p, e.round)
+            };
+            if self.visiting.is_some() {
+                self.path.push(action as u8);
+            }
+            let after = self.game.after(id, action);
+            if counts != 1.0 {
+                return self.scaled(after, counts, e, likely, out, rows);
+            }
+            match after {
                 After::Point(next) => id = next,
                 After::End(ending) => return self.end(ending, e, likely, out),
             }
         }
     }
 
+    /// The rest of [`Traversal::visit`] behind a move that counts `counts` times
+    /// ([`Tremble::corrected`]): in what is returned, in what is gathered on the side for the
+    /// round before, and in the weight of the updates behind it.
+    #[inline(never)]
+    fn scaled(
+        &mut self,
+        after: After,
+        counts: f32,
+        e: &mut Entry,
+        likely: &Row,
+        out: &mut Row,
+        rows: &mut [Row],
+    ) {
+        let mut less = [0.0; ROW];
+        for (x, y) in less[..e.buckets].iter_mut().zip(likely) {
+            *x = counts * y;
+        }
+        let before = self.weight;
+        self.weight *= counts;
+        match after {
+            After::Point(next) => self.visit(next, e, &less, out, rows),
+            After::End(ending) => self.end(ending, e, &less, out),
+        }
+        self.weight = before;
+        out[..e.buckets].iter_mut().for_each(|x| *x *= counts);
+    }
+
     /// Another player's decision: adds its strategy to the average and draws its action,
-    /// exactly as today's traversal does.
+    /// exactly as today's traversal does unless hands tremble. Also returns how many times the
+    /// action counts: 1, or [`Tremble::corrected`]'s factor.
     #[inline]
-    fn other(&mut self, p: Point, round: usize) -> usize {
+    fn other(&mut self, p: Point, round: usize) -> (usize, f32) {
         let seat = p.seat as usize;
         let mut bucket = self.others[seat][round] as usize;
         if bucket == u16::MAX as usize {
@@ -713,7 +865,32 @@ impl<G: HandGame> Traversal<'_, G> {
         if let Some(added) = &mut self.added {
             added.strategies += sums as u64;
         }
-        self.rng.sample(probs)
+        let slip = self.game.slip();
+        if slip > 0.0 && self.rng.next_f64() < slip {
+            return (self.rng.below(actions), 1.0);
+        }
+        let Some(Tremble { chance, corrected }) = self.tremble else {
+            return (self.rng.sample(probs), 1.0);
+        };
+        let action = if self.rng.next_f64() < chance {
+            self.rng.below(actions)
+        } else {
+            self.rng.sample(probs)
+        };
+        if corrected.is_none() {
+            return (action, 1.0);
+        }
+        let drawn = (1.0 - chance) * probs[action] + chance / actions as f64;
+        (action, (probs[action] / drawn) as f32)
+    }
+
+    /// The move of a player from outside ([`Visitors`]). Nothing is added to the average.
+    #[inline(never)]
+    fn visitor(&mut self, id: u32, p: Point) -> usize {
+        let visiting = self.visiting.as_deref_mut().expect("somebody visits");
+        let action = visiting.act(self.game, self.deal, self.path, id, self.rng);
+        assert!(action < p.actions as usize, "a visitor's move is one of the decision point's");
+        action
     }
 
     /// Where this thread's own copy of `group` is, if it has one.
@@ -757,10 +934,15 @@ impl<G: HandGame> Traversal<'_, G> {
         } else {
             regret.matching_rows(first, sets, strategy, next);
         }
+        let depth = self.path.len();
         for a in 0..actions {
             let s = &strategy[a];
             for b in 0..buckets {
                 next[b] = likely[b] * s[b];
+            }
+            if self.visiting.is_some() {
+                self.path.truncate(depth);
+                self.path.push(a as u8);
             }
             match self.game.after(id, a) {
                 After::Point(m) => self.visit(m, e, next, &mut values[a], rows),
@@ -776,6 +958,12 @@ impl<G: HandGame> Traversal<'_, G> {
         for v in values.iter_mut() {
             for b in 0..buckets {
                 v[b] -= out[b];
+            }
+        }
+        if let Some(least) = self.tremble.and_then(|t| t.corrected) {
+            let weight = self.weight + least as f32;
+            for v in values.iter_mut() {
+                v[..buckets].iter_mut().for_each(|x| *x *= weight);
             }
         }
         if let Some(added) = &mut self.added {

@@ -72,7 +72,7 @@ fn main() {
     let get = |key: &str, usual: &'static str| args.get(key).copied().unwrap_or(usual);
     let number = |key: &str, usual: &'static str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
     let (seed, strikes, tables) = (number("seed", "0"), number("strikes", "0"), number("tables", "0"));
-    assert!([seed, strikes].iter().all(|x| (1_317_111..=1_317_200).contains(x)), "--seed, --strikes: two of the council's");
+    assert!([seed, strikes].iter().all(|x| [1_317_111..=1_317_200, 1_317_881..=1_317_940].iter().any(|ours| ours.contains(x))), "--seed, --strikes: two of the council's");
     assert!((1_316_601..=1_316_700).contains(&tables), "--tables: a tuning seed");
     let kind = exam::Kind::named(get("kind", "")).expect("--kind: one of the exam's");
     let (sessions, first, deals) = (number("sessions", "8"), number("first", "0"), number("deals", "600"));
@@ -80,7 +80,7 @@ fn main() {
     let sep = if get("file", "").contains('?') { '&' } else { '?' };
     let open = |options: &str| {
         let name = format!("{}{sep}{options}", get("file", ""));
-        Arc::new(Named::parse(&name).and_then(|x| x.open()).unwrap_or_else(|e| panic!("{name}: {e}")))
+        Arc::new(Named::open_on_trial(&name).unwrap_or_else(|e| panic!("{name}: {e}")))
     };
     let council = open(get("council", ""));
     let plain = agent("plain", open("kinds=none&notes=off&gate=off"));

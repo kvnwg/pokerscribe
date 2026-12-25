@@ -404,11 +404,13 @@ OWN_RULE = "its own rule"       # what the outside bot does where its file has n
 # --- two councils on one file (docs/research/runs/exam/fourth/PLAN.md) ---
 
 NEW = "new-council"
-# What a new council may say besides today's words: a fifth and sixth kind of model, who decides (``agree``) and what it leaves out (``bluffs``, ``folds``, ``calls``, ``weak``). They are
-# the words that the engine takes in an agent's name (``WEIGHED`` in ENGINE_WORDS). No clock, no frozen notes and no models fitted to a player: those can't be tested against
-# somebody who fakes weakness (exam/next/AFTER.md, "The review").
+# What a new council may say besides today's words: a fifth and sixth kind of model, who decides (``agree``), what it leaves out (``bluffs``, ``folds``, ``calls``, ``weak``),
+# an account that may go below 0 (``debts``) and models that fold to big bets more often than they say (``shy``). They are the words that the engine takes in an agent's name
+# (``WEIGHED`` in ENGINE_WORDS). No clock, no frozen notes and no models fitted to a player: those can't be tested against somebody who fakes weakness (exam/next/AFTER.md, "The review").
 PEOPLE_FIRST, WORD = "sealed people first", "word on them"
-NEW_COUNCIL_MORE = {"kinds": "GTDR[A-Z]{0,2}", "agree": "on|off", "bluffs": "on|off|agree", "folds": "on|off", "calls": "on|off", "weak": r"0\.\d+"}
+_SIX = r"\d+(?:\.\d+)?(?::\d+(?:\.\d+)?){5}"      # six numbers, one for each size of bet
+NEW_COUNCIL_MORE = {"kinds": "GTDR[A-Z]{0,2}", "agree": "on|off", "bluffs": "on|off|agree", "folds": "on|off", "calls": "on|off", "weak": r"0\.\d+", "debts": "on|off",
+                    "shy": f"{_SIX}|[A-Z]{_SIX}(?:_[A-Z]{_SIX})*"}
 ENGINE_WORDS = os.path.join(J.ROOT, "engine", "crates", "council", "src", "agent.rs")
 ENGINE_KINDS = os.path.join(J.ROOT, "engine", "crates", "council", "src", "models.rs")
 FAKER_LIMIT = 5.0       # the council's own bar: the upper bound of the best trick over a session (council/next_version/PLAN.md, "Step 1")
@@ -506,7 +508,7 @@ def new_council_beside(on: str, x: dict) -> List[str]:
         f"**Two attackers against five councils that are already open didn't play here.** Before this exam, on the same file: {x['strikes']}",
         f"**Somebody who has our file, knows the council and fakes weakness didn't sit here.** Before this exam the best trick won {x['fakes weakness']} bb/100 more over a session from "
         f"five councils than from five plain files ({x['how']}). Under {FAKER_LIMIT:g} with the error in it was asked.",
-        "**An attacker who plans ahead for the council played nowhere,** and names that change are only reported. What either could win is unknown.",
+        "**An attacker who plans ahead for the council played nowhere,** and names that change are only reported. What either could win is unknown, beyond what the figure above holds.",
         "**No real people sat here.** And one of the council's kinds of model comes from the same maker as each weak kind here, which no real player does. A lead that lives from "
         f"that shows here and not at a real table. Its own tests say: {x['own tests']}",
         *([] if x[PEOPLE_FIRST] == OUT else ["The folk's sealed people were played on the same machine before this exam's first hand, and it had to win there first. That page isn't part of this one."]),

@@ -217,14 +217,18 @@ dependencies = [
  "abstract_game",
  "arena",
  "blueprint",
+ "cfr",
  "eval",
  "exam",
+ "folk",
+ "folknet",
  "gut",
  "lbr",
  "lbr6",
  "nlhe",
  "outside",
  "rayon",
+ "serde_json",
 ]
 
 [[package]]
@@ -339,12 +343,22 @@ dependencies = [
  "council",
  "eval",
  "exam",
+ "folknet",
  "lbr",
  "nlhe",
  "outside",
  "rayon",
  "search",
  "serde_json",
+]
+
+[[package]]
+name = "folknet"
+version = "0.1.0"
+dependencies = [
+ "arena",
+ "eval",
+ "nlhe",
 ]
 
 [[package]]
@@ -946,6 +960,18 @@ name = "toygames"
 version = "0.1.0"
 dependencies = [
  "cfr",
+]
+
+[[package]]
+name = "trainer"
+version = "0.1.0"
+dependencies = [
+ "arena",
+ "blueprint",
+ "council",
+ "exam",
+ "lbr6",
+ "serde_json",
 ]
 
 [[package]]

@@ -6,7 +6,7 @@ Read once each, by the programs and the bars that were written before the launch
 
 **Our best bot and the old rule engine B0 can't be told apart there.** Our bot wins 41.8 ± 2.2 bb/100, B0 45.7 ± 2.2. On the same cards the difference is **-3.8 ± 2.3**, so with 95% certainty it lies between -8.4 and +0.7. At the exam's three weak kinds our bot is 6 to 13 ahead of B0.
 
-**Our best bot and the outside bot's file with the same council can't be told apart either:** +5.6 ± 3.0 for ours over the 600 tables that both have played (between -0.4 and +11.5). These tables speak for neither.
+**Our best bot wins clearly more there than the outside bot's file with the same council: +7.7 ± 2.4** (95%: +2.9 to +12.4). That is the planned reading over all 1,000 tables, finished at 19:07 UTC, once the outside bot's last 400 tables (#403) lay beside ours. The first reading had only 600 of them: +5.6 ± 3.0, not told apart.
 
 1,000 tables of 300 hands, no rake. Each weak player is made of one real person from recorded hands without names, and doesn't adapt. Same seat, cards and people for everybody:
 
@@ -17,20 +17,20 @@ Read once each, by the programs and the bars that were written before the launch
 | `big-tree` with the average at 0.24 (not chosen, not safe-tested on this file) | 1,000 | +50.1 ± 2.3 |
 | R4 alone | 1,000 | +16.6 ± 2.1 |
 | B0, the old rule engine | 1,000 | +45.7 ± 2.2 |
-| The outside bot's file with today's council | 600 | +37.1 ± 2.7 |
-| The outside bot's file alone | 600 | +20.3 ± 2.7 |
+| The outside bot's file with today's council | 1,000 | +34.1 ± 2.1 |
+| The outside bot's file alone | 1,000 | +18.1 ± 2.1 |
 
 | Table by table, on the same cards | Tables | Difference |
 | --- | --- | --- |
 | **Our best bot minus B0** (main question 1) | 1,000 | **-3.8 ± 2.3** |
-| **Our best bot minus the outside bot's file with the council** (main question 2) | 600 | **+5.6 ± 3.0** |
+| **Our best bot minus the outside bot's file with the council** (main question 2) | 1,000 | **+7.7 ± 2.4** |
 | What today's council adds to `big-tree` | 1,000 | +17.6 ± 1.2 |
-| What it adds to the outside bot's file | 600 | +16.8 ± 1.4 |
+| What it adds to the outside bot's file | 1,000 | +16.0 ± 1.1 |
 | The average at 0.24 minus today's council, on `big-tree` | 1,000 | +8.3 ± 1.9 |
 | `big-tree` alone minus R4 alone | 1,000 | +7.6 ± 1.8 |
-| `big-tree` alone minus the outside bot's file alone | 600 | +4.5 ± 2.9 |
+| `big-tree` alone minus the outside bot's file alone | 1,000 | +6.1 ± 2.3 |
 
-`results/page.txt` has the same tables in blocks of 200.
+`results/page-all-1000.txt` has the same tables in blocks of 200, `results/page.txt` the first reading, as the machine printed it.
 
 **What it means**
 
@@ -65,4 +65,4 @@ This was the one check that the third exam had missed. It is made now, so our be
 ## 3. The job itself
 
 - **$1.22 of the $5 cap,** 12 minutes to come up, 9 for the tables, 35 for BR6. No Spot stop, no step failed. The machine and its disk deleted themselves; `leftovers` found neither.
-- `results/` has the reader's page and BR6's own answer. The rows of the 1,000 tables (124 KB) are on the owner's laptop and aren't here yet.
+- `results/page.txt` is the reader's page as the machine printed it, `results/raw.tar.xz` holds all 14 result files with the rows of the 1,000 tables (sha256 `8c5d8932...`). Printed again from them: every figure of our own bots is the same.
