@@ -70,6 +70,7 @@ jobs:
             if (-not $said.Contains($line)) { throw "it doesn't say: $line" }
           }
           if (Test-Path .venv) { throw "it began before everything was there" }
+          exit 0  # not the script's own 1
 
       - name: The owner's script, with a tiny bot
         run: |

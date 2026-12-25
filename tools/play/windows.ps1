@@ -74,6 +74,18 @@ function Test-Disk([int]$needed, [string]$folder) {
     }
 }
 
+# Windows deletes no file that a program still reads: then this waits until the table is closed.
+function Remove-Free([string]$file, [string]$what) {
+    $said = $false
+    while (Test-Path -LiteralPath $file) {
+        try { Remove-Item -Force -LiteralPath $file } catch {
+            if (-not $said) { Write-Host "$what is ready, but a table still uses the old one. Close the table: this goes on by itself." }
+            $said = $true
+            Start-Sleep 2
+        }
+    }
+}
+
 # ----- what is there, and what is missing -----
 
 if ($Bot -and -not (Test-Path -LiteralPath $Bot.Split("?")[0])) { Stop-Here "The strategy file isn't there: $($Bot.Split("?")[0])" }
@@ -130,7 +142,8 @@ if ($needEngine -or $needBot) {
     New-Item -ItemType Directory $work | Out-Null
     # What this window has now, to put it back at the end.
     $before = @{}
-    foreach ($name in "PATH", "RUSTUP_TOOLCHAIN", "CARGO_TARGET_DIR", "CARGO_PROFILE_RELEASE_LTO", "CARGO_PROFILE_RELEASE_CODEGEN_UNITS") {
+    foreach ($name in "PATH", "RUSTUP_TOOLCHAIN", "CARGO_TARGET_DIR", "CARGO_PROFILE_RELEASE_LTO", "CARGO_PROFILE_RELEASE_CODEGEN_UNITS",
+        "PYO3_PYTHON", "PYO3_USE_RAW_DYLIB") {
         $before[$name] = [Environment]::GetEnvironmentVariable($name)
     }
     try {
@@ -145,12 +158,20 @@ if ($needEngine -or $needBot) {
         # Quicker to build, and the same moves: linking the whole engine as one piece takes minutes and much memory.
         $env:CARGO_PROFILE_RELEASE_LTO = "off"
         $env:CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16"
+        # Python's own library file is used to link with it. The other way needs a tool that this kind of Rust lacks.
+        $env:PYO3_PYTHON = $venv
+        $env:PYO3_USE_RAW_DYLIB = "0"
 
         if ($needEngine) {
             Write-Host "Building the engine part. This takes a few minutes; nothing else has to be done."
-            & $venv -m pip install --quiet --disable-pip-version-check --force-reinstall --no-deps ./engine/crates/py
-            if ($LASTEXITCODE -or -not (Test-Line $venv "import pokerscribe_engine as p; p.PlayTable")) {
-                Stop-Here "The engine part could not be built. The lines above say why."
+            & cargo build --release --locked --quiet --manifest-path engine\Cargo.toml -p py --features python
+            if ($LASTEXITCODE) { Stop-Here "The engine part could not be built. The lines above say why." }
+            $module = ".venv\Lib\site-packages\pokerscribe_engine.pyd"
+            Remove-Free $module "The new engine part"
+            Copy-Item "$work\release\pokerscribe_engine.dll" $module
+            if (-not (Test-Line $venv "import pokerscribe_engine as p; p.PlayTable")) {
+                & $venv -c "import pokerscribe_engine as p; p.PlayTable"
+                Stop-Here "The engine part was built, but Python can't load it. The lines above say why."
             }
         }
         if ($needBot) {
@@ -171,14 +192,7 @@ if ($needEngine -or $needBot) {
             if ($Rounds) { $more = "--rounds", $Rounds }
             & "$work\release\small-bot.exe" $new $more
             if ($LASTEXITCODE) { Stop-Here "The bot could not be made. The lines above say why." }
-            $said = $false
-            while (Test-Path "$place\strategy.bps") {  # Windows deletes no file that a program still reads
-                try { Remove-Item -Force "$place\strategy.bps" } catch {
-                    if (-not $said) { Write-Host "The new bot is ready, but the old one still sits at a table. Close the table: this goes on by itself." }
-                    $said = $true
-                    Start-Sleep 2
-                }
-            }
+            Remove-Free "$place\strategy.bps" "The new bot"
             if (Test-Path "$place\tables") { Remove-Item -Recurse -Force "$place\tables" }
             Move-Item "$new\tables" "$place\tables"
             Move-Item "$new\strategy.bps" "$place\strategy.bps"
