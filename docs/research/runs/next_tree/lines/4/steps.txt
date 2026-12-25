@@ -20,3 +20,14 @@
 2026-12-25T16:16:13Z amateur-first.jsonl done, 6 s
 2026-12-25T16:16:18Z learned-first.jsonl done, 6 s
 2026-12-25T16:16:21Z train between
+2026-12-25T17:02:13Z five-b-second.jsonl done, 199 s
+2026-12-25T17:04:21Z in-b-second.jsonl done, 128 s
+2026-12-25T17:05:46Z five-third-second.jsonl done, 85 s
+2026-12-25T17:07:43Z in-third-second.jsonl done, 117 s
+2026-12-25T17:09:09Z five-lean-second.jsonl done, 86 s
+2026-12-25T17:11:16Z in-lean-second.jsonl done, 126 s
+2026-12-25T17:12:05Z five-odd-second.jsonl done, 49 s
+2026-12-25T17:12:40Z folk-second.jsonl done, 35 s
+2026-12-25T17:12:44Z formula-second.jsonl done, 3 s
+2026-12-25T17:12:48Z amateur-second.jsonl done, 4 s
+2026-12-25T17:12:52Z learned-second.jsonl done, 4 s
