@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex};
 
 use arena::{play_sessions, Agent, SessionConfig, SessionSeen};
 use council::account::paid;
-use council::agent::{agent, heard, Council, Named};
+use council::agent::{agent, heard, Council, Named, Trial};
 use council::notes::Notes;
 use holed::{Hole, Holed};
 use lbr::PublicState;
@@ -19,7 +19,8 @@ mod toy;
 impl council::File for toy::Toy {}
 
 fn council(options: &str) -> Arc<Council> {
-    Arc::new(Council::new(Arc::new(toy::Toy), Named::parse(options).expect("options").options))
+    let (trial, options) = Trial::split(options).expect("options");
+    Arc::new(Council::new(Arc::new(toy::Toy), Named::parse(&options).expect("options").options).on_trial(trial))
 }
 
 fn file() -> Agent {
@@ -81,6 +82,27 @@ fn who_plays_our_file_pays_nothing() {
     assert!(accounts.values().all(|&x| x == 0.0), "{accounts:?}");
     let (_, plain) = play(file(), "toy?kinds=none&notes=off&gate=on&salt=9", 40, 4);
     assert_eq!(moves, plain);
+}
+
+/// With `debts=on` what a player gains over our file is taken off in full, and an account can be below 0. The usual one is the same, stopped at 0.
+#[test]
+fn an_account_with_debts_forgets_nothing() {
+    // a price nobody can pay, so that both councils play the file and see the same hands
+    let (usual, _) = play(caller(), "toy?salt=9&gate=off&pays=100000", 40, 4);
+    let (owes, _) = play(caller(), "toy?salt=9&gate=off&pays=100000&debts=on", 40, 4);
+    let mut below = 0;
+    for session in 0..4 {
+        let (mut stopped, mut before) = (0.0f64, 0.0);
+        for hand in 1..=40 {
+            let now = owes[&(session, hand)];
+            stopped = (stopped + now - before).max(0.0);
+            before = now;
+            assert!((usual[&(session, hand)] - stopped).abs() < 1e-9, "session {session}, hand {hand}");
+            below += (now < 0.0) as u32;
+        }
+    }
+    println!("{below} of 160 hands ended with an account below 0");
+    assert!(below > 0);
 }
 
 /// Somebody who calls everything pays, and only then does the council play against them.

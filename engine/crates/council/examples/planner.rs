@@ -31,7 +31,7 @@ use std::sync::{Arc, Mutex};
 use arena::{mix, play_sessions, Agent, Player, SessionConfig, SessionSeen, View};
 use blueprint::seat::visible_state;
 use council::account::{compare, paid, DEALS, WOULD};
-use council::agent::{agent, heard, Council, Known, Listener, Named};
+use council::agent::{agent, heard, Council, Known, Listener, Named, Trial};
 use council::cards::Starts;
 use council::fixed::{spot, turned};
 use council::notes::Notes;
@@ -307,7 +307,12 @@ fn main() {
     let ours = open("salt=1&home=seat&kinds=none&notes=off&gate=off");
     let plain = agent("plain", Arc::clone(&ours));
     let play: Shared = Arc::new(Readable::new(Arc::clone(&ours), None));
-    let councils = args.get("council").map(|x| open(x));
+    // The words of a trial that no name may ask for come out first.
+    let (trial, council_words) = Trial::split(get("council", "salt=1&pays=1")).unwrap_or_else(|e| panic!("{e}"));
+    let councils = args.contains_key("council").then(|| {
+        let named = Named::parse(&name_of(&council_words)).and_then(|x| x.open()).unwrap_or_else(|e| panic!("--council: {e}"));
+        Arc::new(named.on_trial(trial))
+    });
     // The strategies of the five others, and their seats.
     let sure: Arc<Mutex<HashMap<(u64, u32), f64>>> = Arc::default();
     let told: Arc<Mutex<HashMap<u64, Told>>> = Arc::default();
@@ -390,7 +395,7 @@ fn main() {
                             text.lines().map(|x| x.split_whitespace().map(|x| x.parse().expect("numbers")).collect()).collect()
                         }
                     };
-                    let options = Named::parse(&name_of(get("council", "salt=1&pays=1"))).expect("opened before").options.clone();
+                    let options = Named::parse(&name_of(&council_words)).expect("opened before").options.clone();
                     let live = who.starts_with("plans:").then(|| Live {
                         council: Arc::clone(councils.as_ref().expect("plans: --council")),
                         told: Arc::clone(&told),

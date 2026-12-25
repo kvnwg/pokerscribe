@@ -126,6 +126,9 @@ pub struct Trial {
     pub fitted: usize,
     /// [`Weighing::allowed`]: what it leaves out.
     pub allowed: Allowed,
+    /// With `pays`: an account may go below 0. Otherwise it stops there, and an attacker whose bookings go up and down gets the good luck for nothing
+    /// (`docs/research/runs/council/planner/README.md`).
+    pub debts: bool,
 }
 
 /// A power of [`Trial::within`] or [`Trial::between`] after so many hands.
@@ -135,7 +138,7 @@ fn power(p: f64, hands: u32) -> f64 {
 
 impl Trial {
     /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=N`, `pool=on|off`, `within=X`, `between=X`,
-    /// `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, and `bluffs=on|agree|off`, `folds=on|off`, `calls=on|off`, `weak=X` ([`Allowed`]). What is
+    /// `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `debts=on|off`, and `bluffs=on|agree|off`, `folds=on|off`, `calls=on|off`, `weak=X` ([`Allowed`]). What is
     /// left is for [`Named::parse`].
     pub fn split(words: &str) -> Result<(Trial, String), String> {
         let (mut trial, mut rest) = (Trial::default(), vec![]);
@@ -149,6 +152,7 @@ impl Trial {
             match word.split_once('=') {
                 Some(("agree", x)) => trial.agree = on(x)?,
                 Some(("pool", x)) => trial.pool = on(x)?,
+                Some(("debts", x)) => trial.debts = on(x)?,
                 Some(("bluffs", "agree")) => trial.allowed.bluffs = Bluffs::Agreed,
                 Some(("bluffs", x)) => trial.allowed.bluffs = if on(x)? { Bluffs::Yes } else { Bluffs::No },
                 Some(("folds", x)) => trial.allowed.folds = on(x)?,
@@ -175,7 +179,7 @@ impl Default for Trial {
     /// None: as every named council weighs them.
     fn default() -> Trial {
         let Weighing { agree, margin, deals, allowed, .. } = Weighing::usual(0.0);
-        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, pull: None, fitted: 64, allowed }
+        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, pull: None, fitted: 64, allowed, debts: false }
     }
 }
 
@@ -644,7 +648,8 @@ impl Player for Seated {
                 if let Some(costs) = costs {
                     let shown = view.shown(seat).is_some();
                     let salt = self.council.options.fixed.as_ref().map_or(0, |x| x.salt);
-                    notes.settle(costs[seat], if shown { paid(&s, seat, self.council.file(), salt) } else { 0.0 });
+                    let gave = if shown { paid(&s, seat, self.council.file(), salt) } else { 0.0 };
+                    if self.council.trial.debts { notes.settle_with_debts(costs[seat], gave) } else { notes.settle(costs[seat], gave) }
                 }
             }
         }

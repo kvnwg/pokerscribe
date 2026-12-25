@@ -92,6 +92,11 @@ impl Notes {
         self.paid = (self.paid - cost + gave).max(0.0);
     }
 
+    /// The same for an account that may go below 0 ([`crate::agent::Trial::debts`]): then bad luck in what is booked isn't forgotten either.
+    pub fn settle_with_debts(&mut self, cost: f64, gave: f64) {
+        self.paid += gave - cost;
+    }
+
     /// How much each model of a kind counts: 1 for the one that fits best.
     pub fn weights(&self, kind: usize) -> Vec<f64> {
         let best = self.models[kind].iter().copied().fold(f64::MIN, f64::max);
