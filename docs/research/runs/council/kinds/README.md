@@ -1,6 +1,6 @@
 # Would more makers of model pay?
 
-25 December 2026, $0, one free container. **Step 1's deciding figure is read (09:01 UTC): it still rises, narrowly, and a sixth kind would bring little by itself.** The runs beside it are playing.
+25 December 2026, $0, one free container. **Step 1's deciding figure is read (09:01 UTC): it still rises, narrowly, and a sixth kind would bring little by itself. W's first bits are read (10:48 UTC): it foretells weak players worse than any other kind.** W's deciding run in chips is playing.
 
 Our council asks four kinds of model, and the plain average of their figures decides. A kind that knows the player's maker is worth +27 ± 4 bb/100 with the usual caution (`../reading/README.md`). Real players are mostly strangers to all our kinds. **Does one more kind help too if it is a stranger like the others?**
 
@@ -18,6 +18,20 @@ Our council asks four kinds of model, and the plain average of their figures dec
 | --- | --- | --- | --- | --- |
 | Formula players | +8 ± 4 | +4 ± 3 | +1 ± 4 | (related) |
 | Amateurs | **-5 ± 3** | +6 ± 3 | (related) | **+15 ± 3** |
+
+## Step 2, W's first bits
+
+24 sessions a maker, after 30 hands and more, only kinds that don't know the maker, each decision counted by the size of the pot. **They decide nothing.** Bits lost a decision, fewer is better:
+
+| | Formula | Amateur | Learned | Together |
+| --- | --- | --- | --- | --- |
+| The strangers' average | 0.614 | 0.452 | 0.458 | 0.508 |
+| The best of them alone | D 0.739 | G 0.491 | G 0.433 | |
+| The worst of them alone | T 0.825 | T 0.620 | R 0.516 | |
+| **W alone** | **1.349** | **1.078** | **0.717** | **1.048 ± 0.034** |
+| **W added to the average** | +0.030 ± 0.008 | +0.028 ± 0.006 | **-0.080 ± 0.027** | **-0.007 ± 0.010** |
+
+**W by itself is the worst of all kinds.** Its players make sense in every spot, and the weak players of the exam don't. In the average it helps at the learned players and harms a little at the others. Together it is nothing to be seen. By the plain cards in the hand instead of the pot it is the same (`w_bits.txt`). So I now expect less from the chips than the +3 I wrote before.
 
 ## Step 1, the plan
 
