@@ -126,6 +126,24 @@ def reading(cfg: dict, lines: Sequence[dict]) -> dict:
             "written_first": written, "lost": lost, "warm": {"new": rate(r["new"]), "today": rate(r["today"])}, "fresh": fresh}
 
 
+def readable(row: str) -> str:
+    """A row of perf's table with Rust's names in plain words: ``_RNvMs2_NtCsl4qTAj3Yvwa_3cfr5storeNtB5_7Regrets8matching``
+    is ``cfr::store::Regrets::matching``. Not every perf knows how."""
+    def name(m) -> str:
+        text, i, words = m.group(0), 2, []
+        while i < len(text):
+            mark = re.compile(r"[sB][0-9A-Za-z]*_").match(text, i)      # a number that tells two names apart, or a pointer back
+            size = re.compile(r"\d+").match(text, i)
+            if size:
+                i = size.end() + (text[size.end():size.end() + 1] == "_")
+                words.append(text[i:i + int(size.group(0))])
+                i += int(size.group(0))
+            else:
+                i = mark.end() if mark else i + 1
+        return "::".join(words) if words else text
+    return re.sub(r"\s+-\s+-$", "", re.sub(r"_R\w+", name, row.rstrip())).rstrip()[:200]
+
+
 class Job:
     def __init__(self, cfg: dict, folder: str, engine: str, perf: Optional[str] = None):
         self.cfg, self.dir, self.engine = cfg, os.path.abspath(folder), engine
@@ -198,7 +216,7 @@ class Job:
             except (OSError, subprocess.SubprocessError) as e:
                 self.note(f"no table of {start}, {leg}: {e}")
                 continue
-            rows = [x.rstrip()[:160] for x in text.splitlines() if x.strip() and not x.startswith("#")]
+            rows = [readable(x) for x in text.splitlines() if x.strip() and not x.startswith("#")]
             with open(self.path(f"{PREFIX}perf-{start}-{leg}.txt"), "w", encoding="utf-8") as f:
                 f.write("\n".join(rows[:40]) + "\n")
             os.remove(data)

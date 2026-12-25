@@ -227,6 +227,7 @@ impl Locks {
     }
 
     #[cold]
+    #[inline(never)] // so that a profile shows it
     fn wait(lock: &AtomicBool) {
         let mut tries = 0u32;
         loop {
@@ -246,6 +247,7 @@ impl Locks {
     }
 
     #[cold]
+    #[inline(never)] // so that a profile shows it
     fn wait_patiently(lock: &AtomicBool) {
         let mut pause = 4;
         loop {

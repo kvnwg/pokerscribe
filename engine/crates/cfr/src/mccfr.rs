@@ -842,7 +842,9 @@ impl<G: Game> Mccfr<G> {
             let rng = Rng::for_thread(seed, self.workers.len());
             self.workers.push(Worker::new(rng));
         }
-        self.workers.iter_mut().for_each(|w| w.added = Added::default());
+        for w in &mut self.workers {
+            w.added = Added::default();
+        }
         self.workers[0].added = added;
         self.new_copies();
     }

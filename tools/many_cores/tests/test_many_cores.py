@@ -187,6 +187,14 @@ def test_the_time_limit_ends_the_plan(machine):
     assert s["ended"] == ["as-it-was"] and "time limit" in s["notes"][-1] and s["outcome"]["verdict"] == "unfinished"
 
 
+def test_a_profiles_names_are_readable():
+    row = "    14.89%  engine-bin   [.] _RNvMs2_NtCsl4qTAj3Yvwa_3cfr5storeNtB5_7Regrets8matching     -      -  "
+    assert J.readable(row) == "    14.89%  engine-bin   [.] cfr::store::Regrets::matching"
+    assert J.readable("  0.3%  [kernel]  [k] clear_page_erms") == "  0.3%  [kernel]  [k] clear_page_erms"
+    longer = "[.] _RNvMs3_NtCsl4qTAj3Yvwa_3cfr5handsINtB5_9TraversalINtNtCs6Kw7QfdYdd5_13abstract_game10table_game9TableGameE3ownB1_"
+    assert J.readable(longer) == "[.] cfr::hands::Traversal::abstract_game::table_game::TableGame::own"
+
+
 def test_without_perf_the_job_goes_on(machine):
     r = machine.run(perf=shutil.which("false"))
     assert r.returncode == 0 and machine.summary()["outcome"]["verdict"] == "train"
