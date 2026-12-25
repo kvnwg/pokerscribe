@@ -18,7 +18,7 @@ def name(kind, arm):
     """An arm in plain words."""
     if arm == "plain":
         return "plain"
-    w = dict(p.split("=", 1) for p in arm.split("&"))
+    w = dict(p.split("=", 1) for p in arm.split("&") if p != "away")      # away: ../reading/chips.py's word for "without the related kind"
     times = f", {w['deals']} times the deals" if "deals" in w else ""
     if "see" in w:
         return "the truth" + times
