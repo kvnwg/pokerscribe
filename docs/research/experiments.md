@@ -12230,6 +12230,17 @@ The six pairs of trainings again (bigger tree and today's, 128 hands a deal, 60 
 - That it adds more to the bigger tree (+1.21 ± 0.46) wasn't the question, and two pairs show about none of it: not proven.
 - **Not measured:** full-size files with 200 card groups, and the council among strong players on this tree.
 
+## The safer council on the bigger tree's file: no trick pays, nothing lost among strong files (25 Dec 2026, $0)
+
+The two free tests that the council passed on the other files, now on `six-mwi` (128 hands a deal, 60 card groups, 40 minutes; one new pair, because the six pairs' files are on other machines). Rules, sizes and the second trick were fixed before.
+Seeds 1,317,781 to 1,317,800. **`runs/trainer_hands/council_tricks/README.md`**, bb/100:
+
+- **The trick holds: +0.8 ± 0.5** over a session for the best of ten (upper 95% bound +1.7, 5 allowed): acts weak, then strikes as fcpa6 for as long as the account pays. Live -1.3 ± 1.5 and -1.7 ± 1.5.
+- **Limps look less odd on this tree:** 43% of the councils are open after five limps, 74% after ten (77% after five on the outside bot's file). The cheapest other way, checking and calling at most one big blind, opens 80% after five. A strike wins as much as elsewhere.
+- **Who leaves and comes back under a new name,** no bar: +2.7 ± 1.5 per 100 hands from one council alone, +10.2 ± 5.7 from five.
+- **Among strong files it holds: +0.11 ± 0.12** in chips, -0.02 ± 0.06 priced, 1,200 sessions (above -1 after two errors). Half of them were among today's tree with the same card groups, an easy test. The small stranger alone: +0.22 ± 0.24 and -0.06 ± 0.13.
+- **Not shown:** a second training, a full-size file, other attackers than fcpa6.
+
 ## The small bot for the play table: near R4 at weak tables, made in minutes (24 Dec 2026, $0)
 
 The play table (`docs/PLAY_TABLE.md`) needs a strategy that the owner's laptop can make and hold. `engine/crates/play`'s `small-bot`: 10 card groups by the chance to win, `six-lean`, every hand at once, 6 million

@@ -1,0 +1,7 @@
+among five of lean  : plain file  +1.38, council minus plain: chips  +0.01 ± 0.02 (spread 0), priced  +0.01 ± 0.01; 0.00% of its moves changed, 592 of 600 sessions the same
+among five of small : plain file +10.51, council minus plain: chips  +0.22 ± 0.24 (spread 6), priced  -0.06 ± 0.13; 0.22% of its moves changed, 350 of 600 sessions the same
+both together, chips :  +0.11 ± 0.12, less two errors -0.12
+both together, priced:  -0.02 ± 0.06, less two errors -0.15
+0 illegal moves
+
+ANSWER: IT HOLDS, both figures less two errors have to be above -1.
