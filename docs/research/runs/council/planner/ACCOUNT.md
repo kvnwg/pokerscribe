@@ -31,7 +31,7 @@ So the bound now counts every way of paying, with the error of what each costs. 
 - the error holds both the strike's (V1b, `trap6`, now 16 sessions: +0.623 ± 0.077 a hand, `reading-strikes16.txt`) and that of what paying costs (now 600 sessions). **The form's bound is the highest of the plans' bounds.** That is on the safe side.
 - The dynamic program over the account and the hands left did no better than these plans, also with the higher strike.
 
-**The prices, fixed at 16:25 UTC (`forms.txt`), before any of the four forms played a weak table: 0.20 as it is, 0.17 with debts, 0.19 with a credit of 5, 0.16 with both.** Every one has an upper bound of +4.6 or +4.7, and one cent less is above +5 (`reading-shapes.txt`).
+**The prices, fixed at 16:23 UTC (`forms.txt`), before any of the four forms played a weak table: 0.20 as it is, 0.17 with debts, 0.19 with a credit of 5, 0.16 with both.** Every one has an upper bound of +4.6 or +4.7, and one cent less is above +5 (`reading-shapes.txt`).
 
 ## The weak tables
 
@@ -77,7 +77,7 @@ bash $W build
 bash $W train          # only if there is no lab file of the tree six-mwi with 60 card groups on the machine
 export FILE=$OUT/mwi-1.bps TABLES=$OUT/k60      # or your own, for example pair-lab/lab/mwi-2.bps and pair-lab/lab/k60
 bash $W fixed
-git pull origin claude/outside-base-1      # forms.txt is there since 16:25 UTC
+git pull origin claude/outside-base-1      # forms.txt is there since 16:23 UTC
 bash $W forms
 ```
 

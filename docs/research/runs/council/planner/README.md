@@ -1,6 +1,6 @@
 # PLANNER: how much can somebody win who plans a whole session around the council's account? ($0, on the lab file)
 
-**Status, 25 December 2026, 16:25 UTC: the account of the next version is being chosen (`ACCOUNT.md`). Parts 1 and 2 are nearly in, the live sessions wait for that. The plan below was written before any figure.**
+**Status, 25 December 2026, 16:23 UTC: the account of the next version is being chosen (`ACCOUNT.md`). Parts 1 and 2 are nearly in, the live sessions wait for that. The plan below was written before any figure.**
 
 **For the owner, in one sentence:** a player who knew every detail of our bot, and planned a whole session around it, would win about 47 bb/100 from five copies of the bare strategy anyway, and today's council would hand that player about 6 more, 11 at most.
 
