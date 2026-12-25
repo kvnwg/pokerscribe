@@ -67,3 +67,8 @@ One correction for all players: a factor on the chance of staying in, by size of
 ## Corrected at 14:07 UTC, before any figure
 
 The first version said that one file is one table. The first look at a file showed that this is wrong: a file has about 1,000 hands from many tables, and a table runs on in other files. So the hands are now sorted by table and time, and each hand counts once even if two files have it. The words on the last 60 hands, on who was away and on how streets count in a class are new too, because the old ones left them open. The rule's two bars are the same.
+
+## Added before step 2's figures
+
+**A control for the way itself.** If the models look wrong about people, the program may be the one that is wrong. So hands that our own practice players play (makers G and R, 80 sessions each, players and cards of seed 1,318,537) go down the same path: written as the same lines, with nothing but what the table saw, counted, drawn and asked. **There the kind that made the players should be right about them at every size.** It decides nothing about people. If it fails, step 2 is not read as it stands.
+Such players never bet more than three pots, so the control can't speak for the largest bets.

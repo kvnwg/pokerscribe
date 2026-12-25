@@ -3,6 +3,7 @@
 //! ```text
 //! big count LINES OUT                     every time somebody faces a bet, and what they did
 //! big ask LINES CASES OUT [--threads 4]   the same places through the models' eyes, at the cases that CASES names
+//! big play MAKER SESSIONS LINES           the control: hands that our own practice players play (G, T, D or R), as such lines
 //! ```
 //!
 //! LINES comes from `docs/research/runs/council/big_bets/pull.py`, sorted by table and time. It stays out of the repo and so does OUT; only what
@@ -14,19 +15,27 @@
 //! CASES has two numbers a line: the line of the hand, from 0, and the number of the move in it. `ask` gives each model what the council's notes would have:
 //! the player's last [`NOTES`] hands at this table, with the cards they turned up, and this hand up to the bet. Then the [`ASKED`] best of a kind say how
 //! often such a player folds, calls and raises here, over all the hands that they may hold by each model's own reading, weighed as in the council.
+//!
+//! `play` is there to test the way itself: six practice players of one maker, 300 hands a session, with nothing in the lines but what the table saw. Put
+//! through `count` and `ask`, the kind that made them should be right about them. If it isn't, the fault is here and not in the people.
 
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, BufWriter, Write};
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Mutex;
 
+use arena::{play_sessions, SessionConfig, SessionSeen};
 use council::cards::mask;
 use council::models::{library_with, likely_before, range, Boards, Kind, Model};
 use council::people::{self, Moods, PEOPLE};
 use council::spot::{Did, Seen};
 use council::unlike;
-use nlhe::Action;
+use nlhe::{card_string, Action};
 use rayon::prelude::*;
 
+#[allow(dead_code)] // Some of it is for other programs.
+#[path = "players/own.rs"]
+mod own;
 #[path = "players/recorded.rs"]
 mod recorded;
 use recorded::{moods, size, still_in, Look, Recorded};
@@ -274,6 +283,48 @@ fn ask_all(lines: &str, cases: &str, out: &str, threads: usize) {
     println!("{} asked", done.load(Ordering::Relaxed));
 }
 
+/// The seed of the control's players and cards (`PLAN.md`).
+const CONTROL: u64 = 1_318_537;
+
+fn play(maker: &str, sessions: u64, out: &str) {
+    let maker = own::maker(maker).unwrap_or_else(|| panic!("{maker}: G, T, D or R"));
+    let config = SessionConfig { threads: 4, ..SessionConfig::new(CONTROL, sessions) };
+    let lines: Mutex<Vec<(u64, u64, String)>> = Mutex::default();
+    let seen = |x: SessionSeen<'_>| {
+        let s = &x.hand.state;
+        // Seat 0 of a line is the small blind. Everybody gets a number whose hash says that no single people were learned from them.
+        let seats: Vec<usize> = (1..=6).map(|i| (s.button() + i) % 6).collect();
+        let place = |seat: usize| seats.iter().position(|&x| x == seat).expect("six seats");
+        let words = |each: &dyn Fn(usize) -> String| seats.iter().map(|&seat| each(seat)).collect::<Vec<_>>().join(" ");
+        let up = |seat: usize| s.active_mask().count_ones() >= 2 && !s.is_folded(seat);
+        let hand = |seat: usize| s.hole_cards(seat).map(card_string).concat();
+        let moves = s.history().iter().map(|m| match m.action {
+            Action::Fold => format!("{}:f", place(m.seat as usize)),
+            Action::RaiseTo(to) => format!("{}:r:{to}", place(m.seat as usize)),
+            _ => format!("{}:c", place(m.seat as usize)),
+        });
+        let line = format!(
+            "{:x}|{:08}|{:x}|{}|{}|{}|{}|{}|-|{}",
+            x.session + 1, 60 * x.number, x.number,
+            words(&|seat| format!("{:x}", (2_u64 << 32) + 6 * x.session + x.ids[seat] as u64)),
+            words(&|seat| s.starting_stacks()[seat].to_string()),
+            s.small_blind(),
+            words(&|seat| if up(seat) { hand(seat) } else { "--".into() }),
+            if s.board().is_empty() { "-".into() } else { s.board().iter().map(|&c| card_string(c)).collect::<String>() },
+            moves.collect::<Vec<_>>().join(" ")
+        );
+        lines.lock().expect("no thread has died").push((x.session, x.number, line));
+    };
+    // The sixth player is the same at every table, one more of the maker's.
+    let sixth = own::agents(maker, CONTROL, sessions).swap_remove(0);
+    play_sessions(&config, &[sixth], &|session| own::agents(maker, CONTROL, session), &seen).expect("a table");
+    let mut lines = lines.into_inner().expect("no thread has died");
+    lines.sort();
+    let mut f = BufWriter::new(std::fs::File::create(out).expect("LINES: a file"));
+    lines.iter().for_each(|x| writeln!(f, "{}", x.2).expect("written"));
+    println!("{} hands", lines.len());
+}
+
 fn main() {
     let words: Vec<String> = std::env::args().skip(1).collect();
     let words: Vec<&str> = words.iter().map(String::as_str).collect();
@@ -282,6 +333,7 @@ fn main() {
         ["count", lines, out] => count(lines, out),
         ["ask", lines, cases, out] => ask_all(lines, cases, out, 4),
         ["ask", lines, cases, out, "--threads", n] => ask_all(lines, cases, out, n.parse().expect("--threads: a number")),
-        _ => panic!("big count LINES OUT, or big ask LINES CASES OUT [--threads N]"),
+        ["play", maker, sessions, out] => play(maker, sessions.parse().expect("SESSIONS: a number"), out),
+        _ => panic!("big count LINES OUT, big play MAKER SESSIONS LINES, or big ask LINES CASES OUT [--threads N]"),
     }
 }
