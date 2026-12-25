@@ -46,3 +46,49 @@ v2             edge  -0.35 ± 0.05   alone  -0.72 ± 0.17   the stranger alone  
 v3             edge  +0.49 ± 0.07   alone  +0.19 ± 0.24   the stranger alone  -0.79 ± 0.24   100,000 deals   minus X: +2.09 ± 0.07 (z +29.1)
 v3h            edge  -0.47 ± 0.07   alone  -0.91 ± 0.24   the stranger alone  +0.04 ± 0.24   100,000 deals   minus X: +1.12 ± 0.07 (z +15.4)
 v4             edge  +0.36 ± 0.07   alone  +0.09 ± 0.24   the stranger alone  -0.63 ± 0.24   100,000 deals   minus X: +1.96 ± 0.07 (z +27.3)
+
+== The maturity curve, 25 December (maturity.sh, seed 1317618, 100,000 deals; cA 3M rounds from nothing, three-128-1 7.4M, -3 22.7M)
+X-three-one-2  edge  -3.44 ± 0.12   alone  -3.12 ± 0.51   the stranger alone  +3.76 ± 0.48   100,000 deals
+D-three-one-2-0.001-part1 edge  +1.93 ± 0.11   alone  +2.24 ± 0.49   the stranger alone  -1.62 ± 0.48   100,000 deals   minus X-three-one-2: +5.37 ± 0.11 (z +49.1)
+D-three-one-2-0.001-part2 edge  +2.50 ± 0.11   alone  +2.78 ± 0.49   the stranger alone  -2.23 ± 0.48   100,000 deals   minus X-three-one-2: +5.94 ± 0.11 (z +51.7)
+D-three-one-2-0.001 edge  +2.80 ± 0.11   alone  +3.03 ± 0.49   the stranger alone  -2.57 ± 0.48   100,000 deals   minus X-three-one-2: +6.24 ± 0.12 (z +52.9)
+X-three-one-4  edge  -0.71 ± 0.12   alone  -0.40 ± 0.50   the stranger alone  +1.02 ± 0.48   100,000 deals
+D-three-one-4-0.001-part1 edge  +2.30 ± 0.11   alone  +2.56 ± 0.49   the stranger alone  -2.03 ± 0.48   100,000 deals   minus X-three-one-4: +3.01 ± 0.10 (z +30.4)
+D-three-one-4-0.001-part2 edge  +2.64 ± 0.11   alone  +2.86 ± 0.49   the stranger alone  -2.42 ± 0.48   100,000 deals   minus X-three-one-4: +3.35 ± 0.10 (z +32.7)
+D-three-one-4-0.001 edge  +2.90 ± 0.11   alone  +3.06 ± 0.49   the stranger alone  -2.75 ± 0.48   100,000 deals   minus X-three-one-4: +3.61 ± 0.10 (z +34.6)
+X-three-128-2  edge  +2.66 ± 0.11   alone  +3.04 ± 0.49   the stranger alone  -2.28 ± 0.48   100,000 deals
+D-three-128-2-0.001-part1 edge  +2.68 ± 0.12   alone  +3.00 ± 0.49   the stranger alone  -2.35 ± 0.48   100,000 deals   minus X-three-128-2: +0.01 ± 0.08 (z +0.2)
+D-three-128-2-0.001-part2 edge  +2.87 ± 0.12   alone  +3.16 ± 0.49   the stranger alone  -2.57 ± 0.48   100,000 deals   minus X-three-128-2: +0.20 ± 0.08 (z +2.6)
+D-three-128-2-0.001 edge  +2.99 ± 0.11   alone  +3.31 ± 0.49   the stranger alone  -2.66 ± 0.48   100,000 deals   minus X-three-128-2: +0.32 ± 0.08 (z +4.1)
+X-three-128-4  edge  +3.07 ± 0.11   alone  +3.39 ± 0.49   the stranger alone  -2.76 ± 0.48   100,000 deals
+D-three-128-4-0.001-part1 edge  +2.75 ± 0.12   alone  +2.92 ± 0.49   the stranger alone  -2.58 ± 0.48   100,000 deals   minus X-three-128-4: -0.32 ± 0.08 (z -4.1)
+D-three-128-4-0.001-part2 edge  +2.81 ± 0.11   alone  +3.14 ± 0.49   the stranger alone  -2.49 ± 0.48   100,000 deals   minus X-three-128-4: -0.26 ± 0.08 (z -3.3)
+D-three-128-4-0.001 edge  +2.90 ± 0.11   alone  +3.22 ± 0.49   the stranger alone  -2.58 ± 0.48   100,000 deals   minus X-three-128-4: -0.18 ± 0.08 (z -2.3)
+cA             edge  -0.97 ± 0.06   alone  -0.69 ± 0.25   the stranger alone  +1.24 ± 0.24   400,000 deals
+three-128-1    edge  +1.73 ± 0.11   alone  +2.28 ± 0.49   the stranger alone  -1.17 ± 0.48   100,000 deals   minus cA: +2.76 ± 0.12 (z +23.7)
+X-three-128-2  edge  +2.66 ± 0.11   alone  +3.04 ± 0.49   the stranger alone  -2.28 ± 0.48   100,000 deals   minus cA: +3.69 ± 0.10 (z +36.2)
+three-128-3    edge  +2.82 ± 0.11   alone  +3.10 ± 0.49   the stranger alone  -2.53 ± 0.48   100,000 deals   minus cA: +3.85 ± 0.09 (z +41.0)
+X-three-128-4  edge  +3.07 ± 0.11   alone  +3.39 ± 0.49   the stranger alone  -2.76 ± 0.48   100,000 deals   minus cA: +4.10 ± 0.11 (z +38.7)
+
+== Rounds of those trainings (mat.sh)
+{"file":"mat/D-three-128-2-0.001-part1.bps","rounds":2700000,"seconds":602.0,"visited":5331888,"without_average":2112}
+{"file":"mat/D-three-128-2-0.001-part2.bps","rounds":5400000,"seconds":1400.0,"visited":5334311,"without_average":3620}
+{"file":"mat/D-three-128-2-0.001.bps","rounds":8100000,"seconds":2079.0,"visited":5336518,"without_average":4889}
+{"file":"mat/D-three-128-4-0.001-part1.bps","rounds":2700000,"seconds":687.0,"visited":5345003,"without_average":643}
+{"file":"mat/D-three-128-4-0.001-part2.bps","rounds":5400000,"seconds":1493.0,"visited":5345851,"without_average":1071}
+{"file":"mat/D-three-128-4-0.001.bps","rounds":8100000,"seconds":2146.0,"visited":5346618,"without_average":1429}
+{"file":"mat/D-three-one-2-0.001-part1.bps","rounds":2700000,"seconds":639.0,"visited":5293011,"without_average":50387}
+{"file":"mat/D-three-one-2-0.001-part2.bps","rounds":5400000,"seconds":1279.0,"visited":5314239,"without_average":63946}
+{"file":"mat/D-three-one-2-0.001.bps","rounds":8100000,"seconds":2066.0,"visited":5324624,"without_average":68270}
+{"file":"mat/D-three-one-4-0.001-part1.bps","rounds":2700000,"seconds":636.0,"visited":5327889,"without_average":12316}
+{"file":"mat/D-three-one-4-0.001-part2.bps","rounds":5400000,"seconds":1430.0,"visited":5335054,"without_average":18379}
+{"file":"mat/D-three-one-4-0.001.bps","rounds":8100000,"seconds":2122.0,"visited":5339628,"without_average":21832}
+
+== Memory touched (touched.py, memory_b.py)
+four-one-1.bps     situations stored  42.5% (12.3M)   memory touched  85.0%   decision points  83.1%
+four-one-2.bps     situations stored  48.1% (13.9M)   memory touched  87.8%   decision points  86.2%
+four-128-1.bps     situations stored  52.5% (15.2M)   memory touched  75.4%   decision points  72.6%
+four-128-2.bps     situations stored  56.1% (16.3M)   memory touched  77.7%   decision points  75.1%
+S.bps              situations stored   5.1% (70.7M)   memory touched  26.2%   decision points  24.3%   (six players, 200 groups)
+From the visits of one six-player training (old way, 60M rounds, 20 groups), as if it had 200 groups:
+rounds x 0.1 stored 2.71% touched 12.7% | x 0.5 4.30% 18.4% | x 1 5.16% 20.8% | x 4 7.37% 23.8% | x 8 8.82% 24.3% (above x 1 too low: points not met yet stay out)
