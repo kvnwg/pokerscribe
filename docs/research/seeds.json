@@ -930,6 +930,14 @@
       "use": "A trembling hand in the every-hand trainer, at $0 (docs/research/runs/trainer_hands/tremble/README.md): the stranger 1,318,046; the pilot's trainings 1,318,047 to 1,318,053 and its matches 1,318,055 to 1,318,059; the reading's fresh trainings and matches 1,318,060 to 1,318,099; trials, never read for strength, 1,318,100 to 1,318,105. The exam's weak kinds on numbers of its tuning range that this lab was given before, 1,316,699 for the pilot, 1,316,692 to 1,316,695 for the reading. Registered before any of them is used for a counted hand.",
       "registered_in": "docs/research/runs/trainer_hands/tremble/README.md",
       "date": "2026-12-25"
+    },
+    {
+      "name": "hands-file-3",
+      "milestone": "later",
+      "seeds": [1318276, 1318295],
+      "use": "The bigger tree's full-size training with a trembling hand (docs/research/runs/trainer_hands/tremble_full/README.md): the paid training 1,318,276 and its matches 1,318,277 to 1,318,284; the dry run, the speed tests and trials, never read for strength, 1,318,285 to 1,318,295. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/trainer_hands/tremble_full/README.md",
+      "date": "2026-12-25"
     }
   ]
 }
