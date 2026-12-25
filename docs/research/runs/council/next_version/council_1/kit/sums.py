@@ -7,12 +7,13 @@ import math
 import os
 from collections import defaultdict
 from statistics import mean, stdev
-from typing import Dict, List, Tuple
+from typing import Callable, Dict, List, Tuple
 
 SURE = math.log(19)         # the gate: 95% sure that somebody isn't like us
 CREDIT, HANDS, OPEN = 7.5, 300, 3
 ATTACKERS = ("fcpa6", "trap6")
 AFTER = (5, 10, 20, 40)     # hands of acting weak after which the councils are looked at
+TRICK, Z95 = 5.0, 1.96      # a form is safe if the upper 95% bound of the best trick on paper stays below +5 bb/100
 Fig = Tuple[float, float]
 
 
@@ -123,3 +124,37 @@ def over_a_session(loss: Fig, gave: List[float], every: list, hands: int) -> tup
     more = int((left - first) // (hands + later)) if again > 0 else 0
     wrong = math.hypot(error(gave) * (1 + more), loss[1] * (first + more * later)) * 100 / HANDS
     return (net + more * again) * 100 / HANDS, wrong, 1 + more, first, later
+
+
+def tricks(at: Callable[[str], str], form: dict, name: str, gave: int, acting: int, calling: int) -> List[Tuple[float, float, str]]:
+    """Every way of acting weak against a form at its price: what it is worth over a session, its error, and how. ``at``: where a file of the step ``trick`` is; then its sizes."""
+    truly: Dict[str, Dict[str, List[float]]] = defaultdict(lambda: defaultdict(list))
+    with open(at("gave.csv"), newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            truly[r["who"].replace(":", "")][r["session"]].append(float(r["gift"]))
+    out, loss, pays = [], tuple(form["loses"]), form["price"]
+    for who, by in truly.items():
+        assert len(by) == gave, f"{who}: {len(by)} sessions"
+        told = councils(at(f"odds-{name}-{who}.txt"), pays)
+        for hands in (3, 5, 10, 20):
+            every = [c for (_, h), x in told.items() if h == hands for c in x]
+            assert len(every) == 5 * acting, f"{who}: {len(every)} councils"
+            worth, wrong, rounds, first, _ = over_a_session(loss, [sum(x[:hands]) for x in by.values()], every, hands)      # type: ignore[arg-type]
+            out.append((worth, wrong, f"{who[:-1]} {who[-1]}, {hands} hands, {rounds} rounds, the first buys {first:.0f} open hands"))
+    told = councils(at(f"odds-{name}-calls.txt"), pays)
+    with open(at(f"chips-{name}.txt"), encoding="utf-8") as f:
+        chips = {int(x[0]): list(map(float, x[1:])) for x in map(str.split, f)}
+    assert len(chips) == calling, f"{len(chips)} sessions of calling"
+    for k, hands in enumerate((3, 5, 10)):
+        bought = {s: mean(covered(c, HANDS - hands) for c in told[s, hands]) for s in chips}
+        won = [(loss[0] * bought[s] + x[k]) / 3 for s, x in chips.items()]
+        out.append((mean(won), math.hypot(error(won), loss[1] * mean(bought.values()) / 3), f"calls everything for {hands} hands, which buys {mean(bought.values()):.0f} open hands"))
+    return out
+
+
+def bound(rows: List[tuple]) -> float:
+    return max(m + Z95 * e for m, e, _ in rows)
+
+
+def safe(rows: List[tuple], bar: float = TRICK) -> bool:
+    return bound(rows) < bar

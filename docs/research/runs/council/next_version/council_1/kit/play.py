@@ -2,12 +2,13 @@
 
     play.py price  --file F --form V0=WORDS --form V1=WORDS --out DIR --threads N --warm P --strike P [--sessions 60] [--slots 16] [--deals 300] [--plain 40]
     play.py trick  --file F --form ... --out DIR --results D --threads N --warm P --gifts P [--gave 4000] [--acting 60] [--calling 400]
+    play.py exam-kinds --file F --form ... --out DIR --results D --threads N --exam P [--sessions 600] [--hands 300]
     play.py fresh  --file F --form ... --out DIR --results D --threads N --room P --seats P [--sessions 160] [--tables 600] [--hands 300]
     play.py strong --file F --form ... --out DIR --results D --threads N --lab P --stranger G [--sessions 2000] [--hands 300]
     play.py known  --form ... --room P --threads N        a few tables with a file by formula, as JSON lines for the runner's known reading
 
 F: the strategy file as a council's name has it. A form's words hold a price. V0 keeps its own; every other form gets the one that ``price`` works out and writes into
-``price.json`` (sums.py), which the later steps find among the job's results. Standard library only."""
+``price.json`` (sums.py), which the later steps find among the job's results. ``trick`` writes ``safe.json``: a new form that fails there isn't played any further. Standard library only."""
 import argparse
 import csv
 import json
@@ -24,6 +25,7 @@ import sums
 ACTS, DEALS, CALLS, STRONG, GAVE, PRACTICE = 1318256, 1318257, 1318258, 1318259, 1318266, 1318270
 WEAK = {"formula": ("TDR", 1318262), "amateur": ("GTD", 1318263), "learned": ("GR", 1318264), "gut": ("", 1318265)}     # the kinds of model that aren't related to the players
 PLAYERS, ACTORS, FOLK = 1316698, 1316627, 1317850
+EXAM = ("formula", "amateur", "learned"), 1316679     # the exam's three weak kinds as the exam seats them, on a seed of its tuning range
 WAYS = ("limps:1", "small:1", "small:3", "gives:6")     # the cheap ways to act weak; calling everything is counted by its chips
 TODAY = "V0"
 BLOCK = {"folk": 300, "strong": 1000}
@@ -64,6 +66,11 @@ class Play:
         if done.returncode:
             sys.exit(f"{os.path.basename(str(cmd[0]))} failed with {done.returncode}: {done.stderr[-800:]}")
         return done.stdout
+
+    def write(self, name: str, what: object) -> None:
+        with open(self.path(name + ".part"), "w", encoding="utf-8") as f:
+            json.dump(what, f, indent=1)
+        os.replace(self.path(name + ".part"), self.path(name))
 
     def whole(self, cmd: List[str], threads: int, **files: str) -> None:
         """A command with result files (its option: the name). They get their names together, the one that says it is done last."""
@@ -110,9 +117,7 @@ class Play:
             safe = sums.safe_price(loss)
             price = float(re.search(r"pays=([0-9.]+)", w)[1]) if n == TODAY else safe       # type: ignore[index]
             out[n] = {"words": at_price(w, price), "price": price, "safe price": safe, "loses": list(loss), "attackers": lost}
-        with open(self.path("price.json.part"), "w", encoding="utf-8") as f:
-            json.dump(out, f, indent=1)
-        os.replace(self.path("price.json.part"), self.path("price.json"))
+        self.write("price.json", out)
 
     def priced(self) -> Dict[str, str]:
         """The forms' words with their prices, as the first step wrote them down."""
@@ -120,6 +125,18 @@ class Play:
             got = json.load(f)
         assert list(got) == list(self.forms) and all(at_price(self.forms[n], x["price"]) == x["words"] for n, x in got.items()), "the prices belong to other forms"
         return {n: x["words"] for n, x in got.items()}
+
+    def playing(self) -> Dict[str, str]:
+        """The forms that are still in it: today's, and every new one that the best trick on paper hasn't put out. Without that step's verdict everybody plays, and the reader waits for it."""
+        forms, said = self.priced(), os.path.join(self.a.results, "after-trick--safe.json")
+        if os.path.isfile(said):
+            with open(said, encoding="utf-8") as f:
+                safe = json.load(f)
+            forms = {n: w for n, w in forms.items() if n == TODAY or safe[n]["safe"]}
+        if len(forms) == 1:
+            print("no new form is safe on paper, so there is nothing to play", file=sys.stderr)
+            sys.exit(0)
+        return forms
 
     # --- the best trick on paper ---
     def trick(self) -> None:
@@ -132,10 +149,26 @@ class Play:
                             "--out", os.devnull], a.threads, odds=f"odds-{n}-{k}.txt")
             self.whole([a.warm, "--file", self.file, "--council", w, "--weak", "calls", "--tables", ACTORS, "--seed", CALLS, "--sessions", a.calling, "--hands", "3,5,10", "--write", 0,
                         "--out", os.devnull], a.threads, chips=f"chips-{n}.txt", odds=f"odds-{n}-calls.txt")
+        with open(os.path.join(a.results, "after-price--price.json"), encoding="utf-8") as f:
+            price = json.load(f)
+        every = {n: sums.tricks(self.path, price[n], n, a.gave, a.acting, a.calling) for n in self.forms}
+        self.write("safe.json", {n: {"safe": sums.safe(x, a.bar), "bound": sums.bound(x), "best": max(x)} for n, x in every.items()})
+
+    # --- the exam's weak tables, as the exam plays them ---
+    def exam_kinds(self) -> None:
+        """All four kinds of model in every form, also the one that is related to the players: it says what the exam would see, not which form is better."""
+        a, arms = self.a, ",".join(f"council:{self.file}&{w}" for w in self.playing().values())
+
+        def table(kind: str):
+            def play(t: int) -> None:
+                if not self.here(f"{kind}.json"):
+                    self.write(f"{kind}.json", json.loads(self.run([a.exam, "play", "--table", kind, "--seed", EXAM[1], "--arms", arms, "--sessions", a.sessions, "--hands", a.hands, "--keep", a.sessions], t)))
+            return play
+        self.together([table(k) for k in EXAM[0]])
 
     # --- fresh tables ---
     def fresh(self) -> None:
-        a, forms = self.a, self.priced()
+        a, forms = self.a, self.playing()
 
         def table(kind: str):
             letters, cards = WEAK[kind]
@@ -153,9 +186,9 @@ class Play:
 
     # --- strong strangers ---
     def strong(self) -> None:
-        a = self.a
+        a, arms = self.a, ",".join(self.playing().values())
         for first in range(0, a.sessions, BLOCK["strong"]):
-            self.whole([a.lab, "--file", self.file, "--arms", ",".join(self.priced().values()), "--table", f"file:{a.stranger}", "--seed", STRONG, "--first", first,
+            self.whole([a.lab, "--file", self.file, "--arms", arms, "--table", f"file:{a.stranger}", "--seed", STRONG, "--first", first,
                         "--sessions", min(BLOCK["strong"], a.sessions - first), "--hands", a.hands, "--price", 60], a.threads, out=f"strong-{first:04d}.csv")
 
     # --- the known reading ---
@@ -172,7 +205,7 @@ class Play:
                 print(json.dumps({"table": kind, "session": s, "bb_per_100": [float(r[x]) for r in rows if int(r["session"]) == s for x in ("played", "priced")]}))
 
 
-SIZES = {"price": {"sessions": 60}, "trick": {}, "fresh": {"sessions": 160}, "strong": {"sessions": 2000}, "known": {"sessions": 10, "hands": 100}}
+SIZES = {"price": {"sessions": 60}, "trick": {}, "exam-kinds": {"sessions": 600}, "fresh": {"sessions": 160}, "strong": {"sessions": 2000}, "known": {"sessions": 10, "hands": 100}}
 
 
 def main() -> None:
@@ -181,13 +214,14 @@ def main() -> None:
     p.add_argument("--file", default="")
     p.add_argument("--form", action="append", required=True)
     p.add_argument("--threads", type=int, required=True)
-    for x in ("out", "results", "warm", "strike", "gifts", "room", "seats", "lab", "stranger"):
+    for x in ("out", "results", "warm", "strike", "gifts", "room", "seats", "lab", "exam", "stranger"):
         p.add_argument("--" + x, default=".")
     for x, n in {"sessions": 0, "slots": 16, "deals": 300, "plain": 40, "gave": 4000, "acting": 60, "calling": 400, "tables": 600, "hands": 0}.items():
         p.add_argument("--" + x, type=int, default=n)
+    p.add_argument("--bar", type=float, default=sums.TRICK)     # another one only in a dry run, whose tiny sizes would put every form out
     a = p.parse_args()
     a.sessions, a.hands = a.sessions or SIZES[a.step].get("sessions", 0), a.hands or SIZES[a.step].get("hands", 300)
-    getattr(Play(a), a.step)()
+    getattr(Play(a), a.step.replace("-", "_"))()
 
 
 if __name__ == "__main__":

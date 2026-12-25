@@ -57,7 +57,8 @@ def pages():
 TOOL = f"""#!{sys.executable}
 import json, os, random, sys
 me = os.path.basename(sys.argv[0])
-a = dict(zip([x[2:] for x in sys.argv[1::2]], sys.argv[2::2]))
+words = sys.argv[1 + (me == "exam"):]
+a = dict(zip([x[2:] for x in words[::2]], words[1::2]))
 with open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "calls.log"), "a") as f:
     f.write(json.dumps([me, a]) + "\\n")
 SKILL = json.loads(os.environ.get("SKILL", "{{}}"))
@@ -94,13 +95,18 @@ elif me in ("room", "lab"):
             own = random.Random(f"{{a['table']}} {{s}} {{i}}"); top = 3.0 + skill(arm, a["table"].split(":")[0])
             out.append(f"{{a['table']}},{{s}},{{arm}},{{luck + top + own.gauss(0, 30):.3f}},{{top + own.gauss(0, 10):.3f}},1000,{{20 + 30 * i}},{{os.environ.get('ILLEGAL', 0)}}\\n")
     open(a["out"], "w").write("".join(out))
+elif me == "exam":
+    n, arms = int(a["sessions"]), a["arms"].split(",")
+    luck = [random.Random(s).gauss(0, 100) for s in range(n)]
+    kept = [[round(luck[s] + random.Random(f"{{a['table']}} {{s}} {{i}}").gauss(0, 30) + skill(x, "exam " + a["table"]), 3) for s in range(n)] for i, x in enumerate(arms)]
+    print(json.dumps({{"sessions": n, "kept": kept, "illegal": [int(os.environ.get("ILLEGAL", 0))] * len(arms)}}))
 elif me == "seats":
     first, arms = int(a["first"]), a["agent"].split(",")
     for s in range(first, first + int(a["sessions"])):
         luck = random.Random(s).gauss(0, 100); own = random.Random(s + 9)
         print(json.dumps({{"session": s, "bb_per_100": [luck + own.gauss(0, 30) + skill(x, "folk") for x in arms], "illegal": [0] * len(arms)}}))
 """
-PROGRAMS = ("warm", "strike", "gifts", "room", "lab", "seats")
+PROGRAMS = ("warm", "strike", "gifts", "room", "lab", "seats", "exam")
 
 
 class Machine:
@@ -128,7 +134,7 @@ class Machine:
         return done
 
     def all(self):
-        for name in ("price", "trick", "fresh", "strong"):
+        for name in ("price", "trick", "exam-kinds", "fresh", "strong"):
             done = self.step(name)
             assert done.returncode == 0, done.stderr
 
@@ -136,7 +142,7 @@ class Machine:
         return [a for p, a in map(json.loads, (self.tmp / "calls.log").read_text().splitlines()) if p == program]
 
 
-GOOD = {"strike": 0.2, "formula": 20.0, "amateur": 6.0, "learned": 8.0, "gut": 60.0, "folk": 12.0, "file": 0.5}
+GOOD = {"strike": 0.2, "formula": 20.0, "amateur": 6.0, "learned": 8.0, "gut": 60.0, "folk": 12.0, "file": 0.5, "exam formula": 9.0, "exam amateur": 4.0, "exam learned": 5.0}
 
 
 @pytest.fixture(scope="module")
@@ -202,6 +208,9 @@ def test_the_price_of_the_first_step_is_what_the_later_ones_play(kit, good):
     seats = good.calls("seats")
     assert [(a["first"], a["sessions"], a["seed"], a["hands"]) for a in seats] == [("0", "300", "1317850", "300"), ("300", "300", "1317850", "300")]
     assert seats[0]["agent"].split(",") == [f"council:big.bps?tables=k&map=1&{today}", f"council:big.bps?tables=k&map=1&{new}", "blueprint:big.bps?tables=k&map=1"]
+    exam = {a["table"]: a for a in good.calls("exam")}
+    assert set(exam) == {"formula", "amateur", "learned"} and {(a["seed"], a["sessions"], a["hands"], a["keep"]) for a in exam.values()} == {("1316679", "600", "300", "600")}
+    assert {a["arms"] for a in exam.values()} == {",".join(seats[0]["agent"].split(",")[:2])}      # all four kinds of model in both, as the exam seats them
     lab = good.calls("lab")
     assert [(a["first"], a["sessions"], a["seed"], a["table"]) for a in lab] == [("0", "1000", "1318259", "file:second.bps?tables=k&map=1"), ("1000", "1000", "1318259", "file:second.bps?tables=k&map=1")]
 
@@ -219,7 +228,7 @@ def test_the_strikes_are_step_ones_of_the_page(kit, good):
 
 def test_what_is_there_isnt_played_again(kit, tmp_path):
     m = Machine(kit, tmp_path, GOOD)
-    small = {"price": ("--sessions", 20, "--deals", 20, "--plain", 16), "trick": ("--gave", 5, "--acting", 5, "--calling", 5), "fresh": ("--sessions", 4, "--tables", 4), "strong": ("--sessions", 4)}
+    small = {"price": ("--sessions", 20, "--deals", 20, "--plain", 16), "trick": ("--gave", 5, "--acting", 5, "--calling", 5, "--bar", 1000), "exam-kinds": ("--sessions", 4), "fresh": ("--sessions", 4, "--tables", 4), "strong": ("--sessions", 4)}
     for name, x in small.items():
         assert m.step(name, *x).returncode == 0
     before = {p: len(m.calls(p)) for p in PROGRAMS if p != "strike"}        # `strike` itself leaves alone what is there
@@ -261,7 +270,7 @@ def test_the_known_reading_belongs_to_these_forms(kit, monkeypatch):
 
 def test_the_settings_are_whole(kit, tmp_path):
     (tmp_path / kit.A.OLD).write_text("PROJECT=p\nBUCKET=secret-bucket\nSERVICE_ACCOUNT=s@p.iam.gserviceaccount.com\nRUN_NAME=old\n")
-    assert kit.settings(str(tmp_path)) == "ready: price, trick, fresh, strong"
+    assert kit.settings(str(tmp_path)) == "ready: price, trick, exam-kinds, fresh, strong"
     got = kit.A.env(str(tmp_path / kit.A.SETTINGS))
     assert (got["PROJECT"], got["RUN_NAME"], got["TRAINER_PYTHON_MODULE"]) == ("p", "council-1", "tools.exam.steps") and kit.A.SETTINGS == "cloud-council-1.env"
     assert got["TRAINER_FILES"].split(",").count("docs/research/runs/council/next_version/council_1/kit") == 1
@@ -280,9 +289,10 @@ def test_the_seeds_are_the_plans(cfg):
     with open(os.path.join(J.ROOT, "docs", "research", "seeds.json"), encoding="utf-8") as f:
         ours = next(x["seeds"] for x in json.load(f)["allocations"] if x["name"] == "council-next-version")
     assert not S.sealed(text)
+    assert "--bar" not in json.dumps(cfg["steps"])
     numbers = {int(n) for n in __import__("re").findall(r"\b131\d{4}\b", text)}
     assert {n for n in numbers if ours[0] <= n <= ours[1]} == {*range(1318256, 1318260), *range(1318262, 1318267), 1318270}
-    assert numbers - set(range(ours[0], ours[1] + 1)) == {1316627, 1316698, 1317844, 1317850}
+    assert numbers - set(range(ours[0], ours[1] + 1)) == {1316627, 1316679, 1316698, 1317844, 1317850}
 
 
 # --- the reader ------------------------------------------------------------------------------------------------------------
@@ -341,12 +351,42 @@ def test_a_second_form_has_to_be_an_error_ahead(kit):
         assert kit.read.chosen(at, ["V0", "V1", "V2"]) == ("V2" if ahead >= 1 else "V1") and (who is None or who == "V2" and ahead > 1)
 
 
+def differences(**means):
+    rng = random.Random(5)
+    return {k: [rng.gauss(means[k], 55) for _ in range(600)] for k in ("formula", "amateur", "learned")}
+
+
 def test_the_chance_that_the_exam_sees_it(kit):
-    big, none = (dict.fromkeys((*kit.read.KINDS, "folk"), x) for x in (15.0, 0.0))
-    (sure, passes), (never, _) = (kit.read.chance(made_up(kit, V1=x), "V1", 1000, 4000) for x in (big, none))
+    R = kit.read
+    n = R.needed(differences(formula=0, amateur=0, learned=0), 0.75)
+    assert abs(n - 55 ** 2 / 3 / 0.75 ** 2) < 200
+    (sure, passes), (never, _) = (R.chance(differences(formula=x, amateur=x, learned=x), n, 4000) for x in (12.0, 0.0))
     assert sure > 0.99 and passes > 0.9 and never < 0.2
-    one_bad = {**big, "amateur": -8.0, "formula": 40.0}
-    win, passes = kit.read.chance(made_up(kit, V1=one_bad), "V1", 1000, 4000)
+    win, passes = R.chance(differences(formula=30.0, amateur=-9.0, learned=6.0), n, 4000)
     assert win > 0.9 and passes < 0.1       # a clear win together, but the exam refuses who loses at a single kind
-    small = {k: 2.0 for k in big}
-    assert [round(kit.read.chance(made_up(kit, V1=small), "V1", n, 4000)[0], 1) for n in (100, 4000)][0] < 0.3
+    some = differences(formula=4.0, amateur=4.0, learned=4.0)
+    assert R.chance(some, 100, 4000)[0] < R.chance(some, n, 4000)[0]
+    # Known truth: 2.5 errors asked of each of two tests, and a lead of 3.2 errors is seen in both with a chance of a little over one half.
+    sharp = {k: [3.2 * 0.75 + (1 if i % 2 else -1) * 55 for i in range(600)] for k in some}
+    monte, m = R.chance(sharp, n, 20000)[0], sum(sum(x) / len(x) for x in sharp.values()) / 3
+    assert m == pytest.approx(2.4) and 0.3 < monte < 0.65
+
+
+def test_a_form_that_the_trick_puts_out_isnt_played_any_further(kit, tmp_path):
+    m = Machine(kit, tmp_path, GOOD)
+    assert m.step("price").returncode == 0 and m.step("trick").returncode == 0
+    said = m.results / "after-trick--safe.json"
+    verdict = json.loads(said.read_text())
+    assert set(verdict) == {"V0", "V1"} and verdict["V1"]["safe"] is True
+    price = json.loads((m.results / "after-price--price.json").read_text())
+    price["V1"]["loses"] = [3.0, 0.1]       # a strike that brings far more than the price takes
+    for at in (m.results / "after-price--price.json", tmp_path / "price" / "price.json"):
+        at.write_text(json.dumps(price))
+    (tmp_path / "trick" / "safe.json").unlink()
+    assert m.step("trick").returncode == 0 and json.loads(said.read_text())["V1"]["safe"] is False
+    for name in ("exam-kinds", "fresh", "strong"):
+        done = m.step(name)
+        assert done.returncode == 0 and "nothing to play" in done.stderr
+    assert not (m.calls("exam") or m.calls("room") or m.calls("lab") or m.calls("seats"))
+    page = kit.read.page(str(m.results))
+    assert "**STOP: today's council stays" in page and "the best trick on paper may be worth more than 5 against V1" in page.split("## ")[0] and "Not yet" not in page

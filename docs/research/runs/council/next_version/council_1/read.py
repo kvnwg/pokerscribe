@@ -1,6 +1,6 @@
 """The reader of the rented job council-1, written before its first counted hand (README.md, "How it is read")::
 
-    python3 docs/research/runs/council/next_version/council_1/read.py DIR [--exam-sessions 1000]      # DIR: the job's results, after-*
+    python3 docs/research/runs/council/next_version/council_1/read.py DIR      # DIR: the job's results, after-*
 
 It says which form is chosen, whether that one goes on to the sealed people, and how likely the exam's three weak kinds would show a clear win. It reads a part only when all of it is there.
 bb/100 of our seat, except the strikes: big blinds a hand. One standard error after the ±."""
@@ -26,10 +26,11 @@ TODAY = "V0"
 KINDS = ("formula", "amateur", "learned", "gut")
 IN_THE_EXAM = KINDS[:3]
 CALLED = {"formula": "formula", "amateur": "amateur", "learned": "learned", "gut": "blind kind", "folk": "real people"}
-PLAYED = {"price": 16, "gave": 4000, "acting": 60, "calling": 400, "weak": 160, "folk": 600, "strong": 2000}      # what kit/play.py plays: with less, nothing is read
+PLAYED = {"price": 16, "gave": 4000, "acting": 60, "calling": 400, "exam": 600, "weak": 160, "folk": 600, "strong": 2000}      # what kit/play.py plays: with less, nothing is read
 CLEAR, AHEAD = 2.5, 1.0         # errors: over today's council, and of V2 over V1
-TRICK, STRONG = 5.0, -1.0       # the upper 95% bound of the best trick stays below; what the council adds among strong strangers, less two errors, stays above
-EXAM_SESSIONS = 1000            # a weak kind and test, as a council had in its own exam read in one step (COUNCIL_SESSIONS in tools/exam/make_config.py)
+STRONG = -1.0                   # what the council adds among strong strangers, less two errors, stays above (the trick's bar: kit/sums.py)
+EXAM_ERROR = 0.75               # of the mean of the exam's three kinds in each of its two tests (../EXAM_KINDS.md): rule 4 is read with it
+EXAM_SESSIONS = 1000            # a weak kind and test: what a council had in its own exam read in one step (COUNCIL_SESSIONS in tools/exam/make_config.py), shown beside it
 LIMIT, Z95 = -2.0, 1.96         # the exam: at no single weak kind may the lower bound of both tests together be under it
 
 
@@ -69,42 +70,15 @@ def price_lines(got: Dict[str, dict]) -> List[str]:
 # --- the best trick on paper ----------------------------------------------------------------------------------
 
 def tricks(folder: str, form: dict, name: str) -> List[Tuple[float, float, str]]:
-    """Every way of acting weak against a form at its price: what it is worth over a session, its error, and how."""
-    truly: Dict[str, Dict[str, List[float]]] = defaultdict(lambda: defaultdict(list))
-    with open(path(folder, "trick", "gave.csv"), newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            truly[r["who"].replace(":", "")][r["session"]].append(float(r["gift"]))
-    out, loss, pays = [], tuple(form["loses"]), form["price"]
-    for who, by in truly.items():
-        assert len(by) == PLAYED["gave"], f"{who}: {len(by)} sessions"
-        told = sums.councils(path(folder, "trick", f"odds-{name}-{who}.txt"), pays)
-        for hands in (3, 5, 10, 20):
-            every = [c for (_, h), x in told.items() if h == hands for c in x]
-            assert len(every) == 5 * PLAYED["acting"], f"{who}: {len(every)} councils"
-            gave = [sum(x[:hands]) for x in by.values()]
-            worth, wrong, rounds, first, _ = sums.over_a_session(loss, gave, every, hands)     # type: ignore[arg-type]
-            out.append((worth, wrong, f"{who[:-1]} {who[-1]}, {hands} hands, {rounds} rounds, the first buys {first:.0f} open hands"))
-    told = sums.councils(path(folder, "trick", f"odds-{name}-calls.txt"), pays)
-    with open(path(folder, "trick", f"chips-{name}.txt"), encoding="utf-8") as f:
-        chips = {int(x[0]): list(map(float, x[1:])) for x in map(str.split, f)}
-    assert len(chips) == PLAYED["calling"], f"{len(chips)} sessions of calling"
-    for k, hands in enumerate((3, 5, 10)):
-        bought = {s: mean(sums.covered(c, sums.HANDS - hands) for c in told[s, hands]) for s in chips}
-        worth = [(loss[0] * bought[s] + x[k]) / 3 for s, x in chips.items()]
-        out.append((mean(worth), math.hypot(sums.error(worth), loss[1] * mean(bought.values()) / 3), f"calls everything for {hands} hands, which buys {mean(bought.values()):.0f} open hands"))
-    return out
+    return sums.tricks(lambda n: path(folder, "trick", n), form, name, PLAYED["gave"], PLAYED["acting"], PLAYED["calling"])
 
 
 def trick_lines(all_: Dict[str, List[tuple]]) -> List[str]:
     out = ["| The best trick on paper, bb/100 over a session | By its figure | The highest upper 95% bound | Is the form safe? |", "| --- | --- | --- | --- |"]
     for n, rows in all_.items():
-        best, top = max(rows), max(rows, key=lambda x: x[0] + Z95 * x[1])
-        out.append(f"| {n} | {show(best[:2])} ({best[2]}) | {bound(rows):+.1f} ({top[2]}) | {'Yes' if bound(rows) < TRICK else '**No**'}, {TRICK:g} is the bar |")
+        best, top = max(rows), max(rows, key=lambda x: x[0] + sums.Z95 * x[1])
+        out.append(f"| {n} | {show(best[:2])} ({best[2]}) | {sums.bound(rows):+.1f} ({top[2]}) | {'Yes' if sums.safe(rows) else '**No**'}, {sums.TRICK:g} is the bar |")
     return out
-
-
-def bound(rows: List[tuple]) -> float:
-    return max(m + Z95 * e for m, e, _ in rows)
 
 
 # --- fresh tables ---------------------------------------------------------------------------------------------
@@ -199,30 +173,52 @@ def fresh_lines(at: Dict[str, Rows], names: List[str]) -> List[str]:
 
 # --- the chance that the exam sees it ------------------------------------------------------------------------------
 
-def chance(at: Dict[str, Rows], who: str, sessions: int, repeats: int = 40000) -> Tuple[float, float]:
-    """What the exam would say about ``who`` against today's council on the same file: a clear win at its three weak kinds together, 2.5 errors in each of two tests; and that, with no
-    single kind under the exam's limit. The truth is drawn around what was measured here, with its error; the exam's errors come from the spread of its own unit, a session's chips."""
-    d, rng = by_table(at, who, TODAY, "priced"), random.Random(1)
-    e = {k: stdev([at[k][who][s]["played"] - at[k][TODAY][s]["played"] for s in at[k][who]]) / math.sqrt(sessions) for k in IN_THE_EXAM}
+def exam_kinds(folder: str, names: List[str], who: str) -> Tuple[Dict[str, List[float]], int]:
+    """``who`` minus today's council at the exam's three weak kinds, played as the exam plays them, session by session."""
+    out, illegal = {}, 0
+    for k in IN_THE_EXAM:
+        with open(path(folder, "exam-kinds", f"{k}.json"), encoding="utf-8") as f:
+            x = json.load(f)
+        assert len(x["kept"]) == len(names) and all(len(v) == PLAYED["exam"] for v in x["kept"]), f"{k}: {len(x['kept'][0])} of {PLAYED['exam']} sessions"
+        ours, today = (x["kept"][names.index(n)] for n in (who, TODAY))
+        out[k], illegal = [a - b for a, b in zip(ours, today)], illegal + sum(x["illegal"])
+    return out, illegal
+
+
+def needed(d: Dict[str, List[float]], error: float) -> int:
+    """Sessions a kind and test for this error of the mean of the three kinds."""
+    return math.ceil(sum(stdev(x) ** 2 for x in d.values()) / 9 / error ** 2)
+
+
+def chance(d: Dict[str, List[float]], sessions: int, repeats: int = 40000) -> Tuple[float, float]:
+    """What the exam would say of these differences at so many sessions a kind and test: a clear win at the three kinds together, 2.5 errors in each of two tests; and that, with no
+    single kind under the exam's limit. The truth is drawn around what was measured, with its error; the exam's own errors come from the spread of the same sessions."""
+    rng, seen = random.Random(1), {k: sums.fig(x) for k, x in d.items()}
+    e = {k: stdev(x) / math.sqrt(sessions) for k, x in d.items()}
     whole = math.sqrt(sum(x ** 2 for x in e.values())) / 3
     wins = passes = 0
     for _ in range(repeats):
-        true = {k: rng.gauss(*d[k]) for k in IN_THE_EXAM}
-        tests = [{k: rng.gauss(true[k], e[k]) for k in IN_THE_EXAM} for _ in range(2)]
+        true = {k: rng.gauss(*seen[k]) for k in d}
+        tests = [{k: rng.gauss(true[k], e[k]) for k in d} for _ in range(2)]
         won = all(mean(t.values()) >= CLEAR * whole for t in tests)
         wins += won
-        passes += won and all((tests[0][k] + tests[1][k]) / 2 - Z95 * e[k] / math.sqrt(2) > LIMIT for k in IN_THE_EXAM)
+        passes += won and all((tests[0][k] + tests[1][k]) / 2 - Z95 * e[k] / math.sqrt(2) > LIMIT for k in d)
     return wins / repeats, passes / repeats
 
 
-def chance_lines(at: Dict[str, Rows], who: str, sessions: int) -> Tuple[float, List[str]]:
-    sizes = sorted({500, 1000, 2000, 4000, sessions})
-    got = {n: chance(at, who, n) for n in sizes}
-    p = got[sessions][0]
-    out = [f"**The exam's three weak kinds would show a clear win of {who} over today's council with a chance of {p:.2f}** at {sessions:,} sessions a kind and test. " + (
-        "The rule asks for one half, so the exam may be bought." if p >= 0.5 else "The rule asks for one half, so the exam isn't bought at that size, and the owner gets the question about real people as a fourth kind."), "",
-        "| Sessions a kind and test | " + " | ".join(f"{n:,}" for n in sizes) + " |", "| --- " * (len(sizes) + 1) + "|", "| A clear win in both tests | " + " | ".join(f"{got[n][0]:.2f}" for n in sizes) + " |",
-        "| The same, and no single kind under the exam's limit | " + " | ".join(f"{got[n][1]:.2f}" for n in sizes) + " |"]
+def chance_lines(d: Dict[str, List[float]], who: str) -> Tuple[float, List[str]]:
+    seen, n = {k: sums.fig(x) for k, x in d.items()}, needed(d, EXAM_ERROR)
+    sizes = sorted({500, EXAM_SESSIONS, 2000, n})
+    got = {x: chance(d, x) for x in sizes}
+    p = got[n][0]
+    out = [f"**The exam's three weak kinds would show a clear win of {who} over today's council with a chance of {p:.2f}**, with an error of {EXAM_ERROR} for their mean in each test, which takes {n:,} sessions a kind and test. " + (
+        "The rule asks for one half, so the exam may be bought at that size." if p >= 0.5 else "The rule asks for one half, so the exam isn't bought, and the owner gets the question about real people as a fourth kind."), "",
+        "| " + who + " minus today's council, all four kinds of model in both | " + " | ".join(IN_THE_EXAM) + " | **The mean of the three** |", "| --- " * 5 + "|",
+        f"| {PLAYED['exam']} sessions a kind, all-in equity | " + " | ".join(show(seen[k]) for k in IN_THE_EXAM) + f" | **{show(together(seen, THREE))}** |", "",
+        "| Sessions a kind and test | " + " | ".join(f"{x:,}" for x in sizes) + " |", "| --- " * (len(sizes) + 1) + "|",
+        "| The error of the mean in one test | " + " | ".join(f"{EXAM_ERROR * math.sqrt(n / x):.2f}" for x in sizes) + " |",
+        "| A clear win in both tests | " + " | ".join(f"{got[x][0]:.2f}" for x in sizes) + " |",
+        "| The same, and no single kind under the exam's limit | " + " | ".join(f"{got[x][1]:.2f}" for x in sizes) + " |"]
     return p, out
 
 
@@ -245,7 +241,7 @@ def strong_lines(got: Dict[str, Dict[str, Fig]], changed: Dict[str, float]) -> L
 
 # --- the page ------------------------------------------------------------------------------------------------------------
 
-def page(folder: str, sessions: int = EXAM_SESSIONS) -> str:
+def page(folder: str) -> str:
     got = prices(folder)
     if got is None:
         return "**Nothing to read yet:** the price isn't there."
@@ -264,24 +260,24 @@ def page(folder: str, sessions: int = EXAM_SESSIONS) -> str:
         return x
     part("What an open hand brings, and the price", lambda: (None, price_lines(got)))
     paper = part("The best trick on paper", lambda: (lambda x: (x, trick_lines(x)))({n: tricks(folder, got[n], n) for n in names}))
-    at = part("Fresh weak tables", lambda: (lambda x: (x, fresh_lines(x[0], names)))(fresh(folder, names)))
-    if at:
-        illegal += at[1]        # type: ignore[index]
-        safe = [names[0], *(n for n in names[1:] if not paper or bound(paper[n]) < TRICK)]      # type: ignore[index]
-        if len(safe) > 1:
-            who = chosen(at[0], safe)       # type: ignore[index]
+    out_of_it = [n for n in names[1:] if paper and not sums.safe(paper[n])]      # type: ignore[index]
+    names = [n for n in names if n not in out_of_it]
+    no += [f"the best trick on paper may be worth more than {sums.TRICK:g} against {n}" for n in out_of_it] if len(names) == 1 else []
+    if len(names) > 1:
+        at = part("Fresh weak tables", lambda: (lambda x: (x, fresh_lines(x[0], names)))(fresh(folder, names)))
+        if at:
+            illegal += at[1]        # type: ignore[index]
+            who = chosen(at[0], names)      # type: ignore[index]
             ok, why = goes_on(at[0], who)       # type: ignore[index]
             no += [] if ok else why
             out += [f"**Chosen: {who}.** Does it go on? {'Yes' if ok else 'No'}: {'; '.join(why)}.", ""]
-            _, lines = chance_lines(at[0], who, sessions)       # type: ignore[index]
-            out += ["## Would the exam see it?", "", *lines, ""]
-        else:
-            no.append("no new form is safe on paper")
-    among = part("Among strong strangers", lambda: (lambda x: (x, strong_lines(x[0], x[1])))(strong(folder, names)))
-    if among:
-        illegal += among[2]     # type: ignore[index]
-        if who and not holds(among[0][who]):        # type: ignore[index]
-            no.append(f"{who} doesn't hold among strong strangers")
+        seen = part("Would the exam see it?", lambda: (lambda x: (x, chance_lines(x[0], who or names[1])[1]))(exam_kinds(folder, names, who or names[1])))
+        illegal += seen[1] if seen else 0       # type: ignore[index]
+        among = part("Among strong strangers", lambda: (lambda x: (x, strong_lines(x[0], x[1])))(strong(folder, names)))
+        if among:
+            illegal += among[2]     # type: ignore[index]
+            if who and not holds(among[0][who]):        # type: ignore[index]
+                no.append(f"{who} doesn't hold among strong strangers")
     said = (f"**ILLEGAL MOVES: {illegal}.** Nothing here counts before that is understood." if illegal else f"**No answer yet.** Missing: {'; '.join(missing)}." if missing else
             f"**STOP: today's council stays, and the sealed people stay shut.** {'; '.join(no)}." if no else
             f"**GO ON: {who} (`{got[who]['words']}`) passes the price, the trick, the fresh tables and the strong strangers.** The sealed people may be read next.")     # type: ignore[index]
@@ -290,6 +286,6 @@ def page(folder: str, sessions: int = EXAM_SESSIONS) -> str:
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    if not args or args[0].startswith("-"):
+    if len(args) != 1 or args[0].startswith("-"):
         raise SystemExit(__doc__)
-    print(page(os.path.expanduser(args[0]), int(args[2]) if len(args) == 3 and args[1] == "--exam-sessions" else EXAM_SESSIONS))
+    print(page(os.path.expanduser(args[0])))

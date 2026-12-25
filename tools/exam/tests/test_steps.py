@@ -102,6 +102,14 @@ def test_a_step_that_fails_or_is_off_never_stops_the_next_one(lab):
     assert lab.job().run() == 0 and len(lab.calls()) == n       # nothing is played twice, and what failed isn't tried again
 
 
+def test_a_step_can_build_on_what_an_earlier_one_found(lab):
+    lab.step("one", ["says", "0.15"])
+    lab.step("two", ["says", "{results}/after-one--0.txt"])
+    assert lab.job().run() == 0
+    at = lab.dir / "after-one--0.txt"
+    assert (lab.dir / "after-two--0.txt").read_text().split() == ["says", str(at)] and at.read_text().split() == ["says", "0.15"]
+
+
 def test_a_step_starts_only_if_its_time_still_fits_and_is_ended_at_its_limit(lab):
     lab.step("long", ["never"], minutes=50, limit=60)
     lab.step("hung", ["sleep", "30"], minutes=0.001, limit=0.005)
