@@ -1,0 +1,69 @@
+# Does fitting the models to each player help the next council? The plan ($0, on lab files)
+
+**One question, one pair of councils, read once.** The manager asked it on 25 December 2026, 19:56 UTC. The last page (`../after_next/README.md`) gave the hint: the council with single real people and fitted models was 2.3 errors ahead, and the part that looked alive was the fitting. That was seen afterwards, so it is asked here alone, on fresh cards. **It adopts nothing.** It decides what the council's version after the next one starts from.
+
+**Fitting** (`pull=1:1:0.03`): every model we ask about a player is corrected a little, so that it folds, calls and raises as often as this player really did at this kind of spot. "1:1" is how strongly before and after the flop, and 0.03 is how close to never or always a move may get.
+
+## The two councils
+
+| | Words | Price of an open hand |
+| --- | --- | --- |
+| **V2**, the next council | `salt=1&home=seat&pays=0.20&credit=5&agree=off&bluffs=agree` | 0.20, the planner's careful one (`../planner/`) |
+| **V2F** | the same and `pull=1:1:0.03` | 0.20, or more if the strikes below ask for it |
+
+No single people, no debts. The code is `claude/exam-four-1` (07439e35c) merged into this branch, so an agreed bluff is weighed by the kind that sees the least (5903579d0), as in the version that would be bought.
+
+## Step 1: does the fitting need a higher price?
+
+Somebody acts weak for up to 40 hands, the council opens, and then they play their best against five open councils. Both councils are struck in the same sessions, after the same number of hands, on the same deals (300 a session, from all six seats).
+
+| How they acted weak | Attackers | Sessions |
+| --- | --- | --- |
+| `small:1`: checks and calls up to one blind (as on every page before) | `fcpa6` and `trap6` | 16 |
+| `gives:6`: limps, and gives up to every bet after the flop | `trap6` | 8 |
+
+- **`trap6` beside `fcpa6`:** the manager named `fcpa6`. In every council so far `trap6` was the worse one and set the price, so it plays too.
+- **`gives:6` is new, and it is my worry about the fitting.** A fitted model learns from the player. Somebody who always gives up teaches it that they give up, the council bluffs more, and then they stop giving up. If the fitting has a weak point of its own, it is there.
+
+**The price.** For each council the worst of the three readings (its loss and two errors) is turned into the lowest cent at which nobody who plans a session wins +5 bb/100 more, by the planner's bound for a credit of 5 (`../after_next/bound.py`). If V2F's cent is higher than V2's, and V2F loses more than V2 at its worst reading by one paired error or more, V2F pays 0.20 plus the difference. Otherwise both pay 0.20.
+**Why one error:** the difference has an error of about one cent. Without that condition chance alone would raise V2F's price in about a third of the cases, and then more than the fitting would be measured. A price that is one cent too low makes V2F look about 0.5 bb/100 better than it is. Before anything is bought, the version gets strikes of its own on the real file anyway.
+
+## Step 2: the weak tables
+
+Both councils and the plain file in the same seat, with the same players, cards and dice. The kinds of model related to the players sit out, as for X1 and X2.
+
+| | Formula | Amateur | Learned | `gut` | Folk |
+| --- | --- | --- | --- | --- | --- |
+| Models that stay | T, D, R | G, T, D | G, R | all four | all four |
+| Players | 1,316,667 | 1,316,667 | 1,316,667 | 1,316,667 | 1,317,854 |
+
+The players are sessions 1,000 and up of those seeds, so none of them has met a council of ours. The folk are its tuning people. **The sealed people, the held-out tables and the judging seeds stay shut.**
+
+**The figure that chooses: SIZE AND FIGURE FOLLOW, before the first counted hand** (the practice hands play now).
+
+## The rule
+
+V2F takes V2's place as the starting point of the version after the next one if both hold:
+
+1. **Over the five kinds, each counted once, it is ahead of V2 by 2.5 errors or more;**
+2. **at no kind is it behind by 2.5 errors or more.**
+
+Otherwise V2 stays as it is. Read once, when every planned session of every part has played. `read.py` shows nothing before that. No second form, strength or floor of the fitting is tried on these cards.
+
+**Shown beside it, deciding nothing:** the mean of the exam's three kinds (formula, amateur, learned) and the amateurs alone. The exam would refuse V2 because of them (4.4 ± 1.3 behind today's council, `../next_version/EXAM_KINDS_2.md`).
+
+## What this can't tell
+
+| Choice | What it may cost | What catches it |
+| --- | --- | --- |
+| Lab files (60 or 200 card groups, an hour of training) | The size of the gain on the real file | The rented job plays the version again |
+| Two or three lab files, one a machine | A little more noise between the parts, none between the two councils | Every difference is taken on one file |
+| Only two ways of acting weak | A cleverer fake against fitted models | The trick on paper and the planner's sessions, before it is bought. **Neither is played here** |
+| Weak tables only | V2F may lose a little more among strong strangers | The rented job |
+| The strength 1:1 and the floor 0.03 were chosen on other players (`../reading/`) | Another strength might be better | Nobody: it stays a guess |
+| More thinking: the notes take about twice as long | Nothing that is decided here | Reported (`../after_next/README.md`, step 3) |
+
+## Seeds
+
+The block 1,318,771 to 1,318,800, `council-fitting` in `seeds.json`: acting weak 1,318,771, the attackers' deals 1,318,772. Cards, in the order formula, amateur, learned, `gut`, folk: part 1 1,318,773 to 1,318,777, part 2 1,318,778 to 1,318,782, part 3 1,318,783 to 1,318,787. A second lab file's training 1,318,788. Practice, never counted, 1,318,800, with players 1,316,610 and 1,317,845. Who acts weak: 1,316,627. The rest is held.
+The measuring programs allow the block in `engine/crates/council/examples/players/seeds.rs` and not in the council's own code, so the mark of that code in the exam's kit stays `37a69baa593ba117`.

@@ -25,6 +25,8 @@ use council::agent::{heard, Listener, Named};
 use council::notes::Notes;
 use council::strategy::Frozen;
 
+#[path = "players/seeds.rs"]
+mod seeds;
 #[path = "players/mod.rs"]
 mod players;
 use players::{Acts, How, Weak};
@@ -35,7 +37,7 @@ fn main() {
     let get = |key: &str, usual: &'static str| args.get(key).copied().unwrap_or(usual);
     let number = |key: &str, usual: &'static str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
     let (seed, tables) = (number("seed", "0"), number("tables", "0"));
-    assert!(council::is_ours(seed), "--seed: one of the council's");
+    assert!(seeds::ours(seed), "--seed: one of the council's");
     assert!((1_316_601..=1_316_700).contains(&tables), "--tables: a tuning seed");
     let who = get("weak", "").to_string();
     let acts = How::named(&who);
