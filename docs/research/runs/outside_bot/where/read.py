@@ -179,8 +179,10 @@ def places(folder):
             runs[r["at"], r["version"]] = {"bb": r["bb100"]}
     print(f"{deals:,} deals a version and table. bb/100, ± one error. What B's foreign sizes cost us, by the place where they are bet\n")
     split_sizes(runs, PLACES, "")
-    print("\nBefore the flop once more\n")
-    split_sizes(runs, OPENS, "pre")
+    # A run from before 25 December 2026, 12:00 UTC doesn't have this cut.
+    if ("sized:pre.unraised", "all") in runs:
+        print("\nBefore the flop once more\n")
+        split_sizes(runs, OPENS, "pre")
 
 
 def split_sizes(runs, split, together):
