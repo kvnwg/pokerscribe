@@ -29,7 +29,7 @@ There is money for one more exam. So we want to know before it what it would see
 | Players | Seed 1,316,684 of the exam's tuning range, never used for weak players. The judging seeds stay shut |
 | Cards | 1,318,511 (formula), 1,318,512 (amateur), 1,318,513 (learned): held for `../after_next/PLAN.md` and not used there. Practice on players 1,316,614 and cards 1,318,514 and 1,318,544, four sessions each, only for the time |
 | Size | 440 sessions of 300 hands: 200 at the amateurs, who decide, and 120 at each of the others, in ten rounds. On 4 cores about 1 hour 50 minutes. In `AGREED_BLUFFS.md` one session's difference between V1b and today's council jumped by 35 to 37 bb/100, so I expect an error of 2.5 at the amateurs, 3.3 at the others, and less between two forms of V1b |
-| Read | Once, when all have played |
+| Read | Once, when all have played, with `exam_kinds_2/read.py`, which refuses an unfinished folder. It was written at 17:01 UTC and tried on made-up rows, before any figure was seen. The run: `exam_kinds_2/run.sh` |
 
 **What it is used for,** fixed now:
 
