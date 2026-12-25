@@ -1,0 +1,407 @@
+diff -ru a/docs/research/runs/council/next_version/council_2/kit/play.py b/docs/research/runs/council/next_version/council_2/kit/play.py
+--- a/docs/research/runs/council/next_version/council_2/kit/play.py	2026-12-25 16:34:21.757390185 +0000
++++ b/docs/research/runs/council/next_version/council_2/kit/play.py	2026-12-25 16:34:21.763934714 +0000
+@@ -1,19 +1,20 @@
+ """What the rented machine plays for council-2 (../README.md), one step a call. What is there already isn't played again, and a file has its name only when it is whole::
+ 
+-    play.py price  --file F --form V0=WORDS --form V1=WORDS --out DIR --threads N --warm P --strike P [--sessions 60] [--slots 16] [--deals 300] [--plain 40]
++    play.py price  --file F --form V0=WORDS --form V1b=WORDS --out DIR --threads N --warm P --strike P --planner P [--sessions 60] [--slots 16] [--deals 300] [--plain 40] [--payers 600]
+     play.py trick  --file F --form ... --out DIR --results D --threads N --warm P --gifts P [--gave 4000] [--acting 60] [--calling 400]
+     play.py exam-kinds --file F --form ... --out DIR --results D --threads N --exam P [--sessions 600] [--hands 300]
+     play.py fresh  --file F --form ... --out DIR --results D --threads N --room P --seats P [--sessions 160] [--tables 600] [--hands 300]
+     play.py strong --file F --form ... --out DIR --results D --threads N --lab P --stranger G [--sessions 2000] [--hands 300]
+     play.py known  --form ... --room P --threads N        a few tables with a file by formula, as JSON lines for the runner's known reading
+ 
+-F: the strategy file as a council's name has it. A form's words hold a price. V0 keeps its own; every other form gets the one that ``price`` works out and writes into
+-``price.json`` (sums.py), which the later steps find among the job's results. ``trick`` writes ``safe.json``: a new form that fails there isn't played any further. Standard library only."""
++F: the strategy file as a council's name has it. A form's words hold a price. V0 keeps its own; every other form gets the one that ``price`` works out from the strikes and from
++who plans a whole session around the account, and writes into ``price.json`` (sums.py), which the later steps find among the job's results. ``trick`` writes ``safe.json``: a new form that fails there isn't played any further. Standard library only."""
+ import argparse
+ import csv
+ import json
+ import os
+ import re
++import shutil
+ import subprocess
+ import sys
+ from concurrent.futures import ThreadPoolExecutor
+@@ -21,20 +22,26 @@
+ 
+ import sums
+ 
+-# docs/research/seeds.json, council-next-version. Weak players: the exam's tuning range; who acts weak acts like an amateur of 1,316,627.
+-ACTS, DEALS, CALLS, STRONG, GAVE, PRACTICE = 1318256, 1318257, 1318258, 1318259, 1318266, 1318270
+-WEAK = {"formula": ("TDR", 1318262), "amateur": ("GTD", 1318263), "learned": ("GR", 1318264), "gut": ("", 1318265)}     # the kinds of model that aren't related to the players
++# docs/research/seeds.json, council-planner. Weak players: the exam's tuning range; who acts weak acts like an amateur of 1,316,627.
++ACTS, DEALS, CALLS, STRONG, GAVE, PAYS, PRACTICE = 1318571, 1318572, 1318573, 1318574, 1318575, 1318576, 1318581
++WEAK = {"formula": ("TDR", 1318577), "amateur": ("GTD", 1318578), "learned": ("GR", 1318579), "gut": ("", 1318580)}     # the kinds of model that aren't related to the players
+ PLAYERS, ACTORS, FOLK = 1316698, 1316627, 1317850
+ EXAM = ("formula", "amateur", "learned"), 1316679     # the exam's three weak kinds as the exam seats them, on a seed of its tuning range
+ WAYS = ("limps:1", "small:1", "small:3", "gives:6")     # the cheap ways to act weak; calling everything is counted by its chips
+ TODAY = "V0"
+ BLOCK = {"folk": 300, "strong": 1000}
++# What a form may do and what its account holds. Everything else in its words changes what its models make of a player, so such a form gets notes of its own.
++RULES = ("pays", "credit", "debts", "agree", "bluffs", "folds", "calls", "weak")
+ 
+ 
+ def kinds(words: str) -> str:
+     return next((x[6:] for x in words.split("&") if x.startswith("kinds=")), "GTDR")
+ 
+ 
++def models(words: str) -> str:
++    return "&".join(sorted(x for x in words.split("&") if x.split("=")[0] not in RULES))
++
++
+ def at_price(words: str, price: float) -> str:
+     new, n = re.subn(r"(^|&)pays=[0-9.]+", lambda m: f"{m[1]}pays={price:g}", words)
+     assert n == 1, f"one price in {words}"
+@@ -91,10 +98,10 @@
+     def price(self) -> None:
+         a = self.a
+         sets: Dict[str, str] = {}
+-        for n, w in self.forms.items():         # notes hold what each kind of model makes of a player: one set of notes for the forms with the same kinds, made by a new form
+-            if kinds(w) not in sets or sets[kinds(w)] == TODAY:
+-                sets[kinds(w)] = n
+-        note = {k: (f"odds-{k}.txt", f"notes-{k}.txt", f"slots-{k}.txt") for k in sets}
++        for n, w in self.forms.items():         # notes hold what each model makes of a player: one set of notes for the forms with the same models, made by a new form
++            if models(w) not in sets or sets[models(w)] == TODAY:
++                sets[models(w)] = n
++        note = {k: (f"odds-{n}.txt", f"notes-{n}.txt", f"slots-{n}.txt") for k, n in sets.items()}
+         for k, maker in sets.items():
+             odds, notes, slots = note[k]
+             self.whole([a.warm, "--file", self.file, "--council", self.forms[maker], "--weak", "small:1", "--tables", ACTORS, "--seed", ACTS, "--sessions", a.sessions,
+@@ -109,16 +116,31 @@
+             return lambda t: self.run([a.strike, "--file", self.file, "--council", *council, "--settings", ",".join(sums.ATTACKERS), "--seed", DEALS, "--deals", a.deals,
+                                        "--first", 0, "--count", count, "--to", self.path(f"strikes/{name}")], t)
+         self.together([strike("plain", ["plain"], a.plain)])
+-        self.together([strike(n, [w, "--notes", self.path(note[kinds(w)][1]), "--slots", self.path(note[kinds(w)][2])], a.slots) for n, w in self.forms.items()])
++        self.together([strike(n, [w, "--notes", self.path(note[models(w)][1]), "--slots", self.path(note[models(w)][2])], a.slots) for n, w in self.forms.items()])
++        payers = self.payers()
+         out = {}
+         for n, w in self.forms.items():
+-            lost = sums.loses(self.path("strikes"), n, sums.councils(self.path(note[kinds(w)][0]), 0.06), a.slots)
++            lost = sums.loses(self.path("strikes"), n, sums.councils(self.path(note[models(w)][0]), 0.06), a.slots)
+             loss = sums.worst(lost)
+             safe = sums.safe_price(loss)
+-            price = float(re.search(r"pays=([0-9.]+)", w)[1]) if n == TODAY else safe       # type: ignore[index]
+-            out[n] = {"words": at_price(w, price), "price": price, "safe price": safe, "loses": list(loss), "attackers": lost}
++            holds = sums.planned_price(payers, loss, w)
++            price = float(re.search(r"pays=([0-9.]+)", w)[1]) if n == TODAY else max(safe, holds)       # type: ignore[index]
++            out[n] = {"words": at_price(w, price), "price": price, "safe price": safe, "planned price": holds, "credit": sums.shape(w)[0], "loses": list(loss), "attackers": lost,
++                      "planner": sums.planned(payers, loss, w, price)}
+         self.write("price.json", out)
+ 
++    def payers(self) -> Dict[str, dict]:
++        """Who plans a whole session: what the plans book a hand at five councils that never open, and what paying on purpose costs them, on the same cards."""
++        a = self.a
++        if not self.here("payers.json"):
++            to = self.path("payers.part")
++            shutil.rmtree(to, ignore_errors=True)
++            self.run([a.planner, "--file", self.file, "--who", ",".join(sums.PLANS), "--books", 0, "--seed", PAYS, "--sessions", a.payers, "--hands", sums.HANDS, "--to", to], a.threads)
++            self.write("payers.json", sums.payers(to, a.payers))
++            shutil.rmtree(to)
++        with open(self.path("payers.json"), encoding="utf-8") as f:
++            return json.load(f)
++
+     def priced(self) -> Dict[str, str]:
+         """The forms' words with their prices, as the first step wrote them down."""
+         with open(os.path.join(self.a.results, "after-price--price.json"), encoding="utf-8") as f:
+@@ -214,9 +236,9 @@
+     p.add_argument("--file", default="")
+     p.add_argument("--form", action="append", required=True)
+     p.add_argument("--threads", type=int, required=True)
+-    for x in ("out", "results", "warm", "strike", "gifts", "room", "seats", "lab", "exam", "stranger"):
++    for x in ("out", "results", "warm", "strike", "planner", "gifts", "room", "seats", "lab", "exam", "stranger"):
+         p.add_argument("--" + x, default=".")
+-    for x, n in {"sessions": 0, "slots": 16, "deals": 300, "plain": 40, "gave": 4000, "acting": 60, "calling": 400, "tables": 600, "hands": 0}.items():
++    for x, n in {"sessions": 0, "slots": 16, "deals": 300, "plain": 40, "payers": 600, "gave": 4000, "acting": 60, "calling": 400, "tables": 600, "hands": 0}.items():
+         p.add_argument("--" + x, type=int, default=n)
+     p.add_argument("--bar", type=float, default=sums.TRICK)     # another one only in a dry run, whose tiny sizes would put every form out
+     a = p.parse_args()
+diff -ru a/docs/research/runs/council/next_version/council_2/kit/sums.py b/docs/research/runs/council/next_version/council_2/kit/sums.py
+--- a/docs/research/runs/council/next_version/council_2/kit/sums.py	2026-12-25 16:34:21.766599404 +0000
++++ b/docs/research/runs/council/next_version/council_2/kit/sums.py	2026-12-25 16:34:21.768086489 +0000
+@@ -105,6 +105,65 @@
+     return out
+ 
+ 
++# --- who plans a whole session around the account (docs/research/runs/council/planner/) ---
++PLANS = ("trap6", "books:trap6:0.5", "books:trap6:1")       # play one's best, or pay on purpose as long as a booked blind costs less than half a blind, or a whole one
++
++
++def shape(words: str) -> Tuple[float, float]:
++    """What an account starts with, and how low it may go."""
++    w = dict(x.split("=", 1) for x in words.split("&"))
++    return float(w.get("credit", 0.0)), -math.inf if w.get("debts") == "on" else 0.0
++
++
++def payers(folder: str, sessions: int) -> Dict[str, dict]:
++    """`planner`'s rows. By plan: what every hand books, and what the plan gives up a hand against the first one on the same cards."""
++    won, out = {}, {}
++    for who in PLANS:
++        by: Dict[int, list] = defaultdict(list)
++        with open(os.path.join(folder, who.replace(":", "_") + ".csv"), newline="", encoding="utf-8") as f:
++            for r in csv.DictReader(f):
++                by[int(r["session"])].append((float(r["won"]), float(r["booked"])))
++        assert sorted(by) == list(range(sessions)) and {len(x) for x in by.values()} == {HANDS}, f"{who}: {len(by)} of {sessions} sessions"
++        won[who] = {s: mean(w for w, _ in x) for s, x in by.items()}
++        out[who] = {"costs": [0.0, 0.0] if who == PLANS[0] else list(fig([won[PLANS[0]][s] - won[who][s] for s in range(sessions)])),
++                    "booked": [[round(b, 3) for _, b in by[s]] for s in range(sessions)]}
++    return out
++
++
++def open_share(booked: List[list], costs: float, credit: float, floor: float) -> float:
++    """The share of the hands that the account pays for, if the gate is always open and every open hand costs ``costs``."""
++    hands = 0
++    for x in booked:
++        account = credit
++        for gave in x:
++            pays = account >= costs
++            hands += pays
++            account = max(floor, account - costs * pays + gave)
++    return hands / (len(booked) * len(booked[0]))
++
++
++def planned(plans: Dict[str, dict], loss: Fig, words: str, price: float) -> Dict[str, list]:
++    """By plan: what it wins more over a session than the best attacker of five plain files, bb/100, its error, and the share of hands that is open. Five councils sit there, so a hand costs
++    five times the price. The error holds the strike's and that of what paying costs."""
++    out = {}
++    for who, x in plans.items():
++        share = open_share(x["booked"], 5 * price, *shape(words))
++        out[who] = [100 * (share * loss[0] - x["costs"][0]), 100 * math.hypot(share * loss[1], x["costs"][1]), share]
++    return out
++
++
++def planned_bound(rows: Dict[str, list]) -> float:
++    return max(m + Z95 * e for m, e, _ in rows.values())
++
++
++def planned_price(plans: Dict[str, dict], loss: Fig, words: str) -> float:
++    """**The second rule of the price:** the lowest cent from which no plan's upper 95% bound reaches the trick's bar."""
++    for cent in range(1, 100):
++        if planned_bound(planned(plans, loss, words, cent / 100)) < TRICK:
++            return cent / 100
++    raise AssertionError("no price under one big blind holds")
++
++
+ def safe_price(loss: Fig) -> float:
+     """**The rule of the price:** the loss a hand to the worse attacker and two errors, divided by five, rounded up to the next 0.01."""
+     return max(1, math.ceil(round((loss[0] + 2 * loss[1]) / 5 * 100, 9))) / 100
+@@ -115,11 +174,11 @@
+     return tuple(max((x["loses"] for x in lost.values()), key=lambda x: x[0] + 2 * x[1]))       # type: ignore[return-value]
+ 
+ 
+-def over_a_session(loss: Fig, gave: List[float], every: list, hands: int) -> tuple:
++def over_a_session(loss: Fig, gave: List[float], every: list, hands: int, credit: float = CREDIT) -> tuple:
+     """Acting weak for so many hands, then striking for as long as the account pays, and again if that pays: what it is worth over a session in bb/100, its error, the
+     rounds, and the open hands that the first round and a later one buy. ``gave``: by session, what the acting truly gave away. ``every``: the councils after it."""
+     left = HANDS - hands
+-    first, later = mean(covered(c, left) for c in every), mean(covered(c, left, CREDIT) for c in every)
++    first, later = mean(covered(c, left) for c in every), mean(covered(c, left, credit) for c in every)
+     net, again = loss[0] * first - mean(gave), loss[0] * later - mean(gave)
+     more = int((left - first) // (hands + later)) if again > 0 else 0
+     wrong = math.hypot(error(gave) * (1 + more), loss[1] * (first + more * later)) * 100 / HANDS
+@@ -139,7 +198,7 @@
+         for hands in (3, 5, 10, 20):
+             every = [c for (_, h), x in told.items() if h == hands for c in x]
+             assert len(every) == 5 * acting, f"{who}: {len(every)} councils"
+-            worth, wrong, rounds, first, _ = over_a_session(loss, [sum(x[:hands]) for x in by.values()], every, hands)      # type: ignore[arg-type]
++            worth, wrong, rounds, first, _ = over_a_session(loss, [sum(x[:hands]) for x in by.values()], every, hands, form["credit"])      # type: ignore[arg-type]
+             out.append((worth, wrong, f"{who[:-1]} {who[-1]}, {hands} hands, {rounds} rounds, the first buys {first:.0f} open hands"))
+     told = councils(at(f"odds-{name}-calls.txt"), pays)
+     with open(at(f"chips-{name}.txt"), encoding="utf-8") as f:
+diff -ru a/docs/research/runs/council/next_version/council_2/read.py b/docs/research/runs/council/next_version/council_2/read.py
+--- a/docs/research/runs/council/next_version/council_2/read.py	2026-12-25 16:34:21.771066482 +0000
++++ b/docs/research/runs/council/next_version/council_2/read.py	2026-12-25 16:34:21.772866580 +0000
+@@ -28,6 +28,7 @@
+ IN_THE_EXAM = KINDS[:3]
+ CALLED = {"formula": "formula", "amateur": "amateur", "learned": "learned", "gut": "blind kind", "folk": "real people"}
+ PLAYED = {"price": 16, "gave": 4000, "acting": 60, "calling": 400, "exam": 600, "weak": 160, "folk": 600, "strong": 2000}      # what kit/play.py plays: with less, nothing is read
++PLANS = {"trap6": "Plays its best, pays only by the way", "books:trap6:0.5": "Pays where a booked blind costs half a blind at most", "books:trap6:1": "Pays where it costs a whole one at most"}
+ CLEAR, AHEAD = 2.5, 1.0         # errors: over today's council, and of a later new form over V1
+ STRONG = -1.0                   # what the council adds among strong strangers, less two errors, stays above (the trick's bar: kit/sums.py)
+ EXAM_SESSIONS = 1800            # a weak kind and test, as the fourth exam has it for two councils (TWO_COUNCILS in tools/exam/make_config.py)
+@@ -58,13 +59,16 @@
+ 
+ 
+ def price_lines(got: Dict[str, dict]) -> List[str]:
+-    out = ["| Five open councils lose a hand, big blinds | " + " | ".join(f"`{a}`" for a in sums.ATTACKERS) + " | An open hand costs a faker | The safe price | Its price |", "| --- " * (len(sums.ATTACKERS) + 4) + "|"]
++    out = ["| Five open councils lose a hand, big blinds | " + " | ".join(f"`{a}`" for a in sums.ATTACKERS) + " | An open hand costs a faker | The safe price by the strikes | The price that holds against who plans a session | Its price |", "| --- " * (len(sums.ATTACKERS) + 5) + "|"]
+     for n, x in got.items():
+-        out.append(f"| {n} | " + " | ".join(show(x["attackers"][a]["loses"], 3) for a in sums.ATTACKERS) + f" | {5 * x['price']:.2f} | {x['safe price']:.2f} | **{x['price']:.2f}** |")
++        out.append(f"| {n} | " + " | ".join(show(x["attackers"][a]["loses"], 3) for a in sums.ATTACKERS) + f" | {5 * x['price']:.2f} | {x['safe price']:.2f} | {x['planned price']:.2f} | **{x['price']:.2f}** |")
+     x = got[TODAY]
+     paid, (loss, e) = 5 * x["price"], x["loses"]
+     out += ["", f"Today's council, on this file: a strike brings {loss:+.3f} ± {e:.3f} and costs {paid:.2f}. " + (
+         "**Its price holds by two errors.**" if loss + 2 * e <= paid else "**A strike pays for itself, by two errors.**" if loss - 2 * e > paid else "Its price is inside two errors of what a strike brings, so it neither clearly holds nor clearly fails.")]
++    out += ["", "| Who plans a whole session around the account wins more than from five plain files, bb/100 | " + " | ".join(PLANS.values()) + " | The highest upper 95% bound |", "| --- " * (len(PLANS) + 2) + "|"]
++    for n, x in got.items():
++        out.append(f"| {n}, at {x['price']:.2f} | " + " | ".join(f"{show(x['planner'][w][:2])} ({x['planner'][w][2]:.0%} of the hands open)" for w in PLANS) + f" | {sums.planned_bound(x['planner']):+.1f}, {sums.TRICK:g} is the bar |")
+     return out
+ 
+ 
+diff -ru a/docs/research/runs/council/next_version/council_2/steps.json b/docs/research/runs/council/next_version/council_2/steps.json
+--- a/docs/research/runs/council/next_version/council_2/steps.json	2026-12-25 16:34:21.775464345 +0000
++++ b/docs/research/runs/council/next_version/council_2/steps.json	2026-12-25 16:34:21.776965912 +0000
+@@ -8,18 +8,18 @@
+  "steps": [
+   {
+    "name": "price",
+-   "about": "What five open councils lose a hand to an attacker who reads them, after 16 sessions of acting weak: today's council and the new forms, the same notes and deals. The new forms' prices come from it",
++   "about": "What five open councils lose a hand to an attacker who reads them, after 16 sessions of acting weak: today's council and the new forms, the same notes and deals. Then who plans a whole session around the account: what the plans book and what they cost. The new forms' prices come from both",
+    "on": "yes",
+-   "expects": 11, "minutes": 16, "limit": 32,
++   "expects": 14, "minutes": 20, "limit": 34,
+    "needs": ["big-tree"],
+    "kit": "docs/research/runs/council/next_version/council_2/kit",
+-   "build": [["council", "example", "warm"], ["council", "example", "strike"], ["council", "example", "gifts"], ["council", "example", "room"], ["council", "example", "lab"], ["folk", "example", "seats"], ["exam", "bin", "exam"]],
++   "build": [["council", "example", "warm"], ["council", "example", "strike"], ["council", "example", "planner"], ["council", "example", "gifts"], ["council", "example", "room"], ["council", "example", "lab"], ["folk", "example", "seats"], ["exam", "bin", "exam"]],
+    "known": [
+     {"name": "people", "cmd": ["{program:seats}", "--agent", "tag,lbr-call", "--seed", "1317844", "--first", "0", "--sessions", "20", "--hands", "300", "--threads", "{threads}"]},
+     {"name": "councils", "differ": 2, "cmd": ["python3", "{kit}/play.py", "known", "FORMS", "--out", "{scratch}", "--threads", "{threads}", "--room", "{program:room}"]}
+    ],
+    "runs": [
+-    {"cmd": ["python3", "{kit}/play.py", "price", "--file", "{agent:big-tree-file}", "FORMS", "--out", "{out}", "--threads", "{threads}", "--warm", "{program:warm}", "--strike", "{program:strike}"]}
++    {"cmd": ["python3", "{kit}/play.py", "price", "--file", "{agent:big-tree-file}", "FORMS", "--out", "{out}", "--threads", "{threads}", "--warm", "{program:warm}", "--strike", "{program:strike}", "--planner", "{program:planner}"]}
+    ]
+   },
+   {
+diff -ru a/tools/council/tests/test_council_2.py b/tools/council/tests/test_council_2.py
+--- a/tools/council/tests/test_council_2.py	2026-12-25 16:34:21.779725841 +0000
++++ b/tools/council/tests/test_council_2.py	2026-12-25 16:34:21.781539851 +0000
+@@ -92,6 +92,12 @@
+             n = int(a["deals"]); rng = random.Random(k); own = random.Random(k * 7 + len(a["council"]) % 5)
+             rows = [f"{{d}},6,0,{{600 * (base + more + rng.gauss(0, 1) + own.gauss(0, 0.2)):.3f}},0,0\\n" for d in range(k * n, k * n + n)]
+             open(path, "w").write("deal,hands,actual,all_in_equity,a6,averaged\\n" + "".join(rows))
++elif me == "planner":
++    os.makedirs(a["to"])
++    for i, who in enumerate(a["who"].split(",")):
++        rng, own = random.Random(1), random.Random(i)
++        rows = [f"{{s}},{{h}},{{0.4 + rng.gauss(0, 5) - 0.04 * i * i:.3f}},{{0.05 * i + own.gauss(0, 0.3):.4f}}\\n" for s in range(int(a["sessions"])) for h in range(int(a["hands"]))]
++        open(os.path.join(a["to"], who.replace(":", "_") + ".csv"), "w").write("session,hand,won,booked\\n" + "".join(rows))
+ elif me == "gifts":
+     rng = random.Random(3)
+     open(a["out"], "w").write("who,session,hand,gift,error,strict,clear,gain,shown,won\\n" + "".join(f"{{w}},{{s}},{{h}},{{rng.gauss(0.4, 1):.4f}},0,0,0,0,1,0\\n" for w in a["who"].split(",") for s in range(int(a["sessions"])) for h in range(int(a["hands"]))))
+@@ -118,7 +124,7 @@
+         luck = random.Random(s).gauss(0, 100); own = random.Random(s + 9)
+         print(json.dumps({{"session": s, "bb_per_100": [luck + own.gauss(0, 30) + skill(x, "folk") for x in arms], "illegal": [0] * len(arms)}}))
+ """
+-PROGRAMS = ("warm", "strike", "gifts", "room", "lab", "seats", "exam")
++PROGRAMS = ("warm", "strike", "planner", "gifts", "room", "lab", "seats", "exam")
+ 
+ 
+ class Machine:
+@@ -175,7 +181,7 @@
+     price = json.loads((good.results / "after-price--price.json").read_text())
+     for f in (good.tmp / "price" / "strikes").iterdir():
+         (folder / "strikes" / f.name.replace("V1_", "nobluff_").replace("V0_", "today_")).write_bytes(f.read_bytes())
+-    (folder / "odds_small1.txt").write_bytes((good.tmp / "price" / "odds-GTDR.txt").read_bytes())
++    (folder / "odds_small1.txt").write_bytes((good.tmp / "price" / "odds-V1.txt").read_bytes())
+     P.PAYS = 0.06
+     told, (base, behind) = P.councils(folder / "odds_small1.txt"), pages.plain(folder)
+     for n, who in (("V0", "today"), ("V1", "nobluff")):
+@@ -203,21 +209,49 @@
+     assert kit.read.sums.safe_price(loss) == price
+ 
+ 
++def test_who_plans_a_session_is_counted_as_on_the_page(kit):
++    """The kit's sums beside docs/research/runs/council/planner/read.py's: the same share of open hands, by every shape of the account; and the price is the lowest cent that holds."""
++    sums, rng = kit.read.sums, random.Random(4)
++    booked = [[round(rng.gauss(0.0, 0.8), 3) for _ in range(300)] for _ in range(40)]
++
++    def by_hand(x, costs, credit, floor):
++        account, hands = credit, 0
++        for gave in x:
++            if account >= costs:
++                hands, account = hands + 1, account - costs
++            account = max(floor, account + gave)
++        return hands / len(x)
++    plans = {"trap6": {"costs": [0.0, 0.0], "booked": booked}, "books:trap6:1": {"costs": [0.1, 0.01], "booked": [[g + 0.13 for g in x] for x in booked]}}
++    for words, credit, floor in (("salt=1&pays=0.06&credit=7.5", 7.5, 0.0), ("salt=1&pays=0.06&credit=5&debts=on", 5.0, float("-inf"))):
++        assert sums.shape(words) == (credit, floor)
++        assert sums.open_share(booked, 0.75, credit, floor) == pytest.approx(sum(by_hand(x, 0.75, credit, floor) for x in booked) / 40)
++        price = sums.planned_price(plans, (0.6, 0.08), words)
++        assert sums.planned_bound(sums.planned(plans, (0.6, 0.08), words, price)) < 5 <= sums.planned_bound(sums.planned(plans, (0.6, 0.08), words, round(price - 0.01, 2)))
++    assert sums.planned_price(plans, (0.6, 0.08), "salt=1&pays=0.06&credit=7.5&debts=on") <= sums.planned_price(plans, (0.6, 0.08), "salt=1&pays=0.06&credit=7.5")
++
++
++def test_a_form_with_other_models_gets_notes_of_its_own(kit):
++    play = load("council_2_play", PLAY)
++    words = kit.forms()["V1b"]
++    assert play.models(words) == play.models(words.replace("pays=0.06", "pays=0.2") + "&debts=on") == play.models(kit.forms()["V0"])
++    assert len({play.models(words + x) for x in ("", "&shy=0.5", "&voice=0.5")}) == 3
++
++
+ # --- the program on the machine ----------------------------------------------------------------------------------------
+ 
+ def test_the_price_of_the_first_step_is_what_the_later_ones_play(kit, good):
+     price = json.loads((good.results / "after-price--price.json").read_text())
+     today, new, between = (price[n]["words"] for n in ("V0", "V1", "V1b"))
+-    assert between == kit.forms()["V1b"].replace("pays=0.06", f"pays={price['V1b']['price']:g}") and price["V1b"]["price"] == price["V1b"]["safe price"]
++    assert between == kit.forms()["V1b"].replace("pays=0.06", f"pays={price['V1b']['price']:g}") and price["V1b"]["price"] == max(price["V1b"][x] for x in ("safe price", "planned price"))
+     assert price["V0"]["price"] == 0.06 and today == kit.forms()["V0"]
+-    assert price["V1"]["price"] == price["V1"]["safe price"] != 0.06 and new == kit.forms()["V1"].replace("pays=0.06", f"pays={price['V1']['price']:g}")
++    assert price["V1"]["price"] == max(price["V1"][x] for x in ("safe price", "planned price")) != 0.06 and new == kit.forms()["V1"].replace("pays=0.06", f"pays={price['V1']['price']:g}")
+     letters = {"formula": "TDR", "amateur": "GTD", "learned": "GR", "gut": "GTDR"}
+     rooms = {a["table"]: a for a in good.calls("room")}
+     assert set(rooms) == set(letters)
+     for kind, k in letters.items():
+         assert rooms[kind]["arms"].split(",") == [w.replace("kinds=GTDR", f"kinds={k}") for w in (today, new, between)]
+     assert {k: (a["seed"], a["tables"], a["sessions"], a["hands"], a["price"]) for k, a in rooms.items()} == {
+-        k: (str(1318262 + i), "1316698", "160", "300", "60") for i, k in enumerate(letters)}
++        k: (str(1318577 + i), "1316698", "160", "300", "60") for i, k in enumerate(letters)}
+     seats = good.calls("seats")
+     assert [(a["first"], a["sessions"], a["seed"], a["hands"]) for a in seats] == [("0", "300", "1317850", "300"), ("300", "300", "1317850", "300")]
+     assert seats[0]["agent"].split(",") == [f"council:big.bps?tables=k&map=1&{today}", f"council:big.bps?tables=k&map=1&{new}", f"council:big.bps?tables=k&map=1&{between}", "blueprint:big.bps?tables=k&map=1"]
+@@ -225,23 +259,23 @@
+     assert set(exam) == {"formula", "amateur", "learned"} and {(a["seed"], a["sessions"], a["hands"], a["keep"]) for a in exam.values()} == {("1316679", "600", "300", "600")}
+     assert {a["arms"] for a in exam.values()} == {",".join(seats[0]["agent"].split(",")[:3])}      # all four kinds of model in both, as the exam seats them
+     lab = good.calls("lab")
+-    assert [(a["first"], a["sessions"], a["seed"], a["table"]) for a in lab] == [("0", "1000", "1318259", "file:second.bps?tables=k&map=1"), ("1000", "1000", "1318259", "file:second.bps?tables=k&map=1")]
++    assert [(a["first"], a["sessions"], a["seed"], a["table"]) for a in lab] == [("0", "1000", "1318574", "file:second.bps?tables=k&map=1"), ("1000", "1000", "1318574", "file:second.bps?tables=k&map=1")]
+ 
+ 
+ def test_the_strikes_are_step_ones_of_the_page(kit, good):
+     warm, strikes = good.calls("warm")[0], good.calls("strike")
+-    assert (warm["council"], warm["weak"], warm["seed"], warm["hands"]) == (kit.forms()["V1"], "small:1", "1318256", "5,10,20,40")        # the new form's notes, as in room_safety/step1.sh
++    assert (warm["council"], warm["weak"], warm["seed"], warm["hands"]) == (kit.forms()["V1"], "small:1", "1318571", "5,10,20,40")        # the new form's notes, as in room_safety/step1.sh
+     assert strikes[0]["council"] == "plain" and int(strikes[0]["count"]) * int(strikes[0]["deals"]) == 12000
+     assert {a["council"] for a in strikes[1:]} == set(kit.forms().values())
+-    assert {(a["seed"], a["deals"], a["count"], a["settings"]) for a in strikes[1:]} == {("1318257", "300", "16", "fcpa6,trap6")}
++    assert {(a["seed"], a["deals"], a["count"], a["settings"]) for a in strikes[1:]} == {("1318572", "300", "16", "fcpa6,trap6")}
+     gave = good.calls("gifts")[0]
+-    assert (gave["sessions"], gave["seed"], gave["hands"], gave["who"]) == ("4000", "1318266", "20", "limps:1,small:1,small:3,gives:6")
++    assert (gave["sessions"], gave["seed"], gave["hands"], gave["who"]) == ("4000", "1318575", "20", "limps:1,small:1,small:3,gives:6")
+     assert {a["council"] for a in good.calls("warm")[1:]} == {x["words"] for x in json.loads((good.results / "after-price--price.json").read_text()).values()}
+ 
+ 
+ def test_what_is_there_isnt_played_again(kit, tmp_path):
+     m = Machine(kit, tmp_path, GOOD)
+-    small = {"price": ("--sessions", 20, "--deals", 20, "--plain", 16), "trick": ("--gave", 5, "--acting", 5, "--calling", 5, "--bar", 1000), "exam-kinds": ("--sessions", 4), "fresh": ("--sessions", 4, "--tables", 4), "strong": ("--sessions", 4)}
++    small = {"price": ("--sessions", 20, "--deals", 20, "--plain", 16, "--payers", 5), "trick": ("--gave", 5, "--acting", 5, "--calling", 5, "--bar", 1000), "exam-kinds": ("--sessions", 4), "fresh": ("--sessions", 4, "--tables", 4), "strong": ("--sessions", 4)}
+     for name, x in small.items():
+         assert m.step(name, *x).returncode == 0
+     before = {p: len(m.calls(p)) for p in PROGRAMS if p != "strike"}        # `strike` itself leaves alone what is there
+@@ -254,7 +288,7 @@
+ def test_a_step_without_its_price_or_with_a_broken_program_fails_and_leaves_nothing_half(kit, tmp_path):
+     m = Machine(kit, tmp_path, GOOD)
+     assert m.step("fresh").returncode != 0 and not list((tmp_path / "fresh").iterdir())
+-    assert m.step("price", "--sessions", 20, "--deals", 20, "--plain", 16).returncode == 0
++    assert m.step("price", "--sessions", 20, "--deals", 20, "--plain", 16, "--payers", 5).returncode == 0
+     (tmp_path / "room").write_text(f"#!{sys.executable}\nimport sys\nsys.exit('broken')\n")
+     done = m.step("fresh", "--sessions", 4, "--tables", 4)
+     assert done.returncode != 0 and "broken" in done.stderr and not [x for x in m.results.iterdir() if "fresh" in x.name]
+@@ -302,11 +336,11 @@
+ def test_the_seeds_are_the_plans(cfg):
+     text = json.dumps(cfg["steps"]) + open(PLAY, encoding="utf-8").read()
+     with open(os.path.join(J.ROOT, "docs", "research", "seeds.json"), encoding="utf-8") as f:
+-        ours = next(x["seeds"] for x in json.load(f)["allocations"] if x["name"] == "council-next-version")
++        ours = next(x["seeds"] for x in json.load(f)["allocations"] if x["name"] == "council-planner")
+     assert not S.sealed(text)
+     assert "--bar" not in json.dumps(cfg["steps"])
+     numbers = {int(n) for n in __import__("re").findall(r"\b131\d{4}\b", text)}
+-    assert {n for n in numbers if ours[0] <= n <= ours[1]} == {*range(1318256, 1318260), *range(1318262, 1318267), 1318270}
++    assert {n for n in numbers if ours[0] <= n <= ours[1]} == {*range(1318571, 1318582)}
+     assert numbers - set(range(ours[0], ours[1] + 1)) == {1316627, 1316679, 1316698, 1317844, 1317850}
+ 
+ 

@@ -180,6 +180,9 @@ pub struct Job {
     /// each to today's search after the three [`PAIRS`].
     pub others: Vec<Over<dyn Strategy + Send + Sync>>,
     pub five: Five,
+    /// Who the weak players are: a seed of the exam's own ranges.
+    pub players: u64,
+    /// Every card and draw.
     pub seed: u64,
     /// Hands for each table number.
     pub hands: u64,
@@ -253,7 +256,7 @@ impl Job {
     pub fn row(&self, number: u64) -> Result<Row, String> {
         let file = self.over.base();
         let agents = match &self.five {
-            Five::Weak(kind) => table(*kind, self.seed, number)?,
+            Five::Weak(kind) => table(*kind, self.players, number)?,
             Five::Strong(s) => vec![search::play::strategy_agent("strong", Arc::clone(s)); OTHERS],
         };
         let mut row = Row { number, hands: self.hands, rivers: Vec::new(), failed: 0 };

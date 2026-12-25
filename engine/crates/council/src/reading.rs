@@ -4,6 +4,7 @@ use nlhe::{Action, Card, State};
 
 use crate::cards::{mask, Starts, HANDS};
 use crate::models::{range, Boards, Drawer, Model};
+use crate::people::{self, Moods};
 use crate::rule::{Suspects, Table};
 use crate::spot::{Did, Facts, Seen, SEATS};
 use crate::File;
@@ -110,6 +111,11 @@ pub struct Reading {
 }
 
 impl Reading {
+    /// What `seat` had been through before the hand, for the moves read so far.
+    pub fn feel(&mut self, seat: usize, moods: &Moods) {
+        self.seen[seat].iter_mut().for_each(|o| people::feel(&mut o.sight, o.street, moods));
+    }
+
     /// Reads the moves of `s` it hasn't read yet. Only the board and the moves are looked at.
     pub fn follow(&mut self, s: &State, us: usize, file: &dyn File) {
         let config = nlhe::Config::new(s.starting_stacks(), s.small_blind(), s.big_blind(), s.ante(), s.button());

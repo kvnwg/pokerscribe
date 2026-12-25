@@ -58,7 +58,7 @@ fn rivers(over: Arc<Over<dyn Strategy + Send + Sync>>, five: Five, numbers: u64,
 /// The same with other searchers on the same rivers, by their options.
 fn beside(over: Arc<Over<dyn Strategy + Send + Sync>>, others: &[&str], five: Five, numbers: u64, draws: u64) -> Vec<River> {
     let others = others.iter().map(|o| over.other(&Named::parse(&format!("streets=river&iters=100/200&{o}@")).unwrap()).unwrap()).collect();
-    let job = Job { over, others, five, seed: 1_316_660, hands: 20, draws, rare: 0.002 };
+    let job = Job { over, others, five, players: 1_316_660, seed: 1_316_660, hands: 20, draws, rare: 0.002 };
     (0..numbers).flat_map(|n| job.row(n).unwrap().rivers).collect()
 }
 

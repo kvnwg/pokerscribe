@@ -16,17 +16,17 @@ at the same time.
 
 ### The last small pull request: the settings page
 
-Once council-1's reader says GO ON, on main with nothing else changed. If it says STOP, there is no exam, and the kit stays here for the version after.
+Once the reader of the council's own rented job (council-1, or council-2 with V2) says GO ON, on main with nothing else changed. If it says STOP, there is no exam, and the kit stays here for the version after.
 
-**A. The council.** It writes whichever form that job chose. On STOP or a missing part it writes nothing.
+**A. The council.** It writes whichever form that job chose. On STOP or a missing part it writes nothing. Give it the folder with that job's results: it sees by itself whether they are council-1's or council-2's, and asks that job's reader. **Fill the page once only:** if council-2 is going to run, not from council-1.
 
 ```bash
-cd ~/pokerscribe && git switch main && git -c gc.auto=0 -c maintenance.auto=false pull --ff-only && git switch -c fourth-exam-settings && python3 docs/research/runs/exam/fourth/prepare.py fill ~/council-1/results
+cd ~/pokerscribe && git switch main && git -c gc.auto=0 -c maintenance.auto=false pull --ff-only && git switch -c fourth-exam-settings && python3 docs/research/runs/exam/fourth/prepare.py fill ~/council-2/results
 ```
 
 | Field | Who fills it |
 | --- | --- |
-| `council`, `options`, `frozen in`, `label`, `strikes`, `fakes weakness`, `how`, `own tests` | Command A, all as council-1's own reader says them. `frozen in` is the commit of main on which command A ran: its engine has the mark in the next row |
+| `council`, `options`, `frozen in`, `label`, `strikes`, `fakes weakness`, `how`, `own tests` | Command A, all as that job's own reader says them. `frozen in` is the commit of main on which command A ran: its engine has the mark in the next row |
 | `council's code` | It stands there already: the mark of the code that was seen to play the councils' very hands (below) |
 | `owner on memory` | It stands there already, in the manager's words of 25 December, 13:30 UTC. Whoever knows newer words of the owner's changes it |
 | `sealed people first`, `word on them` | Command B, by the manager alone |
@@ -40,7 +40,7 @@ cd ~/pokerscribe && python3 docs/research/runs/exam/fourth/prepare.py people "th
 **C. The check and the pull request.** The tests take about a minute. They stay green with the page filled, with and without the sealed people.
 
 ```bash
-cd ~/pokerscribe && .venv/bin/python -m pytest tools/exam/tests/test_fourth.py tools/exam/tests/test_people_first.py && git add docs/research/runs/exam/fourth/settings.json && git commit -m "The fourth exam's settings: the council that council-1 chose" && git push -u origin fourth-exam-settings
+cd ~/pokerscribe && .venv/bin/python -m pytest tools/exam/tests/test_fourth.py tools/exam/tests/test_people_first.py && git add docs/research/runs/exam/fourth/settings.json && git commit -m "The fourth exam's settings: the council that its own job chose" && git push -u origin fourth-exam-settings
 ```
 
 On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second`, `~/.config/pokerscribe/cloud-s1b-bp2-a0.env`.

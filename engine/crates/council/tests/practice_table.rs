@@ -251,7 +251,7 @@ fn who_sits_down() {
 #[test]
 fn kinds_by_their_letters() {
     assert_eq!(Population::parse("GR", 1).unwrap().kinds(), [Kind::Invented, Kind::Amateurs]);
-    for bad in ["", "X", "GG", "G T"] {
+    for bad in ["", "X", "GG", "G T", "P", "GTDRP", "W"] {
         assert!(Population::parse(bad, 1).is_err(), "{bad}");
     }
 }

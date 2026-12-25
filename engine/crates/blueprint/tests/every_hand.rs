@@ -21,11 +21,11 @@ mod common;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use abstract_game::{BoardRows, TableGame};
+use abstract_game::{BoardRows, Goal, TableGame};
 use blueprint::seat::answering_agent;
 use blueprint::table_match::{run, OtherSeat, TableMatch};
 use blueprint::{
-    response_value, DenseSettings, FileGame, Load, PruneSettings, RegretSummary, ResponseGame,
+    build_table_game, response_value, DenseSettings, FileGame, Load, PruneSettings, RegretSummary, ResponseGame,
     StrategyFile, TableBlueprint, TableSpec, Training, TrembleSettings,
 };
 use cfr::{Mccfr, MccfrConfig, Sampling, Solver};
@@ -354,6 +354,35 @@ fn the_spec_is_as_before_without_it_and_checked_with_it() {
         importance_weighted: false,
     });
     assert!(t.check(true).unwrap_err().contains("pruning"));
+}
+
+/// A wrong goal in a spec: by name, out of the JSON when not set, for tables only, and the game built from it has it.
+#[test]
+fn a_goal_is_named_in_the_spec() {
+    let mut t = Training::default();
+    assert!(!serde_json::to_string(&t).unwrap().contains("goal"));
+    t.goal = Some(Goal { curious: 0.3, bored: 0.25, ..Goal::default() });
+    let text = serde_json::to_string(&t).unwrap();
+    assert!(text.contains(r#""goal":{"bored":0.25,"curious":0.3}"#), "{text}");
+    assert_eq!(serde_json::from_str::<Training>(&text).unwrap(), t);
+    t.check(true).unwrap();
+    assert!(t.check(false).unwrap_err().contains("table runs only"));
+    let wrong = text.replace("bored", "tired");
+    assert!(serde_json::from_str::<Training>(&wrong).unwrap_err().to_string().contains("tired"));
+    let mut bent = spec(Path::new(""));
+    bent.training.goal = t.goal;
+    assert_eq!(build_table_game(&bent, Category).unwrap().goal(), t.goal.as_ref());
+    assert_eq!(build_table_game(&spec(Path::new("")), Category).unwrap().goal(), None);
+    t.goal = Some(Goal { blind: 1.0, ..Goal::default() });
+    assert!(t.check(true).unwrap_err().contains("blind"));
+    t.goal = Some(Goal { slip: 0.1, ..Goal::default() });
+    assert!(t.check(true).unwrap_err().contains("every_hand"));
+    // Nobody has tried it beside hands that tremble.
+    t.every_hand = true;
+    t.dense = Some(DenseSettings::default());
+    t.check(true).unwrap();
+    t.tremble = Some(TrembleSettings { chance: 0.1, corrected: None });
+    assert!(t.check(true).unwrap_err().contains("nobody has tried"));
 }
 
 /// A blueprint's seat at the arena's table.

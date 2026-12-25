@@ -68,8 +68,8 @@ fn plain(file: &Arc<dyn File>, name: &str) -> Agent {
 struct Clock {
     nanos: AtomicU64,
     moves: AtomicU64,
-    /// Milliseconds of every decision, without the notes written after a hand.
-    each: Mutex<Vec<f32>>,
+    /// Every decision: the cards on the board, and its milliseconds without the notes written after a hand.
+    each: Mutex<Vec<(usize, f32)>>,
 }
 
 /// Decisions slower than this are counted, in milliseconds.
@@ -79,13 +79,23 @@ impl Clock {
     /// The middle decision, the slowest of the quickest 95% and 99%, and the slowest of all; how many took
     /// longer than [`GUARD`]; and what the notes took after a hand, on average for each decision.
     fn times(&self) -> ([f32; 4], usize, f32) {
-        let mut each = self.each.lock().expect("no thread has died").clone();
-        each.sort_by(f32::total_cmp);
-        let at = |share: f64| each[((share * each.len() as f64).ceil() as usize).clamp(1, each.len()) - 1];
+        let each = self.sorted(None);
         let slow = each.iter().filter(|&&x| x > GUARD).count();
         let notes = self.nanos.load(Ordering::Relaxed) as f64 / 1e6 - each.iter().map(|&x| x as f64).sum::<f64>();
-        ([at(0.5), at(0.95), at(0.99), at(1.0)], slow, (notes / each.len() as f64) as f32)
+        (some(&each), slow, (notes / each.len() as f64) as f32)
     }
+
+    /// The milliseconds of all decisions, or of those with so many cards on the board, from the quickest.
+    fn sorted(&self, board: Option<usize>) -> Vec<f32> {
+        let mut each: Vec<f32> = self.each.lock().expect("no thread has died").iter().filter(|x| board.is_none_or(|b| b == x.0)).map(|x| x.1).collect();
+        each.sort_by(f32::total_cmp);
+        each
+    }
+}
+
+/// The middle one, the slowest of the quickest 95% and 99%, and the slowest of all.
+fn some(each: &[f32]) -> [f32; 4] {
+    [0.5, 0.95, 0.99, 1.0].map(|share| each.get(((share * each.len() as f64).ceil() as usize).max(1) - 1).copied().unwrap_or(f32::NAN))
 }
 
 struct Timed(Box<dyn Player>, Arc<Clock>);
@@ -101,7 +111,7 @@ impl Player for Timed {
         let from = Instant::now();
         let action = self.0.act(view);
         let took = from.elapsed();
-        self.1.each.lock().expect("no thread has died").push(took.as_secs_f32() * 1e3);
+        self.1.each.lock().expect("no thread has died").push((view.board().len(), took.as_secs_f32() * 1e3));
         self.1.nanos.fetch_add(took.as_nanos() as u64, Ordering::Relaxed);
         self.1.moves.fetch_add(1, Ordering::Relaxed);
         action
@@ -363,5 +373,13 @@ fn main() {
         let struck = if arm > 0 { councils[arm - 1].struck() } else { 0 };
         let moves = clocks[arm].moves.load(Ordering::Relaxed);
         println!("{:60} {middle:8.3} {most:8.2} {nearly_all:8.2} {slowest:8.2}  {slow} and {struck} of {moves}  {notes:.3}", a.name());
+    }
+    println!("the same by street, and how many decisions");
+    for (a, clock) in arms.iter().zip(&clocks) {
+        for (street, board) in [("preflop", 0), ("flop", 3), ("turn", 4), ("river", 5)] {
+            let each = clock.sorted(Some(board));
+            let [middle, most, nearly_all, slowest] = some(&each);
+            println!("{:60} {street:7} {middle:8.3} {most:8.2} {nearly_all:8.2} {slowest:8.2}  {}", a.name(), each.len());
+        }
     }
 }
