@@ -14,6 +14,8 @@ Written on 25 December 2026, 09:20 UTC, $0. **It was fixed before three of its p
 **The form is fixed on 25 December 2026, 11:09 UTC: V1 is "no extra bluffs", `agree=off&bluffs=off`.** It is the safe version that won the most over the four weak kinds (`../room_safety/README.md`), and it passed the best trick on paper with the bigger sample (upper bound +1.4, 5 allowed). The second round there tries three versions that leave out more. Its strikes aren't read yet, and after them it would still
 need weak tables of its own. So it is left out by the rule below for parts that aren't ready, and it waits for the version after. The sixth kind (players with a wrong goal) is out too if its own rule hasn't passed it when the job starts.
 
+**A second new form plays beside it, V1b (12:20 UTC, before any figure of the job): `agree=off&bluffs=agree`.** It is V1, but it adds a bluff where every kind of model sees the gain. It takes V2's place in the tables below, gets its own price, and is chosen only by the rule on the job's page (`council_1/README.md`, "How it is read", point 4).
+
 **One more rule, because the exam now compares with a bot and not with a plain file:** a new council has to beat **today's council on the same file, in the same seat and on the same cards.** To beat the plain file isn't enough: today's council does that by 12.8 already.
 
 **In one sentence:** take the one form, and the kinds of model, that their own pages choose by their own rules; put them together once; measure the price that keeps this very version safe; and let real people whom nobody has met judge it once.
