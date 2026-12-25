@@ -333,6 +333,9 @@ it failed BR6). It is an efficiency change, never a strength claim.
   take no memory, so the sets play never reaches cost address space only. A group never
   straddles two segments (`store::fit`); the slots skipped are zeros. `Mccfr::memory()`
   reports the layout's totals; `reserve` doesn't apply.
+- **Numbers from elsewhere:** `Mccfr::edit_dense_sets` changes a run's regrets and strategy sums in
+  place, set by set in the layout's order, so that a run can start from another run's numbers or
+  from estimated ones (`docs/research/runs/trainer_hands/train_on/`). No training calls it.
 - **The same run where the algorithm is the same:** on one thread every regret, every kept
   strategy sum, every generator draw and every counter is the index run's, bit for bit
   (`tests/dense.rs`: Leduc under four settings, floats and integers, linear weighting,
