@@ -98,6 +98,7 @@ One program says how much more somebody wins who plans a whole session around ou
 | **Each file together** | | **180 sessions a kind** | **60** | **120** | **80 a kind** |
 
 - Today's bot and V2= play on all those cards too.
+- **Strong strangers:** 80 of the 120 sessions against five of the outside bot, 40 against strangers of our own making, because those hardly ever meet the second file (the review of 21:19 UTC). Line f takes everything a candidate wins or loses there, not only the second file's part.
 - **Prices:** the shortcut for everybody (the open council's strike plus the plain file's, both errors in), from the strikes played here, the same on every machine. What attackers win from five plain files is the first lab's figure; it is the higher one of the two labs.
 - **Line c at the end:** the candidates' own strikes are played beside the tables. If one asks for a higher price than was played, that candidate is played again at its price before anything is read.
 - Line e and the strikes are played here and on ...KidQF's machine, if it is free.

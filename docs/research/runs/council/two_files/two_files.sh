@@ -18,7 +18,7 @@
 # Where (the first lab's places, if nothing is said, or the second lab's if only its folder ~/next-tree-lab is there):
 #   LAB=/root/weak-lab     its folder. Then BASE=$LAB/pilot/e0-time.bps TABLES=$LAB/k20 STRANGERS="$LAB/S-time.bps?tables=$LAB/k20s" PRACTISED=$LAB/pilot/%-time.bps
 #   LAB=~/next-tree-lab    the second lab: BASE=$LAB/files/mwi-2.bps TABLES=$LAB/tables/k60 (or MWI=... K60=..., as for its own script), PRACTISED=$LAB/two/files/%-time.bps, and its
-#                          three strangers. In PRACTISED % is the file's name: gr10 or td20
+#                          strangers: two of ours and BOT, the outside bot's file. In PRACTISED % is the file's name: gr10 or td20
 #   OUT=/root/two-files    where everything goes: OUT/rows, small text
 # How much: TABLE sessions of 300 hands in a block (20). FILES, HONEST, RELATED, STRONG, EXAM: other files or blocks than `part` says.
 # For the strikes: BOOKS deals (4000), PAYERS sessions (60), LONE deals (12000), SLOTS sessions for trap6 and half as many for off6 (8).
@@ -29,11 +29,11 @@ LAB=${LAB:-$([ ! -d /root/weak-lab ] && [ -d $HOME/next-tree-lab ] && echo $HOME
 R="read=never-all-in+near-all-in"
 if [ -d "$LAB/two/files" ]; then      # the second lab
   BASE=${BASE:-${MWI:-$LAB/files/mwi-2.bps}} TABLES=${TABLES:-${K60:-$LAB/tables/k60}} PRACTISED=${PRACTISED:-$LAB/two/files/%-time.bps}
-  if [ -z "${STRANGERS+x}" ]; then STRANGERS=; for x in third-1 lean-1; do [ ! -s $LAB/files/$x.bps ] || STRANGERS="$STRANGERS${STRANGERS:+;}$LAB/files/$x.bps?tables=$LAB/tables/k60s"; done
-    [ ! -s $LAB/b/B-small.plcp ] || STRANGERS="plcp:$LAB/b/B-small.plcp?tables=$LAB/b/buckets-200${STRANGERS:+;}$STRANGERS"; fi
+  if [ -z "${STRANGERS+x}" ]; then STRANGERS=; for x in third-1 lean-1; do [ ! -s $LAB/files/$x.bps ] || STRANGERS="$STRANGERS${STRANGERS:+;}$LAB/files/$x.bps?tables=$LAB/tables/k60s"; done; fi
+  [ -n "${BOT+x}" ] || [ ! -s $LAB/b/B-small.plcp ] || BOT="plcp:$LAB/b/B-small.plcp?tables=$LAB/b/buckets-200"
 fi
 OUT=${OUT:-/root/two-files} GATE=${GATE:-}
-BASE=${BASE:-$LAB/pilot/e0-time.bps} TABLES=${TABLES:-$LAB/k20} PRACTISED=${PRACTISED:-$LAB/pilot/%-time.bps} STRANGERS=${STRANGERS-$LAB/S-time.bps?tables=$LAB/k20s}
+BASE=${BASE:-$LAB/pilot/e0-time.bps} TABLES=${TABLES:-$LAB/k20} PRACTISED=${PRACTISED:-$LAB/pilot/%-time.bps} STRANGERS=${STRANGERS-$LAB/S-time.bps?tables=$LAB/k20s} BOT=${BOT:-}
 TABLE=${TABLE:-20} BOOKS=${BOOKS:-4000} PAYERS=${PAYERS:-60} LONE=${LONE:-12000} WARM=${WARM:-40} SLOTS=${SLOTS:-8} DEALS=${DEALS:-300}
 X=$OUT/target/release/examples; C=$OUT/rows$GATE; mkdir -p $C/{books,strikes,payers,tables,strong,lone}; cd $OUT
 # Seeds (docs/research/seeds.json, council-two-files). The exam's seating has three of its own.
@@ -100,7 +100,9 @@ prices() { python3 $D/read.py prices $C $FILES > $C/prices.part 2> $C/prices.log
 sat() { local name=$1 arm=$(sit "$2" $3) b=$4; shift 4; step $name.b$b.csv $X/room --file "$F" --threads $T --arms "$arm" "$@" --first $((b * TABLE)) --sessions $TABLE --price 60 --out {}; }
 at_table() { local k=$1 b=$2 l place players; read -r l place players <<< "$(table $k)"; sat tables/$k.$3 "$4" $l $b --table $k --tables $players --seed $((HAND + place)); }
 at_exam() { local k=$1 b=$2 l place players; read -r l place players <<< "$(table $k)"; sat tables/exam-$k.$3 "$4" - $b --table $k --tables $players --seed $((SEAT + place)); }
-at_strong() { sat strong/$3 "$4" - $2 --table files --tables 0 --seed $HARD --five "$(full)"; }
+# Strong strangers: of a file's six blocks the first four against five of the outside bot, the last two against strangers of our own making
+at_strong() { local who=ours five; five=$(full); [ -z "$BOT" ] || [ ${2: -1} -gt 3 ] || who=outside five=$BOT
+  sat strong/$who.$3 "$4" - $2 --table files --tables 0 --seed $HARD --five "$five"; }
 full() { local x; for x in ${STRANGERS//;/ }; do case $x in plcp:*|*read=*) echo "$x";; *) echo "$x&$R&map=1";; esac; done | paste -sd ';'; }
 # seats COMMAND: every table and block of this machine: COMMAND PLACE KIND BLOCK FILES, the files that play there. The blocks go round, so that a stop leaves whole ones
 seats() { local b k x on; for b in $(echo $HONEST $RELATED | xargs -n1 | sort -nu); do for k in formula amateur learned folk gut; do on=
