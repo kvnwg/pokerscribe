@@ -4,8 +4,8 @@ import json
 import pathlib
 import sys
 
-# Names of files, and what the machine was doing. Everything else must be the same to the last digit.
-APART = {"seconds", "against", "strategies", "arms", "minus", "names", "strategy", "response", "out", "play", "table", "opponents", "load"}
+# Names of files, and what the machine was doing ("opened": how long the file took to open). Everything else must be the same to the last digit.
+APART = {"seconds", "opened", "against", "strategies", "arms", "minus", "names", "strategy", "response", "out", "play", "table", "opponents", "load"}
 
 
 def facts(x, apart=APART):
