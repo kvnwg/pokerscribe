@@ -166,7 +166,8 @@ def test_a_stop_and_another_machine_does_only_the_rest(machine):
         time.sleep(0.05)
     p.send_signal(signal.SIGTERM)
     p.communicate(timeout=20)
-    assert p.returncode == 75
+    assert p.returncode == 75 and not machine.summary()["complete"]
+    assert os.path.exists(os.path.join(machine.dir, "many-cores-perf-as-it-was-today-64.txt"))
     # What the bucket gives back: the artifacts, and a line cut in half by the stop.
     for name in os.listdir(machine.dir):
         if not name.startswith("many-cores-"):

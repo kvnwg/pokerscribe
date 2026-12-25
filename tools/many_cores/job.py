@@ -12,7 +12,7 @@ seconds at a time, in the ways and on the threads that the config's plan lists. 
    program dies, the start it was in is given up and the others go on. A machine after the first
    does only the starts that aren't done;
 4. records what the processors do during the legs named in ``profile``, and makes a small table of
-   each when the plan is done, ``many-cores-perf-<start>-<leg>.txt``;
+   each at the end, ``many-cores-perf-<start>-<leg>.txt``;
 5. reads the lines by the rules in ``read`` and writes ``many-cores-summary.json``.
 
 Exits 0 at the end, 75 on SIGTERM, 2 on a refusal. Standard library only.
@@ -204,7 +204,7 @@ class Job:
             self.note(f"no profile of {start}, {leg}: {e}")
 
     def tables(self) -> None:
-        """The functions the processors were in, for each record. Not before the plan is done: it takes a core."""
+        """The functions the processors were in, for each record. Not while the plan runs: it takes a core."""
         for start, leg in self.cfg["profile"]["legs"]:
             data = self.data(start, leg)
             if not os.path.exists(data):
@@ -309,13 +309,11 @@ class Job:
         write_json(self.dir, JOB, self.cfg)
         self.find_perf()
         self.run_plan()
-        if self.stop.is_set():
-            return EXIT_STOPPED
         for th in self.records:
             th.join(timeout=60)
-        self.tables()
-        self.summarize(complete=True)
-        return 0
+        self.tables()       # also on a stop: the next machine doesn't have the records
+        self.summarize(complete=not self.stop.is_set())
+        return EXIT_STOPPED if self.stop.is_set() else 0
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
