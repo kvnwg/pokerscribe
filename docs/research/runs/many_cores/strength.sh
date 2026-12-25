@@ -5,7 +5,7 @@
 # five strangers and a stranger against five of it, and the two ways against each other. A stranger sorts the cards by other tables. The new way
 # merges every 1,024 rounds here: on 4 threads a number is then as old as on 64 threads that merge every 64.
 set -euo pipefail
-BIN=$1 K=$2 KS=$3 W=$4 ROUNDS=${ROUNDS:-8000000} DEALS=${DEALS:-1500000}; mkdir -p "$W"
+BIN=$1 K=$2 KS=$3 W=$4 ROUNDS=${ROUNDS:-5000000} DEALS=${DEALS:-1500000}; mkdir -p "$W"
 R="read=never-all-in+near-all-in"
 train() { # name, card tables, seed, way
   [ -s "$W/$1.bps" ] && return
@@ -15,13 +15,13 @@ train() { # name, card tables, seed, way
   "$BIN" --config "$W/$1.json" --checkpoint-dir "$W/$1" > "$W/$1.jsonl"
   mv "$W/$1/strategy.bps" "$W/$1.bps"; rm -r "${W:?}/$1"
 }
-match() { # name, file 0, file 1, seed
+match() { # name, file 0, file 1, seed, AIVAT (between files of one kind only)
   local l; for l in 0,1,1,1,1,1 1,0,0,0,0,0; do
-    [ -s "$W/match-$1-${l%%,*}.json" ] || "$BIN" table-match --strategies "$W/$2.bps?$R,$W/$3.bps?$R" --lineup $l --deals "$DEALS" --seed "$4" --threads 4 --aivat off --map on > "$W/match-$1-${l%%,*}.part"
+    [ -s "$W/match-$1-${l%%,*}.json" ] || "$BIN" table-match --strategies "$W/$2.bps?$R,$W/$3.bps?$R" --lineup $l --deals "$DEALS" --seed "$4" --threads 4 --aivat $5 --map on > "$W/match-$1-${l%%,*}.part"
     [ -s "$W/match-$1-${l%%,*}.json" ] || mv "$W/match-$1-${l%%,*}.part" "$W/match-$1-${l%%,*}.json"; done
 }
 train stranger "$KS" 1317802 today
 train today-1 "$K" 1317803 today; train new-1 "$K" 1317805 new; train new-2 "$K" 1317806 new; train today-2 "$K" 1317804 today
-for x in today-1 new-1 today-2 new-2; do match "stranger-$x" $x stranger 1317811; done      # the same deals for all four
-match pair-1 new-1 today-1 1317812; match pair-2 new-2 today-2 1317813; match pair-3 new-1 today-2 1317814; match pair-4 new-2 today-1 1317815
+for x in today-1 new-1 today-2 new-2; do match "stranger-$x" $x stranger 1317811 off; done      # the same deals for all four
+match pair-1 new-1 today-1 1317812 on; match pair-2 new-2 today-2 1317813 on; match pair-3 new-1 today-2 1317814 on; match pair-4 new-2 today-1 1317815 on
 echo done

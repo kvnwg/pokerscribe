@@ -12230,6 +12230,17 @@ The six pairs of trainings again (bigger tree and today's, 128 hands a deal, 60 
 - That it adds more to the bigger tree (+1.21 ± 0.46) wasn't the question, and two pairs show about none of it: not proven.
 - **Not measured:** full-size files with 200 card groups, and the council among strong players on this tree.
 
+## The trainer on 64 cores: the full-size run stopped itself, a new way to share the busiest rows, a speed test ready (25 Dec 2026, $0; the stopped run $0.84)
+
+**`runs/many_cores/README.md`.** The full-size training of the bigger tree ran at 37,329 rounds a second on 64 cores, not the 155,000 planned, and stopped itself after 12 minutes by its own rule (40,000 at least). No file came of it.
+
+- **Probable cause, not proven:** all threads queue for the same few rows, the first decisions before the flop: 4.2 waits a round. The memory also got almost no huge pages (1 GB of 22), which on that system comes from reading it before writing it.
+- **Built, off unless asked for:** each thread works on its own copies of the busiest rows and merges them every 64 rounds; locks that hold up under many waiting threads; memory written before the first round.
+- **Checked:** no update is lost, compared as whole numbers at every stop, save, resume and SIGTERM, and the tests fail when the merge is broken on purpose. One thread's run is the same bit for bit as before.
+- **On 4 cores:** waits 0.30 to 0.02 a round, speed 4% lower (9% lower on 2 threads, the same on 1). There is no queue to cure there, so this says nothing about 64.
+- **Next, ready and not launched:** `runs/many_cores/PLAN.md`, one 64-core machine for about 26 minutes, about $0.65, cap $1.50. Its rules are fixed: 150,000 rounds a second or more, and the training goes as planned.
+- **Still running:** whether the new way costs strength, two short trainings each way (`runs/many_cores/strength.sh`). Seeds 1,317,801 to 1,317,840.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
