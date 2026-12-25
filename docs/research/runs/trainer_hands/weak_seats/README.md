@@ -1,6 +1,6 @@
 # Weak seats: does it help to practise with real kinds of weak players? ($0)
 
-Started on 25 December 2026, 10:39 UTC. The question is the manager's. **RESULT (13:35 UTC): no form passes the pilot's rule, so there is no reading.** The council's test and the other attackers are still being played; they can't change that. Nothing is launched and nothing is adopted by this.
+Started on 25 December 2026, 10:39 UTC. The question is the manager's. **VERDICT (13:35 UTC): none. No form passes the pilot's rule, so there is no reading and no big training with weak seats.** The council's test and the other attackers are still being played and can't change that. Nothing is launched and nothing is adopted by this.
 
 **Like you're five.** Our bot learns by playing against itself. Everybody at that table plays well, so it never learns what to do with somebody who plays badly. Now we sit down some bad players at the practice table. We don't tell the bot who they are. It has to notice.
 
@@ -13,7 +13,8 @@ Started on 25 December 2026, 10:39 UTC. The question is the manager's. **RESULT 
 - A weak seat learns nothing and adds nothing to the average.
 - With p = 0 a run is bit for bit today's (a test holds it).
 
-This is the restricted Nash response of Johanson, Zinkevich and Bowling (2007) and its data-biased form (2009), for six players and with several types at once.
+**It is "practice with weak seats", and not the restricted Nash response** of Johanson, Zinkevich and Bowling (2007), as I first wrote here. There a free opponent at the table does nothing but punish our strategy. Here the seats that aren't weak play our own strategy, and it is busy squeezing the weak players too. So nobody has the job of punishing us, and the known promise of a tiny price against attackers doesn't hold.
+In a small game solved exactly, a perfect attacker wins about 17 to 27 times as much from this form as from the real one, for about the same gain (`REVIEW.md`, finding 1).
 
 **The population:** the council's four kinds of model (`engine/crates/council/src/models.rs`). First a kind is drawn, each with the same chance, then a random player of it.
 
@@ -162,6 +163,7 @@ So `programs/form.txt` says `none`, and the helpers' script stops by itself.
 
 - **The bot really learns to use weak play it never met.** Files that never saw a table's maker win 6 to 19 more there. The unrelated gain is 11.9 ± 0.4 over the four tables, 0.84 of what a10 wins there itself (0.69 at the exam's three kinds).
 - **The price is paid to attackers,** as with the trembling hand. a10 gives fcpa6 7.5 more, about what the trembling hand gave with 1% random moves (7.1).
+- **The review explains why:** nobody at the practice table punishes our strategy for squeezing the weak players (above, "The form"). A smaller p doesn't repair that, because gain and price shrink together. A second set of numbers for a free opponent would, at about twice the training for the same money (its estimate).
 - **It learns to limp.** e0 limps first in with 6 to 9% of its hands from the first four seats, a05 with 13 to 15%, a10 with 19 to 23%, gr10 with 24 to 33%. The trembling hand's files did the same. I think the limping is what fcpa6 feeds on, but nobody has measured that apart.
 
 **A flaw in my own measure, found with the figures.** I took the unrelated gain from gr10 and td10 and set it beside a10's price. But their prices are far apart: gr10 loses 1.78 alone among strangers, td10 0.06. So a10's 9.4 looks better than it should. Each file beside the curve at its own price:
