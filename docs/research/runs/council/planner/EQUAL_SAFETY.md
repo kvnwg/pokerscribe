@@ -2,6 +2,8 @@
 
 **25 December 2026, 20:34 UTC. All of it on paper**, from strikes, payers and shares that were measured before. The manager asked for it (20:00 UTC). Nothing is decided here.
 
+> **Corrected at 20:36 UTC.** The first version (20:34) had two mistakes. It said that the guess for another price fits the measurement (+15.8 against +15.3). It doesn't: the guess is too kind to a higher price. Fitted to the measurement, **T is +2.9 instead of +3.4, just under line a instead of just over it.** V and V2 change by +0.3 and +1.1. And V with gr20 is +13 over 50 hands, not +12. Points 1 and 3 and the prices don't change.
+
 ## In short
 
 1. **V2 without a second file is as safe as today's bot from a price of 0.12 on.**
@@ -33,7 +35,7 @@ The strike at an open council is the council's own plus what `trap6` wins more f
 | T as safe as today's bot from | **0.09** | **0.12** |
 | V | **0.15** | **0.18** |
 
-**What is left at the weak tables.** The shares come from 48 sessions a kind in which one council wrote down gate and bookings and never paid; the account is worked out afterwards at any price. Against the real program it gave the same number of hands on FILE2 in 15 of 16 comparisons and one hand less in the other. What the council's changes bring at another price is a guess: the gain falls with the share of open hands to the power 0.35. It says +15.8 for V0 at 0.12, measured was +15.3 ± 1.3.
+**What is left at the weak tables.** The shares come from 48 sessions a kind in which one council wrote down gate and bookings and never paid; the account is worked out afterwards at any price. Against the real program it gave the same number of hands on FILE2 in 15 of 16 comparisons and one hand less in the other. What the council's changes bring at another price is a guess: the gain falls with the share of open hands to the power 0.35. **That guess is too kind to a higher price:** for today's bot at 0.12 it keeps 86% of the gain, measured were 81% (+15.3 of +18.9, on the same cards; the cost was 3.6 ± 0.7). A power of 0.5 gives the 81%. The table uses 0.35, and the line under it says what 0.5 gives.
 
 | Less today's bot, bb/100, td at the first two, gr at the next two | formula | amateur | learned | folk | mean of these four | FILE2's part of it |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -43,10 +45,12 @@ The strike at an open council is the council's own plus what `trap6` wins more f
 | **V at 0.15 and 0.18** | +9 | -3 | -1 | +18 | **+5.7** | +3.2 |
 | **V2 at 0.12, no FILE2** | +10 | -6 | -1 | +13 | **+4.1** | |
 
+With the power 0.5 the means are **T +2.9, V +6.0, V2 +5.2** (T: 0, +4, 0, +8). That is the better guess, because it fits the one price change that was measured (`two_files_review/sens.txt`).
+
 At `gut` nobody knows what a practised file brings. Without it, T would be 3 behind today's bot there, V 32 ahead and V2 36 ahead.
 
 **Who has a chance:**
-- **T** just reaches line a (+3) and passes line b easily. It is behind nowhere by much. FILE2 is all of its gain.
+- **T** sits on line a (+3): +2.9 or +3.4, so about an even chance at best. It passes line b easily. It is behind nowhere by much. FILE2 is all of its gain.
 - **V** passes line a in the mean. Its danger is the amateurs (-3 here). Line b (+3 from FILE2) is on the edge.
 - **V2 at 0.12** costs no training and wins more than T in the mean, but it stays about 6 behind at the amateurs.
 - **At `learned` nothing helps.** The gate is open in too few hands (FILE2 plays 4 to 5%), whatever the price.
@@ -60,7 +64,7 @@ At `gut` nobody knows what a practised file brings. Without it, T would be 3 beh
 | --- | --- | --- | --- | --- | --- | --- |
 | 10 | +29 | **+49** | **+41** | **+57** | **+48** | **+47** |
 | 25 | +28 | +22 | +28 | +29 | +21 | +21 |
-| 50 | +16 | +13 | +16 | +17 | +12 | +12 |
+| 50 | +16 | +13 | +16 | +17 | +12 | +13 |
 | 300 | +6 | +6 | +5 | +6 | +6 | +6 |
 
 - The first line is what they could win if the gate were open from the first hand. It isn't: acting weak takes some hands and chips first. From 25 hands on T is level with today's bot, and the forms with a credit of 5 are better.
