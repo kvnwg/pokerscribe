@@ -179,8 +179,8 @@ fn left(game: &Game3, ours: &dyn Policy, chance: f64) -> f64 {
     gap(0) + gap(1)
 }
 
-/// Its answer is the restricted Nash response: the best one against a player who is odd with
-/// that chance and plays the answer itself otherwise. In both number formats, with some of the
+/// Its answer is the best one against a player who is odd with that chance and plays the answer
+/// itself otherwise. In both number formats, with some of the
 /// hands a deal, on one thread and on four that keep copies.
 #[test]
 fn the_play_answers_the_mixture() {

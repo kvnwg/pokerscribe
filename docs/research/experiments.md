@@ -12375,9 +12375,14 @@ very players. bb/100 more than the plain file, sessions of 300 hands, two lab fi
 
 ## Weak players at the practice table, at full size: the kit (25 Dec 2026, $0)
 
-**`runs/trainer_hands/weak_seats_full/README.md`.** `big-tree`'s two hours of training once more, with one change: with a chance of 0.1, and for a whole deal, each other seat is one of the council's models of weak players (`"weak_seats"` in the trainer's spec, the new program `engine/crates/trainer`). About $4.40 to $5.20, cap $6.00. **Not launched:** it waits for the free check's answer (`runs/trainer_hands/weak_seats/`). Seeds 1,318,276 to 1,318,295.
+**`runs/trainer_hands/weak_seats_full/README.md`.** `big-tree`'s two hours of training once more, with one change: with a chance of 0.1, and for a whole deal, each other seat is one of the council's models of weak players (`"weak_seats"` in the trainer's spec, the new program `engine/crates/trainer`). About $4.60 to $5.30, cap $6.00. **Not launched, $0:** the free check chose no form (13:35 UTC, `runs/trainer_hands/weak_seats/`). fcpa6 won 7.5 ± 1.4 more from the file with a chance of 0.1, where 4 was allowed. The kit is parked, and its setting is off. Seeds 1,318,276 to 1,318,295.
 
-Figures follow.
+- **Off, it is today's trainer,** bit for bit, with 62 threads and their own copies. On, no update is lost on 64 threads, and a restart keeps its weak players or is refused.
+- **About 17% fewer rounds in the same time** (18% in two trainings of 9 minutes on 4 threads). So the last file comes after 1,190 million rounds, not 1,438.5: the same time as `big-tree`, not the same rounds.
+- **More situations met, but no more memory:** all of it is taken and written before the first round. The weak players take 0.13 GB.
+- **New stop: the attacker.** After each file fcpa6 plays 600,000 deals against it and against the finished `big-tree`. The run ends if it wins clearly over 8 more from the first file or 5 more from the second.
+- **The dry run passed:** two machines, one Spot stop, three files with the right checksums, on the bigger tree with 10 card groups. A fresh reader looked at the differences; the findings are fixed.
+- **The job is general now** (`tools/full_size/job.py`): one new file beside a finished one, whatever the one change is.
 
 ## A trembling hand at full size: the kit (25 Dec 2026, $0)
 

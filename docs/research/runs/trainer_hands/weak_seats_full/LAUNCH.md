@@ -1,5 +1,7 @@
 # Launch brief: the bigger tree with weak seats (cap $6.00)
 
+**DON'T LAUNCH THIS. The free check said no on 25 December, 13:35 UTC** (`README.md`, the top). The steps are kept as they were, for whoever takes it up again.
+
 What it is for, what it costs and what it risks is in `README.md`. The manager launches from the Mac, in this order. Stop at anything unexpected. Never raise `BUDGET_USD`.
 
 **Before step 0:**
@@ -69,7 +71,7 @@ cd ~/pokerscribe && mkdir -p ~/hands-file-3 && caffeinate -i python3 -m tools.cl
 | What can go wrong | Then |
 | --- | --- |
 | It ends "failed" within minutes, and the log says `the trainer trains with {"weak_seats": null}` | The program on the machine doesn't know weak seats. It was killed at its first line, so nothing was trained. Tell the kit's session: the config pins the engine's code, so this shouldn't happen |
-| It ends "stopped early" with a speed | Under 137,000 rounds a second at the start (about $1.40, with the last uploads), or under 120,000 in a stretch (about $2.50 after the first file, $3.70 after the second). big-tree made 227,144 and 198,613, and with weak seats about 17% less is expected |
+| It ends "stopped early" with a speed | Under 137,000 rounds a second at the start (about $1.40, with the last uploads), or under 120,000 in a stretch (about $2.50 after the first file, $4.00 after the second). big-tree made 227,144 and 198,613, and with weak seats about 17% less is expected |
 | It ends "stopped early" with a seat | A file is clearly more than 1.5 (the first) or 0.75 (the second) bb/100 behind the finished big-tree in one of the two seatings. The files stay, and there is no exam |
 | It ends "stopped early" with what fcpa6 wins | The attacker wins clearly over 8 (the first file) or 5 (the second) bb/100 more from it than from big-tree. The files stay, and there is no exam |
 | Google takes the machine away | The disk stays. `recover` starts the same machine again and it goes on from its last checkpoint: 6 to 40 minutes lost. The last file may then get fewer rounds than planned, and `result` says how many |

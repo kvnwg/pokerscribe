@@ -35,7 +35,7 @@ ATTACK = {"p1": 8.0, "p2": 5.0}         # how much more fcpa6 may win from the f
 SEED = 1318276                  # the training's; against R4 the next two, against big-tree the two after: the same deals for all three files
 PEOPLE, ATTACKER = 1318281, 1318282     # the invented weak players, and the attacker's deals
 DEALS, SHARD, THREADS = 2000000, 100000, 2      # a match, one process's part of it, and the process's threads
-ATTACKS, PART = 600000, 20000   # the attacker's deals against one file, and one process's part of them
+ATTACKS, PART = 600000, 18750   # the attacker's deals against one file, and one process's part of them
 
 
 def form() -> dict:

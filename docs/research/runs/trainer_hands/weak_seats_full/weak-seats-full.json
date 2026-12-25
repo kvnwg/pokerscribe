@@ -210,7 +210,7 @@
  "attack": {
   "settings": "fcpa6",
   "deals": 600000,
-  "shard_deals": 20000,
+  "shard_deals": 18750,
   "seed": 1318282,
   "stop": {
    "p1": 8.0,

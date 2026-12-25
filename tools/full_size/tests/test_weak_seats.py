@@ -137,7 +137,7 @@ def test_a_match_and_an_attack_run_on_two_threads_and_take_two_of_the_cores(mach
     m, reserve, each = c["matches"].values(), c["memory"]["reserve_gb"], c["memory"]["shard_gb"]["arena"]
     assert {(x["deals"], x["shard_deals"]) for x in m} == {(2000000, 100000)} and 1.25 * 2.25 * c["slots"] / 2 + reserve < 132 and each > 2.25
     a = c["attack"]
-    assert a["deals"] / a["shard_deals"] == 30 and c["memory"]["shard_gb"]["lbr6"] == each
+    assert a["deals"] / a["shard_deals"] == 32 and c["memory"]["shard_gb"]["lbr6"] == each
     said = next(x["command"] for x in done if "attack-p1-" in x["shard"])
     assert said[1] == "lbr6" and said[said.index("--against") + 1].startswith("blueprint:weak-seats-408750000.bps?") and said[said.index("--play") + 1].startswith("blueprint:strategy-4096000000.bps?")
 
@@ -364,7 +364,7 @@ def test_the_time_and_the_price():
     cap = 60 * s.BUDGET_USD / hour
     assert MC.END_BY + 17 < cap - s.BUDGET_MARGIN_MINUTES + 1 and MC.END_BY + 17 + 116e9 / 65e6 / 60 < cap
     # The build and the two files, another start of the trainer for each file, and each early file with its matches and its attack.
-    for_training = 60 * (MC.END_BY - 15 - 5 - 3 * 2.5 - 2 * (3.5 + 4 + 2))
+    for_training = 60 * (MC.END_BY - 15 - 5 - 3 * 2.5 - 2 * (3.5 + 4) - 5 - 2.5)
     speed = {0.02: 0.96, 0.05: 0.9, 0.1: 0.83, 0.2: 0.7}       # against big-tree's, on 4 threads (README.md, part 1)
     assert set(speed) == set(MC.LAST)
     for p, last in MC.LAST.items():
