@@ -62,7 +62,7 @@ One correction for all players: a factor on the chance of staying in, by size of
 
 ## Seeds
 
-1,318,531 to 1,318,535 for step 3, and 1,318,536 to 1,318,545 for step 4 if it comes to that. They were held for steps 3b and 4 of `../say/PLAN.md`, which weren't played. The sample of step 2 is drawn with 1,318,536's hash. **IPN, the folk's sealed people, the exam's judging seeds and the held-out tables stay shut.**
+1,318,531 to 1,318,535 for step 3, 1,318,536 for the sample of step 2, 1,318,537 for its control, and 1,318,538 to 1,318,545 for step 4 if it comes to that. They were held for steps 3b and 4 of `../say/PLAN.md`, which weren't played. **IPN, the folk's sealed people, the exam's judging seeds and the held-out tables stay shut.**
 
 ## Corrected at 14:07 UTC, before any figure
 
