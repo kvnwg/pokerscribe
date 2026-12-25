@@ -1,0 +1,27 @@
+#!/bin/bash
+# Does the new way of sharing rows cost strength? (README.md, "The same strength".) $0, 4 cores, 8 GB of memory, 10 GB of disk.
+#   bash docs/research/runs/many_cores/strength.sh BLUEPRINT TABLES OTHER_TABLES FOLDER
+# Two trainings in today's way and two in the new one, all of the same length in rounds, on today's tree with 20 card groups. Then each against
+# five strangers and a stranger against five of it, and the two ways against each other. A stranger sorts the cards by other tables. The new way
+# merges every 1,024 rounds here: on 4 threads a number is then as old as on 64 threads that merge every 64.
+set -euo pipefail
+BIN=$1 K=$2 KS=$3 W=$4 ROUNDS=${ROUNDS:-8000000} DEALS=${DEALS:-1500000}; mkdir -p "$W"
+R="read=never-all-in+near-all-in"
+train() { # name, card tables, seed, way
+  [ -s "$W/$1.bps" ] && return
+  local how=""; [ "$4" = new ] && how='"sharing":{"patient":true,"merge_every":1024},'
+  mkdir -p "$W/$1"
+  echo "{\"spec\":{\"players\":6,\"stack_bb\":100,\"menu\":\"six-lean\",\"abstraction\":\"$2\",\"training\":{\"seed\":$3,\"threads\":4,\"compact_scale\":100.0,\"regret_floor\":-3100000.0,\"dense\":{},\"every_hand\":true,\"hands_per_deal\":128,\"linear\":[$((ROUNDS * 27 / 4000)),$((ROUNDS * 27 / 100))]}},$how\"until\":$ROUNDS,\"every_minutes\":60.0}" > "$W/$1.json"
+  "$BIN" --config "$W/$1.json" --checkpoint-dir "$W/$1" > "$W/$1.jsonl"
+  mv "$W/$1/strategy.bps" "$W/$1.bps"; rm -r "${W:?}/$1"
+}
+match() { # name, file 0, file 1, seed
+  local l; for l in 0,1,1,1,1,1 1,0,0,0,0,0; do
+    [ -s "$W/match-$1-${l%%,*}.json" ] || "$BIN" table-match --strategies "$W/$2.bps?$R,$W/$3.bps?$R" --lineup $l --deals "$DEALS" --seed "$4" --threads 4 --aivat off --map on > "$W/match-$1-${l%%,*}.part"
+    [ -s "$W/match-$1-${l%%,*}.json" ] || mv "$W/match-$1-${l%%,*}.part" "$W/match-$1-${l%%,*}.json"; done
+}
+train stranger "$KS" 1317802 today
+train today-1 "$K" 1317803 today; train new-1 "$K" 1317805 new; train new-2 "$K" 1317806 new; train today-2 "$K" 1317804 today
+for x in today-1 new-1 today-2 new-2; do match "stranger-$x" $x stranger 1317811; done      # the same deals for all four
+match pair-1 new-1 today-1 1317812; match pair-2 new-2 today-2 1317813; match pair-3 new-1 today-2 1317814; match pair-4 new-2 today-1 1317815
+echo done

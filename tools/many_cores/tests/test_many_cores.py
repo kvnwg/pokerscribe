@@ -102,6 +102,9 @@ def test_the_plan_compares_today_and_the_new_way_on_every_number_of_threads():
 def test_the_committed_config_is_the_plan():
     with open(os.path.join(FOLDER, "many-cores.json")) as f:
         assert json.load(f) == MC.plan()
+    # A rule in .gitignore covers the folder's .json files: this one has to be in the checkout the launch uses.
+    got = subprocess.run(["git", "ls-files", "docs/research/runs/many_cores/many-cores.json"], cwd=J.ROOT, capture_output=True, text=True)
+    assert got.returncode or got.stdout.strip()
     cfg = MC.launch()
     assert MC.same_plan(cfg, MC.plan()) and cfg["sources"]["python"] == J.python_sources()
 

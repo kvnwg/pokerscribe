@@ -128,13 +128,14 @@ class Rehearsal:
         folder = os.path.join(self.root, "bucket", "runs", RUN, "artifacts")
         with open(os.path.join(folder, J.SUMMARY)) as f:
             s = json.load(f)
-        assert s["complete"] and s["outcome"]["lost"]["regrets"] == 0, s["outcome"]
+        assert s["complete"] and not [x for x in s["notes"] if "given up" in x], s["notes"]
+        assert s["outcome"]["lost"]["regrets"] == 0, s["outcome"]
         self.report["summary"], self.report["result"] = s, PREPARE.result(folder).splitlines()
 
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("--root", required=True, help="a new folder outside the repo, with 8 GB free")
+    p.add_argument("--root", required=True, help="a new folder outside the repo; the run needs 13 GB of memory to itself")
     p.add_argument("--tables", required=True, help="card tables with 20 groups a street")
     r = Rehearsal(p.parse_args())
     r.run()
