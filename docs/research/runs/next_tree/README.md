@@ -1,25 +1,25 @@
 # The next tree: where it stands
 
-**15:47 UTC, 25 December 2026. No result yet: the rule is read once, when all four machines are in (about 18:10).** The question, the sizes, the counts, the rule and the full-size estimate are in `PLAN.md`. This page gets the answer.
+**16:31 UTC, 25 December 2026. No result yet: the rule is read once, when all four machines are in (about 18:10).** The question, the sizes, the counts, the rule and the full-size estimate are in `PLAN.md`. This page gets the answer.
 
 ## The first pair, only a look
 
-**It decides nothing and changes nothing in the rule.** One pair of trainings of four, each form against today's tree, bb/100. The error is the luck of the cards only. How far two trainings of the same tree lie apart isn't in it. The attackers aren't played yet.
+**It decides nothing and changes nothing in the rule.** One pair of trainings of four, each form against today's tree, bb/100. The error is the luck of the cards only. How far two trainings of the same tree lie apart isn't in it. Machine 1 is finished, its lines are in `lines/1/`.
 
-| Minus today's tree after 40 minutes | Strong tables | Weak tables |
-| --- | --- | --- |
-| **`wide`, 40 minutes** | **-0.16 ± 0.22** | **+0.41 ± 0.65** |
-| **`two`, 20 + 20 minutes** | **-0.92 ± 0.17** | **-2.21 ± 0.60** |
-| `two`, 40 + 40 minutes | +0.14 ± 0.12 | -0.77 ± 0.51 |
-| `between` alone, 40 minutes | +0.02 ± 0.25 | -1.92 ± 0.69 |
-| `nearest`, only another reading | -0.00 ± 0.04 | +0.04 ± 0.15 |
-| Today's tree, 20 minutes | -0.97 ± 0.14 | -0.98 ± 0.46 |
-| `wide`, 20 minutes | -1.29 ± 0.23 | -1.43 ± 0.67 |
+| Minus today's tree after 40 minutes | Strong tables | Weak tables | fcpa6 wins more | wide-T wins more |
+| --- | --- | --- | --- | --- |
+| **`wide`, 40 minutes** | **-0.16 ± 0.22** | **-0.21 ± 0.29** | +1.3 ± 1.9 | -23 ± 12 |
+| **`two`, 20 + 20 minutes** | **-0.92 ± 0.17** | **-2.04 ± 0.27** | +0.6 ± 1.5 | -60 ± 11 |
+| `two`, 40 + 40 minutes | +0.14 ± 0.12 | -0.77 ± 0.51 | -0.6 ± 0.8 | -33 ± 9 |
+| `between` alone, 40 minutes | +0.02 ± 0.25 | -1.92 ± 0.69 | | |
+| `nearest`, only another reading | -0.00 ± 0.04 | +0.04 ± 0.15 | | |
+| Today's tree, 20 minutes | -0.97 ± 0.14 | -0.98 ± 0.46 | | |
+| `wide`, 20 minutes | -1.29 ± 0.23 | -1.43 ± 0.67 | | |
 
 | | Outside bot | `third` | `lean` | Folk | Formula | Amateur | Learned |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `wide`, 40 | -0.07 ± 0.33 | +0.17 ± 0.32 | -0.57 ± 0.32 | +1.5 ± 1.5 | -1.1 ± 1.1 | -2.2 ± 1.3 | +3.5 ± 1.2 |
-| `two`, 20 + 20 | -0.40 ± 0.29 | -1.05 ± 0.30 | -1.31 ± 0.22 | -3.1 ± 1.4 | -1.9 ± 1.0 | -5.2 ± 1.1 | +1.4 ± 1.1 |
+| `wide`, 40 | -0.07 ± 0.33 | +0.17 ± 0.32 | -0.57 ± 0.32 | 0.0 ± 0.7 | -0.1 ± 0.5 | -2.3 ± 0.6 | +1.6 ± 0.6 |
+| `two`, 20 + 20 | -0.40 ± 0.29 | -1.05 ± 0.30 | -1.31 ± 0.22 | -3.3 ± 0.6 | -2.3 ± 0.5 | -3.9 ± 0.5 | +1.4 ± 0.5 |
 | `two`, 40 + 40 | **+1.11 ± 0.26** | -0.54 ± 0.25 | -0.15 ± 0.04 | +0.3 ± 1.1 | -2.5 ± 0.9 | -2.1 ± 0.9 | +1.2 ± 1.0 |
 | `between` alone | **+1.13 ± 0.36** | -0.21 ± 0.35 | -0.86 ± 0.35 | -3.0 ± 1.6 | -2.5 ± 1.1 | -1.9 ± 1.3 | -0.3 ± 1.3 |
 | `nearest` | -0.21 ± 0.10 | +0.21 ± 0.09 | 0.00 | +0.4 ± 0.3 | -0.6 ± 0.3 | +0.2 ± 0.3 | +0.1 ± 0.3 |
@@ -28,6 +28,7 @@
 - **The one gain is where we know the opponent's sizes:** `between` has the outside bot's open and re-raise, and it wins 1.1 more there. At `third`, whose sizes no form knows, it wins nothing.
 - **`two` at 20 + 20 loses because both its files are half trained.** It is as far behind as today's tree after 20 minutes. At 40 + 40 it is level, but that costs twice the training. Today's tree gained 0.97 from the same step.
 - **`wide` hardly catches up:** 0.33 ± 0.23 behind after 20 minutes, 0.16 ± 0.22 after 40. The two differ by less than their errors.
+- **The attacker with many sizes (wide-T) wins less from every new form,** from `wide` 23 of about 309. The attacker with few sizes (fcpa6) sees no difference. So more sizes do make the file harder to attack, even where they don't win more.
 - **`nearest` looks like nothing on average.** It takes at the outside bot what it gives at `third`.
 
 ## HELPERS: ONE MORE COMMAND, NO NEW START
@@ -65,7 +66,7 @@ The commands are in `PLAN.md`, "What each machine does".
 | Today's tree and `wide` trained | 14:33 |
 | **`wide` played, the first figures** | **14:51** |
 | `between` trained, `two` played | 15:47 |
-| Attackers and the extra weak tables, finished | 16:45 (estimated) |
+| Attackers and the extra weak tables, finished | 16:30 |
 
 **The helpers (15:14 UTC): all three run without a failure.** The outside bot's file took them between 70 and 105 minutes, which sets their order.
 
