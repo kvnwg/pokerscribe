@@ -13,7 +13,7 @@
 - **The bill afterwards (E): no.** Right on average, far too loud. Calmed by a reserve, it shuts the council nearly always.
 - **By the way:** with F a smaller credit costs little on paper, and the credit is what somebody with ever new names lives on.
 
-**Still being played,** and it can't change the answer about F: an attacker beside one of ours at the last two kinds (it decides rule G by its own condition), today's bot in that seat, and the live run at five councils.
+**Not finished yet: rule G (23:35 UTC).** The condition that chooses its part X is now measured at all four kinds, and **it allows X = 0.75** (the attacker beside one of ours: upper bound +11.9, allowed +12.5). After two kinds it had looked like "none". So by the plan G is played on the same cards and read by the same rule. That can still change the answer.
 
 **An earlier version of this page said that F is worth +4.3 on paper. That was wrong:** the sum forgave accounts that had been miscounted, and an attacker could have used that. The rule as built doesn't forgive.
 
@@ -252,6 +252,9 @@ behind. It doesn't change the rule for passing.
 `python read.py tables` reads it, tried on made-up rows.
 
 **A slip, 22:23 UTC:** while looking whether the run was alive I saw the program's own summary of the first of the ten files (`formula`, sessions 400 to 439), before the others were in. Nothing was changed because of it: the sizes, the rule and the reader were fixed before.
+
+**Added at 23:35 UTC, after F was read and before a hand of G was played:** `read.py own` over the four kinds gives a strike of +0.152 ± 0.036 and X = 0.75: upper bound +11.9 there, +14.2 at X = 0.5. It is close, and one kind pulls it down (`gut`: really -0.128 ± 0.172, by the bills +0.229 ± 0.064).
+The rule said "smallest X that isn't above", so X = 0.75 it is. G sits at the same 400 tables, on the same cards, and is read once by `read.py tables`: ahead of V2 by 2.5 errors in the mean, behind at no kind by 2.5. Nothing about the rule or the sizes is changed by what F did.
 
 **What it can't tell:** the lab file isn't our best file, and passing adopts nothing.
 
