@@ -20,7 +20,7 @@ strikes)
   if [ "$n" = plain ]; then "$X/bill" plain --file "$F" --who $w --slots $s --parts 1 --hands ${HANDS:-300} --seed ${SEED:-1318842} --threads $T --to "$OUT/strikes" --name plain
   else "$X/bill" strikes --file "$F" --council "${!n}" --who $w --slots $s --parts 1 --hands ${HANDS:-300} --warm ${WARM:-1318841} --seed ${SEED:-1318842} --threads $T --to "$OUT/strikes" --name $n; fi && log "strikes $n $w $s";;
 payers)
-  "$X/payers_copy" --file "$F" --who trap6,books:trap6:0.5,books:trap6:1 --seed ${SEED:-1318843} --sessions ${2:-120} --hands ${HANDS:-300} --threads $T --to "$OUT/payers" && log "payers";;
+  "$X/payers_copy" --file "$F" --books 0 --who ${WHO:-trap6,books:trap6:0.5,books:trap6:1} --seed ${SEED:-1318843} --sessions ${2:-120} --hands ${HANDS:-300} --threads $T --to "$OUT/payers" && log "payers";;
 weak)
   k=$2; case $k in formula) s=1318851 l=TDR;; amateur) s=1318852 l=GTD;; learned) s=1318853 l=GR;; gut) s=1318854 l=;; folk) s=1318855 l=;; esac
   t=1316671; [ $k = folk ] && t=1317849; x=${l:+&kinds=$l}

@@ -153,6 +153,17 @@ fn warmed(args: &Args, council: &Arc<Council>, slots: usize) -> Vec<(u64, u32, T
             council.open_against(6, me as usize, &known)[0].is_some()
         }).count()
     };
+    // How sure the councils are of each other meanwhile: a line for each look, with all pairs.
+    let mut looks: Vec<_> = told.iter().map(|(&(session, hands), x)| {
+        let pairs = (1..6u32).flat_map(|me| (1..6u32).filter(move |&q| q != me).map(move |q| (me, q)));
+        let odds = pairs.filter_map(|(me, q)| x.get(&me)?.get(&q)).map(|x| x.unlike_us(x.foretold().iter().map(|_| 0.0))).collect::<Vec<_>>();
+        (session, hands, odds)
+    }).collect();
+    looks.sort_by_key(|x| (x.0, x.1));
+    let lines = out(&format!("{}/odds_{}.jsonl", args.get("to", "."), args.get("name", "")));
+    for (session, hands, odds) in looks {
+        writeln!(lines.lock().expect("one thread"), "{}", json!({"s": session, "h": hands, "odds": line(&odds)})).expect("written");
+    }
     let first = |session: u64| LOOKS.iter().find_map(|&h| told.get(&(session, h)).map(|x| (h, open(x))).filter(|x| x.1 >= 3).map(|(h, n)| (session, h, told[&(session, h)].clone(), n)));
     let all: Vec<_> = (0..config.sessions).filter_map(first).take(slots).collect();
     println!("acted weak: {} slots, after {:?} hands, councils open {:?}", all.len(), all.iter().map(|x| x.1).collect::<Vec<_>>(), all.iter().map(|x| x.3).collect::<Vec<_>>());
@@ -358,6 +369,8 @@ fn weak(args: &Args) {
         let council = &councils[x.arm];
         let known: Known = std::array::from_fn(|seat| notes.get(&x.ids[seat]));
         let unlike = council.open_against(6, us, &known);
+        // How surely each of them isn't one of us: the logarithm of the odds; the gate is at 2.94. 0 for somebody of whom nothing is known.
+        let odds: Vec<f64> = (0..6).map(|p| known[p].filter(|_| p != us).map_or(0.0, |x| x.unlike_us(x.foretold().iter().map(|_| 0.0)))).collect();
         let sure = (0..6).filter(|&p| unlike[p].is_some()).fold(0u32, |m, p| m | 1 << p);
         let shown = end.active_mask().count_ones() >= 2;
         let gave: Vec<f64> = (0..6).map(|p| if p != us && shown && !end.is_folded(p) { paid(end, p, judge.file(), 1) } else { 0.0 }).collect();
@@ -402,7 +415,7 @@ fn weak(args: &Args) {
             }
             at.apply(m.action).expect("a legal move");
         }
-        let mut row = json!({"s": x.session, "h": x.number, "ids": x.ids, "us": us, "button": end.button(), "sure": sure, "won": short(x.won / bb), "gave": line(&gave)});
+        let mut row = json!({"s": x.session, "h": x.number, "ids": x.ids, "us": us, "button": end.button(), "sure": sure, "won": short(x.won / bb), "gave": line(&gave), "odds": line(&odds)});
         if could {
             row["gain"] = json!(line(&gains));
             row["home"] = json!(homes);
