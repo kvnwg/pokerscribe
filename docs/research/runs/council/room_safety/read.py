@@ -146,6 +146,8 @@ def agreed(folder):
         x, its = max((x[:2] for x in both), key=lambda x: x[0] + 2 * x[1])
         print(f"{name}: " + ", ".join(f"{a} {g:+.3f} ± {e:.3f}" for a, (g, e, _) in zip(ATTACKERS, both)) + f"; safe price {safe_price(x, its)}")
         for a, (_, _, rows) in zip(ATTACKERS, both): print(f"  {a}, by session: " + " ".join(f"{d:+.2f}" for d, _, _ in rows.values()))
+    more = loses(folder, "v1b", "trap6", told, base, behind, 16)      # eight further sessions, for the better attacker only (../planner/ACCOUNT.md)
+    if len(more[2]) == 16: print(f"V1b, all 16 sessions: trap6 {more[0]:+.3f} ± {more[1]:.3f}; safe price {safe_price(*more[:2])}\n  by session: " + " ".join(f"{more[2][k][0]:+.2f}" for k in sorted(more[2], key=lambda k: int(str(k).split("_")[0]) if isinstance(k, str) else k)))
 
 
 def versions(folder):
@@ -227,7 +229,7 @@ def weak(folder):
             else: by.setdefault(r["table"], {}).setdefault(names[words], {})[int(r["session"])] = r
     kinds = ["formula", "amateur", "learned", "gut"]; sessions = {frozenset(x) for t in by.values() for x in t.values()}
     assert sorted(by) == sorted(kinds) and len(sessions) == 1, "every version met the same tables"
-    n = len(next(iter(sessions))); value = lambda t, a, s, what="priced": float(by[t][a][s][what])
+    n = len(next(iter(sessions))); value = lambda t, a, s, what="priced": float(by[t][a][s][what]) * 100 / int(by[t][a][s]["hands"])  # a row has the whole session's blinds
     def line(pick):
         cells = [(mean(x), P.error(x)) for x in ([pick(t, s) for s in range(n)] for t in kinds)]
         cells += [(mean(m for m, _ in part), math.hypot(*(e for _, e in part)) / len(part)) for part in (cells[:4], cells[:3])]
