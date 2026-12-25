@@ -136,4 +136,4 @@ def blueprint(argv):
 
 if __name__ == "__main__":
     name = os.path.basename(sys.argv[0])
-    sys.exit({"blueprint": blueprint, "lbr6": T.lbr6, "cargo": T.cargo}[name](sys.argv[1:]) or 0)
+    T.leave({"blueprint": blueprint, "lbr6": T.lbr6, "cargo": T.cargo}[name](sys.argv[1:]))

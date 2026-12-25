@@ -12547,7 +12547,7 @@ bb/100 with all-in luck removed, -7.43 ± 0.32 in plain chips. No illegal move. 
 A rented job after the third exam, planned and with its bars written before the launch. It adopts and drops nothing. **`runs/exam/after/RESULTS.md`**, bb/100:
 
 - **1,000 tables of single real people (the folk, tuning people, no rake):** `big-tree` with today's council +41.8 ± 2.2, alone +24.2 ± 2.0, R4 alone +16.6 ± 2.1, B0 +45.7 ± 2.2.
-- **Our best bot minus B0: -3.8 ± 2.3**, not to be told apart (-8.4 to +0.7). Minus the outside bot's file with the same council, 600 tables: +5.6 ± 3.0, not to be told apart either.
+- **Our best bot minus B0: -3.8 ± 2.3**, not to be told apart (-8.4 to +0.7). Minus the outside bot's file with the same council: **+7.7 ± 2.4** over all 1,000 tables, clearly ahead (complete at 19:07 UTC, once its last 400 tables were in; the first reading had 600: +5.6 ± 3.0, not told apart).
 - Today's council adds +17.6 ± 1.2 to the file. The council that votes by the average, at 0.24, wins 8.3 ± 1.9 more than today's (not chosen, not safe-tested on this file). `big-tree` alone minus R4 alone +7.6 ± 1.8.
 - **BR6, the attacker that learns, finds no hole in our best bot's file:** +1.66 ± 0.44 from `big-tree` in its own tree, +1.18 ± 0.46 from R+ in R+'s, so 0.48 more. The bar, written before the exam, allows 5. That was the one check the third exam had missed, so our best bot stays.
 - Both known readings came out the same to the last digit, on another kind of processor. 5.05 billion rounds of BR6 in 34 minutes, 78 GB at most. The job took about 50 minutes in all, no Spot stop.
@@ -12615,6 +12615,17 @@ The second rented job of the day, planned and with its bars written before the l
 - **Nothing changes for the engine on Linux.** `exam`, `lbr6`, `blueprint` and `search` are the same programs before and after, byte for byte. The code's mark changes all the same, to `7794dcccda40b7aa`: the fourth exam needs
   the new one before it starts.
 - **Not shown:** a real PC at home, Windows 10 or 11, the big file, a Mac. No strength question was asked. `runs/small_own_file/WINDOWS.md`; no seeds.
+
+## The exam would refuse the better council: it is 4.4 behind at the amateurs (25 Dec 2026, $0)
+
+1,320 sessions of 300 hands at the exam's three weak kinds, all four kinds of model at the table as an exam seats them, three lab files on three machines, players 1,316,684 of the tuning range, cards 1,318,511 to 513. Planned before the first counted hand,
+read once at 18:53 UTC. It adopts nothing. **`runs/council/next_version/EXAM_KINDS_2.md`**, bb/100 with every changed move played out 60 times:
+
+- **V2 (the average of the kinds, agreed bluffs, a credit of 5 at a price of 0.19) minus today's council: +2.9 ± 0.9 over the three kinds.** Formula +6.9 ± 2.0, amateur -4.4 ± 1.3, learned +6.3 ± 1.2.
+- **The exam lets no kind fall behind by 2, so its chance to pass is 0.00** (`exam/fourth/chances.py by-kind`). Rule 4 of `next_version/PLAN.md` asks for one half: neither its council job nor its exam is bought.
+- V1b at a price of 0.20: +3.8 ± 0.9, the amateurs -3.9 ± 1.3. V2's smaller credit costs 0.9 ± 0.3 here.
+- Today's council wins 19.3 ± 0.6 more than its file at these tables.
+- **What follows:** the council with a second file is tried with today's rule too.
 
 ## Research notes (paraphrased, with sources)
 
