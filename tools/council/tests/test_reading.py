@@ -115,12 +115,12 @@ def test_the_second_measure_only_counts_while_we_are_in_the_hand(session):
 
 
 def test_chips_are_paired_by_session(tmp_path):
-    columns = ["table", "tables", "seed", "session", "hands", "arm", "played", "priced", "illegal"]
+    columns = ["table", "tables", "seed", "session", "hands", "arm", "played", "priced", "illegal", "played_3", "priced_3"]
     rows = []
     for kind, letters in (("formula", "TDR"), ("learned", "GR")):
         for session, (plain, one, two) in enumerate([(10, 3, 6), (-20, 5, 9)]):
             for arm, played, priced in (("plain", plain, 0), ("salt=1&home=seat&agree=off", plain + one, one), (f"salt=1&home=seat&agree=off&kinds={letters}", plain + two, two)):
-                rows.append([kind, 1, 2, session, 100, arm, played, priced, 0])
+                rows.append([kind, 1, 2, session, 100, arm, played, priced, 0, played / 2, priced / 2])
     path = tmp_path / "rows.csv"
     with open(path, "w", newline="") as f:
         csv.writer(f).writerows([columns] + rows)
@@ -131,3 +131,5 @@ def test_chips_are_paired_by_session(tmp_path):
     assert cells["formula"] == pytest.approx((4, 1)) and together == pytest.approx((4, 2 ** 0.5 / 2)) and in_chips == pytest.approx(together)
     ((arm, ((_, more), _)),) = chips.compare(kinds, "agree=off")
     assert arm == "agree=off&away" and more == pytest.approx((3.5, 0.5 / 2 ** 0.5))
+    # The last 200 hands of a session, by themselves.
+    assert dict(chips.compare(kinds, part="3"))["agree=off"][0][0]["formula"] == pytest.approx((1, 0.25))

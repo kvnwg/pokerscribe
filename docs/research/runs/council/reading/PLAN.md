@@ -169,7 +169,7 @@ and with the account. No other sessions are added afterwards, whatever comes out
 
 This takes the place of the account's runs on sessions 40 to 119.
 
-**Seen afterwards, and predicted for the new sessions** (06:40 UTC, sessions 120 to 199 are playing and unread). The lead without caution by hands of the session, the three kinds together: hands 1 to 30 -2 ± 23 and -23 ± 17, hands 31 to 100 -11 ± 14 and -5 ± 11, **hands 101 to 300 +34 ± 8 and +17 ± 6** (sessions 0 to 39,
+**Seen afterwards, and predicted for the new sessions** (06:36 UTC, sessions 120 to 199 are playing and unread). The lead without caution by hands of the session, the three kinds together: hands 1 to 30 -2 ± 23 and -23 ± 17, hands 31 to 100 -11 ± 14 and -5 ± 11, **hands 101 to 300 +34 ± 8 and +17 ± 6** (sessions 0 to 39,
 and 40 to 119). So the corrections may only help once there are enough hands, and hurt before. That was found by looking, so it counts for nothing yet. The prediction: in the new sessions with the usual caution the lead in hands 101 to 300 is above zero by 2.5 errors. It is a third figure and decides nothing about the
 candidate as it stands. If it comes true, a version that starts to fit after 100 hands is worth a test of its own.
 
