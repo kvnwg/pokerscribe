@@ -1,0 +1,104 @@
+# The next tree with four times the training: is it ahead at full size after all? The plan ($0)
+
+THE NIGHT'S LOOK: written, not tried yet. READY comes after the trial, once this machine's attackers of the second lab are done (about 20:40 UTC)
+
+Written on 25 December 2026, 20:00 UTC, before any file of it was trained. The manager's order of 19:58 UTC. A lab test: $0, it adopts nothing, launches nothing and changes no rule.
+
+**Like you're five.** We have a small book of bets and a bigger one. In the first look the bigger book was still a little behind, but it was catching up, because a bigger book needs longer to learn. Now both get four times as long. If the bigger one is still not ahead, we stop asking.
+
+## The question
+
+At full size, where more training doesn't help `big-tree` any more: **would a file that knows more bet sizes be ahead?** The first look (`../README.md`) said no at 40 minutes: -0.40 ± 0.15 among strangers. Two things stayed open: it was still catching up (0.83 behind after 20 minutes), and it had 42 card groups against 60.
+
+## What is played
+
+| | Today's tree, `mwi` | The bigger one, `wide` |
+| --- | --- | --- |
+| Card groups | **30** | **30** |
+| Training | 160 minutes, with files after 40 and 80 on the way | the same |
+| Seeds | its own on each machine | its own on each machine |
+
+**One pair a machine, on machines 1 to 4.** The trees are the first look's (`../trees.txt`), the trainer and the discounts too.
+
+### One change to the order: 30 card groups for both, not 60
+
+The order was equal groups, 60 and 60. Equal they are. But fewer groups learn faster, and the question is about files that have **finished** learning. What counts for that is roughly how many rounds each card group gets, in millions:
+
+| | `mwi` | `wide` |
+| --- | --- | --- |
+| First look, 40 minutes (60 and 42 groups) | 0.41 | 0.46 |
+| 160 minutes with 60 groups | about 1.7 | about 1.3 |
+| **160 minutes with 30 groups** | **about 3.3** | **about 2.6** |
+| Full size, 200 groups, 818 million rounds (where `big-tree` stopped getting better) | 4.1 | about 3.1 in the same time |
+
+- With 60 groups the lab would stand at 0.4 of the full-size training, and a "level" could again mean "not finished". With 30 it stands at about 0.8.
+- **It also needs less memory,** so squeezed pages won't slow one tree more than the other.
+- **What it costs:** both files see the cards more coarsely than at full size. Knowing a bet size could be worth more or less then. I can't measure that here. It hits both files alike.
+- **If rounds count and not rounds a group,** the lab is at an eighth of full size with any number of groups. The curve below would show it: `mwi` would then still gain clearly from 80 to 160 minutes.
+- `G=60` in front of the command plays the order as it was. All machines must have the same number.
+
+## The rule, written before the first figure (the manager's)
+
+Every figure is `wide` minus `mwi`, both after 160 minutes, on the same cards. **The full-size training may be proposed to the owner if all of this holds:**
+
+1. **Among strangers** `wide` is ahead by at least 0.3 bb/100 **and** by 2.5 errors. The average of three tables (the outside bot, `third`, `lean`) in both seatings, as in the first look.
+2. **At the weak tables** it isn't behind by 2 errors in the mean of the four kinds.
+3. **At no weak kind** the gap less 2 errors lies under -2.
+4. **Neither attacker** (fcpa6, wide-T) wins more from it by 2 errors.
+
+**If not, the question is closed for good,** and the page says so.
+
+- **The error over pairs** is the first look's: the larger of how far the pairs lie apart, and the cards' luck together with 0.2 for the luck of one pair's trainings (0.2 divided by the root of the number of pairs).
+- **At least three complete pairs.** Read once by `read.py read`, when all machines that were started are through. Looks at one machine's figures decide nothing.
+- **What the rule can see:** with four pairs the error should be about 0.11. A true lead of 0.5 passes line 1 about 96 times in 100, a true 0.3 about half the time, a true 0 less than 1 in 100.
+- **Shown, no rule:** each table alone, `lean` with resized bets, and the curve after 40, 80 and 160 minutes.
+
+**What I expect, before any figure:** between 0 and +0.3 among strangers, so more likely a no than a yes. If the gap halves with each doubling as before, it ends at about level.
+
+## Steps and time (estimated from the first look's)
+
+| Step | Size | Time |
+| --- | --- | --- |
+| Checks, the trainer's build, card tables | | 8 minutes |
+| Two trainings | 160 minutes each | 5 hours 25 |
+| Three strong tables, both seatings | 4,000,000 deals each for the two last files, 1,000,000 for the curve | 50 minutes |
+| `lean` with resized bets | 1,000,000 deals | 2 minutes |
+| Four weak kinds | 30,000 tables of 300 hands a kind for the two last files, 8,000 for the curve | 15 minutes |
+| fcpa6, wide-T | 100,000 and 6,000 deals a file | 35 minutes |
+| **In all** | | **about 7 hours and a quarter** |
+
+With four times the deals the cards' error is about 0.11 a pair, under the 0.2 of the trainings.
+
+- A file that is written on the way (40, 80) isn't quite the same as a training that ends there: the discounts are set for the whole 160 minutes and end after about 43. It is good enough for a curve, and no training is paid twice.
+- **If a machine runs short of memory,** the training stops early and writes its file (as in the second lab). The rounds and minutes stand beside every file.
+- **If a machine is stopped in a training,** that training starts again from zero. What was played stays.
+- **Machine 5 sits this out:** it has no strangers. To get them it would need two downloads of 28 GB and two trainings first, over an hour more. Four pairs are enough for the rule.
+
+## Trade-offs (safeguard 1)
+
+| Choice | What it may cost | What catches it |
+| --- | --- | --- |
+| 30 card groups instead of 200 | Not known | Nothing here. That is why a yes only allows a proposal, and the exam would judge the real file |
+| Equal minutes, so fewer rounds for `wide` | It is the same at full size: a bigger tree is slower there too | The rounds stand beside every file |
+| The machines may differ in speed during the night | One tree may meet a busy neighbour | Odd machines train `mwi` first, even ones `wide`. The minutes' lines are kept |
+
+## Commands
+
+**After the second lab, second part, in the same folder.** From a checkout of `claude/next-tree-1`, as root, M = 1, 2, 3 or 4:
+
+```
+git pull --no-edit origin claude/next-tree-1
+M=2 nohup bash docs/research/runs/next_tree/longer/longer.sh > ~/night.txt 2>&1 &
+```
+
+- `LAB=...` if the lab's folder isn't `~/next-tree-lab`.
+- **It checks first** that nothing else of the lab runs, that all files are there, 13 GB of memory and 21 GB of disk. If something is missing it stops within seconds and says what.
+- **If the disk is short:** it deletes no old file by itself. In the lab's folder these may go once the second lab is over: `files/mwi-*`, `files/wide-*`, `files/between-*` and `two/files/*`. **`files/lean-1.bps`, `files/third-1.bps`, `tables/k60s` and `b/` must stay.**
+- It builds only the trainer (a small patch, `files_at.patch`, in its own copy) and uses the second lab's other programs.
+- Nothing else may run beside it. The same command goes on after a stop.
+- Its lines go to `claude/next-tree-lines-M`, folder `next_tree/longer/lines/M`.
+
+## Seeds
+
+1,318,801 to 1,318,840 (`docs/research/seeds.json`, "next-tree-longer"). Machine M (1 to 4) has S = 1,318,801 + 8 (M - 1): trainings of `mwi` S and `wide` S+1, deals among strong files S+2, cards at the weak tables S+3, fcpa6 S+4, wide-T S+5, S+6 and S+7 held. Practice, never counted: 1,318,833 to 1,318,840.
+The weak players: the exam's kinds of tuning seed 1,316,659 and the folk's open people of 1,317,844, tables 50,000 and up of both. The first look played the numbers under 11,000 and the second lab 20,000 to 44,000. The card tables have seed 1 as before. No judging seed, no sealed people, no held-out table.
