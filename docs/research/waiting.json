@@ -121,12 +121,12 @@
    "worth": "big",
    "what": "An exam that can judge a bot that thinks: few hands, so less luck per hand",
    "figure": "a version that is 3 better passes only about half the time; it has to stand before search is paid for",
-   "where": "docs/research/runs/audit_2026_12_23/REPORT.md, section 2",
-   "state": "waiting",
+   "where": "docs/research/runs/exam/thinker/README.md",
+   "state": "running",
    "waits_for": [
-    "two-files-read"
+    "exam-in-force"
    ],
-   "look_again": "2026-12-28"
+   "who": "claude/exam-thinker-1"
   },
   {
    "name": "pluribus-yardstick",
