@@ -228,6 +228,8 @@ behind. It doesn't change the rule for passing.
 **Added at 22:15 UTC, before the first hand was finished:** what counts is `priced` (a pot over 60 blinds counts at what all possible later cards give on average), as in the earlier tests of councils; the chips stand below it.
 `python read.py tables` reads it, tried on made-up rows.
 
+**A slip, 22:23 UTC:** while looking whether the run was alive I saw the program's own summary of the first of the ten files (`formula`, sessions 400 to 439), before the others were in. Nothing was changed because of it: the sizes, the rule and the reader were fixed before.
+
 **What it can't tell:** the lab file isn't our best file, and passing adopts nothing.
 
 ## Seeds
