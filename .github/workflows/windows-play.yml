@@ -150,12 +150,11 @@ jobs:
       - run: cargo test --release --locked -p play
       - run: cargo test --release --locked -p blueprint --test small
 
-  # Only while this is being made: the lines that install Python and Rust, on a machine without them.
+  # Only while this is being made: the first evening of an owner, with a bot of the full size.
   trial:
-    name: Trial, the lines the script prints
+    name: Trial, the whole first run
     runs-on: windows-latest
-    timeout-minutes: 60
-    continue-on-error: true
+    timeout-minutes: 90
     env:
       POKERSCRIBE_HOME: ${{ github.workspace }}\home
     steps:
@@ -163,51 +162,24 @@ jobs:
       - name: No Rust, no Python
         run: |
           rustup self uninstall -y
-          foreach ($x in "HKLM:\Software\Python", "HKCU:\Software\Python") { if (Test-Path $x) { Get-ChildItem -Recurse $x -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name; Remove-Item -Recurse $x } }
-          Get-Command winget -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
-          winget --version
-      - name: The lines
+          foreach ($x in "HKLM:\Software\Python", "HKCU:\Software\Python") { if (Test-Path $x) { Remove-Item -Recurse $x } }
+      - name: The first run
         shell: powershell
         run: |
+          function Size($folder) { "{0:N2} GB" -f ((Get-ChildItem -Recurse -File -Force $folder -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum / 1e9) }
           $winget = Split-Path (Get-Command winget).Source
           $env:PATH = "$env:SystemRoot\system32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0;$winget"
-          .\play_windows.cmd
-          winget install -e --id Python.Python.3.13 --accept-source-agreements --accept-package-agreements --disable-interactivity
-          "python: $LASTEXITCODE"
-          winget install -e --id Rustlang.Rustup --override "-y --profile minimal --default-host x86_64-pc-windows-gnu" --accept-source-agreements --accept-package-agreements --disable-interactivity
-          "rust: $LASTEXITCODE"
-          & "$env:USERPROFILE\.cargo\bin\rustup.exe" toolchain list
-          .\play_windows.cmd -SetupOnly -Rounds 20000
-          if ($LASTEXITCODE) { throw "it ended with $LASTEXITCODE" }
-      - name: While a table is open
-        shell: powershell
-        run: |
-          $table = Start-Process -PassThru -NoNewWindow cmd "/c .\play_windows.cmd -Against council"
-          $null = $table.Handle  # else its exit code is lost
-          for ($i = 0; $i -lt 60 -and -not ($window = Get-Process python -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -like "PokerScribe: play*"); $i++) { Start-Sleep 1 }
-          Start-Sleep 5
-          $again = Start-Process -PassThru -NoNewWindow cmd "/c .\play_windows.cmd -Again -NewBot -SetupOnly -Rounds 20000 > again.txt 2>&1"
-          $null = $again.Handle
-          for ($i = 0; $i -lt 600 -and -not ((Test-Path again.txt) -and (Select-String -Quiet "Close the table" again.txt)) -and -not $again.HasExited; $i++) { Start-Sleep 1 }
-          "waited $i seconds, over: $($again.HasExited), the table is open: $(-not $table.HasExited)"
-          Get-Content again.txt
-          $window.CloseMainWindow() | Out-Null
-          $again.WaitForExit()
-          "=== at the end"
-          Get-Content again.txt
-          "it ended with $($again.ExitCode)"
-      - name: The same bot as on Linux?
-        shell: powershell
-        run: |
-          $env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
-          $env:CARGO_PROFILE_RELEASE_LTO = "off"
-          $env:CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16"
-          cargo build --release --locked --quiet --manifest-path engine\Cargo.toml -p play --bin small-bot
-          .\engine\target\release\small-bot.exe one --rounds 20000 --threads 1
-          Get-ChildItem -Recurse -File one | Get-FileHash | Format-List Hash, Path
-          .\.venv\Scripts\python -c "import sys; sys.path.insert(0, 'tools'); from smoke_test import strategy_digest; print('numbers:', strategy_digest(r'one\strategy.bps')[1])"
-          .\.venv\Scripts\python app\tests\play_window_probe.py robot --hands 40 --bot one\strategy.bps --picture window.png
-      - uses: actions/upload-artifact@v4
-        with:
-          name: window
-          path: window.png
+          $t = Get-Date
+          winget install -e --id Python.Python.3.13 --accept-source-agreements --accept-package-agreements --disable-interactivity | Out-Null
+          winget install -e --id Rustlang.Rustup --override "-y --profile minimal --default-host x86_64-pc-windows-gnu" --accept-source-agreements --accept-package-agreements --disable-interactivity | Out-Null
+          "Python and Rust: $(((Get-Date) - $t).TotalSeconds) s"
+          $watch = Start-Job { $most = 0; while ($true) { $now = (Get-ChildItem -Recurse -File -Force "$env:TEMP\pokerscribe-build-*" -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum; if ($now -gt $most) { $most = $now; $most }; Start-Sleep 5 } }
+          $t = Get-Date
+          .\play_windows.cmd -SetupOnly | ForEach-Object { "{0,6:N0} s  {1}" -f ((Get-Date) - $t).TotalSeconds, $_ }
+          "it ended with $LASTEXITCODE after $(((Get-Date) - $t).TotalSeconds) s"
+          "the build at its largest: {0:N2} GB" -f ((Receive-Job $watch | Select-Object -Last 1) / 1e9)
+          Stop-Job $watch
+          "rustup $(Size "$env:USERPROFILE\.rustup"), cargo $(Size "$env:USERPROFILE\.cargo"), .venv $(Size .venv), bot $(Size home), PokerScribe $(Size .)"
+          Get-ChildItem "$env:TEMP\pokerscribe-build-*"
+          (Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors | Out-String).Trim()
+          .\.venv\Scripts\python app\tests\play_window_probe.py robot --hands 40 --bot home\bot\strategy.bps
