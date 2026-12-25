@@ -1,15 +1,16 @@
 """The dry run of the training that goes on: the bigger tree's rehearsal (``../../../../big_tree/dry_run/rehearse.py`` says what stands in for
 what) with this kit's job, config and settings, and a small first run of the same engine to go on from::
 
-    python3 docs/research/runs/trainer_hands/full_size/longer/dry_run/rehearse.py --root DIR --tables K10 [--menu six-mwi] [--minutes 0.7,1.4,2.1] [--over 1.25]
+    python3 docs/research/runs/trainer_hands/full_size/longer/dry_run/rehearse.py --root DIR --tables K10 [--menu six-mwi] [--minutes 0.7,1.4,2.1] [--over 1.25] [--room 1000]
 
 1. The first run: the real engine at 100 units a big blind, half a minute, with its file, its checkpoint and its log in the first run's
    folder of the bucket. The checkpoint and the log are copied into this run's folder, as LAUNCH.md's bucket step does it.
 2. Machine 1 starts from them on an empty disk, trains past its first file, plays its matches and is stopped as Google stops a Spot machine.
 3. Machine 2 starts with an empty disk, takes everything back from the bucket and runs to the end.
 
-With ``--over 1.0001`` every stretch runs out of its time, so the files are written where the training stands. No gain and no speed is too
-small here: files of a few seconds say nothing. Writes ``report.json`` in --root and prints it."""
+With ``--over 1.0001`` every stretch runs out of its time, so the files are written where the training stands. ``--room`` is the minutes from
+the start by which all training is over: with too few the last stretch gets shorter. No gain and no speed is too small here: files of a few
+seconds say nothing. Writes ``report.json`` in --root and prints it."""
 import glob
 import importlib.util
 import json
@@ -32,9 +33,19 @@ from tools.s1b_b.job import sha256_of, tree_digest  # noqa: E402
 
 FIRST, LINEAR, SEED = "hands-file-2", [2000, 80000], 1317837
 R.RUN, R.MODULE, R.SETTINGS = "going-on-dry", "tools.going_on.job", os.path.join(FOLDER, "cloud-hands-file-3.env.example")
-OVER = float(sys.argv.pop(sys.argv.index("--over") + 1)) if "--over" in sys.argv else 1.25
-if "--over" in sys.argv:
-    sys.argv.remove("--over")
+
+
+def option(name: str, default: float) -> float:
+    """Takes an option of this rehearsal's own out of the command line."""
+    if name not in sys.argv:
+        return default
+    i = sys.argv.index(name)
+    value = float(sys.argv[i + 1])
+    del sys.argv[i:i + 2]
+    return value
+
+
+OVER, ROOM = option("--over", 1.25), option("--room", 1000)
 
 
 class Rehearsal(R.Rehearsal):
@@ -90,6 +101,8 @@ class Rehearsal(R.Rehearsal):
         cfg["tables"] = {"dir": self.a.tables, "files": {t: {"bytes": os.path.getsize(os.path.join(self.a.tables, t)),
                                                              "sha256": sha256_of(os.path.join(self.a.tables, t))} for t in R.TABLES}}
         t = cfg["training"]
+        with open("/proc/uptime") as f:         # the job counts the machine's time from its start
+            t["end_by"] = float(f.read().split()[0]) / 60 + ROOM
         t.update(cores=n, round=1000, minutes=self.a.minutes, slowest=1, least_seconds=5, over=OVER, max_iterations=1000000000,
                  calibration={"after_seconds": self.a.minutes[0] * 30}, trainer=self.trainer())
         t["trainer"]["goes_on_from"] = {"iterations": self.start["iterations"], "compact_scale": 100.0, "regret_floor": -3.1e6, "linear": LINEAR}
@@ -134,7 +147,7 @@ class Rehearsal(R.Rehearsal):
         at, pts = saved[-1]["iterations"], json.load(open(os.path.join(d1, J.POINTS)))
         began = self.events("machine-1", "resumed")
         # Every start took the settings of the new unit, and the first one the first run's round.
-        assert began[0]["iterations"] == self.start["iterations"] and all(x["goes_on_from"]["compact_scale"] == 100.0 for x in began)
+        assert began[0]["iterations"] == self.start["iterations"] and all(x["goes_on_from"]["regret_floor"] == -3.1e6 for x in began)
         assert not self.events("machine-1", "started"), "a training from nothing"
         assert pts["at"][0] <= at < pts["at"][1], (at, pts)
         assert R.read_json(self.st, R.STATE) is None, "a stopped machine must not end the run"
@@ -163,7 +176,8 @@ class Rehearsal(R.Rehearsal):
         assert not glob.glob(os.path.join(d2, "*.failed.json"))
         assert sorted(glob.glob(os.path.join(self.bucket, FIRST, "*", "*"))) == before, "the first run's folder must stay as it was"
         self.report["machine_2"] = {"seconds": time.time() - t0, "resumed_at": resumed}
-        self.report.update(over=OVER, points=end, outcome=s["outcome"], training={k: v for k, v in s["training"].items() if k != "log"}, curve=s["curve"])
+        assert len(json.load(open(os.path.join(d2, J.CLOCK)))) == 1, "both machines are this computer, on since one moment"
+        self.report.update(over=OVER, room=ROOM, points=end, outcome=s["outcome"], training={k: v for k, v in s["training"].items() if k != "log"}, curve=s["curve"])
 
 
 R.Rehearsal = Rehearsal

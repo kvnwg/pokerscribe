@@ -45,7 +45,7 @@ FORMAT, KIND, STAGE_PREFIX = "going-on/1", "going-on", "longer"
 LABELS = ("p1", "p2", "p3")
 PYTHON_FILES = tuple(sorted({*H.PYTHON_FILES, "tools/going_on/job.py"}))
 CLOCK = PREFIX + "clock.json"           # [when a machine started, when it was last seen] for each start of one
-BEAT = 60                               # seconds
+BEAT = 120                              # seconds
 
 
 def python_sources(root: str = ROOT) -> Dict[str, str]:
@@ -135,6 +135,7 @@ class Job(B.Job):
     def beats(self) -> None:
         while not self.stop.wait(BEAT):
             self.beat()
+        self.beat()         # Google takes the machine: its last moment
 
     # --- a stretch ---
     def until(self, n: int, speed: float) -> int:
