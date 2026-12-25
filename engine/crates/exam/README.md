@@ -370,6 +370,7 @@ same maker, and for a table of the loosest amateurs (no table of the exam). It i
 | 1,316,650 to 1,316,653 | The whole run on a free container: the known reading, test 1, test 2, the attackers |
 | 1,316,654 to 1,316,656 | The next exam's small whole run, with and without the council's version (`exam/next/dry_run.py`): test 1, test 2, the attackers and `off6` |
 | 1,316,657 | Its known reading, and two builds of the engine at the council's tables (`exam/next/same_council.py`) |
+| 1,316,656 again | A small BR6 on a lab file, in the dry run of the rented job after the third exam (`exam/after/dry_run.py`) |
 | 1,316,660 to 1,316,662 | The bigger tree's free check: `formula`, `amateur`, `learned` (`docs/research/runs/big_tree/free_check/`) |
 | 1,316,663 to 1,316,665 | The same check with #302's files at 256 million iterations (`AT_256M.md` there) |
 | 1,316,669, 1,316,678, 1,316,683, 1,316,685 | Search on the river, lab tests in `docs/research/runs/search_next/`: 678 the match, 669 the same among five of the outside bot, 683 with the council in one bot, 685 the truth test. Pilots on 1,316,660 |

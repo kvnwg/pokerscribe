@@ -36,7 +36,7 @@ from tools.cloud.supervisor import ARTIFACTS, STATE, LocalStore, read_json  # no
 from tools.s1b_b.job import sha256_of, tree_digest                          # noqa: E402
 
 S, RUN = prepare.S, "after-dry"
-SEED = "1316698"        # a tuning seed: BR6's own stays unused
+SEED = "1316656"        # the tuning seed of the third exam's small attackers: BR6's own stays unused
 HANDS = "12"
 BR6 = {"--iterations": "400000", "--linear": "13333,200000", "--seed": SEED, "--value-seed": SEED, "--value-hands": "40000"}
 STAND_IN = """import os, sys
