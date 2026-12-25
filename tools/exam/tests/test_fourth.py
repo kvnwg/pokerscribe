@@ -121,6 +121,19 @@ def test_no_config_for_words_that_this_engine_doesnt_know(kit, tmp_path):
         kit.config()
 
 
+def test_a_value_that_the_engine_doesnt_know_is_found_before_the_launch(kit, tmp_path):
+    """Extra bluffs only if every kind agrees: the page may ask for it, and the config waits until the engine's own text has it. Nothing else changes than the page."""
+    write(kit, options=STAND_IN.replace("bluffs=off", "bluffs=agree"))
+    with pytest.raises(SystemExit, match="doesn't know bluffs=agree in an agent's name"):
+        kit.config()
+    with open(tmp_path / "agent.rs", "a") as f:
+        f.write("/// `agree=on|off`, `bluffs=on|off|agree`, `folds=on|off`\n")
+    assert kit.config()["agents"][NEW].endswith("&agree=off&bluffs=agree")
+    write(kit, options=STAND_IN.replace("agree=off", "agree=agree"))
+    with pytest.raises(SystemExit, match="agree=agree isn't allowed here"):
+        kit.config()
+
+
 def test_no_config_for_a_kind_of_model_that_this_engine_doesnt_have(kit):
     assert MC.engine_kinds()[:4] == ["G", "T", "D", "R"] and "Z" not in MC.engine_kinds()
     write(kit, options=STAND_IN.replace("kinds=GTDR", "kinds=GTDRZ"))
@@ -490,6 +503,15 @@ def test_the_chances_page_plays_the_real_exam():
     assert m.chances(8.0, -3.0, 40, rng)["adopt"] == 0 and m.chances(0.0, 0.0, 60, rng)["adopt"] < 0.1
     # An attacker or a kind of weak player where it loses stops it, whatever the mean.
     assert m.chances({"formula": 30, "amateur": -6, "learned": 4}, 0.0, 40, rng)["adopt"] == 0
+    # The launch's own rule: figures by kind with their errors, and more sessions at one kind.
+    lab = {"formula": (8.8, 2.1), "amateur": (-2.1, 2.1), "learned": (11.6, 2.1)}
+    exact, unsure = m.by_kind(lab, 150, rng)
+    assert exact < 0.1 < unsure < 0.5 and m.by_kind({k: (6.0, 0.5) for k in lab}, 60, rng)[1] > 0.8
+    assert m.kinds_of(["formula=+8.8±2.1", "amateur=-2.1±2.1", "learned=+11.6±2.1"]) == lab
+    with pytest.raises(SystemExit, match="each of the three weak kinds once"):
+        m.kinds_of(["formula=+8.8±2.1"])
+    level = {"formula": 8.8, "amateur": 0.0, "learned": 11.6}
+    assert m.chances(level, 0.0, 200, rng, {**m.sizes(), "amateur": 5400})["adopt"] > m.chances(level, 0.0, 200, rng)["adopt"] and m.more_at_one_kind(3600) == pytest.approx(9.75)
     # The sizes that the page prices are the ones the exam plays, and it stays under three hours and its cap.
     assert m.sizes() == MC.two_councils(made_up=WORDS)["rows"][NEW]["sessions"]
     whole = sum(m.minutes(m.sizes()).values())

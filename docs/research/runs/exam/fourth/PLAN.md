@@ -63,7 +63,7 @@ says so. The reader's own words stay as they are, and nothing can pass that woul
 `likeliest`, `cut` and R+ meet the attackers anyway (about 5 minutes), because the exam checks itself on them. The plain `big-tree` doesn't meet them again: the third exam read it.
 
 **M3. The limit at each weak kind is against V0 now, and it can stop a good version.** The lab saw "no extra bluffs" 24 ahead at `formula`, 12 behind at `amateur` and 2 behind at `learned` (80 sessions a kind, not significant, `../../council/room_safety/README.md`). If V1 truly
-loses more than 2 to V0 at one kind, the exam refuses it, however much it wins on average. I leave that rule as it is. The council's own rented test sees it before we pay.
+loses more than 2 to V0 at one kind, the exam refuses it, however much it wins on average. I leave that rule as it is. The council's own rented test sees it before we pay. **The manager's bigger look says that this is what V1 is up against** ("The launch's rule", below).
 
 ## What this exam can't see, and what each card says
 
@@ -93,7 +93,7 @@ They come last, from the session that builds V1, on one page, `settings.json` in
 | `owner on memory` | The owner's words on point 2 above |
 | `sealed people first`, `word on them` | "no" and empty. The manager may turn it on at the launch: "The sealed people first", below |
 
-**While one field but the last is empty, the kit makes no config and says which one it is.** It takes only the words that an agent's name may hold (`agree`, `bluffs`, `folds`, `calls`, `weak`, and a fifth or sixth letter in `kinds`), and refuses them while this checkout's engine doesn't know them: V1's code comes to main first. Until V1 is there, a stand-in plays: the average without extra bluffs, `agree=off&bluffs=off` with `pays=0.15`. **Since 11:13 UTC that is V1's form** (`../../council/next_version/PLAN.md`, on its branch today). Only its price on the real file is still open.
+**While one field but the last is empty, the kit makes no config and says which one it is.** **The council's words stand in one place only, `options`.** To let another council sit is a change of this page and of nothing else. It takes only the words that an agent's name may hold (`agree`, `bluffs`, `folds`, `calls`, `weak`, and a fifth or sixth letter in `kinds`), and refuses them while this checkout's engine doesn't know them: V1's code comes to main first. `bluffs=agree`, extra bluffs only if all four kinds agree, is allowed too, once the engine's own text names it (`bluffs=on|off|agree` above the reader in `agent.rs`). Nothing about it is decided. Until V1 is there, a stand-in plays: the average without extra bluffs, `agree=off&bluffs=off` with `pays=0.15`. **Since 11:13 UTC that is V1's form** (`../../council/next_version/PLAN.md`, on its branch today). Only its price on the real file is still open.
 
 ## The pilot
 
@@ -132,36 +132,67 @@ $0, on this container, 25 December 2026, 10:48 to 11:03 UTC, before any size on 
 | The two councils' tables | 91 | 118 |
 | **The whole run** | **146, $3.72** | **173, $4.41** |
 
-**The cap: $4.50**, about 176 minutes, so the run ends under it in both columns. The error at the weak tables is about 0.58 in each test. The council's own page asks for 0.75 or less.
+**The cap: $4.50**, about 176 minutes, so the run ends under it in both columns. The error at the weak tables is about 0.57 in each test. The council's own page asks for 0.75 or less.
 
 ## The chances
 
-By simulation with the exam's own reader and V1's real row (`chances.py`), with the pilot's spreads.
+By simulation with the exam's own reader and V1's real row (`chances.py`), with the pilot's spreads among strong files and 42 bb/100 a session at each weak kind (the manager's 1,200 sessions, below; the pilot's 120 said 48, 44 and 34).
 
 | True lead at each weak kind | 2 | 2.4 | 3 | 4 | 5 | 7 |
 | --- | --- | --- | --- | --- | --- | --- |
-| A clear win at the weak tables | 0.70 | 0.90 | 1.00 | 1.00 | 1.00 | 1.00 |
-| **Adopted** | **0.68** | **0.88** | **0.97** | **0.97** | **0.97** | **0.97** |
-| Adopted, if the two lie 1.4 times as far apart among strong files | 0.60 | 0.77 | 0.84 | 0.84 | 0.85 | 0.83 |
+| A clear win at the weak tables | 0.72 | 0.91 | 0.99 | 1.00 | 1.00 | 1.00 |
+| **Adopted** | **0.70** | **0.88** | **0.98** | **0.97** | **0.97** | **0.98** |
+| Adopted, if the two lie 1.4 times as far apart among strong files | 0.61 | 0.78 | 0.83 | 0.84 | 0.85 | 0.84 |
 
 | True loss among strong files, with a lead of 5 at the weak tables | 0 | 0.25 | 0.5 |
 | --- | --- | --- | --- |
-| **Not adopted** | **0.02** | **0.21** | **0.88** |
+| **Not adopted** | **0.02** | **0.23** | **0.87** |
 
-- **In plain words: if V1 truly wins 4 more than V0 at the three weak kinds, this exam sees it and adopts it in 97 of 100 cases,** or in 84 of 100 if the two councils lie further apart among strong files than the pilot says. If it truly wins 2 more, about two times in three.
-- **Nobody knows V1's true lead at these three kinds yet.** The council's lab saw +3.7 ± 5.3 without the related kind of model, and its page also reckons with 2.4 (`../../council/next_version/EXAM_KINDS.md`, on its branch today). Its rented job measures it on the real file before this exam is bought.
+- **In plain words: if V1 truly wins 4 more than V0 at each of the three weak kinds, this exam sees it and adopts it in 97 of 100 cases,** or in 84 of 100 if the two councils lie further apart among strong files than the pilot says. If it truly wins 2 more, about two times in three.
+- **Nobody knows V1's true lead at these three kinds on the real file yet.** What the lab says, kind by kind, stands in the next section. The council's own rented job measures it before this exam is bought.
 - **Why 1,800 and 450 sessions:** 1,200 a weak kind and 300 in the other seating would cost $0.70 less, but a true lead of 2.4 would then be adopted with a chance of about 0.6, or 0.47 if the spreads are the larger ones.
 - **What can still stop a good version is the other seating,** if the spreads are the larger ones: its limit is 0.75 with the error in it. More sessions there are the dearest of all, because five councils think at that table.
 
-**M3 in figures:** the same mean lead of 4, but one kind behind V0.
+## The launch's rule: the chance by kind
 
-| The same mean lead of 4, by kind (formula, amateur, learned) | Adopted | What stops it |
+**The manager looked at the exam's three weak kinds** (25 December 2026, 1,200 sessions, both councils with all four kinds of model on a lab file, tuning seed 1,316,680; `../../council/next_version/EXAM_KINDS.md`):
+
+| | `formula` | `amateur` | `learned` | Mean |
+| --- | --- | --- | --- | --- |
+| V1 minus V0 | +8.8 ± 2.1 | **-2.1 ± 2.1** | +11.6 ± 2.1 | +6.1 ± 1.2 |
+
+**So the mean isn't what is in doubt. The limit at one kind is.** The exam refuses V1 if it isn't shown to be less than 2 behind V0 at `amateur`, and that limit stays (M3).
+
+| The true lead at `amateur`, with +8.8 at `formula` and +11.6 at `learned` | Adopted | What stops it |
 | --- | --- | --- |
-| +4, +4, +4 | 0.98 | wide-t 0.01 |
-| +8, +0, +4 | 0.77 | weak 0.22, wide-t 0.01 |
-| +9, -1, +4 | 0.26 | weak 0.74, wide-t 0.02, turned 0.01 |
-| +10, -2, +4 | 0.02 | weak 0.98, wide-t 0.02 |
-| +11, -3, +4 | 0.00 | weak 1.00, wide-t 0.02 |
+| +2 | 0.97 | turned 0.02, wide-t 0.01 |
+| +1 | 0.96 | wide-t 0.02, weak 0.01, turned 0.01 |
+| 0 | 0.79 | weak 0.18, wide-t 0.02 |
+| -0.5 | 0.57 | weak 0.42, wide-t 0.01 |
+| -1 | 0.28 | weak 0.72, wide-t 0.02, turned 0.01 |
+| -1.5 | 0.10 | weak 0.89, wide-t 0.02 |
+| -2 | 0.03 | weak 0.97, wide-t 0.02 |
+| -3 | 0.00 | weak 1.00, wide-t 0.02 |
+
+**The rule (the manager, 25 December 2026, 11:42 UTC): the exam is bought only if its chance to adopt V1 is one half or more, worked out from the council's own rented job, kind by kind, with the errors of those figures in it.** The mean alone doesn't decide it. With the lab's figures above that chance is **0.26**, so with these the exam would not be bought. One command says it:
+
+```bash
+python3 docs/research/runs/exam/fourth/chances.py by-kind formula=+8.8±2.1 amateur=-2.1±2.1 learned=+11.6±2.1
+```
+
+**A question for the manager, not a change: more sessions at `amateur` alone?** The other sizes stay as they are.
+
+| Sessions at `amateur`, each test | Adopted with a true 0 there | With a true -1 | With a true -2 | With the lab's figures and their errors | More minutes | More dollars |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1,800 (this page) | 0.79 | 0.29 | 0.03 | 0.24 | 0 | $0.00 |
+| 2,700 | 0.91 | 0.40 | 0.03 | 0.27 | 5 | $0.12 |
+| 3,600 | 0.96 | 0.51 | 0.02 | 0.28 | 10 | $0.25 |
+| 5,400 | 0.97 | 0.68 | 0.02 | 0.32 | 20 | $0.50 |
+| 7,200 | 0.98 | 0.79 | 0.02 | 0.36 | 29 | $0.75 |
+
+- **3,600 is the best buy:** a true 0 passes with 0.96 instead of 0.79, for $0.25. A true -2 passes no more often than before, so nothing gets softer.
+- **It doesn't rescue the lab's figures.** They stay near 0.3 whatever is bought, because the doubt is in the lead itself, not in the exam.
+- To take it is one number in one place: `TWO_COUNCILS` in `tools/exam/make_config.py` gets `"amateur": 3600`. The job, the reader and B0's part take a size of its own for one table already (checked). **It has to be decided before the first judging hand.** With the sealed people first the run would then take 165 minutes and $4.21.
 
 ## What the answer means, fixed now
 

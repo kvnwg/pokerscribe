@@ -408,7 +408,7 @@ NEW = "new-council"
 # the words that the engine takes in an agent's name (``WEIGHED`` in ENGINE_WORDS). No clock, no frozen notes and no models fitted to a player: those can't be tested against
 # somebody who fakes weakness (exam/next/AFTER.md, "The review").
 PEOPLE_FIRST, WORD = "sealed people first", "word on them"
-NEW_COUNCIL_MORE = {"kinds": "GTDR[A-Z]{0,2}", "agree": "on|off", "bluffs": "on|off", "folds": "on|off", "calls": "on|off", "weak": r"0\.\d+"}
+NEW_COUNCIL_MORE = {"kinds": "GTDR[A-Z]{0,2}", "agree": "on|off", "bluffs": "on|off|agree", "folds": "on|off", "calls": "on|off", "weak": r"0\.\d+"}
 ENGINE_WORDS = os.path.join(J.ROOT, "engine", "crates", "council", "src", "agent.rs")
 ENGINE_KINDS = os.path.join(J.ROOT, "engine", "crates", "council", "src", "models.rs")
 FAKER_LIMIT = 5.0       # the council's own bar: the upper bound of the best trick over a session (council/next_version/PLAN.md, "Step 1")
@@ -427,6 +427,12 @@ def engine_words() -> List[str]:
     with open(ENGINE_WORDS, encoding="utf-8") as f:
         got = re.search(r"const WEIGHED: \[&str; \d+\] = \[([^\]]*)\]", f.read())
     return re.findall(r'"([a-z]+)"', got[1]) if got else []
+
+
+def engine_takes(word: str, value: str) -> bool:
+    """Whether this checkout's engine says that a word may have this value: the list behind the word in the text above its reader (``bluffs=on|off``). Every value but on and off is asked for."""
+    with open(ENGINE_WORDS, encoding="utf-8") as f:
+        return value in ("on", "off") or any(value in x.split("|") for x in re.findall(rf"`{word}=([a-z]+(?:\|[a-z]+)*)`", f.read()))
 
 
 def engine_kinds() -> List[str]:
@@ -466,6 +472,7 @@ def new_council_settings(x: Optional[dict] = None) -> dict:
     usual = {k: "on" for k in ("agree", "bluffs", "folds", "calls")}        # to name what is so anyway makes no new council, and neither does another order
     need({**usual, **options} != {**usual, **dict(o.partition("=")[::2] for o in todays_council()["options"].split("&"))}, "options: that is today's council itself")
     unknown = [k for k in options if k in NEW_COUNCIL_MORE and k != "kinds" and k not in engine_words()] + [f"kind {k}" for k in options["kinds"] if k not in engine_kinds()]
+    unknown += [f"{k}={v}" for k, v in pairs if real and k in ("agree", "bluffs", "folds", "calls") and not unknown and not engine_takes(k, v)]
     need(not real or not unknown, f"options: the engine in this checkout doesn't know {', '.join(unknown)} in an agent's name. Its code comes to main first")
     need(re.fullmatch(r"[0-9a-f]{7,40}", x["frozen in"]) is not None, "frozen in is the commit that froze the settings")
     need(re.fullmatch(r"[0-9a-f]{16}", x["council's code"]) is not None, "council's code is the mark that prepare.py code prints")
