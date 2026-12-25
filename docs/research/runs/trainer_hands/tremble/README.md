@@ -166,7 +166,9 @@ By kind at equal time: `formula` +1.36 ± 0.17, `amateur` +2.32 ± 0.24, `learne
 
 So trembling repairs perhaps a tenth of very little. It wins because the file learns to expect mistakes: in the pilot it limped more, and more so with a larger e.
 
-**With our best bot's council on top** (`council-pays-first`, 100 sessions a kind, the same cards; pairs 1 and 4 so far): the gain left is **+3.1 ± 0.9**. The council adds 0.5 ± 0.9 more to the trembling file than to the other. So there is no sign that the council already takes the same money, but the error is large.
+**With our best bot's council on top** (`council-pays-first`, 100 sessions a kind, the same cards, all four pairs, complete at 12:40 UTC): the gain left is **+2.9 ± 0.6**. The council adds 0.6 ± 0.6 more to the trembling file than to the other. So the council doesn't already take the same money. It changes nothing about the rule: the form failed.
+
+**HELPERS DONE** (12:40 UTC): all four pairs with their council part are in `lines/` on this branch. Nothing is needed from the three helpers any more.
 
 **Is the gap to unknown bet sizes the same in the lab and at full size?** About. off6 wins 61.4 ± 0.8 from the lab's files without a trembling hand and 54.9 ± 1.2 from the full-size file of the same tree. So most of what off6 wins doesn't go away with more training: twenty times more a situation takes off about a tenth. The stranger that plays before the flop for the attacker isn't the same in both, so this is only a rough comparison.
 A trembling hand doesn't help there; it makes it a little worse. It only trains answers to moves that our tree has. Bets that the tree doesn't have need more sizes in the tree.
