@@ -19,3 +19,4 @@
 2026-12-25T15:37:50Z formula-first.jsonl done, 4 s
 2026-12-25T15:37:55Z amateur-first.jsonl done, 5 s
 2026-12-25T15:38:00Z learned-first.jsonl done, 5 s
+2026-12-25T15:38:03Z train between
