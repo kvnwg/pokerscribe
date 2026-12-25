@@ -26,9 +26,10 @@
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Instant;
 
+use crate::copies::Copies;
 use crate::dense::DenseLayout;
 use crate::game::{child, Game, InfoKey, Node};
-use crate::hands::{EveryHand, HandGame};
+use crate::hands::{Added, EveryHand, HandGame, Locks, Sharing};
 use crate::policy::TabularPolicy;
 use crate::rng::Rng;
 use crate::scratch::Scratch;
@@ -241,6 +242,10 @@ pub(crate) struct Worker {
     pub hands: Option<Box<dyn std::any::Any + Send + Sync>>,
     /// Times an every-hand traversal found a decision point's lock taken.
     pub lock_waits: u64,
+    /// The thread's own copies of the busiest decision points ([`Sharing::merge_every`]).
+    pub copies: Option<Box<Copies>>,
+    /// What the thread added, if [`Core::count_updates`].
+    pub added: Added,
 }
 
 impl Worker {
@@ -251,6 +256,8 @@ impl Worker {
             stats: MccfrStats::default(),
             hands: None,
             lock_waits: 0,
+            copies: None,
+            added: Added::default(),
         }
     }
 }
@@ -368,6 +375,8 @@ pub(crate) struct Core<G: Game> {
     pub sums: Sums,
     /// With [`Sampling::EveryHand`] only.
     pub every_hand: Option<EveryHand<G>>,
+    /// Every-hand threads count what they add ([`Mccfr::count_updates`]).
+    pub count_updates: bool,
 }
 
 pub struct Mccfr<G: Game> {
@@ -376,6 +385,8 @@ pub struct Mccfr<G: Game> {
     /// iteration.
     pub(crate) workers: Vec<Worker>,
     pub(crate) iteration: u64,
+    /// [`Mccfr::take_turns`]; 0: every worker has a real thread of its own.
+    cores: usize,
 }
 
 /// When a run should stop before its last iteration: a stop was asked for
@@ -420,6 +431,7 @@ impl<G: Game> Core<G> {
             regret: Regrets::new(cfg.storage, cfg.regret_floor),
             sums: Sums::new(),
             every_hand: None,
+            count_updates: false,
         };
         if let Places::Dense(layout) = &core.places {
             // The whole layout's segments, zeroed: pages no traversal writes take no memory.
@@ -769,6 +781,7 @@ impl<G: Game> Mccfr<G> {
                 .map(|t| Worker::new(Rng::for_thread(cfg.seed, t)))
                 .collect(),
             iteration: 0,
+            cores: 0,
         }
     }
 
@@ -795,6 +808,11 @@ impl<G: Game> Mccfr<G> {
         &self.core.game
     }
 
+    /// Gives the game back and frees the rest.
+    pub fn into_game(self) -> G {
+        self.core.game
+    }
+
     pub fn config(&self) -> &MccfrConfig {
         &self.core.cfg
     }
@@ -809,7 +827,8 @@ impl<G: Game> Mccfr<G> {
 
     /// Changes how many threads traverse from now on (a run resumed on a
     /// machine with more or fewer cores). Threads that stay keep their random
-    /// streams; a dropped thread's counters are dropped with it.
+    /// streams; a dropped thread's counters are dropped with it, but not what it added
+    /// ([`Mccfr::added`]).
     pub fn set_threads(&mut self, threads: usize) {
         let cfg = MccfrConfig {
             threads,
@@ -820,11 +839,91 @@ impl<G: Game> Mccfr<G> {
         // Mixing the iteration in keeps a thread that is added back later
         // from replaying the draws it made before it was dropped.
         let seed = cfg.seed ^ self.iteration.wrapping_mul(0x9E37_79B9_7F4A_7C15);
+        let added = self.added();
         self.workers.truncate(threads);
         while self.workers.len() < threads {
             let rng = Rng::for_thread(seed, self.workers.len());
             self.workers.push(Worker::new(rng));
         }
+        for w in &mut self.workers {
+            w.added = Added::default();
+        }
+        self.workers[0].added = added;
+        self.new_copies();
+    }
+
+    /// How the threads of an every-hand run share the busiest rows from now on; the default
+    /// until this is called, and after a resume. A checkpoint doesn't record it.
+    pub fn set_sharing(&mut self, sharing: Sharing) {
+        let every = self.core.every_hand.as_mut();
+        let every = every.expect("only every-hand runs share rows in more than one way");
+        every.locks = Locks::new(sharing.patient);
+        every.merge_every = sharing.merge_every;
+        self.new_copies();
+    }
+
+    /// Fresh copies for every thread, or none. The old ones hold nothing: training merges them
+    /// before it returns.
+    fn new_copies(&mut self) {
+        let cfg = self.core.cfg;
+        let merge_every = self.core.every_hand.as_ref().map_or(0, |e| e.merge_every);
+        for w in &mut self.workers {
+            w.copies = (merge_every > 0 && cfg.threads > 1).then(|| {
+                let copies = Copies::new(merge_every, cfg.threads, cfg.storage, cfg.regret_floor);
+                Box::new(copies)
+            });
+        }
+    }
+
+    /// The run's threads take turns on `cores` real ones, round by round; 0 gives each its own
+    /// again. So a small machine learns what 64 threads learn, with their lag. On
+    /// one core that lag is exact, and the same run is the same bit for bit every time. For
+    /// tests and measurements: it makes nothing faster, and a checkpoint doesn't record it.
+    pub fn take_turns(&mut self, cores: usize) {
+        self.cores = cores;
+    }
+
+    /// The decision points the threads keep copies of (the most any thread has now), and the
+    /// copies they have merged since the sharing was set.
+    pub fn copies(&self) -> (usize, u64) {
+        let all = || self.workers.iter().filter_map(|w| w.copies.as_ref());
+        (
+            all().map(|c| c.len()).max().unwrap_or(0),
+            all().map(|c| c.merges).sum(),
+        )
+    }
+
+    /// Every-hand threads count what they add from now on: [`Mccfr::added`], for a test that no
+    /// update is lost. A few percent slower.
+    pub fn count_updates(&mut self) {
+        self.core.count_updates = true;
+    }
+
+    /// What the threads added since [`Mccfr::count_updates`]. Without a discount, and as long as
+    /// no regret met its floor or the largest number that fits, the regrets (as stored, 32-bit
+    /// integers) and the strategy sums of the whole layout add up to exactly this much more.
+    pub fn added(&self) -> Added {
+        let mut total = Added::default();
+        for w in &self.workers {
+            total.regrets += w.added.regrets;
+            total.strategies += w.added.strategies;
+        }
+        total
+    }
+
+    /// Has the system give the dense layout's arrays their memory now, on `threads` threads,
+    /// their numbers unchanged. Call it before the first round, or right after a resume: arrays
+    /// that are read first don't get huge pages on Linux before 6.13 ([`crate::huge_pages`]). The
+    /// run is the same, and the process then takes the arrays' whole size. Returns the bytes
+    /// asked for.
+    pub fn write_first(&self, threads: usize) -> usize {
+        let places = &self.core.places;
+        assert!(
+            matches!(places, Places::Dense(_)),
+            "the index's arrays grow with the run: nothing to write first"
+        );
+        let regrets = self.core.regret.write_first(places.used_slots(), threads);
+        regrets + self.core.sums.write_first(places.used_sum_slots(), threads)
     }
 
     /// The information sets seen so far, in key order. Slot `i` of
@@ -1141,17 +1240,23 @@ impl<G: Game + Sync> Mccfr<G> {
             let next = AtomicU64::new(self.iteration + 1);
             let halt = AtomicBool::new(false);
             let core = &self.core;
+            let each = match self.cores {
+                0 => 1,
+                cores => self.workers.len().div_ceil(cores),
+            };
             std::thread::scope(|scope| {
-                for (i, w) in self.workers.iter_mut().enumerate() {
+                for (i, mine) in self.workers.chunks_mut(each).enumerate() {
                     let (next, halt) = (&next, &halt);
                     scope.spawn(move || {
-                        let mut done = 0u64;
+                        let (mut done, turns) = (0u64, mine.len() as u64);
                         while !halt.load(Ordering::Relaxed) {
+                            let w = &mut mine[(done % turns) as usize];
                             let t = next.fetch_add(1, Ordering::Relaxed);
                             if t > end {
                                 break;
                             }
                             core.traverse(w, t);
+                            core.end_round(w, t);
                             done += 1;
                             if let Some(p) = pause {
                                 // Thread 0 keeps the clock for everyone.
@@ -1162,6 +1267,7 @@ impl<G: Game + Sync> Mccfr<G> {
                                 }
                             }
                         }
+                        mine.iter_mut().for_each(|w| core.settle(w));
                     });
                 }
             });
@@ -1182,6 +1288,7 @@ impl<G: Game + Sync> Solver for Mccfr<G> {
     fn iterate(&mut self) {
         self.iteration += 1;
         self.core.traverse(&mut self.workers[0], self.iteration);
+        self.core.settle(&mut self.workers[0]);
         self.core.places.collect();
         self.discount();
     }

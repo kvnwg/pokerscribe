@@ -54,3 +54,30 @@ def adopted(gain: float) -> float:
 print(f"\nToday's tree, {R4_MINUTES:.0f} minutes of training: {sum(other.values()):.0f} minutes in all, ${price(sum(other.values())):.2f}")
 print("Gain over R4 among strong files, by the range above: " + ", ".join(f"{bt.past(f):+.2f} (chance to show it twice {adopted(bt.past(f)):.2f})" for f in (low, high)))
 print("By the lead carried on from the lab: " + ", ".join(f"{x:+.2f} ({adopted(x):.2f})" for x in CARRIED) + f"; endless training: {bt.whole:+.2f}")
+
+# The second start: $6.15, on a machine that may be slower than planned. Rounds decide the strength, not minutes.
+CAP, MARGIN, PLANNED = 6.15, 30, 155000     # the trainer is stopped MARGIN minutes before the cap, which stay for the last uploads
+AVERAGE = ((30, 0.2), (60, 0.45), (90, 0.57), (120, 0.63), (150, 0.67))     # the review's chance of adoption by minutes at the planned speed. 30: a guess
+
+
+def before_the_uploads(m: float) -> float:
+    return sum(minutes(m).values()) - minutes(m)["last uploads"]
+
+
+def room(m: float) -> float:
+    """Minutes that a run of ``m`` minutes of training may lose, and still end before it is stopped."""
+    return CAP / bt.RATE * 60 - MARGIN - before_the_uploads(m)
+
+
+def chance(m: float) -> float:
+    return next(a + (b - a) * (m - x) / (y - x) for (x, a), (y, b) in zip(AVERAGE, AVERAGE[1:]) if m <= y)
+
+
+print(f"\n${CAP}: the job has {CAP / bt.RATE * 60 - MARGIN:.0f} minutes before it is stopped. Room for lost time: "
+      + ", ".join(f"{m} minutes of training {room(m):.0f}" for m in (107, 120, 130, 137, 145)))
+print("| Rounds a second | Minutes | Rounds | Price | Training a situation, against R4's | As many minutes at the planned speed | Among strong files, against R4, by training alone | Chance of adoption |")
+for v in (80000, 100000, 125000, 150000):
+    for m in (120, 130, 145):
+        same = m * v / PLANNED
+        a, b = (same * 60 * bt.V * f / bt.R4 for f in (low, high))
+        print(f"| {v:,} | {m} | {v * m * 60 / 1e6:,.0f}M | ${price(sum(minutes(m).values())):.2f} | {a:.2f} to {b:.2f} | {same:.0f} | {bt.past(a):+.2f} to {bt.past(b):+.2f} | {chance(same):.2f} |")

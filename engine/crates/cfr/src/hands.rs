@@ -31,10 +31,14 @@
 //! group's lock ([`Locks`]), so no update is ever lost. Reads take no lock: a thread may
 //! read a row while another adds to it, and then sees some numbers from before and some from
 //! after that update. The numbers are atomics, so a single number is never torn.
+//!
+//! On many cores the first decisions before the flop are a bottleneck that way. With
+//! [`Sharing::merge_every`] each thread works on copies of its own there ([`crate::copies`]).
 
 use std::any::Any;
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use crate::copies::{Copies, Own, Shared};
 use crate::dense::DenseLayout;
 use crate::game::Game;
 use crate::mccfr::{Core, Places, Worker};
@@ -160,10 +164,28 @@ pub fn fits<G: HandGame>(game: &G, layout: &DenseLayout) -> Result<(), String> {
     Ok(())
 }
 
+/// How the threads of an every-hand run share the rows that all of them want. One thread alone
+/// shares nothing, and its run is the same with any of these.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub struct Sharing {
+    /// A thread that finds a row taken looks again less and less often. Off, it looks all the
+    /// time: when the row is let go, every waiting thread reaches for it at once, and the more
+    /// they are the longer that takes. With this there are also more locks, so that threads
+    /// at different rows seldom meet at one.
+    pub patient: bool,
+    /// Each thread works on its own copies of the decision points it passes most, and merges
+    /// them into the shared rows every this many of its rounds ([`crate::copies`]). 0: no copies.
+    pub merge_every: u32,
+}
+
 /// Locks for the groups of a layout, a few thousand of them shared by all groups: two
 /// threads wait for each other when they update the same group (or, rarely, two groups with
 /// the same lock).
-pub(crate) struct Locks(Box<[Lock]>);
+pub(crate) struct Locks {
+    locks: Box<[Lock]>,
+    /// [`Sharing::patient`].
+    patient: bool,
+}
 
 /// On two cache lines of its own, so that threads taking neighbouring locks don't slow each
 /// other down.
@@ -172,31 +194,40 @@ struct Lock(AtomicBool);
 
 pub(crate) struct Held<'a>(&'a AtomicBool);
 
-const LOCK_BITS: u32 = 12;
+const LOCKS: usize = 1 << 12;
+const PATIENT_LOCKS: usize = 1 << 15;
+/// A patient thread's longest pause between two looks at a lock, a few microseconds.
+const LONGEST_PAUSE: u32 = 128;
 
 impl Locks {
-    pub fn new() -> Locks {
-        Locks(
-            (0..1usize << LOCK_BITS)
-                .map(|_| Lock(AtomicBool::new(false)))
-                .collect(),
-        )
+    pub fn new(patient: bool) -> Locks {
+        let n = if patient { PATIENT_LOCKS } else { LOCKS };
+        Locks {
+            locks: (0..n).map(|_| Lock(AtomicBool::new(false))).collect(),
+            patient,
+        }
     }
 
     /// Waits for `group`'s lock and holds it until the result is dropped. `waited` counts
     /// the times it was taken.
     #[inline]
     pub fn hold(&self, group: u32, waited: &mut u64) -> Held<'_> {
-        let i = group.wrapping_mul(0x9E37_79B9) >> (32 - LOCK_BITS);
-        let lock = &self.0[i as usize].0;
+        let bits = self.locks.len().trailing_zeros();
+        let i = group.wrapping_mul(0x9E37_79B9) >> (32 - bits);
+        let lock = &self.locks[i as usize].0;
         if lock.swap(true, Ordering::Acquire) {
             *waited += 1;
-            Self::wait(lock);
+            if self.patient {
+                Self::wait_patiently(lock);
+            } else {
+                Self::wait(lock);
+            }
         }
         Held(lock)
     }
 
     #[cold]
+    #[inline(never)] // so that a profile shows it
     fn wait(lock: &AtomicBool) {
         let mut tries = 0u32;
         loop {
@@ -211,6 +242,24 @@ impl Locks {
             }
             if !lock.swap(true, Ordering::Acquire) {
                 return;
+            }
+        }
+    }
+
+    #[cold]
+    #[inline(never)] // so that a profile shows it
+    fn wait_patiently(lock: &AtomicBool) {
+        let mut pause = 4;
+        loop {
+            (0..pause).for_each(|_| std::hint::spin_loop());
+            if !lock.load(Ordering::Relaxed) && !lock.swap(true, Ordering::Acquire) {
+                return;
+            }
+            if pause < LONGEST_PAUSE {
+                pause *= 2;
+            } else {
+                // The holder may not be running.
+                std::thread::yield_now();
             }
         }
     }
@@ -292,14 +341,51 @@ pub(crate) type Iteration<G> = fn(&Core<G>, &mut Worker);
 pub(crate) struct EveryHand<G: Game> {
     pub iteration: Iteration<G>,
     pub locks: Locks,
+    /// [`Sharing::merge_every`].
+    pub merge_every: u32,
 }
 
 impl<G: HandGame> EveryHand<G> {
     pub fn new() -> Self {
         EveryHand {
             iteration: iteration::<G>,
-            locks: Locks::new(),
+            locks: Locks::new(false),
+            merge_every: 0,
         }
+    }
+}
+
+impl<G: Game> Core<G> {
+    /// The end of a thread's round, the run's round `t`: its copies are merged when it is time.
+    #[inline]
+    pub(crate) fn end_round(&self, w: &mut Worker, t: u64) {
+        if w.copies.is_some() {
+            self.with_copies(w, |copies, shared| copies.end_round(t, shared));
+        }
+    }
+
+    /// Puts what a thread's copies hold into the shared rows. Every thread does it before it
+    /// stops, so that between two stretches of training the shared rows hold everything.
+    pub(crate) fn settle(&self, w: &mut Worker) {
+        if w.copies.is_some() {
+            self.with_copies(w, |copies, shared| copies.settle(shared));
+        }
+    }
+
+    fn with_copies(&self, w: &mut Worker, f: impl FnOnce(&mut Copies, &mut Shared<'_>)) {
+        let (Some(copies), Some(every), Places::Dense(layout)) =
+            (&mut w.copies, &self.every_hand, &self.places)
+        else {
+            unreachable!("only every-hand threads have copies");
+        };
+        let mut shared = Shared {
+            layout,
+            regrets: &self.regret,
+            sums: &self.sums,
+            locks: &every.locks,
+            waits: &mut w.lock_waits,
+        };
+        f(copies, &mut shared);
     }
 }
 
@@ -325,11 +411,13 @@ fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker) {
             unreachable!("every-hand runs have the dense layout");
         };
         let every = core.every_hand.as_ref().expect("an every-hand run");
+        let together = core.cfg.threads > 1;
         let mut t = Traversal {
             game: &core.game,
             core,
             layout,
-            locks: (core.cfg.threads > 1).then_some(&every.locks),
+            locks: together.then_some(&every.locks),
+            copies: w.copies.as_deref_mut(),
             player,
             hands,
             some,
@@ -343,6 +431,7 @@ fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker) {
             rng: &mut w.rng,
             nodes: 0,
             waits: 0,
+            added: core.count_updates.then_some(&mut w.added),
         };
         let (value, rows) = s.rows.split_at_mut(MAX_HANDS / ROW);
         t.enter(
@@ -362,6 +451,8 @@ struct Traversal<'a, G: HandGame> {
     layout: &'a DenseLayout,
     /// `None` on one thread.
     locks: Option<&'a Locks>,
+    /// This thread's own copies of the busiest decision points, if it keeps any.
+    copies: Option<&'a mut Copies>,
     player: usize,
     hands: usize,
     /// Only some of the player's hands are there: rows hold the buckets they fall into.
@@ -377,6 +468,16 @@ struct Traversal<'a, G: HandGame> {
     rng: &'a mut Rng,
     nodes: u64,
     waits: u64,
+    /// What this thread adds, counted only when a test asks for it.
+    added: Option<&'a mut Added>,
+}
+
+/// Everything a thread added to the regrets, in their whole numbers, and the strategies it added to
+/// the strategy sums, each of which sums to 1.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Added {
+    pub regrets: i64,
+    pub strategies: u64,
 }
 
 /// One betting round's part of a traversal, from the decision point where play entered it.
@@ -590,15 +691,36 @@ impl<G: HandGame> Traversal<'_, G> {
             self.others[seat][round] = bucket as u16;
         }
         let actions = p.actions as usize;
-        let place = self.layout.member(p.group, bucket, actions);
         let mut probs = [0f64; MAX_ACTIONS];
         let probs = &mut probs[..actions];
-        self.core.regret.matching(place.offset, probs);
-        if let Some(sum) = place.sum {
-            let _held = self.locks.map(|l| l.hold(p.group, &mut self.waits));
-            self.core.sums.add_plain(sum, probs);
+        let own = self.own_copy(p.group);
+        let sums = if let (Some(copies), Some(own)) = (&self.copies, own) {
+            let at = own.first + bucket * actions;
+            copies.regrets.matching(at, probs);
+            if own.sums {
+                copies.sums.add_plain(at, probs);
+            }
+            own.sums
+        } else {
+            let place = self.layout.member(p.group, bucket, actions);
+            self.core.regret.matching(place.offset, probs);
+            if let Some(sum) = place.sum {
+                let _held = self.locks.map(|l| l.hold(p.group, &mut self.waits));
+                self.core.sums.add_plain(sum, probs);
+            }
+            place.sum.is_some()
+        };
+        if let Some(added) = &mut self.added {
+            added.strategies += sums as u64;
         }
         self.rng.sample(probs)
+    }
+
+    /// Where this thread's own copy of `group` is, if it has one.
+    #[inline]
+    fn own_copy(&mut self, group: u32) -> Option<Own> {
+        let copies = self.copies.as_deref_mut()?;
+        copies.find(group, &self.core.regret)
     }
 
     /// The traversing player's decision: every action for every bucket, then the regrets.
@@ -620,15 +742,20 @@ impl<G: HandGame> Traversal<'_, G> {
         let (strategy, mine) = mine.split_at_mut(actions);
         let (values, next) = mine.split_at_mut(actions);
         let next = &mut next[0];
-        let place = self.layout.member(p.group, 0, actions);
         let sets = self.game.buckets(e.round);
-        let core = self.core;
-        let regret = &core.regret;
+        let own = self.own_copy(p.group);
+        let (regret, first) = match (&self.copies, own) {
+            (Some(copies), Some(own)) => (&copies.regrets, own.first),
+            _ => {
+                let place = self.layout.member(p.group, 0, actions);
+                (&self.core.regret, place.offset)
+            }
+        };
         if self.some {
             let of = &self.rounds[e.round].of[..buckets];
-            regret.matching_some(place.offset, sets, of, strategy, next);
+            regret.matching_some(first, sets, of, strategy, next);
         } else {
-            regret.matching_rows(place.offset, sets, strategy, next);
+            regret.matching_rows(first, sets, strategy, next);
         }
         for a in 0..actions {
             let s = &strategy[a];
@@ -651,12 +778,22 @@ impl<G: HandGame> Traversal<'_, G> {
                 v[b] -= out[b];
             }
         }
-        let _held = self.locks.map(|l| l.hold(p.group, &mut self.waits));
+        if let Some(added) = &mut self.added {
+            added.regrets += self.core.regret.steps(buckets, values);
+        }
+        // A copy found above is still the thread's: copies change between rounds only.
+        let (regret, _held) = match (&self.copies, own) {
+            (Some(copies), Some(_)) => (&copies.regrets, None),
+            _ => {
+                let held = self.locks.map(|l| l.hold(p.group, &mut self.waits));
+                (&self.core.regret, held)
+            }
+        };
         if self.some {
             let of = &self.rounds[e.round].of[..buckets];
-            regret.add_some(place.offset, sets, of, values);
+            regret.add_some(first, sets, of, values);
         } else {
-            regret.add_rows(place.offset, sets, values);
+            regret.add_rows(first, sets, values);
         }
     }
 

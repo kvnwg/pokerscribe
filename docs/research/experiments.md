@@ -12267,6 +12267,8 @@ A kit, no strength result, and nothing launched. `runs/exam/next/PLAN.md` and `L
 - **The chances, by the training's own plan** (`chances.py`): the file adopted 0.93, with the council 0.77, if it is 0.2 behind R4 among strong files, +2.4 at the weak tables. At 0.5 behind: 0.31 and 0.11. The loss among strong files decides.
 - **A small whole run** with lab files, 81 minutes on 4 cores, tuning seeds 1,316,654 to 1,316,657: the job works from start to end, all four bad versions refused, `twin` 0, the known reading the same, the plain tables
   the same to the last digit with the switch on "no". Today's engine plays the frozen council's very hands: 528 sessions at 14 tables, the same as with the build it was frozen in.
+- **Later that day:** the two free tests on the bigger tree hold, so the switch is on "yes". The engine with the play table (#383) and with the trainer's repair for many cores (#386) plays the council's hands to the last digit too, on new lab files (seeds 1,316,654 and
+  1,316,655 again), 528 sessions each.
 
 ## The bigger tree's full-size training stopped itself: 64 cores do a quarter of the planned work (25 Dec 2026, $0.84)
 
@@ -12288,7 +12290,76 @@ A lab test, nothing adopted. `runs/trainer_hands/train_on/README.md`; what it wo
 - **With harder holes** (5.5% of the decisions unanswered) it fails the second rule too: 41%.
 - **Why, measured afterwards, no second try:** fcpa6 wins only 1.22 ± 0.62 more from a training from nothing than from X. From X's real numbers it wins 18.0 ± 1.2 more after 1.5 million rounds and 9.6 ± 1.2 after 4.5 million, from the file alone 4.4 and 2.6 ± 1.1 (one training).
   So it is the price of going on from an old file, not of the missing numbers. Three times the rounds lower it clearly from the real numbers (-8.45 ± 0.97), not clearly from the file (-1.77 ± 0.99). The pilot had chosen its settings by strength alone.
-- **For the outside bot's file:** possible at about $9 for a billion rounds (estimated), but nothing to buy before a way holds against the attacker too.
+- **For the outside bot's file:** possible at about $7 for a billion rounds (estimated, at the repaired trainer's speed), but nothing to buy before a way holds against the attacker too.
+
+## The trainer on 64 cores: the full-size run stopped itself, a new way to share the busiest rows, a speed test ready (25 Dec 2026, $0; the stopped run $0.84)
+
+**`runs/many_cores/README.md`.** The full-size training of the bigger tree ran at 37,329 rounds a second on 64 cores, not the 155,000 planned, and stopped itself after 12 minutes by its own rule (40,000 at least). No file came of it.
+
+- **Probable cause, not proven:** all threads queue for the same few rows, the first decisions before the flop: 4.2 waits a round. The memory also got almost no huge pages (1 GB of 22), which on that system comes from reading it before writing it.
+- **Built, off unless asked for:** each thread works on its own copies of the busiest rows and merges them every 64 rounds; locks that hold up under many waiting threads; memory written before the first round.
+- **Checked:** no update is lost, compared as whole numbers at every stop, save, resume and SIGTERM, and the tests fail when the merge is broken on purpose. One thread's run is the same bit for bit as before.
+- **On 4 cores:** waits 0.30 to 0.02 a round, speed 4% lower (9% lower on 2 threads, the same on 1). There is no queue to cure there, so this says nothing about 64.
+- **Next, ready and not launched:** `runs/many_cores/PLAN.md`, one 64-core machine for about 26 minutes, about $0.65, cap $1.50. Its rules are fixed: 150,000 rounds a second or more, and the training goes as planned.
+- **The second start of the training is built too, and waits:** new sharing, one speed stop of 78,000, a name of its own, cap $6.15, dry run passed. The test's threads, rounds between two merges, memory and speed go in with one step, and nothing launches before. If the machine makes only 80,000 to 125,000 rounds a second, the file is worth what 62 to 97 of the 120 planned minutes were (`runs/trainer_hands/full_size/PLAN.md`).
+- **What old numbers cost:** the threads play from copies that lack the others' last rounds. The loss hangs on how many times the busiest rows can change in a run. On a toy game it is about 40 / the changes. In poker, 64 threads that take turns on 4 cores for 5 million rounds lose 1.44 bb/100 to today's way with 76 changes, 0.57 with 305 and 0.18 with 1,221 (each ± 0.17, two trainings a lag, half of them by the manager on another machine). The full-size run has 272,000: at most about 0.02 (estimated).
+- **On 4 threads with 1,221 changes** the new way is 0.19 ± 0.06 behind today's in four matches of the two against each other, so by the rule written before the runs it costs strength in a run that short (0.18 ± 0.18 over a stranger). With 19,531 changes 0.10 ± 0.06 is left: by the rule fixed beforehand (0.12) the loss fades, but narrowly, and it could still be a loss of about 0.1 that stays (`runs/many_cores/strength.sh`).
+- **How often to merge** (every 64, 16 or 8 rounds) is chosen by the speed test: the fewest rounds within 3% of the best speed. Seeds 1,317,801 to 1,317,840.
+
+## The trainer on 64 real cores: six times faster than before, and no update missing (25 Dec 2026, two runs, $0.54)
+
+**`runs/many_cores/RESULTS.md`.** The speed test of the entry before. Its rules were fixed beforehand. **The answer: train as planned.**
+
+- **The new way does 224,000 to 266,000 rounds a second on 64 cores**, where 150,000 were needed and 155,000 planned. Today's way does 34,000 to 51,000, and is nearly three times as fast on 32 threads as on 64.
+- **The jam was the cause:** 88% of the time of today's way goes into waiting for locks. In the new way it is 5%.
+- **The training would get** 62 threads that merge every 64 rounds, with the memory written first: 1.6 billion rounds in two hours, not 1.1.
+- **The first run still said "don't train", by the rule that one missing update is enough:** 0.04% of the regret units weren't in the rows. Not one of 2.2 billion strategies was missing.
+- **The count was at fault.** A stored regret ends at -2^31 units, and at 100 units a big blind five million rounds get there. One single thread, which nobody can clash with, "loses" regrets in the same way when the end is near, and nothing at 1 unit a big blind (`runs/many_cores/count/`, $0).
+- **The second run, at 1 unit a big blind and with nothing else changed:** 0 of 2,064,394,395,876 regret units missing, 0 of 2,184,954,749 strategies, and every speed of the new way within 3% of the first run. The rule was the same.
+
+## Does training past 3 rounds a situation still pay? Yes, in the lab (25 Dec 2026, $0)
+
+- **Question:** the next full-size training would see every situation about 3 times. Would more bring anything? One long training with today's trainer at lab size (10 card groups, 1,132 million
+  rounds), read at 1.5, 3, 6 and 15 rounds a situation against two strangers from the new trainer. Four matches a file, 8 million deals each, on the same deals.
+- **Read by the rule written before the training: still pays.** 3 to 15 rounds: **+1.28 ± 0.06 bb/100**, 21.9 errors (the bar: 0.4 and 2.5 errors). Every match alone says the same (+1.14 to +1.42).
+- **A doubling brings less each time:** +1.01, then +0.70, then +0.44 (errors 0.03 to 0.05).
+- **Not in the error: the luck of a training.** Files of one recipe have differed by 0.3 to 0.5. A second training, still running, measures it here. Not shown: that 200 card groups behave the same.
+- Adopts nothing. `runs/trainer_length/README.md`, seeds 1,316,923 to 1,316,930.
+
+## Today's safer council against single real people: 18.9 more than its file (25 Dec 2026, $0)
+
+**`runs/council/folk/README.md`.** A first look, planned before its first figure, that decides nothing. The tuning people of the folk (below), 1,000 tables of 300 hands, seed 1,317,844, a lab file with all 200 card groups.
+
+- **The safer council wins +18.9 ± 1.2 bb/100 on top of its file** (+30.1 ± 2.2 against +11.2 ± 2.2), from people that neither the council nor its models were made with.
+- **B0 still wins more there: +45.7 ± 2.2.** Real people limp a lot, and this file knows limps from the small blind only. To be played next: files that know limps from every seat.
+
+## A new kind of weak player, made of single real people: the folk (25 Dec 2026, $0)
+
+A judge for an agent that adapts to weaker players, written without knowing how that agent works. Crate:
+`engine/crates/folk` (README for the tables, `DECISIONS.md` for what was decided before any figure and what changed).
+
+- **What it is**: five invented people a table. One small network gives fold, call or raise and the size from the spot, the
+  player's own cards, their mood and a style of 32 numbers. Styles were fitted to single real people, then smoothed
+  into two or three bell curves. New people are drawn from those. No row of any real person is kept.
+- **Hands**: the HandHQ part of Zenodo 13997158 (CC BY 4.0), July 2009, six players, $1 to $10 a big blind. No file and
+  no person the exam's ranges used. 1,664 people for tuning, 1,778 others for the sealed range, 866 in no fit.
+- **Bits to foretell a hand of the 866** (117,763 hands, errors by person): this model 1.418 ± 0.024. One style for
+  everybody needs 0.132 ± 0.004 more. The exam's own 12 types need 0.124 ± 0.006 more, and 12 types learned from the same
+  people 0.084 ± 0.003 more.
+- **Spread between people** (what repeats between two halves of a person's hands): 80 to 110% of the real one in fifteen
+  habits. They play 36.7% of hands (real 35.8%), spread 13.7 (real 13.8).
+- **Solid players**: 25.0% of the seats in tuning, 15.2% in the sealed range. Everybody else is weak.
+- **Moods**: people play looser after a big loss (+2.6 ± 0.35 points) and while they are down (+1.3 ± 0.21). That is in.
+  Long rows of folds and big wins change next to nothing.
+- **What simple players win** (seed 1,317,844, 1,000 sessions of 300 hands, bb/100): `tag` +27.2 ± 1.8, `b0` +45.7 ± 2.2,
+  somebody who calls everything -1,109 ± 9, a very small strategy file +7.2 ± 2.2
+  (8 million rounds; at the exam's learned players the same file wins +29.1 ± 1.9). These people limp a lot, and the small file
+  knows little about limped pots.
+- **Speed**: five of them play 300 hands in 20 to 24 ms on one core.
+- **Weak about it**: no stacks in the hands, so everybody plays as if 100 big blinds were normal. Nobody from tables under
+  $1 a big blind. They limp a little too often (23.8%, real 21.2%). Cards were seen only at showdowns, so bluffs are the
+  least sure part.
+- **Seeds**: 1,317,841 to 1,317,860 tuning, 1,317,861 to 1,317,880 sealed. Nobody has played the sealed ones.
 
 ## Research notes (paraphrased, with sources)
 
