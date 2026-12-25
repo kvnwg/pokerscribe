@@ -1,10 +1,26 @@
 # A fifth kind of model, made of single people: what came out
 
-**Still running (25 December 2026).** The plan, its rules and its seeds were written first: `PLAN.md`. $0, offline. Nothing here adopts anything.
+**Read with the usual caution (25 December 2026, 10:20 UTC, once): by the rule written beforehand, single people do not go into the next version.** At the folk's tuning people the average of five wins +2.6 ± 3.2 bb/100 more than the average of our four kinds. That is 0.8 errors, and 2.5 were asked. Even the folk's own network,
+the right maker by construction, brings only +6.3 ± 3.6. The runs at the weak kinds are still playing.
 
-**The first answer (08:45 UTC): alone, single people do not beat the average of our four kinds. Beside them, as a fifth voice, they help.** This is without any caution, at the folk's tuning people, 80 sessions of 300 hands. Whether it holds with the usual caution is the next step.
+The plan, its rules and its seeds were written first: `PLAN.md`. $0, offline. Nothing here adopts anything.
 
-## Chips at the folk's tuning people, without caution
+## With the usual caution and the account
+
+bb/100 more than the plain file, 80 sessions of 300 hands, priced, the error by session. In brackets: how many errors.
+
+| | Price 0.06 | More than the average of four | Price 0.24 | More than the average of four |
+| --- | --- | --- | --- | --- |
+| Today's safer council | +16.7 ± 2.9 | -17.4 ± 4.3 | | |
+| **The average of our four kinds** | **+34.1 ± 5.4** | | +22.0 ± 5.0 | |
+| **The average of five, our own people** | **+36.7 ± 5.3** | **+2.6 ± 3.2 (0.8)** | +20.8 ± 4.7 | -1.2 ± 3.0 (-0.4) |
+| Our own people with a voice of a half | +43.3 ± 4.6 | +9.2 ± 4.2 (2.2) | +26.1 ± 4.5 | +4.1 ± 3.3 (1.3) |
+| *The average of five, lent people (a ceiling)* | +40.4 ± 5.8 | +6.3 ± 3.6 (1.8) | +22.6 ± 4.4 | +0.6 ± 2.4 (0.3) |
+| *Lent people with a voice of a half (a ceiling)* | +41.8 ± 5.1 | +7.8 ± 4.3 (1.8) | +25.5 ± 4.4 | +3.5 ± 3.1 (1.1) |
+
+## Without caution
+
+**The first answer (08:45 UTC): alone, single people do not beat the average of our four kinds. Beside them, as a fifth voice, they help.** The folk's tuning people, 80 sessions of 300 hands.
 
 bb/100 more than the plain file. **Priced** means that both moves, ours and the file's, are played out 60 times against exact copies of the players at the table. The errors are by session.
 
