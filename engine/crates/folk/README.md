@@ -11,7 +11,7 @@ figure, and what changed after it: [DECISIONS.md](DECISIONS.md). Where the hands
 ## Use
 
 ```bash
-cargo run --release -p folk -- play --agent tag,lbr-call --seed 1317841 --sessions 200
+cargo run --release -p folk -- play --agent tag,lbr-call --seed 1317841 --sessions 200   # each but the first beside the first, too
 cargo run --release -p folk -- habits --seed 1317841              # how they play
 python3 -m tools.exam.b0_folk --seed 1317844 --sessions 200       # B0 in the seat (needs engine/crates/py)
 ```
@@ -25,8 +25,7 @@ From Python, `pokerscribe_engine.folk_play(seed, agents, sessions)`.
 | 1,317,861 to 1,317,880 | sealed | Refuse to play without `--open-sealed WHY` (`folk::open_sealed("why")`). Nobody has played them |
 
 - The same seed gives the same people and the same moves on every machine. No sum depends on the system: the crate has its
-  own logarithm and exponential. A test holds one number for the moves, so another machine would show if not. Only this
-  container has run it so far.
+  own logarithm and exponential. A test holds one number for the moves, so another machine would show if not. Two containers have run it, with the same number.
 - A copy of a player taken in the middle of a hand goes on exactly like the original with the same dice.
 - They remember only their own chips and cards. Nobody adapts to anybody.
 - Speed: five of them play 300 hands in 20 to 24 ms on one core (the limit was 500). The files: 1.1 MB for both ranges.

@@ -862,7 +862,7 @@
       "name": "weak-kind-folk",
       "milestone": "later",
       "seeds": [1317841, 1317860],
-      "use": "A kind of weak player made of single real people, written blind, at $0 (engine/crates/folk/DECISIONS.md), tuning people: while building and tests 1,317,841 and 1,317,842; how they play 1,317,843; what simple players win from them 1,317,844; speed 1,317,845; 1,317,846 to 1,317,860 held for whoever uses them. Registered before any of them is used.",
+      "use": "A kind of weak player made of single real people, written blind, at $0 (engine/crates/folk/DECISIONS.md), tuning people: while building and tests 1,317,841 and 1,317,842; how they play 1,317,843; what simple players win from them 1,317,844, and at the same tables a lab file alone and with today's safer council (docs/research/runs/council/folk/README.md); speed 1,317,845; 1,317,846 to 1,317,860 held for whoever uses them. Registered before any of them is used.",
       "registered_in": "engine/crates/folk/DECISIONS.md",
       "date": "2026-12-25"
     },

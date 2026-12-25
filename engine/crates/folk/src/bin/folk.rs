@@ -70,7 +70,14 @@ fn play(args: &Args) -> Result<(), String> {
     for (a, name) in names.iter().enumerate() {
         let (m, e) = mean(&rows.iter().map(|r| r.bb_per_100[a]).collect::<Vec<_>>());
         let illegal: u64 = rows.iter().map(|r| r.illegal[a]).sum();
-        println!("{}", json!({"agent": name, "seed": seed, "sessions": rows.len(), "hands": config.hands, "bb_per_100": m, "error": e, "illegal": illegal, "seconds": seconds}));
+        let mut line = json!({"agent": name, "seed": seed, "sessions": rows.len(), "hands": config.hands, "bb_per_100": m, "error": e, "illegal": illegal, "seconds": seconds});
+        if a > 0 {
+            // Same seat, cards and people, so the difference by session is far surer than the two figures.
+            let (more, its) = mean(&rows.iter().map(|r| r.bb_per_100[a] - r.bb_per_100[0]).collect::<Vec<_>>());
+            line["more_than_the_first"] = json!(more);
+            line["error_of_that"] = json!(its);
+        }
+        println!("{line}");
     }
     Ok(())
 }
