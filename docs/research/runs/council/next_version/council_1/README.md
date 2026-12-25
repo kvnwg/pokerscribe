@@ -14,7 +14,14 @@
 | **V1** | The average of the four kinds, `agree=off`, that never adds a bluff: `bluffs=off` | Its own, from step 1 |
 | **V1b** | The same, but it adds a bluff where **every** kind of model sees the gain, as today's council asks it: `bluffs=agree` | Its own, from step 1 |
 
-**Why V1b.** The manager priced every changed move at 80 sessions of amateurs, on a lab file: V1 gives up the bluffs that today's council makes there, and they are worth about +2.0 ± 0.4. The amateurs are also the kind that could stop V1 in an exam (`../EXAM_KINDS.md`: -2.1 ± 2.1 there).
+**Why V1b.** V1 also gives up the bluffs that today's council makes. The manager made V1b after looking at V1's moves on a lab file, and then played it at 320 fresh sessions there, every changed move priced (bb/100, one standard error):
+
+| | Amateur (160) | Formula (80) | Learned (80) | Mean |
+| --- | --- | --- | --- | --- |
+| V1 - V0 | +0.4 ± 2.9 | +13.6 ± 4.2 | +11.5 ± 2.6 | +8.5 ± 1.9 |
+| **V1b - V1** | **+3.6 ± 1.2** | +2.5 ± 1.8 | +1.6 ± 1.0 | **+2.5 ± 0.8** |
+
+The amateurs are also the kind that could stop V1 in an exam (`../EXAM_KINDS.md`: -2.1 ± 2.1 there). These figures use a price of 0.15 for both. **V1b's own safe price isn't known yet;** step 1 measures it on the real file, and it may be higher, because more bluffs give an attacker more to take. The figures decide nothing: this job's fresh cards do.
 The word is in the engine with a test. On 40 hands of a toy file it makes 65 bluffs, and leaves out 39 that the plain average makes. At every decision without such a bluff it plays exactly as V1.
 
 ## The steps, and my table of minutes
