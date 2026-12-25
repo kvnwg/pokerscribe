@@ -17,7 +17,9 @@ At each decision of the *others*, the move is drawn evenly from all of its moves
 
 **Why the corrected form isn't quite the manager's.** Carrying the draw's weight down alone teaches nothing where it matters: the trainer gives about half of all moves a chance of exactly 0 at any moment (measured), so their weight is 0 and stays 0. So a least weight is added, 0.1.
 In a place that nobody plays to, every update has that same weight, and regret matching doesn't see it. In a place that is played to, the others then seem to tremble with a chance of only 0.1 x e.
-My first try corrected the values but not how likely each hand of the others is behind a trembled move. A test caught it: it went to another game's answer.
+
+**My first fix was wrong, and a test caught it.** It corrected what is won behind a trembled move, but not which hands stand behind it: after a bet, the others' hands were weighed as if some of them had bet at random. So the bot learned to call bluffs that nobody makes, which is another game's answer.
+The test trains the small game Leduc, whose answer is known, with e = 0.2: the first fix ended 0.33 from perfect play with a value of -0.073, where -0.086 is right. The form used now ends at 0.065 with -0.087.
 
 ## The question
 
@@ -28,6 +30,17 @@ At equal rounds and at equal time, does a file trained with it
 - (c) give fcpa6 less?
 
 Beside it: the share of the decisions, at the weak tables and against fcpa6, that fall on situations the training hardly met, before and after. If that share is tiny, the idea has nothing to work on.
+
+## The ceiling: how often it can matter at all (25 December, 08:15 UTC, measured, before the pilot)
+
+The stranger's file (no trembling, 9 million rounds, 20 card groups) at the exam's three weak kinds, 1,000 sessions each. Of the decisions it played, these fell on situations its training had
+
+| | never met | met, but with no average | averaged over fewer than 8 visits |
+| --- | --- | --- | --- |
+| All streets | 0.07% | 0.04% | 0.22% |
+| **After the flop** | **0.22%** | 0.10% | 0.62% |
+
+**That is the most this idea can repair directly:** about 0.11 decisions in 100 hands where it knows nothing at all, and 0.5 with those where it knows little (1.5 decisions a hand; after the flop 0.95% of the decisions). They are often in big pots, so it isn't nothing. A full-size file has been trained far longer for its size, so its share should be smaller.
 
 ## The pilot: the plan, written before any figure
 
