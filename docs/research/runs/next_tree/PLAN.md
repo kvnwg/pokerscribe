@@ -113,7 +113,7 @@ Every figure is an arm minus `mwi` at 40 minutes, on the same cards. **Error of 
 
 ## What each machine does
 
-`run.sh`, one pair a machine, 4 cores, 14 GB of memory, 25 GB of disk, two downloads of 28 GB, about 4 hours (estimated). **For helpers, from a checkout of `claude/next-tree-1`, M = 2, 3 or 4:**
+`run.sh`, one pair a machine, 4 cores, 14 GB of memory, 45 GB of disk, two downloads of 28 GB, about 4 hours (estimated). **For helpers, from a checkout of `claude/next-tree-1`, M = 2, 3 or 4:**
 
 ```
 echo 1 > /proc/sys/vm/overcommit_memory

@@ -1,6 +1,6 @@
 #!/bin/bash
 # One free machine's pair for the next tree's test (PLAN.md here): today's tree, the bigger one and the one between, trained here, then all
-# arms on the same cards. $0, 4 cores, 14 GB of memory, 25 GB of disk, about 4 hours.
+# arms on the same cards. $0, 4 cores, 14 GB of memory, 45 GB of disk, about 4 hours.
 #   echo 1 > /proc/sys/vm/overcommit_memory
 #   M=2 bash docs/research/runs/next_tree/run.sh       from a checkout of claude/next-tree-1; M is 1 to 6
 # Nothing else may run beside it: the trainings go by the clock. The same command goes on after a stop (a training that was cut off starts again).
@@ -60,16 +60,18 @@ step() { # name, command: its output is kept only if it ends well
   local f="$O/$1"; shift; [ -s "$f" ] && return
   "$@" > "$W/one" 2> "$W/one.err" && mv "$W/one" "$f" && log "$(basename "$f") done" || log "$(basename "$f") FAILED: $(tail -c 300 "$W/one.err")"
 }
-play() { # the arms' group, the arms
-  local w who; for w in b third lean; do
+play() { # the arms' group, the arms: all tables in one go, because opening the files takes a minute
+  local w who at j="$W/jobs-$1"; : > "$j"
+  for w in b third lean; do
     case $w in b) who=$B;; *) who=$(ours $w-1 k60s);; esac
-    step "five-$w-$1.jsonl" "$BIN/examples/arms" --arms "$2" --at five --who "$who" --deals $DEALS --seed $((S + 5)) --threads $T
-    step "in-$w-$1.jsonl" "$BIN/examples/arms" --arms "$2" --at in --who "$who" --deals $DEALS --seed $((S + 5)) --threads $T
+    for at in five in; do echo "$O/$at-$w-$1.jsonl --at $at --who $who --deals $DEALS --seed $((S + 5)) --threads $T" >> "$j"; done
   done
-  step "five-odd-$1.jsonl" "$BIN/examples/arms" --arms "$2" --at five --who "odd:$(ours lean-1 k60s)" --deals $ODD --seed $((S + 5)) --threads $T
+  echo "$O/five-odd-$1.jsonl --at five --who odd:$(ours lean-1 k60s) --deals $ODD --seed $((S + 5)) --threads $T" >> "$j"
   # Players the sizes weren't chosen on: open people, from the 1,001st table on, and a fresh tuning seed of the exam's three kinds.
-  step "folk-$1.jsonl" "$BIN/examples/arms" --arms "$2" --at folk --players 1317844 --first 1000 --sessions $SESSIONS --seed $((S + 6)) --threads $T
-  for w in formula amateur learned; do step "$w-$1.jsonl" "$BIN/examples/arms" --arms "$2" --at $w --players 1316659 --sessions $SESSIONS --seed $((S + 6)) --threads $T; done
+  echo "$O/folk-$1.jsonl --at folk --players 1317844 --first 1000 --sessions $SESSIONS --seed $((S + 6)) --threads $T" >> "$j"
+  for w in formula amateur learned; do echo "$O/$w-$1.jsonl --at $w --players 1316659 --sessions $SESSIONS --seed $((S + 6)) --threads $T" >> "$j"; done
+  "$BIN/examples/arms" --arms "$2" --jobs "$j" 2> "$W/arms-$1.err" | while read -r w; do log "${w##*/}"; done
+  [ "${PIPESTATUS[0]}" = 0 ] || log "arms $1 FAILED: $(tail -c 300 "$W/arms-$1.err")"
   save "played, $1"
 }
 attack() { # arm, its name
