@@ -2,7 +2,7 @@
 what stands in for what) with this kit's job, config and settings, and a small file trained without trembling in big-tree's place::
 
     python3 docs/research/runs/trainer_hands/tremble_full/dry_run/rehearse.py --root DIR --tables K20 [--menu six-mwi] [--hand plain:0.01]
-        [--at 400000,800000,1408000] [--room 1000]
+        [--at 40000,80000,141000] [--room 1000]
 
 1. Machine 1 reads the speed, trains past its first file, plays its matches and is stopped as Google stops a Spot machine.
 2. Machine 2 starts with an empty disk, takes everything back from the bucket, trains on and runs to the end.
@@ -43,7 +43,7 @@ def option(name: str, default: str) -> str:
     return value
 
 
-AT, ROOM = [int(x) for x in option("--at", "400000,800000,1408000").split(",")], float(option("--room", "1000"))
+AT, ROOM = [int(x) for x in option("--at", "40000,80000,141000").split(",")], float(option("--room", "1000"))
 FORM, CHANCE = option("--hand", "plain:0.01").split(":")
 
 

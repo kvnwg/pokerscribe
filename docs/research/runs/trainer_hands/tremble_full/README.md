@@ -1,0 +1,137 @@
+# big-tree once more, with a trembling hand: the kit (for the manager; nothing is launched)
+
+**Like you're five.** Our best bot, `big-tree`, learned by playing against copies of itself. They never do anything silly, so it never learned what to do when somebody does. In this training the others at the table make a random move now and then: once in 100 or 200 decisions. Everything else is the same as in `big-tree`'s own training. Then we let both bots play and see which one is better.
+
+**What is asked for:** one training of about two hours on a rented machine, **about $4.20 to $5.00, never more than $6.00**. Then an exam, as for every new bot. **It is only bought if the free check says yes** (`../tremble/README.md`, "The reading"). If that says no, nothing is launched and it cost nothing.
+
+| Part | Where it stands |
+| --- | --- |
+| The trainer can do it at full size | **Ready** (part 1) |
+| The job, its config, its stops and its tests | **Ready** (part 2, `tools/trembling/`) |
+| The dry run from start to end | @@DRY@@ |
+| The launch steps | **Ready**: `LAUNCH.md`. Step 0 fills in the form and the chance, nothing else is open |
+| The free check's answer | **Open.** Another session reads it |
+| This branch on main | **Open.** The trainer's option isn't in the engine on main |
+
+## 1. Does the trainer do it at full size?
+
+**Yes, as far as 4 cores can show.** `"tremble": {"chance": 0.01}` in the training's settings is the plain form; `"corrected": 0.1` beside it is the corrected one.
+
+| Question | Answer |
+| --- | --- |
+| Is a run without it bit for bit today's, also with the threads' own copies? | **Yes.** @@BITS@@ A test holds that against main's engine from before the option: 8 threads with copies that take turns, so the run repeats exactly |
+| Does an update get lost? | **No.** 64 threads, each with its own copies, for merging every 1, 7 and 64 rounds and without copies, for no hand, the plain and the corrected one: every whole number that any thread added is in the shared rows afterwards |
+| Every hand, 128 hands a deal, lean storage | Yes: tested together, and the dry run uses them all |
+| A stop and a restart | Yes. The checkpoint doesn't know the hand, so the trainer sets it again at every start. Its first line and every session in `log.jsonl` say what it trembles with. **A run keeps its hand:** going on with another one, or with none, is refused |
+| An old program that doesn't know the word | Would train without it and say nothing. So the job reads the trainer's first line and stops if the hand isn't in it, before any training |
+| Does a trembled branch touch rows that aren't among the copies? | **Yes, and that is safe.** A thread copies only the rows that it passes in at least one of 8 rounds. All others are read and added to in the shared memory, the adding under the row's lock, as in every run. @@PASSES@@ |
+| What does it cost in speed? | @@SPEED@@ |
+
+**What only the big machine can show:** the real speed with 62 threads. More moves outside the copies mean more reading from slow memory, and 4 threads don't compete for that as 62 do. The lock queue of the first start can't come back this way: it was in the rows that everybody passes, and those are still copied. The job reads the speed in the first 12 minutes and
+stops under 140,000 rounds a second. Memory, the 99 GB checkpoint and the files are `big-tree`'s to the byte, and that run has shown them.
+
+## 2. The run: `hands-file-3`
+
+**The config is `big-tree`'s, line for line**, but for the trembling hand and the seed (1,318,276). A test compares the two (`tools/trembling/tests/`), and `tremble-full.json` is the committed plan.
+
+**The same rounds, not the same time.** The files come after 408.75, 817.75 and 1,438.5 million rounds, exactly where `big-tree` wrote its first, second and last one. Three reasons:
+
+- Then the exam compares two files that differ in one thing (and in the luck of a seed).
+- The discounts of the first 450 million rounds are counted in rounds. With the same time instead, they would be another share of the training.
+- If the hand makes a round slower, that is a price in dollars and is reported as one. It is small (part 1).
+
+**If the time runs out first,** the last file is written where the training stands. All training ends 175 minutes after the machine's start. At 6% slower than `big-tree` every round still fits. At 10% slower the file has 97% of them, which costs about 0.01 bb/100 (estimated from `big-tree`'s own files). `result` says it.
+
+| After | It stops if | Costs about |
+| --- | --- | --- |
+| 12 minutes of training | Under 140,000 rounds a second (`big-tree`: 227,144 there, 198,613 with everything). Then only three quarters of the rounds would fit | $1.40 |
+| The first file | The same, **or** in one of the two seatings against the finished `big-tree` it is clearly more than 1.5 bb/100 worse | $2.30 |
+| The second file | The same, **or** clearly more than 0.75 worse | $3.50 |
+| Spot stops | Under 10 minutes of training are left before the next file | The files so far stay |
+
+"Clearly" is 2.5 errors, and an error is about 0.2 here. The first file has had only 28% of `big-tree`'s training, so it may be behind a little.
+
+**Each seating is read by itself:** the new file alone among five `big-tree`, and one `big-tree` alone among five of it. Their average is the pilot's trap: a file that had learned another game lost 19 bb/100 alone and still looked 46 ahead on average. A test plays exactly that case.
+
+**Beside each file:** 2 million deals in each seating against the finished `big-tree`, and the same against R4, on the same cards for all three files. `big-tree`'s own files at the same stages don't fit on the disk (500 GB is all that Google allows us). But `big-tree` played R4 after each of them, so the two curves can be laid side by side:
+
+| Rounds, millions | `big-tree` beside R4 | It alone among five R4 | R4 alone among five of it |
+| --- | --- | --- | --- |
+| 408.75 | +0.40 ± 0.14 | +0.43 ± 0.20 | -0.38 ± 0.20 |
+| 817.75 | +0.76 ± 0.14 | +0.82 ± 0.20 | -0.70 ± 0.20 |
+| 1,438.5 | +0.64 ± 0.14 | +0.56 ± 0.20 | -0.71 ± 0.20 |
+
+**Nothing beside it is proof of strength.** All three files sort cards the same way, and nobody weak plays there. At the end `result` names the file for the exam. It says `NO EXAM before the manager has seen this` if one seating reads more than 0.75 worse.
+
+| Time and price | Minutes |
+| --- | --- |
+| Building, two files to fetch | 19 |
+| Training, 1,438.5 million rounds | 118 to 125 |
+| Four starts of the trainer, three files | 18 |
+| Matches after each file | 16 |
+| The last uploads | 20 |
+| **Together** | **about 190 at the most: $5.00.** `big-tree`'s run took 162 and $4.20 |
+
+The cap of $6.00 stops the training 30 minutes before it is reached. **Launched at 14:30 UTC, it is over between 17:15 and 17:45**, if Google doesn't take the machine away.
+
+## 3. What in the free check stops the launch
+
+The reading's own rule was written before its first figure (`../tremble/README.md`). **If one line of it fails, there is no launch:**
+
+| Figure, four pairs together | No launch if | Why |
+| --- | --- | --- |
+| The three weak kinds | Under +0.7, or not above 0 by 2.5 errors, or behind in one of the four pairs, or one kind behind by 2 | Then the exam would most likely not see the gain |
+| The file alone among five strangers | -0.4 is inside its error, or it is worse | The exam allows -0.75, and a big training needs room for its luck |
+| **One stranger alone among five of it** | He wins +0.4 more, error included | The same. This is the seating that shows a file others can live on |
+| fcpa6 | +5 more, error included | Half of the exam's limit |
+
+**Two more lines from this page, which the reading doesn't have:**
+
+- **Ask first if the council takes the gain away.** Our best bot is `big-tree` *with* the safer council, and the council also earns its keep from people who err. The reading reports how much of the gain is left with the council on both files. If that is no longer clearly above 0, a new file would make our bot no better, whatever it does alone.
+- **The hand must be one that the reading has read.** The kit refuses a chance over 0.02: with 0.05 the plain form falls off a cliff.
+
+## 4. The trade-offs, and what they may cost
+
+| Choice | Possible cost, bb/100 | What would show it |
+| --- | --- | --- |
+| **The plain form learns another game**, one whose players err | Alone among strangers -1.34 ± 0.04 at 0.02 (measured, pilot, one training). Smaller hands: being read. **It doesn't fade with more training**, as a lack of practice would | The reading. Then both seatings on this machine, and the exam's strangers |
+| **Somebody who doesn't err may take more from it** | **Unknown, so over the line of 2.** fcpa6 won +8.19 ± 1.34 more at 0.02 (measured, pilot) | The next table |
+| The corrected form | About 0.1 alone among strangers, fcpa6 +3.79 ± 1.20 (measured, pilot). Its gain is about 1 at the weak tables, and a full-size file has fewer unknown situations, so it is probably less there | The same |
+| One training, one seed | The luck of a training: in the lab about 0.05 among strangers, 0.3 at the weak kinds, 1.3 for fcpa6. At full size nobody knows | Nothing here. The exam says whether this file is better, not whether trembling is the reason |
+| The time limit | About 0.01 if it is 10% slower (estimated) | The rounds in the file's name |
+| 200 groups, one tree, lagging copies | As in `big-tree`. Both files have them, so the comparison doesn't see them | `../full_size/PLAN.md` |
+
+**Which reading shows whether somebody who doesn't err can exploit it?** From the cheapest to the hardest:
+
+| Reading | When | What it can see |
+| --- | --- | --- |
+| **One `big-tree` among five of the new file** | On this machine, after each file, no extra price | A strong player who doesn't know the file and doesn't adapt. If the new file gives money away by limping too much, this is where it shows first. ± 0.20 |
+| **fcpa6 and wide-T** | In the exam, against R+: at most 10 and 20 more, error included | An attacker who knows the file but has few bet sizes and looks one street ahead |
+| **BR6 in the file's own tree, beside `big-tree`'s** | In the exam, about $1.25 more | **The real answer.** It trains for one purpose: to beat exactly this file. Two files of the same tree can be compared directly, and `big-tree`'s own figure is read in today's rented job |
+
+**My proposal for the exam's page: no adoption before BR6 has been read in this tree for both files, and it wins at most 5 more from the new one.** Five is the bar that is in force between a new file and R+. If the new file passes everything else and fails there, it can still sit in the council's folder as a model of what wins against weak players. That is the manager's and the owner's decision.
+
+## 5. The four safeguards
+
+1. **Trade-offs:** part 4. One is over the line of 2, because nobody knows it. So the owner has to hear it before the launch: *"This bot learned among players who err. Somebody who doesn't might take more from it than from the one we have. We will only know after the exam's last attacker."*
+2. **The free check:** the reading, four pairs of trainings at $0, against strangers, the three weak kinds and two attackers, one of them with raises that aren't on the menu. The share of decisions off the known situations is in the pilot.
+3. **Coverage:** this job meets only `big-tree` and R4, both with the same card groups. Strangers, weak players, bets off the menu and attackers are in the reading and in the exam, not here. No strong player anywhere here limps, and no real people play.
+4. **The independent review:** @@REVIEW@@
+
+## The exam afterwards
+
+A job of its own, with its own yes and cap, in a folder of its own like `../../exam/next/`. The judging seeds are the manager's to give; none is used here. The new file is compared with `BEST`, which is `big-tree`, in the seat of one file. The third exam cost $2.09 without BR6 in the new tree; with it about $3.30. **To be done by 20:20 UTC, it has to start by about 18:30.**
+
+**A trap:** the new file *with the council* would pass against the plain `big-tree` whatever the training did, because the council alone brings +12.8 at the weak tables. So read the plain file against the plain file first.
+
+## Files
+
+| | |
+| --- | --- |
+| `tools/trembling/job.py`, `make_config.py`, `tests/` | The job (`tools/going_on`'s, starting from nothing), the config, 41 tests on a stand-in program |
+| `hand.json`, `tremble-full.json` | The form and the chance (empty until step 0), and the plan |
+| `prepare.py`, `cloud-hands-file-3.env.example`, `LAUNCH.md` | The launch steps |
+| `dry_run/` | The dry run and its report |
+| `programs/` | The speed test's plans, and the patch that counts the passes (for the lab only) |
+
+Seeds 1,318,276 to 1,318,295 (`docs/research/seeds.json`, "hands-file-3"): the training 1,318,276, its matches 1,318,277 to 1,318,280, the dry run and the speed tests from 1,318,285. No judging or held-out seed is used.

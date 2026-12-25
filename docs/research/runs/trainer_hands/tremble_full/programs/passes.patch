@@ -1,0 +1,94 @@
+diff -ru /home/user/pokerscribe/engine/crates/blueprint/src/speeds.rs crates/blueprint/src/speeds.rs
+--- /home/user/pokerscribe/engine/crates/blueprint/src/speeds.rs	2026-12-25 10:30:29.901912797 +0000
++++ crates/blueprint/src/speeds.rs	2026-12-25 10:45:28.367699346 +0000
+@@ -224,6 +224,7 @@
+ fn run_leg(solver: &mut TableSolver, start: &Start, leg: &Leg) -> Result<Value, String> {
+     let counters = |s: &TableSolver| (s.iterations(), s.nodes_touched(), s.lock_waits());
+     let (from, used) = (counters(solver), Usage::now());
++    *cfr::copies::PASSES.lock().unwrap() = (0, None);
+     let mut speeds = Vec::new();
+     let mut seconds = 0.0;
+     for &piece in &leg.pieces {
+@@ -260,6 +261,14 @@
+         "resident_bytes": resident_bytes(),
+         "anon_huge_bytes": anon_huge_bytes(),
+     });
++    let (copied, others) = std::mem::take(&mut *cfr::copies::PASSES.lock().unwrap());
++    let others = others.unwrap_or_default();
++    let (sum, most) = (others.values().sum::<u64>(), others.values().max().copied());
++    // The chance that another given thread is at the same uncopied point, if passes take equal time.
++    let all = (copied + sum) as f64;
++    let same = others.values().map(|&n| (n as f64 / all).powi(2)).sum::<f64>();
++    line["passes"] = json!({"a_round": all / rounds, "outside_the_copies": sum as f64 / all,
++        "busiest_outside_a_round": most.unwrap_or(0) as f64 / rounds, "points_outside": others.len(), "same_point": same});
+     if let Some(tremble) = leg.tremble {
+         line["tremble"] = json!(tremble);
+     }
+diff -ru /home/user/pokerscribe/engine/crates/cfr/src/copies.rs crates/cfr/src/copies.rs
+--- /home/user/pokerscribe/engine/crates/cfr/src/copies.rs	2026-12-25 03:21:38.449293556 +0000
++++ crates/cfr/src/copies.rs	2026-12-25 10:45:28.367190379 +0000
+@@ -36,6 +36,10 @@
+ /// While training is young, at most this part of its rounds waits to be merged.
+ const YOUNG: u64 = 16;
+ 
++/// Lab only: how many passes found a copy, and the others by their point, of all threads since last taken.
++pub static PASSES: std::sync::Mutex<(u64, Option<HashMap<u32, u64>>)> =
++    std::sync::Mutex::new((0, None));
++
+ #[derive(Clone, Copy, PartialEq)]
+ enum State {
+     /// To be read before it is used.
+@@ -82,6 +86,7 @@
+     pub sums: Sums,
+     /// Copies merged so far.
+     pub merges: u64,
++    lab: (u64, HashMap<u32, u64>),
+ }
+ 
+ const FREE: u32 = u32::MAX;
+@@ -106,6 +111,7 @@
+             seen: Regrets::new(storage, None),
+             sums: Sums::new(),
+             merges: 0,
++            lab: (0, HashMap::new()),
+         }
+     }
+ 
+@@ -130,9 +136,11 @@
+         loop {
+             let (g, k) = self.table[i];
+             if g == FREE {
++                *self.lab.1.entry(group).or_default() += 1;
+                 return None;
+             }
+             if g == group {
++                self.lab.0 += 1;
+                 let c = &mut self.copies[k as usize];
+                 if c.state == State::Old {
+                     shared.copy_to(c.regrets, &self.regrets, &self.seen, c.own, c.slots);
+@@ -171,6 +179,13 @@
+     /// may be changed by others than this trainer's threads.
+     pub fn settle(&mut self, shared: &mut Shared<'_>) {
+         self.merge(shared);
++        let mut all = PASSES.lock().unwrap();
++        all.0 += std::mem::take(&mut self.lab.0);
++        let there = all.1.get_or_insert_default();
++        for (group, n) in self.lab.1.drain() {
++            *there.entry(group).or_default() += n;
++        }
++        drop(all);
+         for c in &mut self.copies {
+             c.state = State::Old;
+         }
+diff -ru /home/user/pokerscribe/engine/crates/cfr/src/lib.rs crates/cfr/src/lib.rs
+--- /home/user/pokerscribe/engine/crates/cfr/src/lib.rs	2026-12-25 10:27:15.013916490 +0000
++++ crates/cfr/src/lib.rs	2026-12-25 10:45:28.367575663 +0000
+@@ -27,7 +27,7 @@
+ pub mod batched;
+ pub mod cfr;
+ pub mod checkpoint;
+-mod copies;
++pub mod copies;
+ pub mod dense;
+ pub mod eval;
+ pub mod game;
