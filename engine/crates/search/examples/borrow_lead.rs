@@ -63,7 +63,8 @@ fn main() -> Result<(), String> {
             let (mut sums, mut illegal) = (Vec::new(), 0);
             let (mut from, end) = (first, first + deals);
             while from < end {
-                let n = (end - from).min(50 * block);
+                // Enough at a time to keep every thread busy. It changes no figure.
+                let n = (end - from).min(block * 50.max(12 * threads as u64));
                 let mut config = MatchConfig::new(&[0, 1, 1, 1, 1, 1], n, seed).with_first_deal(from);
                 (config.shared_randomness, config.threads) = (true, threads);
                 let agents = if alone.is_some() { [five.clone(), seat.clone()] } else { [seat.clone(), five.clone()] };
