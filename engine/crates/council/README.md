@@ -110,7 +110,7 @@ Off unless a name asks for them, and only with `salt=N` (a fixed council). Witho
 | `calls=off` | Never calls where the file folds. A raise there is `bluffs=off`'s matter |
 | `weak=X` (0.6) | For `bluffs=`: a hand is weak if it beats less than this share of all hands |
 | `debts=on` | The account of `pays=` may go below 0. Usually it stops there, so bad luck in the bookings is forgotten and good luck counts (`docs/research/runs/council/planner/ACCOUNT.md`) |
-| `shy=C:C:C:C:C:C` | The models fold to big bets more often than they say, by six sizes of bet. `shy=G..._T..._D..._R...`: six numbers for each kind (`docs/research/runs/council/big_bets/README.md`) |
+| `shy=C:C:C:C:C:C` | The models fold to big bets more often than they say, by six sizes of bet. `shy=G..._T..._D..._R...`: six numbers for each kind (`docs/research/runs/council/big_bets/README.md`). Right about people, stopped in chips |
 
 `kinds=GTDRP` adds single real people as a fifth kind of model (`docs/research/runs/council/people/README.md`). It isn't a word of this table: a name could always choose its kinds.
 

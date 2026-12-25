@@ -125,3 +125,17 @@ These two of the exam's kinds are fixed now because step 3 has them at the two e
 
 **Somebody who fakes weakness on purpose** gets fewer and smaller huge bets from us, so this can only take away from what such a person wins with traps. It isn't measured here.
 
+## After the reading of step 4: what is still played, and why it decides nothing (16:35 UTC)
+
+The run in chips was read at 16:28 UTC by the rule above: **stop, behind by 2.7 errors at formula.** Only then did I see two messages of the manager (15:28 and 15:31 UTC). They asked for more before the first figure: `learned` as a fourth table, every table also with all four kinds of model sitting, as in the exam, and the safe price. That came too late to be part of the rule. **It wouldn't have changed the answer:** the rule asked for there says "behind nowhere by 2.5 errors" too, with the same main figure.
+
+Played now, once, **beside it and without any power to lift the stop**: the same two councils, 120 sessions of 300 hands each.
+
+| Table | Kinds sitting | Players | Cards |
+| --- | --- | --- | --- |
+| Learned | GR | 1,316,676 | 1,318,541 |
+| Learned | GTDR | 1,316,676 | 1,318,541 |
+| Formula | GTDR | 1,316,676 | 1,318,538, as before |
+| Amateur | GTDR | 1,316,676 | 1,318,539, as before |
+
+The folk's table had all four kinds from the start. The page gives each difference with its error, and the plain mean of the four tables in the exam's seating. **If that mean looks good, it is a hint for a new question with fresh cards, and no more.** The safe price isn't measured, because there is no version to give a price to.
