@@ -12,7 +12,7 @@ for at in ${STRONG:-other ours}; do f=$OUT/fresh/$at.jsonl; [ -s "$f" ] && conti
   "$LEAD" --ours "$OURS" --tables "$TABLES" --other "$B" ${ALSO:+--also "$ALSO"} --versions "none;all;$P" --at $at --deals "$DEALS" --seed "$FRESH" --threads "$T" > "$f.part"; mv "$f.part" "$f"; note "fresh deals, table $at"
 done
 for at in formula amateur learned folk; do f=$OUT/weak/$at.jsonl; [ -s "$f" ] && continue
-  p=1316698 s=$CARDS n=$SESSIONS; [ $at = folk ] && p=1317851 s=$((CARDS + 1)) n=$FOLK_SESSIONS
+  p=1316700 s=$CARDS n=$SESSIONS; [ $at = folk ] && p=1317851 s=$((CARDS + 1)) n=$FOLK_SESSIONS
   "$BORROW_WEAK" --ours "$OURS" --tables "$TABLES" --other "$B" --versions "$W" --at $at --players $p --seed $s --sessions "$n" --threads "$T" > "$f.part"; mv "$f.part" "$f"; note "weak table $at"
 done
 N="borrow:blueprint:$OURS?tables=$TABLES&read=never-all-in+near-all-in&map=1|$B&when="; i=0

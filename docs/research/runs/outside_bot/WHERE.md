@@ -81,7 +81,7 @@ players and an attacker. The splits among strong files are still read first.
   but not all. (4) is the second one with our own play wherever somebody else limped. Versions that split by foreign sizes or change B's sizes can't be picked: they weren't played at both tables.
 - **Fresh deals for those:** the best of many looks better than it is. So they play 2,000,000 other deals among strong files (seed 1,318,171), and that figure counts.
 - **Weak tables,** on the same cards for all: ours, B, the picked ones, and B at each street alone, after the flop, and everywhere but where somebody limped. So it shows **in which parts ours is ahead of B there**.
-  - The exam's three weak kinds: 4,000 tables of 300 hands each, cards 1,318,173, players from the tuning seed 1,316,698.
+  - The exam's three weak kinds: 4,000 tables of 300 hands each, cards 1,318,173, players from the tuning seed 1,316,700. (Changed from 1,316,698 at 10:08 UTC, before the first weak table: that one is kept for the next council. The practice runs of these programs had played its first 20 tables of each kind, with weak old files; nobody looked at them for a choice.)
   - The folk's open people: 1,000 tables, cards 1,318,174, players 1,317,851. The sealed ones stay shut.
 - **The attacker fcpa6:** 60,000 deals (seed 1,318,175) against ours, B and each picked one. A picked version from which it wins more than from ours and also more than from B, each by over 2.5 errors on the same deals, **is out**. The reason to
   look: at the border between two files the hands that one file thinks it holds aren't the hands that the other one played.
