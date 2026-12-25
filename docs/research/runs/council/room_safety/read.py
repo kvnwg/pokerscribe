@@ -184,7 +184,7 @@ def paper(folder):
                 rows.append((worth, wrong, f"{who}, {hands} hands: gives {mean(gave):.1f}, strikes {first:.0f} hands, {1 + rounds} rounds"))
         for hands, (worth, chips, bought) in (called(folder, f"calls-{key}", loss, price).items() if key not in ("average", "todaysafe", "todayseven") else ()): rows.append((*worth, f"calls {hands} hands: loses {-chips[0]:.0f}, strikes {bought:.0f} hands"))
         worth, wrong, how = max(rows); top = max(rows, key=lambda x: x[0] + 1.96 * x[1])
-        print(f"{name:42} price {price:.2f}, loses {loss[0]:+.3f} ± {loss[1]:.3f}: best trick {P.show(worth, wrong)} ({how}); highest upper 95% bound {top[0] + 1.96 * top[1]:+.1f} ({top[2]})")
+        print(f"{name:45} price {price:.2f}, loses {loss[0]:+.3f} ± {loss[1]:.3f}: best trick {P.show(worth, wrong)} ({how}); highest upper 95% bound {top[0] + 1.96 * top[1]:+.1f} ({top[2]})")
 
 
 def weak(folder):

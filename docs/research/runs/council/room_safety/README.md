@@ -9,7 +9,7 @@
 
 **Today's council stays within its bar, also against `trap6` and also on the outside bot's file.** The best trick is worth about +2 bb/100 over a session, and +5 is allowed.
 
-**The softer councils are read too (25 December 2026, 07:10 UTC): none of the three is safe at today's price.** Leaving out the extra bluffs takes away almost half of what `trap6` wins, but 0.50 a hand is still more than 0.30. So each version needs a higher price, and the weak tables now show what is left of the win.
+**The softer councils are read too (25 December 2026, 07:10 UTC): none of the three stays under today's price.** Leaving out the extra bluffs takes away almost half of what `trap6` wins, but 0.50 a hand is still more than 0.30 (for this one version by a hair less than two errors). So each version needs a higher price, and the weak tables now show what is left of the win.
 
 | Five open councils lose a hand, 8 sessions | `fcpa6` | `trap6` | Safe price |
 | --- | --- | --- | --- |
@@ -108,7 +108,7 @@ more sessions play and the plain figure decides. Beside it the best trick on pap
 **A price is safe if the upper 95% bound of the best trick is below +5 bb/100 over a session.** The bar before was the plain figure. This one is stricter, because no live faker plays here.
 3. **Weak tables:** all versions on the same cards, 80 sessions of 300 hands at each of four kinds. At the first three without the kind of model that knows the players' maker, as in the room's confirming run. The fourth is the blind kind (`gut`), with all models. Read once, when all have played.
 
-**One more version, fixed on 25 December 2026, 07:20 UTC, before any figure of the weak tables was read: today's council at a price of 0.07.** The 100 sessions on the outside bot's file ask for that price ((0.301 + 2 × 0.020) / 5, rounded up). My 0.09 comes from only 16 sessions. It plays on the same cards as the others, by itself afterwards (`soft.sh seven`), and is read together with them.
+**One more version, fixed on 25 December 2026, 07:11 UTC, before any figure of the weak tables was read: today's council at a price of 0.07.** The 100 sessions on the outside bot's file ask for that price ((0.301 + 2 × 0.020) / 5, rounded up). My 0.09 comes from only 16 sessions. It plays on the same cards as the others, by itself afterwards (`soft.sh seven`), and is read together with them.
 
 **The proposal** is the safe version that wins the most over the four kinds together. It is chosen on these cards, so its figure is a little too good, and it still has to pass steps 2 and 3 below.
 
