@@ -16,5 +16,6 @@ outside = { path = "../outside" }
 
 [dev-dependencies]
 exam = { path = "../exam" }
+gut = { path = "../gut" }
 lbr6 = { path = "../lbr6" }
 rayon = "1"

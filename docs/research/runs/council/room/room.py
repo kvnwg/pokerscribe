@@ -25,26 +25,38 @@ STEPS = [
     ("salt=1&home=seat", "7 and the gate (frozen council)"),
     ("salt=1&home=seat&pays=0.06&credit=7.5", "8 and the account (safer council)"),
 ]
+TRUTH, FROZEN, SAFER, AVERAGE = STEPS[0][0], STEPS[6][0], STEPS[7][0], STEPS[2][0]
+# Words, label, and the arm it is compared with.
 SIDE = [
-    ("see=truth&margin=0&hedge=0&deals=8", "the truth, 8 times the deals"),
-    ("see=truth&margin=1&hedge=0.3", "the truth, one error off, hedge 0.3"),
-    ("salt=1&home=seat&pool=on&deals=4", "one pot for all kinds, 4 times the deals"),
-    ("salt=1&home=seat&pays=0.06&credit=7.5&pool=on&deals=4", "the same with the account"),
-    ("salt=1&home=seat&pool=on", "the same with the usual deals"),
-    ("salt=1&home=seat&margin=0&hedge=0&gate=off&pool=on&deals=4", "the same without any caution"),
+    ("see=truth&margin=0&hedge=0&deals=8", "the truth, 8 times the deals", TRUTH),
+    ("see=truth&margin=1&hedge=0.3", "the truth, one error off, hedge 0.3", TRUTH),
+    (FROZEN + "&pool=on&deals=4", "ONE POT, 4 times the deals", FROZEN),
+    (SAFER + "&pool=on&deals=4", "the pot with the account", SAFER),
+    (FROZEN + "&pool=on", "the pot with the usual deals", FROZEN),
+    ("salt=1&home=seat&margin=0&hedge=0&gate=off&pool=on&deals=4", "the pot without any caution", AVERAGE),
+    (FROZEN + "&related=off", "frozen, without the related kind", FROZEN),
+    (FROZEN + "&related=off&pool=on&deals=4", "the pot, without the related kind", FROZEN + "&related=off"),
 ]
+# The kinds of model that are left where the players' own workshop is taken away.
+OTHERS = {"formula": "&kinds=TDR", "amateur": "&kinds=GTD", "learned": "&kinds=GR"}
 PARTS = [("1 to 30", 30), ("31 to 100", 70), ("101 to 300", 200)]
 STREETS = ["before the flop", "flop", "turn", "river"]
 WIDTH = 42
 
 
+def words(table, arm):
+    """The arm's words, the same at every table for the arms without the related kind."""
+    return arm.replace(OTHERS[table], "&related=off") if table in OTHERS else arm
+
+
 def read(paths):
     """By table, then by arm: {session: row}; and the file each arm's rows came from."""
     tables, files = defaultdict(lambda: defaultdict(dict)), defaultdict(set)
-    for path in paths:
+    for path in (p for p in paths if not p.endswith(".moves.csv")):
         with open(path, newline="") as f:
             for r in csv.DictReader(f):
                 assert int(r["illegal"]) == 0, r
+                r["arm"] = words(r["table"], r["arm"])
                 key, arms = (r["tables"], r["seed"], int(r["session"])), tables[r["table"]]
                 if key in arms[r["arm"]]:
                     assert r["arm"] == "plain" and arms["plain"][key] == r, f"{key}: {r['arm']} played twice, or another way"
@@ -60,7 +72,7 @@ def arms_of(tables):
     played = [a for a in dict.fromkeys(a for t in tables.values() for a in t) if a != "plain"]
     steps = [x for x in STEPS if x[0] in played]
     known = {x[0] for x in STEPS + SIDE}
-    return steps, [x for x in SIDE if x[0] in played] + [(a, a) for a in played if a not in known]
+    return steps, [x[:2] for x in SIDE if x[0] in played] + [(a, a) for a in played if a not in known]
 
 
 def error(x):
@@ -103,10 +115,12 @@ def steps(paths):
     for figure in ("priced", "chips"):
         print(f"-- {figure}, more than the plain file")
         for a, label in ladder + side:
-            line(label, tables, lambda t: series(t, a, figure))
+            line(label, tables, lambda t: series(t, a, figure) if a in t else {})
 
     def less(a, b):
         def of(t):
+            if a not in t or b not in t:
+                return {}
             x, y = series(t, a, "priced"), series(t, b, "priced")
             return {k: y[k] - x[k] for k in y if k in x}
         return of
@@ -114,13 +128,12 @@ def steps(paths):
     for (a, _), (b, label) in zip(ladder, ladder[1:]):
         line(label, tables, less(a, b))
     print("-- priced, side arms less the arm they belong to")
-    for b, label in side:
-        a = STEPS[0][0] if b.startswith("see=truth") else STEPS[7][0] if "pays=" in b else STEPS[2][0] if "margin=0" in b else STEPS[6][0]
-        if all(a in t for t in tables.values()):
+    for b, label, a in SIDE:
+        if any(a in t and b in t for t in tables.values()):
             line(label, tables, less(a, b))
     print("-- sessions, and moves that aren't the file's in percent")
     for a, label in ladder + side:
-        cells = [(len(t[a]), 100 * sum(int(r["changed"]) for r in t[a].values()) / max(1, sum(int(r["moves"]) for r in t[a].values()))) for t in tables.values()]
+        cells = [(len(t.get(a, {})), 100 * sum(int(r["changed"]) for r in t.get(a, {}).values()) / max(1, sum(int(r["moves"]) for r in t.get(a, {}).values()))) for t in tables.values()]
         print(f"{label:{WIDTH}}" + "".join(f" | {n:6} {c:6.1f}%" for n, c in cells))
 
 
@@ -135,7 +148,9 @@ def parts(paths):
                 per = []
                 for arms in tables.values():
                     key = ("priced_" if figure == "priced" else "played_") + str(i + 1)
-                    x = [(float(r[key]) - (float(arms["plain"][k][key]) if figure == "chips" else 0)) * 100 / hands for k, r in arms[a].items()]
+                    x = [(float(r[key]) - (float(arms["plain"][k][key]) if figure == "chips" else 0)) * 100 / hands for k, r in arms.get(a, {}).items()]
+                    if not x:
+                        continue
                     per.append((mean(x), error(x)))
                 cells.append(together(per))
             print(f"{label:{WIDTH}}" + "".join(f" | {show(*c)}" for c in cells))
@@ -171,7 +186,7 @@ def where(paths):
             lines = f.read().splitlines()
         names = dict(x[2:].split(" ", 1) for x in lines if x.startswith("# "))
         for r in csv.DictReader(x for x in lines if not x.startswith("#")):
-            arm, street, kind = names[r["arm"]], STREETS[int(r["street"])], kind_of_move(r)
+            arm, street, kind = words(table, names[r["arm"]]), STREETS[int(r["street"])], kind_of_move(r)
             for k in (("street", street), ("move", kind), ("both", street + ": " + kind), ("still in", r["live"] + " others")):
                 sums[arm][k][table][int(r["session"])] += float(r["bb"])
                 counts[arm][k] += 1

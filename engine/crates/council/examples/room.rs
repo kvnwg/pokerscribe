@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! room --file 'FILE?tables=DIR&map=1' --arms 'see=truth&hedge=0,salt=1&home=seat&agree=off&margin=0&hedge=0&gate=off'
-//!     --table formula|amateur|learned|loose --tables N --seed N [--first K] [--sessions N] [--hands 300]
+//!     --table formula|amateur|learned|loose|gut --tables N --seed N [--first K] [--sessions N] [--hands 300]
 //!     [--price 60] [--threads 4] [--out ROWS] [--moves MOVES]
 //! ```
 //!
@@ -16,9 +16,13 @@
 //!   Hands are read, moves are played out and one is chosen as in the council, by `margin=`, `deals=` and `hedge=`. **These are
 //!   measuring tools. They aren't bots, they have no name outside this program, and they may never sit an exam.**
 //!
+//! `--table gut` seats the players of `engine/crates/gut`, whose strategies nobody opens (no `see=` there). They have moods, so
+//! every play-out starts from a copy of each of them as it was. The program counts the moves in which a copy did as its player.
+//!
 //! `--out` gets a row for each session and arm, `--moves` one for each move that isn't the file's.
 //! `docs/research/runs/council/room/room.py` reads both.
 
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::io::Write;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -35,6 +39,7 @@ use council::models::{Model, OpenBook};
 use council::spot::{Did, SEATS};
 use council::File;
 use exam::open_book::{hands, Open};
+use gut::Gut;
 use lbr::ActionProbs;
 use nlhe::{Action, Config, EvalRanker, State};
 use nlhe::Rng;
@@ -85,13 +90,15 @@ impl OpenBook for Book {
 /// The five others of every session.
 #[derive(Clone, Copy)]
 struct Tables {
-    /// `None`: the loosest of the amateurs.
+    /// `None`: the loosest of the amateurs, or the blind kind.
     kind: Option<exam::Kind>,
+    gut: bool,
     seed: u64,
 }
 
 impl Tables {
     fn open(&self, session: u64) -> Vec<Open> {
+        assert!(!self.gut, "nobody looks into the blind kind");
         match self.kind {
             Some(kind) => Open::table(kind, self.seed, session).expect("a tuning seed"),
             None => Open::loose_table(self.seed, session).expect("a tuning seed"),
@@ -99,6 +106,9 @@ impl Tables {
     }
 
     fn agents(&self, session: u64) -> Vec<Agent> {
+        if self.gut {
+            return (0..5).map(|seat| Agent::of("gut", Moody(Gut::new(gut::tables::traits(self.seed, session, seat))))).collect();
+        }
         match self.kind {
             Some(kind) => exam::table(kind, self.seed, session).expect("a tuning seed"),
             None => self.open(session).into_iter().map(|x| x.agent("loose")).collect(),
@@ -107,8 +117,35 @@ impl Tables {
 
     /// Others of the same maker, none of whom sits at a table.
     fn crowd(&self, seed: u64) -> Vec<Model> {
+        assert!(!self.gut, "nobody looks into the blind kind");
         let kind = self.kind.unwrap_or(exam::Kind::Amateur);
         (0..CROWD).map(|i| Model::Open(Arc::new(Book(Open::drawn(kind, &mut Rng::new(mix(seed, i))))))).collect()
+    }
+}
+
+thread_local! {
+    /// The blind players of the hand being played, by seat, as they were when it began. A session is played on one thread,
+    /// and every hand is looked at before the next one begins.
+    static MOODS: RefCell<Vec<(usize, Gut)>> = const { RefCell::new(vec![]) };
+}
+
+/// One of the blind kind, who leaves a copy of itself at the start of every hand.
+#[derive(Clone)]
+struct Moody(Gut);
+
+impl Player for Moody {
+    fn begin_session(&mut self, session: u64) {
+        self.0.begin_session(session)
+    }
+    fn begin_hand(&mut self, view: &View<'_>) {
+        self.0.begin_hand(view);
+        MOODS.with_borrow_mut(|all| all.push((view.seat(), self.0.clone())));
+    }
+    fn act(&mut self, view: &View<'_>) -> Action {
+        self.0.act(view)
+    }
+    fn end_hand(&mut self, view: &View<'_>) {
+        self.0.end_hand(view)
     }
 }
 
@@ -304,8 +341,16 @@ impl Player for Timed {
     }
 }
 
+/// Who plays on in a play-out.
+enum Rest<'a> {
+    /// Players without a memory, by their number less 1.
+    Same(&'a mut [Box<dyn Player>]),
+    /// Players with moods, by seat: a new copy for every play-out.
+    Moody(&'a [Option<Gut>]),
+}
+
 /// What two moves of ours at `s` differ by, in chips, with everybody's own cards: `lab.rs`'s.
-fn price(s: &State, moves: [Action; 2], seeds: u64, n: u64, file: &Council, others: &mut [Box<dyn Player>], ids: &[u32]) -> f64 {
+fn price(s: &State, moves: [Action; 2], seeds: u64, n: u64, file: &Council, others: &mut Rest<'_>, ids: &[u32]) -> f64 {
     let us = s.current_player().expect("our turn");
     let mut sum = 0;
     let mut probs = ActionProbs::new();
@@ -318,10 +363,15 @@ fn price(s: &State, moves: [Action; 2], seeds: u64, n: u64, file: &Council, othe
         let dealt = s.with_deal(deal).expect("different cards");
         for (action, sign) in moves.into_iter().zip([1, -1]) {
             let mut at = dealt.clone();
+            let mut moods = if let Rest::Moody(all) = others { all.to_vec() } else { vec![] };
             at.apply(action).expect("a legal move");
             while let Some(p) = at.current_player() {
                 let view = View::new(&at, p, mix(seed, 7 + p as u64));
-                let action = if p == us { file.home(&view, &at, &mut probs) } else { others[ids[p] as usize - 1].act(&view) };
+                let action = match others {
+                    _ if p == us => file.home(&view, &at, &mut probs),
+                    Rest::Same(all) => all[ids[p] as usize - 1].act(&view),
+                    Rest::Moody(_) => moods[p].as_mut().expect("a player").act(&view.with_ids(ids)),
+                };
                 at.apply(action).expect("a legal move");
             }
             sum += sign * at.payouts(&EvalRanker).expect("the hand is over")[us];
@@ -365,7 +415,8 @@ fn main() {
     assert!((1_317_721..=1_317_780).contains(&seed), "--seed: one of the council's room");
     assert!((1_316_601..=1_316_700).contains(&weak), "--tables: a tuning seed");
     let kind = |name: &str| exam::Kind::named(name).unwrap_or_else(|| panic!("--table: no kind {name}"));
-    let tables = Tables { kind: (table != "loose").then(|| kind(&table)), seed: weak };
+    let gut = table == "gut";
+    let tables = Tables { kind: (table != "loose" && !gut).then(|| kind(&table)), gut, seed: weak };
     let names: Vec<String> = get("arms", "").split(',').filter(|x| !x.is_empty()).map(String::from).collect();
     let clocks: Vec<Arc<Clocked>> = (0..=names.len()).map(|_| Arc::default()).collect();
     let judge = Arc::new(Council::new(Arc::clone(&file), Named::parse("f?kinds=none&notes=off&gate=off").expect("options").options));
@@ -386,6 +437,8 @@ fn main() {
     let pricing = number("price", "60");
     let counts: Mutex<HashMap<(u64, usize), Count>> = Mutex::default();
     let changes: Mutex<Vec<String>> = Mutex::default();
+    // Moves of the blind kind that their copies repeated, and those they didn't.
+    let copied = [AtomicU64::new(0), AtomicU64::new(0)];
     let game = Config::new(&[config.stack; 6], config.small_blind, config.big_blind, 0, 0).expect("a table");
     let bb = config.big_blind as f64;
     let seen = |x: SessionSeen<'_>| {
@@ -397,6 +450,8 @@ fn main() {
         let mut probs = ActionProbs::new();
         let mut lines = vec![];
         let mut at = State::new(&game, *x.hand.state.deal()).expect("the same cards");
+        let mut moods: Vec<Option<Gut>> = vec![None; if gut { 6 } else { 0 }];
+        MOODS.with_borrow_mut(|all| all.drain(..).for_each(|(seat, player)| moods[seat] = Some(player)));
         for (k, m) in x.hand.state.history().iter().enumerate() {
             if m.seat as usize == us {
                 count.moves += 1;
@@ -404,12 +459,13 @@ fn main() {
                 if home != m.action {
                     count.changed += 1;
                     if x.arm > 0 {
-                        if others.is_empty() {
+                        if others.is_empty() && !gut {
                             others = tables.agents(x.session).iter().map(Agent::player).collect();
                         }
                         // The same dice for every arm that comes here.
                         let seed = mix(mix(x.seeds[us], 60), k as u64);
-                        let chips = price(&at, [m.action, home], seed, pricing, &judge, &mut others, x.ids);
+                        let mut rest = if gut { Rest::Moody(&moods) } else { Rest::Same(&mut others) };
+                        let chips = price(&at, [m.action, home], seed, pricing, &judge, &mut rest, x.ids);
                         count.priced[part] += chips;
                         let hand = Starts::get().at(at.hole_cards(us));
                         let beats = match at.board() {
@@ -428,6 +484,11 @@ fn main() {
                     }
                 }
             }
+            if gut && m.seat as usize != us {
+                let seat = m.seat as usize;
+                let did = moods[seat].as_mut().expect("a player").act(&View::new(&at, seat, x.seeds[seat]).with_ids(x.ids));
+                copied[(did != m.action) as usize].fetch_add(1, Ordering::Relaxed);
+            }
             at.apply(m.action).expect("a legal move");
         }
         if !lines.is_empty() {
@@ -443,6 +504,7 @@ fn main() {
         all.changed += count.changed;
     };
     let from = Instant::now();
+    assert!(!gut || names.iter().all(|x| !x.contains("see=")), "nobody looks into the blind kind");
     let rows = play_sessions(&config, &arms, &|s| tables.agents(s), &seen).expect("a table");
     let took = from.elapsed().as_secs_f64();
     let counts = counts.into_inner().expect("no thread has died");
@@ -477,6 +539,11 @@ fn main() {
         (mean, (x.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / (n - 1.0) / n).sqrt())
     };
     println!("{table}, tables {weak}, cards {seed}: {} sessions of {} hands an arm, {took:.0} s", rows.len(), config.hands);
+    if gut {
+        let [same, not] = copied.map(|x| x.into_inner());
+        println!("the players' copies repeated {same} moves and missed {not}");
+        assert_eq!(not, 0, "a copy is not its player: the priced figures are worth nothing");
+    }
     for (arm, name) in all.iter().enumerate() {
         let scale = 100.0 / bb / config.hands as f64;
         let of = |f: &dyn Fn(&arena::SessionRow) -> f64| stats(rows.iter().map(f).collect());
