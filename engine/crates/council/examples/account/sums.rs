@@ -56,6 +56,13 @@ pub struct Bound {
     pub bound: f64,
 }
 
+/// What prices are held to against one attacker of the open councils, bb/100: the best plan in the middle, and its upper bound.
+#[derive(Clone, Copy, Debug)]
+pub struct Bar {
+    pub middle: f64,
+    pub bound: f64,
+}
+
 fn mean(x: &[f64]) -> f64 {
     x.iter().sum::<f64>() / x.len() as f64
 }
@@ -189,26 +196,26 @@ impl Account {
         Bound { middle, fixed: fixed.1, bound }
     }
 
-    /// Is the bound at this pair not above the bar, whichever attackers come? One may strike at the open councils and another at the second file.
-    pub fn holds(&self, whole: f64, small: Option<f64>, opens: &[Strike], seconds: &[Strike], bar: f64) -> bool {
+    /// Is nothing at this pair above the bars, whichever attackers come? One may strike at the open councils, held to a bar of its own, and another at the second file.
+    pub fn holds(&self, whole: f64, small: Option<f64>, opens: &[(Strike, Bar)], seconds: &[Strike]) -> bool {
         let prices = (5.0 * whole, small.map_or(f64::INFINITY, |c| 5.0 * c));
-        let pairs: Vec<(Strike, Strike)> = opens.iter().flat_map(|&o| seconds.iter().map(move |&s| (o, s))).collect();
+        let pairs: Vec<((Strike, Bar), Strike)> = opens.iter().flat_map(|&o| seconds.iter().map(move |&s| (o, s))).collect();
         // The cheap sums first: most pairs fail there.
-        pairs.par_iter().all(|&(o, s)| self.plans(prices, o, s).0 <= bar)
-            && pairs.par_iter().all(|&(o, s)| self.free(prices, o, s, [0.0; 4]) <= bar)
-            && pairs.par_iter().all(|&(o, s)| self.bound(whole, small, o, s).bound <= bar)
+        pairs.par_iter().all(|&((o, bar), s)| self.plans(prices, o, s).0 <= bar.bound)
+            && pairs.par_iter().all(|&((o, bar), s)| self.free(prices, o, s, [0.0; 4]) <= bar.middle.min(bar.bound))
+            && pairs.par_iter().all(|&((o, bar), s)| self.bound(whole, small, o, s).bound <= bar.bound)
     }
 
     /// The lowest pair, as the lab picks it (`docs/research/runs/council/two_files/PLAN.md`): first the lowest P in whole cents, from `from` on, for which any c up to P holds,
     /// then the lowest c in whole cents. Without attackers of a second file only P is looked for. The bound falls with either price, so both are found by halving.
-    pub fn lowest(&self, from: u32, opens: &[Strike], seconds: &[Strike], bar: f64) -> Option<(f64, Option<f64>)> {
+    pub fn lowest(&self, from: u32, opens: &[(Strike, Bar)], seconds: &[Strike]) -> Option<(f64, Option<f64>)> {
         let price = |cents: u32| f64::from(cents) / 100.0;
         if seconds.is_empty() {
             let none = [Strike::default()];
-            return first(from, DEAREST.0, |cents| self.holds(price(cents), None, opens, &none, bar)).map(|cents| (price(cents), None));
+            return first(from, DEAREST.0, |cents| self.holds(price(cents), None, opens, &none)).map(|cents| (price(cents), None));
         }
-        let whole = first(from, DEAREST.0, |cents| self.holds(price(cents), Some(price(cents.min(DEAREST.1))), opens, seconds, bar))?;
-        let small = first(1, whole.min(DEAREST.1), |cents| self.holds(price(whole), Some(price(cents)), opens, seconds, bar))?;
+        let whole = first(from, DEAREST.0, |cents| self.holds(price(cents), Some(price(cents.min(DEAREST.1))), opens, seconds))?;
+        let small = first(1, whole.min(DEAREST.1), |cents| self.holds(price(whole), Some(price(cents)), opens, seconds))?;
         Some((price(whole), Some(price(small))))
     }
 }

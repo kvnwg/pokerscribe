@@ -13,6 +13,7 @@ from typing import Callable, Dict, List, Optional, Tuple
 SURE = math.log(19)         # the gate: 95% sure that somebody isn't like us
 HANDS, OPEN = 300, 3
 ATTACKERS = ("fcpa6", "off6", "trap6")
+OPENERS = ("off6", "trap6")     # who strikes at open councils: `fcpa6` never waits for a bluff, and it won less there (../../../room_safety/README.md)
 AFTER = (5, 10, 20, 40)     # hands of acting weak after which the councils are looked at
 TRICK, Z95 = 5.0, 1.96      # the upper 95% bound of the best trick on paper stays under +5 bb/100, or under that of today's bot
 Fig = Tuple[float, float]
@@ -95,7 +96,7 @@ def strikes(folder: str, who: str, told: Dict[tuple, list], sessions: int) -> Di
     """By attacker, a hand at five open councils ``who``: what it wins more than from five plain files on the same deals, and what it is booked more there, as the lab counts it
     (../../../two_files/read.py, ``struck``)."""
     out = {}
-    for a in ATTACKERS:
+    for a in OPENERS:
         rows, books = {}, []
         for name in sorted(os.listdir(folder)):
             if name.startswith(f"{who}_{a}_") and name.endswith(".csv"):

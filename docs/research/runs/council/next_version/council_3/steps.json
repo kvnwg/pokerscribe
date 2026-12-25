@@ -6,6 +6,7 @@
   "trick": 2,
   "fresh": 3,
   "strong": 1,
+  "strong-b": 1,
   "seats": 5,
   "exam-kinds": 6
  },
@@ -73,11 +74,11 @@
   },
   {
    "name": "price",
-   "about": "Strikes at five open councils of each form after 16 sessions of acting weak, today's bot too, and at five plain files, all on the same deals. The payers, 600 sessions a way. One of the second file alone with weak players and an attacker. This sets P and c, by today's bot's safety",
+   "about": "Strikes at five open councils of each form after 24 sessions of acting weak, today's bot too, and at five plain files, all on the same deals. The payers, 600 sessions a way. One of the second file alone with weak players and an attacker. This sets P and c, by today's bot's safety",
    "on": "yes",
-   "expects": 14,
-   "minutes": 17,
-   "limit": 24,
+   "expects": 15,
+   "minutes": 18,
+   "limit": 25,
    "needs": ["big-tree", "practised"],
    "kit": "docs/research/runs/council/next_version/council_3/kit",
    "build": [
@@ -136,7 +137,7 @@
    "on": "yes",
    "expects": 4,
    "minutes": 5,
-   "limit": 9,
+   "limit": 8,
    "needs": ["big-tree", "practised", "second"],
    "kit": "docs/research/runs/council/next_version/council_3/kit",
    "build": [
@@ -150,12 +151,31 @@
    ]
   },
   {
+   "name": "strong-b",
+   "about": "The same among five of the outside bot's file. Strangers of our own making hardly ever meet the second file, these do. A step of its own: if its 28 GB don't come, the answer is not yet",
+   "on": "yes",
+   "expects": 4,
+   "minutes": 5,
+   "limit": 9,
+   "needs": ["big-tree", "practised", "b"],
+   "kit": "docs/research/runs/council/next_version/council_3/kit",
+   "build": [
+    ["council", "example", "room"],
+    ["exam", "bin", "exam"]
+   ],
+   "runs": [
+    {
+     "cmd": ["python3", "{kit}/play.py", "strong", "--file", "{agent:big-tree-file}", "--second", "{file:practised}", "FORMS", "--results", "{results}", "--room", "{program:room}", "--exam", "{program:exam}", "--stranger", "plcp:{file:b}?tables={cards:b}", "--out", "{out}", "--threads", "{threads}"]
+    }
+   ]
+  },
+  {
    "name": "seats",
    "about": "The new form and today's bot alone among five of our plain file, alone among five strong strangers, and one such stranger among five of each",
    "on": "yes",
    "expects": 10,
    "minutes": 12,
-   "limit": 18,
+   "limit": 17,
    "needs": ["big-tree", "practised", "second"],
    "kit": "docs/research/runs/council/next_version/council_3/kit",
    "build": [
@@ -173,7 +193,7 @@
    "on": "yes",
    "expects": 12,
    "minutes": 14,
-   "limit": 22,
+   "limit": 21,
    "needs": ["big-tree", "practised"],
    "kit": "docs/research/runs/council/next_version/council_3/kit",
    "build": [

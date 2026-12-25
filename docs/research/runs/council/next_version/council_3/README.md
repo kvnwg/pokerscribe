@@ -15,18 +15,27 @@
 
 FILE2 is a full-size file of the same tree and the same card tables as `big-tree`. It practised with weak players. It is trained first, by a job of its own (`../../../trainer_hands/second_file_full/`).
 
-**One form plays, or both.** Both only if both have passed the lab **and want the same FILE2** (the same share of weak players in practice), because only one is trained. Both cost about 21 minutes and $0.54 more. My advice is to pay that if it comes so: the training costs $4, and a second candidate on it a seventh of that.
+**One form plays, or both.** Both only if both have passed the lab **and want the same FILE2**, because only one is trained. The lab reads two of them: `gr10`, which practised with G and R at one seat in ten, and `td20`, with T and D at one in five. Both cost about 22 minutes and $0.56 more. My advice is to pay that if it comes so: the training costs $4, and a second candidate on it a seventh of that.
 
 ## What is decided (the manager, 18:59, 19:10, 19:28 and 20:01 UTC)
 
-1. **FILE2 practises with G and R, or with T and D, never with all four.** The lab's second reading picks, on honest tables only. With G and R it is honest at `learned`, the folk and `gut`; with T and D at `formula`, `amateur` and `gut`. The job counts honest tables, and refuses any other pair.
+1. **FILE2 practises with G and R, or with T and D, never with all four.** The lab's reading picks, on honest tables only. With G and R it is honest at `learned`, the folk and `gut`; with T and D at `formula`, `amateur` and `gut`. The job counts honest tables, and refuses any other pair.
 2. **BR6 against FILE2 is this job's first step.** This replaced the old decision 2, which had BR6 come with the training, before this job. It doesn't fit under the training's $5, and it may ask for a higher c than the three other attackers. **One thing I did differently: three minutes come before it** (`plain`). They hold the known reading, and it costs $0.08 to learn that a machine plays another game, instead of $0.90 more.
 3. **council-2 doesn't run.** This is the only council job, and the two river steps ride along here (6 minutes).
-4. **As safe as today's bot, not safer** (20:01 UTC, before any figure). The old bar was +5 bb/100 for somebody who knows everything about us and plans a whole session. Today's bot stands at +10.9 by that measure (+5.7 in the middle). So a new form had to be twice as safe as the bot it is compared with, and that starved FILE2 of hands: it played only 4 to 31% of them in V and 6 to 48% in T (review 2, `../../planner/TWO_FILES_REVIEW.md`). Now today's bot is the bar, by the same program and on the same deals. The floors for P, 0.12 and 0.20, are gone.
+4. **As safe as today's bot, not safer** (20:01 UTC, before any figure; the lab's stricter form of it since 22:30, next section). The old bar was +5 bb/100 for somebody who knows everything about us and plans a whole session. Today's bot stands at +10.9 by that measure (+5.7 in the middle). So a new form had to be twice as safe as the bot it is compared with, and that starved FILE2 of hands: it played only 4 to 31% of them in V and 6 to 48% in T (review 2, `../../planner/TWO_FILES_REVIEW.md`). Now today's bot is the bar, by the same program and on the same deals. The floors for P, 0.12 and 0.20, are gone.
 
-**What the new bar costs:** strikes at five open V0 on the real file, **about 4 minutes and $0.10.** On the lab file one session takes 45, 38 and 61 seconds on 4 cores (`fcpa6`, `trap6`, `off6`), so all 16 sessions take 2.4 minutes on 64 cores. What these strikes book takes half a minute more. The rest is acting weak against V0, and room for a file ten times as big.
+**What the new bar costs:** strikes at five open V0 on the real file, **about 4 minutes and $0.10.**
 
 **V2 is out of the tables.** If the lab's winner is T, it doesn't play at all. If it is V, V2 stays in `price` alone, to show what the same council costs without FILE2.
+
+## Two things taken over from the lab's plan (22:30 UTC, before any figure of a full-size file)
+
+The lab session changed its plan at 21:20 and 21:55 UTC, before any figure of the switch (`../../two_files/PLAN.md` on `claude/better-reading-1`). Two of its changes make this job stricter, so they are here too. The manager may turn them round.
+
+1. **As safe in the middle too, and at the upper bound attacker by attacker.** Few strikes make a bound wide. Then the bar is high for the wrong reason: in the lab today's bot had +25.8 where more sessions say +14.5, and every candidate would have been too cheap. Now nobody's best plan may win more **in the middle** than the best one of all attackers wins from today's bot, and at the upper bound nobody may win more than **the same attacker** there.
+2. **Strong strangers are the outside bot's file too** (the new step `strong-b`). Our own kind of stranger hardly ever meets the second file, the outside bot's does. One of the exam's four strong tables seats it, so without this step the exam could have said no for a reason that nobody had looked at.
+
+And one that costs nothing: **at open councils only `off6` and `trap6` strike, after 24 sessions instead of 16.** `fcpa6` never waits for a bluff and has won less there (`../../room_safety/README.md`). The time is the same, and the errors are a fifth smaller. Against FILE2 by itself all three play, and BR6.
 
 ## What the lab says goes onto one page
 
@@ -34,7 +43,7 @@ FILE2 is a full-size file of the same tree and the same card tables as `big-tree
 
 | Field | What it holds | What is refused |
 | --- | --- | --- |
-| `passed` | "yes" once the second reading's rule held | Everything else |
+| `passed` | "yes" once the reading's rule held | Everything else |
 | `form` | "T", "V" or "T and V" | S: it is a figure in the lab and no candidate |
 | `next council` | V2's words, for V | Words that the engine doesn't know |
 | `practised with`, `p` | "GR" or "TD", and how often a weak player sat there | Every other pair, and all four |
@@ -49,26 +58,27 @@ FILE2 is a full-size file of the same tree and the same card tables as `big-tree
 | | Start: the machine, 65 GB of files, FILE2, the build | 15 | | $0.39 |
 | `plain` | **First the known reading.** Then what `fcpa6`, `off6` and `trap6` are booked at five FILE2 and at five `big-tree`, 20,000 deals each. What they win is there already, from the training's own job | 3 | 8 | $0.08 |
 | `br6` | **BR6 learns to beat five FILE2.** For as long as `after-1` let it learn against `big-tree`, in the same tree. Its value comes from 6 million hands, and what it is booked from 600 sessions. It needs the machine alone | 35 | 45 | $0.90 |
-| `price` | Strikes at five open councils of the new form after 16 sessions of acting weak, at five open V0 and at five plain files, all on the same deals. What the strikes book, too. The payers, 600 sessions a way. One FILE2 alone with weak players and an attacker. **This sets P and c, by today's bot's safety** | 14 | 24 | $0.36 |
+| `price` | Strikes of `off6` and `trap6` at five open councils of the new form after 24 sessions of acting weak, at five open V0 and at five plain files, all on the same deals. What the strikes book, too. The payers, 600 sessions a way. One FILE2 alone with weak players and an attacker. **This sets P and c, by today's bot's safety** | 15 | 25 | $0.39 |
 | `trick` | The best trick on paper at those prices. What acting weak truly costs, 4,000 sessions | 5 | 11 | $0.13 |
 | `fresh` | **Is it better?** Five kinds of weak players on new cards, 240 sessions each. T (or V) and V0 on the same cards, every change priced | 8 | 16 | $0.21 |
-| `strong` | Among five strong strangers: what FILE2 loses in every hand (100,000 sessions), and in how many hands the new form plays it there (200 sessions, beside V0). Decision speed is read here | 4 | 9 | $0.10 |
-| `seats` | The new form and V0: alone among five of our plain file, alone among five strangers, and one stranger among five of each | 10 | 18 | $0.26 |
-| `exam-kinds` | **What the exam would see:** its three weak kinds as it seats them, 1,200 sessions a kind | 12 | 22 | $0.31 |
+| `strong` | Among five strong strangers of our own making: what FILE2 loses in every hand (100,000 sessions), and in how many hands the new form plays it there (200 sessions, beside V0). Decision speed is read here | 4 | 8 | $0.10 |
+| `strong-b` | **The same among five of the outside bot's file:** they meet FILE2 more often, and the exam seats one such table | 4 | 9 | $0.10 |
+| `seats` | The new form and V0: alone among five of our plain file, alone among five strangers, and one stranger among five of each | 10 | 17 | $0.26 |
+| `exam-kinds` | **What the exam would see:** its three weak kinds as it seats them, 1,200 sessions a kind | 12 | 21 | $0.31 |
 | `river-truth` | Not the council's: what search on the river could win (`../../../search_next/river/truth/BIG_TREE.md`) | 4 | 8 | $0.10 |
 | `river-truth-b` | The same among five of the outside bot's file | 2 | 4 | $0.05 |
 | | End, clean-up | 3 | | $0.08 |
-| | **One form, T or V** | **115** | | **$2.95** |
-| | Both forms | 136 | | $3.49 |
+| | **One form, T or V** | **120** | | **$3.08** |
+| | Both forms | 142 | | $3.64 |
 
-- **The cap is $5.** With both forms it is 136 minutes and $3.49. If every step ran into its limit, it would be 183 minutes and $4.70. If the time runs out, the river's steps are the first to go, and `exam-kinds` next: then the answer is "not yet", never a wrong yes.
+- **The cap is $5.** With both forms it is 142 minutes and $3.64. If every step ran into its limit, it would be 190 minutes and $4.88. If the time runs out, the river's steps are the first to go, and `exam-kinds` next: then the answer is "not yet", never a wrong yes.
 - **BR6 can't eat the tables' time.** It has a limit of its own, 45 minutes (34 last time). If it doesn't end in time, the tables are played at the prices that the three others ask for. The answer is then "not yet", and the page says up to which win of BR6 these prices are enough.
-- **If no price holds, the job ends early.** If after `price` no pair up to c = 0.15 and P = 0.50 is as safe as today's bot, the page says so first. **V2 and V0 don't go on then:** V2 can't sit the exam, so their tables would answer nothing. Only the river's steps follow. That is about 76 minutes and $1.95.
+- **If no price holds, the job ends early.** If after `price` no pair up to c = 0.15 and P = 0.50 is as safe as today's bot, the page says so first. **V2 and V0 don't go on then:** V2 can't sit the exam, so their tables would answer nothing. Only the river's steps follow. That is about 77 minutes and $1.98.
 - **A form that fails its safety in `trick` isn't played any further** either.
 - **What the training's own figures save here.** Its `result` holds the three attackers on 300,000 deals each. So `plain` only has to say what they are booked, and 20,000 deals each are enough for that. What they win on those deals stands beside the training's figure, as a check that it is the same file.
-- **How sure are the minutes?** They are timed now, on 25 December, with small files on 4 cores: **the job is 20 minutes and $0.52 cheaper than I had planned.** BR6's 35 are those of `after-1`, on the same machine and in the same tree. For the rest I counted a core here as a core there. In the third exam the rented one was 1.15 times as fast, on the full-size files (5.2, 4.6 and 26.7 seconds for V0's three exam rows below). That leaves some room for what I couldn't time: strikes on a full-size file.
+- **How sure are the minutes?** They are timed now, on 25 December, with small files on 4 cores: **the job is 15 minutes and $0.39 cheaper than I had planned,** although `strong-b` came on top. BR6's 35 are those of `after-1`, on the same machine and in the same tree. For the rest I counted a core here as a core there. In the third exam the rented one was 1.15 times as fast, on the full-size files (5.2, 4.6 and 26.7 seconds for V0's three exam rows below). That leaves some room for what I couldn't time: strikes on a full-size file.
 - **The weak tables are priced, the switch too.** Every change of a move is played out 60 times, and so is every hand that goes to FILE2: whole, by either file, against the very players at the table. After 16 sessions that says as much as about 100 sessions of chips (the lab's own test). The chips stand beside it, and they decide nothing.
-- **`strong` is a product, as in the lab.** Two councils lie 25 to 57 bb/100 apart in one session. A loss of 0.4 in chips would need 25,000 sessions.
+- **`strong` and `strong-b` are products, as in the lab.** Two councils lie 25 to 57 bb/100 apart in one session. A loss of 0.4 in chips would need 25,000 sessions.
 
 | Core seconds here, small files | V0 | T | V |
 | --- | --- | --- | --- |
@@ -84,10 +94,11 @@ A program takes 8 seconds on one core to open one of these files, and 17 for two
 
 **One rule for both: as safe as today's bot.** The planner's program asks what somebody wins who knows everything about us and plans a whole session: he gives blinds away to open our councils, and strikes when it pays, with any use of the account. It gives a figure in the middle and an upper 95% bound.
 
-1. **The bar.** The program's upper bound for V0 at 0.06, on `big-tree`. Strikes at five open V0, 16 sessions of acting weak, 300 deals each, `fcpa6`, `off6` and `trap6`.
+1. **The bar.** What the program says of V0 at 0.06, on `big-tree`: for `off6` and for `trap6` the best plan in the middle, and its upper bound. Strikes at five open V0, 24 sessions of acting weak, 300 deals each.
 2. **The new form at (P, c).** The same program, the same number of strikes on the same deals, the same three ways of paying, what a strike itself books inside. Two ways to strike out of one account: a council that is open (P), and FILE2 alone (c).
-3. **The pair, by the lab's own rule:** first the lowest P in whole cents at which some c up to P holds, then the lowest c in whole cents there.
-4. **No pair up to c = 0.15 and P = 0.50: the form is out,** and the page says so first.
+3. **It holds** if no attacker's best plan wins more in the middle than the best one of both wins from V0, and at the upper bound neither wins more than he does from V0.
+4. **The pair, by the lab's own rule:** first the lowest P in whole cents at which some c up to P holds, then the lowest c in whole cents there.
+5. **No pair up to c = 0.15 and P = 0.50: the form is out,** and the page says so first.
 
 **BR6 is one more attacker of FILE2 alone.** What counts there is the worst of four, each with what it wins more a hand from five FILE2 than from five `big-tree`, its error, and what it is booked more. BR6 wins 1.66 ± 0.44 bb/100 from five `big-tree` (`../../../exam/after/RESULTS.md`), and each of the two files has a BR6 of its own. **This is possible, tried on 25 December 2026:** its answer is an ordinary strategy file, and the program that books the payers seats it now (`planner --who plays:FILE --five FILE2`). So the old formula isn't needed for it, not even halved.
 
@@ -95,9 +106,9 @@ It can only play the plain file, in every hand. A council plays FILE2 in some ha
 
 **The old bar stays on the page as a figure:** each form's bound against +5, and the pair of prices it would need for that. V0 gets the same line.
 
-**What to expect,** on paper, from strikes and shares that were measured on small files (`../../planner/EQUAL_SAFETY.md` on `claude/outside-base-1`): T needs P 0.09 with a file like td20 and 0.12 with one like gr20, V 0.15 and 0.18, V2 alone 0.12. Over today's bot T would be about +2.9 at the weak tables and V about +6.0. **So T has about an even chance at the line of +3, and V's danger is the amateurs.**
+**What to expect:** the lab's prices by the same rule on small files (21:58 UTC). T at P 0.11, with c 0.05 for `gr10` and 0.04 for `td20`. V at P 0.20, with c 0.06 and 0.04. V2 alone 0.16. Today's bot gives a planner +8.1 in the middle there, +14.5 at most. On paper T would be about +2.9 over today's bot at the weak tables and V about +6.0, at prices a little lower than these (`../../planner/EQUAL_SAFETY.md` on `claude/outside-base-1`). **So T has about an even chance at the line of +3, and V's danger is the amateurs.**
 
-**What a low c does elsewhere.** Safety is no longer what holds c up. **Strong strangers are:** they are "surely unlike us" too, and at a third of the price they meet FILE2 more often. The exam allows very little there (below, "Strong files"). So the lab's line d should be read at the new prices, before anything is paid for.
+**What a low c does elsewhere.** Safety is no longer what holds c up. **Strong strangers are:** they are "surely unlike us" too, and at a third of the price they meet FILE2 more often. The exam allows very little there (below, "Strong files"). The lab reads its line d at the new prices, before anything is paid for.
 
 ## How it is read
 
@@ -105,15 +116,15 @@ By a program that is written before the first counted hand. Its first line is on
 
 **A. Is it safe?**
 
-1. **It is as safe as today's bot.** The planner's upper bound over a session, both modes together, isn't above that of V0 at 0.06: the same program, strikes of the same size on the same deals, the same ways of paying, what a strike books inside. The best trick on paper (`trick`) stays under +5 or, if V0's own is higher there, not above that.
+1. **It is as safe as today's bot.** Somebody who plans a whole session, both modes together, wins no more than from V0 at 0.06: in the middle by the best attacker, and at the upper bound attacker by attacker. The same program, strikes of the same size on the same deals, the same ways of paying, what a strike books inside. The best trick on paper (`trick`) stays under +5 or, if V0's own is higher there, not above that.
 2. BR6 has ended, and it is in that bound.
-3. Among five strong strangers: what FILE2 loses in every hand, times the share of hands it plays there, is at most 0.4 bb/100.
-4. One FILE2 alone with weak players and an attacker loses at most 0.06 blinds a hand more to `fcpa6` and to `off6` than one `big-tree`.
+3. Among five strong strangers, **and among five of the outside bot's file:** what FILE2 loses in every hand, times the share of hands it plays there, is at most 0.4 bb/100. Each of the two for itself.
+4. One FILE2 alone with weak players and an attacker loses at most 0.06 blinds a hand more to `fcpa6`, `off6` and `trap6` than one `big-tree`.
 5. In `seats` it is nowhere behind V0 by 2.5 errors.
 
 **B. Is it better than today's bot?** Over the honest kinds (three, plain mean): ahead by at least 3 bb/100 **and** by 2.5 errors, and at none of the five kinds behind V0 by 2.5 errors.
 
-**C. Would the exam adopt it? A chance of one half or more,** by the exam's own simulation, from `strong`, `seats` and `exam-kinds` together, with their errors (next section).
+**C. Would the exam adopt it? A chance of one half or more,** by the exam's own simulation, from `strong`, `strong-b`, `seats` and `exam-kinds` together, with their errors (next section).
 
 If both forms pass, the one with the better chance goes. If their leads lie within two errors of each other, T. **There is no second try on other cards, and kinds that aren't honest are shown beside the others but never count in B.** Whether FILE2 earns its own training isn't asked here: by then it is paid. The lab asks it (its line b).
 
@@ -167,7 +178,7 @@ With 600 sessions a kind it would be +2.0 and +2.7 for one half, +2.9 and +4.0 f
 | 21 | 16 of 100 | 0.17 | 0.06 | 0.01 |
 
 - **So the line "at most 0.4 lost among five strangers" isn't enough for the exam.** Under 0.2 and with FILE2 in at most 2 of 100 hands there it has a fair chance. **The lab can look at that for nothing.** If it is more than about 5 of 100, the exam will most likely say no by noise alone, and a higher c should be tried in the lab first, not here.
-- **The rule takes both.** `chances.py by-kind` has three more words now: `strong=` (the loss of `strong` with its error), `strong-apart=` and `weak-apart=` (the spreads that `seats` and `exam-kinds` measure). Example: `formula=+6±1.2 amateur=+4±1.2 learned=+5±1.2 strong=-0.1±0.05 strong-apart=10 weak-apart=50`.
+- **The rule takes both.** `chances.py by-kind` has three more words now. `strong=` is everything the new form wins or loses among strong strangers more than today's bot, with its error: FILE2's part as that product, and its changed moves, priced. The exam seats two strangers of our own making, the outside bot and our own file, so it is twice `strong` and once `strong-b`, over four. `strong-apart=` and `weak-apart=` are the spreads that these steps, `seats` and `exam-kinds` measure. Example: `formula=+6±1.2 amateur=+4±1.2 learned=+5±1.2 strong=-0.1±0.05 strong-apart=10 weak-apart=50`.
 - More sessions help only a little: twice as many among strong files cost 11 minutes in the exam, but the other seating is the dear one (five councils think at one table, 50 of the exam's 146 minutes).
 
 ## What the exam's kit needs so that a council with two files can sit
@@ -194,19 +205,21 @@ One exam: the chosen one against today's bot, all rules as they are.
 | Only one level p at full size | The lab's best level may not be the best at full size | Nobody. The rules here ask whether it is good enough, not whether it is the best |
 | V2 no longer plays the weak tables | Nothing in the answer. The page can't say how much of the gain is FILE2's on the full-size files | The lab's line b |
 | **As safe as today's bot, instead of under +5** | Against somebody who knows everything about us and plans his session: about 6 more than the old bar allowed. Today's bot has the same hole. Against everybody else nothing. **More than 2, so the owner hears it before anything is paid** | `price`, on the real files. The bound against +5 stands beside it |
-| The bar is measured too | With 16 sessions of strikes it jumps by about 2 from luck alone. A lucky draw makes it too easy, an unlucky one too hard | The new form meets the same deals and the same acting sessions, so part of the luck cancels. The figures in the middle stand beside the bounds |
+| The bar is measured too | With 16 sessions of strikes it jumped by about 2 from luck alone, now there are 24. A lucky draw makes it too easy, an unlucky one too hard | The new form meets the same deals and the same acting sessions, so part of the luck cancels. The middle has to hold as well as the bounds |
+| `fcpa6` doesn't strike at open councils any more | If it were the worst attacker there, the price would be too low. In all five measurements in `../../room_safety/README.md` `trap6` won more | It strikes at FILE2 by itself, and in the exam at the council |
+| In `strong=` two of the exam's strangers are one | The exam's other stranger of our own making may meet FILE2 more often or less | The exam itself |
 | BR6 learns for as long as in every exam, not to the end | A perfect attacker may win a little more | The errors in the bound |
 | BR6 plays FILE2 in every hand, the council only in some | On the safe side | |
-| **Equal bounds aren't quite equal safety** (`EQUAL_SAFETY.md`, part 3) | Somebody who comes back under new names wins more in a stay of 10 hands: about +41 to +57 against +29. From 25 hands on it is level | `trick` prints it for V0 and the new form, with the acting in front. It is a figure, no rule |
+| **Equal bounds aren't quite equal safety** (`EQUAL_SAFETY.md`, part 3) | Somebody who comes back under a new name every 10 to 30 hands: +16 bb/100 from T, +18 from V, +19 from today's bot, +23 from V2, each ± 4 to 6 (22:05 UTC). **T and V are no worse there.** Who sits alone with one of ours among weak players may win a little more | `trick` prints it for V0 and the new form, with the acting in front. It is a figure, no rule |
 | The planner is on paper | On the safe side: on paper the account opens whenever it is covered | The 40 live sessions of the lab |
 | Real people don't adapt, no rake | Unknown | As in every test of ours |
 | 300,000 deals an attacker, in the training's job | A part of c is only their error, so the new form wins a little less | On the safe side |
 
-**Coverage.** Weak players of five kinds, three of them honest; strong strangers with other card tables; copies; attackers with bets off the menu. Not covered: an attacker who learns against the whole council, live, and one who pays with the very moves that FILE2 rewards (`EQUAL_SAFETY.md`, part 3c; another session measures that on small files). The outside bot sits only in the exam.
+**Coverage.** Weak players of five kinds, three of them honest; strong strangers with other card tables, and the outside bot's file; copies; attackers with bets off the menu. Not covered: an attacker who learns against the whole council, live, and one who pays with the very moves that FILE2 rewards (`EQUAL_SAFETY.md`, part 3c; another session measures that on small files). The outside bot is one of our tables here only as five in a row; alone among five of ours only the exam seats it.
 
 ## The seeds
 
-`council-3` in `docs/research/seeds.json`, **1,318,741 to 1,318,770:** what the attackers are booked at the plain files 741; acting weak 742, its strikes 743, who calls everything 744, what acting weak costs 745, the payers 746, one of FILE2 alone 747, BR6 757 (its practice, its value and its bookings); the five weak kinds' cards 748 to 752; strong strangers 753; practice and the known reading 765 to 770, never counted; the rest held. The river's steps have their own block.
+`council-3` in `docs/research/seeds.json`, **1,318,741 to 1,318,770:** what the attackers are booked at the plain files 741; acting weak 742, its strikes 743, who calls everything 744, what acting weak costs 745, the payers 746, one of FILE2 alone 747, BR6 757 (its practice, its value and its bookings); the five weak kinds' cards 748 to 752; strong strangers 753 (both kinds); practice and the known reading 765 to 770, never counted; the rest held. The river's steps have their own block.
 The exam's own program takes only the exam's seeds, so its tables here have seeds of the tuning range: the exam's kinds 1,316,674, the plain files among strangers 1,316,685, the seats 1,316,676 and 1,316,678. The weak players are 1,316,682 and the open people 1,317,853, which council-2 would have used and didn't. No judging seed, no sealed people, no held-out table.
 
 ## What the kit is made of
@@ -214,7 +227,7 @@ The exam's own program takes only the exam's seeds, so its tables here have seed
 | Where | What |
 | --- | --- |
 | `lab.json` | Everything that hangs on the lab and on the training. `prepare.py` refuses while it isn't whole |
-| `steps.json`, `kit/` | The ten steps, and their program on the rented machine. Only this folder goes there, so it has its own sums (`kit/sums.py`); a test holds them to council-2's and to the lab's |
+| `steps.json`, `kit/` | The eleven steps, and their program on the rented machine. Only this folder goes there, so it has its own sums (`kit/sums.py`); a test holds them to council-2's and to the lab's |
 | `engine/crates/council/examples/account/` | The bound of somebody who plans a whole session, for two prices and any number of attackers, without numpy. On the same rows it gives `planner/read.py modes`' figures to the sixth decimal |
 | `known.json` | The known reading: 30 sessions of every form there can be, with two small files by formula, so it needs no strategy file |
 | `read.py` | The reader, with the rules above. Its first line is the answer |
@@ -224,13 +237,13 @@ The exam's own program takes only the exam's seeds, so its tables here have seed
 
 | What | Who | How long |
 | --- | --- | --- |
-| The lab's two readings | Others | Tonight |
+| The lab's reading | Others | Tonight |
 | The kit's dry run | This session | Tonight |
 | Everything on main, then one proof and one new mark | This session | About 40 minutes on 4 cores |
 | The independent look at this plan | A fresh session | Asked for: with the training ($4) and the exam ($4) the whole way costs more than $10 |
 | Training FILE2 | The manager and the owner | About $4, never more than $5 |
 | The page `lab.json`, in one pull request | The manager | After the training: its `result` prints what goes there |
-| This job, BR6 in it | The manager and the owner | 115 minutes, about $2.95, cap $5 |
+| This job, BR6 in it | The manager and the owner | 120 minutes, about $3.08, cap $5 |
 | The exam | The manager and the owner | About $3.72 to $4.11, cap $4.50 to $5 |
 
-**The whole way from here: about $11.10.** If the lab says no, nothing of it is spent.
+**The whole way from here: about $11.20.** If the lab says no, nothing of it is spent.

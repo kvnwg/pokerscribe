@@ -11,9 +11,9 @@
     play.py exam-kinds --file F --form ... --out DIR --results D --threads N --exam P [--sessions 1200]
     play.py known  --form ... --room P --threads N       a few tables with two files by formula, as JSON lines for the runner's known reading
 
-F, G, S: strategy files as a council's name has them. A form's words hold prices. V0, today's bot, keeps its own. Every other form gets the pair that ``price`` works out and writes into
-``price.json``: **the lowest one at which somebody who knows everything and plans a whole session wins no more than from today's bot,** upper bounds compared. V2, if it is there, has no
-second file: it gets a price and plays no further. ``trick`` writes ``safe.json``. A new form that finds no pair, or fails there, isn't played any further. Standard library only."""
+F, G, S: strategy files as a council's name has them; S may be the outside bot's (``plcp:``), then the step is ``strong-b``. A form's words hold prices. V0, today's bot, keeps its own. Every
+other form gets the pair that ``price`` works out and writes into ``price.json``: **the lowest one at which somebody who knows everything and plans a whole session wins no more than from
+today's bot,** in the middle and at the upper bound. V2, if it is there, has no second file: it gets a price and plays no further. ``trick`` writes ``safe.json``. A new form that finds no pair, or fails there, isn't played any further. Standard library only."""
 import argparse
 import csv
 import json
@@ -76,6 +76,11 @@ def set_words(words: str, new: Dict[str, str]) -> str:
 
 def at_price(words: str, whole: float, small: Optional[float]) -> str:
     return set_words(words, {"pays": f"{whole:g}", **({} if small is None else {"second-pays": f"{small:g}"})})
+
+
+def written(words: str) -> str:
+    """A form as the results write it down. The second file may lie in another folder on the machine that goes on after a stop."""
+    return set_words(words, {"second": "FILE2"})
 
 
 def won(text: str) -> Dict[str, sums.Fig]:
@@ -183,7 +188,7 @@ class Play:
         os.makedirs(self.path("strikes"), exist_ok=True)
 
         def strike(name: str, council: List[str]):
-            return lambda t: self.run([a.strike, "--file", self.file, "--council", *council, "--books", 1, "--settings", ",".join(sums.ATTACKERS), "--seed", DEALS, "--deals", a.deals,
+            return lambda t: self.run([a.strike, "--file", self.file, "--council", *council, "--books", 1, "--settings", ",".join(sums.OPENERS), "--seed", DEALS, "--deals", a.deals,
                                        "--first", 0, "--count", a.slots, "--to", self.path(f"strikes/{name}")], t)
         self.together([strike("plain", ["plain"])])
         self.together([strike(n, [w, "--notes", self.path(note[n][1]), "--slots", self.path(note[n][2])]) for n, w in cheap.items()])
@@ -228,17 +233,19 @@ class Play:
         struck, folder = self.struck(), self.payers()
         credit = {n: float(sums.options(w)["credit"]) for n, w in self.forms.items()}
         today = self.account(folder, credit[TODAY], struck[TODAY], {}, "--at", sums.options(self.forms[TODAY])["pays"])["at"][0]
-        bar = today["bound"] if a.bar is None else a.bar
-        out: Dict[str, dict] = {}
+        # The lab's rule (../../../two_files/PLAN.md, "The prices"). No attacker's best plan wins more in the middle than the best one of all wins from today's bot, and at the upper bound none
+        # wins more than the same attacker there: few strikes make a bound wide, and that alone mustn't make the bar easy.
+        bars = [(today["middle"], x["bound"]) if a.bar is None else (math.inf, a.bar) for x in today["by"]]
+        told, out = ",".join(f"{m:.6f}:{x:.6f}" for m, x in bars), {}
         for n, w in self.forms.items():
             seconds = alone if has_second(w) else {}
-            got = today if n == TODAY else self.account(folder, credit[n], struck[n], seconds, "--bar", bar)["lowest"]
+            got = today if n == TODAY else self.account(folder, credit[n], struck[n], seconds, "--bars", told)["lowest"]
             under = self.account(folder, credit[n], struck[n], seconds, "--bar", sums.TRICK)["lowest"]
-            at = got or {"P": HIGHEST["P"], "c": HIGHEST["c"] if seconds else None, "bound": None, "middle": None}
-            out[n] = {"words": at_price(w, at["P"], at["c"]), "P": at["P"], "c": at["c"], "credit": credit[n], "holds": bool(got), "bound": at["bound"], "middle": at["middle"], "attackers": struck[n],
-                      "open": worst(struck[n]), "alone": worst(alone) if seconds else None, "under the old bar": under and [under["P"], under["c"]]}
+            at = got or {"P": HIGHEST["P"], "c": HIGHEST["c"] if seconds else None, "bound": None, "middle": None, "by": []}
+            out[n] = {"words": written(at_price(w, at["P"], at["c"])), "P": at["P"], "c": at["c"], "credit": credit[n], "holds": bool(got), "bound": at["bound"], "middle": at["middle"], "attackers": struck[n],
+                      "by": {k: [x["middle"], x["bound"]] for k, x in zip(struck[n], at["by"])}, "open": worst(struck[n]), "alone": worst(alone) if seconds else None, "under the old bar": under and [under["P"], under["c"]]}
             if got and seconds and not br6:
-                out[n]["br6 may win"] = self.room_for_br6(folder, credit[n], struck[n], alone, got, bar)
+                out[n]["br6 may win"] = self.room_for_br6(folder, credit[n], struck[n], alone, got, bars)
         self.whole([a.lone, "--file", self.file, "--one", a.second, "--kind", "formula", "--tables", ACTORS, "--seed", LONE, "--strikes", LONE, "--sessions", 8, "--deals", a.lone_deals,
                     "--settings", ",".join(sums.ATTACKERS)], a.threads, out="lone.csv")
         by: Dict[str, List[float]] = {}
@@ -247,21 +254,22 @@ class Play:
                 by.setdefault(r["attacker"], []).append((float(r["with_second"]) - float(r["with_file"])) / 6)
         self.write("price.json", {"forms": out, "alone": alone, "br6": br6, "lone": {k: sums.fig(x) for k, x in by.items()}, "payers": a.payers})
 
-    def room_for_br6(self, folder: str, credit: float, opens: dict, alone: dict, pair: dict, bar: float) -> float:
+    def room_for_br6(self, folder: str, credit: float, opens: dict, alone: dict, pair: dict, bars: List[Tuple[float, float]]) -> float:
         """BR6 hasn't ended. Up to which win over our own file would these prices still hold? bb/100, if its error is that of two such trainings and it is booked like the most dangerous other one."""
         books, doubt = max(x[2:] for x in alone.values())
         low, high, theirs = 0.0, 1.0, won(f"br6={self.a.br6_ours}")["br6"][1]
         for _ in range(8):
             at = (low + high) / 2
-            x = self.account(folder, credit, opens, {"br6": (at, theirs * math.sqrt(2), books, doubt)}, "--at", f"{pair['P']:g}:{pair['c']:g}")["at"][0]["bound"]
-            low, high = (at, high) if x <= bar else (low, at)
+            x = self.account(folder, credit, opens, {"br6": (at, theirs * math.sqrt(2), books, doubt)}, "--at", f"{pair['P']:g}:{pair['c']:g}")["at"][0]["by"]
+            low, high = (at, high) if all(y["middle"] <= m and y["bound"] <= top for y, (m, top) in zip(x, bars)) else (low, at)
         return 100 * low
 
     # --- who plays on ---
     def priced(self) -> Dict[str, dict]:
         got: dict = self.earlier("price", "price.json")        # type: ignore[assignment]
-        assert list(got["forms"]) == list(self.forms) and all(at_price(self.forms[n], x["P"], x["c"]) == x["words"] for n, x in got["forms"].items()), "the prices belong to other forms"
-        return got["forms"]
+        here = {n: {**x, "words": at_price(self.forms[n], x["P"], x["c"])} for n, x in got["forms"].items() if n in self.forms}
+        assert list(got["forms"]) == list(self.forms) and all(written(x["words"]) == got["forms"][n]["words"] for n, x in here.items()), "the prices belong to other forms"
+        return here
 
     def playing(self) -> Dict[str, str]:
         """The forms that are still in it: today's, and every one with a second file that found its pair and that no trick has put out. Without that step's verdict they play on, and the reader
@@ -329,8 +337,10 @@ class Play:
         self.together([table(k) for k in WEAK], 4)      # a quarter of the threads for each of the five: they don't end at the same time
 
     def strong(self) -> None:
+        """Five strong strangers: what the second file loses in every hand, and in how many hands the new form takes it."""
         a, forms = self.a, self.playing()
-        self.together([self.exam("alone.json", f"strong:blueprint:{a.stranger}", ALONE, [f"blueprint:{self.file}", f"blueprint:{a.second}?{self.file.partition('?')[2]}"], a.alone)])
+        five = a.stranger if a.stranger.startswith("plcp:") else f"blueprint:{a.stranger}"
+        self.together([self.exam("alone.json", f"strong:{five}", ALONE, [f"blueprint:{self.file}", f"blueprint:{a.second}?{self.file.partition('?')[2]}"], a.alone)])
         for first in range(0, a.sessions, BLOCK["strong"]):
             self.whole([a.room, "--file", self.file, "--arms", ",".join(forms.values()), "--table", "files", "--five", a.stranger, "--tables", 0, "--seed", STRONG, "--first", first,
                         "--sessions", min(BLOCK["strong"], a.sessions - first), "--hands", a.hands, "--price", 60], a.threads, said=f"strong-{first:03d}.txt", out=f"strong-{first:03d}.csv")
@@ -379,7 +389,7 @@ def main() -> None:
     for x in ("out", "results", "warm", "strike", "planner", "gifts", "room", "lone", "account", "exam", "stranger", "second", "answer"):
         p.add_argument("--" + x, default=".")
     p.add_argument("--br6-ours", default="+1.66±0.44", help="what BR6 wins from five of our own file (docs/research/runs/exam/after/RESULTS.md)")
-    for x, n in {"sessions": 0, "slots": 16, "deals": 300, "payers": 600, "lone-deals": 3000, "gave": 4000, "acting": 60, "calling": 400, "alone": 100000, "turned": 300, "hands": 0}.items():
+    for x, n in {"sessions": 0, "slots": 24, "deals": 300, "payers": 600, "lone-deals": 3000, "gave": 4000, "acting": 60, "calling": 400, "alone": 100000, "turned": 300, "hands": 0}.items():
         p.add_argument("--" + x, type=int, default=n)
     p.add_argument("--bar", type=float, help="for a dry run, whose few sessions prove nothing: another bar than today's bot, in bb/100")
     a = p.parse_args()

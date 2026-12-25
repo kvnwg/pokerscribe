@@ -34,12 +34,14 @@ OLD = module("council_2_read", "..", "council_2", "read.py")
 show, z, path, speed_lines, Fig = OLD.show, OLD.z, OLD.path, OLD.speed_lines, Tuple[float, float]
 TODAY, CALLED = "V0", OLD.CALLED
 KINDS, IN_THE_EXAM = ("formula", "amateur", "learned", "folk", "gut"), ("formula", "amateur", "learned")
-PLAYED = {"fresh": 240, "strong": 200, "alone": 100000, "seats": 750, "turned": 300, "exam": 1200}      # what kit/play.py plays: with less, nothing is read
+PLAYED = {"fresh": 240, "strong": 200, "strong-b": 200, "alone": 100000, "seats": 750, "turned": 300, "exam": 1200}      # what kit/play.py plays: with less, nothing is read
 CLEAR, LEAD = 2.5, 3.0          # errors, and how far ahead of today's bot at the honest kinds, bb/100
 STRONG, LONE = 0.4, 0.06        # what the second file may lose among strong strangers in the hands it plays there, bb/100; and alone among weak players to an attacker, big blinds a hand
-ASKED = 9                       # so many things are asked of each form
+ASKED = 10                      # so many things are asked of each form
 PRICES = ("lab's P", "lab's c")
 HALF = 0.5                      # the chance that buys the exam
+STRANGERS = {"strong": "strong strangers", "strong-b": "players with the outside bot's file"}      # the two steps with five of one stranger
+POOL = {"strong": 2, "strong-b": 1}     # so many of the exam's four strong tables seat such a one: two with strangers of our own making, one with the outside bot. The fourth seats our own file
 SEATS = {"ours": "alone among five of our plain file", "strangers": "alone among five strong strangers", "turned": "five of it, and one such stranger"}
 CHANCES = os.path.join(HERE, *[".."] * 3, "exam", "fourth", "chances.py")       # with the exam's own reader
 # How far apart two councils lie in one session among strong files, in both seatings, as that program has it without other words (APART there).
@@ -98,13 +100,19 @@ def minus(a: List[float], b: List[float]) -> List[float]:
     return [x - y for x, y in zip(a, b)]
 
 
-def chance(kinds: Dict[str, List[float]], strong: Fig, among: Dict[str, List[float]]) -> Tuple[float, str]:
-    """How often the exam would adopt, by the fourth exam's own simulation: the leads of ``exam-kinds``, the loss among strong strangers, and how far the two councils lie apart."""
-    weak = math.sqrt(mean(stdev(x) ** 2 for x in kinds.values()))
+def pooled(by: Dict[str, Fig]) -> Fig:
+    """What the exam's strong question sees: the mean of its four tables. Among five of our plain file nothing is counted: a council takes them for itself and plays the file."""
+    return sum(POOL[k] * m for k, (m, _) in by.items()) / 4, math.sqrt(sum((POOL[k] * e) ** 2 for k, (_, e) in by.items())) / 4
+
+
+def chance(kinds: Dict[str, List[float]], strong: Dict[str, Fig], among: Dict[str, List[float]]) -> Tuple[float, str]:
+    """How often the exam would adopt, by the fourth exam's own simulation: the leads of ``exam-kinds``, what is won or lost among strong strangers, and how far the two councils lie
+    apart. ``among``: session by session at each table of strong files."""
+    weak, strong_ = math.sqrt(mean(stdev(x) ** 2 for x in kinds.values())), pooled(strong)
     # The program widens both seatings of strong files alike, so it gets the one that is wider than usual by more.
-    one = math.sqrt(mean(stdev(among[k]) ** 2 for k in ("ours", "strangers")))
+    one = math.sqrt((stdev(among["ours"]) ** 2 + POOL["strong"] * stdev(among["strangers"]) ** 2 + POOL["strong-b"] * stdev(among["strong-b"]) ** 2) / 4)
     apart = USUAL["strong"] * max(one / USUAL["strong"], stdev(among["turned"]) / USUAL["turned"])
-    words = [*(f"{k}={m:+.3f}±{e:.3f}" for k, (m, e) in ((k, fig(x)) for k, x in kinds.items())), f"strong={strong[0]:+.3f}±{strong[1]:.3f}", f"strong-apart={apart:.1f}", f"weak-apart={weak:.1f}"]
+    words = [*(f"{k}={m:+.3f}±{e:.3f}" for k, (m, e) in ((k, fig(x)) for k, x in kinds.items())), f"strong={strong_[0]:+.3f}±{strong_[1]:.3f}", f"strong-apart={apart:.1f}", f"weak-apart={weak:.1f}"]
     said = subprocess.run([sys.executable, CHANCES, "by-kind", *words], capture_output=True, text=True, check=True).stdout
     return float(next(x for x in said.splitlines() if x.startswith("Adopted, with their errors:")).rsplit(" ", 1)[1]), " ".join(words)
 
@@ -139,17 +147,17 @@ class Reader:
         self.price, forms = got, got["forms"]
         self.forms = [n for n, x in forms.items() if n != TODAY and x["c"] is not None]
         self.checks = {n: [] for n in self.forms}
-        bar = forms[TODAY]["bound"]
-        out = ["| | " + " | ".join(f"A strike of `{a}`: wins, and is booked" for a in sums.ATTACKERS) + " | P | c | Somebody who plans everything wins, upper bound | In the middle | The pair it would need for +5 |", "| --- " * (len(sums.ATTACKERS) + 6) + "|"]
+        plan = lambda x: f"{x['middle']:+.1f} in the middle, at most " + " and ".join(f"{top:+.1f} (`{a}`)" for a, (_, top) in x["by"].items())      # noqa: E731
+        out = ["| | " + " | ".join(f"A strike of `{a}`: wins, and is booked" for a in sums.OPENERS) + " | P | c | Somebody who plans everything wins | The pair it would need for +5 |", "| --- " * (len(sums.OPENERS) + 5) + "|"]
         for n, x in forms.items():
             pair = x["under the old bar"]
-            out.append(f"| {n} | " + " | ".join(f"{show(x['attackers'][a][:2], 3)}, {show(x['attackers'][a][2:], 3)}" for a in sums.ATTACKERS) + (
-                f" | **{x['P']:.2f}** | {'' if x['c'] is None else '**%.2f**' % x['c']} | {x['bound']:+.1f} | {x['middle']:+.1f} | " if x["holds"] else f" | none up to {x['P']:.2f} | {'' if x['c'] is None else 'none'} | | | ") + (
+            out.append(f"| {n} | " + " | ".join(f"{show(x['attackers'][a][:2], 3)}, {show(x['attackers'][a][2:], 3)}" for a in sums.OPENERS) + (
+                f" | **{x['P']:.2f}** | {'' if x['c'] is None else '**%.2f**' % x['c']} | {plan(x)} | " if x["holds"] else f" | none up to {x['P']:.2f} | {'' if x['c'] is None else 'none'} | | ") + (
                 "none" if not pair else f"{pair[0]:.2f}" + ("" if pair[1] is None else f" and {pair[1]:.2f}")) + " |")
-        out += ["", f"Strikes are big blinds a hand, more than from five plain files. **The bar is today's bot: {bar:+.1f} bb/100.** The lab's prices were {self.lab[PRICES[0]]} and {self.lab[PRICES[1]]}."]
+        out += ["", f"Strikes are big blinds a hand, more than from five plain files. **The bar is today's bot: {plan(forms[TODAY])}, bb/100.** The lab's prices were {self.lab[PRICES[0]]} and {self.lab[PRICES[1]]}."]
         for n in self.forms:
             x = forms[n]
-            self.ask(n, "As safe as today's bot against somebody who plans the whole session", x["holds"], f"{x['bound']:+.1f}, and today's bot {bar:+.1f}, at P {x['P']:.2f} and c {x['c']:.2f}" if x["holds"] else
+            self.ask(n, "As safe as today's bot against somebody who plans the whole session", x["holds"], f"{plan(x)}. Today's bot {plan(forms[TODAY])}. At P {x['P']:.2f} and c {x['c']:.2f}" if x["holds"] else
                      f"no pair up to P {x['P']:.2f} and c {x['c']:.2f}")
         return out
 
@@ -162,8 +170,7 @@ class Reader:
             more = self.price["forms"][n].get("br6 may win")
             self.ask(n, "BR6 has ended, and it is in that bound", True if self.price["br6"] else None, f"BR6 wins {100 * x['br6'][0]:+.1f} bb/100 more from it" if self.price["br6"] else
                      "BR6 didn't end" + (f". These prices would be enough up to a win of {more:.1f} bb/100 more" if more is not None else ""))
-            bad = [a for a in ("fcpa6", "off6") if lone[a][0] > LONE]
-            self.ask(n, f"One of it alone with weak players and an attacker loses at most {LONE} a hand more", not bad, ", ".join(f"`{a}` {show(lone[a], 3)}" for a in ("fcpa6", "off6")))
+            self.ask(n, f"One of it alone with weak players and an attacker loses at most {LONE} a hand more", all(x[0] <= LONE for x in lone.values()), ", ".join(f"`{a}` {show(x, 3)}" for a, x in lone.items()))
         return out + ["", "One of the second file alone with four weak players and an attacker, what the attacker wins more a hand than from one of ours there: " + ", ".join(f"`{a}` {show(v, 3)}" for a, v in lone.items()) + ".",
                       "", "What the three win is the training's own figure. On fewer deals of this job it was: " + ", ".join(f"`{a}` {show(v['wins more here'], 3)}" for a, v in here.items()) + ". " + (
                           "**That is far from it. Is it the same file?**" if any(abs(z(sums.less(v["wins more here"], x[a][:2]))) > 4 for a, v in here.items()) else "The two fit.")]
@@ -204,22 +211,27 @@ class Reader:
         share = lambda n, w: ", ".join(f"{CALLED[k]} {mean(v[w] for v in at[k][n].values()):.0%}" for k in KINDS)      # noqa: E731
         return out + [""] + [f"{n} plays the second file in so many hands: {share(n, 'second')}. A council's gate is open in: {share(n, 'open')}." for n in self.on]
 
-    def strong(self) -> List[str]:
-        names = [TODAY, *self.on]
-        rows, bad = tables(self.folder, "strong", "strong", names, PLAYED["strong"])
-        (ours, second), wrong = kept(self.folder, "strong", "alone", 2, PLAYED["alone"])
+    def strong(self, step: str) -> List[str]:
+        """Five of one strong stranger. What the second file loses there is a product, because two councils lie too far apart in chips: in every hand, times the share of hands."""
+        names, who = [TODAY, *self.on], STRANGERS[step]
+        rows, bad = tables(self.folder, step, "strong", names, PLAYED[step])
+        (ours, second), wrong = kept(self.folder, step, "alone", 2, PLAYED["alone"])
         self.illegal += bad + wrong
-        every, self.loss = fig(minus(second, ours)), {}
-        out = [f"In every hand the second file wins {show(every, 2)} more than ours among five strong strangers ({len(ours):,} sessions).", ""]
+        every = fig(minus(second, ours))
+        out = [f"In every hand the second file wins {show(every, 2)} more than ours among five {who} ({len(ours):,} sessions).", ""]
         for n in self.on:
-            share = mean(v["second"] for v in rows[n].values())
-            self.loss[n] = every[0] * share, every[1] * share
-            self.ask(n, f"Among strong strangers the second file loses at most {STRONG} in the hands it plays there", -self.loss[n][0] <= STRONG, f"{show(self.loss[n], 2)}, in {share:.1%} of the hands")
-            out.append(f"{n} plays it there in {share:.1%} of the hands, so it costs {show(self.loss[n], 2)}. {n} minus today's bot in the same {len(rows[n])} sessions: {show(ahead(rows, n), 2)} priced, {show(ahead(rows, n, what='chips'), 1)} in chips.")
+            share = fig([v["second"] for v in rows[n].values()])
+            loss = every[0] * share[0], math.hypot(every[1] * share[0], every[0] * share[1])
+            moves = fig([rows[n][s]["more"] - rows[n][s]["switch"] - rows[TODAY][s]["more"] for s in rows[n]])
+            self.side[n][step] = loss[0] + moves[0], math.hypot(loss[1], moves[1])
+            self.among[n][step] = [rows[n][s]["chips"] - rows[TODAY][s]["chips"] for s in rows[n]]
+            self.ask(n, f"Among {who} the second file loses at most {STRONG} in the hands it plays there", -loss[0] <= STRONG, f"{show(loss, 2)}, in {share[0]:.1%} of the hands")
+            out.append(f"{n} plays it there in {share[0]:.1%} of the hands, so it costs {show(loss, 2)}. {n}'s changed moves win {show(moves, 2)} more than those of today's bot. Everything in the same {len(rows[n])} sessions: "
+                       f"{show(ahead(rows, n), 2)} priced, {show(ahead(rows, n, what='chips'), 1)} in chips.")
         return out
 
     def seats(self) -> List[str]:
-        names, self.among = [TODAY, *self.on], {n: {} for n in self.on}
+        names = [TODAY, *self.on]
         out = ["| The new form minus today's bot, chips on the same cards | " + " | ".join(SEATS.values()) + " |", "| --- " * (len(SEATS) + 1) + "|"]
         for k in SEATS:
             x, bad = kept(self.folder, "seats", k, len(names), PLAYED["turned" if k == "turned" else "seats"])
@@ -228,7 +240,7 @@ class Reader:
                 # At the turned tables the figure is the stranger's, so what it wins less is ours.
                 self.among[n][k] = minus(x[0], y) if k == "turned" else minus(y, x[0])
         for n, x in self.among.items():
-            d = {k: fig(v) for k, v in x.items()}
+            d = {k: fig(x[k]) for k in SEATS}
             behind = [SEATS[k] for k in SEATS if z(d[k]) <= -CLEAR]
             self.ask(n, f"Among strong files nowhere {CLEAR:g} errors behind", not behind, f"behind {', '.join(behind)}" if behind else "nowhere")
             out.append(f"| {n} | " + " | ".join(f"{show(d[k], 2)}, {stdev(x[k]):.0f} apart in one session" for k in SEATS) + " |")
@@ -244,7 +256,7 @@ class Reader:
         out = ["| Minus today's bot, chips on the same cards, every kind of model that a council has | " + " | ".join(IN_THE_EXAM) + " | The mean | Apart in one session | **The exam's chance** |", "| --- " * 7 + "|"]
         self.chance, words = {}, []
         for n, d in by.items():
-            self.chance[n], said = chance(d, self.loss[n], self.among[n])
+            self.chance[n], said = chance(d, self.side[n], self.among[n])
             words.append(f"{n}: `chances.py by-kind {said}`.")
             f = {k: fig(x) for k, x in d.items()}
             out.append(f"| {n} | " + " | ".join(show(f[k]) for k in IN_THE_EXAM) + f" | {show(together(list(f.values())))} | " + ", ".join(f"{stdev(x):.0f}" for x in d.values()) + f" | **{self.chance[n]:.2f}** |")
@@ -268,9 +280,11 @@ class Reader:
         self.part("The best trick on paper", self.trick)
         self.on = [n for n in self.forms if self.price["forms"][n]["holds"] and all(h is not False for w, h, _ in self.checks[n] if w == "The best trick on paper")]
         if self.on:
+            self.side: Dict[str, Dict[str, Fig]] = {n: {} for n in self.on}
+            self.among: Dict[str, Dict[str, List[float]]] = {n: {} for n in self.on}
             self.part("Fresh weak tables", self.fresh)
-            there = self.part("Among strong strangers", self.strong)
-            if self.part("Among strong files, other seats", self.seats) and there:
+            there = [self.part(f"Among {who}", lambda: self.strong(step)) for step, who in STRANGERS.items()]       # noqa: B023  it is called at once
+            if self.part("Among strong files, other seats", self.seats) and all(there):
                 self.part("Would the exam see it?", self.exam)
             else:
                 self.missing.append("Would the exam see it?")

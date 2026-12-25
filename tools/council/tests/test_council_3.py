@@ -157,13 +157,12 @@ def test_the_leads_that_buy_the_exam():
 
 # --- the job on stand-ins ----------------------------------------------------------------------------------------------
 
-STEPS = ("plain", "price", "trick", "fresh", "strong", "seats", "exam-kinds")
+STEPS = ("plain", "price", "trick", "fresh", "strong", "strong-b", "seats", "exam-kinds")
 PROGRAMS = ("strike", "warm", "planner", "lone", "account", "gifts", "room", "exam")
-SMALL = {"plain": {"deals": 90}, "price": {"sessions": 6, "slots": 4, "deals": 10, "payers": 5, "lone-deals": 20}, "trick": {"gave": 400, "acting": 4, "calling": 4}, "fresh": {"sessions": 90}, "strong": {"sessions": 110, "alone": 2000},
+SMALL = {"plain": {"deals": 90}, "price": {"sessions": 6, "slots": 4, "deals": 10, "payers": 5, "lone-deals": 20}, "trick": {"gave": 400, "acting": 4, "calling": 4}, "fresh": {"sessions": 90}, "strong": {"sessions": 110, "alone": 2000}, "strong-b": {"sessions": 110, "alone": 2000},
          "seats": {"sessions": 60, "turned": 40}, "exam-kinds": {"sessions": 300}}
-PLAYED = {"plain": 90, "fresh": 90, "strong": 110, "alone": 2000, "seats": 60, "turned": 40, "exam": 300}
-GOOD = {"strike": 0.05, "formula": 14.0, "amateur": 14.0, "learned": 14.0, "folk": 14.0, "gut": 14.0, "exam formula": 9.0, "exam amateur": 8.0, "exam learned": 9.0, "share": 0.02}
-
+PLAYED = {"plain": 90, "fresh": 90, "strong": 110, "strong-b": 110, "alone": 2000, "seats": 60, "turned": 40, "exam": 300}
+GOOD = {"strike": 0.05, "formula": 14.0, "amateur": 14.0, "learned": 14.0, "folk": 14.0, "gut": 14.0, "exam formula": 9.0, "exam amateur": 8.0, "exam learned": 9.0, "share": 0.02, "share b": 0.02}
 
 def with_page(monkeypatch, page):
     """What the lab has said, for one test."""
@@ -174,7 +173,7 @@ class Machine:
     """The job's steps as the runner calls them, on stand-ins."""
 
     def __init__(self, tmp, skill=(), lab=WHOLE):
-        self.tmp, self.skill, self.lab, self.results = tmp, {**GOOD, **dict(skill)}, lab, tmp / "results"
+        self.tmp, self.skill, self.lab, self.results, self.second = tmp, {**GOOD, **dict(skill)}, lab, tmp / "results", "practised.bps"
         self.steps = kit.steps(lab)
         self.results.mkdir()
         with open(os.path.join(os.path.dirname(__file__), "stand_ins_3.py"), encoding="utf-8") as f:
@@ -190,10 +189,10 @@ class Machine:
         out = self.tmp / name
         out.mkdir(exist_ok=True)
         fill = {"{kit}/play.py": PLAY, "{out}": str(out), "{results}": str(self.results), "{threads}": "4", "{agent:big-tree-file}": "big.bps?tables=k&map=1", "{agent:second-file}": "second.bps?tables=k2&map=1",
-                "{file:practised}": "practised.bps", "{scratch}/answer.bps": "answer.bps", "python3": sys.executable, **{f"{{program:{p}}}": str(self.tmp / p) for p in PROGRAMS}}
+                "{file:practised}": self.second, "plcp:{file:b}?tables={cards:b}": "plcp:b.plcp?tables=kb", "{scratch}/answer.bps": "answer.bps", "python3": sys.executable, **{f"{{program:{p}}}": str(self.tmp / p) for p in PROGRAMS}}
         small = [y for k, v in SMALL.get(name, {}).items() for y in ("--" + k, v)]
         words = [str(x) for x in [*s["runs"][run]["cmd"], *small, *more]]
-        done = subprocess.run([fill.get(x, x.replace("{file:practised}", "practised.bps")) for x in words], capture_output=True, text=True, env={**os.environ, "SKILL": json.dumps(self.skill), "COLUMNS_OF_ROOM": self.columns, **env})
+        done = subprocess.run([fill.get(x, x.replace("{file:practised}", self.second)) for x in words], capture_output=True, text=True, env={**os.environ, "SKILL": json.dumps(self.skill), "COLUMNS_OF_ROOM": self.columns, **env})
         for at, _, files in os.walk(out):
             for f in files:     # as the runner names them in storage
                 if not f.endswith(".part"):
@@ -243,6 +242,8 @@ def test_a_good_form_gets_the_exam(good):
     price = json.loads((good.results / "after-price--price.json").read_text())["forms"]
     assert list(price) == ["V0", "V2", "V"] and price["V"]["words"] in first(said) and price["V"]["bound"] <= price["V0"]["bound"]
     assert price["V0"]["words"] == kit.forms(WHOLE)["V0"] and price["V2"]["c"] is None
+    # In the middle too, and at the upper bound attacker by attacker.
+    assert price["V"]["middle"] <= price["V0"]["middle"] and list(price["V"]["by"]) == ["off6", "trap6"] and all(top <= price["V0"]["by"][k][1] for k, (_, top) in price["V"]["by"].items())
     assert len(read.Reader(str(good.results), WHOLE, []).checks) == 0 and said.count("| V | ") >= 10 and "these kinds are honest: formula, amateur, blind kind" in said
     assert "| **135** |" not in said and "Milliseconds a decision among strong strangers" in said
 
@@ -262,7 +263,8 @@ def test_both_forms_and_the_simpler_one_if_they_are_near(tmp_path):
 
 
 @pytest.mark.parametrize("skill, why", [
-    ({"lone": 0.09}, "one of it alone with weak players and an attacker"), ({"every hand": -30.0}, "among strong strangers the second file loses at most 0.4"),
+    ({"lone": 0.09}, "one of it alone with weak players and an attacker"), ({"lone": 0.09, "who": "trap6"}, "one of it alone with weak players and an attacker"),
+    ({"every hand": -30.0}, "among strong strangers the second file loses at most 0.4"), ({"every hand b": -30.0}, "among players with the outside bot's file the second file loses at most 0.4"),
     ({"formula": 1.5, "amateur": 1.5, "gut": 1.5}, "at the honest kinds at least 3 ahead"), ({"learned": -30.0}, "behind at: learned"), ({"turned": 20.0}, "behind five of it, and one such stranger"),
     ({"ours": -9.0}, "behind alone among five of our plain file"), ({"exam amateur": -12.0}, "the exam would adopt it with a chance of one half or more (0.0")])
 def test_one_no_is_enough(good, tmp_path, skill, why):
@@ -271,11 +273,11 @@ def test_one_no_is_enough(good, tmp_path, skill, why):
     for p in good.results.iterdir():
         (m.results / p.name).write_bytes(p.read_bytes())
     k = next(iter(skill))
-    step = {"lone": "price", "every hand": "strong", "turned": "seats", "ours": "seats"}.get(k, "exam-kinds" if k.startswith("exam") else "fresh")
+    step = {"lone": "price", "every hand": "strong", "every hand b": "strong-b", "turned": "seats", "ours": "seats"}.get(k, "exam-kinds" if k.startswith("exam") else "fresh")
     if step == "price":         # its prices don't hang on it
         at = m.results / "after-price--price.json"
         got = json.loads(at.read_text())
-        at.write_text(json.dumps({**got, "lone": {a: [skill[k], 0.01] for a in sums.ATTACKERS}}))
+        at.write_text(json.dumps({**got, "lone": {a: [skill[k] if a == skill.get("who", a) else 0.0, 0.01] for a in sums.ATTACKERS}}))
     else:
         assert m.step(step).returncode == 0
     assert first(m.page()).startswith("**NOBODY, today's bot stays.**") and why in first(m.page()), first(m.page())
@@ -327,7 +329,7 @@ def test_nothing_is_said_before_everything_is_there_and_illegal_moves_come_first
     for p in good.results.iterdir():
         (folder / p.name).write_bytes(p.read_bytes())
     assert first(read.page(str(folder), WHOLE)).startswith("**THE EXAM IS FOR V**")
-    for name, what in (("after-fresh--gut-080.csv", "Fresh weak tables"), ("after-strong--alone.json", "Among strong strangers"), ("after-seats--turned.json", "Among strong files, other seats"), ("after-exam-kinds--amateur.json", "Would the exam see it?")):
+    for name, what in (("after-fresh--gut-080.csv", "Fresh weak tables"), ("after-strong--alone.json", "Among strong strangers"), ("after-strong-b--strong-000.csv", "Among players with the outside bot's file"), ("after-seats--turned.json", "Among strong files, other seats"), ("after-exam-kinds--amateur.json", "Would the exam see it?")):
         (folder / name).rename(tmp_path / name)
         assert first(read.page(str(folder), WHOLE)).startswith("**NOT YET.**") and what in first(read.page(str(folder), WHOLE))
         (tmp_path / name).rename(folder / name)
@@ -338,11 +340,12 @@ def test_nothing_is_said_before_everything_is_there_and_illegal_moves_come_first
 
 def test_what_the_programs_are_asked(good):
     """The councils at each table, without the kinds of model that know its players, and the strikes on the same deals with the prices low."""
-    forms = json.loads((good.results / "after-price--price.json").read_text())["forms"]
+    forms = json.loads((good.results / "after-price--price.json").read_text().replace("FILE2", good.second))["forms"]
     strikes = good.calls("strike")
     assert [("five" in a, a["books"], a["deals"]) for a in strikes[:2]] == [(False, "1", "90"), (True, "1", "90")] and strikes[1]["five"] == "practised.bps"
     councils = {a["council"]: a for a in strikes[2:]}
-    assert len(councils) == 4 and len({(a["seed"], a["deals"], a["count"]) for a in councils.values()}) == 1 and all(a["settings"] == "fcpa6,off6,trap6" for a in strikes)
+    assert len(councils) == 4 and len({(a["seed"], a["deals"], a["count"]) for a in councils.values()}) == 1
+    assert [a["settings"] for a in strikes] == ["fcpa6,off6,trap6"] * 2 + ["off6,trap6"] * 4
     struck = [sums.options(c) for c in councils if c != "plain"]
     assert all((x["pays"], x["credit"], x.get("second-pays", "0.01")) == ("0.06", "7.5", "0.01") for x in struck)
     notes = {("second" in sums.options(c)): a["notes"] for c, a in councils.items() if c != "plain"}
@@ -350,10 +353,11 @@ def test_what_the_programs_are_asked(good):
     kinds = {a["table"]: [sums.options(x).get("kinds") for x in a["arms"].split(",")] for a in good.calls("room") if a["table"] != "files"}
     assert kinds == {"formula": ["TDR"] * 2, "amateur": ["GTD"] * 2, "learned": ["GR"] * 2, "folk": ["GTDR"] * 2, "gut": ["GTDR"] * 2}
     assert all(a["price"] == "60" for a in good.calls("room")) and [a["first"] for a in good.calls("room") if a["table"] == "gut"] == ["0", "80"]
-    arms = {a["table"]: a["arms"].split(",") for a in good.calls("exam")}
+    arms = {a["table"]: a["arms"].split(",") for a in good.calls("exam") if a["arms"].startswith("council:")}
     assert arms["strong:blueprint:second.bps?tables=k2&map=1"] == [f"council:big.bps?tables=k&map=1&{forms[n]['words']}" for n in ("V0", "V")] == arms["formula"] == arms["lone:blueprint:second.bps?tables=k2&map=1"]
-    alone = next(a for a in good.calls("exam") if a["arms"].startswith("blueprint:"))
-    assert alone["arms"].split(",") == ["blueprint:big.bps?tables=k&map=1", "blueprint:practised.bps?tables=k&map=1"]
+    alone = {a["table"]: a["arms"].split(",") for a in good.calls("exam") if a["arms"].startswith("blueprint:")}
+    assert alone == dict.fromkeys(("strong:blueprint:second.bps?tables=k2&map=1", "strong:plcp:b.plcp?tables=kb"), ["blueprint:big.bps?tables=k&map=1", "blueprint:practised.bps?tables=k&map=1"])
+    assert [a["five"] for a in good.calls("room") if a["table"] == "files" and a["first"] == "0"] == ["second.bps?tables=k2&map=1", "plcp:b.plcp?tables=kb"]
     plays = next(a for a in good.calls("planner") if a["who"].startswith("plays:"))
     assert (plays["who"], plays["five"]) == ("plays:answer.bps?tables=k&map=1", "practised.bps?tables=k&map=1")
 
@@ -377,6 +381,21 @@ def test_what_is_there_isnt_played_again(good, tmp_path):
     (tmp_path / "fresh" / "gut-080.csv").unlink()
     assert m.step("fresh").returncode == 0 and [(a["table"], a["first"]) for a in m.calls("room")] == [("gut", "80")]
     assert m.step("price").returncode == 0 and not m.calls("warm") and not m.calls("planner")
+
+
+def test_the_second_file_may_lie_elsewhere_on_the_next_machine(tmp_path):
+    """The first machine is stopped after the trick. The next one has its files in another folder, and goes on with the same prices. Other words, or another order, it refuses."""
+    m = Machine(tmp_path).all(steps=STEPS[:3])
+    m.second = "elsewhere/practised.bps"
+    done = m.step("fresh")
+    assert done.returncode == 0, done.stderr
+    price = json.loads((m.results / "after-price--price.json").read_text())["forms"]["V"]
+    arms = m.calls("room")[0]["arms"].split(",")
+    assert sums.options(price["words"])["second"] == "FILE2" and sums.options(arms[1])["second"] == m.second
+    assert sums.options(arms[1])["pays"] == f"{price['P']:g}" and sums.options(arms[1])["second-pays"] == f"{price['c']:g}"
+    m.steps = kit.steps(page(**{"next council": "credit=6&agree=off&bluffs=agree"}))
+    done = m.step("seats")
+    assert done.returncode != 0 and "the prices belong to other forms" in done.stderr
 
 
 def test_no_half_finished_folder_travels_through_the_bucket(good):
@@ -420,7 +439,8 @@ def test_the_strikes_are_the_labs(good):
     assert lab
     told = sums.councils(str(good.results / "after-price--odds-V.txt"), 0.06)
     got = sums.strikes(str(good.tmp / "price" / "strikes"), "V", told, 4)
-    wins, error, books, doubt = got["fcpa6"]
+    assert list(got) == ["off6", "trap6"]
+    wins, error, books, doubt = got["off6"]
     assert wins == pytest.approx(0.25, abs=0.1) and 0 < error < 0.1 and books == pytest.approx(0.01, abs=1e-6) and doubt == pytest.approx(0.002 * 2 ** 0.5 / 4 ** 0.5, rel=0.3)
 
 
@@ -457,8 +477,8 @@ def test_the_page_makes_a_whole_job(monkeypatch):
     assert cfg["files"]["practised"] == {"file": "practised.bps", "bytes": 16500000000, "sha256": "a" * 64, "cards": "k200", "read": MC.READ}
     assert "second-file:practised.bps" in kit.A.reuse(cfg)
     text = json.dumps(cfg["steps"])
-    assert "FORMS" not in text and '"WON"' not in text and text.count("--form") == 3 * 7 and "--won" in text and "fcpa6=+7.5\\u00b11.1" in text
-    assert [s["name"] for s in cfg["steps"] if "b" in S.wants(s)] == ["river-truth-b"] == [cfg["steps"][-1]["name"]]
+    assert "FORMS" not in text and '"WON"' not in text and text.count("--form") == 3 * 8 and "--won" in text and "fcpa6=+7.5\\u00b11.1" in text
+    assert [s["name"] for s in cfg["steps"] if "b" in S.wants(s)] == ["strong-b", "river-truth-b"] and cfg["steps"][-1]["name"] == "river-truth-b"
     assert not S.sealed(text)
 
 
@@ -477,7 +497,7 @@ def test_the_settings_are_whole(tmp_path, monkeypatch):
         kit.settings(str(tmp_path))
     with_page(monkeypatch, WHOLE)
     (tmp_path / kit.A.OLD).write_text("PROJECT=p\nBUCKET=secret-bucket\nSERVICE_ACCOUNT=s@p.iam.gserviceaccount.com\nRUN_NAME=old\n")
-    assert kit.settings(str(tmp_path)) == "ready: plain, br6, price, trick, fresh, strong, seats, exam-kinds, river-truth, river-truth-b"
+    assert kit.settings(str(tmp_path)) == "ready: plain, br6, price, trick, fresh, strong, strong-b, seats, exam-kinds, river-truth, river-truth-b"
     got = kit.A.env(str(tmp_path / kit.A.SETTINGS))
     assert (got["PROJECT"], got["RUN_NAME"], got["TRAINER_PYTHON_MODULE"]) == ("p", "council-3", "tools.exam.steps") and kit.A.SETTINGS == "cloud-council-3.env"
     s = cloud.load(str(tmp_path / kit.A.SETTINGS), environ={}, require_file=True)
@@ -490,3 +510,28 @@ def test_the_result_names_each_step_and_the_rivers_never_hides_the_councils(good
     assert "**THE EXAM IS FOR V**" in kit.result(str(good.results)) and "- **river-truth-b:** not reached yet" in kit.result(str(good.results))
     monkeypatch.setattr(kit.river, "page", lambda folder: 1 / 0)
     assert "**THE EXAM IS FOR V**" in kit.result(str(good.results)) and "THE RIVER'S RESULTS COULDN'T BE READ" in kit.result(str(good.results))
+
+
+def test_what_the_exam_sees_among_strong_files():
+    """Its four strong tables: our own file, two strangers of our own making, the outside bot. The page's sentence, the reader's weights and the exam's own pool say the same."""
+    r = module("exam_fourth_chances_too", "exam", "fourth", "chances.py").row()
+    assert r["pool"] == ["big-tree", *r["strangers"]] and r["strangers"] == ["stranger", "second", "bot"] and sum(read.POOL.values()) == 3 and list(read.POOL) == list(read.STRANGERS)
+    with open(os.path.join(FOLDER, "README.md"), encoding="utf-8") as f:
+        assert "so it is twice `strong` and once `strong-b`, over four" in f.read()
+    assert read.pooled({"strong": (-0.4, 0.1), "strong-b": (-0.8, 0.2)}) == pytest.approx((-0.4, 0.2 * 2 ** 0.5 / 4))
+
+
+def test_a_wide_bound_alone_is_no_easy_bar(tmp_path):
+    """Two forms with the same upper bounds, one of them worth more in the middle: that one is held to the middle. BR6's room is worked out by the same bars."""
+    play = load("council_3_play_bars", PLAY)
+    p, asked = play.Play(argparse.Namespace(file="", out="", form=[], threads=1, br6_ours="+1.66±0.44")), []
+
+    def account(folder, credit, opens, seconds, *ask):
+        asked.append(ask)
+        its = 100 * seconds["br6"][0]
+        return {"at": [{"middle": its, "bound": its + 2, "by": [{"middle": its, "bound": its + 2}, {"middle": its - 1, "bound": its + 1}]}]}
+    p.account = account
+    alone, pair = {"fcpa6": (0.1, 0.01, 0.0, 0.0)}, {"P": 0.1, "c": 0.05}
+    assert p.room_for_br6("", 7.5, {}, alone, pair, [(8.0, 30.0), (8.0, 30.0)]) == pytest.approx(8.0, abs=0.5)          # the middle stops it
+    assert p.room_for_br6("", 7.5, {}, alone, pair, [(50.0, 30.0), (50.0, 11.0)]) == pytest.approx(10.0, abs=0.5)       # the second attacker's own bound
+    assert set(asked) == {("--at", "0.1:0.05")}

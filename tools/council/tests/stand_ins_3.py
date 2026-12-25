@@ -47,7 +47,7 @@ elif me == "strike":
     council = a.get("council", "plain")
     for k in range(int(a["count"])):
         slot = "" if council == "plain" else "_" + "_".join(next(x for x in open(a["slots"]) if x.startswith(f"{k} ")).split()[1:])
-        for t, base in (("fcpa6", 1.0), ("off6", 0.8), ("trap6", 0.9)):
+        for t, base in ((t, {"fcpa6": 1.0, "off6": 0.8, "trap6": 0.9}[t]) for t in a["settings"].split(",")):
             path = f"{a['to']}_{t}_{k}{slot}.csv"
             if os.path.exists(path):
                 continue
@@ -65,20 +65,25 @@ elif me == "planner":
         name = "plays_" + who[6:].partition("?")[0].rpartition("/")[2].removesuffix(".bps") if who.startswith("plays:") else who.replace(":", "_")
         rows(os.path.join(a["to"], name + ".csv"), "session,hand,seat,class,tenth,won,shown,booked,sure,open,account", lines)
 elif me == "account":
-    def danger(text):
-        return max((float(x[0]) + 2 * float(x[1])) for x in (y.split(":") for y in text.split(",")))
+    def dangers(text):
+        return [float(x[0]) + 2 * float(x[1]) for x in (y.split(":") for y in text.split(","))]
 
     def at(p, c):
         """Made up: the more a hand costs, the less is won. Twice the price, half the win."""
-        got = max(0.6 * danger(a["open"]) / p, 0.0 if c is None else 0.6 * danger(a["second"]) / c)
-        return {"P": p, "c": c, "bound": got, "middle": got - 1, "worst fixed plan": got - 2}
+        by = [max(0.6 * x / p, 0.0 if c is None else 0.6 * max(dangers(a["second"])) / c) for x in dangers(a["open"])]
+        return {"P": p, "c": c, "bound": max(by), "middle": max(by) - 1, "worst fixed plan": max(by) - 2, "by": [{"middle": x - 1, "bound": x} for x in by]}
     if "at" in a:
         print(json.dumps({"at": [at(float(x.split(":")[0]), float(x.split(":")[1]) if ":" in x else None) for x in a["at"].split(",")]}))
     else:
-        bar, second = float(a["bar"]), "second" in a
-        p = next((p for p in range(1, 51) if at(p / 100, min(p, 15) / 100 if second else None)["bound"] <= bar), None)
-        c = next((c for c in range(1, min(p, 15) + 1) if at(p / 100, c / 100)["bound"] <= bar), None) if p and second else None
-        print(json.dumps({"bar": bar, "lowest": at(p / 100, c / 100 if c else None) if p else None}))
+        n, second = len(dangers(a["open"])), "second" in a
+        bars = [tuple(map(float, x.split(":"))) for x in a["bars"].split(",")] if "bars" in a else [(float("inf"), float(a["bar"]))] * n
+        assert len(bars) == n
+
+        def holds(p, c):
+            return all(x["middle"] <= m and x["bound"] <= top for x, (m, top) in zip(at(p, c)["by"], bars))
+        p = next((p for p in range(1, 51) if holds(p / 100, min(p, 15) / 100 if second else None)), None)
+        c = next((c for c in range(1, min(p, 15) + 1) if holds(p / 100, c / 100)), None) if p and second else None
+        print(json.dumps({"lowest": at(p / 100, c / 100 if c else None) if p else None}))
 elif me == "lone":
     more = SKILL.get("lone", 0.0)
     rng = random.Random(4)
@@ -99,8 +104,10 @@ elif me == "room":
         row(s, "plain", played=round(luck * size, 3))
         for i, arm in enumerate(a["arms"].split(",")):
             own, top = random.Random(f"{a['table']} {s} {i}"), 8.0 + skill(arm, a["table"])
-            second = int(a["hands"]) * (SKILL.get("share", 0.1) if a["table"] == "files" else 0.3) if form(arm) in ("T", "V") else 0
-            row(s, arm, played=round((luck + top + own.gauss(0, 30)) * size, 3), priced=round((8.0 + own.gauss(0, 8)) * size, 3), switched=round((top - 8.0 + own.gauss(0, 4)) * size, 3) if second else 0.0, changed=20 + 30 * i,
+            share = "share b" if a.get("five", "").startswith("plcp:") else "share"
+            second = int(a["hands"]) * (SKILL.get(share, 0.1) if a["table"] == "files" else 0.3) if form(arm) in ("T", "V") else 0
+            wide = 0.15 if a["table"] == "files" else 1.0       # two councils lie nearer to each other among strong files
+            row(s, arm, played=round((luck + top + own.gauss(0, 30 * wide)) * size, 3), priced=round((8.0 + own.gauss(0, 8 * wide)) * size, 3), switched=round((top - 8.0 + own.gauss(0, 4 * wide)) * size, 3) if second else 0.0, changed=20 + 30 * i,
                 second=int(second), open=int(second // 2), illegal=BAD)
     rows(a["out"], ",".join(columns), lines)
     who = ["plain", *a["arms"].split(",")]
@@ -116,7 +123,7 @@ elif me == "exam":
     n, arms, table = int(a["sessions"]), a["arms"].split(","), a["table"].partition(":")[0]
     luck = [random.Random(s).gauss(0, 100) for s in range(n)]
     if all(x.startswith("blueprint:") for x in arms):       # our file and the second one in every hand
-        tops, apart = [0.0, SKILL.get("every hand", -3.0)], 20
+        tops, apart = [0.0, SKILL.get("every hand b" if "plcp:" in a["table"] else "every hand", -3.0)], 20
     else:       # at `lone` the figure is the stranger's
         where = "exam " + table if table in ("formula", "amateur", "learned") else "turned" if table == "lone" else "strangers" if "second" in a["table"] else "ours"
         tops, apart = [skill(x, where) for x in arms], 30 if where.startswith("exam") else 5

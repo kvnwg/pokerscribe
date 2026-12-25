@@ -13,7 +13,7 @@ On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second` and `~/.config/pok
 cd ~/pokerscribe && df -h ~ | tail -1 && git switch main && git -c gc.auto=0 -c maintenance.auto=false pull --ff-only && git status --short
 ```
 
-**2. The settings and the config**, both outside the repo. First the page, which must be whole, and the price, step by step. Then `ready` and `sources match` with the commit, which goes into the result, and the ten steps.
+**2. The settings and the config**, both outside the repo. First the page, which must be whole, and the price, step by step. Then `ready` and `sources match` with the commit, which goes into the result, and the eleven steps.
 
 ```bash
 cd ~/pokerscribe && python3 docs/research/runs/council/next_version/council_3/prepare.py lab && python3 docs/research/runs/council/next_version/council_3/prepare.py price

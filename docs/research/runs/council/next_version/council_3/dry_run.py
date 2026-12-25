@@ -7,7 +7,7 @@ It runs the real job (``tools/exam/steps.py``) under the real cloud supervisor. 
 What stands in for what:
 - ``big-tree``: BIG.bps, a few minutes of the same trainer in the same tree (``six-mwi``, merged limps, 128 hands a deal, lean storage), with the 10 card groups a street of K10;
 - the second file: FILE2.bps, a few minutes in the same tree with the same card groups, with weak players in the practice (``weak_seats``);
-- the second stranger: FILE.bps, a whole lab file on the same card tables;
+- the second stranger: FILE.bps, a whole lab file on the same card tables. The outside bot's file is the real one, 28 GB;
 - the lab's page: ``PAGE`` below, both forms, so that every command is played with all four councils;
 - the bucket: a local folder. The machine: this container;
 - the sizes: ``SMALL``. So few sessions prove nothing, so the bars are out of the way here. The known reading has its full size.
@@ -39,10 +39,11 @@ SMALL = {
     "trick": {"gave": 20, "acting": 4, "calling": 4, "bar": 100000},
     "fresh": {"sessions": 4, "hands": 60},
     "strong": {"sessions": 4, "alone": 8, "hands": 60},
+    "strong-b": {"sessions": 4, "alone": 8, "hands": 60},
     "seats": {"sessions": 4, "turned": 4, "hands": 60},
     "exam-kinds": {"sessions": 4, "hands": 60},
     "river-truth": {"numbers": 8}, "river-truth-b": {"numbers": 8}}
-READ = {"fresh": 4, "strong": 4, "alone": 8, "seats": 4, "turned": 4, "exam": 4}
+READ = {"fresh": 4, "strong": 4, "strong-b": 4, "alone": 8, "seats": 4, "turned": 4, "exam": 4}
 PLACES = {f"after-fresh--{x}-000.csv" for x in ("formula", "amateur", "learned", "folk", "gut")}
 
 
@@ -53,8 +54,6 @@ class DryRun(D.DryRun):
         page = {**real("lab.json"), **PAGE, "file": {"run": "dry-practice", "file": "practised.bps", "bytes": str(int(prepare.BIG_TREE)), "sha256": "0" * 64}}
         prepare.load = lambda n: json.loads(json.dumps(page)) if n == "lab.json" else real(n)
         cfg, runs = prepare.config(), {**prepare.A.RUNS, prepare.SECOND: "dry-practice"}
-        if not a.b:
-            next(s for s in cfg["steps"] if s["name"] == "river-truth-b").update({"on": "no", "why off": "28 GB of the outside bot aren't fetched for a dry run without --b"})
         for n, f in cfg["files"].items():
             at = os.path.join(self.bucket, runs[n], "artifacts")
             os.makedirs(at, exist_ok=True)
@@ -104,7 +103,7 @@ class DryRun(D.DryRun):
         assert os.path.exists(os.path.join(self.run, "machine-2.deleted"))
         two, states = self.kept(), self.states(cfg)
         assert all(two[n] == one[n] for n in one if "--" in n), "a finished file was made again"
-        assert {n for n, s in states.items() if s["state"] != "done"} == (set() if self.a.b else {"river-truth-b"}) and PLACES <= set(two), states
+        assert {n for n, s in states.items() if s["state"] != "done"} == set() and PLACES <= set(two), states
         self.report["machine 2"] = {"seconds": round(time.time() - t0), "steps": states}
         self.report["files"] = two
         got = os.path.join(self.root, "got")
@@ -128,10 +127,10 @@ class DryRun(D.DryRun):
 
 def main() -> int:
     p = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
-    p.add_argument("--root", required=True, help="a new folder outside the repo, with 10 GB free")
+    p.add_argument("--root", required=True, help="a new folder outside the repo, with 10 GB free, and 28 more without --b")
     for x in ("big", "practised", "second", "cards"):
         p.add_argument("--" + x, required=True)
-    p.add_argument("--b", help="the outside bot's file and card tables, fetched before (an earlier run's work/outside-file). Without it the last step is off here")
+    p.add_argument("--b", help="the outside bot's file and card tables, fetched before (an earlier run's work/outside-file). Without it the job fetches its 28 GB itself, as on the rented machine")
     p.add_argument("--gb", type=float, default=9.0, help="the memory that must be free for the small BR6")
     p.set_defaults(quick=False)
     d = DryRun(p.parse_args())

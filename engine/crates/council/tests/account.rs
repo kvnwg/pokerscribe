@@ -6,7 +6,7 @@
 #[allow(dead_code)]
 #[path = "../examples/account/sums.rs"]
 mod sums;
-use sums::{worst, Account, Strike};
+use sums::{worst, Account, Bar, Strike};
 
 fn payers() -> Vec<Vec<Vec<(f64, f64)>>> {
     let read = |name: &str| {
@@ -73,26 +73,43 @@ fn full_freedom_is_the_exact_sum() {
 #[test]
 fn the_lowest_pair_holds_and_the_next_lower_ones_dont() {
     let account = Account::new(payers(), 7.5, 0.025);
-    let opens = [strike(0.3, 0.05, 0.0, 0.0)];
+    let held = |x: Strike, bound: f64| (x, Bar { middle: f64::INFINITY, bound });
+    let open = strike(0.3, 0.05, 0.0, 0.0);
     let seconds = [strike(0.137, 0.02, 0.0, 0.0), strike(0.1, 0.02, 0.0, 0.0)];
-    let bar = 25.0;
-    let (p, c) = account.lowest(1, &opens, &seconds, bar).expect("a pair");
+    let opens = [held(open, 25.0)];
+    let (p, c) = account.lowest(1, &opens, &seconds).expect("a pair");
     let c = c.expect("a price of the second file");
     // First the lowest P for which any c up to P holds (P itself is the dearest of them), then the lowest c.
-    assert!(p > 0.06 && c < p && !account.holds(p - 0.01, Some(p - 0.01), &opens, &seconds, bar), "P {p} c {c}");
-    assert!(account.holds(p, Some(c), &opens, &seconds, bar) && !account.holds(p, Some(c - 0.01), &opens, &seconds, bar), "P {p} c {c}");
+    assert!(p > 0.06 && c < p && !account.holds(p - 0.01, Some(p - 0.01), &opens, &seconds), "P {p} c {c}");
+    assert!(account.holds(p, Some(c), &opens, &seconds) && !account.holds(p, Some(c - 0.01), &opens, &seconds), "P {p} c {c}");
     // By hand, one cent after the other, it is the same pair.
     let cents = |n: u32| f64::from(n) / 100.0;
-    let slow = (1..=50).find(|&x| account.holds(cents(x), Some(cents(x.min(15))), &opens, &seconds, bar)).map(cents);
+    let slow = (1..=50).find(|&x| account.holds(cents(x), Some(cents(x.min(15))), &opens, &seconds)).map(cents);
     assert_eq!(slow, Some(p));
     // The worst attacker sets the pair, in both places, and a bar that nobody can reach gives none.
-    assert_eq!(account.lowest(1, &opens, &seconds[..1], bar), Some((p, Some(c))));
-    assert_eq!(account.lowest(1, &[opens[0], strike(0.2, 0.05, 0.0, 0.0)], &seconds, bar), Some((p, Some(c))));
-    assert!(account.lowest(1, &[opens[0], strike(0.4, 0.05, 0.0, 0.0)], &seconds, bar).expect("a pair").0 > p);
-    assert_eq!(account.lowest(48, &opens, &seconds, -100.0), None);
+    assert_eq!(account.lowest(1, &opens, &seconds[..1]), Some((p, Some(c))));
+    assert_eq!(account.lowest(1, &[opens[0], held(strike(0.2, 0.05, 0.0, 0.0), 25.0)], &seconds), Some((p, Some(c))));
+    assert!(account.lowest(1, &[opens[0], held(strike(0.4, 0.05, 0.0, 0.0), 25.0)], &seconds).expect("a pair").0 > p);
+    assert_eq!(account.lowest(48, &[held(open, -100.0)], &seconds), None);
     // Without a second file only P is looked for.
-    let alone = account.lowest(1, &opens, &[], bar).expect("a price");
-    assert!(alone.1.is_none() && alone.0 <= p && account.holds(alone.0, None, &opens, &[strike(0.0, 0.0, 0.0, 0.0)], bar));
+    let alone = account.lowest(1, &opens, &[]).expect("a price");
+    assert!(alone.1.is_none() && alone.0 <= p && account.holds(alone.0, None, &opens, &[strike(0.0, 0.0, 0.0, 0.0)]));
+}
+
+#[test]
+fn safe_in_the_middle_too_and_each_attacker_by_its_own_bar() {
+    // Few strikes make a yardstick look worse than it is: its upper bound is high only because its error is wide. By the bounds alone a form that truly gives more away would pass.
+    let account = Account::new(payers(), 7.5, 0.025);
+    let (yardstick, form) = (strike(0.2, 0.15, 0.0, 0.0), strike(0.4, 0.02, 0.0, 0.0));
+    let none = strike(0.0, 0.0, 0.0, 0.0);
+    let its = account.bound(0.06, None, yardstick, none);
+    let at = |middle: f64| account.lowest(1, &[(form, Bar { middle, bound: its.bound })], &[]).expect("a price").0;
+    assert!(at(f64::INFINITY) < at(its.middle), "{} and {}", at(f64::INFINITY), at(its.middle));
+    assert!(account.bound(at(its.middle), None, form, none).middle <= its.middle && account.bound(at(its.middle) - 0.01, None, form, none).middle > its.middle);
+    // One whose strikes are hardly known has a wide bound on both sides. Held to its own bar it doesn't make the others' prices dear.
+    let (sure, wide) = ((strike(0.2, 0.02, 0.0, 0.0), Bar { middle: 20.0, bound: 25.0 }), strike(0.2, 0.3, 0.0, 0.0));
+    let price = |bound: f64| account.lowest(1, &[sure, (wide, Bar { middle: 20.0, bound })], &[]).expect("a price").0;
+    assert!(price(60.0) < price(25.0) && price(1000.0) == account.lowest(1, &[sure, (strike(0.2, 0.0, 0.0, 0.0), sure.1)], &[]).expect("a price").0);
 }
 
 #[test]
