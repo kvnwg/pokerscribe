@@ -1,6 +1,20 @@
 # Today's safer council against single real people ($0)
 
-**A first look, written before its first figure (25 December 2026, 04:25 UTC). It decides nothing and adopts nothing.**
+**Read on 25 December 2026, 05:20 UTC. The safer council wins 18.9 ± 1.2 bb/100 more than its file alone from single real people it has never seen. The old rule engine B0 still wins 15.6 ± 3.1 more than this lab file with the council.** It decides nothing and adopts nothing.
+
+| The same seat at the same 1,000 tables, 300 hands each, seed 1,317,844 | bb/100 | More than the plain file |
+| --- | --- | --- |
+| The lab file alone | +11.2 ± 2.2 | |
+| **The lab file with today's safer council** | **+30.1 ± 2.2** | **+18.9 ± 1.2** |
+| `tag`, a simple tight player | +27.2 ± 1.8 | +16.1 ± 2.4 |
+| B0, the old rule engine (played before, `engine/crates/folk/README.md`) | +45.7 ± 2.2 | |
+
+- **The council's gain holds up at the kind of player that nobody built it for:** 15.8 errors, and between +14.6 and +22.8 in each of the five blocks of 200 tables. At the exam's three weak kinds it was 12, at the blind kind `gut` 30.
+- **The file is the weak part here, as expected.** Real people limp a lot, and this file knows limps from the small blind only. Our next full-size file and the outside bot's both know limps from every seat, so the next question is what they win at these tables.
+- **`tag` came out the same as in the folk's own page**, so these are the same tables.
+- Looked at once before the end, after 400 tables (+19.2 ± 1.9). The size had been fixed before, and nothing was changed.
+
+The plan as it was written before its first figure (04:25 UTC):
 
 The new weak players of `engine/crates/folk` are made of single real people, and whoever wrote them never saw the council. Their tuning people are open to builders. The sealed ones stay shut: they judge the next version of the council, once.
 

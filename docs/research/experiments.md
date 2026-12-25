@@ -12313,6 +12313,13 @@ No file and no strength result. `runs/trainer_hands/full_size/RESULTS.md`.
 - **Not in the error: the luck of a training.** Files of one recipe have differed by 0.3 to 0.5. A second training, still running, measures it here. Not shown: that 200 card groups behave the same.
 - Adopts nothing. `runs/trainer_length/README.md`, seeds 1,316,923 to 1,316,930.
 
+## Today's safer council against single real people: 18.9 more than its file (25 Dec 2026, $0)
+
+**`runs/council/folk/README.md`.** A first look, planned before its first figure, that decides nothing. The tuning people of the folk (below), 1,000 tables of 300 hands, seed 1,317,844, a lab file with all 200 card groups.
+
+- **The safer council wins +18.9 ± 1.2 bb/100 on top of its file** (+30.1 ± 2.2 against +11.2 ± 2.2), from people that neither the council nor its models were made with.
+- **B0 still wins more there: +45.7 ± 2.2.** Real people limp a lot, and this file knows limps from the small blind only. To be played next: files that know limps from every seat.
+
 ## A new kind of weak player, made of single real people: the folk (25 Dec 2026, $0)
 
 A judge for an agent that adapts to weaker players, written without knowing how that agent works. Crate:
