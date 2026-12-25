@@ -1,7 +1,8 @@
 # A fifth kind of model, made of single people: what came out
 
 **Read with the usual caution (25 December 2026, 10:20 UTC, once): by the rule written beforehand, single people do not go into the next version.** At the folk's tuning people the average of five wins +2.6 ± 3.2 bb/100 more than the average of our four kinds. That is 0.8 errors, and 2.5 were asked. Even the folk's own network,
-the right maker by construction, brings only +6.3 ± 3.6. The runs at the weak kinds are still playing.
+the right maker by construction, brings only +6.3 ± 3.6.
+**Elsewhere single people don't hurt, they help** (11:55 UTC, once): +7.5 ± 2.1 (3.5 errors) over the exam's three weak kinds and the blind kind `gut`. That was a check against harm (rule 2). It can't let P in, because rule 1 asked for the folk. It is a reason to ask again, on fresh cards, for the version after the next.
 
 The plan, its rules and its seeds were written first: `PLAN.md`. $0, offline. Nothing here adopts anything.
 
@@ -53,6 +54,25 @@ bb/100 more than the plain file. **Priced** means that both moves, ours and the 
 
 1. **P alone had a quarter of the deals.** Every kind gets a full set of deals of its own, so the average of four plays out four times as many hands for a decision. That makes "alone" look worse than its knowledge. I saw this after the figures, so it doesn't change the answer. 
 2. **The truth wins less than the best mixture.** That can't be about knowledge. No mix-up was found: the five that the truth knows are the five who sit there, and the players' copies repeated all 1.97 million moves. Few deals were the likeliest reason, and a run on fresh sessions fits that, without proving it (next section).
+
+## At the other kinds of weak player
+
+**Read once on 25 December 2026, 11:55 UTC. Rule 2 asked whether P hurts elsewhere. It doesn't.** The average with and without P, with the usual caution, price 0.06, 80 sessions of 300 hands at each place, priced. As in the room, the kind of model that is related to the players is left out.
+
+| Place | Without P, over the plain file | Our own people: more | Their voice a half: more | *Lent people: more* |
+| --- | --- | --- | --- | --- |
+| Formula | +40.6 ± 5.0 | +1.8 ± 4.0 | -0.0 ± 4.8 | *+1.9 ± 4.3* |
+| Amateur | +8.5 ± 4.0 | **+10.7 ± 3.0 (3.6)** | +8.8 ± 3.8 | *+5.8 ± 3.3* |
+| Learned (P is a relative there) | +9.5 ± 2.0 | **+14.7 ± 3.0 (5.0)** | +17.3 ± 3.1 | *+19.1 ± 3.0* |
+| `gut`, the blind kind | +64.9 ± 6.3 | +2.7 ± 6.2 | +2.6 ± 7.0 | *+1.3 ± 5.7* |
+| **Plain average of the four** | | **+7.5 ± 2.1 (3.5)** | +7.2 ± 2.5 (2.9) | *+7.0 ± 2.1 (3.3)* |
+| Without the learned kind | | +5.1 ± 2.6 (1.9) | +3.8 ± 3.1 (1.2) | *+3.0 ± 2.6 (1.1)* |
+
+- **P is behind nowhere.** Its lead is shown at two places, and one of them is a relative's.
+- **At the learned kind the council had only two kinds of model left** (G and R), so any third one brings a lot there.
+- **Half a voice isn't better than a full one** outside the folk, so nothing speaks for it here.
+- **The rules stay as written.** They asked for a gain at the folk, because people like those are what we want to win from. There P brought +2.6 ± 3.2.
+- **By the next version's own figure** (looked at afterwards, it decides nothing; `../next_version/PLAN.md`: half the four kinds with P left out at the learned one, half the folk) P would be 3.2 ± 1.9 ahead at the same price. Its own price isn't known. A fifth kind of model may need a higher one, and it makes a move about 1.6 times as slow.
 
 ## Does the council need more played-out hands?
 
