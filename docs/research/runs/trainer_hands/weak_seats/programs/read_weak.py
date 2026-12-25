@@ -2,6 +2,7 @@
 With a05, a10, a20, gr10 and td10 there it also reads the plan's rule (../README.md): the unrelated gain, the honest share, and which form is chosen.
 read_weak.py second FOLDER BASE FORM... GR TD    the second pilot's rule (../PILOT2.md): the forms, and the two files without two kinds.
 read_weak.py council FOLDER BASE FILE...    what is left of a FILE's gain when it and BASE both carry the same council (lab.sh council).
+read_weak.py seen FOLDER                    how well trained the situations are that each file played from (lab.sh seen).
 read_weak.py pack FOLDER GR|TD              one pair of the reading as JSON, from what pair.sh wrote; the council's part as soon as it is there.
 read_weak.py reading LINES                  the reading, once, from LINES/pair-1.json to pair-4.json: the rule is in ../README.md."""
 import array, csv, glob, json, math, os, sys
@@ -105,7 +106,17 @@ def second(o, base, *files):
     read = [(F[gr], "learned"), (F[td], "formula"), (F[td], "amateur")]; gain, c = over([f[t] for f, t in read]), sum(curve2(-f["alone"][0]) for f, _ in read) / 3; needs = max(1.5 * c, c + 1)
     print(f"Unrelated gain {show(gain)}, the trembling hand for the same losses {c:+.2f}, needs {needs:+.2f}: rule 2 " + ("HOLDS" if gain[0] >= needs else "FAILS"))
 
+def seen(o):
+    r = {}   # by file and table: decisions by street and by how well the situation was trained
+    for p in sorted(glob.glob(f"{o}/seen-*.txt")):
+        for l in open(p): d = json.loads(l); r[os.path.basename(d["marks"])[:-4].removesuffix("-time"), os.path.basename(p).split(".")[0][5:]] = d["seen"]
+    print("| File | Table | Decisions | Never met | Met, no average | Under 8 visits | Under 64 | After the flop: no average | Under 8 |\n| --- | --- |" + " --- |" * 7)
+    for (x, t), rows in sorted(r.items(), key=lambda q: (KINDS.index(q[0][1]), q[0][0])):
+        a, late = [sum(c) for c in zip(*rows)], [sum(c) for c in zip(*rows[1:])]; n, m = sum(a), sum(late)
+        print(f"| {x} | {t} | {n:,} | " + " | ".join(f"{100 * v / n:.2f}%" for v in a[:4]) + f" | {100 * sum(late[:2]) / m:.2f}% | {100 * late[2] / m:.2f}% |")
+
 def main():
+    if sys.argv[1] == "seen": return seen(sys.argv[2])
     if sys.argv[1] == "second": return second(*sys.argv[2:])
     if sys.argv[1] == "pack": return pack(*sys.argv[2:])
     if sys.argv[1] == "reading": return reading(sys.argv[2])

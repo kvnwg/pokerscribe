@@ -2,10 +2,11 @@
 # The weak seats' lab, step by step. $0, 4 cores, 15 GB of memory. Goes on where it stopped; a training that was cut off starts again.
 #   lab.sh build                 today's judges from the commit this branch began at (as ../tremble/programs/pair.sh builds them), and this branch's programs into $W/bin
 #   lab.sh cards                 the two card tables, the stranger, the evaluator's rows
-#   lab.sh train NAME SEED KINDS CHANCE        one training of 12 minutes: NAME-time.bps
+#   lab.sh train NAME SEED KINDS CHANCE        one training of 12 minutes: NAME-time.bps. CHANCE may name free opponents too (0.1+one, 0.1+all)
 #   lab.sh weak NAME...  and  lab.sh strong NAME...   the two halves of it: the weak kinds, and strangers with fcpa6 and off6
 #   lab.sh attack SETTING NAME...   one attacker: fcpa6, off6 or wide-t
 #   lab.sh council NAME KIND...  our best bot's council on the file, on the exam's sessions of these kinds: what it wins on top of the file, priced; 100 sessions, the BLOCKth hundred
+#   lab.sh seen NAME...          how well trained the situations are that a file plays from at the weak tables (../tremble/programs/marks.patch, in a copy of the code)
 #   lab.sh judge NAME...         each file beside e0, on the same cards: among strangers, at the weak kinds and the folk, against fcpa6
 # Nothing else may run beside a training: it goes by the clock.
 set -uo pipefail
@@ -50,6 +51,15 @@ weak() {
   files="$BASE-time=$O/$BASE-time.bps"; for x in "$@"; do files="$files,$x-time=$O/$x-time.bps"; done; g=$(echo "$*" | tr ' ' +)
   for t in formula amateur learned; do step weak-$t.$g.json $BIN/free_check --files "$files" --tables $W/k20 --at $t --seed $WEAK --sessions $SESSIONS --threads $T; done
   step weak-folk.$g.json $BIN/free_check --files "$files" --tables $W/k20 --at folk --seed $FOLK --sessions $SESSIONS --threads $T
+}
+seen() {
+  local S=$W/src-seen t x files g f; [ -x $BIN/free_check_seen ] || {
+    rm -rf $S; mkdir -p $S; (cd $ROOT && git archive HEAD engine data) | tar x -C $S; (cd $S && patch -p1 < $D/../../tremble/programs/marks.patch) \
+      && (cd $S/engine && CARGO_TARGET_DIR=$W/target-seen cargo build --release -p exam --example free_check) && cp $W/target-seen/release/examples/free_check $BIN/free_check_seen || stop "build seen" /dev/null; }
+  files=$(for x in "$@"; do printf ',%s=%s' $x $O/$x-time.bps; done); g=$(echo "$*" | tr ' ' +)
+  for t in formula amateur learned folk; do f=$O/seen-$t.$g.txt; [ -s $f ] && continue
+    $BIN/free_check_seen --files "${files#,}" --tables $W/k20 --at $t --seed $([ $t = folk ] && echo $FOLK || echo $WEAK) --sessions ${SEEN:-1200} --threads $T > $O/one 2> $O/one.err || stop "seen $t" $O/one.err
+    grep '"marks"' $O/one.err > $f && log "$(basename $f) done" || stop "seen $t" $O/one.err; done
 }
 council() {
   local x=$1 t w f how; shift; how=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1]))['options'])" $D/../../../exam/outside/council-pays-first.json)

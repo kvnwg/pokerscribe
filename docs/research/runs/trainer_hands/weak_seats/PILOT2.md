@@ -18,6 +18,22 @@ Written on 25 December 2026, 13:57 UTC, on the manager's word, **before I have s
 
 If one of them fails, nothing is trained until it is repaired.
 
+## What I found when I read it (15:13 UTC, their commit `cd715445`, no figure of the new form yet)
+
+| Point | From reading the code and its tests | Still to do when it is ready |
+| --- | --- | --- |
+| 1. Off is today's | Their test holds fixed fingerprints, "taken from the trainer as it was before" | **Done, 15:16 UTC:** the same eight fingerprints come out of this branch's old code. Still to do: one short real run, bit for bit |
+| 2. Who sits where | Holds. In a round of theirs no weak seat is drawn and everybody else plays ours | |
+| 3. Not in the file | Holds. Their numbers lie behind ours, every count and every file stops before them. A test compares files byte for byte | |
+| 4. The average | Holds. It is only filled in rounds of theirs, where all the others play ours. **One thing to measure, below** | Count it |
+| 5. The small game | Their tests compare with the exact answer of another program | Run them here |
+| 6. Discounts and rounds | Holds. One counter for both sorts of round, both sets discounted together. So a round is half the learning for ours | |
+| 7. Stopped runs | Holds. The file of a stopped run knows both, and refuses to go on without them or with others | |
+
+**The thing to measure.** Our average now only grows where our own strategy goes. In the first pilot it also grew where weak players went. At a table of five weak players there are pots that ours would hardly ever build, say three limpers who all call the flop. There the new file's average may stand on very few visits, although its regrets were trained there. That isn't an error, but it could cost something at exactly the tables this is for. So I count how well trained the situations are that f10 and a10 play from at the weak tables (`lab.sh seen`, the trembling hand's counter). For the trembling hand's lab file it was 0.07% never met and 0.22% under 8 visits.
+
+**There are two forms.** In a round of ours either every seat that isn't weak is a free opponent (`+all`, what I described above), or only one of them, and copies of ours sit in the rest (`+one`). A single attacker among five of ours is what fcpa6 and off6 are. The other session is measuring which is better in the small game with three players. **I train the form that its page recommends,** and say here which one before the first figure.
+
 ## The trainings
 
 The first pilot's lab, this machine: tree `six-mwi`, 20 card groups, 128 hands a deal, 4 threads, 12 minutes a training by the clock, nothing beside it. The base is e0 again, the same file.
