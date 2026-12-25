@@ -28,7 +28,7 @@ if [ -z "${NOBUILD:-}" ] && [ ! -s "$W/built" ]; then
   code=$?; rm -f "$X"; [ $code = 0 ] || stop build "$W/build.txt"; date -u > "$W/built"
 fi
 # The outside bot's file, beside the card tables and the strangers: it needs 11 GB of memory, so no other training starts before it is there.
-if [ ! -s "$W/b/B-small.plcp" ]; then log "B's download"; (BIN="$BIN" bash "$D/../outside_bot/small/get.sh" "$W/b" 1 > "$W/b.txt" 2>&1; echo $? > "$W/b.code") & fi
+if [ ! -s "$W/b/B-small.plcp" ] && ! pgrep -f outside_bot/small/get.sh > /dev/null; then rm -f "$W/b.code"; log "B's download"; (BIN="$BIN" bash "$D/../outside_bot/small/get.sh" "$W/b" 1 > "$W/b.txt" 2>&1; echo $? > "$W/b.code") & fi
 cards() { # folder, groups, seed
   [ -s "$K/$1/done" ] && return
   log "card tables $1"; rm -rf "${K:?}/$1"
@@ -36,15 +36,16 @@ cards() { # folder, groups, seed
   cat "$K/$1"/*.abs | sha256sum | cut -d" " -f1 > "$O/$1.sha256"; date -u > "$K/$1/done"
 }
 cards k60 60 1; cards k60s 60 1317477; cards k42 42 1; save "card tables"
-train() { # name, card tables, seed, rounds expected in 2400 s (they only set the discounts), seconds, files
+train() { # name, card tables, seed, rounds expected in 2400 s (they only set the discounts), seconds, files, threads
   [ -s "$O/train-$1.jsonl" ] && return
   log "train $1"; rm -f "$F/$1"-*; touch "$F/$1-1.go"
-  python3 -I "$D/spec.py" "$1" "$1" "$K/$2" "$D/trees.txt" $T > "$F/$1.json"
+  python3 -I "$D/spec.py" "$1" "$1" "$K/$2" "$D/trees.txt" "${7:-$T}" > "$F/$1.json"
   "$BIN/examples/hands_lab" train "$F/$1.json" 128 "$3" "$(($4 * $5 / 2400))" "$5" "$6" "$F/$1.bps" > "$W/train-$1.part" 2> "$W/train-$1.err" && [ -s "$F/$1-$6.bps" ] || stop "train $1" "$W/train-$1.err"
   mv "$W/train-$1.part" "$O/train-$1.jsonl"; save "$1 trained"
 }
-train lean k60s $S 44700000 $SHORT 1; train third k60s $((S + 1)) 48000000 $SHORT 1
-while [ ! -s "$W/b.code" ] && [ ! -s "$W/b/B-small.plcp" ]; do sleep 10; done; wait
+# Three threads: B's download takes the fourth core. The trainer's threads wait for each other, so a crowded core stops all of them.
+train lean k60s $S 33500000 $SHORT 1 3; train third k60s $((S + 1)) 36000000 $SHORT 1 3
+while pgrep -f outside_bot/small/get.sh > /dev/null; do sleep 10; done; wait
 [ -s "$W/b/B-small.plcp" ] || stop "B's download" "$W/b.txt"
 log "B is there"
 # Odd machines train today's tree first, even ones the bigger tree.

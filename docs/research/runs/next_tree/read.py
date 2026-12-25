@@ -104,8 +104,16 @@ def read(outs):
     print(f"\nANSWER: {'no form passes: this training is not proposed' if best is None else best + ' passes'}")
 
 
+def second(out):
+    """How often the second file of `two` answered, by table."""
+    for arm in ("two", "two-long"):
+        each = [(t, (rows(out, t).get(arm) or {}).get("asked")) for t in [f"{s}-{x}" for x in STRONG for s in ("five", "in")] + ["five-odd", "folk"] + PEOPLE]
+        print(f"The second file of {arm} answered: " + ", ".join(f"{t} {100 * a[1] / a[0]:.0f}%" for t, a in each if a))
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "one":
         d = figures(sys.argv[2]); table(d, ARMS)
         for k in ("wide minus two", "wide minus mwi, both after 20 minutes"): print(f"\n{k}, among strangers: {show(d[k]['among strangers'])}")
+        print(); second(sys.argv[2])
     else: read(sys.argv[2:])

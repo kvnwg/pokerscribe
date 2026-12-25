@@ -129,7 +129,8 @@ M=2 nohup bash docs/research/runs/next_tree/run.sh > ~/next-tree.txt 2>&1 &
 | The folk's open people | 2,000 tables of 300 hands |
 | fcpa6, wide-T | 50,000 and 3,000 deals |
 
-Machine 1 is mine. On it I was compiling while the two strangers were trained, so they had less than their 15 minutes of the machine. The strangers are the same for all arms of a machine, so this is no advantage for any.
+**The strangers train on 3 threads,** because B's download takes the fourth core at the same time. The trainer's threads wait for each other, so a crowded core stops all of them. Seen here at 12:00 UTC: beside my compiling, `lean` made 6.4 million rounds in its 15 minutes instead of about 17.
+That file and a started `third` were thrown away before any hand that counts (`lean` had only played practice hands, seeds 1,318,347 and 1,318,348), and both are trained again. Machine 1 is mine.
 
 ## Read
 
