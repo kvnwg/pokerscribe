@@ -12547,7 +12547,7 @@ The rule was written before any figure and read once (`runs/next_tree/README.md`
 | Two files, the nearer one answers (20 + 20 minutes) | -1.10 ± 0.13 | -0.34 ± 0.18 | -1.86 ± 0.27 | -2.03 ± 0.17 | -39 ± 9 |
 | The same with twice the training (40 + 40) | -0.08 ± 0.12 | +0.99 ± 0.16 | -1.11 ± 0.22 | -0.68 ± 0.27 | -31 ± 5 |
 
-- **Neither form passes, so the full-size training (about $6) isn't proposed.** Knowing sizes pays only against the opponent who bets them.
+- **Neither form passes, so the full-size training (about $6) isn't proposed.** Knowing sizes pays against the opponent who bets them, not over all opponents.
 - Open: `wide` is still catching up (0.83 ± 0.21 behind after 20 minutes, 0.40 ± 0.15 after 40), and it had 42 card groups against 60. Two points can't say whether it would be ahead at full size.
 - Another reading of foreign sizes (`+nearest`) is worth 0.07 ± 0.10: nothing.
 

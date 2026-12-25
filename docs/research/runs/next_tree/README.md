@@ -11,7 +11,7 @@ Each form minus today's tree (`mwi`, 40 minutes), at equal memory in training an
 | Two files with twice the training (40 + 40) | -0.08 ± 0.12 | -0.68 ± 0.27 | No: it had to be ahead by more than 0.83, what today's tree gained from 20 to 40 minutes |
 | Today's file, always taking the nearest known size (`nearest`) | +0.07 ± 0.10 | +0.14 ± 0.13 | No rule for it. Too small to matter |
 
-**In one sentence:** a file that knows foreign sizes wins more only from the opponent whose sizes we copied, and pays for it everywhere else.
+**In one sentence:** a file that knows more sizes wins more from the opponent whose sizes we copied, but over all strong opponents it isn't ahead, and at the weak tables it is behind.
 
 **What this "no" doesn't say:** the bigger tree is still catching up. It was 0.83 ± 0.21 behind after 20 minutes and 0.40 ± 0.15 after 40. Full size trains far longer. See "What stays open".
 
@@ -47,7 +47,8 @@ Each form minus today's tree (`mwi`, 40 minutes), at equal memory in training an
 
 ## What we learn
 
-- **Knowing a size pays only against the one who bets it.** `between` has the outside bot's open and re-raise. There it is 0.78 ahead, at the two others 1.1 behind. `third` also bets foreign sizes, but others, and there the second file makes it worse.
+- **Knowing a size pays against the one who bets it, not against foreign sizes in general.** `between` has the outside bot's open and re-raise. There it is 0.78 ahead, at the two others 1.1 behind. `third` also bets foreign sizes, but others, and there the second file makes it worse.
+  One exception: against `lean` with its bets resized at random, `two` at 40 + 40 is 0.83 ± 0.25 ahead. Its bets lie anywhere between 0.4 and 2.3 times ours, so more known sizes help there.
 - **So "the nearer file answers" isn't a good rule for unknown sizes.** Among five of `third` the second file answers 4 of 10 times. At `third` `two` is 1.11 ± 0.22 behind, even with twice the training.
 - **A second file is no cheap way.** In equal time both files are half trained, and that costs about what today's tree loses with half the time.
 - **More sizes do make the file harder to attack.** wide-T wins 6 to 12% less from every new form. That is the one clear gain here, and it is outside the rule.
