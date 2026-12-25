@@ -108,6 +108,8 @@ V1b with the correction less V1b, on the same cards, 120 sessions of 300 hands a
 
 **The rule says stop:** behind by 2.7 errors at formula, 2.5 were the limit. It isn't played again in another shape here.
 
+**Both sides had V1b's first weighing of bluffs** (by the average of the kinds). Main has weighed them by the kind that sees the least since commit `5903579d0`. So this is a fair comparison of `shy=`, but its V1b isn't quite the one that would be bought. Step 3's V1b had the first weighing too.
+
 Thinking time: 3% more at formula, 10% more at amateur, 19% more at the folk (23 to 28 ms a move).
 
 **Beside it, played after the stop and without power to lift it** (`beside.txt`, read once, 16:59 UTC; why so late: `PLAN.md`, last part). The learned table, and all tables with all four kinds of model sitting, as in the exam:

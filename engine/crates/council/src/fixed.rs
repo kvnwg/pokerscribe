@@ -428,7 +428,8 @@ pub struct Allowed {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Bluffs {
     Yes,
-    /// Only if every kind sees the gain, in both looks, as [`Weighing::agree`] asks it. It matters where the average decides, and there the average must see it too.
+    /// Only if every kind sees the gain, in both looks, and weighed by the kind that sees the least, as with [`Weighing::agree`]. It matters where the average
+    /// decides: there every other move is weighed by the average.
     Agreed,
     No,
 }
@@ -705,8 +706,12 @@ pub fn judge_by<'a>(
                 r.others.retain_mut(|(a, least)| {
                     let gains = kinds.iter().zip(&shares).map(|((_, _, results), &share)| (share, results.gain(hand, *a, r.home)));
                     let every = allowed.bluffs == Bluffs::Agreed && allowed.bluff(hands[hand], place.as_ref(), all[r.home], all[*a]);
-                    if every && !gains.clone().all(|(_, (mean, se))| mean + if first { 1.5 } else { -margin } * se > 0.0) {
-                        return false;
+                    if every {
+                        let worst = gains.map(|(_, (mean, se))| mean + if first { 1.5 } else { -margin } * se).fold(f64::MAX, f64::min);
+                        if !first {
+                            *least = worst;
+                        }
+                        return counted[hand] && worst > 0.0;
                     }
                     let (sum, squares) = gains.fold((0.0, 0.0), |(sum, squares), (share, (mean, se))| (sum + share * mean, squares + (share * se).powi(2)));
                     let (mean, se) = (sum / whole, squares.sqrt() / whole);

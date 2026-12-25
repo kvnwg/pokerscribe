@@ -37,3 +37,9 @@ The sessions are the ones where the question came up, so what is found is a gues
 ## Seeds
 
 Players 1,316,676 (folk: 1,317,848), cards 1,318,538 to 1,318,541, all as in step 4. No new seed. 1,318,521 for trials.
+
+## Played again on the V1b that would be bought (18:01 UTC, before any figure of it)
+
+The first reading (17:55 UTC, `huge.txt`) played V1b with its first weighing of bluffs. Main weighs them another way since commit `5903579d0`: a bluff of `bluffs=agree` counts by the kind that sees the least, no longer by the average. The manager's message about it came after the reading. **So the same run is played again with those 11 lines,** which are now in this branch too: the same players, cards, sessions, tables and rule. `../next_version/JOINED.md` (branch `claude/exam-four-1`) found that this branch with the 11 lines plays the joined code's hands to the last byte.
+
+**Both readings stay on the page. If they differ, the second one is the answer,** because it is the code that would be bought. The check against the old rows (`read.py same`) can't hold this time. It counts instead how many moves are other ones.
