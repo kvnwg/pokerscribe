@@ -4,7 +4,7 @@
 #   lab.sh cards                 the two card tables, the stranger, the evaluator's rows
 #   lab.sh train NAME SEED KINDS CHANCE        one training of 12 minutes: NAME-time.bps
 #   lab.sh weak NAME...  and  lab.sh strong NAME...   the two halves of it: the weak kinds, and strangers with fcpa6 and off6
-#   lab.sh council NAME KIND...  our best bot's council on the file, on the exam's sessions of these kinds: what it wins on top of the file, priced
+#   lab.sh council NAME KIND...  our best bot's council on the file, on the exam's sessions of these kinds: what it wins on top of the file, priced; 100 sessions, the BLOCKth hundred
 #   lab.sh judge NAME...         each file beside e0, on the same cards: among strangers, at the weak kinds and the folk, against fcpa6
 # Nothing else may run beside a training: it goes by the clock.
 set -uo pipefail
@@ -49,10 +49,10 @@ weak() {
   step weak-folk.$g.json $BIN/free_check --files "$files" --tables $W/k20 --at folk --seed $FOLK --sessions $SESSIONS --threads $T
 }
 council() {
-  local x=$1 t w how; shift; how=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1]))['options'])" $D/../../../exam/outside/council-pays-first.json)
+  local x=$1 t w f how; shift; how=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1]))['options'])" $D/../../../exam/outside/council-pays-first.json)
   for t in "$@"; do w=$WEAK; [ $t = folk ] && w=$FOLK
-    [ -s $O/council-$t.$x.csv ] && continue
-    $BIN/lab --file "$O/$x-time.bps?tables=$W/k20&$R&map=1" --arms "$how" --table $t --tables $w --seed $w --sessions ${CSESSIONS:-500} --price ${PRICE:-120} --threads $T --out $O/one.csv > $O/council-$t.$x.txt 2>&1 \
-      && mv $O/one.csv $O/council-$t.$x.csv && log "council on $x at $t" || stop "council $x $t" $O/council-$t.$x.txt; done
+    f=$O/council-$t.$x.${BLOCK:-0}; [ -s $f.csv ] && continue
+    $BIN/lab --file "$O/$x-time.bps?tables=$W/k20&$R&map=1" --arms "$how" --table $t --tables $w --seed $w --first $((100 * ${BLOCK:-0})) --sessions 100 --price 60 --threads $T --out $O/one.csv > $f.txt 2>&1 \
+      && mv $O/one.csv $f.csv && log "council on $x at $t, block ${BLOCK:-0}" || stop "council $x $t" $f.txt; done
 }
 "$@"

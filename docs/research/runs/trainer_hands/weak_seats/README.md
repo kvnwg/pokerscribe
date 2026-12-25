@@ -1,6 +1,6 @@
 # Weak seats: does it help to practise with real kinds of weak players? ($0)
 
-Started on 25 December 2026, 10:39 UTC. The question is the manager's. **RESULT: open.** Nothing is launched and nothing is adopted by this.
+Started on 25 December 2026, 10:39 UTC. The question is the manager's. **RESULT (13:37 UTC): no form passes the pilot's rule, so there is no reading.** The council's test and the other attackers are still being played; they can't change that. Nothing is launched and nothing is adopted by this.
 
 **Like you're five.** Our bot learns by playing against itself. Everybody at that table plays well, so it never learns what to do with somebody who plays badly. Now we sit down some bad players at the practice table. We don't tell the bot who they are. It has to notice.
 
@@ -134,20 +134,46 @@ a10 (all four kinds, p = 0.1) minus e0, bb/100, 24,000 sessions a table, ± the 
 - **Among strong strangers it costs little (11:55 UTC, 400,000 deals, exact):** alone among five of them a10 is 0.26 ± 0.04 behind e0 (e0 itself +2.20). A stranger among five of a10 gets 2.98 ± 0.08 less than among five of e0. fcpa6 isn't read yet.
 - a10 limps first in with 19 to 23% of its hands from the first four seats, e0 with 6 to 9%. The trembling hand's file did much the same (22 to 29%).
 
-## The unrelated figures so far (13:05 UTC; the folk, the strangers and the attackers are still being played)
+## The pilot's answer (13:37 UTC, measured, one training a form): none passes
 
-Minus e0, bb/100, 24,000 sessions a table. In bold: the file never met that table's maker.
+Minus e0, bb/100, the same cards for every file, ± the cards alone. In bold: the file never met that table's maker.
 
-| | formula | amateur | learned |
+| | Alone among five strangers | A stranger among five of it (less is better) | fcpa6 wins more (less is better) | formula | amateur | learned | folk |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| a05, all four kinds | +0.23 ± 0.03 | -0.95 ± 0.06 | being played | +5.5 ± 0.3 | +10.0 ± 0.4 | +5.9 ± 0.3 | +8.8 ± 0.4 |
+| a10, all four kinds | -0.26 ± 0.04 | -2.98 ± 0.08 | **+7.5 ± 1.4** | +10.8 ± 0.3 | +17.4 ± 0.4 | +12.4 ± 0.4 | +15.6 ± 0.5 |
+| a20, all four kinds | -3.73 ± 0.06 | -8.01 ± 0.11 | not needed | +21.4 ± 0.4 | +27.0 ± 0.5 | +29.8 ± 0.5 | +24.7 ± 0.5 |
+| gr10, G and R only | **-1.78 ± 0.05** | -7.37 ± 0.10 | being played | +15.8 ± 0.4 | +24.0 ± 0.5 | **+15.6 ± 0.4** | **+19.2 ± 0.5** |
+| td10, T and D only | -0.06 ± 0.03 | -0.34 ± 0.06 | being played | **+6.2 ± 0.3** | **+6.4 ± 0.4** | +9.1 ± 0.3 | +9.8 ± 0.4 |
+
+e0 itself: +2.20 alone among strangers; +27.5, +9.8, +32.1 and +10.0 at the four tables; fcpa6 wins 41.0 from it.
+
+**The rule, as it was written before these figures**
+
+| Form | Rule 1: strangers (-0.4, +0.4), fcpa6 (+4) | Rule 2: unrelated gain at the exam's three kinds, and what it needs | |
 | --- | --- | --- | --- |
-| a05, all four kinds | +5.5 ± 0.3 | +10.0 ± 0.4 | +5.9 ± 0.3 |
-| a10, all four kinds | +10.8 ± 0.3 | +17.4 ± 0.4 | +12.4 ± 0.4 |
-| a20, all four kinds | +21.4 ± 0.4 | +27.0 ± 0.5 | +29.8 ± 0.5 |
-| gr10, G and R only | +15.8 ± 0.4 | +24.0 ± 0.5 | **+15.6 ± 0.4** |
-| td10, T and D only | **+6.2 ± 0.3** | **+6.4 ± 0.4** | +9.1 ± 0.3 |
+| a05 | Holds among strangers, fcpa6 being played | +4.9, needs 6.2 | **Out by 2** |
+| a10 | Holds among strangers. **fcpa6 fails: +7.5, 4 allowed** | +9.4, needs 9.6 | **Out by 1, and by 2 (narrowly)** |
+| a20 | **Fails: loses 3.73 alone** | | **Out by 1** |
 
-- **The gain at strangers' makers is real:** +9.4 on average at these three, 0.70 of what a10 wins there.
-- **a10 seems to miss rule 2 by a hair:** it loses 0.26 alone among strangers. The trembling hand's curve says 6.4 there, and one and a half times that is 9.6. The figure is 9.4. The rule stays as it is.
+So `programs/form.txt` says `none`, and the helpers' script stops by itself.
+
+**What is solid**
+
+- **The bot really learns to use weak play it never met.** Files that never saw a table's maker win 6 to 19 more there. The unrelated gain is 11.9 ± 0.4 over the four tables, 0.84 of what a10 wins there itself (0.69 at the exam's three kinds).
+- **The price is paid to attackers,** as with the trembling hand. a10 gives fcpa6 7.5 more, about what the trembling hand gave with 1% random moves (7.1).
+- **It learns to limp.** e0 limps first in with 6 to 9% of its hands from the first four seats, a05 with 13 to 15%, a10 with 19 to 23%, gr10 with 24 to 33%. The trembling hand's files did the same. I think the limping is what fcpa6 feeds on, but nobody has measured that apart.
+
+**A flaw in my own measure, found with the figures.** I took the unrelated gain from gr10 and td10 and set it beside a10's price. But their prices are far apart: gr10 loses 1.78 alone among strangers, td10 0.06. So a10's 9.4 looks better than it should. Each file beside the curve at its own price:
+
+| | Loses among strangers | Gain at the makers it never met | The trembling hand for that loss (its three kinds) |
+| --- | --- | --- | --- |
+| td10 | 0.06 | +6.3 (formula, amateur) | +5.7 |
+| gr10 | 1.78 | +15.6 (learned) | about +10 (between its 0.02 and 0.05) |
+
+That is above the curve, but by a tenth and by a half, not clearly at the small prices that we could pay. The tables aren't the same ones, so this is rough. The flaw helped a10, and it failed all the same.
+
+**Which kinds do the work.** The invented players and the amateurs (G and R) teach much more than the types and doubles of real people (T and D), and cost much more. The models of real people are nearly free among strangers.
 
 ## The reading: the rule, written at 12:25 UTC, before its first figure, before the pilot has chosen and before any unrelated figure
 
@@ -183,12 +209,7 @@ If one fails, the form fails. There is no second try on other seeds.
 
 **What a pass would not show.** The lab trains 0.02 rounds a situation, a full-size file about 0.4, and in another tree. Practice with weak seats changes the game itself, so neither the gain nor the price should fade with more training, but nobody has measured that.
 
-**One program does a pair:** `bash docs/research/runs/trainer_hands/weak_seats/programs/pair.sh 3` (for pair 3) from a checkout of `claude/weak-seats-1`. **READY FOR HELPERS (13:05 UTC):** tried from a clean copy with tiny sizes, to the end, with the council. Pairs 1 to 4 are free; none runs here.
-
-- It needs 4 free cores, 15 GB of memory and 30 GB of disk. It builds, trains its own stranger and the first file (about 30 minutes), and then waits for `programs/form.txt` on this branch.
-- If that says `none`, it stops, and half an hour of a machine was all it cost.
-- It commits and pushes nothing. When a pair is complete it leaves `lines/pair-3.json`, which I need, unread.
-- **Whether the pilot will choose a form isn't sure:** see the figures of 13:05 UTC below.
+**One program does a pair:** `bash docs/research/runs/trainer_hands/weak_seats/programs/pair.sh 3` (for pair 3) from a checkout of `claude/weak-seats-1`. **STOPPED (13:37 UTC): the pilot chose none.** The script was tried from a clean copy to the end and works (READY since 13:05). It reads `none` in `programs/form.txt` and ends by itself. For another form with another rule, only that file has to change.
 
 ## Trade-offs (safeguard 1)
 

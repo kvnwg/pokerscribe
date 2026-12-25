@@ -38,7 +38,7 @@ def over(rows): return sum(x[0] for x in rows) / len(rows), sum(x[1] for x in ro
 
 def council(o, base, files):
     """With the council on both: the plain files' difference (many sessions) plus the difference of what the council wins on top of each (fewer, priced)."""
-    top = {(t, x): {int(q["session"]): float(q["priced"]) for q in csv.DictReader(open(p)) if q["arm"] != "plain"} for t in KINDS for x in [base] + files if os.path.exists(p := f"{o}/council-{t}.{x}.csv")}
+    top = {(t, x): {int(q["session"]): float(q["priced"]) for p in ps for q in csv.DictReader(open(p)) if q["arm"] != "plain"} for t in KINDS for x in [base] + files if (ps := glob.glob(f"{o}/council-{t}.{x}.*.csv"))}
     W = weak(o, f"{base}-time"); left = {}
     print(f"| Minus {base} | at | the plain files | the council wins on {base} | on the file | left with the council on both |\n| --- |" + " --- |" * 5)
     for x in files:
@@ -115,7 +115,7 @@ def main():
     for x in [x for x in ("a05", "a10", "a20") if x in F]:
         f = F[x]; gain, gain3 = share * over([f[t] for t in KINDS])[0], share3 * over([f[t] for t in KINDS[:3]])[0]
         ok = [f["alone"][0] >= -0.4, f["other"][0] <= 0.4, f["fcpa6"] is not None and f["fcpa6"][0] <= 4]; c = curve(-f["alone"][0])
-        print(f"{x}: unrelated gain {gain:+.2f}; alone {'holds' if ok[0] else 'FAILS'}, a stranger among five {'holds' if ok[1] else 'FAILS'}, fcpa6 {'holds' if ok[2] else 'FAILS'}. At the exam's three kinds {gain3:+.2f}, the trembling hand for the same loss {c:+.2f}: {'above' if gain3 >= 1.5 * c and gain3 >= c + 1 else 'NOT ABOVE'} the curve")
-        if all(ok): left.append((gain, x))
-    print("THE RULE CHOOSES " + (max(left)[1] if left else "NONE"))
+        print(f"{x}: unrelated gain {gain:+.2f}; alone {'holds' if ok[0] else 'FAILS'}, a stranger among five {'holds' if ok[1] else 'FAILS'}, fcpa6 {'not read' if f['fcpa6'] is None else 'holds' if ok[2] else 'FAILS'}. At the exam's three kinds {gain3:+.2f}, the trembling hand for the same loss {c:+.2f}: {'above' if gain3 >= 1.5 * c and gain3 >= c + 1 else 'NOT ABOVE'} the curve")
+        if all(ok) and gain3 >= 1.5 * c and gain3 >= c + 1: left.append((gain, x))
+    print("RULES 1 AND 2 LEAVE " + (max(left)[1] if left else "NONE"))
 if __name__ == "__main__": main()
