@@ -6,7 +6,8 @@
 //! mixture of itself and of them, and nobody tells it who is weak. It is not the restricted Nash
 //! response of Johanson, Zinkevich and Bowling (2007): there a free opponent does nothing but punish
 //! our strategy, and here nobody has that job. So attackers win more from what comes out
-//! (`docs/research/runs/trainer_hands/weak_seats/REVIEW.md`).
+//! (`docs/research/runs/trainer_hands/weak_seats/REVIEW.md`). With free opponents
+//! ([`cfr::MccfrConfig::free_opponents`]) somebody has it, and with two players it is that response.
 //!
 //! **From the tree to a hand.** A decision point of the tree is a betting line whose bets are real
 //! chips. So the line is played out as an `nlhe` hand with the deal's own cards, and the weak player
@@ -45,12 +46,20 @@ pub trait WeakPlayers: Send + Sync + 'static {
 pub struct WeakSeats<P> {
     players: Arc<P>,
     chance: f64,
+    mark: u64,
 }
 
 impl<P: WeakPlayers> WeakSeats<P> {
     pub fn new(players: Arc<P>, chance: f64) -> WeakSeats<P> {
         assert!((0.0..=1.0).contains(&chance), "a chance of {chance}");
-        WeakSeats { players, chance }
+        WeakSeats { players, chance, mark: 0 }
+    }
+
+    /// The number a checkpoint knows them by: [`crate::WeakSeatsSettings::mark`] of the settings
+    /// they were made from.
+    pub fn marked(mut self, mark: u64) -> WeakSeats<P> {
+        self.mark = mark;
+        self
     }
 
     /// One thread's seats at `game`'s table.
@@ -68,6 +77,10 @@ impl<P: WeakPlayers> WeakSeats<P> {
 impl<B: Bucketer + Sync + 'static, P: WeakPlayers> Visitors<TableGame<B>> for WeakSeats<P> {
     fn visiting(&self) -> Box<dyn Visiting<TableGame<B>>> {
         Box::new(self.seats())
+    }
+
+    fn mark(&self) -> u64 {
+        self.mark
     }
 }
 

@@ -2,7 +2,9 @@
 //! ([`blueprint::WeakSeats`]). For each deal a kind is drawn, each with the same chance, and then
 //! any player of that kind.
 
-use blueprint::WeakPlayers;
+use std::sync::Arc;
+
+use blueprint::{WeakPlayers, WeakSeats, WeakSeatsSettings};
 use nlhe::{Action, State};
 
 use crate::dice::Dice;
@@ -50,6 +52,13 @@ impl Population {
     pub fn model(&self, who: u32) -> &Model {
         &self.models[(who / EACH) as usize][(who % EACH) as usize]
     }
+}
+
+/// The weak seats of a spec (`training.weak_seats`), to be set on its solver
+/// (`cfr::Mccfr::set_visitors`).
+pub fn seats(of: &WeakSeatsSettings) -> Result<WeakSeats<Population>, String> {
+    let people = Population::parse(&of.kinds, of.seed)?;
+    Ok(WeakSeats::new(Arc::new(people), of.chance).marked(of.mark()))
 }
 
 impl WeakPlayers for Population {

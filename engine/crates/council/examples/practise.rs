@@ -7,19 +7,26 @@
 //! ```
 //!
 //! KINDS are the council's letters (`GTDR`), CHANCE each other seat's chance to be weak; with 0 nobody is, and the run is the
-//! trainer's own. 128 hands a deal. EXPECTED rounds only set the discounts: the first 27% of them, in 40 steps. It writes OUT-time.bps
+//! trainer's own. Free opponents with regrets of their own (`cfr::FreeOpponents`) come with `+one` or `+all` behind the chance:
+//! `0.1+one` for one of them at the table and copies of ours in the other seats, `0.1+all` for one in every seat that isn't weak.
+//! Ours and theirs take turns, `0.1+one1:2` for one round of ours and two of theirs. All of it stands in the header of the
+//! files. 128 hands a deal. EXPECTED rounds only set the discounts: the first 27% of them, in 40 steps. It writes OUT-time.bps
 //! after SECONDS of training and OUT-rounds.bps after ROUNDS rounds (0: not at all, each of the two). ROUNDS may be several, NAME=N,NAME=N:
 //! then each is written as OUT-NAME.bps. Beside each file a byte a situation, OUT-*.marks: 0 never touched, 1 touched but no average,
 //! 2 under 8 visits in the average, 3 under 64, 4 under 512, 5 more.
-//! `speed`: one solver, and the CHANCEs take turns on it, LEGS times SECONDS each.
+//! `speed`: one solver, and the CHANCEs take turns on it, LEGS times SECONDS each. Only the first one may have `+one` or
+//! `+all`, and then all have it.
 
 use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use blueprint::{export_streamed, resident_bytes, Buckets, FileGame, RunSpec, TableBlueprintGame, TableSpec, WeakSeats};
+use blueprint::{
+    export_streamed, resident_bytes, Buckets, FileGame, FreeOpponentsSettings, RunSpec, TableBlueprintGame, TableSpec,
+    WeakSeatsSettings,
+};
 use cfr::{Mccfr, Solver, Visitors};
-use council::population::Population;
+use council::population::seats;
 use serde_json::json;
 
 type Trainer = Mccfr<TableBlueprintGame>;
@@ -45,15 +52,37 @@ fn save(s: &Trainer, spec: &TableSpec, buckets: &Buckets, seconds: f64, base: &s
     let mut count = [0u64; 6];
     marks.iter().for_each(|&m| count[m as usize] += 1);
     std::fs::write(format!("{base}.marks"), &marks).unwrap();
-    let gb = (resident_bytes().unwrap_or(0) as f64 / 1e7).round() / 100.0;
-    println!("{}", json!({"file": base, "rounds": s.iterations(), "seconds": seconds.round(), "situations": count, "visited": e.header.visited, "without_average": e.from_regrets, "gb": gb}));
+    println!("{}", json!({"file": base, "rounds": s.iterations(), "seconds": seconds.round(), "situations": count, "visited": e.header.visited, "without_average": e.from_regrets, "gb": gb()}));
 }
 
-fn weak(kinds: &str, chance: f64, seed: u64) -> Option<Arc<dyn Visitors<TableBlueprintGame>>> {
-    (chance > 0.0).then(|| {
-        let people = Arc::new(Population::parse(kinds, seed).unwrap());
-        Arc::new(WeakSeats::new(people, chance)) as Arc<dyn Visitors<TableBlueprintGame>>
-    })
+/// Memory in use.
+fn gb() -> f64 {
+    (resident_bytes().unwrap_or(0) as f64 / 1e7).round() / 100.0
+}
+
+fn settings(kinds: &str, chance: f64, seed: u64) -> Option<WeakSeatsSettings> {
+    (chance > 0.0).then(|| WeakSeatsSettings { kinds: kinds.into(), chance, seed })
+}
+
+fn weak(of: Option<&WeakSeatsSettings>) -> Option<Arc<dyn Visitors<TableBlueprintGame>>> {
+    of.map(|w| Arc::new(seats(w).unwrap()) as Arc<dyn Visitors<TableBlueprintGame>>)
+}
+
+/// `0.1`, `0.1+one`, `0.1+all` or `0.1+one1:2`: the chance, and the free opponents.
+fn table(text: &str) -> (f64, Option<FreeOpponentsSettings>) {
+    let (chance, free) = text.split_once('+').unwrap_or((text, ""));
+    let (alone, turns) = match (free.strip_prefix("one"), free.strip_prefix("all")) {
+        (Some(turns), _) => (true, turns),
+        (_, Some(turns)) => (false, turns),
+        _ if free.is_empty() => return (chance.parse().expect("CHANCE"), None),
+        _ => panic!("{text}: CHANCE, CHANCE+one or CHANCE+all"),
+    };
+    let turns = match turns.split_once(':') {
+        Some((ours, theirs)) => [ours, theirs].map(|n| n.parse().expect("a number of rounds")),
+        None if turns.is_empty() => [1, 1],
+        None => panic!("{text}: CHANCE+oneOURS:THEIRS"),
+    };
+    (chance.parse().expect("CHANCE"), Some(FreeOpponentsSettings { turns, alone }))
 }
 
 fn main() {
@@ -71,30 +100,28 @@ fn main() {
     let expected = if speed { 9e6 } else { num(4) };
     let interval = expected as u64 * 27 / 100 / 40;
     t.linear = Some([interval, 40 * interval]);
+    let chances: Vec<(f64, Option<FreeOpponentsSettings>)> = a[3].split(',').map(table).collect();
+    assert!(speed || chances.len() == 1, "one CHANCE");
+    assert!(chances[1..].iter().all(|c| c.1.is_none()), "only the first CHANCE says +one or +all, for all");
+    (t.weak_seats, t.free_opponents) = (settings(&a[2], chances[0].0, seed), chances[0].1);
     t.check(true).unwrap();
     let buckets = Arc::new(Buckets::load(spec.abstraction()).unwrap());
-    let solver = |chance: f64| {
-        let game = spec.quicken(spec.build(buckets.clone()).unwrap(), &buckets).unwrap();
-        let mut s = spec.solver(game, None).unwrap();
-        s.set_visitors(weak(&a[2], chance, seed));
-        s
-    };
+    let game = spec.quicken(spec.build(buckets.clone()).unwrap(), &buckets).unwrap();
+    let mut s = spec.solver(game, None).unwrap();
+    s.set_visitors(weak(spec.training.weak_seats.as_ref()));
     if speed {
-        let chances: Vec<f64> = a[3].split(',').map(|x| x.parse().unwrap()).collect();
-        let mut s = solver(0.0);
         for leg in 0..num(5) as usize {
-            for &chance in &chances {
-                s.set_visitors(weak(&a[2], chance, seed));
+            for &(chance, _) in &chances {
+                s.set_visitors(weak(settings(&a[2], chance, seed).as_ref()));
                 let (rounds, nodes, t) = (s.iterations(), s.nodes_touched(), Instant::now());
                 s.train_for(u64::MAX, Duration::from_secs_f64(num(4)));
                 let (n, took) = ((s.iterations() - rounds) as f64, t.elapsed().as_secs_f64());
                 let nodes = (s.nodes_touched() - nodes) as f64 / n;
-                println!("{}", json!({"kinds": a[2], "chance": chance, "leg": leg, "rounds a second": (n / took).round(), "nodes a round": nodes.round()}));
+                println!("{}", json!({"kinds": a[2], "chance": chance, "free_opponents": spec.training.free_opponents, "leg": leg, "rounds a second": (n / took).round(), "nodes a round": nodes.round(), "gb": gb()}));
             }
         }
         return;
     }
-    let mut s = solver(num(3));
     let (until, mut seconds) = (num(6), 0.0);
     let stops = a[5].split(',').map(|x| x.split_once('=').unwrap_or(("rounds", x)));
     let mut stops: Vec<(u64, &str)> = stops.map(|(name, n)| (n.parse().expect("ROUNDS"), name)).filter(|x| x.0 > 0).collect();

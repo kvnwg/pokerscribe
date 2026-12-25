@@ -52,7 +52,7 @@ pub use crate::hands::{
     draw_hands, Added, After, HandGame, Payoff, Point, Sharing, Tremble, Visiting, Visitors,
 };
 pub use crate::mccfr::{
-    LinearWeighting, Mccfr, MccfrConfig, MccfrStats, Memory, Pruning, Sampling,
+    FreeOpponents, LinearWeighting, Mccfr, MccfrConfig, MccfrStats, Memory, Pruning, Sampling,
 };
 pub use crate::policy::{Policy, TabularPolicy, UniformPolicy};
 pub use crate::rng::Rng;

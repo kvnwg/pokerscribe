@@ -129,6 +129,47 @@ pub struct MccfrConfig {
     /// Every-hand runs only: each traversal updates this many of the hands the traversing
     /// player could hold, drawn at random, instead of all of them (`None`, the default).
     pub hands_per_deal: Option<u32>,
+    /// Every-hand runs only: free opponents with regrets of their own
+    /// ([`MccfrConfig::free_opponents`]).
+    pub free_opponents: Option<FreeOpponents>,
+    /// Every-hand runs only: who sits in for some of the others, by the mark they carry
+    /// ([`crate::Visitors::mark`]). [`Mccfr::set_visitors`] sets it. Where it is set and they
+    /// aren't there (a run just resumed), nothing trains until they are.
+    pub visitors: Option<u64>,
+}
+
+/// Free opponents of an every-hand run ([`MccfrConfig::free_opponents`]): a second strategy whose
+/// only job is to win from ours. It has regrets of its own, as much memory as ours take, and no
+/// average.
+///
+/// `ours` rounds and `theirs` take turns. In a round of ours, our strategy learns, and the other
+/// seats are visitors ([`crate::Visitors`]), free opponents and, where `alone`, copies of ours. In
+/// a round of theirs, a free opponent learns, every other seat plays ours, and what it plays is
+/// added to our average: in these rounds only, so that nobody else's moves decide how much each
+/// counts.
+///
+/// So somebody punishes whatever our strategy gives away to win more from the visitors. With two
+/// players that is the restricted Nash response of Johanson, Zinkevich and Bowling (2007). Without
+/// free opponents our strategy wants to win from the visitors too, and nobody has that job
+/// (`docs/research/runs/trainer_hands/weak_seats/REVIEW.md`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FreeOpponents {
+    /// Rounds of ours and of the free opponents a turn, each at least 1.
+    pub ours: u32,
+    pub theirs: u32,
+    /// At most one free opponent at the table in a round of ours, in any seat without a visitor, and
+    /// ours in the rest. Off, all seats without a visitor are free opponents. With two players
+    /// both are the same run, bit for bit. With more, somebody alone among copies of ours wins less
+    /// from what comes out with this on
+    /// (`docs/research/runs/trainer_hands/weak_seats/TWO_SETS.md`).
+    pub alone: bool,
+}
+
+impl FreeOpponents {
+    /// Half of the rounds each, with one free opponent at the table.
+    pub const ALONE: FreeOpponents = FreeOpponents { ours: 1, theirs: 1, alone: true };
+    /// Half of the rounds each, with free opponents in all seats without a visitor.
+    pub const ALL: FreeOpponents = FreeOpponents { ours: 1, theirs: 1, alone: false };
 }
 
 impl MccfrConfig {
@@ -142,7 +183,17 @@ impl MccfrConfig {
             storage: RegretStorage::F64,
             threads: 1,
             hands_per_deal: None,
+            free_opponents: None,
+            visitors: None,
         }
+    }
+
+    /// Every-hand runs only: **free opponents**, who have regrets of their own and answer our
+    /// strategy ([`FreeOpponents`]). Without them (the default) our own strategy sits in every
+    /// seat where no visitor does.
+    pub fn free_opponents(mut self, free: FreeOpponents) -> Self {
+        self.free_opponents = Some(free);
+        self
     }
 
     /// Each every-hand traversal updates `hands` of the hands, drawn at random. From the
@@ -213,7 +264,8 @@ pub struct Memory {
     pub slots: usize,
     /// The key index: 16 bytes a cell, a quarter to three quarters full.
     pub index_bytes: usize,
-    /// Regrets in use: 8 bytes a slot as floats, 4 as integers.
+    /// Regrets in use: 8 bytes a slot as floats, 4 as integers, and as much again for free
+    /// opponents.
     pub regret_bytes: usize,
     /// Strategy sums in use: 8 bytes a slot.
     pub strategy_bytes: usize,
@@ -477,7 +529,7 @@ impl<G: Game> Core<G> {
     /// Iteration `t`: one traversal per player, players in order.
     fn traverse(&self, w: &mut Worker, t: u64) {
         if let Some(every) = &self.every_hand {
-            return (every.iteration)(self, w);
+            return (every.iteration)(self, w, t);
         }
         let root = self.game.root();
         for p in 0..self.game.num_players() {
@@ -735,6 +787,10 @@ impl<G: Game> Mccfr<G> {
         if let Err(e) = crate::hands::fits(&game, &layout) {
             panic!("{e}");
         }
+        let layout = match cfg.free_opponents {
+            Some(_) => layout.with_free(),
+            None => layout,
+        };
         let mut solver = Self::from_parts(game, cfg, Places::Dense(layout));
         solver.core.every_hand = Some(EveryHand::new());
         solver
@@ -770,6 +826,13 @@ impl<G: Game> Mccfr<G> {
                 "a number of hands a deal is for every-hand runs only"
             );
             assert!(hands > 0, "at least one hand a deal");
+        }
+        if let Some(FreeOpponents { ours, theirs, .. }) = cfg.free_opponents {
+            assert!(
+                cfg.sampling == Sampling::EveryHand,
+                "free opponents are for every-hand runs only"
+            );
+            assert!(ours > 0 && theirs > 0, "ours and the free opponents each have a turn");
         }
         assert!(cfg.threads >= 1, "at least one thread");
         assert!(
@@ -879,14 +942,38 @@ impl<G: Game> Mccfr<G> {
     }
 
     /// Who sits in for some of the others in an every-hand run from now on; `None`, the default,
-    /// also after a resume, is the run without them, bit for bit. A checkpoint doesn't record it.
+    /// is the run without them, bit for bit. A checkpoint can't hold them, but it records their
+    /// mark ([`Visitors::mark`]): after a resume nothing trains until visitors of that mark are
+    /// set, and others are refused here.
     pub fn set_visitors(&mut self, visitors: Option<Arc<dyn Visitors<G>>>)
     where
         G: HandGame + 'static,
     {
+        let mark = visitors.as_ref().map(|v| v.mark());
+        if self.visitors_are_missing() {
+            assert_eq!(
+                mark, self.core.cfg.visitors,
+                "this run has other visitors than those (their marks, left what was given)"
+            );
+        }
         let every = self.core.every_hand.as_mut();
         every.expect("only every-hand runs have visitors").set_visitors(visitors);
+        self.core.cfg.visitors = mark;
         self.workers.iter_mut().for_each(|w| w.visiting = None);
+    }
+
+    /// Whether the run has visitors by its settings that nobody has set since it was made or
+    /// resumed ([`Mccfr::set_visitors`]).
+    pub fn visitors_are_missing(&self) -> bool {
+        let there = self.core.every_hand.as_ref().is_some_and(|e| e.visitors.is_some());
+        self.core.cfg.visitors.is_some() && !there
+    }
+
+    fn check_visitors(&self) {
+        assert!(
+            !self.visitors_are_missing(),
+            "this run has visitors by its settings: set them before it trains"
+        );
     }
 
     /// Fresh copies for every thread, or none. The old ones hold nothing: training merges them
@@ -1110,6 +1197,29 @@ impl<G: Game> Mccfr<G> {
         }
     }
 
+    /// Calls `f(key, regrets)` for the free opponents' regrets
+    /// ([`MccfrConfig::free_opponents`]) at every information set of the groups `groups`, in the
+    /// order of [`Mccfr::for_each_dense_set`]. Nothing where there are none.
+    pub fn for_each_free_set(
+        &self,
+        groups: std::ops::Range<usize>,
+        mut f: impl FnMut(InfoKey, &[f64]),
+    ) {
+        let Some(layout) = self.dense_layout().filter(|l| l.has_free()) else {
+            return;
+        };
+        let mut regrets = Vec::new();
+        for g in groups {
+            let of = layout.group(g);
+            for member in 0..of.sets {
+                let p = layout.member((layout.groups() + g) as u32, member as usize, of.actions);
+                regrets.clear();
+                regrets.extend((0..of.actions).map(|i| self.core.regret.get(p.offset + i)));
+                f(layout.key(g, member), &regrets);
+            }
+        }
+    }
+
     /// The information sets of one part seen so far: all of the index's, the dense
     /// layout's with a number that is not zero.
     fn for_each_seen_in(&self, part: usize, mut f: impl FnMut(Slots)) {
@@ -1182,11 +1292,15 @@ impl<G: Game> Mccfr<G> {
                 layout.sum_slots() as usize,
             ),
         };
+        let regrets = match self.core.cfg.free_opponents {
+            Some(_) => 2 * slots,
+            None => slots,
+        };
         Memory {
             info_sets,
             slots,
             index_bytes: self.core.places.index_bytes(),
-            regret_bytes: slots * self.core.regret.bytes_per_slot(),
+            regret_bytes: regrets * self.core.regret.bytes_per_slot(),
             strategy_bytes: sum_slots * 8,
             reserved_bytes: self.core.regret.allocated_bytes() + self.core.sums.allocated_bytes(),
         }
@@ -1236,6 +1350,7 @@ impl<G: Game + Sync> Mccfr<G> {
     /// Runs up to iteration `until`, or until `pause` says to stop. Returns
     /// true when it stopped early.
     pub(crate) fn advance(&mut self, until: u64, pause: Option<&Pause>) -> bool {
+        self.check_visitors();
         if self.core.cfg.threads == 1 {
             self.advance_alone(until, pause)
         } else {
@@ -1313,6 +1428,7 @@ impl<G: Game + Sync> Mccfr<G> {
 impl<G: Game + Sync> Solver for Mccfr<G> {
     /// One iteration on the calling thread, whatever `threads` is.
     fn iterate(&mut self) {
+        self.check_visitors();
         self.iteration += 1;
         self.core.traverse(&mut self.workers[0], self.iteration);
         self.core.settle(&mut self.workers[0]);

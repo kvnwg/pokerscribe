@@ -160,7 +160,15 @@ impl RunSpec for TableSpec {
         let cfg = self.training.mccfr_config();
         match (dense_layout(self, &game)?, checkpoint) {
             (Some(layout), Some(path)) if self.training.every_hand => {
-                Mccfr::resume_every_hand(game, layout, path)
+                let solver = Mccfr::resume_every_hand(game, layout, path)?;
+                let saved = solver.config();
+                if (saved.free_opponents, saved.visitors) != (cfg.free_opponents, cfg.visitors) {
+                    return Err(bad(format!(
+                        "{}: saved with other free opponents or weak seats than the spec's",
+                        path.display()
+                    )));
+                }
+                Ok(solver)
             }
             (Some(layout), None) if self.training.every_hand => {
                 cfr::hands::fits(&game, &layout).map_err(bad)?;
@@ -542,6 +550,11 @@ impl<S: RunSpec> Trainer<S> {
         fs::create_dir_all(dir)?;
         check_saved_spec(&spec, dir)?;
         spec.training().check(S::TABLE).map_err(bad)?;
+        if spec.training().weak_seats.is_some() {
+            return Err(bad("`training.weak_seats`: this trainer has nobody to seat; \
+                            council's `practise` does"
+                .into()));
+        }
         fs::write(dir.join("spec.json"), spec_json(&spec))?;
         let game = spec.build(buckets.clone())?;
         // The storage groups: checked against the checkpoint's record, or recorded before the

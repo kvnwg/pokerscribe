@@ -419,8 +419,18 @@ the tree, and they carry less luck.
   comes out answers the mixture of itself and of them. That isn't the restricted Nash response, where a free
   opponent does nothing but punish our strategy: attackers win more from this. One move is drawn for each
   decision of another player, so a visitor is only asked about its own two cards. Off, a run is bit for bit the
-  one without them. A checkpoint doesn't record them, so a run that is stopped would go on without them: for the
-  lab only. `tests/visitors.rs`; who visits: `blueprint::WeakSeats`.
+  one without them. A checkpoint records only their mark (`Visitors::mark`), and a resumed run doesn't train
+  until visitors of that mark are set again. `tests/visitors.rs`; who visits: `blueprint::WeakSeats`.
+- **Free opponents** (`MccfrConfig::free_opponents`, `FreeOpponents`, off by default, an experiment): a second
+  strategy with regrets of its own, whose only job is to win from ours. Rounds take turns. In a round of ours, ours
+  learns against visitors and free opponents: one of these at the table and copies of ours in the other seats
+  (`alone`), or one in every seat without a visitor. In a round of theirs a free opponent learns against ours alone,
+  and only there is ours added to its average. With two players that is the restricted Nash response, and
+  `tests/free_opponents.rs` finds it within 0.03 chips of the exact one in Leduc. With three, a perfect attacker alone
+  among ours wins a fraction of what it wins without them, and less with `alone`. Their regrets lie behind ours
+  (`DenseLayout::with_free`): 4 bytes a slot more, no average, and nothing of them reaches a file. The layout's
+  fingerprint is another one, a checkpoint records the settings, and off, a run is bit for bit the one it was.
+  `docs/research/runs/trainer_hands/weak_seats/TWO_SETS.md`.
 
 `tests/every_hand.rs` checks it against a slow version that plays each hand by itself in 64-bit
 numbers, and against known answers:
