@@ -1,20 +1,75 @@
 # Can the council be kept safe at a lower cost? ($0, on the lab file)
 
-**Status, 25 December 2026, 21:02 UTC: hands are being played.** It adopts nothing and changes no gate.
+**Status, 25 December 2026, 21:30 UTC: first table, on paper; more hands are being played.** It adopts nothing and changes no gate.
 
-**First numbers, from a file that was still being written (3,341 of 4,800 open hands, V2's words, `trap6`; the full count replaces them):**
+**In short (first table, 20 sessions a kind):**
 
-| | |
-| --- | --- |
-| Hands with a bill | 26% of the open hands |
-| How much one bill jumps (its standard deviation) | **21.8 blinds** without a guess taken out, **20.8** with one at each of our decisions |
-| Its mean | +3.2 and +4.3 blinds a bill, +0.85 ± 0.21 and +1.13 ± 0.19 an open hand |
-| What `trap6` really wins more than from five plain files, same cards | +0.94 ± 0.24 an open hand |
-| Largest bills | +141 and -167 blinds |
+- **One change looks worth building, and it isn't one of the four on the list.** The price stays, but what a player was charged early in a session is counted again
+  as soon as we know who else at the table is no council. On paper **+4.3 ± 1.4 bb/100** over the flat price at the first bar and **+4.6 ± 1.3** at the
+  second, in the plain mean of the five weak kinds, at exactly the same price and the same bound against five councils.
+- **Charging only hands in which the council could act (B), or only changed moves (C): no.** 12 to 14 and 10 to 12 bb/100 behind. The reason is the one
+  principle: an attacker has *more* idle hands than a weak player, not fewer.
+- **A price by seat or street (A, D): the data can't tell.** No class stands out; the errors are half as big as the figures.
+- **The bill (E): right on average, far too loud.** Not finished; see below.
 
-- **The bill is right on average, but it is far too loud.** Taking a guess out hardly calms it: what jumps is who wins a pot of 60 to 200 blinds after a move that we changed two streets earlier.
-- **The overshoot is the whole trouble.** On paper, five councils that shut as soon as the bills have used up the credit lose +11 bb/100 with a credit of only 1 (upper bound about +20). All of that is what the last bill goes below zero.
-- Next: the bill at the weak tables, and a rule that opens only while the account also covers the usual overshoot.
+## Like you're five
+
+Our bot may play a trick only on somebody who has paid for it. At the start of an evening it doesn't know who the other four players are. They could all be its
+own brothers, and then the same trickster would be robbing five of us at once. So it asks for the fivefold price. After ten minutes it knows: these four are
+no brothers. From then on it asks for the single price. But it never gives back what it took too much in the first ten minutes. The new rule gives it back. A real
+trickster among five brothers gets nothing back, because there the others really are brothers.
+
+## The first table
+
+V2's words, 20 sessions of 300 hands a kind, the same hands for every rule. "Open" is the share of the hands left in which the council may act, of those in which it could without a
+price. The five kinds: formula, amateur, learned, gut, folk. Without any price they are worth +54.5, +16.7, +21.8, +94.6 and +32.8 (mean +44.1 ± 4.4).
+
+**As safe as today's bot (V0 at 0.06):**
+
+| Rule of charging | Price | Open, by kind | bb/100, by kind | Mean | Less the flat price |
+| --- | --- | --- | --- | --- | --- |
+| Flat, as now (credit 5) | 0.127 | 37, 35, 30, 55, 45% | 32.7, 7.2, 8.2, 67.7, 24.1 | +28.0 ± 3.8 | |
+| **Flat, counted by who can still be a council (F)** | 0.127 | 49, 42, 57, 59, 52% | 42.8, 8.5, 11.8, 74.0, 24.2 | **+32.3 ± 3.8** | **+4.3 ± 1.4** |
+| The same with credit 7.5 | 0.135 | 51, 44, 59, 61, 53% | 45.5, 8.7, 12.5, 75.5, 24.3 | +33.3 ± 3.7 | +5.3 ± 1.4 |
+| Flat, with debts | 0.107 | 35, 25, 26, 42, 28% | 31.4, 5.9, 6.3, 63.2, 10.4 | +23.4 ± 3.5 | -4.6 ± 1.4 |
+| B: only hands in which it could act | 8.7 | 6, 6, 8, 15, 7% | 12.3, 1.1, 1.7, 28.1, 2.9 | +9.2 ± 2.2 | about -19 |
+| C: only changed moves | 15.3 | 8, 8, 12, 21, 9% | 8.0, 2.1, 3.3, 39.9, 5.7 | +11.8 ± 2.4 | about -16 |
+
+**As safe as V2 at 0.19 (the planner's "under +5"):**
+
+| Rule of charging | Price | Open, by kind | bb/100, by kind | Mean | Less the flat price |
+| --- | --- | --- | --- | --- | --- |
+| Flat, as now (credit 5) | 0.190 | 25, 26, 21, 49, 35% | 27.0, 4.1, 6.2, 65.7, 18.5 | +24.3 ± 3.6 | |
+| **Counted by who can still be a council (F)** | 0.190 | 36, 32, 48, 53, 43% | 36.6, 7.7, 7.9, 73.4, 19.0 | **+28.9 ± 3.7** | **+4.6 ± 1.3** |
+| The same with credit 7.5 | 0.211 | 37, 32, 49, 53, 43% | 35.6, 8.0, 8.1, 73.7, 18.7 | +28.8 ± 3.6 | +4.5 ± 1.3 |
+
+With today's words (V0) F brings less, because the council changes a third as many moves: +1.2 ± 0.5 and +2.0 ± 0.6.
+
+**The rule F.** For each player we keep two numbers: what the player gave (credit and gifts) and how many blinds of price we have used, *not* multiplied. The council is
+open if `given - m x used >= m x price`, where m is the number of players who can still be councils **now** (us included). Today the multiplied charge is taken off for good,
+with the m of that hour. Why it is as safe: if n of us really sit there, each of the n thinks m is at least n, so together we have used at most `given`, and that is all the flat
+price ever promised. If m goes up again, the account goes down again. Against five councils m is 5 all the time and nothing changes, to the hand.
+
+**What I believe:** B and C are finished. F costs nothing at five councils. **What I don't believe yet:** the size (+4.3 is 3.1 of its errors, 20 sessions a kind, and I looked at several rules);
+that m never falls among real councils (being counted: how sure councils are of each other after 5 to 40 hands); and what an attacker wins from *one* of ours among weak players, where F and today's rule both ask for the single price (to be measured next).
+
+**Pots with two or more players in are the big prize and the open question.** They are worth more than half of all we win at the weak tables (formula 27.8 of 53, gut 74.2 of 93), and against five councils
+they never happen: only one of us can be alone with the attacker. If they were free, F would be +10.5 ± 2.4 over the flat price. But two attackers who play together could
+use that. They are being played now.
+
+## The bill so far
+
+| | trap6 | fcpa6 |
+| --- | --- | --- |
+| What an open hand really wins more than against five plain files, same cards | +0.88 ± 0.17 | +0.64 ± 0.14 |
+| The raw bills say | +0.78 ± 0.16 | +0.02 ± 0.26 |
+| Hands with a bill | 27% | 28% |
+| How much one bill jumps (its standard deviation) | 20 blinds | 30 blinds |
+
+- 4,800 open hands each. **Taking a guess out doesn't calm it, and it can blow up:** one bill came out at -12,593 blinds, where the council's own chance of the course was tiny. It needs a cap.
+- **The overshoot is the whole trouble.** A council that shuts as soon as the bills have used up the credit stands 18 to 24 blinds below zero by then, in 69 to 83% of the sessions. On paper five councils
+  with a credit of only 1 to 5 still lose +11 to +15 bb/100 (upper bound +19 to +24).
+- Next: the curve over a reserve of 0 to 40 blinds, on both sides.
 
 **The question.** Is there a way of charging that is just as safe against somebody who plans a whole session around our council, and leaves more hands open at weak tables than the flat price a hand does?
 
