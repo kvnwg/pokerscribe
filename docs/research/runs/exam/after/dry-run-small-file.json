@@ -1,0 +1,71 @@
+{
+ "threads": 4,
+ "python": "3.11.18",
+ "quick": true,
+ "commit": "324d8e84 and later, with claude/small-own-file-1 at efe6a7b0 merged on this container only",
+ "machine 1": {
+  "seconds": 176,
+  "in the bucket when it was stopped": [
+   "after-folk--part-0.jsonl",
+   "after-folk-known-people.json",
+   "after-folk.json",
+   "after-job.json"
+  ],
+  "folk": {
+   "seconds": 175.1,
+   "state": "stopped",
+   "tries": 0
+  }
+ },
+ "machine 2": {
+  "seconds": 401,
+  "steps": {
+   "folk": {
+    "seconds": 360.4,
+    "state": "done",
+    "tries": 1
+   },
+   "br6": {
+    "seconds": 14.0,
+    "state": "done",
+    "tries": 1
+   },
+   "longer": {
+    "seconds": 0.2,
+    "state": "done",
+    "tries": 1
+   },
+   "where": {
+    "seconds": 0.4,
+    "state": "failed",
+    "tries": 1,
+    "why": "Failed: where-1: exit 1: told to fail, to see that the next step goes on"
+   },
+   "small": {
+    "seconds": 25.2,
+    "state": "done",
+    "tries": 1
+   }
+  }
+ },
+ "files": {
+  "after-big-tree-small.bps": 94027174,
+  "after-br6--answer.jsonl": 894,
+  "after-br6.json": 52,
+  "after-folk--part-0.jsonl": 22453,
+  "after-folk--part-200.jsonl": 45202,
+  "after-folk--part-600.jsonl": 44522,
+  "after-folk-known-people.json": 1102,
+  "after-folk.json": 53,
+  "after-job.json": 137,
+  "after-longer--one.jsonl": 4,
+  "after-longer--two.jsonl": 4,
+  "after-longer.json": 51,
+  "after-small--check.json": 385,
+  "after-small--look.json": 1303,
+  "after-small--make.json": 1411,
+  "after-small.json": 52,
+  "after-where--one.jsonl": 4,
+  "after-where.json": 137
+ }
+}

@@ -300,7 +300,7 @@ wildcard's ranges, so they were not taken over.
 
 A seed belongs to one range, and each range has learned players from files the others never saw.
 
-**Judging seeds that are spoken for:** 1,316,719 to 1,316,721 for the four versions of `docs/research/runs/exam/outside/`, and 1,316,722 to 1,316,724 for the version after them, with the same kit.
+**Judging seeds that are used up:** 1,316,719 to 1,316,721 by the second exam (`docs/research/runs/exam/outside/`) and 1,316,713 to 1,316,715 by the third (`docs/research/runs/exam/next/`). **Kept for the next version:** 1,316,722 to 1,316,724. 1,316,716 to 1,316,718 were kept for the council on R4, which isn't needed any more, and nobody played them.
 
 **1,316,800 and 1,316,801 are left out for good.** On 24 December 2026 a check of the outside bot's file reader dealt random hands on them by mistake. No version played.
 
@@ -370,11 +370,13 @@ same maker, and for a table of the loosest amateurs (no table of the exam). It i
 | 1,316,650 to 1,316,653 | The whole run on a free container: the known reading, test 1, test 2, the attackers |
 | 1,316,654 to 1,316,656 | The next exam's small whole run, with and without the council's version (`exam/next/dry_run.py`): test 1, test 2, the attackers and `off6` |
 | 1,316,657 | Its known reading, and two builds of the engine at the council's tables (`exam/next/same_council.py`) |
+| 1,316,656 again | A small BR6 on a lab file, in the dry run of the rented job after the third exam (`exam/after/dry_run.py`) |
 | 1,316,660 to 1,316,662 | The bigger tree's free check: `formula`, `amateur`, `learned` (`docs/research/runs/big_tree/free_check/`) |
 | 1,316,663 to 1,316,665 | The same check with #302's files at 256 million iterations (`AT_256M.md` there) |
 | 1,316,669, 1,316,678, 1,316,683, 1,316,685 | Search on the river, lab tests in `docs/research/runs/search_next/`: 678 the match, 669 the same among five of the outside bot, 683 with the council in one bot, 685 the truth test. Pilots on 1,316,660 |
 | 1,316,672 to 1,316,675 | Where the outside bot's file has nothing stored, and other answers there (`runs/outside_bot/GAPS.md`): 672 the look, 673 trying answers, 674 and 675 fresh, for the answer chosen before. 672 again for the small copy of the file: does it play every hand as the original (`SMALL.md` there)? And again for the small form of our own files (`runs/small_own_file/`) |
 | 1,316,676, 1,316,677 | The first look at the attackers on the outside bot's file (`runs/outside_bot/ATTACKERS.md`) |
+| 1,316,680 | The next council against today's at the three weak kinds as the exam plays them, all four kinds of model in both (`docs/research/runs/council/next_version/EXAM_KINDS.md`) |
 | 1,316,681, 1,316,682 | The outside bot's file with search on the river against the plain file (`docs/research/runs/outside_bot/river/PLAN.md`): the match; its look and its pilot |
 | 1,316,684 | The safer council on the outside bot's file among five of our lab file (`docs/research/runs/outside_bot/council_on_b/STRONG.md`) |
 | 1,316,686 to 1,316,691 | The bigger tree with 128 hands a deal, six pairs of trainings: the three weak kinds, one seed a machine (`docs/research/runs/trainer_hands/pairs/`) |

@@ -32,6 +32,19 @@ mkdir -p "$OUT/tables" && $B small look "$F" > "$OUT/look.json" && $B small make
 | `check` | Asks every number of the old file in the new one, twice: alone, and with its whole decision. And it looks for anything more in the new one | `the_same` is `true`, `different` is 0, `numbers` is 8,250,834,215: all of them (`six-mwi` with 200 card groups; the file's 16,501,669,795 bytes are exactly these, 1,341 of header and 24 around them) |
 | `cp` | The card groups beside it, so the owner downloads one folder (`docs/PLAY_TABLE.md`, "Our full-size bot, in the small form") | |
 
+## As a step of the rented job
+
+`../exam/after/steps.json` has it as its step `small`, off until this is on main. **Its three commands are the ones above, so it only needs the switch.** Its 5 minutes expected and 20 at most fit the times below.
+
+**One thing is left after it.** The step keeps the file alone, as `big-tree-small.bps`. The owner downloads one folder with the file and its card groups. So put them together once, inside the storage, from any computer
+(`KEPT` is where the job kept the file, `CARDS` where `big-tree`'s card groups are, `GOAL` the folder for the owner):
+
+```bash
+gcloud storage cp "$KEPT/big-tree-small.bps" "$GOAL/big-tree/strategy.bps" && gcloud storage cp "$CARDS/flop.abs" "$CARDS/turn.abs" "$CARDS/river.abs" "$GOAL/big-tree/tables/"
+```
+
+Not run anywhere: this session has no access to the storage.
+
 ## Time, memory, disk
 
 | | Measured: the lab file of the same tree, 5.1 GB, 4 cores with other work beside | Expected: `big-tree`, 16.5 GB, 64 cores |

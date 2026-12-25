@@ -108,8 +108,10 @@ Not worth it (`README.md`, at the end). A general packer would save about anothe
 
 **Yes. All 14 tables, 528 sessions, are the same to the last digit** as with the build the council was frozen in (`../exam/next/same_council.py`). In 418 of them it played otherwise than the file alone.
 
-- **The new mark of the code: `6d8114d9ec883e12`.** This change touches `engine/crates/blueprint/src`, which the exam's mark covers.
-- **It is written only here.** `../exam/next/settings.json` keeps the mark of the exam that is running. Whoever prepares the next exam writes the new one there.
+- **The new mark of the code: `1a17907c9208ed61`,** with main as of 25 December, 11:52 UTC, merged in. This change touches `engine/crates/blueprint/src`, which the exam's mark covers.
+- **It is written only here.** `../exam/next/settings.json` keeps the mark of the third exam, which was played with the code of that time. Whoever prepares the next exam writes the new one there.
+- **The runs were made before that merge,** with the mark `6d8114d9ec883e12`. The merged `exam` and `lbr6` came out byte for byte the same programs, so everything on this page holds for them. Only `blueprint` changed, by the repair of
+  BR6: with it the small bot's file is made byte for byte the same again, and BR6 finds the same response on both files.
 - **The files** were lab files with 10 card groups, trained for 40 to 160 seconds. That says nothing about strength.
 
 ## The tests
