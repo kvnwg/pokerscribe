@@ -44,6 +44,37 @@ It holds for one seat, for five seats at once, and for a bot together with an at
 - on Kuhn poker with two and three players and on Leduc poker, over every card and every move: the forks add up to the difference to the last digit, for the bot alone, for one of the others among bots, and for a bot with an attacker who changes too;
 - in Hold'em with made-up players: the forks give what the chips give, at each kind of table, and a bot that changes nothing reads exactly 0.
 
+## Two questions of the manager's (25 December, 23:00 to 23:40 UTC)
+
+### Opponents who remember
+
+**Today's exam has none.** The strong files, the three kinds of weak players and the two attackers forget each hand when it ends, so the sum is exact at every table of it. The bot itself may remember.
+
+If one day a council sits in the other seats, or an attacker who learns during the session, the forks miss **one** term: his notes. He has watched the bot, not the file, so he plays the later hands a little otherwise. The whole is exact again as
+
+```text
+bot - file = the forks inside each hand, with his notes as they are at that moment
+           + what the plain file wins from him when his notes are about the bot, minus what it wins when they are about the file
+```
+
+- **No seat has to be played in full.** In the second line nobody thinks: keep his notes at some hands of the sessions that the bot has played anyway, and let the plain file play against them.
+- It holds to the last digit on Kuhn poker (two and three players) and Leduc poker, for a second hand that depends on what was noted in the first (`against_others_who_remember...` in `engine/crates/exam/tests/forks.rs`).
+- **How large is it if somebody forgets it?** As large as his notes are worth against that seat, no more. For the council among strong files that is small: all it does there is worth +0.05 ± 0.06 (`../next/RESULTS.md`), and a bot that searches is a strong player too. For an attacker who learns nothing small is promised, so there the second line must be played.
+- **An attacker who learns can't know more than ours.** fcpa6 and wide-T know the bot's chances for every hand from the first deal on. A learner would have to be a better *attacker*, not a better listener. That hole is the same for a plain file.
+
+### How many hands of thinking for "clearly", twice
+
+For a chance of 80% that **both** tests come out at 2.5 errors or more, the error of one test must be the true edge divided by 3.75. With the practice spread of 0.6 bb a hand (the trial's figures replace it below) and 1.58 core seconds a hand on a machine at $2.34 an hour for 64 cores:
+
+| The bot is truly better by | Error a test | Hands a test | Both tests | In chips, both tests |
+| --- | --- | --- | --- | --- |
+| 5 bb/100 | 1.33 | 2,000 | 4,100 hands, 1.8 core hours, $0.07 | 650,000 hands, $10 |
+| 3 bb/100 | 0.80 | 5,600 | 11,300 hands, 4.9 core hours, $0.18 | 1.8 million hands, $29 |
+| 2 bb/100 | 0.53 | 12,700 | 25,300 hands, 11 core hours, $0.41 | 4.1 million hands, $65 |
+| 1 bb/100 | 0.27 | 50,700 | 101,000 hands, 45 core hours, $1.63 | 16 million hands, $261 |
+
+That is **one** question, the win alone. The limits ("no kind clearly worse"), the other seating and the attackers need more than the win does, so they set the size of the whole exam (`sizes.py`; the proposal at the end).
+
 ## The trial: what is played, and how it is read
 
 **Written on 25 December 2026, before the first counted hand.** A lab trial of the instrument. It says nothing about our real bots, because the files are small.
