@@ -19,9 +19,12 @@
 
 mod common;
 
-use abstract_game::{pot_fraction, pseudo_harmonic, table_root_with_ante, Bucketer, TableNext};
-use blueprint::{commits, ReadRules, TableBlueprint};
-use cfr::Rng;
+use abstract_game::{
+    pot_fraction, pseudo_harmonic, table_root_with_ante, Bucketer, Menus, Size, TableGame,
+    TableMenus, TableNext,
+};
+use blueprint::{commits, ReadRules, StrategyFile, TableBlueprint};
+use cfr::{Mccfr, MccfrConfig, Rng, Sampling, Solver};
 use common::{deal, real_table, table_play, table_trained, Category};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, Deal, State};
@@ -34,7 +37,8 @@ fn rules_are_named_and_split_from_a_file_name() {
             never_all_in: false,
             last_node: false,
             limp_hu: false,
-            near_all_in: false
+            near_all_in: false,
+            multiway_raise_all_in: false
         }
     );
     let near = ReadRules {
@@ -759,5 +763,87 @@ fn near_all_in_changes_the_reading_only_where_a_raise_commits_the_raiser() {
     assert!(
         same > 1_000 && changed > 20 && kept > 20,
         "{same} {changed} {kept}"
+    );
+}
+
+#[test]
+fn multiway_raise_all_in_misreads_only_others_raises_of_a_bet_in_pots_of_three() {
+    // Three seats at 40 big blinds, a pot-size raise of a bet on the flop's menu. Button opens
+    // to 3 big blinds, both blinds call: 900 in the pot, the small blind bets 675.
+    use Size::*;
+    let menus = TableMenus::from_menus(&Menus {
+        streets: [
+            vec![vec![Times(3.0), AllIn], vec![AllIn]],
+            vec![vec![Pot(0.75), AllIn], vec![Pot(1.0), AllIn], vec![AllIn]],
+            vec![vec![AllIn]],
+            vec![vec![AllIn]],
+        ],
+        limp: true,
+    });
+    let game = || TableGame::new(3, 40, &menus, Category, 1 << 22).unwrap();
+    let mut solver = Mccfr::new(game(), MccfrConfig::new(Sampling::External, 5));
+    solver.run(50);
+    let bp = |multiway_raise_all_in| {
+        let file = StrategyFile::from_table_solver(&solver, None, None, 0.0).file;
+        TableBlueprint::new(game(), file)
+            .unwrap()
+            .with_read_rules(ReadRules {
+                never_all_in: true,
+                near_all_in: true,
+                multiway_raise_all_in,
+                ..ReadRules::default()
+            })
+    };
+    let (off, on) = (bp(false), bp(true));
+    assert_eq!(
+        ReadRules::parse(&on.read_rules().name()).unwrap(),
+        on.read_rules()
+    );
+    let mut rng = Rng::new(3);
+    let line = |actions: &[Action], rng: &mut Rng| {
+        let (mut real, _) = table_with(&[4_000; 3], rng);
+        for &a in actions {
+            real.apply(a).unwrap();
+        }
+        real
+    };
+    let read = |bp: &TableBlueprint<Category>, real: &State, i: usize| {
+        let public = PublicState::new(real);
+        let mapped = bp.decision_points_mapped(&public);
+        let (node, line) = bp.reading(&public);
+        assert_eq!(mapped, vec![(node.unwrap(), 1.0)]);
+        line[i].1
+    };
+    use Action::*;
+    let flop = [RaiseTo(300), Call, Call, RaiseTo(675)];
+    let shove = RaiseTo(3_700);
+    // The pot-size raise: 675 to call, 1,575 + 675 more.
+    let raise = RaiseTo(2_925);
+    let with = |more: &[Action]| [&flop[..], more].concat();
+
+    // The first bet is read alike.
+    let real = line(&flop, &mut rng);
+    assert_eq!(read(&on, &real, 3), read(&off, &real, 3));
+    assert_eq!(read(&on, &real, 3), RaiseTo(675));
+    // Another seat's raise: the pot raise without the rule, all in with it.
+    let real = line(&with(&[raise]), &mut rng);
+    assert_eq!(read(&off, &real, 4), raise);
+    assert_eq!(read(&on, &real, 4), shove);
+    // Still so for the bettor once the third seat has folded.
+    let real = line(&with(&[raise, Fold]), &mut rng);
+    assert_eq!(read(&off, &real, 4), raise);
+    assert_eq!(read(&on, &real, 4), shove);
+    // The raiser itself reads its own raise as it is.
+    let real = line(&with(&[raise, Fold, shove]), &mut rng);
+    assert_eq!(read(&on, &real, 4), raise);
+    assert_eq!(read(&off, &real, 4), raise);
+    // With two players left when the raise is made, nothing changes.
+    let heads_up = [RaiseTo(300), Fold, Call, RaiseTo(488)];
+    let real = line(&heads_up, &mut rng);
+    let to = real.legal_actions().raise.unwrap().min_to + 700;
+    let real = line(&[&heads_up[..], &[RaiseTo(to)]].concat(), &mut rng);
+    assert_eq!(
+        off.reading(&PublicState::new(&real)),
+        on.reading(&PublicState::new(&real))
     );
 }

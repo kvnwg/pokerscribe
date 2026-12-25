@@ -1,0 +1,31 @@
+
+## off6, bb/100 (SE over deals of the two seeds' mean)
+
+line limped & players 3+
+  L(M)                   s1   +8.46 ± 0.43   s2   +9.86 ± 0.44   both   +9.16 ± 0.35  z +26.49
+  L(MW)                  s1   +7.32 ± 0.44   s2   +6.51 ± 0.43   both   +6.92 ± 0.34  z +20.14
+  L(MWI)                 s1   +5.67 ± 0.39   s2   +4.96 ± 0.38   both   +5.31 ± 0.30  z +17.61
+  L(M) - L(MW)           s1   +1.14 ± 0.53   s2   +3.35 ± 0.52   both   +2.24 ± 0.38  z +5.88
+  L(M) - L(MWI)          s1   +2.79 ± 0.51   s2   +4.89 ± 0.51   both   +3.84 ± 0.37  z +10.37
+  MW: share repaired 0.24 ± 0.04, 95% 0.17 to 0.32: not settled, on the does-not-hold side
+  MWI: share repaired 0.42 ± 0.03, 95% 0.36 to 0.48: holds
+players 3+
+  M - MW                 s1   +2.95 ± 0.92   s2   +5.85 ± 0.92   both   +4.40 ± 0.66  z +6.65
+  M - MWI                s1   +4.98 ± 0.92   s2   +8.70 ± 0.91   both   +6.84 ± 0.66  z +10.35
+
+## fcpa6, bb/100 (SE over deals of the two seeds' mean)
+
+line limped & players 3+
+  L(M)                   s1   +6.47 ± 0.39   s2   +7.60 ± 0.42   both   +7.04 ± 0.32  z +22.17
+  L(MW)                  s1   +4.52 ± 0.41   s2   +3.19 ± 0.40   both   +3.85 ± 0.31  z +12.26
+  L(MWI)                 s1   +3.09 ± 0.36   s2   +2.93 ± 0.36   both   +3.01 ± 0.28  z +10.87
+  L(M) - L(MW)           s1   +1.96 ± 0.49   s2   +4.41 ± 0.50   both   +3.19 ± 0.36  z +8.84
+  L(M) - L(MWI)          s1   +3.38 ± 0.47   s2   +4.67 ± 0.48   both   +4.03 ± 0.35  z +11.59
+  MW: share repaired 0.45 ± 0.04, 95% 0.37 to 0.54 (known)
+  MWI: share repaired 0.57 ± 0.04, 95% 0.50 to 0.65 (known)
+players 3+
+  M - MW                 s1   +3.20 ± 0.88   s2   +6.34 ± 0.89   both   +4.77 ± 0.63  z +7.52
+  M - MWI                s1   +4.47 ± 0.88   s2   +7.94 ± 0.87   both   +6.20 ± 0.64  z +9.77
+
+L(M), off6 minus fcpa6
+                         s1   +1.99 ± 0.30   s2   +2.26 ± 0.30   both   +2.12 ± 0.22  z +9.53

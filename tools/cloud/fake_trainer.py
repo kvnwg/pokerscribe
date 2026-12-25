@@ -185,6 +185,10 @@ def main(argv=None) -> int:
         if stop["flag"]:
             save(path, encode(i, digest, target, int(cfg["checkpoint_bytes"])),
                  float(cfg["save_seconds"]))
+            # A machine that goes down sends the signal to every process, and the supervisor sends its
+            # own. Python puts the default back while it closes, so a second one would kill it there
+            # and it would exit with -15.
+            signal.signal(signal.SIGTERM, signal.SIG_IGN)
             say({"event": "saved on SIGTERM", "iterations": i, "target_iterations": target})
             return int(cfg["stop_exit_code"])
         if time.monotonic() - last_save >= float(cfg["checkpoint_seconds"]):

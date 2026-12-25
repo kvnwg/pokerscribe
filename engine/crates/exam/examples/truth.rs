@@ -1,11 +1,12 @@
 //! What a wrong guess of the others' hands costs search on the river: `exam::truth` for some table numbers, a JSON line each.
 //!
 //! ```text
-//! truth OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE]
+//! truth OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE] [also OPTIONS...]
 //! ```
 //!
 //! OVER_NAME: `over:OPTIONS@NAME`, the seat's searcher and its file. TABLE: a weak kind, or `strong:NAME`, `strong:same` for the
-//! seat's own file. Read with `docs/research/runs/search_next/river/truth.py`.
+//! seat's own file. OPTIONS: other searchers on the same file, played on the same rivers, each by what an `over:` name has before the
+//! `@` (`streets=river&safe=0.5`). Read with `docs/research/runs/search_next/river/truth.py`.
 
 use std::sync::Arc;
 use std::time::Instant;
@@ -27,9 +28,10 @@ fn river(r: &River) -> Value {
 }
 
 fn main() -> Result<(), String> {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    let also = args.iter().position(|a| a == "also").map_or(Vec::new(), |at| args.split_off(at).split_off(1));
     let [name, table, numbers @ ..] = args.as_slice() else {
-        return Err("truth OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE]".into());
+        return Err("truth OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE] [also OPTIONS...]".into());
     };
     let number = |i: usize| -> Result<u64, String> {
         numbers.get(i).ok_or("too few arguments")?.parse().map_err(|_| "not a number".to_string())
@@ -42,7 +44,9 @@ fn main() -> Result<(), String> {
         Some(name) => Five::Strong(search::agents::strategy(name)?.strategy),
         None => Five::Weak(Kind::named(table).ok_or(format!("no kind is called {table}"))?),
     };
-    let job = Job { over, five, seed, hands, draws: 64, rare };
+    let other = |o: &String| over.other(&search::over::Named::parse(&format!("{o}@"))?).map_err(|e| format!("{o}: {e}"));
+    let others = also.iter().map(other).collect::<Result<Vec<_>, String>>()?;
+    let job = Job { over, others, five, seed, hands, draws: 64, rare };
     let pool = rayon::ThreadPoolBuilder::new().num_threads(threads as usize).build().map_err(|e| e.to_string())?;
     pool.install(|| {
         (first..first + count).collect::<Vec<u64>>().into_par_iter().with_max_len(1).try_for_each(|n| {
