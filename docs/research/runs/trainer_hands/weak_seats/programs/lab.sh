@@ -58,8 +58,8 @@ seen() {
       && (cd $S/engine && CARGO_TARGET_DIR=$W/target-seen cargo build --release -p exam --example free_check) && cp $W/target-seen/release/examples/free_check $BIN/free_check_seen || stop "build seen" /dev/null; }
   files=$(for x in "$@"; do printf ',%s=%s' $x $O/$x-time.bps; done); g=$(echo "$*" | tr ' ' +)
   for t in formula amateur learned folk; do f=$O/seen-$t.$g.txt; [ -s $f ] && continue
-    $BIN/free_check_seen --files "${files#,}" --tables $W/k20 --at $t --seed $([ $t = folk ] && echo $FOLK || echo $WEAK) --sessions ${SEEN:-1200} --threads $T > $O/one 2> $O/one.err || stop "seen $t" $O/one.err
-    grep '"marks"' $O/one.err > $f && log "$(basename $f) done" || stop "seen $t" $O/one.err; done
+    $BIN/free_check_seen --files "${files#,}" --tables $W/k20 --at $t --seed $([ $t = folk ] && echo $FOLK || echo $WEAK) --sessions ${SEEN:-1200} --threads $T > $O/seen.one 2> $O/seen.one.err || stop "seen $t" $O/seen.one.err
+    grep '"marks"' $O/seen.one.err > $f && log "$(basename $f) done" || stop "seen $t" $O/seen.one.err; done
 }
 council() {
   local x=$1 t w f how; shift; how=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1]))['options'])" $D/../../../exam/outside/council-pays-first.json)
