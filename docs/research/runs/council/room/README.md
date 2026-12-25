@@ -1,6 +1,6 @@
 # How much is left at weak tables, and what leaves it there
 
-**Not final: the choice between the two candidates, the confirming run, the council's arms at the very loose table and the second file are still being played.**** `PLAN.md` has what was fixed beforehand, and every change on the way. $0, 25 December 2026.
+**Not final: the confirming run, the council's arms at the very loose table and the second file are still being played.**** `PLAN.md` has what was fixed beforehand, and every change on the way. $0, 25 December 2026.
 
 ## The answer
 
@@ -8,7 +8,7 @@
 
 **Not knowing the player costs more than our caution, but our caution is the part we can change now.** Our models aren't the right people: that costs 155 in two steps. That all four kinds of model must agree costs 64. The other cautions together cost 25.
 
-**The change to build next: the four kinds vote by their average, and the least hopeful one no longer decides alone.** All other cautions stay. Which of two ways to do that is proposed is being decided by a rule written beforehand (below).
+**The change to build next: the four kinds vote by their average, and the least hopeful one no longer decides alone.** All other cautions stay. With the account it wins +37 ± 4 where today's safer council wins +12 ± 2, and it won against the other candidate by a rule written beforehand (below).
 
 ## Who knows what: bb/100 more than the plain file
 
@@ -110,7 +110,27 @@ Their models come from the same workshops as the test players. So both played ag
 
 ### Which one, by the rule
 
-Being played: the three arms with the account, without the related kind of model (`PLAN.md`, 01:56 UTC).
+All with the account, because only such a version would be fielded. The figure is the plain average of the two columns (`PLAN.md`, 01:56 UTC).
+
+| bb/100 more than the plain file | Three kinds, without the related kind | The blind kind | The figure |
+| --- | --- | --- | --- |
+| Today's safer council | +9.1 ± 1.8 | +29.9 ± 3.0 | +19.5 ± 1.8 |
+| The one pot | +15.1 ± 3.9 | +42.4 ± 6.9 | +28.7 ± 4.0 |
+| **The average of the four kinds** | +19.2 ± 3.5 | +62.7 ± 6.8 | **+41.0 ± 3.8** |
+
+**The average of the four kinds is proposed.** It is 12.2 ± 4.0 ahead of the pot, 3.0 errors.
+
+```
+salt=1&home=seat&pays=0.06&credit=7.5&agree=off
+```
+
+`agree=off` is a word for measuring programs only (`room`, `lab`, `faker`), as of commit `9aff9d3`. An agent's name refuses it.
+
+**Its weak spot:** at amateur tables without our amateurs it wins nothing with the account either: -0.8 ± 5.9, where the safer council wins +6.8 ± 3.8. The other two kinds carry it: +46 ± 8 and +12 ± 3.
+
+### Does it win again on fresh cards?
+
+Being played: the average against today's safer council, both with the account and both without the related kind, 160 sessions a kind on new tables. Confirmed if its lead is above 0 by 2.5 errors.
 
 ## The very loose table
 
