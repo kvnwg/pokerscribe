@@ -15,8 +15,8 @@ def attacker(path):
     return {r["deal"]: float(r["a6"]) / float(r["hands"]) for r in csv.DictReader(open(path))}
 
 
-for out in sys.argv[1:]:
-    name = next(f[6:-6] for f in sorted(os.listdir(out)) if f.startswith("train-")); last = json.loads(open(f"{out}/train-{name}.jsonl").read().splitlines()[-1])
+for out, name in [(out, f[6:-6]) for out in sys.argv[1:] for f in sorted(os.listdir(out)) if f.startswith("train-") and f.endswith(".jsonl")]:
+    last = json.loads(open(f"{out}/train-{name}.jsonl").read().splitlines()[-1])
     print(f"\n{name}: {last['rounds'] / 1e6:.2f} million rounds in {last['seconds']:.0f} s, {last['gb']} GB\n\n| Table | `mwi` itself | {name} minus `mwi` | Illegal moves |\n| --- | --- | --- | --- |")
     for t in ("learned", "folk", "formula", "amateur", "gut", "five-b", "five-third", "five-lean"):
         f = f"{out}/{t}-{name}.jsonl"
