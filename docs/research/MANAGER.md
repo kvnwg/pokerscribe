@@ -136,19 +136,19 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 **The owner's word of 25 December, 10:23 UTC: paid runs that need to run in the next ten hours may start without asking, $40 estimated for all of them together.** As the manager told him: until 20:20 UTC, only what is really worth it, each one after its practice run and its free checks. The four quality safeguards, the review above $10, a short plan for each,
 the spend log and the audit's total of $170 stay. After 20:20 UTC every paid run is asked for again. The yes of 03:29 UTC ("Start all three") is used up.
 
-**Only one 64-core machine can run at a time** (Google's limit), so the machine is the bottleneck. The order, as of 14:25 UTC:
+**Only one 64-core machine can run at a time** (Google's limit), so the machine is the bottleneck. The order, as of 15:20 UTC:
 
 | About, UTC | Job | Who prepares it | Cap | State, or starts only if |
 | --- | --- | --- | --- | --- |
 | 11:56 | **after-1:** our best bot at tables of single real people, and BR6 against `big-tree` in its own tree | #393 | $5 | **Done, $1.22.** No hole. Level with B0 at real people |
-| 12:52 | **after-2:** the file in a small form, where the outside bot's lead comes from, longer training | #394 | $4 | **Done at 14:18, about $2.2.** Two of three answers read (`runs/exam/after2/RESULTS.md`), the third is in storage |
-| When the Mac is awake | **council-1:** the next council on the real file, two forms: its price, the best trick, fresh tables, strong strangers (`runs/council/next_version/council_1/`) | #395 | $4 | Ready: settings, code, files and the practice launch checked. **Waits for the Mac, asleep since 14:18** |
-| 70 minutes later | **The fourth exam:** the next council against today's best bot | `claude/exam-four-1` | $5 | council-1 says GO ON, the sealed people too, and the chance by kind is one half or more |
-| 18:15 | **One full-size training of the next tree,** with more bet sizes to answer | `claude/many-cores-1` | $6, or what its own sum says | the lab test on four machines passes its written rule, about 17:50 (`claude/next-tree-1`), and the kit's practice run passes |
+| 12:52 | **after-2:** the file in a small form, where the outside bot's lead comes from, longer training | #394 | $4 | **Done at 14:18, $2.18.** All three answers read (`runs/exam/after2/RESULTS.md`): longer training doesn't pay any more |
+| On the owner's word | **council-1:** the next council on the real file, two forms: its price, the best trick, fresh tables, strong strangers (`runs/council/next_version/council_1/`) | #395 | $4 | Ready: settings, code, files, the practice launch and every check, again at 15:18. The Mac is awake again since 15:15. **Waits for the owner's word in the chat** |
+| 70 minutes later | **The fourth exam:** the next council against today's best bot | #398 | $5 | council-1 says GO ON, the sealed people too, and the chance by kind is one half or more |
+| 18:15 | **One full-size training of the next tree,** with more bet sizes to answer | `claude/many-cores-1` | $7.50, the short one | the lab test on four machines passes its written rule, about 18:10 (`claude/next-tree-1`), and the kit's two repairs (found by a fresh reader) and its practice run are done |
 
 **Read as a no on 25 December, $0 each:** training with a trembling hand (more from weak players, but both attackers win about 3 more; `runs/trainer_hands/tremble/`), weak players at the practice table as first built (11.9 more at weak tables, but fcpa6 wins 7.5 more, 4 allowed; `claude/weak-seats-1`), a fifth kind of model made of single real people in the next council, a sixth with wrong goals, and a say for the kinds that foretold best (better in bits, stopped by its guard in chips; `claude/better-reading-1`).
 
-**In the lab, $0:** weak players at the practice table with a free opponent beside them (`claude/trainer-average-1`, then `claude/weak-seats-1`), the next tree with the bet sizes that others use (`claude/next-tree-1`, four machines until about 17:45 UTC), the council's version after the next (`claude/people-kind-1`), an attacker who plans a whole session around the council's account (`claude/outside-base-1`; it can hold the exam), and whether real people call huge bets as often as our models think (`claude/better-reading-1`).
+**In the lab, $0:** weak players at the practice table with a free opponent beside them (`claude/trainer-average-1`, then `claude/weak-seats-1`), the next tree with the bet sizes that others use (`claude/next-tree-1`, four machines until about 18:00 UTC), the council's version after the next (`claude/people-kind-1`), an attacker who plans a whole session around the council's account (`claude/outside-base-1`; it can hold the exam), and whether real people call huge bets as often as our models think (`claude/better-reading-1`).
 
 Four more hours of training for `big-tree` isn't bought: about $8.70, and an exam would pass the longer file with a chance of about 3 in 100 (`claude/many-cores-1`).
 
@@ -172,7 +172,7 @@ $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 | The bigger tree's training, second start (25 Dec): done, 0.64 ± 0.14 ahead of R4 beside it | $6.15 | about $4.2 |
 | The third exam (25 Dec): our bigger tree's file passes, alone and with the safer council | $4 | $2.09 |
 | after-1 (25 Dec): BR6 finds no hole in our best bot's file; at single real people it is level with B0 | $5 | $1.22 |
-| after-2 (25 Dec): the file in 0.99 GB, the outside bot's lead is bet sizes, borrowing its play is closed | $4 | about $2.2 |
+| after-2 (25 Dec): the file in 0.99 GB, the outside bot's lead is bet sizes, borrowing its play is closed, longer training doesn't pay | $4 | $2.18 |
 
 ## Deadlines and loose ends
 

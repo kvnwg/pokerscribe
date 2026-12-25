@@ -2,7 +2,7 @@
 
 Read by the programs and the bars that were written before the launch (`PLAN.md`). Nothing here adopts, drops or trains a bot.
 
-**In plain words:** our best bot's file fits on a laptop now, and nothing in it changed. The outside bot beats ours only because it bets sizes that ours never learned to answer. Letting ours copy the outside bot at some places isn't worth it: it helps a little against strong players and costs more against weak ones.
+**In plain words:** our best bot's file fits on a laptop now, and nothing in it changed. The outside bot beats ours only because it bets sizes that ours never learned to answer. Letting ours copy the outside bot at some places isn't worth it: it helps a little against strong players and costs more against weak ones. And training our file for longer doesn't make it better any more.
 
 ## 1. `small`: our best bot's file fits on a laptop now (done at about 12:59 UTC)
 
@@ -56,12 +56,23 @@ B is the outside bot's file. 8,000,000 deals a version and table, every deal six
 - **Our play before the flop is worth something:** it wins 2.6 ± 0.1 more from weak players than B's.
 - On the river alone B's play wins 0.85 ± 0.08 more at the weak kinds and 1.8 ± 0.5 from the folk. Nobody asked for that beforehand, and it is one figure out of about forty. A hint, nothing more.
 
-## 3. `longer`: does longer training still pay?
+## 3. `longer`: more hours of training don't pay any more (read at 15:18 UTC)
 
-**Played to the end, not read yet.** The machine finished at about 14:18 UTC, and the owner's laptop, which fetches the answer from storage, went to sleep in the same minute. It comes here as soon as the laptop is awake.
+**The rule says DON'T BUY.** Our last training kept its file after 409, 818, 1,128 and 1,438 million rounds. All four sat in the same seat, on the same cards, at nine tables of the exam. bb/100, ± one error:
+
+| Over the file after 818M | after 409M | after 1,128M | after 1,438M, our best bot's |
+| --- | --- | --- | --- |
+| **Among the three strangers** | -0.09 ± 0.02 | -0.01 ± 0.02 | **-0.02 ± 0.02** |
+| **At the three weak kinds** | -0.15 ± 0.05 | +0.00 ± 0.04 | **+0.08 ± 0.04** |
+
+- **The first half of the training did nearly everything.** From 409 to 818 million rounds the file still gained 0.09 among strangers. The next 620 million brought nothing there. Last over second plus two errors is +0.02, far under the +0.20 the rule asks for (its fourth line).
+- At the weak kinds the last file is a little ahead, most at `amateur` (+0.15 ± 0.08). That is far under the +0.5 the rule asks for.
+- **So four more hours for `big-tree` (about $8.70) aren't bought, and the next training of this kind is the short one:** 818 million rounds, cap $7.50 instead of $9.50 (`../../next_tree/`).
+- **What it says about our bot:** on this tree and these 200 card groups the training is as good as finished. More strength has to come from another tree, or other card groups, not from more hours.
+- Seed 1,316,658, one of the exam's tuning seeds. The whole table is at the end of `results/page.txt`.
 
 ## 4. The job itself
 
-- **About $2.2 of the $4 cap** ($2.15 a minute before the end). Seven minutes to come up, one for the small file, 67 for `where` (55 were planned), about 12 for `longer`. No Spot stop, no step failed.
-- `results/page.txt` is the reader's page for the first two steps, `results/after-small--check.json` the small file's check. The rows (5 MB) are on the owner's laptop and aren't here.
-- **One thing went wrong, and it wasn't the job:** only the watching program kept the laptop awake, so the laptop fell asleep when the job was done, and the next job could not be launched. `../../../MANAGER.md` says how that is avoided.
+- **$2.18 of the $4 cap.** Seven minutes to come up, one for the small file, 67 for `where` (55 were planned), 13 for `longer`. No Spot stop, no step failed.
+- `results/page.txt` is the reader's page, `results/after-small--check.json` the small file's check. The rows (5 MB) are on the owner's laptop and aren't here.
+- **One thing went wrong, and it wasn't the job:** only the watching program kept the laptop awake, so the laptop fell asleep when the job was done, for 55 minutes, and the next job could not be launched. `../../../MANAGER.md` says how that is avoided.
