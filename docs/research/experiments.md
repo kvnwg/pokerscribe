@@ -12515,6 +12515,28 @@ A rented job after the third exam, planned and with its bars written before the 
 - **The play table** opens the small file with the council in about 10 seconds, takes 1.1 GB of memory, and a bot thinks half a second at the longest. Tried on Linux only.
 - No strength question was asked, nothing is adopted. `runs/small_own_file/RESULTS.md`; seeds 1,318,226 and 1,318,229 to 233, and the exam's tuning seed 1,316,672 again.
 
+## Where the outside bot's lead comes from: three quarters of it is bet sizes our file doesn't know (25 Dec 2026, $0)
+
+Our lab file (`big-tree`'s tree, 60 card groups, 40 minutes on 4 cores) asks B's file at decisions of one kind (`borrow:`, `engine/crates/search/src/borrow.rs`). 2,000,000 deals a version and table, shares averaged over every order of repair. A reading:
+nothing is adopted. Page, programs and rows: `runs/outside_bot/WHERE.md`.
+
+- **B is 3.75 ± 0.21 ahead of the lab file.** Before the flop 1.40 ± 0.14 of it, the flop 0.61 ± 0.09, the turn 0.71 ± 0.08, the river 1.03 ± 0.07.
+- **Foreign sizes explain 74% ± 5% of it** (2.94 ± 0.24 among five of B, 2.63 ± 0.16 among five of ours). Against players who know them, the same sizes bring B nothing (+0.04 ± 0.17).
+- **Which ones:** re-raises before the flop 1.37 ± 0.11, first raises 0.73 ± 0.14, bets on the flop 0.65 ± 0.06, on the turn and river 0.10 ± 0.02. B re-raises to 1.25 pots and opens to 2 big blinds; our tree knows neither.
+- **Borrowing as a bot:** B wherever nobody else limped gains 3.51 ± 0.19 among strong files and isn't better than ours at the exam's weak kinds (-0.93 ± 0.49). B only after a foreign size gains 1.58 ± 0.12 (3.16 of B's 4.13 among five of B), with no loss shown at weak tables
+  (-0.23 ± 0.51, folk -1.51 ± 2.14) or to fcpa6 (+2.44 ± 1.68). B only after the flop loses 4.88 ± 1.72 more to fcpa6 than ours.
+- **With `big-tree` itself** the sizes hold and the streets don't: "at full size", below. The borrowing bot is closed.
+
+## Does knowing more bet sizes cost money at weak tables? Only large opens (25 Dec 2026, $0)
+
+B's file against the same file that hears others' raises before the flop as our tree does. 40,000 tables of 300 hands for each of the exam's three kinds, 4,000 of the folk, 1,000,000 deals among five of B, three times on fresh cards. Nothing is adopted.
+Page: `runs/outside_bot/FOREIGN_AT_WEAK_TABLES.md`.
+
+- **Knowing costs B 1.24 ± 0.10, 1.36 ± 0.10 and (opens only) 1.20 ± 0.10 at the weak kinds**, and pays 1.55 ± 0.23, 1.67 ± 0.23 and 0.72 ± 0.18 among five of B.
+- **All of the cost is in large opens** (3.5 and 6 big blinds): -1.38 ± 0.09. The open to 2 brings +0.18 ± 0.03 at weak tables and +0.63 ± 0.18 among B; re-raises of 1.25 pots -0.05 ± 0.03 and +0.79 ± 0.17.
+- Holes in B's file aren't the reason: its own rule there does 0.75 ± 0.04 better than our file.
+- **Not shown:** what an attacker who opens large wins from a tree that doesn't know such opens, and what a bigger tree loses by thinner training.
+
 ## Where the outside bot's lead comes from, at full size, and our best bot in 0.99 GB (25 Dec 2026, $2.18)
 
 The second rented job of the day, planned and with its bars written before the launch. It adopts and trains nothing. **`runs/exam/after2/RESULTS.md`**, bb/100:

@@ -162,6 +162,8 @@ pub struct Walk {
     shoved: Option<u8>,
     /// Shoves are read before the flop too.
     early: bool,
+    /// For a measurement ([`Walk::blunt`]).
+    blunt: [bool; 3],
 }
 
 impl Walk {
@@ -176,22 +178,32 @@ impl Walk {
             lost_at: None,
             shoved: None,
             early: false,
+            blunt: [false; 3],
         }
     }
 
     /// The bot's place in its own game for the player to act in `public`, and the real game there.
     /// Every seat's place is its own, because its own raises are read in another way.
     pub fn to(public: &PublicState<'_>) -> (Walk, State) {
-        Walk::through(public, None, false)
+        Walk::through(public, None, false, [false; 3])
+    }
+
+    /// [`Walk::to`] of a bot that knows only one size of somebody else's first raise before the flop and one of the second, and all
+    /// in: of its own sizes the one nearest to our trees' bet (2.5 big blinds, 3 from the small blind, 1.5 more a limper; three times
+    /// the raise). `which` it misreads: first raises below that size, first raises
+    /// above it, second raises. It answers the same as the bot where it reads the same. Only for a measurement
+    /// (`docs/research/runs/outside_bot/FOREIGN_AT_WEAK_TABLES.md`).
+    pub fn blunt(public: &PublicState<'_>, which: [bool; 3]) -> (Walk, State) {
+        Walk::through(public, None, false, which)
     }
 
     /// [`Walk::to`], and where the bot would be lost because its game has no raise but all in, somebody else's
     /// raise is read as all in. Its call there is all in too. Before the flop only if `early`.
     pub fn with_shoves(public: &PublicState<'_>, early: bool) -> (Walk, State) {
-        Walk::through(public, Some(0), early)
+        Walk::through(public, Some(0), early, [false; 3])
     }
 
-    fn through(public: &PublicState<'_>, shoved: Option<u8>, early: bool) -> (Walk, State) {
+    fn through(public: &PublicState<'_>, shoved: Option<u8>, early: bool, blunt: [bool; 3]) -> (Walk, State) {
         let own = public.current_player().expect("someone is to act");
         let config = Config::new(
             public.starting_stacks(),
@@ -207,7 +219,7 @@ impl Walk {
         let deal = Deal::new(&holes, [47, 48, 49, 50, 51]).expect("different cards");
         let mut real = State::new(&config, deal).expect("different cards");
         let mut walk = Walk::new(real.clone());
-        (walk.shoved, walk.early) = (shoved, early);
+        (walk.shoved, walk.early, walk.blunt) = (shoved, early, blunt);
         for (i, m) in public.history().iter().enumerate() {
             let mut after = real.clone();
             after.apply(m.action).expect("a hand that was played");
@@ -316,6 +328,8 @@ impl Walk {
         }
         let most = all_in(&self.game);
         let seat = before.current_player().expect("someone is to act");
+        let one = self.one_size(before, seat, list);
+        let raises = raises.filter(|&(_, to)| to == most || one.is_none_or(|(one, [less, more])| to == one || if to < one { !less } else { !more }));
         let left = (all_in(before) - to) as f64;
         let pot_after = (before.pot() + to - before.bets()[seat]) as f64;
         let all_in_counts =
@@ -340,6 +354,37 @@ impl Walk {
         }
         // Above the largest size.
         (below, true)
+    }
+
+    /// The size nearest to our trees' that a [`Walk::blunt`] bot knows for this raise by `seat`, and whether it doesn't know those
+    /// below it and those above it; `None`: it knows all of its sizes.
+    fn one_size(&self, before: &State, seat: usize, list: &[Action]) -> Option<(u32, [bool; 2])> {
+        let [less, more, again] = self.blunt;
+        let unknown = match self.raises {
+            0 => [less, more],
+            1 => [again; 2],
+            _ => return None,
+        };
+        if self.game.street() != Street::Preflop || unknown == [false; 2] {
+            return None;
+        }
+        let blind = before.big_blind();
+        let ours = if self.raises == 0 {
+            let limpers = before.history().iter().filter(|m| m.action == Action::Call).count() as u32;
+            // The small blind's own call isn't a limp in front of it.
+            let first = if seat == before.small_blind_seat() { 6 } else { 5 };
+            blind * (first + 3 * limpers) / 2
+        } else {
+            3 * before.max_bet()
+        };
+        let (pot, here, most) = (Pot::at(before), Pot::at(&self.game), all_in(&self.game));
+        let x = pot.size(ours);
+        let far = |to: u32| (here.size(to) / x).ln().abs();
+        let sizes = list.iter().filter_map(|m| match m {
+            Action::RaiseTo(to) if *to != most => Some(*to),
+            _ => None,
+        });
+        sizes.min_by(|&a, &b| far(a).total_cmp(&far(b))).map(|one| (one, unknown))
     }
 
     /// The all-in move, or the call of one, that `a` is read as (see [`Walk::with_shoves`]).
@@ -545,6 +590,40 @@ mod tests {
         // It doesn't find back.
         on.extend([Call, RaiseTo(1200)]);
         assert!(at(&on).0.lost);
+    }
+
+    #[test]
+    fn a_blunt_one_reads_every_open_as_one_size_and_every_re_raise_as_another() {
+        let only = |which, on: &[Action]| Walk::blunt(&PublicState::new(&after(on)), which).0.line();
+        let blunt = |on: &[Action]| only([true; 3], on);
+        let line = |on: &[Action]| at(on).0.line();
+        let open = line(&[RaiseTo(250)]);
+        for to in [200, 250, 300, 350, 600, 900] {
+            assert_eq!(blunt(&[RaiseTo(to)]), open, "{to}");
+            assert!(to == 250 || line(&[RaiseTo(to)]) != open, "{to}");
+        }
+        assert_eq!(blunt(&[RaiseTo(10_000)]), line(&[RaiseTo(10_000)]));
+        // From the small blind the size next to 3 big blinds: the whole pot, which is 3 there.
+        let folds = [Fold; 4];
+        let small_blind = |to| [&folds[..], &[RaiseTo(to)]].concat();
+        assert_eq!(blunt(&small_blind(200)), line(&small_blind(300)));
+        // A re-raise of 1.25 pots is read as the one of 0.75, which is about three times the raise.
+        assert_eq!(blunt(&[RaiseTo(250), RaiseTo(1063)]), line(&[RaiseTo(250), RaiseTo(738)]));
+        // One of the two alone.
+        let both = [RaiseTo(200), RaiseTo(875)];
+        assert_eq!(only([true, true, false], &both[..1]), open);
+        assert_eq!(only([false, false, true], &both[..1]), line(&both[..1]));
+        assert_eq!(only([true, true, false], &[RaiseTo(250), RaiseTo(1063)]), line(&[RaiseTo(250), RaiseTo(1063)]));
+        assert_eq!(only([false, false, true], &[RaiseTo(250), RaiseTo(1063)]), line(&[RaiseTo(250), RaiseTo(738)]));
+        for (to, less, more) in [(200, 250, 200), (350, 350, 250), (600, 600, 250), (250, 250, 250)] {
+            assert_eq!(only([true, false, false], &[RaiseTo(to)]), line(&[RaiseTo(less)]), "{to}");
+            assert_eq!(only([false, true, false], &[RaiseTo(to)]), line(&[RaiseTo(more)]), "{to}");
+        }
+        // The third raise and everything after the flop are read as ever, and so are its own raises.
+        let third = [RaiseTo(250), RaiseTo(738), RaiseTo(2364)];
+        assert_eq!(blunt(&third), line(&third));
+        let own = [RaiseTo(600), Fold, Fold, Fold, Fold, Call, Check];
+        assert_eq!(blunt(&own), line(&own));
     }
 
     #[test]
