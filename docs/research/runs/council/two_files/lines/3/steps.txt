@@ -15,3 +15,5 @@
 2026-12-25T19:55:52Z five-b-gr40.jsonl done, 126 s
 2026-12-25T19:56:56Z five-third-gr40.jsonl done, 64 s
 2026-12-25T19:58:06Z five-lean-gr40.jsonl done, 70 s
+2026-12-25T20:03:07Z fcpa6-mwi.csv done
+2026-12-25T20:31:18Z fcpa6-gr40.csv done
