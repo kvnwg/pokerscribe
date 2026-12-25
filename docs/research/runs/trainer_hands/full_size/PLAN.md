@@ -79,7 +79,7 @@ is a normal end: the machine deletes itself and nothing starts again. R4 sorts c
 
 | | |
 | --- | --- |
-| Machine | c4a-highcpu-64, Spot, 520 GB of disk, $1.56 an hour. 64 of the project's 72 cores |
+| Machine | c4a-highcpu-64, Spot, 500 GB of disk, $1.56 an hour. 64 of the project's 72 cores |
 | Training | From nothing, one seed (1,317,451), 64 threads, 128 hands a deal, 200 card groups. Discounts in 40 steps over the first 27% of the rounds expected |
 | Speed | 155,000 rounds a second expected (estimated: this trainer's speed on 4 threads against today's, and the bigger tree's 0.71) |
 | Memory | 99 GB reserved for the numbers, as with today's trainer. The machine has 134.8 GB. In use less at first: a 200-group test on a free machine passed 14 GB after 4 minutes (measured) |
