@@ -32,7 +32,7 @@ for f in new old; do
   step "fcpa6-$f" "$B/lbr6" --against "$ME" --settings fcpa6 --play "$ME" --deals 2000 --seed 1318229 --threads 1 --deal-rows "$OUT/fcpa6-$f.csv"
   step "wide-t-$f" "$B/lbr6" --against "$ME" --settings wide-t --play "$ME" --deals 100 --seed 1318230 --threads 1 --deal-rows "$OUT/wide-t-$f.csv"
   # BR6: the response it finds must be the same file, and win the same
-  step "br6-$f" "$B/blueprint" respond --strategy "$F" --tables "$CARDS" --out "$OUT/response-$f.bps" --iterations 200000 --threads 1 --seed 1318230
-  step "br6-value-$f" "$B/blueprint" respond-value --strategy "$F" --tables "$CARDS" --response "$OUT/response-$f.bps" --hands 100000 --seed 1318230
+  step "br6-$f" "$B/blueprint" respond --strategy "$F" --tables "$CARDS" --out "$OUT/response-$f.bps" --iterations 200000 --threads 1 --seed 1318233
+  step "br6-value-$f" "$B/blueprint" respond-value --strategy "$F" --tables "$CARDS" --response "$OUT/response-$f.bps" --hands 100000 --seed 1318233
 done
 python3 -I "$HERE/same.py" "$OUT"
