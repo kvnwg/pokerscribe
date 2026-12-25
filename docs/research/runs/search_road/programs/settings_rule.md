@@ -1,6 +1,6 @@
 # Which leaf setting plays the lab test
 
-Written on 25 December 2026, 23:55 UTC, before any flop of these seeds was solved. Practice only: no hand is counted here.
+Written on 25 December 2026, 23:52 UTC, before any flop of these seeds was solved. Practice only: no hand is counted here.
 
 - **The judge:** `leaf_ways compare` on the lab file `base.bps` (60 card groups). What a perfect opponent wins from the flop's play, in % of the pot, with all pairs of hands on 490 drawn turn and river cards.
 - **The flops:** 24 pots of two from play among copies, 6 for each of the seeds 1,318,921 to 1,318,924.
