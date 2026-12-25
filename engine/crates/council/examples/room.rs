@@ -369,13 +369,19 @@ fn arm(words: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed: u64) -> Ag
     let word = |key: &str| rest.split('&').find_map(|x| x.strip_prefix(key));
     let people = lent(word("net="), word("people=").map_or(people::PEOPLE, |x| x.parse().expect("people=: a number")));
     let rest: Vec<&str> = rest.split('&').filter(|x| !["see=", "net=", "people="].iter().any(|key| x.starts_with(key))).collect();
-    // The letter P only leads to people if somebody lends them or the council has its own, so the kinds are read here.
+    // The letter P only leads to people if somebody lends them or the council has its own, so the kinds are read here, and with them W's folder.
     let options = |text: &str| {
-        let (words, kinds): (Vec<&str>, Vec<&str>) = text.split('&').partition(|x| !x.starts_with("kinds=") || *x == "kinds=none");
+        let ours = |x: &str| x.starts_with("wrong=") || x.starts_with("kinds=") && x != "kinds=none";
+        let (kinds, words): (Vec<&str>, Vec<&str>) = text.split('&').partition(|x| ours(x));
         let mut options = Named::parse(&format!("file?{}", words.join("&"))).unwrap_or_else(|e| panic!("{text}: {e}")).options;
         for x in kinds {
-            options.kinds = Kind::of_letters(&x["kinds=".len()..]).unwrap_or_else(|e| panic!("{text}: {e}"));
+            match x.split_once('=') {
+                Some(("wrong", folder)) => options.wrong = Some(folder.into()),
+                Some((_, letters)) => options.kinds = Kind::of_letters(letters).unwrap_or_else(|e| panic!("{text}: {e}")),
+                None => unreachable!("both have a ="),
+            }
         }
+        assert_eq!(options.kinds.contains(&Kind::Wrong), options.wrong.is_some(), "{text}: kind W and wrong=DIR go together");
         options
     };
     let Options { hedge, .. } = options(&rest.join("&"));

@@ -12487,7 +12487,7 @@ bb/100 over R4 in the same seat, both tests together:
 
 - **From two to three unrelated kinds, at the same number of deals in all: +4.9 ± 1.8 bb/100** (formula and amateur players, 200 sessions each; 2.7 errors, 2.5 were asked). At the formula players with the usual deals the second kind brought +33.1 ± 3.6 and the third +5.7 ± 3.5. So a sixth kind would bring about 1 or less.
 - **A new kind, W: 48 players who think a hand through but want the wrong thing** (curious, bored, stubborn, scared, proud, greedy, blind to size), made by our own fast trainer with bent results. `training.goal` in the blueprint's config, off by default.
-- **W doesn't help: +1.5 ± 1.1 over three makers together** (400 sessions each; 1.3 errors, 2.5 were asked). -3.1 ± 2.1 at formula players, **-6.5 ± 2.1** at amateurs, **+14.0 ± 1.4** at learned players. The bits had pointed the same way at the last one and against it at the others.
+- **W doesn't help: +1.5 ± 1.1 over three makers together** (400 sessions each; 1.3 errors, 2.5 were asked). -3.1 ± 2.1 at formula players, **-6.5 ± 2.1** at amateurs, **+14.0 ± 1.4** at learned players. The bits had said the right way at all three.
 - **A kind helps where it is nearer the player than the others are, and harms where it is further away.** So the next question is a say that follows how well a kind has foretold the player: `runs/council/say/`.
 - Seeds 1,318,106 to 1,318,165.
 

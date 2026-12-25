@@ -1,6 +1,6 @@
 # Should a kind of model have the more say the better it has foretold this very player?
 
-25 December 2026, $0, one free container. **By bits yes, clearly, at all four makers it was picked on. The chips are playing.** The plan, with its rules and its schedule, was written before any figure: `PLAN.md`. Nothing here is adopted.
+25 December 2026, $0, one free container. **By bits yes, clearly: at all four makers it was picked on, and at the blind kind too. The chips are playing.** The plan, with its rules and its schedule, was written before any figure: `PLAN.md`. Nothing here is adopted.
 
 In the average of our council every kind of model has the same say. That is where new kinds fail: a kind helps where it is nearer the player than the others are, and harms where it is further away (`../kinds/README.md`). Here each kind's say follows how well it has foretold this player, one hand ahead, hand after hand.
 
@@ -32,6 +32,8 @@ Bits a decision less than the plain average (below 0 is better), 40 sessions a m
 - **The gain grows with the hands,** as it should, and it is the largest at real people. There the average loses the fewest bits anyway, because P is near them.
 - **The floor costs nothing here.** With t = 0.1 the bits are the same with a quarter and with nothing (-0.0257 and -0.0260). So it is there for safety and nearly free.
 - All 15 forms: `pick.txt`.
+
+**The blind kind, read once with the form already frozen (13:19 UTC): the largest gain of all, -0.048 ± 0.006** (8.6 errors; the average's own difference from the truth is 1.020 there, `gut.txt`). After 15 hands -0.010 ± 0.002, after 60 -0.037 ± 0.004. Nobody can look into those players, so only differences between two forms mean something. P gets the most say there, 0.41 after 200 hands.
 
 **Who gets the say,** the picked form after 200 hands of notes, on average (an equal say is 0.20, 0.33 at the learned players and 0.17 at the folk):
 
