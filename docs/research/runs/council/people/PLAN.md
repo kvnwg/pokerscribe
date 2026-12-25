@@ -67,6 +67,18 @@ The room (`../room/PLAN.md`, "How it is counted"): sessions of 300 hands, every 
 
 **The first answer, read once after 80 sessions:** P alone beats the average of four if its lead, priced, is above 0 by 2.5 errors. Once for the lent people, once for our own.
 
+### Added at 08:47 UTC, after the first answer was read and before any hand of this: is it luck of few deals?
+
+In the first 80 sessions "the truth" won less than a mixture (+59.8 ± 9.3 against +82.0 ± 8.2 for lent people with a voice of a half), and lent people alone, the right maker, didn't beat the four wrong ones. That isn't what the room saw at the exam's kinds.
+
+**One reason is in the program: every kind gets a full set of deals of its own.** So the average of four plays out four times as many hands for a decision as one kind alone, or as the truth. The first answer therefore compared P alone with four times its deals. The gains at the folk are smaller
+than at the exam's kinds, so the luck of few deals should count for more. (At the exam's kinds 8 times the deals didn't help the truth.)
+
+**The run (step `deals`):** fresh sessions 80 to 159 of the same tables and cards, without caution. Five arms: the truth, the truth with 4 times the deals, the average of four, P alone with 4 times the deals (our own people, and lent ones).
+
+**Read once, after 80 sessions:** few deals cost the truth something if 4 times the deals win more by 2.5 errors. With errors near 10 only a large effect can show. P alone against the average of four is read again, now with the same number of deals.
+The first answer stands as it was read. This decides nothing in section 4. It comes after the asked steps.
+
 ## 3. Does it hurt elsewhere?
 
 The exam's three weak kinds without the related kind of model, as in the room's confirming run (formula without G, amateur without R, learned without T and D), and the blind kind `gut` with all kinds. Tables 1,316,659, 80 sessions each, cards 1,317,992 (formula), 1,317,993 (amateur), 1,317,994 (learned), 1,317,995 (`gut`).
