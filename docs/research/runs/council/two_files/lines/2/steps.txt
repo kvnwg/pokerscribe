@@ -12,3 +12,5 @@
 2026-12-25T19:53:05Z five-lean-td20.jsonl done, 46 s
 2026-12-25T19:56:50Z fcpa6-mwi.csv done
 2026-12-25T20:02:29Z fcpa6-td20.csv done
+2026-12-25T20:06:49Z off6-mwi.csv done
+2026-12-25T20:13:14Z off6-td20.csv done
