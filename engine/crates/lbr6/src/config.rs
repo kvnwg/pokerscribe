@@ -222,6 +222,13 @@ impl Lbr6Config {
         c
     }
 
+    /// `trap6`, somebody who slow-plays: as `fcpa6`, but on the flop and the turn it only folds, checks or calls. On the
+    /// river it bets and raises again. LBR6 prices a call as if nobody bet after it, so `fcpa6` never waits for an
+    /// opponent who bets too much. This one does (`docs/research/runs/council/room_safety/`). Not an exploiter of any gate.
+    pub fn trap6() -> Lbr6Config {
+        Lbr6Config::post_grid([vec![], vec![], bets_fcpa()]).renamed("trap6")
+    }
+
     /// Whether the strategy given is played before the flop and nowhere else, so that a file cut
     /// down to that is enough ([`blueprint::before_flop`]).
     pub fn plays_only_before_the_flop(&self) -> bool {
@@ -229,7 +236,7 @@ impl Lbr6Config {
     }
 
     /// The setting by name: `fcpa6`, `fc6` (fcpa6 that never bets after the flop, a
-    /// diagnostic), `wide-t` (or `wide`), `wide-h`, `fcpa-all` (fcpa on every street),
+    /// diagnostic), `trap6` (fcpa6 that never bets before the river), `wide-t` (or `wide`), `wide-h`, `fcpa-all` (fcpa on every street),
     /// `fcpa-flop` and `fcpa-river` (check or call before the flop or the river, then fcpa),
     /// `fc-all` (fold or call on every street). For the limp review
     /// (`docs/research/runs/s1b/limp_review/mechanism/`): `play6` (the given strategy on
@@ -245,6 +252,7 @@ impl Lbr6Config {
         let mut c = match name {
             "fcpa6" => Lbr6Config::fcpa6(),
             "fc6" => Lbr6Config::fc6(),
+            "trap6" => Lbr6Config::trap6(),
             "wide" | "wide-t" => Lbr6Config::wide(),
             "wide-h" => Lbr6Config::wide_h(),
             "fcpa-all" => Lbr6Config::local_from(&bets_fcpa(), 0),
@@ -307,5 +315,14 @@ mod tests {
         }
         assert_eq!(fc6.equity, fcpa6.equity);
         assert!(fc6.plays());
+    }
+
+    /// `trap6` is `fc6` up to the turn and `fcpa6` on the river.
+    #[test]
+    fn trap6_waits_for_the_river() {
+        let [fc6, fcpa6, trap6] = ["fc6", "fcpa6", "trap6"].map(|x| Lbr6Config::named(x).unwrap());
+        assert_eq!((trap6.name.as_str(), trap6.equity), ("trap6", fcpa6.equity));
+        assert_eq!(trap6.streets[..3], fc6.streets[..3]);
+        assert_eq!(trap6.streets[3], fcpa6.streets[3]);
     }
 }

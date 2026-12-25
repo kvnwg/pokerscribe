@@ -841,6 +841,14 @@
       "use": "The table against our bots (docs/PLAY_TABLE.md, $0): the small bot that the owner makes on his own computer (tools/play/make_bot.sh), its card tables 1,317,701 and its training 1,317,702; how strong it is, its matches against a lab file 1,317,703 to 1,317,706, that lab file's training 1,317,707. 1,317,708 to 1,317,720 held. The weak players who sit at the table come from the exam's tuning range, a table drawn anew for every session. The cards a person is dealt come from the computer's own random numbers, not from this registry. Registered before any of them is used.",
       "registered_in": "docs/PLAY_TABLE.md",
       "date": "2026-12-24"
+    },
+    {
+      "name": "council-room-safety",
+      "milestone": "later",
+      "seeds": [1317941, 1317980],
+      "use": "The new council (the plain average of the four kinds) against fakers and among strong strangers, on the bigger tree's lab file (docs/research/runs/council/room_safety/README.md, $0): acting weak 1,317,941; LBR6's deals 1,317,942; live fakers 1,317,943; among strong strangers 1,317,944 to 1,317,946; weak tables for softer versions 1,317,951 to 1,317,953, with the players 1,316,696 and 1,316,697 of the exam's tuning range; practice and speed tests, never counted, 1,317,980; the rest held. The weak tables' number 1,316,627 is given again and is used only by somebody who acts like the amateur kind. Registered before any of them is used for a counted hand.",
+      "registered_in": "docs/research/runs/council/room_safety/README.md",
+      "date": "2026-12-25"
     }
   ]
 }

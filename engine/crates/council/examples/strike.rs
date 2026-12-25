@@ -8,7 +8,7 @@
 //! ```
 //!
 //! `--slots`: a line a slot, `SLOT SESSION HANDS` (`read.py choose`): the notes that five councils had then. Slot K plays the deals from
-//! K times `--deals` on. Writes `NAME_SETTINGS_K_SESSION_HANDS.csv`, for plain files `NAME_SETTINGS_K.csv`, and leaves alone what is there.
+//! K times `--deals` on. Without `--notes` the councils know nobody (give them `notes=off&gate=off`: open to everybody). Writes `NAME_SETTINGS_K_SESSION_HANDS.csv`, without notes and for plain files `NAME_SETTINGS_K.csv`, and leaves alone what is there.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -38,11 +38,13 @@ fn main() {
     let council: Option<Arc<Council>> = (get("council", "plain") != "plain").then(|| open(get("council", "")));
     let play: Shared = Arc::new(Readable::new(plain, None));
     let read = |key: &str| std::fs::read_to_string(get(key, "")).unwrap_or_else(|e| panic!("--{key}: {e}"));
-    let (notes, slots) = if council.is_some() { (read("notes"), read("slots")) } else { Default::default() };
+    let known = args.contains_key("notes");
+    assert!(known || council.as_ref().is_none_or(|x| !x.remembers()), "--council: one that remembers needs --notes");
+    let (notes, slots) = if known { (read("notes"), read("slots")) } else { Default::default() };
+    let strangers: Shared = council.as_ref().map_or(Arc::clone(&play), |x| Arc::new(Readable::new(Arc::clone(x), None)));
     for slot in first..first + count {
         let (who, five): (String, Vec<Shared>) = match &council {
-            None => (format!("{slot}"), vec![Arc::clone(&play)]),
-            Some(council) => {
+            Some(council) if known => {
                 let line = slots.lines().find_map(|x| x.strip_prefix(&format!("{slot} ")));
                 let Some((session, hands)) = line.and_then(|x| x.split_once(' ')) else { panic!("--slots: no slot {slot}") };
                 let (session, hands) = (session.parse().expect("a session"), hands.parse().expect("hands"));
@@ -52,6 +54,7 @@ fn main() {
                 };
                 (format!("{slot}_{session}_{hands}"), (1..6).map(of).collect())
             }
+            _ => (format!("{slot}"), vec![Arc::clone(&strangers)]),
         };
         for settings in get("settings", "fcpa6").split(',') {
             let path = format!("{}_{settings}_{who}.csv", get("to", "strike"));
