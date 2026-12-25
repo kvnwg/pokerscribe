@@ -64,12 +64,12 @@ def read_form(path: str) -> dict:
         return json.load(f)
 
 
-def launch(cfg: dict, engine: str = os.path.join(ROOT, "engine"), path: str = "/opt/pscloud/src/engine") -> dict:
+def launch(cfg: dict, engine: str = os.path.join(ROOT, "engine"), path: str = "/opt/pscloud/src/engine", job: ModuleType = J) -> dict:
     """The plan with this checkout's commit and the digests of the code."""
     d = tree_digest(engine)
     cfg["build"] = MC.commit()
-    cfg["sources"] = {"engine": {"path": path, "digest": d["digest"], "files": d["files"]}, "python": J.python_sources()}
-    J.check_config(cfg)
+    cfg["sources"] = {"engine": {"path": path, "digest": d["digest"], "files": d["files"]}, "python": job.python_sources()}
+    job.check_config(cfg)
     return cfg
 
 
@@ -102,6 +102,8 @@ def big_tree_steps() -> ModuleType:
 class Steps:
     """``kit``: the config maker, with FORM, form(), plan(f), launch(), same_plan and say(f). ``whole``: the rounds of a whole file for a form, and
     what they are called."""
+    FOR, WAIT = "For the exam", "NO EXAM before the manager has seen this"
+    ABOUT = "This can only say that nothing is broken, never that it is better: nobody weak plays here, and all the files sort cards the same way. Only the exam can tell."
 
     def __init__(self, here: str, kit: ModuleType, run: str, plan: str, whole: Callable[[dict], tuple]) -> None:
         self.kit, self.whole, self.b = kit, whole, big_tree_steps()
@@ -164,7 +166,7 @@ class Steps:
             lines.append(f"speed at the start: {s['speed']['iterations_per_second']:,.0f} rounds a second (big-tree: 227,144)")
         if t:
             lines.append(f"memory: {t['peak_resident_bytes'] / 1e9:.1f} GB at the most")
-        lines += [file_line(x, curve.get(x["label"])) for x in (t or {}).get("files", [])]
+        lines += [self.line(x, curve.get(x["label"])) for x in (t or {}).get("files", [])]
         lines += [f"{x['label']} was over its time: its file was planned at {x['planned']:,} rounds" for x in (s["points"] or {}).get("cut", [])]
         o = s["outcome"]
         if not s["complete"] or not o:
@@ -172,9 +174,12 @@ class Steps:
         if o["end"] != "trained":
             return "\n".join(lines + [f"STOPPED EARLY at {o['at']}: {why(o)}. No file for the exam"])
         last = t["files"][-1]
-        lines.append(f"DONE. For the exam: {last['file']}, {last['bytes']} bytes, sha256 {last['sha256']}")
-        lines.append("This can only say that nothing is broken, never that it is better: nobody weak plays here, and all the files sort cards the same way. Only the exam can tell.")
-        return "\n".join(lines + [f"NO EXAM before the manager has seen this: {x}" for x in self.doubts(last, curve)])
+        lines.append(f"DONE. {self.FOR}: {last['file']}, {last['bytes']} bytes, sha256 {last['sha256']}")
+        return "\n".join(lines + [self.ABOUT] + [f"{self.WAIT}: {x}" for x in self.doubts(last, curve)])
+
+    def line(self, x: dict, c: Optional[dict]) -> str:
+        """One file: how it was trained, and what it did ``beside`` the others."""
+        return trained_line(x) + (beside_line(c) if c else "")
 
     def doubts(self, last: dict, curve: dict) -> List[str]:
         rounds, name = self.whole(self.kit.form())
@@ -208,16 +213,19 @@ def figure(x: dict) -> str:
     return f"{x['bb100']:+.2f} ± {x['se']:.2f}"
 
 
-def file_line(x: dict, c: Optional[dict]) -> str:
+def trained_line(x: dict) -> str:
     e, line = x["edges"], f"{x['label']}: {x['iterations']:,} rounds"
     if x["train_seconds"]:
         line += f", {x['train_seconds'] / 3600:.2f} hours"
     if e:
         line += f"; the highest number is at {100 * e['highest']:.1f}% of the top, {e['at_ceiling']:,} cut off there"
-    if c:
-        line += f"; beside R4 {figure(c['both'])}; " + "; ".join(f"{SEATS[k]} {figure(x)}" for k, x in {**c["plain"], "attack": c["attack"]["more"]}.items())
-        if "attack_last" in c:
-            line += f"; the same for the attacker with other bets {figure(c['attack_last']['more'])}"
+    return line
+
+
+def beside_line(c: dict) -> str:
+    line = f"; beside R4 {figure(c['both'])}; " + "; ".join(f"{SEATS[k]} {figure(x)}" for k, x in {**c["plain"], "attack": c["attack"]["more"]}.items())
+    if "attack_last" in c:
+        line += f"; the same for the attacker with other bets {figure(c['attack_last']['more'])}"
     return line
 
 
@@ -226,4 +234,6 @@ def why(o: dict) -> str:
         return f"{o['speed']:,.0f} rounds a second, the plan needs {o['slowest']:,}"
     if "minutes_left" in o:
         return f"Spot stops left {o['minutes_left']:.0f} minutes under the cap, too few for the next file"
+    if o["seat"] == "weak":
+        return f"it wins {figure(o)} more than big-tree from weak players, not clearly above 0, so something is broken"
     return f"{SEATS[o['seat']]} reads {figure(o)}, clearly over the {o['allowed']} that the plan allows"

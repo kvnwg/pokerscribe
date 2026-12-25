@@ -966,8 +966,10 @@ dependencies = [
 name = "trainer"
 version = "0.1.0"
 dependencies = [
+ "arena",
  "blueprint",
  "council",
+ "exam",
  "lbr6",
  "serde_json",
 ]
