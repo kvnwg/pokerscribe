@@ -288,7 +288,8 @@ fn a_name_may_ask_for_it() {
     assert_eq!(of("file?salt=1&second=b.bps&second-pays=0.05"), Ok((Some(("b.bps".into(), 0.05, 0.95)), true)));
     assert_eq!(of("file?salt=1&second=b.bps&second-pays=0.05&moves=off"), Ok((Some(("b.bps".into(), 0.05, 0.95)), false)));
     assert_eq!(of("file?salt=1&second=b.bps&second-pays=0.05&second-gate=0.99"), Ok((Some(("b.bps".into(), 0.05, 0.99)), true)));
-    for wrong in ["file?salt=1&second=b.bps", "file?salt=1&second-pays=0.05", "file?second=b&second-pays=1", "file?salt=1&notes=off&second=b&second-pays=1", "file?salt=1&gate=off&second=b&second-pays=1", "file?salt=1&second=b&second-pays=0", "file?salt=1&second=b&second-pays=1&second-gate=0.9", "file?salt=1&second-gate=0.99", "file?salt=1&moves=no", "file?moves=off"] {
+    assert!(of("file?salt=1&pays=0.05&second=b.bps&second-pays=0.05").is_ok());
+    for wrong in ["file?salt=1&second=b.bps", "file?salt=1&second-pays=0.05", "file?second=b&second-pays=1", "file?salt=1&notes=off&second=b&second-pays=1", "file?salt=1&gate=off&second=b&second-pays=1", "file?salt=1&second=b&second-pays=0", "file?salt=1&second=b&second-pays=1&second-gate=0.9", "file?salt=1&second-gate=0.99", "file?salt=1&loudest=1&second=b&second-pays=1", "file?salt=1&pays=0.05&second=b&second-pays=0.06", "file?salt=1&moves=no", "file?moves=off"] {
         assert!(of(wrong).is_err(), "{wrong}");
     }
 }

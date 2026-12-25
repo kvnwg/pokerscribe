@@ -1104,6 +1104,12 @@ impl<'a> Named<'a> {
         if named.second.is_some() && (named.options.fixed.is_none() || !named.options.notes || !named.options.gate) {
             return Err("second= is for a fixed council with notes and the gate: give it salt=N".into());
         }
+        if named.second.is_some() && named.options.loudest.is_some() {
+            return Err("second= and loudest= don't go together: that one asks our own file alone who is one of us".into());
+        }
+        if matches!((&named.second, named.options.pays), (&Some((_, its, _)), Some(pays)) if its > pays) {
+            return Err("second-pays= above pays=: an open hand would cost less than a shut one".into());
+        }
         named.trial = Trial::split(&weighed.join("&"))?.0;
         if named.trial != Trial::default() && named.options.fixed.is_none() {
             return Err(format!("{}: for a fixed council, give it salt=N", weighed.join("&")));
