@@ -11,7 +11,7 @@
 
 - **The best trick found so far is worth +1.7 ± 0.5 bb/100 over a session, and +5 is allowed.** Somebody calls at most one big blind for 5 hands and then strikes until the credit is used up. That is the earlier test's arithmetic with `trap6`'s figure (+0.8 ± 0.5 with `fcpa6`'s). Even at 0.43 a hand, two errors more, it would be +2.6.
 - **Still open:** somebody who pays for more open hands by calling everything. That is counted next.
-- **This is our own bigger tree's file.** On the outside bot's file `trap6` hasn't played yet. It will, because that version carries today's council.
+- **On the outside bot's file it isn't clear yet** (05:25 UTC, `reading-on-b.txt`): `trap6` brings +0.364 ± 0.068 a hand there, more than the 0.30, but by less than two errors. `fcpa6` brings +0.117 ± 0.083. Eight more sessions play now, and what that is worth over a session is counted after them.
 
 **Next: what a safe version costs at weak tables.** The plan for it is below, "A safe version".
 

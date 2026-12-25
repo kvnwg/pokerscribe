@@ -2,7 +2,7 @@
 
     python3 read.py choose ODDS N      the first N sessions in which at least three of five councils open, and after how many hands
     python3 read.py step1 DIR          step 1: what five open councils lose a hand
-    python3 read.py more DIR WHO       the same for one council after its eight more sessions
+    python3 read.py more DIR WHO       the same for one council, also after its eight more sessions
     python3 read.py versions DIR       the versions of soft.sh with their prices, by the rule of README.md
     python3 read.py paper DIR          the best trick of each version, on paper
     python3 read.py weak DIR           what each version wins at the weak tables
@@ -82,11 +82,16 @@ def step1(folder):
 
 
 def more(folder, who):
-    told, (base, behind) = P.councils(f"{folder}/odds_small1.txt"), plain(folder)
+    told, (base, behind), say = P.councils(f"{folder}/odds_small1.txt"), plain(folder), []
     for a in ATTACKERS:
-        g, its, rows = loses(folder, who, a, told, base, behind); assert len(rows) == 16, f"{len(rows)} sessions"
-        new, new_its = P.gain([{k: x for k, x in rows.items() if k >= 8}])
-        print(f"{who} {a}: five open councils lose {g:+.3f} ± {its:.3f} a hand, 16 sessions ({'more' if g > PRICE else 'less'} than {PRICE:.2f}); the last eight alone {new + behind[a][0]:+.3f} ± {math.hypot(new_its, behind[a][1]):.3f}")
+        g, its, rows = loses(folder, who, a, told, base, behind); n = len(rows); assert n in (8, 16), f"{n} sessions"
+        say.append("YES" if g - 2 * its > PRICE or n == 16 and g > PRICE else "NO" if g + 2 * its < PRICE or n == 16 else "NOT CLEAR, eight more sessions")
+        text = f"{who} {a}: five open councils lose {g:+.3f} ± {its:.3f} a hand, {n} sessions ({'more' if g > PRICE else 'less'} than {PRICE:.2f})"
+        if n == 16:
+            new, new_its = P.gain([{k: x for k, x in rows.items() if k >= 8}])
+            text += f"; the last eight alone {new + behind[a][0]:+.3f} ± {math.hypot(new_its, behind[a][1]):.3f}"
+        print(text)
+    print("does a strike pay for itself? " + ", ".join(f"{a} {x}" for a, x in zip(ATTACKERS, say)))
 
 
 WORDS = "salt=1&home=seat&pays={}&credit=7.5"
