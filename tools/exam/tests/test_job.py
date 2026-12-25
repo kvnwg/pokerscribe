@@ -403,6 +403,9 @@ def test_the_tree_is_the_game_without_its_card_groups(tmp_path):
         (tmp_path / name).write_bytes(M.strategy(name, menu))
     a, longer, b = (J.tree_of(str(tmp_path / x)) for x in ("a", "longer", "b"))
     assert a == longer != b and None not in (a, b)
+    # a file in the small form (`blueprint small`) has the same header behind another first word
+    (tmp_path / "small").write_bytes(b"PSBLUES\n" + M.strategy("a", "lean")[8:])
+    assert J.tree_of(str(tmp_path / "small")) == a
     (tmp_path / "c").write_text("something else")
     assert J.tree_of(str(tmp_path / "c")) is J.tree_of(str(tmp_path / "none")) is None
 

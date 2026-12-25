@@ -77,3 +77,23 @@ It would pass 4 GB only if more than a third of all situations were reached and 
 
 **The lab files,** trained on this machine: the play table's small bot, and one file of the bigger tree (`six-mwi`) with 60 card groups by the pairs' own program, 40 minutes on 4 threads.
 **Seeds:** 1,318,226 to 1,318,245 (`docs/research/seeds.json`, "small-own-file"): the training 1,318,226, council sessions 1,318,227, strong files 1,318,228, fcpa6 1,318,229, wide-T 1,318,230, speed 1,318,231. The rest is held.
+
+## The form as it is built (25 December 2026, 09:25 UTC)
+
+`engine/crates/blueprint/src/small.rs` has the layout byte by byte. It is the form above with these details:
+
+- **The index: 3.3 bytes a decision** (53 bytes for 16 decisions), with every decision's length, moves and street in it. So one question reads one entry of the index and one record.
+- **Which groups were reached** is said in the shortest of four ways: nothing (all of them), a list of the reached ones, a list of the missing ones, or a bit each.
+- **BR6 and post-processing** need every number in one array. They lay the small file out in memory first, as large as the ordinary file is there. Packing, and going on from a file, name `undo` and stop.
+- **Refused by `make`, never rounded:** a row that doesn't add up, more than 56 moves, a record above 65,535 bytes. It also never writes over a file that is there.
+
+**Two versions of this were written at the same time by two sessions.** Commit 8e084d7 has the other one. Both gave back every number of the play table's small bot (320,796,948 bytes), in records of nearly the same size:
+
+| | The other version | This one, first | This one, now |
+| --- | --- | --- | --- |
+| The small file | 37,874,610 | 43,293,037 | **36,363,467** |
+| Its index | 24,253,544 | 29,883,817 | 22,954,247 |
+
+This one stays: it can be undone, and it reads all groups of a decision at once, as the council asks. The index took over the other version's better idea, lengths instead of places. The other version is in the history and no program reads its files.
+
+**Packing whole blocks isn't worth it.** On the small bot's records a general packer (zlib) gets out another 19% in blocks of 4 kB and 22% in blocks of 64 kB, a stronger one (LZMA) 23%. Every question would then unpack a block first: 29 microseconds for 4 kB, 370 for 64 kB. The index would pack to a tenth, but it is only about 64 MB for `big-tree`. Program: `pack.py`.
