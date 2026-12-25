@@ -1,0 +1,64 @@
+"""Reads the lines of engine/crates/exam/examples/preflop_forks.rs.
+  read.py piles ARM FIVE.jsonl LONE.jsonl    where arm number ARM (0, 1, ...) wins more than our file: bb/100, one of ours among five strangers, and
+                                             one stranger among five of ours (there: how much less the stranger wins)
+  read.py sum FILE...                        every arm's whole gain a file: by its forks, and in chips
+Errors are over table numbers."""
+import json, math, sys
+
+RAISES = ["the first raise", "the second raise", "a third or later raise"]
+FAR = ["nearer than one blind", "further than one blind"]
+STILL = ["two", "three", "four or more"]
+
+
+def load(path): return sorted((json.loads(l) for l in open(path)), key=lambda r: r["number"])
+
+
+def mean(xs):
+    """Mean and error of figures a table number, all of the same size."""
+    m = sum(xs) / len(xs)
+    return m, math.sqrt(sum((x - m) ** 2 for x in xs) / (len(xs) - 1) / len(xs)) if len(xs) > 1 else float("nan")
+
+
+def cell(rows, arm, piles, sign, what=3):
+    return mean([sign * sum(r["arms"][arm]["piles"][p][what] for p in piles) / r["hands"] for r in rows])
+
+
+def show(x): return f"{x[0]:+7.3f} ± {x[1]:.3f}"
+
+
+def both(tables, arm, piles):
+    a, b = (cell(rows, arm, piles, sign) for rows, sign in tables)
+    return a, b, ((a[0] + b[0]) / 2, math.hypot(a[1], b[1]) / 2)
+
+
+def piles(arm, five, lone):
+    tables = [(load(five), 1), (load(lone), -1)]
+    print("hands:", *(sum(r["hands"] for r in t[0]) for t in tables))
+    print(f"{'':58}{'ours among five':>18}{'one among ours':>18}{'together':>18}   asked and changed, per 100 hands")
+    def line(name, ps):
+        a, b, c = both(tables, arm, ps)
+        often = [100 * sum(r["arms"][arm]["piles"][p][k] for r in rows for p in ps) / sum(r["hands"] for r in rows) for rows, _ in tables for k in (0, 2)]
+        print(f"{name:58}{show(a):>18}{show(b):>18}{show(c):>18}   " + " ".join(f"{x:6.2f}" for x in often))
+    line("everything", range(20))
+    line("the search's place: two still in, further than one blind", [9 + 3 * r for r in range(3)])
+    line("two still in, nearer", [3 * r for r in range(3)])
+    line("three or more, further than one blind", [9 + 3 * r + s for r in range(3) for s in (1, 2)])
+    line("three or more, nearer", [3 * r + s for r in range(3) for s in (1, 2)])
+    line("no foreign size", [18, 19])
+    for r in range(3):
+        line(RAISES[r], [9 * f + 3 * r + s for f in (0, 1) for s in range(3)])
+        for f in (0, 1):
+            for s in range(3): line(f"   {FAR[f]}, {STILL[s]} still in", [9 * f + 3 * r + s])
+
+
+def total(paths):
+    for p in paths:
+        rows = load(p); print(p, sum(r["hands"] for r in rows), "hands")
+        for i in range(len(rows[0]["arms"])):
+            v = mean([r["arms"][i]["value"] / r["hands"] for r in rows]); c = mean([r["arms"][i]["chips"] / r["hands"] for r in rows])
+            print(f"  arm {i}: forks {show(v)}   chips {show(c)}")
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "piles": piles(int(sys.argv[2]), *sys.argv[3:5])
+    else: total(sys.argv[2:])

@@ -53,6 +53,8 @@ fn main() -> Result<(), String> {
         pairs: number("--pairs", 200.0)? as usize,
         same_before_flop: true,
         whole_from: number("--whole-from", 0.0)?,
+        last_way: false,
+        pile: None,
     };
     let (first, count) = (number("--first", 0.0)? as u64, number("--count", 1.0)? as u64);
     let pool = rayon::ThreadPoolBuilder::new().num_threads(number("--threads", 4.0)? as usize).build().map_err(|e| e.to_string())?;

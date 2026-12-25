@@ -116,6 +116,8 @@ fn job(arms: Vec<Arm>, five: Five, lone: bool) -> Job {
         pairs: 20,
         same_before_flop: true,
         whole_from: 0.0,
+        last_way: false,
+        pile: None,
     }
 }
 

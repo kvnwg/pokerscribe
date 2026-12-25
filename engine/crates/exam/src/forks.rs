@@ -85,6 +85,26 @@ pub struct Job {
     /// A hand whose pot at the flop is smaller than this many big blinds is looked at with a chance of its pot over this, and then
     /// counts as many times more. 0: every hand.
     pub whole_from: f64,
+    /// Only the last of [`Hands::WAYS`], for a third of the time.
+    pub last_way: bool,
+    /// The kind of a decision, 0 to [`PILES`] - 1: the forks are added up by it too.
+    pub pile: Option<Pile>,
+}
+
+/// Says of which kind a decision is, from what everybody can see.
+pub type Pile = Box<dyn Fn(&PublicState<'_>) -> usize + Send + Sync>;
+pub const PILES: usize = 24;
+
+/// The forks of one kind of decision.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Heap {
+    /// Decisions of this kind, and those where some hand would play otherwise.
+    pub decisions: u64,
+    pub forks: u64,
+    /// How far the two mixes are apart at these forks, added up: 1 for a fork where they never make the same move.
+    pub apart: f64,
+    /// Their sum by the last way, in chips.
+    pub value: f64,
 }
 
 /// What one bot's hands of one table number add up to, in chips.
@@ -98,6 +118,8 @@ pub struct Sums {
     pub noise: [f64; 3],
     /// The third way by street.
     pub streets: [f64; 4],
+    /// The third way by [`Job::pile`].
+    pub piles: [Heap; PILES],
     /// Decisions looked at, and those where some hand would play otherwise.
     pub decisions: u64,
     pub forks: u64,
@@ -389,6 +411,10 @@ impl Job {
     #[allow(clippy::too_many_arguments)]
     fn fork(&self, arm: &Arm, state: &State, seat: usize, seed: u64, weight: f64, table: &Table, seen: &mut Seen, players: &mut [Box<dyn Player>], sums: &mut Sums) {
         sums.decisions += 1;
+        let pile = self.pile.as_ref().map(|p| p(&PublicState::new(state)));
+        if let Some(p) = pile {
+            sums.piles[p].decisions += 1;
+        }
         let dealt = combo_index(state.hole_cards(seat)[0], state.hole_cards(seat)[1]);
         let hands: Vec<usize> = match arm.one_hand {
             true => vec![dealt],
@@ -403,6 +429,13 @@ impl Job {
             return;
         }
         sums.forks += 1;
+        if let Some(p) = pile {
+            sums.piles[p].forks += 1;
+            // Over the hands it could hold here, by its own chances.
+            let own = |h: usize| if arm.one_hand { 1.0 } else { seen.weights[seat][h] };
+            let all: f64 = hands.iter().map(|&h| own(h)).sum();
+            sums.piles[p].apart += hands.iter().map(|&h| own(h) * moves.apart(h)).sum::<f64>() / all;
+        }
         let n = state.num_players();
         // Who may hold something else: nobody but the seats still in.
         let turned = |way: Hands, s: usize| match way {
@@ -412,7 +445,7 @@ impl Job {
             Hands::All => true,
         };
         let mut before: Option<(Vec<bool>, f64, f64)> = None;
-        for (w, way) in Hands::WAYS.into_iter().enumerate() {
+        for (w, way) in Hands::WAYS.into_iter().enumerate().skip(if self.last_way { 2 } else { 0 }) {
             let who: Vec<bool> = (0..n).map(|s| turned(way, s)).collect();
             // The same way as the one before it: the same figure.
             let (value, noise) = match &before {
@@ -429,6 +462,9 @@ impl Job {
             sums.noise[w] += weight * weight * noise;
             if way == Hands::All {
                 sums.streets[state.street().index()] += weight * value;
+                if let Some(p) = pile {
+                    sums.piles[p].value += weight * value;
+                }
             }
         }
     }
@@ -512,6 +548,12 @@ impl Sums {
             self.noise[w] += x.noise[w];
         }
         self.streets.iter_mut().zip(x.streets).for_each(|(a, b)| *a += b);
+        for (a, b) in self.piles.iter_mut().zip(x.piles) {
+            a.decisions += b.decisions;
+            a.forks += b.forks;
+            a.apart += b.apart;
+            a.value += b.value;
+        }
         self.decisions += x.decisions;
         self.forks += x.forks;
         self.thinking += x.thinking;

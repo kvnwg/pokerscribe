@@ -1074,6 +1074,14 @@
       "use": "How the exam's three questions can be answered for a bot that searches (docs/research/runs/exam/thinker/README.md, $0). Lab files: card tables 1,318,961 (the base's) and 1,318,962 (the stranger's), trainings 1,318,963 (the base) and 1,318,964 (the stranger), leaf tables 1,318,965. Practice, never counted: 1,318,966 to 1,318,969. The rest is given out on that page before it is used. Weak players come from the exam's tuning range: 1,316,601 for practice.",
       "registered_in": "docs/research/runs/exam/thinker/README.md",
       "date": "2026-12-25"
+    },
+    {
+      "name": "preflop-search",
+      "milestone": "later",
+      "seeds": [1319001, 1319040],
+      "use": "Does the preflop search in pots of two close the hole at foreign bet sizes (docs/research/runs/preflop_search/README.md, $0)? The stranger's card tables 1,319,001 and training 1,319,002; a second stranger 1,319,003 and 1,319,004; the leaf tables 1,319,005 and which of them are needed 1,319,006; the census 1,319,011 and 1,319,012; the match among strangers 1,319,021 and 1,319,022, among copies 1,319,023, at weak tables 1,319,024 to 1,319,026, the attackers 1,319,027 and 1,319,028; practice and speed, never counted, 1,319,031 to 1,319,040; the rest held. Weak players come from the exam's tuning range alone (1,316,601).",
+      "registered_in": "docs/research/runs/preflop_search/README.md",
+      "date": "2026-12-25"
     }
   ]
 }
