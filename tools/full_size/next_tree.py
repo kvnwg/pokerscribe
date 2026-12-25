@@ -27,10 +27,11 @@ WIDE = ("pre_hu=2.5x+1.5l,a/3x,4.3x,a/2.25x,a/a pre_mw=2.5x+1.5l,a/3x,4.3x,a/2.2
 BETWEEN = ("pre_hu=2x+1l,3.5x+1.5l,a/4.3x,a/3x,a/a pre_mw=2x+1l,3.5x+1.5l,a/4.3x,a/3x,a/a open_sb=2x+1l,4x+1.5l,a flop_hu=0.5,1,a/0.4,1,a/a "
            "turn_hu=0.3,0.75,1.25,a/0.4,1,a/a river_hu=0.3,0.75,1.25,a/0.4,1,a/a flop_mw=0.85,a/1,a/- turn_mw=0.4,a/1,a/- river_mw=0.4,a/1,a/- limp=merged")
 TREE = {"wide": ("wide", WIDE), "two": ("between", BETWEEN)}
-SLOTS = {"wide": 11.38e9, "two": 11.42e9}       # numbers' places at 200 card groups (trees.txt). big-tree has 8.25e9
+SLOTS = {"wide": 11379723991, "two": 11424204427}      # numbers' places at 200 card groups, counted by the engine. big-tree has 8,250,834,215
+ENOUGH = 0.9                                    # of the planned rounds: with fewer, the file is no fair answer about the tree, and `result` asks
 SEED, ATTACKER = 1318276, 1318282               # as in weak_seats.py, which never ran: the matches have the training's seed + 1 to + 4
 OTHER = 1318295                                 # the deals of the attacker with other bets
-# How long: "long" is big-tree's own rounds, and "short" ends where big-tree had stopped getting better. By the length: the three files, when the
+# How long: "short" ends where big-tree had stopped getting better, and it is the one to take. "long" is big-tree's own rounds. By the length: the three files, when the
 # discounts begin and end, the slowest speed (with the saves, and without them in the first stretch), the machine's minute by which all
 # training is over, and the cap in dollars. README.md, "Time and price".
 LENGTH = {
@@ -77,9 +78,9 @@ def room(f: dict) -> float:
 
 
 def plan(f: Optional[dict] = None) -> dict:
-    """Before the lab has chosen, the committed plan is the likelier form's: `wide`, long."""
+    """Before the lab has chosen, the committed plan is the likelier form's: `wide`, short."""
     f = f or form()
-    tree, length = TREE.get(f["form"] or "wide"), LENGTH.get(f["length"] or "long")
+    tree, length = TREE.get(f["form"] or "wide"), LENGTH.get(f["length"] or "short")
     if not tree or not length:
         raise SystemExit(f"the next tree: a form out of {', '.join(TREE)} and a length out of {', '.join(LENGTH)}: stop")
     at, more = length["at"], room(f)
@@ -93,6 +94,7 @@ def plan(f: Optional[dict] = None) -> dict:
     t["spec"].pop("limp")           # the menu says it itself
     t["spec"]["menu"] = "spec:" + tree[1]
     t["spec"]["training"]["linear"] = list(length["linear"])
+    cfg["training"]["places"] = SLOTS[f["form"] or "wide"]
     return cfg
 
 

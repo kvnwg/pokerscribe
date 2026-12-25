@@ -1,7 +1,7 @@
 """The dry run of the next tree's full-size training, against a small file of big-tree's tree (tools/full_size/rehearsal.py says what it does)::
 
     python3 docs/research/runs/next_tree/full_size/dry_run/rehearse.py --root DIR --tables K10 [--form wide:long] [--at 80000,160000,282000]
-        [--room 1000]
+        [--room 1000] [--cap 14] [--same-disk]
 """
 import json
 import os
@@ -19,6 +19,7 @@ FORM, LENGTH = rehearsal.option("--form", "wide:long").split(":")
 
 class Rehearsal(rehearsal.Rehearsal):
     KIT, SEED, OTHERS = next_tree, 1318293, 1318294
+    PLACES = {"wide": 766757951, "two": 727535027}[FORM]
     FORM = {"form": FORM, "length": LENGTH, "reading": "none: a dry run"}
 
     def plain(self, spec: dict) -> None:

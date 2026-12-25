@@ -916,6 +916,36 @@ def test_a_big_artifact_that_never_goes_up_is_named_in_the_final_state(tmp_path,
     assert (mdir / "powered-off").exists()
 
 
+def test_a_finished_runs_small_results_dont_wait_for_a_checkpoint(tmp_path, monkeypatch):
+    # The first checkpoint's upload lasts until the result is in the bucket, as one of 137 GB
+    # that the cap would cut off. The run ends meanwhile, and its result goes up beside it.
+    fake = fake_config(tmp_path, iterations=60, checkpoint_seconds=0.1)
+    run_json, store, mdir = make_run(tmp_path, fake=fake, artifact_patterns=["s1b-*"])
+    s = sup.Supervisor(sup.load_run_config(run_json))
+    result, trainer, put_file = "s1b-r0s-summary.json", s.run_trainer, s.store.inner.put_file
+    waited = []
+
+    def finished(resume):
+        rc = trainer(resume)
+        (mdir / "checkpoints" / result).write_text('{"complete": true}')
+        return rc
+
+    def slow(name, path):
+        if name.startswith(sup.CHECKPOINTS) and not waited:
+            end = time.time() + 20
+            while store.get_bytes(sup.ARTIFACTS + result) is None and time.time() < end:
+                time.sleep(0.01)
+            waited.append(time.time() < end)
+        put_file(name, path)
+
+    monkeypatch.setattr(s, "run_trainer", finished)
+    monkeypatch.setattr(s.store.inner, "put_file", slow)
+    assert s.run(install_signals=False) == 0
+    assert waited == [True] and read_json(store, STATE)["state"] == "done"
+    newest = remote_checkpoints(store)[-1]
+    assert ckpt_iteration(store.url(newest.object)) == 60           # and the checkpoints after it
+
+
 @pytest.mark.parametrize("works", [True, False])
 def test_a_finished_run_deletes_its_machine_or_powers_off(tmp_path, works):
     # DELETE_WHEN_FINISHED: at a final state the machine deletes itself and its disk; if the

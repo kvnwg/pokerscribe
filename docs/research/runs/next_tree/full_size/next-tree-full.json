@@ -46,7 +46,7 @@
   "calibration": {
    "after_seconds": 720
   },
-  "slowest": 95000,
+  "slowest": 80000,
   "round": 250000,
   "max_iterations": 3312000000,
   "trainer": {
@@ -61,8 +61,8 @@
      "compact_scale": 100.0,
      "regret_floor": -3100000.0,
      "linear": [
-      11250000,
-      450000000
+      6500000,
+      260000000
      ],
      "dense": {},
      "every_hand": true,
@@ -80,14 +80,15 @@
    "written_first": true
   },
   "at": [
+   204250000,
    408750000,
-   817750000,
-   1438500000
+   817750000
   ],
-  "slowest_start": 108000,
+  "slowest_start": 91000,
   "least_seconds": 600,
-  "end_by": 229,
-  "change": "menu"
+  "end_by": 168,
+  "change": "menu",
+  "places": 11379723991
  },
  "matches": {
   "p1a": {
@@ -200,8 +201,8 @@
   "MALLOC_ARENA_MAX": "2"
  },
  "stop": {
-  "p1": 1.5,
-  "p2": 0.75
+  "p1": 3.0,
+  "p2": 1.5
  },
  "match_threads": 2,
  "play": "R4",
@@ -212,7 +213,7 @@
   "seed": 1318282,
   "stop": {
    "p1": 8.0,
-   "p2": 5.0
+   "p2": 8.0
   },
   "last": {
    "settings": "off6",

@@ -25,7 +25,7 @@ PLAIN = os.path.join(RUNS, "exam", "next", "file.json")         # big-tree, as t
 BIG_TREE = [408750000, 817750000, 1438500000]   # the rounds of its first, second and last file
 DEALS, SHARD, THREADS = 2000000, 100000, 2      # a match, one process's part of it, and the process's threads
 SEATS = {"alone": "it alone among five big-tree", "plain_alone": "one big-tree among five of it", "attack": "what fcpa6 wins more from it than from big-tree"}
-ENOUGH = 0.6    # of the rounds that a whole file has
+ENOUGH = 0.6    # of the rounds that a whole file has. A kit may ask for more
 ASK = 0.75      # the exam allows a file to be this much behind among strong files, error included
 ATTACK = 5      # bb/100 more for fcpa6: what the exam still lets through, with its error (weak_seats_full/README.md, part 2)
 
@@ -173,7 +173,7 @@ class Steps:
             return "\n".join(lines + [f"STOPPED EARLY at {o['at']}: {why(o)}. No file for the exam"])
         last = t["files"][-1]
         lines.append(f"DONE. For the exam: {last['file']}, {last['bytes']} bytes, sha256 {last['sha256']}")
-        lines.append("Nothing here says how it does at the exam's weak tables, and big-tree sorts cards as it does: only the exam can tell.")
+        lines.append("This can only say that nothing is broken, never that it is better: nobody weak plays here, and all the files sort cards the same way. Only the exam can tell.")
         return "\n".join(lines + [f"NO EXAM before the manager has seen this: {x}" for x in self.doubts(last, curve)])
 
     def doubts(self, last: dict, curve: dict) -> List[str]:
@@ -181,7 +181,7 @@ class Steps:
         x, first, out = curve[last["label"]], curve["p1"]["plain"]["alone"], []
         alone, share = x["plain"]["alone"], last["iterations"] / rounds
         more = getattr(self.kit, "room", lambda f: 0)(self.kit.form())      # a kit may allow its file more against the full tables
-        if share < ENOUGH:
+        if share < getattr(self.kit, "ENOUGH", ENOUGH):
             out.append(f"it has only {100 * share:.0f}% of {name}")
         if alone["bb100"] + J.CLEARLY * math.hypot(alone["se"], first["se"]) < first["bb100"]:
             out.append("alone among big-tree it got clearly worse with training, so it is learning another game")

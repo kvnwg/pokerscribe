@@ -2,11 +2,13 @@
 stands in for what) with the kit's job, config and settings, and a small file in big-tree's place. A kit's own ``dry_run/rehearse.py`` starts it.
 
 1. Machine 1 reads the speed, trains past its first file, plays its matches and its attack and is stopped as Google stops a Spot machine.
-2. Machine 2 starts with an empty disk, takes everything back from the bucket, trains on and runs to the end.
+2. Machine 2 starts with an empty disk, takes everything back from the bucket, trains on and runs to the end. With ``--same-disk`` it has machine
+   1's disk, as after a real Spot stop, and half a save lies on it.
 3. The files in the bucket have the sha256 that the job wrote down, and the engine reads each one and its own checksum.
 
 ``--at`` are the rounds of the three files. The first must come later than the 20 seconds in which the speed is read; in a paid run it does, by
-far. ``--room`` is the minutes from the start by which all training is over: with too few, the last file is written where the training stands. No
+far. ``--room`` is the minutes from the start by which all training is over: with too few, the last file is written where the training stands.
+``--cap`` does the same with money: the supervisor's cap leaves that many minutes of both machines for training, and the job has to ask it. No
 speed and no figure is too small here: files of a minute say nothing. Writes ``report.json`` in --root and prints it."""
 from __future__ import annotations
 
@@ -41,12 +43,14 @@ def option(name: str, default: str) -> str:
     return value
 
 
-AT, ROOM = [int(x) for x in option("--at", "80000,160000,282000").split(",")], float(option("--room", "1000"))
+AT, ROOM, CAP = [int(x) for x in option("--at", "80000,160000,282000").split(",")], float(option("--room", "1000")), float(option("--cap", "0"))
+SAME_DISK = "--same-disk" in sys.argv and not sys.argv.remove("--same-disk")
 
 
 class Rehearsal(R.Rehearsal):
     # A kit's own: its config maker, the form, and the seeds of the training and of everything else that is dealt or drawn here.
     KIT, FORM, SEED, OTHERS = None, None, 0, 0
+    PLACES = 0      # the tree's numbers with these card groups, if the config names them
 
     def small(self, spec: dict) -> None:
         """The kit's change, at this container's size."""
@@ -101,6 +105,8 @@ class Rehearsal(R.Rehearsal):
         with open("/proc/uptime") as f:         # the job counts the machine's time from its start
             end_by = float(f.read().split()[0]) / 60 + ROOM
         cfg["training"].update(cores=n, round=1000, at=AT, end_by=end_by, slowest=1, slowest_start=1, least_seconds=5, calibration={"after_seconds": 20}, trainer=self.trainer())
+        if "places" in cfg["training"]:
+            cfg["training"]["places"] = self.PLACES
         few = {"deals": 4000, "shard_deals": 1000, "seed": self.OTHERS}
         for c in cfg["matches"].values():
             c.update(few)
@@ -114,12 +120,13 @@ class Rehearsal(R.Rehearsal):
             json.dump(cfg, f, indent=1)
         return path
 
-    def machine(self, name: str, config: str) -> subprocess.Popen:
-        """As the bigger tree's, with the plain file beside R4."""
+    def machine(self, name: str, config: str, fresh: bool = True) -> subprocess.Popen:
+        """As the bigger tree's, with the plain file beside R4. With ``--cap`` a machine costs a dollar a minute."""
         real, more = R.run_config, [{"run": PLAIN_RUN, "pattern": os.path.basename(self.beside)}]
-        R.run_config = lambda *a, **kw: real(*a, **{**kw, "reuse_artifacts": kw["reuse_artifacts"] + more})
+        money = {"machine_per_hour": 60.0, "ip_per_hour": 0.0, "disk_per_hour": 0.0, "budget_margin_seconds": 60.0, "budget_usd": CAP + J.AFTER / 60 + 1} if CAP else {}
+        R.run_config = lambda *a, **kw: real(*a, **{**kw, **money, "reuse_artifacts": kw["reuse_artifacts"] + more})
         try:
-            return super().machine(name, config)
+            return super().machine(name, config, fresh)
         finally:
             R.run_config = real
 
@@ -147,10 +154,15 @@ class Rehearsal(R.Rehearsal):
         first = self.events("machine-1", "started") + self.events("machine-1", "resumed")
         assert R.read_json(self.st, R.STATE) is None, "a stopped machine must not end the run"
         self.report["machine_1"] = {"seconds": time.time() - t0, "saved_at": at}
-        shutil.rmtree(d1)       # its disk goes with it: what comes back is the bucket's
+        if SAME_DISK:
+            os.rename(os.path.dirname(d1), os.path.dirname(d2))
+            with open(os.path.join(d2, "checkpoint.ckpt.tmp"), "wb") as f:
+                f.write(b"half a save" * 1000)
+        else:
+            shutil.rmtree(d1)       # its disk goes with it: what comes back is the bucket's
 
         t0 = time.time()
-        p = self.machine("machine-2", cfg)
+        p = self.machine("machine-2", cfg, fresh=not SAME_DISK)
         assert p.wait(timeout=2 * 3600) == 0
         assert (R.read_json(self.st, R.STATE) or {}).get("state") == "done", R.read_json(self.st, R.STATE)
         assert os.path.exists(os.path.join(self.root, R.RUN, "machine-2.deleted"))
@@ -158,7 +170,10 @@ class Rehearsal(R.Rehearsal):
         assert at in [x["iterations"] for x in second], (at, second)
         log = [json.loads(x) for x in open(os.path.join(d2, "log.jsonl"))]
         points, s = json.load(open(os.path.join(d2, J.POINTS))), json.load(open(os.path.join(d2, R.J.J.SUMMARY)))
-        assert points["at"][:2] == AT[:2] and (ROOM < 1000 or points["at"] == AT), points
+        assert points["at"][:2] == AT[:2] and (ROOM < 1000 or CAP or points["at"] == AT), points
+        assert not CAP or points["cut"] == [{"label": "p3", "planned": AT[2]}] and points["at"][2] < AT[2], points
+        assert not [x for x in os.listdir(d2) if x.startswith("checkpoint.ckpt")], "a run that ended well leaves no checkpoint"
+        assert self.st.get_bytes(ARTIFACTS + R.J.J.SUMMARY) == open(os.path.join(d2, R.J.J.SUMMARY), "rb").read()
         assert s["complete"] and s["outcome"] == {"end": "trained", "exam": f"{self.KIT.KIND}-{points['at'][-1]}.bps"}, s["outcome"]
         attacks = [x["attack"]["more"] for x in s["curve"]]
         if "last" in self.KIT.plan(self.FORM)["attack"]:
@@ -180,7 +195,7 @@ class Rehearsal(R.Rehearsal):
             exports.append({"file": x["file"], "bytes": x["bytes"], "sha256": x["sha256"], "fingerprint": info.get("fingerprint")})
         self.checks(first, second, log, infos)
         self.report["machine_2"] = {"seconds": time.time() - t0, "resumed_at": [x["iterations"] for x in second]}
-        self.report.update(room=ROOM, points=points, outcome=s["outcome"], exports=exports, sessions=len(log),
+        self.report.update(room=ROOM, cap=CAP, same_disk=SAME_DISK, points=points, outcome=s["outcome"], exports=exports, sessions=len(log),
                            training={k: v for k, v in s["training"].items() if k != "log"}, curve=s["curve"])
 
 

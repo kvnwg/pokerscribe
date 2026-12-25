@@ -5,6 +5,7 @@ import importlib.util
 import json
 import os
 import shutil
+import time
 
 import pytest
 
@@ -132,11 +133,45 @@ def test_the_whole_run(machine):
     assert ["attack_last" in x for x in s["curve"]] == [False, False, True]
     last = s["curve"][-1]["attack_last"]
     assert last["more"]["bb100"] == pytest.approx(-9, abs=1) and last["wins"]["bb100"] == pytest.approx(41, abs=1.5)
+    assert not os.path.exists(os.path.join(machine.dir, "checkpoint.ckpt"))         # its upload would take half an hour, for nobody
     n = len(open(machine.log).readlines())
     assert machine.run().returncode == 0 and len(open(machine.log).readlines()) == n        # a second start does nothing again
     text = prepare().STEPS.result(machine.dir)
     assert "For the exam: next-tree-1438500000.bps" in text and "NO EXAM" not in text
     assert f"the same for the attacker with other bets {last['more']['bb100']:+.2f} ± " in text
+
+
+def test_a_file_with_too_few_rounds_is_asked_about(machine):
+    assert machine.run(FAKE_TIES=W.TIES).returncode == 0
+    path = os.path.join(machine.dir, "s1b-bp2-summary.json")
+    s = machine.read("summary")
+    for share, asked in ((0.91, 0), (0.89, 1)):
+        s["training"]["files"][-1]["iterations"] = int(share * K.BIG_TREE[2])
+        with open(path, "w") as f:
+            json.dump(s, f)
+        assert prepare().STEPS.result(machine.dir).count("NO EXAM before the manager has seen this: it has only 8") == asked
+
+
+def test_another_tree_is_refused_before_it_trains(machine):
+    r = machine.run(FAKE_PLACES=8250834215)
+    assert r.returncode == 2 and "isn't the one that was asked for: 8,24" in r.err and "not 11,379,723,991" in r.err and not machine.calls("train")
+    assert not os.path.exists(os.path.join(machine.dir, "s1b-bp2-speed.json"))
+
+
+def test_the_supervisors_stop_at_the_cap_ends_the_training_in_time(machine):
+    """A dearer machine, or hours of waiting after a Spot stop: the cap comes before `end_by`, and the supervisor says when."""
+    machine.cfg["training"]["least_seconds"] = 0.5
+    r = machine.run(FAKE_SLOW=3, FAKE_TIES=W.TIES, PSCLOUD_STOP_AT=time.time() + J.AFTER + 9)
+    s = machine.read("summary")
+    at, cut = s["points"]["at"], s["points"]["cut"]
+    assert r.returncode == 0 and cut == [{"label": "p3", "planned": K.BIG_TREE[2]}] and at[1] < at[2] < K.BIG_TREE[2], r.err
+    assert s["outcome"] == {"end": "trained", "exam": f"next-tree-{at[2]}.bps"} and "attack_last" in s["curve"][-1]
+
+
+def test_a_run_that_is_only_stopped_keeps_its_checkpoint(machine):
+    points = os.path.join(machine.dir, J.POINTS)
+    W.T.stop_when(machine, lambda: os.path.exists(points) and len(machine.calls("train")) > 1, FAKE_TIES=W.TIES)
+    assert os.path.exists(os.path.join(machine.dir, "checkpoint.ckpt"))
 
 
 def test_an_attacker_with_other_bets_stops_nothing_but_the_page_asks(machine):
@@ -190,6 +225,7 @@ def test_the_stops_end_it(machine, ties, wins, end, seat):
     lambda c: c["attack"]["last"].update(deals=0),
     lambda c: c["attack"]["last"].update(stop={"p1": 1.0}),
     lambda c: c["attack"]["last"].pop("seed"),
+    lambda c: c["training"].update(places=11.4e9),
 ])
 def test_a_config_that_makes_no_sense_is_refused(machine, change):
     J.check_config(machine.cfg)
@@ -262,14 +298,19 @@ def test_the_disk_and_the_memory_hold_it():
 @pytest.mark.parametrize("length", sorted(MC.LENGTH))
 def test_the_time_and_the_price(length):
     """All training ends early enough for the last file, its matches and the uploads, and the speed that the lab expects trains every round."""
+    # With today's price `end_by` comes before the supervisor's stop. With a dearer one the job asks and ends its training a little earlier.
     s, x = example(), MC.LENGTH[length]
     hour = 1.74 + s.SPOT_IP_PRICE_PER_HOUR + s.disk_price_per_hour         # the dearest machine that LAUNCH.md, step 4, lets through
     assert s.SPOT_PRICE_PER_HOUR < 1.74 and x["cap"] <= s.BUDGET_USD
     # Minutes. After a training that the time cut off: its save, one more start with the file and a save, the matches, fcpa6 and the other attacker.
     cap, after = 60 * x["cap"] / hour, 1.5 + 9 + 4.5 + 2.5 + 2.5
-    assert x["end_by"] + after < cap - s.BUDGET_MARGIN_MINUTES and x["end_by"] + 160e9 / 75e6 / 60 < cap
+    today = 60 * x["cap"] / (s.SPOT_PRICE_PER_HOUR + s.SPOT_IP_PRICE_PER_HOUR + s.disk_price_per_hour)
+    assert after < J.AFTER / 60 and x["end_by"] + J.AFTER / 60 < today - s.BUDGET_MARGIN_MINUTES
+    assert x["end_by"] + after < cap - s.BUDGET_MARGIN_MINUTES
+    # Of the two states that a cut leaves, the second is deleted: one goes up, and the last file beside it. The small results don't wait for them.
+    assert x["end_by"] + 1.5 + 160e9 / 75e6 / 60 < cap
     # Before the last training is over: the build and the files, four starts of the trainer, two files, two files' matches, three files' attacks.
     for_training = 60 * (x["end_by"] - 19 - 27 - 9 - 7.5)
     assert x["at"][-1] < 0.77 * 198613 * for_training                       # `wide` made 0.77 of today's rounds here (README.md, part 1)
-    assert K.ENOUGH < x["slowest"] * for_training / x["at"][-1] < 0.67      # the slowest run that no stop ends still has a file that `result` lets through
+    assert 0.6 < x["slowest"] * for_training / x["at"][-1] < 0.67            # the slowest run that no stop ends: `result` asks about its file (ENOUGH)
     assert x["slowest_start"] / x["slowest"] == pytest.approx(227144 / 198613, rel=0.02)

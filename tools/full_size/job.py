@@ -11,8 +11,12 @@ tools/full_size/weak_seats.py, ``docs/research/runs/trainer_hands/weak_seats_ful
   killed there, before it trains. (A menu that it doesn't know it refuses by itself.)
 - The first stretch only reads the speed. The run ends as ``stopped early`` if that is under ``training.slowest_start``, or the speed up to a
   file, its saves counted in, under ``training.slowest``.
+- ``training.places``, if it is there, is how many numbers the tree has. The first line says how much memory was written first, 12 bytes a number: a
+  trainer with another tree is killed there too.
 - The files come after ``training.at`` rounds, whatever the speed. The machine's own time, over all its starts, is counted in clock.json. All
-  training ends ``training.end_by`` minutes into it. If the last file isn't there by then, the trainer saves, and the file is written at that round.
+  training ends ``training.end_by`` minutes into it, or ``AFTER`` before the machine's supervisor stops the run at its cap, whichever is first: a
+  dearer machine and hours of waiting after a Spot stop use up the cap too. If the last file isn't there by then, the trainer saves, and the file is
+  written at that round.
 - After each file: its matches against R4 and against the plain file, on the same deals for every file. A file that learned another game can look
   brilliant when the two seatings are averaged, so the rule reads each seating by itself. ``stop`` names, for the first two files, how much the
   file may lose alone among five plain ones, and how much one plain one may win among five of it.
@@ -23,21 +27,26 @@ tools/full_size/weak_seats.py, ``docs/research/runs/trainer_hands/weak_seats_ful
 - A process of a match or an attack runs on ``match_threads`` threads, with the same result: two files of this size take 2 GB a process beside the
   mapped ones, and 64 processes don't fit.
 
+A run that has ended well deletes its last checkpoint: nobody trains on from it, and an upload that hasn't begun would cost half an hour.
+
 Nothing is adopted: the longest file sits the exam (``tools/exam``), a job of its own. Standard library only.
 """
 from __future__ import annotations
 
 import json
 import os
+import shutil
 import signal
 import sys
 import threading
+import time
 from typing import Dict, List, Optional, Sequence
 
 from tools.big_tree import job as B
 from tools.big_tree.job import CURVE, POINTS, ROOT, TRAINING, Refused, need, read_json, sha256_of, write_json
 from tools.going_on import job as G
 from tools.going_on.job import CLOCK, LABELS  # noqa: F401 (the dry run and the tests use them here)
+from tools.s1b_bp2 import job as J
 from tools.s1b_bp2 import read as R
 
 FORMAT = "full-size/1"
@@ -46,6 +55,7 @@ PYTHON_FILES = tuple(sorted({*G.PYTHON_FILES, "tools/full_size/job.py"}))
 SEATS = {"alone": "c", "plain_alone": "d"}
 ATTACK = ("settings", "deals", "shard_deals", "seed")
 EARLY = set(LABELS[:-1])
+AFTER = 22 * 60     # seconds that a training which was cut off still needs: two saves, one more start, the file, its matches and two attackers
 
 
 def python_sources(root: str = ROOT) -> Dict[str, str]:
@@ -80,6 +90,7 @@ def check_config(cfg: dict) -> None:
     need(isinstance(a, dict) and a["settings"] == "fcpa6" and whole_attack(a) and set(a["stop"]) <= EARLY
          and all(x > 0 for x in a["stop"].values()) and cfg.get("play") in cfg["files"],
          "attack: its deals, how much more it may win at each early look, and the file whose play before the flop it takes")
+    need(t.get("places") is None or type(t["places"]) is int and t["places"] > 0, "training.places: how many numbers the tree has")
     if "last" in a:
         need(isinstance(a["last"], dict) and set(a["last"]) == set(ATTACK) and a["last"]["settings"] in ("wide-t", "off6") and whole_attack(a["last"]),
              "attack.last: an attacker with other bets, and its deals")
@@ -121,6 +132,10 @@ class Job(G.Job):
         if x.get("event") in ("started", "resumed") and said != want:
             self.wrong = f"the trainer trains with {json.dumps(said)}, not with {json.dumps(want)}"
             self.trainer.kill()
+        places = self.cfg["training"].get("places")
+        if places and "written_first" in x and not 0.99 < x["written_first"]["bytes"] / (12 * places) <= 1:      # only whole big pages are written first
+            self.wrong = f"the trainer's tree isn't the one that was asked for: {x['written_first']['bytes'] / 12:,.0f} numbers, not {places:,}"
+            self.trainer.kill()
 
     def run_trainer(self, name: str, calibrate: bool) -> tuple:
         self.wrong = None
@@ -149,6 +164,17 @@ class Job(G.Job):
             self.summarize()
         self.name(pts["at"])
         return pts["at"][n - 1]
+
+    def beat(self) -> float:
+        """The seconds of training that still fit, before ``end_by`` and before the supervisor's stop at the cap."""
+        left, stop = super().beat(), os.environ.get("PSCLOUD_STOP_AT")
+        return min(left, float(stop) - time.time() - AFTER) if stop else left
+
+    def run(self) -> int:
+        status = super().run()
+        if status == 0 and os.path.exists(self.path(J.CHECKPOINT)):
+            os.remove(self.path(J.CHECKPOINT))
+        return status
 
     def most_seconds(self, n: int) -> float:
         return max(self.beat(), self.cfg["training"]["least_seconds"])
@@ -185,6 +211,7 @@ class Job(G.Job):
         return rec
 
     def steps(self) -> dict:
+        self.log(f"{shutil.disk_usage(self.dir).free / 1e9:,.0f} GB are free on the disk")
         self.clock_lock = threading.Lock()
         self.beat()
         threading.Thread(target=self.beats, daemon=True).start()

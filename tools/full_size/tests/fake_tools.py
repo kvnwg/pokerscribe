@@ -2,7 +2,7 @@
 """Stand-in for the ``trainer`` that tools/full_size/job.py runs: tools/big_tree's ``blueprint`` (its docstring has the switches), whose first line
 names what is new as the engine's does, and tools/s1b_bp2's ``lbr6`` as a word of the same program. FAKE_FORGETS: it doesn't know the word.
 FAKE_SLOW ``N``: the N-th file is never reached: the trainer trains until it is told to save and stop, a tenth of the way there. FAKE_ATTACK
-``plain=x,p1=y``: what the attacker wins from each file. FAKE_LAST: the same for the one with other bets."""
+``plain=x,p1=y``: what the attacker wins from each file. FAKE_PLACES: the numbers in the tree that it trains, if not `wide`'s. FAKE_LAST: the same for the one with other bets."""
 import builtins
 import json
 import os
@@ -41,7 +41,8 @@ def train(argv):
     cfg, ck = json.load(open(o["config"])), os.path.join(o["checkpoint-dir"], "checkpoint.ckpt")
     if "weak_seats" in cfg["spec"]["training"]:
         NEW["weak_seats"] = cfg["spec"]["training"]["weak_seats"]
-    assert "goes_on_from" not in cfg
+    assert "goes_on_from" not in cfg and cfg["written_first"] is True
+    NEW["written_first"] = {"bytes": 12 * int(os.environ.get("FAKE_PLACES", "11379723991")) - (5 << 21), "seconds": 40.0}
     slow = int(os.environ.get("FAKE_SLOW", "0"))
     stages = cfg["strategies"].get("at", []) + [cfg["until"]]
     if slow and not o["config"].endswith("trainer-start.json") and len(stages) == slow and not os.path.exists("slowed"):
