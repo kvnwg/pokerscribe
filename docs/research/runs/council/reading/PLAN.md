@@ -92,7 +92,14 @@ within one error of it, the one with the fewest bits. The two best candidates ar
 | 5 | 1.2 : 0.6 : 0.1 | 15, 15 |
 | 6, no corrections, only the floor | 0.01 : 0.01 : 0.1 | 15, 15 |
 
-Only 64 models of each kind are fitted, the ones most unlike each other. That it costs no bits is checked on the same practice sessions.
+Only 64 models of each kind are fitted, the ones most unlike each other. On the same practice sessions that costs 0.003 to 0.004 bits of the 0.14 to 0.15 saved.
+
+**Changed at 03:40 UTC, after the softer weights had played at the first maker (G) and before any chips of a fitted model.** Priced, bb/100 over the plain file: the average +135, setting 1 +118, 2 +83, **3 -85, 4 -58, 5 -151**. So every weight between the kinds
+costs chips there, the more the heavier. Nearly all of it is raises of three pots and more, before the flop and after it. Two things follow, both on the practice players only:
+
+- Settings 3, 4 and 5 don't play at T, D and R. They would have to win about 70 more than the average at each of the three to come out ahead.
+- The fitted models play with the plain average between the kinds, which is also the way they were nearly as good in bits. **The settings are now:** pull 1 : 1 with a floor of 0.1; 1 : 1 with 0.05; no corrections and only the floor of 0.1; and 1 : 1 with 0.1 with the
+weights of setting 2 (15, 5). The first three have weights 1 and 0.
 
 **What counts as better in bits:** fewer bits than the average, by the measure chosen above, after 30, 100 and 300 hands taken together, **without the related kind of model**, by 2.5 errors, at the exam's three tuning kinds together, and not clearly worse (2 errors) at any one.
 The session is the unit of every error. The candidates' numbers are fixed on the practice players first. The exam's tuning players are then read once for each candidate.
