@@ -39,3 +39,4 @@
 2026-12-25T16:58:25Z wide-t-two.csv done
 2026-12-25T17:00:58Z fcpa6-two-long.csv done
 2026-12-25T17:07:09Z wide-t-two-long.csv done
+2026-12-25T17:07:17Z machine 3 finished
