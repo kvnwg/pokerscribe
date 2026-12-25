@@ -22,6 +22,8 @@ V2 is `salt=1&home=seat&pays=0.19&credit=5&agree=off&bluffs=agree`. 120 sessions
 
 **Live, 18:35 UTC, 40 sessions:** the attacker who plans a session won 5.2 ± 3.9 bb/100 *less* from five live V2 than `trap6` from five plain files on the same cards (upper 95% bound +2.5; `reading-live-v2.txt`). The councils were open to it in 5.0% of the hands, as on paper. It decides nothing, but nothing in it speaks against the price.
 
+**The joined code plays the same:** `claude/exam-four-1` at 28544a969 gives V0, V1b and V2 the same rows as this branch to the last byte, at `folk` and `formula`, block 200 (240 sessions of the three councils).
+
 **What the rules don't say, and the job should know**
 
 1. **With both tests together, 200 sessions a kind, V2 is behind today's council at `learned` by 3.5 ± 1.2 (2.9 errors) and at `amateur` by 5.7 ± 2.4 (2.4 errors).** One test alone was too small to show it. V1b is the same (3.4 ± 1.2 and 6.4 ± 2.4).
