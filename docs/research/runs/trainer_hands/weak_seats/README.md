@@ -134,6 +134,21 @@ a10 (all four kinds, p = 0.1) minus e0, bb/100, 24,000 sessions a table, ± the 
 - **Among strong strangers it costs little (11:55 UTC, 400,000 deals, exact):** alone among five of them a10 is 0.26 ± 0.04 behind e0 (e0 itself +2.20). A stranger among five of a10 gets 2.98 ± 0.08 less than among five of e0. fcpa6 isn't read yet.
 - a10 limps first in with 19 to 23% of its hands from the first four seats, e0 with 6 to 9%. The trembling hand's file did much the same (22 to 29%).
 
+## The unrelated figures so far (13:05 UTC; the folk, the strangers and the attackers are still being played)
+
+Minus e0, bb/100, 24,000 sessions a table. In bold: the file never met that table's maker.
+
+| | formula | amateur | learned |
+| --- | --- | --- | --- |
+| a05, all four kinds | +5.5 ± 0.3 | +10.0 ± 0.4 | +5.9 ± 0.3 |
+| a10, all four kinds | +10.8 ± 0.3 | +17.4 ± 0.4 | +12.4 ± 0.4 |
+| a20, all four kinds | +21.4 ± 0.4 | +27.0 ± 0.5 | +29.8 ± 0.5 |
+| gr10, G and R only | +15.8 ± 0.4 | +24.0 ± 0.5 | **+15.6 ± 0.4** |
+| td10, T and D only | **+6.2 ± 0.3** | **+6.4 ± 0.4** | +9.1 ± 0.3 |
+
+- **The gain at strangers' makers is real:** +9.4 on average at these three, 0.70 of what a10 wins there.
+- **a10 seems to miss rule 2 by a hair:** it loses 0.26 alone among strangers. The trembling hand's curve says 6.4 there, and one and a half times that is 9.6. The figure is 9.4. The rule stays as it is.
+
 ## The reading: the rule, written at 12:25 UTC, before its first figure, before the pilot has chosen and before any unrelated figure
 
 **It is only played if the pilot chooses a form (rules 1 and 2) and the council's test doesn't say dead (rule 3).** `programs/form.txt` then names the form, or says `none`.
@@ -168,7 +183,12 @@ If one fails, the form fails. There is no second try on other seeds.
 
 **What a pass would not show.** The lab trains 0.02 rounds a situation, a full-size file about 0.4, and in another tree. Practice with weak seats changes the game itself, so neither the gain nor the price should fade with more training, but nobody has measured that.
 
-**One program does a pair:** `bash docs/research/runs/trainer_hands/weak_seats/programs/pair.sh 3` (for pair 3) from a checkout of `claude/weak-seats-1`. **NOT READY: its trial comes when the pilot's trainings are done (about 12:45 UTC).**
+**One program does a pair:** `bash docs/research/runs/trainer_hands/weak_seats/programs/pair.sh 3` (for pair 3) from a checkout of `claude/weak-seats-1`. **READY FOR HELPERS (13:05 UTC):** tried from a clean copy with tiny sizes, to the end, with the council. Pairs 1 to 4 are free; none runs here.
+
+- It needs 4 free cores, 15 GB of memory and 30 GB of disk. It builds, trains its own stranger and the first file (about 30 minutes), and then waits for `programs/form.txt` on this branch.
+- If that says `none`, it stops, and half an hour of a machine was all it cost.
+- It commits and pushes nothing. When a pair is complete it leaves `lines/pair-3.json`, which I need, unread.
+- **Whether the pilot will choose a form isn't sure:** see the figures of 13:05 UTC below.
 
 ## Trade-offs (safeguard 1)
 
