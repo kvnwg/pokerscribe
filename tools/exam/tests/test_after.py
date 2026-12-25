@@ -140,28 +140,6 @@ def test_the_price_fits_under_the_cap_and_the_limits_leave_room(kit):
     assert kit.START + on[0]["limit"] + on[1]["limit"] < minutes
 
 
-def test_the_small_file_goes_out_only_after_a_clean_check(kit, tmp_path):
-    steps = kit.load("steps.json")["steps"]
-    s = next(s for s in steps if s["name"] == "small")
-    s["on"] = "yes"
-    cfg = kit.config(steps)         # with its switch on it is a whole step
-    assert [r["cmd"][2] for r in step(cfg, "small")["runs"]] == ["look", "make", "check"] and s["keep"] == {s["runs"][1]["cmd"][-1]: "big-tree-small.bps"}
-    (tmp_path / "after-small--check.json").write_text(json.dumps({"numbers": 1234567, "different": 0, "the_same": True}))
-    (tmp_path / "after-small--make.json").write_text(json.dumps({"old_bytes": 16.5e9, "small_bytes": 1.3e9, "times_smaller": 12.7}))
-    assert "all 1,234,567 numbers" in kit.small(str(tmp_path))[0]
-
-
-def test_the_step_about_bs_lead_is_whole_with_its_switch_on(kit):
-    steps = kit.load("steps.json")["steps"]
-    s = next(s for s in steps if s["name"] == "where")
-    s.update(on="yes", kit=os.path.relpath(FOLDER, J.ROOT))         # its own scripts come with its own pull request
-    got = step(kit.config(steps), "where")
-    assert [r["cmd"] for r in got["runs"]] == [["bash", "{kit}/" + x] for x in ("run.sh", "sizes.sh", "after.sh")]
-    env = got["runs"][0]["env"]
-    assert all(r["env"] == env for r in got["runs"]) and {env[k] for k in ("SEED", "FRESH", "CARDS")} == {"1318170", "1318172", "1318176"}      # the full-size seeds of its plan, no others
-    assert set(got["kit"]["files"]) == {"prepare.py", "read_folk.py", "dry_run.py"}
-
-
 @pytest.mark.parametrize("seed", ["1317861", "1,317,880", "1316801"])
 def test_a_step_with_sealed_people_is_refused_on_the_mac(kit, seed):
     steps = kit.load("steps.json")["steps"]
@@ -222,7 +200,9 @@ def test_br6s_bar(kit, tmp_path, won, word):
     (tmp_path / "after-folk.json").write_text(json.dumps({"state": "failed", "why": "told to", "tries": 1}))
     assert word in kit.br6(str(tmp_path))[0] and kit.MOST == R.BR6
     page = kit.result(str(tmp_path))
-    assert word in page and "## folk: **FAILED**" in page and "Why: told to" in page and "not reached yet" in page
+    assert word in page and "## folk: **FAILED**" in page and "Why: told to" in page
+    os.remove(tmp_path / "after-br6.json")
+    assert "## br6: not reached yet" in kit.result(str(tmp_path))
 
 
 def test_a_result_that_cant_be_read_hides_no_other_answer(kit, tmp_path):

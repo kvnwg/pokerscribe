@@ -1,0 +1,62 @@
+{
+ "about": "The steps of the second rented job, in the order they are played (PLAN.md). How a step is written: tools/exam/steps.py, and docs/research/runs/exam/after/prepare.py for files and agents.",
+ "start": 17,
+ "files": {
+  "big-tree-409": {"run": "hands-file-2", "file": "hands-file-408750000.bps", "cards": "k200", "record": "~/hands-file-2/results/s1b-bp2-summary.json", "at": 0},
+  "big-tree-818": {"run": "hands-file-2", "file": "hands-file-817750000.bps", "cards": "k200", "record": "~/hands-file-2/results/s1b-bp2-summary.json", "at": 1},
+  "big-tree-1128": {"run": "hands-file-2", "file": "hands-file-1128250000.bps", "cards": "k200", "record": "~/hands-file-2/results/s1b-bp2-summary.json", "at": 2}
+ },
+ "agents": {
+  "big-tree-409": "blueprint:{big-tree-409}&map=1",
+  "big-tree-818": "blueprint:{big-tree-818}&map=1",
+  "big-tree-1128": "blueprint:{big-tree-1128}&map=1"
+ },
+ "steps": [
+  {
+   "name": "small",
+   "about": "big-tree's file in a small form, checked number by number, then into storage. If the check finds one difference, nothing is kept",
+   "on": "yes",
+   "expects": 5, "minutes": 15, "limit": 20,
+   "needs": ["big-tree"],
+   "build": [["blueprint", "bin", "blueprint"]],
+   "whole": true,
+   "runs": [
+    {"to": "look.json", "cmd": ["{program:blueprint}", "small", "look", "{file:big-tree}"]},
+    {"to": "make.json", "cmd": ["{program:blueprint}", "small", "make", "{file:big-tree}", "{scratch}/small.bps"]},
+    {"to": "check.json", "cmd": ["{program:blueprint}", "small", "check", "{file:big-tree}", "{scratch}/small.bps"]}
+   ],
+   "keep": {"{scratch}/small.bps": "big-tree-small.bps"}
+  },
+  {
+   "name": "where",
+   "about": "Where B's lead comes from: big-tree borrows B's play for one part of the game at a time (docs/research/runs/outside_bot/WHERE.md)",
+   "on": "yes",
+   "expects": 20, "minutes": 30, "limit": 45,
+   "needs": ["big-tree", "b"],
+   "build": [["search", "example", "borrow_lead"], ["search", "bin", "search"], ["folk", "example", "borrow_weak"]],
+   "kit": "docs/research/runs/outside_bot/where",
+   "runs": [
+    {"cmd": ["bash", "{kit}/run.sh"],
+     "env": {"LEAD": "{program:borrow_lead}", "BORROW_WEAK": "{program:borrow_weak}", "SEARCH": "{program:search}", "OURS": "{file:big-tree}", "TABLES": "{cards:big-tree}", "B": "{agent:b}", "SEED": "1318170", "FRESH": "1318172", "CARDS": "1318176", "OUT": "{out}", "T": "{threads}", "ATTACK": "240000"}},
+    {"cmd": ["bash", "{kit}/sizes.sh"],
+     "env": {"LEAD": "{program:borrow_lead}", "BORROW_WEAK": "{program:borrow_weak}", "SEARCH": "{program:search}", "OURS": "{file:big-tree}", "TABLES": "{cards:big-tree}", "B": "{agent:b}", "SEED": "1318170", "FRESH": "1318172", "CARDS": "1318176", "OUT": "{out}", "T": "{threads}", "ATTACK": "240000"}},
+    {"cmd": ["bash", "{kit}/after.sh"],
+     "env": {"LEAD": "{program:borrow_lead}", "BORROW_WEAK": "{program:borrow_weak}", "SEARCH": "{program:search}", "OURS": "{file:big-tree}", "TABLES": "{cards:big-tree}", "B": "{agent:b}", "SEED": "1318170", "FRESH": "1318172", "CARDS": "1318176", "OUT": "{out}", "T": "{threads}", "ATTACK": "240000"}}
+   ]
+  },
+  {
+   "name": "longer",
+   "about": "Does longer training still pay among strangers? big-tree's four stage files in the same seat, on the same cards, at nine tables (docs/research/runs/trainer_hands/full_size/LONGER.md)",
+   "on": "yes",
+   "expects": 12, "minutes": 20, "limit": 30,
+   "needs": ["big-tree-409", "big-tree-818", "big-tree-1128", "big-tree", "stranger", "second", "b"],
+   "build": [["exam", "bin", "exam"]],
+   "kit": "docs/research/runs/trainer_hands/full_size/longer",
+   "runs": [
+    {"cmd": ["bash", "-c", "printf %s \"$AGENTS\" > {scratch}/agents.json && exec python3 {kit}/four_files.py play {program:exam} {scratch}/agents.json {out} {threads}"],
+     "env": {"AGENTS": "{\"files\": [\"{agent:big-tree-409}\", \"{agent:big-tree-818}\", \"{agent:big-tree-1128}\", \"{agent:big-tree}\"], \"strangers\": {\"small\": \"{agent:stranger}\", \"second\": \"{agent:second}\", \"bot\": \"{agent:b}\"}}"}},
+    {"to": "answer.txt", "cmd": ["python3", "{kit}/four_files.py", "answer", "{out}"]}
+   ]
+  }
+ ]
+}
