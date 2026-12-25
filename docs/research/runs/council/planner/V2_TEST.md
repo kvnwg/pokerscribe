@@ -6,6 +6,8 @@
 
 **V2 is `salt=1&home=seat&pays=0.19&credit=5&agree=off&bluffs=agree`** (`ACCOUNT.md`, `v2.txt`).
 
+**V2P is out, 18:05 UTC, before any figure of this test.** X1, the fifth kind of model, didn't pass its own test (18:01 UTC: +1.8 ± 1.2 over V1b, 1.5 errors where 2.5 were asked; `../people/`). So every line about V2P below falls away: no strikes, no tables, and V2 stays as it is. The manager let every rule of this test stand (18:04 UTC): if V2 falls at `learned`, it falls.
+
 **V2** is V1b (`agree=off&bluffs=agree`) with the account that `ACCOUNT.md` chooses. The correction for big bets (`shy=`) didn't pass its own test at 16:28 UTC, so it is out. **V2P** is V2 with the fifth kind of model, single people, if that passes its own test (X1, `../people/`, `../after_next/`), which ends at about 19:50 UTC.
 So this test starts with V2, and V2P joins later **on the same cards**: the program plays the same hands and dice for every council, also in a run of its own.
 
