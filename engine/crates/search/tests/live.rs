@@ -11,7 +11,10 @@ use nlhe::{Action, State};
 use std::sync::Arc;
 use search::cards::{combo_cards, combo_index};
 use search::leaf::{lane_of, Deal, LeafGame, Start, BOTH_LANES, MAX_LANES};
+use outside::plcp::{small::Stored, walk::Walk};
 use search::live::{Alike, Draw, How, LeafWorker, Rest, Runouts};
+use search::over::{Named, Over};
+use search::six::Limit;
 use search::six::{Search6, SixSettings};
 use search::table_leaf::TableLeaves;
 
@@ -287,5 +290,121 @@ fn a_turns_leaf_is_the_mean_over_the_rivers() {
             let mine = table[(ci * 2 + cj) * 16] as f64;
             assert!((mine - sum / n).abs() < 0.02, "hands {i} {j}: {mine} and {}", sum / n);
         }
+    }
+}
+
+/// A made-up file of the outside bot: every line and group has its own chances, a few groups have none.
+fn made_up(walk: &Walk) -> Vec<Option<Stored>> {
+    let n = walk.moves().as_slice().len();
+    (0..9u64)
+        .map(|g| {
+            let mut rng = Rng::new(walk.key(g as usize));
+            let mut left = 255.0;
+            let mut out = Stored::default();
+            for q in out.iter_mut().take(n - 1) {
+                let x = (rng.next_f64() * left).floor();
+                (*q, left) = (x as u8, left - x);
+            }
+            out[n - 1] = left as u8;
+            (rng.next_f64() < 0.9).then_some(out)
+        })
+        .collect()
+}
+
+/// What the player in `seats[0]` ends the hand with, in chips, when both play the made-up file, each in its version (0: as it is, else
+/// five times as fond of folding, calling or raising). `groups`: a turn and a river group for each.
+fn played(walk: &Walk, seats: [usize; 2], groups: [[usize; 2]; 2], versions: [usize; 2]) -> f64 {
+    let game = walk.game();
+    if game.is_terminal() {
+        return game.payouts(&lbr::EvalRanker).expect("the hand is over")[seats[0]] as f64;
+    }
+    let p = usize::from(game.current_player() != Some(seats[0]));
+    let group = groups[p][usize::from(walk.street() == Street::River)];
+    let moves = walk.moves();
+    let mut chance: Vec<f64> = match made_up(walk)[group] {
+        Some(q) => q.iter().take(moves.as_slice().len()).map(|&q| q as f64).collect(),
+        None => vec![1.0; moves.as_slice().len()],
+    };
+    for (c, a) in chance.iter_mut().zip(moves.as_slice()) {
+        let kind = match a {
+            Action::Fold => 1,
+            Action::Check | Action::Call => 2,
+            Action::RaiseTo(_) => 3,
+        };
+        *c *= if kind == versions[p] { 5.0 } else { 1.0 };
+    }
+    let all: f64 = chance.iter().sum();
+    chance.iter().enumerate().filter(|(_, c)| **c > 0.0).map(|(i, c)| c / all * played(&walk.after(i), seats, groups, versions)).sum()
+}
+
+/// The first place of the outside bot's own game with this many board cards after a raise, two folds round it and one call.
+fn outside_start(cards: usize) -> (Walk, [usize; 2]) {
+    let mut walk = Walk::start();
+    let go = |walk: &Walk, want: &dyn Fn(&Action) -> bool| walk.after(walk.moves().as_slice().iter().position(want).unwrap());
+    walk = go(&walk, &|a| matches!(a, Action::RaiseTo(_)));
+    for _ in 0..4 {
+        walk = go(&walk, &|a| *a == Action::Fold);
+    }
+    walk = go(&walk, &|a| *a == Action::Call);
+    while walk.game().board().len() < cards {
+        walk = go(&walk, &|a| matches!(a, Action::Check | Action::Call));
+    }
+    let first = walk.game().current_player().unwrap();
+    let other = (0..6).find(|&s| s != first && !walk.game().is_folded(s)).unwrap();
+    (walk, [first, other])
+}
+
+#[test]
+fn on_the_outside_bots_file_a_pair_of_hands_is_worth_what_playing_it_out_gives() {
+    for cards in [4, 5] {
+        let (walk, seats) = outside_start(cards);
+        let rest = Rest::of_walk(&walk, seats, [9, 9], &made_up);
+        let game = walk.game();
+        let (committed, pot) = (game.committed()[seats[0]] as f64, game.pot() as f64);
+        // Its own game has cards too: who wins with them is the one result to compare.
+        let mut end = walk.clone();
+        while !end.game().is_terminal() {
+            end = end.after(end.moves().as_slice().iter().position(|a| matches!(a, Action::Check | Action::Call)).unwrap());
+        }
+        let net = end.game().payouts(&lbr::EvalRanker).expect("the hand is over")[seats[0]];
+        let result = if net > 0 { 2 } else { 0 };
+        assert_ne!(net, 0);
+        for groups in [[[0, 1], [2, 3]], [[4, 4], [8, 0]], [[7, 5], [6, 6]]] {
+            let [a, b] = groups.map(|g| (g[0] as u16, g[1] as u16));
+            let got = rest.value(a, b, result);
+            for x in 0..4 {
+                for y in 0..4 {
+                    let want = (played(&walk, seats, groups, [x, y]) + committed) / pot;
+                    assert!((got[x * 4 + y] as f64 - want).abs() < 1e-4, "{cards} cards, {groups:?}, versions {x} {y}: {} and {want}", got[x * 4 + y]);
+                }
+            }
+        }
+    }
+}
+
+/// Search over any strategy with the flop and a turn that stops at the river card is the file's own searcher, digit for digit.
+#[test]
+fn search_over_a_strategy_works_its_leaf_values_out_as_the_files_own_searcher_does() {
+    let bp = Arc::new(blueprint());
+    let named = Named::parse("streets=flop+turn+river&blind=0.2&live=98/2/c40&live-turn=48/8/c40&iters=300/1000@x").unwrap();
+    let mut settings = SixSettings::gate();
+    settings.two = named.settings.clone();
+    let six = Search6::new(Arc::clone(&bp), None, settings);
+    let menus = Arc::new(bp.game().menus().clone());
+    let over = Over::new(Arc::clone(&bp), menus, named.settings, Limit::default(), named.turn).unwrap().read_by(bp.clone()).looking_on(bp.clone());
+    for cards in [3, 4, 5] {
+        let state = deal(cards);
+        let public = PublicState::new(&state);
+        let (mut a, mut b, mut plain) = (lbr::ActionProbs::new(), lbr::ActionProbs::new(), lbr::ActionProbs::new());
+        let hole = state.hole_cards(state.current_player().unwrap());
+        lbr::Strategy::action_probs(&six, &public, hole, &mut a);
+        lbr::Strategy::action_probs(&over, &public, hole, &mut b);
+        lbr::Strategy::action_probs(&*bp, &public, hole, &mut plain);
+        assert_eq!(a, b, "{cards} cards");
+        assert_ne!(a, plain, "{cards} cards: it wasn't searched");
+    }
+    assert_eq!(over.counts().left, 0);
+    for bad in ["streets=flop+turn+river@x", "streets=turn+river&live=98/2/c40@x", "streets=river&live-turn=48/8/c40@x"] {
+        assert!(Named::parse(bad).is_err(), "{bad}");
     }
 }
