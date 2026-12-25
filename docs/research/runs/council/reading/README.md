@@ -1,6 +1,6 @@
 # Reading weak players better
 
-**Not final, 25 December 2026, 05:10 UTC. The first try with fitted models failed in chips at the exam's tuning players. A second try is being chosen at our own players.** `PLAN.md` has what was fixed beforehand. $0.
+**Not final, 25 December 2026, 06:20 UTC. The second try with fitted models (a floor of 0.03) wins at players nobody had looked at. The repeat is playing.** `PLAN.md` has what was fixed beforehand. $0.
 
 ## Bits of the known ones
 
@@ -104,6 +104,21 @@ The players and cards of the known ones, 40 sessions a kind, **without the relat
 
 **They fail, by five errors, with fewer bits.** So the measure missed something: in the plain file's sessions people hardly ever face the raises that the council makes. In sessions that the council plays itself, the floor of 0.1 makes the fitted models worse than the average at the amateur kind, and a
 floor of 0.01 makes them better (`PLAN.md`, "The second round").
+
+## The second candidate at fresh players, in chips
+
+Tuning seed 1,316,694, 40 sessions a kind, **without the related kind of model**, priced. `pull=1:1:0.03`, chosen at our own players.
+
+| bb/100 over the plain file | Formula | Amateur | Learned | Together | The lead |
+| --- | --- | --- | --- | --- | --- |
+| No caution: the average | +178 ± 12 | -32 ± 9 | +40 ± 10 | +62 ± 6 | |
+| **No caution: fitted models** | +182 ± 13 | -4 ± 15 | +68 ± 9 | **+82 ± 7** | **+19.8 ± 6.5** |
+| The usual caution: the average | +76 ± 7 | +5 ± 7 | +14 ± 4 | +32 ± 4 | |
+| **The usual caution: fitted models** | +98 ± 8 | +13 ± 8 | +31 ± 4 | **+47 ± 4** | **+15.3 ± 3.8** |
+| With the account: the average | +59 ± 8 | +3 ± 6 | +11 ± 4 | +24 ± 3 | |
+| With the account: fitted models | +69 ± 8 | +10 ± 7 | +11 ± 3 | +30 ± 4 | +5.9 ± 3.2 |
+
+The first line decides, and it asked for 2.5 errors: it has 3.0.
 
 ## A fault in the measure, found and mended (05:20 UTC)
 
