@@ -22,7 +22,9 @@ use std::fs;
 use std::io;
 use std::path::Path;
 
-use memmap2::{Advice, Mmap};
+#[cfg(unix)]
+pub use memmap2::Advice;
+use memmap2::Mmap;
 
 use crate::file::Layout;
 use crate::small::{Small, MOST_MOVES};
@@ -267,6 +269,14 @@ fn as_u16s(bytes: &[u8]) -> Option<&[u16]> {
     }
 }
 
+/// memmap2 has its advice on Unix only. Windows takes none, so there these words do nothing.
+#[cfg(not(unix))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Advice {
+    Normal,
+    Random,
+}
+
 /// Maps `file` read-only, with `advice` for how its pages will be read.
 pub fn map_file(file: &fs::File, advice: Advice) -> io::Result<Mmap> {
     // SAFETY: the mapping is read-only, and the files mapped here (strategy files and leaf
@@ -275,7 +285,10 @@ pub fn map_file(file: &fs::File, advice: Advice) -> io::Result<Mmap> {
     let map = unsafe { Mmap::map(file)? };
     // Advice only changes how pages are read ahead, never what they hold: an error is
     // ignored (not every system takes every advice).
+    #[cfg(unix)]
     let _ = map.advise(advice);
+    #[cfg(not(unix))]
+    let _ = advice;
     Ok(map)
 }
 

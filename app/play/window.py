@@ -11,7 +11,7 @@ from PySide6.QtGui import QDesktopServices, QGuiApplication
 from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QFrame,
                                QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton, QVBoxLayout, QWidget)
 
-from . import bots, look, words
+from . import bots, look, screen, words
 from .bar import ActionBar
 from .game import BIG, SPEEDS, STACK, YOU, Game, engine
 from .hands import HandFile
@@ -22,7 +22,7 @@ from .small import Choice, FitLabel, Tick
 from .table_view import Picture, TableView
 
 NEXT_HAND_MS = {"at once": 1500, "normal": 4000, "slow": 7000}
-NO_ENGINE = "The table needs the engine part of PokerScribe, and it isn't built yet.\nIn the Terminal, in PokerScribe's folder:  ./tools/play/setup_engine.sh"
+NO_ENGINE = f"The table needs the engine part of PokerScribe, and it isn't built yet.\nIn {bots.TERMINAL}, in PokerScribe's folder:  {bots.ENGINE}"
 
 
 class SettingsDialog(QDialog):
@@ -85,7 +85,7 @@ class PlayWindow(QMainWindow):
         self.setWindowTitle("PokerScribe: play against our bots")
         self._build()
         self.resize(1280, 800)
-        self.setMinimumSize(1060, 720)
+        self.setMinimumSize(*screen.LEAST)
         self._next = QTimer(self)
         self._next.setSingleShot(True)
         self._next.timeout.connect(self.next_hand)
@@ -136,8 +136,8 @@ class PlayWindow(QMainWindow):
         side = QWidget()
         side.setFixedWidth(296)
         col = QVBoxLayout(side)
-        col.setContentsMargins(0, 12, 14, 12)
-        col.setSpacing(10)
+        col.setContentsMargins(0, 8, 14, 8)
+        col.setSpacing(8)
         col.addWidget(self.problem)
         col.addWidget(self.score_card)
         col.addWidget(self.advice_card)
@@ -210,7 +210,7 @@ class PlayWindow(QMainWindow):
         if strategy is None:
             if bots.BY_KEY[key].needs_file:
                 key = "learned"
-            self.problem.setText(f"{problem}\n\nTo make a small one, type this in the Terminal, in PokerScribe's folder:\n{bots.MAKE}\n\n"
+            self.problem.setText(f"{problem}\n\nTo make a small one, type this in {bots.TERMINAL}, in PokerScribe's folder:\n{bots.MAKE}\n\n"
                                  "Or choose a file in the settings. The weak players need none.")
         self.problem.setVisible(strategy is None)
         self.advice_card.setVisible(strategy is not None)

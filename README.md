@@ -8,7 +8,7 @@ PokerScribe reads a poker table from your screen and turns it into clean, struct
 
 Built for practice with simulators, reviewing recorded sessions, and platforms that allow AI assistance. Most real-money poker sites prohibit real-time assistance software during play, so check a site's rules before using it there.
 
-**Play against our own bots:** `./run_mac.sh --play` opens a table of our own, offline and with play chips. See [docs/PLAY_TABLE.md](docs/PLAY_TABLE.md).
+**Play against our own bots:** `./run_mac.sh --play` (on Windows `play_windows.cmd`) opens a table of our own, offline and with play chips. See [docs/PLAY_TABLE.md](docs/PLAY_TABLE.md).
 
 ## Quick start: just tell me what to do
 
@@ -274,8 +274,9 @@ GitHub Actions tests every pull request and every push to `main`. The workflows 
 | Rust (`rust.yml`) | `cargo test --release` in `engine/` | every pull request, every push to `main` |
 | Python (`python.yml`) | `python -m pytest`, once on Python 3.12 and once on 3.13 | every pull request, every push to `main` |
 | Rust slow tests (`rust-slow.yml`) | `cargo test --release -- --ignored`, after building the 10- and 50-bucket tables the table tests check (cached) | every night, and on demand: Actions tab, "Rust slow tests", "Run workflow" |
+| Windows play table (`windows-play.yml`) | the script that sets up the play table on a Windows PC, then the table's tests | pull requests that touch the table or the engine under it, and on demand |
 
-All three run on Linux. The Python check installs what the tests need there: a virtual display (Xvfb), the libraries PySide6 loads, Tesseract, PokerKit and the fonts the test tables are drawn with. It also builds the Rust engine the way `setup_mac.sh` does (the Python module `pokerscribe_engine` and the solver program `subgame-solve`). It fails if any test is skipped, or if any test of the suite didn't run. No test needs macOS (Apple's text reader is tested through a stand-in), so nothing runs on the more expensive macOS machines.
+The first three run on Linux. The Python check installs what the tests need there: a virtual display (Xvfb), the libraries PySide6 loads, Tesseract, PokerKit and the fonts the test tables are drawn with. It also builds the Rust engine the way `setup_mac.sh` does (the Python module `pokerscribe_engine` and the solver program `subgame-solve`). It fails if any test is skipped, or if any test of the suite didn't run. No test needs macOS (Apple's text reader is tested through a stand-in), so nothing runs on the more expensive macOS machines.
 
 The checks run the same tests as those commands, spread over several machines and processes (24 Dec 2026). Each check named above is green only if all its parts are, and each part fails unless every test it lists ran.
 

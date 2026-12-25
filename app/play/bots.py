@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import random
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional, Tuple
@@ -24,7 +25,12 @@ WEAK = {
 
 # Chairs around the table besides the person's.
 OTHERS = 5
-MAKE = "./tools/play/make_bot.sh"
+# What a person types in PokerScribe's folder: where, for the engine part, for a small bot, and to start. On Windows one
+# script does all of it, whatever is still missing.
+if sys.platform.startswith("win"):
+    TERMINAL, ENGINE, MAKE, START = "PowerShell", r".\play_windows.cmd", r".\play_windows.cmd -NewBot", r".\play_windows.cmd"
+else:
+    TERMINAL, ENGINE, MAKE, START = "the Terminal", "./tools/play/setup_engine.sh", "./tools/play/make_bot.sh", "./run_mac.sh --play"
 
 
 @dataclass(frozen=True)
