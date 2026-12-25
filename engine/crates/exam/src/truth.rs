@@ -219,15 +219,15 @@ pub struct Row {
 }
 
 /// Every hand's chance to make all the moves of `seat` up to `start`, by `chance`. A move that no hand would make is left out and counted.
-pub(crate) fn reach(
+fn reach(
     start: &State,
     seat: usize,
-    hands: &[[Card; 2]],
+    hands: &Hands,
     chance: &dyn Fn(&PublicState<'_>, Action, &[f64]) -> Vec<f64>,
 ) -> (Vec<f64>, u32) {
     let public = PublicState::new(start);
     let mut state = rebuild(&config(&public), &[], start.board());
-    let (mut out, mut silent) = (vec![1.0; hands.len()], 0);
+    let (mut out, mut silent) = (vec![1.0; hands.list.len()], 0);
     for m in start.history() {
         if m.seat as usize == seat {
             let p = chance(&PublicState::new(&state), m.action, &out);
@@ -243,10 +243,10 @@ pub(crate) fn reach(
 }
 
 /// [`reach`] of a strategy, which says its chances.
-pub(crate) fn said(start: &State, seat: usize, hands: &[[Card; 2]], strategy: &Shared) -> (Vec<f64>, u32) {
+fn said(start: &State, seat: usize, hands: &Hands, strategy: &Shared) -> (Vec<f64>, u32) {
     reach(start, seat, hands, &|before, action, _| {
-        let mut out = vec![0.0; hands.len()];
-        strategy.action_prob_for_range(before, action, hands, &mut out);
+        let mut out = vec![0.0; hands.list.len()];
+        strategy.action_prob_for_range(before, action, &hands.list, &mut out);
         out
     })
 }
@@ -275,17 +275,17 @@ impl Job {
 
     fn river(&self, file: &Shared, start: &State, other: usize, agent: &Agent, deal: u64) -> Option<River> {
         let hands = Hands::on(start.board());
-        let (mine, _) = said(start, HERO, &hands.list, file);
+        let (mine, _) = said(start, HERO, &hands, file);
         // The hands that search is told and those it is scored on come from two sets of draws.
         let asked = |set: u64| Weak::new(agent.clone(), self.draws, mix(mix(self.seed, 0x7472_7574 + set), deal));
         let (told, real) = (asked(0), asked(1));
         let ((theirs_told, a), (theirs, b)) = match &self.five {
             Five::Strong(s) => {
-                let x = said(start, other, &hands.list, s);
+                let x = said(start, other, &hands, s);
                 (x.clone(), x)
             }
             Five::Weak(_) => {
-                let of = |w: &Weak| reach(start, other, &hands.list, &|before, action, now| w.chances(before, action, &hands.list, now));
+                let of = |w: &Weak| reach(start, other, &hands, &|before, action, now| w.chances(before, action, &hands.list, now));
                 (of(&told), of(&real))
             }
         };

@@ -1,76 +1,95 @@
-//! A file against searchers on it, by forks: `exam::forks` for some table numbers, a JSON line each.
+//! What a bot that thinks wins more than its plain file, by its forks (`exam::forks`): a JSON line for every table number.
 //!
 //! ```text
-//! forks --file NAME --arms NAME[,NAME...] --table TABLE --seed S --first F --count N --hands H --times T/R/P --threads T [--whole 1]
+//! forks --plain NAME --arms NAME[,NAME...] --table formula|amateur|learned|strong:NAME|strong:same|lone:NAME|lone:same|fcpa6|wide-t --seed N
+//!       [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200] [--ways dealt,own,all] [--whole-from BB] [--threads 4]
 //! ```
 //!
-//! NAME: a strategy's name (`blueprint:FILE?...`, `search6:FILE?...`), and `passive:NAME` for somebody who gives up in every pot of two,
-//! which only checks the program. The file itself is always the first arm. TABLE: `strong:NAME`, `strong:same`, or a weak kind and
-//! the seed of its players, `learned:1316700`. T/R/P: turn cards at a fork, river cards each, pairs of hands each. With
-//! `--whole 1` every hand is played whole instead, the plain way. Read with `docs/research/runs/search_road/programs/forks_read.py`.
+//! An arm's name may begin with `one-hand:` for a searcher that thinks about its own hand alone (`mfocus=on`), or with `free:` for a
+//! bot that doesn't play as the file before the flop. `player:` seats any agent, also one that can't say its chances. `same` is the file itself. A `council:` keeps its notes for the hands of one table
+//! number. `--players`: whose weak tables (a tuning seed of the exam's). Read with `docs/research/runs/exam/thinker/read.py`.
 
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
 
-use exam::forks::{Job, Passive, Times};
-use exam::truth::{Five, Shared};
+use exam::forks::{Acts, Arm, Five, Hands, Job, Plays, Remembers, Shared, Sums};
 use exam::Kind;
+use lbr6::Lbr6Config;
 use rayon::prelude::*;
 use serde_json::json;
 
 fn main() -> Result<(), String> {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    let o: HashMap<&str, &str> = args.chunks_exact(2).map(|p| (p[0].trim_start_matches("--"), p[1].as_str())).collect();
-    let get = |k: &str| o.get(k).copied().ok_or(format!("--{k} is missing"));
-    let number = |k: &str| -> Result<u64, String> { get(k)?.parse().map_err(|_| format!("--{k}: not a number")) };
-    let open = |name: &str| -> Result<Shared, String> {
-        Ok(match name.strip_prefix("passive:") {
-            Some(name) => Arc::new(Passive(search::agents::strategy(name)?.strategy)),
-            None => search::agents::strategy(name)?.strategy,
+    let words: Vec<String> = std::env::args().skip(1).collect();
+    let args: HashMap<&str, &str> = words.chunks(2).map(|x| (x[0].as_str(), x.get(1).map_or("", |v| v.as_str()))).collect();
+    let need = |key: &str| args.get(key).copied().ok_or(format!("{key} is missing"));
+    let number = |key: &str, usual: f64| args.get(key).map_or(Ok(usual), |x| x.parse::<f64>().map_err(|_| format!("{key}: a number")));
+    let open = |name: &str| -> Result<Shared, String> { Ok(search::agents::strategy(name)?.strategy) };
+    let plain = open(need("--plain")?)?;
+    let names: Vec<&str> = need("--arms")?.split(',').collect();
+    let mut arms = vec![];
+    for name in &names {
+        // At this table a council keeps its notes. Read as a strategy it would know nobody.
+        if let Some(council) = search::agents::council_named(name, 0) {
+            let council = council?;
+            let new = move || Box::new(council::agent::Adviser::new(Arc::clone(&council))) as Box<dyn Remembers>;
+            arms.push(Arm { plays: Plays::Remembers(Arc::new(new)), same_before_flop: false });
+            continue;
+        }
+        if let Some(name) = name.strip_prefix("player:") {
+            let agent = search::agents::agent(name, 0, &nlhe::Rake::NONE)?;
+            let new = move || Box::new(Acts(agent.player())) as Box<dyn Remembers>;
+            arms.push(Arm { plays: Plays::Remembers(Arc::new(new)), same_before_flop: false });
+            continue;
+        }
+        let (free, name) = name.strip_prefix("free:").map_or((false, *name), |x| (true, x));
+        let (one, name) = name.strip_prefix("one-hand:").map_or((false, name), |x| (true, x));
+        let plays = if name == "same" { Arc::clone(&plain) } else { open(name)? };
+        arms.push(Arm { plays: if one { Plays::One(plays) } else { Plays::Every(plays) }, same_before_flop: !free });
+    }
+    let table = need("--table")?;
+    let attacker = match table {
+        "fcpa6" => Some(Lbr6Config::fcpa6()),
+        "wide-t" => Some(Lbr6Config::wide()),
+        _ => None,
+    };
+    let lone = table.starts_with("lone:") || attacker.is_some();
+    let five = match table.strip_prefix("strong:").or(table.strip_prefix("lone:")) {
+        _ if attacker.is_some() => Five::Attacker(Arc::new(attacker.expect("he is"))),
+        Some("same") => Five::Strong(Arc::clone(&plain)),
+        Some(name) => Five::Strong(open(name)?),
+        None => Five::Weak(Kind::named(table).ok_or(format!("no kind is called {table}"))?),
+    };
+    let seed = number("--seed", -1.0)?;
+    if seed < 0.0 {
+        return Err("--seed is missing".into());
+    }
+    let job = Job {
+        plain,
+        arms,
+        five,
+        lone,
+        players: number("--players", 1_316_601.0)? as u64,
+        seed: seed as u64,
+        hands: number("--hands", 300.0)? as u64,
+        pairs: number("--pairs", 200.0)? as usize,
+        ways: (0..3).filter(|&w| args.get("--ways").is_none_or(|x| x.split(',').any(|y| y == ["dealt", "own", "all"][w]))).map(|w| Hands::WAYS[w]).collect(),
+        whole_from: number("--whole-from", 0.0)?,
+    };
+    let (first, count) = (number("--first", 0.0)? as u64, number("--count", 1.0)? as u64);
+    let pool = rayon::ThreadPoolBuilder::new().num_threads(number("--threads", 4.0)? as usize).build().map_err(|e| e.to_string())?;
+    let short = |x: f64| (x * 100.0).round() / 100.0;
+    let arm = |s: &Sums| {
+        json!({
+            "chips": short(s.chips), "ways": s.ways.map(short), "noise": s.noise.map(|x| x.round()), "streets": s.streets.map(short),
+            "decisions": s.decisions, "forks": s.forks, "odd": s.odd, "thinking": short(s.thinking), "pricing": short(s.pricing),
         })
     };
-    let file = open(get("file")?)?;
-    let mut arms = vec![Arc::clone(&file)];
-    for name in get("arms")?.split(',') {
-        arms.push(open(name)?);
-    }
-    let at = get("table")?;
-    let (kind, rest) = at.split_once(':').ok_or("--table strong:NAME or KIND:SEED")?;
-    let (five, players) = match (kind, rest) {
-        ("strong", "same") => (Five::Strong(Arc::clone(&file)), 0),
-        ("strong", name) => (Five::Strong(open(name)?), 0),
-        _ => (Five::Weak(Kind::named(kind).ok_or(format!("no kind is called {kind}"))?), rest.parse().map_err(|_| "KIND:SEED: not a number")?),
-    };
-    let times: Vec<usize> = get("times")?.split('/').filter_map(|x| x.parse().ok()).collect();
-    let [turns, rivers, pairs] = times[..] else { return Err("--times T/R/P".into()) };
-    let times = Times { turns, rivers, pairs };
-    let job = Job { file, arms, five, players, seed: number("seed")?, hands: number("hands")?, draws: 64, times };
-    let (first, count) = (number("first")?, number("count")?);
-    let whole = o.contains_key("whole");
-    let short = |x: f64| (x * 100.0).round() / 100.0;
-    let pool = rayon::ThreadPoolBuilder::new().num_threads(number("threads")? as usize).build().map_err(|e| e.to_string())?;
     pool.install(|| {
         (first..first + count).collect::<Vec<u64>>().into_par_iter().with_max_len(1).try_for_each(|n| {
-            let t0 = Instant::now();
-            if whole {
-                let hands = job.whole(n)?;
-                let sums = |a: usize| {
-                    let d = hands.iter().map(|h| h[a] - h[0]);
-                    d.fold((0.0, 0.0), |(s, q), x| (s + x, q + x * x))
-                };
-                let arms: Vec<_> = (0..job.arms.len()).map(sums).collect();
-                println!("{}", json!({"number": n, "hands": job.hands, "whole": arms, "seconds": t0.elapsed().as_secs_f64()}));
-                return Ok(());
-            }
+            let from = Instant::now();
             let row = job.row(n)?;
-            let fork = |f: &exam::forks::Fork| {
-                json!({"deal": f.deal, "street": f.street.board_len(), "pot": f.pot, "plays": f.plays,
-                    "won": f.won.iter().map(|&x| short(x)).collect::<Vec<_>>(), "spread": f.spread.iter().map(|&x| x.round()).collect::<Vec<_>>()})
-            };
-            let line = json!({"number": n, "hands": row.hands, "alone": row.alone, "seconds": t0.elapsed().as_secs_f64(),
-                "forks": row.forks.iter().map(fork).collect::<Vec<_>>()});
-            println!("{line}");
+            println!("{}", json!({"number": n, "hands": row.hands, "seconds": short(from.elapsed().as_secs_f64()), "arms": row.arms.iter().map(arm).collect::<Vec<_>>(), "each": row.each.iter().map(|x| x.iter().map(|h| h.map(short)).collect::<Vec<_>>()).collect::<Vec<_>>()}));
             Ok(())
         })
     })
