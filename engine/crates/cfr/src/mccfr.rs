@@ -29,7 +29,7 @@ use std::time::Instant;
 use crate::copies::Copies;
 use crate::dense::DenseLayout;
 use crate::game::{child, Game, InfoKey, Node};
-use crate::hands::{Added, EveryHand, HandGame, Locks, Sharing};
+use crate::hands::{Added, EveryHand, HandGame, Locks, Sharing, Tremble};
 use crate::policy::TabularPolicy;
 use crate::rng::Rng;
 use crate::scratch::Scratch;
@@ -860,6 +860,18 @@ impl<G: Game> Mccfr<G> {
         every.locks = Locks::new(sharing.patient);
         every.merge_every = sharing.merge_every;
         self.new_copies();
+    }
+
+    /// Whether the others' hands tremble in an every-hand run from now on; `None`, the default,
+    /// also after a resume, is the run without it, bit for bit. A checkpoint doesn't record it.
+    pub fn set_tremble(&mut self, tremble: Option<Tremble>) {
+        if let Some(t) = tremble {
+            assert!(t.chance > 0.0 && t.chance <= 0.5, "a chance of {}", t.chance);
+            let least = t.corrected.unwrap_or(1.0);
+            assert!((0.0..=1.0).contains(&least), "a least weight of {least}");
+        }
+        let every = self.core.every_hand.as_mut();
+        every.expect("only every-hand runs can tremble").tremble = tremble;
     }
 
     /// Fresh copies for every thread, or none. The old ones hold nothing: training merges them

@@ -178,6 +178,27 @@ pub struct Sharing {
     pub merge_every: u32,
 }
 
+/// A trembling hand: at each decision of the others, with chance `chance` the move is drawn
+/// evenly from all of its moves and not from the strategy. So what we answer to moves that our
+/// own strategies never make is trained too. What is added to the average is the strategy
+/// itself, as always. Nothing trembles unless [`Mccfr::set_tremble`](crate::Mccfr::set_tremble)
+/// asks for it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Tremble {
+    /// Above 0, at most 0.5.
+    pub chance: f64,
+    /// `None`: the others really err, and every value is that of a slightly different game.
+    ///
+    /// `Some(least)`: the game itself, nearly. A drawn move counts `strategy / chance of drawing
+    /// it` times, 0 for one the strategy never makes. That is so in every value *above* it, and
+    /// in the updates *behind* it, where `least` is added to the product of these factors.
+    /// Without `least` a place that no strategy plays to would never learn. With it, it learns
+    /// with a small weight, which regret matching doesn't see, as all of its updates have it.
+    /// Where the strategies do play, the others then tremble with a chance of only
+    /// `chance x least`.
+    pub corrected: Option<f64>,
+}
+
 /// Locks for the groups of a layout, a few thousand of them shared by all groups: two
 /// threads wait for each other when they update the same group (or, rarely, two groups with
 /// the same lock).
@@ -343,6 +364,7 @@ pub(crate) struct EveryHand<G: Game> {
     pub locks: Locks,
     /// [`Sharing::merge_every`].
     pub merge_every: u32,
+    pub tremble: Option<Tremble>,
 }
 
 impl<G: HandGame> EveryHand<G> {
@@ -351,6 +373,7 @@ impl<G: HandGame> EveryHand<G> {
             iteration: iteration::<G>,
             locks: Locks::new(false),
             merge_every: 0,
+            tremble: None,
         }
     }
 }
@@ -418,6 +441,8 @@ fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker) {
             layout,
             locks: together.then_some(&every.locks),
             copies: w.copies.as_deref_mut(),
+            tremble: every.tremble,
+            weight: 1.0,
             player,
             hands,
             some,
@@ -453,6 +478,9 @@ struct Traversal<'a, G: HandGame> {
     locks: Option<&'a Locks>,
     /// This thread's own copies of the busiest decision points, if it keeps any.
     copies: Option<&'a mut Copies>,
+    tremble: Option<Tremble>,
+    /// The product of the factors of the others' moves so far, with [`Tremble::corrected`].
+    weight: f32,
     player: usize,
     hands: usize,
     /// Only some of the player's hands are there: rows hold the buckets they fall into.
@@ -672,18 +700,50 @@ impl<G: HandGame> Traversal<'_, G> {
             if p.seat as usize == self.player {
                 return self.own(id, p, e, likely, out, rows);
             }
-            let action = self.other(p, e.round);
-            match self.game.after(id, action) {
+            let (action, counts) = self.other(p, e.round);
+            let after = self.game.after(id, action);
+            if counts != 1.0 {
+                return self.scaled(after, counts, e, likely, out, rows);
+            }
+            match after {
                 After::Point(next) => id = next,
                 After::End(ending) => return self.end(ending, e, likely, out),
             }
         }
     }
 
+    /// The rest of [`Traversal::visit`] behind a move that counts `counts` times
+    /// ([`Tremble::corrected`]): in what is returned, in what is gathered on the side for the
+    /// round before, and in the weight of the updates behind it.
+    #[inline(never)]
+    fn scaled(
+        &mut self,
+        after: After,
+        counts: f32,
+        e: &mut Entry,
+        likely: &Row,
+        out: &mut Row,
+        rows: &mut [Row],
+    ) {
+        let mut less = [0.0; ROW];
+        for (x, y) in less[..e.buckets].iter_mut().zip(likely) {
+            *x = counts * y;
+        }
+        let before = self.weight;
+        self.weight *= counts;
+        match after {
+            After::Point(next) => self.visit(next, e, &less, out, rows),
+            After::End(ending) => self.end(ending, e, &less, out),
+        }
+        self.weight = before;
+        out[..e.buckets].iter_mut().for_each(|x| *x *= counts);
+    }
+
     /// Another player's decision: adds its strategy to the average and draws its action,
-    /// exactly as today's traversal does.
+    /// exactly as today's traversal does unless hands tremble. Also returns how many times the
+    /// action counts: 1, or [`Tremble::corrected`]'s factor.
     #[inline]
-    fn other(&mut self, p: Point, round: usize) -> usize {
+    fn other(&mut self, p: Point, round: usize) -> (usize, f32) {
         let seat = p.seat as usize;
         let mut bucket = self.others[seat][round] as usize;
         if bucket == u16::MAX as usize {
@@ -713,7 +773,19 @@ impl<G: HandGame> Traversal<'_, G> {
         if let Some(added) = &mut self.added {
             added.strategies += sums as u64;
         }
-        self.rng.sample(probs)
+        let Some(Tremble { chance, corrected }) = self.tremble else {
+            return (self.rng.sample(probs), 1.0);
+        };
+        let action = if self.rng.next_f64() < chance {
+            self.rng.below(actions)
+        } else {
+            self.rng.sample(probs)
+        };
+        if corrected.is_none() {
+            return (action, 1.0);
+        }
+        let drawn = (1.0 - chance) * probs[action] + chance / actions as f64;
+        (action, (probs[action] / drawn) as f32)
     }
 
     /// Where this thread's own copy of `group` is, if it has one.
@@ -776,6 +848,12 @@ impl<G: HandGame> Traversal<'_, G> {
         for v in values.iter_mut() {
             for b in 0..buckets {
                 v[b] -= out[b];
+            }
+        }
+        if let Some(least) = self.tremble.and_then(|t| t.corrected) {
+            let weight = self.weight + least as f32;
+            for v in values.iter_mut() {
+                v[..buckets].iter_mut().for_each(|x| *x *= weight);
             }
         }
         if let Some(added) = &mut self.added {
