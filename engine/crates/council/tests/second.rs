@@ -11,32 +11,15 @@ use council::second::{self, Played};
 use council::strategy::{Frozen, Readable};
 use council::File;
 use lbr::{ActionProbs, PublicState, Strategy};
-use nlhe::{Action, Card, Config, State};
+use nlhe::{Action, Config, State};
 
 #[path = "common/toy.rs"]
 mod toy;
+#[path = "common/loose.rs"]
+mod loose;
+use loose::Loose;
 
 impl File for toy::Toy {}
-
-/// The second file: the toy, but where the toy folds, it calls now and then. Not so often that it plays like the callers here.
-struct Loose;
-
-const CALLS: f64 = 0.3;
-
-impl Strategy for Loose {
-    fn action_probs(&self, public: &PublicState<'_>, hand: [Card; 2], out: &mut ActionProbs) {
-        let mut toys = ActionProbs::new();
-        toy::Toy.chances(public, hand, &mut toys);
-        let folds = toys.prob(Action::Fold);
-        for &(action, chance) in toys.as_slice() {
-            out.push(action, match action {
-                Action::Fold => folds * (1.0 - CALLS),
-                Action::Call => chance + folds * CALLS,
-                _ => chance,
-            });
-        }
-    }
-}
 
 impl File for Loose {}
 

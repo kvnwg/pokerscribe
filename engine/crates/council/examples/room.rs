@@ -38,6 +38,8 @@
 //! `--table files --five 'NAME;NAME;...'` seats strategy files, the same five in every session (fewer names go round). A name is `FILE?tables=DIR&map=1`,
 //! or `council:FILE?...` for a live council. Those remember, so no change can be priced beside them: `--price 0` leaves all prices out.
 //!
+//! At the end it prints how long a decision took, by arm and by street, as `lab` does.
+//!
 //! `--out` gets a row for each session and arm, `--moves` one for each move that isn't the file's. `--diary` gets the same moves of every arm that has the
 //! word `diary=X`, with what the council believed when it chose, what it says asked anew on X times the deals, and what the price is made of.
 //! `docs/research/runs/council/room/room.py` reads both.
@@ -72,13 +74,18 @@ use nlhe::Rng;
 mod own;
 #[path = "../tests/common/toy.rs"]
 mod toy;
+#[path = "../tests/common/loose.rs"]
+mod loose;
 
 impl File for toy::Toy {}
+impl File for loose::Loose {}
 
-/// A strategy file, or `toy`: the small one by formula that the tests use.
+/// A strategy file, or one of the two small ones by formula that the tests use: `toy`, and `loose`, a second file beside it.
 fn open(name: &str) -> Arc<dyn File> {
-    if name == "toy" {
-        return Arc::new(toy::Toy);
+    match name {
+        "toy" => return Arc::new(toy::Toy),
+        "loose" => return Arc::new(loose::Loose),
+        _ => {}
     }
     Named::parse(name).and_then(|named| named.open_file()).unwrap_or_else(|e| panic!("{name}: {e}"))
 }
@@ -449,6 +456,22 @@ fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed
 struct Clocked {
     nanos: AtomicU64,
     moves: AtomicU64,
+    /// Every decision: the cards on the board, and its milliseconds without the notes written after a hand.
+    each: Mutex<Vec<(usize, f32)>>,
+}
+
+/// Decisions slower than this are counted, in milliseconds.
+const GUARD: f32 = 250.0;
+
+impl Clocked {
+    /// Of all decisions, or of those with so many cards on the board: the middle one, the slowest of the quickest 95% and 99%, and the slowest of all; how many
+    /// took longer than [`GUARD`]; and how many there were.
+    fn times(&self, board: Option<usize>) -> ([f32; 4], usize, usize) {
+        let mut each: Vec<f32> = self.each.lock().expect("no thread has died").iter().filter(|x| board.is_none_or(|b| b == x.0)).map(|x| x.1).collect();
+        each.sort_by(f32::total_cmp);
+        let at = |share: f64| each.get(((share * each.len() as f64).ceil() as usize).max(1) - 1).copied().unwrap_or(f32::NAN);
+        ([0.5, 0.95, 0.99, 1.0].map(at), each.iter().filter(|&&x| x > GUARD).count(), each.len())
+    }
 }
 
 struct Timed(Box<dyn Player>, Arc<Clocked>);
@@ -471,7 +494,10 @@ impl Player for Timed {
     }
     fn act(&mut self, view: &View<'_>) -> Action {
         self.1.moves.fetch_add(1, Ordering::Relaxed);
-        self.timed(|p| p.act(view))
+        let from = Instant::now();
+        let action = self.timed(|p| p.act(view));
+        self.1.each.lock().expect("no thread has died").push((view.board().len(), from.elapsed().as_secs_f32() * 1e3));
+        action
     }
     fn end_hand(&mut self, view: &View<'_>) {
         self.timed(|p| p.end_hand(view))
@@ -783,5 +809,20 @@ fn main() {
             "{name:75} played {:+7.2} ± {:5.2}  priced {:+7.2} ± {:5.2}  changed {:5.2}%  {ms:7.3} ms a move{modes}",
             played.0, played.1, priced.0, priced.1, 100.0 * sum(&|c| c.changed) / sum(&|c| c.moves)
         );
+    }
+    // The two blocks that `lab` prints, without a time limit: `docs/research/runs/council/next_version/council_2/read.py` reads both.
+    println!("one decision, in milliseconds: the middle one, 95%, 99%, the slowest; how many above {GUARD}; how often the time was up; the notes");
+    for (name, clock) in all.iter().zip(&clocks) {
+        let ([middle, most, nearly_all, slowest], slow, moves) = clock.times(None);
+        let thought: f64 = clock.each.lock().expect("no thread has died").iter().map(|x| x.1 as f64).sum();
+        let notes = (clock.nanos.load(Ordering::Relaxed) as f64 / 1e6 - thought) / moves as f64;
+        println!("{name:75} {middle:8.3} {most:8.2} {nearly_all:8.2} {slowest:8.2}  {slow} and 0 of {moves}  {notes:.3}");
+    }
+    println!("the same by street, and how many decisions");
+    for (name, clock) in all.iter().zip(&clocks) {
+        for (street, board) in [("preflop", 0), ("flop", 3), ("turn", 4), ("river", 5)] {
+            let ([middle, most, nearly_all, slowest], _, moves) = clock.times(Some(board));
+            println!("{name:75} {street:7} {middle:8.3} {most:8.2} {nearly_all:8.2} {slowest:8.2}  {moves}");
+        }
     }
 }

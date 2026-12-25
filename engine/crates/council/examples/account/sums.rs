@@ -12,8 +12,8 @@ const PUSH: [[f64; 4]; 7] = [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.71, 
 const Z95: f64 = 1.96;
 /// The account is followed up to so many blinds.
 const MOST: f64 = 40.0;
-/// Prices are looked for in these steps, up to these. P is given in cents, c in half cents.
-const DEAREST: (u32, u32) = (50, 30);
+/// Prices are looked for in whole cents, P and c, up to these.
+const DEAREST: (u32, u32) = (50, 15);
 
 /// What a strike wins a hand, and what it books its player on top, each with its error.
 #[derive(Clone, Copy, Debug, Default)]
@@ -189,34 +189,49 @@ impl Account {
         Bound { middle, fixed: fixed.1, bound }
     }
 
-    /// Is the bound at this pair not above the bar, whichever of the attackers of the second file comes?
-    pub fn holds(&self, whole: f64, small: Option<f64>, open: Strike, seconds: &[Strike], bar: f64) -> bool {
+    /// Is the bound at this pair not above the bar, whichever attackers come? One may strike at the open councils and another at the second file.
+    pub fn holds(&self, whole: f64, small: Option<f64>, opens: &[Strike], seconds: &[Strike], bar: f64) -> bool {
         let prices = (5.0 * whole, small.map_or(f64::INFINITY, |c| 5.0 * c));
+        let pairs: Vec<(Strike, Strike)> = opens.iter().flat_map(|&o| seconds.iter().map(move |&s| (o, s))).collect();
         // The cheap sums first: most pairs fail there.
-        seconds.iter().all(|&s| self.plans(prices, open, s).0 <= bar)
-            && seconds.par_iter().all(|&s| self.free(prices, open, s, [0.0; 4]) <= bar)
-            && seconds.par_iter().all(|&s| self.bound(whole, small, open, s).bound <= bar)
+        pairs.par_iter().all(|&(o, s)| self.plans(prices, o, s).0 <= bar)
+            && pairs.par_iter().all(|&(o, s)| self.free(prices, o, s, [0.0; 4]) <= bar)
+            && pairs.par_iter().all(|&(o, s)| self.bound(whole, small, o, s).bound <= bar)
     }
 
-    /// The lowest P, in cents from `from` on, at which some c holds, and there the lowest c. Without attackers of a second file only P is looked for.
-    pub fn lowest(&self, from: u32, open: Strike, seconds: &[Strike], bar: f64) -> Option<(f64, Option<f64>)> {
-        let none = [Strike::default()];
-        for cent in from..=DEAREST.0 {
-            let whole = f64::from(cent) / 100.0;
-            if seconds.is_empty() {
-                if self.holds(whole, None, open, &none, bar) {
-                    return Some((whole, None));
-                }
-                continue;
-            }
-            let c = |half: u32| Some(f64::from(half) / 200.0);
-            let most = DEAREST.1.min(2 * cent - 1);
-            if self.holds(whole, c(most), open, seconds, bar) {
-                return (1..=most).find(|&half| self.holds(whole, c(half), open, seconds, bar)).map(|half| (whole, c(half)));
-            }
+    /// The lowest pair, as the lab picks it (`docs/research/runs/council/two_files/PLAN.md`): first the lowest P in whole cents, from `from` on, for which any c up to P holds,
+    /// then the lowest c in whole cents. Without attackers of a second file only P is looked for. The bound falls with either price, so both are found by halving.
+    pub fn lowest(&self, from: u32, opens: &[Strike], seconds: &[Strike], bar: f64) -> Option<(f64, Option<f64>)> {
+        let price = |cents: u32| f64::from(cents) / 100.0;
+        if seconds.is_empty() {
+            let none = [Strike::default()];
+            return first(from, DEAREST.0, |cents| self.holds(price(cents), None, opens, &none, bar)).map(|cents| (price(cents), None));
         }
-        None
+        let whole = first(from, DEAREST.0, |cents| self.holds(price(cents), Some(price(cents.min(DEAREST.1))), opens, seconds, bar))?;
+        let small = first(1, whole.min(DEAREST.1), |cents| self.holds(price(whole), Some(price(cents)), opens, seconds, bar))?;
+        Some((price(whole), Some(price(small))))
     }
+}
+
+/// Those that no other one beats in all four figures. Whoever is beaten there can't set a bound.
+pub fn worst(all: &[Strike]) -> Vec<Strike> {
+    let beats = |a: &Strike, b: &Strike| a.wins >= b.wins && a.error >= b.error && a.books >= b.books && a.doubt >= b.doubt;
+    let equal = |a: &Strike, b: &Strike| beats(a, b) && beats(b, a);
+    all.iter().enumerate().filter(|(k, x)| !all.iter().enumerate().any(|(j, y)| j != *k && beats(y, x) && (!equal(y, x) || j < *k))).map(|x| *x.1).collect()
+}
+
+/// The first number of a row that holds, if all after it hold too.
+fn first(low: u32, high: u32, holds: impl Fn(u32) -> bool) -> Option<u32> {
+    let (mut low, mut end) = (low, high + 1);
+    while low < end {
+        let at = (low + end) / 2;
+        if holds(at) {
+            end = at;
+        } else {
+            low = at + 1;
+        }
+    }
+    (low <= high).then_some(low)
 }
 
 /// How likely a hand is booked how many steps, drawn up or down so that the mean stays: the lowest number of steps, and the chances from there.

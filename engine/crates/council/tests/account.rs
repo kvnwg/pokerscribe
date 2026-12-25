@@ -6,7 +6,7 @@
 #[allow(dead_code)]
 #[path = "../examples/account/sums.rs"]
 mod sums;
-use sums::{Account, Strike};
+use sums::{worst, Account, Strike};
 
 fn payers() -> Vec<Vec<Vec<(f64, f64)>>> {
     let read = |name: &str| {
@@ -73,19 +73,33 @@ fn full_freedom_is_the_exact_sum() {
 #[test]
 fn the_lowest_pair_holds_and_the_next_lower_ones_dont() {
     let account = Account::new(payers(), 7.5, 0.025);
-    let open = strike(0.3, 0.05, 0.0, 0.0);
+    let opens = [strike(0.3, 0.05, 0.0, 0.0)];
     let seconds = [strike(0.137, 0.02, 0.0, 0.0), strike(0.1, 0.02, 0.0, 0.0)];
     let bar = 25.0;
-    let (p, c) = account.lowest(6, open, &seconds, bar).expect("a pair");
+    let (p, c) = account.lowest(1, &opens, &seconds, bar).expect("a pair");
     let c = c.expect("a price of the second file");
-    assert!(account.holds(p, Some(c), open, &seconds, bar) && !account.holds(p, Some(c - 0.005), open, &seconds, bar), "P {p} c {c}");
-    assert!(p > 0.06 && !account.holds(p - 0.01, Some(p - 0.015), open, &seconds, bar), "P {p}");
-    // The worst attacker sets the pair, and a bar that nobody can reach gives none.
-    assert_eq!(account.lowest(6, open, &seconds[..1], bar), Some((p, Some(c))));
-    assert_eq!(account.lowest(48, open, &seconds, -100.0), None);
+    // First the lowest P for which any c up to P holds (P itself is the dearest of them), then the lowest c.
+    assert!(p > 0.06 && c < p && !account.holds(p - 0.01, Some(p - 0.01), &opens, &seconds, bar), "P {p} c {c}");
+    assert!(account.holds(p, Some(c), &opens, &seconds, bar) && !account.holds(p, Some(c - 0.01), &opens, &seconds, bar), "P {p} c {c}");
+    // By hand, one cent after the other, it is the same pair.
+    let cents = |n: u32| f64::from(n) / 100.0;
+    let slow = (1..=50).find(|&x| account.holds(cents(x), Some(cents(x.min(15))), &opens, &seconds, bar)).map(cents);
+    assert_eq!(slow, Some(p));
+    // The worst attacker sets the pair, in both places, and a bar that nobody can reach gives none.
+    assert_eq!(account.lowest(1, &opens, &seconds[..1], bar), Some((p, Some(c))));
+    assert_eq!(account.lowest(1, &[opens[0], strike(0.2, 0.05, 0.0, 0.0)], &seconds, bar), Some((p, Some(c))));
+    assert!(account.lowest(1, &[opens[0], strike(0.4, 0.05, 0.0, 0.0)], &seconds, bar).expect("a pair").0 > p);
+    assert_eq!(account.lowest(48, &opens, &seconds, -100.0), None);
     // Without a second file only P is looked for.
-    let alone = account.lowest(6, open, &[], bar).expect("a price");
-    assert!(alone.1.is_none() && alone.0 <= p && account.holds(alone.0, None, open, &[strike(0.0, 0.0, 0.0, 0.0)], bar));
+    let alone = account.lowest(1, &opens, &[], bar).expect("a price");
+    assert!(alone.1.is_none() && alone.0 <= p && account.holds(alone.0, None, &opens, &[strike(0.0, 0.0, 0.0, 0.0)], bar));
+}
+
+#[test]
+fn whoever_is_beaten_in_everything_is_left_out() {
+    let (best, less, other) = (strike(0.3, 0.05, 0.02, 0.01), strike(0.3, 0.04, 0.02, 0.01), strike(0.1, 0.02, 0.05, 0.01));
+    let left = worst(&[less, best, other, best]);
+    assert_eq!(left.iter().map(|x| (x.wins, x.error, x.books)).collect::<Vec<_>>(), [(0.3, 0.05, 0.02), (0.1, 0.02, 0.05)]);
 }
 
 #[test]
