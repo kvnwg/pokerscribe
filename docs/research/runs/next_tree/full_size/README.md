@@ -1,6 +1,12 @@
 # The next tree at full size: the kit
 
-**Status: ready to be read, not to be launched.** The lab hasn't chosen a form yet (`claude/next-tree-1`, its reading is expected about 17:50 UTC on 25 December; a first look at one pair of four had `wide` not ahead, -0.16 ± 0.22 among strong files). `form.json` is empty until then, and no step of `LAUNCH.md` runs without it. **The dry run has passed with both forms** (`dry_run/`), and a fresh reader's findings are fixed (`REVIEW.md`). $0 spent.
+**READY FOR THE PR (25 December 2026, 17:45 UTC): `8f778edb3`,** and the commit with this line, which changes only this page. The form is still empty, so nothing can be launched by a merge.
+
+- **Both serious repairs are in:** the job asks when the cap stops it, and the small results leave first (`REVIEW.md`).
+- **Checked with them:** the kit's and tools/cloud's tests, 319 engine tests (trainer, file and solver, the long ones too), and the small whole run with the disk kept and the cut at the cap (`dry_run/`).
+- **Not ready, and not needed for `wide`:** the lab's program that plays two files. Its branch meets this one in two files, `docs/research/seeds.json` and `engine/crates/blueprint/src/table_play.rs`.
+
+**It waits for the lab.** The reading of all four pairs is due about 18:10 UTC. In a first look at one pair `wide` wasn't ahead: -0.16 ± 0.22 among strong files, -0.21 ± 0.29 at weak tables. No step of `LAUNCH.md` runs before `form.json` is filled. $0 spent.
 
 **Like you're five.** Our best bot, `big-tree`, knows only a few bet sizes. When somebody bets a size it doesn't know, it pretends it was one that it knows, and that costs it money. This training gives it more sizes to know. Everything else is the same as in `big-tree`'s own training. Then both play, but that only shows that nothing is broken. An exam says which one is better.
 
