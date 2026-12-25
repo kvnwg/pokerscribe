@@ -5,7 +5,8 @@
 **Before step 0:**
 
 - **The first run (`hands-file-2`) has ended by itself**, with its last checkpoint and its last file in the bucket. If it stopped early, there is nothing to go on from.
-- **The next exam has STARTED** (`../../../exam/next/LAUNCH.md`). This kit changes the engine (crates `cfr` and `blueprint`), and the exam refuses a checkout with another engine. Only then does this branch go to main.
+- **The next exam has ended and been read** (`../../../exam/next/LAUNCH.md`). This kit changes the engine (crates `cfr` and `blueprint`), and the exam refuses a checkout with another engine. If it had to be launched again after this branch is on main, it would need the older commit.
+- **Nobody has cleaned the first run's folder**: its last checkpoint, `log.jsonl`, its last strategy file, and R4 in its own run's folder.
 - The owner has said yes to the cap and to the trade-offs in `../LONGER.md`. A fresh session has reviewed the plan if it comes to more than $10 with the exam after it (safeguard 4).
 - Nothing else over 8 vCPUs runs in the project: this run takes 64 of its 72 and its whole 500 GB of disk. So **not at the same time as an exam**.
 - On the Mac: the card tables in `~/abstraction/k200`, fast64's settings in `~/.config/pokerscribe/cloud-fast64.env`, and 1 GB of free disk.
@@ -34,13 +35,13 @@ cd ~/pokerscribe && python3 docs/research/runs/trainer_hands/full_size/longer/pr
 ```
 
 **3. The bucket.** Copies the first run's last checkpoint (99 GB) and its log into this run's folder, inside the bucket: nothing comes to the Mac. It reads the checkpoint's first bytes before it copies, so a wrong one is found here and not on the
-machine. It must print `the bucket is ready` and about 99.1 GB. It can be run again. The copy costs about $2 a month until it is deleted, and this run deletes it by itself with its first own checkpoint.
+machine. It must print `the bucket is ready` and about 99.1 GB. It also looks for the two strategy files that the machine will fetch. It can be run again until the launch, and refuses once this run has files of its own. The copy costs about $2 a month until it is deleted, and this run deletes it by itself with its first own checkpoint.
 
 ```bash
 cd ~/pokerscribe && python3 docs/research/runs/trainer_hands/full_size/longer/prepare.py bucket
 ```
 
-**4. The checks.** `leftovers` finds nothing running. `check` passes. The dry run shows `c4a-highcpu-64`, Spot, a 500 GB disk and $9.95. If today's Spot price is above `SPOT_PRICE_PER_HOUR`, put today's in the settings file.
+**4. The checks.** `leftovers` finds nothing running. `check` passes. The dry run shows `c4a-highcpu-64`, Spot, a 500 GB disk and $9.95. If today's Spot price is above `SPOT_PRICE_PER_HOUR`, put today's in the settings file. **Above $1.52 an hour for the machine there is no launch: ask first.** The run then doesn't fit under its cap.
 
 ```bash
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-hands-file-3.env leftovers
@@ -69,9 +70,11 @@ cd ~/pokerscribe && mkdir -p ~/hands-file-3 && caffeinate -i python3 -m tools.cl
 | What can go wrong | Then |
 | --- | --- |
 | It ends "stopped early" with a speed | Under 110,000 rounds a second at the start (about $1.74) or in a stretch (about $3.76 after the first file, $6.21 after the second) |
-| It ends "stopped early" with a gain | The first file was clearly behind the one it went on from, or the second brought less than 0.15 bb/100. The files stay, and whether one of them sits the exam is the owner's word |
-| Google takes the machine away | The disk stays. `recover` starts the same machine again and it goes on from its last checkpoint: 6 to 40 minutes lost |
-| The cap is near | The machine stops 30 minutes before it. The files so far and the last checkpoint are in the bucket, but **the disk stays and goes on billing**: step 7's `leftovers`, then `cleanup`, the same day |
+| It ends "stopped early" with a gain | The first file was clearly behind the one it went on from, or the second brought less than 0.05 bb/100. The files stay, and whether one of them sits the exam is the owner's word |
+| Google takes the machine away | The disk stays. `recover` starts the same machine again and it goes on from its last checkpoint: 6 to 40 minutes lost. The last stretch gets shorter by what no longer fits under the cap |
+| It ends "stopped early" with minutes left | Spot stops took so much time that the next file didn't fit under the cap. The files so far stay |
+| It ends "failed" | The machine and its disk delete themselves, the files and the last checkpoint stay in the bucket. Read the logs before anything is launched again |
+| The cap is near | The training stops 30 minutes before it, and the files so far and the last checkpoint go to the bucket. Then the machine deletes itself with its disk. If Google's own time limit comes first, **the disk stays and goes on billing**: step 7's `leftovers`, then `cleanup`, the same day |
 
 **7. The result: only small files.** Never leave out `--only`: without it three strategy files of 16.5 GB come too.
 
@@ -93,4 +96,4 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 **8. The exam** is a job of its own, with its own yes and its own cap. The exam that is ready (`../../../exam/next/`) is for the first run's file. A later one for this run's file needs seeds of its own, and today's best is then whatever that first exam
 says.
 
-The strategy files and the last checkpoints of both runs stay in the bucket until the exam is read. The manager writes the result and the actual cost into `docs/research/experiments.md` and `MANAGER.md`, "Spend".
+The strategy files and the last checkpoints of both runs stay in the bucket until that exam is read. The manager writes the result and the actual cost into `docs/research/experiments.md` and `MANAGER.md`, "Spend".

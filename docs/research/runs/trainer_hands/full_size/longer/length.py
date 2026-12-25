@@ -37,7 +37,7 @@ FULL = bt.MORE / lab(0.75, 3.0)         # R+ to R4 at full size, against what th
 print(f"The first run: {N / 1e9:.2f} billion rounds, {V:,.0f} a second. By training alone, among strong files:")
 print(f"(The lab's table says {lab(0.75, 3.0):+.2f} for the step from R+ to R4, and at full size it was {bt.MORE:+.2f}: {FULL:.2f} of it.)")
 print("| Hours more | Rounds in all | Doublings | R4's training a situation, times | Over the first run's file, by the bigger tree's curve | by the lab's table | the lab's, at full size |")
-for h in (80 / 60, 2, 160 / 60, 3, 4, 5, 6):
+for h in (1, 80 / 60, 2, 160 / 60, 3, 4, 5, 6):
     n = N + h * 3600 * V
     a, b = (bt.past(n * x) - bt.past(N * x) for x in (LOW, HIGH))
     c, d = (lab(3 * N * x, 3 * n * x) for x in (LOW, HIGH))
@@ -48,11 +48,13 @@ print(f"The outside bot's file has {B:.1f} times R4's training a situation: {bt.
       f"{bt.past(end * LOW) - bt.past(B):+.2f} to {bt.past(end * HIGH) - bt.past(B):+.2f}")
 
 # --- the numbers' room ---
+TOP, DISCOUNTS = (2 ** 31 - 1) / 100, 0.28 * N
 print("\nThe largest regret, 1.5 times as high for each doubling (../../../fast_trainer/full_size/ceiling/), as a share of the most it can be:")
 for first in (0.21, 0.32, 0.42):
     grow = 1.5 ** math.log2(end / N)
+    line = (end - DISCOUNTS / 2) / (N - DISCOUNTS / 2)      # as much a round as ever; the rounds up to the discounts' end count half
     print(f"  {first:.0%} at the end of the first run: {first * grow:.0%} at the end of this one in the old unit, {first * grow / 4:.0%} in the new one; "
-          f"in a straight line {first * end / N / 4:.0%}")
+          f"in a straight line {first * line / 4:.0%}. The floor, 3.1 million, is at {3.1e6 / (first * TOP):.2f} and then {3.1e6 / (first * grow * TOP):.2f} of the largest")
 
 
 # --- time and price ---
