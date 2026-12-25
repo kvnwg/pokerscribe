@@ -26,9 +26,11 @@ blueprint = { path = "../blueprint" }
 cfr = { path = "../cfr" }
 eval = { path = "../eval" }
 exam = { path = "../exam" }
+folk = { path = "../folk" }
 format = { path = "../format" }
 lbr = { path = "../lbr" }
 nlhe = { path = "../nlhe", features = ["eval"] }
+play = { path = "../play" }
 policynet = { path = "../policynet" }
 search = { path = "../search" }
 serde_json = "1"

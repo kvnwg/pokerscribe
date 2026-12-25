@@ -52,7 +52,13 @@ fn over(blind: &str) -> Arc<Over<dyn Strategy + Send + Sync>> {
 }
 
 fn rivers(over: Arc<Over<dyn Strategy + Send + Sync>>, five: Five, numbers: u64, draws: u64) -> Vec<River> {
-    let job = Job { over, five, seed: 1_316_660, hands: 20, draws, rare: 0.002 };
+    beside(over, &[], five, numbers, draws)
+}
+
+/// The same with other searchers on the same rivers, by their options.
+fn beside(over: Arc<Over<dyn Strategy + Send + Sync>>, others: &[&str], five: Five, numbers: u64, draws: u64) -> Vec<River> {
+    let others = others.iter().map(|o| over.other(&Named::parse(&format!("streets=river&iters=100/200&{o}@")).unwrap()).unwrap()).collect();
+    let job = Job { over, others, five, seed: 1_316_660, hands: 20, draws, rare: 0.002 };
     (0..numbers).flat_map(|n| job.row(n).unwrap().rivers).collect()
 }
 
@@ -205,4 +211,26 @@ fn the_size_of_a_weak_players_bet_says_nothing_about_its_hand() {
         }
     }
     assert!(told > 30, "{told}");
+}
+
+#[test]
+fn other_searchers_are_played_on_the_same_rivers() {
+    let opposite = || Five::Strong(Arc::new(Cards { turned: true }) as Shared);
+    let r = beside(over("&blind=0.2"), &["blind=0.2", "safe=0.6", "blind=0.2&odd=raise"], opposite(), 6, 1);
+    assert!(r.len() >= 5);
+    let mean = |f: &dyn Fn(&River) -> f64| r.iter().map(f).sum::<f64>() / r.len() as f64;
+    let [file, guess, truth, again, safe, odd] = std::array::from_fn(|w| mean(&|r| r.worked.values[w]));
+    let pot = mean(&|r| r.pot as f64);
+    for r in &r {
+        // The same searcher again is the same, and so is one that reads odd sizes otherwise, where all sizes are known.
+        assert_eq!((r.worked.values[3], r.worked.values[5]), (r.worked.values[1], r.worked.values[1]));
+        assert_eq!(r.worked.parts.len(), PAIRS.len() + 3);
+        assert!((r.worked.parts[4].iter().sum::<f64>() - (r.worked.values[4] - r.worked.values[1])).abs() < 1e-6);
+    }
+    // Where the guess is as wrong as can be, the safeguard wins back a good part of what it costs.
+    assert!(safe > guess + 0.01 * pot && truth > guess, "{file} {guess} {truth} {again} {safe} {odd}, pot {pot}");
+    let alone = rivers(over("&blind=0.2"), opposite(), 6, 1);
+    for (a, b) in alone.iter().zip(&r) {
+        assert_eq!((a.deal, a.worked.values[0]), (b.deal, b.worked.values[0]));
+    }
 }

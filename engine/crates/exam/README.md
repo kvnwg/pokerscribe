@@ -72,14 +72,13 @@ bar they pass (z 3.62, 3.19, 2.80, 2.48, 2.06). The stop decides. The reading th
 for the record. Everything uses all-in equity. The session of 300 hands is the unit at the tables,
 the deal is the unit for the attackers.
 
-**Time and cost.** One plain file on a `c4a-highcpu-64` Spot machine, with both seatings, the old tables and both
-full-size strangers: about 90 minutes and $2.25. The first real exam took 77 minutes and $1.94 for two new files, 37 of them
-at the outside bot's tables. BR6 trains three times as long since then, about 7 minutes more for each file it reads. A file
-in a larger tree takes more (`docs/research/runs/exam/next/PLAN.md`). A searcher pays more for the other seating: five of it think at a table instead of one.
+**Time and cost.** On a `c4a-highcpu-64` Spot machine the first real exam took 77 minutes and $1.94 for two new files, 37 of them
+at the outside bot's tables, and the second 117 minutes and $2.95 for three versions, two of which think. Since then the outside bot is played by our own
+reader, so one plain file in today's tree takes about 55 minutes and $1.40 (estimated). A file in a larger tree takes more, and a council on top of it about
+half an hour more (`docs/research/runs/exam/next/PLAN.md`). A searcher pays more for the other seating: five of it think at a table instead of one.
 
-**The seven old tables** (`mixed`, `stations`, `nits`, `tags`, `lags`, `fish247`, `maniacs`) are played and shown on the
-page. They decide nothing. They stay for the first two exams of a new version; then `OLD_TABLES` in `make_config.py`
-becomes False. The held-out tables are refused by name.
+**The seven old tables** (`mixed`, `stations`, `nits`, `tags`, `lags`, `fish247`, `maniacs`) were played and shown on the
+page in the first two exams of a new version. They decided nothing, and since then `OLD_TABLES` in `make_config.py` is False. The held-out tables are refused by name.
 
 **B0 beside it.** B0 still beats our files at some bot tables, so nobody may say that a version beats weak players
 without B0's score beside it. B0 takes the version's seat at the three kinds of weak tables: the same seeds, players
@@ -123,7 +122,7 @@ known bad version that the config lists under `faulty`.
   every version's config (`docs/research/runs/exam/strangers/outside_bot/`). Ours joins by itself once its training has
   passed and `docs/research/runs/exam/strangers/second/file.json` names its file.
 - Both seatings: **built** (`turned` in the code). Every config but the trial's has it.
-- The seven old tables: **built** (`old`), reported for the first two exams of a new version.
+- The seven old tables: **built** (`old`), reported in the first two exams of a new version, and gone since (`OLD_TABLES` in `tools/exam/make_config.py`).
 - B0's score at the three weak kinds: **built** (`tools/exam/b0.py`), to be run beside every exam.
 - For the council, the version with memory: the attackers of the exam meet it with empty notes, so they meet the file underneath. The owner decides
   before its exam whether this is enough to adopt it. Its kit is ready but on hold (`docs/research/runs/exam/council/PLAN.md`), and
@@ -369,6 +368,8 @@ same maker, and for a table of the loosest amateurs (no table of the exam). It i
 | 1,316,640 | The outside bot at the exam's table: speed, and the spread of a session (`exam/strangers/outside_bot/`) |
 | 1,316,640, 1,316,641, 1,316,643 | A small whole run with the real outside bot: test 1, test 2, the known reading |
 | 1,316,650 to 1,316,653 | The whole run on a free container: the known reading, test 1, test 2, the attackers |
+| 1,316,654 to 1,316,656 | The next exam's small whole run, with and without the council's version (`exam/next/dry_run.py`): test 1, test 2, the attackers and `off6` |
+| 1,316,657 | Its known reading, and two builds of the engine at the council's tables (`exam/next/same_council.py`) |
 | 1,316,660 to 1,316,662 | The bigger tree's free check: `formula`, `amateur`, `learned` (`docs/research/runs/big_tree/free_check/`) |
 | 1,316,663 to 1,316,665 | The same check with #302's files at 256 million iterations (`AT_256M.md` there) |
 | 1,316,669, 1,316,678, 1,316,683, 1,316,685 | Search on the river, lab tests in `docs/research/runs/search_next/`: 678 the match, 669 the same among five of the outside bot, 683 with the council in one bot, 685 the truth test. Pilots on 1,316,660 |
@@ -378,7 +379,9 @@ same maker, and for a table of the loosest amateurs (no table of the exam). It i
 | 1,316,684 | The safer council on the outside bot's file among five of our lab file (`docs/research/runs/outside_bot/council_on_b/STRONG.md`) |
 | 1,316,686 to 1,316,691 | The bigger tree with 128 hands a deal, six pairs of trainings: the three weak kinds, one seed a machine (`docs/research/runs/trainer_hands/pairs/`) |
 | 1,316,605, 1,316,608 again, 1,316,693, 1,316,694 | Reading weak players better (`docs/research/runs/council/reading/`): trials, the known ones, bits of the candidates, their chips |
+| 1,316,692 to 1,316,695 | A better guess of the others' hands for river search (`docs/research/runs/search_next/river/better/PLAN.md`): 692 choosing settings, 695 pilots; 693 and 694, for the test itself, were never used |
 | 1,316,699 | Trying `free_check` on a tiny file |
+| 1,316,654, 1,316,655 | The play table's small bot at the weak tables: three lengths of training, and the council on top (`docs/PLAY_TABLE.md`). The weak players at that table come from the whole tuning range |
 
 ## How they compare with real people
 

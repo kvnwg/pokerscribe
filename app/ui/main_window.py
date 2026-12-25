@@ -8,11 +8,12 @@ import json
 import logging
 import sys
 import time
+from pathlib import Path
 from typing import List, Optional
 
 import cv2
 import numpy as np
-from PySide6.QtCore import QRect, Qt, QTimer, QUrl
+from PySide6.QtCore import QProcess, QRect, Qt, QTimer, QUrl
 from PySide6.QtGui import QAction, QDesktopServices, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
@@ -206,6 +207,10 @@ class MainWindow(QMainWindow):
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         tb.addWidget(spacer)
+        play_btn = QPushButton("Play our bots")
+        play_btn.setToolTip("Open a table of our own and play against our bots: offline, with play chips")
+        play_btn.clicked.connect(self.open_play_table)
+        tb.addWidget(play_btn)
         settings_btn = QPushButton("Settings")
         settings_btn.clicked.connect(self.open_settings)
         tb.addWidget(settings_btn)
@@ -266,6 +271,7 @@ class MainWindow(QMainWindow):
         self.simple.onTopToggled.connect(self.set_on_top)
         self.simple.cardsConfirmed.connect(self.confirm_cards)
         self.simple.cardPickRequested.connect(self.pick_card)
+        self.simple.playRequested.connect(self.open_play_table)
         self.pages = QStackedWidget()
         self.pages.addWidget(self.simple)
         self.pages.addWidget(main)
@@ -1184,6 +1190,18 @@ class MainWindow(QMainWindow):
 
         self.tabs.setCurrentWidget(self.ai_panel)
         run_task(provider.analyze, text, on_done=done, on_error=failed)
+
+    # ---------------------------------------------------- our own table
+    def open_play_table(self) -> None:
+        """The table against our bots, as a program of its own: its bots remember how somebody plays, and that never
+        runs beside a screen reader (app/play/__init__.py)."""
+        if self.simple.watch_btn.isChecked():
+            self.set_status("Stop watching the screen first: the table against our bots never runs beside it.", "warn")
+            return
+        started = QProcess.startDetached(sys.executable, ["-m", "app.play"], str(Path(__file__).resolve().parents[2]))
+        ok = started[0] if isinstance(started, tuple) else started
+        self.set_status("The table opens in a window of its own." if ok else "The table could not be started.",
+                        "info" if ok else "warn")
 
     # ------------------------------------------------------------ settings
     def open_settings(self) -> None:

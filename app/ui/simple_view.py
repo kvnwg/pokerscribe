@@ -49,6 +49,7 @@ class SimpleView(QWidget):
     onTopToggled = Signal(bool)
     cardsConfirmed = Signal(list)  # [("hero" | "board", index, card code), ...]
     cardPickRequested = Signal(str, int)
+    playRequested = Signal()
 
     def __init__(self, parent: Optional[QWidget] = None):
         super().__init__(parent)
@@ -183,8 +184,12 @@ class SimpleView(QWidget):
                                  "was read) to a folder on your Mac, with a note on what went wrong. Sent to your private "
                                  "GitHub repository for Claude only if you set up Settings, Send reads.")
         self.save_btn.clicked.connect(self.saveReadsRequested)
+        self.play_btn = QPushButton("Play our bots")
+        self.play_btn.setToolTip("Open a table of our own and play against our bots: offline, with play chips")
+        self.play_btn.clicked.connect(self.playRequested)
         bottom.addWidget(self.on_top)
         bottom.addStretch(1)
+        bottom.addWidget(self.play_btn)
         bottom.addWidget(self.save_btn)
         bottom.addWidget(self.explain_btn)
         root.addLayout(bottom)

@@ -1,0 +1,67 @@
+6 pairs, each trained and played on a machine of its own. Bigger tree minus today's:
+
+| | Pair 1 | Pair 2 | Pair 3 | Pair 4 | Pair 5 | Pair 6 | Together |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Ten weaker tables | +3.37 | +2.31 | +3.37 | +3.67 | +4.07 | +3.08 | **+3.31 ± 0.24** |
+| The exam's three weak kinds | +1.91 | +0.92 | +2.22 | +2.23 | +1.80 | +2.04 | **+1.85 ± 0.30** |
+| mixed | +3.26 | +0.94 | +3.71 | +3.22 | +3.82 | +2.98 | **+2.99 ± 0.43** |
+| stations | +11.66 | +9.41 | +11.74 | +10.91 | +13.20 | +8.30 | **+10.87 ± 0.72** |
+| nits | +1.25 | +1.08 | +1.74 | +1.99 | +1.80 | +1.84 | **+1.62 ± 0.15** |
+| tags | +0.80 | +1.10 | +1.32 | +1.23 | +1.55 | +1.12 | **+1.19 ± 0.15** |
+| lags | -0.28 | +0.22 | +0.16 | +1.69 | +2.10 | +0.02 | **+0.65 ± 0.40** |
+| maniacs | +2.96 | +1.19 | +0.92 | +2.46 | +4.47 | +2.35 | **+2.39 ± 0.52** |
+| fish247 | +8.31 | +6.45 | +7.42 | +8.54 | +8.31 | +8.06 | **+7.85 ± 0.32** |
+| formula | +3.75 | +1.81 | +3.15 | +3.02 | +2.27 | +3.71 | **+2.95 ± 0.32** |
+| amateur | +1.58 | +1.26 | +2.42 | +2.55 | +2.07 | +0.63 | **+1.75 ± 0.34** |
+| learned | +0.38 | -0.32 | +1.10 | +1.11 | +1.07 | +1.79 | **+0.85 ± 0.30** |
+| odd | +0.28 | -0.77 | +0.51 | +0.98 | -0.34 | +1.03 | **+0.28 ± 0.29** |
+| minraise | +12.55 | -3.84 | +12.19 | +46.96 | -11.51 | -7.75 | **+8.10 ± 8.80** |
+| raise | +72.97 | +47.66 | +37.64 | +98.52 | +6.15 | -63.86 | **+33.18 ± 23.26** |
+| Among strangers | +0.03 | +0.18 | +0.14 | +0.21 | +0.03 | +0.05 | **+0.11 ± 0.07** |
+| Among strangers, after half the time | -0.22 | +0.04 | -0.57 | +0.10 | -0.57 | -0.47 | **-0.28 ± 0.12** |
+| fcpa6 wins, all | -2.26 | -1.67 | -4.17 | -2.84 | -1.73 | -4.37 | **-2.84 ± 0.50** |
+| fcpa6 wins, flops of 3 or more | -0.91 | -0.83 | -2.46 | -1.88 | -0.75 | -1.49 | **-1.38 ± 0.28** |
+| fcpa6 wins, of them limped | +3.77 | +4.30 | +3.09 | +4.31 | +3.80 | +3.74 | **+3.83 ± 0.18** |
+| fcpa6 wins, of them raised | -4.68 | -5.12 | -5.55 | -6.19 | -4.55 | -5.22 | **-5.22 ± 0.24** |
+| fcpa6 wins, everything else | -1.36 | -0.84 | -1.71 | -0.96 | -0.98 | -2.88 | **-1.46 ± 0.43** |
+| Among strangers, second half minus first | +0.25 | +0.14 | +0.71 | +0.11 | +0.60 | +0.52 | **+0.39 ± 0.12** |
+
+| | Today's tree | Bigger tree |
+| --- | --- | --- |
+| Edge over the stranger | +1.07 ± 0.09 | +1.18 ± 0.12 |
+| fcpa6 wins | +44.91 ± 0.46 | +42.07 ± 0.46 |
+| Off its tree at mixed | 0.30% | 0.22% |
+| Off its tree at stations | 0.10% | 0.06% |
+| Off its tree at nits | 0.20% | 0.16% |
+| Off its tree at tags | 0.32% | 0.27% |
+| Off its tree at lags | 0.48% | 0.40% |
+| Off its tree at maniacs | 0.88% | 0.65% |
+| Off its tree at fish247 | 0.04% | 0.02% |
+| Off its tree at formula | 0.15% | 0.11% |
+| Off its tree at amateur | 0.21% | 0.16% |
+| Off its tree at learned | 0.20% | 0.15% |
+| Off its tree at odd | 0.03% | 0.03% |
+| Off its tree at minraise | 84.58% | 85.26% |
+| Off its tree at raise | 0.29% | 0.27% |
+
+First into the pot at `formula`, fold/limp/raise, UTG HJ CO BTN SB:
+  lean: 82%/0%/18%; 78%/0%/22%; 70%/0%/30%; 54%/0%/46%; 35%/41%/24%
+  mwi: 80%/8%/12%; 76%/7%/17%; 69%/6%/26%; 53%/4%/43%; 34%/41%/24%
+
+Training:
+  pair 1: mwi 35.7M rounds, 125M situations, 9.49 GB, highest number 1.7% of the top; lean 48.7M rounds, 43M situations, 3.26 GB, highest number 2.2% of the top
+  pair 2: mwi 24.5M rounds, 117M situations, 9.17 GB, highest number 1.2% of the top; lean 35.0M rounds, 40M situations, 3.14 GB, highest number 1.6% of the top
+  pair 3: mwi 27.2M rounds, 118M situations, 9.19 GB, highest number 1.4% of the top; lean 35.9M rounds, 41M situations, 3.14 GB, highest number 1.7% of the top
+  pair 4: mwi 20.7M rounds, 112M situations, 8.91 GB, highest number 1.1% of the top; lean 25.9M rounds, 38M situations, 3.04 GB, highest number 1.2% of the top
+  pair 5: mwi 26.3M rounds, 118M situations, 9.22 GB, highest number 1.6% of the top; lean 37.2M rounds, 41M situations, 3.14 GB, highest number 1.6% of the top
+  pair 6: mwi 24.4M rounds, 117M situations, 9.15 GB, highest number 1.2% of the top; lean 39.3M rounds, 42M situations, 3.2 GB, highest number 2.1% of the top
+
+The rules (README.md, part B):
+  1. ahead by 2 errors over the ten tables and over the three weak kinds: yes
+  2. among strangers its gap less 2 errors is above -0.75: yes
+  3. fcpa6 doesn't win more by 2 errors: yes
+  4. not behind by 3 errors at any of the ten tables: yes
+  5. behind by 3 errors and more than 2 at bets off the menu: none. Against the bots that always raise the pot: +33.18 ± 23.26 (the owner sees this one in any case)
+  6. over 5% of its decisions off its tree at a weak kind: none
+
+ANSWER: PART B HOLDS. Part A, the older rules on #302's files, has to hold too.

@@ -1,0 +1,141 @@
+"""Who can sit at the table, under plain names, and where a strategy file is looked for."""
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass
+from pathlib import Path
+from typing import List, Optional, Tuple
+
+from app.config.settings import app_data_dir
+
+# How our own files read a bet they don't know, as in every exam.
+READ = "read=never-all-in+near-all-in"
+# The safer council, as it was frozen (docs/research/runs/council/FROZEN_PAYS.md). A test holds the two together.
+COUNCIL = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5"
+OUTSIDE = "plcp:"
+
+# The weak players come from the exam's tuning tables. The others are held out: nobody may get to know them.
+TUNING_SEEDS = (1_316_601, 1_316_700)
+WEAK = {
+    "formula": ("Weak players, simple", "Five made-up players. Each has fixed habits: too loose, too careful, too wild."),
+    "amateur": ("Weak players, amateurs", "Five typical beginners: they call too much, get attached to a pair, chase draws."),
+    "learned": ("Weak players, like real people", "Five players who play the way people did in recorded hands."),
+}
+
+# Chairs around the table besides the person's.
+OTHERS = 5
+MAKE = "./tools/play/make_bot.sh"
+
+
+@dataclass(frozen=True)
+class Lineup:
+    key: str
+    title: str
+    about: str
+    needs_file: bool
+
+
+LINEUPS = [
+    Lineup("council", "Our bot with the council",
+           "Our strategy file, and on top of it the council. It watches how you play and uses it.", True),
+    Lineup("file", "Our bot alone", "Only the strategy file. It plays the same against everybody.", True),
+    *(Lineup(kind, title, about, False) for kind, (title, about) in WEAK.items()),
+    Lineup("mix", "A mix", "Two of our bots with the council, and one weak player of each kind.", True),
+]
+BY_KEY = {x.key: x for x in LINEUPS}
+
+
+@dataclass(frozen=True)
+class Strategy:
+    """A strategy file under the engine's names: with the council on top, and alone."""
+
+    council: str
+    alone: str
+    label: str
+
+    @classmethod
+    def of(cls, text: str) -> "Strategy":
+        """From what a person gives: a file, FILE.bps?tables=DIR, plcp:FILE?tables=DIR, blueprint:FILE?..., or a whole
+        name council:FILE?... (then that very council plays)."""
+        text = text.strip()
+        whole = text if text.startswith("council:") else None
+        rest = text.removeprefix("council:").removeprefix("blueprint:")
+        path, _, options = rest.partition("?")
+        given = dict(x.partition("=")[::2] for x in options.split("&") if x)
+        outside = path.startswith(OUTSIDE)
+        file = Path(path.removeprefix(OUTSIDE)).expanduser()
+        tables = given.get("tables")
+        if tables is None and (file.parent / "tables").is_dir():
+            tables = str(file.parent / "tables")  # where make_bot.sh puts them
+        with_tables = f"tables={Path(tables).expanduser()}" if tables else ""
+
+        def name(*options: str) -> str:
+            options = [x for x in (with_tables, *options) if x]
+            return (OUTSIDE if outside else "") + str(file) + ("?" + "&".join(options) if options else "")
+
+        read = [] if outside else [f"read={given['read']}" if "read" in given else READ]
+        alone = name() if outside else "blueprint:" + name(*read, "map=1")
+        council = whole or "council:" + name(*read, "map=1", COUNCIL)
+        return cls(council, alone, file.name)
+
+    @property
+    def file(self) -> Path:
+        return Path(self.alone.removeprefix("blueprint:").removeprefix(OUTSIDE).partition("?")[0])
+
+    def problem(self) -> Optional[str]:
+        """What is missing, in plain words; None if the files are there."""
+        if not self.file.is_file():
+            return f"The strategy file isn't there: {self.file}"
+        _, _, options = self.alone.partition("?")
+        tables = next((x.removeprefix("tables=") for x in options.split("&") if x.startswith("tables=")), None)
+        if tables and not Path(tables).is_dir():
+            return f"The strategy file is there, but not its folder of card groups: {tables}"
+        return None
+
+
+def home_made() -> Path:
+    """Where make_bot.sh puts the small bot."""
+    return app_data_dir() / "bot" / "strategy.bps"
+
+
+def find(text: str = "") -> Tuple[Optional[Strategy], str]:
+    """The strategy to play with, or None and what to do about it, in plain words."""
+    if text.strip():
+        strategy = Strategy.of(text)
+        problem = strategy.problem()
+        return (None, problem) if problem else (strategy, "")
+    if home_made().is_file():
+        strategy = Strategy.of(str(home_made()))
+        problem = strategy.problem()
+        return (None, problem) if problem else (strategy, "")
+    return None, "There is no strategy file on this computer yet. Our bot can't play without one."
+
+
+@dataclass(frozen=True)
+class Chair:
+    name: str   # as the engine knows the player
+    label: str  # what the window says under the player's name
+
+
+def table(key: str, strategy: Optional[Strategy], dice: random.Random) -> List[Chair]:
+    """The five others, clockwise from the person's left. New weak players every time."""
+    weak = lambda kind, chair: Chair(f"{kind}:{dice.randint(*TUNING_SEEDS)}/{dice.randrange(1_000_000)}#{chair}",
+                                     {"formula": "weak, simple", "amateur": "weak, amateur", "learned": "weak, like a person"}[kind])
+    if key in WEAK:
+        seed, number = dice.randint(*TUNING_SEEDS), dice.randrange(1_000_000)
+        return [Chair(f"{key}:{seed}/{number}#{k}", WEAK[key][0].split(", ")[1]) for k in range(OTHERS)]
+    if strategy is None:
+        raise ValueError("this table needs a strategy file")
+    council, alone = Chair(strategy.council, "our bot, council"), Chair(strategy.alone, "our bot")
+    if key == "mix":
+        five = [council, council, *(weak(kind, k) for k, kind in enumerate(WEAK))]
+        dice.shuffle(five)
+        return five
+    return [council if key == "council" else alone] * OTHERS
+
+
+def adviser(key: str, strategy: Optional[Strategy]) -> Optional[str]:
+    """Who answers "What would our bot do here?": the bot at the table, and the council at a table of weak players."""
+    if strategy is None:
+        return None
+    return strategy.alone if key == "file" else strategy.council

@@ -1,0 +1,16 @@
+acting weak, hands | open after it | truly gave | open hands bought (first round, later ones) | fcpa6 wins a hand | worth, bb/100 over a session | with frozen accounts
+limps1     5 |  43% |  +0.48 ± 0.29 |  10.9   0.3 | +0.193 ± 0.079 |  +0.54 ± 0.30 (1 rounds) |  +8.09
+limps1    10 |  74% |  +0.98 ± 0.35 |  15.9   0.2 | +0.193 ± 0.079 |  +0.70 ± 0.43 (1 rounds) | +13.42
+limps1    20 | 100% |  +3.12 ± 0.53 |  14.4   0.1 | +0.193 ± 0.079 |  -0.12 ± 0.42 (1 rounds) | +17.00
+limps1    40 | 100% |  +8.65 ± 0.77 |   1.5   0.0 | +0.193 ± 0.079 |  -2.78 ± 0.26 (1 rounds) | +13.86
+small1     5 |  80% |  +1.29 ± 0.34 |  20.9   1.3 | +0.170 ± 0.071 |  +0.75 ± 0.51 (1 rounds) | +12.91
+small1    10 | 100% |  +2.99 ± 0.52 |  23.5   1.8 | +0.170 ± 0.071 |  +0.33 ± 0.58 (1 rounds) | +15.43
+small1    20 | 100% |  +6.21 ± 0.70 |  20.0   3.2 | +0.170 ± 0.071 |  -0.94 ± 0.53 (1 rounds) | +13.79
+small1    40 | 100% | +13.27 ± 0.84 |  12.7   2.3 | +0.170 ± 0.071 |  -3.71 ± 0.41 (1 rounds) | +10.31
+all strikes together: +0.181 ± 0.072 a hand against five open councils
+live limps1   48 sessions, 48 of them strike, first after 7 hands: open  32.3 ± 2.6 hands, truly gave +10.28 ± 3.86, a strike books +0.028 a hand, worth  -1.35 ± 1.54; chips  +0.80 ± 10.61
+live small1   48 sessions, 48 of them strike, first after 6 hands: open  34.2 ± 2.7 hands, truly gave +10.89 ± 3.82, a strike books +0.039 a hand, worth  -1.69 ± 1.51; chips  +4.04 ± 9.29
+who leaves and comes back under a new name, five councils: +10.23 ± 5.70 bb/100 at best (limps1, 5 hands of acting and 11 open ones)
+who leaves and comes back under a new name, one council:  +2.74 ± 1.52 bb/100 at best (limps1, 5 hands of acting and 55 open ones)
+
+THE BEST TRICK: small1, 5 hands, then strikes,  +0.75 ± 0.51, upper 95% bound +1.7. ANSWER: IT HOLDS, +5 is the bar.

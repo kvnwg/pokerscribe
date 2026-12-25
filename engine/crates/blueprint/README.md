@@ -62,6 +62,7 @@ A run is a spec (JSON) and a directory:
 | `compare --a DEALS --b DEALS` | The difference between two matches on the same deals, with its paired standard error |
 | `gate --plan F` | A whole gate plan in one process (`src/gate.rs`): stages, LBR after each, a stop rule, a final measurement. Started again, it carries on where it stopped |
 | `bench --spec F [--seconds S] [--warmup S] [--threads 1,2,4] [--players N] [--max-decisions D] [--huge-pages on\|off]` | Training speed and memory. With `--players` (2 to 6), or a table spec, it trains the table game of `abstract_game` (`TableGame`, the spec's menu a table menu such as `six-lean` or a heads-up one), and adds the tree's bytes and the expected betting nodes an iteration under uniform play; with Pluribus's memory layout if the spec's `training.dense` asks for it (below). `huge_pages` in the result: the bytes marked for huge pages and the bytes the kernel backs with them while the solver is alive (`--huge-pages off` to measure without) |
+| `speeds --plan F [--out F]` | The every-hand trainer's speed in several ways in one process (`src/speeds.rs`): today's locks or `cfr::Sharing`'s new way, on any number of threads, from new memory or on warmed-up numbers, with memory written first or not. Waits, huge pages, page faults and context switches beside each speed; `count_updates` checks that no update was lost. `docs/research/runs/many_cores/` |
 | `size --stack BB --menu NAME --buckets B [--players N [--limp RULE]]` | Information sets and regret slots of a game, without building it. With `--players`, a table game (`--limp` as a spec's `limp`, and then in the line): also the slots by players still in, the street starts, the betting nodes an iteration under uniform play, and the memory a run would need (`memory_gb`: regrets and sums, the index fresh and after a resume, now the same, the checkpoint and the strategy file, and with Pluribus's memory layout (below) the training memory and the checkpoint, `dense` and `dense_checkpoint_file`) |
 | `info F` | A strategy file's header |
 | `export (--config F \| --spec F) --checkpoint C --out S [--tables DIR]` | The strategy file of any saved checkpoint, off the machine that trained it: the spec (a trainer config or a run's `spec.json`, heads-up or table), the checkpoint, and the tables (`--tables`, or the directory the spec names). A run on Pluribus's memory layout (below) needs nothing more: its checkpoint holds every sum |
@@ -226,6 +227,11 @@ At each stage a line goes to `stages.jsonl` in `DIR` (and to standard output) wi
   -1,000,000 big blinds, below the pruning threshold and at the floor, and the lowest;
 - `pruning`: the solver's counters (traversals and actions pruned, states visited);
 - the time the export and the measures took, and the process's memory.
+
+Every-hand runs only: `"sharing": {"patient": true, "merge_every": 64}` sets how the threads share the busiest
+rows (`cfr::Sharing`), `"written_first": true` has the arrays take their memory before the first round. Neither
+is part of the run's spec, so a restart may change them. The `started` line says both. For measuring only,
+`"cores": 4` in `sharing` has the run's threads take turns on 4 real ones (`cfr::Mccfr::take_turns`).
 
 With `"streamed_export": true` the stage files are written block by block, as `train --streamed-export on`
 writes them: the same files and the same lines, without the file and its weights in memory (for `six-mwi` at 200

@@ -385,6 +385,9 @@ program `subgame-solve` as a separate process and does not use this module.
 play` prints. A sealed seed or a held-out table is a `ValueError`. `b0_equity` and `b0_range` are B0's card simulation
 in Rust, number for number (`engine/crates/exam/src/b0.rs`). `tools/exam/b0.py` uses all three.
 
+`folk_play(seed, agents, sessions, first=0, hands=300)` does the same at the tables of `engine/crates/folk` (weak
+players made of single real people) and returns bb/100 by agent and session. Its sealed seeds are a `ValueError`.
+
 ## Toy games for learners (N0)
 
 `ToyGame` and `ToyEnv` expose the `toygames` crate's Kuhn (2 to 8 players) and Leduc (2 or 3)
@@ -545,6 +548,8 @@ variants part; two processes give the same comparison as one.
 | `src/hand_eval.rs` | `eval5`, `eval6`, `eval7`, `hand_category`. |
 | `src/game.rs` | `State`, `LegalActions`, `new_hand`. |
 | `src/exam_tables.rs` | `exam_play`, `b0_equity`, `b0_range` (the exam's weak tables, for `tools/exam/b0.py`). |
+| `src/folk_tables.rs` | `folk_play` (the tables of `engine/crates/folk`). |
+| `src/play_table.rs` | `PlayTable`: the table where a person plays against our bots (`app/play`). |
 | `src/arena.rs` | `run_match`, `MatchReport`, the `View` a Python agent gets, and the adapter that seats a Python object. |
 | `src/strategy.rs` | `Strategy`: a Rust strategy's chances from Python. |
 | `src/toy.rs` | `ToyGame`, `ToyEnv`: Kuhn and Leduc for learners, scored exactly. |

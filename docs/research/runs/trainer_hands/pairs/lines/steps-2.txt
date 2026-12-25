@@ -1,0 +1,31 @@
+2026-12-24T18:39:59Z build
+2026-12-24T18:42:37Z card tables k60
+2026-12-24T18:44:54Z card tables k60s
+2026-12-24T18:47:28Z train stranger
+2026-12-24T18:47:37Z train stranger
+2026-12-24T19:02:53Z train lean
+2026-12-24T19:43:18Z train mwi
+2026-12-24T20:25:41Z among-lean-2-0.json done
+2026-12-24T20:27:07Z among-lean-2-1.json done
+2026-12-24T20:28:38Z among-mwi-2-0.json done
+2026-12-24T20:30:26Z among-mwi-2-1.json done
+2026-12-24T20:30:49Z free-mixed.json done
+2026-12-24T20:31:09Z free-stations.json done
+2026-12-24T20:31:25Z free-nits.json done
+2026-12-24T20:31:45Z free-tags.json done
+2026-12-24T20:32:06Z free-lags.json done
+2026-12-24T20:32:36Z free-maniacs.json done
+2026-12-24T20:32:54Z free-fish247.json done
+2026-12-24T20:33:11Z free-formula.json done
+2026-12-24T20:33:28Z free-amateur.json done
+2026-12-24T20:33:45Z free-learned.json done
+2026-12-24T20:38:04Z fcpa6-mwi.txt done
+2026-12-24T20:41:13Z fcpa6-lean.txt done
+2026-12-24T20:41:47Z free-odd.json done
+2026-12-24T20:43:34Z free-minraise.json done
+2026-12-24T20:45:09Z free-raise.json done
+2026-12-24T20:45:51Z among-lean-1-0.json done
+2026-12-24T20:46:30Z among-lean-1-1.json done
+2026-12-24T20:47:20Z among-mwi-1-0.json done
+2026-12-24T20:48:13Z among-mwi-1-1.json done
+2026-12-24T20:48:19Z machine 2 finished

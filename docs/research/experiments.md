@@ -11137,6 +11137,79 @@ does, and at six-max it finds about what the original learner finds.
   - The screen and the table pilot: about 3.4 CPU hours.
   - The lab files: 11 minutes.
 
+## S1b limp review, design lane: the Mark 3 fallback, the full-scale design, the budget (19 Dec 2026, $0)
+
+Items 7, 8 (draft) and 9 of the limp review Kevin asked for on 19 Dec; item 10 (the synthesis)
+waits for the other lanes. `runs/s1b/limp_review/design/` (`PREREG.md` first, then
+`FALLBACK.md`, `BENCH.md`, `DESIGN_DRAFT.md`, `ALTERNATIVES.md`). One container, no cloud spend,
+nothing launched, no gate or rule changed. Seeds `s1b-limp-review-design`, 1,316,321 to 1,316,360.
+
+- **Item 7, the fallback** (re-using published figures; `fallback.py`):
+  - Mark 3's 2,048M is still "a candidate pending a repeat". The repeat is the cheapest stronger
+    fallback by far: $0.3 to $0.6 (cap $2), pass probability about 0.7 at A0's 60,000 hands a
+    table, about 0.9 at 120,000. Planned for Kevin, not launched.
+  - 4,096M failing wide-T while 2,048M passed is mostly evaluation noise: the paired gap is
+    +5.98 with an SE of 4.5 to 6.6 (z +0.9 to +1.3); with equal true excess, a split like this
+    happens about 43% of the time. Under it, probably a real drift of off-menu exploitability with
+    training (the lab control +8 a doubling early, A0 fits about +5; fcpa6 flat). Training
+    variance cannot separate two files of one run. At 6,000 deals a file with a true excess of 10
+    passes wide-T with P about 0.33.
+- **Item 8, the benchmark** (pre-registered, read once): two k10 dense arms (S, L2) trained
+  together on 2 threads each against alone on 4: efficiency 1.046 and 1.072, **no measurable
+  difference** (band ±5%); makespan 0.97; oversubscribed 0.945 to 0.965. Memory adds (nothing
+  shared). rho(L2) 1.13 to 1.22 at lab, about 1.09 at full scale by Route L's shrink. Phase 2's
+  first start failed after training (the copy deleted the file the trainer compares with); fixed
+  and rerun before any reading.
+- **Item 8, the draft design**: fresh S and L2 (and a remedy arm if item 5 finds one) at k200,
+  dense, unpruned, identical but for limps, interleaved stage by stage on one c4a-highcpu-64,
+  read at 1,024M, 2,048M and 4,096M on the same decks, Route L's files as the M reference;
+  futility-only interim stops; one seed each, a second only if the gap is ambiguous. Cost:
+  $1.6 minimum, about $23 expected ($38.5 with the winner on to 16,384M), $62 maximum ($84 with a
+  remedy arm); suggested caps $45 and $25.
+- **Item 9**: limps mostly expose weak multiway play; search would keep their strength but can't
+  be measured by today's exploiters. Best buys in order: the 2,048M repeat; a full-scale split of
+  Route L's +4.61 by seat and line from x4's files (says whether L2 can keep it); more exploiter
+  deals (Kevin's 6,000-deal setting); then the S against L2 run.
+- **The x4 split's script** (`x4_split.py`, rules fixed in `PREREG.md` amendment 2): replays each
+  x4 hand exactly as the run played it, finds where L4096 and Mark 3 part and who limped, checks
+  both recorded results hand by hand, and splits the +4.61 into what L2's tree keeps and what it
+  loses. Tested on synthetic rows, a compare.py round trip, and 240 hands of two lab files (every
+  hand reproduced; figures not read). Not run: the Mac doesn't have the disk (item 10).
+- **For Kevin**: the repeat (cap $2); more exploiter deals at 4,096M; the full-scale caps once
+  the other lanes report.
+- **Outcome of item 7's forecast (22 Dec)**: the 2,048M repeat failed (+0.79 ± 0.33, z 2.40,
+  #307). The forecast took the first reading, read because it had cleared a bar, as the truth.
+- **Item 10, the synthesis, as a draft (23 Dec)** (`SYNTHESIS.md`, arithmetic `synthesis.py`):
+  one plain page for Kevin, then the evidence, against S1b's base candidate, Mark 3's 4,096M
+  (#311). Item 5, the remedies screen (#302), is folded in.
+  - **Recommendation**: nothing is trained or bought now. The candidate is M with the pot-size
+    multiway raise (MW), or with both fixes (MWI); L2 with the raise (L2W) is the cheap fallback.
+    One arm, judged against 4,096M, only after the remedies' next rung (`RUNG.md`, parts A and B).
+    Which tree each outcome picks (MWI, MW, L2W, SW or S) is written in section 9.1 before any part
+    was read.
+  - **Open after the screen**: the repair was tested against the one raise size it was taught; a
+    second hole in limp-raised pots (wide-T, after the fact, one seed) that MW doesn't touch; no
+    limping arm beats S in strength at 64M.
+  - **Price to 4,096M**, from sizes counted at 200 buckets and the screen's visits an iteration:
+    MWI $17.4 central, $23.7 slow; MW $18.8, $25.6; L2W $10.3, $13.9. At most, with the continuation
+    to 16,384M, $65.7, $69.6 and $37.5. **Corrected**: the draft before this said $12.0 for MW, on a
+    machine too small to save its file (about 181 GB).
+  - **All four conditions**, if half of x4 is kept / three quarters or more: MW and MWI 0.64 / 0.70,
+    L2W 0.77 / 0.84. MWI's fcpa6 is taken as MW's until it is read.
+  - **L4096 as it is** ($0.67 to $1.40, all four 0.24): not now, by the rule written before the
+    screen, since a repair that needs training was found. It returns only if the repair fails.
+  - **The router** (4,096M, with L4096 after an opponent's limp): $0.68 to $1.44, about 0.6 on
+    strength. fcpa6 and wide-T never limp first, so today's exploiter condition would pass it
+    without testing it. Proposed beside it, not adopted: fcpa6 with L4096's own preflop, 100,000
+    deals, De + 1.96 SE < 5. Not recommended now.
+  - **The x4 split** can't run on the Mac (disk): $0.38 to $0.56 as an add-on to a paid reading.
+  - **Corrected from the first draft**: L4096's fcpa6 chance (0.07 took one reading as exact; now
+    0.33); "long files of every kind fail wide-T about half the time" (4,096M's fresh +0.78 ± 3.52
+    doesn't support it, nor item 7's drift of about +5 a doubling).
+  - Gaps: the rung, item 1 (#297) at 512M and the split, each with what its outcomes would change.
+    `fallback.py` now uses item 6's final fcpa6 tau (1.16).
+- **Spend**: $0.
+
 ## S1b limp review, items 2 and 3: the mechanism and the excluded limp lines (19 to 22 Dec 2026, $0)
 
 Kevin's independent review of the S1b limp decision, items 2 (does L2 fix the limped multiway
@@ -11332,6 +11405,62 @@ multiway fix) its challenger. S as judged gets no new reading.
   below 0); all five damaged tables of the review now stop; the reader gives the judged +8.72 ± 1.23 and -14.63 ± 1.13 again
   from the archive; both ways ran end to end on lab files, 71 of 71 shards, and today's code repeated 14 of 14 small
   shards of S that the judged run's code had played.
+
+## S1b limp review, item 5: the targeted remedies screen (19 to 24 Dec 2026, $0)
+
+`docs/research/runs/s1b/limp_review/remedies_screen/` (PREREG.md committed before any reading; seeds
+1,316,241 to 1,316,270; analysis run once, on 23 Dec). Lab scale (k10, 64M), two trainings an arm: S,
+M, L2; MW, L2W and SW (M, L2 and S with a one-pot raise on the menu in pots of three or more); MI (M
+with isolation raises that grow with the limpers). At play time: the router R (S, with M after an
+opponent's limp) and `last-node`. X3 is LBR6-fcpa6's gain over S in flops of three or more, bb/100. No
+gate, rule, B0 or LBR6 gate changed.
+
+- **A multiway pot-size raise closes the hole by the registered rule, and it repairs.** X3: M +6.87 ±
+  0.58, MW +2.10 ± 0.58 (minus M, z -7.6), L2 +3.78 ± 0.53, L2W +0.09 ± 0.55 (minus L2, z -6.5). After
+  the fact: LBR6 reaches limped pots of three or more as often against MW as M and wins 0.42, not 0.77 bb
+  a hand; +3.85 of M's +7.04 stays. Against SW, which has the raise too, MW is still +4.77 ± 0.60.
+- **The leak is a general multiway one**: SW is 2.55 ± 0.95 less exploitable than S (z -2.7). Without
+  its own bets and raises (`fc6`) LBR6 keeps 0.18 of M's X3.
+- **MI fails the rule** (X3 +5.65 ± 0.55). After the fact, on one seed, it cuts a second hole the raise
+  leaves alone: wide-T in limp-raised pots, M +56.1 ± 4.6, MW +58.8 ± 4.6, MI +22.3 ± 3.4 over S.
+- **R passes as written**, but gives up our own limps, and fcpa6 and wide-T never limp first, so they
+  read it as S. **`last-node` is worse** (+0.74 ± 0.17 for the exploiter).
+- **Strength is not settled at 64M**: no arm differs from S (MW minus M -1.28 ± 1.39).
+- **Missing size or misread size? Leans to misread** (`SPLIT.md`, read once on 23 Dec): with the misreading
+  switched back on, MW loses about what M loses. Share of the repair from reading the raise right 0.85 ± 0.09 (95%
+  0.66 to 1.03; known to be biased up).
+- **Part A of the addendum (`RUNG.md`), read once on 23 Dec. Both fixes together (MWI) pass every rule**: X3
+  +0.67 ± 0.56 (minus M, z -10.0), strength against M -1.22 ± 1.43, no wide-T flag, tree 3.15 times S's (MW
+  3.94). MI's result repeats on seed 2 (-26.0 ± 3.6, z -7.2); MWI cuts the second hole by almost half, M +56.2 ±
+  2.7 to +31.2 ± 2.1.
+- **Whether the repair holds off its own size is not settled**: against wide-T, MW minus M in flops of three or
+  more is -4.86 ± 2.55 (z -1.91, the bar was -2), all of it in raised pots. wide-T plays a limped pot of three
+  or more in 0.8% of its hands, so it can't test the hole.
+- **One raise size is a partial fix** (`OFFSIZE.md`, read once on 23 Dec). Against `off6` (fcpa6 with 0.5 and 2
+  pots in place of one), limped pots of three or more: M +9.16 ± 0.35 (one pot: +7.04), MW +6.92, MWI +5.31. Share
+  repaired: MW 0.24 (95% 0.17 to 0.32; 0.45 at one pot), **not settled, on the does-not-hold side**; MWI 0.42 (0.36
+  to 0.48; 0.57), **holds**. After the fact, both play such a hand about a quarter better than M; MWI also meets
+  fewer.
+- **At those sizes MWI and L2W still pass the screen's rule, MW doesn't** (`OFFSIZE2.md`, read once on 23 Dec). X3
+  over S: M +9.36 ± 0.63, MW +4.96 (0.53 of M's), MWI +2.52 ± 0.61 (0.27), L2 +4.39 (0.47), L2W +2.01 ± 0.59
+  (0.21). **L2W's repair of limped pots does not hold** (0.10 of L2's loss, 95% -0.03 to 0.22; 0.42 at one pot). SW
+  stays below S (total -2.44 ± 0.96).
+- After the fact, a warning: the four trees with the multiway raise are 1.44 ± 0.68 weaker at the tables than
+  the same trees without it (z -2.1, SE over decks only).
+- **At 256M (part B of `RUNG.md`, read once on 24 Dec; one training an arm, 60,030 hands a table) MWI passes both
+  rules: no loss of M's strength seen, and the hole stays closed.** Over S at the seven tuning tables: M +2.26 ± 0.71, MWI +2.30 ± 0.71 (minus M
+  +0.04 ± 0.76), MW +1.48 ± 0.71, R +1.76 ± 0.47. **L2W (-0.28 ± 0.68) and SW (-0.37 ± 0.67) lose M's strength** (z -3.26
+  and -3.34). MW minus SW +1.85 ± 0.78. X3: M +6.87 ± 0.74, MW +2.65 ± 0.77, MWI +0.26 ± 0.73, L2W -0.42 ± 0.71, SW
+  -1.98 ± 0.65: "still closed" for all four. Limped pots of three or more didn't change with four times the
+  training (M +6.47, then +6.51). The multiway raise's cost: MW minus M -0.78 ± 0.74.
+- **A finer test sees MWI lose some of it.** The bigger tree's check (`big_tree/free_check/AT_256M.md`) played the same S,
+  M and MWI files at ten weaker tables, 6 million hands each. Over S: M +2.25 ± 0.12, MWI +1.35 ± 0.12; at the exam's three
+  kinds +2.78 ± 0.21 and +0.98 ± 0.20; against five pot raisers +11.7 ± 0.9 and +64.3 ± 0.9. **Its answer: the tables pass**, so its
+  plan goes to the owner again. After the fact, MWI minus M is -0.91 ± 0.12 over the ten and -0.52 ± 0.15 at our seven, which our
+  own test (+0.04 ± 0.76) was too coarse to see.
+- Recommendation: MWI in the full-scale design. L2W is no longer an equal fallback. The other raise sizes and wide-T
+  weren't read at 256M.
+- Cost: $0 (this container).
 
 ## Neural ladder N1: heads-up short stacks, push-or-fold and 20bb pass (18 to 23 Dec 2026, $0)
 
@@ -12054,7 +12183,9 @@ all at the same processor time. **`runs/trainer_hands/RESULTS.md`**, plan and ru
   A quarter of the time with 128 hands beats today's trainer after all of it: more than 4 times less computing at three players.
 - **fcpa6 sees no price:** it wins +0.85 ± 1.28 more from 128 hands than from today's trainer's file (100,000 deals).
 - **On today's tree it isn't worth a paid file:** carried on to R4's length the gain is about +0.5 (+0.4 to +0.8, estimated), at the line, not above it.
-- **So the question is the bigger tree**, which today's trainer learns too slowly. Six pairs of trainings on six free machines, rules written before (`runs/trainer_hands/pairs/README.md`). **RESULT: open.**
+- **So the question is the bigger tree**, which today's trainer learns too slowly. Six pairs of trainings on six free machines, rules written before (`runs/trainer_hands/pairs/README.md`), 60 card groups, 40 minutes each.
+  **Read once, part B holds.** Bigger tree minus today's: ten weaker tables **+3.31 ± 0.24**, the exam's three weak kinds **+1.85 ± 0.30**, among strangers +0.11 ± 0.07, fcpa6 wins 2.84 ± 0.50 less. Bots that always raise the pot: +33 ± 23, the pairs from -64 to +99, so not known.
+  Seeds 1,317,461 to 1,317,575 and 1,316,686 to 1,316,691. Still open: the same with the safer council on both files (part C).
 - The paid plan for that case is ready, reviewed and rehearsed, not launched (`runs/trainer_hands/full_size/`): 120 minutes, about $5.08, cap $7.
 
 ## The outside exam: the outside bot's file with the safer council passes, R4 with river search doesn't (24 Dec 2026, $2.95)
@@ -12069,6 +12200,153 @@ bb/100 over R4 in the same seat, both tests together:
 - **The exam is sound:** the four known bad versions refused, a second copy of R+ read 0, the known reading repeated.
 - **Not seen by it:** B is public and can't be trained further; no bot of somebody else sat there; the attackers test the file and not the council; nobody who fakes weakness (in the lab +1.3 ± 1.1 on B, 5 are allowed).
 - The owner was asked whether it becomes our bot. Nothing changes for our own files either way: they are compared with R4.
+
+## A better guess of the others' hands for river search: three tries, all far from the bar (24 Dec 2026, $0)
+
+Plan, results, raw lines: `runs/search_next/river/better/`. Tuning seed 1,316,692, the truth test's instrument, 8,571 rivers of two from five tables, every way of playing on the same rivers.
+
+- **None comes near.** The bar asked for a third of what the wrong guess costs among strong strangers (0.9 to 1.6 bb/100). The best of seven settings wins back 0.13 ± 0.08 at any such table. All are 8 to 15 errors below it.
+- The three: reading an odd raise only as "a raise"; the safeguard (safe re-solving: a wrong guess can't make us easier to beat than the file); less blind guess after known sizes, more after odd ones.
+- **Stopped after the choosing step.** The long test (seeds 1,316,693 and 1,316,694) was not played: it could only have confirmed the fail. The plan had no such stop, the page says so.
+- **On the outside bot's file river search still loses 2.1 to 2.3 to the plain file** with every candidate, and even the truth wins only 0.6 ± 0.4 there. One suspect left: the solve doesn't offer the raises that file makes. Not tested.
+- Less blind guess wins 0.4 to 0.7 among copies and nothing sure among strangers. Not strength. Nothing is adopted.
+
+## The limp review is answered: everyone may limp, with two raises the tree was missing (24 Dec 2026, $0)
+
+All ten checks of 22 December's review are in. **`runs/s1b/limp_review/README.md`** is the answer on one page.
+
+- **The choice, by the rule written on 23 December before the results:** MWI, today's `six-mwi`: limps from every seat, a pot-size raise in pots of three or more, and raises over limpers that grow with their number.
+- **What limps alone do:** they win more from weaker players the longer the training (+2.59 ± 0.31 in the lab at 512M), and open a hole that doesn't close with training. Limping from fewer seats only avoids it.
+- **What the two raises do:** the attacker's extra win falls from +6.87 ± 0.74 to +0.26 ± 0.73 at 256M. They cost 0.91 ± 0.12 of the 2.25 ± 0.12 that limps win at ten weaker tables.
+- A small lab, one training of each tree at 256M. The six pairs with the new trainer ask the same tree again (`runs/trainer_hands/pairs/`).
+
+## The bigger tree keeps its lead with the safer council on top: part C holds (24 Dec 2026, $0)
+
+The six pairs of trainings again (bigger tree and today's, 128 hands a deal, 60 card groups, 40 minutes each), now with the safer council on both files. Rule written before: ahead by 2 errors over the exam's three weak kinds together.
+200 sessions of 300 hands a kind with the council, 20,000 without, on each of six machines. Seeds 1,316,686 to 1,316,691. **`runs/trainer_hands/pairs/COUNCIL.md`**, bb/100, bigger tree minus today's:
+
+- **It holds: +3.03 ± 0.45** (0.89 needed), ahead in every pair, +1.38 to +4.30. `formula` +4.16 ± 0.75, `amateur` +2.96 ± 0.92, `learned` +1.96 ± 0.48. By the plain chips +3.14 ± 0.56.
+- **The council takes nothing of the lead away.** Without it the lead is +1.81 ± 0.09 on the same machines. The council adds +12.33 ± 0.30 to today's tree and +13.54 ± 0.32 to the bigger one.
+- That it adds more to the bigger tree (+1.21 ± 0.46) wasn't the question, and two pairs show about none of it: not proven.
+- **Not measured:** full-size files with 200 card groups, and the council among strong players on this tree.
+
+## The safer council on the bigger tree's file: no trick pays, nothing lost among strong files (25 Dec 2026, $0)
+
+The two free tests that the council passed on the other files, now on `six-mwi` (128 hands a deal, 60 card groups, 40 minutes; one new pair, because the six pairs' files are on other machines). Rules, sizes and the second trick were fixed before.
+Seeds 1,317,781 to 1,317,800. **`runs/trainer_hands/council_tricks/README.md`**, bb/100:
+
+- **The trick holds: +0.8 ± 0.5** over a session for the best of ten (upper 95% bound +1.7, 5 allowed): acts weak, then strikes as fcpa6 for as long as the account pays. Live -1.3 ± 1.5 and -1.7 ± 1.5.
+- **Limps look less odd on this tree:** 43% of the councils are open after five limps, 74% after ten (77% after five on the outside bot's file). The cheapest other way, checking and calling at most one big blind, opens 80% after five. A strike wins as much as elsewhere.
+- **Who leaves and comes back under a new name,** no bar: +2.7 ± 1.5 per 100 hands from one council alone, +10.2 ± 5.7 from five.
+- **Among strong files it holds: +0.11 ± 0.12** in chips, -0.02 ± 0.06 priced, 1,200 sessions (above -1 after two errors). Half of them were among today's tree with the same card groups, an easy test. The small stranger alone: +0.22 ± 0.24 and -0.06 ± 0.13.
+- **Not shown:** a second training, a full-size file, other attackers than fcpa6.
+
+## The small bot for the play table: near R4 at weak tables, made in minutes (24 Dec 2026, $0)
+
+The play table (`docs/PLAY_TABLE.md`) needs a strategy that the owner's laptop can make and hold. `engine/crates/play`'s `small-bot`: 10 card groups by the chance to win, `six-lean`, every hand at once, 6 million
+rounds. The recipe of the council's lab stranger, without the checkpoint (1.9 GB, twice during a save). Only a size and a strength for a page, no version and no gate. Seeds 1,317,701 to 1,317,704, the exam's tuning seeds 1,316,654 and 1,316,655.
+
+- **Size and time:** strategy 321 MB, card groups 138 MB, 1.7 GB of memory at the peak. 4 threads: 12.6 minutes beside other work, about 11,000 rounds a second on an idle machine.
+- **At the exam's weak tables** (1,500 sessions of 300 hands each, bb/100): `formula` +24.3 ± 1.2, `amateur` +6.8 ± 1.5, `learned` +28.1 ± 1.4. R4 read +24.2, +12.8 and +34.1 in the first exam, on other cards.
+- **Rounds:** 1 and 2.5 million on the same cards: `amateur` -0.9 and +2.4, the other two tables level with 6 million within 2 errors.
+- **With the frozen "pays first" council on top** (100 sessions each, same cards): +14.6 ± 2.4, +14.0 ± 2.7 and +10.1 ± 2.2 more.
+- **At the table:** five councils answer in 0.4 ms in the middle and 0.7 s at worst (4 busy cores), with 0.55 GB of memory, mostly the mapped file.
+- **One of it among five B0** (2,000 deals, each in every seat, seeds 1,317,703 and 1,317,704): -5.1 ± 6.0. Mark 3 read +2.5 ± 3.2 and +8.4 ± 3.2 there. Too few deals to say more than "somewhat weaker".
+- **The council's code was moved, not changed** (`Seated::answers`, so that it can also advise): 12 sessions of 300 hands at `learned` with main's code and with this one, the file and the council on it: every row the same.
+
+## The next exam's kit judges two versions: the bigger tree's file, alone and with the safer council (25 Dec 2026, $0)
+
+A kit, no strength result, and nothing launched. `runs/exam/next/PLAN.md` and `LAUNCH.md`.
+
+- **Two versions, one exam, cap $4 as before.** `big-tree` is the plain new file. `big-tree-council` is the same file with the frozen council that passed on the outside bot's file, read in two steps through the plain
+  file. A switch in `settings.json` turns it on, "no" until two free lab tests have passed. With "no" the plain file sees the same cards.
+- **The outside bot plays through our own reader**, the same bot to the last digit. That saves its locked-up server and about 35 minutes, which pays for the council. The seven old tables are gone, after two exams as planned.
+- **What each pair of verdicts means is fixed before any hand**, in the plan and in code with tests. A limit broken by the file refuses the council's version too, except at the weak tables alone. Which bot is fielded is the
+  owner's word; one table sets it beside the outside bot's file with the council, from the second exam.
+- **Time, estimated:** all that decides after about 86 minutes, or 117 at the lab's speed; the whole run about 136 minutes and $3.45. BR6 in the new tree is last and may be cut.
+- **The chances, by the training's own plan** (`chances.py`): the file adopted 0.93, with the council 0.77, if it is 0.2 behind R4 among strong files, +2.4 at the weak tables. At 0.5 behind: 0.31 and 0.11. The loss among strong files decides.
+- **A small whole run** with lab files, 81 minutes on 4 cores, tuning seeds 1,316,654 to 1,316,657: the job works from start to end, all four bad versions refused, `twin` 0, the known reading the same, the plain tables
+  the same to the last digit with the switch on "no". Today's engine plays the frozen council's very hands: 528 sessions at 14 tables, the same as with the build it was frozen in.
+- **Later that day:** the two free tests on the bigger tree hold, so the switch is on "yes". The engine with the play table (#383) and with the trainer's repair for many cores (#386) plays the council's hands to the last digit too, on new lab files (seeds 1,316,654 and
+  1,316,655 again), 528 sessions each.
+
+## The bigger tree's full-size training stopped itself: 64 cores do a quarter of the planned work (25 Dec 2026, $0.84)
+
+No file and no strength result. `runs/trainer_hands/full_size/RESULTS.md`.
+
+- **37,329 rounds a second on 64 cores, steady for 12 minutes.** Planned were 155,000, from 4 threads. The plan's floor is 40,000, so the job stopped, and the machine deleted itself.
+- **Likely reason: a jam.** All cores pass the same few first decisions behind simple spin locks, 4.2 waits a round. On 24 December 32 cores were faster than 64 there.
+- **Huge pages never worked on the rented machine:** 1 GB of 103. Its Linux 6.1 splits a huge page that is read before it is written. Our test machines have a newer one.
+- **Next:** a repair of the trainer, a short speed test on 64 real cores, then the same training again, all inside the owner's $7 for it.
+
+## The trainer on 64 cores: the full-size run stopped itself, a new way to share the busiest rows, a speed test ready (25 Dec 2026, $0; the stopped run $0.84)
+
+**`runs/many_cores/README.md`.** The full-size training of the bigger tree ran at 37,329 rounds a second on 64 cores, not the 155,000 planned, and stopped itself after 12 minutes by its own rule (40,000 at least). No file came of it.
+
+- **Probable cause, not proven:** all threads queue for the same few rows, the first decisions before the flop: 4.2 waits a round. The memory also got almost no huge pages (1 GB of 22), which on that system comes from reading it before writing it.
+- **Built, off unless asked for:** each thread works on its own copies of the busiest rows and merges them every 64 rounds; locks that hold up under many waiting threads; memory written before the first round.
+- **Checked:** no update is lost, compared as whole numbers at every stop, save, resume and SIGTERM, and the tests fail when the merge is broken on purpose. One thread's run is the same bit for bit as before.
+- **On 4 cores:** waits 0.30 to 0.02 a round, speed 4% lower (9% lower on 2 threads, the same on 1). There is no queue to cure there, so this says nothing about 64.
+- **Next, ready and not launched:** `runs/many_cores/PLAN.md`, one 64-core machine for about 26 minutes, about $0.65, cap $1.50. Its rules are fixed: 150,000 rounds a second or more, and the training goes as planned.
+- **The second start of the training is built too, and waits:** new sharing, one speed stop of 78,000, a name of its own, cap $6.15, dry run passed. The test's threads, rounds between two merges, memory and speed go in with one step, and nothing launches before. If the machine makes only 80,000 to 125,000 rounds a second, the file is worth what 62 to 97 of the 120 planned minutes were (`runs/trainer_hands/full_size/PLAN.md`).
+- **What old numbers cost:** the threads play from copies that lack the others' last rounds. The loss hangs on how many times the busiest rows can change in a run. On a toy game it is about 40 / the changes. In poker, 64 threads that take turns on 4 cores for 5 million rounds lose 1.44 bb/100 to today's way with 76 changes, 0.57 with 305 and 0.18 with 1,221 (each ± 0.17, two trainings a lag, half of them by the manager on another machine). The full-size run has 272,000: at most about 0.02 (estimated).
+- **On 4 threads with 1,221 changes** the new way is 0.19 ± 0.06 behind today's in four matches of the two against each other, so by the rule written before the runs it costs strength in a run that short (0.18 ± 0.18 over a stranger). With 19,531 changes 0.10 ± 0.06 is left: by the rule fixed beforehand (0.12) the loss fades, but narrowly, and it could still be a loss of about 0.1 that stays (`runs/many_cores/strength.sh`).
+- **How often to merge** (every 64, 16 or 8 rounds) is chosen by the speed test: the fewest rounds within 3% of the best speed. Seeds 1,317,801 to 1,317,840.
+
+## The trainer on 64 real cores: six times faster than before, and no update missing (25 Dec 2026, two runs, $0.54)
+
+**`runs/many_cores/RESULTS.md`.** The speed test of the entry before. Its rules were fixed beforehand. **The answer: train as planned.**
+
+- **The new way does 224,000 to 266,000 rounds a second on 64 cores**, where 150,000 were needed and 155,000 planned. Today's way does 34,000 to 51,000, and is nearly three times as fast on 32 threads as on 64.
+- **The jam was the cause:** 88% of the time of today's way goes into waiting for locks. In the new way it is 5%.
+- **The training would get** 62 threads that merge every 64 rounds, with the memory written first: 1.6 billion rounds in two hours, not 1.1.
+- **The first run still said "don't train", by the rule that one missing update is enough:** 0.04% of the regret units weren't in the rows. Not one of 2.2 billion strategies was missing.
+- **The count was at fault.** A stored regret ends at -2^31 units, and at 100 units a big blind five million rounds get there. One single thread, which nobody can clash with, "loses" regrets in the same way when the end is near, and nothing at 1 unit a big blind (`runs/many_cores/count/`, $0).
+- **The second run, at 1 unit a big blind and with nothing else changed:** 0 of 2,064,394,395,876 regret units missing, 0 of 2,184,954,749 strategies, and every speed of the new way within 3% of the first run. The rule was the same.
+
+## Does training past 3 rounds a situation still pay? Yes, in the lab (25 Dec 2026, $0)
+
+- **Question:** the next full-size training would see every situation about 3 times. Would more bring anything? One long training with today's trainer at lab size (10 card groups, 1,132 million
+  rounds), read at 1.5, 3, 6 and 15 rounds a situation against two strangers from the new trainer. Four matches a file, 8 million deals each, on the same deals.
+- **Read by the rule written before the training: still pays.** 3 to 15 rounds: **+1.28 ± 0.06 bb/100**, 21.9 errors (the bar: 0.4 and 2.5 errors). Every match alone says the same (+1.14 to +1.42).
+- **A doubling brings less each time:** +1.01, then +0.70, then +0.44 (errors 0.03 to 0.05).
+- **Not in the error: the luck of a training.** Files of one recipe have differed by 0.3 to 0.5. A second training, still running, measures it here. Not shown: that 200 card groups behave the same.
+- Adopts nothing. `runs/trainer_length/README.md`, seeds 1,316,923 to 1,316,930.
+
+## Today's safer council against single real people: 18.9 more than its file (25 Dec 2026, $0)
+
+**`runs/council/folk/README.md`.** A first look, planned before its first figure, that decides nothing. The tuning people of the folk (below), 1,000 tables of 300 hands, seed 1,317,844, a lab file with all 200 card groups.
+
+- **The safer council wins +18.9 ± 1.2 bb/100 on top of its file** (+30.1 ± 2.2 against +11.2 ± 2.2), from people that neither the council nor its models were made with.
+- **B0 still wins more there: +45.7 ± 2.2.** Real people limp a lot, and this file knows limps from the small blind only. To be played next: files that know limps from every seat.
+
+## A new kind of weak player, made of single real people: the folk (25 Dec 2026, $0)
+
+A judge for an agent that adapts to weaker players, written without knowing how that agent works. Crate:
+`engine/crates/folk` (README for the tables, `DECISIONS.md` for what was decided before any figure and what changed).
+
+- **What it is**: five invented people a table. One small network gives fold, call or raise and the size from the spot, the
+  player's own cards, their mood and a style of 32 numbers. Styles were fitted to single real people, then smoothed
+  into two or three bell curves. New people are drawn from those. No row of any real person is kept.
+- **Hands**: the HandHQ part of Zenodo 13997158 (CC BY 4.0), July 2009, six players, $1 to $10 a big blind. No file and
+  no person the exam's ranges used. 1,664 people for tuning, 1,778 others for the sealed range, 866 in no fit.
+- **Bits to foretell a hand of the 866** (117,763 hands, errors by person): this model 1.418 ± 0.024. One style for
+  everybody needs 0.132 ± 0.004 more. The exam's own 12 types need 0.124 ± 0.006 more, and 12 types learned from the same
+  people 0.084 ± 0.003 more.
+- **Spread between people** (what repeats between two halves of a person's hands): 80 to 110% of the real one in fifteen
+  habits. They play 36.7% of hands (real 35.8%), spread 13.7 (real 13.8).
+- **Solid players**: 25.0% of the seats in tuning, 15.2% in the sealed range. Everybody else is weak.
+- **Moods**: people play looser after a big loss (+2.6 ± 0.35 points) and while they are down (+1.3 ± 0.21). That is in.
+  Long rows of folds and big wins change next to nothing.
+- **What simple players win** (seed 1,317,844, 1,000 sessions of 300 hands, bb/100): `tag` +27.2 ± 1.8, `b0` +45.7 ± 2.2,
+  somebody who calls everything -1,109 ± 9, a very small strategy file +7.2 ± 2.2
+  (8 million rounds; at the exam's learned players the same file wins +29.1 ± 1.9). These people limp a lot, and the small file
+  knows little about limped pots.
+- **Speed**: five of them play 300 hands in 20 to 24 ms on one core.
+- **Weak about it**: no stacks in the hands, so everybody plays as if 100 big blinds were normal. Nobody from tables under
+  $1 a big blind. They limp a little too often (23.8%, real 21.2%). Cards were seen only at showdowns, so bluffs are the
+  least sure part.
+- **Seeds**: 1,317,841 to 1,317,860 tuning, 1,317,861 to 1,317,880 sealed. Nobody has played the sealed ones.
 
 ## How much is left at weak tables, and what leaves it there: the four kinds should vote, not agree (25 Dec 2026, $0)
 

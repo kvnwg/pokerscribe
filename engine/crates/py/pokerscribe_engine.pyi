@@ -440,6 +440,37 @@ def exam_play(
     same cards: the line `exam play` prints, as JSON (engine/crates/exam)."""
     ...
 
+def folk_play(
+    seed: int, agents: Sequence[Union[str, Agent]], sessions: int, *, first: int = 0, hands: int = 300
+) -> List[List[float]]:
+    """Tables of five invented people (engine/crates/folk): bb/100 as [agent][session], each agent in the same
+    seat on the same cards. The sessions are those of `folk play --seed`."""
+    ...
+
+class PlayTable:
+    """A table for one person (None among `names`) and our bots, with play chips, one move at a time (app/play,
+    engine/crates/play). Names as in run_match, or the exam's for a weak player of its tuning tables,
+    "formula:1316601/12#3". Refused in a process that has loaded the app's screen reader (rule 4)."""
+    def __init__(
+        self,
+        names: Sequence[Optional[str]],
+        seed: int,
+        *,
+        adviser: Optional[str] = None,
+        first_button: int = 0,
+        stack: int = 10_000,
+        small_blind: int = 50,
+        big_blind: int = 100,
+    ) -> None: ...
+    @property
+    def to_act(self) -> Optional[int]: ...
+    def deal(self) -> None: ...
+    def bot_moves(self) -> None: ...
+    def person_moves(self, action: str, amount: Optional[int] = None) -> None: ...
+    def advice(self) -> List[Tuple[str, Optional[int], float]]: ...
+    def seen(self) -> Dict[str, Any]: ...
+    def all_cards(self) -> List[List[str]]: ...
+
 def b0_range(range: bytes, seen: bytes) -> bytes:
     """The hands of `range` (card numbers, two a hand) without a card of `seen`, in order."""
     ...

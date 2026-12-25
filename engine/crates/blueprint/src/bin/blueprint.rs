@@ -8,6 +8,7 @@
 //! blueprint reference --stack BB [--hands N] [--seed S] [--settings LIST]
 //! blueprint bench --spec FILE [--seconds S] [--warmup S] [--threads 1,2,4] [--players N]
 //!                 [--huge-pages on|off]
+//! blueprint speeds --plan FILE [--out FILE]
 //! blueprint size --stack BB --menu NAME --buckets B [--players N [--limp RULE] [--share RULE]]
 //! blueprint compare --a DEALS --b DEALS
 //! blueprint gate --plan FILE
@@ -832,6 +833,15 @@ fn bench(a: &Args) -> Result<(), String> {
     Ok(())
 }
 
+/// `speeds --plan FILE [--out FILE]`: the every-hand trainer's speed in several ways
+/// (`blueprint::speeds`), a line of JSON for each.
+fn speeds(a: &Args) -> Result<(), String> {
+    let text = fs::read_to_string(a.need("plan")?).map_err(|e| format!("--plan: {e}"))?;
+    let plan: blueprint::speeds::Plan =
+        serde_json::from_str(&text).map_err(|e| format!("--plan: {e}"))?;
+    blueprint::speeds::run(&plan, |line| append(a.get("out"), line))
+}
+
 /// `--huge-pages on|off`: whether the solver's big arrays are marked for huge pages
 /// (`cfr::huge_pages`), on unless turned off.
 fn huge_pages(a: &Args) -> Result<bool, String> {
@@ -1063,6 +1073,24 @@ struct CloudConfig<S> {
     /// files and lines, without a file and its weights in memory. Needs `training.dense`.
     #[serde(default)]
     streamed_export: bool,
+    /// Every-hand runs: how the threads share the busiest rows (`cfr::Sharing`), and whether the
+    /// arrays get their memory before the first round (`cfr::Mccfr::write_first`). They change
+    /// how fast a run is, not what it learns from, so they are not the spec's; a restart may
+    /// change them. Left out: as before.
+    #[serde(default)]
+    sharing: Option<SharingSettings>,
+    #[serde(default)]
+    written_first: bool,
+}
+
+#[derive(serde::Deserialize, Clone, Copy)]
+#[serde(deny_unknown_fields)]
+struct SharingSettings {
+    patient: bool,
+    merge_every: u32,
+    /// For measuring only: the threads take turns on this many cores (`cfr::Mccfr::take_turns`).
+    #[serde(default)]
+    cores: usize,
 }
 
 fn strategy_prefix() -> String {
@@ -1317,7 +1345,22 @@ fn cloud_with<S: RunSpec + 'static>(
     let every_hand = config.spec.training().every_hand;
     let report_minutes = config.report_minutes.or(every_hand.then_some(1.0));
     let prefix = config.stage_prefix.clone();
+    if (config.sharing.is_some() || config.written_first) && !every_hand {
+        return Err("--config: sharing and written_first are for an every-hand run".into());
+    }
     let mut run = Trainer::open(config.spec, &dir).map_err(|e| e.to_string())?;
+    if let Some(s) = config.sharing {
+        run.solver.set_sharing(cfr::Sharing {
+            patient: s.patient,
+            merge_every: s.merge_every,
+        });
+        run.solver.take_turns(s.cores);
+    }
+    let written = config.written_first.then(|| {
+        let timer = Instant::now();
+        let bytes = run.solver.write_first(run.spec.training().threads);
+        json!({"bytes": bytes, "seconds": timer.elapsed().as_secs_f64()})
+    });
     let started_at = run.solver.iterations();
     let mut event = json!({
         "event": if started_at > 0 { "resumed" } else { "started" },
@@ -1328,6 +1371,16 @@ fn cloud_with<S: RunSpec + 'static>(
         "players": run.solver.game().num_players(),
         "huge_pages": huge_pages_report(),
     });
+    // Only when asked for, so the line is as before without them.
+    if let Some(s) = config.sharing {
+        event["sharing"] = json!({"patient": s.patient, "merge_every": s.merge_every});
+        if s.cores > 0 {
+            event["sharing"]["cores"] = json!(s.cores);
+        }
+    }
+    if let Some(written) = written {
+        event["written_first"] = written;
+    }
     // Shared storage only (the progress lines' information sets are then the groups'), so
     // the line is as before without it.
     if let Some(groups) = run.solver.game().game_info().groups {
@@ -1873,6 +1926,7 @@ fn main() -> ExitCode {
             "lbr" => lbr_command(&a),
             "reference" => reference(&a),
             "bench" => bench(&a),
+            "speeds" => speeds(&a),
             "size" => size(&a),
             "compare" => compare(&a),
             "gate" => gate_command(&a),
@@ -1885,7 +1939,7 @@ fn main() -> ExitCode {
             _ => Err(format!("unknown command {cmd:?}")),
         }),
         None => Err(
-            "a command: train, lbr, reference, bench, size, compare, gate, export, \
+            "a command: train, lbr, reference, bench, speeds, size, compare, gate, export, \
                      respond, respond-value, table-match, post-process, pack, unpack, latency or info"
                 .into(),
         ),

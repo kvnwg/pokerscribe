@@ -330,6 +330,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3e44f110d1777dc6559a51e7d45083945ded4f1bf3305494350f693b6d20b9c8"
 
 [[package]]
+name = "folk"
+version = "0.1.0"
+dependencies = [
+ "arena",
+ "eval",
+ "exam",
+ "nlhe",
+ "rayon",
+ "search",
+ "serde_json",
+]
+
+[[package]]
 name = "format"
 version = "0.1.0"
 dependencies = [
@@ -559,6 +572,24 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c938015719552d665fd0553b90d96cd7ff58e83e4c061ca99e6bb78865a72752"
 
 [[package]]
+name = "play"
+version = "0.1.0"
+dependencies = [
+ "abstraction",
+ "arena",
+ "blueprint",
+ "cfr",
+ "council",
+ "eval",
+ "exam",
+ "lbr",
+ "nlhe",
+ "outside",
+ "search",
+ "serde_json",
+]
+
+[[package]]
 name = "plotters"
 version = "0.3.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -629,9 +660,11 @@ dependencies = [
  "cfr",
  "eval",
  "exam",
+ "folk",
  "format",
  "lbr",
  "nlhe",
+ "play",
  "policynet",
  "pyo3",
  "pyo3-build-config",

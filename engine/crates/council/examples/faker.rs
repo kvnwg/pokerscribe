@@ -176,7 +176,7 @@ fn main() {
     let get = |key: &str, usual: &'static str| args.get(key).copied().unwrap_or(usual);
     let number = |key: &str, usual: &'static str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
     let seed = number("seed", "0");
-    assert!((1_317_111..=1_317_200).contains(&seed), "--seed: one of the council's");
+    assert!((1_317_111..=1_317_200).contains(&seed) || (1_317_781..=1_317_800).contains(&seed), "--seed: one of the council's");
     let tables = number("tables", "0");
     assert!((1_316_601..=1_316_700).contains(&tables), "--tables: a tuning seed");
     let how = get("how", "station").to_string();
