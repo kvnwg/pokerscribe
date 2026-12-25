@@ -66,8 +66,10 @@
 //! version 2 with the run's layout.
 
 use std::fs::{self, File};
-use std::io::{self, BufReader, BufWriter, Read, Write};
+use std::io::{self, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
+use std::sync::mpsc::{channel, sync_channel, Receiver, SyncSender};
+use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use crate::dense::DenseLayout;
@@ -142,15 +144,71 @@ impl Checksum {
     }
 }
 
-struct Out<W: Write> {
-    file: BufWriter<W>,
+/// A file that a thread of its own writes, so that the next block is gathered and summed while the last one goes out. A Spot
+/// machine is taken away 120 seconds after the notice, and a checkpoint can have more than 100 GB.
+struct Behind {
+    block: Vec<u8>,
+    full: SyncSender<Vec<u8>>,
+    /// Blocks that are written, to be filled again.
+    empty: Receiver<Vec<u8>>,
+    thread: JoinHandle<io::Result<File>>,
+}
+
+const BLOCK: usize = 4 << 20;
+const BLOCKS: usize = 4;
+
+impl Behind {
+    fn new(mut file: File) -> Behind {
+        let (full, blocks) = sync_channel::<Vec<u8>>(BLOCKS);
+        let (back, empty) = channel();
+        for _ in 0..BLOCKS {
+            let _ = back.send(Vec::with_capacity(BLOCK));
+        }
+        let thread = std::thread::spawn(move || {
+            for block in blocks {
+                file.write_all(&block)?;
+                let _ = back.send(block);
+            }
+            Ok(file)
+        });
+        Behind { block: Vec::with_capacity(BLOCK), full, empty, thread }
+    }
+
+    fn write(&mut self, mut bytes: &[u8]) -> io::Result<()> {
+        while !bytes.is_empty() {
+            let (now, rest) = bytes.split_at(bytes.len().min(BLOCK - self.block.len()));
+            self.block.extend_from_slice(now);
+            bytes = rest;
+            if self.block.len() == BLOCK {
+                // No block comes back if the thread has ended, which it only does on an error: `finish` says which.
+                let mut next = self.empty.recv().map_err(|_| io::Error::other("the file can't be written"))?;
+                next.clear();
+                let _ = self.full.send(std::mem::replace(&mut self.block, next));
+            }
+        }
+        Ok(())
+    }
+
+    /// Everything is on the disk, or why it isn't. `so_far`: how the writing went.
+    fn finish(self, so_far: io::Result<()>) -> io::Result<()> {
+        let Behind { block, full, thread, .. } = self;
+        let _ = full.send(block);
+        drop(full);
+        let file = thread.join().expect("the writer doesn't panic")?;
+        so_far?;
+        file.sync_all()
+    }
+}
+
+struct Out {
+    file: Behind,
     sum: Checksum,
 }
 
-impl<W: Write> Out<W> {
+impl Out {
     fn bytes(&mut self, b: &[u8]) -> io::Result<()> {
         self.sum.update(b);
-        self.file.write_all(b)
+        self.file.write(b)
     }
     fn u8(&mut self, x: u8) -> io::Result<()> {
         self.bytes(&[x])
@@ -219,7 +277,8 @@ impl<R: Read> In<R> {
     }
 }
 
-fn tmp_path(path: &Path) -> PathBuf {
+/// Where a save of `path` is written before it is whole. A process killed in the middle leaves it behind.
+pub fn unfinished(path: &Path) -> PathBuf {
     let mut name = path.file_name().unwrap_or_default().to_os_string();
     name.push(".tmp");
     path.with_file_name(name)
@@ -231,7 +290,7 @@ impl<G: Game> Mccfr<G> {
     /// time `&self` can be had.
     pub fn save(&self, path: impl AsRef<Path>) -> io::Result<()> {
         let path = path.as_ref();
-        let tmp = tmp_path(path);
+        let tmp = unfinished(path);
         if let Err(e) = self.write_checkpoint(&tmp) {
             let _ = fs::remove_file(&tmp);
             return Err(e);
@@ -253,11 +312,15 @@ impl<G: Game> Mccfr<G> {
     }
 
     fn write_checkpoint(&self, path: &Path) -> io::Result<()> {
-        let file = File::create(path)?;
         let mut out = Out {
-            file: BufWriter::with_capacity(BUFFER, file),
+            file: Behind::new(File::create(path)?),
             sum: Checksum::default(),
         };
+        let written = self.write_all_to(&mut out);
+        out.file.finish(written)
+    }
+
+    fn write_all_to(&self, out: &mut Out) -> io::Result<()> {
         let cfg = &self.core.cfg;
         out.bytes(MAGIC)?;
         out.u32(match self.core.places {
@@ -343,9 +406,7 @@ impl<G: Game> Mccfr<G> {
                 self.core.sums.dump(used_sums, |bytes| out.bytes(bytes))?;
                 out.bytes(END)?;
                 let sum = out.sum.finish();
-                out.file.write_all(&sum.to_le_bytes())?;
-                out.file.flush()?;
-                return out.file.get_ref().sync_all();
+                return out.file.write(&sum.to_le_bytes());
             }
         };
         let used = table.used_slots();
@@ -374,9 +435,7 @@ impl<G: Game> Mccfr<G> {
         self.core.sums.dump(used, |bytes| out.bytes(bytes))?;
         out.bytes(END)?;
         let sum = out.sum.finish();
-        out.file.write_all(&sum.to_le_bytes())?;
-        out.file.flush()?;
-        out.file.get_ref().sync_all()
+        out.file.write(&sum.to_le_bytes())
     }
 
     /// Loads the run saved at `path`, ready to continue. `game` must be the
@@ -849,11 +908,33 @@ mod tests {
     }
 
     #[test]
+    fn a_file_written_behind_holds_every_byte_in_order() {
+        let path = std::env::temp_dir().join(format!("cfr-behind-{}", std::process::id()));
+        let data: Vec<u8> = (0..7 * BLOCK as u64 + 12_345).map(|i| (i.wrapping_mul(0x9E37_79B9) >> 13) as u8).collect();
+        for (len, piece) in [(0, 1), (5, 5), (BLOCK, 1_000), (data.len(), 65_537), (data.len(), 3 * BLOCK)] {
+            let mut file = Behind::new(File::create(&path).unwrap());
+            let written = data[..len].chunks(piece).try_for_each(|b| file.write(b));
+            file.finish(written).unwrap();
+            assert!(fs::read(&path).unwrap() == data[..len], "{len} in pieces of {piece}");
+        }
+        fs::remove_file(&path).unwrap();
+        // A full disk is an error with its own words, noticed early or late.
+        #[cfg(target_os = "linux")]
+        for len in [10, data.len()] {
+            let mut file = Behind::new(File::options().write(true).open("/dev/full").unwrap());
+            let written = data[..len].chunks(65_536).try_for_each(|b| file.write(b));
+            assert_eq!(written.is_err(), len > 10);
+            let why = file.finish(written).unwrap_err();
+            assert_eq!(why.kind(), io::ErrorKind::StorageFull, "{why}");
+        }
+    }
+
+    #[test]
     fn the_temporary_file_sits_next_to_the_checkpoint() {
         assert_eq!(
-            tmp_path(Path::new("/a/b/run.ckpt")),
+            unfinished(Path::new("/a/b/run.ckpt")),
             Path::new("/a/b/run.ckpt.tmp")
         );
-        assert_eq!(tmp_path(Path::new("run")), Path::new("run.tmp"));
+        assert_eq!(unfinished(Path::new("run")), Path::new("run.tmp"));
     }
 }

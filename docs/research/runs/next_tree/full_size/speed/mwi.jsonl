@@ -1,0 +1,9 @@
+{"event": "started", "iterations": 0, "written_first": {"bytes": 6100615168, "seconds": 0.924725698}, "threads": 4}
+{"iterations": 169333, "iterations_per_second": 11287.597602820688, "nodes_per_second": 8145240.297842996, "visited": 8547725, "info_sets": 239210744, "resident_bytes": 7669198848, "peak_resident_bytes": 7862378496}
+{"iterations": 410850, "iterations_per_second": 16098.373398147658, "nodes_per_second": 14167341.724489048, "visited": 11576471, "info_sets": 239210744, "resident_bytes": 7670616064, "peak_resident_bytes": 7863947264}
+{"event": "saved", "iterations": 564750, "save_seconds": 4.180133134}
+{"iterations": 644116, "iterations_per_second": 15544.463721492277, "nodes_per_second": 14695106.976161888, "visited": 13413233, "info_sets": 239210744, "resident_bytes": 7671398400, "peak_resident_bytes": 7864561664}
+{"iterations": 853711, "iterations_per_second": 13971.169717156728, "nodes_per_second": 13740969.407712787, "visited": 14604734, "info_sets": 239210744, "resident_bytes": 7671787520, "peak_resident_bytes": 7864995840}
+{"iterations": 1029468, "iterations_per_second": 11707.014101750356, "nodes_per_second": 11732304.175017074, "visited": 15371338, "info_sets": 239210744, "resident_bytes": 7671984128, "peak_resident_bytes": 7865262080}
+{"iterations": 1048036, "iterations_per_second": 15269.985983981844, "nodes_per_second": 15479481.178377122, "visited": 15448849, "info_sets": 239210744, "resident_bytes": 7672045568, "peak_resident_bytes": 7865262080}
+{"event": "saved on SIGTERM", "iterations": 1048036, "save_seconds": 5.367732416}

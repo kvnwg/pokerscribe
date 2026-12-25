@@ -1312,7 +1312,8 @@ def check(ctx: Ctx) -> int:
                 "against the machine")
     disk = s.disk_needed_gb()
     if disk is not None and int(s.DISK_SIZE_GB or 0) >= disk:
-        ok(True, f"disk {s.DISK_SIZE_GB} GB holds 4 checkpoints of {float(s.CHECKPOINT_GB):g} "
+        ok(True, f"disk {s.DISK_SIZE_GB} GB holds {s.CHECKPOINTS_ON_DISK} checkpoints of "
+                 f"{float(s.CHECKPOINT_GB):g} "
                  f"GB, {float(s.ARTIFACTS_GB or 0):g} GB of artifacts and the system "
                  f"({disk:g} GB)")
     files = trainer_file_list(s) if not any("TRAINER_FILES" in p for p in problems) else []

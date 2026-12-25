@@ -136,7 +136,7 @@ def main(argv):
     cmd, rest = argv[1], [a for a in argv[2:]]
     if cmd == "cp":
         args = [a for a in rest if a == "-" or not a.startswith("-")]
-        if len(args) > 2:
+        if len(args) > 2 or args[-1].startswith("gs://") and args[-1].endswith("/"):        # one file into a folder too
             dst = args[-1]
             if dst.startswith("gs://") and dst.endswith("/"):
                 pairs = [(src, dst + os.path.basename(src)) for src in args[:-1]]

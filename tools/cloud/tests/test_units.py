@@ -1240,6 +1240,11 @@ def test_known_machines_memory_and_disk_rules(tmp_path):
     assert make_settings(tmp_path, CHECKPOINT_GB="4.9", ARTIFACTS_GB="7",
                          DISK_SIZE_GB="80").problems() == []
     assert make_settings(tmp_path).disk_needed_gb() is None
+    # A trainer that waits for room needs two.
+    two = make_settings(tmp_path, CHECKPOINT_GB="4.9", ARTIFACTS_GB="7", DISK_SIZE_GB="50", CHECKPOINTS_ON_DISK="2")
+    assert two.disk_needed_gb() == pytest.approx(46.8) and two.problems() == []
+    one = make_settings(tmp_path, CHECKPOINT_GB="4.9", DISK_SIZE_GB="80", CHECKPOINTS_ON_DISK="1")
+    assert any("CHECKPOINTS_ON_DISK: at least 2" in p for p in one.problems())
 
 
 def test_trainer_files_must_exist_and_cover_the_config(tmp_path):
