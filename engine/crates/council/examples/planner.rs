@@ -148,7 +148,7 @@ impl Live {
             self.council.open_against(6, me as usize, &known)[0].is_some()
         };
         let open: [bool; 5] = std::array::from_fn(|k| is_open(k as u32 + 1));
-        let accounts: Vec<f64> = councils.values().map(|x| x[&0].paid()).collect();
+        let accounts: Vec<f64> = councils.values().map(|x| x[&0].left(5)).collect();
         let account = if accounts.is_empty() { self.credit } else { accounts.iter().sum::<f64>() / accounts.len() as f64 };
         let count = open.iter().filter(|x| **x).count();
         self.stood.lock().expect("no thread has died").insert((self.session, self.number), (count, account));
