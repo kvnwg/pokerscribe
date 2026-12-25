@@ -2,6 +2,8 @@
 
 READY FOR THE PR: the next tree
 
+(The second lab of two files is on this branch too, `../council/two_files/SECOND_LAB.md`: my session may push only here, not to a new branch. It adds a plan, scripts and seeds, no engine code. The pull request can take it along, or stop at commit `9e7886b71`.)
+
 **ANSWER: no. Neither form passes, and the full-size training isn't proposed.** (18:00 UTC, 25 December 2026. Read once at 17:59 UTC with all four machines, by the rule in `PLAN.md`. $0.)
 
 Each form minus today's tree (`mwi`, 40 minutes), at equal memory in training and equal training time. bb/100, ± one error over four pairs of trainings:
