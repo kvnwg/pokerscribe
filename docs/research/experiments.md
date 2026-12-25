@@ -12449,6 +12449,16 @@ The second pilot in the same lab, one training a form, nothing adopted. `runs/tr
 - **The likely reason:** ours learns in only half of the rounds. With nobody weak at all, such a file already wins 0.5 to 5.0 less at the weak tables than one trained as today.
 - **What it doesn't say:** all of it is after equal time, 12 minutes. A long training may pay for the second set. Nobody has measured that.
 
+## Bolder files for the council's switch: twice the weak players, 1.7 times the gain and 1.7 times the price (25 Dec 2026, $0)
+
+Files that practised with weak seats, for single hands against players who are surely unlike us. No rule and no strength claim here. `runs/trainer_hands/weak_seats/BOLDER.md`, seeds 1,318,310 to 1,318,312.
+
+- **The price** of a file is what the worst of fcpa6, off6 and trap6 wins more a hand from it than from the base, two errors on top, by 3.25: 0.028 big blinds for td10, 0.050 for td20, 0.051 for a10, 0.072 for gr10, 0.122 for gr20. What the attackers are booked more comes on top, from the switch's own script.
+- **The gain at tables whose makers a file never met,** bb/100 more than the base: td10 6.2 and 6.4, td20 10.8 and 11.1, gr10 15.6 and 19.2, gr20 33.0 and 27.0 (errors 0.3 to 0.6).
+- **Bolder isn't better value.** From p = 0.1 to 0.2 price and gain both grow about 1.7 times.
+- **The loss among strong strangers grows much faster:** gr10 1.8, gr20 9.7, td10 0.1, td20 1.8. With at most 0.4 bb/100 allowed in all, gr20 may play in 4% of their hands, gr10 and td20 in 22%.
+- **`gut` was played and not read:** it judges the switch's second reading.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

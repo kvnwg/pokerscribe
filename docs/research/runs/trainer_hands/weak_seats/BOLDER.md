@@ -1,6 +1,6 @@
 # Bolder files: practised with more weak players, for a hand here and there ($0)
 
-Written on 25 December 2026, 18:10 UTC, on the manager's word, **before any of these files is trained.** **BOLDER FILES (20:37 UTC): every price at p = 0.1 and those of td20 and gr20 are there, before the bookings: td10 0.028 blinds a hand, td20 0.050, a10 0.051, gr10 0.072, gr20 0.122. At tables whose makers they never met td10 wins 6, td20 11, gr10 16 and 19, gr20 33 and 27. gr20 may play in at most 4% of a strong stranger's hands, td20 and gr10 in 22%, td10 and a10 in all. gr40 is trained (20:49 UTC). The switch's script goes first now, so the other files at p = 0.4 and the matches of gr40 wait for a gap.** Nothing is launched and nothing is adopted by this.
+Written on 25 December 2026, 18:10 UTC, on the manager's word, **before any of these files is trained.** **BOLDER FILES, the end (20:53 UTC): the prices before the bookings are td10 0.028 blinds a hand, td20 0.050, a10 0.051, gr10 0.072, gr20 0.122. At tables whose makers they never met td10 wins 6, td20 11, gr10 16 and 19, gr20 33 and 27. From p = 0.1 to 0.2 price and gain both grow about 1.7 times, so a bolder file isn't better value, only bigger on both sides. And gr20 may play in at most 4% of a strong stranger's hands, td20 and gr10 in 22%, td10 and a10 in all.** Nothing is launched and nothing is adopted by this.
 
 **Like you're five.** Our bot that practised with bad players is too greedy to play always: clever players take money from it. But maybe we only let it out to play when everybody at the table is surely a bad player. Then it may be even greedier. Here we make greedier ones and measure two things: how much more they take from bad players, and how much a clever player takes from them.
 
@@ -16,8 +16,10 @@ The first pilot's form and recipe: weak seats and nobody else, no free opponent,
 | gr20 | G and R only | 0.2 | 1,318,310 |
 | td20 | T and D only | 0.2 | 1,318,311 |
 | gr40 | G and R only | 0.4 | 1,318,312 |
-| td40 | T and D only | 0.4 | 1,318,313 |
-| a40 | All four kinds | 0.4 | 1,318,314 |
+| td40 | T and D only | 0.4 | 1,318,313, never used |
+| a40 | All four kinds | 0.4 | 1,318,314, never used |
+
+**The files at p = 0.4 are given up on the manager's word (20:53 UTC):** another lab's gr40 loses 43 alone among strangers. gr40 was trained here but never judged, td40 and a40 weren't trained. a20's attackers weren't played either.
 
 The seeds stood in the block for the council, which never needed them.
 
@@ -51,6 +53,5 @@ bb/100, minus e0 on the same cards, ± the cards alone. A dash isn't played yet.
 | td10 | -0.06 ± 0.03 | -0.34 ± 0.06 | +3.95 ± 1.28 | +5.22 ± 1.29 | +6.76 ± 1.09 | **+6.22 ± 0.30** | **+6.39 ± 0.37** | +9.05 ± 0.34 | +9.84 ± 0.44 | 0.028 | all |
 | gr20 | -9.70 ± 0.09 | -30.63 ± 0.18 | +25.38 ± 1.56 | +36.47 ± 1.63 | +28.64 ± 1.41 | +27.39 ± 0.47 | +33.28 ± 0.57 | **+32.99 ± 0.51** | **+26.97 ± 0.59** | 0.122 | 4% |
 | td20 | -1.78 ± 0.04 | +0.29 ± 0.08 | +10.57 ± 1.36 | +13.42 ± 1.42 | +11.94 ± 1.19 | **+10.83 ± 0.34** | **+11.08 ± 0.42** | +20.32 ± 0.39 | +15.31 ± 0.48 | 0.050 | 22% |
-| gr40 | - | - | - | - | - | - | - | - | - | - | - |
 
 **Where each file is:** on the lab's machine, `/root/weak-lab/pilot/NAME-time.bps`, cards `/root/weak-lab/k20`. `programs/read_weak.py bold` prints this table.

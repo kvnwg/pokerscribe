@@ -1,6 +1,6 @@
 # Weak seats: does it help to practise with real kinds of weak players? ($0)
 
-Started on 25 December 2026, 10:39 UTC. The question is the manager's. **VERDICT (13:35 UTC): none. No form passes the pilot's rule, so there is no reading and no big training with weak seats.** The other attackers are read too (15:11 UTC) and say the same. A second hundred of the council's sessions is still being played and can't change that. Nothing is launched and nothing is adopted by this. **One more try, with the cure that the review names, has its own page: `PILOT2.md`.**
+Started on 25 December 2026, 10:39 UTC. The question is the manager's. **VERDICT (13:35 UTC): none. No form passes the pilot's rule, so there is no reading and no big training with weak seats.** The other attackers are read too (15:11 UTC) and say the same. A second hundred of the council's sessions was never played; it could not have changed that. Nothing is launched and nothing is adopted by this. **One more try, with the cure that the review names, has its own page: `PILOT2.md`.**
 
 **Like you're five.** Our bot learns by playing against itself. Everybody at that table plays well, so it never learns what to do with somebody who plays badly. Now we sit down some bad players at the practice table. We don't tell the bot who they are. It has to notice.
 
@@ -239,7 +239,7 @@ The same council as our best bot's, on the same players and cards. bb/100, at ta
 | **Together** | | **+11.9 ± 0.4** | | | **+11.3 ± 1.1** |
 
 - **Nearly all of the gain is left.** The council wins 0.5 ± 1.0 less on the files that practised with weak seats. So the two don't take the same money, as far as this can see.
-- By rule 3 that is still "not known yet", because the error is 1.1 and the rule wants 1. A second hundred of sessions is played after the bolder files (`BOLDER.md`) and will settle it. It changes nothing about the verdict: rules 1 and 2 failed.
+- By rule 3 that is still "not known yet", because the error is 1.1 and the rule wants 1. A second hundred of sessions was never played: the machine went to the switch (`BOLDER.md`). It changes nothing about the verdict: rules 1 and 2 failed.
 
 ## The review and what was done about it (`REVIEW.md`, 12:55 UTC, taken in at 13:38)
 
