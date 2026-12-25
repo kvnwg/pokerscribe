@@ -69,16 +69,17 @@ Both machines have 4 processor threads and a very fast connection. A PC at home 
   - On a small or enlarged screen everything is drawn a little smaller. Else the buttons would lie below the edge of the screen.
   - The gaps in the column on the right are 2 to 4 points smaller, on every system. Windows' letters are taller, and one line lay on the advice.
 - **The hand files** end their lines the same way on every system.
-- **No new package** and no Visual Studio.
+- **No new package,** and nothing from Microsoft to install.
 
 ## The council's hands and the code's mark
 
-COUNCIL_RESULT
+**All 14 tables, 528 sessions, are the same to the last digit** with this code as with the build the council was frozen in. The new mark is `0a89475e85b8694a`; without the changes for Windows it was `1a17907c9208ed61`. It is written only here and in `RESULTS.md`.
+The next exam's settings need the mark of the code they are played with (`../exam/next/prepare.py code`).
 
 ## What isn't shown
 
 - **A real PC at home,** with a person in front of it. The machine runs Windows Server. Windows 10 and 11 weren't tried.
-- **Windows' warnings about files from the internet.** The machine got PokerScribe with `git`, not as a ZIP file.
+- **The download itself and Windows' warnings.** The machine got PokerScribe with `git`. Only the scripts were made to look as from a ZIP file: the same line ends, and Windows' mark "from the internet".
 - **The big file.** Nobody has made its small form yet, and the machine is too small for the old form.
 - **The way of the big file to a PC:** the folder is copied from the Mac with a USB stick. That is only written down.
 - **A Mac.** Nothing here ran on one.

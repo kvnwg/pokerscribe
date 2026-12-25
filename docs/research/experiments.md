@@ -12466,9 +12466,18 @@ bb/100 over R4 in the same seat, both tests together:
 - **Exactly the same:** 160,397,865 and 2,548,872,495 numbers asked, 0 different, and the old files come back byte for byte. 320 council sessions, 1,600 at strong tables, 4,000 deals of fcpa6 and 200 of wide-T,
   the ordinary file with the old programs against the small one with the new: the same to the last digit. BR6 on the small bot finds the very same response.
 - **Speed:** level where both fit into memory, a bit faster with 6 GB free. With 200 card groups the council is level too.
-- **Today's council plays its very hands with this build:** 14 tables, 528 sessions, the same to the last digit as with the frozen one. The code's new mark is `1a17907c9208ed61`; it stands only on the page. The next exam's settings need it.
+- **Today's council plays its very hands with this build:** 14 tables, 528 sessions, the same to the last digit as with the frozen one. The code's mark was `1a17907c9208ed61`; the changes for Windows below made another.
 - **The play table** opens the small file with the council in about 10 seconds, takes 1.1 GB of memory, and a bot thinks half a second at the longest. Tried on Linux only.
 - No strength question was asked, nothing is adopted. `runs/small_own_file/RESULTS.md`; seeds 1,318,226 and 1,318,229 to 233, and the exam's tuning seed 1,316,672 again.
+
+## The play table on a Windows PC (25 Dec 2026, $0)
+
+- **It works there,** on rented machines at GitHub: one script, `play_windows.cmd`, does everything once Python and Rust are installed, and without Visual Studio. The first time takes 13 to 18 minutes with 4 processor threads and
+  about 3 GB of disk, of which about 2 stay in use.
+- **The same bot as on Linux,** number for number, when it is made with one thread. The robot's 40 hands against it are the same too, and so are those from the small form.
+- **A new check, `windows-play.yml`,** by hand and on pull requests that touch the table or the engine under it: the owner's script on a fresh machine, then all 32 tests of the table.
+- **Nothing changes for the engine on Linux.** The council plays its 528 sessions again to the last digit. The code's new mark is `0a89475e85b8694a`.
+- **Not shown:** a real PC at home, Windows 10 or 11, the big file, a Mac. No strength question was asked. `runs/small_own_file/WINDOWS.md`; no seeds.
 
 ## Research notes (paraphrased, with sources)
 

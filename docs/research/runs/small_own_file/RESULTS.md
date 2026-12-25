@@ -5,7 +5,7 @@
 
 - **Same name in our programs:** `blueprint:FILE?tables=DIR`. The first bytes say which kind of file it is. Old files play as before.
 - **Nothing is adopted here.** It is a way to store a file, not a new version of a bot.
-- **The next step** is one line on the machine that has the big file anyway: `ON_THE_MACHINE.md`. Then three steps for the owner: `docs/PLAY_TABLE.md`, "Our full-size bot, in the small form".
+- **The next step** is the step `small` of the second rented job, which has the big file anyway (`../exam/after2/PLAN.md`). Then three steps for the owner: `docs/PLAY_TABLE.md`, "Our full-size bot, in the small form".
 
 ## How small?
 
@@ -108,9 +108,10 @@ Not worth it (`README.md`, at the end). A general packer would save about anothe
 
 **Yes. All 14 tables, 528 sessions, are the same to the last digit** as with the build the council was frozen in (`../exam/next/same_council.py`). In 418 of them it played otherwise than the file alone.
 
-- **The new mark of the code: `1a17907c9208ed61`,** with main as of 25 December, 11:52 UTC, merged in. This change touches `engine/crates/blueprint/src`, which the exam's mark covers.
+- **The new mark of the code: `0a89475e85b8694a`,** with the changes for Windows (`WINDOWS.md`) and main as of 25 December, 12:48 UTC. **The council played all 14 tables once more with exactly this code:** again no difference.
+- **Main already has the small form, without the changes for Windows.** That code has the mark `1a17907c9208ed61`.
 - **It is written only here.** `../exam/next/settings.json` keeps the mark of the third exam, which was played with the code of that time. Whoever prepares the next exam writes the new one there.
-- **The runs were made before that merge,** with the mark `6d8114d9ec883e12`. The merged `exam` and `lbr6` came out byte for byte the same programs, so everything on this page holds for them. Only `blueprint` changed, by the repair of
+- **The other runs on this page were made earlier,** with the mark `6d8114d9ec883e12`. After the first merge of main `exam` and `lbr6` were byte for byte the same programs, so everything here holds for them. Only `blueprint` changed, by the repair of
   BR6: with it the small bot's file is made byte for byte the same again, and BR6 finds the same response on both files.
 - **The files** were lab files with 10 card groups, trained for 40 to 160 seconds. That says nothing about strength.
 
@@ -121,9 +122,10 @@ Not worth it (`README.md`, at the end). A general packer would save about anothe
 - **Python:** the exam's kit, the engine's module, the play table and the smoke test: 350 passed.
 - **A trial of the machine's line** on the small bot: the folder came out as described, and with one wrong byte in the small file the line stopped before the upload.
 - **Again after main was merged in:** the two crates that the merge touched, 181 Rust tests, and the Python tests of the exam, the council's sealed list, the job's supervisor and the play table, 393. All passed.
-- **Run by hand on this machine.** GitHub's checks run when this goes to main.
+- **With the final code, after the second merge:** all Rust tests of the engine, 1,383 passed, none failed, 51 slow ones left out. 547 Python tests of the play table, the exam, the cloud tools and the runs' own programs, and those of the engine's module: all passed, none skipped.
+- **Run by hand on this machine.** GitHub's Linux checks run when this goes to main. The one for Windows has run on the branch: `WINDOWS.md`.
 
 ## What isn't shown
 
 - **The big file itself:** its size, its times and its check. That is the step on the rented machine.
-- **A Mac.** Everything ran on Linux.
+- **A Mac.** Everything ran on Linux, and the play table also on Windows.
