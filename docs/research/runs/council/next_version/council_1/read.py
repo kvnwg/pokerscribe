@@ -84,8 +84,13 @@ def trick_lines(all_: Dict[str, List[tuple]]) -> List[str]:
 
 # --- fresh tables ---------------------------------------------------------------------------------------------
 
+def per_100(r: Dict[str, str], what: str) -> float:
+    """A row's figure in bb/100. `lab` writes bb/100; `room` writes the big blinds of the whole session, and beside them those of its three parts."""
+    return float(r[what]) * (100 / int(r["hands"]) if f"{what}_1" in r else 1.0)
+
+
 def rows(files: List[str], names: List[str]) -> Tuple[Rows, int]:
-    """The rows of `room` or `lab`: the plain file first, then the forms in their order."""
+    """The rows of `room` or `lab`: the plain file first, then the forms in their order. All in bb/100."""
     out: Rows = {n: {} for n in names}
     illegal = 0
     for p in files:
@@ -97,7 +102,7 @@ def rows(files: List[str], names: List[str]) -> Tuple[Rows, int]:
             assert [r["arm"] == "plain" for r in x] == [True] + [False] * len(names) and s not in out[names[0]], f"{p}: other arms, or a session twice"
             illegal += sum(int(r["illegal"]) for r in x)
             for n, r in zip(names, x[1:]):
-                out[n][s] = {"played": float(r["played"]) - float(x[0]["played"]), "priced": float(r["priced"]), "changed": float(r["changed"]) / max(1.0, float(r["moves"]))}
+                out[n][s] = {"played": per_100(r, "played") - per_100(x[0], "played"), "priced": per_100(r, "priced"), "changed": float(r["changed"]) / max(1.0, float(r["moves"]))}
     return out, illegal
 
 
