@@ -30,6 +30,8 @@ Shown beside it, no rule: the exam's three weak kinds, d against X at one table,
 **The pilot comes first,** on one pair of seeds. It has to show that b - X is at least 5 errors, and it chooses the way of d and its settings. They are written down here before the reading. In the reading X is made like B: by the old way of training, stored
 in 255ths, and with holes (B has nothing stored for 5.5% of the decisions it meets).
 
+**What going on from the outside bot's file itself would need, and cost:** [FROM_B.md](FROM_B.md).
+
 ## Ways to try (as planned at the start; what came of them is in the pilot)
 
 | Way | The missing regrets | The missing sums |
@@ -129,5 +131,7 @@ leaves 0.5%, far less than B has. In our own pages B lacks an answer for 0.2 to 
 **Shown beside it, no rule:** the exam's three weak kinds (tuning seeds 1,316,692 to 695, 8,000 sessions), d against X and d against c at one table (3M deals each way), resized bets, and the bots that always make the smallest raise or always raise the pot.
 
 **What it can't say.** X is a lab file: 3.5 rounds for each situation it met, B 8.4. The gain shrinks as X gets better, so the size of the gain here is not B's. All files of one training share their card groups, except the stranger.
+
+**Corrected later, 25 December, 03:00 UTC, before the reading, no rule changed:** B stores 8.4% of its game's situations, not 8.9%. Its game has 28.4 billion of them, not 26.6: the older count had a wrong raise size for the small blind.
 
 Programs: `programs/`, and `pilot/` for the ways that lost and all the pilot's matches. Engine: one function that edits a run's numbers (`Mccfr::edit_dense_sets`), which no training calls by itself. Seeds 1,317,601 to 1,317,700.
