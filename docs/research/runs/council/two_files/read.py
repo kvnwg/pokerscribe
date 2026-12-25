@@ -105,16 +105,17 @@ def pooled(a, b):
     return (a[0] * v + b[0] * w) / (v + w), (v + w) ** -0.5
 
 
-def struck(folder, form, name="base"):
+def struck(folder, form, name="base", than="plain"):
     """By attacker, at five open councils of a form, on top of a second file or (`base`) without one: what it wins more a hand than from five strong files on the same deals,
-    the error, what it is booked more, its error. Empty if nobody has struck. Without a second file what was measured before counts too."""
+    the error, what it is booked more, its error. Empty if nobody has struck. Without a second file what was measured before counts too. `than`: another council instead of the
+    strong files, by slot."""
     odds, out = Path(folder, "strikes", f"odds-{name}.txt"), {}
     told = P.councils(odds) if odds.exists() else {}
     for who in ("trap6", "off6"):
         rows, books = {}, []
         for path in Path(folder, "strikes").glob(f"{form}-{name}_{who}_*.csv"):
             slot, session, hands = map(int, path.stem.split("_")[2:])
-            strong = path.with_name(f"plain_{who}_{slot}.csv")
+            strong = next(Path(folder, "strikes").glob(f"{than}_{who}_{slot}.csv" if than == "plain" else f"{than}_{who}_{slot}_*.csv"))
             a, b = P.deals(path), P.deals(strong)
             assert a.keys() == b.keys(), f"{path.name}: other deals"
             x, is_open = [a[k] - b[k] for k in a], mean(c[0] for c in told[session, hands])
@@ -251,8 +252,12 @@ def pair(account, form, strikes, second, lines):
 
 
 def on_top(folder, form, name, seen, own=None):
-    """What an open hand of a form on top of a second file gives each attacker: struck in the folder `own`, or the open council's strike and the plain file's, added up."""
+    """What an open hand of a form on top of a second file gives each attacker: struck in the folder `own`, or the open council's strike and the plain file's, added up.
+    If the councils without the file were struck in the same folder, what counts is the open council's strike, which is known better, and the difference on the same deals."""
     strikes = own and struck(own, form, name)
+    if strikes and any(Path(own, "strikes").glob(f"{form}-base_*.csv")):
+        less, bare = struck(own, form, name, f"{form}-base"), struck(folder, form)
+        return {w: (bare[w][0] + a, math.hypot(bare[w][1], b), *strikes[w][2:]) for w, (a, b, *_) in less.items()}, "measured, on the open council's deals"
     if strikes:
         return strikes, "measured"
     return {w: (a + seen[w][0], math.hypot(b, seen[w][1]), c + seen[w][2], math.hypot(d, seen[w][3])) for w, (a, b, c, d) in struck(folder, form).items()}, "the open council's strike and the plain file's, added up"

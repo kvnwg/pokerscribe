@@ -31,7 +31,7 @@ def rows(path, priced, switched=0.0, second=0, first=0, sessions=40, spread=1.0)
     path.write_text(text)
 
 
-def machine(folder, name, first=0, honest=180, related=60, switch=15.0, second=45, bound=9.9, strikes=9.9, strangers=("outside", "ours"), priced=None, only=None):
+def machine(folder, name, first=0, honest=180, related=60, switch=15.0, second=45, bound=9.9, safe="yes", strangers=("outside", "ours"), priced=None, only=None):
     """One machine's rows with one file. Blinds a session by the changes: today's bot 45, T the same, V 54, V2= 48. `switch`: by the second file. `priced`: other changes of V at one table."""
     folder.mkdir(exist_ok=True)
     arms = {f"T-{name}-{'-'.join(PRICES['T'])}": (45, switch), f"V-{name}-{'-'.join(PRICES['V'])}": (54, switch), "today": (45, 0), f"V-{WITHOUT}": (48, 0)}
@@ -53,7 +53,7 @@ def machine(folder, name, first=0, honest=180, related=60, switch=15.0, second=4
     (folder / "lone" / f"{name}.csv").write_text("attacker,session,deal,with_second,with_file\n" + text)
     lines = ["# a remark", "base T - 0.06 +10.0", f"base V - {WITHOUT} +9.9"] + [f"{x} {form} {c} {whole} {bound:+.1f}" for x in ("gr10", "td20") for form, (c, whole) in PRICES.items()]
     (folder / "prices.txt").write_text("\n".join(lines) + "\n")
-    (folder / "own.txt").write_text("# a remark\n" + "".join(f"{name} {form} {c} {whole} {strikes:+.1f}\n" for form, (c, whole) in PRICES.items()))
+    (folder / "own.txt").write_text("# a remark\n" + "".join(f"{name} {form} {c} {whole} {safe}\n" for form, (c, whole) in PRICES.items()))
     return folder
 
 
@@ -101,15 +101,14 @@ def test_the_rule_reads_the_honest_tables_and_asks_all_five_kinds(tmp_path):
     for n, (words, more) in enumerate({
         "asked +3 and 2.5": {"switch": 5.0},                                    # T is only 1.7 ahead
         "missing": {"honest": 160},
-        "own strikes +10.1": {"strikes": 10.1},
         "behind today's bot by 2.5 errors: formula": {"priced": {"formula": 20}},      # also where the makers are related
-        "own strikes": {"strikes": 10.1},
+        "c: as safe as today's bot": {"safe": "no"},
     }.items()):
         text = said(read.reading, machine(tmp_path / f"n{n}", "gr10", **more))
         assert any(words in x and x.strip().startswith("NO") for x in text.splitlines()), words
         assert ("T:gr10" in text.splitlines()[-1]) == ("priced" in more)
     (tmp_path / "a" / "own.txt").unlink()
-    assert "own strikes not played" in said(read.reading, tmp_path / "a") and "PASS a to e: nobody" in said(read.reading, tmp_path / "a")
+    assert "by its own strikes (not played)" in said(read.reading, tmp_path / "a") and "PASS a to e: nobody" in said(read.reading, tmp_path / "a")
 
 
 def deals(path, won, books):
@@ -166,37 +165,58 @@ def test_the_worst_attacker_counts_with_what_he_is_booked(tmp_path):
     folder = attacks(tmp_path / "a", {"T-base": 0.3, "V-base": 0.6})
     x = read.attacked(folder, "td99")
     assert max(x, key=lambda who: read.danger(x[who])) == "off6" and x["off6"][0] == pytest.approx(0.13, abs=0.01) and x["off6"][2] == pytest.approx(0.05)
-    gain, its, books, _, who = read.struck(folder, "V")
-    assert who == "trap6" and gain == pytest.approx(0.6, abs=0.02) and its < 0.05 and books == pytest.approx(0.02)
+    gain, its, books, _ = read.struck(folder, "V")["trap6"]
+    assert gain == pytest.approx(0.6, abs=0.02) and its < 0.05 and books == pytest.approx(0.02)
+    assert read.struck(folder, "V")["off6"][0] == pytest.approx(0.3, abs=0.02)
 
 
-def test_the_prices_make_a_candidate_as_safe_as_todays_bot_and_not_dearer(tmp_path, monkeypatch):
-    monkeypatch.setattr(read, "Account", functools.partial(read.Account, hands=100, most=12.0))      # shorter sessions: quicker
+@pytest.fixture
+def nothing_known(monkeypatch):
+    """Only what the made-up rows say. And shorter sessions, so that it is quicker."""
+    monkeypatch.setattr(read, "known", lambda word: {})
+    monkeypatch.setattr(read, "Account", functools.partial(read.Account, hands=60, most=12.0))
+
+
+def test_what_was_measured_before_counts_too(tmp_path):
+    a, e = read.pooled((0.2, 0.1), (0.5, 0.2))
+    assert a == pytest.approx(0.26) and e == pytest.approx(0.1 * 0.8**0.5)
+    folder, before = attacks(tmp_path / "a", {"T-base": 0.3, "V-base": 0.6}), read.known("strike")["T", "trap6"]
+    assert before[0] < read.struck(folder, "T")["trap6"][0] < 0.32 and read.struck(folder, "T")["trap6"][1] < before[1]
+    account = read.Account(paid(tmp_path / "b"), hands=20)
+    assert account.cost["books_trap6_1"] == read.known("pays")["books_trap6_1",] and account.cost["trap6"][0] == 0
+
+
+def test_the_prices_make_a_candidate_as_safe_as_todays_bot_and_not_dearer(tmp_path, nothing_known):
     folder = attacks(paid(tmp_path / "a"), {"T-base": 0.3, "V-base": 0.6})
     text = said(read.prices, folder, "td99")
     (folder / "prices.txt").write_text(text)
     at = read.priced_at(folder)
-    assert "added up" in text and at["T", "base"][1] == "0.06"
-    now = at["T", "base"][2]
+    assert "added up" in text and at["T", "base"][1] == "0.06" and "none" not in text        # two_files.sh takes that word for a missing price
     whole = {form: float(at[form, "td99"][1]) for form in "TV"}
     assert 0.06 < whole["T"] and float(at["V", "base"][1]) < whole["V"]          # the second file's hole has to be paid for
-    account, x = read.Account(folder), read.attacked(folder, "td99")["off6"]
+    account, (seen, who) = read.Account(folder), read.worst(folder, "td99")
+    lines = read.today(folder)[1]
     for form in "TV":
-        a, b, c, d, _ = read.struck(folder, form)
-        strike, price = (a + x[0], read.math.hypot(b, x[1]), c + x[2], read.math.hypot(d, x[3])), float(at[form, "td99"][0])
-        bound = lambda P, c: account.bound(P, c, strike, x, read.CREDIT[form])
-        assert at[form, "td99"][2] <= now + 0.05 and bound(whole[form], price) <= now
-        assert bound(round(whole[form] - 0.01, 2), round(whole[form] - 0.01, 2)) > now       # a cent less isn't enough
+        strikes, price = read.on_top(folder, form, "td99", seen)[0], float(at[form, "td99"][0])
+        by = lambda P, c: read.plans(account, form, P, c, strikes, seen[who])
+        assert read.as_safe(by(whole[form], price), lines)
+        assert max(m for m, _ in by(whole[form], price).values()) <= max(m for m, _ in lines.values())       # in the middle too, against the attacker who suits it best
+        assert not read.as_safe(by(round(whole[form] - 0.01, 2), round(whole[form] - 0.01, 2)), lines)       # a cent less isn't enough
     # Line c at the end: the candidate's own strikes. A higher one asks for a higher price than was played.
     mine = attacks(tmp_path / "b", {"T-td99": 0.9, "V-td99": 0.1})
     text = said(read.own, folder, mine)
-    by = {tuple(x.split()[1::-1]): float(x.split()[4]) for x in text.splitlines() if x[0] != "#"}
-    assert by["T", "td99"] > now > by["V", "td99"] and text.count("NOT AS SAFE") == 1
+    assert {tuple(x.split()[1::-1]): x.split()[4] for x in text.splitlines() if x[0] != "#"} == {("T", "td99"): "no", ("V", "td99"): "yes"} and text.count("NOT AS SAFE") == 1
     assert "aren't played yet" in said(read.own, folder, tmp_path)
 
 
-def test_a_strike_that_no_price_covers_is_said_and_not_played(tmp_path, monkeypatch):
-    monkeypatch.setattr(read, "Account", functools.partial(read.Account, hands=40, most=9.0))
+def test_a_strike_on_the_open_councils_own_deals_is_that_strike_and_the_difference(tmp_path):
+    folder = attacks(tmp_path / "a", {"T-base": 0.3, "T-td99": 0.5})
+    bare, (got, how) = read.struck(folder, "T")["trap6"], read.on_top(folder, "T", "td99", None, folder)
+    assert "on the open council's deals" in how and got["trap6"][0] == pytest.approx(bare[0] + 0.2, abs=0.02)
+    assert bare[1] < got["trap6"][1] < bare[1] + 0.02
+
+
+def test_a_strike_that_no_price_covers_is_said_and_not_played(tmp_path, nothing_known):
     folder = attacks(paid(tmp_path / "a", 8), {"T-base": 0.3, "V-base": 90.0})
     text = said(read.prices, folder, "td99")
     (folder / "prices.txt").write_text(text)
