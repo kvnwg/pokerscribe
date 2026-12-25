@@ -4,6 +4,7 @@
 //! big count LINES OUT                     every time somebody faces a bet, and what they did
 //! big ask LINES CASES OUT [--threads 4]   the same places through the models' eyes, at the cases that CASES names
 //! big play MAKER SESSIONS LINES           the control: hands that our own practice players play (G, T, D or R), as such lines
+//! big truth MAKER SESSIONS LINES CASES OUT  the control's truth: what those very players do there, by their own strategies
 //! ```
 //!
 //! LINES comes from `docs/research/runs/council/big_bets/pull.py`, sorted by table and time. It stays out of the repo and so does OUT; only what
@@ -15,6 +16,8 @@
 //! CASES has two numbers a line: the line of the hand, from 0, and the number of the move in it. `ask` gives each model what the council's notes would have:
 //! the player's last [`NOTES`] hands at this table, with the cards they turned up, and this hand up to the bet. Then the [`ASKED`] best of a kind say how
 //! often such a player folds, calls and raises here, over all the hands that they may hold by each model's own reading, weighed as in the council.
+//! **The cards of the others count too:** whoever bets big holds good cards more often, and those are then missing from this player's hand. The council knows
+//! its own cards. Here nobody's are known, so everybody else still in is read by the same models ([`others_hold`]).
 //!
 //! `play` is there to test the way itself: six practice players of one maker, 300 hands a session, with nothing in the lines but what the table saw. Put
 //! through `count` and `ask`, the kind that made them should be right about them. If it isn't, the fault is here and not in the people.
@@ -25,10 +28,10 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
 use arena::{play_sessions, SessionConfig, SessionSeen};
-use council::cards::mask;
+use council::cards::{mask, Starts, HANDS};
 use council::models::{library_with, likely_before, range, Boards, Kind, Model};
 use council::people::{self, Moods, PEOPLE};
-use council::spot::{Did, Seen};
+use council::spot::{Did, Seen, SEATS};
 use council::unlike;
 use nlhe::{card_string, Action};
 use rayon::prelude::*;
@@ -123,7 +126,7 @@ fn note(library: &[Vec<Model>], look: &Look, notes: &mut [Vec<f64>]) {
         return;
     }
     let boards = boards_of(look);
-    let held = look.shown.map(|x| council::cards::Starts::get().at(x));
+    let held = look.shown.map(|x| Starts::get().at(x));
     let early = look.seen.iter().all(|o| o.street == 0);
     for (kind, notes) in library.iter().zip(notes) {
         for (model, note) in kind.iter().zip(notes) {
@@ -143,82 +146,152 @@ fn boards_of(look: &Look) -> Boards {
     boards
 }
 
-/// The chances of folding, calling and raising by the best models of a kind.
-struct Say([f64; 3]);
-
 const MOVES: [Did; 3] = [Did::Fold, Did::Call, Did::Raise];
 
-/// What `hand`'s player at move `at` is thought to do, by kind: with the notes on `before`, and without any.
-fn ask(library: &[Vec<Model>], order: &[Vec<usize>], hand: &Recorded, at: usize, before: &[&Recorded], moods: &dyn Fn(usize) -> Moods) -> [Vec<Say>; 2] {
-    let mut notes: Vec<Vec<f64>> = library.iter().map(|x| vec![0.0; x.len()]).collect();
-    // The hand up to the move, and the move itself as it could be.
-    let (mut seen, mut asked, mut boards, mut board) = (vec![], vec![], Boards::default(), vec![]);
-    let mut spots = vec![];
-    hand.follow(|k, s, action| if k <= at { spots.push((s.clone(), action)) });
-    let seat = spots[at].0.current_player().expect("somebody to act");
-    let person = hand.people[seat];
-    let now = moods(before.len());
-    for (k, (s, action)) in spots.iter().enumerate() {
-        if s.board().len() >= 3 {
-            boards.see(s.board());
-        }
-        if s.current_player() != Some(seat) {
-            continue;
-        }
-        if k < at {
-            seen.push(Seen::new(s, *action).feeling(&now));
-        } else {
-            board = s.board().to_vec();
-            let here = Seen::new(s, Action::Fold).feeling(&now);
-            let may = [true, true, here.facts.can_raise];
-            asked = MOVES.iter().zip(may).map(|(&did, may)| may.then(|| Seen { did, ..here.clone() })).collect::<Vec<_>>();
+/// A hand up to a move: what everybody did before it, by seat, and the move itself as it could be.
+struct Spot {
+    boards: Boards,
+    dead: u64,
+    seat: usize,
+    live: Vec<usize>,
+    seen: [Vec<Seen>; SEATS],
+    /// By [`MOVES`]; `None`: the rules don't allow it.
+    may: [Option<Seen>; 3],
+}
+
+impl Spot {
+    fn at(hand: &Recorded, at: usize, moods: &Moods) -> Spot {
+        let mut now = None;
+        hand.follow(|k, s, _| if k == at { now = Some(s.clone()) });
+        let now = now.expect("a move of the hand");
+        let seat = now.current_player().expect("somebody to act");
+        let mut spot = Spot {
+            boards: Boards::default(),
+            dead: mask(now.board()),
+            seat,
+            live: (0..now.num_players()).filter(|&p| p != seat && !now.is_folded(p)).collect(),
+            seen: Default::default(),
+            may: Default::default(),
+        };
+        hand.follow(|k, s, action| {
+            if k <= at {
+                spot.boards.see(s.board());
+            }
+            if k < at {
+                let p = s.current_player().expect("somebody to act");
+                let o = Seen::new(s, action);
+                spot.seen[p].push(if p == seat { o.feeling(moods) } else { o });
+            }
+        });
+        let here = Seen::new(&now, Action::Fold).feeling(moods);
+        let may = [true, true, here.facts.can_raise];
+        spot.may = std::array::from_fn(|k| may[k].then(|| Seen { did: MOVES[k], ..here.clone() }));
+        spot
+    }
+
+    /// [`range`] for `p`, also for a strategy that is known.
+    fn range(&self, model: &Model, p: usize) -> Vec<f64> {
+        let mut weights: Vec<f64> = Starts::get().hands.iter().map(|h| if self.dead & mask(h) == 0 { 1.0 } else { 0.0 }).collect();
+        self.seen[p].iter().for_each(|o| model.weigh_at(&self.boards, o, &o.at, &mut weights));
+        weights
+    }
+
+    /// How often each of [`MOVES`] is made by somebody of `model` whose hands are weighed so. Models with a floor under each chance say a little more than 1 in all.
+    fn does(&self, model: &Model, weights: &[f64]) -> [f64; 3] {
+        let all = self.may.each_ref().map(|o| {
+            o.as_ref().map_or(0.0, |o| {
+                let mut w = weights.to_vec();
+                model.weigh_at(&self.boards, o, &o.at, &mut w);
+                w.iter().sum()
+            })
+        });
+        normal(all)
+    }
+}
+
+fn normal(all: [f64; 3]) -> [f64; 3] {
+    let whole: f64 = all.iter().sum();
+    all.map(|x| x / whole)
+}
+
+/// By hand: the chance that somebody whose hands are weighed so holds none of its cards.
+fn leaves(weights: &[f64]) -> Vec<f64> {
+    let hands = &Starts::get().hands;
+    let (mut by_card, mut all) = ([0.0; 52], 0.0);
+    for (h, w) in hands.iter().zip(weights) {
+        h.iter().for_each(|&c| by_card[c as usize] += w);
+        all += w;
+    }
+    hands.iter().zip(weights).map(|(h, w)| ((all - by_card[h[0] as usize] - by_card[h[1] as usize] + w) / all).max(0.0)).collect()
+}
+
+/// By hand: how likely it is that nobody else in `seats` holds one of its cards, where `range` says how each of them is weighed.
+fn others_hold(seats: &[usize], range: impl Fn(usize) -> Vec<f64>) -> Vec<f64> {
+    let mut free = vec![1.0; HANDS];
+    for &p in seats {
+        let weights = range(p);
+        if weights.iter().sum::<f64>() > 0.0 {
+            free.iter_mut().zip(leaves(&weights)).for_each(|(a, b)| *a *= b);
         }
     }
-    let first = before.len().saturating_sub(NOTES);
-    for (k, hand) in before.iter().enumerate().skip(first) {
-        let seat = hand.seat_of(person).expect("they played it");
-        note(library, &Look::at(hand, seat, &moods(k)), &mut notes);
-    }
-    let dead = mask(&board);
+    free
+}
+
+/// What `spot`'s player is thought to do, by kind: with these notes, and without any.
+fn ask(library: &[Vec<Model>], order: &[Vec<usize>], spot: &Spot, notes: &[Vec<f64>]) -> [Vec<[f64; 3]>; 2] {
+    // Everybody else is read by the first models of our own four kinds, each kind with the same say, and without notes.
+    let read = |p: usize| {
+        let mut all = vec![0.0; HANDS];
+        for (kind, order) in library.iter().zip(order).take(Kind::ALL.len()) {
+            let of_kind = order.iter().take(ASKED).fold(vec![0.0; HANDS], |sum, &i| sum.iter().zip(spot.range(&kind[i], p)).map(|(a, b)| a + b).collect());
+            let whole: f64 = of_kind.iter().sum();
+            if whole > 0.0 {
+                all.iter_mut().zip(of_kind).for_each(|(a, x)| *a += x / whole);
+            }
+        }
+        all
+    };
+    let free = others_hold(&spot.live, read);
+    let live = Starts::get().hands.iter().filter(|h| spot.dead & mask(&h[..]) == 0).count() as f64;
     let say = |kind: usize, notes: &[f64]| {
         let mut best = order[kind].clone();
         best.sort_by(|&a, &b| notes[b].total_cmp(&notes[a]));
         best.truncate(ASKED);
         let most = notes[best[0]];
-        let mut all = [0.0; 3];
-        for i in best {
+        let (mut all, mut whole) = ([0.0; 3], 0.0);
+        for &i in &best {
             let model = &library[kind][i];
-            let (weights, chance) = range(model, &boards, &seen, dead);
-            let sum: f64 = weights.iter().sum();
-            if sum <= 0.0 {
-                continue;
+            let mut weights = spot.range(model, spot.seat);
+            let counts = (notes[i] - most).exp() * weights.iter().sum::<f64>() / live;
+            weights.iter_mut().zip(&free).for_each(|(w, x)| *w *= x);
+            if counts > 0.0 && weights.iter().sum::<f64>() > 0.0 {
+                all.iter_mut().zip(spot.does(model, &weights)).for_each(|(a, x)| *a += counts * x);
+                whole += counts;
             }
-            let does: [f64; 3] = std::array::from_fn(|k| {
-                asked[k].as_ref().map_or(0.0, |o| {
-                    let mut w = weights.clone();
-                    model.weigh(&boards, o, &mut w);
-                    w.iter().sum::<f64>()
-                })
-            });
-            // Models with a floor under each chance say a little more than 1 in all.
-            let whole: f64 = does.iter().sum();
-            let counts = (notes[i] - most).exp() * chance;
-            all.iter_mut().zip(does).for_each(|(a, x)| *a += counts * x / whole);
         }
-        let whole: f64 = all.iter().sum();
-        Say(all.map(|x| x / whole))
+        if whole > 0.0 {
+            return normal(all);
+        }
+        // None of them could have acted so: any hand, then, as in the council.
+        let any: Vec<f64> = Starts::get().hands.iter().zip(&free).map(|(h, x)| if spot.dead & mask(h) == 0 { *x } else { 0.0 }).collect();
+        spot.does(&library[kind][best[0]], &any)
     };
     let none: Vec<Vec<f64>> = library.iter().map(|x| vec![0.0; x.len()]).collect();
-    [&notes, &none].map(|notes| (0..library.len()).map(|kind| say(kind, &notes[kind])).collect())
+    [notes, &none].map(|notes| (0..library.len()).map(|kind| say(kind, &notes[kind])).collect())
 }
 
-fn ask_all(lines: &str, cases: &str, out: &str, threads: usize) {
+/// The moves that CASES names, by line.
+fn cases_of(cases: &str) -> HashMap<usize, Vec<usize>> {
     let mut wanted: HashMap<usize, Vec<usize>> = HashMap::new();
-    let cases = std::fs::read_to_string(cases).expect("CASES: a file");
-    for line in cases.lines() {
+    for line in std::fs::read_to_string(cases).expect("CASES: a file").lines() {
         let (line, k) = line.split_once(' ').expect("two numbers a line");
         wanted.entry(line.parse().expect("a number")).or_default().push(k.parse().expect("a number"));
     }
+    wanted
+}
+
+fn ask_all(lines: &str, cases: &str, out: &str, threads: usize) {
+    let wanted = cases_of(cases);
     let library = library_with(&KINDS, 1, people::own().as_ref(), None);
     let order: Vec<Vec<usize>> = library.iter().map(|x| unlike::order(x)).collect();
     // The hands of one table, and which of them have a case.
@@ -240,12 +313,16 @@ fn ask_all(lines: &str, cases: &str, out: &str, threads: usize) {
         }
         before.reverse();
         let feels = |n: usize| moods(before[..n].iter().copied(), person);
-        let says = ask(&library, &order, hand, k, &before, &feels);
+        let mut notes: Vec<Vec<f64>> = library.iter().map(|x| vec![0.0; x.len()]).collect();
+        for (n, x) in before.iter().enumerate().skip(before.len().saturating_sub(NOTES)) {
+            note(&library, &Look::at(x, x.seat_of(person).expect("they played it"), &feels(n)), &mut notes);
+        }
+        let says = ask(&library, &order, &Spot::at(hand, k, &feels(before.len())), &notes);
         let n = done.fetch_add(1, Ordering::Relaxed) + 1;
         if n % 1000 == 0 {
             eprintln!("{n} asked");
         }
-        let numbers: Vec<String> = says.iter().flatten().flat_map(|x| x.0).map(|x| format!("{x:.5}")).collect();
+        let numbers: Vec<String> = says.iter().flatten().flatten().map(|x| format!("{x:.5}")).collect();
         format!("{line},{k},{},{}", before.len().min(NOTES), numbers.join(","))
     };
     let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build().expect("a thread pool");
@@ -325,6 +402,39 @@ fn play(maker: &str, sessions: u64, out: &str) {
     println!("{} hands", lines.len());
 }
 
+/// How often the control's players stay in at these cases by their own strategies: with nobody else's cards counted, with those of everybody still in, and with
+/// everybody's, all of them read by their own strategies too.
+fn truth(maker: &str, sessions: u64, lines: &str, cases: &str, out: &str) {
+    let maker = own::maker(maker).unwrap_or_else(|| panic!("{maker}: G, T, D or R"));
+    let wanted = cases_of(cases);
+    let tables: Vec<Vec<Model>> = (0..=sessions).map(|session| own::truth(maker, CONTROL, session)).collect();
+    // The numbers that `play` gave them.
+    let of = |person: u64| {
+        let n = person - (2 << 32);
+        if n % 6 == 0 { &tables[sessions as usize][0] } else { &tables[(n / 6) as usize][(n % 6) as usize - 1] }
+    };
+    let file = std::fs::read_to_string(lines).expect("LINES: a file");
+    let one = |(i, line): (usize, &str)| -> String {
+        let Some(moves) = wanted.get(&i) else { return String::new() };
+        let hand = Recorded::of_line(line).expect("it was counted");
+        let each = |&k: &usize| {
+            let spot = Spot::at(&hand, k, &Moods::default());
+            let me = of(hand.people[spot.seat]);
+            let all: Vec<usize> = (0..SEATS).filter(|&p| p != spot.seat).collect();
+            let stays = [&[][..], &spot.live, &all].map(|seats| {
+                let free = others_hold(seats, |p| spot.range(of(hand.people[p]), p));
+                let weights: Vec<f64> = spot.range(me, spot.seat).iter().zip(free).map(|(a, b)| a * b).collect();
+                1.0 - spot.does(me, &weights)[0]
+            });
+            format!("{i},{k},{:.5},{:.5},{:.5}\n", stays[0], stays[1], stays[2])
+        };
+        moves.iter().map(each).collect()
+    };
+    let all: Vec<&str> = file.lines().collect();
+    let rows: Vec<String> = all.par_iter().enumerate().map(|(i, x)| one((i, x))).collect();
+    std::fs::write(out, format!("line,move,alone,still_in,all\n{}", rows.concat())).expect("OUT: a file");
+}
+
 fn main() {
     let words: Vec<String> = std::env::args().skip(1).collect();
     let words: Vec<&str> = words.iter().map(String::as_str).collect();
@@ -334,6 +444,7 @@ fn main() {
         ["ask", lines, cases, out] => ask_all(lines, cases, out, 4),
         ["ask", lines, cases, out, "--threads", n] => ask_all(lines, cases, out, n.parse().expect("--threads: a number")),
         ["play", maker, sessions, out] => play(maker, sessions.parse().expect("SESSIONS: a number"), out),
-        _ => panic!("big count LINES OUT, big play MAKER SESSIONS LINES, or big ask LINES CASES OUT [--threads N]"),
+        ["truth", maker, sessions, lines, cases, out] => truth(maker, sessions.parse().expect("SESSIONS: a number"), lines, cases, out),
+        _ => panic!("big count LINES OUT, big play MAKER SESSIONS LINES, big truth MAKER SESSIONS LINES CASES OUT, or big ask LINES CASES OUT [--threads N]"),
     }
 }

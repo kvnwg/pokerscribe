@@ -72,3 +72,17 @@ The first version said that one file is one table. The first look at a file show
 
 **A control for the way itself.** If the models look wrong about people, the program may be the one that is wrong. So hands that our own practice players play (makers G and R, 80 sessions each, players and cards of seed 1,318,537) go down the same path: written as the same lines, with nothing but what the table saw, counted, drawn and asked. **There the kind that made the players should be right about them at every size.** It decides nothing about people. If it fails, step 2 is not read as it stands.
 Such players never bet more than three pots, so the control can't speak for the largest bets.
+
+## The control failed first, and what was mended (15:07 UTC, step 2 not read yet)
+
+The first asking had two faults, and the control showed both. Its answers for real people were thrown away unread.
+
+1. **Where all twelve models of a kind say "impossible", the program gave no number.** Now it does what the council does: any hand, then.
+2. **Nobody else's cards were counted.** Whoever bets big holds good cards more often, and the other player can't hold them too. The council knows its own cards, but in a recorded hand nobody's are known. Now everybody still in is read by our own four kinds, and their likely cards are taken out. It is worth about 0.6 in 100.
+
+**Then the way itself passed.** The practice players' true strategies went down the same path: 8,054, 6,647, 4,965 and 9,139 cases at G, T, D and R. What the players did less what the true strategies say there: +0.002, +0.003, +0.002 and +0.001, with errors of 0.004 to 0.007.
+
+**But G isn't quite right about its own players, and that is no fault of the program.** With 60 hands of notes it expects them to stay in 3 in 100 too often against bets of more than 0.6 pots (-0.026 ± 0.006, -0.031 ± 0.007, -0.032 ± 0.011 up to three pots), and 6 to 10 in 100 too often without notes. The council asks twelve of a few hundred models, and none of them is exactly the player. (My other guess, that the cap of two cases a person bends the figure, was wrong: without the cap it is the same.)
+
+**So the rule stands as written, and a second, stricter reading stands beside it:** the gap must be at least 0.05 **more than the control's** too. The control's figure is the mean of G's and R's own forecasts about their own players in bets of 1.5 to 3 pots, the largest that they face. Only if both readings are clear is it called a gap between people and models, and step 4 begins.
+
