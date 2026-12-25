@@ -12413,6 +12413,7 @@ A lab test in the bigger tree with 20 card groups, nothing adopted. `runs/traine
 - **It isn't the restricted Nash response it was called.** Solved exactly for two players at p = 0.1: a perfect attacker wins 0.154 and 0.168 chips a hand from the form as built, 0.006 and 0.010 from the real one, for about the same gain from the weak player. With three players a second set of numbers for the free opponents cuts it to a half (p = 0.1) and to a fifth or a half (p = 0.3).
 - **Before money:** the attackers decide, a stopped run must not go on without its weak seats, and the exam's weak tables are relatives of the practice players.
 - **Clock:** 17 to 20% fewer rounds a second at p = 0.1, the same on 1, 2 and 4 threads; the weak players' own code is 11% of a round.
+- **What came of it:** the pilot on `claude/weak-seats-1` then chose no form. At p = 0.1 the attacker fcpa6 won 7.5 ± 1.4 more, where 4 was allowed.
 
 ## Research notes (paraphrased, with sources)
 

@@ -4,6 +4,12 @@
 
 **In one paragraph.** The code does what it says: I tried to break it with players whose moves give their hands away, and it finds the right answer to them. But it isn't the restricted Nash response that the page names, and that matters: the known promise of that method, a very small price against somebody who attacks the file, doesn't hold for what is built. In a small game that can be solved exactly, a perfect attacker wins about 17 and 27 times as much from the form as built as from the real one (two kinds of weak player), for about the same gain from weak players. So the pilot can go on, but its two attacker readings decide, not the theory. Before money: findings 1, 2 and 3.
 
+## What came of it (added 13:37 UTC)
+
+The pilot chose no form (its page, `claude/weak-seats-1` at `9d4f7d9a`). a10 gives fcpa6 **7.5 ± 1.4** more, where 4 was allowed: the price sits at the attackers, where finding 1 says it must. It also missed the rule against the trembling hand's curve, 9.4 where 9.6 was needed. So findings 2 to 4 wait until somebody takes this up again.
+
+**What stays open:** whether a second set of numbers for the free opponents (finding 1, step 3) keeps the gain and cuts that price in the big game. In Leduc with three players it cut it to between a fifth and a half. In this lab it fits: 5.2 GB in use now, about 7 with it (estimated), and twice the training time for the same rounds. Nobody has built it.
+
 ## Findings, worst first
 
 ### 1. It is not the restricted Nash response, and it pays more to attackers
