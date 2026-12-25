@@ -76,6 +76,25 @@ def test_bits_are_lost_against_the_truth_and_no_move_counts_for_too_much(session
     assert bits.lost(s, bits.says(s, about, ["R"], 1), "D against a bet") == pytest.approx(floor, rel=1e-5)
 
 
+def test_who_called_the_hand_impossible_has_no_say_in_the_rest_of_it(session):
+    about, (s,) = session
+    never = np.log(1e-30)
+    r = s.groups["R"]
+    # R says that the first move can't happen: then both its numbers are the smallest there is, and their ratio must not count as a chance of 1.
+    s.told[0, r] = [0, never, 0, never]
+    s.told[1, r] = never
+    both = bits.says(s, about, ["G", "R"], 1)
+    assert np.exp(both["move"]) == pytest.approx([0.4, 0.5]) and np.exp(both["with"]) == pytest.approx([0.4, 0.5])
+    # Alone it pays for that move, and the next one counts for nothing: what the truth says, 0.5.
+    alone = bits.says(s, about, ["R"], 1)
+    assert np.exp(alone["with"]) == pytest.approx([0.02, 0.5]) and np.exp(alone["move"]) == pytest.approx([0.02, 0.5])
+    # Only the hand it really held was impossible: with the cards known R is out, by what everybody saw it isn't.
+    s.told[0, r] = np.log([1, 0.6, 1, 1e-30])
+    s.told[1, r] = [np.log(0.6), np.log(0.3), never, never]
+    both = bits.says(s, about, ["G", "R"], 1)
+    assert np.exp(both["move"]) == pytest.approx([0.7, 0.5]) and np.exp(both["with"]) == pytest.approx([0.4, 0.5])
+
+
 def test_chips_are_paired_by_session(tmp_path):
     columns = ["table", "tables", "seed", "session", "hands", "arm", "played", "priced", "illegal"]
     rows = []

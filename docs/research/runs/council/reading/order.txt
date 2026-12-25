@@ -1,34 +1,38 @@
-== formula: 21 pairs of 8 differ clearly in chips
-                   |   chips |           A move |     B with cards |           C both |  D against a bet | E after the flop |     F by the pot
-the truth          |    +433 |            0.000 |            0.000 |            0.000 |            0.000 |            0.000 |            0.000
-the right maker    |    +420 |            0.040 |            0.181 |            0.393 |            0.202 |            0.138 |            0.187
-G alone            |    +140 |            0.079 |            0.344 |            0.638 |            0.388 |            0.464 |            0.542
-T alone            |    +134 |            0.174 |            0.688 |            1.280 |            0.760 |            0.646 |            0.800
-the pot            |    +124 |            0.081 |            0.366 |            0.680 |            0.412 |            0.465 |            0.542
-the average        |    +116 |            0.095 |            0.434 |            0.812 |            0.486 |            0.461 |            0.546
-R alone            |     +55 |            0.264 |            0.667 |            1.306 |            0.747 |            0.685 |            0.761
-D alone            |    -142 |            0.152 |            0.601 |            1.098 |            0.668 |            0.579 |            0.696
-right, correlation |         |  19 of 21, -0.69 |  18 of 21, -0.82 |  19 of 21, -0.80 |  18 of 21, -0.82 |  19 of 21, -0.86 |  18 of 21, -0.86
+
 == amateur: 24 pairs of 8 differ clearly in chips
                    |   chips |           A move |     B with cards |           C both |  D against a bet | E after the flop |     F by the pot
 the truth          |    +208 |            0.000 |            0.000 |            0.000 |            0.000 |            0.000 |            0.000
-the right maker    |    +114 |            0.038 |            0.191 |            0.385 |            0.232 |            0.115 |            0.162
-the average        |     +43 |            0.070 |            0.384 |            0.710 |            0.468 |            0.313 |            0.385
-the pot            |     +25 |            0.076 |            0.413 |            0.765 |            0.492 |            0.383 |            0.442
-R alone            |     +21 |            0.265 |            0.565 |            1.031 |            0.661 |            0.661 |            0.547
+the right maker    |    +114 |            0.031 |            0.192 |            0.387 |            0.232 |            0.120 |            0.165
+the average        |     +43 |            0.070 |            0.384 |            0.710 |            0.468 |            0.313 |            0.386
+the pot            |     +25 |            0.074 |            0.413 |            0.765 |            0.492 |            0.383 |            0.442
+R alone            |     +21 |            0.120 |            0.578 |            1.049 |            0.662 |            0.703 |            0.586
 G alone            |      -9 |            0.068 |            0.394 |            0.736 |            0.471 |            0.359 |            0.446
 T alone            |     -86 |            0.128 |            0.616 |            1.161 |            0.759 |            0.375 |            0.555
-D alone            |    -264 |            0.139 |            0.533 |            0.943 |            0.634 |            0.427 |            0.615
-right, correlation |         |  20 of 24, -0.49 |  21 of 24, -0.79 |  21 of 24, -0.76 |  21 of 24, -0.78 |  20 of 24, -0.59 |  24 of 24, -0.86
+D alone            |    -264 |            0.137 |            0.533 |            0.943 |            0.634 |            0.427 |            0.615
+right, correlation |         |  22 of 24, -0.87 |  21 of 24, -0.78 |  21 of 24, -0.76 |  21 of 24, -0.78 |  20 of 24, -0.56 |  23 of 24, -0.84
+
+== formula: 21 pairs of 8 differ clearly in chips
+                   |   chips |           A move |     B with cards |           C both |  D against a bet | E after the flop |     F by the pot
+the truth          |    +433 |            0.000 |            0.000 |            0.000 |            0.000 |            0.000 |            0.000
+the right maker    |    +420 |            0.033 |            0.182 |            0.394 |            0.202 |            0.142 |            0.189
+G alone            |    +140 |            0.079 |            0.344 |            0.638 |            0.388 |            0.464 |            0.542
+T alone            |    +134 |            0.174 |            0.688 |            1.280 |            0.760 |            0.646 |            0.800
+the pot            |    +124 |            0.081 |            0.366 |            0.680 |            0.412 |            0.465 |            0.542
+the average        |    +116 |            0.096 |            0.434 |            0.812 |            0.487 |            0.462 |            0.550
+R alone            |     +55 |            0.144 |            0.679 |            1.326 |            0.747 |            0.726 |            0.792
+D alone            |    -142 |            0.149 |            0.601 |            1.098 |            0.668 |            0.579 |            0.696
+right, correlation |         |  19 of 21, -0.82 |  18 of 21, -0.82 |  19 of 21, -0.79 |  18 of 21, -0.82 |  19 of 21, -0.85 |  18 of 21, -0.85
+
 == learned: 24 pairs of 8 differ clearly in chips
                    |   chips |           A move |     B with cards |           C both |  D against a bet | E after the flop |     F by the pot
 the truth          |    +114 |            0.000 |            0.000 |            0.000 |            0.000 |            0.000 |            0.000
-the right maker    |    +111 |            0.006 |            0.006 |            0.010 |            0.005 |            0.008 |            0.002
-T alone            |     +91 |            0.019 |            0.116 |            0.259 |            0.125 |            0.090 |            0.116
-the pot            |     +70 |            0.023 |            0.089 |            0.195 |            0.093 |            0.100 |            0.118
-the average        |     +65 |            0.037 |            0.130 |            0.260 |            0.140 |            0.112 |            0.114
-G alone            |     +39 |            0.102 |            0.363 |            0.749 |            0.394 |            0.285 |            0.347
-R alone            |    -180 |            0.676 |            0.465 |            1.239 |            0.595 |            0.060 |            0.148
-D alone            |    -227 |            0.036 |            0.080 |            0.155 |            0.076 |            0.120 |            0.143
-right, correlation |         |  21 of 24, -0.59 |  19 of 24, -0.47 |  19 of 24, -0.51 |  19 of 24, -0.49 |  19 of 24, -0.14 |  20 of 24, -0.29
-Right in all: A move 60 of 69, B with cards 58 of 69, C both 59 of 69, D against a bet 58 of 69, E after the flop 58 of 69, F by the pot 62 of 69
+the right maker    |    +111 |            0.005 |            0.006 |            0.010 |            0.005 |            0.008 |            0.002
+T alone            |     +91 |            0.018 |            0.116 |            0.259 |            0.125 |            0.090 |            0.116
+the pot            |     +70 |            0.021 |            0.089 |            0.195 |            0.093 |            0.100 |            0.118
+the average        |     +65 |            0.039 |            0.131 |            0.261 |            0.141 |            0.115 |            0.125
+G alone            |     +39 |            0.101 |            0.363 |            0.749 |            0.394 |            0.285 |            0.347
+R alone            |    -180 |            0.184 |            0.564 |            1.360 |            0.644 |            0.387 |            0.439
+D alone            |    -227 |            0.029 |            0.080 |            0.155 |            0.076 |            0.120 |            0.143
+right, correlation |         |  21 of 24, -0.57 |  19 of 24, -0.51 |  19 of 24, -0.52 |  19 of 24, -0.50 |  22 of 24, -0.59 |  22 of 24, -0.57
+
+Right in all: A move 62 of 69, B with cards 58 of 69, C both 59 of 69, D against a bet 58 of 69, E after the flop 61 of 69, F by the pot 63 of 69

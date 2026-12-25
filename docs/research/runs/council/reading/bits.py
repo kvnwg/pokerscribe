@@ -24,6 +24,9 @@ ASKED = 12
 LEAST_SHOWN = 0.02
 # The same for the cards: nobody is called wrong by more than a factor of 50 about them.
 LEAST_CARDS = 0.02
+# bits.rs writes no chance below 1e-30. A model that is down there called what happened impossible, and has nothing more to say about the hand.
+NEVER = np.log(1e-30) + 1e-3
+OUT = -1e4
 MEASURES = {
     "A move": lambda x: (x["move"], None),
     "B with cards": lambda x: (x["with"], None),
@@ -118,16 +121,25 @@ def says(session, about, groups, at, power=1.0, between=0.0, count=ASKED, played
             n = session.notes[at][:, session.groups[g]]
             fit = lse(notes if played else n, 1) - np.log(n.shape[1])
         w = power * (notes - notes.max(axis=1, keepdims=True))[who]
+        told = np.where(told <= NEVER, OUT, told)
         b, a, cb, ca = (lse(w + told[:, :, k], 1) for k in range(4))
         parts.append((b, a, cb, ca, lse(w, 1)))
         fits.append(fit[who])
     b, a, cb, ca, w0 = (np.stack([p[k] for p in parts], 1) for k in range(5))
     share = between * (np.stack(fits, 1) + b - w0)  # the hand so far counts too
+    # A kind that called the hand so far impossible has no say in the rest of it, whether by what everybody saw or with the cards known.
+    share = np.where(b < OUT / 2, OUT, share)
     share = share - lse(share, 1)[:, None]
-    move = lse(share + a - b, 1)
-    cards = lse(share + cb - b, 1)
-    with_cards = lse(share + ca - b, 1) - cards
-    return {"move": move, "with": np.maximum(with_cards, np.log(LEAST_SHOWN)), "cards": np.maximum(cards, np.log(LEAST_CARDS))}
+    a, cb, ca = (np.where(x < OUT / 2, OUT, x - b) for x in (a, cb, ca))
+    move = lse(share + a, 1)
+    cards = lse(share + cb, 1)
+    with_cards = lse(share + ca, 1) - cards
+    said = {"move": np.maximum(move, np.log(LEAST_SHOWN)), "with": np.maximum(with_cards, np.log(LEAST_SHOWN)), "cards": np.maximum(cards, np.log(LEAST_CARDS))}
+    # If nobody has a say left, they paid for it at the move they called impossible. The rest of the hand counts for nothing: what the truth says.
+    truth = of_truth(session)
+    said["move"] = np.where(np.all(b < OUT / 2, axis=1), truth["move"], said["move"])
+    said["with"] = np.where(cards < OUT / 2, truth["with"], said["with"])
+    return said
 
 
 def of_truth(session):

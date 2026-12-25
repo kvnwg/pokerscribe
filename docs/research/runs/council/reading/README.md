@@ -1,6 +1,6 @@
 # Reading weak players better
 
-**Not final. The known ones are there in bits and in chips, the candidates in bits at the exam's tuning players and in chips only at our own practice players, 25 December 2026, 04:45 UTC.** `PLAN.md` has what was fixed beforehand. $0.
+**Not final, 25 December 2026, 05:10 UTC. The first try with fitted models failed in chips at the exam's tuning players. A second try is being chosen at our own players.** `PLAN.md` has what was fixed beforehand. $0.
 
 ## Bits of the known ones
 
@@ -9,14 +9,14 @@ How many bits a decision each loses against the truth, the player's own strategy
 | Bits lost | Chips (`../room`) | A: the move | B: with the cards known | C: both | D: B against a bet | E: B after the flop | F: B by the pot |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | The truth | +259 | 0 | 0 | 0 | 0 | 0 | 0 |
-| The right maker, other people | +207 | 0.028 | 0.126 | 0.263 | 0.146 | 0.087 | 0.117 |
-| Our four kinds, their average | +102 | 0.067 | 0.316 | 0.594 | 0.365 | 0.295 | 0.348 |
-| The pot, weighed by fit | +71 | 0.060 | 0.290 | 0.547 | 0.332 | 0.315 | 0.367 |
-| **The pot less the average** | -30 | -0.008 ± 0.002 | -0.026 ± 0.003 | -0.047 ± 0.006 | -0.033 ± 0.004 | +0.020 ± 0.005 | +0.019 ± 0.007 |
+| The right maker, other people | +207 | 0.023 | 0.127 | 0.264 | 0.146 | 0.090 | 0.119 |
+| Our four kinds, their average | +102 | 0.068 | 0.317 | 0.595 | 0.365 | 0.296 | 0.354 |
+| The pot, weighed by fit | +71 | 0.058 | 0.291 | 0.548 | 0.332 | 0.315 | 0.368 |
+| **The pot less the average** | -30 | -0.010 ± 0.001 | -0.026 ± 0.003 | -0.047 ± 0.006 | -0.033 ± 0.004 | +0.019 ± 0.005 | +0.014 ± 0.007 |
 
 **Over all decisions the pot foretells better than the average, and still wins less.** Only after the flop, or weighed by the size of the pot, does it foretell worse. Most decisions are before the flop and small. The chips are won on the flop and later.
 
-**The measure is F**, the bits with the cards known, each decision counted by the size of the pot. The rule written beforehand picks it. So does the second rule, written when eight known ones had been played: of 69 pairs that differ clearly in chips it puts 62 in the right order, the others 58 to 60 (`order.txt`).
+**The measure is F**, the bits with the cards known, each decision counted by the size of the pot. The rule written beforehand picks it. So does the second rule, written when eight known ones had been played: of 69 pairs that differ clearly in chips it puts 63 in the right order, the others 58 to 62 (`order.txt`).
 
 ## Chips of the known ones
 
@@ -44,12 +44,11 @@ How many bits a decision each loses against the truth, the player's own strategy
 
 Fresh players of our own four makers, none of them in the council's library, 20 sessions a maker, the related kind of model taken away. This is where the numbers are learned, so it proves nothing about the exam's players. `practice-soft.txt`, `practice-fitted.txt`.
 
-| Bits lost, F, less than the average's (0.460) | Between the kinds: no weight | By fit, 15 / (15 + hands) |
+| Bits lost, F, less than the average's (0.466) | Between the kinds: no weight | By fit, 15 / (15 + hands) |
 | --- | --- | --- |
-| The average as it is | 0 | -0.037 ± 0.004 |
-| Softer weights within a kind | -0.022 ± 0.003 | **-0.058 ± 0.005** |
-| Only a floor of 0.1 under every move | -0.073 ± 0.009 | -0.098 ± 0.010 |
-| **Fitted models, pull 1, floor 0.1** | -0.143 ± 0.013 | **-0.150 ± 0.013** |
+| Softer weights within a kind | -0.023 ± 0.003 | **-0.064 ± 0.005** |
+| Only a floor of 0.1 under every move | -0.072 ± 0.009 | -0.104 ± 0.010 |
+| **Fitted models, pull 1, floor 0.1** | -0.144 ± 0.013 | **-0.156 ± 0.013** |
 
 **Fitted models save about a third of the lost bits, softer weights about an eighth.** Once the models are fitted, the weights hardly matter. A part of the gain is only a floor: our models say "never" too often.
 
@@ -81,15 +80,32 @@ Fresh players of the exam's three weak kinds (tuning range), 40 sessions a kind,
 
 | Bits lost, F | Formula | Amateur | Learned | Together |
 | --- | --- | --- | --- | --- |
-| The right maker, other people | 0.164 | 0.174 | 0.001 | 0.113 |
+| The right maker, other people | 0.166 | 0.180 | 0.001 | 0.116 |
 | **Without the related kind of model** | | | | |
-| The average | 0.602 | 0.450 | 0.389 | 0.480 |
-| Softer weights (15, 5) | +0.006 ± 0.003 | -0.018 ± 0.003 | -0.028 ± 0.009 | -0.014 ± 0.003 |
-| **Fitted models** | -0.067 ± 0.010 | 0.000 ± 0.007 | -0.103 ± 0.015 | **-0.057 ± 0.007** |
+| The average | 0.604 | 0.450 | 0.431 | 0.495 |
+| Softer weights (15, 5) | +0.004 ± 0.003 | -0.018 ± 0.003 | -0.052 ± 0.005 | **-0.022 ± 0.002** |
+| Fitted models, floor 0.1 | -0.069 ± 0.010 | 0.000 ± 0.007 | -0.145 ± 0.021 | **-0.071 ± 0.008** |
 | **With all four kinds** | | | | |
-| The average | 0.509 | 0.398 | 0.146 | 0.351 |
-| Softer weights (15, 5) | -0.016 ± 0.005 | -0.012 ± 0.003 | -0.019 ± 0.004 | **-0.015 ± 0.002** |
-| Fitted models | -0.008 ± 0.007 | +0.014 ± 0.006 | +0.011 ± 0.008 | +0.006 ± 0.004 |
+| The average | 0.510 | 0.398 | 0.160 | 0.356 |
+| Softer weights (15, 5) | -0.016 ± 0.005 | -0.012 ± 0.003 | -0.030 ± 0.003 | **-0.020 ± 0.002** |
+| Fitted models, floor 0.1 | -0.009 ± 0.007 | +0.013 ± 0.006 | -0.003 ± 0.008 | 0.000 ± 0.004 |
 
-**The fitted models pass in bits, by 8.7 errors, without the related kind.** They close about a sixth of the gap to the right maker, less than at our own practice players. **With all four kinds they foretell no better than the average.** Softer weights save a little everywhere, but
-are 2.2 errors worse at the formula kind, which the rule doesn't allow.
+**Both pass in bits without the related kind.** The fitted models close about a fifth of the gap to the right maker, less than at our own practice players. **With all four kinds they foretell no better than the average.** Softer weights save a little everywhere.
+
+## The first candidates at the exam's tuning players, in chips
+
+The players and cards of the known ones, 40 sessions a kind, **without the related kind of model**, no caution, priced:
+
+| bb/100 over the plain file | Formula | Amateur | Learned | Together |
+| --- | --- | --- | --- | --- |
+| The average | +162 ± 11 | -2 ± 10 | +40 ± 11 | **+67 ± 6** |
+| Fitted models, floor 0.1 | +120 ± 14 | -89 ± 14 | +57 ± 11 | **+29 ± 8** |
+| The lead of the fitted models | -42 ± 12 | -87 ± 14 | +16 ± 13 | **-37 ± 7.5** |
+
+**They fail, by five errors, with fewer bits.** So the measure missed something: in the plain file's sessions people hardly ever face the raises that the council makes. In sessions that the council plays itself, the floor of 0.1 makes the fitted models worse than the average at the amateur kind, and a
+floor of 0.01 makes them better (`PLAN.md`, "The second round").
+
+## A fault in the measure, found and mended (05:20 UTC)
+
+Our amateur models say of some moves that they never happen. When one did, both of the model's numbers were the smallest that is written down, and `bits.py` took their ratio, 1, as the chance of the rest of the hand. So a model that was wrong was praised for it. Now such a model has no say in the rest of the
+hand, and if nobody is left who has, the rest counts for nothing. A test covers it. **All tables here are worked out anew.** The known ones hardly moved (the average from 0.348 to 0.354, the right maker from 0.117 to 0.119), and no choice changed. The learned kind moved most, because there the amateurs are often wrong.

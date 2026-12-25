@@ -145,6 +145,13 @@ What is fixed now, before the other six makers are read and before any more chip
 3. **The new candidate counts only on players nobody has looked at**: tuning seed 1,316,694, sessions 0 to 39, cards 1,317,901 to 1,317,903. The rule is the old one: without the related kind and without caution, 2.5 errors more than the average, the three kinds together. This is the second candidate of
 this sort, so one of two tries: if it wins, it must win again on sessions 40 to 79 of the same seeds. With caution and the account it plays beside, on the same sessions.
 
+**Added at 05:25 UTC, before any chips of the second round were read.**
+
+- **A fault in `bits.py` is mended** (README, "A fault in the measure"). All bits are worked out anew. No choice of the first round changes: the same settings have the fewest bits.
+- **The new measure P is used.** Of the 15 clear pairs of arm and maker it puts 14 on the right side; F in the same sessions puts 12.
+- **The floor pulls two ways in P:** at the makers G, T, D and learned a big floor helps, at R, amateur and formula it hurts. So the floor of 0.05 from the first round, whose chips at our own players are known (+32 ± 9 more than the average), is in the race with the three new ones. That makes four settings: floors of 0.01, 0.03 and
+0.05 with a pull of 1 : 1, and 0.01 with 0.5 : 0.5. The floor of 0.1 isn't, because it failed.
+
 ## Seeds
 
 | What | Players | Cards |
