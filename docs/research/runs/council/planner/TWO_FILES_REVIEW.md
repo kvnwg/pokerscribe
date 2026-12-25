@@ -1,15 +1,66 @@
 # "Two files", read by somebody who wants to break it ($0)
 
-**Written on 25 December 2026, 19:07 UTC, before any figure of "two files" exists. Read: `../two_files/PLAN.md` on `claude/better-reading-1` at 70eca4f8a. The code isn't there yet; its part comes below when it is READY.**
+**Written on 25 December 2026, 19:07 UTC, before any figure of "two files" exists. Read: `../two_files/PLAN.md` on `claude/better-reading-1` at 70eca4f8a. The plan was changed after it (dcc2cc94a). Added at 19:54 UTC: the code as it stood at d3733edfb, how often FILE2 plays, and point 1 measured.**
 
-"Two files" plays a second, practised file for a hand if everybody still in is surely unlike us and has paid a small price `c` (0.05). The plan is careful and says most of its dangers itself. Six points, the worst first. **Points 1, 2, 3 and 5 should change something before a figure is read.**
+## New since the first version, 19:54 UTC
+
+**1. T and V may fail their own rule, and we can see it before the figures.** The council's price empties the same account that FILE2 lives on. So FILE2 plays much less than the plan thinks (16 sessions of 300 hands a kind, our lab file, another ordinary file as FILE2; only the shares count):
+
+| Share of the hands that FILE2 plays | formula | amateur | learned | folk | gut |
+| --- | --- | --- | --- | --- | --- |
+| S, `c` 0.05 | 48 ± 6% | 53 ± 4% | 13 ± 4% | 66 ± 4% | 56 ± 6% |
+| T, P 0.12, `c` 0.05 | 25 ± 4% | 32 ± 4% | 6 ± 1% | 48 ± 4% | 42 ± 6% |
+| V, P 0.20, `c` 0.05 | 10 ± 1% | 18 ± 3% | 4 ± 1% | 31 ± 4% | 26 ± 4% |
+
+Times what the honest files win if they play every hand (`BOLDER.md`: td and gr at the first two and the next two kinds), that is on paper:
+
+| FILE2 adds, bb/100, mean of formula, amateur, learned, folk | Level 0.1 | Level 0.2 |
+| --- | --- | --- |
+| T | +3.4 | +5.3 |
+| V | +2.1 | +3.1 |
+
+- **Line b** (the same council without FILE2, at least +3): V hardly gets there, T perhaps.
+- **Line a** (today's bot, at least +3, and behind at no kind): T needs P 0.12 or more, and that alone costs it 3.6 ± 0.7 against today's bot at 0.06 (`ACCOUNT.md`, point 6). So T starts behind and FILE2 brings it back to about level. V starts 7.7 ± 1.4 ahead, most of it at `gut`, but 4 to 6 behind at the amateurs, and FILE2 gives back about 2 there.
+- P will be higher than 0.12 and 0.20 if the strike on FILE2 comes on top, and then every share above is smaller.
+- These are products of two means and not a measurement. FILE2 may win more than its average in just those hands. **My advice: print this product with the real shares right after the prices, before the long tables run.**
+
+**2. `c` hardly matters for T and V.** Only 1 to 2% of the hands are charged `c` there; FILE2 plays almost only in hands that are charged P anyway. So P is the price to get right, and the small price for strangers opens little.
+
+**3. The step `lone` can't run.** It stops at once: "--seed, --strikes: two of the council's". The program takes only 1,317,111 to 1,317,200 and 1,317,881 to 1,317,940, the script gives it 1,318,665. It is also in neither `all` nor `second`, so line e would be missing without anybody noticing.
+
+**4. The attacker who plans a live session doesn't always know which way we play.** He looks at our notes again when a council opens or shuts, or after ten hands. Now "open" means open at P *or* at `c`. If an account falls from "covers P" to "covers only `c`", nothing changes for him, and he believes up to ten hands long that the council still changes its moves. So a live figure is a little too kind to us. **Change:** keep two flags a council, and look again when either changes. The rows should also say for how many councils each way was open; now both are one number.
+
+**5. What holds in the code,** checked on real files (our lab file, another training on the same card groups as FILE2):
+
+| Checked | Result |
+| --- | --- |
+| V0, V1b and V2 with the new program against my own rows from the old one, folk and formula, 6 sessions each, priced | all 48 rows the same, to the last digit |
+| Is every move of ours one that an attacker with our notes expects? S, T and V, 1,800 hands | 2,567 decisions, none ruled out |
+| Does he know which file plays? | the same file in all of them |
+| The bill, worked out apart: price before the hand, bookings, new account | 1,273 hands to the last chip, none wrong; no hand charged too little |
+
+By reading: who acts behind us is asked too, all-in players too; who has folded can't come back; a hand that starts open and covered is charged even if we never got to act; the prices use the notes from before the hand, at the first decision and at the end; an account that covers only `c` never lets the council change a move.
+
+**6. Point 1 below is no longer the worst** (measured there). The rule "one of us if either file explains him" is safe, but may cost something at the weak tables. I measure both with practised files that are being trained here now.
+
+---
+
+"Two files" plays a second, practised file for a hand if everybody still in is surely unlike us and has paid a small price `c` (0.05). The plan is careful and says most of its dangers itself. Six points, in the order of 19:07 UTC. **Points 1, 2, 3 and 5 should change something before a figure is read.** (They did, dcc2cc94a.)
 
 ## 1. The price for each of us falls when our own copies look strange to each other
 
 **How.** The price of a hand is `c` times (one for us, plus one for everybody else at the table who isn't *surely unlike our strong file*). That is how five councils together ask 5 x 0.05 = 0.25, and one alone asks 0.05. The plan leaves this judgement with the strong file.
 But whoever plays FILE2 makes moves the strong file hardly ever makes: a10 limps first in with 19 to 23% of its hands, our base file with 6 to 9%. After enough such hands the other councils are "surely" of the opinion that this one isn't one of us.
 
-*How fast that goes is being measured with a player who plays our file but limps in once in ten hands; it follows here.*
+**Measured since (19:20 UTC): it goes slowly, so this is no longer the worst point.** One player among five copies of our lab file plays our file too, but limps in now and then (100 sessions of 300 hands, seed 1,318,567):
+
+| Limps in | Gate open to him | Sessions in which it is open at the end |
+| --- | --- | --- |
+| once in 20 hands | 0.0% of the hands | 0% |
+| once in 10 | 0.1% | 0% |
+| once in 5 | 12.3% | 13% |
+
+A copy of ours that plays FILE2 in a fifth to a half of the hands limps in about 3 to 7 hands of 100 more than the others. That lies on the safe side of the first two lines. A real practised file differs in more than its limps, so the same test with one follows. The sum below shows what would happen if the copies did lose each other.
 
 **The sum,** for an attacker who is booked like `trap6`, finds the gate always open and wins 0.137 a hand of FILE2, as on paper (600 sessions):
 
