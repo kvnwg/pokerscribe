@@ -12,7 +12,7 @@ What it is for, what it costs and what it risks is in `README.md`. The manager l
 - **On the Mac, Git's clean-up stays off** for every pull while something runs there: `git -c gc.auto=0 -c maintenance.auto=false pull --ff-only`. The step below does it.
 - On the Mac: the card tables in `~/abstraction/k200`, fast64's settings in `~/.config/pokerscribe/cloud-fast64.env`, and 1 GB of free disk.
 
-**0. The form.** On a branch. In place of `CHANCE` put `0.1`, `0.2` or `0.4`, in place of `KINDS` the letters that the lab chose, in the order `GTDR`. It writes `form.json` and `second-file-full.json`, which are then merged to main like any change. Step 2 refuses while this is missing.
+**0. The form.** On a branch. In place of `CHANCE` put `0.1`, `0.2` or `0.4`, in place of `KINDS` the letters that the lab chose: `TD` or `GR`. So a `TD` file with a chance of 0.2 is `form 0.2 TD "..."`. `GTDR` is refused, and the answer says why. It writes `form.json` and `second-file-full.json`, which are then merged to main like any change. Step 2 refuses while this is missing.
 
 ```bash
 cd ~/pokerscribe && python3 docs/research/runs/trainer_hands/second_file_full/prepare.py form CHANCE KINDS "council/two_files/PLAN.md, the reading"
@@ -88,7 +88,7 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 cd ~/pokerscribe && python3 docs/research/runs/trainer_hands/second_file_full/prepare.py result ~/second-file-1/results
 ```
 
-It names the file with its bytes and its sha256, what it wins from weak players, and what each attacker wins more from it. **From the highest of these it works out the least that an open hand has to cost: the council's settings need it** (`README.md`, part 2). If it says `ASK THE MANAGER before it plays`, the line says why. **If it says `NOT FINISHED`, the last results may still be only on the machine's disk: don't clean up.** Start `recover` again. If that says `the budget is spent`, leave the disk and ask.
+It names the file with its bytes and its sha256, what it wins from weak players, and what each attacker wins more from it. It prints the honest weak tables apart. The cost of an open hand that it works out isn't the one that will be used: the council's job sets that (`README.md`, part 2). If it says `ASK THE MANAGER before it plays`, the line says why. **If it says `NOT FINISHED`, the last results may still be only on the machine's disk: don't clean up.** Start `recover` again. If that says `the budget is spent`, leave the disk and ask.
 
 **The same day, `leftovers` must find nothing.** Once `result` has said `DONE` or `STOPPED EARLY`, this deletes a machine and a disk that are left, and keeps the bucket: `python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-second-file-1.env cleanup`.
 

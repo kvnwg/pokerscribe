@@ -18,7 +18,7 @@ from tools.full_size import weak_seats as W
 from tools.full_size.tests import test_weak_seats as TW
 
 FOLDER = os.path.join(T.ROOT, "docs", "research", "runs", "trainer_hands", "second_file_full")
-FORM = {"chance": 0.2, "kinds": "GTDR", "reading": "a page"}
+FORM = {"chance": 0.2, "kinds": "TD", "reading": "a page"}
 WEAK = "plain=10,p1=28,p2=31,p3=33"
 
 
@@ -89,9 +89,24 @@ def test_the_whole_run(machine):
     text = steps_of(FORM).result(machine.dir)
     assert f"DONE. The second file: second-file-{at[-1]}.bps" in text and "ASK THE MANAGER" not in text and "never sits down alone" in text
     assert "from weak players it wins +23.00 ± 0.58 more than big-tree (formula +23.00" in text and f"trap6 wins {x['trap6']['wins']['bb100']:+.2f}" in text
-    assert f"so an open hand costs at least {MC.price([x[a]['more'] for a in S.ATTACKERS]):.3f} big blinds" in text
+    assert "HONEST, tables whose makers it never met (formula, amateur): +23.00 ± 0.71" in text and "today's bot has" in text
+    assert f"by the rule for under +5 an open hand costs at least {MC.price([x[a]['more'] for a in S.ATTACKERS]):.3f} big blinds" in text
     n = len(open(machine.log).readlines())
     assert machine.run().returncode == 0 and len(open(machine.log).readlines()) == n        # a second start does nothing again
+
+
+def test_the_honest_tables_stand_apart_and_decide_whether_to_ask():
+    def beside(**more):
+        weak = {k: {"more": {"bb100": m, "se": 1.0}} for k, m in more.items()}
+        return {"weak": {**weak, "all": {"more": {"bb100": sum(more.values()) / 3, "se": 3 ** -0.5}}}}
+    x = beside(formula=9, amateur=5, learned=30)
+    trained = {"label": "p3", "iterations": MC.LAST}
+    td, gr, all_four = (steps_of({**FORM, "kinds": k}) for k in ("TD", "GR", "GTDR"))
+    assert td.at_honest(x) == {"bb100": 7, "se": pytest.approx(0.5 ** 0.5)} and gr.at_honest(x) == {"bb100": 30, "se": 1} and all_four.at_honest(x) is None
+    assert td.doubts(trained, {"p3": x}) == []
+    x = beside(formula=1, amateur=0, learned=30)        # ahead only where it met relatives of the players
+    assert ["honest" in d for d in td.doubts(trained, {"p3": x})] == [True]
+    assert gr.doubts(trained, {"p3": x}) == all_four.doubts(trained, {"p3": x}) == []
 
 
 def test_the_price_of_an_open_hand_comes_from_the_worst_attacker_with_two_errors_on_top():
@@ -149,7 +164,7 @@ def test_too_slow_and_out_of_time_still_end_it(machine):
 
 
 def test_a_last_file_that_the_time_cut_off_is_asked_about():
-    curve = {"p3": {"weak": {"all": {"more": {"bb100": 20, "se": 1}}}}}
+    curve = {"p3": {"weak": {k: {"more": {"bb100": 20, "se": 1}} for k in (*S.KINDS, "all")}}}
     whole = MC.LAST
     assert steps_of(FORM).doubts({"label": "p3", "iterations": int(0.65 * whole)}, curve) == []
     assert steps_of(FORM).doubts({"label": "p3", "iterations": int(0.55 * whole)}, curve) == ["it has only 55% of the planned rounds"]
@@ -206,18 +221,26 @@ def steps(tmp_path, monkeypatch):
 
 
 def test_the_form_goes_in_once_a_reading_is_named(steps):
-    assert "NOTHING WRITTEN" in steps.form("0.2", "GTDR", " ") and MC.form()["chance"] is None
-    assert steps.form("0.4", "GTDR", "two_files/PLAN.md") == f"wrote a second file, weak seats with a chance of 0.4 and the kinds GTDR, the last file after {MC.LAST:,} rounds"
+    assert "NOTHING WRITTEN" in steps.form("0.2", "TD", " ") and MC.form()["chance"] is None
+    assert steps.form("0.4", "GR", "two_files/PLAN.md") == f"wrote a second file, weak seats with a chance of 0.4 and the kinds GR, the last file after {MC.LAST:,} rounds"
     with open(os.path.join(steps.HERE, "second-file-full.json")) as f:
         assert json.load(f) == MC.plan()
-    assert MC.launch()["training"]["trainer"]["spec"]["training"]["weak_seats"] == {"chance": 0.4, "kinds": "GTDR", "people": 1318281}
+    assert MC.launch()["training"]["trainer"]["spec"]["training"]["weak_seats"] == {"chance": 0.4, "kinds": "GR", "people": 1318281}
+
+
+def test_no_form_without_an_honest_table_unless_it_is_meant(steps):
+    assert [MC.honest(k) for k in ("GR", "TD", "GTDR")] == [["learned"], ["formula", "amateur"], []]
+    said = steps.form("0.2", "GTDR", "a page")
+    assert said.startswith("NOTHING WRITTEN") and "only `gut` could judge it" in said and MC.ANYWAY in said and MC.form()["chance"] is None
+    assert steps.form("0.2", "GTDR", "a page", "yes").startswith("NOTHING WRITTEN")
+    assert steps.form("0.2", "GTDR", "a page", MC.ANYWAY).startswith("wrote") and MC.form()["kinds"] == "GTDR"
 
 
 def test_the_settings_pass_the_cloud_tools_own_check(steps):
     with pytest.raises(SystemExit, match="isn't chosen yet"):
         steps.STEPS.settings(str(steps.conf))
-    steps.form("0.2", "GTDR", "a page")
-    assert steps.STEPS.settings(str(steps.conf)) == "ready: a second file, weak seats with a chance of 0.2 and the kinds GTDR, cap $5.00, from a page"
+    steps.form("0.2", "TD", "a page")
+    assert steps.STEPS.settings(str(steps.conf)) == "ready: a second file, weak seats with a chance of 0.2 and the kinds TD, cap $5.00, from a page"
     s = cloud.load(str(steps.conf / "cloud-second-file-1.env"), environ={}, require_file=True)
     assert s.problems(for_launch=False) == []
     assert (s.PROJECT, s.BUCKET, s.SERVICE_ACCOUNT, s.RUN_NAME, s.BUDGET_USD) == ("p", "bucket-b", "s", "second-file-1", 5.0)

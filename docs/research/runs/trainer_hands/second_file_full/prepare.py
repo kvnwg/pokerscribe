@@ -12,8 +12,8 @@ from tools.full_size import kit, second_file  # noqa: E402
 STEPS = second_file.Steps(HERE, second_file, "second-file-1", "second-file-full.json", lambda f: (second_file.LAST, "the planned rounds"))
 
 
-def form(chance: str, kinds: str, reading: str) -> str:
-    return STEPS.form({"chance": float(chance), "kinds": kinds, "reading": reading})
+def form(chance: str, kinds: str, reading: str, word: str = "") -> str:
+    return STEPS.form({"chance": float(chance), "kinds": kinds, "reading": reading}, word)
 
 
 if __name__ == "__main__":

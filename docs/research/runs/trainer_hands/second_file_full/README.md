@@ -10,7 +10,7 @@
 
 | Part | Where it stands |
 | --- | --- |
-| The form: how often a weak player sits there, and which kinds | **Empty.** The lab chooses it. `prepare.py form` takes a chance of 0.1, 0.2 or 0.4 and kinds out of `GTDR` |
+| The form: how often a weak player sits there, and which kinds | **Empty.** The lab chooses it tonight, most likely `TD` or `GR` with a chance of 0.2, perhaps 0.1. **All four kinds are refused** unless a word forces them: such a file has met a relative of every weak table, so only `gut` could judge it, and the council's job refuses a file with fewer than three honest tables |
 | The length | **818 million rounds for every chance, about $4** (part 1) |
 | The job, with its new stops and measurements | Written and tested (part 2, `tools/full_size/second_job.py`) |
 | Both files on one machine | Fits easily (part 4) |
@@ -53,6 +53,7 @@ It is the kit of the training with weak seats (`../weak_seats_full/`, parked) fo
 | **818 instead of 1,190 million** | About 0 to 0.1 | 0.1 to 0.4 | 0.2 to 0.8 | $1 to $1.20 less, 38 to 45 minutes |
 
 - **With a chance of 0.1** it lies between `big-tree` and the column of 0.2.
+- **The test had all four kinds.** Nobody has read `TD` or `GR` alone over the length. As many seats are weak there, so I take the same figures.
 - **All of it counts only in the hands that this file plays.** At a real table that is a part of them, so the cost shrinks with it.
 - **The job shows it by itself:** its three files, after 204, 409 and 818 million rounds, sit at the same weak tables on the same cards. If the last doubling still brings 1 bb/100 or more, ask for a longer one.
 - **One length for all three chances,** because they are equally fast: the same 6 million rounds took 577 seconds with nobody weak, 651 with 0.2 and 647 with 0.4. An earlier reading with 0.2 was slower, 0.70 of the plain speed. The plan takes that one, 139,000 rounds a second on the big machine. 0.4 was never read with 62 threads. If it is much slower, the first 12 minutes show it.
@@ -64,7 +65,7 @@ It is the kit of the training with weak seats (`../weak_seats_full/`, parked) fo
 | fcpa6, chance 0.2 | +11.0 ± 2.3 | +13.7 ± 2.3 | +2.7 ± 2.9 |
 | fcpa6, chance 0.4 | +30.0 ± 2.5 | +29.6 ± 2.5 | -0.4 ± 3.0 |
 
-  The gain at the weak tables grew by 5.3 and 7.7 over the same steps. off6 and trap6 are still playing (20:30 UTC). In the first lab off6 won the most from every file, 1.3 to 1.8 times what fcpa6 won.
+  The gain at the weak tables grew by 5.3 and 7.7 over the same steps. off6 and trap6 are still playing (20:30 UTC). In the first lab off6 won the most from four of five files, 1.3 to 1.8 times what fcpa6 won.
 
 ## 2. The stops, and what is measured instead
 
@@ -74,7 +75,7 @@ It is the kit of the training with weak seats (`../weak_seats_full/`, parked) fo
 | --- | --- | --- |
 | 12 minutes of training | Under 91,000 rounds a second | The last file would get under 60% of its rounds. Something is wrong with the machine |
 | The first two files | Under 80,000 with the saves counted in | The same |
-| | **It isn't clearly (2.5 errors) ahead of `big-tree`, on average over the three weak kinds** | That is all it is for. The lab's files are ahead by 11 to 30 after far less training. So a file without it is broken |
+| | **It isn't clearly (2.5 errors) ahead of `big-tree`, on average over the three weak kinds** | That is all it is for. The lab's files are ahead by 6 to 33 after far less training. So a file without it is broken. **The stop looks at all three kinds, not only the honest ones:** it asks whether the machinery works, and that shows best where the file practised |
 | | It can't be played at all, or it makes an illegal move | Broken |
 | Spot stops | Under 10 minutes of training are left before the next file | The files so far stay |
 | The cap | $5.00. The job asks the cloud program when that is, and ends its training 22 minutes before | Never raise it |
@@ -89,9 +90,10 @@ It is the kit of the training with weak seats (`../weak_seats_full/`, parked) fo
 
 - **All three attackers fit,** so the kit doesn't have to guess which two matter. The lab may still say that one is enough: `attack.attackers` in the config.
 - **If one of the last measurements fails, the run still ends well:** the training is paid for by then. `result` then says `ASK THE MANAGER before it plays`, and why.
-- **`result` prints each attacker's figure, and the price that comes out of it** by the lab's plan ("The prices" there): the worst one with two errors on top, divided by 5 x 0.65. So 13.7 ± 1.4 bb/100, as off6 won in the lab from a chance of 0.1, are 0.05 big blinds an open hand.
-- **That is the lower end.** A fifth of what the attacker is booked more comes on top. Only the council keeps such books, so that part comes from its own job.
-- **BR6 isn't in this job.** The lab's plan wants the strongest learned attacker on this file too, before any exam. That took 34 minutes on this machine for `big-tree`, about $0.90, and doesn't fit under $5 with the rest. It belongs to the council's job, or to one of its own.
+- **The honest tables stand apart in `result`.** A file learns most about the players that it practised with. After `GR` only `learned` is honest here, after `TD` it is `formula` and `amateur`. If the last file isn't clearly ahead at the honest ones, `result` asks before it plays.
+- **`result` prints each attacker's figure, and the cost of an open hand that comes out of it:** the worst one with two errors on top, divided by 5 x 0.65. So 13.4 ± 1.4 bb/100, as off6 won in the lab from `TD` with a chance of 0.2, are 0.05 big blinds an open hand, and 36.5 ± 1.6 from `GR` are 0.12.
+- **That is the price for "an attacker's best plan stays under +5 bb/100", and not the one that will be used.** The candidates are held to the same safety as today's bot since 19:59 UTC, and what an attacker is booked comes on top. The council's job sets the price.
+- **BR6, the strongest learned attacker, isn't in this job.** On this file it is the first step of the council's job (`council-3`). It took 34 minutes on this machine for `big-tree`, about $0.90, and doesn't fit under $5 with the rest.
 - **The lab's plan also wants to know what this file loses among strong strangers,** to limit the share of hands that it may play there. `big-tree` is a near relative, so the seatings here are only a first word. The strangers sit in the council's job.
 - **None of it says how good the two files are together.** At the weak tables here the new file plays every hand. At a real table it gets only the open ones.
 
@@ -101,13 +103,13 @@ It is the kit of the training with weak seats (`../weak_seats_full/`, parked) fo
 | --- | --- | --- |
 | **818 million rounds, not 1,190 million** | **0.1 to 0.4 with a chance of 0.2, 0.2 to 0.8 with 0.4,** at the weak tables, and less at a real one (part 1, an estimate) | The job's own three files at the weak tables |
 | **No stop for what attackers win** | None at the table if the council's price covers it. **At full size it may be higher than in the lab,** and then the council opens later and the gain shrinks | The three attackers on the last file. The council's settings have to be made from this file's own figures, not from the lab's |
-| It learns another game than the strong players' | In the lab 0.26 to 3.73 alone among strangers, by the chance. It counts only in hands that the council opens by mistake | The two seatings beside `big-tree` |
-| The weak players are our own models of people | Unknown. Real people may err differently. **The exam's weak kinds are relatives of the practice table** (`../weak_seats/REVIEW.md`), so the gain measured here is too kind to it | Only tables whose makers it never met: `gut` for `GTDR`, in the lab and in the council's exam. Not here |
+| It learns another game than the strong players' | In the lab, alone among strangers: 0.1 to 1.8 with a chance of 0.1, and with 0.2 **1.8 (`TD`) and 9.7 (`GR`)**. It counts only in hands that the council opens by mistake | The two seatings beside `big-tree` |
+| The weak players are our own models of people | Unknown. Real people may err differently. **Some of the exam's weak kinds are relatives of the practice table** (`../weak_seats/REVIEW.md`), so the gain is too kind there | The honest tables, which `result` prints apart. The folk and `gut` sit in the lab and in the council's job |
 | One training, one seed | About 0.3 at the weak kinds, 1.3 for an attacker (measured in the lab) | Nothing here |
 | 200 card groups, one tree, lagging copies | As in `big-tree`. Both files have them | `../full_size/PLAN.md` |
 | 300,000 deals an attacker, not 600,000 | An error of 1.1 instead of 0.8. With two errors on top the price of an open hand is 0.002 big blinds higher, so the council opens a little later | The error itself |
 
-**Over the line of 2: nobody knows what attackers win from this file at full size.** In the lab fcpa6 won 7.5 more with a chance of 0.1 and off6 13.7. That is why it never plays alone, and why its price is read before it plays at all.
+**Over the line of 2: nobody knows what attackers win from this file at full size.** In the lab off6 won 13.4 more from `TD` with a chance of 0.2 and 36.5 more from `GR`. That is why it never plays alone, and why its price is read before it plays at all.
 
 ## 4. Both files on one machine, for the council's job afterwards
 
@@ -125,6 +127,23 @@ It is the kit of the training with weak seats (`../weak_seats_full/`, parked) fo
 - **A practised file gets less small,** because weak players lead it into more situations. In the length test 129 MB with nobody weak, 162 with a chance of 0.2 and 182 with 0.4. Without the index, which is the same for all, that is 1.5 and 1.8 times as much. From there comes the estimate. A longer training fills the plain file too, so the real one is more likely at the lower end.
 - **Where the small form matters is the owner's own computer,** where both files have to lie beside each other.
 - **It costs the council's job a minute or two more** to fetch the second file from the bucket.
+
+### Does the training itself fit, now that weak players lead it into more places?
+
+**Yes, and it can't run out later: all of the memory is taken and written before the first round,** also the places that nobody ever meets. The job refuses a config that doesn't do so.
+
+| The whole table, every place touched | Counted by the layout itself (`trainer size`) |
+| --- | --- |
+| Numbers | 8,250,834,215 places x 12 bytes = **99.0 GB** |
+| The rest: 24 bytes for each of 19.3 million decision points, the card tables, the threads' own copies, the program | 11.8 GB at the most in `big-tree`'s training, measured |
+| The weak players, once for all threads | 0.13 GB, measured on 4 threads |
+| **In all** | **110.9 GB of the machine's 134.8. 24 GB stay free** |
+
+- **A strategy file and a save add nothing:** both are written block by block, and the system's own cache for them takes only what is free. `big-tree`'s training wrote four files and its saves on the same machine.
+- **Measured in the length test:** with 0.4 the training met 2.3 times as many places as with nobody weak (88 against 38 million), and stood at 12.57 GB against 12.56, both with every place written first.
+- **Why the lab's small machines were killed:** with 60 card groups the whole table takes 30.6 GB, and they have 15. Without weak players a short training met few enough places to fit.
+- **137 GB is the next tree's saved state,** in a tree with 38% more places. That one isn't trained here. This training's is 99 GB.
+- **If the sum were wrong after all,** the trainer would die while it takes its memory, before the first round: about 25 minutes after the start, **about $0.65**, and a little more if `tools/cloud` tries again. Nothing would be trained, and no result would be wrong.
 
 ## 5. The four safeguards
 
