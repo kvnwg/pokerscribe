@@ -28,7 +28,9 @@ no() { echo "$2" > "$W/no.txt"; stop "$1" "$W/no.txt"; }
 
 # 1. Is there room, and is everything here?
 [ "$(id -u)" = 0 ] || no "the start" "run it as root"
-if pgrep -f 'second_(lab|part)\.sh|two_files\.sh|next_tree/run\.sh|examples/(practise|arms|room|strike|planner|lone|warm|hands_lab) |release/search lbr6' > /dev/null; then no "the start" "another part of the lab still runs here"; fi
+# Only programs that really run: a waiting command that has one of these names in its text doesn't count.
+runs=$(pgrep -af '^([^ ]*/)?bash ([^ ]*/)?(second_lab|two_files|run)\.sh|^[^ ]*/(examples/(practise|arms|room|strike|planner|lone|warm|hands_lab)|release/search) ' | grep -v "^$$ " | head -2 | cut -c1-150)
+[ -z "$runs" ] || no "the start" "another part of the lab still runs here: $runs"
 for f in "$LAB/files/lean-1.bps" "$LAB/files/third-1.bps" "$LAB/tables/k60s/done" "$LAB/b/B-small.plcp" "$LAB/b/buckets-200"; do [ -s "$f" ] || no "the files it needs" "missing: $f"; done
 space() { df --output=avail -B1000000000 "$W" | tail -1 | tr -d ' '; }
 [ -s "$O/train-wide.jsonl" ] || [ "$(space)" -ge "$ROOM" ] || no "the disk" "$(space) GB free, $ROOM needed. In $LAB these may go once the second lab is over: files/mwi-*, files/wide-*, files/between-* and two/files/*"

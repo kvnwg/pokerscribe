@@ -102,7 +102,7 @@ sleep 20; tail -3 ~/night.txt      # says "build", or what is missing
 
 - `LAB=...` if the lab's folder isn't `~/next-tree-lab`.
 - **It checks first** that nothing else of the lab runs, that all files are there, 13 GB of memory and 25 GB of disk. If something is missing it stops within seconds and says what.
-- A waiting command that has `second_lab.sh` or another of the lab's scripts in its own text counts as "still runs": stop it first.
+- **If it says "another part of the lab still runs here":** since 22:53 UTC it names the program that it found. Before, a waiting command with a script's name in its own text was enough to stop it (machine 4 at 22:51). `git pull` and start again.
 - **If the disk is short:** it deletes no old file by itself. In the lab's folder these may go once the second lab is over: `files/mwi-*`, `files/wide-*`, `files/between-*` and `two/files/*`. **`files/lean-1.bps`, `files/third-1.bps`, `tables/k60s` and `b/` must stay.**
 - It builds only the trainer (a small patch, `files_at.patch`, in its own copy) and uses the second lab's other programs.
 - Nothing else may run beside it. The same command goes on after a stop.
