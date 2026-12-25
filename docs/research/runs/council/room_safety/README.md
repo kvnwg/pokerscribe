@@ -11,7 +11,8 @@
 
 - **The best trick found so far is worth +1.7 ± 0.5 bb/100 over a session, and +5 is allowed.** Somebody calls at most one big blind for 5 hands and then strikes until the credit is used up. That is the earlier test's arithmetic with `trap6`'s figure (+0.8 ± 0.5 with `fcpa6`'s). Even at 0.43 a hand, two errors more, it would be +2.6.
 - **Still open:** somebody who pays for more open hands by calling everything. That is counted next.
-- **On the outside bot's file it isn't clear yet** (05:25 UTC, `reading-on-b.txt`): `trap6` brings +0.364 ± 0.068 a hand there, more than the 0.30, but by less than two errors. `fcpa6` brings +0.117 ± 0.083. Eight more sessions play now, and what that is worth over a session is counted after them.
+- **On the outside bot's file: yes, a strike pays for itself, by a little** (05:50 UTC, 16 sessions, `reading-on-b16.txt`). `trap6` brings +0.347 ± 0.049 a hand there for the price of 0.30, `fcpa6` +0.193 ± 0.066.
+- **On paper that breaks the bar there:** somebody calls everything for 10 hands, which truly costs them 54 big blinds, and then strikes for 230 hands. Worth +8.7 ± 4.0 bb/100 over a session, +5 is allowed (`reading-paper-b.txt`). **This sum isn't a measurement yet:** it takes the strike's gain from councils that met a small caller, and a council that has met somebody who never folds plays differently. The direct test plays now, on both files.
 
 **Next: what a safe version costs at weak tables.** The plan for it is below, "A safe version".
 
