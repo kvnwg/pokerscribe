@@ -43,6 +43,13 @@ So even at the folk's table it is about one decision in a hundred. If f10 stays 
 
 **There are two forms.** In a round of ours either every seat that isn't weak is a free opponent (`+all`, what I described above), or only one of them, and copies of ours sit in the rest (`+one`). A single attacker among five of ours is what fcpa6 and off6 are. The other session is measuring which is better in the small game with three players. **I train the form that its page recommends,** and say here which one before the first figure.
 
+**Decided at 15:30 UTC, before any training and any figure of the new form: `+one`** (`TWO_SETS.md`). In a round in which ours learns, each other seat is weak with chance p. Of the seats that are left one, drawn at random, is the free opponent, and copies of ours sit in the others.
+
+- **Why:** in the small game with three players the ordered form gave a perfect attacker 0.044 with nobody weak at all, where today's trainer gives 0.012 and `+one` 0.013. With weak players `+one` gives it less in all four cases (0.019 to 0.193 against 0.048 to 0.259), for as much or more from the weak ones. Their measurement, two runs each.
+- **It is a change of my plan's sentence,** and of the manager's order. The rule, the seeds, the judges and the cards stay.
+- **One training more, reported only:** `fall`, the ordered form (`0.1+all`), seed 1,318,308, after the others. It shows which form six players like. It can't be chosen in this pilot.
+- **A cost that their page names:** after the same rounds only 5.8 million situations have an average, against 8.9 with one set of numbers. That is the thing to measure above.
+
 ## The trainings
 
 The first pilot's lab, this machine: tree `six-mwi`, 20 card groups, 128 hands a deal, 4 threads, 12 minutes a training by the clock, nothing beside it. The base is e0 again, the same file.
@@ -99,4 +106,4 @@ If fcpa6 or off6 is within 1.3 of the limit, on either side, that match is playe
 | One training a form | Its luck: about 0.05 among strangers, 0.3 at the weak kinds, 1.3 for the attackers | The four pairs, if it passes |
 | The curve is the trembling hand's mean over three tables, and each of ours is one table | A few bb/100, either way | Not seen here |
 
-**Seeds:** 1,318,302 to 1,318,307, and 1,318,342 to 1,318,345 for trials that are never read for strength, all from this lab's block.
+**Seeds:** 1,318,302 to 1,318,308, and 1,318,342 to 1,318,345 for trials that are never read for strength, all from this lab's block.
