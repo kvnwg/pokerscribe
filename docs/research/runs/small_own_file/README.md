@@ -72,7 +72,7 @@ It would pass 4 GB only if more than a third of all situations were reached and 
 - **`blueprint small undo IN OUT`:** the old file again, byte for byte. The small file keeps the old header as it was, and the old checksum. `undo` works the checksum out anew and fails if it isn't the same.
 - **Programs that need the whole old array** (packing, post-processing, responses, going on from a file) stop with an error that names `undo`. None may give a wrong answer.
 - **A row that doesn't add up to 65,535** can't leave out its last number. `make` stops there and says where. It never rounds.
-- **The play table** opens the small file with the council on top: memory and thinking time on 4 cores, and the owner's steps in `docs/PLAY_TABLE.md`.
+- **The play table** opens the small file with the council on top: memory and thinking time on 4 cores, and the owner's steps in `docs/PLAY_OUR_BEST_BOT.md`.
 - **The step on the rented machine:** `look`, `make`, `check` as three commands. **If the check finds one difference, nothing is uploaded.**
 
 **Packing whole blocks** is measured after all, as a figure beside the form: how much a general packer still gets out of the finished small file. Our engine has no packer among its crates today.

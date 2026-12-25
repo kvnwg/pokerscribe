@@ -6,6 +6,11 @@
 
 **Nothing is open.** The form of V1 is fixed (`../PLAN.md`, 11:09 UTC), and V1b came in at 12:20 UTC, on the manager's word of 11:59 (its weighing at 13:10, on the word of 12:46). The second round in `../../room_safety/` rests since then, for the version after this one.
 
+**Held since 25 December 2026, 15:40 UTC, never launched.** A better version ("V2") is being put together, and a copy of this kit will test it (`MANAGER.md`, "Order of jobs").
+
+**A mistake in this kit's reader, found and repaired on 25 December, 16:19 UTC, before any launch.** `room` writes the big blinds of a whole session of 300 hands, and the reader took them for bb/100. So the four kinds of weak player would have counted three times as much as planned beside the real people, in the figure that chooses and in "does it go on?".
+The tests didn't see it, because their stand-in programs wrote bb/100. They now write the columns and the unit that the real programs write, taken from the programs' own source. No result was read with the mistake. `../../room_safety/README.md` had the same one in a page of its own, corrected there.
+
 **The question.** Is the average with fewer bluffs, at a price that keeps it safe, better than today's council on the same file, in the same seat, on the same cards?
 
 | | | Its price |
