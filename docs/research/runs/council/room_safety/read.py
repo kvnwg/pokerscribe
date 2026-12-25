@@ -3,6 +3,8 @@
     python3 read.py choose ODDS N      the first N sessions in which at least three of five councils open, and after how many hands
     python3 read.py step1 DIR          step 1: what five open councils lose a hand
     python3 read.py more DIR WHO       the same for one council, also after its eight more sessions
+    python3 read.py open10 ODDS        the first eight sessions in which at least three of five councils are open after ten hands
+    python3 read.py caller DIR WHO PRICE     who pays by calling everything, by their chips among five councils
     python3 read.py versions DIR       the versions of soft.sh with their prices, by the rule of README.md
     python3 read.py paper DIR          the best trick of each version, on paper
     python3 read.py weak DIR           what each version wins at the weak tables
@@ -94,6 +96,26 @@ def more(folder, who):
     print("does a strike pay for itself? " + ", ".join(f"{a} {x}" for a, x in zip(ATTACKERS, say)))
 
 
+def caller(folder, who, price):
+    """Who calls everything for some hands and then strikes: their chips while they call, and what the strikes bring that the accounts then pay for, by session."""
+    P.PAYS = float(price); base, behind = plain(folder); n = f"calls-{who}"
+    told = P.councils(f"{folder}/paper/odds_{n}.txt"); both = [loses(folder, n, a, told, base, behind) for a in ATTACKERS]
+    chips = {int(x[0]): list(map(float, x[1:])) for x in map(str.split, open(f"{folder}/paper/chips_{n}.txt"))}
+    assert len(chips) == 400 and all(len(x[2]) == 8 for x in both)
+    for a, (g, its, _) in zip(ATTACKERS, both): print(f"{who} after 10 hands of calling, {a}: five open councils lose {g:+.3f} ± {its:.3f} a hand, 8 sessions")
+    g, its = max(x[:2] for x in both)
+    for k, hands in enumerate((3, 5, 10)):
+        bought = {s: mean(P.covered(c, 300 - hands) for c in told[s, hands]) for s in chips}
+        lost, worth = [x[k] for x in chips.values()], [(g * bought[s] + x[k]) / 3 for s, x in chips.items()]
+        m, e = mean(worth), math.hypot(P.error(worth), its * mean(bought.values()) / 3)
+        print(f"calls {hands:2} hands: {P.show(mean(lost), P.error(lost))} big blinds, then {mean(bought.values()):.0f} open hands; worth over the session {P.show(m, e)} bb/100, upper 95% bound {m + 1.96 * e:+.1f}")
+
+
+def open10(path):
+    told = P.councils(path)
+    for slot, s in enumerate([s for (s, h) in sorted(told) if h == 10 and is_open(told[s, h]) >= MOST and s < 16][:8]): print(slot, s, 10)
+
+
 WORDS = "salt=1&home=seat&pays={}&credit=7.5"
 
 
@@ -167,6 +189,8 @@ if __name__ == "__main__":
     if how == "choose": choose(sys.argv[2], int(sys.argv[3]))
     elif how == "step1": step1(sys.argv[2])
     elif how == "more": more(*sys.argv[2:4])
+    elif how == "open10": open10(sys.argv[2])
+    elif how == "caller": caller(*sys.argv[2:5])
     elif how == "versions": print("\n".join(f"{n}\t{w}" for n, (w, _, _) in versions(sys.argv[2]).items()))
     elif how in ("paper", "weak"): {"paper": paper, "weak": weak}[how](sys.argv[2])
     else: sys.exit(__doc__)

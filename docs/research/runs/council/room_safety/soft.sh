@@ -2,6 +2,7 @@
 # The search for a safe version (README.md, "A safe version"), in three stages. The same command goes on after a stop.
 #   FILE=mwi.bps TABLES=k60 OUT=folder BIN=target/release bash soft.sh strikes      the softer councils: the same strikes as step 1
 #   ... bash soft.sh paper                                                          what acting weak costs and what the accounts hold after it, at every price
+#   ... WHO=today WORDS='salt=1&...' bash soft.sh caller                               somebody pays by calling everything: what that costs among five of them, what they then win
 #   ... BLOCKS="0 40" bash soft.sh weak                                             what every version wins at the weak tables, on the same cards
 # OUT is step 1's folder: its notes, sessions and plain strikes are used again.
 set -uo pipefail
@@ -25,6 +26,11 @@ paper)
   versions | cut -f2 | grep -o 'pays=[0-9.]*' | sort -u | while IFS== read -r _ price; do for w in limps:1 small:1 small:3 gives:6 stays calls; do n=${w//:/}
     run paper/notes_${price}_$n.txt "$X/warm" --file "$F" --council "salt=1&home=seat&pays=$price&credit=7.5&agree=off" --weak $w --tables 1316627 --seed 1317941 --sessions 60 --hands 3,5,10,20 --write 1 --odds paper/odds_${price}_$n.txt < /dev/null
   done; done;;
+caller)
+  n=calls-${WHO:?}
+  run paper/notes_$n.txt "$X/warm" --file "$F" --council "${WORDS:?}" --weak calls --tables 1316627 --seed 1317947 --sessions 400 --hands 3,5,10 --write 16 --odds paper/odds_$n.txt --chips paper/chips_$n.txt
+  python3 "$D/read.py" open10 paper/odds_$n.txt > slots_$n.txt
+  "$X/strike" --file "$F" --council "$WORDS" --notes paper/notes_$n.txt --slots slots_$n.txt --settings fcpa6,trap6 --seed 1317942 --deals 300 --count 8 --threads $T --to strikes/$n >> strikes.log 2>&1;;
 weak)
   for first in ${BLOCKS:-0 40}; do for a in formula:TDR:1317951 amateur:GTD:1317952 learned:GR:1317953 gut::1317954; do IFS=: read -r kind letters cards <<< "$a"
     run weak/$kind-$(printf %03d $first).csv "$X/room" --file "$F" --arms "$(versions | cut -f2 | sed "s/home=seat/&${letters:+\&kinds=$letters}/" | paste -sd,)" --table $kind --tables 1316697 --seed $cards \

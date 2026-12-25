@@ -79,6 +79,7 @@ more sessions play and the plain figure decides. Beside it the best trick on pap
 
 1. **Strikes** against the last three: step 1's eight sessions and deals, both attackers. The manager suggested splitting the loss by kind of move. Playing the banned councils says the same directly, and it also counts what a ban changes in the other moves.
 2. **The best trick on paper,** for every version with a price: 200 sessions show what acting weak truly costs, 60 what the accounts hold after 3, 5, 10 and 20 hands. Six ways: limping, calling at most 1 or 3 big blinds, limping and giving up, never folding (from the start, or only after the flop).
+**Who calls everything** is counted by their chips among five councils instead (400 sessions, 3, 5 and 10 hands of calling), and by strikes at eight councils that met such a caller for 10 hands, both attackers. Added at 06:05 UTC, before its first hand: calling costs far more among open councils than among plain files.
 **A price is safe if the upper 95% bound of the best trick is below +5 bb/100 over a session.** The bar before was the plain figure. This one is stricter, because no live faker plays here.
 3. **Weak tables:** all versions on the same cards, 80 sessions of 300 hands at each of four kinds. At the first three without the kind of model that knows the players' maker, as in the room's confirming run. The fourth is the blind kind (`gut`), with all models. Read once, when all have played.
 
@@ -108,5 +109,5 @@ strike and its plain file from `../../trainer_hands/council_tricks/` came out th
 
 ## Seeds (`docs/research/seeds.json`, "council-room-safety", 1,317,941 to 1,317,980)
 
-Acting weak 1,317,941; the strikes' deals 1,317,942; the live fakers 1,317,943; among strong strangers 1,317,944 to 1,317,946; weak tables 1,317,951 to 1,317,954 with the players 1,316,697 (1,316,696 for practice) of the exam's tuning range;
+Acting weak 1,317,941, who calls everything 1,317,947; the strikes' deals 1,317,942; the live fakers 1,317,943; among strong strangers 1,317,944 to 1,317,946; weak tables 1,317,951 to 1,317,954 with the players 1,316,697 (1,316,696 for practice) of the exam's tuning range;
 practice and speed, never counted, 1,317,980. The rest is held.
