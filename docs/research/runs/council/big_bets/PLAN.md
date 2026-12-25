@@ -1,0 +1,65 @@
+# Do real people call our huge bets as often as our models think?
+
+Written on 25 December 2026, 14:04 UTC, before any figure. $0, one free container. **It adopts nothing.**
+
+**Why.** On `../say/README.md` a whole loss sat in our bets of more than three pots. The plain average of our models believes that such a bet is called more often than it is: 21 times in 100 where the exam's formula players call 15 times. That is where the council earns a lot and where our models are tested least. If real people fold there more often than the models say, a part of the council's gain exists only at our own test tables.
+
+| Step | What | UTC, about |
+| --- | --- | --- |
+| 1 | Count in recorded hands how often people stay in against big bets | 15:00 |
+| 2 | The same places through our models' eyes | 16:00 |
+| 3 | How much of the council's gain comes from big bets | 16:15 |
+| 4 | Only if step 2 shows a clear gap: one correction, and one run in chips | a new section here first |
+
+## The hands
+
+`poker-hand-histories.zip` of Zenodo record 13997158 (CC BY 4.0, md5 `0918a30f97bda0129897b7e0f1ec895a`), the HandHQ part of July 2009 **without the IPN folders**, 100NLH to 1000NLH: the hands that our own models may use. Only hands with six players, ordinary blinds and no ante, as the council plays. The archive is only read, never unpacked or run. **Nothing about a single person or a single hand goes into the repo,** only counts over many.
+What people did is an observation and no label of good play.
+
+**How big a bet is:** what the player has to add, over the pot before it: owed / (pot - owed). For a plain bet of two pots that is 2. A raise counts as the plain bet with the same price. If the player has fewer chips than the bet, only what he can lose counts. Classes: up to 0.6, up to 1, **1 to 1.5, 1.5 to 3, 3 to 6, more than 6.**
+Before the flop an ordinary raise to three big blinds is a "bet of two pots" to everybody without a blind. So the flop, the turn and the river decide, and before the flop stands beside them.
+
+## Step 1: what people do
+
+Every time somebody faces a bet: does he fold, call or raise? By size, and after the flop also
+
+- by street,
+- by the players still in, himself among them: two, or more,
+- by how loose he is before the flop: the share of his other hands in which he put money in of his own will, under 20%, 20 to 30%, more. Only who has 60 hands or more.
+
+**The error** is by table (one file is one table) or by person, the larger one. **A cell with fewer than 200 cases or fewer than 30 people gets "too few" and no reading.**
+
+## Step 2: what our models foretell there
+
+- **Which cases:** after the flop, by street and size, up to 1,000 cases a cell, drawn by a hash and not by hand, at most two a person in a cell. **Only people from whom P hasn't learned** (it learned from two in five, by a hash of the name). T and D have learned from 400 files that nobody can name any more, not from IPN. They may know some of these people. That can only flatter them.
+- **What a model knows:** the player's last 60 hands at that table before this one, as the council's notes have it, and this hand up to the bet. No cards but those that were shown. It isn't told what he does.
+- **What is asked:** the chance that he folds, calls or raises, over all hands that he may hold by that model's own reading. The twelve best models of a kind, weighed by their fit, as in the council. Then the plain average of G, T, D and R, and the average of five with P.
+- **The table:** seen, foretold, seen less foretold, by size.
+
+**The rule for "a clear gap", one figure, read once:** staying in (calls and raises), seen less foretold by the average of the four kinds, in bets of more than 1.5 pots after the flop. It is the plain mean of the three size classes, within a class as they come. A class with fewer than 200 cases is left out. **The gap is clear if it is at least 0.05 and at least 2.5 errors.** Below that a correction isn't tried.
+Whatever comes out, the smaller sizes stand beside it: if the models are off everywhere by the same, it isn't about huge bets.
+
+## Step 3: how much of the gain hangs on it
+
+Today's council (V0) and V1b on the lab file, 80 sessions of 300 hands at each of formula, amateur, learned, `gut` and the folk's open people. The kind related to the players is left out, as in the next version's own tests. Every move that isn't the file's is priced. **The share of the gain from our bets and raises of more than 1.5 and more than 3 pots** (chips after the move over the pot before it, as in `../say/why.py`).
+
+- V0: `salt=1&home=seat&pays=0.06&credit=7.5`. V1b: `salt=1&home=seat&agree=off&bluffs=agree&pays=0.15&credit=7.5`.
+- Cards 1,318,531 to 1,318,535, never played before, with the players 1,316,670 and 1,317,855 that no run of the say has read.
+- **A share says where chips are booked, not what is lost if those bets go.** `../next_version/AGREED_BLUFFS.md` (another branch) has an example where that went wrong.
+
+## Step 4: only behind a clear gap
+
+One correction for all players: a factor on the chance of staying in, by size of bet. It is learned from half of the people and checked on the other half. Then V1b with it plays V1b once, at the folk's open people and at two of the exam's kinds. Its own rules and sizes will be written here before its first figure. It is for the version after next.
+
+## Trade-offs
+
+| Choice | What it may cost | What catches it |
+| --- | --- | --- |
+| People of 2009, on five sites | They may call less or more than others do | Nothing here. The folk is a sixth site |
+| People who bet huge aren't our council | Whoever faces them may know them | Nothing. It is a reason to read the gap with care |
+| Sixty hands of notes, not 300 | The models know the player a little less | Beside it: the same without any notes |
+| A lab file in step 3 | Shares may differ on the real one | The next version's own tests |
+
+## Seeds
+
+1,318,531 to 1,318,535 for step 3, and 1,318,536 to 1,318,545 for step 4 if it comes to that. They were held for steps 3b and 4 of `../say/PLAN.md`, which weren't played. The sample of step 2 is drawn with 1,318,536's hash. **IPN, the folk's sealed people, the exam's judging seeds and the held-out tables stay shut.**
