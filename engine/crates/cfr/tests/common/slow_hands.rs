@@ -23,6 +23,8 @@ pub struct Slow<'a, G: Dealt> {
     groups: u64,
     pub regrets: HashMap<Set, Vec<f64>>,
     pub sums: HashMap<Set, Vec<f64>>,
+    /// Update only this many of the hands of each deal (`MccfrConfig::hands_per_deal`).
+    pub keep: Option<usize>,
     rng: Rng,
 }
 
@@ -33,6 +35,7 @@ impl<'a, G: Dealt> Slow<'a, G> {
             groups: groups as u64,
             regrets: HashMap::new(),
             sums: HashMap::new(),
+            keep: None,
             rng: Rng::new(seed),
         }
     }
@@ -124,7 +127,11 @@ impl<'a, G: Dealt> Slow<'a, G> {
     pub fn iterate(&mut self) {
         for player in 0..self.game.num_players() {
             let mut deal = G::Deal::default();
-            let hands = self.game.deal_others(&mut deal, player, &mut self.rng);
+            let mut hands = self.game.deal_others(&mut deal, player, &mut self.rng);
+            if let Some(keep) = self.keep.filter(|&k| k < hands) {
+                self.game.keep_hands(&mut deal, hands, keep, &mut self.rng);
+                hands = keep;
+            }
             let mut drawn = HashMap::new();
             self.draw(self.game.first(), player, &deal, &mut drawn);
             let mut steps = Vec::new();

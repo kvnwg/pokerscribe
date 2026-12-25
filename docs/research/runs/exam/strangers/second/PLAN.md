@@ -1,7 +1,7 @@
 # Our own stranger for the exam: one training (cap $4)
 
-**Not launched. It launches as a small run, after the owner's yes.** Written on 24 December 2026, before any run. `LAUNCH.md` has the
-commands.
+**Done on 24 December 2026, for $1.67: it is a stranger (`RESULTS.md`).** Everything below was written before the run and is unchanged. `LAUNCH.md`
+has the commands.
 
 **What it is for.** The exam adopts nobody before two full-size strangers sit in it: strong files that sort cards in another way than
 ours. One is an outside bot. This is the other (`../README.md`).

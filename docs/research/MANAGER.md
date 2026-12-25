@@ -2,7 +2,7 @@
 
 The manager session's working notes: who does what, the standing rules, and what is open. A
 new manager session starts here instead of from the old session's history. Keep it short:
-history belongs in `experiments.md`, not here. Updated 24 Dec 2026, 04:30 UTC.
+history belongs in `experiments.md`, not here. Updated 25 Dec 2026, 01:45 UTC.
 
 ## Standing rules (Kevin)
 
@@ -68,22 +68,25 @@ history belongs in `experiments.md`, not here. Updated 24 Dec 2026, 04:30 UTC.
 `runs/audit_2026_12_23/`: `REPORT.md` section E, step by step in `APPENDIX.md` section 13. `OUTSIDE_REVIEW.md`
 overrules both where they differ. 23 January is the best case, early to mid February more likely.
 
-| Phase | Lane | Seeds | State on 24 Dec, 04:30 UTC |
+| Phase | Lane | Seeds | State on 24 Dec, 22:40 UTC |
 | --- | --- | --- | --- |
 | 0. Tidy | Two bug fixes (#320). Parked pages: L3 (#317), N1 (#305), spot bank (#292) | | Done |
 | 1. Faster trainer | `claude/fast-trainer-1` (#323, merged), `-2` (#325, merged: today's trainer is 1.7 times faster too), `-3` (#326, merged: the full-size run's kit) | 1,316,501 to 600 | **Missed its mark at full size** ($0.63, `runs/fast_trainer/full_size/RESULTS.md`): 1.6 behind R+ at 6.8 times less computing, 0.5 behind at 4.2 times. Lab only for now. Full-size files use today's trainer with the speed-ups: about $0.60 for one like R+, $2.30 for one like R4 (estimated) |
-| 1b. Repairing it, $0 | `claude/trainer-average-1`: an average that every hand adds to, tested at full size on a free machine | 1,317,361 to 400 | Running. If it reads "build", one repeat of the full-size test with a new mark (the owner's yes first) |
+| 1b. Repairing it, $0 | `runs/trainer_average/` (#345) | 1,317,361 to 400 | Read: an average that every hand adds to gains nothing. Counting late rounds more wins matches, but fcpa6 wins 5.71 ± 0.83 more from it. Neither is built. Discounts for 27% of a run instead of 7% are free and gain a little: used from now on |
+| 1c. A handful of hands per deal, $0 | `claude/trainer-average-1`, `runs/trainer_hands/` | 1,317,401 to 600 | **In the trainer since #380, off unless a spec asks for it.** 128 hands from the same dealt cards: +8.63 after 40 minutes, today's trainer +1.27, and the lead lasts. On today's tree a full-size file would gain only about 0.5 over R4: not proposed. **On the bigger tree six pairs of trainings say yes** (part B, 21:42 UTC): +1.85 ± 0.30 at the exam's weak kinds, +0.11 ± 0.07 among strangers, fcpa6 wins 2.84 ± 0.50 less. The older rules (part A) hold as written. With the safer council on both files (part C, 22:29 UTC) it is still ahead: +3.03 ± 0.45. **So the full-size training was put to the owner at 22:32 UTC:** about $5, cap $7, then its exam, about $3.30, cap $4 (`full_size/PLAN.md`). Its last rehearsal, on a real Debian 12, passed at 22:35 UTC |
 | 1a. Its speed test again, $0 | `runs/trainer_repeat/RESULTS.md` | 1,317,101 to 110 | **It repeats:** 22.9 times (22.6 to 23.5) |
-| 2. New exam | Parts 1 to 3 merged (#319, #322, #324). Part 4 (#329): its own trial, cap $4 | 1,316,601 to 900 | **The trial passed on 24 Dec** ($1.00, `runs/exam/trial/RESULTS.md`): in force. It adopts nobody before two full-size strangers sit in it: the outside bot (#342, merged) and our own (#349, one training, cap $4, waits for the owner's yes). Parts 5 and 6 merged (#341): both seatings, the old tables, B0. The first real exam, for L4096 and R4, is being prepared (#348, cap $5) |
-| 2a. The outside bot | Poker Sharingan's smallest file, merged (#321). The match with our full-size files: #330 | 1,316,901 to 950 | **Read on 24 Dec: both our files are behind it**, R4 by 1.41 ± 0.15, R+ by 2.16 ± 0.16 ($1.09, `runs/outside_bot/full_size/RESULTS.md`). It sits in every version's exam from now on |
+| 2. New exam | `tools/exam`, all parts merged | 1,316,601 to 900 | **In force** since its trial ($1.00). **First exam** ($1.94, `runs/exam/first/RESULTS.md`): R4 adopted, L4096 refused by fcpa6. **Second exam** ($2.95, `runs/exam/outside/RESULTS.md`): the outside bot's file with the safer council passes, +9.57 ± 0.32 at the weak tables and +0.85 ± 0.15 among strong files. R4 with river search doesn't: no clear win. **The owner was asked at 22:07 UTC whether it becomes our bot; nothing is switched before his yes.** A kit for the next version is ready (seeds 1,316,722 to 724). The kit for the council on R4 (#359) is on hold |
+| 2a. The outside bot | Poker Sharingan's smallest file (B), `runs/outside_bot/` | 1,316,901 to 950 | Both our full-size files are behind it, R4 by 1.41 ± 0.15 ($1.09). It sits in every version's exam. Our own reader plays its file (#365). Alone it is a little worse than R4 at weak tables, and search on the river fails on it. **With the safer council it passed the exam**, and the best trick against that wins 1.3 ± 1.1 (5 allowed, `council_on_b/FAKER.md`). It is public and has 28 GB. **Two free jobs since 22:22 UTC:** the same file in 5 to 9 GB without changing an answer (`claude/outside-small-1`), and in the lab whether a finished strategy can be trained on from its file alone (`claude/train-on-1`). If yes, going on from B is probably the next training to buy |
 | 3a. Search against strangers | X32, seven free machines | outside the block | **Passed:** +4.3 ± 1.7 (lab), `runs/audit_2026_12_23/programs/x32/` |
 | 3b. The council at full size | `claude/council-full-size` (#318), cap $5, about $2.70 | 1,316,951 to 1,317,000 | **Passed**, about $2.50: `runs/council_full_size/RESULTS.md` |
-| 4. Choose the tree, train once | Chosen: **MWI**, `runs/tree_choice/RESULTS.md`, $0. Then one full-size training (up to $25): a fresh session writes its plan and kit, `claude/big-tree-1` and `-2` | 1,317,001 to 100; the training 1,317,201 to 260 | MWI is level with today's tree among strangers and +3.7 at weaker tables (+1.4 where they are learned from recorded hands). The training is planned again with today's trainer (about 6 hours, cap $12). It needs a free check, an independent review and the owner's yes |
-| 5. Council in the real code | Part 1 (#328, merged): the prototype move for move. Then a fixed strategy with 12 models of each kind (#331), the attackers (#333), a time limit (#334) | 1,317,111 to 200 | Drafts, one on top of the other; only the last one is merged. The rule for the choice between the two versions is fixed in `runs/council/PLAN.md` |
-| 6 and 7 | Search on the new base (stays on, X32 passed), the full exam | | Wait for the phases before |
+| 4. Choose the tree, train once | Chosen: **MWI**, `runs/tree_choice/RESULTS.md`. The whole limp review ends there too: `runs/s1b/limp_review/README.md` | 1,317,001 to 100; the training 1,317,441 to 460 | The training with today's trainer (6 hours, cap $12) is dropped: its free check said stop (#343). The same tree with the new trainer is row 1c |
+| 5. Council in the real code | `engine/crates/council`, `runs/council/` | 1,317,111 to 200 | Without memory it is out: attackers win too much. With memory it is frozen in two versions. The first wins more (+16.4 ± 0.5 at the weak kinds), but somebody who knows it can fool it. **The safer one, "pays first"** (`FROZEN_PAYS.md`), acts only against players who have given chips away in shown hands: three quarters of the gain, and the best of 21 tricks wins 1.6 ± 1.0 (5 allowed). It passed the second exam on the outside bot's file. Council and river search in one bot: not shown to help (`claude/council-river-1`, kept). **Built for offline play now** (decision 3): a table in our own program to play against the bots, `claude/play-table-1` |
+| 6 and 7 | Search, `runs/search_next/HANDOVER.md` | 1,317,281 to 340 | River search passed on our lab files (#371) and failed on the outside bot's. In the second exam it won 3.34 among five of R4, but nothing clear among strangers. **Why:** it guesses the others' hands as if they played its own file, and that costs 0.6 to 5.2 at every table (`river/truth/RESULTS.md`). **A better guess:** all three candidates failed by far (`river/better/RESULTS.md`), so river search stays off. Search in big pots stays banned until `river/BAN.md` is met. The flop's match on ten machines is ready and on hold |
 
 **Paused**, each with a PARKED page: L3, the neural ladder, growing the spot bank, new limp studies. The limp
-review's runs that are already going are finished and read (#297 to #300, #302), nothing new is added.
+review's runs that are already going are finished and read (#297 to #300, #302), nothing new is added. **The first is read (#297, 24 Dec):** the version with only a
+few limps was not judged too early. With eight times the training it stays about 1.1 ahead of no limps (+1.09 ± 0.37) and doesn't grow. Limps from every seat do
+grow (+2.59 ± 0.31), and what fcpa6 wins from them in pots of three or more (+7.47 ± 0.12, against +2.60 ± 0.35 for the few) doesn't go away with training.
 
 ## Kevin's decisions of 23 Dec 2026
 
@@ -102,25 +105,33 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 
 ## Where the bot stands
 
-- **Base files.** Mark 3's 4,096M file (R4) passed its fresh formal test on 23 Dec: +1.93 ± 0.39 over R+, repeat
-  +1.55 ± 0.39, fcpa6 +0.00 ± 1.27, wide-T +0.78 ± 3.52. It's behind R+ at the maniacs (-2.35 ± 0.68 pooled).
-  R+ (1,024M) is the exam's fixed reference. **L4096** (Route L's tree with limps) read best in the exam's trial: over R+ by
-  +1.78 ± 0.14 among strong files, +1.67 ± 0.24 from the stranger, +4.26 ± 0.15 at weak tables. Not adopted: its real exam needs the two strangers.
+- **The best version so far is the outside bot's file with our safer council** (second exam, 24 December): +9.57 ± 0.32 over R4 at the weak tables, +0.85 ± 0.15 among strong files, no limit broken. It is our bot once the owner says yes. The council
+  brings all of the first figure, the file the second.
+- **Our own base file is R4** (Mark 3's 4,096M), adopted by the first real exam on 24 December: +1.11 ± 0.11 over R+ among strong files, +0.75 ± 0.11 at the
+  weak tables, no attacker wins clearly more from it. It is 0.51 ± 0.20 behind R+ at the tables learned from recorded hands. R+ (1,024M) stays the
+  exam's fixed file. **L4096** (Route L's tree with limps) is refused: fcpa6 wins 8.04 ± 1.51 more from it. It is far better against weaker players
+  (+4.09 ± 0.15 over R+) and a little worse than R4 among strong ones (-0.25 ± 0.12).
 - **Search.** S_off gains on R+: +4.82 ± 0.75 at the seven tuning tables, +8.04 ± 2.00 among five copies of R+
   (`runs/s1b/searcher_check/RESULTS_RPLUS.md`). In the lab it also beats strangers, +4.33 ± 1.69 (X32). The setting
   judged on 13 December is faulty in pots of three or more and must not launch.
-- **Council** on R4: +7 to +42 at all 12 kinds of weaker tables (average +22.3 ± 0.8), nothing lost at strong opponents.
-  A prototype still, not in the real code, and no attacker has tried it.
-- **B0** still leads our best file at the bot tables, by 9.81 ± 1.29 with S_off on R+.
+- **Council** on R4 (paid lab test): +7 to +42 at all 12 kinds of weaker tables (average +22.3 ± 0.8), nothing lost at strong opponents.
+  In the real code, frozen: +16.4 ± 0.5 at the exam's three weak kinds, +32.3 ± 2.8 at a kind it had never seen. It can be fooled: somebody who holds our file and limps on
+  purpose for five hands wins 18.4 ± 4.3 more from five of it, about 1 from one alone. The safer version, "pays first", holds (1.6 ± 1.0) and keeps three quarters of the gain. Neither is fielded.
+- **B0** no longer leads: it is 7.4 ± 1.2 and 4.2 ± 1.3 behind that version at two of the exam's weak kinds and level at the third (+1.6 ± 1.5). It still leads R4 alone, by 6.3 ± 0.8.
 - **Limps.** From every seat, with a pot-size raise in pots of three or more and raises that grow with the limpers
   (MWI): chosen for the next full-size file, on lab files (`runs/tree_choice/RESULTS.md`).
 - **Against a strong outside bot** (`runs/outside_bot/full_size/RESULTS.md`), search off on both sides: R4 is **1.41 ± 0.15** behind, R+ 2.16 ±
-  0.16. Ours loses it in hands that reach the turn and the river. L4096 hasn't met it: a guess is 0.9 behind, the first real exam measures it.
-  Its files are openly licensed, so building on them is a choice for the owner, to be put to him with that figure.
+  0.16. Ours loses it in hands that reach the turn (-0.96) and the river (-1.85), and wins 1.30 back before the flop. That is where search takes over from
+  the file in pots of two, so with search on both the lead may shrink: not measured. In the exam L4096 did about 1.4 worse than R4 among five of it.
+  Its files are openly licensed. Building on them is a choice for the owner.
+
+## Approved and waiting
+
+**The bigger tree's full-size training (cap $7, $0.84 of it spent) and its exam (cap $4): the owner's yes of 24 Dec, 23:35 UTC, "Train and test it".** The first start stopped itself on speed (`runs/trainer_hands/full_size/RESULTS.md`). The next one waits for the trainer's repair and a speed test on the real machine. If the file comes out 0.6 or more behind R4, the owner sees that before any exam. Asked and open: whether the outside bot's file with the safer council becomes our bot (24 Dec, 22:07 UTC).
 
 ## Spend
 
-**About $72.1** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $5.2 of
+**About $79.6** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $12.7 of
 $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 
 | Run | Cap | Cost |
@@ -130,6 +141,10 @@ $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 | The faster trainer at full size (24 Dec, steps 1.3 and 1.4): missed its mark | $5 | $0.63 |
 | The exam's own trial (24 Dec, step 2.5): passed | $4 | $1.00 |
 | The outside bot's match, two starts (24 Dec, step 2.6): both our files behind | $5 | $1.09 |
+| Our own second stranger for the exam (24 Dec, step 2.3): it is one | $4 | $1.67 |
+| The first real exam (24 Dec, step 2.7): R4 adopted, L4096 refused | $4 | $1.94 |
+| The outside exam (24 Dec): the outside bot's file with the safer council passes, R4 with river search doesn't | $5 | $2.95 |
+| The bigger tree's training, first start (25 Dec): stopped itself, a quarter of the planned speed on 64 cores | $7 | $0.84 |
 
 ## Deadlines and loose ends
 

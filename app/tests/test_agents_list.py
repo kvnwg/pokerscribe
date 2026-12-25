@@ -14,19 +14,19 @@ import simulate as sim  # noqa: E402
 
 pe = pytest.importorskip("pokerscribe_engine")
 PLAIN = {"sim:": "sim:wildcard#3", "overfold:": "overfold:0.5", "no-own-limp:": "no-own-limp:lbr-call",
-         "force:": "force:limp-utg:lbr-call"}
+         "force:": "force:limp-utg:lbr-call", "over:": "over:streets=river@lbr-call"}
+OTHER_FILES = {"route:": "route:/no/such.bps;/no/patch.bps", "plcp:": "plcp:/no/such.plcp?tables=/no/such"}
 FILE = {"blueprint:", "search:", "pfsearch:", "search6:", "council:", "think:"}
 
 
 def example(entry):
     name = entry["name"]
-    return PLAIN.get(name) or ("route:/no/such.bps;/no/patch.bps" if name == "route:" else
-                               f"{name}/no/such.bps" if name in FILE else name)
+    return PLAIN.get(name) or OTHER_FILES.get(name) or (f"{name}/no/such.bps" if name in FILE else name)
 
 
 @pytest.mark.parametrize("entry", agents.AGENTS, ids=lambda e: e["name"])
 def test_each_name_does_what_the_list_says(entry):
-    name, file = example(entry), entry["name"] in FILE | {"route:"}
+    name, file = example(entry), entry["name"] in FILE | OTHER_FILES.keys()
     assert agents.entry(name) is entry
     if entry["match"] == "engine" and not file:
         report = pe.run_match([name, "call"], 20, seed=1)

@@ -1,0 +1,127 @@
+//! The council at this table is the council of the exam: the same moves for the same cards, seeds and history, with its
+//! memory over a whole session. The exam's own arena plays a session. Then the table plays it again, with a person in one
+//! chair who makes the moves that chair made in the arena. Every card, every move and every result must be the same.
+
+use std::sync::{Arc, Mutex};
+
+use arena::{mix, Agent, SessionConfig};
+use council::agent::{agent, Council, Fixed, Named};
+use council::File;
+use exam::play::{play_seen, Others};
+use exam::tables::{table, Kind};
+use nlhe::{Action, State};
+use play::{Adviser, Order, Seat, Settings, Table};
+
+#[path = "../../council/tests/common/toy.rs"]
+mod toy;
+
+impl File for toy::Toy {}
+
+const SEED: u64 = 1_316_605;
+const STREAM: u64 = 9;
+
+/// The safer council as it was frozen, on a small strategy that needs no file.
+fn council(home: bool) -> Arc<Council> {
+    let page = include_str!("../../../../docs/research/runs/council/FROZEN_PAYS.md");
+    let name = page.lines().find_map(|x| x.strip_prefix("council:")).expect("the frozen name on a line of its own");
+    let mut options = Named::parse(name).unwrap().options;
+    options.fixed = options.fixed.map(|fixed| Fixed { home, ..fixed });
+    Arc::new(Council::new(Arc::new(toy::Toy), options))
+}
+
+/// A hand as the arena played it: how it ended, and what the arm won with the all-in luck taken out.
+type Played = (State, f64);
+
+fn in_the_arena(arm: &Agent, others: &Others, hands: u32) -> Vec<Played> {
+    let config = SessionConfig { hands, threads: 1, ..SessionConfig::new(SEED, 1) };
+    let played = Mutex::new(vec![]);
+    let seen = |hand: arena::SessionSeen<'_>| played.lock().unwrap().push((hand.hand.state.clone(), hand.won));
+    play_seen(&config, STREAM, others, std::slice::from_ref(arm), &seen).unwrap();
+    played.into_inner().unwrap()
+}
+
+fn settings() -> Settings {
+    // The seed `exam::play` gives the arena, and session 0.
+    Settings { order: Order::Arena, ..Settings::new(mix(mix(SEED, 7), STREAM)) }
+}
+
+/// Plays the session again at the table, the person making the moves of their chair, and compares every hand. Before each
+/// of the person's moves `asked` hears it.
+fn again(table: &mut Table, played: &[Played], mut asked: impl FnMut(&mut Table, Action)) {
+    let person = table.person().unwrap();
+    for (h, (end, won)) in played.iter().enumerate() {
+        table.deal().unwrap();
+        let mut moves = end.history().iter();
+        while let Some(place) = table.to_act() {
+            let action = moves.next().expect("no more moves than in the arena").action;
+            if place == person {
+                asked(table, action);
+                table.person_moves(action).unwrap();
+            } else {
+                table.bot_moves().unwrap();
+            }
+        }
+        assert_eq!(table.finished().unwrap(), end, "hand {h}");
+        assert_eq!(table.seen()["result"]["fair"][0], *won, "hand {h}");
+        assert_eq!(table.seen()["result"]["illegal"], 0);
+    }
+}
+
+#[test]
+fn one_council_among_weak_players_plays_as_in_the_exam() {
+    std::thread::scope(|scope| {
+        for kind in Kind::ALL {
+            scope.spawn(move || {
+                let council = council(false);
+                let (ours, file) = (agent("council", council.clone()), agent("file", council.clone()));
+                let played = in_the_arena(&ours, &Others::Weak(kind), 300);
+                let mut seats: Vec<Seat> = table(kind, SEED, 0).unwrap().into_iter().map(Seat::Bot).collect();
+                // The person sits in the first weak player's chair.
+                seats[0] = Seat::Person;
+                seats.insert(0, Seat::Bot(file));
+                again(&mut Table::new(seats, None, settings()).unwrap(), &played, |_, _| {});
+            });
+        }
+    });
+}
+
+#[test]
+fn five_councils_around_a_person_play_as_in_the_exam() {
+    let five = agent("council", council(false));
+    for (kind, chair) in [(Kind::Learned, 3), (Kind::Amateur, 0)] {
+        let weak = table(kind, SEED, 1).unwrap().swap_remove(chair);
+        let played = in_the_arena(&weak, &Others::Strong(five.clone()), 150);
+        let mut seats = vec![Seat::Bot(five.clone()); 6];
+        seats[0] = Seat::Person;
+        again(&mut Table::new(seats, None, settings()).unwrap(), &played, |_, _| {});
+    }
+}
+
+/// "What would our bot do here?" is answered by a council that has seen the whole session from the person's chair. So if the
+/// person plays as the council did in the arena, it names their move every time.
+#[test]
+fn the_adviser_is_the_council_that_would_sit_there() {
+    for home in [true, false] {
+        let council = council(home);
+        let played = in_the_arena(&agent("council", council.clone()), &Others::Weak(Kind::Learned), 300);
+        let plain = in_the_arena(&agent("file", Arc::new(Council::new(Arc::new(toy::Toy), Named::parse("x?kinds=none&salt=1&home=seat").unwrap().options))), &Others::Weak(Kind::Learned), 300);
+        assert!(played.iter().zip(&plain).any(|(a, b)| a.0 != b.0), "the council does something of its own, or this says nothing");
+        let mut seats: Vec<Seat> = table(Kind::Learned, SEED, 0).unwrap().into_iter().map(Seat::Bot).collect();
+        seats.insert(0, Seat::Person);
+        let adviser = Adviser::Council(Box::new(council::agent::Adviser::new(council)));
+        let mut n = 0;
+        again(&mut Table::new(seats, Some(adviser), settings()).unwrap(), &played, |table, action| {
+            // Heard at every second decision only: that must change nothing.
+            n += 1;
+            if n % 2 == 0 {
+                let chances = table.advice().unwrap().to_vec();
+                assert!((chances.iter().map(|x| x.1).sum::<f64>() - 1.0).abs() < 1e-9);
+                let of_this = chances.iter().find(|x| x.0 == action).map_or(0.0, |x| x.1);
+                // With the file's own moves drawn by a fixed number, there is exactly one.
+                assert!(if home { of_this > 1.0 - 1e-9 } else { of_this > 0.0 }, "{action} from {chances:?}");
+                assert_eq!(table.advice().unwrap(), chances);
+            }
+        });
+        assert!(n > 200);
+    }
+}

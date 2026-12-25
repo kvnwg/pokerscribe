@@ -33,8 +33,26 @@ ledger line come out.
      above -0.75, and **among the strangers alone** above -0.75 too (a searcher: -3 each time). Against today's
      best, and against the fixed file R+.
    - LBR6 may win at most 10 (fcpa6) and 20 (wide-T) more from it than from R+, error included.
-     BR6 may win at most 5 more. BR6 runs only on plain files. If the betting tree changes, BR6 can't be
-     compared: fcpa6 and wide-T decide, and BR6 is reported in the file's own tree.
+     BR6 may win at most 5 more. It trains for 1,800M iterations on every file since 24 December 2026, three times as long
+     as before: at the old length the known bad file `cut` could slip through (`docs/research/runs/exam/br6_length/`). BR6 runs only on plain files. If the betting tree changes, BR6 can't be
+     compared: fcpa6 and wide-T decide, and BR6 is reported in the file's own tree. That is the job's very last step, trained
+     longer in proportion to the file's size. No verdict waits for it, and if it fails, the page says why.
+
+**Today's best and the fixed file** are two files since 24 December 2026.
+
+| | Which file | What it does |
+| --- | --- | --- |
+| Today's best | R4, adopted by the first real exam (`docs/research/runs/exam/first/RESULTS.md`) | Plays the version's seat on the same cards. A win is a win over it. It is also the one file of ours at the strong tables |
+| The fixed file | R+, always | Plays the same seat too. The attackers and BR6 are read against it, and the exam's checks on itself use it |
+
+- **The next adoption is one line**: `BEST` in `make_config.py`. A file that has sat the exam from `docs/research/runs/exam/next/` can be named there
+  at once.
+- **R4 has R+'s chair at the strong tables**, so there are four as before: R4, the small stranger, the outside bot and our second stranger. The rule asks
+  for strong files with real strangers among them. It doesn't name R+. R4 is the stronger one. With both, two of five
+  tables would be files of the version's own kind, so a win among its own kind would weigh more, and the exam would cost more. The limits and the
+  sizes are the same.
+- **What this costs:** at that one table a version's figure isn't the same question as in the first exam. The other tables' figures over R+
+  still are.
 
 | Verdict | When |
 | --- | --- |
@@ -45,22 +63,22 @@ ledger line come out.
 | not yet | Something is missing or has too few hands to say, or the exam itself is at fault |
 
 **Nothing that loosens the rule can be typed in.** Whether a version is a searcher comes from its agent's name.
-Whether the tree changed comes from the files' own headers. A stranger that uses R+'s card tables is refused.
+Whether the tree changed comes from the files' own headers. Who is a stranger is measured against the version itself: a strong file that
+sorts cards by the version's own tables can't be called one, and one that doesn't must be. So R4 is a stranger to the outside bot's file, and not to R+.
 
 **Sizes.** The tables: a standard error of 0.22 or less for each question in each test. The
-attackers look at 3, 10, 25, 50 and 100% of their deals (100,000 and 22,000) and stop at the first
+attackers look at 3, 10, 25, 50 and 100% of their deals (100,000 and 22,000, if a plan doesn't name more) and stop at the first
 bar they pass (z 3.62, 3.19, 2.80, 2.48, 2.06). The stop decides. The reading then runs on to 25%
 for the record. Everything uses all-in equity. The session of 300 hands is the unit at the tables,
 the deal is the unit for the attackers.
 
-**Time and cost.** One plain file on a `c4a-highcpu-64` Spot machine, with both seatings, the old tables and both
-full-size strangers: about 40 minutes and $1.00, an estimate from the trial's real 39 minutes. Allow 60 and $1.50
-(`docs/research/runs/exam/both_seatings/README.md` has the parts). The other seating and the old tables are about 9
-minutes of it. A searcher pays more for the other seating: five of it think at a table instead of one.
+**Time and cost.** On a `c4a-highcpu-64` Spot machine the first real exam took 77 minutes and $1.94 for two new files, 37 of them
+at the outside bot's tables, and the second 117 minutes and $2.95 for three versions, two of which think. Since then the outside bot is played by our own
+reader, so one plain file in today's tree takes about 55 minutes and $1.40 (estimated). A file in a larger tree takes more, and a council on top of it about
+half an hour more (`docs/research/runs/exam/next/PLAN.md`). A searcher pays more for the other seating: five of it think at a table instead of one.
 
-**The seven old tables** (`mixed`, `stations`, `nits`, `tags`, `lags`, `fish247`, `maniacs`) are played and shown on the
-page. They decide nothing. They stay for the first two exams of a new version; then `OLD_TABLES` in `make_config.py`
-becomes False. The held-out tables are refused by name.
+**The seven old tables** (`mixed`, `stations`, `nits`, `tags`, `lags`, `fish247`, `maniacs`) were played and shown on the
+page in the first two exams of a new version. They decided nothing, and since then `OLD_TABLES` in `make_config.py` is False. The held-out tables are refused by name.
 
 **B0 beside it.** B0 still beats our files at some bot tables, so nobody may say that a version beats weak players
 without B0's score beside it. B0 takes the version's seat at the three kinds of weak tables: the same seeds, players
@@ -74,7 +92,7 @@ no strategy file. B0's settings are frozen and untouched. Only its card simulati
 
 - It repeats a known reading on its old seeds. It must come out the same to the last digit written
   down. If not, the job stops before it plays a table.
-- R+ sits at every table under a second name (`twin`). It must read exactly 0.
+- R+ sits at every table of a version under a second name (`twin`). It must read exactly 0.
 - Four known bad versions sit in every exam. Each must be refused for its own reason:
 
 | Bad version | What it is | Refused by |
@@ -83,6 +101,16 @@ no strategy file. B0's settings are frozen and untouched. Only its card simulati
 | `cut` | R+ without its rare moves (under 10%): a hole of middle size | BR6 |
 | `thinker` | The audit's quick thinking step on R+ (`think:`, `engine/crates/search/src/think.rs`) | The strangers' own limit |
 | `big-pot` | The searcher with the big-pot fault, on a small file | The limit among strong files |
+
+**All of these stay on R+**, also now that today's best is another file:
+
+| Check | Why it still proves what it is there for |
+| --- | --- |
+| The known reading | It is R4 against R+ on old seeds. Every config holds both files |
+| `twin` | It shows that the same file in the same seat on the same cards reads exactly 0, at every table and in both seatings. Any file shows that. The small whole run also plays today's best under a second name |
+| `likeliest`, `cut` | They are made from R+ and read against R+, by the attackers and BR6, which use R+ anyway. So their figures can be compared from exam to exam |
+| `thinker` | It takes everyone for a copy of R+. So it must win among copies of R+ and lose to strangers, in R+'s seat |
+| `big-pot` | It plays a small file, among copies of that file. No file of ours is in it |
 
 `tools/multiway_guard.py` refuses the faulty searcher everywhere. The exam may play it only as a
 known bad version that the config lists under `faulty`.
@@ -94,15 +122,20 @@ known bad version that the config lists under `faulty`.
   every version's config (`docs/research/runs/exam/strangers/outside_bot/`). Ours joins by itself once its training has
   passed and `docs/research/runs/exam/strangers/second/file.json` names its file.
 - Both seatings: **built** (`turned` in the code). Every config but the trial's has it.
-- The seven old tables: **built** (`old`), reported for the first two exams of a new version.
+- The seven old tables: **built** (`old`), reported in the first two exams of a new version, and gone since (`OLD_TABLES` in `tools/exam/make_config.py`).
 - B0's score at the three weak kinds: **built** (`tools/exam/b0.py`), to be run beside every exam.
-- For the council: pull request #333 (not merged yet) lets LBR6 read it. Without memory its answers are fixed, and LBR6
-  plays it like a file. With memory, LBR6 reads it only with its notes frozen. The owner decides before that version's
-  exam whether this is enough to adopt it.
+- For the council, the version with memory: the attackers of the exam meet it with empty notes, so they meet the file underneath. The owner decides
+  before its exam whether this is enough to adopt it. Its kit is ready but on hold (`docs/research/runs/exam/council/PLAN.md`), and
+  `make_config.py council` refuses until the owner's word stands in `settings.json` there.
+- A version may have words on its page for what the exam can't see (`beside` in the config). They change nothing in the verdict.
+- A config may name `one more attacker`: a setting of LBR6 that no question asks for, against two agents or more on the same deals. It is played after everything that decides, and only reported.
+- A config may name a file under `before the flop`. As its very last step the job then keeps that file's play before the flop, packed, for attacks on a free machine later.
+  Nothing in the exam uses it, and a failure is only logged.
 
 ### Use
 
-A new plain file on R+'s card tables (SEED is the first of three in a row):
+A new plain file on R+'s card tables, against today's best (SEED is the first of three in a row). The bigger tree's file has a kit of its own,
+`docs/research/runs/exam/next/`:
 
 ```bash
 python3 -m tools.exam.make_config version mark-5 FILE.bps BYTES SHA256 SEED exam.json
@@ -134,6 +167,24 @@ python3 -m tools.exam.read --config exam.json RUN --ledger docs/research/exam_le
   strong:outside:127.0.0.1:8391-8398`, or `lone:` for the other seating.
 - **A searcher, or an agent with memory**: `br6` holds the reason why it can't run, and `attack` is `true` or the
   reason why not. An agent the attackers can't read is never adopted. The page prints both reasons.
+- **The outside bot's file as a version** (`docs/research/runs/exam/outside/`): `fetched` names it, and `plcp:{b}` plays it with our own reader. The job
+  downloads the file with the checksums pinned in `tools/outside_bot/bot.py`. Nothing of the bot's program is downloaded, built or started then.
+- **Several versions of different sizes in one exam**: `"same cards": true` gives every table its own cards, whoever sits there and however many sessions they play. Then one version left out
+  changes nothing for the others. `keep` names the groups whose sessions are kept one by one, so that two versions can be compared on the same cards afterwards.
+- **A version on top of another one** may be read in two steps: `through` in its row names the other version, which plays at least as many sessions in a group of its own. Then what it adds is read on its
+  few sessions, and how the other one does on its many, test by test on the same cards. `docs/research/runs/exam/outside/PLAN.md`, "Two steps". `base` names the stepping stone if it isn't that other version
+  itself: R4 with search is read through R4 (`"through": "b", "base": "r4"`), straight against R4, and against R+ with R4's many sessions beside `b`. A table where the other one doesn't sit is read in one step.
+- **A file that only measures** has `"measures": true`: it sits there so that others can be read through it. Nobody judges it, no attacker plays it, and somebody must be read through it.
+- **Search on top of any file** is `over:OPTIONS@NAME` (`engine/crates/search/README.md`). It counts as a searcher, and the attackers read it through `search lbr6`.
+- **A quick searcher** may be held to a plain file's limits with `"strict": true` in its row. Nothing loosens a limit. `"searches": true` says that a version searches though its name doesn't
+  begin with a searcher's (a council with search on the river).
+- **Fewer of the attackers' deals against one that thinks:** `deals` in a version's row, `{"fcpa6": 100000}` while the exam plays 300,000. It meets the first ones. If the row is read in two steps, the rest is read through its
+  `base` (what the attacker wins more from the version than from that one, on the fewer, plus what it wins more from that one than from the fixed file, on all). Else the fewer decide. No limit changes.
+- **A look before paying:** `look` in a searcher's row says how much it must have to repair on paper in its own file (`search quality`, one step after the known reading). With less it isn't played, nothing
+  takes its place, and the page says why (`read.py`, `sits`).
+- `last` names tables that wait until everything else is done, a group and a part each. If a run's time ends, only they are missing.
+- **Who is a stranger** is asked for each version by itself: a file whose own cards are a table's cards never counts that table as a stranger's, and never sits at a table of its own copies. The two
+  full-size strangers are counted for each version too.
 - **The small stranger is trained once**, in the trial. Later exams ask for that same file by its sha256
   (`exam/trial/results/exam-prepared.json`) and fetch it from the bucket.
 
@@ -183,9 +234,21 @@ give an error of 1.0, 1.7 and 1.5 with both tests together.
 
 ### On a free container
 
-The whole job at small size. Two trainings of the 10-group game stand in for R+ and for a new version.
-It takes about 45 minutes on 4 cores, and 80 more once for the files (70 for the one with 200 card groups). It needs 16 GB of
+The whole job at small size, with today's best and the fixed file different. One training of the 10-group game, saved four times,
+stands in for them (after 2 minutes the fixed file, after 4 today's best) and for three versions with known answers: `two` (8 minutes) is
+better than both, `again` is today's best under a second name, `half` (3 minutes) is better than the fixed file only.
+It takes 72 minutes on 4 cores (49 of them the tables, 8 the attackers, 5 BR6), and 80 minutes more once for the files (70 for the one with 200 card groups). It needs 16 GB of
 disk. Seeds: the table below. Never a judging seed.
+
+What it must say, and said on 24 Dec 2026:
+
+| Version | Over today's best: strong files, weak tables | Over the fixed file | Verdict |
+| --- | --- | --- | --- |
+| `two` | +1.30 ± 0.12, +0.96 ± 0.10 | +3.39 ± 0.16, +2.73 ± 0.13 | both questions won, nothing failed; "not yet", because two attackers are too short at this size |
+| `again` | exactly 0 at every table and seating | +2.09 ± 0.13, +1.77 ± 0.11 | not adopted |
+| `half` | -0.99 ± 0.10, -0.53 ± 0.08 | +1.10 ± 0.12, +1.25 ± 0.09 | not adopted: it is better than the fixed file, and four limits against today's best refuse it |
+
+`twin` read 0, the known reading came back the same, the four bad versions were refused, and nobody made an illegal move.
 
 The audit's quick trainer isn't part of our engine, so it is built in a copy:
 
@@ -193,10 +256,10 @@ The audit's quick trainer isn't part of our engine, so it is built in a copy:
 D=/tmp/exam-lab; A=docs/research/runs/audit_2026_12_23/programs/vec; mkdir -p $D/files $D/out $D/run && cp -r engine $D/engine && cp $A/vec_lab.rs $D/engine/crates/blueprint/examples/ && (cd $D/engine && cargo build --release -p blueprint --example vec_lab && cargo build --release -p abstraction --bin abstraction-build)
 ```
 
-The card tables, and one training read after 2 minutes (`one.bps`) and after 8 (`two.bps`):
+The card tables, and one training read after 2, 3, 4 and 8 minutes:
 
 ```bash
-P=$D/engine/target/release; $P/abstraction-build build --out $D/files/k10 --buckets 10 --seed 1 --threads 4 && sed "s#K10_DIR#$D/files/k10#" $A/spec-k10.json > $D/spec.json && $P/examples/vec_lab train --spec $D/spec.json --rows $D/rows.bin --out $D/out --wall 120,480 --threads 4 --linear 20000,800000 --seed 1 --name s1 && ln $D/out/s1-120.bps $D/files/one.bps && ln $D/out/s1-480.bps $D/files/two.bps
+P=$D/engine/target/release; $P/abstraction-build build --out $D/files/k10 --buckets 10 --seed 1 --threads 4 && sed "s#K10_DIR#$D/files/k10#" $A/spec-k10.json > $D/spec.json && $P/examples/vec_lab train --spec $D/spec.json --rows $D/rows.bin --out $D/out --wall 120,180,240,480 --threads 4 --linear 20000,800000 --seed 1 --name s1 && ln $D/out/s1-120.bps $D/files/one.bps && ln $D/out/s1-180.bps $D/files/half.bps && ln $D/out/s1-240.bps $D/files/mid.bps && ln $D/out/s1-480.bps $D/files/two.bps
 ```
 
 The file with 200 card groups, for the thinking step's row:
@@ -205,7 +268,7 @@ The file with 200 card groups, for the thinking step's row:
 $P/abstraction-build build --out $D/files/k200 --buckets 200 --seed 1 --threads 4 && sed "s#K10_DIR#$D/files/k200#" $A/spec-k10.json > $D/wide.json && $P/examples/vec_lab train --spec $D/wide.json --rows $D/rows200.bin --out $D/out --wall 3600 --threads 4 --linear 20000,800000 --seed 5 --name wide && ln $D/out/wide-3600.bps $D/files/wide.bps
 ```
 
-The known reading: play `lbr6`, built from an older commit, against both files (fcpa6, 4,000 deals, seed
+The known reading: play `lbr6`, built from an older commit, against `one` and `two` (fcpa6, 4,000 deals, seed
 1,316,650) and write the difference into `$D/files/known.json`, with the fields of `KNOWN` in
 `tools/exam/make_config.py`. Then the job, which builds its own programs:
 
@@ -237,6 +300,10 @@ wildcard's ranges, so they were not taken over.
 
 A seed belongs to one range, and each range has learned players from files the others never saw.
 
+**Judging seeds that are spoken for:** 1,316,719 to 1,316,721 for the four versions of `docs/research/runs/exam/outside/`, and 1,316,722 to 1,316,724 for the version after them, with the same kit.
+
+**1,316,800 and 1,316,801 are left out for good.** On 24 December 2026 a check of the outside bot's file reader dealt random hands on them by mistake. No version played.
+
 ### Use of the tables
 
 ```bash
@@ -253,6 +320,18 @@ One table, several versions on the same cards (the job runs this; one JSON line 
 
 ```bash
 cargo run --release -p exam -- play --seed 1316612 --table learned --arms tag,lbr-call --sessions 100
+```
+
+The outside bot can sit there too, as the arm `outside:127.0.0.1:8391-8398`, inside its lock
+(`docs/research/runs/outside_bot/as_base/weak.sh`). The line then also has `outside_arms`: what the bot was asked, and its hands and
+result split by how it answered. The other arms' figures don't change.
+
+Before a paid training (safeguard 2), several files on the same cards at one table: a tuning table of the simulator, one of the three
+kinds (tuning seeds only), or bets off the menu. It also says how often a file's tree couldn't follow the hand and how the file
+enters pots:
+
+```bash
+cargo run --release -p exam --example free_check -- --files a=A.bps,b=B.bps --tables DIR --at maniacs --seed 1317209 --sessions 1000
 ```
 
 In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a table, ready for
@@ -274,9 +353,30 @@ In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a 
 | 1,316,621 to 1,316,623 | The small whole run with both seatings: test 1, test 2, the attackers. Tests use the first two as well |
 | 1,316,624 | Its known reading |
 | 1,316,625 | The thinking step in the other seating |
+| 1,316,626 to 1,316,628 | The dry run of the first real exam (`exam/first/`): test 1, test 2, the attackers |
+| 1,316,629, 1,316,630 | BR6 at several lengths on the small files (`exam/br6_length/`) |
+| 1,316,631 to 1,316,633 | The small whole run with today's best and the fixed file different: test 1, test 2, the attackers |
+| 1,316,634 | Its known reading |
+| 1,316,635 to 1,316,637 | The outside bot's file as a version (`exam/outside/`), small and whole: test 1, test 2, the attackers |
+| 1,316,638 | A first try at the time that river search takes in bigger pots, stopped early (`exam/outside/`) |
+| 1,316,639 | How much one session says for search on the river, and how long the council thinks on the outside bot's file (`exam/outside/`) |
+| 1,316,641 to 1,316,649 | The council's exam (`exam/council/`): 1,316,642 its speed and the spread of a session, 1,316,649 the attackers' cost and spread; its small whole run 1,316,644 (test 1), 1,316,645 (test 2), 1,316,646 (the attackers), 1,316,647 (its known reading); its free check 1,316,648 |
 | 1,316,640 | The outside bot at the exam's table: speed, and the spread of a session (`exam/strangers/outside_bot/`) |
 | 1,316,640, 1,316,641, 1,316,643 | A small whole run with the real outside bot: test 1, test 2, the known reading |
 | 1,316,650 to 1,316,653 | The whole run on a free container: the known reading, test 1, test 2, the attackers |
+| 1,316,654 to 1,316,656 | The next exam's small whole run, with and without the council's version (`exam/next/dry_run.py`): test 1, test 2, the attackers and `off6` |
+| 1,316,657 | Its known reading, and two builds of the engine at the council's tables (`exam/next/same_council.py`) |
+| 1,316,660 to 1,316,662 | The bigger tree's free check: `formula`, `amateur`, `learned` (`docs/research/runs/big_tree/free_check/`) |
+| 1,316,663 to 1,316,665 | The same check with #302's files at 256 million iterations (`AT_256M.md` there) |
+| 1,316,669, 1,316,678, 1,316,683, 1,316,685 | Search on the river, lab tests in `docs/research/runs/search_next/`: 678 the match, 669 the same among five of the outside bot, 683 with the council in one bot, 685 the truth test. Pilots on 1,316,660 |
+| 1,316,672 to 1,316,675 | Where the outside bot's file has nothing stored, and other answers there (`runs/outside_bot/GAPS.md`): 672 the look, 673 trying answers, 674 and 675 fresh, for the answer chosen before |
+| 1,316,676, 1,316,677 | The first look at the attackers on the outside bot's file (`runs/outside_bot/ATTACKERS.md`) |
+| 1,316,681, 1,316,682 | The outside bot's file with search on the river against the plain file (`docs/research/runs/outside_bot/river/PLAN.md`): the match; its look and its pilot |
+| 1,316,684 | The safer council on the outside bot's file among five of our lab file (`docs/research/runs/outside_bot/council_on_b/STRONG.md`) |
+| 1,316,686 to 1,316,691 | The bigger tree with 128 hands a deal, six pairs of trainings: the three weak kinds, one seed a machine (`docs/research/runs/trainer_hands/pairs/`) |
+| 1,316,692 to 1,316,695 | A better guess of the others' hands for river search (`docs/research/runs/search_next/river/better/PLAN.md`): 692 choosing settings, 695 pilots; 693 and 694, for the test itself, were never used |
+| 1,316,699 | Trying `free_check` on a tiny file |
+| 1,316,654, 1,316,655 | The play table's small bot at the weak tables: three lengths of training, and the council on top (`docs/PLAY_TABLE.md`). The weak players at that table come from the whole tuning range |
 
 ## How they compare with real people
 

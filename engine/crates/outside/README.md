@@ -28,4 +28,27 @@ cargo build --release -p outside
 - **For the exam** (`outside::seat`): inside one session the same question is asked once and its answer kept. It can't be
   used with `?search=on`, where an answer isn't fixed. `asked` in the counts is what the bot was really asked.
 
-The tests (`tests/stand_in.rs`) use a stand-in server, so they need no download.
+## Its file, read by us
+
+`plcp:FILE?tables=DIR` plays the bot's published strategy file without the bot (`src/plcp/`): the same answers as its server on 2.1 million
+decisions. It is a `Strategy` like our own files, so the exam, `outside-lbr6`, `council:plcp:...` and `outside-match` seat it.
+Proofs, speed and the commands of `outside-reader`: `docs/research/runs/outside_bot/READER.md`.
+
+## The attackers against it
+
+`outside-lbr6` is `lbr6` with one more kind of opponent, `outside:127.0.0.1:PORT`. An attacker asks for the chances of all the
+hands the bot may hold, and the bot answers one hand a question. So each hand is asked once in a situation, and the answers are kept.
+
+```bash
+./target/release/outside-lbr6 check "127.0.0.1:8391?suits=on" 400 1316933     # first: are these the seat's chances?
+./target/release/outside-lbr6 --against "outside:127.0.0.1:8391?suits=on" ...   # the rest as in lbr6
+```
+
+- **`?suits=on`** asks once for hands that differ only in the names of the suits. That is four times faster, and right only if the
+  bot treats suits alike. `check` tests it. It is off by default.
+- **`check`** plays deals among four test bots, and at each of the bot's decisions compares what the seat gets with what an
+  attacker reads.
+- **An unusable answer** is counted, and the run ends with an error.
+
+The tests (`tests/stand_in.rs`, `tests/attackers.rs`) use a stand-in server, so they need no download.
+`examples/stand_in_server.rs` is that server by itself, for trying things by hand.

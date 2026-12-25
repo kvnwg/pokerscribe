@@ -1,0 +1,21 @@
+| Table | Route L's tree minus today's | This tree minus today's |
+| --- | --- | --- |
+| mixed | +2.67 ± 0.37 | +2.03 ± 0.36 |
+| stations | +1.10 ± 0.65 | +0.74 ± 0.66 |
+| nits | +4.07 ± 0.13 | +1.15 ± 0.13 |
+| tags | +2.67 ± 0.21 | +0.44 ± 0.20 |
+| lags | +1.84 ± 0.33 | +0.21 ± 0.32 |
+| maniacs | -0.61 ± 0.50 | +0.52 ± 0.48 |
+| fish247 | +2.47 ± 0.30 | +5.44 ± 0.30 |
+| formula | +3.31 ± 0.33 | +1.72 ± 0.31 |
+| amateur | +2.25 ± 0.40 | -0.09 ± 0.38 |
+| learned | +2.78 ± 0.37 | +1.31 ± 0.35 |
+| raise | +11.68 ± 0.90 | +64.29 ± 0.91 |
+| **All ten** | +2.25 ± 0.12 | +1.35 ± 0.12 |
+| **The exam's three kinds** | +2.78 ± 0.21 | +0.98 ± 0.20 |
+
+Rule 1: Route L's tree is ahead of today's by 2 errors, over the ten and over the three
+Rule 2: this tree is ahead of today's by 2 errors, over the ten and over the three
+Rule 3: against the bots that always raise the pot, this tree is +64.29 ± 0.91 against today's: not more than 2 behind
+
+ANSWER: the tables pass. If #302's own two conditions hold too (LAUNCH.md), the plan goes to the owner again

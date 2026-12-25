@@ -147,6 +147,7 @@ def test_a_new_start_plays_only_what_is_missing(run):
     assert code == 0 and played == [] and FakeBot.last.did[-1] == "stop"
 
 
+@pytest.mark.alone  # it measures time (pytest.ini)
 def test_a_stop_ends_at_once_and_loses_only_what_was_playing(run, monkeypatch):
     monkeypatch.setenv("FAKE_SLEEP", "0.2")
 

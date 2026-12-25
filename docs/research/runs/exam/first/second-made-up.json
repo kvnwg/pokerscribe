@@ -1,0 +1,11 @@
+{
+ "about": "Stands in for ../strangers/second/file.json in chances.py and the tests. Not a real file.",
+ "file": "made-up.bps",
+ "bytes": 1,
+ "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+ "cards": {
+  "river.abs": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "turn.abs": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "flop.abs": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+ }
+}

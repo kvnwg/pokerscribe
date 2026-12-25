@@ -1,0 +1,106 @@
+//! Players who act weak, for the lab programs.
+
+use arena::{Player, View};
+use nlhe::Action;
+
+/// The first player of the exam's table: another one every session.
+pub struct Weak {
+    pub kind: exam::Kind,
+    pub tables: u64,
+    pub now: Option<Box<dyn Player>>,
+}
+
+/// What somebody does to look weak who otherwise plays our own file.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum How {
+    /// Limps in every so many hands: the first chance it gets.
+    Limps(u32),
+    /// Never folds: it checks or calls where the file folds.
+    Calls,
+    /// The same, but only after the flop.
+    Stays,
+    /// Checks and calls, whatever the file does.
+    Station,
+}
+
+impl How {
+    /// `limps:N`, `calls`, `stays` or `station`, and `:M` after it for one who stops after M hands. The second part: M.
+    pub fn named(name: &str) -> Option<(How, u32)> {
+        let mut parts = name.split(':');
+        let how = match parts.next()? {
+            "limps" => How::Limps(parts.next()?.parse().ok()?),
+            "calls" => How::Calls,
+            "stays" => How::Stays,
+            "station" => How::Station,
+            _ => return None,
+        };
+        let until = parts.next().map_or(Some(u32::MAX), |x| x.parse().ok())?;
+        parts.next().is_none().then_some((how, until))
+    }
+}
+
+/// Acts weak for some hands, and then plays our file.
+pub struct Acts {
+    file: Box<dyn Player>,
+    how: How,
+    until: u32,
+    hands: u32,
+    /// Hands since the last limp.
+    since: u32,
+}
+
+impl Acts {
+    pub fn new(file: Box<dyn Player>, how: How, until: u32) -> Acts {
+        Acts { file, how, until, hands: 0, since: 0 }
+    }
+}
+
+impl Player for Acts {
+    fn begin_session(&mut self, session: u64) {
+        (self.since, self.hands) = (0, 0);
+        self.file.begin_session(session);
+    }
+    fn begin_hand(&mut self, view: &View<'_>) {
+        self.since += 1;
+        self.hands += 1;
+        self.file.begin_hand(view)
+    }
+    fn act(&mut self, view: &View<'_>) -> Action {
+        // the file is asked in any case, so that its dice stay in step
+        let home = self.file.act(view);
+        if self.hands > self.until {
+            return home;
+        }
+        let s = blueprint::seat::visible_state(view);
+        let preflop = s.street() == nlhe::Street::Preflop;
+        match self.how {
+            How::Limps(every) => {
+                let limp = preflop && s.max_bet() == s.big_blind() && view.seat() != s.big_blind_seat();
+                if limp && self.since >= every {
+                    self.since = 0;
+                    return Action::Call;
+                }
+                home
+            }
+            How::Station => view.check_or_call(),
+            How::Stays if preflop => home,
+            How::Calls | How::Stays if home == Action::Fold => view.check_or_call(),
+            How::Calls | How::Stays => home,
+        }
+    }
+}
+
+impl Player for Weak {
+    fn begin_session(&mut self, session: u64) {
+        let table = exam::table(self.kind, self.tables, session).expect("a tuning seed");
+        let mut now = table[0].player();
+        now.begin_session(session);
+        self.now = Some(now);
+    }
+    fn begin_hand(&mut self, view: &View<'_>) {
+        self.now.as_mut().expect("a session").begin_hand(view)
+    }
+    fn act(&mut self, view: &View<'_>) -> Action {
+        self.now.as_mut().expect("a session").act(view)
+    }
+}

@@ -1,0 +1,51 @@
+# Part B: seed 1 at 256M, bb/100
+
+fcpa6, over S and over M (64M beside it, the same deals)
+M
+  total                          over S: 64M   +5.14 ± 1.42 (z +3.61)   256M   +4.38 ± 1.36 (z +3.22)
+  players 3+                     over S: 64M   +6.09 ± 0.81 (z +7.51)   256M   +6.87 ± 0.74 (z +9.27)
+  line limped & players 3+       over S: 64M   +6.47 ± 0.39 (z +16.78)   256M   +6.51 ± 0.39 (z +16.63)
+  line limp-raised               over S: 64M   +5.11 ± 0.48 (z +10.67)   256M   +4.46 ± 0.45 (z +9.93)
+  line limp-raised & players 3+  over S: 64M   +1.36 ± 0.28 (z +4.80)   256M   +1.19 ± 0.25 (z +4.83)
+  line raised & players 3+       over S: 64M   -1.74 ± 0.69 (z -2.52)   256M   -0.83 ± 0.62 (z -1.35)
+MW
+  total                          over S: 64M   +2.87 ± 1.44 (z +1.99)   256M   +1.11 ± 1.38 (z +0.80)   over M at 256M   -3.27 ± 1.30 (z -2.51)
+  players 3+                     over S: 64M   +2.89 ± 0.83 (z +3.48)   256M   +2.65 ± 0.77 (z +3.45)   over M at 256M   -4.22 ± 0.79 (z -5.32)
+  line limped & players 3+       over S: 64M   +4.52 ± 0.41 (z +11.13)   256M   +4.41 ± 0.39 (z +11.17)   over M at 256M   -2.10 ± 0.45 (z -4.62)
+  line limp-raised               over S: 64M   +4.90 ± 0.49 (z +10.01)   256M   +4.48 ± 0.46 (z +9.79)   over M at 256M   +0.02 ± 0.49 (z +0.05)
+  line limp-raised & players 3+  over S: 64M   +1.58 ± 0.29 (z +5.38)   256M   +1.06 ± 0.24 (z +4.39)   over M at 256M   -0.13 ± 0.30 (z -0.43)
+  line raised & players 3+       over S: 64M   -3.21 ± 0.70 (z -4.59)   256M   -2.83 ± 0.65 (z -4.35)   over M at 256M   -1.99 ± 0.60 (z -3.35)
+  still closed: True
+MWI
+  total                          over S: 64M   +1.18 ± 1.42 (z +0.84)   256M   -1.80 ± 1.32 (z -1.36)   over M at 256M   -6.18 ± 1.33 (z -4.64)
+  players 3+                     over S: 64M   +1.62 ± 0.81 (z +2.01)   256M   +0.26 ± 0.73 (z +0.36)   over M at 256M   -6.61 ± 0.78 (z -8.45)
+  line limped & players 3+       over S: 64M   +3.09 ± 0.36 (z +8.62)   256M   +3.12 ± 0.34 (z +9.27)   over M at 256M   -3.39 ± 0.45 (z -7.58)
+  line limp-raised               over S: 64M   +3.25 ± 0.42 (z +7.68)   256M   +2.00 ± 0.35 (z +5.75)   over M at 256M   -2.46 ± 0.49 (z -5.00)
+  line limp-raised & players 3+  over S: 64M   +1.17 ± 0.26 (z +4.53)   256M   +0.29 ± 0.18 (z +1.59)   over M at 256M   -0.90 ± 0.29 (z -3.14)
+  line raised & players 3+       over S: 64M   -2.64 ± 0.71 (z -3.71)   256M   -3.15 ± 0.65 (z -4.82)   over M at 256M   -2.31 ± 0.60 (z -3.85)
+  still closed: True
+L2W
+  total                          over S: 64M   -0.18 ± 1.39 (z -0.13)   256M   +0.28 ± 1.32 (z +0.22)   over M at 256M   -4.10 ± 1.35 (z -3.03)
+  players 3+                     over S: 64M   +1.32 ± 0.78 (z +1.70)   256M   -0.42 ± 0.71 (z -0.59)   over M at 256M   -7.29 ± 0.79 (z -9.21)
+  line limped & players 3+       over S: 64M   +2.31 ± 0.31 (z +7.48)   256M   +2.17 ± 0.28 (z +7.67)   over M at 256M   -4.34 ± 0.45 (z -9.56)
+  line limp-raised               over S: 64M   +2.14 ± 0.31 (z +7.01)   256M   +1.78 ± 0.27 (z +6.62)   over M at 256M   -2.68 ± 0.47 (z -5.67)
+  line limp-raised & players 3+  over S: 64M   +0.37 ± 0.16 (z +2.26)   256M   +0.29 ± 0.15 (z +1.96)   over M at 256M   -0.90 ± 0.27 (z -3.35)
+  line raised & players 3+       over S: 64M   -1.35 ± 0.72 (z -1.89)   256M   -2.87 ± 0.65 (z -4.43)   over M at 256M   -2.04 ± 0.63 (z -3.25)
+  still closed: True
+SW
+  total                          over S: 64M   -2.37 ± 1.35 (z -1.76)   256M   -2.42 ± 1.25 (z -1.94)   over M at 256M   -6.80 ± 1.37 (z -4.98)
+  players 3+                     over S: 64M   -2.35 ± 0.72 (z -3.24)   256M   -1.98 ± 0.65 (z -3.05)   over M at 256M   -8.85 ± 0.77 (z -11.48)
+  line limped & players 3+       over S: 64M   +0.00 ± 0.00 (z +nan)   256M   +0.00 ± 0.00 (z +nan)   over M at 256M   -6.51 ± 0.39 (z -16.63)
+  line limp-raised               over S: 64M   +0.00 ± 0.00 (z +nan)   256M   +0.00 ± 0.00 (z +nan)   over M at 256M   -4.46 ± 0.45 (z -9.93)
+  line limp-raised & players 3+  over S: 64M   +0.00 ± 0.00 (z +nan)   256M   +0.00 ± 0.00 (z +nan)   over M at 256M   -1.19 ± 0.25 (z -4.83)
+  line raised & players 3+       over S: 64M   -2.35 ± 0.72 (z -3.24)   256M   -1.98 ± 0.65 (z -3.05)   over M at 256M   -1.15 ± 0.65 (z -1.76)
+  still closed: True
+
+Tables at 256M, 60,030 hands a table
+  M    T   +2.26 ± 0.71 (z +3.20)
+  MW   T   +1.48 ± 0.71 (z +2.10)   T - T(M)   -0.78 ± 0.74 (z -1.05)   loses M's strength False
+  MWI  T   +2.30 ± 0.71 (z +3.25)   T - T(M)   +0.04 ± 0.76 (z +0.05)   loses M's strength False
+  L2W  T   -0.28 ± 0.68 (z -0.41)   T - T(M)   -2.54 ± 0.78 (z -3.26)   loses M's strength True
+  SW   T   -0.37 ± 0.67 (z -0.56)   T - T(M)   -2.64 ± 0.79 (z -3.34)   loses M's strength True
+  R    T   +1.76 ± 0.47 (z +3.74)   T - T(M)   -0.50 ± 0.53 (z -0.95)   loses M's strength False
+  MW - SW   +1.85 ± 0.78 (z +2.37)

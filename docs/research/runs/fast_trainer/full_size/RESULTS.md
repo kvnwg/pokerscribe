@@ -31,8 +31,9 @@ With 200 it feeds one in 200. The average then stays thin while the regrets are 
 
 What points that way (measured): 54% of the situations that p3 has visited have no average at all. In R+ it's 18%.
 
-A free test at full size is under way: the same training, with an average that every hand adds to
-(`docs/research/runs/trainer_average/`, its own session).
+**Tested later the same day, for free: that is not the reason.** An average that every hand adds to is no better
+(-0.03 ± 0.01 bb/100 after 18M rounds) and costs 2.4 times the time
+(`docs/research/runs/trainer_average/RESULTS.md`).
 
 ## Speed: a slow start
 
@@ -66,3 +67,5 @@ no attacker has seen such a file.
 - **The run:** one rented 64-core machine, 25 minutes, no restart, $0.63 of the $5.00 allowed. The machine is gone.
 - **Files:** `results/verdict.json` is what the job wrote, `results/speeds.json` the figures of its reports. The small
   match files (5.8 MB) are kept with the run.
+
+**What came after:** with 128 of the 666 hands updated on each deal the same trainer needs about half the computing again, in short trainings (`../../trainer_hands/RESULTS.md`).

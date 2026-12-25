@@ -7,7 +7,9 @@ publish = false
 
 [dependencies]
 arena = { path = "../arena" }
+blueprint = { path = "../blueprint" }
 eval = { path = "../eval" }
+lbr = { path = "../lbr" }
 nlhe = { path = "../nlhe", features = ["eval"] }
 # A bot somebody else made, running as its own program.
 outside = { path = "../outside" }
@@ -15,6 +17,12 @@ rayon = "1"
 # Every agent by name (search::agents).
 search = { path = "../search" }
 serde_json = "1"
+
+[dev-dependencies]
+abstract_game = { path = "../abstract_game" }
+# examples/free_check.rs counts the decisions a file's tree couldn't follow.
+blueprint = { path = "../blueprint" }
+council = { path = "../council" }
 
 [[bin]]
 name = "exam"

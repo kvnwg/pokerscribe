@@ -1,5 +1,6 @@
 """The exam's job on stand-ins for the programs: a whole run, going on after a stop, every refusal."""
 import copy
+import csv
 import hashlib
 import json
 import os
@@ -118,6 +119,126 @@ def test_a_whole_run(tmp_path):
     before = len(lab.calls("exam play") + lab.calls("lbr6") + lab.calls("respond"))
     assert lab.run()[0] == 0
     assert len(lab.calls("exam play") + lab.calls("lbr6") + lab.calls("respond")) == before
+
+
+def test_the_play_before_the_flop_is_kept_for_later_and_nothing_waits_for_it(tmp_path):
+    lab = Lab(tmp_path, {**GOOD, "fail": ["--how before-the-flop"]})        # a program that doesn't know how
+    lab.cfg[J.BEFORE] = "rplus"
+    code, err = lab.run()
+    assert code == 0 and "wasn't kept, and nothing here needs it" in err
+    kept, card = lab.dir / "exam-before-the-flop.pack", (lab.dir / "exam-scorecard.md").read_text()
+    assert not kept.exists() and not lab.calls("blueprint pack")
+    lab.plan(GOOD)
+    assert lab.run()[0] == 0
+    cut, packed = lab.calls()[-2:]
+    assert "post-process" in cut and lab.cfg["files"]["rplus"]["file"] in cut and cut.endswith("--how before-the-flop") and packed.startswith("blueprint pack")
+    assert kept.exists() and (lab.dir / "exam-scorecard.md").read_text() == card
+    before = len(lab.calls())
+    assert lab.run()[0] == 0 and not any("before-the-flop" in c for c in lab.calls()[before:])
+    lab.cfg[J.BEFORE] = "nobody"
+    with pytest.raises(J.Refused, match="before the flop: a file in files"):
+        J.check_config(lab.cfg)
+
+
+def test_one_more_attacker_is_reported_and_decides_nothing(tmp_path):
+    lab = Lab(tmp_path, {"agents": {**GOOD["agents"], "new": {"all": 2.0, "off6": 9.0}, "rplus": {**GOOD["agents"].get("rplus", {}), "off6": 4.0}}})
+    more = lab.cfg[J.MORE] = {"setting": "off6", "against": ["new", "rplus"], "deals": 50, "seed": 5}
+    code, err = lab.run()
+    assert code == 0, err
+    got = json.loads((lab.dir / "exam-more-off6.json").read_text())
+    assert {k: got[k] for k in more} == more
+    # A hand in six is the limped pot, another the raised one, and a limped pot of two is neither.
+    limped, many, whole = (got["wins"][p] for p in reversed(J.POTS))
+    assert (limped["new"][0], many["new"][0], whole["new"][0]) == pytest.approx((9, 109, 119)) and limped["new"][1] == pytest.approx(20 / 6 / 7)
+    assert all(x["more"] == {"rplus": [pytest.approx(5), pytest.approx(0, abs=1e-9)]} for x in (limped, many, whole))        # the same deals, the same luck
+    calls = [c for c in lab.calls("search lbr6") if "off6" in c]
+    assert len(calls) == 2 and all("--seed 5 " in c and "--play" in c for c in calls) and lab.calls()[-2:] == calls
+    card = (lab.dir / "exam-scorecard.md").read_text()
+    assert "off6" not in card and lab.reading()["rows"]["new"]["verdict"] == R.READY
+    assert lab.run()[0] == 0 and len([c for c in lab.calls("search lbr6") if "off6" in c]) == 2
+    for bad in ({**more, "against": ["new", "nobody"]}, {**more, "against": ["new"]}, {"setting": "off6"}):
+        with pytest.raises(J.Refused, match="one more attacker"):
+            J.check_config({**lab.cfg, J.MORE: bad})
+
+
+def test_one_more_attacker_that_fails_costs_the_exam_nothing(tmp_path):
+    lab = Lab(tmp_path, {**GOOD, "fail": ["--settings off6"]})
+    lab.cfg[J.MORE] = {"setting": "off6", "against": ["new", "rplus"], "deals": 50, "seed": 5}
+    code, err = lab.run()
+    assert code == 0, err
+    assert "it failed (exam-more-off6-" in json.loads((lab.dir / "exam-more-off6.json").read_text())["why"]
+    assert lab.reading()["rows"]["new"]["verdict"] == R.READY and lab.run()[0] == 0
+    assert len([c for c in lab.calls("search lbr6") if "off6" in c]) <= 2       # not again
+
+
+def in_another_tree(tmp_path, plan=GOOD):
+    lab = Lab(tmp_path, plan)
+    lab.file("new", lab.cfg["files"]["new"], menu="limps")
+    return lab
+
+
+def test_br6_in_another_tree_is_the_last_step_and_decides_nothing(tmp_path):
+    # It wins 90 there, and the word is the same as without it.
+    lab = in_another_tree(tmp_path, {"agents": {**GOOD["agents"], "new": {"all": 2.0, "br6": 90.0}}})
+    code, err = lab.run()
+    assert code == 0, err
+    got, card = lab.reading(), (lab.dir / "exam-scorecard.md").read_text()
+    assert got["faults"] == [] and got["rows"]["new"]["verdict"] == R.READY
+    line = next(x for x in card.splitlines() if "+90.00 ± 0.30 and +5.00 ± 0.30" in x)
+    assert "fcpa6 and wide-T decide" in line and line.endswith("| reported only |")
+    asked = [c.split("--strategy ")[1].split()[0] for c in lab.calls("respond")]
+    assert lab.calls()[-1].startswith("blueprint respond") and asked[-1].endswith("new.bps") and len(asked) == len(set(asked))
+    ledger = dict(zip(*csv.reader((lab.dir / "exam-ledger.csv").read_text().splitlines())))
+    assert ledger["br6"] == "" and ledger["fcpa6"]      # two trees: no difference is written down
+    assert lab.run()[0] == 0 and len(lab.calls("respond")) == len(asked)
+
+
+def test_br6_in_a_larger_tree_trains_longer(tmp_path):
+    lab = in_another_tree(tmp_path)
+    f = lab.cfg["files"]["new"]
+    data = (lab.dir / f["file"]).read_bytes()
+    data += b"x" * (3 * lab.cfg["files"]["rplus"]["bytes"] - len(data))
+    (lab.dir / f["file"]).write_bytes(data)
+    f.update(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+    assert lab.run()[0] == 0
+    its = {c.split("--strategy ")[1].split()[0].rsplit("/")[-1]: [int(x) for x in (c.split("--iterations ")[1].split()[0], *c.split("--linear ")[1].split()[0].split(","))]
+           for c in lab.calls("respond")}
+    assert its[f["file"]] == [3 * x for x in its["rplus.bps"]]
+
+
+def test_a_failure_in_another_tree_costs_the_exam_nothing(tmp_path):
+    lab = in_another_tree(tmp_path, {**GOOD, "fail": ["respond --strategy " + str(tmp_path / "run" / "new.bps")]})
+    code, err = lab.run()
+    assert code == 0, err
+    card = (lab.dir / "exam-scorecard.md").read_text()
+    assert lab.reading()["rows"]["new"]["verdict"] == R.READY and "In its own tree: not read, because it failed (br6-new: exit" in card
+    assert lab.run()[0] == 0 and len([c for c in lab.calls("respond") if "new.bps" in c]) == 1      # not again
+
+
+def test_a_machine_that_dies_in_another_tree_does_not_go_round(tmp_path):
+    lab = in_another_tree(tmp_path, {**GOOD, "hang": ["respond --strategy " + str(tmp_path / "run" / "new.bps")]})
+    for tries in (1, 2):
+        p = subprocess.Popen(lab.command(), cwd=J.ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        end = time.monotonic() + 60
+        while len([c for c in lab.calls("respond") if "new.bps" in c]) < tries and time.monotonic() < end:
+            time.sleep(0.05)
+        p.send_signal(signal.SIGTERM)
+        assert p.wait(30) == 75
+        assert json.loads((lab.dir / R.br6_name("new")).read_text()) == {"tries": tries}
+        assert lab.reading()["rows"]["new"]["verdict"] == R.READY       # the page was there before
+    assert lab.run()[0] == 0
+    assert "never came to its end" in (lab.dir / "exam-scorecard.md").read_text() and len([c for c in lab.calls("respond") if "new.bps" in c]) == 2
+
+
+def test_too_little_memory_for_another_tree_is_known_before_it_starts(tmp_path, monkeypatch):
+    lab = in_another_tree(tmp_path)
+    assert lab.run()[0] == 0
+    os.remove(lab.dir / R.br6_name("new"))
+    monkeypatch.setattr(J, "free_memory", lambda: 2e9)
+    before = len(lab.calls("respond"))
+    job = J.Job(lab.cfg, str(lab.dir), text="", bins=str(lab.bins))
+    job.own_tree()
+    assert "it needs about 3 GB of memory and 2 GB are free" in (lab.dir / "exam-scorecard.md").read_text() and len(lab.calls("respond")) == before
 
 
 def test_an_attacker_that_has_decided_stops_after_the_record(tmp_path):
@@ -242,8 +363,8 @@ def test_nothing_that_loosens_the_rule_can_be_typed_in():
     assert "against today's best and the fixed file" in refused(lambda c: c["rows"]["new"].update(best="cousin"))
     assert "against today's best and the fixed file" in refused(lambda c: c["rows"]["new"].update(fixed="cousin"))
     assert "BR6 runs on plain files only" in refused(lambda c: c["agents"].update(new="think:{new}&map=1"))
-    assert "cousin sorts cards as today's best" in refused(lambda c: c["strangers"].append("cousin"))
-    assert "likeliest sorts cards as today's best" in refused(lambda c: c["strangers"].append("likeliest") or c["pool"].append("likeliest"))
+    assert "cousin sorts cards as new does" in refused(lambda c: c["strangers"].append("cousin"))
+    assert "likeliest sorts cards as new does" in refused(lambda c: c["strangers"].append("likeliest") or c["pool"].append("likeliest"))
     assert "the fixed file under another name" in refused(lambda c: c["agents"].update(twin="blueprint:{cousin}&map=1"))
     assert "the fixed file under another name" in refused(lambda c: c["rows"]["new"].update(same="rplus"))
     assert "how" in refused(lambda c: c["processed"].update(cut={"of": "rplus", "how": "polish"}))
@@ -314,13 +435,15 @@ def test_the_configs_that_are_written(tmp_path, monkeypatch):
     for cfg in (trial, second, version):
         J.check_config(copy.deepcopy(cfg))
         assert {r["bad"] for r in cfg["rows"].values() if r.get("bad")} == set(R.MUST_CATCH)
-        assert set(cfg["strangers"]) and cfg["best"] == cfg["fixed"] == "r-plus"
+        assert set(cfg["strangers"]) and cfg["fixed"] == "r-plus" and cfg["best"] == ("r4" if cfg is version else "r-plus")
         assert cfg["known"]["mean"] == "+0.00" and cfg["known"]["se"] == "1.27"
-        # The outside bot sits at a version's exam only. It is one full-size stranger, and the exam needs two.
-        assert R.full_strangers(cfg) == (["outside"] if cfg is version else [])
+        # The two full-size strangers that the exam needs sit at a version's exam only.
+        assert R.full_strangers(cfg) == (["outside", "second"] if cfg is version else [])
     # The trial and its second look are the exam as it was then: one seating. Every later one has both.
     for key in ("both_seatings", "old_tables", "b0"):
-        assert key not in trial and key not in second and version[key]
+        assert key not in trial and key not in second and key in version
+    # The seven old tables were reported in two exams of new versions, the first one and the outside bot's, and no more since.
+    assert version["both_seatings"] and version["b0"] and MC.first()["old_tables"] and not version["old_tables"]
     # The stranger is trained once. The second look has the same strong files and other seeds.
     assert MC.trial() == trial and "sha256" not in trial["trained"]["stranger"]
     assert second["trained"]["stranger"]["sha256"] == version["trained"]["stranger"]["sha256"] == made["stranger"]["sha256"]
@@ -328,6 +451,52 @@ def test_the_configs_that_are_written(tmp_path, monkeypatch):
     longer = MC.longer_br6(2400000000)
     J.check_config(longer)
     assert J.plays(longer) == [] and J.answered(longer) == ["r-plus", "cut"]
+
+
+def as_pinned(cfg, engine, python, trainer):
+    """A config's text, byte for byte as ``make_config`` writes it, with the sha256s of another day's code."""
+    cfg = json.loads(json.dumps(cfg))
+    cfg["engine"]["digest"], cfg["python"], cfg["trainer"]["files"] = engine, python, trainer
+    return json.dumps(cfg, indent=1) + "\n"
+
+
+def test_the_exams_that_were_played_keep_their_configs():
+    """To the last byte. The trial's config is in the repo. Of the first real exam's the job wrote down the start of its sha256
+    (exam/first/results/raw.tar.xz, exam-job.json); the pins are those of the commit it was launched from, 434a1c2."""
+    with open(os.path.join(MC.RUN, "trial.json"), encoding="utf-8") as f:
+        text = f.read()
+    old = json.loads(text)
+    assert as_pinned(MC.trial(), old["engine"]["digest"], old["python"], old["trainer"]["files"]) == text
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "first_exam_pins.json"), encoding="utf-8") as f:
+        pins = json.load(f)
+    assert sha(as_pinned(MC.first(), **pins)).startswith("88ac35d9ce872b43")
+
+
+def test_a_new_version_meets_todays_best_and_the_fixed_file():
+    cfg = MC.version("new-one", "new.bps", 7, "a" * 64, 1316601)
+    J.check_config(cfg)
+    assert (cfg["best"], cfg["fixed"]) == ("r4", "r-plus") and cfg["pool"] == ["r4", "stranger", "outside", "second"]
+    # At every table the version, today's best and the fixed file sit in the same seat on the same cards.
+    mine = [x for x in J.plays(cfg) if x["group"] == "versions"]
+    assert mine and all(x["arms"] == ["new-one", "r4", "r-plus"] for x in mine) and "r-plus" not in {x["table"] for x in mine}
+    # Whatever the exam checks itself with stays on the fixed file, and so do the attackers and BR6.
+    rows = {n: R.row_config(cfg, n) for n in cfg["rows"]}
+    assert {n: (r["best"], r["fixed"]) for n, r in rows.items()} == {
+        "new-one": ("r4", "r-plus"), "big-pot": ("small", "small"), **dict.fromkeys(("likeliest", "cut", "thinker", "twin"), ("r-plus", "r-plus"))}
+    assert cfg["agents"]["twin"] == cfg["agents"]["r-plus"] and rows["twin"]["turned"] == cfg["pool"] and rows["thinker"]["pool"] == ["r-plus", "stranger"]
+    assert {x["of"] for x in cfg["processed"].values()} == {"r-plus"} and (cfg["known"]["agent"], cfg["known"]["fixed"]) == ("r4", "r-plus")
+    assert set(J.attacked(cfg).values()) == {"r-plus"} and J.answered(cfg) == ["r-plus", "new-one", "likeliest", "cut"]
+    assert cfg["br6"] == MC.BR6 and MC.first()["br6"] == MC.BR6_THEN == {"iterations": 600000000, "linear": "20000000,300000000", "value_hands": 6000000}
+
+
+def test_the_next_adoption_is_a_change_of_one_line(tmp_path, monkeypatch):
+    (tmp_path / "file.json").write_text(json.dumps({"name": "bigger", "file": "b.bps", "bytes": 9, "sha256": "b" * 64, "run": "r"}))
+    monkeypatch.setattr(MC, "NEXT", str(tmp_path / "file.json"))
+    monkeypatch.setattr(MC, "BEST", "bigger")
+    cfg = MC.version("newer", "new.bps", 7, "a" * 64, 1316601)
+    J.check_config(cfg)
+    assert cfg["best"] == "bigger" and cfg["pool"][0] == "bigger" and list(cfg["files"]) == ["r-plus", "bigger", "r4", "newer", "second"]
+    assert "against bigger" in cfg["about"]
 
 
 def test_a_new_machine_uses_the_same_made_files(tmp_path):

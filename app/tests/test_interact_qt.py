@@ -6,6 +6,9 @@ import pytest
 
 from app.interact import Click, Expect, Plan, PressKey, Runner, Settings, Step, TypeText
 
+# It measures time: run by itself, never beside other tests (pytest.ini, "alone").
+pytestmark = pytest.mark.alone
+
 
 @pytest.fixture()
 def window(qapp):

@@ -218,8 +218,11 @@ dependencies = [
  "arena",
  "blueprint",
  "eval",
+ "exam",
  "lbr",
+ "lbr6",
  "nlhe",
+ "outside",
  "rayon",
 ]
 
@@ -306,8 +309,12 @@ dependencies = [
 name = "exam"
 version = "0.1.0"
 dependencies = [
+ "abstract_game",
  "arena",
+ "blueprint",
+ "council",
  "eval",
+ "lbr",
  "nlhe",
  "outside",
  "rayon",
@@ -352,6 +359,18 @@ dependencies = [
  "futures-task",
  "pin-project-lite",
  "slab",
+]
+
+[[package]]
+name = "gut"
+version = "0.1.0"
+dependencies = [
+ "arena",
+ "eval",
+ "exam",
+ "nlhe",
+ "search",
+ "serde_json",
 ]
 
 [[package]]
@@ -511,8 +530,13 @@ dependencies = [
 name = "outside"
 version = "0.1.0"
 dependencies = [
+ "abstraction",
  "arena",
  "blueprint",
+ "eval",
+ "lbr",
+ "lbr6",
+ "memmap2",
  "nlhe",
  "serde_json",
 ]
@@ -532,6 +556,24 @@ name = "pin-project-lite"
 version = "0.2.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c938015719552d665fd0553b90d96cd7ff58e83e4c061ca99e6bb78865a72752"
+
+[[package]]
+name = "play"
+version = "0.1.0"
+dependencies = [
+ "abstraction",
+ "arena",
+ "blueprint",
+ "cfr",
+ "council",
+ "eval",
+ "exam",
+ "lbr",
+ "nlhe",
+ "outside",
+ "search",
+ "serde_json",
+]
 
 [[package]]
 name = "plotters"
@@ -607,6 +649,7 @@ dependencies = [
  "format",
  "lbr",
  "nlhe",
+ "play",
  "policynet",
  "pyo3",
  "pyo3-build-config",
@@ -767,6 +810,7 @@ dependencies = [
  "memmap2",
  "nlhe",
  "oppmodel",
+ "outside",
  "rayon",
  "serde",
  "serde_json",

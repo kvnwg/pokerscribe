@@ -208,19 +208,43 @@ impl Lbr6Config {
         self.streets.contains(&StreetPolicy::Play)
     }
 
-    /// The setting by name: `fcpa6`, `wide-t` (or `wide`), `wide-h`, `fcpa-all` (fcpa on
-    /// every street), `fcpa-flop` and `fcpa-river` (check or call before the flop or the
-    /// river, then fcpa), `fc-all` (fold or call on every street). For the limp review
+    /// `fc6`, a diagnostic beside fcpa6 (the limp review's remedies screen,
+    /// `docs/research/runs/s1b/limp_review/remedies_screen/`): before the flop LBR6 plays the
+    /// strategy it is given, as fcpa6; on the flop, turn and river it weighs only fold and
+    /// check or call, never betting. Against the same deals, fcpa6 minus fc6 is what LBR6's
+    /// own bets and raises add. Not an exploiter of any gate.
+    pub fn fc6() -> Lbr6Config {
+        let mut c = Lbr6Config::fcpa6();
+        for street in 1..4 {
+            c.streets[street] = StreetPolicy::Local { bets: Vec::new() };
+        }
+        c.name = "fc6".into();
+        c
+    }
+
+    /// Whether the strategy given is played before the flop and nowhere else, so that a file cut
+    /// down to that is enough ([`blueprint::before_flop`]).
+    pub fn plays_only_before_the_flop(&self) -> bool {
+        self.streets[0] == StreetPolicy::Play && !self.streets[1..].contains(&StreetPolicy::Play)
+    }
+
+    /// The setting by name: `fcpa6`, `fc6` (fcpa6 that never bets after the flop, a
+    /// diagnostic), `wide-t` (or `wide`), `wide-h`, `fcpa-all` (fcpa on every street),
+    /// `fcpa-flop` and `fcpa-river` (check or call before the flop or the river, then fcpa),
+    /// `fc-all` (fold or call on every street). For the limp review
     /// (`docs/research/runs/s1b/limp_review/mechanism/`): `play6` (the given strategy on
     /// every street: no local decision, a seat that plays it, ranges still tracked), `fca6`
     /// (as `fcpa6` without the pot-sized bet: after the flop fold, check or call, or all in),
     /// `menu6` (as `fcpa6` with `six-lean`'s actions in pots of three or more instead of
     /// pot and all in: a first bet of half the pot on the flop or two thirds on the turn and
     /// river, or all in; a raise only all in) and `potbet6` (between the two: `fcpa6`'s first
-    /// bets, one pot or all in, with `menu6`'s raises, all in only).
+    /// bets, one pot or all in, with `menu6`'s raises, all in only). `off6`, a diagnostic of no
+    /// gate: `fcpa6` with half a pot and two pots in place of one pot, so it never raises the
+    /// size that trees with a pot-size raise train against.
     pub fn named(name: &str) -> Option<Lbr6Config> {
         let mut c = match name {
             "fcpa6" => Lbr6Config::fcpa6(),
+            "fc6" => Lbr6Config::fc6(),
             "wide" | "wide-t" => Lbr6Config::wide(),
             "wide-h" => Lbr6Config::wide_h(),
             "fcpa-all" => Lbr6Config::local_from(&bets_fcpa(), 0),
@@ -248,9 +272,40 @@ impl Lbr6Config {
                 vec![Bet::BetPot(1.0), Bet::AllIn],
                 vec![Bet::BetPot(1.0), Bet::AllIn],
             ]),
+            "off6" => {
+                let bets = || vec![Bet::Pot(0.5), Bet::Pot(2.0), Bet::AllIn];
+                Lbr6Config::post_grid([bets(), bets(), bets()])
+            }
             _ => return None,
         };
         c.name = name.to_string();
         Some(c)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `fc6` is fcpa6 before the flop and never bets after it; fcpa6 is unchanged.
+    #[test]
+    fn fc6_is_fcpa6_without_bets() {
+        let fc6 = Lbr6Config::named("fc6").unwrap();
+        let fcpa6 = Lbr6Config::named("fcpa6").unwrap();
+        assert_eq!(fc6.name, "fc6");
+        assert_eq!(fc6.streets[0], StreetPolicy::Play);
+        assert_eq!(fc6.streets[0], fcpa6.streets[0]);
+        for street in 1..4 {
+            assert_eq!(
+                fc6.streets[street],
+                StreetPolicy::Local { bets: Vec::new() }
+            );
+            assert_eq!(
+                fcpa6.streets[street],
+                StreetPolicy::Local { bets: bets_fcpa() }
+            );
+        }
+        assert_eq!(fc6.equity, fcpa6.equity);
+        assert!(fc6.plays());
     }
 }

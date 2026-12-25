@@ -8,6 +8,8 @@ PokerScribe reads a poker table from your screen and turns it into clean, struct
 
 Built for practice with simulators, reviewing recorded sessions, and platforms that allow AI assistance. Most real-money poker sites prohibit real-time assistance software during play, so check a site's rules before using it there.
 
+**Play against our own bots:** `./run_mac.sh --play` opens a table of our own, offline and with play chips. See [docs/PLAY_TABLE.md](docs/PLAY_TABLE.md).
+
 ## Quick start: just tell me what to do
 
 <img src="docs/simple_view.png" width="360" align="right" alt="Simple view">
@@ -273,7 +275,13 @@ GitHub Actions tests every pull request and every push to `main`. The workflows 
 | Python (`python.yml`) | `python -m pytest`, once on Python 3.12 and once on 3.13 | every pull request, every push to `main` |
 | Rust slow tests (`rust-slow.yml`) | `cargo test --release -- --ignored`, after building the 10- and 50-bucket tables the table tests check (cached) | every night, and on demand: Actions tab, "Rust slow tests", "Run workflow" |
 
-All three run on Linux. The Python check installs what the tests need there: a virtual display (Xvfb), the libraries PySide6 loads, Tesseract, PokerKit and the fonts the test tables are drawn with. It also builds the Rust engine the way `setup_mac.sh` does (the Python module `pokerscribe_engine` and the solver program `subgame-solve`). It fails if any test is skipped. No test needs macOS (Apple's text reader is tested through a stand-in), so nothing runs on the more expensive macOS machines.
+All three run on Linux. The Python check installs what the tests need there: a virtual display (Xvfb), the libraries PySide6 loads, Tesseract, PokerKit and the fonts the test tables are drawn with. It also builds the Rust engine the way `setup_mac.sh` does (the Python module `pokerscribe_engine` and the solver program `subgame-solve`). It fails if any test is skipped, or if any test of the suite didn't run. No test needs macOS (Apple's text reader is tested through a stand-in), so nothing runs on the more expensive macOS machines.
+
+The checks run the same tests as those commands, spread over several machines and processes (24 Dec 2026). Each check named above is green only if all its parts are, and each part fails unless every test it lists ran.
+
+- Python runs in three parts (`tools/ci/pytest_parts.py`). In each, `python -m pytest -n 4 -m "not alone"` runs most tests on 4 processes, then `python -m pytest -m alone` the rest one after another. Mark a test `@pytest.mark.alone` if it measures time. `tools/ci/check_pytest.py` compares what ran with the list, name by name.
+- Rust runs in three parts, three test programs side by side (`tools/ci/cargo_tests.py`). A program that measures time goes on its `ALONE` list.
+- `tools/ci/cargo_freshness.py` lets cargo reuse `main`'s cached build for the files that haven't changed, so a pull request rebuilds only the crates it touches and the ones that use them.
 
 A red check means a test failed. Fix the cause: never skip, disable or loosen a test to turn a check green.
 

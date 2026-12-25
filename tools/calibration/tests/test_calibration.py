@@ -206,6 +206,7 @@ def test_the_calibration_runs_every_step_and_leaves_the_checkpoint_as_training_l
     assert "Kept for the full run (only if faster in both pairs): yes." in md
 
 
+@pytest.mark.alone  # it measures time (pytest.ini)
 def test_training_stops_at_the_hours_when_the_stage_is_further(tmp_path, engine):
     cal = copy.deepcopy(CAL)
     cal["train"]["hours"] = 1.5 / 3600
@@ -220,8 +221,30 @@ def test_training_stops_at_the_hours_when_the_stage_is_further(tmp_path, engine)
     assert read(d, jobmod.SUMMARY)["training"]["stopped_by"] == "hours"
 
 
+def test_a_session_already_in_the_log_is_counted_once(tmp_path):
+    """The trainer writes a session to the log, then says so. A look between the two used to
+    count its seconds twice, and stopped the training early (seen on 24 Dec 2026)."""
+    job = jobmod.Job.__new__(jobmod.Job)
+    job.dir, job.cfg = str(tmp_path), {"train": {"stop_stage": 4096 * M, "hours": 10 / 3600}}
+
+    def log(seconds):
+        with open(tmp_path / "log.jsonl", "a") as f:
+            f.write(json.dumps({"seconds": seconds}) + "\n")
+    log(4.0)
+    before = job.logged()                                  # its line is heard at 100
+    assert job.trained(100.0, 103.0, before) is None       # 4 + 3
+    log(3.0)                                               # the next session, its line not heard yet
+    assert job.trained(100.0, 103.1, before) is None       # 7.1, not 10.1
+    assert job.trained(103.2, 105.9, job.logged()) is None
+    done = job.trained(103.2, 106.3, job.logged())
+    assert done["stopped_by"] == "hours" and done["train_seconds"] == pytest.approx(10.1)
+    log(9.0)                                               # what the log has always counts
+    assert job.trained(103.2, 103.3, 7.0)["train_seconds"] == pytest.approx(16.0)
+
+
 # --- stops and restarts --------------------------------------------------------------------------
 
+@pytest.mark.alone  # the signal has to come within the 4 s the training takes (pytest.ini)
 def test_sigterm_in_training_saves_and_the_restart_goes_on(tmp_path, engine):
     config, d = setup(tmp_path)
     env = {"FAKE_IPS": "1e9"}          # about 4 s to the stop stage: SIGTERM comes long before
@@ -244,6 +267,7 @@ def test_sigterm_in_training_saves_and_the_restart_goes_on(tmp_path, engine):
     assert read(d, jobmod.TRAIN)["stopped_by"] == "stage"
 
 
+@pytest.mark.alone  # it measures time (pytest.ini)
 def test_sigterm_in_a_scratch_step_kills_it_and_the_restart_runs_only_that_step(
         tmp_path, engine):
     config, d = setup(tmp_path)
