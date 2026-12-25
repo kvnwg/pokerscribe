@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 use nlhe::{Action, Card, Config, Deal, State};
 
-use crate::cards::{mask, Starts, HANDS};
+use crate::cards::{mask, OnBoard, Starts, HANDS};
 use crate::deals::{dealt, Dealt, Ours, Round, Way};
 use crate::dice::{mix, Dice};
 use crate::models::{Boards, Drawer, Model};
@@ -373,11 +373,67 @@ pub struct Weighing {
     pub hedge: f64,
     /// This many times the usual number of deals, in both looks.
     pub deals: usize,
+    pub allowed: Allowed,
 }
 
 impl Weighing {
     pub fn usual(hedge: f64) -> Weighing {
-        Weighing { agree: true, margin: 1.0, hedge, deals: 1 }
+        Weighing { agree: true, margin: 1.0, hedge, deals: 1, allowed: Allowed::default() }
+    }
+}
+
+/// What the council may do where the file does something else. The frozen councils may do all of it. A size other than the file's is always allowed.
+/// Why some of it may be left out: `docs/research/runs/council/room_safety/README.md`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Allowed {
+    /// Bets and raises with a weak hand where the file checks, calls or folds.
+    pub bluffs: Bluffs,
+    /// Without it the council never folds where the file stays in.
+    pub folds: bool,
+    /// Without it the council never calls where the file folds. A raise there is [`Allowed::bluffs`]' matter.
+    pub calls: bool,
+    /// A hand is weak, for [`Allowed::bluffs`], if it beats less than this share of all hands: on the board as it is, before the flop as
+    /// [`Starts::place`] has it.
+    pub weak: f64,
+}
+
+/// Whether the council may bet or raise with a weak hand where the file does neither.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Bluffs {
+    Yes,
+    /// Only if every kind sees the gain, in both looks, and weighed by the kind that sees the least, as with [`Weighing::agree`]. It matters where the average
+    /// decides: there every other move is weighed by the average.
+    Agreed,
+    No,
+}
+
+impl Default for Allowed {
+    fn default() -> Allowed {
+        Allowed { bluffs: Bluffs::Yes, folds: true, calls: true, weak: 0.6 }
+    }
+}
+
+impl Allowed {
+    /// The hands on the board, where [`Allowed::bluff`] needs them.
+    fn place(&self, board: &[Card]) -> Option<OnBoard> {
+        (self.bluffs != Bluffs::Yes && !board.is_empty()).then(|| OnBoard::new(board))
+    }
+
+    /// Whether move `a` bets or raises with a weak `hand` where the file makes `home`, neither of the two.
+    fn bluff(&self, hand: [Card; 2], place: Option<&OnBoard>, home: Action, a: Action) -> bool {
+        let at = Starts::get().at(hand);
+        let beats = || place.map_or(1.0 - Starts::get().place[at], |x| x.place[at] as f64);
+        matches!(a, Action::RaiseTo(_)) && !matches!(home, Action::RaiseTo(_)) && beats() < self.weak
+    }
+
+    /// Whether move `a` isn't even tried with `hand`, where the file makes `home`.
+    fn leaves_out(&self, hand: [Card; 2], place: Option<&OnBoard>, home: Action, a: Action) -> bool {
+        match (home, a) {
+            (_, Action::RaiseTo(_)) => self.bluffs == Bluffs::No && self.bluff(hand, place, home, a),
+            (_, Action::Fold) => !self.folds,
+            (Action::Fold, _) => !self.calls,
+            _ => false,
+        }
     }
 }
 
@@ -519,11 +575,12 @@ pub fn judge_by<'a>(
     seed: u64,
     clock: &'a Clock,
 ) -> Vec<Vec<Action>> {
-    let &Weighing { agree, margin, hedge, deals } = weighing;
+    let &Weighing { agree, margin, hedge, deals, allowed } = weighing;
     let looks = [FIRST * deals, SECOND * deals];
     let mut all = moves(s);
     let tried = all.len();
     let mut races: Vec<Vec<Race>> = vec![];
+    let place = allowed.place(s.board());
     for x in asked {
         let mut race = |home: &Action| {
             let known = all.iter().position(|a| a == home);
@@ -531,7 +588,8 @@ pub fn judge_by<'a>(
                 all.push(*home);
                 all.len() - 1
             });
-            Race { home, others: (0..tried).filter(|&a| a != home).map(|a| (a, f64::MAX)).collect() }
+            let others = (0..tried).filter(|&a| a != home && !allowed.leaves_out(x.hand, place.as_ref(), all[home], all[a]));
+            Race { home, others: others.map(|a| (a, f64::MAX)).collect() }
         };
         races.push(x.homes.iter().map(&mut race).collect());
     }
@@ -611,6 +669,14 @@ pub fn judge_by<'a>(
             for r in races {
                 r.others.retain_mut(|(a, least)| {
                     let gains = kinds.iter().zip(&shares).map(|((_, _, results), &share)| (share, results.gain(hand, *a, r.home)));
+                    let every = allowed.bluffs == Bluffs::Agreed && allowed.bluff(hands[hand], place.as_ref(), all[r.home], all[*a]);
+                    if every {
+                        let worst = gains.map(|(_, (mean, se))| mean + if first { 1.5 } else { -margin } * se).fold(f64::MAX, f64::min);
+                        if !first {
+                            *least = worst;
+                        }
+                        return counted[hand] && worst > 0.0;
+                    }
                     let (sum, squares) = gains.fold((0.0, 0.0), |(sum, squares), (share, (mean, se))| (sum + share * mean, squares + (share * se).powi(2)));
                     let (mean, se) = (sum / whole, squares.sqrt() / whole);
                     if first {

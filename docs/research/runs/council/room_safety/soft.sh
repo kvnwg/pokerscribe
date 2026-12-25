@@ -2,6 +2,7 @@
 # The search for a safe version (README.md, "A safe version"), in three stages. The same command goes on after a stop.
 #   FILE=mwi.bps TABLES=k60 OUT=folder BIN=target/release bash soft.sh strikes      the softer councils: the same strikes as step 1
 #   ... bash soft.sh paper                                                          what acting weak costs and what the accounts hold after it, at every price
+#   ... bash soft.sh costs                                                          what acting weak costs, once more on fresh cards with 20 times the sessions
 #   ... WHO=today WORDS='salt=1&...' bash soft.sh caller                               somebody pays by calling everything: what that costs among five of them, what they then win
 #   ... bash soft.sh second                                                         the second round's strikes, only when the weak tables are read
 #   ... BLOCKS="0 40" bash soft.sh weak                                             what every version wins at the weak tables, on the same cards
@@ -33,6 +34,8 @@ paper)
   { versions; echo pays=0.07; } | grep -v rich= | grep -o 'pays=[0-9.]*' | sort -u | while IFS== read -r _ price; do for w in limps:1 small:1 small:3 gives:6; do n=${w//:/}
     run paper/notes_${price}_$n.txt "$X/warm" --file "$F" --council "salt=1&home=seat&pays=$price&credit=7.5&agree=off" --weak $w --tables 1316627 --seed 1317941 --sessions 60 --hands 3,5,10,20 --write 1 --odds paper/odds_${price}_$n.txt < /dev/null
   done; done;;
+costs)
+  run paper/acts_gave_more.csv "$X/gifts" --file "$F" --who limps:1,small:1,small:3,gives:6 --tables 1316627 --seed 1317957 --sessions 4000 --hands 20 --price 100 --shown 400;;
 caller)
   n=calls-${WHO:?}
   run paper/notes_$n.txt "$X/warm" --file "$F" --council "${WORDS:?}" --weak calls --tables 1316627 --seed 1317947 --sessions 400 --hands 3,5,10 --write 16 --odds paper/odds_$n.txt --chips paper/chips_$n.txt
