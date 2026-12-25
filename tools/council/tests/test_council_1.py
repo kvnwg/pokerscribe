@@ -303,7 +303,7 @@ def test_the_seeds_are_the_plans(cfg):
 def test_a_good_form_goes_on(kit, good):
     said = kit.result(str(good.results))
     assert "**GO ON: V1" in said and "**Chosen: V1.** Why: V1 is the first new form that is safe; V1b's figure is " in said and "Does it go on? Yes" in said and "The exam would see it" in said and "Not yet" not in said
-    at, illegal = kit.read.fresh(str(good.results), ["V0", "V1"])
+    at, illegal = kit.read.fresh(str(good.results), ["V0", "V1", "V1b"])
     d = kit.read.by_table(at, "V1", "V0", "priced")
     assert illegal == 0 and all(abs(d[k][0] - GOOD[k]) < 4 * d[k][1] for k in d)
     m, e = kit.read.together(d, kit.read.FIGURE)
