@@ -221,6 +221,19 @@ impl Attack {
     }
 }
 
+/// A decision of a bot, or of the attacker.
+struct Here<'a> {
+    arm: &'a Arm,
+    state: &'a State,
+    seat: usize,
+    /// For everything drawn here.
+    seed: u64,
+    /// How many times the hand counts.
+    weight: f64,
+    table: &'a Table,
+    attack: Option<&'a Attack>,
+}
+
 /// One hand as it goes: every state in which somebody moved, and each seat's chances to have come here with each hand.
 struct Seen {
     before: Vec<State>,
@@ -407,7 +420,7 @@ impl Job {
                 weight = 1.0 / share;
             }
             let u = die(own, seat, state.history().len());
-            let fork = mix(own, 7000 + state.history().len() as u64);
+            let here = |arm, attack| Here { arm, state: &state, seat, seed: mix(own, 7000 + state.history().len() as u64), weight, table, attack };
             let action = if self.measured(seat) {
                 let public = PublicState::new(&state);
                 let hole = state.hole_cards(seat);
@@ -430,7 +443,7 @@ impl Job {
                             assert_eq!(file.as_slice(), probs.as_slice(), "it plays as the file before the flop");
                         } else if !state.is_folded(HERO) {
                             let from = Instant::now();
-                            self.fork(arm, &state, seat, &probs, fork, weight, table, &mut seen, players, attack.as_ref(), sums);
+                            self.fork(&here(arm, attack.as_ref()), &probs, &mut seen, players, sums);
                             sums.pricing += from.elapsed().as_secs_f64();
                         }
                     }
@@ -447,7 +460,7 @@ impl Job {
                     let mut moves = Moves { actions: vec![a, b], rows: vec![None; NUM_COMBOS] };
                     let hole = state.hole_cards(seat);
                     moves.rows[combo_index(hole[0], hole[1])] = Some(vec![[1.0, 0.0], [0.0, 1.0]]);
-                    self.averages(arm, &state, seat, &moves, fork, weight, table, &mut seen, players, Some(attack), sums);
+                    self.averages(&here(arm, Some(attack)), &moves, &mut seen, players, sums);
                     sums.pricing += from.elapsed().as_secs_f64();
                 }
                 a
@@ -587,23 +600,25 @@ impl Job {
     }
 
     /// Brings a seat's weights up to date: its chance to have made all its moves so far with each hand.
-    fn catch_up(&self, arm: &Arm, state: &State, seat: usize, table: &Table, seen: &mut Seen) {
+    fn catch_up(&self, here: &Here, seat: usize, seen: &mut Seen) {
+        let state = here.state;
         let weights = &mut seen.weights[seat];
         if weights.is_empty() {
             weights.resize(NUM_COMBOS, 1.0);
         }
         for (before, m) in seen.before.iter().zip(state.history()).skip(seen.known[seat]).filter(|x| x.1.seat as usize == seat) {
             let strategy = match &self.five {
-                _ if self.measured(seat) => arm.every().expect("its hand stays as it was dealt"),
+                _ if self.measured(seat) => here.arm.every().expect("its hand stays as it was dealt"),
                 Five::Strong(s) => s,
                 Five::Attacker(_) => unreachable!("he keeps the hand he was dealt"),
                 Five::Weak(_) => {
                     // The size of a bet says nothing: in none of the three kinds does it depend on the hand.
-                    table.open[self.other(seat)].weigh(&View::new(before, seat, 0), did(m.action), weights);
+                    here.table.open[self.other(seat)].weigh(&View::new(before, seat, 0), did(m.action), weights);
                     continue;
                 }
             };
-            let live: Vec<usize> = (0..NUM_COMBOS).filter(|&h| weights[h] > 0.0 && card_mask(&combo_cards(h)) & card_mask(before.board()) == 0).collect();
+            let board = card_mask(before.board());
+            let live: Vec<usize> = (0..NUM_COMBOS).filter(|&h| weights[h] > 0.0 && card_mask(&combo_cards(h)) & board == 0).collect();
             let hands: Vec<[Card; 2]> = live.iter().map(|&h| combo_cards(h)).collect();
             let mut p = vec![0.0; live.len()];
             strategy.action_prob_for_range(&PublicState::new(before), m.action, &hands, &mut p);
@@ -614,8 +629,8 @@ impl Job {
     }
 
     /// One decision of a bot's: what its mix of moves is worth more than the file's.
-    #[allow(clippy::too_many_arguments)]
-    fn fork(&self, arm: &Arm, state: &State, seat: usize, said: &ActionProbs, seed: u64, weight: f64, table: &Table, seen: &mut Seen, players: &mut [Box<dyn Player>], attack: Option<&Attack>, sums: &mut Sums) {
+    fn fork(&self, here: &Here, said: &ActionProbs, seen: &mut Seen, players: &mut [Box<dyn Player>], sums: &mut Sums) {
+        let &Here { arm, state, seat, .. } = here;
         sums.decisions += 1;
         if sums.pot == 0.0 {
             sums.pot = state.pot() as f64;
@@ -623,7 +638,7 @@ impl Job {
         let moves = match arm.every() {
             None => self.moves_of_one(said, state, state.hole_cards(seat)),
             Some(bot) => {
-                self.catch_up(arm, state, seat, table, seen);
+                self.catch_up(here, seat, seen);
                 let board = card_mask(state.board());
                 let hands: Vec<usize> = (0..NUM_COMBOS).filter(|&h| seen.weights[seat][h] > 0.0 && card_mask(&combo_cards(h)) & board == 0).collect();
                 let moves = self.moves(bot, state, &hands);
@@ -634,18 +649,18 @@ impl Job {
             }
         };
         if moves.rows.iter().any(Option::is_some) {
-            self.averages(arm, state, seat, &moves, seed, weight, table, seen, players, attack, sums);
+            self.averages(here, &moves, seen, players, sums);
         }
     }
 
     /// One fork, by every way of averaging.
-    #[allow(clippy::too_many_arguments)]
-    fn averages(&self, arm: &Arm, state: &State, seat: usize, moves: &Moves, seed: u64, weight: f64, table: &Table, seen: &mut Seen, players: &mut [Box<dyn Player>], attack: Option<&Attack>, sums: &mut Sums) {
+    fn averages(&self, here: &Here, moves: &Moves, seen: &mut Seen, players: &mut [Box<dyn Player>], sums: &mut Sums) {
+        let &Here { arm, state, seat, weight, .. } = here;
         sums.forks += 1;
         let n = state.num_players();
         // Who may hold something else: nobody but the seats still in. The attacker's moves are for the hand he has.
         let turned = |way: Hands, s: usize| match way {
-            _ if state.is_folded(s) || (self.measured(s) && arm.every().is_none()) || (attack.is_some() && s == HERO) => false,
+            _ if state.is_folded(s) || (self.measured(s) && arm.every().is_none()) || (here.attack.is_some() && s == HERO) => false,
             Hands::Dealt => false,
             Hands::Own => s == seat,
             Hands::All => true,
@@ -658,9 +673,9 @@ impl Job {
                 Some((same, v, x)) if *same == who => (*v, *x),
                 _ => {
                     for s in (0..n).filter(|&s| who[s]) {
-                        self.catch_up(arm, state, s, table, seen);
+                        self.catch_up(here, s, seen);
                     }
-                    self.priced(state, seat, &who, moves, seed, seen, players, attack)
+                    self.priced(here, &who, moves, seen, players)
                 }
             };
             before = Some((who, value, noise));
@@ -673,8 +688,8 @@ impl Job {
     }
 
     /// The mean over deals of the bot's mix minus the file's, in chips, and the variance of that mean. `who` may hold other hands.
-    #[allow(clippy::too_many_arguments)]
-    fn priced(&self, state: &State, seat: usize, who: &[bool], moves: &Moves, seed: u64, seen: &Seen, players: &mut [Box<dyn Player>], attack: Option<&Attack>) -> (f64, f64) {
+    fn priced(&self, here: &Here, who: &[bool], moves: &Moves, seen: &Seen, players: &mut [Box<dyn Player>]) -> (f64, f64) {
+        let &Here { state, seat, seed, attack, .. } = here;
         let n = state.num_players();
         let mut rng = Rng::new(mix(seed, 1));
         let still: u64 = (0..n).filter(|&s| !who[s]).fold(card_mask(state.board()), |m, s| m | card_mask(&state.hole_cards(s)));

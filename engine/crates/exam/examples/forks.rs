@@ -1,8 +1,10 @@
 //! What a bot that thinks wins more than its plain file, by its forks (`exam::forks`): a JSON line for every table number.
 //!
 //! ```text
-//! forks --plain NAME --arms NAME[,NAME...] --table formula|amateur|learned|strong:NAME|strong:same|lone:NAME|lone:same|fcpa6|wide-t --seed N
-//!       [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200] [--ways dealt,own,all] [--whole-from BB] [--threads 4]
+//! forks --plain NAME --arms NAME[,NAME...] --seed N
+//!       --table formula|amateur|learned|strong:NAME|strong:same|lone:NAME|lone:same|fcpa6|wide-t
+//!       [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200]
+//!       [--ways dealt,own,all] [--whole-from BB] [--threads 4]
 //! ```
 //!
 //! An arm's name may begin with `one-hand:` for a searcher that thinks about its own hand alone (`mfocus=on`), or with `free:` for a
@@ -89,7 +91,9 @@ fn main() -> Result<(), String> {
         (first..first + count).collect::<Vec<u64>>().into_par_iter().with_max_len(1).try_for_each(|n| {
             let from = Instant::now();
             let row = job.row(n)?;
-            println!("{}", json!({"number": n, "hands": row.hands, "seconds": short(from.elapsed().as_secs_f64()), "arms": row.arms.iter().map(arm).collect::<Vec<_>>(), "each": row.each.iter().map(|x| x.iter().map(|h| h.map(short)).collect::<Vec<_>>()).collect::<Vec<_>>()}));
+            let arms: Vec<_> = row.arms.iter().map(arm).collect();
+            let each: Vec<Vec<_>> = row.each.iter().map(|x| x.iter().map(|h| h.map(short)).collect()).collect();
+            println!("{}", json!({"number": n, "hands": row.hands, "seconds": short(from.elapsed().as_secs_f64()), "arms": arms, "each": each}));
             Ok(())
         })
     })
