@@ -1,9 +1,14 @@
 # The folk's files
 
-`folk-tuning.bin` and `folk-sealed.bin`, one for each range of people: the numbers of one small network,
-the bet sizes people used, and three bell curves over styles, each fitted to hundreds of people. New
-people are drawn from the curves. No hands, no names, no player numbers, and no row that stands for one
-person.
+`folk-tuning.bin` (564 kB) and `folk-sealed.bin` (566 kB), one for each range of people. In each:
+
+- the numbers of one small network, the same for everybody;
+- the bet sizes people used, all together;
+- a few smooth bell curves over the styles, from which new people are drawn. Tuning has two, the smaller with
+  513 people behind it. Sealed has three, the smallest with 177. Fewer than 100 people behind a curve isn't allowed;
+- one straight line that says how likely a style is to be solid.
+
+No hands, no names, no player numbers, and no row that stands for one person.
 
 **Source and licence.** "A Dataset of Poker Hand Histories" by Juho Kim (University of Toronto),
 2024, [doi.org/10.5281/zenodo.13997158](https://doi.org/10.5281/zenodo.13997158), licensed under
