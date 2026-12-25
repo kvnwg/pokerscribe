@@ -9,7 +9,7 @@ import math
 import os
 import re
 import sys
-from typing import Dict, List
+from typing import Dict, List, Tuple
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, *[".."] * 6))
@@ -18,13 +18,16 @@ if ROOT not in sys.path:
 from tools.exam import make_config as MC  # noqa: E402
 
 PAGE = "lab.json"
-FIELDS = ("passed", "form", "next council", "practised with", "p", "lab's c", "lab's P", "file", "br6")
+FIELDS = ("passed", "form", "next council", "practised with", "p", "lab's c", "lab's P", "file", "attackers")
 FILE = ("name", "run", "file", "bytes", "sha256")
 # Which players come from the makers of a kind of practice partner (two_files/PLAN.md, "The files and the honest tables"). Nobody ever practised with `gut`.
 RELATED = {"formula": "G", "amateur": "R", "learned": "TD", "folk": "TD", "gut": ""}
 PAIRS = ("GR", "TD")        # whom the second file may practise with: three tables stay honest. Never all four (the manager, 25 December 2026)
 BIG_TREE = 16.5e9           # bytes: the same tree and the same cards give the same size
-BLINDS = 0.65               # what an attacker may win at most for a blind paid (two_files/PLAN.md)
+BLINDS = 5 * 0.65           # what an attacker may win at most from five councils for a blind paid to each (two_files/PLAN.md)
+ATTACKERS = ("fcpa6", "off6", "trap6")
+BR6_OURS = (1.66, 0.44)     # what BR6 wins from five big-tree, bb/100 (exam/after/RESULTS.md)
+HIGHEST = 0.15              # above this price for the second file nothing is played
 LOWEST_P = {"T": 0.12, "V": 0.20}         # the lab's floors; the job works out both prices anew
 FORMS = {"T": ("T",), "V": ("V",), "T and V": ("T", "V")}
 MAY = {"credit": r"\d+(\.\d+)?", **MC.NEW_COUNCIL_MORE}
@@ -45,19 +48,25 @@ def honest(practised: str) -> List[str]:
     return [t for t, makers in RELATED.items() if not set(makers) & set(practised)]
 
 
-def br6(page: dict) -> Dict[str, tuple]:
-    """BR6's wins, bb/100 with their errors, from five of the second file and from five of ours. Nothing while the page says "later"."""
-    x = page["br6"]
-    return {k: tuple(map(float, re.fullmatch(FIGURE, x[k]).groups())) for k in ("file2", "big-tree")} if isinstance(x, dict) else {}      # type: ignore[union-attr]
+def figure(text: str) -> Tuple[float, float]:
+    return tuple(map(float, re.fullmatch(FIGURE, text).groups()))      # type: ignore[union-attr, return-value]
 
 
-def br6_asks(page: dict) -> float:
-    """The lowest price c that covers BR6: what it wins more a hand from five of the second file, two errors on top, divided by 5 x 0.65. 0 without its numbers."""
-    got = br6(page)
-    if not got:
-        return 0.0
-    (a, da), (b, db) = got["file2"], got["big-tree"]
-    return math.ceil(round((a - b + 2 * math.hypot(da, db)) / 100 / (5 * BLINDS) / 0.005, 9)) * 0.005
+def least(more: Tuple[float, float], booked: float = 0.0) -> float:
+    """The lowest price c that covers one attacker (README.md, "How the prices are made"). ``more``: what it wins more from five of the second file than from five of ours, bb/100 with
+    its error. ``booked``: what it is booked more a hand, big blinds. Rounded up to the next 0.005."""
+    c = (more[0] + 2 * more[1]) / 100 / BLINDS + max(booked, 0.0) / 5
+    return max(math.ceil(round(c / 0.005, 9)), 1) * 0.005
+
+
+def br6_more(wins: Tuple[float, float]) -> Tuple[float, float]:
+    """BR6's win from five of the second file, less its win from five of ours."""
+    return wins[0] - BR6_OURS[0], math.hypot(wins[1], BR6_OURS[1])
+
+
+def floor(page: dict) -> float:
+    """What the three attackers ask for before BR6 and the bookings are known. The job's own c is never below it."""
+    return max(least(figure(page["attackers"][a])) for a in ATTACKERS)
 
 
 def missing(page: dict) -> List[str]:
@@ -83,9 +92,8 @@ def missing(page: dict) -> List[str]:
     need(all(re.fullmatch(r"[\w./-]+", f[k]) for k in ("run", "file")), "file, run and file: where it lies, one word each")
     need(re.fullmatch(r"\d+", f["bytes"]) is not None and abs(int(f["bytes"]) / BIG_TREE - 1) < 0.02, "file, bytes: about 16.5 GB, or it isn't our tree with our cards")
     need(re.fullmatch("[0-9a-f]{64}", f["sha256"]) is not None, "file, sha256: the whole one")
-    x = page["br6"]
-    need(x == "later" or isinstance(x, dict) and set(x) == {"file2", "big-tree"} and all(re.fullmatch(FIGURE, str(v)) for v in x.values()),
-         'br6: {"file2": "+12.3 ± 0.5", "big-tree": "+1.66 ± 0.44"}, or "later", and then the answer can\'t be an exam')
+    x = page["attackers"]
+    need(isinstance(x, dict) and tuple(x) == ATTACKERS and all(re.fullmatch(FIGURE, str(v)) for v in x.values()), f"attackers: what each of {', '.join(ATTACKERS)} wins more, as the training's result says it, like +13.7 ± 1.1")
     return out
 
 
@@ -98,7 +106,7 @@ def forms(page: dict, second: str = "FILE2") -> Dict[str, str]:
     with open(MC.FROZEN_COUNCIL, encoding="utf-8") as f:
         today = dict(x.split("=", 1) for x in json.load(f)["options"].split("&"))
     v2 = {**today, **dict(x.split("=", 1) for x in page["next council"].split("&"))}
-    base, asks = {"T": today, "V": v2}, max(br6_asks(page), 0.005)
+    base, asks = {"T": today, "V": v2}, floor(page)
     chosen = FORMS[page["form"]]
     out = {"V0": today, **({"V2": v2} if "V" in chosen else {}),
            **{n: {**base[n], "pays": f"{LOWEST_P[n]:g}", "second": second, "second-pays": f"{asks:g}"} for n in chosen}}
@@ -110,9 +118,9 @@ def lab() -> str:
     wrong = missing(page)
     if wrong:
         return "\n".join([f"NOTHING CAN BE MADE YET. {PAGE}:", *(f"- {x}" for x in wrong)])
-    asks = br6_asks(page)
+    c = floor(page)
     return "\n".join([f"{PAGE} is whole. Honest tables: {', '.join(honest(page['practised with']))}.",
-                      f"BR6 asks for c = {asks:g} at least." if asks else "BR6 comes later, so the answer can't be an exam yet.",
+                      f"The three attackers ask for c = {c:g} at least. BR6 and the bookings come in the job." + ("" if c <= HIGHEST else f" **That is above {HIGHEST:g}, so there is nothing to play.**"),
                       *(f"- {n}: {w}" for n, w in forms(page).items())])
 
 

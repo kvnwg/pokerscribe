@@ -14,7 +14,7 @@ spec.loader.exec_module(kit)
 
 WHOLE = {"passed": "yes", "form": "V", "next council": "credit=5&agree=off&bluffs=agree", "practised with": "TD", "p": "0.2", "lab's c": "0.04", "lab's P": "0.2",
          "file": {"name": "practised", "run": "second-file", "file": "practised.bps", "bytes": "16500000000", "sha256": "a" * 64},
-         "br6": {"file2": "+12.0 ± 0.5", "big-tree": "+1.66 ± 0.44"}}
+         "attackers": {"fcpa6": "+7.5 ± 1.1", "off6": "+10.8 ± 1.1", "trap6": "-0.5 ± 1.1"}}
 
 
 def page(**other):
@@ -36,7 +36,7 @@ def test_the_page_as_it_stands_makes_no_job():
 
 @pytest.mark.parametrize("name, value", [
     ("passed", "no"), ("form", ""), ("form", "S"), ("form", "V and T"), ("next council", "credit=5&clock=1"), ("next council", "credit=5&credit=6"), ("practised with", ""), ("practised with", "GTDR"), ("practised with", "GT"), ("p", ""), ("p", "1.5"),
-    ("lab's c", ""), ("lab's c", "-1"), ("lab's P", ""), ("br6", ""), ("br6", {"file2": "12"}), ("br6", {"file2": "12", "big-tree": "+1.66 ± 0.44"})])
+    ("lab's c", ""), ("lab's c", "-1"), ("lab's P", ""), ("attackers", ""), ("attackers", {"fcpa6": "+7.5 ± 1.1"}), ("attackers", {**WHOLE["attackers"], "off6": "10.8"})])
 def test_each_empty_or_wrong_field_is_named(name, value):
     assert kit.missing(WHOLE) == []
     wrong = kit.missing(page(**{name: value}))
@@ -57,11 +57,14 @@ def test_three_tables_stay_honest_with_each_pair():
     assert all(len(kit.honest(x)) == 3 for x in kit.PAIRS)
 
 
-def test_the_price_that_br6_asks_for():
-    # 12.0 - 1.66 and twice the error of both, 0.666, are 11.672 bb/100 a hand; over five accounts that may win 0.65 a blind: 0.0359, and the next step up is 0.04.
-    assert kit.br6_asks(WHOLE) == pytest.approx(0.04)
-    assert kit.br6_asks(page(br6="later")) == 0
-    assert kit.br6_asks(page(br6={"file2": "+1.0 ± 0.1", "big-tree": "+1.66 ± 0.44"})) <= 0.005
+def test_the_price_of_the_second_file():
+    # 10.8 bb/100 and twice the error, 13.0 in all, over five accounts that may win 0.65 a blind each: 0.04 exactly. Booked 0.05 more a hand: 0.01 on top. The worst attacker counts.
+    assert kit.least((10.8, 1.1)) == pytest.approx(0.04) and kit.least((10.8, 1.1), 0.05) == pytest.approx(0.05) and kit.least((10.8, 1.1), -1) == pytest.approx(0.04)
+    assert kit.floor(WHOLE) == pytest.approx(0.04) and kit.least((-3.0, 0.4)) == pytest.approx(0.005)
+    # BR6: 12.0 less 1.66 from ours, and twice the error of both, 1.33: 11.67, which is 0.0359, and the next step up is 0.04.
+    assert kit.br6_more((12.0, 0.5)) == pytest.approx((10.34, 0.666), abs=0.001) and kit.least(kit.br6_more((12.0, 0.5))) == pytest.approx(0.04)
+    dear = page(attackers={**WHOLE["attackers"], "off6": "+47.0 ± 1.1"})
+    assert kit.floor(dear) > kit.HIGHEST
 
 
 def test_the_councils_names():
@@ -87,9 +90,9 @@ def test_the_page_says_what_the_plan_costs():
         assert row.split("|")[3:5] == [f" {s['minutes']} ", f" {s['limit']} "], s["name"]
     minutes = x["start"] + x["end"] + sum(s["minutes"] for s in x["steps"])
     assert f"| **{minutes}** |" in text and f"together about {minutes} minutes" in kit.price()
-    assert (minutes + x["both forms"]) * x["dollars an hour"] / 60 < x["cap"]
-    # The council's own steps at their limits, without the river's, still end inside the cap.
-    longest = x["start"] + x["end"] + sum(s["limit"] for s in x["steps"] if s["name"] != "river")
+    assert minutes + x["both forms"] < 180 and (minutes + x["both forms"]) * x["dollars an hour"] / 60 < x["cap"] <= 5
+    # Every step at its limit still ends inside the cap, and the river's, which isn't the council's, comes last.
+    longest = x["start"] + x["end"] + sum(s["limit"] for s in x["steps"])
     assert x["steps"][-1]["name"] == "river" and longest * x["dollars an hour"] / 60 < x["cap"]
 
 

@@ -66,4 +66,4 @@ It brings the trainer's practice with weak players and two kits for full-size tr
 | `cfr/src/hands.rs`, `blueprint/src/spec.rs` | Main's trainer as it is. Our `goal` (the switch that trained the fifth kind) stays beside it, off unless it is named. **Together with trembling hands or weak seats it is refused,** because nobody has tried that |
 | `blueprint/tests/every_hand.rs`, the trainer's README, `Cargo.lock` | Both sides' |
 
-Two things beyond the clashes: main's practice table knows the four kinds G, T, D and R, as before, and refuses the fifth kind P and W by name, because it never had them. And the mark of the council's code is new: **`37a69baa593ba117`**.
+Two things beyond the clashes: main's practice table knows the four kinds G, T, D and R, as before, and refuses the fifth kind P and W by name, because it never had them. And the mark of the council's code is new: **`37a69baa593ba117`**. Three more changes to these folders are on their way (#406, the second file's kit, perhaps the switch of two files). **After them comes one last proof and one last mark,** just before council-3 or the exam.

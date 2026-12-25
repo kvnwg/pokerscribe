@@ -332,6 +332,7 @@ lean storage, ten card groups.
 | V0 and V1b | The same once more with main's new trainer (#404) | Main's code from before all of it, 8 sessions at the seven tables | **Still running at 19:49 UTC.** The same to the last digit at the first 4 of 7 tables |
 
 - **The mark of this code is `37a69baa593ba117`.** It stands in `settings.json` as `council's code`. If somebody changes the council or anything it is built from, step 2 of the launch refuses.
+- **It isn't the last one, so don't launch with it** (the manager, 19:36 UTC). Three more changes to the folders that it covers are on their way to main: the next tree's study (#406), the second file's kit, and perhaps the switch of two files. **When all of them are in, there is one more proof (`same_councils.py`) and one new mark,** just before council-3 or this exam. Until then step 2 of the launch refuses by itself.
 
 ## The sealed people first, off
 
