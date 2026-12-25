@@ -16,7 +16,9 @@ import time
 from pathlib import Path
 
 # Without a screen Qt finds none of Windows' letters, so there the window is a real one.
-os.environ.setdefault("QT_QPA_PLATFORM", "windows" if sys.platform.startswith("win") else "offscreen")
+if sys.platform.startswith("win"):
+    os.environ["QT_QPA_PLATFORM"] = "windows"
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ["POKERSCRIBE_HOME"] = tempfile.mkdtemp(prefix="pokerscribe-play-")
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
