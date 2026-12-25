@@ -108,8 +108,8 @@ impl Followed {
             self.ranges.len() - 1
         });
         let range = &mut self.ranges[at];
-        for (o, _) in &self.seen[seat][range.read..] {
-            model.weigh(&self.boards, o, &mut range.weights);
+        for (o, before) in &self.seen[seat][range.read..] {
+            model.weigh_at(&self.boards, o, before, &mut range.weights);
         }
         range.read = self.seen[seat].len();
         let drawer = Drawer::new(range.weights.iter().zip(free).map(|(&w, &free)| if free { w } else { 0.0 }));
@@ -256,6 +256,8 @@ struct Stream<'a, F> {
     seed: u64,
     deal: F,
     clock: &'a Clock,
+    /// [`MOST`], times [`Weighing::deals`].
+    most: usize,
 }
 
 /// Deals looked through before a hand of ours is given up: it shares cards with nearly every one of
@@ -267,7 +269,7 @@ impl<'a, F: FnMut(u64) -> Dealt<'a>> Stream<'a, F> {
         if self.clock.over() {
             return None;
         }
-        while self.deals.len() <= i && self.deals.len() < MOST {
+        while self.deals.len() <= i && self.deals.len() < self.most {
             let seed = mix(self.seed, self.deals.len() as u64);
             self.deals.push((self.deal)(seed));
         }
@@ -314,9 +316,31 @@ fn each<'a, F: FnMut(u64) -> Dealt<'a>>(
 const FIRST: usize = LOOKS[0] as usize;
 const SECOND: usize = LOOKS[1] as usize;
 
+/// How the kinds' words become a move. The frozen councils use [`Weighing::usual`]; anything else is another
+/// version, or a measurement.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Weighing {
+    /// Every kind must see a gain. Without it the average over the kinds decides.
+    pub agree: bool,
+    /// Standard errors taken off a gain before it counts.
+    pub margin: f64,
+    /// How much a move's worth against copies of our file counts.
+    pub hedge: f64,
+    /// This many times the usual number of deals, in both looks.
+    pub deals: usize,
+}
+
+impl Weighing {
+    pub fn usual(hedge: f64) -> Weighing {
+        Weighing { agree: true, margin: 1.0, hedge, deals: 1 }
+    }
+}
+
 /// Our chips at the end of each deal of one stream, by hand of ours, move and plan.
 struct Results {
     moves: usize,
+    /// Deals in the first look and in the second.
+    looks: [usize; 2],
     /// The first look at every move with every plan, then the second looks.
     chips: Vec<i32>,
     /// By [`Results::slot`]: where a move's second look begins, and the plans kept for it.
@@ -346,9 +370,9 @@ fn gain(a: Line<'_>, b: Line<'_>) -> (f64, f64) {
 
 impl Results {
     /// Everything is a fold until it is played.
-    fn new(hands: usize, moves: usize, folded: i32) -> Results {
+    fn new(hands: usize, moves: usize, folded: i32, looks: [usize; 2]) -> Results {
         let slots = hands * moves;
-        Results { moves, chips: vec![folded; slots * PLANS.len() * FIRST], second: vec![None; slots] }
+        Results { moves, looks, chips: vec![folded; slots * PLANS.len() * looks[0]], second: vec![None; slots] }
     }
 
     fn slot(&self, hand: usize, a: usize) -> usize {
@@ -357,15 +381,15 @@ impl Results {
 
     /// Where the look at hand begins in `chips`, for each plan that is played out.
     fn places(&self, slot: usize) -> impl Iterator<Item = (u8, usize)> {
-        let second = self.second[slot];
+        let (second, looks) = (self.second[slot], self.looks);
         (0..if second.is_some() { KEPT } else { PLANS.len() }).map(move |k| match second {
-            Some((from, plans)) => (plans[k], from + k * SECOND),
-            None => (k as u8, (slot * PLANS.len() + k) * FIRST),
+            Some((from, plans)) => (plans[k], from + k * looks[1]),
+            None => (k as u8, (slot * PLANS.len() + k) * looks[0]),
         })
     }
 
     fn first(&self, slot: usize, plan: usize) -> &[i32] {
-        &self.chips[(slot * PLANS.len() + plan) * FIRST..][..FIRST]
+        &self.chips[(slot * PLANS.len() + plan) * self.looks[0]..][..self.looks[0]]
     }
 
     /// The plans, from the one that did best in the first look.
@@ -380,7 +404,7 @@ impl Results {
     fn look_again(&mut self, slot: usize, folded: i32) {
         let [best, next, ..] = self.order(slot);
         self.second[slot] = Some((self.chips.len(), [best, next]));
-        self.chips.resize(self.chips.len() + KEPT * SECOND, folded);
+        self.chips.resize(self.chips.len() + KEPT * self.looks[1], folded);
     }
 
     /// What a move brought with the plan that did best.
@@ -388,7 +412,8 @@ impl Results {
         let Some((from, plans)) = self.second[slot] else {
             return [self.first(slot, self.order(slot)[0] as usize), &[]];
         };
-        let line = |k: usize| [self.first(slot, plans[k] as usize), &self.chips[from + k * SECOND..][..SECOND]];
+        let more = self.looks[1];
+        let line = |k: usize| [self.first(slot, plans[k] as usize), &self.chips[from + k * more..][..more]];
         if sum(line(1)) > sum(line(0)) {
             line(1)
         } else {
@@ -433,6 +458,24 @@ pub fn judge<'a>(
     seed: u64,
     clock: &'a Clock,
 ) -> Vec<Vec<Action>> {
+    judge_by(s, others, order, asked, followed, file, &Weighing::usual(hedge), seed, clock)
+}
+
+/// [`judge`] by any [`Weighing`].
+#[allow(clippy::too_many_arguments)]
+pub fn judge_by<'a>(
+    s: &State,
+    others: &'a Others<'a>,
+    order: &[usize],
+    asked: &[Asked],
+    followed: &mut Followed,
+    file: &dyn File,
+    weighing: &Weighing,
+    seed: u64,
+    clock: &'a Clock,
+) -> Vec<Vec<Action>> {
+    let &Weighing { agree, margin, hedge, deals } = weighing;
+    let looks = [FIRST * deals, SECOND * deals];
     let mut all = moves(s);
     let tried = all.len();
     let mut races: Vec<Vec<Race>> = vec![];
@@ -455,13 +498,16 @@ pub fn judge<'a>(
     let mut ways: Vec<Way> = vec![];
     let folded = lost(s, us) as i32;
     let mut kinds: Vec<_> = vec![];
-    for look in [FIRST, SECOND] {
+    for (second, look) in looks.into_iter().enumerate() {
+        let first = second == 0;
+        // Without agreement: by hand of ours, whether every kind had deals enough for it.
+        let mut counted = vec![true; count];
         for (turn, &kind) in order.iter().enumerate() {
             let played: Vec<Vec<usize>> = races.iter().map(|r| needed(r)).collect();
             if played.iter().all(|x| x.is_empty()) {
                 break;
             }
-            if look == FIRST {
+            if first {
                 let suspects = &others.of_kind(kind, followed).suspects;
                 let deal = move |seed| {
                     dealt(s, &others.live, seed, |k, dice| {
@@ -469,11 +515,11 @@ pub fn judge<'a>(
                         (Some(model), hands)
                     })
                 };
-                let stream = Stream { deals: vec![], seed: mix(seed, 1 + kind as u64), deal, clock };
-                kinds.push((stream, vec![0; count], Results::new(count, all.len(), folded)));
+                let stream = Stream { deals: vec![], seed: mix(seed, 1 + kind as u64), deal, clock, most: MOST * deals };
+                kinds.push((stream, vec![0; count], Results::new(count, all.len(), folded, looks)));
             }
             let (stream, from, results) = &mut kinds[turn];
-            if look == SECOND {
+            if !first {
                 for (hand, moves) in played.iter().enumerate() {
                     moves.iter().for_each(|&a| results.look_again(results.slot(hand, a), folded));
                 }
@@ -491,17 +537,39 @@ pub fn judge<'a>(
                 let results = &mut results.chips;
                 Round { us, deal, ours: &mut ours, file: None, results, probs: &mut probs }.play(&mut ways);
             });
+            if !agree {
+                counted.iter_mut().zip(open).for_each(|(all, open)| *all &= open);
+                continue;
+            }
             for (hand, races) in races.iter_mut().enumerate() {
                 for r in races {
                     r.others.retain_mut(|(a, least)| {
                         let (mean, se) = if open[hand] { results.gain(hand, *a, r.home) } else { (f64::MIN, 0.0) };
-                        if look == FIRST {
+                        if first {
                             return mean + 1.5 * se > 0.0;
                         }
-                        *least = least.min(mean - se);
+                        *least = least.min(mean - margin * se);
                         *least > 0.0
                     });
                 }
+            }
+        }
+        if agree {
+            continue;
+        }
+        // The average over the kinds. A hand that isn't in any race has nothing to be told.
+        for (hand, races) in races.iter_mut().enumerate() {
+            for r in races {
+                r.others.retain_mut(|(a, least)| {
+                    let gains = kinds.iter().map(|(_, _, results)| results.gain(hand, *a, r.home));
+                    let (sum, squares) = gains.fold((0.0, 0.0), |(sum, squares), (mean, se)| (sum + mean, squares + se * se));
+                    let (mean, se) = (sum / kinds.len() as f64, squares.sqrt() / kinds.len() as f64);
+                    if first {
+                        return counted[hand] && mean + 1.5 * se > 0.0;
+                    }
+                    *least = mean - margin * se;
+                    counted[hand] && *least > 0.0
+                });
             }
         }
     }
@@ -512,7 +580,7 @@ pub fn judge<'a>(
     if hedge > 0.0 && open.contains(&true) {
         let copies: Vec<Drawer> = others.live.iter().map(|&p| followed.range_of_file(file, p, &others.free)).collect();
         let deal = |seed| dealt(s, &others.live, seed, |k, _: &mut Dice| (None, &copies[k]));
-        let mut stream = Stream { deals: vec![], seed: mix(seed, 0x57A0), deal, clock };
+        let mut stream = Stream { deals: vec![], seed: mix(seed, 0x57A0), deal, clock, most: MOST };
         let mut chips = vec![];
         each(&mut stream, &masks, &mut open, &mut vec![0; count], HEDGE_HANDS as usize, |deal, with| {
             ways.clear();

@@ -16,7 +16,7 @@ use outside::plcp::reader::Reader;
 use crate::account::paid;
 use crate::cards::{Starts, STARTS};
 use crate::dice::{mix, Dice};
-use crate::fixed::{judge, spot, turned, Asked, Candidate, Clock, Followed, Others};
+use crate::fixed::{judge_by, spot, turned, Asked, Candidate, Clock, Followed, Others, Weighing};
 use crate::gaps::{unstored, Untold, PLCP, QUIET};
 use crate::models::{library, Kind, Model};
 use crate::notes::{Notes, GATE};
@@ -102,6 +102,50 @@ impl Default for Options {
     }
 }
 
+/// Another way of weighing the kinds' words, for a trial. No agent's name asks for one: a council gets it from
+/// [`Council::on_trial`], as `examples/room.rs` does. What it measured: `docs/research/runs/council/room/README.md`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Trial {
+    /// [`Weighing::agree`], [`Weighing::margin`], [`Weighing::deals`].
+    pub agree: bool,
+    pub margin: f64,
+    pub deals: usize,
+    /// All kinds are one: a player may be any of the asked models of any kind, and each counts as much as it fits the notes.
+    pub pool: bool,
+}
+
+impl Trial {
+    /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=N`, `pool=on|off`. What is left is
+    /// for [`Named::parse`], which knows none of them. For the programs that measure, not for an agent's name.
+    pub fn split(words: &str) -> Result<(Trial, String), String> {
+        let (mut trial, mut rest) = (Trial::default(), vec![]);
+        for word in words.split('&') {
+            let wrong = || format!("{word}: not a trial");
+            let on = |value: &str| match value {
+                "on" => Ok(true),
+                "off" => Ok(false),
+                _ => Err(wrong()),
+            };
+            match word.split_once('=') {
+                Some(("agree", x)) => trial.agree = on(x)?,
+                Some(("pool", x)) => trial.pool = on(x)?,
+                Some(("margin", x)) => trial.margin = x.parse().ok().filter(|m| (0.0..=10.0).contains(m)).ok_or_else(wrong)?,
+                Some(("deals", x)) => trial.deals = x.parse().ok().filter(|n| (1..=100).contains(n)).ok_or_else(wrong)?,
+                _ => rest.push(word),
+            }
+        }
+        Ok((trial, rest.join("&")))
+    }
+}
+
+impl Default for Trial {
+    /// None: as every named council weighs them.
+    fn default() -> Trial {
+        let Weighing { agree, margin, deals, .. } = Weighing::usual(0.0);
+        Trial { agree, margin, deals, pool: false }
+    }
+}
+
 /// The council, shared by every seat and thread that plays it.
 pub struct Council {
     file: Arc<dyn File>,
@@ -111,6 +155,7 @@ pub struct Council {
     /// Which kind has its say first: the quickest.
     say: Vec<usize>,
     options: Options,
+    trial: Trial,
     /// Decisions at the table that ran out of time.
     struck: AtomicU64,
 }
@@ -132,7 +177,13 @@ impl Council {
         let quickest = [Kind::Learned, Kind::Invented, Kind::Amateurs, Kind::Doubles];
         let file: Arc<dyn File> = if options.quiet.is_none() && file.has_gaps() { Arc::new(Untold(file)) } else { file };
         let say = quickest.iter().filter_map(|kind| options.kinds.iter().position(|k| k == kind)).collect();
-        Council { file, library, order, say, options, struck: AtomicU64::new(0) }
+        Council { file, library, order, say, options, trial: Trial::default(), struck: AtomicU64::new(0) }
+    }
+
+    /// The same council with another way of weighing, for a fixed one.
+    pub fn on_trial(self, trial: Trial) -> Council {
+        assert!(self.is_fixed() || trial == Trial::default(), "a trial is of a fixed council");
+        Council { trial, ..self }
     }
 
     pub fn file(&self) -> &dyn File {
@@ -216,6 +267,25 @@ impl Council {
         (0..self.library.len()).map(of_kind).collect()
     }
 
+    /// The models of all kinds in one list ([`Trial::pool`]): those asked of each kind, each kind as likely as the others
+    /// before anything was seen, and each model as likely as the others of its kind.
+    fn pooled(&self, fixed: &Fixed, s: &State, known: &Known<'_>) -> [Vec<Candidate<'_>>; SEATS] {
+        let by_kind = self.asked_of_all(fixed, s, known);
+        std::array::from_fn(|seat| {
+            let best = |kind: usize| match known[seat] {
+                Some(notes) if self.options.notes => notes.models[kind].iter().copied().fold(f64::MIN, f64::max),
+                _ => 0.0,
+            };
+            let most = (0..by_kind.len()).map(best).fold(f64::MIN, f64::max);
+            let of_kind = |(kind, seats): (usize, &[Vec<Candidate<'_>>; SEATS])| {
+                let share = (best(kind) - most).exp() / self.library[kind].len() as f64;
+                // Their numbers are their own, so that nothing read for the gate is taken for theirs.
+                seats[seat].iter().map(|&(i, _, weight)| (1000 * (kind + 1) + i, &self.library[kind][i], weight * share)).collect::<Vec<_>>()
+            };
+            by_kind.iter().enumerate().flat_map(of_kind).collect()
+        })
+    }
+
     /// As a fixed strategy: our move at `s` for each hand of `asked` and each move the file may make
     /// with it. `s` is [`turned`], `followed` has followed it, and no hidden card is looked at.
     ///
@@ -289,7 +359,16 @@ impl Council {
             return asked.iter().map(|x| x.homes.clone()).collect();
         }
         let seed = mix(fixed.salt, spot(s));
-        let mut answers = judge(s, &others, &self.say, asked, followed, file, self.options.hedge, seed, clock);
+        let Trial { agree, margin, deals, pool } = self.trial;
+        let weighing = Weighing { agree, margin, hedge: self.options.hedge, deals };
+        let pooled;
+        let (others, say) = if pool {
+            pooled = Others::at(s, vec![self.pooled(fixed, s, known)]);
+            (&pooled, &[0][..])
+        } else {
+            (&others, &self.say[..])
+        };
+        let mut answers = judge_by(s, others, say, asked, followed, file, &weighing, seed, clock);
         for ((answer, x), _) in answers.iter_mut().zip(asked).zip(unstored).filter(|x| x.1) {
             *answer = x.homes.clone();
         }

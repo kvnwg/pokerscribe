@@ -849,6 +849,17 @@
       "use": "The trainer on many cores (docs/research/runs/many_cores/README.md): the speed test 1,317,801 (timed, never read for strength); the strength check on 4 threads at $0, today's way against the new one: the stranger's training 1,317,802 and its card tables 1,317,807, today's way 1,317,803 and 1,317,804, the new way 1,317,805 and 1,317,806, 64 threads that take turns at three lags 1,317,808 to 1,317,810, matches 1,317,811 to 1,317,815; the manager's own half of the lag check (lag.sh with a stranger and a today's-way file of its own) 1,317,815 to 1,317,820, so 1,317,815 is used twice, for different files; tests and trials, never read for strength, 1,317,831 to 1,317,840. Registered before any of them is used for strength.",
       "registered_in": "docs/research/runs/many_cores/README.md",
       "date": "2026-12-25"
+    },
+    {
+      "name": "council-room",
+      "milestone": "later",
+      "seeds": [
+        1317721,
+        1317780
+      ],
+      "use": "How much is left at the exam's weak tables and which step of the council leaves it (docs/research/runs/council/room/PLAN.md, $0). The two lab files' trainings 1,317,721 and 1,317,722; 200 others of a weak kind's maker 1,317,723; trials 1,317,724, never counted; counted cards 1,317,731 (formula), 1,317,732 (amateur), 1,317,733 (learned), 1,317,734 (very loose amateurs), 1,317,735 (the blind kind gut), 1,317,736 to 1,317,738 (the confirming run: formula, amateur, learned); 1,317,739 to 1,317,780 for follow-ups. Weak players from the exam's tuning range: 1,316,605 for tests and trials, 1,316,608 for the three kinds, 1,316,609 for the confirming run, 1,316,654 for the very loose, 1,316,655 for the blind kind. The measuring program refuses every other seed. Registered before any of them is used for a counted hand.",
+      "registered_in": "docs/research/runs/council/room/PLAN.md",
+      "date": "2026-12-24"
     }
   ]
 }
