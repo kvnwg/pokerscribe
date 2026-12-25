@@ -61,7 +61,7 @@ def paper(folder):
     truly = P.gave(f"{folder}/paper/gave.csv")
     for who, x in truly.items():
         print(f"{who}: truly gives " + ", ".join(f"{P.show(mean(g), P.error(g))} in {h} hands" for h in (3, 5, 10, 20) for g in [[sum(s[:h]) for s in x]]))
-    for version in WHO:
+    for version in [v for v in WHO if Path(folder, f"paper/chips_calls-{v}.txt").exists()]:
         cost, loss = price(folder, version), worse(lost(folder, version))
         P.PAYS, rows = cost, []
         for who, sessions in truly.items():
@@ -128,16 +128,16 @@ def less(by, a, b, k=0):
 
 
 def answer(ahead):
-    """The rule of PLAN.md. `ahead`: by (a, b), the choosing figure of a less b and the cells by place."""
+    """The rule of PLAN.md, points 2 to 4, without the trick. `ahead`: by (a, b), the choosing figure of a less b and the cells by place."""
     out = lambda x: x[0] / x[1] if x[1] else 0.0
     goes = {}
     for who in ("X1", "X2"):
         figure, cells = ahead[who, "V1b"]
-        goes[who] = out(figure) >= BAR and all(out(c) > -BAR for c in cells.values())
+        goes[who] = out(figure) >= BAR and all(out(c) > -BAR for c in cells.values()) and all(ahead[who, other][0][0] >= 0 for other in ("V1", "V0"))
     better = out(ahead["X2", "X1"][0]) >= 1
     if goes["X2"] and better:
-        return "X2 goes on"
-    return "X1 goes on" if goes["X1"] else "neither goes on, V1b stays the form"
+        return "X2 goes on, if its trick is safe" + ("; else X1, if its own is" if goes["X1"] else "")
+    return "X1 goes on, if its trick is safe" if goes["X1"] else "neither goes on, V1b stays the form"
 
 
 def read_chips(folder):
@@ -151,7 +151,7 @@ def read_chips(folder):
             print(f"{who + ', ' + how:24} | " + " | ".join(C.show(cells[p]) for p in PLACES) + f" | {C.show(choose(cells))} | {changed}")
     ahead = {}
     print(f"\n{'priced':24} | " + " | ".join(f"{p:>14}" for p in PLACES) + f" | {'half and half':>14} | in errors")
-    for a, b in (("X1", "V1b"), ("X2", "V1b"), ("X2", "X1"), ("V1b", "V1"), ("V1", "V0"), ("V1b", "V0"), ("X1", "V0"), ("X2", "V0")):
+    for a, b in (("X1", "V1b"), ("X2", "V1b"), ("X2", "X1"), ("V1b", "V1"), ("V1", "V0"), ("V1b", "V0"), ("X1", "V1"), ("X2", "V1"), ("X1", "V0"), ("X2", "V0")):
         cells = {p: less(all_[p], a, b) for p in PLACES}
         figure = choose(cells)
         ahead[a, b] = figure, cells

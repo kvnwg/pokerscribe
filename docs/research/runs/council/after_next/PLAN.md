@@ -1,6 +1,6 @@
 # The council's version after the next one: two candidates, tested once
 
-Begun on 25 December 2026, 12:15 UTC. **Everything on this page is fixed before the first counted hand** (the commit's time says so). One thing is still open and waits for the practice run: the hours. $0, offline, four cores. It adopts nothing.
+Begun on 25 December 2026, 12:15 UTC. **Everything on this page was fixed before the first counted hand** (the commit's time says so). $0, offline, four cores. It adopts nothing.
 
 **The question, in one sentence:** is the next council (V1b) worth more with single real people as a fifth kind of model, and more still if its models are fitted to each player during a session?
 
@@ -20,6 +20,8 @@ All have `salt=1&home=seat&credit=7.5`.
 
 **What had to be built for X2:** until now a single person couldn't be fitted. It can now: the correction works on the person's own chances, with the player's moods in them, and the sizes of the raises stay the person's (`engine/crates/council/src/models.rs`, with a test). X2 has no agent's name yet, because `pull=` is only for programs that measure. If it goes on, a name has to be allowed first.
 
+**Every older council plays as before.** The frozen one, the safer one, the plain average and two more came out the same in the program from before all this work and in the one used here: 192 of 192 rows (8 sessions of 300 hands at formula, amateur, learned and strong players, the older lab file, seed 1,316,601).
+
 ## The file
 
 A new lab file of the bigger tree, as our best bot's: `six-mwi`, limps merged, 60 card groups, 128 hands a deal, 30.76 million rounds, seed 1,318,461 (`../../trainer_hands/programs/hands_lab.rs`). The prices 0.06 and 0.15 come from another file of the same recipe.
@@ -31,6 +33,7 @@ As in `../room_safety/soft.sh`: somebody acts weak in the cheapest way (`small:1
 - **The price:** the loss a hand to the worse attacker plus two errors, divided by five, rounded up to the next 0.01.
 - **Sessions:** 16, as in the rented job for V1b. On practice cards one session of all three candidates takes 10.5 minutes, so 16 take under 3 hours.
 - **The best trick on paper** at that price, as there: 4,000 sessions of what acting weak costs, 60 of what the accounts hold after each of four cheap ways, 400 of somebody who calls everything. **A candidate whose highest upper 95% bound is +5 bb/100 or more is out,** whatever it wins.
+- **The trick is played after the tables, and only for a candidate that passes point 2 below** (my change of the order, 25 December, 14:22 UTC). The bar is fixed here, so the order can't bend it, and it saves about an hour a council if a candidate falls at the tables. V1b's own trick is read by the rented job on the real file.
 
 ## Step 2: fresh weak tables at those prices
 
@@ -48,8 +51,9 @@ As in `../room_safety/soft.sh`: somebody acts weak in the cheapest way (`small:1
 
 1. **The figure that chooses** is half the folk, half the plain mean of the four other places. Priced: every changed move is played out 60 times against the very players.
 2. **A candidate goes on only if** this figure is ahead of V1b's by 2.5 errors, and it is behind V1b by 2.5 errors at none of the five places.
-3. **X2 goes on only if** it is also ahead of X1 by one error or more. Else X1 does, if it may.
-4. **If neither goes on, that is the answer.** No third form is tried on these cards.
+3. **One condition more, added by me on 25 December, 14:22 UTC, before the first counted hand:** the figure must also not be below V1's or V0's. V1b may add bluffs, so its price may come out higher than V1's 0.15. A candidate that only beats a V1b weakened by its price would be no step forward.
+4. **X2 goes on only if** it is also ahead of X1 by one error or more. Else X1 does, if it may. The same if X2 falls at the trick.
+5. **If neither goes on, that is the answer.** No third form is tried on these cards.
 
 Everything is read once, when all of it has played: `python3 read.py chips OUT`. The program says the rule's answer by itself.
 
@@ -70,7 +74,17 @@ Seconds a decision by street: the middle one, 95%, the slowest. One thread, noth
 
 ## The hours
 
-Not known yet. The practice run says them.
+Measured on the practice cards with the same programs on four cores (seed 1,318,480, 13:39 to 14:21 UTC). They gave times and showed that the programs work. None of their figures is counted.
+
+| | Practice | The counted run | Hours |
+| --- | --- | --- | --- |
+| Acting weak, and the plain files | 8 sessions in 40 to 60 s | 40 sessions a council, 12,000 deals | 0.3 |
+| Strikes | 10.5 minutes a session for all three | 16 sessions | 2.8 |
+| The folk | 4 sessions in 133 s | 200 sessions | 1.9 |
+| The four other places | 4 sessions of each in 234 s | 120 sessions of each | 2.0 |
+| The trick, for a candidate that needs it | | 4,000 sessions of its cost once, then 60 and 400 | 1, and 1 a candidate |
+| Speed | | | 0.2 |
+| **Together** | | | **7 without a trick, 9 to 10 with** |
 
 ## Seeds
 

@@ -23,10 +23,11 @@ def reader(monkeypatch):
         sys.modules.pop(name, None)
 
 
-def leads(reader, x1, x2, more, worst=(0.0, 1.0)):
-    """`x1` and `x2`: how many errors ahead of V1b, `more`: X2 ahead of X1. `worst`: a cell of X1's at one place."""
+def leads(reader, x1, x2, more, worst=(0.0, 1.0), v1=1.0):
+    """`x1` and `x2`: how many errors ahead of V1b, `more`: X2 ahead of X1. `worst`: a cell of X1's at one place. `v1`: both ahead of V1."""
     flat = {p: (0.0, 1.0) for p in reader.PLACES}
-    return {("X1", "V1b"): ((x1, 1.0), flat | {"gut": worst}), ("X2", "V1b"): ((x2, 1.0), flat), ("X2", "X1"): ((more, 1.0), flat)}
+    return {("X1", "V1b"): ((x1, 1.0), flat | {"gut": worst}), ("X2", "V1b"): ((x2, 1.0), flat), ("X2", "X1"): ((more, 1.0), flat)} | {
+        (x, v): ((v1 if v == "V1" else 1.0, 1.0), flat) for x in ("X1", "X2") for v in ("V1", "V0")}
 
 
 def test_the_figure_is_half_the_folk_and_half_the_other_four(reader):
@@ -48,6 +49,11 @@ def test_the_figure_is_half_the_folk_and_half_the_other_four(reader):
 ])
 def test_the_rule(reader, x1, x2, more, worst, says):
     assert reader.answer(leads(reader, x1, x2, more, worst)).startswith(says)
+
+
+def test_who_is_below_v1_stays_out(reader):
+    assert reader.answer(leads(reader, 3.0, 3.0, 1.5, v1=-0.1)).startswith("neither")
+    assert reader.answer(leads(reader, 3.0, 3.0, 1.5)) == "X2 goes on, if its trick is safe; else X1, if its own is"
 
 
 def test_every_arm_is_known_by_its_words(reader, monkeypatch):

@@ -1,7 +1,8 @@
 #!/bin/bash
 # The runs of PLAN.md. $0, four cores. What is there already isn't done again, so the same command goes on after a stop.
 #   bash run.sh LAB PROGRAMS OUT STEP...     LAB holds k60/ and mwi-1.bps (the new lab file); PROGRAMS the examples room, warm, strike, gifts and lab
-# Steps, in this order: strikes (what five open councils lose, for the prices), paper (the best trick at those prices), tables (the fresh weak tables), speed
+# Steps, in this order: strikes (what five open councils lose, for the prices), tables (the fresh weak tables), speed, and paper (the best trick at those prices) with
+# TRICK="X1 X2", only the candidates that need it
 # PRACTICE=1: the practice seed and players, a small size, another folder. Never counted.
 set -uo pipefail
 L=${1:?}; X=${2:?}; O=${3:?}; shift 3; T=${THREADS:-4}; D=$(cd "$(dirname "$0")" && pwd)
@@ -40,7 +41,7 @@ for step in "$@"; do case $step in
   paper)
     priced
     [ -s paper/gave.csv ] || { "$X/gifts" --file "$F" --who limps:1,small:1,small:3,gives:6 --tables 1316627 --seed $COSTS --sessions $LARGE --hands 20 --price 100 --shown 400 --threads "$T" --out gave.part > gave.log 2>&1 && mv gave.part paper/gave.csv && log "what acting weak costs"; }
-    for v in $VERSIONS; do W=$(words $v)
+    for v in ${TRICK:-$VERSIONS}; do W=$(words $v)
       warm "paper/odds_calls-$v" "$W" calls $CALLS $CALLED 3,5,10 --out "paper/notes_calls-$v.txt" --chips "paper/chips_calls-$v.txt"
       for w in limps:1 small:1 small:3 gives:6; do warm "paper/odds_$v-${w//:/}" "$W" $w $HOLDS $ACTED 3,5,10,20 --out "paper/notes_$v.txt"; done
       rm -f paper/notes_*.txt
