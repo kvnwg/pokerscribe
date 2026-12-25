@@ -1,8 +1,8 @@
 # Two files, the second lab: does it hold with better files and another training's luck?
 
-SECOND LAB: **the first part is finished, and from here there is one reading, of `gr10` and `td20` only** (changed at 21:04 UTC, before any figure of the switch: the owner asks for speed). Prices before the bookings: `td20` 0.049 big blinds a hand, `gr10` 0.063. `gr20` (0.102) is dear, `gr40` and `td40` are out
+SECOND LAB: **machine 1's part of the one reading is played, 22:57 UTC: `rows-M1.tar.gz` in this folder, 72 row files, unread.** The first part is finished: `td20` costs 0.049 big blinds a hand before the bookings, `gr10` 0.063. `gr20` (0.102) is dear, `gr40` and `td40` are out
 
-**21:45 UTC, 25 December 2026. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees). The next tree's study is on main (#406), so this branch now adds only the second lab.
+**22:57 UTC, 25 December 2026. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees). The next tree's study is on main (#406), so this branch now adds only the second lab.
 
 ## Figures so far
 
@@ -41,7 +41,7 @@ bb/100, practised file minus this machine's `mwi` on the same cards. ± is the l
 
 | Machine | Now | Then |
 | --- | --- | --- |
-| 1 | **Its part of the one reading, since 21:45 UTC.** Its second `td20` (seed S+4 = 1,318,705) is trained | The night's look |
+| 1 | Its part of the one reading is played, 21:45 to 22:57 UTC, no failure. The night's look since 22:57 | |
 | 2 | Has `td20`. `td10` is stopped | The same |
 | 3 | The night's look (`docs/research/runs/next_tree/longer/PLAN.md`) | |
 | 4 | Has `gr10` | The one reading, then the night's look |
