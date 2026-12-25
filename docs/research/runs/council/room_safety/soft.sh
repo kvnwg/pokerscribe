@@ -3,6 +3,7 @@
 #   FILE=mwi.bps TABLES=k60 OUT=folder BIN=target/release bash soft.sh strikes      the softer councils: the same strikes as step 1
 #   ... bash soft.sh paper                                                          what acting weak costs and what the accounts hold after it, at every price
 #   ... WHO=today WORDS='salt=1&...' bash soft.sh caller                               somebody pays by calling everything: what that costs among five of them, what they then win
+#   ... bash soft.sh second                                                         the second round's strikes, only when the weak tables are read
 #   ... BLOCKS="0 40" bash soft.sh weak                                             what every version wins at the weak tables, on the same cards
 #   ... bash soft.sh seven                                                          the same for today's council at 0.07, fixed later
 # OUT is step 1's folder: its notes, sessions and plain strikes are used again.
@@ -16,8 +17,10 @@ run() { # its file, command
 }
 versions() { python3 "$D/read.py" versions "$OUT"; }      # its key, a tab, its words: the prices come from the strikes
 case "${1:?}" in
-strikes)
-  for who in "margin &margin=2" "nobluff &bluffs=off" "nobluffold &bluffs=off&folds=off"; do for slot in 0 1 2 3 4 5 6 7; do n=${who%% *}
+strikes|second)
+  list=("margin &margin=2" "nobluff &bluffs=off" "nobluffold &bluffs=off&folds=off")
+  [ $1 = second ] && list=("nocall &bluffs=off&calls=off" "both &bluffs=off&calls=off&weak=0.75" "thin &bluffs=off&weak=0.75" "nobluff &bluffs=off")
+  for who in "${list[@]}"; do n=${who%% *}; for slot in $([ $1$n = secondnobluff ] && seq 8 15 || seq 0 7); do
     ls strikes/${n}_trap6_${slot}_*.csv > /dev/null 2>&1 && continue
     "$X/strike" --file "$F" --council "salt=1&home=seat&pays=0.06&credit=7.5&agree=off${who#* }" --notes notes_small1.txt --slots slots_small1.txt --settings fcpa6,trap6 --seed 1317942 \
       --deals 300 --first $slot --count 1 --threads $T --to strikes/$n >> strikes.log 2>&1; log "slot $slot $n"

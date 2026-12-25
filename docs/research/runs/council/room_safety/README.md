@@ -110,7 +110,7 @@ more sessions play and the plain figure decides. Beside it the best trick on pap
 
 **One more version, fixed on 25 December 2026, 07:11 UTC, before any figure of the weak tables was read: today's council at a price of 0.07.** The 100 sessions on the outside bot's file ask for that price ((0.301 + 2 × 0.020) / 5, rounded up). My 0.09 comes from only 16 sessions. It plays on the same cards as the others, by itself afterwards (`soft.sh seven`), and is read together with them.
 
-**A second round, fixed on 25 December 2026, 07:25 UTC, before any figure of the weak tables was read.** The manager's look at 600 tables of single real people (`../folk/`, branch `claude/gifted-hypatia-gvgjrh`) says that a high price eats most of the gain: the average wins +20.3 ± 2.7 bb/100 more than today's at 0.06, but only +7.4 ± 2.3 more at 0.24. So a council that is safe by what it leaves out may be worth
+**A second round, fixed on 25 December 2026, 07:22 UTC, before any figure of the weak tables was read.** The manager's look at 600 tables of single real people (`../folk/`, branch `claude/gifted-hypatia-gvgjrh`) says that a high price eats most of the gain: the average wins +20.3 ± 2.7 bb/100 more than today's at 0.06, but only +7.4 ± 2.3 more at 0.24. So a council that is safe by what it leaves out may be worth
 more. Leaving out more is cheap to try, after the weak tables and the best trick above are read:
 
 | Version | Words | What it tries |

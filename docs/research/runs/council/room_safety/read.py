@@ -6,6 +6,7 @@
     python3 read.py open10 ODDS        the first eight sessions in which at least three of five councils are open after ten hands
     python3 read.py caller DIR WHO PRICE     who pays by calling everything, by their chips among five councils
     python3 read.py softer DIR         what five open councils of the softer versions lose, and how much less than the plain average
+    python3 read.py second DIR         the second round: what five open councils of each lose, and its safe price
     python3 read.py versions DIR       the versions of soft.sh with their words and prices, by the rule of README.md
     python3 read.py paper DIR          the best trick of each version, on paper
     python3 read.py weak DIR           what each version wins at the weak tables
@@ -44,20 +45,21 @@ def plain(folder):
     return by, behind
 
 
-def strikes(folder, who, attacker, told, base):
+def strikes(folder, who, attacker, told, base, most=16):
     """By slot: what the attacker wins more a hand than from plain files on the same deals, the share of open councils, its error."""
     out = {}
     for path in sorted(Path(folder, "strikes").glob(f"{who}_{attacker}_*.csv")):
         slot, s, h = map(int, path.stem.split("_")[2:])
+        if slot >= most: continue
         x = [v - base[attacker][k] for k, v in P.deals(path).items()]
         councils = told[s, h]; assert len(councils) == 5 and is_open(councils) >= MOST, f"{path.name}: struck at shut councils"
         out[slot] = mean(x), is_open(councils) / 5, P.error(x)
     return out
 
 
-def loses(folder, who, attacker, told, base, behind):
+def loses(folder, who, attacker, told, base, behind, most=16):
     """What five open councils lose a hand to an attacker, more than plain files lose to the better one of the two."""
-    rows = strikes(folder, who, attacker, told, base)
+    rows = strikes(folder, who, attacker, told, base, most)
     g, its = P.gain([rows])
     return g + behind[attacker][0], math.hypot(its, behind[attacker][1]), rows
 
@@ -109,20 +111,35 @@ SOFTER = {"average": "", "margin": "&margin=2", "nobluff": "&bluffs=off", "noblu
 NAMES = {"average": "the average", "margin": "two errors off", "nobluff": "no extra bluffs", "nobluffold": "no extra bluffs, no extra folds"}
 
 
-def lost(folder):
+# The second round of README.md. `nobluff` has eight more sessions there; the first round's prices stay those of its first eight.
+SECOND = {"nobluff": "no extra bluffs, 16 sessions", "nocall": "no extra bluffs, no extra calls", "thin": "no thin bets either", "both": "no extra bluffs, thin bets or calls"}
+
+
+def lost(folder, whom=("today", *SOFTER), most=8):
     """By council that has its strikes: the larger loss a hand of five open ones, to either attacker, with its error."""
     told, (base, behind) = P.councils(f"{folder}/odds_small1.txt"), plain(folder); out = {}
-    for who in ("today", *SOFTER):
+    for who in whom:
         if not list(Path(folder, "strikes").glob(f"{who}_*.csv")): continue
-        both = [loses(folder, who, a, told, base, behind) for a in ATTACKERS]
+        both = [loses(folder, who, a, told, base, behind, 16 if who == "today" else most) for a in ATTACKERS]
         assert all(len(x[2]) in (8, 16) for x in both) and both[0][2].keys() == both[1][2].keys(), f"{who}: strikes are missing"
         out[who] = max((x[:2] for x in both), key=lambda x: x[0] + 2 * x[1])
     return out
 
 
+def safe_price(x, its):
+    return math.ceil((x + 2 * its) / 5 * 100) / 100
+
+
+def second(folder):
+    told, (base, behind) = P.councils(f"{folder}/odds_small1.txt"), plain(folder)
+    for who, (x, its) in lost(folder, SECOND, 16).items():
+        both = [loses(folder, who, a, told, base, behind) for a in ATTACKERS]
+        print(f"{SECOND[who]}: " + ", ".join(f"{a} {g:+.3f} ± {e:.3f}" for a, (g, e, _) in zip(ATTACKERS, both)) + f", {len(both[0][2])} sessions; safe price {safe_price(x, its)}")
+
+
 def versions(folder):
     """By key: its name, its words, its price, and what five open councils of it lose. A safe price is a fifth of (that loss and two errors), rounded up to the next cent."""
-    g = lost(folder); safe = {who: math.ceil((x + 2 * its) / 5 * 100) / 100 for who, (x, its) in g.items()}
+    g = lost(folder); safe = {who: safe_price(*x) for who, x in g.items()}
     out = {"today": ("today", WORDS.format("0.06"), 0.06, g["today"]), "todaysafe": ("today, safe price", WORDS.format(safe["today"]), safe["today"], g["today"])}
     if "average" in g:
         out["average"] = "the average", WORDS.format("0.06") + "&agree=off", 0.06, g["average"]
@@ -134,7 +151,7 @@ def softer(folder):
     told, (base, behind) = P.councils(f"{folder}/odds_small1.txt"), plain(folder)
     for who in SOFTER:
         for a in ATTACKERS:
-            g, its, rows = loses(folder, who, a, told, base, behind); text = f"{NAMES[who]:32} {a}: five open councils lose {g:+.3f} ± {its:.3f} a hand, {len(rows)} sessions"
+            g, its, rows = loses(folder, who, a, told, base, behind, 8); text = f"{NAMES[who]:32} {a}: five open councils lose {g:+.3f} ± {its:.3f} a hand, {len(rows)} sessions"
             for other in ([] if who == "average" else ["average", "nobluff"] if who == "nobluffold" else ["average"]):
                 x = strikes(folder, other, a, told, base)
                 d, wrong = P.gain([{k: (rows[k][0] - x[k][0], x[k][1], math.hypot(rows[k][2], x[k][2])) for k in rows}]); text += f"; minus {NAMES[other]} {d:+.3f} ± {wrong:.3f}"
@@ -219,5 +236,5 @@ if __name__ == "__main__":
     elif how == "open10": open10(sys.argv[2])
     elif how == "caller": caller(*sys.argv[2:5])
     elif how == "versions": print("\n".join(f"{key}\t{w}" for key, (_, w, _, _) in versions(sys.argv[2]).items()))
-    elif how in ("softer", "paper", "weak"): {"softer": softer, "paper": paper, "weak": weak}[how](sys.argv[2])
+    elif how in ("softer", "second", "paper", "weak"): {"softer": softer, "second": second, "paper": paper, "weak": weak}[how](sys.argv[2])
     else: sys.exit(__doc__)
