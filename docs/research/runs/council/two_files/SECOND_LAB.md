@@ -1,8 +1,8 @@
 # Two files, the second lab: does it hold with better files and another training's luck?
 
-SECOND LAB: strikes: `td20` costs **0.049** big blinds a hand before the bookings and `gr20` **0.102**, both set by off6 and both a little under the first lab. **From `gr40` fcpa6 alone wins 33.3 ± 1.6 more, over the manager's line of 30:** p = 0.4 is out by every figure. `gr10` still looks best among the G and R files; off6 wins 17.6 ± 1.4 more from it, so it costs at least 0.063
+SECOND LAB: **the first part is finished, and from here there is one reading, of `gr10` and `td20` only** (changed at 21:04 UTC, before any figure of the switch: the owner asks for speed). Prices before the bookings: `td20` 0.049 big blinds a hand, `gr10` 0.063. `gr20` (0.102) is dear, `gr40` and `td40` are out
 
-**20:47 UTC, 25 December 2026. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees). The next tree's study is on main (#406), so this branch now adds only the second lab.
+**21:45 UTC, 25 December 2026. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees). The next tree's study is on main (#406), so this branch now adds only the second lab.
 
 ## Figures so far
 
@@ -12,9 +12,11 @@ bb/100, practised file minus this machine's `mwi` on the same cards. ± is the l
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `gr20` (machine 1) | 24.13 million, 11.9 GB and 4.7 GB squeezed | **learned +27.5 ± 0.5, folk +26.5 ± 0.8** | -8.3 ± 0.3 | 5% | **+15.6 ± 1.5** | **+29.9 ± 1.6** | **+12.1 ± 1.4** | **0.102** |
 | `td20` (machine 2) | 26.75 million | **formula +12.1 ± 0.3, amateur +12.6 ± 0.4** | -1.5 ± 0.2 | 27% | **+6.8 ± 1.4** | **+13.2 ± 1.4** | **+8.2 ± 1.3** | **0.049** |
-| `gr40` (machine 3) | **14.91 million**, 7.1 GB squeezed | **learned +61.5 ± 0.7, folk +25.1 ± 1.0** | **-43.3 ± 0.3** | 1% | **+33.3 ± 1.6** | playing | playing | at least 0.112 |
-| `gr10` (machine 4) | 29.12 million | **learned +13.8 ± 0.4, folk +19.5 ± 0.7** | **-1.4 ± 0.2** | 29% | **+9.6 ± 1.4** | **+17.6 ± 1.4** | playing | at least 0.063 |
-| `td40` (machine 5) | no line pushed yet | | | | | | | |
+| `gr40` (machine 3) | **14.91 million**, 7.1 GB squeezed | **learned +61.5 ± 0.7, folk +25.1 ± 1.0** | **-43.3 ± 0.3** | 1% | **+33.3 ± 1.6** | not kept | not played | at least 0.112 |
+| `gr10` (machine 4) | 29.12 million | **learned +13.8 ± 0.4, folk +19.5 ± 0.7** | **-1.4 ± 0.2** | 29% | **+9.6 ± 1.4** | **+17.6 ± 1.4** | **+8.4 ± 1.2** | **0.063** |
+| `td40` (machine 5) | 17.39 million | **formula +25.2 ± 0.4, amateur +16.5 ± 0.5** | not played, no strangers there | ? | **+26.8 ± 1.6** | **+34.1 ± 1.6** | **+32.8 ± 1.5** | **0.115** |
+| `td20`, second training (machine 1) | 23.14 million, 0.5 GB squeezed | plays in the one reading | | | | | | |
+| `gr10`, second training (machine 5) | trains | | | | | | | |
 | *First lab, `gr20`* | *12 minutes, 20 card groups* | *learned +33.0 ± 0.5, folk +27.0 ± 0.6* | *-9.7 ± 0.1* | *4%* | *+25.4 ± 1.6* | *+36.5 ± 1.6* | *+28.6 ± 1.4* | *0.122* |
 | *First lab, `td20`* | *the same* | *formula +10.8 ± 0.3, amateur +11.1 ± 0.4* | *-1.8 ± 0.0* | *22%* | *+10.6 ± 1.4* | *+13.4 ± 1.4* | *+11.9 ± 1.2* | *0.050* |
 | *First lab, `gr10`* | *the same* | *learned +15.6 ± 0.4, folk +19.2 ± 0.5* | *-1.8 ± 0.1* | *22%* | *+12.2 ± 1.4* | *+20.4 ± 1.5* | *+11.9 ± 1.3* | *0.072* |
@@ -25,7 +27,9 @@ bb/100, practised file minus this machine's `mwi` on the same cards. ± is the l
 - **fcpa6 wins 33.3 ± 1.6 more from `gr40`** (39.7 from `mwi`), and off6 was the worst attacker of every file so far, so its price will be higher still.
 - **The attackers find the same as in the first lab, or a little less.** `td20`: 13.2 against 13.4 for off6, 6.8 against 10.6 for fcpa6, 8.2 against 11.9 for trap6. `gr20`: 29.9 against 36.5 for off6, 15.6 against 25.4 for fcpa6, 12.1 against 28.6 for trap6. In both files off6 is the worst.
 - **`td20` is finished. The worst attacker is off6, +13.2 ± 1.4** (58.2 from `mwi`); trap6 wins 8.2 ± 1.3 more (43.8 from `mwi`). So `td20` costs little alone, but it isn't cheap to attack. Its price: (13.2 and two errors of 1.4) / 3.25 a hundred hands = 0.049 big blinds a hand.
-- **`gr10` keeps most of the gain and drops most of the cost:** with half of `gr20`'s weak players it keeps three quarters of the gain at the folk (19.5 of 26.5) and half at `learned` (13.8 of 27.5), and loses 1.4 instead of 8.3 alone: 3.7 ± 0.3 to the outside bot's table, 0.4 and 0.1 (± 0.4) at `third` and `lean`. It may play in as many hands as `td20`. off6 wins 17.6 ± 1.4 more from it (58.2 from `mwi`), fcpa6 9.6 ± 1.4 (43.0). So it lies between `td20` and `gr20`, as in the first lab (0.072). One training.
+- **`gr10` keeps most of the gain and drops most of the cost:** with half of `gr20`'s weak players it keeps three quarters of the gain at the folk (19.5 of 26.5) and half at `learned` (13.8 of 27.5), and loses 1.4 instead of 8.3 alone: 3.7 ± 0.3 to the outside bot's table, 0.4 and 0.1 (± 0.4) at `third` and `lean`. It may play in as many hands as `td20`. off6 wins 17.6 ± 1.4 more from it (58.2 from `mwi`), fcpa6 9.6 ± 1.4 (43.0), trap6 8.4 ± 1.2 (40.6). So its price, 0.063, lies between `td20` and `gr20`, as in the first lab (0.072). One training.
+- **`td40` is out, like `gr40`:** two of three attackers win more than 30 bb/100 more from it, off6 34.1 ± 1.6 and trap6 32.8 ± 1.5. Its price is 2.3 times that of `td20`. For that it wins twice as much at `formula` and only 3.9 more at the amateurs. It got 17.39 million rounds. Among strong strangers nobody has played it.
+- **Gain for a cent of price** (mean of the two honest tables, divided by the price in cents): `gr10` 2.6, `gr20` 2.6, `td20` 2.5, `td40` 1.8. So the levels 0.1 and 0.2 are equally good value. What sets `gr20` back is what it loses among strong strangers, 8.3 against 1.4 to 1.5.
 - **`gr40` costs five times as much as `gr20` among strong strangers** (-50.9, -39.1 and -39.9 at the three tables) and wins nothing more at the folk, the honest table made of real people. Its gain at `learned` doubles. It could play in 1 of 100 of a strong stranger's hands. It also has only 0.62 of `gr20`'s rounds, so a part of the loss may be too little training. One training.
 - **With p = 0.4 the squeezed memory slows the training:** about 8,000 rounds a second at first, 2,600 to 5,500 from minute 7 to 16, then 6,000 to 8,700. It got 0.62 of `gr20`'s rounds, partly because a round with more weak players takes longer anyway. With p = 0.2 nothing was lost.
 - The first lab's rows are from `BOLDER.md` (`claude/weak-seats-1`): other cards, other strangers, so they stand beside mine only roughly.
@@ -33,8 +37,17 @@ bb/100, practised file minus this machine's `mwi` on the same cards. ± is the l
 
 ## What machines have to know
 
-**Machine 4:** stop `second_lab.sh`, `git pull --no-edit origin claude/next-tree-1`, and give the same command again (`M=4 ...`). It trains `gr10`: formula players and amateurs, p = 0.1, 26.5 million rounds expected. No new build. `files/a20*` may be deleted.
-The manager's reason (19:36 UTC by his clock): only a file like `gr` or `td` will be trained at full size, never one with all four kinds, because then only `gut` would be an honest table.
+**Who does what now** (the manager, 21:04 UTC):
+
+| Machine | Now | Then |
+| --- | --- | --- |
+| 1 | **Its part of the one reading, since 21:45 UTC.** Its second `td20` (seed S+4 = 1,318,705) is trained | The night's look |
+| 2 | Has `td20`. `td10` is stopped | The same |
+| 3 | The night's look (`docs/research/runs/next_tree/longer/PLAN.md`) | |
+| 4 | Has `gr10` | The one reading, then the night's look |
+| 5 | A second `gr10` on its own base (seed S+1 = 1,318,738, the manager 20:53 UTC: it has never played it, because it has no strangers) | The one reading |
+
+So each of the two files stands on two trainings. Machine 5's command, if it hasn't started: `M=5 AS=gr10 ONLY_TRAIN=1 MWI=... K60=... nohup bash docs/research/runs/council/two_files/second_lab.sh > ~/gr10.txt 2>&1 &`, after a `git pull` of this branch (the old script refuses a second file there). Without `ONLY_TRAIN=1` it also plays tables and attackers.
 
 **A start before 19:05 is void** on every machine: it has no repair or the wrong card groups. Stop it, pull, start again.
 
@@ -145,25 +158,23 @@ M=2 nohup bash docs/research/runs/council/two_files/second_lab.sh > ~/two-files.
 | Equal clock time, so fewer rounds with p = 0.4 | Not known | The rounds beside every file |
 | `gut` isn't opened in the first part | No file is seen there yet | On purpose: it judges the second part |
 
-## The second part, planned before its first hand
+## The second part: one reading, on the switch's page
 
-**The rule isn't mine.** It stands in `PLAN.md` on `claude/better-reading-1` ("The second reading"), written by the session that builds the switch. It is for one file at a time now: **a candidate is a form (T, today's rule, or V, the next council's) with one file.**
+**The rule and the commands stand on `claude/better-reading-1`** ("TWO FILES, ONE READING: commands"), by the session that built the switch. The manager changed it at 21:04 UTC, before any figure of the switch: one reading on all machines together instead of two, `gr10` and `td20` only. The plan that stood here is void. **`gut` hasn't been opened by anybody here.**
 
-| Machine | File | Plays | At its three honest tables |
-| --- | --- | --- | --- |
-| 1 | `gr20` | T and V | learned, folk, gut |
-| 2 | `td20` | T and V | formula, amateur, gut |
-| 3 | `gr40` | T and V | learned, folk, gut |
-| 4 | `gr10` | T and V | learned, folk, gut |
-| 5 | `td40` | T and V | formula, amateur, gut |
+**Where the files lie, for whoever writes the commands** (`LAB` is `~/next-tree-lab`, on machine 1 `/home/user/lab`; machine 5 has its own `MWI` and `K60`):
 
-- **The arms at each table** (the manager, 20:01 UTC, before any figure of the second part): the plain `mwi`, V0 at 0.06 (today's bot), V2= (V2's words without the second file, at its own price of equal safety), T and V.
-- **Equal safety with today's bot is the bar now:** a candidate's upper bound of what a planner wins may not lie above that of V0 at 0.06. Before that the bar was "under +5". The prices come from that session's page when READY stands.
-- **It starts when `TWO FILES: READY` stands on that page** and the candidates of its first reading stand. The script is that session's `two_files.sh` with `READING=2`, not one of mine.
-- **`gut` stays shut until then.** No machine plays or opens it in the first part any more.
-- **Fresh cards:** the cards of my S+2 are used up by the first part. The second part takes the seeds that the other session registered for it: 1,318,671 to 1,318,685, the exam's seating 1,318,686 to 1,318,688, players 1,316,628 and folk 1,317,856. All machines play the same cards, so two files can be held against each other there, but **five machines aren't five independent looks**: the same cards and people come back.
-- **The base of each machine is its own `mwi`**, with the same 60 card groups as its practised file. The switch asks for that.
-- Machine 5 has no strangers. Line d of the rule (strong strangers) for `td40` therefore comes from another machine, or stays open and is said so.
+| What `two_files.sh` asks for | Here |
+| --- | --- |
+| `BASE` | `$LAB/files/mwi-2.bps`, `BASE_NAME=mwi` |
+| `TABLES` | `$LAB/tables/k60` |
+| `PRACTISED` | `$LAB/two/files/%-time.bps` |
+| `ATTACKS` | `$LAB/two/out/fcpa6-NAME.csv`, `off6-`, `trap6-`, base `mwi`. **The names have no `-time`**, which that script looks for, so they need links |
+| `STRANGERS` | `$LAB/files/third-1.bps` and `lean-1.bps` with `$LAB/tables/k60s`, and the outside bot's table `plcp:$LAB/b/B-small.plcp?tables=$LAB/b/buckets-200`. **That one refuses the reading words** which `at_strong` adds to every name |
+| `alone.txt` (line d), bb/100 | `gr10 -1.400 0.201` and `td20 -1.483 0.202`: 1,000,000 deals at each of my three strangers. The two second trainings have no figure of their own, and no attackers' rows either |
+| Machine 5 | No strangers |
+
+**What I tried of that script at 20:57 UTC** on machine 1 with practice cards: `build`, `books`, `payers` and `notes` run on these files. `strikes` had begun when I stopped it for the new order.
 
 ## What an attacker wins in a hand that is charged
 
@@ -173,5 +184,5 @@ M=2 nohup bash docs/research/runs/council/two_files/second_lab.sh > ~/two-files.
 
 ## Seeds
 
-1,318,701 to 1,318,740 (`docs/research/seeds.json`, `two-files-lab`). Machine M has S = 1,318,701 + 8 (M - 1): training S, deals among strong files S+1, cards at the weak tables S+2, attackers S+3. A second file trains with S+4 and plays on the same cards as the first (S+5 to S+7 stay unused). Machine 5 has S = 1,318,737 and no second p. 1,318,733 to 1,318,736: practice, never counted.
+1,318,701 to 1,318,740 (`docs/research/seeds.json`, `two-files-lab`). Machine M has S = 1,318,701 + 8 (M - 1): training S, deals among strong files S+1, cards at the weak tables S+2, attackers S+3. A second file trains with S+4 (machine 5: S+1 = 1,318,738, which it has never played, the manager 20:53 UTC) and plays on the same cards as the first (S+5 to S+7 stay unused). Machine 5 has S = 1,318,737 and no second p. 1,318,733 to 1,318,736: practice, never counted.
 The weak players: the exam's kinds from tuning seed 1,316,659 and the folk's open people from 1,317,844, tables 20,000 and up of both (the next tree played lower ones), No judging seed, no sealed people, no held-out table.

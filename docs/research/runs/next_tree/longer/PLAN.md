@@ -1,6 +1,6 @@
 # The next tree with four times the training: is it ahead at full size after all? The plan ($0)
 
-THE NIGHT'S LOOK: being tried in miniature since 20:43 UTC. First find: 30 card groups fail one of our 20 checks of card tables, so it is 36 for both trees now
+**THE NIGHT'S LOOK: READY** (20:56 UTC). It ran through from the start to the end in miniature on practice cards. **Machine 3 can start now** (its commands are under "Commands"). No figure of it exists yet
 
 Written on 25 December 2026, 20:00 UTC, before any file of it was trained. The manager's order of 19:58 UTC. A lab test: $0, it adopts nothing, launches nothing and changes no rule.
 
@@ -75,6 +75,13 @@ With four times the deals the cards' error is about 0.11 a pair, under the 0.2 o
 - **If a machine is stopped in a training,** that training starts again from zero. What was played stays.
 - **Machine 5 sits this out:** it has no strangers. To get them it would need two downloads of 28 GB and two trainings first, over an hour more. Four pairs are enough for the rule.
 
+## The trial, 20:40 to 20:56 UTC
+
+Two minutes a training instead of 160, on practice cards (1,318,833 and up). Every step ran: card tables, both trainings with their files on the way, all tables, both attackers, the reader.
+
+- **Found and mended:** 30 card groups fail a check, so it is 36. The disk needs 25 GB, not 21 (three files of 3.1 GB and three of 4.4). My own machine nearly ran full in the trial, because the trial asked for too little room; now it asks for the same.
+- **What a trial of two minutes can't show:** memory after 160 minutes. The first look took 9.2 GB (`mwi`, 60 groups) and 10.5 GB (`wide`, 42 groups) in 40 minutes, and grew by about half a GB with each doubling at the end. With 36 groups I expect about 8 and 11 GB after 160 minutes. The training gets 12 GB, and beyond them pages are squeezed, which cost no speed at p = 0.2 in the second lab. If it still gets short, the training stops early and writes its file.
+
 ## Trade-offs (safeguard 1)
 
 | Choice | What it may cost | What catches it |
@@ -85,15 +92,17 @@ With four times the deals the cards' error is about 0.11 a pair, under the 0.2 o
 
 ## Commands
 
-**After the second lab, second part, in the same folder.** From a checkout of `claude/next-tree-1`, as root, M = 1, 2, 3 or 4:
+**On every machine from 1 to 4 that has nothing left to play in the second lab.** From a checkout of `claude/next-tree-1`, as root, here for machine 3:
 
 ```
 git pull --no-edit origin claude/next-tree-1
-M=2 nohup bash docs/research/runs/next_tree/longer/longer.sh > ~/night.txt 2>&1 &
+M=3 nohup bash docs/research/runs/next_tree/longer/longer.sh > ~/night.txt 2>&1 &
+sleep 20; tail -3 ~/night.txt      # says "build", or what is missing
 ```
 
 - `LAB=...` if the lab's folder isn't `~/next-tree-lab`.
 - **It checks first** that nothing else of the lab runs, that all files are there, 13 GB of memory and 25 GB of disk. If something is missing it stops within seconds and says what.
+- A waiting command that has `second_lab.sh` or another of the lab's scripts in its own text counts as "still runs": stop it first.
 - **If the disk is short:** it deletes no old file by itself. In the lab's folder these may go once the second lab is over: `files/mwi-*`, `files/wide-*`, `files/between-*` and `two/files/*`. **`files/lean-1.bps`, `files/third-1.bps`, `tables/k60s` and `b/` must stay.**
 - It builds only the trainer (a small patch, `files_at.patch`, in its own copy) and uses the second lab's other programs.
 - Nothing else may run beside it. The same command goes on after a stop.

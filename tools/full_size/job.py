@@ -72,10 +72,11 @@ def whole_attack(a: dict) -> bool:
     return type(a["deals"]) is int and a["deals"] > 0 and a["deals"] % a["shard_deals"] == 0 and type(a["seed"]) is int
 
 
-def check_config(cfg: dict) -> None:
-    G.check_common(cfg, FORMAT, cfg.get("kind"), "plain", "the file that this one is compared with", PYTHON_FILES)
+def check_training(cfg: dict, form: str, python: Sequence[str], matches: Sequence[str] = G.ALL_MATCHES) -> None:
+    """All but what the files are measured by."""
+    G.check_common(cfg, form, cfg.get("kind"), "plain", "the file that this one is compared with", python, matches)
     need(isinstance(cfg["kind"], str) and cfg["kind"] not in ("hands-file", "strategy"), "the kind names the files, apart from the ones they meet")
-    t, stop, a = cfg["training"], cfg.get("stop"), cfg.get("attack")
+    t = cfg["training"]
     at = t.get("at")
     need("goes_on_from" not in t["trainer"], "the training starts from nothing")
     need(isinstance(t.get("change"), str) and all(isinstance(x, dict) for x in asked(cfg).values()), "training.change: menu, or a word of the training's settings and its value there")
@@ -86,11 +87,16 @@ def check_config(cfg: dict) -> None:
     need(t["slowest_start"] >= t["slowest"], "the first stretch has no saves in it, so its floor is no lower")
     need(cfg.get("match_threads") in (1, 2), "the threads of a match")
     need(t["max_iterations"] >= at[-1] and t["end_by"] > 0, "the most rounds, and the machine's minute by which all training is over")
+    need(cfg.get("play") in cfg["files"], "play: the file whose play before the flop the attacker takes")
+    need(t.get("places") is None or type(t["places"]) is int and t["places"] > 0, "training.places: how many numbers the tree has")
+
+
+def check_config(cfg: dict) -> None:
+    check_training(cfg, FORMAT, PYTHON_FILES)
+    stop, a = cfg.get("stop"), cfg.get("attack")
     need(isinstance(stop, dict) and set(stop) <= EARLY and all(x > 0 for x in stop.values()), "stop: how much each early look allows")
     need(isinstance(a, dict) and a["settings"] == "fcpa6" and whole_attack(a) and set(a["stop"]) <= EARLY
-         and all(x > 0 for x in a["stop"].values()) and cfg.get("play") in cfg["files"],
-         "attack: its deals, how much more it may win at each early look, and the file whose play before the flop it takes")
-    need(t.get("places") is None or type(t["places"]) is int and t["places"] > 0, "training.places: how many numbers the tree has")
+         and all(x > 0 for x in a["stop"].values()), "attack: its deals, and how much more it may win at each early look")
     if "last" in a:
         need(isinstance(a["last"], dict) and set(a["last"]) == set(ATTACK) and a["last"]["settings"] in ("wide-t", "off6") and whole_attack(a["last"]),
              "attack.last: an attacker with other bets, and its deals")
@@ -150,7 +156,7 @@ class Job(G.Job):
         task.cores = n
         if self.kinds[name] == "lbr6":
             task.cmd.insert(1, "lbr6")
-            if self.where[name][2]["settings"] == "off6":       # as fcpa6 has it: else the engine takes the attacked file's own play before the flop
+            if self.where[name][2]["settings"] in ("off6", "trap6"):        # as fcpa6 has it: else the engine takes the attacked file's own play before the flop
                 task.cmd += ["--play", R.lbr6_agent(self.cfg, self.cfg["play"])]
         return task
 
@@ -210,6 +216,17 @@ class Job(G.Job):
         self.summarize()
         return rec
 
+    def over(self, label: str, x: dict) -> Optional[dict]:
+        """What ends the run after an early file: a seat in which it is clearly over its limit."""
+        allowed = self.cfg["stop"].get(label)
+        seat = too_much(x["plain"], allowed) if allowed else None
+        if seat:
+            return {"seat": seat, "allowed": allowed, **x["plain"][seat]}
+        allowed = self.cfg["attack"]["stop"].get(label)
+        if allowed and clearly_over(x["attack"]["more"], allowed):
+            return {"seat": "attack", "allowed": allowed, **{k: x["attack"]["more"][k] for k in ("bb100", "se")}}
+        return None
+
     def steps(self) -> dict:
         self.log(f"{shutil.disk_usage(self.dir).free / 1e9:,.0f} GB are free on the disk")
         self.clock_lock = threading.Lock()
@@ -229,13 +246,9 @@ class Job(G.Job):
             end = {"end": "stopped early", "at": label, "file": files[-1]["file"]}
             if speed < t["slowest"]:
                 return {**end, "speed": speed, "slowest": t["slowest"]}
-            allowed = self.cfg["stop"].get(label)
-            seat = too_much(x["plain"], allowed) if allowed else None
-            if seat:
-                return {**end, "seat": seat, "allowed": allowed, **x["plain"][seat]}
-            allowed = self.cfg["attack"]["stop"].get(label)
-            if allowed and clearly_over(x["attack"]["more"], allowed):
-                return {**end, "seat": "attack", "allowed": allowed, **{k: x["attack"]["more"][k] for k in ("bb100", "se")}}
+            over = self.over(label, x)
+            if over:
+                return {**end, **over}
             room = self.beat()
             if room < t["least_seconds"] and len(read_json(self.dir, POINTS)["at"]) == n:
                 return {**end, "minutes_left": room / 60}

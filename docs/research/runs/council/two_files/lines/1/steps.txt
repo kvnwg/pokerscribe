@@ -15,3 +15,6 @@
 2026-12-25T20:33:22Z trap6-mwi.csv done
 2026-12-25T20:40:12Z trap6-gr20.csv done
 2026-12-25T20:40:12Z machine 1: gr20 finished
+2026-12-25T21:04:11Z train td20 (TD, p = 0.2)
+2026-12-25T21:44:52Z td20 trained: {"file":"/home/user/lab/two/files/td20-time","gb":11.44,"rounds":23143378,"seconds":2400.0,"visited":163329724,"without_average":97581973}
+2026-12-25T21:44:52Z machine 1: td20 trained, nothing else asked
