@@ -1,6 +1,6 @@
 # Why does the next council give chips away to amateurs, and a cure ($0)
 
-25 December 2026, from 11:41 UTC. **An exploratory look: the cure was made after seeing where the chips go, so fresh cards have to decide.** The council's rented job (`council_1/`) does that on the real file. Nothing is adopted here.
+25 December 2026, 11:41 to 12:46 UTC. **An exploratory look: the cure was made after seeing where the chips go, so fresh cards have to decide.** The council's rented job (`council_1/`) does that on the real file. Nothing is adopted here.
 
 ## The answer
 
@@ -30,9 +30,18 @@ What the changed moves are worth at the amateurs, bb/100 over the plain file (ho
 | Stays in before the flop where the file folds | about 0 | **-1.2 ± 0.3** (4.5) |
 
 - **V1 gives up bluffs that pay.** Today's council makes an extra bluff only if all four kinds see a gain, and those bluffs win. V1 makes none at all, because the average's own extra bluffs can be milked by somebody who waits for them (`../room_safety/README.md`).
-- **Before the flop the average is worse than agreement.** It plays more hands than it should.
+- **Before the flop the average's extra hands look bad by their own price.** So a second form was tried on the same cards.
 
-So a second form is being tried on the same cards: all kinds must agree before the flop, the average decides after it, and extra bluffs need all of them (`agree=before&bluffs=agree`). It is still playing (12:31 UTC).
+## The second form fails, and why my guess was wrong
+
+All kinds must agree before the flop, the average decides after it, and extra bluffs need all of them (`agree=before&bluffs=agree`, price 0.15). Read at 12:46 UTC, minus the others on the same 320 sessions:
+
+| Priced | Amateur | Formula | Learned | The mean of the three |
+| --- | --- | --- | --- | --- |
+| Minus today's council | -4.1 ± 2.1 | +11.4 ± 3.3 | +5.2 ± 2.3 | +4.2 ± 1.5 |
+| **Minus V1b** | **-8.1 ± 2.0** | -4.6 ± 2.7 | **-7.9 ± 1.8** | **-6.9 ± 1.3** |
+
+**It is clearly worse, at the amateurs too.** I had read the price of a move alone. A call before the flop that loses 0.3 by itself brings the council into pots where its later moves win more than that, and the table above books those gains under the later moves. So a table of moves shows where chips are won, but not what happens if one kind of move is taken away. That has to be played.
 
 ## What it means for the fourth exam
 
@@ -43,4 +52,4 @@ The exam refuses a version that is behind by 2 or more at one weak kind, its err
 ## How it was made
 
 `council`'s program `room`, as in `../room/README.md`, with all four kinds of model in the council, as the exam seats it: `room --file 'K-3600.bps?tables=k200&map=1' --table KIND --tables 1316681 --seed CARDS --hands 300 --price 60`, arms `salt=1&home=seat&credit=7.5` with `pays=0.06` (today's), `pays=0.15&agree=off&bluffs=off` (V1), `pays=0.15&agree=off` and `pays=0.15&agree=off&bluffs=agree` (V1b).
-The file is the lab file with 200 card groups in today's tree (the audit's X25, seed 2). Cards 1,318,431 (amateur), 1,318,432 (formula) and 1,318,433 (learned), players 1,316,681 of the exam's tuning range. The word `bluffs=agree` came first in a scratch copy of the program; it is in the repository with the rented job's kit.
+The file is the lab file with 200 card groups in today's tree (the audit's X25, seed 2). Cards 1,318,431 (amateur), 1,318,432 (formula) and 1,318,433 (learned), players 1,316,681 of the exam's tuning range. The word `bluffs=agree` came first in a scratch copy of the program; it is in the repository with the rented job's kit. There an agreed bluff is weighed by the kind that sees the least, as here.
