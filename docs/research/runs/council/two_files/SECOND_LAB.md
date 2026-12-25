@@ -1,10 +1,10 @@
 # Two files, the second lab: does it hold with better files and another training's luck?
 
-SECOND LAB: READY for machines 2, 3, 4 and 5, since 19:04 UTC: start now, with this branch as it is now. Every start before 19:04 is void
+SECOND LAB: READY for machines 2, 3, 4 and 5, since 19:05 UTC: start now, with this branch as it is now. Every start before 19:05 is void
 
-**19:04 UTC, 25 December 2026. My machine trains `gr20` since 18:49. No figure yet. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees).
+**19:05 UTC, 25 December 2026. My machine trains `gr20` since 18:49. No figure yet. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees).
 
-**If an older `second_lab.sh` runs on your machine, stop it** (machine 2 pulled at 18:22: it has no repair and will be killed). Then pull, and give the same command again. It builds once more (4 minutes) and trains from zero.
+**If an older `second_lab.sh` runs on your machine, stop it** (machine 2 pulled at 18:22 and has no repair, machines 3 and 4 pulled at 18:47 and 18:48 and have the void version with 36 card groups). Then pull, and give the same command again. It builds once more (4 minutes) and trains from zero.
 
 ## Memory: what went wrong at 18:36, and the repair
 

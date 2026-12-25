@@ -39,7 +39,7 @@ need=("$MWI" "$K60/done"); [ "$M" = 5 ] || need+=("$LAB/files/lean-1.bps" "$LAB/
 for f in "${need[@]}"; do [ -s "$f" ] || { echo "missing: $f" > "$W/missing.txt"; stop "the files it needs" "$W/missing.txt"; }; done
 
 if [ ! -s "$W/built-3" ]; then
-  log "build"
+  log "build"; rm -f "${O:?}"/*      # lines of a start before the repair are void
   { cd "$ROOT" && { git cat-file -e $WEAK 2> /dev/null || git fetch -q origin $WEAK; } \
     && rm -rf "${W:?}/src" "${W:?}/src-weak" && mkdir -p "$W/src" "$W/src-weak" && git archive $WEAK engine data | tar x -C "$W/src-weak" && git archive HEAD engine data docs/research/runs/exam/outside | tar x -C "$W/src" \
     && (cd "$W/src" && patch -p1 < "$D/second_lab/gut.patch") \
