@@ -13,7 +13,7 @@ D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../.." && pwd); M=${M:?}; 
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$ROOT/engine/target}; BIN="$CARGO_TARGET_DIR/release"; F="$W/files"; O="$W/out"; K="$W/tables"; mkdir -p "$F" "$O" "$K"
 S=$((1318351 + 12 * (M - 1))); [ "$M" != 0 ] || S=1318422
 R="read=never-all-in+near-all-in"
-if [ -n "${TINY:-}" ]; then LONG=40 SHORT=20 DEALS=4000 ODD=2000 SESSIONS=20 FCPA=200 WIDE=20; else LONG=2400 SHORT=900 DEALS=1000000 ODD=500000 SESSIONS=2000 FCPA=50000 WIDE=3000; fi
+if [ -n "${TINY:-}" ]; then LONG=40 SHORT=20 DEALS=4000 ODD=2000 SESSIONS=20 FCPA=200 WIDE=20 MORE=20; else LONG=2400 SHORT=900 DEALS=1000000 ODD=500000 SESSIONS=2000 FCPA=50000 WIDE=3000 MORE=8000; fi
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 save() { # what for
   [ -n "${NOPUSH:-}" ] && return
@@ -70,9 +70,17 @@ play() { # the arms' group, the arms: all tables in one go, because opening the 
   # Players the sizes weren't chosen on: open people, from the 1,001st table on, and a fresh tuning seed of the exam's three kinds.
   echo "$O/folk-$1.jsonl --at folk --players 1317844 --first 1000 --sessions $SESSIONS --seed $((S + 6)) --threads $T" >> "$j"
   for w in formula amateur learned; do echo "$O/$w-$1.jsonl --at $w --players 1316659 --sessions $SESSIONS --seed $((S + 6)) --threads $T" >> "$j"; done
-  "$BIN/examples/arms" --arms "$2" --jobs "$j" 2> "$W/arms-$1.err" | while read -r w; do log "${w##*/}"; done
+  all "$1" "$2"
+}
+all() { # the group, the arms: every line of jobs-GROUP
+  "$BIN/examples/arms" --arms "$2" --jobs "$W/jobs-$1" 2> "$W/arms-$1.err" | while read -r w; do log "${w##*/}"; done
   [ "${PIPESTATUS[0]}" = 0 ] || log "arms $1 FAILED: $(tail -c 300 "$W/arms-$1.err")"
   save "played, $1"
+}
+more() { # the weak tables once more, other tables of the same players, for the floor at every kind (PLAN.md, rule 4)
+  local w; echo "$O/folk-more.jsonl --at folk --players 1317844 --first 3000 --sessions $MORE --seed $((S + 6)) --threads $T" > "$W/jobs-more"
+  for w in formula amateur learned; do echo "$O/$w-more.jsonl --at $w --players 1316659 --first 2000 --sessions $MORE --seed $((S + 6)) --threads $T" >> "$W/jobs-more"; done
+  all more "mwi=$(arm mwi);wide=$(arm wide);two=$(arm two)"
 }
 attack() { # arm, its name
   step "fcpa6-$1.csv" attacked "$2" fcpa6 $FCPA $((S + 7)); step "wide-t-$1.csv" attacked "$2" wide-t $WIDE $((S + 8))
@@ -83,4 +91,5 @@ train between k42 $((S + 4)) 30000000 $LONG 2
 play second "$SECOND"
 arm() { echo "$FIRST;$SECOND" | tr ';' '\n' | sed -n "s/^$1=//p"; }
 for a in mwi wide two two-long; do attack $a "$(arm $a)"; done; save attackers
+[ -s "$O/learned-more.jsonl" ] || more
 python3 -I "$D/read.py" one "$O" > "$W/one-pair.txt" 2>&1; log "machine $M finished"; save "the end"

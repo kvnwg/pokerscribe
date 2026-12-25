@@ -6,6 +6,7 @@ import csv, json, math, os, sys
 
 STRONG = ["b", "third", "lean"]
 PEOPLE = ["formula", "amateur", "learned"]
+WEAK = ["folk"] + PEOPLE
 ARMS = ["wide", "two", "two-long", "wide-half", "mwi-half", "nearest", "between"]
 FORMS = ["wide", "two"]
 LUCK = 0.2      # of one pair's trainings: PLAN.md
@@ -18,6 +19,10 @@ def rows(out, table):
         if os.path.exists(path):
             for line in open(path):
                 r = json.loads(line); assert r["illegal"] == 0, (path, r["arm"], "an illegal move"); got[r["arm"]] = r
+    path = f"{out}/{table}-more.jsonl"      # more tables of the same players, for the arms the rule judges
+    if os.path.exists(path):
+        for line in open(path):
+            r = json.loads(line); assert r["illegal"] == 0 and r["seed"] == got[r["arm"]]["seed"], path; got[r["arm"]]["rows"] += r["rows"]
     return got
 
 
@@ -28,8 +33,8 @@ def mean(v):
 def gaps(out, table, arm, base="mwi"):
     got = rows(out, table)
     if arm not in got or base not in got: return None
-    a, b = got[arm], got[base]; assert (a["seed"], len(a["rows"])) == (b["seed"], len(b["rows"])), (table, arm)
-    return [x - y for x, y in zip(a["rows"], b["rows"])]
+    a, b = got[arm], got[base]; assert a["seed"] == b["seed"] and (table in WEAK or len(a["rows"]) == len(b["rows"])), (table, arm)
+    return [x - y for x, y in zip(a["rows"], b["rows"])]     # an arm without the extra weak tables: on those it played
 
 
 def together(out, tables, arm, base="mwi"):
@@ -92,10 +97,11 @@ def read(outs):
         f = d[a]; z = lambda k, t: None if f[k] is None else f[k][0] > t * f[k][1]
         less = lambda k, t: None if f[k] is None else not f[k][0] < -t * f[k][1]
         more = lambda k: None if f[k] is None else not f[k][0] > 2 * f[k][1]
-        singles = [less(f"  {t}", 3) for t in ["folk"] + PEOPLE if f[f"  {t}"]]
+        single = [f[f"  {t}"] for t in WEAK]
         rules = {"1. ahead by 2.5 errors among strangers": z("among strangers", 2.5), "2. ahead by 2 errors at third": z("  third, both seatings", 2),
                  "3. at lean its gap less 2 errors is above -0.75": f["  lean, both seatings"][0] - 2 * f["  lean, both seatings"][1] > -0.75,
-                 "4. not behind at the weak tables": less("weak tables", 2) and all(singles), "5. fcpa6 and wide-T don't win more by 2 errors": more("fcpa6 wins more") and more("wide-T wins more")}
+                 "4a. weak tables: not behind by 2 errors on average, nor by 3 at any": None if None in single else less("weak tables", 2) and all(not x[0] < -3 * x[1] for x in single),
+                 "4b. the exam's floor: at every weak kind its gap less 2 errors is above -2": None if None in single else all(x[0] - 2 * x[1] > -2 for x in single), "5. fcpa6 and wide-T don't win more by 2 errors": more("fcpa6 wins more") and more("wide-T wins more")}
         print(f"\n{a}:"); [print(f"  {k}: {'not played' if v is None else 'yes' if v else 'NO'}") for k, v in rules.items()]
         if all(rules.values()): passed.append(a)
     if len(pairs) < 2: print("\nANSWER: none yet, the rule needs two pairs"); return
