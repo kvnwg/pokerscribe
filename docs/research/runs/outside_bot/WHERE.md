@@ -115,7 +115,7 @@ Kinds can be joined: `river+turn` (either), `foreign.pre` (both), `!river` (all 
 **Tables.** One seat among five of B, and one seat among five of ours. Both on the same deals for all versions, every deal six times with the seat moved round, the same random numbers a seat.
 All in is scored by its chances, as in all our matches. **2,000,000 deals (12 million hands) a version and table.** A third table, five of "B in our sizes", for ours, B and that one.
 
-**Our side in the lab.** The bigger tree (`six-mwi`) with 60 card groups, 128 hands a deal, 40 minutes on 4 cores, as in `../trainer_hands/pairs/`. 200 groups need 20 to 25 GB for this tree and this machine has 15, so that isn't possible here.
+**Our side in the lab.** The bigger tree (`six-mwi`) with 60 card groups, 128 hands a deal, 40 minutes on 4 cores, as in `../trainer_hands/pairs/`. (It got 29,358,819 rounds.) 200 groups need 20 to 25 GB for this tree and this machine has 15, so that isn't possible here.
 
 ## How it is read
 
@@ -137,7 +137,7 @@ among five of B, minus how much B itself wins there (those five are weakened a l
 **Its own bet sizes.** B minus "B in our sizes", among five of B and among five of ours: what B's extra sizes are worth to B. It's an upper bound for what they would be worth to us, since B was trained to use them.
 
 **From the lab to `big-tree`.** The lab file is weaker everywhere than a full-size one: in the pairs it was 2 to 3.4 behind B, `big-tree` is 1.3 behind. Fewer card groups hurt after the flop only, so **the lab should show too little before the flop
-and too much after it.** So the lab's shares are a first look. The same programs with `big-tree` itself give the real answer, on a rented machine as a step of another job (the commands are below once they have run here).
+and too much after it.** So the lab's shares are a first look. The same programs with `big-tree` itself give the real answer, on a rented machine as a step of another job (the commands are below).
 
 **Added at 09:15 UTC, after the programs ran in miniature on practice cards with an old lab file, before the training of the lab file that counts:**
 
@@ -175,6 +175,37 @@ All of these held on the practice cards: B alone wins 0.000000 among five of B i
 - **Nearly as it is.** The council asks its file for four things: the chances of one hand, the chances of all hands, the drawing of a move, and which hands have no stored answer. A borrowing file already says the first two, for our seat and for anybody's.
 - **Missing, about 30 lines and a test:** passing on the other two (the outside bot's way of drawing and its gaps, at borrowed decisions only), and a council's name that takes `borrow:`.
 - **To be measured again before anybody trusts it:** the 5% rule, the notes' "plays like our file" and the prices were set on one plain file each. At the border between the files the guess of our own hands is only as good as the mixture is a real strategy.
+
+## The same with `big-tree` itself, on the rented machine (written, not launched)
+
+**The step is ready: `where/step.json`.** It takes the place of step `where` in the job of `claude/two-bots-folk-1` (`docs/research/runs/exam/after/steps.json`). That job's own code took it at $0 today: the config is accepted and every name in the commands is filled in.
+**It still needs a dry run of that job with this step,** as that plan asks, and this branch on main, because three of its programs come from here.
+
+| Part | What | Hands | Seeds |
+| --- | --- | --- | --- |
+| `run.sh` | All splits, one seat among five of B, of `big-tree`, and of B in our sizes. 61 pairs of version and table | 8,000,000 deals each, six hands a deal | 1,318,170 |
+| `sizes.sh` | Which foreign sizes. 18 pairs | the same deals | 1,318,170 |
+| `after.sh`, strong | Ours, B, the four picked versions and `foreign`, against B, R4 and the two strangers, both seatings (8 tables) | 2,000,000 deals each | 1,318,172 |
+| `after.sh`, weak | The same, and B at single parts. The exam's three kinds, the folk's open people | 40,000 tables a kind, 4,000 of the folk's, 300 hands each | cards 1,318,176 and 1,318,177, players 1,316,700 and 1,317,851 |
+| `after.sh`, fcpa6 | The same seven as at the strong tables | 400,000 deals each | 1,318,178 |
+
+- **Time: about 27 minutes if one of its 64 cores is as fast as one here and the bigger files cost nothing, 55 if they halve the speed.** All parts together are 28 core hours by the lab's measured times. So about $0.70 to $1.40 at $1.53 an hour. The step says 40 minutes expected, 75 at most.
+- **If that is too much:** `DEALS` 1,000,000 instead of 2,000,000 in the first two parts (both must have the same) saves about a third. The errors of the shares grow from about 0.05 to 0.07.
+- **Memory:** 16.5 GB for `big-tree`, 28.3 for B's file, 12 for R4 and the second stranger. All of it is mapped and shared, about 57 GB of the machine's 134. Nothing of it has to be made first. With B's small form it would be 33 GB, but that takes a step of its own
+  (`outside-small make`) and brings nothing on this machine.
+- **It goes on where it stopped:** every file that is whole is skipped, within a part too.
+- **How it is read:** `read.py` prints the same three pages as here. The picked versions are picked again, by the same rule, on `big-tree`'s own figures.
+- **Not in it: `big-tree` with the council, our best bot.** The council takes too long for so many versions (about 8 core seconds a table). So plain files are compared with plain files. Only if a borrowing file beats plain `big-tree` at both kinds of tables is it worth
+  building the council on it, and then it has to beat `big-tree` with the council.
+
+**What would settle what:**
+
+| If | Then |
+| --- | --- |
+| The misreading cost is most of `big-tree`'s 1.3 too | The next tree gets more sizes to answer, first at the place that `sizes.sh` names |
+| It isn't | The streets' shares say where, and more sizes aren't the next thing to buy |
+| A borrowing version is ahead of `big-tree` among strong files, not behind at the weak tables, and not out by the attacker | The council on a borrowing file is worth building |
+| None is | The idea is closed |
 
 ## Seeds
 
