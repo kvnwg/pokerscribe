@@ -492,6 +492,25 @@ impl Regrets {
         }
     }
 
+    /// Writes a regret (in the game's units) to one slot, within what [`Regrets::add`] keeps to.
+    pub fn set(&self, slot: usize, regret: f64) {
+        match self {
+            Regrets::F64 { cells, floor } => {
+                let r = regret.max(floor.unwrap_or(f64::NEG_INFINITY));
+                cells.slice(slot, 1)[0].store(r.to_bits(), Ordering::Relaxed);
+            }
+            Regrets::I32 {
+                cells,
+                scale,
+                floor,
+            } => {
+                // The cast stops at the ends of the range.
+                let r = ((regret * scale).round() as i32).max(*floor);
+                cells.slice(slot, 1)[0].store(r, Ordering::Relaxed);
+            }
+        }
+    }
+
     /// Adds `delta` (in the game's units) to one slot, keeping the floor.
     #[inline]
     pub fn add(&self, slot: usize, delta: f64) {
@@ -1032,6 +1051,10 @@ impl Sums {
     #[inline]
     pub fn get(&self, slot: usize) -> f64 {
         f64::from_bits(self.0.slice(slot, 1)[0].load(Ordering::Relaxed))
+    }
+
+    pub fn set(&self, slot: usize, sum: f64) {
+        self.0.slice(slot, 1)[0].store(sum.to_bits(), Ordering::Relaxed);
     }
 
     /// As [`Regrets::scale_all`]: zeros are left unwritten.

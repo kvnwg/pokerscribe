@@ -827,6 +827,17 @@
       "date": "2026-12-24"
     },
     {
+      "name": "train-on",
+      "milestone": "later",
+      "seeds": [
+        1317601,
+        1317700
+      ],
+      "use": "Can a training go on from a strategy file alone? Trainings, holds and matches of the pilot 1,317,601 to 1,317,639, of the reading on fresh trainings 1,317,640 to 1,317,700 (docs/research/runs/trainer_hands/train_on/README.md, $0). Weak kinds, if played, on the exam's tuning range. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/trainer_hands/train_on/README.md",
+      "date": "2026-12-24"
+    },
+    {
       "name": "council-big-tree",
       "milestone": "later",
       "seeds": [1317781, 1317800],
