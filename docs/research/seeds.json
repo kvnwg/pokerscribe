@@ -951,8 +951,8 @@
       "name": "hands-file-3",
       "milestone": "later",
       "seeds": [1318276, 1318295],
-      "use": "The bigger tree's full-size training with a trembling hand (docs/research/runs/trainer_hands/tremble_full/README.md): the paid training 1,318,276 and its matches 1,318,277 to 1,318,284; the dry run, the speed tests and trials, never read for strength, 1,318,285 to 1,318,295. Registered before any of them is used.",
-      "registered_in": "docs/research/runs/trainer_hands/tremble_full/README.md",
+      "use": "The bigger tree's full-size training with one thing changed. First planned with a trembling hand (docs/research/runs/trainer_hands/tremble_full/README.md), never launched: its dry run, the speed tests and trials, never read for strength, used 1,318,285 to 1,318,291. Now with weak players at the practice table (docs/research/runs/trainer_hands/weak_seats_full/README.md): the paid training 1,318,276, its matches 1,318,277 to 1,318,280, the invented weak players 1,318,281, the attacker's deals 1,318,282; the dry run 1,318,283 and 1,318,284; 1,318,292 to 1,318,295 held. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/trainer_hands/weak_seats_full/README.md",
       "date": "2026-12-25"
     },
     {

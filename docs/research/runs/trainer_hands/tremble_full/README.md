@@ -1,7 +1,7 @@
 # big-tree once more, with a trembling hand: the kit
 
 **RESULT (25 December, 12:18 UTC): not launched, $0 spent.** The free check failed its own rule (`../tremble/README.md`, "The reading"), so this training isn't bought. A file with a small trembling hand (plain, 0.005) wins 2.4 more from weak players and nothing among strong ones, and **both attackers win more from it**, by about 3. Three lines of the rule fail, each narrowly.
-**The kit is parked, ready and tested.** `hand.json` stays empty, and without it no step of `LAUNCH.md` gets as far as a machine. What follows is the page as it stood before that answer.
+**The kit is parked.** Its job lives on in the kit for weak seats (`../weak_seats_full/`, `tools/full_size/`). Its own launch steps and programs, tested and never used, are in the history: commit `bd17f8de`, `tools/trembling/` and this folder. What follows is the page as it stood before that answer.
 
 **Like you're five.** Our best bot, `big-tree`, learned by playing against copies of itself. They never do anything silly, so it never learned what to do when somebody does. In this training the others at the table make a random move now and then: once in 200 decisions. Everything else is the same as in `big-tree`'s own training. Then we let both bots play and see which one is better.
 
@@ -10,7 +10,7 @@
 | Part | Where it stands |
 | --- | --- |
 | The trainer can do it at full size | **Ready** (part 1) |
-| The job, its config, its stops and its tests | **Ready** (part 2, `tools/trembling/`) |
+| The job, its config, its stops and its tests | **Ready** (part 2, `tools/trembling/` in commit `bd17f8de`) |
 | The dry run from start to end | **Passed** at 11:52 UTC, with the review's fixes: two machines, one Spot stop, three files whose checksums are right (`dry_run/README.md`) |
 | The launch steps | **Ready**: `LAUNCH.md`. Step 0 fills in the form and the chance, nothing else is open |
 | The independent review | **Done**: launch after its fixes, and they are in (`REVIEW.md`) |
@@ -38,7 +38,7 @@ The lab in `grows/` says the same on one thread at three players: 1.25 million r
 
 ## 2. The run: `hands-file-3`
 
-**The config is `big-tree`'s, line for line**, but for the trembling hand and the seed (1,318,276). A test compares the two (`tools/trembling/tests/`), and `tremble-full.json` is the committed plan.
+**The config is `big-tree`'s, line for line**, but for the trembling hand and the seed (1,318,276). A test compared the two, and `tremble-full.json` was the committed plan.
 
 **The same rounds, not the same time.** The files come after 408.75, 817.75 and 1,438.5 million rounds, exactly where `big-tree` wrote its first, second and last one. Three reasons:
 
@@ -147,9 +147,7 @@ A job of its own, with its own yes and cap, in a folder of its own like `../../e
 
 | | |
 | --- | --- |
-| `tools/trembling/job.py`, `make_config.py`, `tests/` | The job (`tools/going_on`'s, starting from nothing), the config, and its tests on a stand-in program. GitHub doesn't run them (`pytest.ini` leaves the launch kits out), so `LAUNCH.md`, step 1, does |
-| `hand.json`, `tremble-full.json` | The form and the chance (empty until step 0), and the plan |
-| `prepare.py`, `cloud-hands-file-3.env.example`, `LAUNCH.md` | The launch steps |
+| Commit `bd17f8de` | The job, the config, the launch steps and their tests: `tools/trembling/`, and here `prepare.py`, `hand.json`, `tremble-full.json`, `LAUNCH.md`, `dry_run/rehearse.py` |
 | `dry_run/` | The dry run and its report |
 | `programs/` | The speed test's plans (`blueprint speeds`) and lines, and the patch that counts the passes (for the lab only) |
 | `REVIEW.md` | The review's findings and what came of them |

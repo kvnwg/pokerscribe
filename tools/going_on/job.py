@@ -53,7 +53,7 @@ def python_sources(root: str = ROOT) -> Dict[str, str]:
 
 
 def check_common(cfg: dict, form: str, kind: str, other: str, about: str, python: Sequence[str]) -> None:
-    """What this job's config has in common with a trembling hand's (tools/trembling): R4 and one more file, three files to train, the
+    """What this job's config has in common with that of a training from nothing (tools/full_size): R4 and one more file, three files to train, the
     machine's time, and four matches a file."""
     need(cfg.get("format") == form and cfg.get("kind") == kind, f"format {form}")
     need(re.match(r"^[0-9a-f]{40}$", str(cfg.get("build"))) is not None and isinstance(cfg.get("sources"), dict),

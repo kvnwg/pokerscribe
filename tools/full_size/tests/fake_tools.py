@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Stand-in for the ``blueprint`` that tools/trembling/job.py runs: tools/big_tree's (its docstring has the switches), whose first line names
-the trembling hand as the engine's does. FAKE_FORGETS: it doesn't know the word. FAKE_SLOW ``N``: the N-th file is never reached: the trainer
-trains until it is told to save and stop, a tenth of the way there."""
+"""Stand-in for the ``trainer`` that tools/full_size/job.py runs: tools/big_tree's ``blueprint`` (its docstring has the switches), whose first line
+names what is new as the engine's does, and tools/s1b_bp2's ``lbr6`` as a word of the same program. FAKE_FORGETS: it doesn't know the word.
+FAKE_SLOW ``N``: the N-th file is never reached: the trainer trains until it is told to save and stop, a tenth of the way there. FAKE_ATTACK
+``plain=x,p1=y``: what the attacker wins from each file."""
 import builtins
 import json
 import os
@@ -15,8 +16,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), *["
 from tools.big_tree.tests import fake_tools as B  # noqa: E402
 
 F, T = B.F, B.F.T
-STAGE = B.STAGE = re.compile(r"trembling-(\d+)\.bps$")       # this job's files
-HAND = {}
+STAGE = B.STAGE = re.compile(r"weak-seats-(\d+)\.bps$")       # this job's files
+NEW = {}
 
 
 def label(agent):
@@ -31,14 +32,14 @@ def label(agent):
 def say(text, **kw):
     x = json.loads(text) if text.startswith("{") else {}
     if x.get("event") in ("started", "resumed") and not os.environ.get("FAKE_FORGETS"):
-        text = json.dumps({**x, **HAND})
+        text = json.dumps({**x, **NEW})
     builtins.print(text, **kw)
 
 
 def train(argv):
     o, _ = T.opts(argv)
     cfg, ck = json.load(open(o["config"])), os.path.join(o["checkpoint-dir"], "checkpoint.ckpt")
-    HAND["tremble"] = cfg["spec"]["training"]["tremble"]
+    NEW["weak_seats"] = cfg["spec"]["training"]["weak_seats"]
     assert "goes_on_from" not in cfg
     slow = int(os.environ.get("FAKE_SLOW", "0"))
     stages = cfg["strategies"].get("at", []) + [cfg["until"]]
@@ -59,8 +60,16 @@ def train(argv):
     return plain(argv)
 
 
+def attack(argv):
+    """tools/s1b_bp2's ``lbr6``. That one is told by file name what it wins, and here by point."""
+    against = argv[argv.index("--against") + 1]
+    wins = F.steer("FAKE_ATTACK").get(label(against[len("blueprint:"):]), 0.0)
+    os.environ["FAKE_LBR6"] = f"{T.file_of(against)}:fcpa6={wins}"
+    return T.lbr6(argv)
+
+
 B.print = F.print = say
 plain, F.train, F.label = F.train, train, label
 
 if __name__ == "__main__":
-    sys.exit(F.blueprint(sys.argv[1:]) or 0)
+    sys.exit((attack(sys.argv[2:]) if sys.argv[1] == "lbr6" else F.blueprint(sys.argv[1:])) or 0)

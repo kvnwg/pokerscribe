@@ -1,10 +1,10 @@
-"""The dry run of the full-size training with a trembling hand: the bigger tree's rehearsal (``../../../big_tree/dry_run/rehearse.py`` says
-what stands in for what) with this kit's job, config and settings, and a small file trained without trembling in big-tree's place::
+"""The dry run of the full-size training with weak seats: the bigger tree's rehearsal (``../../../big_tree/dry_run/rehearse.py`` says
+what stands in for what) with this kit's job, config and settings, and a small file trained without weak seats in big-tree's place::
 
-    python3 docs/research/runs/trainer_hands/tremble_full/dry_run/rehearse.py --root DIR --tables K20 [--menu six-mwi] [--hand plain:0.005]
+    python3 docs/research/runs/trainer_hands/weak_seats_full/dry_run/rehearse.py --root DIR --tables K20 [--menu six-mwi] [--form 0.1:GTDR]
         [--at 80000,160000,282000] [--room 1000]
 
-1. Machine 1 reads the speed, trains past its first file, plays its matches and is stopped as Google stops a Spot machine.
+1. Machine 1 reads the speed, trains past its first file, plays its matches and its attack and is stopped as Google stops a Spot machine.
 2. Machine 2 starts with an empty disk, takes everything back from the bucket, trains on and runs to the end.
 3. The files in the bucket have the sha256 that the job wrote down, and the engine reads each one and its own checksum.
 
@@ -26,12 +26,13 @@ R = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(R)
 
 from tools.cloud.supervisor import ARTIFACTS, remote_checkpoints  # noqa: E402
+from tools.full_size import job as J  # noqa: E402
+from tools.full_size import weak_seats as MC  # noqa: E402
 from tools.s1b_b.job import sha256_of, tree_digest  # noqa: E402
-from tools.trembling import job as J  # noqa: E402
-from tools.trembling import make_config as MC  # noqa: E402
 
-PLAIN_RUN, LINEAR, SEED = "hands-file-2", [2000, 80000], 1318285      # the matches: 1,318,286 to 289, the plain file: 1,318,290
-R.RUN, R.MODULE, R.SETTINGS = "trembling-dry", "tools.trembling.job", os.path.join(FOLDER, "cloud-hands-file-3.env.example")
+PLAIN_RUN, LINEAR = "hands-file-2", [2000, 80000]
+SEED, OTHERS = 1318283, 1318284         # the training's, and one for everything else that is dealt or drawn here
+R.RUN, R.MODULE, R.SETTINGS = "weak-seats-dry", "tools.full_size.job", os.path.join(FOLDER, "cloud-hands-file-3.env.example")
 
 
 def option(name: str, default: str) -> str:
@@ -45,24 +46,26 @@ def option(name: str, default: str) -> str:
 
 
 AT, ROOM = [int(x) for x in option("--at", "80000,160000,282000").split(",")], float(option("--room", "1000"))
-FORM, CHANCE = option("--hand", "plain:0.005").split(":")
+CHANCE, KINDS = option("--form", "0.1:GTDR").split(":")
+FORM = {"chance": float(CHANCE), "kinds": KINDS, "reading": "none: a dry run"}
 
 
 class Rehearsal(R.Rehearsal):
     def trainer(self) -> dict:
         """The launch config's own trainer with this container's threads and tables, on ``--menu``."""
-        t = MC.plan({"form": FORM, "chance": float(CHANCE), "reading": "none: a dry run"})["training"]["trainer"]
+        t = MC.plan(FORM)["training"]["trainer"]
         t["spec"].update(menu=self.a.menu, abstraction=self.a.tables)
         if self.a.menu != "six-mwi":
             t["spec"].pop("limp")
         t["spec"]["training"].update(threads=self.a.threads - 1, linear=LINEAR, seed=SEED)
+        t["spec"]["training"]["weak_seats"]["people"] = OTHERS
         t.update(huge_pages=False, report_minutes=0.02, every_minutes=0.5)
         return t
 
     def plain_file(self) -> None:
-        """The same training without trembling, in big-tree's place in the bucket."""
+        """The same training without weak seats, in big-tree's place in the bucket."""
         there = os.path.join(self.bucket, PLAIN_RUN, "artifacts")
-        self.plain = os.path.join(there, MC.plan()["files"]["plain"]["file"])
+        self.plain = os.path.join(there, MC.plan(FORM)["files"]["plain"]["file"])
         if os.path.exists(self.plain):
             return
         base = os.path.join(self.root, "plain")
@@ -70,8 +73,8 @@ class Rehearsal(R.Rehearsal):
         os.makedirs(base)
         os.makedirs(there, exist_ok=True)
         t = self.trainer()
-        del t["spec"]["training"]["tremble"]
-        t["spec"]["training"]["seed"] = SEED + 5
+        del t["spec"]["training"]["weak_seats"]
+        t["spec"]["training"]["seed"] = OTHERS
         with open(os.path.join(base, "trainer.json"), "w") as f:
             json.dump({**t, "until": AT[0], "strategies": {"first": AT[0], "factor": 2}, "stage_prefix": "hands-file"}, f)
         subprocess.run([self.engine, "--config", os.path.join(base, "trainer.json"), "--checkpoint-dir", base], check=True, stdout=subprocess.DEVNULL)
@@ -79,7 +82,7 @@ class Rehearsal(R.Rehearsal):
         shutil.rmtree(base)
 
     def config(self) -> str:
-        n, cfg = self.a.threads, MC.plan()
+        n, cfg = self.a.threads, MC.plan(FORM)
         cfg.update(phase="dry-run", build=self.report["commit"], slots=n, stop={"p1": 1000.0, "p2": 1000.0})
         d = tree_digest(self.src)
         cfg["sources"] = {"engine": {"path": self.src, "digest": d["digest"], "files": d["files"]}, "python": J.python_sources()}
@@ -91,7 +94,8 @@ class Rehearsal(R.Rehearsal):
             end_by = float(f.read().split()[0]) / 60 + ROOM
         cfg["training"].update(cores=n, round=1000, at=AT, end_by=end_by, slowest=1, slowest_start=1, least_seconds=5, calibration={"after_seconds": 20}, trainer=self.trainer())
         for c in cfg["matches"].values():
-            c.update(deals=4000, shard_deals=1000, seed=c["seed"] - MC.SEED + SEED)
+            c.update(deals=4000, shard_deals=1000, seed=OTHERS)
+        cfg["attack"].update(deals=4000, shard_deals=1000, seed=OTHERS, stop={"p1": 1000.0, "p2": 1000.0})
         cfg["memory"].update(reserve_gb=1, sample_seconds=2)
         J.check_config(cfg)
         path = os.path.join(self.root, R.RUN + ".json")
@@ -111,7 +115,7 @@ class Rehearsal(R.Rehearsal):
     def run(self) -> None:
         self.plain_file()
         cfg = self.config()
-        hand = json.load(open(cfg))["training"]["trainer"]["spec"]["training"]["tremble"]
+        seats = json.load(open(cfg))["training"]["trainer"]["spec"]["training"]["weak_seats"]
         t0, p = time.time(), self.machine("machine-1", cfg)
         d1, d2 = self.files("machine-1"), self.files("machine-2")
 
@@ -142,12 +146,14 @@ class Rehearsal(R.Rehearsal):
         assert os.path.exists(os.path.join(self.root, R.RUN, "machine-2.deleted"))
         second = self.events("machine-2", "resumed")
         assert at in [x["iterations"] for x in second], (at, second)
-        # Every start of the trainer, and every session in its log, trembled as asked.
+        # Every start of the trainer, and every session in its log, had the weak seats that were asked for.
         log = [json.loads(x) for x in open(os.path.join(d2, "log.jsonl"))]
-        assert all(x["tremble"] == hand for x in first + second) and all(x["tremble"] == hand for x in log), (hand, log)
+        assert all(x["weak_seats"] == seats for x in first + second) and all(x["weak_seats"] == seats for x in log), (seats, log)
         points, s = json.load(open(os.path.join(d2, J.POINTS))), json.load(open(os.path.join(d2, R.J.J.SUMMARY)))
         assert points["at"][:2] == AT[:2] and (ROOM < 1000 or points["at"] == AT), points
-        assert s["complete"] and s["outcome"] == {"end": "trained", "exam": f"trembling-{points['at'][-1]}.bps"}, s["outcome"]
+        assert s["complete"] and s["outcome"] == {"end": "trained", "exam": f"weak-seats-{points['at'][-1]}.bps"}, s["outcome"]
+        attacks = [x["attack"]["more"] for x in s["curve"]]
+        assert len(attacks) == 3 and all(x["deals"] == 4000 and x["se"] > 0 for x in attacks), attacks
         assert s["training"]["log_misses"] is None and [bool(x["edges"]) for x in s["training"]["files"]] == [True] * 3
         stages = [json.loads(x) for x in open(os.path.join(d2, "stages.jsonl"))]
         assert [x["iterations"] for x in stages if x.get("streamed")] == points["at"], stages
@@ -162,7 +168,7 @@ class Rehearsal(R.Rehearsal):
             assert info["iterations"] == x["iterations"], info
             exports.append({"file": x["file"], "bytes": x["bytes"], "sha256": x["sha256"], "fingerprint": info.get("fingerprint")})
         self.report["machine_2"] = {"seconds": time.time() - t0, "resumed_at": [x["iterations"] for x in second]}
-        self.report.update(tremble=hand, room=ROOM, points=points, outcome=s["outcome"], exports=exports, sessions=len(log),
+        self.report.update(weak_seats=seats, room=ROOM, points=points, outcome=s["outcome"], exports=exports, sessions=len(log),
                            training={k: v for k, v in s["training"].items() if k != "log"}, curve=s["curve"])
 
 

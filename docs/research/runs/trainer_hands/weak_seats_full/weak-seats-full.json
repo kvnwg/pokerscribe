@@ -1,10 +1,10 @@
 {
- "format": "trembling/1",
- "kind": "trembling",
+ "format": "full-size/1",
+ "kind": "weak-seats",
  "phase": "launch",
  "build": null,
  "sources": null,
- "about": "The bigger tree's full-size training with a trembling hand: docs/research/runs/trainer_hands/tremble_full/README.md. Written by tools/trembling/make_config.py; never changed once launched.",
+ "about": "The bigger tree's full-size training with weak seats: docs/research/runs/trainer_hands/weak_seats_full/README.md. Written by tools/full_size/weak_seats.py; never changed once launched.",
  "files": {
   "R4": {
    "file": "strategy-4096000000.bps",
@@ -46,7 +46,7 @@
   "calibration": {
    "after_seconds": 720
   },
-  "slowest": 140000,
+  "slowest": 120000,
   "round": 250000,
   "max_iterations": 3312000000,
   "trainer": {
@@ -67,7 +67,7 @@
      "dense": {},
      "every_hand": true,
      "hands_per_deal": 128,
-     "tremble": null
+     "weak_seats": null
     },
     "limp": "merged"
    },
@@ -84,11 +84,12 @@
   "at": [
    408750000,
    817750000,
-   1438500000
+   null
   ],
-  "slowest_start": 160000,
+  "slowest_start": 137000,
   "least_seconds": 600,
-  "end_by": 170
+  "end_by": 170,
+  "change": "weak_seats"
  },
  "matches": {
   "p1a": {
@@ -192,7 +193,8 @@
   "reserve_gb": 40,
   "sample_seconds": 10,
   "shard_gb": {
-   "arena": 2.3
+   "arena": 2.3,
+   "lbr6": 2.3
   }
  },
  "shard_env": {
@@ -203,5 +205,16 @@
   "p1": 1.5,
   "p2": 0.75
  },
- "match_threads": 2
+ "match_threads": 2,
+ "play": "R4",
+ "attack": {
+  "settings": "fcpa6",
+  "deals": 600000,
+  "shard_deals": 20000,
+  "seed": 1318282,
+  "stop": {
+   "p1": 8.0,
+   "p2": 5.0
+  }
+ }
 }
