@@ -4,6 +4,16 @@ The question and the plan below were written on 25 December 2026, 16:32 UTC, bef
 
 **Changed at 16:36 UTC, still before the first counted hand:** the correction for huge bets was stopped by its own rule at 16:28 UTC (`../big_bets/README.md`: 7.5 ± 2.8 behind at formula), so its form left this plan. The fifth kind of model, P, took its place. The code and the cards changed with it.
 
+**Changed at 17:20 UTC and started again, no figure of the first start was read.** The code of the first start weighed V1b's bluffs by the average of the kinds; the version on main weighs them by the kind that sees the least (`JOINED.md` on `claude/exam-four-1`, commit `5903579d0`). It had played 80, 36 and 36 sessions. They only serve as a check: V0 and the plain file have to come out the same to the last digit. The new start plays the joined code and the version that would be bought:
+
+| Then | Now |
+| --- | --- |
+| Code of `claude/people-kind-1` | `claude/exam-four-1` at `0bd399771`: main, `debts=on`, P |
+| V0, V1b at 0.15, V1b at 0.20, V1b at 0.20 with P | **V0 and V1b at 0.20 first. Then V2,** V1b with the account that `ACCOUNT.md`'s rule chooses, **and V2 with P,** if P passes its own test |
+| Read at about 18:30 UTC | V0, V1b and V2 read together once, when V2 has played, about 19:30 UTC. V2 with P later, on the same cards, once |
+
+Players, cards, sessions and the use of the answer stay as below. What 0.20 costs against 0.15 is no longer asked: 0.15 isn't an option any more.
+
 ## The plan
 
 **Why.** The first look (`EXAM_KINDS.md`) said that the exam might refuse the next council because of the amateurs. V1b, the form with the agreed bluffs, repaired that (`AGREED_BLUFFS.md`: +4.0 ± 2.8 there), but at a price of 0.15. Since then two things have changed, and both change what the exam sees:
