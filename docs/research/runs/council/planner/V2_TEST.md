@@ -20,6 +20,8 @@ V2 is `salt=1&home=seat&pays=0.19&credit=5&agree=off&bluffs=agree`. 120 sessions
 - **The three lab files agree:** V2 less V0 is +7.1 ± 2.6, +8.0 ± 2.3 and +7.8 ± 2.5 (`reading-v2-files.txt`).
 - In chips really won V2 is +8.8 ± 2.2 ahead of V0, and level with V1b (+0.1 ± 1.0).
 
+**Live, 18:35 UTC, 40 sessions:** the attacker who plans a session won 5.2 ± 3.9 bb/100 *less* from five live V2 than `trap6` from five plain files on the same cards (upper 95% bound +2.5; `reading-live-v2.txt`). The councils were open to it in 5.0% of the hands, as on paper. It decides nothing, but nothing in it speaks against the price.
+
 **What the rules don't say, and the job should know**
 
 1. **With both tests together, 200 sessions a kind, V2 is behind today's council at `learned` by 3.5 ± 1.2 (2.9 errors) and at `amateur` by 5.7 ± 2.4 (2.4 errors).** One test alone was too small to show it. V1b is the same (3.4 ± 1.2 and 6.4 ± 2.4).
