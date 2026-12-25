@@ -3,7 +3,7 @@
 #   lab.sh build                 today's judges from the commit this branch began at (as ../tremble/programs/pair.sh builds them), and this branch's programs into $W/bin
 #   lab.sh cards                 the two card tables, the stranger, the evaluator's rows
 #   lab.sh train NAME SEED KINDS CHANCE        one training of 12 minutes: NAME-time.bps
-#   lab.sh weak NAME...  and  lab.sh strong NAME...   the two halves of it: the weak kinds, and strangers with fcpa6
+#   lab.sh weak NAME...  and  lab.sh strong NAME...   the two halves of it: the weak kinds, and strangers with fcpa6 and off6
 #   lab.sh council NAME KIND...  our best bot's council on the file, on the exam's sessions of these kinds: what it wins on top of the file, priced
 #   lab.sh judge NAME...         each file beside e0, on the same cards: among strangers, at the weak kinds and the folk, against fcpa6
 # Nothing else may run beside a training: it goes by the clock.
@@ -35,11 +35,12 @@ duel() { $BIN/vec_lab duel --spec $W/k20.json --rows $W/k20.rows --second $W/k20
 train() { [ -s $O/$1.txt ] && return; $BIN/practise $W/k20.json $2 $3 $4 $EXPECTED 0 $SEC $O/$1 > $O/$1.part 2> $O/$1.err && mv $O/$1.part $O/$1.txt && log "$1 trained: $(cat $O/$1.txt)" || stop "training $1" $O/$1.err; }
 judge() { weak "$@"; strong "$@"; log "judged: $*"; }
 strong() {
-  local x i P
+  local x i P s
   for x in $BASE "$@"; do [ -s $O/duel-$x.done ] && continue; P=()
     for i in 0 1 2 3; do duel $O/$x-time.bps $((DUEL / 4)) $((i * DUEL / 4)) $SEED $O/duel-$x > $O/d.$x.$i 2>&1 & P+=($!); done
     for i in "${P[@]}"; do wait $i || stop "among strangers $x" $O/d.$x.0; done; date -u > $O/duel-$x.done; log "$x among strangers done"; done
-  for x in $BASE "$@"; do step fcpa6-$x-time.txt $BIN/lbr6 --against "blueprint:$O/$x-time.bps?$R" --settings fcpa6 --play "blueprint:$W/S-time.bps?$R" --deals $FCPA --seed $((SEED + 1)) --players 6 --threads $T --out $O/fcpa6-$x-time.json --deal-rows $O/fcpa6-$x-time.csv; done
+  for s in fcpa6 off6; do for x in $BASE "$@"; do [ $s = off6 ] && [[ " ${OFF6:-e0 a10 gr10 td10} " != *" $x "* ]] && continue
+    step $s-$x-time.txt $BIN/lbr6 --against "blueprint:$O/$x-time.bps?$R" --settings $s --play "blueprint:$W/S-time.bps?$R" --deals $FCPA --seed $((SEED + 1)) --players 6 --threads $T --out $O/$s-$x-time.json --deal-rows $O/$s-$x-time.csv; done; done
 }
 weak() {
   local x t files g

@@ -76,6 +76,8 @@ I think the reason is memory, not the models: the hands go to more places of the
 | gr10 | G and R only | 0.1 | 1,318,300 |
 | td10 | T and D only | 0.1 | 1,318,301 |
 
+**Added at 12:27 UTC, on the manager's word:** the attacker off6 too, on fcpa6's cards, for e0, a10, gr10 and td10. Reported, no rule in the pilot.
+
 **Judges, all on the same cards for every file:**
 
 - Alone among five strangers, and a stranger among five of it, 400,000 deals, exact. **Each is read by itself.** Half of the difference once said +46 for a file that lost 19.
@@ -107,6 +109,7 @@ If none is left, the answer for these forms is no. One smaller p may then be tri
 **2. Is it above the trembling hand's curve?** The curve joins 0 and the trembling hand's best points by straight lines (what it loses alone among strangers, what it gains at the three weak kinds): 0.10 and 0.99, then 1.34 and 9.95. Its two smaller trembles aren't read yet. They join the curve if they lie above it. (Written again at 10:53 UTC, before any figure: the curve first also went through 0.90 and 1.60, a point far below the line, which made it easier to beat.)
 
 > **The smaller trembles are read now (11:56 UTC, before any unrelated figure here):** 0.005 gains 2.93 and 0.01 gains 5.19, and neither loses anything among strangers (0.38 and 0.10 better, in part because the file they are compared with had a slower machine). Both lie far above the old line, so the curve now goes through -0.38 and 2.93, -0.10 and 5.19, 1.34 and 9.95. That is a much harder curve: 5.5 for no loss at all, 6.8 for a loss of 0.4.
+> In four fresh pairs 0.005 gained 2.36 ± 0.15 and lost 0.16 ± 0.16 (its reading, 12:17 UTC; it failed its rule). That point lies under this curve. The curve stays where it is.
 
 The rule itself stays: for the same loss, the unrelated gain must be at least 1.5 times the curve's and at least 1 bb/100 more. One training's luck is about 0.05 among strangers, 0.3 at the weak kinds and 1.3 for fcpa6.
 The trembling hand never read the folk, so for this comparison the unrelated gain at the exam's three kinds is used.
@@ -130,6 +133,42 @@ a10 (all four kinds, p = 0.1) minus e0, bb/100, 24,000 sessions a table, ± the 
 - **These aren't the figures that count.** Those come from gr10 and td10.
 - **Among strong strangers it costs little (11:55 UTC, 400,000 deals, exact):** alone among five of them a10 is 0.26 ± 0.04 behind e0 (e0 itself +2.20). A stranger among five of a10 gets 2.98 ± 0.08 less than among five of e0. fcpa6 isn't read yet.
 - a10 limps first in with 19 to 23% of its hands from the first four seats, e0 with 6 to 9%. The trembling hand's file did much the same (22 to 29%).
+
+## The reading: the rule, written at 12:27 UTC, before its first figure, before the pilot has chosen and before any unrelated figure
+
+**It is only played if the pilot chooses a form (rules 1 and 2) and the council's test doesn't say dead (rule 3).** `programs/form.txt` then names the form, or says `none`.
+
+**What is read.** Four pairs of fresh trainings. A pair is three files:
+
+| File | Who sits at its practice table | Rounds |
+| --- | --- | --- |
+| Without | Nobody weak | 9,000,000 |
+| The form | All four kinds, the pilot's p | As many as fit in the same time on an idle machine (from the pilot's trainings), and once more after 9,000,000 |
+| The form without two kinds | Pairs 1 and 3: G and R only. Pairs 2 and 4: T and D only. The same p | As the form, equal price |
+
+**By rounds, not by the clock.** In the trembling hand's reading two of its three failures came from machines that ran at different speeds. Here a slow machine only takes longer. The price in speed stays in: the form gets fewer rounds.
+
+**The judges,** the same cards for every file of a pair, other cards in every pair: 200,000 deals in each seating among strangers (exact), 24,000 sessions at each of the exam's three kinds, 12,000 at the folk, 100,000 deals each against fcpa6 and off6. It is read once, when all four pairs are complete.
+
+**The error of a figure** is the larger of two: how far the pairs lie apart, which holds the luck of the trainings, and the cards alone.
+
+**The form passes if all of this holds, at equal price:**
+
+| | Holds if | Why |
+| --- | --- | --- |
+| 1. It wins more from weak players it never met | The unrelated gain is above 2.4, 2.5 errors included. Each file without two kinds is ahead at both of its unrelated tables. The form itself is ahead at every kind of table, 2.5 errors included | 2.4 is what the trembling hand won in its reading, and it failed. The unrelated gain is the mean of pairs 1 and 3 at `learned` and `folk` and of pairs 2 and 4 at `formula` and `amateur` |
+| 2. It doesn't lose alone among strangers | Above -0.4, 2.5 errors included | The trembling hand's limit, kept as it was |
+| 3. A stranger among five of it doesn't win more | Below +0.4, 2.5 errors included | The same |
+| 4. fcpa6 doesn't win much more | Below +5, 2.06 errors included | The same |
+| 5. off6 doesn't win much more | Below +5, 2.06 errors included | New: the attackers are the price to watch, and off6 bets sizes that the file doesn't know |
+
+If one fails, the form fails. There is no second try on other seeds.
+
+**Reported, no rule:** the form after equal rounds; the exam's three kinds for the form itself; what the attackers win outright; and what is left of the unrelated gain with our best bot's council on top (200 sessions a table).
+
+**What a pass would not show.** The lab trains 0.02 rounds a situation, a full-size file about 0.4, and in another tree. Practice with weak seats changes the game itself, so neither the gain nor the price should fade with more training, but nobody has measured that.
+
+**One program does a pair:** `bash docs/research/runs/trainer_hands/weak_seats/programs/pair.sh 3` (for pair 3) from a checkout of `claude/weak-seats-1`. **NOT READY: its trial comes when the pilot's trainings are done (about 12:45 UTC).**
 
 ## Trade-offs (safeguard 1)
 

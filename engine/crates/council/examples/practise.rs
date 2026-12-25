@@ -7,9 +7,10 @@
 //! ```
 //!
 //! KINDS are the council's letters (`GTDR`), CHANCE each other seat's chance to be weak; with 0 nobody is, and the run is the
-//! trainer's own. 128 hands a deal. EXPECTED rounds only set the discounts: the first 27% of them, in 40 steps. It writes OUT-rounds.bps
-//! after ROUNDS rounds (0: not at all) and OUT-time.bps after SECONDS of training, and beside each a byte a situation,
-//! OUT-*.marks: 0 never touched, 1 touched but no average, 2 under 8 visits in the average, 3 under 64, 4 under 512, 5 more.
+//! trainer's own. 128 hands a deal. EXPECTED rounds only set the discounts: the first 27% of them, in 40 steps. It writes OUT-time.bps
+//! after SECONDS of training and OUT-rounds.bps after ROUNDS rounds (0: not at all, each of the two). ROUNDS may be several, NAME=N,NAME=N:
+//! then each is written as OUT-NAME.bps. Beside each file a byte a situation, OUT-*.marks: 0 never touched, 1 touched but no average,
+//! 2 under 8 visits in the average, 3 under 64, 4 under 512, 5 more.
 //! `speed`: one solver, and the CHANCEs take turns on it, LEGS times SECONDS each.
 
 use std::path::Path;
@@ -94,16 +95,20 @@ fn main() {
         return;
     }
     let mut s = solver(num(3));
-    let (rounds, until, mut seconds) = (num(5) as u64, num(6), 0.0);
-    let (mut by_rounds, mut by_time) = (rounds == 0, false);
-    while !(by_rounds && by_time) {
+    let (until, mut seconds) = (num(6), 0.0);
+    let stops = a[5].split(',').map(|x| x.split_once('=').unwrap_or(("rounds", x)));
+    let mut stops: Vec<(u64, &str)> = stops.map(|(name, n)| (n.parse().expect("ROUNDS"), name)).filter(|x| x.0 > 0).collect();
+    stops.sort();
+    stops.reverse();
+    let mut by_time = until <= 0.0;
+    while !(stops.is_empty() && by_time) {
         let t = Instant::now();
         let left = if by_time { 60.0 } else { (until - seconds).min(60.0) };
-        s.train_for(if by_rounds { u64::MAX } else { rounds }, Duration::from_secs_f64(left));
+        s.train_for(stops.last().map_or(u64::MAX, |x| x.0), Duration::from_secs_f64(left));
         seconds += t.elapsed().as_secs_f64();
-        if !by_rounds && s.iterations() >= rounds {
-            by_rounds = true;
-            save(&s, &spec, &buckets, seconds, &format!("{}-rounds", a[7]));
+        while let Some(&(_, name)) = stops.last().filter(|x| s.iterations() >= x.0) {
+            stops.pop();
+            save(&s, &spec, &buckets, seconds, &format!("{}-{name}", a[7]));
         }
         if !by_time && seconds >= until - 0.5 {
             by_time = true;

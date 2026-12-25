@@ -5,7 +5,7 @@
 //!
 //! ```text
 //! cargo run --release -p exam --example free_check -- --files a=A.bps,b=B.bps --tables DIR \
-//!     --at TABLE --seed N --sessions N [--hands 300] [--threads 4]
+//!     --at TABLE --seed N --sessions N [--first 0] [--hands 300] [--threads 4]
 //! ```
 //!
 //! TABLE is one of
@@ -84,6 +84,7 @@ fn main() -> Result<(), String> {
     let config = SessionConfig {
         hands: number("--hands", 300)? as u32,
         threads: number("--threads", 4)? as usize,
+        first: number("--first", 0)?,
         ..SessionConfig::new(seed, number("--sessions", 1)?)
     };
 
