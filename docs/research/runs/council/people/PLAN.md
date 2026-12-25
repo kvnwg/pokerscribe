@@ -86,6 +86,19 @@ The first answer stands as it was read. This decides nothing in section 4. It co
 - **600 tables, not 1,000,** of seed 1,317,844 (rule 4), on the manager's word of 09:22 UTC: those tables have been looked at too often to decide anything.
 - **What follows from the rules** is written down in `../next_version/PLAN.md` (branch `claude/gifted-hypatia-gvgjrh`).
 
+### Changed at 10:25 UTC, after the runs with caution were read and before any hand of this
+
+Rule 1 isn't met (`README.md`), so step `tables` falls away (rule 4), and with it the control `even`: there is no lead to explain. The check for luck of few deals is now the more useful question, because it says whether better models or more deals are the way on. It is played as follows, **instead of what was added at 08:47 UTC**.
+
+- **Six arms** on the fresh sessions 80 to 159 of the same tables and cards. Without caution: the truth, and the average of four, each with the usual deals and with 4 times as many. With the usual caution and the account at 0.06: the average of four, with the usual deals and with 4 times as many.
+- P alone with 4 times the deals is left out. It would answer a question that no longer matters.
+- **Read once, after 80 sessions,** each above 0 by 2.5 errors or not:
+  1. The truth: 4 times the deals less the usual. Do few deals cost somebody who knows everything?
+  2. **The average of four with caution: 4 times the deals less the usual. If it holds, more deals are a proposal for the next version,** which then needs its own price and a repeat on fresh cards.
+  3. The truth with 4 times the deals less the average of four with the usual, without caution. That is the same number of deals in all, so it is what perfect knowledge is worth here.
+- The errors will be near 5 with caution and 10 without, so only large effects can show.
+- **The order:** the first 40 sessions of each weak kind, then this, then the other 40, then bits. The weak kinds can't change what rules 1 and 3 said. They are still read at their planned size.
+
 ## 3. Does it hurt elsewhere?
 
 The exam's three weak kinds without the related kind of model, as in the room's confirming run (formula without G, amateur without R, learned without T and D), and the blind kind `gut` with all kinds. Tables 1,316,659, 80 sessions each, cards 1,317,992 (formula), 1,317,993 (amateur), 1,317,994 (learned), 1,317,995 (`gut`).

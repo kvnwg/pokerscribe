@@ -55,12 +55,10 @@ def main():
             changed = sum(int(r["changed"]) for r in rows.values()) / sum(int(r["moves"]) for r in rows.values())
             print(f"{arm:46} | {chips.show(chips.cell(of(rows, rows, True)))} | {chips.show(chips.cell(of(rows, rows, False)))} | {changed:7.1%} | "
                   + (f"{chips.show(against[0])} ({against[0][0] / against[0][1]:+.1f})" if against else ""))
-        for level in [a for a in arms if a.startswith("average without P, 1.25")]:
-            for arm in [a for a in arms if "all and P" in a or "half" in a]:
-                if arm.split(", price")[1:] == level.split(", price")[1:]:
-                    keys = [k for k in arms[level] if k in arms[arm]]
-                    ahead = chips.cell([chips.figure(arms[arm][k], None, True) - chips.figure(arms[level][k], None, True) for k in keys])
-                    print(f"at the same number of deals: {arm} less {level}: {chips.show(ahead)} ({ahead[0] / ahead[1]:+.1f})")
+        for arm in [a for a in arms if ", 4 times the deals" in a]:
+            usual = arms[arm.replace(", 4 times the deals", "")]
+            more = [chips.cell([chips.figure(arms[arm][k], plain[k], p) - chips.figure(usual[k], plain[k], p) for k in usual]) for p in (True, False)]
+            print(f"{arm}, less the usual number: priced {chips.show(more[0])} ({more[0][0] / more[0][1]:+.1f}), in chips {chips.show(more[1])}")
     away = [k for k in ("formula", "amateur", "learned", "gut") if k in kinds]
     if len(away) > 1:
         for places in (away, [k for k in away if k != "learned"]):
