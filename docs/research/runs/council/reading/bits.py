@@ -2,7 +2,7 @@
 
     python3 bits.py known DIR MAKER [MAKER ...]             the known ones: bits lost against the truth, by six measures
     python3 bits.py soft DIR MAKER [MAKER ...] [--away]     softer weights: a table of the powers a and b
-        --away: without the models related to the maker; --measures=AB: which measures; --asked=12: models asked of each kind
+        --away: without the models related to the maker; --measures=AB: which measures; --asked=12: models asked of each kind; --at=30: only the notes after 30 hands
     python3 bits.py fitted DIR MAKER [MAKER ...] [--away]   fitted models, for every pull that was tried; --powers=a:b,...
 
 Bits a decision. The session is the unit of every error. Needs numpy.
@@ -183,14 +183,14 @@ def known(folder, makers):
 POWERS = [0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0]
 
 
-def soft(folder, makers, away, measures, count):
-    """Every pair of powers: bits lost less those of the average (a = 1, b = 0), over the notes after 30, 100 and 300 hands."""
+def soft(folder, makers, away, measures, count, only):
+    """Every pair of powers: bits lost less those of the average (a = 1, b = 0), over the notes after 30, 100 and 300 hands, or after `only` as many."""
     data = {m: load(folder, m) for m in makers}
     for measure in measures:
         base, all_ = {}, {}
         for m, (about, sessions) in data.items():
             groups = [k for k in KINDS if not (away and k in RELATED[m])]
-            late = [i for i, n in enumerate(about["at"]) if n >= 30]
+            late = [i for i, n in enumerate(about["at"]) if (n == only if only else n >= 30)]
             of = lambda a, b, c: np.array([np.mean([lost(s, says(s, about, groups, i, a, b, count=c), measure) for i in late]) for s in sessions])
             base[m] = of(1.0, 0.0, ASKED)
             all_[m] = {(a, b): of(a, b, count) for a in POWERS for b in POWERS}
@@ -204,12 +204,12 @@ def soft(folder, makers, away, measures, count):
             print(f"{a:5} " + "".join(f"{c:>17}" for c in cells))
 
 
-def fitted(folder, makers, away, measures, powers):
-    """Every pull, for some pairs of powers: bits less those of the average of today, over the notes after 30, 100 and 300 hands."""
+def fitted(folder, makers, away, measures, powers, only):
+    """Every pull, for some pairs of powers: bits less those of the average of today, over the notes after 30, 100 and 300 hands, or after `only` as many."""
     data = {m: load(folder, m) for m in makers}
     pulls = data[makers[0]][0]["fits"]
     x = {m: [[Fitted(folder, m, s.number, a, s, f) for s in d] for f in range(len(pulls))] for m, (a, d) in data.items()}
-    late = {m: [i for i, n in enumerate(a["at"]) if n >= 30] for m, (a, _) in data.items()}
+    late = {m: [i for i, n in enumerate(a["at"]) if (n == only if only else n >= 30)] for m, (a, _) in data.items()}
     for measure in measures:
         def of(m, sessions, a, b):
             about = data[m][0]
@@ -232,11 +232,11 @@ def main():
         known(words[1], words[2:])
     elif words[0] == "soft":
         option = lambda name, usual: next((w.split("=")[1] for w in sys.argv if w.startswith(f"--{name}=")), usual)
-        soft(words[1], words[2:], "--away" in sys.argv, [m for m in MEASURES if m[0] in option("measures", "AB")], int(option("asked", ASKED)))
+        soft(words[1], words[2:], "--away" in sys.argv, [m for m in MEASURES if m[0] in option("measures", "AB")], int(option("asked", ASKED)), int(option("at", 0)))
     elif words[0] == "fitted":
         option = lambda name, usual: next((w.split("=")[1] for w in sys.argv if w.startswith(f"--{name}=")), usual)
         powers = [tuple(float(x) for x in p.split(":")) for p in option("powers", "1:0,0.3:0,0.1:0,0.3:0.1,0.1:0.1,0.3:0.3,0.1:0.3,1:1").split(",")]
-        fitted(words[1], words[2:], "--away" in sys.argv, [m for m in MEASURES if m[0] in option("measures", "AB")], powers)
+        fitted(words[1], words[2:], "--away" in sys.argv, [m for m in MEASURES if m[0] in option("measures", "AB")], powers, int(option("at", 0)))
     else:
         raise SystemExit(__doc__)
 
