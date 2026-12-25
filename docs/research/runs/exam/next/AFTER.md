@@ -10,10 +10,10 @@
 | --- | --- | --- |
 | `claude/council-room-1` | 10174e0f, finished | How much is left at weak tables, and which step leaves it. The four kinds may vote instead of agree, as a trial only |
 | `claude/outside-small-1` | 47a63c14, finished | The outside bot's file in 4.2 GB instead of 28.3, every answer the same |
-| `claude/outside-base-1` | a9fa64bc, still running | Can the new council be milked? `strike`, and `trap6`, an attacker who waits |
-| `claude/better-reading-1` | 9fdbeb7f, still running | Models that are corrected to a player during a session, as a trial only |
-| `claude/trainer-average-1` | baf338f0, still running | Can a training go on from a strategy file alone? |
-| `claude/trap-on-b-1` | f88aaa32, still running | `trap6` against the safer council on the outside bot's file. Pages only |
+| `claude/outside-base-1` | 9aa5ac05, still running | Can the new council be milked? `strike`, and `trap6`, an attacker who waits |
+| `claude/better-reading-1` | 46f918e1, still running | Models that are corrected to a player during a session, as a trial only |
+| `claude/trainer-average-1` | ceca9215, still running | Can a training go on from a strategy file alone? |
+| `claude/trap-on-b-1` | 96ef298c, read | `trap6` against the safer council on the outside bot's file: exactly on the line. Pages only |
 
 ## The frozen council still plays its very hands
 
@@ -34,7 +34,7 @@ Read as somebody who hadn't seen the code: what could change play with the new w
 
 **Found and fixed**
 
-1. **Three seeds weren't in the list** (`claude/trap-on-b-1`, 1,317,981 to 1,317,983). The seeds' test would have failed.
+1. **Two uses of seeds weren't written down.** The three of `claude/trap-on-b-1` weren't in the list, and the seeds' test would have failed; main has them now. The tuning seed 1,316,694, which `claude/better-reading-1` uses, was still called unused in the exam's table.
 2. **Two changes of the trainer had never met.** Since #386 threads keep their own copies of the busiest rows. `edit_dense_sets` changes the shared rows between two stretches. That works, because all copies are read again after a stretch. A new test holds it there (`edited_numbers_reach_the_threads_copies`). It fails when that step is taken out.
 
 **Found and left**
