@@ -1,6 +1,6 @@
 # A second file for open hands: the kit
 
-**In work, 25 December 2026, 19:20 UTC. Everything stands but two last checks at $0: a second dry run (the disk kept, the cut at the cap), and whether the price grows with the length. Nothing is launched, $0 spent.**
+**READY FOR THE PR: the second file's kit** (25 December 2026, 19:50 UTC). Nothing is launched, $0 spent. The form stays empty until the lab has chosen it. One more reading at $0 is coming, and nothing waits for it: whether the attackers' price grows with the length (end of part 1).
 
 **Like you're five.** Our best bot, `big-tree`, plays well against everybody. A bot that practised with bad players takes much more from bad players, but clever ones take much more from it. So it can't be our bot. The new idea is to keep both: the good one plays, and only when everybody still in the hand is surely a bad player, the practised one plays that one hand. This kit makes the practised one at full size.
 
@@ -11,10 +11,10 @@
 | Part | Where it stands |
 | --- | --- |
 | The form: how often a weak player sits there, and which kinds | **Empty.** The lab chooses it. `prepare.py form` takes a chance of 0.1, 0.2 or 0.4 and kinds out of `GTDR` |
-| The length | **818 million rounds for every chance, about $4**  (part 1) |
+| The length | **818 million rounds for every chance, about $4** (part 1) |
 | The job, with its new stops and measurements | Written and tested (part 2, `tools/full_size/second_job.py`) |
 | Both files on one machine | Fits easily (part 4) |
-| The dry run of what is new | **Passed at the first try,** on the real engine: the weak tables, all three attackers, a Spot stop (`dry_run/README.md`) |
+| The dry run of what is new | **Passed at the first try,** on the real engine: the weak tables, all three attackers, a Spot stop with an empty and with a kept disk, and the cut at the cap (`dry_run/README.md`) |
 | The launch steps | `LAUNCH.md` |
 
 It is the kit of the training with weak seats (`../weak_seats_full/`, parked) for another purpose. The training is that one's. What differs is below, and a test holds the two configs against each other.
@@ -26,7 +26,7 @@ It is the kit of the training with weak seats (`../weak_seats_full/`, parked) fo
 | Files after | 409, 818 and the last | 204, 409 and the last |
 | It ends early if | it is too slow or out of time; **a seat among strong players loses too much; an attacker wins too much** | it is too slow or out of time; **or it is broken** |
 | Each file meets | R4, `big-tree` and fcpa6 | The exam's three weak kinds, beside `big-tree` on the same cards |
-| The last file also meets | the same | fcpa6, off6 and trap6, and `big-tree` in both seatings. All four are reported and decide nothing |
+| The last file also meets | the same | fcpa6, off6 and trap6, and `big-tree` in both seatings. All of it is reported and decides nothing |
 | The machine's disk | 1,000 MB a second | 1,500, so that a save takes 66 seconds of Google's 120 at a Spot stop |
 
 ## 1. The length: 818 million rounds, whatever the chance
@@ -57,7 +57,7 @@ It is the kit of the training with weak seats (`../weak_seats_full/`, parked) fo
 - **The job shows it by itself:** its three files, after 204, 409 and 818 million rounds, sit at the same weak tables on the same cards. If the last doubling still brings 1 bb/100 or more, ask for a longer one.
 - **One length for all three chances,** because they are equally fast: the same 6 million rounds took 577 seconds with nobody weak, 651 with 0.2 and 647 with 0.4. An earlier reading with 0.2 was slower, 0.70 of the plain speed. The plan takes that one, 139,000 rounds a second on the big machine. 0.4 was never read with 62 threads. If it is much slower, the first 12 minutes show it.
 - **Fewer rounds than planned aren't a drama:** at minute 135 the training ends wherever it is, and `result` asks only under 60% of them.
-- **Does the price grow with the length too?** fcpa6, off6 and trap6 are playing the length test's files right now (19:20 UTC).
+- **Does the price grow with the length too?** fcpa6, off6 and trap6 are playing the length test's files right now (19:50 UTC).
 
 ## 2. The stops, and what is measured instead
 

@@ -12382,7 +12382,7 @@ very players. bb/100 more than the plain file, sessions of 300 hands, two lab fi
 - **A practised file needs its rounds more than `big-tree` did** (a lab test, 20 card groups, three trainings, bb/100 at the three weak kinds). The doubling from 3 to 6 million rounds brings +1.64 ± 0.15 with nobody weak, **+3.88 ± 0.18 with a chance of 0.2 and +5.12 ± 0.21 with 0.4.** So half the length would save $1.10 to $1.30 and may cost 0.4 to 1.8 at the weak tables, and 818 instead of 1,190 million costs 0.1 to 0.8 (estimates).
 - **Both files fit on one machine:** 33 GB raw, shared by all programs, of 134. The small form's builder takes such a file as it is, every number the same. It gets 1.3 to 1.4 times as big as a plain one in the lab.
 - **New in the engine:** `trainer exam`, the exam's own program inside the rented machine's program (`engine/crates/exam/src/cli.rs`). It plays the weak tables beside the training, on tuning seeds only.
-- **The dry run passed at the first try** on the real engine and the real tree with 10 card groups: three weak tables, three attackers, one Spot stop.
+- **The dry run passed at the first try** on the real engine and the real tree with 10 card groups: three weak tables, three attackers, one Spot stop. A second one passed with the disk kept and the training cut at the cap.
 
 ## The next tree at full size: the kit (25 Dec 2026, $0)
 
