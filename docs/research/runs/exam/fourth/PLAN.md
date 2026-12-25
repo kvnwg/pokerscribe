@@ -226,5 +226,5 @@ A second switch with a page of its own, `new_file.json` (`sits`: "no"). While it
 | What | Hoped for | Now |
 | --- | --- | --- |
 | This page | 11:00 UTC | 10:43, the pilot's sizes 11:05 |
-| Config, reader and tests | 12:30 UTC | 10:55 |
+| Config, reader and tests | 12:30 UTC | 10:55, the second switch (F) 11:17 |
 | The small whole run passed | 13:30 UTC | About 13:40: one of its files trains until 12:10, then it plays about 80 minutes |
