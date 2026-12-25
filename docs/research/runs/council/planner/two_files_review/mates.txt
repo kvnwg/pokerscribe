@@ -1,0 +1,4 @@
+a10 c=0.001 formula: second file plays 9.1% of our hands | surely unlike us to each other: 0.03% of the looks, at the end 0.0% of 80 | open to each other 0.03% | log odds at the end: middle -45.4, highest -20.5
+a10 c=0.001 learned: second file plays 8.1% of our hands | surely unlike us to each other: 0.00% of the looks, at the end 0.0% of 80 | open to each other 0.00% | log odds at the end: middle -49.7, highest -16.4
+a10 c=0.05 formula: second file plays 6.2% of our hands | surely unlike us to each other: 0.03% of the looks, at the end 0.0% of 80 | open to each other 0.03% | log odds at the end: middle -49.1, highest -15.6
+a10 c=0.05 
