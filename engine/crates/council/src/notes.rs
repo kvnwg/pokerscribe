@@ -54,7 +54,7 @@ impl Notes {
     }
 
     /// As one line, and back. First the numbers every council has, then the account, only if there is something in it, and then the models fitted
-    /// to the player, only if there are any: about 15 KB with twelve of each of the four kinds.
+    /// to the player, only if there are any: about 14 KB more with twelve of each of the four kinds.
     pub fn line(&self) -> String {
         let paid = Some(&self.paid).filter(|&&x| x != 0.0);
         let all = [&self.sure, &self.file].into_iter().chain(self.models.iter().flatten()).chain(paid);
