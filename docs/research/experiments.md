@@ -12746,6 +12746,53 @@ On paper (20 sessions a kind, every rule on the same hands, equal upper bound fo
 **Fresh cards, 80 sessions of 300 hands at each of five weak kinds, read once: `counts=now` is ahead of the flat price by +1.4 ± 1.3 (2.5 errors asked). It doesn't pass,** and the flat price stays. The word is built, off by default, and safe by proof and by count.
 **Beside it, on the same cards:** the plain average of the kinds of model at a price as safe as today's (`pays=0.13&credit=5&agree=off&bluffs=agree`) wins +9.5 ± 1.9 more than today's bot in the mean, but -6.7 ± 3.2 at the amateurs. Lab file, and nothing is adopted.
 
+## Weak seats at the practice table: wins much more from weak players it never met, but the attackers win more too, so no form passes (25 Dec 2026, $0)
+
+A lab pilot in the trembling hand's lab, one training a form, nothing adopted. `runs/trainer_hands/weak_seats/README.md`, seeds 1,318,296 to 1,318,301.
+
+- **The question:** at the start of each deal every other seat is, with chance p, one of the council's models of weak players. Does a file win more at weak tables for the same loss among strong ones than with the trembling hand?
+- **It learns something general.** Files that practised without a table's maker win 6 to 19 bb/100 more there: +11.9 ± 0.4 over four tables at p = 0.1, 0.84 of what the file with all four kinds wins there.
+- **The price is paid to attackers.** With all kinds at p = 0.1: 0.26 ± 0.04 lost alone among strangers, but fcpa6 wins 7.5 ± 1.4 more (4 allowed) and off6 13.7 ± 1.4 more. At p = 0.05 fcpa6 wins 4.6 ± 1.3 more, at p = 0.2 the file loses 3.7 alone.
+- **Whoever sits there, the price goes with the gain:** models of real people +7.9 at the weak tables and about 4.6 to the attackers, formula players and amateurs +18.6 and about 16.
+- **The rule, written before the figures: none passes,** so no reading and no big training.
+- **With our best bot's council on both files** 11.3 ± 1.1 of the 11.9 is left (100 sessions a table): the two win different money, as far as this can see.
+- **Why the attackers win:** nobody at the practice table punishes our strategy for squeezing the weak players (the review, next to this). A second pilot gives that job to a free opponent with numbers of its own: `runs/trainer_hands/weak_seats/PILOT2.md`.
+
+## A review of the weak seats: the code holds, but it isn't the restricted Nash response (25 Dec 2026, $0)
+
+`docs/research/runs/trainer_hands/weak_seats/REVIEW.md`, of `claude/weak-seats-1` at `52b4da36`, before any money. In Leduc, where the best answer can be computed.
+
+- **The code holds:** against players whose moves give their hands away the every-hand trainer comes as close to the perfect answer as today's trainer does with nobody weak (two and three players, 1 and 4 threads).
+- **It isn't the restricted Nash response it was called.** Solved exactly for two players at p = 0.1: a perfect attacker wins 0.154 and 0.168 chips a hand from the form as built, 0.006 and 0.010 from the real one, for about the same gain from the weak player. With three players a second set of numbers for the free opponents cuts it to a half (p = 0.1) and to a fifth or a half (p = 0.3).
+- **Before money:** the attackers decide, a stopped run must not go on without its weak seats, and the exam's weak tables are relatives of the practice players.
+- **Clock:** 17 to 20% fewer rounds a second at p = 0.1, the same on 1, 2 and 4 threads; the weak players' own code is 11% of a round.
+- **What came of it:** the pilot on `claude/weak-seats-1` then chose no form. At p = 0.1 the attacker fcpa6 won 7.5 ± 1.4 more, where 4 was allowed.
+
+## Weak seats with a free opponent: no form passes, the second set of numbers costs more than it gives back in 12 minutes (25 Dec 2026, $0)
+
+The second pilot in the same lab, one training a form, nothing adopted. `runs/trainer_hands/weak_seats/PILOT2.md`, seeds 1,318,302, 1,318,303, 1,318,306 and 1,318,309.
+
+- **The question:** does somebody at the practice table whose only job is to punish our strategy take the attackers' price away? He has numbers of his own and learns in every second round.
+- **The code is right.** Switched off it is the old trainer byte for byte, and in the small game with two players it comes near the exact answer.
+- **Every form fails the rule written before.** Alone among strangers -1.77, -1.96 and -4.26 bb/100 at p = 0.05, 0.1 and 0.2 (-0.4 allowed). At p = 0.1 fcpa6 wins 8.0 ± 1.3 more and off6 10.7 ± 1.4 (4 allowed). Without a free opponent it was 7.5 and 13.7.
+- **The likely reason:** ours learns in only half of the rounds. With nobody weak at all, such a file already wins 0.5 to 5.0 less at the weak tables than one trained as today.
+- **What it doesn't say:** all of it is after equal time, 12 minutes. A long training may pay for the second set. Nobody has measured that.
+
+## Bolder files for the council's switch: twice the weak players, 1.7 times the gain and 1.7 times the price (25 Dec 2026, $0)
+
+Files that practised with weak seats, for single hands against players who are surely unlike us. No rule and no strength claim here. `runs/trainer_hands/weak_seats/BOLDER.md`, seeds 1,318,310 to 1,318,312.
+
+- **The price** of a file is what the worst of fcpa6, off6 and trap6 wins more a hand from it than from the base, two errors on top, by 3.25: 0.028 big blinds for td10, 0.050 for td20, 0.051 for a10, 0.072 for gr10, 0.122 for gr20. What the attackers are booked more comes on top, from the switch's own script.
+- **The gain at tables whose makers a file never met,** bb/100 more than the base: td10 6.2 and 6.4, td20 10.8 and 11.1, gr10 15.6 and 19.2, gr20 33.0 and 27.0 (errors 0.3 to 0.6).
+- **Bolder isn't better value.** From p = 0.1 to 0.2 price and gain both grow about 1.7 times.
+- **The loss among strong strangers grows much faster:** gr10 1.8, gr20 9.7, td10 0.1, td20 1.8. With at most 0.4 bb/100 allowed in all, gr20 may play in 4% of their hands, gr10 and td20 in 22%.
+- **`gut` was played and not read:** it judges the switch's second reading.
+
+## council-3, the council with two files on the real files: built, not launched, parked (25 Dec 2026, $0)
+
+**`runs/council/next_version/council_3/README.md`.** One rented job of about two hours (about $3.13) that would have measured the lab's winner of "two files" on the full-size files: BR6 against the second file, strikes, the two prices, the bound of somebody who plans a session, weak tables and strong strangers. Seeds 1,318,741 to 1,318,770, all unused.
+Its dry run with small files was in its third round when it was parked; no clean run from start to end is written down. **The lab's one reading chose neither form, so it wasn't launched and is parked.** New and of use elsewhere: `engine/crates/council/examples/account/` works out the planner's bound without numpy, to the sixth decimal of `planner/read.py`.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
