@@ -12536,6 +12536,21 @@ The second rented job of the day, planned and with its bars written before the l
   the new one before it starts.
 - **Not shown:** a real PC at home, Windows 10 or 11, the big file, a Mac. No strength question was asked. `runs/small_own_file/WINDOWS.md`; no seeds.
 
+## A next tree that knows foreign bet sizes, in the lab: no (25 Dec 2026, $0)
+
+Can our next file learn to answer the bet sizes that others use, for the least memory and training? Two forms against today's bigger tree, at equal memory in training and equal time (40 minutes on 4 cores), four pairs of trainings on four free machines.
+The rule was written before any figure and read once (`runs/next_tree/README.md`, `runs/next_tree/PLAN.md`). bb/100 minus today's tree:
+
+| Form | Strong tables | Outside bot | `third`, sizes nobody knows | Weak tables | wide-T wins more |
+| --- | --- | --- | --- | --- | --- |
+| One bigger tree (`wide`) | -0.40 ± 0.15 | -0.03 ± 0.19 | -0.53 ± 0.28 | -0.34 ± 0.18 | -21 ± 7 |
+| Two files, the nearer one answers (20 + 20 minutes) | -1.10 ± 0.13 | -0.34 ± 0.18 | -1.86 ± 0.27 | -2.03 ± 0.17 | -39 ± 9 |
+| The same with twice the training (40 + 40) | -0.08 ± 0.12 | +0.99 ± 0.16 | -1.11 ± 0.22 | -0.68 ± 0.27 | -31 ± 5 |
+
+- **Neither form passes, so the full-size training (about $6) isn't proposed.** Knowing sizes pays only against the opponent who bets them.
+- Open: `wide` is still catching up (0.83 ± 0.21 behind after 20 minutes, 0.40 ± 0.15 after 40), and it had 42 card groups against 60. Two points can't say whether it would be ahead at full size.
+- Another reading of foreign sizes (`+nearest`) is worth 0.07 ± 0.10: nothing.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
