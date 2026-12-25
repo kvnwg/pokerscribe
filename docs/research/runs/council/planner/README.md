@@ -4,6 +4,8 @@
 
 **To know now:** V2 wins +7.9 ± 2.0 bb/100 more than today's council at weak tables, but only from the two kinds that were written blind. At the exam's three kinds it is -1.6 ± 1.9, and at `learned` alone 5.9 ± 2.2 behind. V2's test may fail on that.
 
+**On paper, for "two files":** a second file that plays a hand alone is safe at 0.035 beside V2's 0.19, out of the same account (`TWO_MODES.md`).
+
 **For the owner, in one sentence:** a player who knew every detail of our bot, and planned a whole session around it, would win about 47 bb/100 from five copies of the bare strategy anyway, and today's council would hand that player about 6 more, 11 at most.
 
 **What stands so far**
