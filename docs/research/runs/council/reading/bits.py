@@ -1,0 +1,164 @@
+"""Reads what engine/crates/council/examples/bits.rs writes (PLAN.md here).
+
+    python3 bits.py known DIR MAKER [MAKER ...]             the known ones: bits lost against the truth, by six measures
+    python3 bits.py soft DIR MAKER [MAKER ...] [--away]     softer weights: a table of the powers a and b
+        --away: without the models related to the maker
+
+Bits a decision. The session is the unit of every error. Needs numpy.
+"""
+
+import csv
+import json
+import sys
+
+import numpy as np
+
+KINDS = "GTDR"
+RELATED = {"formula": "G", "amateur": "R", "learned": "TD", "G": "G", "R": "R", "T": "TD", "D": "TD"}
+ASKED = 12
+# With the cards known, no single move says more than this against anybody: the council's own floor (council::notes). Some players and some models
+# never do certain things with certain hands, and one such move would otherwise count for more than all the others.
+LEAST_SHOWN = 0.02
+# The same for the cards: nobody is called wrong by more than a factor of 50 about them.
+LEAST_CARDS = 0.02
+MEASURES = {
+    "A move": lambda x: (x["move"], None),
+    "B with cards": lambda x: (x["with"], None),
+    "C both": lambda x: (x["with"] + x["cards"], None),
+    "D against a bet": lambda x: (x["with"], x["free"] == 0),
+    "E after the flop": lambda x: (x["with"], x["street"] > 0),
+    "F by the pot": lambda x: (x["with"], x["pot"]),
+}
+
+
+class Session:
+    """One session: the notes and what every model said about every decision of the test hands."""
+
+    def __init__(self, folder, maker, number, about):
+        with open(f"{folder}/{maker}-{number}.csv", newline="") as f:
+            rows = list(csv.DictReader(f))
+        self.rows = {k: np.array([float(r[k]) for r in rows]) for k in rows[0]}
+        self.who = self.rows["who"].astype(int)
+        kinds, crowd = about["kinds"], about["crowd"]
+        models = sum(kinds) + crowd + 2
+        told = np.fromfile(f"{folder}/{maker}-{number}.told", dtype="<f4").reshape(len(rows), models, 4).astype(float)
+        self.told, self.truth = told[:, :-1], told[:, -1:]
+        self.notes = np.fromfile(f"{folder}/{maker}-{number}.notes", dtype="<f4").reshape(len(about["at"]), 5, models - 1).astype(float)
+        edges = np.cumsum([0] + kinds + [crowd, 1])
+        self.groups = {k: slice(edges[i], edges[i + 1]) for i, k in enumerate(list(KINDS) + ["maker", "file"])}
+
+
+def load(folder, maker):
+    about = json.load(open(f"{folder}/{maker}.json"))
+    numbers = sorted(int(p.name.split("-")[-1][:-4]) for p in __import__("pathlib").Path(folder).glob(f"{maker}-*.csv"))
+    return about, [Session(folder, maker, n, about) for n in numbers]
+
+
+def lse(x, axis):
+    top = x.max(axis=axis, keepdims=True)
+    return (top + np.log(np.exp(x - top).sum(axis=axis, keepdims=True))).squeeze(axis)
+
+
+def asked(session, about, group, at, count=ASKED):
+    """Which models of a group are asked about each player, and their notes: [5, asked]."""
+    notes = session.notes[at][:, session.groups[group]]
+    order = np.array(about["order"][KINDS.index(group)]) if group in KINDS else np.arange(notes.shape[1])
+    if about["at"][at] == 0:
+        chosen = np.tile(order[:count], (5, 1))
+    else:
+        chosen = order[np.argsort(-notes[:, order], axis=1, kind="stable")[:, :count]]
+    return chosen, np.take_along_axis(notes, chosen, axis=1)
+
+
+def says(session, about, groups, at, power=1.0, between=0.0, within=1.0, count=ASKED):
+    """What a mixture says about each decision, as logarithms: the move, the move with the cards known, the cards.
+
+    Within a group a model counts by its fit to `power`; between groups a group counts by its fit to `between`, in the notes and, at the same
+    power, in the hand being played. Two groups are two readers with a say each if `between` is 0."""
+    who = session.who
+    parts, fits = [], []
+    for g in groups:
+        chosen, notes = asked(session, about, g, at, count)
+        told = np.take_along_axis(session.told[:, session.groups[g]], chosen[who][:, :, None], axis=1)
+        w = power * (notes - notes.max(axis=1, keepdims=True))[who]
+        b, a, cb, ca = (lse(w + told[:, :, k], 1) for k in range(4))
+        parts.append((b, a, cb, ca, lse(w, 1)))
+        # How well the whole group fits, every model of it as likely as the others before anything was seen.
+        n = session.notes[at][:, session.groups[g]]
+        fits.append((lse(n, 1) - np.log(n.shape[1]))[who])
+    b, a, cb, ca, w0 = (np.stack([p[k] for p in parts], 1) for k in range(5))
+    share = between * (np.stack(fits, 1) + b - w0)  # the hand so far counts too
+    share = share - lse(share, 1)[:, None]
+    move = lse(share + a - b, 1)
+    cards = lse(share + cb - b, 1)
+    with_cards = lse(share + ca - b, 1) - cards
+    return {"move": move, "with": np.maximum(with_cards, np.log(LEAST_SHOWN)), "cards": np.maximum(cards, np.log(LEAST_CARDS))}
+
+
+def of_truth(session):
+    b, a, cb, ca = (session.truth[:, 0, k] for k in range(4))
+    return {"move": a - b, "with": ca - cb, "cards": cb - b}
+
+
+def lost(session, said, measure):
+    """Bits lost against the truth in one session: the mean over its decisions."""
+    x = {k: (of_truth(session)[k] - said[k]) / np.log(2) for k in said}
+    x.update(session.rows)
+    value, weight = MEASURES[measure](x)
+    return np.average(value, weights=None if weight is None else weight)
+
+
+def level(session, measure):
+    """The truth's own bits."""
+    x = {k: -v / np.log(2) for k, v in of_truth(session).items()}
+    x.update(session.rows)
+    value, weight = MEASURES[measure](x)
+    return np.average(value, weights=None if weight is None else weight)
+
+
+def mean(x):
+    x = np.asarray(x)
+    return x.mean(), x.std(ddof=1) / len(x) ** 0.5
+
+
+def cell(m, e):
+    return f"{m:6.3f} ± {e:5.3f}"
+
+
+ARMS = {
+    "the right maker": dict(groups=["maker"]),
+    "G alone": dict(groups=["G"]), "T alone": dict(groups=["T"]), "D alone": dict(groups=["D"]), "R alone": dict(groups=["R"]),
+    "the average": dict(groups=list(KINDS)),
+    "the pot": dict(groups=list(KINDS), between=1.0),
+    "our file": dict(groups=["file"]),
+}
+
+
+def known(folder, makers):
+    data = {m: load(folder, m) for m in makers}
+    about = data[makers[0]][0]
+    for measure in MEASURES:
+        print(f"\n== {measure}: bits lost a decision. The truth itself: " + ", ".join(f"{m} {cell(*mean([level(s, measure) for s in d]))}" for m, (_, d) in data.items()))
+        print(f"{'':18}" + "".join(f" | {'after ' + str(n) + ' hands':>15}" for n in about["at"]) + "".join(f" | {m + ' 30-300':>16}" for m in makers))
+        late = [i for i, n in enumerate(about["at"]) if n >= 30]
+        for name, arm in ARMS.items():
+            if name == "the right maker" and any(a["crowd"] == 0 for a, _ in data.values()):
+                continue
+            x = {m: np.array([[lost(s, says(s, a, at=i, **arm), measure) for i in range(len(a["at"]))] for s in d]) for m, (a, d) in data.items()}
+            cells = []
+            for i in range(len(about["at"])):
+                each = [mean(v[:, i]) for v in x.values()]
+                cells.append(cell(np.mean([e[0] for e in each]), sum(e[1] ** 2 for e in each) ** 0.5 / len(each)))
+            print(f"{name:18}" + "".join(f" | {c:>15}" for c in cells) + "".join(f" | {cell(*mean(v[:, late].mean(axis=1))):>16}" for v in x.values()))
+
+
+def main():
+    words = [w for w in sys.argv[1:] if not w.startswith("--")]
+    if words[0] == "known":
+        known(words[1], words[2:])
+    else:
+        raise SystemExit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

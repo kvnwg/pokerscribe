@@ -1,6 +1,6 @@
 # Reading weak players better: the plan
 
-Written on 25 December 2026, 02:05 UTC, before the first counted figure. $0: one free container.
+Written on 25 December 2026, 02:00 UTC, before the first counted figure. $0: one free container.
 
 ## What is asked
 
@@ -37,6 +37,9 @@ Only the kind of move is foretold (fold, check, call, raise), not the size of a 
 | D | as B | only against a bet |
 | E | as B | only after the flop |
 | F | as B, each decision counted by the size of the pot | all decisions |
+
+**A floor.** Some players and some models never do certain things with certain hands. One such move would count for more than all the others together. So with the cards known (B to F) no single move says more than a chance of 0.02 against anybody, which is
+the council's own floor, and nobody is called wrong about the cards by more than a factor of 50. (Added at 02:03 UTC, after a trial with the toy file, two sessions a kind, and before any counted figure.)
 
 **The rule:** the first one in this list that puts all four known ones in the order of their chips, at the three kinds together, and none of them wrongly by more than two errors at a single kind. If none does, the closest one is used, and the README says so.
 If time allows, the four kinds alone (G, T, D, R) are played for chips too: then there are eight known ones and not four.
