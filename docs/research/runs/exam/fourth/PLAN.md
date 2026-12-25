@@ -79,6 +79,17 @@ These sentences stand on V1's card whatever the verdict. The figures in them com
 5. **V1 and V0 never sat at one table.** They took the same seat, one after the other.
 6. **One of V1's models comes from the same maker as each weak kind here.** A lead that lives from that shows here and not against real people.
 
+**Point 3 is being worked out now,** by another session on a lab file, $0 (`../../council/planner/` on `claude/outside-base-1`, first parts at about 16:00 UTC). Its bar: what five councils cost beyond five plain files over a session of 300 hands has its upper bound under 5. The line for either answer, written before any of its figures (X the win, E its error, U the upper bound):
+
+| What it finds | Point 3 then says |
+| --- | --- |
+| It holds | An attacker who plans a whole session ahead didn't sit here. Before this exam, on a lab file and not on this one, the best plan won X ± E bb/100 more from five of these councils than the best attacker wins from five plain files. Its upper bound U is under the 5 that was asked |
+| A hole | **An attacker who knows our file, the council and its account, and plans a whole session ahead, wins X ± E bb/100 more from five of these councils than the best attacker wins from five plain files (on a lab file). 5 was the most allowed. So V1 doesn't become our best bot at this price, whatever this exam says** |
+| Not finished yet | As it stands above |
+
+- **"It holds" counts only at the price it was played with, or a higher one.** A booked blind buys 1 / (5 x price) open hands: 1.3 at a price of 0.15, but 2.2 at 0.09. The study plays V1 and V1b at 0.15 and V1b at its own lab price. Council-1 works out the price that sits here, on the real file. If that one is lower, the study has to be worked out again at it before this line may be used.
+- **The scorecard prints point 3 from the code** (`new_council_beside` in `tools/exam/make_config.py`), and no field of the settings page changes it. Until that is changed, the card says "played nowhere" whatever the study finds, and the right line has to stand in `RESULTS.md` beside it.
+
 ## V1's name and words
 
 They come last, on one page, `settings.json` in this folder. `prepare.py fill` writes most of it from the results of the council's own rented job (`LAUNCH.md`):
@@ -284,6 +295,41 @@ The council's own plan (`../../council/next_version/PLAN.md`, step 4) says that 
 and stops if the settings file would start the exam without the people.
 
 It asks about V1 only. A "no" there would stop a new file's exam too, so the kit refuses the switch while a new file sits.
+
+## The clock on launch day
+
+**With the sealed people first, about 161 minutes from the first command to the last table,** or 190 if the councils think 1.3 times as long. Launched at 20:19 UTC, the last table ends at about 22:55, or 23:25.
+
+| In this order | Minutes | Together |
+| --- | --- | --- |
+| Steps 1 to 4 of `LAUNCH.md`, by hand (my guess, nobody has timed them) | 5 | 5 |
+| Start, build, the known reading, the files | 15 | 20 |
+| The sealed people | 10 | 30 |
+| The plain file's tables, and the exam's checks on itself | 9 | 39 |
+| The attackers | 5 | 44 |
+| BR6 | 26 | 70 |
+| The two councils' tables. Before the last one there is no answer about V1 | 91 | 161 |
+
+**Before the first command** the settings page has to be on main: commands A to C, about 5 minutes, then the checks of the pull request, about 18 minutes in each of the last four, then the merge. That is about 35 minutes with steps 1 to 4. **So council-1's GO ON is needed by about 19:35 UTC for a launch before 20:20, with ten minutes to spare,** and council-1 (about 70 minutes) has to start by about 18:25.
+If Google takes the Spot machine back after 20:20, step 6 starts it again. That is the same run, begun in time, but whoever launches should know it.
+
+**If only 60 minutes are left until 20:20, nothing has to be left out.** Only the launch has to come before that hour, and it is ready after about 35.
+
+**If the machine itself had only 60 minutes, there would be no answer.** What could go, and what goes with it (nothing here is changed, and the sizes are fixed before the first judging hand):
+
+| Left out | Minutes saved | Price saved | What is lost |
+| --- | --- | --- | --- |
+| The sealed people first | 10 | $0.26 | No rule of the exam. But the council's own plan asks for them before any switch. Later, on a machine of their own, they cost about 27 minutes and $0.69, and the exam's judging seeds are used up even if V1 then fails there |
+| The other seating with 300 sessions instead of 450 | 17 | $0.43 | V1b's chance falls from 0.89 to 0.84 (lab figures with their errors) |
+| That, and 1,200 sessions instead of 1,800 at each weak kind | 26 | $0.67 | V1b's chance falls to 0.82. If it is truly level with V0 at `amateur`: 0.59 instead of 0.79 |
+| That, and 200 in the other seating | 38 | $0.96 | V1b's chance falls to 0.72 |
+| BR6 | 26 | $0.66 | The exam's check on itself. Without it the reader says "it can't be trusted yet", and nobody is adopted |
+| The attackers | 5 | $0.13 | The same: a version whose attackers are missing is never adopted |
+| Start, and the plain file's tables | none | none | They can't go. V1 is read against R+ through them |
+
+- **Start, the plain file's tables and the attackers take 29 minutes.** That leaves 31 of 60 for the councils, with the people and BR6 both out: about 300, 900 and 100 sessions, a chance of 0.42 for V1b, and still no answer before BR6 is played. The launch's rule asks for one half.
+- **What fits into 60 minutes is the sealed people alone:** about 27 minutes, $0.69, with the council's own reader (`tools/council/sealed.py`). This kit has no switch for them alone, because after a win its exam starts by itself.
+- **If time is short, my order is:** first the other seating with 300, then 1,200 at the weak kinds. The people, BR6 and the attackers stay.
 
 ## A new file of ours in the same exam ("F"), off
 
