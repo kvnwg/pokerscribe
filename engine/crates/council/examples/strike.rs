@@ -8,7 +8,8 @@
 //! ```
 //!
 //! `--slots`: a line a slot, `SLOT SESSION HANDS` (`read.py choose`): the notes that five councils had then. Slot K plays the deals from
-//! K times `--deals` on. Without `--notes` the councils know nobody (give them `notes=off&gate=off`: open to everybody). Writes `NAME_SETTINGS_K_SESSION_HANDS.csv`, without notes and for plain files `NAME_SETTINGS_K.csv`, and leaves alone what is there.
+//! K times `--deals` on. `--council` may hold the words of a trial (`council::agent::Trial`), such as `pull=1:1:0.03`: the notes must then come from a council with the same ones.
+//! Without `--notes` the councils know nobody (give them `notes=off&gate=off`: open to everybody). Writes `NAME_SETTINGS_K_SESSION_HANDS.csv`, without notes and for plain files `NAME_SETTINGS_K.csv`, and leaves alone what is there.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -27,12 +28,12 @@ fn main() {
     let get = |key: &str, usual: &'static str| args.get(key).copied().unwrap_or(usual);
     let number = |key: &str, usual: &'static str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
     let seed = number("seed", "0");
-    assert!([1_317_111..=1_317_200, 1_317_781..=1_317_800, 1_317_941..=1_317_980].iter().any(|x| x.contains(&seed)), "--seed: one of the council's");
+    assert!([1_317_111..=1_317_200, 1_317_781..=1_317_800, 1_317_881..=1_317_980].iter().any(|x| x.contains(&seed)), "--seed: one of the council's");
     let (deals, first, count) = (number("deals", "300"), number("first", "0"), number("count", "8"));
     let sep = if get("file", "").contains('?') { '&' } else { '?' };
     let open = |options: &str| {
         let name = format!("{}{sep}{options}", get("file", ""));
-        Arc::new(Named::parse(&name).and_then(|x| x.open()).unwrap_or_else(|e| panic!("{name}: {e}")))
+        Arc::new(Named::open_on_trial(&name).unwrap_or_else(|e| panic!("{name}: {e}")))
     };
     let plain = open("salt=1&home=seat&kinds=none&notes=off&gate=off");
     let council: Option<Arc<Council>> = (get("council", "plain") != "plain").then(|| open(get("council", "")));

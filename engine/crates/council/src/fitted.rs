@@ -290,10 +290,21 @@ impl Curves {
 /// No chance is nearer to 0 or 1 than this while corrections are learned.
 pub const FLOOR: f64 = 0.02;
 
+/// Which models a council fits, and how. Notes on paper say it, so that no other council takes them for its own.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Way {
+    pub pull: Pull,
+    /// So many of each kind are fitted, from the `set` on ([`crate::agent::Fixed::set`]), and the best `asked` of them are asked.
+    pub fitted: usize,
+    pub asked: usize,
+    pub set: usize,
+}
+
 /// The fitted models of one player during a session.
 #[derive(Clone, Debug, Default)]
 pub struct Tailor {
-    /// By kind and by model that is fitted.
+    pub(crate) way: Option<Way>,
+    /// By kind and by model that is fitted. Notes read from paper have none: a council can play with them, but not learn on.
     curves: Vec<Vec<Curves>>,
     /// By kind: the models asked, from the best, with their number and how well each foretold the player, as a logarithm.
     pub(crate) best: Vec<Vec<(usize, Model, f64)>>,
@@ -302,30 +313,87 @@ pub struct Tailor {
 }
 
 impl PartialEq for Tailor {
-    /// All the rest is worked out from the curves.
+    /// Whether a council plays the same with both. The curves only say how they came about.
     fn eq(&self, other: &Tailor) -> bool {
-        self.curves == other.curves
+        self.way == other.way && self.kinds == other.kinds && self.best.len() == other.best.len() && self.best.iter().zip(&other.best).all(|(a, b)| fits(a).eq(fits(b)))
     }
+}
+
+/// The models asked of a kind: their numbers, their corrections, and how well each foretold the player.
+fn fits(best: &[(usize, Model, f64)]) -> impl Iterator<Item = (usize, &Fit, f64)> {
+    best.iter().map(|(i, model, told)| {
+        let Model::Fitted(_, fit) = model else { unreachable!("they are fitted") };
+        (*i, fit, *told)
+    })
 }
 
 impl Tailor {
     /// The hand is over at `s`: learns from what `seat` did in it, and fits the models anew. `who` are the models that are fitted, by kind and by
-    /// their number in it; `asked` of each kind are kept.
-    #[allow(clippy::too_many_arguments)]
-    pub fn add(&mut self, library: &[Vec<Model>], who: &[Vec<usize>], pull: &Pull, asked: usize, s: &State, us: usize, seat: usize) {
+    /// their number in it; [`Way::asked`] of each kind are kept.
+    pub fn add(&mut self, library: &[Vec<Model>], who: &[Vec<usize>], way: &Way, s: &State, us: usize, seat: usize) {
+        assert!(self.way.is_none() || !self.curves.is_empty(), "notes from paper don't say what the models learned from");
+        self.way = Some(*way);
         self.curves.resize_with(library.len(), Vec::new);
         self.best.clear();
         self.kinds.clear();
         for ((kind, who), curves) in library.iter().zip(who).zip(&mut self.curves) {
             curves.resize_with(who.len(), Curves::default);
             learn(&who.iter().map(|&i| &kind[i]).collect::<Vec<_>>(), s, us, seat, FLOOR, curves);
-            let mut fits: Vec<(usize, Fit, f64)> = who.iter().zip(curves).map(|(&i, x)| { let (fit, told) = x.fit(pull); (i, fit, told) }).collect();
+            let mut fits: Vec<(usize, Fit, f64)> = who.iter().zip(curves).map(|(&i, x)| { let (fit, told) = x.fit(&way.pull); (i, fit, told) }).collect();
             fits.sort_by(|a, b| b.2.total_cmp(&a.2));
             let best = fits[0].2;
             self.kinds.push(best + (fits.iter().map(|x| (x.2 - best).exp()).sum::<f64>() / fits.len() as f64).ln());
-            fits.truncate(asked);
+            fits.truncate(way.asked);
             self.best.push(fits.into_iter().map(|(i, fit, told)| (i, Model::Fitted(Arc::new(kind[i].clone()), fit), told)).collect());
         }
+    }
+
+    /// As words, and back, to the last digit: the way, and by kind how well it did, how many models are asked, and of each its number, how well it
+    /// did and its corrections. What the models learned from isn't in it.
+    pub(crate) fn words(&self) -> String {
+        let Some(Way { pull: Pull { before, after, floor }, fitted, asked, set }) = self.way else { return String::new() };
+        let mut words = format!("{before:?}:{after:?}:{floor:?}:{fitted}:{asked}:{set}");
+        for (told, best) in self.kinds.iter().zip(&self.best) {
+            words += &format!(" {told:?} {}", best.len());
+            for (i, fit, told) in fits(best) {
+                words += &format!(" {i} {told:?}");
+                fit.by.iter().for_each(|x| words += &format!(" {x:?}"));
+            }
+        }
+        words
+    }
+
+    pub(crate) fn of_words(words: &str, library: &[Vec<Model>]) -> Result<Tailor, String> {
+        fn next<T: std::str::FromStr>(words: &mut dyn Iterator<Item = &str>) -> Result<T, String> {
+            let word = words.next().ok_or("notes: the fitted models end too early")?;
+            word.parse().map_err(|_| format!("notes: {word:?} among the fitted models"))
+        }
+        let (way, rest) = words.split_once(' ').unwrap_or((words, ""));
+        let (way, rest) = (&mut way.split(':'), &mut rest.split(' ').filter(|x| !x.is_empty()));
+        let pull = Pull { before: next(way)?, after: next(way)?, floor: next(way)? };
+        let way = Way { pull, fitted: next(way)?, asked: next(way)?, set: next(way)? };
+        let mut tailor = Tailor { way: Some(way), ..Tailor::default() };
+        for kind in library {
+            tailor.kinds.push(next(rest)?);
+            let mut best = vec![];
+            for _ in 0..next::<usize>(rest)? {
+                let (i, told): (usize, f64) = (next(rest)?, next(rest)?);
+                let mut fit = Fit { floor: pull.floor, ..Fit::default() };
+                for x in &mut fit.by {
+                    *x = next(rest)?;
+                }
+                let model = kind.get(i).ok_or(format!("notes: a kind of {} models has no number {i}", kind.len()))?;
+                best.push((i, Model::Fitted(Arc::new(model.clone()), fit), told));
+            }
+            if best.is_empty() {
+                return Err("notes: a kind without a fitted model".into());
+            }
+            tailor.best.push(best);
+        }
+        if rest.next().is_some() {
+            return Err("notes: more fitted models than the council has kinds".into());
+        }
+        Ok(tailor)
     }
 }
 

@@ -16,7 +16,7 @@ use outside::plcp::reader::Reader;
 use crate::account::paid;
 use crate::cards::{Starts, STARTS};
 use crate::dice::{mix, Dice};
-use crate::fitted::Pull;
+use crate::fitted::{Pull, Way};
 use crate::fixed::{judge_by, spot, turned, Asked, Candidate, Clock, Followed, Others, Weighing, GROUP};
 use crate::gaps::{unstored, Untold, PLCP, QUIET};
 use crate::models::{library, Kind, Model};
@@ -458,6 +458,33 @@ impl Council {
         if self.options.pays.is_some() { notes.with_credit(self.options.credit) } else { notes }
     }
 
+    /// Whether the notes say how many hands were seen: in a trial.
+    fn counts_hands(&self) -> bool {
+        self.trial != Trial::default()
+    }
+
+    /// Which models it fits to each player, and how, if a trial asks for it.
+    fn way(&self) -> Option<Way> {
+        let (pull, fixed) = (self.trial.pull?, self.options.fixed.as_ref()?);
+        Some(Way { pull, fitted: self.trial.fitted, asked: fixed.asked, set: fixed.set })
+    }
+
+    /// The notes of a line ([`Notes::line`]) as this council has them at the table after `hands` hands of a session. A council that fits models to
+    /// the players takes only notes of one that fits the same ones in the same way. One that doesn't leaves those models out, wherever the notes
+    /// come from.
+    pub fn recall(&self, line: &str, hands: u32) -> Result<Notes, String> {
+        let mut notes = Notes::of_line(line, &self.library)?;
+        notes.hands = if self.counts_hands() { hands } else { 0 };
+        let (ours, theirs) = (self.way(), notes.tailor.as_ref().and_then(|x| x.way));
+        match (ours, theirs) {
+            (None, _) => notes.tailor = None,
+            (Some(ours), Some(theirs)) if ours == theirs => {}
+            (Some(ours), Some(theirs)) => return Err(format!("notes with models fitted by {theirs:?}, the council's way is {ours:?}")),
+            (Some(_), None) => return Err("notes without fitted models, and the council plays with some (pull=)".into()),
+        }
+        Ok(notes)
+    }
+
     /// Whether the notes alone say that a player is surely unlike us.
     fn known_unlike_us(&self, notes: Option<&Notes>) -> bool {
         self.unlike_us(notes, self.library.iter().map(|_| 1.0), 1.0)
@@ -629,9 +656,9 @@ impl Player for Seated {
                     Some(loudest) => notes.add_capped(library, &self.reading, &s, view.seat(), seat, loudest),
                     None => notes.add(library, &self.reading, &s, view.seat(), seat),
                 }
-                notes.hands += (self.council.trial != Trial::default()) as u32;
-                if let (Some(pull), Some(fixed)) = (&self.council.trial.pull, &self.council.options.fixed) {
-                    notes.fit(library, &self.council.fitted, pull, fixed.asked, &s, view.seat(), seat);
+                notes.hands += self.council.counts_hands() as u32;
+                if let Some(way) = self.council.way() {
+                    notes.fit(library, &self.council.fitted, &way, &s, view.seat(), seat);
                 }
                 if let Some(costs) = costs {
                     let shown = view.shown(seat).is_some();
@@ -817,6 +844,14 @@ impl<'a> Named<'a> {
     /// Opens the council on its file, for a table of six.
     pub fn open(&self) -> Result<Council, String> {
         Ok(Council::new(self.open_file()?, self.options.clone()))
+    }
+
+    /// [`Named::parse`] and [`Named::open`], and `rest` may hold the words of a trial too ([`Trial::split`]). For the programs that measure: the
+    /// name of an agent can't ask for one.
+    pub fn open_on_trial(rest: &str) -> Result<Council, String> {
+        let (file, options) = rest.split_once('?').unwrap_or((rest, ""));
+        let (trial, options) = Trial::split(options)?;
+        Ok(Named::parse(&format!("{file}?{options}"))?.open()?.on_trial(trial))
     }
 
     /// The strategy file alone.
