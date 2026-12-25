@@ -62,7 +62,7 @@ If he says something else for this one, the manager writes it into `settings.jso
 | refused only at the weak tables | adopted | R4 stays | The file with the council. The owner hears both |
 | **refused among strong files (all, or the strangers), in the other seating, or by an attacker** | **refused too, whatever its own figures say** | R4 stays | R4 stays |
 | not shown, or refused only at the weak tables | anything else | R4 stays | R4 stays |
-| no answer | no answer | R4 stays | R4 stays |
+| no answer: something is missing, or it was played in full and isn't settled | no answer, because it is read through the file | R4 stays | R4 stays |
 
 **Which bot is fielded, this one or the outside bot's file with the council, is the owner's word in every case.** The answer page ends with one table for him: both bots over R4, each from its own exam, at the strangers
 that sat in both, and at the weak tables, each kind and all, with the error of the difference. The outside bot's own table stands by itself, because that bot can't sit against itself. **No verdict comes from that table.**
@@ -133,6 +133,18 @@ The council's row is no guess any more: on the bigger tree's lab file it takes 7
 time runs out, only the council's version has no answer. BR6 in the new tree and `off6` are the last steps, and `off6` goes first, because it takes a minute.
 
 **If the machine is taken away once** (Spot), a new one starts from the finished tables and loses about 20 minutes. Then BR6 in the new tree is cut, and at the lab's speed the council's version may have no answer.
+
+## The small whole run, on a free container
+
+Done on 25 December 2026, $0, 81 minutes on 4 cores (`dry_run.py`). Small lab files, 10 card groups and a few minutes of training each, one of them in the bigger tree. Only the outside bot's file is the real one. Tuning
+seeds 1,316,654 to 1,316,657. **The figures say nothing about any full-size file.** What it shows:
+
+- **The job works from start to end with the switch on "yes"**, in the order of the table above. The four bad versions were refused, each by the check that is there for it, `twin` read exactly 0, the known reading came
+  out the same to the last digit, and nobody made an illegal move. BR6 in the new tree and `off6` ran as the last steps.
+- **With the switch on "no" the plain file's tables are the same to the last digit**: all 36 tables of the file and of `twin`, both tests and both seatings.
+- **The page gives an answer for each version.** Both won clearly at the weak tables (+3.21 ± 0.53 and +18.53 ± 1.91 over the lab's R4), and neither got a verdict: the outside bot's tables have only 60 sessions there,
+  too few for the limits among strong files. The page says so, and that nothing more will come.
+- **`off6` runs and is read.** It wins 18.69 ± 10.83 more from the bigger tree's file than from the lab's R4. Those are only 1,000 deals, too few to say how much; the exam plays 100,000.
 
 ## Trade-offs
 

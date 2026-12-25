@@ -257,7 +257,11 @@ def test_the_council_that_isnt_done_leaves_the_files_answer(kit):
     said = " ".join(pair(kit, GOOD, {"weak": 12.0, "strong": -0.6}, council_se=0.6))
     assert "**new with the council on top isn't settled**, though everything was played: strong files against today's best: not enough yet" in said and "Our best own bot" not in said
     # The other way round nobody has an answer: the council is read through the file.
-    assert pair(kit, GOOD, TOP, drop=[R.play_name("versions", 1, "formula")]) == ["No answer yet: not yet."]
+    said, = pair(kit, GOOD, TOP, drop=[R.play_name("versions", 1, "formula")])
+    assert said.startswith("No answer yet: not yet. Still open: ") and "adopted" not in said
+    # Nor if the file has played everything and still can't be told: the page doesn't wait for something that won't come.
+    said, = pair(kit, {"weak": 4.0, "strong": -0.6}, TOP, se=0.8)
+    assert said.startswith("**No answer: new isn't settled**, though everything was played: strong files against today's best: not enough yet") and said.endswith("best stays today's best.")
 
 
 def test_the_two_bots_side_by_side(kit, tmp_path):

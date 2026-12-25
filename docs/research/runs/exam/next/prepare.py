@@ -237,7 +237,9 @@ def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:
         out = [f"**{new} is refused.** It breaks a limit: {'; '.join(row['reasons'])}." if row["judged"]["fails"] else
                f"**{new} isn't shown to be better.** It breaks no limit, but it has no clear win."]
     else:       # whoever is read through it has no answer either
-        return [f"No answer yet: {row['verdict']}."]
+        open_ = "; ".join(row["reasons"])
+        return [f"**No answer: {new} isn't settled**, though everything was played: {open_}. {best} stays today's best." if R.played(row["config"], row["measured"]) else
+                f"No answer yet: {row['verdict']}. Still open: {open_}."]
     if top is None:
         return out + [then(plain, None, new, best, held, None)]
     other, limits = read["rows"][top], R.failed(row["judged"]) & set(ABOUT_THE_FILE)

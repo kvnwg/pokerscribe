@@ -12230,6 +12230,20 @@ The six pairs of trainings again (bigger tree and today's, 128 hands a deal, 60 
 - That it adds more to the bigger tree (+1.21 ± 0.46) wasn't the question, and two pairs show about none of it: not proven.
 - **Not measured:** full-size files with 200 card groups, and the council among strong players on this tree.
 
+## The next exam's kit judges two versions: the bigger tree's file, alone and with the safer council (25 Dec 2026, $0)
+
+A kit, no strength result, and nothing launched. `runs/exam/next/PLAN.md` and `LAUNCH.md`.
+
+- **Two versions, one exam, cap $4 as before.** `big-tree` is the plain new file. `big-tree-council` is the same file with the frozen council that passed on the outside bot's file, read in two steps through the plain
+  file. A switch in `settings.json` turns it on, "no" until two free lab tests have passed. With "no" the plain file sees the same cards.
+- **The outside bot plays through our own reader**, the same bot to the last digit. That saves its locked-up server and about 35 minutes, which pays for the council. The seven old tables are gone, after two exams as planned.
+- **What each pair of verdicts means is fixed before any hand**, in the plan and in code with tests. A limit broken by the file refuses the council's version too, except at the weak tables alone. Which bot is fielded is the
+  owner's word; one table sets it beside the outside bot's file with the council, from the second exam.
+- **Time, estimated:** all that decides after about 86 minutes, or 117 at the lab's speed; the whole run about 136 minutes and $3.45. BR6 in the new tree is last and may be cut.
+- **The chances, by the training's own plan** (`chances.py`): the file adopted 0.93, with the council 0.77, if it is 0.2 behind R4 among strong files, +2.4 at the weak tables. At 0.5 behind: 0.31 and 0.11. The loss among strong files decides.
+- **A small whole run** with lab files, 81 minutes on 4 cores, tuning seeds 1,316,654 to 1,316,657: the job works from start to end, all four bad versions refused, `twin` 0, the known reading the same, the plain tables
+  the same to the last digit with the switch on "no".
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
