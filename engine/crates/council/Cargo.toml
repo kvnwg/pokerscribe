@@ -18,6 +18,7 @@ outside = { path = "../outside" }
 # The trainer whose practice table the models sit at (examples/practise.rs, tests/practice_table.rs).
 cfr = { path = "../cfr" }
 exam = { path = "../exam" }
+folk = { path = "../folk" }
 gut = { path = "../gut" }
 lbr6 = { path = "../lbr6" }
 rayon = "1"
