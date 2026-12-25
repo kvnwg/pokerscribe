@@ -1,6 +1,6 @@
 # The next tree with four times the training: is it ahead at full size after all? The plan ($0)
 
-**THE NIGHT'S LOOK: running** (22:58 UTC): on machine 1 since 22:57, on machine 3 since about 21:00 by its branch, machines 2 and 4 are starting. **Start it detached, as under "Commands": a session's background task ends after two hours at most, and one training takes 160 minutes.** No figure of it exists yet
+**NIGHT'S LOOK, machine 1: training** since 23:00 UTC (`mwi` first, until about 01:43; then `wide`, until about 05:00; the end at about 06:30). Machine 2 trains since 22:53, machine 3 as well. **Start it detached, as under "Commands": a session's background task ends after two hours at most, and one training takes 160 minutes.** No figure of it exists yet
 
 Written on 25 December 2026, 20:00 UTC, before any file of it was trained. The manager's order of 19:58 UTC. A lab test: $0, it adopts nothing, launches nothing and changes no rule.
 
