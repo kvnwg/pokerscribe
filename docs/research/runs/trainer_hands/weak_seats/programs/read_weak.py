@@ -2,7 +2,7 @@
 With a05, a10, a20, gr10 and td10 there it also reads the plan's rule (../README.md): the unrelated gain, the honest share, and which form is chosen.
 read_weak.py second FOLDER BASE FORM... GR TD    the second pilot's rule (../PILOT2.md): the forms, and the two files without two kinds.
 read_weak.py council FOLDER BASE FILE...    what is left of a FILE's gain when it and BASE both carry the same council (lab.sh council).
-read_weak.py bold FOLDER BASE FILE...       the bolder files (../BOLDER.md), with gut and trap6; what isn't played yet is a dash, honest gains are bold.
+read_weak.py bold FOLDER BASE FILE...       the bolder files (../BOLDER.md), with gut and trap6; what isn't played yet is a dash, honest gains are bold. gut is left out unless GUT=1 is set (why: the page).
 read_weak.py seen FOLDER                    how well trained the situations are that each file played from (lab.sh seen).
 read_weak.py pack FOLDER GR|TD              one pair of the reading as JSON, from what pair.sh wrote; the council's part as soon as it is there.
 read_weak.py reading LINES                  the reading, once, from LINES/pair-1.json to pair-4.json: the rule is in ../README.md."""
@@ -110,7 +110,7 @@ def second(o, base, *files):
 HONEST = {"gr": ("learned", "folk", "gut"), "td": ("formula", "amateur", "gut")}   # by the file's first letters; the others practised with all four kinds
 def bold(o, base, *files):
     """What the switch needs to know of each file: its price among strangers and to each attacker, and what it wins at the five weak tables. No rule."""
-    T = KINDS + ("gut",); M, B = {t: {} for t in T}, {}
+    T = KINDS + (("gut",) if os.environ.get("GUT") else ()); M, B = {t: {} for t in T}, {}
     for t in T:
         for p in glob.glob(f"{o}/weak-{t}.*.json"):
             d = json.loads(open(p).read().strip().splitlines()[-1]); n = f"{base}-time"
