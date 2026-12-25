@@ -5,6 +5,16 @@ the right maker by construction, brings only +6.3 ± 3.6. The runs at the weak k
 
 The plan, its rules and its seeds were written first: `PLAN.md`. $0, offline. Nothing here adopts anything.
 
+**What it means:**
+
+- **Not shown is not the same as shown to be nothing.** The true gain of the average of five may lie anywhere from -4 to +9 bb/100 (95%). To find a gain of 4 or 6 with this rule would take about 570 or 250 sessions instead of 80.
+- **The voice of a half looks better (+9.2 ± 4.2), but it doesn't pass either.** It is 6.5 ± 3.9 ahead of the plain average of five, and rule 3 asked for 2.5 errors. It is also the best of several, so its figure is a little too good. Whoever wants to know has to ask on fresh cards.
+- **A better idea of these players brings little.** The lent people know the site itself, and even they bring no more than ours. So for the council as it decides today, the gap at real people isn't mainly about the kinds of model. That is less than the room's study had led us to expect.
+- **The usual caution costs nothing here:** the average of four wins +34.1 with it and +33.0 without. **The price costs about a third:** +22.0 at 0.24.
+- **P is slower:** about 63 thousandths of a second for a move instead of 39, on a busy machine.
+
+**Rules 1 and 3 aren't met, so the 600 tables beside B0 aren't played** (rule 4). P stays in the crate, off unless its letter is asked for.
+
 ## With the usual caution and the account
 
 bb/100 more than the plain file, 80 sessions of 300 hands, priced, the error by session. In brackets: how many errors.
@@ -41,5 +51,12 @@ bb/100 more than the plain file. **Priced** means that both moves, ours and the 
 
 **Two things to be careful with:**
 
-1. **P alone had a quarter of the deals.** Every kind gets a full set of deals of its own, so the average of four plays out four times as many hands for a decision. That makes "alone" look worse than its knowledge. I saw this after the figures, so it doesn't change the answer. A run on fresh sessions tests it (`PLAN.md`, section 2, "Added at 08:47 UTC").
-2. **The truth wins less than the best mixture.** That can't be about knowledge. No mix-up was found: the five that the truth knows are the five who sit there, and the players' copies repeated all 1.97 million moves. Few deals are the likeliest reason, and the same run tests it.
+1. **P alone had a quarter of the deals.** Every kind gets a full set of deals of its own, so the average of four plays out four times as many hands for a decision. That makes "alone" look worse than its knowledge. I saw this after the figures, so it doesn't change the answer. 
+2. **The truth wins less than the best mixture.** That can't be about knowledge. No mix-up was found: the five that the truth knows are the five who sit there, and the players' copies repeated all 1.97 million moves. Few deals are the likeliest reason. A run on fresh sessions tests it, for the truth and for the average of four (`PLAN.md`, section 2, "Changed at 10:25 UTC").
+
+## The program for the next version's step 2
+
+`../next_version/PLAN.md` (branch `claude/gifted-hypatia-gvgjrh`) lets three versions play at the folk's open tables of seed 1,317,850. `room` plays them with `--table folk --tables 1317850 --seed 1317850`, the tables and cards of `folk play`. It takes that plan's own seeds too.
+
+- **The forms that leave something out** (`bluffs=`, `folds=`, `calls=`, `weak=`, `rich=`) are a patch, as in `../room_safety/`: `forms.diff` here is its `softer.diff` on top of this branch. `git apply docs/research/runs/council/people/forms.diff` in a new worktree, never pushed.
+- **With P in a council, notes on paper must hold what a player has been through,** because single people have moods. They do now (` past=`), and a council that asks for P refuses notes without it. In the test (`engine/crates/council/tests/paper.rs`) 5 of 103 moves came out differently without it, and none with it. It matters for a price of such a version.
