@@ -75,7 +75,7 @@ Such players never bet more than three pots, so the control can't speak for the 
 
 ## The control failed first, and what was mended (15:07 UTC, step 2 not read yet)
 
-The first asking had two faults, and the control showed both. Its answers for real people were thrown away unread.
+The first asking had two faults, and the control showed both. Its answers for real people were set aside unread.
 
 1. **Where all twelve models of a kind say "impossible", the program gave no number.** Now it does what the council does: any hand, then.
 2. **Nobody else's cards were counted.** Whoever bets big holds good cards more often, and the other player can't hold them too. The council knows its own cards, but in a recorded hand nobody's are known. Now everybody still in is read by our own four kinds, and their likely cards are taken out. It is worth about 0.6 in 100.

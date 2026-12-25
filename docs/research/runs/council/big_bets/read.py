@@ -4,13 +4,16 @@
     python3 read.py draw DIR CASES         step 2's sample, for `big ask`
     python3 read.py ask DIR ASKED.csv      step 2's tables and the rule
     python3 read.py gain ROWS.moves.csv... step 3: all files of one maker together
+    python3 read.py moves ROWS.moves.csv... beside it: which moves V1b's bets of more than three pots after the flop are
 
 Needs numpy.
 """
 
 import csv
+import importlib.util
 import sys
 from collections import defaultdict
+from pathlib import Path
 
 import numpy as np
 
@@ -260,6 +263,21 @@ def show_gain(paths):
             print(f"  {part:30} {x.mean():+6.2f} ± {error(x):4.2f} bb/100, {count[arm, part]:5} moves, {of_it}")
 
 
+def show_moves(paths, arm="2"):
+    spec = importlib.util.spec_from_file_location("council_room_reader", Path(__file__).resolve().parents[1] / "room" / "room.py")
+    room = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(room)
+    won, count = defaultdict(lambda: np.zeros(SESSIONS * len(paths))), defaultdict(int)
+    for i, path in enumerate(paths):
+        with open(path) as f:
+            for r in csv.DictReader(x for x in f if not x.startswith("#")):
+                if r["arm"] == arm and ours(r) > 3 and int(r["street"]) > 0:
+                    won[room.kind_of_move(r)][i * SESSIONS + int(r["session"]) % SESSIONS] += float(r["bb"]) * 100 / HANDS
+                    count[room.kind_of_move(r)] += 1
+    for kind, x in sorted(won.items(), key=lambda x: -abs(x[1].mean())):
+        print(f"  {kind:45} {x.mean():+6.2f} ± {x.std(ddof=1) / len(x) ** 0.5:4.2f} bb/100, {count[kind]:4} moves")
+
+
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
-    {"count": show_count, "draw": draw, "ask": show_ask, "gain": lambda *x: show_gain(x)}[what](*rest)
+    {"count": show_count, "draw": draw, "ask": show_ask, "gain": lambda *x: show_gain(x), "moves": lambda *x: show_moves(x)}[what](*rest)

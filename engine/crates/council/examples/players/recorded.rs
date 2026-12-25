@@ -1,7 +1,7 @@
 //! One recorded hand of a real table, played again by the rules. The lines come from `docs/research/runs/council/big_bets/pull.py`; they stay out of the
 //! repo, and people are hashes in them. What somebody did is an observation and no label of good play.
 
-use council::cards::mask;
+use council::cards::{mask, Starts};
 use council::people::Moods;
 use council::spot::{Did, Seen, SEATS};
 use folk::past::{entered, Past};
@@ -209,4 +209,15 @@ pub fn moods<'a>(hands: impl Iterator<Item = &'a Recorded>, person: u64) -> Mood
         past.add(hand.nets[seat], hand.entered[seat]);
     }
     past.moods()
+}
+
+/// By hand: the chance that somebody whose hands are weighed so holds none of its cards.
+pub fn leaves(weights: &[f64]) -> Vec<f64> {
+    let hands = &Starts::get().hands;
+    let (mut by_card, mut all) = ([0.0; 52], 0.0);
+    for (h, w) in hands.iter().zip(weights) {
+        h.iter().for_each(|&c| by_card[c as usize] += w);
+        all += w;
+    }
+    hands.iter().zip(weights).map(|(h, w)| ((all - by_card[h[0] as usize] - by_card[h[1] as usize] + w) / all).max(0.0)).collect()
 }

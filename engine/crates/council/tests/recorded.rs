@@ -1,5 +1,6 @@
 //! Recorded hands (`examples/players/recorded.rs`), on hands that nobody played.
 
+use council::cards::{mask, Starts, HANDS};
 use council::people::Moods;
 use council::spot::Did;
 use nlhe::Action;
@@ -7,7 +8,7 @@ use nlhe::Action;
 #[allow(dead_code)] // The program uses all of it.
 #[path = "../examples/players/recorded.rs"]
 mod recorded;
-use recorded::{moods, size, still_in, Look, Recorded};
+use recorded::{leaves, moods, size, still_in, Look, Recorded};
 
 /// Seat 3 raises, seat 5 with `stack` calls, and on the flop seat 3 bets two pots.
 fn line(stack: u32, shown: &str, board: &str, won: &str, rest: &str) -> String {
@@ -77,4 +78,15 @@ fn notes_see_only_what_the_table_saw() {
     // Twice this hand: seat 5 is six big blinds down, and entered both times.
     let now = moods([&hand, &hand].into_iter(), 6);
     assert_eq!((now[2], now[5]), (0.06, 0.0));
+}
+
+#[test]
+fn a_hand_is_rarer_when_somebody_else_likely_holds_its_cards() {
+    let hands = &Starts::get().hands;
+    let weights: Vec<f64> = (0..HANDS).map(|i| ((i * 7919) % 13) as f64).collect();
+    let (quick, all) = (leaves(&weights), weights.iter().sum::<f64>());
+    for i in (0..HANDS).step_by(97) {
+        let slow: f64 = hands.iter().zip(&weights).filter(|(h, _)| mask(&h[..]) & mask(&hands[i]) == 0).map(|x| x.1).sum();
+        assert!((quick[i] - slow / all).abs() < 1e-12);
+    }
 }

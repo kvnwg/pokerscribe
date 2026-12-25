@@ -41,7 +41,7 @@ use rayon::prelude::*;
 mod own;
 #[path = "players/recorded.rs"]
 mod recorded;
-use recorded::{moods, size, still_in, Look, Recorded};
+use recorded::{leaves, moods, size, still_in, Look, Recorded};
 
 /// Hands of notes.
 const NOTES: usize = 60;
@@ -212,17 +212,6 @@ impl Spot {
 fn normal(all: [f64; 3]) -> [f64; 3] {
     let whole: f64 = all.iter().sum();
     all.map(|x| x / whole)
-}
-
-/// By hand: the chance that somebody whose hands are weighed so holds none of its cards.
-fn leaves(weights: &[f64]) -> Vec<f64> {
-    let hands = &Starts::get().hands;
-    let (mut by_card, mut all) = ([0.0; 52], 0.0);
-    for (h, w) in hands.iter().zip(weights) {
-        h.iter().for_each(|&c| by_card[c as usize] += w);
-        all += w;
-    }
-    hands.iter().zip(weights).map(|(h, w)| ((all - by_card[h[0] as usize] - by_card[h[1] as usize] + w) / all).max(0.0)).collect()
 }
 
 /// By hand: how likely it is that nobody else in `seats` holds one of its cards, where `range` says how each of them is weighed.
