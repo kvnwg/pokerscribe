@@ -1,6 +1,10 @@
 # Can a training go on from a strategy file alone? ($0)
 
-Started on 24 December 2026, 22:25 UTC. The question and the bar are the manager's. **RESULT: open. The pilot says yes: a training from the strategy alone gets 78 to 98% of what the real numbers give, at three and at six players.** The reading on fresh trainings runs; its rules are below and were pushed before it started (25 December, 01:20 UTC).
+Started on 24 December 2026, 22:25 UTC. The question and the bar are the manager's. **RESULT, read once on 25 December, 05:57 UTC: d FAILS its bar. It passes the two rules about strength and breaks the one about the attacker.**
+
+- **Strength: yes.** After the same 1.5 million further rounds, a training from the strategy alone is 2.10 ± 0.02 ahead of X among strangers. The real numbers give 2.62 ± 0.02, so it gets 80% of that. In all four fresh trainings.
+- **The attacker: no.** fcpa6 wins 6.07 ± 0.79 more from d than from X, 7.6 errors. In all four fresh trainings.
+- **With the harder holes it fails twice:** 41% of b's gain (half was asked), and fcpa6 wins 5.57 ± 0.72 more.
 
 **Like you're five.** A player who has practised for years writes down what they do in every situation, but not why. Can somebody else read that notebook and go on practising from there, instead of starting again? The outside bot's file is such a
 notebook: 20 billion hands of practice, and only the finished answers in it.
@@ -133,5 +137,38 @@ leaves 0.5%, far less than B has. In our own pages B lacks an answer for 0.2 to 
 **What it can't say.** X is a lab file: 3.5 rounds for each situation it met, B 8.4. The gain shrinks as X gets better, so the size of the gain here is not B's. All files of one training share their card groups, except the stranger.
 
 **Corrected later, 25 December, 03:00 UTC, before the reading, no rule changed:** B stores 8.4% of its game's situations, not 8.9%. Its game has 28.4 billion of them, not 26.6: the older count had a wrong raise size for the small blind.
+
+## The reading (25 December, 05:57 UTC, measured, read once)
+
+Four fresh trainings, bb/100. The program's own output is `reading.txt`, every match is in `reading.tar.xz`.
+
+| | Training 1 | 2 | 3 | 4 | Together |
+| --- | --- | --- | --- | --- | --- |
+| a. X, among strangers | -1.57 | -1.57 | -1.53 | -1.53 | -1.55 ± 0.02 |
+| b. The real numbers, minus X | +2.66 | +2.60 | +2.67 | +2.57 | +2.62 ± 0.02 |
+| c. From nothing, minus X | -1.79 | -1.79 | -1.90 | -1.85 | -1.83 ± 0.03 |
+| **d. From the strategy alone, minus X** | +2.15 | +2.11 | +2.11 | +2.04 | **+2.10 ± 0.02** |
+| d from the harder holes, minus X | +1.11 | +1.06 | +1.11 | +1.02 | +1.08 ± 0.02 |
+| **fcpa6 wins more from d than from X** (+40.51 ± 0.66) | +5.70 | +8.38 | +5.40 | +4.79 | **+6.07 ± 0.79** |
+| fcpa6 wins more from d with the harder holes | +5.91 | +6.95 | +5.85 | +3.55 | +5.57 ± 0.72 |
+
+| The bar | d | d from the harder holes |
+| --- | --- | --- |
+| 1. Ahead of X by 2.5 errors among strangers | **Holds** (88 errors) | Holds (49) |
+| 2. At least half of b's gain | **Holds** (80%) | **Fails** (41%) |
+| 3. fcpa6 doesn't win 2.5 errors more from it | **Fails** (7.6 errors more) | **Fails** (7.8) |
+
+Beside it, no rule:
+
+| | d minus X | |
+| --- | --- | --- |
+| The exam's three weak kinds | +3.65 ± 0.25 | b minus X +2.97 ± 0.25, the harder holes +0.71 ± 0.27 |
+| `formula`, `amateur`, `learned` | +3.34, +6.85, +0.76 | ± 0.24 to 0.30 |
+| At one table with X | +3.17 ± 0.06 | with c +3.98 ± 0.08 |
+| Resized bets | +3.12 ± 0.51 | |
+| Always the smallest raise | +10.64 ± 4.57 | +20, +17, +1, +5: one training here is luck |
+| Always raises the pot | +54.13 ± 9.44 | +66, +48, +30, +72: here too |
+
+The reading had fcpa6 play against X and d only. So it can't say whether the start from the file makes the attacker's win, or any short training the new way.
 
 Programs: `programs/`, and `pilot/` for the ways that lost and all the pilot's matches. Engine: one function that edits a run's numbers (`Mccfr::edit_dense_sets`), which no training calls by itself. Seeds 1,317,601 to 1,317,700.
