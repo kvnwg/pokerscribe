@@ -157,20 +157,23 @@ impl Invented {
             0 => Action::Fold,
             1 => Action::Check,
             2 => Action::Call,
-            _ => {
-                let to = if f.preflop {
-                    if f.unraised() {
-                        (2.5 + 1.5 * z) * f.bb
-                    } else {
-                        f.bet * 3.0
-                    }
-                } else if f.free() {
-                    f.bet + f.bb.max((self.size.0 + (self.size.1 - self.size.0) * z) * f.pot)
-                } else {
-                    f.bet * 3.0 + f.pot * 0.2
-                };
-                raise_to(s, f.most.min(to))
-            }
+            _ => self.raise(s, f, z),
         }
+    }
+
+    /// Its bet or raise, with a number `z` from 0 to 1 for the size.
+    pub(crate) fn raise(&self, s: &State, f: &Facts, z: f64) -> Action {
+        let to = if f.preflop {
+            if f.unraised() {
+                (2.5 + 1.5 * z) * f.bb
+            } else {
+                f.bet * 3.0
+            }
+        } else if f.free() {
+            f.bet + f.bb.max((self.size.0 + (self.size.1 - self.size.0) * z) * f.pot)
+        } else {
+            f.bet * 3.0 + f.pot * 0.2
+        };
+        raise_to(s, f.most.min(to))
     }
 }

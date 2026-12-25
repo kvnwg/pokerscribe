@@ -1,0 +1,16 @@
+the average                      fcpa6: five open councils lose +0.478 ± 0.116 a hand, 8 sessions
+the average                      trap6: five open councils lose +0.918 ± 0.125 a hand, 8 sessions
+two errors off                   fcpa6: five open councils lose +0.397 ± 0.088 a hand, 8 sessions; minus the average -0.081 ± 0.124
+two errors off                   trap6: five open councils lose +0.806 ± 0.108 a hand, 8 sessions; minus the average -0.112 ± 0.129
+no extra bluffs                  fcpa6: five open councils lose +0.358 ± 0.104 a hand, 8 sessions; minus the average -0.120 ± 0.123
+no extra bluffs                  trap6: five open councils lose +0.502 ± 0.107 a hand, 8 sessions; minus the average -0.416 ± 0.130
+no extra bluffs, no extra folds  fcpa6: five open councils lose +0.362 ± 0.092 a hand, 8 sessions; minus the average -0.116 ± 0.127; minus no extra bluffs +0.004 ± 0.126
+no extra bluffs, no extra folds  trap6: five open councils lose +0.554 ± 0.102 a hand, 8 sessions; minus the average -0.364 ± 0.131; minus no extra bluffs +0.052 ± 0.127
+today: price 0.06
+today, safe price: price 0.09
+the average: price 0.06
+the average, credit buys today's: price None
+the average, safe price: price 0.24
+two errors off, safe price: price 0.21
+no extra bluffs, safe price: price 0.15
+no extra bluffs, no extra folds, safe price: price 0.16

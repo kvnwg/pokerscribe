@@ -125,6 +125,16 @@ fn moves(s: &State, raises: u32) -> Moves {
     out
 }
 
+/// The key of the entry for the betting `line` and a card group.
+#[inline(always)]
+pub fn key(line: u64, group: usize) -> u64 {
+    const GOLDEN: u64 = 0x9E37_79B9_7F4A_7C15;
+    let mut z = line ^ (group as u64 + 1).wrapping_mul(GOLDEN);
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    (z ^ (z >> 31)) | 1
+}
+
 /// The seats that are all in in `game` but not in `real`, one bit each.
 fn short(game: &State, real: &State) -> u8 {
     let seats = (0..game.num_players()).filter(|&p| game.is_all_in(p) && !real.is_all_in(p));
@@ -217,11 +227,7 @@ impl Walk {
     /// The key of the entry for a card group.
     #[inline]
     pub fn key(&self, group: usize) -> u64 {
-        const GOLDEN: u64 = 0x9E37_79B9_7F4A_7C15;
-        let mut z = self.line ^ (group as u64 + 1).wrapping_mul(GOLDEN);
-        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-        (z ^ (z >> 31)) | 1
+        key(self.line, group)
     }
 
     /// The number of the betting so far (the same for every card group).
@@ -242,18 +248,43 @@ impl Walk {
             return;
         };
         self.strange |= !exact || i != read;
-        let line = (self.line.rotate_left(23) ^ (i as u64 + 1)).wrapping_mul(0x9E37_79B9_7F4A_7C15);
-        self.line = line ^ (line >> 29);
-        let (street, m) = (self.game.street(), list.as_slice()[i]);
-        self.game.apply(m).expect("a move of its own game");
+        self.play(i, list.as_slice()[i]);
         if let Some(shoved) = &mut self.shoved {
             *shoved = short(&self.game, after);
         }
+    }
+
+    /// Makes the move `m`, number `i` of [`Walk::moves`], in its own game.
+    fn play(&mut self, i: usize, m: Action) {
+        let line = (self.line.rotate_left(23) ^ (i as u64 + 1)).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+        self.line = line ^ (line >> 29);
+        let street = self.game.street();
+        self.game.apply(m).expect("a move of its own game");
         if self.game.street() != street {
             self.raises = 0;
         } else if matches!(m, Action::RaiseTo(_)) {
             self.raises += 1;
         }
+    }
+
+    /// The start of its own game: six seats of 100 big blinds.
+    pub fn start() -> Walk {
+        let config = Config::new(&[10_000; 6], 50, 100, 0, 0).expect("its table");
+        Walk::new(State::from_seed(&config, 0))
+    }
+
+    /// Every place one move further in its own game where somebody is to act.
+    pub fn next(&self) -> impl Iterator<Item = Walk> + '_ {
+        let list = self.moves();
+        (0..list.n).filter_map(move |i| {
+            let mut walk = self.clone();
+            walk.play(i, list.list[i]);
+            (!walk.game.is_terminal()).then_some(walk)
+        })
+    }
+
+    pub fn street(&self) -> Street {
+        self.game.street()
     }
 
     /// Which of `list` a real move is read as, before looking whether the two games stay in step, and

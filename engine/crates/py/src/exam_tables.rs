@@ -7,6 +7,7 @@ use std::time::Instant;
 use ::arena::SessionConfig;
 use eval::Card;
 use exam::b0::{answer, Question};
+use exam::open_book::Open;
 use exam::play::{kept, play, report, Others};
 use exam::tables::Range;
 use pyo3::exceptions::PyValueError;
@@ -22,6 +23,7 @@ use crate::arena::{agent, Failure};
 /// exam's (a sealed one is refused). stream: the table's number in its test. sessions, first, hands:
 /// sessions first to first + sessions - 1, of so many hands each. keep: also give each agent's bb/100
 /// in the first so many sessions ("kept"). One thread: Python agents take turns anyway.
+/// "loose" is a table for a measurement, not one of the exam's: seed a tuning seed for the players, stream the cards' seed.
 #[pyfunction]
 #[pyo3(signature = (table, seed, agents, sessions, *, stream=0, first=0, hands=300, keep=0))]
 #[allow(clippy::too_many_arguments)]
@@ -42,9 +44,17 @@ pub fn exam_play(
     }
     let failure: Failure = Arc::new(Mutex::new(None));
     let arms = agents.iter().map(|a| Ok(agent(a, &failure, 0, &nlhe::Rake::NONE)?.0)).collect::<PyResult<Vec<_>>>()?;
-    let others = Others::weak(table).map_err(PyValueError::new_err)?;
     let config = SessionConfig { first, hands, threads: 1, ..SessionConfig::new(seed, sessions) };
-    let rows = py.detach(|| play(&config, stream, &others, &arms));
+    let rows = if table == "loose" {
+        // No table of the exam: its loosest amateurs, for docs/research/runs/council/room. A tuning seed only.
+        Open::loose_table(seed, first).map_err(PyValueError::new_err)?;
+        let five = |s| Open::loose_table(seed, s).expect("a tuning seed").into_iter().map(|x| x.agent("loose")).collect();
+        let config = SessionConfig { seed: stream, ..config };
+        py.detach(|| ::arena::play_sessions(&config, &arms, &five, &|_| {}).map_err(|e| e.to_string()))
+    } else {
+        let others = Others::weak(table).map_err(PyValueError::new_err)?;
+        py.detach(|| play(&config, stream, &others, &arms))
+    };
     if let Some(error) = failure.lock().unwrap().take() {
         return Err(error);
     }
