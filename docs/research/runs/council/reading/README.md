@@ -1,6 +1,6 @@
 # Reading weak players better
 
-**Not final. Only the known ones are there, in bits and in chips, 25 December 2026, 03:10 UTC.** `PLAN.md` has what was fixed beforehand. $0.
+**Not final. The known ones are there in bits and in chips, the candidates only in bits at our own practice players, 25 December 2026, 03:20 UTC.** `PLAN.md` has what was fixed beforehand. $0.
 
 ## Bits of the known ones
 
@@ -39,3 +39,16 @@ How many bits a decision each loses against the truth, the player's own strategy
 **The average is a caution of its own.** At the amateur kind the four alone win -9, -86, +21 and -264, and together +52.
 
 **Bits don't show everything.** D has good bits and loses the most chips. Nearly all of it goes with raises before the flop and with bets of three pots and more, to which it thinks people fold. When the plain file plays, such spots hardly ever come up, so its sessions can't show the mistake. That is why the last choice is made by chips, on our own players.
+
+## The candidates at our own practice players, in bits
+
+Fresh players of our own four makers, none of them in the council's library, 20 sessions a maker, the related kind of model taken away. This is where the numbers are learned, so it proves nothing about the exam's players. `practice-soft.txt`, `practice-fitted.txt`.
+
+| Bits lost, F, less than the average's (0.460) | Between the kinds: no weight | By fit, 15 / (15 + hands) |
+| --- | --- | --- |
+| The average as it is | 0 | -0.037 ± 0.004 |
+| Softer weights within a kind | -0.022 ± 0.003 | **-0.058 ± 0.005** |
+| Only a floor of 0.1 under every move | -0.073 ± 0.009 | -0.098 ± 0.010 |
+| **Fitted models, pull 1, floor 0.1** | -0.143 ± 0.013 | **-0.150 ± 0.013** |
+
+**Fitted models save about a third of the lost bits, softer weights about an eighth.** Once the models are fitted, the weights hardly matter. A part of the gain is only a floor: our models say "never" too often.

@@ -72,6 +72,28 @@ play the second way, beside the average. If there is time, the best one plays th
 them too. The bits of the practice players pick at most six settings of each candidate. Those play for chips at the practice players, without the related kind and without caution, 40 sessions a maker. The setting with the most chips there is the candidate; if several are
 within one error of it, the one with the fewest bits. The two best candidates are looked at once more on the players for checking.
 
+**The settings that play for chips on our own players** (written at 03:20 UTC, before any chips there; the practice bits are in the README). A power of 15 is a number of hands: the power is 15 / (15 + hands seen).
+
+| Softer weights | Within a kind | Between the kinds |
+| --- | --- | --- |
+| the average | 1 | 0 |
+| 1 | 15 | 0 |
+| 2 | 15 | 5 |
+| 3, fewest bits | 15 | 15 |
+| 4 | 0.1 | 0.1 |
+| 5 | 15 | 40 |
+
+| Fitted models | Pull before the flop : after it : floor | Within, between |
+| --- | --- | --- |
+| 1, fewest bits | 1 : 1 : 0.1 | 15, 15 |
+| 2 | 1 : 1 : 0.1 | 15, 0 |
+| 3 | 1.5 : 1.5 : 0.1 | 15, 15 |
+| 4 | 1 : 1 : 0.05 | 15, 15 |
+| 5 | 1.2 : 0.6 : 0.1 | 15, 15 |
+| 6, no corrections, only the floor | 0.01 : 0.01 : 0.1 | 15, 15 |
+
+Only 64 models of each kind are fitted, the ones most unlike each other. That it costs no bits is checked on the same practice sessions.
+
 **What counts as better in bits:** fewer bits than the average, by the measure chosen above, after 30, 100 and 300 hands taken together, **without the related kind of model**, by 2.5 errors, at the exam's three tuning kinds together, and not clearly worse (2 errors) at any one.
 The session is the unit of every error. The candidates' numbers are fixed on the practice players first. The exam's tuning players are then read once for each candidate.
 

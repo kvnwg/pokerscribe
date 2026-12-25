@@ -247,7 +247,7 @@ def pick(folder, paths):
     print("\nRight in all: " + ", ".join(f"{m} {sum(g)} of {len(g)}" for m, g in right.items()))
 
 
-POWERS = [0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0, 5.0, 10.0, 15.0, 25.0, 40.0]
+POWERS = [0.0, 0.05, 0.1, 0.3, 1.0, 5.0, 10.0, 15.0, 25.0, 40.0]
 
 
 def groups_of(maker, away):
