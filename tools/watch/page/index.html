@@ -120,7 +120,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:a
 <section><h2 id="scoretitle">Score</h2><p class="big" id="score">0</p>
 <p>In big blinds, the size of the bigger forced bet. Everybody starts every hand with 100 of them.</p>
 <p>Over 200 hands luck decides: a good player can easily end far down, and a weak one far up.</p></section>
-<section id="long"><h2>In the long run</h2><!--LONG--><p>Still being measured: my bot is about to play two million hands at this same table. The number will stand here.</p><!--/LONG--></section>
+<section id="long"><h2>In the long run</h2><!--LONG--><p>Still being measured: my bot is playing six million hands at this same table right now. The number will stand here.</p><!--/LONG--></section>
 <section><h2>Switches</h2>
 <label class="sw"><input type="checkbox" id="all">Show everybody's cards</label>
 <label class="sw"><input type="checkbox" id="skip"><span>Skip hands my bot folds at once<span id="skipped"></span></span></label>
@@ -201,7 +201,7 @@ function draw(){
   if(g.last&&!mine){
     const big=g.last.odds.filter(x=>x.c>=.005||x.did),rest=g.last.odds.length-big.length;
     odds=`${g.now?.p===0?'':`<p class="small">My bot's last move: it ${g.last.say}.</p>`}<div class="odds">`+big.map(x=>`<div class="odd ${x.did?'did1':''}"><span>${x.text}</span><u style="width:${(x.c*100).toFixed(1)}%"></u><span>${pct(x.c)}</span></div>`).join('')+`</div>`;
-    if(!end)odds+=`<p class="small">${rest?'Other moves: under 1% each. ':''}${big.length>1?'My bot draws lots with these chances. Yellow is what it drew.':'It was sure.'}</p>`}
+    if(!end)odds+=`<p class="small">${rest?'Other moves: under 1% each. ':''}${big.length>1?'My bot draws lots with these chances. Yellow is what it drew.':rest?'It was almost sure.':'It was sure.'}</p>`}
   $('say').textContent=say;$('facts').innerHTML=facts;$('odds').innerHTML=odds;
 
   const last=at===hands.length-1;
