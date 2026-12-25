@@ -25,6 +25,10 @@ strong files together and for the strangers alone. This can only refuse, never w
 seats of F take from one seat of the version, or one seat of F from five of the version, so either way the
 figure is what passes between them over the same five pairs of seats, in bb per 100 hands of one table.
 
+**Today's best may be a file with a council on it.** Then it is that whole bot which every version is measured against, in the same
+sessions. One exception, for a plain file: it is measured against the plain file under today's best (``best file`` in the config), so its
+own row can say that it is the better file, and nothing on top of it can win for it (``docs/research/runs/exam/fourth/PLAN.md``).
+
 **The seven old tables** (the simulator's tuning bots) are played and reported while the new ones settle in. They
 decide nothing: nothing here reads them but the page and the ledger.
 

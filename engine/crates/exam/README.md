@@ -53,6 +53,7 @@ ledger line come out.
   sizes are the same.
 - **Today's best may be a whole bot,** a file with a council on top, as our best bot is since 25 December 2026. A new council is measured against that bot, not against its plain file: the old council sits in
   the new one's seat at every table of its, on the same cards (`councils` in `make_config.py`, `docs/research/runs/exam/fourth/PLAN.md`). New plain files are still compared with the plain file `BEST`.
+  In the same exam the config names that one as `best file`. Only a plain file may be measured against it: a bot with a council is refused there, so a council can't win for the file under it.
 - **What this costs:** at that one table a version's figure isn't the same question as in the first exam. The other tables' figures over R+
   still are.
 

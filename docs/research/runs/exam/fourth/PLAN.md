@@ -90,7 +90,7 @@ They come last, from the session that builds V1, on one page, `settings.json` in
 | `own tests` | Where the council's own tests are, and what they said |
 | `owner on memory` | The owner's words on point 2 above |
 
-**While one field is empty, the kit makes no config and says which one it is.** It takes only the words that an agent's name may hold (`agree`, `bluffs`, `folds`, `calls`, `weak`, and a fifth or sixth letter in `kinds`), and refuses them while this checkout's engine doesn't know them: V1's code comes to main first. Until V1 is there, a stand-in plays: the average without extra bluffs, `agree=off&bluffs=off` with `pays=0.15`.
+**While one field is empty, the kit makes no config and says which one it is.** It takes only the words that an agent's name may hold (`agree`, `bluffs`, `folds`, `calls`, `weak`, and a fifth or sixth letter in `kinds`), and refuses them while this checkout's engine doesn't know them: V1's code comes to main first. Until V1 is there, a stand-in plays: the average without extra bluffs, `agree=off&bluffs=off` with `pays=0.15`. **Since 11:13 UTC that is V1's form** (`../../council/next_version/PLAN.md`, on its branch today). Only its price on the real file is still open.
 
 ## The pilot
 
