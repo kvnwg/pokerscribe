@@ -135,6 +135,9 @@ If the four kinds together allow an X after all, G is played afterwards on the s
 **Added at 22:10 UTC, still before the first hand** (the manager's wish): today's bot (V0, `pays=0.06&credit=7.5`) plays the same cards. What F wins more than today's bot is told beside the result, the amateurs in a line of their own, because the exam lets no kind fall
 behind. It doesn't change the rule for passing.
 
+**Added at 22:15 UTC, before the first hand was finished:** what counts is `priced` (a pot over 60 blinds counts at what all possible later cards give on average), as in the earlier tests of councils; the chips stand below it.
+`python read.py tables` reads it, tried on made-up rows.
+
 **What it can't tell:** the lab file isn't our best file, and passing adopts nothing.
 
 ## Seeds

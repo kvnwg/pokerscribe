@@ -9,13 +9,16 @@
     python read.py pair FOLDER NAME     two attackers together at four councils: what one ticket (a player at a council) is worth, with one player in and with more
     python read.py among FOLDER NAME    one attacker with one council and four weak players: the same, by kind
     python read.py own FOLDER NAME PRICE CREDIT    which part of the price a player has to pay alone so that this attacker's bound isn't above today's bot's (the choice of X in README.md)
+    python read.py cheap FOLDER NAME PRICE CREDIT    the same attacker if pots with two or more players in cost only a part of the price
     python read.py two FOLDER NAME      two councils among weak players: how often one is sure that the other is none
     python read.py acting FOLDER NAME    a price only where the council could act, or only for changed moves
     python read.py flat FOLDER NAME [CREDIT ...]    the flat price in all its forms at equal safety, and what each leaves at the weak tables
+    python read.py tables FOLDER     step 2's weak tables, by the rule in README.md
 
 FOLDER holds strikes/NAME_WHO_SLOT_PART.jsonl, strikes/plain_WHO_SLOT_PART.jsonl and weak/NAME_KIND_FIRST.jsonl. All figures in big blinds,
 one standard error after the ±, by session.
 """
+import csv
 import json
 import sys
 from collections import defaultdict
@@ -129,6 +132,35 @@ def own(folder, name, price, credit):
         fits += [part] if high <= bar else []
         print(f"  own {part:4}: middle {middle:+5.1f}, upper bound {high:+5.1f}, open {open_:.0%} of the hands ({who})" + ("" if high <= bar else "   too much"))
     print(f"X = {fits[0]}" if fits and fits[0] < 1 else "no X: G isn't played")
+
+
+def cheap(folder, name, price, credit):
+    """Two tickets a hand (`pots`) for an attacker who sits with one of ours among weak players: their upper bound if pots with two or more players in cost only a part of the price."""
+    rows = []
+    for path in sorted(Path(folder, "among").glob(f"{name}_*_0_0.jsonl")):
+        some = [((r["slot"], r["s"], r["h"]), r, None) for r in lines(path)]
+        each = [by_slot(some, lambda r, q, which=which: sum(c["raw"] for c in r["c"] if which(c["in"]))) for which in (lambda n: n == 1, lambda n: n > 1)]
+        rows.append(np.array(each).T)
+        print(f"{path.stem:28} by the raw bills, one in {show(each[0], 3)}, several in {show(each[1], 3)}")
+    worth = np.concatenate(rows)
+    print(f"{'all together':28} by the raw bills, one in {show(worth[:, 0], 3)}, several in {show(worth[:, 1], 3)}")
+    payers, price, credit = booked(Path(folder, "payers")), float(price), float(credit)
+    print(f"the bar {bars(payers)['as safe as V0 at 0.06']:+.1f}")
+    for part in (None, 1.0, 0.5, 0.25, 0.15, 0.0):
+        best = None
+        for who, (paths, costs, wrong) in payers.items():
+            account, on = np.full(len(paths), credit), np.zeros((2, len(paths)))
+            for t in range(paths.shape[1]):
+                pots = account >= (price if part is None else part * price)
+                account = account - (pots * part * price if part is not None else 0.0)
+                alone = account >= price + (0.0 if part is None else 1.0)       # one blind stays for the pots, as in `pots`
+                account = np.maximum(0.0, account - price * alone + paths[:, t])
+                on += [alone, alone if part is None else pots]
+            x = (on / paths.shape[1]).mean(1)
+            won = worth @ x
+            high = 100 * (won.mean() - costs + 1.96 * (won.var(ddof=1) / len(won) + wrong ** 2) ** 0.5)
+            if best is None or high > best[1]: best = (100 * (won.mean() - costs), high, x)
+        print(f"  {'one ticket for all' if part is None else f'pots at {part:.0%} of the price':28} middle {best[0]:+5.1f}, upper bound {best[1]:+5.1f}, open alone {best[2][0]:.0%}, in pots {best[2][1]:.0%}")
 
 
 def two(folder, name):
@@ -601,6 +633,46 @@ def bills(folder, name):
         print(f"{str(rule) + ' ' + (rule.key if rule.kind != 'flat' else ''):52} {middle:+5.1f} ({high:+5.1f}) {share_:4.0%} {who:15} | " + " | ".join(f"{show(x[k][0], 1):>13} {x[k][1]:4.0%}" for k in kinds) + " | {:+5.1f} ± {:.1f}".format(*together(by)) + " | {:+5.1f} ± {:.1f}".format(*together({k: x[k][0] - out[0][k][0] for k in kinds})))
 
 
+# ---------------------------------------------------------------- step 2
+
+def called(arm):
+    """V2, F, G and today's bot by their words, whatever kinds sit out."""
+    if arm == "plain": return "the plain file"
+    if "agree=off" not in arm: return "today's bot (V0)"
+    return "V2" if "counts=now" not in arm else "G" if "own=" in arm else "F"
+
+
+def tables(folder):
+    """The rule of README.md, step 2: with `priced` (pots over 60 blinds at what all possible later cards give on average), as in the other tests of councils. A session is what is independent."""
+    rows = defaultdict(dict)
+    for path in sorted(Path(folder, "step2").glob("*.csv")):
+        with open(path) as f:
+            for r in csv.DictReader(f):
+                per = 100 / int(r["hands"])
+                rows[r["table"], called(r["arm"])][r["seed"], r["session"]] = {k: float(r[k]) * per for k in ("priced", "played")} | {k: float(r[k]) for k in ("moves", "changed", "illegal")}
+    kinds = [k for k in KINDS if (k, "V2") in rows]
+    arms = [a for a in ("V2", "F", "G", "today's bot (V0)") if (kinds[0], a) in rows]
+    keys = {k: sorted(rows[k, "V2"]) for k in kinds}
+    assert all(sorted(rows[k, a]) == keys[k] for k in kinds for a in arms + ["the plain file"]), "not the same sessions"
+    print("sessions: " + "  ".join(f"{k} {len(keys[k])}" for k in kinds) + f"; moves that a file couldn't make: {sum(x['illegal'] for r in rows.values() for x in r.values()):.0f}")
+    print(f"{'bb/100':42} | " + " | ".join(f"{k:>14}" for k in kinds) + " | mean of the kinds")
+
+    def line(title, a, b, what):
+        by = {k: np.array([rows[k, a][x][what] - rows[k, b][x][what] for x in keys[k]]) for k in kinds}
+        mean, error = together(by)
+        print(f"{title:42} | " + " | ".join(f"{show(by[k], 1):>14}" for k in kinds) + f" | {mean:+5.1f} ± {error:.1f}, {mean / error:+.1f} errors")
+        return mean / error, {k: x.mean() / (x.std(ddof=1) / len(x) ** 0.5) for k, x in by.items()}
+
+    for a in arms: line(f"{a} more than the plain file", a, "the plain file", "priced")
+    for a, b in [(a, b) for b in ("V2", "today's bot (V0)") for a in arms if a != b and not (b == "V2" and a.startswith("today"))]:
+        z, each = line(f"{a} more than {b}", a, b, "priced")
+        if (a, b) == (("G" if "G" in arms else "F"), "V2"):
+            print(f"  THE RULE: ahead in the mean by {z:+.2f} errors (2.5 asked), at the worst kind {min(each.values()):+.2f} (not below -2.5): {'passes' if z >= 2.5 and min(each.values()) > -2.5 else 'does not pass'}")
+    print("in chips:")
+    for a, b in [("F", "V2"), ("F", "today's bot (V0)")]: line(f"{a} more than {b}", a, b, "played")
+    for a in arms: print(f"{a + ': part of the moves that it changed':42} | " + " | ".join(f"{sum(x['changed'] for x in rows[k, a].values()) / sum(x['moves'] for x in rows[k, a].values()):14.1%}" for k in kinds))
+
+
 if __name__ == "__main__":
     what, rest = sys.argv[1], sys.argv[2:]
-    {"strikes": strikes, "idle": idle, "flat": flat, "spots": spots, "bills": bills, "acting": acting, "pots": pots, "pair": pair, "among": among, "two": two, "own": own}[what](*rest)
+    {"strikes": strikes, "idle": idle, "flat": flat, "spots": spots, "bills": bills, "acting": acting, "pots": pots, "pair": pair, "among": among, "two": two, "own": own, "cheap": cheap, "tables": tables}[what](*rest)

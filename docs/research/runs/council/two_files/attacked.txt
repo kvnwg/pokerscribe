@@ -1,0 +1,8 @@
+# What attackers win more a hand from five of the plain file than from five of our own, bb/100 with one error: 100,000 deals, the first lab (BOLDER.md on claude/weak-seats-1).
+# The second lab measured less: gr10 9.6, 17.6, 8.4; td20 6.8, 13.2, 8.2 (SECOND_LAB.md on claude/next-tree-1). The higher ones count.
+gr10 fcpa6 12.22 1.43
+gr10 off6 20.44 1.48
+gr10 trap6 11.92 1.25
+td20 fcpa6 10.57 1.36
+td20 off6 13.42 1.42
+td20 trap6 11.94 1.19

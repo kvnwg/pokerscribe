@@ -21,6 +21,8 @@ const LEAST_SHOWN: f64 = 0.02;
 const FITTED: &str = " fitted=";
 /// Before the blinds of price that were used, if a trial keeps them apart.
 const USED: &str = " used=";
+/// Before what our second file says of it.
+const ALSO: &str = " also=";
 /// Before what the player has been through at the table.
 const PAST: &str = " past=";
 
@@ -31,6 +33,9 @@ pub struct Notes {
     pub(crate) models: Vec<Vec<f64>>,
     /// The same for our own file.
     pub(crate) file: f64,
+    /// Only with a second file ([`crate::second`]), which may play for one of us too: the same if that file played every hand, and if either of our files
+    /// did with one half in each hand.
+    pub(crate) also: Option<[f64; 2]>,
     /// How sure it is that the player isn't like us, where no hand may say more than so much
     /// ([`Notes::add_capped`]): the logarithm of the odds.
     pub(crate) sure: f64,
@@ -52,6 +57,7 @@ impl Notes {
         Notes {
             models: library.iter().map(|kind| vec![0.0; kind.len()]).collect(),
             file: 0.0,
+            also: None,
             sure: 0.0,
             paid: 0.0,
             used: 0.0,
@@ -66,23 +72,25 @@ impl Notes {
         Notes { paid: credit, ..self }
     }
 
-    /// As one line, and back. First the numbers every council has, then the account, only if there is something in it, and then what
+    /// As one line, and back. First the numbers every council has, then the account, only if there is something in it, what a second file says, if there is one, and then what
     /// the player has been through, only if single people are asked, and the models fitted to the player, only if there are any: about 15 KB with twelve
     /// of each of the four kinds.
     pub fn line(&self) -> String {
         let paid = Some(&self.paid).filter(|&&x| x != 0.0);
         let all = [&self.sure, &self.file].into_iter().chain(self.models.iter().flatten()).chain(paid);
         let numbers = all.map(|x| format!("{x:?}")).collect::<Vec<_>>().join(" ");
+        let also = self.also.map_or(String::new(), |x| format!("{ALSO}{:?},{:?}", x[0], x[1]));
         let past = if self.past == Past::default() { String::new() } else { format!("{PAST}{}", self.past.words()) };
         let fitted = self.tailor.as_ref().map_or(String::new(), |x| format!("{FITTED}{}", x.words()));
         let used = if self.used == 0.0 { String::new() } else { format!("{USED}{:?}", self.used) };
-        numbers + &used + &past + &fitted
+        numbers + &used + &also + &past + &fitted
     }
 
     /// What the line says. The notes that a council would have at the table are [`crate::agent::Council::recall`]'s.
     pub fn of_line(line: &str, library: &[Vec<Model>]) -> Result<Notes, String> {
         let (line, fitted) = line.split_once(FITTED).map_or((line, None), |(line, x)| (line, Some(x)));
         let (line, past) = line.split_once(PAST).map_or((line, None), |(line, x)| (line, Some(x)));
+        let (line, also) = line.split_once(ALSO).map_or((line, None), |(line, x)| (line, Some(x)));
         let (line, used) = line.split_once(USED).map_or((line, None), |(line, x)| (line, Some(x)));
         let numbers: Result<Vec<f64>, _> = line.split_whitespace().map(str::parse).collect();
         let numbers = numbers.map_err(|e| format!("notes: {e}"))?;
@@ -95,6 +103,8 @@ impl Notes {
         notes.models.iter_mut().flatten().zip(&numbers[2..]).for_each(|(x, &n)| *x = n);
         notes.paid = numbers.get(places).copied().unwrap_or(0.0);
         notes.used = used.map_or(Ok(0.0), |x| x.trim().parse()).map_err(|e| format!("notes: used: {e}"))?;
+        let two = |x: &str| x.split_once(',').and_then(|(a, b)| Some([a.trim().parse().ok()?, b.trim().parse().ok()?]));
+        notes.also = also.map(|x| two(x).ok_or("notes: not what a second file says")).transpose()?;
         notes.past = past.map_or(Some(Past::default()), Past::of_words).ok_or("notes: not what somebody has been through")?;
         notes.tailor = fitted.map(|x| Tailor::of_words(x, library)).transpose()?.map(Box::new);
         Ok(notes)
@@ -161,7 +171,20 @@ impl Notes {
         let models = &self.models[kind];
         let best = models.iter().copied().fold(f64::MIN, f64::max);
         let mean = models.iter().map(|x| (x - best).exp()).sum::<f64>() / models.len() as f64;
-        mean.ln() + best - self.file
+        mean.ln() + best - self.like_us([1.0; 2])
+    }
+
+    /// The logarithm of the chance of all the player was seen doing if it is one of us: by the guess that explains it best. Without a second file there is one
+    /// guess, our file. With one there are three, each at its full weight, so that nobody is unlike us whom any of them explains.
+    /// `now`: what both files say of a hand that isn't over yet, as chances.
+    fn like_us(&self, now: [f64; 2]) -> f64 {
+        let file = self.file + now[0].ln();
+        self.also.map_or(file, |[second, either]| file.max(second + now[1].ln()).max(either + ((now[0] + now[1]) / 2.0).ln()))
+    }
+
+    /// How likely one of us was to act as the player did in the hand being played, beside all that was seen before: `now` as our two files say.
+    pub(crate) fn as_us(&self, now: [f64; 2]) -> f64 {
+        (self.like_us(now) - self.like_us([1.0; 2])).exp()
     }
 
     /// The logarithm of the odds that the player isn't like our file, all kinds together. `now` is what
@@ -200,7 +223,7 @@ impl Notes {
 
     /// How well all models of a kind foretold the player, each as likely as the others before anything was seen, as a logarithm.
     pub(crate) fn told(&self, kind: usize) -> f64 {
-        self.log_odds(kind) + self.file
+        self.log_odds(kind) + self.like_us([1.0; 2])
     }
 
     /// The hand is over at `s`: adds what `seat` did in it. Its cards count only if they were
@@ -224,10 +247,18 @@ impl Notes {
                 *note += chance.max(LEAST_HAND).ln();
             }
         }
-        let by_file = match hand.and_then(|i| reading.as_file[seat].most(i)) {
-            Some(chance) => chance as f64,
-            None => reading.chance_of_file(seat, dead),
-        };
-        self.file += by_file.max(LEAST_HAND).ln();
+        self.file += reading.as_copy(hand, seat, dead).max(LEAST_HAND).ln();
+    }
+
+    /// The hand is over at `s`: what `seat` did in it if our second file may have played it ([`crate::second`]). Both readings have followed the hand, the
+    /// first by our file, the other by the second.
+    pub(crate) fn add_second(&mut self, by: [&Reading; 2], s: &State, us: usize, seat: usize) {
+        let Some(also) = self.also.as_mut().filter(|_| !by[0].seen[seat].is_empty()) else { return };
+        let shown = s.active_mask().count_ones() >= 2 && !s.is_folded(seat);
+        let hand = shown.then(|| Starts::get().at(s.hole_cards(seat)));
+        let dead = mask(&s.hole_cards(us)) | mask(s.board());
+        let [file, second] = by.map(|x| x.as_copy(hand, seat, dead));
+        also[0] += second.max(LEAST_HAND).ln();
+        also[1] += ((file + second) / 2.0).max(LEAST_HAND).ln();
     }
 }
