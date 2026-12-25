@@ -12378,6 +12378,17 @@ The four kinds of model in our council aren't the right people, and weighing the
 - **Not built:** a learned reader (one network, trained on many makers and recorded hands). A guess: 10 to 15 with the account if it closes half of the open bits. Proposed first: more makers of our own.
 - **Not tested: safety.** Corrected models are easier to fool: ten faked folds in a row move a model from 50% to 79%. Nothing is adopted, every switch is off by default.
 
+## A fifth kind of model for the council, made of single people: not shown at real people, so it stays out (25 Dec 2026, $0)
+
+**`runs/council/people/README.md`.** 200 single people learned from five other sites, as a fifth kind beside our four. Rules and seeds (1,317,986 to 1,318,045) written first, every figure read once. bb/100, priced, 80 sessions of 300 hands a place, the usual caution, price 0.06.
+
+- **At the folk's tuning people the average of five wins 2.6 ± 3.2 more than the average of four** (+36.7 ± 5.3 against +34.1 ± 5.4). 2.5 errors were asked, so it stays out. Even the folk's own network, a ceiling, brings only +6.3 ± 3.6. The 600 tables beside B0 weren't played.
+- **Elsewhere it doesn't hurt, it helps:** +7.5 ± 2.1 over formula, amateur, learned and `gut` (+1.8, +10.7, +14.7, +2.7). It is a relative at the learned kind; without that place +5.1 ± 2.6.
+- **More played-out hands don't help a council with caution:** four times as many, -1.5 ± 3.7. Without caution +24.5 ± 8.0.
+- **Knowing the five exactly is worth much more:** 42.4 ± 9.1 over the average of four with the same number of hands in all, both without caution.
+- **In bits it is by far the best guess at the folk:** 0.083 lost alone, 0.202 for the average of four, 0.066 for the right maker. That this doesn't show in chips is the open question.
+- **Bugs and guards:** notes on paper now keep what a player has been through, or a council with single people would play another move after them (5 of 103). The exam's list of files that must not change after a freeze has the new crate.
+
 ## The new council on the outside bot's file, against single real people: +3.4 ± 2.2, not shown (25 Dec 2026, $0)
 
 600 tables of 300 hands, seed 1,317,844, tuning people, planned before the first figure, nothing chosen or adopted. **`runs/council/folk/ON_B.md`**, bb/100:

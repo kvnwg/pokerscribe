@@ -89,6 +89,30 @@ bb/100 more than the plain file. **Priced** means that both moves, ours and the 
 - **The odd figure above,** that the truth won less than a mixture, fits this. Few hands cost those who decide without caution (shown for the average, not for the truth), and the +82.0 of the best mixture was the highest of eight figures. Here the truth is ahead of every average that played, but the mixtures with single people didn't play.
 - **What is left to win** (looked at afterwards, so it decides nothing): the truth is still 26.2 ± 5.7 ahead of the average of four with caution. Neither single people (+2.6 ± 3.2, or +6.3 ± 3.6 for the right maker) nor more hands close that gap. What the truth has and nobody else has is **who** sits there. So the next thing to try is a faster and better reading of the five at the table.
 
+## How well single people foretell players, in bits
+
+**Read on 25 December 2026, 11:59 UTC. Our own single people foretell the folk far better than anything else we have.** Bits lost a decision against the player's own strategy, the cards known, weighted by the pot (measure F of `../reading/`). Less is better. 24 sessions a kind of player, notes after 30, 100 and 300 hands together. It decides nothing.
+
+| Who foretells | Folk | Formula | Amateur | Learned |
+| --- | --- | --- | --- | --- |
+| The right maker | 0.066 ± 0.007 | 0.162 ± 0.014 | 0.166 ± 0.008 | 0.003 ± 0.003 |
+| **Our own people (P) alone** | **0.083 ± 0.007** | 0.642 ± 0.022 | 0.537 ± 0.034 | 0.164 ± 0.026 |
+| The average of four | 0.202 ± 0.012 | 0.499 ± 0.016 | 0.412 ± 0.018 | 0.149 ± 0.017 |
+| **The average of five** | **0.141 ± 0.009** | 0.505 ± 0.016 | 0.409 ± 0.017 | 0.126 ± 0.017 |
+| P with a voice of a half | 0.100 ± 0.007 | 0.528 ± 0.016 | 0.424 ± 0.018 | 0.115 ± 0.018 |
+| *P in the average of five, against four* | -0.061 ± 0.004 | +0.006 ± 0.003 | -0.003 ± 0.004 | -0.024 ± 0.004 |
+
+- **Real people resemble real people from other sites.** P knows none of the folk's people, and it is almost as good there as the folk's own network. The kind of network and the way of learning are the folk's, so some of this is related.
+- **At players made by a formula and at the amateurs P alone is a poor guess,** and as one voice of five it neither helps nor hurts there.
+- **In chips this was hardly to be seen** (+2.6 ± 3.2 with caution). Fewer bits lost are no promise of chips: `../reading/` found the same.
+- **400 people instead of 200 change nothing:** 0.082 for P alone, 0.141 for the average of five.
+
+**Looked at afterwards (`between.py`): the notes could find the right kind by themselves.** If a kind's say follows how well it has foretold this player so far (`between=15`), the average of five loses only 0.093 bits at the folk instead of 0.141. At the other kinds it loses 0.026 and 0.054 less (amateur, learned) or the same (formula, +0.004 ± 0.005).
+
+## What I would try next
+
+**The five kinds with a say by fit, `agree=off&kinds=GTDRP&between=15`, with the ban on extra bluffs, at the folk and at the other kinds, on fresh cards.** It is a guess, for the version after the next one, and it needs its own price. What speaks against it: say by fit won no chips when the right kind wasn't among the models (+3 ± 9, `../reading/DETAILS.md`). What speaks for it: now there is a kind among them that real people resemble.
+
 ## The program for the next version's step 2
 
 `../next_version/PLAN.md` (branch `claude/gifted-hypatia-gvgjrh`) lets three versions play at the folk's open tables of seed 1,317,850. `room` plays them with `--table folk --tables 1317850 --seed 1317850`, the tables and cards of `folk play`. It takes that plan's own seeds too.
@@ -97,3 +121,7 @@ bb/100 more than the plain file. **Priced** means that both moves, ours and the 
 
 - **The forms that leave something out** (`bluffs=`, `folds=`, `calls=`, `weak=`, `rich=`) are a patch, as in `../room_safety/`: `forms.diff` here is its `softer.diff` on top of this branch. `git apply docs/research/runs/council/people/forms.diff` in a new worktree, never pushed. Checked at 10:37 UTC on practice cards that are never counted (seed 1,317,986 at the tables of seed 1,317,845): the versions without a ban play the same 421 changed moves and win the same as in the program without the patch. With `bluffs=off` no raise is left with a hand below 0.6, and with `bluffs=off&calls=off&folds=off&weak=0.75` no added fold, no call in place of a fold and no raise below 0.75.
 - **With P in a council, notes on paper must hold what a player has been through,** because single people have moods. They do now (` past=`), and a council that asks for P refuses notes without it. In the test (`engine/crates/council/tests/paper.rs`) 5 of 103 moves came out differently without it, and none with it. It matters for a price of such a version.
+
+## To repeat it
+
+`run.sh` plays every step, `read.py` reads the chips, `bits.py` and `between.py` the bits. `rows.tgz` holds one row for each session and version, and `python3 read.py` on them gives `readings/` again. The moves (21 MB) and the bits' rows (about 1 GB) aren't kept: the seeds make them again.
