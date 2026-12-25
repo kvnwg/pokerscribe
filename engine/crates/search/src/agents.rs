@@ -54,6 +54,7 @@ pub fn agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Result<Agent, String
         .or_else(|| think_agent(name, ante, rake))
         .or_else(|| outside_agent(name, ante))
         .or_else(|| over_agent(name, ante))
+        .or_else(|| borrow_agent(name, ante))
     {
         return made;
     }
@@ -134,6 +135,9 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
     }
     if let Some(over) = over_reader(name) {
         return over.map(|(agent, ante)| opened(agent, ante));
+    }
+    if let Some(borrow) = borrow_reader(name) {
+        return borrow.map(|(borrow, ante)| opened(borrow, ante));
     }
     // LBR's test players and the wrappers around another name: LBR6 opens them.
     lbr6::opponent(name, None, blueprint::Load::Read).map(|o| opened(o.strategy, 0))
@@ -242,6 +246,33 @@ pub fn over_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
             true => outside::plcp::reader::agent_beside(name, over),
             false => crate::play::strategy_agent(name, over),
         })
+    })
+}
+
+/// The agent a name `borrow:OURS|OTHER&when=KIND` asks for ([`crate::borrow`]), and the ante its files were trained with. `None` for
+/// any other name.
+pub fn borrow_reader(name: &str) -> Option<Result<(Arc<crate::borrow::Borrow>, Chips), String>> {
+    let rest = name.strip_prefix(crate::borrow::PREFIX)?;
+    let open = || {
+        let (ours, other, kind, our_sizes) = crate::borrow::split(rest)?;
+        let (ours, other) = (strategy(ours)?, strategy(other)?);
+        let file = ours.table.ok_or("OURS is a table strategy file, blueprint:FILE")?;
+        if ours.ante != other.ante {
+            return Err("the two were trained with different antes".into());
+        }
+        let menus = Arc::new(file.game().menus().clone());
+        let borrow = crate::borrow::Borrow::new(ours.strategy, other.strategy, menus, kind, our_sizes);
+        Ok((Arc::new(borrow), ours.ante))
+    };
+    Some(open().map_err(|e: String| format!("{name}: {e}")))
+}
+
+/// [`borrow_reader`]'s agent at the table, at this ante.
+pub fn borrow_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    borrow_reader(name).map(|r| {
+        let (borrow, trained) = r?;
+        check_ante(name, trained, ante)?;
+        Ok(crate::borrow::agent(name, borrow))
     })
 }
 
