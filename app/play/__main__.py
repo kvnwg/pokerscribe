@@ -7,7 +7,7 @@ import sys
 
 
 def main(argv=None) -> int:
-    from . import bots
+    from . import bots, screen
     from .prefs import Prefs
 
     parser = argparse.ArgumentParser(prog=bots.START, description="Play against our bots, offline, with play chips.")
@@ -23,6 +23,7 @@ def main(argv=None) -> int:
 
     from .window import PlayWindow
 
+    screen.before_qt()
     prefs = Prefs.load()
     if args.against:
         prefs.lineup = args.against
@@ -33,6 +34,7 @@ def main(argv=None) -> int:
     app = QApplication.instance() or QApplication(sys.argv[:1])
     app.setApplicationName("PokerScribe")
     window = PlayWindow(prefs)
+    screen.fit(window)
     window.show()
     return app.exec()
 

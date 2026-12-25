@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from app.play import bots, hands, words
+from app.play import bots, hands, screen, words
 from app.play.score import Score, error, per_100, signed, with_error
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -62,6 +62,20 @@ def test_nothing_is_cut_off_and_nothing_overlaps(font):
     pytest.importorskip("pokerscribe_engine", reason=MISSING)
     out = probe("layout", *(["--font", font] if font else []))
     assert out["checked"] > 1000 and out["font"] == (font or out["font"])
+
+
+def test_the_window_fits_the_screen():
+    """On Windows the smallest table can be higher than the screen; then everything is drawn smaller. Elsewhere it opens as ever."""
+    assert screen.smaller(1920, 1032, 96) is None and screen.smaller(2560, 1392, 144) is None
+    assert screen.smaller(1920, 1032, 144) == 0.9  # a laptop at 150%
+    assert screen.smaller(1366, 728, 96) == 0.95   # a small one at 100%
+    pytest.importorskip("pokerscribe_engine", reason=MISSING)
+    out = probe("screen")
+    if WINDOWS:
+        (left, top, right, bottom), room = out["window"], out["room"]
+        assert room[0] - 10 <= left and room[1] <= top and right <= room[2] + 10 and bottom <= room[3] + 10, out  # its frame has unseen edges
+    else:
+        assert out["size"] == [1280, 800] and out["scale"] is None
 
 
 def test_without_a_strategy_file_the_window_says_how_to_get_one():

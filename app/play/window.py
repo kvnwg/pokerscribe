@@ -11,7 +11,7 @@ from PySide6.QtGui import QDesktopServices, QGuiApplication
 from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QFrame,
                                QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton, QVBoxLayout, QWidget)
 
-from . import bots, look, words
+from . import bots, look, screen, words
 from .bar import ActionBar
 from .game import BIG, SPEEDS, STACK, YOU, Game, engine
 from .hands import HandFile
@@ -85,7 +85,7 @@ class PlayWindow(QMainWindow):
         self.setWindowTitle("PokerScribe: play against our bots")
         self._build()
         self.resize(1280, 800)
-        self.setMinimumSize(1060, 720)
+        self.setMinimumSize(*screen.LEAST)
         self._next = QTimer(self)
         self._next.setSingleShot(True)
         self._next.timeout.connect(self.next_hand)
@@ -136,8 +136,8 @@ class PlayWindow(QMainWindow):
         side = QWidget()
         side.setFixedWidth(296)
         col = QVBoxLayout(side)
-        col.setContentsMargins(0, 12, 14, 12)
-        col.setSpacing(10)
+        col.setContentsMargins(0, 8, 14, 8)
+        col.setSpacing(8)
         col.addWidget(self.problem)
         col.addWidget(self.score_card)
         col.addWidget(self.advice_card)

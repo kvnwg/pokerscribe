@@ -205,6 +205,7 @@ jobs:
           cargo build --release --locked --quiet --manifest-path engine\Cargo.toml -p play --bin small-bot
           .\engine\target\release\small-bot.exe one --rounds 20000 --threads 1
           Get-ChildItem -Recurse -File one | Get-FileHash | Format-List Hash, Path
+          .\.venv\Scripts\python -c "import sys; sys.path.insert(0, 'tools'); from smoke_test import strategy_digest; print('numbers:', strategy_digest(r'one\strategy.bps')[1])"
           .\.venv\Scripts\python app\tests\play_window_probe.py robot --hands 40 --bot one\strategy.bps --picture window.png
       - uses: actions/upload-artifact@v4
         with:
