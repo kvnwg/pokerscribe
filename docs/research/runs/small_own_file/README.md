@@ -76,7 +76,7 @@ It would pass 4 GB only if more than a third of all situations were reached and 
 **Packing whole blocks** is measured after all, as a figure beside the form: how much a general packer still gets out of the finished small file. Our engine has no packer among its crates today.
 
 **The lab files,** trained on this machine: the play table's small bot, and one file of the bigger tree (`six-mwi`) with 60 card groups by the pairs' own program, 40 minutes on 4 threads.
-**Seeds:** 1,318,226 to 1,318,245 (`docs/research/seeds.json`, "small-own-file"): the training 1,318,226, council sessions 1,318,227, strong files 1,318,228, fcpa6 1,318,229, wide-T 1,318,230, speed 1,318,231, the play table 1,318,232, BR6 1,318,233. The rest is held.
+**Seeds:** 1,318,226 to 1,318,245 (`docs/research/seeds.json`, "small-own-file"): the training 1,318,226, fcpa6 1,318,229, wide-T 1,318,230, speed 1,318,231, the play table 1,318,232, BR6 1,318,233. The sessions use the exam's tuning seed 1,316,672 once more, as the outside bot's copy did: `exam play` takes no seed but the exam's own (seen at 09:50 UTC, before any session). The rest is held.
 
 ## The form as it is built (25 December 2026, 09:25 UTC)
 

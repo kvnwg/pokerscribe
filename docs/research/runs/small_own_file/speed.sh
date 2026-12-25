@@ -15,7 +15,7 @@ twice() { local n=$1; shift; empty; run "$n" "$@"; run "$n-warm" "$@"; }
 all() { # new|old FILE, a word for the memory
   local P="blueprint:$2?tables=$CARDS&$READ"
   local C="council:$2?tables=$CARDS&$READ&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5"
-  play() { twice "$1" "$BIN/exam" play --seed 1318231 --stream 4 --table formula --arms "$2" --sessions $3 --first 0 --keep 0 --threads "$T"; }
+  play() { twice "$1" "$BIN/exam" play --seed 1316672 --stream 4 --table formula --arms "$2" --sessions $3 --first 0 --keep 0 --threads "$T"; }
   play "council-$1-$3" "$C" 12
   play "plain-$1-$3" "$P" 2000
   twice "wide-t-$1-$3" "$BIN/lbr6" --against "$P" --settings wide-t --play "$P" --deals 60 --seed 1318231 --threads "$T"
