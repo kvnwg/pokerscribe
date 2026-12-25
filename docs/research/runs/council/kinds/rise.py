@@ -23,7 +23,7 @@ def read(paths):
         with open(path, newline="") as f:
             for r in csv.DictReader(f):
                 ways = dict(w.split("=", 1) for w in r["arm"].split("&") if "=" in w)
-                if ways.get("agree") != "off" or set(ways) - {"salt", "home", "agree", "kinds", "deals", "pays", "credit"}:
+                if ways.get("agree") != "off" or set(ways) - {"salt", "home", "agree", "kinds", "deals", "pays", "credit", "wrong"}:
                     continue
                 assert int(r["illegal"]) == 0, r
                 key = "".join(sorted(ways.get("kinds", "GTDR"))), round(float(ways.get("deals", 1)), 3), "pays" in ways

@@ -1,4 +1,4 @@
-"""The arithmetic of docs/research/runs/council/kinds/rise.py: what one more kind of model brings."""
+"""The arithmetic of rise.py and w_chips.py in docs/research/runs/council/kinds: what one more kind of model brings."""
 
 import csv
 import importlib.util
@@ -7,10 +7,17 @@ import os
 import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PATH = os.path.join(HERE, "..", "..", "..", "docs", "research", "runs", "council", "kinds", "rise.py")
-spec = importlib.util.spec_from_file_location("council_kinds_rise", PATH)
-rise = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(rise)
+KINDS = os.path.join(HERE, "..", "..", "..", "docs", "research", "runs", "council", "kinds")
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(f"council_kinds_{name}", os.path.join(KINDS, f"{name}.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+rise, w_chips = load("rise"), load("w_chips")
 
 
 def test_a_step_is_the_mean_of_its_choices_session_by_session(tmp_path, capsys):
@@ -36,3 +43,20 @@ def test_a_step_is_the_mean_of_its_choices_session_by_session(tmp_path, capsys):
     rise.main()
     out = capsys.readouterr().out
     assert "together    +6.0 ±  0.7, +8.5 errors" in out and "formula: D    +6.0 ±  1.0 (2)" in out
+
+
+def test_what_w_brings_is_read_at_equal_deals(tmp_path, capsys):
+    columns = ["table", "tables", "seed", "session", "hands", "arm", "played", "priced", "illegal"]
+    base, rows = "salt=1&home=seat&agree=off", []
+    for maker, kinds, deals in (("formula", "TDR", "1.3333333"), ("amateur", "GTD", "1.3333333"), ("learned", "GR", "1.5")):
+        for session, more in enumerate((1, 3)):
+            wins = {f"{base}&kinds={kinds}&deals={deals}": 10, f"{base}&kinds={kinds}": 50, f"{base}&kinds={kinds}W&wrong=here": 10 + more}
+            rows += [[maker, 1, 2, session, 300, arm, 0, 3 * win, 0] for arm, win in wins.items()]
+    path = tmp_path / "rows.csv"
+    with open(path, "w", newline="") as f:
+        csv.writer(f).writerows([columns] + rows)
+    assert w_chips.pair(rise.read([path]), "learned", "GR", False) == [(10, 11), (10, 13)], "not against the usual deals"
+    w_chips.main([path])
+    out = capsys.readouterr().out
+    assert "THE RULE" in out and "W brings   | formula    +2.0 ±  1.0 (2)" in out and "All kinds" not in out
+    assert "together    +2.0 ±  0.6, +3.5 errors" in out

@@ -19,6 +19,7 @@ use council::models::{Kind, Memo, Model};
 use council::wrong::{open, Wrong};
 use nlhe::{Action, Config, State, Street};
 
+#[allow(dead_code)] // the other programs use the rest
 #[path = "players/own.rs"]
 mod own;
 
