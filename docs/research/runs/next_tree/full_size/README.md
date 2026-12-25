@@ -2,9 +2,17 @@
 
 **Status: ready to be read, not to be launched.** The lab hasn't chosen a form yet (`claude/next-tree-1`, its reading is expected about 17:50 UTC on 25 December; a first look at one pair of four had `wide` not ahead, -0.16 ± 0.22 among strong files). `form.json` is empty until then, and no step of `LAUNCH.md` runs without it. **The dry run has passed with both forms** (`dry_run/`), and a fresh reader's findings are fixed (`REVIEW.md`). $0 spent.
 
-**Like you're five.** Our best bot, `big-tree`, knows only a few bet sizes. When somebody bets a size it doesn't know, it pretends it was one that it knows, and that costs it money. This training gives it more sizes to know. Everything else is the same as in `big-tree`'s own training. Then we let both play and see which one is better.
+**Like you're five.** Our best bot, `big-tree`, knows only a few bet sizes. When somebody bets a size it doesn't know, it pretends it was one that it knows, and that costs it money. This training gives it more sizes to know. Everything else is the same as in `big-tree`'s own training. Then both play, but that only shows that nothing is broken. An exam says which one is better.
 
-**What is asked for:** one training on a rented machine. An idea test, it adopts nothing. After it comes an exam.
+**What is asked for:** one training on a rented machine. An idea test, it adopts nothing.
+
+**What the whole answer costs: about $12 to $13, not $6.** Each part needs its own yes and its own cap:
+
+| | Estimated |
+| --- | --- |
+| This training, `short` | about $6, likely $5 (cap $7.50) |
+| **The exam. Only it can say whether the file is better** | about $4 |
+| BR6, the check for holes, if the exam says yes | about $2 to $2.70 |
 
 | Length | Rounds | Hours, sums on the careful side | Price | Cap |
 | --- | --- | --- | --- | --- |
@@ -24,6 +32,18 @@ The lab's plan says $6 and $4. It left out the matches, the attackers and the up
 | Neither | none | **No launch.** The kit is parked |
 
 **`two` needs one thing more:** the agent that plays two files (`nearer:`) is on the lab's branch. This job reads `between` alone beside `big-tree`, so **only the exam can read the pair.**
+
+## What this run can say, and what it can't
+
+**The matches beside the training are a check for breakage. They give no answer about strength.** A good-looking result here is not a better bot:
+
+- **No file here bets a size that `wide` doesn't know,** but for `big-tree`'s raise of three quarters of the pot. `big-tree` must misread the new sizes. So a file that is no better can look good.
+- **Nobody makes the dearest new move.** The re-raise of 4.3 times before the flop takes 2.5 of the 3.1 billion added places. R4 and `big-tree` don't have it, and both attackers play R4's cards before the flop.
+- **off6 is no fair look at foreign sizes either.** `wide` has its half pot on every street, `big-tree` not on the flop. Only its two pots are foreign to both.
+- **Nobody weak plays.** The outside bot also knows more sizes, and it lost 2.14 at the weak tables.
+- **The stops catch only something broken:** they end `short` at about 3.5 behind after the first file and at about 2 after the second, errors included.
+
+**What answers it is the exam,** with its strangers and weak tables. So `result` never says "better".
 
 ## 1. Does it fit?
 
@@ -59,12 +79,13 @@ The config is `big-tree`'s but for the tree, the seed, the length, and a save ev
 - **The speed limits:** below them the last file would have under about 60% of its rounds. `big-tree` made 227,144 in the first minutes and 198,613 later, saves included.
 - **The other limits are the weak seats' kit's** (`../../trainer_hands/weak_seats_full/README.md`, part 2, says why 8 and 5). The first one of `short` is new: a file with a seventh of `big-tree`'s rounds may be further behind. It only catches a broken training.
 - **With `two` every limit is 3 higher.** `between` alone must misread the sizes of `big-tree`, and that costs up to 2.94 (`../../outside_bot/WHERE.md`). It isn't made to sit there alone.
-- **After the last file nothing stops any more, but a second attacker plays:** off6, who also raises half the pot and two pots, against the last file and `big-tree`. About 6 cents. If it fails, the run still counts, and `result` says so. Foreign sizes are what this training is about, so this is the first look at it.
-- **If the time runs out,** the last file is written where the training stands.
+- **After the last file nothing stops any more, but a second attacker plays:** off6, who also raises half the pot and two pots, against the last file and `big-tree`. About 6 cents. If it fails, the run still counts, and `result` says so.
+- **The first line of every start of the trainer must name the right number of places.** A trainer with another tree is stopped there, before it trains.
+- **If the time runs out,** the last file is written where the training stands. That is after 168 machine minutes (`long`: 229), or **22 minutes before the cloud program stops the run at its cap, whichever comes first.** So a dearer machine, or hours of waiting after a Spot stop, cost rounds and not the last file.
+- **The small results leave the machine first,** beside the big uploads and not behind them. They hold every figure.
+- **The last saved state is deleted after a good end.** So nobody can train this file further from that state. Nothing like that is planned: more rounds had brought `big-tree` nothing.
 
-`result` then names the file for the exam. It says `NO EXAM before the manager has seen this` if the file has under 60% of its rounds, got clearly worse among five `big-tree` with training, loses more than 0.75 in one seating, or gives fcpa6 over 5 or off6 clearly more than `big-tree` does.
-
-**Nothing beside it is proof of strength.** All these files sort cards the same way and nobody weak plays. A bigger tree has one advantage here that isn't strength: it knows every bet of `big-tree` but one, and `big-tree` doesn't know the new ones.
+`result` then names the file for the exam. It says `NO EXAM before the manager has seen this` if the file has under 90% of its rounds, got clearly worse among five `big-tree` with training, loses more than 0.75 in one seating, or gives fcpa6 over 5 or off6 clearly more than `big-tree` does.
 
 ## Time and price
 
@@ -78,7 +99,7 @@ The config is `big-tree`'s but for the tree, the seed, the length, and a save ev
 | The last uploads | 26 | 26 |
 | **Together** | **257, $8.30** | **187, $6.05** |
 
-These sums are careful: `big-tree`'s run came to 190 minutes by them and took 162. All training ends 229 minutes after the machine's start (`short`: 168). A Spot stop costs up to an hour of training. About 10 minutes of that fit in (`short`: 18), and then the last file gets fewer rounds.
+These sums are careful: `big-tree`'s run came to 190 minutes by them and took 162. The last uploads are mostly the last saved state, which is on its way already when the matches end. All training ends 229 minutes after the machine's start (`short`: 168). A Spot stop costs up to an hour of training. About 10 minutes of that fit in (`short`: 18), and then the last file gets fewer rounds.
 
 ## 3. The trade-offs, and what they may cost
 
@@ -95,16 +116,17 @@ These sums are careful: `big-tree`'s run came to 190 minutes by them and took 16
 
 1. **Trade-offs:** part 3.
 2. **The free check:** the lab's reading, four pairs of trainings, strangers with other sizes, four weak kinds and two attackers.
-3. **Coverage:** this job meets only `big-tree`, R4, fcpa6 and off6. Strangers, weak players and other bets are the lab's and the exam's.
-4. **The independent review:** this job stays under $10. A fresh reader looked at what is new here (`REVIEW.md`).
+3. **Coverage:** this job meets only `big-tree`, R4, fcpa6 and off6, and none of them makes the new re-raise. Strangers, weak players and other bets are the lab's and the exam's.
+4. **The independent review:** this job stays under $10. Two fresh readers looked at it all the same (`REVIEW.md`).
 
 ## The exam afterwards
 
-A job of its own, with its own yes and cap, and the manager's judging seeds. The new file is compared with `BEST`, which is `big-tree`. Three things to know before:
+A job of its own, with its own yes and cap, and the manager's judging seeds. The new file is compared with `BEST`, which is `big-tree`. The second reader looked at what the exam's kit needs (`REVIEW.md`):
 
-- **The play table needs room:** 23 GB for `wide`, 39 for `two`.
-- **The council's own files** (its models and the folk) are made for any tree, but nobody has seated it on this one.
-- **BR6 has to learn in the new tree**, and that tree is 38% bigger.
+- **`wide` fits.** Alone about 155 minutes and $3.95. The tables' files take 97 of 134 GB. **Put `DISK_SIZE_GB=170` in its settings.** A small file of this tree sat in the exam's program there: no illegal move, and the council works on it.
+- **`two` doesn't fit yet.** The exam takes one file, and the program that plays two is on the lab's branch.
+- **BR6 needs the machine with 256 GB and a longer limit:** about 80 minutes, $2.40 to $2.70. On the exam's machine it would skip itself and say so.
+- **`wide` still doesn't know an open to 2 blinds,** which the outside bot makes most of the time. The lab's page says what that leaves on the table.
 
 ## Files
 
@@ -114,7 +136,7 @@ A job of its own, with its own yes and cap, and the manager's judging seeds. The
 | `tools/full_size/job.py`, `kit.py`, `rehearsal.py` | The job, and what all its kits share. The next kit needs a config maker of about 100 lines, this folder's small files, and tests for what is new |
 | `form.json`, `next-tree-full.json` | The form and the length (empty until step 0), and the plan |
 | `prepare.py`, `cloud-next-tree-1.env.example`, `LAUNCH.md` | The launch steps |
-| `REVIEW.md` | What a fresh reader found, and what came of it |
+| `REVIEW.md` | What two fresh readers found, and what came of it |
 | `dry_run/`, `speed/` | The dry run and its report, the check with 200 groups, and the speed test |
 
 Seeds: the block "hands-file-3" (`docs/research/seeds.json`), whose numbers no paid run has used: the training 1,318,276, its matches 1,318,277 to 1,318,280, fcpa6 1,318,282, off6 1,318,295; the dry run 1,318,293 and 1,318,294; the speed test 1,318,292. No judging or held-out seed is used.

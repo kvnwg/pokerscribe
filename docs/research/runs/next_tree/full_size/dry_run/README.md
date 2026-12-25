@@ -1,6 +1,6 @@
-# The dry run of the next tree's training ($0, 25 December 2026, 14:55 to 15:32 UTC)
+# The dry run of the next tree's training ($0, 25 December 2026, 14:55 to 17:31 UTC)
 
-**Passed, from start to end, with each of the two forms.** The whole job ran on the real engine under the real cloud supervisor, in a container with 4 threads: the tree of the form (`wide`, then `between` for `two`), 128 hands a deal, every hand, lean storage, the threads' own copies, all memory written first.
+**Passed, from start to end: with each of the two forms, and once more with `wide` in the way that a real run can go wrong** (below: the disk kept, and the cut at the cap). The whole job ran on the real engine under the real cloud supervisor, in a container with 4 threads: the tree of the form (`wide`, then `between` for `two`), 128 hands a deal, every hand, lean storage, the threads' own copies, all memory written first.
 
 **The program was built from the very bytes that `tools/cloud` uploads,** with its command (`cargo build --release --locked --bin trainer -p trainer`).
 
@@ -20,6 +20,22 @@ env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin python3.11 docs/research/runs/next_tre
 | The launch brief's last step | `result` reads the results and names the file with its bytes and sha256. It also says `NO EXAM`, rightly: 210,000 rounds are 0% of what is planned |
 
 **The exports** (`report.json`): their sha256 in the bucket is what the job wrote down, and the engine opens each one, finds its checksum right and the tree of the form in it, with 37% more decision points than `big-tree` (`between`: 34%).
+
+## The third run: the disk kept, and the cut at the cap (17:13 to 17:31 UTC)
+
+The two runs above end as planned, and their second machine starts with an empty disk. The real one keeps its disk after a Spot stop, and a run can come near its cap. So `wide:short` ran once more, with the code as it is now:
+
+```
+rehearse.py --root DIR --tables K10 --form wide:short --at 60000,120000,5000000 --cap 14 --same-disk
+```
+
+| Step | What happened |
+| --- | --- |
+| Machine 1 | As above. Stopped as a Spot machine, saved at 66,003 rounds |
+| Machine 2, **the same disk, with half a save lying on it** | Went on at 66,003 from the disk. The half save did no harm |
+| **The cap:** 14 minutes of money for all training, and a last file far out of reach (5 million rounds) | The job asked the cloud program, ended its training there, saved at 410,522 rounds, and started the trainer once more to write the last file at 411,000 |
+| After the cut | Two more saved states went up (the second one is what the reader had missed in the plan), then the file, its matches, fcpa6 and off6. All of it done 4 minutes later |
+| The end | `trained`, exit 0. The small results in the bucket are the machine's, to the last byte. No saved state was left on the disk |
 
 ## Two attempts before
 
@@ -42,4 +58,4 @@ The dry run has 10 card groups, so its numbers end far below 2^32 places. `whole
 | off6 | 12.3 | 1.1 (300,000 deals) |
 | wide-T | 473 to 496 | Not planned: 22,000 deals would cost nearly as much as all of fcpa6 and have an error of 6 |
 
-**What it doesn't show:** 62 threads, 137 GB checkpoints, an ARM processor, the real disk's and bucket's speed, and a Spot stop that keeps the disk. The stops are tested on a stand-in program only (`tools/full_size/tests/`).
+**What it doesn't show:** 62 threads, 137 GB checkpoints, an ARM processor, and the real disk's and bucket's speed. A small result that has to pass a big upload is tested in `tools/cloud/tests` (here an upload takes seconds). The stops are tested on a stand-in program only (`tools/full_size/tests/`).

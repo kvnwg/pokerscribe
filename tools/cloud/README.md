@@ -176,7 +176,8 @@ Any program that keeps this contract:
   The two go in separate lanes: the checkpoints and the small artifacts in one, the big ones in
   the other, one at a time and the smallest first, so a small result never waits behind a big
   table. Each version of a file goes up once. When the trainer exits: the checkpoints, then the
-  small artifacts (both within `FINAL_UPLOAD_SECONDS`), then the big ones: the one in flight
+  small artifacts (both within `FINAL_UPLOAD_SECONDS`; after a finished run the small ones go
+  first, beside a checkpoint that is still going up), then the big ones: the one in flight
   goes on to its end and the rest follow, with no deadline but the cap, since a big table takes
   longer than that by nature. A stop at the cap then loses the least. If the machine is shut
   down meanwhile (a preemption, or Google's stop at the cap), the run gets no final state: what
