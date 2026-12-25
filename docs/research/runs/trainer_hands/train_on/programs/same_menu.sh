@@ -1,5 +1,5 @@
 #!/bin/bash
-# same_menu.sh : B's own moves (outside/src/plcp/walk.rs, copied from there line by line) against abstract_game's, at every decision point of B's game. 22 seconds. Leaves nothing in the engine.
+# same_menu.sh : B's own moves (outside/src/plcp/walk.rs, copied from there line by line) against abstract_game's, at every decision point of B's game. About 2 minutes with the build and the count of its size. Leaves nothing in the engine.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)/engine"; X=crates/blueprint/examples/same_menu.rs W=crates/outside/src/plcp/walk.rs; mkdir -p crates/blueprint/examples; trap 'rm -f $X; rmdir crates/blueprint/examples 2>/dev/null || true' EXIT
 after="0.5,1,a/1,a/1,a/-" before="0.4,0.6,1,2,a/0.75,1.25,a/1,a/a/-"
