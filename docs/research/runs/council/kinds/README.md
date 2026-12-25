@@ -78,6 +78,8 @@ What came out (12 sessions among practice players, half a million rounds of trai
 
 In a mixture each goal has 0.3 to 0.8 of its strong end. Every file is trained with a million rounds of 128 hands. The bb/100 are of 3,600 hands each, so they are rough and only sort out the absurd.
 
+**All 48 are trained (10:40 UTC) and within the rule** (`style.txt`): they play 14% to 72% of their hands, 30 of the 48 fewer than 30%. The worst loses 111 bb/100. So most of W are quiet players who make sense, and none is a clown.
+
 **Where its file has no answer** (a few spots in a hundred), a player checks, or calls a bet with the better half of its hands.
 
 **The test.** W is the only new thing in the average, at tables where no kind is related to the maker: formula players with T, D, R; amateurs with G, T, D; learned players with G, R. The exam's tuning players, seed 1,316,694, sessions 200 to 599, which nobody has read; cards 1,318,157 (formula), 1,318,158 (amateurs) and 1,318,159 (learned). The usual caution, priced against the very players.
