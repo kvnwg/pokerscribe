@@ -97,14 +97,28 @@ That is more than a fifth of what five councils give (0.62 / 5 = 0.125).
 | Today's bot (0.06, credit 7.5) | +5.8 (+10.5) | +5.7 (+10.3) | +4.7 (+9.1) | +3.8 (+8.0) |
 | V2, flat 0.13, credit 5 | +7.5 (+12.8) | +4.8 (+9.3) | +4.4 (+8.7) | +4.4 (+8.7) |
 | V2 with F | +9.7 (+15.9) | +8.6 (+14.4) | +7.6 (+13.0) | +6.0 (+10.7) |
+| F with credit 2.5 at 0.119 | +6.5 (+11.4) | +5.9 (+10.6) | +5.8 (+10.5) | +5.5 (+10.1) |
+| F with credit 1 at 0.113 | +2.9 (+6.8) | +3.2 (+7.2) | +4.3 (+8.5) | +4.5 (+9.5) |
 | **The others are known from before** | | | | |
 | Today's bot | +5.9 (+10.6) | +6.4 (+11.3) | +6.3 (+11.2) | +5.1 (+9.5) |
 | V2, flat and with F: the same | +12.9 (+20.4) | +12.2 (+19.3) | +8.9 (+14.7) | +6.4 (+11.3) |
+| F with credit 2.5 at 0.119 | +12.5 (+19.8) | +8.2 (+13.8) | +6.8 (+11.8) | +3.0 (+10.6) |
+| F with credit 1 at 0.113 | +6.2 (+11.0) | +4.5 (+8.9) | +5.0 (+9.5) | +2.6 (+10.1) |
 
 (Two kinds so far. Today's bot's strike in this seat isn't measured yet: it is V2's, scaled down as at five councils. Both are being played.)
 
 **Read it like this:** F's account at the old price stays within today's bot's own bound at five councils (+12.5) over a whole session. **New names were the weak spot before and stay it:** the credit is a gift to every new name. F adds to it only where everybody sits down together. Where the others are known already, a newcomer
-pays the single price under both rules and F changes nothing. What would help against names is a smaller credit, not another way of counting.
+pays the single price under both rules and F changes nothing. **What helps against names is a smaller credit, and with F it costs little,** because the early hands no longer eat it. On paper, at the same bound against five councils:
+
+| F, less F with credit 5 | Price | Mean of the five kinds |
+| --- | --- | --- |
+| Credit 7.5 | 0.135 | +1.2 ± 0.5 |
+| Credit 5 | 0.127 | |
+| Credit 2.5 | 0.119 | -1.5 ± 0.8 |
+| Credit 1 | 0.113 | -2.2 ± 1.1 |
+| (The flat price with credit 5) | 0.127 | -3.1 ± 1.1 |
+
+So F with a credit of 1 is still about as good as the flat price with 5, and leaves somebody with new names no more than today's bot does.
 
 **Rule G, dropped.** At a table of weak players four of five accounts run empty while the fifth overflows, so one could let the table pay for everybody (`own=X`: the part a player has to pay alone). On paper that was worth +4 to +10 bb/100. But the one who sits beside one of ours gains the most by it: with half (X = 0.5) their upper bound is +16.6, with three quarters +13.8, and +12.5 is allowed (two kinds so far). So G isn't played.
 
@@ -149,7 +163,7 @@ The bill has to be right five times over, from an account that starts at 5 blind
 - **I don't believe yet:** the size of F. +3.1 is 2.8 of its errors, from 20 sessions a kind, and I looked at several rules before. That is what step 2 is for.
 - **Nobody has measured:** an attacker who makes one of ours look strange to another on purpose. The pairs above were attacked, but not with that aim.
 
-**What I would ask the planner's author:** (1) Your planner knows the notes at every hand. Does it look for hours in which a council has lost sight of another? That is where F gives something back. (2) Is a strike among weak players (one of ours) worth more to a planner than to `trap6`? (3) The credit is what new names live on. What does 2.5 instead of 5 cost at the weak tables under F?
+**What I would ask the planner's author:** (1) Your planner knows the notes at every hand. Does it look for hours in which a council has lost sight of another? That is where F gives something back. (2) Is a strike among weak players (one of ours) worth more to a planner than to `trap6`? (3) New names live on the credit. Would you rather have F with a credit of 1 or 2.5 than with 5?
 
 ## The plan, written before any figure
 

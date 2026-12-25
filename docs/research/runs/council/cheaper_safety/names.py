@@ -31,7 +31,7 @@ def play(many,books,price,credit,now,N):
         on+=open_.mean()
     return on/N
 strikes_={'V2':(float(sys.argv[2]),float(sys.argv[3])),'V0':(float(sys.argv[4]),float(sys.argv[5]))}
-forms=[("today's bot, 0.06 credit 7.5",'V0',.06,7.5,False),('V2, flat 0.13 credit 5','V2',.13,5.,False),('F, 0.13 credit 5','V2',.13,5.,True),("today's bot with F",'V0',.06,7.5,True)]
+forms=[("today's bot, 0.06 credit 7.5",'V0',.06,7.5,False),('V2, flat 0.13 credit 5','V2',.13,5.,False),('F, 0.13 credit 5','V2',.13,5.,True),("today's bot with F",'V0',.06,7.5,True),('F, 0.119 credit 2.5','V2',.119,2.5,True),('F, 0.113 credit 1','V2',.113,1.,True)]
 for known in (False,True):
     print('the others are known from before' if known else 'all sit down together (mean of five kinds)')
     for title,name,price,credit,now in forms:
