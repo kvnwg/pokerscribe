@@ -2,8 +2,11 @@
 
 25 December 2026. No code was written for it. "Measured" and "counted" say so; everything else is an estimate.
 
+**First: the lab test failed its bar (25 December, 05:57 UTC, `README.md`), so nothing here is a reason to buy.** A training from the strategy alone gets 80% of the best possible gain in strength, but fcpa6 wins 6.07 ± 0.79 more from it than from the file it started
+from. Whether more rounds take that away isn't clear: from 1.5 to 4.5 million it fell by 1.77 ± 0.99. At 3 million further rounds, 5% of X's own as 1 billion would be for B, it was still +2.9 ± 1.1 (one training). A way that passes comes first.
+
 **In short.** It can be built, and most of the parts exist. Our trainer already knows B's game exactly. It needs a machine with 512 GB, about 1 billion new rounds, and **about $9 on Spot, cap $12, for a gain of perhaps 0.2 to 0.75 bb/100 over B**. That price
-holds only if the trainer's repair works on 64 cores: at the speed of the first paid start it would be about $29. **So not before the repair, and not before our own bigger tree**, whose code is ready and which costs $5.
+holds only if the trainer's repair works on 64 cores: at the speed of the first paid start it would be about $29. **So not before a way passes in the lab, not before the repair, and not before our own bigger tree**, whose code is ready and which costs $5.
 
 **B's 20 billion rounds aren't worth 20 billion.** Our new trainer learns far more from a round. In the lab an old round saves a new training between a twenty-fifth and a quarter of a round. So B's file is worth 1 to 5 billion new rounds: a real present, but
 one with an end. Past that, starting from B and starting from nothing come to the same.
@@ -75,7 +78,7 @@ copying, filling in, writing the file and the reserve at the end.
 
 The speeds are the bigger tree's, 155,000 planned and 37,329 measured on 64 cores (`../full_size/RESULTS.md`), times 0.67, because a round in B's tree meets 1.5 times as many decisions (counted, 280 against 188).
 
-**B's own checkpoint would change little.** It isn't on their pages. With it the guessing falls away, and the numbers would only need the factor of about 14. In the lab that is worth the last fifth of the gain. Machine, rounds and price stay.
+**B's own checkpoint would change little.** It isn't on their pages. With it the guessing falls away, and the numbers would only need the factor of about 14. In the lab that is worth the last fifth of the gain. Machine, rounds and price stay. **Against the attacker it was worse, not better:** from X's real numbers fcpa6 won 18.0 ± 1.2 more after 1.5 million rounds and 9.6 ± 1.2 after 4.5 million; from the file alone 4.4 and 2.6 ± 1.1.
 
 ## What's missing in the code
 
@@ -95,6 +98,7 @@ It is about as much work as this job was: a few hours of one session, most of it
 
 ## What could go wrong
 
+- **The attacker.** It is what the lab test failed on. The exam lets fcpa6 win at most 10 bb/100 more from a new file than from R+, error included, so a few bb/100 can decide.
 - **The 64 cores.** Nothing here is worth buying at the first start's speed.
 - **The lab's X is not B.** Same way of training, but another program with its own details (early rounds and bad moves are treated a little differently, and its average after the flop comes from about 53 snapshots). The table of regrets was learned on our numbers. How B's real ones look nobody knows.
 - **Weaker players.** Going on makes B stronger among strong files. The lab doesn't say it helps against weaker players, where B is 0.68 ± 0.32 behind R4.
@@ -104,5 +108,5 @@ It is about as much work as this job was: a few hours of one session, most of it
 ## My recommendation
 
 1. The repair and the speed test on 64 cores, as planned.
-2. Our own bigger tree from nothing, as approved. If the sums above hold, its 1.1 billion rounds alone should come near B (a guess).
-3. Then decide on B with that file's result at hand. If B's bigger menu still leads, buy the 1 billion rounds from B.
+2. Our own bigger tree from nothing, as approved. If the sums above hold, its 1.1 billion rounds alone should come near B (a guess). In the lab a training from nothing paid the attacker little (+1.22 ± 0.62).
+3. **Nothing is bought for B on this result.** If B's bigger menu still leads after that, first a $0 test for a way that also holds against the attacker (more of X's play in the average, more rounds), with a new bar and fresh trainings. Then the 1 billion rounds can be asked for.

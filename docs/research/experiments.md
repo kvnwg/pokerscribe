@@ -12286,6 +12286,9 @@ A lab test, nothing adopted. `runs/trainer_hands/train_on/README.md`; what it wo
 - **The bar, read once on four fresh trainings.** 1. Ahead of X among strangers: +2.10 ± 0.02, holds. 2. At least half of what X's real numbers give (+2.62 ± 0.02): 80%, holds. 3. fcpa6 doesn't win 2.5 errors more: **+6.07 ± 0.79 more, fails.**
 - **Beside it:** the exam's three weak kinds +3.65 ± 0.25, at one table with X +3.17 ± 0.06, a training from nothing with the same rounds is 1.83 ± 0.03 behind X.
 - **With harder holes** (5.5% of the decisions unanswered) it fails the second rule too: 41%.
+- **Why, measured afterwards, no second try:** fcpa6 wins only 1.22 ± 0.62 more from a training from nothing than from X. From X's real numbers it wins 18.0 ± 1.2 more after 1.5 million rounds and 9.6 ± 1.2 after 4.5 million, from the file alone 4.4 and 2.6 ± 1.1 (one training).
+  So it is the price of going on from an old file, not of the missing numbers. Three times the rounds lower it clearly from the real numbers (-8.45 ± 0.97), not clearly from the file (-1.77 ± 0.99). The pilot had chosen its settings by strength alone.
+- **For the outside bot's file:** possible at about $9 for a billion rounds (estimated), but nothing to buy before a way holds against the attacker too.
 
 ## Research notes (paraphrased, with sources)
 
