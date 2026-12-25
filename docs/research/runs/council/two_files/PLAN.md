@@ -200,6 +200,7 @@ All of it before the first figure. The reviews are in `../planner/TWO_FILES_REVI
 | 21:19 | 80 of 120 sessions among strangers against the outside bot | Strangers of our own making hardly ever meet the second file |
 | 21:19 | Line f takes everything a candidate wins or loses among strong strangers | V's own changes may cost something there too |
 | 21:06 | `trap6` strikes in line e too. Beside it, no rule: one account alone, and new names | Somebody who sits with one of ours alone pays once, not five times |
+| 22:10 | The figures on new names come from `../planner/EQUAL_SAFETY.md` on `claude/outside-base-1` (40 councils), not from my reader (10). For one account alone a strike is worth what `claude/cheaper-safety-1` measured there, not a fifth of five | Both stand beside the result and are no rule. No figure of the reading was seen |
 | 21:55 | **As safe as today's bot in the middle too, and earlier measurements count** *(my choice)* | Few strikes made today's bot look worse than it is, and the candidates too cheap |
 
 **My choice at 19:20:** the review and the manager suggested the sum of the three guesses with equal starting weight. I take the best of the three instead, each with full weight. The sum would give our strong file only a third of its weight, and a player whom only the strong file explains would pass the gate more easily than today.

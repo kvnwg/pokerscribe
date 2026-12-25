@@ -3,7 +3,7 @@
 
     python read.py prices ROWS FILE [FILE ...]      what a hand of the second file (c) and of the council (P) must cost, for every machine
     python read.py own ROWS FOLDER [FOLDER ...]     line c at the end: the candidates' own strikes (in the FOLDERs), at the prices that were played
-    python read.py beside ROWS FOLDER [FOLDER ...]  no rule: the prices for a bound under +5, somebody who comes back under new names, somebody alone with one of ours
+    python read.py beside ROWS FOLDER [FOLDER ...]  no rule: the prices for a bound under +5, and what somebody alone with one of ours among weak players can make of it
     python read.py reading ROWS [ROWS ...]          the one reading: the lines a to f for every candidate, over the rows of all machines
 
 What an arm wins more than our file: its switch and its changes, each priced against the very players at the table. bb/100, one standard error after the ±, by session.
@@ -352,15 +352,6 @@ def own(folder, *folders):
         print("\n".join(some))
 
 
-def weakly(folder):
-    """Acting weak first: by hands, how many of the councils are open then, what their account holds on average, and what it has cost, in blinds."""
-    out, cost = {}, known("weak")["small:1",][0]
-    for hands in (5, 10, 20, 40):
-        some = [c for (_, h), them in P.councils(Path(folder, "strikes", "odds-base.txt")).items() if h == hands for c in them]
-        out[hands] = mean(c[0] for c in some), mean(max(0.0, c[2]) for c in some), cost * hands
-    return out
-
-
 def besides(job):
     folder, form, name, c, whole, folders = job
     account, second = Account(folder), NOTHING
@@ -372,15 +363,12 @@ def besides(job):
         strikes, _ = on_top(folder, form, name, seen, with_own(folders, form, name))
     strike, five = strikes["trap6"], pair(account, form, strikes, second if name != "base" else None, dict.fromkeys(strikes, (BAR, BAR)))
     out = [f"{form}:{name} at P {whole:.2f}" + ("" if name == "base" else f", c {c:.2f}") + ". For a bound under +5: " + ("no pair" if not five else f"P {five[0]:.2f}" + ("" if name == "base" else f", c {five[1]:.2f}"))]
-    best = lambda credit, hands, ours=1, part=1.0, alone=None: account.free([(whole, c, strike[0] * part, second[0] if alone is None else alone, strike[2], second[2], 0, 0)], credit, hands, ours)[0]
-    # A new name: some hands of acting weak, and then the best plan at the councils that are open by then.
-    for hands in (10, 25, 50):
-        some = [(100 * (is_open * best(max(CREDIT[form], held), hands, 5) * hands / 100 - cost) / (before + hands), before) for before, (is_open, held, cost) in weakly(folder).items()]
-        x, before = max(some)
-        out.append(f"  a new name for {hands} hands once the gate is open: {x:+.1f} bb/100 (after {before} hands of acting weak; without them {best(CREDIT[form], hands, 5):+.1f})")
     lone = [stats((float(r["with_second"]) - float(r["with_file"])) / 6 for r in rows if r["attacker"] == who) for f in folders if (path := Path(f, "lone", f"{name}.csv")).exists() for rows in [list(csv.DictReader(path.open()))] for who in ("fcpa6", "off6", "trap6")]
     alone = max([second[0] / 5] + [x[0] for x in lone])
-    out.append(f"  one of ours alone with weak players, one account, 300 hands: {best(CREDIT[form], 300, 1, 0.2, alone):+.1f}" + ("" if name == "base" else f" (a hand of the second file gives {alone:+.3f} there)"))
+    # A strike at one of ours was measured at V's words only: more than a fifth of what five give. The same part is taken for the others.
+    part = known("alone")["trap6",][0] / known("strike")["V", "trap6"][0]
+    best = account.free([(whole, c, strike[0] * part, alone, strike[2], second[2], 0, 0)], CREDIT[form], 300, 1)[0]
+    out.append(f"  one of ours alone with weak players, one account, 300 hands: {best:+.1f}" + ("" if name == "base" else f" (a hand of the second file gives {alone:+.3f} there)"))
     return out
 
 
