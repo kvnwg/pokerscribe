@@ -1,8 +1,21 @@
 # Two files, the second lab: does it hold with better files and another training's luck?
 
-SECOND LAB: **machine 1's part of the one reading is played, 22:57 UTC: `rows-M1.tar.gz` in this folder, 72 row files, unread.** The first part is finished: `td20` costs 0.049 big blinds a hand before the bookings, `gr10` 0.063. `gr20` (0.102) is dear, `gr40` and `td40` are out
+SECOND LAB, finished: **the one reading says no (23:22 UTC).** The page of the switch, `PLAN.md` in this folder on `claude/better-reading-1`, has the rule and `reading.txt` the figures. The second files gave what they promised, but the price an attacker forces on them eats the gain
 
-**22:57 UTC, 25 December 2026. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees). The next tree's study is on main (#406), so this branch now adds only the second lab.
+**What the answer means for this lab** (bb/100 over today's bot at each file's three honest kinds, 180 sessions a kind, two trainings a file):
+
+| | Today's rule and the switch | The next council and the switch | Against the next council without a second file |
+| --- | --- | --- | --- |
+| `gr10` | +3.4 ± 1.2 | +10.8 ± 1.7 | +1.1 ± 1.5 |
+| `td20` | +1.4 ± 1.2 | +5.7 ± 1.8 | -2.5 ± 1.4 |
+
+- **The files did their part.** With `gr10` the switch alone brings +8.2 ± 0.7 at the folk (+7.6 on paper) and +14.0 ± 1.3 at `gut`; in the mean of its honest tables +7.6, with `td20` +7.5.
+- **The price did the rest.** To stay as safe as today's bot, an open council has to cost 0.11 a hand instead of 0.06. So the council is open less often: on my own cards with `td20` in 29% of the hands instead of 49% at `formula`, 37% instead of 55% at the amateurs, 47% instead of 62% at `gut`. What the council's moves lose by that takes back more than half of the switch's gain with `gr10` and four fifths with `td20`.
+- **At `learned` the file hardly ever plays** (5% of the hands): its big gain there, +13.8 here, can't be reached.
+- `gr10` with today's rule passes lines a to e and fails f: its chance in an exam is 0.10, one half was asked.
+- **The two trainings of `td20` agree in the mean and not at each kind** (machine 2 and mine: -2.4 ± 2.3 and +3.7 ± 2.5 at `formula`, +3.9 ± 3.1 and -5.5 ± 3.0 at the amateurs). Each gap is about two errors.
+
+**23:25 UTC, 25 December 2026. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees). The next tree's study is on main (#406).
 
 ## Figures so far
 
@@ -15,8 +28,8 @@ bb/100, practised file minus this machine's `mwi` on the same cards. ± is the l
 | `gr40` (machine 3) | **14.91 million**, 7.1 GB squeezed | **learned +61.5 ± 0.7, folk +25.1 ± 1.0** | **-43.3 ± 0.3** | 1% | **+33.3 ± 1.6** | not kept | not played | at least 0.112 |
 | `gr10` (machine 4) | 29.12 million | **learned +13.8 ± 0.4, folk +19.5 ± 0.7** | **-1.4 ± 0.2** | 29% | **+9.6 ± 1.4** | **+17.6 ± 1.4** | **+8.4 ± 1.2** | **0.063** |
 | `td40` (machine 5) | 17.39 million | **formula +25.2 ± 0.4, amateur +16.5 ± 0.5** | not played, no strangers there | ? | **+26.8 ± 1.6** | **+34.1 ± 1.6** | **+32.8 ± 1.5** | **0.115** |
-| `td20`, second training (machine 1) | 23.14 million, 0.5 GB squeezed | plays in the one reading | | | | | | |
-| `gr10`, second training (machine 5) | trains | | | | | | | |
+| `td20`, second training (machine 1) | 23.14 million, 0.5 GB squeezed | only played in the one reading | | | | | | |
+| `gr10`, second training (machine 5) | its lines aren't here | only played in the one reading | | | | | | |
 | *First lab, `gr20`* | *12 minutes, 20 card groups* | *learned +33.0 ± 0.5, folk +27.0 ± 0.6* | *-9.7 ± 0.1* | *4%* | *+25.4 ± 1.6* | *+36.5 ± 1.6* | *+28.6 ± 1.4* | *0.122* |
 | *First lab, `td20`* | *the same* | *formula +10.8 ± 0.3, amateur +11.1 ± 0.4* | *-1.8 ± 0.0* | *22%* | *+10.6 ± 1.4* | *+13.4 ± 1.4* | *+11.9 ± 1.2* | *0.050* |
 | *First lab, `gr10`* | *the same* | *learned +15.6 ± 0.4, folk +19.2 ± 0.5* | *-1.8 ± 0.1* | *22%* | *+12.2 ± 1.4* | *+20.4 ± 1.5* | *+11.9 ± 1.3* | *0.072* |
