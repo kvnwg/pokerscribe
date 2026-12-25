@@ -948,6 +948,14 @@
       "date": "2026-12-25"
     },
     {
+      "name": "river-truth-big-tree",
+      "milestone": "later",
+      "seeds": [1318641, 1318650],
+      "use": "What search on the river could win on big-tree's file (docs/research/runs/search_next/river/truth/BIG_TREE.md), a step of a rented job: every card and draw 1,318,641; practice and speed, never counted, 1,318,650; the rest held. The weak players are the exam's tuning people of 1,316,700. It adopts nothing. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/search_next/river/truth/BIG_TREE.md",
+      "date": "2026-12-25"
+    },
+    {
       "name": "council-agreed-bluffs",
       "milestone": "later",
       "seeds": [1318431, 1318460],
@@ -961,14 +969,6 @@
       "seeds": [1318226, 1318245],
       "use": "Our own strategy files in a small form, with not one answer changed, at $0 (docs/research/runs/small_own_file/README.md): the training of the lab file 1,318,226, fcpa6 1,318,229, wide-T 1,318,230, speed 1,318,231, the play table 1,318,232, BR6 1,318,233. 1,318,227 and 1,318,228 were meant for sessions, but the exam's program takes only its own seeds: those use its tuning seed 1,316,672 again, as the outside bot's copy did. The rest held. Old file against new on the same cards: no figure of strength comes out of it. Registered before any of them is used.",
       "registered_in": "docs/research/runs/small_own_file/README.md",
-      "date": "2026-12-25"
-    },
-    {
-      "name": "river-truth-big-tree",
-      "milestone": "later",
-      "seeds": [1318641, 1318650],
-      "use": "What search on the river could win on big-tree's file (docs/research/runs/search_next/river/truth/BIG_TREE.md), a step of a rented job: every card and draw 1,318,641; practice and speed, never counted, 1,318,650; the rest held. The weak players are the exam's tuning people of 1,316,700. It adopts nothing. Registered before any of them is used.",
-      "registered_in": "docs/research/runs/search_next/river/truth/BIG_TREE.md",
       "date": "2026-12-25"
     }
   ]
