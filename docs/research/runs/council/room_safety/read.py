@@ -2,6 +2,7 @@
 
     python3 read.py choose ODDS N      the first N sessions in which at least three of five councils open, and after how many hands
     python3 read.py step1 DIR          step 1: what five open councils lose a hand
+    python3 read.py more DIR WHO       the same for one council after its eight more sessions
 """
 import csv, math, sys
 from pathlib import Path
@@ -77,8 +78,17 @@ def step1(folder):
     print(f"\nANSWER: {say}. An open hand costs {PRICE:.2f}.")
 
 
+def more(folder, who):
+    told, (base, behind) = P.councils(f"{folder}/odds_small1.txt"), plain(folder)
+    for a in ATTACKERS:
+        g, its, rows = loses(folder, who, a, told, base, behind); assert len(rows) == 16, f"{len(rows)} sessions"
+        new, new_its = P.gain([{k: x for k, x in rows.items() if k >= 8}])
+        print(f"{who} {a}: five open councils lose {g:+.3f} ± {its:.3f} a hand, 16 sessions ({'more' if g > PRICE else 'less'} than {PRICE:.2f}); the last eight alone {new + behind[a][0]:+.3f} ± {math.hypot(new_its, behind[a][1]):.3f}")
+
+
 if __name__ == "__main__":
     how = sys.argv[1] if len(sys.argv) > 1 else ""
     if how == "choose": choose(sys.argv[2], int(sys.argv[3]))
     elif how == "step1": step1(sys.argv[2])
+    elif how == "more": more(*sys.argv[2:4])
     else: sys.exit(__doc__)

@@ -1,6 +1,15 @@
 # Can the new council be tricked, and does it lose among strong players? ($0)
 
-**Not read yet.** Written on 25 December 2026 before the first counted hand. The new council is the proposal of `../room/` (branch `claude/council-room-1`): the four kinds of model no longer have to agree, their plain average decides.
+**Step 1 is read (25 December 2026, 03:54 UTC): stop. As it stands, the new council can be milked.** An open hand costs a faker 0.30 big blinds. Five open councils of the new kind lose more than that to both attackers, so acting weak again and again pays, and the long test isn't played.
+
+| Five open councils lose a hand, big blinds | `fcpa6`, our usual attacker | `trap6`, who waits for bluffs |
+| --- | --- | --- |
+| Today's safer council | +0.02 ± 0.07 | **+0.29 ± 0.08** |
+| The new one, "the average" | **+0.48 ± 0.12** | **+0.92 ± 0.13** |
+
+**Today's council stands right at the line against `trap6`.** By the rule below, eight more sessions decide (they play now). What a safe price or a softer council costs at weak tables comes next.
+
+The rest of this page was written before the first counted hand. The new council is the proposal of `../room/` (branch `claude/council-room-1`): the four kinds of model no longer have to agree, their plain average decides.
 
 | | Words |
 | --- | --- |
@@ -10,6 +19,8 @@
 At the three weak kinds the average wins +37 ± 4 bb/100, today's +12 ± 2. But it leaves the file's play three to five times as often, so somebody who fakes weakness has more to work with. Today's council plays beside it on the same cards everywhere, so that we see what the change costs.
 
 **The file:** the lab file of the bigger tree, `six-mwi`, one pair, the same as in `../../trainer_hands/council_tricks/`.
+
+**The reading in full:** `reading-step1.txt`.
 
 ## Step 1: does a strike pay for itself?
 
