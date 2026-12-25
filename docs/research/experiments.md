@@ -12371,6 +12371,16 @@ very players. bb/100 more than the plain file, sessions of 300 hands, two lab fi
 - **The exam's figures speak against "a match beside R4 is blind":** the last file is +0.69 ± 0.15 over R4 beside R4 and +0.34 ± 0.08 among the three strangers.
 - **Going on costs nothing** (real cards, three players, all 200 card groups, two trainings a way, rules written first): against a training planned that long from the start **-0.03 ± 0.02**, with a unit four times as coarse, which leaves room for larger numbers, **+0.01 ± 0.02**. The last doubling brought +0.61 ± 0.02.
 - **The floor under the regrets costs strength once the largest regrets reach it:** 0.33 ± 0.02 bb/100 with the floor at half of the largest regret, and it doesn't fade with length. Lowering it on the way wins two thirds back. In the full-size run it was still far enough away (1.9 times), in a longer one it wouldn't be, so the kit lowers it.
+- **The attacker finds no more in a file that went on:** fcpa6 wins 0.89 ± 0.74 less than from the file before, and 2.40 ± 0.73 less than from one planned that long (three players, two trainings a way, rule written first). So the harm in `runs/trainer_hands/train_on/` came from its way of going on.
+
+## A trembling hand at full size: the kit (25 Dec 2026, $0)
+
+**`runs/trainer_hands/tremble_full/README.md`.** `big-tree`'s two hours of training once more, with one change: the others at the table make a random move now and then (`cfr::Tremble`, `"tremble"` in the trainer's spec). About $4.20 to $5.00, cap $6.00. **Nothing is launched:** the free check (`runs/trainer_hands/tremble/`) decides, and it hasn't spoken yet. Seeds 1,318,276 to 1,318,295.
+
+- **Off, it is today's trainer:** the trainer from main and this one wrote the same checkpoint and files, with 62 threads and their own copies. On, no update is lost on 64 threads, and a restart trembles on.
+@@SPEEDLINE@@
+- **Same rounds as `big-tree`**, so that the exam compares two files that differ in one thing. Each early file plays the finished `big-tree`, and each seating is read by itself.
+- **The open risk:** somebody who doesn't err may take more from a file that learned among players who do. BR6 in the same tree, for both files, is what can show it.
 
 ## Reading weak players better: corrected models help a little, and only where we don't know the maker (25 Dec 2026, $0)
 

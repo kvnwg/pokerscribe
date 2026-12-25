@@ -117,6 +117,22 @@ def test_the_whole_run(machine):
     assert "For the exam: trembling-1438500000.bps" in text and "NO EXAM" not in text and "it alone among five big-tree +0.10 ± " in text
 
 
+def test_a_match_runs_on_two_threads_and_takes_two_of_the_cores(machine):
+    assert machine.run(FAKE_TIES=TIES).returncode == 0
+    d = machine.dir
+    done = [json.load(open(os.path.join(d, x))) for x in os.listdir(d) if "curve-" in x and x.endswith(".done.json")]
+    assert len(done) == 24 and all(x["command"][x["command"].index("--threads") + 1] == "2" for x in done)
+    c = MC.plan(HAND)
+    m, reserve, each = c["matches"].values(), c["memory"]["reserve_gb"], c["memory"]["shard_gb"]["arena"]
+    assert {(x["deals"], x["shard_deals"]) for x in m} == {(2000000, 100000)} and 1.25 * 2.25 * c["slots"] / 2 + reserve < 132 and each > 2.25
+
+
+def test_a_file_that_gets_worse_with_training_is_asked_about(machine):
+    r = machine.run(FAKE_TIES="plain=0,p1=0,p2=-0.3,p3=-0.6", FAKE_SE=0.05)
+    assert r.returncode == 0, r.err
+    assert "alone among big-tree it got clearly worse with training" in prepare().result(machine.dir)
+
+
 def test_no_speed_changes_the_rounds(machine):
     assert machine.run(FAKE_SPEED=300000, FAKE_TRAIN_SPEED=150000, FAKE_TIES=TIES).returncode == 0
     assert machine.read("points")["at"] == MC.AT
@@ -125,9 +141,10 @@ def test_no_speed_changes_the_rounds(machine):
 def test_a_trainer_that_doesnt_know_the_hand_is_refused(machine):
     r = machine.run(FAKE_FORGETS=1, FAKE_TIES=TIES)
     assert r.returncode == 2 and "trains with None, not with {'chance': 0.01}" in r.err and not machine.calls("train")
+    assert not os.path.exists(os.path.join(machine.dir, "s1b-bp2-speed.json"))       # killed at its first line
 
 
-@pytest.mark.parametrize("start, later, end", [(139000, 220000, "the start"), (220000, 139000, "p1"), (142000, 142000, None)])
+@pytest.mark.parametrize("start, later, end", [(159000, 220000, "the start"), (220000, 139000, "p1"), (161000, 142000, None)])
 def test_a_run_that_is_too_slow_ends_and_is_not_started_again(machine, start, later, end):
     r = machine.run(FAKE_SPEED=start, FAKE_TRAIN_SPEED=later, FAKE_TIES=TIES)
     assert r.returncode == 0, r.err         # an exit of its own would be a crash to the machine, and start again
@@ -135,9 +152,10 @@ def test_a_run_that_is_too_slow_ends_and_is_not_started_again(machine, start, la
     if end is None:
         assert o["end"] == "trained"
         return
-    assert (o["end"], o["at"], o["slowest"]) == ("stopped early", end, 140000) and "exam" not in o
+    floor = 160000 if end == "the start" else 140000
+    assert (o["end"], o["at"], o["slowest"]) == ("stopped early", end, floor) and "exam" not in o
     text = prepare().result(machine.dir)
-    assert f"STOPPED EARLY at {end}: " in text and "the plan needs 140,000" in text and "DONE" not in text
+    assert f"STOPPED EARLY at {end}: " in text and f"the plan needs {floor:,}" in text and "DONE" not in text
 
 
 @pytest.mark.parametrize("ties, end", [
@@ -173,7 +191,9 @@ def test_a_last_stretch_over_the_machines_time_is_saved_and_its_file_written_the
     at, cut = s["points"]["at"], s["points"]["cut"]
     assert cut == [{"label": "p3", "planned": MC.AT[2]}] and at[:2] == MC.AT[:2] and at[1] < at[2] < MC.AT[2] and at[2] % 250000 == 0, open(points).read()
     assert s["outcome"] == {"end": "trained", "exam": f"trembling-{at[2]}.bps"}
-    assert "p3 was over its time: its file was planned at 1,438,500,000 rounds" in prepare().result(machine.dir)
+    text = prepare().result(machine.dir)
+    assert "p3 was over its time: its file was planned at 1,438,500,000 rounds" in text
+    assert "NO EXAM before the manager has seen this: it has only 6" in text        # 60% and a bit of the rounds: more than the hand differs
 
 
 def test_without_time_for_another_file_the_run_ends_with_the_ones_it_has(machine):
@@ -209,6 +229,8 @@ def test_a_stop_in_training_goes_on_where_it_was(machine):
     lambda c: c["training"].update(at=[MC.AT[1], MC.AT[0], MC.AT[2]]),
     lambda c: c["training"].update(max_iterations=1000000000),
     lambda c: c["files"].pop("plain"),
+    lambda c: c["training"].update(slowest_start=100000),
+    lambda c: c.update(match_threads=64),
     lambda c: c["matches"].pop("p2c"),
     lambda c: c.pop("stop"),
     lambda c: c["stop"].update(p3=1),
@@ -236,7 +258,7 @@ def kit(tmp_path, monkeypatch):
     """prepare.py on copies of the committed files that it writes, and a gcloud that lists what a file says."""
     prep = prepare()
     monkeypatch.setattr(MC, "HAND", str(tmp_path / "hand.json"))
-    shutil.copy(os.path.join(FOLDER, "hand.json"), tmp_path)
+    (tmp_path / "hand.json").write_text(json.dumps({"form": None, "chance": None, "reading": None}))        # as before step 0
     shutil.copy(os.path.join(FOLDER, "cloud-hands-file-3.env.example"), tmp_path)
     prep.HERE = prep.B.HERE = str(tmp_path)
     prep.conf = tmp_path / "conf"
@@ -268,7 +290,7 @@ def test_the_settings_pass_the_cloud_tools_own_check(kit):
     with pytest.raises(SystemExit, match="isn't chosen yet"):
         kit.settings(str(kit.conf))
     kit.hand("plain", "0.01", "a page")
-    assert kit.settings(str(kit.conf)) == "ready"
+    assert kit.settings(str(kit.conf)) == "ready: the plain hand with a chance of 0.01, from a page"
     s = cloud.load(str(kit.conf / "cloud-hands-file-3.env"), environ={}, require_file=True)
     assert s.problems(for_launch=False) == []
     assert (s.PROJECT, s.BUCKET, s.SERVICE_ACCOUNT, s.RUN_NAME) == ("p", "bucket-b", "s", "hands-file-3")
@@ -295,9 +317,9 @@ def test_the_time_and_the_price():
     """All training ends early enough for the last file, its matches and the uploads, and big-tree's speed less 6% trains every round."""
     s = cloud.load(os.path.join(FOLDER, "cloud-hands-file-3.env.example"), environ={}, require_file=True)
     hour = 1.52 + s.disk_price_per_hour
-    stop = 60 * s.BUDGET_USD / hour - s.BUDGET_MARGIN_MINUTES
-    assert MC.END_BY + 12 < stop
+    cap = 60 * s.BUDGET_USD / hour
+    assert MC.END_BY + 15 < cap - s.BUDGET_MARGIN_MINUTES and MC.END_BY + 15 + 116e9 / 65e6 / 60 < cap
     # The build and the two files, another start of the trainer for each file, and each early file with its matches.
-    for_training = 60 * (MC.END_BY - 15 - 5 - 3 * 2.5 - 2 * (3.5 + 5.5))
-    assert 198613 * 0.94 * for_training > MC.AT[2] > 198613 * 0.9 * for_training > 0.96 * MC.AT[2]
+    for_training = 60 * (MC.END_BY - 15 - 5 - 3 * 2.5 - 2 * (3.5 + 4))
+    assert 198613 * 0.95 * for_training > MC.AT[2] > 198613 * 0.9 * for_training > 0.94 * MC.AT[2]
     assert 0.7 < MC.SLOWEST * for_training / MC.AT[2] < 0.8

@@ -86,8 +86,9 @@
    817750000,
    1438500000
   ],
+  "slowest_start": 160000,
   "least_seconds": 600,
-  "end_by": 175
+  "end_by": 170
  },
  "matches": {
   "p1a": {
@@ -96,7 +97,7 @@
    "field": "R4",
    "deals": 2000000,
    "seed": 1318277,
-   "shard_deals": 50000
+   "shard_deals": 100000
   },
   "p1b": {
    "kind": "arena",
@@ -104,7 +105,7 @@
    "field": "p1",
    "deals": 2000000,
    "seed": 1318278,
-   "shard_deals": 50000
+   "shard_deals": 100000
   },
   "p1c": {
    "kind": "arena",
@@ -112,7 +113,7 @@
    "field": "plain",
    "deals": 2000000,
    "seed": 1318279,
-   "shard_deals": 50000
+   "shard_deals": 100000
   },
   "p1d": {
    "kind": "arena",
@@ -120,7 +121,7 @@
    "field": "p1",
    "deals": 2000000,
    "seed": 1318280,
-   "shard_deals": 50000
+   "shard_deals": 100000
   },
   "p2a": {
    "kind": "arena",
@@ -128,7 +129,7 @@
    "field": "R4",
    "deals": 2000000,
    "seed": 1318277,
-   "shard_deals": 50000
+   "shard_deals": 100000
   },
   "p2b": {
    "kind": "arena",
@@ -136,7 +137,7 @@
    "field": "p2",
    "deals": 2000000,
    "seed": 1318278,
-   "shard_deals": 50000
+   "shard_deals": 100000
   },
   "p2c": {
    "kind": "arena",
@@ -144,7 +145,7 @@
    "field": "plain",
    "deals": 2000000,
    "seed": 1318279,
-   "shard_deals": 50000
+   "shard_deals": 100000
   },
   "p2d": {
    "kind": "arena",
@@ -152,7 +153,7 @@
    "field": "p2",
    "deals": 2000000,
    "seed": 1318280,
-   "shard_deals": 50000
+   "shard_deals": 100000
   },
   "p3a": {
    "kind": "arena",
@@ -160,7 +161,7 @@
    "field": "R4",
    "deals": 2000000,
    "seed": 1318277,
-   "shard_deals": 50000
+   "shard_deals": 100000
   },
   "p3b": {
    "kind": "arena",
@@ -168,7 +169,7 @@
    "field": "p3",
    "deals": 2000000,
    "seed": 1318278,
-   "shard_deals": 50000
+   "shard_deals": 100000
   },
   "p3c": {
    "kind": "arena",
@@ -176,7 +177,7 @@
    "field": "plain",
    "deals": 2000000,
    "seed": 1318279,
-   "shard_deals": 50000
+   "shard_deals": 100000
   },
   "p3d": {
    "kind": "arena",
@@ -184,14 +185,14 @@
    "field": "p3",
    "deals": 2000000,
    "seed": 1318280,
-   "shard_deals": 50000
+   "shard_deals": 100000
   }
  },
  "memory": {
   "reserve_gb": 40,
   "sample_seconds": 10,
   "shard_gb": {
-   "arena": 0.8
+   "arena": 2.3
   }
  },
  "shard_env": {
@@ -201,5 +202,6 @@
  "stop": {
   "p1": 1.5,
   "p2": 0.75
- }
+ },
+ "match_threads": 2
 }

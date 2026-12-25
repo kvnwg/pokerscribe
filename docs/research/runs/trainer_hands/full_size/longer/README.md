@@ -85,7 +85,27 @@ Seeds: trainings 1,317,827 and 1,317,828, the stranger's 1,317,829, its card tab
 
 Each file among the strangers, over a stranger's own result: `short` after 9 million -0.34, `quarter` after 13.5 +0.22, and after 27 million `planned` +0.85, `quarter` +0.83, `same` +0.82, `lowered` +0.73, `kept` +0.50 (all ± 0.05, on the same deals). 7% of `low`'s regrets sat at the floor in the end.
 
-Still running: the attacker (rule 5), then question 6 and the curve over the hours.
+## Read: rule 5, the attacker (11:13 UTC): no price
+
+What fcpa6 wins, bb/100, three players, 300,000 deals a file, the same deals for all (`attack.py`):
+
+| File | Million rounds | Training 1 | Training 2 |
+| --- | --- | --- | --- |
+| `short` | 9 | +68.22 ± 1.13 | +70.39 ± 1.14 |
+| `quarter` | 13.5 | +69.46 ± 1.14 | +69.22 ± 1.14 |
+| `lowered` | 27 | +67.10 ± 1.14 | +68.01 ± 1.15 |
+| `quarter` | 27 | +68.29 ± 1.15 | +70.27 ± 1.14 |
+| `planned` | 27 | +69.48 ± 1.15 | +72.15 ± 1.14 |
+
+| fcpa6 wins more from | bb/100 | The two trainings | The rule |
+| --- | --- | --- | --- |
+| **A.** files that went on than from one planned that long | **-2.40 ± 0.73** | -1.78, -3.01 | **No price** |
+| **B.** files that went on than from the file before | **-0.89 ± 0.74** | -0.53, -1.26 | **No price** |
+| **C.** a file soon after going on than from the file before | **+0.03 ± 0.66** | +1.24, -1.17 | **No price** |
+
+A says that fcpa6 even wins less from files that went on. Don't build on that: the errors are those of the deals, and with two trainings a way their luck isn't in them. The other session's harm (+9.6 and +18.0) isn't seen here at any point. So it came from its way of going on.
+
+Not read yet: question 6 and the curve over the hours. They stopped to leave the machine to another test.
 
 ## The toy game (measured)
 

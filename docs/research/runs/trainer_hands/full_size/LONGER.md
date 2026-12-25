@@ -10,8 +10,8 @@ the weak tables, ask again** (the whole rule is below). That step is worth its p
 
 **What can go wrong if we buy anyway:** the gain is about nothing, or too small to prove. And it won't bring us level with the outside bot: there we are 1.3 behind, and the bigger tree with its training brought us only 0.24 ± 0.15 closer.
 
-**What is ready:** the job, its config, the launch steps and their tests; the dry run on the real engine under the real cloud supervisor, passed three ways (`longer/dry_run/`); the nine tables as one program; and the lab's word that going on loses nothing (part 3). **What is missing:** the lab's word on the attacker (part 7), which is running,
-and one more fresh look at the last changes before any launch. Everything on this page that says "expected" is an estimate.
+**What is ready:** the job, its config, the launch steps and their tests; the dry run on the real engine under the real cloud supervisor, passed three ways (`longer/dry_run/`); the nine tables as one program; and the lab's word that going on loses nothing (part 3). The lab's attacker finds no more in a file that went on (part 7). **What is missing:**
+one more fresh look at the last changes before any launch. Everything on this page that says "expected" is an estimate.
 
 **Keep until the owner has answered:** the first run's last checkpoint (99 GB, about $2 a month), its `log.jsonl` and all four of its strategy files. Without the checkpoint the first two hours would have to be paid again.
 
@@ -276,7 +276,7 @@ A wrong stop saves $2.45 and loses 0.02 to 0.07. A stop keeps the files. Whether
 **Why it's asked:** another session found that fcpa6 wins far more from a file that was trained on, +18.0 ± 1.2 after 1.5 million further rounds and +9.6 ± 1.2 after 4.5 million, while the file got stronger among strangers (`../train_on/README.md`). The exam reads the attackers against R+ and refuses a file from
 which fcpa6 wins 10 more, error included. **That way of going on isn't ours:** it scaled old numbers by 14 and let the old average count a thousandth. Ours keeps the whole checkpoint, and the average counts in full. That is a reason, not a test.
 
-**The test ($0, three players, real cards):** fcpa6 against the file before, the files that went on and one planned that long from the start, on the same deals. The rule was written first (rule 5 in `longer/README.md`). Not read yet.
+**The test ($0, three players, real cards):** fcpa6 against the file before, the files that went on and one planned that long from the start, on the same deals. The rule was written first (rule 5 in `longer/README.md`). **Read on 25 December, 11:13 UTC: no price.** It wins 0.89 ± 0.74 *less* from the files that went on than from the file before them, 2.40 ± 0.73 less than from one planned that long, and as much as before soon after going on (+0.03 ± 0.66).
 
 **What is known at full size:** four times the training brought no price. fcpa6 won 2.58 ± 2.50 less from R4 than from R+ (`../../exam/first/RESULTS.md`).
 
@@ -289,7 +289,7 @@ which fcpa6 wins 10 more, error included. **That way of going on isn't ours:** i
 | 25 units a big blind, not 100 | None seen: +0.01 ± 0.02 in the lab | The lab, then the first file's match against its start |
 | Discounts that were made for two hours | None seen: -0.03 ± 0.02 in the lab, at most about 0.07 | The lab only |
 | A floor of 80 million, not 3.1 | None, a gain: +0.22 ± 0.02 in the lab where the old floor was near | The lab, then the first file's match against its start |
-| Going on from a file, not planning it that long: the attacker | Not read yet | The lab, then the exam's attackers |
+| Going on from a file, not planning it that long: the attacker | None seen: fcpa6 -0.89 ± 0.74 against the file before | The lab, then the exam's attackers |
 | Four hours, not six | 0.01 to 0.09 (estimated) | Nobody. Six hours cost $11.80 |
 | Three files, not one an hour | No strength. A run that brings nothing ends up to 80 minutes later, about $2 | The bill |
 | The stop at the second file | 0.02 to 0.07 if it is wrong, with chance 0.01 to 0.3 | Nobody |

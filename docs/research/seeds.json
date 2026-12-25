@@ -946,6 +946,14 @@
       "use": "The bigger tree's full-size training with a trembling hand (docs/research/runs/trainer_hands/tremble_full/README.md): the paid training 1,318,276 and its matches 1,318,277 to 1,318,284; the dry run, the speed tests and trials, never read for strength, 1,318,285 to 1,318,295. Registered before any of them is used.",
       "registered_in": "docs/research/runs/trainer_hands/tremble_full/README.md",
       "date": "2026-12-25"
+    },
+    {
+      "name": "tremble-grows",
+      "milestone": "later",
+      "seeds": [1318346, 1318355],
+      "use": "Does the price of a trembling hand grow with the length of the training? A lab at three players (docs/research/runs/trainer_hands/tremble_full/grows/README.md): trainings 1,318,346 and 1,318,347, the stranger 1,318,348, matches 1,318,349, the attacker 1,318,350. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/trainer_hands/tremble_full/grows/README.md",
+      "date": "2026-12-25"
     }
   ]
 }

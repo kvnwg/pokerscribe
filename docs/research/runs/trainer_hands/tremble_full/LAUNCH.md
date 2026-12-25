@@ -5,24 +5,29 @@
 **Before step 0:**
 
 - **The free check has said yes** (`../tremble/README.md`, "The reading", and the stop lines in `README.md` here). Without it there is no launch, whatever else is ready.
-- **This branch is on main, with all checks green.** The trainer's option isn't in the engine that trained big-tree.
+- **The owner has said yes** to the cap and to the open risk, after hearing this sentence: *"This bot learned among players who err. Somebody who doesn't might take more from it than from the one we have. We will only know after the exam's last attacker."*
+- **This branch is on main, with all checks green, and so is the free check's page with its result** (`claude/trainer-average-1`; the copy on this branch is older). The trainer's option isn't in the engine that trained big-tree.
 - Nothing else over 8 vCPUs runs in the project: this run takes 64 of its 72 cores and its whole 500 GB of disk. So **not at the same time as an exam or the other rented job**.
 - Nobody has cleaned the folders of `six-lean-1` (R4's file) and `hands-file-2` (big-tree's).
 - On the Mac: the card tables in `~/abstraction/k200`, fast64's settings in `~/.config/pokerscribe/cloud-fast64.env`, and 1 GB of free disk.
 
-**0. The hand.** On a branch: the form (`plain` or `corrected`), the chance, and the page that says yes. It writes `hand.json` and `tremble-full.json`, which are then merged to main like any change. Step 2 refuses while this is missing. For example:
+**0. The hand.** On a branch. In place of `FORM` and `CHANCE` put what the reading has passed: the pilot chose `plain` and `0.005`. It writes `hand.json` and `tremble-full.json`, which are then merged to main like any change. Step 2 refuses while this is missing.
 
 ```bash
-cd ~/pokerscribe && python3 docs/research/runs/trainer_hands/tremble_full/prepare.py hand plain 0.01 "trainer_hands/tremble/README.md, the reading"
+cd ~/pokerscribe && python3 docs/research/runs/trainer_hands/tremble_full/prepare.py hand FORM CHANCE "trainer_hands/tremble/README.md, the reading"
 ```
 
-**1. The code.** The last line must show no changes.
+**1. The code.** The second line must show no changes. The third runs this kit's tests, which GitHub doesn't: no `FAILED` may come.
 
 ```bash
 cd ~/pokerscribe && git switch main && git pull --ff-only && git status --short
 ```
 
-**2. The settings and the config**, both written outside the repo under new names. The steps must print `ready`, then `sources match`.
+```bash
+cd ~/pokerscribe && .venv/bin/python -m pytest tools/trembling/tests tools/going_on/tests
+```
+
+**2. The settings and the config**, both written outside the repo under new names. The first step must print `ready` **and the hand that this launch trains with: read it.** The second must print `sources match`.
 
 ```bash
 cd ~/pokerscribe && python3 docs/research/runs/trainer_hands/tremble_full/prepare.py settings
@@ -58,7 +63,7 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-hands-file-3.env launch
 ```
 
-**6. Watch over Spot stops**, in its own window, until it says that the run finished: about three and a quarter hours. **Leave it running:** after a Spot stop only this command starts the machine again, and until then its disk costs about $2.65 a day.
+**6. Watch over Spot stops**, in its own window, until it says that the run finished: about three hours. **Leave it running:** after a Spot stop only this command starts the machine again, and until then its disk costs about $2.65 a day.
 
 ```bash
 cd ~/pokerscribe && mkdir -p ~/hands-file-3 && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-hands-file-3.env recover 2>&1 | tee -a ~/hands-file-3/recover.log
@@ -66,13 +71,13 @@ cd ~/pokerscribe && mkdir -p ~/hands-file-3 && caffeinate -i python3 -m tools.cl
 
 | What can go wrong | Then |
 | --- | --- |
-| It ends "failed" within minutes, and the log says `the trainer trains with None` | The engine on the machine doesn't know the hand: step 0's merge or this branch is missing on main. Nothing was trained |
-| It ends "stopped early" with a speed | Under 140,000 rounds a second at the start (about $1.40, with the last uploads) or in a stretch (about $2.30 after the first file, $3.50 after the second). big-tree made 198,613 |
+| It ends "failed" within minutes, and the log says `the trainer trains with None` | The engine on the machine doesn't know the hand. It was killed at its first line, so nothing was trained. Tell the kit's session: the config pins the engine's code, so this shouldn't happen |
+| It ends "stopped early" with a speed | Under 160,000 rounds a second at the start (about $1.40, with the last uploads), or under 140,000 in a stretch (about $2.30 after the first file, $3.50 after the second). big-tree made 227,144 and 198,613 |
 | It ends "stopped early" with a seat | A file is clearly more than 1.5 (the first) or 0.75 (the second) bb/100 behind the finished big-tree in one of the two seatings. The files stay, and there is no exam |
 | Google takes the machine away | The disk stays. `recover` starts the same machine again and it goes on from its last checkpoint: 6 to 40 minutes lost. The last file then gets fewer rounds than big-tree's, and `result` says how many |
 | It ends "stopped early" with minutes left | Spot stops took so much time that the next file didn't fit under the cap. The files so far stay |
 | It ends "failed" later | The machine and its disk delete themselves, the files and the last checkpoint stay in the bucket. Read the logs before anything is launched again |
-| The cap is near | The training stops 30 minutes before it, and the files so far and the last checkpoint go to the bucket. Then the machine deletes itself with its disk. If Google's own time limit comes first, **the disk stays and goes on billing**: step 7's `leftovers`, then `cleanup`, the same day |
+| The cap is near | The training stops 30 minutes before it, and the files so far and the last checkpoint go to the bucket. Then the machine deletes itself with its disk. If Google's own time limit comes first, **the disk stays and goes on billing**: step 7, the same day. **No `cleanup` before the last results are in the bucket**: the big files go up first, the small ones after them |
 
 **7. The result: only small files.** Never leave out `--only`: without it three strategy files of 16.5 GB come too.
 
@@ -84,9 +89,9 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 cd ~/pokerscribe && python3 docs/research/runs/trainer_hands/tremble_full/prepare.py result ~/hands-file-3/results
 ```
 
-It names the file for the exam with its bytes and its sha256. If it says `NO EXAM before the manager has seen this`, one seating against big-tree reads worse than the exam allows.
+It names the file for the exam with its bytes and its sha256. **If it says `NOT FINISHED`, the last results may still be only on the machine's disk: don't clean up, start `recover` again or ask.** If it says `NO EXAM before the manager has seen this`, the line says why.
 
-**The same day, `leftovers` must find nothing.** A run that ended any other way than by itself can leave a stopped machine with a 500 GB disk, about $2.65 a day. Once the files are in the bucket, this deletes both and keeps the bucket: `python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-hands-file-3.env cleanup`.
+**The same day, `leftovers` must find nothing.** A run that ended any other way than by itself can leave a stopped machine with a 500 GB disk, about $2.65 a day. Once `result` has said `DONE` or `STOPPED EARLY`, this deletes both and keeps the bucket: `python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-hands-file-3.env cleanup`.
 
 ```bash
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-hands-file-3.env leftovers

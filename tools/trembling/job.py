@@ -7,21 +7,25 @@ It is tools/going_on's job, starting from nothing. The new file and `big-tree`, 
 differ in one thing. So the three files come after ``training.at`` rounds, three of the four where the plain training wrote its own, and no
 speed changes that.
 
-- The first stretch only reads the speed. The run ends as ``stopped early`` if that, or the speed up to a file, is under
-  ``training.slowest``: then the longest file wouldn't get near its rounds under the cap.
+- The first stretch only reads the speed. The run ends as ``stopped early`` if that is under ``training.slowest_start``, or the speed up to a
+  file, its saves counted in, under ``training.slowest``: then the longest file wouldn't get near its rounds under the cap.
 - The machine's own time, over all its starts, is counted in clock.json. All training ends ``training.end_by`` minutes into it. If the last
   file isn't there by then, the trainer saves, and the file is written at that round.
 - After each file: its matches against R4 and against the plain file, on the same deals for every file. A file that learned another game can
   look brilliant when the two seatings are averaged (``tremble/README.md``), so the rule reads each seating by itself. ``stop`` names, for the
   first two files, how much the file may lose alone among five plain ones, and how much one plain one may win among five of it. The run ends as
   ``stopped early`` if one of the two is clearly over it (2.5 standard errors).
-- The trainer's first line must name the trembling hand that was asked for: a program that doesn't know the word would train without it.
+- The trainer's first line must name the trembling hand that was asked for: a program that doesn't know the word would train without it. It is
+  killed there, before it trains.
+- A match runs on ``match_threads`` threads, with the same result: two files of this size take 2 GB a process beside the mapped ones, and 64
+  processes don't fit.
 
 Nothing is adopted: the longest file sits the exam (``tools/exam``), a job of its own. Standard library only.
 """
 from __future__ import annotations
 
 import os
+import signal
 import sys
 import threading
 from typing import Dict, List, Optional, Sequence
@@ -51,6 +55,8 @@ def check_config(cfg: dict) -> None:
     need(isinstance(at, list) and len(at) == len(LABELS) and all(type(x) is int and x % t["round"] == 0 for x in at) and at == sorted(set(at)) and at[0] > 0,
          "three rising lengths in rounds")
     need(t["trainer"]["spec"]["training"]["linear"][1] <= at[1], "the discounts have ended at the second file")
+    need(t["slowest_start"] >= t["slowest"], "the first stretch has no saves in it, so its floor is no lower")
+    need(cfg.get("match_threads") in (1, 2), "the threads of a match")
     need(t["max_iterations"] >= at[-1] and t["end_by"] > 0, "the most rounds, and the machine's minute by which all training is over")
     stop = cfg.get("stop")
     need(isinstance(stop, dict) and set(stop) <= set(LABELS[:-1]) and all(x > 0 for x in stop.values()), "stop: how much each early look allows")
@@ -77,13 +83,24 @@ class Job(G.Job):
     def measure(self) -> dict:
         return B.Job.measure(self)      # nothing has to be there before it
 
-    def run_trainer(self, name: str, calibrate: bool) -> tuple:
-        rc, lines, peak = super().run_trainer(name, calibrate)
+    def heard(self, x: dict) -> None:
         hand = self.cfg["training"]["trainer"]["spec"]["training"]["tremble"]
-        for x in lines:
-            if x.get("event") in ("started", "resumed") and x.get("tremble") != hand:
-                raise Refused(f"the trainer trains with {x.get('tremble')}, not with {hand}")
-        return rc, lines, peak
+        if x.get("event") in ("started", "resumed") and x.get("tremble") != hand:
+            self.wrong = f"the trainer trains with {x.get('tremble')}, not with {hand}"
+            self.trainer.kill()
+
+    def run_trainer(self, name: str, calibrate: bool) -> tuple:
+        self.wrong = None
+        got = super().run_trainer(name, calibrate)
+        if self.wrong:
+            raise Refused(self.wrong)
+        return got
+
+    def shard_task(self, name: str):
+        task, n = super().shard_task(name), self.cfg["match_threads"]
+        task.cmd[task.cmd.index("--threads") + 1] = str(n)
+        task.cores = n
+        return task
 
     def until(self, n: int, speed: float) -> int:
         """The ``n``-th file's rounds: the plan's, whatever the speed."""
@@ -114,8 +131,8 @@ class Job(G.Job):
         self.beat()
         threading.Thread(target=self.beats, daemon=True).start()
         t, speed = self.cfg["training"], self.measure()["iterations_per_second"]
-        if speed < t["slowest"]:
-            return {"end": "stopped early", "at": "the start", "speed": speed, "slowest": t["slowest"]}
+        if speed < t["slowest_start"]:
+            return {"end": "stopped early", "at": "the start", "speed": speed, "slowest": t["slowest_start"]}
         self.whole((read_json(self.dir, TRAINING) or {"files": []})["files"])       # a restart's files are this run's
         for n, label in enumerate(LABELS, 1):
             files = self.train_to(n, speed)

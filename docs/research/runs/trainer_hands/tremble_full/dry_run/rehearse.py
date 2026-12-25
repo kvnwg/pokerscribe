@@ -1,7 +1,7 @@
 """The dry run of the full-size training with a trembling hand: the bigger tree's rehearsal (``../../../big_tree/dry_run/rehearse.py`` says
 what stands in for what) with this kit's job, config and settings, and a small file trained without trembling in big-tree's place::
 
-    python3 docs/research/runs/trainer_hands/tremble_full/dry_run/rehearse.py --root DIR --tables K20 [--menu six-mwi] [--hand plain:0.01]
+    python3 docs/research/runs/trainer_hands/tremble_full/dry_run/rehearse.py --root DIR --tables K20 [--menu six-mwi] [--hand plain:0.005]
         [--at 40000,80000,141000] [--room 1000]
 
 1. Machine 1 reads the speed, trains past its first file, plays its matches and is stopped as Google stops a Spot machine.
@@ -44,7 +44,7 @@ def option(name: str, default: str) -> str:
 
 
 AT, ROOM = [int(x) for x in option("--at", "40000,80000,141000").split(",")], float(option("--room", "1000"))
-FORM, CHANCE = option("--hand", "plain:0.01").split(":")
+FORM, CHANCE = option("--hand", "plain:0.005").split(":")
 
 
 class Rehearsal(R.Rehearsal):
@@ -88,10 +88,10 @@ class Rehearsal(R.Rehearsal):
                                                              "sha256": sha256_of(os.path.join(self.a.tables, t))} for t in R.TABLES}}
         with open("/proc/uptime") as f:         # the job counts the machine's time from its start
             end_by = float(f.read().split()[0]) / 60 + ROOM
-        cfg["training"].update(cores=n, round=1000, at=AT, end_by=end_by, slowest=1, least_seconds=5, calibration={"after_seconds": 20}, trainer=self.trainer())
+        cfg["training"].update(cores=n, round=1000, at=AT, end_by=end_by, slowest=1, slowest_start=1, least_seconds=5, calibration={"after_seconds": 20}, trainer=self.trainer())
         for c in cfg["matches"].values():
             c.update(deals=4000, shard_deals=1000, seed=c["seed"] - MC.SEED + SEED)
-        cfg["memory"] = {"reserve_gb": 1, "sample_seconds": 2, "shard_gb": {"arena": 0.5}}
+        cfg["memory"].update(reserve_gb=1, sample_seconds=2)
         J.check_config(cfg)
         path = os.path.join(self.root, R.RUN + ".json")
         with open(path, "w") as f:
@@ -142,7 +142,7 @@ class Rehearsal(R.Rehearsal):
         # Every start of the trainer, and every session in its log, trembled as asked.
         log = [json.loads(x) for x in open(os.path.join(d2, "log.jsonl"))]
         assert all(x["tremble"] == hand for x in first + second) and all(x["tremble"] == hand for x in log), (hand, log)
-        points, s = json.load(open(os.path.join(d2, J.POINTS))), json.load(open(os.path.join(d2, J.J.SUMMARY)))
+        points, s = json.load(open(os.path.join(d2, J.POINTS))), json.load(open(os.path.join(d2, R.J.J.SUMMARY)))
         assert points["at"][:2] == AT[:2] and (ROOM < 1000 or points["at"] == AT), points
         assert s["complete"] and s["outcome"] == {"end": "trained", "exam": f"trembling-{points['at'][-1]}.bps"}, s["outcome"]
         assert s["training"]["log_misses"] is None and [bool(x["edges"]) for x in s["training"]["files"]] == [True] * 3

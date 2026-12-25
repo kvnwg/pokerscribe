@@ -536,6 +536,7 @@ class Job(R0.Job):
                             started.append(x["_at"])
                         if x.get("event") == "saved on SIGTERM":
                             self.trainer_saved = True
+                        self.heard(x)
 
         th = threading.Thread(target=reader, daemon=True)
         th.start()
@@ -557,6 +558,9 @@ class Job(R0.Job):
         rc = self.trainer.returncode
         self.trainer = None
         return rc, lines, peak
+
+    def heard(self, x: dict) -> None:
+        """Every line of the trainer, as it comes. Nothing here: a job that has to stop it at once does it here."""
 
     def calibration(self, lines: List[dict], peak: int) -> dict:
         cal = self.cfg["training"]["calibration"]

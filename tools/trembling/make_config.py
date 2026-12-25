@@ -26,12 +26,13 @@ HAND = os.path.join(RUNS, "trainer_hands", "tremble_full", "hand.json")
 PLAIN = os.path.join(RUNS, "exam", "next", "file.json")         # big-tree, as the exam read it
 LEAST_WEIGHT = 0.1              # the corrected form's, as in the pilot
 AT = [408750000, 817750000, 1438500000]         # a quarter, half and the end: where big-tree wrote its first, second and last file
-SLOWEST = 140000                # rounds a second: below it the last file would have less than three quarters of its rounds when the time is up
-END_BY = 175                    # the machine's minute by which all training is over: at $1.52 an hour for the machine (LAUNCH.md, step 4) the
-                                # budget's stop comes at 190, and the last save, file and matches take 12
+SLOWEST = 140000                # rounds a second with the saves: below it the last file would have less than three quarters of its rounds
+SLOWEST_START = 160000          # the same speed without the saves, as the first stretch reads it (big-tree: 227,144 there, 198,613 with them)
+END_BY = 170                    # the machine's minute by which all training is over. The last save, file and matches take 15 and the last uploads 26,
+                                # and at $1.52 an hour for the machine (LAUNCH.md, step 4) the cap comes at 221
 STOP = {"p1": 1.5, "p2": 0.75}  # bb/100 behind the finished big-tree, in either seating. The exam allows 0.75, error included
 SEED = 1318276                  # the training's; against R4 the next two, against big-tree the two after: the same deals for all three files
-DEALS = 2000000
+DEALS, SHARD, THREADS = 2000000, 100000, 2      # a match, one process's part of it, and the process's threads
 
 
 def hand() -> dict:
@@ -53,13 +54,13 @@ def matches() -> dict:
         for i, field in enumerate(("R4", "plain")):
             out[p + "abcd"[2 * i]] = arena(p, field, DEALS, SEED + 1 + 2 * i)
             out[p + "abcd"[2 * i + 1]] = arena(field, p, DEALS, SEED + 2 + 2 * i)
-    return out
+    return {k: {**c, "shard_deals": SHARD} for k, c in out.items()}
 
 
 def plan(h: Optional[dict] = None) -> dict:
     h, cfg = h or hand(), H.plan("bigger")
     cfg.pop("stop_behind"), cfg.pop("again")
-    cfg.update(format=J.FORMAT, kind=J.KIND, stop=dict(STOP), matches=matches(),
+    cfg.update(format=J.FORMAT, kind=J.KIND, stop=dict(STOP), matches=matches(), match_threads=THREADS,
                about="The bigger tree's full-size training with a trembling hand: docs/research/runs/trainer_hands/tremble_full/README.md. "
                      "Written by tools/trembling/make_config.py; never changed once launched.")
     with open(PLAIN, encoding="utf-8") as f:
@@ -67,9 +68,9 @@ def plan(h: Optional[dict] = None) -> dict:
     cfg["agents"]["plain"] = cfg["files"]["plain"]["file"]
     t = cfg["training"]
     t.pop("factor"), t.pop("minutes")
-    t.update(at=list(AT), slowest=SLOWEST, least_seconds=600, end_by=END_BY)
+    t.update(at=list(AT), slowest=SLOWEST, slowest_start=SLOWEST_START, least_seconds=600, end_by=END_BY)
     t["trainer"]["spec"]["training"].update(seed=SEED, tremble=tremble(h) if h["form"] else None)
-    cfg["memory"]["reserve_gb"] = 40    # two files of the bigger tree in a match: 33 GB of them mapped, 39 with R4
+    cfg["memory"].update(reserve_gb=40, shard_gb={"arena": 2.3})    # 39 GB of files mapped, and a process's own memory (dry_run/README.md)
     return cfg
 
 

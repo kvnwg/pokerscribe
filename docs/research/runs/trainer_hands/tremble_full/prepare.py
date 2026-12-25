@@ -3,6 +3,7 @@
 tree's (``../../big_tree/prepare.py``) with this folder's names. Standard library only."""
 import importlib.util
 import json
+import math
 import os
 import subprocess
 import sys
@@ -13,6 +14,7 @@ B = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(B)
 B.HERE, B.SETTINGS, B.CONFIG, B.PLAN = HERE, "cloud-hands-file-3.env", "hands-file-3-launch.json", "tremble-full.json"
 SEATS = {"alone": "it alone among five big-tree", "plain_alone": "one big-tree among five of it"}
+ENOUGH = 0.9    # of big-tree's rounds
 ASK = 0.75      # the exam allows a file to be this much behind among strong files, error included
 
 
@@ -22,7 +24,7 @@ def make_config():
 
 
 B.make_config = make_config
-settings, sources = B.settings, B.sources
+sources = B.sources
 
 
 def hand(form: str, chance: str, reading: str) -> str:
@@ -37,6 +39,13 @@ def hand(form: str, chance: str, reading: str) -> str:
             json.dump(x, f, indent=1)
             f.write("\n")
     return f"wrote the {form} hand with a chance of {h['chance']}: {json.dumps(cfg['training']['trainer']['spec']['training']['tremble'])}"
+
+
+def settings(conf: str = B.CONF) -> str:
+    """The bigger tree's step, and the hand that this launch trains with."""
+    said = B.settings(conf)
+    h = make_config().hand()
+    return f"ready: the {h['form']} hand with a chance of {h['chance']}, from {h['reading']}" if said == "ready" else said
 
 
 def bucket(conf: str = B.CONF) -> str:
@@ -87,6 +96,12 @@ def result(folder: str) -> str:
         plain = curve[last["label"]]["plain"]
         lines.append(f"DONE. For the exam: {last['file']}, {last['bytes']} bytes, sha256 {last['sha256']}")
         lines.append("Nothing here says how it does at the weak tables, and big-tree sorts cards as it does: only the exam can tell.")
+        share = min([last["iterations"] / x["planned"] for x in s["points"]["cut"] if x["label"] == last["label"]] + [1])
+        first = curve["p1"]["plain"]["alone"]
+        if share < ENOUGH:
+            lines.append(f"NO EXAM before the manager has seen this: it has only {100 * share:.0f}% of big-tree's rounds, so the two differ in more than the hand")
+        if plain["alone"]["bb100"] + 2.5 * math.hypot(plain["alone"]["se"], first["se"]) < first["bb100"]:
+            lines.append("NO EXAM before the manager has seen this: alone among big-tree it got clearly worse with training, so it is learning another game")
         if plain["alone"]["bb100"] < -ASK or plain["plain_alone"]["bb100"] > ASK:
             lines.append(f"NO EXAM before the manager has seen this: it loses more than {ASK} to big-tree in one seating, and the exam allows no more")
         return "\n".join(lines)
