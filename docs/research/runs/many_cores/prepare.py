@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("big_tree_prepare", os.path.join(HERE, "..", "big_tree", "prepare.py"))
 B = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(B)
-B.HERE, B.SETTINGS, B.CONFIG, B.PLAN = HERE, "cloud-many-cores.env", "many-cores-launch.json", "many-cores.json"
+B.HERE, B.SETTINGS, B.CONFIG, B.PLAN = HERE, "cloud-many-cores-2.env", "many-cores-2-launch.json", "many-cores.json"
 
 
 def make_config():

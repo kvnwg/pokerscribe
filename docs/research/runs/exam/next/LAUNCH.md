@@ -10,14 +10,11 @@ or the repo. Write `<project>`, `<bucket>`, `<account>`.
 **If that page says that the longest file reads 0.6 or more behind R4, there is no exam before the owner has seen that figure.** On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second`,
 `~/.config/pokerscribe/cloud-s1b-bp2-a0.env`.
 
-**The switch: does the council's version sit?** It is `council` in `settings.json`, in this folder. It says "no": only the plain file sits. Once the two free tests on the bigger tree's lab files have
-passed, a pull request changes two lines, and it must be on main before step 1:
-
-- `"council": "yes"`
-- `"free tests"`: one or two sentences with the figures of both tests, and where they are written down. They are printed on the answer page.
+**The switch: does the council's version sit?** It is `council` in `settings.json`, in this folder. **It says "yes" since 25 December 2026**: the two free tests on the bigger tree's lab files hold, and their figures stand in `free tests`,
+which the answer page prints. With "no" only the plain file sits.
 
 Leave `council's code` as it is. It is the mark of the engine's code that was seen to play the frozen council's very hands. If the owner says something else for this exam about the attackers or the
-two steps, his words go into `owner on memory` and `owner on two steps`. **If a free test fails, the switch stays on "no"**, and the plain file's exam goes on without it.
+two steps, his words go into `owner on memory` and `owner on two steps`. Any change there goes to main by a pull request before step 1.
 
 **1. The code, then the new file.** After the pull nothing may be listed. Until step 5 don't pull anything else.
 
@@ -46,6 +43,9 @@ cd ~/pokerscribe && python3 docs/research/runs/exam/next/prepare.py files
 
 **4. The checks.** `leftovers` must find nothing running, `check` must pass, and the dry run must show `c4a-highcpu-64`, Spot, and a $4.00
 budget. If today's Spot price is above `SPOT_PRICE_PER_HOUR`, put today's in the settings file.
+
+**The training's machine and its disk must be gone first.** The project may have 500 GB of fast disks in us-central1 in all, and the training's disk takes all of it. This exam's needs 140. So if `leftovers` still names
+the training's disk, take it away as the training's own `LAUNCH.md` says, once its files are safely in the bucket.
 
 ```bash
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-next.env leftovers
