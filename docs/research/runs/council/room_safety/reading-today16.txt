@@ -1,0 +1,2 @@
+today fcpa6: five open councils lose +0.106 ± 0.051 a hand, 16 sessions (less than 0.30); the last eight alone +0.193 ± 0.073
+today trap6: five open councils lose +0.298 ± 0.066 a hand, 16 sessions (less than 0.30); the last eight alone +0.303 ± 0.081

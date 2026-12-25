@@ -1,0 +1,33 @@
+#!/bin/bash
+# The search for a safe version (README.md, "A safe version"), in three stages. The same command goes on after a stop.
+#   FILE=mwi.bps TABLES=k60 OUT=folder BIN=target/release bash soft.sh strikes      two errors off instead of one: the same strikes as step 1
+#   ... bash soft.sh paper                                                          what acting weak costs and what the accounts hold after it, at every price
+#   ... BLOCKS="0 40" bash soft.sh weak                                             what every version wins at the weak tables, on the same cards
+# OUT is step 1's folder: its notes, sessions and plain strikes are used again.
+set -uo pipefail
+D=$(cd "$(dirname "$0")" && pwd); T=${T:-4}; cd "${OUT:?}"; mkdir -p strikes paper weak; X="${BIN:?}/examples"
+F="${FILE:?}?tables=${TABLES:?}&read=never-all-in+near-all-in&map=1"
+log() { echo "$(date -u +%FT%TZ) $*" | tee -a steps.txt; }
+run() { # its file, command
+  local f=$1; shift; [ -s "$f" ] && return
+  "$@" --threads $T --out "$f.part" > "$f.log" 2>&1 && mv "$f.part" "$f" && log "$f" || log "$f FAILED: $(tail -c 200 "$f.log")"
+}
+versions() { python3 "$D/read.py" versions "$OUT"; }      # name, a tab, its words: the prices come from the strikes
+case "${1:?}" in
+strikes)
+  for slot in 0 1 2 3 4 5 6 7; do [ -s "$(ls strikes/margin_trap6_${slot}_*.csv 2>/dev/null)" ] && continue
+    "$X/strike" --file "$F" --council 'salt=1&home=seat&pays=0.06&credit=7.5&agree=off&margin=2' --notes notes_small1.txt --slots slots_small1.txt --settings fcpa6,trap6 --seed 1317942 \
+      --deals 300 --first $slot --count 1 --threads $T --to strikes/margin >> strikes.log 2>&1; log "slot $slot margin"
+  done;;
+paper)
+  run paper/acts_gave.csv "$X/gifts" --file "$F" --who limps:1,small:1,small:3,gives:6,stays,calls --tables 1316627 --seed 1317941 --sessions 200 --hands 20 --price 100 --shown 400
+  versions | cut -f2 | grep -o 'pays=[0-9.]*' | sort -u | while IFS== read -r _ price; do for w in limps:1 small:1 small:3 gives:6 stays calls; do n=${w//:/}
+    run paper/notes_${price}_$n.txt "$X/warm" --file "$F" --council "salt=1&home=seat&pays=$price&credit=7.5&agree=off" --weak $w --tables 1316627 --seed 1317941 --sessions 60 --hands 3,5,10,20 --write 1 --odds paper/odds_${price}_$n.txt < /dev/null
+  done; done;;
+weak)
+  for first in ${BLOCKS:-0 40}; do for a in formula:TDR:1317951 amateur:GTD:1317952 learned:GR:1317953 gut::1317954; do IFS=: read -r kind letters cards <<< "$a"
+    run weak/$kind-$(printf %03d $first).csv "$X/room" --file "$F" --arms "$(versions | cut -f2 | sed "s/home=seat/&${letters:+\&kinds=$letters}/" | paste -sd,)" --table $kind --tables 1316697 --seed $cards \
+      --first $first --sessions 40 --hands 300 --price 60
+  done; done;;
+esac
+log "$1 ended"

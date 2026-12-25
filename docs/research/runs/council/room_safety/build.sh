@@ -11,4 +11,5 @@ for x in "$ROOM" "$SMALL"; do
     git checkout --ours docs/research/seeds.json; git add docs/research/seeds.json; git -c user.name=lab -c user.email=lab@localhost commit -q --no-edit; }
 done
 grep -q 'pub trial: Trial' engine/crates/council/src/agent.rs || git apply "$D/on_room.diff"
+git apply "$D/softer.diff"      # the word rich=, and this job's seeds in the room's program
 cd engine && CARGO_TARGET_DIR=$2 cargo build --release -p council --examples
