@@ -8,16 +8,13 @@ Our best bot since this morning is `big-tree` with the safer council. Two questi
 | --- | --- | --- | --- | --- |
 | 1. `folk` | At tables of single real people: is our best bot ahead of the old rule engine B0 there too? And of the outside bot's file with the same council? | **on** | 9 | $0.23 |
 | 2. `br6` | Does the attacker that learns, BR6, find a hole in `big-tree` in its own betting tree? The exam left this open | **on** | 50 | $1.27 |
-| 3. `longer` | Does longer training still pay among strangers? | off, waits for `claude/train-longer-1` | not known yet | |
-| 4. `where` | Where does the outside bot's lead come from? The lab says three quarters of it are bet sizes that our file doesn't know | off, waits for `claude/where-b-leads-1` to be on main | 15 | $0.38 |
-| 5. `small` | `big-tree`'s file in a small form, checked number by number | off, waits for `claude/small-own-file-1` to be on main | 5 | $0.13 |
+| `longer`, `where`, `small` | Longer training, the outside bot's lead, the file in a small form | in the second job, `../after2/` | | |
 | The machine | Its start, the files, the build, the clean-up | | 17 | $0.43 |
 | **Steps 1 and 2 together** | | | **about 76** | **$1.94, cap $5** |
-| Steps 1, 2, 4 and 5 together | | | about 96 | $2.45, the same cap |
 
-`prepare.py price` prints this table from the switches. **Steps 1 and 2 don't wait for the others.**
+`prepare.py price` prints this table from the switches.
 
-**The cap is $5 because of BR6.** It can't go on from half: if Google stops the machine in its last minute, it starts over, and that costs about $1.70 more. With $5 that can happen once and all the steps above still end.
+**The cap is $5 because of BR6.** It can't go on from half: if Google stops the machine in its last minute, it starts over, and that costs about $1.70 more. With $5 that can happen once and both steps still end.
 
 ## Step 1: tables of single real people
 
@@ -67,6 +64,14 @@ It comes right after step 1, so neither a late step nor the cap can take its hou
 - **The sealed people (seeds 1,317,861 to 1,317,880), the exam's sealed seeds and LBR6-wide-H are refused,** on the laptop and again on the machine.
 
 **Does the rented machine's processor count the same?** Yes, as far as it can be tried for free: the note under "The dry run" says how.
+
+### How another session adds a job of its own
+
+1. **A folder** with two files: `steps.json` (copy `../after2/steps.json` and write your steps; every key is explained in `tools/exam/steps.py`) and `cloud-NAME.env.example` (copy it from there, change `RUN_NAME` to NAME, the cap and the comment).
+2. **Only if you need them:** `known.json` ({reading: {"rows": [...]}}), `readers.py` with `READERS = {"step": function(results folder) -> list of paragraphs}`, and in `steps.json` your own `files` and `agents`, such as a council's options.
+3. **Look at it:** `python3 docs/research/runs/exam/after/prepare.py --job FOLDER price`. The launch is `../after2/LAUNCH.md` with your folder and NAME in place of its own.
+4. **Rehearse it at $0:** `dry_run.py --job FOLDER ...` (its first lines say how). Put your step's small sizes into `SMALLER` there.
+5. **Sealed seeds and people are refused** by itself. A test like `tools/exam/tests/test_after2.py` holds the rest.
 
 **One thing is other than asked: no `lab.diff` on the machine.** The outside bot's tables were played by a program patched with it. A small program of our own (`engine/crates/folk/examples/seats.rs`) seats the same council and prints the same
 rows, so no source is patched on a paid machine. "The dry run" has the comparison.
