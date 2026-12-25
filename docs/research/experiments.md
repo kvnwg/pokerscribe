@@ -12291,6 +12291,15 @@ No file and no strength result. `runs/trainer_hands/full_size/RESULTS.md`.
 - **On 4 threads with 1,221 changes** the new way is 0.18 ± 0.18 behind today's over a stranger: no loss seen. Still running: the two ways against each other (`runs/many_cores/strength.sh`).
 - **How often to merge** (every 64, 16 or 8 rounds) is chosen by the speed test: the fewest rounds within 3% of the best speed. Seeds 1,317,801 to 1,317,840.
 
+## Does training past 3 rounds a situation still pay? Yes, in the lab (25 Dec 2026, $0)
+
+- **Question:** the next full-size training would see every situation about 3 times. Would more bring anything? One long training with today's trainer at lab size (10 card groups, 1,132 million
+  rounds), read at 1.5, 3, 6 and 15 rounds a situation against two strangers from the new trainer. Four matches a file, 8 million deals each, on the same deals.
+- **Read by the rule written before the training: still pays.** 3 to 15 rounds: **+1.28 ± 0.06 bb/100**, 21.9 errors (the bar: 0.4 and 2.5 errors). Every match alone says the same (+1.14 to +1.42).
+- **A doubling brings less each time:** +1.01, then +0.70, then +0.44 (errors 0.03 to 0.05).
+- **Not in the error: the luck of a training.** Files of one recipe have differed by 0.3 to 0.5. A second training, still running, measures it here. Not shown: that 200 card groups behave the same.
+- Adopts nothing. `runs/trainer_length/README.md`, seeds 1,316,923 to 1,316,930.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
