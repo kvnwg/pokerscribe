@@ -2,17 +2,21 @@
 
     python3 docs/research/runs/exam/fourth/chances.py [REPEATS]
     python3 docs/research/runs/exam/fourth/chances.py by-kind formula=+8.8±2.1 amateur=-2.1±2.1 learned=+11.6±2.1     # the launch's rule: is the chance one half or more?
+    python3 docs/research/runs/exam/fourth/chances.py by-kind (the three kinds) strong=-0.1±0.1 strong-apart=14 weak-apart=55     # the same for a council that plays further away from today's
+
+``strong``: what it wins more than today's among strong files. ``strong-apart`` and ``weak-apart``: how far the two lie apart in one session of 300 hands, bb/100 (without the words 7 and 42).
 
 Made-up readings go to the exam's own reader, with the row of the next council from the real config. What the new council truly wins more than today's is put in; the errors come from what is
 known: how far the two lie apart in one session (``APART``), and the third exam's figures for everything about the plain file. The exam's checks on itself
 are taken as passed. Standard library only."""
+import contextlib
 import importlib.util
 import math
 import os
 import random
 import sys
 from collections import Counter
-from typing import Callable, Dict, List, Tuple, Union
+from typing import Callable, Dict, Iterator, List, Tuple, Union
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location("exam_fourth_dry", os.path.join(HERE, "dry_run.py"))
@@ -84,11 +88,11 @@ def drawn(r: dict, lead: Union[float, dict], strong: float, rng: random.Random) 
     return out
 
 
-def chances(lead: Union[float, dict, Callable[[], dict]], strong: float, repeats: int, rng: random.Random, sessions: dict = {}) -> Counter:
-    """How often the new council is adopted, how often it wins clearly at the weak tables, and what stops it. ``lead`` may be drawn anew for every exam."""
+def chances(lead: Union[float, dict, Callable[[], dict]], strong: Union[float, Callable[[], float]], repeats: int, rng: random.Random, sessions: dict = {}) -> Counter:
+    """How often the new council is adopted, how often it wins clearly at the weak tables, and what stops it. ``lead`` and ``strong`` may be drawn anew for every exam."""
     r, said, draws = row(sessions), Counter(), lead if callable(lead) else lambda: lead
     for _ in range(repeats):
-        j = R.judge(r, drawn(r, draws(), strong, rng))
+        j = R.judge(r, drawn(r, draws(), strong() if callable(strong) else strong, rng))
         said["adopt"] += j["verdict"] == "adopt"
         said["wins"] += j["won"]["weak"] == "holds"
         said.update({f"stopped: {c['check']}" for c in j["conditions"] if c["state"] in ("fails", "open")})
@@ -107,10 +111,40 @@ def kinds_of(words: List[str]) -> Dict[str, Tuple[float, float]]:
     return got
 
 
-def by_kind(figures: Dict[str, Tuple[float, float]], repeats: int, rng: random.Random, sessions: dict = {}) -> Tuple[float, float]:
+def by_kind(figures: Dict[str, Tuple[float, float]], repeats: int, rng: random.Random, sessions: dict = {}, strong: Tuple[float, float] = (0.0, 0.0)) -> Tuple[float, float]:
     """The chance to be adopted if the leads are truly the figures, and with their errors: then every round draws its own true leads. The launch goes by the second."""
-    exact = chances({k: m for k, (m, _) in figures.items()}, 0.0, repeats, rng, sessions)["adopt"]
-    return exact, chances(lambda: {k: rng.gauss(m, e) for k, (m, e) in figures.items()}, 0.0, repeats, rng, sessions)["adopt"]
+    exact = chances({k: m for k, (m, _) in figures.items()}, strong[0], repeats, rng, sessions)["adopt"]
+    return exact, chances(lambda: {k: rng.gauss(m, e) for k, (m, e) in figures.items()}, (lambda: rng.gauss(*strong)) if strong[1] else strong[0], repeats, rng, sessions)["adopt"]
+
+
+def further(words: List[str]) -> Tuple[List[str], Tuple[float, float], Dict[str, float]]:
+    """The kinds' words, the figure among strong files, and the spreads: a council with a second file lies further from today's than two councils on one file do."""
+    kinds, strong, apart = [], (0.0, 0.0), {}
+    for w in words:
+        k, _, x = w.partition("=")
+        if k == "strong":
+            mean, _, error = x.replace(" ", "").partition("±")
+            strong = (float(mean), float(error or 0))
+        elif k in ("strong-apart", "weak-apart"):
+            apart[k.split("-")[0]] = float(x)
+        else:
+            kinds.append(w)
+    return kinds, strong, apart
+
+
+@contextlib.contextmanager
+def spread(apart: Dict[str, float]) -> Iterator[None]:
+    """While it is open, the two councils lie so far apart in one session. Both seatings of strong files grow alike, and so does the distance to the plain file."""
+    before = dict(APART), dict(ON_TOP)
+    for part, parts in (("strong", ("strong", "turned")), ("weak", R.WEAK)):
+        times = apart.get(part, APART[parts[0]]) / APART[parts[0]]
+        for k in parts:
+            APART[k], ON_TOP[k] = APART[k] * times, ON_TOP[k] * times
+    try:
+        yield
+    finally:
+        APART.update(before[0])
+        ON_TOP.update(before[1])
 
 
 def more_at_one_kind(n: int) -> float:
@@ -123,8 +157,12 @@ LEADS, LOSSES = (2, 2.4, 3, 4, 5, 7), (0.0, 0.25, 0.5)
 
 
 def launch_rule(words: List[str], repeats: int = 4000) -> None:
+    words, strong, apart = further(words)
     figures = kinds_of(words)
-    exact, unsure = by_kind(figures, repeats, random.Random(1))
+    with spread(apart):
+        exact, unsure = by_kind(figures, repeats, random.Random(1), {}, strong)
+    if apart or strong != (0.0, 0.0):
+        print(f"Among strong files {strong[0]:+g} ± {strong[1]:g}. Apart in one session: {apart.get('strong', APART['strong']):g} among strong files, {apart.get('weak', APART['formula']):g} at weak tables.")
     print(f"Adopted, if the leads are truly {', '.join(f'{k} {m:+.1f}' for k, (m, _) in figures.items())}: {exact:.2f}\nAdopted, with their errors: {unsure:.2f}")
     print(f"One half was asked with the errors in it. {'The exam may be bought.' if unsure >= 0.5 else 'THE EXAM IS NOT BOUGHT.'}")
 

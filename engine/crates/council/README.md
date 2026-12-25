@@ -19,6 +19,13 @@ results: `docs/research/runs/council/PLAN.md`.
 
 Twelve of each kind are asked about each opponent (six in the audit's program).
 
+**A fifth kind, W, is there for tests and off unless it is named** (`wrong.rs`): players who think a hand through but want the wrong thing. Each is a small
+strategy file whose training had bent results (`training.goal` in the blueprint README). `kinds=GTDRW&wrong=DIR` asks them too, with `DIR` the folder of the files
+and their card groups. `docs/research/runs/council/kinds/README.md` has who they are and what they bring.
+**A fifth kind, off unless its letter is asked for: P, single people** (`people.rs`), 200 of them. Each is one small network with a style of its own, by the
+maker of `engine/crates/folk`, learned from other sites' hands than the folk (`data/README.md`). They have moods: what they do hangs a little on what everybody saw them win and lose. No council
+that is frozen or sits an exam asks them. What they are worth: `docs/research/runs/council/people/`.
+
 ## One decision
 
 1. **Read** (`reading.rs`). For each model: which hands would it hold, after what this player did in this hand?
@@ -102,6 +109,10 @@ Off unless a name asks for them, and only with `salt=N` (a fixed council). Witho
 | `folds=off` | Never folds where the file stays in |
 | `calls=off` | Never calls where the file folds. A raise there is `bluffs=off`'s matter |
 | `weak=X` (0.6) | For `bluffs=`: a hand is weak if it beats less than this share of all hands |
+| `debts=on` | The account of `pays=` may go below 0. Usually it stops there, so bad luck in the bookings is forgotten and good luck counts (`docs/research/runs/council/planner/ACCOUNT.md`) |
+| `shy=C:C:C:C:C:C` | The models fold to big bets more often than they say, by six sizes of bet. `shy=G..._T..._D..._R...`: six numbers for each kind (`docs/research/runs/council/big_bets/README.md`). Right about people, stopped in chips |
+
+`kinds=GTDRP` adds single real people as a fifth kind of model (`docs/research/runs/council/people/README.md`). It isn't a word of this table: a name could always choose its kinds.
 
 **A price belongs to one set of words.** `agree=off` alone at today's `pays=0.06` can be milked (`docs/research/runs/council/room_safety/README.md`).
 
@@ -109,19 +120,25 @@ Off unless a name asks for them, and only with `salt=N` (a fixed council). Witho
 (tuning seeds only), at five strangers, or at players who change after 150 hands: the same cards and dice for all.
 `docs/research/runs/council/read.py` reads its rows.
 
-**How much is left, and which step leaves it**, `--example room`: the plain file, the council with one step of caution after another, and somebody who knows
+**How much is left, and which step leaves it**, `--example room` (tables of the exam's three kinds, `gut`, the open people of `folk`, or our own practice players): the plain file, the council with one step of caution after another, and somebody who knows
 the very strategies that sit there. That last one is **a measuring tool and no bot**: it has no agent's name and may never sit an exam. The other ways of weighing (`agent::Trial`: without an
 error taken off, more deals, all kinds in one pot) can't be asked for by a name either. `docs/research/runs/council/room/room.py` reads it, `README.md` there has what came out.
 
 **How well our models foretell a player**, `--example bits`: bits lost for each decision, with the player's cards known, by the truth, the right maker, each kind, softer weights and models that are fitted during the session. `docs/research/runs/council/reading/bits.py` reads it.
-Its ways of reading are switches of `room` too, off by default and without an agent's name: `within=P` and `between=P` (a model counts by its fit to the power P, within its kind and between the kinds; above 1 it is a number of hands N, and the power is N / (N + hands)), `pull=B:A:F` (every model asked
-is corrected towards what this player did, `B` and `A` say how strongly it is pulled back before and after the flop, `F` is the least chance of any move) and `fitted=N` (how many models of a kind are corrected, 64). `docs/research/runs/council/reading/README.md` has what came out: nothing that is adopted.
+Its ways of reading are switches of `room` too, off by default and without an agent's name: `within=P` and `between=P` (a model counts by its fit to the power P, within its kind and between the kinds; above 1 it is a number of hands N, and the power is N / (N + hands)), `keep=X` (with `between=`: every kind keeps the part X of an equal say, whatever it foretold), `pull=B:A:F` (every model asked
+is corrected towards what this player did, `B` and `A` say how strongly it is pulled back before and after the flop, `F` is the least chance of any move) `fitted=N` (how many models of a kind are corrected, 64), and `deals=X` (X times the deals for every kind, to compare few kinds with many at the same number of deals in all). `docs/research/runs/council/reading/README.md` has what came out: nothing that is adopted. `keep=` is from `docs/research/runs/council/say/README.md`: better in bits, stopped in chips.
+The numbers of `shy=` (above) are counted and asked for by `examples/big.rs`.
+
+**What the players of kind W are like**, `--example wrong`: how many hands each plays, raises, folds and shows among practice players, and what it wins.
 
 **What players give away**, `--example gifts`: somebody sits down with five copies of our file, and every move is priced against the file's own,
 with the player's cards and with what the others would hold. No council plays. `docs/research/runs/council/shown.py` reads it.
 
 **Somebody who knows `pays=`**, `--example faker`: they sit down with five live councils, act weak until they have paid, strike as fcpa6 while the councils are open, and pay again.
 `docs/research/runs/council/pays.py` reads it.
+
+**Somebody who plans a whole session around the account**, `--example planner`: ways of paying among five councils that never open (`--who limps:1`, `trap6`, `books:trap6:1`), and an attacker who reads five live councils' books at every hand
+(`--who plans:trap6:0 --council 'salt=1&...'`). `docs/research/runs/council/planner/read.py` reads its rows. It is a measuring tool and no bot.
 
 ## For the attackers
 
@@ -139,11 +156,21 @@ search lbr6 --settings fcpa6 --against 'council:FILE?tables=DIR&map=1&salt=1&hom
 - **With notes**, the attacker needs to know what the council knows. `frozen=NOTES@SESSION@HANDS` gives it notes that stay as
   they are, one council a place. `examples/warm.rs` makes them: somebody acts weak among five councils for a while.
   Its `--odds` tells after every hand how sure each council is that a player isn't like our file.
+- **A council on trial can be read too**, by `warm`, `strike`, `lone` and `faker`: `--council` takes the words of a trial, a name still doesn't. With `pull=` a line of
+  notes also holds the models fitted to the player. A council takes only those that were fitted in its own way, and says so if they aren't there. `faker --again N` looks
+  at the notes again every N hands of a strike, for councils that change much from hand to hand.
+- **`--example paper` checks it on a real file:** five councils sit with somebody who acts weak, their notes go to paper, and every move of the next hand is made again from
+  there. It ends with an error if one differs. Run it for every version with new words before it is tested against fakers (`docs/research/runs/council/reading/FAKERS.md`).
 
 LBR6's report counts the spots and the time (`council` in its JSON). What a reading costs: `docs/research/runs/council/PLAN.md`.
 
+**The models at the trainer's practice table**, `--example practise`: a lab training in which every other seat is a player of these kinds with a
+chance p, for a whole hand (`src/population.rs`, `blueprint::WeakSeats`). `docs/research/runs/trainer_hands/weak_seats/` has what came out.
+
 ## What is checked
 
+- **At the practice table they are themselves** (`tests/practice_table.rs`): at 400 random points of the bigger tree a kind, the moves drawn in the
+  trainer are the shares that the model gives, and its bets land on the menu's sizes by the mapping's chances.
 - **It is the audit's council.** `tests/port.rs` plays stored hands again that the audit's program played, and
   makes the same move each time.
 - **The fixed strategy** (`tests/fixed.rs`). The cards nobody sees are dealt again and the chairs moved: no answer may
@@ -151,5 +178,7 @@ LBR6's report counts the spots and the time (`council` in its JSON). What a read
   one. An ignored test does all this on a real strategy file (`COUNCIL_FILE`).
 - **What the attackers read** (`tests/strategy.rs`) is what it plays: at the table, for all hands at once, and with frozen
   notes in the next hand of a session.
+- **Notes on paper** (`tests/paper.rs`) rebuild the council at the table, whatever the trial: no move of the hands that follow may differ. The test also makes the moves from
+  notes without the hands and the fitted models, and wants to see a difference there, so it would notice.
 - `tests/notes.rs`: with the cap no hand says more than it may, and an odd hand now and then opens the gate far less often.
 - `tests/table.rs`: at the arena's tables every move is legal, and nothing is carried from one session to the next.

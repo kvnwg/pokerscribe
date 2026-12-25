@@ -1,0 +1,93 @@
+{
+ "about": "The steps of the rented job council-2, in the order they are played (README.md). \"on\" is the switch. {agent:X}, {program:X}, {kit}, {out}, {results} and {threads} are filled in on the machine (tools/exam/steps.py). FORMS stands for the forms, each as --form NAME=WORDS; prepare.py puts them in, and the words of V2 and V2P are in v2.json.",
+ "steps": [
+  {
+   "name": "price",
+   "about": "What five open councils lose a hand to an attacker who reads them, after 16 sessions of acting weak: today's council and the new forms on the same deals, and notes of its own for a form with other models. Then what each way of paying is booked, 600 sessions. The new forms' prices come from both",
+   "on": "yes",
+   "expects": 14, "minutes": 20, "limit": 34,
+   "needs": ["big-tree"],
+   "kit": "docs/research/runs/council/next_version/council_2/kit",
+   "build": [["council", "example", "warm"], ["council", "example", "strike"], ["council", "example", "planner"], ["council", "example", "gifts"], ["council", "example", "room"], ["council", "example", "lab"], ["folk", "example", "seats"], ["exam", "bin", "exam"]],
+   "known": [
+    {"name": "people", "cmd": ["{program:seats}", "--agent", "tag,lbr-call", "--seed", "1317844", "--first", "0", "--sessions", "20", "--hands", "300", "--threads", "{threads}"]},
+    {"name": "councils", "differ": 2, "cmd": ["python3", "{kit}/play.py", "known", "FORMS", "--out", "{scratch}", "--threads", "{threads}", "--room", "{program:room}"]}
+   ],
+   "runs": [
+    {"cmd": ["python3", "{kit}/play.py", "price", "--file", "{agent:big-tree-file}", "FORMS", "--out", "{out}", "--threads", "{threads}", "--warm", "{program:warm}", "--strike", "{program:strike}", "--planner", "{program:planner}"]}
+   ]
+  },
+  {
+   "name": "trick",
+   "about": "The best trick on paper at that price: what acting weak truly costs (4,000 sessions), and what the accounts hold after it",
+   "on": "yes",
+   "expects": 9, "minutes": 13, "limit": 20,
+   "needs": ["big-tree"],
+   "kit": "docs/research/runs/council/next_version/council_2/kit",
+   "build": [["council", "example", "warm"], ["council", "example", "gifts"]],
+   "runs": [
+    {"cmd": ["python3", "{kit}/play.py", "trick", "--file", "{agent:big-tree-file}", "FORMS", "--out", "{out}", "--results", "{results}", "--threads", "{threads}", "--warm", "{program:warm}", "--gifts", "{program:gifts}"]}
+   ]
+  },
+  {
+   "name": "exam-kinds",
+   "about": "The exam's three weak kinds as the exam seats them, every kind of model that a council has: what the exam would see of the new forms",
+   "on": "yes",
+   "expects": 10, "minutes": 14, "limit": 22,
+   "needs": ["big-tree"],
+   "kit": "docs/research/runs/council/next_version/council_2/kit",
+   "build": [["exam", "bin", "exam"]],
+   "runs": [
+    {"cmd": ["python3", "{kit}/play.py", "exam-kinds", "--file", "{agent:big-tree-file}", "FORMS", "--out", "{out}", "--results", "{results}", "--threads", "{threads}", "--exam", "{program:exam}"]}
+   ]
+  },
+  {
+   "name": "fresh",
+   "about": "Fresh weak tables, everybody on the same cards: 160 sessions at each of four kinds and 600 tables of single real people",
+   "on": "yes",
+   "expects": 14, "minutes": 20, "limit": 28,
+   "needs": ["big-tree"],
+   "kit": "docs/research/runs/council/next_version/council_2/kit",
+   "build": [["council", "example", "room"], ["folk", "example", "seats"]],
+   "runs": [
+    {"cmd": ["python3", "{kit}/play.py", "fresh", "--file", "{agent:big-tree-file}", "FORMS", "--out", "{out}", "--results", "{results}", "--threads", "{threads}", "--room", "{program:room}", "--seats", "{program:seats}"]}
+   ]
+  },
+  {
+   "name": "strong",
+   "about": "Five strong strangers, our own second one: today's council, the new forms and the plain file on the same cards",
+   "on": "yes",
+   "expects": 10, "minutes": 14, "limit": 20,
+   "needs": ["big-tree", "second"],
+   "kit": "docs/research/runs/council/next_version/council_2/kit",
+   "build": [["council", "example", "lab"]],
+   "runs": [
+    {"cmd": ["python3", "{kit}/play.py", "strong", "--file", "{agent:big-tree-file}", "FORMS", "--out", "{out}", "--results", "{results}", "--threads", "{threads}", "--lab", "{program:lab}", "--stranger", "{agent:second-file}"]}
+   ]
+  },
+  {
+   "name": "river-truth",
+   "about": "Not the council's: what search on the river could win on our best bot's file if it knew the others' hands, at the exam's weak tables, among five of itself and among five of the second stranger. It adopts nothing (docs/research/runs/search_next/river/truth/BIG_TREE.md)",
+   "on": "yes",
+   "expects": 4, "minutes": 5, "limit": 8,
+   "needs": ["big-tree", "second"],
+   "kit": "docs/research/runs/search_next/river/truth/big_tree",
+   "build": [["exam", "example", "truth"]],
+   "runs": [
+    {"cmd": ["python3", "{kit}/play.py", "--truth", "{program:truth}", "--file", "{agent:big-tree-file}", "--out", "{out}", "--threads", "{threads}", "--table", "learned=learned:1316700=1500", "--table", "formula=formula:1316700=2000", "--table", "amateur=amateur:1316700=750", "--table", "itself=strong:same=750", "--table", "second=strong:blueprint:{agent:second-file}=750"]}
+   ]
+  },
+  {
+   "name": "river-truth-b",
+   "about": "The same among five of the outside bot's file. A step of its own: its 28 GB come beside everything else, and if they don't come, only this step fails",
+   "on": "yes",
+   "expects": 2, "minutes": 3, "limit": 5,
+   "needs": ["big-tree", "b"],
+   "kit": "docs/research/runs/search_next/river/truth/big_tree",
+   "build": [["exam", "example", "truth"]],
+   "runs": [
+    {"cmd": ["python3", "{kit}/play.py", "--truth", "{program:truth}", "--file", "{agent:big-tree-file}", "--out", "{out}", "--threads", "{threads}", "--table", "b=strong:plcp:{file:b}?tables={cards:b}=2000"]}
+   ]
+  }
+ ]
+}

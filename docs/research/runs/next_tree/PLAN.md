@@ -18,7 +18,7 @@ Written on 25 December 2026, 11:44 UTC, before any file of this test was played.
 
 ## Step 1: which sizes
 
-Counted with `engine/crates/folk/examples/bet_sizes.rs`, read by `sizes.py`. The folk: 300,000 hands (people 1,317,852). The exam's kinds: 45,000 hands each. Sizes weighted by the pot: a quarter of the pots lie below the first number, half below the second, three quarters below the third.
+Counted with `engine/crates/folk/examples/folk_bet_sizes.rs`, read by `sizes.py`. The folk: 300,000 hands (people 1,317,852). The exam's kinds: 45,000 hands each. Sizes weighted by the pot: a quarter of the pots lie below the first number, half below the second, three quarters below the third.
 
 | Place | Today's tree has | Folk | Learned | Amateur | Formula | B's own |
 | --- | --- | --- | --- | --- | --- | --- |

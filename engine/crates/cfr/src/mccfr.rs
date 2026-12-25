@@ -24,12 +24,13 @@
 //! reproducible.
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::Arc;
 use std::time::Instant;
 
 use crate::copies::Copies;
 use crate::dense::DenseLayout;
 use crate::game::{child, Game, InfoKey, Node};
-use crate::hands::{Added, EveryHand, HandGame, Locks, Sharing};
+use crate::hands::{Added, EveryHand, HandGame, Locks, Sharing, Tremble, Visitors};
 use crate::policy::TabularPolicy;
 use crate::rng::Rng;
 use crate::scratch::Scratch;
@@ -240,6 +241,8 @@ pub(crate) struct Worker {
     pub stats: MccfrStats,
     /// The every-hand traversal's scratch, made at its first iteration.
     pub hands: Option<Box<dyn std::any::Any + Send + Sync>>,
+    /// Its [`crate::Visiting`], likewise.
+    pub visiting: Option<Box<dyn std::any::Any + Send + Sync>>,
     /// Times an every-hand traversal found a decision point's lock taken.
     pub lock_waits: u64,
     /// The thread's own copies of the busiest decision points ([`Sharing::merge_every`]).
@@ -255,6 +258,7 @@ impl Worker {
             scratch: Scratch::default(),
             stats: MccfrStats::default(),
             hands: None,
+            visiting: None,
             lock_waits: 0,
             copies: None,
             added: Added::default(),
@@ -852,6 +856,36 @@ impl<G: Game> Mccfr<G> {
         self.new_copies();
     }
 
+    /// The run goes on with another unit for its 32-bit regrets ([`RegretStorage::I32`]), another
+    /// floor and other discounts. Every regret keeps its value, to the nearest unit: a smaller unit
+    /// count makes room for a run that goes on past its plan. One that sits at the old floor starts
+    /// from there. Discounts whose `until` lies ahead start (again) from here: `iteration / until`
+    /// of what was learned so far is left when they end. A checkpoint saved from now on holds the
+    /// new settings.
+    pub fn go_on_with(
+        &mut self,
+        scale: f64,
+        regret_floor: Option<f64>,
+        linear: Option<LinearWeighting>,
+    ) {
+        let cfg = MccfrConfig {
+            storage: RegretStorage::I32 { scale },
+            regret_floor,
+            linear,
+            ..self.core.cfg
+        };
+        Self::check(&cfg);
+        let has = (self.core.cfg.storage, self.core.cfg.regret_floor);
+        if has != (cfg.storage, regret_floor) {
+            let used = self.core.places.used_slots();
+            self.core
+                .regret
+                .change_scale(used, scale, regret_floor, cfg.threads);
+        }
+        self.core.cfg = cfg;
+        self.new_copies();
+    }
+
     /// How the threads of an every-hand run share the busiest rows from now on; the default
     /// until this is called, and after a resume. A checkpoint doesn't record it.
     pub fn set_sharing(&mut self, sharing: Sharing) {
@@ -860,6 +894,29 @@ impl<G: Game> Mccfr<G> {
         every.locks = Locks::new(sharing.patient);
         every.merge_every = sharing.merge_every;
         self.new_copies();
+    }
+
+    /// Whether the others' hands tremble in an every-hand run from now on; `None`, the default,
+    /// also after a resume, is the run without it, bit for bit. A checkpoint doesn't record it.
+    pub fn set_tremble(&mut self, tremble: Option<Tremble>) {
+        if let Some(t) = tremble {
+            assert!(t.chance > 0.0 && t.chance <= 0.5, "a chance of {}", t.chance);
+            let least = t.corrected.unwrap_or(1.0);
+            assert!((0.0..=1.0).contains(&least), "a least weight of {least}");
+        }
+        let every = self.core.every_hand.as_mut();
+        every.expect("only every-hand runs can tremble").tremble = tremble;
+    }
+
+    /// Who sits in for some of the others in an every-hand run from now on; `None`, the default,
+    /// also after a resume, is the run without them, bit for bit. A checkpoint doesn't record it.
+    pub fn set_visitors(&mut self, visitors: Option<Arc<dyn Visitors<G>>>)
+    where
+        G: HandGame + 'static,
+    {
+        let every = self.core.every_hand.as_mut();
+        every.expect("only every-hand runs have visitors").set_visitors(visitors);
+        self.workers.iter_mut().for_each(|w| w.visiting = None);
     }
 
     /// Fresh copies for every thread, or none. The old ones hold nothing: training merges them

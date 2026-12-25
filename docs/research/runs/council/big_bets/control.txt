@@ -1,0 +1,12 @@
+G: 8054 cases, stayed in less the true strategies: +0.0025 ± 0.0044
+T: 6647 cases, stayed in less the true strategies: +0.0029 ± 0.0057
+D: 4965 cases, stayed in less the true strategies: +0.0019 ± 0.0073
+R: 9139 cases, stayed in less the true strategies: +0.0014 ± 0.0041
+G about its own players, up to 0.6  1200 cases: truly less foretold -0.003 ± 0.005, without notes -0.033 ± 0.010
+G about its own players, 0.6 to 1   1200 cases: truly less foretold -0.026 ± 0.006, without notes -0.059 ± 0.012
+G about its own players, 1 to 1.5   1200 cases: truly less foretold -0.031 ± 0.007, without notes -0.058 ± 0.014
+G about its own players, 1.5 to 3    329 cases: truly less foretold -0.032 ± 0.011, without notes -0.095 ± 0.020
+R about its own players, up to 0.6  1200 cases: truly less foretold -0.004 ± 0.002, without notes -0.005 ± 0.003
+R about its own players, 0.6 to 1   1200 cases: truly less foretold -0.004 ± 0.003, without notes -0.003 ± 0.004
+R about its own players, 1 to 1.5   1200 cases: truly less foretold +0.000 ± 0.002, without notes +0.000 ± 0.003
+R about its own players, 1.5 to 3    800 cases: truly less foretold +0.000 ± 0.002, without notes +0.003 ± 0.003

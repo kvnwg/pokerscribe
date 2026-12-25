@@ -1,0 +1,33 @@
+# between.py, looked at afterwards, 25 December 2026, 12:03 UTC
+folk     GTDR   between  0.0:  0.202 ± 0.012
+folk     GTDR   between    5:  0.181 ± 0.011, less the same say for all -0.021 ± 0.004
+folk     GTDR   between   15:  0.182 ± 0.010, less the same say for all -0.020 ± 0.006
+folk     GTDR   between   60:  0.201 ± 0.011, less the same say for all -0.001 ± 0.009
+folk     GTDRP  between  0.0:  0.141 ± 0.009
+folk     GTDRP  between    5:  0.108 ± 0.007, less the same say for all -0.033 ± 0.003
+folk     GTDRP  between   15:  0.093 ± 0.006, less the same say for all -0.048 ± 0.005
+folk     GTDRP  between   60:  0.090 ± 0.006, less the same say for all -0.051 ± 0.007
+formula  TDR    between  0.0:  0.583 ± 0.017
+formula  TDR    between    5:  0.582 ± 0.018, less the same say for all -0.001 ± 0.002
+formula  TDR    between   15:  0.592 ± 0.019, less the same say for all  0.009 ± 0.005
+formula  TDR    between   60:  0.626 ± 0.022, less the same say for all  0.043 ± 0.009
+formula  TDRP   between  0.0:  0.571 ± 0.016
+formula  TDRP   between    5:  0.569 ± 0.016, less the same say for all -0.002 ± 0.002
+formula  TDRP   between   15:  0.574 ± 0.017, less the same say for all  0.004 ± 0.005
+formula  TDRP   between   60:  0.604 ± 0.020, less the same say for all  0.033 ± 0.009
+amateur  GTD    between  0.0:  0.455 ± 0.016
+amateur  GTD    between    5:  0.440 ± 0.015, less the same say for all -0.015 ± 0.003
+amateur  GTD    between   15:  0.429 ± 0.015, less the same say for all -0.026 ± 0.007
+amateur  GTD    between   60:  0.436 ± 0.017, less the same say for all -0.019 ± 0.012
+amateur  GTDP   between  0.0:  0.451 ± 0.016
+amateur  GTDP   between    5:  0.437 ± 0.015, less the same say for all -0.013 ± 0.002
+amateur  GTDP   between   15:  0.424 ± 0.015, less the same say for all -0.026 ± 0.005
+amateur  GTDP   between   60:  0.427 ± 0.017, less the same say for all -0.024 ± 0.011
+learned  GR     between  0.0:  0.436 ± 0.034
+learned  GR     between    5:  0.419 ± 0.035, less the same say for all -0.017 ± 0.002
+learned  GR     between   15:  0.407 ± 0.035, less the same say for all -0.030 ± 0.004
+learned  GR     between   60:  0.408 ± 0.036, less the same say for all -0.028 ± 0.007
+learned  GRP    between  0.0:  0.235 ± 0.027
+learned  GRP    between    5:  0.203 ± 0.027, less the same say for all -0.031 ± 0.002
+learned  GRP    between   15:  0.181 ± 0.027, less the same say for all -0.054 ± 0.004
+learned  GRP    between   60:  0.173 ± 0.026, less the same say for all -0.062 ± 0.007

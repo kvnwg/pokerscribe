@@ -109,4 +109,4 @@ Yes. It checked itself on the same run:
 
 One rented c4a-highcpu-64 on Spot, never stopped. 08:22 to 09:44 UTC, **$2.09** of the $4.00 allowed. The plan expected $3.45 and 136 minutes; 49 of them were BR6 in the new tree. Launched from main `f53015b2` with the owner's word of 25 December, 03:29 UTC. Judging seeds 1,316,713 to 1,316,715 are used up. The machine and its disk are gone.
 
-The ledger lines are in `docs/research/exam_ledger.csv`. The program's own page and the 125 small result files (6.6 MB) are on the owner's Mac.
+The ledger lines are in `docs/research/exam_ledger.csv`. `results/raw.tar.xz` holds all 137 small result files, every session of every table (sha256 `5e9e0886...`), `results/b0.tar.xz` B0's, `results/reading.txt` the page that the exam's own program prints from both. It was printed from the uploaded files with the settings of that morning (main `f53015b2`): both versions adopted, the same figures.

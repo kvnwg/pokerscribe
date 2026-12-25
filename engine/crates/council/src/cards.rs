@@ -1,5 +1,6 @@
 //! What a hand is worth, in the few ways the models look at it.
 
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
@@ -259,6 +260,8 @@ pub struct OnBoard {
     /// The same number for hands of the same place and kind, from 0 to `alikes - 1`.
     pub alike: Vec<u16>,
     pub alikes: usize,
+    /// Every hand's card group in the files of the players with a wrong goal ([`crate::wrong`]), and whose groups they are.
+    groups: OnceLock<(usize, Vec<u8>)>,
 }
 
 impl OnBoard {
@@ -307,6 +310,13 @@ impl OnBoard {
             place,
             row,
             rows,
+            groups: OnceLock::new(),
         }
+    }
+
+    /// The card group of every hand on this board, worked out once: `whose` says by which tables.
+    pub(crate) fn groups(&self, whose: usize, make: impl Fn() -> Vec<u8>) -> Cow<'_, [u8]> {
+        let (made_for, groups) = self.groups.get_or_init(|| (whose, make()));
+        if *made_for == whose { Cow::Borrowed(groups) } else { Cow::Owned(make()) }
     }
 }
