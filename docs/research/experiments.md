@@ -12715,6 +12715,21 @@ Until now every test on the rented 64-core machine needed a program of its own. 
 - It found two faults on the way: after a Spot stop the programs weren't built again, and the page didn't say that it was the cap that had ended a step.
 - **First example, not launched:** the council with a second file on the full-size files, about 76 minutes and $1.92 by the core seconds of a small run here. It waits for that file, which isn't trained.
 
+## Can the council be kept safe at a lower cost? Not by enough to show (25 Dec 2026, $0)
+
+**`runs/council/cheaper_safety/README.md`.** The council charges everybody it is open against a flat price a hand, so that somebody who fakes weakness can't win from it. That caution costs most of what it could win at weak tables. Is there a way of charging as safe, that leaves more hands open?
+On paper (20 sessions a kind, every rule on the same hands, equal upper bound for an attacker against five councils):
+
+| Rule | bb/100 less the flat price |
+| --- | --- |
+| Charge only hands in which it could act, or only changed moves | about -19, about -16 |
+| What was charged early counts anew once we know who is no council (`counts=now`) | +3.1 ± 1.1 |
+| A cheaper ticket for pots with several players in | safe: 0 or less; paying: not safe |
+| A bill afterwards for what our being open really won | right on average, but one bill jumps by 20 to 30 blinds; with a reserve that makes it safe it hardly ever opens |
+
+**Fresh cards, 80 sessions of 300 hands at each of five weak kinds, read once: `counts=now` is ahead of the flat price by +1.4 ± 1.3 (2.5 errors asked). It doesn't pass,** and the flat price stays. The word is built, off by default, and safe by proof and by count.
+**Beside it, on the same cards:** the plain average of the kinds of model at a price as safe as today's (`pays=0.13&credit=5&agree=off&bluffs=agree`) wins +9.5 ± 1.9 more than today's bot in the mean, but -6.7 ± 3.2 at the amateurs. Lab file, and nothing is adopted.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

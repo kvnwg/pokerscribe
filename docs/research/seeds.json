@@ -1066,6 +1066,14 @@
       "use": "A second strategy file for hands against players who are surely unlike us, at $0, one reading (docs/research/runs/council/two_files/PLAN.md): acting weak 1,318,651, the attackers' deals 1,318,652, the ways of paying 1,318,653; today's bot at the first plan's tables, thrown away unread, 1,318,658 to 1,318,662; our own copies 1,318,669; the tables 1,318,679 to 1,318,683 (formula, amateur, learned, folk, gut); strangers 1,318,684; a second file alone among weak players 1,318,685; the exam's seating 1,318,686 to 1,318,688; practice and speed, never counted, 1,318,691 to 1,318,700; the rest held. The weak players: 1,316,628 of the exam's tuning range and the folk's open people of 1,317,856. Registered before any of them is used.",
       "registered_in": "docs/research/runs/council/two_files/PLAN.md",
       "date": "2026-12-25"
+    },
+    {
+      "name": "cheaper-safety",
+      "milestone": "later",
+      "seeds": [1318841, 1318880],
+      "use": "Is there a cheaper way for the council to stay safe than a flat price a hand (docs/research/runs/council/cheaper_safety/README.md, $0, on the lab file): acting weak 1,318,841, the strikes 1,318,842, the payers 1,318,843; the weak tables' cards 1,318,851 (formula), 1,318,852 (amateur), 1,318,853 (learned), 1,318,854 (the blind kind gut), 1,318,855 (the folk's open people); held for a second step on fresh cards 1,318,861 to 1,318,868; practice and speed, never counted, 1,318,879 and 1,318,880; the rest held. The weak players are the exam's tuning people of 1,316,671 and the folk's open tables 1,317,849, as in council-planner; who acts weak acts like 1,316,627. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/council/cheaper_safety/README.md",
+      "date": "2026-12-25"
     }
   ]
 }

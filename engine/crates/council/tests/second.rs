@@ -189,6 +189,45 @@ fn a_hand_is_played_from_one_file_and_charged_once() {
     assert!(count.iter().all(|&x| x > 0), "too little to say anything: {count:?}");
 }
 
+/// With `counts=now` one account pays for both files too: a hand uses the council's price or the second file's, once and not for every possible council,
+/// and what either of them used counts by who can still be a council now.
+#[test]
+fn both_files_are_paid_from_one_account_that_counts_by_now() {
+    const SMALL: f64 = 0.05;
+    let words = format!("{V2}&counts=now");
+    let (hands, rule) = (play(loose(&words, SMALL), mixed(), 60, 4), loose(&words, SMALL));
+    let used = |notes: &Notes| notes.paid() - notes.left(1);
+    let (mut both, mut cheaper) = (0, 0);
+    for (&(session, number), hand) in &hands {
+        let us = hand.ids.iter().position(|&id| id == 0).expect("we sit somewhere");
+        let before = |id: &u32| number.checked_sub(1).map(|n| &hands[&(session, n)].after[id]);
+        let known: Known = std::array::from_fn(|seat| Some(&hand.ids[seat]).filter(|&&id| id != 0).and_then(before));
+        let mut charged = [0; 2];
+        for seat in (0..6).filter(|&p| p != us) {
+            let after = &hand.after[&hand.ids[seat]];
+            let price = used(after) - known[seat].map_or(0.0, used);
+            let which = [0.3, SMALL].iter().position(|x| (x - price).abs() < 1e-9);
+            assert!(which.is_some() || price.abs() < 1e-9, "session {session}, hand {number}: {price}");
+            which.into_iter().for_each(|k| charged[k] += 1);
+        }
+        assert_eq!(charged, hand.played.expect("a council with notes").charged, "session {session}, hand {number}");
+        // Open is whose account covers the price with all that both files used counted by as many as could be councils when the hand began.
+        for (price, open) in [(0.3, rule.open_against(6, us, &known)), (SMALL, rule.second_against(6, us, &known))] {
+            for seat in (0..6).filter(|&p| p != us) {
+                let Some(notes) = known[seat] else { continue };
+                if let Some(whole) = open[seat] {
+                    let many = (whole / price).round() as usize;
+                    assert!((1..=5).contains(&many) && notes.left(many) >= whole - 1e-9);
+                    cheaper += (many < 5 && used(notes) > 0.0) as u32;
+                }
+            }
+        }
+        both += hand.after.values().filter(|x| (used(x) / 0.3).fract() > 1e-6).count();
+    }
+    println!("accounts that paid the second file {both}, open where fewer than five could be councils {cheaper}");
+    assert!(both > 0 && cheaper > 0);
+}
+
 /// Against copies of our file the second one hardly ever plays: the gate has to be surer than 19 to 1.
 #[test]
 fn among_copies_the_strong_file_plays() {
