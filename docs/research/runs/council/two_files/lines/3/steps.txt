@@ -10,3 +10,8 @@
 2026-12-25T19:09:13Z built
 2026-12-25T19:09:13Z train gr40 (GR, p = 0.4)
 2026-12-25T19:50:37Z gr40 trained: {"file":"/root/next-tree-lab/two/files/gr40-time","gb":11.86,"rounds":14911106,"seconds":2400.0,"visited":317991674,"without_average":220411551}
+2026-12-25T19:51:28Z learned-gr40.jsonl done, 28 s
+2026-12-25T19:53:47Z folk-gr40.jsonl done, 138 s
+2026-12-25T19:55:52Z five-b-gr40.jsonl done, 126 s
+2026-12-25T19:56:56Z five-third-gr40.jsonl done, 64 s
+2026-12-25T19:58:06Z five-lean-gr40.jsonl done, 70 s
