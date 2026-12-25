@@ -55,7 +55,7 @@ for x in $both; do if [ $x = mwi ]; then train mwi k60 $((S + 2)) 30760000 $LONG
 ours() { echo "blueprint:$F/$1.bps?tables=$K/$2&$R${3:-}&map=1"; }
 B="plcp:$W/b/B-small.plcp?tables=$W/b/buckets-200"
 FIRST="mwi=$(ours mwi-2 k60);wide=$(ours wide-2 k42);mwi-half=$(ours mwi-1 k60);wide-half=$(ours wide-1 k42);nearest=$(ours mwi-2 k60 +nearest)"
-SECOND="two=nearer:$(ours mwi-1 k60)|$(ours between-1 k60);two-long=nearer:$(ours mwi-2 k60)|$(ours between-2 k60);between=$(ours between-2 k60)"
+SECOND="two=nearer:$(ours mwi-1 k60)|$(ours between-1 k42);two-long=nearer:$(ours mwi-2 k60)|$(ours between-2 k42);between=$(ours between-2 k42)"
 step() { # name, command: its output is kept only if it ends well
   local f="$O/$1"; shift; [ -s "$f" ] && return
   "$@" > "$W/one" 2> "$W/one.err" && mv "$W/one" "$f" && log "$(basename "$f") done" || log "$(basename "$f") FAILED: $(tail -c 300 "$W/one.err")"
@@ -75,7 +75,7 @@ attack() { # arm, its name
 }
 attacked() { "$BIN/search" lbr6 --against "$1" --play "$(ours lean-1 k60s)" --settings "$2" --deals "$3" --seed "$4" --players 6 --threads $T --out "$W/report.json" --deal-rows "$W/rows.csv" >&2 && cat "$W/rows.csv"; }
 play first "$FIRST"
-train between k60 $((S + 4)) 30000000 $LONG 2
+train between k42 $((S + 4)) 30000000 $LONG 2
 play second "$SECOND"
 arm() { echo "$FIRST;$SECOND" | tr ';' '\n' | sed -n "s/^$1=//p"; }
 for a in mwi wide two two-long; do attack $a "$(arm $a)"; done; save attackers

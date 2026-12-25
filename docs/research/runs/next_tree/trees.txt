@@ -1,5 +1,5 @@
 mwi six-mwi
-wide pre_hu=2.5x+1.5l,4x+1.5l,a/3x,a/2.25x,a/a pre_mw=2.5x+1.5l,4x+1.5l,a/3x,a/2.25x,a/a open_sb=3x+1.5l,5x+1.5l,a flop_hu=0.33,0.5,0.75,1,1.5,a/0.4,1,a/a turn_hu=0.5,1,1.5,a/0.4,1,a/a river_hu=0.5,1,1.5,a/0.4,1,a/a flop_mw=0.5,a/1,a/- turn_mw=0.66,a/1,a/- river_mw=0.66,a/1,a/- limp=merged
-between pre_hu=4x+1.5l,a/3x,a/2.25x,a/a pre_mw=4x+1.5l,a/3x,a/2.25x,a/a open_sb=5x+1.5l,a flop_hu=0.5,1,a/0.4,1,a/a turn_hu=0.3,0.75,1.25,a/0.4,1,a/a river_hu=0.3,0.75,1.25,a/0.4,1,a/a flop_mw=0.85,a/1,a/- turn_mw=0.4,a/1,a/- river_mw=0.4,a/1,a/- limp=merged
+wide pre_hu=2.5x+1.5l,a/3x,4.3x,a/2.25x,a/a pre_mw=2.5x+1.5l,a/3x,4.3x,a/2.25x,a/a open_sb=3x+1.5l,a flop_hu=0.33,0.5,0.75,1,1.5,a/0.4,1,a/a turn_hu=0.5,1,1.5,a/0.4,1,a/a river_hu=0.5,1,1.5,a/0.4,1,a/a flop_mw=0.5,a/1,a/- turn_mw=0.66,a/1,a/- river_mw=0.66,a/1,a/- limp=merged
+between pre_hu=2x+1l,3.5x+1.5l,a/4.3x,a/3x,a/a pre_mw=2x+1l,3.5x+1.5l,a/4.3x,a/3x,a/a open_sb=2x+1l,4x+1.5l,a flop_hu=0.5,1,a/0.4,1,a/a turn_hu=0.3,0.75,1.25,a/0.4,1,a/a river_hu=0.3,0.75,1.25,a/0.4,1,a/a flop_mw=0.85,a/1,a/- turn_mw=0.4,a/1,a/- river_mw=0.4,a/1,a/- limp=merged
 third pre_hu=3x,a/3.75x,a/2.6x,a/a pre_mw=3x,a/3.75x,a/2.6x,a/a open_sb=4x,a flop_hu=0.41,0.62,1.22,a/0.6,a/a turn_hu=0.4,0.87,1.8,a/0.6,a/a river_hu=0.4,0.87,1.8,a/0.6,a/a flop_mw=0.65,a/a/- turn_mw=0.5,a/a/- river_mw=0.5,a/a/-
 lean six-lean
