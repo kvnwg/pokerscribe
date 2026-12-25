@@ -75,3 +75,6 @@
 2026-12-25T22:48:54Z tables/exam-learned.V-gr10-0.06-0.20.b3.csv (51 s)
 2026-12-25T22:48:54Z to be pushed: rows-M5.tar.gz
 2026-12-25T22:48:54Z M5: all ended
+2026-12-25T23:04:13Z lone/gr10.csv (717 s)
+2026-12-25T23:04:13Z to be pushed: rows-M5.tar.gz
+2026-12-25T23:04:13Z M5: lone share ended
