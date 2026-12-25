@@ -1,0 +1,68 @@
+{
+ "threads": 4,
+ "commit": "324d8e84",
+ "machine 1": {
+  "seconds": 1155,
+  "in the bucket when it was stopped": [
+   "after-folk--part-0.jsonl",
+   "after-folk-known-b.json",
+   "after-folk-known-people.json",
+   "after-folk.json",
+   "after-job.json"
+  ],
+  "folk": {
+   "seconds": 1154.5,
+   "state": "stopped",
+   "tries": 0
+  }
+ },
+ "machine 2": {
+  "seconds": 317,
+  "steps": {
+   "folk": {
+    "seconds": 301.1,
+    "state": "done",
+    "tries": 1
+   },
+   "br6": {
+    "seconds": 13.8,
+    "state": "done",
+    "tries": 1
+   },
+   "longer": {
+    "seconds": 0.2,
+    "state": "done",
+    "tries": 1
+   },
+   "where": {
+    "seconds": 0.4,
+    "state": "failed",
+    "tries": 1,
+    "why": "Failed: where-1: exit 1: told to fail, to see that the next step goes on"
+   },
+   "small": {
+    "seconds": 0.2,
+    "state": "done",
+    "tries": 1
+   }
+  }
+ },
+ "files": {
+  "after-big-tree-small.bps": 5,
+  "after-br6--answer.jsonl": 907,
+  "after-br6.json": 52,
+  "after-folk--part-0.jsonl": 22453,
+  "after-folk--part-200.jsonl": 45202,
+  "after-folk--part-600.jsonl": 44522,
+  "after-folk-known-b.json": 1993,
+  "after-folk-known-people.json": 1102,
+  "after-folk.json": 53,
+  "after-job.json": 137,
+  "after-longer--one.jsonl": 4,
+  "after-longer--two.jsonl": 4,
+  "after-longer.json": 51,
+  "after-small.json": 51,
+  "after-where--one.jsonl": 4,
+  "after-where.json": 137
+ }
+}

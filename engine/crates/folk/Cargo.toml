@@ -16,6 +16,8 @@ search = { path = "../search" }
 serde_json = "1"
 
 [dev-dependencies]
+# examples/seats.rs opens a council on trial.
+council = { path = "../council" }
 # examples/exam_eyes.rs shows the recorded hands to the exam's learned types.
 exam = { path = "../exam" }
 

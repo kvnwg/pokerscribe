@@ -1,4 +1,5 @@
 """The three parts of the suite (tools/ci/pytest_parts.py) are the whole suite, once."""
+import configparser
 import os
 import subprocess
 import sys
@@ -19,3 +20,12 @@ def test_the_parts_are_the_suite_and_share_nothing():
 
 def test_every_name_on_the_lists_exists():
     assert [n for n in P.PART_1 + P.PART_3 if not os.path.exists(os.path.join(ROOT, n))] == []
+
+
+def test_every_folder_of_tests_is_on_the_list():
+    """A folder that pytest.ini doesn't name is never run on GitHub, and nobody hears of a test that breaks there. This folder is run by the workflow itself."""
+    files = subprocess.run(["git", "ls-files", "app", "tools"], cwd=ROOT, stdout=subprocess.PIPE, text=True, check=True).stdout.split("\n")
+    folders = {os.path.dirname(f) for f in files if os.path.basename(f).startswith("test_") and f.endswith(".py")}
+    ini = configparser.ConfigParser()
+    ini.read(os.path.join(ROOT, "pytest.ini"))
+    assert len(folders) > 20 and folders - {"tools/ci/tests"} - set(ini["pytest"]["testpaths"].split()) == set()
