@@ -87,32 +87,33 @@ outside-small check B-local-2e10.plcp        B-small.plcp 4                     
 | | Measured on a free machine (4 cores, 15 GB), other work beside it |
 | --- | --- |
 | Time | 34 minutes. The full check: 39 minutes |
-| Most memory | **9.4 GB**. The check: 7.3 GB |
+| Most memory | **9.4 GB**, 9.5 the second time. The check: 7.3 GB |
 | Disk | Only the new file, 4.2 GB. Nothing else is written |
 | The result | sha256 `5f436fba238fcd84893b41e909980fb197d62d8677d02884c137bac1eea61b03`, 4,221,849,608 bytes |
 
-@REPEAT@
+**It always gives the same file.** Made a second time, with 3 threads instead of 4, and straight from the download with the one command `small/get.sh`: **byte for byte the same**. That took 48 minutes for everything,
+9.5 GB of memory, and no disk but the result. The file was downloaded twice, once for each pass. The download page asked three times to slow down (error 429); the command waited and went on.
 
 It works in two passes. The first keeps a short mark for every key and walks through the bot's game to guess the lines. The second places every entry exactly: a guess with no real entry falls out (1,047,315 did), and an entry without a line would go to the rest table.
 
 ## On a Mac
 
-**An Apple Silicon Mac with 8 GB of memory can use the small file, but it can't make it.** Making it takes 9.4 GB of memory. The Mac would have to put much of that on its disk, which has no room for it. So another machine makes it, and the Mac only downloads the result.
+**An Apple Silicon Mac with 8 GB of memory can use the small file, but it can't make it.** Making it takes 9.5 GB of memory. The Mac would have to put much of that on its disk, which has no room for it. So another machine makes it, and the Mac only downloads the result.
 
 | Way | Memory | Free disk | Time | |
 | --- | --- | --- | --- | --- |
 | **1. Another machine makes it, the Mac downloads it** | Little | **6 GB**: 4.2 for the file, 0.3 for the card groups, the rest to spare | 6 minutes at 100 Mbit/s | **Take this one** |
-| 2. The Mac makes it from the download | 11 GB free | 5 GB | Two downloads of 28.3 GB | Only with 16 GB of memory or more |
+| 2. The Mac makes it from the download | 11 GB free | 5 GB | 48 minutes here; it downloads 28.3 GB twice, so 75 minutes more at 100 Mbit/s | Only with 16 GB of memory or more |
 
 **What to free up:** with 3 to 5 GB free today, about 1 to 3 GB more. Removing `engine/target` (`cargo clean` in `engine/`) may be enough; it is built again when needed.
 
-**Step 1, on a rented machine that runs anyway** (nothing is rented for this). It needs 11 GB of free memory and @GETTIME@. It puts five things into one folder: the small file, the card groups, `LICENSE`, `NOTICE` and `CHANGED.txt`, which says what was changed.
+**Step 1, on a rented machine that runs anyway** (nothing is rented for this). It needs 11 GB of free memory, 5 GB of disk and about 50 minutes, measured here on 4 cores. More cores help only a part of it. It puts five things into one folder: the small file, the card groups, `LICENSE`, `NOTICE` and `CHANGED.txt`, which says what was changed.
 
 ```bash
 bash docs/research/runs/outside_bot/small/get.sh /data/b-small && gcloud storage cp -r /data/b-small gs://BUCKET/outside/
 ```
 
-**Step 2, on the Mac**, in the folder of this repository. `BUCKET` is the project's own bucket. Not run anywhere yet:
+**Step 2, on the Mac.** `BUCKET` is the project's own bucket. Not run anywhere yet:
 
 ```bash
 mkdir -p ~/outside && gcloud storage cp -r gs://BUCKET/outside/b-small ~/outside/ && echo "5f436fba238fcd84893b41e909980fb197d62d8677d02884c137bac1eea61b03  $HOME/outside/b-small/B-small.plcp" | shasum -a 256 -c
@@ -121,7 +122,7 @@ mkdir -p ~/outside && gcloud storage cp -r gs://BUCKET/outside/b-small ~/outside
 - **The check:** the line must end in `OK`. Then every byte is the file that passed the proofs above. If the download breaks off, the same command starts it again.
 - **What it costs:** the bucket about $0.10 a month. The download at most about $0.55 (Google's price for data that leaves its cloud, from memory).
 - **Its name on the Mac:** `plcp:$HOME/outside/b-small/B-small.plcp?tables=$HOME/outside/b-small/buckets-200`.
-- **How fast:** the row "about 6 GB" in the table above is the nearest to such a Mac. It wasn't tried on a Mac. Its disk is probably faster than this machine's.
+- **How fast:** the columns "6 GB free" in the first speed table are the nearest to such a Mac. It wasn't tried on a Mac. Its disk is probably faster than this machine's.
 
 **Way 2 is one command too:** `bash docs/research/runs/outside_bot/small/get.sh ~/outside/b-small`. It streams the download, so the 28.3 GB never lie on the disk, and it checks the result by itself.
 
@@ -138,5 +139,5 @@ The strategy is the work of Marko Kraemer's project Poker Sharingan, under the A
 | **SHARINGAN-2, their strongest** | 169.9 GB | 183 billion |
 | The card groups, the same for all | 0.28 GB | |
 
-- **Only finished strategies. No state of a training**, so none of them can be trained further, by them or by us. Their trainer can go on only from a file with its regrets, and they publish none.
+- **Only finished strategies. No state of a training**, so nobody can train them further from what is published. Their trainer can go on only from a file with its regrets, and they publish none.
 - **SHARINGAN-2** is the subject of `BIGGEST.md`: a plan, nothing bought.
