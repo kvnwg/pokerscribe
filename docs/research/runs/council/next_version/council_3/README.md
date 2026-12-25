@@ -61,24 +61,24 @@ And one that costs nothing: **at open councils only `off6` and `trap6` strike, a
 | `price` | Strikes of `off6` and `trap6` at five open councils of the new form after 24 sessions of acting weak, at five open V0 and at five plain files, all on the same deals. What the strikes book, too. The payers, 600 sessions a way. One FILE2 alone with weak players and an attacker. **This sets P and c, by today's bot's safety** | 15 | 25 | $0.39 |
 | `trick` | The best trick on paper at those prices. What acting weak truly costs, 4,000 sessions | 5 | 11 | $0.13 |
 | `fresh` | **Is it better?** Five kinds of weak players on new cards, 240 sessions each. T (or V) and V0 on the same cards, every change priced | 8 | 16 | $0.21 |
-| `strong` | Among five strong strangers of our own making: what FILE2 loses in every hand (100,000 sessions), and in how many hands the new form plays it there (200 sessions, beside V0). Decision speed is read here | 4 | 8 | $0.10 |
-| `strong-b` | **The same among five of the outside bot's file:** they meet FILE2 more often, and the exam seats one such table | 4 | 9 | $0.10 |
+| `strong` | Among five strong strangers of our own making: what FILE2 loses in every hand (100,000 sessions), and in how many hands the new form plays it there (400 sessions, beside V0). Decision speed is read here | 5 | 8 | $0.13 |
+| `strong-b` | **The same among five of the outside bot's file:** they meet FILE2 more often, and the exam seats one such table | 5 | 9 | $0.13 |
 | `seats` | The new form and V0: alone among five of our plain file, alone among five strangers, and one stranger among five of each | 10 | 17 | $0.26 |
 | `exam-kinds` | **What the exam would see:** its three weak kinds as it seats them, 1,200 sessions a kind | 12 | 21 | $0.31 |
 | `river-truth` | Not the council's: what search on the river could win (`../../../search_next/river/truth/BIG_TREE.md`) | 4 | 8 | $0.10 |
 | `river-truth-b` | The same among five of the outside bot's file | 2 | 4 | $0.05 |
 | | End, clean-up | 3 | | $0.08 |
-| | **One form, T or V** | **120** | | **$3.08** |
-| | Both forms | 142 | | $3.64 |
+| | **One form, T or V** | **122** | | **$3.13** |
+| | Both forms | 144 | | $3.70 |
 
-- **The cap is $5.** With both forms it is 142 minutes and $3.64. If every step ran into its limit, it would be 190 minutes and $4.88. If the time runs out, the river's steps are the first to go, and `exam-kinds` next: then the answer is "not yet", never a wrong yes.
+- **The cap is $5.** With both forms it is 144 minutes and $3.70. If every step ran into its limit, it would be 190 minutes and $4.88. If the time runs out, the river's steps are the first to go, and `exam-kinds` next: then the answer is "not yet", never a wrong yes.
 - **BR6 can't eat the tables' time.** It has a limit of its own, 45 minutes (34 last time). If it doesn't end in time, the tables are played at the prices that the three others ask for. The answer is then "not yet", and the page says up to which win of BR6 these prices are enough.
 - **If no price holds, the job ends early.** If after `price` no pair up to c = 0.15 and P = 0.50 is as safe as today's bot, the page says so first. **V2 and V0 don't go on then:** V2 can't sit the exam, so their tables would answer nothing. Only the river's steps follow. That is about 77 minutes and $1.98.
 - **A form that fails its safety in `trick` isn't played any further** either.
 - **What the training's own figures save here.** Its `result` holds the three attackers on 300,000 deals each. So `plain` only has to say what they are booked, and 20,000 deals each are enough for that. What they win on those deals stands beside the training's figure, as a check that it is the same file.
-- **How sure are the minutes?** They are timed now, on 25 December, with small files on 4 cores: **the job is 15 minutes and $0.39 cheaper than I had planned,** although `strong-b` came on top. BR6's 35 are those of `after-1`, on the same machine and in the same tree. For the rest I counted a core here as a core there. In the third exam the rented one was 1.15 times as fast, on the full-size files (5.2, 4.6 and 26.7 seconds for V0's three exam rows below). That leaves some room for what I couldn't time: strikes on a full-size file.
+- **How sure are the minutes?** They are timed now, on 25 December, with small files on 4 cores: **the job is 13 minutes and $0.33 cheaper than I had planned,** although `strong-b` came on top. BR6's 35 are those of `after-1`, on the same machine and in the same tree. For the rest I counted a core here as a core there. In the third exam the rented one was 1.15 times as fast, on the full-size files (5.2, 4.6 and 26.7 seconds for V0's three exam rows below). That leaves some room for what I couldn't time: strikes on a full-size file.
 - **The weak tables are priced, the switch too.** Every change of a move is played out 60 times, and so is every hand that goes to FILE2: whole, by either file, against the very players at the table. After 16 sessions that says as much as about 100 sessions of chips (the lab's own test). The chips stand beside it, and they decide nothing.
-- **`strong` and `strong-b` are products, as in the lab.** Two councils lie 25 to 57 bb/100 apart in one session. A loss of 0.4 in chips would need 25,000 sessions.
+- **`strong` and `strong-b` are products, as in the lab.** Two councils lie 25 to 57 bb/100 apart in one session. A loss of 0.4 in chips would need 25,000 sessions. The 400 sessions of each are for the other part, the changed moves. Tried with small files among the outside bot's five, V's lie 6 bb/100 apart from V0's in one session, priced, and T's 2.
 
 | Core seconds here, small files | V0 | T | V |
 | --- | --- | --- | --- |
@@ -86,6 +86,7 @@ And one that costs nothing: **at open councils only `off6` and `trap6` strike, a
 | A session at `formula` as the exam seats it (chips) | 6.0 | 7.3 | 7.3 |
 | A session alone among five strong files (chips) | 5.3 | 5.2 | 5.3 |
 | A session of five of them with one stranger | 30.9 | 30.3 | 31.7 |
+| A session among five of the outside bot's file, everything priced | 5.5 | 6 | 6 |
 | 300 deals of `fcpa6` at five open councils | 170 | 150 | 290 |
 
 A program takes 8 seconds on one core to open one of these files, and 17 for two. Most of it is for the tree, which is the same at full size. Reading 16.5 GB for the checksum comes on top, a few seconds. So small runs go side by side.
@@ -243,7 +244,7 @@ The exam's own program takes only the exam's seeds, so its tables here have seed
 | The independent look at this plan | A fresh session | Asked for: with the training ($4) and the exam ($4) the whole way costs more than $10 |
 | Training FILE2 | The manager and the owner | About $4, never more than $5 |
 | The page `lab.json`, in one pull request | The manager | After the training: its `result` prints what goes there |
-| This job, BR6 in it | The manager and the owner | 120 minutes, about $3.08, cap $5 |
+| This job, BR6 in it | The manager and the owner | 122 minutes, about $3.13, cap $5 |
 | The exam | The manager and the owner | About $3.72 to $4.11, cap $4.50 to $5 |
 
 **The whole way from here: about $11.20.** If the lab says no, nothing of it is spent.

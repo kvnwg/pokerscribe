@@ -159,9 +159,9 @@ def test_the_leads_that_buy_the_exam():
 
 STEPS = ("plain", "price", "trick", "fresh", "strong", "strong-b", "seats", "exam-kinds")
 PROGRAMS = ("strike", "warm", "planner", "lone", "account", "gifts", "room", "exam")
-SMALL = {"plain": {"deals": 90}, "price": {"sessions": 6, "slots": 4, "deals": 10, "payers": 5, "lone-deals": 20}, "trick": {"gave": 400, "acting": 4, "calling": 4}, "fresh": {"sessions": 90}, "strong": {"sessions": 110, "alone": 2000}, "strong-b": {"sessions": 110, "alone": 2000},
+SMALL = {"plain": {"deals": 90}, "price": {"sessions": 6, "slots": 4, "deals": 10, "payers": 5, "lone-deals": 20}, "trick": {"gave": 400, "acting": 4, "calling": 4}, "fresh": {"sessions": 90}, "strong": {"sessions": 210, "alone": 2000}, "strong-b": {"sessions": 210, "alone": 2000},
          "seats": {"sessions": 60, "turned": 40}, "exam-kinds": {"sessions": 300}}
-PLAYED = {"plain": 90, "fresh": 90, "strong": 110, "strong-b": 110, "alone": 2000, "seats": 60, "turned": 40, "exam": 300}
+PLAYED = {"plain": 90, "fresh": 90, "strong": 210, "strong-b": 210, "alone": 2000, "seats": 60, "turned": 40, "exam": 300}
 GOOD = {"strike": 0.05, "formula": 14.0, "amateur": 14.0, "learned": 14.0, "folk": 14.0, "gut": 14.0, "exam formula": 9.0, "exam amateur": 8.0, "exam learned": 9.0, "share": 0.02, "share b": 0.02}
 
 def with_page(monkeypatch, page):

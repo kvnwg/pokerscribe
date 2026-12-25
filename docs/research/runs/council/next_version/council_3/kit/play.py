@@ -6,7 +6,7 @@
     play.py price  --file F --second G --form V0=WORDS --form T=WORDS --won fcpa6=+7.5±1.1 ... --out DIR --results D --threads N --warm P --strike P --planner P --lone P --account P
     play.py trick  --file F --form ... --out DIR --results D --threads N --warm P --gifts P [--gave 4000] [--acting 60] [--calling 400]
     play.py fresh  --file F --form ... --out DIR --results D --threads N --room P [--sessions 240]
-    play.py strong --file F --second G --form ... --out DIR --results D --threads N --room P --exam P --stranger S [--sessions 200] [--alone 100000]
+    play.py strong --file F --second G --form ... --out DIR --results D --threads N --room P --exam P --stranger S [--sessions 400] [--alone 100000]
     play.py seats  --file F --form ... --out DIR --results D --threads N --exam P --stranger S [--sessions 750] [--turned 300]
     play.py exam-kinds --file F --form ... --out DIR --results D --threads N --exam P [--sessions 1200]
     play.py known  --form ... --room P --threads N       a few tables with two files by formula, as JSON lines for the runner's known reading
@@ -45,7 +45,7 @@ CHEAP = {"pays": "0.06", "credit": "7.5", "second-pays": "0.01"}     # while the
 HIGHEST = {"P": 0.50, "c": 0.15}        # as in engine/crates/council/examples/account/sums.rs
 TIGHT = {"pays": "0.3", "second-pays": "0.1"}     # the known reading's prices of the new forms: there the accounts run dry, so it sees what an account does
 KNOWN = "loose"                         # and its second file: a small one by formula (engine/crates/council/tests/common/loose.rs)
-BLOCK = {"weak": 80, "strong": 100}
+BLOCK = {"weak": 80, "strong": 200}
 
 
 def kinds(words: str) -> str:
@@ -375,7 +375,7 @@ def worst(some: Dict[str, sums.Strike]) -> list:
     return [some[who][0], some[who][1], who]
 
 
-SIZES = {"plain": {"deals": 20000}, "ready": {}, "br6": {"sessions": 600}, "price": {"sessions": 60}, "trick": {}, "fresh": {"sessions": 240}, "strong": {"sessions": 200}, "seats": {"sessions": 750},
+SIZES = {"plain": {"deals": 20000}, "ready": {}, "br6": {"sessions": 600}, "price": {"sessions": 60}, "trick": {}, "fresh": {"sessions": 240}, "strong": {"sessions": 400}, "seats": {"sessions": 750},
          "exam-kinds": {"sessions": 1200}, "known": {"sessions": 10, "hands": 100}}
 
 
