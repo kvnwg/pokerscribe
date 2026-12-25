@@ -71,7 +71,7 @@ fn told(d: &Decision, us: usize) -> Value {
 }
 
 fn billed(x: &Bill) -> Value {
-    json!({"from": x.from, "raw": line(&x.raw), "calm": line(&x.calm)})
+    json!({"from": x.from, "raw": line(&x.raw), "calm": line(&x.calm), "lines": short(x.lines)})
 }
 
 type Lines = Mutex<std::io::BufWriter<std::fs::File>>;
@@ -217,7 +217,7 @@ fn strikes(args: &Args, open: bool) {
                         let first = mine.iter().position(|x| x.differs).expect("one");
                         let whole = &bills[0];
                         let sum = |x: &[f64]| x.iter().sum::<f64>();
-                        all.push(json!({"k": k + 1, "seat": (seat + 6 - end.button()) % 6, "in": (mine[first].at.is_folded(us)) as u8 ^ 1, "raw": short(whole.raw[us]), "calm": short(whole.calm[us]),
+                        all.push(json!({"k": k + 1, "seat": (seat + 6 - end.button()) % 6, "in": (mine[first].at.is_folded(us)) as u8 ^ 1, "lines": short(whole.lines), "raw": short(whole.raw[us]), "calm": short(whole.calm[us]),
                             "raw_all": short(sum(&whole.raw)), "calm_all": short(sum(&whole.calm)), "d": mine[first..].iter().map(|x| told(x, seat)).collect::<Vec<_>>()}));
                     }
                     row["c"] = json!(all);

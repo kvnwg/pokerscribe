@@ -49,6 +49,8 @@ pub struct Bill {
     /// Without the guesses.
     pub raw: [f64; SEATS],
     pub calm: [f64; SEATS],
+    /// 1 less the file's chance of our moves over the council's: its mean is the file's chance of courses that the council never takes.
+    pub lines: f64,
 }
 
 fn class(a: Action) -> usize {
@@ -315,7 +317,14 @@ pub fn bills(end: &State, us: usize, ours: &[Decision], free: &[bool], file: &dy
         if start.iter().sum::<f64>() <= 0.0 {
             continue; // the file never comes here
         }
-        let mut bill = Bill { from, raw: [0.0; SEATS], calm: [0.0; SEATS] };
+        let mut bill = Bill { from, raw: [0.0; SEATS], calm: [0.0; SEATS], lines: 0.0 };
+        let (mut c, mut f) = (start.clone(), start.clone());
+        for d in &ours[from..] {
+            let did = d.acts.iter().position(|&a| a == d.did).expect("it is there");
+            c.iter_mut().zip(&d.ours[did]).for_each(|(r, x)| *r *= x);
+            f.iter_mut().zip(&d.file[did]).for_each(|(r, x)| *r *= x);
+        }
+        bill.lines = 1.0 - f.iter().sum::<f64>() / c.iter().sum::<f64>();
         for p in (0..n).filter(|&p| p != us) {
             let mine = ours[from..].iter().enumerate().take_while(|x| x.1.index < folded[p]);
             let (mut c, mut f) = (start.clone(), start.clone());

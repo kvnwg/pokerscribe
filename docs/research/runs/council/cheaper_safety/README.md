@@ -1,6 +1,20 @@
 # Can the council be kept safe at a lower cost? ($0, on the lab file)
 
-**Status, 25 December 2026, 20:12 UTC: begun. No figure yet.** It adopts nothing and changes no gate.
+**Status, 25 December 2026, 21:02 UTC: hands are being played.** It adopts nothing and changes no gate.
+
+**First numbers, from a file that was still being written (3,341 of 4,800 open hands, V2's words, `trap6`; the full count replaces them):**
+
+| | |
+| --- | --- |
+| Hands with a bill | 26% of the open hands |
+| How much one bill jumps (its standard deviation) | **21.8 blinds** without a guess taken out, **20.8** with one at each of our decisions |
+| Its mean | +3.2 and +4.3 blinds a bill, +0.85 ± 0.21 and +1.13 ± 0.19 an open hand |
+| What `trap6` really wins more than from five plain files, same cards | +0.94 ± 0.24 an open hand |
+| Largest bills | +141 and -167 blinds |
+
+- **The bill is right on average, but it is far too loud.** Taking a guess out hardly calms it: what jumps is who wins a pot of 60 to 200 blinds after a move that we changed two streets earlier.
+- **The overshoot is the whole trouble.** On paper, five councils that shut as soon as the bills have used up the credit lose +11 bb/100 with a credit of only 1 (upper bound about +20). All of that is what the last bill goes below zero.
+- Next: the bill at the weak tables, and a rule that opens only while the account also covers the usual overshoot.
 
 **The question.** Is there a way of charging that is just as safe against somebody who plans a whole session around our council, and leaves more hands open at weak tables than the flat price a hand does?
 
