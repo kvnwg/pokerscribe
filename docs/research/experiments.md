@@ -12373,6 +12373,16 @@ very players. bb/100 more than the plain file, sessions of 300 hands, two lab fi
 - **The floor under the regrets costs strength once the largest regrets reach it:** 0.33 ± 0.02 bb/100 with the floor at half of the largest regret, and it doesn't fade with length. Lowering it on the way wins two thirds back. In the full-size run it was still far enough away (1.9 times), in a longer one it wouldn't be, so the kit lowers it.
 - **The attacker finds no more in a file that went on:** fcpa6 wins 0.89 ± 0.74 less than from the file before, and 2.40 ± 0.73 less than from one planned that long (three players, two trainings a way, rule written first). So the harm in `runs/trainer_hands/train_on/` came from its way of going on.
 
+## The next tree at full size: the kit (25 Dec 2026, $0)
+
+**`runs/next_tree/full_size/README.md`.** `big-tree`'s training once more in a tree that knows more bet sizes (`wide`, or `between` as a second file beside `big-tree`; 11.4 billion places for a number instead of 8.25). **Waits for the lab's reading** (`runs/next_tree/`), nothing is launched. As long as `big-tree`'s training about $8.10 at the most, cap $9.50; 818 million rounds about $6, cap $7.50.
+
+- **It needs the machine with 256 GB:** 137 GB of numbers, about 152 GB in all (estimated).
+- **Saved states no longer have to fit on the disk four times.** The trainer looks for room and puts a save off while there is none (`CHECKPOINTS_ON_DISK` in tools/cloud). A second thread writes them, 1.5 times as fast, the same bytes.
+- **Speed:** `wide` makes about 0.78 of today's rounds a second, `between` about 0.75 to 0.85 (4 threads, 10 card groups, 100 seconds from nothing).
+- **A second attacker plays the last file:** off6, with bets that no tree of ours knows. It stops nothing.
+- **What the kits share is one module now** (`tools/full_size/kit.py`, `rehearsal.py`).
+
 ## Weak players at the practice table, at full size: the kit (25 Dec 2026, $0)
 
 **`runs/trainer_hands/weak_seats_full/README.md`.** `big-tree`'s two hours of training once more, with one change: with a chance of 0.1, and for a whole deal, each other seat is one of the council's models of weak players (`"weak_seats"` in the trainer's spec, the new program `engine/crates/trainer`). About $4.60 to $5.30, cap $6.00. **Not launched, $0:** the free check chose no form (13:35 UTC, `runs/trainer_hands/weak_seats/`). fcpa6 won 7.5 ± 1.4 more from the file with a chance of 0.1, where 4 was allowed. The kit is parked, and its setting is off. Seeds 1,318,276 to 1,318,295.

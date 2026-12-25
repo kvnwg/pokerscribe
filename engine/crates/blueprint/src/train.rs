@@ -773,6 +773,7 @@ impl<S: RunSpec> Trainer<S> {
             let (from, nodes) = (self.solver.iterations(), self.solver.nodes_touched());
             let start = Instant::now();
             let mut aside = Duration::ZERO;
+            let mut put_off = false;
             let stop = loop {
                 let at = self.solver.iterations();
                 let next = watch.snapshots.iter().copied().find(|&s| s > at);
@@ -808,11 +809,20 @@ impl<S: RunSpec> Trainer<S> {
                     Some(stop) => break Some(stop),
                     None => {}
                 }
-                if left(start, watch.save_every).is_zero() && self.has_room(saves.path()) {
-                    break None;
+                if left(start, watch.save_every).is_zero() {
+                    if self.has_room(saves.path()) {
+                        break None;
+                    }
+                    if !put_off {
+                        eprintln!("a save is put off: no room on the disk for it. Tried again after each report");
+                        put_off = true;
+                    }
                 }
             };
             let waiting = Instant::now();
+            if !self.has_room(saves.path()) {
+                eprintln!("the save waits for room on the disk");
+            }
             while !self.has_room(saves.path()) {
                 if left(waiting, WAIT_FOR_ROOM).is_zero() {
                     return Err(io::Error::other(format!("no room for {} on its disk for an hour", saves.path().display())));

@@ -247,8 +247,8 @@ def test_the_disk_and_the_memory_hold_it():
 def test_the_time_and_the_price(length):
     """All training ends early enough for the last file, its matches and the uploads, and the speed that the lab expects trains every round."""
     s, x = example(), MC.LENGTH[length]
-    hour = s.SPOT_PRICE_PER_HOUR + s.SPOT_IP_PRICE_PER_HOUR + s.disk_price_per_hour
-    assert 1.9 < hour < 2.0 and x["cap"] <= s.BUDGET_USD
+    hour = 1.79 + s.SPOT_IP_PRICE_PER_HOUR + s.disk_price_per_hour         # the dearest machine that LAUNCH.md, step 4, lets through
+    assert s.SPOT_PRICE_PER_HOUR < 1.79 and x["cap"] <= s.BUDGET_USD
     cap, after = 60 * x["cap"] / hour, 2.5 + 4.5 + 2.5 + 3         # minutes. After the last training: its file, matches, fcpa6 and the other attacker
     assert x["end_by"] + after < cap - s.BUDGET_MARGIN_MINUTES and x["end_by"] + 160e9 / 75e6 / 60 < cap
     # Before the last training is over: the build and the files, four starts of the trainer, two files, two files' matches, three files' attacks.

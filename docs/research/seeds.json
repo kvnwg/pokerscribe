@@ -951,8 +951,8 @@
       "name": "hands-file-3",
       "milestone": "later",
       "seeds": [1318276, 1318295],
-      "use": "The bigger tree's full-size training with one thing changed. First planned with a trembling hand (docs/research/runs/trainer_hands/tremble_full/README.md), never launched: its dry run, the speed tests and trials, never read for strength, used 1,318,285 to 1,318,291, and the speed tests of the weak seats 1,318,291 again. Now with weak players at the practice table (docs/research/runs/trainer_hands/weak_seats_full/README.md): the paid training 1,318,276, its matches 1,318,277 to 1,318,280, the invented weak players 1,318,281, the attacker's deals 1,318,282; the dry run 1,318,283 and 1,318,284; 1,318,292 to 1,318,295 held. Registered before any of them is used.",
-      "registered_in": "docs/research/runs/trainer_hands/weak_seats_full/README.md",
+      "use": "A full-size training beside big-tree with one thing changed. Two kits with this block were parked without a launch, the trembling hand (docs/research/runs/trainer_hands/tremble_full/README.md) and the weak seats (docs/research/runs/trainer_hands/weak_seats_full/README.md): their dry runs, speed tests and trials, never read for strength, used 1,318,283 to 1,318,291. Now the next tree (docs/research/runs/next_tree/full_size/README.md): the paid training 1,318,276, its matches 1,318,277 to 1,318,280, the attackers' deals 1,318,282 and 1,318,295; the dry run 1,318,293 and 1,318,294, the speed test 1,318,292; 1,318,281 held. No paid run had used any of them when this was written.",
+      "registered_in": "docs/research/runs/next_tree/full_size/README.md",
       "date": "2026-12-25"
     },
     {
