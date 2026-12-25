@@ -3,7 +3,7 @@
 
   foreign_weak.py tests|piles     the versions, as --versions takes them
   foreign_weak.py read FOLDER     the reading of what foreign_weak.sh left there
-  foreign_weak.py which           the versions of the second part; `second FOLDER` reads it
+  foreign_weak.py which|size FOLDER   the reading of the second and of the third part
 """
 import json
 import math
@@ -14,7 +14,9 @@ KINDS = ["formula", "amateur", "learned"]
 AT = [*KINDS, "folk"]
 TESTS = ["none", "all", "foreign", "!foreign", "pre", "pre.foreign", "pre.!foreign", "foreign.limped", "foreign.!limped",
          "foreign~stored", "all~stored", "all~blunt", "foreign~blunt"]
-WHICH = ["none", "all", "all~blunt", "all~blunt-opens", "all~blunt-reraises"]
+# Two kinds of raises that B misreads, each alone and both.
+PAIRS = {"which": (("blunt-opens", "first raises"), ("blunt-reraises", "second raises"), "blunt"),
+         "size": (("blunt-small", "small first raises"), ("blunt-large", "large first raises"), "blunt-opens")}
 # The first foreign raise that the seat met in the hand: where, how large, and whether the outside bot's own menu has it.
 WHERE = {"before the flop": "met-pre", "on the flop": "met-flop", "later": "!met-pre.!met-flop"}
 SIZE = {"smaller than our smallest": "met-small", "between two of ours": "!met-small.!met-large", "larger than our largest": "met-large"}
@@ -103,23 +105,25 @@ def read(folder):
                 print(f"| {at} | {r['first_foreign'] or 'later, between, not B'} | {r['times']:,.0f} | " + " | ".join(" / ".join(f"{100 * x:.0f}" for x in r[w]) for w in ("ours", "theirs")) + " |")
 
 
-def second(folder):
-    weak = load(folder, "which", WHICH)
+def pair(folder, part_name):
+    (one, says), (other, says_too), both = PAIRS[part_name]
+    names = ["none", "all", f"all~{both}", f"all~{one}", f"all~{other}"]
+    weak = load(folder, part_name, names)
     strong = {}
-    for how in ("sharp", "blunt", "blunt-opens", "blunt-reraises"):
-        for line in (Path(folder) / f"strong2-{how}.jsonl").read_text().splitlines():
+    for how in ("sharp", both, one, other):
+        for line in (Path(folder) / f"{part_name}-strong-{how}.jsonl").read_text().splitlines():
             r = json.loads(line)
             assert r["illegal"] == 0
             strong["none" if r["version"] == "none" else r["version"] + ("" if how == "sharp" else "~" + how)] = r["bb100"]
     print(f"{len(weak['formula']['none']):,} tables of 300 hands a kind, {len(weak['folk']['none']):,} of the folk, fresh cards. bb/100, ± one error, * is over 2.5 errors\n")
     head = " | Among five of B" + HEAD.replace(" --- |" * 6, " --- |" * 7)
-    # What knowing opens brings: B minus the one that misreads them, and the one that misreads re-raises only minus the one that misreads both.
-    part = lambda t, one, other: [(a - b + c - d) / 2 for a, b, c, d in zip(t["all"], t[one], t[other], t["all~blunt"])]  # noqa: E731
-    opens, again = "all~blunt-opens", "all~blunt-reraises"
-    rows = [(f"{v} minus our file", lambda t, v=v: less(t[v], t["none"])) for v in WHICH[1:]] + [
-        ("**Knowing both**", lambda t: less(t["all"], t["all~blunt"])),
-        ("**Knowing the first raise**", lambda t: part(t, opens, again)), ("- as the last step", lambda t: less(t["all"], t[opens])), ("- alone", lambda t: less(t[again], t["all~blunt"])),
-        ("**Knowing the second raise**", lambda t: part(t, again, opens)), ("- as the last step", lambda t: less(t["all"], t[again])), ("- alone", lambda t: less(t[opens], t["all~blunt"]))]
+    one, other, both = f"all~{one}", f"all~{other}", f"all~{both}"
+    # What knowing one kind brings: B minus the one that misreads it, and the one that misreads only the other kind minus the one that misreads both.
+    part = lambda t, x, y: [(a - b + c - d) / 2 for a, b, c, d in zip(t["all"], t[x], t[y], t[both])]  # noqa: E731
+    rows = [(f"{v} minus our file", lambda t, v=v: less(t[v], t["none"])) for v in names[1:]] + [
+        ("**Knowing both**", lambda t: less(t["all"], t[both])),
+        (f"**Knowing {says}**", lambda t: part(t, one, other)), ("- as the last step", lambda t: less(t["all"], t[one])), ("- alone", lambda t: less(t[other], t[both])),
+        (f"**Knowing {says_too}**", lambda t: part(t, other, one)), ("- as the last step", lambda t: less(t["all"], t[other])), ("- alone", lambda t: less(t[one], t[both]))]
     print("| What" + head)
     for name, gain in rows:
         print(f"| {name} | {say(gain(strong))} | **{say(gain(weak['exam']))}** | " + " | ".join(say(gain(weak[at])) for at in AT) + " |")
@@ -128,9 +132,7 @@ def second(folder):
 if __name__ == "__main__":
     if sys.argv[1] == "read":
         read(sys.argv[2])
-    elif sys.argv[1] == "second":
-        second(sys.argv[2])
-    elif sys.argv[1] == "which":
-        print(";".join(WHICH))
+    elif sys.argv[1] in PAIRS:
+        pair(sys.argv[2], sys.argv[1])
     else:
         print(";".join(TESTS if sys.argv[1] == "tests" else ["none", "foreign", *PILES.values()]))

@@ -42,8 +42,17 @@ The first reading says that knowing costs B 1.24 ± 0.10 at weak tables. The nex
 - Five versions (ours, B and the three) on **fresh cards**: 40,000 tables a kind, 4,000 of the folk, and 1,000,000 deals among five of B. So it repeats test 3 as well. The people are the same as before.
 - It explains a figure and chooses nothing. The size of our own next raises isn't in it: only the reading of other people's.
 
+## The third and last part: small opens or large ones? (written at 15:30 UTC, after the second reading and before any of it was played)
+
+The second reading says that all of the cost is in knowing first raises. The next tree's candidate is a small one, the open to 2 big blinds. But weak players mostly open larger than 2.5.
+
+- `B~blunt-small` misreads only opens smaller than ours (to 2 it hears 2.5), `B~blunt-large` only larger ones (to 3.5 or 6 it hears 2.5). Both together are `B~blunt-opens`.
+- Read as in the second part: as the last step, alone, and the average of the two. Fresh cards again, the same numbers of hands.
+- **For the tree:** if knowing small opens doesn't clearly cost at weak tables, an open to 2 can go in for that part. If it does, the page says so.
+- After this no further cut is made. Every new cut of the same thing would find something by luck sooner or later.
+
 ## Seeds
 
-Cards 1,318,179 (the exam's kinds), 1,318,180 (the folk) and 1,318,181 (among five of B); the second part 1,318,182 to 1,318,184 in the same order. Players: tuning seed 1,316,700 and the folk's open 1,317,851, as in `WHERE.md`. Practice 1,318,224.
+Cards 1,318,179 (the exam's kinds), 1,318,180 (the folk) and 1,318,181 (among five of B); the second part 1,318,182 to 1,318,184 and the third 1,318,185 to 1,318,187 in the same order. Players: tuning seed 1,316,700 and the folk's open 1,317,851, as in `WHERE.md`. Practice 1,318,224.
 
-**A mistake:** the run script counts on from its first seed, and nothing stopped it at the end of our range. Two practice runs dealt cards from 1,318,226 to 1,318,229, which belong to small-own-file: 4,000 deals among five of B (1,318,226, 1,318,229), 400 tables a weak kind (1,318,227) and 100 of the folk (1,318,228), with the lab file and B only. Nothing was chosen by them and none of it is counted. The script now refuses a seed whose six don't fit into our range. No sealed people, no judging seed.
+**A mistake:** the run script counts on from its first seed, and nothing stopped it at the end of our range. Two practice runs dealt cards from 1,318,226 to 1,318,229, which belong to small-own-file: 4,000 deals among five of B (1,318,226, 1,318,229), 400 tables a weak kind (1,318,227) and 100 of the folk (1,318,228), with the lab file and B only. Nothing was chosen by them and none of it is counted. The script now refuses a seed whose nine don't fit into our range. No sealed people, no judging seed.

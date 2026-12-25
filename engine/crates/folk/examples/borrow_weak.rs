@@ -10,7 +10,7 @@
 //! cards. Versions as `borrow_lead` takes them (`engine/crates/search/examples`). For
 //! `docs/research/runs/outside_bot/FOREIGN_AT_WEAK_TABLES.md` a version may end in `~stored` (the other file answers only where it has
 //! something stored, ours elsewhere) or `~blunt` (it reads raises before the flop as we would, `Walk::blunt`;
-//! `~blunt-opens` and `~blunt-reraises`: only the first raise, only the second).
+//! `~blunt-opens`, `-small`, `-large` and `-reraises`: only first raises, only the small or the large ones, only second raises).
 //!
 //! `--moves yes`: how often the two files fold, call and raise where the seat faces its first foreign raise, as more lines, by the
 //! words of that raise. Only with one version, `foreign`.
@@ -121,7 +121,7 @@ fn main() -> Result<(), String> {
             "" => other.clone(),
             "stored" => Arc::new(Stored(Arc::new(reader("")?), ours.clone())),
             _ if how.starts_with("blunt") => Arc::new(reader(&format!("&gaps={how}"))?),
-            _ => return Err(format!("{version}: ~stored, ~blunt, ~blunt-opens or ~blunt-reraises")),
+            _ => return Err(format!("{version}: ~stored, ~blunt, ~blunt-opens, ~blunt-small, ~blunt-large or ~blunt-reraises")),
         };
         let (kind, sizes) = search::borrow::version(text)?;
         let borrow = Arc::new(Borrow::new(ours.clone(), other, menus.clone(), kind, sizes));
