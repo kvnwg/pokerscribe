@@ -1,0 +1,146 @@
+# Reading weak players better: the plan
+
+Written on 25 December 2026, 02:00 UTC, before the first counted figure. $0: one free container.
+
+## What is asked
+
+The council's models tell it what weaker players would do (`engine/crates/council/README.md`). Somebody who has 200 other people of the right maker wins 207 bb/100 more than our file. Our four kinds of model, averaged and without
+caution, win 102 (`../room/README.md`). Can we read the players better, and get a part of the 105 between them? **And not by knowing the exam's makers: a gain counts only if it is still there without the related kind of model.**
+
+## First a cheap measure: bits
+
+A model says how likely each move of a player was. The number of bits is minus the logarithm (base 2) of that chance. Fewer bits: better foretold. **Bits lost** are the bits above those of the truth, the player's own strategy.
+
+**How it is taken** (`engine/crates/council/examples/bits.rs`, read by `bits.py` here). The plain file plays sessions of 360 hands with five players of one maker. A council's notes are taken after 0, 10, 30, 100 and 300 hands. Each time they foretell
+the **same 60 hands**, the last ones. None of these players change, so that is fair, and all figures are about the same decisions. Every decision of the five counts, also after we have folded, because we see those too.
+
+Only the kind of move is foretold (fold, check, call, raise), not the size of a bet.
+
+**Who foretells:**
+
+| Name | What it is |
+| --- | --- |
+| the truth | the player itself |
+| the right maker | 200 others of the same maker, the 12 that fit the notes best, each weighed by its fit |
+| G, T, D, R | each of our four kinds alone: its 12 best, weighed by their fit |
+| the average | step 3 of the room: each kind reads the hand by itself, then the plain average of the four |
+| the pot | all 48 in one list, weighed by their fit whatever their kind |
+| our file | as if the player were one of us |
+
+**Which measure is the right one?** We know the chips of four of these (without any caution, together): truth 259, maker 207, average 102, pot 71. So a good measure puts them in this order. Six measures are tried, in this order of preference:
+
+| | Bits of | Over |
+| --- | --- | --- |
+| A | the move, by what everybody sees | all decisions |
+| B | the move, if one knows the player's cards: what does this player do **with this hand**? | all decisions |
+| C | the move and the cards together (A, and how likely the hand really held was) | all decisions |
+| D | as B | only against a bet |
+| E | as B | only after the flop |
+| F | as B, each decision counted by the size of the pot | all decisions |
+
+**A floor.** Some players and some models never do certain things with certain hands. One such move would count for more than all the others together. So with the cards known (B to F) no single move says more than a chance of 0.02 against anybody, which is
+the council's own floor, and nobody is called wrong about the cards by more than a factor of 50. (Added at 02:03 UTC, after a trial with the toy file, two sessions a kind, and before any counted figure.)
+
+**The rule:** the first one in this list that puts all four known ones in the order of their chips, at the three kinds together, and none of them wrongly by more than two errors at a single kind. If none does, the closest one is used, and the README says so.
+If time allows, the four kinds alone (G, T, D, R) are played for chips too: then there are eight known ones and not four.
+
+**A control** (added at 02:30 UTC, before any counted figure). The average and the pot differ in two things. The pot weighs the kinds by their fit. And it plays on by one plan for all of them, where the average lets each kind pick the plan that is best against
+itself. Bits see only the first. So one more arm is played for chips, on the players and cards of the bits' known ones: **the pot's way of playing with the average's belief** (every kind counts the same, `pool=on&deals=4&within=1&between=0`). If it wins about as much as the pot,
+then the pot doesn't lose by its belief, and the order of average and pot is no test for a measure of belief. Then this arm takes the average's place in the comparison with the pot.
+
+**How the measure is picked with eight known ones** (written at 03:00 UTC, when the chips of the formula kind were there and the other two kinds' weren't). At the formula kind the control wins as much as the pot, +116 ± 10 and +124 ± 12, and the average +160 ± 12.
+So the average's lead there is its way of playing. Eight beliefs are played in one and the same way, by one plan: the truth, the right maker, the pot, the control (which believes what the average believes), and G, T, D and R alone. At each kind of player, every two of
+them whose chips differ by more than 2 errors (paired) are a question: does the measure put them in the same order? **The measure with the most right answers over the three kinds is used; between equals the first in the list.** If the control turns out to win
+as much more than the pot as the average does, the first rule stands.
+
+"The pot" in the bits is the one that was played: a kind's weight counts only the 12 models asked of it, so early in a session the two big kinds count for little. "A fairer pot" counts all models of a kind.
+
+## The candidates
+
+**Everything a candidate needs to be told is learned on our own practice players, never on the exam's** (`engine/crates/council/src/practice.rs`): fresh ones from our four makers, none of them in the council's library. G and R are drawn anew. T and D are
+other people, from the audit's "odd" files, which the library never saw. **At a table of one maker, its own kind of model is taken away** (T and D are related and go together). So the numbers are learned where the right maker is missing, as at a real table.
+
+1. **Softer weights.** Within a kind, a model counts by its fit to the power a. Between the kinds, a kind counts by its fit to the power b. The average is a = 1, b = 0. The pot is a = 1, b = 1. Both are tried from 0 to 1, and also falling with the hands seen.
+2. **Fitted models.** Every model asked gets small corrections during the session, by kind of spot, so that it folds, calls and raises as often as this player did. They are pulled back to nothing when there are few hands. How strongly is learned on the practice players.
+3. **More kinds of our own**, if 1 and 2 leave much.
+4. **A learned reader.** Only an estimate, then the manager decides.
+
+**Two ways to play with a belief** (added at 03:00 UTC, for the same reason). `pool=on`: one list, one plan. `agree=off`: each kind has its own plan, as in the average, and the kinds' figures are averaged, each weighed by its fit to the power b. The candidates
+play the second way, beside the average. If there is time, the best one plays the first way too.
+
+**How the numbers are chosen** (added at 03:02 UTC, before any practice figure). At the formula kind D alone loses 142 bb/100 and R alone wins 55, though D's bits are the better ones. So bits are a rough guide, and chips on our own players are cheap: `room` seats
+them too. The bits of the practice players pick at most six settings of each candidate. Those play for chips at the practice players, without the related kind and without caution, 40 sessions a maker. The setting with the most chips there is the candidate; if several are
+within one error of it, the one with the fewest bits. The two best candidates are looked at once more on the players for checking.
+
+**The settings that play for chips on our own players** (written at 03:20 UTC, before any chips there; the practice bits are in the README). A power of 15 is a number of hands: the power is 15 / (15 + hands seen).
+
+| Softer weights | Within a kind | Between the kinds |
+| --- | --- | --- |
+| the average | 1 | 0 |
+| 1 | 15 | 0 |
+| 2 | 15 | 5 |
+| 3, fewest bits | 15 | 15 |
+| 4 | 0.1 | 0.1 |
+| 5 | 15 | 40 |
+
+| Fitted models | Pull before the flop : after it : floor | Within, between |
+| --- | --- | --- |
+| 1, fewest bits | 1 : 1 : 0.1 | 15, 15 |
+| 2 | 1 : 1 : 0.1 | 15, 0 |
+| 3 | 1.5 : 1.5 : 0.1 | 15, 15 |
+| 4 | 1 : 1 : 0.05 | 15, 15 |
+| 5 | 1.2 : 0.6 : 0.1 | 15, 15 |
+| 6, no corrections, only the floor | 0.01 : 0.01 : 0.1 | 15, 15 |
+
+Only 64 models of each kind are fitted, the ones most unlike each other. On the same practice sessions that costs 0.003 to 0.004 bits of the 0.14 to 0.15 saved.
+
+**Changed at 03:40 UTC, after the softer weights had played at the first maker (G) and before any chips of a fitted model.** Priced, bb/100 over the plain file: the average +135, setting 1 +118, 2 +83, **3 -85, 4 -58, 5 -151**. So every weight between the kinds
+costs chips there, the more the heavier. Nearly all of it is raises of three pots and more, before the flop and after it. Two things follow, both on the practice players only:
+
+- Settings 3, 4 and 5 don't play at T, D and R. They would have to win about 70 more than the average at each of the three to come out ahead.
+- The fitted models play with the plain average between the kinds, which is also the way they were nearly as good in bits. **The settings are now:** pull 1 : 1 with a floor of 0.1; 1 : 1 with 0.05; no corrections and only the floor of 0.1; and 1 : 1 with 0.1 with the
+weights of setting 2 (15, 5). The first three have weights 1 and 0.
+
+**One more question to our own players** (written at 04:14 UTC; the fitted models had played at G, T and D, not at R). D, the doubles, loses the most chips alone, by raises that are far too big. So the average and the fitted models play once more **without D**, at the two makers where it still sits in
+the council: G (then T and R are left) and R (then G and T). Without D is taken only if it wins more than with it by 2.5 errors, the two together. Otherwise all four kinds stay.
+
+**Fixed at 04:28 UTC, by the rule above, before any figure at the exam's tuning players:**
+
+- **Candidate 1, softer weights: 15 within a kind and 5 between them** (`within=15&between=5`). +66 over the plain file at our own players, where the average has +64.
+- **Candidate 2, fitted models: pull 1 : 1, floor 0.1, the plain average between the kinds** (`pull=1:1:0.1`). +97 ± 9, that is 33 ± 8.5 more than the average. The floor of 0.05 has +96 and more bits.
+
+Both are read once in bits. For chips the fitted models go first; the softer weights play there only if there is time, because they won nothing at our own players.
+
+**All four kinds stay** (04:35 UTC). Without D the average wins 34 ± 15 more at G and R together, which is 2.3 errors and not 2.5. The fitted models win 22 ± 14 less without D.
+
+**What counts as better in bits:** fewer bits than the average, by the measure chosen above, after 30, 100 and 300 hands taken together, **without the related kind of model**, by 2.5 errors, at the exam's three tuning kinds together, and not clearly worse (2 errors) at any one.
+The session is the unit of every error. The candidates' numbers are fixed on the practice players first. The exam's tuning players are then read once for each candidate.
+
+## Then the table
+
+The best one or two play in `room` beside step 3, on the same sessions, players and cards: first without caution, then with today's (one error off, the hedge, the gate, the account).
+
+**A candidate counts if, without the related kind of model, it wins more than step 3 without that kind, by 2.5 errors, the three kinds together, priced.** With caution it is compared with the average with the same caution. Beside it stand the figures with all four
+kinds. Whatever is proposed must win again on fresh players and cards.
+
+**The order of the runs** (04:36 UTC, before any of them): without the related kind and without caution; the same with today's caution (`agree=off`), without and with the account (`pays=0.06&credit=7.5`); both again with all four kinds of model; and then the fresh players and
+cards, without the related kind, without caution and with the account. The test that decides is the first one, and then its repeat on the fresh ones.
+
+The `gut` kind was used for choosing by the other session. It is read once at the end, when the candidate is fixed, and only as a hint. The fresh kind of another session (`engine/crates/folk`) is never looked at.
+
+## Seeds
+
+| What | Players | Cards |
+| --- | --- | --- |
+| Trials, never counted | 1,316,605 and 1,317,881 | 1,317,881 |
+| Bits of the known ones: the room's own players | 1,316,608 | 1,317,882 |
+| Bits of the candidates | 1,316,693 | 1,317,883 |
+| Practice players, for learning | 1,317,891 | 1,317,892 |
+| Practice players, for checking what was learned | 1,317,893 | 1,317,894 |
+| Chips at the practice players, for learning | 1,317,891 | 1,317,904 (G), 905 (T), 906 (D), 907 (R) |
+| Chips at the practice players, for checking | 1,317,893 | 1,317,908 (G), 909 (T), 910 (D), 911 (R) |
+| Chips, beside step 3 | 1,316,608 | the room's 1,317,731, 1,317,732, 1,317,733 |
+| Chips, fresh players and cards | 1,316,694 | 1,317,901 (formula), 1,317,902 (amateur), 1,317,903 (learned) |
+
+40 sessions a kind. The others are held for follow-ups. The 200 others of the right maker are the room's (1,317,723). The lab file is made as in the room's plan: 60 card groups, 128 hands a deal, 30 million rounds, training 1,317,721. Four threads don't
+train the same file twice, so it isn't theirs to the last digit.
