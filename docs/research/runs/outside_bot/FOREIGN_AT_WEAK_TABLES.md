@@ -17,7 +17,7 @@ B always loses 2.64 ± 0.18 there. So nearly all of B's shortfall at weak tables
 
 All with the lab file of `WHERE.md` (60 card groups) and B's file, one seat among five weak players, everybody on the same cards. 40,000 tables of 300 hands for each of the exam's three kinds, 4,000 of the folk's open people.
 
-1. **Where the loss sits.** Every hand belongs to the first foreign raise that our seat meets in it, and B plays on from there. So the hands fall into separate piles, and **the piles add up to `foreign` exactly**. The piles: the street of that raise (before the flop, flop, later),
+1. **Where the loss sits.** Every hand belongs to the first foreign raise that our seat meets in it, and B plays on from there. So the hands fall into separate piles, and **the piles add up to `foreign` exactly** (not among the folk: they remember their last hands, so one changed hand changes later ones; seen in practice, before the counted run). The piles: the street of that raise (before the flop, flop, later),
    its size (smaller than our smallest, between two of ours, larger than our largest, all in not counted) and whether B's own menu has it.
 2. **Holes:** `foreign~stored`: B answers only where its file has something stored, and ours elsewhere. What `foreign~stored` wins more than `foreign` is what the holes cost.
 3. **Knowing against misreading, with everything else the same:** B against **`B~blunt`: the same file, but it reads the first and second raise before the flop as we would.** It knows only one size there: of its own sizes the one nearest to ours (an open to 2.5 big blinds,
