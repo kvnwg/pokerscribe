@@ -6,7 +6,7 @@
 //! on the scale of the logarithm of the odds by one number. **The better hands change their mind first:** a player who folds less than its model
 //! calls with the best of the hands that the model would fold, and one who folds more lets go of the worst.
 
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 
 use nlhe::State;
 
@@ -284,6 +284,51 @@ impl Curves {
             told += top + sum.ln() - (0..STEPS).map(|k| before(k).exp()).sum::<f64>().ln();
         }
         (fit, told)
+    }
+}
+
+/// No chance is nearer to 0 or 1 than this while corrections are learned.
+pub const FLOOR: f64 = 0.02;
+
+/// The fitted models of one player during a session.
+#[derive(Clone, Debug)]
+pub struct Tailor {
+    /// By model of the library, one kind after the other.
+    curves: Vec<Curves>,
+    /// By kind: the models asked, from the best, with their number and how well each foretold the player, as a logarithm.
+    pub(crate) best: Vec<Vec<(usize, Model, f64)>>,
+    /// By kind: how well all its models did, each as likely as the others before anything was seen, as a logarithm.
+    pub(crate) kinds: Vec<f64>,
+}
+
+impl PartialEq for Tailor {
+    /// All the rest is worked out from the curves.
+    fn eq(&self, other: &Tailor) -> bool {
+        self.curves == other.curves
+    }
+}
+
+impl Tailor {
+    pub fn new(library: &[Vec<Model>]) -> Tailor {
+        Tailor { curves: vec![Curves::default(); library.iter().map(Vec::len).sum()], best: vec![], kinds: vec![] }
+    }
+
+    /// The hand is over at `s`: learns from what `seat` did in it, and fits the models anew. `asked` of each kind are kept.
+    pub fn add(&mut self, library: &[Vec<Model>], pull: &Pull, asked: usize, s: &State, us: usize, seat: usize) {
+        let models: Vec<&Model> = library.iter().flatten().collect();
+        learn(&models, s, us, seat, FLOOR, &mut self.curves);
+        self.best.clear();
+        self.kinds.clear();
+        let mut from = 0;
+        for kind in library {
+            let mut fits: Vec<(usize, Fit, f64)> = self.curves[from..from + kind.len()].iter().enumerate().map(|(i, x)| { let (fit, told) = x.fit(pull); (i, fit, told) }).collect();
+            from += kind.len();
+            fits.sort_by(|a, b| b.2.total_cmp(&a.2));
+            let best = fits[0].2;
+            self.kinds.push(best + (fits.iter().map(|x| (x.2 - best).exp()).sum::<f64>() / kind.len() as f64).ln());
+            fits.truncate(asked);
+            self.best.push(fits.into_iter().map(|(i, fit, told)| (i, Model::Fitted(Arc::new(kind[i].clone()), fit), told)).collect());
+        }
     }
 }
 

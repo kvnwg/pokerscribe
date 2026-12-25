@@ -28,7 +28,7 @@ use council::cards::{mask, Starts, HANDS};
 use council::dice::Dice;
 use council::learned::Types;
 use council::doubles::Doubles;
-use council::fitted::{learn, places, weigh, ByHand, Curves, Fit, Pull, Range};
+use council::fitted::{learn, places, FLOOR, weigh, ByHand, Curves, Fit, Pull, Range};
 use council::models::{library, Boards, Kind, Model, OpenBook};
 use council::notes::Notes;
 use council::practice::{Others, Practice};
@@ -255,8 +255,6 @@ fn foretold(models: &[&Model], truth: &[Model], (s, ids): &Played, hand: usize, 
     }
 }
 
-/// No chance is nearer to 0 or 1 than this while corrections are learned.
-const FLOOR: f64 = 0.02;
 /// Fitted models written down of each kind, the best ones.
 const KEPT: usize = 24;
 

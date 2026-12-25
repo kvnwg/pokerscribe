@@ -9,8 +9,8 @@
 //! Like `lab.rs`: the same cards and dice for every arm, the plain file always plays too, and every other move than the
 //! file's is priced against the very players at the table. An arm is one of two things:
 //!
-//! - **A council**, by the options of its name, and with `agree=off`, `margin=X`, `deals=N`, `pool=on` weighed in another way
-//!   (`council::agent::Trial`).
+//! - **A council**, by the options of its name, and with `agree=off`, `margin=X`, `deals=N`, `pool=on`, `within=X`, `between=X`, `pull=X:X:X`
+//!   weighed in another way (`council::agent::Trial`).
 //! - **Somebody who sees more than anybody at a table can** (`see=`). `see=truth` knows the strategies of the very five who sit
 //!   there, never their cards. `see=maker` has 200 others from the same maker and finds out who fits, as the council does.
 //!   Hands are read, moves are played out and one is chosen as in the council, by `margin=`, `deals=` and `hedge=`. **These are
@@ -403,7 +403,8 @@ fn main() {
     let name = get("file", "");
     let file = open(&name);
     let (seed, weak, table) = (number("seed", "0"), number("tables", "0"), get("table", ""));
-    assert!((1_317_721..=1_317_780).contains(&seed), "--seed: one of the council's room");
+    let ours = (1_317_721..=1_317_780).contains(&seed) || (1_317_881..=1_317_940).contains(&seed);
+    assert!(ours, "--seed: one of the council's room, or of the better reading's");
     assert!((1_316_601..=1_316_700).contains(&weak), "--tables: a tuning seed");
     let kind = |name: &str| exam::Kind::named(name).unwrap_or_else(|| panic!("--table: no kind {name}"));
     let gut = table == "gut";

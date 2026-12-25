@@ -44,6 +44,12 @@ the council's own floor, and nobody is called wrong about the cards by more than
 **The rule:** the first one in this list that puts all four known ones in the order of their chips, at the three kinds together, and none of them wrongly by more than two errors at a single kind. If none does, the closest one is used, and the README says so.
 If time allows, the four kinds alone (G, T, D, R) are played for chips too: then there are eight known ones and not four.
 
+**A control** (added at 02:30 UTC, before any counted figure). The average and the pot differ in two things. The pot weighs the kinds by their fit. And it plays on by one plan for all of them, where the average lets each kind pick the plan that is best against
+itself. Bits see only the first. So one more arm is played for chips, on the players and cards of the bits' known ones: **the pot's way of playing with the average's belief** (every kind counts the same, `pool=on&deals=4&within=1&between=0`). If it wins about as much as the pot,
+then the pot doesn't lose by its belief, and the order of average and pot is no test for a measure of belief. Then this arm takes the average's place in the comparison with the pot.
+
+"The pot" in the bits is the one that was played: a kind's weight counts only the 12 models asked of it, so early in a session the two big kinds count for little. "A fairer pot" counts all models of a kind.
+
 ## The candidates
 
 **Everything a candidate needs to be told is learned on our own practice players, never on the exam's** (`engine/crates/council/src/practice.rs`): fresh ones from our four makers, none of them in the council's library. G and R are drawn anew. T and D are

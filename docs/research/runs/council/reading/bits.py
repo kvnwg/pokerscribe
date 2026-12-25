@@ -92,11 +92,12 @@ def asked(session, about, group, at, count=ASKED):
     return chosen, np.take_along_axis(notes, chosen, axis=1)
 
 
-def says(session, about, groups, at, power=1.0, between=0.0, within=1.0, count=ASKED):
+def says(session, about, groups, at, power=1.0, between=0.0, count=ASKED, played=False):
     """What a mixture says about each decision, as logarithms: the move, the move with the cards known, the cards.
 
     Within a group a model counts by its fit to `power`; between groups a group counts by its fit to `between`, in the notes and, at the same
-    power, in the hand being played. Two groups are two readers with a say each if `between` is 0."""
+    power, in the hand being played. Two groups are two readers with a say each if `between` is 0. `played`: a group's fit counts only the models
+    that are asked, as in the pot that the room played (`Council::pooled`): the big kinds then count for little while there are few notes."""
     who = session.who
     parts, fits = [], []
     for g in groups:
@@ -107,7 +108,7 @@ def says(session, about, groups, at, power=1.0, between=0.0, within=1.0, count=A
             told = np.take_along_axis(session.told[:, session.groups[g]], chosen[who][:, :, None], axis=1)
             # How well the whole group fits, every model of it as likely as the others before anything was seen.
             n = session.notes[at][:, session.groups[g]]
-            fit = lse(n, 1) - np.log(n.shape[1])
+            fit = lse(notes if played else n, 1) - np.log(n.shape[1])
         w = power * (notes - notes.max(axis=1, keepdims=True))[who]
         b, a, cb, ca = (lse(w + told[:, :, k], 1) for k in range(4))
         parts.append((b, a, cb, ca, lse(w, 1)))
@@ -155,7 +156,8 @@ ARMS = {
     "the right maker": dict(groups=["maker"]),
     "G alone": dict(groups=["G"]), "T alone": dict(groups=["T"]), "D alone": dict(groups=["D"]), "R alone": dict(groups=["R"]),
     "the average": dict(groups=list(KINDS)),
-    "the pot": dict(groups=list(KINDS), between=1.0),
+    "the pot": dict(groups=list(KINDS), between=1.0, played=True),
+    "a fairer pot": dict(groups=list(KINDS), between=1.0),
     "our file": dict(groups=["file"]),
 }
 

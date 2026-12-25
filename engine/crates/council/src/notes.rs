@@ -5,6 +5,7 @@
 use nlhe::State;
 
 use crate::cards::{mask, Starts};
+use crate::fitted::{Pull, Tailor};
 use crate::models::{likely_before, range, Model};
 use crate::reading::Reading;
 
@@ -27,6 +28,8 @@ pub struct Notes {
     pub(crate) sure: f64,
     /// What it has paid and we haven't used yet, in big blinds ([`crate::account`]); 0 without `pays=`.
     pub(crate) paid: f64,
+    /// Models fitted to the player, if a trial asks for them ([`crate::fitted`]). Never written down by [`Notes::line`].
+    pub(crate) tailor: Option<Box<Tailor>>,
 }
 
 impl Notes {
@@ -36,6 +39,7 @@ impl Notes {
             file: 0.0,
             sure: 0.0,
             paid: 0.0,
+            tailor: None,
         }
     }
 
@@ -129,6 +133,16 @@ impl Notes {
         let before = self.before();
         self.add(library, reading, s, us, seat);
         self.sure += (self.before() - before).min(loudest);
+    }
+
+    /// The hand is over at `s`: fits models to `seat` anew ([`crate::fitted`]), `asked` of each kind.
+    pub fn fit(&mut self, library: &[Vec<Model>], pull: &Pull, asked: usize, s: &State, us: usize, seat: usize) {
+        self.tailor.get_or_insert_with(|| Box::new(Tailor::new(library))).add(library, pull, asked, s, us, seat);
+    }
+
+    /// How well all models of a kind foretold the player, each as likely as the others before anything was seen, as a logarithm.
+    pub(crate) fn told(&self, kind: usize) -> f64 {
+        self.log_odds(kind) + self.file
     }
 
     /// The hand is over at `s`: adds what `seat` did in it. Its cards count only if they were

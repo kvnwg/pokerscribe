@@ -1,0 +1,123 @@
+//! What `docs/research/runs/council/reading` measures: models fitted to a player during a session, and softer weights. Both are trials, off in
+//! every council that has a name.
+
+use std::sync::Arc;
+
+use arena::{play_sessions, SessionConfig, SessionRow};
+use council::agent::{agent, Council, Named, Trial};
+use council::cards::{mask, Starts};
+use council::fitted::{Fit, Pull, QUESTIONS};
+use council::models::{library, Boards, Kind, Model};
+use council::spot::Seen;
+use council::File;
+use nlhe::{Action, Config, Deal, State};
+
+#[path = "common/toy.rs"]
+mod toy;
+
+impl File for toy::Toy {}
+
+/// Before the flop, with and without a raise; after it, with and without a bet.
+fn spots() -> Vec<State> {
+    let hole = [[0, 13], [1, 14], [2, 15], [3, 16], [4, 17], [5, 18]];
+    let deal = Deal::new(&hole, [30, 37, 44, 51, 25]).expect("different cards");
+    let mut s = State::new(&Config::new(&[20_000; 6], 50, 100, 0, 0).expect("a table"), deal).expect("a hand");
+    let mut all = vec![s.clone()];
+    let moves = [Action::RaiseTo(300), Action::Call, Action::Fold, Action::Fold, Action::Fold, Action::Fold, Action::RaiseTo(400), Action::Call, Action::Check];
+    for m in moves {
+        s.apply(m).expect("a legal move");
+        all.push(s.clone());
+    }
+    all
+}
+
+/// By hand: the chance of each of the four moves at `s`.
+fn chances(model: &Model, s: &State) -> Vec<[f64; 4]> {
+    let mut boards = Boards::default();
+    boards.see(s.board());
+    let legal = s.legal_actions();
+    let live: Vec<usize> = (0..1326).filter(|&i| mask(&Starts::get().hands[i]) & mask(s.board()) == 0).collect();
+    let mut all = vec![[0.0; 4]; live.len()];
+    for (k, action) in [Action::Fold, Action::Check, Action::Call, Action::RaiseTo(s.max_bet() + 100)].into_iter().enumerate() {
+        if (k < 1 && legal.check) || (k == 1 && !legal.check) || (k == 2 && legal.call.is_none()) {
+            continue;
+        }
+        let mut weights = vec![0.0; 1326];
+        live.iter().for_each(|&i| weights[i] = 1.0);
+        model.weigh(&boards, &Seen::new(s, action), &mut weights);
+        live.iter().zip(&mut all).for_each(|(&i, x)| x[k] = weights[i]);
+    }
+    all
+}
+
+/// With nothing learned a fitted model is the model. With corrections its chances still sum to 1, and it does more of what it was told.
+#[test]
+fn a_fitted_model_is_the_model_until_it_has_learned() {
+    let spots = spots();
+    assert_eq!(spots.iter().map(|s| s.street().index()).collect::<Vec<_>>(), [0, 0, 0, 0, 0, 0, 1, 1, 2, 2]);
+    for (kind, models) in library(&Kind::ALL, 1).iter().enumerate() {
+        for model in [&models[0], &models[7]] {
+            let with = |by: f64, floor: f64| Model::Fitted(Arc::new(model.clone()), Fit { by: [by; QUESTIONS], floor });
+            let (mut more, mut less) = (0.0, 0.0);
+            for s in &spots {
+                let plain = chances(model, s);
+                for (a, b) in plain.iter().zip(chances(&with(0.0, 0.0), s)) {
+                    // An invented player never does a thing with less than a chance of 0.004.
+                    assert!(a.iter().zip(&b).all(|(a, b)| (a - b).abs() < 5e-3), "kind {kind}: {a:?} {b:?}");
+                }
+                let raises = |x: &[[f64; 4]]| x.iter().map(|x| x[3]).sum::<f64>();
+                for x in chances(&with(1.5, 0.02), s) {
+                    assert!((x.iter().sum::<f64>() - 1.0).abs() < 1e-9 && x.iter().all(|&x| x >= 0.0), "kind {kind}: {x:?}");
+                }
+                more += raises(&chances(&with(1.5, 0.0), s)) - raises(&plain);
+                less += raises(&plain) - raises(&chances(&with(-1.5, 0.0), s));
+            }
+            assert!(more > 0.0 && less > 0.0, "kind {kind}: {more} {less}");
+        }
+    }
+}
+
+const CORE: &str = "salt=1&home=seat&kinds=TD&gate=off&margin=0&hedge=0";
+
+fn play(words: &[&str], sessions: u64, threads: usize) -> Vec<SessionRow> {
+    let arms: Vec<_> = words
+        .iter()
+        .map(|x| {
+            let (trial, rest) = Trial::split(x).expect("a trial");
+            let options = Named::parse(&format!("file?{rest}")).expect("options").options;
+            agent("council", Arc::new(Council::new(Arc::new(toy::Toy), options).on_trial(trial)))
+        })
+        .collect();
+    let config = SessionConfig { hands: 12, threads, ..SessionConfig::new(1_317_881, sessions) };
+    let bots = ["sim:station", "sim:nit", "sim:tag#2", "sim:lag", "sim:maniac"];
+    let table = |_| bots.iter().map(|name| arena::simbots::agent(name).expect("a bot")).collect();
+    play_sessions(&config, &arms, &table, &|_| {}).expect("a table")
+}
+
+/// Every candidate plays legal moves, the same ones on any number of threads, and not those of the council it stands beside.
+#[test]
+fn the_candidates_play_and_repeat() {
+    let words = ["agree=off", "agree=off&within=0.1", "agree=off&pull=1:1:0.05", "pool=on", "pool=on&within=0.1&between=0.1", "pool=on&within=0.3&between=0.1&pull=1:1:0.05"];
+    let words = words.map(|x| format!("{CORE}&{x}"));
+    let words = words.each_ref().map(|x| x.as_str());
+    let rows = play(&words, 6, 4);
+    assert!(rows.iter().all(|r| r.illegal == [0; 6]), "{rows:?}");
+    assert_eq!(rows, play(&words, 6, 1));
+    for (candidate, beside) in [(1, 0), (2, 0), (4, 3), (5, 3)] {
+        assert!(rows.iter().any(|r| r.bb_per_100[candidate] != r.bb_per_100[beside]), "{}", words[candidate]);
+    }
+}
+
+/// None of it can be asked for by a name, so none of it can sit an exam, and without its words nothing changes.
+#[test]
+fn no_name_asks_for_a_better_reading() {
+    for word in ["within=0.1", "between=0.1", "pull=1:1:0.05"] {
+        assert!(Named::parse(&format!("file?salt=1&home=seat&{word}")).is_err(), "{word}");
+    }
+    let (trial, rest) = Trial::split("salt=1&within=0.1&between=0.2&pull=0.5:1:0.05").expect("a trial");
+    let pull = Some(Pull { before: 0.5, after: 1.0, floor: 0.05 });
+    assert_eq!((trial, rest.as_str()), (Trial { within: 0.1, between: 0.2, pull, ..Trial::default() }, "salt=1"));
+    assert!(["within=2", "between=-1", "pull=1", "pull=1:1:0.5", "pull=1:1:a", "pull=1:1:0:1"].iter().all(|x| Trial::split(x).is_err()));
+    let usual = Trial::default();
+    assert_eq!((usual.within, usual.between, usual.pull), (1.0, 1.0, None));
+}

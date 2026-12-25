@@ -16,7 +16,8 @@ use outside::plcp::reader::Reader;
 use crate::account::paid;
 use crate::cards::{Starts, STARTS};
 use crate::dice::{mix, Dice};
-use crate::fixed::{judge_by, spot, turned, Asked, Candidate, Clock, Followed, Others, Weighing};
+use crate::fitted::Pull;
+use crate::fixed::{judge_by, spot, turned, Asked, Candidate, Clock, Followed, Others, Weighing, GROUP};
 use crate::gaps::{unstored, Untold, PLCP, QUIET};
 use crate::models::{library, Kind, Model};
 use crate::notes::{Notes, GATE};
@@ -112,10 +113,18 @@ pub struct Trial {
     pub deals: usize,
     /// All kinds are one: a player may be any of the asked models of any kind, and each counts as much as it fits the notes.
     pub pool: bool,
+    /// Within a kind, a model counts by its fit to this power. 1: as in every named council.
+    pub within: f64,
+    /// With `pool`: a kind counts by its fit to this power, in the notes and in the hand being played. 1: the plain pot. 0: each kind as much
+    /// as the others.
+    pub between: f64,
+    /// Asks models that are fitted to each player during the session ([`crate::fitted`]).
+    pub pull: Option<Pull>,
 }
 
 impl Trial {
-    /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=N`, `pool=on|off`. What is left is
+    /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=N`, `pool=on|off`, `within=X`, `between=X`,
+    /// `pull=BEFORE:AFTER:FLOOR` ([`Pull`]). What is left is
     /// for [`Named::parse`], which knows none of them. For the programs that measure, not for an agent's name.
     pub fn split(words: &str) -> Result<(Trial, String), String> {
         let (mut trial, mut rest) = (Trial::default(), vec![]);
@@ -130,6 +139,13 @@ impl Trial {
                 Some(("agree", x)) => trial.agree = on(x)?,
                 Some(("pool", x)) => trial.pool = on(x)?,
                 Some(("margin", x)) => trial.margin = x.parse().ok().filter(|m| (0.0..=10.0).contains(m)).ok_or_else(wrong)?,
+                Some(("within", x)) => trial.within = x.parse().ok().filter(|m| (0.0..=1.0).contains(m)).ok_or_else(wrong)?,
+                Some(("between", x)) => trial.between = x.parse().ok().filter(|m| (0.0..=1.0).contains(m)).ok_or_else(wrong)?,
+                Some(("pull", x)) => {
+                    let numbers = x.split(':').map(|x| x.parse().ok().filter(|m| (0.0..=10.0).contains(m)).ok_or_else(wrong));
+                    let &[before, after, floor] = &numbers.collect::<Result<Vec<f64>, _>>()?[..] else { return Err(wrong()) };
+                    trial.pull = Some(Pull { before, after, floor: Some(floor).filter(|x| *x < 0.5).ok_or_else(wrong)? });
+                }
                 Some(("deals", x)) => trial.deals = x.parse().ok().filter(|n| (1..=100).contains(n)).ok_or_else(wrong)?,
                 _ => rest.push(word),
             }
@@ -142,7 +158,7 @@ impl Default for Trial {
     /// None: as every named council weighs them.
     fn default() -> Trial {
         let Weighing { agree, margin, deals, .. } = Weighing::usual(0.0);
-        Trial { agree, margin, deals, pool: false }
+        Trial { agree, margin, deals, pool: false, within: 1.0, between: 1.0, pull: None }
     }
 }
 
@@ -286,6 +302,33 @@ impl Council {
         })
     }
 
+    /// Who is asked in a trial with [`Trial::within`], [`Trial::between`] or [`Trial::pull`], and how much each counts: by kind, or all in one list.
+    fn on_other_terms<'a>(&'a self, fixed: &Fixed, s: &State, known: &Known<'a>) -> Vec<[Vec<Candidate<'a>>; SEATS]> {
+        let Trial { within, between, pool, .. } = self.trial;
+        let mut by_kind: Vec<[Vec<Candidate<'a>>; SEATS]> = self.asked_of_all(fixed, s, known);
+        for (kind, seats) in by_kind.iter_mut().enumerate() {
+            for (seat, asked) in seats.iter_mut().enumerate().filter(|x| !x.1.is_empty()) {
+                let notes = known[seat].filter(|_| self.options.notes);
+                let tailor = notes.and_then(|x| x.tailor.as_deref());
+                match tailor {
+                    // Their numbers are their own, as in the pot.
+                    Some(x) => *asked = x.best[kind].iter().map(|(i, model, told)| (GROUP / 2 + i, model, (within * (told - x.best[kind][0].2)).exp())).collect(),
+                    None => asked.iter_mut().for_each(|x| x.2 = x.2.powf(within)),
+                }
+                if pool {
+                    let told = |k: usize| tailor.map_or_else(|| notes.map_or(0.0, |x| x.told(k)), |x| x.kinds[k]);
+                    let most = (0..self.library.len()).map(told).fold(f64::MIN, f64::max);
+                    let share = (between * (told(kind) - most)).exp() / asked.iter().map(|x| x.2).sum::<f64>();
+                    asked.iter_mut().for_each(|x| (x.0, x.2) = (GROUP * (kind + 1) + x.0, x.2 * share));
+                }
+            }
+        }
+        if !pool {
+            return by_kind;
+        }
+        vec![std::array::from_fn(|seat| by_kind.iter_mut().flat_map(|seats| std::mem::take(&mut seats[seat])).collect())]
+    }
+
     /// As a fixed strategy: our move at `s` for each hand of `asked` and each move the file may make
     /// with it. `s` is [`turned`], `followed` has followed it, and no hidden card is looked at.
     ///
@@ -359,10 +402,14 @@ impl Council {
             return asked.iter().map(|x| x.homes.clone()).collect();
         }
         let seed = mix(fixed.salt, spot(s));
-        let Trial { agree, margin, deals, pool } = self.trial;
+        let Trial { agree, margin, deals, pool, within, between, pull } = self.trial;
         let weighing = Weighing { agree, margin, hedge: self.options.hedge, deals };
         let pooled;
-        let (others, say) = if pool {
+        let (others, say) = if (within, between) != (1.0, 1.0) || pull.is_some() {
+            let asked = Others::at(s, self.on_other_terms(fixed, s, known));
+            pooled = if pool { asked.softly(between) } else { asked };
+            (&pooled, if pool { &[0][..] } else { &self.say[..] })
+        } else if pool {
             pooled = Others::at(s, vec![self.pooled(fixed, s, known)]);
             (&pooled, &[0][..])
         } else {
@@ -542,6 +589,9 @@ impl Player for Seated {
                 match self.council.options.loudest {
                     Some(loudest) => notes.add_capped(library, &self.reading, &s, view.seat(), seat, loudest),
                     None => notes.add(library, &self.reading, &s, view.seat(), seat),
+                }
+                if let (Some(pull), Some(fixed)) = (&self.council.trial.pull, &self.council.options.fixed) {
+                    notes.fit(library, pull, fixed.asked, &s, view.seat(), seat);
                 }
                 if let Some(costs) = costs {
                     let shown = view.shown(seat).is_some();
