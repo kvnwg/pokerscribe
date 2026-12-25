@@ -12378,6 +12378,14 @@ The four kinds of model in our council aren't the right people, and weighing the
 - **Not built:** a learned reader (one network, trained on many makers and recorded hands). A guess: 10 to 15 with the account if it closes half of the open bits. Proposed first: more makers of our own.
 - **Not tested: safety.** Corrected models are easier to fool: ten faked folds in a row move a model from 50% to 79%. Nothing is adopted, every switch is off by default.
 
+## What the exam would see of the next council: a clear lead, but the amateurs may stop it (25 Dec 2026, $0)
+
+1,200 sessions of 300 hands at the exam's three weak kinds, lab file, both councils with all four kinds of model as an exam seats them, seed 1,316,680, planned before the first figure, read once. It decides nothing. **`runs/council/next_version/EXAM_KINDS.md`**, bb/100:
+
+- **The next council (no extra bluffs, price 0.15) minus today's: +6.1 ± 1.2 over the three kinds.** Formula +8.8 ± 2.1, learned +11.6 ± 2.1, amateur -2.1 ± 2.1.
+- **The exam lets no weak kind fall behind by 2 or more, its error included.** With these figures its own reader would adopt the next council about one time in four, and the true figure at amateurs decides: 0.96 at +1, 0.76 at 0, 0.27 at -1, 0.02 at -2.
+- So the chance rule for buying the exam is worked out by kind from now on, not from the mean.
+
 ## The new council on the outside bot's file, against single real people: +3.4 ± 2.2, not shown (25 Dec 2026, $0)
 
 600 tables of 300 hands, seed 1,317,844, tuning people, planned before the first figure, nothing chosen or adopted. **`runs/council/folk/ON_B.md`**, bb/100:
