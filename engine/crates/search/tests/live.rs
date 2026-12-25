@@ -404,6 +404,16 @@ fn search_over_a_strategy_works_its_leaf_values_out_as_the_files_own_searcher_do
         assert_ne!(a, plain, "{cards} cards: it wasn't searched");
     }
     assert_eq!(over.counts().left, 0);
+    // Without the turn: the flop and the river are searched, the turn is the file's.
+    let named = Named::parse("streets=flop+river&blind=0.2&live=98/2/c40&iters=300/1000@x").unwrap();
+    let menus = Arc::new(bp.game().menus().clone());
+    let two = Over::new(Arc::clone(&bp), menus, named.settings, Limit::default(), named.turn).unwrap().read_by(bp.clone()).looking_on(bp.clone());
+    for (cards, searched) in [(3, 1), (4, 1), (5, 2)] {
+        let state = deal(cards);
+        let mut out = lbr::ActionProbs::new();
+        lbr::Strategy::action_probs(&two, &PublicState::new(&state), state.hole_cards(state.current_player().unwrap()), &mut out);
+        assert_eq!(two.counts().searched, searched, "{cards} cards");
+    }
     for bad in ["streets=flop+turn+river@x", "streets=turn+river&live=98/2/c40@x", "streets=river&live-turn=48/8/c40@x"] {
         assert!(Named::parse(bad).is_err(), "{bad}");
     }

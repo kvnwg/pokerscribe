@@ -19,7 +19,7 @@
 //! By name ([`Named`], `search::agents`): `over:OPTIONS@NAME`, NAME any agent that can say its chances, OPTIONS
 //! `KEY=VALUE` joined by `&`:
 //!
-//! - `streets=river`, `streets=turn+river` or `streets=flop+turn+river` (it must be given);
+//! - `streets=river`, `turn+river`, `flop+river` or `flop+turn+river` (it must be given);
 //! - `live=CARDS/PARTNERS/CLASSES`: how the ends of a searched flop get their values ([`crate::live`]), and `live-turn=` the same for a turn
 //!   that stops at the river card, as in a `search6:` name. Only on our own files and the outside bot's;
 //! - `iters=T/R`: the iteration caps of a turn and a river solve (default 300/1000);
@@ -120,8 +120,9 @@ impl Named {
                     streets = Some(match value {
                         "river" => (false, false),
                         "turn+river" => (false, true),
+                        "flop+river" => (true, false),
                         "flop+turn+river" => (true, true),
-                        _ => return Err(format!("streets={value}: river, turn+river or flop+turn+river")),
+                        _ => return Err(format!("streets={value}: river, turn+river, flop+river or flop+turn+river")),
                     })
                 }
                 "iters" => {
@@ -149,7 +150,7 @@ impl Named {
                 _ => return Err(format!("{key}=: the options are streets, iters, blind, odd, safe, live, live-turn and menu")),
             }
         }
-        let (flop, turn) = streets.ok_or("streets= is needed: river, turn+river or flop+turn+river")?;
+        let (flop, turn) = streets.ok_or("streets= is needed: river, turn+river, flop+river or flop+turn+river")?;
         guess.check(&settings, turn)?;
         if flop != settings.live.is_some() || settings.live_turn.is_some() && !turn {
             return Err("live= goes with a searched flop, which needs it, and live-turn= with a searched turn".into());
