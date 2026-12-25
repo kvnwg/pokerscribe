@@ -1,5 +1,5 @@
 diff --git a/docs/research/runs/council/next_version/council_2/LAUNCH.md b/docs/research/runs/council/next_version/council_2/LAUNCH.md
-index 8ac944737..8ffd137d5 100644
+index 37d3ec7cc..c4e1c9998 100644
 --- a/docs/research/runs/council/next_version/council_2/LAUNCH.md
 +++ b/docs/research/runs/council/next_version/council_2/LAUNCH.md
 @@ -13,7 +13,7 @@ On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second` and `~/.config/pok
@@ -11,35 +11,6 @@ index 8ac944737..8ffd137d5 100644
  
  ```bash
  cd ~/pokerscribe && python3 docs/research/runs/council/next_version/council_2/prepare.py price
-diff --git a/docs/research/runs/council/next_version/council_2/README.md b/docs/research/runs/council/next_version/council_2/README.md
-index ae4f8df75..ae9deb42a 100644
---- a/docs/research/runs/council/next_version/council_2/README.md
-+++ b/docs/research/runs/council/next_version/council_2/README.md
-@@ -1,6 +1,6 @@
- # council-2: V2 on the real file, one rented machine
- 
--**Written on 25 December 2026, before anything was launched and before V2's words were known. Cap $4, about $1.90. It adopts nothing.** It is a copy of `../council_1/`, the council's first rented job, for the version after it. `../council_1/` stays as it is. The sealed people aren't in this job.
-+**Written on 25 December 2026, before anything was launched and before V2's words were known. Cap $4, about $2.05. It adopts nothing.** It is a copy of `../council_1/`, the council's first rented job, for the version after it. `../council_1/` stays as it is. The sealed people aren't in this job.
- 
- **One thing is open: what V2 is.** `v2.json` holds a stand-in, V1b with debts and with single people as a fifth kind, and the launch refuses until somebody writes the real words, with one command (below). Nothing else has to be changed. The kit runs with any account, with or without the fifth kind, and also if V2 comes to nothing and V1b goes alone.
- 
-@@ -59,10 +59,14 @@ the strikes are played with each form's own account (point 4), and its price is
- | 3. `exam-kinds` | Formula, amateur and learned players **as the exam seats them**, all kinds of model in every council, 600 sessions a kind | 1,316,674 | 10 | 22 | $0.26 |
- | 4. `fresh` | V0, V1b, V2 and the plain file: 160 sessions at each of formula, amateur, learned and gut, without the kinds of model that are related to the players; 600 tables of single real people with all kinds | 1,318,626 to 629, players 1,316,682; people 1,317,853 | 14 | 28 | $0.36 |
- | 5. `strong` | V0, V1b, V2 and the plain file among five strong strangers, 2,000 sessions of 300 hands | 1,318,624 | 10 | 20 | $0.26 |
-+| 6. `river-truth` | **Not the council's:** what search on the river could win on our best bot's file, at five kinds of table (`docs/research/runs/search_next/river/truth/BIG_TREE.md`) | 1,318,641, players 1,316,700 | 4 | 8 | $0.10 |
-+| 7. `river-truth-b` | The same among five of the outside bot's file | 1,318,641 | 2 | 5 | $0.05 |
- | The end | The last files, the clean-up | | 3 | | $0.08 |
--| **Together** | | | **74** | | **$1.89** |
-+| **Together** | | | **80** | | **$2.04** |
- 
--- The minutes are council_1's with what is new on top: on the lab file the three forms with a fifth kind in V2 take 1.26 times as long as council_1's three at the formula players and 1.06 times at the blind kind (without it 1.03 and 0.94). The second set of notes and the planner come on top. Nobody has timed the real file, which is ten times as big, so they may be too low. Even if every step ran into its limit, the job would end under the cap.
-+- **Steps 6 and 7 can't hold the council up.** They come last, each with its own limit, and don't start without the time. The outside bot's file (28 GB) comes down beside the other steps, and only step 7 waits for it. The disk is 120 GB for it, not 80. The job is a success without them.
-+
-+- The minutes are council_1's with what is new on top: on the lab file the three forms with a fifth kind in V2 take 1.26 times as long as council_1's three at the formula players and 1.06 times at the blind kind (without it 1.03 and 0.94). The second set of notes and the planner come on top. Nobody has timed the real file, which is ten times as big, so they may be too low. Even if every step of the council ran into its limit, the job would end under the cap.
- - **A form that a trick puts out isn't played any further,** and the other one goes on alone. If both are out, the job ends after about 40 minutes. Today's council needs no new tables then.
- - The machine works out the prices by itself (`kit/sums.py`) and writes them down in `price.json`, with what the planner may win at every cent up to 0.50. Every later step reads them there. V0 keeps 0.06, and gets the same reading: does 0.06 hold on this file?
- 
 diff --git a/docs/research/runs/council/next_version/council_2/cloud-council-2.env.example b/docs/research/runs/council/next_version/council_2/cloud-council-2.env.example
 index c3e23c34a..65ce21219 100644
 --- a/docs/research/runs/council/next_version/council_2/cloud-council-2.env.example
@@ -56,7 +27,7 @@ index c3e23c34a..65ce21219 100644
  DISK_IOPS=4000
  DISK_THROUGHPUT_MBPS=1000
 diff --git a/docs/research/runs/council/next_version/council_2/dry_run.py b/docs/research/runs/council/next_version/council_2/dry_run.py
-index e95838e5a..7ca3c1ae7 100644
+index 7e8f908e0..2931e3433 100644
 --- a/docs/research/runs/council/next_version/council_2/dry_run.py
 +++ b/docs/research/runs/council/next_version/council_2/dry_run.py
 @@ -37,7 +37,8 @@ SMALL = {
@@ -120,7 +91,7 @@ index e95838e5a..7ca3c1ae7 100644
      d.prepare()
      try:
 diff --git a/docs/research/runs/council/next_version/council_2/prepare.py b/docs/research/runs/council/next_version/council_2/prepare.py
-index 4b605c766..b20677902 100644
+index 9f1406229..1e292b909 100644
 --- a/docs/research/runs/council/next_version/council_2/prepare.py
 +++ b/docs/research/runs/council/next_version/council_2/prepare.py
 @@ -29,6 +29,9 @@ _spec = importlib.util.spec_from_file_location("council_2_after", os.path.join(A
@@ -133,7 +104,7 @@ index 4b605c766..b20677902 100644
  
  import read  # noqa: E402
  
-@@ -133,7 +136,11 @@ def result(folder: str) -> str:
+@@ -143,7 +146,11 @@ def result(folder: str) -> str:
              out.append(f"- The known reading `{name}`: " + (f"{len(got['rows'])} sessions, all the same to the last digit" if got["same"] and not other else
                                                              f"**{len(other)} of {len(got['rows'])} sessions came out different** (rows {', '.join(map(str, other))} of known.json, counted from 0)" + (
                                                                  ". So many may: everything here is compared inside the job" if got["same"] else ". That ended the job")))
@@ -147,7 +118,7 @@ index 4b605c766..b20677902 100644
  
  # The other small steps are the shared ones, on this folder's files.
 diff --git a/docs/research/runs/council/next_version/council_2/steps.json b/docs/research/runs/council/next_version/council_2/steps.json
-index 9e51a1c7c..39efbc364 100644
+index b8710a5d7..a33436050 100644
 --- a/docs/research/runs/council/next_version/council_2/steps.json
 +++ b/docs/research/runs/council/next_version/council_2/steps.json
 @@ -64,6 +64,30 @@
@@ -182,12 +153,12 @@ index 9e51a1c7c..39efbc364 100644
   ]
  }
 diff --git a/tools/council/tests/test_council_2.py b/tools/council/tests/test_council_2.py
-index a834a8c0f..2df8e422b 100644
+index 675a5d706..da10238b6 100644
 --- a/tools/council/tests/test_council_2.py
 +++ b/tools/council/tests/test_council_2.py
-@@ -361,7 +361,9 @@ def test_the_file_is_our_best_bots_and_v0_is_today(kit, cfg):
-     assert list(forms) == ["V0", "V1b", "V2"] and forms["V0"] == today and forms["V1b"] == today + "&agree=off&bluffs=agree"
-     assert options(forms["V2"]) == {**options(today), **options(kit.load("v2.json")["words"])}
+@@ -373,7 +373,9 @@ def test_the_file_is_our_best_bots_and_v0_is_today(kit, cfg):
+     assert list(forms) == ["V0", "V1b", *new] and forms["V0"] == today and forms["V1b"] == today + "&agree=off&bluffs=agree"
+     assert all(options(forms[n]) == {**options(today), **options(w)} for n, w in new.items())
      assert MC.council_on(MC.FILE % "big-tree", today).removeprefix("council:") == cfg["agents"]["big-tree-file"] + "&" + today
 -    assert all(s["on"] == "yes" for s in cfg["steps"]) and cfg["name"] == "council-2" and not cfg["fetched"]
 +    assert all(s["on"] == "yes" for s in cfg["steps"]) and cfg["name"] == "council-2" and cfg["fetched"] == ["b"]
@@ -196,31 +167,25 @@ index a834a8c0f..2df8e422b 100644
  
  
  def test_the_known_reading_belongs_to_these_forms(kit, monkeypatch):
-@@ -403,20 +405,20 @@ def test_v2s_page_is_the_only_place_and_nothing_is_launched_before_it(kit, tmp_p
-     words = "agree=off&bluffs=agree&kinds=GTDRP&credit=5"
-     assert kit.v2("&" + words, str(tmp_path)).startswith(f"V2 is {words}. 20 sessions written.")
-     assert json.loads((tmp_path / "v2.json").read_text()) == {"final": "yes", "words": words} and kit.load("known.json")["councils"]["forms"]["V2"].endswith("credit=5&agree=off&bluffs=agree")
--    cmds = [json.dumps(s["runs"][0]["cmd"]) for s in kit.config()["steps"]]
-+    cmds = [json.dumps(s["runs"][0]["cmd"]) for s in kit.config()["steps"][:-2]]        # the last two are the river's, without a council
-     assert len(cmds) == 5 and all("V2=kinds=GTDRP&notes=on" in c and "credit=5&agree=off&bluffs=agree" in c for c in cmds)
-     with pytest.raises(SystemExit, match="final already"):
-         kit.v2(words, str(tmp_path))
-     # V2 may also come to nothing. Then V1b goes alone, at the price that holds.
-     (tmp_path / "v2.json").write_text(json.dumps(page))
-     assert kit.v2("none", str(tmp_path)).startswith("There is no V2, V1b goes alone. 20 sessions written.") and list(kit.forms()) == ["V0", "V1b"]
--    assert all(c.count("--form") == 2 and "V2" not in c for c in (json.dumps(s["runs"][0]["cmd"]) for s in kit.config()["steps"]))
-+    assert all(c.count("--form") == 2 and "V2" not in c for c in (json.dumps(s["runs"][0]["cmd"]) for s in kit.config()["steps"][:-2]))
+@@ -414,7 +416,7 @@ def test_v2s_page_is_the_only_place_and_nothing_is_launched_before_it(kit, tmp_p
+     bins, words = str(tmp_path), "agree=off&bluffs=agree&credit=5"
  
- 
+     def commands():
+-        return [json.dumps(s["runs"][0]["cmd"]) for s in kit.config()["steps"]]
++        return [json.dumps(s["runs"][0]["cmd"]) for s in kit.config()["steps"][:-2]]        # the last two are the river's, without a council
+     for wrong in ((), ("V2=",), ("V2P=" + words, "V2=" + words + "&debts=on"), ("V3=" + words,), ("V2=pays=0.2",), ("V2=" + words, "V2P=" + words)):
+         with pytest.raises(SystemExit):
+             kit.v2(bins, *wrong)
+@@ -433,7 +435,7 @@ def test_v2s_page_is_the_only_place_and_nothing_is_launched_before_it(kit, tmp_p
  def test_the_settings_are_whole(kit, tmp_path, monkeypatch):
-     with_v2(kit, monkeypatch, kit.load("v2.json")["words"], "yes")
+     monkeypatch.setattr(kit, "load", lambda n, load=kit.load: {**load(n), "final": "yes"} if n == "v2.json" else load(n))
      (tmp_path / kit.A.OLD).write_text("PROJECT=p\nBUCKET=secret-bucket\nSERVICE_ACCOUNT=s@p.iam.gserviceaccount.com\nRUN_NAME=old\n")
 -    assert kit.settings(str(tmp_path)) == "ready: price, trick, exam-kinds, fresh, strong"
 +    assert kit.settings(str(tmp_path)) == "ready: price, trick, exam-kinds, fresh, strong, river-truth, river-truth-b"
      got = kit.A.env(str(tmp_path / kit.A.SETTINGS))
      assert (got["PROJECT"], got["RUN_NAME"], got["TRAINER_PYTHON_MODULE"]) == ("p", "council-2", "tools.exam.steps") and kit.A.SETTINGS == "cloud-council-2.env"
      assert got["TRAINER_FILES"].split(",").count("docs/research/runs/council/next_version/council_2/kit") == 1
-@@ -426,12 +428,33 @@ def test_the_settings_are_whole(kit, tmp_path, monkeypatch):
+@@ -443,12 +445,33 @@ def test_the_settings_are_whole(kit, tmp_path, monkeypatch):
      assert cost < cap == 4
      steps = kit.steps()
      assert all(0 < s["expects"] <= s["minutes"] <= s["limit"] for s in steps)
