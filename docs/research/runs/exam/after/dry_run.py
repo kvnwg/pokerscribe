@@ -41,7 +41,7 @@ S, RUN = prepare.S, "after-dry"
 CARGO = shutil.which("cargo") or "/root/.cargo/bin/cargo"
 RUST = {"CARGO_HOME": os.path.dirname(os.path.dirname(CARGO)), "RUSTUP_HOME": os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(CARGO))), ".rustup")}     # as the machine's config names them
 SEED = "1316656"        # the tuning seed of the third exam's small attackers: BR6's own stays unused
-LAB = {"r4": "mid.bps", "second": "wide.bps", "stranger": "mid.bps", "big-tree-409": "one.bps", "big-tree-818": "half.bps", "big-tree-1128": "two.bps"}
+LAB = {"r4": "mid.bps", "second": "wide.bps", "stranger": "one.bps", "big-tree-409": "one.bps", "big-tree-818": "half.bps", "big-tree-1128": "two.bps"}
 # By step: other numbers behind some words of its commands, other values in its environment, other text in its own scripts, the memory it asks for.
 SMALLER = {
     "folk": {"cmd": {"--hands": "12"}},
@@ -104,8 +104,7 @@ class DryRun:
             less = SMALLER.get(s["name"], {})
             for r in s["runs"]:
                 r["cmd"] = rows(r["cmd"], **less.get("cmd", {}))
-                if "env" in r:
-                    r["env"].update(less.get("env", {}))
+                r["env"] = {k: less.get("env", {}).get(k, v) for k, v in r.get("env", {}).items()}
             if less.get("gb"):
                 s["gb"] = less["gb"]
             if s.get("kit"):        # as the bundle brings it: the folder alone, away from the repository

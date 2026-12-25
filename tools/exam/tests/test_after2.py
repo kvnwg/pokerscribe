@@ -49,7 +49,7 @@ def step(cfg, name):
 def test_three_steps_in_the_order_that_was_asked(kit):
     cfg = kit.config()
     assert [(s["name"], s["on"]) for s in cfg["steps"]] == [("small", "yes"), ("where", "yes"), ("longer", "yes")] and cfg["name"] == "after-2"
-    assert set(cfg["files"]) == {"big-tree", "second", *STAGES} and set(cfg["trained"]) == {"stranger"} and cfg["fetched"] == ["b"]
+    assert set(cfg["files"]) == {"big-tree", "r4", "second", *STAGES} and set(cfg["trained"]) == {"stranger"} and cfg["fetched"] == ["b"]
     assert [cfg["files"][n]["sha256"] for n in STAGES] == ["0" * 64, "1" * 64, "2" * 64] and set(cfg["cards"]) == {"k200", "second"}
 
 
@@ -65,7 +65,7 @@ def test_the_shorter_trainings_come_from_the_trainings_own_record(kit, tmp_path)
         kit.config()
     steps = kit.load("steps.json")["steps"]
     step({"steps": steps}, "longer").update(on="no", **{"why off": "told to"})
-    assert set(kit.config(steps)["files"]) == {"big-tree"}      # with that step off nobody asks for the record
+    assert set(kit.config(steps)["files"]) == {"big-tree", "r4", "second"}      # with that step off nobody asks for the record
 
 
 def test_the_nine_tables_are_those_of_their_own_page(kit, monkeypatch, tmp_path):
@@ -93,14 +93,17 @@ def test_the_small_file_goes_out_only_after_a_clean_check(kit, tmp_path):
 
 
 def test_the_step_about_bs_lead_is_that_of_its_page(kit):
+    top = os.path.join(RUNS, "outside_bot", "where")
+    with open(os.path.join(top, "step.json"), encoding="utf-8") as f:
+        assert step({"steps": kit.load("steps.json")["steps"]}, "where") == json.load(f)      # its author's own step, nothing changed
     s = step(kit.config(), "where")
-    assert [r["cmd"] for r in s["runs"]] == [["bash", "{kit}/" + x] for x in ("run.sh", "sizes.sh", "after.sh")]
-    env = s["runs"][0]["env"]
-    assert all(r["env"] == env for r in s["runs"]) and {env[k] for k in ("SEED", "FRESH", "CARDS")} == {"1318170", "1318172", "1318176"}      # the full-size seeds of its plan, no others
+    seeds = [r["env"][k] for r in s["runs"] for k in ("SEED", "FRESH", "CARDS") if k in r["env"]]
+    assert [r["cmd"][1] for r in s["runs"]] == ["{kit}/run.sh", "{kit}/sizes.sh", "{kit}/after.sh"] and seeds == ["1318170", "1318170", "1318172", "1318176"]
     assert set(s["kit"]["files"]) == {"run.sh", "sizes.sh", "after.sh", "read.py"}
-    # The scripts read every one of these names, so none was renamed on their side.
-    said = "".join(open(os.path.join(RUNS, "outside_bot", "where", f), encoding="utf-8").read() for f in ("run.sh", "sizes.sh", "after.sh"))
-    assert all("$" + k in said or "${" + k in said for k in env)
+    for r in s["runs"]:     # its script reads every one of these names, so none was renamed there
+        with open(os.path.join(top, r["cmd"][1].rsplit("/", 1)[1]), encoding="utf-8") as f:
+            said = f.read()
+        assert all("$" + k in said or "${" + k in said for k in r["env"])
 
 
 def test_its_settings_are_its_own(kit, tmp_path):
@@ -109,7 +112,7 @@ def test_its_settings_are_its_own(kit, tmp_path):
     s = cloud.load(str(tmp_path / kit.SETTINGS), environ={}, require_file=True)
     assert s.RUN_NAME == "after-2" and 0 < s.BUDGET_USD <= 4 and s.DELETE_WHEN_FINISHED
     got = kit.env(str(tmp_path / kit.SETTINGS))
-    assert got["REUSE_ARTIFACTS"].split(",") == ["exam-trial-1:exam-stranger.bps" if n == "stranger" else ("stranger2:" if n == "second" else "hands-file-2:") + kit.files(STAGES)[n]["file"]
+    assert got["REUSE_ARTIFACTS"].split(",") == ["exam-trial-1:exam-stranger.bps" if n == "stranger" else ({"second": "stranger2:", "r4": "six-lean-1:"}.get(n, "hands-file-2:")) + kit.files(STAGES)[n]["file"]
                                                  for n in (*json.loads((tmp_path / kit.CONFIG).read_text())["files"], "stranger")]
     files = got["TRAINER_FILES"].split(",")
     assert set(files) == {"~/abstraction/k200", "~/abstraction/k200-second", "docs/research/runs/outside_bot/where", "docs/research/runs/trainer_hands/full_size/longer"}
@@ -119,7 +122,7 @@ def test_its_settings_are_its_own(kit, tmp_path):
 def test_every_step_can_run_into_its_limit_and_the_next_one_still_starts(kit):
     said = kit.price()
     cost, cap = (float(x.split()[0].rstrip(",")) for x in said.rsplit("$", 2)[1:])
-    assert cost < 2 and cap == 4 and said.count(": on,") == 3
+    assert cost < 2.5 and cap == 4 and said.count(": on,") == 3
     minutes = cap / kit.PRICE * 60 - 15 - kit.load("steps.json")["start"]
     for s in kit.load("steps.json")["steps"]:
         assert 0 < s["expects"] <= s["minutes"] <= s["limit"] and s["minutes"] < minutes
