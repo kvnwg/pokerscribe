@@ -33,6 +33,8 @@ NEW_THINKS = 1.0        # times as long as today's council (the pilot)
 MINUTES = {"Start, build, the known reading, the files (the outside bot's 28 GB too)": 15, "The plain file's tables, and the exam's checks on itself": 9, "The attackers": 5,
            "BR6 against R+, `likeliest` and `cut`": 26}
 PRICE = 1.53
+# The sealed people first, if that switch is on (PLAN.md): ten blocks of 100 tables one after the other, the folk's program, and the files' checksums once more.
+PEOPLE = 10
 # What a new plain file adds (PLAN.md, "A new file of ours"): its own tables beside the plain file's, and the attackers on it and on the council that sits on it.
 NEW_FILE = {"The new file's own tables": 5, "The attackers on it, alone and with the council": 3}
 
@@ -105,6 +107,7 @@ def main() -> None:
         t = sum(m.values()) + sum(NEW_FILE.values())
         print(f"{words}: {t:.0f} minutes, ${t / 60 * PRICE:.2f}")
     print()
+    print("The sealed people first: " + "; ".join(f"{t:.0f} minutes, ${t / 60 * PRICE:.2f}" for t in (sum(usual.values()) + PEOPLE, sum(slow.values()) + 1.2 * PEOPLE)) + "\n")
     error = math.sqrt(sum(APART[k] ** 2 for k in R.WEAK) / n["weak"]) / 3
     print(f"The error of the new council minus today's at the weak tables, each test: {error:.2f}. Sessions a kind for 0.22: {n['weak'] * (error / 0.22) ** 2:,.0f}\n")
     print("| True lead at each weak kind | " + " | ".join(map(str, LEADS)) + " |\n| --- |" + " --- |" * len(LEADS))

@@ -45,6 +45,8 @@ The configs of the finished exams stay the same to the last byte.
 
 ## Three points for the manager
 
+**Answered on 25 December 2026, 10:45 UTC, before any judging hand: yes to all three, as proposed here.** M1: the sizes on this page are the exam's full size, every answer but "adopt" is a no, and there is no second try on other seeds. M2: the attackers play V1 in full. M3: the limit of 2 at each weak kind stays, against V0 and against R+.
+
 **M1. One rule doesn't fit two councils: "full size".** A question counts as measured in full when its error is 0.22 or less in each test. At the weak tables two councils would need about 12,400 sessions a kind for that, more than 3 hours of the machine for these tables alone. So
 with less, "no clear win" can't become "don't adopt" by itself; the reader says "not yet".
 **My proposal, the stricter reading:** the sizes on this page are the full size of this exam. Once all of it is played, **every answer but "adopt" is a no.** V0 stays, nobody plays more cards, and nobody tries again on other seeds. `prepare.py result`
@@ -89,8 +91,9 @@ They come last, from the session that builds V1, on one page, `settings.json` in
 | `fakes weakness`, `how` | The best trick over a session with its error, and what it was. Its upper bound must be under 5, or the kit refuses |
 | `own tests` | Where the council's own tests are, and what they said |
 | `owner on memory` | The owner's words on point 2 above |
+| `sealed people first`, `word on them` | "no" and empty. The manager may turn it on at the launch: "The sealed people first", below |
 
-**While one field is empty, the kit makes no config and says which one it is.** It takes only the words that an agent's name may hold (`agree`, `bluffs`, `folds`, `calls`, `weak`, and a fifth or sixth letter in `kinds`), and refuses them while this checkout's engine doesn't know them: V1's code comes to main first. Until V1 is there, a stand-in plays: the average without extra bluffs, `agree=off&bluffs=off` with `pays=0.15`. **Since 11:13 UTC that is V1's form** (`../../council/next_version/PLAN.md`, on its branch today). Only its price on the real file is still open.
+**While one field but the last is empty, the kit makes no config and says which one it is.** It takes only the words that an agent's name may hold (`agree`, `bluffs`, `folds`, `calls`, `weak`, and a fifth or sixth letter in `kinds`), and refuses them while this checkout's engine doesn't know them: V1's code comes to main first. Until V1 is there, a stand-in plays: the average without extra bluffs, `agree=off&bluffs=off` with `pays=0.15`. **Since 11:13 UTC that is V1's form** (`../../council/next_version/PLAN.md`, on its branch today). Only its price on the real file is still open.
 
 ## The pilot
 
@@ -145,6 +148,7 @@ By simulation with the exam's own reader and V1's real row (`chances.py`), with 
 | --- | --- | --- | --- |
 | **Not adopted** | **0.02** | **0.21** | **0.88** |
 
+- **In plain words: if V1 truly wins 4 more than V0 at the three weak kinds, this exam sees it and adopts it in 97 of 100 cases,** or in 84 of 100 if the two councils lie further apart among strong files than the pilot says. If it truly wins 2 more, about two times in three.
 - **Nobody knows V1's true lead at these three kinds yet.** The council's lab saw +3.7 ± 5.3 without the related kind of model, and its page also reckons with 2.4 (`../../council/next_version/EXAM_KINDS.md`, on its branch today). Its rented job measures it on the real file before this exam is bought.
 - **Why 1,800 and 450 sessions:** 1,200 a weak kind and 300 in the other seating would cost $0.70 less, but a true lead of 2.4 would then be adopted with a chance of about 0.6, or 0.47 if the spreads are the larger ones.
 - **What can still stop a good version is the other seating,** if the spreads are the larger ones: its limit is 0.75 with the error in it. More sessions there are the dearest of all, because five councils think at that table.
@@ -180,14 +184,36 @@ After the exam, B0 plays the first 1,000 sessions of the same weak tables on a f
 - **Judging seeds, never used: 1,316,722 (test 1), 1,316,723 (test 2), 1,316,724 (attackers and BR6).** Nobody touches them before the exam.
 - **The second exam's kit could still ask for the same three seeds** (its version `fifth`, `../outside/LAUNCH.md`). It was never used, and after this exam it must not be.
 - **The pilot and the small whole run: tuning seeds that were used before**, 1,316,654 to 1,316,657. The figures from them say nothing about any full-size file.
-- The folk's sealed people (1,317,861 to 1,317,880) and the held-out tables stay shut.
+- **The folk's sealed people:** only seed 1,317,861, only once, and only by the manager's word ("The sealed people first", below). The others (to 1,317,880) and the held-out tables stay shut. The small whole run takes the folk's open seed 1,317,850 in their place.
 
 ## The small whole run
 
-The whole job from start to end on a free container, with small files, stopped once in the middle and started again. **A stand-in has to be made like the real thing**, which the third exam learned the hard way: the one for `big-tree` is in the tree `six-mwi` with merged limps, 128 hands a deal,
+The whole job from start to end on a free container, with small files, the step before the exam included (12 tables of open people, and a bar that lets anything through). It is stopped twice and started again: once among the people, once among the councils' tables. **A stand-in has to be made like the real thing**, which the third exam learned the hard way: the one for `big-tree` is in the tree `six-mwi` with merged limps, 128 hands a deal,
 lean storage, ten card groups. Its result goes here.
 
+## The sealed people first, off
+
+The council's own plan (`../../council/next_version/PLAN.md`, step 4) says that V1 must first win at 1,000 tables of real people whom nobody has met, read once. A machine of its own for that costs 17 minutes of start and end. So this run can play them first, on the same machine.
+
+| | |
+| --- | --- |
+| The switch | `sealed people first` in `settings.json`, "no" today. On "yes" it needs the manager's `word on them`: who, when, and the commit V1 was frozen in. **Without it no config is made, and the machine refuses too** |
+| What plays | The ten blocks of 100 tables from `tools/council/sealed.py`, with its own commands: V0 first, then V1, then plain `big-tree`, in the same seat on the same cards. B0 isn't played there |
+| The reading | `sealed.py`'s own, once, when all ten blocks are there. V1 has to win more than V0 by 2.5 errors |
+| **V1 doesn't win** | **The exam doesn't start.** No judging seed is touched, the run writes that line and ends well, and the machine goes away. V0 stays |
+| V1 wins | The exam starts right after |
+| A stop in the middle | Each block goes to storage when it is whole. None is played twice, and the answer is made once |
+| Time and price | About 10 minutes more (8 core seconds a council and table, measured here on open people): **156 minutes, $3.97 in all.** If the councils think 1.3 times as long, 185 minutes and $4.72 |
+| The cap | $5.00 instead of $4.50 while the switch is on, the most the manager allowed. If the councils are the slow ones, the exam's last tables would run into it, and the finished ones stay |
+
+**It is a small program of its own, `tools/exam/people_first.py`, and not a part of the exam's job.** The exam's job and reader don't have a line about it: what decides on a version stays the code that three exams have used. With the switch off, the config is the same as without this program. When it is on, step 2 of the launch says so in capitals,
+and stops if the settings file would start the exam without the people.
+
+It asks about V1 only. A "no" there would stop a new file's exam too, so the kit refuses the switch while a new file sits.
+
 ## A new file of ours in the same exam ("F"), off
+
+**The manager has said that these two comparisons are the right ones** (25 December 2026, 10:45 UTC). F with V1 needs his word first.
 
 A second switch with a page of its own, `new_file.json` (`sits`: "no"). While it is off, nothing above changes. With it on, F sits twice:
 
@@ -227,4 +253,5 @@ A second switch with a page of its own, `new_file.json` (`sits`: "no"). While it
 | --- | --- | --- |
 | This page | 11:00 UTC | 10:43, the pilot's sizes 11:05 |
 | Config, reader and tests | 12:30 UTC | 10:55, the second switch (F) 11:17 |
+| The sealed people first | | 11:40 UTC |
 | The small whole run passed | 13:30 UTC | About 13:40: one of its files trains until 12:10, then it plays about 80 minutes |

@@ -383,7 +383,7 @@ def test_the_new_files_launch_steps(kit, tmp_path, monkeypatch):
 def test_the_settings_and_the_files(kit, tmp_path, monkeypatch):
     assert kit.settings(str(tmp_path)) == "ready" and "already exists" in kit.settings(str(tmp_path))
     got = dict(x.split("=", 1) for x in (tmp_path / kit.SETTINGS).read_text().splitlines() if "=" in x and x[0] != "#")
-    assert (got["PROJECT"], got["RUN_NAME"]) == ("p", "exam-fourth-1") and float(got["BUDGET_USD"]) <= 5 and got["TRAINER_CONFIG"] == str(tmp_path / kit.CONFIG)
+    assert (got["PROJECT"], got["RUN_NAME"]) == ("p", "exam-fourth-1") and got["BUDGET_USD"] == "4.50" and got["TRAINER_PYTHON_MODULE"] == "tools.exam.job" and got["TRAINER_CONFIG"] == str(tmp_path / kit.CONFIG)
     cfg = json.loads((tmp_path / kit.CONFIG).read_text())
     assert {f["file"] for f in cfg["files"].values()} | {"exam-stranger.bps", "exam-small.bps"} == {x.split(":")[1] for x in got["REUSE_ARTIFACTS"].split(",")}
     changed, size = [], {f["file"]: f["bytes"] for f in cfg["files"].values()}
@@ -427,6 +427,7 @@ def test_the_sealed_people_first(kit, tmp_path, monkeypatch):
     assert kit.settings(str(tmp_path)) == "ready"
     env = tmp_path / kit.SETTINGS
     assert env.read_text().count("TRAINER_PYTHON_MODULE=tools.exam.people_first\n") == 1 and "tools.exam.job" not in env.read_text()
+    assert env.read_text().count("BUDGET_USD=5.00\n") == env.read_text().count("BUDGET_USD=") == 1
     monkeypatch.setattr(kit.subprocess, "run", lambda cmd, **_: kit.subprocess.CompletedProcess(cmd, 0, "abc1234\n" if cmd[1] == "log" else "\n", ""))
     assert kit.sources(str(tmp_path)).endswith("THE SEALED PEOPLE ARE OPENED FIRST, once and for good, by this word: " + YES["word on them"])
     # The exam's job alone would start without the people, so such a pair of files is stopped before it costs anything.

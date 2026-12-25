@@ -1,4 +1,4 @@
-# Launch: the fourth exam, the next council against today's (cap $4.50)
+# Launch: the fourth exam, the next council against today's (cap $4.50, or $5.00 with the sealed people first)
 
 `PLAN.md` says what it is. The manager launches it from the owner's Mac after the owner's yes, in this order. Stop at anything unexpected. Never raise `BUDGET_USD`. Nothing else of more than 8 vCPUs may run in the project
 at the same time.
@@ -15,6 +15,12 @@ at the same time.
 - the owner has said yes, and his words on the attackers stand in `owner on memory`.
 
 On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second`, `~/.config/pokerscribe/cloud-s1b-bp2-a0.env`.
+
+**If the sealed people come first** (the manager's choice, after he has read the council's own job; `PLAN.md`, "The sealed people first"): put `sealed people first` on "yes" in `settings.json` and write his `word on them`: who, when, and the commit from `frozen in`. Commit it to main. Then:
+
+- step 2 ends with `THE SEALED PEOPLE ARE OPENED FIRST` and that word, and the budget in step 4 is $5.00;
+- step 7 first prints their page. **If the new council didn't win there, the exam never started and the run is over.** That is the answer, not a fault. The three judging seeds are still unused;
+- the sealed seed (1,317,861) is used up then, whatever it said.
 
 **The mark `council's code`** says which code of the engine was seen to play both councils' very hands. `same_councils.py` checks that on lab files, on a free container, and `prepare.py code` prints it. If the engine changes afterwards,
 step 2 refuses the launch.
@@ -37,7 +43,7 @@ cd ~/pokerscribe && python3 docs/research/runs/exam/fourth/prepare.py settings &
 cd ~/pokerscribe && python3 docs/research/runs/exam/fourth/prepare.py files
 ```
 
-**4. The checks.** `leftovers` must find nothing running, `check` must pass, and the dry run must show `c4a-highcpu-64`, Spot, and a $4.50 budget. If today's Spot price is above `SPOT_PRICE_PER_HOUR`, put today's in
+**4. The checks.** `leftovers` must find nothing running, `check` must pass, and the dry run must show `c4a-highcpu-64`, Spot, and a $4.50 budget ($5.00 with the sealed people first). If today's Spot price is above `SPOT_PRICE_PER_HOUR`, put today's in
 the settings file.
 
 ```bash
@@ -98,6 +104,7 @@ owner's words on the attackers. Nothing else changes: step 2 names the file, ste
 **If something isn't as it must be**
 
 - **"council isn't yes"**, or a field "still empty": the new council isn't ready. Nothing to launch.
+- **"starts another program than this config asks for"** (step 2): the settings file and the config don't belong together. Remove both and make them again.
 - **"The known reading didn't repeat"**, or a known bad version wasn't refused: no answer about anybody. Don't launch again. The owner hears it first.
 - **"THE COUNCIL'S CODE IS ANOTHER ONE"** (step 2): somebody has changed the engine since. Don't write the new mark in by hand. `same_councils.py` has to say first that the hands are still the same.
 - **The time runs out.** The finished tables stay in the bucket, and `prepare.py result` says what is missing. Without the last tables there is no answer, and today's council stays. Never raise the cap.
