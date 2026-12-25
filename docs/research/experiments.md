@@ -12610,6 +12610,19 @@ The second rented job of the day, planned and with its bars written before the l
 - **Wrong the same way at every table, but small:** the luck of choosing the best of several moves (0.8 ± 0.1 bb) and the file's own move, worth 2.0 ± 0.4 more than the play-outs say.
 - One number for all tables, on the call or on the price, can't mend this. No new seeds.
 
+## Two files: a practised strategy for hands against players who are surely unlike us doesn't pay for its own safety (25 Dec 2026, $0)
+
+**`runs/council/two_files/README.md`.** At our first decision of a hand, if everybody still in is surely unlike us and has paid a small price, the whole hand is played from a second file that practised with weak players (`second=`, `second-pays=`, off by default). Lab files, four candidates, one reading over six machines. Plan, prices and rule written before any figure. Nothing adopted.
+
+- **Nobody passes.** On today's council T with `gr10` wins +3.4 ± 1.2 bb/100 more at the three tables whose makers it never met (2.9 errors) and is as safe as today's bot, but its chance to pass the exam is 0.10 where one half was asked. With `td20` +1.4 ± 1.2.
+- **On the next council it wins nothing:** +1.1 ± 1.5 with `gr10`, -2.5 ± 1.4 with `td20`, against the same council without a second file at the same safety.
+- **Why:** the second file's own hands win +5 to +8 bb/100. But an attacker wins more from an open hand on top of it, so the council's price goes from 0.06 to 0.11 (T) or from 0.16 to 0.20 (V) blinds a hand, and that costs 4 to 8.
+- **Safety held at the prices played,** by strikes at each candidate's own five councils: the best plan +4.8 to +7.2 bb/100 against +8.1 at today's bot. The second file plays 0.1 to 0.5% of the hands among strong strangers and costs nothing there.
+- Two or three trainings of each file agree within their errors.
+- **To be worth asking again** two things have to change together: a safety that costs half as much, and no loss among strong strangers (0.5 ± 0.2 now, from the council's own moves). Then the chance would be about 0.9 instead of 0.10. One of them alone isn't enough.
+- **The next council alone** (P 0.16) against today's bot: formula +4.7 ± 2.3, amateur **-7.0 ± 2.2,** learned -2.4 ± 1.0, folk +5.2 ± 2.7, gut +26.1 ± 2.9. So it can't go to the exam alone either.
+- Seeds 1,318,651 to 1,318,700; weak players 1,316,628 and the folk's open people of 1,317,856.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
