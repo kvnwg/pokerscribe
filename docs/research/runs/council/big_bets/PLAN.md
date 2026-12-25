@@ -86,3 +86,42 @@ The first asking had two faults, and the control showed both. Its answers for re
 
 **So the rule stands as written, and a second, stricter reading stands beside it:** the gap must be at least 0.05 **more than the control's** too. The control's figure is the mean of G's and R's own forecasts about their own players in bets of 1.5 to 3 pots, the largest that they face. Only if both readings are clear is it called a gap between people and models, and step 4 begins.
 
+# Step 4: one correction, and one run in chips (15:27 UTC, before any figure of it)
+
+Step 2's gap is clear by both readings, so this may begin. It is an input for the version after next. **It adopts nothing, and it is off by default** (`shy=`, only for trials).
+
+**The correction.** After the flop, against a bet, a model stays in less often than it says. A hand that a share u of all hands beat on this board is called or raised with exp(-c u) of the model's chance. So the best hand is never let go and the worst ones go first. c is a number for each of the six sizes of bet. It is the same for every player and at every table, and never below 0: nobody is made to call more. Two forms:
+
+- **one:** the same six numbers for all kinds of model;
+- **each:** six numbers of its own for each kind.
+
+**Learning, on half of the people** of step 2's cases (by a hash of their number): c is where the foretold equals the seen, in the average of the four kinds for "one" and in the kind alone for "each". **Of the two forms the one whose average of the four kinds loses fewer bits on that same half goes on.** The other is reported and not played.
+
+**The check, on the other half,** with corrected models in everything (the notes, the reading of the hand, the answer). Both must hold, or no chips are played:
+
+- the rule's figure (seen less foretold over 1.5 pots) is within 0.03 of zero;
+- the average of the four kinds loses fewer bits a decision than without the correction, all sizes together, by 2.5 errors, paired.
+
+**The chips, once.** V1b with the correction against V1b, on the same cards, paired by session, priced, on the lab file. 120 sessions of 300 hands at each of three tables, without the kinds related to the players:
+
+| Table | Kinds | Players | Cards |
+| --- | --- | --- | --- |
+| Formula | TDR | 1,316,676 | 1,318,538 |
+| Amateur | GTD | 1,316,676 | 1,318,539 |
+| Folk, open people | GTDR | 1,317,852 | 1,318,540 |
+
+These two of the exam's kinds are fixed now because step 3 has them at the two ends: at formula huge bets win most of the exam's own kinds, at amateur they lose.
+
+- **It goes on the list for the version after next** if the three tables together (their plain mean) are ahead by 2.5 errors, and none is behind by 2.5 errors.
+- **If one is behind by 2.5 errors, it stops.** Anything else: nothing is shown, and the page says so.
+- Reported beside it and deciding nothing: the difference in bets of more than three pots, and thinking time.
+
+| Trade-off | What it may cost | What catches it |
+| --- | --- | --- |
+| People who call too much are bet into less | Chips at tables of real calling stations | Formula, where huge bets win |
+| One number for flop, turn and river | The gap is three times as big on the river | The check says how much is left by street |
+| Learned from the people of five sites | At other tables it may be too much or too little | The folk are a sixth site, and the exam's kinds are none |
+| No guard at our own G players | It would be behind there: G's players call big bets more than people do | Known beforehand. A better belief about people is a worse one about them |
+
+**Somebody who fakes weakness on purpose** gets fewer and smaller huge bets from us, so this can only take away from what such a person wins with traps. It isn't measured here.
+
