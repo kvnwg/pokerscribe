@@ -249,7 +249,7 @@ def replay(session, rule):
         if rule.now:
             for p in range(1, 6):
                 spent[p] += costs[p] / many
-                given[p] = booked_on(given[p], h["gave"][p], rule.floor + many * spent[p])
+                given[p] = booked_on(given[p], h["gave"][p], rule.floor + (rule.own if rule.own is not None and many == 1 else many) * spent[p])
             table_spent += sum(costs) / many
             continue
         for p in range(1, 6):

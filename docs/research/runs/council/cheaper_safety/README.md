@@ -104,7 +104,34 @@ Its weak points, to be measured: how much it jumps, and lines that the file play
 
 **The bar for a second step:** a rule promises at least +3 bb/100 over the flat price at equal safety, in the plain mean of the five kinds. Otherwise this page ends with a "no".
 
+## Step 2: the plan (written 25 December, 21:45 UTC, before a hand of it was played)
+
+**The question.** Does an account that counts by who can still be a council win more at weak tables than the flat price, live and on fresh cards, at the same safety?
+
+**Three councils,** all with V2's words (`salt=1&home=seat&agree=off&bluffs=agree&credit=5`, `pays=0.13`: as safe as today's bot by `../planner/EQUAL_SAFETY.md` and by my own sums), related models
+sitting out, on the lab file:
+
+| | Added words | What they do |
+| --- | --- | --- |
+| V2 | | The flat price, as now |
+| F | `counts=now` | What was used on a player counts by who can still be a council now |
+| G | `counts=now&own=X` | The same, and once **everybody else is surely no council**, a player's own account need only cover the part X of what is used on them. The rest may come from what the other players gave and we haven't used |
+
+**Why G.** At a table of weak players four of five accounts run empty while the fifth overflows. Nobody loses by moving it, as long as we are the only council there: all we spend is still covered by what the table gave. Against five councils G
+is F, and F is V2. **The one who gains by G is an attacker who sits with one of ours among weak players: they pay for him.** That is why X isn't chosen for the weak tables, but by this:
+
+> X is the smallest of 0, 0.25, 0.5 and 0.75 with which such an attacker's upper bound isn't above today's bot's at five councils (+12.5 bb/100 by this study's payers). The strike comes from `among` (one of ours,
+> four weak players, `trap6`), four kinds together. If none of them does it, G isn't played.
+
+**The rule.** 80 sessions of 300 hands at each of the five kinds, cards 1,318,861 to 1,318,865, the same for all three. Read once. **G passes (F, if there is no G) if it is ahead of V2 by 2.5 errors in the plain mean of the five kinds and
+behind at no kind by 2.5 errors.** F against V2 is told beside it and decides nothing if there is a G.
+
+**Before that:** every old name plays the same hands (the council's whole test set, and a run of old names before and after the change). **At five councils:** the planner's attacker plays live councils of all three kinds on the same cards
+(1,318,866); the hands in which F or G does anything else than V2 are counted. There should be next to none; they come from councils that take each other for strangers for a while.
+
+**What it can't tell:** the lab file isn't our best file, and passing adopts nothing.
+
 ## Seeds
 
-`cheaper-safety`, 1,318,841 to 1,318,880 (`docs/research/seeds.json`): acting weak 1,318,841, the strikes 1,318,842, the payers 1,318,843, the weak tables' cards 1,318,851 to 1,318,855 (formula, amateur, learned, gut, folk); held for a second step 1,318,861 to 1,318,868; practice, never counted, 1,318,879 and 1,318,880.
+`cheaper-safety`, 1,318,841 to 1,318,880 (`docs/research/seeds.json`): acting weak 1,318,841, the strikes 1,318,842, the payers 1,318,843, one of ours among weak players 1,318,844 (acting weak there 1,318,845), two of ours at a weak table 1,318,846, the weak tables' cards 1,318,851 to 1,318,855 (formula, amateur, learned, gut, folk); the second step 1,318,861 to 1,318,865 (weak tables) and 1,318,866 (five councils), held 1,318,867 and 1,318,868; practice, never counted, 1,318,879 and 1,318,880.
 Weak players: 1,316,671 of the exam's tuning range and the folk's open tables 1,317,849, as in `../planner/`; who acts weak acts like 1,316,627.
