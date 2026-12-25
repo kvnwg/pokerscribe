@@ -10,7 +10,7 @@ How many bits a decision each loses against the truth, the player's own strategy
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | The truth | +259 | 0 | 0 | 0 | 0 | 0 | 0 |
 | The right maker, other people | +207 | 0.028 | 0.126 | 0.263 | 0.146 | 0.087 | 0.117 |
-| Our four kinds, their average | +102 | 0.068 | 0.316 | 0.594 | 0.365 | 0.295 | 0.349 |
+| Our four kinds, their average | +102 | 0.067 | 0.316 | 0.594 | 0.365 | 0.295 | 0.348 |
 | The pot, weighed by fit | +71 | 0.060 | 0.290 | 0.547 | 0.332 | 0.315 | 0.367 |
 | **The pot less the average** | -30 | -0.008 ± 0.002 | -0.026 ± 0.003 | -0.047 ± 0.006 | -0.033 ± 0.004 | +0.020 ± 0.005 | +0.019 ± 0.007 |
 

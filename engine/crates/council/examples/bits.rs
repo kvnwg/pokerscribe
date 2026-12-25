@@ -279,10 +279,10 @@ impl Fitted {
     }
 }
 
-/// [`foretold`] by the fitted models of each player: four numbers for each decision and model.
-fn foretold_by_fitted(models: &[&Model], fitted: &[Fitted], (s, ids): &Played, us: usize, numbers: &mut Vec<f32>) {
+/// [`foretold`] by the fitted models: `fitted` has several sets of them, each by player, and each set gets four numbers for each decision and model.
+fn foretold_by_fitted(models: &[&Model], fitted: &[Vec<Fitted>], (s, ids): &Played, us: usize, numbers: &mut [Vec<f32>]) {
     let starts = Starts::get();
-    let mut ranges: Vec<Vec<Range>> = vec![vec![]; s.num_players()];
+    let mut ranges: Vec<Vec<Vec<Range>>> = vec![vec![]; s.num_players()];
     let mut boards = Boards::default();
     let mut at = begun(s);
     for m in s.history() {
@@ -291,21 +291,29 @@ fn foretold_by_fitted(models: &[&Model], fitted: &[Fitted], (s, ids): &Played, u
             boards.see(at.board());
             let board = mask(at.board());
             let held = starts.at(s.hole_cards(seat));
-            let fitted = &fitted[ids[seat] as usize - 1].chosen;
+            let who = ids[seat] as usize - 1;
             let all = &mut ranges[seat];
             if all.is_empty() {
-                *all = vec![Range::any(); fitted.len()];
+                *all = fitted.iter().map(|x| vec![Range::any(); x[who].chosen.len()]).collect();
             }
             let o = Seen::new(&at, m.action);
             let places = places(&boards, o.street);
             let count = starts.hands.iter().filter(|h| board & mask(&h[..]) == 0).count() as f64;
-            for ((i, _, fit), range) in fitted.iter().zip(all) {
-                if o.street > 0 {
-                    range.after(board);
+            let mut any = Range::any();
+            if o.street > 0 {
+                any.after(board);
+            }
+            // What a model does here is asked once for all sets.
+            let mut asked: Vec<Option<ByHand>> = models.iter().map(|_| None).collect();
+            for ((fitted, ranges), numbers) in fitted.iter().zip(all).zip(numbers.iter_mut()) {
+                for ((i, _, fit), range) in fitted[who].chosen.iter().zip(ranges) {
+                    if o.street > 0 {
+                        range.after(board);
+                    }
+                    let (before, with) = (range.sum() / count, range.of(held));
+                    weigh(asked[*i].get_or_insert_with(|| ByHand::of(models[*i], &boards, &o, &any)), fit, &o, &places, range);
+                    numbers.extend([before, range.sum() / count, with, range.of(held)].map(|x| x.max(1e-30).ln() as f32));
                 }
-                let (before, with) = (range.sum() / count, range.of(held));
-                weigh(&ByHand::of(models[*i], &boards, &o, range), fit, &o, &places, range);
-                numbers.extend([before, range.sum() / count, with, range.of(held)].map(|x| x.max(1e-30).ln() as f32));
             }
         }
         at.apply(m.action).expect("a legal move");
@@ -389,19 +397,20 @@ fn main() {
         let mut kept: Vec<f32> = vec![];
         let library: Vec<&Model> = ours.iter().flatten().collect();
         let mut curves = vec![vec![Curves::default(); if pulls.is_empty() { 0 } else { library.len() }]; 5];
-        // By pull: which models and how well they foretold, then what they say.
-        let mut fits = vec![(vec![], vec![]); pulls.len()];
+        // By pull: which models and how well they foretold, by the hands seen. And all sets of them, by pull and then by the hands seen.
+        let mut who = vec![vec![]; pulls.len()];
+        let mut sets: Vec<Vec<Vec<Fitted>>> = pulls.iter().map(|_| vec![]).collect();
         for n in 0..=before {
             if when.contains(&n) {
                 for (notes, more) in notes.iter().zip(&more) {
                     kept.extend(notes.foretold().iter().flatten().chain(more).map(|&x| x as f32));
                 }
-                for (pull, (who, said)) in pulls.iter().zip(&mut fits) {
+                for ((pull, who), sets) in pulls.iter().zip(&mut who).zip(&mut sets) {
                     let fitted: Vec<Fitted> = curves.iter().map(|x| Fitted::of(x, &sizes, pull)).collect();
                     for x in &fitted {
                         who.extend(x.chosen.iter().flat_map(|x| [x.0 as f32, x.1 as f32]).chain(x.kinds.iter().map(|&x| x as f32)));
                     }
-                    hands[before..].iter().for_each(|hand| foretold_by_fitted(&library, &fitted, hand, us_at(&hand.1), said));
+                    sets.push(fitted);
                 }
             }
             if n == before {
@@ -432,9 +441,12 @@ fn main() {
         };
         write("notes", &kept);
         write("told", &numbers);
-        for (i, (who, said)) in fits.iter().enumerate() {
+        let sets: Vec<Vec<Fitted>> = sets.into_iter().flatten().collect();
+        let mut said = vec![vec![]; sets.len()];
+        hands[before..].iter().for_each(|hand| foretold_by_fitted(&library, &sets, hand, us_at(&hand.1), &mut said));
+        for (i, (who, said)) in who.iter().zip(said.chunks(when.len())).enumerate() {
             write(&format!("who{i}"), who);
-            write(&format!("said{i}"), said);
+            write(&format!("said{i}"), &said.concat());
         }
         let mut f = std::fs::File::create(format!("{out}/{name}-{session}.csv")).expect("written");
         writeln!(f, "who,hand,turn,street,free,did,pot,owed,live,we,shown,place").expect("written");
