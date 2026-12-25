@@ -47,6 +47,9 @@ cd ~/pokerscribe && python3 docs/research/runs/exam/next/prepare.py files
 **4. The checks.** `leftovers` must find nothing running, `check` must pass, and the dry run must show `c4a-highcpu-64`, Spot, and a $4.00
 budget. If today's Spot price is above `SPOT_PRICE_PER_HOUR`, put today's in the settings file.
 
+**The training's machine and its disk must be gone first.** The project may have 500 GB of fast disks in us-central1 in all, and the training's disk takes all of it. This exam's needs 140. So if `leftovers` still names
+the training's disk, take it away as the training's own `LAUNCH.md` says, once its files are safely in the bucket.
+
 ```bash
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-next.env leftovers
 ```
