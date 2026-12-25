@@ -220,3 +220,11 @@ def test_the_rule_in_chips():
     assert mean == 2 and error == pytest.approx(np.std(ahead, ddof=1) / 2 / 3**0.5) and what == "ON THE LIST"
     assert read.verdict({"a": level, "b": level, "c": level})[2] == "NOTHING SHOWN"
     assert read.verdict({"a": ahead + 9, "b": ahead + 9, "c": behind})[2] == "STOP, behind at c"
+
+
+def test_huge_bets_by_street(tmp_path):
+    rows = ["# 0 plain", "arm,session,hand,street,pot,move,bb", "1,40,0,1,100,R400,3", "1,40,1,1,100,R200,9", "2,41,2,3,100,R301,6", "2,41,3,0,100,R900,9", "1,42,4,1,100,C,9"]
+    (tmp_path / "a.moves.csv").write_text("\n".join(rows) + "\n")
+    won, count = read.by_street([tmp_path / "a.moves.csv"])
+    assert dict(count) == {(1, "1"): 1, (3, "2"): 1}
+    assert won[1, "1"][0] == 1 and won[1, "1"].sum() == 1 and won[3, "2"][1] == 2

@@ -10,6 +10,7 @@
     python3 read.py check DIR ASKED.csv CORRECTED.csv     the check on the other half, from `big ask` without and with `--shy`
     python3 read.py gain ROWS.moves.csv... step 3: all files of one maker together
     python3 read.py chips DIR              step 4's one run in chips, from chips.sh: all three tables and the rule
+    python3 read.py streets DIR            beside it: the bets of more than three pots after the flop, by street, without and with the correction
     python3 read.py moves ROWS.moves.csv... beside it: which moves V1b's bets of more than three pots after the flop are
 
 Needs numpy.
@@ -463,6 +464,30 @@ def show_chips(folder):
     print(f"together {mean:+6.2f} ± {error:4.2f}: {what}")
 
 
+def by_street(paths):
+    """{(street, arm): [bb/100 by session]} and {(street, arm): bets} for our bets of more than three pots after the flop."""
+    won, count = defaultdict(lambda: np.zeros(SESSIONS * len(paths))), defaultdict(int)
+    for i, path in enumerate(paths):
+        with open(path) as f:
+            for r in csv.DictReader(x for x in f if not x.startswith("#")):
+                if ours(r) > 3 and int(r["street"]) > 0:
+                    won[int(r["street"]), r["arm"]][i * SESSIONS + int(r["session"]) % SESSIONS] += float(r["bb"]) * 100 / HANDS
+                    count[int(r["street"]), r["arm"]] += 1
+    return won, count
+
+
+def show_streets(folder):
+    print("| Table | Street | Without: bets | bb/100 | bb a bet | With: bets | bb/100 | bb a bet | Difference |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    for table in TABLES:
+        won, count = by_street(sorted(Path(folder).glob(f"chips-{table}-???.moves.csv")))
+        for a in "12":
+            won[0, a], count[0, a] = sum(won[s, a] for s in (1, 2, 3)), sum(count[s, a] for s in (1, 2, 3))
+        for street in (1, 2, 3, 0):
+            cells = [f"{count[street, a]} | {won[street, a].mean():+.2f} | {won[street, a].sum() * HANDS / 100 / max(count[street, a], 1):+.1f}" for a in "12"]
+            less = won[street, "2"] - won[street, "1"]
+            print(f"| {table} | {STREETS[street] if street else 'all three'} | {' | '.join(cells)} | {less.mean():+.2f} ± {less.std(ddof=1) / len(less) ** 0.5:.2f} |")
+
+
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
-    {"count": show_count, "draw": draw, "truth": show_truth, "control": show_control, "halves": write_halves, "learned": show_learned, "check": show_check, "ask": show_ask, "gain": lambda *x: show_gain(x), "chips": show_chips, "moves": lambda *x: show_moves(x)}[what](*rest)
+    {"count": show_count, "draw": draw, "truth": show_truth, "control": show_control, "halves": write_halves, "learned": show_learned, "check": show_check, "ask": show_ask, "gain": lambda *x: show_gain(x), "chips": show_chips, "streets": show_streets, "moves": lambda *x: show_moves(x)}[what](*rest)

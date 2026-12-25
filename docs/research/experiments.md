@@ -12501,6 +12501,18 @@ bb/100 over R4 in the same seat, both tests together:
 - **Afterwards, deciding nothing:** the whole loss is in our bets of more than three pots (-28.5 ± 7.0), which the say makes less often. The plain average believes too often that huge bets get called (0.21 against the truth's 0.15 at formula players), the say is nearer the truth, and wins less. A better forecast isn't always more chips.
 - Seeds 1,318,521 to 1,318,526. 1,318,531 to 1,318,545 were never played.
 
+## Real people call big bets far less often than our models think, but putting that right wins no chips (25 Dec 2026, $0)
+
+**`runs/council/big_bets/README.md`.** 1.9 million recorded hands of 2009, nameless, no IPN folder. Plan, rules and the correction's check written before each counted figure, each read once. Nothing adopted, `shy=` is off by default.
+
+- **The gap is clear.** Against bets of more than 1.5 pots after the flop people stay in 0.097 ± 0.006 less often than the average of our four kinds foretells (14,382 cases, 6,144 people; 0.05 and 2.5 errors were asked). Over six pots they stay in 0.10 of the time, our models say 0.22. The doubles and the single people (D, P) are nearly right, the invented players (G) are furthest off, and the river is worst.
+- **A control of the way itself:** practice players with known strategies went down the same path, off by 0.001 to 0.003. It first showed two faults, mended before the reading.
+- **How much hangs on it:** bets of more than three pots carry 28 to 47% of V1b's gain where it gains, and 9 to 39% of today's council's. At the amateurs V1b's lose 9.1 ± 1.8 bb/100.
+- **A correction by size of bet, learned on half of the people, is right about the other half:** the gap goes from -0.0997 to 0.0000 ± 0.0086, with 0.033 ± 0.004 fewer bits a decision.
+- **In chips it stops** (V1b with it less V1b, 120 sessions a table): formula **-7.5 ± 2.8**, amateur +5.2 ± 2.4, folk's open people -2.6 ± 3.3, together -1.7 ± 1.6. The rule was none behind by 2.5 errors.
+- **Afterwards, deciding nothing:** it halves our huge bets after the flop. On the flop, where most of them are, those that stay win as much apiece as all of them did. So it costs where they win and helps where they lose. After the say it is the second better forecast that wins less at invented players.
+- Seeds 1,318,531 to 1,318,540. 1,318,541 to 1,318,545 were never played.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
