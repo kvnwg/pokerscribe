@@ -9,13 +9,16 @@
 
 **Today's council stays within its bar, also against `trap6` and also on the outside bot's file.** The best trick is worth about +2 bb/100 over a session, and +5 is allowed.
 
+**The answer for the outside bot's file comes from the session on `claude/trap-on-b-1`** (`../../outside_bot/council_on_b/trap/`), which plays 100 sessions there. The manager gave it that job at 04:45 UTC. I saw the message at 05:59, when my 16 sessions had played and been read. So they stay here as a first look, and nothing is decided by them. **One thing that reading needs from here:** "a strike brings more than its
+price" doesn't yet mean "it can be milked". The accounts book less than acting weak costs, so the trick over a whole session has to be counted.
+
 | Today's safer council, 16 sessions | Our bigger tree's file | The outside bot's file |
 | --- | --- | --- |
 | `trap6` wins from five open councils, big blinds a hand | +0.298 ± 0.066 | **+0.347 ± 0.049** |
 | `fcpa6` | +0.106 ± 0.051 | +0.193 ± 0.066 |
 | Does a strike bring more than its price of 0.30? | No, but only just | **Yes, by a little** |
 | The best trick over a session: calls at most one big blind for 5 hands, strikes until the credit is gone | +1.7 ± 0.5 | **+2.2 ± 0.4** |
-| Calls everything for 5 hands to buy more open ones | (follows) | -4.2 ± 3.1 |
+| Calls everything for 5 hands to buy more open ones | (follows with "A safe version") | -4.2 ± 3.1 |
 | Calls everything for 10 hands | (follows) | -8.8 ± 5.7 |
 
 - **Why a strike can bring more than its price and the trick still doesn't pay:** the accounts book far less than acting weak costs. Who calls everything for 10 hands loses 92 ± 7 big blinds to five open councils, and buys 187 hands that bring 65.

@@ -23,7 +23,7 @@ strikes)
   done; done;;
 paper)
   run paper/acts_gave.csv "$X/gifts" --file "$F" --who limps:1,small:1,small:3,gives:6,stays,calls --tables 1316627 --seed 1317941 --sessions 200 --hands 20 --price 100 --shown 400
-  versions | grep -v rich= | while IFS=$'\t' read -r key words; do n=calls-$key
+  versions | grep -v -e rich= -e ^average.*pays=0.06 -e ^todaysafe | while IFS=$'\t' read -r key words; do n=calls-$key      # not for the one that isn't safe anyway, nor for today's twice
     run paper/notes_$n.txt "$X/warm" --file "$F" --council "$words" --weak calls --tables 1316627 --seed 1317947 --sessions 400 --hands 3,5,10 --write 16 --odds paper/odds_$n.txt --chips paper/chips_$n.txt < /dev/null
   done
   versions | grep -v rich= | cut -f2 | grep -o 'pays=[0-9.]*' | sort -u | while IFS== read -r _ price; do for w in limps:1 small:1 small:3 gives:6; do n=${w//:/}
