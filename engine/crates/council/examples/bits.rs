@@ -496,7 +496,7 @@ fn main() {
             lived(&mut pasts, &hands[n]);
             if !pulls.is_empty() {
                 for seat in (0..s.num_players()).filter(|&p| p != us) {
-                    learn(&library, s, us, seat, FLOOR, &mut curves[ids[seat] as usize - 1]);
+                    learn(&library, s, us, seat, &moods[seat], FLOOR, &mut curves[ids[seat] as usize - 1]);
                 }
             }
         }

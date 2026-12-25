@@ -42,26 +42,28 @@ The manager fixed it at 11:09 UTC for that job (`../next_version/PLAN.md`). Thre
 - **So about +0.50 stays,** in the council's other changes: calls, bets for value, checks.
 - The reading: `reading-softer.txt`.
 
-**The weak tables are read too (25 December 2026, 08:59 UTC, once): "no extra bluffs" at its safe price of 0.15 wins the most of all safe versions, +27.7 ± 6.1 bb/100 more than today's council over the four kinds. But all of that comes from the blind kind and the formula players.** Over the first three kinds together it is +3.7 ± 5.3, so nothing clear. **The second round rests since 12:11 UTC** (below, "Where the second round stands"): the rented job for the version chosen here comes first. The best trick on paper is read again at the same time, because the first sample was too small (below, "A safe version").
+**The weak tables are read too (25 December 2026, 08:59 UTC, once): "no extra bluffs" at its safe price of 0.15 wins the most of all safe versions, +9.2 ± 2.0 bb/100 more than today's council over the four kinds. But all of that comes from the blind kind and the formula players.** Over the first three kinds together it is +1.2 ± 1.8, so nothing clear. **The second round** rests, for the planner (`../planner/`; below, "Where the second round stands"). The best trick on paper is read again at the same time, because the first sample was too small (below, "A safe version").
+
+**Corrected on 25 December 2026, 15:45 UTC:** until then every figure of this part was three times too large. My reader gave the big blinds of a whole session of 300 hands and called them bb/100. The order and the number of errors each result is from 0 stay the same.
 
 | 80 sessions a kind, bb/100 more than the plain file | formula | amateur | learned | blind kind | **all four** | Minus today's council, all four | The same, first three kinds |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Today's, 0.06 | +49 ± 8 | +26 ± 8 | +27 ± 5 | +88 ± 12 | +47.4 ± 4.3 | | |
-| Today's, 0.07 | +44 ± 7 | +22 ± 8 | +27 ± 5 | +83 ± 12 | +43.9 ± 4.1 | -3.5 ± 1.2 | -3.1 ± 1.5 |
-| Today's, 0.09 | +40 ± 7 | +23 ± 8 | +25 ± 5 | +79 ± 12 | +41.5 ± 4.1 | -6.0 ± 1.6 | -5.2 ± 1.8 |
-| The average, 0.24 | +56 ± 10 | +1 ± 9 | +19 ± 4 | +152 ± 22 | +57.2 ± 6.6 | +9.7 ± 6.0 | -8.6 ± 5.3 |
-| The average, the credit buys today's | +65 ± 11 | +14 ± 10 | +25 ± 5 | +151 ± 19 | +63.7 ± 6.1 | +16.2 ± 4.9 | +0.5 ± 4.3 |
-| Two errors off, 0.21 | +59 ± 11 | +14 ± 8 | +19 ± 4 | +126 ± 15 | +54.5 ± 5.2 | +7.1 ± 4.6 | -3.2 ± 4.6 |
-| **No extra bluffs, 0.15** | +74 ± 12 | +14 ± 10 | +26 ± 5 | +187 ± 20 | **+75.1 ± 6.5** | **+27.7 ± 6.1** | **+3.7 ± 5.3** |
-| No extra bluffs, no extra folds, 0.16 | +71 ± 12 | +6 ± 9 | +24 ± 5 | +125 ± 20 | +56.4 ± 6.4 | +9.0 ± 5.8 | -0.4 ± 5.2 |
-| *Not safe:* the average, 0.06 | +141 ± 14 | +1 ± 10 | +34 ± 7 | +197 ± 22 | +93.0 ± 7.2 | +45.6 ± 6.5 | +24.3 ± 5.7 |
+| Today's, 0.06 | +16.4 ± 2.7 | +8.6 ± 2.7 | +9.1 ± 1.5 | +29.2 ± 3.9 | +15.8 ± 1.4 | | |
+| Today's, 0.07 | +14.7 ± 2.4 | +7.4 ± 2.7 | +8.9 ± 1.5 | +27.6 ± 3.8 | +14.6 ± 1.4 | -1.2 ± 0.4 | -1.0 ± 0.5 |
+| Today's, 0.09 | +13.2 ± 2.3 | +7.5 ± 2.7 | +8.2 ± 1.5 | +26.4 ± 3.8 | +13.8 ± 1.4 | -2.0 ± 0.5 | -1.7 ± 0.6 |
+| The average, 0.24 | +18.6 ± 3.5 | +0.4 ± 3.1 | +6.4 ± 1.4 | +50.8 ± 7.4 | +19.1 ± 2.2 | +3.2 ± 2.0 | -2.9 ± 1.8 |
+| The average, the credit buys today's | +21.6 ± 3.5 | +4.6 ± 3.3 | +8.3 ± 1.8 | +50.3 ± 6.3 | +21.2 ± 2.0 | +5.4 ± 1.6 | +0.2 ± 1.4 |
+| Two errors off, 0.21 | +19.7 ± 3.7 | +4.8 ± 2.8 | +6.4 ± 1.3 | +41.9 ± 4.9 | +18.2 ± 1.7 | +2.4 ± 1.5 | -1.1 ± 1.5 |
+| **No extra bluffs, 0.15** | +24.5 ± 4.1 | +4.7 ± 3.2 | +8.5 ± 1.7 | +62.4 ± 6.7 | **+25.0 ± 2.2** | **+9.2 ± 2.0** | **+1.2 ± 1.8** |
+| No extra bluffs, no extra folds, 0.16 | +23.6 ± 3.9 | +1.9 ± 3.0 | +8.1 ± 1.6 | +41.6 ± 6.7 | +18.8 ± 2.1 | +3.0 ± 1.9 | -0.1 ± 1.7 |
+| *Not safe:* the average, 0.06 | +47.0 ± 4.8 | +0.2 ± 3.4 | +11.2 ± 2.5 | +65.6 ± 7.3 | +31.0 ± 2.4 | +15.2 ± 2.2 | +8.1 ± 1.9 |
 
-- **At the amateurs no version of the average beats today's council.** The average itself wins 25 ± 10 less there, at either price; no extra bluffs 12 ± 10 less, which may be luck.
+- **At the amateurs no version of the average beats today's council.** The average itself wins 8 ± 3 less there, at either price; no extra bluffs 4 ± 3 less, which may be luck.
 - **It is the best of the five new versions with a safe price, on these very cards,** so its figure is a little too good, and it has to repeat on fresh cards.
-- **A price of 0.07 for today's council costs 3.5 ± 1.2 at the weak tables.** That is what the outside bot's version would pay to be off the line.
-- **The ban and the price together cost 18 ± 6** of what the average wins at 0.06.
+- **A price of 0.07 for today's council costs 1.2 ± 0.4 at the weak tables.** That is what the outside bot's version would pay to be off the line.
+- **The ban and the price together cost 6 ± 2** of what the average wins at 0.06.
 - **The second round is played,** by the rule below: no extra bluffs wins more than today's by more than two errors. It tries councils that leave out more, for a lower price.
-- **Where the second round stands (12:11 UTC).** The strikes at the soft tables are through for "never calls more" and for "neither bluffs nor calls more" (all 8 parts each). Of the thin slots 3 parts of 8 are through, and the 8 further parts of "no extra bluffs" are missing. **Nobody has read any of them.** It goes on when `../next_version/council_1/` no longer needs the cores. It is for the version after next: the form of the next one is fixed.
+- **Where the second round stands (14:03 UTC): it rests again,** because the planner (`../planner/`) goes first. The thin slots are complete; of the 8 further parts of "no extra bluffs" two are played and six are missing (10 to 15), about half an hour. **Nobody has read any of them.** This round is for the version after next: the form of the next one is fixed.
 - The reading: `reading-weak.txt`.
 
 **The answer for the outside bot's file is in: it stands exactly on the line** (`claude/trap-on-b-1`, `../../outside_bot/council_on_b/trap/`, 100 sessions). `trap6` wins +0.301 ± 0.020 from five open safer councils there, an open hand costs 0.30, and the best trick over a session is worth +2.1 ± 0.2 bb/100 (+5 is allowed). A price of 0.07 would cover it

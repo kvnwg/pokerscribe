@@ -153,19 +153,43 @@ impl Person {
         weights.iter_mut().zip(&on.sort).for_each(|(w, &x)| *w *= chances[x as usize]);
     }
 
-    /// What this person does with a hand of a sort.
-    pub(crate) fn act(&self, s: &State, f: &Facts, sort: u8, moods: &Moods, dice: &mut Dice) -> Action {
+    /// The spot of the player to act, by somebody who feels so: the side of the network, and what it makes of it.
+    fn at(&self, s: &State, moods: &Moods) -> (usize, Stance) {
         let mut x = sight(s);
         let street = s.street().index();
         feel(&mut x, street, moods);
-        let (side, stance) = self.stance(street, &x);
-        let traits = self.net.traits(street, sort as usize);
-        let [_, call, up] = self.net.does(&stance, traits, !f.free(), f.can_raise);
+        self.stance(street, &x)
+    }
+
+    /// The raise that this person makes with a hand of a sort, once it raises.
+    fn raise_at(&self, s: &State, (side, stance): &(usize, Stance), sort: u8, dice: &mut Dice) -> Action {
+        let view = View::new(s, s.current_player().expect("somebody is to act"), 0);
+        let size = dice.unit();
+        let traits = self.net.traits(s.street().index(), sort as usize);
+        raise(&self.net, &view, &self.net.sizes_of(*side, stance, traits), size, dice.below(INSIDE))
+    }
+
+    /// The same for somebody whose chances are corrected ([`crate::fitted`]).
+    pub(crate) fn raise(&self, s: &State, sort: u8, moods: &Moods, dice: &mut Dice) -> Action {
+        self.raise_at(s, &self.at(s, moods), sort, dice)
+    }
+
+    /// The chances of folding, checking, calling and raising with a hand of a sort.
+    pub(crate) fn chances(&self, s: &State, f: &Facts, sort: u8, moods: &Moods) -> [f64; 4] {
+        let (_, stance) = self.at(s, moods);
+        let traits = self.net.traits(s.street().index(), sort as usize);
+        let [stop, call, up] = self.net.does(&stance, traits, !f.free(), f.can_raise);
+        if f.free() { [0.0, stop + call, 0.0, up] } else { [stop, 0.0, call, up] }
+    }
+
+    /// What this person does with a hand of a sort.
+    pub(crate) fn act(&self, s: &State, f: &Facts, sort: u8, moods: &Moods, dice: &mut Dice) -> Action {
+        let at = self.at(s, moods);
+        let traits = self.net.traits(s.street().index(), sort as usize);
+        let [_, call, up] = self.net.does(&at.1, traits, !f.free(), f.can_raise);
         let u = dice.unit();
         if u < up {
-            let view = View::new(s, s.current_player().expect("somebody is to act"), 0);
-            let size = dice.unit();
-            raise(&self.net, &view, &self.net.sizes_of(side, &stance, traits), size, dice.below(INSIDE))
+            self.raise_at(s, &at, sort, dice)
         } else if u < up + call {
             crate::spot::check_or_call(f)
         } else {

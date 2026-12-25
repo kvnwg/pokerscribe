@@ -1,5 +1,5 @@
 //! People fold to big bets more often than our models think: `docs/research/runs/council/big_bets/README.md`. One correction for that, the same for every
-//! player and at every table. **For a trial only** ([`crate::agent::Trial::shy`]): no named council has it.
+//! player and at every table. **Off unless a name asks for it** (`shy=...`, [`crate::agent::Trial::shy`]): the frozen councils don't.
 //!
 //! After the flop and against a bet, a hand that a share u of all hands beat on this board stays in with exp(-c u) of the chance that the model gives it. So
 //! the best hand is never let go, and the worst ones go first. c is one number for each size of bet.

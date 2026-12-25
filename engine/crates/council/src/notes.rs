@@ -8,6 +8,7 @@ use nlhe::{EvalRanker, State};
 use crate::cards::{mask, Starts};
 use crate::fitted::{Tailor, Way};
 use crate::models::{likely_before, range, Model};
+use crate::people::Moods;
 use crate::reading::Reading;
 
 /// The surest a player must be unlike us before the council may act.
@@ -116,6 +117,11 @@ impl Notes {
         self.paid = (self.paid - cost + gave).max(0.0);
     }
 
+    /// The same for an account that may go below 0 ([`crate::agent::Trial::debts`]): then bad luck in what is booked isn't forgotten either.
+    pub fn settle_with_debts(&mut self, cost: f64, gave: f64) {
+        self.paid += gave - cost;
+    }
+
     /// How much each model of a kind counts: 1 for the one that fits best.
     pub fn weights(&self, kind: usize) -> Vec<f64> {
         let best = self.models[kind].iter().copied().fold(f64::MIN, f64::max);
@@ -163,8 +169,9 @@ impl Notes {
     }
 
     /// The hand is over at `s`: fits models to `seat` anew ([`Tailor::add`]).
-    pub(crate) fn fit(&mut self, library: &[Vec<Model>], who: &[Vec<usize>], way: &Way, s: &State, us: usize, seat: usize) {
-        self.tailor.get_or_insert_default().add(library, who, way, s, us, seat);
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn fit(&mut self, library: &[Vec<Model>], who: &[Vec<usize>], way: &Way, s: &State, us: usize, seat: usize, moods: &Moods) {
+        self.tailor.get_or_insert_default().add(library, who, way, s, us, seat, moods);
     }
 
     /// How well all models of a kind foretold the player, each as likely as the others before anything was seen, as a logarithm.

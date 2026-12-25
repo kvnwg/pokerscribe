@@ -35,12 +35,16 @@ fn it_plays_sessions_that_repeat() {
     assert_eq!(together, alone.into_iter().rev().collect::<Vec<_>>());
 }
 
-/// The trials of `docs/research/runs/council/room` can't be asked for by a name, so none of them can sit an exam. (`agree=off` and what a council
-/// leaves out can since the version council-1, `tests/allowed.rs`.) The usual trial is no trial.
+/// The trials of `docs/research/runs/council/room` can't be asked for by a name, so none of them can sit an exam. The usual
+/// trial is no trial. Since 25 December 2026 a name may ask for the average and for what it leaves out (`a_name_may_ask_for_them` in `allowed.rs`), and for
+/// an account that may go below 0 (`pays.rs`), and for models that fold to big bets (`shy.rs`), and for nothing else of a trial: the next council is made of those (`docs/research/runs/council/next_version/`).
 #[test]
 fn no_name_asks_for_a_trial() {
-    for word in ["margin=0", "deals=4", "pool=on", "within=0.5", "between=0.5", "pull=1:1:0.03", "fitted=8", "voice=0.5", "see=truth", "see=maker"] {
-        assert!(Named::parse(&format!("file?salt=1&home=seat&{word}")).is_err(), "{word}");
+    let trials = ["margin=0", "deals=4", "pool=on", "within=0.5", "between=0.5", "keep=0.1", "pull=1:1:0", "pull=1:1:0.03", "fitted=4", "voice=0.5", "see=truth", "see=maker"];
+    for word in trials {
+        for beside in ["", "&agree=off", "&agree=off&bluffs=agree"] {
+            assert!(Named::parse(&format!("file?salt=1&home=seat{beside}&{word}")).is_err(), "{word}");
+        }
     }
     assert!(!Named::parse("file?salt=1&home=seat&agree=off").expect("a name").trial.agree);
     // The programs that measure take the words out first.

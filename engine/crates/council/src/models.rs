@@ -432,7 +432,7 @@ impl Model {
             (Model::Person(m), What::Sort(x)) => m.act(s, &f, *x, moods, dice),
             (Model::Wrong(w), What::Open(hand)) => w.act(s, *hand, dice),
             (Model::Open(book), What::Open(_)) => book.act(s, dice.next()),
-            (Model::Fitted(model, fit), what) => model.act_corrected(s, &f, what, held.1, fit, dice),
+            (Model::Fitted(model, fit), what) => model.act_corrected(s, &f, what, held.1, fit, moods, dice),
             (Model::Shy(model, shy), _) => {
                 let action = model.act_feeling(s, held, moods, dice);
                 let goes = |c: f64| dice.unit() >= left(c, (held.1 + 1.0) / 2.0);
@@ -443,7 +443,8 @@ impl Model {
     }
 
     /// The same with corrections, for a hand of this place.
-    fn act_corrected(&self, s: &State, f: &Facts, held: &What, place: f64, fit: &Fit, dice: &mut Dice) -> Action {
+    #[allow(clippy::too_many_arguments)]
+    fn act_corrected(&self, s: &State, f: &Facts, held: &What, place: f64, fit: &Fit, moods: &Moods, dice: &mut Dice) -> Action {
         if let (Model::Wrong(w), What::Open(hand)) = (self, held) {
             let fitted = |by: &[f64; 4]| Some(fit.chances(s.street().index(), f, by[Did::Fold as usize], by[Did::Raise as usize], place));
             return w.act_as(s, *hand, dice, fitted);
@@ -453,6 +454,7 @@ impl Model {
             (Model::Amateur(m), What::Amateur(h)) => m.chances(f, h, s.street() == Street::River),
             (Model::Learned(file, t), What::Column(c)) => files().types[*file].types[*t].chances(s, *c),
             (Model::Double(person), What::Double(h)) => files().doubles.chances_at(*person, s, h),
+            (Model::Person(m), What::Sort(x)) => m.chances(s, f, *x, moods),
             _ => unreachable!("a hand held by another kind of model"),
         };
         let chances = fit.chances(s.street().index(), f, all[Did::Fold as usize], all[Did::Raise as usize], place);
@@ -464,6 +466,7 @@ impl Model {
                 (Model::Invented(m), _) => m.raise(s, f, dice.unit()),
                 (Model::Amateur(m), What::Amateur(h)) => m.raise(s, f, h, dice),
                 (Model::Learned(..), _) => files().types[0].sizes.raise(s, f, dice),
+                (Model::Person(m), What::Sort(x)) => m.raise(s, *x, moods, dice),
                 _ => files().doubles.sizes.raise(s, f, dice),
             },
         }
@@ -543,5 +546,65 @@ impl Drawer {
         let x = x * self.total();
         let i = self.sums.partition_point(|s| *s <= x);
         Starts::get().hands[i.min(HANDS - 1)]
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use nlhe::{Config, Deal};
+    use std::sync::Arc;
+
+    /// A single person who is fitted, and has moods, plays as often as it is foretold to: with no correction as the person, with one as the corrected.
+    #[test]
+    fn a_fitted_person_does_what_it_is_said_to_do() {
+        let person = Person::drawn(&people::own().expect("ours"), 7).swap_remove(3);
+        let plain = Arc::new(Model::Person(Arc::new(person)));
+        let mut more = Fit::default();
+        more.by.iter_mut().for_each(|x| *x = 1.0);
+        let fitted = [Fit::default(), more].map(|fit| Model::Fitted(Arc::clone(&plain), fit));
+        let mut moods = Moods::default();
+        moods.iter_mut().for_each(|x| *x = 0.8);
+        let table = Config::new(&[10_000; 6], 50, 100, 0, 5).expect("a table");
+        let mut s = State::new(&table, Deal::from_seed(3, 6, 5)).expect("cards");
+        let mut told = vec![];
+        // Everybody checks and calls, somebody bets now and then: spots with and without a bet, on all streets.
+        for number in 0..18 {
+            let legal = s.legal_actions();
+            let next = if number % 7 == 6 { Action::RaiseTo(legal.raise.expect("room for a raise").min_to) } else if legal.check { Action::Check } else { Action::Call };
+            if number % 3 != 0 {
+                s.apply(next).expect("a legal move");
+                continue;
+            }
+            let hand = s.hole_cards(s.current_player().expect("somebody is to act"));
+            let (at, mut boards) = (Starts::get().at(hand), Boards::default());
+            boards.see(s.board());
+            let r = s.legal_actions().raise.expect("room for a raise").min_to;
+            let of = |model: &Model, moods: &Moods| [Action::Fold, Action::Check, Action::Call, Action::RaiseTo(r)].map(|a| {
+                let o = Seen::new(&s, a).feeling(moods);
+                if (o.did == Did::Fold || o.did == Did::Call) && o.facts.free() || o.did == Did::Check && !o.facts.free() { 0.0 } else { model.chance(&boards, &o, at) }
+            });
+            for model in [&*plain, &fitted[0], &fitted[1]] {
+                let (said, times) = (of(model, &moods), 6000);
+                let mut count = [0.0; 4];
+                for k in 0..times {
+                    let mut dice = Dice::new(k);
+                    let held = model.hold(hand, s.board(), &mut dice);
+                    count[Seen::new(&s, model.act_feeling(&s, &held, &moods, &mut dice)).did as usize] += 1.0 / times as f64;
+                }
+                let of_did = [Did::Fold, Did::Check, Did::Call, Did::Raise].map(|d| count[d as usize]);
+                assert!(said.iter().zip(&of_did).all(|(a, b)| (a - b).abs() < 0.04), "spot {number}: {said:?} and {of_did:?}");
+                told.push((said, of(model, &Moods::default())));
+            }
+            s.apply(next).expect("a legal move");
+        }
+        assert!(!s.board().is_empty(), "spots after the flop too");
+        let apart = |a: &[f64; 4], b: &[f64; 4]| a.iter().zip(b).map(|(x, y)| (x - y).abs()).sum::<f64>();
+        for three in told.chunks(3) {
+            // A person's chances are never read as less than 0.004, so its own three can add up to a little more than 1.
+            assert!(apart(&three[0].0, &three[1].0) < 0.01, "no correction, the same person: {:?} and {:?}", three[0].0, three[1].0);
+        }
+        assert!(told.chunks(3).any(|x| apart(&x[1].0, &x[2].0) > 0.1), "a correction does something");
+        assert!(told.chunks(3).any(|x| apart(&x[1].0, &x[1].1) > 0.02), "moods do something to a fitted one");
     }
 }
