@@ -1,5 +1,7 @@
 # The next exam: is the bigger tree's file better than R4, alone and with the safer council?
 
+**Read on 25 December 2026: both are adopted by the rules below, and the owner decides about the switch. `RESULTS.md`.**
+
 **The questions.** The bigger tree's file, `big-tree` (`../../trainer_hands/full_size/PLAN.md`): does it become today's best, or does R4 stay? And the same file with our
 safer council on top, `big-tree-council`: is that our best own bot? **Launched on 25 December 2026, 08:22 UTC, from commit `f53015b2`**, with the owner's yes ("Start all three", 03:29 UTC). The file is the longest of
 `../../trainer_hands/full_size/RESULTS.md`; its name, size and sha256 are in `file.json`.

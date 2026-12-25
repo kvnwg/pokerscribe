@@ -274,6 +274,9 @@ Rust engine as it does. README.md, "Checks", has the rest.
 The old rule-engine plan and what's shelved are under "Previous roadmap" in
 `docs/research/README.md`. Every phase's details are in `docs/research/experiments.md`.
 
+- **25 Dec 2026**: the third exam (`docs/research/runs/exam/next/RESULTS.md`): our own bigger tree's file (`big-tree`) passes alone
+  and with the safer council (+15.21 ± 0.54 over R4 at weak tables, the most so far). Which of the two bots that passed becomes ours
+  is Kevin's word (asked). Until then R4 stays today's best. BR6 in its own tree is still to be read.
 - **24 Dec 2026**: the second exam (`docs/research/runs/exam/outside/RESULTS.md`): the outside bot's file with our safer council
   passes, far better at weak tables and a little among strong files. It becomes our bot only with Kevin's yes (asked). Our own files
   are trained and compared as before, with R4. The council without the safety stays out: somebody who holds our file can fool it.
