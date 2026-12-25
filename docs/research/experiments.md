@@ -12559,6 +12559,17 @@ The second rented job of the day, planned and with its bars written before the l
   the new one before it starts.
 - **Not shown:** a real PC at home, Windows 10 or 11, the big file, a Mac. No strength question was asked. `runs/small_own_file/WINDOWS.md`; no seeds.
 
+## The exam would refuse the better council: it is 4.4 behind at the amateurs (25 Dec 2026, $0)
+
+1,320 sessions of 300 hands at the exam's three weak kinds, all four kinds of model at the table as an exam seats them, three lab files on three machines, players 1,316,684 of the tuning range, cards 1,318,511 to 513. Planned before the first counted hand,
+read once at 18:53 UTC. It adopts nothing. **`runs/council/next_version/EXAM_KINDS_2.md`**, bb/100 with every changed move played out 60 times:
+
+- **V2 (the average of the kinds, agreed bluffs, a credit of 5 at a price of 0.19) minus today's council: +2.9 ± 0.9 over the three kinds.** Formula +6.9 ± 2.0, amateur -4.4 ± 1.3, learned +6.3 ± 1.2.
+- **The exam lets no kind fall behind by 2, so its chance to pass is 0.00** (`exam/fourth/chances.py by-kind`). Rule 4 of `next_version/PLAN.md` asks for one half: neither its council job nor its exam is bought.
+- V1b at a price of 0.20: +3.8 ± 0.9, the amateurs -3.9 ± 1.3. V2's smaller credit costs 0.9 ± 0.3 here.
+- Today's council wins 19.3 ± 0.6 more than its file at these tables.
+- **What follows:** the council with a second file is tried with today's rule too.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
