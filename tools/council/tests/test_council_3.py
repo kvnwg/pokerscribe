@@ -405,10 +405,10 @@ def test_no_half_finished_folder_travels_through_the_bucket(good):
     assert not [x for x in kept if ".part" in x]
 
 
-def test_never_more_programs_at_once_than_threads():
-    """Each holds up to 3 GB of its own: five at once were too many for a free container."""
+def test_one_program_for_every_two_threads_at_the_most():
+    """Each holds several GB of its own: five at once were too many for a free container, and so were three."""
     play = load("council_3_play", PLAY)
-    p, lock, now, most, shares = play.Play(argparse.Namespace(file="", out="", form=[], threads=2)), threading.Lock(), [0], [0], []
+    p, lock, now, most, shares = play.Play(argparse.Namespace(file="", out="", form=[], threads=4)), threading.Lock(), [0], [0], []
 
     def job(share):
         with lock:
@@ -418,11 +418,14 @@ def test_never_more_programs_at_once_than_threads():
         time.sleep(0.02)
         with lock:
             now[0] -= 1
-    p.together([job] * 5, 4)
-    assert most == [2] and shares == [0] * 5
+    p.together([job] * 5, 8)
+    assert most == [2] and shares == [2] * 5
+    p.a.threads = 1
+    p.together([job])
+    assert shares[5:] == [1]
     p.a.threads = 64
     p.together([job] * 5, 4)
-    assert most == [5] and shares[5:] == [16] * 5
+    assert most == [5] and shares[6:] == [16] * 5
 
 
 # --- its arithmetic ----------------------------------------------------------------------------------------------------

@@ -127,9 +127,11 @@ class Play:
 
     def together(self, jobs: list, shares: int = 0) -> None:
         """Commands side by side, each with its share of the threads: a session is one thread's, so many small runs one after the other would leave most cores waiting at each end.
-        Never more at once than there are threads: each holds up to 3 GB of its own, with two files."""
-        with ThreadPoolExecutor(min(len(jobs), self.a.threads)) as pool:
-            for f in [pool.submit(j, self.a.threads // (shares or len(jobs))) for j in jobs]:
+        One for every two threads at the most: each holds several GB of its own, which is nothing on the rented machine and too much on a free one with 4 cores."""
+        at_once = min(len(jobs), max(1, self.a.threads // 2))
+        share = self.a.threads // (at_once if at_once < len(jobs) else shares or len(jobs))
+        with ThreadPoolExecutor(at_once) as pool:
+            for f in [pool.submit(j, share) for j in jobs]:
                 f.result()
 
     def earlier(self, step: str, name: str, must: bool = True) -> Optional[dict]:
