@@ -35,6 +35,7 @@ use nlhe::{Action, Config, EvalRanker, State};
 use rayon::prelude::*;
 use serde_json::{json, Value};
 
+mod check;
 mod count;
 #[path = "../players/mod.rs"]
 mod players;
@@ -119,6 +120,7 @@ fn main() {
         "strikes" => strikes(&args, true),
         "plain" => strikes(&args, false),
         "weak" => weak(&args),
+        "check" => check::check(args.number("seed", "1318880"), args.number("hands", "20000"), args.number("players", "3") as usize),
         _ => panic!("strikes, plain or weak"),
     }
 }
@@ -190,17 +192,24 @@ fn strikes(args: &Args, open: bool) {
             let against: Vec<Shared> = if open { five.iter().map(|x| Arc::clone(x) as Shared).collect() } else { vec![Arc::clone(&file)] };
             let others: Vec<Agent> = (0..5).map(|k| strategy_agent("council", Arc::clone(&against[k.min(against.len() - 1)]))).collect();
             let player = Lbr6Setup::new(settings, against, Some(Arc::clone(&file))).agent(who);
+            let book = &council;
             let seen = |x: SessionSeen<'_>| {
                 let end = &x.hand.state;
                 let (us, bb) = (x.ids.iter().position(|&id| id == 0).expect("the attacker sits somewhere"), end.big_blind() as f64);
                 let hand = Starts::get().at(end.hole_cards(us));
                 let mut row = json!({"slot": slot, "s": x.session, "h": x.number, "seat": (us + 6 - end.button()) % 6, "place": short(Starts::get().place[hand]), "won": short(x.won / bb)});
                 if open {
-                    let mut all = vec![];
+                    let (mut all, mut could) = (vec![], vec![]);
                     for (k, council) in five.iter().enumerate() {
                         let seat = x.ids.iter().position(|&id| id == k as u32 + 1).expect("a council");
                         let free = free(end, seat);
                         let mine = decisions(end, seat, council.as_ref(), file.as_ref(), &free);
+                        // Hands in which it stood before nobody but players that it is sure of: it could act.
+                        let known: Known = std::array::from_fn(|p| warm[slot].2[&(k as u32 + 1)].get(&x.ids[p]));
+                        let sure = book.as_ref().expect("open").open_against(6, seat, &known);
+                        if mine.iter().any(|d| (0..6).all(|p| p == seat || d.at.is_folded(p) || sure[p].is_some())) {
+                            could.push(k + 1);
+                        }
                         if mine.iter().all(|x| !x.differs) {
                             continue;
                         }
@@ -212,7 +221,10 @@ fn strikes(args: &Args, open: bool) {
                             "raw_all": short(sum(&whole.raw)), "calm_all": short(sum(&whole.calm)), "d": mine[first..].iter().map(|x| told(x, seat)).collect::<Vec<_>>()}));
                     }
                     row["c"] = json!(all);
+                    row["could"] = json!(could);
                     row["att"] = json!(us);
+                    let shown = end.active_mask().count_ones() >= 2 && !end.is_folded(us);
+                    row["gave"] = short(if shown { paid(end, us, plain.file(), 1) } else { 0.0 });
                 }
                 writeln!(lines.lock().expect("no thread has died"), "{row}").expect("written");
             };
