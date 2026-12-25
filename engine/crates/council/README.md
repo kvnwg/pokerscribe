@@ -102,6 +102,7 @@ Off unless a name asks for them, and only with `salt=N` (a fixed council). Witho
 | `folds=off` | Never folds where the file stays in |
 | `calls=off` | Never calls where the file folds. A raise there is `bluffs=off`'s matter |
 | `weak=X` (0.6) | For `bluffs=`: a hand is weak if it beats less than this share of all hands |
+| `debts=on` | The account of `pays=` may go below 0. Usually it stops there, so bad luck in the bookings is forgotten and good luck counts (`docs/research/runs/council/planner/ACCOUNT.md`) |
 
 **A price belongs to one set of words.** `agree=off` alone at today's `pays=0.06` can be milked (`docs/research/runs/council/room_safety/README.md`).
 
@@ -109,7 +110,7 @@ Off unless a name asks for them, and only with `salt=N` (a fixed council). Witho
 (tuning seeds only), at five strangers, or at players who change after 150 hands: the same cards and dice for all.
 `docs/research/runs/council/read.py` reads its rows.
 
-**How much is left, and which step leaves it**, `--example room`: the plain file, the council with one step of caution after another, and somebody who knows
+**How much is left, and which step leaves it**, `--example room` (tables of the exam's three kinds, `gut`, the open people of `folk`, or our own practice players): the plain file, the council with one step of caution after another, and somebody who knows
 the very strategies that sit there. That last one is **a measuring tool and no bot**: it has no agent's name and may never sit an exam. The other ways of weighing (`agent::Trial`: without an
 error taken off, more deals, all kinds in one pot) can't be asked for by a name either. `docs/research/runs/council/room/room.py` reads it, `README.md` there has what came out.
 
@@ -122,6 +123,9 @@ with the player's cards and with what the others would hold. No council plays. `
 
 **Somebody who knows `pays=`**, `--example faker`: they sit down with five live councils, act weak until they have paid, strike as fcpa6 while the councils are open, and pay again.
 `docs/research/runs/council/pays.py` reads it.
+
+**Somebody who plans a whole session around the account**, `--example planner`: ways of paying among five councils that never open (`--who limps:1`, `trap6`, `books:trap6:1`), and an attacker who reads five live councils' books at every hand
+(`--who plans:trap6:0 --council 'salt=1&...'`). `docs/research/runs/council/planner/read.py` reads its rows. It is a measuring tool and no bot.
 
 ## For the attackers
 

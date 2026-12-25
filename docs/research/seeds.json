@@ -962,6 +962,14 @@
       "use": "Our own strategy files in a small form, with not one answer changed, at $0 (docs/research/runs/small_own_file/README.md): the training of the lab file 1,318,226, fcpa6 1,318,229, wide-T 1,318,230, speed 1,318,231, the play table 1,318,232, BR6 1,318,233. 1,318,227 and 1,318,228 were meant for sessions, but the exam's program takes only its own seeds: those use its tuning seed 1,316,672 again, as the outside bot's copy did. The rest held. Old file against new on the same cards: no figure of strength comes out of it. Registered before any of them is used.",
       "registered_in": "docs/research/runs/small_own_file/README.md",
       "date": "2026-12-25"
+    },
+    {
+      "name": "council-planner",
+      "milestone": "later",
+      "seeds": [1318561, 1318620],
+      "use": "What somebody wins who plans a whole session around the council's account, at $0 on the lab file (docs/research/runs/council/planner/README.md): the payers 1,318,561; the strikes by seat and cards 1,318,562; wide-T 1,318,563; the plans' first half 1,318,565, the second 1,318,566; sessions of 1,000 hands 1,318,567 and 1,318,568; practice and speed, never counted, 1,318,590 to 1,318,600. 1,318,601 to 1,318,620 were added on 25 December 2026, 15:50 UTC, for the account's forms at weak tables: formula 1,318,601, amateur 1,318,602, learned 1,318,603, the blind kind 1,318,604, the folk's open people 1,318,605; the rest held. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/council/planner/README.md",
+      "date": "2026-12-25"
     }
   ]
 }

@@ -26,7 +26,7 @@ The question and the plan below were written on 25 December 2026, 10:36 UTC, bef
 
 ## The plan
 
-**Why.** The next version of the council is far ahead at tables of single real people (+12.1 ± 2.2 bb/100 more than today's, `../folk/README.md`). At the exam's three weak kinds the lab says only +3.7 ± 5.3 (`../room_safety/README.md`). But the lab's figure isn't the exam's question:
+**Why.** The next version of the council is far ahead at tables of single real people (+12.1 ± 2.2 bb/100 more than today's, `../folk/README.md`). At the exam's three weak kinds the lab says only +1.2 ± 1.8 (`../room_safety/README.md`; until 25 December, 15:45 UTC, this line said +3.7 ± 5.3, three times too much). But the lab's figure isn't the exam's question:
 
 - **The lab leaves out the kind of model that knows the players' maker.** That is right when we choose a version, because no real player comes from one of our makers.
 - **The exam seats the council as it is, with all four kinds,** as it did three times. A related kind in the vote was worth +27 ± 4 to the average (`../reading/README.md`).

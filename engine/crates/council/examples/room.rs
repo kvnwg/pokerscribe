@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! room --file 'FILE?tables=DIR&map=1' --arms 'see=truth&hedge=0,salt=1&home=seat&agree=off&margin=0&hedge=0&gate=off'
-//!     --table formula|amateur|learned|loose|gut|G|T|D|R --tables N --seed N [--first K] [--sessions N] [--hands 300]
+//!     --table formula|amateur|learned|loose|gut|folk|G|T|D|R --tables N --seed N [--first K] [--sessions N] [--hands 300]
 //!     [--price 60] [--threads 4] [--out ROWS] [--moves MOVES]
 //! ```
 //!
@@ -20,6 +20,7 @@
 //!
 //! `--table gut` seats the players of `engine/crates/gut`, whose strategies nobody opens (no `see=` there). They have moods, so
 //! every play-out starts from a copy of each of them as it was. The program counts the moves in which a copy did as its player.
+//! `--table folk` seats the open people of `engine/crates/folk` in the same way (`--tables 1317841` to `1317860`; the sealed ones are refused).
 //!
 //! `--out` gets a row for each session and arm, `--moves` one for each move that isn't the file's.
 //! `docs/research/runs/council/room/room.py` reads both.
@@ -41,6 +42,7 @@ use council::models::{Model, OpenBook};
 use council::spot::{Did, SEATS};
 use council::File;
 use exam::open_book::{hands, Open};
+use folk::Person;
 use gut::Gut;
 use lbr::ActionProbs;
 use nlhe::{Action, Config, EvalRanker, State};
@@ -98,13 +100,20 @@ struct Tables {
     kind: Option<exam::Kind>,
     /// Our own practice players, by their maker.
     own: Option<council::models::Kind>,
-    gut: bool,
+    /// The blind kind or the folk's people: only copies of them can play on.
+    moody: Option<Moodies>,
     seed: u64,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Moodies {
+    Gut,
+    Folk,
 }
 
 impl Tables {
     fn open(&self, session: u64) -> Vec<Open> {
-        assert!(!self.gut, "nobody looks into the blind kind");
+        assert!(self.moody.is_none(), "nobody looks into the blind kind");
         match self.kind {
             Some(kind) => Open::table(kind, self.seed, session).expect("a tuning seed"),
             None => Open::loose_table(self.seed, session).expect("a tuning seed"),
@@ -123,8 +132,12 @@ impl Tables {
         if let Some(maker) = self.own {
             return own::agents(maker, self.seed, session);
         }
-        if self.gut {
-            return (0..5).map(|seat| Agent::of("gut", Moody(Gut::new(gut::tables::traits(self.seed, session, seat))))).collect();
+        if let Some(who) = self.moody {
+            let five: Vec<Blind> = match who {
+                Moodies::Gut => (0..5).map(|seat| Blind::Gut(Gut::new(gut::tables::traits(self.seed, session, seat)))).collect(),
+                Moodies::Folk => folk::persons(self.seed, session, 5).expect("a tuning seed").into_iter().map(Blind::Folk).collect(),
+            };
+            return five.into_iter().map(|x| Agent::of("blind", Moody(x))).collect();
         }
         match self.kind {
             Some(kind) => exam::table(kind, self.seed, session).expect("a tuning seed"),
@@ -134,7 +147,7 @@ impl Tables {
 
     /// Others of the same maker, none of whom sits at a table.
     fn crowd(&self, seed: u64) -> Vec<Model> {
-        assert!(!self.gut && self.own.is_none(), "nobody looks into the blind kind, and ours have no crowd");
+        assert!(self.moody.is_none() && self.own.is_none(), "nobody looks into the blind kind, and ours have no crowd");
         let kind = self.kind.unwrap_or(exam::Kind::Amateur);
         (0..CROWD).map(|i| Model::Open(Arc::new(Book(Open::drawn(kind, &mut Rng::new(mix(seed, i))))))).collect()
     }
@@ -143,26 +156,42 @@ impl Tables {
 thread_local! {
     /// The blind players of the hand being played, by seat, as they were when it began. A session is played on one thread,
     /// and every hand is looked at before the next one begins.
-    static MOODS: RefCell<Vec<(usize, Gut)>> = const { RefCell::new(vec![]) };
+    static MOODS: RefCell<Vec<(usize, Blind)>> = const { RefCell::new(vec![]) };
 }
 
-/// One of the blind kind, who leaves a copy of itself at the start of every hand.
+/// One of the blind kind, or of the folk's people.
 #[derive(Clone)]
-struct Moody(Gut);
+enum Blind {
+    Gut(Gut),
+    Folk(Person),
+}
+
+impl Blind {
+    fn player(&mut self) -> &mut dyn Player {
+        match self {
+            Blind::Gut(x) => x,
+            Blind::Folk(x) => x,
+        }
+    }
+}
+
+/// The same, who leaves a copy of itself at the start of every hand.
+#[derive(Clone)]
+struct Moody(Blind);
 
 impl Player for Moody {
     fn begin_session(&mut self, session: u64) {
-        self.0.begin_session(session)
+        self.0.player().begin_session(session)
     }
     fn begin_hand(&mut self, view: &View<'_>) {
-        self.0.begin_hand(view);
+        self.0.player().begin_hand(view);
         MOODS.with_borrow_mut(|all| all.push((view.seat(), self.0.clone())));
     }
     fn act(&mut self, view: &View<'_>) -> Action {
-        self.0.act(view)
+        self.0.player().act(view)
     }
     fn end_hand(&mut self, view: &View<'_>) {
-        self.0.end_hand(view)
+        self.0.player().end_hand(view)
     }
 }
 
@@ -354,7 +383,7 @@ enum Rest<'a> {
     /// Players without a memory, by their number less 1.
     Same(&'a mut [Box<dyn Player>]),
     /// Players with moods, by seat: a new copy for every play-out.
-    Moody(&'a [Option<Gut>]),
+    Moody(&'a [Option<Blind>]),
 }
 
 /// What two moves of ours at `s` differ by, in chips, with everybody's own cards: `lab.rs`'s.
@@ -378,7 +407,7 @@ fn price(s: &State, moves: [Action; 2], seeds: u64, n: u64, file: &Council, othe
                 let action = match others {
                     _ if p == us => file.home(&view, &at, &mut probs),
                     Rest::Same(all) => all[ids[p] as usize - 1].act(&view),
-                    Rest::Moody(_) => moods[p].as_mut().expect("a player").act(&view.with_ids(ids)),
+                    Rest::Moody(_) => moods[p].as_mut().expect("a player").player().act(&view.with_ids(ids)),
                 };
                 at.apply(action).expect("a legal move");
             }
@@ -422,10 +451,16 @@ fn main() {
     let (seed, weak, table) = (number("seed", "0"), number("tables", "0"), get("table", ""));
     assert!((1_317_721..=1_317_780).contains(&seed) || own::SEEDS.contains(&seed) || council::is_ours(seed), "--seed: one of the council's");
     let own = own::maker(&table);
-    assert!(if own.is_some() { own::SEEDS.contains(&weak) } else { (1_316_601..=1_316_700).contains(&weak) }, "--tables: a tuning seed, or for our own players one of ours");
+    assert!(if own.is_some() { own::SEEDS.contains(&weak) } else { table == "folk" || (1_316_601..=1_316_700).contains(&weak) }, "--tables: a tuning seed, or for our own players one of ours");
     let kind = |name: &str| exam::Kind::named(name).unwrap_or_else(|| panic!("--table: no kind {name}"));
-    let gut = table == "gut";
-    let tables = Tables { kind: (table != "loose" && !gut && own.is_none()).then(|| kind(&table)), own, gut, seed: weak };
+    let moody = match table.as_str() {
+        "gut" => Some(Moodies::Gut),
+        "folk" => Some(Moodies::Folk),
+        _ => None,
+    };
+    let gut = moody.is_some();
+    assert!(moody != Some(Moodies::Folk) || (1_317_841..=1_317_860).contains(&weak), "--tables: one of the folk's open seeds");
+    let tables = Tables { kind: (table != "loose" && !gut && own.is_none()).then(|| kind(&table)), own, moody, seed: weak };
     let names: Vec<String> = get("arms", "").split(',').filter(|x| !x.is_empty()).map(String::from).collect();
     let clocks: Vec<Arc<Clocked>> = (0..=names.len()).map(|_| Arc::default()).collect();
     let judge = Arc::new(Council::new(Arc::clone(&file), Named::parse("f?kinds=none&notes=off&gate=off").expect("options").options));
@@ -459,7 +494,7 @@ fn main() {
         let mut probs = ActionProbs::new();
         let mut lines = vec![];
         let mut at = State::new(&game, *x.hand.state.deal()).expect("the same cards");
-        let mut moods: Vec<Option<Gut>> = vec![None; if gut { 6 } else { 0 }];
+        let mut moods: Vec<Option<Blind>> = vec![None; if gut { 6 } else { 0 }];
         MOODS.with_borrow_mut(|all| all.drain(..).for_each(|(seat, player)| moods[seat] = Some(player)));
         for (k, m) in x.hand.state.history().iter().enumerate() {
             if m.seat as usize == us {
@@ -495,7 +530,7 @@ fn main() {
             }
             if gut && m.seat as usize != us {
                 let seat = m.seat as usize;
-                let did = moods[seat].as_mut().expect("a player").act(&View::new(&at, seat, x.seeds[seat]).with_ids(x.ids));
+                let did = moods[seat].as_mut().expect("a player").player().act(&View::new(&at, seat, x.seeds[seat]).with_ids(x.ids));
                 copied[(did != m.action) as usize].fetch_add(1, Ordering::Relaxed);
             }
             at.apply(m.action).expect("a legal move");
