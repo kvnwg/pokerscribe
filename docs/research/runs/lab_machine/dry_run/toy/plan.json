@@ -10,7 +10,7 @@
  "page": ["page.txt"],
  "steps": [
   {"name": "build", "about": "A program of the engine, built by the script itself", "run": "build", "expects": 0.1, "limit": 5, "each machine": true, "if it fails": "stops the job"},
-  {"name": "rows", "about": "Twenty rows, one after the other", "run": "rows", "expects": 0.1, "limit": 2, "if it fails": "stops the job"},
+  {"name": "rows", "about": "Twenty rows, one after the other", "run": "rows", "expects": 0.1, "limit": 10, "if it fails": "stops the job"},
   {"name": "fails", "about": "One row and then an error", "run": "fails", "expects": 0.02, "limit": 1, "if it fails": "goes on"},
   {"name": "slow", "about": "One row, and then it never ends", "run": "slow", "expects": 0.02, "limit": 0.1, "if it fails": "goes on"},
   {"name": "read", "about": "What the rows say", "run": "read", "expects": 0.02, "limit": 1, "if it fails": "goes on"}

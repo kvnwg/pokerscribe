@@ -89,7 +89,7 @@ class Rehearsal:
         os.chmod(trainer, 0o755)
         v = self.settings.values
         # At the cap: a dollar a minute, and money for a build and some of the rows.
-        money = {"budget_usd": 2.5, "machine_per_hour": 60.0, "ip_per_hour": 0.0, "disk_per_hour": 0.0, "budget_margin_seconds": 5.0} if case == "cap" else {"budget_usd": v["BUDGET_USD"], "budget_margin_seconds": 60 * v["BUDGET_MARGIN_MINUTES"]}
+        money = {"budget_usd": 2.0, "machine_per_hour": 60.0, "ip_per_hour": 0.0, "disk_per_hour": 0.0, "budget_margin_seconds": 5.0} if case == "cap" else {"budget_usd": v["BUDGET_USD"], "budget_margin_seconds": 60 * v["BUDGET_MARGIN_MINUTES"]}
         path = run_config(at, name, os.path.join(self.root, "bucket", "runs", case), self.config, trainer=[trainer], trainer_args=[], checkpoint_pattern=v["CHECKPOINT_PATTERN"], keep_checkpoints=1,
                           artifact_patterns=self.settings.artifact_patterns, reuse_artifacts=self.settings.reuse_artifacts, settle_seconds=0.5, scan_seconds=0.5, status_seconds=1.0, control_seconds=1.0,
                           max_trainer_crashes=0, delete_when_finished=True, **money,
@@ -158,7 +158,7 @@ class Rehearsal:
         good = {"build": "done", "rows": "done", "fails": "failed", "slow": "failed", "read": "done"}
         assert case not in ("empty", "kept") or states == good and "20 rows, the sum of their numbers is 210" in page and "this is why" in self.text(case, "after-fails-last-words.txt"), (states, page)
         assert case != "stops" or states == {"build": "done", "rows": "failed", "fails": "left out", "slow": "left out", "read": "left out"} and said["rows in the bucket"] == 3 and "told to break" in page, (states, page)
-        assert case != "cap" or states["rows"] in ("failed", "stopped") and states["read"] in ("left out", "not reached") and 0 < said["rows in the bucket"] < 20, (states, said)
+        assert case != "cap" or states["rows"] == "failed" and states["read"] == "left out" and "because the cap came" in page and 0 < said["rows in the bucket"] < 20, (states, said, page)
         assert not [n for n in self.kept(case) if "target" in n or n.endswith((".log", ".part"))]
         self.report[case] = {"seconds": round(time.time() - t0), "steps": states, **said, "page": page.splitlines()}
 
