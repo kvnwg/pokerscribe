@@ -72,9 +72,9 @@ class Rehearsal(R.Rehearsal):
         del t["spec"]["training"]["tremble"]
         t["spec"]["training"]["seed"] = SEED + 5
         with open(os.path.join(base, "trainer.json"), "w") as f:
-            json.dump({**t, "until": AT[0]}, f)
+            json.dump({**t, "until": AT[0], "strategies": {"first": AT[0], "factor": 2}, "stage_prefix": "hands-file"}, f)
         subprocess.run([self.engine, "--config", os.path.join(base, "trainer.json"), "--checkpoint-dir", base], check=True, stdout=subprocess.DEVNULL)
-        shutil.copy(os.path.join(base, "strategy.bps"), self.plain)
+        shutil.copy(os.path.join(base, f"hands-file-{AT[0]}.bps"), self.plain)
         shutil.rmtree(base)
 
     def config(self) -> str:
