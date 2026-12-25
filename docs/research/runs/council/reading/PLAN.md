@@ -68,6 +68,10 @@ other people, from the audit's "odd" files, which the library never saw. **At a 
 **Two ways to play with a belief** (added at 03:00 UTC, for the same reason). `pool=on`: one list, one plan. `agree=off`: each kind has its own plan, as in the average, and the kinds' figures are averaged, each weighed by its fit to the power b. The candidates
 play the second way, beside the average. If there is time, the best one plays the first way too.
 
+**How the numbers are chosen** (added at 03:02 UTC, before any practice figure). At the formula kind D alone loses 142 bb/100 and R alone wins 55, though D's bits are the better ones. So bits are a rough guide, and chips on our own players are cheap: `room` seats
+them too. The bits of the practice players pick at most six settings of each candidate. Those play for chips at the practice players, without the related kind and without caution, 40 sessions a maker. The setting with the most chips there is the candidate; if several are
+within one error of it, the one with the fewest bits. The two best candidates are looked at once more on the players for checking.
+
 **What counts as better in bits:** fewer bits than the average, by the measure chosen above, after 30, 100 and 300 hands taken together, **without the related kind of model**, by 2.5 errors, at the exam's three tuning kinds together, and not clearly worse (2 errors) at any one.
 The session is the unit of every error. The candidates' numbers are fixed on the practice players first. The exam's tuning players are then read once for each candidate.
 
@@ -89,6 +93,8 @@ The `gut` kind was used for choosing by the other session. It is read once at th
 | Bits of the candidates | 1,316,693 | 1,317,883 |
 | Practice players, for learning | 1,317,891 | 1,317,892 |
 | Practice players, for checking what was learned | 1,317,893 | 1,317,894 |
+| Chips at the practice players, for learning | 1,317,891 | 1,317,904 (G), 905 (T), 906 (D), 907 (R) |
+| Chips at the practice players, for checking | 1,317,893 | 1,317,908 (G), 909 (T), 910 (D), 911 (R) |
 | Chips, beside step 3 | 1,316,608 | the room's 1,317,731, 1,317,732, 1,317,733 |
 | Chips, fresh players and cards | 1,316,694 | 1,317,901 (formula), 1,317,902 (amateur), 1,317,903 (learned) |
 

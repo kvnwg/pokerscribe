@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! room --file 'FILE?tables=DIR&map=1' --arms 'see=truth&hedge=0,salt=1&home=seat&agree=off&margin=0&hedge=0&gate=off'
-//!     --table formula|amateur|learned|loose|gut --tables N --seed N [--first K] [--sessions N] [--hands 300]
+//!     --table formula|amateur|learned|loose|gut|G|T|D|R --tables N --seed N [--first K] [--sessions N] [--hands 300]
 //!     [--price 60] [--threads 4] [--out ROWS] [--moves MOVES]
 //! ```
 //!
@@ -15,6 +15,8 @@
 //!   there, never their cards. `see=maker` has 200 others from the same maker and finds out who fits, as the council does.
 //!   Hands are read, moves are played out and one is chosen as in the council, by `margin=`, `deals=` and `hedge=`. **These are
 //!   measuring tools. They aren't bots, they have no name outside this program, and they may never sit an exam.**
+//!
+//! `--table G`, `T`, `D` or `R` seats our own practice players (`council::practice`), on whom a council's numbers may be learned.
 //!
 //! `--table gut` seats the players of `engine/crates/gut`, whose strategies nobody opens (no `see=` there). They have moods, so
 //! every play-out starts from a copy of each of them as it was. The program counts the moves in which a copy did as its player.
@@ -44,6 +46,8 @@ use lbr::ActionProbs;
 use nlhe::{Action, Config, EvalRanker, State};
 use nlhe::Rng;
 
+#[path = "players/own.rs"]
+mod own;
 #[path = "../tests/common/toy.rs"]
 mod toy;
 
@@ -92,6 +96,8 @@ impl OpenBook for Book {
 struct Tables {
     /// `None`: the loosest of the amateurs, or the blind kind.
     kind: Option<exam::Kind>,
+    /// Our own practice players, by their maker.
+    own: Option<council::models::Kind>,
     gut: bool,
     seed: u64,
 }
@@ -105,7 +111,18 @@ impl Tables {
         }
     }
 
+    /// The five as open books.
+    fn truth(&self, session: u64) -> Vec<Model> {
+        match self.own {
+            Some(maker) => own::truth(maker, self.seed, session),
+            None => self.open(session).into_iter().map(|x| Model::Open(Arc::new(Book(x)))).collect(),
+        }
+    }
+
     fn agents(&self, session: u64) -> Vec<Agent> {
+        if let Some(maker) = self.own {
+            return own::agents(maker, self.seed, session);
+        }
         if self.gut {
             return (0..5).map(|seat| Agent::of("gut", Moody(Gut::new(gut::tables::traits(self.seed, session, seat))))).collect();
         }
@@ -117,7 +134,7 @@ impl Tables {
 
     /// Others of the same maker, none of whom sits at a table.
     fn crowd(&self, seed: u64) -> Vec<Model> {
-        assert!(!self.gut, "nobody looks into the blind kind");
+        assert!(!self.gut && self.own.is_none(), "nobody looks into the blind kind, and ours have no crowd");
         let kind = self.kind.unwrap_or(exam::Kind::Amateur);
         (0..CROWD).map(|i| Model::Open(Arc::new(Book(Open::drawn(kind, &mut Rng::new(mix(seed, i))))))).collect()
     }
@@ -188,7 +205,7 @@ impl SeerSeated {
 impl Player for SeerSeated {
     fn begin_session(&mut self, session: u64) {
         self.notes.clear();
-        self.five = self.seer.tables.open(session).into_iter().map(|x| Model::Open(Arc::new(Book(x)))).collect();
+        self.five = self.seer.tables.truth(session);
     }
 
     fn begin_hand(&mut self, _view: &View<'_>) {
@@ -403,12 +420,12 @@ fn main() {
     let name = get("file", "");
     let file = open(&name);
     let (seed, weak, table) = (number("seed", "0"), number("tables", "0"), get("table", ""));
-    let ours = (1_317_721..=1_317_780).contains(&seed) || (1_317_881..=1_317_940).contains(&seed);
-    assert!(ours, "--seed: one of the council's room, or of the better reading's");
-    assert!((1_316_601..=1_316_700).contains(&weak), "--tables: a tuning seed");
+    assert!((1_317_721..=1_317_780).contains(&seed) || own::SEEDS.contains(&seed), "--seed: one of the council's room, or of the better reading's");
+    let own = own::maker(&table);
+    assert!(if own.is_some() { own::SEEDS.contains(&weak) } else { (1_316_601..=1_316_700).contains(&weak) }, "--tables: a tuning seed, or for our own players one of ours");
     let kind = |name: &str| exam::Kind::named(name).unwrap_or_else(|| panic!("--table: no kind {name}"));
     let gut = table == "gut";
-    let tables = Tables { kind: (table != "loose" && !gut).then(|| kind(&table)), gut, seed: weak };
+    let tables = Tables { kind: (table != "loose" && !gut && own.is_none()).then(|| kind(&table)), own, gut, seed: weak };
     let names: Vec<String> = get("arms", "").split(',').filter(|x| !x.is_empty()).map(String::from).collect();
     let clocks: Vec<Arc<Clocked>> = (0..=names.len()).map(|_| Arc::default()).collect();
     let judge = Arc::new(Council::new(Arc::clone(&file), Named::parse("f?kinds=none&notes=off&gate=off").expect("options").options));

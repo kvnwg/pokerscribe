@@ -22,16 +22,12 @@ use std::collections::HashMap;
 use std::io::Write;
 use std::sync::{Arc, Mutex};
 
-use arena::{mix, play_sessions, Agent, Player, SessionConfig, SessionSeen, View};
+use arena::{mix, play_sessions, Agent, SessionConfig, SessionSeen, View};
 use council::agent::{agent, Council, Named};
 use council::cards::{mask, Starts, HANDS};
-use council::dice::Dice;
-use council::learned::Types;
-use council::doubles::Doubles;
 use council::fitted::{learn, places, FLOOR, weigh, ByHand, Curves, Fit, Pull, Range};
 use council::models::{library, Boards, Kind, Model, OpenBook};
 use council::notes::Notes;
-use council::practice::{Others, Practice};
 use council::reading::Reading;
 use council::spot::{Did, Seen};
 use council::{unlike, File};
@@ -40,6 +36,8 @@ use lbr::PublicState;
 use nlhe::{Action, Config, Rng, State};
 use rayon::prelude::*;
 
+#[path = "players/own.rs"]
+mod own;
 #[path = "../tests/common/toy.rs"]
 mod toy;
 
@@ -108,60 +106,36 @@ impl OpenBook for OurFile {
     }
 }
 
-/// A practice player in a seat.
-#[derive(Clone)]
-struct Seat(Practice, u64);
-
-impl Player for Seat {
-    fn begin_hand(&mut self, _: &View<'_>) {
-        self.1 = 0;
-    }
-    fn act(&mut self, view: &View<'_>) -> Action {
-        self.1 += 1;
-        self.0.act(&blueprint::seat::visible_state(view), mix(view.seed(), self.1))
-    }
-}
-
+#[derive(Clone, Copy)]
 enum Maker {
     Exam(exam::Kind),
-    Own(Kind, Others),
+    Own(Kind),
 }
 
 impl Maker {
     fn named(name: &str) -> Maker {
-        if let Some(kind) = exam::Kind::named(name) {
-            return Maker::Exam(kind);
-        }
-        let kind = Kind::of_letter(name.chars().next().expect("a maker")).unwrap_or_else(|| panic!("--maker {name}"));
-        let read = |name: &str| std::fs::read(format!("{}/../../../docs/research/runs/audit_2026_12_23/programs/pops/{name}.bin", env!("CARGO_MANIFEST_DIR"))).expect(name);
-        let types = ["small-odd", "big-odd"].map(|x| Arc::new(Types::from_bytes(&read(x)).expect("types"))).to_vec();
-        let doubles = ["doubles-small-odd2", "doubles-big-odd2"].map(|x| Arc::new(Doubles::from_bytes(&read(x)).expect("doubles"))).to_vec();
-        Maker::Own(kind, Others { types, doubles })
-    }
-
-    fn practice(&self, seed: u64, session: u64) -> Vec<Practice> {
-        let Maker::Own(kind, others) = self else { unreachable!("the exam has its own") };
-        (0..5).map(|seat| Practice::drawn(*kind, others, &mut Dice::new(mix(mix(mix(seed, 90 + kind.letter() as u64), session), seat)))).collect()
+        let own = || own::maker(name).unwrap_or_else(|| panic!("--maker {name}"));
+        exam::Kind::named(name).map_or_else(|| Maker::Own(own()), Maker::Exam)
     }
 
     fn agents(&self, seed: u64, session: u64) -> Vec<Agent> {
         match self {
             Maker::Exam(kind) => exam::table(*kind, seed, session).expect("a tuning seed"),
-            Maker::Own(..) => self.practice(seed, session).into_iter().map(|x| Agent::of("practice", Seat(x, 0))).collect(),
+            Maker::Own(kind) => own::agents(*kind, seed, session),
         }
     }
 
     fn truth(&self, seed: u64, session: u64) -> Vec<Model> {
         match self {
             Maker::Exam(kind) => Open::table(*kind, seed, session).expect("a tuning seed").into_iter().map(|x| Model::Open(Arc::new(Book(x)))).collect(),
-            Maker::Own(..) => self.practice(seed, session).into_iter().map(|x| Model::Open(Arc::new(x))).collect(),
+            Maker::Own(kind) => own::truth(*kind, seed, session),
         }
     }
 
     fn crowd(&self) -> Vec<Model> {
         match self {
             Maker::Exam(kind) => (0..CROWD).map(|i| Model::Open(Arc::new(Book(Open::drawn(*kind, &mut Rng::new(mix(CROWD_SEED, i))))))).collect(),
-            Maker::Own(..) => vec![],
+            Maker::Own(_) => vec![],
         }
     }
 }
@@ -330,11 +304,11 @@ fn main() {
     let get = |key: &str, usual: &str| args.get(key).cloned().unwrap_or(usual.into());
     let number = |key: &str, usual: &str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
     let (seed, tables, name) = (number("seed", "0"), number("tables", "0"), get("maker", ""));
-    assert!((1_317_881..=1_317_940).contains(&seed), "--seed: one of the better reading's");
+    assert!(own::SEEDS.contains(&seed), "--seed: one of the better reading's");
     let maker = Maker::named(&name);
     match maker {
         Maker::Exam(_) => assert!((1_316_601..=1_316_700).contains(&tables), "--tables: a tuning seed"),
-        Maker::Own(..) => assert!((1_317_881..=1_317_940).contains(&tables), "--tables: one of the better reading's"),
+        Maker::Own(..) => assert!(own::SEEDS.contains(&tables), "--tables: one of the better reading's"),
     }
     let file: Arc<dyn File> = match get("file", "").as_str() {
         "toy" => Arc::new(toy::Toy),

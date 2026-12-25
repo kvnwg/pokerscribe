@@ -12,13 +12,13 @@ from collections import defaultdict
 from statistics import mean, stdev
 
 # The kinds of model that are left without the related one (PLAN.md).
-AWAY = {"formula": "TDR", "amateur": "GTD", "learned": "GR"}
+AWAY = {"formula": "TDR", "amateur": "GTD", "learned": "GR", "G": "TDR", "R": "GTD", "T": "GR", "D": "GR"}
 ALWAYS = ("salt=1", "home=seat")
 
 
 def words(kind, arm):
     """An arm's words in one order, without those that every council here has."""
-    parts = ["away" if p == f"kinds={AWAY[kind]}" else p for p in arm.split("&") if p not in ALWAYS]
+    parts = ["away" if p == f"kinds={AWAY.get(kind)}" else p for p in arm.split("&") if p not in ALWAYS]
     return "&".join(sorted(parts)) or "frozen"
 
 

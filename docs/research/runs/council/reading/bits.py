@@ -1,6 +1,7 @@
 """Reads what engine/crates/council/examples/bits.rs writes (PLAN.md here).
 
     python3 bits.py known DIR MAKER [MAKER ...]             the known ones: bits lost against the truth, by six measures
+    python3 bits.py pick DIR ROWS.csv [ROWS.csv ...]        which measure puts the known ones in the order of their chips (chips.py's rows)
     python3 bits.py soft DIR MAKER [MAKER ...] [--away]     softer weights: a table of the powers a and b
         --away: without the models related to the maker; --measures=AB: which measures; --asked=12: models asked of each kind; --at=30: only the notes after 30 hands
     python3 bits.py fitted DIR MAKER [MAKER ...] [--away]   fitted models, for every pull that was tried; --powers=a:b,...
@@ -203,6 +204,49 @@ def known(folder, makers):
             print(f"  {two + ' over ' + (one or 'the truth'):32}" + "".join(f" | {m} {cell(*e)}" for m, e in zip(per[two], each)) + f" | together {cell(*all_)}")
 
 
+# The eight that play in one and the same way, by one plan: their words in the room, and whose belief it is.
+PLAYED = {
+    "see=truth&margin=0&hedge=0": "the truth", "see=maker&margin=0&hedge=0": "the right maker",
+    "pool=on&deals=4": "the pot", "pool=on&deals=4&between=0": "the average",
+    "kinds=G": "G alone", "kinds=T": "T alone", "kinds=D": "D alone", "kinds=R": "R alone",
+}
+
+
+def pick(folder, paths):
+    """At every kind of player, each two of the known ones whose chips differ by more than two errors: does a measure put them in the same order?"""
+    import chips
+    rows = chips.read(paths)
+    free = "salt=1&home=seat&margin=0&hedge=0&gate=off&"
+    right = {m: [] for m in MEASURES}
+    for maker, arms in rows.items():
+        about, sessions = load(folder, maker)
+        won, lost_ = {}, {}
+        for played, name in PLAYED.items():
+            arm = arms[chips.words("", played if "see=" in played else free + played)]
+            won[name] = {k: chips.figure(r, None, True) for k, r in arm.items()}
+            lost_[name] = np.zeros(len(MEASURES)) if name == "the truth" else over(sessions, about, ARMS[name]["groups"], MEASURES, 0, 1.0, ARMS[name].get("between", 0.0)).mean(axis=0)
+        names = list(won)
+        pairs = []
+        for i, one in enumerate(names):
+            for two in names[i + 1:]:
+                m, e = mean([won[one][k] - won[two][k] for k in won[one]])
+                if abs(m) > 2 * e:
+                    pairs.append((one, two) if m > 0 else (two, one))
+        x = np.array([lost_[n] for n in names])
+        y = np.array([mean(list(won[n].values()))[0] for n in names])
+        print(f"\n== {maker}: {len(pairs)} pairs of {len(names)} differ clearly in chips")
+        print(f"{'':18} | {'chips':>7}" + "".join(f" | {m:>16}" for m in MEASURES))
+        for n in sorted(names, key=lambda n: -mean(list(won[n].values()))[0]):
+            print(f"{n:18} | {mean(list(won[n].values()))[0]:+7.0f}" + "".join(f" | {v:16.3f}" for v in lost_[n]))
+        cells = []
+        for k, m in enumerate(MEASURES):
+            good = [lost_[a][k] < lost_[b][k] for a, b in pairs]
+            right[m] += good
+            cells.append(f"{sum(good)} of {len(good)}, {np.corrcoef(x[:, k], y)[0, 1]:+.2f}")
+        print(f"{'right, correlation':18} | {'':>7}" + "".join(f" | {c:>16}" for c in cells))
+    print("\nRight in all: " + ", ".join(f"{m} {sum(g)} of {len(g)}" for m, g in right.items()))
+
+
 POWERS = [0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0, 5.0, 10.0, 15.0, 25.0, 40.0]
 
 
@@ -275,6 +319,8 @@ def main():
     words = [w for w in sys.argv[1:] if not w.startswith("--")]
     if words[0] == "known":
         known(words[1], words[2:])
+    elif words[0] == "pick":
+        pick(words[1], words[2:])
     elif words[0] == "soft":
         option = lambda name, usual: next((w.split("=")[1] for w in sys.argv if w.startswith(f"--{name}=")), usual)
         soft(words[1], words[2:], "--away" in sys.argv, [m for m in MEASURES if m[0] in option("measures", "AB")], int(option("asked", ASKED)), int(option("at", 0)))
