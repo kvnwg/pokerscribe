@@ -2,7 +2,9 @@
 
 **Written on 25 December 2026, before anything was launched. Cap $4, about $1.38. It adopts nothing.** `../PLAN.md` is the plan and has the rules; this page says how its steps 1 to 3 are played on `big-tree`, our best bot's file. The sealed people aren't in this job.
 
-**What is open before a launch:** the form of V1. It comes from the second round in `../../room_safety/`. The form that leads today is **"no extra bluffs"** (`agree=off&bluffs=off`), and it is filled in. If another one wins there, two small steps change it (below, "Another form").
+**The pull request:** the branch `claude/outside-base-1` is ready for it, but none is open. This session opens pull requests only on the owner's own word, so please open "Rented job: the next council on the real file" from this branch.
+
+**Nothing is open.** The form of V1 is fixed (`../PLAN.md`, 11:09 UTC): "no extra bluffs". The dry run has passed. The second round in `../../room_safety/` plays on for the version after this one.
 
 **The question.** Is the average without extra bluffs, at a price that keeps it safe, better than today's council on the same file, in the same seat, on the same cards?
 
@@ -63,14 +65,28 @@ This job trains nothing and adopts nothing, so no choice here can make the bot w
 
 ## The known readings
 
-Both play on the rented machine before the first counted hand. If one number differs in the last digit, the job stops.
+Both play on the rented machine before the first counted hand.
 
-- **people:** two simple bots at 20 tables of real people, the rows of the job after the third exam.
-- **councils:** the plain file, V0 and V1 at 10 sessions of formula players and 10 of the blind kind, in chips and priced, with a small file by formula. In all 20 V1 plays something else than V0, so it sees the new words.
+- **people:** two simple bots at 20 tables of real people, the rows of the job after the third exam. **If one number differs in the last digit, the job ends there** and nothing is counted.
+- **councils:** the plain file, V0 and V1 at 10 sessions of formula players and 10 of the blind kind, in chips and priced, with a small file by formula. In all 20 V1 plays something else than V0, so it sees the new words. **Up to 2 of the 20 may differ:** the rented machine's processor is another kind, a last digit can turn one close decision, and everything here is compared inside the job.
+  The first lines of the result name the sessions that differ. With 3 or more the job ends there.
 
 ## The dry run
 
-@@DRY@@
+**Passed on 25 December 2026, 11:45 UTC** (`dry-run.json`, commit `7c82127f`), on a free container with 4 threads, under the real cloud supervisor, with a local folder in place of the storage. Small files stood in for the two big ones, and the sizes were tiny.
+Nothing in it says how strong or how fast anything is.
+
+| | What happened |
+| --- | --- |
+| Machine 1 | Built the programs, got both known readings to the last digit, worked out V1's price, played the trick and the exam's kinds. It was stopped like a Spot machine while the fresh tables played, with one of them finished |
+| Machine 2, an empty disk | Took the finished files back from storage, played the rest and the strong strangers, and deleted itself. No finished file was made again |
+| The end | 53 files in storage, and the reader's page with every part |
+
+**The first try had failed at the last step,** because the stand-in for the second stranger was a cut file that can't sit at a table. The job itself had no fault: the other steps went on, and the page said what was missing.
+
+**A third run plays now** (from 11:48 UTC), started as the rented machine starts the job: Python 3.11, no `HOME`, the system's `PATH`, and with the two sessions of tolerance in the runner.
+
+**What it doesn't show:** 64 threads, the real files, the real speed, Google itself, and the other kind of processor (the job after the third exam tried `seats` built for it: the same rows, `../../../exam/after/PLAN.md`).
 
 ## Another form
 

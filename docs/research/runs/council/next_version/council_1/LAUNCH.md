@@ -4,7 +4,7 @@
 
 **Names on the screen.** Never write a project, bucket, service account or billing account name in a reply, a file you write or the repo. Write `<project>`, `<bucket>`, `<account>`.
 
-**Before step 1:** this folder is on main, and `steps.json` there has the form that the second round of `../../room_safety/` chose.
+**Before step 1:** this folder is on main. V1's form is fixed, so nothing in it has to be changed.
 On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second` and `~/.config/pokerscribe/cloud-s1b-bp2-a0.env`. No strategy file is needed there, and only small result files come down.
 
 **1. The code.** After the pull nothing may be listed. Until step 5 don't pull anything else.
@@ -71,7 +71,8 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 
 **If something isn't as it must be**
 
-- **"The known reading didn't repeat"** (step `price` says REFUSED, and the job stopped): the machine doesn't play as the lab did. Nothing was counted. The rows it got are in `after-price-known-*.json`.
+- **"The known reading didn't repeat"** (step `price` says FAILED, and so do the steps after it, because they need its price): the machine doesn't play as the lab did. Nothing was counted. The rows it got are in `after-price-known-*.json`.
+- **One or two sessions of the known reading `councils` came out different:** that is allowed, and the job goes on.
 - **The trick says No for V1:** the later steps end at once with nothing played. That is a result: V1 is out.
 - **A step says FAILED:** the others played on, but without `price` none of them can. Its last words stand on the page. It isn't tried again in this run.
 - **`sources` says SOURCES DIFFER:** something in `engine`, `tools` or this folder isn't the commit's. Take the two files away (`~/.config/pokerscribe/cloud-council-1.env` and `council-1.json`) only if nothing was launched yet, and start again at step 1.

@@ -12386,6 +12386,18 @@ The four kinds of model in our council aren't the right people, and weighing the
 - B alone +20.3 ± 2.7, with today's council +37.1 ± 2.7, with the new one +40.5 ± 2.9. At the price of 0.06, which isn't safe, +50.8 ± 3.0. B0 won +45.3 ± 3.0 there.
 - Whether 0.24 is safe on B was not asked.
 
+## The new council can be milked at today's price; without extra bluffs it is safe at 0.15 (25 Dec 2026, $0)
+
+**`runs/council/room_safety/README.md`**, on the bigger tree's lab file. Every rule and size stood there before the first counted hand, and each part was read once, but the best trick on paper, whose first sample was too small. Nothing adopted.
+
+- **The average of the four kinds without agreement, at `pays=0.06`: stop.** Five open councils lose +0.92 ± 0.13 big blinds a hand to `trap6` and +0.48 ± 0.12 to `fcpa6`; an open hand costs a faker 0.30. Today's council loses +0.30 ± 0.07 and +0.11 ± 0.05 (16 sessions).
+- **A safe price** (the loss and two errors, divided by five): the average 0.24, with two errors off a gain 0.21, no extra bluffs and no extra folds 0.16, **no extra bluffs 0.15**, today's 0.09.
+- **Weak tables, 80 sessions a kind, minus today's council, all four kinds:** no extra bluffs at 0.15 **+27.7 ± 6.1**, the average at 0.24 +9.7 ± 6.0. Over the first three kinds, the exam's, +3.7 ± 5.3 and -8.6 ± 5.3. The best of five on these cards, so it has to repeat on fresh ones.
+- **The best trick on paper, 4,000 sessions of acting weak:** every version at its safe price is below the bar of +5 bb/100 (upper bounds +1.2 to +1.5; today's at 0.06 +2.8). The average at 0.06 isn't (+13.0 ± 6.7).
+- **Who calls everything never gains,** against any version.
+- **Not covered: an attacker who plans a whole session ahead.** Next: the real file, on a rented machine (`runs/council/next_version/council_1/`).
+- Seeds 1,317,941 to 1,317,980, players 1,316,696 and 1,316,697.
+
 ## The council without extra bluffs against single real people: 12.1 more than today's at its safe price (25 Dec 2026, $0)
 
 **`runs/council/folk/README.md`, "A third look".** The same 600 tables and cards as below, planned before the first figure, read once. It decides nothing.
