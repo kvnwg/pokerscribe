@@ -1,6 +1,6 @@
 # How should our next file learn the bet sizes that others use? The plan ($0)
 
-Written on 25 December 2026, 11:44 UTC, before any file of this test was played. The question and the two forms are the manager's. A lab test: nothing is adopted by it and no gate changes.
+Written on 25 December 2026, 11:44 UTC, before any file of this test was played. The full-size estimate, the remark on the rented job and the one on `two`'s memory were added at 11:49 UTC, also before. The question and the two forms are the manager's. A lab test: nothing is adopted by it and no gate changes.
 
 ## Two things to read first
 
@@ -10,7 +10,8 @@ Written on 25 December 2026, 11:44 UTC, before any file of this test was played.
 - But at the second table **B meets sizes that B doesn't know**: a third and three quarters of the pot, raises of three quarters, re-raises to three times (it knows the opens). So B misreads there, and that hides what it wins from five weakened players.
 - So 2.94 = what our misreading costs us + what B's misreading costs B. The two tables can't tell them apart. The same holds for the 2.63 at the other table: a B in our sizes also doesn't recognise its own bets.
 - **What stays true:** foreign sizes cost us at most 2.94. How much less nobody knows yet. And "the sizes bring B nothing among players who know them" (+0.04) has the same hole: those five don't know ours.
-- **What settles it:** a file that knows both kinds of sizes, at the same tables. This test makes one (`wide`). Its gain among five of B is the direct answer. The job on the rented machine has the same hole if it uses the same two tables.
+- **What settles it:** a file that knows both kinds of sizes, at the same tables. This test makes one (`wide`). Its gain among five of B is the direct answer.
+- **For the rented job (`../outside_bot/where/step.json`, the same two tables):** its figure holds both costs too, so it is an upper limit for ours. **Under 0.3 is therefore a safe reason to stop. A large figure isn't yet a reason to buy.** Its new version `foreign` (B answers where a foreign size was bet) doesn't separate them either: it also brings B's better play there.
 
 **2. A question about seeds, please answer.** The task says that 1,316,601 to 1,316,730 are judging seeds and never played. The registry and the exam's code call 1,316,601 to 1,316,700 the **tuning** range, open to everybody, and judging starts at 1,316,701. I can't tell which is meant.
 
@@ -63,11 +64,29 @@ Counted with `engine/crates/folk/examples/bet_sizes.rs`, read by `sizes.py`. The
 - **The extra without training:** `mwi` with `read=nearest`: a bet between two known ones is always read as the likelier one, not by lot.
 - **A third form that I don't test:** solving foreign sizes at the table (search). It needs time at every decision and a base file, and that project waits for one. In the first lab checks it cut the attacker's gain without a cost at the weak tables (`experiments.md`, "S1b step 3(a)").
 
+## What a full-size training would need (estimated)
+
+The base is the training of `big-tree` (`../trainer_hands/full_size/RESULTS.md` on main): c4a-highcpu-64, 110.8 GB at the most, 2.0 hours for 1,438 million rounds, 2.7 hours and $4.2 with loading, matches and saving, $1.56 an hour with its disk.
+**After 818 million rounds (1.1 hours) no more gain could be seen there.** So each form has two lengths.
+
+| Form | Machine | Memory | As long as `big-tree`, 1,438M rounds | 818M rounds | At the play table |
+| --- | --- | --- | --- | --- | --- |
+| **`wide`, 200 card groups** | c4a-standard-64 (256 GB) | about 152 GB | 3.2 hours, **about $6** | 2.1 hours, about $4 | 23 GB |
+| `wide`, 141 card groups | c4a-highcpu-64 (128 GB) | about 111 GB | 3.2 hours, about $5 | 2.1 hours, about $3.30 | 16.5 GB |
+| **`between`, 200 card groups**, beside the `big-tree` we have | c4a-highcpu-64 | about 89 GB | 2.6 hours, **about $4** | 1.8 hours, about $2.80 | 13 GB more, 29 in all |
+
+- **Hours:** I assume that `wide` makes 0.8 of today's rounds a second and `between` 1.05 times. Not measured yet. The lab's trainings measure both ratios, and then this table is corrected.
+- **Price:** a c4a-standard-64 costs 1.19 times a c4a-highcpu-64, a c4a-highmem-64 1.56 times (Google's Spot prices for a core and a GB, read today, region not named). Multiplied by the $1.56 that we really paid. Nobody needs the highmem machine.
+- **The exam isn't in it:** about $2.10 for the last one, a little more for two files or a bigger one.
+- **Disk:** the project may have 500 GB. `wide`'s last state is about 140 GB and lies there twice while it is saved, with four files of 23 GB. That fits, narrowly.
+- **No new trainer:** the menus are text (`trees.txt`), and both trees stay far under the 2^30 decision points (27 and 15 million). A full-size kit would need a tree name in the training's settings. 141 groups would need new card tables, 200 none.
+
 ## What is an equal comparison?
 
 Memory and training time are the two things we pay for.
 
 - **Equal training, the comparison that decides:** 40 minutes in all, in today's memory. `mwi` at 40, `wide` at 40 with fewer card groups, and `two` made of the two files at 20 minutes.
+  **`two` has an advantage there:** it trains in today's memory, one file after the other, but at the table it takes 1.8 times as much.
 - **Does it catch up?** The same at half of that: `wide` against `mwi` after 20 and after 40 minutes, and `two` after 10 + 10 isn't there, so only its next step: 40 + 40.
 - **Equal purchase:** `big-tree` is already ours, so a second file costs one training. In the lab that is `two` at 40 + 40. The same money could train `mwi` twice as long. That isn't trained here. What `mwi` gains from 20 to 40 minutes is taken for it, which is more than the next doubling brings.
 - **The lab is unfair to the bigger tree in one way:** a decision point gets far fewer visits than at full size. And kind to it in another: going from 60 to 42 card groups may cost more or less than from 200 to 141. The direction isn't known.
