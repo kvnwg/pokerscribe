@@ -14,7 +14,7 @@ Five of the outside bot's file against one of ours, 300 hands a session, every c
 - V by block: changes -1.95 ± 0.72, -0.46 ± 0.69, +1.20 ± 0.83. **The -1.95 that I reported at 21:15 was the first block alone, and a bad one.** The limit is 0.75, and an error of 0.6 can't tell V from it yet.
 - So line f needs many sessions among strangers more than anything else. After the training of `gr10` and `td20` (running) I play blocks 20 to 23 and 30 to 33 of the plan's own strangers with the plan's own script, seed and prices, both files on the same cards, 160 sessions. **Those rows count, so I push them packed and don't look.**
 - **My base file so far was half trained (found at 21:38 UTC).** `e0` on this machine got 4.2 million rounds in its 12 minutes, the original 9.2 million: other programs ran beside it. `a20` got 3.7 million. So the table above compares two half-trained files. That is fair between them, but it isn't the plan's pair. **The plan's own base (seed 1,318,296) is being trained again with nothing beside it, before any row that counts.** `gr10` is done (7.3 million rounds; three quarters of the machine, because of a program of mine beside it), `td20` is running alone.
-- **Still to change in `read.py` (aee4dd8ed):** `strong()` and the line for `chances.py` still hand over line d's product, and look for the names without `outside.` and `ours.` in front.
+- `read.py` is right about this since 1bd9c038b (21:37 UTC): line f takes everything a candidate wins or loses among strangers, and it reads my extra blocks too.
 
 **The rule "one of us if any of three guesses explains him" costs next to nothing** (16 sessions of 300 hands a kind, `a20`, the same cards by the old and the new code; share of our hands that FILE2 plays):
 
