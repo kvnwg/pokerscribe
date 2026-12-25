@@ -47,7 +47,16 @@
    "name": "small",
    "about": "big-tree's file in a small form, checked number by number, then into storage. If the check finds one difference, nothing is kept",
    "on": "no", "why off": "its programs are on claude/small-own-file-1, not on main yet",
-   "expects": 0, "minutes": 1, "limit": 1, "runs": []
+   "expects": 5, "minutes": 10, "limit": 20,
+   "needs": ["big-tree"],
+   "build": [["blueprint", "bin", "blueprint"]],
+   "whole": true,
+   "runs": [
+    {"to": "look.json", "cmd": ["{program:blueprint}", "small", "look", "{file:big-tree}"]},
+    {"to": "make.json", "cmd": ["{program:blueprint}", "small", "make", "{file:big-tree}", "{scratch}/small.bps"]},
+    {"to": "check.json", "cmd": ["{program:blueprint}", "small", "check", "{file:big-tree}", "{scratch}/small.bps"]}
+   ],
+   "keep": {"{scratch}/small.bps": "big-tree-small.bps"}
   }
  ]
 }

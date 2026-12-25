@@ -166,7 +166,18 @@ def br6(folder: str) -> List[str]:
             f"{x['train_seconds'] / 60:.0f} minutes, {(x.get('peak_resident_bytes') or 0) / 1e9:.0f} GB at most). The bar is on the figures as they are, errors not counted, as in every exam."]
 
 
-READERS = {"folk": read_folk.page, "br6": br6}
+def small(folder: str) -> List[str]:
+    """The step is done only if the check found every number the same."""
+    with open(os.path.join(folder, "after-small--check.json"), encoding="utf-8") as f:
+        c = json.loads(f.read().strip().splitlines()[-1])
+    with open(os.path.join(folder, "after-small--make.json"), encoding="utf-8") as f:
+        m = json.loads(f.read().strip().splitlines()[-1])
+    assert c["the_same"] is True and c["different"] == 0
+    return [f"**The small file holds all {c['numbers']:,} numbers of the old one, none is different.** {m['old_bytes'] / 1e9:.1f} GB became {m['small_bytes'] / 1e9:.2f}, {m['times_smaller']:.1f} times smaller. "
+            f"It is in the bucket as `{S.PREFIX}big-tree-small.bps`."]
+
+
+READERS = {"folk": read_folk.page, "br6": br6, "small": small}
 CALLED = {"done": "done", "off": "switched off", "failed": "**FAILED**", "no time": "**not started**", "stopped": "stopped, and goes on", "started": "playing", "refused": "**REFUSED, and the job stopped**"}
 
 
