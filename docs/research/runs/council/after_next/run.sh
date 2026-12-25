@@ -3,6 +3,8 @@
 #   bash run.sh LAB PROGRAMS OUT STEP...     LAB holds k60/ and mwi-1.bps (the new lab file); PROGRAMS the examples room, warm, strike, gifts and lab
 # Steps, in this order: strikes (what five open councils lose, for the prices), tables (the fresh weak tables), speed, and paper (the best trick at those prices) with
 # TRICK="X1 X2", only the candidates that need it
+# WHO="V1b X1": who strikes and tables are for. The order played: "V1b X1", then the tables of "V0 V1", then "X2". Each group's tables are files of their own, and
+# read.py puts them together by session: the cards, the dice and the plain file are the same in all of them.
 # PRACTICE=1: the practice seed and players, a small size, another folder. Never counted.
 set -uo pipefail
 L=${1:?}; X=${2:?}; O=${3:?}; shift 3; T=${THREADS:-4}; D=$(cd "$(dirname "$0")" && pwd)
@@ -20,11 +22,11 @@ warm() { # name, its words, who acts, seed, sessions, hands, more
   "$X/warm" --file "$F" --council "$2" --weak "$3" --tables 1316627 --seed "$4" --sessions "$5" --hands "$6" --write "$5" --odds "$1.part" --threads "$T" "${@:7}" > "$1.log" 2>&1 < /dev/null && mv "$1.part" "$1.txt" && log "$1" || log "$1 FAILED: $(tail -c 200 "$1.log")"
 }
 room() { # table, seed, players, first session, arms
-  local out; out=chips/$1-$(printf %03d "$4"); [ -s "$out.csv" ] && return
+  local out; out=chips/$1-$(printf %03d "$4")-${WHO// /+}; [ -s "$out.csv" ] && return
   "$X/room" --file "$F" --table "$1" --tables "$3" --seed "$2" --first "$4" --sessions "$SESSIONS" --hands 300 --price 60 --threads "$T" --arms "$5" --out "$out.part" --moves "$out.moves.csv" > "$out.txt" 2>&1 \
     && mv "$out.part" "$out.csv" && log "$(head -1 "$out.txt")" || log "$out FAILED: $(tail -c 200 "$out.txt")"
 }
-VERSIONS="V1b X1 X2"
+WHO=${WHO:-"V1b X1"}; VERSIONS=$(for v in $WHO; do case $v in V1b | X1 | X2) echo -n "$v ";; esac; done)
 priced() { for v in $VERSIONS; do [ -n "$(price $v)" ] || { log "no price for $v yet: strikes first"; exit 1; }; done; }
 for step in "$@"; do case $step in
   strikes)
@@ -48,7 +50,7 @@ for step in "$@"; do case $step in
     done ;;
   tables)
     priced
-    A=""; for v in V0 V1 $VERSIONS; do A="$A${A:+ }$(words $v)"; done
+    A=""; for v in $WHO; do A="$A${A:+ }$(words $v)"; done
     of() { # the letters that stay: every arm's words, those of X1 and X2 without the kinds that are left out
       local all="" a; for a in $A; do case $1:$a in
         gut:* | folk:*) ;;
@@ -62,9 +64,9 @@ for step in "$@"; do case $step in
       room formula "$(seed 1)" $PLAYERS "$first" "$(of formula TDR)"; room amateur "$(seed 2)" $PLAYERS "$first" "$(of amateur GTD)"
       room learned "$(seed 3)" $PLAYERS "$first" "$(of learned GR)"; room gut "$(seed 4)" $PLAYERS "$first" "$(of gut)"
     done ;;
-  speed) # one thread, nothing beside it, on the practice cards
-    priced
-    [ -s speed.txt ] || { A=""; for v in V0 V1 $VERSIONS; do A="$A${A:+,}$(words $v)"; done
+  speed) # one thread, nothing beside it, on the practice cards, all five versions
+    VERSIONS="V1b X1 X2" priced
+    [ -s speed.txt ] || { A=""; for v in V0 V1 V1b X1 X2; do A="$A${A:+,}$(words $v)"; done
       "$X/lab" --file "$F" --arms "$A" --table amateur --tables 1316610 --seed 1318480 --sessions 2 --hands 300 --price 0 --threads 1 > speed.part 2>&1 && mv speed.part speed.txt && log speed; } ;;
   *) echo "no step $step"; exit 1 ;;
 esac; done

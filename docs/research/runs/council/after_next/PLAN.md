@@ -1,6 +1,8 @@
 # The council's version after the next one: two candidates, tested once
 
-Begun on 25 December 2026, 12:15 UTC. **Everything on this page was fixed before the first counted hand** (the commit's time says so). $0, offline, four cores. It adopts nothing.
+Begun on 25 December 2026, 12:15 UTC. **Everything on this page was fixed before the first counted hand** (the commit's time says so), but for the order of the runs ("The order" below), changed at 15:46 UTC before anything was read. $0, offline, four cores. It adopts nothing.
+
+**When X1's answer comes (25 December, UTC): its price at about 16:55, its lead over V1b (point 2 of the rule) at about 18:30, against V1 and V0 (point 3) at about 19:50.** Then its trick on paper if it passes, and X2.
 
 **The question, in one sentence:** is the next council (V1b) worth more with single real people as a fifth kind of model, and more still if its models are fitted to each player during a session?
 
@@ -57,6 +59,19 @@ As in `../room_safety/soft.sh`: somebody acts weak in the cheapest way (`small:1
 
 Everything is read once, when all of it has played: `python3 read.py chips OUT`. The program says the rule's answer by itself.
 
+## The order: X1 first
+
+Changed on 25 December, 15:46 UTC, because the next version waits for X1's answer. Six of the 16 sessions of strikes were played then, nothing was read, and no table had been played. **Councils, prices, cards, sizes and the rule stay as they are.** Only the order changes:
+
+1. The strikes of V1b and X1, and their prices.
+2. The tables of V1b and X1. **Point 2 is read then, for X1 alone.**
+3. The tables of V0 and V1 on the same cards. Point 3 is read.
+4. X1's trick on paper, if it has passed.
+5. X2: its strikes, its price, its tables on the same cards, and point 4.
+
+- **Each group plays in a run of its own.** The cards, the dice and the plain file are the same in every run. On the practice cards all five versions came out the same to the last digit in three runs as in one, at all five places, and `read.py` stops if the plain file ever plays a session in two ways.
+- **X1's answer can't change X2's test.** X2's words, sizes and rule are above, and its price comes from its own strikes.
+
 ## What these tables can't say
 
 - **The folk's tuning tables are kind to P.** Its players come from the same sort of network as P's people, taught on other sites. In `../people/` the fifth kind won +2.6 ± 3.2 there and +7.5 ± 2.1 at the other four places. The honest test is the folk's sealed people, and **they stay shut** until the manager says so.
@@ -86,6 +101,8 @@ Measured on the practice cards with the same programs on four cores (seed 1,318,
 | Speed | | | 0.2 |
 | **Together** | | | **7 without a trick, 9 to 10 with** |
 
+In three groups the tables take about as long: 48 + 34 + 47 s for the folk's four practice sessions, 133 s in one run.
+
 ## Seeds
 
 `council-after-next` in `../../../seeds.json`, 1,318,461 to 1,318,520: a new lab file's training 1,318,461; acting weak 1,318,462; its attackers' deals 1,318,463; what acting weak costs 1,318,464; who calls everything 1,318,465; the accounts after acting weak 1,318,466; cards at the weak tables 1,318,471 (formula), 1,318,472 (amateur),
@@ -93,4 +110,4 @@ Measured on the practice cards with the same programs on four cores (seed 1,318,
 
 ## The programs
 
-`run.sh` plays everything (`strikes`, `paper`, `tables`, `speed`), `read.py` reads it. The same command goes on after a stop.
+`run.sh` plays everything (`strikes`, `paper`, `tables`, `speed`), for the versions in `WHO`, and `read.py` reads it. The same command goes on after a stop.

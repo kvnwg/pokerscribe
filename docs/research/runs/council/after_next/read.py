@@ -2,9 +2,9 @@
 
     python3 read.py slots ODDS N        the first N sessions in which at least three of five councils open, and after how many hands
     python3 read.py price DIR WHO       the price of V1b, X1 or X2 alone, for run.sh
-    python3 read.py prices DIR          what five open councils of each lose a hand, and the prices
+    python3 read.py prices DIR [WHO]    what five open councils of each lose a hand, and the prices
     python3 read.py paper DIR           the best trick on paper at those prices
-    python3 read.py chips DIR           the weak tables, the figure that chooses, and the rule's answer
+    python3 read.py chips DIR [WHO]     the weak tables, the figure that chooses, and the rule's answer; WHO: V1b,X1 reads only those two
 
 The arithmetic of the strikes and of the trick is ../room_safety/read.py's and ../pays.py's. bb/100, priced (every changed move played out 60 times). The
 session is the unit of every error.
@@ -45,12 +45,14 @@ def price(folder, who):
     return R.safe_price(*worse(both))
 
 
-def prices(folder):
-    all_ = {who: lost(folder, who) for who in WHO}
+def prices(folder, versions=WHO):
+    all_ = {who: lost(folder, who) for who in versions}
     for who, both in all_.items():
         text = ", ".join(f"{a} {x[0]:+.3f} ± {x[1]:.3f}" for a, x in both.items())
         print(f"{who:3}: five open councils lose a hand: {text}; {len(both['fcpa6'][2])} sessions; price {price(folder, who):.2f}")
     for who, other in (("X1", "V1b"), ("X2", "X1")):
+        if who not in versions or other not in versions:
+            continue
         for a in R.ATTACKERS:
             x, y = all_[who][a][2], all_[other][a][2]
             d = [x[k][0] / x[k][1] - y[k][0] / y[k][1] for k in x if k in y]
@@ -89,22 +91,31 @@ def expected(folder, who, place):
     return words | ({f"kinds={letters}"} if letters else set())
 
 
-def tables(folder):
-    """By place, by version: {session: bb/100, priced}, the same in chips, and the share of its moves that aren't the file's."""
+def tables(folder, versions=ORDER):
+    """By place, by version: {session: bb/100, priced}, the same in chips, and the share of its moves that aren't the file's. A file's name says whom it holds
+    (`folk-040-V1b+X1.csv`); the plain file plays in every one of them, and must have played the same."""
     out = {}
     for place in PLACES:
-        by = {who: ({}, {}, [0, 0]) for who in ORDER}
-        want = {who: expected(folder, who, place) for who in ORDER}
+        by = {who: ({}, {}, [0, 0]) for who in versions}
+        base = {}
         for path in sorted(Path(folder, "chips").glob(f"{place}-*.csv")):
             if path.name.endswith(".moves.csv"):
                 continue
+            _, _, group = path.stem.partition("-")[2].partition("-")
+            group = group.split("+") if group else ORDER
+            if not set(group) & set(versions):
+                continue
+            want = {who: expected(folder, who, place) for who in group}
             sessions = {}
             for r in csv.DictReader(open(path, newline="")):
                 sessions.setdefault(int(r["session"]), []).append(r)
             for session, (plain, *arms) in sessions.items():
-                assert plain["arm"] == "plain" and len(arms) == len(ORDER), f"{path}: session {session}"
-                for who, r in zip(ORDER, arms):     # by its place in the row: two versions with one price play the same at a table without P
+                assert plain["arm"] == "plain" and len(arms) == len(group), f"{path}: session {session}"
+                assert base.setdefault(session, plain) == plain, f"{path}: the plain file played session {session} in two ways"
+                for who, r in zip(group, arms):     # by its place in the row: two versions with one price play the same at a table without P
                     assert set(r["arm"].split("&")) == want[who], f"{path}: {r['arm']} isn't {who}"
+                    if who not in by:
+                        continue
                     assert r["illegal"] == "0" and session not in by[who][0]
                     by[who][0][session] = C.figure(r, plain, True)
                     by[who][1][session] = C.figure(r, plain, False)
@@ -127,24 +138,35 @@ def less(by, a, b, k=0):
     return (mean(d), P.error(d)) if any(d) else (0.0, 0.0)
 
 
+def out(x):
+    return x[0] / x[1] if x[1] else 0.0
+
+
+def beats(ahead, who):
+    """Point 2 of the rule: ahead of V1b by 2.5 errors, and behind it by 2.5 at no place."""
+    figure, cells = ahead[who, "V1b"]
+    return out(figure) >= BAR and all(out(c) > -BAR for c in cells.values())
+
+
 def answer(ahead):
-    """The rule of PLAN.md, points 2 to 4, without the trick. `ahead`: by (a, b), the choosing figure of a less b and the cells by place."""
-    out = lambda x: x[0] / x[1] if x[1] else 0.0
-    goes = {}
-    for who in ("X1", "X2"):
-        figure, cells = ahead[who, "V1b"]
-        goes[who] = out(figure) >= BAR and all(out(c) > -BAR for c in cells.values()) and all(ahead[who, other][0][0] >= 0 for other in ("V1", "V0"))
+    """The rule of PLAN.md, points 2 to 4, without the trick. `ahead`: by (a, b), the choosing figure of a less b and the cells by place. Before X2 has played it is
+    X1's answer alone, and before V0 and V1 have, only point 2."""
+    if ("X1", "V1") not in ahead:
+        return "X1 " + ("passes point 2; point 3 waits for V0 and V1" if beats(ahead, "X1") else "falls at point 2")
+    goes = {who: beats(ahead, who) and all(ahead[who, other][0][0] >= 0 for other in ("V1", "V0")) for who in ("X1", "X2") if (who, "V1b") in ahead}
+    if "X2" not in goes:
+        return "X1 " + ("passes points 2 and 3, and goes on if its trick is safe" if goes["X1"] else "doesn't go on")
     better = out(ahead["X2", "X1"][0]) >= 1
     if goes["X2"] and better:
         return "X2 goes on, if its trick is safe" + ("; else X1, if its own is" if goes["X1"] else "")
     return "X1 goes on, if its trick is safe" if goes["X1"] else "neither goes on, V1b stays the form"
 
 
-def read_chips(folder):
-    all_ = tables(folder)
-    print("sessions: " + ", ".join(f"{p} {len(all_[p]['V0'][0])}" for p in PLACES) + "\n")
+def read_chips(folder, versions=ORDER):
+    all_ = tables(folder, versions)
+    print("sessions: " + ", ".join(f"{p} {len(all_[p][versions[0]][0])}" for p in PLACES) + "\n")
     print(f"{'more than the plain file':24} | " + " | ".join(f"{p:>14}" for p in PLACES) + f" | {'half and half':>14} | changed moves")
-    for who in ORDER:
+    for who in versions:
         for k, how in ((0, "priced"), (1, "in chips")):
             cells = {p: C.cell(list(all_[p][who][k].values())) for p in PLACES}
             changed = "" if k else ", ".join(f"{all_[p][who][2][0] / all_[p][who][2][1]:.1%}" for p in PLACES)
@@ -152,6 +174,8 @@ def read_chips(folder):
     ahead = {}
     print(f"\n{'priced':24} | " + " | ".join(f"{p:>14}" for p in PLACES) + f" | {'half and half':>14} | in errors")
     for a, b in (("X1", "V1b"), ("X2", "V1b"), ("X2", "X1"), ("V1b", "V1"), ("V1", "V0"), ("V1b", "V0"), ("X1", "V1"), ("X2", "V1"), ("X1", "V0"), ("X2", "V0")):
+        if a not in versions or b not in versions:
+            continue
         cells = {p: less(all_[p], a, b) for p in PLACES}
         figure = choose(cells)
         ahead[a, b] = figure, cells
@@ -167,6 +191,8 @@ if __name__ == "__main__":
         R.choose(sys.argv[2], int(sys.argv[3]))
     elif how == "price":
         print(f"{price(sys.argv[2], sys.argv[3]):.2f}")
+    elif how in ("prices", "chips") and len(sys.argv) > 3:
+        {"prices": prices, "chips": read_chips}[how](sys.argv[2], sys.argv[3].split(","))
     elif how in ("prices", "paper", "chips"):
         {"prices": prices, "paper": paper, "chips": read_chips}[how](sys.argv[2])
     else:

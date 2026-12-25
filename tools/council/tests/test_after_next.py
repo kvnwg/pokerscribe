@@ -64,3 +64,39 @@ def test_every_arm_is_known_by_its_words(reader, monkeypatch):
     assert words("X1", "gut") == "agree=off&bluffs=agree&kinds=GTDRP&pays=0.20"
     assert words("X1", "learned") == "agree=off&bluffs=agree&kinds=GR&pays=0.20"
     assert words("X2", "amateur") == "agree=off&bluffs=agree&kinds=GTDP&pays=0.21&pull=1:1:0.03"
+
+
+@pytest.mark.parametrize("x1, worst, says", [(2.4, (0.0, 1.0), "falls"), (2.6, (-2.6, 1.0), "falls"), (2.6, (0.0, 1.0), "passes point 2; point 3 waits")])
+def test_x1_is_read_first(reader, x1, worst, says):
+    flat = {p: (0.0, 1.0) for p in reader.PLACES}
+    ahead = {("X1", "V1b"): ((x1, 1.0), flat | {"gut": worst})}
+    assert reader.answer(ahead).startswith(f"X1 {says}")
+    for v1, goes in ((0.1, "passes points 2 and 3"), (-0.1, "doesn't go on")):
+        more = ahead | {("X1", v): ((v1, 1.0), flat) for v in ("V1", "V0")}
+        assert reader.answer(more).startswith("X1 " + (goes if says[0] == "p" else "doesn't go on"))
+
+
+def rows(path, arms, sessions, wins, plain=1.0):
+    """A file as room.rs writes it, with the columns that the reader uses."""
+    lines = ["session,hands,arm,played,priced,moves,changed,illegal"]
+    for s in range(sessions):
+        lines.append(f"{s},300,plain,{plain + s},0,450,0,0")
+        lines += [f"{s},300,{arm},{plain + s + win},{win * (s + 1)},450,9,0" for arm, win in zip(arms, wins)]
+    path.write_text("\n".join(lines) + "\n")
+
+
+def test_groups_that_played_apart_are_read_together(reader, monkeypatch, tmp_path):
+    monkeypatch.setattr(reader, "price", lambda folder, who: {"V1b": 0.17, "X1": 0.17, "X2": 0.21}[who])
+    (tmp_path / "chips").mkdir()
+    one, two = tmp_path / "one", tmp_path / "two"
+    for folder, groups in ((one, [reader.ORDER]), (two, [("V1b", "X1"), ("V0", "V1"), ("X2",)])):
+        (folder / "chips").mkdir(parents=True)
+        for place in reader.PLACES:
+            for group in groups:
+                name = f"{place}-000" + ("" if folder == one else "-" + "+".join(group)) + ".csv"
+                rows(folder / "chips" / name, ["&".join(reader.expected("", w, place)) for w in group], 4, [1.0 + reader.ORDER.index(w) for w in group])
+    assert reader.tables(one) == reader.tables(two)
+    assert reader.tables(two, ("V1b", "X1")) == {p: {w: x[w] for w in ("V1b", "X1")} for p, x in reader.tables(one).items()}
+    rows(two / "chips/folk-000-X2.csv", ["&".join(reader.expected("", "X2", "folk"))], 4, [5.0], plain=2.0)
+    with pytest.raises(AssertionError, match="in two ways"):
+        reader.tables(two)
