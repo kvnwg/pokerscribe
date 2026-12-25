@@ -1,12 +1,12 @@
 #!/bin/bash
 # Is a training that went on as good as one planned that long from the start? (README.md has the question and the rule.) $0, 4 cores, 4 GB of memory.
-#   bash docs/research/runs/trainer_hands/full_size/longer/lab.sh BLUEPRINT TABLES OTHER_TABLES FOLDER STEP...     steps: short planned stranger low on
+#   bash docs/research/runs/trainer_hands/full_size/longer/lab.sh BLUEPRINT TABLES OTHER_TABLES FOLDER STEP...     steps: short planned stranger low near on
 # Three players and all 200 card groups, one thread a training: a small table that gets as many visits to a situation as a full-size run.
 set -euo pipefail
 BIN=$(realpath "$1") K=$(realpath "$2") KS=$(realpath "$3"); mkdir -p "$4"; W=$(realpath "$4"); shift 4
 LAST=${LAST:-27000000} SHORT=$((LAST / 3))                                  # as 1.6 billion rounds are to 4.8
 FILES="$((SHORT * 3 / 2)),$((SHORT * 2)),$((SHORT * 5 / 2))"                # an hour of the real run each
-LOW=-90000.0                                                                # a floor as near to the largest regrets as the full-size run's is
+LOW=-90000.0 NEAR=-190000.0                                                 # floors at half of the largest regret after 9 million rounds, and just past it
 config() { # name, card tables, seed, scale, discounts' interval, their end, rounds, files on the way, floor
   mkdir -p "$W/$1"
   echo "{\"spec\":{\"players\":3,\"stack_bb\":100,\"menu\":\"six-lean\",\"abstraction\":\"$2\",\"training\":{\"seed\":$3,\"threads\":1,\"compact_scale\":$4,\"regret_floor\":${9:--3100000.0},\"dense\":{},\"every_hand\":true,\"hands_per_deal\":128,\"linear\":[$5,$6]}},\"until\":$7,\"strategies\":{\"at\":[$8]},\"stage_prefix\":\"file\",\"every_minutes\":30.0}" > "$W/$1.json"
@@ -18,8 +18,8 @@ run() { # name, then more arguments for the trainer
 for step in "$@"; do case $step in
   short) # the first third, with the discounts of a training that ends there
     for x in 1:1317827 2:1317828; do config "short-${x%:*}" "$K" "${x#*:}" 100.0 $((SHORT * 27 / 4000)) $((SHORT * 27 / 100)) "$SHORT" $((SHORT / 2)); run "short-${x%:*}" & done ;;
-  low) # as short, with a floor near the largest regrets
-    for s in ${SEEDS:-1 2}; do config "low-$s" "$K" $((1317826 + s)) 100.0 $((SHORT * 27 / 4000)) $((SHORT * 27 / 100)) "$SHORT" $((SHORT / 2)) $LOW; run "low-$s" & done ;;
+  low | near) # as short, with one of the two floors
+    for s in ${SEEDS:-1 2}; do config "$step-$s" "$K" $((1317826 + s)) 100.0 $((SHORT * 27 / 4000)) $((SHORT * 27 / 100)) "$SHORT" $((SHORT / 2)) $([ "$step" = low ] && echo $LOW || echo $NEAR); run "$step-$s" & done ;;
   planned) # the whole length, with the discounts of a training that ends there
     for x in 1:1317827 2:1317828; do config "planned-${x%:*}" "$K" "${x#*:}" 100.0 $((LAST * 27 / 4000)) $((LAST * 27 / 100)) "$LAST" "$SHORT,$FILES"; run "planned-${x%:*}" & done ;;
   on) # from the first third's checkpoint: at 100 units a big blind, at 25; from low's, at 25 with the same floor and with a lower one

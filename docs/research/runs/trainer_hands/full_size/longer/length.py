@@ -43,18 +43,54 @@ for h in (1, 80 / 60, 2, 160 / 60, 3, 4, 5, 6):
     c, d = (lab(3 * N * x, 3 * n * x) for x in (LOW, HIGH))
     print(f"| {h:.1f} | {n / 1e9:.1f} billion | {math.log2(n / N):.2f} | {n * LOW:.1f} to {n * HIGH:.1f} | {b:+.2f} to {a:+.2f} | {d:+.2f} to {c:+.2f} | {FULL * d:+.2f} to {FULL * c:+.2f} |")
 end = N + 4 * 3600 * V
+
+
+# --- the first run's own curve ---
+def rise(doublings: float, keep: float) -> float:
+    """What so many doublings bring, if the first starts at 1 a doubling and each is worth ``keep`` of the one before."""
+    return doublings if keep == 1 else (1 - keep ** doublings) / -math.log(keep)
+
+
+def carried_on(points: list, keep: float) -> tuple:
+    """Its files beside R4 as one curve of that shape: the gain of four more hours, its error, and how badly the files fit (about 1 a file past two is usual)."""
+    x = [rise(math.log2(n / points[0][0]), keep) for n, _, _ in points]
+    w = [1 / se ** 2 for _, _, se in points]
+    mx, my = (sum(a * b for a, b in zip(w, v)) / sum(w) for v in (x, [y for _, y, _ in points]))
+    sxx = sum(a * (b - mx) ** 2 for a, b in zip(w, x))
+    slope = sum(a * (b - mx) * (y - my) for a, b, (_, y, _) in zip(w, x, points)) / sxx
+    more = rise(math.log2(end / points[0][0]), keep) - rise(math.log2(N / points[0][0]), keep)
+    return slope * more, more / math.sqrt(sxx), sum(a * (y - my - slope * (b - mx)) ** 2 for a, b, (_, y, _) in zip(w, x, points))
+
+
+POINTS = start.get("curve") or []
+if len(POINTS) > 2:
+    print("\nThe first run's files beside R4: " + ", ".join(f"{n / 1e6:,.0f}M {y:+.2f} ± {se:.2f}" for n, y, se in POINTS))
+    for (n, y, se), (n2, y2, se2) in zip(POINTS, POINTS[1:]):
+        d = math.log2(n2 / n)
+        print(f"  {n / 1e6:,.0f}M to {n2 / 1e6:,.0f}M: {(y2 - y) / d:+.2f} ± {math.hypot(se, se2) / d:.2f} a doubling")
+    for keep in (1, 0.8, 0.65, 0.5):
+        gain, se, off = carried_on(POINTS, keep)
+        print(f"  each doubling worth {keep} of the one before: four more hours bring {gain:+.2f} ± {se:.2f} (misfit {off:.1f} for {len(POINTS) - 2})")
 print(f"Against R4: the first run's file {bt.past(N * LOW):+.2f} to {bt.past(N * HIGH):+.2f}, the longest one {bt.past(end * LOW):+.2f} to {bt.past(end * HIGH):+.2f}")
 print(f"The outside bot's file has {B:.1f} times R4's training a situation: {bt.past(B):+.2f} over R4 by the same curve. The longest one against it: "
       f"{bt.past(end * LOW) - bt.past(B):+.2f} to {bt.past(end * HIGH) - bt.past(B):+.2f}")
 
 # --- the numbers' room ---
 TOP, DISCOUNTS = (2 ** 31 - 1) / 100, 0.28 * N
-print("\nThe largest regret, 1.5 times as high for each doubling (../../../fast_trainer/full_size/ceiling/), as a share of the most it can be:")
-for first in (0.21, 0.32, 0.42):
-    grow = 1.5 ** math.log2(end / N)
-    line = (end - DISCOUNTS / 2) / (N - DISCOUNTS / 2)      # as much a round as ever; the rounds up to the discounts' end count half
-    print(f"  {first:.0%} at the end of the first run: {first * grow:.0%} at the end of this one in the old unit, {first * grow / 4:.0%} in the new one; "
-          f"in a straight line {first * line / 4:.0%}. The floor, 3.1 million, is at {3.1e6 / (first * TOP):.2f} and then {3.1e6 / (first * grow * TOP):.2f} of the largest")
+AT, SHARE = start["highest_at"]         # the last file whose regrets were counted
+
+
+def weight(n: float) -> float:
+    """The rounds that count after ``n``: half of those up to the discounts' end."""
+    return min(n, DISCOUNTS) / 2 + max(0.0, n - DISCOUNTS)
+
+
+print(f"\nThe largest regret was at {SHARE:.1%} of the most it can be after {AT / 1e6:,.0f} million rounds. From there:")
+for how, grow in (("1.5 times as high for each doubling (../../../fast_trainer/full_size/ceiling/)", lambda n: 1.5 ** math.log2(n / AT)),
+                  ("1.7 times (the lab, after the discounts)", lambda n: 1.7 ** math.log2(n / AT)), ("in a straight line", lambda n: weight(n) / weight(AT))):
+    a, b = (SHARE * grow(n) for n in (N, end))
+    print(f"  {how}: {a:.1%} at the end of the first run, {b:.1%} at the end of this one, {b / 4:.1%} in the new unit. "
+          f"The old floor is at {3.1e6 / (a * TOP):.1f} and then {3.1e6 / (b * TOP):.1f} times the largest, the new one at {80e6 / (b * TOP):.0f}")
 
 
 # --- time and price ---

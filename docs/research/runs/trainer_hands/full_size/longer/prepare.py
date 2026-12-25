@@ -44,8 +44,9 @@ def numbers(folder: str) -> str:
         return "NOTHING WRITTEN, the last file's record isn't whole: stop"
     again = s["points"].get("again") or s["speed"]
     n = {"test": s["build"], **{k: x[k] for k in ("file", "bytes", "sha256", "iterations")}, "speed": round(again["iterations_per_second"]),
-         "highest": x["edges"]["highest"], "at_ceiling": x["edges"]["at_ceiling"], "at_floor": x["edges"]["at_floor"] / x["edges"]["slots"],
-         "beside_r4": c["both"]}
+         "highest": x["edges"]["highest"], "highest_at": [x["iterations"], x["edges"]["highest"]], "at_ceiling": x["edges"]["at_ceiling"], "at_floor": x["edges"]["at_floor"] / x["edges"]["slots"],
+         "beside_r4": c["both"],
+         "curve": [[f["iterations"], y["both"]["bb100"], y["both"]["se"]] for f, y in zip(s["training"]["files"], s["curve"]) if "both" in y]}
     for path, y in ((MC.START, n), (os.path.join(HERE, B.PLAN), MC.plan(n))):
         with open(path, "w", encoding="utf-8") as f:
             json.dump(y, f, indent=1)

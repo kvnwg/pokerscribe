@@ -1,7 +1,7 @@
 # Going on: four more hours of the same training (for the owner's decision; nothing is launched)
 
 **In plain words.** Our new file practises for two hours. This lets the same file practise for four hours more, from exactly where it stopped, so nothing already paid for is lost. **It costs about $8.70, and never more than $9.95.** It should make the
-file **about 0.3 bb/100 better against strong players (0.2 to 0.45)**, about a quarter of what our last step up brought. It also mends a small fault that we found while preparing it (part 2). **What can go wrong:** the gain is so small that an exam could probably not prove it over the
+file **about 0.3 bb/100 better against strong players (0.2 to 0.45)**, about a quarter of what our last step up brought. **What can go wrong:** the gain is so small that an exam could probably not prove it over the
 file we already have, so we could pay and still not be allowed to switch. And more practice doesn't mend everything: at the outside bot's own table the file would stay behind. **My advice: decide after the first file's exam.** If the first file just misses there because of the
 strong players, this is the best next money. If it passes, or fails for another reason, something else probably is.
 
@@ -18,34 +18,33 @@ take the win at the weak tables as given. Everything on this page that says "exp
 
 **Keep until the owner has answered:** the first run's last checkpoint (99 GB, about $2 a month), its `log.jsonl` and its last strategy file. Without the checkpoint the first two hours would have to be paid again.
 
-## 1. Is there room for the numbers? Yes, in another unit
+## 1. Is there room for the numbers? Yes
 
-Regrets are whole numbers with a largest value. At today's 100 units a big blind that is 21.5 million big blinds. **The run goes on at 25 units, so the largest value is four times as high.**
+Regrets are whole numbers with a largest value. At today's 100 units a big blind that is 21.5 million big blinds. **The first run's largest regret was at 2.5% of that after 409 million rounds** (measured), far less than we had feared before it ran (21 to 42% at its end). From there (estimated, `longer/length.py`):
 
-| The largest regret when the first run ends (`result` prints it) | When this run ends, in the old unit | **In the new unit** | In the new unit, if it grew in a straight line |
+| If it grows | At the end of the first run | At the end of this one, in the old unit | In the new unit |
 | --- | --- | --- | --- |
-| 21% of the most it can be | 40% | **10%** | 17% |
-| 32% | 61% | **15%** | 27% |
-| 42% | 80% | **20%** | 35% |
+| 1.5 times a doubling, as in `../../fast_trainer/full_size/ceiling/` | 6% | 11% | **3%** |
+| 1.7 times, as in the lab once the discounts had ended | 7% | 17% | **4%** |
+| In a straight line, the worst case | 17% | 57% | **14%** |
 
-Expected: 1.5 times as high for each doubling, as measured in `../../fast_trainer/full_size/ceiling/`. That page asks for a test of the smaller unit first once a run could pass half of the top. The test is the lab's first question (part 3).
+**So the old unit would probably do. The run still goes on at 25 units a big blind, which leaves four times the room**, because the ceiling's page asks for that once a run could pass half of the top, and because it makes room for a lower floor (part 2). The lab says what it costs (part 3).
 
 - **How it is done:** the engine reads the first run's checkpoint only if it stands at exactly the round and the settings that the config names. Then it turns every regret into the new unit once, rounded to the nearest. Later starts find the new unit and
   change nothing (`goes_on_from`, `engine/crates/blueprint/README.md`).
-- **Nothing else changes but the floor (part 2):** the same seed, tree, 200 card groups, 128 hands a deal, 62 threads. The strategy's own sums are floating-point numbers and have room anyway.
-- **If the first run already cut numbers off at the top**, `prepare.py numbers` says `ASK THE OWNER FIRST`: going on doesn't mend those.
+- **Nothing else changes but the floor:** the same seed, tree, 200 card groups, 128 hands a deal, 62 threads. The strategy's own sums are floating-point numbers and have room anyway.
+- **If the first run did cut numbers off at the top**, `prepare.py numbers` says `ASK THE OWNER FIRST`: going on doesn't mend those.
 
-## 2. The floor: a small fault, found here
+## 2. The floor: harmless in the first run, lowered for the longer one
 
-**No regret may fall below 3.1 million big blinds under zero. All our trainers have had this floor. In a long run of the new trainer it is probably too high.** It lets a bad action come back sooner than it should. That costs nothing while the largest regrets are much smaller than the floor, as in every run so far. The new trainer's
-regrets are much larger. When the first run ends the floor should be at 0.35 to 0.7 of the largest one (expected), and after four more hours at 0.2 to 0.35.
+**No regret may fall below 3.1 million big blinds under zero. All our trainers have had this floor.** It lets a bad action come back sooner than it should. That costs nothing while the floor is well past the largest regret, and it costs strength once it isn't:
 
-- **In the toy game** (measured, `longer/README.md`): a floor three times as far down as the largest regret costs nothing. One at half of it makes play 19% worse, one at a quarter 28%, about what 0.7 of a doubling of the training is worth. It doesn't fade with length. Lowering it after a third of the
+- **In the toy game** (measured, `longer/README.md`): a floor three times as far down as the largest regret costs nothing. One just as far makes play 10% worse, one at half of it 19%, one at a quarter 28%, about what 0.7 of a doubling of the training is worth. It doesn't fade with length. Lowering it after a third of the
   training mends most of that.
-- **With real cards, three players** (measured, `longer/README.md`): a training whose floor sat at half of its largest regret came out **0.33 ± 0.03 bb/100 weaker** than the same training with the floor out of reach, 0.34 and 0.32 in the two trainings. There that is worth about a third of a doubling of the training. What the floor costs over the
-  longer run, and what lowering it mends, isn't read yet.
-- **So this run lowers the floor to 80 million**, which the new unit has room for. That is 4.5 to 9 times the largest regret expected at its end.
-- **What it means for the first run:** nothing can be changed there while it trains. Its file probably loses about a third of a doubling to this, 0.05 to 0.1 bb/100 at full size (estimated from the lab, and only if its floor sits as near as expected). `prepare.py numbers` and every file's line of `result` say how many of its numbers sit at the floor.
+- **With real cards, three players** (measured): a training whose floor sat at half of its largest regret came out **0.33 ± 0.03 bb/100 weaker** than the same training with the floor out of reach, 0.34 and 0.32 in the two trainings. There that is worth about a third of a doubling. What a floor costs over the longer run, and what a floor as near as expected here costs, isn't read yet.
+- **In the first run it should do no harm:** the floor should still be 2 to 2.6 times as far down as the largest regret when it ends (estimated from the 2.5%). **An earlier version of this page said that its file probably loses 0.05 to 0.1 to it. That was wrong:** it rested on the old guess for the largest regret.
+- **After four more hours it would be at 0.9 to 1.3 times the largest regret**, where the toy game begins to lose. **So this run lowers it to 80 million**, which the new unit has room for: more than 20 times the largest regret expected. It costs nothing.
+- `prepare.py numbers` and every file's line of `result` say how many numbers sit at the floor.
 
 ## 3. Is going on as good as planning it that long?
 
@@ -100,15 +99,24 @@ wrongly with chance 0.11, one that brought 0.27 with 0.02. A wrong stop saves $2
 
 ## 6. What it should bring, and how sure that is
 
-**By training alone, among strong files (`longer/length.py`). The mended floor would come on top.**
+**The first run's own curve is the best guide.** Its files against R4, half of the difference between the new file alone among five R4 and R4 alone among five of it, bb/100. **Both sides use the same card groups, so this isn't strength before the exam's strangers have spoken.**
 
-| | The first file | After four more hours |
+| Rounds | Beside R4 |
+| --- | --- |
+| 409 million | **+0.40 ± 0.14** |
+| 818 million, 1,227 million, 1,636 million | Not in yet |
+
+- **The first file is already further than the plan expected of the last one** (0.0 to +0.2). So a round of the new trainer teaches more than we had assumed, or the bigger tree itself is worth something against R4.
+- **That cuts both ways for going on.** If the file is further along, each doubling has less left to bring. With one file nothing more can be said. Once all four are in, `length.py` draws the curve through them and carries it on.
+
+**Estimates made before that file, by training alone (`longer/length.py`):**
+
+| | The first file at its end | After four more hours |
 | --- | --- | --- |
-| Training a situation, R4's = 1 | 1.0 to 1.85 | 3.1 to 5.5 |
+| Training a situation, R4's = 1 | 1.0 to 1.85 | 3.1 to 5.6 |
 | Against R4, by the curve that chose the bigger tree's length | 0.0 to +0.2 | +0.35 to +0.45 |
-| Against the outside bot's file, which has 2.8, by the same curve | -0.3 to -0.1 | 0.0 to +0.1 |
-
-**Three estimates of the gain:** +0.21 to +0.34 by that curve. +0.32 to +0.43 by the lab's table (`../../trainer_length/README.md`), cut to the 0.46 of it that the step from R+ to R4 brought at full size. +0.7 to +0.95 if the lab's table held as it is, which I don't expect.
+| **The gain** by that curve | | +0.21 to +0.34 |
+| The gain by the lab's table (`../../trainer_length/README.md`), cut to the 0.46 of it that the step from R+ to R4 brought at full size | | +0.32 to +0.43 |
 
 **What this leaves out, and it is more than the gain:**
 

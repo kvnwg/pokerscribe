@@ -19,4 +19,4 @@ nothing. All twelve findings are answered, eleven by a change.
 | 12 | Two upper ends against R4 and the outside bot had no source | The printed ones now |
 
 **On the floor** (it was told of the change, but its code wasn't written yet): it saw no reason against 80 million, and asked for a training in which the low floor starts only at the switch (`lowered` in the lab) and for a value in between. The toy game has both: floors at 3 and 10 times the largest regret are level with none, all the
-way or for the last two thirds. 80 million is 4.5 to 9 times.
+way or for the last two thirds. 80 million is more than 20 times what is expected now.
