@@ -1,19 +1,20 @@
 # V2's one lab test: the plan ($0, on the lab file)
 
-**Written on 25 December 2026, 16:37 UTC, while the account's tables play and before any of their figures was read.** The parts of V2 aren't known yet; the rules and the sizes here don't hang on them.
+**Written on 25 December 2026, 16:37 UTC, and changed at 16:54 UTC, while the account's tables play and before any of their figures was read.**
 
-**V2** is V1b (`agree=off&bluffs=agree`) with the account that `ACCOUNT.md` chooses, with the correction for big bets (`shy=`) if that passes its own test, and with the fifth kind of model (P) if that passes its own.
+**V2** is V1b (`agree=off&bluffs=agree`) with the account that `ACCOUNT.md` chooses. The correction for big bets (`shy=`) didn't pass its own test at 16:28 UTC, so it is out. **V2P** is V2 with the fifth kind of model, single people, if that passes its own test (X1, `../people/`, `../after_next/`), which ends at about 19:50 UTC.
+So this test starts with V2, and V2P joins later **on the same cards**: the program plays the same hands and dice for every council, also in a run of its own.
 
 ## 1. Its price, before any table
 
-- **Its own strikes, if its models are others than V1b's.** `shy=` and P change what the council thinks of a player, so they change what it does with an attacker too. Then: notes of its own from the same 40 sessions of acting weak (1,317,941), and `trap6` at five open councils of it, 16 sessions on the very deals of V1b's strikes (1,317,942). `fcpa6` on the first eight.
-  If only the account is new, V1b's 16 sessions stand for it, because an open hand is played the same.
+- **V2 needs no new strikes.** Only the account is new, and an open hand is played the same, so V1b's 16 sessions stand for it.
+- **V2P does,** because P changes what the council thinks of a player, an attacker too: notes of its own from the same 40 sessions of acting weak (1,317,941), and `trap6` at five open councils of it, 16 sessions on the very deals of V1b's strikes (1,317,942), `fcpa6` on the first eight. If X1's own page has them by then in this form, they aren't played twice.
 - **The price is the higher one of two:** the strikes' rule (the loss and two errors, divided by five, rounded up), and the lowest cent at which the attacker who plans a session has an upper 95% bound under +5 bb/100, for exactly this account (`read.py shapes`).
-- **If V2 loses clearly more to strikes than V1b** (2.5 errors, paired by session), that stands at the top of the page, whatever the price says.
+- **If V2P loses clearly more to strikes than V1b** (2.5 errors, paired by session), that stands at the top of the page, whatever the price says.
 
 ## 2. The weak tables
 
-Three councils in the same seat on the same cards: **V0** as frozen (0.06), **V1b** as it is at the price that holds for it (0.20), and **V2** at its price. The places of `ACCOUNT.md`, with the same models sitting out. A kind P that is related to the players of a place sits out there too, as its own page says.
+In the same seat on the same cards: **V0** as frozen (0.06), **V1b** as it is at the price that holds for it (0.20), **V2** at its price, and later **V2P** at its own. If the account's rule chooses "as it is", V2 is V1b at 0.20 and there is one council less. The places of `ACCOUNT.md`, with the same models sitting out. P sits out at `learned`, whose players come from the same recorded hands.
 
 | | Players | Tables | Cards |
 | --- | --- | --- | --- |
@@ -25,14 +26,14 @@ Three councils in the same seat on the same cards: **V0** as frozen (0.06), **V1
 
 **120 sessions of 300 hands a kind, priced, read once.** From the spread of earlier tables that gives an error of about 1.5 bb/100 for V2 minus V0 over the five kinds, and 0.6 to 0.8 for V2 minus V1b. I expect V2 at least 5 ahead of V0, so three errors or more.
 
-**V2 goes into the rented job as the new form if both hold:**
+**V2 goes into the rented job if both hold:**
 
 1. over the five kinds (their plain mean) it is ahead of V0 by 2.5 errors, and at none of them behind V0 by 2.5 errors;
-2. over the five kinds it isn't behind V1b by one error or more. It has more parts, so it has to be at least as good.
+2. over the five kinds it isn't behind V1b by one error or more. It has one part more, so it has to be at least as good.
 
-If 1 holds for V1b and not for V2, or 2 fails, V1b with the chosen account goes alone, and the page says which part I would leave out. If 1 fails for both, nothing goes into the job.
+If 2 fails, V1b as it is at 0.20 goes alone. If 1 fails for both, nothing goes into the job. **V1b sits beside V2 in the job either way,** so that the real file decides between them.
 
-**V1b sits beside it in the job either way,** so that the real file decides between them.
+**V2P takes V2's place** if X1 passed by its own rules, if 1 holds for it, and if over the five kinds it isn't behind V2 by one error or more. Read once too, when all of its sessions are in. V2's own answer isn't changed by it.
 
 ## 3. Live, beside it
 
@@ -45,4 +46,5 @@ The attacker who plans a session, at five live V2, 40 sessions on cards 1,318,56
 | The lab file has 60 card groups, `big-tree` more | Prices and gains may differ | The rented job works out both anew |
 | The parts of V2 weren't tried one by one here | A weak part hides behind a strong one | Each had its own test before; rule 2 |
 | No strong strangers here | V2 may lose a little among strong files | The rented job, 2,000 sessions |
+| V2P is read after V2, on the same cards | V2's good or bad luck there is known by then | Its rule is written here before either is read |
 | Thinking time | One more kind of model is about a quarter more | Reported, never a gate |
