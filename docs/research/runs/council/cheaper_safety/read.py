@@ -6,6 +6,9 @@
     python read.py spots FOLDER NAME [WHO]    where a strike wins and where the weak ones lose: by players in, seats, street, pot
     python read.py bills FOLDER NAME    the bill with a reserve for its overshoot, beside the flat price (weak hands with bills: FOLDER/billed)
     python read.py pots FOLDER NAME [PART ...]    two tickets a hand: a cheaper one for pots with two or more players in
+    python read.py pair FOLDER NAME     two attackers together at four councils: what one ticket (a player at a council) is worth, with one player in and with more
+    python read.py among FOLDER NAME    one attacker with one council and four weak players: the same, by kind
+    python read.py two FOLDER NAME      two councils among weak players: how often one is sure that the other is none
     python read.py acting FOLDER NAME    a price only where the council could act, or only for changed moves
     python read.py flat FOLDER NAME [CREDIT ...]    the flat price in all its forms at equal safety, and what each leaves at the weak tables
 
@@ -22,6 +25,7 @@ import numpy as np
 
 SEATS = ["button", "small blind", "big blind", "first to act", "second", "third"]
 KINDS = ["formula", "amateur", "learned", "gut", "folk"]
+GATE = 2.944      # the logarithm of the odds from which a council is sure
 STREETS = ["preflop", "flop", "turn", "river"]
 
 
@@ -75,6 +79,47 @@ def strikes(folder, name):
             some = [x for x in rows if x[1]["seat"] == seat]
             pair = [r["won"] - q["won"] for _, r, q in some if q]
             print(f"    {SEATS[seat]:13} {len(some):5} hands: really {show(pair) if pair else '':>14} | bill {show([sum(c['calm'] for c in r['c']) for _, r, _ in some])} | could act {np.mean([len(r['could']) for _, r, _ in some]):.3f} | changed plan {np.mean([len(r['c']) for _, r, _ in some]):.3f}")
+
+
+def tickets_worth(title, rows, count):
+    """What one open hand of one player at one council is worth to the attackers: really, by the raw bills, and by how many are in. `count`: tickets a hand."""
+    rows = [x for x in rows if x[2] is not None]
+    of = lambda f: [x / count for x in by_slot(rows, f)]
+    bills_ = lambda which: of(lambda r, q: sum(c["raw"] for c in r["c"] if which(c)))
+    print(f"{title:28} {len(rows):6} hands | a ticket is worth: really {show(of(lambda r, q: r['won'] - q['won']), 3)} | bills {show(bills_(lambda c: True), 3)}: one in {show(bills_(lambda c: c['in'] == 1), 3)}, several in {show(bills_(lambda c: c['in'] > 1), 3)}"
+          f" | could act {np.mean([len(r['could']) for _, r, _ in rows]) / count:.3f}, with several in {np.mean([r.get('several', 0) for _, r, _ in rows]) / count:.3f}, changed plan {np.mean([len(r['c']) for _, r, _ in rows]) / count:.3f}")
+    return of(lambda r, q: r["won"] - q["won"]), bills_(lambda c: True)
+
+
+def pair(folder, name):
+    for who in attackers(folder, name):
+        tickets_worth(f"{name} {who}, five councils", struck(folder, name, who), 5)
+    for who in attackers(folder, "pair" + name):
+        of = lambda n: {(r["slot"], r["s"], r["h"]): r for p in sorted(Path(folder, "strikes").glob(f"{n}_{who}_*.jsonl")) for r in lines(p)}
+        ours, plain = of("pair" + name), of("pairplain")
+        tickets_worth(f"{name} two {who}, four councils", [(k, ours[k], plain.get(k)) for k in sorted(ours)], 8)
+
+
+def among(folder, name):
+    whole = [[], []]
+    for path in sorted(Path(folder, "among").glob(f"{name}_*_0_0.jsonl")):
+        _, kind, who = path.stem.split("_")[:3]
+        plain = {(r["slot"], r["s"], r["h"]): r for r in lines(Path(folder, "among", f"plain_{kind}_{who}_0_0.jsonl"))}
+        rows = [((r["slot"], r["s"], r["h"]), r, plain.get((r["slot"], r["s"], r["h"]))) for r in lines(path)]
+        for all_, x in zip(whole, tickets_worth(f"{name} {who} among {kind}", rows, 1)):
+            all_.extend(x)
+    if whole[0]:
+        print(f"{'all together':28} really {show(whole[0], 3)}, bills {show(whole[1], 3)}, both together {show((np.array(whole[0]) + np.array(whole[1])) / 2, 3)}")
+
+
+def two(folder, name):
+    for path in sorted(Path(folder, "two").glob(f"{name}_*.jsonl")):
+        rows = lines(path)
+        by = defaultdict(list)
+        for r in rows:
+            if r["h"] in (10, 20, 50, 100, 200, 300):
+                by[r["h"]].append(r["odds"][r["other"]])
+        print(f"{path.stem:16} " + " | ".join(f"after {h}: mean {np.mean(x):+.1f}, highest {max(x):+.1f}, sure in {np.mean(np.array(x) >= GATE):.0%}" for h, x in sorted(by.items())) + f" | of all looks sure in {np.mean([r['odds'][r['other']] >= GATE for r in rows]):.1%}")
 
 
 # ---------------------------------------------------------------- weak tables
@@ -131,9 +176,12 @@ def idle(folder, *names):
 # `doubt`: who counts as a possible council: everybody whose odds of being unlike us aren't above this (a logarithm; None: the gate's own, 2.94).
 # `several`: with could and moved, this part of the price if two or more are in with us. Five councils never act there: only one of them can be alone with
 # the attacker, and none is sure of another. What an attacker and a weak player together could do there isn't measured.
+# `own`: with flat and now, once everybody else is known to be no council (one possible council: us), a player's own account need only cover this part of what
+# the player is charged; the rest may come from what the whole table has given and not used up. None: every player pays alone.
 # `part`: with bill and table, this part of the bill is charged and `price` on top as in `flat` or `could` (`base`).
 class Rule:
-    def __init__(self, kind, price=0.0, credit=7.5, floor=0.0, least=0.0, part=1.0, base="could", key="calm", most=1e9, now=False, several=1.0, doubt=None, more=None, keep=0.0):
+    def __init__(self, kind, price=0.0, credit=7.5, floor=0.0, least=0.0, part=1.0, base="could", key="calm", most=1e9, now=False, several=1.0, doubt=None, more=None, keep=0.0, own=None):
+        self.own = own
         self.more, self.keep = more, keep
         self.now, self.several, self.doubt = now, several, doubt
         self.kind, self.price, self.credit, self.floor, self.least, self.part, self.base, self.key, self.most = kind, price, credit, floor, least, part, base, key, most
@@ -142,7 +190,13 @@ class Rule:
         out = f"{self.kind} price {self.price:.3g} credit {self.credit:g}"
         if self.kind in ("bill", "table"):
             out += f" least {self.least:g} part {self.part:g} on {self.base}" + ("" if self.most > 1e8 else f" most {self.most:g}")
-        return out + ("" if self.floor == 0 else " debts" if self.floor < -1e8 else f" floor {self.floor:g}") + (" now" if self.now else "") + ("" if self.several == 1 else f" several {self.several:g}") + ("" if self.doubt is None else f" doubt {self.doubt:g}") + ("" if self.more is None else f" pots {self.more:.3g}" + (f" keep {self.keep:g}" if self.keep else ""))
+        return out + ("" if self.floor == 0 else " debts" if self.floor < -1e8 else f" floor {self.floor:g}") + (" now" if self.now else "") + ("" if self.several == 1 else f" several {self.several:g}") + ("" if self.doubt is None else f" doubt {self.doubt:g}") + ("" if self.more is None else f" pots {self.more:.3g}" + (f" keep {self.keep:g}" if self.keep else "")) + ("" if self.own is None else f" own {self.own:g}")
+
+
+def booked_on(given, gave, floor):
+    """A bad hand never takes the account below its floor; but an account that is below it, because more players turned out to be possible
+    councils than we had counted, isn't lifted."""
+    return given + gave if gave >= 0 else max(given + gave, min(given, floor))
 
 
 def replay(session, rule):
@@ -163,6 +217,13 @@ def replay(session, rule):
         if rule.now:
             account = [g - many * (table_spent if rule.kind == "table" else x) for g, x in zip(given, spent)]
         open_ = {p for p in sure if account[p] >= need and account[p] > 0}
+        if rule.own is not None and many == 1:
+            # Those who pay alone first; then the others, the fullest account first, as long as the table's money lasts.
+            left_ = sum(given[p] - spent[p] for p in range(1, 6)) - rule.price * len(open_)
+            for p in sorted(set(sure) - open_, key=lambda p: -account[p]):
+                if left_ >= rule.price and given[p] - rule.own * (spent[p] + rule.price) >= 0:
+                    open_.add(p)
+                    left_ -= rule.price
         start = next((j for j, live in enumerate(h.get("live", [])) if open_.issuperset(live)), None) if open_ else None
         costs = [0.0] * 6
         if rule.kind == "flat" or bill_rule and rule.base == "flat":
@@ -188,7 +249,7 @@ def replay(session, rule):
         if rule.now:
             for p in range(1, 6):
                 spent[p] += costs[p] / many
-                given[p] = max(rule.floor + many * spent[p], given[p] + h["gave"][p])
+                given[p] = booked_on(given[p], h["gave"][p], rule.floor + many * spent[p])
             table_spent += sum(costs) / many
             continue
         for p in range(1, 6):
@@ -222,7 +283,7 @@ def tickets(session, rule):
         moves += len(done)
         gain += sum(h["gain"][j] for j in done)
         for p in range(1, 6):
-            given[p] = max(rule.floor + many * spent[p], given[p] + h["gave"][p])
+            given[p] = booked_on(given[p], h["gave"][p], rule.floor + many * spent[p])
     return acts, moves, gain, charged, len(session)
 
 
@@ -523,4 +584,4 @@ def bills(folder, name):
 
 if __name__ == "__main__":
     what, rest = sys.argv[1], sys.argv[2:]
-    {"strikes": strikes, "idle": idle, "flat": flat, "spots": spots, "bills": bills, "acting": acting, "pots": pots}[what](*rest)
+    {"strikes": strikes, "idle": idle, "flat": flat, "spots": spots, "bills": bills, "acting": acting, "pots": pots, "pair": pair, "among": among, "two": two}[what](*rest)

@@ -10,8 +10,12 @@
 //! `strikes`: somebody acts weak (`small:1`) at five live councils until three of them are sure that it isn't like us. Their notes of that moment stay.
 //! Then the attacker plays PARTS sessions of HANDS hands against five councils with those notes, `plain` the same cards against five plain files.
 //! `--second 3`: two attackers, the other one three places on, at four councils; what both win together.
+//! `--among formula --tables N`: one council and four weak players of that kind; the notes are those of the one council after 60 hands with these very
+//! players and the one who acted weak, and the attacker takes the weak ones for our file. `plain` with the same words has the file in the council's seat.
 //! `weak`: the council in one seat, without any price, against five weak players of the exam's tuning range or the folk's open people. Every move
 //! that isn't the file's is played out against the very players, as in `room.rs`.
+//!
+//! `two`: how sure two councils at one weak table become that the other one is no council, although both play other moves than the file all the time.
 //!
 //! One line of JSON a hand. The seeds are those of `docs/research/seeds.json`, `cheaper-safety`; every other one is refused.
 
@@ -121,13 +125,91 @@ fn main() {
         "strikes" => strikes(&args, true),
         "plain" => strikes(&args, false),
         "weak" => weak(&args),
+        "two" => two(&args),
         "check" => check::check(args.number("seed", "1318880"), args.number("hands", "20000"), args.number("players", "3") as usize),
-        _ => panic!("strikes, plain or weak"),
+        _ => panic!("strikes, plain, weak or two"),
     }
 }
 
 /// A session of somebody who acts weak, as five councils saw it: by council and by player.
 type Told = HashMap<u32, HashMap<u32, Notes>>;
+
+/// The five weak players of a table; only tuning seeds. `moody`: with their moods kept for [`price`].
+fn people(table: &str, tables: u64, session: u64, moody: bool) -> Vec<Agent> {
+    let tuning = if table == "folk" { folk::Range::Tuning.seeds().contains(&tables) } else { (1_316_601..=1_316_700).contains(&tables) };
+    assert!(tuning, "--tables: a tuning seed");
+    match table {
+        "folk" => folk::persons(tables, session, 5).expect("a tuning seed").into_iter().map(|x| if moody { Agent::of("folk", Moody(x)) } else { Agent::of("folk", x) }).collect(),
+        "gut" => (0..5).map(|seat| Gut::new(gut::tables::traits(tables, session, seat))).map(|x| if moody { Agent::of("gut", Moody(x)) } else { Agent::of("gut", x) }).collect(),
+        _ => exam::table(exam::Kind::named(table).unwrap_or_else(|| panic!("--table: {table}")), tables, session).expect("a tuning seed"),
+    }
+}
+
+/// Where the one council sits among weak players, counted from the attacker.
+fn place_among(session: u64) -> usize {
+    1 + session as usize % 5
+}
+
+/// Two councils without a price among four weak players: what each thinks of all the others, every ten hands.
+fn two(args: &Args) {
+    let (table, tables) = (args.get("table", ""), args.number("tables", "1316671"));
+    let council = args.open(&args.get("council", ""));
+    let config = args.config(args.number("seed", "1318846"));
+    let path = format!("{}/{}_{table}_{}.jsonl", args.get("to", "."), args.get("name", ""), config.first);
+    let lines = out(&format!("{path}.part"));
+    let pool = rayon::ThreadPoolBuilder::new().num_threads(config.threads).build().expect("threads");
+    let one = |session: u64| {
+        let place = place_among(session);
+        let rows: Arc<Mutex<Vec<Value>>> = Arc::default();
+        let hear: Listener = {
+            let rows = Arc::clone(&rows);
+            Arc::new(move |_: u64, hands: u32, me: u32, notes: &HashMap<u32, Notes>| if hands % 10 == 0 {
+                let of = |id: u32| notes.get(&id).map_or(0.0, |x| x.unlike_us(x.foretold().iter().map(|_| 0.0)));
+                rows.lock().expect("no thread has died").push(json!({"s": session, "h": hands, "me": me, "other": if me == 0 { place } else { 0 }, "odds": line(&(0..6).map(of).collect::<Vec<_>>())}));
+            })
+        };
+        let ours = heard("council", Arc::clone(&council), Some(hear));
+        let mut others = people(&table, tables, session, false);
+        others[place - 1] = ours.clone();
+        let config = SessionConfig { first: session, sessions: 1, threads: 1, ..config.clone() };
+        play_sessions(&config, &[ours], &|_| others.clone(), &|_| ()).expect("a table");
+        let mut lines = lines.lock().expect("no thread has died");
+        rows.lock().expect("no thread has died").iter().for_each(|x| writeln!(lines, "{x}").expect("written"));
+    };
+    pool.install(|| (config.first..config.first + config.sessions).into_par_iter().for_each(one));
+    lines.into_inner().expect("no thread has died").flush().expect("written");
+    std::fs::rename(format!("{path}.part"), &path).expect("the rows are written");
+}
+
+/// The same as [`warmed`] for one council among weak players: its notes after 60 hands, where it is sure of the one who acts weak.
+fn warmed_among(args: &Args, council: &Arc<Council>, slots: usize, table: &str) -> Vec<(u64, u32, Told, usize)> {
+    const LOOK: u32 = 60;
+    let tables = args.number("tables", "1316671");
+    let plain = agent("plain", args.plain());
+    let pool = rayon::ThreadPoolBuilder::new().num_threads(args.number("threads", "4") as usize).build().expect("threads");
+    let one = |session: u64| {
+        let told: Arc<Mutex<HashMap<u32, Notes>>> = Arc::default();
+        let hear: Listener = {
+            let told = Arc::clone(&told);
+            Arc::new(move |_: u64, hands: u32, _: u32, notes: &HashMap<u32, Notes>| if hands == LOOK { *told.lock().expect("no thread has died") = notes.clone() })
+        };
+        let place = place_among(session);
+        let mut others = people(table, tables, session, false);
+        others[place - 1] = heard("council", Arc::clone(council), Some(hear));
+        let plain = plain.clone();
+        let weak = Agent::new("weak", move || Box::new(Acts::new(plain.player(), How::Small(1), u32::MAX)) as Box<dyn Player>);
+        let config = SessionConfig { hands: LOOK, first: session, sessions: 1, threads: 1, ..args.config(args.number("warm", "1318845")) };
+        play_sessions(&config, &[weak], &|_| others.clone(), &|_| ()).expect("a table");
+        let notes = told.lock().expect("no thread has died").clone();
+        let known: Known = std::array::from_fn(|id| notes.get(&(id as u32)));
+        let open = council.open_against(6, place, &known);
+        open[0].is_some().then(|| (session, LOOK, HashMap::from([(place as u32, notes.clone())]), open.iter().flatten().count()))
+    };
+    let all: Vec<_> = pool.install(|| (0..slots as u64 * 3 / 2).into_par_iter().filter_map(one).collect());
+    let all: Vec<_> = all.into_iter().take(slots).collect();
+    println!("one among {table}: {} slots, players it is sure of {:?}", all.len(), all.iter().map(|x| x.3).collect::<Vec<_>>());
+    all
+}
 
 /// Acting weak until at least three councils are open: the notes of that moment, a slot each, as (session, hands, notes, councils open).
 fn warmed(args: &Args, council: &Arc<Council>, slots: usize) -> Vec<(u64, u32, Told, usize)> {
@@ -178,9 +260,13 @@ fn strikes(args: &Args, open: bool) {
     let plain = args.plain();
     let file: Shared = Arc::new(Readable::new(Arc::clone(&plain), None));
     let (to, name) = (args.get("to", "."), args.get("name", "plain"));
-    let council = open.then(|| args.open(&args.get("council", "")));
+    let among = args.0.get("among").cloned();
+    let council = (open || among.is_some()).then(|| args.open(&args.get("council", "")));
     let first = args.number("slot", "0") as usize;
-    let warm: Vec<_> = council.as_ref().map_or(vec![], |x| warmed(args, x, first + slots));
+    let warm: Vec<_> = council.as_ref().map_or(vec![], |x| match &among {
+        Some(table) => warmed_among(args, x, first + slots, table),
+        None => warmed(args, x, first + slots),
+    });
     let config = args.config(args.number("seed", "1318842"));
     for who in args.get("who", "trap6").split(',') {
         let from = std::time::Instant::now();
@@ -193,14 +279,15 @@ fn strikes(args: &Args, open: bool) {
             // By place, clockwise from the attacker: a council or our file. With `--second`, somebody at that place plays the same game with the same
             // name as the attacker: the councils' notes on both are those on the one who acted weak.
             let five: Vec<Option<Arc<Readable>>> = match (&council, warm.get(slot)) {
-                (Some(council), Some((_, _, told, _))) => (1..6usize)
+                (Some(_), None) => return,
+                (Some(council), Some((_, _, told, _))) if open => (1..6usize)
                     .map(|place| {
-                        let about = |id: u32| told[&(place as u32)].get(&if second > 0 && id as usize == second { 0 } else { id }).cloned();
+                        let mine = told.get(&(place as u32))?;
+                        let about = |id: u32| mine.get(&if second > 0 && id as usize == second { 0 } else { id }).cloned();
                         let notes = (0..6u32).map(about).collect();
                         (place != second).then(|| Arc::new(Readable::new(Arc::clone(council), Some(Frozen { place, notes }))))
                     })
                     .collect(),
-                (Some(_), None) => return,
                 _ => vec![None; 5],
             };
             let settings = Lbr6Config::named(who).unwrap_or_else(|| panic!("--who: {who}"));
@@ -212,7 +299,12 @@ fn strikes(args: &Args, open: bool) {
                 }
             };
             let seated = |place: usize| Lbr6Setup::new(settings.clone(), (1..6).map(|k| at_place((place + k) % 6)).collect(), Some(Arc::clone(&file))).agent(who);
-            let others: Vec<Agent> = (1..6).map(|k| if k == second { seated(k) } else { strategy_agent("council", at_place(k)) }).collect();
+            let mut others: Vec<Agent> = (1..6).map(|k| if k == second { seated(k) } else { strategy_agent("council", at_place(k)) }).collect();
+            if let Some(table) = &among {
+                let (session, place) = (warm[slot].0, place_among(warm[slot].0));
+                let weak = people(table, args.number("tables", "1316671"), session, false);
+                weak.into_iter().enumerate().filter(|(k, _)| k + 1 != place).for_each(|(k, x)| others[k] = x);
+            }
             let player = seated(0);
             let book = &council;
             let seen = |x: SessionSeen<'_>| {
@@ -350,19 +442,8 @@ fn price(s: &State, moves: [Action; 2], seeds: u64, n: u64, file: &Council, othe
 
 fn weak(args: &Args) {
     let (table, tables) = (args.get("table", ""), args.number("tables", "1316671"));
-    let (folk, gut) = (table == "folk", table == "gut");
-    let tuning = if folk { folk::Range::Tuning.seeds().contains(&tables) } else { (1_316_601..=1_316_700).contains(&tables) };
-    assert!(tuning, "--tables: a tuning seed");
-    let moody = folk || gut;
-    let people = |session: u64| -> Vec<Agent> {
-        if folk {
-            return folk::persons(tables, session, 5).expect("a tuning seed").into_iter().map(|x| Agent::of("folk", Moody(x))).collect();
-        }
-        if gut {
-            return (0..5).map(|seat| Agent::of("gut", Moody(Gut::new(gut::tables::traits(tables, session, seat))))).collect();
-        }
-        exam::table(exam::Kind::named(&table).unwrap_or_else(|| panic!("--table: {table}")), tables, session).expect("a tuning seed")
-    };
+    let moody = table == "folk" || table == "gut";
+    let people = |session: u64| people(&table, tables, session, true);
     let judge = args.plain();
     let file = Readable::new(Arc::clone(&judge), None);
     let (words, names) = (args.get("council", ""), args.get("name", ""));
