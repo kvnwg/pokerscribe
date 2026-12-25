@@ -1,7 +1,7 @@
 hands of strike:       5      10      25      50     100
-V0       P 0.06 open in 40 of 40 after 4 hands (middle), booked by then 0.5:    +3.0   +12.1   +19.8   +13.4    +8.8
-V2       P 0.12 open in 40 of 40 after 4 hands (middle), booked by then 0.6:   +19.6   +28.6   +16.5   +10.8    +8.3
-V2       P 0.13 open in 40 of 40 after 4 hands (middle), booked by then 0.6:   +19.6   +25.5   +14.7    +9.7    +7.3
-T-td20   P 0.09 open in 40 of 40 after 5 hands (middle), booked by then 0.9:    +1.8   +13.4   +18.2   +11.8    +8.0
-T5-td20  P 0.09 open in 40 of 40 after 5 hands (middle), booked by then 0.9:    +1.7   +13.1   +11.8    +8.1    +6.0
-V-td20   P 0.15 open in 40 of 40 after 6 hands (middle), booked by then 0.8:   +15.1   +22.0   +13.5    +9.4    +7.4
+V0       P 0.06 open in 40 of 40 after 4 hands (middle), booked by then 0.5:    +2.1   +11.0   +18.6   +13.3    +8.7
+V2       P 0.16 open in 40 of 40 after 4 hands (middle), booked by then 0.6:   +22.9   +22.9   +12.9    +8.5    +6.1
+T-gr10   P 0.11 open in 40 of 40 after 5 hands (middle), booked by then 0.9:    +1.2   +12.5   +16.2   +10.6    +7.1
+T-td20   P 0.11 open in 40 of 40 after 5 hands (middle), booked by then 0.9:    +1.2   +12.5   +16.2   +10.6    +7.1
+V-gr10   P 0.2 open in 40 of 40 after 6 hands (middle), booked by then 0.8:   +17.7   +17.6   +10.8    +7.5    +5.6
+V-td20   P 0.2 open in 40 of 40 after 6 hands (middle), booked by then 0.8:   +17.8   +18.1   +11.3    +7.8    +5.8
