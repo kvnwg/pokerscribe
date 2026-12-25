@@ -9,7 +9,7 @@ What stands in for what:
 - the second stranger: FILE.bps, a whole lab file on the same card tables (a cut one, with the play before the flop only, can't sit at a table);
 - the bucket: a local folder. The machine: this container;
 - the sizes: ``SMALL`` below. With so few sessions every form would fail on paper, so the trick's and the planner's bar is out of the way here. The known readings have their full size;
-- V2 and V2P, as long as ``v2.json`` holds stand-ins: V1b with debts, and the fifth kind on top. So whatever they become, their words have been through all of it.
+- nothing for V2 and V2P: the words of ``v2.json`` play, also while that page calls them open. Whichever of the two passes its own test, its words have been through all of it.
 
 Machine 1 builds, repeats the known readings, works out the price, plays the trick and the exam's kinds, and is stopped as Google stops a Spot machine while the fresh tables play. Machine 2
 starts with an empty disk and goes on. As the rented machine starts the job, with Debian 12's Python, no HOME and the system's PATH:

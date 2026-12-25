@@ -186,10 +186,15 @@ def chosen(at: Dict[str, Rows], names: List[str], seen: Optional[Dict[str, float
     return best, why
 
 
+def stops(x: Fig) -> bool:
+    """**What stops a form at one kind:** it is behind today's council there by 2.5 errors, neither sooner nor later. Rule 1 of V2's own lab test says the same (../../planner/V2_TEST.md)."""
+    return z(x) <= -CLEAR
+
+
 def goes_on(at: Dict[str, Rows], who: str) -> Tuple[bool, List[str]]:
     d = by_table(at, who, TODAY, "priced")
     f = together(d, FIGURE)
-    behind = [CALLED[k] for k, x in d.items() if z(x) <= -CLEAR]
+    behind = [CALLED[k] for k, x in d.items() if stops(x)]
     why = [f"its figure is {show(f)} ahead of today's council, {z(f):+.1f} errors, and {CLEAR:g} are asked"] + ([f"it is behind today's council by {CLEAR:g} errors or more at: {', '.join(behind)}"] if behind else ["at none of the five places it is behind today's council by 2.5 errors"])
     return z(f) >= CLEAR and not behind, why
 
@@ -208,6 +213,17 @@ def fresh_lines(at: Dict[str, Rows], names: List[str]) -> List[str]:
     share = {n: mean(v["changed"] for k in KINDS for v in at[k][n].values()) for n in names}
     return out + ["", "At the four kinds the moves are priced (each move that isn't the file's is played out against it), which is quieter than chips. At the real people it is chips. Moves that aren't the file's, at the four kinds: "
                   + ", ".join(f"{n} {v:.1%}" for n, v in share.items()) + "."]
+
+
+def stop_lines(at: Dict[str, Rows], names: List[str]) -> List[str]:
+    """By kind and new form: is it a stop? For the forms that aren't chosen too, though only the chosen one's answer counts."""
+    places = [*KINDS, "folk"]
+    out = [f"**What counts as a stop, at each of the five kinds alone: {CLEAR:g} errors or more behind today's council on the same cards.** Less than that is none, however large the figure. It is the bar of rule 1 in V2's own lab test.", "",
+           "| Errors ahead of today's council, or behind | " + " | ".join(CALLED[k] for k in places) + f" | The figure that chooses, {CLEAR:g} are asked | Does it hold here? |", "| --- " * 8 + "|"]
+    for n in names[1:]:
+        d = by_table(at, n, TODAY, "priced")
+        out.append(f"| {n} | " + " | ".join(f"{z(d[k]):+.1f}, " + ("**a stop**" if stops(d[k]) else "no stop") for k in places) + f" | {z(together(d, FIGURE)):+.1f} | {'Yes' if goes_on(at, n)[0] else '**No**'} |")
+    return out
 
 
 # --- the chance that the exam sees it ------------------------------------------------------------------------------
@@ -358,7 +374,7 @@ def page(folder: str) -> str:
             return (decides, wrong), chance_lines(by_form, decides, whose)
         kinds = part("Would the exam see it?", in_the_exam)
         illegal += kinds[1] if kinds else 0     # type: ignore[index]
-        at = part("Fresh weak tables", lambda: (lambda x: (x, fresh_lines(x[0], names)))(fresh(folder, names)))
+        at = part("Fresh weak tables", lambda: (lambda x: (x, [*fresh_lines(x[0], names), "", *stop_lines(x[0], names)]))(fresh(folder, names)))
         if at:
             illegal += at[1]        # type: ignore[index]
         if at and kinds:

@@ -1,8 +1,9 @@
 # council-2: V2 on the real file, one rented machine
 
-**Written on 25 December 2026, before anything was launched and before V2's words were known. Cap $4, about $2.27 with four forms. It adopts nothing.** It is a copy of `../council_1/`, the council's first rented job, for the version after it. `../council_1/` stays as it is. The sealed people aren't in this job.
+**Written on 25 December 2026, before anything was launched and before V2's words were known (they came at 17:52 UTC). Cap $4, about $2.27 with four forms. It adopts nothing.** It is a copy of `../council_1/`, the council's first rented job, for the version after it. `../council_1/` stays as it is. The sealed people aren't in this job.
 
-**One thing is open: what V2 is.** `v2.json` holds stand-ins, and the launch refuses until somebody writes the real words, with one command (below). Nothing else has to be changed. The kit runs with any account, with or without V2P, and also if V2 comes to nothing and V1b goes alone.
+**V2 is known, its test isn't read yet.** The account's page chose the smaller credit (`../../planner/ACCOUNT.md`): `credit=5&agree=off&bluffs=agree`. V2P would be the same with `kinds=GTDRP`. Both stand in `v2.json`, marked as open, and **the launch refuses until one command says that they are final** (below).
+Nothing else has to be changed. The kit runs with any account, with or without V2P, and also if V2 comes to nothing and V1b goes alone.
 
 **The question.** Is V2 better than today's council on the same file, in the same seat, on the same cards, at a price that holds against both kinds of trick we know?
 
@@ -10,7 +11,7 @@
 | --- | --- | --- |
 | **V0** | Today's council, word for word as frozen | 0.06 |
 | **V1b** | The average of the four kinds, which adds a bluff only where every kind of model sees the gain: `agree=off&bluffs=agree` | **The higher of two:** the old safe price, and the planner's |
-| **V2** | V1b with the account that passes its own test tonight (`../../planner/V2_TEST.md`) | The same rule, with its own account |
+| **V2** | V1b with a credit of 5 instead of 7.5, if it passes its own test tonight (`../../planner/V2_TEST.md`) | The same rule, with its own account. On the lab file it was 0.19 |
 | **V2P** | V2 with single real people as a fifth kind of model, if they pass theirs. It may come later than V2, or never | The same rule, with strikes of its own |
 
 ## What V2 can be
@@ -24,15 +25,18 @@ Every word is in the engine, off unless it is named, and checked against its own
 | `kinds=GTDRP` | Single real people as a fifth kind of model | `../../after_next/PLAN.md` |
 | `shy=` and its numbers | Models that fold to big bets more often than they say | `../../big_bets/README.md`. **It was stopped there on 25 December 2026, 16:31 UTC:** right about people, but 7.5 ± 2.8 behind in chips at the formula players. The code knows the word, nobody plans to use it |
 
-**To write V2 down** (one command, about a minute; the words without a price, because the job works that out). With V2P the same command gets a second part, `'V2P=...'`:
+**To say what goes into the job** (one command, about a minute; the words without a price, because the job works that out). Which line it is hangs on the two answers:
 
 ```
 (cd engine && cargo build --release -p council --example room)
-python3 docs/research/runs/council/next_version/council_2/prepare.py v2 engine/target/release 'V2=agree=off&bluffs=agree&debts=on'
+D=docs/research/runs/council/next_version/council_2/prepare.py; B=engine/target/release
+python3 $D v2 $B 'V2=credit=5&agree=off&bluffs=agree'                                                             # V2 passed, V2P didn't
+python3 $D v2 $B 'V2=credit=5&agree=off&bluffs=agree' 'V2P=credit=5&agree=off&bluffs=agree&kinds=GTDRP'           # both passed
+python3 $D v2 $B none                                                                                             # neither: V1b goes alone
 python3 -m pytest tools/council/tests/test_council_2.py
 ```
 
-It writes `v2.json` and plays the councils' known reading again. It may be said again until the launch, and says what stood there. The tests say whether that reading sees that each form is another council. Then commit both files. **If V2 comes to nothing,** the same command with `none` in place of the words: then V0 and V1b play alone. The dry run doesn't have to be repeated for either.
+It writes `v2.json` and plays the councils' known reading again. It may be said again until the launch, and says what stood there. The tests say whether that reading sees that each form is another council. Then commit both files. With `open` at the end the page keeps saying that the words are under test, and nothing can be launched. The dry run played all four forms, so it doesn't have to be repeated for any of the three lines.
 
 ## What is new against council-1
 
@@ -77,6 +81,8 @@ the strikes are played with each form's own account (point 4), and its price is 
 3. **The figure:** half the plain mean of the four kinds (priced), half the real people (chips).
 4. **Which one?** council-1's rule, from V1b on: V2 only if its figure is an error ahead of V1b's, or if the exam would see V2 and not V1b and V2's figure isn't behind. Then V2P against the winner in the same way.
 5. **The chosen one goes on only if** that figure is ahead of today's council by 2.5 errors, and it is behind today's council by 2.5 errors at none of the five places.
+   **What counts as a stop at one kind: 2.5 errors or more behind today's council there, on the same cards, neither sooner nor later.** It is the bar of rule 1 in V2's own lab test, with the same models sitting out. The page says "a stop" or "no stop" for every new form at every kind.
+   Two things differ from that test, both as in council-1: the real people count in chips here, not priced, and at 600 tables; and the figure that has to be 2.5 errors ahead is half the four kinds and half the people, not the plain mean of five.
 6. **Among strong strangers** the council minus the plain file, less two errors, has to be above -1 bb/100, in chips and priced.
 7. **Would the exam adopt it?** From `exam-kinds`, counted by kind, by the fourth exam's own program. One half or more buys the exam.
 
@@ -103,7 +109,26 @@ Players: 1,316,682 for the weak kinds and 1,316,674 for the exam's way of seatin
 Both play on the rented machine before the first counted hand, and both are free.
 
 - **people:** two simple bots at 20 tables of real people, the rows of the job after the third exam. **If one number differs in the last digit, the job ends there** and nothing is counted.
-- **councils:** the plain file and the four forms at 10 sessions of formula players and 10 of the blind kind, in chips and priced, with a small file by formula. The new forms play at a price of 0.30 there, so that their accounts run dry and the reading sees what an account does. With the stand-ins V2 differs from V1b in 6 of the 20 and V2P in 13. For the words one by one: `debts=on` 6, `credit=5` 6, both 10, `kinds=GTDRP` 12. **Up to 2 of the 20 may come out different:** the rented machine's processor is another kind, and everything here is compared inside the job. With 3 or more the job ends there.
+- **councils:** the plain file and the four forms at 10 sessions of formula players and 10 of the blind kind, in chips and priced, with a small file by formula. The new forms play at a price of 0.30 there, so that their accounts run dry and the reading sees what an account does. V2 differs from V1b in 6 of the 20 and V2P in 14. **Up to 2 of the 20 may come out different:** the rented machine's processor is another kind, and everything here is compared inside the job. With 3 or more the job ends there.
+
+## If the base file is another one than `big-tree`
+
+Written down at the manager's question of 25 December 2026, 17:59 UTC. **Nothing of it is built.** For a file of the next tree, for example, with the same card tables.
+
+| What | Which line | Change |
+| --- | --- | --- |
+| Where the file is | `steps.json`, a new entry `files` beside `steps` | Its name, the run that made it, its file's name, size, checksum, and `"cards": "k200"`. The shared program (`../../../exam/after/prepare.py`) already takes such an entry, so nothing is added to the code for it |
+| Who sits | `prepare.py`, `agents()` | One name in its list |
+| The steps | `steps.json`: `needs` and `{agent:big-tree-file}`, five steps | Ten times the name |
+| The machine | `cloud-council-2.env.example`: `DISK_SIZE_GB=80`; `steps.json`: `start` | About 90 GB and 15 minutes for a file of 23 GB instead of 16.5 (estimated). Memory is no matter: 110 GB, and the file is only read from |
+| The dry run | `dry_run.py`, `config()` | One name, and a small file of that tree in place of `--big` |
+| The tests, this page, `LAUNCH.md` | Whatever says `big-tree` | One test and a few lines |
+
+- **What stays:** V2's words, the steps' own program, the reader, both known readings (they play without the file), and the seeds if this job hasn't run on `big-tree` before. The price of every form is worked out on the file itself, so nothing carries over from `big-tree`. V0 keeps 0.06, and the page says whether that holds there.
+- **What has to come first:** the engine on main must know the tree. That changes the mark of the council's code, so the proof of the council's hands comes after that merge (`../JOINED.md` says how, about 40 minutes on four cores), and only then the fourth exam's settings.
+- **The minutes may change.** Nobody has timed a council on a file of that tree.
+- **Then the exam:** the file and the council on it sit together through `../../../exam/fourth/new_file.json`, with a disk of 170 GB (`../../../next_tree/REVIEW_FULL_SIZE.md`).
+- **How long it takes me:** about 15 minutes for the changes and the tests, and one more dry run.
 
 ## The dry run
 

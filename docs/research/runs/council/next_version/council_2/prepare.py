@@ -1,14 +1,14 @@
 """LAUNCH.md's small steps for the rented job council-2, and its readings::
 
     python3 docs/research/runs/council/next_version/council_2/prepare.py price        # the steps, and what they should cost
-    python3 docs/research/runs/council/next_version/council_2/prepare.py v2 BIN V2=WORDS [V2P=WORDS]      # **what V2 is,** and V2P if there is one (`none` in their place: V1b goes alone): writes v2.json, and plays the known reading again
+    python3 docs/research/runs/council/next_version/council_2/prepare.py v2 BIN V2=WORDS [V2P=WORDS]      # **what V2 is,** and V2P if there is one (`none` in their place: V1b goes alone): writes v2.json, and plays the known reading again. `open` at the end: these words are still under test
     python3 docs/research/runs/council/next_version/council_2/prepare.py known BIN    # plays the known reading of the councils here and writes known.json (BIN: the engine's target/release)
     python3 docs/research/runs/council/next_version/council_2/prepare.py settings     # this run's tools/cloud file and the config beside it
     python3 docs/research/runs/council/next_version/council_2/prepare.py sources      # the config was made from exactly this checkout, and which commit it is
     python3 docs/research/runs/council/next_version/council_2/prepare.py files        # every file the run takes from the bucket: name, size
     python3 docs/research/runs/council/next_version/council_2/prepare.py result DIR   # how each step ended, and the readings that are there
 
-The steps: ``steps.json``. **The words of V2 and V2P: ``v2.json``, the only place.** While that page says "final": "no" it holds stand-ins, and ``settings`` refuses. The steps' own program: ``kit/play.py``. The small steps are the shared ones (docs/research/runs/exam/after/prepare.py), with
+The steps: ``steps.json``. **The words of V2 and V2P: ``v2.json``, the only place.** While that page says "final": "no" its words are still open, and ``settings`` refuses. The steps' own program: ``kit/play.py``. The small steps are the shared ones (docs/research/runs/exam/after/prepare.py), with
 this folder's files. Standard library only."""
 import importlib.util
 import json
@@ -92,11 +92,14 @@ def config() -> dict:
 
 
 def v2(bins: str, *words: str) -> str:
-    """What V2 is, and V2P, and the known reading that belongs to them. Before the launch it may be said again: V2P comes later than V2."""
+    """What V2 is, and V2P, and the known reading that belongs to them. Before the launch it may be said again: V2P comes later than V2. ``open`` at the end: everything is
+    ready with these words, but their own tests aren't read yet, so nothing can be launched."""
+    final = words[-1:] != ("open",)
+    words = words if final else words[:-1]
     old, new = load(V2), {} if words == ("none",) else dict(x.split("=", 1) for x in words)
     if not words or any(not w for w in new.values()):
-        raise SystemExit("V2=WORDS, perhaps V2P=WORDS too, or none")
-    page = {"final": "yes", "forms": {n: w.strip("&") for n, w in new.items()}}
+        raise SystemExit("V2=WORDS, perhaps V2P=WORDS too, or none; and open behind them while they are under test")
+    page = {"final": "yes" if final else "no", "forms": {n: w.strip("&") for n, w in new.items()}}
 
     def write(x: dict) -> None:
         with open(os.path.join(HERE, V2), "w", encoding="utf-8") as f:
@@ -109,7 +112,7 @@ def v2(bins: str, *words: str) -> str:
         write(old)
         raise
     was = f"It was: {old['forms'] or 'V1b alone'}. " if old["final"] == "yes" else ""
-    return was + (". ".join(f"{n} is {w}" for n, w in page["forms"].items()) or "There is no V2, V1b goes alone") + ". " + known(bins)
+    return was + (". ".join(f"{n} is {w}" for n, w in page["forms"].items()) or "There is no V2, V1b goes alone") + ". " + ("" if final else "Still open, so nothing can be launched. ") + known(bins)
 
 
 def known(bins: str) -> str:
@@ -154,7 +157,7 @@ price, sources, stored = A.price, A.sources, A.stored
 
 def settings(conf: str = A.CONF) -> str:
     if load(V2)["final"] != "yes":
-        raise SystemExit(f"{V2} still holds stand-ins, so there is nothing to launch")
+        raise SystemExit(f"{V2} says that its words are still open, so there is nothing to launch")
     return A.settings(conf)
 
 

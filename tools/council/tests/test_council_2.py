@@ -39,9 +39,24 @@ def load(name, path, *also):
                 sys.modules[k] = v
 
 
+STAND_INS = {"final": "no", "forms": {"V2": "agree=off&bluffs=agree&debts=on", "V2P": "agree=off&bluffs=agree&debts=on&kinds=GTDRP"}}
+
+
+@pytest.fixture(scope="module")
+def real():
+    """The kit as it stands, with whatever V2 is today."""
+    return load("council_2_prepare", os.path.join(FOLDER, "prepare.py"))
+
+
 @pytest.fixture(scope="module")
 def kit():
-    return load("council_2_prepare", os.path.join(FOLDER, "prepare.py"))
+    """The kit with a V2 and a V2P that stay the same, so that no test hangs on what somebody writes into v2.json up to the launch."""
+    m = load("council_2_with_stand_ins", os.path.join(FOLDER, "prepare.py"))
+    theirs = m.load
+    m.load = lambda n: json.loads(json.dumps(STAND_INS)) if n == "v2.json" else theirs(n)
+    forms = m.forms()
+    m.load = lambda n: json.loads(json.dumps(STAND_INS)) if n == "v2.json" else {**(x := theirs(n)), "councils": {**x["councils"], "forms": forms}} if n == "known.json" else theirs(n)
+    return m
 
 
 @pytest.fixture(scope="module")
@@ -376,7 +391,15 @@ def test_the_file_is_our_best_bots_and_v0_is_today(kit, cfg):
     assert all(s["on"] == "yes" for s in cfg["steps"]) and cfg["name"] == "council-2" and not cfg["fetched"]
 
 
-def test_the_known_reading_belongs_to_these_forms(kit, monkeypatch):
+def test_the_page_of_today_makes_a_whole_job(real):
+    """Whatever V2 is on this day: allowed words, a config of five steps with them in every command, and a page that says whether they are final."""
+    page, cfg = real.load("v2.json"), real.config()
+    assert page["final"] in ("yes", "no") and list(real.forms()) == ["V0", "V1b", *page["forms"]]
+    assert all(s["runs"][0]["cmd"].count("--form") == 2 + len(page["forms"]) and all(f"{n}={w}" in s["runs"][0]["cmd"] for n, w in real.forms().items()) for s in cfg["steps"])
+
+
+def test_the_known_reading_belongs_to_these_forms(real, monkeypatch):
+    kit = real
     known = kit.load("known.json")
     assert [k.get("differ", 0) for k in kit.steps()[0]["known"]] == [0, 2]       # another processor may round one close decision the other way
     assert known["councils"]["forms"] == kit.forms() and len(known["councils"]["rows"]) == 20 and len(known["people"]["rows"]) == 20
@@ -396,14 +419,14 @@ def test_what_v2_may_not_say(kit, monkeypatch, words, why):
         kit.forms()
 
 
-def test_v2s_page_is_the_only_place_and_nothing_is_launched_before_it(kit, tmp_path, monkeypatch):
+def test_v2s_page_is_the_only_place_and_nothing_is_launched_before_it(real, tmp_path, monkeypatch):
     """`prepare.py v2 BIN V2=WORDS` writes the page, plays the known reading, and every step's command has the new words. V2P may come later, or never, and V2 may come to nothing."""
-    page = {"final": "no", "forms": {"V2": "agree=off&bluffs=agree&debts=on"}}
+    kit, page = real, {"final": "no", "forms": {"V2": "agree=off&bluffs=agree&debts=on"}}
     for n in ("steps.json", "known.json"):
         (tmp_path / n).write_text(open(os.path.join(FOLDER, n), encoding="utf-8").read())
     (tmp_path / "v2.json").write_text(json.dumps(page))
     monkeypatch.setattr(kit, "HERE", str(tmp_path))
-    with pytest.raises(SystemExit, match="still holds stand-ins"):
+    with pytest.raises(SystemExit, match="its words are still open"):
         kit.settings(str(tmp_path))
     with pytest.raises(SystemExit, match="other forms"):
         kit.config()
@@ -415,10 +438,15 @@ def test_v2s_page_is_the_only_place_and_nothing_is_launched_before_it(kit, tmp_p
 
     def commands():
         return [json.dumps(s["runs"][0]["cmd"]) for s in kit.config()["steps"]]
-    for wrong in ((), ("V2=",), ("V2P=" + words, "V2=" + words + "&debts=on"), ("V3=" + words,), ("V2=pays=0.2",), ("V2=" + words, "V2P=" + words)):
+    for wrong in ((), ("open",), ("V2=",), ("V2P=" + words, "V2=" + words + "&debts=on"), ("V3=" + words,), ("V2=pays=0.2",), ("V2=" + words, "V2P=" + words)):
         with pytest.raises(SystemExit):
             kit.v2(bins, *wrong)
         assert json.loads((tmp_path / "v2.json").read_text()) == page      # what stood there stays
+    # Words under test: everything is ready with them, and nothing can be launched.
+    assert "Still open, so nothing can be launched. 20 sessions written." in kit.v2(bins, "V2=" + words, "open") and json.loads((tmp_path / "v2.json").read_text())["final"] == "no"
+    assert len(commands()) == 5 and all("credit=5&agree=off&bluffs=agree" in c for c in commands())
+    with pytest.raises(SystemExit, match="its words are still open"):
+        kit.settings(str(tmp_path))
     assert kit.v2(bins, "V2=&" + words).startswith(f"V2 is {words}. 20 sessions written.")
     assert json.loads((tmp_path / "v2.json").read_text()) == {"final": "yes", "forms": {"V2": words}} and kit.load("known.json")["councils"]["forms"]["V2"].endswith("credit=5&agree=off&bluffs=agree")
     assert len(commands()) == 5 and all(c.count("--form") == 3 and "credit=5&agree=off&bluffs=agree" in c for c in commands())
@@ -462,7 +490,7 @@ def test_the_seeds_are_the_plans(cfg):
 
 def test_a_good_form_goes_on(kit, good):
     said = kit.result(str(good.results))
-    assert "**GO ON: V2 (`kinds=GTDR&" in said and "**Chosen: V2.** Why: V2's figure is +" in said and "ahead of V1b's" in said and "Does it go on? Yes" in said and "The exam would see it" in said and "Not yet" not in said
+    assert "**GO ON: V2 (`kinds=GTDR&" in said and "**Chosen: V2.** Why: V2's figure is +" in said and "ahead of V1b's" in said and "Does it go on? Yes" in said and "The exam would see it" in said and said.count(", no stop |") >= 3 and "a stop**" not in said and "Not yet" not in said
     assert "A new form plays at the higher of the two prices" in said and "V2 (7.5, yes)" in said and "V1b (7.5, no)" in said and all(f"| {x} |" in said for x in ("V2 minus V1b", "V2P minus V1b", "V2P minus V2"))
     at, illegal = kit.read.fresh(str(good.results), ["V0", "V1b", "V2", "V2P"])
     d = kit.read.by_table(at, "V2", "V0", "priced")
@@ -491,6 +519,25 @@ def test_what_stops_it(kit, tmp_path, skill, why):
     m.all()
     said = kit.read.page(str(m.results))
     assert "**STOP: today's council stays" in said and why in said.split("## ")[0]
+
+
+def test_every_kind_says_what_counts_as_a_stop(kit):
+    """2.5 errors behind today's council at one kind, as in rule 1 of V2's own lab test: not at 2.4, and at 2.5 whatever the other kinds say. The page says it for every new form."""
+    R = kit.read
+    assert [R.stops(x) for x in ((-2.4, 1.0), (-2.5, 1.0), (-60.0, 25.0), (3.0, 1.0))] == [False, True, False, False]
+    with open(os.path.join(COUNCIL, "planner", "V2_TEST.md"), encoding="utf-8") as f:
+        assert "at none of them behind V0 by 2.5 errors" in f.read()
+
+    def level(x, e):
+        """Sessions with exactly this mean and error."""
+        return [x + e * (1 if s % 2 else -1) * (99 ** 0.5) for s in range(100)]
+    at = {k: {"V0": dict.fromkeys(range(100), {"priced": 0.0, "played": 0.0, "changed": 0.0}),
+              **{n: {s: {"priced": v, "played": v, "changed": 0.0} for s, v in enumerate(level(x, 1.0))} for n, x in (("V1b", -2.4 if k == "learned" else 20.0), ("V2", -2.6 if k == "learned" else 30.0))}} for k in (*R.KINDS, "folk")}
+    said = R.stop_lines(at, ["V0", "V1b", "V2"])
+    row = {x.split(" | ")[0][2:]: x.strip("| ").split(" | ") for x in said if x.startswith("| V")}
+    assert row["V1b"][1:6] == ["+20.0, no stop", "+20.0, no stop", "-2.4, no stop", "+20.0, no stop", "+20.0, no stop"] and row["V1b"][7] == "Yes"
+    assert row["V2"][3] == "-2.6, **a stop**" and row["V2"][7] == "**No**" and "2.5 errors or more behind today's council" in said[0]
+    assert R.goes_on(at, "V2") == (False, [R.goes_on(at, "V2")[1][0], "it is behind today's council by 2.5 errors or more at: learned"]) and R.goes_on(at, "V1b")[0]
 
 
 def test_nothing_is_said_before_everything_is_there_and_illegal_moves_come_first(kit, tmp_path):
