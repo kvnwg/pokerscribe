@@ -136,19 +136,26 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 **The owner's word of 25 December, 10:23 UTC: paid runs that need to run in the next ten hours may start without asking, $40 estimated for all of them together.** As the manager told him: until 20:20 UTC, only what is really worth it, each one after its practice run and its free checks. The four quality safeguards, the review above $10, a short plan for each,
 the spend log and the audit's total of $170 stay. After 20:20 UTC every paid run is asked for again. The yes of 03:29 UTC ("Start all three") is used up.
 
-**Only one 64-core machine can run at a time** (Google's limit), so the machine is the bottleneck. The order, as of 15:20 UTC:
+**Only one 64-core machine can run at a time** (Google's limit), so the machine is the bottleneck. The order, as of 15:45 UTC:
 
 | About, UTC | Job | Who prepares it | Cap | State, or starts only if |
 | --- | --- | --- | --- | --- |
 | 11:56 | **after-1:** our best bot at tables of single real people, and BR6 against `big-tree` in its own tree | #393 | $5 | **Done, $1.22.** No hole. Level with B0 at real people |
 | 12:52 | **after-2:** the file in a small form, where the outside bot's lead comes from, longer training | #394 | $4 | **Done at 14:18, $2.18.** All three answers read (`runs/exam/after2/RESULTS.md`): longer training doesn't pay any more |
-| On the owner's word | **council-1:** the next council on the real file, two forms: its price, the best trick, fresh tables, strong strangers (`runs/council/next_version/council_1/`) | #395 | $4 | Ready: settings, code, files, the practice launch and every check, again at 15:18. The Mac is awake again since 15:15. **Waits for the owner's word in the chat** |
-| 70 minutes later | **The fourth exam:** the next council against today's best bot | #398 | $5 | council-1 says GO ON, the sealed people too, and the chance by kind is one half or more |
+| 26 Dec, on the owner's word | **The council's job on the real file:** price, the best trick, fresh tables, strong strangers (council-1's kit, `runs/council/next_version/council_1/`) | #395 | $4 | **Held at 15:40, not started.** It was ready, but the version it would test (V1b) is outdated since two free answers of the afternoon. It runs once, with V2 (below) |
+| Then | **The fourth exam:** V2 against today's best bot | #398 | $5 | that job says GO ON, the sealed people too, and the chance by kind is one half or more. The exam's money ($18 in all) reaches for one more exam |
 | 18:15 | **One full-size training of the next tree,** with more bet sizes to answer | `claude/many-cores-1` | $7.50, the short one | the lab test on four machines passes its written rule, about 18:10 (`claude/next-tree-1`), and the kit's two repairs (found by a fresh reader) and its practice run are done |
 
 **Read as a no on 25 December, $0 each:** training with a trembling hand (more from weak players, but both attackers win about 3 more; `runs/trainer_hands/tremble/`), weak players at the practice table as first built (11.9 more at weak tables, but fcpa6 wins 7.5 more, 4 allowed; `claude/weak-seats-1`), a fifth kind of model made of single real people in the next council, a sixth with wrong goals, and a say for the kinds that foretold best (better in bits, stopped by its guard in chips; `claude/better-reading-1`).
 
 **In the lab, $0:** weak players at the practice table with a free opponent beside them (`claude/trainer-average-1`, then `claude/weak-seats-1`), the next tree with the bet sizes that others use (`claude/next-tree-1`, four machines until about 18:00 UTC), the council's version after the next (`claude/people-kind-1`), an attacker who plans a whole session around the council's account (`claude/outside-base-1`; it can hold the exam), and whether real people call huge bets as often as our models think (`claude/better-reading-1`).
+
+**V2, the council's next version, is put together tonight at $0 (decided at 15:40 UTC).** Two answers of the afternoon say that V1b isn't it yet:
+
+- **Real people call huge bets much less often than our models think.** 1.9 million recorded hands: against bets of more than 1.5 pots after the flop they stay in 9.7 ± 0.6 in 100 less often than the average of our four kinds believes. At amateurs V1b's huge bets lose 7.4 ± 1.9 bb/100 (`runs/council/big_bets/README.md` on `claude/better-reading-1`).
+- **An attacker who knows everything, plays its best and strikes whenever the account happens to cover a hand** takes 4.7 bb/100 more from five V1b than from five plain files, upper 95% bound 6.4, where 5 is allowed. Planning a session ahead adds nothing. **Today's council is no better: 5.8, upper bound 8.3, on paper.** Such an attacker wins about 47 from five plain files anyway (`runs/council/planner/README.md` on `claude/outside-base-1`).
+
+So V2 is V1b's rule and whatever passes its own written test: a correction for huge bets (`claude/better-reading-1`), an account that may go below 0, or another price (`claude/outside-base-1`), and the kind made of single real people (`claude/people-kind-1`). It gets one price, this attacker's bound, one lab test on fresh cards, then the job and the exam above, each with the owner's yes.
 
 Four more hours of training for `big-tree` isn't bought: about $8.70, and an exam would pass the longer file with a chance of about 3 in 100 (`claude/many-cores-1`).
 
