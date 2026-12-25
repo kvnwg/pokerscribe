@@ -1,0 +1,205 @@
+{
+ "threads": 4,
+ "menu": "six-test",
+ "commit": "af834e7f36f714689bf2047c23604049babd49ce",
+ "machine_1": {
+  "seconds": 93.33024287223816,
+  "saved_at": 1051169,
+  "points": {
+   "at": [
+    1032000,
+    1584000
+   ],
+   "cut": [
+    {
+     "label": "p1",
+     "planned": 1057000
+    }
+   ],
+   "goes_on_from": 400000,
+   "speeds": [
+    16597.478255132984,
+    14096.546622438962
+   ]
+  },
+  "began": [
+   400000,
+   727535,
+   1031526,
+   1032000
+  ]
+ },
+ "machine_2": {
+  "seconds": 100.70305013656616,
+  "resumed_at": [
+   400000,
+   727535,
+   1031526,
+   1032000,
+   1051169,
+   1584000
+  ]
+ },
+ "over": 1.25,
+ "room": 3.1,
+ "points": {
+  "at": [
+   1032000,
+   1584000,
+   2055000
+  ],
+  "cut": [
+   {
+    "label": "p1",
+    "planned": 1057000
+   }
+  ],
+  "goes_on_from": 400000,
+  "speeds": [
+   16597.478255132984,
+   14096.546622438962,
+   13935.192865129993
+  ]
+ },
+ "outcome": {
+  "end": "trained",
+  "exam": "longer-2055000.bps"
+ },
+ "training": {
+  "cores": 4,
+  "files": [
+   {
+    "bytes": 46251360,
+    "core_hours": 0.08278613500555557,
+    "edges": {
+     "above_half": 0.0,
+     "above_quarter": 0.0,
+     "at_ceiling": 0,
+     "at_floor": 0,
+     "highest": 0.00045073311796911677,
+     "slots": 7229326
+    },
+    "file": "longer-1032000.bps",
+    "fingerprint": "8b2fd87b2f15291d",
+    "iterations": 1032000,
+    "label": "p1",
+    "sha256": "163528ceaff6e49840641257d32ad0c95fca2e2da1dd1a608e40825a888da30b",
+    "train_seconds": 74.50752150500001,
+    "visited": 3454129
+   },
+   {
+    "bytes": 46251361,
+    "core_hours": 0.12679939978555557,
+    "edges": {
+     "above_half": 0.0,
+     "above_quarter": 0.0,
+     "at_ceiling": 0,
+     "at_floor": 0,
+     "highest": 0.0006015463734984149,
+     "slots": 8053727
+    },
+    "file": "longer-1584000.bps",
+    "fingerprint": "4b47c83b24e52767",
+    "iterations": 1584000,
+    "label": "p2",
+    "sha256": "cc9f83ddba455f423136ecbdd7ebd68f683fc24d3c0c68dd94e16c6ee318f441",
+    "train_seconds": 114.11945980700003,
+    "visited": 3851044
+   },
+   {
+    "bytes": 46251361,
+    "core_hours": 0.15744226664555558,
+    "edges": {
+     "above_half": 0.0,
+     "above_quarter": 0.0,
+     "at_ceiling": 0,
+     "at_floor": 0,
+     "highest": 0.0006593437868446781,
+     "slots": 8527969
+    },
+    "file": "longer-2055000.bps",
+    "fingerprint": "4dc77b07994b024e",
+    "iterations": 2055000,
+    "label": "p3",
+    "sha256": "ca2e2009fc22e9e39b25bc2e6e78f39e38a2ce07c1b8a89825022f181d1c9d22",
+    "train_seconds": 141.69803998100002,
+    "visited": 4079610
+   }
+  ],
+  "log_misses": null,
+  "peak_resident_bytes": 728215552
+ },
+ "curve": [
+  {
+   "alone_among_r4": {
+    "bb100": 44.931420472272265,
+    "se": 6.913238307895187
+   },
+   "both": {
+    "bb100": 53.69809513431556,
+    "se": 5.309836703690113
+   },
+   "core_hours": 0.08278613500555557,
+   "iterations": 1032000,
+   "label": "p1",
+   "over_start": {
+    "bb100": 4.5293837892767765,
+    "se": 3.963339867233405
+   },
+   "r4_alone_among_it": {
+    "bb100": -62.46476979635885,
+    "se": 8.06130258566624
+   }
+  },
+  {
+   "a_doubling": {
+    "bb100": -4.379220629206565,
+    "se": 11.994168484769403
+   },
+   "alone_among_r4": {
+    "bb100": 39.19753819826076,
+    "se": 6.6814749373805125
+   },
+   "both": {
+    "bb100": 50.9911702690941,
+    "se": 5.174191274663169
+   },
+   "core_hours": 0.12679939978555557,
+   "iterations": 1584000,
+   "label": "p2",
+   "over_start": {
+    "bb100": 6.7646107073886395,
+    "se": 3.9392065911509913
+   },
+   "r4_alone_among_it": {
+    "bb100": -62.784802339927445,
+    "se": 7.902335986805292
+   }
+  },
+  {
+   "a_doubling": {
+    "bb100": 1.9637084097136286,
+    "se": 19.397327796650384
+   },
+   "alone_among_r4": {
+    "bb100": 39.3265267698949,
+    "se": 6.643544306956314
+   },
+   "both": {
+    "bb100": 51.728672496552804,
+    "se": 5.128220775689998
+   },
+   "core_hours": 0.15744226664555558,
+   "iterations": 2055000,
+   "label": "p3",
+   "over_start": {
+    "bb100": 10.978511978171921,
+    "se": 3.861102692341369
+   },
+   "r4_alone_among_it": {
+    "bb100": -64.13081822321071,
+    "se": 7.813956253933245
+   }
+  }
+ ]
+}

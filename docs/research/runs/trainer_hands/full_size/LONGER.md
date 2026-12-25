@@ -7,8 +7,8 @@ hour. My best guess for four more hours is **+0.15 bb/100, somewhere between 0 a
 
 **What can go wrong if we buy:** the gain is about nothing, or too small to prove. And it won't bring us level with the outside bot: there we are 1.3 behind.
 
-**What is ready:** the job, its config, the launch steps and their tests, a dry run on the real engine under the real cloud supervisor, and the nine tables as one program with its test, and the lab's word that going on loses nothing (part 3). **What is missing:** the lab's answers about the attacker (part 7) and whether a match beside R4 is blind.
-They are running. Everything on this page that says "expected" is an estimate.
+**What is ready:** the job, its config, the launch steps and their tests; the dry run on the real engine under the real cloud supervisor, passed three ways (`longer/dry_run/`); the nine tables as one program; and the lab's word that going on loses nothing (part 3). **What is missing:** the lab's word on the attacker (part 7), which is running,
+and one more fresh look at the last changes before any launch. Everything on this page that says "expected" is an estimate.
 
 **Keep until the owner has answered:** the first run's last checkpoint (99 GB, about $2 a month), its `log.jsonl` and all four of its strategy files. Without the checkpoint the first two hours would have to be paid again.
 
@@ -107,7 +107,7 @@ misreads the same hands.
 - **The exam agrees with the run's own match:** +0.69 ± 0.15 beside R4 there, +0.64 ± 0.14 here.
 - **Among strangers the gain is half as big.** So a match beside R4 doesn't show too little. If anything it shows too much. **That speaks against "blind".** R4 over R+ was the same: +1.42 ± 0.20 beside R+ itself and +1.00 ± 0.12 among three strangers.
 - **It doesn't settle it.** This is the whole way from R4 to the last file, a bigger tree and another trainer in one. The second hour alone could still be different. Only the four files at one table can say that.
-- The lab asks the same with real cards (question 6 in `longer/README.md`). Not read yet.
+- The lab asks the same with real cards (question 6 in `longer/README.md`). Not read yet, and no longer needed for the advice.
 
 ## The other way to spend it: a new training on another menu
 
@@ -244,7 +244,7 @@ A wrong stop saves $2.45 and loses 0.02 to 0.07. A stop keeps the files. Whether
 
 ## 7. Does a file that went on give an attacker more?
 
-**Why it's asked:** another session found that fcpa6 wins far more from a file that was trained on, +18.0 ± 1.2 after 1.5 million further rounds and +9.6 ± 1.2 after 4.5 million, while the file got stronger among strangers (`../train_on/README.md` on that session's branch). The exam reads the attackers against R+ and refuses a file from
+**Why it's asked:** another session found that fcpa6 wins far more from a file that was trained on, +18.0 ± 1.2 after 1.5 million further rounds and +9.6 ± 1.2 after 4.5 million, while the file got stronger among strangers (`../train_on/README.md`). The exam reads the attackers against R+ and refuses a file from
 which fcpa6 wins 10 more, error included. **That way of going on isn't ours:** it scaled old numbers by 14 and let the old average count a thousandth. Ours keeps the whole checkpoint, and the average counts in full. That is a reason, not a test.
 
 **The test ($0, three players, real cards):** fcpa6 against the file before, the files that went on and one planned that long from the start, on the same deals. The rule was written first (rule 5 in `longer/README.md`). Not read yet.
@@ -269,14 +269,14 @@ which fcpa6 wins 10 more, error included. **That way of going on isn't ours:** i
 | **One training, not two** | **Unknown which way:** two files of one recipe differ by 0.3 to 0.5 | Nobody. A second training costs as much again |
 | Those of the first run's plan (tree, 200 groups, one raise size in the attacker) | As written there (`PLAN.md`) | The exam |
 
-**2. The free check:** the lab at three players and 200 card groups (`longer/README.md`), the toy game, and the first file itself, which will have sat a full exam against every kind of opponent before this is decided.
+**2. The free check:** the lab at three players and 200 card groups (`longer/README.md`), the toy game, and the first file itself, which has sat a full exam: against R4 on the same cards +0.51 ± 0.10 at the strong tables, +2.44 ± 0.13 at the weak ones, no attacker's limit broken.
 
 **3. Coverage:** the job meets only R4 and its own first file, both with our card groups. So its figures say "more of the same training helps" and never "stronger". Strangers, weak players, attackers and bets off the menu are met in the exam, not here.
 
 **4. The independent review:** the run alone stays under $10. With its exam (about $3.30, cap $4) it comes to about $14 in caps. A fresh session was given only the plan and the code: "launch after fixes, not as it is". Its twelve findings and the answers are in `longer/REVIEW.md`. It didn't see the floor's change in code, only heard of
-it, and it ran no engine tests.
+it, and it ran no engine tests. **So the changes since then (the floor, the clock that ends the training in time, the nine tables) need one more fresh look before any launch.**
 
-**The audit's money:** the trainer has used about $2 of its $30, and $6.15 more is the first file's cap. With the nine tables ($0.45) and this run at most $18.55.
+**The audit's money:** the trainer has used about $6.20 of its $30 (about $2 before, $4.20 for the first two hours). With the nine tables ($0.45) and this run at most $16.60.
 
 ## Launch
 
