@@ -1,5 +1,7 @@
 # Weak seats with a free opponent: the engine part ($0)
 
+**THE PILOT'S ANSWER, 25 December 2026, 18:10 UTC: no.** With six players and 12 minutes of training, `+one` at p = 0.05, 0.1 and 0.2 loses 1.8, 2.0 and 4.3 bb/100 more among strangers than the file without weak seats (0.4 was allowed), and the attackers win about as much more as without a free opponent. So this code stays on this branch as a record (`PILOT2.md` on `claude/weak-seats-1`; a long training was never measured).
+
 **READY FOR THE PILOT, 25 December 2026, 15:26 UTC. Read the first section before you train: it changes one sentence of your plan.**
 
 **Corrected at 15:54 UTC** with figures from the finished code. One sentence was wrong: `+one` isn't "never worse at the weak players". Station pays it a little less than it pays `+all`. The rest holds.
