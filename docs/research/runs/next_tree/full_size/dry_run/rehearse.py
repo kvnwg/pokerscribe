@@ -25,13 +25,15 @@ class Rehearsal(rehearsal.Rehearsal):
         spec.update(menu="six-mwi", limp="merged")
 
     def checks(self, first: list, second: list, log: list, infos: list) -> None:
-        """Every start took the same memory, and every file holds the tree that was asked for, not big-tree's."""
-        menu, memory = self.trainer()["spec"]["menu"], {x["written_first"]["bytes"] for x in first + second}
-        assert len(memory) == 1 and all(x["table"]["menu"] == menu for x in infos), (memory, infos)
+        """Every start took all of its memory first, and every file holds the tree that was asked for, not big-tree's."""
+        menu, memory = self.trainer()["spec"]["menu"], [x["written_first"]["bytes"] for x in first + second]
+        # 12 bytes a slot. Only whole huge pages (2 MB) are written first, and how many fit depends on where the system puts the arrays.
+        assert all(0.99 < x / (12 * infos[0]["slots"]) <= 1 for x in memory), (memory, infos[0]["slots"])
+        assert all(x["table"]["menu"] == menu for x in infos), infos
         big = json.loads(subprocess.run([self.engine, "info", self.beside], check=True, capture_output=True).stdout)
         places = {x["game"]["decision_points"] for x in infos}
         assert len(places) == 1 and big["table"]["menu"] == "six-mwi" and big["game"]["decision_points"] < min(places), (places, big)
-        self.report.update(tree=menu, written_first_bytes=memory.pop(), decision_points={"new": places.pop(), "big-tree": big["game"]["decision_points"]})
+        self.report.update(tree=menu, written_first_bytes=memory, decision_points={"new": places.pop(), "big-tree": big["game"]["decision_points"]})
 
 
 if __name__ == "__main__":

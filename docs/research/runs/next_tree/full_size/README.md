@@ -1,6 +1,6 @@
 # The next tree at full size: the kit
 
-**Status: ready to be read, not to be launched.** The lab hasn't chosen a form yet (`claude/next-tree-1`, its reading is expected about 17:50 UTC on 25 December). `form.json` is empty until then, and no step of `LAUNCH.md` runs without it. $0 spent.
+**Status: ready to be read, not to be launched.** The lab hasn't chosen a form yet (`claude/next-tree-1`, its reading is expected about 17:50 UTC on 25 December; a first look at one pair of four had `wide` not ahead, -0.16 ± 0.22 among strong files). `form.json` is empty until then, and no step of `LAUNCH.md` runs without it. $0 spent.
 
 **Like you're five.** Our best bot, `big-tree`, knows only a few bet sizes. When somebody bets a size it doesn't know, it pretends it was one that it knows, and that costs it money. This training gives it more sizes to know. Everything else is the same as in `big-tree`'s own training. Then we let both play and see which one is better.
 
@@ -33,7 +33,7 @@ The lab's plan says $6 and $4. It left out the matches, the attackers and the up
 | **The machine** | c4a-highcpu-64, 128 GB | **c4a-standard-64, 256 GB** | |
 | Price of the machine, Spot | $1.45 an hour | $1.71 an hour, **$1.94 with its disk** | Google's page, 25 December |
 | A strategy file | 16.5 GB | 22.8 GB | Estimated |
-| Rounds a second | 198,613 | **about 0.77 of that** | Measured here for `wide`, on 4 threads with 10 card groups (`speed/`). The lab's plan assumes 0.8 |
+| Rounds a second | 198,613 | **about 0.77 of that** | Measured here for `wide`, on 4 threads with 10 card groups (`speed/`). The lab measured 0.78, with 42 groups against 60 |
 
 - **It can't run out of memory in the middle.** All 137 GB are taken and written before the first round.
 - **The disk was the problem, and it is solved.** The project may use 500 GB. The old rule wanted four saved states on it, which is 552 GB alone. Two are enough now: **the trainer looks for room before it saves, and puts a save off while there is none.** Only the last save waits.
