@@ -1,6 +1,6 @@
 # Can the account book more of what a player loses? ($0, on paper)
 
-**Written on 25 December 2026, 10:05 UTC, for the manager's question of 09:22. Mostly no. Two thirds of what weak players give away is never booked, but nearly all of that is in hands whose cards nobody ever sees, and there a faker could be booked for losses he didn't have. One small change is sound: it books about a quarter more.** Nothing was changed or played by a council.
+**Written on 25 December 2026, 10:03 UTC, for the manager's question of 09:22. Mostly no. Two thirds of what weak players give away is never booked, but nearly all of that is in hands whose cards nobody ever sees, and there a faker could be booked for losses he didn't have. One small change is sound: it books about a quarter more.** Nothing was changed or played by a council.
 
 | Big blinds in 100 hands, for one weak player | formula | amateur | learned | mean |
 | --- | --- | --- | --- | --- |
