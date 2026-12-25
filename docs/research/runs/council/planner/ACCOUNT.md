@@ -67,7 +67,7 @@ So the bound now counts every way of paying, with the error of what each costs. 
 
 `weak.sh` plays in blocks of 40 sessions. This machine plays block 40; block 0 is shared (below). Practice was on sessions 900 and 901 and on cards 1,318,590: two to four sessions, looked at, never counted.
 
-**Changed at 17:21 UTC, before any figure was read: both machines share block 0 by kind of player.** The helper had to train its lab file first, so it starts late.
+**Changed at 17:18 UTC, before any figure was read: both machines share block 0 by kind of player.** The helper had to train its lab file first, so it starts late.
 
 - This machine plays `gut`, `learned` and `amateur`, in this order, as soon as block 40 is done.
 - The helper plays `folk` and `formula`: `KINDS="folk formula" bash $W fixed`, then `KINDS="folk formula" bash $W forms` (new word in `weak.sh`, pull first).
