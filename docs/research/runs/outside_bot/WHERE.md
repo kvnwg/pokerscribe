@@ -32,7 +32,7 @@
 - **B's river play wins more from weak players than ours:** +0.85 ± 0.08 at the three kinds, better at each of them, and +1.80 ± 0.53 from the folk. In the lab it was +0.86 ± 0.27, on other cards against some of the same people. Among strong files B's river brings our file nothing (-0.04 ± 0.05 alone). The attacker wasn't tried on it. So it's no bot, but a place to look.
 - **First raises and re-raises apart were measured in the lab only.** The rented machine had the program from before that cut. That re-raises cost twice as much as opens is still the lab's word.
 
-**The question that is left:** why does `foreign` lose at the weak tables? If knowing sizes costs money there, the next tree would pay for its gain. That is `FOREIGN_AT_WEAK_TABLES.md`.
+**The question that is left:** why does `foreign` lose at the weak tables? **Answered the same day (`FOREIGN_AT_WEAK_TABLES.md`):** only knowing large opens (3.5 and 6 big blinds) costs there, 1.38 ± 0.09. Knowing the open to 2 brings 0.18 ± 0.03, and the re-raise of 1.25 pots costs nothing we can see. So those two can go into the next tree.
 
 ## The first answer, from the lab (25 December 2026, 11:13 UTC)
 

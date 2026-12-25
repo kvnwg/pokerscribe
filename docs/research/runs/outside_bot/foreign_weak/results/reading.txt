@@ -1,0 +1,127 @@
+40,000 tables of 300 hands a kind, 4,000 of the folk. bb/100, ± one error, * is over 2.5 errors
+
+Checked: the piles add up to `foreign` at every table of the exam's kinds. Left over at the folk's, whose people remember: -1.19 ± 0.56
+
+## Minus our file alone
+
+| Version | The three weak kinds | formula | amateur | learned | folk |
+| --- | --- | --- | --- | --- | --- |
+| all | **-1.31 ± 0.18 *** | -1.67 ± 0.27 * | -1.71 ± 0.32 * | -0.55 ± 0.31 | -1.26 ± 1.23 |
+| foreign | **-0.32 ± 0.16** | -0.10 ± 0.25 | -1.15 ± 0.28 * | +0.29 ± 0.28 | -0.19 ± 1.10 |
+| !foreign | **-0.93 ± 0.11 *** | -0.61 ± 0.15 * | -1.25 ± 0.23 * | -0.92 ± 0.18 * | -3.87 ± 0.91 * |
+| pre | **-1.55 ± 0.15 *** | -2.06 ± 0.23 * | -1.99 ± 0.26 * | -0.61 ± 0.26 | -3.44 ± 1.06 * |
+| pre.foreign | **-0.67 ± 0.12 *** | -1.16 ± 0.19 * | -0.92 ± 0.18 * | +0.06 ± 0.21 | +0.37 ± 0.77 |
+| pre.!foreign | **-0.73 ± 0.10 *** | -0.34 ± 0.13 * | -1.16 ± 0.20 * | -0.68 ± 0.16 * | -4.00 ± 0.80 * |
+| foreign.limped | **+0.27 ± 0.08 *** | +1.20 ± 0.12 * | -0.34 ± 0.18 | -0.04 ± 0.10 | -0.36 ± 0.67 |
+| foreign.!limped | **-0.59 ± 0.14 *** | -1.30 ± 0.22 * | -0.81 ± 0.21 * | +0.33 ± 0.27 | +0.49 ± 0.89 |
+| foreign~stored | **-1.07 ± 0.16 *** | -0.95 ± 0.24 * | -1.77 ± 0.27 * | -0.51 ± 0.28 | -3.18 ± 1.09 * |
+| all~stored | **-1.92 ± 0.18 *** | -2.52 ± 0.27 * | -1.84 ± 0.31 * | -1.38 ± 0.31 * | -4.68 ± 1.24 * |
+| all~blunt | **-0.08 ± 0.18** | +0.34 ± 0.27 | -0.79 ± 0.32 * | +0.23 ± 0.31 | -1.80 ± 1.23 |
+| foreign~blunt | **+0.75 ± 0.16 *** | +1.54 ± 0.25 * | -0.24 ± 0.28 | +0.95 ± 0.29 * | -0.45 ± 1.08 |
+
+## The three tests
+
+| What | The three weak kinds | formula | amateur | learned | folk |
+| --- | --- | --- | --- | --- | --- |
+| 2. Holes: `foreign~stored` minus `foreign` | **-0.75 ± 0.04 *** | -0.84 ± 0.07 * | -0.62 ± 0.07 * | -0.79 ± 0.06 * | -2.99 ± 0.32 * |
+| 2. Holes: `all~stored` minus `all` | **-0.60 ± 0.04 *** | -0.85 ± 0.07 * | -0.13 ± 0.07 | -0.83 ± 0.06 * | -3.41 ± 0.36 * |
+| 3. **Knowing: B minus `B~blunt`** | **-1.24 ± 0.10 *** | -2.01 ± 0.18 * | -0.92 ± 0.14 * | -0.78 ± 0.19 * | +0.54 ± 0.68 |
+| 3. Knowing, behind foreign sizes only: `foreign` minus `foreign~blunt` | **-1.07 ± 0.11 *** | -1.64 ± 0.19 * | -0.92 ± 0.14 * | -0.66 ± 0.20 * | +0.26 ± 0.70 |
+
+Among five of B, 3. knowing: B minus `B~blunt` +1.55 ± 0.23 *; `foreign` minus `foreign~blunt` +1.68 ± 0.25 *; B minus ours +3.86 ± 0.31 *, `foreign` minus ours +2.76 ± 0.32 *
+
+## 1. Where `foreign` wins or loses: by the first foreign raise that the seat meets
+
+| First foreign raise | The three weak kinds | formula | amateur | learned | folk |
+| --- | --- | --- | --- | --- | --- |
+| before the flop | **-0.48 ± 0.14 *** | -0.62 ± 0.23 * | -1.21 ± 0.21 * | +0.38 ± 0.26 | +1.22 ± 0.98 |
+| on the flop | **+0.01 ± 0.07** | +0.31 ± 0.08 * | -0.07 ± 0.16 | -0.19 ± 0.10 | -1.03 ± 0.58 |
+| later | **+0.15 ± 0.05 *** | +0.21 ± 0.06 * | +0.13 ± 0.11 | +0.10 ± 0.07 | +0.81 ± 0.37 |
+| smaller than our smallest | **+0.77 ± 0.07 *** | +1.97 ± 0.12 * | -0.07 ± 0.14 | +0.43 ± 0.12 * | +2.29 ± 0.72 * |
+| between two of ours | **+0.04 ± 0.05** | +0.15 ± 0.06 | -0.13 ± 0.10 | +0.10 ± 0.07 | +0.10 ± 0.25 |
+| larger than our largest | **-1.13 ± 0.14 *** | -2.22 ± 0.21 * | -0.94 ± 0.22 * | -0.24 ± 0.25 | -1.40 ± 0.92 |
+| B has it | **-0.14 ± 0.09** | -0.51 ± 0.15 * | -0.08 ± 0.13 | +0.16 ± 0.16 | +0.51 ± 0.73 |
+| B hasn't | **-0.18 ± 0.13** | +0.41 ± 0.20 | -1.08 ± 0.25 * | +0.12 ± 0.24 | +0.49 ± 0.94 |
+| before the flop, smaller than our smallest | **+0.51 ± 0.06 *** | +1.79 ± 0.11 * | -0.75 ± 0.10 * | +0.49 ± 0.10 * | +1.30 ± 0.56 |
+| before the flop, between two of ours | **+0.00 ± 0.00** | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 |
+| before the flop, larger than our largest | **-0.99 ± 0.12 *** | -2.41 ± 0.19 * | -0.46 ± 0.18 * | -0.11 ± 0.24 | -0.08 ± 0.76 |
+| on the flop, smaller than our smallest | **+0.07 ± 0.03** | +0.06 ± 0.02 * | +0.28 ± 0.07 * | -0.14 ± 0.05 * | +0.26 ± 0.33 |
+| on the flop, between two of ours | **+0.09 ± 0.04 *** | +0.10 ± 0.05 | +0.10 ± 0.08 | +0.08 ± 0.06 | +0.16 ± 0.21 |
+| on the flop, larger than our largest | **-0.15 ± 0.05 *** | +0.15 ± 0.07 | -0.46 ± 0.11 * | -0.13 ± 0.07 | -1.45 ± 0.41 * |
+| later, smaller than our smallest | **+0.20 ± 0.03 *** | +0.12 ± 0.03 * | +0.39 ± 0.07 * | +0.08 ± 0.05 | +0.74 ± 0.28 * |
+| later, between two of ours | **-0.06 ± 0.03** | +0.05 ± 0.04 | -0.24 ± 0.06 * | +0.02 ± 0.04 | -0.06 ± 0.12 |
+| later, larger than our largest | **+0.00 ± 0.02** | +0.04 ± 0.03 | -0.02 ± 0.05 | -0.00 ± 0.03 | +0.13 ± 0.20 |
+| before the flop, B has it | **-0.16 ± 0.08** | -0.56 ± 0.15 * | -0.06 ± 0.10 | +0.15 ± 0.15 | +0.98 ± 0.59 |
+| before the flop, B hasn't | **-0.33 ± 0.11 *** | -0.06 ± 0.17 | -1.15 ± 0.18 * | +0.23 ± 0.21 | +0.23 ± 0.73 |
+| on the flop, B has it | **-0.03 ± 0.03** | +0.00 ± 0.04 | -0.05 ± 0.07 | -0.05 ± 0.05 | -0.88 ± 0.34 * |
+| on the flop, B hasn't | **+0.05 ± 0.06** | +0.31 ± 0.08 * | -0.02 ± 0.14 | -0.14 ± 0.09 | -0.15 ± 0.45 |
+| later, B has it | **+0.05 ± 0.02 *** | +0.04 ± 0.02 | +0.04 ± 0.04 | +0.06 ± 0.03 | +0.40 ± 0.23 |
+| later, B hasn't | **+0.10 ± 0.04** | +0.17 ± 0.06 * | +0.09 ± 0.10 | +0.04 ± 0.06 | +0.40 ± 0.30 |
+
+| The 18 piles | The three weak kinds | formula | amateur | learned | folk |
+| --- | --- | --- | --- | --- | --- |
+| before the flop, smaller than our smallest, B has it | **+0.21 ± 0.04 *** | +0.47 ± 0.07 * | -0.06 ± 0.05 | +0.23 ± 0.08 * | +1.20 ± 0.44 * |
+| before the flop, smaller than our smallest, B hasn't | **+0.30 ± 0.05 *** | +1.31 ± 0.09 * | -0.68 ± 0.08 * | +0.26 ± 0.06 * | +0.10 ± 0.34 |
+| before the flop, between two of ours, B has it | **+0.00 ± 0.00** | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 |
+| before the flop, between two of ours, B hasn't | **+0.00 ± 0.00** | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 |
+| before the flop, larger than our largest, B has it | **-0.37 ± 0.07 *** | -1.03 ± 0.13 * | -0.00 ± 0.08 | -0.08 ± 0.13 | -0.21 ± 0.38 |
+| before the flop, larger than our largest, B hasn't | **-0.62 ± 0.10 *** | -1.37 ± 0.14 * | -0.46 ± 0.16 * | -0.03 ± 0.20 | +0.13 ± 0.64 |
+| on the flop, smaller than our smallest, B has it | **-0.00 ± 0.00** | +0.00 ± 0.00 | -0.00 ± 0.00 | -0.00 ± 0.00 | +0.01 ± 0.02 |
+| on the flop, smaller than our smallest, B hasn't | **+0.07 ± 0.03** | +0.06 ± 0.02 * | +0.28 ± 0.07 * | -0.14 ± 0.05 * | +0.24 ± 0.32 |
+| on the flop, between two of ours, B has it | **+0.03 ± 0.02** | +0.03 ± 0.03 | +0.07 ± 0.05 | +0.01 ± 0.04 | -0.03 ± 0.18 |
+| on the flop, between two of ours, B hasn't | **+0.06 ± 0.03** | +0.08 ± 0.04 | +0.04 ± 0.06 | +0.07 ± 0.04 | +0.19 ± 0.11 |
+| on the flop, larger than our largest, B has it | **-0.07 ± 0.02 *** | -0.03 ± 0.02 | -0.11 ± 0.05 | -0.06 ± 0.03 | -0.86 ± 0.29 * |
+| on the flop, larger than our largest, B hasn't | **-0.08 ± 0.04** | +0.17 ± 0.06 * | -0.34 ± 0.10 * | -0.07 ± 0.06 | -0.59 ± 0.28 |
+| later, smaller than our smallest, B has it | **+0.06 ± 0.01 *** | +0.04 ± 0.02 | +0.10 ± 0.03 * | +0.05 ± 0.02 * | +0.40 ± 0.16 |
+| later, smaller than our smallest, B hasn't | **+0.13 ± 0.03 *** | +0.09 ± 0.03 * | +0.29 ± 0.07 * | +0.03 ± 0.04 | +0.33 ± 0.24 |
+| later, between two of ours, B has it | **+0.00 ± 0.00** | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 |
+| later, between two of ours, B hasn't | **-0.06 ± 0.03** | +0.05 ± 0.04 | -0.24 ± 0.06 * | +0.02 ± 0.04 | -0.06 ± 0.12 |
+| later, larger than our largest, B has it | **-0.02 ± 0.01** | +0.01 ± 0.01 | -0.07 ± 0.03 | +0.01 ± 0.02 | +0.00 ± 0.16 |
+| later, larger than our largest, B hasn't | **+0.02 ± 0.02** | +0.03 ± 0.03 | +0.04 ± 0.04 | -0.01 ± 0.03 | +0.13 ± 0.12 |
+
+## What the two files do when they face it, in % (fold, call, raise)
+
+| Table | First foreign raise | Times | Ours | B |
+| --- | --- | --- | --- | --- |
+| formula | met-pre.met-large | 181,381 | 77 / 16 / 7 | 84 / 10 / 6 |
+| formula | met-pre.met-large.met-theirs | 159,643 | 79 / 15 / 6 | 86 / 8 / 6 |
+| formula | met-pre.met-small | 41,739 | 76 / 19 / 5 | 72 / 21 / 7 |
+| formula | met-pre.met-small.met-theirs | 28,784 | 77 / 18 / 5 | 74 / 19 / 7 |
+| formula | met-flop.met-large | 14,654 | 67 / 25 / 8 | 70 / 23 / 7 |
+| formula | later, between, not B | 12,602 | 49 / 40 / 11 | 49 / 41 / 10 |
+| formula | met-flop | 8,630 | 43 / 46 / 11 | 40 / 51 / 8 |
+| formula | met-small | 4,732 | 57 / 32 / 10 | 55 / 35 / 10 |
+| formula | met-flop.met-theirs | 4,439 | 43 / 45 / 12 | 42 / 50 / 8 |
+| formula | met-large | 3,500 | 67 / 26 / 8 | 71 / 22 / 7 |
+| formula | met-flop.met-small | 2,315 | 66 / 27 / 7 | 64 / 27 / 8 |
+| formula | met-flop.met-large.met-theirs | 2,050 | 67 / 26 / 7 | 75 / 19 / 6 |
+| formula | met-small.met-theirs | 1,957 | 69 / 24 / 7 | 64 / 28 / 9 |
+| formula | met-large.met-theirs | 1,164 | 67 / 26 / 7 | 71 / 22 / 7 |
+| amateur | met-pre.met-large | 187,080 | 79 / 15 / 6 | 86 / 8 / 6 |
+| amateur | met-pre.met-large.met-theirs | 49,998 | 79 / 15 / 6 | 86 / 8 / 6 |
+| amateur | met-pre.met-small | 38,703 | 79 / 15 / 6 | 76 / 17 / 7 |
+| amateur | met-flop.met-large | 26,659 | 69 / 24 / 7 | 71 / 21 / 8 |
+| amateur | met-pre.met-small.met-theirs | 19,967 | 79 / 16 / 6 | 75 / 18 / 7 |
+| amateur | met-small | 17,212 | 55 / 34 / 11 | 54 / 35 / 11 |
+| amateur | later, between, not B | 15,938 | 50 / 38 / 11 | 51 / 40 / 10 |
+| amateur | met-flop.met-small | 14,930 | 67 / 26 / 7 | 65 / 27 / 8 |
+| amateur | met-flop | 12,437 | 43 / 46 / 11 | 41 / 50 / 9 |
+| amateur | met-flop.met-theirs | 8,240 | 47 / 43 / 10 | 46 / 47 / 7 |
+| amateur | met-flop.met-large.met-theirs | 6,998 | 69 / 24 / 7 | 76 / 17 / 7 |
+| amateur | met-large | 5,855 | 68 / 24 / 8 | 72 / 21 / 7 |
+| amateur | met-small.met-theirs | 3,279 | 68 / 24 / 8 | 63 / 27 / 10 |
+| amateur | met-large.met-theirs | 2,871 | 68 / 24 / 8 | 72 / 21 / 7 |
+| learned | met-pre.met-large | 269,360 | 73 / 20 / 7 | 81 / 12 / 7 |
+| learned | met-pre.met-large.met-theirs | 122,807 | 75 / 18 / 7 | 83 / 11 / 7 |
+| learned | met-pre.met-small.met-theirs | 53,547 | 74 / 19 / 7 | 69 / 23 / 8 |
+| learned | met-flop.met-large | 11,478 | 61 / 32 / 7 | 65 / 28 / 7 |
+| learned | met-pre.met-small | 10,613 | 53 / 38 / 10 | 47 / 42 / 11 |
+| learned | later, between, not B | 8,611 | 46 / 43 / 11 | 46 / 45 / 9 |
+| learned | met-small | 7,580 | 50 / 40 / 11 | 50 / 40 / 10 |
+| learned | met-flop.met-small | 7,173 | 53 / 43 / 4 | 59 / 35 / 6 |
+| learned | met-flop | 7,025 | 43 / 47 / 10 | 38 / 52 / 9 |
+| learned | met-flop.met-theirs | 6,740 | 45 / 45 / 10 | 44 / 48 / 8 |
+| learned | met-flop.met-large.met-theirs | 3,128 | 60 / 32 / 8 | 71 / 23 / 6 |
+| learned | met-large | 2,437 | 65 / 29 / 7 | 68 / 25 / 7 |
+| learned | met-small.met-theirs | 2,123 | 65 / 28 / 7 | 59 / 32 / 9 |
+| learned | met-large.met-theirs | 1,446 | 65 / 29 / 7 | 71 / 23 / 7 |

@@ -12491,7 +12491,18 @@ nothing is adopted. Page, programs and rows: `runs/outside_bot/WHERE.md`.
 - **Which ones:** re-raises before the flop 1.37 ± 0.11, first raises 0.73 ± 0.14, bets on the flop 0.65 ± 0.06, on the turn and river 0.10 ± 0.02. B re-raises to 1.25 pots and opens to 2 big blinds; our tree knows neither.
 - **Borrowing as a bot:** B wherever nobody else limped gains 3.51 ± 0.19 among strong files and isn't better than ours at the exam's weak kinds (-0.93 ± 0.49). B only after a foreign size gains 1.58 ± 0.12 (3.16 of B's 4.13 among five of B), with no loss shown at weak tables
   (-0.23 ± 0.51, folk -1.51 ± 2.14) or to fcpa6 (+2.44 ± 1.68). B only after the flop loses 4.88 ± 1.72 more to fcpa6 than ours.
-- **Not shown:** any of it for `big-tree`, whose whole gap to B (1.3) is smaller than the lab file's leak. The rented machine's step for that is written (`runs/outside_bot/where/step.json`), not launched.
+- **With `big-tree` itself** (rented machine, 8,000,000 deals, `runs/exam/after2/`): B is 1.23 ± 0.10 ahead and its foreign sizes cost us 3.14 ± 0.12, so without them B would be behind. The places are the lab's (73%, 23%, 4%), the streets aren't: all of the lead falls before the flop.
+  `foreign` gains 0.18 ± 0.06 among strong files and loses 2.14 ± 0.16 at the weak kinds. The borrowing bot is closed.
+
+## Does knowing more bet sizes cost money at weak tables? Only large opens (25 Dec 2026, $0)
+
+B's file against the same file that hears others' raises before the flop as our tree does. 40,000 tables of 300 hands for each of the exam's three kinds, 4,000 of the folk, 1,000,000 deals among five of B, three times on fresh cards. Nothing is adopted.
+Page: `runs/outside_bot/FOREIGN_AT_WEAK_TABLES.md`.
+
+- **Knowing costs B 1.24 ± 0.10, 1.36 ± 0.10 and (opens only) 1.20 ± 0.10 at the weak kinds**, and pays 1.55 ± 0.23, 1.67 ± 0.23 and 0.72 ± 0.18 among five of B.
+- **All of the cost is in large opens** (3.5 and 6 big blinds): -1.38 ± 0.09. The open to 2 brings +0.18 ± 0.03 at weak tables and +0.63 ± 0.18 among B; re-raises of 1.25 pots -0.05 ± 0.03 and +0.79 ± 0.17.
+- Holes in B's file aren't the reason: its own rule there does 0.75 ± 0.04 better than our file.
+- **Not shown:** what an attacker who opens large wins from a tree that doesn't know such opens, and what a bigger tree loses by thinner training.
 
 ## Research notes (paraphrased, with sources)
 

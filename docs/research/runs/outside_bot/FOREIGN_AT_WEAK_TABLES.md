@@ -1,5 +1,58 @@
 # Foreign sizes at weak tables: why does B, who knows more sizes, win less from weak players? ($0)
 
+## The answer (25 December 2026, 15:45 UTC)
+
+**In one sentence:** yes, misreading pays against weak players, but only the misreading of **large first raises** before the flop; a next tree that learns the open to 2 big blinds and the re-raise of 1.25 pots gives nothing away.
+
+**For a five-year-old:** weak players shout when they have nothing. Our robot is a bit deaf, so it isn't scared and wins.
+
+What it brings B to know a kind of raise by others before the flop, instead of hearing it as our tree does. Everything else is the same file. bb/100, ± one error:
+
+| B knows | Among five of B | At the exam's three weak kinds | formula | amateur | learned | The folk |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Small opens** (to 2 big blinds) | **+0.63 ± 0.18** | **+0.18 ± 0.03** | +0.35 | +0.04 | +0.15 | -0.37 ± 0.35 |
+| **Large opens** (to 3.5 and 6) | +0.09 ± 0.03 | **-1.38 ± 0.09** | -2.41 | -0.68 | -1.04 | -1.60 ± 0.54 |
+| **Re-raises** (1.25 pots) | **+0.79 ± 0.17** | -0.05 ± 0.03 | 0 | 0 | -0.16 | +0.51 ± 0.24 |
+| All of them, three times on fresh cards (the third without re-raises) | +1.55, +1.67, +0.72 | **-1.24, -1.36, -1.20** (each ± 0.10) | | | | +0.54, -0.03, -1.97 (each ± 0.7) |
+
+**The three reasons of the plan:**
+
+1. **Holes in B's file: no.** Where B has nothing stored, its own simple rule does better than our file: letting ours answer there costs 0.75 ± 0.04 at weak tables.
+2. **Sizes that B doesn't know either: no clear part.** The loss is shared by sizes B has (-0.14 ± 0.09) and sizes it hasn't (-0.18 ± 0.13).
+3. **Misreading pays: yes.** It explains about 1.2 of the 2.64 that B is behind `big-tree` at weak tables. That difference is between two readings of B's own file, so it doesn't depend on our file. The rest is B being the poorer file there.
+
+**By street and size** (`foreign` minus the lab file, at the weak kinds):
+
+| First foreign raise | Smaller than our smallest | Between two of ours | Larger than our largest | Together |
+| --- | --- | --- | --- | --- |
+| Before the flop | **+0.51 ± 0.06** | none | **-0.99 ± 0.12** | -0.48 ± 0.14 |
+| On the flop | +0.07 ± 0.03 | +0.09 ± 0.04 | -0.15 ± 0.05 | +0.01 ± 0.07 |
+| Later | +0.20 ± 0.03 | -0.06 ± 0.03 | 0.00 ± 0.02 | +0.15 ± 0.05 |
+
+**What happens there.** Facing a large raise before the flop, our file folds 73 to 79% and calls 15 to 20%. B folds 81 to 86% and calls 8 to 12%. Both raise equally often. Folding more is right against somebody who raises large with good hands only. Weak players raise large with too many hands, so calling wins.
+
+**What it means for the next tree:**
+
+| Size to know | Say of this measurement |
+| --- | --- |
+| Re-raise to 1.25 pots | **Take it.** It pays among strong files and costs nothing we can see at weak tables |
+| Open to 2 big blinds | **Take it.** It pays at both |
+| Opens to 3.5 or 6 | **Not for free.** Knowing them costs about 1.4 at weak tables |
+| More sizes on the flop | Not shown to cost: 0.01 ± 0.07 there in all |
+
+**Limits:**
+
+- **The +0.09 for large opens isn't the price of leaving them out.** B hardly ever opens large, so five of B can't show it. An attacker who opens large can: an old tree with opens to 2 and 5 lost 69.3 ± 6.8 less to one (`WHERE.md`). So leaving them out is a choice, not a free gain. The other way is a file that knows them and a council that calls more against weak players.
+- **"Costs nothing" for re-raises is partly "hardly ever comes".** Formula and amateur players never make one that the two readings hear differently.
+- **It is B's knowledge, not a tree of ours.** A new tree spreads its training over more places, and that cost isn't in here. Its own bets change too.
+- **The folk** agree on large opens in the last run (2.9 errors), but show nothing in the first two. Their errors are large.
+- In the lab `foreign` itself lost only 0.32 ± 0.16 (`big-tree`: 2.14 ± 0.16). So the table by street and size is the lab's. The first table doesn't need our file.
+- The second and third part were added after reading the one before, each written down and pushed before its fresh cards were played. Nothing is adopted.
+
+Readings: `foreign_weak/results/`. Programs: `foreign_weak/`, `engine/crates/folk/examples/borrow_weak.rs`, `Walk::blunt`.
+
+# The plan
+
 Written on 25 December 2026, 14:10 UTC, before anything was built or played. The question is the manager's.
 
 **What needs a reason** (`WHERE.md`; `big-tree`, on the rented machine). Our file plays, and B answers only after somebody bet a size that our menu doesn't have (`foreign`). Among strong files that gains a little. At the exam's three weak kinds it **loses 2.14 ± 0.16**.
