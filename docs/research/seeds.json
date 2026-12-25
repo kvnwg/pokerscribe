@@ -860,6 +860,14 @@
       "use": "How much is left at the exam's weak tables and which step of the council leaves it (docs/research/runs/council/room/PLAN.md, $0). The two lab files' trainings 1,317,721 and 1,317,722; 200 others of a weak kind's maker 1,317,723; trials 1,317,724, never counted; counted cards 1,317,731 (formula), 1,317,732 (amateur), 1,317,733 (learned), 1,317,734 (very loose amateurs), 1,317,735 (the blind kind gut), 1,317,736 to 1,317,738 (the confirming run: formula, amateur, learned); 1,317,739 to 1,317,780 for follow-ups. Weak players from the exam's tuning range: 1,316,605 for tests and trials, 1,316,608 for the three kinds, 1,316,609 for the confirming run, 1,316,654 for the very loose, 1,316,655 for the blind kind. The measuring program refuses every other seed. Registered before any of them is used for a counted hand.",
       "registered_in": "docs/research/runs/council/room/PLAN.md",
       "date": "2026-12-24"
+    },
+    {
+      "name": "council-room-safety",
+      "milestone": "later",
+      "seeds": [1317941, 1317980],
+      "use": "The new council (the plain average of the four kinds) against fakers and among strong strangers, on the bigger tree's lab file (docs/research/runs/council/room_safety/README.md, $0): acting weak 1,317,941; LBR6's deals 1,317,942; live fakers 1,317,943; among strong strangers 1,317,944 to 1,317,946; weak tables for softer versions 1,317,951 to 1,317,954, with the players 1,316,697 (1,316,696 for practice) of the exam's tuning range; practice and speed tests, never counted, 1,317,980; the rest held. The weak tables' number 1,316,627 is given again and is used only by somebody who acts like the amateur kind. Registered before any of them is used for a counted hand.",
+      "registered_in": "docs/research/runs/council/room_safety/README.md",
+      "date": "2026-12-25"
     }
   ]
 }

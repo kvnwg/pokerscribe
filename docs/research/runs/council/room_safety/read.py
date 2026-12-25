@@ -1,0 +1,167 @@
+"""Reads the runs of README.md here. The arithmetic is pays.py's, one folder up.
+
+    python3 read.py choose ODDS N      the first N sessions in which at least three of five councils open, and after how many hands
+    python3 read.py step1 DIR          step 1: what five open councils lose a hand
+    python3 read.py more DIR WHO       the same for one council after its eight more sessions
+    python3 read.py versions DIR       the versions of soft.sh with their prices, by the rule of README.md
+    python3 read.py paper DIR          the best trick of each version, on paper
+    python3 read.py weak DIR           what each version wins at the weak tables
+"""
+import csv, math, sys
+from pathlib import Path
+from statistics import mean
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import pays as P
+
+COUNTS, MOST, PRICE = (5, 10, 20, 40), 3, 0.30
+ATTACKERS = ("fcpa6", "trap6")
+is_open = lambda councils: sum(c[0] for c in councils)
+
+
+def choose(path, n):
+    told, first = P.councils(path), {}
+    for s, h in sorted(told):
+        if h in COUNTS and s not in first and is_open(told[s, h]) >= MOST: first[s] = h
+    for slot, (s, h) in enumerate(list(first.items())[:n]): print(slot, s, h)
+
+
+def plain(folder):
+    """By attacker: its win a hand from five plain files, by deal, and how far it is behind the better attacker there, with the error."""
+    by = {}
+    for a in ATTACKERS:
+        by[a] = {}
+        for path in Path(folder, "strikes").glob(f"plain_{a}_*.csv"): by[a].update(P.deals(path))
+    assert len({frozenset(x) for x in by.values()}) == 1, "the attackers met the same deals"
+    best = max(ATTACKERS, key=lambda a: mean(by[a].values()))
+    behind = {}
+    for a in ATTACKERS:
+        x = [by[a][k] - by[best][k] for k in by[a]]
+        behind[a] = (mean(x), P.error(x)) if a != best else (0.0, 0.0)
+    return by, behind
+
+
+def strikes(folder, who, attacker, told, base):
+    """By slot: what the attacker wins more a hand than from plain files on the same deals, the share of open councils, its error."""
+    out = {}
+    for path in sorted(Path(folder, "strikes").glob(f"{who}_{attacker}_*.csv")):
+        slot, s, h = map(int, path.stem.split("_")[2:])
+        x = [v - base[attacker][k] for k, v in P.deals(path).items()]
+        councils = told[s, h]; assert len(councils) == 5 and is_open(councils) >= MOST, f"{path.name}: struck at shut councils"
+        out[slot] = mean(x), is_open(councils) / 5, P.error(x)
+    return out
+
+
+def loses(folder, who, attacker, told, base, behind):
+    """What five open councils lose a hand to an attacker, more than plain files lose to the better one of the two."""
+    rows = strikes(folder, who, attacker, told, base)
+    g, its = P.gain([rows])
+    return g + behind[attacker][0], math.hypot(its, behind[attacker][1]), rows
+
+
+def step1(folder):
+    told, (base, behind) = P.councils(f"{folder}/odds_small1.txt"), plain(folder)
+    for a in ATTACKERS:
+        x = list(base[a].values()); print(f"{a} wins from five plain files: {mean(x):+.3f} ± {P.error(x):.3f} big blinds a hand, {len(x)} deals; behind the better one {behind[a][0]:+.3f} ± {behind[a][1]:.3f}")
+    worst, seen = [], set()
+    for who in ("today", "average"):
+        for a in ATTACKERS:
+            g, its, rows = loses(folder, who, a, told, base, behind); seen.add(frozenset(rows))
+            print(f"{who:8} {a}: five open councils lose {g:+.3f} ± {its:.3f} a hand, {len(rows)} sessions, " + " ".join(f"{d:+.2f}" for d, _, _ in rows.values()))
+            if who == "average": worst.append((g, its, a))
+    assert len(seen) == 1 and len(next(iter(seen))) in (8, 16), f"sessions {seen}"
+    for a in ATTACKERS:
+        x, y = (strikes(folder, w, a, told, base) for w in ("average", "today"))
+        d, its = P.gain([{k: (x[k][0] - y[k][0], x[k][1], math.hypot(x[k][2], y[k][2])) for k in x}])
+        print(f"the average more than today's, {a}: {d:+.3f} ± {its:.3f}")
+    last = len(next(iter(seen))) == 16
+    if any(g - 2 * e > PRICE for g, e, _ in worst) or last and any(g > PRICE for g, _, _ in worst): say = "STOP: a strike pays for itself"
+    elif all(g + 2 * e < PRICE for g, e, _ in worst) or last: say = "GO ON: a strike doesn't pay for itself"
+    else: say = "NOT CLEAR: eight more sessions"
+    print(f"\nANSWER: {say}. An open hand costs {PRICE:.2f}.")
+
+
+def more(folder, who):
+    told, (base, behind) = P.councils(f"{folder}/odds_small1.txt"), plain(folder)
+    for a in ATTACKERS:
+        g, its, rows = loses(folder, who, a, told, base, behind); assert len(rows) == 16, f"{len(rows)} sessions"
+        new, new_its = P.gain([{k: x for k, x in rows.items() if k >= 8}])
+        print(f"{who} {a}: five open councils lose {g:+.3f} ± {its:.3f} a hand, 16 sessions ({'more' if g > PRICE else 'less'} than {PRICE:.2f}); the last eight alone {new + behind[a][0]:+.3f} ± {math.hypot(new_its, behind[a][1]):.3f}")
+
+
+WORDS = "salt=1&home=seat&pays={}&credit=7.5"
+
+
+SOFTER = {"average": "", "margin": "&margin=2", "nobluff": "&bluffs=off", "nobluffold": "&bluffs=off&folds=off"}
+NAMES = {"average": "the average", "margin": "two errors off", "nobluff": "no extra bluffs", "nobluffold": "no extra bluffs, no extra folds"}
+
+
+def lost(folder):
+    """By council that has its strikes: the larger loss a hand of five open ones, to either attacker, with its error."""
+    told, (base, behind) = P.councils(f"{folder}/odds_small1.txt"), plain(folder); out = {}
+    for who in ("today", *SOFTER):
+        if not list(Path(folder, "strikes").glob(f"{who}_*.csv")): continue
+        both = [loses(folder, who, a, told, base, behind) for a in ATTACKERS]
+        assert all(len(x[2]) in (8, 16) for x in both) and both[0][2].keys() == both[1][2].keys(), f"{who}: strikes are missing"
+        out[who] = max((x[:2] for x in both), key=lambda x: x[0] + 2 * x[1])
+    return out
+
+
+def versions(folder):
+    """By name: its words, its price, and what five open councils of it lose. A safe price is a fifth of (that loss and two errors), rounded up to the next cent."""
+    g = lost(folder); safe = {who: math.ceil((x + 2 * its) / 5 * 100) / 100 for who, (x, its) in g.items()}
+    out = {"today": (WORDS.format("0.06"), 0.06, g["today"]), "today, safe price": (WORDS.format(safe["today"]), safe["today"], g["today"])}
+    if "average" in g:
+        out["the average"] = WORDS.format("0.06") + "&agree=off", 0.06, g["average"]
+        out["the average, credit buys today's"] = WORDS.format(safe["today"]) + f"&agree=off&rich={safe['average']}", None, None
+    return out | {f"{NAMES[who]}, safe price": (WORDS.format(safe[who]) + "&agree=off" + SOFTER[who], safe[who], g[who]) for who in SOFTER if who in g}
+
+
+def paper(folder):
+    """The best trick of each version, by pays.py's arithmetic: acts weak for some hands, strikes while the accounts pay, and again if that pays."""
+    truly = P.gave(f"{folder}/paper/acts_gave.csv")
+    for name, (_, price, loss) in versions(folder).items():
+        if price is None: continue
+        P.PAYS, rows = price, []
+        for who, sessions in truly.items():
+            told = P.councils(f"{folder}/paper/odds_{price}_{who}.txt"); assert len(sessions) == 200
+            for hands in (3, 5, 10, 20):
+                every = [c for (_, h), x in told.items() if h == hands for c in x]; assert len(every) == 300
+                gave = [sum(x[:hands]) for x in sessions]
+                worth, wrong, rounds, first, later = P.over_a_session(*loss, gave, every, hands)
+                rows.append((worth, wrong, f"{who}, {hands} hands: gives {mean(gave):.1f}, strikes {first:.0f} hands, {1 + rounds} rounds"))
+        worth, wrong, how = max(rows); top = max(rows, key=lambda x: x[0] + 1.96 * x[1])
+        print(f"{name:36} price {price:.2f}, loses {loss[0]:+.3f} ± {loss[1]:.3f}: best trick {P.show(worth, wrong)} ({how}); highest upper 95% bound {top[0] + 1.96 * top[1]:+.1f} ({top[2]})")
+
+
+def weak(folder):
+    names = {w: n for n, (w, _, _) in versions(folder).items()}; order, by = list(names.values()), {}
+    for path in sorted(Path(folder, "weak").glob("*-*.csv")):
+        for r in csv.DictReader(open(path, newline="")):
+            assert r["illegal"] == "0", "an illegal move"
+            words = "&".join(x for x in r["arm"].split("&") if not x.startswith("kinds="))
+            if words != "plain": by.setdefault(r["table"], {}).setdefault(names[words], {})[int(r["session"])] = r
+    kinds = ["formula", "amateur", "learned", "gut"]; sessions = {frozenset(x) for t in by.values() for x in t.values()}
+    assert sorted(by) == sorted(kinds) and len(sessions) == 1, "every version met the same tables"
+    n = len(next(iter(sessions))); value = lambda t, a, s, what="priced": float(by[t][a][s][what])
+    def line(pick):
+        cells = [(mean(x), P.error(x)) for x in ([pick(t, s) for s in range(n)] for t in kinds)]
+        cells += [(mean(m for m, _ in part), math.hypot(*(e for _, e in part)) / len(part)) for part in (cells[:4], cells[:3])]
+        return " | ".join(f"{m:+.1f} ± {e:.1f}" for m, e in cells)
+    print(f"{n} sessions a kind, bb/100 more than the plain file, priced | formula | amateur | learned | blind kind | all four | the first three")
+    for a in order: print(f"{a} | {line(lambda t, s: value(t, a, s))}")
+    for a in order[1:]: print(f"{a}, minus today | {line(lambda t, s: value(t, a, s) - value(t, 'today', s))}")
+    for a in order[3:]: print(f"{a}, minus the average | {line(lambda t, s: value(t, a, s) - value(t, 'the average', s))}")
+    for a in order:
+        rows = [r for t in kinds for r in by[t][a].values()]
+        print(f"{a}: {sum(int(r['changed']) for r in rows) / sum(int(r['moves']) for r in rows):.1%} of its moves aren't the file's")
+
+
+if __name__ == "__main__":
+    how = sys.argv[1] if len(sys.argv) > 1 else ""
+    if how == "choose": choose(sys.argv[2], int(sys.argv[3]))
+    elif how == "step1": step1(sys.argv[2])
+    elif how == "more": more(*sys.argv[2:4])
+    elif how == "versions": print("\n".join(f"{n}\t{w}" for n, (w, _, _) in versions(sys.argv[2]).items()))
+    elif how in ("paper", "weak"): {"paper": paper, "weak": weak}[how](sys.argv[2])
+    else: sys.exit(__doc__)
