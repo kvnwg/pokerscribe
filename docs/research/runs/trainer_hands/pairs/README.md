@@ -33,7 +33,7 @@ the last.
 - **These are short trainings with 60 card groups.** fcpa6 wins 42 to 45 bb/100 from both files, so both are far weaker than a full-size one. The step to 200 groups stays open.
 - **It paid with memory, not time:** 8.9 to 9.5 GB against 3.0 to 3.3.
 
-**A and C** are below. Nothing is proposed before both are in.
+**A and C are below, and both hold.** So the paid training was proposed to the owner on 24 December, 22:32 UTC (`../full_size/PLAN.md`).
 
 **The question.** Is `six-mwi` (today's tree, plus limps from every seat and two extra raises) worth a paid full-size training with the new trainer? Its gain has to come from weaker players, without a clear loss
 among strong ones.
@@ -95,6 +95,7 @@ Until then only the steps and the missing files are looked at.
 **Part C, added by the manager at 19:18 UTC, before any figure of the pairs was read.** This tree's gain is all against weaker players, and there the safer council already wins on any file. So the safer council plays on `mwi-2.bps` and
 on `lean-2.bps`, on the same cards, at the exam's three weak kinds, on each machine right after its pair (`council.sh`, written by the session that tested the council on the outside bot's file; about 45 minutes a machine).
 **The rule: the bigger tree has to be ahead by 2 errors there too, or this training isn't proposed as it is.** The other purchase is then today's tree with the same trainer (`../full_size/PLAN.md`).
+**Read once, 22:29 UTC: C holds, +3.03 ± 0.45** (0.89 was needed), ahead in every pair (`COUNCIL.md`). The council takes nothing of the lead away.
 
 **The machines may differ in nothing but their seeds** (and in which tree they train first). The reader checks it from their lines and refuses the whole reading otherwise: the same card tables, each machine's own seeds, the same
 number of sessions and seconds of training, and errors of the cards that fit the same number of deals (the number itself isn't in the lines). How many rounds each made in its time is shown.

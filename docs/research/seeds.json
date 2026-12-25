@@ -632,6 +632,14 @@
       "date": "2026-12-19"
     },
     {
+      "name": "s1b-limp-review-design",
+      "milestone": "later",
+      "seeds": [1316321, 1316360],
+      "use": "S1b limp review, the design lane at $0 (docs/research/runs/s1b/limp_review/design/PREREG.md, section 4): the co-training benchmark's trainings S_b 1,316,321 and L2_b 1,316,322 (six-lean with the small blind's complete only and with limited:co+btn+sb:2, k10, dense, to 16M and from there to about 24M); the dry run 1,316,323 (deleted, never read). 1,316,324 to 1,316,330 reserved for item 7's planned repeat of Mark 3's 2,048M against R+ (table i on 1,316,324 + i; amendment 1; used only if Kevin launches it). 1,316,331 to 1,316,360 held for items 8 and 10, each named in an amendment of that PREREG.md before use. Registered before any use.",
+      "registered_in": "docs/research/runs/s1b/limp_review/design/PREREG.md",
+      "date": "2026-12-19"
+    },
+    {
       "name": "s1b-limp-review-mechanism",
       "milestone": "later",
       "seeds": [1316161, 1316200],
@@ -814,7 +822,7 @@
         1317461,
         1317600
       ],
-      "use": "The bigger tree, six-mwi, with 128 hands a deal against today's tree, both with 60 card groups: six pairs of trainings on six free machines (docs/research/runs/trainer_hands/pairs/README.md, $0). Machine M (1 to 6) has S = 1,317,461 + 20 (M - 1): its stranger's training S, the bigger tree's S+1, today's tree's S+2, matches among strangers S+3, LBR6-fcpa6 S+4, the seven old tuning tables S+5 to S+11, bets off the menu S+12 to S+14; the exam's weak kinds on 1,316,685 + M of its tuning range. The strangers' card tables 1,317,477, the same on every machine. The trial with tiny sizes, never read for strength, 1,317,581 to 1,317,600. Registered before any of them is used.",
+      "use": "The bigger tree, six-mwi, with 128 hands a deal against today's tree, both with 60 card groups: six pairs of trainings on six free machines (docs/research/runs/trainer_hands/pairs/README.md, $0). Machine M (1 to 6) has S = 1,317,461 + 20 (M - 1): its stranger's training S, the bigger tree's S+1, today's tree's S+2, matches among strangers S+3, LBR6-fcpa6 S+4, the seven old tuning tables S+5 to S+11, bets off the menu S+12 to S+14; the exam's weak kinds on 1,316,685 + M of its tuning range. The strangers' card tables 1,317,477, the same on every machine. The trial with tiny sizes, never read for strength, 1,317,581 to 1,317,600. The council on both files of each pair (pairs/COUNCIL.md) plays on the same weak-kind seeds, sessions 0 to 19,999; its check of the gate uses the cards 1,317,199 of the council's range. Registered before any of them is used.",
       "registered_in": "docs/research/runs/trainer_hands/pairs/README.md",
       "date": "2026-12-24"
     },
@@ -827,6 +835,14 @@
       ],
       "use": "Can a training go on from a strategy file alone? Trainings, holds and matches of the pilot 1,317,601 to 1,317,639, of the reading on fresh trainings 1,317,640 to 1,317,700 (docs/research/runs/trainer_hands/train_on/README.md, $0). Weak kinds, if played, on the exam's tuning range. Registered before any of them is used.",
       "registered_in": "docs/research/runs/trainer_hands/train_on/README.md",
+      "date": "2026-12-24"
+    },
+    {
+      "name": "play-table",
+      "milestone": "later",
+      "seeds": [1317701, 1317720],
+      "use": "The table against our bots (docs/PLAY_TABLE.md, $0): the small bot that the owner makes on his own computer (tools/play/make_bot.sh), its card tables 1,317,701 and its training 1,317,702; how strong it is, its matches against a lab file 1,317,703 to 1,317,706, that lab file's training 1,317,707. 1,317,708 to 1,317,720 held. The weak players who sit at the table come from the exam's tuning range, a table drawn anew for every session. The cards a person is dealt come from the computer's own random numbers, not from this registry. Registered before any of them is used.",
+      "registered_in": "docs/PLAY_TABLE.md",
       "date": "2026-12-24"
     }
   ]

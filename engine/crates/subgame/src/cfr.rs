@@ -23,6 +23,7 @@ use std::time::Instant;
 
 use rayon::prelude::*;
 
+use crate::door::{door_share, AtDoor};
 use crate::exploit::{
     exploitability_share, restricted_exploitability_share, strategy_values, Policy, Strategy,
 };
@@ -815,6 +816,8 @@ pub struct Solver<'a, F: Store = f64> {
     /// Hands tied in groups ([`Ties`], [`Solver::set_ties`]); none by default, and with none
     /// the solve is as it always was.
     ties: Option<(Ties, [Vec<Vec<usize>>; 2])>,
+    /// The choice at the game's door ([`Game::door`]); without a door the solve is as it always was.
+    at_door: Option<AtDoor>,
 }
 
 impl<'a> Solver<'a> {
@@ -873,6 +876,7 @@ impl<'a, F: Store> Solver<'a, F> {
             fresh: [false; 2],
             reuse: true,
             ties: None,
+            at_door: game.door.as_ref().map(|d| AtDoor::new(d, &game.weights[d.player])),
         }
     }
 
@@ -953,6 +957,12 @@ impl<'a, F: Store> Solver<'a, F> {
             };
             self.run(&update);
             self.tie(player);
+            if let (Some(door), Some(at)) = (&self.game.door, &mut self.at_door) {
+                if door.player == player {
+                    let (range, values) = (&self.game.weights[player], &self.root_values[player]);
+                    at.update(door, range, values, update.weight, (keep_positive, keep_negative), self.method.floor);
+                }
+            }
         }
     }
 
@@ -971,8 +981,15 @@ impl<'a, F: Store> Solver<'a, F> {
     fn walk_all(&mut self, update: &Update) {
         let game = self.game;
         let player = update.player;
-        let opp_reach = &game.weights[1 - player];
-        let (own_reach, out) = (&self.ones[player], &mut self.root_values[player]);
+        let (mut opp_reach, mut own_reach) = (&game.weights[1 - player], &self.ones[player]);
+        if let (Some(door), Some(at)) = (&game.door, &self.at_door) {
+            // Hands come in through the door in some iterations and not in others, so their own reach starts there.
+            match door.player == player {
+                true => own_reach = &at.reach,
+                false => opp_reach = &at.reach,
+            }
+        }
+        let out = &mut self.root_values[player];
         if self.parallel && !self.dealt.is_empty() {
             let mut note = Rivers::Note(&mut self.dealt);
             update.walk(
@@ -1230,8 +1247,12 @@ impl<'a, F: Store> Solver<'a, F> {
     /// NashConv: `exploit.rs`). In a game with restricted nodes, the restricted measure: how
     /// far the solve is from the restricted game's equilibrium, the player at a restricted
     /// node best-responding only with its free part ([`restricted_exploitability_share`]).
+    /// In a game with a door, how far the solve is from that game's equilibrium ([`door_share`]).
     pub fn exploitability(&self) -> f64 {
-        convergence_share(self.game, self, self.parallel)
+        match &self.at_door {
+            Some(at) => door_share(self.game, self, &at.average(), self.parallel),
+            None => convergence_share(self.game, self, self.parallel),
+        }
     }
 
     /// What (OOP, IP) win, in chips per hand, when both play the average strategy.
@@ -1410,6 +1431,10 @@ pub fn solve_warm(
             || config.max_iterations.is_some()
             || config.time_ms.is_some(),
         "give a target exploitability, max_iterations or a time budget"
+    );
+    assert!(
+        game.door.is_none() || (play == Play::Average && warm.is_none()),
+        "a game with a door is solved from nothing, for the average strategy"
     );
     if config.threads > 1 && game.is_turn() {
         if let Ok(pool) = rayon::ThreadPoolBuilder::new()

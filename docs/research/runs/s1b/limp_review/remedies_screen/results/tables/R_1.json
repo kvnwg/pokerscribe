@@ -1,0 +1,494 @@
+{
+ "args": {
+  "other": "route:/tmp/claude-0/s/417098720909/scratchpad/w/runs/S_1/strategy-64000000.bps?tables=/tmp/claude-0/s/417098720909/scratchpad/w/K10&read=never-all-in+near-all-in;/tmp/claude-0/s/417098720909/scratchpad/w/runs/M_1/strategy-64000000.bps?tables=/tmp/claude-0/s/417098720909/scratchpad/w/K10&read=never-all-in+near-all-in;all",
+  "base": "blueprint:/tmp/claude-0/s/417098720909/scratchpad/w/runs/S_1/strategy-64000000.bps?tables=/tmp/claude-0/s/417098720909/scratchpad/w/K10&read=never-all-in+near-all-in",
+  "tables": "mixed,stations,nits,tags,lags,maniacs,fish247",
+  "hands": 12006,
+  "seed": 1316261,
+  "twin": "none",
+  "force": null,
+  "audit": false,
+  "jobs": 4,
+  "out": "/tmp/claude-0/s/417098720909/scratchpad/w/raw/tables/R_1.json.part"
+ },
+ "tables": {
+  "mixed": {
+   "seed": 1316261,
+   "hands": 12006,
+   "replayed": 547,
+   "seconds": 61.64963150024414,
+   "replayed6": [
+    -4.336051525300812,
+    2.3699587130430717
+   ],
+   "raw": [
+    -8.825882664079097,
+    5.759607501344743
+   ],
+   "classes": {
+    "A": {
+     "hands": 2771,
+     "share": 0.23080126603364984,
+     "contribution": -4.336051525300812,
+     "se": 2.3699587130430717,
+     "per_class_hand": -18.786948615215284
+    },
+    "B": {
+     "hands": 9235,
+     "share": 0.7691987339663502,
+     "contribution": 0.0,
+     "se": 0.0,
+     "per_class_hand": 0.0
+    },
+    "A1": {
+     "hands": 2425,
+     "share": 0.20198234216225222,
+     "contribution": -3.7533569312096655,
+     "se": 2.0628242025224113,
+     "per_class_hand": -18.582599305609588
+    },
+    "A2": {
+     "hands": 333,
+     "share": 0.027736131934032984,
+     "contribution": -0.37385069754118105,
+     "se": 1.084487069363423,
+     "per_class_hand": -13.478833257295554
+    },
+    "A3+": {
+     "hands": 13,
+     "share": 0.001082791937364651,
+     "contribution": -0.2088438965499655,
+     "se": 0.24769886709123662,
+     "per_class_hand": -192.87537092145274
+    }
+   },
+   "own_limps": {
+    "base": 77,
+    "other": 60
+   },
+   "hand_over": 0,
+   "agent": {
+    "base": {
+     "decisions": 32340
+    },
+    "other": {
+     "decisions": 1608
+    }
+   }
+  },
+  "stations": {
+   "seed": 1316262,
+   "hands": 12006,
+   "replayed": 1577,
+   "seconds": 196.18306684494019,
+   "replayed6": [
+    -5.492908145686645,
+    6.708175214145255
+   ],
+   "raw": [
+    -8.399141850000202,
+    17.176105076852572
+   ],
+   "classes": {
+    "A": {
+     "hands": 6743,
+     "share": 0.5616358487422956,
+     "contribution": -5.492908145686645,
+     "se": 6.708175214145255,
+     "per_class_hand": -9.78019504628709
+    },
+    "B": {
+     "hands": 5263,
+     "share": 0.4383641512577045,
+     "contribution": 0.0,
+     "se": 0.0,
+     "per_class_hand": 0.0
+    },
+    "A1": {
+     "hands": 3744,
+     "share": 0.3118440779610195,
+     "contribution": -1.0059296842474177,
+     "se": 4.074888999363756,
+     "per_class_hand": -3.225745670158787
+    },
+    "A2": {
+     "hands": 2128,
+     "share": 0.17724471097784442,
+     "contribution": -1.5931212190480932,
+     "se": 3.0441180853464798,
+     "per_class_hand": -8.988258155964006
+    },
+    "A3+": {
+     "hands": 871,
+     "share": 0.07254705980343162,
+     "contribution": -2.893857242391134,
+     "se": 4.439381657445225,
+     "per_class_hand": -39.88938008283347
+    }
+   },
+   "own_limps": {
+    "base": 208,
+    "other": 188
+   },
+   "hand_over": 0,
+   "agent": {
+    "base": {
+     "decisions": 36880
+    },
+    "other": {
+     "decisions": 4878
+    }
+   }
+  },
+  "nits": {
+   "seed": 1316263,
+   "hands": 12006,
+   "replayed": 160,
+   "seconds": 11.73721170425415,
+   "replayed6": [
+    0.5391620687408705,
+    0.30726941269471353
+   ],
+   "raw": [
+    0.5083225193826942,
+    0.2734039145444722
+   ],
+   "classes": {
+    "A": {
+     "hands": 677,
+     "share": 0.05638847243045144,
+     "contribution": 0.5391620687408705,
+     "se": 0.30726941269471353,
+     "per_class_hand": 9.561565431762025
+    },
+    "B": {
+     "hands": 11329,
+     "share": 0.9436115275695486,
+     "contribution": 0.0,
+     "se": 0.0,
+     "per_class_hand": 0.0
+    },
+    "A1": {
+     "hands": 652,
+     "share": 0.054306180243211724,
+     "contribution": 0.5238919260344459,
+     "se": 0.3042970088391372,
+     "per_class_hand": 9.647003779094414
+    },
+    "A2": {
+     "hands": 23,
+     "share": 0.0019157088122605363,
+     "contribution": -0.02221111666389028,
+     "se": 0.02997038289671618,
+     "per_class_hand": -11.594202898550725
+    },
+    "A3+": {
+     "hands": 2,
+     "share": 0.0001665833749791771,
+     "contribution": 0.037481259370314844,
+     "se": 0.037481259370314844,
+     "per_class_hand": 225.0
+    }
+   },
+   "own_limps": {
+    "base": 17,
+    "other": 7
+   },
+   "hand_over": 0,
+   "agent": {
+    "base": {
+     "decisions": 28425
+    },
+    "other": {
+     "decisions": 425
+    }
+   }
+  },
+  "tags": {
+   "seed": 1316264,
+   "hands": 12006,
+   "replayed": 146,
+   "seconds": 12.78498125076294,
+   "replayed6": [
+    -0.031141228998983417,
+    0.4524575944836735
+   ],
+   "raw": [
+    0.3578974438016662,
+    0.9878717708949462
+   ],
+   "classes": {
+    "A": {
+     "hands": 732,
+     "share": 0.06096951524237881,
+     "contribution": -0.031141228998983417,
+     "se": 0.4524575944836735,
+     "per_class_hand": -0.5107672067784084
+    },
+    "B": {
+     "hands": 11274,
+     "share": 0.9390304847576212,
+     "contribution": 0.0,
+     "se": 0.0,
+     "per_class_hand": 0.0
+    },
+    "A1": {
+     "hands": 686,
+     "share": 0.057138097617857736,
+     "contribution": 0.3114008762417665,
+     "se": 0.35507384588641155,
+     "per_class_hand": 5.449969271368292
+    },
+    "A2": {
+     "hands": 46,
+     "share": 0.0038314176245210726,
+     "contribution": -0.3425421052407499,
+     "se": 0.28023877472909314,
+     "per_class_hand": -89.40348946783571
+    },
+    "A3+": {
+     "hands": 0,
+     "share": 0.0,
+     "contribution": 0.0,
+     "se": 0.0,
+     "per_class_hand": NaN
+    }
+   },
+   "own_limps": {
+    "base": 21,
+    "other": 14
+   },
+   "hand_over": 0,
+   "agent": {
+    "base": {
+     "decisions": 30407
+    },
+    "other": {
+     "decisions": 405
+    }
+   }
+  },
+  "lags": {
+   "seed": 1316265,
+   "hands": 12006,
+   "replayed": 238,
+   "seconds": 23.77173614501953,
+   "replayed6": [
+    0.1905016302348639,
+    1.1930424505412953
+   ],
+   "raw": [
+    1.1213323324587177,
+    4.519242218736348
+   ],
+   "classes": {
+    "A": {
+     "hands": 1346,
+     "share": 0.11211061136098617,
+     "contribution": 0.1905016302348639,
+     "se": 1.1930424505412953,
+     "per_class_hand": 1.6992292515600118
+    },
+    "B": {
+     "hands": 10660,
+     "share": 0.8878893886390138,
+     "contribution": 0.0,
+     "se": 0.0,
+     "per_class_hand": 0.0
+    },
+    "A1": {
+     "hands": 1235,
+     "share": 0.10286523404964185,
+     "contribution": 0.19168671059401451,
+     "se": 1.124373171042691,
+     "per_class_hand": 1.863474208414363
+    },
+    "A2": {
+     "hands": 108,
+     "share": 0.008995502248875561,
+     "contribution": -0.0011850803591506288,
+     "se": 0.3987779930014806,
+     "per_class_hand": -0.13174143325891155
+    },
+    "A3+": {
+     "hands": 3,
+     "share": 0.0002498750624687656,
+     "contribution": 0.0,
+     "se": 0.0,
+     "per_class_hand": 0.0
+    }
+   },
+   "own_limps": {
+    "base": 38,
+    "other": 23
+   },
+   "hand_over": 0,
+   "agent": {
+    "base": {
+     "decisions": 32008
+    },
+    "other": {
+     "decisions": 646
+    }
+   }
+  },
+  "maniacs": {
+   "seed": 1316266,
+   "hands": 12006,
+   "replayed": 416,
+   "seconds": 68.18300914764404,
+   "replayed6": [
+    -1.0195794833159608,
+    3.147493659988842
+   ],
+   "raw": [
+    3.840238981708472,
+    9.482320275763813
+   ],
+   "classes": {
+    "A": {
+     "hands": 2263,
+     "share": 0.18848908878893886,
+     "contribution": -1.0195794833159608,
+     "se": 3.147493659988842,
+     "per_class_hand": -5.409222835480082
+    },
+    "B": {
+     "hands": 9743,
+     "share": 0.8115109112110611,
+     "contribution": 0.0,
+     "se": 0.0,
+     "per_class_hand": 0.0
+    },
+    "A1": {
+     "hands": 1916,
+     "share": 0.15958687323005163,
+     "contribution": 0.49516086747712923,
+     "se": 2.9821318325647006,
+     "per_class_hand": 3.10276689714531
+    },
+    "A2": {
+     "hands": 303,
+     "share": 0.025237381309345327,
+     "contribution": -1.8229274116471037,
+     "se": 0.9591216805904518,
+     "per_class_hand": -72.23124258823475
+    },
+    "A3+": {
+     "hands": 44,
+     "share": 0.003664834249541896,
+     "contribution": 0.30818706085401365,
+     "se": 0.47544317023294963,
+     "per_class_hand": 84.09304210484744
+    }
+   },
+   "own_limps": {
+    "base": 56,
+    "other": 36
+   },
+   "hand_over": 0,
+   "agent": {
+    "base": {
+     "decisions": 29642
+    },
+    "other": {
+     "decisions": 932
+    }
+   }
+  },
+  "fish247": {
+   "seed": 1316267,
+   "hands": 12006,
+   "replayed": 1358,
+   "seconds": 126.27100133895874,
+   "replayed6": [
+    2.8580500387563905,
+    3.6583114999805404
+   ],
+   "raw": [
+    18.80602279827159,
+    8.227804339979999
+   ],
+   "classes": {
+    "A": {
+     "hands": 5992,
+     "share": 0.4990837914376145,
+     "contribution": 2.8580500387563905,
+     "se": 3.6583114999805404,
+     "per_class_hand": 5.726593585665759
+    },
+    "B": {
+     "hands": 6014,
+     "share": 0.5009162085623855,
+     "contribution": 0.0,
+     "se": 0.0,
+     "per_class_hand": 0.0
+    },
+    "A1": {
+     "hands": 3813,
+     "share": 0.3175912043978011,
+     "contribution": 0.23037419889265454,
+     "se": 1.4662359400746443,
+     "per_class_hand": 0.7253796569381618
+    },
+    "A2": {
+     "hands": 1693,
+     "share": 0.1410128269198734,
+     "contribution": 1.4525581612413518,
+     "se": 2.0910850931356815,
+     "per_class_hand": 10.30089384752727
+    },
+    "A3+": {
+     "hands": 486,
+     "share": 0.04047976011994003,
+     "contribution": 1.175117678622384,
+     "se": 2.511996096097478,
+     "per_class_hand": 29.029758949671486
+    }
+   },
+   "own_limps": {
+    "base": 188,
+    "other": 144
+   },
+   "hand_over": 0,
+   "agent": {
+    "base": {
+     "decisions": 36329
+    },
+    "other": {
+     "decisions": 4100
+    }
+   }
+  }
+ },
+ "pooled": {
+  "replayed6": [
+   -1.0417095207957536,
+   1.242354258124622
+  ],
+  "classes": {
+   "A": [
+    -1.0417095207957536,
+    1.242354258124622
+   ],
+   "B": [
+    0.0,
+    0.0
+   ],
+   "A1": [
+    -0.42953886231672467,
+    0.8254350897209852
+   ],
+   "A2": [
+    -0.38618278132268813,
+    0.5709600627313974
+   ],
+   "A3+": [
+    -0.225987877156341,
+    0.7327198377216819
+   ]
+  }
+ },
+ "arm": "R",
+ "seed": 1
+}

@@ -1,7 +1,7 @@
 # One full-size file: the bigger tree, 128 hands a deal (cap $7)
 
-**Not launched. Only worth launching if three free tests pass**, all on 24 December 2026: **B**, the bigger tree at 60 card groups, six pairs of trainings (`../pairs/README.md`); **A**, the older rules of
-`../../big_tree/PLAN.md` on #302's files; **C**, the bigger tree still ahead at the weak kinds with the safer council on both files (`../pairs/README.md`, part C). **B holds** (read once, 21:42 UTC). **A holds by its rules as written**, with a loss against Route L's tree that a finer test sees. **C is open.** If C fails, the other purchase below is on the table instead. The three-player table is read, and the lead lasts: 128 hands are +3.83 ± 0.05 ahead of today's trainer after 90 minutes, and need more than 4 times
+**All three free tests have passed, so the answer is: train.** The owner said yes on 24 December 2026, 23:35 UTC. **The first start stopped itself on 25 December after 12 minutes and $0.84: 37,329 rounds a second instead of 155,000** (`RESULTS.md`). The next start waits for the trainer's repair and a speed test on 64 real cores. The three tests, all of that day: **B**, the bigger tree at 60 card groups, six pairs of trainings (`../pairs/README.md`); **A**, the older rules of
+`../../big_tree/PLAN.md` on #302's files; **C**, the bigger tree still ahead at the weak kinds with the safer council on both files (`../pairs/COUNCIL.md`). **B holds** (read once, 21:42 UTC). **A holds by its rules as written**, with a loss against Route L's tree that a finer test sees. **C holds** (read once, 22:29 UTC): +3.03 ± 0.45 at the three weak kinds with the council on both files, ahead in all six pairs. So the other purchase below isn't needed. The three-player table is read, and the lead lasts: 128 hands are +3.83 ± 0.05 ahead of today's trainer after 90 minutes, and need more than 4 times
 less computing for the same strength (`../RESULTS.md`).
 
 Reviewed by a fresh session (`REVIEW.md`). What came of each finding is at the end.
@@ -55,7 +55,7 @@ nobody has seen yet of 0, 0.3 or 0.5:
 | | The bigger tree | Today's tree |
 | --- | --- | --- |
 | Training, the whole run, price | 120 minutes, 196, **$5.08** (cap $7) | 107 minutes (R4's time with today's trainer), 160, **$4.16** (cap $6) |
-| Gain over R4 | None among strong files. +1.4 to +3.3 at the weak tables, part of which the council may bring anyway (part C) | Among strong files **+0.3 to +0.4** by the range of 2.5 to 4.5. +0.4 to +0.8 if the lab's lead is carried on instead, but endless training is worth only about +0.6 to +1.0 |
+| Gain over R4 | None among strong files. +1.4 to +3.3 at the weak tables, and in the lab the council takes none of it away (part C: +3.03 ± 0.45 with it, +1.81 ± 0.09 without) | Among strong files **+0.3 to +0.4** by the range of 2.5 to 4.5. +0.4 to +0.8 if the lab's lead is carried on instead, but endless training is worth only about +0.6 to +1.0 |
 | Chance that the exam adopts it | 0.63 | **0.1 to 0.3** by the range, 0.7 if the gain is +0.55 (by the strong question alone, its error 0.16 in each of the two tests) |
 
 All estimated (`length.py`, last lines). **So today's tree is a smaller and less certain gain than "about +0.5" sounds:** the review's range for the trainer lowers it. The kit would differ in one word, `TREE = "today"` in `prepare.py` (lengths, stops and seeds 1,317,441 to 1,317,449 are
@@ -79,7 +79,7 @@ is a normal end: the machine deletes itself and nothing starts again. R4 sorts c
 
 | | |
 | --- | --- |
-| Machine | c4a-highcpu-64, Spot, 520 GB of disk, $1.56 an hour. 64 of the project's 72 cores |
+| Machine | c4a-highcpu-64, Spot, 500 GB of disk, $1.56 an hour. 64 of the project's 72 cores |
 | Training | From nothing, one seed (1,317,451), 64 threads, 128 hands a deal, 200 card groups. Discounts in 40 steps over the first 27% of the rounds expected |
 | Speed | 155,000 rounds a second expected (estimated: this trainer's speed on 4 threads against today's, and the bigger tree's 0.71) |
 | Memory | 99 GB reserved for the numbers, as with today's trainer. The machine has 134.8 GB. In use less at first: a 200-group test on a free machine passed 14 GB after 4 minutes (measured) |
