@@ -12289,8 +12289,8 @@ No file and no strength result. `runs/trainer_hands/full_size/RESULTS.md`.
 - **On 4 cores:** waits 0.30 to 0.02 a round, speed 4% lower (9% lower on 2 threads, the same on 1). There is no queue to cure there, so this says nothing about 64.
 - **Next, ready and not launched:** `runs/many_cores/PLAN.md`, one 64-core machine for about 26 minutes, about $0.65, cap $1.50. Its rules are fixed: 150,000 rounds a second or more, and the training goes as planned.
 - **The second start of the training is built too, and waits:** new sharing, one speed stop of 78,000, a name of its own, cap $6.15, dry run passed. The test's threads, rounds between two merges, memory and speed go in with one step, and nothing launches before. If the machine makes only 80,000 to 125,000 rounds a second, the file is worth what 62 to 97 of the 120 planned minutes were (`runs/trainer_hands/full_size/PLAN.md`).
-- **What old numbers cost:** the threads play from copies that lack the others' last rounds. The loss hangs on how many times the busiest rows can change in a run. On a toy game it is about 40 / the changes. In poker, 64 threads that take turns on 4 cores for 5 million rounds lose 1.38 ± 0.23 bb/100 to today's way with 76 changes, 0.63 ± 0.23 with 305 and 0.19 ± 0.23 with 1,221. The full-size run has 272,000: at most about 0.02 (estimated).
-- **On 4 threads with 1,221 changes** the new way is 0.18 ± 0.18 behind today's over a stranger: no loss seen. Still running: the two ways against each other (`runs/many_cores/strength.sh`).
+- **What old numbers cost:** the threads play from copies that lack the others' last rounds. The loss hangs on how many times the busiest rows can change in a run. On a toy game it is about 40 / the changes. In poker, 64 threads that take turns on 4 cores for 5 million rounds lose 1.44 bb/100 to today's way with 76 changes, 0.57 with 305 and 0.18 with 1,221 (each ± 0.17, two trainings a lag, half of them by the manager on another machine). The full-size run has 272,000: at most about 0.02 (estimated).
+- **On 4 threads with 1,221 changes** the new way is 0.19 ± 0.06 behind today's in four matches of the two against each other, so by the rule written before the runs it costs strength in a run that short (0.18 ± 0.18 over a stranger). With 19,531 changes 0.10 ± 0.06 is left: by the rule fixed beforehand (0.12) the loss fades, but narrowly, and it could still be a loss of about 0.1 that stays (`runs/many_cores/strength.sh`).
 - **How often to merge** (every 64, 16 or 8 rounds) is chosen by the speed test: the fewest rounds within 3% of the best speed. Seeds 1,317,801 to 1,317,840.
 
 ## The trainer on 64 real cores: six times faster than before, and no update missing (25 Dec 2026, two runs, $0.54)
@@ -12312,6 +12312,13 @@ No file and no strength result. `runs/trainer_hands/full_size/RESULTS.md`.
 - **A doubling brings less each time:** +1.01, then +0.70, then +0.44 (errors 0.03 to 0.05).
 - **Not in the error: the luck of a training.** Files of one recipe have differed by 0.3 to 0.5. A second training, still running, measures it here. Not shown: that 200 card groups behave the same.
 - Adopts nothing. `runs/trainer_length/README.md`, seeds 1,316,923 to 1,316,930.
+
+## Today's safer council against single real people: 18.9 more than its file (25 Dec 2026, $0)
+
+**`runs/council/folk/README.md`.** A first look, planned before its first figure, that decides nothing. The tuning people of the folk (below), 1,000 tables of 300 hands, seed 1,317,844, a lab file with all 200 card groups.
+
+- **The safer council wins +18.9 ± 1.2 bb/100 on top of its file** (+30.1 ± 2.2 against +11.2 ± 2.2), from people that neither the council nor its models were made with.
+- **B0 still wins more there: +45.7 ± 2.2.** Real people limp a lot, and this file knows limps from the small blind only. To be played next: files that know limps from every seat.
 
 ## A new kind of weak player, made of single real people: the folk (25 Dec 2026, $0)
 
