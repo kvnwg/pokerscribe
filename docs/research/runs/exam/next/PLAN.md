@@ -144,6 +144,8 @@ seeds 1,316,654 to 1,316,657. **The figures say nothing about any full-size file
 - **With the switch on "no" the plain file's tables are the same to the last digit**: all 36 tables of the file and of `twin`, both tests and both seatings.
 - **The page gives an answer for each version.** Both won clearly at the weak tables (+3.21 ± 0.53 and +18.53 ± 1.91 over the lab's R4), and neither got a verdict: the outside bot's tables have only 60 sessions there,
   too few for the limits among strong files. The page says so, and that nothing more will come.
+- **Today's engine plays the frozen council's very hands** (`same_council.py`). The council was frozen in commit 97198bb2, and the engine has changed since (#380, #382). The build of that day played the run's council tables again: 14 tables, 528 sessions,
+  every seat the same to the last digit, and in 367 of them the council played moves of its own. So the mark of today's code stands in `settings.json`, and step 2 of the launch refuses any other code.
 - **`off6` runs and is read.** It wins 18.69 ± 10.83 more from the bigger tree's file than from the lab's R4. Those are only 1,000 deals, too few to say how much; the exam plays 100,000.
 
 ## Trade-offs

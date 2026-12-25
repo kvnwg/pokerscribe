@@ -12242,7 +12242,7 @@ A kit, no strength result, and nothing launched. `runs/exam/next/PLAN.md` and `L
 - **Time, estimated:** all that decides after about 86 minutes, or 117 at the lab's speed; the whole run about 136 minutes and $3.45. BR6 in the new tree is last and may be cut.
 - **The chances, by the training's own plan** (`chances.py`): the file adopted 0.93, with the council 0.77, if it is 0.2 behind R4 among strong files, +2.4 at the weak tables. At 0.5 behind: 0.31 and 0.11. The loss among strong files decides.
 - **A small whole run** with lab files, 81 minutes on 4 cores, tuning seeds 1,316,654 to 1,316,657: the job works from start to end, all four bad versions refused, `twin` 0, the known reading the same, the plain tables
-  the same to the last digit with the switch on "no".
+  the same to the last digit with the switch on "no". Today's engine plays the frozen council's very hands: 528 sessions at 14 tables, the same as with the build it was frozen in.
 
 ## Research notes (paraphrased, with sources)
 
