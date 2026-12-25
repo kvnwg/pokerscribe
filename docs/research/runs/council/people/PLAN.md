@@ -80,7 +80,9 @@ Arms, all with the usual caution and the account at 0.06: the average without P,
 1. **It helps at the folk** if the average of five (our own people, with caution, price 0.06) wins more than the average of four by 2.5 errors.
 2. **It hurts elsewhere** if the plain average of the four places' differences is below 0 by 2.5 errors, or its plain figure is below -3 bb/100.
 3. **The voice of a half replaces the plain average** only if it wins more by 2.5 errors at the folk (our own people, with caution, price 0.06), and isn't behind it by 2.5 errors elsewhere.
-4. **If it helps and doesn't hurt**, the chosen version plays the 1,000 tables of seed 1,317,844 with `folk play`, beside B0's +45.7. Those tables have been looked at, so nothing is chosen on them.
+4. **If it helps and doesn't hurt**, the chosen version plays the 1,000 tables of seed 1,317,844, beside B0's +45.7. Those tables have been looked at, so nothing is chosen on them. `room` plays them, with the tables and cards of `folk play`, because no agent's name can ask for an average.
+   **The average of four plays them too**, on the same lab file (added at 07:33 UTC, before any counted hand here). The manager's second look (`../folk/README.md`) found it at +52.4 bb/100 in the first 600 tables on another lab file, at a price of 0.06, so that is what five kinds have to beat, and not only B0.
+   The first 600 tables come first, the other 400 if there is time.
 5. A priced figure decides. Played chips stand beside it. The session is the unit of every error. Every figure is read once, at the sizes above.
 6. If the time runs out, whole blocks of 40 sessions are dropped, the last ones first. The clock decides that, never the figures.
 

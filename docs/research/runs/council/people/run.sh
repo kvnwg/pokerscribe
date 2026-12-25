@@ -32,6 +32,8 @@ for step in "$@"; do case $step in
       for a in formula:TDR:1317992 amateur:GTD:1317993 learned:GR:1317994 gut:GTDR:1317995; do IFS=: read -r kind letters cards <<< "$a"
         X="$C&pays=0.06&credit=7.5&agree=off&kinds=$letters"
         room elsewhere $kind 1316659 $cards $first "$X,${X}P,${X}P&voice=0.5,${X}P&net=folk"; done; done ;;
+  tables) X="$C&pays=0.06&credit=7.5" # the tables and cards of `folk play --seed 1317844`; VOICE="&voice=0.5" if that was chosen
+    for ((first = ${FROM:-0}; first < ${TO:-600}; first += 40)); do room tables folk 1317844 1317844 $first "$X&agree=off,$X&agree=off&kinds=GTDRP${VOICE:-}"; done ;;
   bits) bits own folk 1317847 1317988; for m in formula amateur learned; do bits own $m 1316652 1317989; done ;;
   bits400) bits own400 folk 1317847 1317988 --count 400 ;;
   *) echo "no step $step"; exit 1 ;;
