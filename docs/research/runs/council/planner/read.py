@@ -162,7 +162,7 @@ def shapes(folder, strike, error, hands=300):
     print("bb/100 more than from five plain files with the best plan, and in brackets the highest upper 95% bound of any plan, the share of hands open there, and that plan")
     for name, (credit, floor) in SHAPES.items():
         cells, lowest = [], None
-        for cent in range(9, 26):
+        for cent in range(6, 26):
             some = []
             for n, all_ in paths.items():
                 share = mean(opened(x, cent / 20, floor, credit) for x in all_)

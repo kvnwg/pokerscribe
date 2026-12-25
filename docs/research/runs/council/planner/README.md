@@ -1,18 +1,20 @@
 # PLANNER: how much can somebody win who plans a whole session around the council's account? ($0, on the lab file)
 
-**Status, 25 December 2026, 16:16 UTC: the account of the next version is being chosen (`ACCOUNT.md`). Parts 1 and 2 are nearly in, the live sessions wait for that. The plan below was written before any figure.**
+**Status, 25 December 2026, 16:25 UTC: the account of the next version is being chosen (`ACCOUNT.md`). Parts 1 and 2 are nearly in, the live sessions wait for that. The plan below was written before any figure.**
+
+**For the owner, in one sentence:** a player who knew every detail of our bot, and planned a whole session around it, would win about 47 bb/100 from five copies of the bare strategy anyway, and today's council would hand that player about 6 more, 11 at most.
 
 **What stands so far**
 
-1. **No price is broken by a cheap way of paying.** The worst payer I could build, the bookkeeper, is booked 1.3 to 1.5 blinds for each blind it really loses. Everybody who acts weak in a simple way gets 0.1 to 0.45.
-2. **Planning adds nothing. But the bar isn't met anyway, by a little.** The best plan is no plan: play one's best all the time, and strike whenever the account happens to cover a hand. That comes from the credit of 7.5 blinds, and from the luck of what gets booked: the account never goes below 0, so good luck counts and bad luck is forgotten.
+1. **No price is broken by a cheap way of paying,** as far as strikes are worth what we measured. The worst payer I could build, the bookkeeper, is booked 1.3 to 1.5 blinds for each blind it really loses. Everybody who acts weak in a simple way gets 0.1 to 0.45.
+2. **Planning adds nothing.** The best plan is no plan: play one's best all the time, and strike whenever the account happens to cover a hand. That comes from the credit of 7.5 blinds, and from the luck of what gets booked: the account never goes below 0, so good luck counts and bad luck is forgotten.
    The councils are then open in 7% to 8% of the hands.
-3. **V1b at 0.15 costs about +4.7 bb/100 over 300 hands, and the upper 95% bound is +6.4. The bar is +5.** So it isn't shown to hold. 40 live sessions agree, but say little yet: +7.6 ± 4.1.
-4. **It holds at 0.20** (+3.5, upper bound +4.8), **or at 0.15 if the account may go below 0** (+3.6, upper bound +4.9). The second is one line of code and should cost less at weak tables, but it is a new form that nobody has played.
-5. **Today's council at 0.06 is no better:** +5.8 on paper, upper bound +8.3.
-6. **V1b's safe price by the old rule is 0.16, not 0.15.** `trap6` wins +0.577 ± 0.107 blinds an open hand more from five open V1b than from five plain files (V1: +0.502 ± 0.107, on the same eight sessions).
-
-**For the manager:** the fourth exam, if it plays V1b, should know this first. The choice is between 0.15 with this attacker's +4.7 on the page, 0.20, and an account that may go below 0. Most of the width of the bound is the error of the strike; eight more sessions of strikes play now to make it smaller.
+3. **V1b at 0.15 costs +4.9 bb/100 over 300 hands, and the upper 95% bound is +8.5. The bar is +5.** So it isn't shown to hold. 40 live sessions agree, but say little yet: +7.6 ± 4.1.
+   The bound stood at +6.4 here until 16:16 UTC. That was too kind: if strikes are worth two errors more than measured, paying on purpose begins to pay, and the attacker would do it.
+4. **It holds at a higher price, or with a fairer account.** Which of them costs least at weak tables is being played now: `ACCOUNT.md`.
+5. **Today's council at 0.06 is no better:** +5.7 on paper, upper bound +10.9 (it said +8.3 here before; the same correction). It would need a price of 0.12, or 0.09 with a fairer account.
+6. **V1b's safe price by the old rule is 0.16, not 0.15.** `trap6` wins +0.623 ± 0.077 blinds an open hand more from five open V1b than from five plain files, now over 16 sessions (`reading-strikes16.txt`).
+7. **The best strike is `trap6`,** and nothing stronger was found: wide-T, the strongest attacker we have, wins *less* from open councils than from plain files (part 2).
 
 **Who the attacker is.** They know our file, the council's exact play, its numbers and its account. They don't see hidden cards. That is much more than anybody at a real table knows. Such a player already wins about 47 bb/100 from five plain files, without any council (`../room_safety/reading-step1.txt`).
 **So everything here is what the councils cost beyond that:** what the attacker wins from five live councils, minus what the best attacker wins from five plain files on the same cards.
@@ -55,14 +57,7 @@ Each payer sits with five councils that never open (they play the file, and keep
 - An attacker who doesn't know the salt books as much as one who does (practice hands only), so a secret salt wouldn't help.
 - The other payers play now.
 
-**At other prices, on paper** (`trap6` all the time, the gate always open, V1b's strike of +0.577 ± 0.107; bb/100 over 300 hands, the upper 95% bound in brackets; `read.py prices`)
-
-| Price | As it is | The account may go below 0 | Credit of 5 |
-| --- | --- | --- | --- |
-| 0.15 | +4.7 (+6.4) | +3.6 (+4.9) | +4.1 (+5.5) |
-| 0.16 | +4.4 (+6.0) | +3.4 (+4.6) | +3.8 (+5.2) |
-| 0.18 | +3.9 (+5.3) | +3.0 (+4.1) | +3.4 (+4.6) |
-| 0.20 | +3.5 (+4.8) | +2.7 (+3.7) | +3.1 (+4.2) |
+**At other prices, on paper:** `reading-shapes.txt`, for each shape of the account at every cent.
 
 ## Part 2: the best strike
 
@@ -70,6 +65,19 @@ Each payer sits with five councils that never open (they play the file, and keep
 - The win of an open hand by seat, by the attacker's own two cards (tenths of all starting hands), and what the strike itself books.
 - Wide-T beside them: first its time, then a few hundred deals.
 - **Chosen hands:** how often an attacker's notes stand below the gate when a hand starts and above it within the hand.
+
+**The figures** (seed 1,318,563, eight sets of accounts, the same 300 hands of cards for all, `read.py strikes`; big blinds an open hand)
+
+| | Wins from five plain files | More from five open V1b |
+| --- | --- | --- |
+| `trap6` | +0.57 ± 0.21 | **+0.49 ± 0.21** |
+| wide-T | +3.06 ± 0.36 | **-0.68 ± 0.34** |
+
+- **wide-T isn't a danger here.** It lives on huge bets that the plain file answers badly, and it takes the council for the file. So an open council costs it something.
+- **Where `trap6`'s open hand is worth most:** in the big blind (+1.75 ± 0.76) and on the button (+0.78 ± 0.51), next to nothing in the other seats (-0.06 to +0.34, each ± 0.3 to 0.5). By its own cards, best fifth first: +1.04 ± 0.82, +0.36 ± 0.52, +0.61 ± 0.25, +0.32 ± 0.26, +0.14 ± 0.19.
+  So choosing hands helps little: every hand is charged when it starts, whoever plays it.
+- **The strike books nothing by itself:** `trap6` +0.01 ± 0.03 a hand, wide-T -0.17 ± 0.06.
+- **Hands that cost something though every council was shut at the start:** 0.6% live. So the way round the charge is hardly there.
 
 ## Part 3: the plan
 
