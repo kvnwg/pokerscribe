@@ -3,7 +3,7 @@
 //! ```text
 //! room --file 'FILE?tables=DIR&map=1' --arms 'see=truth&hedge=0,salt=1&home=seat&agree=off&margin=0&hedge=0&gate=off'
 //!     --table formula|amateur|learned|loose|gut|folk|G|T|D|R --tables N --seed N [--first K] [--sessions N] [--hands 300]
-//!     [--price 60] [--threads 4] [--out ROWS] [--moves MOVES]
+//!     [--price 60] [--threads 4] [--out ROWS] [--moves MOVES] [--diary DIARY]
 //! ```
 //!
 //! Like `lab.rs`: the same cards and dice for every arm, the plain file always plays too, and every other move than the
@@ -31,7 +31,8 @@
 //! `--table folk --tables 1317844 --seed 1317844` are the very tables and cards of `folk play --seed 1317844`, where B0 and others have played. The same
 //! goes for 1317850.
 //!
-//! `--out` gets a row for each session and arm, `--moves` one for each move that isn't the file's.
+//! `--out` gets a row for each session and arm, `--moves` one for each move that isn't the file's. `--diary` gets the same moves of every arm that has the
+//! word `diary=X`, with what the council believed when it chose, what it says asked anew on X times the deals, and what the price is made of.
 //! `docs/research/runs/council/room/room.py` reads both.
 
 use std::cell::RefCell;
@@ -45,6 +46,7 @@ use arena::{mix, play_sessions, Agent, Player, SessionConfig, SessionSeen, View}
 use blueprint::seat::visible_state;
 use council::agent::{agent, Council, Named, Options, Trial};
 use council::cards::{mask, OnBoard, Starts, HANDS};
+use council::diary;
 use council::dice::Dice;
 use council::fixed::{judge_by, spot, turned, Asked, Candidate, Clock, Followed, Others, Weighing};
 use council::models::{Kind, Model, OpenBook};
@@ -445,10 +447,17 @@ enum Rest<'a> {
     Moody(&'a Moodies),
 }
 
-/// What two moves of ours at `s` differ by, in chips, with everybody's own cards: `lab.rs`'s.
-fn price(s: &State, moves: [Action; 2], seeds: u64, n: u64, file: &Council, others: &mut Rest<'_>, ids: &[u32]) -> f64 {
+/// What two moves of ours at `s` bring with everybody's own cards, all play-outs together: `lab.rs`'s.
+struct Priced {
+    chips: [i64; 2],
+    /// Play-outs in which the pot was ours just as it is.
+    at_once: [u64; 2],
+}
+
+fn price(s: &State, moves: [Action; 2], seeds: u64, n: u64, file: &Council, others: &mut Rest<'_>, ids: &[u32]) -> Priced {
     let us = s.current_player().expect("our turn");
-    let mut sum = 0;
+    let mut all = Priced { chips: [0; 2], at_once: [0; 2] };
+    let pot = diary::at_once(s, us) as i64;
     let mut probs = ActionProbs::new();
     for k in 0..n {
         let seed = mix(seeds, k);
@@ -457,7 +466,7 @@ fn price(s: &State, moves: [Action; 2], seeds: u64, n: u64, file: &Council, othe
         let mut used = deal.hole.iter().fold(mask(s.board()), |m, h| m | mask(h));
         deal.board[s.board().len()..].iter_mut().for_each(|c| *c = dice.card(&mut used));
         let dealt = s.with_deal(deal).expect("different cards");
-        for (action, sign) in moves.into_iter().zip([1, -1]) {
+        for (which, action) in moves.into_iter().enumerate() {
             let mut at = dealt.clone();
             let mut moods = if let Rest::Moody(all) = others { copies(all) } else { vec![] };
             at.apply(action).expect("a legal move");
@@ -470,10 +479,12 @@ fn price(s: &State, moves: [Action; 2], seeds: u64, n: u64, file: &Council, othe
                 };
                 at.apply(action).expect("a legal move");
             }
-            sum += sign * at.payouts(&EvalRanker).expect("the hand is over")[us];
+            let chips = at.payouts(&EvalRanker).expect("the hand is over")[us] as i64;
+            all.chips[which] += chips;
+            all.at_once[which] += (chips == pot) as u64;
         }
     }
-    sum as f64 / n as f64
+    all
 }
 
 #[derive(Clone, Copy, Default)]
@@ -539,6 +550,9 @@ fn main() {
     let pricing = number("price", "60");
     let counts: Mutex<HashMap<(u64, usize), Count>> = Mutex::default();
     let changes: Mutex<Vec<String>> = Mutex::default();
+    let written: Mutex<Vec<String>> = Mutex::default();
+    // By arm. The plain file writes nothing.
+    let diaries: Vec<bool> = std::iter::once(false).chain(names.iter().map(|x| Trial::split(x).is_ok_and(|x| x.0.diary > 0.0))).collect();
     // Moves of the players with moods that their copies repeated, and those they didn't.
     let copied = [AtomicU64::new(0), AtomicU64::new(0)];
     let game = Config::new(&[config.stack; 6], config.small_blind, config.big_blind, 0, 0).expect("a table");
@@ -551,6 +565,8 @@ fn main() {
         let mut others: Vec<Box<dyn Player>> = vec![];
         let mut probs = ActionProbs::new();
         let mut lines = vec![];
+        let mut diary_lines = vec![];
+        let mut told = diary::take().into_iter();
         let mut at = State::new(&game, *x.hand.state.deal()).expect("the same cards");
         let mut moods: Moodies = (0..if moody { 6 } else { 0 }).map(|_| None).collect();
         MOODS.with_borrow_mut(|all| all.drain(..).for_each(|(seat, player)| moods[seat] = Some(player)));
@@ -567,7 +583,8 @@ fn main() {
                         // The same dice for every arm that comes here.
                         let seed = mix(mix(x.seeds[us], 60), k as u64);
                         let mut rest = if moody { Rest::Moody(&moods) } else { Rest::Same(&mut others) };
-                        let chips = price(&at, [m.action, home], seed, pricing, &judge, &mut rest, x.ids);
+                        let priced = price(&at, [m.action, home], seed, pricing, &judge, &mut rest, x.ids);
+                        let chips = (priced.chips[0] - priced.chips[1]) as f64 / pricing as f64;
                         count.priced[part] += chips;
                         let hand = Starts::get().at(at.hole_cards(us));
                         let beats = match at.board() {
@@ -578,11 +595,24 @@ fn main() {
                         let chance = file.iter().filter(|x| x.0 == m.action).map(|x| x.1).sum::<f64>() / file.iter().map(|x| x.1).sum::<f64>();
                         let most = file.iter().filter_map(|x| if let Action::RaiseTo(to) = x.0 { Some(to) } else { None }).max().unwrap_or(0);
                         let live = (0..6).filter(|&p| p != us && !at.is_folded(p)).count();
-                        lines.push(format!(
+                        let line = format!(
                             "{},{},{},{},{live},{},{},{},{},{},{:.3},{:.3},{most},{:.4}",
                             x.arm, x.session, x.number, at.street().index(), at.pot(), at.max_bet(), at.bets()[us], word(home), word(m.action),
                             beats, chance, chips / bb
-                        ));
+                        );
+                        if diaries[x.arm] {
+                            let told = told.next().expect("the council wrote this move down");
+                            assert_eq!(told.moves, [m.action, home], "the diary has another move");
+                            let of = |x: &diary::Reckoned| {
+                                let [a, b] = x.worth.map(|x| x / bb);
+                                format!("{:.4},{:.4},{a:.4},{b:.4},{:.4},{:.4}", x.gain / bb, x.error / bb, x.at_once[0], x.at_once[1])
+                            };
+                            let [a, b] = priced.chips.map(|x| x as f64 / pricing as f64 / bb);
+                            let [once, homes] = priced.at_once.map(|x| x as f64 / pricing as f64);
+                            let pot = diary::at_once(&at, us) as f64 / bb;
+                            diary_lines.push(format!("{line},{pot:.4},{a:.4},{b:.4},{once:.4},{homes:.4},{},{}", of(&told.then), of(&told.anew)));
+                        }
+                        lines.push(line);
                     }
                 }
             }
@@ -592,6 +622,10 @@ fn main() {
                 copied[(did != m.action) as usize].fetch_add(1, Ordering::Relaxed);
             }
             at.apply(m.action).expect("a legal move");
+        }
+        assert!(told.next().is_none(), "the diary has more moves than were made");
+        if !diary_lines.is_empty() {
+            written.lock().expect("no thread has died").append(&mut diary_lines);
         }
         if !lines.is_empty() {
             changes.lock().expect("no thread has died").append(&mut lines);
@@ -627,11 +661,15 @@ fn main() {
         }
         std::fs::write(path, &text).expect("the rows are written");
     }
-    if let Some(path) = args.get("moves") {
+    // The pot that is ours if everybody folds, and after each move our chips and how often that happens: by the price, by the council, and by the council anew.
+    let more = "at_once,won,won_home,fold,fold_home,gain,error,worth,worth_home,told_fold,told_fold_home,\
+                gain_2,error_2,worth_2,worth_home_2,told_fold_2,told_fold_home_2";
+    for (path, lines, more) in [("moves", changes, "".to_string()), ("diary", written, format!(",{more}"))] {
+        let Some(path) = args.get(path) else { continue };
         let mut out = std::io::BufWriter::new(std::fs::File::create(path).expect("the moves are written"));
         all.iter().enumerate().for_each(|(arm, name)| writeln!(out, "# {arm} {name}").expect("written"));
-        writeln!(out, "arm,session,hand,street,live,pot,bet,ours_in,home,move,beats,file_chance,file_most,bb").expect("written");
-        let mut lines = changes.into_inner().expect("no thread has died");
+        writeln!(out, "arm,session,hand,street,live,pot,bet,ours_in,home,move,beats,file_chance,file_most,bb{more}").expect("written");
+        let mut lines = lines.into_inner().expect("no thread has died");
         lines.sort();
         lines.iter().for_each(|x| writeln!(out, "{x}").expect("written"));
     }

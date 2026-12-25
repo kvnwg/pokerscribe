@@ -27,7 +27,7 @@ use crate::reading::{turn, Reading};
 use crate::rule::{choose, HEDGE};
 use crate::shy::{ByKind, Shy};
 use crate::spot::SEATS;
-use crate::{unlike, File};
+use crate::{diary, unlike, File};
 
 /// Its name in `arena/agents.json`.
 pub const PREFIX: &str = "council:";
@@ -138,6 +138,8 @@ pub struct Trial {
     pub allowed: Allowed,
     /// The models fold to big bets more often than they say ([`crate::shy`]).
     pub shy: Option<ByKind>,
+    /// Every move that isn't the file's is written down with what the council believed ([`crate::diary`]), and asked anew with so many times the deals. 0: no.
+    pub diary: f64,
 }
 
 /// The same library, where the models of these kinds fold to big bets more often than they say.
@@ -157,7 +159,7 @@ fn power(p: f64, hands: u32) -> f64 {
 impl Trial {
     /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=X`, `pool=on|off`, `within=X`, `between=X`,
     /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, and `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off`, `weak=X`
-    /// ([`Allowed`]), and `shy=...` ([`ByKind::of_words`]). What is left is for [`Named::parse`].
+    /// ([`Allowed`]), `shy=...` ([`ByKind::of_words`]), and `diary=X`. What is left is for [`Named::parse`].
     pub fn split(words: &str) -> Result<(Trial, String), String> {
         let (mut trial, mut rest) = (Trial::default(), vec![]);
         for word in words.split('&') {
@@ -187,6 +189,7 @@ impl Trial {
                 Some(("fitted", x)) => trial.fitted = x.parse().ok().filter(|n| (1..=1000).contains(n)).ok_or_else(wrong)?,
                 Some(("voice", x)) => trial.voice = Some(x.parse().ok().filter(|m| (0.01..=0.99).contains(m)).ok_or_else(wrong)?),
                 Some(("shy", x)) => trial.shy = Some(ByKind::of_words(x).ok_or_else(wrong)?),
+                Some(("diary", x)) => trial.diary = x.parse().ok().filter(|n| (0.0..=100.0).contains(n)).ok_or_else(wrong)?,
                 Some(("deals", x)) => trial.deals = x.parse().ok().filter(|n| (1.0..=100.0).contains(n)).ok_or_else(wrong)?,
                 _ => rest.push(word),
             }
@@ -199,7 +202,7 @@ impl Default for Trial {
     /// None: as every named council weighs them.
     fn default() -> Trial {
         let Weighing { agree, margin, deals, allowed, .. } = Weighing::usual(0.0);
-        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, shy: None }
+        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, shy: None, diary: 0.0 }
     }
 }
 
@@ -502,6 +505,13 @@ impl Council {
         let mut answers = judge_by(s, others, say, asked, followed, file, &weighing, seed, clock);
         for ((answer, x), _) in answers.iter_mut().zip(asked).zip(unstored).filter(|x| x.1) {
             *answer = x.homes.clone();
+        }
+        if let (true, [x], [answer]) = (self.trial.diary > 0.0, asked, &answers[..]) {
+            for (&home, &answer) in x.homes.iter().zip(answer).filter(|x| x.0 != x.1) {
+                assert!(keep == 0.0 && !pool && between.is_none() && within == 1.0 && pull.is_none() && louder.is_none(), "a diary knows only the plain average");
+                let mut asks = |seed, times| diary::reckon(s, others, say, x.hand, [answer, home], followed, seed, times).unwrap_or_default();
+                diary::write(diary::Entry { moves: [answer, home], then: asks(seed, deals), anew: asks(mix(seed, 0xD1A2), self.trial.diary) });
+            }
         }
         answers
     }

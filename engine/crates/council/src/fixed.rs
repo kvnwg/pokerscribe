@@ -158,8 +158,8 @@ pub(crate) const GROUP: usize = 1000;
 pub type Candidate<'a> = (usize, &'a Model, f64);
 
 /// What one kind of model thinks of everybody still in, by seat of [`Others::live`].
-struct OfKind<'a> {
-    suspects: Vec<Suspects<'a>>,
+pub(crate) struct OfKind<'a> {
+    pub(crate) suspects: Vec<Suspects<'a>>,
     /// How likely those models were to act as the seat did.
     chances: Vec<f64>,
 }
@@ -229,7 +229,7 @@ impl<'a> Others<'a> {
         voice + self.live.iter().zip(&of_kind.chances).map(told).sum::<f64>()
     }
 
-    fn of_kind(&self, kind: usize, followed: &mut Followed) -> &OfKind<'a> {
+    pub(crate) fn of_kind(&self, kind: usize, followed: &mut Followed) -> &OfKind<'a> {
         self.kinds[kind].get_or_init(|| {
             let mut of_kind = OfKind { suspects: vec![], chances: vec![] };
             for &p in &self.live {
@@ -272,6 +272,10 @@ impl<'a> Others<'a> {
             }
             of_kind
         })
+    }
+
+    pub(crate) fn moods(&self) -> [Moods; SEATS] {
+        self.moods
     }
 
     /// The seats still in besides ours.
@@ -317,18 +321,18 @@ impl Clock {
 }
 
 /// The deals of one stream, dealt when they are needed.
-struct Stream<'a, F> {
-    deals: Vec<Dealt<'a>>,
-    seed: u64,
-    deal: F,
-    clock: &'a Clock,
+pub(crate) struct Stream<'a, F> {
+    pub(crate) deals: Vec<Dealt<'a>>,
+    pub(crate) seed: u64,
+    pub(crate) deal: F,
+    pub(crate) clock: &'a Clock,
     /// [`MOST`], times [`Weighing::deals`].
-    most: usize,
+    pub(crate) most: usize,
 }
 
 /// Deals looked through before a hand of ours is given up: it shares cards with nearly every one of
 /// them, and keeps the file's move.
-const MOST: usize = 2000;
+pub(crate) const MOST: usize = 2000;
 
 impl<'a, F: FnMut(u64) -> Dealt<'a>> Stream<'a, F> {
     fn at(&mut self, i: usize) -> Option<&mut Dealt<'a>> {
@@ -346,7 +350,7 @@ impl<'a, F: FnMut(u64) -> Dealt<'a>> Stream<'a, F> {
 /// Goes through a stream from `from[h]` for each hand of ours until each has `count` deals that share
 /// no card with it. `visit(deal, with)` gets a deal and the hands it counts for, each with the
 /// number of deals it had before. Hands that don't get enough are given up.
-fn each<'a, F: FnMut(u64) -> Dealt<'a>>(
+pub(crate) fn each<'a, F: FnMut(u64) -> Dealt<'a>>(
     stream: &mut Stream<'a, F>,
     masks: &[u64],
     open: &mut [bool],
@@ -460,18 +464,18 @@ impl Allowed {
 }
 
 /// Our chips at the end of each deal of one stream, by hand of ours, move and plan.
-struct Results {
+pub(crate) struct Results {
     moves: usize,
     /// Deals in the first look and in the second.
     looks: [usize; 2],
     /// The first look at every move with every plan, then the second looks.
-    chips: Vec<i32>,
+    pub(crate) chips: Vec<i32>,
     /// By [`Results::slot`]: where a move's second look begins, and the plans kept for it.
     second: Vec<Option<(usize, [u8; KEPT])>>,
 }
 
 /// The results of one move with one plan: both looks, the second maybe empty.
-type Line<'a> = [&'a [i32]; 2];
+pub(crate) type Line<'a> = [&'a [i32]; 2];
 
 fn sum(line: Line<'_>) -> i64 {
     line.iter().flat_map(|x| x.iter()).map(|&x| x as i64).sum()
@@ -493,7 +497,7 @@ fn gain(a: Line<'_>, b: Line<'_>) -> (f64, f64) {
 
 impl Results {
     /// Everything is a fold until it is played.
-    fn new(hands: usize, moves: usize, folded: i32, looks: [usize; 2]) -> Results {
+    pub(crate) fn new(hands: usize, moves: usize, folded: i32, looks: [usize; 2]) -> Results {
         let slots = hands * moves;
         Results { moves, looks, chips: vec![folded; slots * PLANS.len() * looks[0]], second: vec![None; slots] }
     }
@@ -503,7 +507,7 @@ impl Results {
     }
 
     /// Where the look at hand begins in `chips`, for each plan that is played out.
-    fn places(&self, slot: usize) -> impl Iterator<Item = (u8, usize)> {
+    pub(crate) fn places(&self, slot: usize) -> impl Iterator<Item = (u8, usize)> {
         let (second, looks) = (self.second[slot], self.looks);
         (0..if second.is_some() { KEPT } else { PLANS.len() }).map(move |k| match second {
             Some((from, plans)) => (plans[k], from + k * looks[1]),
@@ -524,14 +528,14 @@ impl Results {
     }
 
     /// Makes room for a second look at a move.
-    fn look_again(&mut self, slot: usize, folded: i32) {
+    pub(crate) fn look_again(&mut self, slot: usize, folded: i32) {
         let [best, next, ..] = self.order(slot);
         self.second[slot] = Some((self.chips.len(), [best, next]));
         self.chips.resize(self.chips.len() + KEPT * self.looks[1], folded);
     }
 
     /// What a move brought with the plan that did best.
-    fn best(&self, slot: usize) -> Line<'_> {
+    pub(crate) fn best(&self, slot: usize) -> Line<'_> {
         let Some((from, plans)) = self.second[slot] else {
             return [self.first(slot, self.order(slot)[0] as usize), &[]];
         };
@@ -545,7 +549,7 @@ impl Results {
     }
 
     /// What a move gains over another with one hand of ours, and the standard error.
-    fn gain(&self, hand: usize, a: usize, home: usize) -> (f64, f64) {
+    pub(crate) fn gain(&self, hand: usize, a: usize, home: usize) -> (f64, f64) {
         gain(self.best(self.slot(hand, a)), self.best(self.slot(hand, home)))
     }
 }

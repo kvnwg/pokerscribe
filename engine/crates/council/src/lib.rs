@@ -19,6 +19,7 @@ pub mod agent;
 pub mod amateur;
 pub mod cards;
 pub mod deals;
+pub mod diary;
 pub mod dice;
 pub mod doubles;
 pub mod fitted;
