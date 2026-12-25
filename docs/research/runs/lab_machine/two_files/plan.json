@@ -1,0 +1,37 @@
+{
+ "name": "two-files-1",
+ "about": "The council with a second file on the full-size files: the one reading of ../../council/two_files/PLAN.md, by its own script, on one machine",
+ "cap": 3.50, "start": 10, "disk": 100,
+ "script": "docs/research/runs/council/two_files/two_files.sh",
+ "brings": ["docs/research/runs/council/two_files", "docs/research/runs/council/planner/read.py", "docs/research/runs/council/room_safety/read.py", "docs/research/runs/council/pays.py", "docs/research/runs/council/read.py"],
+ "files": ["big-tree-small", "td-full", "second", "stranger", "b"],
+ "its own files": {
+  "td-full": {"run": "second-file-1", "file": "second-file-817750000.bps", "bytes": 16501669795, "sha256": "", "cards": "k200"}
+ },
+ "env": {
+  "ME": "big-machine", "FILES": "td-full",
+  "BASE": "{names}/big-tree-small.bps", "TABLES": "{names}/big-tree-small.cards", "PRACTISED": "{names}/%.bps",
+  "STRANGERS": "{names}/second.bps?tables={names}/second.cards;{names}/stranger.bps?tables={names}/stranger.cards",
+  "BOOKS": "64000", "PAYERS": "192", "WARM": "64", "SLOTS": "8", "DEALS": "2048", "LONE": "48000"
+ },
+ "keep": ["rows/*", "steps.txt", "reading.txt", "!*.log"],
+ "page": ["steps.txt", "rows/prices.txt", "reading.txt"],
+ "steps": [
+  {"name": "build", "about": "The council's programs", "run": "build", "files": [], "expects": 3, "limit": 10, "each machine": true, "if it fails": "stops the job"},
+  {"name": "books", "about": "What three attackers win from five of each plain file, and what they are booked for it", "run": "books", "files": ["big-tree-small", "td-full"], "expects": 6, "limit": 15, "if it fails": "stops the job"},
+  {"name": "strikes", "about": "What an open hand wins them today, and what paying on purpose costs", "run": "payers notes strikes", "files": ["big-tree-small", "td-full"], "expects": 11, "limit": 25, "if it fails": "stops the job"},
+  {"name": "prices", "about": "The prices that follow", "run": "prices", "files": ["big-tree-small", "td-full"], "expects": 2, "limit": 6, "if it fails": "stops the job"},
+  {"name": "honest", "about": "Today's bot, the next council and both forms at the three kinds of table whose makers the file never met", "run": "early main", "files": ["big-tree-small", "td-full"], "env": {"TABLE": "192", "HONEST": "0"}, "expects": 10, "limit": 22, "if it fails": "goes on"},
+  {"name": "strangers", "about": "The same among strong strangers: two blocks of three against the outside bot", "run": "early main", "env": {"TABLE": "64", "STRONG": "0 1 4", "BOT": "{agent:b}"}, "expects": 6, "limit": 15, "if it fails": "goes on"},
+  {"name": "exam", "about": "The exam's own seating, where every kind of model sits", "run": "early main", "files": ["big-tree-small", "td-full"], "env": {"TABLE": "96", "EXAM": "0"}, "expects": 4, "limit": 12, "if it fails": "goes on"},
+  {"name": "related", "about": "The two kinds of table whose makers it met in practice", "run": "early main", "files": ["big-tree-small", "td-full"], "env": {"TABLE": "64", "RELATED": "0"}, "expects": 3, "limit": 8, "if it fails": "goes on"},
+  {"name": "lone", "about": "One plain second file alone with weak players and an attacker, and whether our own copies stay friends", "run": "lone own", "files": ["big-tree-small", "td-full"], "expects": 3, "limit": 10, "if it fails": "goes on"},
+  {"name": "struck", "about": "Five open councils of both forms, attacked: line c", "run": "struck", "files": ["big-tree-small", "td-full"], "expects": 14, "limit": 30, "if it fails": "goes on"},
+  {"name": "read", "about": "The reading, by the rules of that page", "run": "read", "files": [], "expects": 1, "limit": 5, "if it fails": "goes on"}
+ ],
+ "here": {
+  "files": {"big-tree-small": ["~/lab/e0.bps", "~/lab/k20"], "td-full": ["~/lab/td.bps", "~/lab/k20"], "second": ["~/lab/S.bps", "~/lab/k20s"], "stranger": ["~/lab/S.bps", "~/lab/k20s"]},
+  "env": {"PRACTICE": "1", "TABLE": "4", "BOOKS": "400", "PAYERS": "8", "WARM": "8", "SLOTS": "4", "DEALS": "32", "LONE": "160", "BOT": ""},
+  "slower": 20
+ }
+}

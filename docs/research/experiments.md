@@ -12706,6 +12706,15 @@ The rule was written before any figure and read once (`runs/next_tree/README.md`
 - Open: `wide` is still catching up (0.83 ± 0.21 behind after 20 minutes, 0.40 ± 0.15 after 40), and it had 42 card groups against 60. Two points can't say whether it would be ahead at full size.
 - Another reading of foreign sizes (`+nearest`) is worth 0.07 ± 0.10: nothing.
 
+## A lab on the big machine: one job for every test that has a script (25 Dec 2026, $0)
+
+Until now every test on the rented 64-core machine needed a program of its own. Now a test needs its own shell script and a page of steps with minutes, a limit and what happens if one fails (`runs/lab_machine/README.md`). Nothing was launched.
+
+- **One hour costs $1.51 with everything.** Each plan has its own cap, checked at launch: never above $5.00 and never more than three hours.
+- **The dry run passed in all four cases,** with the real supervisor and the real bundle: a Spot stop with an empty and with a kept disk (13 and 7 of 20 rows, none played twice), the cut at the cap, and a first step that breaks. In the Spot cases one step failed and one ran too long, and the job went on.
+- It found two faults on the way: after a Spot stop the programs weren't built again, and the page didn't say that it was the cap that had ended a step.
+- **First example, not launched:** the council with a second file on the full-size files, about 76 minutes and $1.92 by the core seconds of a small run here. It waits for that file, which isn't trained.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
