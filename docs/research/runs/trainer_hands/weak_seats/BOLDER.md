@@ -1,6 +1,6 @@
 # Bolder files: practised with more weak players, for a hand here and there ($0)
 
-Written on 25 December 2026, 18:10 UTC, on the manager's word, **before any of these files is trained.** **BOLDER FILES (19:03 UTC): gr20 wins 27 to 33 at tables whose makers it never met, td20 about 11, both nearly twice what the files at p = 0.1 win there. Their attackers are playing now.** Nothing is launched and nothing is adopted by this.
+Written on 25 December 2026, 18:10 UTC, on the manager's word, **before any of these files is trained.** **BOLDER FILES (19:03 UTC): gr20 wins 27 to 33 at tables whose makers it never met, td20 about 11, 1.4 to 2.1 times what the files at p = 0.1 win there. Their attackers are playing now.** Nothing is launched and nothing is adopted by this.
 
 **Like you're five.** Our bot that practised with bad players is too greedy to play always: clever players take money from it. But maybe we only let it out to play when everybody at the table is surely a bad player. Then it may be even greedier. Here we make greedier ones and measure two things: how much more they take from bad players, and how much a clever player takes from them.
 
