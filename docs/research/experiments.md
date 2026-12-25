@@ -12405,7 +12405,7 @@ A lab test in the bigger tree with 20 card groups, nothing adopted. `runs/traine
 - **With the council on both files** the gain stays: +2.9 ± 0.6 (four pairs).
 - **A trap in the measuring:** half of (a file alone among five strangers, minus a stranger alone among five of it) said +46 for a file that loses 19 alone. Five copies of a file from another game pull the stranger into pots it doesn't know. Read both seatings, each on its own.
 
-### A review of the weak seats, 25 December 2026 ($0)
+## A review of the weak seats: the code holds, but it isn't the restricted Nash response (25 Dec 2026, $0)
 
 `docs/research/runs/trainer_hands/weak_seats/REVIEW.md`, of `claude/weak-seats-1` at `52b4da36`, before any money. In Leduc, where the best answer can be computed.
 
