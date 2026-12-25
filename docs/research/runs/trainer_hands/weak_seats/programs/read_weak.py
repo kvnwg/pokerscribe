@@ -5,7 +5,7 @@ import array, csv, glob, json, math, os, sys
 
 KINDS = ("formula", "amateur", "learned", "folk")
 UNRELATED = {"learned": "gr10", "folk": "gr10", "formula": "td10", "amateur": "td10"}   # who never practised with that table's maker
-TREMBLE = [(0.0, 0.0), (0.10, 0.99), (1.34, 9.95)]   # its best points: loses alone among strangers, gains at the exam's three kinds (../../tremble/README.md, 10:13 UTC)
+TREMBLE = [(-0.38, 2.93), (-0.10, 5.19), (1.34, 9.95)]   # its best points, plain e = 0.005, 0.01, 0.02: loses alone among strangers, gains at the exam's three kinds (../../tremble/README.md, 10:58 UTC)
 
 def mean(v): m = math.fsum(v) / len(v); return m, math.sqrt(math.fsum((x - m) ** 2 for x in v) / (len(v) - 1) / len(v))
 def show(x): return f"{x[0]:+.2f} ± {x[1]:.2f}" if x else "not read"
@@ -70,7 +70,7 @@ def main():
     print(f"\nUnrelated gain at p = 0.1: {show(U)} (the exam's three kinds {show(U3)}). a10's own gain at the same tables {show(A)} ({show(A3)}). Honest share {share:.2f} ({share3:.2f})")
     def curve(loss):
         for (a, b), (c, d) in zip(TREMBLE, TREMBLE[1:]):
-            if loss <= c: return b + (d - b) * (max(loss, 0) - a) / (c - a)
+            if loss <= c: return b + (d - b) * (max(loss, a) - a) / (c - a)
         return TREMBLE[-1][1]
     left = []
     for x in [x for x in ("a05", "a10", "a20") if x in F]:

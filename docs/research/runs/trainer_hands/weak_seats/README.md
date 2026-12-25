@@ -104,7 +104,11 @@ I call it the unrelated gain. **The honest share** is that gain divided by a10's
 
 If none is left, the answer for these forms is no. One smaller p may then be tried (0.02), decided by these same figures. If that fails too, there is no reading.
 
-**2. Is it above the trembling hand's curve?** The curve joins 0 and the trembling hand's best points by straight lines (what it loses alone among strangers, what it gains at the three weak kinds): 0.10 and 0.99, then 1.34 and 9.95. Its two smaller trembles aren't read yet. They join the curve if they lie above it. (Written again at 10:53 UTC, before any figure: the curve first also went through 0.90 and 1.60, a point far below the line, which made it easier to beat.) For the same loss, the unrelated gain must be at least 1.5 times the curve's and at least 1 bb/100 more. One training's luck is about 0.05 among strangers, 0.3 at the weak kinds and 1.3 for fcpa6.
+**2. Is it above the trembling hand's curve?** The curve joins 0 and the trembling hand's best points by straight lines (what it loses alone among strangers, what it gains at the three weak kinds): 0.10 and 0.99, then 1.34 and 9.95. Its two smaller trembles aren't read yet. They join the curve if they lie above it. (Written again at 10:53 UTC, before any figure: the curve first also went through 0.90 and 1.60, a point far below the line, which made it easier to beat.)
+
+> **The smaller trembles are read now (11:58 UTC, before any unrelated figure here):** 0.005 gains 2.93 and 0.01 gains 5.19, and neither loses anything among strangers (0.38 and 0.10 better, in part because the file they are compared with had a slower machine). Both lie far above the old line, so the curve now goes through -0.38 and 2.93, -0.10 and 5.19, 1.34 and 9.95. That is a much harder curve: 5.5 for no loss at all, 6.8 for a loss of 0.4.
+
+The rule itself stays: for the same loss, the unrelated gain must be at least 1.5 times the curve's and at least 1 bb/100 more. One training's luck is about 0.05 among strangers, 0.3 at the weak kinds and 1.3 for fcpa6.
 The trembling hand never read the folk, so for this comparison the unrelated gain at the exam's three kinds is used.
 
 **3. With the council on top.** Both files get the same council, the one our best bot plays with (`docs/research/runs/exam/outside/council-pays-first.json`), on the same players and cards. The idea is dead for our best bot if the unrelated gain is then under 1 bb/100, or under 2 of its own errors when that error is 1 or less. If the error is larger than 1 the answer is "not known yet", and I say how many sessions would settle it.
@@ -123,7 +127,8 @@ a10 (all four kinds, p = 0.1) minus e0, bb/100, 24,000 sessions a table, ± the 
 | folk | +10.0 | +15.6 ± 0.5 | Related ones (T and D) |
 
 - **This lab matches the trembling hand's:** its file without trembling had +27.4, +9.5 and +32.3 at the three kinds.
-- **These aren't the figures that count.** Those come from gr10 and td10. What it costs among strong players isn't read yet.
+- **These aren't the figures that count.** Those come from gr10 and td10.
+- **Among strong strangers it costs little (11:55 UTC, 400,000 deals, exact):** alone among five of them a10 is 0.26 ± 0.04 behind e0 (e0 itself +2.20). A stranger among five of a10 gets 2.98 ± 0.08 less than among five of e0. fcpa6 isn't read yet.
 - a10 limps first in with 19 to 23% of its hands from the first four seats, e0 with 6 to 9%. The trembling hand's file did much the same (22 to 29%).
 
 ## Trade-offs (safeguard 1)

@@ -39,7 +39,7 @@ strong() {
   for x in $BASE "$@"; do [ -s $O/duel-$x.done ] && continue; P=()
     for i in 0 1 2 3; do duel $O/$x-time.bps $((DUEL / 4)) $((i * DUEL / 4)) $SEED $O/duel-$x > $O/d.$x.$i 2>&1 & P+=($!); done
     for i in "${P[@]}"; do wait $i || stop "among strangers $x" $O/d.$x.0; done; date -u > $O/duel-$x.done; log "$x among strangers done"; done
-  for x in $BASE "$@"; do step fcpa6-$x-time.txt $BIN/lbr6 --against "blueprint:$O/$x-time.bps?$R&tables=$W/k20" --settings fcpa6 --play "blueprint:$W/S-time.bps?$R&tables=$W/k20s" --deals $FCPA --seed $((SEED + 1)) --players 6 --threads $T --out $O/fcpa6-$x-time.json --deal-rows $O/fcpa6-$x-time.csv; done
+  for x in $BASE "$@"; do step fcpa6-$x-time.txt $BIN/lbr6 --against "blueprint:$O/$x-time.bps?$R" --settings fcpa6 --play "blueprint:$W/S-time.bps?$R" --deals $FCPA --seed $((SEED + 1)) --players 6 --threads $T --out $O/fcpa6-$x-time.json --deal-rows $O/fcpa6-$x-time.csv; done
 }
 weak() {
   local x t files g
