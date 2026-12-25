@@ -12514,6 +12514,17 @@ A rented job after the third exam, planned and with its bars written before the 
 - **The play table** opens the small file with the council in about 10 seconds, takes 1.1 GB of memory, and a bot thinks half a second at the longest. Tried on Linux only.
 - No strength question was asked, nothing is adopted. `runs/small_own_file/RESULTS.md`; seeds 1,318,226 and 1,318,229 to 233, and the exam's tuning seed 1,316,672 again.
 
+## Where the outside bot's lead comes from, at full size, and our best bot in 0.99 GB (25 Dec 2026, about $2.2)
+
+The second rented job of the day, planned and with its bars written before the launch. It adopts and trains nothing. **`runs/exam/after2/RESULTS.md`**, bb/100:
+
+- **The file in a small form:** `big-tree` has 0.99 GB instead of 16.5. All 8,250,834,215 numbers were asked, none is different.
+- **The outside bot's file B is +1.23 ± 0.10 ahead of `big-tree` head to head, and that is bet sizes our file never learned to answer.** Where B bets only our sizes, ours wins 1.95 ± 0.11 and B itself 0.20 ± 0.08: ours is 1.75 ahead.
+- B's foreign sizes cost ours 3.14 ± 0.12 (an upper limit, it holds a cost of B's too): 73% before the flop, 23% on the flop, 4% later. By streets the whole lead is before the flop (+1.26 ± 0.07); on the turn ours is better (-0.19 ± 0.04).
+- **Borrowing B's play at some places is closed.** Every version that wins among strong files (up to +0.91 ± 0.17) loses 1.7 to 2.6 at the exam's three weak kinds, and two of them give fcpa6 more than both their parts do. After a size that ours doesn't know, B's play brings +0.18 ± 0.06 among strong files and -2.14 ± 0.16 at the weak kinds: a caution for the next tree.
+- Whether longer training pays was played too and isn't read yet.
+- 8,000,000 deals a version and table, 64 cores, about 86 minutes in all, no Spot stop. Seeds 1,318,170, 1,318,172, 1,318,176 to 178, and the open weak players 1,316,700 and 1,317,851.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
