@@ -4,6 +4,23 @@
 
 **The question.** Today's exam plays millions of hands. A plain file answers in microseconds, a bot that thinks needs seconds a hand, so the exam would cost hundreds of dollars or see nothing. How can its three questions (strong players with strangers among them, at least three kinds of weak players, attackers) be answered for such a bot, as strictly as for a file (2.5 errors, twice on fresh deals, no kind clearly worse), for about $5 to $10 a time?
 
+## The ways side by side
+
+All for one table of five others, and an error of **0.5 bb/100**. "Core hours" are one processor core for an hour; a rented machine has 64 and costs about $2.30 an hour, so 100 core hours are about $3.80. Prices are for a full-size file with the search of `S_off`, which took 1.58 core seconds a hand in the runs of December (`../../s1b/searcher_check/PLAN.md`). **M** is measured, **E** is worked out from measured figures.
+
+| Way | Hands | Core hours | What it could get wrong | What is proven |
+| --- | --- | --- | --- | --- |
+| **1. Chips, as today:** the bot and its file on the same cards and dice, all-in equity | 2.3 million (E, from ± 2.00 on 144,000 hands) | 1,010 | Nothing. It is the yardstick | Every exam so far |
+| 2. Chips with early stops (the four looks) | 1.7 to 2.2 million (E) | 750 to 950 | Nothing new | Registered since 3 December. Saves only when the bot is much better, or no better at all |
+| 3. AIVAT on top of the chips | 1.1 million (E, 0.48 of the hands) | 490 | The searcher must report its true chances at every decision. Not checked for a searcher | Validated for plain files alone. A check for searchers would itself cost millions of hands |
+| 4. More seats a deal | The same hands in fewer deals | 1,010 | The bot then plays copies of itself in the other seats: another question | Duplicate play is standard here. It saves hands of files, but each seat of a searcher thinks for itself |
+| 5. A cheaper search: fewer rounds, kept solves | As the way it is used with | A half to a fifth of any line (E) | It is another bot unless the same moves come out. "Equal" has to be shown at a table too | Nothing. Only worth it for the bot itself, not for the exam |
+| 6. The truth test on the river (`../../search_next/river/truth/`) | 20 to 80 times fewer than chips (M) | 15 to 50 | Rivers of two only. It says nothing about flop and turn | Agreed with all five matches it was held against |
+| 7. Forks, everybody's cards as dealt | 930,000 (M, practice) | 410 | As line 8 | Exact on small games. This is how the council's changes were priced |
+| **8. Forks, all hands averaged** | **9,000 to 14,000** (M, practice on a tiny file) | **4 to 6** | The others must not remember, and their chances must be known for every hand. The file must be the one under the bot. A bug in the instrument: that's what the trial is for | Exact on small games; the trial below |
+
+**Way 8 is the one.** The others either cost a hundred times more, or see only a part.
+
 ## The idea, in plain words
 
 The bot that thinks is the plain file plus a few decisions that it makes otherwise. All it wins or loses against the file comes from those forks. So:
@@ -48,7 +65,8 @@ Rules:
 3. `odd` must stay 0: a bot asked about all its hands at once says the same for its own hand as when it plays.
 4. The figure is the way "all hands averaged". Beside `search` stands "own hand averaged": it needs no look into the others' heads, and on the exam's judging seeds nobody may open the weak players' books. It decides nothing here.
 5. Each run is read once, at the size written here. A run that the clock stops is read as far as it came, by table number, and the page says so. How long a hand takes doesn't depend on who wins, so this doesn't lean to one side.
-6. A repeat on fresh deals: the first tables of `search` are played a second time under other seeds.
+6. `both` minus `council` is reported, no bar hangs on it. It shows whether the question for our real best bot (does search add something on top of the council?) can be asked this way.
+7. A repeat on fresh deals: the first tables of `search` are played a second time under other seeds.
 
 | Seed | Table | Bots | Hands a number | Numbers | Pairs of play-outs |
 | --- | --- | --- | --- | --- | --- |
@@ -62,9 +80,10 @@ Rules:
 | 1,318,977 | One S among five of the bot | `search` | 20 | 100 | 1,000 |
 | 1,318,978 | The attacker fcpa6 against five of the bot | `search` | 20 | 200 | 100 |
 | 1,318,979 | The attacker wide-T against five of the bot | `search` | 10 | 100 | 100 |
+| 1,318,987 | `amateur`, `formula`, `learned`, each, if the night is long enough | `council`, and `both`: the same council with `search` wherever it would play as the file | 300 | 40 | 300 |
 | 1,318,984 to 1,318,986 | As 974 to 976, the repeat | `search` | the same | the same | 1,000 |
 
-`trial.sh` plays them in the order of the table, `read.py` reads them.
+`trial.sh` plays them, the most telling first, and `read.py` reads them.
 
 ## Seeds
 
@@ -76,8 +95,8 @@ The block 1,318,961 to 1,319,000, "exam-thinker" in `../../../seeds.json`. Weak 
 | 1,318,963 and 1,318,964 | The training of B and S |
 | 1,318,965 | B's leaf tables |
 | 1,318,966 to 1,318,969 | Practice and the tests. Never counted |
-| 1,318,970 to 1,318,986 | The trial, by the table above |
-| 1,318,987 to 1,319,000 | Held |
+| 1,318,970 to 1,318,979, 1,318,984 to 1,318,987 | The trial, by the table above |
+| The rest | Held |
 
 ## The lab files
 
