@@ -1,8 +1,24 @@
 # Two files, the second lab: does it hold with better files and another training's luck?
 
-SECOND LAB: machine 4 trains `gr10` instead of `a20` (since 19:34 UTC). Machines 2, 3 and 5 go on as they are. `gr20` is trained, its games run
+SECOND LAB: first figures, `gr20` with 60 card groups gains as much at weak tables as the small files did. Its attackers play until about 20:20 UTC. Machine 4 trains `gr10`
 
-**19:34 UTC, 25 December 2026. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees).
+**19:42 UTC, 25 December 2026. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees).
+
+## Figures so far
+
+bb/100, practised file minus this machine's `mwi` on the same cards. ± is the luck of the cards alone, and one training stands behind each file.
+
+| File | Rounds, memory | Weak tables it never met | Alone among strong strangers, mean of three | It may play at most, of a strong stranger's hands | fcpa6 | off6 | trap6 | Price c without the bookings |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `gr20` (machine 1) | 24.13 million, 11.9 GB and 4.7 GB squeezed | **learned +27.5 ± 0.5, folk +26.5 ± 0.8** | -8.3 ± 0.3 | 5% | playing | playing | playing | - |
+| *`gr20` of the first lab (20 card groups, 12 minutes)* | | *learned +33.0 ± 0.5, folk +27.0 ± 0.6* | *-9.7 ± 0.1* | *4%* | | | | |
+
+- **The gain holds with better files and another training.** The base itself wins 32.7 at `learned` and 16.5 at the folk, so the practised file takes nearly twice and more than twice as much.
+- **So does the cost:** alone among strong strangers it loses 13.3 ± 0.4 to the outside bot's table, 5.9 ± 0.4 at `third` and 5.7 ± 0.4 at `lean`. It can only be let out for hands against players who are surely weak.
+- The first lab's row is from `BOLDER.md` (`claude/weak-seats-1`): other cards, other strangers, so it stands beside mine only roughly.
+- No illegal move. The lines are in `lines/1`.
+
+## What machines have to know
 
 **Machine 4:** stop `second_lab.sh`, `git pull --no-edit origin claude/next-tree-1`, and give the same command again (`M=4 ...`). It trains `gr10`: formula players and amateurs, p = 0.1, 26.5 million rounds expected. No new build. `files/a20*` may be deleted.
 The manager's reason (19:36 UTC by his clock): only a file like `gr` or `td` will be trained at full size, never one with all four kinds, because then only `gut` would be an honest table.
