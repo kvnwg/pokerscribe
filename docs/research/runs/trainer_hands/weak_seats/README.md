@@ -1,0 +1,89 @@
+# Weak seats: does it help to practise with real kinds of weak players? ($0)
+
+Started on 25 December 2026, 10:39 UTC. The question is the manager's. **RESULT: open.** Nothing is launched and nothing is adopted by this.
+
+**Like you're five.** Our bot learns by playing against itself. Everybody at that table plays well, so it never learns what to do with somebody who plays badly. Now we sit down some bad players at the practice table. We don't tell the bot who they are. It has to notice.
+
+**Why not the trembling hand?** That one (`../tremble/`) made the others err at random. With 2% random moves the file won 10 bb/100 more from weak players, lost 1.3 to strong strangers and gave our usual attacker 8 more. Real weak players don't err at random: they limp, they call too much, they never fold a pair. So practice with their own mistakes should buy more for the same price. That is the question.
+
+## The form
+
+- At the start of each deal every other seat is, with chance p and for the whole hand, a weak player. It is drawn from a population of models. Otherwise it plays our own strategy, as today.
+- Nobody at the table is told who is weak. After a limp a weak player is more likely, because our own strategy hardly limps.
+- A weak seat learns nothing and adds nothing to the average.
+- With p = 0 a run is bit for bit today's (a test holds it).
+
+This is the restricted Nash response of Johanson, Zinkevich and Bowling (2007) and its data-biased form (2009), for six players and with several types at once.
+
+**The population:** the council's four kinds of model (`engine/crates/council/src/models.rs`). First a kind is drawn, each with the same chance, then a random player of it.
+
+| Letter | Kind | Players |
+| --- | --- | --- |
+| G | Invented formula players | 300 |
+| T | Types learned from recorded hands | all types of its two files |
+| D | Doubles of single real people | 16 |
+| R | Hand-written amateurs | 200 |
+
+**What is built**
+
+1. `cfr`: another player's move can come from outside, off unless asked for.
+2. `blueprint`: the bridge from a decision point of the tree to a real hand (betting so far, board, whose turn), and from a model's move to a move of the tree. A bet that isn't on the menu is read as the exam reads a real one: between two sizes by the pseudo-harmonic mapping, all in or nearly all in as the menu's all-in (`never-all-in+near-all-in`).
+3. `council`: the population.
+
+## The pilot: the plan, written before any figure (10:42 UTC)
+
+**The lab is the trembling hand's:** tree `six-mwi`, 20 card groups, 128 hands a deal, 4 threads, 12 minutes a training, its programs and its cards (1,318,055 among strangers, 1,318,056 against fcpa6, 1,316,699 at the weak kinds). Its files are on another machine. So the stranger (its seed 1,318,046, its recipe) and the file without weak seats are trained again here, and every figure is "minus the file without", as in its table.
+
+| Training | Who sits there | p | Seed |
+| --- | --- | --- | --- |
+| e0 | Nobody weak | 0 | 1,318,296 |
+| a05 | All four kinds | 0.05 | 1,318,297 |
+| a10 | All four kinds | 0.1 | 1,318,298 |
+| a20 | All four kinds | 0.2 | 1,318,299 |
+| gr10 | G and R only | 0.1 | 1,318,300 |
+| td10 | T and D only | 0.1 | 1,318,301 |
+
+**Judges, all on the same cards for every file:**
+
+- Alone among five strangers, and a stranger among five of it, 400,000 deals, exact. **Each is read by itself.** Half of the difference once said +46 for a file that lost 19.
+- The exam's three weak kinds, 24,000 sessions each, and the folk (invented people made from single real ones, `engine/crates/folk`, open seed 1,317,850), 24,000 sessions.
+- The attacker fcpa6, 100,000 deals.
+- How each file enters pots (fold, limp, raise when nobody is in).
+
+**The honest figure.** The exam's kinds come from the same makers as G, T and R. A file that practised with a maker's players has an unfair lead at that maker's table. So the gain that counts is the mean of four readings, each by a training that never met that maker:
+
+| Table | Read on | Because it practised without |
+| --- | --- | --- |
+| `learned` | gr10 | T and D |
+| `folk` | gr10 | T and D (both learned from recorded hands, as the folk were) |
+| `formula` | td10 | G |
+| `amateur` | td10 | R |
+
+I call it the unrelated gain. **The honest share** is that gain divided by a10's mean gain at the same four tables. For a05 and a20 the unrelated gain is their own mean gain at the four tables times that share. That assumes the share is the same at every p, which nobody has measured.
+
+## The rule, written at 10:42 UTC, before the first figure
+
+**1. Which form.** Among a05, a10 and a20, the one with the largest unrelated gain wins, out of those that, as plain figures,
+
+- lose at most 0.4 alone among strangers,
+- let a stranger among five of them win at most 0.4 more,
+- give fcpa6 at most 4 more.
+
+If none is left, the answer for these forms is no. One smaller p may then be tried (0.02), decided by these same figures. If that fails too, there is no reading.
+
+**2. Is it above the trembling hand's curve?** The curve is a straight line between the trembling hand's points (what it loses alone among strangers, what it gains at the three weak kinds) and 0. For the same loss, the unrelated gain must be at least 1.5 times the curve's and at least 1 bb/100 more. One training's luck is about 0.05 among strangers, 0.3 at the weak kinds and 1.3 for fcpa6.
+The trembling hand never read the folk, so for this comparison the unrelated gain at the exam's three kinds is used.
+
+**3. With the council on top.** Both files get the same council, the one our best bot plays with (`docs/research/runs/exam/outside/council-pays-first.json`), on the same players and cards. The idea is dead for our best bot if the unrelated gain is then under 1 bb/100, or under 2 of its own errors when that error is 1 or less. If the error is larger than 1 the answer is "not known yet", and I say how many sessions would settle it.
+
+Only a form that passes 1 and 2 and isn't dead by 3 gets a reading with several fresh pairs of trainings. Its own rule is written before it starts.
+
+## Trade-offs (safeguard 1)
+
+| Choice | What it may cost | How it is seen |
+| --- | --- | --- |
+| Weak seats make a round slower, so fewer rounds in the same time | A few tenths of a bb/100 | Files are compared at equal time. The rounds a second stand on this page |
+| A lab file is trained about 0.02 rounds a situation, a full-size file 0.4 | Unknown | Not seen here. The gain comes from another game, which more training doesn't undo, and neither does it undo the price |
+| The invented and the doubles guess a hand's place from 20 or 80 random hands, as in the council's play-outs | They play a little noisier than their formula says | A test measures it |
+
+**Seeds.** 1,318,296 to 1,318,345 (`docs/research/seeds.json`, `weak-seats`). The weak kinds' players: 1,316,699 for the pilot, 1,316,666 for a later reading. The folk: 1,317,850 for the pilot, 1,317,845 for a later reading.
