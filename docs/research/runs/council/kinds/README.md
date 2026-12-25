@@ -42,3 +42,48 @@ choosing before, so it is a hint. What is there already isn't played again: thre
 | Formula, amateur | 0 to 39, 120 to 199 | the three pairs at 1.5 times the deals; singles and pairs with the usual deals; the same with the account |
 | Learned | 0 to 39, 120 to 199 | G and R alone: the usual deals, twice the deals, with the account |
 | `gut` | 0 to 79 | the four choices of three kinds, at 4/3 of the deals |
+
+## Step 2, the plan: one new maker, W, "wrong goals"
+
+Written before any figure of W was read.
+
+**The idea.** Everybody we have so far is a formula (G, R) or a copy of recorded moves (T, D). W's players think a hand through, but want the wrong thing. Our own fast trainer makes them: small strategy files with ten card groups, whose results are bent before the training. Nobody needs a recorded hand for that.
+
+| Goal | What is bent |
+| --- | --- |
+| Curious | a loss hurts less if the cards were shown |
+| Bored | every fold costs a little extra |
+| Stubborn | money put in and folded hurts more |
+| Scared | big blinds lost beyond ten hurt more |
+| Proud | a pot won without a showdown counts more |
+| Greedy | big blinds won beyond ten count more |
+| Blind to size | a big pot counts for less than its size |
+
+**Who they are** (`goals.py`): 48 players. One who counts chips and only sees ten card groups, each goal alone at two strengths, and 33 mixtures of two or three. Everybody at a table of the training has the same goal. In one decision of twenty the others do just anything, so that a player has an answer to moves its own kind doesn't make, such as a limp.
+
+**How strong a goal is, is set by style, never by bits or chips.** I train the strong end of each goal alone and seat it with practice players of our own four makers. It has to play like somebody one meets: no more than about 70% of its hands, and losing less than about 200 bb/100 there. What goes beyond is made weaker. (The first try was not: a file that was curious and bored played 82% of its hands and lost 393 bb/100.)
+
+What came out (12 sessions among practice players, half a million rounds of training; 09:42 UTC):
+
+| Alone, first try | Plays / raises before the flop | Folds to a bet / raises / shows | bb/100 | So the two strengths are |
+| --- | --- | --- | --- | --- |
+| Chips only | 27% / 8% | 48% / 25% / 35% | -11 | |
+| Curious 0.25 | 49% / 21% | 43% / 25% / 40% | -68 | 0.15 and 0.3 |
+| Bored 0.12 | 28% / 9% | 49% / 25% / 36% | +11 | 0.1 and 0.25 |
+| Stubborn 1 | 15% / 4% | 52% / 20% / 39% | +2 | 0.4 and 1 |
+| Scared 1 | 23% / 5% | 52% / 22% / 33% | -32 | 0.5 and 2 |
+| Proud 1.5 | 73% / 33% | 38% / 34% / 36% | -102 | 0.5 and 1.2 |
+| Greedy 1.5 | **87% / 65%** | 39% / 30% / 45% | **-387** | 0.25 and 0.5 |
+| Blind 0.5 | 25% / 16% | 39% / 32% / 41% | +17 | 0.3 and 0.6 |
+
+In a mixture each goal has 0.3 to 0.8 of its strong end. Every file is trained with a million rounds of 128 hands. The bb/100 are of 3,600 hands each, so they are rough and only sort out the absurd.
+
+**Where its file has no answer** (a few spots in a hundred), a player checks, or calls a bet with the better half of its hands.
+
+**The test.** W is the only new thing in the average, at tables where no kind is related to the maker: formula players with T, D, R; amateurs with G, T, D; learned players with G, R. The exam's tuning players, seed 1,316,694, sessions 200 to 599, which nobody has read; cards 1,318,157 (formula), 1,318,158 (amateurs) and 1,318,159 (learned). The usual caution, priced against the very players.
+
+- **First its bits**, as a look: 24 sessions a maker, players 1,316,693, cards 1,318,156. They decide nothing.
+- **The figure that decides, read once:** the strangers and W less the strangers alone, **at the same number of deals in all** (4/3 of the deals for three kinds, 3/2 for two), the three makers together (plain mean), 400 sessions each. **W helps if it is above 0 by 2.5 errors.** I expect about +3 ± 1 if W is just one more stranger.
+- **Beside it:** the same with the account; W's share of the time; and all kinds with and without W at the same tables, which is what a council would really play.
+
+The files are trained with seeds 1,318,107 to 1,318,154, and 1,318,155 draws the mixtures. W never learns from the exam's kinds, from the folk's people or from recorded hands.

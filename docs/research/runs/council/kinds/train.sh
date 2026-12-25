@@ -1,5 +1,5 @@
 #!/bin/bash
-# Trains the players with a wrong goal (goals.py), one after another. $0, four cores, about a minute each. What is there already isn't done again.
+# Trains the players with a wrong goal (goals.py), one after another. $0, four cores, about 45 s each. What is there already isn't done again.
 #   bash train.sh TABLES PROGRAMS OUT [ROUNDS [NAME-START]]     TABLES: the folder of the ten card groups (abstraction-build build --buckets 10 --seed 1)
 set -uo pipefail
 T=$(cd "${1:?}" && pwd); B=${2:?}; O=${3:?}; R=${4:-}; H=$(cd "$(dirname "$0")" && pwd); mkdir -p "$O"; ln -sfn "$T" "$O/tables"

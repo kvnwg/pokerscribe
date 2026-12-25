@@ -17,7 +17,7 @@ import sys
 
 import numpy as np
 
-KINDS = "GTDR"
+KINDS = "GTDR"  # about["letters"] says if there are more (../kinds)
 RELATED = {"formula": "G", "amateur": "R", "learned": "TD", "G": "G", "R": "R", "T": "TD", "D": "TD"}
 ASKED = 12
 # With the cards known, no single move says more than this against anybody: the council's own floor (council::notes). Some players and some models
@@ -57,7 +57,7 @@ class Session:
         self.told, self.truth = told[:, :-1], told[:, -1:]
         self.notes = np.fromfile(f"{folder}/{maker}-{number}.notes", dtype="<f4").reshape(len(about["at"]), 5, models - 1).astype(float)
         edges = np.cumsum([0] + kinds + [crowd, 1])
-        self.groups = {k: slice(edges[i], edges[i + 1]) for i, k in enumerate(list(KINDS) + ["maker", "file"])}
+        self.groups = {k: slice(edges[i], edges[i + 1]) for i, k in enumerate(list(about.get("letters", KINDS)) + ["maker", "file"])}
 
 
 def load(folder, maker):
@@ -94,7 +94,8 @@ def lse(x, axis):
 def asked(session, about, group, at, count=ASKED):
     """Which models of a group are asked about each player, and their notes: [5, asked]."""
     notes = session.notes[at][:, session.groups[group]]
-    order = np.array(about["order"][KINDS.index(group)]) if group in KINDS else np.arange(notes.shape[1])
+    letters = about.get("letters", KINDS)
+    order = np.array(about["order"][letters.index(group)]) if group in letters else np.arange(notes.shape[1])
     if about["at"][at] == 0:
         chosen = np.tile(order[:count], (5, 1))
     else:
