@@ -163,7 +163,7 @@ counted. With the account beside it, in the same sessions, for the record.
 **The repeat failed, read at 06:33 UTC:** without caution and without the related kind +7.5 ± 5.3 more than the average on 80 new sessions a kind, 1.4 errors (formula +22 ± 11, amateur -4 ± 10, learned +5 ± 7). In chips it is +18.2 ± 6.6, but the priced figure is the one that counts. **So by the rule of this plan the fitted
 models aren't shown to win more without caution.**
 
-**One question more, with caution** (written at 06:36 UTC, before any of it plays). On sessions 0 to 39 the fitted models with today's caution (`agree=off`, one error off, the hedge and the gate) were 15.3 ± 3.8 ahead of the average with the same caution, and with the account 5.9 ± 3.2. A version would be fielded with caution, so this is the comparison
+**One question more, with caution** (written at 06:33 UTC, before any of it plays). On sessions 0 to 39 the fitted models with today's caution (`agree=off`, one error off, the hedge and the gate) were 15.3 ± 3.8 ahead of the average with the same caution, and with the account 5.9 ± 3.2. A version would be fielded with caution, so this is the comparison
 that matters in the end, but it wasn't the one that decides here, and it was picked after it was seen. So it gets a test of its own: **sessions 120 to 199** of the same seeds, which nobody has looked at, 80 a kind, without the related kind. Two figures, each asked for 2.5 errors by itself, priced, the three kinds together: with the usual caution,
 and with the account. No other sessions are added afterwards, whatever comes out. If the first wins, the README says "with caution, shown once and repeated; without caution, not"; if it doesn't, the fitted models are a hint and nothing more.
 
