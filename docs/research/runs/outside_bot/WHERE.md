@@ -38,6 +38,36 @@ These are two views of the same lead, so they aren't added to each other. B is *
 **What the lab can't say.** The lab file has 60 card groups and 40 minutes of training. `big-tree` has the same bets, but far better answers. The 2.8 from foreign sizes is already more than `big-tree`'s whole 1.3. So either `big-tree` answers them better,
 or it would be ahead of B if B bet only our sizes. The column "of 1.3" is a guess by proportion, not a measurement. The rented machine measures it.
 
+## The second answer, from the lab: could a borrowing file be a bot? (11:40 UTC)
+
+**In one sentence:** borrowing keeps most of B's lead among strong files, but no lab version is better everywhere, and the ones that borrow only after the flop open a door for the attacker. Raw reading: `where/results/reading-after.txt`.
+
+Minus our file alone, bb/100. Two million fresh deals among strong files, 12,000 weak tables and 1,000 of the folk's.
+
+| We ask B | Among strong files | The exam's three weak kinds | The folk's open people | fcpa6 wins more than from ours |
+| --- | --- | --- | --- | --- |
+| Always (that is B) | +3.92 ± 0.20 | -0.80 ± 0.57 | -4.30 ± 2.38 | +0.97 |
+| But where somebody else limped | **+3.51 ± 0.19** | -0.93 ± 0.49 | +0.07 ± 1.93 | +1.02 ± 1.82 |
+| After the flop | +2.32 ± 0.17 | +1.18 ± 0.49 | -4.15 ± 2.09 | **+4.88 ± 1.72** |
+| After the flop, in pots of two | +1.93 ± 0.16 | +0.61 ± 0.41 | -0.64 ± 1.65 | **+4.97 ± 1.70** |
+| After the flop, but where somebody else limped | +1.89 ± 0.16 | +0.60 ± 0.41 | -1.73 ± 1.66 | +3.28 ± 1.60 |
+
+**Where our file is ahead of B:** among strong files nowhere. At weak tables in two parts:
+
+- **Before the flop, at the exam's three kinds.** Taking B's play before the flop costs 1.26 ± 0.48 alone and 1.98 ± 0.49 as the last step.
+- **Where somebody limped, against the folk's people.** Our own play there is worth 4.38 ± 1.59 against them, and nothing at the exam's kinds (-0.12 ± 0.28). So the manager's guess about limps holds for the people, not for the three kinds.
+- **After the flop** B is a little better at the exam's kinds, most clearly on the river (+0.86 ± 0.27).
+
+**These are small leads out of many figures.** About 45 were read at weak tables, so one or two of 2.5 errors can be luck.
+
+**The attacker.** By the rule nobody is out: a version had to lose more than both its parts by 2.5 errors each. **But two came close.** After the flop: 2.8 errors more than ours and 2.3 more than B. In pots of two: 2.9 and 2.3. The likely reason is the border:
+before the flop we play our hands, and after it B plays on as if it had come with its own. The version that leaves only the limped pots to us shows nothing of the kind. **At full size the attacker needs more deals, so that this gets a clear answer.**
+
+**What it means:** the version to beat for a borrowing bot is "B, but our own play where somebody limped". That is mostly B's file. In the lab it isn't better than ours at the exam's weak tables, where `big-tree` has its lead. So a borrowing file isn't an obvious way to have both. `big-tree` decides.
+
+**One more version, added at 11:40 UTC, after this reading and before it was played: `foreign`.** B answers only where somebody else has bet a size that our menu doesn't have. The first answer points to it: if misread sizes are the leak, this repairs it without training.
+It is played on the same fresh deals, weak tables and attacker as the others. The whole second half is played again with today's program, so the old figures must come out the same.
+
 ## Which foreign sizes? (added at 11:13 UTC, after the first reading, before this test was built)
 
 **Three places: before the flop, the flop, the turn and river.** Five players play B, but bet only our sizes at some of the three places and B's own at the others. All eight combinations are played (two of them we have). So the misreading cost of 2.94 splits
@@ -123,7 +153,7 @@ players and an attacker. The splits among strong files are still read first.
 
 - **Another kind, `limped`:** somebody else has called before the flop while nobody had raised. B's file knows limps, but few of its rounds went there. `limped` and `!limped` also play among strong files.
 - **Which versions go on, by rule and not by eye** (`read.py pick`): the one that gains most over ours among strong files, both tables together, (1) with at most a third of our decisions borrowed, (2) with at most two thirds, (3) with any number of them,
-  but not all. (4) is the second one with our own play wherever somebody else limped. Versions that split by foreign sizes or change B's sizes can't be picked: they weren't played at both tables.
+  but not all. (4) is the second one with our own play wherever somebody else limped. Versions that split by foreign sizes or change B's sizes can't be picked: they weren't played at both tables. (`foreign` goes on beside the picked ones since 11:40 UTC, see above.)
 - **Fresh deals for those:** the best of many looks better than it is. So they play 2,000,000 other deals among strong files (seed 1,318,171), and that figure counts.
 - **Weak tables,** on the same cards for all: ours, B, the picked ones, and B at each street alone, after the flop, and everywhere but where somebody limped. So it shows **in which parts ours is ahead of B there**.
   - The exam's three weak kinds: 4,000 tables of 300 hands each, cards 1,318,173, players from the tuning seed 1,316,700. (Changed from 1,316,698 at 10:08 UTC, before the first weak table: that one is kept for the next council. The practice runs of these programs had played its first 20 tables of each kind, with weak old files; nobody looked at them for a choice.)
