@@ -1,6 +1,6 @@
 # One full-size file: the bigger tree, 128 hands a deal (second start, cap $6.15)
 
-**All three free tests have passed, so the answer is: train.** The owner said yes on 24 December 2026, 23:35 UTC. **The first start stopped itself on 25 December after 12 minutes and $0.84: 37,329 rounds a second instead of 155,000** (`RESULTS.md`). **The kit for the second start is built** (what changed: the next table) and waits for two answers: the speed test on 64 real cores (`../../many_cores/PLAN.md`), and whether the repair costs strength (`../../many_cores/README.md`). The three tests, all of that day: **B**, the bigger tree at 60 card groups, six pairs of trainings (`../pairs/README.md`); **A**, the older rules of
+**All three free tests have passed, so the answer is: train.** The owner said yes on 24 December 2026, 23:35 UTC. **The first start stopped itself on 25 December after 12 minutes and $0.84: 37,329 rounds a second instead of 155,000** (`RESULTS.md`). **The kit for the second start is built** (what changed: the next table). The speed test on 64 real cores has passed (`../../many_cores/RESULTS.md`). The little that the repair costs in a short training fades in a longer one, by the rule fixed beforehand and narrowly (0.10 ± 0.06 left, the line was 0.12; `../../many_cores/README.md`). **Launched on 25 December 2026, 05:25 UTC, from commit `d5c49f3a`** (all 12 checks green, the same tree as #387 but for #388's pages). The three tests, all of that day: **B**, the bigger tree at 60 card groups, six pairs of trainings (`../pairs/README.md`); **A**, the older rules of
 `../../big_tree/PLAN.md` on #302's files; **C**, the bigger tree still ahead at the weak kinds with the safer council on both files (`../pairs/COUNCIL.md`). **B holds** (read once, 21:42 UTC). **A holds by its rules as written**, with a loss against Route L's tree that a finer test sees. **C holds** (read once, 22:29 UTC): +3.03 ± 0.45 at the three weak kinds with the council on both files, ahead in all six pairs. So the other purchase below isn't needed. The three-player table is read, and the lead lasts: 128 hands are +3.83 ± 0.05 ahead of today's trainer after 90 minutes, and need more than 4 times
 less computing for the same strength (`../RESULTS.md`).
 
@@ -17,7 +17,9 @@ Reviewed by a fresh session (`REVIEW.md`). What came of each finding is at the e
 | The stop at minute 12 | 40,000 | **78,000**, as after the second file. A slower run would end there anyway, $1.84 later |
 | Name and cap | `hands-file-1`, $7 | `hands-file-2`, **$6.15**. With the $0.84 spent, that is the owner's $7. Settings files and a results folder of its own, so the old name and cap can't come back |
 
-**Four numbers are still guesses: threads, rounds between two merges, memory, speed.** `prepare.py numbers` takes them from the speed test's results, and nothing launches before. Lengths, matches, looks, seeds and the way to the exam are unchanged.
+**The speed test has passed (25 December 2026, `../../many_cores/RESULTS.md`), and its four numbers are in, written by `prepare.py numbers`:** 62 threads that merge every 64 rounds, the memory written first, 230,000 rounds a second for the discounts. The 62 threads themselves did 224,600. So two hours give about 1.6 billion rounds in place of 1.1 billion, as much as 174 minutes at the planned speed: 1.0 to 1.85 times R4's training a situation in place of 0.7 to 1.3 (estimated, `length.py`). Lengths, matches, looks, seeds, price and the way to the exam are unchanged.
+
+**Regrets near their largest value:** the review expected 14 to 27% of it after 90 minutes at the planned speed. By the growth measured in `../../fast_trainer/full_size/ceiling/` (1.5 times for a doubling) that is about 21 to 42% at the end of this run. Every file counts them, and `result` prints it.
 
 ## What the money buys
 
@@ -137,7 +139,7 @@ is a normal end: the machine deletes itself and nothing starts again. R4 sorts c
 | Choice | Possible cost, bb/100 | Who would see it |
 | --- | --- | --- |
 | A trainer that has never made a file for real use | **Unknown at this length.** All hands at a quarter of R+'s computing were 0.5 behind R+ (measured). Attackers have only seen short trainings: fcpa6 +0.85 ± 1.28 more from 128 hands than from today's trainer | The two free tests, the looks, then the exam's strangers and attackers |
-| The threads work on copies that lack up to 4,096 rounds of the others' work | **At most about 0.02** (estimated). Measured in runs 220 times shorter, where it is 0.19 ± 0.23, and at longer lags, where it shows: 0.63 and 1.38. It fades as the run gets longer | `../../many_cores/README.md`, "What a lag costs" |
+| The threads work on copies that lack up to 4,096 rounds of the others' work | **At most about 0.02** (estimated). Measured in runs 220 times shorter, where it is 0.19 ± 0.06, and at longer lags: 0.57 and 1.44 (± 0.17). It fades as the run gets longer. With 16 times as many changes 0.10 ± 0.06 was left: under the line of 0.12 fixed beforehand, but narrowly. If that much stays for good, the cost is about 0.1 | `../../many_cores/README.md`, "What a lag costs" |
 | Less room for a Spot stop than the review asked for | No strength. About 1 run in 60 would lose its longest file (one stop in ten runs, half of them without a save, a third of those over 26 minutes) | `recover`'s log |
 | 128 hands, not 32 or all | 32 and 128 are level at six players. 128 is 1.3 ahead of all at four, 0.5 at six | The lab, done |
 | 120 minutes, not 150 | About 0.1 (estimated) | The curve of the four files |

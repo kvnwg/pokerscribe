@@ -39,6 +39,13 @@ def main(folder: str) -> None:
     both = mean(pairs)
     show("new over today, all four", both)
     print("The new way costs strength" if min(x / e for x, e in (among, both)) < -2.5 else "No loss seen")
+    # The added test, its rule written before it ran: a loss that fades with the changes is 0.05 or less here, one that doesn't stays at 0.19.
+    often = [edge(folder, f"often-{i}") for i in range(1, 5)]
+    for i, x in enumerate(often, 1):
+        show(f"merging every 64, match {i}", x)
+    both = mean(often)
+    show("merging every 64, all four", both)
+    print("The loss fades" if both[0] > -0.12 else "The loss does NOT fade")
 
 
 if __name__ == "__main__":

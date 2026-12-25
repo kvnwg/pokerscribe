@@ -633,7 +633,8 @@ def test_small_results_go_up_while_a_kept_table_is_in_flight(tmp_path):
         ck = run.mdir / "checkpoints"
 
         def small_ones_up():
-            return all(run.object(n) == (ck / n).read_bytes() for n in SMALL_RESULTS) \
+            # The trainer writes the last of them only now: a file that isn't there yet isn't up yet.
+            return all((ck / n).is_file() and run.object(n) == (ck / n).read_bytes() for n in SMALL_RESULTS) \
                 and "the trainer exited with code 0" in run.log()
 
         local_test.wait_for(small_ones_up, 30, "the small results, beside the table's upload")

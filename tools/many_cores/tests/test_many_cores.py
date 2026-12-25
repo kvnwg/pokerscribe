@@ -82,6 +82,8 @@ def test_the_plan_is_the_full_size_trainings_game():
     spec, was = cfg["plan"]["spec"], full["training"]["trainer"]["spec"]
     assert 1317801 <= spec["training"].pop("seed") <= 1317840
     was["training"].pop("seed"), was["training"].pop("linear")
+    # At the training's 100 units a big blind the first run's count reached the end of its 32-bit numbers.
+    assert (spec["training"].pop("compact_scale"), was["training"].pop("compact_scale")) == (1.0, 100.0)
     assert spec == was and cfg["tables"] == full["tables"]
     # Under a minute a leg, but for the one that warms up, and all of it in less than half of the time limit.
     seconds = {(s["name"], x["name"]): sum(x["pieces"]) for s in cfg["plan"]["starts"] for x in s["legs"]}
@@ -239,10 +241,10 @@ def test_the_settings_step_fills_in_the_account_and_passes_the_cloud_tools_own_c
     with open(tmp_path / "cloud-fast64.env", "w") as f:
         f.write("PROJECT=p\nBUCKET=bucket-b\nSERVICE_ACCOUNT=s\nBUDGET_USD=9\n")
     assert prep.settings(str(tmp_path)) == "ready"
-    s = cloud.load(str(tmp_path / "cloud-many-cores.env"), environ={}, require_file=True)
+    s = cloud.load(str(tmp_path / "cloud-many-cores-2.env"), environ={}, require_file=True)
     assert s.problems(for_launch=False) == []
-    assert (s.PROJECT, s.BUCKET, s.SERVICE_ACCOUNT, s.RUN_NAME) == ("p", "bucket-b", "s", "many-cores-1")
-    assert s.BUDGET_USD == 1.5 and s.MACHINE_TYPE == "c4a-highcpu-64" and s.spot and s.DISK_SIZE_GB == 50
+    assert (s.PROJECT, s.BUCKET, s.SERVICE_ACCOUNT, s.RUN_NAME) == ("p", "bucket-b", "s", "many-cores-2")
+    assert s.BUDGET_USD == 1.2 and s.MACHINE_TYPE == "c4a-highcpu-64" and s.spot and s.DISK_SIZE_GB == 50
     assert s.TERMINATION_ACTION == "DELETE" and s.DELETE_WHEN_FINISHED is True
     assert s.TRAINER_PYTHON_MODULE == "tools.many_cores.job" and s.artifact_patterns == ["many-cores-*"]
     cfg = json.load(open(s.TRAINER_CONFIG))
