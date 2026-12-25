@@ -111,7 +111,7 @@ They come last, on one page, `settings.json` in this folder. `prepare.py fill` w
 
 ## If a third form comes
 
-The manager asked on 25 December 2026, 15:26 UTC. Real people call huge bets less often than our models think (`../../council/big_bets/README.md`), and a form with a correction for that is being built ("V1c"). **The exam is held until it is read. What would refuse it here, and what is the smallest change?** Tried on a stand-in of the council's job, first with a made-up word and at 15:50 UTC with the real one, as it was learned: `shy=` and 24 numbers, six for each kind (`big_bets/learned.txt` on `claude/better-reading-1`). Its check isn't read yet. No code is changed yet.
+The manager asked on 25 December 2026, 15:26 UTC. Real people call huge bets less often than our models think (`../../council/big_bets/README.md`), and a form with a correction for that is being built ("V1c"). **The exam is held until it is read. What would refuse it here, and what is the smallest change?** Tried on a stand-in of the council's job, first with a made-up word and at 15:44 UTC with the real one, as it was learned: `shy=` and 24 numbers, six for each kind (`big_bets/learned.txt` on `claude/better-reading-1`). Its check isn't read yet. No code is changed yet.
 
 | What says no today | Where | The smallest change |
 | --- | --- | --- |
