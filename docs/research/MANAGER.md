@@ -2,7 +2,7 @@
 
 The manager session's working notes: who does what, the standing rules, and what is open. A
 new manager session starts here instead of from the old session's history. Keep it short:
-history belongs in `experiments.md`, not here. Updated 25 Dec 2026, 04:10 UTC.
+history belongs in `experiments.md`, not here. Updated 25 Dec 2026, 04:50 UTC.
 
 ## Standing rules (Kevin)
 
@@ -128,12 +128,14 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 ## Approved and waiting
 
 **The speed test on 64 cores (cap $1.50), then the bigger tree's full-size training (cap $6.15), then its exam (cap $4): the owner's yes of 25 Dec, 03:29 UTC, "Start all three".** Each only if the one before passes. If the file comes out 0.6 or more behind R4, the owner sees that before any exam. Nothing beyond these caps.
+The speed test has run once ($0.27, `runs/many_cores/RESULTS.md`): far above the speed needed, but its count of updates ran out of room, so it runs again, inside the same $1.50. The training also waits for the last free check of
+the new way of sharing: the short trainings lose 0.19 ± 0.06 to today's way, and a longer one must show that this fades (`claude/many-cores-1`, rule fixed beforehand).
 
-**Asked and open:** whether the training may also start at two thirds of the planned speed (25 Dec, 03:33 UTC; without a yes it takes 150,000 rounds a second); whether the outside bot's file with the safer council becomes our bot (24 Dec, 22:07 UTC; the manager's advice since 25 Dec: wait for the second reading of `trap6`).
+**Asked and open:** whether the outside bot's file with the safer council becomes our bot (24 Dec, 22:07 UTC; the manager's advice since 25 Dec: wait for the second reading of `trap6`).
 
 ## Spend
 
-**About $79.6** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $12.7 of
+**About $79.9** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $13.0 of
 $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 
 | Run | Cap | Cost |
@@ -147,6 +149,7 @@ $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 | The first real exam (24 Dec, step 2.7): R4 adopted, L4096 refused | $4 | $1.94 |
 | The outside exam (24 Dec): the outside bot's file with the safer council passes, R4 with river search doesn't | $5 | $2.95 |
 | The bigger tree's training, first start (25 Dec): stopped itself, a quarter of the planned speed on 64 cores | $7 | $0.84 |
+| The trainer's speed test on 64 cores, first run (25 Dec): six times faster than before, but its count ran out of room | $1.50 for both runs | $0.27 |
 
 ## Deadlines and loose ends
 

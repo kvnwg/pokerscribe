@@ -873,6 +873,14 @@
       "use": "The same kind of weak player, sealed people: other real people than the tuning ones. Refused without a reason (folk::open_sealed, --open-sealed WHY). Nobody plays them before the manager says so.",
       "registered_in": "engine/crates/folk/DECISIONS.md",
       "date": "2026-12-25"
+    },
+    {
+      "name": "council-trap-on-b",
+      "milestone": "later",
+      "seeds": [1317981, 1317985],
+      "use": "Does the attacker trap6 milk the safer council (\"pays first\") on the outside bot's smallest file, at $0 (docs/research/runs/outside_bot/council_on_b/trap/README.md): acting weak until three of five councils are open 1,317,981; the hands of both attackers after it 1,317,982; practice, never counted, 1,317,983; 1,317,984 and 1,317,985 held. Registered before any of them is counted.",
+      "registered_in": "docs/research/runs/outside_bot/council_on_b/trap/README.md",
+      "date": "2026-12-25"
     }
   ]
 }
