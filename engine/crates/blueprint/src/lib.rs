@@ -60,6 +60,7 @@ pub mod regrets;
 pub mod respond;
 pub mod route;
 pub mod seat;
+pub mod small;
 pub mod spec;
 pub mod speeds;
 pub mod stream;

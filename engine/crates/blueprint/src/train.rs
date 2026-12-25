@@ -391,12 +391,13 @@ pub fn build_table_game<B: Bucketer>(spec: &TableSpec, buckets: B) -> io::Result
 
 /// A table strategy file and its game: the spec its header records, built with the bucket
 /// tables it was trained with (from `tables`, or the directory the spec names), whose
-/// checksums must match the file's.
+/// checksums must match the file's. Every number is in memory afterwards, in one array, also
+/// those of a file in the small form ([`crate::small`]): the room of the ordinary file.
 pub fn load_table_file(
     path: &Path,
     tables: Option<&Path>,
 ) -> io::Result<(TableSpec, TableBlueprintGame, StrategyFile)> {
-    let file = StrategyFile::load(path)?;
+    let file = StrategyFile::open(path, Load::Read)?.into_whole();
     let (spec, game) = table_game_for(path, &file.header, tables)?;
     file.check_game(&game).map_err(bad)?;
     Ok((spec, game, file))

@@ -38,6 +38,36 @@ These are two views of the same lead, so they aren't added to each other. B is *
 **What the lab can't say.** The lab file has 60 card groups and 40 minutes of training. `big-tree` has the same bets, but far better answers. The 2.8 from foreign sizes is already more than `big-tree`'s whole 1.3. So either `big-tree` answers them better,
 or it would be ahead of B if B bet only our sizes. The column "of 1.3" is a guess by proportion, not a measurement. The rented machine measures it.
 
+## The second answer, from the lab: could a borrowing file be a bot? (11:40 UTC)
+
+**In one sentence:** borrowing keeps most of B's lead among strong files, but no lab version is better everywhere, and the ones that borrow only after the flop open a door for the attacker. Raw reading: `where/results/reading-after.txt`.
+
+Minus our file alone, bb/100. Two million fresh deals among strong files, 12,000 weak tables and 1,000 of the folk's.
+
+| We ask B | Among strong files | The exam's three weak kinds | The folk's open people | fcpa6 wins more than from ours |
+| --- | --- | --- | --- | --- |
+| Always (that is B) | +3.92 ± 0.20 | -0.80 ± 0.57 | -4.30 ± 2.38 | +0.97 |
+| But where somebody else limped | **+3.51 ± 0.19** | -0.93 ± 0.49 | +0.07 ± 1.93 | +1.02 ± 1.82 |
+| After the flop | +2.32 ± 0.17 | +1.18 ± 0.49 | -4.15 ± 2.09 | **+4.88 ± 1.72** |
+| After the flop, in pots of two | +1.93 ± 0.16 | +0.61 ± 0.41 | -0.64 ± 1.65 | **+4.97 ± 1.70** |
+| After the flop, but where somebody else limped | +1.89 ± 0.16 | +0.60 ± 0.41 | -1.73 ± 1.66 | +3.28 ± 1.60 |
+
+**Where our file is ahead of B:** among strong files nowhere. At weak tables in two parts:
+
+- **Before the flop, at the exam's three kinds.** Taking B's play before the flop costs 1.26 ± 0.48 alone and 1.98 ± 0.49 as the last step.
+- **Where somebody limped, against the folk's people.** Our own play there is worth 4.38 ± 1.59 against them, and nothing at the exam's kinds (-0.12 ± 0.28). So the manager's guess about limps holds for the people, not for the three kinds.
+- **After the flop** B is a little better at the exam's kinds, most clearly on the river (+0.86 ± 0.27).
+
+**These are small leads out of many figures.** About 45 were read at weak tables, so one or two of 2.5 errors can be luck.
+
+**The attacker.** By the rule nobody is out: a version had to lose more than both its parts by 2.5 errors each. **But two came close.** After the flop: 2.8 errors more than ours and 2.3 more than B. In pots of two: 2.9 and 2.3. The likely reason is the border:
+before the flop we play our hands, and after it B plays on as if it had come with its own. The version that leaves only the limped pots to us shows nothing of the kind. **At full size the attacker needs more deals, so that this gets a clear answer.**
+
+**What it means:** the version to beat for a borrowing bot is "B, but our own play where somebody limped". That is mostly B's file. In the lab it isn't better than ours at the exam's weak tables, where `big-tree` has its lead. So a borrowing file isn't an obvious way to have both. `big-tree` decides.
+
+**One more version, added at 11:40 UTC, after this reading and before it was played: `foreign`.** B answers only where somebody else has bet a size that our menu doesn't have. The first answer points to it: if misread sizes are the leak, this repairs it without training.
+It is played on the same fresh deals, weak tables and attacker as the others. The whole second half is played again with today's program, so the old figures must come out the same.
+
 ## Which foreign sizes? (added at 11:13 UTC, after the first reading, before this test was built)
 
 **Three places: before the flop, the flop, the turn and river.** Five players play B, but bet only our sizes at some of the three places and B's own at the others. All eight combinations are played (two of them we have). So the misreading cost of 2.94 splits
@@ -85,7 +115,7 @@ Kinds can be joined: `river+turn` (either), `foreign.pre` (both), `!river` (all 
 **Tables.** One seat among five of B, and one seat among five of ours. Both on the same deals for all versions, every deal six times with the seat moved round, the same random numbers a seat.
 All in is scored by its chances, as in all our matches. **2,000,000 deals (12 million hands) a version and table.** A third table, five of "B in our sizes", for ours, B and that one.
 
-**Our side in the lab.** The bigger tree (`six-mwi`) with 60 card groups, 128 hands a deal, 40 minutes on 4 cores, as in `../trainer_hands/pairs/`. 200 groups need 20 to 25 GB for this tree and this machine has 15, so that isn't possible here.
+**Our side in the lab.** The bigger tree (`six-mwi`) with 60 card groups, 128 hands a deal, 40 minutes on 4 cores, as in `../trainer_hands/pairs/`. (It got 29,358,819 rounds.) 200 groups need 20 to 25 GB for this tree and this machine has 15, so that isn't possible here.
 
 ## How it is read
 
@@ -107,7 +137,7 @@ among five of B, minus how much B itself wins there (those five are weakened a l
 **Its own bet sizes.** B minus "B in our sizes", among five of B and among five of ours: what B's extra sizes are worth to B. It's an upper bound for what they would be worth to us, since B was trained to use them.
 
 **From the lab to `big-tree`.** The lab file is weaker everywhere than a full-size one: in the pairs it was 2 to 3.4 behind B, `big-tree` is 1.3 behind. Fewer card groups hurt after the flop only, so **the lab should show too little before the flop
-and too much after it.** So the lab's shares are a first look. The same programs with `big-tree` itself give the real answer, on a rented machine as a step of another job (the commands are below once they have run here).
+and too much after it.** So the lab's shares are a first look. The same programs with `big-tree` itself give the real answer, on a rented machine as a step of another job (the commands are below).
 
 **Added at 09:15 UTC, after the programs ran in miniature on practice cards with an old lab file, before the training of the lab file that counts:**
 
@@ -123,7 +153,7 @@ players and an attacker. The splits among strong files are still read first.
 
 - **Another kind, `limped`:** somebody else has called before the flop while nobody had raised. B's file knows limps, but few of its rounds went there. `limped` and `!limped` also play among strong files.
 - **Which versions go on, by rule and not by eye** (`read.py pick`): the one that gains most over ours among strong files, both tables together, (1) with at most a third of our decisions borrowed, (2) with at most two thirds, (3) with any number of them,
-  but not all. (4) is the second one with our own play wherever somebody else limped. Versions that split by foreign sizes or change B's sizes can't be picked: they weren't played at both tables.
+  but not all. (4) is the second one with our own play wherever somebody else limped. Versions that split by foreign sizes or change B's sizes can't be picked: they weren't played at both tables. (`foreign` goes on beside the picked ones since 11:40 UTC, see above.)
 - **Fresh deals for those:** the best of many looks better than it is. So they play 2,000,000 other deals among strong files (seed 1,318,171), and that figure counts.
 - **Weak tables,** on the same cards for all: ours, B, the picked ones, and B at each street alone, after the flop, and everywhere but where somebody limped. So it shows **in which parts ours is ahead of B there**.
   - The exam's three weak kinds: 4,000 tables of 300 hands each, cards 1,318,173, players from the tuning seed 1,316,700. (Changed from 1,316,698 at 10:08 UTC, before the first weak table: that one is kept for the next council. The practice runs of these programs had played its first 20 tables of each kind, with weak old files; nobody looked at them for a choice.)
@@ -145,6 +175,37 @@ All of these held on the practice cards: B alone wins 0.000000 among five of B i
 - **Nearly as it is.** The council asks its file for four things: the chances of one hand, the chances of all hands, the drawing of a move, and which hands have no stored answer. A borrowing file already says the first two, for our seat and for anybody's.
 - **Missing, about 30 lines and a test:** passing on the other two (the outside bot's way of drawing and its gaps, at borrowed decisions only), and a council's name that takes `borrow:`.
 - **To be measured again before anybody trusts it:** the 5% rule, the notes' "plays like our file" and the prices were set on one plain file each. At the border between the files the guess of our own hands is only as good as the mixture is a real strategy.
+
+## The same with `big-tree` itself, on the rented machine (written, not launched)
+
+**The step is ready: `where/step.json`.** It takes the place of step `where` in the job of `claude/two-bots-folk-1` (`docs/research/runs/exam/after/steps.json`). That job's own code took it at $0 today: the config is accepted and every name in the commands is filled in.
+**It still needs a dry run of that job with this step,** as that plan asks, and this branch on main, because three of its programs come from here.
+
+| Part | What | Hands | Seeds |
+| --- | --- | --- | --- |
+| `run.sh` | All splits, one seat among five of B, of `big-tree`, and of B in our sizes. 61 pairs of version and table | 8,000,000 deals each, six hands a deal | 1,318,170 |
+| `sizes.sh` | Which foreign sizes. 18 pairs | the same deals | 1,318,170 |
+| `after.sh`, strong | Ours, B, the four picked versions and `foreign`, against B, R4 and the two strangers, both seatings (8 tables) | 2,000,000 deals each | 1,318,172 |
+| `after.sh`, weak | The same, and B at single parts. The exam's three kinds, the folk's open people | 40,000 tables a kind, 4,000 of the folk's, 300 hands each | cards 1,318,176 and 1,318,177, players 1,316,700 and 1,317,851 |
+| `after.sh`, fcpa6 | The same seven as at the strong tables | 400,000 deals each | 1,318,178 |
+
+- **Time: about 27 minutes if one of its 64 cores is as fast as one here and the bigger files cost nothing, 55 if they halve the speed.** All parts together are 28 core hours by the lab's measured times. So about $0.70 to $1.40 at $1.53 an hour. The step says 40 minutes expected, 75 at most.
+- **If that is too much:** `DEALS` 1,000,000 instead of 2,000,000 in the first two parts (both must have the same) saves about a third. The errors of the shares grow from about 0.05 to 0.07.
+- **Memory:** 16.5 GB for `big-tree`, 28.3 for B's file, 12 for R4 and the second stranger. All of it is mapped and shared, about 57 GB of the machine's 134. Nothing of it has to be made first. With B's small form it would be 33 GB, but that takes a step of its own
+  (`outside-small make`) and brings nothing on this machine.
+- **It goes on where it stopped:** every file that is whole is skipped, within a part too.
+- **How it is read:** `read.py` prints the same three pages as here. The picked versions are picked again, by the same rule, on `big-tree`'s own figures.
+- **Not in it: `big-tree` with the council, our best bot.** The council takes too long for so many versions (about 8 core seconds a table). So plain files are compared with plain files. Only if a borrowing file beats plain `big-tree` at both kinds of tables is it worth
+  building the council on it, and then it has to beat `big-tree` with the council.
+
+**What would settle what:**
+
+| If | Then |
+| --- | --- |
+| The misreading cost is most of `big-tree`'s 1.3 too | The next tree gets more sizes to answer, first at the place that `sizes.sh` names |
+| It isn't | The streets' shares say where, and more sizes aren't the next thing to buy |
+| A borrowing version is ahead of `big-tree` among strong files, not behind at the weak tables, and not out by the attacker | The council on a borrowing file is worth building |
+| None is | The idea is closed |
 
 ## Seeds
 

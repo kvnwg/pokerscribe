@@ -1,4 +1,4 @@
-"""LAUNCH.md's small steps for the rented job after the third exam (PLAN.md), and its readings::
+"""LAUNCH.md's small steps for a rented job with a short list of steps (PLAN.md), and its readings::
 
     python3 docs/research/runs/exam/after/prepare.py price          # which steps are on, and what they should cost
     python3 docs/research/runs/exam/after/prepare.py settings       # this run's tools/cloud file, with the account lines of an earlier
@@ -7,7 +7,14 @@
     python3 docs/research/runs/exam/after/prepare.py files          # every file the run takes from the bucket: name, size
     python3 docs/research/runs/exam/after/prepare.py result DIR     # how each step ended, and the readings that are there
 
-The steps, their switches and their commands: ``steps.json``. Standard library only."""
+Another job: ``prepare.py --job FOLDER price``, and so on. FOLDER holds that job's own ``steps.json`` and ``cloud-NAME.env.example`` (its ``RUN_NAME`` is NAME, and so are the
+settings and the config on the Mac), and if it needs them ``known.json`` and ``readers.py`` with ``READERS = {step: function(results folder) -> paragraphs}``. Without --job it is
+the job in this folder, after-1.
+
+``steps.json``: the ``steps``, their switches and their commands (tools/exam/steps.py). If a job needs more than ``files()`` and ``agents()`` here know, also ``files`` ({name: ``run``,
+``file``, ``bytes``, ``sha256``, ``cards``}; or, for a training whose small results are on the Mac, ``run``, ``cards``, ``record`` and ``at``, the place in the record's list of files) and
+``agents`` ({name: the agent with its files as {name}}). ``start``: the minutes before the first step can play. Standard library only."""
+import importlib.util
 import json
 import os
 import re
@@ -19,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, *[".."] * 5))
 CONF = os.path.expanduser("~/.config/pokerscribe")
 ACCOUNT = ("PROJECT", "BUCKET", "SERVICE_ACCOUNT")
-OLD, EXAMPLE, SETTINGS, CONFIG = "cloud-s1b-bp2-a0.env", "cloud-after-1.env.example", "cloud-after-1.env", "after-1.json"
+OLD = "cloud-s1b-bp2-a0.env"
 for x in (ROOT, HERE):
     if x not in sys.path:
         sys.path.insert(0, x)
@@ -31,14 +38,27 @@ from tools.exam import steps as S  # noqa: E402
 
 # The run that keeps each file in the bucket.
 RUNS = {"r-plus": "six-lean-1", "r4": "six-lean-1", "big-tree": "hands-file-2", "second": "stranger2", "stranger": "exam-trial-1"}
-START = 14          # minutes until the first step can play: the machine, the files, the build (the third exam: 15 with 6 more GB)
+START = 14          # minutes, if steps.json names none, until the first step can play: the machine, the files, the build (the third exam: 15 with 6 more GB)
 END = 3             # and from the last step until the machine is gone
 PRICE = 1.53        # dollars an hour, as the third exam's machine cost with everything
 AVERAGE = ("pays=0.06", "pays=0.24")        # the average's own safe price (docs/research/runs/council/room_safety/)
 
 
-def load(name: str) -> dict:
-    with open(os.path.join(HERE, name), encoding="utf-8") as f:
+def job(folder: str) -> None:
+    """The job of that folder from here on."""
+    global JOB, NAME, EXAMPLE, SETTINGS, CONFIG
+    JOB = os.path.abspath(folder)
+    found = [m[1] for f in sorted(os.listdir(JOB)) if (m := re.fullmatch(r"cloud-([a-z0-9-]+)\.env\.example", f))]
+    if len(found) != 1 or env(os.path.join(JOB, f"cloud-{found[0]}.env.example")).get("RUN_NAME") != found[0]:
+        raise SystemExit("the job's folder needs one cloud-NAME.env.example with RUN_NAME=NAME")
+    NAME, EXAMPLE, SETTINGS, CONFIG = found[0], f"cloud-{found[0]}.env.example", f"cloud-{found[0]}.env", f"{found[0]}.json"
+
+
+def load(name: str, none=None) -> dict:
+    at = os.path.join(JOB, name)
+    if none is not None and not os.path.exists(at):
+        return none
+    with open(at, encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -50,22 +70,40 @@ def agents() -> Dict[str, str]:
     assert AVERAGE[0] in today.split("&")
     safe, not_safe = today.replace(*AVERAGE) + "&agree=off", today + "&agree=off"
     big, b = MC.FILE % "big-tree", "plcp:{b}"
-    return {**{n: MC.FILE % n for n in ("r-plus", "r4", "second", "stranger")}, "big-tree": big, "big-tree-council": MC.council_on(big, today), "big-tree-average": MC.council_on(big, safe),
+    return {**load("steps.json").get("agents", {}), **{n: MC.FILE % n for n in ("r-plus", "r4", "second", "stranger")}, "big-tree": big, "big-tree-council": MC.council_on(big, today), "big-tree-average": MC.council_on(big, safe),
             "b": b, "b-council": MC.council_on(b, today), "b-average": MC.council_on(b, safe), "b-average-006": MC.council_on(b, not_safe)}
 
 
-def files() -> Dict[str, dict]:
+def files(more=()) -> Dict[str, dict]:
+    """Our own strategy files, and those of the job's steps.json that are named in ``more``."""
     with open(MC.SECOND, encoding="utf-8") as f:
         second = json.load(f)
-    return {**MC.our_files(), "second": {**{k: second[k] for k in ("file", "bytes", "sha256")}, "cards": "second", "read": MC.READ}}
+    ours = {**MC.our_files(), "second": {**{k: second[k] for k in ("file", "bytes", "sha256")}, "cards": "second", "read": MC.READ}}
+    return {**{n: {**(recorded(n, x, ours) if "record" in x else {k: x[k] for k in ("file", "bytes", "sha256")}), "cards": x["cards"], "read": MC.READ}
+               for n, x in load("steps.json").get("files", {}).items() if n in more}, **ours}
+
+
+def recorded(name: str, x: dict, ours: Dict[str, dict]) -> dict:
+    """A file of a training, by that training's own record on the Mac, so that no checksum is typed. The record's last file must be the one that is known here."""
+    at = os.path.expanduser(x["record"])
+    if not os.path.exists(at):
+        raise SystemExit(f"{name}: {x['record']} isn't there. It is a small file of the run {x['run']}: LAUNCH.md says how to get it")
+    with open(at, encoding="utf-8") as f:
+        made = json.load(f)["training"]["files"]
+    last = {k: made[-1][k] for k in ("file", "bytes", "sha256")}
+    if not any(RUNS.get(n) == x["run"] and last == {k: f[k] for k in last} for n, f in ours.items()) or made[x["at"]]["file"] != x["file"]:
+        raise SystemExit(f"{name}: {x['record']} is another training's record, or its list of files is another one")
+    return {k: made[x["at"]][k] for k in ("file", "bytes", "sha256")}
 
 
 def config(steps: List[dict] = None) -> dict:  # type: ignore[assignment]
     """The job's config: only the files, card tables and agents that a step with its switch on needs."""
     steps = json.loads(json.dumps(load("steps.json")["steps"] if steps is None else steps))
-    known, on = load("known.json"), [s for s in steps if s["on"] == "yes"]
+    known, on = load("known.json", {}), [s for s in steps if s["on"] == "yes"]
     needs = {n for s in on for n in S.wants(s)}
-    have = {n: f for n, f in files().items() if n in needs}
+    # Only a file that is needed is looked up: a switched-off step asks for no record.
+    extra = load("steps.json").get("files", {})
+    have = {n: f for n, f in files({n for n in extra if n in needs}).items() if n in needs}
     with open(MC.SECOND, encoding="utf-8") as f:
         cards = {"k200": {"dir": MC.FILES + "/k200", "files": MC.K200}, "second": {"dir": MC.FILES + "/k200-second", "files": json.load(f)["cards"]}}
     for s in steps:
@@ -74,8 +112,8 @@ def config(steps: List[dict] = None) -> dict:  # type: ignore[assignment]
         if s.get("kit") and s["on"] == "yes":
             top = os.path.join(ROOT, s["kit"])
             s["kit"] = {"dir": f"{MC.FILES}/{os.path.basename(s['kit'])}", "files": {f: MC.sha256_of(os.path.join(top, f)) for f in sorted(os.listdir(top)) if f.endswith((".py", ".sh"))}}
-    exam = MC.base("after-1", "", 1316601)
-    cfg = {"format": S.FORMAT, "name": "after-1", "about": "The rented job after the third exam (docs/research/runs/exam/after/PLAN.md). Written by prepare.py there; never changed once launched.",
+    exam = MC.base(NAME, "", 1316601)
+    cfg = {"format": S.FORMAT, "name": NAME, "about": f"A rented job of its own steps ({os.path.relpath(JOB, ROOT)}/PLAN.md). Written by docs/research/runs/exam/after/prepare.py; never changed once launched.",
            "engine": exam["engine"], "python": {p: MC.sha256_of(os.path.join(ROOT, p)) for p in S.PYTHON_FILES}, "cargo": exam["cargo"], "threads": 0, "files": have,
            "cards": {k: v for k, v in cards.items() if any(f["cards"] == k for f in have.values())}, "fetched": ["b"] if "b" in needs else [], "processed": {},
            "trained": {"stranger": {**MC.trained(10, 1), **MC.kept()["stranger"]}} if "stranger" in needs else {},
@@ -88,16 +126,18 @@ def config(steps: List[dict] = None) -> dict:  # type: ignore[assignment]
 
 
 def reuse(cfg: dict) -> List[str]:
-    return [f"{RUNS[n]}:{f['file']}" for n, f in cfg["files"].items()] + [f"{RUNS[n]}:{S.R.PREFIX}{n}.bps" for n in cfg["trained"]]
+    runs = {**RUNS, **{n: x["run"] for n, x in load("steps.json").get("files", {}).items()}}
+    return [f"{runs[n]}:{f['file']}" for n, f in cfg["files"].items()] + [f"{runs[n]}:{S.R.PREFIX}{n}.bps" for n in cfg["trained"]]
 
 
 def price() -> str:
-    lines, minutes = [], START + END
+    start = load("steps.json").get("start", START)
+    lines, minutes = [], start + END
     for s in load("steps.json")["steps"]:
         minutes += s["expects"] if s["on"] == "yes" else 0
         lines.append(f"{s['name']}: " + (f"on, about {s['expects']} minutes, ${s['expects'] * PRICE / 60:.2f}" if s["on"] == "yes" else f"off, {s['why off']}"))
-    return "\n".join([*lines, f"the machine itself: {START} minutes before the first step, {END} after the last one, ${(START + END) * PRICE / 60:.2f}",
-                      f"together about {minutes} minutes and ${minutes * PRICE / 60:.2f}, cap ${float(env(os.path.join(HERE, EXAMPLE))['BUDGET_USD']):.2f}"])
+    return "\n".join([*lines, f"the machine itself: {start} minutes before the first step, {END} after the last one, ${(start + END) * PRICE / 60:.2f}",
+                      f"together about {minutes} minutes and ${minutes * PRICE / 60:.2f}, cap ${float(env(os.path.join(JOB, EXAMPLE))['BUDGET_USD']):.2f}"])
 
 
 def env(path: str) -> Dict[str, str]:
@@ -111,10 +151,10 @@ def settings(conf: str = CONF) -> str:
         if os.path.exists(f):
             return f"{f} already exists: stop"
     made, old = config(), env(os.path.join(conf, OLD))
-    kits = [s["kit"] for s in load("steps.json")["steps"] if s["on"] == "yes" and s.get("kit")]
+    kits = list(dict.fromkeys(s["kit"] for s in load("steps.json")["steps"] if s["on"] == "yes" and s.get("kit")))
     change = {**{k: old[k] for k in ACCOUNT}, "TRAINER_CONFIG": path, "REUSE_ARTIFACTS": ",".join(reuse(made)),
               "TRAINER_FILES": ",".join([{"k200": "~/abstraction/k200", "second": "~/abstraction/k200-second"}[c] for c in made["cards"]] + kits)}
-    with open(os.path.join(HERE, EXAMPLE), encoding="utf-8") as f:
+    with open(os.path.join(JOB, EXAMPLE), encoding="utf-8") as f:
         text = "".join(f"{k}={change[k]}\n" if (k := line.split("=", 1)[0]) in change else line for line in f)
     for at, what in ((path, json.dumps(made, indent=1) + "\n"), (new, text)):
         with open(at, "x", encoding="utf-8") as f:
@@ -129,7 +169,7 @@ def sources(conf: str = CONF) -> str:
     def git(*x: str) -> str:
         return subprocess.run(["git", *x], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
 
-    if git("status", "--porcelain", "--", "engine", "tools", os.path.relpath(HERE, ROOT)) or got != json.loads(json.dumps(config())):
+    if git("status", "--porcelain", "--", "engine", "tools", os.path.relpath(HERE, ROOT), os.path.relpath(JOB, ROOT)) or got != json.loads(json.dumps(config())):
         return "SOURCES DIFFER: stop"
     return f"sources match: commit {git('log', '-1', '--format=%h')}. On: " + ", ".join(s["name"] for s in got["steps"] if s["on"] == "yes")
 
@@ -186,23 +226,42 @@ def where(folder: str) -> List[str]:
     return out
 
 
-READERS = {"folk": read_folk.page, "br6": br6, "small": small, "where": where}
+def longer(folder: str) -> List[str]:
+    """The nine tables' own program has read them, on the machine, by the rule on its page (docs/research/runs/trainer_hands/full_size/LONGER.md)."""
+    with open(os.path.join(folder, "after-longer--answer.txt"), encoding="utf-8") as f:
+        return [f.read().strip()]
+
+
+READERS = {"folk": read_folk.page, "br6": br6, "small": small, "where": where, "longer": longer}
 CALLED = {"done": "done", "off": "switched off", "failed": "**FAILED**", "no time": "**not started**", "stopped": "stopped, and goes on", "started": "playing", "refused": "**REFUSED, and the job stopped**"}
 
 
 def result(folder: str) -> str:
-    folder = os.path.expanduser(folder)
-    out = ["# The rented job after the third exam", ""]
+    folder, readers = os.path.expanduser(folder), dict(READERS)
+    if os.path.exists(os.path.join(JOB, "readers.py")):
+        spec = importlib.util.spec_from_file_location("readers_" + NAME.replace("-", "_"), os.path.join(JOB, "readers.py"))
+        its = importlib.util.module_from_spec(spec)     # type: ignore[arg-type]
+        spec.loader.exec_module(its)                    # type: ignore[union-attr]
+        readers.update(its.READERS)
+    out = [f"# The rented job {NAME}", ""]
     for s in load("steps.json")["steps"]:
         got = S.read_json(folder, f"{S.PREFIX}{s['name']}.json") or {}
         out += [f"## {s['name']}: {CALLED.get(got.get('state'), 'not reached yet')}" + (f" after {got['seconds'] / 60:.0f} minutes" if got.get("seconds") else ""), "", s["about"] + ".", ""]
         out += [f"Why: {got['why']}", ""] if got.get("why") else []
-        if got.get("state") == "done" and s["name"] in READERS:
-            out += [*(y for x in READERS[s["name"]](folder) for y in (x, "")), ""]
+        if got.get("state") == "done" and s["name"] in readers:
+            try:
+                out += [*(y for x in readers[s["name"]](folder) for y in (x, "")), ""]
+            except Exception as e:      # noqa: BLE001  one step's files never hide another step's answer
+                out += [f"**ITS RESULTS COULDN'T BE READ** ({type(e).__name__}: {e}). Its files are in the bucket.", ""]
     return "\n".join(out)
 
 
+job(HERE)
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--job"] and len(sys.argv) > 3:
+        job(sys.argv[2])
+        del sys.argv[1:3]
     what = {"price": price, "settings": settings, "sources": sources, "files": stored, "result": result}
     if len(sys.argv) < 2 or sys.argv[1] not in what:
         raise SystemExit(__doc__)

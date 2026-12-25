@@ -37,7 +37,7 @@ pub struct BeforeTheFlop {
 }
 
 impl BeforeTheFlop {
-    fn with_groups_after(after: [u64; 3]) -> BeforeTheFlop {
+    pub(crate) fn with_groups_after(after: [u64; 3]) -> BeforeTheFlop {
         BeforeTheFlop { kinds: Preflop::with_deck(Deck::new(13)), after }
     }
 }
@@ -87,7 +87,7 @@ pub fn cut(path: &Path) -> io::Result<StrategyFile> {
     for block in (0..to.len() as u32).filter(|&b| to.block_street(b) == 0) {
         for bucket in 0..to.block_buckets(block) {
             debug_assert_eq!(probs.len(), to.block_start(block, bucket));
-            file.probs.with(from.block_start(block, bucket), to.block_actions(block), |set| {
+            file.probs.row(&from, block, bucket, |set| {
                 visited += set.iter().any(|&q| q > 0) as u64;
                 probs.extend_from_slice(set);
             });

@@ -26,6 +26,8 @@
 //! blueprint post-process --strategy FILE --out FILE --how before-the-flop
 //! blueprint pack --strategy FILE --out FILE
 //! blueprint unpack --packed FILE --out FILE
+//! blueprint small look IN
+//! blueprint small make|check|undo IN OUT
 //! blueprint latency record|run|hardest --option value ... (agents blueprint:FILE[?read=RULES])
 //! blueprint --config FILE --checkpoint-dir DIR [--resume] [--threads T]
 //! ```
@@ -63,6 +65,12 @@
 //! it, and its files are strategy files like any other. It reports each minute unless told
 //! otherwise. `train --snapshots N1,N2,...` writes the strategy at those iterations too, and
 //! `--report-minutes R` sets the reports, for either way of training.
+//!
+//! `small` turns a strategy file into its small form (`blueprint::small`): the same numbers, a fraction
+//! of the room, and every command that plays a file takes it. `look` says what the file holds and how small
+//! it would be, and writes nothing. `make` writes OUT, `check` asks every number of IN in OUT and
+//! fails if one differs, `undo` makes the ordinary file again, byte for byte. All cores
+//! (`RAYON_NUM_THREADS` for fewer).
 //!
 //! `train`, the stages and `info` give each strategy file's fingerprint: a hash of the file
 //! without the time its training took (`StrategyFile::fingerprint`), so that two runs with the
@@ -630,7 +638,7 @@ fn lbr_command(a: &Args) -> Result<(), String> {
         let header = if load.is_map() {
             StrategyFile::read_header(&path)
         } else {
-            StrategyFile::load(&path).map(|f| f.header)
+            StrategyFile::open(&path, load).map(|f| f.header)
         }
         .map_err(|e| e.to_string())?;
         measure(
@@ -1041,7 +1049,7 @@ fn compare(a: &Args) -> Result<(), String> {
 }
 
 fn info(path: &Path) -> Result<(), String> {
-    let file = StrategyFile::load(path).map_err(|e| e.to_string())?;
+    let file = StrategyFile::open(path, Load::Map).map_err(|e| e.to_string())?;
     let mut line = json!(file.header);
     line["fingerprint"] = json!(fingerprint(path)?);
     println!(
@@ -1739,6 +1747,56 @@ fn unpack(a: &Args) -> Result<(), String> {
     append(a.get("log"), &line)
 }
 
+/// `small look|make|check|undo`: strategy files in the small form (`blueprint::small`). One JSON line each. `check`
+/// fails if one number differs, or if anything else isn't as it should be.
+fn small(args: &[String]) -> Result<(), String> {
+    use crate::small::make;
+    let started = Instant::now();
+    let args: Vec<&str> = args.iter().map(|a| a.as_str()).collect();
+    let named = |path: &str, e: std::io::Error| format!("{path}: {e}");
+    let of_made = |x: make::Made, line: &mut serde_json::Value| {
+        let (all, rows) = (x.all, |n: u64| n as f64 / (x.all.never + x.all.one_move + x.all.mixed) as f64);
+        line["old_bytes"] = json!(x.old_bytes);
+        line["small_bytes"] = json!(x.new_bytes);
+        line["times_smaller"] = json!(x.old_bytes as f64 / x.new_bytes as f64);
+        line["rows_never_reached"] = json!(rows(all.never));
+        line["rows_with_one_move"] = json!(rows(all.one_move));
+        line["rows_mixed"] = json!(rows(all.mixed));
+        line["directory_bytes"] = json!(x.directory_bytes);
+        line["all"] = json!(all);
+        line["by_street"] = json!(x.by_street);
+    };
+    let mut line = json!({"command": format!("small {}", args.first().unwrap_or(&"")), "in": args.get(1), "out": args.get(2)});
+    let mut wrong = None;
+    match args[..] {
+        ["look", file] => of_made(make::look(Path::new(file)).map_err(|e| named(file, e))?, &mut line),
+        ["make" | "undo", _, out] if Path::new(out).exists() => return Err(format!("{out} is there already")),
+        ["make", file, out] => {
+            of_made(make::make(Path::new(file), Path::new(out)).map_err(|e| named(file, e))?, &mut line)
+        }
+        ["check", file, small] => {
+            let found = make::check(Path::new(file), Path::new(small)).map_err(|e| format!("{file} and {small}: {e}"))?;
+            line["numbers"] = json!(found.numbers);
+            line["different"] = json!(found.different);
+            line["problems"] = json!(found.problems);
+            line["the_same"] = json!(found.is_same());
+            if !found.is_same() {
+                let first = found.first.iter().chain(&found.problems).cloned().collect::<Vec<_>>().join("; ");
+                wrong = Some(format!("{small} is NOT the same as {file}: {} numbers differ. {first}", found.different));
+            }
+        }
+        ["undo", file, out] => {
+            line["bytes"] = json!(make::undo(Path::new(file), Path::new(out)).map_err(|e| named(file, e))?);
+        }
+        _ => return Err("small look IN, small make IN OUT, small check IN OUT, or small undo IN OUT".into()),
+    }
+    line["threads"] = json!(rayon::current_num_threads());
+    line["seconds"] = json!(started.elapsed().as_secs_f64());
+    line["peak_resident_bytes"] = json!(peak_resident_bytes());
+    append(None, &line)?;
+    wrong.map_or(Ok(()), Err)
+}
+
 /// `--seat K`: a seat of the table, or every seat when left out.
 fn seat(a: &Args, players: usize) -> Result<Option<usize>, String> {
     a.get("seat")
@@ -1932,6 +1990,7 @@ pub fn main() -> ExitCode {
     let result = match args.first().map(|s| s.as_str()) {
         Some("info") if args.len() == 2 => info(Path::new(&args[1])),
         Some("latency") => latency(&args[1..]),
+        Some("small") => small(&args[1..]),
         // `table-match` is the library's (`blueprint::table_match`, which the search crate's
         // `search table-match` shares).
         Some("table-match") => {
@@ -1956,7 +2015,7 @@ pub fn main() -> ExitCode {
         }),
         None => Err(
             "a command: train, lbr, reference, bench, speeds, size, compare, gate, export, \
-                     respond, respond-value, table-match, post-process, pack, unpack, latency or info"
+                     respond, respond-value, table-match, post-process, pack, unpack, small, latency or info"
                 .into(),
         ),
     };

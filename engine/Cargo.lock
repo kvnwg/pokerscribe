@@ -337,6 +337,7 @@ name = "folk"
 version = "0.1.0"
 dependencies = [
  "arena",
+ "blueprint",
  "council",
  "eval",
  "exam",

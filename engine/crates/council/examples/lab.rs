@@ -255,7 +255,7 @@ fn main() {
     };
     assert!(tables.kind.is_none_or(|kind| kind.open(weak)), "--tables: a tuning seed");
     let same = seed == weak && ((1_316_601..=1_316_700).contains(&weak) || tables.kind.is_some_and(|kind| kind.open(weak)));
-    assert!([1_317_111..=1_317_200, 1_317_781..=1_317_800, 1_317_941..=1_317_980].iter().any(|x| x.contains(&seed)) || same, "--seed: one of the council's, or the same as --tables");
+    assert!(council::is_ours(seed) || same, "--seed: one of the council's, or the same as --tables");
     let config = SessionConfig {
         first: number("first", "0"),
         hands: number("hands", "300") as u32,
