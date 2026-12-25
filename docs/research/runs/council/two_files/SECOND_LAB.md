@@ -4,6 +4,8 @@ SECOND LAB: READY for machines 2, 3, 4 and 5, since 18:46 UTC, with a repaired s
 
 **18:46 UTC, 25 December 2026. No figure yet. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees). Machines 3 and 5 are new, with p = 0.4 (the manager's word of 18:22 UTC, before any figure).
 
+**Machine 2 pulled at 18:22, before the repair, and trains without the guard: it will be killed too.** Stop that `second_lab.sh`, pull this branch and give the same command again. The same holds for every start before 18:46.
+
 ## Memory: what went wrong at 18:36 and what is different now
 
 The first training ran out of memory on two machines: mine after 20 of 40 minutes (p = 0.2), machine 3 after 9 (p = 0.4). Weak players lead the training to many more places of the tree, and each new place takes memory. My estimate of 11 GB was wrong, and the trial of one minute couldn't show it.
