@@ -13,7 +13,7 @@ run() { # its file, command
   local f=$1; shift; [ -s "$f" ] && return
   "$@" --threads $T --out "$f.part" > "$f.log" 2>&1 && mv "$f.part" "$f" && log "$f" || log "$f FAILED: $(tail -c 200 "$f.log")"
 }
-versions() { python3 "$D/read.py" versions "$OUT"; }      # name, a tab, its words: the prices come from the strikes
+versions() { python3 "$D/read.py" versions "$OUT"; }      # its key, a tab, its words: the prices come from the strikes
 case "${1:?}" in
 strikes)
   for who in "margin &margin=2" "nobluff &bluffs=off" "nobluffold &bluffs=off&folds=off"; do for slot in 0 1 2 3 4 5 6 7; do n=${who%% *}
@@ -23,7 +23,10 @@ strikes)
   done; done;;
 paper)
   run paper/acts_gave.csv "$X/gifts" --file "$F" --who limps:1,small:1,small:3,gives:6,stays,calls --tables 1316627 --seed 1317941 --sessions 200 --hands 20 --price 100 --shown 400
-  versions | cut -f2 | grep -o 'pays=[0-9.]*' | sort -u | while IFS== read -r _ price; do for w in limps:1 small:1 small:3 gives:6 stays calls; do n=${w//:/}
+  versions | grep -v rich= | while IFS=$'\t' read -r key words; do n=calls-$key
+    run paper/notes_$n.txt "$X/warm" --file "$F" --council "$words" --weak calls --tables 1316627 --seed 1317947 --sessions 400 --hands 3,5,10 --write 16 --odds paper/odds_$n.txt --chips paper/chips_$n.txt < /dev/null
+  done
+  versions | grep -v rich= | cut -f2 | grep -o 'pays=[0-9.]*' | sort -u | while IFS== read -r _ price; do for w in limps:1 small:1 small:3 gives:6; do n=${w//:/}
     run paper/notes_${price}_$n.txt "$X/warm" --file "$F" --council "salt=1&home=seat&pays=$price&credit=7.5&agree=off" --weak $w --tables 1316627 --seed 1317941 --sessions 60 --hands 3,5,10,20 --write 1 --odds paper/odds_${price}_$n.txt < /dev/null
   done; done;;
 caller)

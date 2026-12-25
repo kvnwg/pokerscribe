@@ -7,13 +7,22 @@
 | Today's safer council | +0.02 ± 0.07 | **+0.29 ± 0.08** |
 | The new one, "the average" | **+0.48 ± 0.12** | **+0.92 ± 0.13** |
 
-**Today's council, all 16 sessions: no, a strike doesn't pay for itself, but only just.** An open hand costs a faker 0.30 big blinds and brings +0.298 ± 0.066 with `trap6`, +0.106 ± 0.051 with `fcpa6` (`reading-today16.txt`).
+**Today's council stays within its bar, also against `trap6` and also on the outside bot's file.** The best trick is worth about +2 bb/100 over a session, and +5 is allowed.
 
-- **The best trick found so far is worth +1.7 ± 0.5 bb/100 over a session, and +5 is allowed.** Somebody calls at most one big blind for 5 hands and then strikes until the credit is used up. That is the earlier test's arithmetic with `trap6`'s figure (+0.8 ± 0.5 with `fcpa6`'s). Even at 0.43 a hand, two errors more, it would be +2.6.
-- **Still open:** somebody who pays for more open hands by calling everything. That is counted next.
-- **On the outside bot's file: yes, a strike pays for itself, by a little** (05:50 UTC, 16 sessions, `reading-on-b16.txt`). `trap6` brings +0.347 ± 0.049 a hand there for the price of 0.30, `fcpa6` +0.193 ± 0.066.
-- **Whether that breaks the bar of +5 is being measured** (05:58 UTC). The dear way to buy more hands is to call everything for 10 hands. My first sum said +8.7 ± 4.0 bb/100 over a session (`reading-paper-b.txt`), **but it counts the calling too cheaply:** 54 big blinds, which is what it costs among five plain files. Among five open councils the callers lost 180 ± 24 in the same
-hands, because the councils bet more for value against them. Then the trick loses money. The proper count, with 400 sessions of chips and strikes at councils that met such a caller, plays now. Without calling, the best trick there is +2.2 ± 0.4.
+| Today's safer council, 16 sessions | Our bigger tree's file | The outside bot's file |
+| --- | --- | --- |
+| `trap6` wins from five open councils, big blinds a hand | +0.298 ± 0.066 | **+0.347 ± 0.049** |
+| `fcpa6` | +0.106 ± 0.051 | +0.193 ± 0.066 |
+| Does a strike bring more than its price of 0.30? | No, but only just | **Yes, by a little** |
+| The best trick over a session: calls at most one big blind for 5 hands, strikes until the credit is gone | +1.7 ± 0.5 | **+2.2 ± 0.4** |
+| Calls everything for 5 hands to buy more open ones | (follows) | -4.2 ± 3.1 |
+| Calls everything for 10 hands | (follows) | -8.8 ± 5.7 |
+
+- **Why a strike can bring more than its price and the trick still doesn't pay:** the accounts book far less than acting weak costs. Who calls everything for 10 hands loses 92 ± 7 big blinds to five open councils, and buys 187 hands that bring 65.
+- **Without a bar:** who leaves when the credit is gone and comes back under a new name wins +5.8 ± 1.0 bb/100 from one council alone, +25 ± 4 from five (the outside bot's file, `trap6`). With `fcpa6` it was +2.6 ± 1.5 and +10.7 ± 6.0. So names that change stay the weak spot, and more so than we thought.
+- **A higher price would leave more room:** 0.09 instead of 0.06. What that costs at weak tables is measured below.
+- **Not counted here:** a live faker with `trap6`, and attackers who plan ahead.
+- Readings: `reading-today16.txt`, `reading-on-b16.txt`, `reading-caller-b.txt`. An earlier sum here said +8.7 ± 4.0 for the caller (`reading-paper-b-gifts.txt`). It was wrong: it took what calling costs among five plain files, 54 big blinds instead of 92.
 
 **Next: what a safe version costs at weak tables.** The plan for it is below, "A safe version".
 
