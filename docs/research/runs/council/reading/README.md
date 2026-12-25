@@ -37,7 +37,7 @@ The candidates, on other players of the same makers, less than the average's:
 
 | Bits saved | Without the related kind | With all four kinds |
 | --- | --- | --- |
-| The average itself loses | 0.495 | 0.356 |
+| The average itself loses (in the council's own sessions) | 0.495 (0.495) | 0.356 (0.367) |
 | Softer weights (15, 5) | 0.022 ± 0.002 | 0.020 ± 0.002 |
 | Fitted models, floor 0.1 (the first try) | 0.071 ± 0.008 | 0.000 ± 0.004 |
 | **Fitted models, floor 0.03, in sessions that the council plays** | **0.044 ± 0.011** | **0.011 ± 0.004** |
