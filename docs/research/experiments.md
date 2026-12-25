@@ -12378,6 +12378,19 @@ The four kinds of model in our council aren't the right people, and weighing the
 - **Not built:** a learned reader (one network, trained on many makers and recorded hands). A guess: 10 to 15 with the account if it closes half of the open bits. Proposed first: more makers of our own.
 - **Not tested: safety.** Corrected models are easier to fool: ten faked folds in a row move a model from 50% to 79%. Nothing is adopted, every switch is off by default.
 
+## The council's version after the next one: neither single people nor single people with fitted models passed (25 Dec 2026, $0)
+
+**`runs/council/after_next/README.md`.** V1b (`agree=off&bluffs=agree`) against X1 (the same with 200 single real people as a fifth kind) and X2 (X1 with `pull=1:1:0.03`, models fitted to each player). Rule, sizes and seeds (1,318,461 to 1,318,520) written first, each candidate at its own safe price, 680 fresh sessions of 300 hands, read once. bb/100, priced. The figure that chooses is half the folk, half the mean of the four other places; the bar was 2.5 errors over V1b.
+
+| | Price | Less V1b | In errors |
+| --- | --- | --- | --- |
+| X1 | 0.16 | +1.8 ± 1.2 | 1.5: no |
+| X2 | 0.17 | +3.4 ± 1.5 | 2.3: no |
+
+- **X1's no is a real one:** a true lead of +5 would have passed with a chance of about 0.95.
+- **X2's no is a narrow one.** What it adds over X1 is the fitting (+1.6 ± 1.5 over all, +4.1 ± 1.3 over V1b at the learned players, where single people sit out). That split was looked for afterwards, so it is asked again alone on fresh cards: `runs/council/fitting/`.
+- **V1b here weighs an agreed bluff the first way** (by the average of the kinds). Main weighs it by the kind that sees the least since commit 5903579d0. So these prices aren't carried over.
+
 ## A fifth kind of model for the council, made of single people: not shown at real people, so it stays out (25 Dec 2026, $0)
 
 **`runs/council/people/README.md`.** 200 single people learned from five other sites, as a fifth kind beside our four. Rules and seeds (1,317,986 to 1,318,045) written first, every figure read once. bb/100, priced, 80 sessions of 300 hands a place, the usual caution, price 0.06.

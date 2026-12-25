@@ -30,7 +30,7 @@ Priced (every changed move played out 60 times against the very players), and be
 - **At the invented players it rather costs:** -3.5 ± 2.4 priced, -5.2 ± 2.3 in chips. The rule's bar for a loss isn't reached (1.5 errors of 2.5), but nothing is won there either.
 - **The +7.5 ± 2.1 of `../people/` at the four other places didn't come back.** Here the mean of those four is about +0.2 ± 1.4. There P was held against the average of four at one price (0.06), here against V1b, each at its own price. A good figure that was not asked for beforehand often shrinks on fresh cards. That is why it was asked again.
 - **At the learned players X1 is V1b with a lower price,** because P sits out there. So its +0.5 ± 0.5 there comes from two cents of price alone. At the folk two cents are worth more, roughly 1 to 2 (`../people/`).
-- **Point 3 of the rule (V1 and V0) can't change this answer any more.** X1 falls at point 2, and so did X2 later. Those tables still play, for V1b's own sake.
+- **Point 3 of the rule (V1 and V0) can't change this answer any more.** X1 falls at point 2, and so did X2 later. Those tables were not played.
 
 ## Step 2, X2 on the same cards
 
@@ -48,6 +48,27 @@ X2 at its own price, 0.17 (`readings/chips-second.txt`). Everything as in the ta
 - **The learned players show the fitting by itself.** Single people sit out there, so X2 is V1b with the fitting, at 0.17 instead of 0.18. It is +4.1 ± 1.3 ahead. X1, with two cents less than V1b and no fitting, was only +0.5 ± 0.5 ahead there, so price isn't the reason.
 - **One cent of price** costs about 0.8 at the folk (`../people/`), so it makes about 0.4 of the +3.4.
 - **The copies of the players answered as the players do:** 0 moves missed of 1,878,943 at the folk and at `gut`, where a copy is needed.
+
+## Step 3: speed
+
+Milliseconds, one thread, nothing beside it, 600 hands on practice cards at amateurs (`readings/speed.txt`). A move is a decision and the bookkeeping of everybody's moves before it ("notes"). It decides nothing.
+
+| | A decision: middle | 95% | Slowest | By street, 95%: preflop, flop, turn, river | Notes, on average |
+| --- | --- | --- | --- | --- | --- |
+| V0, today's | 2.1 | 5.9 | 10.9 | 5.7, 6.3, 7.4, 4.0 | 14.6 |
+| V1 | 0.2 | 8.0 | 16.9 | 8.0, 8.6, 7.9, 4.8 | 13.4 |
+| V1b | 0.2 | 6.8 | 11.3 | 7.0, 7.1, 6.3, 3.9 | 11.6 |
+| X1 | 0.2 | 13.6 | 20.7 | 14.1, 13.1, 10.8, 5.2 | 16.6 |
+| X2 | 0.2 | 18.7 | 36.6 | 19.2, 18.8, 18.3, 11.0 | 36.5 |
+
+No decision came near a quarter of a second. The fitting costs most in the notes: they take about twice as long as X1's.
+
+## What was left out, and what changed in the container
+
+- **The tables of V1 and V0 were not played** (20:00 UTC, agreed with the manager). Point 3 of the rule only counts for a candidate that passes point 2, and none did. The machine went to the next question instead (`../fitting/`).
+- **No trick on paper (step 4)**, for the same reason.
+- **To train the lab file,** the container's setting `vm.overcommit_memory` had to be 1, and `hands_lab` was built from its copy in `../../trainer_hands/programs/`. Neither is in the repo's code.
+- **The rows** of the strikes and the tables: `rows.tar.xz`.
 
 ## Which V1b this is
 
