@@ -1,6 +1,6 @@
 # A second file for open hands: the kit
 
-**READY FOR THE PR: the second file's kit** (25 December 2026, 19:50 UTC). Nothing is launched, $0 spent. The form stays empty until the lab has chosen it. One more reading at $0 is coming, and nothing waits for it: whether the attackers' price grows with the length (end of part 1).
+**READY FOR THE PR: the second file's kit** (25 December 2026, 19:50 UTC). Nothing is launched, $0 spent. The form stays empty until the lab has chosen it. Two more readings at $0 are coming, and nothing waits for them: whether off6 and trap6 win more from a longer training (end of part 1; fcpa6 doesn't).
 
 **Like you're five.** Our best bot, `big-tree`, plays well against everybody. A bot that practised with bad players takes much more from bad players, but clever ones take much more from it. So it can't be our bot. The new idea is to keep both: the good one plays, and only when everybody still in the hand is surely a bad player, the practised one plays that one hand. This kit makes the practised one at full size.
 
@@ -57,7 +57,14 @@ It is the kit of the training with weak seats (`../weak_seats_full/`, parked) fo
 - **The job shows it by itself:** its three files, after 204, 409 and 818 million rounds, sit at the same weak tables on the same cards. If the last doubling still brings 1 bb/100 or more, ask for a longer one.
 - **One length for all three chances,** because they are equally fast: the same 6 million rounds took 577 seconds with nobody weak, 651 with 0.2 and 647 with 0.4. An earlier reading with 0.2 was slower, 0.70 of the plain speed. The plan takes that one, 139,000 rounds a second on the big machine. 0.4 was never read with 62 threads. If it is much slower, the first 12 minutes show it.
 - **Fewer rounds than planned aren't a drama:** at minute 135 the training ends wherever it is, and `result` asks only under 60% of them.
-- **Does the price grow with the length too?** fcpa6, off6 and trap6 are playing the length test's files right now (19:50 UTC).
+- **What attackers win doesn't visibly grow with the length.** Four times the rounds, 60,000 deals a file, the same deals for all, bb/100 more than from the file with nobody weak:
+
+| | After 1.5 million | After 6 million | Four times the rounds |
+| --- | --- | --- | --- |
+| fcpa6, chance 0.2 | +11.0 ± 2.3 | +13.7 ± 2.3 | +2.7 ± 2.9 |
+| fcpa6, chance 0.4 | +30.0 ± 2.5 | +29.6 ± 2.5 | -0.4 ± 3.0 |
+
+  The gain at the weak tables grew by 5.3 and 7.7 over the same steps. off6 and trap6 are still playing (20:30 UTC). In the first lab off6 won the most from every file, 1.3 to 1.8 times what fcpa6 won.
 
 ## 2. The stops, and what is measured instead
 
