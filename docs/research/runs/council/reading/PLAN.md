@@ -155,6 +155,11 @@ this sort, so one of two tries: if it wins, it must win again on sessions 40 to 
 **The race at our own players, read at 05:47 UTC.** Over the plain file, without the related kind and without caution, 40 sessions a maker: floor 0.01 +113 ± 9, floor 0.03 +111 ± 9, floor 0.05 +96 ± 10, pull 0.5 with floor 0.01 +93 ± 8, the average +64 ± 8. The first two are within one error, so the fewer bits by P decide, and
 P of the floor of 0.03 is measured now (`played3`, the four makers together). A program picks and starts the fresh players at once, so nobody reads in between.
 
+**The pick was the floor of 0.03** (`pull=1:1:0.03`), by P: 0.393 bits against 0.420 with 0.01. **At the fresh players it wins, read at 06:05 UTC:** +19.8 ± 6.5 more than the average, 3.0 errors, without the related kind and without caution (formula +5 ± 11, amateur +27 ± 13, learned +28 ± 9).
+
+**The repeat** (written at 06:07 UTC, before it plays): sessions 40 to **119** of the same seeds, 80 a kind and not 40. The lead is smaller than at our own players, and 40 sessions would miss a true lead of 20 nearly every other time. Read once, when all have played. It asks for 2.5 errors by itself, the first 40 sessions not
+counted. With the account beside it, in the same sessions, for the record.
+
 ## Seeds
 
 | What | Players | Cards |
@@ -167,7 +172,7 @@ P of the floor of 0.03 is measured now (`played3`, the four makers together). A 
 | Chips at the practice players, for learning | 1,317,891 | 1,317,904 (G), 905 (T), 906 (D), 907 (R) |
 | Chips at the practice players, for checking | 1,317,893 | 1,317,908 (G), 909 (T), 910 (D), 911 (R) |
 | Chips, beside step 3 | 1,316,608 | the room's 1,317,731, 1,317,732, 1,317,733 |
-| Chips, fresh players and cards | 1,316,694 | 1,317,901 (formula), 1,317,902 (amateur), 1,317,903 (learned) |
+| Chips, fresh players and cards (sessions 0 to 39 the test, 40 to 119 the repeat) | 1,316,694 | 1,317,901 (formula), 1,317,902 (amateur), 1,317,903 (learned) |
 | Second round: bits in sessions the council plays | 1,317,891 and 1,316,608 again | 1,317,881 |
 
 40 sessions a kind. The others are held for follow-ups. The 200 others of the right maker are the room's (1,317,723). The lab file is made as in the room's plan: 60 card groups, 128 hands a deal, 30 million rounds, training 1,317,721. Four threads don't

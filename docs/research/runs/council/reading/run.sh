@@ -38,6 +38,6 @@ for step in "$@"; do case $step in
   own) AWAY=1 table "${NAME:?}" 1317891 1317904,1317905,1317906,1317907 0 "${SESSIONS:-40}" "G T D R" ;;
   owncheck) AWAY=1 table "${NAME:?}" 1317893 1317908,1317909,1317910,1317911 0 "${SESSIONS:-40}" "G T D R" ;;
   chips) table "${NAME:?}" 1316608 1317731,1317732,1317733 0 40 ;;
-  fresh) table "${NAME:?}" 1316694 1317901,1317902,1317903 0 40 ;;
+  fresh) table "${NAME:?}" 1316694 1317901,1317902,1317903 "${FIRST:-0}" "${SESSIONS:-40}" ;; # FIRST=40 SESSIONS=80: the repeat
   *) echo "no step $step"; exit 1 ;;
 esac; done
