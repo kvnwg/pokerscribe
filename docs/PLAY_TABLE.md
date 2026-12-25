@@ -98,6 +98,7 @@ So it is level with R4 at one table and about 6 behind at the other two. R4's fi
 **Against strong players it is surely weaker than that**: it sorts hands into 10 groups a street where R4 has 200, and R4 was
 trained for much longer. Among five of B0, our old rule engine, it lost
 5.1 ± 6.0, where a file of the big size once won 2.5 ± 3.2 and 8.4 ± 3.2. That is a rough sign and no more.
+Among five of the strong outside bot it loses 7.3 ± 0.3 (`docs/research/runs/watch_bot/README.md`).
 
 Longer training would help a little against the amateurs (2.5 million rounds: +2.4, 6 million: +6.8) and nothing that could
 be seen at the other two tables. That is why the script stops at six million.
