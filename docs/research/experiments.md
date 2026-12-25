@@ -12275,6 +12275,7 @@ No file and no strength result. `runs/trainer_hands/full_size/RESULTS.md`.
 - **Checked:** no update is lost, compared as whole numbers at every stop, save, resume and SIGTERM, and the tests fail when the merge is broken on purpose. One thread's run is the same bit for bit as before.
 - **On 4 cores:** waits 0.30 to 0.02 a round, speed 4% lower (9% lower on 2 threads, the same on 1). There is no queue to cure there, so this says nothing about 64.
 - **Next, ready and not launched:** `runs/many_cores/PLAN.md`, one 64-core machine for about 26 minutes, about $0.65, cap $1.50. Its rules are fixed: 150,000 rounds a second or more, and the training goes as planned.
+- **The second start of the training is built too, and waits:** new sharing, one speed stop of 78,000, a name of its own, cap $6.15, dry run passed. The test's threads, memory and speed go in with one step, and nothing launches before. If the machine makes only 80,000 to 125,000 rounds a second, the file is worth what 62 to 97 of the 120 planned minutes were (`runs/trainer_hands/full_size/PLAN.md`).
 - **Still running:** whether the new way costs strength, two short trainings each way (`runs/many_cores/strength.sh`). Seeds 1,317,801 to 1,317,840.
 
 ## Research notes (paraphrased, with sources)

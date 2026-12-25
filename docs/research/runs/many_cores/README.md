@@ -25,7 +25,7 @@ All of it is off unless the config asks for it: `"sharing": {"patient": true, "m
 | **How old a number can be** | A row lacks at most what the other threads did since their last merges: 64 threads by 64 rounds, 4,096 rounds. At the start never more than a sixteenth of the training so far: with 64 threads the full 64 rounds are reached at round 65,536, in the first second |
 | **Locks** | A waiting thread looks less and less often, up to a few millionths of a second apart. 32,768 locks, not 4,096: most of the waits that were left came from two different points sharing one |
 | **Memory written first** | The system backs all arrays before the first round, 99.0 GB for the full-size game: about 101 GB in use from the start, on a machine of 134.8. A run that comes back from a checkpoint does it too |
-| **Fewer threads than cores** | `threads` in the spec was always free in the trainer. The kit's job insists on all cores: see below |
+| **Fewer threads than cores** | `threads` in the spec was always free in the trainer. The training's kit insisted on all cores and no longer does |
 
 **What did not change:** one thread is bit for bit as before; checkpoints and strategy files keep their format, and a restart may change the way of sharing.
 
@@ -50,22 +50,13 @@ memory. The machine is shared: the same leg varies by up to a third on one threa
 
 Running (`strength.sh`): two trainings each way of the same length, against a stranger and against each other. The new way merges every 1,024 rounds there, so on 4 threads its numbers are as old as on 64 threads that merge every 64.
 
-## The training after this test (a proposal, nothing is launched)
+## The training after this test
 
-What should change in `../trainer_hands/full_size` once the speed test says "train as planned". Lengths, matches and looks stay.
+**Its kit is built** (`../trainer_hands/full_size/`, "The second start: what changed"): the new way of sharing, one stop of 78,000 rounds a second, a name of its own and a cap of $6.15. Three numbers are missing, and
+nothing launches without them. After the speed test one step takes them from its results:
 
-| What | Now | Then | Why |
-| --- | --- | --- | --- |
-| `training.trainer` | | `"sharing": {"patient": true, "merge_every": 64}` and, if the test says so, `"written_first": true` | They aren't part of the training's spec, so a restart takes them again |
-| `spec.training.threads` | 64 | What the test says | `tools/big_tree/job.py` refuses anything but all cores: "is" has to become "at most". `cores` stays 64, for the matches |
-| The stop at minute 12 | 40,000 | **78,000** | 40,000 was low because the only earlier run had begun at a third of its later speed. The speed test shows how a fresh start goes. Below 78,000 the second stop would end the run anyway, $1.84 later |
-| The stop after the second file | 78,000 | 78,000 | |
-| The four lengths | 30, 60, 90, 120 minutes, by the clock | The same | |
-| `speed` in `tools/hands_file/make_config.py` | 155,000 | The test's figure if it is more than 15% away, otherwise the same | It sets the discounts (27% of the rounds expected) and the most rounds |
-| Memory | Up to 99 GB, slowly | About 101 GB from the start with memory written first | `TRAINER_MEMORY_GB=110` still holds, and no match runs beside the trainer |
-| `RUN_NAME` | `hands-file-1` | `hands-file-2` | The first run's cost and its files stay apart |
-| `BUDGET_USD` | 7.00 | **6.15** | $0.84 of the $7 is spent |
-| `DISK_SIZE_GB` | 520 | 500 | The project's limit, already on another branch |
+```bash
+cd ~/pokerscribe && python3 docs/research/runs/trainer_hands/full_size/prepare.py numbers ~/many-cores/results
+```
 
-**With $6.15 there is less room for a Spot stop.** At 155,000 rounds a second the run costs about $5.08, and the machine keeps its last 30 minutes ($0.78) for uploads. That leaves about $0.29, 11 minutes. A Spot stop loses 6 to 40.
-So after a bad one the fourth file would be missing, and the third doesn't sit the exam (`../trainer_hands/full_size/LAUNCH.md`). At 180,000 or more nothing gets cheaper either: the lengths go by the clock.
+If the test says "ask the owner first", the figures for that question are in the same `PLAN.md`, "If the machine is slower than planned".
