@@ -7,6 +7,7 @@
     python3 read.py caller DIR WHO PRICE     who pays by calling everything, by their chips among five councils
     python3 read.py softer DIR         what five open councils of the softer versions lose, and how much less than the plain average
     python3 read.py second DIR         the second round: what five open councils of each lose, and its safe price
+    python3 read.py agreed DIR         V1b, extra bluffs only if every kind agrees (../planner/), beside V1 on the same eight sessions
     python3 read.py versions DIR       the versions of soft.sh with their words and prices, by the rule of README.md
     python3 read.py paper DIR          the best trick of each version, on paper
     python3 read.py weak DIR           what each version wins at the weak tables
@@ -137,6 +138,16 @@ def second(folder):
         print(f"{SECOND[who]}: " + ", ".join(f"{a} {g:+.3f} ± {e:.3f}" for a, (g, e, _) in zip(ATTACKERS, both)) + f", {len(both[0][2])} sessions; safe price {safe_price(x, its)}")
 
 
+def agreed(folder):
+    told, (base, behind) = P.councils(f"{folder}/odds_small1.txt"), plain(folder)
+    for who, name in (("nobluff", "V1, no extra bluffs"), ("v1b", "V1b, only agreed ones")):
+        both = [loses(folder, who, a, told, base, behind, 8) for a in ATTACKERS]
+        assert all(len(x[2]) == 8 for x in both), f"{who}: strikes are missing"
+        x, its = max((x[:2] for x in both), key=lambda x: x[0] + 2 * x[1])
+        print(f"{name}: " + ", ".join(f"{a} {g:+.3f} ± {e:.3f}" for a, (g, e, _) in zip(ATTACKERS, both)) + f"; safe price {safe_price(x, its)}")
+        for a, (_, _, rows) in zip(ATTACKERS, both): print(f"  {a}, by session: " + " ".join(f"{d:+.2f}" for d, _, _ in rows.values()))
+
+
 def versions(folder):
     """By key: its name, its words, its price, and what five open councils of it lose. A safe price is a fifth of (that loss and two errors), rounded up to the next cent."""
     g = lost(folder); safe = {who: safe_price(*x) for who, x in g.items()}
@@ -238,5 +249,5 @@ if __name__ == "__main__":
     elif how == "open10": open10(sys.argv[2])
     elif how == "caller": caller(*sys.argv[2:5])
     elif how == "versions": print("\n".join(f"{key}\t{w}" for key, (_, w, _, _) in versions(sys.argv[2]).items()))
-    elif how in ("softer", "second", "paper", "weak"): {"softer": softer, "second": second, "paper": paper, "weak": weak}[how](sys.argv[2])
+    elif how in ("softer", "second", "agreed", "paper", "weak"): {"softer": softer, "second": second, "agreed": agreed, "paper": paper, "weak": weak}[how](sys.argv[2])
     else: sys.exit(__doc__)

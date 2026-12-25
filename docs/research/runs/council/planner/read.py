@@ -145,7 +145,8 @@ def plan(folder, price, strike, hands, out=None):
                 Path(out).write_text("".join(" ".join(f"{x:.3f}" for x in line) + "\n" for line in lines))
     for who in ["the plan", *fixed]:
         more = [x for w, xs, _ in whole if w == who for x in xs]
-        print(f"  {who:24} wins {show(more, 1)} bb/100 more than trap6 from five plain files; {mean(o for w, _, o in whole if w == who):.0%} of the hands open")
+        halves = " and ".join(f"{mean(xs):+.1f}" for w, xs, _ in whole if w == who)
+        print(f"  {who:24} wins {show(more, 1)} bb/100 more than trap6 from five plain files ({halves} on the odd and the even sessions); {mean(o for w, _, o in whole if w == who):.0%} of the hands open")
 
 
 if __name__ == "__main__":
