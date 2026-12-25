@@ -1,6 +1,6 @@
 # Would more makers of model pay?
 
-25 December 2026, $0, one free container. **W doesn't help (deciding figure read 12:21 UTC): +1.5 ± 1.1 bb/100, 1.3 errors where 2.5 were asked.** It wins a lot at the learned players and loses at the two others. Step 1 rose narrowly, and a sixth kind would bring little by itself. What follows from it, a say that depends on the player, is tried on `../say/PLAN.md`. Nothing here is adopted, and every new word is only for the programs that measure.
+25 December 2026, $0, one free container. **W doesn't help (deciding figure read 12:21 UTC): +1.5 ± 1.1 bb/100, 1.3 errors where 2.5 were asked.** It wins a lot at the learned players and loses at the two others. Step 1 rose narrowly, and a sixth kind would bring little by itself. What follows from it, a say that depends on the player, was tried on `../say/README.md`: better in bits, stopped by its guard in chips. Nothing here is adopted, and every new word is only for the programs that measure.
 
 Our council asks four kinds of model, and the plain average of their figures decides. A kind that knows the player's maker is worth +27 ± 4 bb/100 with the usual caution (`../reading/README.md`). Real players are mostly strangers to all our kinds. **Does one more kind help too if it is a stranger like the others?**
 

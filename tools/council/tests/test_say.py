@@ -28,7 +28,7 @@ def load(name):
     return module
 
 
-say, safe = load("say"), load("safe")
+say, safe, why = load("say"), load("safe"), load("why")
 MAKERS = say.PICKED_AT
 
 
@@ -143,3 +143,36 @@ def test_what_the_say_loses_to_an_attacker_is_read_slot_by_slot(tmp_path):
     assert out["average", "trap6"][0] == pytest.approx(0.4) and out["say", "trap6"][0] == pytest.approx(0.6)
     assert out["average", "trap6"][1] > 0.01, "the sessions differ"
     assert out["more", "trap6"] == pytest.approx((0.2, 0), abs=1e-9), "but both councils had the same notes and deals"
+
+
+def test_why_sorts_the_moves_and_pairs_them_by_session(tmp_path):
+    """The average bets five pots with a good hand where the file checks, in every session. The say does it in every second one."""
+    head = "arm,session,hand,street,live,pot,bet,ours_in,home,move,beats,file_chance,file_most,bb"
+    rows = [f"1,{s},7,1,1,100,0,0,X,R500,0.9,0,300,6" for s in range(40)] + [f"2,{s},7,1,1,100,0,0,X,R500,0.9,0,300,6" for s in range(0, 40, 2)] + ["2,1,9,0,1,150,100,0,F,C,0.5,0.1,300,3"]
+    path = tmp_path / "x.moves.csv"
+    path.write_text("\n".join(["# 1 average", "# 2 say", head, *rows]) + "\n")
+    won, count = why.moves(path)
+    big = ("both", "bets a good hand where the file checks, over 3 pots")
+    assert count[big, "1"] == 40 and count[big, "2"] == 20
+    # 6 big blinds in 300 hands are 2 bb/100.
+    assert won[big]["1"] == [2.0] * 40 and won[big]["2"] == [2.0, 0.0] * 20
+    assert won["size", "all else"]["2"][1] == 1.0 and won["move", "calls where the file folds"]["1"] == [0.0] * 40
+
+
+def test_who_expects_a_huge_bet_to_be_called(tmp_path):
+    """Two players face five pots: one folds, one calls. A third faces half a pot and doesn't count."""
+    for number in (0, 1):
+        about = {"maker": "folk", "at": [200], "kinds": [1, 1], "crowd": 0, "order": [[0], [0]], "letters": "GT"}
+        (tmp_path / "folk.json").write_text(json.dumps(about))
+        (tmp_path / f"folk-{number}.csv").write_text("who,hand,turn,street,free,did,pot,owed,live,we,shown,place\n0,0,0,1,0,0,600,500,1,1,0,0.5\n1,1,0,1,0,2,600,500,1,1,0,0.5\n2,2,0,1,0,2,150,50,1,1,0,0.5\n")
+        # Who stays in with which chance: G 0.4, T 0.2, our file 0.5, the truth 0.3.
+        told = np.zeros((3, 4, 4), dtype="<f4")
+        for i, stays in enumerate((0.4, 0.2, 0.5, 0.3)):
+            for decision, chance in enumerate((1 - stays, stays, stays)):
+                told[decision, i, 1] = told[decision, i, 3] = np.log(chance)
+        told.tofile(tmp_path / f"folk-{number}.told")
+        np.zeros((1, 5, 3), dtype="<f4").tofile(tmp_path / f"folk-{number}.notes")
+    stayed, chance, less, _ = why.huge(tmp_path, "folk")
+    assert stayed.tolist() == [False, True] * 2
+    assert {k: round(float(x), 4) for k, x in chance.items()} == {"the truth": 0.3, "the average": 0.3, "the say": 0.3, "G": 0.4, "T": 0.2}
+    assert less == pytest.approx(0), "equal notes and an equal say"

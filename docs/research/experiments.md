@@ -12488,8 +12488,18 @@ bb/100 over R4 in the same seat, both tests together:
 - **From two to three unrelated kinds, at the same number of deals in all: +4.9 ± 1.8 bb/100** (formula and amateur players, 200 sessions each; 2.7 errors, 2.5 were asked). At the formula players with the usual deals the second kind brought +33.1 ± 3.6 and the third +5.7 ± 3.5. So a sixth kind would bring about 1 or less.
 - **A new kind, W: 48 players who think a hand through but want the wrong thing** (curious, bored, stubborn, scared, proud, greedy, blind to size), made by our own fast trainer with bent results. `training.goal` in the blueprint's config, off by default.
 - **W doesn't help: +1.5 ± 1.1 over three makers together** (400 sessions each; 1.3 errors, 2.5 were asked). -3.1 ± 2.1 at formula players, **-6.5 ± 2.1** at amateurs, **+14.0 ± 1.4** at learned players. The bits had said the right way at all three.
-- **A kind helps where it is nearer the player than the others are, and harms where it is further away.** So the next question is a say that follows how well a kind has foretold the player: `runs/council/say/`.
+- **A kind helps where it is nearer the player than the others are, and harms where it is further away.** So the next question was a say that follows how well a kind has foretold the player (below, `runs/council/say/`).
 - Seeds 1,318,106 to 1,318,165.
+
+## A say for the kinds of model that have foretold the player best: far fewer bits, but stopped by its guard in chips (25 Dec 2026, $0)
+
+**`runs/council/say/README.md`.** Six kinds of model, without those related to the players' maker. A kind's say is its likelihood of the player's own hands so far, one hand ahead, to a power t, and every kind keeps a floor. Plan, rule and guard written before each counted figure. Lab file, nothing adopted, the switch (`between=`, `keep=`) is off and no agent's name can ask for it.
+
+- **Bits: clearly better.** Of 15 forms the rule picked t = 0.1 with a floor of a quarter of an equal say: -0.026 ± 0.002 bits a decision against the plain average (formula, amateur, learned players and real people, 40 sessions each), behind at none. At the blind kind, form frozen before: -0.048 ± 0.006.
+- **The strict rule of chances (t = 1, no floor) foretells worse than the plain average,** +0.035 ± 0.006: after 200 hands one kind has 0.90 to 0.96 of the say, and none of them is right about a stranger.
+- **Chips at our own practice players, the guard (40 sessions a maker): stop.** At the invented players G -28.3 ± 9.3 bb/100 (3.0 errors, 2.5 were the limit), T -3.5 ± 2.9, D 0.0 ± 0.6, R +14.6 ± 7.3, together -4.3 ± 3.1. So the chips at fresh players and the strikes for its safety weren't played. Their cards are unread.
+- **Afterwards, deciding nothing:** the whole loss is in our bets of more than three pots (-28.5 ± 7.0), which the say makes less often. The plain average believes too often that huge bets get called (0.21 against the truth's 0.15 at formula players), the say is nearer the truth, and wins less. A better forecast isn't always more chips.
+- Seeds 1,318,521 to 1,318,526. 1,318,531 to 1,318,545 were never played.
 
 ## Research notes (paraphrased, with sources)
 
