@@ -4,7 +4,7 @@
 //! truth OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE] [also OPTIONS...]
 //! ```
 //!
-//! OVER_NAME: `over:OPTIONS@NAME`, the seat's searcher and its file. TABLE: a weak kind, or `strong:NAME`, `strong:same` for the
+//! OVER_NAME: `over:OPTIONS@NAME`, the seat's searcher and its file. TABLE: a weak kind (`learned:1316700`: its players by that seed, not by SEED), or `strong:NAME`, `strong:same` for the
 //! seat's own file. OPTIONS: other searchers on the same file, played on the same rivers, each by what an `over:` name has before the
 //! `@` (`streets=river&safe=0.5`). Read with `docs/research/runs/search_next/river/truth.py`.
 
@@ -39,14 +39,18 @@ fn main() -> Result<(), String> {
     let (seed, first, count, hands, threads) = (number(0)?, number(1)?, number(2)?, number(3)?, number(4)?);
     let rare = numbers.get(5).map_or(Ok(0.002), |x| x.parse().map_err(|_| "RARE is a share"))?;
     let (over, _) = search::agents::over_reader(name).ok_or("not a searcher's name")??;
+    let (kind, players) = match table.split_once(':') {
+        Some((kind, players)) if kind != "strong" => (kind, players.parse().map_err(|_| "KIND:SEED: not a number")?),
+        _ => (table.as_str(), seed),
+    };
     let five = match table.strip_prefix("strong:") {
         Some("same") => Five::Strong(Arc::clone(over.base())),
         Some(name) => Five::Strong(search::agents::strategy(name)?.strategy),
-        None => Five::Weak(Kind::named(table).ok_or(format!("no kind is called {table}"))?),
+        None => Five::Weak(Kind::named(kind).ok_or(format!("no kind is called {kind}"))?),
     };
     let other = |o: &String| over.other(&search::over::Named::parse(&format!("{o}@"))?).map_err(|e| format!("{o}: {e}"));
     let others = also.iter().map(other).collect::<Result<Vec<_>, String>>()?;
-    let job = Job { over, others, five, seed, hands, draws: 64, rare };
+    let job = Job { over, others, five, players, seed, hands, draws: 64, rare };
     let pool = rayon::ThreadPoolBuilder::new().num_threads(threads as usize).build().map_err(|e| e.to_string())?;
     pool.install(|| {
         (first..first + count).collect::<Vec<u64>>().into_par_iter().with_max_len(1).try_for_each(|n| {
