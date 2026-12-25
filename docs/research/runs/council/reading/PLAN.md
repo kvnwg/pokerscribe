@@ -101,6 +101,16 @@ costs chips there, the more the heavier. Nearly all of it is raises of three pot
 - The fitted models play with the plain average between the kinds, which is also the way they were nearly as good in bits. **The settings are now:** pull 1 : 1 with a floor of 0.1; 1 : 1 with 0.05; no corrections and only the floor of 0.1; and 1 : 1 with 0.1 with the
 weights of setting 2 (15, 5). The first three have weights 1 and 0.
 
+**One more question to our own players** (written at 04:14 UTC; the fitted models had played at G, T and D, not at R). D, the doubles, loses the most chips alone, by raises that are far too big. So the average and the fitted models play once more **without D**, at the two makers where it still sits in
+the council: G (then T and R are left) and R (then G and T). Without D is taken only if it wins more than with it by 2.5 errors, the two together. Otherwise all four kinds stay.
+
+**Fixed at 04:28 UTC, by the rule above, before any figure at the exam's tuning players:**
+
+- **Candidate 1, softer weights: 15 within a kind and 5 between them** (`within=15&between=5`). +66 over the plain file at our own players, where the average has +64.
+- **Candidate 2, fitted models: pull 1 : 1, floor 0.1, the plain average between the kinds** (`pull=1:1:0.1`). +97 ± 9, that is 33 ± 8.5 more than the average. The floor of 0.05 has +96 and more bits.
+
+Both are read once in bits. For chips the fitted models go first; the softer weights play there only if there is time, because they won nothing at our own players.
+
 **What counts as better in bits:** fewer bits than the average, by the measure chosen above, after 30, 100 and 300 hands taken together, **without the related kind of model**, by 2.5 errors, at the exam's three tuning kinds together, and not clearly worse (2 errors) at any one.
 The session is the unit of every error. The candidates' numbers are fixed on the practice players first. The exam's tuning players are then read once for each candidate.
 

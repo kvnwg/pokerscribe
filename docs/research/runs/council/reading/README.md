@@ -1,6 +1,6 @@
 # Reading weak players better
 
-**Not final. The known ones are there in bits and in chips, the candidates only in bits at our own practice players, 25 December 2026, 03:20 UTC.** `PLAN.md` has what was fixed beforehand. $0.
+**Not final. The known ones are there in bits and in chips, the candidates so far only at our own practice players, 25 December 2026, 04:00 UTC.** `PLAN.md` has what was fixed beforehand. $0.
 
 ## Bits of the known ones
 
@@ -52,3 +52,25 @@ Fresh players of our own four makers, none of them in the council's library, 20 
 | **Fitted models, pull 1, floor 0.1** | -0.143 ± 0.013 | **-0.150 ± 0.013** |
 
 **Fitted models save about a third of the lost bits, softer weights about an eighth.** Once the models are fitted, the weights hardly matter. A part of the gain is only a floor: our models say "never" too often.
+
+## The candidates at our own practice players, in chips
+
+The same players, 40 sessions a maker, no caution, the related kind of model taken away, priced. More than the plain average of the kinds:
+
+| bb/100 | G | T | D | R | Together |
+| --- | --- | --- | --- | --- | --- |
+| The average itself, over the plain file | +135 | +65 | +31 | +25 | **+64 ± 8** |
+| Softer weights within a kind (15) | -16 ± 19 | +12 ± 11 | -4 ± 6 | +16 ± 18 | **+2 ± 7** |
+| The same, and a little between the kinds (15, 5) | -52 ± 24 | +15 ± 11 | +2 ± 7 | +45 ± 22 | **+3 ± 9** |
+| **Fitted models: pull 1, floor 0.1** | **+95 ± 20** | -9 ± 13 | +21 ± 6 | +24 ± 23 | **+33 ± 8.5** |
+| The same with a floor of 0.05 | +83 ± 24 | +9 ± 13 | +7 ± 7 | +28 ± 24 | +32 ± 9 |
+| The same with floor 0.1 and weights 15, 5 | +38 ± 24 | -3 ± 14 | +24 ± 6 | +17 ± 21 | +19 ± 9 |
+| No corrections, only the floor of 0.1 | -83 ± 24 | -14 ± 11 | +28 ± 6 | -147 ± 18 | -54 ± 8 |
+| More between the kinds (15, 15), the fewest bits | -219 ± 26 | | | | |
+| (0.1, 0.1) | -193 ± 31 | | | | |
+| (15, 40) | -286 ± 33 | | | | |
+
+**Fitted models win about half as much again as the average, +97 against +64.** It is the corrections that do it: the floor alone, which looked good in bits, loses chips.
+
+**Softer weights win no chips.** And weighing the kinds by their fit costs a lot at the first maker. Nearly all of it is raises of three pots and more, to which one kind of model thinks that people fold. Such raises never come up in what the notes saw, so no fit warns of them.
+The plain average guards against it, because the other kinds don't believe it.
