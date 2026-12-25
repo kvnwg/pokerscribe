@@ -1,16 +1,21 @@
 # Can the council be kept safe at a lower cost? ($0, on the lab file)
 
-**Status, 25 December 2026, 22:45 UTC: the best rule is built (`counts=now`) and is being played on fresh cards. Its result isn't in yet.** This page adopts nothing and changes no gate.
+**Answer, 25 December 2026, 23:10 UTC: no, not by enough to show.** The best rule I found (F, `counts=now`) is as safe as the flat price and was played on fresh cards. **It is ahead by +1.4 ± 1.3 bb/100, 1.1 errors where 2.5 were asked. It doesn't pass.** The flat price stays. This page adopts nothing and changes no gate.
 
 **In short:**
 
-- **One change is worth playing, and it isn't one of the four on the list (F).** The price stays, but what a player was charged early in a session is counted again as soon as we know who else at the table is no council.
-  On paper **+3.1 ± 1.1 bb/100** over the flat price as safe as today's bot, and **+3.3 ± 0.9** as safe as the planner's "under +5", in the plain mean of the five weak kinds. Five councils lose nothing by it.
-  **An earlier version of this page said +4.3 and +4.6. That was wrong:** the sum forgave accounts that had been miscounted, and an attacker could have used that. The rule as built doesn't forgive.
-- **Charging only hands in which the council could act (B), or only changed moves (C): no.** About 19 and 16 bb/100 behind. An attacker has *more* idle hands than a weak player, not fewer.
+- **F, the rule that was played:** the price stays, but what a player was charged early in a session is counted again as soon as we know who else at the table is no council. On paper it was worth +3.1 ± 1.1 (20 sessions a kind, chosen after looking at several rules), on fresh cards +1.4 ± 1.3 (80 sessions a kind, five kinds).
+  **What it is really worth, this can't tell:** anything from about -1 to +4 fits. It is behind clearly at no kind.
+- **The bigger fact is what it stood beside.** V2's words at a flat price as safe as today's bot win **+9.5 ± 1.9 bb/100 more than today's bot** in the mean of the five kinds (F +10.9 ± 2.0), but **they are behind at the amateurs: -6.7 ± 3.2** (F -4.9 ± 3.7). How to charge doesn't repair that.
+- **Charging only hands in which the council could act (B), or only changed moves (C): no.** About 19 and 16 bb/100 behind on paper. An attacker has *more* idle hands than a weak player, not fewer.
 - **A price by seat or street (A, D): the data can't tell.** No class stands out; the errors are half as big as the figures.
 - **A cheaper ticket for pots with several players in: no.** Cheap enough to pay, it isn't safe; safe, it brings nothing.
 - **The bill afterwards (E): no.** Right on average, far too loud. Calmed by a reserve, it shuts the council nearly always.
+- **By the way:** with F a smaller credit costs little on paper, and the credit is what somebody with ever new names lives on.
+
+**Still being played,** and it can't change the answer about F: an attacker beside one of ours at the last two kinds (it decides rule G by its own condition), today's bot in that seat, and the live run at five councils.
+
+**An earlier version of this page said that F is worth +4.3 on paper. That was wrong:** the sum forgave accounts that had been miscounted, and an attacker could have used that. The rule as built doesn't forgive.
 
 ## Like you're five
 
@@ -157,10 +162,28 @@ The bill has to be right five times over, from an account that starts at 5 blind
 
 **What would have to change for it to work:** many more hands a session, or a file whose council never closes a line (say 2% of the file's own chances kept everywhere), which costs play. Neither is cheap.
 
+## Step 2: the result (read once, 25 December, 23:05 UTC)
+
+400 sessions of 300 hands, the same cards for all, people whom no study had met. V2's words at 0.13 and credit 5. bb/100, `priced`; the plan is further below, the whole reading in `step2.txt`, the rows in `step2.tgz`.
+
+| | formula | amateur | learned | gut | folk | Mean of the kinds |
+| --- | --- | --- | --- | --- | --- | --- |
+| V2, flat price, more than the plain file | +33.5 ± 4.1 | +3.2 ± 2.7 | +4.9 ± 1.5 | +64.2 ± 6.8 | +30.1 ± 5.2 | +27.2 ± 2.0 |
+| F more than the plain file | +35.2 ± 4.3 | +5.0 ± 3.2 | +9.7 ± 1.9 | +61.0 ± 6.6 | +32.1 ± 5.1 | +28.6 ± 2.0 |
+| Today's bot more than the plain file | +18.7 ± 2.4 | +9.9 ± 2.2 | +7.6 ± 1.4 | +34.2 ± 4.4 | +18.0 ± 2.5 | +17.7 ± 1.2 |
+| **F more than V2: the test** | +1.7 ± 2.6 | +1.8 ± 2.4 | +4.7 ± 1.4 | -3.2 ± 4.7 | +1.9 ± 2.6 | **+1.4 ± 1.3** |
+| V2 more than today's bot | +14.8 ± 4.0 | **-6.7 ± 3.2** | -2.6 ± 1.7 | +30.0 ± 6.2 | +12.1 ± 5.1 | +9.5 ± 1.9 |
+| F more than today's bot | +16.5 ± 4.4 | **-4.9 ± 3.7** | +2.1 ± 2.1 | +26.8 ± 5.8 | +14.1 ± 5.1 | +10.9 ± 2.0 |
+
+- **F: 1.1 errors ahead, 2.5 asked. It doesn't pass.** In chips it is +1.8 ± 1.8. Learned alone would be 3.4 errors, but one of five kinds picked afterwards is no proof.
+- **It does what it was built for:** it leaves more hands open, so it changes more moves (9.8% against 8.1% at formula, 3.9 against 2.8 at learned, 10.6 against 9.6 at folk). They just don't win enough to be seen.
+- **Paper wasn't far off:** at 0.13 it said +2.6 ± 1.1 for F, and +28.1 for the flat price, where the fresh cards say +27.2.
+- **A test that could decide a true +2** (four times out of five) needs an error of 0.6, about 375 sessions a kind on fresh cards: two to three hours on a machine like this one. I haven't started that. More cards on top of these would be a second look at a rule that said "read once".
+
 ## What I believe, and what not
 
-- **I believe:** B, C, the pots ticket and the bill are finished. F costs nothing at five councils, by proof and by count.
-- **I don't believe yet:** the size of F. +3.1 is 2.8 of its errors, from 20 sessions a kind, and I looked at several rules before. That is what step 2 is for.
+- **I believe:** B, C, the pots ticket and the bill are finished. F costs nothing at five councils, by proof and by count. V2's words are well ahead of today's bot at equal safety in the mean, and behind at the amateurs.
+- **I don't believe:** that F is worth the 3 the brief asked for. If it is worth 1 to 2, that is money for bookkeeping, but this data doesn't show it.
 - **Nobody has measured:** an attacker who makes one of ours look strange to another on purpose. The pairs above were attacked, but not with that aim.
 
 **What I would ask the planner's author:** (1) Your planner knows the notes at every hand. Does it look for hours in which a council has lost sight of another? That is where F gives something back. (2) Is a strike among weak players (one of ours) worth more to a planner than to `trap6`? (3) New names live on the credit. Would you rather have F with a credit of 1 or 2.5 than with 5?
