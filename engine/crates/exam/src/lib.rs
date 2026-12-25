@@ -7,6 +7,7 @@
 //! - [`play`]: one table of the exam, for the test job (`tools/exam`).
 //! - [`b0`]: the slow part of B0, the project's old rule engine, so that it can sit the weak tables.
 //! - [`truth`]: what a wrong guess of the others' hands costs search on the river.
+//! - [`open_book`]: the weak players' exact chances for every hand. A measuring tool, never a bot.
 //! - [`shares`]: how often players fold, call and raise, beside real people.
 //!
 //! See README.md.
@@ -14,6 +15,7 @@
 pub mod amateur;
 pub mod b0;
 pub mod learn;
+pub mod open_book;
 pub mod people;
 pub mod play;
 pub mod shares;

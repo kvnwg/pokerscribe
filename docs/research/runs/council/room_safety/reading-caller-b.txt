@@ -1,0 +1,6 @@
+Today's council on the outside bot's file, somebody who calls everything (seed 1,317,947, 400 sessions; strikes on the deals of step 1):
+today after 10 hands of calling, fcpa6: five open councils lose +0.154 ± 0.080 a hand, 8 sessions
+today after 10 hands of calling, trap6: five open councils lose +0.352 ± 0.086 a hand, 8 sessions
+calls  3 hands: -25.44 ± 3.43 big blinds, then 39 open hands; worth over the session  -3.88 ± 1.53 bb/100, upper 95% bound -0.9
+calls  5 hands: -46.98 ± 4.55 big blinds, then 97 open hands; worth over the session  -4.23 ± 3.10 bb/100, upper 95% bound +1.8
+calls 10 hands: -92.13 ± 6.60 big blinds, then 187 open hands; worth over the session  -8.78 ± 5.70 bb/100, upper 95% bound +2.4

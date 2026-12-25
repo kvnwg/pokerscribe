@@ -94,6 +94,14 @@ council:plcp:FILE?tables=DIR&salt=1&home=seat
 (tuning seeds only), at five strangers, or at players who change after 150 hands: the same cards and dice for all.
 `docs/research/runs/council/read.py` reads its rows.
 
+**How much is left, and which step leaves it**, `--example room`: the plain file, the council with one step of caution after another, and somebody who knows
+the very strategies that sit there. That last one is **a measuring tool and no bot**: it has no agent's name and may never sit an exam. The other ways of weighing (`agent::Trial`: without agreement, without an
+error taken off, more deals, all kinds in one pot) can't be asked for by a name either. `docs/research/runs/council/room/room.py` reads it, `README.md` there has what came out.
+
+**How well our models foretell a player**, `--example bits`: bits lost for each decision, with the player's cards known, by the truth, the right maker, each kind, softer weights and models that are fitted during the session. `docs/research/runs/council/reading/bits.py` reads it.
+Its ways of reading are switches of `room` too, off by default and without an agent's name: `within=P` and `between=P` (a model counts by its fit to the power P, within its kind and between the kinds; above 1 it is a number of hands N, and the power is N / (N + hands)), `pull=B:A:F` (every model asked
+is corrected towards what this player did, `B` and `A` say how strongly it is pulled back before and after the flop, `F` is the least chance of any move) and `fitted=N` (how many models of a kind are corrected, 64). `docs/research/runs/council/reading/README.md` has what came out: nothing that is adopted.
+
 **What players give away**, `--example gifts`: somebody sits down with five copies of our file, and every move is priced against the file's own,
 with the player's cards and with what the others would hold. No council plays. `docs/research/runs/council/shown.py` reads it.
 

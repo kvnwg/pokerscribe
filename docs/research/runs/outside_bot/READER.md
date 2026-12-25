@@ -75,6 +75,7 @@ outside-reader check 127.0.0.1:8391 "$B" menu 15000 1316912 4        # against t
 outside-match --strategies "OURS.bps,plcp-check:127.0.0.1:8391;$B" ...   # the server plays, the reader is compared
 ```
 
+- **The file also comes in 4.2 GB instead of 28.3**, with the same answers and the same name: `SMALL.md`.
 - **Same shape as our own files**: it is a `Strategy`, so the programs needed a name and nothing else. "All hands at one situation" is one call.
 - **`lbr6` itself can't read it**, `outside-lbr6` can. The battery (`tools/battery.py`) runs `lbr6`, so it refuses the name and says why.
 - **Limits**: six players, 100 big blinds each, no ante. Anything else is refused. The file was trained for nothing else.

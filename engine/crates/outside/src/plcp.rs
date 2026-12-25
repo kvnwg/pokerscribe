@@ -21,6 +21,7 @@
 pub mod check;
 pub mod reader;
 pub mod rule;
+pub mod small;
 pub mod speed;
 pub mod walk;
 
@@ -201,6 +202,22 @@ pub fn preflop_group(hole: [Card; 2]) -> usize {
     }
 }
 
+/// Card groups a street, from `meta.txt` in `dir`: the 169 starting hands first.
+pub fn counts(dir: &Path) -> io::Result<[usize; 4]> {
+    let meta = dir.join("meta.txt");
+    let text = std::fs::read_to_string(&meta).map_err(|e| bad(&meta, e))?;
+    let mut counts = [PREFLOP_GROUPS, 0, 0, 0];
+    let line = text.lines().find_map(|l| l.strip_prefix("buckets "));
+    let mut numbers = line.unwrap_or("").split_whitespace();
+    for slot in &mut counts[1..] {
+        *slot = numbers
+            .next()
+            .and_then(|x| x.parse().ok())
+            .ok_or_else(|| bad(&meta, "no line `buckets FLOP TURN RIVER`"))?;
+    }
+    Ok(counts)
+}
+
 /// The card groups: which of the groups of its street a hand is in.
 pub struct Groups {
     /// The flop, the turn and the river: a hand's number, and the group of every number.
@@ -212,17 +229,7 @@ pub struct Groups {
 impl Groups {
     /// Opens `flop.u16`, `turn.u16`, `river.u16` and `meta.txt` in `dir`.
     pub fn open(dir: &Path) -> io::Result<Groups> {
-        let meta = dir.join("meta.txt");
-        let text = std::fs::read_to_string(&meta).map_err(|e| bad(&meta, e))?;
-        let mut counts = [PREFLOP_GROUPS, 0, 0, 0];
-        let line = text.lines().find_map(|l| l.strip_prefix("buckets "));
-        let mut numbers = line.unwrap_or("").split_whitespace();
-        for slot in &mut counts[1..] {
-            *slot = numbers
-                .next()
-                .and_then(|x| x.parse().ok())
-                .ok_or_else(|| bad(&meta, "no line `buckets FLOP TURN RIVER`"))?;
-        }
+        let counts = counts(dir)?;
         let open = |name: &str, board: u8| {
             let path = dir.join(name);
             let hands = HandIndexer::new(&[2, board]);

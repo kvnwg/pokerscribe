@@ -5,6 +5,7 @@
 use nlhe::State;
 
 use crate::cards::{mask, Starts};
+use crate::fitted::{Pull, Tailor};
 use crate::models::{likely_before, range, Model};
 use crate::reading::Reading;
 
@@ -27,6 +28,10 @@ pub struct Notes {
     pub(crate) sure: f64,
     /// What it has paid and we haven't used yet, in big blinds ([`crate::account`]); 0 without `pays=`.
     pub(crate) paid: f64,
+    /// Models fitted to the player, if a trial asks for them ([`crate::fitted`]). Never written down by [`Notes::line`].
+    pub(crate) tailor: Option<Box<Tailor>>,
+    /// Hands of the session, if a trial counts them. Not in [`Notes::line`] either.
+    pub(crate) hands: u32,
 }
 
 impl Notes {
@@ -36,6 +41,8 @@ impl Notes {
             file: 0.0,
             sure: 0.0,
             paid: 0.0,
+            tailor: None,
+            hands: 0,
         }
     }
 
@@ -63,6 +70,11 @@ impl Notes {
         notes.models.iter_mut().flatten().zip(&numbers[2..]).for_each(|(x, &n)| *x = n);
         notes.paid = numbers.get(places).copied().unwrap_or(0.0);
         Ok(notes)
+    }
+
+    /// By kind, then by model: the logarithm of the chance that it gave to all the player was seen doing.
+    pub fn foretold(&self) -> &[Vec<f64>] {
+        &self.models
     }
 
     /// What the player has paid and we haven't used yet, in big blinds.
@@ -124,6 +136,17 @@ impl Notes {
         let before = self.before();
         self.add(library, reading, s, us, seat);
         self.sure += (self.before() - before).min(loudest);
+    }
+
+    /// The hand is over at `s`: fits models to `seat` anew ([`Tailor::add`]).
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn fit(&mut self, library: &[Vec<Model>], who: &[Vec<usize>], pull: &Pull, asked: usize, s: &State, us: usize, seat: usize) {
+        self.tailor.get_or_insert_default().add(library, who, pull, asked, s, us, seat);
+    }
+
+    /// How well all models of a kind foretold the player, each as likely as the others before anything was seen, as a logarithm.
+    pub(crate) fn told(&self, kind: usize) -> f64 {
+        self.log_odds(kind) + self.file
     }
 
     /// The hand is over at `s`: adds what `seat` did in it. Its cards count only if they were

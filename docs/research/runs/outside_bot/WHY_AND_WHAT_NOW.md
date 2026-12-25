@@ -56,7 +56,7 @@ says about real-money sites: "Do not use it for that." *Unclear:* whether that o
 | Search on the flop | No | **No.** Its tables take 118 GB for R+, and their tree has 43 times as many places where a turn starts |
 | BR6 | No | **Not as it is.** It trains inside the whole tree |
 
-**Not into our format.** Ours stores the whole tree: 26.6 billion situations for theirs (counted here with our program), 114 GB. Their file holds only the 2.4 billion that training met,
+**Not into our format.** Ours stores the whole tree: 28.4 billion situations for theirs (counted again on 25 December; 26.6 billion and 114 GB stood here, with a wrong size for the small blind's first raise), 121 GB. Their file holds only the 2.4 billion that training met,
 28.3 GB. **Better: our own reader for the file as it is.** To write: the reader, their numbering of situations, their reading of unknown sizes, their rule for missing answers, and
 their card groups in our format. The proof: the same chances as their program on a million questions, then #346's match again, the same to the last digit.
 

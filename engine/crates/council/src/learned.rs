@@ -175,11 +175,11 @@ impl Type {
         (p as f64).max(LEAST)
     }
 
-    pub fn act(&self, sizes: &Sizes, s: &State, f: &Facts, column: u8, dice: &mut Dice) -> Action {
+    /// The chances of the four actions with a hand of this column. What isn't allowed: a fold becomes a check, anything else staying in.
+    pub(crate) fn chances(&self, s: &State, column: u8) -> [f64; 4] {
         let row = self.row(cell(s), column);
         let legal = s.legal_actions();
         let along = if legal.check { Did::Check } else { Did::Call } as usize;
-        // What isn't allowed: a fold becomes a check, anything else staying in.
         let to = [
             if legal.fold && !legal.check { 0 } else { 1 },
             if legal.check { 1 } else { along },
@@ -190,6 +190,12 @@ impl Type {
         for (&c, to) in row.iter().zip(to) {
             o[to] += c as f64;
         }
+        o
+    }
+
+    pub fn act(&self, sizes: &Sizes, s: &State, f: &Facts, column: u8, dice: &mut Dice) -> Action {
+        let o = self.chances(s, column);
+        let along = if s.legal_actions().check { Did::Check } else { Did::Call } as usize;
         let x = dice.unit() * o.iter().sum::<f64>();
         match crate::spot::drawn(&o, x, along) {
             0 => Action::Fold,

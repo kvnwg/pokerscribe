@@ -1,0 +1,10 @@
+     0 s  the first pass over the bot's file: its keys
+curl: (22) The requested URL returned error: 429
+curl: (22) The requested URL returned error: 429
+   628 s  the walk over its game
+   946 s  the second pass: which entries are really there
+  1894 s  how many moves they have
+  2228 s  their chances
+curl: (22) The requested URL returned error: 429
+  2871 s  writing
+  2889 s  done
