@@ -249,12 +249,15 @@ PARTS = ["all", "over 1.5 pots", "over 1.5 pots, after the flop", "over 3 pots",
 
 def show_gain(paths):
     won, count = gains(paths)
+    error = lambda x: x.std(ddof=1) / len(x) ** 0.5
     for arm, name in (("1", "today's council"), ("2", "V1b")):
         whole = won[arm]["all"].mean()
         print(f"{name}, {SESSIONS * len(paths)} sessions")
         for part in PARTS:
             x = won[arm][part]
-            print(f"  {part:30} {x.mean():+6.2f} ± {x.std(ddof=1) / len(x) ** 0.5:4.2f} bb/100, {count[arm, part]:5} moves, {x.mean() / whole:5.0%} of the gain")
+            # A share of a gain that isn't clearly there says nothing.
+            of_it = f"{x.mean() / whole:5.0%} of the gain" if whole > ERRORS * error(won[arm]["all"]) else "no clear gain to share out"
+            print(f"  {part:30} {x.mean():+6.2f} ± {error(x):4.2f} bb/100, {count[arm, part]:5} moves, {of_it}")
 
 
 if __name__ == "__main__":
