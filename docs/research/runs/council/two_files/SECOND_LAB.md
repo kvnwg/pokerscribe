@@ -1,8 +1,8 @@
 # Two files, the second lab: does it hold with better files and another training's luck?
 
-SECOND LAB: plan
+SECOND LAB: READY for machines 2 and 4
 
-**18:07 UTC, 25 December 2026. Nothing is trained yet. $0, nothing is launched and nothing is adopted by this.** It lies on the branch `claude/next-tree-1`, because my session may push only there.
+**18:15 UTC, 25 December 2026. My machine trains `gr20` since 18:15. No figure yet. $0, nothing is launched and nothing is adopted by this.** It lies on the branch `claude/next-tree-1`, because my session may push only there.
 
 **Like you're five.** We have two brains for one player. One is careful. The other has practised with players who play badly, and takes more money from them, but a clever player can trick it. A referee says for each hand which brain plays. Here we make better versions of the second brain and look what each is good and bad at.
 
@@ -62,6 +62,13 @@ M=2 nohup bash docs/research/runs/council/two_files/second_lab.sh > ~/two-files.
 - **Memory:** about 11 GB in training (estimated, `mwi` took 9.2). Nothing else may run beside the training.
 - The same command goes on after a stop. Lines go to `claude/next-tree-lines-M`, folder `lines/M` here.
 - If another p turns out better: `P=0.1 AS=gr10` in front of the same command trains and plays that one too.
+
+**What was tried (18:10 to 18:16 UTC, in miniature on practice cards):** both builds, a training of one minute, all five tables, all three attackers, the reading and the `gut` table. No illegal move. The program for the tables gets `gut` by a small patch in its own copy of the code (`second_lab/gut.patch`), so the engine on this branch stays as it is.
+
+| Machine | Starts | Trained | Finished (estimated) |
+| --- | --- | --- | --- |
+| 1 | 18:15 | 18:56 | 19:45 |
+| 2 and 4 | about 19:15 (the manager) | 20:05, with the build | 21:00 |
 
 ## Trade-offs (safeguard 1)
 
