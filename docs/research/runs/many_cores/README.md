@@ -59,6 +59,13 @@ full-size one, so an old number costs far more in it (the next part).** It is a 
 
 Still running: the four matches of the two ways against each other, which see smaller differences.
 
+The two sets of card tables, about 2 minutes each on 4 cores (the same settings give the same tables). Checksums: river `e04a24ac1213e8b3`, turn `481a3ad62fd807bb`, flop `52128d45eb23640c`; the stranger's `237f270643efee18`, `d62c23781e7b872a`, `6472f35134f55a64`.
+
+```bash
+abstraction-build build --out k20 --buckets 20 --threads 4                      # seed 1, the default
+abstraction-build build --out k20s --buckets 20 --seed 1317807 --threads 3      # the stranger's
+```
+
 ## What a lag costs
 
 A thread plays from copies that lack the others' last rounds. **What that costs hangs on one number: how many times the busiest rows' strategies can change in a run, which is rounds / (threads x rounds between two merges).** Measured on a
