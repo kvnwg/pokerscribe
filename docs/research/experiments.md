@@ -12474,8 +12474,10 @@ A judge for an agent that adapts to weaker players, written without knowing how 
 - **Live, 40 sessions of V1b at 0.15:** +7.6 ± 4.1, open in 7.4% of the hands, as on paper.
 - **What mends it:** a price of 0.20, or an account that may go below 0 at 0.17 (new word `debts=on`, off by default). 
 - **The account chosen for the next version (`ACCOUNT.md` there): a credit of 5 instead of 7.5, at 0.19.** Four forms, each at its lowest safe price, 80 sessions at each of five weak kinds, priced, more than the plain file: +26.1 ± 2.0 for it, +24.0 ± 1.9 as it is at 0.20, +23.3 ± 1.8 with both changes at 0.16, +22.1 ± 1.8 with debts at 0.17. The lead comes from `gut`; without it the four are level. Its safety costs nothing we can see (+0.3 ± 1.3 beside V1b at 0.15).
-- **But today's council (+18.3 ± 1.3) is only beaten at the two kinds that were written blind** (`gut` +36.0 ± 7.2, `folk` +8.3 ± 3.5). At the exam's three kinds the new form is -1.6 ± 1.9, at `learned` -5.9 ± 2.2. Its test on fresh cards plays now (`V2_TEST.md`).
-- Seeds 1,318,561, 1,318,563, 1,318,566; tables on players 1,316,671 and 1,317,849, cards 1,318,601 to 1,318,605.
+- **But today's council (+18.3 ± 1.3) is only beaten at the two kinds that were written blind** (`gut` +36.0 ± 7.2, `folk` +8.3 ± 3.5). At the exam's three kinds the new form is -1.6 ± 1.9, at `learned` -5.9 ± 2.2.
+- **Its test on fresh cards, three machines with a lab file each, 120 sessions a kind (`V2_TEST.md`): passed.** +7.7 ± 1.4 over today's council over the five kinds, +0.9 ± 0.6 over V1b at 0.20, nowhere behind by 2.5 errors (`amateur` -6.2 ± 2.8, `learned` -1.8 ± 1.3, `formula` +5.2 ± 3.0, `gut` +31.1 ± 4.7, `folk` +10.0 ± 3.1). V1b at 0.20 fails the same rule at `amateur` (-7.5 ± 2.8). Both tests together: `learned` -3.5 ± 1.2, `amateur` -5.7 ± 2.4, the exam's three kinds -1.2 ± 1.2. So what V2 brings is safety and unknown kinds, not a better exam.
+- **On paper, a second file that plays a hand alone out of the same account** is safe at 0.035 beside V2's 0.19 if it gives 0.137 ± 0.014 a hand (`TWO_MODES.md`).
+- Seeds 1,318,561, 1,318,563, 1,318,566; tables on players 1,316,671 and 1,317,849, cards 1,318,601 to 1,318,610.
 
 ## The third exam: our own bigger bot passes, alone and with the safer council (25 Dec 2026, $2.09)
 
