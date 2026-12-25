@@ -83,6 +83,23 @@ The file without it: +1.76 alone among strangers; +27.4, +9.5 and +32.3 at the w
 That is about half of what the exam allows (0.75, 0.75 and 10, errors included), because a big training needs room for its own luck. If none is left, the answer is no and there is no reading.
 Also changed: the weak kinds get 24,000 sessions a file instead of 8,000, because they play fast (decided before the first of those figures), and fcpa6 meets one file of each training instead of two.
 
+## The pilot's choice: plain, e = 0.005 (25 December, 10:58 UTC, measured, one training a form)
+
+Files of equal time, minus the file without a trembling hand, bb/100, ± the error of the cards alone:
+
+| | Alone among five strangers | A stranger among five of it (less is better) | The three weak kinds | fcpa6 wins more (less is better) | Inside the limits (-0.4, +0.4, +4)? |
+| --- | --- | --- | --- | --- | --- |
+| **Plain, e = 0.005** | **+0.38 ± 0.02** | -0.58 ± 0.06 | **+2.93 ± 0.31** | +3.47 ± 1.20 | **Yes: chosen** |
+| Plain, e = 0.01 | +0.10 ± 0.02 | -0.94 ± 0.06 | +5.19 ± 0.32 | **+7.09 ± 1.24** | No: fcpa6 |
+| Corrected, e = 0.02 | -0.10 ± 0.02 | -0.03 ± 0.05 | +0.99 ± 0.30 | +3.79 ± 1.20 | Yes, but wins less |
+| Corrected, e = 0.05 | -0.90 ± 0.02 | +0.78 ± 0.06 | +1.60 ± 0.31 | +3.22 ± 1.23 | No: strangers |
+| Plain, e = 0.02 | -1.34 ± 0.04 | -3.65 ± 0.09 | +9.95 ± 0.37 | +8.19 ± 1.34 | No: strangers, fcpa6 |
+
+- **The gain grows in step with e, the price among strong players much faster.** At the weak tables: +2.9, +5.2, +10.0 for 0.005, 0.01 and 0.02. Alone among strangers: +0.4, +0.1, -1.3, then -20.8 at 0.05. That is what one expects of a small step away from the game itself. So a small tremble is nearly free there, a large one is ruin.
+- **Most of the lead among strangers was speed (measured at 11:45 UTC).** The pilot's file without a trembling hand was trained while my machine did other work: 10.0 million rounds in 12 minutes, where the reading's first one, with nothing beside it, made 13.1. So in the pilot "equal time" flatters the forms that came later.
+  At equal rounds e = 0.005 is +0.08 ± 0.02 alone among strangers instead of +0.38, -0.31 ± 0.06 in the other seating, and still +2.79 ± 0.31 at the weak tables. The choice stays: it was made by the rule, and the reading's pairs have nothing beside them.
+- **fcpa6 is the open question.** All five forms, even the corrected ones that hardly change the play, are 3 to 8 above the one file without a trembling hand. So that file was probably lucky against fcpa6. If so, the price of 0.005 is small. The reading's four pairs will say; its limit is written below.
+
 ## The reading: the rule, written at 10:31 UTC, before its first figure and before the pilot has chosen
 
 **What is read.** Four pairs of fresh trainings: without a trembling hand, and with the form that the pilot chooses. Both train 12 minutes on 4 threads, one after the other on the same machine. The trembling one also writes a file after as many rounds as the other made.
@@ -106,7 +123,12 @@ If one fails, the form fails, and nothing is trained with it at full size on thi
 **What a pass would not show.** The lab trains 0.02 rounds a situation, a full-size file about 0.4. The corrected form's gain comes from situations that were hardly met, and a full-size file has fewer of them, so its gain should be smaller there. The plain form changes the game itself, and that doesn't fade with more training: neither the gain nor the price.
 How often the full-size file plays from a situation it never met can be counted at $0 (`engine/crates/exam/examples/nothing_stored.rs`, on the machine that has it), and that would tell more about the corrected form's worth than this lab can.
 
-**One program does a pair:** `programs/pair.sh` (10:31 UTC: still being tried; start it when this line says READY). Pairs 1 and 2 run here. **Pairs 3 and 4 can run on another machine with 4 free cores** and would save more than an hour: `bash docs/research/runs/trainer_hands/tremble/programs/pair.sh 3 4` from a checkout of `claude/trainer-average-1`. It can start before the pilot has chosen: it builds, trains its own stranger and the first file, and then waits for `programs/form.txt` on this branch.
-It commits and pushes nothing. When a pair is complete it says so and leaves `lines/pair-3.json` and `lines/pair-4.json` here, which I need.
+**One program does a pair:** `programs/pair.sh` (**READY**, 10:52 UTC: tried here from a clean copy with tiny sizes, up to the matches among strangers; since 11:00 to the end, with the council). On another machine with 4 free cores: `bash docs/research/runs/trainer_hands/tremble/programs/pair.sh 3` (for pair 3) from a checkout of `claude/trainer-average-1`. It can start before the pilot has chosen: it builds, trains its own stranger and the first file, and then waits for `programs/form.txt` on this branch.
+It commits and pushes nothing. When a pair is complete it says so and leaves `lines/pair-3.json`, which I need.
+
+**Who does what (11:03 UTC):** pair 1 runs here, since 11:02. Pairs 2, 3 and 4 run on three free machines of the manager's; pair 2 never started here. Their files come from the branches `claude/tremble-pair-2`, `-3` and `-4`, unread, and all four are read once.
+**If you started one of them before 10:58 UTC:** the script of that hour stops with "FAILED" at its first match against fcpa6, because it named the files wrongly. Then `git pull` and give the same command again. It goes on from there, and nothing that was measured is lost.
+
+**When (estimated):** pair 1 should be complete about 11:50 UTC and the reading comes as soon as the last of the four is there. The council's part takes about half an hour a pair and comes after it.
 
 Programs: `programs/tremble_lab.rs` (one training, and how well each situation was trained), `programs/marks.patch` (counts how often each kind is played from; for the lab only), `programs/duel.patch` (the audit's exact evaluator with a second set of card tables), `programs/pair.sh` (the reading). Seeds 1,318,046 to 1,318,105; the weak kinds on numbers of the exam's tuning range given to this lab before, 1,316,699 for the pilot.
