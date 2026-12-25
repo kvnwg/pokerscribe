@@ -28,7 +28,7 @@
 - **The one gain is where we know the opponent's sizes:** `between` has the outside bot's open and re-raise, and it wins 1.1 more there. At `third`, whose sizes no form knows, it wins nothing.
 - **`two` at 20 + 20 loses because both its files are half trained.** It is as far behind as today's tree after 20 minutes. At 40 + 40 it is level, but that costs twice the training. Today's tree gained 0.97 from the same step.
 - **`wide` hardly catches up:** 0.33 ± 0.23 behind after 20 minutes, 0.16 ± 0.22 after 40. The two differ by less than their errors.
-- **The attacker with many sizes (wide-T) wins less from every new form,** from `wide` 23 of about 309. The attacker with few sizes (fcpa6) sees no difference. So more sizes do make the file harder to attack, even where they don't win more.
+- **The attacker with many sizes (wide-T) wins less from every new form,** from `wide` 23 of about 335. The attacker with few sizes (fcpa6) sees no difference. So more sizes do make the file harder to attack, even where they don't win more.
 - **`nearest` looks like nothing on average.** It takes at the outside bot what it gives at `third`.
 
 ## HELPERS: ONE MORE COMMAND, NO NEW START
