@@ -22,7 +22,10 @@ serde_json = "1"
 abstract_game = { path = "../abstract_game" }
 # examples/free_check.rs counts the decisions a file's tree couldn't follow.
 blueprint = { path = "../blueprint" }
+cfr = { path = "../cfr" }
 council = { path = "../council" }
+# tests/forks.rs checks the rule of the forks on small games.
+toygames = { path = "../toygames" }
 
 [[bin]]
 name = "exam"
