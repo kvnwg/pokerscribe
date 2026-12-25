@@ -1,23 +1,36 @@
 # The next tree: where it stands
 
-**12:15 UTC, 25 December 2026. No result yet.** The question, the sizes, the counts, the rule and the full-size estimate are in `PLAN.md`. This page gets the answer.
+**12:40 UTC, 25 December 2026. No result yet.** The question, the sizes, the counts, the rule and the full-size estimate are in `PLAN.md`. This page gets the answer.
 
-- **Running:** machine 1 (`run.sh`), since 12:12. It trains the two strangers now.
-- **Two trees to compare with today's:** `wide` (one bigger tree) and `between` (a second file, the nearer one answers). Both know a second re-raise, because `../outside_bot/WHERE.md` found the re-raises to be the dearest size before the flop.
-- **Checks so far:** 194 tests of the changed code pass, none fail. 9 slow ones are for the nightly run. The complete suites of the five changed crates come when the machine is free, before anybody merges this.
+## READY FOR HELPERS
 
-**When (estimated):**
+The trees are final. **What was tried, 12:16 to 12:38 UTC:** the whole script in miniature (40 seconds a training) on my machine.
+
+| Part | Tried? |
+| --- | --- |
+| The build, as the script does it | Yes |
+| All five trainings, both files of each | Yes |
+| All tables but B's, both groups of arms | Yes |
+| fcpa6 and wide-T, against today's tree, `wide` and `two` | Yes (wide-T against `two` was cut short) |
+| The reading of one machine's figures | Yes |
+| **B's two tables** | Not yet: B's file is being written. The same reader of B played in `../outside_bot/WHERE.md` |
+| **`wide` and `between` for the full 40 minutes** | Not yet. Memory is the risk: today's tree took 9.5 GB in earlier pairs, for these two I expect 10 to 12 of 15 |
+
+I think starting now is right: a stop would come out on my machine first, at about 14:00, and the script goes on where it stopped. The commands are in `PLAN.md`, "What each machine does".
+
+## My machine's times (estimated)
 
 | What | UTC |
 | --- | --- |
-| Both strangers trained | 12:46 |
-| Today's tree and `wide` trained | 14:10 |
-| **`wide` played, the first figures** | **14:40** |
-| `between` trained, `two` played | 15:45 |
-| Attackers, machine 1 finished | 16:25 |
+| Both strangers trained (from 12:39) | 13:12 |
+| Today's tree and `wide` trained | 14:36 |
+| **`wide` played, the first figures** | **15:10** |
+| `between` trained, `two` played | 16:10 |
+| Attackers, finished | 16:55 |
 
-**That is later than asked:** the first pair is ten minutes late, and the reading comes about 17:00 instead of 16:00, if helpers start by 12:45. The strangers had to be trained again (`PLAN.md`, "What each machine does").
+**That is about 40 minutes later than asked** for the first pair. Two reasons: the strangers had to be trained again (`PLAN.md`), and the trial came first. A helper that starts at 12:45 needs about four and a half hours, because it also builds the programs, the card tables and B's file. So the reading by the rule comes about 17:30.
 
-**Answered by the manager (12:00 and 12:09 UTC):** the exam's three kinds may play, my seeds moved by five, two helpers (M = 2 and 3) come once the script is proven. The sizes proposed for `between` (opens on both sides of ours, a re-raise over 4 times) were already in it.
+## What the trial brought
 
-**Helpers: please wait for the line READY here.** A small trial of the whole script runs since 12:16 on my machine, all trainings and all tables in miniature. That is quicker than waiting for my real trainings. My own run starts after it, about ten minutes later than in the table above.
+- **Every table opened its files anew, more than a minute each time.** Now they are opened once for all tables. Same figures to the last digit, about 20 minutes less for every machine.
+- **194 tests of the changed code pass**, none fail, 9 slow ones are for the nightly run. The complete suites of the five changed crates come when the machine is free, before anybody merges this.
