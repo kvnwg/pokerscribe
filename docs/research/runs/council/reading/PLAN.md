@@ -189,6 +189,8 @@ kind, 0.005 ± 0.005 fewer with all four. So the corrections do a part of what a
 **One reading at the blind kind, `gut`** (07:07 UTC, before it plays). The candidate is fixed: `pull=1:1:0.03`, all four kinds of model, beside the average, with the usual caution and with the account. 80 sessions, the players and cards of the other session (1,316,655 and 1,317,735). `gut` has been used up for choosing, by the other session, not
 by this one. So it is a hint, whatever comes out, and nothing is changed after it.
 
+**Read at 08:13 UTC, the last reading:** the fitted models over the average +0.9 ± 8.3 with the usual caution and +14.2 ± 7.4 with the account, priced, 80 sessions. Not clear either way. The average itself comes out as in the other session (+93 ± 7 and +62 ± 7).
+
 ## Seeds
 
 | What | Players | Cards |

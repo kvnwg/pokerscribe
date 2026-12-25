@@ -185,6 +185,17 @@ At the formula players our 300 invented ones (G) add next to nothing to the thre
 | All four kinds: fitted, floor 0.03 | -0.011 ± 0.004 | -0.005 ± 0.005 |
 | All four kinds: fitted, floor 0.1 | +0.005 ± 0.006 | +0.018 ± 0.008 |
 
+## One reading at the blind kind, `gut`
+
+All four kinds of model, 80 sessions, the players and cards of the other session. The candidate was fixed before. A hint only.
+
+| bb/100 over the plain file | The average | Fitted models | The lead | The lead in chips won |
+| --- | --- | --- | --- | --- |
+| The usual caution | +93 ± 7 | +94 ± 8 | +0.9 ± 8.3 | -5 ± 11 |
+| With the account | +62 ± 7 | +77 ± 7 | +14.2 ± 7.4 | +11 ± 9 |
+
+By hands of the session, the usual caution: +34 ± 14, +16 ± 16 and -9 ± 10. So the lead doesn't come late here, as it did at the three kinds.
+
 ## A fault in the measure, found and mended (05:20 UTC)
 
 Our amateur models say of some moves that they never happen. When one did, both of the model's numbers were the smallest that is written down, and `bits.py` took their ratio, 1, as the chance of the rest of the hand. So a model that was wrong was praised for it. Now such a model has no say in the rest of the

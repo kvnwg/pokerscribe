@@ -12085,6 +12085,22 @@ very players. bb/100 more than the plain file, sessions of 300 hands, two lab fi
 - **B0 still leads at very loose tables:** +56 ± 2 more than the plain file, the proposal +42 ± 6, the truth +259 ± 13.
 - **Not tested: safety.** It plays another move than the file's in 12 to 17% of its moves, today's in 3 to 4%. Next: somebody who fakes weakness (5 bb/100 allowed), five strong strangers, the outside bot's file, a fresh blind kind. No new version, nothing adopted.
 
+## Reading weak players better: corrected models help a little, and only where we don't know the maker (25 Dec 2026, $0)
+
+The four kinds of model in our council aren't the right people, and weighing them by a session's notes is worse than their plain average. Can the notes be used better? First by bits (how well a player's moves are foretold), then in chips, priced against the very players. bb/100, tuning seeds only, 1,317,881 to 1,317,940.
+**`runs/council/reading/README.md`**, rules and every change in `PLAN.md` there.
+
+- **Softer weights** (between the average and the pot): a few bits, no chips (+2 ± 7 at our own players), and up to 286 less when the kinds are weighed by fit as well.
+- **Fitted models** (`pull=B:A:F`: every model is corrected towards how often this player folds, calls and raises). The first setting had the fewest bits and lost 37 ± 7.5 to the average at the exam's tuning players. The second, a floor of 0.03, chosen at our own players:
+  - no caution, without the related kind of model: +19.8 ± 6.5, then **the repeat fails, +7.5 ± 5.3**;
+  - **with today's caution +11.8 ± 3.0, with the account +7.7 ± 2.5**, 80 unread sessions a kind, rule written before, without the related kind. Most of it at the formula players;
+  - **with all four kinds nothing shows:** +0.9 ± 4.0, with the account +3.7 ± 3.0. At `gut` +0.9 ± 8.3 and +14.2 ± 7.4, one reading.
+- **Bits:** the right maker loses 0.12 a decision, our average 0.35, the fitted models 0.01 less than that. The right maker is that far ahead before the first hand. So it matters who our models are, more than what a session tells.
+- **A related kind in the vote** is worth +27 ± 4 with the usual caution, +13 ± 3 with the account.
+- **A trap:** bits from sessions of the plain file miss what people do against the council's many raises. Bits from sessions that the council plays are a little better, and chips have the last word.
+- **Not built:** a learned reader (one network, trained on many makers and recorded hands). A guess: 10 to 15 with the account if it closes half of the open bits. Proposed first: more makers of our own.
+- **Not tested: safety.** Corrected models are easier to fool: ten faked folds in a row move a model from 50% to 79%. Nothing is adopted, every switch is off by default.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
