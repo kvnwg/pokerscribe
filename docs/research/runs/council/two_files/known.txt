@@ -5,3 +5,5 @@ pays books_trap6_1 0.097 0.012
 # What an open hand wins trap6, 16 sessions: today's bot on the bigger tree's file, V's council on a lab file. Pooled with the strikes here
 strike T trap6 0.298 0.066
 strike V trap6 0.623 0.077
+# What acting weak costs a hand until the gate opens (planner/EQUAL_SAFETY.md there: 2,000 sessions of 10 hands, every move priced)
+weak small:1 0.27 0.02

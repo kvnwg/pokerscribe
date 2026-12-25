@@ -354,11 +354,10 @@ def own(folder, *folders):
 
 def weakly(folder):
     """Acting weak first: by hands, how many of the councils are open then, what their account holds on average, and what it has cost, in blinds."""
-    odds, chips, out = P.councils(Path(folder, "strikes", "odds-base.txt")), Path(folder, "strikes", "chips-weak.txt"), {}
-    rows = [list(map(float, x.split()[1:])) for x in chips.read_text().splitlines()]
-    for k, hands in enumerate((5, 10, 20, 40)):
-        some = [c for (_, h), them in odds.items() if h == hands for c in them]
-        out[hands] = mean(c[0] for c in some), mean(max(0.0, c[1]) for c in some), -mean(r[k] for r in rows)
+    out, cost = {}, known("weak")["small:1",][0]
+    for hands in (5, 10, 20, 40):
+        some = [c for (_, h), them in P.councils(Path(folder, "strikes", "odds-base.txt")).items() if h == hands for c in them]
+        out[hands] = mean(c[0] for c in some), mean(max(0.0, c[2]) for c in some), cost * hands
     return out
 
 
