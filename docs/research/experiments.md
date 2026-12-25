@@ -12405,6 +12405,18 @@ A lab test in the bigger tree with 20 card groups, nothing adopted. `runs/traine
 - **With the council on both files** the gain stays: +2.9 ± 0.6 (four pairs).
 - **A trap in the measuring:** half of (a file alone among five strangers, minus a stranger alone among five of it) said +46 for a file that loses 19 alone. Five copies of a file from another game pull the stranger into pots it doesn't know. Read both seatings, each on its own.
 
+## Weak seats with a free opponent: the engine part (25 Dec 2026, $0)
+
+A second set of regrets for players whose only job is to punish ours (`cfr::FreeOpponents`, off by default). In Leduc, by the
+every-hand trainer itself:
+
+- **Two players:** within 0.014 to 0.028 chips of the exact restricted Nash response on one, two and four threads. With one set of numbers it is 0.08 to 0.36 short.
+- **Three players:** the form as ordered (every seat that isn't weak is a free opponent) gives a perfect attacker 0.044 chips even with nobody weak, and training on doesn't cure it. With one free opponent at the table and copies of ours in the other seats it is 0.013 (today's trainer: 0.012). With p = 0.1 the attacker wins 0.019 and 0.083 against the two weak players, instead of 0.102 and 0.222 with one set.
+- **Half of the rounds each** is the best split of six.
+- **Price:** no rounds a second, as many regrets again (a third more memory), and ours learns in half of the rounds.
+
+Nothing about six players is measured. The second pilot plays it. `runs/trainer_hands/weak_seats/TWO_SETS.md`.
+
 ## A review of the weak seats: the code holds, but it isn't the restricted Nash response (25 Dec 2026, $0)
 
 `docs/research/runs/trainer_hands/weak_seats/REVIEW.md`, of `claude/weak-seats-1` at `52b4da36`, before any money. In Leduc, where the best answer can be computed.

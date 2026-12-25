@@ -484,14 +484,14 @@ impl<G: Game> Core<G> {
 
 /// The run's round `t`: one traversal per player, players in order, each on cards of its own.
 fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker, t: u64) {
-    round(core, w, core.turn(t), None);
+    any_round(core, w, core.turn(t), None);
 }
 
 /// [`iteration`] with some of the others played from outside, where it is our strategy that learns.
 fn iteration_with_visitors<G: HandGame + 'static>(core: &Core<G>, w: &mut Worker, t: u64) {
     let turn = core.turn(t);
     if turn == Turn::Free {
-        return round(core, w, turn, None);
+        return any_round(core, w, turn, None);
     }
     let mut visiting: Box<Box<dyn Visiting<G>>> =
         match w.visiting.take().map(<Box<dyn Any + Send + Sync>>::downcast) {
@@ -504,11 +504,24 @@ fn iteration_with_visitors<G: HandGame + 'static>(core: &Core<G>, w: &mut Worker
                 Box::new(visitors.visiting())
             }
         };
-    round(core, w, turn, Some(&mut **visiting));
+    any_round(core, w, turn, Some(&mut **visiting));
     w.visiting = Some(visiting);
 }
 
-fn round<G: HandGame>(
+/// Compiled twice, so that a run without free opponents asks nowhere whether there are any.
+fn any_round<G: HandGame>(
+    core: &Core<G>,
+    w: &mut Worker,
+    turn: Turn,
+    visiting: Option<&mut dyn Visiting<G>>,
+) {
+    match core.cfg.free_opponents {
+        None => round::<G, false>(core, w, turn, visiting),
+        Some(_) => round::<G, true>(core, w, turn, visiting),
+    }
+}
+
+fn round<G: HandGame, const FREE: bool>(
     core: &Core<G>,
     w: &mut Worker,
     turn: Turn,
@@ -548,7 +561,7 @@ fn round<G: HandGame>(
                 free &= free.wrapping_neg();
             }
         }
-        let mut t = Traversal {
+        let mut t = Traversal::<G, FREE> {
             game: &core.game,
             core,
             layout,
@@ -563,7 +576,7 @@ fn round<G: HandGame>(
             path: &mut s.path,
             weight: 1.0,
             free,
-            averages: turn == Turn::Free || core.cfg.free_opponents.is_none(),
+            averages: turn == Turn::Free,
             learner: (turn == Turn::Free) as u32 * layout.groups() as u32,
             player,
             hands,
@@ -593,7 +606,9 @@ fn round<G: HandGame>(
     w.hands = Some(scratch);
 }
 
-struct Traversal<'a, G: HandGame> {
+/// `FREE`: the run has free opponents. Without them [`Traversal::free`], `averages` and `learner`
+/// aren't looked at.
+struct Traversal<'a, G: HandGame, const FREE: bool> {
     game: &'a G,
     core: &'a Core<G>,
     layout: &'a DenseLayout,
@@ -698,7 +713,7 @@ fn gather_some(places: usize, bucket: &[u8], x: &[f32], out: &mut Row) {
     }
 }
 
-impl<G: HandGame> Traversal<'_, G> {
+impl<G: HandGame, const FREE: bool> Traversal<'_, G, FREE> {
     /// Makes sure the hands' buckets in `round` are there.
     fn need_round(&mut self, round: usize) {
         let r = &mut self.rounds[round];
@@ -897,12 +912,15 @@ impl<G: HandGame> Traversal<'_, G> {
         let actions = p.actions as usize;
         let mut probs = [0f64; MAX_ACTIONS];
         let probs = &mut probs[..actions];
-        let group = p.group + (self.free >> seat & 1) as u32 * self.layout.groups() as u32;
+        let group = match FREE {
+            true => p.group + (self.free >> seat & 1) as u32 * self.layout.groups() as u32,
+            false => p.group,
+        };
         let own = self.own_copy(group);
         let sums = if let (Some(copies), Some(own)) = (&self.copies, own) {
             let at = own.first + bucket * actions;
             copies.regrets.matching(at, probs);
-            let adds = own.sums && self.averages;
+            let adds = own.sums && (!FREE || self.averages);
             if adds {
                 copies.sums.add_plain(at, probs);
             }
@@ -910,7 +928,7 @@ impl<G: HandGame> Traversal<'_, G> {
         } else {
             let place = self.layout.member(group, bucket, actions);
             self.core.regret.matching(place.offset, probs);
-            let sum = place.sum.filter(|_| self.averages);
+            let sum = place.sum.filter(|_| !FREE || self.averages);
             if let Some(sum) = sum {
                 let _held = self.locks.map(|l| l.hold(group, &mut self.waits));
                 self.core.sums.add_plain(sum, probs);
@@ -971,7 +989,7 @@ impl<G: HandGame> Traversal<'_, G> {
         let (values, next) = mine.split_at_mut(actions);
         let next = &mut next[0];
         let sets = self.game.buckets(e.round);
-        let group = p.group + self.learner;
+        let group = if FREE { p.group + self.learner } else { p.group };
         let own = self.own_copy(group);
         let (regret, first) = match (&self.copies, own) {
             (Some(copies), Some(own)) => (&copies.regrets, own.first),

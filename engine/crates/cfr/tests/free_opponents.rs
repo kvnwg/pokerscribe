@@ -442,31 +442,34 @@ fn which_split_with_three() {
     }
 }
 
-/// The three-player table of the review, learnt by the real trainer.
+/// The table of `weak_seats/TWO_SETS.md`: three players, the mean of two runs of 2.4 million rounds,
+/// with the discounts of a real run.
 #[test]
 #[ignore = "a table, minutes"]
 fn three_player_table() {
-    let copies = config(7).compact(1_000.0).threads(2);
-    let forms = [
-        ("no free opponents", config(6)),
-        ("all free", config(7).free_opponents(ALL)),
-        ("one free", config(7).free_opponents(ALONE)),
-        ("one free, 2 threads with copies", copies.free_opponents(ALONE)),
-    ];
-    for rounds in [300_000u64, 1_200_000, 4_800_000] {
-        for (weak, chance) in
-            [(Weak::Honest, 0.0), (Weak::Honest, 0.1), (Weak::Honest, 0.3), (Weak::Station, 0.1), (Weak::Station, 0.3)]
-        {
-            for (name, cfg) in forms {
-                let mut s = solver(3, cfg, (chance > 0.0).then_some(Guests { weak, chance }));
-                s.run(rounds);
-                let ours = play(&s);
-                println!(
-                    "{weak:?} {chance}, {name}, {rounds} rounds: wins {:+.4} from weak players only, a perfect attacker wins {:.4}",
-                    wins_from_all(3, &ours, weak),
-                    attacker_wins(3, &ours)
-                );
-            }
+    let forms = [("no free opponents", None), ("all free", Some(ALL)), ("one free", Some(ALONE))];
+    let cases =
+        [(Weak::Honest, 0.0), (Weak::Honest, 0.1), (Weak::Honest, 0.3), (Weak::Station, 0.1), (Weak::Station, 0.3)];
+    std::thread::scope(|scope| {
+        for (name, free) in forms {
+            scope.spawn(move || {
+                for (weak, chance) in cases {
+                    let [a, b] = [300, 301].map(|seed| {
+                        let mut cfg = config(seed).linear(16_200, 648_000);
+                        cfg.free_opponents = free;
+                        let mut s = solver(3, cfg, (chance > 0.0).then_some(Guests { weak, chance }));
+                        s.run(2_400_000);
+                        let ours = play(&s);
+                        [wins_from_all(3, &ours, weak), attacker_wins(3, &ours)]
+                    });
+                    let mean = |i: usize| (a[i] + b[i]) / 2.0;
+                    println!(
+                        "{weak:?} {chance}, {name}: wins {:+.4} from weak players only, a perfect attacker wins {:.4} ({a:.4?}, {b:.4?})",
+                        mean(0),
+                        mean(1)
+                    );
+                }
+            });
         }
-    }
+    });
 }
