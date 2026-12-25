@@ -121,6 +121,8 @@ pub struct Trial {
     pub between: Option<f64>,
     /// Asks models that are fitted to each player during the session ([`crate::fitted`]).
     pub pull: Option<Pull>,
+    /// With `pull`: so many models of each kind are fitted, the most different ones ([`crate::unlike`]).
+    pub fitted: usize,
 }
 
 /// A power of [`Trial::within`] or [`Trial::between`] after so many hands.
@@ -130,7 +132,7 @@ fn power(p: f64, hands: u32) -> f64 {
 
 impl Trial {
     /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=N`, `pool=on|off`, `within=X`, `between=X`,
-    /// `pull=BEFORE:AFTER:FLOOR` ([`Pull`]). What is left is
+    /// `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`. What is left is
     /// for [`Named::parse`], which knows none of them. For the programs that measure, not for an agent's name.
     pub fn split(words: &str) -> Result<(Trial, String), String> {
         let (mut trial, mut rest) = (Trial::default(), vec![]);
@@ -152,6 +154,7 @@ impl Trial {
                     let &[before, after, floor] = &numbers.collect::<Result<Vec<f64>, _>>()?[..] else { return Err(wrong()) };
                     trial.pull = Some(Pull { before, after, floor: Some(floor).filter(|x| *x < 0.5).ok_or_else(wrong)? });
                 }
+                Some(("fitted", x)) => trial.fitted = x.parse().ok().filter(|n| (1..=1000).contains(n)).ok_or_else(wrong)?,
                 Some(("deals", x)) => trial.deals = x.parse().ok().filter(|n| (1..=100).contains(n)).ok_or_else(wrong)?,
                 _ => rest.push(word),
             }
@@ -164,7 +167,7 @@ impl Default for Trial {
     /// None: as every named council weighs them.
     fn default() -> Trial {
         let Weighing { agree, margin, deals, .. } = Weighing::usual(0.0);
-        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, pull: None }
+        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, pull: None, fitted: 64 }
     }
 }
 
@@ -178,6 +181,8 @@ pub struct Council {
     say: Vec<usize>,
     options: Options,
     trial: Trial,
+    /// By kind: the models that are fitted ([`Trial::fitted`]).
+    fitted: Vec<Vec<usize>>,
     /// Decisions at the table that ran out of time.
     struck: AtomicU64,
 }
@@ -199,14 +204,15 @@ impl Council {
         let quickest = [Kind::Learned, Kind::Invented, Kind::Amateurs, Kind::Doubles];
         let file: Arc<dyn File> = if options.quiet.is_none() && file.has_gaps() { Arc::new(Untold(file)) } else { file };
         let say = quickest.iter().filter_map(|kind| options.kinds.iter().position(|k| k == kind)).collect();
-        Council { file, library, order, say, options, trial: Trial::default(), struck: AtomicU64::new(0) }
+        Council { file, library, order, say, options, trial: Trial::default(), fitted: vec![], struck: AtomicU64::new(0) }
     }
 
     /// The same council with another way of weighing, for a fixed one.
     pub fn on_trial(self, trial: Trial) -> Council {
         assert!(self.is_fixed() || trial == Trial::default(), "a trial is of a fixed council");
         assert!(trial.between.is_none() || trial.pool || !trial.agree, "between= means nothing where all kinds must agree");
-        Council { trial, ..self }
+        let fitted = self.order.iter().map(|x| x.iter().take(trial.fitted).copied().collect()).collect();
+        Council { trial, fitted, ..self }
     }
 
     pub fn file(&self) -> &dyn File {
@@ -419,7 +425,7 @@ impl Council {
             return asked.iter().map(|x| x.homes.clone()).collect();
         }
         let seed = mix(fixed.salt, spot(s));
-        let Trial { agree, margin, deals, pool, within, between, pull } = self.trial;
+        let Trial { agree, margin, deals, pool, within, between, pull, .. } = self.trial;
         let weighing = Weighing { agree, margin, hedge: self.options.hedge, deals };
         let pooled;
         let (others, say) = if within != 1.0 || between.is_some() || pull.is_some() {
@@ -608,7 +614,7 @@ impl Player for Seated {
                 }
                 notes.hands += (self.council.trial != Trial::default()) as u32;
                 if let (Some(pull), Some(fixed)) = (&self.council.trial.pull, &self.council.options.fixed) {
-                    notes.fit(library, pull, fixed.asked, &s, view.seat(), seat);
+                    notes.fit(library, &self.council.fitted, pull, fixed.asked, &s, view.seat(), seat);
                 }
                 if let Some(costs) = costs {
                     let shown = view.shown(seat).is_some();

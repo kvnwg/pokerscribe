@@ -15,6 +15,7 @@
 //! worked out from these by `docs/research/runs/council/reading/bits.py`.
 //!
 //! `--fit` asks fitted models too (`council::fitted`): the usual size of a correction before the flop and after it, and the floor.
+//! `--fitted 64`: so many of each kind are fitted, the most different ones.
 //!
 //! Beside our models it asks: the player itself (the truth), 200 others of the exam's maker, and our own file.
 
@@ -355,6 +356,8 @@ fn main() {
     let us_too = Model::Open(Arc::new(OurFile(Arc::clone(&file))));
     let order: Vec<Vec<usize>> = ours.iter().map(|x| unlike::order(x)).collect();
     let sizes: Vec<usize> = ours.iter().map(Vec::len).collect();
+    let most = number("fitted", "64") as usize;
+    let tailored: Vec<Vec<usize>> = order.iter().map(|x| x.iter().take(most).copied().collect()).collect();
     std::fs::write(
         format!("{out}/{name}.json"),
         format!("{{\"maker\":\"{name}\",\"tables\":{tables},\"seed\":{seed},\"at\":{when:?},\"test\":{test},\"kinds\":{sizes:?},\"crowd\":{},\"kept\":{KEPT},\"fits\":[{}],\"order\":{order:?}}}\n",
@@ -369,7 +372,8 @@ fn main() {
         let others: Vec<Model> = crowd.iter().cloned().chain([us_too.clone()]).collect();
         let mut more = vec![vec![0.0; others.len()]; 5];
         let mut kept: Vec<f32> = vec![];
-        let library: Vec<&Model> = ours.iter().flatten().collect();
+        let library: Vec<&Model> = ours.iter().zip(&tailored).flat_map(|(models, who)| who.iter().map(|&i| &models[i])).collect();
+        let sizes: Vec<usize> = tailored.iter().map(Vec::len).collect();
         let mut curves = vec![vec![Curves::default(); if pulls.is_empty() { 0 } else { library.len() }]; 5];
         // By pull: which models and how well they foretold, by the hands seen. And all sets of them, by pull and then by the hands seen.
         let mut who = vec![vec![]; pulls.len()];

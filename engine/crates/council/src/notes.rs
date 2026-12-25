@@ -138,9 +138,10 @@ impl Notes {
         self.sure += (self.before() - before).min(loudest);
     }
 
-    /// The hand is over at `s`: fits models to `seat` anew ([`crate::fitted`]), `asked` of each kind.
-    pub fn fit(&mut self, library: &[Vec<Model>], pull: &Pull, asked: usize, s: &State, us: usize, seat: usize) {
-        self.tailor.get_or_insert_with(|| Box::new(Tailor::new(library))).add(library, pull, asked, s, us, seat);
+    /// The hand is over at `s`: fits models to `seat` anew ([`Tailor::add`]).
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn fit(&mut self, library: &[Vec<Model>], who: &[Vec<usize>], pull: &Pull, asked: usize, s: &State, us: usize, seat: usize) {
+        self.tailor.get_or_insert_default().add(library, who, pull, asked, s, us, seat);
     }
 
     /// How well all models of a kind foretold the player, each as likely as the others before anything was seen, as a logarithm.
