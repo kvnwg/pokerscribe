@@ -6,10 +6,13 @@ use abstract_game::{
 };
 use blueprint::{StrategyFile, TableBlueprint};
 use cfr::{Mccfr, MccfrConfig, Rng, Sampling, Solver};
+use lbr::PublicState;
 use nlhe::{Action, State};
+use std::sync::Arc;
 use search::cards::{combo_cards, combo_index};
 use search::leaf::{lane_of, Deal, LeafGame, Start, BOTH_LANES, MAX_LANES};
-use search::live::{Draw, Rest, Runouts};
+use search::live::{Alike, Draw, How, LeafWorker, Rest, Runouts};
+use search::six::{Search6, SixSettings};
 use search::table_leaf::TableLeaves;
 
 /// The 169 starting hands, then the category of the best hand (9 buckets a street).
@@ -192,4 +195,97 @@ fn a_leaf_on_a_real_flop_is_the_mean_over_the_cards_to_come() {
     assert_eq!(table(&few), table(&few));
     let far = table(&few).iter().zip(&all).map(|(a, b)| (a - b).abs()).fold(0.0, f32::max);
     assert!(far < 0.04, "{far}");
+}
+
+/// The first hand past the first `cards` board cards where two are in and somebody acts, on real cards.
+fn deal(cards: usize) -> State {
+    let deal = nlhe::Deal::new(&[[50, 45], [20, 25], [0, 14], [48, 9]], [3, 17, 30, 40, 11]).unwrap();
+    let mut s = table_root(PLAYERS, STACK_BB).unwrap().with_deal(deal).unwrap();
+    // Two fold, the small blind calls and the big blind checks; then checks.
+    for a in [Action::Fold, Action::Fold, Action::Call, Action::Check] {
+        s.apply(a).unwrap();
+    }
+    while s.board().len() < cards {
+        s.apply(Action::Check).unwrap();
+    }
+    s
+}
+
+#[test]
+fn a_name_says_how_and_a_wrong_one_is_refused() {
+    let how = How { runouts: 98, partners: 2, classes: Some((Alike::Cards, 200)) };
+    assert_eq!(How::parse("98/2/c200"), Ok(how));
+    assert_eq!(how.name(), "98/2/c200");
+    assert_eq!(How::parse("48/16/file").unwrap().name(), "48/16/file");
+    assert_eq!(How::parse("48/16/s60").unwrap().classes, Some((Alike::Spread, 60)));
+    for bad in ["98/2", "0/2/c200", "98/0/file", "98/2/200", "98/2/c0", "98/2/x9", "98/2/", "98/2/c200/1"] {
+        assert!(How::parse(bad).is_err(), "{bad}");
+    }
+}
+
+#[test]
+fn a_searcher_works_its_leaf_values_out_and_repeats_itself() {
+    let bp = Arc::new(blueprint());
+    let agent = |live: bool| {
+        let mut settings = SixSettings::gate();
+        if live {
+            settings.two.live = Some(How::parse("98/2/c40").unwrap());
+            settings.two.live_turn = Some(How::parse("48/8/c40").unwrap());
+        }
+        Search6::new(Arc::clone(&bp), None, settings)
+    };
+    for cards in [3, 4] {
+        let state = deal(cards);
+        let public = PublicState::new(&state);
+        let plan = |a: &Search6<Category>| a.plan(&public).expect("a searched decision").solve;
+        let (one, two, off) = (plan(&agent(true)), plan(&agent(true)), plan(&agent(false)));
+        assert!(one.table_leaves > 0, "{cards} cards: no leaf was worked out");
+        assert_eq!(one.strategy, two.strategy, "{cards} cards: the same decision twice");
+        assert_eq!(off.table_leaves, 0, "{cards} cards: off, there is nothing to read");
+        assert_ne!(one.strategy, off.strategy, "{cards} cards");
+        assert!(one.exploitability < 0.02 * state.pot() as f64, "{cards} cards: {}", one.exploitability);
+    }
+}
+
+#[test]
+fn a_turns_leaf_is_the_mean_over_the_rivers() {
+    let bp = blueprint();
+    let state = deal(4);
+    let mut river = state.clone();
+    river.apply(Action::Check).unwrap();
+    river.apply(Action::Check).unwrap();
+    let on = state.board().to_vec();
+    let hands: [Vec<usize>; 2] = [vec![(50, 51), (20, 25)], vec![(48, 49), (0, 44)]]
+        .map(|l| l.into_iter().map(|(a, b)| combo_index(a, b)).collect());
+    // Many meetings a hand, so every river counts nearly alike for every pair.
+    let how = How { runouts: 48, partners: 4_000, classes: Some((Alike::Cards, 2)) };
+    let got = bp.values(&how, &on, [&hands[0], &hands[1]], &[&river], [4, 4]);
+    assert_eq!(got.sizes, [2, 2]);
+    let table = got.tables[0].as_ref().expect("a start of the river");
+    let (node, at, _) = bp.walk(&PublicState::new(&river));
+    let rest = Rest::new(&bp, node.unwrap(), &at).unwrap();
+    for i in 0..2 {
+        for j in 0..2 {
+            let (a, b) = (combo_cards(hands[0][i]), combo_cards(hands[1][j]));
+            let (mut sum, mut n) = (0.0, 0.0);
+            for r in (0..52).filter(|r| !on.contains(r) && !a.contains(r) && !b.contains(r)) {
+                let board = [on[0], on[1], on[2], on[3], r];
+                let g = |h| (Category.bucket(h, &on) as u16, Category.bucket(h, &board) as u16);
+                let v = |h: [Card; 2]| {
+                    let cards: Vec<eval::Card> = h.iter().chain(&board).map(|&c| eval::Card::from_index(c).unwrap()).collect();
+                    eval::eval(&cards).value()
+                };
+                let result = match v(a).cmp(&v(b)) {
+                    std::cmp::Ordering::Less => 0,
+                    std::cmp::Ordering::Equal => 1,
+                    std::cmp::Ordering::Greater => 2,
+                };
+                sum += rest.value(g(a), g(b), result)[0] as f64;
+                n += 1.0;
+            }
+            let (ci, cj) = (got.classes[0][i] as usize, got.classes[1][j] as usize);
+            let mine = table[(ci * 2 + cj) * 16] as f64;
+            assert!((mine - sum / n).abs() < 0.02, "hands {i} {j}: {mine} and {}", sum / n);
+        }
+    }
 }

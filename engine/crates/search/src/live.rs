@@ -52,9 +52,10 @@ pub struct Runouts {
 }
 
 impl Runouts {
-    pub fn new<B: Bucketer + Sync>(bucketer: &B, flop: &[Card], combos: [&[usize]; 2], draw: &Draw) -> Runouts {
-        assert_eq!(flop.len(), 3, "a flop has three cards");
-        let live: Vec<Card> = (0..52).filter(|c| !flop.contains(c)).collect();
+    /// On a flop, or on a turn, where only the river is drawn.
+    pub fn new<B: Bucketer + Sync>(bucketer: &B, on: &[Card], combos: [&[usize]; 2], draw: &Draw) -> Runouts {
+        assert!(on.len() == 3 || on.len() == 4, "a flop or a turn");
+        let live: Vec<Card> = (0..52).filter(|c| !on.contains(c)).collect();
         let mut rng = Rng::new(mix(draw.seed ^ 0x6c69_7665));
         let mut shuffled = |mut v: Vec<Card>| {
             for i in (1..v.len()).rev() {
@@ -62,16 +63,17 @@ impl Runouts {
             }
             v
         };
-        let turns = shuffled(live.clone());
+        let turns = if on.len() == 4 { vec![on[3]] } else { shuffled(live.clone()) };
         let rivers: Vec<Vec<Card>> = turns
             .iter()
             .map(|&t| shuffled(live.iter().copied().filter(|&c| c != t).collect()))
             .collect();
-        let n = draw.runouts.clamp(1, 49 * 48);
-        let cards: Vec<(Card, Card)> = (0..n).map(|i| (turns[i % 49], rivers[i % 49][i / 49])).collect();
+        let k = turns.len();
+        let n = draw.runouts.clamp(1, k * 48);
+        let cards: Vec<(Card, Card)> = (0..n).map(|i| (turns[i % k], rivers[i % k][i / k])).collect();
         let hands = combos.map(|list| {
             let one = |&(t, r): &(Card, Card)| {
-                let board = [flop[0], flop[1], flop[2], t, r];
+                let board = [on[0], on[1], on[2], t, r];
                 let on = eval::Hand::from_cards(&board.map(eval_card));
                 let hand = |&c: &usize| {
                     let hole = combo_cards(c);
@@ -172,6 +174,98 @@ pub enum Alike {
 const LOOKS: usize = 98;
 const ROUNDS: usize = 8;
 
+/// How a searcher works its leaf values out on the spot ([`crate::solve::Settings::live`], `live=98/2/c200` in a
+/// `search6:` name: turn and river cards drawn, partners, and the hands' classes).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct How {
+    pub runouts: usize,
+    pub partners: usize,
+    /// Classes made for the one flop, at most so many a player; `None`: the file's own flop groups.
+    pub classes: Option<(Alike, usize)>,
+}
+
+impl How {
+    pub fn parse(text: &str) -> Result<How, String> {
+        let bad = || format!("{text}: CARDS/PARTNERS/CLASSES, such as 98/2/c200 (c by cards, s by spread, file: the file's own groups)");
+        let parts: Vec<&str> = text.split('/').collect();
+        let [runouts, partners, classes] = parts[..] else { return Err(bad()) };
+        let number = |s: &str| s.parse::<usize>().ok().filter(|&n| n > 0).ok_or_else(bad);
+        let classes = match classes.split_at_checked(1) {
+            _ if classes == "file" => None,
+            Some(("c", n)) => Some((Alike::Cards, number(n)?)),
+            Some(("s", n)) => Some((Alike::Spread, number(n)?)),
+            _ => return Err(bad()),
+        };
+        Ok(How { runouts: number(runouts)?, partners: number(partners)?, classes })
+    }
+
+    pub fn name(&self) -> String {
+        let classes = match self.classes {
+            None => "file".into(),
+            Some((Alike::Cards, n)) => format!("c{n}"),
+            Some((Alike::Spread, n)) => format!("s{n}"),
+        };
+        format!("{}/{}/{classes}", self.runouts, self.partners)
+    }
+}
+
+/// The leaf values of one flop solve: a class a hand, the classes a player, and each end's table
+/// (`None`: no start of the turn in the file's tree).
+pub struct Values {
+    pub classes: [Vec<u32>; 2],
+    pub sizes: [usize; 2],
+    pub tables: Vec<Option<Vec<f32>>>,
+}
+
+/// What works a flop solve's leaf values out: `ends` are the hands at the ends of the flop, `choices` the
+/// versions each player picks from.
+pub trait LeafWorker: Sync {
+    fn values(&self, how: &How, flop: &[Card], combos: [&[usize]; 2], ends: &[&State], choices: [usize; 2]) -> Values;
+}
+
+impl<B: Bucketer + Sync + Send> LeafWorker for TableBlueprint<B> {
+    fn values(&self, how: &How, flop: &[Card], combos: [&[usize]; 2], ends: &[&State], choices: [usize; 2]) -> Values {
+        // The same flop and the same hands draw the same cards, so a match repeats.
+        let seed = flop.iter().chain([&99]).fold(0x5eed, |h, &c| mix(h ^ c as u64));
+        let draw = Draw { runouts: how.runouts, partners: how.partners, seed };
+        let on = Runouts::new(self.game().bucketer(), flop, combos, &draw);
+        let made = [0, 1].map(|p| match how.classes {
+            Some((alike, most)) => on.classes(p, most, alike),
+            None => {
+                let mut names: Vec<u64> = Vec::new();
+                let class = combos[p].iter().map(|&c| {
+                    let g = self.game().bucketer().bucket(combo_cards(c), flop);
+                    names.iter().position(|&x| x == g).unwrap_or_else(|| {
+                        names.push(g);
+                        names.len() - 1
+                    }) as u32
+                });
+                (class.collect(), names.len())
+            }
+        });
+        let sizes = [made[0].1, made[1].1];
+        let classes = made.map(|m| m.0);
+        let tables = ends
+            .par_iter()
+            .enumerate()
+            .map(|(i, state)| {
+                let (node, at, _) = self.walk(&lbr::PublicState::new(state));
+                let rest = Rest::new(self, node?, &at)?;
+                Some(pick(rest.table(&on, [&classes[0], &classes[1]], sizes, &draw, i as u64), choices))
+            })
+            .collect();
+        Values { classes, sizes, tables }
+    }
+}
+
+/// The pairs of versions that `choices` leaves of a table of all sixteen.
+pub fn pick(table: Vec<f32>, choices: [usize; 2]) -> Vec<f32> {
+    if choices == [CHOICES; 2] {
+        return table;
+    }
+    table.chunks_exact(LANES).flat_map(|v| (0..choices[0]).flat_map(move |a| (0..choices[1]).map(move |b| v[a * CHOICES + b]))).collect()
+}
+
 /// The rest of the hand from one start of the turn: its ends, and each player's chance to get to them.
 pub struct Rest {
     /// By end: the share of the pot (at the start of the turn) of the player out of position when
@@ -193,11 +287,12 @@ struct Point {
 }
 
 impl Rest {
-    /// `node` is a decision point of the blueprint's tree where the turn starts with two seats in, and
-    /// `at` the abstract hand there ([`TableBlueprint::walk`]).
+    /// `node` is a decision point of the blueprint's tree where the turn or the river starts with two seats
+    /// in, and `at` the abstract hand there ([`TableBlueprint::walk`]).
     pub fn new<B: Bucketer + Sync>(bp: &TableBlueprint<B>, node: u32, at: &State) -> Option<Rest> {
         let tree = bp.game().tree();
-        if tree.node(node).street != Street::Turn || at.street() != Street::Turn {
+        let street = at.street();
+        if tree.node(node).street != street || !matches!(street, Street::Turn | Street::River) {
             return None;
         }
         if (0..at.num_players()).filter(|&s| !at.is_folded(s)).count() != 2 {

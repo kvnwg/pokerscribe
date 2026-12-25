@@ -38,6 +38,11 @@
 //!   pot of two ([`LeafChoice`]): both players (the gate's, as Pluribus; 16-lane tables) or
 //!   the searcher's opponent only (as Modicum; 7 lanes are enough, and 16-lane tables hold
 //!   those 7 bit for bit);
+//! - `live=CARDS/PARTNERS/CLASSES`: the flop's leaf values are worked out on the spot instead of read from
+//!   leaf tables ([`crate::live`]), such as `live=98/2/c200`: 98 turn and river cards, two partners a hand, 200 classes
+//!   of hands made for the flop (`file`: the file's own groups). It opens no leaf tables;
+//! - `live-turn=CARDS/PARTNERS/CLASSES`: the turn stops at the river card with leaf values worked out the same way,
+//!   such as `live-turn=48/16/c200` (48 are all river cards), instead of being solved to the end of the hand;
 //! - `leaf-values=f32|f16`: how the leaf tables hold their values ([`LeafValues`]): as the
 //!   file holds them (the gate's) or rounded to 16-bit floats when read, half the memory;
 //! - `multi=off|average|final`: the pots of three or more ([`Multiway`]): Mark 3 plays them
@@ -285,6 +290,12 @@ impl Named {
                     named.settings.two.leaf_values = LeafValues::named(value)
                         .ok_or_else(|| format!("leaf-values={value}: f32 or f16"))?;
                 }
+                "live" => {
+                    named.settings.two.live = Some(crate::live::How::parse(value).map_err(|e| format!("live={e}"))?);
+                }
+                "live-turn" => {
+                    named.settings.two.live_turn = Some(crate::live::How::parse(value).map_err(|e| format!("live-turn={e}"))?);
+                }
                 "multi" => {
                     named.settings.multiway = match value {
                         "off" => Multiway::Blueprint,
@@ -318,7 +329,7 @@ impl Named {
                 _ => {
                     return Err(format!(
                         "{key}=: the options are tables, leaf, leaf-of, leaf-cells, read, map, iters, \
-                         work, min, flops, streets, cache, blind, leaf-choice, leaf-values, multi, preflop, miters, mwork, \
+                         work, min, flops, streets, cache, blind, leaf-choice, leaf-values, live, live-turn, multi, preflop, miters, mwork, \
                          mmin, mturn, mthreads, mcache, mfocus, mkeys, adapt (with book, env, \
                          l3, frozen, \
                          alias) and the preflop search's {}",
@@ -329,6 +340,17 @@ impl Named {
         }
         if !named.streets[0] && (named.leaf.is_some() || named.leaf_of.is_some() || named.leaf_cells.is_some()) {
             return Err("a searcher that leaves the flop to the file reads no leaf tables: leave leaf=, leaf-of= and leaf-cells= out".into());
+        }
+        if named.settings.two.live.is_some() {
+            if !named.streets[0] {
+                return Err("live= works out the flop's leaf values: the flop has to be searched".into());
+            }
+            if named.leaf.is_some() || named.leaf_of.is_some() || named.leaf_cells.is_some() || adapt_on {
+                return Err("live= reads no leaf tables: leave leaf=, leaf-of=, leaf-cells= and adapt=on out".into());
+            }
+        }
+        if named.settings.two.live_turn.is_some() && (!named.streets[1] || adapt_on) {
+            return Err("live-turn= works out the turn's leaf values: the turn has to be searched, and without adapt=on".into());
         }
         if adapt_on {
             if named.flops != Flops::All || named.streets != [true; 3] {
@@ -471,7 +493,7 @@ impl Named {
             return Err(format!("{}: blind=grow doesn't go with preflop=two, which reads nobody's notes", self.label()));
         }
         let load = self.load.unwrap_or(load);
-        let agent = if self.streets[0] {
+        let agent = if self.streets[0] && self.settings.two.live.is_none() {
             Search6::open_with_leaf_of(
                 &self.strategy,
                 self.tables.as_deref().or(tables),
@@ -562,6 +584,12 @@ impl Named {
         }
         if two.leaf_values != gate.two.leaf_values {
             options.push(format!("leaf-values={}", two.leaf_values.name()));
+        }
+        if let Some(how) = two.live {
+            options.push(format!("live={}", how.name()));
+        }
+        if let Some(how) = two.live_turn {
+            options.push(format!("live-turn={}", how.name()));
         }
         if let Multiway::Search(m) = &self.settings.multiway {
             let plan = MultiSix::plan();

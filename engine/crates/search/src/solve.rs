@@ -89,6 +89,13 @@ pub struct Settings {
     /// Instead of one fixed share, one that grows with how unlike the file a player acts
     /// ([`crate::grow`], `blind=grow:START:WEIGHT`). `None` (the default): off, bit for bit.
     pub grow: Option<crate::grow::Grow>,
+    /// The flop's leaf values are worked out on the spot instead of read from leaf tables
+    /// ([`crate::live`], `live=98/2/c200` in a `search6:` name): the solve asks [`Extras::live`]. `None` (the
+    /// default): off, bit for bit. A strategy change, off until judged. Read by [`crate::six`] alone.
+    pub live: Option<crate::live::How>,
+    /// The turn stops at the river card, with leaf values worked out on the spot, instead of going to the end of the
+    /// hand (`live-turn=48/16/c200`). `None` (the default): off, bit for bit. A strategy change, off until judged.
+    pub live_turn: Option<crate::live::How>,
 }
 
 impl Settings {
@@ -349,6 +356,8 @@ impl Default for Settings {
             range_floor: None,
             blind: 0.0,
             grow: None,
+            live: None,
+            live_turn: None,
         }
     }
 }
@@ -814,6 +823,8 @@ pub struct Extras<'a> {
     pub score: Option<Score<'a>>,
     /// The safeguard of a guessed range ([`Safe`]). The river only.
     pub safe: Option<Safe<'a>>,
+    /// What works the flop's leaf values out when [`Settings::live`] asks for it. The flop only.
+    pub live: Option<&'a dyn crate::live::LeafWorker>,
 }
 
 /// The safeguard of a guessed range (`crate::over`, `safe=SHARE`): beside the range the solve is given for the other player, this
@@ -922,7 +933,7 @@ pub fn solve_street_with<P: LeafBlueprint + ?Sized>(
 ) -> Result<StreetSolve, SolveError> {
     settings.check_rake().map_err(SolveError)?;
     let street = inputs.start.street();
-    if matches!(street, Street::Turn | Street::River) {
+    if street == Street::River || street == Street::Turn && settings.live_turn.is_none() {
         return solve_late_street(menus, settings, inputs, extras);
     }
     let t0 = Instant::now();
@@ -976,7 +987,7 @@ pub fn solve_street_with<P: LeafBlueprint + ?Sized>(
         scores: None,
     };
     match street {
-        Street::Flop => solve_flop(
+        Street::Flop | Street::Turn => solve_flop(
             bp,
             leaf,
             extras,
@@ -987,7 +998,7 @@ pub fn solve_street_with<P: LeafBlueprint + ?Sized>(
             equity,
             &mut out,
         )?,
-        Street::Turn | Street::River => unreachable!("solved above"),
+        Street::River => unreachable!("solved above"),
         Street::Preflop => {
             return Err(SolveError(
                 "the preflop is solved from a raise, with solve_preflop".into(),
@@ -1300,7 +1311,10 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
     let flop = inputs.board;
     let eq = match equity {
         Some(f) => f(flop, [&out.combos[0], &out.combos[1]]),
-        None => Arc::new(flop_equity(flop, [&out.combos[0], &out.combos[1]])),
+        None => Arc::new(match flop.len() {
+            4 => crate::equity::turn_equity(flop, [&out.combos[0], &out.combos[1]]),
+            _ => flop_equity(flop, [&out.combos[0], &out.combos[1]]),
+        }),
     };
     // Local flop buckets per player.
     let mut global: [Vec<u64>; 2] = [Vec::new(), Vec::new()];
@@ -1320,7 +1334,7 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
         }
         global[p] = seen;
     }
-    let num_buckets = [global[0].len(), global[1].len()];
+    let mut num_buckets = [global[0].len(), global[1].len()];
     let by_net = settings.leaf_source != LeafSource::Tables;
     let net = match (by_net, extras.net) {
         (false, _) => None,
@@ -1350,6 +1364,26 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
     } else {
         settings.leaf_choice.choices(inputs.searcher)
     };
+    // A turn comes here only when it stops at the river card ([`Settings::live_turn`]).
+    let turn = flop.len() == 4;
+    let (target, most) = match turn {
+        true => (settings.turn_target, settings.turn_iterations),
+        false => (settings.flop_target, settings.flop_iterations),
+    };
+    let leaf = leaf.filter(|_| !turn);
+    let mut live = match if turn { settings.live_turn } else { settings.live } {
+        None => None,
+        Some(_) if by_net || leaf.is_some() || !settings.rake.is_none() => {
+            return Err(SolveError("leaf values on the spot go with no leaf tables, no value network and no rake".into()))
+        }
+        Some(how) => {
+            let worker = extras.live.ok_or_else(|| SolveError("leaf values on the spot need the file".into()))?;
+            let ends: Vec<&nlhe::State> = tree.nodes.iter().filter(|n| matches!(n.kind, Kind::End)).map(|n| &n.state).collect();
+            let values = worker.values(&how, flop, [&out.combos[0], &out.combos[1]], &ends, choices);
+            (buckets, num_buckets) = (values.classes, values.sizes);
+            Some(values.tables.into_iter())
+        }
+    };
     if let (false, Some(lt)) = (by_net, leaf) {
         check_lanes(lt.header.lanes, settings.leaf_choice).map_err(SolveError)?;
         check_table_rake(&lt.header, &settings.rake).map_err(SolveError)?;
@@ -1364,6 +1398,19 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
         if by_net {
             out.net_leaves += 1;
             leaves[id] = Leaf::Net;
+            continue;
+        }
+        if let Some(tables) = &mut live {
+            leaves[id] = match tables.next().flatten() {
+                Some(q) => {
+                    out.table_leaves += 1;
+                    Leaf::Table(q)
+                }
+                None => {
+                    out.equity_leaves += 1;
+                    Leaf::Equity
+                }
+            };
             continue;
         }
         let table = leaf.and_then(|lt| {
@@ -1421,10 +1468,10 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
         }
     }
     let unit = tree.nodes.len() as u64 * (out.combos[0].len() + out.combos[1].len()) as u64;
-    let (iterations, capped) = extras.bound.iterations(unit, settings.flop_iterations)?;
+    let (iterations, capped) = extras.bound.iterations(unit, most)?;
     let solution = flop::solve_until(
         &problem,
-        settings.flop_target,
+        target,
         iterations,
         settings.flop_parallel,
         settings.play,
