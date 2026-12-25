@@ -52,6 +52,18 @@ If 1 or 2 fails, that goes to the owner with its size, before anything else.
 
 Seeds: trainings 1,317,827 and 1,317,828, the stranger's 1,317,829, its card tables 1,317,830, the matches 1,317,832 (`docs/research/seeds.json`, "many-cores").
 
+## Read so far (07:21 UTC; the rest is training)
+
+400,000 deals a file, all on the same deals, the mean of the two trainings unless it says otherwise:
+
+| | bb/100 |
+| --- | --- |
+| `low` against `short`, 9 million rounds: what a floor at half of the largest regret costs | **-0.33 ± 0.03** (-0.34 ± 0.04 and -0.32 ± 0.04) |
+| For scale, the first training only: `quarter` after 13.5 million against `short` after 9 | +0.57 ± 0.03 |
+| `planned` after 27 million against `short` after 9 | +1.16 ± 0.04 |
+
+The floor's loss is about a third of what a doubling brings here. 7% of `low`'s regrets sat at the floor in the end.
+
 ## The toy game (measured)
 
 Two-player Leduc, where the distance to perfect play can be computed (NashConv, 0 is perfect). 16 seeds a way, one thread, the same plan as above (`engine/crates/cfr/examples/going_on.rs`):

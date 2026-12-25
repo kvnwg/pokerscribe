@@ -42,9 +42,10 @@ regrets are much larger. When the first run ends the floor should be at 0.35 to 
 
 - **In the toy game** (measured, `longer/README.md`): a floor three times as far down as the largest regret costs nothing. One at half of it makes play 19% worse, one at a quarter 28%, about what 0.7 of a doubling of the training is worth. It doesn't fade with length. Lowering it after a third of the
   training mends most of that.
-- **With real cards:** not read yet.
+- **With real cards, three players** (measured, `longer/README.md`): a training whose floor sat at half of its largest regret came out **0.33 ± 0.03 bb/100 weaker** than the same training with the floor out of reach, 0.34 and 0.32 in the two trainings. There that is worth about a third of a doubling of the training. What the floor costs over the
+  longer run, and what lowering it mends, isn't read yet.
 - **So this run lowers the floor to 80 million**, which the new unit has room for. That is 4.5 to 9 times the largest regret expected at its end.
-- **What it means for the first run:** nothing can be changed there while it trains. How much its file loses to this is the lab's question too. `prepare.py numbers` and every file's line of `result` say how many of its numbers sit at the floor.
+- **What it means for the first run:** nothing can be changed there while it trains. Its file probably loses about a third of a doubling to this, 0.05 to 0.1 bb/100 at full size (estimated from the lab, and only if its floor sits as near as expected). `prepare.py numbers` and every file's line of `result` say how many of its numbers sit at the floor.
 
 ## 3. Is going on as good as planning it that long?
 
