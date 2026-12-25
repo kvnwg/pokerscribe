@@ -111,6 +111,8 @@ the council: G (then T and R are left) and R (then G and T). Without D is taken 
 
 Both are read once in bits. For chips the fitted models go first; the softer weights play there only if there is time, because they won nothing at our own players.
 
+**All four kinds stay** (04:35 UTC). Without D the average wins 34 ± 15 more at G and R together, which is 2.3 errors and not 2.5. The fitted models win 22 ± 14 less without D.
+
 **What counts as better in bits:** fewer bits than the average, by the measure chosen above, after 30, 100 and 300 hands taken together, **without the related kind of model**, by 2.5 errors, at the exam's three tuning kinds together, and not clearly worse (2 errors) at any one.
 The session is the unit of every error. The candidates' numbers are fixed on the practice players first. The exam's tuning players are then read once for each candidate.
 
@@ -120,6 +122,9 @@ The best one or two play in `room` beside step 3, on the same sessions, players 
 
 **A candidate counts if, without the related kind of model, it wins more than step 3 without that kind, by 2.5 errors, the three kinds together, priced.** With caution it is compared with the average with the same caution. Beside it stand the figures with all four
 kinds. Whatever is proposed must win again on fresh players and cards.
+
+**The order of the runs** (04:36 UTC, before any of them): without the related kind and without caution; the same with today's caution (`agree=off`), without and with the account (`pays=0.06&credit=7.5`); both again with all four kinds of model; and then the fresh players and
+cards, without the related kind, without caution and with the account. The test that decides is the first one, and then its repeat on the fresh ones.
 
 The `gut` kind was used for choosing by the other session. It is read once at the end, when the candidate is fixed, and only as a hint. The fresh kind of another session (`engine/crates/folk`) is never looked at.
 

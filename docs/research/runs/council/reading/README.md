@@ -1,6 +1,6 @@
 # Reading weak players better
 
-**Not final. The known ones are there in bits and in chips, the candidates so far only at our own practice players, 25 December 2026, 04:00 UTC.** `PLAN.md` has what was fixed beforehand. $0.
+**Not final. The known ones are there in bits and in chips, the candidates in bits at the exam's tuning players and in chips only at our own practice players, 25 December 2026, 04:45 UTC.** `PLAN.md` has what was fixed beforehand. $0.
 
 ## Bits of the known ones
 
@@ -74,3 +74,22 @@ The same players, 40 sessions a maker, no caution, the related kind of model tak
 
 **Softer weights win no chips.** And weighing the kinds by their fit costs a lot at the first maker. Nearly all of it is raises of three pots and more, to which one kind of model thinks that people fold. Such raises never come up in what the notes saw, so no fit warns of them.
 The plain average guards against it, because the other kinds don't believe it.
+
+## The candidates at the exam's tuning players, in bits
+
+Fresh players of the exam's three weak kinds (tuning range), 40 sessions a kind, read once with the numbers fixed before. F, the notes after 30, 100 and 300 hands together. `candidates.txt` has the rest.
+
+| Bits lost, F | Formula | Amateur | Learned | Together |
+| --- | --- | --- | --- | --- |
+| The right maker, other people | 0.164 | 0.174 | 0.001 | 0.113 |
+| **Without the related kind of model** | | | | |
+| The average | 0.602 | 0.450 | 0.389 | 0.480 |
+| Softer weights (15, 5) | +0.006 ± 0.003 | -0.018 ± 0.003 | -0.028 ± 0.009 | -0.014 ± 0.003 |
+| **Fitted models** | -0.067 ± 0.010 | 0.000 ± 0.007 | -0.103 ± 0.015 | **-0.057 ± 0.007** |
+| **With all four kinds** | | | | |
+| The average | 0.509 | 0.398 | 0.146 | 0.351 |
+| Softer weights (15, 5) | -0.016 ± 0.005 | -0.012 ± 0.003 | -0.019 ± 0.004 | **-0.015 ± 0.002** |
+| Fitted models | -0.008 ± 0.007 | +0.014 ± 0.006 | +0.011 ± 0.008 | +0.006 ± 0.004 |
+
+**The fitted models pass in bits, by 8.7 errors, without the related kind.** They close about a sixth of the gap to the right maker, less than at our own practice players. **With all four kinds they foretell no better than the average.** Softer weights save a little everywhere, but
+are 2.2 errors worse at the formula kind, which the rule doesn't allow.
