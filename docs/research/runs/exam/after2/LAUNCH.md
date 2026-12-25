@@ -32,7 +32,7 @@ cd ~/pokerscribe && python3 docs/research/runs/exam/after/prepare.py --job docs/
 cd ~/pokerscribe && python3 docs/research/runs/exam/after/prepare.py --job docs/research/runs/exam/after2 settings && python3 docs/research/runs/exam/after/prepare.py --job docs/research/runs/exam/after2 sources
 ```
 
-**3. The files in the bucket.** It ends with `all 6 files are there`: our four, and the two strangers.
+**3. The files in the bucket.** It ends with `all 7 files are there`: our best file and its three shorter trainings, R4, and the two strangers.
 
 ```bash
 cd ~/pokerscribe && python3 docs/research/runs/exam/after/prepare.py --job docs/research/runs/exam/after2 files
@@ -64,7 +64,7 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 cd ~/pokerscribe && mkdir -p ~/after-2 && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-after-2.env recover 2>&1 | tee -a ~/after-2/recover.log
 ```
 
-**7. The answers.** Each step's state, and the readings that are there. It can be asked at any time: `small` after about 22 minutes, `where` after about 42, `longer` after about 54.
+**7. The answers.** Each step's state, and the readings that are there. It can be asked at any time: `small` after about 22 minutes, `where` after about 62 (its first page earlier), `longer` after about 75.
 
 ```bash
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-after-2.env artifacts --download ~/after-2/results --only 'after-*.[jt]*' && python3 docs/research/runs/exam/after/prepare.py --job docs/research/runs/exam/after2 result ~/after-2/results
