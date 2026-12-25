@@ -1,0 +1,8 @@
+{
+ "test": "639868f1dad990989fb01e7aeb4895e676a35409",
+ "verdict": "train",
+ "threads": 62,
+ "merge_every": 64,
+ "written_first": true,
+ "speed": 230000
+}

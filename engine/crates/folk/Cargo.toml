@@ -1,0 +1,23 @@
+[package]
+name = "folk"
+version = "0.1.0"
+edition = "2021"
+description = "A kind of weak player for the exam's tables made of single real people: one network, and a style for every invented person."
+publish = false
+
+[dependencies]
+arena = { path = "../arena" }
+eval = { path = "../eval" }
+nlhe = { path = "../nlhe", features = ["eval"] }
+rayon = "1"
+# Every agent by name (search::agents), for `folk play`.
+search = { path = "../search" }
+serde_json = "1"
+
+[dev-dependencies]
+# examples/exam_eyes.rs shows the recorded hands to the exam's learned types.
+exam = { path = "../exam" }
+
+[[bin]]
+name = "folk"
+path = "src/bin/folk.rs"
