@@ -1,6 +1,6 @@
 # PLANNER: how much can somebody win who plans a whole session around the council's account? ($0, on the lab file)
 
-**Status, 25 December 2026, 15:36 UTC: parts 1 and 2 are nearly in, the live sessions go on. The plan below was written before any figure.**
+**Status, 25 December 2026, 16:16 UTC: the account of the next version is being chosen (`ACCOUNT.md`). Parts 1 and 2 are nearly in, the live sessions wait for that. The plan below was written before any figure.**
 
 **What stands so far**
 

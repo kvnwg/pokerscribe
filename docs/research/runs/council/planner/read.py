@@ -7,6 +7,9 @@
         Works the plan out on the even sessions, values it on the odd ones, and writes it down for `examples/planner.rs`.
     python docs/research/runs/council/planner/read.py strikes FOLDER    part 2: an open hand by seat and cards, and wide-T beside trap6
     python docs/research/runs/council/planner/read.py prices FOLDER STRIKE ERROR    on paper: the same attacker at other prices
+    python docs/research/runs/council/planner/read.py shapes FOLDER STRIKE ERROR     on paper: every shape of the account at every cent, against the best
+        way of paying too, and the lowest cent whose upper bound is under +5 bb/100
+    python docs/research/runs/council/planner/read.py weak FOLDER       the account's forms at the weak tables (weak.sh)
     python docs/research/runs/council/planner/read.py live FOLDER       part 3: live sessions, against the better attacker at five plain files
 
 Per hand, in big blinds, one standard error after the ±, by session. All payers of a folder meet the same cards, so they are compared hand by hand.
@@ -138,6 +141,73 @@ def prices(folder, strike, error):
         print(f"{price:.2f}   " + " | ".join(cells))
 
 
+SHAPES = {"as it is": (7.5, 0.0), "debts": (7.5, float("-inf")), "credit 5": (5.0, 0.0), "debts, credit 5": (5.0, float("-inf"))}
+BAR = 5.0
+
+
+def shapes(folder, strike, error, hands=300):
+    """Each payer all session long, at each price. FOLDER may be several, with commas. A plan's bound holds the error of the strike and that of what
+    paying costs; the form's bound is that of the worst plan."""
+    strike, error, hands = float(strike), float(error), int(hands)
+    names = ["trap6", "books_trap6_0.5", "books_trap6_1", "books_trap6_2"]
+    tables = {n: {s: h for one in folder.split(",") if (Path(one) / f"{n}.csv").exists() for s, h in rows(Path(one) / f"{n}.csv").items()} for n in names}
+    tables = {n: t for n, t in tables.items() if t}
+    cost, wrong = {"trap6": 0.0}, {"trap6": 0.0}
+    for n, t in tables.items():
+        if n == "trap6": continue
+        gave = [mean(float(a["won"]) - float(b["won"]) for a, b in zip(tables["trap6"][s], t[s])) for s in sorted(set(t) & set(tables["trap6"]))]
+        cost[n], wrong[n] = mean(gave), stdev(gave) / len(gave) ** 0.5
+    paths = {n: [([float(r["booked"]) for r in h] * (hands // 300 + 1))[:hands] for h in t.values()] for n, t in tables.items()}
+    print(f"strike {strike:+.3f} ± {error:.3f}, {hands} hands; what a payer gives up a hand: " + ", ".join(f"{n} {c:+.3f} ± {wrong[n]:.3f} ({len(paths[n])} sessions)" for n, c in cost.items()))
+    print("bb/100 more than from five plain files with the best plan, and in brackets the highest upper 95% bound of any plan, the share of hands open there, and that plan")
+    for name, (credit, floor) in SHAPES.items():
+        cells, lowest = [], None
+        for cent in range(9, 26):
+            some = []
+            for n, all_ in paths.items():
+                share = mean(opened(x, cent / 20, floor, credit) for x in all_)
+                more = share * strike - cost[n]
+                some.append((100 * (more + 1.96 * ((share * error) ** 2 + wrong[n] ** 2) ** 0.5), 100 * more, share, n))
+            top, middle = max(some), max(x[1] for x in some)
+            if lowest is None and top[0] < BAR: lowest = cent
+            cells.append(f"0.{cent:02} {middle:+.1f} ({top[0]:+.1f}; {top[2]:.0%} {top[3].replace('books_trap6_', 'M=')})")
+        print(f"{name}: the lowest cent that holds: {'none' if lowest is None else f'0.{lowest:02}'}\n    " + ",\n    ".join(cells))
+
+
+KINDS = ["formula", "amateur", "learned", "gut", "folk"]
+
+
+def weak(folder):
+    """FOLDER/*.csv of weak.sh, any number of blocks: every form on the same cards, priced, bb/100."""
+    by = defaultdict(lambda: defaultdict(dict))
+    for path in sorted(Path(folder).glob("*.csv")):
+        with open(path, newline="") as f:
+            for r in csv.DictReader(f):
+                words = "&".join(w for w in r["arm"].split("&") if not w.startswith("kinds="))
+                old = by[r["table"]][words].setdefault(int(r["session"]), r)
+                assert words == "plain" or old is r, f"twice: {r['table']} {words} {r['session']}"
+    arms = sorted({a for t in by.values() for a in t if a != "plain"}, key=lambda a: ("bluffs" in a, a))
+    kinds = [k for k in KINDS if k in by]
+    some = {k: sorted(set.intersection(*(set(by[k][a]) for a in arms))) for k in kinds}
+    print("sessions: " + ", ".join(f"{k} {len(some[k])}" + ("" if all(len(by[k][a]) == len(some[k]) for a in arms) else " (not complete)") for k in kinds))
+    def line(what, pick):
+        cells = [[pick(k, s) for s in some[k]] for k in kinds]
+        parts = [(mean(x), stdev(x) / len(x) ** 0.5) for x in cells]
+        m, e = mean(p[0] for p in parts), sum(p[1] ** 2 for p in parts) ** 0.5 / len(parts)
+        print(f"{what:58} | " + " | ".join(f"{a:+6.1f} ± {b:4.1f}" for a, b in parts) + f" | {m:+6.1f} ± {e:4.1f}")
+        return m, e
+    of = lambda a, k, s, what="priced": float(by[k][a][s][what]) * 100 / int(by[k][a][s]["hands"])
+    print(f"{'bb/100 more than the plain file, priced':58} | " + " | ".join(f"{k:>13}" for k in kinds) + " | together")
+    means = {a: line(a, lambda k, s, a=a: of(a, k, s))[0] for a in arms}
+    best = max(means, key=means.get)
+    for base in [arms[0], next((a for a in arms if "pays=0.15" in a and "debts" not in a and "credit=7.5" in a), arms[0]), best]:
+        print(f"less {base}")
+        for a in arms:
+            if a != base: line("  " + a, lambda k, s, a=a, base=base: of(a, k, s) - of(base, k, s))
+    print("the same as chips really won, less the first")
+    for a in arms[1:]: line("  " + a, lambda k, s, a=a: of(a, k, s, "played") - of(arms[0], k, s, "played"))
+
+
 STEP = 0.25  # of the account, in the plan
 
 
@@ -215,4 +285,4 @@ def plan(folder, price, strike, hands, out=None):
 
 
 if __name__ == "__main__":
-    {"payers": payers, "plan": plan, "live": live, "prices": prices, "strikes": strikes}[sys.argv[1]](*sys.argv[2:])
+    {"payers": payers, "plan": plan, "live": live, "prices": prices, "strikes": strikes, "shapes": shapes, "weak": weak}[sys.argv[1]](*sys.argv[2:])
