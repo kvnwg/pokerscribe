@@ -1,6 +1,6 @@
 # A lab on the big machine: one job for every test that has a script
 
-**READY, 25 December 2026, 22:55 UTC. One hour of the 64-core machine costs $1.51 with everything.** About 10 minutes pass before the first step plays, and 3 after the last one, so a test that plays half an hour costs about $1.10.
+**READY, 25 December 2026, 23:02 UTC. One hour of the 64-core machine costs $1.51 with everything.** About 10 minutes pass before the first step plays, and 3 after the last one, so a test that plays half an hour costs about $1.10.
 Nothing is launched by this page. Every use is asked for by itself.
 
 **Like you're five.** Until now every big test needed its own remote control for the rented computer, and building one took hours. This is one remote control for all of them. A new test brings only its own list of games.
