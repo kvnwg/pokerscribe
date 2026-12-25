@@ -11,7 +11,7 @@ bb/100, practised file minus this machine's `mwi` on the same cards. ± is the l
 | File | Rounds, memory | Weak tables it never met | Alone among strong strangers, mean of three | It may play at most, of a strong stranger's hands | fcpa6 | off6 | trap6 | Price c without the bookings |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `gr20` (machine 1) | 24.13 million, 11.9 GB and 4.7 GB squeezed | **learned +27.5 ± 0.5, folk +26.5 ± 0.8** | -8.3 ± 0.3 | 5% | playing | playing | playing | - |
-| `td20` (machine 2) | 26.75 million | **formula +12.1 ± 0.3, amateur +12.6 ± 0.4** | -1.5 ± 0.2 | 27% | playing | playing | playing | - |
+| `td20` (machine 2) | 26.75 million | **formula +12.1 ± 0.3, amateur +12.6 ± 0.4** | -1.5 ± 0.2 | 27% | **+6.8 ± 1.4** | playing | playing | - |
 | `gr40` (machine 3) | **14.91 million**, 7.1 GB squeezed | **learned +61.5 ± 0.7, folk +25.1 ± 1.0** | **-43.3 ± 0.3** | 1% | playing | playing | playing | - |
 | `gr10` (machine 4) | trains | | | | | | | |
 | `td40` (machine 5) | no line pushed yet | | | | | | | |
