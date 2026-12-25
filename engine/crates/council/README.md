@@ -19,6 +19,10 @@ results: `docs/research/runs/council/PLAN.md`.
 
 Twelve of each kind are asked about each opponent (six in the audit's program).
 
+**A fifth kind, W, is there for tests and off unless it is named** (`wrong.rs`): players who think a hand through but want the wrong thing. Each is a small
+strategy file whose training had bent results (`training.goal` in the blueprint README). `kinds=GTDRW&wrong=DIR` asks them too, with `DIR` the folder of the files
+and their card groups. `docs/research/runs/council/kinds/README.md` has who they are and what they bring.
+
 ## One decision
 
 1. **Read** (`reading.rs`). For each model: which hands would it hold, after what this player did in this hand?
@@ -100,7 +104,9 @@ error taken off, more deals, all kinds in one pot) can't be asked for by a name 
 
 **How well our models foretell a player**, `--example bits`: bits lost for each decision, with the player's cards known, by the truth, the right maker, each kind, softer weights and models that are fitted during the session. `docs/research/runs/council/reading/bits.py` reads it.
 Its ways of reading are switches of `room` too, off by default and without an agent's name: `within=P` and `between=P` (a model counts by its fit to the power P, within its kind and between the kinds; above 1 it is a number of hands N, and the power is N / (N + hands)), `pull=B:A:F` (every model asked
-is corrected towards what this player did, `B` and `A` say how strongly it is pulled back before and after the flop, `F` is the least chance of any move) and `fitted=N` (how many models of a kind are corrected, 64). `docs/research/runs/council/reading/README.md` has what came out: nothing that is adopted.
+is corrected towards what this player did, `B` and `A` say how strongly it is pulled back before and after the flop, `F` is the least chance of any move) `fitted=N` (how many models of a kind are corrected, 64), and `deals=X` (X times the deals for every kind, to compare few kinds with many at the same number of deals in all). `docs/research/runs/council/reading/README.md` has what came out: nothing that is adopted.
+
+**What the players of kind W are like**, `--example wrong`: how many hands each plays, raises, folds and shows among practice players, and what it wins.
 
 **What players give away**, `--example gifts`: somebody sits down with five copies of our file, and every move is priced against the file's own,
 with the player's cards and with what the others would hold. No council plays. `docs/research/runs/council/shown.py` reads it.
