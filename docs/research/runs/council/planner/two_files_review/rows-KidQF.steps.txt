@@ -1,0 +1,13 @@
+2026-12-25T22:15:19Z strong/outside.today.b20.csv (45 s)
+2026-12-25T22:16:04Z strong/outside.today.b21.csv (45 s)
+2026-12-25T22:16:04Z waits for the prices
+2026-12-25T22:16:05Z prices: base T - 0.06 +14.5;base V - 0.16 +11.8;gr10 T 0.05 0.11 +12.8;gr10 V 0.06 0.20 +11.8;td20 T 0.04 0.11 +12.5;td20 V 0.04 0.20 +12.0
+2026-12-25T22:17:01Z strong/outside.T-gr10-0.05-0.11.b20.csv (56 s)
+2026-12-25T22:17:58Z strong/outside.V-gr10-0.06-0.20.b20.csv (57 s)
+2026-12-25T22:18:56Z strong/outside.T-td20-0.04-0.11.b20.csv (58 s)
+2026-12-25T22:19:52Z strong/outside.V-td20-0.04-0.20.b20.csv (56 s)
+2026-12-25T22:20:49Z strong/outside.T-gr10-0.05-0.11.b21.csv (57 s)
+2026-12-25T22:21:46Z strong/outside.V-gr10-0.06-0.20.b21.csv (57 s)
+2026-12-25T22:22:43Z strong/outside.T-td20-0.04-0.11.b21.csv (57 s)
+2026-12-25T22:23:40Z strong/outside.V-td20-0.04-0.20.b21.csv (57 s)
+2026-12-25T22:23:40Z KidQF: early main ended
