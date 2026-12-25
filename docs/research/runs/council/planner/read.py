@@ -9,8 +9,10 @@
     python docs/research/runs/council/planner/read.py prices FOLDER STRIKE ERROR    on paper: the same attacker at other prices
     python docs/research/runs/council/planner/read.py shapes FOLDER STRIKE ERROR     on paper: every shape of the account at every cent, against the best
         way of paying too, and the lowest cent whose upper bound is under +5 bb/100
-    python docs/research/runs/council/planner/read.py modes FOLDER STRIKE ERROR SECOND ERROR [CREDIT] [HANDS]    on paper: two ways to play a hand out of one
-        account, a council that opens at P and a second file alone at c (../two_files): the lowest safe pairs. Needs numpy
+    python docs/research/runs/council/planner/read.py modes FOLDER STRIKE ERROR SECOND ERROR [CREDIT HANDS [BOOKED ERROR BOOKED ERROR]]    on paper: two ways to
+        play a hand out of one account, a council that opens at P and a second file alone at c (../two_files): the lowest safe pairs. BOOKED: what a strike
+        itself is booked a hand, open and on the second file, more than at five strong files (`gifts`). Needs numpy
+    python docs/research/runs/council/planner/read.py gifts OPEN=PLAIN [OPEN=PLAIN ...]    that figure, from rows of `planner` on the same cards
     python docs/research/runs/council/planner/read.py weak FOLDER [BLOCK]       the account's forms, or V2, at the weak tables (weak.sh, v2.sh)
     python docs/research/runs/council/planner/read.py files FOLDER BLOCK BLOCK [BLOCK]    V2's test by lab file (V2_TEST.md, "Three machines")
     python docs/research/runs/council/planner/read.py struck FOLDER     V2's own strikes beside V1b's (v2.sh)
@@ -191,31 +193,45 @@ USES = {
 }
 
 
-def use(booked, whole, small, credit, how):
-    """The share of hands in each way. `booked`: sessions by hands."""
+def use(booked, whole, small, credit, how, more=(0.0, 0.0)):
+    """The share of hands in each way. `booked`: sessions by hands. `more`: what a hand books on top because of the strike itself, where the council is open and where
+    only the second file plays."""
     account, opens, seconds = np.full(len(booked), credit), 0, 0
     for h in range(booked.shape[1]):
         o, t = USES[how](account, whole, small, booked.shape[1] - h)
         t = t & ~o
         opens += o.sum()
         seconds += t.sum()
-        account = np.maximum(0.0, account - whole * o - small * t + booked[:, h])
+        account = np.maximum(0.0, account - (whole - more[0]) * o - (small - more[1]) * t + booked[:, h])
     return opens / booked.size, seconds / booked.size
 
 
-def free_plan(chances, whole, small, strike, second, hands, credit, step=0.05, most=40.0):
+def shifted(first, chance, more, step=0.05):
+    """The same chances where every hand books `more` on top, in steps as `in_steps` makes them."""
+    if more == 0:
+        return first, chance
+    down = int(np.floor(more / step + 1e-9))
+    part = max(0.0, more / step - down)
+    return first + down, (1 - part) * np.append(chance, 0.0) + part * np.append(0.0, chance)
+
+
+def free_plan(chances, whole, small, strike, second, hands, credit, step=0.05, most=40.0, more=(0.0, 0.0)):
     """What the best plan with full freedom is worth a hand, on paper: by hands left and account, how to pay and how to strike, or not at all.
-    `chances`: for each payer what it wins a hand, and how likely it books how many steps."""
+    `chances`: for each payer what it wins a hand, and how likely it books how many steps. `more`: as in `use`."""
     size = int(round(most / step)) + 1
     account, value = np.arange(size) * step, np.zeros(size)
-    ways = [(price, gain, np.clip(np.arange(size) - int(round(price / step)), 0, size - 1), account >= price - 1e-9) for price, gain in ((whole, strike), (small, second), (0.0, 0.0))]
+    ways = [(gain, np.clip(np.arange(size) - int(round(price / step)), 0, size - 1), account >= price - 1e-9, on_top) for price, gain, on_top in ((whole, strike, more[0]), (small, second, more[1]), (0.0, 0.0, 0.0))]
+    each = [(won, {on_top: shifted(first, chance, on_top, step) for on_top in {way[3] for way in ways}}) for won, first, chance in chances]
     for _ in range(hands):
         best = np.full(size, -np.inf)
-        for won, first, chance in chances:
-            wide = np.concatenate([np.full(-first, value[0]), value, np.full(first + len(chance), value[-1])])
-            after = np.convolve(wide, chance[::-1], "valid")[:size]      # the value once the hand is booked, by the account before that
-            for _, gain, left, may in ways:
-                best = np.maximum(best, np.where(may, won + gain + after[left], -np.inf))
+        for won, booked in each:
+            after = {}
+            for on_top, (first, chance) in booked.items():
+                low, high = max(0, -first), max(0, first) + len(chance)
+                wide = np.concatenate([np.full(low, value[0]), value, np.full(high, value[-1])])[max(0, first):]
+                after[on_top] = np.convolve(wide, chance[::-1], "valid")[:size]      # the value once the hand is booked, by the account before that
+            for gain, left, may, on_top in ways:
+                best = np.maximum(best, np.where(may, won + gain + after[on_top][left], -np.inf))
         value = best
     return value[int(round(credit / step))] / hands
 
@@ -235,10 +251,15 @@ def in_steps(booked, step=0.05):
 PUSH = [(1, 0, 0, 0), (0, 1, 0, 0), (0.71, 0.71, 0, 0), (0.92, 0, 0, 0.38), (0.71, 0, 0, 0.71), (0.8, 0.5, 0, 0.33), (0, 0.92, 0.38, 0)]
 
 
-def modes(folder, strike, error, second, its, credit="5", hands="300"):
+def modes(folder, strike, error, second, its, credit="5", hands="300", *booked_more):
     """STRIKE ERROR for an open hand, at P; the same two for a hand in which only the second file plays, at c. One account, never below 0. For every P the
-    lowest c whose upper 95% bound is under the bar, whatever payer and whatever use of the account, also with full freedom."""
+    lowest c whose upper 95% bound is under the bar, whatever payer and whatever use of the account, also with full freedom.
+    BOOKED ERROR BOOKED ERROR: what a hand books on top because of the strike itself, open and on the second file alone, in blinds a hand (`gifts` counts it).
+    Its error widens the bound as the others do."""
     strike, error, second, its, credit, hands = float(strike), float(error), float(second), float(its), float(credit), int(hands)
+    extra = [float(x) for x in booked_more] or [0.0] * 4
+    assert len(extra) == 4, "BOOKED ERROR for an open hand and BOOKED ERROR for the second file"
+    usual, doubt = (extra[0], extra[2]), (extra[1], extra[3])
     names = ["trap6", "books_trap6_0.5", "books_trap6_1"]
     tables = {n: {s: h for one in folder.split(",") if (Path(one) / f"{n}.csv").exists() for s, h in rows(Path(one) / f"{n}.csv").items()} for n in names}
     some = sorted(set.intersection(*(set(t) for t in tables.values())))
@@ -246,7 +267,7 @@ def modes(folder, strike, error, second, its, credit="5", hands="300"):
     booked, won = {n: get(n, "booked") for n in names}, {n: get(n, "won") for n in names}
     gave = {n: (won["trap6"] - won[n]).mean(1) for n in names}
     cost = {n: (g.mean(), g.std(ddof=1) / len(g) ** 0.5) for n, g in gave.items()}
-    print(f"open {strike:+.3f} ± {error:.3f}, second {second:+.3f} ± {its:.3f} a hand; credit {credit}, {hands} hands, {len(some)} sessions; paying costs " + ", ".join(f"{n} {c:+.3f} ± {e:.3f}" for n, (c, e) in cost.items()))
+    print(f"open {strike:+.3f} ± {error:.3f}, second {second:+.3f} ± {its:.3f} a hand; credit {credit}, {hands} hands, {len(some)} sessions" + (f"; the strike itself books {usual[0]:+.3f} ± {doubt[0]:.3f} and {usual[1]:+.3f} ± {doubt[1]:.3f} a hand" if any(extra) else "") + "; paying costs " + ", ".join(f"{n} {c:+.3f} ± {e:.3f}" for n, (c, e) in cost.items()))
     steps, shares, best = {n: in_steps(booked[n].ravel()) for n in names}, {}, {}
 
     def plans(P, c, S, T):
@@ -254,27 +275,35 @@ def modes(folder, strike, error, second, its, credit="5", hands="300"):
         got = []
         for n in names:
             for how in USES:
-                if (P, c, n, how) not in shares: shares[P, c, n, how] = use(booked[n], 5 * P, 5 * c, credit, how)
+                if (P, c, n, how) not in shares: shares[P, c, n, how] = use(booked[n], 5 * P, 5 * c, credit, how, usual)
                 o, t = shares[P, c, n, how]
                 middle = o * S + t * T - cost[n][0]
                 got.append((100 * (middle + 1.96 * ((o * error) ** 2 + (t * its) ** 2 + cost[n][1] ** 2) ** 0.5), 100 * middle, o, t, f"{n.replace('books_trap6_', 'M=')}, {how}"))
         return max(got)
 
-    def free(P, c, S, T, push=(0, 0, 0, 0)):
+    def free(P, c, S, T, push=(0, 0, 0, 0), more=usual):
         """The best plan with full freedom, bb/100 more than trap6 from plain files, with the errors pushed."""
-        key = (P, c, S, T, push)
+        key = (P, c, S, T, push, more)
         if key not in best:
-            more = {"trap6": 0.0, names[1]: 1.96 * push[2] * cost[names[1]][1], names[2]: 1.96 * push[3] * cost[names[2]][1]}
-            chances = [(more[n] - cost[n][0], *steps[n]) for n in names]
-            best[key] = 100 * free_plan(chances, 5 * P, 5 * c, S + 1.96 * push[0] * error, T + 1.96 * push[1] * its, hands, credit)
+            cheaper = {"trap6": 0.0, names[1]: 1.96 * push[2] * cost[names[1]][1], names[2]: 1.96 * push[3] * cost[names[2]][1]}
+            chances = [(cheaper[n] - cost[n][0], *steps[n]) for n in names]
+            best[key] = 100 * free_plan(chances, 5 * P, 5 * c, S + 1.96 * push[0] * error, T + 1.96 * push[1] * its, hands, credit, more=more)
         return best[key]
+
+    def wider(top, P, c, S, T):
+        """The bound with the errors of what a strike books, which are independent of the others."""
+        if not any(doubt):
+            return top
+        middle = free(P, c, S, T)
+        far = [free(P, c, S, T, more=tuple(x + 1.96 * e * (k == way) for k, (x, e) in enumerate(zip(usual, doubt)))) - middle for way in (0, 1)]
+        return middle + (max(0.0, top - middle) ** 2 + sum(max(0.0, x) ** 2 for x in far)) ** 0.5
 
     def bound(P, c, S, T):
         top = plans(P, c, S, T)[0]
         for push in PUSH:
             if top >= BAR: break        # not safe already
             top = max(top, free(P, c, S, T, push))
-        return top
+        return top if top >= BAR else wider(top, P, c, S, T)
 
     cases = {"as measured": (strike, second), "open +2 errors": (strike + 2 * error, second), "second +2 errors": (strike, second + 2 * its), "both +2 errors": (strike + 2 * error, second + 2 * its), "open worth the sum": (strike + second, second)}
     print("the lowest c that holds, by P (bar +5, upper 95% bound, full freedom)\n   P    " + " | ".join(f"{x:>18}" for x in cases))
@@ -287,7 +316,7 @@ def modes(folder, strike, error, second, its, credit="5", hands="300"):
             if name == "as measured" and hold is not None: kept.append((P, hold))
         print(f"  {P:.2f}  " + " | ".join(f"{x:>18}" for x in cells), flush=True)
     print("\nthe pairs as measured, bb/100 more than from five plain files: with full freedom in the middle and at the upper bound; the worst fixed plan; and the bound if a strike is two errors more")
-    whole = lambda P, c, S, T: max(plans(P, c, S, T)[0], *(free(P, c, S, T, push) for push in PUSH))
+    whole = lambda P, c, S, T: wider(max(plans(P, c, S, T)[0], *(free(P, c, S, T, push) for push in PUSH)), P, c, S, T)
     for P, c in kept[:6]:
         for c in (c, c + 0.005, c + 0.01):
             top = plans(P, c, strike, second)
@@ -296,7 +325,24 @@ def modes(folder, strike, error, second, its, credit="5", hands="300"):
     for P in sorted({kept[0][0], kept[0][0] + 0.01, 0.25}) if kept else []:
         print(f"  P {P:.2f}: " + ", ".join(f"{T:.2f} -> " + next((f"{c:.3f}" for c in [x / 200 for x in range(1, 41)] if c < P and bound(P, c, strike, T) < BAR), "none") for T in (0.05, 0.08, 0.10, 0.12, 0.15, 0.20, 0.25, 0.30)), flush=True)
     for P in (0.17, 0.18, 0.19, 0.20):
-        print(f"  no second file, P {P:.2f}: full freedom {free(P, 9.0, strike, 0.0):+.1f} ({max(free(P, 9.0, strike, 0.0, push) for push in PUSH):+.1f})")
+        print(f"  no second file, P {P:.2f}: full freedom {free(P, 9.0, strike, 0.0):+.1f} ({wider(max(free(P, 9.0, strike, 0.0, push) for push in PUSH), P, 9.0, strike, 0.0):+.1f})")
+
+
+def gifts(*pairs):
+    """OPEN=PLAIN ...: rows of `planner` where the councils were open, or the second file played, and of the same striker with the same cards against five
+    strong files. For each pair what a hand books more and what it wins more, by session; the last lines take all pairs of a striker together."""
+    by = defaultdict(lambda: ([], []))
+    for pair in pairs:
+        a, b = (rows(x) for x in pair.split("="))
+        assert a.keys() == b.keys() and all(len(a[s]) == len(b[s]) for s in a), f"{pair}: other hands"
+        less = lambda key: [mean(float(x[key]) - float(y[key]) for x, y in zip(a[s], b[s])) for s in sorted(a)]
+        booked, won = less("booked"), less("won")
+        who = Path(pair.split("=")[0]).stem
+        by[who][0].extend(booked)
+        by[who][1].extend(won)
+        if len(pairs) < 9: print(f"{pair}: {len(a)} sessions, books {show(booked)} more, wins {show(won)} more")
+    for who, (booked, won) in by.items():
+        print(f"{who}: {len(booked)} sessions, books {show(booked)} a hand more because of the strike, wins {show(won)} more")
 
 
 def without(words, letters):
@@ -460,4 +506,4 @@ def plan(folder, price, strike, hands, out=None):
 
 
 if __name__ == "__main__":
-    {"payers": payers, "plan": plan, "live": live, "prices": prices, "strikes": strikes, "shapes": shapes, "modes": modes, "weak": weak, "files": files, "without": without, "struck": struck}[sys.argv[1]](*sys.argv[2:])
+    {"payers": payers, "plan": plan, "live": live, "prices": prices, "strikes": strikes, "shapes": shapes, "modes": modes, "gifts": gifts, "weak": weak, "files": files, "without": without, "struck": struck}[sys.argv[1]](*sys.argv[2:])

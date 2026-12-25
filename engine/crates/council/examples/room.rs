@@ -12,6 +12,8 @@
 //! - **A council**, by the options of its name, and with `agree=off`, `margin=X`, `deals=X`, `pool=on`, `within=X`, `between=X`, `keep=X`, `pull=X:X:X`
 //!   weighed in another way (`council::agent::Trial`).
 //!   With `second=FILE2&second-pays=X` a second file plays some of its hands (`council::second`). Its moves are then the ones that the council's are priced against.
+//!   **What the switch brings** is priced too: at our first decision in each of its hands, the whole hand is played `--price` times by either file, against the very
+//!   players and hands at the table (column `switched`). With the priced changes on top that is all an arm wins more than our file, without most of the luck.
 //! - **`file=PATH`**: that file alone in every hand, on the same card groups as `--file`. Its chips count, and nothing of it is priced.
 //! - **Somebody who sees more than anybody at a table can** (`see=`). `see=truth` knows the strategies of the very five who sit
 //!   there, never their cards. `see=maker` has 200 others from the same maker and finds out who fits, as the council does.
@@ -491,7 +493,8 @@ struct Priced {
     at_once: [u64; 2],
 }
 
-fn price(s: &State, moves: [Action; 2], seeds: u64, n: u64, file: &Council, others: &mut Rest<'_>, ids: &[u32]) -> Priced {
+/// By `files` each: who plays on for us after the first of the two moves, and after the second. No move: that file makes this one too, by its own dice.
+fn price(s: &State, moves: [Option<Action>; 2], seeds: u64, n: u64, files: [&Council; 2], others: &mut Rest<'_>, ids: &[u32]) -> Priced {
     let us = s.current_player().expect("our turn");
     let mut all = Priced { chips: [0; 2], at_once: [0; 2] };
     let pot = diary::at_once(s, us) as i64;
@@ -506,11 +509,13 @@ fn price(s: &State, moves: [Action; 2], seeds: u64, n: u64, file: &Council, othe
         for (which, action) in moves.into_iter().enumerate() {
             let mut at = dealt.clone();
             let mut moods = if let Rest::Moody(all) = others { copies(all) } else { vec![] };
-            at.apply(action).expect("a legal move");
+            if let Some(action) = action {
+                at.apply(action).expect("a legal move");
+            }
             while let Some(p) = at.current_player() {
                 let view = View::new(&at, p, mix(seed, 7 + p as u64));
                 let action = match others {
-                    _ if p == us => file.home(&view, &at, &mut probs),
+                    _ if p == us => files[which].home(&view, &at, &mut probs),
                     Rest::Same(all) => all[ids[p] as usize - 1].act(&view),
                     Rest::Moody(_) => moods[p].as_mut().expect("a player").act(&view.with_ids(ids)),
                 };
@@ -538,6 +543,8 @@ struct Count {
     charged: [u64; 2],
     idle: u64,
     booked: f64,
+    /// Chips that the second file's hands are worth more than the same hands by our own file, before the council changes a move.
+    switched: f64,
 }
 
 /// F, X, C, or R with the chips it raises to.
@@ -617,7 +624,9 @@ fn main() {
         (count.charged, count.booked) = (played.charged.map(u64::from), played.booked);
         count.idle = (played.charged[1] > 0 && !played.second) as u64;
         // Whose moves were the home moves of this hand.
-        let judge = if played.second { seconds[x.arm].as_ref().expect("a second file") } else { &judge };
+        let strong = &judge;
+        let judge = if played.second { seconds[x.arm].as_ref().expect("a second file") } else { strong };
+        let mut asked = false;
         let mut others: Vec<Box<dyn Player>> = vec![];
         let mut probs = ActionProbs::new();
         let mut lines = vec![];
@@ -633,6 +642,15 @@ fn main() {
                     at.apply(m.action).expect("a legal move");
                     continue;
                 }
+                // At our first decision: the whole hand by the second file, against the whole hand by our own.
+                if played.second && pricing > 0 && !std::mem::replace(&mut asked, true) {
+                    if others.is_empty() && !moody {
+                        others = tables.agents(x.session).iter().map(Agent::player).collect();
+                    }
+                    let mut rest = if moody { Rest::Moody(&moods) } else { Rest::Same(&mut others) };
+                    let priced = price(&at, [None; 2], mix(mix(x.seeds[us], 61), k as u64), pricing, [judge, strong], &mut rest, x.ids);
+                    count.switched = (priced.chips[0] - priced.chips[1]) as f64 / pricing as f64;
+                }
                 let home = judge.home(&View::new(&at, us, x.seeds[us]), &at, &mut probs);
                 if home != m.action {
                     count.changed += 1;
@@ -643,7 +661,7 @@ fn main() {
                         // The same dice for every arm that comes here.
                         let seed = mix(mix(x.seeds[us], 60), k as u64);
                         let mut rest = if moody { Rest::Moody(&moods) } else { Rest::Same(&mut others) };
-                        let priced = price(&at, [m.action, home], seed, pricing, judge, &mut rest, x.ids);
+                        let priced = price(&at, [Some(m.action), Some(home)], seed, pricing, [judge; 2], &mut rest, x.ids);
                         let chips = (priced.chips[0] - priced.chips[1]) as f64 / pricing as f64;
                         count.priced[part] += chips;
                         let hand = Starts::get().at(at.hole_cards(us));
@@ -703,6 +721,7 @@ fn main() {
         all.charged = std::array::from_fn(|k| all.charged[k] + count.charged[k]);
         all.idle += count.idle;
         all.booked += count.booked;
+        all.switched += count.switched;
     };
     let from = Instant::now();
     assert!(!gut || names.iter().all(|x| !x.contains("see=")), "nobody looks into the blind kind");
@@ -711,7 +730,7 @@ fn main() {
     let counts = counts.into_inner().expect("no thread has died");
     let all: Vec<&str> = std::iter::once("plain").chain(names.iter().map(String::as_str)).collect();
     if let Some(path) = args.get("out") {
-        let mut text = String::from("table,tables,seed,session,hands,arm,played,priced,played_1,played_2,played_3,priced_1,priced_2,priced_3,moves,changed,illegal,second,open,charged_p,charged_c,idle,booked\n");
+        let mut text = String::from("table,tables,seed,session,hands,arm,played,priced,played_1,played_2,played_3,priced_1,priced_2,priced_3,moves,changed,illegal,second,open,charged_p,charged_c,idle,booked,switched\n");
         for row in &rows {
             for (arm, name) in all.iter().enumerate() {
                 let c = counts[&(row.session, arm)];
@@ -719,9 +738,9 @@ fn main() {
                 let parts: Vec<String> = c.played.iter().chain(&c.priced).map(|x| format!("{:.3}", x / bb)).collect();
                 let sum = |x: &[f64]| x.iter().sum::<f64>() / bb;
                 text += &format!(
-                    "{table},{weak},{seed},{},{},{name},{:.3},{:.3},{},{},{},{},{},{},{},{},{},{:.4}\n",
+                    "{table},{weak},{seed},{},{},{name},{:.3},{:.3},{},{},{},{},{},{},{},{},{},{:.4},{:.3}\n",
                     row.session, config.hands, sum(&c.played), sum(&c.priced), parts.join(","), c.moves, c.changed, row.illegal[arm],
-                    c.second, c.open, c.charged[0], c.charged[1], c.idle, c.booked
+                    c.second, c.open, c.charged[0], c.charged[1], c.idle, c.booked, c.switched / bb
                 );
             }
         }
@@ -758,7 +777,8 @@ fn main() {
         let sum = |f: &dyn Fn(&Count) -> u64| rows.iter().map(|r| f(&counts[&(r.session, arm)])).sum::<u64>() as f64;
         let ms = clocks[arm].nanos.load(Ordering::Relaxed) as f64 / 1e6 / clocks[arm].moves.load(Ordering::Relaxed) as f64;
         let hands = rows.len() as f64 * config.hands as f64;
-        let modes = if seconds[arm].is_some() { format!("  second file {:4.1}% of the hands, open {:4.1}%", 100.0 * sum(&|c| c.second) / hands, 100.0 * sum(&|c| c.open) / hands) } else { String::new() };
+        let switched = of(&|r| counts[&(r.session, arm)].switched * scale);
+        let modes = if seconds[arm].is_some() { format!("  switch priced {:+6.2} ± {:5.2}, second file {:4.1}% of the hands, open {:4.1}%", switched.0, switched.1, 100.0 * sum(&|c| c.second) / hands, 100.0 * sum(&|c| c.open) / hands) } else { String::new() };
         println!(
             "{name:75} played {:+7.2} ± {:5.2}  priced {:+7.2} ± {:5.2}  changed {:5.2}%  {ms:7.3} ms a move{modes}",
             played.0, played.1, priced.0, priced.1, 100.0 * sum(&|c| c.changed) / sum(&|c| c.moves)
