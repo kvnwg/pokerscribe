@@ -173,13 +173,22 @@ jobs:
           winget install -e --id Python.Python.3.13 --accept-source-agreements --accept-package-agreements --disable-interactivity | Out-Null
           winget install -e --id Rustlang.Rustup --override "-y --profile minimal --default-host x86_64-pc-windows-gnu" --accept-source-agreements --accept-package-agreements --disable-interactivity | Out-Null
           "Python and Rust: $(((Get-Date) - $t).TotalSeconds) s"
-          $watch = Start-Job { $most = 0; while ($true) { $now = (Get-ChildItem -Recurse -File -Force "$env:TEMP\pokerscribe-build-*" -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum; if ($now -gt $most) { $most = $now; $most }; Start-Sleep 5 } }
+          $watch = Start-Job {
+            function Sum($folders) { [double]$sum = 0; foreach ($f in $folders) { Get-ChildItem -LiteralPath $f -Recurse -File -Force -ErrorAction SilentlyContinue | ForEach-Object { $sum += $_.Length } }; $sum / 1e9 }
+            [double]$build = 0; [double]$bot = 0
+            while ($true) {
+              $build = [math]::Max($build, (Sum @(Get-ChildItem -Directory $env:TEMP -Filter "pokerscribe-build-*" | ForEach-Object { $_.FullName })))
+              $bot = [math]::Max($bot, (Sum @($env:POKERSCRIBE_HOME)))
+              "{0:N2} GB for the build, {1:N2} GB for the bot" -f $build, $bot
+              Start-Sleep 5
+            }
+          }
           $t = Get-Date
           .\play_windows.cmd -SetupOnly | ForEach-Object { "{0,6:N0} s  {1}" -f ((Get-Date) - $t).TotalSeconds, $_ }
           "it ended with $LASTEXITCODE after $(((Get-Date) - $t).TotalSeconds) s"
-          "the build at its largest: {0:N2} GB" -f ((Receive-Job $watch | Select-Object -Last 1) / 1e9)
+          "at the largest: $(Receive-Job $watch | Select-Object -Last 1)"
           Stop-Job $watch
           "rustup $(Size "$env:USERPROFILE\.rustup"), cargo $(Size "$env:USERPROFILE\.cargo"), .venv $(Size .venv), bot $(Size home), PokerScribe $(Size .)"
-          Get-ChildItem "$env:TEMP\pokerscribe-build-*"
+          "left behind: $(@(Get-ChildItem $env:TEMP -Filter "pokerscribe-build-*").Count)"
           (Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors | Out-String).Trim()
           .\.venv\Scripts\python app\tests\play_window_probe.py robot --hands 40 --bot home\bot\strategy.bps
