@@ -1,6 +1,7 @@
 """What the council believed its bets of more than three pots would win, and what they won (PLAN.md here).
 
     python3 read.py same DIR OLD    every move and price of the diaries in DIR is the one in step 4's rows in OLD, to the last digit
+    python3 read.py others DIR DIR  how many moves two runs of diaries don't have in common, by table, and of them the huge bets
     python3 read.py huge DIR        the tables and the rule; it needs all twelve files of run.sh
 
 Needs numpy.
@@ -36,6 +37,22 @@ def same(folder, old):
             assert now == then, f"{name}: not the same moves"
             count += len(now)
     return count
+
+
+def not_shared(one, two):
+    """{table: [moves of the first run, those that the second hasn't, the second's that the first hasn't, and the same three for huge bets]}."""
+    found = {}
+    for table in TABLES:
+        runs = [{tuple(r[x] for x in ("session", "hand", "street", "pot", "bet", "home", "move")): is_huge(r) for k in FROM for r in lines(Path(run) / f"huge-{table}-{k:03d}.diary.csv")}
+                for run in (one, two)]
+        count = lambda a, b, huge: sum(1 for m in a if m not in b and (a[m] or not huge))
+        found[table] = [n for huge in (False, True) for n in (sum(1 for m in runs[0] if runs[0][m] or not huge), count(*runs, huge), count(*runs[::-1], huge))]
+    return found
+
+
+def show_others(one, two):
+    for table, (moves, gone, new, huge, huge_gone, huge_new) in not_shared(one, two).items():
+        print(f"{table:8} {moves} moves, {gone} of them not in the second run, which has {new} others; of the huge bets {huge}, {huge_gone} and {huge_new}")
 
 
 def is_huge(r):
@@ -135,4 +152,4 @@ def show_huge(folder):
 
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
-    {"same": lambda *x: print(f"{same(*x)} moves, all the same"), "huge": show_huge}[what](*rest)
+    {"same": lambda *x: print(f"{same(*x)} moves, all the same"), "others": show_others, "huge": show_huge}[what](*rest)

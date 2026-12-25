@@ -69,6 +69,13 @@ def test_the_moves_must_be_the_old_ones(tmp_path):
         read.same(tmp_path, tmp_path)
 
 
+def test_two_runs_are_compared_move_by_move(tmp_path):
+    for name, rows in (("a", lambda k: [bet(k), bet(k + 1), bet(k + 2, move="C")]), ("b", lambda k: [bet(k), bet(k + 1, move="R1100"), bet(k + 2, move="C"), bet(k + 3, move="F")])):
+        (tmp_path / name).mkdir()
+        write(tmp_path / name, rows)
+    assert read.not_shared(tmp_path / "a", tmp_path / "b") == dict.fromkeys(read.TABLES, [9, 3, 6, 6, 3, 3])
+
+
 def test_the_tables_can_be_written(tmp_path, capsys):
     luck = np.random.default_rng(1)
     write(tmp_path, lambda k: [bet(k + i, move=m, gain=luck.uniform(1, 20)) for i in range(40) for m in ("R1000", "R600")])
