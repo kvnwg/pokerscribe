@@ -1774,15 +1774,7 @@ fn respond(a: &Args) -> Result<(), String> {
         "threads",
         std::thread::available_parallelism().map_or(1, |n| n.get()),
     )?;
-    let mut training = blueprint::Training {
-        seed: a.num("seed", 1)?,
-        threads,
-        linear: None,
-        pruning: None,
-        // A response deals its one seat one hand, whichever way the file was trained.
-        every_hand: false,
-        ..spec.training.clone()
-    };
+    let mut training = spec.training.of_a_response(a.num("seed", 1)?, threads);
     if let Some(l) = a.get("linear") {
         let parts: Vec<u64> = l
             .split(',')

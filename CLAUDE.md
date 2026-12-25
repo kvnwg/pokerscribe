@@ -274,11 +274,13 @@ Rust engine as it does. README.md, "Checks", has the rest.
 The old rule-engine plan and what's shelved are under "Previous roadmap" in
 `docs/research/README.md`. Every phase's details are in `docs/research/experiments.md`.
 
+- **25 Dec 2026**: the third exam (`docs/research/runs/exam/next/RESULTS.md`): our own bigger tree's file (`big-tree`) passes alone
+  and with the safer council (+15.21 ± 0.54 over R4 at weak tables, the most so far). **Our best bot is `big-tree` with the safer
+  council** (Kevin, 25 Dec 2026: "Make ours the best bot"), and new files of ours are compared with `big-tree`, no longer with R4.
+  R+ stays the fixed file. BR6 in the new tree is still to be read; a hole there puts the switch up for decision again.
 - **24 Dec 2026**: the second exam (`docs/research/runs/exam/outside/RESULTS.md`): the outside bot's file with our safer council
-  passes, far better at weak tables and a little among strong files. It becomes our bot only with Kevin's yes (asked). Our own files
-  are trained and compared as before, with R4. The council without the safety stays out: somebody who holds our file can fool it.
-- **24 Dec 2026**: the first real exam adopted R4 (Mark 3's 4,096M six-max file): the base file now, and today's best in
-  the exams that follow. R+ stays the fixed file. `runs/exam/first/RESULTS.md`.
+  passes, far better at weak tables and a little among strong files. Kevin chose our own bot instead on 25 Dec. The council without the safety stays out: somebody who holds our file can fool it.
+- **24 Dec 2026**: the first real exam adopted R4 (Mark 3's 4,096M six-max file): today's best until 25 Dec 2026. R+ stays the fixed file. `runs/exam/first/RESULTS.md`.
 - **23 Dec 2026**: Kevin approved the engineering audit's plan (all ten decisions; the one about a
   single confirming test was then dropped after an outside review). Three projects at a time: a
   stronger bot (the faster trainer, then a better tree), a better exam, the council. **Paused**, each
