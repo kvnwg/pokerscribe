@@ -12415,6 +12415,18 @@ A lab test in the bigger tree with 20 card groups, nothing adopted. `runs/traine
 - **Clock:** 17 to 20% fewer rounds a second at p = 0.1, the same on 1, 2 and 4 threads; the weak players' own code is 11% of a round.
 - **What came of it:** the pilot on `claude/weak-seats-1` then chose no form. At p = 0.1 the attacker fcpa6 won 7.5 ± 1.4 more, where 4 was allowed.
 
+## Weak seats at the practice table: wins much more from weak players it never met, but the attackers win more too, so no form passes (25 Dec 2026, $0)
+
+A lab pilot in the trembling hand's lab, one training a form, nothing adopted. `runs/trainer_hands/weak_seats/README.md`, seeds 1,318,296 to 1,318,301.
+
+- **The question:** at the start of each deal every other seat is, with chance p, one of the council's models of weak players. Does a file win more at weak tables for the same loss among strong ones than with the trembling hand?
+- **It learns something general.** Files that practised without a table's maker win 6 to 19 bb/100 more there: +11.9 ± 0.4 over four tables at p = 0.1, 0.84 of what the file with all four kinds wins there.
+- **The price is paid to attackers.** With all kinds at p = 0.1: 0.26 ± 0.04 lost alone among strangers, but fcpa6 wins 7.5 ± 1.4 more (4 allowed) and off6 13.7 ± 1.4 more. At p = 0.05 fcpa6 wins 4.6 ± 1.3 more, at p = 0.2 the file loses 3.7 alone.
+- **Whoever sits there, the price goes with the gain:** models of real people +7.9 at the weak tables and about 4.6 to the attackers, formula players and amateurs +18.6 and about 16.
+- **The rule, written before the figures: none passes,** so no reading and no big training.
+- **With our best bot's council on both files** 11.3 ± 1.1 of the 11.9 is left (100 sessions a table): the two win different money, as far as this can see.
+- **Why the attackers win:** nobody at the practice table punishes our strategy for squeezing the weak players (the review, next to this). A second pilot gives that job to a free opponent with numbers of its own: `runs/trainer_hands/weak_seats/PILOT2.md`.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
