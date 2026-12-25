@@ -248,7 +248,8 @@ def result(folder: str) -> str:
     out = [f"# The rented job {NAME}", ""]
     for s in load("steps.json")["steps"]:
         got = S.read_json(folder, f"{S.PREFIX}{s['name']}.json") or {}
-        out += [f"## {s['name']}: {CALLED.get(got.get('state'), 'not reached yet')}" + (f" after {got['seconds'] / 60:.0f} minutes" if got.get("seconds") else ""), "", s["about"] + ".", ""]
+        called = "**stopped**" if got.get("state") == "stopped" and got.get("why") else CALLED.get(got.get("state"), "not reached yet")
+        out += [f"## {s['name']}: {called}" + (f" after {got['seconds'] / 60:.0f} minutes" if got.get("seconds") else ""), "", s["about"] + ".", ""]
         out += [f"Why: {got['why']}", ""] if got.get("why") else []
         if got.get("state") == "done" and s["name"] in readers:
             try:

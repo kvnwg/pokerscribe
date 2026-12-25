@@ -64,6 +64,7 @@ KEYS = {"name", "about", "on", "why off", "expects", "minutes", "limit", "needs"
 HOLE = re.compile(r"{([a-z]+)(?::([a-z0-9_.-]+))?}")
 PLAIN = ("out", "scratch", "kit", "threads", "results", "repo", "names")
 SETTLED = 3.0       # seconds without a change, then a file without the ending .part is taken for whole while its step still runs
+CAME = 5.0          # seconds before the cap: whatever ends a step by then was the cap, this job's clock or the supervisor's stop
 
 
 def sealed(text: str) -> List[str]:
@@ -407,13 +408,13 @@ class Steps(J.Job):
             open(here, "w").close()
             end = {"state": "done", "tries": had["tries"] + 1}
         except Stopped:
-            end = {"state": "stopped", "tries": had["tries"]}       # told to stop: that wasn't its fault
+            end = {"state": "stopped", "tries": had["tries"], **({"why": "the cap came"} if self.left() <= CAME else {})}       # told to stop: that wasn't its fault
             raise
         except Refused as e:
             end = {"state": "refused", "why": str(e), "tries": had["tries"] + 1}
             raise
         except Exception as e:      # noqa: BLE001  whatever it was, the next step goes on
-            end = {"state": "failed", "why": f"{type(e).__name__}: " + " ".join(str(e).split())[-600:] + (", because the cap came" if self.left() <= 1 else ""), "tries": had["tries"] + 1}
+            end = {"state": "failed", "why": f"{type(e).__name__}: " + " ".join(str(e).split())[-600:] + (", because the cap came" if self.left() <= CAME else ""), "tries": had["tries"] + 1}
             self.log(f"{s['name']} FAILED, and " + ("the job is over" if s.get("stops") else "the next step goes on") + f": {end['why']}")
             self.last_words(s)
         finally:

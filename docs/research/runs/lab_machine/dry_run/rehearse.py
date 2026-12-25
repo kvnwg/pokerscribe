@@ -158,7 +158,8 @@ class Rehearsal:
         good = {"build": "done", "rows": "done", "fails": "failed", "slow": "failed", "read": "done"}
         assert case not in ("empty", "kept") or states == good and "20 rows, the sum of their numbers is 210" in page and "this is why" in self.text(case, "after-fails-last-words.txt"), (states, page)
         assert case != "stops" or states == {"build": "done", "rows": "failed", "fails": "left out", "slow": "left out", "read": "left out"} and said["rows in the bucket"] == 3 and "told to break" in page, (states, page)
-        assert case != "cap" or states["rows"] == "failed" and states["read"] == "left out" and "because the cap came" in page and 0 < said["rows in the bucket"] < 20, (states, said, page)
+        # Either the job's own clock ends the step or the supervisor does, a moment later. Both say so.
+        assert case != "cap" or states["rows"] in ("failed", "stopped") and states["read"] in ("left out", "not reached") and "the cap came" in page and 0 < said["rows in the bucket"] < 20, (states, said, page)
         assert not [n for n in self.kept(case) if "target" in n or n.endswith((".log", ".part"))]
         self.report[case] = {"seconds": round(time.time() - t0), "steps": states, **said, "page": page.splitlines()}
 

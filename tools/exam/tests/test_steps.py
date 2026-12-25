@@ -209,6 +209,17 @@ def test_what_is_finished_goes_out_while_the_step_runs_and_comes_back_on_a_new_m
     assert lab.calls()[-1].endswith("scratch")
 
 
+@pytest.mark.parametrize("clock", ["the job's own", "the supervisor's"])
+def test_a_step_that_the_cap_ends_says_so(lab, clock):
+    lab.step("script", minutes=0.001, runs=[{"cmd": ["{program:tool}", "files", "{out}", "30"], "env": {"WORD": "x"}}])
+    job = lab.job(stop_at=time.time() + 2)
+    if clock == "the supervisor's":
+        threading.Timer(1, job.on_signal, (signal.SIGTERM, None)).start()
+    assert job.run() == (0 if clock == "the job's own" else J.EXIT_STOPPED)
+    got = lab.state("script")
+    assert got["state"] == ("failed" if clock == "the job's own" else "stopped") and got["why"].endswith("the cap came")
+
+
 def test_a_step_that_makes_a_big_file_hands_it_over_only_when_all_went_well(lab):
     keep = {"{scratch}/small.bps": "big-small.bps"}
     lab.step("bad", ["make", "{scratch}/small.bps"], ["fail"], keep={"{scratch}/small.bps": "bad.bps"}, whole=True)
