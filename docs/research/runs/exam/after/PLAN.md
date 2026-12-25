@@ -8,16 +8,16 @@ Our best bot since this morning is `big-tree` with the safer council. Two questi
 | --- | --- | --- | --- | --- |
 | 1. `folk` | At tables of single real people: is our best bot ahead of the old rule engine B0 there too? And of the outside bot's file with the same council? | **on** | 9 | $0.23 |
 | 2. `br6` | Does the attacker that learns, BR6, find a hole in `big-tree` in its own betting tree? The exam left this open | **on** | 50 | $1.27 |
-| 3. `longer` | Does longer training still pay among strangers? | off, waits for `claude/train-longer-1` | | |
-| 4. `where` | Where does the outside bot's lead come from? | off, waits for `claude/where-b-leads-1` | | |
-| 5. `small` | `big-tree`'s file in a small form, checked number by number | off, waits for `claude/small-own-file-1` | | |
+| 3. `longer` | Does longer training still pay among strangers? | off, waits for `claude/train-longer-1` | not known yet | |
+| 4. `where` | Where does the outside bot's lead come from? The lab says three quarters of it are bet sizes that our file doesn't know | off, waits for `claude/where-b-leads-1` to be on main | 15 | $0.38 |
+| 5. `small` | `big-tree`'s file in a small form, checked number by number | off, waits for `claude/small-own-file-1` to be on main | 5 | $0.13 |
 | The machine | Its start, the files, the build, the clean-up | | 17 | $0.43 |
 | **Steps 1 and 2 together** | | | **about 76** | **$1.94, cap $5** |
+| Steps 1, 2, 4 and 5 together | | | about 96 | $2.45, the same cap |
 
 `prepare.py price` prints this table from the switches. **Steps 1 and 2 don't wait for the others.**
 
-**The cap is $5 because of BR6.** It can't go on from half: if Google stops the machine in its last minute, it starts over, and that costs about $1.70 more. With $5 that can happen once and every step still ends.
-Without a stop the job costs about $2.
+**The cap is $5 because of BR6.** It can't go on from half: if Google stops the machine in its last minute, it starts over, and that costs about $1.70 more. With $5 that can happen once and all the steps above still end.
 
 ## Step 1: tables of single real people
 
@@ -77,9 +77,9 @@ rows, so no source is patched on a paid machine. "The dry run" has the compariso
 - **BR6 knows only sizes of the tree it learns in.** Bets of other sizes were the exam's `off6`: 54.88 from `big-tree`, 55.87 from R4.
 - **BR6 sees the file, not the council.** The council's own attacker was tested on a lab file (+0.8 ± 0.5, 5 allowed).
 
-## The dry run ($0, 25 December 2026, 10:32 to 11:10 UTC)
+## The dry run ($0, 25 December 2026, 10:32 to 11:35 UTC)
 
-**Passed, twice.** The whole job under the real cloud supervisor, on a free container with 4 threads, with a local folder in place of the storage (`dry_run.py`). `dry-run.json` and `dry-run-small-file.json` have the figures.
+**The job passed three times.** The whole of it ran under the real cloud supervisor, on a free container with 4 threads, with a local folder in place of the storage (`dry_run.py`). `dry-run.json` and `dry-run-small-file.json` have the figures.
 Nothing in them says how strong or how fast anything is.
 
 **The stand-in for `big-tree` was made like the real file this time:** the same trainer, the same tree with merged limps, 128 hands a deal, lean storage. Only the card groups are 10 for 200, and it trained for 4 minutes.
@@ -93,17 +93,22 @@ BR6 trained against it and valued its answer. That is where the third exam's job
 | A step that fails on purpose | Got its line with the reason. The next step went on |
 | The end | Every result in storage, the page printed, the machine deleted itself |
 
-**The second time** as the rented machine starts it (Python 3.11, no `HOME`, the system's `PATH`), and with the real programs of `claude/small-own-file-1` for step 5: made, checked, uploaded. The outside file stayed out this time.
+**The second time** as the rented machine starts it (Python 3.11, no `HOME`, the system's `PATH`), and with the real programs of `claude/small-own-file-1` for step 5: made, checked, uploaded.
+
+**The third time** with the real programs and scripts of `claude/where-b-leads-1` for step 4 and the outside bot's real file, on that branch's practice seeds: all three of its scripts ran and all three of its readings are on the page.
+The job itself passed. **It showed one fault in the page:** a result file that couldn't be read hid every other step's answer, BR6's too. Now the page says so at that step and goes on, with a test.
 
 **The council of `seats` is the council of the outside bot's tables.** The patched program (`lab.diff` on 56a7d61e) and `seats` give the same rows to the last digit: 20 tables, 4 seats, among them today's council and the average at 0.24.
 
 **The processor.** The machine is ARM, and everything before was played on x86. **`seats` built for ARM, in an emulator, gives the same rows to the last digit:** 5 tables, the same 4 seats. All 20 are also the same with and without the
 processor's combined multiply-and-add, the one step where the two kinds round differently. The outside bot's own program had passed the same check (`../../outside_bot/PLAN_FULL_SIZE.md`).
 
-**What it doesn't show:** 64 threads, BR6 with 70 GB of memory, the real speed, Google itself. The commands of steps 3 and 4 weren't there yet: a small script stood in for each. **They need a dry run of their own before their switch goes on.**
+**What it doesn't show:** 64 threads, BR6 with 70 GB of memory, the real speed, Google itself. The commands of step 3 weren't there yet: a small script stood in. **It needs a dry run of its own before its switch goes on.**
 
 ## Open, for the manager
 
 - **BR6's limit of 60 minutes is tight.** 49 are expected, and if it isn't done after 60, about $1.50 is spent without an answer. I kept the 60 as asked. 75 would fit under the cap and cost nothing if they aren't needed.
 - **B's tables 600 to 999** and `ON_B.md` should be on main before the answer is read. Without them the second question is answered over 600 tables, and the page says so.
+- **To switch steps 4 and 5 on:** merge their branches, then `"on": "yes"` in `steps.json`. Each of the two clashes with other branches in `docs/research/seeds.json`, and step 4's also in `engine/crates/folk/Cargo.toml` and
+  `engine/Cargo.lock`. Every time both sides stay: that is how the rehearsals ran.
 - **Not from here:** `tools/big_tree/tests/test_free_check.py` fails on main since `BEST` became `big-tree` (#392). GitHub doesn't run that folder, so no check shows it. It belongs to a check that is finished.

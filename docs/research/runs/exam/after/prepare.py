@@ -198,7 +198,10 @@ def result(folder: str) -> str:
         out += [f"## {s['name']}: {CALLED.get(got.get('state'), 'not reached yet')}" + (f" after {got['seconds'] / 60:.0f} minutes" if got.get("seconds") else ""), "", s["about"] + ".", ""]
         out += [f"Why: {got['why']}", ""] if got.get("why") else []
         if got.get("state") == "done" and s["name"] in READERS:
-            out += [*(y for x in READERS[s["name"]](folder) for y in (x, "")), ""]
+            try:
+                out += [*(y for x in READERS[s["name"]](folder) for y in (x, "")), ""]
+            except Exception as e:      # noqa: BLE001  one step's files never hide another step's answer
+                out += [f"**ITS RESULTS COULDN'T BE READ** ({type(e).__name__}: {e}). Its files are in the bucket.", ""]
     return "\n".join(out)
 
 

@@ -150,6 +150,17 @@ def test_the_small_file_goes_out_only_after_a_clean_check(kit, tmp_path):
     assert "all 1,234,567 numbers" in kit.small(str(tmp_path))[0]
 
 
+def test_the_step_about_bs_lead_is_whole_with_its_switch_on(kit):
+    steps = kit.load("steps.json")["steps"]
+    s = next(s for s in steps if s["name"] == "where")
+    s.update(on="yes", kit=os.path.relpath(FOLDER, J.ROOT))         # its own scripts come with its own pull request
+    got = step(kit.config(steps), "where")
+    assert [r["cmd"] for r in got["runs"]] == [["bash", "{kit}/" + x] for x in ("run.sh", "sizes.sh", "after.sh")]
+    env = got["runs"][0]["env"]
+    assert all(r["env"] == env for r in got["runs"]) and {env[k] for k in ("SEED", "FRESH", "CARDS")} == {"1318170", "1318172", "1318176"}      # the full-size seeds of its plan, no others
+    assert set(got["kit"]["files"]) == {"prepare.py", "read_folk.py", "dry_run.py"}
+
+
 @pytest.mark.parametrize("seed", ["1317861", "1,317,880", "1316801"])
 def test_a_step_with_sealed_people_is_refused_on_the_mac(kit, seed):
     steps = kit.load("steps.json")["steps"]
@@ -211,3 +222,12 @@ def test_br6s_bar(kit, tmp_path, won, word):
     assert word in kit.br6(str(tmp_path))[0] and kit.MOST == R.BR6
     page = kit.result(str(tmp_path))
     assert word in page and "## folk: **FAILED**" in page and "Why: told to" in page and "not reached yet" in page
+
+
+def test_a_result_that_cant_be_read_hides_no_other_answer(kit, tmp_path):
+    for n in ("folk", "br6"):
+        (tmp_path / f"after-{n}.json").write_text(json.dumps({"state": "done", "tries": 1, "seconds": 60}))
+    (tmp_path / "after-folk--part-0.jsonl").write_text("half a li")
+    (tmp_path / "after-br6--answer.jsonl").write_text(json.dumps({"iterations": 5, "train_seconds": 60, "value": {"bb_per_100": 9.0, "std_err": 0.4}}))
+    page = kit.result(str(tmp_path))
+    assert "COULDN'T BE READ" in page.split("## br6")[0] and "A HOLE" in page.split("## br6")[1]
