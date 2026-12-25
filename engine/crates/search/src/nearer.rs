@@ -143,10 +143,13 @@ mod tests {
         for (to, second) in [(200, 0), (250, 0), (300, 0), (350, 1), (400, 1), (600, 1)] {
             assert_eq!(who(&[RaiseTo(to)]), second, "{to}");
         }
-        // An open the first knows, then the pot on the flop: the second. A third of the pot: the first again.
-        let flop = [RaiseTo(250), Fold, Fold, Fold, Fold, Call];
-        for (moves, second) in [(vec![], 0), (vec![Check, RaiseTo(550)], 1), (vec![Check, RaiseTo(180)], 0)] {
-            assert_eq!(who(&[&flop[..], &moves].concat()), second, "{moves:?}");
+        // An open to 2.5: the second is off by ln 2 = 0.69. The pot on the flop counts only ln(1/0.75) = 0.29 against the first, so
+        // the first stays. An open to 3.5: 0.51 against 0.18, the second; then a third of the pot, 0.51 against 0.18 + ln(0.5/0.33)
+        // = 0.60: the first again. The pot there: 0.80 against 0.18.
+        for (open, bet, second) in [(250, None, 0), (250, Some(550), 0), (350, None, 1), (350, Some(248), 0), (350, Some(750), 1)] {
+            let mut line = vec![RaiseTo(open), Fold, Fold, Fold, Fold, Call];
+            line.extend(bet.into_iter().flat_map(|to| [Check, RaiseTo(to)]));
+            assert_eq!(who(&line), second, "{open}, then {bet:?}");
         }
     }
 
