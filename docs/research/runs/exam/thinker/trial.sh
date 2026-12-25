@@ -34,8 +34,9 @@ play() {
     strangers-2) row "$1" "strong:blueprint:$S" "$SEARCH" 1318984 20 250 1000 own,all ;;
     copies-2) row "$1" strong:same "$SEARCH" 1318985 20 250 1000 own,all ;;
     formula-2 | amateur-2 | learned-2) row "$1" "${1%-2}" "$SEARCH" 1318986 20 150 1000 own,all ;;
+    both-amateur | both-formula | both-learned) row "$1" "${1#both-}" "$COUNCIL,both:$COUNCIL|$SEARCH" 1318987 300 40 300 ;;
     *) echo "no row is called $1"; exit 1 ;;
   esac
 }
-for r in "${@:-thinker-copies thinker-strangers bigpot-copies council-formula strangers copies formula amateur learned fcpa6 lone wide-t strangers-2 copies-2 formula-2 amateur-2 learned-2}"; do for x in $r; do play "$x" || exit 1; done; done
+for r in "${@:-thinker-copies thinker-strangers bigpot-copies council-formula strangers copies formula amateur learned fcpa6 lone wide-t strangers-2 copies-2 formula-2 amateur-2 learned-2 both-amateur both-formula both-learned}"; do for x in $r; do play "$x" || exit 1; done; done
 echo "$(date -u +%FT%TZ) trial finished" | tee -a "$L/trial/steps.txt"
