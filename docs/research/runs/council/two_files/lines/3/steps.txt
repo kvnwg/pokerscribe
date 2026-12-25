@@ -2,3 +2,11 @@
 2026-12-25T18:27:24Z built
 2026-12-25T18:27:24Z train gr40 (GR, p = 0.4)
 2026-12-25T18:36:10Z train gr40 FAILED: 
+2026-12-25T18:47:33Z build
+2026-12-25T18:50:47Z built
+2026-12-25T18:50:47Z card tables, 36 groups
+2026-12-25T18:53:00Z train gr40 (GR, p = 0.4)
+2026-12-25T19:06:30Z build
+2026-12-25T19:09:13Z built
+2026-12-25T19:09:13Z train gr40 (GR, p = 0.4)
+2026-12-25T19:50:37Z gr40 trained: {"file":"/root/next-tree-lab/two/files/gr40-time","gb":11.86,"rounds":14911106,"seconds":2400.0,"visited":317991674,"without_average":220411551}
