@@ -102,3 +102,32 @@ file. More sessions follow for as long as the clock allows.
 They play the same sessions as the steps: 40 a kind at first, 80 if there is time. The one with the account sits at the very loose table too.
 
 **B0** played 1,600 sessions at the very loose table instead of 160, because it needs less than a second for one. The plain file played the same 1,600.
+
+## Is the pot only good at players it knows? (25 December 2026, 01:15 UTC)
+
+Asked by the manager after the first +46, and written before any of it plays. **The doubt:** the pot may win because its models come from the same workshops as the test players. The formula players are close to our invented ones (G), the amateurs to our
+amateurs (R), the learned ones to our learned types and doubles (T and D). "All four must agree" was there against exactly that.
+
+**The question in one sentence: how much of the pot's win is left when the pot has never seen the maker?**
+
+| Test | Where | Arms | Sessions |
+| --- | --- | --- | --- |
+| 1. The related kind taken away | formula tables without G (`kinds=TDR`), amateur tables without R (`kinds=GTD`), learned tables without T and D (`kinds=GR`) | the one pot (4 times the deals, one error off, hedge, gate) and the frozen council, both with the same kinds taken away | the same as the steps, 40 a kind |
+| 2. The blind kind | the `gut` players (`engine/crates/gut`), written by somebody who never saw the council. Tables 1,316,655, cards 1,317,735 | the frozen council, the safer one, the one pot, the one pot with the account. All four kinds of model | 80 |
+
+**What counts as what**, both tests read once at these sizes:
+
+- **The pot holds** if it wins more than the frozen council by 2.5 errors in test 1 (three kinds together, both without the related kind) and in test 2.
+- **It holds partly** if that is so in one of the two.
+- **It doesn't hold** otherwise. Then the +46 was mostly knowing the maker, and I won't propose it.
+
+Beside it: which share of the pot's lead over the frozen council is left without the related kind.
+
+**The blind players have moods**, so what a move is worth depends on how each of them feels at that moment. Every play-out therefore starts from an exact copy of each player as it was, as in the blind check (`../blind/`). The program counts how many of
+their moves the copies repeat. It must be all of them. What our moves do to their later mood is only in the chips.
+
+**After this the `gut` kind is no longer blind for a pot.** A plan for a new version would need another fresh kind, or has to say that this one was used.
+
+**Strong strangers:** a real stranger sorts the cards differently, and there is none on this machine. Making one takes about half an hour of all four cores. That isn't cheap tonight, so it stays for the plan of a new version.
+
+**Order:** the three arms with the account and the usual deals first (they were queued), then test 1, then test 2, then more sessions of the steps, the very loose table and the second file. The second file's training is paused while tests 1 and 2 play.
