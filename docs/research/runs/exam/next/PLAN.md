@@ -1,8 +1,8 @@
 # The next exam: is the bigger tree's file better than R4, alone and with the safer council?
 
 **The questions.** The bigger tree's file, `big-tree` (`../../trainer_hands/full_size/PLAN.md`): does it become today's best, or does R4 stay? And the same file with our
-safer council on top, `big-tree-council`: is that our best own bot? **Not launched, and the file doesn't exist yet.** The owner says yes or no to its
-training and to this exam. Once the training has passed, this exam takes minutes to start (`LAUNCH.md`).
+safer council on top, `big-tree-council`: is that our best own bot? **Launched on 25 December 2026, 08:22 UTC, from commit `f53015b2`**, with the owner's yes ("Start all three", 03:29 UTC). The file is the longest of
+`../../trainer_hands/full_size/RESULTS.md`; its name, size and sha256 are in `file.json`.
 
 **The council's version sits only if the switch in `settings.json` says "yes", and since 25 December 2026 it does.** The two free tests on the bigger tree's lab files hold (`../../trainer_hands/council_tricks/README.md`):
 
