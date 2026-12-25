@@ -32,7 +32,7 @@ These are two views of the same lead, so they aren't added to each other. B is *
 1. **It should know more of the sizes that others bet.** That matters more than more card groups or more rounds on one street, as far as this lab can see. What counts is that the file has learned to *answer* them, not that it bets them.
 2. **B's sizes that ours doesn't have:** before the flop, opens to 2, 3.5 and 6 big blinds (we open to 2.5) and re-raises of 0.75 and 1.25 pots; on the flop in pots of two, bets of half the pot and the pot (we have a third, three quarters and one and a half);
    in pots of three or more, a bet of the pot; and raises of the pot in pots of two (we have three quarters). On the turn and river its two bets, half and full pot, are ours too.
-3. **Those before the flop matter most** (73%), then those on the flop (23%). See "Which foreign sizes?" below.
+3. **Those before the flop matter most** (73%), above all the re-raises. Then those on the flop (23%). See "Which foreign sizes?" below.
 4. **Adding exactly B's sizes would partly be training against B.** People bet other sizes again. So such a tree has to show its gain against the strangers and the weak tables too, not only against B.
 
 **What the lab can't say.** The lab file has 60 card groups and 40 minutes of training. `big-tree` has the same bets, but far better answers. The 2.8 from foreign sizes is already more than `big-tree`'s whole 1.3. So either `big-tree` answers them better,
@@ -89,7 +89,17 @@ Alone and last are close to each other at each place, so the places hardly depen
 | Third | the pot 94% | 2.25 times |
 | First bet on the flop | half the pot 77%, the pot 23% | a third, three quarters, one and a half; half in pots of three or more |
 
-**So for the next tree:** an open to 2 big blinds first, then the bigger re-raise, then half the pot on the flop. The turn and river can stay as they are.
+**Before the flop once more, the first raise and the later ones apart (12:06 UTC):**
+
+| B's foreign sizes before the flop | What they cost us | Of it |
+| --- | --- | --- |
+| The first raise | **0.73 ± 0.14** (0.71 among five of B, 0.75 among five of ours) | 35% |
+| Later raises | **1.37 ± 0.11** (1.47 and 1.28) | 65% |
+
+The re-raises cost twice as much as the opens, though B makes four times fewer of them.
+
+**So for the next tree:** a re-raise of about 1.25 pots first, then an open to 2 big blinds, then half the pot on the flop in pots of two. The turn and river can stay as they are.
+(Until 12:06 UTC this page named the open first. That was a guess from how often B bets each size, and this cut shows it was wrong.)
 
 **What was tried before, and what it warns of** (`../s1b/preflop/results/README.md`, 4 December, 10 card groups): a tree with opens to 2 and 5 beside 2.5 was 2.6 times as big. The attacker with many sizes won 69.3 ± 6.8 less from it.
 But after the same number of rounds it lost 7.3 ± 0.8 at the tables of weak bots, so it wasn't taken. A bigger tree needs its training. In the same test, solving the hand anew before the flop when a foreign size comes took 93.6 ± 6.1 from that attacker without any training.
@@ -97,7 +107,7 @@ But after the same number of rounds it lost 7.3 ± 0.8 at the tables of weak bot
 **How it was measured.** Five players play B, but bet only our sizes at some of the three places and B's own at the others. All eight combinations, on the 2,000,000 deals of the first half (seed 1,318,167), averaged over every order as below. The same cut for B's own seat
 among five of ours. By `where/sizes.sh`, read once by `read.py places`. It explains a figure and chooses nothing.
 
-**One more cut, added at 11:57 UTC and still playing:** before the flop, the first raise and the later ones apart.
+The cut into first and later raises was added at 11:57 UTC, after the three places were read and before it was played. Same deals.
 
 ## The plan
 
