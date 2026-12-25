@@ -9,7 +9,7 @@
     python docs/research/runs/council/planner/read.py prices FOLDER STRIKE ERROR    on paper: the same attacker at other prices
     python docs/research/runs/council/planner/read.py shapes FOLDER STRIKE ERROR     on paper: every shape of the account at every cent, against the best
         way of paying too, and the lowest cent whose upper bound is under +5 bb/100
-    python docs/research/runs/council/planner/read.py weak FOLDER       the account's forms at the weak tables (weak.sh)
+    python docs/research/runs/council/planner/read.py weak FOLDER [BLOCK]       the account's forms, or V2, at the weak tables (weak.sh, v2.sh)
     python docs/research/runs/council/planner/read.py struck FOLDER     V2's own strikes beside V1b's (v2.sh)
     python docs/research/runs/council/planner/read.py live FOLDER       part 3: live sessions, against the better attacker at five plain files
 
@@ -210,10 +210,10 @@ def struck(folder):
 KINDS = ["formula", "amateur", "learned", "gut", "folk"]
 
 
-def weak(folder):
-    """FOLDER/*.csv of weak.sh, any number of blocks: every form on the same cards, priced, bb/100."""
+def weak(folder, block=""):
+    """FOLDER/*.csv of weak.sh, any number of blocks or the one named: every form on the same cards, priced, bb/100."""
     by = defaultdict(lambda: defaultdict(dict))
-    for path in sorted(Path(folder).glob("*.csv")):
+    for path in sorted(Path(folder).glob(f"*-{block}*.csv")):
         with open(path, newline="") as f:
             for r in csv.DictReader(f):
                 words = "&".join(w for w in r["arm"].split("&") if not w.startswith("kinds="))

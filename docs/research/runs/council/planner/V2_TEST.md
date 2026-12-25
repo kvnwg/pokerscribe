@@ -1,6 +1,6 @@
 # V2's one lab test: the plan ($0, on the lab file)
 
-**Written on 25 December 2026, 16:37 UTC, and changed at 16:54 UTC, while the account's tables play and before any of their figures was read.**
+**Written on 25 December 2026, 16:37 UTC, changed at 16:54 UTC and at 17:17 UTC (three machines), while the account's tables play and before any figure of them or of this test was read.**
 
 **V2** is V1b (`agree=off&bluffs=agree`) with the account that `ACCOUNT.md` chooses. The correction for big bets (`shy=`) didn't pass its own test at 16:28 UTC, so it is out. **V2P** is V2 with the fifth kind of model, single people, if that passes its own test (X1, `../people/`, `../after_next/`), which ends at about 19:50 UTC.
 So this test starts with V2, and V2P joins later **on the same cards**: the program plays the same hands and dice for every council, also in a run of its own.
@@ -35,6 +35,35 @@ If 2 fails, V1b as it is at 0.20 goes alone. If 1 fails for both, nothing goes i
 
 **V2P takes V2's place** if X1 passed by its own rules, if 1 holds for it, and if over the five kinds it isn't behind V2 by one error or more. Read once too, when all of its sessions are in. V2's own answer isn't changed by it.
 
+### Three machines, a block each
+
+| Block | Machine | Lab file |
+| --- | --- | --- |
+| 200 | this one | its own, the one the prices come from |
+| 240 | the account's helper (...c8Qc), after block 0 | its own |
+| 280 | machine 3 of the next tree (...nRtJ2) | its own `mwi` file: the same tree, 60 card groups, 40 minutes on 4 cores |
+
+- **Same cards and players as planned, and still 120 sessions a kind.** Every difference is taken within one block, so on one file, and then all sessions of a kind are pooled. The two rules stay as they are.
+- **The three files are three trainings of the same tree.** So the answer hangs less on one training than with one file. The prices come from the first file only: a strike may be worth a little more on another. The rented job works the price out anew on its own file.
+- **By file it is shown too, and decides nothing.** If V2 less V0, or V2 less V1b, over the five kinds differs between two files by more than 2.5 errors of that difference, it stands at the top of the page.
+- **Read once, when all three blocks are in.** If a block isn't in 2 hours after the choice of the account, this machine plays it on its own file, and only that one counts.
+- **V2P later plays each block on the file that block had.** Otherwise it couldn't be compared with V2 on the same cards.
+- Nothing in `engine/` on `claude/outside-base-1` changes between the choice of the account and the last block.
+
+**For the helpers** (4 cores, about 40 minutes; nothing else heavy beside it). Start when `v2.txt` stands here, which is the commit "ACCOUNT, the answer: ...".
+
+```
+git fetch origin claude/outside-base-1 && git checkout -B v2-part origin/claude/outside-base-1      # nothing of it is pushed back there
+export OUT=$HOME/v2 TARGET=$HOME/v2/target BIN=$HOME/v2/target/release
+W=docs/research/runs/council/planner
+bash $W/weak.sh build
+export FILE=/path/to/your/mwi.bps TABLES=/path/to/its/card/groups
+BLOCKS=900 SESSIONS=1 bash $W/v2.sh tables      # practice, 1 to 2 minutes: five lines, none with FAILED; then rm $OUT/v2/*-900.csv*
+BLOCKS=240 bash $W/v2.sh tables                 # or 280
+```
+
+Then copy `$OUT/v2/*.csv` and `$OUT/v2-steps.txt` to `docs/research/runs/council/planner/v2/`, the steps under the name `steps-240.txt` (or 280), and push them to **your own** branch with "V2 TABLES, block 240" (or 280) as the first line. Say there which file it was and how long it was trained. Please don't read the figures.
+
 ## 3. Live, beside it
 
 The attacker who plans a session, at five live V2, 40 sessions on cards 1,318,564, against `trap6` at five plain files on the same cards. It decides nothing: 40 sessions have an error of about 4 bb/100. It shows whether the share of open hands is what the paper says, and whether a debt behaves as written.
@@ -46,5 +75,6 @@ The attacker who plans a session, at five live V2, 40 sessions on cards 1,318,56
 | The lab file has 60 card groups, `big-tree` more | Prices and gains may differ | The rented job works out both anew |
 | The parts of V2 weren't tried one by one here | A weak part hides behind a strong one | Each had its own test before; rule 2 |
 | No strong strangers here | V2 may lose a little among strong files | The rented job, 2,000 sessions |
+| Three lab files instead of one | More noise between blocks, none between councils | Every difference is taken on one file, and shown by file |
 | V2P is read after V2, on the same cards | V2's good or bad luck there is known by then | Its rule is written here before either is read |
 | Thinking time | One more kind of model is about a quarter more | Reported, never a gate |
