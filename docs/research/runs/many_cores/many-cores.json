@@ -1,0 +1,362 @@
+{
+ "format": "many-cores/1",
+ "about": "How fast the trainer is on 64 cores, today's way and the new one: docs/research/runs/many_cores/PLAN.md. Written by tools/many_cores/make_config.py; never changed once launched.",
+ "build": null,
+ "sources": null,
+ "tables": {
+  "dir": "/opt/pscloud/bundle/files/k200",
+  "files": {
+   "flop.abs": {
+    "bytes": 1449675,
+    "sha256": "668e7275c81d5442709820a39a7e9e7d33aab84f4abab1c52d37e99e06ab29cc"
+   },
+   "turn.abs": {
+    "bytes": 14289343,
+    "sha256": "5fca9a892093d47fd4259a2c93bf0d344064f032872753f4cb924900d220254e"
+   },
+   "river.abs": {
+    "bytes": 123332276,
+    "sha256": "2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325"
+   }
+  }
+ },
+ "limit_minutes": 25,
+ "plan": {
+  "spec": {
+   "players": 6,
+   "stack_bb": 100,
+   "menu": "six-mwi",
+   "abstraction": "/opt/pscloud/bundle/files/k200",
+   "training": {
+    "seed": 1317801,
+    "threads": 64,
+    "compact_scale": 100.0,
+    "regret_floor": -3100000.0,
+    "dense": {},
+    "every_hand": true,
+    "hands_per_deal": 128
+   },
+   "limp": "merged"
+  },
+  "huge_pages": true,
+  "starts": [
+   {
+    "name": "as-it-was",
+    "legs": [
+     {
+      "name": "today-64",
+      "threads": 64,
+      "patient": false,
+      "merge_every": 0,
+      "pieces": [
+       10,
+       10,
+       15
+      ]
+     },
+     {
+      "name": "new-64",
+      "threads": 64,
+      "patient": true,
+      "merge_every": 64,
+      "pieces": [
+       10,
+       10
+      ]
+     },
+     {
+      "name": "today-64-again",
+      "threads": 64,
+      "patient": false,
+      "merge_every": 0,
+      "pieces": [
+       10
+      ]
+     }
+    ]
+   },
+   {
+    "name": "new",
+    "legs": [
+     {
+      "name": "new-64",
+      "threads": 64,
+      "patient": true,
+      "merge_every": 64,
+      "pieces": [
+       10,
+       10,
+       15
+      ]
+     }
+    ]
+   },
+   {
+    "name": "new-written",
+    "written_first": true,
+    "legs": [
+     {
+      "name": "fresh",
+      "threads": 64,
+      "patient": true,
+      "merge_every": 64,
+      "pieces": [
+       10,
+       10,
+       15
+      ]
+     },
+     {
+      "name": "warming",
+      "threads": 64,
+      "patient": true,
+      "merge_every": 64,
+      "pieces": [
+       20,
+       20,
+       20
+      ]
+     },
+     {
+      "name": "new-64",
+      "threads": 64,
+      "patient": true,
+      "merge_every": 64,
+      "pieces": [
+       15
+      ]
+     },
+     {
+      "name": "today-64",
+      "threads": 64,
+      "patient": false,
+      "merge_every": 0,
+      "pieces": [
+       15
+      ]
+     },
+     {
+      "name": "new-62",
+      "threads": 62,
+      "patient": true,
+      "merge_every": 64,
+      "pieces": [
+       15
+      ]
+     },
+     {
+      "name": "today-62",
+      "threads": 62,
+      "patient": false,
+      "merge_every": 0,
+      "pieces": [
+       15
+      ]
+     },
+     {
+      "name": "new-48",
+      "threads": 48,
+      "patient": true,
+      "merge_every": 64,
+      "pieces": [
+       15
+      ]
+     },
+     {
+      "name": "today-48",
+      "threads": 48,
+      "patient": false,
+      "merge_every": 0,
+      "pieces": [
+       15
+      ]
+     },
+     {
+      "name": "new-32",
+      "threads": 32,
+      "patient": true,
+      "merge_every": 64,
+      "pieces": [
+       15
+      ]
+     },
+     {
+      "name": "today-32",
+      "threads": 32,
+      "patient": false,
+      "merge_every": 0,
+      "pieces": [
+       15
+      ]
+     },
+     {
+      "name": "lock-64",
+      "threads": 64,
+      "patient": true,
+      "merge_every": 0,
+      "pieces": [
+       15
+      ]
+     },
+     {
+      "name": "new16-64",
+      "threads": 64,
+      "patient": true,
+      "merge_every": 16,
+      "pieces": [
+       15
+      ]
+     },
+     {
+      "name": "new8-64",
+      "threads": 64,
+      "patient": true,
+      "merge_every": 8,
+      "pieces": [
+       15
+      ]
+     },
+     {
+      "name": "new-64-again",
+      "threads": 64,
+      "patient": true,
+      "merge_every": 64,
+      "pieces": [
+       15
+      ]
+     }
+    ]
+   },
+   {
+    "name": "count",
+    "written_first": true,
+    "count_updates": true,
+    "legs": [
+     {
+      "name": "new-64",
+      "threads": 64,
+      "patient": true,
+      "merge_every": 64,
+      "pieces": [
+       15
+      ]
+     },
+     {
+      "name": "new-48",
+      "threads": 48,
+      "patient": true,
+      "merge_every": 64,
+      "pieces": [
+       5
+      ]
+     }
+    ]
+   },
+   {
+    "name": "today-written",
+    "written_first": true,
+    "legs": [
+     {
+      "name": "today-64",
+      "threads": 64,
+      "patient": false,
+      "merge_every": 0,
+      "pieces": [
+       10,
+       10,
+       15
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "profile": {
+  "install": true,
+  "after_seconds": 4,
+  "seconds": 10,
+  "legs": [
+   [
+    "as-it-was",
+    "today-64"
+   ],
+   [
+    "new-written",
+    "new-64-again"
+   ]
+  ]
+ },
+ "read": {
+  "train": 150000,
+  "ask": 78000,
+  "updates": "count",
+  "new": [
+   [
+    "new-written",
+    "new-64"
+   ],
+   [
+    "new-written",
+    "new-62"
+   ],
+   [
+    "new-written",
+    "new-48"
+   ],
+   [
+    "new-written",
+    "new-32"
+   ]
+  ],
+  "today": [
+   [
+    "new-written",
+    "today-64"
+   ],
+   [
+    "new-written",
+    "today-62"
+   ],
+   [
+    "new-written",
+    "today-48"
+   ],
+   [
+    "new-written",
+    "today-32"
+   ]
+  ],
+  "merge": [
+   [
+    "new-written",
+    "new16-64"
+   ],
+   [
+    "new-written",
+    "new8-64"
+   ],
+   [
+    "new-written",
+    "new-64-again"
+   ]
+  ],
+  "fresh_today": [
+   [
+    "as-it-was",
+    "today-64"
+   ]
+  ],
+  "fresh_new": [
+   [
+    "new",
+    "new-64"
+   ]
+  ],
+  "fresh_written": [
+   [
+    "new-written",
+    "fresh"
+   ]
+  ]
+ }
+}

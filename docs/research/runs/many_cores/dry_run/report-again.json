@@ -1,0 +1,817 @@
+{
+ "commit": "475e110e1ae6aaa894fbbcb0cbe1510ed75ba802",
+ "machine_1_seconds": 36,
+ "machine_2_seconds": 59,
+ "summary": {
+  "build": "475e110e1ae6aaa894fbbcb0cbe1510ed75ba802",
+  "complete": true,
+  "ended": [
+   "as-it-was",
+   "new",
+   "new-written",
+   "count",
+   "today-written"
+  ],
+  "format": "many-cores/1",
+  "lines": [
+   {
+    "cores": 4,
+    "event": "game",
+    "resident_bytes": 1049411584,
+    "seconds": 14.098704851
+   },
+   {
+    "anon_huge_bytes": 2097152,
+    "event": "start",
+    "resident_bytes": 1523994624,
+    "solver_seconds": 0.566084215,
+    "start": "as-it-was",
+    "written_first_bytes": 0,
+    "written_first_seconds": 5.400000000044258e-06
+   },
+   {
+    "anon_huge_bytes": 6807355392,
+    "by_piece": [
+     11480.0,
+     17728.0,
+     16458.0
+    ],
+    "copied_points": 0,
+    "event": "speed",
+    "from_round": 0,
+    "leg": "today-64",
+    "merge_every": 0,
+    "merges_per_round": 0.0,
+    "nodes_per_second": 8301762.458542523,
+    "patient": false,
+    "resident_bytes": 8351125504,
+    "rounds_per_second": 15400.997176697741,
+    "seconds": 3.534511394,
+    "start": "as-it-was",
+    "threads": 4,
+    "usage": {
+     "involuntary_switches": 675,
+     "major_faults": 0,
+     "minor_faults": 16886,
+     "system_seconds": 1.941106,
+     "user_seconds": 11.946471999999996,
+     "voluntary_switches": 17
+    },
+    "waits_per_round": 0.5070634701938092,
+    "written_first": false
+   },
+   {
+    "anon_huge_bytes": 7069499392,
+    "by_piece": [
+     15809.0,
+     15273.0
+    ],
+    "copied_points": 276,
+    "event": "speed",
+    "from_round": 54435,
+    "leg": "new-64",
+    "merge_every": 64,
+    "merges_per_round": 4.174039987305617,
+    "nodes_per_second": 10316885.596717298,
+    "patient": true,
+    "resident_bytes": 8626089984,
+    "rounds_per_second": 15540.051154623015,
+    "seconds": 2.027663853,
+    "start": "as-it-was",
+    "threads": 4,
+    "usage": {
+     "involuntary_switches": 334,
+     "major_faults": 0,
+     "minor_faults": 3128,
+     "system_seconds": 0.11645700000000003,
+     "user_seconds": 7.872062999999997,
+     "voluntary_switches": 3
+    },
+    "waits_per_round": 0.01970802919708029,
+    "written_first": false
+   },
+   {
+    "anon_huge_bytes": 7126122496,
+    "by_piece": [
+     15358.0
+    ],
+    "copied_points": 0,
+    "event": "speed",
+    "from_round": 85945,
+    "leg": "today-64-again",
+    "merge_every": 0,
+    "merges_per_round": 0.0,
+    "nodes_per_second": 10590796.846565181,
+    "patient": false,
+    "resident_bytes": 8683319296,
+    "rounds_per_second": 15357.858477935677,
+    "seconds": 1.009059956,
+    "start": "as-it-was",
+    "threads": 4,
+    "usage": {
+     "involuntary_switches": 67,
+     "major_faults": 0,
+     "minor_faults": 350,
+     "system_seconds": 0.019137999999999877,
+     "user_seconds": 3.9971099999999993,
+     "voluntary_switches": 3
+    },
+    "waits_per_round": 0.4277602116538685,
+    "written_first": false
+   },
+   {
+    "anon_huge_bytes": 2097152,
+    "event": "start",
+    "resident_bytes": 1533317120,
+    "solver_seconds": 0.535608798,
+    "start": "new",
+    "written_first_bytes": 0,
+    "written_first_seconds": 4.038999999900206e-06
+   },
+   {
+    "anon_huge_bytes": 6530531328,
+    "by_piece": [
+     11855.0,
+     15192.0,
+     15848.0
+    ],
+    "copied_points": 264,
+    "event": "speed",
+    "from_round": 0,
+    "leg": "new-64",
+    "merge_every": 64,
+    "merges_per_round": 3.4829466606727517,
+    "nodes_per_second": 7864505.060827414,
+    "patient": true,
+    "resident_bytes": 8093872128,
+    "rounds_per_second": 14516.634114158094,
+    "seconds": 3.524439591,
+    "start": "new",
+    "threads": 4,
+    "usage": {
+     "involuntary_switches": 246,
+     "major_faults": 0,
+     "minor_faults": 20733,
+     "system_seconds": 1.639926,
+     "user_seconds": 12.342441999999998,
+     "voluntary_switches": 29
+    },
+    "waits_per_round": 0.018861286476555324,
+    "written_first": false
+   },
+   {
+    "anon_huge_bytes": 10970202112,
+    "event": "start",
+    "resident_bytes": 12527403008,
+    "solver_seconds": 0.532981137,
+    "start": "new-written",
+    "written_first_bytes": 10986979328,
+    "written_first_seconds": 1.343608783
+   },
+   {
+    "anon_huge_bytes": 10974396416,
+    "by_piece": [
+     19781.0,
+     16051.0,
+     16273.0
+    ],
+    "copied_points": 257,
+    "event": "speed",
+    "from_round": 0,
+    "leg": "fresh",
+    "merge_every": 64,
+    "merges_per_round": 3.423335198656967,
+    "nodes_per_second": 9484346.949911196,
+    "patient": true,
+    "resident_bytes": 12550217728,
+    "rounds_per_second": 17215.86455218999,
+    "seconds": 3.5291866880000002,
+    "start": "new-written",
+    "threads": 4,
+    "usage": {
+     "involuntary_switches": 260,
+     "major_faults": 2,
+     "minor_faults": 6978,
+     "system_seconds": 0.1067739999999997,
+     "user_seconds": 13.84821800000001,
+     "voluntary_switches": 16
+    },
+    "waits_per_round": 0.020112577767536784,
+    "written_first": true
+   },
+   {
+    "cores": 4,
+    "event": "game",
+    "resident_bytes": 1049382912,
+    "seconds": 13.582692819
+   },
+   {
+    "anon_huge_bytes": 10972299264,
+    "event": "start",
+    "resident_bytes": 12494991360,
+    "solver_seconds": 0.516690679,
+    "start": "new-written",
+    "written_first_bytes": 10982785024,
+    "written_first_seconds": 1.4225517720000003
+   },
+   {
+    "anon_huge_bytes": 10976493568,
+    "by_piece": [
+     17575.0,
+     16681.0,
+     15528.0
+    ],
+    "copied_points": 249,
+    "event": "speed",
+    "from_round": 0,
+    "leg": "fresh",
+    "merge_every": 64,
+    "merges_per_round": 3.493528769686574,
+    "nodes_per_second": 9013492.230562579,
+    "patient": true,
+    "resident_bytes": 12526673920,
+    "rounds_per_second": 16442.723221445045,
+    "seconds": 3.510184975,
+    "start": "new-written",
+    "threads": 4,
+    "usage": {
+     "involuntary_switches": 273,
+     "major_faults": 0,
+     "minor_faults": 10150,
+     "system_seconds": 0.1531349999999998,
+     "user_seconds": 13.832210000000003,
+     "voluntary_switches": 9
+    },
+    "waits_per_round": 0.018937228199663876,
+    "written_first": true
+   },
+   {
+    "anon_huge_bytes": 10986979328,
+    "by_piece": [
+     14718.0,
+     13527.0,
+     13420.0
+    ],
+    "copied_points": 327,
+    "event": "speed",
+    "from_round": 57717,
+    "leg": "warming",
+    "merge_every": 64,
+    "merges_per_round": 4.518273099561828,
+    "nodes_per_second": 9608011.330262901,
+    "patient": true,
+    "resident_bytes": 12536532992,
+    "rounds_per_second": 13888.606701974933,
+    "seconds": 6.030626526999999,
+    "start": "new-written",
+    "threads": 4,
+    "usage": {
+     "involuntary_switches": 452,
+     "major_faults": 0,
+     "minor_faults": 2108,
+     "system_seconds": 0.02993099999999993,
+     "user_seconds": 23.961518999999996,
+     "voluntary_switches": 23
+    },
+    "waits_per_round": 0.018362644316295952,
+    "written_first": true
+   },
+   {
+    "anon_huge_bytes": 10986979328,
+    "by_piece": [
+     13077.0
+    ],
+    "copied_points": 344,
+    "event": "speed",
+    "from_round": 141474,
+    "leg": "new-64",
+    "merge_every": 64,
+    "merges_per_round": 4.872327428222358,
+    "nodes_per_second": 9640736.673945265,
+    "patient": true,
+    "resident_bytes": 12536897536,
+    "rounds_per_second": 13077.215834865936,
+    "seconds": 1.502154606,
+    "start": "new-written",
+    "threads": 4,
+    "usage": {
+     "involuntary_switches": 105,
+     "major_faults": 0,
+     "minor_faults": 217,
+     "system_seconds": 0.007713999999999999,
+     "user_seconds": 5.940169999999995,
+     "voluntary_switches": 2
+    },
+    "waits_per_round": 0.019547953573610263,
+    "written_first": true
+   },
+   {
+    "anon_huge_bytes": 10986979328,
+    "by_piece": [
+     13458.0
+    ],
+    "copied_points": 0,
+    "event": "speed",
+    "from_round": 161118,
+    "leg": "today-64",
+    "merge_every": 0,
+    "merges_per_round": 0.0,
+    "nodes_per_second": 10147021.862194965,
+    "patient": false,
+    "resident_bytes": 12537438208,
+    "rounds_per_second": 13458.14875882253,
+    "seconds": 1.5131353029999999,
+    "start": "new-written",
+    "threads": 4,
+    "usage": {
+     "involuntary_switches": 126,
+     "major_faults": 0,
+     "minor_faults": 323,
+     "system_seconds": 0.0,
+     "user_seconds": 6.016273999999996,
+     "voluntary_switches": 3
+    },
+    "waits_per_round": 0.44141622471027303,
+    "written_first": true
+   },
+   {
+    "anon_huge_bytes": 10986979328,
+    "by_piece": [
+     13430.0
+    ],
+    "copied_points": 331,
+    "event": "speed",
+    "from_round": 181482,
+    "leg": "new-62",
+    "merge_every": 64,
+    "merges_per_round": 4.934164317158826,
+    "nodes_per_second": 10387965.941948976,
+    "patient": true,
+    "resident_bytes": 12537626624,
+    "rounds_per_second": 13430.193382242684,
+    "seconds": 1.505339456,
+    "start": "new-written",
+    "threads": 4,
+    "usage": {
+     "involuntary_switches": 104,
+     "major_faults": 0,
+     "minor_faults": 216,
+     "system_seconds": 0.019124999999999837,
+     "user_seconds": 5.976467999999997,
+     "voluntary_switches": 3
+    },
+    "waits_per_round": 0.027402680912103676,
+    "written_first": true
+   },
+   {
+    "anon_huge_bytes": 10986979328,
+    "by_piece": [
+     13867.0
+    ],
+    "copied_points": 0,
+    "event": "speed",
+    "from_round": 201699,
+    "leg": "today-62",
+    "merge_every": 0,
+    "merges_per_round": 0.0,
+    "nodes_per_second": 10972800.35675244,
+    "patient": false,
+    "resident_bytes": 12537962496,
+    "rounds_per_second": 13867.2520950181,
+    "seconds": 1.506066224,
+    "start": "new-written",
+    "threads": 4,
+    "usage": {
+     "involuntary_switches": 102,
+     "major_faults": 0,
+     "minor_faults": 228,
+     "system_seconds": 0.004038999999999682,
+     "user_seconds": 5.994601999999986,
+     "voluntary_switches": 2
+    },
+    "waits_per_round": 0.3460378261910462,
+    "written_first": true
+   },
+   {
+    "anon_huge_bytes": 10986979328,
+    "by_piece": [
+     9663.0
+    ],
+    "copied_points": 332,
+    "event": "speed",
+    "from_round": 222584,
+    "leg": "new-48",
+    "merge_every": 64,
+    "merges_per_round": 4.863791223766694,
+    "nodes_per_second": 7646550.719555855,
+    "patient": true,
+    "resident_bytes": 12540514304,
+    "rounds_per_second": 9662.841196603247,
+    "seconds": 1.518807947,
+    "start": "new-written",
+    "threads": 3,
+    "usage": {
+     "involuntary_switches": 42,
+     "major_faults": 0,
+     "minor_faults": 687,
+     "system_seconds": 0.0004710000000001102,
+     "user_seconds": 4.541176000000007,
+     "voluntary_switches": 1
+    },
+    "waits_per_round": 0.02350776778413737,
+    "written_first": true
+   },
+   {
+    "anon_huge_bytes": 10986979328,
+    "by_piece": [
+     10058.0
+    ],
+    "copied_points": 0,
+    "event": "speed",
+    "from_round": 237260,
+    "leg": "today-48",
+    "merge_every": 0,
+    "merges_per_round": 0.0,
+    "nodes_per_second": 8062725.155029865,
+    "patient": false,
+    "resident_bytes": 12540698624,
+    "rounds_per_second": 10058.330022339935,
+    "seconds": 1.515957417,
+    "start": "new-written",
+    "threads": 3,
+    "usage": {
+     "involuntary_switches": 39,
+     "major_faults": 0,
+     "minor_faults": 141,
+     "system_seconds": 0.006825000000000081,
+     "user_seconds": 4.512730999999988,
+     "voluntary_switches": 1
+    },
+    "waits_per_round": 0.22658709338929695,
+    "written_first": true
+   },
+   {
+    "anon_huge_bytes": 10986979328,
+    "by_piece": [
+     5653.0
+    ],
+    "copied_points": 329,
+    "event": "speed",
+    "from_round": 252508,
+    "leg": "new-32",
+    "merge_every": 64,
+    "merges_per_round": 5.074771823075123,
+    "nodes_per_second": 4571637.795422252,
+    "patient": true,
+    "resident_bytes": 12540809216,
+    "rounds_per_second": 5653.022011008286,
+    "seconds": 1.5117577789999999,
+    "start": "new-written",
+    "threads": 2,
+    "usage": {
+     "involuntary_switches": 8,
+     "major_faults": 0,
+     "minor_faults": 86,
+     "system_seconds": 6.800000000062312e-05,
+     "user_seconds": 3.0209930000000043,
+     "voluntary_switches": 1
+    },
+    "waits_per_round": 0.012052422185817927,
+    "written_first": true
+   },
+   {
+    "anon_huge_bytes": 10986979328,
+    "by_piece": [
+     6312.0
+    ],
+    "copied_points": 0,
+    "event": "speed",
+    "from_round": 261054,
+    "leg": "today-32",
+    "merge_every": 0,
+    "merges_per_round": 0.0,
+    "nodes_per_second": 5104709.6939370455,
+    "patient": false,
+    "resident_bytes": 12540858368,
+    "rounds_per_second": 6311.619239709852,
+    "seconds": 1.516251161,
+    "start": "new-written",
+    "threads": 2,
+    "usage": {
+     "involuntary_switches": 9,
+     "major_faults": 0,
+     "minor_faults": 52,
+     "system_seconds": 0.0006950000000003342,
+     "user_seconds": 3.027073999999999,
+     "voluntary_switches": 1
+    },
+    "waits_per_round": 0.10574712643678161,
+    "written_first": true
+   },
+   {
+    "anon_huge_bytes": 10986979328,
+    "by_piece": [
+     11946.0
+    ],
+    "copied_points": 0,
+    "event": "speed",
+    "from_round": 270624,
+    "leg": "lock-64",
+    "merge_every": 0,
+    "merges_per_round": 0.0,
+    "nodes_per_second": 9720737.04051888,
+    "patient": true,
+    "resident_bytes": 12545183744,
+    "rounds_per_second": 11945.760667997622,
+    "seconds": 1.511498556,
+    "start": "new-written",
+    "threads": 4,
+    "usage": {
+     "involuntary_switches": 114,
+     "major_faults": 0,
+     "minor_faults": 1181,
+     "system_seconds": 0.008154999999999468,
+     "user_seconds": 6.0107209999999895,
+     "voluntary_switches": 2
+    },
+    "waits_per_round": 0.28898980948161274,
+    "written_first": true
+   },
+   {
+    "anon_huge_bytes": 10986979328,
+    "by_piece": [
+     11313.0
+    ],
+    "copied_points": 324,
+    "event": "speed",
+    "from_round": 288680,
+    "leg": "new16-64",
+    "merge_every": 16,
+    "merges_per_round": 17.810206589805116,
+    "nodes_per_second": 9346711.23973728,
+    "patient": true,
+    "resident_bytes": 12547641344,
+    "rounds_per_second": 11312.992332122389,
+    "seconds": 1.510387305,
+    "start": "new-written",
+    "threads": 4,
+    "usage": {
+     "involuntary_switches": 103,
+     "major_faults": 0,
+     "minor_faults": 812,
+     "system_seconds": 0.007473000000000063,
+     "user_seconds": 6.006588000000008,
+     "voluntary_switches": 1
+    },
+    "waits_per_round": 0.052905717797155735,
+    "written_first": true
+   },
+   {
+    "anon_huge_bytes": 10986979328,
+    "by_piece": [
+     10279.0
+    ],
+    "copied_points": 341,
+    "event": "speed",
+    "from_round": 305767,
+    "leg": "new8-64",
+    "merge_every": 8,
+    "merges_per_round": 29.8447879407256,
+    "nodes_per_second": 8539542.442858476,
+    "patient": true,
+    "resident_bytes": 12548116480,
+    "rounds_per_second": 10279.452753556407,
+    "seconds": 1.5230382759999999,
+    "start": "new-written",
+    "threads": 4,
+    "usage": {
+     "involuntary_switches": 113,
+     "major_faults": 0,
+     "minor_faults": 243,
+     "system_seconds": 0.00033100000000008123,
+     "user_seconds": 6.066136,
+     "voluntary_switches": 1
+    },
+    "waits_per_round": 0.0670669391926418,
+    "written_first": true
+   },
+   {
+    "anon_huge_bytes": 10986979328,
+    "by_piece": [
+     11800.0
+    ],
+    "copied_points": 338,
+    "event": "speed",
+    "from_round": 321423,
+    "leg": "new-64-again",
+    "merge_every": 64,
+    "merges_per_round": 4.794630872483221,
+    "nodes_per_second": 9909004.361044385,
+    "patient": true,
+    "resident_bytes": 12551974912,
+    "rounds_per_second": 11799.789261439304,
+    "seconds": 1.515281299,
+    "start": "new-written",
+    "threads": 4,
+    "usage": {
+     "involuntary_switches": 112,
+     "major_faults": 0,
+     "minor_faults": 157,
+     "system_seconds": 0.0,
+     "user_seconds": 6.033879000000013,
+     "voluntary_switches": 1
+    },
+    "waits_per_round": 0.032662192393736016,
+    "written_first": true
+   },
+   {
+    "anon_huge_bytes": 10972299264,
+    "event": "start",
+    "resident_bytes": 12516610048,
+    "solver_seconds": 0.504471083,
+    "start": "count",
+    "written_first_bytes": 10982785024,
+    "written_first_seconds": 1.323295522
+   },
+   {
+    "anon_huge_bytes": 10976493568,
+    "by_piece": [
+     15395.0
+    ],
+    "copied_points": 217,
+    "event": "speed",
+    "from_round": 0,
+    "leg": "new-64",
+    "merge_every": 64,
+    "merges_per_round": 3.428485240249946,
+    "nodes_per_second": 6942115.636447226,
+    "patient": true,
+    "resident_bytes": 12544266240,
+    "rounds_per_second": 15394.881466156472,
+    "seconds": 1.507319173,
+    "start": "count",
+    "threads": 4,
+    "usage": {
+     "involuntary_switches": 123,
+     "major_faults": 0,
+     "minor_faults": 7847,
+     "system_seconds": 0.10350600000000032,
+     "user_seconds": 5.896983000000006,
+     "voluntary_switches": 2
+    },
+    "waits_per_round": 0.01973712561947856,
+    "written_first": true
+   },
+   {
+    "anon_huge_bytes": 10976493568,
+    "by_piece": [
+     10609.0
+    ],
+    "copied_points": 221,
+    "event": "speed",
+    "from_round": 23205,
+    "leg": "new-48",
+    "merge_every": 64,
+    "merges_per_round": 3.178491827637444,
+    "nodes_per_second": 5894433.280750274,
+    "patient": true,
+    "resident_bytes": 12549492736,
+    "rounds_per_second": 10608.788584106445,
+    "seconds": 0.507503751,
+    "start": "count",
+    "threads": 3,
+    "usage": {
+     "involuntary_switches": 13,
+     "major_faults": 0,
+     "minor_faults": 415,
+     "system_seconds": 0.0,
+     "user_seconds": 1.520715999999993,
+     "voluntary_switches": 2
+    },
+    "waits_per_round": 0.01950222882615156,
+    "written_first": true
+   },
+   {
+    "added": {
+     "regrets": -668638206205,
+     "strategies": 6749199
+    },
+    "event": "updates",
+    "held": {
+     "regrets": -668638206205,
+     "strategies": 6749199.0
+    },
+    "lost": {
+     "regrets": 0,
+     "strategies": 0.0
+    },
+    "start": "count"
+   },
+   {
+    "anon_huge_bytes": 10972299264,
+    "event": "start",
+    "resident_bytes": 12525260800,
+    "solver_seconds": 0.501454177,
+    "start": "today-written",
+    "written_first_bytes": 10982785024,
+    "written_first_seconds": 1.244121406
+   },
+   {
+    "anon_huge_bytes": 10986979328,
+    "by_piece": [
+     18268.0,
+     18901.0,
+     15972.0
+    ],
+    "copied_points": 0,
+    "event": "speed",
+    "from_round": 0,
+    "leg": "today-64",
+    "merge_every": 0,
+    "merges_per_round": 0.0,
+    "nodes_per_second": 9676447.908583878,
+    "patient": false,
+    "resident_bytes": 12551999488,
+    "rounds_per_second": 17464.73608585221,
+    "seconds": 3.516858182,
+    "start": "today-written",
+    "threads": 4,
+    "usage": {
+     "involuntary_switches": 316,
+     "major_faults": 0,
+     "minor_faults": 9163,
+     "system_seconds": 0.08719100000000068,
+     "user_seconds": 13.878162000000003,
+     "voluntary_switches": 18
+    },
+    "waits_per_round": 0.40663616678334774,
+    "written_first": true
+   }
+  ],
+  "machine": {
+   "cores": 4,
+   "huge_pages": {
+    "defrag": "always defer defer+madvise [madvise] never",
+    "enabled": "always [madvise] never"
+   },
+   "system": "Linux 6.18.44-fc-v5705 x86_64"
+  },
+  "notes": [
+   "no perf: Command '['apt-get', 'install', '-y', '-q', '--no-install-recommends', 'linux-perf']' returned non-zero exit status 100."
+  ],
+  "outcome": {
+   "fresh": {
+    "fresh_new": 14516.634114158094,
+    "fresh_today": 15400.997176697741,
+    "fresh_written": 16442.723221445045
+   },
+   "lost": {
+    "regrets": 0,
+    "strategies": 0.0
+   },
+   "merge_every": 64,
+   "rounds_per_second": 13430.193382242684,
+   "threads": 4,
+   "verdict": "stop",
+   "warm": {
+    "new": 13430.193382242684,
+    "today": 13867.2520950181
+   },
+   "why": "under 78,000 rounds a second",
+   "written_first": true
+  }
+ },
+ "result": [
+  "start          leg              rounds/s  nodes/s  waits  huge GB in use GB taken off     faults",
+  "as-it-was      today-64           15,401     8.3M   0.51      6.8       8.4       675     16,886",
+  "as-it-was      new-64             15,540    10.3M   0.02      7.1       8.6       334      3,128",
+  "as-it-was      today-64-again     15,358    10.6M   0.43      7.1       8.7        67        350",
+  "new            new-64             14,517     7.9M   0.02      6.5       8.1       246     20,733",
+  "new-written    11.0 GB written first in 1 seconds",
+  "new-written    fresh              17,216     9.5M   0.02     11.0      12.6       260      6,978",
+  "new-written    11.0 GB written first in 1 seconds",
+  "new-written    fresh              16,443     9.0M   0.02     11.0      12.5       273     10,150",
+  "new-written    warming            13,889     9.6M   0.02     11.0      12.5       452      2,108",
+  "new-written    new-64             13,077     9.6M   0.02     11.0      12.5       105        217",
+  "new-written    today-64           13,458    10.1M   0.44     11.0      12.5       126        323",
+  "new-written    new-62             13,430    10.4M   0.03     11.0      12.5       104        216",
+  "new-written    today-62           13,867    11.0M   0.35     11.0      12.5       102        228",
+  "new-written    new-48              9,663     7.6M   0.02     11.0      12.5        42        687",
+  "new-written    today-48           10,058     8.1M   0.23     11.0      12.5        39        141",
+  "new-written    new-32              5,653     4.6M   0.01     11.0      12.5         8         86",
+  "new-written    today-32            6,312     5.1M   0.11     11.0      12.5         9         52",
+  "new-written    lock-64            11,946     9.7M   0.29     11.0      12.5       114      1,181",
+  "new-written    new16-64           11,313     9.3M   0.05     11.0      12.5       103        812",
+  "new-written    new8-64            10,279     8.5M   0.07     11.0      12.5       113        243",
+  "new-written    new-64-again       11,800     9.9M   0.03     11.0      12.6       112        157",
+  "count          11.0 GB written first in 1 seconds",
+  "count          new-64             15,395     6.9M   0.02     11.0      12.5       123      7,847",
+  "count          new-48             10,609     5.9M   0.02     11.0      12.5        13        415",
+  "count          added -668,638,206,205 regret units and 6,749,199 strategies; lost 0 and 0.000",
+  "today-written  11.0 GB written first in 1 seconds",
+  "today-written  today-64           17,465     9.7M   0.41     11.0      12.6       316      9,163",
+  "note: no perf: Command '['apt-get', 'install', '-y', '-q', '--no-install-recommends', 'linux-perf']' returned non-zero exit status 100.",
+  "The training would get 4 threads that merge every 64 rounds, memory written first: on",
+  "DON'T TRAIN: under 78,000 rounds a second"
+ ]
+}
