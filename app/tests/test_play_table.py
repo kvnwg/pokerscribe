@@ -1,6 +1,7 @@
 """The table against our bots (app/play). The window itself is driven in processes of its own (play_window_probe.py):
 the engine refuses the table beside the app's screen reader, and other tests here load it."""
 import json
+import os
 import random
 import re
 import subprocess
@@ -132,6 +133,31 @@ def test_play_starts_without_the_rest_of_the_app():
             "assert not bad, bad")
     run = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=120)
     assert run.returncode == 0 and "--against" in run.stdout, run.stderr
+
+
+def test_what_the_start_line_names_is_remembered_even_if_the_window_is_never_closed(tmp_path):
+    code = ("import os, sys\n"
+            "from PySide6.QtWidgets import QApplication\n"
+            "QApplication.exec = staticmethod(lambda *a: os._exit(0))\n"  # as if the Terminal were ended
+            "from app.play.__main__ import main\n"
+            "main(sys.argv[1:])")
+    env = {**os.environ, "POKERSCRIBE_HOME": str(tmp_path)}
+    for line, now in ((["--against", "amateur", "--bot", "/x/s.bps", "--speed", "at-once"], ("amateur", "/x/s.bps", "at once")),
+                      ([], ("amateur", "/x/s.bps", "at once")), (["--bot", ""], ("amateur", "", "at once"))):
+        run = subprocess.run([sys.executable, "-c", code, *line], cwd=ROOT, env=env, capture_output=True, text=True, timeout=120)
+        assert run.returncode == 0, run.stderr
+        kept = json.loads((tmp_path / "play_table.json").read_text(encoding="utf-8"))
+        assert (kept["lineup"], kept["strategy"], kept["speed"]) == now
+
+
+def test_the_windows_scripts_drive_no_other_program():
+    """Rule 4. The guard over the whole repository (test_interact.py) reads no .ps1 and no .cmd, so its list is asked here."""
+    from app.tests.test_interact import DRIVES_OTHER_PROGRAMS
+
+    for path in (ROOT / "play_windows.cmd", ROOT / "tools" / "play" / "windows.ps1"):
+        text = path.read_text(encoding="ascii")
+        assert not [x for x in (*DRIVES_OTHER_PROGRAMS, "(?i)SendKeys|WScript|AppActivate|UIAutomation") if re.search(x, text)]
+        assert re.findall(r"extern \w+ (\w+)", text) in ([], ["SetThreadExecutionState"])  # keeps the PC awake while the bot is made
 
 
 def test_the_tables_code_reaches_for_no_network_and_no_other_window():

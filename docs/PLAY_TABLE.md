@@ -194,8 +194,10 @@ the project's storage. The table plays either form. To get it:
 **2. The folder `big-tree`,** with the file and its card groups (0.14 GB).
 
 - **On the Mac that started the job:** the two lines of `docs/research/runs/exam/after2/LAUNCH.md`, step 10. They make `bots/big-tree` in your user folder.
-- **On a PC, or any other computer:** copy that whole folder over with a USB stick, into a folder `bots` in your user folder there. In Windows' Explorer the address `%USERPROFILE%` opens
-  your user folder.
+- **For a PC, or any other computer:** copy that whole folder from the Mac, with a USB stick or your own cloud drive, into a folder `bots` in your user folder there. In Windows' Explorer the
+  address `%USERPROFILE%` opens your user folder. The PC needs no Google login.
+- **Without the Mac:** Google's own program does it too (`winget install -e --id Google.CloudSDK`, then `gcloud.cmd auth login` with the project's account). But then you need the name of the storage,
+  which isn't in this repository, and the three card files, which don't lie beside the bot's file there. So the copy from the Mac is simpler.
 
 **3. Play.** The table remembers the file, so this is needed once. After that the usual line is enough:
 

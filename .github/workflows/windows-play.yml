@@ -6,6 +6,8 @@ name: Windows play table
 
 on:
   workflow_dispatch:
+  push:
+    branches: [claude/small-own-file-1]
   pull_request:
     paths:
       - ".github/workflows/windows-play.yml"
@@ -14,7 +16,6 @@ on:
       - "app/play/**"
       - "app/tests/test_play_table.py"
       - "app/tests/play_window_probe.py"
-      - "engine/Cargo.*"
       - "engine/crates/play/**"
       - "engine/crates/py/**"
       - "engine/crates/blueprint/**"

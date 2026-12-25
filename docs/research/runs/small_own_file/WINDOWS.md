@@ -56,7 +56,7 @@ Both machines have 4 processor threads and a very fast connection. A PC at home 
 
 - **The same bot as on Linux.** Made with 1 thread and 20,000 rounds on both: the card groups are the same files, and every number of the strategy is the same. The robot's 40 hands against it are the same too, card for card.
 - **The small form works there, and changes nothing:** 160,397,865 numbers asked, 0 different, and the same 40 hands from both forms.
-- **The table's tests:** all 32 passed, none skipped. A robot plays 300 hands with the window's own buttons.
+- **The table's tests:** all WIN_TESTS passed, none skipped. A robot plays 300 hands with the window's own buttons.
 - **The owner's own line** opens the table, it stays open, and it closes without an error. A second start has nothing left to do.
 - **Building again while a table is open:** the script asks to close it, waits, and goes on by itself. Windows deletes no file that is in use.
 
@@ -69,6 +69,7 @@ Both machines have 4 processor threads and a very fast connection. A PC at home 
   - On a small or enlarged screen everything is drawn a little smaller. Else the buttons would lie below the edge of the screen.
   - The gaps in the column on the right are 2 to 4 points smaller, on every system. Windows' letters are taller, and one line lay on the advice.
 - **The hand files** end their lines the same way on every system.
+- **The table remembers the file named on the start line at once,** on every system. Before, it did so only if its window was closed properly. On Windows the script would then have made a small bot that nobody asked for.
 - **No new package,** and nothing from Microsoft to install.
 
 ## The council's hands and the code's mark
@@ -88,5 +89,5 @@ same, byte for byte. So on Linux every bot and every council plays the same hand
 - **A real PC at home,** with a person in front of it. The machine runs Windows Server. Windows 10 and 11 weren't tried.
 - **The download itself and Windows' warnings.** The machine got PokerScribe with `git`. Only the scripts were made to look as from a ZIP file: the same line ends, and Windows' mark "from the internet".
 - **The big file.** This session has no access to the project's storage, so only the small bot's file was tried on Windows.
-- **The way of the big file to a PC:** the folder is copied from the Mac with a USB stick. That is only written down.
+- **The way of the big file to a PC.** The guide's lines were tried on Linux, in a made-up home folder, with a lab file of the same tree and a stand-in for the storage: the download, the start, the second start without the file's name, and the folder copied to a path with a space and a foreign letter. The robot's 40 hands were the same from both folders. With the real file nobody has done it.
 - **A Mac.** Nothing here ran on one.

@@ -36,6 +36,8 @@ def main(argv=None) -> int:
     window = PlayWindow(prefs)
     screen.fit(window)
     window.show()
+    if args.against or args.bot is not None or args.speed:
+        prefs.save()  # at once: somebody may end the Terminal instead of closing the window
     return app.exec()
 
 
