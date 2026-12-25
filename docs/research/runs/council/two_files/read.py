@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """Reads the rows of two_files.sh by the rules of PLAN.md.
 
-    python read.py prices ROWS ATTACKS BASE FILE [FILE ...]     what a hand of the second file (c) and of the council (P) must cost. ATTACKS: the folder with what attackers
-                                                                won from five of each plain file (WHO-FILE-time.csv), BASE: our own file's name there
-    python read.py first ROWS                                   the first reading: every form and file at that file's two honest open tables, and who goes on
-    python read.py second ROWS [ROWS ...]                       the second reading, once: the lines a to f for every candidate
+    python read.py prices ROWS FILE [FILE ...]      what a hand of the second file (c) and of the council (P) must cost, for every machine
+    python read.py own ROWS FOLDER [FOLDER ...]     line c at the end: the candidates' own strikes (in the FOLDERs), at the prices that were played
+    python read.py beside ROWS FOLDER [FOLDER ...]  no rule: the prices for a bound under +5, somebody who comes back under new names, somebody alone with one of ours
+    python read.py reading ROWS [ROWS ...]          the one reading: the lines a to f for every candidate, over the rows of all machines
 
 What an arm wins more than our file: its switch and its changes, each priced against the very players at the table. bb/100, one standard error after the ±, by session.
-All arms of a table sat with the same cards.
+All arms of a table sat with the same cards. A difference is taken on one machine, then all sessions count alike; the machines' own figures stand beside it.
 """
 import csv
 import importlib.util
 import math
+import multiprocessing
+import os
 import sys
 from pathlib import Path
 from statistics import mean, stdev
@@ -25,10 +27,13 @@ BAR, NEED, ERRORS, STRONG, LONE = 5.0, 3.0, 2.5, 0.4, 0.06
 WEAK = ("formula", "amateur", "learned", "folk", "gut")
 EXAM = ("formula", "amateur", "learned")
 HONEST = {"gr": ("learned", "folk", "gut"), "td": ("formula", "amateur", "gut")}     # the makers it never met
-# What a file loses alone in every hand among five strong strangers, bb/100 more than our own: 400,000 deals, BOLDER.md on claude/weak-seats-1. A folder's own alone.txt goes first.
-ALONE = {"td10": (-0.06, 0.03), "gr10": (-1.78, 0.05), "td20": (-1.78, 0.04), "gr20": (-9.70, 0.09)}
-# What a file wins more in every hand at its honest open tables, without a council: 24,000 sessions a kind, the same page. Times the share of hands: the paper figure.
-PLAIN = {"gr10": {"learned": 15.58, "folk": 19.23}, "td10": {"formula": 6.22, "amateur": 6.39}, "gr20": {"learned": 32.99, "folk": 26.97}, "td20": {"formula": 10.83, "amateur": 11.08}}
+# What a file loses alone in every hand among five strong strangers, bb/100 more than our own, by table: the second lab's three (SECOND_LAB.md on claude/next-tree-1), 1,000,000 deals each,
+# the outside bot's, and the mean of the two of our own making. The strangers' rows come from the same machines.
+ALONE = {"gr10": {"outside": (-3.7, 0.3), "ours": (-0.25, 0.28)}, "td20": {"outside": (-2.6, 0.4), "ours": (-0.95, 0.28)}}
+# What a file wins more in every hand at its honest open tables, without a council: 24,000 sessions a kind, the first lab. Times the share of hands: the paper figure.
+PLAIN = {"gr10": {"learned": 15.58, "folk": 19.23}, "td20": {"formula": 10.83, "amateur": 11.08}}
+# How many sessions the plan asks for: at honest tables, at related ones, among strangers, in the exam's seating
+ASKED = {"honest": 180, "related": 60, "strong": 120, "exam": 80}
 
 
 def other(name, folder):
@@ -62,23 +67,20 @@ def booked(path):
     return m, e
 
 
-def attacked(folder, attacks, base, name):
+def attacked(folder, name):
     """By attacker: what it wins more a hand from five of the plain file than from five of ours, the error, what it is booked more, its error, and where that comes from."""
     told, out = {}, {}
-    if (HERE / "attacked.txt").exists():      # what the lab's page says, for a machine without the lab's rows
-        for line in (HERE / "attacked.txt").read_text().splitlines():
-            if line and line[0] != "#":
-                who, its, x, e = line.split()
-                told[its, who] = float(x) / 100, float(e) / 100
+    for line in (HERE / "attacked.txt").read_text().splitlines():      # what the labs' pages say
+        if line and line[0] != "#":
+            its, who, x, e = line.split()
+            told[its, who] = float(x) / 100, float(e) / 100
     for who in ("fcpa6", "off6", "trap6"):
-        lab, own = ([Path(f, g.format(x, who)) for x in names] for f, g, names in (
-            (attacks, "{1}-{0}-time.csv", (name, base)), (Path(folder, "books"), "{0}_{1}_0.csv", (name, "base"))))
-        if not all(p.exists() for p in lab) and (name, who) in told:
-            x, its, where = *told[name, who], "the lab's page"
+        own = [Path(folder, "books", f"{x}_{who}_0.csv") for x in (name, "base")]
+        if (name, who) in told:
+            x, its, where = *told[name, who], "100,000 deals"
         else:
-            pair = lab if all(p.exists() for p in lab) else own
-            a, b = map(P.deals, pair)
-            assert a.keys() == b.keys(), f"{pair[0].name}: other deals than our own file's"
+            a, b = map(P.deals, own)
+            assert a.keys() == b.keys(), f"{own[0].name}: other deals than our own file's"
             x, its = stats(a[k] - b[k] for k in a)
             where = f"{len(a):,} deals"
         (m, e), (n, f) = (booked(p.with_suffix(".books")) for p in own)
@@ -153,13 +155,14 @@ class Account:
                 top = max(top, 100 * (o * strike[0] + t * second[0] - cost + 1.96 * ((o * strike[1]) ** 2 + (t * second[1]) ** 2 + its**2) ** 0.5))
         return top
 
-    def free(self, jobs, credit, hands=None):
-        """`PLANNER.free_plan` for each of `jobs`: (P, c, what a hand wins open, with the second file, what it books on top in both, what the two payers save), bb/100."""
+    def free(self, jobs, credit, hands=None, ours=5):
+        """`PLANNER.free_plan` for each of `jobs`: (P, c, what a hand wins open, with the second file, what it books on top in both, what the two payers save), bb/100.
+        `ours`: how many of us sit there, so how many prices an account pays for a hand."""
         np = self.np
         whole, small, S, T, more_o, more_t, half, one = (np.array(x, dtype=float) for x in zip(*jobs))
         k, account = np.arange(len(jobs)), np.arange(self.size)[:, None]
         ways = []
-        for price, gain, more in ((5 * whole, S, more_o), (5 * small, T, more_t), (0 * S, 0 * S, 0 * S)):
+        for price, gain, more in ((ours * whole, S, more_o), (ours * small, T, more_t), (0 * S, 0 * S, 0 * S)):
             down = np.floor(more / self.step + 1e-9).astype(int)
             left = np.clip(account - np.round(price / self.step).astype(int), 0, self.size - 1) + down
             ways.append((gain, np.maximum(left, 0), np.maximum(left + 1, 0), np.maximum(0.0, more / self.step - down), account * self.step >= price - 1e-9))
@@ -174,11 +177,6 @@ class Account:
                     best = np.maximum(best, np.where(may, saved + gain + (1 - part) * after[left, k] + part * after[above, k], -np.inf))
             value = best
         return 100 * value[int(round(credit / self.step))] / hands
-
-    def names_worth(self, whole, small, strike, second, credit):
-        """In words: what the best plan wins, in the middle, in a stay of a few hands under a new name, if the gate is open from the first hand."""
-        job = whole, small, strike[0], second[0], strike[2], second[2], 0, 0
-        return "who comes back under a new name after 10, 25, 50 hands: " + ", ".join(f"{self.free([job], credit, n)[0]:+.0f}" for n in (10, 25, 50))
 
     def bound(self, whole, small, strike, second, credit, line=None):
         """The upper 95% bound of the best plan at P and c, whatever payer and whatever use of the account, also with full freedom. With `line` it stops as soon as it is above."""
@@ -225,38 +223,129 @@ def pair(account, form, strike, second, line):
     return got[0], *lowest([c for c in CENTS if c <= got[0]], line, lambda c: bound(got[0], c))
 
 
-def prices(folder, attacks, base, *files):
+def on_top(folder, form, name, seen, own=None):
+    """What an open hand of a form on top of a second file gives the attacker: struck in the folder `own`, or the open council's strike and the plain file's, added up."""
+    strike = own and struck(own, form, name)
+    if strike:
+        return strike, "measured"
+    a, b, c, d, w = struck(folder, form)
+    return (a + seen[0], math.hypot(b, seen[1]), c + seen[2], math.hypot(d, seen[3]), w), "the open council's strike and the plain file's, added up"
+
+
+def tell(x):
+    return f"wins {show(x[:2], 3)} more, booked {x[2]:+.3f} ± {x[3]:.3f} more"
+
+
+def worst(folder, name):
+    seen = attacked(folder, name)
+    who = max(seen, key=lambda w: danger(seen[w]))
+    return seen, who
+
+
+def priced(job):
+    """The lines of one form, with a second file or (`base`) without one."""
+    folder, form, name, line, own = job
     account = Account(folder)
+    if name == "base":
+        strike, second, out = struck(folder, form), None, []
+        out.append(f"# {form} without a second file, open: {strike[4]} {tell(strike)}")
+    else:
+        seen, who = worst(folder, name)
+        second = seen[who]
+        strike, how = on_top(folder, form, name, second, own)
+        out = [f"# {form}:{name}, an open hand: {strike[4]} {tell(strike)} ({how})"]
+    got = pair(account, form, strike, second, line)
+    head = f"{name} {form} "
+    return out + [head + ("none none" if not got else f"{'-' if second is None else format(got[1], '.2f')} {got[0]:.2f} {got[2]:+.1f}")]
+
+
+def many(f, jobs):
+    """All jobs, on all cores if this is the program and not a test. New processes, because a copy of one whose numpy runs on several threads can hang."""
+    if f.__module__ != "__main__":
+        return list(map(f, jobs))
+    os.environ["OPENBLAS_NUM_THREADS"] = "1"
+    with multiprocessing.get_context("spawn").Pool(min(4, len(jobs))) as pool:
+        return pool.map(f, jobs, chunksize=1)
+
+
+def prices(folder, *files):
+    account, now = Account(folder), struck(folder, "T")
+    line = account.bound(TODAY, NEVER, now, NOTHING, CREDIT["T"])
     print(f"# FILE FORM c P, then the planner's upper bound, bb/100, {account.sessions} sessions of payers. Not above today's bot's. In # lines: blinds a hand")
-    none = {form: struck(folder, form) for form in CREDIT}
-    now = account.bound(TODAY, NEVER, none["T"], NOTHING, CREDIT["T"])
-    tell = lambda x: f"wins {show(x[:2], 3)} more, booked {x[2]:+.3f} ± {x[3]:.3f} more"
-    print(f"# today's bot, open: {none['T'][4]} {tell(none['T'])}")
-    print(f"base T - {TODAY:.2f} {now:+.1f}")
-    print("#   " + account.names_worth(TODAY, NEVER, none["T"], NOTHING, CREDIT["T"]))
-    got = pair(account, "V", none["V"], None, now)
-    under = {f: pair(account, f, none[f], None, BAR) for f in CREDIT}
-    under = {f: f"P {x[0]:.2f}" if x else f"more than P {CENTS[-1]:.2f}" for f, x in under.items()}
-    print(f"# the next council without a second file, open: {none['V'][4]} {tell(none['V'])}. For a bound under +5 it needs {under['V']}, today's words {under['T']}")
-    print(f"base V - {got[0]:.2f} {got[2]:+.1f}\n#   {account.names_worth(got[0], NEVER, none['V'], NOTHING, CREDIT['V'])}" if got else "base V none none")
+    print(f"# today's bot, open: {now[4]} {tell(now)}\nbase T - {TODAY:.2f} {line:+.1f}")
     for name in files:
-        seen = attacked(folder, attacks, base, name)
-        who = max(seen, key=lambda w: danger(seen[w]))
+        seen, who = worst(folder, name)
         print(f"# {name}, five plain ones: " + "; ".join(f"{w} {tell(x)} ({x[4]})" for w, x in seen.items()) + f". The worst: {who}")
-        for form in CREDIT:
-            strike, x, how = struck(folder, form, name), seen[who], "measured"
-            if strike is None:
-                (a, b, c, d, w), how = none[form], "NOT MEASURED: the open council's strike and the plain file's, added up"
-                strike = a + x[0], math.hypot(b, x[1]), c + x[2], math.hypot(d, x[3]), w
-            found_ = pair(account, form, strike, x, now)
-            if not found_:
-                print(f"{name} {form} none none")
-                continue
-            P_, c, bound = found_
-            five = pair(account, form, strike, x, BAR)
-            print(f"{name} {form} {c:.2f} {P_:.2f} {bound:+.1f}")
-            print(f"#   an open hand on top of it: {strike[4]} {tell(strike)} ({how}). For a bound under +5: " + ("no pair" if not five else f"P {five[0]:.2f}, c {five[1]:.2f}"))
-            print("#   " + account.names_worth(P_, c, strike, x, CREDIT[form]))
+    for lines in many(priced, [(folder, "V", "base", line, None)] + [(folder, form, name, line, None) for name in files for form in CREDIT]):
+        print("\n".join(lines))
+
+
+def with_own(folders, form, name):
+    """The folder in which this candidate's own open councils were struck, or None."""
+    return next((f for f in folders if any(Path(f, "strikes").glob(f"{form}-{name}_*.csv"))), None)
+
+
+def own_one(job):
+    folder, form, name, c, whole, line, folders = job
+    at = with_own(folders, form, name)
+    if at is None:
+        return [f"# {form}:{name}: its own strikes aren't played yet"]
+    account, (seen, who) = Account(folder), worst(folder, name)
+    strike, _ = on_top(folder, form, name, seen[who], at)
+    bound = account.bound(whole, c, strike, seen[who], CREDIT[form])
+    out = [f"# {form}:{name}, an open hand, its own strikes: {strike[4]} {tell(strike)}", f"{name} {form} {c:.2f} {whole:.2f} {bound:+.1f}"]
+    if bound > line:
+        out += ["# NOT AS SAFE AS TODAY'S BOT. The pair it needs: " + priced((folder, form, name, line, at))[-1]]
+    return out
+
+
+def own(folder, *folders):
+    """Line c: the bound of every candidate at the prices that were played, from strikes at its own open councils."""
+    at = priced_at(folder)
+    line = at["T", "base"][2]
+    print(f"# FILE FORM c P, then the planner's upper bound from the candidate's own strikes. Today's bot's is {line:+.1f}")
+    for lines in many(own_one, [(folder, form, name, float(c), float(whole), line, folders) for (form, name), (c, whole, _) in at.items() if name != "base"]):
+        print("\n".join(lines))
+
+
+def weakly(folder):
+    """Acting weak first: by hands, how many of the councils are open then, what their account holds on average, and what it has cost, in blinds."""
+    odds, chips, out = P.councils(Path(folder, "strikes", "odds-base.txt")), Path(folder, "strikes", "chips-weak.txt"), {}
+    rows = [list(map(float, x.split()[1:])) for x in chips.read_text().splitlines()]
+    for k, hands in enumerate((5, 10, 20, 40)):
+        some = [c for (_, h), them in odds.items() if h == hands for c in them]
+        out[hands] = mean(c[0] for c in some), mean(max(0.0, c[1]) for c in some), -mean(r[k] for r in rows)
+    return out
+
+
+def besides(job):
+    folder, form, name, c, whole, folders = job
+    account, second = Account(folder), NOTHING
+    if name == "base":
+        strike = struck(folder, form)
+    else:
+        seen, who = worst(folder, name)
+        second = seen[who]
+        strike, _ = on_top(folder, form, name, second, with_own(folders, form, name))
+    five = pair(account, form, strike, second if name != "base" else None, BAR)
+    out = [f"{form}:{name} at P {whole:.2f}" + ("" if name == "base" else f", c {c:.2f}") + ". For a bound under +5: " + ("no pair" if not five else f"P {five[0]:.2f}" + ("" if name == "base" else f", c {five[1]:.2f}"))]
+    best = lambda credit, hands, ours=1, part=1.0, alone=None: account.free([(whole, c, strike[0] * part, second[0] if alone is None else alone, strike[2], second[2], 0, 0)], credit, hands, ours)[0]
+    # A new name: some hands of acting weak, and then the best plan at the councils that are open by then.
+    for hands in (10, 25, 50):
+        some = [(100 * (is_open * best(max(CREDIT[form], held), hands, 5) * hands / 100 - cost) / (before + hands), before) for before, (is_open, held, cost) in weakly(folder).items()]
+        x, before = max(some)
+        out.append(f"  a new name for {hands} hands once the gate is open: {x:+.1f} bb/100 (after {before} hands of acting weak; without them {best(CREDIT[form], hands, 5):+.1f})")
+    lone = [stats((float(r["with_second"]) - float(r["with_file"])) / 6 for r in rows if r["attacker"] == who) for f in folders if (path := Path(f, "lone", f"{name}.csv")).exists() for rows in [list(csv.DictReader(path.open()))] for who in ("fcpa6", "off6", "trap6")]
+    alone = max([second[0] / 5] + [x[0] for x in lone])
+    out.append(f"  one of ours alone with weak players, one account, 300 hands: {best(CREDIT[form], 300, 1, 0.2, alone):+.1f}" + ("" if name == "base" else f" (a hand of the second file gives {alone:+.3f} there)"))
+    return out
+
+
+def beside(folder, *folders):
+    """What stands beside the result and is no rule."""
+    at = priced_at(folder)
+    for lines in many(besides, [(folder, form, name, NEVER if c == "-" else float(c), float(whole), folders) for (form, name), (c, whole, _) in at.items()]):
+        print("\n".join(lines))
 
 
 def priced_at(folder):
@@ -288,23 +377,17 @@ def table(path):
 
 
 def blocks(folder, name):
-    """All blocks of one arm at one table, or None."""
+    """All sessions of one arm at one table on one machine."""
     out = {}
     for path in sorted(Path(folder).glob(f"{name}.b*.csv")):
         some = table(path)
         assert not out.keys() & some.keys(), f"{path}: played before"
         out.update(some)
-    return out or None
-
-
-def more(rows, less=None, what="worth"):
-    """bb/100 by session, less another council's on the same cards."""
-    assert less is None or rows.keys() == less.keys(), "other sessions"
-    return [100 * (r[what] - (less[s][what] if less else 0.0)) / r["hands"] for s, r in sorted(rows.items())]
+    return out
 
 
 def share(rows, what):
-    return sum(r[what] for r in rows.values()) / sum(r["hands"] for r in rows.values())
+    return sum(r[what] for r in rows) / sum(r["hands"] for r in rows)
 
 
 def together(some):
@@ -316,147 +399,158 @@ def z(x):
     return x[0] / x[1]
 
 
-class Candidate:
-    """A form with one second file, at its own prices, in the rows of one machine."""
+class Pairs:
+    """An arm and another one on the same cards, on every machine that has played both: (machine, session, its numbers, the other's)."""
 
-    def __init__(self, folder, form, name, price, now, without):
+    def __init__(self, folders, mine, other):
+        self.rows, seen = [], {}
+        for folder in folders:
+            a, b = (blocks(folder, name) for name in (mine, other))
+            for s in sorted(a.keys() & b.keys()):
+                assert s not in seen, f"{mine}, session {s}: on two machines, {seen[s]} and {folder}"
+                seen[s] = folder
+                self.rows.append((Path(folder).parent.name, s, a[s], b[s]))
+
+    def __len__(self):
+        return len(self.rows)
+
+    def mine(self):
+        return [a for _, _, a, _ in self.rows]
+
+    def each(self, what="worth"):
+        """bb/100 more than the other arm, by session."""
+        return [100 * (a[what] - b[what]) / a["hands"] for _, _, a, b in self.rows]
+
+    def more(self, what="worth"):
+        return stats(self.each(what))
+
+    def machines(self):
+        by = {}
+        for (who, *_), x in zip(self.rows, self.each()):
+            by.setdefault(who, []).append(x)
+        return ", ".join(f"{who} {show(stats(x), 1)}" for who, x in by.items())
+
+
+class Candidate:
+    """A form with one second file, at the prices that everybody played, in the rows of all machines."""
+
+    def __init__(self, folders, form, name, price, now, without):
         """`now`: today's bot's bound. `without`: the price of the same council without a second file."""
-        self.folder, self.form, self.name, self.now = Path(folder), form, name, now
+        self.folders, self.form, self.name, self.now = [Path(f) for f in folders], form, name, now
         self.c, self.whole, self.bound = price
-        self.honest = HONEST[name[:2]]
+        self.arm, self.honest = f"{form}-{name}-{self.c}-{self.whole}", HONEST[name[:2]]
+        pairs = lambda k, other: self.pairs("tables", f"{k}.", other)
+        self.today = {k: x for k in WEAK if len(x := pairs(k, "today")) > 1}
         # Today's words without a second file at the same safety are today's bot.
-        self.other = "today" if form == "T" else f"{form}-{without}"
-        self.kinds = {k: t for k in WEAK if (t := self.at("tables", f"{k}.")) and self.beside(f"{k}.today") and self.beside(f"{k}.{self.other}")}
-        self.today, self.same = ({k: stats(more(*self.both(t, f"{k}.{x}"))) for k, t in self.kinds.items()} for x in ("today", self.other))
+        self.same = self.today if form == "T" else {k: x for k in WEAK if len(x := pairs(k, f"V-{without}")) > 1}
+        self.exam = {k: x for k in EXAM if len(x := pairs(f"exam-{k}", "today")) > 1}
+        self.strong = {k: x for k in ("outside", "ours") if len(x := self.pairs("strong", f"{k}.", "today")) > 1}
 
     def __str__(self):
         return f"{self.form}:{self.name}"
 
-    def at(self, part, before):
-        return blocks(self.folder / part, f"{before}{self.form}-{self.name}-{self.c}-{self.whole}")
+    def pairs(self, part, before, other):
+        return Pairs([f / part for f in self.folders], before + self.arm, before + other)
 
-    def beside(self, name):
-        return blocks(self.folder / "tables", name)
+    def gain(self, pairs):
+        """The plain mean of the honest kinds, or None."""
+        return together(pairs[k].more() for k in self.honest) if set(self.honest) <= set(pairs) else None
 
-    def both(self, mine, name):
-        """The sessions that this arm and another have both played."""
-        other = self.beside(name)
-        some = mine.keys() & other.keys()
-        return [{s: t[s] for s in some} for t in (mine, other)]
-
-    def alone(self):
-        """What the file loses in every hand among strong strangers, bb/100 more than ours."""
-        path = self.folder / "alone.txt"
-        own = {x[0]: (float(x[1]), float(x[2])) for x in map(str.split, path.read_text().splitlines())} if path.exists() else {}
-        return own.get(self.name, ALONE.get(self.name) if not own else None)
-
-    def strong(self):
-        """Among five strong strangers: the share of hands the second file plays, that times its loss, what its very hands were worth, and how far a session lies from today's bot's."""
-        t, today = self.at("strong", ""), blocks(self.folder / "strong", "today")
-        if not t or not today:
+    def loses(self):
+        """Line d: what the second file loses in every hand at each table of strangers, times its share of hands there, by session."""
+        if not self.strong:
             return None
-        x, alone = share(t, "second"), self.alone()
-        by_session = stats(r["second"] / r["hands"] for r in t.values())[1]
-        loses = alone and (min(alone[0], 0.0) * x, math.hypot(alone[0] * by_session, alone[1] * x))
-        return x, loses, stats(more(t, what="switched")), stdev(more(t, today, "played"))
+        n, m, e = sum(map(len, self.strong.values())), 0.0, 0.0
+        for k, x in self.strong.items():
+            its = stats([a["second"] / a["hands"] for a in x.mine()])
+            part, (alone, error) = len(x) / n, ALONE[self.name][k]
+            m, e = m + part * alone * its[0], e + part**2 * ((alone * its[1]) ** 2 + (error * its[0]) ** 2)
+        return m, e**0.5
+
+    def among_strong(self, what="worth"):
+        """Everything it wins or loses among strong strangers more than today's bot: by session, all tables."""
+        return [y for x in self.strong.values() for y in x.each(what)]
 
     def lone(self):
-        """By attacker, blinds a hand more from one second file alone with weak players than from one strong file."""
-        path, out = self.folder / "lone" / f"{self.name}.csv", {}
-        if path.exists():
-            with open(path, newline="") as f:
-                for r in csv.DictReader(f):
-                    out.setdefault(r["attacker"], []).append((float(r["with_second"]) - float(r["with_file"])) / 6)
+        """By attacker, blinds a hand more from one second file alone with weak players than from one strong file, over all machines."""
+        out = {}
+        for path in (f / "lone" / f"{self.name}.csv" for f in self.folders):
+            if path.exists():
+                with open(path, newline="") as f:
+                    for r in csv.DictReader(f):
+                        out.setdefault(r["attacker"], []).append((float(r["with_second"]) - float(r["with_file"])) / 6)
         return {who: stats(x) for who, x in out.items()}
 
-    def safety(self):
-        """Lines c, d and e: what holds (None: not played yet), and the words for it."""
-        strong, lone = self.strong(), self.lone()
-        loses = strong and strong[1]
-        d = f"plays {strong[0]:.1%} of the hands, loses {show(loses) if loses else '?'} (those hands priced: {show(strong[2])})" if strong else "not played yet"
-        return {
-            "c": (self.bound <= self.now, f"the planner's upper bound {self.bound:+.1f}, today's bot's {self.now:+.1f}"),
-            "d": (None if not loses else -loses[0] <= STRONG, "among strong strangers it " + d),
-            "e": (None if not lone else all(x[0] <= LONE for x in lone.values()), "alone with weak players it loses more: " + (", ".join(f"{w} {show(x, 3)}" for w, x in lone.items()) or "not played yet")),
-        }
-
-    def paper(self, kind, t):
-        gain = PLAIN.get(self.name, {}).get(kind)
-        return "" if gain is None else f" (on paper {share(t, 'second') * gain:+.1f})"
+    def short(self):
+        """What the plan asks for and isn't there."""
+        out = []
+        for k in WEAK:
+            asked = ASKED["honest" if k in self.honest else "related"]
+            for words, x in (("today's bot", self.today), ("V2=", self.same)):
+                if len(x.get(k, ())) < asked and f"{k} {len(x.get(k, ()))} of {asked}" not in out:
+                    out.append(f"{k} {len(x.get(k, ()))} of {asked}")
+        out += [f"exam {k} {len(self.exam.get(k, ()))} of {ASKED['exam']}" for k in EXAM if len(self.exam.get(k, ())) < ASKED["exam"]]
+        n = sum(map(len, self.strong.values()))
+        return out + ([f"strangers {n} of {ASKED['strong']}"] if n < ASKED["strong"] else [])
 
     def tell(self):
         print(f"\n{self}, {WORDS[self.form]}: c {self.c}, P {self.whole}")
-        for k, t in self.kinds.items():
-            print(f"  {k:8}{'' if k in self.honest else ' (RELATED)':10} more than today's bot {show(self.today[k]):>15}, than the same without the second file {show(self.same[k]):>15}; the switch {show(stats(more(t, what='switched')))}; "
-                  f"second file {share(t, 'second'):.0%} of the hands{self.paper(k, t)}, council open {share(t, 'open'):.0%}, charged for nothing {share(t, 'idle'):.0%}; really won more than today's {show(stats(more(*self.both(t, f'{k}.today'), 'played')), 1)}; {len(t)} sessions")
-        for line, (held, words) in self.safety().items():
-            print(f"  {line}: {'?  ' if held is None else 'yes' if held else 'NO '} {words}")
+        for k, x in self.today.items():
+            t, same = x.mine(), self.same.get(k)
+            paper = PLAIN.get(self.name, {}).get(k)
+            print(f"  {k:8}{'' if k in self.honest else ' (RELATED)':10} more than today's bot {show(x.more()):>15} ({x.machines()})"
+                  + (f"; than V2= {show(same.more())}" if self.form == "V" and same else "")
+                  + f"; the switch {show(stats([100 * a['switched'] / a['hands'] for a in t]))}; second file {share(t, 'second'):.0%} of the hands"
+                  + ("" if paper is None else f" (on paper {share(t, 'second') * paper:+.1f})")
+                  + f", council open {share(t, 'open'):.0%}, charged for nothing {share(t, 'idle'):.0%}; really won more than today's {show(x.more('played'), 1)}; {len(x)} sessions")
+        for k, x in self.strong.items():
+            t = x.mine()
+            print(f"  strangers, {k}: more than today's bot {show(x.more())}; second file {share(t, 'second'):.1%} of the hands, those hands {show(stats([100 * a['switched'] / a['hands'] for a in t]))}; {len(x)} sessions")
 
-    def exam(self):
-        """In the exam's own seating more than today's bot, by kind, and how far the two lie apart in a session."""
-        out, apart = {}, []
-        for k in EXAM:
-            t, today = self.at("tables", f"exam-{k}."), self.beside(f"exam-{k}.today")
-            if not t or not today:
-                return None
-            two = self.both(t, f"exam-{k}.today")
-            out[k] = stats(more(*two))
-            apart.append(stdev(more(*two, "played")))
-        return out, mean(apart)
-
-
-def found(folder):
-    at = priced_at(folder)
-    return [Candidate(folder, form, name, price, at["T", "base"][2], at[form, "base"][1]) for (form, name), price in at.items() if name != "base"]
+    def chances(self):
+        """The question for line f."""
+        if set(self.exam) != set(EXAM) or not self.strong:
+            return None
+        by = " ".join(f"{k}={x.more()[0]:+.1f}±{x.more()[1]:.1f}" for k, x in self.exam.items())
+        m, e = stats(self.among_strong())
+        return f"chances.py by-kind {by} strong={m:+.2f}±{e:.2f} strong-apart={stdev(self.among_strong('played')):.0f} weak-apart={mean(stdev(x.each('played')) for x in self.exam.values()):.0f}"
 
 
-def first(folder):
-    print("THE FIRST READING. Honest open tables only; it chooses a level and proves nothing")
-    best = {}
-    for x in found(folder):
-        both = [k for k in x.honest if k != "gut"]
-        if not set(both) <= set(x.kinds):
-            print(f"\n{x}: not both of its tables yet")
+def own_bounds(folders):
+    """Line c from the candidates' own strikes, as `read.py own` wrote it, if it is there."""
+    return {(form, name): float(bound) for f in folders if (path := Path(f, "own.txt")).exists() for name, form, _, _, bound in (x.split() for x in path.read_text().splitlines() if x and x[0] != "#")}
+
+
+def reading(*folders):
+    print("THE ONE READING")
+    at = next(x for x in map(priced_at, folders) if x)
+    assert all(x == at for x in map(priced_at, folders) if x), "machines with other prices"
+    now, strikes, passed = at["T", "base"][2], own_bounds(folders), []
+    print("V2= more than today's bot, no rule: " + "; ".join(f"{k} {show(x.more())}" for k in WEAK if len(x := Pairs([Path(f, "tables") for f in folders], f"{k}.V-{at['V', 'base'][1]}", f"{k}.today")) > 1))
+    for (form, name), price in at.items():
+        if name == "base":
             continue
+        x = Candidate(folders, form, name, price, now, at["V", "base"][1])
         x.tell()
-        today, same = (together(d[k] for k in both) for d in (x.today, x.same))
-        held = [h for h, _ in x.safety().values()]
-        print(f"  mean: more than today's bot {show(today)} (z {z(today):+.1f}), than the same without the second file {show(same)}{'   OUTSIDE A SAFETY LINE' if False in held else ''}")
-        if False not in held:
-            key = x.form, x.name[:2]
-            best[key] = max(best.get(key, (-1e9,)), (today[0], str(x), today, None in held))
-    ahead = [v for _, v in sorted(best.items()) if v[0] > 0]
-    print("\nGO ON: " + (", ".join(f"{name} ({show(x)}{', safety not all played' if missing else ''})" for _, name, x, missing in ahead) or "nobody is ahead of today's bot: STOP"))
-
-
-def second(*folders):
-    print("THE SECOND READING, once")
-    passed = []
-    for x in (x for folder in folders for x in found(folder)):
-        if not x.kinds:
-            continue
-        x.tell()
-        ours = [k for k in x.honest if k in x.kinds]
-        rule = {"all five kinds are played": set(x.kinds) == set(WEAK)}
-        for line, words, d in (("a", "today's bot", x.today), ("b", "the same without the second file", x.same)):
-            g = together(d[k] for k in ours) if ours else (0.0, 1.0)
-            if line == "b" and x.form == "T":
-                continue        # the same as a
-            rule[f"{line}: more than {words} at its honest tables ({', '.join(ours)}): {show(g)}, z {z(g):+.2f}; asked +{NEED:.0f} and {ERRORS}"] = len(ours) == 3 and g[0] >= NEED and z(g) >= ERRORS
-        rule[f"a: at no kind behind today's bot by {ERRORS} errors"] = all(z(g) > -ERRORS for g in x.today.values())
-        rule.update({f"{line}: {words}": bool(held) for line, (held, words) in x.safety().items()})
+        rule = {f"everything is played{': missing ' + ', '.join(x.short()) if x.short() else ''}": not x.short()}
+        for line, words, pairs in (("a", "today's bot", x.today), ("b", "the same council without the second file", x.same)):
+            g = x.gain(pairs)
+            if line == "a" or form == "V":          # for T line b is line a
+                rule[f"{line}: more than {words} at its honest tables: {show(g) + f', z {z(g):+.2f}' if g else 'not played'}; asked +{NEED:.0f} and {ERRORS}"] = bool(g) and g[0] >= NEED and z(g) >= ERRORS
+        behind = [k for k, p in x.today.items() if z(p.more()) <= -ERRORS]
+        rule[f"a: at no kind behind today's bot by {ERRORS} errors{': ' + ', '.join(behind) if behind else ''}"] = not behind and set(x.today) == set(WEAK)
+        bound = strikes.get((form, name))
+        rule[f"c: the planner's upper bound {x.bound:+.1f}, with its own strikes {'not played' if bound is None else f'{bound:+.1f}'}; today's bot's {now:+.1f}"] = bound is not None and bound <= now
+        d, lone = x.loses(), x.lone()
+        rule[f"d: among strong strangers the second file loses {show(d) if d else 'not played'}; at most {STRONG}"] = bool(d) and -d[0] <= STRONG
+        rule[f"e: alone with weak players it loses more: {', '.join(f'{w} {show(v, 3)}' for w, v in lone.items()) or 'not played'}; at most {LONE}"] = len(lone) == 3 and all(v[0] <= LONE for v in lone.values())
         for words, held in rule.items():
             print(f"    {'yes' if held else 'NO '}  {words}")
-        exam, strong = x.exam(), x.strong()
-        if exam and strong and strong[1]:
-            by, apart = exam
-            print(f"    f, still to ask: chances.py by-kind {' '.join(f'{k}={m:+.1f}±{e:.1f}' for k, (m, e) in by.items())} strong={strong[1][0]:+.2f}±{strong[1][1]:.2f} strong-apart={strong[3]:.0f} weak-apart={apart:.0f}")
-        else:
-            print("    f, the exam's own seating: not played yet")
+        print(f"    f, to ask: {x.chances() or 'not played'}")
         if all(rule.values()):
             passed.append(str(x))
-    print("\nPASS a to e: " + (", ".join(passed) or "nobody. ANSWER: it fails"))
+    print("\nPASS a to e: " + (", ".join(passed) or "nobody"))
 
 
 if __name__ == "__main__":
-    {"prices": prices, "first": first, "second": second}[sys.argv[1]](*sys.argv[2:])
+    {"prices": prices, "own": own, "beside": beside, "reading": reading}[sys.argv[1]](*sys.argv[2:])
