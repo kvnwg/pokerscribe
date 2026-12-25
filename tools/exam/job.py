@@ -24,10 +24,10 @@ keeps those in the bucket, so a new machine goes on where the last one stopped):
    the same time. After each look the reader says who goes on.
 8. BR6 for the plain files, the same seeds for each.
 9. ``exam-scorecard.md``, ``exam-reading.json`` and ``exam-ledger.csv``, rewritten after every step.
-10. BR6 against a file with another betting tree, in that tree. It is reported and decides nothing, so it comes last,
+10. If the config has ``one more attacker``: what that setting of LBR6 wins from the agents it names, on the same deals (``exam-more-*.json``).
+   Not on the page, and it decides nothing. It takes a minute, so it comes before the long step after it.
+11. BR6 against a file with another betting tree, in that tree. It is reported and decides nothing either, so it comes after everything that does,
    and a failure there only puts its reason on the page.
-11. If the config has ``one more attacker``: what that setting of LBR6 wins from the agents it names, on the same deals (``exam-more-*.json``).
-   Not on the page, and it decides nothing either.
 12. If the config names a file under ``before the flop``: that file's play before the flop, small enough to keep
    (``exam-before-the-flop.pack``), for attacks on a free machine later. No question of the exam uses it, and a failure is only logged.
 
@@ -789,7 +789,7 @@ class Job:
     def own_trees(self) -> Dict[str, str]:
         return own_trees(self.cfg, {SOURCES: read_json(self.dir, SOURCES) or {}})
 
-    # --- 10: BR6 in another betting tree ---
+    # --- 11: BR6 in another betting tree ---
     def own_tree(self) -> None:
         """BR6 against a file with another betting tree, in that tree. Nothing rests on it: the page is written before,
         and a failure is written down instead of stopping the job. A larger tree gets more training in proportion, or
@@ -815,7 +815,7 @@ class Job:
             write_json(self.dir, R.br6_name(who), got)
             self.progress("own_tree", 1)
 
-    # --- 11: one more attacker, reported only ---
+    # --- 10: one more attacker, reported only ---
     def one_more_attacker(self) -> None:
         """What another of LBR6's settings wins from each agent named, on the same deals (``MORE`` in the config). Nothing rests on it: the page
         is written before, and a failure is written down instead of stopping the job."""
@@ -871,7 +871,7 @@ class Job:
         os.makedirs(self.work, exist_ok=True)
         try:
             for step in (self.check_job, self.sources, self.build, self.fetch, self.prepare, self.known, self.look, self.play,
-                         self.attackers, self.br6, self.play_last, self.read, self.own_tree, self.one_more_attacker, self.before_the_flop):
+                         self.attackers, self.br6, self.play_last, self.read, self.one_more_attacker, self.own_tree, self.before_the_flop):
                 if self.stop.is_set():
                     raise Stopped()
                 t0 = time.monotonic()

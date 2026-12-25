@@ -27,7 +27,7 @@ cd ~/pokerscribe && python3 docs/research/runs/trainer_hands/full_size/prepare.p
 cd ~/pokerscribe && python3 docs/research/runs/trainer_hands/full_size/prepare.py sources
 ```
 
-**3. The checks.** R4 is in the bucket with 5881958700 bytes. `leftovers` finds nothing running. `check` passes. The dry run shows `c4a-highcpu-64`, Spot, a 520 GB disk and $7.00. If today's Spot price is
+**3. The checks.** R4 is in the bucket with 5881958700 bytes. `leftovers` finds nothing running. `check` passes. The dry run shows `c4a-highcpu-64`, Spot, a 500 GB disk and $7.00. If today's Spot price is
 above `SPOT_PRICE_PER_HOUR`, put today's in the settings file.
 
 ```bash
@@ -79,7 +79,7 @@ cd ~/pokerscribe && python3 docs/research/runs/trainer_hands/full_size/prepare.p
 
 **If it says `NO EXAM before the owner has seen this`, stop here.** The longest file is 0.6 or more behind R4, and the exam would probably be lost money. The owner gets that figure first.
 
-**The same day, `leftovers` must find nothing.** A normal end deletes the machine and its disk. A run that ended any other way can leave a stopped machine with a 520 GB disk, about $2.65 a day. Once the files
+**The same day, `leftovers` must find nothing.** A normal end deletes the machine and its disk. A run that ended any other way can leave a stopped machine with a 500 GB disk, about $2.65 a day. Once the files
 are in the bucket, this deletes both and keeps the bucket: `python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-hands-file.env cleanup`.
 
 ```bash

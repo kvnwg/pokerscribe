@@ -410,12 +410,16 @@ pub fn search6_x(name: &str, rest: &str) -> Result<(crate::adapt::Adapt, Chips),
 /// error when the file can't be loaded or was trained with another ante or with a rake, which its
 /// play-outs don't take.
 pub fn council_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    Some(council_named(name, ante)?.map(|council| council::agent::agent(name, council)))
+}
+
+/// The council itself behind [`council_agent`]'s name, for whoever also wants to ask it something.
+pub fn council_named(name: &str, ante: Chips) -> Option<Result<Arc<council::agent::Council>, String>> {
     let rest = name.strip_prefix(council::agent::PREFIX)?;
     let open = || {
         let named = council::agent::Named::parse(rest).map_err(|e| format!("{name}: {e}"))?;
         check_council_ante(name, named.file, ante)?;
-        let council = named.open().map_err(|e| format!("{name}: {e}"))?;
-        Ok(council::agent::agent(name, Arc::new(council)))
+        named.open().map(Arc::new).map_err(|e| format!("{name}: {e}"))
     };
     Some(open())
 }

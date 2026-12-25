@@ -1,0 +1,224 @@
+"""The table against our bots (app/play). The window itself is driven in processes of its own (play_window_probe.py):
+the engine refuses the table beside the app's screen reader, and other tests here load it."""
+import json
+import random
+import re
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+import pytest
+
+from app.play import bots, hands, words
+from app.play.score import Score, error, per_100, signed, with_error
+
+ROOT = Path(__file__).resolve().parents[2]
+MISSING = "the Rust engine module isn't built (engine/crates/py/README.md)"
+
+
+def probe(what, *more):
+    run = subprocess.run([sys.executable, str(ROOT / "app" / "tests" / "play_window_probe.py"), what, *more],
+                         cwd=ROOT, capture_output=True, text=True, timeout=600)
+    assert run.returncode == 0, run.stdout[-2000:] + run.stderr[-4000:]
+    return json.loads(run.stdout.splitlines()[-1])
+
+
+# ----- the window -----
+
+def test_a_robot_plays_300_hands_with_the_windows_own_buttons():
+    """Buttons, quick sizes, the slider, the field and the keys; the chips add up in every picture (the probe checks);
+    and the hands it saved are read by our own reader and played again by PokerKit, to the same chips."""
+    pytest.importorskip("pokerscribe_engine", reason=MISSING)
+    out = probe("robot", "--hands", "300")
+    assert out["hands"] == 300 and out["moves"] > 300
+    assert 10 <= out["asked"] == out["marked"] <= 30
+    read_back(Path(out["file"]), 300, out["marked"])
+
+
+def read_back(path, count, marked):
+    pytest.importorskip("pokerkit")
+    from pokerkit import HandHistory
+
+    from tools.phh.reader import iter_file
+    from tools.phh.replay import hand_decisions
+
+    raws = list(iter_file(str(path), str(path.parent)))
+    assert len(raws) == count and sum(raw.data["_asked_our_bot"] for raw in raws) == marked
+    for raw in raws:
+        assert raw.error is None
+        moves = sum(bool(re.match(r"p\d (f|cc|cbr)", a)) for a in raw.data["actions"])
+        records, info = hand_decisions(raw)
+        assert info["status"] == "ok" and len(records) == moves, info
+        *_, last = HandHistory(**HandHistory._filter_non_fields(**raw.data))
+        assert not last.status and list(last.stacks) == raw.data["finishing_stacks"]
+        assert set(raw.data["players"]) == {"You", "Bot 1", "Bot 2", "Bot 3", "Bot 4", "Bot 5"}
+
+
+@pytest.mark.parametrize("font", [None, "DejaVu Sans", "DejaVu Sans Mono"])
+def test_nothing_is_cut_off_and_nothing_overlaps(font):
+    """With this computer's own letters and with two much wider ones: every computer draws with others."""
+    pytest.importorskip("pokerscribe_engine", reason=MISSING)
+    out = probe("layout", *(["--font", font] if font else []))
+    assert out["checked"] > 1000 and out["font"] == (font or out["font"])
+
+
+def test_without_a_strategy_file_the_window_says_how_to_get_one():
+    pytest.importorskip("pokerscribe_engine", reason=MISSING)
+    out = probe("no-file")
+    assert out["lineup"] in bots.WEAK and out["shown"] and not out["problems"]
+    assert out["enabled"] == [not x.needs_file for x in bots.LINEUPS]
+    assert bots.MAKE in out["says"] and "/nowhere/x.bps" in out["wrong file"] and bots.MAKE in out["wrong file"]
+    assert (ROOT / bots.MAKE).is_file()
+
+
+def test_without_the_engine_the_window_says_how_to_build_it():
+    out = probe("no-engine")
+    assert out["game"] and not out["button"]
+    script = re.search(r"\./tools/\S+", out["says"]).group()
+    assert (ROOT / script).is_file()
+
+
+def test_the_table_never_runs_beside_the_screen_reader():
+    """Rule 4: bots that remember a player and a program that reads the screen are never one process."""
+    pytest.importorskip("pokerscribe_engine", reason=MISSING)
+    out = probe("rule4")
+    assert out["loaded"] == [] and len(out["refused"]) == 5
+
+
+def test_the_main_windows_button_starts_a_program_of_its_own(qapp, tmp_home, monkeypatch):
+    from PySide6.QtWidgets import QPushButton
+
+    from app.config import Settings
+    from app.ui import main_window
+
+    started = []
+    monkeypatch.setattr(main_window.QProcess, "startDetached", staticmethod(lambda *a: (started.append(a) or True, 1)))
+    w = main_window.MainWindow(Settings())
+    buttons = [b for b in w.findChildren(QPushButton) if b.text() == "Play our bots"]
+    assert len(buttons) == 2  # the simple view's and the toolbar's
+    for b in buttons:
+        b.click()
+    assert started == [(sys.executable, ["-m", "app.play"], str(ROOT))] * 2
+    w.simple.watch_btn.blockSignals(True)
+    w.simple.watch_btn.setCheckable(True)
+    w.simple.watch_btn.setChecked(True)
+    buttons[0].click()
+    assert len(started) == 2 and "Stop watching" in w.status_label.text()
+    w.simple.watch_btn.setChecked(False)
+    w.close()
+
+
+def test_play_starts_without_the_rest_of_the_app():
+    """./run_mac.sh --play: the reader is never loaded, not even for a moment."""
+    code = ("import sys, app.main as m\n"
+            "try: m.main(['--play', '--help'])\n"
+            "except SystemExit as e: assert not e.code\n"
+            "bad = [x for x in sys.modules if x.startswith(('app.ui', 'app.capture', 'app.vision', 'app.recognition', 'app.interact'))]\n"
+            "assert not bad, bad")
+    run = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=120)
+    assert run.returncode == 0 and "--against" in run.stdout, run.stderr
+
+
+def test_the_tables_code_reaches_for_no_network_and_no_other_window():
+    for path in (ROOT / "app" / "play").glob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        for word in ("import socket", "urllib", "requests", "http", "QtNetwork", "grabWindow", "pyautogui", "Quartz", "app.vision",
+                     "app.capture", "app.interact", "app.ui"):
+            assert word not in text or path.name == "__init__.py", f"{path.name}: {word}"
+
+
+# ----- who sits there -----
+
+def test_the_council_is_the_frozen_one():
+    frozen = (ROOT / "docs/research/runs/council/FROZEN_PAYS.md").read_text(encoding="utf-8")
+    assert f"council:FILE?tables=DIR&{bots.READ}&map=1&{bots.COUNCIL}\n" in frozen
+
+
+@pytest.mark.parametrize("text, council, alone", [
+    ("/x/s.bps?tables=/t", f"council:/x/s.bps?tables=/t&{bots.READ}&map=1&{bots.COUNCIL}", f"blueprint:/x/s.bps?tables=/t&{bots.READ}&map=1"),
+    ("blueprint:/x/s.bps?tables=/t&read=exact", f"council:/x/s.bps?tables=/t&read=exact&map=1&{bots.COUNCIL}", "blueprint:/x/s.bps?tables=/t&read=exact&map=1"),
+    ("plcp:/x/o.plcp?tables=/t", f"council:plcp:/x/o.plcp?tables=/t&map=1&{bots.COUNCIL}", "plcp:/x/o.plcp?tables=/t"),
+    ("council:/x/s.bps?tables=/t&read=exact&salt=1", "council:/x/s.bps?tables=/t&read=exact&salt=1", "blueprint:/x/s.bps?tables=/t&read=exact&map=1"),
+])
+def test_a_strategy_is_named_as_everywhere_in_the_engine(text, council, alone):
+    s = bots.Strategy.of(text)
+    assert (s.council, s.alone) == (council, alone)
+    assert "/x/" in s.problem()
+
+
+def test_the_home_made_bot_is_found_with_its_card_groups(tmp_path, monkeypatch):
+    monkeypatch.setenv("POKERSCRIBE_HOME", str(tmp_path / "Application Support"))
+    assert bots.find()[0] is None
+    home = bots.home_made().parent
+    (home / "tables").mkdir(parents=True)
+    bots.home_made().write_bytes(b"")
+    strategy, problem = bots.find()
+    assert problem == "" and strategy.alone.startswith(f"blueprint:{home}/strategy.bps?tables={home}/tables&")
+    assert bots.find(str(tmp_path / "other.bps"))[0] is None
+
+
+def test_weak_players_come_from_the_tuning_tables_only():
+    strategy = bots.Strategy.of("/x/s.bps?tables=/t")
+    for key in bots.BY_KEY:
+        for k in range(200):
+            chairs = bots.table(key, strategy, random.Random(k))
+            assert len(chairs) == 5
+            weak = [m for c in chairs if (m := re.fullmatch(r"(formula|amateur|learned):(\d+)/\d+#[0-5]", c.name))]
+            assert len(weak) == (5 if key in bots.WEAK else 3 if key == "mix" else 0)
+            assert all(1_316_601 <= int(m[2]) <= 1_316_700 for m in weak)
+    assert bots.adviser("learned", None) is None
+
+
+# ----- words and numbers -----
+
+@pytest.mark.parametrize("category, seven, said", [
+    ("high card", "Ah Kd 9c 7s 5d 3c 2h", "ace high"),
+    ("pair", "6h 6d 9c 7s Kd 3c 2h", "a pair of sixes"),
+    ("two pair", "Kh Kd Tc Ts 5d 5c 2h", "two pair, kings and tens"),
+    ("three of a kind", "Kh Kd Kc Ts 5d 4c 2h", "three kings"),
+    ("straight", "Ah 2d 3c 4s 5d Kc Kh", "a straight, five high"),
+    ("flush", "Ah 9h 3h 4h 5h 6c 7d", "a flush, ace high"),
+    ("full house", "Kh Kd Kc Ts Td Tc 2h", "a full house, kings over tens"),
+    ("four of a kind", "Kh Kd Kc Ks Td Tc 2h", "four kings"),
+    ("straight flush", "9h 8h 7h 6h 5h Ah Tc", "a straight flush, nine high"),
+    ("straight flush", "Ah Kh Qh Jh Th 9c 9d", "a royal flush"),
+])
+def test_hands_in_plain_words(category, seven, said):
+    assert words.made(category, seven.split()) == said
+
+
+def test_advice_in_plain_words():
+    rows = words.advice([("call", None, 0.3), ("raise", 300, 0.698), ("raise", 10_000, 0.002)], bet=100, most=10_000)
+    assert words.sentence(rows) == "Raise to 300: 70%, call: 30%, all in, 10,000: under 1%"
+    many = words.advice([("raise", 200 + k, 0.1) for k in range(10)], bet=100, most=10_000)
+    assert len(many) == 6 and many[-1] == ("something else", pytest.approx(0.5))
+    assert words.advice([("raise", 300, 1.0)], bet=0, most=10_000) == [("bet 300", 1.0)]
+
+
+def test_who_won_what_with_side_pots():
+    """Everybody starts with the same chips here, but the words are ready for a table where they don't."""
+    seen = {"board": "Ah 9h 3c 4s 5d".split(), "places": [{"cards": ["As", "Kd"]}, {"cards": ["9s", "9d"]}, {"cards": ["Ks", "Qd"]}],
+            "result": {"pots": [{"amount": 900, "winners": [1]}, {"amount": 400, "winners": [0, 2]}],
+                       "made": ["pair", "three of a kind", "pair"]}}
+    assert words.ending(seen, ["You", "Bot 1", "Bot 2"]) == [
+        "Bot 1 wins the main pot of 900 with three nines", "You and Bot 2 share the side pot of 400 with a pair of aces"]
+
+
+def test_the_score():
+    s = Score()
+    assert with_error(s.won) == "\u2013"
+    for won, fair, asked in ((3.0, 1.0, True), (-1.0, 1.0, False), (0.0, 1.0, False), (-1.0, 1.0, False)):
+        s.add(won, fair, asked)
+    assert (s.hands, s.total, s.asked) == (4, 1.0, 1)
+    assert per_100(s.won) == 25.0 and error(s.won) == pytest.approx(100 * (10.75 / 3 / 4) ** 0.5)
+    assert with_error(s.fair) == "+100.0 ± 0.0"
+    assert with_error([500.0, 0.0]) == "+25,000 ± 25,000"  # no decimals from a thousand on
+    assert (signed(-1234.56), signed(0.04), signed(-0.04)) == ("\u22121,234.6", "0", "0")
+
+
+def test_two_sessions_in_one_second_keep_two_files(tmp_path):
+    now = datetime(2026, 12, 24, 20, 0, 0)
+    first = hands.HandFile(tmp_path, now)
+    first.path.write_text("")
+    assert hands.HandFile(tmp_path, now).path != first.path
