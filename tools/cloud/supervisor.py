@@ -1002,6 +1002,13 @@ class Supervisor:
         margin = self._rates() * float(self.cfg["budget_margin_seconds"]) / 3600.0
         return self.cost(now)["total_usd"] >= float(self.cfg["budget_usd"]) - margin
 
+    def stop_at(self) -> float:
+        """When ``budget_reached`` will be true if the machine goes on running (Unix time). The
+        trainer gets it as ``PSCLOUD_STOP_AT``, so that it starts only what can still end."""
+        now, rate = self.clock(), self._rates()
+        left = float(self.cfg["budget_usd"]) - self.cost(now)["total_usd"]
+        return now + max(0.0, left * 3600.0 / rate - float(self.cfg["budget_margin_seconds"])) if rate > 0 else now + 1e9
+
     def request_stop(self, reason: str) -> None:
         with self.lock:
             if self.stop_reason is None:
@@ -1728,7 +1735,8 @@ class Supervisor:
                                              f"trainer-{self.session['session']}.log")
         self.log(f"starting the trainer: {' '.join(cmd)}")
         env = dict(os.environ, PYTHONUNBUFFERED="1", PSCLOUD_RUN=str(self.cfg["run"]),
-                   PSCLOUD_SESSION=str(self.session["session"]))
+                   PSCLOUD_SESSION=str(self.session["session"]),
+                   PSCLOUD_STOP_AT=f"{self.stop_at():.0f}")
         if self.secrets_dir:
             env["PSCLOUD_SECRETS_DIR"] = self.secrets_dir
         with self.lock:
