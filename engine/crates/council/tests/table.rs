@@ -49,6 +49,7 @@ fn no_name_asks_for_a_trial() {
     let (trial, rest) = Trial::split("salt=1&agree=off&home=seat&margin=0").expect("a trial");
     assert_eq!((trial, rest.as_str()), (Trial { agree: false, margin: 0.0, ..Trial::default() }, "salt=1&home=seat"));
     assert_eq!(Trial::split("salt=1&home=seat"), Ok((Trial::default(), "salt=1&home=seat".into())));
+    assert_eq!(Trial::split("deals=1.5").expect("a trial").0, Trial { deals: 1.5, ..Trial::default() });
     assert!(["agree=no", "deals=0", "margin=-1", "pool=1"].iter().all(|x| Trial::split(x).is_err()));
     let frozen = Named::parse("file?salt=1&home=seat").expect("a name").options;
     let council = || Council::new(Arc::new(toy::Toy), frozen.clone());

@@ -14,6 +14,7 @@ use crate::cards::{mask, OnBoard, Starts, HANDS};
 use crate::deals::{dealt, Dealt, Ours, Round, Way};
 use crate::dice::{mix, Dice};
 use crate::models::{Boards, Drawer, Model};
+use crate::people::Moods;
 use crate::playout::{lost, PLANS};
 use crate::reading::AsFile;
 use crate::rule::{moves, pick, Suspects, HEDGE_HANDS, KEPT, LOOKS};
@@ -79,6 +80,8 @@ pub struct Followed {
     as_file: [(usize, AsFile); SEATS],
     /// By seat: whether the council was open against it at one of our decisions.
     pub(crate) open: [bool; SEATS],
+    /// By seat: what each player had been through before the hand, if anybody knows. To be written before the first move is read.
+    pub moods: [Moods; SEATS],
 }
 
 impl Followed {
@@ -90,7 +93,7 @@ impl Followed {
             for (k, m) in s.history().iter().enumerate() {
                 if k >= self.read && m.seat as usize != us {
                     self.boards.see(at.board());
-                    self.seen[m.seat as usize].push((Seen::new(&at, m.action), at.clone()));
+                    self.seen[m.seat as usize].push((Seen::new(&at, m.action).feeling(&self.moods[m.seat as usize]), at.clone()));
                 }
                 at.apply(m.action).expect("a legal move");
             }
@@ -175,6 +178,10 @@ pub struct Others<'a> {
     /// By kind and seat, how well the kind foretold the player, as a logarithm; and by seat the power at which what was seen in this hand counts too
     /// ([`Others::share`]). The logarithms have their power already.
     shares: Option<(Vec<[f64; SEATS]>, [f64; SEATS])>,
+    /// How everybody feels ([`Followed::moods`]).
+    moods: [Moods; SEATS],
+    /// The kind that counts more than the others in an average, and how much, as a logarithm ([`crate::agent::Trial::voice`]).
+    louder: Option<(usize, f64)>,
 }
 
 impl<'a> Others<'a> {
@@ -189,7 +196,19 @@ impl<'a> Others<'a> {
             asked,
             between: None,
             shares: None,
+            moods: Default::default(),
+            louder: None,
         }
+    }
+
+    /// See [`Followed::moods`].
+    pub fn feeling(self, moods: [Moods; SEATS]) -> Others<'a> {
+        Others { moods, ..self }
+    }
+
+    /// See [`Others::louder`]: for a trial.
+    pub(crate) fn louder(self, louder: Option<(usize, f64)>) -> Others<'a> {
+        Others { louder, ..self }
     }
 
     /// See [`Others::between`]: for a trial.
@@ -204,8 +223,10 @@ impl<'a> Others<'a> {
 
     /// How much a kind counts in an average, as a logarithm: 0, or how well it foretold everybody still in, before this hand and in it. It has been asked.
     fn share(&self, kind: usize) -> f64 {
-        let (Some((told, powers)), Some(of_kind)) = (&self.shares, self.kinds[kind].get()) else { return 0.0 };
-        self.live.iter().zip(&of_kind.chances).map(|(&p, chance)| told[kind][p] + if powers[p] > 0.0 { powers[p] * chance.max(1e-30).ln() } else { 0.0 }).sum()
+        let voice = self.louder.filter(|x| x.0 == kind).map_or(0.0, |x| x.1);
+        let (Some((told, powers)), Some(of_kind)) = (&self.shares, self.kinds[kind].get()) else { return voice };
+        let told = |(&p, chance): (&usize, &f64)| told[kind][p] + if powers[p] > 0.0 { powers[p] * chance.max(1e-30).ln() } else { 0.0 };
+        voice + self.live.iter().zip(&of_kind.chances).map(told).sum::<f64>()
     }
 
     fn of_kind(&self, kind: usize, followed: &mut Followed) -> &OfKind<'a> {
@@ -371,14 +392,14 @@ pub struct Weighing {
     pub margin: f64,
     /// How much a move's worth against copies of our file counts.
     pub hedge: f64,
-    /// This many times the usual number of deals, in both looks.
-    pub deals: usize,
+    /// This many times the usual number of deals, in both looks. 1.5 is allowed, for a fair comparison of two kinds with three.
+    pub deals: f64,
     pub allowed: Allowed,
 }
 
 impl Weighing {
     pub fn usual(hedge: f64) -> Weighing {
-        Weighing { agree: true, margin: 1.0, hedge, deals: 1, allowed: Allowed::default() }
+        Weighing { agree: true, margin: 1.0, hedge, deals: 1.0, allowed: Allowed::default() }
     }
 }
 
@@ -576,7 +597,8 @@ pub fn judge_by<'a>(
     clock: &'a Clock,
 ) -> Vec<Vec<Action>> {
     let &Weighing { agree, margin, hedge, deals, allowed } = weighing;
-    let looks = [FIRST * deals, SECOND * deals];
+    let times = |n: usize| (n as f64 * deals).round() as usize;
+    let looks = [times(FIRST), times(SECOND)];
     let mut all = moves(s);
     let tried = all.len();
     let mut races: Vec<Vec<Race>> = vec![];
@@ -617,8 +639,9 @@ pub fn judge_by<'a>(
                         let (model, hands) = pick(&suspects[k], dice);
                         (Some(model), hands)
                     })
+                    .feeling(others.moods)
                 };
-                let stream = Stream { deals: vec![], seed: mix(seed, 1 + kind as u64), deal, clock, most: MOST * deals };
+                let stream = Stream { deals: vec![], seed: mix(seed, 1 + kind as u64), deal, clock, most: times(MOST) };
                 kinds.push((stream, vec![0; count], Results::new(count, all.len(), folded, looks)));
             }
             let (stream, from, results) = &mut kinds[turn];

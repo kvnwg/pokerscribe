@@ -1,0 +1,11 @@
+# bits.py with 400 of our own people instead of 200, the folk, 24 sessions, 25 December 2026, 12:02 UTC
+
+== folk: 24 sessions, bits lost a decision. The truth itself needs  0.702 ± 0.012
+                                     |  after 30 hands | after 100 hands | after 300 hands |       all three |  less the average of four
+the right maker                      |   0.071 ± 0.007 |   0.064 ± 0.007 |   0.064 ± 0.007 |   0.066 ± 0.007 |  -0.136 ± 0.014 (-9.7)
+P alone                              |   0.087 ± 0.007 |   0.081 ± 0.009 |   0.079 ± 0.007 |   0.082 ± 0.007 |  -0.119 ± 0.013 (-8.9)
+average of four                      |   0.206 ± 0.013 |   0.200 ± 0.013 |   0.199 ± 0.011 |   0.202 ± 0.012
+average of five                      |   0.147 ± 0.010 |   0.139 ± 0.009 |   0.137 ± 0.008 |   0.141 ± 0.009 |  -0.061 ± 0.005 (-13.2)
+P with a voice of a half             |   0.108 ± 0.007 |   0.098 ± 0.008 |   0.096 ± 0.007 |   0.101 ± 0.007 |  -0.101 ± 0.008 (-13.1)
+average of four and the right maker  |   0.141 ± 0.009 |   0.133 ± 0.009 |   0.130 ± 0.008 |   0.135 ± 0.008 |  -0.067 ± 0.005 (-14.1)
+G alone                              |   0.393 ± 0.022 |   0.399 ± 0.025 |   0.413 ± 0.027 |   0.402 ± 0.023 |  +0.200 ± 0.016 (+12.2)

@@ -28,10 +28,10 @@ fn others() -> &'static Others {
     })
 }
 
-/// A maker by its letter.
+/// A maker by its letter: one of the four, the folk have a crate of their own.
 pub fn maker(name: &str) -> Option<Kind> {
     let mut letters = name.chars();
-    letters.next().and_then(Kind::of_letter).filter(|_| letters.next().is_none())
+    letters.next().and_then(Kind::of_letter).filter(|x| Kind::ALL.contains(x) && letters.next().is_none())
 }
 
 fn drawn(maker: Kind, seed: u64) -> Practice {

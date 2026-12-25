@@ -12385,6 +12385,16 @@ The four kinds of model in our council aren't the right people, and weighing the
 - **The next council (no extra bluffs, price 0.15) minus today's: +6.1 ± 1.2 over the three kinds.** Formula +8.8 ± 2.1, learned +11.6 ± 2.1, amateur -2.1 ± 2.1.
 - **The exam lets no weak kind fall behind by 2 or more, its error included.** With these figures its own reader would adopt the next council about one time in four, and the true figure at amateurs decides: 0.96 at +1, 0.76 at 0, 0.27 at -1, 0.02 at -2.
 - So the chance rule for buying the exam is worked out by kind from now on, not from the mean.
+## A fifth kind of model for the council, made of single people: not shown at real people, so it stays out (25 Dec 2026, $0)
+
+**`runs/council/people/README.md`.** 200 single people learned from five other sites, as a fifth kind beside our four. Rules and seeds (1,317,986 to 1,318,045) written first, every figure read once. bb/100, priced, 80 sessions of 300 hands a place, the usual caution, price 0.06.
+
+- **At the folk's tuning people the average of five wins 2.6 ± 3.2 more than the average of four** (+36.7 ± 5.3 against +34.1 ± 5.4). 2.5 errors were asked, so it stays out. Even the folk's own network, a ceiling, brings only +6.3 ± 3.6. The 600 tables beside B0 weren't played.
+- **Elsewhere it doesn't hurt, it helps:** +7.5 ± 2.1 over formula, amateur, learned and `gut` (+1.8, +10.7, +14.7, +2.7). It is a relative at the learned kind; without that place +5.1 ± 2.6.
+- **More played-out hands don't help a council with caution:** four times as many, -1.5 ± 3.7. Without caution +24.5 ± 8.0.
+- **Knowing the five exactly is worth much more:** 42.4 ± 9.1 over the average of four with the same number of hands in all, both without caution.
+- **In bits it is by far the best guess at the folk:** 0.083 lost alone, 0.202 for the average of four, 0.066 for the right maker. That this doesn't show in chips is the open question.
+- **Bugs and guards:** notes on paper now keep what a player has been through, or a council with single people would play another move after them (5 of 103). The exam's list of files that must not change after a freeze has the new crate.
 
 ## The new council on the outside bot's file, against single real people: +3.4 ± 2.2, not shown (25 Dec 2026, $0)
 
@@ -12393,6 +12403,18 @@ The four kinds of model in our council aren't the right people, and weighing the
 - **The average with its safe price (0.24) minus today's safer council, on B: +3.4 ± 2.2** (1.6 errors). On a lab file it was +7.4 ± 2.3 at the same tables.
 - B alone +20.3 ± 2.7, with today's council +37.1 ± 2.7, with the new one +40.5 ± 2.9. At the price of 0.06, which isn't safe, +50.8 ± 3.0. B0 won +45.3 ± 3.0 there.
 - Whether 0.24 is safe on B was not asked.
+
+## The new council can be milked at today's price; without extra bluffs it is safe at 0.15 (25 Dec 2026, $0)
+
+**`runs/council/room_safety/README.md`**, on the bigger tree's lab file. Every rule and size stood there before the first counted hand, and each part was read once, but the best trick on paper, whose first sample was too small. Nothing adopted.
+
+- **The average of the four kinds without agreement, at `pays=0.06`: stop.** Five open councils lose +0.92 ± 0.13 big blinds a hand to `trap6` and +0.48 ± 0.12 to `fcpa6`; an open hand costs a faker 0.30. Today's council loses +0.30 ± 0.07 and +0.11 ± 0.05 (16 sessions).
+- **A safe price** (the loss and two errors, divided by five): the average 0.24, with two errors off a gain 0.21, no extra bluffs and no extra folds 0.16, **no extra bluffs 0.15**, today's 0.09.
+- **Weak tables, 80 sessions a kind, minus today's council, all four kinds:** no extra bluffs at 0.15 **+9.2 ± 2.0**, the average at 0.24 +3.2 ± 2.0. Over the first three kinds, the exam's, +1.2 ± 1.8 and -2.9 ± 1.8 (bb/100; corrected on 25 Dec, they stood here three times too large, as blinds a session of 300 hands). The best of five on these cards, so it has to repeat on fresh ones.
+- **The best trick on paper, 4,000 sessions of acting weak:** every version at its safe price is below the bar of +5 bb/100 (upper bounds +1.2 to +1.5; today's at 0.06 +2.8). The average at 0.06 isn't (+13.0 ± 6.7).
+- **Who calls everything never gains,** against any version.
+- **Not covered: an attacker who plans a whole session ahead.** Next: the real file, on a rented machine (`runs/council/next_version/council_1/`).
+- Seeds 1,317,941 to 1,317,980, players 1,316,696 and 1,316,697.
 
 ## The council without extra bluffs against single real people: 12.1 more than today's at its safe price (25 Dec 2026, $0)
 
@@ -12450,18 +12472,6 @@ A judge for an agent that adapts to weaker players, written without knowing how 
 - **Worth to a faker, on paper:** +2.1 ± 0.2 bb/100 over a session, mostly the credit; +5 is the bar of the council's test of tricks. But no reserve is left. A price of 0.07 instead of 0.06 an open hand would cover it with one error to spare; its cost at weak tables isn't measured here.
 - `trap6` is also better than `fcpa6` against B alone: 0.524 ± 0.021 against 0.433 ± 0.024 a hand from five of them.
 - Nothing adopted. `runs/outside_bot/council_on_b/trap/README.md`, seeds 1,317,981 to 1,317,983.
-
-## The new council can be milked at today's price; without extra bluffs it is safe at 0.15 (25 Dec 2026, $0)
-
-**`runs/council/room_safety/README.md`**, on the bigger tree's lab file. Every rule and size stood there before the first counted hand, and each part was read once, but the best trick on paper, whose first sample was too small. Nothing adopted.
-
-- **The average of the four kinds without agreement, at `pays=0.06`: stop.** Five open councils lose +0.92 ± 0.13 big blinds a hand to `trap6` and +0.48 ± 0.12 to `fcpa6`; an open hand costs a faker 0.30. Today's council loses +0.30 ± 0.07 and +0.11 ± 0.05 (16 sessions).
-- **A safe price** (the loss and two errors, divided by five): the average 0.24, with two errors off a gain 0.21, no extra bluffs and no extra folds 0.16, **no extra bluffs 0.15**, today's 0.09.
-- **Weak tables, 80 sessions a kind, minus today's council, all four kinds:** no extra bluffs at 0.15 **+9.2 ± 2.0**, the average at 0.24 +3.2 ± 2.0. Over the first three kinds, the exam's, +1.2 ± 1.8 and -2.9 ± 1.8 (bb/100; corrected on 25 Dec, they stood here three times too large, as blinds a session of 300 hands). The best of five on these cards, so it has to repeat on fresh ones.
-- **The best trick on paper, 4,000 sessions of acting weak:** every version at its safe price is below the bar of +5 bb/100 (upper bounds +1.2 to +1.5; today's at 0.06 +2.8). The average at 0.06 isn't (+13.0 ± 6.7).
-- **Who calls everything never gains,** against any version.
-- **Not covered: an attacker who plans a whole session ahead.** Next: the real file, on a rented machine (`runs/council/next_version/council_1/`).
-- Seeds 1,317,941 to 1,317,980, players 1,316,696 and 1,316,697.
 
 ## The third exam: our own bigger bot passes, alone and with the safer council (25 Dec 2026, $2.09)
 
