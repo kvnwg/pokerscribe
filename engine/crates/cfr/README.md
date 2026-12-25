@@ -414,6 +414,12 @@ the tree, and they carry less luck.
   so a deal is cheaper. With as many hands as there are, or more, the run is the one without the
   setting, bit for bit. A checkpoint records the number, and older builds refuse such a file. What it
   is worth: `docs/research/runs/trainer_hands/`.
+- **A trembling hand** (`Mccfr::set_tremble`, `Tremble`, off by default, an experiment): the *others'*
+  move is drawn evenly with a small chance, and from the strategy otherwise, so moves that nobody makes
+  get trained. Plain, it solves another game, one whose players err. With `corrected` the drawn move
+  counts its strategy over the chance it was drawn with, and the updates behind it as much plus a least
+  weight: nearly the game itself. Off, a run is bit for bit the one without it. A checkpoint doesn't
+  record it. `tests/tremble.rs`; what it does to a file: `docs/research/runs/trainer_hands/tremble/`.
 
 `tests/every_hand.rs` checks it against a slow version that plays each hand by itself in 64-bit
 numbers, and against known answers:
