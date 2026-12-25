@@ -838,6 +838,28 @@ def test_check_reads_the_c4a_quota_as_cpus_per_vm_family(tmp_path):
     assert rc == 0 and "couldn't read the C4A CPU quota" in text
 
 
+def test_check_reads_the_disk_quota(tmp_path):
+    # As Google answered on 25 Dec 2026, minutes after it had refused a machine with a 520 GB disk.
+    quota = {"quotaId": "HDB-TOTAL-GB-per-project-region",
+             "metric": "compute.googleapis.com/hyperdisk_balanced_total_storage",
+             "dimensionsInfos": [{"dimensions": {"region": "us-central1"},
+                                  "details": {"value": "500"}},
+                                 {"details": {"value": "500"}}]}
+    answers = check_answers(131072)
+    answers[("beta", "quotas", "info", "describe", quota["quotaId"])] = (0, json.dumps(quota))
+    rc, text = run_check(make_settings(tmp_path, MACHINE_TYPE="c4a-highcpu-64",
+                                       DISK_SIZE_GB="520"), answers)
+    assert rc == 1 and "1 thing(s) to fix" in text
+    assert "FIX   disk quota (Hyperdisk Balanced) in us-central1 is 500 GB, room for 520 GB" in text
+    rc, text = run_check(make_settings(tmp_path, MACHINE_TYPE="c4a-highcpu-64",
+                                       DISK_SIZE_GB="500"), answers)
+    assert rc == 0 and "ok    disk quota (Hyperdisk Balanced) in us-central1 is 500 GB" in text
+    # Not readable: a "?" line with the quota's name, and no failure.
+    del answers[("beta", "quotas", "info", "describe", quota["quotaId"])]
+    rc, text = run_check(make_settings(tmp_path, MACHINE_TYPE="c4a-highcpu-64"), answers)
+    assert rc == 0 and "?     couldn't read the Hyperdisk Balanced quota in us-central1" in text
+
+
 def test_artifacts_lists_and_downloads(tmp_path):
     ctx, _fake, out = make_ctx(tmp_path)
     assert control.artifacts(ctx) == 1 and "no artifacts" in out[-1]

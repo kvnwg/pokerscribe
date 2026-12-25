@@ -1351,6 +1351,16 @@ def check(ctx: Ctx) -> int:
         q = allreg[0]
         ok(float(q.get("limit", 0)) - float(q.get("usage", 0)) >= need,
            f"CPUS_ALL_REGIONS has room for {need} vCPUs", "request it: README, Setup step 4")
+    if (s.DISK_TYPE or "") == "hyperdisk-balanced":
+        dq = gce.disk_quota(ctx.gcloud, s.REGION)
+        if dq is not None:
+            ok(dq["limit"] >= int(s.DISK_SIZE_GB or 0),
+               f"disk quota (Hyperdisk Balanced) in {s.REGION} is {dq['limit']:g} GB, room for "
+               f"{s.DISK_SIZE_GB} GB if no other disk stands there (usage not read)",
+               "a smaller disk that the run still fits on, or request more: README, Setup step 4")
+        else:
+            ctx.out(f"  ?     couldn't read the Hyperdisk Balanced quota in {s.REGION}: it needs "
+                    f"room for {s.DISK_SIZE_GB} GB ({gce.DISK_METRIC}; README, Setup step 4)")
     if s.spot and int(s.PREEMPTION_NOTICE_SECONDS or 0) > 0:
         out = ctx.gcloud(["beta", "compute", "instances", "create", "--help"], mutating=False,
                          check=False)

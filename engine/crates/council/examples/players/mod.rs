@@ -21,10 +21,14 @@ pub enum How {
     Stays,
     /// Checks and calls, whatever the file does.
     Station,
+    /// Checks and calls as long as the call costs at most so many big blinds. Above that it plays the file's move.
+    Small(u32),
+    /// The same, but only before the flop.
+    Enters(u32),
 }
 
 impl How {
-    /// `limps:N`, `calls`, `stays` or `station`, and `:M` after it for one who stops after M hands. The second part: M.
+    /// `limps:N`, `calls`, `stays`, `station`, `small:N` or `enters:N`, and `:M` after it for one who stops after M hands. The second part: M.
     pub fn named(name: &str) -> Option<(How, u32)> {
         let mut parts = name.split(':');
         let how = match parts.next()? {
@@ -32,6 +36,8 @@ impl How {
             "calls" => How::Calls,
             "stays" => How::Stays,
             "station" => How::Station,
+            "small" => How::Small(parts.next()?.parse().ok()?),
+            "enters" => How::Enters(parts.next()?.parse().ok()?),
             _ => return None,
         };
         let until = parts.next().map_or(Some(u32::MAX), |x| x.parse().ok())?;
@@ -83,6 +89,10 @@ impl Player for Acts {
                 home
             }
             How::Station => view.check_or_call(),
+            How::Small(most) | How::Enters(most) => {
+                let cheap = s.max_bet() - s.bets()[view.seat()] <= most * s.big_blind();
+                if cheap && (preflop || matches!(self.how, How::Small(_))) { view.check_or_call() } else { home }
+            }
             How::Stays if preflop => home,
             How::Calls | How::Stays if home == Action::Fold => view.check_or_call(),
             How::Calls | How::Stays => home,

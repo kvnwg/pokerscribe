@@ -825,6 +825,22 @@
       "use": "The bigger tree, six-mwi, with 128 hands a deal against today's tree, both with 60 card groups: six pairs of trainings on six free machines (docs/research/runs/trainer_hands/pairs/README.md, $0). Machine M (1 to 6) has S = 1,317,461 + 20 (M - 1): its stranger's training S, the bigger tree's S+1, today's tree's S+2, matches among strangers S+3, LBR6-fcpa6 S+4, the seven old tuning tables S+5 to S+11, bets off the menu S+12 to S+14; the exam's weak kinds on 1,316,685 + M of its tuning range. The strangers' card tables 1,317,477, the same on every machine. The trial with tiny sizes, never read for strength, 1,317,581 to 1,317,600. The council on both files of each pair (pairs/COUNCIL.md) plays on the same weak-kind seeds, sessions 0 to 19,999; its check of the gate uses the cards 1,317,199 of the council's range. Registered before any of them is used.",
       "registered_in": "docs/research/runs/trainer_hands/pairs/README.md",
       "date": "2026-12-24"
+    },
+    {
+      "name": "council-big-tree",
+      "milestone": "later",
+      "seeds": [1317781, 1317800],
+      "use": "The safer council on the bigger tree's file, two free tests before the next exam (docs/research/runs/trainer_hands/council_tricks/README.md, $0): a new pair's trainings, the bigger tree 1,317,782 and today's 1,317,783; acting weak 1,317,784; LBR6-fcpa6's deals 1,317,785; the live fakers 1,317,786; among strangers 1,317,787 and 1,317,788; the choice of the second way of acting weak 1,317,799; speed tests, never read for strength, 1,317,800. The weak tables' number 1,316,627 of the tuning range is given again and is used only by somebody who acts like the amateur kind. Registered before any of them is used for a counted hand.",
+      "registered_in": "docs/research/runs/trainer_hands/council_tricks/README.md",
+      "date": "2026-12-24"
+    },
+    {
+      "name": "play-table",
+      "milestone": "later",
+      "seeds": [1317701, 1317720],
+      "use": "The table against our bots (docs/PLAY_TABLE.md, $0): the small bot that the owner makes on his own computer (tools/play/make_bot.sh), its card tables 1,317,701 and its training 1,317,702; how strong it is, its matches against a lab file 1,317,703 to 1,317,706, that lab file's training 1,317,707. 1,317,708 to 1,317,720 held. The weak players who sit at the table come from the exam's tuning range, a table drawn anew for every session. The cards a person is dealt come from the computer's own random numbers, not from this registry. Registered before any of them is used.",
+      "registered_in": "docs/PLAY_TABLE.md",
+      "date": "2026-12-24"
     }
   ]
 }
