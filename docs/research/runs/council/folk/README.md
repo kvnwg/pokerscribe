@@ -32,7 +32,26 @@ The new weak players of `engine/crates/folk` are made of single real people, and
 
 **What to expect.** At the exam's three weak kinds the safer council wins 12 more than the file, at the blind kind `gut` 30. Limped pots are common here and this file knows little about them, so the plain file may stand far behind B0.
 
-## A third look: a safety that costs less? (planned on 25 December 2026, 08:35 UTC, before its first figure)
+## A third look: a safety that costs less
+
+**Read on 25 December 2026, 10:29 UTC, once, after all 600 tables. The council that never adds a bluff wins 12.1 ± 2.2 bb/100 more than today's from single real people, at its safe price of 0.15.** No other version with a safe price has won as much here, and it stands level with the old rule engine B0 (+44.2 ± 2.8 against +45.3 ± 3.0). It decides nothing and adopts nothing.
+
+| The same seat at the same 600 tables, 300 hands each | bb/100 | More than today's council |
+| --- | --- | --- |
+| Today's safer council, price 0.06 | +32.1 ± 2.8 | |
+| **The average without extra bluffs, at its safe price of 0.15** | **+44.2 ± 2.8** | **+12.1 ± 2.2** |
+| The same at 0.06, which isn't safe | +48.8 ± 2.9 | +16.7 ± 2.5 |
+| *From the second look:* the average at its safe price of 0.24 | +39.5 ± 2.9 | +7.4 ± 2.3 |
+| *From the second look:* the average at 0.06, which isn't safe | +52.4 ± 3.0 | +20.3 ± 2.7 |
+| *From the second look:* B0, the old rule engine | +45.3 ± 3.0 | |
+
+- **Leaving out is cheaper than a high price.** The ban on extra bluffs costs about 4 of the 20 that the average brings, and then the lower price costs 4.6 more. The price of 0.24 alone costs 13.
+- **By blocks of 200 tables** it leads today's by 8.2 ± 4.1, 7.4 ± 3.5 and 20.6 ± 3.9.
+- **The two safe forms against each other:** 4.7 for the one without extra bluffs. By the three blocks (5.5, 0.4 and 8.2) the error is about 2.3, so that isn't shown yet.
+- **Today's council came out as before, to the last digit.**
+- **Still open:** the best trick against this form is being measured again with a sample that is big enough (`../room_safety/`), and all of this is a lab file. The next step plays on our best bot's own file (`../next_version/PLAN.md`).
+
+**The plan as it was written on 25 December 2026, 08:35 UTC, before its first figure:**
 
 The second look (next section) says that the average's safe price of 0.24 costs 13 of its 20 bb/100 at real people. `../room_safety/` found a version that needs a lower price: **the average that never adds a bluff** (`bluffs=off`: no bet or raise with a
 weak hand where the file checks, calls or folds). Its own strikes give it a price of 0.15.
