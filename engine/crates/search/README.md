@@ -339,11 +339,12 @@ instead of reading them into memory (`blueprint::Load`, `LeafTables::open_as`,
 
 ### Leaf values on the spot, without tables (`live.rs`, off by default)
 
-`live=98/2/c200` in a `search6:` name works the flop's leaf values out while the searcher thinks, and opens no leaf tables. It draws 98 turn and river cards for the real flop, lets every hand of
-the one player meet 2 hands of the other on each, and plays the file's own strategy to the end of the hand in all 16 pairs of versions, as the leaf tables do. The values are kept by up to 200
+`live=98/8/s60` in a `search6:` name works the flop's leaf values out while the searcher thinks, and opens no leaf tables. It draws 98 turn and river cards for the real flop, lets every hand of
+the one player meet 8 hands of the other on each, and plays the file's own strategy to the end of the hand in all 16 pairs of versions, as the leaf tables do. The values are kept by up to 60
 classes of hands a player, made for this one flop by k-means over how the hands do on the drawn cards (`c` by cards, `s` by spread, `file` the file's own flop groups).
 
-- **`live-turn=48/16/c200`** does the same for a turn that stops at the river card, instead of solving turn and river to the end: about a tenth of the time.
+- **More classes need more draws:** with 98 cards, 2 partners and 200 classes a cell gets about 4 draws, and the solver then plays against their luck (the reviewer's finding, `docs/research/runs/search_road/`).
+- **`live-turn=48/16/s60`** does the same for a turn that stops at the river card, instead of solving turn and river to the end: about a tenth of the time.
 - **The cards are drawn by the board alone**, so the same decision gives the same answer, and nobody's real cards go in.
 - `Rest` is the rest of the hand from one start of a street: each player's chance to reach every end is a product of a turn factor and a river factor, so a pair of hands costs one pass over
   the ends. `Rest::of_walk` builds it in the outside bot's own game.

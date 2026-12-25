@@ -1,12 +1,12 @@
 #!/bin/bash
 # The lab test of ../PLAN.md: full search in pots of two against the plain file, priced at its forks (../../exam/thinker/README.md). $0, one free machine with 4 cores.
-#   L=folder of files.sh, with the outside bot's small file in L/B  FORKS=engine/target/release/examples/forks  bash match.sh ROW:FIRST:COUNT ...
+#   LIVE=... LIVE_TURN=... (the settings PLAN.md names)  L=folder of files.sh, with the outside bot's small file in L/B  FORKS=engine/target/release/examples/forks  bash match.sh ROW:FIRST:COUNT ...
 # Every piece of numbers has its own file and is played once: the same command goes on after a stop. T threads, SEED for practice instead of the row's own.
 set -uo pipefail
 L=${L:?}; FORKS=${FORKS:?}; T=${T:-4}; OUT=${OUT:-$L/match}; mkdir -p "$OUT"
 file() { echo "blueprint:$L/$1.bps?tables=$L/$1&read=never-all-in+near-all-in&map=1"; }
 A=$(file base); O=$(file other); B="plcp:$L/B/B-small.plcp?tables=$L/B/buckets-200"
-FULL="over:streets=flop+turn+river&live=${LIVE:-98/2/c200}&live-turn=${LIVE_TURN:-48/16/c200}&iters=300/1000&blind=0.2"
+FULL="over:streets=flop+turn+river&live=${LIVE:?}&live-turn=${LIVE_TURN:?}&iters=300/1000&blind=0.2"
 RIVER="over:streets=river&blind=0.2"
 # row NAME: the plain file, the table, the seed, hands a number, pairs of play-outs, further options
 row() {
