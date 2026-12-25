@@ -1,6 +1,7 @@
 # A trembling hand: does it help to train on moves nobody makes? ($0)
 
-Started on 25 December 2026, 07:45 UTC. The question is the manager's. **RESULT: open.** Nothing is launched and nothing is adopted by this.
+Started on 25 December 2026, 07:45 UTC. The question is the manager's. **RESULT (12:17 UTC, read once): it fails.** A small trembling hand (plain, e = 0.005) wins 2.4 ± 0.15 bb/100 more from weak players, in all four pairs. Among strong players it wins nothing, and both attackers win more from it: fcpa6 +2.8 ± 1.1, off6 +3.3 ± 0.9. It misses three lines of the rule written before, each of them narrowly. **So this page gives no reason to train it at full size.**
+And the idea it started from has almost nothing to work on: 0.07% of the decisions at the weak tables are on situations never met, and 0.002% against fcpa6. The gain comes from playing for the others' mistakes, not from repaired holes. Nothing is launched and nothing is adopted.
 
 **Like you're five.** Our bot learns by playing against itself. A move that it never makes, it never sees, so it never learns what to do when somebody else makes it. A trembling hand makes the others at the practice table do something silly now and then. Then the bot has seen it once.
 
@@ -83,4 +84,93 @@ The file without it: +1.76 alone among strangers; +27.4, +9.5 and +32.3 at the w
 That is about half of what the exam allows (0.75, 0.75 and 10, errors included), because a big training needs room for its own luck. If none is left, the answer is no and there is no reading.
 Also changed: the weak kinds get 24,000 sessions a file instead of 8,000, because they play fast (decided before the first of those figures), and fcpa6 meets one file of each training instead of two.
 
-Programs: `programs/tremble_lab.rs` (one training, and how well each situation was trained), `programs/marks.patch` (counts how often each kind is played from; for the lab only). Seeds 1,318,046 to 1,318,105; the weak kinds on numbers of the exam's tuning range given to this lab before, 1,316,699 for the pilot.
+## The pilot's choice: plain, e = 0.005 (25 December, 10:58 UTC, measured, one training a form)
+
+Files of equal time, minus the file without a trembling hand, bb/100, ± the error of the cards alone:
+
+| | Alone among five strangers | A stranger among five of it (less is better) | The three weak kinds | fcpa6 wins more (less is better) | Inside the limits (-0.4, +0.4, +4)? |
+| --- | --- | --- | --- | --- | --- |
+| **Plain, e = 0.005** | **+0.38 ± 0.02** | -0.58 ± 0.06 | **+2.93 ± 0.31** | +3.47 ± 1.20 | **Yes: chosen** |
+| Plain, e = 0.01 | +0.10 ± 0.02 | -0.94 ± 0.06 | +5.19 ± 0.32 | **+7.09 ± 1.24** | No: fcpa6 |
+| Corrected, e = 0.02 | -0.10 ± 0.02 | -0.03 ± 0.05 | +0.99 ± 0.30 | +3.79 ± 1.20 | Yes, but wins less |
+| Corrected, e = 0.05 | -0.90 ± 0.02 | +0.78 ± 0.06 | +1.60 ± 0.31 | +3.22 ± 1.23 | No: strangers |
+| Plain, e = 0.02 | -1.34 ± 0.04 | -3.65 ± 0.09 | +9.95 ± 0.37 | +8.19 ± 1.34 | No: strangers, fcpa6 |
+
+- **The gain grows in step with e, the price among strong players much faster.** At the weak tables: +2.9, +5.2, +10.0 for 0.005, 0.01 and 0.02. Alone among strangers: +0.4, +0.1, -1.3, then -20.8 at 0.05. That is what one expects of a small step away from the game itself. So a small tremble is nearly free there, a large one is ruin.
+- **Most of the lead among strangers was speed (measured at 11:45 UTC).** The pilot's file without a trembling hand was trained while my machine did other work: 10.0 million rounds in 12 minutes, where the reading's first one, with nothing beside it, made 13.1. So in the pilot "equal time" flatters the forms that came later.
+  At equal rounds e = 0.005 is +0.08 ± 0.02 alone among strangers instead of +0.38, -0.31 ± 0.06 in the other seating, and still +2.79 ± 0.31 at the weak tables. The choice stays: it was made by the rule, and the reading's pairs have nothing beside them.
+- **fcpa6 is the open question.** All five forms, even the corrected ones that hardly change the play, are 3 to 8 above the one file without a trembling hand. So that file was probably lucky against fcpa6. If so, the price of 0.005 is small. The reading's four pairs will say; its limit is written below.
+
+## The reading: the rule, written at 10:31 UTC, before its first figure and before the pilot has chosen
+
+**What is read.** Four pairs of fresh trainings: without a trembling hand, and with the form that the pilot chooses. Both train 12 minutes on 4 threads, one after the other on the same machine. The trembling one also writes a file after as many rounds as the other made.
+Each pair plays on cards of its own, both files on the same: 200,000 deals in each seating among strangers (exact), 24,000 sessions at each weak kind, 50,000 deals against fcpa6 and against off6. It is read once, when all four pairs are complete.
+
+**The error of a figure** is the larger of two: how far the four pairs lie apart, which holds the luck of the trainings, and the cards alone.
+
+**The form passes if all of this holds, at equal time and at equal rounds** (fcpa6 at equal time only):
+
+| | Holds if | Why this number |
+| --- | --- | --- |
+| 1. It wins more at the weak tables | The three kinds together are at least 0.7 ahead, more than 2.5 errors above 0, and ahead in each of the four pairs. No kind is behind by 2, 2.5 errors included | The exam wants 2.5 errors in both of its tests. Its error is about 0.18 a test, so less than 0.7 would probably not be adopted |
+| 2. It doesn't lose alone among strangers | Above -0.4, 2.5 errors included | The exam allows -0.75. The rest is for a big training's own luck |
+| 3. A stranger among five of it doesn't win more | Below +0.4, 2.5 errors included | The same |
+| 4. fcpa6 doesn't win much more | Below +5, 2.06 errors included | Half of the exam's limit, with the exam's own number of errors |
+
+If one fails, the form fails, and nothing is trained with it at full size on this page's word. There is no second try on other seeds.
+
+**Reported beside it, no rule:** off6; what fcpa6 and off6 win outright; the shares of decisions on situations hardly met; and how much of the gain is left with our best bot's council on top (100 sessions a kind and pair, the same players and cards; it is read after the rule and changes nothing about it).
+
+**What a pass would not show.** The lab trains 0.02 rounds a situation, a full-size file about 0.4. The corrected form's gain comes from situations that were hardly met, and a full-size file has fewer of them, so its gain should be smaller there. The plain form changes the game itself, and that doesn't fade with more training: neither the gain nor the price.
+How often the full-size file plays from a situation it never met can be counted at $0 (`engine/crates/exam/examples/nothing_stored.rs`, on the machine that has it), and that would tell more about the corrected form's worth than this lab can.
+
+**One program does a pair:** `programs/pair.sh` (**READY**, 10:52 UTC: tried here from a clean copy with tiny sizes, up to the matches among strangers; since 11:00 to the end, with the council). On another machine with 4 free cores: `bash docs/research/runs/trainer_hands/tremble/programs/pair.sh 3` (for pair 3) from a checkout of `claude/trainer-average-1`. It can start before the pilot has chosen: it builds, trains its own stranger and the first file, and then waits for `programs/form.txt` on this branch.
+It commits and pushes nothing. When a pair is complete it says so and leaves `lines/pair-3.json`, which I need.
+
+**Who does what (11:03 UTC):** pair 1 runs here, since 11:02. Pairs 2, 3 and 4 run on three free machines of the manager's; pair 2 never started here. Their files come from the branches `claude/tremble-pair-2`, `-3` and `-4`, unread, and all four are read once.
+**If you started one of them before 10:58 UTC:** the script of that hour stops with "FAILED" at its first match against fcpa6, because it named the files wrongly. Then `git pull` and give the same command again. It goes on from there, and nothing that was measured is lost.
+
+**When (estimated):** pair 1 should be complete about 11:50 UTC and the reading comes as soon as the last of the four is there. The council's part takes about half an hour a pair and comes after it.
+
+## The reading (25 December, 12:17 UTC, measured, read once)
+
+The rule is the one above, pushed at 10:31 UTC, and so is the program that read it. The output is in `reading.txt`, the pairs in `lines/`. Minus the file without a trembling hand, bb/100; the error is the larger of the pairs' spread and the cards:
+
+| Plain, e = 0.005 | Pair 1 | 2 | 3 | 4 | **Together** | The rule |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Equal time:** the three weak kinds | +2.56 | +2.21 | +2.03 | +2.64 | **+2.36 ± 0.15** | Holds |
+| Alone among strangers | +0.16 | -0.36 | -0.49 | +0.04 | **-0.16 ± 0.16** | **Fails:** -0.56 with 2.5 errors, -0.4 allowed |
+| A stranger among five of it (less is better) | -0.26 | +0.14 | +0.47 | -0.19 | **+0.04 ± 0.17** | **Fails:** +0.47, +0.4 allowed |
+| fcpa6 wins more | -0.41 | +3.48 | +4.13 | +4.13 | **+2.83 ± 1.09** | **Fails:** 5.08 with 2.06 errors, 5 allowed |
+| off6 wins more (no rule) | +1.86 | +3.86 | +3.67 | +3.84 | **+3.31 ± 0.88** | |
+| **Equal rounds:** the three weak kinds | +2.50 | +2.67 | +2.38 | +2.60 | **+2.54 ± 0.15** | Holds |
+| Alone among strangers | +0.11 | +0.08 | +0.03 | +0.01 | **+0.06 ± 0.02** | Holds |
+| A stranger among five of it (less is better) | -0.19 | -0.26 | -0.01 | -0.18 | **-0.16 ± 0.05** | Holds |
+
+By kind at equal time: `formula` +1.36 ± 0.17, `amateur` +2.32 ± 0.24, `learned` +3.40 ± 0.15.
+
+**What is solid, and what is only narrow**
+
+- **The gain at the weak tables is solid:** about +2.4, in every pair and at every kind.
+- **Both attackers win more, and that is the real price.** off6 by 3.8 errors, fcpa6 by 2.6. The limit for fcpa6 is missed by 0.08, so the verdict there is narrow, but the price itself isn't an accident of that line.
+- **The two failures among strangers are about speed, not about play.** At equal rounds the two files are level in every pair. In pairs 2 and 3 the trembling file made fewer rounds in the same 12 minutes (inferred: its file of equal rounds is better). In pair 1 it made 3% more. So I can't say that trembling costs speed; the machines differ from one training to the next.
+- **Among strong players it brings nothing:** +0.06 at equal rounds.
+
+**The two shares, before and after** (four pairs, equal time):
+
+| Share of the decisions played | Without | With e = 0.005 |
+| --- | --- | --- |
+| Weak tables: never met | 0.066% to 0.081% | 0.054% to 0.071% |
+| Weak tables: under 8 visits | 0.186% to 0.242% | 0.155% to 0.211% |
+| fcpa6: never met | 0.002% to 0.003% | 0.001% to 0.003% |
+
+So trembling repairs perhaps a tenth of very little. It wins because the file learns to expect mistakes: in the pilot it limped more, and more so with a larger e.
+
+**With our best bot's council on top** (`council-pays-first`, 100 sessions a kind, the same cards; pairs 1 and 4 so far): the gain left is **+3.1 ± 0.9**. The council adds 0.5 ± 0.9 more to the trembling file than to the other. So there is no sign that the council already takes the same money, but the error is large.
+
+**Is the gap to unknown bet sizes the same in the lab and at full size?** About. off6 wins 61.4 ± 0.8 from the lab's files without a trembling hand and 54.9 ± 1.2 from the full-size file of the same tree. So most of what off6 wins doesn't go away with more training: twenty times more a situation takes off about a tenth. The stranger that plays before the flop for the attacker isn't the same in both, so this is only a rough comparison.
+A trembling hand doesn't help there; it makes it a little worse. It only trains answers to moves that our tree has. Bets that the tree doesn't have need more sizes in the tree.
+
+**What I would do with it** (an opinion): not put it into the next full-size training. The gain is only against weak players, where the council already wins 13 to 15, and the price is paid to exactly the players who look for holes. If the owner ever wants a file for weak tables only, this is a cheap dial for it, and it needs an exam of its own.
+
+Programs: `programs/tremble_lab.rs` (one training, and how well each situation was trained), `programs/marks.patch` (counts how often each kind is played from; for the lab only), `programs/duel.patch` (the audit's exact evaluator with a second set of card tables), `programs/pair.sh` (the reading). Seeds 1,318,046 to 1,318,105; the weak kinds on numbers of the exam's tuning range given to this lab before, 1,316,699 for the pilot.

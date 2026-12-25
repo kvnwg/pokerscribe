@@ -12464,6 +12464,17 @@ bb/100 over R4 in the same seat, both tests together:
 - **The exam is sound:** the four known bad versions refused, a second copy of R+ read 0, the known reading repeated.
 - **Switched on the owner's word** (25 December, 10:00 UTC, "Make ours the best bot"): `big-tree` with the safer council is our best bot, and new files of ours are compared with `big-tree`, no longer with R4.
 
+## A trembling hand in the trainer: wins more from weak players, but the attackers win more too, so it fails (25 Dec 2026, $0)
+
+A lab test in the bigger tree with 20 card groups, nothing adopted. `runs/trainer_hands/tremble/README.md`, seeds 1,318,046 to 1,318,105.
+
+- **The question:** the trainer draws the others' moves from their strategy only, so answers to moves that nobody makes are hardly trained. Does it help if the others now and then make any move at random (chance e)?
+- **There is almost nothing to repair.** At the exam's weak tables 0.07% of a lab file's decisions are on situations never met, against fcpa6 0.002%. A form that corrects for the random moves gained about 1 bb/100 at the weak tables at e = 0.02 (one training).
+- **Uncorrected, it teaches another game,** one whose players make mistakes. In the pilot the gain at weak tables grew with e (+2.9, +5.2, +10.0 for 0.005, 0.01, 0.02), the price among strangers much faster (at 0.05 the file loses 19 alone).
+- **The reading, once, four fresh pairs, e = 0.005:** weak tables **+2.36 ± 0.15**; among strangers level at equal rounds (+0.06 ± 0.02), -0.16 ± 0.16 at equal time; **fcpa6 wins 2.83 ± 1.09 more, off6 3.31 ± 0.88 more.** Three lines of the rule fail, each narrowly.
+- **With the council on both files** the gain stays so far: +3.1 ± 0.9 (two pairs).
+- **A trap in the measuring:** half of (a file alone among five strangers, minus a stranger alone among five of it) said +46 for a file that loses 19 alone. Five copies of a file from another game pull the stranger into pots it doesn't know. Read both seatings, each on its own.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

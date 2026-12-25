@@ -1,0 +1,35 @@
+
+| Equal time, minus the file without | Pair 1 | 2 | 3 | 4 | **Together** |
+| --- | --- | --- | --- | --- | --- |
+| weak | +2.56 | +2.21 | +2.03 | +2.64 | **+2.36 ± 0.15** |
+| formula | +1.54 | +1.12 | +1.06 | +1.74 | **+1.36 ± 0.17** |
+| amateur | +2.77 | +2.26 | +1.67 | +2.58 | **+2.32 ± 0.24** |
+| learned | +3.39 | +3.25 | +3.37 | +3.59 | **+3.40 ± 0.15** |
+| alone | +0.16 | -0.36 | -0.49 | +0.04 | **-0.16 ± 0.16** |
+| other | -0.26 | +0.14 | +0.47 | -0.19 | **+0.04 ± 0.17** |
+| fcpa6 | -0.41 | +3.48 | +4.13 | +4.13 | **+2.83 ± 1.09** |
+| off6 | +1.86 | +3.86 | +3.67 | +3.84 | **+3.31 ± 0.88** |
+
+| Equal rounds, minus the file without | Pair 1 | 2 | 3 | 4 | **Together** |
+| --- | --- | --- | --- | --- | --- |
+| weak | +2.50 | +2.67 | +2.38 | +2.60 | **+2.54 ± 0.15** |
+| formula | +1.56 | +1.63 | +1.29 | +1.68 | **+1.54 ± 0.14** |
+| amateur | +2.61 | +2.92 | +2.47 | +2.56 | **+2.64 ± 0.17** |
+| learned | +3.33 | +3.46 | +3.37 | +3.55 | **+3.43 ± 0.15** |
+| alone | +0.11 | +0.08 | +0.03 | +0.01 | **+0.06 ± 0.02** |
+| other | -0.19 | -0.26 | -0.01 | -0.18 | **-0.16 ± 0.05** |
+
+HOLDS  1. weak kinds clearly ahead, by 0.7, in all four pairs (time)
+HOLDS  1. no weak kind behind by 2 (time)
+FAILS  2. alone among strangers above -0.4 (time)
+FAILS  3. a stranger among five of it below +0.4 (time)
+FAILS  4. fcpa6 below +5, 2.06 errors included (time)
+HOLDS  1. weak kinds clearly ahead, by 0.7, in all four pairs (rounds)
+HOLDS  1. no weak kind behind by 2 (rounds)
+HOLDS  2. alone among strangers above -0.4 (rounds)
+HOLDS  3. a stranger among five of it below +0.4 (rounds)
+
+THE FORM FAILS
+
+Without a trembling hand, the four pairs: fcpa6 wins +41.73 ± 0.79, off6 wins +61.41 ± 0.83
+With the council on both, 2 pairs: gap +3.14 ± 0.94; the council adds +0.53 ± 0.91 more to it
