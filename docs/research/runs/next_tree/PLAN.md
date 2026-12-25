@@ -135,7 +135,7 @@ That file and a started `third` were thrown away before any hand that counts (`l
 
 ## Read
 
-Once, by `read.py read`, when all started machines are through, or at 16:30 UTC with at least two pairs. Before that I look at the first pair's figures, because the times ask for it (14:30 UTC). **That look decides nothing and changes no rule.**
+Once, by `read.py read`, when all four started machines are through (M = 1 to 4; the manager's word of 12:48 UTC, before any figure was there. Until then this said: at 16:30 UTC with at least two pairs). Before that I look at my own pair's figures, because the times ask for a first pair. **That look decides nothing and changes no rule.**
 
 ## Seeds
 

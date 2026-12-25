@@ -1,6 +1,6 @@
 # The next tree: where it stands
 
-**12:40 UTC, 25 December 2026. No result yet.** The question, the sizes, the counts, the rule and the full-size estimate are in `PLAN.md`. This page gets the answer.
+**12:48 UTC, 25 December 2026. No result yet. Four machines run (M = 1 to 4, the helpers since 12:46).** The question, the sizes, the counts, the rule and the full-size estimate are in `PLAN.md`. This page gets the answer.
 
 ## READY FOR HELPERS
 
@@ -28,7 +28,7 @@ I think starting now is right: a stop would come out on my machine first, at abo
 | `between` trained, `two` played | 16:10 |
 | Attackers, finished | 16:55 |
 
-**That is about 40 minutes later than asked** for the first pair. Two reasons: the strangers had to be trained again (`PLAN.md`), and the trial came first. A helper that starts at 12:45 needs about four and a half hours, because it also builds the programs, the card tables and B's file. So the reading by the rule comes about 17:30.
+**That is about 40 minutes later than asked** for the first pair. Two reasons: the strangers had to be trained again (`PLAN.md`), and the trial came first. The helpers also build the programs, the card tables and B's file, so they finish about 17:15. The reading by the rule comes when all four are in, about 17:30.
 
 ## What the trial brought
 
