@@ -189,11 +189,25 @@ lean storage, ten card groups. Its result goes here.
 
 ## A new file of ours in the same exam ("F"), off
 
-A second switch, off by default, only once everything above is done. The rule for it, fixed now:
+A second switch with a page of its own, `new_file.json` (`sits`: "no"). While it is off, nothing above changes. With it on, F sits twice:
 
-- **F alone** is measured against plain `big-tree`. Only that row can say that F is better.
-- **F with a council** carries V0, the very council of today's best bot, and is measured against today's best bot. So the only difference is the file, and the council can't win for it.
-- F with V1 is a pair that was never played together. It needs the manager's word first.
+| Row | What it is | Measured against | What a win says |
+| --- | --- | --- | --- |
+| F alone | The plain file | Plain `big-tree`, and R+ | **Only this row can say that F is the better file.** Then new files are compared with F |
+| F with today's council | F with V0 on it, option for option | Today's best bot (`big-tree` with V0), and R+ in two steps through F's own row | The pair beats our best bot. Both have the same council, so the council can't win it for F |
+
+- **The best bot changes only if** F with today's council is adopted, F alone breaks no limit, BR6 was read in F's own tree, and the owner says yes. BR6 there takes 50 minutes, so it is a job of its own, as it is for `big-tree`.
+- **The kit refuses** to measure a bot with a council against a plain file (`job.py`, `check_config`), so nobody can set F's council against plain `big-tree` by mistake.
+- **F with V1 isn't there.** That pair was never played together. If V1 and F are both adopted, the page says that nobody knows which is better, and the manager asks the owner.
+- V1's own page may say "no" while F sits.
+
+| | Minutes | Price | Sessions with a council: strong, weak, other seating | V1 with a true lead of 2.4, 3 or 4 is adopted with a chance of |
+| --- | --- | --- | --- | --- |
+| V1 alone (this page) | 146 | $3.72 | 600, 1,800, 450 | 0.88, 0.97, 0.97 |
+| F, without V1 | 154 | $3.92 | 600, 1,800, 450 | |
+| V1 and F | 160 | $4.07 | 600, 1,200, 300 | 0.62, 0.86, 0.92 |
+
+**With both, V1 pays for F with its chance,** because a third council sits at every table and the cap stays. If V1's lead is small, F should have an exam of its own.
 
 ## Trade-offs
 

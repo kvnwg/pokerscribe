@@ -239,6 +239,132 @@ def test_what_each_council_adds(kit):
     assert "not all played yet" in kit.outcome(*exam({"weak": 4.0}, drop=[R.play_name("council", 1, "learned")]))[-1]
 
 
+# --- the second switch: a new plain file of ours ------------------------------------------------------------------
+
+FILE = {"sits": "yes", "name": "longer", "file": "longer.bps", "bytes": "5", "sha256": "cd" * 32, "run": "longer-1", "owner on memory": "yes, for the file too"}
+TOP = "longer-council"
+
+
+def test_the_new_file_is_off_and_changes_nothing(kit):
+    with open(MC.NEW_FILE, encoding="utf-8") as f:
+        page = json.load(f)
+    assert set(page) == set(FILE)
+    if page["sits"] == "no":
+        cfg = kit.config()
+        assert MC.new_file_settings() is None and set(cfg["agents"]) >= {NEW, TODAY} and J.BEST_FILE not in cfg and cfg == json.loads(json.dumps(MC.two_councils(made_up=json.load(open(MC.NEW_COUNCIL)))))
+
+
+@pytest.mark.parametrize("both", [False, True])
+def test_the_new_file_sits_alone_against_the_plain_file_and_with_todays_council_against_todays_bot(both):
+    cfg = MC.two_councils(made_up=WORDS if both else None, file=FILE)
+    J.check_config(cfg)
+    rows = {n: R.row_config(cfg, n) for n in cfg["rows"]}
+    assert [n for n, r in rows.items() if r["version"]] == ([NEW] if both else []) + ["longer", TOP]
+    a, b = rows["longer"], rows[TOP]
+    assert (a["best"], a["fixed"], a["through"], a["sessions"], a["attack"]) == ("big-tree", "r-plus", None, MC.FULL, True) and a["plain"]
+    assert (b["best"], b["fixed"], b["through"], b["base"], b["br6"]) == (TODAY, "r-plus", "longer", "longer", MC.NOT_A_FILE)
+    # Both bots with a council have the same one, so only the file lies between them.
+    assert cfg["agents"][TOP] == cfg["agents"][TODAY].replace("{big-tree}", "{longer}") and MC.todays_council()["options"] in cfg["agents"][TOP]
+    groups = {n: g["arms"] for n, g in J.groups(cfg).items() if n in ("file", "council")}
+    assert groups == ({"file": ["big-tree", "longer", "r-plus"], "council": [NEW, TOP, "big-tree", TODAY, "r-plus", "longer"]} if both else
+                      {"file": ["longer", "big-tree", "r-plus"], "council": [TOP, "longer", TODAY, "r-plus"]})
+    assert a["sessions"]["weak"] == 18000 and b["sessions"] == (MC.THREE_COUNCILS if both else MC.TWO_COUNCILS)
+    said = " ".join(b["beside"])
+    assert "**This card can't say that longer is a better file.**" in said and "yes, for the file too" in said and "None" not in said
+
+
+def test_no_other_version_is_measured_against_the_plain_file():
+    def refused(change, words):
+        cfg = json.loads(json.dumps(MC.two_councils(made_up=WORDS, file=FILE)))
+        change(cfg)
+        with pytest.raises(J.Refused, match=words):
+            J.check_config(cfg)
+
+    measured = "a version is measured against today's best"
+    refused(lambda c: c["rows"][TOP].update(best="big-tree"), measured)        # the council would win for the file
+    refused(lambda c: c["rows"][NEW].update(best="big-tree"), measured)
+    refused(lambda c: c["rows"]["longer"].update(best="r4"), measured)
+    refused(lambda c: c.pop(J.BEST_FILE), measured)
+    refused(lambda c: c.update({J.BEST_FILE: "r4"}), "the plain file under today's best")
+    refused(lambda c: c["rows"][TOP].update(base="big-tree"), "through:")
+
+
+@pytest.mark.parametrize("change, words", [
+    *(({k: " "}, f"{k} still empty") for k in FILE if k != "sits"), ({"sits": "maybe"}, "sits is yes or no"), ({"name": "big-tree"}, "not a file we have"), ({"bytes": "5e3"}, "the whole sha256"),
+    ({"sha256": "cd"}, "the whole sha256"), ({"more": "x"}, "it has sits, name")])
+def test_no_config_while_the_files_page_isnt_whole(change, words):
+    with pytest.raises(SystemExit) as e:
+        MC.two_councils(made_up=WORDS, file={**FILE, **change})
+    assert words in str(e.value)
+
+
+def whole(levels, *, both=True, se=0.3, attacks={}):
+    """A sound exam with the real config. ``levels``: how much an agent truly wins, by part or for ``all``."""
+    cfg = json.loads(json.dumps(MC.two_councils(made_up=WORDS if both else None, file=FILE)))
+    levels = {"thinker": {"strong": -3.0}, "big-pot": {"all": -24.0}, "likeliest": {}, **levels}
+    got = {}
+    for x in J.plays(cfg):
+        side = -1 if x["part"] == "turned" else 1
+        at = [side * (levels.get(a, {}).get(x["part"], levels.get(a, {}).get("all", 0.0))) for a in x["arms"]]
+        same = [cfg["agents"][a] for a in x["arms"]]
+        got[J.result_name(x)] = {
+            "names": x["arms"], "sessions": x["sessions"], "hands": 300, "seed": cfg["seeds"]["test"][x["test"] - 1], "stream": x["stream"], "illegal": [0] * len(at),
+            "arms": [M.sums(v, 0.4, x["sessions"]) for v in at],
+            "minus": [{"a": i, "b": k, "sums": M.sums(at[i] - at[k], 0.0 if same[i] == same[k] else se, x["sessions"])} for i in range(len(at)) for k in range(i + 1, len(at))]}
+    for a in J.attacked(cfg):
+        for s in R.LIMITS:
+            M.attacked(cfg, s, a, attacks.get(a, 0.0), 40.0, got)
+    for who in J.answered(cfg):
+        got[R.br6_name(who)] = {"value": 260.0 if who in ("likeliest", "cut") else 5.0, "se": 0.4}
+    got["exam-sources.json"] = {"trees": {**dict.fromkeys(cfg["files"], "lean"), "big-tree": "mwi", "longer": "mwi"}}
+    k = cfg["known"]
+    got[R.attack_name(k["setting"], k["agent"], 0, True)], got[R.attack_name(k["setting"], k["fixed"], 0, True)] = {"deals": [1.27, -1.27]}, {"deals": [0.0, 0.0]}
+    return cfg, got
+
+
+BETTER, FROM_BOT, BOT = "**longer is a better file than big-tree.**", "**With today's council longer clearly beats our best bot", f"Our best bot stays {TODAY}"
+V0 = {"weak": 12.8}
+
+
+@pytest.mark.parametrize("levels, more, words, never", [
+    # The file is no better, and with a council it is far ahead of the plain big-tree at the weak tables. Nothing here may call that a win of the file.
+    ({TODAY: V0, TOP: V0}, {}, ("**longer isn't shown to be a better file than big-tree:**", "With today's council it is not shown to beat our best bot", BOT), (BETTER, FROM_BOT)),
+    ({TODAY: V0, TOP: {"weak": 14.8, "strong": 1.5}, "longer": {"weak": 2.0, "strong": 1.5}}, {}, (BETTER, "at the weak tables, twice", FROM_BOT, "once BR6 was read in the file's own tree"), (BOT,)),
+    ({TODAY: V0, TOP: V0, "longer": {"weak": 2.0}}, {}, (BETTER, "is not shown to beat our best bot", BOT), (FROM_BOT,)),
+    ({TODAY: V0, TOP: {"weak": 15.8}}, {}, ("isn't shown to be a better file", FROM_BOT, "Nobody may say that longer is the better file."), (BETTER, BOT)),
+    ({TODAY: V0, TOP: {"weak": 15.8}, "longer": {"strong": -2.0}}, {}, ("**longer is refused.** Alone it breaks a limit: strong files against today's best file", "**So it stays out.**", BOT), (BETTER, FROM_BOT)),
+    ({TODAY: V0, TOP: {"weak": 15.8}, "longer": {"weak": 2.0}}, {"attacks": {"longer": 30.0}}, ("**longer is refused.**", "attacker fcpa6", "**So it stays out.**"), (BETTER, FROM_BOT)),
+    ({TODAY: V0, TOP: {"weak": 15.8}, "longer": {"weak": 2.0}, NEW: {"weak": 17.0}}, {}, (ADOPTED, BETTER, FROM_BOT, "**Both beat today's best bot.", "with the next council never played"), ()),
+])
+def test_only_its_own_row_says_that_the_file_is_better(levels, more, words, never):
+    kit = load("prepare")
+    for both in (True, False):
+        if NEW in levels and not both:
+            continue
+        lines = kit.outcome(*whole(levels, both=both, **more))
+        councils = next((i + 1 for i, x in enumerate(lines) if x.startswith("**What each council adds")), 0)     # the next council's own part comes first
+        said = " ".join(lines if NEW in levels else lines[councils:])
+        assert (councils > 0) == both and (ADOPTED in " ".join(lines)) == (NEW in levels) and "\u2014" not in said
+        for w in words:
+            assert w in said, said
+        for w in never:
+            assert w not in said, said
+
+
+def test_the_new_files_launch_steps(kit, tmp_path, monkeypatch):
+    monkeypatch.setattr(MC, "NEW_FILE", str(tmp_path / "new_file.json"))
+    (tmp_path / "new_file.json").write_text(json.dumps(FILE))
+    with open(MC.NEW_COUNCIL, "w", encoding="utf-8") as f:                    # the next council's page may say no then
+        json.dump(dict.fromkeys(WORDS, "") | {"council": "no"}, f)
+    assert kit.settings(str(tmp_path)) == "ready"
+    got = dict(x.split("=", 1) for x in (tmp_path / kit.SETTINGS).read_text().splitlines() if "=" in x and x[0] != "#")
+    cfg = json.loads((tmp_path / kit.CONFIG).read_text())
+    assert NEW not in cfg["rows"] and got["REUSE_ARTIFACTS"].endswith(",longer-1:longer.bps") and "None" not in cfg["about"]
+    assert {f["file"] for f in cfg["files"].values()} | {"exam-stranger.bps", "exam-small.bps"} == {x.split(":")[1] for x in got["REUSE_ARTIFACTS"].split(",")}
+    monkeypatch.setattr(kit.subprocess, "run", lambda cmd, **_: kit.subprocess.CompletedProcess(cmd, 0, "abc1234\n" if cmd[1] == "log" else "", ""))
+    assert kit.sources(str(tmp_path)) == "sources match: commit abc1234. The new file longer (longer.bps) sits too, alone and with today's council."
+
+
 # --- the launch's small steps --------------------------------------------------------------------------------
 
 def test_the_settings_and_the_files(kit, tmp_path, monkeypatch):
@@ -280,7 +406,7 @@ def test_the_cloud_settings_are_whole(kit):
 
 def test_the_small_whole_run_has_the_exams_shape(tmp_path, monkeypatch):
     """The small run's config, from made-up files: the same rows, arms and reading as the real one, only smaller."""
-    for n in ("one", "half", "mid", "two", "wide", "mwi"):
+    for n in ("one", "half", "mid", "two", "wide", "mwi", "mwi2"):
         (tmp_path / f"{n}.bps").write_text(n)
     for k in ("k10", "k200"):
         (tmp_path / k).mkdir()
@@ -295,6 +421,12 @@ def test_the_small_whole_run_has_the_exams_shape(tmp_path, monkeypatch):
     assert arms[0] == arms[1] and {n: J.attacked(cfg).get(n) for n in J.attacked(real)} == dict.fromkeys(J.attacked(real), "one")
     a, b = (R.row_config(c, NEW) for c in (cfg, real))
     assert all(a[k] == b[k] for k in ("through", "base", "best", "group", "br6", "attack")) and cfg["last"] == real["last"]
+    # The same with the second switch on.
+    cfg, real = dry.config(str(tmp_path), "", "mwi2.bps"), MC.two_councils(made_up=WORDS, file={**FILE, "name": "newer"})
+    J.check_config(cfg)
+    assert set(cfg["rows"]) == set(real["rows"]) and cfg[J.BEST_FILE] == "big-tree" and cfg["files"]["newer"]["file"] == "mwi2.bps"
+    arms = [{n: [a.replace("r-plus", "one") for a in g["arms"]] for n, g in J.groups(c).items() if n != "thinker"} for c in (cfg, real)]
+    assert arms[0] == arms[1] and set(J.attacked(cfg)) == set(J.attacked(real))
 
 
 def test_the_chances_page_plays_the_real_exam():
@@ -311,3 +443,8 @@ def test_the_chances_page_plays_the_real_exam():
     with open(os.path.join(FOLDER, "cloud-exam-fourth.env.example"), encoding="utf-8") as f:
         cap = float(next(x for x in f if x.startswith("BUDGET_USD=")).split("=")[1])
     assert whole < 180 and (whole + 15) / 60 * m.PRICE < cap <= 5
+    # With the second switch on it does too, with and without the next council.
+    assert MC.two_councils(made_up=WORDS, file=FILE)["rows"][TOP]["sessions"] == MC.THREE_COUNCILS
+    for n, councils in ((m.sizes(), 2), (MC.THREE_COUNCILS, 3)):
+        whole = sum(m.minutes(n, councils=councils).values()) + sum(m.NEW_FILE.values())
+        assert whole < 180 and (whole + 15) / 60 * m.PRICE < cap

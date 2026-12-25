@@ -310,9 +310,10 @@ def row_config(cfg: dict, name: str) -> dict:
     version and for the file under a second name; a known bad version names its own, if any. ``old``: the old
     tables, in an exam that still reports them. ``through`` and ``base``: see ``measured``. ``measures``: no version, it only sits here
     so that others can be read through it. ``strict``: a searcher
-    that may lose no more than a plain file (it can only tighten the rule). ``searches``: it is a searcher, though its name doesn't begin with one. ``deals``: see ``deals_of``. ``look``: see ``sits``."""
+    that may lose no more than a plain file (it can only tighten the rule). ``searches``: it is a searcher, though its name doesn't begin with one. ``deals``: see ``deals_of``. ``look``: see ``sits``.
+    ``called``: what the page calls its ``best``, where that isn't today's best itself (``best_called``)."""
     r = {**{"best": cfg["best"], "fixed": cfg["fixed"], "pool": cfg["pool"], "weak": list(WEAK), "bad": None, "same": None,
-            "group": name, "turned": [], "beside": [], "through": None, "base": None, "measures": None, "strict": None, "look": None, "deals": None, "searches": None}, **cfg["rows"][name], "name": name}
+            "group": name, "turned": [], "beside": [], "through": None, "base": None, "measures": None, "strict": None, "look": None, "deals": None, "searches": None, "called": None}, **cfg["rows"][name], "name": name}
     if r["through"] and r["base"] is None:
         r["base"] = cfg["rows"][r["through"]]["agent"]
     searches = r["searches"] or cfg["agents"][r["agent"]].startswith(("search:", "search6:", "over:"))
@@ -547,7 +548,7 @@ def judge(r: dict, m: dict) -> dict:
 
 def best_called(r: dict) -> str:
     """What a row's figures are over. A row that only measures may stand beside the fixed file alone, because today's best is a bot that it is itself a part of."""
-    return "the fixed file" if r["measures"] and r["best"] == r["fixed"] else "today's best"
+    return r["called"] or ("the fixed file" if r["measures"] and r["best"] == r["fixed"] else "today's best")
 
 
 def played(r: dict, m: dict) -> bool:
@@ -739,7 +740,7 @@ def card(got: dict, name: str) -> str:
             out += beside(r, m) + [""]
     if r["turned"]:
         out += ["## The other seating: one strong file among five of it", "",
-                "What the one file wins from five of this version, minus what it wins from five of today's best on the same cards. "
+                f"What the one file wins from five of this version, minus what it wins from five of {best_called(r)} on the same cards. "
                 "**Less is better.** It can refuse a version and never counts as a win.", ""]
         out += turned_of(m) + [""]
     out += ["## 3. Does it fail anything?", "", "| Check | Figure | Bar | |", "| --- | --- | --- | --- |"]

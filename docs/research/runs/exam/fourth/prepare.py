@@ -54,7 +54,8 @@ def settings(conf: str = CONF) -> str:
     change = {k: old[k] for k in ACCOUNT} | {"TRAINER_CONFIG": cfg}
     with open(os.path.join(HERE, EXAMPLE), encoding="utf-8") as f:
         lines = [f"{k}={change[k]}\n" if (k := line.split("=", 1)[0]) in change else line for line in f]
-    more = f",{SECOND_RUN}:{made['files']['second']['file']},{ours['run']}:{ours['file']}\n"
+    file = MC.new_file_settings()
+    more = f",{SECOND_RUN}:{made['files']['second']['file']},{ours['run']}:{ours['file']}" + (f",{file['run']}:{file['file']}" if file else "") + "\n"
     lines = [line.rstrip() + more if line.startswith("REUSE_ARTIFACTS=") else line for line in lines]
     for path, text in ((cfg, json.dumps(made, indent=1) + "\n"), (new, "".join(lines))):
         with open(path, "x", encoding="utf-8") as f:
@@ -71,12 +72,17 @@ def sources(conf: str = CONF) -> str:
 
     if git("status", "--porcelain", "--", "engine", "tools") or got != config():
         return "SOURCES DIFFER: stop"
-    if git("status", "--porcelain", "--", os.path.relpath(MC.NEW_COUNCIL, ROOT)):
-        return "settings.json ISN'T COMMITTED: stop"
-    x = MC.new_council_settings()
-    if x["council's code"] != (now := code()):
-        return f"THE COUNCIL'S CODE IS ANOTHER ONE ({now}) than the one that was seen to play both councils' hands ({x["council's code"]}): stop"
-    return f"sources match: commit {git('log', '-1', '--format=%h')}. The next council, frozen in {x['frozen in']}, sits against today's: {x['options']}"
+    pages = [p for p in (MC.NEW_COUNCIL, MC.NEW_FILE) if git("status", "--porcelain", "--", os.path.relpath(p, ROOT))]
+    if pages:
+        return f"{' and '.join(map(os.path.basename, pages))} ISN'T COMMITTED: stop"
+    said = f"sources match: commit {git('log', '-1', '--format=%h')}."
+    if MC.NEW in got["rows"]:
+        x = MC.new_council_settings()
+        if x["council's code"] != (now := code()):
+            return f"THE COUNCIL'S CODE IS ANOTHER ONE ({now}) than the one that was seen to play both councils' hands ({x["council's code"]}): stop"
+        said += f" The next council, frozen in {x['frozen in']}, sits against today's: {x['options']}"
+    new = MC.new_file_settings()
+    return said + (f" The new file {new['name']} ({new['file']}) sits too, alone and with today's council." if new else "")
 
 
 def files(conf: str = CONF) -> str:
@@ -92,7 +98,57 @@ def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:
     read = R.reading(cfg, got)
     if read["faults"]:
         return ["No answer: the exam itself can't be trusted (" + "; ".join(read["faults"]) + ")."]
-    row = read["rows"][MC.NEW]
+    out, better = [], []
+    if MC.NEW in cfg["rows"]:
+        out += next_council(cfg, got, read["rows"][MC.NEW])
+        better += [MC.NEW] if read["rows"][MC.NEW]["verdict"] == "adopt" else []
+    if cfg.get(J.BEST_FILE):
+        name = new_file(cfg)
+        out += file_and_council(cfg, read, name)
+        better += [f"{name}-council"] if read["rows"][f"{name}-council"]["verdict"] == "adopt" else []
+        if len(better) == 2:
+            out.append(f"**Both beat today's best bot. This exam didn't ask which of the two is better, and {name} with the next council never played.** No such pair is adopted from this page. "
+                       "The manager brings the choice to the owner.")
+    return out
+
+
+def new_file(cfg: dict) -> str:
+    """The plain file that is the exam's second question (PLAN.md, "A new file of ours")."""
+    return next(n for n in cfg["rows"] if (r := R.row_config(cfg, n))["version"] and r["plain"])
+
+
+def file_and_council(cfg: dict, read: dict, name: str) -> List[str]:
+    """PLAN.md, "A new file of ours": whether the file is better says its own row only, and the best bot changes only if neither row breaks a limit."""
+    alone, top, on, today = read["rows"][name], read["rows"][f"{name}-council"], cfg[J.BEST_FILE], cfg["best"]
+
+    def said(row: dict) -> str:
+        j = row["judged"]
+        if row["verdict"] == "adopt":
+            return "yes"
+        if row["verdict"] == "don't adopt" or R.played(row["config"], row["measured"]):
+            return "refused" if j["fails"] else "not shown"
+        return "open"
+
+    a, b, why = said(alone), said(top), lambda row: "; ".join(row["reasons"])
+    out = [{"yes": f"**{name} is a better file than {on}.** Alone it clearly beats {on} alone {won(alone)}, twice on fresh cards, and fails nothing. Once the owner has said yes, new files are compared "
+                   "with it (`BEST` in `tools/exam/make_config.py` and the file's own page in `../next/file.json`).",
+            "refused": f"**{name} is refused.** Alone it breaks a limit: {why(alone)}. {on} stays the file that new ones are compared with.",
+            "not shown": f"**{name} isn't shown to be a better file than {on}:** {why(alone)}. {on} stays the file that new ones are compared with, whatever the council on it did.",
+            "open": f"No answer yet about the file {name}: {why(alone)}."}[a]]
+    if "open" in (a, b):
+        out.append(f"No answer yet about {name} with today's council. Our best bot stays {today}.")
+    elif b != "yes":
+        out.append(f"With today's council it {'breaks a limit' if b == 'refused' else 'is not shown to beat our best bot'}: {why(top)}. Our best bot stays {today}.")
+    elif a == "refused":
+        out.append(f"With today's council it clearly beats our best bot, but the file alone breaks a limit. **So it stays out.** Our best bot stays {today}.")
+    else:
+        out.append(f"**With today's council {name} clearly beats our best bot {won(top)}, twice on fresh cards, and fails nothing.** Both have the same council, so the council didn't win it."
+                   + ("" if a == "yes" else f" That is a sentence about the pair. Nobody may say that {name} is the better file.")
+                   + f" It becomes our best bot only once BR6 was read in the file's own tree and the owner has said yes. Until then it stays {today}.")
+    return out
+
+
+def next_council(cfg: dict, got: Dict[str, dict], row: dict) -> List[str]:
     new, today, on, j = MC.NEW, cfg["best"], row["config"]["through"], row["judged"]
     stays = f"Our best bot stays {today}. Nobody plays more cards, and nobody tries again on other seeds."
     if row["verdict"] == "adopt":

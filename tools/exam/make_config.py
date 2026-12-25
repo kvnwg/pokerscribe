@@ -411,6 +411,12 @@ ENGINE_WORDS = os.path.join(J.ROOT, "engine", "crates", "council", "src", "agent
 FAKER_LIMIT = 5.0       # the council's own bar: the upper bound of the best trick over a session (council/next_version/PLAN.md, "Step 1")
 # Sessions a table and test (exam/fourth/PLAN.md, "Sizes, time and price").
 TWO_COUNCILS = {"strong": 600, "weak": 1800, "turned": 450}
+# The second switch, off: a new plain file of our own in the same exam (its page, ``new_file_settings``). With the next council too, three councils sit at every table, and each
+# gets fewer sessions, so that the run stays under three hours and its cap.
+NEW_FILE = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "fourth", "new_file.json")
+THREE_COUNCILS = {"strong": 600, "weak": 1200, "turned": 300}
+NO_OWN_TREE = ("its tree is another one than the fixed file's, so fcpa6 and wide-T decide. BR6 in its own tree takes 50 minutes and is a job of its own: it has to be read before we "
+               "switch to this file")
 
 
 def engine_words() -> List[str]:
@@ -480,20 +486,78 @@ def new_council_beside(on: str, x: dict) -> List[str]:
         f"adds to {on}, on its few sessions, and how that file alone does, on its many more. The first sessions are the same ones, and the errors count that."]
 
 
-def two_councils(seed: int = NEW_COUNCIL_SEED, made_up: Optional[dict] = None) -> dict:
+def new_file_settings(x: Optional[dict] = None) -> Optional[dict]:
+    """A new plain file of our own that sits the same exam (``x``: a made-up page), all in words. None with ``sits`` on "no". Else its ``name``, ``file``, ``bytes`` and ``sha256``,
+    the ``run`` that trained it, and ``owner on memory``, as for the council that sits on it."""
+    if x is None:
+        with open(NEW_FILE, encoding="utf-8") as f:
+            x = json.load(f)
+
+    def need(ok: bool, what: str) -> None:
+        if not ok:
+            raise SystemExit(f"{NEW_FILE}: {what}")
+
+    words = ("sits", "name", "file", "bytes", "sha256", "run", "owner on memory")
+    need(set(x) == set(words) and all(isinstance(v, str) for v in x.values()), f"it has {', '.join(words)}, each in quotes")
+    need(x["sits"] in ("yes", OUT), f"sits is yes or {OUT}")
+    if x["sits"] == OUT:
+        return None
+    blank = [k for k in words if not x[k].strip()]
+    need(not blank, f"{', '.join(blank)} still empty, and the file sits")
+    need(J.NAME.match(x["name"]) is not None and x["name"] not in our_files(), "name: small letters, digits and dashes, and not a file we have")
+    need(re.fullmatch(r"[1-9]\d*", x["bytes"]) is not None and re.fullmatch(r"[0-9a-f]{64}", x["sha256"]) is not None, "bytes and the whole sha256, as its run wrote them down")
+    return x
+
+
+def beside_new_file(name: str, x: dict) -> List[str]:
+    """What the card of today's council on the new file says whatever the verdict."""
+    page = todays_council()
+    return [
+        f"**This card can't say that {name} is a better file.** Only the card of {name} alone can.",
+        f"Both bots here have today's council, option for option. So what lies between them is the file: the council can't win for {name}.",
+        *council_beside(name, {**page, "owner on memory": x["owner on memory"]}),
+        f"Over today's best its figures come straight from the sessions that both bots played. Over the fixed file they are read in two steps: what the council adds to {name}, on its few "
+        "sessions, and how that file alone does, on its many more."]
+
+
+def two_councils(seed: int = NEW_COUNCIL_SEED, made_up: Optional[dict] = None, file: Optional[dict] = None) -> dict:
     """The exam of the next council on ``BEST``, against today's council on the same file. Today's best is that whole bot, so it sits in the new one's seat at every table, in the same sessions
-    on the same cards. The plain file only ``measures``: against the fixed file the new council is read through it."""
-    have, on, x = our_files(), BEST, new_council_settings(made_up)
-    today = f"{on}-council"
+    on the same cards. The plain file only ``measures``: against the fixed file the new council is read through it.
+    With a second page (``new_file_settings``, off) a new plain file sits too: alone against ``BEST`` alone, and with today's council on it against today's best bot. Then
+    the first page may say no."""
+    on, today = BEST, f"{BEST}-council"
+    new = new_file_settings(file) if file or not made_up else None
+    x = None if new and not made_up and (file or out(NEW_COUNCIL)) else new_council_settings(made_up)
+    about = [f"the next council on {on} (frozen in {x['frozen in']}), against today's council on {on}"] if x else []
+    about += [f"{new['name']}, alone against {on} alone, and with today's council on it against today's council on {on}"] if new else []
+    have = our_files()
     files = {n: have[n] for n in dict.fromkeys((FIXED, on, KNOWN["agent"]))}
-    cfg = read_by_us(with_strangers(strong("councils", f"The exam of the next council on {on}, against today's council on {on}. Its settings were frozen in {x['frozen in']}.", seed, files,
-                                           [{"name": on}, {"name": NEW, "br6": NOT_A_FILE}], [on], kept(), best=today, br6=BR6, old_tables=OLD_TABLES), guest=False))
+    if new:
+        files[new["name"]] = {"file": new["file"], "bytes": int(new["bytes"]), "sha256": new["sha256"], "cards": "k200", "read": READ}
+    sit = [{"name": on}, {"name": NEW, "br6": NOT_A_FILE}] if x else []
+    sit += [{"name": new["name"], "br6": NO_OWN_TREE}, {"name": f"{new['name']}-council", "br6": NOT_A_FILE}] if new else []
+    cfg = read_by_us(with_strangers(strong("councils", f"The exam of {'; and of '.join(about)}.", seed, files, sit, [on], kept(), best=today, br6=BR6, old_tables=OLD_TABLES), guest=False))
     cfg["agents"][today] = council_on(cfg["agents"][on], todays_council()["options"])
-    cfg["agents"][NEW] = council_on(cfg["agents"][on], x["options"])
-    cfg["rows"][on].update(group="file", best=FIXED, measures=True, attack=MEASURES, br6=MEASURES)
-    cfg["rows"][NEW].update(group="council", sessions=TWO_COUNCILS, through=on, beside=new_council_beside(on, x))
+    sizes = TWO_COUNCILS if not (x and new) else THREE_COUNCILS
+    if x:
+        cfg["agents"][NEW] = council_on(cfg["agents"][on], x["options"])
+        cfg["rows"][on].update(group="file", best=FIXED, measures=True, attack=MEASURES, br6=MEASURES)
+        cfg["rows"][NEW].update(group="council", sessions=sizes, through=on, beside=new_council_beside(on, x))
+    if new:
+        top = f"{new['name']}-council"
+        cfg[J.BEST_FILE] = on
+        cfg["agents"][top] = council_on(cfg["agents"][new["name"]], todays_council()["options"])
+        cfg["rows"][new["name"]].update(group="file", best=on, called="today's best file", beside=[
+            f"Its figures are over {on} alone, not over our best bot, which has a council on top. Nothing on this card comes from a council."])
+        cfg["rows"][top].update(group="council", sessions=sizes, through=new["name"], beside=beside_new_file(new["name"], new))
     cfg["keep"], cfg["last"] = ["council"], [["council", part] for part in ("strong", "weak", "turned")]
     return cfg
+
+
+def out(page: str) -> bool:
+    """Whether the next council's page says no."""
+    with open(page, encoding="utf-8") as f:
+        return json.load(f).get("council") == OUT
 
 
 # The options that a search on R4's river may have, in pots of two, or in bigger ones too (``multi=average``). No clock (a match must repeat), no other

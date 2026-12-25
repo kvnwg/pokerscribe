@@ -33,6 +33,8 @@ NEW_THINKS = 1.0        # times as long as today's council (the pilot)
 MINUTES = {"Start, build, the known reading, the files (the outside bot's 28 GB too)": 15, "The plain file's tables, and the exam's checks on itself": 9, "The attackers": 5,
            "BR6 against R+, `likeliest` and `cut`": 26}
 PRICE = 1.53
+# What a new plain file adds (PLAN.md, "A new file of ours"): its own tables beside the plain file's, and the attackers on it and on the council that sits on it.
+NEW_FILE = {"The new file's own tables": 5, "The attackers on it, alone and with the council": 3}
 
 
 def row(sessions: dict = {}) -> dict:
@@ -46,9 +48,9 @@ def sizes() -> dict:
     return dict(MC.TWO_COUNCILS)
 
 
-def minutes(n: dict, slower: float = 1.0) -> Dict[str, float]:
+def minutes(n: dict, slower: float = 1.0, councils: int = 2) -> Dict[str, float]:
     tables = {"strong": 4, "weak": 3, "turned": 4}
-    ours = sum(2 * tables[p] * n[p] * CORE[p] * (1 + NEW_THINKS) for p in tables) / 64 / 60
+    ours = sum(2 * tables[p] * n[p] * CORE[p] * (councils - 1 + NEW_THINKS) for p in tables) / 64 / 60
     return {**MINUTES, "The two councils' tables": ours * slower}
 
 
@@ -99,6 +101,10 @@ def main() -> None:
     for k in usual:
         print(f"| {k} | {usual[k]:.0f} | {slow[k]:.0f} |")
     print(f"| **The whole run** | **{sum(usual.values()):.0f}, ${sum(usual.values()) / 60 * PRICE:.2f}** | **{sum(slow.values()):.0f}, ${sum(slow.values()) / 60 * PRICE:.2f}** |\n")
+    for words, m in (("The new file, without a next council", minutes(n)), ("The new file and the next council", minutes(MC.THREE_COUNCILS, councils=3))):
+        t = sum(m.values()) + sum(NEW_FILE.values())
+        print(f"{words}: {t:.0f} minutes, ${t / 60 * PRICE:.2f}")
+    print()
     error = math.sqrt(sum(APART[k] ** 2 for k in R.WEAK) / n["weak"]) / 3
     print(f"The error of the new council minus today's at the weak tables, each test: {error:.2f}. Sessions a kind for 0.22: {n['weak'] * (error / 0.22) ** 2:,.0f}\n")
     print("| True lead at each weak kind | " + " | ".join(map(str, LEADS)) + " |\n| --- |" + " --- |" * len(LEADS))
