@@ -967,7 +967,7 @@
       "name": "council-say",
       "milestone": "later",
       "seeds": [1318521, 1318560],
-      "use": "Should a kind of model have the more say the better it has foretold this very player (docs/research/runs/council/say/PLAN.md, $0). Trials 1,318,521, never counted. The rest is given out in that plan before it is used. Its chips weren't played, so 1,318,531 to 1,318,545 went to another question on 25 December 2026, 14:04 UTC, before any use: do real people call our huge bets as often as our models think (docs/research/runs/council/big_bets/PLAN.md). Used there: 1,318,531 to 1,318,535 (step 3), 1,318,536 (the sample), 1,318,537 (the control), 1,318,538 to 1,318,540 (step 4's cards). 1,318,541 to 1,318,545 stay unused.",
+      "use": "Should a kind of model have the more say the better it has foretold this very player (docs/research/runs/council/say/PLAN.md, $0). Trials 1,318,521, never counted. The rest is given out in that plan before it is used. Its chips weren't played, so 1,318,531 to 1,318,545 went to another question on 25 December 2026, 14:04 UTC, before any use: do real people call our huge bets as often as our models think (docs/research/runs/council/big_bets/PLAN.md). Used there: 1,318,531 to 1,318,535 (step 3), 1,318,536 (the sample), 1,318,537 (the control), 1,318,538 to 1,318,540 (step 4's cards). 1,318,541 (the learned table beside step 4, after its stop). 1,318,542 to 1,318,545 stay unused.",
       "registered_in": "docs/research/runs/council/say/PLAN.md",
       "date": "2026-12-25"
     }
