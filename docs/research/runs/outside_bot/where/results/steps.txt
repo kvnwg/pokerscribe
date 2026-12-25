@@ -22,3 +22,23 @@
 2026-12-25T11:31:45Z fcpa6 against flop+turn+river
 2026-12-25T11:33:31Z fcpa6 against !limped
 2026-12-25T11:35:37Z fcpa6 against flop.!limped+turn.!limped+river.!limped
+2026-12-25T11:42:08Z places, table ours
+2026-12-25T11:44:34Z places, table sized:pre
+2026-12-25T11:46:36Z places, table sized:flop
+2026-12-25T11:48:17Z places, table sized:turn+river
+2026-12-25T11:50:06Z places, table sized:pre+flop
+2026-12-25T11:51:54Z places, table sized:pre+turn+river
+2026-12-25T11:53:41Z places, table sized:flop+turn+river
+2026-12-25T12:01:56Z fresh deals, table other
+2026-12-25T12:09:03Z fresh deals, table ours
+2026-12-25T12:09:28Z weak table formula
+2026-12-25T12:09:53Z weak table amateur
+2026-12-25T12:10:19Z weak table learned
+2026-12-25T12:11:19Z weak table folk
+2026-12-25T12:13:32Z fcpa6 against none
+2026-12-25T12:15:14Z fcpa6 against all
+2026-12-25T12:17:27Z fcpa6 against two
+2026-12-25T12:19:29Z fcpa6 against flop+turn+river
+2026-12-25T12:21:12Z fcpa6 against !limped
+2026-12-25T12:23:23Z fcpa6 against flop.!limped+turn.!limped+river.!limped
+2026-12-25T12:25:33Z fcpa6 against foreign
