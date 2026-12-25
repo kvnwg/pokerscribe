@@ -3,7 +3,7 @@
 //!
 //! ```text
 //! lab --file 'FILE?tables=DIR&map=1' --arms 'notes=off&gate=off,salt=1&home=seat&notes=off&gate=off'
-//!     --table formula|amateur|learned|file:FILE?...|change:KIND --tables N --seed N [--first K]
+//!     --table formula|amateur|learned|folk|file:FILE?...|change:KIND --tables N --seed N [--first K]
 //!     [--sessions N] [--hands 300] [--price 60] [--threads 4] [--out FILE]
 //! ```
 //!
@@ -12,6 +12,7 @@
 //! `--tables` is the exam's seed for the weak players, `--seed` the council's own for the cards
 //! (docs/research/runs/council/PLAN.md has both lists). With `--seed` the same as `--tables` the sessions are
 //! those of the exam's free check (`exam/examples/free_check.rs`): the same players, cards and dice.
+//! `folk`: invented people made of single real ones (`engine/crates/folk`), on their open seeds, as there.
 //!
 //! **Played** is the chips won. **Priced** is quieter and means the same in the long run: every time an
 //! arm makes another move than the file, both moves are played out `--price` times against the
@@ -129,9 +130,37 @@ impl Player for Changing {
     }
 }
 
+/// Who makes the weak players.
+#[derive(Clone, Copy)]
+enum Weak {
+    Exam(exam::Kind),
+    Folk,
+}
+
+impl Weak {
+    fn named(name: &str) -> Self {
+        if name == "folk" { Weak::Folk } else { Weak::Exam(exam::Kind::named(name).unwrap_or_else(|| panic!("--table: no kind {name}"))) }
+    }
+
+    /// Whether `seed` is one of its open seeds: nothing else is played here.
+    fn open(self, seed: u64) -> bool {
+        match self {
+            Weak::Exam(_) => (1_316_601..=1_316_700).contains(&seed),
+            Weak::Folk => matches!(folk::Range::of(seed), Ok(folk::Range::Tuning)),
+        }
+    }
+
+    fn table(self, seed: u64, session: u64) -> Vec<Agent> {
+        match self {
+            Weak::Exam(kind) => exam::table(kind, seed, session).expect("a tuning seed"),
+            Weak::Folk => folk::table(seed, session).expect("an open seed"),
+        }
+    }
+}
+
 /// The five others of a session: at first, and after the change if there is one.
 struct Tables {
-    kind: Option<exam::Kind>,
+    kind: Option<Weak>,
     then: Option<Agent>,
     seed: u64,
 }
@@ -139,8 +168,8 @@ struct Tables {
 impl Tables {
     fn at(&self, session: u64, changed: bool) -> Vec<Agent> {
         match (&self.kind, &self.then) {
-            (Some(kind), None) => exam::table(*kind, self.seed, session).expect("a tuning seed"),
-            (Some(kind), Some(_)) if !changed => exam::table(*kind, self.seed, session).expect("a tuning seed"),
+            (Some(kind), None) => kind.table(self.seed, session),
+            (Some(kind), Some(_)) if !changed => kind.table(self.seed, session),
             (_, Some(then)) => vec![then.clone(); 5],
             (None, None) => unreachable!("a table of somebody"),
         }
@@ -218,15 +247,15 @@ fn main() {
         })
         .collect();
     let table = get("table", "");
-    let kind = |name: &str| exam::Kind::named(name).unwrap_or_else(|| panic!("--table: no kind {name}"));
     let (seed, weak) = (number("seed", "0"), number("tables", "0"));
-    assert!([1_317_111..=1_317_200, 1_317_781..=1_317_800, 1_317_941..=1_317_980].iter().any(|x| x.contains(&seed)) || (seed == weak && (1_316_601..=1_316_700).contains(&seed)), "--seed: one of the council's, or the same as --tables");
     let tables = match (table.strip_prefix("file:"), table.strip_prefix("change:")) {
         (Some(name), _) => Tables { kind: None, then: Some(plain(&open(name), "stranger")), seed: weak },
-        (_, Some(name)) => Tables { kind: Some(kind(name)), then: Some(plain(&file, "our own file")), seed: weak },
-        _ => Tables { kind: Some(kind(&table)), then: None, seed: weak },
+        (_, Some(name)) => Tables { kind: Some(Weak::named(name)), then: Some(plain(&file, "our own file")), seed: weak },
+        _ => Tables { kind: Some(Weak::named(&table)), then: None, seed: weak },
     };
-    assert!(tables.kind.is_none() || (1_316_601..=1_316_700).contains(&weak), "--tables: a tuning seed");
+    assert!(tables.kind.is_none_or(|kind| kind.open(weak)), "--tables: a tuning seed");
+    let same = seed == weak && ((1_316_601..=1_316_700).contains(&weak) || tables.kind.is_some_and(|kind| kind.open(weak)));
+    assert!([1_317_111..=1_317_200, 1_317_781..=1_317_800, 1_317_941..=1_317_980].iter().any(|x| x.contains(&seed)) || same, "--seed: one of the council's, or the same as --tables");
     let config = SessionConfig {
         first: number("first", "0"),
         hands: number("hands", "300") as u32,

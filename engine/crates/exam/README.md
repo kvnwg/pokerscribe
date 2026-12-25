@@ -382,6 +382,7 @@ same maker, and for a table of the loosest amateurs (no table of the exam). It i
 | 1,316,605, 1,316,608 again, 1,316,693, 1,316,694 | Reading weak players better (`docs/research/runs/council/reading/`): trials, the known ones, bits of the candidates, their chips |
 | 1,316,696, 1,316,697 | Weak tables for softer versions of the new council, if a strike pays for itself (`docs/research/runs/council/room_safety/`) |
 | 1,316,699 | Trying `free_check` on a tiny file |
+| 1,316,699 again, 1,316,666 | Weak players at the practice table (`docs/research/runs/trainer_hands/weak_seats/`): 699 for the pilot, the trembling hand's number, so that the tables are the same; 666 for a later reading |
 | 1,316,654, 1,316,655 | The play table's small bot at the weak tables: three lengths of training, and the council on top (`docs/PLAY_TABLE.md`). The weak players at that table come from the whole tuning range |
 
 ## How they compare with real people

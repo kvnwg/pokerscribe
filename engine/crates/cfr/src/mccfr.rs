@@ -24,12 +24,13 @@
 //! reproducible.
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::Arc;
 use std::time::Instant;
 
 use crate::copies::Copies;
 use crate::dense::DenseLayout;
 use crate::game::{child, Game, InfoKey, Node};
-use crate::hands::{Added, EveryHand, HandGame, Locks, Sharing, Tremble};
+use crate::hands::{Added, EveryHand, HandGame, Locks, Sharing, Tremble, Visitors};
 use crate::policy::TabularPolicy;
 use crate::rng::Rng;
 use crate::scratch::Scratch;
@@ -240,6 +241,8 @@ pub(crate) struct Worker {
     pub stats: MccfrStats,
     /// The every-hand traversal's scratch, made at its first iteration.
     pub hands: Option<Box<dyn std::any::Any + Send + Sync>>,
+    /// Its [`crate::Visiting`], likewise.
+    pub visiting: Option<Box<dyn std::any::Any + Send + Sync>>,
     /// Times an every-hand traversal found a decision point's lock taken.
     pub lock_waits: u64,
     /// The thread's own copies of the busiest decision points ([`Sharing::merge_every`]).
@@ -255,6 +258,7 @@ impl Worker {
             scratch: Scratch::default(),
             stats: MccfrStats::default(),
             hands: None,
+            visiting: None,
             lock_waits: 0,
             copies: None,
             added: Added::default(),
@@ -872,6 +876,17 @@ impl<G: Game> Mccfr<G> {
         }
         let every = self.core.every_hand.as_mut();
         every.expect("only every-hand runs can tremble").tremble = tremble;
+    }
+
+    /// Who sits in for some of the others in an every-hand run from now on; `None`, the default,
+    /// also after a resume, is the run without them, bit for bit. A checkpoint doesn't record it.
+    pub fn set_visitors(&mut self, visitors: Option<Arc<dyn Visitors<G>>>)
+    where
+        G: HandGame + 'static,
+    {
+        let every = self.core.every_hand.as_mut();
+        every.expect("only every-hand runs have visitors").set_visitors(visitors);
+        self.workers.iter_mut().for_each(|w| w.visiting = None);
     }
 
     /// Fresh copies for every thread, or none. The old ones hold nothing: training merges them
