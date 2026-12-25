@@ -108,7 +108,7 @@ the training takes the fewest rounds within 3% of the best speed (`PLAN.md`).
 nothing launches without them. After the speed test one step takes them from its results:
 
 ```bash
-cd ~/pokerscribe && python3 docs/research/runs/trainer_hands/full_size/prepare.py numbers ~/many-cores/results
+cd ~/pokerscribe && python3 docs/research/runs/trainer_hands/full_size/prepare.py numbers ~/many-cores-2/results
 ```
 
 If the test says "ask the owner first", the figures for that question are in the same `PLAN.md`, "If the machine is slower than planned".

@@ -12293,6 +12293,54 @@ No file and no strength result. `runs/trainer_hands/full_size/RESULTS.md`.
 - **On 4 threads with 1,221 changes** the new way is 0.18 ± 0.18 behind today's over a stranger: no loss seen. Still running: the two ways against each other (`runs/many_cores/strength.sh`).
 - **How often to merge** (every 64, 16 or 8 rounds) is chosen by the speed test: the fewest rounds within 3% of the best speed. Seeds 1,317,801 to 1,317,840.
 
+## The trainer on 64 real cores: six times faster than before, and no update missing (25 Dec 2026, two runs, $0.54)
+
+**`runs/many_cores/RESULTS.md`.** The speed test of the entry before. Its rules were fixed beforehand. **The answer: train as planned.**
+
+- **The new way does 224,000 to 266,000 rounds a second on 64 cores**, where 150,000 were needed and 155,000 planned. Today's way does 34,000 to 51,000, and is nearly three times as fast on 32 threads as on 64.
+- **The jam was the cause:** 88% of the time of today's way goes into waiting for locks. In the new way it is 5%.
+- **The training would get** 62 threads that merge every 64 rounds, with the memory written first: 1.6 billion rounds in two hours, not 1.1.
+- **The first run still said "don't train", by the rule that one missing update is enough:** 0.04% of the regret units weren't in the rows. Not one of 2.2 billion strategies was missing.
+- **The count was at fault.** A stored regret ends at -2^31 units, and at 100 units a big blind five million rounds get there. One single thread, which nobody can clash with, "loses" regrets in the same way when the end is near, and nothing at 1 unit a big blind (`runs/many_cores/count/`, $0).
+- **The second run, at 1 unit a big blind and with nothing else changed:** 0 of 2,064,394,395,876 regret units missing, 0 of 2,184,954,749 strategies, and every speed of the new way within 3% of the first run. The rule was the same.
+
+## Does training past 3 rounds a situation still pay? Yes, in the lab (25 Dec 2026, $0)
+
+- **Question:** the next full-size training would see every situation about 3 times. Would more bring anything? One long training with today's trainer at lab size (10 card groups, 1,132 million
+  rounds), read at 1.5, 3, 6 and 15 rounds a situation against two strangers from the new trainer. Four matches a file, 8 million deals each, on the same deals.
+- **Read by the rule written before the training: still pays.** 3 to 15 rounds: **+1.28 ± 0.06 bb/100**, 21.9 errors (the bar: 0.4 and 2.5 errors). Every match alone says the same (+1.14 to +1.42).
+- **A doubling brings less each time:** +1.01, then +0.70, then +0.44 (errors 0.03 to 0.05).
+- **Not in the error: the luck of a training.** Files of one recipe have differed by 0.3 to 0.5. A second training, still running, measures it here. Not shown: that 200 card groups behave the same.
+- Adopts nothing. `runs/trainer_length/README.md`, seeds 1,316,923 to 1,316,930.
+
+## A new kind of weak player, made of single real people: the folk (25 Dec 2026, $0)
+
+A judge for an agent that adapts to weaker players, written without knowing how that agent works. Crate:
+`engine/crates/folk` (README for the tables, `DECISIONS.md` for what was decided before any figure and what changed).
+
+- **What it is**: five invented people a table. One small network gives fold, call or raise and the size from the spot, the
+  player's own cards, their mood and a style of 32 numbers. Styles were fitted to single real people, then smoothed
+  into two or three bell curves. New people are drawn from those. No row of any real person is kept.
+- **Hands**: the HandHQ part of Zenodo 13997158 (CC BY 4.0), July 2009, six players, $1 to $10 a big blind. No file and
+  no person the exam's ranges used. 1,664 people for tuning, 1,778 others for the sealed range, 866 in no fit.
+- **Bits to foretell a hand of the 866** (117,763 hands, errors by person): this model 1.418 ± 0.024. One style for
+  everybody needs 0.132 ± 0.004 more. The exam's own 12 types need 0.124 ± 0.006 more, and 12 types learned from the same
+  people 0.084 ± 0.003 more.
+- **Spread between people** (what repeats between two halves of a person's hands): 80 to 110% of the real one in fifteen
+  habits. They play 36.7% of hands (real 35.8%), spread 13.7 (real 13.8).
+- **Solid players**: 25.0% of the seats in tuning, 15.2% in the sealed range. Everybody else is weak.
+- **Moods**: people play looser after a big loss (+2.6 ± 0.35 points) and while they are down (+1.3 ± 0.21). That is in.
+  Long rows of folds and big wins change next to nothing.
+- **What simple players win** (seed 1,317,844, 1,000 sessions of 300 hands, bb/100): `tag` +27.2 ± 1.8, `b0` +45.7 ± 2.2,
+  somebody who calls everything -1,109 ± 9, a very small strategy file +7.2 ± 2.2
+  (8 million rounds; at the exam's learned players the same file wins +29.1 ± 1.9). These people limp a lot, and the small file
+  knows little about limped pots.
+- **Speed**: five of them play 300 hands in 20 to 24 ms on one core.
+- **Weak about it**: no stacks in the hands, so everybody plays as if 100 big blinds were normal. Nobody from tables under
+  $1 a big blind. They limp a little too often (23.8%, real 21.2%). Cards were seen only at showdowns, so bluffs are the
+  least sure part.
+- **Seeds**: 1,317,841 to 1,317,860 tuning, 1,317,861 to 1,317,880 sealed. Nobody has played the sealed ones.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
