@@ -405,6 +405,7 @@ fn weak(args: &Args) {
                 let mine = decisions(end, us, &readable, &file, &free);
                 let bills = bills(end, us, &mine, &free, &file, mix(x.seeds[us], 77));
                 row["d"] = json!(mine.iter().map(|d| told(d, us)).collect::<Vec<_>>());
+                row["last"] = json!(mine.iter().rposition(|d| d.differs));
                 row["b"] = json!(bills.iter().map(billed).collect::<Vec<_>>());
             }
         }
