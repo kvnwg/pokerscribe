@@ -1,4 +1,34 @@
-# V2's one lab test: the plan ($0, on the lab file)
+# V2's one lab test: the answer and the plan ($0, on three lab files)
+
+## The answer, 25 December 2026, 18:19 UTC, read once
+
+**V2 passes both rules, so it goes into the rented job, with V1b at 0.20 beside it. But it passes by the letter: at two of the exam's three kinds it is probably worse than today's council.**
+
+V2 is `salt=1&home=seat&pays=0.19&credit=5&agree=off&bluffs=agree`. 120 sessions of 300 hands a kind on fresh cards, priced, bb/100 (`reading-v2.txt`, rows in `v2/`):
+
+| | formula | amateur | learned | gut | folk | **All five** |
+| --- | --- | --- | --- | --- | --- | --- |
+| V0, today's, more than the plain file | +19.0 ± 2.1 | +7.1 ± 1.8 | +7.4 ± 1.2 | +31.4 ± 3.1 | +16.4 ± 2.0 | +16.3 ± 1.0 |
+| **V2**, the same | +24.2 ± 2.8 | +0.9 ± 2.4 | +5.5 ± 1.4 | +62.5 ± 5.0 | +26.4 ± 3.3 | **+23.9 ± 1.4** |
+| V1b at 0.20, the same | +25.3 ± 2.7 | -0.3 ± 2.3 | +5.4 ± 1.4 | +59.6 ± 4.9 | +25.1 ± 3.2 | +23.0 ± 1.4 |
+| **V2 less V0** | +5.2 ± 3.0 | -6.2 ± 2.8 | -1.8 ± 1.3 | +31.1 ± 4.7 | +10.0 ± 3.1 | **+7.7 ± 1.4** |
+| V2 less V1b | -1.1 ± 1.4 | +1.3 ± 1.0 | +0.2 ± 0.4 | +3.0 ± 2.2 | +1.3 ± 1.5 | +0.9 ± 0.6 |
+
+- **Rule 1 holds:** V2 is 5.4 errors ahead of V0 over the five kinds, and nowhere behind by 2.5. The closest is `amateur`, 2.2 errors behind.
+- **Rule 2 holds:** V2 isn't behind V1b, it is 1.4 errors ahead.
+- **V1b alone would have failed** rule 1, at `amateur`: 7.5 ± 2.8 behind V0, 2.7 errors.
+- **The three lab files agree:** V2 less V0 is +7.1 ± 2.6, +8.0 ± 2.3 and +7.8 ± 2.5 (`reading-v2-files.txt`).
+- In chips really won V2 is +8.8 ± 2.2 ahead of V0, and level with V1b (+0.1 ± 1.0).
+
+**What the rules don't say, and the job should know**
+
+1. **With both tests together, 200 sessions a kind, V2 is behind today's council at `learned` by 3.5 ± 1.2 (2.9 errors) and at `amateur` by 5.7 ± 2.4 (2.4 errors).** One test alone was too small to show it. V1b is the same (3.4 ± 1.2 and 6.4 ± 2.4).
+2. **At the exam's three kinds together V2 is no better than today's council: -1.2 ± 1.2 in both tests, -1.0 ± 1.4 in this one.** If the rented job asks its weak question at `formula`, `amateur` and `learned` only, I expect V2 to come out level with `big-tree` and today's council, not clearly ahead.
+3. **What V2 really brings is two things:** much more from kinds that nobody built a model of (`gut` +33.0 ± 4.0, `folk` +9.3 ± 2.3 over both tests), and safety against somebody who plans a session (upper bound +4.6; today's council +10.9, where the bar is +5).
+
+**For the manager to decide:** whether those two are worth the job, given point 2. I would settle first how the exam counts `gut` and `folk`, before anything is paid. Points 1 to 3 were worked out after the reading.
+
+# The plan
 
 **Written on 25 December 2026, 16:37 UTC, changed at 16:54 UTC and at 17:17 UTC (three machines), while the account's tables play and before any figure of them or of this test was read.**
 
