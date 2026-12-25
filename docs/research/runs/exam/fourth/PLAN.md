@@ -192,7 +192,7 @@ python3 docs/research/runs/exam/fourth/chances.py by-kind formula=+8.8±2.1 amat
 
 - **3,600 is the best buy:** a true 0 passes with 0.96 instead of 0.79, for $0.25. A true -2 passes no more often than before, so nothing gets softer.
 - **It doesn't rescue the lab's figures.** They stay near 0.3 whatever is bought, because the doubt is in the lead itself, not in the exam.
-- To take it is one number in one place: `TWO_COUNCILS` in `tools/exam/make_config.py` gets `"amateur": 3600`. The job, the reader and B0's part take a size of its own for one table already (checked). **It has to be decided before the first judging hand.** With the sealed people first the run would then take 165 minutes and $4.21.
+- To take it is one number in one place: `TWO_COUNCILS` in `tools/exam/make_config.py` gets `"amateur": 3600`. The job, the reader and B0's part take a size of its own for one table already (checked). **It has to be decided before the first judging hand.** With the sealed people first the run would then take 166 minutes and $4.23.
 
 ## What the answer means, fixed now
 
