@@ -10,6 +10,7 @@
     python3 read.py check DIR ASKED.csv CORRECTED.csv     the check on the other half, from `big ask` without and with `--shy`
     python3 read.py gain ROWS.moves.csv... step 3: all files of one maker together
     python3 read.py chips DIR              step 4's one run in chips, from chips.sh: all three tables and the rule
+    python3 read.py beside DIR             after the stop: the learned table, and all tables in the exam's seating; decides nothing
     python3 read.py streets DIR            beside it: the bets of more than three pots after the flop, by street, without and with the correction
     python3 read.py moves ROWS.moves.csv... beside it: which moves V1b's bets of more than three pots after the flop are
 
@@ -464,6 +465,16 @@ def show_chips(folder):
     print(f"together {mean:+6.2f} ± {error:4.2f}: {what}")
 
 
+def show_beside(folder):
+    """The plan's last part. The folk's table had all four kinds from the start."""
+    seats = {"without the related kinds": ["chips-formula", "chips-amateur", "chips-learned", "chips-folk"], "all four kinds, as in the exam": ["all-formula", "all-amateur", "all-learned", "chips-folk"]}
+    for title, names in seats.items():
+        by_table = {n: np.array(list(edges(sorted(Path(folder).glob(f"{n}-???.csv"))).values())) for n in names}
+        print(f"{title}: " + ", ".join(f"{n.split('-')[1]} {x.mean():+.2f} ± {x.std(ddof=1) / len(x) ** 0.5:.2f}" for n, x in by_table.items()))
+        mean, error, _ = verdict(by_table)
+        print(f"  the plain mean {mean:+.2f} ± {error:.2f}")
+
+
 def by_street(paths):
     """{(street, arm): [bb/100 by session]} and {(street, arm): bets} for our bets of more than three pots after the flop."""
     won, count = defaultdict(lambda: np.zeros(SESSIONS * len(paths))), defaultdict(int)
@@ -490,4 +501,4 @@ def show_streets(folder):
 
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
-    {"count": show_count, "draw": draw, "truth": show_truth, "control": show_control, "halves": write_halves, "learned": show_learned, "check": show_check, "ask": show_ask, "gain": lambda *x: show_gain(x), "chips": show_chips, "streets": show_streets, "moves": lambda *x: show_moves(x)}[what](*rest)
+    {"count": show_count, "draw": draw, "truth": show_truth, "control": show_control, "halves": write_halves, "learned": show_learned, "check": show_check, "ask": show_ask, "gain": lambda *x: show_gain(x), "chips": show_chips, "beside": show_beside, "streets": show_streets, "moves": lambda *x: show_moves(x)}[what](*rest)

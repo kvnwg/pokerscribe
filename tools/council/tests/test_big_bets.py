@@ -214,6 +214,16 @@ def test_the_chips_are_paired_by_session(tmp_path):
         read.edges([tmp_path / "a.csv"] * 2, 3)
 
 
+def test_the_exams_seating_takes_its_own_rows(tmp_path, capsys):
+    head = "table,tables,seed,session,hands,arm,played,priced,illegal\n"
+    for name, more in (("chips-formula", 3), ("chips-amateur", 6), ("chips-learned", 9), ("chips-folk", 12), ("all-formula", 0), ("all-amateur", 0), ("all-learned", 0)):
+        (tmp_path / f"{name}-000.csv").write_text(head + "".join(f"x,1,2,{i},300,{arm},0,{won},0\n" for i in range(120) for arm, won in (("salt=1", i), ("salt=1&shy=0:0:0:1:1:1", i + more))))
+    read.show_beside(tmp_path)
+    out = capsys.readouterr().out.splitlines()
+    assert out[0].endswith("formula +1.00 ± 0.00, amateur +2.00 ± 0.00, learned +3.00 ± 0.00, folk +4.00 ± 0.00") and "+2.50" in out[1]
+    assert "formula +0.00" in out[2] and "+1.00" in out[3]
+
+
 def test_the_rule_in_chips():
     ahead, level, behind = np.array([1.0, 2, 3, 2]), np.array([-1.0, 1, 1, -1]), np.array([-3.0, -2, -1, -2])
     mean, error, what = read.verdict({"a": ahead, "b": ahead, "c": ahead})
