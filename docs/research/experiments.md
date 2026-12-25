@@ -12506,15 +12506,16 @@ A rented job after the third exam, planned and with its bars written before the 
 ## Our own files in a small form, without changing one answer (25 Dec 2026, $0)
 
 - **Why:** the bigger tree's file has 16.5 GB, too big for the owner's laptop. In our files about nine of ten situations were never reached in training and hold only zeros.
-- **The small bot's file: 36.4 MB instead of 320.8. A lab file of the bigger tree with 60 card groups: 219 MB instead of 5,098.** Nothing is rounded. For the 16.5 GB file 0.8 to 1.9 GB are expected, most likely 1.3. It isn't made
-  yet: that is one line on the machine that has it (`ON_THE_MACHINE.md`).
+- **The small bot's file: 36.4 MB instead of 320.8. A lab file of the bigger tree with 60 card groups: 219 MB instead of 5,098.** Nothing is rounded. For the 16.5 GB file 0.8 to 1.9 GB are expected, most likely 1.3. It came
+  out at 0.99, made and checked on the rented machine later that day (`runs/exam/after2/RESULTS.md`).
 - **Exactly the same:** 160,397,865 and 2,548,872,495 numbers asked, 0 different, and the old files come back byte for byte. 320 council sessions, 1,600 at strong tables, 4,000 deals of fcpa6 and 200 of wide-T,
   the ordinary file with the old programs against the small one with the new: the same to the last digit. BR6 on the small bot finds the very same response.
-- **Speed:** level where both fit into memory, a bit faster with 6 GB free.
+- **Speed:** level where both fit into memory, a bit faster with 6 GB free. With 200 card groups the council is level too.
+- **Today's council plays its very hands with this build:** 14 tables, 528 sessions, the same to the last digit as with the frozen one. The code's mark was `1a17907c9208ed61`; the changes for Windows below made another.
 - **The play table** opens the small file with the council in about 10 seconds, takes 1.1 GB of memory, and a bot thinks half a second at the longest. Tried on Linux only.
 - No strength question was asked, nothing is adopted. `runs/small_own_file/RESULTS.md`; seeds 1,318,226 and 1,318,229 to 233, and the exam's tuning seed 1,316,672 again.
 
-## Where the outside bot's lead comes from, at full size, and our best bot in 0.99 GB (25 Dec 2026, about $2.2)
+## Where the outside bot's lead comes from, at full size, and our best bot in 0.99 GB (25 Dec 2026, $2.18)
 
 The second rented job of the day, planned and with its bars written before the launch. It adopts and trains nothing. **`runs/exam/after2/RESULTS.md`**, bb/100:
 
@@ -12522,8 +12523,18 @@ The second rented job of the day, planned and with its bars written before the l
 - **The outside bot's file B is +1.23 ± 0.10 ahead of `big-tree` head to head, and that is bet sizes our file never learned to answer.** Where B bets only our sizes, ours wins 1.95 ± 0.11 and B itself 0.20 ± 0.08: ours is 1.75 ahead.
 - B's foreign sizes cost ours 3.14 ± 0.12 (an upper limit, it holds a cost of B's too): 73% before the flop, 23% on the flop, 4% later. By streets the whole lead is before the flop (+1.26 ± 0.07); on the turn ours is better (-0.19 ± 0.04).
 - **Borrowing B's play at some places is closed.** Every version that wins among strong files (up to +0.91 ± 0.17) loses 1.7 to 2.6 at the exam's three weak kinds, and two of them give fcpa6 more than both their parts do. After a size that ours doesn't know, B's play brings +0.18 ± 0.06 among strong files and -2.14 ± 0.16 at the weak kinds: a caution for the next tree.
-- Whether longer training pays was played too and isn't read yet.
+- **Longer training doesn't pay any more.** `big-tree`'s file after 1,438 million rounds is -0.02 ± 0.02 against the one after 818 among three strangers, and +0.08 ± 0.04 at the three weak kinds. The rule written before says "don't buy", so the next training of this kind is the short one. What is left to win lies in the tree and the card groups.
 - 8,000,000 deals a version and table, 64 cores, about 86 minutes in all, no Spot stop. Seeds 1,318,170, 1,318,172, 1,318,176 to 178, and the open weak players 1,316,700 and 1,317,851.
+
+## The play table on a Windows PC (25 Dec 2026, $0)
+
+- **It works there,** on rented machines at GitHub: one script, `play_windows.cmd`, does everything once Python and Rust are installed, and without Visual Studio. The first time takes 13 to 18 minutes with 4 processor threads and
+  about 3 GB of disk, of which about 2 stay in use.
+- **The same bot as on Linux,** number for number, when it is made with one thread. The robot's 40 hands against it are the same too, and so are those from the small form.
+- **A new check, `windows-play.yml`,** by hand and on pull requests that touch the table or the engine under it: the owner's script on a fresh machine, then all 34 tests of the table.
+- **Nothing changes for the engine on Linux.** `exam`, `lbr6`, `blueprint` and `search` are the same programs before and after, byte for byte. The code's mark changes all the same, to `7794dcccda40b7aa`: the fourth exam needs
+  the new one before it starts.
+- **Not shown:** a real PC at home, Windows 10 or 11, the big file, a Mac. No strength question was asked. `runs/small_own_file/WINDOWS.md`; no seeds.
 
 ## Research notes (paraphrased, with sources)
 

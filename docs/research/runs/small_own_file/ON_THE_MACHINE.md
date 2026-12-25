@@ -32,6 +32,11 @@ mkdir -p "$OUT/tables" && $B small look "$F" > "$OUT/look.json" && $B small make
 | `check` | Asks every number of the old file in the new one, twice: alone, and with its whole decision. And it looks for anything more in the new one | `the_same` is `true`, `different` is 0, `numbers` is 8,250,834,215: all of them (`six-mwi` with 200 card groups; the file's 16,501,669,795 bytes are exactly these, 1,341 of header and 24 around them) |
 | `cp` | The card groups beside it, so the owner downloads one folder (`docs/PLAY_TABLE.md`, "Our full-size bot, in the small form") | |
 
+## As a step of the rented job
+
+**Done on 25 December 2026, in about a minute: 0.99 GB, none of 8,250,834,215 numbers different.** The second rented job had it as its step `small` (`../exam/after2/`), with the same `make` and `check` as above. It kept the file alone, as `after-big-tree-small.bps`.
+Its `LAUNCH.md`, step 10, then puts the file and its card groups into one folder on the owner's Mac, the way the play table wants it.
+
 ## Time, memory, disk
 
 | | Measured: the lab file of the same tree, 5.1 GB, 4 cores with other work beside | Expected: `big-tree`, 16.5 GB, 64 cores |

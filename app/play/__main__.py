@@ -7,10 +7,10 @@ import sys
 
 
 def main(argv=None) -> int:
-    from . import bots
+    from . import bots, screen
     from .prefs import Prefs
 
-    parser = argparse.ArgumentParser(prog="./run_mac.sh --play", description="Play against our bots, offline, with play chips.")
+    parser = argparse.ArgumentParser(prog=bots.START, description="Play against our bots, offline, with play chips.")
     parser.add_argument("--against", choices=[x.key for x in bots.LINEUPS],
                         help="; ".join(f"{x.key}: {x.title}" for x in bots.LINEUPS))
     parser.add_argument("--bot", metavar="FILE", help="the strategy file, or its name as the engine writes it: "
@@ -23,6 +23,7 @@ def main(argv=None) -> int:
 
     from .window import PlayWindow
 
+    screen.before_qt()
     prefs = Prefs.load()
     if args.against:
         prefs.lineup = args.against
@@ -33,7 +34,10 @@ def main(argv=None) -> int:
     app = QApplication.instance() or QApplication(sys.argv[:1])
     app.setApplicationName("PokerScribe")
     window = PlayWindow(prefs)
+    screen.fit(window)
     window.show()
+    if args.against or args.bot is not None or args.speed:
+        prefs.save()  # at once: somebody may end the Terminal instead of closing the window
     return app.exec()
 
 

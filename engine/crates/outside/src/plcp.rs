@@ -30,7 +30,8 @@ use std::io;
 use std::path::Path;
 
 use abstraction::HandIndexer;
-use memmap2::{Advice, Mmap};
+use blueprint::Advice;
+use memmap2::Mmap;
 use nlhe::Card;
 
 const MARKER: &[u8; 8] = b"PLCP1\0\0\0";
