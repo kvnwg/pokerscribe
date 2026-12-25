@@ -6,11 +6,11 @@
    "about": "Tables of single real people: our best bot, its file alone, R4, and the average at its safe price (not chosen, and not safe-tested on this file)",
    "on": "yes",
    "expects": 9, "minutes": 15, "limit": 30,
-   "needs": ["big-tree", "r4", "b"],
+   "needs": ["big-tree", "r4"],
    "build": [["folk", "example", "seats"]],
    "known": [
     {"name": "people", "cmd": ["{program:seats}", "--agent", "tag,lbr-call", "--seed", "1317844", "--first", "0", "--sessions", "20", "--hands", "300", "--threads", "{threads}"]},
-    {"name": "b", "cmd": ["{program:seats}", "--agent", "{agent:b},{agent:b-council},{agent:b-average},{agent:b-average-006}", "--seed", "1317844", "--first", "0", "--sessions", "20", "--hands", "300", "--threads", "{threads}"]}
+    {"name": "b", "needs": ["b"], "cmd": ["{program:seats}", "--agent", "{agent:b},{agent:b-council},{agent:b-average},{agent:b-average-006}", "--seed", "1317844", "--first", "0", "--sessions", "20", "--hands", "300", "--threads", "{threads}"]}
    ],
    "runs": [
     {"to": "part-0.jsonl", "cmd": ["{program:seats}", "--agent", "{agent:big-tree-council},{agent:big-tree},{agent:big-tree-average},{agent:r4}", "--seed", "1317844", "--first", "0", "--sessions", "200", "--hands", "300", "--threads", "{threads}"]},

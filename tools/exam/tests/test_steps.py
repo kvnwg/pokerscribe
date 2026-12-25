@@ -139,6 +139,25 @@ def test_a_known_reading_that_differs_in_the_last_digit_stops_the_whole_job(lab)
     assert not any(x.startswith("never") for x in other.calls()) and not (other.dir / "after-next.json").exists()
 
 
+def test_the_outside_file_is_fetched_only_while_something_still_needs_it(lab, monkeypatch):
+    fetched = []
+    monkeypatch.setattr(S.Steps, "fetch", lambda self: fetched.append(self.where("b")["path"]))
+    lab.cfg["fetched"], lab.cfg["agents"]["b"] = ["b"], "plcp:{b}"
+    known = {"name": "b", "cmd": ["{program:tool}", "rows", json.dumps(ROWS), "{agent:b}"], "rows": ROWS, "needs": ["b"]}
+    lab.step("folk", ["one"], ["two"], known=[known])
+    assert lab.job().run() == 0 and lab.state("folk")["state"] == "done" and len(fetched) == 1 and any(fetched[0] in x for x in lab.calls())
+    # A new machine: the reading came back from the bucket, one of the two results didn't, so the step goes on without the outside file.
+    os.remove(lab.dir / "after-folk--1.txt")
+    os.remove(lab.dir / "after-folk.json")
+    shutil.rmtree(lab.dir / "work", ignore_errors=True)
+    assert lab.job().run() == 0 and lab.state("folk")["state"] == "done" and len(fetched) == 1 and (lab.dir / "after-folk--1.txt").exists()
+    lab.step("where", ["{file:b}"], needs=["b"])        # another step needs it for its own tables
+    shutil.rmtree(lab.dir)
+    lab.dir.mkdir()
+    (lab.dir / "big.bps").write_text("big")
+    assert lab.job().run() == 0 and lab.state("where")["state"] == "done" and len(fetched) == 2
+
+
 def test_what_is_finished_goes_out_while_the_step_runs_and_comes_back_on_a_new_machine(lab, monkeypatch):
     monkeypatch.setattr(S, "SETTLED", 0.05)
     lab.step("script", runs=[{"cmd": ["{program:tool}", "files", "{out}", "0.6"], "env": {"WORD": "at {scratch}"}}])
