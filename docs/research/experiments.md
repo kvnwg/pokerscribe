@@ -12405,7 +12405,7 @@ very players. bb/100 more than the plain file, sessions of 300 hands, two lab fi
 - **Same rounds as `big-tree`**, so that the exam compares two files that differ in one thing. Each early file plays the finished `big-tree`, and each seating is read by itself.
 - **The dry run passed:** two machines, one Spot stop, three files with the right checksums, on the bigger tree with 10 card groups.
 - **The open risk:** somebody who doesn't err may take more from a file that learned among players who do. BR6 in the same tree, for both files, is what can show it.
-- **The price doesn't grow with more training** (a lab at three players, `grows/` there, read at 16:22 UTC): for the hand of 0.005 it is -0.36, -0.81 and -0.29 ± 0.04 after 0.25, 1.25 and 6.25 million rounds, for 0.02 it falls from -3.43 to -1.82. The kit stays parked.
+- **The price doesn't grow with more training** (a lab at three players, `grows/` there, read at 16:22 UTC): for the hand of 0.005 it is -0.36, -0.81 and -0.29 ± 0.04 after 0.25, 1.25 and 6.25 million rounds, for 0.02 it falls from -3.43 to -1.82. fcpa6 wins 2.36 ± 0.93 more from the longest files with 0.005, as in the free check. The kit stays parked.
 
 ## Reading weak players better: corrected models help a little, and only where we don't know the maker (25 Dec 2026, $0)
 
