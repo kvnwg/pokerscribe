@@ -18,14 +18,15 @@ if ROOT not in sys.path:
 from tools.exam import make_config as MC  # noqa: E402
 
 PAGE = "lab.json"
-FIELDS = ("passed", "form", "next council", "practised with", "p", "lab's c", "lab's P", "file", "br6", "dearer")
+FIELDS = ("passed", "form", "next council", "practised with", "p", "lab's c", "lab's P", "file", "br6")
 FILE = ("name", "run", "file", "bytes", "sha256")
 # Which players come from the makers of a kind of practice partner (two_files/PLAN.md, "The files and the honest tables"). Nobody ever practised with `gut`.
 RELATED = {"formula": "G", "amateur": "R", "learned": "TD", "folk": "TD", "gut": ""}
-HONEST = 3                  # so many tables have to be honest, or nobody can say whether the second file is better
+PAIRS = ("GR", "TD")        # whom the second file may practise with: three tables stay honest. Never all four (the manager, 25 December 2026)
 BIG_TREE = 16.5e9           # bytes: the same tree and the same cards give the same size
 BLINDS = 0.65               # what an attacker may win at most for a blind paid (two_files/PLAN.md)
-LOWEST_P = {"S": None, "T": 0.12, "V": 0.19}
+LOWEST_P = {"T": 0.12, "V": 0.20}         # the lab's floors; the job works out both prices anew
+FORMS = {"T": ("T",), "V": ("V",), "T and V": ("T", "V")}
 MAY = {"credit": r"\d+(\.\d+)?", **MC.NEW_COUNCIL_MORE}
 FIGURE = r"([+-]?\d+(?:\.\d+)?) ± (\d+(?:\.\d+)?)"
 
@@ -70,16 +71,13 @@ def missing(page: dict) -> List[str]:
     if set(page) != set(FIELDS) or not isinstance(page["file"], dict) or set(page["file"]) != set(FILE):
         return [f"the page has {', '.join(FIELDS)}, and file has {', '.join(FILE)}"]
     need(page["passed"] == "yes", "passed: the lab's second reading hasn't said yes")
-    need(page["form"] in LOWEST_P, "form: S, T or V")
+    need(page["form"] in FORMS, "form: T, V, or T and V")
     pairs = [x.partition("=")[::2] for x in page["next council"].split("&")]
     need(all(re.fullmatch(MAY.get(k, "(?!)"), v) for k, v in pairs) and len(dict(pairs)) == len(pairs), "next council: V2's words, and only words that a new council may say")
-    with_whom = page["practised with"]
-    need(re.fullmatch("[GTDR]+", with_whom) is not None and len(set(with_whom)) == len(with_whom), "practised with: the second file's kinds of weak players, letters out of GTDR")
-    if with_whom:
-        need(len(honest(with_whom)) >= HONEST, f"practised with: only {' and '.join(honest(with_whom))} would be honest, and {HONEST} tables have to be. The manager decides, this kit doesn't")
+    need(page["practised with"] in PAIRS, f"practised with: {' or '.join(PAIRS)}, the second file's kinds of weak players. With any other choice too few tables are honest")
     need(number(page["p"], 0, 1), "p: how often a weak player sat there, between 0 and 1")
     need(number(page["lab's c"], 0, 1), "lab's c: a price in big blinds")
-    need(page["form"] == "S" or number(page["lab's P"], 0, 1), "lab's P: a price in big blinds")
+    need(number(page["lab's P"], 0, 1), "lab's P: a price in big blinds")
     f = page["file"]
     need(re.fullmatch(r"[a-z0-9-]+", f["name"]) is not None and f["name"] not in MC.our_files(), "file, name: small letters, digits and dashes, and not a file we have")
     need(all(re.fullmatch(r"[\w./-]+", f[k]) for k in ("run", "file")), "file, run and file: where it lies, one word each")
@@ -88,27 +86,22 @@ def missing(page: dict) -> List[str]:
     x = page["br6"]
     need(x == "later" or isinstance(x, dict) and set(x) == {"file2", "big-tree"} and all(re.fullmatch(FIGURE, str(v)) for v in x.values()),
          'br6: {"file2": "+12.3 ± 0.5", "big-tree": "+1.66 ± 0.44"}, or "later", and then the answer can\'t be an exam')
-    x = page["dearer"]
-    need(x == "no" or isinstance(x, dict) and set(x) == {"c", "P"} and all(number(str(v), 0, 1) for v in x.values()), 'dearer: no, or one pair {"c": "0.08", "P": "0.25"}')
     return out
 
 
 def forms(page: dict, second: str = "FILE2") -> Dict[str, str]:
-    """The councils' whole names. The new ones' prices are the lowest that they may have: the job works them out on the real files. ``second``: where the second file is."""
+    """The councils' whole names. The new ones' prices are the lowest that they may have: the job works them out on the real files. V2 only plays beside V, in the step
+    ``price``. ``second``: where the second file is."""
     wrong = missing(page)
     if wrong:
         raise SystemExit(f"{PAGE}: " + "; ".join(wrong))
     with open(MC.FROZEN_COUNCIL, encoding="utf-8") as f:
         today = dict(x.split("=", 1) for x in json.load(f)["options"].split("&"))
     v2 = {**today, **dict(x.split("=", 1) for x in page["next council"].split("&"))}
-    switch = {"second": second, "second-pays": f"{max(br6_asks(page), 0.005):g}"}
-    form = page["form"]
-    w = {"S": {**{k: v for k, v in v2.items() if k != "pays"}, "moves": "off"}, "T": today, "V": v2}[form]
-    if LOWEST_P[form]:
-        w = {**w, "pays": f"{LOWEST_P[form]:g}"}
-    out = {"V0": today, "V2": v2, "W": {**w, **switch}}
-    if page["dearer"] != "no":
-        out["W-dearer"] = {**w, **({"pays": page["dearer"]["P"]} if form != "S" else {}), **switch, "second-pays": page["dearer"]["c"]}
+    base, asks = {"T": today, "V": v2}, max(br6_asks(page), 0.005)
+    chosen = FORMS[page["form"]]
+    out = {"V0": today, **({"V2": v2} if "V" in chosen else {}),
+           **{n: {**base[n], "pays": f"{LOWEST_P[n]:g}", "second": second, "second-pays": f"{asks:g}"} for n in chosen}}
     return {n: "&".join(f"{k}={v}" for k, v in x.items()) for n, x in out.items()}
 
 
@@ -125,8 +118,8 @@ def lab() -> str:
 
 def price() -> str:
     x, page = load("steps.json"), load(PAGE)
-    dollars, extra = x["dollars an hour"] / 60, x["dearer"] if page["dearer"] != "no" else 0
-    minutes = x["start"] + x["end"] + sum(s["minutes"] for s in x["steps"]) + extra
+    dollars, both = x["dollars an hour"] / 60, x["both forms"] if len(FORMS.get(page["form"], ())) > 1 else 0
+    minutes = x["start"] + x["end"] + sum(s["minutes"] for s in x["steps"]) + both
     longest = x["start"] + x["end"] + sum(s["limit"] for s in x["steps"])
     return "\n".join([*(f"{s['name']}: about {s['minutes']} minutes, at most {s['limit']}, ${s['minutes'] * dollars:.2f}" for s in x["steps"]),
                       f"together about {minutes} minutes and ${minutes * dollars:.2f}, cap ${x['cap']:.2f}. With every step at its limit {longest} minutes and ${longest * dollars:.2f}"])

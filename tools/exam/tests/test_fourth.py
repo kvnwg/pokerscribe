@@ -578,6 +578,14 @@ def test_the_chances_page_plays_the_real_exam():
     assert m.kinds_of(["formula=+8.8±2.1", "amateur=-2.1±2.1", "learned=+11.6±2.1"]) == lab
     with pytest.raises(SystemExit, match="each of the three weak kinds once"):
         m.kinds_of(["formula=+8.8±2.1"])
+    # A council that plays further away from today's: a loss among strong files with its error, and wider spreads. They count, and only while they are asked for.
+    six, was = {k: (6.0, 1.0) for k in lab}, dict(m.APART)
+    kinds, strong, apart = m.further([*(f"{k}=+6±1" for k in lab), "strong=-0.1±0.05", "strong-apart=14", "weak-apart=55"])
+    assert m.kinds_of(kinds) == six and strong == (-0.1, 0.05) and apart == {"strong": 14, "weak": 55} and m.further(["strong=-0.2"])[1] == (-0.2, 0)
+    with m.spread(apart):
+        assert m.APART["strong"] == 14 and m.APART["turned"] == 18 and {m.APART[k] for k in lab} == {55}
+        wide = m.by_kind(six, 300, rng, {}, strong)[1]
+    assert m.APART == was and m.by_kind(six, 300, rng)[1] > 0.9 and 0.1 < wide < 0.6 and m.by_kind(six, 200, rng, {}, (-0.6, 0.1))[1] < 0.2
     level = {"formula": 8.8, "amateur": 0.0, "learned": 11.6}
     assert m.chances(level, 0.0, 200, rng, {**m.sizes(), "amateur": 5400})["adopt"] > m.chances(level, 0.0, 200, rng)["adopt"] and m.more_at_one_kind(3600) == pytest.approx(9.75)
     # The sizes that the page prices are the ones the exam plays, and it stays under three hours and its cap.

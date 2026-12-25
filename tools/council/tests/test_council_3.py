@@ -14,7 +14,7 @@ spec.loader.exec_module(kit)
 
 WHOLE = {"passed": "yes", "form": "V", "next council": "credit=5&agree=off&bluffs=agree", "practised with": "TD", "p": "0.2", "lab's c": "0.04", "lab's P": "0.2",
          "file": {"name": "practised", "run": "second-file", "file": "practised.bps", "bytes": "16500000000", "sha256": "a" * 64},
-         "br6": {"file2": "+12.0 ± 0.5", "big-tree": "+1.66 ± 0.44"}, "dearer": "no"}
+         "br6": {"file2": "+12.0 ± 0.5", "big-tree": "+1.66 ± 0.44"}}
 
 
 def page(**other):
@@ -35,8 +35,8 @@ def test_the_page_as_it_stands_makes_no_job():
 
 
 @pytest.mark.parametrize("name, value", [
-    ("passed", "no"), ("form", ""), ("form", "X"), ("next council", "credit=5&clock=1"), ("next council", "credit=5&credit=6"), ("practised with", ""), ("practised with", "TT"), ("p", ""), ("p", "1.5"),
-    ("lab's c", ""), ("lab's c", "-1"), ("lab's P", ""), ("br6", ""), ("br6", {"file2": "12"}), ("br6", {"file2": "12", "big-tree": "+1.66 ± 0.44"}), ("dearer", "yes"), ("dearer", {"c": "0.1"})])
+    ("passed", "no"), ("form", ""), ("form", "S"), ("form", "V and T"), ("next council", "credit=5&clock=1"), ("next council", "credit=5&credit=6"), ("practised with", ""), ("practised with", "GTDR"), ("practised with", "GT"), ("p", ""), ("p", "1.5"),
+    ("lab's c", ""), ("lab's c", "-1"), ("lab's P", ""), ("br6", ""), ("br6", {"file2": "12"}), ("br6", {"file2": "12", "big-tree": "+1.66 ± 0.44"})])
 def test_each_empty_or_wrong_field_is_named(name, value):
     assert kit.missing(WHOLE) == []
     wrong = kit.missing(page(**{name: value}))
@@ -51,10 +51,10 @@ def test_a_file_that_isnt_ours_is_refused(name, value):
     assert len(wrong) == 1 and wrong[0].startswith("file")
 
 
-def test_a_file_that_practised_with_everybody_cant_be_judged():
+def test_three_tables_stay_honest_with_each_pair():
     assert kit.honest("GTDR") == ["gut"]
     assert kit.honest("TD") == ["formula", "amateur", "gut"] and kit.honest("GR") == ["learned", "folk", "gut"]
-    assert "only gut would be honest" in kit.missing(page(**{"practised with": "GTDR"}))[0]
+    assert all(len(kit.honest(x)) == 3 for x in kit.PAIRS)
 
 
 def test_the_price_that_br6_asks_for():
@@ -68,15 +68,13 @@ def test_the_councils_names():
     with open(kit.MC.FROZEN_COUNCIL, encoding="utf-8") as f:
         today = json.load(f)["options"]
     v = kit.forms(WHOLE, "/x/practised.bps")
-    assert list(v) == ["V0", "V2", "W"] and v["V0"] == today
+    assert list(v) == ["V0", "V2", "V"] and v["V0"] == today
     assert words(v["V2"]) == {**words(today), "credit": "5", "agree": "off", "bluffs": "agree"}
-    assert words(v["W"]) == {**words(v["V2"]), "pays": "0.19", "second": "/x/practised.bps", "second-pays": "0.04"}
+    assert words(v["V"]) == {**words(v["V2"]), "pays": "0.2", "second": "/x/practised.bps", "second-pays": "0.04"}
     t = kit.forms(page(form="T"))
-    assert words(t["W"]) == {**words(today), "pays": "0.12", "second": "FILE2", "second-pays": "0.04"}
-    s = words(kit.forms(page(form="S", **{"lab's P": ""}))["W"])
-    assert s["moves"] == "off" and "pays" not in s and s["credit"] == "5"
-    more = kit.forms(page(dearer={"c": "0.08", "P": "0.25"}))
-    assert list(more) == ["V0", "V2", "W", "W-dearer"] and words(more["W-dearer"]) == {**words(v["W"]), "second": "FILE2", "second-pays": "0.08", "pays": "0.25"}
+    assert list(t) == ["V0", "T"] and words(t["T"]) == {**words(today), "pays": "0.12", "second": "FILE2", "second-pays": "0.04"}
+    both = kit.forms(page(form="T and V"))
+    assert list(both) == ["V0", "V2", "T", "V"] and both["T"] == t["T"] and words(both["V"]) == {**words(v["V"]), "second": "FILE2"}
 
 
 def test_the_page_says_what_the_plan_costs():
@@ -89,4 +87,35 @@ def test_the_page_says_what_the_plan_costs():
         assert row.split("|")[3:5] == [f" {s['minutes']} ", f" {s['limit']} "], s["name"]
     minutes = x["start"] + x["end"] + sum(s["minutes"] for s in x["steps"])
     assert f"| **{minutes}** |" in text and f"together about {minutes} minutes" in kit.price()
-    assert (minutes + x["dearer"]) * x["dollars an hour"] / 60 < x["cap"]
+    assert (minutes + x["both forms"]) * x["dollars an hour"] / 60 < x["cap"]
+    # The council's own steps at their limits, without the river's, still end inside the cap.
+    longest = x["start"] + x["end"] + sum(s["limit"] for s in x["steps"] if s["name"] != "river")
+    assert x["steps"][-1]["name"] == "river" and longest * x["dollars an hour"] / 60 < x["cap"]
+
+
+def module(name, *where):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(J.ROOT, "docs", "research", "runs", *where))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def test_the_leads_that_buy_the_exam():
+    """The page's table of leads, played through the exam's own simulation: a bit more than the line says yes, a bit less says no."""
+    m, look = module("exam_fourth_chances", "exam", "fourth", "chances.py"), module("council_3_look", "council", "next_version", "council_3", "look.py")
+    with open(os.path.join(FOLDER, "README.md"), encoding="utf-8") as f:
+        text = f.read()
+    rows = {"**All three kinds alike**": lambda x: (x, x, x), "The weakest kind, with the two others at +5": lambda x: (5, x, 5), "The weakest kind, with the two others at +8": lambda x: (8, x, 8)}
+    for name, leads in rows.items():
+        cells = next(line for line in text.splitlines() if line.startswith(f"| {name} |")).split("|")[2:6]
+        for cell, (chance, apart) in zip(cells, ((0.5, 42), (0.5, 55), (0.8, 42), (0.8, 55))):
+            line, error = float(cell.strip().strip("*")), apart / 1200 ** 0.5
+            with m.spread({"weak": apart}):
+                low, high = (m.by_kind({k: (x, error) for k, x in zip(("formula", "amateur", "learned"), leads(line + more))}, 1500, m.random.Random(2))[1] for more in (-0.7, 0.7))
+            assert low < chance < high, (name, chance, apart, low, high)
+    # The short program that plays whole made-up jobs says the same as the exam's reader.
+    for leads, apart in (((2.5, 2.5, 2.5), 55), ((8.0, 0.0, 8.0), 42)):
+        error = apart / 1200 ** 0.5
+        short = look.chance(look.np.array([leads]), error, apart, look.np.random.default_rng(1), 8000)[0]
+        with m.spread({"weak": apart}):
+            assert short == pytest.approx(m.by_kind({k: (x, error) for k, x in zip(("formula", "amateur", "learned"), leads)}, 3000, m.random.Random(2))[1], abs=0.05)
