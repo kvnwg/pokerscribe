@@ -110,6 +110,20 @@ more sessions play and the plain figure decides. Beside it the best trick on pap
 
 **One more version, fixed on 25 December 2026, 07:11 UTC, before any figure of the weak tables was read: today's council at a price of 0.07.** The 100 sessions on the outside bot's file ask for that price ((0.301 + 2 × 0.020) / 5, rounded up). My 0.09 comes from only 16 sessions. It plays on the same cards as the others, by itself afterwards (`soft.sh seven`), and is read together with them.
 
+**A second round, fixed on 25 December 2026, 07:25 UTC, before any figure of the weak tables was read.** The manager's look at 600 tables of single real people (`../folk/`, branch `claude/gifted-hypatia-gvgjrh`) says that a high price eats most of the gain: the average wins +20.3 ± 2.7 bb/100 more than today's at 0.06, but only +7.4 ± 2.3 more at 0.24. So a council that is safe by what it leaves out may be worth
+more. Leaving out more is cheap to try, after the weak tables and the best trick above are read:
+
+| Version | Words | What it tries |
+| --- | --- | --- |
+| No extra bluffs, no extra calls | `bluffs=off&calls=off` | It also never calls where the file folds |
+| No thin bets either | `bluffs=off&weak=0.75` | No extra bet or raise with a hand that beats less than 75% of all hands, instead of 60% |
+| Both | `bluffs=off&calls=off&weak=0.75` | |
+
+- **Strikes** as before: the same eight sessions and deals, both attackers, the same rule for the price. No extra bluffs plays its eight more sessions too, because half of its price above 0.10 is the error.
+- **Those whose price is 0.10 or less** play at the weak tables on the same cards as the others. If none is, this round ends there.
+- They are chosen after the others were seen, so whatever they win has to repeat on fresh cards before anybody calls it a gain.
+- If no extra bluffs at 0.15 doesn't win clearly more than today's council (two errors, the four kinds together), leaving out more can't help and the round isn't played.
+
 **The proposal** is the safe version that wins the most over the four kinds together. It is chosen on these cards, so its figure is a little too good, and it still has to pass steps 2 and 3 below.
 
 **Is there a hole in a council that bluffs less than it bets for value?** Folding against it is right, and `fcpa6` reads its exact play and folds rightly. So that is covered. What neither attacker does is plan ahead, for example call now because a bluff on the next street will work.
@@ -129,7 +143,7 @@ On practice cards (8 sessions at two kinds, never counted) the average kept most
 
 ## The programs
 
-`bash build.sh FOLDER TARGET` makes the lab build: this branch, the council's room (`87c3a6d2`; its later commits change no code) and the reader of the outside bot's small file (`e6306d75`), with `on_room.diff`, which lets a council's name carry the words of a trial, and `softer.diff`, the words `rich=`, `bluffs=off` and `folds=off`. It is never pushed. Without those words it plays as before: a
+`bash build.sh FOLDER TARGET` makes the lab build: this branch, the council's room (`87c3a6d2`; its later commits change no code) and the reader of the outside bot's small file (`e6306d75`), with `on_room.diff`, which lets a council's name carry the words of a trial, and `softer.diff`, the words `rich=`, `bluffs=off`, `folds=off`, `calls=off` and `weak=0.75`. The last two came at 07:19 UTC. With the older words the new build played the same rows as the one before (24 deals on the practice seed). It is never pushed. Without those words it plays as before: a
 strike and its plain file from `../../trainer_hands/council_tricks/` came out the same, all 600 rows.
 
 `strike` (new, `engine/crates/council/examples`) plays the strikes of a session in one program, with the same rows as `search lbr6`. `step1.sh` plays step 1, `soft.sh` the search for a safe version, `read.py` reads both.
