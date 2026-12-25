@@ -52,6 +52,7 @@ impl Practice {
                 let doubles = &others.doubles[dice.below(others.doubles.len())];
                 Practice::Double(Arc::clone(doubles), dice.below(doubles.len()))
             }
+            Kind::Wrong => panic!("nobody of kind W is made for practice"),
         }
     }
 }

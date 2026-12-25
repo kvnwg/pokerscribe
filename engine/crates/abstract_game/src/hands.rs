@@ -23,6 +23,7 @@ use cfr::{draw_hands, After, HandGame, Payoff, Point, Rng};
 use nlhe::{Card, HandRanker, Street, MAX_PLAYERS};
 
 use crate::bucket::Bucketer;
+use crate::goal::Goal;
 use crate::ranker::EvalRanker;
 use crate::table_game::{TableGame, TableNext};
 use crate::Ending;
@@ -265,16 +266,20 @@ fn rank(hole: [Card; 2], board: &[Card; 5]) -> u32 {
 }
 
 /// What `ending` pays seat `player`, whose hand is compared with the best rank among the
-/// others still in.
+/// others still in, in big blinds or as `goal` feels about them.
 fn payoff(
     ending: &Ending,
+    goal: Option<&Goal>,
     seats: usize,
     player: usize,
     mut rank_of: impl FnMut(usize) -> u32,
 ) -> Payoff {
     let mine = ending.committed[player];
     let pot = ending.committed[..seats].iter().sum::<u32>() - ending.rake;
-    let bb = |won: u32| ((won as f64 - mine as f64) / 100.0) as f32;
+    let bb = |won: u32| {
+        let won = (won as f64 - mine as f64) / 100.0;
+        goal.map_or(won, |goal| goal.feels(won, ending.way(player))) as f32
+    };
     let me = 1u8 << player;
     if ending.contenders & me == 0 {
         return Payoff::Same(bb(0));
@@ -418,12 +423,17 @@ impl<B: Bucketer + Sync> HandGame for TableGame<B> {
         }
     }
 
+    fn slip(&self) -> f64 {
+        self.goal().map_or(0.0, |goal| goal.slip)
+    }
+
     fn payoff(&self, deal: &mut HandDeal, ending: u32, player: usize) -> Payoff {
         let HandDeal {
             hole, board, ranks, ..
         } = deal;
         payoff(
             &self.tree().endings()[ending as usize],
+            self.goal(),
             self.players(),
             player,
             |seat| {

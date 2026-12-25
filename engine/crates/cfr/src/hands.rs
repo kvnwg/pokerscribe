@@ -132,6 +132,13 @@ pub trait HandGame: Game + Sync {
 
     /// What ending `ending` pays `player`.
     fn payoff(&self, deal: &mut Self::Deal, ending: u32, player: usize) -> Payoff;
+
+    /// How often the *other* players do any of their actions, each as likely, instead of what they meant to: the trained
+    /// player then learns to answer moves that nobody at its table would choose. Their averages keep what they meant.
+    /// 0, and no random number spent on it, unless a game says so.
+    fn slip(&self) -> f64 {
+        0.0
+    }
 }
 
 /// Moves `keep` of `hands` hands to the front, every choice of them equally likely: `swap`
@@ -712,6 +719,10 @@ impl<G: HandGame> Traversal<'_, G> {
         };
         if let Some(added) = &mut self.added {
             added.strategies += sums as u64;
+        }
+        let slip = self.game.slip();
+        if slip > 0.0 && self.rng.next_f64() < slip {
+            return self.rng.below(actions);
         }
         self.rng.sample(probs)
     }

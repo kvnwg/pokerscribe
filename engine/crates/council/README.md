@@ -19,6 +19,9 @@ results: `docs/research/runs/council/PLAN.md`.
 
 Twelve of each kind are asked about each opponent (six in the audit's program).
 
+**A fifth kind, W, is there for tests and off unless it is named** (`wrong.rs`): players who think a hand through but want the wrong thing. Each is a small
+strategy file whose training had bent results (`training.goal` in the blueprint README). `kinds=GTDRW&wrong=DIR` asks them too, with `DIR` the folder of the files
+and their card groups. `docs/research/runs/council/kinds/README.md` has who they are and what they bring.
 **A fifth kind, off unless its letter is asked for: P, single people** (`people.rs`), 200 of them. Each is one small network with a style of its own, by the
 maker of `engine/crates/folk`, learned from other sites' hands than the folk (`data/README.md`). They have moods: what they do hangs a little on what everybody saw them win and lose. No council
 that is frozen or sits an exam asks them. What they are worth: `docs/research/runs/council/people/`.
@@ -119,8 +122,11 @@ the very strategies that sit there. That last one is **a measuring tool and no b
 error taken off, more deals, all kinds in one pot) can't be asked for by a name either. `docs/research/runs/council/room/room.py` reads it, `README.md` there has what came out.
 
 **How well our models foretell a player**, `--example bits`: bits lost for each decision, with the player's cards known, by the truth, the right maker, each kind, softer weights and models that are fitted during the session. `docs/research/runs/council/reading/bits.py` reads it.
-Its ways of reading are switches of `room` too, off by default and without an agent's name: `within=P` and `between=P` (a model counts by its fit to the power P, within its kind and between the kinds; above 1 it is a number of hands N, and the power is N / (N + hands)), `pull=B:A:F` (every model asked
-is corrected towards what this player did, `B` and `A` say how strongly it is pulled back before and after the flop, `F` is the least chance of any move) and `fitted=N` (how many models of a kind are corrected, 64). `docs/research/runs/council/reading/README.md` has what came out: nothing that is adopted.
+Its ways of reading are switches of `room` too, off by default and without an agent's name: `within=P` and `between=P` (a model counts by its fit to the power P, within its kind and between the kinds; above 1 it is a number of hands N, and the power is N / (N + hands)), `keep=X` (with `between=`: every kind keeps the part X of an equal say, whatever it foretold), `pull=B:A:F` (every model asked
+is corrected towards what this player did, `B` and `A` say how strongly it is pulled back before and after the flop, `F` is the least chance of any move) `fitted=N` (how many models of a kind are corrected, 64), and `deals=X` (X times the deals for every kind, to compare few kinds with many at the same number of deals in all). `docs/research/runs/council/reading/README.md` has what came out: nothing that is adopted. `keep=` is from `docs/research/runs/council/say/README.md`: better in bits, stopped in chips.
+`shy=C:C:C:C:C:C` (or `shy=G..._T..._D..._R...`, six numbers for each kind) makes the models fold to big bets more often than they say, by six sizes of bet: `docs/research/runs/council/big_bets/README.md`, whose counting and asking is `examples/big.rs`.
+
+**What the players of kind W are like**, `--example wrong`: how many hands each plays, raises, folds and shows among practice players, and what it wins.
 
 **What players give away**, `--example gifts`: somebody sits down with five copies of our file, and every move is priced against the file's own,
 with the player's cards and with what the others would hold. No council plays. `docs/research/runs/council/shown.py` reads it.

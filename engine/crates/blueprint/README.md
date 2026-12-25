@@ -194,6 +194,23 @@ that reads a strategy file reads these.
 - With several threads no update is lost (`cfr`'s README); one thread repeats bit for bit.
 - Early work, speeds and the agreement test's tolerances: `docs/research/runs/fast_trainer/README.md`.
 
+### Players who want the wrong thing (`training.goal`)
+
+`"goal": {"curious": 0.3, "scared": 1.0}` in a table spec bends what a hand's result is worth to everybody at the table (`abstract_game::Goal`).
+The file then plays well for a wrong goal. **It makes models of weak players for the council, never a file of ours.** Off unless a spec names it.
+
+| Name | What it bends | From, to |
+| --- | --- | --- |
+| `curious` | this part of a loss doesn't hurt if the cards were shown | 0 to 0.99 |
+| `bored` | every fold hurts by so many big blinds more | 0 to 10 |
+| `stubborn` | what was put in and folded counts for this much more | 0 to 10 |
+| `scared`, `greedy` | every big blind lost (won) beyond ten counts for this much more | 0 to 10 |
+| `proud` | a pot won without a showdown counts for this much more | 0 to 10 |
+| `blind` | a big result counts for less than its size | 0 to 0.99 |
+| `slip` | no goal: how often the others at the table do just anything during the training. Needs `every_hand` | 0 to 0.99 |
+
+A strategy file names the goal it was trained for (`info`). Forty-eight such players: `docs/research/runs/council/kinds/goals.py`.
+
 A strategy file's **fingerprint** (`info`, `train`'s and the stages' lines,
 `StrategyFile::fingerprint`) is a hash of the file without its training time. The file's own checksum
 covers the time, so two runs with the same result differ in it; their fingerprints are the same.
@@ -644,7 +661,7 @@ preflop classes, then the 9 hand categories), so they need no built tables:
 - `tests/big_tree.rs`: `six-mwi`, the bigger tree of `docs/research/runs/big_tree/PLAN.md`. It is the lab's
   tree, the bot reads each of its lines as itself and a limp never as a raise, and it trains, stops, resumes and
   plays at a table with today's.
-- `tests/every_hand.rs`: runs that update every hand at once. The same seed gives the same file, and
+- `tests/every_hand.rs`: runs that update every hand at once, and a wrong goal named in a spec. The same seed gives the same file, and
   a resume the run in one session, byte for byte; a spec without `hands_per_deal` trains the file and
   the checkpoint that `main` trained before the setting was there (hashes recorded on it, at 2, 3 and 6
   seats); situations never visited or never averaged are

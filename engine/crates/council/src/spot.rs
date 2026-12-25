@@ -1,5 +1,7 @@
 //! What everybody at the table can see when a player acts, and what the player then did.
 
+use std::sync::Arc;
+
 use nlhe::{Action, State, Street, MAX_PLAYERS};
 
 use crate::doubles::{self, Situation};
@@ -141,6 +143,8 @@ pub struct Seen {
     pub cell: usize,
     /// The spot as the doubles see it.
     pub situation: Situation,
+    /// The hand before the move, for a player who looks for itself ([`crate::wrong`]).
+    pub at: Arc<State>,
     /// The spot as single people see it, with the player's own moods if anybody knows them ([`crate::people`]).
     pub sight: Sight,
 }
@@ -154,6 +158,7 @@ impl Seen {
             did: Did::of(action),
             cell: learned::cell(s),
             situation: doubles::situation(s),
+            at: Arc::new(s.clone()),
             sight: people::sight(s),
         }
     }

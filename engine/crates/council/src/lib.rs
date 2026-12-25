@@ -4,7 +4,7 @@
 //! standard error, and after weighing what it would cost against copies of our own file.
 //!
 //! - [`models`] holds the four kinds: [`invented`] players, types [`learned`] from recorded hands,
-//!   [`doubles`] of single people, hand-written [`amateur`]s.
+//!   [`doubles`] of single people, hand-written [`amateur`]s. A fifth, off unless asked for: players with a [`wrong`] goal.
 //! - [`reading`] turns the moves everybody saw into what each model says about the hidden cards.
 //! - [`playout`] deals hidden cards and plays the hand out; [`rule`] compares the moves.
 //! - [`notes`] remembers how each player of a session has played (a switch).
@@ -33,20 +33,22 @@ pub mod playout;
 pub mod practice;
 pub mod reading;
 pub mod rule;
+pub mod shy;
 pub mod spot;
 pub mod strategy;
 pub mod unlike;
+pub mod wrong;
 
 use lbr::{ActionProbs, PublicState, Strategy};
 use arena::View;
 use nlhe::{Action, Card};
 
 /// Whether a number is one of those that `docs/research/seeds.json` gives to the council's measuring programs, for cards: `council-play`,
-/// `council-tricks`, `council-reading`, `council-room-safety`, `council-people`, `council-next-version`, `council-after-next`, `council-planner`. They refuse
-/// every other one.
+/// `council-tricks`, `council-reading`, `council-room-safety`, `council-people`, `council-kinds`, `council-next-version`, `council-after-next`, `council-say`,
+/// `council-planner`. They refuse every other one.
 pub fn is_ours(seed: u64) -> bool {
-    matches!(seed, 1_317_111..=1_317_200 | 1_317_781..=1_317_800 | 1_317_881..=1_317_980 | 1_317_986..=1_318_045 | 1_318_256..=1_318_275 | 1_318_461..=1_318_520
-        | 1_318_561..=1_318_620)
+    matches!(seed, 1_317_111..=1_317_200 | 1_317_781..=1_317_800 | 1_317_881..=1_317_980 | 1_317_986..=1_318_045 | 1_318_106..=1_318_165 | 1_318_256..=1_318_275
+        | 1_318_461..=1_318_620)
 }
 
 /// A strategy the council can stand on. `chances` is asked millions of times, so a strategy that

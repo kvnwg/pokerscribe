@@ -10,8 +10,10 @@ use council::models::{Kind, Model};
 use council::practice::{Others, Practice};
 use nlhe::Action;
 
-/// The seeds of the players and of the cards: the better reading's.
-pub const SEEDS: std::ops::RangeInclusive<u64> = 1_317_881..=1_317_940;
+/// Whether a seed of the players or of the cards is one of the better reading's, of the page about more kinds or of the one about each kind's say.
+pub fn seed(seed: u64) -> bool {
+    (1_317_881..=1_317_940).contains(&seed) || (1_318_106..=1_318_165).contains(&seed) || (1_318_521..=1_318_560).contains(&seed)
+}
 
 /// People whom the council's library has never seen, from the audit's "odd" files.
 fn others() -> &'static Others {
