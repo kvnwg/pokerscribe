@@ -160,6 +160,19 @@ P of the floor of 0.03 is measured now (`played3`, the four makers together). A 
 **The repeat** (written at 06:07 UTC, before it plays): sessions 40 to **119** of the same seeds, 80 a kind and not 40. The lead is smaller than at our own players, and 40 sessions would miss a true lead of 20 nearly every other time. Read once, when all have played. It asks for 2.5 errors by itself, the first 40 sessions not
 counted. With the account beside it, in the same sessions, for the record.
 
+**The repeat failed, read at 06:33 UTC:** without caution and without the related kind +7.5 ± 5.3 more than the average on 80 new sessions a kind, 1.4 errors (formula +22 ± 11, amateur -4 ± 10, learned +5 ± 7). In chips it is +18.2 ± 6.6, but the priced figure is the one that counts. **So by the rule of this plan the fitted
+models aren't shown to win more without caution.**
+
+**One question more, with caution** (written at 06:33 UTC, before any of it plays). On sessions 0 to 39 the fitted models with today's caution (`agree=off`, one error off, the hedge and the gate) were 15.3 ± 3.8 ahead of the average with the same caution, and with the account 5.9 ± 3.2. A version would be fielded with caution, so this is the comparison
+that matters in the end, but it wasn't the one that decides here, and it was picked after it was seen. So it gets a test of its own: **sessions 120 to 199** of the same seeds, which nobody has looked at, 80 a kind, without the related kind. Two figures, each asked for 2.5 errors by itself, priced, the three kinds together: with the usual caution,
+and with the account. No other sessions are added afterwards, whatever comes out. If the first wins, the README says "with caution, shown once and repeated; without caution, not"; if it doesn't, the fitted models are a hint and nothing more.
+
+This takes the place of the account's runs on sessions 40 to 119.
+
+**Seen afterwards, and predicted for the new sessions** (06:36 UTC, sessions 120 to 199 are playing and unread). The lead without caution by hands of the session, the three kinds together: hands 1 to 30 -2 ± 23 and -23 ± 17, hands 31 to 100 -11 ± 14 and -5 ± 11, **hands 101 to 300 +34 ± 8 and +17 ± 6** (sessions 0 to 39,
+and 40 to 119). So the corrections may only help once there are enough hands, and hurt before. That was found by looking, so it counts for nothing yet. The prediction: in the new sessions with the usual caution the lead in hands 101 to 300 is above zero by 2.5 errors. It is a third figure and decides nothing about the
+candidate as it stands. If it comes true, a version that starts to fit after 100 hands is worth a test of its own.
+
 ## Seeds
 
 | What | Players | Cards |
@@ -172,7 +185,7 @@ counted. With the account beside it, in the same sessions, for the record.
 | Chips at the practice players, for learning | 1,317,891 | 1,317,904 (G), 905 (T), 906 (D), 907 (R) |
 | Chips at the practice players, for checking | 1,317,893 | 1,317,908 (G), 909 (T), 910 (D), 911 (R) |
 | Chips, beside step 3 | 1,316,608 | the room's 1,317,731, 1,317,732, 1,317,733 |
-| Chips, fresh players and cards (sessions 0 to 39 the test, 40 to 119 the repeat) | 1,316,694 | 1,317,901 (formula), 1,317,902 (amateur), 1,317,903 (learned) |
+| Chips, fresh players and cards (sessions 0 to 39 the test, 40 to 119 the repeat, 120 to 199 the question with caution) | 1,316,694 | 1,317,901 (formula), 1,317,902 (amateur), 1,317,903 (learned) |
 | Second round: bits in sessions the council plays | 1,317,891 and 1,316,608 again | 1,317,881 |
 
 40 sessions a kind. The others are held for follow-ups. The 200 others of the right maker are the room's (1,317,723). The lab file is made as in the room's plan: 60 card groups, 128 hands a deal, 30 million rounds, training 1,317,721. Four threads don't

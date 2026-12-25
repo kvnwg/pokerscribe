@@ -1,6 +1,6 @@
 # Reading weak players better
 
-**Not final, 25 December 2026, 05:10 UTC. The first try with fitted models failed in chips at the exam's tuning players. A second try is being chosen at our own players.** `PLAN.md` has what was fixed beforehand. $0.
+**Not final, 25 December 2026, 06:40 UTC. The second try with fitted models (a floor of 0.03) won once at players nobody had looked at, +19.8 ± 6.5, and the repeat on twice as many sessions says +7.5 ± 5.3. So without caution it isn't shown.** A last question, with today's caution, is playing. `PLAN.md` has what was fixed beforehand. $0.
 
 ## Bits of the known ones
 
@@ -50,7 +50,7 @@ Fresh players of our own four makers, none of them in the council's library, 20 
 | Only a floor of 0.1 under every move | -0.072 ± 0.009 | -0.104 ± 0.010 |
 | **Fitted models, pull 1, floor 0.1** | -0.144 ± 0.013 | **-0.156 ± 0.013** |
 
-**Fitted models save about a third of the lost bits, softer weights about an eighth.** Once the models are fitted, the weights hardly matter. A part of the gain is only a floor: our models say "never" too often.
+**Fitted models save about a third of the lost bits, softer weights about a seventh.** Once the models are fitted, the weights hardly matter. A part of the gain is only a floor: our models say "never" too often.
 
 ## The candidates at our own practice players, in chips
 
@@ -104,6 +104,31 @@ The players and cards of the known ones, 40 sessions a kind, **without the relat
 
 **They fail, by five errors, with fewer bits.** So the measure missed something: in the plain file's sessions people hardly ever face the raises that the council makes. In sessions that the council plays itself, the floor of 0.1 makes the fitted models worse than the average at the amateur kind, and a
 floor of 0.01 makes them better (`PLAN.md`, "The second round").
+
+## The second candidate at fresh players, in chips
+
+Tuning seed 1,316,694, 40 sessions a kind, **without the related kind of model**, priced. `pull=1:1:0.03`, chosen at our own players.
+
+| bb/100 over the plain file | Formula | Amateur | Learned | Together | The lead |
+| --- | --- | --- | --- | --- | --- |
+| No caution: the average | +178 ± 12 | -32 ± 9 | +40 ± 10 | +62 ± 6 | |
+| **No caution: fitted models** | +182 ± 13 | -4 ± 15 | +68 ± 9 | **+82 ± 7** | **+19.8 ± 6.5** |
+| The usual caution: the average | +76 ± 7 | +5 ± 7 | +14 ± 4 | +32 ± 4 | |
+| **The usual caution: fitted models** | +98 ± 8 | +13 ± 8 | +31 ± 4 | **+47 ± 4** | **+15.3 ± 3.8** |
+| With the account: the average | +59 ± 8 | +3 ± 6 | +11 ± 4 | +24 ± 3 | |
+| With the account: fitted models | +69 ± 8 | +10 ± 7 | +11 ± 3 | +30 ± 4 | +5.9 ± 3.2 |
+
+The lead without caution decides, and it asked for 2.5 errors: it has 3.0.
+
+**The repeat, 80 new sessions a kind, without caution, fails:**
+
+| bb/100 over the plain file | Formula | Amateur | Learned | Together |
+| --- | --- | --- | --- | --- |
+| The average | +163 | -5 | +50 | +69 ± 5 |
+| Fitted models | +185 | -9 | +54 | +77 ± 5 |
+| **The lead** | +22 ± 11 | -4 ± 10 | +5 ± 7 | **+7.5 ± 5.3** |
+
+That is 1.4 errors and it needed 2.5. The first 40 sessions aren't counted in it.
 
 ## A fault in the measure, found and mended (05:20 UTC)
 
