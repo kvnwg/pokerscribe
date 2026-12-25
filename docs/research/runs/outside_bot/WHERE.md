@@ -32,7 +32,7 @@ These are two views of the same lead, so they aren't added to each other. B is *
 1. **It should know more of the sizes that others bet.** That matters more than more card groups or more rounds on one street, as far as this lab can see. What counts is that the file has learned to *answer* them, not that it bets them.
 2. **B's sizes that ours doesn't have:** before the flop, opens to 2, 3.5 and 6 big blinds (we open to 2.5) and re-raises of 0.75 and 1.25 pots; on the flop in pots of two, bets of half the pot and the pot (we have a third, three quarters and one and a half);
    in pots of three or more, a bet of the pot; and raises of the pot in pots of two (we have three quarters). On the turn and river its two bets, half and full pot, are ours too.
-3. **Which of these matter most isn't known yet.** A size met before the flop counts as foreign for the rest of the hand. So the split by sizes can't tell an open to 3.5 from a pot bet on the flop. A small extra test for that is below.
+3. **Those before the flop matter most** (73%), then those on the flop (23%). See "Which foreign sizes?" below.
 4. **Adding exactly B's sizes would partly be training against B.** People bet other sizes again. So such a tree has to show its gain against the strangers and the weak tables too, not only against B.
 
 **What the lab can't say.** The lab file has 60 card groups and 40 minutes of training. `big-tree` has the same bets, but far better answers. The 2.8 from foreign sizes is already more than `big-tree`'s whole 1.3. So either `big-tree` answers them better,
@@ -68,10 +68,36 @@ before the flop we play our hands, and after it B plays on as if it had come wit
 **One more version, added at 11:40 UTC, after this reading and before it was played: `foreign`.** B answers only where somebody else has bet a size that our menu doesn't have. The first answer points to it: if misread sizes are the leak, this repairs it without training.
 It is played on the same fresh deals, weak tables and attacker as the others. The whole second half is played again with today's program, so the old figures must come out the same.
 
-## Which foreign sizes? (added at 11:13 UTC, after the first reading, before this test was built)
+## Which foreign sizes? Mostly those before the flop (11:57 UTC)
 
-**Three places: before the flop, the flop, the turn and river.** Five players play B, but bet only our sizes at some of the three places and B's own at the others. All eight combinations are played (two of them we have). So the misreading cost of 2.94 splits
-into the three places, averaged over every order as above. The same cut for B's own seat among five of ours. The same 2,000,000 deals (seed 1,318,167). It explains a figure and chooses nothing. By `where/sizes.sh`, read once by `read.py places`.
+**In one sentence:** 73% of what foreign sizes cost us is lost to sizes bet before the flop, 23% to sizes on the flop, 4% later.
+
+| B's foreign sizes | What they cost us | Of it |
+| --- | --- | --- |
+| Before the flop | **2.03 ± 0.16** (2.11 among five of B, 1.95 among five of ours) | 73% |
+| On the flop | **0.65 ± 0.06** (0.74 and 0.57) | 23% |
+| On the turn and river | **0.10 ± 0.02** (0.09 and 0.12) | 4% |
+
+Alone and last are close to each other at each place, so the places hardly depend on one another. A size before the flop costs us in the whole hand, not only there: we come to the flop with the wrong hands in mind.
+
+**What B bets** (600,000 hands of six B, `where/results/bet-sizes-of-b.jsonl`):
+
+| Place | Its bets | Ours |
+| --- | --- | --- |
+| First raise before the flop | **to 2 big blinds 67%**, to 2.5 21%, the rest 12% | to 2.5, the small blind to 3 |
+| Second | **1.25 pots 89%**, 0.75 pots 11% | three times the raise |
+| Third | the pot 94% | 2.25 times |
+| First bet on the flop | half the pot 77%, the pot 23% | a third, three quarters, one and a half; half in pots of three or more |
+
+**So for the next tree:** an open to 2 big blinds first, then the bigger re-raise, then half the pot on the flop. The turn and river can stay as they are.
+
+**What was tried before, and what it warns of** (`../s1b/preflop/results/README.md`, 4 December, 10 card groups): a tree with opens to 2 and 5 beside 2.5 was 2.6 times as big. The attacker with many sizes won 69.3 ± 6.8 less from it.
+But after the same number of rounds it lost 7.3 ± 0.8 at the tables of weak bots, so it wasn't taken. A bigger tree needs its training. In the same test, solving the hand anew before the flop when a foreign size comes took 93.6 ± 6.1 from that attacker without any training.
+
+**How it was measured.** Five players play B, but bet only our sizes at some of the three places and B's own at the others. All eight combinations, on the 2,000,000 deals of the first half (seed 1,318,167), averaged over every order as below. The same cut for B's own seat
+among five of ours. By `where/sizes.sh`, read once by `read.py places`. It explains a figure and chooses nothing.
+
+**One more cut, added at 11:57 UTC and still playing:** before the flop, the first raise and the later ones apart.
 
 ## The plan
 

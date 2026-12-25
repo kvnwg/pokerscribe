@@ -35,8 +35,9 @@ pub const PREFIX: &str = "borrow:";
 /// - `foreign`: somebody else has bet or raised in this hand by a size our menu doesn't have there ([`oddness`]: not within 10% of
 ///   one of its bets, counted as what is added to a call);
 /// - `odd-now`: the last raise of this street is such a one, and somebody else's;
-/// - `limped`: somebody else has limped in this hand (called before the flop while nobody had raised).
-pub const WORDS: [&str; 10] = ["pre", "flop", "turn", "river", "two", "more", "blinds", "foreign", "odd-now", "limped"];
+/// - `limped`: somebody else has limped in this hand (called before the flop while nobody had raised);
+/// - `unraised`: nobody has bet or raised on this street yet (the blinds don't count).
+pub const WORDS: [&str; 11] = ["pre", "flop", "turn", "river", "two", "more", "blinds", "foreign", "odd-now", "limped", "unraised"];
 const FOREIGN: u32 = 1 << 7;
 const ODD_NOW: u32 = 1 << 8;
 
@@ -90,6 +91,9 @@ pub fn words(public: &PublicState<'_>, menus: &dyn Offers, sizes: bool) -> u32 {
     let unraised = public.history().iter().take_while(|m| m.street == Street::Preflop && !raise(m.action));
     if unraised.into_iter().any(|m| m.action == Action::Call && m.seat as usize != me) {
         out |= 1 << 9;
+    }
+    if !public.history().iter().any(|m| m.street == public.street() && raise(m.action)) {
+        out |= 1 << 10;
     }
     if !sizes || !public.history().iter().any(|m| raise(m.action) && m.seat as usize != me) {
         return out;
@@ -313,6 +317,10 @@ mod tests {
         assert!(is("flop.more.blinds", &after(&three)) && !is("two", &after(&three)));
         let two = [&three[..], &[Check, RaiseTo(400), Fold]].concat();
         assert!(!is("flop.two", &after(&two[..8])) && is("flop.two.blinds", &after(&two)));
+        // Nobody has raised on the street: a limp and a check don't count, and each street starts anew.
+        for (line, answer) in [(vec![Call], true), (vec![RaiseTo(250)], false), (two[..7].to_vec(), true), (two[..8].to_vec(), false)] {
+            assert_eq!(is("unraised", &after(&line)), answer, "{line:?}");
+        }
         for bad in ["", "rivers", "river+", "!", "all+river"] {
             assert!(Kind::parse(bad).is_err(), "{bad}");
         }
