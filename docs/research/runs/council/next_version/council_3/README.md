@@ -24,7 +24,7 @@ FILE2 is a full-size file of the same tree and the same card tables as `big-tree
 3. **council-2 doesn't run.** This is the only council job, and the two river steps ride along here (6 minutes).
 4. **As safe as today's bot, not safer** (20:01 UTC, before any figure). The old bar was +5 bb/100 for somebody who knows everything about us and plans a whole session. Today's bot stands at +10.9 by that measure (+5.7 in the middle). So a new form had to be twice as safe as the bot it is compared with, and that starved FILE2 of hands: it played only 4 to 31% of them in V and 6 to 48% in T (review 2, `../../planner/TWO_FILES_REVIEW.md` on `claude/outside-base-1`). Now today's bot is the bar, by the same program and on the same deals. The floors for P, 0.12 and 0.20, are gone.
 
-**What the new bar costs:** strikes at five open V0 on the real file, **about 4 minutes and $0.10.** On the lab file one session takes 45, 38 and 61 seconds on 4 cores (`fcpa6`, `trap6`, `off6`), so all 16 sessions take 2.4 minutes on 64 cores. The rest is acting weak against V0, and room for a file ten times as big.
+**What the new bar costs:** strikes at five open V0 on the real file, **about 4 minutes and $0.10.** On the lab file one session takes 45, 38 and 61 seconds on 4 cores (`fcpa6`, `trap6`, `off6`), so all 16 sessions take 2.4 minutes on 64 cores. What these strikes book takes half a minute more. The rest is acting weak against V0, and room for a file ten times as big.
 
 **What dropping V2 saves.** It would have played in every step. If the lab's winner is T, V2 is out of all of them: **17 minutes and $0.44 less.** If it is V, V2 stays in step 2 alone, to show what the same council costs without FILE2: 15 minutes and $0.38 less.
 
@@ -201,7 +201,7 @@ The players' seeds are chosen with the kit, from the tuning range and the folk's
 
 For the session that builds the switch. If one of these is missing, a step here can't be played.
 
-1. `strike` and `trap6`'s way in: five councils with FILE2, and in the rows, by deal, **which mode each council was in, whether the hand was charged and what the attacker was booked.** The last one for V0 too.
+1. `strike` and `trap6`'s way in: five councils with FILE2, and in the rows, by deal, **which mode each council was in and whether the hand was charged.** What a strike books comes from `planner` at five councils with the same notes (`--council --notes --slot`), less the same hands at five plain files. It can do that already, tried at V0 on 25 December 2026.
 2. `warm --odds`: for each council also whether a hand of FILE2 is covered, not only an open one.
 3. `planner`: somebody who plays another file (`--who plays:FILE`), so that BR6's answer can be booked, and five seats on another plain file (`--five FILE2`), while the bookings still go by the strong file. **Built, 25 December 2026** (a measuring program, no council code). With the same file in both places it writes the same rows as before, to the last byte.
 4. `lone`: one of ours with weak players and an attacker, with FILE2 as the whole player.
