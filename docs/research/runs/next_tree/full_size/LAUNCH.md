@@ -1,5 +1,7 @@
 # Launch brief: the next tree at full size (`short`, 818 million rounds, cap $7.50)
 
+**DON'T LAUNCH THIS. The lab said no to both forms on 25 December, 18:00 UTC** (`README.md`, the top). The steps are kept as they were, for whoever takes it up again.
+
 What it is for, what it costs and what it risks is in `README.md`. The manager launches from the Mac, in this order. Stop at anything unexpected. Never raise `BUDGET_USD`.
 
 **Before step 0:**

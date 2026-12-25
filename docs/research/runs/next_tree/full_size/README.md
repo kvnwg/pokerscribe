@@ -1,12 +1,29 @@
 # The next tree at full size: the kit
 
-**READY FOR THE PR (25 December 2026, 17:45 UTC): `8f778edb3`,** and the commit with this line, which changes only this page. The form is still empty, so nothing can be launched by a merge.
+**RESULT (25 December, 18:00 UTC): not launched, $0 spent.** The lab read all four pairs of trainings and says no to both forms (`../README.md`, branch `claude/next-tree-1`). In bb/100, minus today's tree at equal time and memory:
 
-- **Both serious repairs are in:** the job asks when the cap stops it, and the small results leave first (`REVIEW.md`).
-- **Checked with them:** the kit's and tools/cloud's tests, 319 engine tests (trainer, file and solver, the long ones too), and the small whole run with the disk kept and the cut at the cap (`dry_run/`).
-- **Not ready, and not needed for `wide`:** the lab's program that plays two files. Its branch meets this one in two files, `docs/research/seeds.json` and `engine/crates/blueprint/src/table_play.rs`.
+| | Strong tables | Weak tables |
+| --- | --- | --- |
+| `wide`, one bigger tree | **-0.40 ± 0.15** | -0.34 ± 0.18, and -1.83 ± 0.30 at the amateurs |
+| `two`, a second file | **-1.10 ± 0.13** | -2.03 ± 0.17 |
 
-**It waits for the lab.** The reading of all four pairs is due about 18:10 UTC. In a first look at one pair `wide` wasn't ahead: -0.16 ± 0.22 among strong files, -0.21 ± 0.29 at weak tables. No step of `LAUNCH.md` runs before `form.json` is filled. $0 spent.
+A file that knows more sizes wins more only from the opponent whose sizes we copied, and pays for it everywhere else.
+
+**The kit is parked, complete and tested.** `form.json` stays empty, so no step of `LAUNCH.md` runs. Nothing is thrown away, and nothing changes in how we train.
+
+**What stays in use, whatever becomes of this tree:**
+
+- **The trainer can hold bigger trees than ever:** past 2^33 numbers, checked at the real size. It looks for room on the disk before it saves, and it saves 1.5 times as fast.
+- **A finished run's small results no longer wait behind a big upload** (`tools/cloud`), and a full-size job ends its training in time for the cap (`tools/full_size/job.py`).
+- **The next kit is quick to make:** a config maker of about 100 lines, and this folder's small files.
+
+**Who wants to wake it up needs, in this order:**
+
+1. **A reason.** `wide` was still catching up: 0.83 ± 0.21 behind after 20 minutes, 0.40 ± 0.15 after 40. Nobody knows whether it ends up ahead or only level. The lab's page names the $0 look that would tell: longer trainings on free machines. Without that, the money buys a guess.
+2. **A yes to the whole price,** about $12 to $13 with the exam and BR6. The lab's `wide` made 0.70 to 0.79 of today's rounds a second. At 0.70 the training costs about 30 cents more than below.
+3. **The lab's `trees.txt` on main** (step 0 compares the menus), the day's Spot price, and the dry run once more if the engine or the job has changed since `8f778edb3`.
+
+From here on this is the page as it stood before that answer.
 
 **Like you're five.** Our best bot, `big-tree`, knows only a few bet sizes. When somebody bets a size it doesn't know, it pretends it was one that it knows, and that costs it money. This training gives it more sizes to know. Everything else is the same as in `big-tree`'s own training. Then both play, but that only shows that nothing is broken. An exam says which one is better.
 
