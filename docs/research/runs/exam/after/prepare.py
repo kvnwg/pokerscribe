@@ -71,7 +71,7 @@ def config(steps: List[dict] = None) -> dict:  # type: ignore[assignment]
     for s in steps:
         for k in s.get("known", ()):
             k["rows"] = known[k["name"]]["rows"]
-        if s.get("kit"):
+        if s.get("kit") and s["on"] == "yes":
             top = os.path.join(ROOT, s["kit"])
             s["kit"] = {"dir": f"{MC.FILES}/{os.path.basename(s['kit'])}", "files": {f: MC.sha256_of(os.path.join(top, f)) for f in sorted(os.listdir(top)) if f.endswith((".py", ".sh"))}}
     exam = MC.base("after-1", "", 1316601)
@@ -160,7 +160,7 @@ def br6(folder: str) -> List[str]:
         x = json.loads(f.read().strip().splitlines()[-1])
     won, se = x["value"]["bb_per_100"], x["value"]["std_err"]
     more = won - R_PLUS[0]
-    said = (f"**No hole: BR6 wins {more:+.2f} more from big-tree than from R+, and {MOST:g} are allowed.** Today's best stays switched, now without a doubt." if more <= MOST else
+    said = (f"**No hole: BR6 wins {more:+.2f} more from big-tree than from R+, and {MOST:g} are allowed.** The check that the exam missed is made, and our best bot stays." if more <= MOST else
             f"**A HOLE: BR6 wins {more:+.2f} more from big-tree than from R+, and only {MOST:g} are allowed.** The owner hears it at once, and the switch is up for decision again.")
     return [said, f"BR6 wins {won:+.2f} ± {se:.2f} from big-tree in its own tree, and {R_PLUS[0]:+.2f} ± {R_PLUS[1]:.2f} from R+ in R+'s (bb/100 of play money, {x['iterations']:,} iterations, "
             f"{x['train_seconds'] / 60:.0f} minutes, {(x.get('peak_resident_bytes') or 0) / 1e9:.0f} GB at most). The bar is on the figures as they are, errors not counted, as in every exam."]
@@ -177,7 +177,16 @@ def small(folder: str) -> List[str]:
             f"It is in the bucket as `{S.PREFIX}big-tree-small.bps`."]
 
 
-READERS = {"folk": read_folk.page, "br6": br6, "small": small}
+def where(folder: str) -> List[str]:
+    """That step's own reader has read already, on the machine (docs/research/runs/outside_bot/where/read.py)."""
+    out = []
+    for name in ("reading.txt", "reading-places.txt", "reading-after.txt"):
+        with open(os.path.join(folder, f"{S.PREFIX}where--{name}"), encoding="utf-8") as f:
+            out.append(f.read().strip())
+    return out
+
+
+READERS = {"folk": read_folk.page, "br6": br6, "small": small, "where": where}
 CALLED = {"done": "done", "off": "switched off", "failed": "**FAILED**", "no time": "**not started**", "stopped": "stopped, and goes on", "started": "playing", "refused": "**REFUSED, and the job stopped**"}
 
 

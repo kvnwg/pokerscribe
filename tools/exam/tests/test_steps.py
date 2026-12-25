@@ -131,7 +131,7 @@ def test_a_wrong_file_ends_only_the_steps_that_need_it(lab):
     assert "checksum is another one" in lab.state("a")["why"] and lab.state("b")["state"] == "done" and not any(x.startswith("never") for x in lab.calls())
 
 
-def test_a_known_reading_that_differs_in_the_last_digit_stops_the_whole_job(lab):
+def test_a_known_reading_that_differs_in_the_last_digit_ends_only_its_own_step(lab):
     known = {"name": "people", "cmd": ["{program:tool}", "rows", json.dumps(ROWS)], "rows": ROWS}
     lab.step("folk", ["yes"], known=[known])
     lab.step("next", ["yes"])
@@ -140,11 +140,12 @@ def test_a_known_reading_that_differs_in_the_last_digit_stops_the_whole_job(lab)
 
     other = Lab(lab.tmp / "other") if (lab.tmp / "other").mkdir() is None else None
     other.step("folk", ["never"], known=[{**known, "rows": [ROWS[0], [0.3, 7.0]]}])
-    other.step("next", ["never"])
-    assert other.job().run() == 2 and other.state("folk")["state"] == "refused" and "didn't repeat" in other.state("folk")["why"]
+    other.step("next", ["yes"])
+    assert other.job().run() == 0 and other.state("folk")["state"] == "failed" and "didn't repeat" in other.state("folk")["why"]
+    assert other.state("next")["state"] == "done" and json.loads((other.dir / "after-folk-known-people.json").read_text())["same"] is False
     n = len(other.calls())
-    assert other.job().run() == 2 and len(other.calls()) == n       # tools/cloud starts it again: it refuses at once
-    assert not any(x.startswith("never") for x in other.calls()) and not (other.dir / "after-next.json").exists()
+    assert other.job().run() == 0 and len(other.calls()) == n       # tools/cloud starts it again: nothing is played a second time
+    assert not any(x.startswith("never") for x in other.calls())
 
 
 def test_the_outside_file_is_fetched_only_while_something_still_needs_it(lab, monkeypatch):

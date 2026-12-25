@@ -98,7 +98,8 @@ def test_br6_is_asked_exactly_as_in_the_exam(cfg, monkeypatch, tmp_path):
     s, w = step(cfg, "br6"), job.where("big-tree")
     fill = {"{program:blueprint}": "/bin/blueprint", "{file:big-tree}": w["path"], "{cards:big-tree}": w["cards"], "{scratch}/answer.bps": os.path.join(job.work, "answer.bps"), "{threads}": "64"}
     assert [fill.get(x, x) for x in s["runs"][0]["cmd"]] == said["cmd"]
-    assert 60 * s["limit"] == said["limit"] and abs(s["gb"] - (J.OWN_TREE["gb"] + J.OWN_TREE["times"] * size / 1e9)) < 0.1
+    # The same rounds, so the same answer. It only gets a quarter of an hour more to finish them.
+    assert said["limit"] == 3600 and s["limit"] == 75 and abs(s["gb"] - (J.OWN_TREE["gb"] + J.OWN_TREE["times"] * size / 1e9)) < 0.1
 
 
 def test_the_settings_are_whole_and_nothing_private_is_printed(kit, tmp_path, monkeypatch):
@@ -134,9 +135,9 @@ def test_the_price_fits_under_the_cap_and_the_limits_leave_room(kit):
     assert cost < cap <= 5 and "together about" in said
     on = [s for s in kit.load("steps.json")["steps"] if s["on"] == "yes"]
     assert all(0 < s["expects"] <= s["minutes"] <= s["limit"] for s in on)
-    # Even if the first step runs into its limit, BR6 still has its own hour before the cap.
+    # Even if both steps run into their limits, the cap isn't reached.
     minutes = cap / kit.PRICE * 60 - 15
-    assert kit.START + on[0]["limit"] + on[1]["minutes"] < minutes
+    assert kit.START + on[0]["limit"] + on[1]["limit"] < minutes
 
 
 def test_the_small_file_goes_out_only_after_a_clean_check(kit, tmp_path):

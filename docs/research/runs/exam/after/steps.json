@@ -22,7 +22,7 @@
    "name": "br6",
    "about": "BR6 against big-tree in its own tree, exactly as the exam would have done it. It needs the machine alone",
    "on": "yes",
-   "expects": 50, "minutes": 60, "limit": 60,
+   "expects": 50, "minutes": 60, "limit": 75,
    "needs": ["big-tree"],
    "build": [["blueprint", "bin", "blueprint"]],
    "gb": 113.6,
@@ -39,9 +39,23 @@
   },
   {
    "name": "where",
-   "about": "Where B's lead comes from: big-tree borrows B's play for one part of the game at a time",
-   "on": "no", "why off": "its commands come from claude/where-b-leads-1",
-   "expects": 0, "minutes": 1, "limit": 1, "runs": []
+   "about": "Where B's lead comes from: big-tree borrows B's play for one part of the game at a time (docs/research/runs/outside_bot/WHERE.md)",
+   "on": "no", "why off": "its programs are on claude/where-b-leads-1, not on main yet",
+   "expects": 15, "minutes": 25, "limit": 40,
+   "needs": ["big-tree", "b"],
+   "build": [["search", "example", "borrow_lead"], ["search", "bin", "search"], ["folk", "example", "borrow_weak"]],
+   "kit": "docs/research/runs/outside_bot/where",
+   "runs": [
+    {"cmd": ["bash", "{kit}/run.sh"],
+     "env": {"LEAD": "{program:borrow_lead}", "BORROW_WEAK": "{program:borrow_weak}", "SEARCH": "{program:search}", "OURS": "{file:big-tree}", "TABLES": "{cards:big-tree}", "B": "{agent:b}",
+             "SEED": "1318170", "FRESH": "1318172", "CARDS": "1318176", "OUT": "{out}", "T": "{threads}"}},
+    {"cmd": ["bash", "{kit}/sizes.sh"],
+     "env": {"LEAD": "{program:borrow_lead}", "BORROW_WEAK": "{program:borrow_weak}", "SEARCH": "{program:search}", "OURS": "{file:big-tree}", "TABLES": "{cards:big-tree}", "B": "{agent:b}",
+             "SEED": "1318170", "FRESH": "1318172", "CARDS": "1318176", "OUT": "{out}", "T": "{threads}"}},
+    {"cmd": ["bash", "{kit}/after.sh"],
+     "env": {"LEAD": "{program:borrow_lead}", "BORROW_WEAK": "{program:borrow_weak}", "SEARCH": "{program:search}", "OURS": "{file:big-tree}", "TABLES": "{cards:big-tree}", "B": "{agent:b}",
+             "SEED": "1318170", "FRESH": "1318172", "CARDS": "1318176", "OUT": "{out}", "T": "{threads}"}}
+   ]
   },
   {
    "name": "small",

@@ -46,7 +46,8 @@ Two main questions, each with one of three sentences, by two errors of the diffe
 
 ## Step 2: BR6 in `big-tree`'s own tree
 
-Exactly as the third exam would have done it: 5,049,849,407 rounds, `linear` and rounds scaled by the size of the file, seed and values 1,316,715, 6 million hands to value it, nothing else running, 60 minutes at most.
+Exactly as the third exam would have done it: 5,049,849,407 rounds, `linear` and rounds scaled by the size of the file, seed and values 1,316,715, 6 million hands to value it, nothing else running.
+**One thing is other than there:** it is ended after 75 minutes and not after 60. 49 are expected. The rounds are the same, so the answer is too, and a slow machine doesn't cost it.
 A test holds the command against the exam's own code. **It needs the repair of `blueprint respond` that came with the exam's result.**
 
 **The bar was written before the exam:** BR6 may win at most 5 bb/100 more from `big-tree` in its tree than from R+ in R+'s, +1.18 ± 0.46. So up to +6.18 there is no hole. The figures count as they are, as in every exam.
@@ -61,8 +62,8 @@ It comes right after step 1, so neither a late step nor the cap can take its hou
 - **A step that fails, or is switched off, never stops the next one.** Each leaves a line that says why.
 - **A step starts only if its time still fits under the cap,** and it is ended at its own limit.
 - **Every result file goes to storage as soon as it is whole.** A new machine takes them back and goes on. Only small files come down to the laptop.
-- **First two known readings,** each played before on another machine: two simple bots at 20 of the tables, and four seats of the outside bot's file at the same 20. If one differs in the last digit, the whole job stops,
-  because then nothing can be set beside B0's and the outside bot's tables. That would cost about $0.50, and BR6 would need a new start with step 1 switched off.
+- **First two known readings,** each played before on another machine: two simple bots at 20 of the tables, and four seats of the outside bot's file at the same 20. If one differs in the last digit, step 1 ends there and plays nothing more,
+  because then nothing could be set beside B0's and the outside bot's tables. BR6 doesn't lean on them, so it goes on.
 - **The sealed people (seeds 1,317,861 to 1,317,880), the exam's sealed seeds and LBR6-wide-H are refused,** on the laptop and again on the machine.
 
 **Does the rented machine's processor count the same?** Yes, as far as it can be tried for free: the note under "The dry run" says how.
@@ -77,4 +78,33 @@ rows, so no source is patched on a paid machine. "The dry run" has the compariso
 - **BR6 knows only sizes of the tree it learns in.** Bets of other sizes were the exam's `off6`: 54.88 from `big-tree`, 55.87 from R4.
 - **BR6 sees the file, not the council.** The council's own attacker was tested on a lab file (+0.8 ± 0.5, 5 allowed).
 
-## The dry run
+## The dry run ($0, 25 December 2026, 10:32 to 11:10 UTC)
+
+**Passed, twice.** The whole job under the real cloud supervisor, on a free container with 4 threads, with a local folder in place of the storage (`dry_run.py`). `dry-run.json` and `dry-run-small-file.json` have the figures.
+Nothing in them says how strong or how fast anything is.
+
+**The stand-in for `big-tree` was made like the real file this time:** the same trainer, the same tree with merged limps, 128 hands a deal, lean storage. Only the card groups are 10 for 200, and it trained for 4 minutes.
+BR6 trained against it and valued its answer. That is where the third exam's job had stopped.
+
+| Step | What happened |
+| --- | --- |
+| Machine 1 | Built the program, downloaded the outside bot's real file (28.3 GB) with its check, and got **both known readings to the last digit**, the real 20 tables each. It played the first 200 tables, 12 hands each, and was stopped like a Spot machine |
+| Machine 2, an empty disk | Took the first 200 tables back from storage and went on with the rest. It didn't download the outside file again, because its reading was made |
+| BR6 | Done, its result in storage |
+| A step that fails on purpose | Got its line with the reason. The next step went on |
+| The end | Every result in storage, the page printed, the machine deleted itself |
+
+**The second time** as the rented machine starts it (Python 3.11, no `HOME`, the system's `PATH`), and with the real programs of `claude/small-own-file-1` for step 5: made, checked, uploaded. The outside file stayed out this time.
+
+**The council of `seats` is the council of the outside bot's tables.** The patched program (`lab.diff` on 56a7d61e) and `seats` give the same rows to the last digit: 20 tables, 4 seats, among them today's council and the average at 0.24.
+
+**The processor.** The machine is ARM, and everything before was played on x86. **`seats` built for ARM, in an emulator, gives the same rows to the last digit:** 5 tables, the same 4 seats. All 20 are also the same with and without the
+processor's combined multiply-and-add, the one step where the two kinds round differently. The outside bot's own program had passed the same check (`../../outside_bot/PLAN_FULL_SIZE.md`).
+
+**What it doesn't show:** 64 threads, BR6 with 70 GB of memory, the real speed, Google itself. The commands of steps 3 and 4 weren't there yet: a small script stood in for each. **They need a dry run of their own before their switch goes on.**
+
+## After the dry run
+
+- **Two small changes by the manager, 25 December 2026, 11:20 UTC, before the launch:** BR6's 75 minutes, and a known reading that ends only its own step (both above, both held by a test). They weren't in the dry runs.
+- **B's tables 600 to 999** and `ON_B.md` should be on main before the answer is read. Without them the second question is answered over 600 tables, and the page says so.
+- **Found on the way:** `tools/big_tree/tests/test_free_check.py` failed on main since `BEST` became `big-tree` (#392), and GitHub didn't run that folder. Both are repaired in the pull request that brings this page.

@@ -13,6 +13,8 @@ What stands in for what:
 - a step whose commands aren't there yet: a script that makes files as such a step does. One of the steps fails on purpose.
 
 Machine 1 builds, repeats the known rows, plays the first 200 tables and is stopped as Google stops a Spot machine. Machine 2 starts with an empty disk and goes on.
+``--quick`` leaves the outside bot's file and its known rows out, for a second run after a change: minutes, not half an hour. As the rented machine starts the job,
+with Debian 12's Python, no HOME and the system's PATH: ``env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin python3.11 docs/research/runs/exam/after/dry_run.py ...``
 Nothing here says how strong or how fast anything is. Writes ``report.json`` in DIR and prints it."""
 import argparse
 import importlib.util
@@ -36,9 +38,12 @@ from tools.cloud.supervisor import ARTIFACTS, STATE, LocalStore, read_json  # no
 from tools.s1b_b.job import sha256_of, tree_digest                          # noqa: E402
 
 S, RUN = prepare.S, "after-dry"
+CARGO = shutil.which("cargo") or "/root/.cargo/bin/cargo"
+RUST = {"CARGO_HOME": os.path.dirname(os.path.dirname(CARGO)), "RUSTUP_HOME": os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(CARGO))), ".rustup")}     # as the machine's config names them
 SEED = "1316656"        # the tuning seed of the third exam's small attackers: BR6's own stays unused
 HANDS = "12"
 BR6 = {"--iterations": "400000", "--linear": "13333,200000", "--seed": SEED, "--value-seed": SEED, "--value-hands": "40000"}
+WHERE = {"SEED": "1318222", "FRESH": "1318225", "CARDS": "1318222", "DEALS": "2000", "PARTS": "2", "FRESH_DEALS": "4000", "SESSIONS": "20", "FOLK_SESSIONS": "20", "ATTACK": "400"}     # that step's practice seeds
 STAND_IN = """import os, sys
 what, *args = sys.argv[1:]
 if what == "fail":
@@ -64,7 +69,7 @@ class DryRun:
         self.a, self.root = a, os.path.abspath(a.root)
         self.src, self.bucket, self.run = os.path.join(self.root, "src", "engine"), os.path.join(self.root, "bucket", "runs"), os.path.join(self.root, RUN)
         self.kit, self.store = os.path.join(self.root, "kit"), LocalStore(os.path.join(self.bucket, RUN))
-        self.report = {"threads": os.cpu_count()}
+        self.report = {"threads": os.cpu_count(), "python": sys.version.split()[0], "quick": a.quick}
 
     def prepare(self) -> None:
         def git(*x: str) -> bytes:
@@ -76,7 +81,7 @@ class DryRun:
             os.makedirs(d)
         subprocess.run(["tar", "-x", "-C", os.path.dirname(self.src)], check=True, input=git("archive", "--format=tar", "HEAD", "engine"))
         self.engine = os.path.join(self.root, "engine-bin")         # as the machine's startup builds it
-        subprocess.run(["cargo", "build", "--release", "--locked", "--bin", "blueprint", "-p", "blueprint"], cwd=self.src, check=True)
+        subprocess.run([CARGO, "build", "--release", "--locked", "--bin", "blueprint", "-p", "blueprint"], cwd=self.src, env={**os.environ, **RUST}, check=True)
         shutil.copy(os.path.join(self.src, "target", "release", "blueprint"), self.engine)
         shutil.rmtree(os.path.join(self.src, "target"))
         with open(os.path.join(self.kit, "stand_in.py"), "w", encoding="utf-8") as f:
@@ -91,7 +96,10 @@ class DryRun:
                 "small": {**s, "whole": True, "runs": [{"cmd": [*x, "small", "{scratch}/small.bps"]}], "keep": {"{scratch}/small.bps": "big-tree-small.bps"}}}[name]
 
     def config(self) -> str:
-        cfg = prepare.config()
+        steps = prepare.load("steps.json")["steps"]
+        if self.a.quick:
+            steps[0]["known"] = [k for k in steps[0]["known"] if not k.get("needs")]
+        cfg = prepare.config(steps)
         lab = {"big-tree": self.a.big, "r4": os.path.join(self.a.lab, "mid.bps")}
         for n, f in cfg["files"].items():
             at = os.path.join(self.bucket, prepare.RUNS[n], "artifacts")
@@ -101,7 +109,7 @@ class DryRun:
         k10 = os.path.join(self.a.lab, "k10")
         cfg["cards"]["k200"] = {"dir": k10, "files": {c: sha256_of(os.path.join(k10, c)) for c in cfg["cards"]["k200"]["files"]}}
         cfg["engine"] = {**cfg["engine"], "path": self.src, "digest": tree_digest(self.src)["digest"]}
-        cfg["cargo"] = {"path": shutil.which("cargo"), "env": {}}
+        cfg["cargo"] = {"path": CARGO, "env": RUST}
         for i, s in enumerate(cfg["steps"]):
             if s["on"] == "no":
                 cfg["steps"][i] = self.late(s["name"])
@@ -109,6 +117,10 @@ class DryRun:
                 r["cmd"] = rows(r["cmd"], **({"--hands": HANDS} if s["name"] == "folk" else BR6 if s["name"] == "br6" else {}))
             if s["name"] == "br6":
                 s["gb"] = 9.0
+            if s["on"] == "yes" and s["name"] == "where" and "env" in s["runs"][0]:
+                s["kit"]["dir"] = os.path.join(ROOT, prepare.load("steps.json")["steps"][i]["kit"])
+                for r in s["runs"]:
+                    r["env"] = {**r["env"], **WHERE}
         S.check_config(cfg)
         path = os.path.join(self.root, RUN + ".json")
         with open(path, "w", encoding="utf-8") as f:
@@ -149,7 +161,7 @@ class DryRun:
         one = self.kept()
         assert "after-folk--part-600.jsonl" not in one, "it was over before it could be stopped"
         said = self.said("machine-1")
-        assert "the known reading b is the same to the last digit, 20 sessions" in said and "minutes left under the cap" in said, said[-3000:]
+        assert f"the known reading {'people' if self.a.quick else 'b'} is the same to the last digit, 20 sessions" in said and "minutes left under the cap" in said, said[-3000:]
         self.report["machine 1"] = {"seconds": round(time.time() - t0), "in the bucket when it was stopped": sorted(one), "folk": json.loads(self.read("after-folk.json"))}
         shutil.rmtree(os.path.join(self.run, "machine-1", "checkpoints"))       # its disk goes with it: what comes back is the bucket's
 
@@ -158,8 +170,9 @@ class DryRun:
         assert p.wait(timeout=2 * 3600) == 0 and (read_json(self.store, STATE) or {}).get("state") == "done", read_json(self.store, STATE)
         assert os.path.exists(os.path.join(self.run, "machine-2.deleted"))
         said, two = self.said("machine-2"), self.kept()
-        assert "the outside bot's file is here" not in said, "it fetched the outside bot's file again for a reading that was made"
-        states = {s["name"]: json.loads(self.read(f"after-{s['name']}.json")) for s in json.load(open(cfg, encoding="utf-8"))["steps"]}
+        steps = json.load(open(cfg, encoding="utf-8"))["steps"]
+        assert any("b" in s.get("needs", ()) for s in steps) or "the outside bot's file is here" not in said, "it fetched the outside bot's file again for a reading that was made"
+        states = {s["name"]: json.loads(self.read(f"after-{s['name']}.json")) for s in steps}
         assert all(two[n] == one[n] for n in one if "--" in n), "a finished file was made again"
         self.report["machine 2"] = {"seconds": round(time.time() - t0), "steps": states}
         off = {s["name"] for s in prepare.load("steps.json")["steps"] if s["on"] == "no"}
@@ -169,7 +182,7 @@ class DryRun:
         got = os.path.join(self.root, "got")
         os.makedirs(got)
         for n in two:
-            if n.endswith((".json", ".jsonl")):
+            if n.endswith((".json", ".jsonl", ".txt")):
                 shutil.copy(self.store.url(ARTIFACTS + n), got)
         self.report["page"] = prepare.result(got).splitlines()
 
@@ -183,6 +196,7 @@ def main() -> int:
     p.add_argument("--root", required=True, help="a new folder outside the repo, with 45 GB free")
     p.add_argument("--lab", required=True)
     p.add_argument("--big", required=True)
+    p.add_argument("--quick", action="store_true")
     d = DryRun(p.parse_args())
     d.prepare()
     d.go()
