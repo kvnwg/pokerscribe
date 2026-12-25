@@ -3,15 +3,32 @@
 import csv
 import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-HERE = Path(__file__).resolve().parents[3] / "docs" / "research" / "runs" / "council" / "say"
-spec = importlib.util.spec_from_file_location("council_say", HERE / "say.py")
-say = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(say)
+FOLDER = Path(__file__).resolve().parents[3] / "docs" / "research" / "runs" / "council" / "say"
+
+
+def load(name):
+    """The program, and nothing left behind: other folders have readers of the same names as those it imports."""
+    path, before = list(sys.path), {other: sys.modules.pop(other, None) for other in ("bits", "pays", "read")}
+    spec = importlib.util.spec_from_file_location(f"council_{name}", FOLDER / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.path[:] = path
+        for other, old in before.items():
+            sys.modules.pop(other, None)
+            if old is not None:
+                sys.modules[other] = old
+    return module
+
+
+say, safe = load("say"), load("safe")
 MAKERS = say.PICKED_AT
 
 
@@ -87,3 +104,23 @@ def test_the_chips_are_paired_by_session(tmp_path, capsys):
     # 4, 5, 6, 7 and 8 more, each with an error of 1 / sqrt(3), however much luck a session has.
     assert lines["THE SAY LESS THE AVERAGE"].endswith("+6.0 ± 0.3, +23.2 errors")
     assert "+3.0 ±    0.0" in lines["the average less that of the old kinds"]
+
+
+def test_what_the_say_loses_to_an_attacker_is_read_slot_by_slot(tmp_path):
+    """Both attackers win the same from plain files. From five open councils the plain average loses 0.4 a hand to trap6, the say 0.6."""
+    (tmp_path / "strikes").mkdir()
+
+    def strikes(name, deals, more):
+        with open(tmp_path / "strikes" / f"{name}.csv", "w", newline="") as f:
+            csv.writer(f).writerows([["deal", "hands", "all_in_equity"], *([d, 6, (d % 7 - 3 + more) * 600] for d in deals)])
+
+    for attacker, loss in (("fcpa6", {"average": 0.1, "say": 0.1}), ("trap6", {"average": 0.4, "say": 0.6})):
+        strikes(f"plain_{attacker}_0", range(80), 0)
+        for who, more in loss.items():
+            for slot in range(8):
+                strikes(f"{who}_{attacker}_{slot}_{slot}_5", range(slot * 10, slot * 10 + 10), more + (slot % 2 - 0.5) / 10)
+    (tmp_path / "odds_small1.txt").write_text("".join(f"{s} 5 {me} {about} {9.0 if about == 0 else -1.0} 9.0\n" for s in range(8) for me in range(1, 6) for about in range(6) if about != me))
+    out = safe.read(tmp_path)
+    assert out["average", "trap6"][0] == pytest.approx(0.4) and out["say", "trap6"][0] == pytest.approx(0.6)
+    assert out["average", "trap6"][1] > 0.01, "the sessions differ"
+    assert out["more", "trap6"] == pytest.approx((0.2, 0), abs=1e-9), "but both councils had the same notes and deals"
