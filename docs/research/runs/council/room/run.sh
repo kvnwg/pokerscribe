@@ -7,7 +7,8 @@ L=${1:?}; ROOM=${2:?}; O="$L/rows"; mkdir -p "$O/1" "$O/2"
 C='salt=1&home=seat'; ONE='margin=0&hedge=0'
 CHEAP="see=truth&$ONE,see=truth&margin=1&hedge=0.3"
 STEPS="see=maker&$ONE,$C&agree=off&$ONE&gate=off,$C&$ONE&gate=off,$C&hedge=0&gate=off,$C&gate=off,$C,$C&pays=0.06&credit=7.5,see=truth&$ONE&deals=8,$C&pool=on&deals=4"
-LOOSE="see=truth&$ONE,see=maker&$ONE,$C&agree=off&$ONE&gate=off,$C,$C&pays=0.06&credit=7.5,$C&pool=on&deals=4,$C&pays=0.06&credit=7.5&pool=on&deals=4"
+LOOSE="see=truth&$ONE,see=maker&$ONE,$C&agree=off&$ONE&gate=off,$C,$C&pays=0.06&credit=7.5,$C&agree=off,$C&pays=0.06&credit=7.5&agree=off"
+SECOND="$C&pays=0.06&credit=7.5,$C&pays=0.06&credit=7.5&agree=off"
 POTS="$C&pays=0.06&credit=7.5&pool=on&deals=4,$C&pool=on,$C&$ONE&gate=off&pool=on&deals=4"
 GUT="$C,$C&pays=0.06&credit=7.5,$C&pool=on&deals=4,$C&pays=0.06&credit=7.5&pool=on&deals=4"
 MEAN="$C&agree=off,$C&pays=0.06&credit=7.5&agree=off"
@@ -33,7 +34,7 @@ kinds() { # file, name, arms, from, to
     block "$1" "$2" "$3" formula 1316608 1317731 "$first"; block "$1" "$2" "$3" amateur 1316608 1317732 "$first"; block "$1" "$2" "$3" learned 1316608 1317733 "$first"
   done
 }
-# The order was changed four times on 25 December (PLAN.md, "Changed on the way" and below it, 00:58, 01:15, 01:22 and 01:56 UTC): the first lines were there already.
+# The order was changed five times on 25 December (PLAN.md, "Changed on the way" and below it, 00:58, 01:15, 01:22, 01:56 and 03:00 UTC): the first lines were there already.
 kinds 1 truth "$CHEAP" 0 160
 kinds 1 pots "$POTS" 0 40
 related 0 40 related "&pool=on&deals=4"
@@ -47,8 +48,7 @@ for first in 0 40 80 120; do
   for a in formula:TDR:1317736 amateur:GTD:1317737 learned:GR:1317738; do IFS=: read -r kind letters cards <<< "$a"
     W="$C&kinds=$letters&pays=0.06&credit=7.5"; block 1 confirm "$W,$W$(cat "$L/winner")" "$kind" 1316609 "$cards" "$first"; done
 done
-block 1 loose "$LOOSE" loose 1316654 1317734 0
 kinds 2 truth "$CHEAP" 0 160
-kinds 1 steps "$STEPS" 40 80
-for first in 40 80 120; do block 1 loose "$LOOSE" loose 1316654 1317734 $first; done
+kinds 2 second "$SECOND" 0 40
+for first in 0 40; do block 1 loose "$LOOSE" loose 1316654 1317734 $first; done
 echo "$(date -u +%T) all played"

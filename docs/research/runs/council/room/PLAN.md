@@ -164,3 +164,13 @@ The rule is the manager's. It is written while the average's arms play, before a
 The confirming run asks only whether the lead is real on fresh cards. It doesn't ask about safety. Somebody who fakes weakness and five strong strangers are another session's tests, and a new blind kind of player comes from one more.
 
 **Order:** the average's two tests, the three arms, the confirming run, and only then the very loose table, the second file and more sessions of the steps.
+
+## The last runs (25 December 2026, 03:00 UTC)
+
+Written after the confirming run was read, and before any figure of the runs below.
+
+1. **The second file, question 1** as planned: the truth, 160 sessions a kind. New beside it: the safer council and the proposed version, all four kinds of model, 40 sessions a kind. So far every figure of the proposed version comes from one file.
+2. **The very loose table:** the truth, other people of the same maker, the four kinds without caution, the frozen council, the safer one, and the average without and with the account. The pot's two arms are left out, because it wasn't chosen. **80 sessions instead of 160.**
+3. **Not played, because the time is up:** sessions 41 to 80 of the steps at the amateur and learned kinds. So the steps keep their larger errors.
+
+These figures decide nothing. The proposed version was chosen and confirmed before.

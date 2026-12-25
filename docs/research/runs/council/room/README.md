@@ -1,6 +1,6 @@
 # How much is left at weak tables, and what leaves it there
 
-**Not final: the confirming run, the council's arms at the very loose table and the second file are still being played.**** `PLAN.md` has what was fixed beforehand, and every change on the way. $0, 25 December 2026.
+**Not final: the council's arms at the very loose table and the second file are still being played.**** `PLAN.md` has what was fixed beforehand, and every change on the way. $0, 25 December 2026.
 
 ## The answer
 
@@ -8,7 +8,7 @@
 
 **Not knowing the player costs more than our caution, but our caution is the part we can change now.** Our models aren't the right people: that costs 155 in two steps. That all four kinds of model must agree costs 64. The other cautions together cost 25.
 
-**The change to build next: the four kinds vote by their average, and the least hopeful one no longer decides alone.** All other cautions stay. With the account it wins +37 ± 4 where today's safer council wins +12 ± 2, and it won against the other candidate by a rule written beforehand (below).
+**The change to build next: the four kinds vote by their average, and the least hopeful one no longer decides alone.** All other cautions stay. With the account it wins +37 ± 4 where today's safer council wins +12 ± 2, and it won against the other candidate by a rule written beforehand. It won again on fresh cards, 11.2 ± 1.6 ahead of the safer council, without the kind of model that knows the players. **Nearly all of that lead comes from one of the three kinds.** Nothing has tested its safety.
 
 ## Who knows what: bb/100 more than the plain file
 
@@ -130,7 +130,17 @@ salt=1&home=seat&pays=0.06&credit=7.5&agree=off
 
 ### Does it win again on fresh cards?
 
-Being played: the average against today's safer council, both with the account and both without the related kind, 160 sessions a kind on new tables. Confirmed if its lead is above 0 by 2.5 errors.
+**Yes. Its lead over today's safer council is +11.2 ± 1.6, 6.9 errors.** 2.5 were asked for. Both with the account and both without the related kind, 160 sessions a kind on new tables, read once when all had played.
+
+| bb/100 more than the plain file | Formula | Amateur | Learned | Together |
+| --- | --- | --- | --- | --- |
+| Today's safer council | +15.6 ± 1.4 | +8.2 ± 1.8 | +8.6 ± 1.1 | +10.8 ± 0.8 |
+| **The average with the account** | +47.8 ± 3.6 | +6.5 ± 2.8 | +11.6 ± 1.7 | **+22.0 ± 1.6** |
+| Its lead | **+32.2 ± 3.6** | -1.7 ± 3.0 | +3.0 ± 1.3 | **+11.2 ± 1.6** |
+
+- **The chips say the same:** +20.8 ± 2.3 against +11.8 ± 1.4.
+- **The lead is the formula kind.** Among the learned players it is small and not clear (2.3 errors). Among the amateurs there is none.
+- **So how much it wins at a new kind of player is open.** It may be a lot, as at the formula and the blind kind, or nothing. The rule asked about the three kinds together, and that is confirmed.
 
 ## The very loose table
 
@@ -148,8 +158,8 @@ Not built and not frozen. In ten lines:
 6. **Five strong strangers,** 200 sessions, lower 95% bound above -1, on our file and on the outside bot's.
 7. **A fresh blind kind** of weak player, read once after the freeze. `gut` is used up.
 8. **The outside bot's file.** Every figure here is from our lab files. The bot that passed the exam sits on the other file, so the gain is measured again there.
-9. **The exam.** Weak tables: far above the bar if half of this holds. Strong files: only if line 6 holds, because the gate decides that. The attackers test the file under the council, not the council. BR6 can't run on an agent with memory.
-10. **Thinking time:** nearly the same. 32 to 42 ms a move for the average with the account, 28 to 40 for today's safer council, both next to other runs. It is reported, never a gate.
+9. **The exam.** Weak tables: far above the bar if half of this holds. A gain at each kind isn't sure: at a kind our models don't know it may be nothing. Strong files: only if line 6 holds, because the gate decides that. The attackers test the file under the council, not the council. BR6 can't run on an agent with memory.
+10. **Thinking time:** nearly the same as today's safer council, at most a tenth more. 10 to 22 ms a move with two or three kinds of model, four cores busy. It is reported, never a gate.
 
 ## To run it again
 
