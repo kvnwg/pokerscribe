@@ -1,0 +1,5 @@
+bb/100, priced                           |                G |                T |                D |                R | together
+the plain file: 0. The average           |  +102.6 ±   13.1 |   +31.4 ±    3.7 |    +1.7 ±    1.2 |   +31.2 ±    8.3 |   +41.7 ± 4.0, +10.5 errors
+the say                                  |   +74.3 ±   10.0 |   +27.9 ±    4.2 |    +1.7 ±    1.2 |   +45.8 ±    8.6 |   +37.4 ± 3.5, +10.8 errors
+THE SAY LESS THE AVERAGE                 |   -28.3 ±    9.3 |    -3.5 ±    2.9 |    +0.0 ±    0.6 |   +14.6 ±    7.3 |    -4.3 ± 3.1, -1.4 errors
+STOP: behind by 2.5 errors at G

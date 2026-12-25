@@ -3,13 +3,14 @@
 use std::sync::Arc;
 
 use arena::{Player, View};
-use nlhe::{Action, Chips, Rng, Street};
+use folknet::{numbers, raise as raise_to, NUMBERS};
+use nlhe::{Action, Rng};
 
 use crate::held::{kind, start};
 use crate::net::{Net, INSIDE};
-use crate::num::{pick, unit};
-use crate::past::Past;
-use crate::spot::{after, before, raise_of, size_kind, AFTER, BEFORE, MOODS};
+use crate::num::unit;
+use crate::past::{entered, Past};
+use crate::spot::MOODS;
 
 /// An invented person. A clone is the same person in the same mood: it goes on exactly like the
 /// original with the same cards and dice.
@@ -39,16 +40,9 @@ impl Person {
     fn look(&self, view: &View<'_>) -> (usize, Vec<f32>, &[f32]) {
         let street = view.street().index();
         let side = (street > 0) as usize;
-        let moods = self.past.moods();
-        let mut x = [0.0f32; AFTER + MOODS];
-        let n = if side == 0 {
-            before(view, (&mut x[..BEFORE]).try_into().expect("the right length"));
-            BEFORE
-        } else {
-            after(view, (&mut x[..AFTER]).try_into().expect("the right length"));
-            AFTER
-        };
-        x[n..n + MOODS].copy_from_slice(&moods);
+        let mut x = [0.0f32; NUMBERS];
+        let n = numbers(view, &mut x);
+        x[n..n + MOODS].copy_from_slice(&self.past.moods());
         let what = if street == 0 { start(view.hole()) } else { kind(view.hole(), view.board()) };
         (side, self.net.deep(side, &x[..n + MOODS], &self.seat[side]), self.net.traits(street, what))
     }
@@ -60,18 +54,10 @@ impl Person {
         self.net.moves(side, &deep, traits, legal.call.is_some(), legal.raise.is_some())
     }
 
-    /// Where the raise goes: a size people use, or all in if hardly anything would be left.
-    fn raise(&self, view: &View<'_>, side: usize, deep: &[f32], traits: &[f32], rng: &mut Rng) -> Action {
-        let size = pick(&self.net.sizes(side, deep, traits), rng);
-        let x = self.net.used(size_kind(view), size, rng.below(INSIDE as u64) as usize);
-        let to = raise_of(view, x).round() as Chips;
-        let me = view.seat();
-        let all = view.stacks()[me] + view.bets()[me];
-        let pot = view.pot() as f64 + to.min(all) as f64 - view.bets()[me] as f64;
-        if all.saturating_sub(to) as f64 <= 0.25 * pot {
-            return view.raise_to(all);
-        }
-        view.raise_to(to)
+    /// The network, what the style adds to each side of it, and what they have been through at the table: all there is to know about how
+    /// they play. For whoever measures against somebody who knows it.
+    pub fn open(&self) -> (&Arc<Net>, &[Vec<f32>; 2], &Past) {
+        (&self.net, &self.seat, &self.past)
     }
 }
 
@@ -87,7 +73,8 @@ impl Player for Person {
         let [_, call, raise] = self.net.moves(side, &deep, traits, legal.call.is_some(), legal.raise.is_some());
         let x = unit(&mut rng);
         if x < raise {
-            self.raise(view, side, &deep, traits, &mut rng)
+            let size = unit(&mut rng);
+            raise_to(&self.net, view, &self.net.sizes(side, &deep, traits), size, rng.below(INSIDE as u64) as usize)
         } else if x < raise + call {
             view.check_or_call()
         } else {
@@ -96,8 +83,7 @@ impl Player for Person {
     }
 
     fn end_hand(&mut self, view: &View<'_>) {
-        let mine = |m: &&nlhe::Move| m.seat as usize == view.seat() && m.street == Street::Preflop;
-        let entered = view.history().iter().filter(mine).any(|m| matches!(m.action, Action::Call | Action::RaiseTo(_)));
+        let entered = entered(view.history(), view.seat());
         let net = view.net().unwrap_or(0) as f64 / view.big_blind().max(1) as f64;
         self.past.add(net as f32, entered);
     }

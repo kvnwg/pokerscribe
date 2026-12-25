@@ -1,0 +1,19 @@
+{
+ "about": "The steps of council-3 as planned (README.md): their minutes and limits. No commands yet: they come with the code of the two files, and until then prepare.py refuses to make a job. \"both forms\": the minutes more if T and V both play.",
+ "start": 15,
+ "end": 3,
+ "steps": [
+  {"name": "br6", "minutes": 35, "limit": 45},
+  {"name": "plain", "minutes": 3, "limit": 8},
+  {"name": "price", "minutes": 19, "limit": 30},
+  {"name": "trick", "minutes": 7, "limit": 14},
+  {"name": "fresh", "minutes": 14, "limit": 22},
+  {"name": "strong", "minutes": 7, "limit": 12},
+  {"name": "seats", "minutes": 10, "limit": 15},
+  {"name": "exam-kinds", "minutes": 12, "limit": 18},
+  {"name": "river", "minutes": 6, "limit": 12}
+ ],
+ "both forms": 30,
+ "dollars an hour": 1.54,
+ "cap": 5.0
+}

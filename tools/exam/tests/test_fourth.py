@@ -14,6 +14,7 @@ from tools.exam.tests import made_up as M
 FOLDER = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "fourth")
 TODAY, NEW = "big-tree-council", MC.NEW
 STAND_IN = MC.todays_council()["options"].replace("pays=0.06", "pays=0.15") + "&agree=off&bluffs=off"
+SHY = "shy=G0.49:1.1:1.75:2.86:3.74:7.89_T0:0.12:0.29:1.35:2.42:6.21"
 WORDS = {"council": "yes", "options": STAND_IN, "frozen in": "abcdef0", "council's code": "0" * 16, "label": "Never adds a bluff.", "strikes": "fcpa6 wins +0.36 a hand.",
          "fakes weakness": "+1.0 ± 0.5", "how": "it limped for five hands", "own tests": "the sealed people +9.0 ± 2.0.", "owner on memory": "yes, 25 December",
          "sealed people first": "no", "word on them": ""}
@@ -37,7 +38,7 @@ def kit(monkeypatch, tmp_path):
     m = load("prepare")
     monkeypatch.setattr(MC, "NEW_COUNCIL", str(tmp_path / "settings.json"))
     monkeypatch.setattr(MC, "ENGINE_WORDS", str(tmp_path / "agent.rs"))
-    (tmp_path / "agent.rs").write_text('/// Words.\nconst WEIGHED: [&str; 5] = ["agree", "bluffs", "folds", "calls", "weak"];\n')
+    (tmp_path / "agent.rs").write_text('/// Words.\nconst WEIGHED: [&str; 7] = ["agree", "bluffs", "folds", "calls", "weak", "debts", "shy"];\n')
     write(m)
     (tmp_path / "cloud-s1b-bp2-a0.env").write_text("PROJECT=p\nBUCKET=secret-bucket\nSERVICE_ACCOUNT=s\nRUN_NAME=old\n")
     return m
@@ -103,16 +104,24 @@ def test_no_config_while_something_is_missing_or_wrong(change, words):
 
 
 def test_the_page_may_name_what_the_next_council_can_be():
-    for more in ("&agree=off&bluffs=off&folds=off", "&agree=off&calls=off", "&agree=off&bluffs=off&weak=0.5", "&bluffs=off"):
+    for more in ("&agree=off&bluffs=off&folds=off", "&agree=off&calls=off", "&agree=off&bluffs=off&weak=0.5", "&bluffs=off", "&debts=on", "&agree=off&bluffs=agree&debts=on&" + SHY, "&shy=0:0:0.5:1:2:4"):
         assert MC.new_council_settings({**WORDS, "options": STAND_IN.partition("&agree")[0] + more})
+    for more in ("&shy=1:2:3", "&shy=G1:2:3:4:5:6_", "&shy=G1:2:3:4:5:-6", "&debts=yes"):
+        with pytest.raises(SystemExit, match="isn't allowed here"):
+            MC.new_council_settings({**WORDS, "options": STAND_IN + more})
     for more in ("&margin=2", "&pool=on", "&within=0.5", "&deals=28", "&pull=1:2:3"):       # words of the measuring programs, which no agent's name may hold
         with pytest.raises(SystemExit, match="isn't allowed here"):
             MC.new_council_settings({**WORDS, "options": STAND_IN + more})
     assert MC.new_council_settings({**WORDS, "options": STAND_IN.replace("kinds=GTDR", "kinds=GTDRW"), "fakes weakness": "-0.4 ± 0.9"})
 
 
+def test_the_engine_here_knows_every_word_that_the_page_may_name():
+    """The list above is a copy in these tests. This is the engine of this very checkout."""
+    assert set(MC.engine_words()) == set(MC.NEW_COUNCIL_MORE) - {"kinds"} and "P" in MC.engine_kinds()
+
+
 def test_no_config_for_words_that_this_engine_doesnt_know(kit, tmp_path):
-    assert kit.config() and MC.engine_words() == ["agree", "bluffs", "folds", "calls", "weak"]
+    assert kit.config() and MC.engine_words() == ["agree", "bluffs", "folds", "calls", "weak", "debts", "shy"]
     (tmp_path / "agent.rs").write_text('const WEIGHED: [&str; 1] = ["agree"];\n')
     with pytest.raises(SystemExit, match="doesn't know bluffs in an agent's name"):
         kit.config()
@@ -394,24 +403,30 @@ def test_the_new_files_launch_steps(kit, tmp_path, monkeypatch):
 # The council's own reader (council/next_version/council_1/read.py), as far as the kit asks it.
 READER = """import types
 TODAY, CALLED = "V0", {"formula": "formula", "folk": "real people"}
-sums = types.SimpleNamespace(fig=lambda v: (sum(v) / len(v), 1.5))
+sums = types.SimpleNamespace(fig=lambda v: (sum(v) / len(v), 1.5), safe=lambda rows: max(m + 1.96 * e for m, e, _ in rows) < 5)
 show = lambda x, n=1: f"{x[0]:+.{n}f} ± {x[1]:.{n}f}"
 page = lambda folder: "# council-1\\n\\n" + open(folder + "/said").read() + "\\n\\n| more |"
 prices = lambda folder: {n: {"words": w, "price": p, "attackers": {"fcpa6": {"loses": [0.4, 0.05]}, "trap6": {"loses": [0.3, 0.04]}}} for n, w, p in FORMS}
-tricks = lambda folder, form, name: [(1.6, 0.1, "limped 5 hands"), (1.0, 0.9, "called 3 hands"), (-2.0, 0.2, "limped 20 hands")]
-exam_kinds = lambda folder, names: ({n: {"formula": [9.0, 7.0], "amateur": [2.0, 3.0]} for n in names[1:]}, 0)
-fresh = lambda folder, names: ({}, 0)
+tricks = lambda folder, form, name: [(1.6, 0.1, "limped 5 hands"), (1.0, 0.9, "called 3 hands"), (-2.0, 0.2, "limped 20 hands")] + [(9.0, 1.0, "it is out")] * (name == "out")
+def exam_kinds(folder, names):      # a form that is out has no rows
+    assert names == [n for n, *_ in FORMS if n != "out"]
+    return ({n: {"formula": [9.0, 7.0], "amateur": [2.0, 3.0]} for n in names[1:]}, 0)
+fresh = lambda folder, names: ({} if "out" not in names else None, 0)
 by_table = lambda at, a, b, what: {"formula": (16.0, 4.0), "folk": (12.0, 2.0)}
 """
 
 
-@pytest.mark.parametrize("who, price, new, label", [("V1", "0.15", "&agree=off&bluffs=off", "never adds a bluff"), ("V1b", "0.2", "&agree=off&bluffs=agree", "only if all four agree"),
-                                                    ("V2", "0.11", "&agree=off&calls=off", "Today's council with agree=off&calls=off.")])
-def test_the_page_is_filled_from_the_councils_own_job(kit, tmp_path, monkeypatch, who, price, new, label):
-    words = MC.todays_council()["options"].replace("pays=0.06", f"pays={price}") + new
-    (tmp_path / "read.py").write_text(READER + f"FORMS = [('V0', '', 0.06), ('other', 'x', 0.5), ({who!r}, {words!r}, {price})]\n")
-    monkeypatch.setattr(kit, "COUNCIL_1", str(tmp_path / "read.py"))
-    (tmp_path / "agent.rs").write_text('/// `bluffs=on|agree|off`\nconst WEIGHED: [&str; 5] = ["agree", "bluffs", "folds", "calls", "weak"];\n')
+@pytest.mark.parametrize("job, who, price, new, label", [("council-1", "V1", "0.15", "&agree=off&bluffs=off", "never adds a bluff"), ("council-1", "V1b", "0.2", "&agree=off&bluffs=agree", "only if all four agree"), ("council-2", "V1b", "0.2", "&agree=off&bluffs=agree", "only if all four agree"),
+                                                    ("council-2", "V2", "0.11", "&agree=off&calls=off", "Today's council with agree=off&calls=off."),
+                                                    ("council-2", "V2", "0.17", "&agree=off&bluffs=agree&debts=on", "all four agree on it. The account of what"),
+                                                    ("council-2", "V2", "0.19", "&agree=off&bluffs=agree&kinds=GTDRP&credit=5&" + SHY, "only if all five agree on it. The account starts with 5 big blinds instead of 7.5. The fifth kind are")])
+def test_the_page_is_filled_from_the_councils_own_job(kit, tmp_path, monkeypatch, job, who, price, new, label):
+    words = "&".join(f"{k}={v}" for k, v in dict(x.split("=", 1) for x in (MC.todays_council()["options"] + new).split("&")).items()).replace("pays=0.06", f"pays={price}")
+    (tmp_path / job).mkdir()
+    (tmp_path / job / "read.py").write_text(READER + f"FORMS = [('V0', '', 0.06), ('out', 'x', 0.5), ({who!r}, {words!r}, {price})]\n")
+    (tmp_path / "after-price--price.json").write_text(json.dumps({n: {"plans": []} if job == "council-2" else {} for n in ("V0", "V1b", who)}))      # the results themselves say whose they are
+    monkeypatch.setattr(kit, "JOBS", {job: str(tmp_path / job)})
+    (tmp_path / "agent.rs").write_text('/// `bluffs=on|agree|off`\nconst WEIGHED: [&str; 7] = ["agree", "bluffs", "folds", "calls", "weak", "debts", "shy"];\n')
     blank = {**dict.fromkeys(WORDS, ""), "council": "no", "sealed people first": "no", "council's code": kit.code(), "owner on memory": "yes, 25 December"}
 
     def page(x=None):
@@ -431,7 +446,7 @@ def test_the_page_is_filled_from_the_councils_own_job(kit, tmp_path, monkeypatch
     x = page()
     assert x["options"] == words and label in x["label"] and x["fakes weakness"] == "+1.00 ± 0.90" and x["how"] == "called 3 hands"        # the one that could be worth the most
     assert x["strikes"].endswith(f"fcpa6 +0.400 ± 0.050, trap6 +0.300 ± 0.040. An open hand costs a faker {5 * float(price):.2f}.")
-    assert "formula +8.0 ± 1.5, amateur +2.5 ± 1.5" in x["own tests"] and "real people +12.0 ± 2.0" in x["own tests"]
+    assert x["own tests"].startswith(f"{job}, on the real file") and "formula +8.0 ± 1.5, amateur +2.5 ± 1.5" in x["own tests"] and "real people +12.0 ± 2.0" in x["own tests"]
     # The page is whole: the kit makes its config from it, with the council's very words.
     assert kit.config()["agents"][NEW] == "council:{big-tree}&map=1&" + words
     assert (x["council's code"], x["owner on memory"], x["sealed people first"], x["word on them"]) == (kit.code(), "yes, 25 December", "no", "")
@@ -563,6 +578,14 @@ def test_the_chances_page_plays_the_real_exam():
     assert m.kinds_of(["formula=+8.8±2.1", "amateur=-2.1±2.1", "learned=+11.6±2.1"]) == lab
     with pytest.raises(SystemExit, match="each of the three weak kinds once"):
         m.kinds_of(["formula=+8.8±2.1"])
+    # A council that plays further away from today's: a loss among strong files with its error, and wider spreads. They count, and only while they are asked for.
+    six, was = {k: (6.0, 1.0) for k in lab}, dict(m.APART)
+    kinds, strong, apart = m.further([*(f"{k}=+6±1" for k in lab), "strong=-0.1±0.05", "strong-apart=14", "weak-apart=55"])
+    assert m.kinds_of(kinds) == six and strong == (-0.1, 0.05) and apart == {"strong": 14, "weak": 55} and m.further(["strong=-0.2"])[1] == (-0.2, 0)
+    with m.spread(apart):
+        assert m.APART["strong"] == 14 and m.APART["turned"] == 18 and {m.APART[k] for k in lab} == {55}
+        wide = m.by_kind(six, 300, rng, {}, strong)[1]
+    assert m.APART == was and m.by_kind(six, 300, rng)[1] > 0.9 and 0.1 < wide < 0.6 and m.by_kind(six, 200, rng, {}, (-0.6, 0.1))[1] < 0.2
     level = {"formula": 8.8, "amateur": 0.0, "learned": 11.6}
     assert m.chances(level, 0.0, 200, rng, {**m.sizes(), "amateur": 5400})["adopt"] > m.chances(level, 0.0, 200, rng)["adopt"] and m.more_at_one_kind(3600) == pytest.approx(9.75)
     # The sizes that the page prices are the ones the exam plays, and it stays under three hours and its cap.

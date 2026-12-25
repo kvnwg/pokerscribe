@@ -109,6 +109,52 @@ They come last, on one page, `settings.json` in this folder. `prepare.py fill` w
 
 **While one field but the last is empty, the kit makes no config and says which one it is.** **The council's words stand in one place only, `options`.** To let another council sit is a change of this page and of nothing else. It takes only the words that an agent's name may hold (`agree`, `bluffs`, `folds`, `calls`, `weak`, and a fifth or sixth letter in `kinds`), and refuses them while this checkout's engine doesn't know them: V1's code comes to main first. `bluffs=agree`, extra bluffs only if all four kinds agree, is allowed too, and main's engine knows it since 13:43 UTC. **V1 is the average without extra bluffs, `agree=off&bluffs=off`** (`../../council/next_version/PLAN.md`), and V1b is the same with the bluffs that all four kinds agree on. Until council-1 has chosen, a stand-in plays in the tests and in the small whole run: V1 with a made-up price, `pays=0.15`.
 
+## If a third form comes
+
+**The lines are in** (25 December 2026, 17:10 UTC, the manager's order of 16:28). The page's list takes `shy=` and `debts=`, and the engine knows both. The folder `council_1` or `council_2` is taken by what the results say. The card has a sentence for each new word. **No form is filled in, so the launch still refuses.** Two things were found on the way and are repaired:
+`fill` would have crashed if the best trick had put one form out, because it asked for that form's hands; and it asked the first job's reader whatever the results were. V2's own job is `../../council/next_version/council_2/`, a copy with notes of its own for such a form. What follows is the page as it was written at 15:45.
+
+The manager asked on 25 December 2026, 15:26 UTC. Real people call huge bets less often than our models think (`../../council/big_bets/README.md`), and a form with a correction for that is being built ("V1c"). **The exam is held until it is read. What would refuse it here, and what is the smallest change?** Tried on a stand-in of the council's job, first with a made-up word and at 15:44 UTC with the real one, as it was learned: `shy=` and 24 numbers, six for each kind (`big_bets/learned.txt` on `claude/better-reading-1`). Its check isn't read yet. No code is changed yet.
+
+| What says no today | Where | The smallest change |
+| --- | --- | --- |
+| "options: shy=... isn't allowed here" | `tools/exam/make_config.py` 411, `NEW_COUNCIL_MORE` | One entry: `shy`, and what it may say (six numbers with colons, for all or for each kind) |
+| "the engine in this checkout doesn't know shy" | `make_config.py` 474, which reads the engine's own list (`WEIGHED`, `engine/crates/council/src/agent.rs` 729) | None here. Today `shy=` is for trials only. The form's makers put the word into that list, and their code comes to main first |
+| "known.json belongs to other forms" | The council's job, `council_1/prepare.py` 72 | The job's own turn, below |
+| "THE COUNCIL'S CODE IS ANOTHER ONE" | `prepare.py` 99 in this folder | None in the code. The proof again, then the new mark into `settings.json` |
+| "already holds a council" | `prepare.py` 129, only if somebody has filled the page from council-1 | **Don't run `LAUNCH.md`'s command A on council-1's results now** |
+| A test that knows the engine's words by heart | `tools/exam/tests/test_fourth.py` 115 | The word there too, and one more case for `fill` |
+
+**Two more lines, which refuse nothing but would be wrong:**
+
+- `prepare.py` 36 names the folder whose reader is asked. It has to name the new job's.
+- `prepare.py` 38, `LABELS`: without an entry the card says only "Today's council with agree=off&bluffs=agree&shy=" and the 24 numbers. The entry should say in plain words that it expects fewer calls of big bets, and that this was learned from recorded hands of 2009.
+
+**So this kit needs three lines and one test changed, and a few minutes.** With the word on the page's list and in the engine the config is made. Nothing else changes: the job, the reader, the sealed people, the chances, the sizes, the price of the exam and BR6 never look at the council's words.
+
+**What the form's makers have to keep to, so that it stays so small:**
+
+1. **One word, off if it isn't named.** Without it V0 and V1b play the very hands of today. If the correction went into the models themselves, today's council would be another one, and the exam would have nobody to compare with.
+2. **No comma and no space in the word's value.** `shy=` has only colons, points and `_`, and passes. Any number changed afterwards makes another council, so they are frozen before its turn.
+3. No clock and nothing drawn by chance: a session has to repeat to the last digit.
+
+**The council's own job needs a turn for it** (`../../council/next_version/council_1/`). Its config is never changed once launched, so the turn is a copy of that folder under a new name:
+
+| | |
+| --- | --- |
+| New | The forms in `steps.json`, the folder's name in it (five times), in `prepare.py` and in the settings example, `known.json` (one command, $0), a dry run |
+| Seeds | New ones in `kit/play.py` 24 to 29, with their block in `seeds.json`. On council-1's own cards V1c would be read on tables whose answers are known |
+| **One step has to change** | **`price`, `kit/play.py` 94 to 97.** It makes one set of notes for all forms with the same kinds, and takes the first new form's. With V0, V1b and V1c that is V1b. Notes hold how well each model foretold a player, and `shy=` changes what the models foretell. **So V1c's safe price would come from V1b's notes, and nothing would refuse it.** The cure: a form with `shy=` gets a set of its own (two or three lines and a test; the step then makes two sets, so it takes longer and costs a little more). With V0 and V1c alone V1c's price is right as it is, and only V0's own figure there comes from the wrong notes |
+| Unchanged | The other steps and the reader. It takes any forms, by their names. The first new one is its base: **with V0, V1b and V1c in this order, V1c is chosen only if it is ahead of V1b by an error** |
+| Price | About $1.70 with three forms, as council-1. About $1.40 with V0 and V1c alone (estimated), but then nobody sees V1c beside V1b |
+
+**What the change can't bring along:**
+
+- **The chance of 0.89 is V1b's.** V1c's comes from its own turn, through the same program (`chances.py by-kind`).
+- **The study of the attacker who plans ahead played V1 and V1b.** For V1c it has to be played again, or its card says "played nowhere".
+- **The proof of the code** takes about 15 minutes on four cores for V0 (`same_councils.py`, beside the small whole run that is on this session's container), and about as long for V1c, which plays four tables twice.
+- **Every later merge that touches the engine makes another mark.** So V1c's code goes to main, then the proof, then the launch, and only then `claude/many-cores-1`.
+
 ## The pilot
 
 $0, on this container, 25 December 2026, 10:48 to 11:03 UTC, before any size on this page was fixed. V1's stand-in, V0 and the plain file on a small stand-in for `big-tree` (tree `six-mwi`, ten card groups), a tuning seed that was used before (1,316,655).
@@ -274,7 +320,19 @@ lean storage, ten card groups.
 | V1b | Main's engine | Itself, once with 4 and once with 3 threads, at four of the tables (176 sessions) | The same both times, no illegal move. Other hands than V1 in 133 sessions, than V0 in 168 |
 
 - **V1b has no older version to be compared with.** It was written in this very code, and council-1 plays it with this very code. What stands here is that it is legal, that it repeats, and that it is a third council and not V1 or V0 under another name.
-- The mark of this code is `6fb7f69f4c616221`. It stands in `settings.json` as `council's code`. If somebody changes the council or anything it is built from, step 2 of the launch refuses.
+- The mark of that code was `6fb7f69f4c616221`.
+
+**Read again later that day, 17:06 to 19:23 UTC, for the code that holds the next version's words** (`debts=`, `shy=`, a fifth kind of model), all off unless they are named. The whole proof is on `../../council/next_version/JOINED.md`.
+
+| Council | Played by | Against | What came out |
+| --- | --- | --- | --- |
+| V0, today's | The joined code | The small whole run | The same to the last digit at all 14 tables |
+| V1b | The joined code | Main's code, at seven of the tables (224 sessions) | The same to the last digit |
+| V0 and V1b | The same code with the outside bot's new measuring switch from main (#403) | Main's code, 8 sessions at the seven tables | The same to the last digit at all 7 tables |
+| V0 and V1b | The same once more with main's new trainer (#404) | Main's code from before all of it, 8 sessions at the seven tables | The same to the last digit at all 7 tables (19:58 UTC) |
+
+- **The mark of this code is `37a69baa593ba117`.** It stands in `settings.json` as `council's code`. If somebody changes the council or anything it is built from, step 2 of the launch refuses.
+- **It isn't the last one, so don't launch with it** (the manager, 19:36 UTC). Three more changes to the folders that it covers are on their way to main: the next tree's study (#406), the second file's kit, and perhaps the switch of two files. **When all of them are in, there is one more proof (`same_councils.py`) and one new mark,** just before council-3 or this exam. Until then step 2 of the launch refuses by itself.
 
 ## The sealed people first, off
 

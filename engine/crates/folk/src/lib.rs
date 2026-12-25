@@ -7,14 +7,10 @@
 //! ```
 
 pub mod habits;
-pub mod held;
-pub mod net;
-pub mod num;
-pub mod past;
 pub mod person;
 pub mod read;
-pub mod spot;
 pub mod tables;
 
+pub use folknet::{held, net, num, past, spot};
 pub use person::Person;
 pub use tables::{open_sealed, persons, table, Range};

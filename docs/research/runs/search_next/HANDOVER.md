@@ -16,7 +16,7 @@
 
 | Question | How to answer it | Size (estimated) |
 | --- | --- | --- |
-| **1. Is river search worth anything on R4, and how much would a better guess add?** Do this before anything else below | `river/truth/run.sh` with R4 as `LAB`. The command is at the end of `river/truth/RESULTS.md` | 1 hour, 4 cores, a machine with R4's file |
+| **1. Is river search worth anything on R4, and how much would a better guess add?** Do this before anything else below | `river/truth/run.sh` with R4 as `LAB`. The command is at the end of `river/truth/RESULTS.md` | 1 hour, 4 cores, a machine with R4's file. **Since 25 December the base file is `big-tree`: `river/truth/BIG_TREE.md` asks it of that file, in the last minutes of a rented job** |
 | 2. Does a better guess of the others' hands win something? (step 2 of the truth test) | **Answered on 24 December: three readings tried, all fail by far.** The best wins back 0.13 of the 0.9 to 1.6 asked for | `river/better/RESULTS.md` |
 | 3. Both together, once more | Only if 1 says yes. Read the plain difference, not my shortcut (`both/RESULTS.md`, last section). The code isn't in main: commit `2cb995e5` on `claude/council-river-1` | 3 to 4 hours, six machines |
 | 4. May search on R4's flop use R+'s leaf tables? | `old_tables/run.sh`, never started | a night, one machine |

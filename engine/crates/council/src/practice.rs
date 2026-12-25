@@ -47,10 +47,12 @@ impl Practice {
                 let n = types.types.len();
                 Practice::Between(Arc::clone(types), [dice.below(n), dice.below(n)], dice.unit())
             }
+            Kind::People => panic!("no practice players are made of single people"),
             Kind::Doubles => {
                 let doubles = &others.doubles[dice.below(others.doubles.len())];
                 Practice::Double(Arc::clone(doubles), dice.below(doubles.len()))
             }
+            Kind::Wrong => panic!("nobody of kind W is made for practice"),
         }
     }
 }

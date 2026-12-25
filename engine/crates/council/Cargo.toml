@@ -10,6 +10,7 @@ abstract_game = { path = "../abstract_game" }
 arena = { path = "../arena" }
 blueprint = { path = "../blueprint" }
 eval = { path = "../eval" }
+folknet = { path = "../folknet" }
 lbr = { path = "../lbr" }
 nlhe = { path = "../nlhe", features = ["eval"] }
 outside = { path = "../outside" }

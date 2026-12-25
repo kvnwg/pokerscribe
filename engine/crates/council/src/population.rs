@@ -27,10 +27,10 @@ pub struct Population {
 const EACH: u32 = 1 << 16;
 
 impl Population {
-    /// The players of these kinds. `seed` draws the invented ones and the amateurs.
+    /// The players of these kinds, each one of [`Kind::ALL`]. `seed` draws the invented ones and the amateurs.
     pub fn new(kinds: &[Kind], seed: u64) -> Population {
         assert!(!kinds.is_empty(), "a population of nobody");
-        let models = library(kinds, seed);
+        let models = library(kinds, seed, None);
         assert!(models.iter().all(|m| !m.is_empty() && m.len() < EACH as usize));
         Population { kinds: kinds.to_vec(), models }
     }
@@ -39,7 +39,8 @@ impl Population {
     pub fn parse(letters: &str, seed: u64) -> Result<Population, String> {
         let mut kinds = Vec::new();
         for letter in letters.chars() {
-            let kind = Kind::of_letter(letter).ok_or(format!("{letter}: a kind is G, T, D or R"))?;
+            let known = Kind::of_letter(letter).filter(|k| Kind::ALL.contains(k)); // the single people and those with a wrong goal need files of their own
+            let kind = known.ok_or(format!("{letter}: a kind is G, T, D or R"))?;
             if kinds.contains(&kind) {
                 return Err(format!("{letters}: {letter} twice"));
             }
