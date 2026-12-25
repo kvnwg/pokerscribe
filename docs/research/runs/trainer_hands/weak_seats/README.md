@@ -76,7 +76,7 @@ I think the reason is memory, not the models: the hands go to more places of the
 | gr10 | G and R only | 0.1 | 1,318,300 |
 | td10 | T and D only | 0.1 | 1,318,301 |
 
-**Added at 12:27 UTC, on the manager's word:** the attacker off6 too, on fcpa6's cards, for e0, a10, gr10 and td10. Reported, no rule in the pilot.
+**Added at 12:25 UTC, on the manager's word:** the attacker off6 too, on fcpa6's cards, for e0, a10, gr10 and td10. Reported, no rule in the pilot.
 
 **Judges, all on the same cards for every file:**
 
@@ -134,7 +134,7 @@ a10 (all four kinds, p = 0.1) minus e0, bb/100, 24,000 sessions a table, ± the 
 - **Among strong strangers it costs little (11:55 UTC, 400,000 deals, exact):** alone among five of them a10 is 0.26 ± 0.04 behind e0 (e0 itself +2.20). A stranger among five of a10 gets 2.98 ± 0.08 less than among five of e0. fcpa6 isn't read yet.
 - a10 limps first in with 19 to 23% of its hands from the first four seats, e0 with 6 to 9%. The trembling hand's file did much the same (22 to 29%).
 
-## The reading: the rule, written at 12:27 UTC, before its first figure, before the pilot has chosen and before any unrelated figure
+## The reading: the rule, written at 12:25 UTC, before its first figure, before the pilot has chosen and before any unrelated figure
 
 **It is only played if the pilot chooses a form (rules 1 and 2) and the council's test doesn't say dead (rule 3).** `programs/form.txt` then names the form, or says `none`.
 
