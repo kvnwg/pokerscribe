@@ -8,6 +8,9 @@
 //!
 //! A version is a kind of `search::borrow`, with `@sizes` for its borrowed bets moved into our menu. A table (`--at`) is five of the
 //! other file, five of ours, or five of the other one in our sizes (`all@sizes`). Our file plays with the rules of its gates.
+//!
+//! `--also "r4=blueprint:FILE?tables=DIR&read=...;s1=..."` names more files. `r4` as a table is five of it, and `in-r4` one of it
+//! among five of the version: then the version's figure is what that one loses.
 
 use std::path::Path;
 use std::sync::Arc;
@@ -39,13 +42,19 @@ fn main() -> Result<(), String> {
         let (kind, sizes) = version.strip_suffix("@sizes").map_or((version, false), |k| (k, true));
         Ok(Arc::new(Borrow::new(ours.clone(), other.clone(), menus.clone(), Kind::parse(kind)?, sizes)))
     };
+    let also = flags.get("also").cloned().unwrap_or_default();
+    let also = |name: &str| {
+        let found = also.split(';').filter_map(|x| x.split_once('=')).find(|x| x.0 == name);
+        found.map_or(Err(format!("--at {name}: other, ours, sized or a name of --also")), |x| agent(x.1, 0, &nlhe::Rake::NONE))
+    };
     for at in get("at")?.split(',') {
+        let alone = at.strip_prefix("in-");
         // The tables are the files as everybody seats them, so that `none` and `all` check the borrower.
         let five = match at {
             "other" => agent(&get("other")?, 0, &nlhe::Rake::NONE)?,
             "ours" => shared_agent("ours", ours.clone(), true),
             "sized" => seated("sized", borrow("all@sizes")?),
-            _ => return Err(format!("--at {at}: other, ours or sized")),
+            name => also(alone.unwrap_or(name))?,
         };
         for version in get("versions")?.split(';') {
             let (clock, one) = (Instant::now(), borrow(version)?);
@@ -56,10 +65,12 @@ fn main() -> Result<(), String> {
                 let n = (end - from).min(50 * block);
                 let mut config = MatchConfig::new(&[0, 1, 1, 1, 1, 1], n, seed).with_first_deal(from);
                 (config.shared_randomness, config.threads) = (true, threads);
-                let (report, rows) = run_match_rows(&config, &[seat.clone(), five.clone()], 0).map_err(|e| e.to_string())?;
+                let agents = if alone.is_some() { [five.clone(), seat.clone()] } else { [seat.clone(), five.clone()] };
+                let (report, rows) = run_match_rows(&config, &agents, 0).map_err(|e| e.to_string())?;
                 illegal += report.results.iter().map(|r| r.illegal_actions).sum::<u64>();
                 // bb/100 of the block: 100 chips a big blind, six hands a deal.
-                let score = |b: &[arena::HandRow]| b.iter().map(|r| r.main).sum::<f64>() / b.len() as f64;
+                let sign = if alone.is_some() { -1.0 } else { 1.0 };
+                let score = |b: &[arena::HandRow]| sign * b.iter().map(|r| r.main).sum::<f64>() / b.len() as f64;
                 sums.extend(rows.chunks(6 * block as usize).map(|b| (score(b) * 1e6).round() / 1e6));
                 from += n;
             }

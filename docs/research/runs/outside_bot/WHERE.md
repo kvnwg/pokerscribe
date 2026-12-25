@@ -71,7 +71,7 @@ and too much after it.** So the lab's shares are a first look. The same programs
 - "Our decisions" counts the seat with that kind borrowed. It plays a little differently from ours alone, so these shares of decisions add up to 100% only roughly.
 - The 61 pairs of version and table are played in 4 parts of 500,000 deals (`where/run.sh`), and read once, at the end (`where/read.py`).
 
-## The second half: could a borrowing file be a bot? (added at 10:03 UTC, before the first counted hand)
+## The second half: could a borrowing file be a bot? (added at 10:01 UTC, before the first counted hand)
 
 The manager's question, after the exam that adopted `big-tree`: B is 1.3 ahead head to head, `big-tree` is ahead at weak tables. A bot that asks B only where B is better could have both, without training. So the best versions also meet weak
 players and an attacker. The splits among strong files are still read first.
@@ -94,6 +94,12 @@ players and an attacker. The splits among strong files are still read first.
 - No illegal move.
 
 All of these held on the practice cards: B alone wins 0.000000 among five of B in every block, ours 0.000000 among five of ours.
+
+## Could the council sit on a borrowing file? (nothing built)
+
+- **Nearly as it is.** The council asks its file for four things: the chances of one hand, the chances of all hands, the drawing of a move, and which hands have no stored answer. A borrowing file already says the first two, for our seat and for anybody's.
+- **Missing, about 30 lines and a test:** passing on the other two (the outside bot's way of drawing and its gaps, at borrowed decisions only), and a council's name that takes `borrow:`.
+- **To be measured again before anybody trusts it:** the 5% rule, the notes' "plays like our file" and the prices were set on one plain file each. At the border between the files the guess of our own hands is only as good as the mixture is a real strategy.
 
 ## Seeds
 

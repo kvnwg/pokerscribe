@@ -166,18 +166,23 @@ def after(folder):
         assert rows[0]["versions"] == ";".join(names) and not any(r["illegal"] for r in rows[1:]), at
         weak[at] = {v: [r["bb100"][i] for r in rows[1:]] for i, v in enumerate(names)}
     strong = {}
-    for at in ("other", "ours"):
-        for line in (out / f"fresh/{at}.jsonl").read_text().splitlines():
+    for f in sorted((out / "fresh").glob("*.jsonl")):
+        for line in f.read_text().splitlines():
             r = json.loads(line)
             assert r["illegal"] == 0
-            strong[at, r["version"]] = r["bb100"]
+            strong[f.stem, r["version"]] = r["bb100"]
+    tables = sorted({at for at, _ in strong})
     less = lambda a, b: [x - y for x, y in zip(a, b)]  # noqa: E731
     exam = {v: [sum(x) / 3 for x in zip(*(weak[at][v] for at in WEAK[:3]))] for v in names}
     print("Minus our file alone, bb/100, ± one error, on the same cards\n")
     print("| Version | Among strong files, fresh deals | The exam's three weak kinds | " + " | ".join(WEAK) + " |\n|" + " --- |" * 7)
     for v in names[1:]:
-        fresh = say([(a + b) / 2 for a, b in zip(*(less(strong[at, v], strong[at, "none"]) for at in ("other", "ours")))]) if ("other", v) in strong else ""
+        fresh = say([sum(x) / len(tables) for x in zip(*(less(strong[at, v], strong[at, "none"]) for at in tables))]) if (tables[0], v) in strong else ""
         print(f"| {v} | {fresh} | **{say(less(exam[v], exam['none']))}** | " + " | ".join(say(less(weak[at][v], weak[at]["none"])) for at in WEAK) + " |")
+    print("\nThe strong tables one by one (other, or a name: one seat among five of that file; ours, or in-: one of the other file among five)\n")
+    print("| Version | " + " | ".join(tables) + " |\n|" + " --- |" * (len(tables) + 1))
+    for v in ["none", "all", *chosen]:
+        print(f"| {'ours alone, its own figure' if v == 'none' else v} | " + " | ".join(say(strong[at, v] if v == "none" else less(strong[at, v], strong[at, "none"])) for at in tables) + " |")
     print(f"\nOur file alone wins {say(exam['none'])} at the three kinds, {say(weak['folk']['none'])} from the folk.")
     print("\nThe attacker fcpa6 (A6, bb/100), the same deals for all")
     won = {}
