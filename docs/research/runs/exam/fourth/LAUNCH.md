@@ -10,22 +10,42 @@ at the same time.
 **Before step 1, all of this is on main:**
 
 - this folder, and the code of the new council's words in the engine;
-- `settings.json` in this folder, filled in as the next lines say. `PLAN.md`, "V1's name and words", says what goes in each field;
+- `settings.json` in this folder, filled in as below. `PLAN.md`, "V1's name and words", says what goes in each field;
 - the new council has passed its own tests on the real file (`../../council/next_version/PLAN.md`, steps 1 to 4), and those give this exam a chance of one half or more to adopt it, **kind by kind, with their errors** (`PLAN.md`, "The launch's rule"; one command, `chances.py by-kind`). If not, there is no exam;
 - the owner has said yes, and his words on the attackers stand in `owner on memory`.
 
-**The settings page takes one command,** once the results of the council's own rented job are in a folder and its reader says GO ON:
+### The last small pull request: the settings page
+
+Once council-1's reader says GO ON, on main with nothing else changed. If it says STOP, there is no exam, and the kit stays here for the version after.
+
+**A. The council.** It writes whichever form that job chose. On STOP or a missing part it writes nothing.
 
 ```bash
-cd ~/pokerscribe && python3 docs/research/runs/exam/fourth/prepare.py fill ~/council-1/results
+cd ~/pokerscribe && git switch main && git -c gc.auto=0 -c maintenance.auto=false pull --ff-only && git switch -c fourth-exam-settings && python3 docs/research/runs/exam/fourth/prepare.py fill ~/council-1/results
 ```
 
-It writes whichever form that job chose, with its price, its best trick and its figures, all as that job's own reader says them. On STOP or a missing part it writes nothing. Three fields it leaves alone: `council's code` (the mark, below), `owner on memory` (the owner's words)
-and the two about the sealed people. It prints what is still empty. Then the page goes to main.
+| Field | Who fills it |
+| --- | --- |
+| `council`, `options`, `frozen in`, `label`, `strikes`, `fakes weakness`, `how`, `own tests` | Command A, all as council-1's own reader says them. `frozen in` is the commit of main it ran on |
+| `council's code` | It stands there already: the mark of the code that was seen to play the councils' very hands (below) |
+| `owner on memory` | It stands there already, in the manager's words of 25 December, 13:30 UTC. Whoever knows newer words of the owner's changes it |
+| `sealed people first`, `word on them` | Command B, by the manager alone |
+
+**B. The sealed people,** only with the manager's yes. He types who, when, and the commit that command A printed. Without that commit nothing is written.
+
+```bash
+cd ~/pokerscribe && python3 docs/research/runs/exam/fourth/prepare.py people "the manager, 25 December 2026, HH:MM UTC, for the version frozen in COMMIT"
+```
+
+**C. The check and the pull request.** The tests take about a minute. They stay green with the page filled, with and without the sealed people.
+
+```bash
+cd ~/pokerscribe && .venv/bin/python -m pytest tools/exam/tests/test_fourth.py tools/exam/tests/test_people_first.py && git add docs/research/runs/exam/fourth/settings.json && git commit -m "The fourth exam's settings: the council that council-1 chose" && git push -u origin fourth-exam-settings
+```
 
 On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second`, `~/.config/pokerscribe/cloud-s1b-bp2-a0.env`.
 
-**If the sealed people come first** (the manager's choice, after he has read the council's own job; `PLAN.md`, "The sealed people first"): put `sealed people first` on "yes" in `settings.json` and write his `word on them`: who, when, and the commit from `frozen in`. Commit it to main. Then:
+**If the sealed people come first** (command B; `PLAN.md`, "The sealed people first"):
 
 - step 2 ends with `THE SEALED PEOPLE ARE OPENED FIRST` and that word, and the budget in step 4 is $5.00;
 - step 7 first prints their page. **If the new council didn't win there, the exam never started and the run is over.** That is the answer, not a fault. The three judging seeds are still unused;

@@ -223,7 +223,29 @@ After the exam, B0 plays the first 1,000 sessions of the same weak tables on a f
 ## The small whole run
 
 The whole job from start to end on a free container, with small files, the step before the exam included (12 tables of open people, and a bar that lets anything through). It is stopped twice and started again: once among the people, once among the councils' tables. **A stand-in has to be made like the real thing**, which the third exam learned the hard way: the one for `big-tree` is in the tree `six-mwi` with merged limps, 128 hands a deal,
-lean storage, ten card groups. Its result goes here.
+lean storage, ten card groups.
+
+**Passed: 25 December 2026, 12:14 to 13:28 UTC, $0.** On the branch's commit 58596e811 with the engine that had V1's words then (`claude/outside-base-1`, 45ca81c06).
+
+| What was asked | What came out |
+| --- | --- |
+| The job from start to end | Exit 0, every step, the scorecards and the answer in words. 74 minutes by the clock |
+| Stops | **Three, not two:** in the second block of people, in the councils' tables of test 1, and once by accident in the councils' tables of test 2 (my session's own time limit). Each ended with exit 75. Nothing finished was played again, and the run went on from its files |
+| The people first | Three blocks of four open tables, read once, then the exam started by itself |
+| The exam's checks on itself | "It is sound": the known reading came out the same (-2.95 ± 5.15), `thinker`, `big-pot`, `likeliest` and `cut` were refused, each by its own check, `twin` read exactly 0, no illegal move |
+| Arms | Both councils, `big-tree` and R+ in the same sessions at every table of V1. Over V0 in one step, over R+ in two |
+| The answer by the plan's rule | "isn't shown to be better, though everything was played", which is a no (M1). Right for so few sessions |
+| B0 with two councils | `b0.py` played the council's six weak tables in 36 seconds, and its lines stand on V1's card. The command is step 9 of `LAUNCH.md` |
+
+**The spreads of one session, for the chances above.** The stand-ins are small files, so no lead here says anything about the real ones.
+
+| Table | Sessions | V1 minus V0 | One session's spread | Used above |
+| --- | --- | --- | --- | --- |
+| The three weak kinds | 96 each | +6.5 ± 2.7 | 44 to 45 | 42 |
+| Five of a strong file: `big-tree`, the small stranger, the outside bot | 64, 64, 16 | -0.5 ± 0.6 | 0, 13, 4, together about 7.5 | 7 |
+| One strong file among five: the same three | 16 each | -1.3 ± 1.3 | 0, 10, 12, together about 9 | 9 |
+
+`amateur` was the one kind where V1 stood behind again (-4.0 ± 4.5, one error). That fits the manager's look.
 
 ## The sealed people first, off
 
@@ -288,4 +310,4 @@ A second switch with a page of its own, `new_file.json` (`sits`: "no"). While it
 | This page | 11:00 UTC | 10:43, the pilot's sizes 11:05 |
 | Config, reader and tests | 12:30 UTC | 10:55, the second switch (F) 11:17 |
 | The sealed people first | | 11:40 UTC |
-| The small whole run passed | 13:30 UTC | About 13:40: one of its files trains until 12:10, then it plays about 80 minutes |
+| The small whole run passed | 13:30 UTC | 13:28 UTC |

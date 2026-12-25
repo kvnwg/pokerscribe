@@ -8,7 +8,8 @@
     python3 docs/research/runs/exam/fourth/prepare.py result DIR    # the scorecards, then: which council is ours now?
     python3 docs/research/runs/exam/fourth/prepare.py code          # the mark of the council's code in this checkout, for settings.json
     python3 docs/research/runs/exam/fourth/prepare.py fill DIR      # settings.json from the results of the council's own rented job (council-1), whichever form it chose. Three
-                                                                    # fields stay for people: the mark of the code, the owner's words, and the manager's on the sealed people
+                                                                    # things stay for people: the mark of the code, the owner's words, and the manager's on the sealed people
+    python3 docs/research/runs/exam/fourth/prepare.py people "WORD" # the manager's word (who, when, the commit that ``fill`` printed): the sealed people play first
 
 Standard library only."""
 import importlib.util
@@ -152,6 +153,17 @@ def fill(folder: str) -> str:
     return f"{who} is on the page: {x['options']}\nStill empty: {', '.join(left) or 'nothing'}. {MC.PEOPLE_FIRST}: {x[MC.PEOPLE_FIRST]}. The manager's word on them has to name {x['frozen in']}"
 
 
+def people(word: str) -> str:
+    """Puts the manager's own word on the page and turns the switch on. The page has to be whole with it, or nothing is written."""
+    with open(MC.NEW_COUNCIL, encoding="utf-8") as f:
+        x = {**json.load(f), MC.PEOPLE_FIRST: "yes", MC.WORD: word}
+    MC.new_council_settings(x)
+    with open(MC.NEW_COUNCIL, "w", encoding="utf-8") as f:
+        json.dump(x, f, indent=1, ensure_ascii=False)
+        f.write("\n")
+    return f"The page is whole. The sealed people play first, by this word: {word}"
+
+
 def files(conf: str = CONF) -> str:
     """Only names and sizes are printed, never where they are."""
     third.SETTINGS, third.CONFIG = SETTINGS, CONFIG
@@ -279,7 +291,7 @@ def result(folder: str, conf: str = CONF) -> str:
 
 
 if __name__ == "__main__":
-    what = {"settings": settings, "sources": sources, "files": files, "result": result, "code": code, "fill": fill}
+    what = {"settings": settings, "sources": sources, "files": files, "result": result, "code": code, "fill": fill, "people": people}
     if len(sys.argv) < 2 or sys.argv[1] not in what:
         raise SystemExit(__doc__)
     print(what[sys.argv[1]](*sys.argv[2:]))

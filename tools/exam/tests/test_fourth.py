@@ -412,8 +412,7 @@ def test_the_page_is_filled_from_the_councils_own_job(kit, tmp_path, monkeypatch
     (tmp_path / "read.py").write_text(READER + f"FORMS = [('V0', '', 0.06), ('other', 'x', 0.5), ({who!r}, {words!r}, {price})]\n")
     monkeypatch.setattr(kit, "COUNCIL_1", str(tmp_path / "read.py"))
     (tmp_path / "agent.rs").write_text('/// `bluffs=on|agree|off`\nconst WEIGHED: [&str; 5] = ["agree", "bluffs", "folds", "calls", "weak"];\n')
-    with open(os.path.join(FOLDER, "settings.json"), encoding="utf-8") as f:
-        blank = {**json.load(f), **{k: "" for k in WORDS if k not in ("council", "sealed people first")}, "council": "no", "council's code": kit.code(), "owner on memory": "yes, 25 December"}
+    blank = {**dict.fromkeys(WORDS, ""), "council": "no", "sealed people first": "no", "council's code": kit.code(), "owner on memory": "yes, 25 December"}
 
     def page(x=None):
         if x is not None:
@@ -436,6 +435,13 @@ def test_the_page_is_filled_from_the_councils_own_job(kit, tmp_path, monkeypatch
     # The page is whole: the kit makes its config from it, with the council's very words.
     assert kit.config()["agents"][NEW] == "council:{big-tree}&map=1&" + words
     assert (x["council's code"], x["owner on memory"], x["sealed people first"], x["word on them"]) == (kit.code(), "yes, 25 December", "no", "")
+    # The manager's word on the sealed people is typed, never made up, and it names the commit.
+    for word in ("", "yes, go"):
+        with pytest.raises(SystemExit, match="no sealed seed without the manager's word"):
+            kit.people(word)
+        assert page() == x
+    word = f"the manager, 25 December, 15:25 UTC: the version frozen in {x['frozen in']}"
+    assert kit.people(word).endswith(word) and page() == {**x, "sealed people first": "yes", "word on them": word} and kit.config()[MC.P.SECTION]["word"] == word
 
 
 # --- the launch's small steps --------------------------------------------------------------------------------
