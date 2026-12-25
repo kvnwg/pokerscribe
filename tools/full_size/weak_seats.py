@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import os
 import sys
-from typing import List, Optional
+from typing import Iterable, List, Optional
 
 from tools.big_tree.make_config import same_plan  # noqa: F401 (the launch's steps use it here)
 from tools.full_size import job as J
@@ -43,11 +43,11 @@ def say(f: dict) -> str:
     return f"weak seats with a chance of {f['chance']} and the kinds {f['kinds']}"
 
 
-def weak_seats(f: dict) -> dict:
+def weak_seats(f: dict, chances: Iterable[float] = LAST) -> dict:
     """The engine's words for it."""
     kinds = f["kinds"]
-    if f["chance"] not in LAST or not kinds or kinds != "".join(k for k in KINDS if k in kinds):
-        raise SystemExit(f"the weak seats: a chance that the pilot has read ({', '.join(map(str, LAST))}) and kinds out of {KINDS}, in that order: stop")
+    if f["chance"] not in chances or not kinds or kinds != "".join(k for k in KINDS if k in kinds):
+        raise SystemExit(f"the weak seats: a chance that the pilot has read ({', '.join(map(str, chances))}) and kinds out of {KINDS}, in that order: stop")
     return {"chance": f["chance"], "kinds": kinds, "people": PEOPLE}
 
 

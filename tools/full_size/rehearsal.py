@@ -28,7 +28,6 @@ from tools.s1b_b.job import sha256_of, tree_digest
 spec = importlib.util.spec_from_file_location("big_tree_rehearse", os.path.join(K.RUNS, "big_tree", "dry_run", "rehearse.py"))
 R = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(R)
-R.MODULE = "tools.full_size.job"
 
 PLAIN_RUN, LINEAR = "hands-file-2", [2000, 80000]
 
@@ -50,6 +49,7 @@ SAME_DISK = "--same-disk" in sys.argv and not sys.argv.remove("--same-disk")
 class Rehearsal(R.Rehearsal):
     # A kit's own: its config maker, the form, and the seeds of the training and of everything else that is dealt or drawn here.
     KIT, FORM, SEED, OTHERS = None, None, 0, 0
+    JOB = J         # the job that runs it
     PLACES = 0      # the tree's numbers with these card groups, if the config names them
 
     def small(self, spec: dict) -> None:
@@ -60,6 +60,19 @@ class Rehearsal(R.Rehearsal):
 
     def checks(self, first: list, second: list, log: list, infos: list) -> None:
         """What the first lines of machine 1's and machine 2's trainers, the sessions in the log and the engine on each file have to say."""
+
+    def measures(self, cfg: dict, few: dict) -> None:
+        """What the files are measured by, with ``few`` deals. No figure ends a rehearsal."""
+        cfg["stop"] = {"p1": 1000.0, "p2": 1000.0}
+        cfg["attack"].update(few, stop={"p1": 1000.0, "p2": 1000.0})
+        if "last" in cfg["attack"]:
+            cfg["attack"]["last"].update(few)
+
+    def measured(self, curve: list) -> None:
+        attacks = [x["attack"]["more"] for x in curve]
+        if "last" in self.KIT.plan(self.FORM)["attack"]:
+            attacks.append(curve[-1]["attack_last"]["more"])
+        assert len(attacks) >= 3 and all(x["deals"] == 4000 and x["se"] > 0 for x in attacks), attacks
 
     def prepare(self) -> None:
         assert os.path.exists(self.engine), f"first `cargo build --release --locked --bin trainer -p trainer`, and the program goes to {self.engine}"
@@ -95,9 +108,9 @@ class Rehearsal(R.Rehearsal):
 
     def config(self) -> str:
         n, cfg = self.a.threads, self.KIT.plan(self.FORM)
-        cfg.update(phase="dry-run", build=self.report["commit"], slots=n, stop={"p1": 1000.0, "p2": 1000.0})
+        cfg.update(phase="dry-run", build=self.report["commit"], slots=n)
         d = tree_digest(self.src)
-        cfg["sources"] = {"engine": {"path": self.src, "digest": d["digest"], "files": d["files"]}, "python": J.python_sources()}
+        cfg["sources"] = {"engine": {"path": self.src, "digest": d["digest"], "files": d["files"]}, "python": self.JOB.python_sources()}
         for name, path in (("R4", self.r4), ("plain", self.beside)):
             cfg["files"][name].update(bytes=os.path.getsize(path), sha256=sha256_of(path))
         cfg["tables"] = {"dir": self.a.tables, "files": {t: {"bytes": os.path.getsize(os.path.join(self.a.tables, t)),
@@ -110,11 +123,9 @@ class Rehearsal(R.Rehearsal):
         few = {"deals": 4000, "shard_deals": 1000, "seed": self.OTHERS}
         for c in cfg["matches"].values():
             c.update(few)
-        cfg["attack"].update(few, stop={"p1": 1000.0, "p2": 1000.0})
-        if "last" in cfg["attack"]:
-            cfg["attack"]["last"].update(few)
+        self.measures(cfg, few)
         cfg["memory"].update(reserve_gb=1, sample_seconds=2)
-        J.check_config(cfg)
+        self.JOB.check_config(cfg)
         path = os.path.join(self.root, R.RUN + ".json")
         with open(path, "w") as f:
             json.dump(cfg, f, indent=1)
@@ -175,10 +186,7 @@ class Rehearsal(R.Rehearsal):
         assert not [x for x in os.listdir(d2) if x.startswith("checkpoint.ckpt")], "a run that ended well leaves no checkpoint"
         assert self.st.get_bytes(ARTIFACTS + R.J.J.SUMMARY) == open(os.path.join(d2, R.J.J.SUMMARY), "rb").read()
         assert s["complete"] and s["outcome"] == {"end": "trained", "exam": f"{self.KIT.KIND}-{points['at'][-1]}.bps"}, s["outcome"]
-        attacks = [x["attack"]["more"] for x in s["curve"]]
-        if "last" in self.KIT.plan(self.FORM)["attack"]:
-            attacks.append(s["curve"][-1]["attack_last"]["more"])
-        assert len(attacks) >= 3 and all(x["deals"] == 4000 and x["se"] > 0 for x in attacks), attacks
+        self.measured(s["curve"])
         assert s["training"]["log_misses"] is None and [bool(x["edges"]) for x in s["training"]["files"]] == [True] * 3
         stages = [json.loads(x) for x in open(os.path.join(d2, "stages.jsonl"))]
         assert [x["iterations"] for x in stages if x.get("streamed")] == points["at"], stages
@@ -201,5 +209,5 @@ class Rehearsal(R.Rehearsal):
 
 def main(kit: type, run: str, settings: str) -> int:
     """``kit``: a kit's Rehearsal. ``run``: what this rehearsal calls itself. ``settings``: the kit's tools/cloud example."""
-    R.RUN, R.SETTINGS, R.Rehearsal = run, settings, kit
+    R.RUN, R.SETTINGS, R.Rehearsal, R.MODULE = run, settings, kit, kit.JOB.__name__
     return R.main()
