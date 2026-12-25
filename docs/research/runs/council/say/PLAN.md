@@ -1,6 +1,6 @@
 # Should a kind of model have the more say the better it has foretold this very player?
 
-Written on 25 December 2026, 12:50 UTC, before any counted figure. $0, one free container. **It adopts nothing.**
+Written on 25 December 2026, 12:50 UTC, before any counted figure. $0, one free container. **It adopts nothing.** What came out: `README.md`.
 
 **Why.** In the average of our council every kind of model has the same say. Two pages of today found that this is where new kinds fail:
 

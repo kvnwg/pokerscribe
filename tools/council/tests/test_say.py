@@ -106,6 +106,25 @@ def test_the_chips_are_paired_by_session(tmp_path, capsys):
     assert "+3.0 ±    0.0" in lines["the average less that of the old kinds"]
 
 
+def test_the_guard_stops_at_one_maker_where_the_say_is_behind(tmp_path, capsys):
+    base = "salt=1&home=seat&agree=off&bluffs=agree&pays=0.15&credit=7.5&kinds=GRW&wrong=here"
+
+    def rows(name, less):
+        path = tmp_path / name
+        with open(path, "w", newline="") as f:
+            out = csv.writer(f)
+            out.writerow(["table", "tables", "seed", "session", "hands", "arm", "played", "priced", "illegal"])
+            for maker in "GTDR":
+                for session in range(40):
+                    luck = 30 if session % 2 else -30
+                    for arm, win in (("plain", 0), (base, luck), (f"{base}&between=0.1&keep=0.25", luck * 1.1 + (less if maker == "D" else 1))):
+                        out.writerow([maker, 1, 2, session, 300, arm, 0, 3 * win, 0])
+        return [path]
+
+    assert say.guard(rows("fine.csv", -1)) and "GO ON" in capsys.readouterr().out, "two errors behind isn't enough"
+    assert not say.guard(rows("behind.csv", -2)) and "STOP: behind by 2.5 errors at D" in capsys.readouterr().out
+
+
 def test_what_the_say_loses_to_an_attacker_is_read_slot_by_slot(tmp_path):
     """Both attackers win the same from plain files. From five open councils the plain average loses 0.4 a hand to trap6, the say 0.6."""
     (tmp_path / "strikes").mkdir()

@@ -3,6 +3,7 @@
     python3 say.py pick DIR            the forms, at the players of step 1, and the one that the rule picks
     python3 say.py look DIR MAKER ...  the same table without picking, for example at the blind kind
     python3 say.py chips ROWS.csv ...  the picked form beside the plain average, in chips
+    python3 say.py guard ROWS.csv ...  the same at our own practice players, and whether the fresh players may be played: exit code 0 if so
 
 Bits lost a decision by measure F of ../reading/bits.py (the cards known, each decision counted by the size of the pot), less those of the plain
 average of the same kinds: below 0 is better. The kinds related to the maker never count. The session is the unit of every error, "together" is the
@@ -137,5 +138,22 @@ def read_chips(paths):
             print(f"{title:40}" + "".join(f" | {a:+7.1f} ± {b:6.1f}" for a, b in cells) + f" | {mean:+7.1f} ± {error:.1f}, {mean / (error or 1e-9):+.1f} errors")
 
 
+def guard(paths):
+    """Step 3a: the picked form isn't behind the average by 2.5 errors at any of our four own makers."""
+    rows, behind = chips(paths), []
+    assert set(rows) == set("GTDR"), f"makers {sorted(rows)}"
+    read_chips(paths)
+    for m in rows:
+        a, b = rows[m]["the say"], rows[m]["the average"]
+        assert a.keys() == b.keys() and len(a) == 40, f"{m}: sessions are missing"
+        mean, error = bits.mean([a[k] - b[k] for k in a])
+        if mean < -2.5 * error:
+            behind.append(m)
+    print(f"STOP: behind by 2.5 errors at {', '.join(behind)}" if behind else "GO ON: behind by 2.5 errors at none")
+    return not behind
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "guard":
+        sys.exit(0 if guard(sys.argv[2:]) else 1)
     {"pick": lambda x: pick(x[0]), "look": lambda x: table(x[0], x[1:]), "chips": read_chips}[sys.argv[1]](sys.argv[2:])
