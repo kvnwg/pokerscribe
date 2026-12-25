@@ -65,7 +65,14 @@ So the bound now counts every way of paying, with the error of what each costs. 
 
 ## Two machines
 
-`weak.sh` plays in blocks of 40 sessions. This machine plays block 40, the helper block 0. Practice was on sessions 900 and 901 and on cards 1,318,590: two to four sessions, looked at, never counted.
+`weak.sh` plays in blocks of 40 sessions. This machine plays block 40; block 0 is shared (below). Practice was on sessions 900 and 901 and on cards 1,318,590: two to four sessions, looked at, never counted.
+
+**Changed at 17:21 UTC, before any figure was read: both machines share block 0 by kind of player.** The helper had to train its lab file first, so it starts late.
+
+- This machine plays `gut`, `learned` and `amateur`, in this order, as soon as block 40 is done.
+- The helper plays `folk` and `formula`: `KINDS="folk formula" bash $W fixed`, then `KINDS="folk formula" bash $W forms` (new word in `weak.sh`, pull first).
+- When this machine is through and `formula` or `folk` isn't in yet, it goes on with `formula`, then `folk`.
+- If a kind was played twice, the rows count that were pushed first, whatever they say. Each kind's councils sit on one file, so every difference stays a clean one.
 
 **For the helper** (4 cores, 14 GB of memory, 10 GB of disk; about an hour, and 50 minutes more if a lab file has to be trained first). Nothing else heavy should run beside it.
 
