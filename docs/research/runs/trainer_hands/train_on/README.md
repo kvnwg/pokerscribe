@@ -171,4 +171,13 @@ Beside it, no rule:
 
 The reading had fcpa6 play against X and d only. So it can't say whether the start from the file makes the attacker's win, or any short training the new way.
 
+## Why does the attacker win more? (written on 25 December, 06:05 UTC, before it runs)
+
+**An explanation, no second try. The verdict above stays, whatever comes out.** Two questions (`programs/why.sh`, `programs/read_why.py`):
+
+1. **Is it the start from a file, or any short training the new way?** fcpa6 against c, the training from nothing, in all four trainings, on the reading's own deals. c was deleted, so it is trained again with the same settings.
+2. **Do the real numbers have the same price, and does it go away with more rounds?** One more X (seed 1,317,681), its real numbers kept. b and d after 1.5, 3 and 4.5 million further rounds, c after 1.5 and 4.5 million.
+
+If b and c show it too, it is the price of few rounds the new way, and going on from B would pay it whichever way it starts. If only d shows it, the table is to blame. One training in the second part, so only large differences count there.
+
 Programs: `programs/`, and `pilot/` for the ways that lost and all the pilot's matches. Engine: one function that edits a run's numbers (`Mccfr::edit_dense_sets`), which no training calls by itself. Seeds 1,317,601 to 1,317,700.
