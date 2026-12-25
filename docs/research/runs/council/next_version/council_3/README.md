@@ -13,7 +13,7 @@
 | **V** | The rule of V2, and FILE2 | P and c |
 | V2 | The next council on `big-tree` alone. It isn't a candidate: in the exam's own seating it is 4.4 ± 1.3 behind V0 at the amateurs | Only beside V, in `price` |
 
-FILE2 is a full-size file of the same tree and the same card tables as `big-tree`. It practised with weak players. It is trained first, by a job of its own (`../../../trainer_hands/second_file_full/`, on `claude/many-cores-1`).
+FILE2 is a full-size file of the same tree and the same card tables as `big-tree`. It practised with weak players. It is trained first, by a job of its own (`../../../trainer_hands/second_file_full/`).
 
 **One form plays, or both.** Both only if both have passed the lab **and want the same FILE2** (the same share of weak players in practice), because only one is trained. Both cost about 21 minutes and $0.54 more. My advice is to pay that if it comes so: the training costs $4, and a second candidate on it a seventh of that.
 
@@ -22,7 +22,7 @@ FILE2 is a full-size file of the same tree and the same card tables as `big-tree
 1. **FILE2 practises with G and R, or with T and D, never with all four.** The lab's second reading picks, on honest tables only. With G and R it is honest at `learned`, the folk and `gut`; with T and D at `formula`, `amateur` and `gut`. The job counts honest tables, and refuses any other pair.
 2. **BR6 against FILE2 is this job's first step.** This replaced the old decision 2, which had BR6 come with the training, before this job. It doesn't fit under the training's $5, and it may ask for a higher c than the three other attackers. **One thing I did differently: three minutes come before it** (`plain`). They hold the known reading, and it costs $0.08 to learn that a machine plays another game, instead of $0.90 more.
 3. **council-2 doesn't run.** This is the only council job, and the two river steps ride along here (6 minutes).
-4. **As safe as today's bot, not safer** (20:01 UTC, before any figure). The old bar was +5 bb/100 for somebody who knows everything about us and plans a whole session. Today's bot stands at +10.9 by that measure (+5.7 in the middle). So a new form had to be twice as safe as the bot it is compared with, and that starved FILE2 of hands: it played only 4 to 31% of them in V and 6 to 48% in T (review 2, `../../planner/TWO_FILES_REVIEW.md` on `claude/outside-base-1`). Now today's bot is the bar, by the same program and on the same deals. The floors for P, 0.12 and 0.20, are gone.
+4. **As safe as today's bot, not safer** (20:01 UTC, before any figure). The old bar was +5 bb/100 for somebody who knows everything about us and plans a whole session. Today's bot stands at +10.9 by that measure (+5.7 in the middle). So a new form had to be twice as safe as the bot it is compared with, and that starved FILE2 of hands: it played only 4 to 31% of them in V and 6 to 48% in T (review 2, `../../planner/TWO_FILES_REVIEW.md`). Now today's bot is the bar, by the same program and on the same deals. The floors for P, 0.12 and 0.20, are gone.
 
 **What the new bar costs:** strikes at five open V0 on the real file, **about 4 minutes and $0.10.** On the lab file one session takes 45, 38 and 61 seconds on 4 cores (`fcpa6`, `trap6`, `off6`), so all 16 sessions take 2.4 minutes on 64 cores. What these strikes book takes half a minute more. The rest is acting weak against V0, and room for a file ten times as big.
 
