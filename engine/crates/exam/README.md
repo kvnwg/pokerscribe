@@ -374,7 +374,7 @@ same maker, and for a table of the loosest amateurs (no table of the exam). It i
 | 1,316,660 to 1,316,662 | The bigger tree's free check: `formula`, `amateur`, `learned` (`docs/research/runs/big_tree/free_check/`) |
 | 1,316,663 to 1,316,665 | The same check with #302's files at 256 million iterations (`AT_256M.md` there) |
 | 1,316,669, 1,316,678, 1,316,683, 1,316,685 | Search on the river, lab tests in `docs/research/runs/search_next/`: 678 the match, 669 the same among five of the outside bot, 683 with the council in one bot, 685 the truth test. Pilots on 1,316,660 |
-| 1,316,672 to 1,316,675 | Where the outside bot's file has nothing stored, and other answers there (`runs/outside_bot/GAPS.md`): 672 the look, 673 trying answers, 674 and 675 fresh, for the answer chosen before. 672 again for the small copy of the file: does it play every hand as the original (`SMALL.md` there)? |
+| 1,316,672 to 1,316,675 | Where the outside bot's file has nothing stored, and other answers there (`runs/outside_bot/GAPS.md`): 672 the look, 673 trying answers, 674 and 675 fresh, for the answer chosen before. 672 again for the small copy of the file: does it play every hand as the original (`SMALL.md` there)? And again for the small form of our own files (`runs/small_own_file/`) |
 | 1,316,676, 1,316,677 | The first look at the attackers on the outside bot's file (`runs/outside_bot/ATTACKERS.md`) |
 | 1,316,680 | The next council against today's at the three weak kinds as the exam plays them, all four kinds of model in both (`docs/research/runs/council/next_version/EXAM_KINDS.md`) |
 | 1,316,681, 1,316,682 | The outside bot's file with search on the river against the plain file (`docs/research/runs/outside_bot/river/PLAN.md`): the match; its look and its pilot |

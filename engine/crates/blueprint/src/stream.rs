@@ -336,7 +336,7 @@ fn tally<G: FileGame + Sync>(
         decode(&set.out, &mut a);
         before
             .probs
-            .with(layout.block_start(block, bucket), n, |p| decode(p, &mut b));
+            .row(layout, block, bucket, |p| decode(p, &mut b));
         let tv: f64 = a
             .iter()
             .zip(b.iter())

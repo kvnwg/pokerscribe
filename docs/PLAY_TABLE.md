@@ -114,9 +114,43 @@ Settings, Choose. Or on the command line, with the same names as everywhere in t
 is taken as it is. The council put on top is the safer one, as frozen in `docs/research/runs/council/FROZEN_PAYS.md`. A file is read from the
 disk piece by piece, never loaded whole, so its size matters for the disk and not for the memory.
 
+### Our full-size bot, in the small form
+
+Our newest file has 16.5 GB. Its small form should have about 1.3 GB, with not one answer changed (`docs/research/runs/small_own_file/RESULTS.md`). **It
+isn't made yet:** a rented machine makes it and puts it into the project's storage. Then three steps, the first two once:
+
+**1. The engine part again**, because the old one doesn't know the small form (about a minute, 0.3 GB of disk while it works):
+
+```
+./tools/play/setup_engine.sh --again
+```
+
+**2. Download the folder** with the file and its card groups (0.14 GB). Whoever makes the file says what stands for `BUCKET/FOLDER`:
+
+```
+mkdir -p ~/bots && gcloud storage cp -r "gs://BUCKET/FOLDER/big-tree" ~/bots/
+```
+
+**3. Play.** The table remembers the file, so later `./run_mac.sh --play` is enough:
+
+```
+./run_mac.sh --play --against council --bot "$HOME/bots/big-tree/strategy.bps?tables=$HOME/bots/big-tree/tables"
+```
+
+Back to the small bot: Settings, and empty the field with the file.
+
+**What to expect,** measured on Linux with 4 cores and a lab file of the same tree, with fewer card groups. Nobody has tried it on a Mac:
+
+| | |
+| --- | --- |
+| The window opens with it in | about 10 seconds. The small bot needs about 3 |
+| Memory | about 1.1 GB. More is used only while it is free |
+| A bot with the council thinks | mostly a few thousandths of a second, half a second at the longest |
+| Disk | about 1.5 GB for the folder, an estimate |
+
 ## What it can't do yet
 
-- **Our full-size files don't fit on your Mac yet: soon.** The small bot is a stand-in.
+- **Our full-size bot can't be downloaded yet.** Its small form works on lab files, but nobody has made it from the big file (above). Until then the small bot stands in.
 - Nobody has tried it on a Mac yet. It was built and tested on Linux.
 - B0, the old rule engine, can't sit at the table. It is a Python program and the table's players live in the engine.
 - Only this one game: six players, 100 big blinds, no ante, no rake. No tournaments, no smaller tables.
