@@ -16,10 +16,17 @@ One of the outside bot's file against five of the same council, the prices of th
 - Why so little: FILE2 plays only if everybody still in is surely unlike us. The other four are ours. So all four must have folded before our first decision, and the stranger must have paid.
 - In 7,200 hands 7 to 22 moves were changed by all five together. So one unlucky pot is a good part of each figure.
 - The chips really won on the same cards say no more: -0.6 ± 1.8, +0.3 ± 1.3, +0.6 ± 1.1, -0.8 ± 1.0, -0.3 ± 0.3.
+- **A stranger of our own making** (the other lab file, 60 groups; 4 sessions): nothing at all, between -0.01 and +0.10 for every candidate. As expected, our notes take him for one of us.
 - These files: base 11.1 million rounds, `gr10` 7.3 (a program of mine ran beside it for a few minutes, so it is trained a little short), `td20` 7.8.
 
 
-## STRONG STRANGERS: V's loss did not repeat. Three blocks together: V costs 0.5 ± 0.5, today's bot 0.0 ± 0.5 (21:28 UTC)
+## WHAT COUNTS IS PLAYED AND PUSHED UNREAD (23:04 UTC)
+
+- **Strangers for line f:** blocks 20 to 23, 30 and 31 of the plan's own seed, five of the outside bot, today's bot and all four candidates on the same cards. **120 sessions for each file,** `two_files_review/rows-KidQF.tar.gz`. They count beside machine 2's and machine 4's. I haven't opened them.
+- **Line e with `td20`,** 24,000 deals, is running.
+- Then the bookkeeper as striker, with `gr10` and `td20`.
+
+## STRONG STRANGERS, a practice run: V's loss did not repeat. Three blocks together: V costs 0.5 ± 0.5, today's bot 0.0 ± 0.5 (21:28 UTC)
 
 Five of the outside bot's file against one of ours, 300 hands a session, every changed move and every switch played out 60 times. bb/100 more than our plain file. `a20` is our own practice file here (0.2 of the seats weak, all four kinds), not one of the plan's; P 0.12 (T, V2) and 0.18 (V), `c` 0.12.
 
