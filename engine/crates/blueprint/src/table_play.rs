@@ -316,9 +316,8 @@ impl<B: Bucketer> TableBlueprint<B> {
     /// per action in the tree's order; uniform where training never reached it.
     pub fn strategy(&self, node: u32, bucket: u64) -> Vec<f64> {
         let n = self.layout.node_actions(node);
-        let start = self.layout.node_start(node, bucket);
         let mut out = vec![0.0; n];
-        self.probs.with(start, n, |stored| decode(stored, &mut out));
+        self.with_stored(node, bucket, |stored| decode(stored, &mut out));
         out
     }
 
@@ -326,9 +325,7 @@ impl<B: Bucketer> TableBlueprint<B> {
     /// allocating: the leaf tables' walk (Phase 8b).
     pub fn strategy_into(&self, node: u32, bucket: u64, out: &mut [f64]) {
         let n = self.layout.node_actions(node);
-        let start = self.layout.node_start(node, bucket);
-        self.probs
-            .with(start, n, |stored| decode(stored, &mut out[..n]));
+        self.with_stored(node, bucket, |stored| decode(stored, &mut out[..n]));
     }
 
     /// Decisions answered through [`Strategy::action_probs`] so far.
@@ -983,8 +980,7 @@ impl<B: Bucketer> TableBlueprint<B> {
     /// Calls `f` with the stored numbers at `at` for a hand in `bucket`.
     #[inline]
     fn with_stored<R>(&self, at: u32, bucket: u64, f: impl FnOnce(&[u16]) -> R) -> R {
-        let start = self.layout.node_start(at, bucket);
-        self.probs.with(start, self.layout.node_actions(at), f)
+        self.probs.set(&self.layout, self.layout.block_of(at), bucket, f)
     }
 }
 

@@ -9,7 +9,8 @@
 //! resident memory, and the heads-up 0.5 GB file in less.
 //!
 //! The numbers are the file's, read as little-endian `u16`, so a mapped strategy plays the
-//! same as one in memory, bit for bit. The file format is unchanged.
+//! same as one in memory, bit for bit. The file format is unchanged. A file in the small form
+//! ([`crate::small`]) stays small in both, and its rows are worked out when they are asked.
 //!
 //! A strategy file must not be changed in place while it is mapped. The crate never does:
 //! [`crate::StrategyFile::save`] writes a new file and renames it over the old one, which
@@ -20,6 +21,9 @@ use std::io;
 use std::path::Path;
 
 use memmap2::{Advice, Mmap};
+
+use crate::file::Layout;
+use crate::small::Small;
 
 /// How a file that plays (a strategy file, or the search's leaf tables) is opened.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -70,6 +74,15 @@ enum Store {
         start: usize,
         len: usize,
     },
+    Small(Box<Small>),
+}
+
+impl From<Small> for Probs {
+    fn from(small: Small) -> Probs {
+        Probs {
+            store: Store::Small(Box::new(small)),
+        }
+    }
 }
 
 impl From<Vec<u16>> for Probs {
@@ -85,6 +98,7 @@ impl std::fmt::Debug for Probs {
         match &self.store {
             Store::Memory(v) => write!(f, "Probs::Memory({} numbers)", v.len()),
             Store::Mapped { len, .. } => write!(f, "Probs::Mapped({len} numbers)"),
+            Store::Small(s) => write!(f, "Probs::Small({} numbers)", s.header.slots),
         }
     }
 }
@@ -106,6 +120,7 @@ impl Probs {
         match &self.store {
             Store::Memory(v) => v.len(),
             Store::Mapped { len, .. } => *len,
+            Store::Small(s) => s.header.slots as usize,
         }
     }
 
@@ -115,15 +130,42 @@ impl Probs {
 
     /// Whether they are mapped from the file rather than held in memory.
     pub fn is_mapped(&self) -> bool {
-        matches!(self.store, Store::Mapped { .. })
+        match &self.store {
+            Store::Memory(_) => false,
+            Store::Mapped { .. } => true,
+            Store::Small(s) => s.is_mapped(),
+        }
     }
 
-    /// Calls `f` with the `n` probabilities from slot `start`: a slice of the strategy in
+    /// Whether they are in the small form ([`crate::small`]).
+    pub fn is_small(&self) -> bool {
+        matches!(self.store, Store::Small(_))
+    }
+
+    /// Whether a small file's blocks are those of `layout`. The other forms have only a length.
+    pub(crate) fn check_shape(&self, layout: &Layout) -> Result<(), String> {
+        match &self.store {
+            Store::Small(s) => s.check_shape(layout),
+            _ => Ok(()),
+        }
+    }
+
+    /// Calls `f` with the probabilities of block `block` for a hand in `bucket`, one an action.
+    /// `layout` is the file's ([`crate::OpenFile::check_game`]).
+    #[inline]
+    pub fn set<R>(&self, layout: &Layout, block: u32, bucket: u64, f: impl FnOnce(&[u16]) -> R) -> R {
+        match &self.store {
+            Store::Small(s) => s.set(block, bucket, f),
+            _ => self.with(layout.block_start(block, bucket), layout.block_actions(block), f),
+        }
+    }
+
+    /// Calls `f` with the `n` probabilities from slot `start` of a plain file: a slice of the strategy in
     /// memory, of the mapping when it is aligned for `u16` on a little-endian machine, or
     /// else a copy decoded from the file's little-endian bytes. Panics outside the strategy,
     /// as slicing does.
     #[inline]
-    pub fn with<R>(&self, start: usize, n: usize, f: impl FnOnce(&[u16]) -> R) -> R {
+    fn with<R>(&self, start: usize, n: usize, f: impl FnOnce(&[u16]) -> R) -> R {
         match &self.store {
             Store::Memory(v) => f(&v[start..start + n]),
             Store::Mapped {
@@ -143,13 +185,8 @@ impl Probs {
                 }
                 f(&buf[..n])
             }
+            Store::Small(_) => unreachable!("a small file is asked by block"),
         }
-    }
-
-    /// One probability.
-    #[inline]
-    pub fn get(&self, i: usize) -> u16 {
-        self.with(i, 1, |s| s[0])
     }
 
     /// Every probability, as a vector in memory (a copy).
@@ -160,6 +197,7 @@ impl Probs {
                 .chunks_exact(2)
                 .map(|c| u16::from_le_bytes([c[0], c[1]]))
                 .collect(),
+            Store::Small(s) => s.plain().probs,
         }
     }
 }
@@ -278,7 +316,7 @@ mod tests {
                     p.with(start, n, |s| assert_eq!(s, &numbers[start..start + n]));
                 }
             }
-            assert_eq!(p.get(999), numbers[999]);
+            p.with(999, 1, |s| assert_eq!(s[0], numbers[999]));
             let mem = Probs::from(numbers.clone());
             assert!(!mem.is_mapped());
             mem.with(3, 5, |s| assert_eq!(s, &numbers[3..8]));

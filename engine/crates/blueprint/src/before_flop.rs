@@ -19,7 +19,7 @@ use std::path::Path;
 use abstract_game::{Bucketer, Card, Street, TableGame};
 use abstraction::{Deck, Preflop};
 
-use crate::file::{GameInfo, Header, Layout, StrategyFile};
+use crate::file::{check_layout, GameInfo, Header, Layout, StrategyFile};
 use crate::post::PostProcess;
 use crate::probs::Load;
 use crate::table_play::TableBlueprint;
@@ -87,7 +87,7 @@ pub fn cut(path: &Path) -> io::Result<StrategyFile> {
     for block in (0..to.len() as u32).filter(|&b| to.block_street(b) == 0) {
         for bucket in 0..to.block_buckets(block) {
             debug_assert_eq!(probs.len(), to.block_start(block, bucket));
-            file.probs.with(from.block_start(block, bucket), to.block_actions(block), |set| {
+            file.probs.set(&from, block, bucket, |set| {
                 visited += set.iter().any(|&q| q > 0) as u64;
                 probs.extend_from_slice(set);
             });
@@ -105,6 +105,14 @@ pub fn cut(path: &Path) -> io::Result<StrategyFile> {
     let cut = StrategyFile { header, probs };
     cut.check_game(&game).map_err(bad)?;
     Ok(cut)
+}
+
+/// The numbers' places in a whole table file, by its header's spec. It needs no card tables.
+pub fn layout_of_whole(header: &Header) -> io::Result<Layout> {
+    let spec = header.table.as_ref().ok_or_else(|| bad("it is not a table strategy file with a spec".into()))?;
+    let [_, flop, turn, river] = header.game.buckets;
+    let game: TableGame<_> = build_table_game(spec, BeforeTheFlop::with_groups_after([flop, turn, river]))?;
+    check_layout(header, header.slots, &game).map_err(bad)
 }
 
 /// The numbers' places in a cut file, by its header.

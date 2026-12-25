@@ -8,6 +8,7 @@
 //!   (Phase 8).
 //! - [`StrategyFile`]: the average strategy, two bytes a probability, dense, checked. To
 //!   play, a file is read into memory or memory-mapped ([`Load`], [`Probs`]): the same play.
+//!   [`small`] is the same file in a small form, which opens under the same name.
 //! - [`Blueprint`]: the strategy in the real game, as `lbr`'s [`Strategy`], with bets that
 //!   are not on the menu read by the pseudo-harmonic mapping. [`TableBlueprint`] plays a
 //!   table strategy the same way at a table of 2 to 6.
@@ -59,6 +60,7 @@ pub mod regrets;
 pub mod respond;
 pub mod route;
 pub mod seat;
+pub mod small;
 pub mod spec;
 pub mod speeds;
 pub mod stream;

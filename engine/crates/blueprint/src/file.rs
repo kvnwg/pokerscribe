@@ -44,6 +44,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::buckets::TablesInfo;
 use crate::probs::{map_file, open_uncached, Load, Probs};
+use crate::small::{self, Small};
 use crate::spec::{describe_menu, describe_table_menus, ShareRule, Spec, TableSpec};
 
 pub const MAGIC: &[u8; 8] = b"PSBLUEP\n";
@@ -331,6 +332,13 @@ pub struct Header {
     /// written, so every file holds the average everywhere.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub snapshots: Option<Vec<u64>>,
+}
+
+impl Header {
+    /// Whether the header's own format goes with its groups ([`check_format`]).
+    pub(crate) fn check_format(&self) -> Result<(), String> {
+        check_format(self.format, self.format, self.game.groups.is_some())
+    }
 }
 
 /// Where each block starts: one block of `buckets x actions` probabilities per storage
@@ -807,6 +815,10 @@ impl StrategyFile {
         let mut f = fs::File::open(path)?;
         let mut start = [0u8; 16];
         f.read_exact(&mut start)?;
+        if &start[..8] == small::MAGIC {
+            f.rewind()?;
+            return small::read_header(&mut f);
+        }
         if &start[..8] != MAGIC {
             return Err(bad("not a blueprint strategy file".into()));
         }
@@ -823,8 +835,12 @@ impl StrategyFile {
     /// A file's fingerprint: the XXH64 of its bytes with the header's training time set to 0,
     /// and without the checksum. Two runs that made the same strategy from the same spec have
     /// the same fingerprint, however long each took, where the files' own checksums differ.
-    /// It reads the file once and checks its header only.
+    /// It reads the file once and checks its header only. A small file ([`crate::small`]) has the
+    /// fingerprint of the plain one it was made from.
     pub fn fingerprint(path: &Path) -> io::Result<u64> {
+        if small::is_small(path)? {
+            return Ok(Small::open(path, Load::Map)?.fingerprint());
+        }
         let mut header = StrategyFile::read_header(path)?;
         header.train_seconds = 0.0;
         let mut f = fs::File::open(path)?;
@@ -852,8 +868,12 @@ impl StrategyFile {
     /// Reads a file and checks it whole: magic, version, length, checksum. It streams: the
     /// probabilities are decoded as they are read, so loading takes the strategy's memory
     /// and no copy of the file. A file is refused for the same reasons, in the same order,
-    /// as by [`StrategyFile::from_bytes`].
+    /// as by [`StrategyFile::from_bytes`]. A small file ([`crate::small`]) is written out in
+    /// memory: to play it, [`StrategyFile::open`] keeps it small.
     pub fn load(path: &Path) -> io::Result<StrategyFile> {
+        if small::is_small(path)? {
+            return Ok(Small::open(path, Load::Read)?.plain());
+        }
         let f = fs::File::open(path)?;
         let (header, probs, _) = read_checked(&f, true)?;
         Ok(StrategyFile { header, probs })
@@ -863,8 +883,13 @@ impl StrategyFile {
     /// or memory-mapped ([`Load::Map`]). A mapped file is checked as a loaded one is, for
     /// the same reasons in the same order (its bytes are read once for the checksum, without
     /// keeping them), and then its probabilities are read from the mapping as decisions
-    /// need them: the same numbers, bit for bit.
+    /// need them: the same numbers, bit for bit. A small file ([`crate::small`]) opens the same
+    /// way and stays small.
     pub fn open(path: &Path, load: Load) -> io::Result<OpenFile> {
+        if small::is_small(path)? {
+            let small = Small::open(path, load)?;
+            return Ok(OpenFile { header: small.header.clone(), probs: small.into() });
+        }
         match load {
             Load::Read => Ok(StrategyFile::load(path)?.into()),
             Load::Map => {
@@ -1018,12 +1043,14 @@ impl From<StrategyFile> for OpenFile {
 impl OpenFile {
     /// Checks the strategy is for `game`, as [`StrategyFile::check_game`].
     pub fn check_game<G: FileGame>(&self, game: &G) -> Result<Layout, String> {
-        check_layout(&self.header, self.probs.len() as u64, game)
+        let layout = check_layout(&self.header, self.probs.len() as u64, game)?;
+        self.probs.check_shape(&layout)?;
+        Ok(layout)
     }
 }
 
 /// Checks a strategy of `slots` probabilities with `header` is for `game`.
-fn check_layout<G: FileGame>(header: &Header, slots: u64, game: &G) -> Result<Layout, String> {
+pub(crate) fn check_layout<G: FileGame>(header: &Header, slots: u64, game: &G) -> Result<Layout, String> {
     check_against(header, slots, &game.game_info(), || game.layout())
 }
 
@@ -1061,7 +1088,7 @@ fn check_against(
 
 /// Fails unless `a` and `b` are the same file (Unix: the same device and inode), so a file
 /// checked through one and mapped through the other is one file.
-fn same_file(a: &fs::File, b: &fs::File) -> io::Result<()> {
+pub(crate) fn same_file(a: &fs::File, b: &fs::File) -> io::Result<()> {
     #[cfg(unix)]
     {
         use std::os::unix::fs::MetadataExt;

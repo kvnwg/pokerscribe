@@ -26,6 +26,7 @@
 //! blueprint post-process --strategy FILE --out FILE --how before-the-flop
 //! blueprint pack --strategy FILE --out FILE
 //! blueprint unpack --packed FILE --out FILE
+//! blueprint small look IN | small make IN OUT | small check IN OUT
 //! blueprint latency record|run|hardest --option value ... (agents blueprint:FILE[?read=RULES])
 //! blueprint --config FILE --checkpoint-dir DIR [--resume] [--threads T]
 //! ```
@@ -93,6 +94,11 @@
 //! `post-process` writes a table strategy file thresholded (actions under T dropped, the rest
 //! renormalized) or purified (the most likely action only), for Phase 8's check A5
 //! (`blueprint::post`).
+//!
+//! `small make` writes a table strategy file in the small form (`blueprint::small`): the same
+//! numbers, which every program here opens under the same name. `small check` asks every number
+//! of the old file in the new one and fails if one differs; `small look` tells the size the new
+//! one would have, without writing it. None of them holds a whole file in memory.
 //!
 //! `export` writes the strategy file of any saved checkpoint, off the machine that trained
 //! it: the spec (a trainer config or a run's `spec.json`), the checkpoint, and the bucket
@@ -1717,6 +1723,38 @@ fn unpack(a: &Args) -> Result<(), String> {
     append(a.get("log"), &line)
 }
 
+/// `small look IN`, `small make IN OUT`, `small check IN OUT` (`blueprint::small`).
+fn small(args: &[String]) -> Result<(), String> {
+    use blueprint::small;
+    let started = Instant::now();
+    let words: Vec<&str> = args.iter().map(String::as_str).collect();
+    let problem = |path: &str| {
+        let path = path.to_string();
+        move |e: std::io::Error| format!("{path}: {e}")
+    };
+    let (mut line, same) = match words[..] {
+        ["look", from] => (json!(small::look(from.as_ref()).map_err(problem(from))?), true),
+        ["make", from, to] => {
+            if Path::new(to).exists() {
+                return Err(format!("{to} is there already"));
+            }
+            (json!(small::make(from.as_ref(), to.as_ref()).map_err(problem(from))?), true)
+        }
+        ["check", from, to] => {
+            let found = small::check(from.as_ref(), to.as_ref()).map_err(problem(to))?;
+            (json!(found), found.is_the_same())
+        }
+        _ => return Err("small look IN, small make IN OUT or small check IN OUT".into()),
+    };
+    line["command"] = json!(format!("small {}", words[0]));
+    line["files"] = json!(words[1..]);
+    line["threads"] = json!(rayon::current_num_threads());
+    line["seconds"] = json!(started.elapsed().as_secs_f64());
+    line["peak_resident_bytes"] = json!(peak_resident_bytes());
+    append(None, &line)?;
+    if same { Ok(()) } else { Err("the small file is NOT the same strategy".into()) }
+}
+
 /// `--seat K`: a seat of the table, or every seat when left out.
 fn seat(a: &Args, players: usize) -> Result<Option<usize>, String> {
     a.get("seat")
@@ -1916,6 +1954,7 @@ fn main() -> ExitCode {
     let result = match args.first().map(|s| s.as_str()) {
         Some("info") if args.len() == 2 => info(Path::new(&args[1])),
         Some("latency") => latency(&args[1..]),
+        Some("small") => small(&args[1..]),
         // `table-match` is the library's (`blueprint::table_match`, which the search crate's
         // `search table-match` shares).
         Some("table-match") => {
@@ -1940,7 +1979,7 @@ fn main() -> ExitCode {
         }),
         None => Err(
             "a command: train, lbr, reference, bench, speeds, size, compare, gate, export, \
-                     respond, respond-value, table-match, post-process, pack, unpack, latency or info"
+                     respond, respond-value, table-match, post-process, pack, unpack, small, latency or info"
                 .into(),
         ),
     };
