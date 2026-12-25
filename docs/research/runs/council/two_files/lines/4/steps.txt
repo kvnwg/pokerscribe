@@ -4,3 +4,8 @@
 2026-12-25T19:33:11Z a20 stopped after 24 of 40 minutes, not finished (the manager's change); gr10 instead
 2026-12-25T19:33:11Z train gr10 (GR, p = 0.1)
 2026-12-25T20:14:13Z gr10 trained: {"file":"/root/next-tree-lab/two/files/gr10-time","gb":11.69,"rounds":29119090,"seconds":2400.0,"visited":204499570,"without_average":121675539}
+2026-12-25T20:14:59Z learned-gr10.jsonl done, 26 s
+2026-12-25T20:17:08Z folk-gr10.jsonl done, 130 s
+2026-12-25T20:20:11Z five-b-gr10.jsonl done, 182 s
+2026-12-25T20:21:01Z five-third-gr10.jsonl done, 50 s
+2026-12-25T20:21:56Z five-lean-gr10.jsonl done, 55 s
