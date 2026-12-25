@@ -7,7 +7,7 @@ hour. My best guess for four more hours is **+0.15 bb/100, somewhere between 0 a
 
 **What can go wrong if we buy:** the gain is about nothing, or too small to prove. And it won't bring us level with the outside bot: there we are 1.3 behind.
 
-**What is ready:** the job, its config, the launch steps and their tests, a dry run on the real engine under the real cloud supervisor, and the nine tables as one program with its test. **What is missing:** the lab's answers with real cards: going on against planning (part 3), the attacker (part 7), and whether a match beside R4 is blind.
+**What is ready:** the job, its config, the launch steps and their tests, a dry run on the real engine under the real cloud supervisor, and the nine tables as one program with its test, and the lab's word that going on loses nothing (part 3). **What is missing:** the lab's answers about the attacker (part 7) and whether a match beside R4 is blind.
 They are running. Everything on this page that says "expected" is an estimate.
 
 **Keep until the owner has answered:** the first run's last checkpoint (99 GB, about $2 a month), its `log.jsonl` and all four of its strategy files. Without the checkpoint the first two hours would have to be paid again.
@@ -78,7 +78,7 @@ python3 .../four_files.py answer OUT OUT2
 | Another job calls it | `from ... import play, load, answer`, or the three commands. A Spot stop loses at most the five tables that were being played |
 | What it needs from this branch | Only `longer/four_files.py` and `tools/going_on/tests/test_four_files.py`. No engine change: main's `exam` program does it |
 
-**What has been tried:** the whole path on the exam's stand-in program: all the rule's words, a stop in the middle, a repeat read together with the first. Not yet with the real program.
+**What has been tried:** the whole path on the exam's stand-in program: all the rule's words, a stop in the middle, a repeat read together with the first. And all nine tables with the real program and four small six-player files of one training, 60 and 30 sessions a table: 13 seconds, no illegal move, and the spread of a session is the one assumed above. **Not tried:** the outside bot in its small form at these tables, and the full-size files.
 
 ## Flat, or only blind? What is known at $0
 
@@ -152,7 +152,7 @@ Regrets are whole numbers with a largest value. At today's 100 units a big blind
 
 - **In the toy game** (measured, `longer/README.md`): a floor three times as far down as the largest regret costs nothing. One just as far makes play 10% worse, one at half of it 19%, one at a quarter 28%, about what 0.7 of a doubling of the training is worth. It doesn't fade with length. Lowering it after a third of the
   training mends most of that.
-- **With real cards, three players** (measured): a training whose floor sat at half of its largest regret came out **0.33 ± 0.03 bb/100 weaker** than the same training with the floor out of reach, 0.34 and 0.32 in the two trainings. There that is worth about a third of a doubling. What a floor costs over the longer run, and what a floor as near as expected here costs, isn't read yet.
+- **With real cards, three players** (measured): a training whose floor sat at half of its largest regret came out **0.33 ± 0.03 bb/100 weaker** than the same training with the floor out of reach, 0.34 and 0.32 in the two trainings. There that is worth about a third of a doubling. It doesn't fade: after three times the training the loss is still 0.33 ± 0.02. **Lowering the floor after the first third wins 0.22 ± 0.02 of it back** and leaves 0.10 ± 0.02. What a floor as near as expected here costs isn't read yet.
 - **In the first run it did little or no harm:** at its end the floor was 1.9 times as far down as the largest regret, and further down before that. **An earlier version of this page said that its file probably loses 0.05 to 0.1 to it. That was wrong:** it rested on the old guess for the largest regret.
 - **After four more hours it would be at 0.6 to 1.0 times the largest regret**, where it does cost. **So this run lowers it to 80 million**, which the new unit has room for: 15 to 26 times the largest regret expected. It costs nothing.
 - `prepare.py numbers` and every file's line of `result` say how many numbers sit at the floor.
@@ -162,7 +162,15 @@ Regrets are whole numbers with a largest value. At today's 100 units a big blind
 **In the toy game, yes** (measured, 16 seeds a way): a training that went on after a third of its length ended as close to perfect play as one planned for all of it (0.0003 ± 0.0002 closer), at a quarter of the units too. Discounts that start again for a while change nothing, and
 discounts that run on for long make it worse. So they stay off.
 
-**With real cards:** not read yet. The rule for reading was written first (`longer/README.md`).
+**With real cards, yes** (measured, three players, all 200 card groups, two trainings a way, 400,000 deals a file on the same cards, among strangers; the rule was written first, `longer/README.md`):
+
+| After 27 million rounds, which stand for this run's end | bb/100 |
+| --- | --- |
+| Went on at 25 units, less planned that long from the start | **-0.03 ± 0.02**: no loss seen, at most about 0.07 |
+| Went on at 25 units, less went on at 100 | **+0.01 ± 0.02**: the unit costs nothing |
+| For scale, the last doubling of the training | +0.61 ± 0.02 |
+
+What the lab can't show: six players, 62 threads, the bigger tree.
 
 ## 4. Copies or patient locks? Copies
 
@@ -249,9 +257,9 @@ which fcpa6 wins 10 more, error included. **That way of going on isn't ours:** i
 
 | Choice | Possible cost, bb/100 | Who would see it |
 | --- | --- | --- |
-| 25 units a big blind, not 100 | Not read yet (toy game: none) | The lab, then the first file's match against its start |
-| Discounts that were made for two hours | Not read yet (toy game: none) | The lab only |
-| A floor of 80 million, not 3.1 | Not read yet (toy game: none) | The lab, then the first file's match against its start |
+| 25 units a big blind, not 100 | None seen: +0.01 ± 0.02 in the lab | The lab, then the first file's match against its start |
+| Discounts that were made for two hours | None seen: -0.03 ± 0.02 in the lab, at most about 0.07 | The lab only |
+| A floor of 80 million, not 3.1 | None, a gain: +0.22 ± 0.02 in the lab where the old floor was near | The lab, then the first file's match against its start |
 | Going on from a file, not planning it that long: the attacker | Not read yet | The lab, then the exam's attackers |
 | Four hours, not six | 0.01 to 0.09 (estimated) | Nobody. Six hours cost $11.80 |
 | Three files, not one an hour | No strength. A run that brings nothing ends up to 80 minutes later, about $2 | The bill |

@@ -4,6 +4,7 @@
 
 **Before step 0:**
 
+- **The nine tables have said "buy"** (`../LONGER.md`, "Before any money"; `four_files.py answer`). Without that word there is no launch, whatever else is ready.
 - **The first run (`hands-file-2`) has ended by itself**, with its last checkpoint and its last file in the bucket. If it stopped early, there is nothing to go on from.
 - **The next exam has ended and been read** (`../../../exam/next/LAUNCH.md`). This kit changes the engine (crates `cfr` and `blueprint`), and the exam refuses a checkout with another engine. If it had to be launched again after this branch is on main, it would need the older commit.
 - **Nobody has cleaned the first run's folder**: its last checkpoint, `log.jsonl`, its last strategy file, and R4 in its own run's folder.

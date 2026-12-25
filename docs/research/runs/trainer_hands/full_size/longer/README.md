@@ -69,17 +69,23 @@ If 1 or 2 fails, that goes to the owner with its size, before anything else.
 
 Seeds: trainings 1,317,827 and 1,317,828, the stranger's 1,317,829, its card tables 1,317,830, the matches 1,317,832, the attacker's 1,317,831 (`docs/research/seeds.json`, "many-cores").
 
-## Read so far (07:21 UTC; the rest is training)
+## Read: rules 1, 2 and 4 (09:23 UTC)
 
-400,000 deals a file, all on the same deals, the mean of the two trainings unless it says otherwise:
+400,000 deals a file, all on the same deals, the mean of the two trainings (`read.py`):
 
-| | bb/100 |
-| --- | --- |
-| `low` against `short`, 9 million rounds: what a floor at half of the largest regret costs | **-0.33 ± 0.03** (-0.34 ± 0.04 and -0.32 ± 0.04) |
-| For scale, the first training only: `quarter` after 13.5 million against `short` after 9 | +0.57 ± 0.03 |
-| `planned` after 27 million against `short` after 9 | +1.16 ± 0.04 |
+| | bb/100 | The two trainings | The rule |
+| --- | --- | --- | --- |
+| D: `quarter` after 27 million rounds against 13.5 | +0.606 ± 0.022 | | A quarter of it is 0.15 |
+| **1.** `quarter` against `same` | **+0.005 ± 0.019** | -0.03, +0.04 | **Holds: 25 units lose nothing** |
+| **2.** `quarter` against `planned` | **-0.025 ± 0.023** | -0.03, -0.02 | **Holds: going on is as good as planning it** |
+| **4.** `lowered` against `kept` | **+0.224 ± 0.020** | +0.22, +0.23 | **The kit lowers the floor** |
+| What a near floor costs: `low` against `short`, after 9 million | -0.327 ± 0.027 | -0.34, -0.32 | |
+| The same after 27 million: `kept` against `quarter` | -0.327 ± 0.024 | -0.33, -0.33 | It doesn't fade |
+| What is left if it goes down after 9 million: `lowered` against `quarter` | -0.102 ± 0.023 | -0.11, -0.10 | Two thirds are won back |
 
-The floor's loss is about a third of what a doubling brings here. 7% of `low`'s regrets sat at the floor in the end.
+Each file among the strangers, over a stranger's own result: `short` after 9 million -0.34, `quarter` after 13.5 +0.22, and after 27 million `planned` +0.85, `quarter` +0.83, `same` +0.82, `lowered` +0.73, `kept` +0.50 (all ± 0.05, on the same deals). 7% of `low`'s regrets sat at the floor in the end.
+
+Still running: the attacker (rule 5), then question 6 and the curve over the hours.
 
 ## The toy game (measured)
 
