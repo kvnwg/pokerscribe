@@ -8,3 +8,14 @@
 2026-12-25T13:58:54Z B is there
 2026-12-25T13:58:54Z train mwi
 2026-12-25T14:40:07Z train wide
+2026-12-25T15:24:14Z five-b-first.jsonl done, 146 s
+2026-12-25T15:26:40Z in-b-first.jsonl done, 147 s
+2026-12-25T15:28:41Z five-third-first.jsonl done, 121 s
+2026-12-25T15:31:03Z in-third-first.jsonl done, 141 s
+2026-12-25T15:33:15Z five-lean-first.jsonl done, 133 s
+2026-12-25T15:35:36Z in-lean-first.jsonl done, 141 s
+2026-12-25T15:36:45Z five-odd-first.jsonl done, 69 s
+2026-12-25T15:37:46Z folk-first.jsonl done, 61 s
+2026-12-25T15:37:50Z formula-first.jsonl done, 4 s
+2026-12-25T15:37:55Z amateur-first.jsonl done, 5 s
+2026-12-25T15:38:00Z learned-first.jsonl done, 5 s
