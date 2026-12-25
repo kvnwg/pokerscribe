@@ -64,8 +64,19 @@ def test_the_bound_is_the_planners(reader):
     assert reader.cents(0.8, 0.1) > 0.20
 
 
-def rows(reader, folder, kind, sessions, seed=1318773):
-    v2, v2f = ("&".join(sorted(x)) for x in reader.arms(kind))
+def test_the_price_goes_on_where_the_planners_table_ends(reader):
+    """The table ends at 0.25. The first reading of the strikes called both councils 0.25, though one loses more: the end of the table, no price."""
+    by = [reader.cents(s, 0.114) for s in (0.7, 0.8, 0.9, 1.0, 1.1)]
+    assert by == sorted(set(by)) and by[-1] > 0.25
+    read = {("gives6", "trap6"): {"V2": (0.913, 0.114), "V2F": (0.978, 0.114), "more": (0.065, 0.035)}}
+    paid, _, needs = reader.price(read)
+    assert needs["V2F"] > needs["V2"] > 0.25 and paid == round(0.20 + needs["V2F"] - needs["V2"], 2)
+    with pytest.raises(AssertionError, match="no price"):
+        reader.cents(9.0, 0.1)
+
+
+def rows(reader, folder, kind, sessions, seed=1318773, pays=0.23):
+    v2, v2f = ("&".join(sorted(x)) for x in reader.arms(kind, pays))
     text = HEAD
     for s in sessions:
         won = 3.0 * (s % 5)
@@ -85,9 +96,18 @@ def test_nothing_is_shown_before_all_have_played(reader, tmp_path, monkeypatch, 
         rows(reader, tmp_path, kind, range(6, 12))
     reader.read_tables([tmp_path])
     out = capsys.readouterr().out
-    assert "THE ANSWER: YES" in out and "V2F at pays=0.20" in out
+    assert "THE ANSWER: YES" in out and "V2F at pays=0.23" in out
     by, _ = reader.tables([tmp_path])
     assert by["gut"]["1318773", 1] == [(pytest.approx(4 / 3), 1.0), (pytest.approx(7 / 3), pytest.approx(7 / 3))]
+
+
+def test_tables_at_the_first_price_are_never_read(reader, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(reader, "PLANNED", {1: dict.fromkeys(reader.KINDS, 6)})
+    for kind in reader.KINDS:
+        rows(reader, tmp_path, kind, range(6), pays=0.20)
+    with pytest.raises(AssertionError, match="never read"):
+        reader.read_tables([tmp_path])
+    assert capsys.readouterr().out == ""
 
 
 def test_another_council_is_refused(reader, tmp_path):

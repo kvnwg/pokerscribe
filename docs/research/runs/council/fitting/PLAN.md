@@ -28,6 +28,10 @@ Somebody acts weak for up to 40 hands, the council opens, and then they play the
 **The price.** For each council the worst of the three readings (its loss and two errors) is turned into the lowest cent at which nobody who plans a session wins +5 bb/100 more, by the planner's bound for a credit of 5 (`../after_next/bound.py`). If V2F's cent is higher than V2's, and V2F loses more than V2 at its worst reading by one paired error or more, V2F pays 0.20 plus the difference. Otherwise both pay 0.20.
 **Why one error:** the difference has an error of about one cent. Without that condition chance alone would raise V2F's price in about a third of the cases, and then more than the fitting would be measured. A price that is one cent too low makes V2F look about 0.5 bb/100 better than it is. Before anything is bought, the version gets strikes of its own on the real file anyway.
 
+**The answer (22:57 UTC, read once): V2F pays 0.23, V2 stays at 0.20.** V2F loses more in all three readings. At the worst one (`gives:6`, `trap6`) it is +0.065 ± 0.035 a hand more, 1.9 errors. `readings/strikes.txt`.
+
+**A mistake of mine in the program, found on this reading and before any hand at the tables.** The planner's table ends at 0.25. Where no price up to there holds, my program said 0.25 for both councils and so "both pay 0.20". The rule above says something else: carried on by `bound.py`'s own lines, V2 needs 0.29 and V2F 0.32. The program now goes on past the table's end, with a test. The correction goes against V2F. If only the bound's last printed prices are used for the lines, the difference is two or three cents, depending on where one starts; `bound.py`'s own lines were taken because they were written before.
+
 ## Step 2: the weak tables
 
 Both councils and the plain file in the same seat, with the same players, cards and dice. The kinds of model related to the players sit out, as for X1 and X2.
@@ -54,7 +58,7 @@ Fixed on 25 December 2026, 20:28 UTC, before the first counted hand. The manager
 
 - With the larger spread of the last page the error is 0.90, with the practice's 0.67. **A true lead of +3.5 passes with a chance of 0.92 at least,** one of +3 with 0.80, one of +2.5 with 0.61. Without any true lead it passes with 0.6%.
 - 2.8 hours on one machine. **Part 1 plays 3 rounds after its strikes, part 2 plays 12.** The two parts end at about the same time.
-- **Part 2 doesn't wait for the strikes.** It plays both councils at 0.20 at once. If the strikes ask for more, V2F's tables are played again at its own price, in a new folder, and the ones at 0.20 are never read.
+- **Part 2 doesn't wait for the strikes.** It could play both councils at 0.20 at once. The strikes asked for more, so V2F's tables are played at 0.23, in a new folder, and any at 0.20 are never read: the reader refuses them.
 
 ## The rule
 

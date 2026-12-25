@@ -26,6 +26,7 @@ LETTERS = {"formula": "TDR", "amateur": "GTD", "learned": "GR"}
 V2 = {"salt=1", "home=seat", "pays=0.20", "credit=5", "agree=off", "bluffs=agree"}
 FITTED = "pull=1:1:0.03"
 PAYS, BAR = 0.20, 2.5
+ASKED = 0.23  # V2F's price at the tables: step 1's answer, readings/strikes.txt
 # Which figure chooses, and how many sessions a kind each part plays: fixed in PLAN.md before the first counted hand.
 CHOOSES, ROUND, ROUNDS = "priced", {"formula": 24, "amateur": 24, "learned": 14, "gut": 30, "folk": 18}, {1: 3, 2: 12}
 PLANNED = {part: {kind: n * rounds for kind, n in ROUND.items()} for part, rounds in ROUNDS.items()}
@@ -42,10 +43,13 @@ def slots(one, other, n):
 
 
 def cents(strike, error, table=HERE.parent / "planner/reading-shapes.txt"):
-    """The lowest price at which nobody who plans a session wins +5 bb/100 more, by the upper 95% bound, with a credit of 5 blinds."""
-    by = B.shares(Path(table).read_text())["credit 5"]
+    """The lowest price at which nobody who plans a session wins +5 bb/100 more, by the upper 95% bound, with a credit of 5 blinds.
+    The planner's table ends at 0.25. Beyond it the shares follow bound.py's own lines, and a strike that no price up to 1.00 holds stops the reading."""
+    by = B.shares(Path(table).read_text(), [c / 100 for c in range(26, 101)])["credit 5"]
     tops = {p: max(B.bound(s, w, strike, error) for w, s in x.items()) for p, x in by.items()}
-    return next((p for p in tops if all(tops[q] < 5 for q in tops if q >= p)), max(tops))
+    holds = [p for p in tops if all(tops[q] < 5 for q in tops if q >= p)]
+    assert holds, f"no price up to {max(tops):.2f} holds a strike of {strike:+.3f} ± {error:.3f}"
+    return holds[0]
 
 
 def strikes(folder):
@@ -121,6 +125,7 @@ def show(c):
 
 def read_tables(folders):
     by, paid = tables(folders)
+    assert paid == f"pays={ASKED:.2f}", f"V2F's price is {ASKED:.2f}, and these tables were played at {paid}: they are never read"
     have, want = {k: len(x) for k, x in by.items()}, {k: sum(part[k] for part in PLANNED.values()) for k in KINDS}
     assert have == want, f"sessions {have}, and {want} are planned: nothing is read"
     print(f"sessions: {have}; V2F at {paid}\n\n{'bb/100':34} | " + " | ".join(f"{k:>13}" for k in KINDS) + f" | {'the five':>13} | the exam's 3")
