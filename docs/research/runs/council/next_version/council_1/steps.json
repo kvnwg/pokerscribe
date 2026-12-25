@@ -15,7 +15,7 @@
    "build": [["council", "example", "warm"], ["council", "example", "strike"], ["council", "example", "gifts"], ["council", "example", "room"], ["council", "example", "lab"], ["folk", "example", "seats"], ["exam", "bin", "exam"]],
    "known": [
     {"name": "people", "cmd": ["{program:seats}", "--agent", "tag,lbr-call", "--seed", "1317844", "--first", "0", "--sessions", "20", "--hands", "300", "--threads", "{threads}"]},
-    {"name": "councils", "cmd": ["python3", "{kit}/play.py", "known", "FORMS", "--out", "{scratch}", "--threads", "{threads}", "--room", "{program:room}"]}
+    {"name": "councils", "differ": 2, "cmd": ["python3", "{kit}/play.py", "known", "FORMS", "--out", "{scratch}", "--threads", "{threads}", "--room", "{program:room}"]}
    ],
    "runs": [
     {"cmd": ["python3", "{kit}/play.py", "price", "--file", "{agent:big-tree-file}", "FORMS", "--out", "{out}", "--threads", "{threads}", "--warm", "{program:warm}", "--strike", "{program:strike}"]}

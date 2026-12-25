@@ -98,6 +98,13 @@ def result(folder: str) -> str:
     for s in load("steps.json")["steps"]:
         got = S.read_json(folder, f"{S.PREFIX}{s['name']}.json") or {}
         out += [f"- **{s['name']}:** {A.CALLED.get(got.get('state'), 'not reached yet')}" + (f" after {got['seconds'] / 60:.0f} minutes" if got.get("seconds") else "") + (f". Why: {got['why']}" if got.get("why") else "")]
+    for name in ("people", "councils"):
+        got = S.read_json(folder, f"{S.PREFIX}price-known-{name}.json")
+        if got:
+            other = got.get("different") or []
+            out.append(f"- The known reading `{name}`: " + (f"{len(got['rows'])} sessions, all the same to the last digit" if got["same"] and not other else
+                                                            f"**{len(other)} of {len(got['rows'])} sessions came out different** (rows {', '.join(map(str, other))} of known.json, counted from 0)" + (
+                                                                ". So many may: everything here is compared inside the job" if got["same"] else ". That ended the job")))
     return "\n".join([*out, "", read.page(folder)])
 
 

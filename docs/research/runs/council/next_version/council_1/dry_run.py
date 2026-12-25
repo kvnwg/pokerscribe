@@ -11,7 +11,8 @@ What stands in for what:
 - the sizes: ``SMALL`` below. With so few sessions every form would fail on paper, so the trick's bar is out of the way here. The known readings have their full size.
 
 Machine 1 builds, repeats the known readings, works out the price, plays the trick and the exam's kinds, and is stopped as Google stops a Spot machine while the fresh tables play. Machine 2
-starts with an empty disk and goes on. Nothing here says how strong or how fast anything is. Writes ``report.json`` in DIR and prints it."""
+starts with an empty disk and goes on. As the rented machine starts the job, with Debian 12's Python, no HOME and the system's PATH:
+``env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin python3.11 docs/research/runs/council/next_version/council_1/dry_run.py ...``. Nothing here says how strong or how fast anything is. Writes ``report.json`` in DIR and prints it."""
 import argparse
 import importlib.util
 import json
@@ -51,7 +52,7 @@ class DryRun(D.DryRun):
         for c in cfg["cards"].values():
             c.update(dir=a.cards, files={x: D.sha256_of(os.path.join(a.cards, x)) for x in c["files"]})
         cfg["engine"] = {**cfg["engine"], "path": self.src, "digest": D.tree_digest(self.src)["digest"]}
-        cfg["cargo"] = {"path": shutil.which("cargo"), "env": {}}
+        cfg["cargo"] = {"path": D.CARGO, "env": D.RUST}
         for s in cfg["steps"]:
             s["kit"]["dir"] = os.path.join(HERE, "kit")
             for r in s["runs"]:
@@ -109,6 +110,7 @@ def main() -> int:
     p.add_argument("--root", required=True, help="a new folder outside the repo, with 8 GB free")
     for x in ("big", "second", "cards"):
         p.add_argument("--" + x, required=True)
+    p.set_defaults(quick=False)
     d = DryRun(p.parse_args())
     d.prepare()
     try:

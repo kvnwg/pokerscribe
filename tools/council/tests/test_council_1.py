@@ -261,6 +261,7 @@ def test_the_file_is_our_best_bots_and_v0_is_today(kit, cfg):
 
 def test_the_known_reading_belongs_to_these_forms(kit, monkeypatch):
     known = kit.load("known.json")
+    assert [k.get("differ", 0) for k in kit.steps()[0]["known"]] == [0, 2]       # another processor may round one close decision the other way
     assert known["councils"]["forms"] == kit.forms() and len(known["councils"]["rows"]) == 20 and len(known["people"]["rows"]) == 20
     assert sum(r[2:4] != r[4:6] for r in known["councils"]["rows"]) >= 10       # plain, V0 and V1, each played and priced: it sees the new words
     monkeypatch.setattr(kit, "load", lambda n, load=kit.load: {**load(n), "forms": {"V0": "", "V1": "&agree=off"}} if n == "steps.json" else load(n))
@@ -330,6 +331,15 @@ def test_nothing_is_said_before_everything_is_there_and_illegal_moves_come_first
     (tmp_path / "fresh" / "gut.csv").unlink()
     assert m.step("fresh", ILLEGAL="1").returncode == 0
     assert "ILLEGAL MOVES" in kit.read.page(str(m.results)).splitlines()[2]
+
+
+def test_the_first_lines_name_the_known_sessions_that_differ(kit, tmp_path):
+    for name, same, other in (("people", True, []), ("councils", True, [3, 17])):
+        (tmp_path / f"after-price-known-{name}.json").write_text(json.dumps({"same": same, "different": other, "rows": [[0.0]] * 20}))
+    said = kit.result(str(tmp_path)).split("# council-1: the next")[0]
+    assert "`people`: 20 sessions, all the same to the last digit" in said and "**2 of 20 sessions came out different** (rows 3, 17" in said
+    (tmp_path / "after-price-known-councils.json").write_text(json.dumps({"same": False, "different": [1, 3, 17], "rows": [[0.0]] * 20}))
+    assert "That ended the job" in kit.result(str(tmp_path))
 
 
 def made_up(kit, **gains):

@@ -148,6 +148,22 @@ def test_a_known_reading_that_differs_in_the_last_digit_ends_only_its_own_step(l
     assert not any(x.startswith("never") for x in other.calls())
 
 
+def test_a_known_reading_may_allow_a_few_sessions_to_differ_and_names_them(lab):
+    then = [ROWS[0], [0.3, 7.0], *[[float(i), 1.0] for i in range(4)]]
+    now = [ROWS[0], ROWS[1], *then[2:]]
+    known = {"name": "people", "cmd": ["{program:tool}", "rows", json.dumps(now)], "rows": then, "differ": 1}
+    lab.step("some", ["yes"], known=[known])
+    lab.step("many", ["never"], known=[{**known, "rows": [[0.1], *then[1:]]}])
+    lab.step("fewer", ["never"], known=[{**known, "rows": [*now, ROWS[0]]}])
+    assert lab.job().run() == 0 and [lab.state(n)["state"] for n in ("some", "many", "fewer")] == ["done", "failed", "failed"]
+    some, many = (json.loads((lab.dir / f"after-{n}-known-people.json").read_text()) for n in ("some", "many"))
+    assert (some["same"], some["different"]) == (True, [1]) and (many["same"], many["different"]) == (False, [0, 1])
+    assert "came out different in 1 of 6 sessions (rows 1), and 1 may" in (lab.tmp / "err").read_text()
+    lab.cfg["steps"][0]["known"][0]["differ"] = 6
+    with pytest.raises(S.Refused, match="known reading"):
+        S.check_config(lab.cfg)
+
+
 def test_the_outside_file_is_fetched_only_while_something_still_needs_it(lab, monkeypatch):
     fetched = []
     monkeypatch.setattr(S.Steps, "fetch", lambda self: fetched.append(self.where("b")["path"]))
