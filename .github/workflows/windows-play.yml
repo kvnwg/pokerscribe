@@ -6,8 +6,6 @@ name: Windows play table
 
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/small-own-file-1]
   pull_request:
     paths:
       - ".github/workflows/windows-play.yml"
