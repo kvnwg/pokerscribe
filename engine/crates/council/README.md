@@ -128,6 +128,11 @@ search lbr6 --settings fcpa6 --against 'council:FILE?tables=DIR&map=1&salt=1&hom
 - **With notes**, the attacker needs to know what the council knows. `frozen=NOTES@SESSION@HANDS` gives it notes that stay as
   they are, one council a place. `examples/warm.rs` makes them: somebody acts weak among five councils for a while.
   Its `--odds` tells after every hand how sure each council is that a player isn't like our file.
+- **A council on trial can be read too**, by `warm`, `strike`, `lone` and `faker`: `--council` takes the words of a trial, a name still doesn't. With `pull=` a line of
+  notes also holds the models fitted to the player. A council takes only those that were fitted in its own way, and says so if they aren't there. `faker --again N` looks
+  at the notes again every N hands of a strike, for councils that change much from hand to hand.
+- **`--example paper` checks it on a real file:** five councils sit with somebody who acts weak, their notes go to paper, and every move of the next hand is made again from
+  there. It ends with an error if one differs. Run it for every version with new words before it is tested against fakers (`docs/research/runs/council/reading/FAKERS.md`).
 
 LBR6's report counts the spots and the time (`council` in its JSON). What a reading costs: `docs/research/runs/council/PLAN.md`.
 
@@ -140,5 +145,7 @@ LBR6's report counts the spots and the time (`council` in its JSON). What a read
   one. An ignored test does all this on a real strategy file (`COUNCIL_FILE`).
 - **What the attackers read** (`tests/strategy.rs`) is what it plays: at the table, for all hands at once, and with frozen
   notes in the next hand of a session.
+- **Notes on paper** (`tests/paper.rs`) rebuild the council at the table, whatever the trial: no move of the hands that follow may differ. The test also makes the moves from
+  notes without the hands and the fitted models, and wants to see a difference there, so it would notice.
 - `tests/notes.rs`: with the cap no hand says more than it may, and an odd hand now and then opens the gate far less often.
 - `tests/table.rs`: at the arena's tables every move is legal, and nothing is carried from one session to the next.

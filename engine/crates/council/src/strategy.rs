@@ -37,8 +37,9 @@ pub struct Frozen {
 }
 
 impl Frozen {
-    /// One line of a file of notes: what `me` knew of `about` after some hands of a session.
+    /// One line of a file of notes: what `me` knew of `about` after some hands of a session, at which both sat from the start.
     pub fn line(session: u64, hands: u32, me: u32, about: u32, notes: &Notes) -> String {
+        assert!([0, hands].contains(&notes.hands), "notes on {} hands after {hands} of the session", notes.hands);
         format!("{session} {hands} {me} {about} {}\n", notes.line())
     }
 
@@ -49,7 +50,7 @@ impl Frozen {
         for line in text.lines().filter_map(|x| x.strip_prefix(&from)) {
             let (about, line) = line.split_once(' ').ok_or("notes: half a line")?;
             let about = about.parse::<usize>().ok().filter(|&x| x < SEATS && x != place).ok_or("notes on nobody")?;
-            notes[about] = Some(Notes::of_line(line, council.library())?);
+            notes[about] = Some(council.recall(line, hands)?);
         }
         if notes.iter().all(|x| x.is_none()) {
             return Err(format!("no notes of player {place} after {hands} hands of session {session}"));
@@ -183,8 +184,7 @@ impl Readable {
             frozen.notes.get((seat + frozen.place + n - us) % n)?.as_ref()
         });
         let mut followed = Followed::default();
-        followed.moods = self.council.moods(&known);
-        followed.follow(s, us);
+        self.council.follow(&mut followed, s, &known);
         let answers = self.council.answer(s, &asked, &mut followed, &known, &Clock::default());
         let chances = |x: Vec<(Action, f64)>| x.into_iter().map(|x| x.1);
         answers.into_iter().zip(homes).map(|(moves, x)| moves.into_iter().zip(chances(x)).collect()).collect()

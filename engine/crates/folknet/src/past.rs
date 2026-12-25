@@ -26,6 +26,22 @@ impl Past {
         self.folds = if entered { 0 } else { self.folds + 1 };
     }
 
+    /// As words, and back: `FOLDS:NET,NET,...`, every hand's chips.
+    pub fn words(&self) -> String {
+        let nets: Vec<String> = self.nets.iter().map(|x| format!("{x:?}")).collect();
+        format!("{}:{}", self.folds, nets.join(","))
+    }
+
+    pub fn of_words(words: &str) -> Option<Past> {
+        let (folds, nets) = words.split_once(':')?;
+        let mut past = Past::default();
+        for net in nets.split(',').filter(|x| !x.is_empty()) {
+            past.add(net.parse().ok()?, false);
+        }
+        past.folds = folds.parse().ok().filter(|&x| x as usize <= past.nets.len())?;
+        Some(past)
+    }
+
     /// Hands since they sat down, won since then, won in the last hand, the last 5 and the last 20,
     /// the worst and the best of the last 10, hands in a row they didn't enter.
     pub fn numbers(&self) -> [f32; PAST] {

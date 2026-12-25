@@ -79,6 +79,13 @@ than at the exam's kinds, so the luck of few deals should count for more. (At th
 **Read once, after 80 sessions:** few deals cost the truth something if 4 times the deals win more by 2.5 errors. With errors near 10 only a large effect can show. P alone against the average of four is read again, now with the same number of deals.
 The first answer stands as it was read. This decides nothing in section 4. It comes after the asked steps.
 
+### Added at 09:45 UTC, before any figure with caution was read
+
+- **The same number of deals.** `../kinds/README.md` (branch `claude/better-reading-1`) met the same trap: one more kind also means more deals. Rule 1 below stays as it is, because a council with five kinds really has them. Beside it stands one control: the average of four with 1.25 times the deals (`deals=1.25`),
+  with the usual caution and the account at 0.06, on the same 80 sessions (step `even`). It says how much of a lead is knowledge. It decides nothing.
+- **600 tables, not 1,000,** of seed 1,317,844 (rule 4), on the manager's word of 09:22 UTC: those tables have been looked at too often to decide anything.
+- **What follows from the rules** is written down in `../next_version/PLAN.md` (branch `claude/gifted-hypatia-gvgjrh`).
+
 ## 3. Does it hurt elsewhere?
 
 The exam's three weak kinds without the related kind of model, as in the room's confirming run (formula without G, amateur without R, learned without T and D), and the blind kind `gut` with all kinds. Tables 1,316,659, 80 sessions each, cards 1,317,992 (formula), 1,317,993 (amateur), 1,317,994 (learned), 1,317,995 (`gut`).
@@ -94,7 +101,7 @@ Arms, all with the usual caution and the account at 0.06: the average without P,
 3. **The voice of a half replaces the plain average** only if it wins more by 2.5 errors at the folk (our own people, with caution, price 0.06), and isn't behind it by 2.5 errors elsewhere.
 4. **If it helps and doesn't hurt**, the chosen version plays the 1,000 tables of seed 1,317,844, beside B0's +45.7. Those tables have been looked at, so nothing is chosen on them. `room` plays them, with the tables and cards of `folk play`, because no agent's name can ask for an average.
    **The average of four plays them too**, on the same lab file (added at 07:31 UTC, before any counted hand here). The manager's second look (`../folk/README.md`) found it at +52.4 bb/100 in the first 600 tables on another lab file, at a price of 0.06, so that is what five kinds have to beat, and not only B0.
-   The first 600 tables come first, the other 400 if there is time.
+   The first 600 tables only (changed at 09:45 UTC, section 2).
 5. A priced figure decides. Played chips stand beside it. The session is the unit of every error. Every figure is read once, at the sizes above.
 6. If the time runs out, whole blocks of 40 sessions are dropped, the last ones first. The clock decides that, never the figures.
 

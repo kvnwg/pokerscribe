@@ -19,8 +19,9 @@ def name(kind, arm):
     if arm == "plain":
         return "plain"
     w = dict(p.split("=", 1) for p in arm.split("&"))
+    times = f", {w['deals']} times the deals" if "deals" in w else ""
     if "see" in w:
-        return "the truth"
+        return "the truth" + times
     letters = w.get("kinds", "GTDR")
     people = ", lent people" if w.get("net") == "folk" else ", our people" if "P" in letters else ""
     who = "P alone" if letters == "P" else "average of all and P" if "P" in letters else "average without P"
@@ -29,7 +30,7 @@ def name(kind, arm):
     if "voice" in w:
         who = "P with a voice of a half"
     price = f", price {w['pays']}" if "pays" in w else ""
-    return who + people + price
+    return who + people + times + price
 
 
 def read(paths):
@@ -54,6 +55,12 @@ def main():
             changed = sum(int(r["changed"]) for r in rows.values()) / sum(int(r["moves"]) for r in rows.values())
             print(f"{arm:46} | {chips.show(chips.cell(of(rows, rows, True)))} | {chips.show(chips.cell(of(rows, rows, False)))} | {changed:7.1%} | "
                   + (f"{chips.show(against[0])} ({against[0][0] / against[0][1]:+.1f})" if against else ""))
+        for level in [a for a in arms if a.startswith("average without P, 1.25")]:
+            for arm in [a for a in arms if "all and P" in a or "half" in a]:
+                if arm.split(", price")[1:] == level.split(", price")[1:]:
+                    keys = [k for k in arms[level] if k in arms[arm]]
+                    ahead = chips.cell([chips.figure(arms[arm][k], None, True) - chips.figure(arms[level][k], None, True) for k in keys])
+                    print(f"at the same number of deals: {arm} less {level}: {chips.show(ahead)} ({ahead[0] / ahead[1]:+.1f})")
     away = [k for k in ("formula", "amateur", "learned", "gut") if k in kinds]
     if len(away) > 1:
         for places in (away, [k for k in away if k != "learned"]):

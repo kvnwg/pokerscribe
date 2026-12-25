@@ -1,7 +1,7 @@
 #!/bin/bash
 # The runs of PLAN.md. $0, four cores. What is there already isn't done again.
 #   bash run.sh LAB PROGRAMS OUT STEP...     LAB holds k60/ and run1/strategy.bps (the room's lab file 1); PROGRAMS the examples bits and room
-# Steps: first (without caution), deals (four times the deals for one kind alone), caution (with it and the account), elsewhere (formula, amateur, learned without their related kind, and gut), bits
+# Steps: first (without caution), deals (four times the deals for one kind alone), even (four kinds with the deals of five), caution (with it and the account), elsewhere (formula, amateur, learned without their related kind, and gut), bits
 # Our own people are the letter P. net=folk lends the folk's: a ceiling, for measuring only.
 set -uo pipefail
 L=${1:?}; P=${2:?}; O=${3:?}; shift 3; mkdir -p "$O/chips" "$O/bits"; T=${THREADS:-4}
@@ -30,6 +30,7 @@ for step in "$@"; do case $step in
   deals) D="see=truth&margin=0&hedge=0"; for first in 80 120; do room deals folk 1317846 1317991 $first \
       "$D,$D&deals=4,$FREE&agree=off,$FREE&agree=off&kinds=P&deals=4,$FREE&agree=off&kinds=P&net=folk&deals=4"; done ;;
   caution) for first in 0 40; do room caution folk 1317846 1317991 $first "$B"; done ;;
+  even) for first in 0 40; do room even folk 1317846 1317991 $first "$C&pays=0.06&credit=7.5&agree=off&deals=1.25"; done ;; # needs the later build of room
   elsewhere) for first in 0 40; do
       for a in formula:TDR:1317992 amateur:GTD:1317993 learned:GR:1317994 gut:GTDR:1317995; do IFS=: read -r kind letters cards <<< "$a"
         X="$C&pays=0.06&credit=7.5&agree=off&kinds=$letters"
