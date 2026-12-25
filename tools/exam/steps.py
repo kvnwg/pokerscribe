@@ -413,7 +413,7 @@ class Steps(J.Job):
             end = {"state": "refused", "why": str(e), "tries": had["tries"] + 1}
             raise
         except Exception as e:      # noqa: BLE001  whatever it was, the next step goes on
-            end = {"state": "failed", "why": f"{type(e).__name__}: " + " ".join(str(e).split())[-600:], "tries": had["tries"] + 1}
+            end = {"state": "failed", "why": f"{type(e).__name__}: " + " ".join(str(e).split())[-600:] + (", because the cap came" if self.left() <= 1 else ""), "tries": had["tries"] + 1}
             self.log(f"{s['name']} FAILED, and " + ("the job is over" if s.get("stops") else "the next step goes on") + f": {end['why']}")
             self.last_words(s)
         finally:

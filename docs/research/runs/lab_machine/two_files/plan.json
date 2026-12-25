@@ -1,0 +1,33 @@
+{
+ "name": "two-files-1",
+ "about": "The council with a second file on the full-size files: the first reading of ../../council/two_files/PLAN.md, all steps of its one script on one machine",
+ "cap": 3.50, "start": 10, "disk": 100,
+ "script": "docs/research/runs/council/two_files/two_files.sh",
+ "brings": ["docs/research/runs/council/two_files/read.py", "docs/research/runs/council/planner/read.py", "docs/research/runs/council/room_safety/read.py", "docs/research/runs/council/pays.py", "docs/research/runs/council/read.py"],
+ "files": ["big-tree-small", "second", "stranger", "td-full"],
+ "its own files": {
+  "td-full": {"run": "second-file-1", "file": "second-file-817750000.bps", "bytes": 16501669795, "sha256": "", "cards": "k200"}
+ },
+ "env": {
+  "READING": "1", "FILES": "td-full", "CANDIDATES": "T:td-full V:td-full",
+  "BASE": "{names}/big-tree-small.bps", "TABLES": "{names}/big-tree-small.cards", "BASE_NAME": "big-tree", "PRACTISED": "{names}/%.bps", "ATTACKS": "{out}/none",
+  "STRANGERS": "{names}/second.bps?tables={names}/second.cards;{names}/stranger.bps?tables={names}/stranger.cards"
+ },
+ "keep": ["rows/*", "steps-1.txt", "reading-1.txt", "!*.log"],
+ "page": ["steps-1.txt", "rows/1/prices.txt", "reading-1.txt"],
+ "steps": [
+  {"name": "build", "about": "The council's programs", "run": "build", "expects": 3, "limit": 10, "each machine": true, "if it fails": "stops the job"},
+  {"name": "books", "about": "What the three attackers win from five of each plain file, and what they are booked for it", "run": "books", "expects": 5, "limit": 12, "if it fails": "stops the job"},
+  {"name": "strikes", "about": "What an open hand wins them, with and without the second file, and what paying on purpose costs", "run": "payers notes strikes", "expects": 10, "limit": 20, "if it fails": "stops the job"},
+  {"name": "prices", "about": "The prices that follow", "run": "prices", "expects": 2, "limit": 6, "if it fails": "stops the job"},
+  {"name": "tables", "about": "Both forms, today's bot and the next council without a second file at the honest open tables", "run": "today without tables", "expects": 20, "limit": 40, "if it fails": "goes on"},
+  {"name": "strangers", "about": "Both forms among five strong strangers", "run": "strangers", "expects": 5, "limit": 12, "if it fails": "goes on"},
+  {"name": "lone", "about": "One plain second file alone with weak players and an attacker, and whether our own copies stay friends", "run": "lone own", "expects": 5, "limit": 12, "if it fails": "goes on"},
+  {"name": "read", "about": "The first reading, by the rules of that page", "run": "read", "expects": 1, "limit": 5, "if it fails": "goes on"}
+ ],
+ "here": {
+  "files": {"big-tree-small": ["~/lab/e0.bps", "~/lab/k20"], "second": ["~/lab/S.bps", "~/lab/k20s"], "stranger": ["~/lab/S.bps", "~/lab/k20s"], "td-full": ["~/lab/td.bps", "~/lab/k20"]},
+  "env": {"PRACTICE": "1", "TABLE": "2", "BLOCKS": "0", "STRONG": "0", "BOOKS": "200", "PAYERS": "8", "WARM": "8", "SLOTS": "2", "DEALS": "30", "LONE": "160"},
+  "slower": 20
+ }
+}
