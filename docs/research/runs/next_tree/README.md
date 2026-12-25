@@ -13,7 +13,7 @@ The trees are final. **What was tried, 12:16 to 12:38 UTC:** the whole script in
 | All tables but B's, both groups of arms | Yes |
 | fcpa6 and wide-T, against today's tree, `wide` and `two` | Yes (wide-T against `two` was cut short) |
 | The reading of one machine's figures | Yes |
-| **B's two tables** | Not yet: B's file is being written. The same reader of B played in `../outside_bot/WHERE.md` |
+| B's two tables | Yes, at 12:56 UTC with `lean`: 48,000 hands, no illegal move |
 | **`wide` and `between` for the full 40 minutes** | Not yet. Memory is the risk: today's tree took 9.5 GB in earlier pairs, for these two I expect 10 to 12 of 15 |
 
 I think starting now is right: a stop would come out on my machine first, at about 14:00, and the script goes on where it stopped. The commands are in `PLAN.md`, "What each machine does".
