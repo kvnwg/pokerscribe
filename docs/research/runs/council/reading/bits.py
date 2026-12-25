@@ -10,6 +10,7 @@ Bits a decision. The session is the unit of every error. Needs numpy.
 
 import csv
 import json
+import multiprocessing
 import sys
 
 import numpy as np
@@ -205,47 +206,69 @@ def known(folder, makers):
 POWERS = [0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0, 5.0, 10.0, 15.0, 25.0, 40.0]
 
 
+def groups_of(maker, away):
+    return [k for k in KINDS if not (away and k in RELATED[maker])]
+
+
+def over(sessions, about, groups, measures, only, power, between, count=ASKED):
+    """[session, measure]: bits lost, the mean over the notes after 30, 100 and 300 hands, or after `only` hands."""
+    late = [i for i, n in enumerate(about["at"]) if (n == only if only else n >= 30)]
+    out = []
+    for s in sessions:
+        said = [says(s, about, groups, i, power, between, count) for i in late]
+        out.append([np.mean([lost(s, x, m) for x in said]) for m in measures])
+    return np.array(out)
+
+
+def together(each):
+    """The plain average of the makers' means, and its error."""
+    return np.mean([e[0] for e in each]), sum(e[1] ** 2 for e in each) ** 0.5 / len(each)
+
+
+def side_by_side(work, jobs):
+    with multiprocessing.Pool(min(4, len(jobs))) as pool:
+        return pool.starmap(work, jobs)
+
+
+def soft_of(folder, maker, away, measures, count, only):
+    about, sessions = load(folder, maker)
+    groups = groups_of(maker, away)
+    base = over(sessions, about, groups, measures, only, 1.0, 0.0)
+    return base, {(a, b): over(sessions, about, groups, measures, only, a, b, count) for a in POWERS for b in POWERS}
+
+
 def soft(folder, makers, away, measures, count, only):
-    """Every pair of powers: bits lost less those of the average (a = 1, b = 0), over the notes after 30, 100 and 300 hands, or after `only` as many."""
-    data = {m: load(folder, m) for m in makers}
-    for measure in measures:
-        base, all_ = {}, {}
-        for m, (about, sessions) in data.items():
-            groups = [k for k in KINDS if not (away and k in RELATED[m])]
-            late = [i for i, n in enumerate(about["at"]) if (n == only if only else n >= 30)]
-            of = lambda a, b, c: np.array([np.mean([lost(s, says(s, about, groups, i, a, b, count=c), measure) for i in late]) for s in sessions])
-            base[m] = of(1.0, 0.0, ASKED)
-            all_[m] = {(a, b): of(a, b, count) for a in POWERS for b in POWERS}
-        print(f"\n== {measure}, {count} asked of each kind{', without the related kind' if away else ''}. The average: " + ", ".join(f"{m} {cell(*mean(x))}" for m, x in base.items()))
+    """Every pair of powers: bits lost less those of the average (a = 1, b = 0)."""
+    all_ = side_by_side(soft_of, [(folder, m, away, measures, count, only) for m in makers])
+    for k, measure in enumerate(measures):
+        print(f"\n== {measure}, {count} asked of each kind{', without the related kind' if away else ''}. The average: " + ", ".join(f"{m} {cell(*mean(base[:, k]))}" for m, (base, _) in zip(makers, all_)))
         print("a \\ b  " + "".join(f"{b:>17}" for b in POWERS))
         for a in POWERS:
-            cells = []
-            for b in POWERS:
-                each = [mean(all_[m][a, b] - base[m]) for m in makers]
-                cells.append(f"{np.mean([e[0] for e in each]):+7.4f} ± {sum(e[1] ** 2 for e in each) ** 0.5 / len(each):6.4f}")
-            print(f"{a:5} " + "".join(f"{c:>17}" for c in cells))
+            cells = [together([mean(x[a, b][:, k] - base[:, k]) for base, x in all_]) for b in POWERS]
+            print(f"{a:5} " + "".join(f"{f'{m:+7.4f} ± {e:6.4f}':>17}" for m, e in cells))
+
+
+def fitted_of(folder, maker, away, measures, powers, only):
+    about, sessions = load(folder, maker)
+    groups = groups_of(maker, away)
+    base = over(sessions, about, groups, measures, only, 1.0, 0.0)
+    out = {}
+    for f in range(-1, len(about["fits"])):
+        x = sessions if f < 0 else [Fitted(folder, maker, s.number, about, s, f) for s in sessions]
+        for a, b in powers:
+            out[f, a, b] = over(x, about, groups, measures, only, a, b)
+    return about["fits"], base, out
 
 
 def fitted(folder, makers, away, measures, powers, only):
-    """Every pull, for some pairs of powers: bits less those of the average of today, over the notes after 30, 100 and 300 hands, or after `only` as many."""
-    data = {m: load(folder, m) for m in makers}
-    pulls = data[makers[0]][0]["fits"]
-    x = {m: [[Fitted(folder, m, s.number, a, s, f) for s in d] for f in range(len(pulls))] for m, (a, d) in data.items()}
-    late = {m: [i for i, n in enumerate(a["at"]) if (n == only if only else n >= 30)] for m, (a, _) in data.items()}
-    for measure in measures:
-        def of(m, sessions, a, b):
-            about = data[m][0]
-            groups = [k for k in KINDS if not (away and k in RELATED[m])]
-            return np.array([np.mean([lost(s, says(s, about, groups, i, a, b), measure) for i in late[m]]) for s in sessions])
-        base = {m: of(m, data[m][1], 1.0, 0.0) for m in makers}
-        print(f"\n== {measure}{', without the related kind' if away else ''}. The average: " + ", ".join(f"{m} {cell(*mean(v))}" for m, v in base.items()))
-        print(f"{'pull; a, b':28}" + "".join(f"{f'{a}, {b}':>18}" for a, b in powers))
-        for name, sessions in [("as they are", {m: data[m][1] for m in makers})] + [(str(p), {m: x[m][f] for m in makers}) for f, p in enumerate(pulls)]:
-            cells = []
-            for a, b in powers:
-                each = [mean(of(m, sessions[m], a, b) - base[m]) for m in makers]
-                cells.append(f"{np.mean([e[0] for e in each]):+7.4f} ± {sum(e[1] ** 2 for e in each) ** 0.5 / len(each):6.4f}")
-            print(f"{name:28}" + "".join(f"{c:>18}" for c in cells))
+    """Every pull, for some pairs of powers: bits less those of the average of today."""
+    all_ = side_by_side(fitted_of, [(folder, m, away, measures, powers, only) for m in makers])
+    for k, measure in enumerate(measures):
+        print(f"\n== {measure}{', without the related kind' if away else ''}. The average: " + ", ".join(f"{m} {cell(*mean(base[:, k]))}" for m, (_, base, _) in zip(makers, all_)))
+        print(f"{'pull; a, b':28}" + "".join(f"{f'{a:g}, {b:g}':>18}" for a, b in powers))
+        for f, name in enumerate(["as they are"] + [str(p) for p in all_[0][0]], -1):
+            cells = [together([mean(x[f, a, b][:, k] - base[:, k]) for _, base, x in all_]) for a, b in powers]
+            print(f"{name:28}" + "".join(f"{f'{m:+7.4f} ± {e:6.4f}':>18}" for m, e in cells))
 
 
 def main():
