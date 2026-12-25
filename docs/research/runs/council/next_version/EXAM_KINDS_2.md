@@ -12,7 +12,9 @@ The question and the plan below were written on 25 December 2026, 16:32 UTC, bef
 | V0, V1b at 0.15, V1b at 0.20, V1b at 0.20 with P | **V0 and V1b at 0.20 first. Then V2,** V1b with the account that `ACCOUNT.md`'s rule chooses, **and V2 with P,** if P passes its own test |
 | Read at about 18:30 UTC | V0, V1b and V2 read together once, when V2 has played, about 19:30 UTC. V2 with P later, on the same cards, once |
 
-Players, cards, sessions and the use of the answer stay as below. What 0.20 costs against 0.15 is no longer asked: 0.15 isn't an option any more.
+**Three machines (17:25 UTC, nothing read yet).** Two helpers of the next tree are free early. Each plays ten more rounds of 44 sessions on the same players and fresh sessions of the same cards: machine 2 rounds 10 to 19, machine 4 rounds 20 to 29. Every machine has a lab file of its own: this one K-3600 (the tree before today's, 200 card groups), the other two their `mwi` file (`big-tree`'s tree, 60 card groups, 40 minutes of training). Every difference is taken on one file and then pooled, by session. In all 600 sessions at the amateurs and 360 at each of the others, so the errors shrink to about 1.5 and 1.9. They are read together once. **What isn't there by 20:30 UTC isn't waited for,** and the page says so.
+
+Players, cards and the use of the answer stay as below. What 0.20 costs against 0.15 is no longer asked: 0.15 isn't an option any more.
 
 ## The plan
 

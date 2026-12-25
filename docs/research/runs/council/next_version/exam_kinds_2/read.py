@@ -1,9 +1,9 @@
-"""Reads the 440 sessions of ../EXAM_KINDS_2.md, once, when all have played::
+"""Reads the sessions of ../EXAM_KINDS_2.md, once, when all have played::
 
-    python3 docs/research/runs/council/next_version/exam_kinds_2/read.py FOLDER_WITH_ROWS... [V2='WORDS'] [V2P='WORDS']
+    python3 docs/research/runs/council/next_version/exam_kinds_2/read.py FOLDER_WITH_ROWS... [V2='WORDS'] [V2P='WORDS'] [rounds=30]
     python3 docs/research/runs/council/next_version/exam_kinds_2/read.py same OLD_FOLDER NEW_FOLDER     # V0 and the plain file in both, to the last digit; prints no figure
 
-V2 and V2P play in runs of their own on the same cards. Everything is `priced` (every move that isn't the plain file's, played out 60 times), in bb/100:
+V2 and V2P play in runs of their own on the same cards. ``rounds``: ten a machine, 440 sessions; every machine has a lab file of its own. Everything is `priced` (every move that isn't the plain file's, played out 60 times), in bb/100:
 ``room`` writes a session's big blinds. A difference is paired by session, its error too. Written on 25 December 2026 before any figure was read (17:01 UTC;
 the forms of the second start 17:22). Standard library only."""
 import csv
@@ -16,7 +16,8 @@ import sys
 from typing import Dict, List, Tuple
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SIZES = {"formula": 120, "amateur": 200, "learned": 120}
+A_ROUND = {"formula": 12, "amateur": 20, "learned": 12}
+SIZES = {k: 10 * n for k, n in A_ROUND.items()}
 CARDS = {"formula": "1318511", "amateur": "1318512", "learned": "1318513"}
 PLAYERS = "1316684"
 FORMS = {"plain": "plain", "V0": "salt=1&home=seat&pays=0.06&credit=7.5", "V1b 0.20": "salt=1&home=seat&pays=0.20&credit=7.5&agree=off&bluffs=agree"}
@@ -69,12 +70,13 @@ def mean(x: List[float]) -> Tuple[float, float]:
     return m, math.sqrt(sum((v - m) ** 2 for v in x) / (len(x) - 1) / len(x))
 
 
-def lead(got: Rows, kind: str, a: str, b: str, what: str = "priced") -> Tuple[float, float]:
-    """``a`` minus ``b`` at one kind, bb/100, paired by session."""
+def lead(got: Rows, kind: str, a: str, b: str, what: str = "priced", machine: int = -1) -> Tuple[float, float]:
+    """``a`` minus ``b`` at one kind, bb/100, paired by session: all of them, or one machine's ten rounds."""
     def won(s: int, arm: str) -> float:
         r = got[kind, s, arm]
         return float(r[what]) * 100 / int(r["hands"])
-    return mean([won(s, a) - won(s, b) for s in range(SIZES[kind])])
+    ten = 10 * A_ROUND[kind]
+    return mean([won(s, a) - won(s, b) for s in (range(SIZES[kind]) if machine < 0 else range(machine * ten, (machine + 1) * ten))])
 
 
 def together(figures: List[Tuple[float, float]]) -> Tuple[float, float]:
@@ -97,8 +99,11 @@ def chance(figures: Dict[str, Tuple[float, float]], repeats: int = 4000) -> Tupl
 def main() -> None:
     if sys.argv[1] == "same":
         return same(*sys.argv[2:])
-    forms = {**FORMS, **dict(w.split("=", 1) for w in sys.argv[1:] if w.startswith(("V2=", "V2P=")))}
-    got = whole(rows([w for w in sys.argv[1:] if not w.startswith(("V2=", "V2P="))], forms), forms)
+    named = dict(w.split("=", 1) for w in sys.argv[1:] if w.startswith(("V2=", "V2P=", "rounds=")))
+    rounds = int(named.pop("rounds", 10))
+    SIZES.update({k: rounds * n for k, n in A_ROUND.items()})
+    forms = {**FORMS, **named}
+    got = whole(rows([w for w in sys.argv[1:] if not w.startswith(("V2=", "V2P=", "rounds="))], forms), forms)
     new = [a for a in forms if a not in ("plain", "V0")]
     pairs = [(a, "V0") for a in new] + [(b, a) for i, a in enumerate(new) for b in new[i + 1:]]
     for title, what, list_ in (("bb/100, played out, by session", "priced", pairs + [(a, "plain") for a in forms if a != "plain"]), ("As the cards fell, not played out", "played", pairs)):
@@ -106,6 +111,11 @@ def main() -> None:
         for a, b in list_:
             x = [lead(got, k, a, b, what) for k in SIZES]
             print(f"| {a} minus {b} | " + " | ".join(map(fig, x)) + f" | {fig(together(x))} |")
+        print()
+    if rounds > 10:
+        print("| By machine, the mean of the three kinds, played out: it decides nothing | " + " | ".join(f"rounds {10 * m} to {10 * m + 9}" for m in range(rounds // 10)) + " |\n| --- |" + " --- |" * (rounds // 10))
+        for a, b in pairs:
+            print(f"| {a} minus {b} | " + " | ".join(fig(together([lead(got, k, a, b, machine=m) for k in SIZES])) for m in range(rounds // 10)) + " |")
         print()
     print("| Moves that aren't the plain file's, of 1,000 | " + " | ".join(SIZES) + " |\n| --- |" + " --- |" * 3)
     for a in list(forms)[1:]:
