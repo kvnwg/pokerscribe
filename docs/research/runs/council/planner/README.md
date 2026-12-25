@@ -1,6 +1,8 @@
 # PLANNER: how much can somebody win who plans a whole session around the council's account? ($0, on the lab file)
 
-**Status, 25 December 2026, 16:23 UTC: the account of the next version is being chosen (`ACCOUNT.md`). Parts 1 and 2 are nearly in, the live sessions wait for that. The plan below was written before any figure.**
+**Status, 25 December 2026, 17:55 UTC: the account of the next version is chosen (`ACCOUNT.md`): a credit of 5 blinds instead of 7.5, at a price of 0.19. V2's one lab test plays now on three machines (`V2_TEST.md`). The plan below was written before any figure.**
+
+**To know now:** V2 wins +7.9 ± 2.0 bb/100 more than today's council at weak tables, but only from the two kinds that were written blind. At the exam's three kinds it is -1.6 ± 1.9, and at `learned` alone 5.9 ± 2.2 behind. V2's test may fail on that.
 
 **For the owner, in one sentence:** a player who knew every detail of our bot, and planned a whole session around it, would win about 47 bb/100 from five copies of the bare strategy anyway, and today's council would hand that player about 6 more, 11 at most.
 
@@ -11,7 +13,7 @@
    The councils are then open in 7% to 8% of the hands.
 3. **V1b at 0.15 costs +4.9 bb/100 over 300 hands, and the upper 95% bound is +8.5. The bar is +5.** So it isn't shown to hold. 40 live sessions agree, but say little yet: +7.6 ± 4.1.
    The bound stood at +6.4 here until 16:16 UTC. That was too kind: if strikes are worth two errors more than measured, paying on purpose begins to pay, and the attacker would do it.
-4. **It holds at a higher price, or with a fairer account.** Which of them costs least at weak tables is being played now: `ACCOUNT.md`.
+4. **It holds at a higher price, or with a fairer account.** Played at weak tables, the smaller credit at 0.19 costs least, nothing that we can see (+0.3 ± 1.3 beside V1b at 0.15): `ACCOUNT.md`.
 5. **Today's council at 0.06 is no better:** +5.7 on paper, upper bound +10.9 (it said +8.3 here before; the same correction). It would need a price of 0.12, or 0.09 with a fairer account.
 6. **V1b's safe price by the old rule is 0.16, not 0.15.** `trap6` wins +0.623 ± 0.077 blinds an open hand more from five open V1b than from five plain files, now over 16 sessions (`reading-strikes16.txt`).
 7. **The best strike is `trap6`,** and nothing stronger was found: wide-T, the strongest attacker we have, wins *less* from open councils than from plain files (part 2).

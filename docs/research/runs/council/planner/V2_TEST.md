@@ -2,6 +2,10 @@
 
 **Written on 25 December 2026, 16:37 UTC, changed at 16:54 UTC and at 17:17 UTC (three machines), while the account's tables play and before any figure of them or of this test was read.**
 
+**Known since 17:52 UTC, after the rules were fixed and before any figure of this test: V2 may fail rule 1 at `learned`.** In the account's tables it was 5.9 ± 2.2 behind V0 there. If that is the truth, this test finds it with a chance of about three in four; if the truth is 2 behind, of about one in twelve. V1b as it is was 5.4 ± 2.1 behind, so it has the same risk. **I change no rule.** Whoever wants another one for `learned` has to say so before the three blocks are read.
+
+**V2 is `salt=1&home=seat&pays=0.19&credit=5&agree=off&bluffs=agree`** (`ACCOUNT.md`, `v2.txt`).
+
 **V2** is V1b (`agree=off&bluffs=agree`) with the account that `ACCOUNT.md` chooses. The correction for big bets (`shy=`) didn't pass its own test at 16:28 UTC, so it is out. **V2P** is V2 with the fifth kind of model, single people, if that passes its own test (X1, `../people/`, `../after_next/`), which ends at about 19:50 UTC.
 So this test starts with V2, and V2P joins later **on the same cards**: the program plays the same hands and dice for every council, also in a run of its own.
 

@@ -12472,8 +12472,10 @@ A judge for an agent that adapts to weaker players, written without knowing how 
 - **V1b at 0.15: +4.9, upper bound +8.5. Today's council at 0.06: +5.7, upper bound +10.9.** Both miss the bar. If strikes are worth two errors more than measured, paying on purpose begins to pay, and the bound counts that.
 - **The best strike stays `trap6`:** +0.623 ± 0.077 big blinds an open hand at V1b, 16 sessions. wide-T wins 0.68 ± 0.34 less from open councils than from plain files.
 - **Live, 40 sessions of V1b at 0.15:** +7.6 ± 4.1, open in 7.4% of the hands, as on paper.
-- **What mends it:** a price of 0.20, or an account that may go below 0 at 0.17 (new word `debts=on`, off by default). Which costs least at weak tables: `ACCOUNT.md` there.
-- Seeds 1,318,561, 1,318,563, 1,318,566.
+- **What mends it:** a price of 0.20, or an account that may go below 0 at 0.17 (new word `debts=on`, off by default). 
+- **The account chosen for the next version (`ACCOUNT.md` there): a credit of 5 instead of 7.5, at 0.19.** Four forms, each at its lowest safe price, 80 sessions at each of five weak kinds, priced, more than the plain file: +26.1 ± 2.0 for it, +24.0 ± 1.9 as it is at 0.20, +23.3 ± 1.8 with both changes at 0.16, +22.1 ± 1.8 with debts at 0.17. The lead comes from `gut`; without it the four are level. Its safety costs nothing we can see (+0.3 ± 1.3 beside V1b at 0.15).
+- **But today's council (+18.3 ± 1.3) is only beaten at the two kinds that were written blind** (`gut` +36.0 ± 7.2, `folk` +8.3 ± 3.5). At the exam's three kinds the new form is -1.6 ± 1.9, at `learned` -5.9 ± 2.2. Its test on fresh cards plays now (`V2_TEST.md`).
+- Seeds 1,318,561, 1,318,563, 1,318,566; tables on players 1,316,671 and 1,317,849, cards 1,318,601 to 1,318,605.
 
 ## The third exam: our own bigger bot passes, alone and with the safer council (25 Dec 2026, $2.09)
 
