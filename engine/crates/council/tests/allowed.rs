@@ -113,7 +113,8 @@ fn a_bluff_that_every_kind_wants_is_the_only_one() {
         for (i, (&home, &a)) in homes.iter().zip(&moves).enumerate() {
             if is_bluff(home, a) {
                 assert!(average[i] != home, "the average wants a move there too");
-                assert!(all_agree[i] != home, "every kind wants it, so the frozen way of asking finds it");
+                // It is weighed by the kind that sees the least, every other move by the average, which never sees less. So it is also what the frozen way chooses.
+                assert_eq!(a, all_agree[i], "every kind wants it, and more than any other move");
                 made += 1;
             } else {
                 assert_eq!(a, none[i], "without such a bluff it plays as the council that never makes one");
