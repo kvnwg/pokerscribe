@@ -1,6 +1,6 @@
 # Reading weak players better
 
-**Not final. Only the bits of the known ones are there, 25 December 2026, 02:55 UTC.** `PLAN.md` has what was fixed beforehand. $0.
+**Not final. Only the known ones are there, in bits and in chips, 25 December 2026, 03:10 UTC.** `PLAN.md` has what was fixed beforehand. $0.
 
 ## Bits of the known ones
 
@@ -16,6 +16,26 @@ How many bits a decision each loses against the truth, the player's own strategy
 
 **Over all decisions the pot foretells better than the average, and still wins less.** Only after the flop, or weighed by the size of the pot, does it foretell worse. Most decisions are before the flop and small. The chips are won on the flop and later.
 
-**By the rule written beforehand the measure is F**, the bits with the cards known, each decision counted by the size of the pot. E, only after the flop, just misses: at the learned kind it puts the pot before the average by 0.013 ± 0.006, and more than two errors aren't allowed.
+**The measure is F**, the bits with the cards known, each decision counted by the size of the pot. The rule written beforehand picks it. So does the second rule, written when eight known ones had been played: of 69 pairs that differ clearly in chips it puts 62 in the right order, the others 58 to 60 (`order.txt`).
 
-**One thing can still change that.** The pot also plays in another way than the average, not only with other beliefs. A control at the table tells the two apart (`PLAN.md`). It is being played.
+## Chips of the known ones
+
+`room`, without any caution, priced, 40 sessions a kind, the players and cards of the other session on our own lab file. Its figures come out again: 259, 207, 102 and 71 there.
+
+| bb/100 more than the plain file | Formula | Amateur | Learned | Together |
+| --- | --- | --- | --- | --- |
+| The truth | +433 | +208 | +114 | **+252 ± 9** |
+| The right maker | +420 | +114 | +111 | **+215 ± 10** |
+| The average: each kind has its own plan | +160 | +52 | +86 | **+99 ± 6** |
+| **Control: the average's belief, one plan for all, as in the pot** | +116 | +43 | +65 | **+74 ± 5** |
+| The pot: weighed by fit, one plan for all | +124 | +25 | +70 | **+73 ± 7** |
+| G alone (300 invented) | +140 | -9 | +39 | +57 ± 6 |
+| T alone (16 learned types) | +134 | -86 | +91 | +47 ± 9 |
+| R alone (200 amateurs) | +55 | +21 | -180 | -35 ± 9 |
+| D alone (16 doubles) | -142 | -264 | -227 | **-211 ± 14** |
+
+**Weighing by fit isn't what costs the pot its chips.** With the average's belief it wins the same (+1 ± 7 between the two). The average wins 26 ± 8 more because each kind plays on by its own plan and all must like the move on average.
+
+**The average is a caution of its own.** At the amateur kind the four alone win -9, -86, +21 and -264, and together +52.
+
+**Bits don't show everything.** D has good bits and loses the most chips. Nearly all of it goes with raises before the flop and with bets of three pots and more, to which it thinks people fold. When the plain file plays, such spots hardly ever come up, so its sessions can't show the mistake. That is why the last choice is made by chips, on our own players.
