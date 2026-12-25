@@ -49,11 +49,19 @@ The measure is **what the last doubling brings**: `quarter` after 27 million rou
 4. **The kit lowers the floor** (added at 06:20 UTC, before any file was read) unless `lowered` is behind `kept` after 27 million rounds by 2.5 errors. What the floor has cost by then is `kept` against `quarter`, what lowering it leaves of that is `lowered` against `quarter`, and what the first run's own
    file loses is `low` against `short` after 9 million.
 
+5. **The attacker** (added at 07:33 UTC, before it played any of these files). Another session found that fcpa6 wins far more from a file that was trained on: +18.0 ± 1.2 after 1.5 million further rounds, +9.6 ± 1.2 after 4.5 million (`claude/trainer-average-1`, `trainer_hands/train_on/README.md`).
+   That way isn't ours: it scaled old numbers by 14 and let the old average count a thousandth, and ours keeps both. Its author expects no harm here. That is a guess, so it's asked: fcpa6 plays two copies of each file at three players, 300,000 deals a file, the same deals for all (`attack.sh`, `attack.py`, seed 1,317,831).
+   - A. Files that went on (`quarter` and `lowered` after 27 million, together) against `planned` after 27 million: what going on itself does.
+   - B. The same files against `short` after 9 million, the file before: what the exam would see.
+   - C. `quarter` after 13.5 million against `short` after 9: the other session's harm was largest soon after going on, and the run may stop after an hour.
+
+   Each is **a price** if fcpa6 wins more by 2.5 errors, **no price** if it doesn't and the difference plus 2.5 errors is also under 2 bb/100 (the owner's line), and **not known** otherwise. A price or a not known goes to the owner with its size. If only C has one, a run that stops after its first hour sends no file to the exam.
+
 If 1 or 2 fails, that goes to the owner with its size, before anything else.
 
 **What it can't show:** six players, 62 threads, the bigger tree, or regrets that really come near the largest value (here they reach about 1% of it). Two trainings a way are few.
 
-Seeds: trainings 1,317,827 and 1,317,828, the stranger's 1,317,829, its card tables 1,317,830, the matches 1,317,832 (`docs/research/seeds.json`, "many-cores").
+Seeds: trainings 1,317,827 and 1,317,828, the stranger's 1,317,829, its card tables 1,317,830, the matches 1,317,832, the attacker's 1,317,831 (`docs/research/seeds.json`, "many-cores").
 
 ## Read so far (07:21 UTC; the rest is training)
 

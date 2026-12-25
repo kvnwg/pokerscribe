@@ -157,4 +157,4 @@ it, and it ran no engine tests.
 
 `longer/LAUNCH.md`. Not before the next exam has ended and been read: this kit changes the engine, and that exam refuses a checkout with another one. And not beside an exam: both need the 64 cores.
 
-Seeds: the training goes on with the first run's own (1,317,451). Matches 1,317,833 to 1,317,836, tests and dry runs 1,317,831 and 1,317,837 to 1,317,840 (`docs/research/seeds.json`, "many-cores"). The held-out tables and judging seeds are never used.
+Seeds: the training goes on with the first run's own (1,317,451). Matches 1,317,833 to 1,317,836, the lab's attacker 1,317,831, tests and dry runs 1,317,837 to 1,317,840 (`docs/research/seeds.json`, "many-cores"). The held-out tables and judging seeds are never used.
