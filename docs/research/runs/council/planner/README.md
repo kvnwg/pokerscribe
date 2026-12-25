@@ -1,6 +1,6 @@
 # PLANNER: how much can somebody win who plans a whole session around the council's account? ($0, on the lab file)
 
-**Status, 25 December 2026, 17:55 UTC: the account of the next version is chosen (`ACCOUNT.md`): a credit of 5 blinds instead of 7.5, at a price of 0.19. V2's one lab test plays now on three machines (`V2_TEST.md`). The plan below was written before any figure.**
+**Status, 25 December 2026, 17:53 UTC: the account of the next version is chosen (`ACCOUNT.md`): a credit of 5 blinds instead of 7.5, at a price of 0.19. V2's one lab test plays now on three machines (`V2_TEST.md`). The plan below was written before any figure.**
 
 **To know now:** V2 wins +7.9 ± 2.0 bb/100 more than today's council at weak tables, but only from the two kinds that were written blind. At the exam's three kinds it is -1.6 ± 1.9, and at `learned` alone 5.9 ± 2.2 behind. V2's test may fail on that.
 
