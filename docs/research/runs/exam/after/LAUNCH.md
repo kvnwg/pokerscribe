@@ -66,7 +66,7 @@ cd ~/pokerscribe && mkdir -p ~/after-1 && caffeinate -i python3 -m tools.cloud -
 **If it says "A HOLE", the owner hears that first and at once.**
 
 ```bash
-cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-after-1.env artifacts --download ~/after-1/results --only 'after-*.json*' && python3 docs/research/runs/exam/after/prepare.py result ~/after-1/results
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-after-1.env artifacts --download ~/after-1/results --only 'after-*.[jt]*' && python3 docs/research/runs/exam/after/prepare.py result ~/after-1/results
 ```
 
 **8. The clean-up check.** It must find no machine and no disk.

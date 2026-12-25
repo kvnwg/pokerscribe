@@ -43,6 +43,7 @@ RUST = {"CARGO_HOME": os.path.dirname(os.path.dirname(CARGO)), "RUSTUP_HOME": os
 SEED = "1316656"        # the tuning seed of the third exam's small attackers: BR6's own stays unused
 HANDS = "12"
 BR6 = {"--iterations": "400000", "--linear": "13333,200000", "--seed": SEED, "--value-seed": SEED, "--value-hands": "40000"}
+WHERE = {"SEED": "1318222", "FRESH": "1318225", "CARDS": "1318222", "DEALS": "2000", "PARTS": "2", "FRESH_DEALS": "4000", "SESSIONS": "20", "FOLK_SESSIONS": "20", "ATTACK": "400"}     # that step's practice seeds
 STAND_IN = """import os, sys
 what, *args = sys.argv[1:]
 if what == "fail":
@@ -116,6 +117,10 @@ class DryRun:
                 r["cmd"] = rows(r["cmd"], **({"--hands": HANDS} if s["name"] == "folk" else BR6 if s["name"] == "br6" else {}))
             if s["name"] == "br6":
                 s["gb"] = 9.0
+            if s["on"] == "yes" and s["name"] == "where" and "env" in s["runs"][0]:
+                s["kit"]["dir"] = os.path.join(ROOT, prepare.load("steps.json")["steps"][i]["kit"])
+                for r in s["runs"]:
+                    r["env"] = {**r["env"], **WHERE}
         S.check_config(cfg)
         path = os.path.join(self.root, RUN + ".json")
         with open(path, "w", encoding="utf-8") as f:
@@ -165,8 +170,9 @@ class DryRun:
         assert p.wait(timeout=2 * 3600) == 0 and (read_json(self.store, STATE) or {}).get("state") == "done", read_json(self.store, STATE)
         assert os.path.exists(os.path.join(self.run, "machine-2.deleted"))
         said, two = self.said("machine-2"), self.kept()
-        assert "the outside bot's file is here" not in said, "it fetched the outside bot's file again for a reading that was made"
-        states = {s["name"]: json.loads(self.read(f"after-{s['name']}.json")) for s in json.load(open(cfg, encoding="utf-8"))["steps"]}
+        steps = json.load(open(cfg, encoding="utf-8"))["steps"]
+        assert any("b" in s.get("needs", ()) for s in steps) or "the outside bot's file is here" not in said, "it fetched the outside bot's file again for a reading that was made"
+        states = {s["name"]: json.loads(self.read(f"after-{s['name']}.json")) for s in steps}
         assert all(two[n] == one[n] for n in one if "--" in n), "a finished file was made again"
         self.report["machine 2"] = {"seconds": round(time.time() - t0), "steps": states}
         off = {s["name"] for s in prepare.load("steps.json")["steps"] if s["on"] == "no"}
@@ -176,7 +182,7 @@ class DryRun:
         got = os.path.join(self.root, "got")
         os.makedirs(got)
         for n in two:
-            if n.endswith((".json", ".jsonl")):
+            if n.endswith((".json", ".jsonl", ".txt")):
                 shutil.copy(self.store.url(ARTIFACTS + n), got)
         self.report["page"] = prepare.result(got).splitlines()
 

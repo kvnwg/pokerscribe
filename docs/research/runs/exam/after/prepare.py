@@ -71,7 +71,7 @@ def config(steps: List[dict] = None) -> dict:  # type: ignore[assignment]
     for s in steps:
         for k in s.get("known", ()):
             k["rows"] = known[k["name"]]["rows"]
-        if s.get("kit"):
+        if s.get("kit") and s["on"] == "yes":
             top = os.path.join(ROOT, s["kit"])
             s["kit"] = {"dir": f"{MC.FILES}/{os.path.basename(s['kit'])}", "files": {f: MC.sha256_of(os.path.join(top, f)) for f in sorted(os.listdir(top)) if f.endswith((".py", ".sh"))}}
     exam = MC.base("after-1", "", 1316601)
@@ -177,7 +177,16 @@ def small(folder: str) -> List[str]:
             f"It is in the bucket as `{S.PREFIX}big-tree-small.bps`."]
 
 
-READERS = {"folk": read_folk.page, "br6": br6, "small": small}
+def where(folder: str) -> List[str]:
+    """That step's own reader has read already, on the machine (docs/research/runs/outside_bot/where/read.py)."""
+    out = []
+    for name in ("reading.txt", "reading-places.txt", "reading-after.txt"):
+        with open(os.path.join(folder, f"{S.PREFIX}where--{name}"), encoding="utf-8") as f:
+            out.append(f.read().strip())
+    return out
+
+
+READERS = {"folk": read_folk.page, "br6": br6, "small": small, "where": where}
 CALLED = {"done": "done", "off": "switched off", "failed": "**FAILED**", "no time": "**not started**", "stopped": "stopped, and goes on", "started": "playing", "refused": "**REFUSED, and the job stopped**"}
 
 
