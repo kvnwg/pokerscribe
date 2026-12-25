@@ -1,0 +1,3 @@
+look: 21 s, ended with 0
+check: 36 s, ended with 0
+undo: 8 s, ended with 0
