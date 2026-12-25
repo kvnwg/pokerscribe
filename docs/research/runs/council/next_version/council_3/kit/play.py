@@ -20,9 +20,9 @@ import json
 import math
 import os
 import re
-import shutil
 import subprocess
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from statistics import mean
 from typing import Dict, List, Optional, Tuple
@@ -121,8 +121,9 @@ class Play:
             os.replace(self.path(n + ".part"), self.path(n))
 
     def together(self, jobs: list, shares: int = 0) -> None:
-        """Commands side by side, each with its share of the threads: a session is one thread's, so many small runs one after the other would leave most cores waiting at each end."""
-        with ThreadPoolExecutor(len(jobs)) as pool:
+        """Commands side by side, each with its share of the threads: a session is one thread's, so many small runs one after the other would leave most cores waiting at each end.
+        Never more at once than there are threads: each holds up to 3 GB of its own, with two files."""
+        with ThreadPoolExecutor(min(len(jobs), self.a.threads)) as pool:
             for f in [pool.submit(j, self.a.threads // (shares or len(jobs))) for j in jobs]:
                 f.result()
 
@@ -138,35 +139,30 @@ class Play:
 
     # --- what the attackers are booked at the plain files ---
     def plain(self) -> None:
-        a = self.a
-        os.makedirs(self.path("rows"), exist_ok=True)
-        for who, five in (("ours", []), ("second", ["--five", a.second])):
-            self.run([a.strike, "--file", self.file, *five, "--books", 1, "--settings", ",".join(sums.ATTACKERS), "--seed", BOOKS, "--deals", a.deals, "--count", 1, "--to", self.path(f"rows/{who}")], a.threads)
-        out = {}
-        for x in sums.ATTACKERS:
-            ours, second = (self.path(f"rows/{who}_{x}_0") for who in ("ours", "second"))
-            one, two = sums.deals(ours + ".csv"), sums.deals(second + ".csv")
-            assert one.keys() == two.keys(), f"{x}: other deals"
-            out[x] = {"booked": {"ours": sums.booked(ours + ".books"), "second": sums.booked(second + ".books")}, "wins more here": sums.fig([two[k] - one[k] for k in one]), "deals": len(one)}
+        a, out = self.a, {}
+        with tempfile.TemporaryDirectory() as rows:
+            for who, five in (("ours", []), ("second", ["--five", a.second])):
+                self.run([a.strike, "--file", self.file, *five, "--books", 1, "--settings", ",".join(sums.ATTACKERS), "--seed", BOOKS, "--deals", a.deals, "--count", 1, "--to", f"{rows}/{who}"], a.threads)
+            for x in sums.ATTACKERS:
+                ours, second = (f"{rows}/{who}_{x}_0" for who in ("ours", "second"))
+                one, two = sums.deals(ours + ".csv"), sums.deals(second + ".csv")
+                assert one.keys() == two.keys(), f"{x}: other deals"
+                out[x] = {"booked": {"ours": sums.booked(ours + ".books"), "second": sums.booked(second + ".books")}, "wins more here": sums.fig([two[k] - one[k] for k in one]), "deals": len(one)}
         self.write("books.json", out)
-        shutil.rmtree(self.path("rows"))
 
     def ready(self) -> None:
         self.earlier("plain", "books.json")
 
     def br6(self) -> None:
         """What BR6's answer is booked when it sits down with five of the second file, against councils that never open."""
-        a = self.a
-        to = self.path("answer.part")
-        os.makedirs(to, exist_ok=True)
-        options = self.file.partition("?")[2]
-        self.run([a.planner, "--file", self.file, "--who", f"plays:{a.answer}?{options}", "--five", f"{a.second}?{options}", "--books", 0, "--seed", BR6, "--sessions", a.sessions, "--hands", sums.HANDS,
-                  "--to", to], a.threads)
-        names = os.listdir(to)
-        assert len(names) == 1, f"one player's rows, not {names}"
-        by = payer(os.path.join(to, names[0]))
+        a, options = self.a, self.file.partition("?")[2]
+        with tempfile.TemporaryDirectory() as to:
+            self.run([a.planner, "--file", self.file, "--who", f"plays:{a.answer}?{options}", "--five", f"{a.second}?{options}", "--books", 0, "--seed", BR6, "--sessions", a.sessions, "--hands", sums.HANDS,
+                      "--to", to], a.threads)
+            names = os.listdir(to)
+            assert len(names) == 1, f"one player's rows, not {names}"
+            by = payer(os.path.join(to, names[0]))
         self.write("booked.json", {"booked": sums.fig([mean(b for _, b in x) for x in by.values()]), "won": sums.fig([mean(w for w, _ in x) for x in by.values()]), "sessions": len(by)})
-        shutil.rmtree(to)
 
     # --- the prices ---
     def struck(self) -> Dict[str, Dict[str, sums.Strike]]:
@@ -195,17 +191,15 @@ class Play:
 
     def payers(self) -> str:
         """What each way of paying is booked, hand by hand, among five councils that never open, and what it wins. The same sessions for all of them, and for every form's account. A folder."""
-        a, folder = self.a, self.path("payers")
-        if not os.path.isdir(folder):
-            to = self.path("payers.part")
-            os.makedirs(to, exist_ok=True)
-            self.run([a.planner, "--file", self.file, "--who", ",".join(PAYERS), "--books", 0, "--seed", PAYS, "--sessions", a.payers, "--hands", sums.HANDS, "--to", to], a.threads)
-            for n in PAYERS:        # the three columns that the sums need, or it would be 25 MB
-                at = os.path.join(to, n.replace(":", "_") + ".csv")
-                by = payer(at)
-                with open(at, "w", encoding="utf-8") as f:
-                    f.write("session,won,booked\n" + "".join(f"{s},{w:.3f},{b:.4f}\n" for s, x in by.items() for w, b in x))
-            os.replace(to, folder)
+        a, folder, names = self.a, self.path("payers"), [n.replace(":", "_") + ".csv" for n in PAYERS]
+        if not all(self.here(f"payers/{n}") for n in names):
+            os.makedirs(folder, exist_ok=True)
+            with tempfile.TemporaryDirectory() as to:
+                self.run([a.planner, "--file", self.file, "--who", ",".join(PAYERS), "--books", 0, "--seed", PAYS, "--sessions", a.payers, "--hands", sums.HANDS, "--to", to], a.threads)
+                for n in names:     # the three columns that the sums need, or it would be 25 MB
+                    with open(f"{folder}/{n}.part", "w", encoding="utf-8") as f:
+                        f.write("session,won,booked\n" + "".join(f"{s},{w:.3f},{b:.4f}\n" for s, x in payer(f"{to}/{n}").items() for w, b in x))
+                    os.replace(f"{folder}/{n}.part", f"{folder}/{n}")
         return folder
 
     def alone(self) -> Tuple[Dict[str, sums.Strike], bool]:

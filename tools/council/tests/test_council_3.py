@@ -1,5 +1,6 @@
 """The rented job council-3, the council with two files (docs/research/runs/council/next_version/council_3/): what its page refuses, the councils' names, what it costs, its program and its
 sums on stand-ins (stand_ins_3.py), its settings, its reader's rules, and which leads buy the exam."""
+import argparse
 import importlib.util
 import inspect
 import json
@@ -7,6 +8,8 @@ import os
 import re
 import subprocess
 import sys
+import threading
+import time
 
 import pytest
 
@@ -374,6 +377,33 @@ def test_what_is_there_isnt_played_again(good, tmp_path):
     (tmp_path / "fresh" / "gut-080.csv").unlink()
     assert m.step("fresh").returncode == 0 and [(a["table"], a["first"]) for a in m.calls("room")] == [("gut", "80")]
     assert m.step("price").returncode == 0 and not m.calls("warm") and not m.calls("planner")
+
+
+def test_no_half_finished_folder_travels_through_the_bucket(good):
+    """What a step only needs until it ends is put elsewhere: a second machine would get it back, and the owner would download it."""
+    kept = {p.name for p in good.results.iterdir()}
+    assert {x for x in kept if x.startswith("after-plain--")} == {"after-plain--books.json"} and {x for x in kept if x.startswith("after-br6--")} == {"after-br6--answer.jsonl", "after-br6--booked.json"}
+    assert not [x for x in kept if ".part" in x]
+
+
+def test_never_more_programs_at_once_than_threads():
+    """Each holds up to 3 GB of its own: five at once were too many for a free container."""
+    play = load("council_3_play", PLAY)
+    p, lock, now, most, shares = play.Play(argparse.Namespace(file="", out="", form=[], threads=2)), threading.Lock(), [0], [0], []
+
+    def job(share):
+        with lock:
+            now[0] += 1
+            most[0] = max(most[0], now[0])
+            shares.append(share)
+        time.sleep(0.02)
+        with lock:
+            now[0] -= 1
+    p.together([job] * 5, 4)
+    assert most == [2] and shares == [0] * 5
+    p.a.threads = 64
+    p.together([job] * 5, 4)
+    assert most == [5] and shares[5:] == [16] * 5
 
 
 # --- its arithmetic ----------------------------------------------------------------------------------------------------

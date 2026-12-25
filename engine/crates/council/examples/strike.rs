@@ -119,7 +119,11 @@ fn main() {
             assert_eq!((report.illegal_lbr6, report.illegal_opponents), (0, 0), "an illegal move");
             let line = |(k, d): (usize, &lbr6::a6::DealScore)| format!("{},{},{},{},{},{}\n", slot * deals + k as u64, d.hands, d.actual, d.plain, d.a6, d.averaged);
             let text: String = rows.iter().enumerate().map(line).collect();
-            std::fs::write(&path, format!("deal,hands,actual,all_in_equity,a6,averaged\n{text}")).expect("the rows are written");
+            // What is there isn't played again. So a file gets its name when it is whole, and the deals come last.
+            let write = |path: &str, text: String| {
+                let part = format!("{path}.part");
+                std::fs::write(&part, text).and_then(|()| std::fs::rename(&part, path)).expect("the rows are written");
+            };
             if books.is_some() {
                 // The threads end in any order: sorted, so that the same run writes the same figures.
                 let mut booked = std::mem::take(&mut *booked.lock().expect("no thread has died"));
@@ -127,8 +131,9 @@ fn main() {
                 let n = booked.len() as f64;
                 let mean = booked.iter().sum::<f64>() / n;
                 let error = (booked.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / (n - 1.0) / n).sqrt();
-                std::fs::write(path.replace(".csv", ".books"), format!("{n} {mean:.6} {error:.6}\n")).expect("the books are written");
+                write(&path.replace(".csv", ".books"), format!("{n} {mean:.6} {error:.6}\n"));
             }
+            write(&path, format!("deal,hands,actual,all_in_equity,a6,averaged\n{text}"));
             println!("{path}: {:.0} s", from.elapsed().as_secs_f64());
         }
     }
