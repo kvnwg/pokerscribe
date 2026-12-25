@@ -1,0 +1,65 @@
+# a_hand_behind_every_move: chips a hand that a perfect answer to the mixture wins more than ours
+2 players, Honest with chance 0, all hands: a perfect answer wins [0.0156, 0.0138] chips more, by seat
+2 players, Honest with chance 0, 2 hands, compact, 4 threads: a perfect answer wins [0.0251, 0.0208] chips more, by seat
+2 players, Honest with chance 0.1, all hands: a perfect answer wins [0.0141, 0.0131] chips more, by seat
+2 players, Honest with chance 0.1, 2 hands, compact, 4 threads: a perfect answer wins [0.0205, 0.0252] chips more, by seat
+2 players, Honest with chance 0.6, all hands: a perfect answer wins [0.0059, 0.0061] chips more, by seat
+2 players, Honest with chance 0.6, 2 hands, compact, 4 threads: a perfect answer wins [0.0109, 0.0111] chips more, by seat
+2 players, Station with chance 0, all hands: a perfect answer wins [0.0156, 0.0138] chips more, by seat
+2 players, Station with chance 0, 2 hands, compact, 4 threads: a perfect answer wins [0.0191, 0.0198] chips more, by seat
+2 players, Station with chance 0.1, all hands: a perfect answer wins [0.0129, 0.0121] chips more, by seat
+2 players, Station with chance 0.1, 2 hands, compact, 4 threads: a perfect answer wins [0.0200, 0.0223] chips more, by seat
+2 players, Station with chance 0.6, all hands: a perfect answer wins [0.0063, 0.0062] chips more, by seat
+2 players, Station with chance 0.6, 2 hands, compact, 4 threads: a perfect answer wins [0.0089, 0.0081] chips more, by seat
+3 players, Honest with chance 0, all hands: a perfect answer wins [0.0338, 0.0309, 0.0386] chips more, by seat
+3 players, Honest with chance 0, 2 hands, compact, 4 threads: a perfect answer wins [0.0679, 0.0629, 0.0735] chips more, by seat
+3 players, Honest with chance 0.1, all hands: a perfect answer wins [0.0312, 0.0311, 0.0375] chips more, by seat
+3 players, Honest with chance 0.1, 2 hands, compact, 4 threads: a perfect answer wins [0.0624, 0.0654, 0.0819] chips more, by seat
+3 players, Honest with chance 0.6, all hands: a perfect answer wins [0.0343, 0.0334, 0.0311] chips more, by seat
+3 players, Honest with chance 0.6, 2 hands, compact, 4 threads: a perfect answer wins [0.0544, 0.0557, 0.0588] chips more, by seat
+3 players, Station with chance 0, all hands: a perfect answer wins [0.0338, 0.0309, 0.0386] chips more, by seat
+3 players, Station with chance 0, 2 hands, compact, 4 threads: a perfect answer wins [0.0559, 0.0546, 0.0747] chips more, by seat
+3 players, Station with chance 0.1, all hands: a perfect answer wins [0.0299, 0.0344, 0.0404] chips more, by seat
+3 players, Station with chance 0.1, 2 hands, compact, 4 threads: a perfect answer wins [0.0617, 0.0612, 0.0697] chips more, by seat
+3 players, Station with chance 0.6, all hands: a perfect answer wins [0.0166, 0.0165, 0.0184] chips more, by seat
+3 players, Station with chance 0.6, 2 hands, compact, 4 threads: a perfect answer wins [0.0330, 0.0387, 0.0361] chips more, by seat
+
+# against_the_restricted_nash_response: chance | as built: won from it, lost to a perfect attacker | restricted Nash response: the same two
+Honest: chance | as built: won from it, lost to a perfect attacker | restricted Nash response: the same two
+0.00 | 0.0663 0.0000 | 0.0663 0.0000
+0.05 | 0.1021 0.0909 | 0.1253 0.0020
+0.10 | 0.1600 0.1540 | 0.1765 0.0056
+0.20 | 0.3424 0.3035 | 0.3811 0.0401
+0.30 | 0.5004 0.5512 | 0.4276 0.0582
+0.50 | 0.5771 0.8668 | 0.5156 0.1193
+0.70 | 0.5923 1.4009 | 0.6229 0.2641
+Station: chance | as built: won from it, lost to a perfect attacker | restricted Nash response: the same two
+0.00 | 0.6450 0.0000 | 0.6450 0.0000
+0.05 | 1.0648 0.0947 | 1.0339 0.0056
+0.10 | 1.1182 0.1680 | 1.0792 0.0101
+0.20 | 1.2381 0.4190 | 1.1934 0.0305
+0.30 | 1.3058 0.5965 | 1.2699 0.0545
+0.50 | 1.3869 0.7172 | 1.3499 0.1140
+0.70 | 1.4445 0.8037 | 1.4427 0.2566
+
+# a_second_set_of_numbers, 12 million rounds a training
+2 players, Honest, never met any: wins +0.0822 from weak players only, +0.0000 alone among those who never met any; a perfect attacker alone among it wins +0.0090
+2 players, Honest, as built, 0.1: wins +0.1749 from weak players only, -0.0022 alone among those who never met any; a perfect attacker alone among it wins +0.0909
+2 players, Honest, two sets, 0.1: wins +0.1883 from weak players only, -0.0016 alone among those who never met any; a perfect attacker alone among it wins +0.0193
+2 players, Honest, as built, 0.3: wins +0.4901 from weak players only, -0.0375 alone among those who never met any; a perfect attacker alone among it wins +0.5406
+2 players, Honest, two sets, 0.3: wins +0.4302 from weak players only, -0.0302 alone among those who never met any; a perfect attacker alone among it wins +0.0714
+2 players, Station, never met any: wins +0.6618 from weak players only, +0.0000 alone among those who never met any; a perfect attacker alone among it wins +0.0090
+2 players, Station, as built, 0.1: wins +1.1178 from weak players only, -0.0151 alone among those who never met any; a perfect attacker alone among it wins +0.1748
+2 players, Station, two sets, 0.1: wins +1.0775 from weak players only, -0.0043 alone among those who never met any; a perfect attacker alone among it wins +0.0211
+2 players, Station, as built, 0.3: wins +1.2991 from weak players only, -0.0684 alone among those who never met any; a perfect attacker alone among it wins +0.5777
+2 players, Station, two sets, 0.3: wins +1.2694 from weak players only, -0.0239 alone among those who never met any; a perfect attacker alone among it wins +0.0659
+3 players, Honest, never met any: wins +0.0112 from weak players only, +0.0000 alone among those who never met any; a perfect attacker alone among it wins +0.0194
+3 players, Honest, as built, 0.1: wins +0.0505 from weak players only, -0.0021 alone among those who never met any; a perfect attacker alone among it wins +0.1018
+3 players, Honest, two sets, 0.1: wins +0.0381 from weak players only, -0.0113 alone among those who never met any; a perfect attacker alone among it wins +0.0511
+3 players, Honest, as built, 0.3: wins +0.1765 from weak players only, -0.0348 alone among those who never met any; a perfect attacker alone among it wins +0.4860
+3 players, Honest, two sets, 0.3: wins +0.1588 from weak players only, -0.0253 alone among those who never met any; a perfect attacker alone among it wins +0.0972
+3 players, Station, never met any: wins +0.8543 from weak players only, +0.0000 alone among those who never met any; a perfect attacker alone among it wins +0.0194
+3 players, Station, as built, 0.1: wins +1.8234 from weak players only, -0.0319 alone among those who never met any; a perfect attacker alone among it wins +0.2222
+3 players, Station, two sets, 0.1: wins +1.7224 from weak players only, -0.0446 alone among those who never met any; a perfect attacker alone among it wins +0.1105
+3 players, Station, as built, 0.3: wins +2.0914 from weak players only, -0.0932 alone among those who never met any; a perfect attacker alone among it wins +0.5660
+3 players, Station, two sets, 0.3: wins +2.0436 from weak players only, -0.1176 alone among those who never met any; a perfect attacker alone among it wins +0.2590
