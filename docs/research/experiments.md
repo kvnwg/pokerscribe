@@ -12378,6 +12378,21 @@ The four kinds of model in our council aren't the right people, and weighing the
 - **Not built:** a learned reader (one network, trained on many makers and recorded hands). A guess: 10 to 15 with the account if it closes half of the open bits. Proposed first: more makers of our own.
 - **Not tested: safety.** Corrected models are easier to fool: ten faked folds in a row move a model from 50% to 79%. Nothing is adopted, every switch is off by default.
 
+## The new council on the outside bot's file, against single real people: +3.4 ± 2.2, not shown (25 Dec 2026, $0)
+
+600 tables of 300 hands, seed 1,317,844, tuning people, planned before the first figure, nothing chosen or adopted. **`runs/council/folk/ON_B.md`**, bb/100:
+
+- **The average with its safe price (0.24) minus today's safer council, on B: +3.4 ± 2.2** (1.6 errors). On a lab file it was +7.4 ± 2.3 at the same tables.
+- B alone +20.3 ± 2.7, with today's council +37.1 ± 2.7, with the new one +40.5 ± 2.9. At the price of 0.06, which isn't safe, +50.8 ± 3.0. B0 won +45.3 ± 3.0 there.
+- Whether 0.24 is safe on B was not asked.
+
+## The council without extra bluffs against single real people: 12.1 more than today's at its safe price (25 Dec 2026, $0)
+
+**`runs/council/folk/README.md`, "A third look".** The same 600 tables and cards as below, planned before the first figure, read once. It decides nothing.
+
+- **The average of the four kinds that never adds a bluff, at its safe price of 0.15, wins 12.1 ± 2.2 more than today's council** (+44.2 ± 2.8 against +32.1 ± 2.8), level with B0 (+45.3 ± 3.0). At 0.06, not safe, it is 16.7 ± 2.5.
+- Leaving the bluffs out costs about 4 of the 20 that the average brings, the higher price for the average alone costs 13.
+
 ## The new council against single real people: 7.4 more than today's with a safe price, 20.3 without (25 Dec 2026, $0)
 
 **`runs/council/folk/README.md`, "A second look".** 600 of the same tables, four versions on the same cards, planned before the first figure, read once. It decides nothing.

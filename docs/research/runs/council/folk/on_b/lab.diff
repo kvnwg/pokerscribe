@@ -1,0 +1,54 @@
+diff --git a/engine/crates/council/src/agent.rs b/engine/crates/council/src/agent.rs
+index 4269cf9a..5587d69b 100644
+--- a/engine/crates/council/src/agent.rs
++++ b/engine/crates/council/src/agent.rs
+@@ -713,6 +713,8 @@ pub struct Named<'a> {
+     pub load: Load,
+     pub read: ReadRules,
+     pub options: Options,
++    /// Lab build only (docs/research/runs/council/room_safety): the words of a trial.
++    pub trial: Trial,
+ }
+ 
+ impl<'a> Named<'a> {
+@@ -736,7 +738,9 @@ impl<'a> Named<'a> {
+             load: Load::Read,
+             read: ReadRules::default(),
+             options: Options::default(),
++            trial: Trial::default(),
+         };
++        named.trial = Trial::split(options)?.0;
+         let switch = |value: &str| match value {
+             "on" | "1" => Ok(true),
+             "off" | "0" => Ok(false),
+@@ -745,6 +749,7 @@ impl<'a> Named<'a> {
+         for option in options.split('&').filter(|x| !x.is_empty()) {
+             let (key, value) = option.split_once('=').ok_or(format!("{option:?} is not an option"))?;
+             match key {
++                "agree" => {}
+                 "tables" => named.tables = Some(Path::new(value)),
+                 "read" => named.read = ReadRules::parse(value)?,
+                 "map" => named.load = if switch(value)? { Load::Map } else { Load::Read },
+@@ -816,7 +821,7 @@ impl<'a> Named<'a> {
+ 
+     /// Opens the council on its file, for a table of six.
+     pub fn open(&self) -> Result<Council, String> {
+-        Ok(Council::new(self.open_file()?, self.options.clone()))
++        Ok(Council::new(self.open_file()?, self.options.clone()).on_trial(self.trial))
+     }
+ 
+     /// The strategy file alone.
+diff --git a/engine/crates/folk/src/bin/folk.rs b/engine/crates/folk/src/bin/folk.rs
+index 6cf296a3..1d90e866 100644
+--- a/engine/crates/folk/src/bin/folk.rs
++++ b/engine/crates/folk/src/bin/folk.rs
+@@ -67,6 +67,9 @@ fn play(args: &Args) -> Result<(), String> {
+     let table = |s: u64| folk::table(seed, s).expect("the seed was checked");
+     let rows = play_sessions(&config, &arms, &table, &|_| {}).map_err(|e| e.to_string())?;
+     let seconds = started.elapsed().as_secs_f64();
++    for (s, r) in rows.iter().enumerate() {
++        println!("{}", json!({"session": config.first + s as u64, "bb_per_100": r.bb_per_100, "illegal": r.illegal}));
++    }
+     for (a, name) in names.iter().enumerate() {
+         let (m, e) = mean(&rows.iter().map(|r| r.bb_per_100[a]).collect::<Vec<_>>());
+         let illegal: u64 = rows.iter().map(|r| r.illegal[a]).sum();

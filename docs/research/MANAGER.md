@@ -2,7 +2,7 @@
 
 The manager session's working notes: who does what, the standing rules, and what is open. A
 new manager session starts here instead of from the old session's history. Keep it short:
-history belongs in `experiments.md`, not here. Updated 25 Dec 2026, 10:00 UTC.
+history belongs in `experiments.md`, not here. Updated 25 Dec 2026, 10:30 UTC.
 
 ## Standing rules (Kevin)
 
@@ -128,9 +128,22 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 
 ## Approved and waiting
 
-Nothing paid is approved. The owner's yes of 25 Dec, 03:29 UTC ("Start all three") is used up: the speed test passed ($0.54), the bigger tree is trained (about $4.2, `runs/trainer_hands/full_size/RESULTS.md`), its exam is read ($2.09).
+**The owner's word of 25 December, 10:23 UTC: paid runs that need to run in the next ten hours may start without asking, $40 estimated for all of them together.** As the manager told him: until 20:20 UTC, only what is really worth it, each one after its practice run and its free checks. The four quality safeguards, the review above $10, a short plan for each,
+the spend log and the audit's total of $170 stay. After 20:20 UTC every paid run is asked for again. The yes of 03:29 UTC ("Start all three") is used up.
 
-**Being prepared, $0, nothing launched:** one rented job for the open questions about the bigger tree's file (`claude/two-bots-folk-1`): BR6 in its own tree, copies of real people, longer training, where the outside bot's lead comes from, a small form of the file. About $3 to $3.50, cap at most $5. And how the next council version is chosen and judged: `runs/council/next_version/PLAN.md`.
+**Only one 64-core machine can run at a time** (Google's limit), so the machine is the bottleneck. The order planned at 10:30 UTC:
+
+| About, UTC | Job | Who prepares it | Cap | Starts only if |
+| --- | --- | --- | --- | --- |
+| 11:00 | **after-1:** our best bot at tables of single real people, and BR6 against `big-tree` in its own tree | `claude/two-bots-folk-1` | $4 | its dry run passed |
+| 12:45 | **after-2:** the nine tables about longer training, the file in a small form, where the outside bot's lead comes from | the same | $4 | the same |
+| 13:30 | **council-1:** the next council version on the real file: its price, fresh tables, strong strangers (`runs/council/next_version/PLAN.md`) | `claude/outside-base-1` | $4 | the form is chosen by its own rule |
+| 14:30 | **hands-file-3:** the same tree with a trembling hand, the full training | `claude/many-cores-1` | $6 | the lab's reading passes by its own mark (`claude/trainer-average-1`) |
+| 17:30 | **The fourth exam:** the next council against today's best bot | `claude/exam-four-1` | $5 | council-1 passes, the sealed people too, and the exam has a chance of one half or more to see it |
+
+**New in the lab, $0 (10:39 UTC):** training with weak players at the table (`claude/weak-seats-1`): in each deal another seat is with a small chance one of the council's models of weaker players, for the whole hand. The question is whether that wins more at weak tables than random mistakes do, for the same loss among strong files.
+
+Four more hours of training for `big-tree` isn't bought: about $8.70, and an exam would pass the longer file with a chance of about 3 in 100 (`claude/many-cores-1`).
 
 ## Spend
 
