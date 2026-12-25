@@ -128,11 +128,28 @@ cards, without the related kind, without caution and with the account. The test 
 
 The `gut` kind was used for choosing by the other session. It is read once at the end, when the candidate is fixed, and only as a hint. The fresh kind of another session (`engine/crates/folk`) is never looked at.
 
+## The second round (05:05 UTC)
+
+**The first round's candidate 2 failed.** At the exam's tuning players, without the related kind and without caution, the fitted models (`pull=1:1:0.1`) win 37 ± 7.5 bb/100 **less** than the average: formula -42 ± 12, amateur -87 ± 14, learned +16 ± 13. They had fewer bits, and more chips at our own players.
+Its other runs were stopped, except what was there: at the formula kind with the usual caution it wins 9 more than the average (+83 ± 9 against +74 ± 8), with the account 8 more. The two other kinds with caution are played later, for the record only.
+
+**So measure F, in the plain file's sessions, isn't good enough.** What it misses: the council raises far more than the plain file, and people's answers to such raises hardly come up when the plain file plays. New: `bits --play` lets the council itself play the session (the average, without caution,
+without the related kind). Read so far, at the amateur kind only: over the decisions while we are still in the hand, the floor of 0.1 makes the fitted models worse than the average (+0.021 ± 0.005 bits), and a floor of 0.01 makes them better (-0.028 ± 0.005). The floor alone, 0.1 without
+corrections, had already lost 54 ± 8 bb/100 at our own players.
+
+What is fixed now, before the other six makers are read and before any more chips:
+
+1. **The new measure, P:** bits with the cards known, each decision counted by the pot, only while we are still in the hand, in sessions that the average plays. It is looked at beside the old one and four others on every pair of arm and maker whose chips are known (our four makers and the exam's three).
+**It is used only if it puts more of the clear ones on the right side than F does.**
+2. **The new settings, at our own players only:** a floor of 0.01, with a pull of 1 : 1 and of 0.5 : 0.5, and 1 : 1 with a floor of 0.03. Chips, 40 sessions a maker, the same cards. The most chips win; within one error, the fewest bits by the measure of point 1.
+3. **The new candidate counts only on players nobody has looked at**: tuning seed 1,316,694, sessions 0 to 39, cards 1,317,901 to 1,317,903. The rule is the old one: without the related kind and without caution, 2.5 errors more than the average, the three kinds together. This is the second candidate of
+this sort, so one of two tries: if it wins, it must win again on sessions 40 to 79 of the same seeds. With caution and the account it plays beside, on the same sessions.
+
 ## Seeds
 
 | What | Players | Cards |
 | --- | --- | --- |
-| Trials, never counted | 1,316,605 and 1,317,881 | 1,317,881 |
+| Trials, never counted, and the look at sessions the council plays | 1,316,605 and 1,317,881 | 1,317,881 |
 | Bits of the known ones: the room's own players | 1,316,608 | 1,317,882 |
 | Bits of the candidates | 1,316,693 | 1,317,883 |
 | Practice players, for learning | 1,317,891 | 1,317,892 |
@@ -141,6 +158,7 @@ The `gut` kind was used for choosing by the other session. It is read once at th
 | Chips at the practice players, for checking | 1,317,893 | 1,317,908 (G), 909 (T), 910 (D), 911 (R) |
 | Chips, beside step 3 | 1,316,608 | the room's 1,317,731, 1,317,732, 1,317,733 |
 | Chips, fresh players and cards | 1,316,694 | 1,317,901 (formula), 1,317,902 (amateur), 1,317,903 (learned) |
+| Second round: bits in sessions the council plays | 1,317,891 and 1,316,608 again | 1,317,881 |
 
 40 sessions a kind. The others are held for follow-ups. The 200 others of the right maker are the room's (1,317,723). The lab file is made as in the room's plan: 60 card groups, 128 hands a deal, 30 million rounds, training 1,317,721. Four threads don't
 train the same file twice, so it isn't theirs to the last digit.
