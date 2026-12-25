@@ -226,10 +226,11 @@ def faulty(agent: str) -> bool:
 
 def tree_of(path: str) -> Optional[str]:
     """The betting tree a strategy file plays, from its own header: the game without its card groups and
-    without how the file stores it. None if it isn't a strategy file."""
+    without how the file stores it. None if it isn't a strategy file. A file in the small form
+    (`blueprint small`) has the same header in the same place."""
     try:
         with open(path, "rb") as f:
-            if f.read(8) != b"PSBLUEP\n":
+            if f.read(8) not in (b"PSBLUEP\n", b"PSBLUES\n"):
                 return None
             game = json.loads(f.read(struct.unpack("<II", f.read(8))[1]))["game"]
     except (OSError, ValueError, KeyError, struct.error):
