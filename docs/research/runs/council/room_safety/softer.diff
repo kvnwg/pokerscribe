@@ -1,5 +1,5 @@
 diff --git a/engine/crates/council/examples/room.rs b/engine/crates/council/examples/room.rs
-index 963f6766..0a0256fa 100644
+index 963f6766..cec6ad61 100644
 --- a/engine/crates/council/examples/room.rs
 +++ b/engine/crates/council/examples/room.rs
 @@ -289,7 +289,7 @@ fn arm(words: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed: u64) -> Ag
@@ -7,7 +7,7 @@ index 963f6766..0a0256fa 100644
          _ => panic!("see=truth or see=maker"),
      };
 -    let weighing = Weighing { agree: true, margin: trial.margin, hedge, deals: trial.deals };
-+    let weighing = Weighing { agree: true, margin: trial.margin, hedge, deals: trial.deals, bluffs: true, folds: true };
++    let weighing = Weighing { agree: true, margin: trial.margin, hedge, deals: trial.deals, bluffs: true, folds: true, calls: true, weak: 0.6 };
      let plain = Arc::new(Council::new(Arc::clone(file), options("kinds=none&notes=off&gate=off")));
      let seer = Arc::new(Seer { plain, tables, crowd: Arc::new(crowd), weighing });
      Agent::new(words, move || {
@@ -21,10 +21,10 @@ index 963f6766..0a0256fa 100644
      let kind = |name: &str| exam::Kind::named(name).unwrap_or_else(|| panic!("--table: no kind {name}"));
      let gut = table == "gut";
 diff --git a/engine/crates/council/src/agent.rs b/engine/crates/council/src/agent.rs
-index 3d1df53c..f362c456 100644
+index 3d1df53c..1ce1bd41 100644
 --- a/engine/crates/council/src/agent.rs
 +++ b/engine/crates/council/src/agent.rs
-@@ -112,6 +112,13 @@ pub struct Trial {
+@@ -112,6 +112,15 @@ pub struct Trial {
      pub deals: usize,
      /// All kinds are one: a player may be any of the asked models of any kind, and each counts as much as it fits the notes.
      pub pool: bool,
@@ -32,48 +32,52 @@ index 3d1df53c..f362c456 100644
 +    /// kind must agree. Without agreement it plays only while everybody still in has paid more than that, and such a hand
 +    /// has this price instead of [`Options::pays`].
 +    pub rich: Option<f64>,
-+    /// Lab build only: [`Weighing::bluffs`], [`Weighing::folds`].
++    /// Lab build only: [`Weighing::bluffs`], [`Weighing::folds`], [`Weighing::calls`], [`Weighing::weak`].
 +    pub bluffs: bool,
 +    pub folds: bool,
++    pub calls: bool,
++    pub weak: f64,
  }
  
  impl Trial {
-@@ -129,7 +136,10 @@ impl Trial {
+@@ -129,7 +138,12 @@ impl Trial {
              match word.split_once('=') {
                  Some(("agree", x)) => trial.agree = on(x)?,
                  Some(("pool", x)) => trial.pool = on(x)?,
 +                Some(("bluffs", x)) => trial.bluffs = on(x)?,
 +                Some(("folds", x)) => trial.folds = on(x)?,
++                Some(("calls", x)) => trial.calls = on(x)?,
++                Some(("weak", x)) => trial.weak = x.parse().ok().filter(|m| (0.0..=1.0).contains(m)).ok_or_else(wrong)?,
                  Some(("margin", x)) => trial.margin = x.parse().ok().filter(|m| (0.0..=10.0).contains(m)).ok_or_else(wrong)?,
 +                Some(("rich", x)) => trial.rich = Some(x.parse().ok().filter(|m| (0.0..=10.0).contains(m)).ok_or_else(wrong)?),
                  Some(("deals", x)) => trial.deals = x.parse().ok().filter(|n| (1..=100).contains(n)).ok_or_else(wrong)?,
                  _ => rest.push(word),
              }
-@@ -142,7 +152,7 @@ impl Default for Trial {
+@@ -142,7 +156,7 @@ impl Default for Trial {
      /// None: as every named council weighs them.
      fn default() -> Trial {
          let Weighing { agree, margin, deals, .. } = Weighing::usual(0.0);
 -        Trial { agree, margin, deals, pool: false }
-+        Trial { agree, margin, deals, pool: false, rich: None, bluffs: true, folds: true }
++        Trial { agree, margin, deals, pool: false, rich: None, bluffs: true, folds: true, calls: true, weak: 0.6 }
      }
  }
  
-@@ -359,8 +369,12 @@ impl Council {
+@@ -359,8 +373,12 @@ impl Council {
              return asked.iter().map(|x| x.homes.clone()).collect();
          }
          let seed = mix(fixed.salt, spot(s));
 -        let Trial { agree, margin, deals, pool } = self.trial;
 -        let weighing = Weighing { agree, margin, hedge: self.options.hedge, deals };
-+        let Trial { agree, margin, deals, pool, rich, bluffs, folds } = self.trial;
++        let Trial { agree, margin, deals, pool, rich, bluffs, folds, calls, weak } = self.trial;
 +        let agree = agree || rich.is_some() && {
 +            let prices = self.prices(self.options.pays.unwrap_or(0.0), s.num_players(), s.current_player().expect("our turn"), known);
 +            !others.live().iter().all(|&p| self.rich(known[p], prices[p].1))
 +        };
-+        let weighing = Weighing { agree, margin, hedge: self.options.hedge, deals, bluffs, folds };
++        let weighing = Weighing { agree, margin, hedge: self.options.hedge, deals, bluffs, folds, calls, weak };
          let pooled;
          let (others, say) = if pool {
              pooled = Others::at(s, vec![self.pooled(fixed, s, known)]);
-@@ -396,10 +410,19 @@ impl Council {
+@@ -396,10 +414,19 @@ impl Council {
  
      /// The price of a hand against each seat's player, where `pays` is asked for: once for us, and with
      /// [`Options::shared`] once more for everybody else whom the notes don't call surely unlike us.
@@ -95,7 +99,7 @@ index 3d1df53c..f362c456 100644
      }
  
      /// Whether everybody still in beside us has paid for this hand, if that is asked for.
-@@ -408,7 +431,7 @@ impl Council {
+@@ -408,7 +435,7 @@ impl Council {
          let us = s.current_player().expect("our turn");
          let prices = self.prices(pays, s.num_players(), us, known);
          let mut live = (0..s.num_players()).filter(|&p| p != us && !s.is_folded(p));
@@ -104,7 +108,7 @@ index 3d1df53c..f362c456 100644
      }
  
      /// The price of a hand against each seat's player if the council is open against them before the hand
-@@ -416,8 +439,8 @@ impl Council {
+@@ -416,8 +443,8 @@ impl Council {
      pub fn open_against(&self, players: usize, us: usize, known: &Known<'_>) -> [Option<f64>; SEATS] {
          let prices = self.prices(self.options.pays.unwrap_or(0.0), players, us, known);
          std::array::from_fn(|p| {
@@ -115,7 +119,7 @@ index 3d1df53c..f362c456 100644
          })
      }
  
-@@ -550,7 +573,7 @@ impl Player for Seated {
+@@ -550,7 +577,7 @@ impl Player for Seated {
              let known: Known = std::array::from_fn(|seat| view.player_id(seat).and_then(|id| self.notes.get(&id)));
              let (prices, open) = (self.council.prices(pays, n, view.seat(), &known), self.council.open_against(n, view.seat(), &known));
              let found = |seat: usize| self.followed.open[(seat + n - s.button()) % n];
@@ -124,17 +128,17 @@ index 3d1df53c..f362c456 100644
          });
          for seat in (0..view.num_players()).filter(|&p| p != view.seat()) {
              if let Some(id) = view.player_id(seat) {
-@@ -676,7 +699,7 @@ impl<'a> Named<'a> {
+@@ -676,7 +703,7 @@ impl<'a> Named<'a> {
          for option in options.split('&').filter(|x| !x.is_empty()) {
              let (key, value) = option.split_once('=').ok_or(format!("{option:?} is not an option"))?;
              match key {
 -                "agree" | "margin" | "deals" | "pool" => {}
-+                "agree" | "margin" | "deals" | "pool" | "rich" | "bluffs" | "folds" => {}
++                "agree" | "margin" | "deals" | "pool" | "rich" | "bluffs" | "folds" | "calls" | "weak" => {}
                  "tables" => named.tables = Some(Path::new(value)),
                  "read" => named.read = ReadRules::parse(value)?,
                  "map" => named.load = if switch(value)? { Load::Map } else { Load::Read },
 diff --git a/engine/crates/council/src/fixed.rs b/engine/crates/council/src/fixed.rs
-index c6b392af..aa1370cb 100644
+index c6b392af..b83650e2 100644
 --- a/engine/crates/council/src/fixed.rs
 +++ b/engine/crates/council/src/fixed.rs
 @@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
@@ -146,36 +150,40 @@ index c6b392af..aa1370cb 100644
  use crate::deals::{dealt, Dealt, Ours, Round, Way};
  use crate::dice::{mix, Dice};
  use crate::models::{Boards, Drawer, Model};
-@@ -328,11 +328,27 @@ pub struct Weighing {
+@@ -328,11 +328,31 @@ pub struct Weighing {
      pub hedge: f64,
      /// This many times the usual number of deals, in both looks.
      pub deals: usize,
 +    /// Lab build only (docs/research/runs/council/room_safety). Without them the council never bets or raises with a weak hand where
-+    /// the file checks, calls or folds, and never folds where the file stays in. Weak: it beats less than 60% of all hands.
++    /// the file checks, calls or folds, never folds where the file stays in, and never calls where the file folds. Weak: it beats less
++    /// than this share of all hands.
 +    pub bluffs: bool,
 +    pub folds: bool,
++    pub calls: bool,
++    pub weak: f64,
  }
  
  impl Weighing {
 +    /// Whether a move is banned for a hand where the file makes another one.
 +    fn bans(&self, hand: [Card; 2], place: Option<&OnBoard>, home: Action, a: Action) -> bool {
 +        let at = Starts::get().at(hand);
-+        let weak = || place.map_or(1.0 - Starts::get().place[at], |x| x.place[at] as f64) < 0.6;
++        let weak = || place.map_or(1.0 - Starts::get().place[at], |x| x.place[at] as f64) < self.weak;
 +        match (home, a) {
 +            (Action::RaiseTo(_), Action::RaiseTo(_)) => false,
 +            (_, Action::RaiseTo(_)) => !self.bluffs && weak(),
 +            (_, Action::Fold) => !self.folds,
++            (Action::Fold, _) => !self.calls,
 +            _ => false,
 +        }
 +    }
 +
      pub fn usual(hedge: f64) -> Weighing {
 -        Weighing { agree: true, margin: 1.0, hedge, deals: 1 }
-+        Weighing { agree: true, margin: 1.0, hedge, deals: 1, bluffs: true, folds: true }
++        Weighing { agree: true, margin: 1.0, hedge, deals: 1, bluffs: true, folds: true, calls: true, weak: 0.6 }
      }
  }
  
-@@ -474,11 +490,12 @@ pub fn judge_by<'a>(
+@@ -474,11 +494,12 @@ pub fn judge_by<'a>(
      seed: u64,
      clock: &'a Clock,
  ) -> Vec<Vec<Action>> {
@@ -189,7 +197,7 @@ index c6b392af..aa1370cb 100644
      for x in asked {
          let mut race = |home: &Action| {
              let known = all.iter().position(|a| a == home);
-@@ -486,7 +503,8 @@ pub fn judge_by<'a>(
+@@ -486,7 +507,8 @@ pub fn judge_by<'a>(
                  all.push(*home);
                  all.len() - 1
              });
