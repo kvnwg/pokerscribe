@@ -1,5 +1,44 @@
 # "Two files", read by somebody who wants to break it ($0)
 
+## TWO FILES, CODE: the money is counted right. Two things in the reading must change before a figure is read (21:15 UTC)
+
+Read: 7fd788bde, everything that differs from d3733edfb, and the script and `read.py` as a whole. Tried on real files here (`e0`, and `a20` as FILE2: 0.2 of the seats weak in practice, all four kinds).
+
+**What decides the money, and holds:**
+
+| Question | Answer | How |
+| --- | --- | --- |
+| Which file plays when? | Right. Same answer at every decision, at the table and for the attacker who reads us | 1,327 decisions of T, V with the 99% gate, and S: never another file, no move that the attacker rules out |
+| What is charged? | Right. P if the council was open, else `c`, once a hand, by the notes from before the hand | 448 bills to the last chip, none wrong; none of 900 hands charged too little |
+| The whole hand played 60 times by each file | Right: same cards, same dice, the very players, from our first decision. It isn't tilted to one side | The same file as FILE2: the switch is worth exactly 0.000 in the 747 hands that it played, and V wins the same chips as without it |
+| **Is a gain counted twice, by the switch and by the changes?** | **No.** The switch is FILE2 against our file with no changes. The changes are then counted from FILE2's own move, with FILE2 playing on. The two add up to the whole | By reading, and by the same run |
+| Do old names play as before? | Yes | V0, V1b and V2 at folk and formula: 48 rows, all the same to the last digit |
+| "One of us if either file explains him" | In the gate, in the price and for the hand that is being played. Paper and back is exact | By reading |
+
+**What must change (both make a candidate look better than it is):**
+
+1. **Lines d and f leave out what the council's own changes lose among strong strangers.** `strong()` in `read.py` takes only the switch. But V changes more moves than today's bot. Against five of the outside bot's file V's changes cost **1.95 ± 0.72 bb/100** more than our plain file (24 sessions, only 34 changed moves). Today's bot's cost 1.31 ± 1.40 there, so nobody knows yet whether V is worse than today's bot. Fresh cards are being played here now. The exam's limit is 0.75. The rows hold the figure already. **Fix:** `strong=` for line f is `priced` plus `switched` (the script's `worth`) less today's bot's, not line d's product.
+2. **The one stranger of the plan can't show anything.** It comes from our own recipe and only sorts cards differently. Against five of such a file (another lab file of ours, 60 groups) FILE2 played **5 of 14,400 hands**, against the outside bot **75 of 14,400** (0.5%). So line d is passed before it is played. With the outside bot it still passes: the switch cost 0.18 ± 0.15 there for T and 0.14 ± 0.14 for V. **Fix:** the outside bot as second stranger in `strangers`. I have its file and can play that step here for gr10 and td20: about 5 minutes a candidate and 24 sessions.
+
+**What is missing, and is being measured here:**
+
+3. **The exam's other seating is in no line:** one strong stranger among five of ours. There he meets FILE2 from five sides. Limit 0.75 as well.
+
+**If several machines play one reading:**
+
+4. **One `prices.txt` for all.** An arm's rows carry `c` and P in their name. If two machines work out prices that differ by a cent, their blocks don't come together, and nobody is told. So: one machine makes the prices, the others `take` them and don't run `prices`.
+5. **`share` packs the notes too:** 19 MB packed for each file. With five files that is about 95 MB, and GitHub refuses 100. Add `--exclude='notes-*.txt'`.
+
+**Small, no form of the plan is touched:** `loudest=` with `second=` would judge "one of us" by the strong file alone, and `second-pays` above `pays` would make an open hand cheaper than a shut one. Both should be refused in `Named::parse`.
+
+**On the safe side:** the price of FILE2 alone comes from attackers at five plain FILE2 that play it in every hand. At five councils it plays only when the other four have folded before us. So `c`, and P with it, come out rather too high.
+
+**Line e, one sentence for the plan's page:** the fair line is "`fcpa6`, `off6` and `trap6` win from one of T or V alone with weak players not more than from today's bot alone there: what they win a hand, times the share of hands that one account pays for".
+
+**The step `own`** isn't answered by my copies' test: that was a20 under the old rule and without changes. The same under the new rule, with all the words of T and V, runs here now.
+
+---
+
 **Written on 25 December 2026, 19:07 UTC, before any figure of "two files" exists. Read: `../two_files/PLAN.md` on `claude/better-reading-1` at 70eca4f8a. The plan was changed after it (dcc2cc94a). Added at 19:54 UTC: the code as it stood at d3733edfb, how often FILE2 plays, and point 1 measured.**
 
 ## New since the first version, 19:54 UTC
