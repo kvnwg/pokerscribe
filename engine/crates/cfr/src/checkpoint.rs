@@ -21,7 +21,12 @@
 //! "PSCFRCK1"                                  8 bytes
 //! version                                     u32: 1, or 2 for the dense layout
 //! sampling 0 external, 1 outcome, 2 every hand,
-//!   3 every hand with some of the hands a deal   u8, then epsilon f64 (3: how many hands)
+//!   3 every hand with some of the hands a deal,
+//!   4 every hand with free opponents or visitors  u8, then epsilon f64 (3 and 4: how many
+//!                                             hands; 4: 0 for all). 4 only, then: rounds of ours u32
+//!                                             and of the free opponents' u32 a turn (both 0:
+//!                                             there are none), visitors u8 (0 or 1) and their
+//!                                             mark u64
 //! seed                                        u64
 //! linear weighting                            u8 (0 or 1), interval u64, until u64
 //! pruning                                     u8 (0 none, 1 plain, 2 importance-weighted),
@@ -273,7 +278,16 @@ impl<G: Game> Mccfr<G> {
                 out.u8(1)?;
                 out.f64(epsilon)?;
             }
-            // 3 is a tag of its own so that older builds refuse the file.
+            // 3 and 4 are tags of their own so that older builds refuse the file.
+            Sampling::EveryHand if cfg.free_opponents.is_some() || cfg.visitors.is_some() => {
+                out.u8(4)?;
+                out.f64(cfg.hands_per_deal.unwrap_or(0) as f64)?;
+                let [ours, theirs] = cfg.free_opponents.unwrap_or([0, 0]);
+                out.u32(ours)?;
+                out.u32(theirs)?;
+                out.flag(cfg.visitors.is_some())?;
+                out.u64(cfg.visitors.unwrap_or(0))?;
+            }
             Sampling::EveryHand => match cfg.hands_per_deal {
                 None => {
                     out.u8(2)?;
@@ -465,9 +479,22 @@ impl<G: Game> Mccfr<G> {
             3 if (1.0..=u32::MAX as f64).contains(&epsilon) && epsilon.fract() == 0.0 => {
                 Sampling::EveryHand
             }
+            4 if (0.0..=u32::MAX as f64).contains(&epsilon) && epsilon.fract() == 0.0 => {
+                Sampling::EveryHand
+            }
             _ => return Err(bad("unknown sampling")),
         };
-        let hands_per_deal = (tag == 3).then_some(epsilon as u32);
+        let hands_per_deal = (tag >= 3 && epsilon > 0.0).then_some(epsilon as u32);
+        let (mut free_opponents, mut visitors) = (None, None);
+        if tag == 4 {
+            let (turns, has, mark) = ([inp.u32()?, inp.u32()?], inp.flag()?, inp.u64()?);
+            free_opponents = match turns {
+                [0, 0] => None,
+                [0, _] | [_, 0] => return Err(bad("free opponents without turns")),
+                turns => Some(turns),
+            };
+            visitors = has.then_some(mark);
+        }
         let seed = inp.u64()?;
         let (has, interval, until) = (inp.flag()?, inp.u64()?, inp.u64()?);
         if has && interval == 0 {
@@ -508,6 +535,8 @@ impl<G: Game> Mccfr<G> {
             storage,
             threads,
             hands_per_deal,
+            free_opponents,
+            visitors,
         };
         let players = inp.u32()? as usize;
         if players != game.num_players() {
@@ -609,6 +638,10 @@ impl<G: Game> Mccfr<G> {
         mut inp: In<R>,
         size: u64,
     ) -> io::Result<Self> {
+        let layout = match cfg.free_opponents {
+            Some(_) => layout.with_free(),
+            None => layout,
+        };
         let (groups, fingerprint) = (inp.u64()?, inp.u64()?);
         if groups != layout.groups() as u64 || fingerprint != layout.fingerprint() {
             return Err(bad(format!(

@@ -177,6 +177,27 @@ impl DenseSettings {
     }
 }
 
+/// Weak players at the practice table ([`crate::WeakSeats`]): each other seat is one with chance
+/// `chance` for a whole deal, of the council's `kinds` by their letters (`GTDR`), `seed` drawing
+/// the players.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WeakSeatsSettings {
+    pub kinds: String,
+    pub chance: f64,
+    pub seed: u64,
+}
+
+impl WeakSeatsSettings {
+    /// A number that names these settings, for the checkpoint ([`cfr::Visitors::mark`]): FNV-1a
+    /// over all of them.
+    pub fn mark(&self) -> u64 {
+        let numbers = self.chance.to_bits().to_le_bytes().into_iter().chain(self.seed.to_le_bytes());
+        let eat = |h: u64, b: u8| (h ^ b as u64).wrapping_mul(0x100_0000_01b3);
+        self.kinds.bytes().chain(numbers).fold(0xcbf2_9ce4_8422_2325, eat)
+    }
+}
+
 /// How the blueprint is trained: external-sampling MCCFR from the cfr crate, on the one hand
 /// each player is dealt or on every hand of the trained player (`every_hand`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -209,6 +230,17 @@ pub struct Training {
     /// when `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hands_per_deal: Option<u32>,
+    /// With `every_hand`: weak players at the practice table. Only a program that can seat them
+    /// trains such a run (`council`'s `practise`); `blueprint train` refuses it. Left out of the
+    /// JSON when `None`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub weak_seats: Option<WeakSeatsSettings>,
+    /// With `every_hand`: free opponents with regrets of their own, by how many rounds of ours
+    /// and of theirs take turns, `[1, 1]` for half and half
+    /// (`cfr::MccfrConfig::free_opponents`). As much memory for regrets again. Left out of the
+    /// JSON when `None`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub free_opponents: Option<[u32; 2]>,
 }
 
 impl Default for Training {
@@ -225,6 +257,8 @@ impl Default for Training {
             dense: None,
             every_hand: false,
             hands_per_deal: None,
+            weak_seats: None,
+            free_opponents: None,
         }
     }
 }
@@ -259,6 +293,22 @@ impl Training {
                 return Err("`training.hands_per_deal` is at least 1".into());
             }
         }
+        if let Some(weak) = &self.weak_seats {
+            if !self.every_hand {
+                return Err("`training.weak_seats` needs `\"every_hand\": true`".into());
+            }
+            if weak.kinds.is_empty() || !(weak.chance > 0.0 && weak.chance <= 1.0) {
+                return Err("`training.weak_seats` needs kinds, and a chance above 0 and at most 1".into());
+            }
+        }
+        if let Some([ours, theirs]) = self.free_opponents {
+            if !self.every_hand {
+                return Err("`training.free_opponents` needs `\"every_hand\": true`".into());
+            }
+            if ours == 0 || theirs == 0 {
+                return Err("`training.free_opponents`: ours and theirs each have a turn".into());
+            }
+        }
         Ok(())
     }
 
@@ -273,6 +323,10 @@ impl Training {
         if let Some(hands) = self.hands_per_deal {
             cfg = cfg.hands_per_deal(hands);
         }
+        if let Some([ours, theirs]) = self.free_opponents {
+            cfg = cfg.free_opponents(ours, theirs);
+        }
+        cfg.visitors = self.weak_seats.as_ref().map(|w| w.mark());
         if let Some(scale) = self.compact_scale {
             cfg = cfg.compact(scale);
         }

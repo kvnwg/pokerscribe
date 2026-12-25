@@ -80,7 +80,7 @@ pub use respond::{response_value, ResponseGame, ResponseState, ResponseValue};
 pub use route::{open_route, FileRoute, LimpRoute, RouteScope};
 pub use spec::{
     describe_menu, describe_table_menus, menu, rake_chips, table_menus, with_limp, DenseSettings,
-    LimpRule, PruneSettings, ShareRule, Spec, TableSpec, Training, MENU_NAMES,
+    LimpRule, PruneSettings, ShareRule, Spec, TableSpec, Training, WeakSeatsSettings, MENU_NAMES,
 };
 pub use regrets::RegretSummary;
 pub use stream::{export_streamed, StreamedExport};

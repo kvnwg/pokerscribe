@@ -211,6 +211,12 @@ pub trait Visitors<G: HandGame>: Send + Sync {
     /// A thread's own place for them. It may remember what it likes for speed, but a run must not
     /// depend on it: everything a deal needs is drawn in [`Visiting::sit`].
     fn visiting(&self) -> Box<dyn Visiting<G>>;
+
+    /// A number that names them and how often they come. A checkpoint records it, so that a
+    /// resumed run doesn't go on without them or with others.
+    fn mark(&self) -> u64 {
+        0
+    }
 }
 
 /// One thread's visitors ([`Visitors::visiting`]).
@@ -384,7 +390,7 @@ impl<D: Default> Scratch<D> {
 
 /// How the solver runs an iteration of this kind: a function made for the game's type where
 /// the solver is made, so that a solver on any other game doesn't need a [`HandGame`].
-pub(crate) type Iteration<G> = fn(&Core<G>, &mut Worker);
+pub(crate) type Iteration<G> = fn(&Core<G>, &mut Worker, u64);
 
 /// What a solver needs beyond the dense layout's arrays to run every-hand iterations.
 pub(crate) struct EveryHand<G: Game> {
@@ -453,13 +459,36 @@ impl<G: Game> Core<G> {
     }
 }
 
-/// One traversal per player, players in order, each on cards of its own.
-fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker) {
-    round(core, w, None);
+/// Whose strategy learns in a round, and whose the others play. Without free opponents both are
+/// ours, always.
+#[derive(Clone, Copy, PartialEq)]
+enum Turn {
+    Ours,
+    /// A free opponent learns, and everybody else plays our strategy.
+    Free,
 }
 
-/// [`iteration`] with some of the others played from outside.
-fn iteration_with_visitors<G: HandGame + 'static>(core: &Core<G>, w: &mut Worker) {
+impl<G: Game> Core<G> {
+    /// Whose turn the run's round `t` is ([`crate::MccfrConfig::free_opponents`]).
+    fn turn(&self, t: u64) -> Turn {
+        match self.cfg.free_opponents {
+            Some([ours, theirs]) if (t - 1) % (ours as u64 + theirs as u64) >= ours as u64 => Turn::Free,
+            _ => Turn::Ours,
+        }
+    }
+}
+
+/// The run's round `t`: one traversal per player, players in order, each on cards of its own.
+fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker, t: u64) {
+    round(core, w, core.turn(t), None);
+}
+
+/// [`iteration`] with some of the others played from outside, where it is our strategy that learns.
+fn iteration_with_visitors<G: HandGame + 'static>(core: &Core<G>, w: &mut Worker, t: u64) {
+    let turn = core.turn(t);
+    if turn == Turn::Free {
+        return round(core, w, turn, None);
+    }
     let mut visiting: Box<Box<dyn Visiting<G>>> =
         match w.visiting.take().map(<Box<dyn Any + Send + Sync>>::downcast) {
             Some(Ok(v)) => v,
@@ -471,11 +500,16 @@ fn iteration_with_visitors<G: HandGame + 'static>(core: &Core<G>, w: &mut Worker
                 Box::new(visitors.visiting())
             }
         };
-    round(core, w, Some(&mut **visiting));
+    round(core, w, turn, Some(&mut **visiting));
     w.visiting = Some(visiting);
 }
 
-fn round<G: HandGame>(core: &Core<G>, w: &mut Worker, mut visiting: Option<&mut dyn Visiting<G>>) {
+fn round<G: HandGame>(
+    core: &Core<G>,
+    w: &mut Worker,
+    turn: Turn,
+    mut visiting: Option<&mut dyn Visiting<G>>,
+) {
     let mut scratch: Box<Scratch<G::Deal>> =
         match w.hands.take().map(<Box<dyn Any + Send + Sync>>::downcast) {
             Some(Ok(s)) => s,
@@ -501,6 +535,12 @@ fn round<G: HandGame>(core: &Core<G>, w: &mut Worker, mut visiting: Option<&mut 
         };
         let every = core.every_hand.as_ref().expect("an every-hand run");
         let together = core.cfg.threads > 1;
+        // The free opponents' numbers are a layout's length behind ours.
+        let free = layout.has_free() as u32 * layout.groups() as u32;
+        let (learner, others_play) = match turn {
+            Turn::Ours => (0, free),
+            Turn::Free => (free, 0),
+        };
         let mut t = Traversal {
             game: &core.game,
             core,
@@ -515,6 +555,8 @@ fn round<G: HandGame>(core: &Core<G>, w: &mut Worker, mut visiting: Option<&mut 
             visitors,
             path: &mut s.path,
             weight: 1.0,
+            learner,
+            others_play,
             player,
             hands,
             some,
@@ -559,6 +601,10 @@ struct Traversal<'a, G: HandGame> {
     path: &'a mut Vec<u8>,
     /// The product of the factors of the others' moves so far, with [`Tremble::corrected`].
     weight: f32,
+    /// What is added to a decision point's group to find the numbers of the player who learns,
+    /// and of the others: 0 for our strategy, the layout's groups for a free opponent's.
+    learner: u32,
+    others_play: u32,
     player: usize,
     hands: usize,
     /// Only some of the player's hands are there: rows hold the buckets they fall into.
@@ -824,7 +870,7 @@ impl<G: HandGame> Traversal<'_, G> {
         out[..e.buckets].iter_mut().for_each(|x| *x *= counts);
     }
 
-    /// Another player's decision: adds its strategy to the average and draws its action,
+    /// Another player's decision: adds its strategy to the average (a free opponent has none) and draws its action,
     /// exactly as today's traversal does unless hands tremble. Also returns how many times the
     /// action counts: 1, or [`Tremble::corrected`]'s factor.
     #[inline]
@@ -838,7 +884,8 @@ impl<G: HandGame> Traversal<'_, G> {
         let actions = p.actions as usize;
         let mut probs = [0f64; MAX_ACTIONS];
         let probs = &mut probs[..actions];
-        let own = self.own_copy(p.group);
+        let group = p.group + self.others_play;
+        let own = self.own_copy(group);
         let sums = if let (Some(copies), Some(own)) = (&self.copies, own) {
             let at = own.first + bucket * actions;
             copies.regrets.matching(at, probs);
@@ -847,10 +894,10 @@ impl<G: HandGame> Traversal<'_, G> {
             }
             own.sums
         } else {
-            let place = self.layout.member(p.group, bucket, actions);
+            let place = self.layout.member(group, bucket, actions);
             self.core.regret.matching(place.offset, probs);
             if let Some(sum) = place.sum {
-                let _held = self.locks.map(|l| l.hold(p.group, &mut self.waits));
+                let _held = self.locks.map(|l| l.hold(group, &mut self.waits));
                 self.core.sums.add_plain(sum, probs);
             }
             place.sum.is_some()
@@ -909,11 +956,12 @@ impl<G: HandGame> Traversal<'_, G> {
         let (values, next) = mine.split_at_mut(actions);
         let next = &mut next[0];
         let sets = self.game.buckets(e.round);
-        let own = self.own_copy(p.group);
+        let group = p.group + self.learner;
+        let own = self.own_copy(group);
         let (regret, first) = match (&self.copies, own) {
             (Some(copies), Some(own)) => (&copies.regrets, own.first),
             _ => {
-                let place = self.layout.member(p.group, 0, actions);
+                let place = self.layout.member(group, 0, actions);
                 (&self.core.regret, place.offset)
             }
         };
@@ -962,7 +1010,7 @@ impl<G: HandGame> Traversal<'_, G> {
         let (regret, _held) = match (&self.copies, own) {
             (Some(copies), Some(_)) => (&copies.regrets, None),
             _ => {
-                let held = self.locks.map(|l| l.hold(p.group, &mut self.waits));
+                let held = self.locks.map(|l| l.hold(group, &mut self.waits));
                 (&self.core.regret, held)
             }
         };
