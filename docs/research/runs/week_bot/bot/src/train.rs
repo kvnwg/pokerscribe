@@ -324,7 +324,7 @@ fn save(table: &Table, path: &str) {
 }
 
 /// Makes the bot's file from the counts: how many rows; each row's key; then its chances, a byte a
-/// move, one hand group after the other. Rows seen fewer than `seen` times are left out. A group seen
+/// move in steps of 2 percent, one hand group after the other. Rows seen fewer than `seen` times are left out. A group seen
 /// fewer than `few` times borrows from the groups of the row whose plain chance is closest to its own.
 pub fn export(groups: &str, from: &str, to: &str, seen: f32, few: f32) {
     let t = Tables::load(groups);
@@ -353,7 +353,8 @@ pub fn export(groups: &str, from: &str, to: &str, seen: f32, few: f32) {
         for (i, x) in [0.0, seen, 1e4, 1e5].iter().enumerate() {
             c[i] += usize::from(all >= *x);
         }
-        if all < seen {
+        // the river between two players is always solved on the spot
+        if all < seen || k >> 61 == 7 {
             continue;
         }
         kept.push(k);
@@ -368,7 +369,7 @@ pub fn export(groups: &str, from: &str, to: &str, seen: f32, few: f32) {
                 }
             }
             let n: f32 = v.iter().sum();
-            body.extend(v.map(|x| if n < 3.0 { 0 } else { (255.0 * x / n).round() as u8 }));
+            body.extend(v.map(|x| if n < 3.0 { 0 } else { 5 * (51.0 * x / n).round() as u8 }));
         }
     }
     println!("rows: all, kept, seen 10,000 and 100,000 times; before the flop, -, then flop turn river, many and two players:\n{count:?}");
