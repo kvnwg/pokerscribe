@@ -329,8 +329,10 @@ def check_config(cfg: dict) -> None:
             need(r["through"] in cfg["rows"] and r["through"] != n, f"through: {n} names another row")
             v = R.row_config(cfg, r["through"])
             shared = [(p, t) for p in ("strong", "weak", "turned", "old") for t in r["pool" if p == "strong" else p] if t in v["pool" if p == "strong" else p]]
+            # A row that only measures may stand beside another best: the version's own then sits at the version's own tables, and is read there in one step.
             need((v["version"] or v["measures"]) and r["version"] and v["through"] is None and v["group"] != r["group"] and cfg.get("same cards") is True
-                 and all(r[k] == v[k] for k in ("best", "fixed", "weak", "old")) and set(v["pool"]) <= set(r["pool"]) and r["base"] in (v["agent"], r["best"])
+                 and all(r[k] == v[k] for k in ("fixed", "weak", "old")) and (r["best"] == v["best"] or v["measures"]) and set(v["pool"]) <= set(r["pool"])
+                 and (r["base"] == v["agent"] or r["base"] == r["best"] == v["best"])
                  and all(v["sessions"].get(t, v["sessions"][p]) >= r["sessions"].get(t, r["sessions"][p]) for p, t in shared),
                  f"through: {n} sits wherever {r['through']} does, on the same cards, its base plays there, and {r['through']} plays at least as many sessions")
         else:

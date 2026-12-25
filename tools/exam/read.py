@@ -363,12 +363,15 @@ def cards(line: dict) -> tuple:
 def measured(cfg: dict, got: Dict[str, dict], name: str) -> dict:
     """Every figure of a version that is there. A row with ``through`` (another row's name) is read in two steps, table by table and test by
     test (``through``): what it adds to its ``base`` on its own sessions, and how that one does on the other row's many more. The base is that row's own
-    agent, or a file that plays there too: today's best, for a version that is built on it. A table where the other row doesn't sit is read in one step."""
+    agent, or a file that plays there too: today's best, for a version that is built on it. A table where the other row doesn't sit is read in one step, and so is
+    everything over a today's best that sits only beside the version itself: a bot that thinks as slowly as it does (``check_config`` allows it for a row that
+    only ``measures``)."""
     r = row_config(cfg, name)
     via = row_config(cfg, r["through"]) if r["through"] else None
 
     def over(line: dict, other: Optional[dict]) -> Dict[str, Fig]:
-        return {who: minus(line, r["agent"], r[who]) if other is None else through(line, other, r["agent"], r["base"], r[who]) for who in ("best", "fixed")}
+        return {who: minus(line, r["agent"], r[who]) if other is None or who == "best" and r["best"] not in other["names"] else
+                through(line, other, r["agent"], r["base"], r[who]) for who in ("best", "fixed")}
 
     out: dict = {"tables": {}, "turned": {}, "old": {}, "b0": {}, "attacks": {}, "br6": None, "same tree": same_tree(cfg, got, r["agent"], r["fixed"]),
                  "illegal": 0, "missing": []}
@@ -480,7 +483,7 @@ def judge(r: dict, m: dict) -> dict:
 
     # What it may not fail.
     others = ("best", "fixed") if r["best"] != r["fixed"] else ("best",)
-    called = {"best": "today's best", "fixed": "the fixed file"}
+    called = {"best": best_called(r), "fixed": "the fixed file"}
     for who in others:
         for t, cell in m["tables"].items():
             if cell["part"] == "weak":
@@ -540,6 +543,11 @@ def judge(r: dict, m: dict) -> dict:
             {"fails": "not at the weak tables", "open": "weak tables not settled"}[won["weak"]])))
     return {"verdict": verdict, "reasons": reasons, "conditions": conds, "fails": states.count("fails"), "won": {"strong": first, "weak": won["weak"]},
             "kin": won["strong"], "own": kin, "strangers": strange, "strangers figure": s, "full": full}
+
+
+def best_called(r: dict) -> str:
+    """What a row's figures are over. A row that only measures may stand beside the fixed file alone, because today's best is a bot that it is itself a part of."""
+    return "the fixed file" if r["measures"] and r["best"] == r["fixed"] else "today's best"
 
 
 def played(r: dict, m: dict) -> bool:
@@ -716,7 +724,7 @@ def card(got: dict, name: str) -> str:
         out += [f"- look at {', '.join(behind)}: it is behind there, whatever the averages say"]
     if r["beside"]:         # words from the config, for the page only
         out += ["", "What this exam can't see:", ""] + [f"- {x}" for x in r["beside"]]
-    out += ["", f"Fails: {j['fails'] or 'nothing'}. bb/100 over today's best ({r['best']}) in the same seat on the same cards, "
+    out += ["", f"Fails: {j['fails'] or 'nothing'}. bb/100 over {best_called(r)} ({r['best']}) in the same seat on the same cards, "
             "one standard error after the ±. The fixed file is " + r["fixed"] + ".", ""]
     if r["pool"]:
         out += [f"## 1. Does it beat strong players? {ASKED[j['won']['strong']]}", ""]

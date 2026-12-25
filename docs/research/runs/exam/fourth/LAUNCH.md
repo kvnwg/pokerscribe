@@ -1,0 +1,101 @@
+# Launch: the fourth exam, the next council against today's (cap $4.50)
+
+`PLAN.md` says what it is. The manager launches it from the owner's Mac after the owner's yes, in this order. Stop at anything unexpected. Never raise `BUDGET_USD`. Nothing else of more than 8 vCPUs may run in the project
+at the same time.
+
+**Names on the screen.** Never write a project, bucket, service account or billing account name in a reply, a file you write or the repo. Write `<project>`, `<bucket>`, `<account>`.
+
+**The laptop has little free disk (2.6 GB on 25 December).** So Git's own clean-up is off in step 1, and only small result files come down (about 10 MB). No strategy file is needed on the Mac.
+
+**Before step 1, all of this is on main:**
+
+- this folder, and the code of the new council's words in the engine;
+- `settings.json` in this folder, filled in by the session that built the new council: `council` on "yes", its options, the commit they were frozen in, the mark of the code, and what its own tests said. `PLAN.md`, "V1's name and words", says what goes in each field;
+- the new council has passed its own tests on the real file (`../../council/next_version/PLAN.md`, steps 1 to 4), and those give this exam a chance of one half or more to see a clear win. If not, there is no exam;
+- the owner has said yes, and his words on the attackers stand in `owner on memory`.
+
+On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second`, `~/.config/pokerscribe/cloud-s1b-bp2-a0.env`.
+
+**The mark `council's code`** says which code of the engine was seen to play both councils' very hands. `same_councils.py` checks that on lab files, on a free container, and `prepare.py code` prints it. If the engine changes afterwards,
+step 2 refuses the launch.
+
+**1. The code.** After the pull nothing may be listed. Until step 5 don't pull anything else.
+
+```bash
+cd ~/pokerscribe && df -h ~ | tail -1 && git switch main && git -c gc.auto=0 -c maintenance.auto=false pull --ff-only && git status --short
+```
+
+**2. The settings and the config**, both outside the repo. It must print `ready`, then `sources match` with the commit, which goes into the result, and the new council's whole name. Read that line: it must be the one that passed.
+
+```bash
+cd ~/pokerscribe && python3 docs/research/runs/exam/fourth/prepare.py settings && python3 docs/research/runs/exam/fourth/prepare.py sources
+```
+
+**3. The files in the bucket.** It prints six names with their sizes and ends with `all 6 files are there`.
+
+```bash
+cd ~/pokerscribe && python3 docs/research/runs/exam/fourth/prepare.py files
+```
+
+**4. The checks.** `leftovers` must find nothing running, `check` must pass, and the dry run must show `c4a-highcpu-64`, Spot, and a $4.50 budget. If today's Spot price is above `SPOT_PRICE_PER_HOUR`, put today's in
+the settings file.
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-fourth.env leftovers
+```
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-fourth.env check
+```
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-fourth.env launch --dry-run
+```
+
+**5. Launch.** This step spends the money. In the background, never under a 10-minute limit.
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-fourth.env launch
+```
+
+**6. Watch over Spot stops**, in its own window, until it says the run finished.
+
+```bash
+cd ~/pokerscribe && mkdir -p ~/exam-fourth && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-fourth.env recover 2>&1 | tee -a ~/exam-fourth/recover.log
+```
+
+**7. The answer.** The scorecards, then the plan's own rule in words, then what each council adds to the plain file. During the run it says what is missing. There is no answer before the last table, because the two councils' tables come last.
+**If it says "adopted", our best bot is still today's until the owner has said yes.**
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-fourth.env artifacts --download ~/exam-fourth/results --only 'exam-*.json' && python3 docs/research/runs/exam/fourth/prepare.py result ~/exam-fourth/results
+```
+
+**8. The clean-up check.** It must find no machine and no disk.
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-fourth.env leftovers
+```
+
+**9. B0 beside it**, $0, about 20 minutes on a free container with the results and the config, or on the Mac. It decides nothing. Then step 7's second half prints the page with B0 on it.
+
+```bash
+cd ~/pokerscribe && .venv/bin/python -m pip install treys ./engine/crates/py && .venv/bin/python -m tools.exam.b0 --config ~/.config/pokerscribe/exam-fourth.json ~/exam-fourth/results
+```
+
+**10. The ledger's line**, then the result and the real cost in `experiments.md` and `MANAGER.md`, "Spend".
+
+```bash
+cd ~/pokerscribe && python3 -m tools.exam.read --config ~/.config/pokerscribe/exam-fourth.json --ledger docs/research/exam_ledger.csv ~/exam-fourth/results
+```
+
+**Afterwards, one pull request.** If the new council is adopted and the owner has said yes: `TODAYS_COUNCIL` in `tools/exam/make_config.py` names its page. `BEST` stays "big-tree". `council` in `settings.json` goes back to "no".
+The judging seeds 1,316,722 to 1,316,724 are used up then, whatever came out.
+
+**If something isn't as it must be**
+
+- **"council isn't yes"**, or a field "still empty": the new council isn't ready. Nothing to launch.
+- **"The known reading didn't repeat"**, or a known bad version wasn't refused: no answer about anybody. Don't launch again. The owner hears it first.
+- **"THE COUNCIL'S CODE IS ANOTHER ONE"** (step 2): somebody has changed the engine since. Don't write the new mark in by hand. `same_councils.py` has to say first that the hands are still the same.
+- **The time runs out.** The finished tables stay in the bucket, and `prepare.py result` says what is missing. Without the last tables there is no answer, and today's council stays. Never raise the cap.
+- **Anything else**: look at the failed step first. The job goes on from where it stopped if it is started again.
