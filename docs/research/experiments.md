@@ -12438,9 +12438,10 @@ bb/100 over R4 in the same seat, both tests together:
 - **Head to head the outside bot stays ahead:** one `big-tree` among five of it -1.29 ± 0.32, one of it among five of `big-tree` +1.27 ± 0.31. R4 was 1.58 behind in the same seat.
 - **Beside the outside bot's file with the council** (second exam, other cards): level among the three strong files that sat in both (-0.23 ± 0.20), 5.64 ± 0.63 ahead at the weak tables.
 - **BR6 in the new tree didn't play:** it stopped at once on a bug (`blueprint respond` kept the file's 128 hands a deal). Repaired, with a test; it plays in the next rented job if the owner approves that one. The dry run missed it because its stand-in file was trained the old way.
+- **Beside B0, on the same cards:** with the council +12.6 ± 1.7, +6.0 ± 2.1 and +5.9 ± 2.0 ahead of it at `formula`, `amateur` and `learned`. The first version of ours that is clearly ahead at all three. The file alone is not (-0.9 ± 1.2, -6.5 ± 1.5, -2.8 ± 1.4).
 - `off6`, with sizes neither tree has, wins about 55 from both files: 0.99 ± 1.20 less from `big-tree`.
 - **The exam is sound:** the four known bad versions refused, a second copy of R+ read 0, the known reading repeated.
-- R4 stays today's best until the owner's yes, asked on 25 December, 09:48 UTC.
+- **Switched on the owner's word** (25 December, 10:00 UTC, "Make ours the best bot"): `big-tree` with the safer council is our best bot, and new files of ours are compared with `big-tree`, no longer with R4.
 
 ## Research notes (paraphrased, with sources)
 

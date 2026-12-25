@@ -2,7 +2,7 @@
 
 **Answer, by the rule in `PLAN.md`:** **both are adopted.** `big-tree` clearly beats R4 among strong files and at the weak tables, twice on fresh cards, and breaks no limit. With the safer council on top it does so too, and wins **15.21 ± 0.54** more than R4 at the weak tables, the most of any version so far.
 
-**Not switched yet.** One attacker, BR6 in the new tree, stopped at its first step on a bug of ours ("What is missing", below). The plan says that the owner then decides, knowing it. He was asked on 25 December, 09:48 UTC. Until his yes, R4 stays today's best.
+**Switched on the owner's word: "Make ours the best bot" (25 December 2026, 10:00 UTC).** `big-tree` with the safer council is our best bot, and `big-tree` is the file that our new ones are compared with (`BEST` in `tools/exam/make_config.py`). R4 was it before. He decided knowing that one attacker is missing: BR6 in the new tree stopped at its first step on a bug of ours ("What is missing", below).
 
 Measured, bb/100 more than R4 in the same seat on the same cards, both tests together, one standard error after the ±. The last column is the other candidate, from its own exam a day earlier (`../outside/RESULTS.md`), on other cards:
 
@@ -60,7 +60,7 @@ One outside bot among five of `big-tree` wins +1.27 ± 0.31 (from five of R4 +1.
 | Size | 16.5 GB | 28.3 GB, 4.2 in our small form |
 | The faker who knows the council's rule (5 allowed) | +0.8 ± 0.5, on a lab file | +2.1 ± 0.2, on the file itself |
 
-**No verdict comes from this table: which bot is fielded is the owner's word.** The manager recommends our own.
+**No verdict comes from this table.** The manager recommended our own, and the owner chose it.
 
 ## What this exam can't see
 
@@ -74,9 +74,23 @@ One outside bot among five of `big-tree` wins +1.27 ± 0.31 (from five of R4 +1.
 It stopped after a second: `blueprint respond` took the file's training settings, switched the training on every hand off, but kept its "128 hands a deal". The trainer refuses that pair. `big-tree` is the first full-size file with 128 hands a deal, and **the lab file of the dry run in the same tree was trained the old way, so the dry run couldn't see it.** That is our mistake: a stand-in has to be made like the real thing.
 
 - **Repaired the same morning,** with a test that answers files of every kind of training (`Training::of_a_response`, `engine/crates/blueprint/src/spec.rs`). On a lab file with 128 hands a deal the old program stops with the same words, and the repaired one trains and values its answer.
-- **It will play in the next rented job,** if the owner approves that one (about $1.25 for this step). The bar is written: BR6 wins at most 5 more from `big-tree` in its tree than from R+ in R+'s, +1.18 ± 0.46.
+- **It will play in the next rented job,** if the owner approves that one (about $1.25 for this step). If it finds a hole, he hears it first, and the switch is up for decision again. The bar is written: BR6 wins at most 5 more from `big-tree` in its tree than from R+ in R+'s, +1.18 ± 0.46.
 - **What speaks for the file until then:** fcpa6 and wide-T find no more in it than in R+. On six pairs of lab files fcpa6 won 2.84 ± 0.50 less from this tree than from today's (`../../trainer_hands/pairs/README.md`).
 - **`off6`** (fcpa6 with half-pot and two-pot raises, which neither tree has; reported only) wins 54.88 ± 1.18 from `big-tree` and 55.87 ± 1.17 from R4 on the same deals. So sizes that a file doesn't know cost both the same, and a lot.
+
+## B0 beside it: the first version of ours that is ahead of the old rule engine everywhere
+
+B0 in the same seat on the same cards, both tests together: 300,000 hands a kind beside the council, 600,000 beside the file alone. $0, on a free container, no illegal move. It decides nothing.
+
+| | `big-tree` with the council | B0 | Minus B0 | `big-tree` alone minus B0 |
+| --- | --- | --- | --- | --- |
+| `formula` | +42.5 ± 1.6 | +29.9 ± 1.6 | **+12.6 ± 1.7** | -0.9 ± 1.2 |
+| `amateur` | +29.8 ± 1.9 | +23.8 ± 2.0 | **+6.0 ± 2.1** | -6.5 ± 1.5 |
+| `learned` | +44.8 ± 1.9 | +38.9 ± 1.7 | **+5.9 ± 2.0** | -2.8 ± 1.4 |
+
+By the exam's own rule the words "it beats weak players" need a clear lead over B0 at all three kinds. **This version has it, and none before it did:** R4 was 6.3 ± 0.8 behind (first exam), the outside bot's file with the council was level at `amateur` (second exam).
+
+**Where it isn't shown yet:** at tables of single real people, a kind that the council was never built on, B0 still won more than our council on a lab file (45.3 ± 3.0 against 32.1 ± 2.8, `../../council/folk/README.md`). `big-tree` hasn't sat there. That is the first step of the next rented job.
 
 ## Can the exam be trusted?
 

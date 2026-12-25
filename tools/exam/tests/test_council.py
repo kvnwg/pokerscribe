@@ -16,6 +16,13 @@ WITH = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat"
 MADE_UP = {"options": WITH, "frozen in": "abc1234", "label": "A label, made up.", "fakes weakness": "+12.0 ± 4.0", "how": "limping, made up", "owner on memory": "yes, made up"}
 
 
+@pytest.fixture(autouse=True)
+def that_days_best(monkeypatch):
+    """This exam is the council on R4 (its PLAN.md), made while R4 was today's best."""
+    monkeypatch.setattr(MC, "BEST", "r4")
+    monkeypatch.setattr(MC, "COUNCIL_ON", "r4")
+
+
 def program(name):
     spec = importlib.util.spec_from_file_location(f"exam_council_{name}", os.path.join(FOLDER, name + ".py"))
     m = importlib.util.module_from_spec(spec)
