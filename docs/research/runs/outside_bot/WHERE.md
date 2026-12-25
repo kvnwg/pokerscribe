@@ -1,5 +1,50 @@
 # Where does the outside bot's lead come from? ($0)
 
+## The first answer, from the lab (25 December 2026, 11:20 UTC)
+
+**In one sentence:** about three quarters of the lead (74% ± 5%) is bet sizes that our file doesn't know; by the streets, 37% of it falls before the flop, 16% on the flop, 19% on the turn and 27% on the river.
+
+These are two views of the same lead, so they aren't added to each other. B is **3.75 ± 0.21** ahead of the lab file. 2,000,000 deals, all errors on the same deals (`where/results/reading.txt`).
+
+| Part | bb/100 in the lab | Of the lead | Of 1.3, **if** `big-tree`'s parts are like the lab's | Our decisions of that kind |
+| --- | --- | --- | --- | --- |
+| Before the flop | 1.40 ± 0.14 | 37% | 0.5 | 66% |
+| Flop | 0.61 ± 0.09 | 16% | 0.2 | 16% |
+| Turn | 0.71 ± 0.08 | 19% | 0.2 | 10% |
+| River | 1.03 ± 0.07 | 27% | 0.4 | 7% |
+| *Another view:* foreign sizes, both tables | 2.79 ± 0.17 | 74% ± 5% | 1.0 | |
+
+**Why we say it is the sizes.** Two tests on different tables agree:
+
+- Among five of B we lose 4.11 ± 0.22. When those five bet only our sizes, we lose 1.05 ± 0.21. B itself gains only 0.12 ± 0.17 from that change. So **2.94 ± 0.24** of our loss goes away with the foreign sizes.
+- Among five of ours, B wins 3.39 ± 0.22. When B may only bet our sizes, it wins 0.75 ± 0.21. So its own sizes bring it **2.63 ± 0.16** against us.
+- **Against players who know them, the same sizes bring B nothing:** +0.04 ± 0.17 among five of B. They aren't better bets. They win because our file answers them badly.
+
+**The other parts:**
+
+- **After the flop, pots of two** hold 54% of the lead, pots of three or more 11%. Before the flop is the rest.
+- **The blinds** hold 42% of it with 41% of our decisions. So nothing is special about them.
+- **Before the flop is less than its number of decisions, the river far more** (27% of the lead with 7% of the decisions). But among five of ours, borrowing the river alone brings nothing (-0.11), while the share is +0.30: there B's river play needs B's earlier streets.
+- **Our file is ahead in no part among strong files.** Also where somebody limped, B is better (+0.47 ± 0.06 and +0.80 ± 0.10). Weak tables may say otherwise: that is the second half.
+
+**What it means for the next tree:**
+
+1. **It should know more of the sizes that others bet.** That matters more than more card groups or more rounds on one street, as far as this lab can see. What counts is that the file has learned to *answer* them, not that it bets them.
+2. **B's sizes that ours doesn't have:** before the flop, opens to 2, 3.5 and 6 big blinds (we open to 2.5) and re-raises of 0.75 and 1.25 pots; on the flop in pots of two, bets of half the pot and the pot (we have a third, three quarters and one and a half);
+   in pots of three or more, a bet of the pot; and raises of the pot in pots of two (we have three quarters). On the turn and river its two bets, half and full pot, are ours too.
+3. **Which of these matter most isn't known yet.** A size met before the flop counts as foreign for the rest of the hand. So the split by sizes can't tell an open to 3.5 from a pot bet on the flop. A small extra test for that is below.
+4. **Adding exactly B's sizes would partly be training against B.** People bet other sizes again. So such a tree has to show its gain against the strangers and the weak tables too, not only against B.
+
+**What the lab can't say.** The lab file has 60 card groups and 40 minutes of training. `big-tree` has the same bets, but far better answers. The 2.8 from foreign sizes is already more than `big-tree`'s whole 1.3. So either `big-tree` answers them better,
+or it would be ahead of B if B bet only our sizes. The column "of 1.3" is a guess by proportion, not a measurement. The rented machine measures it.
+
+## Which foreign sizes? (added at 11:20 UTC, after the first reading, before this test was built)
+
+**Two more tables:** five of "B in our sizes before the flop, its own after it", and the other way round. With the two tables we have, all four combinations are there. So the misreading cost of 2.94 splits into before and after the flop, averaged over both orders as
+above. The same cut for B's own seat among five of ours. The same 2,000,000 deals (seed 1,318,167), ours and B at each. It explains a figure and chooses nothing.
+
+## The plan
+
 Written on 25 December 2026, 09:07 UTC, before anything was built, trained or played. The question and the kinds of agents are the manager's. A reading: nothing is chosen or adopted by it.
 
 **The question.** The outside bot's file B is about 1.3 bb/100 ahead of our best full-size file (`big-tree`). Is that before the flop, on the river, in the blinds, or because we misread its bet sizes? The answer decides what the next tree
