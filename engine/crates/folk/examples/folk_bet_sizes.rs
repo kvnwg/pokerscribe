@@ -2,8 +2,8 @@
 //! tree (`docs/research/runs/next_tree/PLAN.md`). One JSON line: place -> size -> [how many, the big blinds in the pots together].
 //!
 //! ```text
-//! bet_sizes --at formula|amateur|learned|folk --players SEED --seed N --sessions N [--arm tag] [--threads 4]
-//! bet_sizes --at five --who AGENT --seed N --sessions N          # six of one agent
+//! folk_bet_sizes --at formula|amateur|learned|folk --players SEED --seed N --sessions N [--arm tag] [--threads 4]
+//! folk_bet_sizes --at five --who AGENT --seed N --sessions N          # six of one agent
 //! ```
 //!
 //! A place is `street.first|raise|again.two|more` (how many bets stand on this street, players still in), before the flop

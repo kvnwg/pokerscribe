@@ -974,9 +974,17 @@
     {
       "name": "tremble-grows",
       "milestone": "later",
-      "seeds": [1318346, 1318355],
-      "use": "Does the price of a trembling hand grow with the length of the training? A lab at three players (docs/research/runs/trainer_hands/tremble_full/grows/README.md): trainings 1,318,346 and 1,318,347, the stranger 1,318,348, matches 1,318,349, the attacker 1,318,350. Registered before any of them is used.",
+      "seeds": [1318346, 1318350],
+      "use": "Does the price of a trembling hand grow with the length of the training? A lab at three players (docs/research/runs/trainer_hands/tremble_full/grows/README.md): trainings 1,318,346 and 1,318,347, the stranger 1,318,348, matches 1,318,349, the attacker 1,318,350. Registered before any of them is used. The block reached to 1,318,355 at first; the last five were never used here and belong to the next tree (corrected on the day).",
       "registered_in": "docs/research/runs/trainer_hands/tremble_full/grows/README.md",
+      "date": "2026-12-25"
+    },
+    {
+      "name": "next-tree",
+      "milestone": "later",
+      "seeds": [1318351, 1318430],
+      "use": "How our next file learns to answer the bet sizes that others use, at lab scale and $0 (docs/research/runs/next_tree/PLAN.md): one bigger tree, or two files of which the nearer one answers. Machine M (1 to 6) has S = 1,318,351 + 12 (M - 1): trainings S to S+4 (two strangers, today's tree, the bigger one, the one between), deals among strong files S+5, cards at the weak tables S+6, LBR6-fcpa6 S+7, wide-T S+8, S+9 to S+11 held; practice, never counted, 1,318,422 to 1,318,430 (the script's small trial, its machine 0). The strangers' card tables 1,317,477 again, as in the bigger tree's pairs. The weak players are the folk's open people of 1,317,844 from the 1,001st table on, and the exam's kinds of 1,316,659 of its tuning range; for the counts of bet sizes only, before that, 1,317,852 and 1,316,700, with no file of ours at them. The block was moved by five on the day: until then the cards of the size counts and two short practice runs had taken three of the five numbers just below it, which belong to somebody else. Registered before any of them is counted.",
+      "registered_in": "docs/research/runs/next_tree/PLAN.md",
       "date": "2026-12-25"
     },
     {
@@ -993,14 +1001,6 @@
       "seeds": [1318701, 1318740],
       "use": "The second lab of two files, at $0 (docs/research/runs/council/two_files/SECOND_LAB.md): files that practised with weak players beside the next tree's lab files. Machine M (1 to 4) has S = 1,318,701 + 8 (M - 1), machine 5 S = 1,318,737: training S, deals among strong files S+1, cards at the weak tables S+2, the attackers fcpa6, off6 and trap6 S+3, S+4 to S+7 for a second chance of weak seats; practice, never counted, 1,318,733 to 1,318,736. The weak players: 1,316,659 of the exam's tuning range and the folk's open people of 1,317,844, tables 20,000 and up, and gut 1,317,349. Registered before any of them is used.",
       "registered_in": "docs/research/runs/council/two_files/SECOND_LAB.md",
-      "date": "2026-12-25"
-    },
-    {
-      "name": "next-tree",
-      "milestone": "later",
-      "seeds": [1318351, 1318430],
-      "use": "How our next file learns to answer the bet sizes that others use, at lab scale and $0 (docs/research/runs/next_tree/PLAN.md): one bigger tree, or two files of which the nearer one answers. Machine M (1 to 6) has S = 1,318,351 + 12 (M - 1): trainings S to S+4 (two strangers, today's tree, the bigger one, the one between), deals among strong files S+5, cards at the weak tables S+6, LBR6-fcpa6 S+7, wide-T S+8, S+9 to S+11 held; practice, never counted, 1,318,422 to 1,318,430 (the script's small trial, its machine 0). The strangers' card tables 1,317,477 again, as in the bigger tree's pairs. The weak players are the folk's open people of 1,317,844 from the 1,001st table on, and the exam's kinds of 1,316,659 of its tuning range; for the counts of bet sizes only, before that, 1,317,852 and 1,316,700, with no file of ours at them. The block was moved by five on the day: until then the cards of the size counts and two short practice runs had taken three of the five numbers just below it, which belong to somebody else. Registered before any of them is counted.",
-      "registered_in": "docs/research/runs/next_tree/PLAN.md",
       "date": "2026-12-25"
     }
   ]
