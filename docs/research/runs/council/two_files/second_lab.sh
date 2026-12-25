@@ -22,7 +22,7 @@ esac
 [ "$M" != 0 ] || { [ -n "${TINY:-}" ] && NOPUSH=1; } || { echo "M=0 is a trial: TINY=1"; exit 1; }
 P=${P:-${CHANCE:-0.2}}; S=$((1318701 + 8 * (M - 1))); case $M in 0) S=1318733;; 5) S=1318737;; esac
 TRAIN=$S
-# AS=td10: a second file on this machine. Its name says who practises (gr or td) and how often (10, 20, 40). It trains with S + 4 (machine 5: S + 1, which it
+# ONLY_TRAIN=1 stops after the training. AS=td10: a second file on this machine. Its name says who practises (gr or td) and how often (10, 20, 40). It trains with S + 4 (machine 5: S + 1, which it
 # never plays, because it has no strangers) and plays on the first one's cards, so the three files can be held against each other.
 if [ -n "${AS:-}" ]; then
   [ "$M" != 0 ] || { echo "a second file only on machines 1 to 5"; exit 1; }
@@ -73,6 +73,7 @@ if [ ! -s "$O/train-$NAME.jsonl" ]; then
   (echo $BASHPID > "$G/cgroup.procs"; exec "$W/target-weak/release/examples/practise" "$F/$NAME.json" $TRAIN $KINDS "$P" "${EXPECTED:-$((FULL * SECONDS_ / 2400))}" 0 $SECONDS_ "$F/$NAME") > "$W/train.part" 2> "$W/train.err" && [ -s "$F/$NAME-time.bps" ] || stop "train $NAME" "$W/train.err"
   mv "$W/train.part" "$O/train-$NAME.jsonl"; cp "$W/train.err" "$O/minutes-$NAME.jsonl"; cat /sys/block/zram0/mm_stat > "$O/squeezed-$NAME.txt"; log "$NAME trained: $(tail -1 "$O/train-$NAME.jsonl" | cut -c1-300)"; save "$NAME trained"
 fi
+[ -z "${ONLY_TRAIN:-}" ] || { log "machine $M: $NAME trained, nothing else asked"; exit 0; }
 ours() { echo "blueprint:$1?tables=$2&$R&map=1"; }
 BASE=$(ours "$MWI" "$K60"); IT=$(ours "$F/$NAME-time.bps" "$K60"); PLAY=$(ours "$LAB/files/lean-1.bps" "$LAB/tables/k60s"); [ "$M" != 5 ] || PLAY=$BASE
 # This machine's weak tables, then one of each file among five strong strangers.

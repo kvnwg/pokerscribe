@@ -1,8 +1,8 @@
 # Two files, the second lab: does it hold with better files and another training's luck?
 
-SECOND LAB: **the first part is finished. `gr10` (0.063 big blinds a hand) and `td20` (0.049) are the two to look at, `gr20` (0.102) is dear, `gr40` and `td40` are out.** The prices leave out the bookings. Next: `td10` on machine 2, a second `gr10` on machine 5, and the switch's second reading with `second_part.sh`
+SECOND LAB: **the first part is finished, and from here there is one reading, of `gr10` and `td20` only** (changed at 21:04 UTC, before any figure of the switch: the owner asks for speed). Prices before the bookings: `td20` 0.049 big blinds a hand, `gr10` 0.063. `gr20` (0.102) is dear, `gr40` and `td40` are out
 
-**20:57 UTC, 25 December 2026. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees). The next tree's study is on main (#406), so this branch now adds only the second lab.
+**21:05 UTC, 25 December 2026. $0, nothing is launched and nothing is adopted by this.** The page lies on `claude/next-tree-1` (the manager agrees). The next tree's study is on main (#406), so this branch now adds only the second lab.
 
 ## Figures so far
 
@@ -15,8 +15,8 @@ bb/100, practised file minus this machine's `mwi` on the same cards. ± is the l
 | `gr40` (machine 3) | **14.91 million**, 7.1 GB squeezed | **learned +61.5 ± 0.7, folk +25.1 ± 1.0** | **-43.3 ± 0.3** | 1% | **+33.3 ± 1.6** | not kept | not played | at least 0.112 |
 | `gr10` (machine 4) | 29.12 million | **learned +13.8 ± 0.4, folk +19.5 ± 0.7** | **-1.4 ± 0.2** | 29% | **+9.6 ± 1.4** | **+17.6 ± 1.4** | **+8.4 ± 1.2** | **0.063** |
 | `td40` (machine 5) | 17.39 million | **formula +25.2 ± 0.4, amateur +16.5 ± 0.5** | not played, no strangers there | ? | **+26.8 ± 1.6** | **+34.1 ± 1.6** | **+32.8 ± 1.5** | **0.115** |
-| `td10` (machine 2) | trains from about 21:00 | | | | | | | |
-| `gr10`, second training (machine 5) | trains from about 21:00 | | | | | | | |
+| `td20`, second training (machine 1) | trains until about 21:45 | | | | | | | |
+| `gr10`, second training (machine 5) | trains | | | | | | | |
 | *First lab, `gr20`* | *12 minutes, 20 card groups* | *learned +33.0 ± 0.5, folk +27.0 ± 0.6* | *-9.7 ± 0.1* | *4%* | *+25.4 ± 1.6* | *+36.5 ± 1.6* | *+28.6 ± 1.4* | *0.122* |
 | *First lab, `td20`* | *the same* | *formula +10.8 ± 0.3, amateur +11.1 ± 0.4* | *-1.8 ± 0.0* | *22%* | *+10.6 ± 1.4* | *+13.4 ± 1.4* | *+11.9 ± 1.2* | *0.050* |
 | *First lab, `gr10`* | *the same* | *learned +15.6 ± 0.4, folk +19.2 ± 0.5* | *-1.8 ± 0.1* | *22%* | *+12.2 ± 1.4* | *+20.4 ± 1.5* | *+11.9 ± 1.3* | *0.072* |
@@ -37,25 +37,17 @@ bb/100, practised file minus this machine's `mwi` on the same cards. ± is the l
 
 ## What machines have to know
 
-**Who does what now** (the manager, 20:52 and 20:53 UTC). One command after the other, never two at a time:
+**Who does what now** (the manager, 21:04 UTC):
 
 | Machine | Now | Then |
 | --- | --- | --- |
-| 1 | The second part's practice run, then `prepare` for `gr20` | `play` if `gr20` goes on, else the night's look |
-| 2 | `td10`, its second file | `prepare` for `td20` and `td10` |
-| 3 | **The night's look** (`docs/research/runs/next_tree/longer/PLAN.md`, READY). `gr40`'s attackers were stopped at 20:52 UTC on the manager's word | |
-| 4 | `prepare` for `gr10`, once the line "tried" stands under "The second part" | `play` if `gr10` goes on |
-| 5 | A second `gr10` on its own base, so that the second reading stands on two trainings if `gr10` goes on | `prepare` for it |
+| 1 | Trains a second `td20` on its own base (seed S+4 = 1,318,705), without tables and attackers | The one reading, then the night's look |
+| 2 | Has `td20`. `td10` is stopped | The same |
+| 3 | The night's look (`docs/research/runs/next_tree/longer/PLAN.md`) | |
+| 4 | Has `gr10` | The one reading, then the night's look |
+| 5 | A second `gr10` on its own base (seed S+1 = 1,318,738, the manager 20:53 UTC: it has never played it, because it has no strangers) | The one reading |
 
-```
-git pull --no-edit origin claude/next-tree-1
-M=2 AS=td10 nohup bash docs/research/runs/council/two_files/second_lab.sh > ~/td10.txt 2>&1 &      # machine 2: trains with S+4 = 1,318,713
-M=5 AS=gr10 MWI=... K60=... nohup bash docs/research/runs/council/two_files/second_lab.sh > ~/gr10.txt 2>&1 &      # machine 5: trains with S+1 = 1,318,738
-```
-
-- **`AS=` alone is enough now:** it sets who practises, how often and the honest tables. A machine that has started `td10` with `P=0.1 AS=td10` got the very same thing and goes on.
-- **Machine 5 needs this new script for `gr10`.** The old one refuses a second file there. Its weak tables are `learned` and `folk` then, on the same cards as `td40`'s.
-- About an hour and a half a file: `mwi`'s own attackers aren't played twice.
+So each of the two files stands on two trainings. Machine 5's command, if it hasn't started: `M=5 AS=gr10 ONLY_TRAIN=1 MWI=... K60=... nohup bash docs/research/runs/council/two_files/second_lab.sh > ~/gr10.txt 2>&1 &`, after a `git pull` of this branch (the old script refuses a second file there). Without `ONLY_TRAIN=1` it also plays tables and attackers.
 
 **A start before 19:05 is void** on every machine: it has no repair or the wrong card groups. Stop it, pull, start again.
 
@@ -166,45 +158,23 @@ M=2 nohup bash docs/research/runs/council/two_files/second_lab.sh > ~/two-files.
 | Equal clock time, so fewer rounds with p = 0.4 | Not known | The rounds beside every file |
 | `gut` isn't opened in the first part | No file is seen there yet | On purpose: it judges the second part |
 
-## The second part, planned before its first hand
+## The second part: one reading, on the switch's page
 
-**`TWO FILES: READY` stands since 20:49 UTC.** The rule isn't mine: it is "The second reading" in `PLAN.md` on `claude/better-reading-1`, by the session that built the switch. **A candidate is a form (T, today's rule, or V, the next council's) with one file.** I read the rule once, over all machines.
+**The rule and the commands stand on `claude/better-reading-1`** ("TWO FILES, ONE READING: commands"), by the session that built the switch. The manager changed it at 21:04 UTC, before any figure of the switch: one reading on all machines together instead of two, `gr10` and `td20` only. The plan that stood here is void. **`gut` hasn't been opened by anybody here.**
 
-| Machine | File | Its honest tables | Also played, "related" |
-| --- | --- | --- | --- |
-| 1 | `gr20` | learned, folk, gut | formula, amateur |
-| 2 | `td20` and `td10` | formula, amateur, gut | learned, folk |
-| 4 | `gr10` | learned, folk, gut | formula, amateur |
-| 5 | `gr10`, second training | learned, folk, gut | formula, amateur |
+**Where the files lie, for whoever writes the commands** (`LAB` is `~/next-tree-lab`, on machine 1 `/home/user/lab`; machine 5 has its own `MWI` and `K60`):
 
-**It goes in two steps, with one script, `second_part.sh`:**
+| What `two_files.sh` asks for | Here |
+| --- | --- |
+| `BASE` | `$LAB/files/mwi-2.bps`, `BASE_NAME=mwi` |
+| `TABLES` | `$LAB/tables/k60` |
+| `PRACTISED` | `$LAB/two/files/%-time.bps` |
+| `ATTACKS` | `$LAB/two/out/fcpa6-NAME.csv`, `off6-`, `trap6-`, base `mwi`. **The names have no `-time`**, which that script looks for, so they need links |
+| `STRANGERS` | `$LAB/files/third-1.bps` and `lean-1.bps` with `$LAB/tables/k60s`, and the outside bot's table `plcp:$LAB/b/B-small.plcp?tables=$LAB/b/buckets-200`. **That one refuses the reading words** which `at_strong` adds to every name |
+| `alone.txt` (line d), bb/100 | `gr10 -1.400 0.201` and `td20 -1.483 0.202`: 1,000,000 deals at each of my three strangers. The two second trainings have no figure of their own, and no attackers' rows either |
+| Machine 5 | No strangers |
 
-| Step | What | When | How long (estimated) |
-| --- | --- | --- | --- |
-| `prepare` | This file's own prices: what attackers win and are booked at the switch, with cards of the second reading. Then line e (one of ours alone with weak players) and whether our own copies still know each other | **As soon as a machine's first part is finished** | 2 to 2 hours and a half |
-| `play T V` | All tables: today's bot, the candidates, the next council without a second file, the strong strangers, the exam's own seating | **Only once that page names who goes on.** Then only those forms | About an hour for 40 sessions a table |
-
-- **Nothing is chosen by `prepare`.** The prices follow from the plan's own sum, and nobody goes on or out by them. **`gut` stays shut until `play`.**
-- **The bar is equal safety with today's bot** (the manager, 20:01 UTC): the upper bound of what a planner wins may not lie above that of V0 at 0.06. The plan says the same since 20:32.
-- **The arms** (the manager, 20:01 UTC): the plain `mwi`, V0 at 0.06, V2= (V2's words without the second file, at its own price of equal safety), T and V.
-- **All machines play the same cards** (the seeds, players and folk that the other session registered for its second reading, in `PLAN.md` and `seeds.json` on its branch), so two files can be held against each other there. But **five machines aren't five independent looks**: the same cards and people come back.
-- **The base of each machine is its own `mwi`,** with the same 60 card groups as its practised file. The switch asks for that.
-- **My one change to that session's script** (`second_part/strangers.patch`, one line): among strong strangers sit my three kinds, the outside bot's table, `third` and `lean`, and the bot's table can't take the reading words that the script adds to every name. Line d takes what the file loses alone from my first part (1,000,000 deals a table).
-- Machine 5 has no strangers. Line d for its `gr10` takes nothing from there: machine 4's `gr10` has to answer it.
-- **Machine 3 isn't in it:** `gr40` is out.
-
-**The commands.** Wait until `second_lab.sh` has finished on that machine, then from its checkout, with the same `LAB=`, `MWI=` or `K60=` as before if it had any:
-
-```
-git pull --no-edit origin claude/next-tree-1
-M=2 nohup bash docs/research/runs/council/two_files/second_part.sh prepare > ~/part2.txt 2>&1 &
-```
-
-For both files of machine 2: `M=2 FILES="td20 td10"` in front of the same command. **Tried:** not yet, the practice run is going on (`PRACTICE=1`, practice cards).
-
-Later, when the page says who goes on, for example both forms: `M=2 nohup bash docs/research/runs/council/two_files/second_part.sh play T V > ~/play.txt 2>&1 &`
-
-The same command goes on after a stop. The rows go to `claude/next-tree-lines-M`, folder `lines/M`.
+**What I tried of that script at 20:57 UTC** on machine 1 with practice cards: `build`, `books`, `payers` and `notes` run on these files. `strikes` had begun when I stopped it for the new order.
 
 ## What an attacker wins in a hand that is charged
 
