@@ -252,6 +252,38 @@ pub struct Trainer<S: RunSpec> {
     sessions: Vec<Session>,
     /// Seconds of the session under way ([`Trainer::train_watched`]), at a snapshot.
     unlogged: f64,
+    /// The bytes free on a folder's disk ([`free_bytes`]; a test brings its own).
+    free: fn(&Path) -> Option<u64>,
+}
+
+/// How long the last save of a run waits for room on the disk: an upload of a large checkpoint
+/// takes half an hour.
+const WAIT_FOR_ROOM: Duration = Duration::from_secs(3600);
+
+/// The bytes that this process may still write on the disk of `dir`, or `None` where the system
+/// doesn't say.
+pub fn free_bytes(dir: &Path) -> Option<u64> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::ffi::OsStrExt;
+        let name = std::ffi::CString::new(dir.as_os_str().as_bytes()).ok()?;
+        let mut said = std::mem::MaybeUninit::<libc::statvfs>::zeroed();
+        // SAFETY: `name` is a C string and `said` has room for the answer, which is read only if
+        // the call says that it was filled in.
+        let said = unsafe {
+            if libc::statvfs(name.as_ptr(), said.as_mut_ptr()) != 0 {
+                return None;
+            }
+            said.assume_init()
+        };
+        #[allow(clippy::unnecessary_cast)] // the types differ by system
+        Some(said.f_bavail as u64 * said.f_frsize as u64)
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = dir;
+        None
+    }
 }
 
 /// How a run is getting on, as [`Trainer::train_watched`] reports it.
@@ -672,11 +704,18 @@ impl<S: RunSpec> Trainer<S> {
             dir: dir.to_path_buf(),
             sessions,
             unlogged: 0.0,
+            free: free_bytes,
         })
     }
 
     pub fn dir(&self) -> &Path {
         &self.dir
+    }
+
+    /// For the tests: what the disk says is free.
+    #[doc(hidden)]
+    pub fn set_free(&mut self, free: fn(&Path) -> Option<u64>) {
+        self.free = free;
     }
 
     pub fn sessions(&self) -> &[Session] {
@@ -715,6 +754,10 @@ impl<S: RunSpec> Trainer<S> {
     /// and returns early ([`Stop::Requested`]). Each save ends a session of `log.jsonl`, whose
     /// seconds leave out the snapshots.
     ///
+    /// A save is written beside the one before it, and an upload may still hold an older one. If
+    /// the disk has no room for it, a save that is due is put off and training goes on; the last
+    /// one, and the one after a SIGTERM, waits. So a large run needs room for two and not for four.
+    ///
     /// Reports, snapshots and saves change nothing about the training: on one thread the run
     /// is [`Trainer::train`]'s, bit for bit.
     pub fn train_watched(&mut self, until: u64, watch: Watch<'_, S>) -> io::Result<Stop> {
@@ -734,7 +777,9 @@ impl<S: RunSpec> Trainer<S> {
                 let at = self.solver.iterations();
                 let next = watch.snapshots.iter().copied().find(|&s| s > at);
                 let next = next.unwrap_or(until).min(until);
-                let time = left(told.0, watch.report_every).min(left(start, watch.save_every));
+                let (report, save) = (left(told.0, watch.report_every), left(start, watch.save_every));
+                // A save that was put off is tried again after each report.
+                let time = if save.is_zero() { report } else { report.min(save) };
                 let leg = self.solver.train_for(next, time);
                 if leg.is_some() || left(told.0, watch.report_every).is_zero() {
                     let progress = self.progress(told);
@@ -763,10 +808,18 @@ impl<S: RunSpec> Trainer<S> {
                     Some(stop) => break Some(stop),
                     None => {}
                 }
-                if left(start, watch.save_every).is_zero() {
+                if left(start, watch.save_every).is_zero() && self.has_room(saves.path()) {
                     break None;
                 }
             };
+            let waiting = Instant::now();
+            while !self.has_room(saves.path()) {
+                if left(waiting, WAIT_FOR_ROOM).is_zero() {
+                    return Err(io::Error::other(format!("no room for {} on its disk for an hour", saves.path().display())));
+                }
+                std::thread::sleep(Duration::from_secs(1));
+            }
+            aside += waiting.elapsed();
             let saving = Instant::now();
             self.solver.save(saves.path())?;
             let longest = saving.elapsed();
@@ -784,6 +837,14 @@ impl<S: RunSpec> Trainer<S> {
                 return Ok(stop);
             }
         }
+    }
+
+    /// Whether the next checkpoint fits on the disk beside the one that is there, which is as long.
+    /// What a save that was cut off has left behind goes first.
+    fn has_room(&self, path: &Path) -> bool {
+        let Ok(now) = fs::metadata(path) else { return true };
+        let _ = fs::remove_file(cfr::unfinished(path));
+        (self.free)(&self.dir).is_none_or(|free| free >= now.len() + now.len() / 100)
     }
 
     /// The report after the one at `before` (when, iterations and nodes).

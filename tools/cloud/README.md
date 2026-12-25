@@ -241,7 +241,10 @@ The trainer's sizes can be given, and are then checked before anything is rented
 `TRAINER_MEMORY_GB` (its peak memory, measured) against the machine type's memory (with 10% to
 spare; `check` also compares it with the memory Google reports), and `CHECKPOINT_GB` with
 `ARTIFACTS_GB` against `DISK_SIZE_GB` (4 checkpoints, all the artifacts and 30 GB for the
-system). `watch` warns when the trainer's peak passes 90% of the machine's memory.
+system). `CHECKPOINTS_ON_DISK=2` asks for two checkpoints instead of four, for checkpoints that are
+too large for that. Only for a trainer that puts off a save until there is room for it, as
+`blueprint`'s does: while an older version is still going up, a third one would not fit.
+`watch` warns when the trainer's peak passes 90% of the machine's memory.
 
 ## Secrets
 
@@ -641,7 +644,7 @@ That trains for about 17 minutes and writes a 100 MB checkpoint every minute. Th
       and `DISK_PRICE_PER_GB_MONTH`), and `BUDGET_USD` is what you are willing to spend on this run.
 - [ ] A budget alert is set on the billing account (Setup, step 2).
 - [ ] `RUN_NAME` is new, or its checkpoints in the bucket are the ones to resume from.
-- [ ] The checkpoints fit: `DISK_SIZE_GB` holds 4 of them, the artifacts and 30 GB (set
+- [ ] The checkpoints fit: `DISK_SIZE_GB` holds 4 of them (`CHECKPOINTS_ON_DISK`), the artifacts and 30 GB (set
       `CHECKPOINT_GB` and `ARTIFACTS_GB` and `check` says so); with checkpoints of several GB,
       `DISK_THROUGHPUT_MBPS` is raised; the trainer saves within a minute of SIGTERM.
 - [ ] `TRAINER_FILES` lists everything the config names under `/opt/pscloud/bundle/files/`.

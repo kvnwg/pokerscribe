@@ -44,7 +44,7 @@ pub mod table;
 
 pub use crate::batched::{BatchConfig, BatchedMccfr};
 pub use crate::cfr::{Cfr, Variant};
-pub use crate::checkpoint::{Checkpoints, Stop, TrainReport};
+pub use crate::checkpoint::{unfinished, Checkpoints, Stop, TrainReport};
 pub use crate::dense::{DenseGroup, DenseLayout};
 pub use crate::eval::{best_response_value, expected_values, exploitability, nash_conv};
 pub use crate::game::{child, Action, Game, InfoKey, Node};

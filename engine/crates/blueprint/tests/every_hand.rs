@@ -609,6 +609,70 @@ fn the_trainer_runs_it_on_built_tables() {
     assert!(open("c").is_err());
 }
 
+/// A disk with no room for a second checkpoint: a save that is due is put off while training goes on,
+/// the last one waits for room, and the run is the one with room. What a killed save left behind goes.
+#[test]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn a_save_waits_for_room_on_the_disk() {
+    use blueprint::{free_bytes, Buckets, TableRun, Watch};
+    use std::sync::atomic::{AtomicU64, Ordering::SeqCst};
+    use std::time::{Duration, Instant};
+    static FREE: AtomicU64 = AtomicU64::new(u64::MAX);
+
+    let Some(tables) = built() else { return };
+    let buckets = Arc::new(Buckets::load(&tables).unwrap());
+    let base = Scratch::new("room");
+    assert!(free_bytes(&base.path(".")).unwrap() > 1 << 20);
+    let open = |name: &str| TableRun::open_with(spec(&tables), &base.path(name), buckets.clone()).unwrap();
+    let mut plain = open("a");
+    plain.train(3_000, None).unwrap();
+    let mut run = open("b");
+    run.set_free(|_| Some(FREE.load(SeqCst)));
+    let path = TableRun::checkpoint_path(&base.path("b"));
+    let half = cfr::unfinished(&path);
+    let (mut reports, mut saved) = (0, Vec::new());
+    let full_since = std::cell::Cell::new(0);
+    run.train_watched(
+        3_000,
+        Watch {
+            save_every: Duration::from_millis(50),
+            report_every: Duration::from_millis(20),
+            snapshots: &[],
+            report: &mut |p| {
+                reports += 1;
+                if full_since.get() > 0 && p.iterations < 3_000 {
+                    assert!(p.iterations > full_since.get(), "training goes on");
+                }
+                if p.iterations == 3_000 {
+                    std::thread::spawn(|| {
+                        std::thread::sleep(Duration::from_millis(1_500));
+                        FREE.store(u64::MAX, SeqCst);
+                    });
+                }
+                Ok(())
+            },
+            snapshot: &mut |_| Ok(()),
+            saved: &mut |s| {
+                saved.push((s.to, Instant::now()));
+                if full_since.get() == 0 {
+                    full_since.set(s.to);
+                    std::fs::write(&half, b"half a save").unwrap();
+                    FREE.store(std::fs::metadata(&path).unwrap().len(), SeqCst);
+                }
+                Ok(())
+            },
+        },
+    )
+    .unwrap();
+    let full_since = full_since.get();
+    assert!(reports > 5, "{reports}");
+    assert_eq!(saved.iter().map(|s| s.0).collect::<Vec<_>>(), [full_since, 3_000]);
+    assert!(full_since < 3_000 && !half.exists());
+    assert!(run.sessions().last().unwrap().seconds < (saved[1].1 - saved[0].1).as_secs_f64() - 1.0, "the wait isn't training time");
+    let bytes = |name: &str| std::fs::read(TableRun::checkpoint_path(&base.path(name))).unwrap();
+    assert!(bytes("a") == bytes("b"));
+}
+
 /// The cloud trainer's contract and the commands on its files, on built tables: a run stopped
 /// by SIGTERM exits 75 with its state saved and goes on from there; strategies at iterations
 /// listed in advance; `export` of the checkpoint, `table-match` and `respond`.
