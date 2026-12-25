@@ -1,6 +1,6 @@
 # Would more makers of model pay?
 
-25 December 2026, $0, one free container. **Step 1's deciding figure is read (09:01 UTC): it still rises, narrowly, and a sixth kind would bring little by itself. W's first bits are read (10:48 UTC): it foretells weak players worse than any other kind.** W's deciding run in chips is playing.
+25 December 2026, $0, one free container. **W doesn't help (deciding figure read 12:21 UTC): +1.5 ± 1.1 bb/100, 1.3 errors where 2.5 were asked.** It wins a lot at the learned players and loses at the two others. Step 1 rose narrowly, and a sixth kind would bring little by itself. The runs beside both are playing.
 
 Our council asks four kinds of model, and the plain average of their figures decides. A kind that knows the player's maker is worth +27 ± 4 bb/100 with the usual caution (`../reading/README.md`). Real players are mostly strangers to all our kinds. **Does one more kind help too if it is a stranger like the others?**
 
@@ -18,6 +18,18 @@ Our council asks four kinds of model, and the plain average of their figures dec
 | --- | --- | --- | --- | --- |
 | Formula players | +8 ± 4 | +4 ± 3 | +1 ± 4 | (related) |
 | Amateurs | **-5 ± 3** | +6 ± 3 | (related) | **+15 ± 3** |
+
+## Step 2, what W brings in chips
+
+| bb/100 over the plain file, usual caution, the same deals in all | Formula | Amateur | Learned | Together | |
+| --- | --- | --- | --- | --- | --- |
+| The strangers without W | +70.8 | +11.0 | +17.9 | +33.3 ± 1.2 | |
+| The strangers with W | +67.7 | +4.5 | +32.0 | +34.7 ± 1.3 | |
+| **W brings** | -3.1 ± 2.1 | **-6.5 ± 2.1** | **+14.0 ± 1.4** | **+1.5 ± 1.1** | 1.3 errors, 2.5 were asked |
+
+400 sessions a maker that nobody had read, read once. **By the rule W doesn't help, and it isn't kept in any council.** But it isn't noise around nothing. The three makers clearly disagree, and the bits below had said which way each would go: fewer bits lost at the learned players, more at the two others. In all five blocks of 80 sessions W wins at the learned players and loses at the amateurs.
+
+**So a kind that is a stranger isn't good or bad by itself. It helps where it is nearer the player than the others are, and harms where it is further away.**
 
 ## Step 2, W's first bits
 
