@@ -1,0 +1,262 @@
+"""Big bets: what people do, what our models foretell, and how much of the council's gain hangs on it (PLAN.md here).
+
+    python3 read.py count DIR              step 1, from `big count`: DIR/faced.bin and DIR/people.csv
+    python3 read.py draw DIR CASES         step 2's sample, for `big ask`
+    python3 read.py ask DIR ASKED.csv      step 2's tables and the rule
+    python3 read.py gain ROWS.moves.csv... step 3: all files of one maker together
+
+Needs numpy.
+"""
+
+import csv
+import sys
+from collections import defaultdict
+
+import numpy as np
+
+FACED = np.dtype([("line", "<u4"), ("table", "<u4"), ("person", "<u4"), ("move", "u1"), ("street", "u1"), ("live", "u1"), ("did", "u1"),
+                  ("entered", "u1"), ("none", "u1"), ("size", "<f4")])
+# In pots. A chip or two of rounding don't lift a bet of the pot into the next class.
+EDGES = np.array([0.6, 1, 1.5, 3, 6]) + 0.01
+SIZES = ["up to 0.6", "0.6 to 1", "1 to 1.5", "1.5 to 3", "3 to 6", "more than 6"]
+BIG = (3, 4, 5)
+STREETS = ["before the flop", "flop", "turn", "river"]
+FOLD, CALL, RAISE = 0, 2, 3
+LEAST_CASES, LEAST_PEOPLE = 200, 30
+KNOWN = 60
+SEED, A_CELL, A_PERSON = 1_318_536, 1000, 2
+KINDS = "GTDRP"
+FOUR = "GTDR"
+CLEAR, ERRORS = 0.05, 2.5
+
+
+def clustered(influence, group):
+    """The error of a sum whose parts are `influence`, where parts of one group go together."""
+    _, at = np.unique(group, return_inverse=True)
+    sums = np.bincount(at, influence)
+    n = len(sums)
+    return float((((sums - sums.mean()) ** 2).sum() * n / (n - 1)) ** 0.5) if n > 1 else float("inf")
+
+
+def share(yes, rows):
+    """(share, its error by table or by person, the larger one) of cases `rows` where `yes`."""
+    p = yes.mean()
+    parts = (yes - p) / len(yes)
+    return p, max(clustered(parts, rows["table"]), clustered(parts, rows["person"]))
+
+
+def load(folder):
+    faced = np.fromfile(f"{folder}/faced.bin", dtype=FACED)
+    people = np.genfromtxt(f"{folder}/people.csv", delimiter=",", names=True, dtype=int)
+    return faced, people
+
+
+def looseness(faced, people):
+    """0, 1, 2 for the share of their other hands that somebody entered: under 20%, 20 to 30%, more. 9: not enough hands."""
+    hands, entered = people["hands"][faced["person"]], people["entered"][faced["person"]]
+    other = (entered - faced["entered"]) / np.maximum(hands - 1, 1)
+    return np.where(hands < KNOWN, 9, np.digitize(other, [0.2, 0.3]))
+
+
+def cells(faced, people):
+    """(title, the rows of the table's cells) in the order of the page."""
+    after, size = faced["street"] > 0, np.digitize(faced["size"], EDGES)
+    loose = looseness(faced, people)
+    yield "after the flop", after, size
+    for street in (1, 2, 3):
+        yield STREETS[street], faced["street"] == street, size
+    yield "after the flop, two still in", after & (faced["live"] == 2), size
+    yield "after the flop, three or more", after & (faced["live"] > 2), size
+    for k, name in enumerate(["under 20%", "20 to 30%", "more than 30%"]):
+        yield f"after the flop, enters {name} of hands", after & (loose == k), size
+    yield "before the flop", ~after, size
+
+
+def show_count(folder):
+    faced, people = load(folder)
+    print(f"{len(faced)} decisions against a bet, {len(people)} people, {len(np.unique(faced['table']))} tables")
+    for title, where, size in cells(faced, people):
+        print(f"\n{title}\n| Bet, in pots | Cases | People | Fold | Call | Raise | Stay in |\n| --- | --- | --- | --- | --- | --- | --- |")
+        for k, name in enumerate(SIZES):
+            rows = faced[where & (size == k)]
+            who = len(np.unique(rows["person"]))
+            if len(rows) < LEAST_CASES or who < LEAST_PEOPLE:
+                print(f"| {name} | {len(rows)} | {who} | too few | | | |")
+                continue
+            fold, call, up = (rows["did"] == FOLD).mean(), (rows["did"] == CALL).mean(), (rows["did"] == RAISE).mean()
+            stay, error = share((rows["did"] != FOLD).astype(float), rows)
+            print(f"| {name} | {len(rows)} | {who} | {fold:.3f} | {call:.3f} | {up:.3f} | {stay:.3f} ± {error:.3f} |")
+
+
+def scrambled(x):
+    """A hash of whole numbers (splitmix64)."""
+    x = (np.asarray(x, dtype=np.uint64) + np.uint64(SEED)) * np.uint64(0x9E3779B97F4A7C15)
+    x = (x ^ (x >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)
+    x = (x ^ (x >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)
+    return x ^ (x >> np.uint64(31))
+
+
+def pool(faced, people):
+    """Whom we may ask about: decisions after the flop of people from whom P hasn't learned."""
+    return faced[(faced["street"] > 0) & (people["learned"][faced["person"]] == 0)]
+
+
+def drawn(rows):
+    """Up to so many cases of each street and size, at most two of a person in a cell."""
+    size = np.digitize(rows["size"], EDGES)
+    order = np.argsort(scrambled(rows["line"].astype(np.uint64) * np.uint64(256) + rows["move"]), kind="stable")
+    keep = []
+    for street in (1, 2, 3):
+        for k in range(len(SIZES)):
+            mine, taken = order[(rows["street"][order] == street) & (size[order] == k)], defaultdict(int)
+            chosen = []
+            for i in mine:
+                if len(chosen) == A_CELL:
+                    break
+                who = int(rows["person"][i])
+                if taken[who] < A_PERSON:
+                    taken[who] += 1
+                    chosen.append(i)
+            keep.extend(chosen)
+    return rows[np.sort(np.array(keep, dtype=int))]
+
+
+def draw(folder, out):
+    sample = drawn(pool(*load(folder)))
+    with open(out, "w") as f:
+        f.writelines(f"{r['line']} {r['move']}\n" for r in sample)
+    print(len(sample), "cases")
+
+
+def told(path):
+    """{(line, move): the numbers}, and the names of the numbers."""
+    with open(path) as f:
+        names = f.readline().strip().split(",")[2:]
+        rows = [x.strip().split(",") for x in f]
+    return {(int(r[0]), int(r[1])): np.array(r[2:], dtype=float) for r in rows}, names
+
+
+def stays(numbers, names, kinds, notes=""):
+    """The chance of staying in by the plain average of `kinds`; `notes="0"`: without notes."""
+    return np.mean([1 - numbers[:, names.index(f"{k}{notes}f")] for k in kinds], axis=0)
+
+
+def weights(sample, population):
+    """By class of size: for each case its weight in the mean of the class, where a street counts by its share of all cases of the class."""
+    size, all_sizes = np.digitize(sample["size"], EDGES), np.digitize(population["size"], EDGES)
+    out = []
+    for k in range(len(SIZES)):
+        w = np.zeros(len(sample))
+        whole = (all_sizes == k).sum()
+        for street in (1, 2, 3):
+            mine = (size == k) & (sample["street"] == street)
+            if mine.any():
+                w[mine] = ((all_sizes == k) & (population["street"] == street)).sum() / whole / mine.sum()
+        out.append(w)
+    return out
+
+
+def mean_of(x, w, sample):
+    """(mean, its error by table or by person, the larger one), within streets."""
+    centred = np.zeros(len(x))
+    for street in (1, 2, 3):
+        mine = (w > 0) & (sample["street"] == street)
+        if mine.any():
+            centred[mine] = x[mine] - x[mine].mean()
+    on = w > 0
+    return float((x * w).sum()), max(clustered((centred * w)[on], sample[key][on]) for key in ("table", "person"))
+
+
+def rule(less, by_size, sample):
+    """(gap, error, the classes that count): seen less foretold, the plain mean of the classes of more than 1.5 pots with enough cases."""
+    size = np.digitize(sample["size"], EDGES)
+    counts = [k for k in BIG if (size == k).sum() >= LEAST_CASES]
+    if not counts:
+        return None
+    parts = np.zeros(len(sample))
+    gap = 0.0
+    for k in counts:
+        gap += mean_of(less, by_size[k], sample)[0] / len(counts)
+        for street in (1, 2, 3):
+            mine = (by_size[k] > 0) & (sample["street"] == street)
+            if mine.any():
+                parts[mine] = (less[mine] - less[mine].mean()) * by_size[k][mine] / len(counts)
+    on = np.isin(size, counts)
+    return gap, max(clustered(parts[on], sample[key][on]) for key in ("table", "person")), counts
+
+
+def show_ask(folder, path):
+    population = pool(*load(folder))
+    sample = drawn(population)
+    answers, names = told(path)
+    numbers = np.array([answers[int(r["line"]), int(r["move"])] for r in sample])
+    seen = (sample["did"] != FOLD).astype(float)
+    by_size, size = weights(sample, population), np.digitize(sample["size"], EDGES)
+    print(f"{len(sample)} cases of {len(np.unique(sample['person']))} people; hands of notes: half of them {np.median(numbers[:, 0]):.0f} or more, {(numbers[:, 0] == 0).mean():.2f} none")
+    for notes, title in (("", "with notes"), ("0", "without notes")):
+        print(f"\nStaying in, {title}\n| Bet, in pots | Cases | Seen | " + " | ".join(KINDS) + " | Four kinds | Seen less foretold | With P too | Seen less foretold |")
+        print("| --- " * (len(KINDS) + 7) + "|")
+        for k, name in enumerate(SIZES):
+            n, w = (size == k).sum(), by_size[k]
+            if n < LEAST_CASES:
+                print(f"| {name} | {n} | too few |")
+                continue
+            each = [f"{(stays(numbers, names, x, notes) * w).sum():.3f}" for x in KINDS]
+            four, five = stays(numbers, names, FOUR, notes), stays(numbers, names, KINDS, notes)
+            show = lambda x: "{:+.3f} ± {:.3f}".format(*mean_of(seen - x, w, sample))
+            print(f"| {name} | {n} | {(seen * w).sum():.3f} | " + " | ".join(each) + f" | {(four * w).sum():.3f} | {show(four)} | {(five * w).sum():.3f} | {show(five)} |")
+    four = stays(numbers, names, FOUR)
+    print("\nBy street, with notes, seen less foretold by the four kinds\n| Bet, in pots | flop | turn | river |\n| --- | --- | --- | --- |")
+    for k, name in enumerate(SIZES):
+        out = []
+        for street in (1, 2, 3):
+            mine = (size == k) & (sample["street"] == street)
+            w = mine / max(mine.sum(), 1)
+            out.append("{:+.3f} ± {:.3f} ({})".format(*mean_of(seen - four, w, sample), mine.sum()) if mine.sum() >= LEAST_CASES else f"too few ({mine.sum()})")
+        print(f"| {name} | " + " | ".join(out) + " |")
+    found = rule(seen - four, by_size, sample)
+    if found is None:
+        return print("\nThe rule: too few cases")
+    gap, error, counts = found
+    clear = abs(gap) >= CLEAR and abs(gap) >= ERRORS * error
+    print(f"\nThe rule, over {', '.join(SIZES[k] for k in counts)}: seen less foretold {gap:+.4f} ± {error:.4f}, {abs(gap) / error:.1f} errors: " + ("a clear gap" if clear else "no clear gap"))
+
+
+SESSIONS, HANDS = 40, 300
+
+
+def ours(r):
+    """How big our own bet is: the chips after it over the pot before it; 0 where the move is none."""
+    return int(r["move"][1:]) / max(int(r["pot"]), 1) if r["move"][0] == "R" else 0.0
+
+
+def gains(paths):
+    """{arm: {part: [bb/100 by session]}} and the number of moves by arm and part, all files together."""
+    won, count = defaultdict(lambda: defaultdict(lambda: np.zeros(SESSIONS * len(paths)))), defaultdict(int)
+    for i, path in enumerate(paths):
+        with open(path) as f:
+            for r in csv.DictReader(x for x in f if not x.startswith("#")):
+                x, after = ours(r), int(r["street"]) > 0
+                parts = ["all"] + [f"over {n:g} pots" for n in (1.5, 3) if x > n] + [f"over {n:g} pots, after the flop" for n in (1.5, 3) if x > n and after]
+                for part in parts:
+                    won[r["arm"]][part][i * SESSIONS + int(r["session"]) % SESSIONS] += float(r["bb"]) * 100 / HANDS
+                    count[r["arm"], part] += 1
+    return won, count
+
+
+PARTS = ["all", "over 1.5 pots", "over 1.5 pots, after the flop", "over 3 pots", "over 3 pots, after the flop"]
+
+
+def show_gain(paths):
+    won, count = gains(paths)
+    for arm, name in (("1", "today's council"), ("2", "V1b")):
+        whole = won[arm]["all"].mean()
+        print(f"{name}, {SESSIONS * len(paths)} sessions")
+        for part in PARTS:
+            x = won[arm][part]
+            print(f"  {part:30} {x.mean():+6.2f} ± {x.std(ddof=1) / len(x) ** 0.5:4.2f} bb/100, {count[arm, part]:5} moves, {x.mean() / whole:5.0%} of the gain")
+
+
+if __name__ == "__main__":
+    what, *rest = sys.argv[1:]
+    {"count": show_count, "draw": draw, "ask": show_ask, "gain": lambda *x: show_gain(x)}[what](*rest)
