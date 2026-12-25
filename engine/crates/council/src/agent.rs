@@ -17,7 +17,7 @@ use crate::account::paid;
 use crate::cards::{Starts, STARTS};
 use crate::dice::{mix, Dice};
 use crate::fitted::Pull;
-use crate::fixed::{judge_by, spot, turned, Allowed, Asked, Candidate, Clock, Followed, Others, Weighing, GROUP};
+use crate::fixed::{judge_by, spot, turned, Allowed, Asked, Bluffs, Candidate, Clock, Followed, Others, Weighing, GROUP};
 use crate::gaps::{unstored, Untold, PLCP, QUIET};
 use crate::models::{library, Kind, Model};
 use crate::notes::{Notes, GATE};
@@ -135,7 +135,7 @@ fn power(p: f64, hands: u32) -> f64 {
 
 impl Trial {
     /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=N`, `pool=on|off`, `within=X`, `between=X`,
-    /// `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, and `bluffs=on|off`, `folds=on|off`, `calls=on|off`, `weak=X` ([`Allowed`]). What is
+    /// `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, and `bluffs=on|agree|off`, `folds=on|off`, `calls=on|off`, `weak=X` ([`Allowed`]). What is
     /// left is for [`Named::parse`].
     pub fn split(words: &str) -> Result<(Trial, String), String> {
         let (mut trial, mut rest) = (Trial::default(), vec![]);
@@ -149,7 +149,8 @@ impl Trial {
             match word.split_once('=') {
                 Some(("agree", x)) => trial.agree = on(x)?,
                 Some(("pool", x)) => trial.pool = on(x)?,
-                Some(("bluffs", x)) => trial.allowed.bluffs = on(x)?,
+                Some(("bluffs", "agree")) => trial.allowed.bluffs = Bluffs::Agreed,
+                Some(("bluffs", x)) => trial.allowed.bluffs = if on(x)? { Bluffs::Yes } else { Bluffs::No },
                 Some(("folds", x)) => trial.allowed.folds = on(x)?,
                 Some(("calls", x)) => trial.allowed.calls = on(x)?,
                 Some(("weak", x)) => trial.allowed.weak = x.parse().ok().filter(|m| (0.0..=1.0).contains(m)).ok_or_else(wrong)?,
@@ -738,7 +739,7 @@ impl<'a> Named<'a> {
     /// `quiet=X` from 0 to 1 or `off`, for a file with gaps ([`Options::quiet`]);
     /// `salt=N` makes it a fixed strategy, with `asked=N`, `set=N`, `home=salt|seat` and
     /// `limit=MILLISECONDS` as in [`Fixed`];
-    /// for a fixed one, `agree=off`, the average of the kinds instead of all of them ([`Trial::agree`]), and `bluffs=off`, `folds=off`,
+    /// for a fixed one, `agree=off`, the average of the kinds instead of all of them ([`Trial::agree`]), and `bluffs=off|agree`, `folds=off`,
     /// `calls=off`, `weak=X`, what it leaves out ([`Allowed`]).
     /// `kinds=none` asks nobody: the plain file. FILE may also be `plcp:FILE`: the outside bot's, read by
     /// our reader (`outside::plcp`); then `tables=` is its folder of card groups.

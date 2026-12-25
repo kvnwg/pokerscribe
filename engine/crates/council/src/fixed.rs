@@ -386,8 +386,8 @@ impl Weighing {
 /// Why some of it may be left out: `docs/research/runs/council/room_safety/README.md`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Allowed {
-    /// Without it the council never bets or raises with a weak hand where the file checks, calls or folds.
-    pub bluffs: bool,
+    /// Bets and raises with a weak hand where the file checks, calls or folds.
+    pub bluffs: Bluffs,
     /// Without it the council never folds where the file stays in.
     pub folds: bool,
     /// Without it the council never calls where the file folds. A raise there is [`Allowed::bluffs`]' matter.
@@ -397,25 +397,38 @@ pub struct Allowed {
     pub weak: f64,
 }
 
+/// Whether the council may bet or raise with a weak hand where the file does neither.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Bluffs {
+    Yes,
+    /// Only if every kind sees the gain, in both looks, as [`Weighing::agree`] asks it. It matters where the average decides, and there the average must see it too.
+    Agreed,
+    No,
+}
+
 impl Default for Allowed {
     fn default() -> Allowed {
-        Allowed { bluffs: true, folds: true, calls: true, weak: 0.6 }
+        Allowed { bluffs: Bluffs::Yes, folds: true, calls: true, weak: 0.6 }
     }
 }
 
 impl Allowed {
-    /// The hands on the board, where [`Allowed::leaves_out`] needs them.
+    /// The hands on the board, where [`Allowed::bluff`] needs them.
     fn place(&self, board: &[Card]) -> Option<OnBoard> {
-        (!self.bluffs && !board.is_empty()).then(|| OnBoard::new(board))
+        (self.bluffs != Bluffs::Yes && !board.is_empty()).then(|| OnBoard::new(board))
+    }
+
+    /// Whether move `a` bets or raises with a weak `hand` where the file makes `home`, neither of the two.
+    fn bluff(&self, hand: [Card; 2], place: Option<&OnBoard>, home: Action, a: Action) -> bool {
+        let at = Starts::get().at(hand);
+        let beats = || place.map_or(1.0 - Starts::get().place[at], |x| x.place[at] as f64);
+        matches!(a, Action::RaiseTo(_)) && !matches!(home, Action::RaiseTo(_)) && beats() < self.weak
     }
 
     /// Whether move `a` isn't even tried with `hand`, where the file makes `home`.
     fn leaves_out(&self, hand: [Card; 2], place: Option<&OnBoard>, home: Action, a: Action) -> bool {
-        let at = Starts::get().at(hand);
-        let weak = || place.map_or(1.0 - Starts::get().place[at], |x| x.place[at] as f64) < self.weak;
         match (home, a) {
-            (Action::RaiseTo(_), Action::RaiseTo(_)) => false,
-            (_, Action::RaiseTo(_)) => !self.bluffs && weak(),
+            (_, Action::RaiseTo(_)) => self.bluffs == Bluffs::No && self.bluff(hand, place, home, a),
             (_, Action::Fold) => !self.folds,
             (Action::Fold, _) => !self.calls,
             _ => false,
@@ -655,6 +668,10 @@ pub fn judge_by<'a>(
             for r in races {
                 r.others.retain_mut(|(a, least)| {
                     let gains = kinds.iter().zip(&shares).map(|((_, _, results), &share)| (share, results.gain(hand, *a, r.home)));
+                    let every = allowed.bluffs == Bluffs::Agreed && allowed.bluff(hands[hand], place.as_ref(), all[r.home], all[*a]);
+                    if every && !gains.clone().all(|(_, (mean, se))| mean + if first { 1.5 } else { -margin } * se > 0.0) {
+                        return false;
+                    }
                     let (sum, squares) = gains.fold((0.0, 0.0), |(sum, squares), (share, (mean, se))| (sum + share * mean, squares + (share * se).powi(2)));
                     let (mean, se) = (sum / whole, squares.sqrt() / whole);
                     if first {
