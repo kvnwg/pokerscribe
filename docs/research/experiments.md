@@ -12470,6 +12470,17 @@ bb/100 over R4 in the same seat, both tests together:
 - **The exam is sound:** the four known bad versions refused, a second copy of R+ read 0, the known reading repeated.
 - **Switched on the owner's word** (25 December, 10:00 UTC, "Make ours the best bot"): `big-tree` with the safer council is our best bot, and new files of ours are compared with `big-tree`, no longer with R4.
 
+## Our own files in a small form, without changing one answer (25 Dec 2026, $0)
+
+- **Why:** the bigger tree's file has 16.5 GB, too big for the owner's laptop. In our files about nine of ten situations were never reached in training and hold only zeros.
+- **The small bot's file: 36.4 MB instead of 320.8. A lab file of the bigger tree with 60 card groups: 219 MB instead of 5,098.** Nothing is rounded. For the 16.5 GB file 0.8 to 1.9 GB are expected, most likely 1.3. It isn't made
+  yet: that is one line on the machine that has it (`ON_THE_MACHINE.md`).
+- **Exactly the same:** 160,397,865 and 2,548,872,495 numbers asked, 0 different, and the old files come back byte for byte. 320 council sessions, 1,600 at strong tables, 4,000 deals of fcpa6 and 200 of wide-T,
+  the ordinary file with the old programs against the small one with the new: the same to the last digit. BR6 on the small bot finds the very same response.
+- **Speed:** level where both fit into memory, a bit faster with 6 GB free.
+- **The play table** opens the small file with the council in about 10 seconds, takes 1.1 GB of memory, and a bot thinks half a second at the longest. Tried on Linux only.
+- No strength question was asked, nothing is adopted. `runs/small_own_file/RESULTS.md`; seeds 1,318,226 and 1,318,229 to 233, and the exam's tuning seed 1,316,672 again.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

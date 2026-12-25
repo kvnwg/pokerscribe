@@ -1,0 +1,72 @@
+{
+ "threads": 4,
+ "python": "3.11.18",
+ "job": "after-2",
+ "quick": false,
+ "commit": "6031344d",
+ "machine 1": {
+  "seconds": 327,
+  "in the bucket when it was stopped": [
+   "after-big-tree-small.bps",
+   "after-job.json",
+   "after-small--check.json",
+   "after-small--look.json",
+   "after-small--make.json",
+   "after-small.json",
+   "after-where--other-0.jsonl",
+   "after-where--steps.txt",
+   "after-where.json"
+  ],
+  "where": {
+   "seconds": 292.4,
+   "state": "stopped",
+   "tries": 0
+  }
+ },
+ "machine 2": {
+  "seconds": 848,
+  "steps": {
+   "small": {
+    "seconds": 32.8,
+    "state": "done",
+    "tries": 1
+   },
+   "where": {
+    "seconds": 769.3,
+    "state": "done",
+    "tries": 1
+   },
+   "longer": {
+    "seconds": 75.5,
+    "state": "done",
+    "tries": 1
+   }
+  }
+ },
+ "files": {
+  "after-big-tree-small.bps": 94027174,
+  "after-job.json": 137,
+  "after-longer--four-files-lone-small.json": 725,
+  "after-longer--four-files-strong-small.json": 725,
+  "after-longer.json": 52,
+  "after-small--check.json": 388,
+  "after-small--look.json": 1305,
+  "after-small--make.json": 1414,
+  "after-small.json": 52,
+  "after-where.json": 53
+ },
+ "page": [
+  "# The rented job after-2",
+  "## small: done after 1 minutes",
+  "**The small file holds all 512,457,595 numbers of the old one, none is different.** 1.0 GB became 0.09, 10.9 times smaller. It is in the bucket as `after-big-tree-small.bps`.",
+  "## where: done after 13 minutes",
+  "## The four streets",
+  "## Pots of two and of more",
+  "## The seats",
+  "## The sizes met (among five of B only: nobody else bets a foreign size)",
+  "## Our reading of foreign sizes, and B's own sizes",
+  "Played on, by the rule: turn+river, flop+turn, pre+flop+river, flop.!limped+turn.!limped, foreign",
+  "## longer: done after 1 minutes",
+  "**CAN'T TELL: don't buy on this. Play the nine tables once more on the second seed, or leave it**"
+ ]
+}
