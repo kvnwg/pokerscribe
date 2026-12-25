@@ -87,7 +87,7 @@ Minus e0, bb/100. In brackets the first pilot's file at the same p, which had no
 | folk | | +9.16 ± 0.47 | (+15.59) | +20.21 ± 0.52 | (+24.73) |
 
 - **Every limit that f10 misses, it misses clearly,** except the stranger's (0.55 against 0.4). f20 misses three of four.
-- **The free opponent did not take the attackers' price away.** fcpa6 wins as much more as it did without one, off6 a little less. And f10 loses 1.7 more among strangers than a10, and wins less at all the weak tables.
+- **The free opponent did not take the attackers' price away.** fcpa6 wins as much more as it did without one, off6 a little less. And f10 loses 1.7 more among strangers than a10. At the weak tables it wins as much as a10 from `learned` (12.44 and 12.39), and 2.5 to 6.4 less at the other three.
 - **Rounds in 12 minutes:** e0 9.2 million, a10 7.6, f10 and f20 7.1. In f10 and f20 only half of them teach ours. So ours had 3.5 million rounds of learning, where a10 had 7.6.
 
 **What comes now, written before its figures (17:15 UTC):**
