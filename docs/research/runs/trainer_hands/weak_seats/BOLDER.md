@@ -1,6 +1,6 @@
 # Bolder files: practised with more weak players, for a hand here and there ($0)
 
-Written on 25 December 2026, 18:10 UTC, on the manager's word, **before any of these files is trained.** **BOLDER FILES (19:03 UTC): gr20 wins 27 to 33 at tables whose makers it never met, td20 about 11, 1.4 to 2.1 times what the files at p = 0.1 win there. Their attackers are playing now.** Nothing is launched and nothing is adopted by this.
+Written on 25 December 2026, 18:10 UTC, on the manager's word, **before any of these files is trained.** **BOLDER FILES (19:55 UTC): gr20 is dear. Its price is 0.122 blinds a hand before the bookings, where a10 would be about 0.05, and it may play in at most 4% of a strong stranger's hands. It wins 27 to 33 at tables whose makers it never met, td20 about 11, 1.4 to 2.1 times what the files at p = 0.1 win there. gr10's price and td20's are next.** Nothing is launched and nothing is adopted by this.
 
 **Like you're five.** Our bot that practised with bad players is too greedy to play always: clever players take money from it. But maybe we only let it out to play when everybody at the table is surely a bad player. Then it may be even greedier. Here we make greedier ones and measure two things: how much more they take from bad players, and how much a clever player takes from them.
 
@@ -49,7 +49,7 @@ bb/100, minus e0 on the same cards, ± the cards alone. A dash isn't played yet.
 | a20 | -3.73 ± 0.06 | -8.01 ± 0.11 | - | - | - | +21.37 ± 0.40 | +26.96 ± 0.49 | +29.81 ± 0.45 | +24.73 ± 0.53 | - | 10% |
 | gr10 | -1.78 ± 0.05 | -7.37 ± 0.10 | +12.22 ± 1.43 | +20.44 ± 1.48 | - | +15.75 ± 0.38 | +24.00 ± 0.46 | **+15.58 ± 0.41** | **+19.23 ± 0.50** | - | 22% |
 | td10 | -0.06 ± 0.03 | -0.34 ± 0.06 | +3.95 ± 1.28 | +5.22 ± 1.29 | - | **+6.22 ± 0.30** | **+6.39 ± 0.37** | +9.05 ± 0.34 | +9.84 ± 0.44 | - | all |
-| gr20 | -9.70 ± 0.09 | -30.63 ± 0.18 | - | - | - | +27.39 ± 0.47 | +33.28 ± 0.57 | **+32.99 ± 0.51** | **+26.97 ± 0.59** | - | 4% |
+| gr20 | -9.70 ± 0.09 | -30.63 ± 0.18 | +25.38 ± 1.56 | +36.47 ± 1.63 | +28.64 ± 1.41 | +27.39 ± 0.47 | +33.28 ± 0.57 | **+32.99 ± 0.51** | **+26.97 ± 0.59** | 0.122 | 4% |
 | td20 | -1.78 ± 0.04 | +0.29 ± 0.08 | - | - | - | **+10.83 ± 0.34** | **+11.08 ± 0.42** | +20.32 ± 0.39 | +15.31 ± 0.48 | - | 22% |
 
 **Where each file is:** on the lab's machine, `/root/weak-lab/pilot/NAME-time.bps`, cards `/root/weak-lab/k20`. `programs/read_weak.py bold` prints this table.
