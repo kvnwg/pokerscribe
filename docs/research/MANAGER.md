@@ -191,9 +191,16 @@ On the lab's tables, relatives sitting out, V2 is 7.9 ± 2.0 ahead of today's co
 
 **Three more free studies, started 25 December, about 20:00 UTC:**
 
-- **A cheaper way to stay safe** (`claude/cheaper-safety-1`). The flat price is the biggest known brake at weak tables: at the formula players, 300 hands bring 867 charges, but only 87 hands in which the council could do anything, and 15 changed moves. Which way of charging leaves more hands open at equal safety? First on paper and with measurements. Something is built only if a rule promises 3 bb/100 or more over the flat price. First number (21:01 UTC): a bill afterwards, by our own known chances, is right on average but jumps by 21 blinds, so an attacker's profit is what the last bill goes below zero. A reserve in the account is tried next.
+- **A cheaper way to stay safe** (`claude/cheaper-safety-1`): **read at 23:05 UTC, no.** The best rule, giving back what was charged too early, is as safe and was ahead by +1.4 ± 1.3 on fresh cards, where 2.5 errors were asked (+3.1 ± 1.1 on paper). The flat price stays. Every other way of charging is out as well.
 - **Models fitted to each player, alone** (`claude/people-kind-1`): V2 with and without them at the same price, one question, read once. It looked alive in the last test, which was a no by a little.
 - **For the night: the next tree with four times the training** beside today's tree (`runs/next_tree/longer/PLAN.md` on `claude/next-tree-1`), once the machines of "two files" are free. Both trees get 36 card groups, so that each group gets about seven tenths of the training it gets at full size. Machine 3 has started, the others follow after the test above. It says whether a file that knows more bet sizes is ahead where training no longer limits it. If not, the question is closed for good.
+
+**The biggest gap to the goal has six people on it since the evening of 25 December, $0 each** (the owner, 22:36 UTC: "I asked for the best in the world"). Who is on what stands in `waiting.json`:
+
+- **Thinking ahead on every street, on `big-tree`** (`claude/search-road-1`), with a reviewer from the first hour (`claude/search-review-1`), a count of what an hour of the big machine buys (`claude/lab-search-1`) and an exam that can judge such a bot (`claude/exam-thinker-1`). First hint: the values at the end of the look ahead can be worked out on the spot, without the paid tables of 330 GB.
+- **Bet sizes that ours never learned,** the outside bot's whole lead: from the training side with one tree after the flop shared by many lines before it (`claude/shared-tree-1`, design B of 10 December), and at the table, by search or a patch before the flop (`claude/preflop-search-1`).
+
+**The first sweep for parked things (25 December, 23:12 UTC)** read every page for what waits and for what. It found 25; all are in `waiting.json`, each with what wakes it. Eight waited for something that had already happened. Design B is one of them: its first test L1 passed on 16 December, the second was too dear for the old trainer, and nobody looked again when the trainer became 4 to 23 times faster. The next sweep is due after four days, or after a new best bot.
 
 ## Spend
 
