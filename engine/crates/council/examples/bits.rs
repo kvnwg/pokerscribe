@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! bits --file 'FILE?tables=DIR&map=1' --maker formula|amateur|learned|G|T|D|R --tables N --seed N [--first K]
-//!     [--sessions 40] [--before 300] [--test 60] [--at 0,10,30,100,300] [--fit 0.5:0.5:0.02,...] [--play WORDS] [--threads 4] --out DIR
+//!     [--sessions 40] [--before 300] [--test 60] [--at 0,10,30,100,300] [--fit 0.5:0.5:0.02,...] [--play WORDS] [--wrong DIR] [--threads 4] --out DIR
 //! ```
 //!
 //! The plain file sits with five players of one maker: the exam's (tuning seeds only) or our own practice players
@@ -16,6 +16,7 @@
 //!
 //! `--fit` asks fitted models too (`council::fitted`): the usual size of a correction before the flop and after it, and the floor.
 //! `--fitted 64`: so many of each kind are fitted, the most different ones.
+//! `--wrong DIR`: the players with a wrong goal are asked too (`council::wrong`, kind W), as a fifth kind.
 //! `--play WORDS`: the session is played by a council, in the words of `room`'s arms, and not by the plain file. Then our own big raises come up too.
 //!
 //! Beside our models it asks: the player itself (the truth), 200 others of the exam's maker, and our own file.
@@ -314,11 +315,11 @@ fn main() {
     let get = |key: &str, usual: &str| args.get(key).cloned().unwrap_or(usual.into());
     let number = |key: &str, usual: &str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
     let (seed, tables, name) = (number("seed", "0"), number("tables", "0"), get("maker", ""));
-    assert!(own::SEEDS.contains(&seed), "--seed: one of the better reading's");
+    assert!(own::seed(seed), "--seed: one of the better reading's or of the page about more kinds");
     let maker = Maker::named(&name);
     match maker {
         Maker::Exam(_) => assert!((1_316_601..=1_316_700).contains(&tables), "--tables: a tuning seed"),
-        Maker::Own(..) => assert!(own::SEEDS.contains(&tables), "--tables: one of the better reading's"),
+        Maker::Own(..) => assert!(own::seed(tables), "--tables: one of the better reading's or of the page about more kinds"),
     }
     let file: Arc<dyn File> = match get("file", "").as_str() {
         "toy" => Arc::new(toy::Toy),
@@ -362,7 +363,10 @@ fn main() {
     played.sort_by_key(|x| x.0);
 
     // Foretold.
-    let ours = library(&Kind::ALL, 1);
+    let wrong = args.get("wrong").map(std::path::Path::new);
+    let kinds: Vec<Kind> = Kind::ALL.into_iter().chain(wrong.map(|_| Kind::Wrong)).collect();
+    let letters: String = kinds.iter().map(|k| k.letter()).collect();
+    let ours = library(&kinds, 1, wrong);
     let crowd = maker.crowd();
     let us_too = Model::Open(Arc::new(OurFile(Arc::clone(&file))));
     let order: Vec<Vec<usize>> = ours.iter().map(|x| unlike::order(x)).collect();
@@ -371,7 +375,7 @@ fn main() {
     let tailored: Vec<Vec<usize>> = order.iter().map(|x| x.iter().take(most).copied().collect()).collect();
     std::fs::write(
         format!("{out}/{name}.json"),
-        format!("{{\"maker\":\"{name}\",\"tables\":{tables},\"seed\":{seed},\"at\":{when:?},\"test\":{test},\"kinds\":{sizes:?},\"crowd\":{},\"kept\":{KEPT},\"fits\":[{}],\"order\":{order:?}}}\n",
+        format!("{{\"maker\":\"{name}\",\"tables\":{tables},\"seed\":{seed},\"at\":{when:?},\"test\":{test},\"letters\":\"{letters}\",\"kinds\":{sizes:?},\"crowd\":{},\"kept\":{KEPT},\"fits\":[{}],\"order\":{order:?}}}\n",
             crowd.len(), pulls.iter().map(|p| format!("[{},{},{}]", p.before, p.after, p.floor)).collect::<Vec<_>>().join(",")),
     )
     .expect("written");

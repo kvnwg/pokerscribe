@@ -4,7 +4,7 @@
 //! standard error, and after weighing what it would cost against copies of our own file.
 //!
 //! - [`models`] holds the four kinds: [`invented`] players, types [`learned`] from recorded hands,
-//!   [`doubles`] of single people, hand-written [`amateur`]s.
+//!   [`doubles`] of single people, hand-written [`amateur`]s. A fifth, off unless asked for: players with a [`wrong`] goal.
 //! - [`reading`] turns the moves everybody saw into what each model says about the hidden cards.
 //! - [`playout`] deals hidden cards and plays the hand out; [`rule`] compares the moves.
 //! - [`notes`] remembers how each player of a session has played (a switch).
@@ -35,6 +35,7 @@ pub mod rule;
 pub mod spot;
 pub mod strategy;
 pub mod unlike;
+pub mod wrong;
 
 use lbr::{ActionProbs, PublicState, Strategy};
 use arena::View;

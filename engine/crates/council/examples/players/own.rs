@@ -10,8 +10,10 @@ use council::models::{Kind, Model};
 use council::practice::{Others, Practice};
 use nlhe::Action;
 
-/// The seeds of the players and of the cards: the better reading's.
-pub const SEEDS: std::ops::RangeInclusive<u64> = 1_317_881..=1_317_940;
+/// Whether a seed of the players or of the cards is one of the better reading's or of the page about more kinds.
+pub fn seed(seed: u64) -> bool {
+    (1_317_881..=1_317_940).contains(&seed) || (1_318_106..=1_318_165).contains(&seed)
+}
 
 /// People whom the council's library has never seen, from the audit's "odd" files.
 fn others() -> &'static Others {
@@ -31,7 +33,7 @@ fn others() -> &'static Others {
 /// A maker by its letter.
 pub fn maker(name: &str) -> Option<Kind> {
     let mut letters = name.chars();
-    letters.next().and_then(Kind::of_letter).filter(|_| letters.next().is_none())
+    letters.next().and_then(Kind::of_letter).filter(|k| *k != Kind::Wrong && letters.next().is_none())
 }
 
 fn drawn(maker: Kind, seed: u64) -> Practice {

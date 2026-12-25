@@ -1,6 +1,7 @@
-//! The four kinds of model, what each asks of a hand, and what a player's moves say about the cards.
+//! The kinds of model, what each asks of a hand, and what a player's moves say about the cards.
 
-use std::sync::OnceLock;
+use std::path::Path;
+use std::sync::{Arc, OnceLock};
 
 use nlhe::{Action, Card, State, Street};
 
@@ -12,6 +13,7 @@ use crate::fitted::{self, places, ByHand, Fit, Range};
 use crate::invented::{Invented, LEAST};
 use crate::learned::{self, Types};
 use crate::spot::{drawn, Did, Facts, Seen};
+use crate::wrong::{self, Wrong};
 
 /// A kind of model. The council holds several models of each, and every kind has its own say.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -20,9 +22,12 @@ pub enum Kind {
     Learned,
     Doubles,
     Amateurs,
+    /// Players with a wrong goal ([`crate::wrong`]). Only for a council that is asked for them and given their files.
+    Wrong,
 }
 
 impl Kind {
+    /// The four that every council has unless its name says otherwise.
     pub const ALL: [Kind; 4] = [Kind::Invented, Kind::Learned, Kind::Doubles, Kind::Amateurs];
 
     /// Its letter in an agent's name (`kinds=GTDR`) and in the audit's tables.
@@ -32,11 +37,12 @@ impl Kind {
             Kind::Learned => 'T',
             Kind::Doubles => 'D',
             Kind::Amateurs => 'R',
+            Kind::Wrong => 'W',
         }
     }
 
     pub fn of_letter(letter: char) -> Option<Kind> {
-        Kind::ALL.into_iter().find(|k| k.letter() == letter)
+        Kind::ALL.into_iter().chain([Kind::Wrong]).find(|k| k.letter() == letter)
     }
 }
 
@@ -55,15 +61,16 @@ pub trait OpenBook: Send + Sync + std::fmt::Debug {
 #[derive(Clone, Debug)]
 pub enum Model {
     /// For measurements only ([`OpenBook`]).
-    Open(std::sync::Arc<dyn OpenBook>),
+    Open(Arc<dyn OpenBook>),
     Invented(Invented),
     Amateur(Amateur),
     /// The file and the type in it.
     Learned(usize, usize),
     Double(usize),
+    Wrong(Arc<Wrong>),
     /// One of the others with the corrections of [`crate::fitted`]. No kind of model is made of these either: a council makes them during a session if it is
     /// asked to.
-    Fitted(std::sync::Arc<Model>, Fit),
+    Fitted(Arc<Model>, Fit),
 }
 
 /// The files the models come from, in the program itself (`data/README.md`).
@@ -92,8 +99,9 @@ fn files() -> &'static Files {
     })
 }
 
-/// Every model of the kinds asked for, kind by kind.
-pub fn library(kinds: &[Kind], seed: u64) -> Vec<Vec<Model>> {
+/// Every model of the kinds asked for, kind by kind. `wrong`: the folder of kind W, which has to be a good one if it is asked for
+/// ([`wrong::open`]).
+pub fn library(kinds: &[Kind], seed: u64, wrong: Option<&Path>) -> Vec<Vec<Model>> {
     let files = files();
     let mut dice = Dice::new(mix(seed, 777_001));
     let invented = (0..INVENTED).map(|_| Model::Invented(Invented::drawn(&mut dice))).collect();
@@ -102,8 +110,14 @@ pub fn library(kinds: &[Kind], seed: u64) -> Vec<Vec<Model>> {
     let learned = types.flat_map(|(f, t)| (0..t.types.len()).map(move |i| Model::Learned(f, i))).collect();
     let doubles = (0..files.doubles.len()).map(Model::Double).collect();
     let mut all: [Vec<Model>; 4] = [invented, learned, doubles, amateurs];
-    let at = |k: &Kind| Kind::ALL.iter().position(|x| x == k).expect("one of the four");
-    kinds.iter().map(|k| std::mem::take(&mut all[at(k)])).collect()
+    let mut of_kind = |k: &Kind| match Kind::ALL.iter().position(|x| x == k) {
+        Some(at) => std::mem::take(&mut all[at]),
+        None => {
+            let dir = wrong.expect("the folder of the players with a wrong goal");
+            wrong::open(dir).unwrap_or_else(|e| panic!("{e}")).into_iter().map(Model::Wrong).collect()
+        }
+    };
+    kinds.iter().map(&mut of_kind).collect()
 }
 
 /// A hand's boards so far, sorted once for everybody.
@@ -138,6 +152,7 @@ impl Model {
                 std::array::from_fn(|k| t.chance(o, k as u8))
             }
             Model::Double(person) => files().doubles.before(*person, o),
+            Model::Wrong(w) => w.before(&o.at, o.did),
             Model::Open(_) => unreachable!("{NEEDS_STATE}"),
             Model::Fitted(..) => {
                 let mut range = Range(vec![1.0; STARTS]);
@@ -205,6 +220,7 @@ impl Model {
                 weights.iter_mut().zip(&b.kind).for_each(|(w, &c)| *w *= chances[c as usize]);
             }
             Model::Double(person) => files().doubles.weigh(*person, o, b, weights),
+            Model::Wrong(w) => w.weigh(&o.at, b, o.did, weights),
             Model::Open(_) => unreachable!("{NEEDS_STATE}"),
             Model::Fitted(..) => {
                 let mut range = Range(weights.to_vec());
@@ -253,7 +269,7 @@ impl Model {
             }
             Model::Double(person) => files().doubles.chance(*person, o, i, on.map(|b| (b.place[i], b.kind[i]))),
             Model::Open(_) => unreachable!("{NEEDS_STATE}"),
-            Model::Fitted(..) => {
+            Model::Wrong(_) | Model::Fitted(..) => {
                 let mut one: Vec<f64> = (0..HANDS).map(|k| if k == i { 1.0 } else { 0.0 }).collect();
                 self.weigh(boards, o, &mut one);
                 one[i]
@@ -296,8 +312,8 @@ enum What {
     Amateur(Holds),
     Column(u8),
     Double(Holding),
-    /// An open book looks for itself.
-    Open,
+    /// An open book or a player with a wrong goal looks for itself.
+    Open([Card; 2]),
 }
 
 /// Random hands an invented player compares its own with.
@@ -327,7 +343,7 @@ impl Model {
             }
             Model::Learned(..) => What::Column(learned::column(hand, board)),
             Model::Double(_) => What::Double(doubles::holding(hand, board, dice)),
-            Model::Open(_) => What::Open,
+            Model::Open(_) | Model::Wrong(_) => What::Open(hand),
             Model::Fitted(..) => unreachable!("a fitted model of a fitted model"),
         }
     }
@@ -342,7 +358,8 @@ impl Model {
                 files().types[*file].types[*t].act(&files().types[0].sizes, s, &f, *c, dice)
             }
             (Model::Double(person), What::Double(h)) => files().doubles.act(*person, s, &f, h, dice),
-            (Model::Open(book), What::Open) => book.act(s, dice.next()),
+            (Model::Wrong(w), What::Open(hand)) => w.act(s, *hand, dice),
+            (Model::Open(book), What::Open(_)) => book.act(s, dice.next()),
             (Model::Fitted(model, fit), what) => model.act_corrected(s, &f, what, held.1, fit, dice),
             _ => unreachable!("a hand held by another kind of model"),
         }
@@ -350,6 +367,10 @@ impl Model {
 
     /// The same with corrections, for a hand of this place.
     fn act_corrected(&self, s: &State, f: &Facts, held: &What, place: f64, fit: &Fit, dice: &mut Dice) -> Action {
+        if let (Model::Wrong(w), What::Open(hand)) = (self, held) {
+            let fitted = |by: &[f64; 4]| Some(fit.chances(s.street().index(), f, by[Did::Fold as usize], by[Did::Raise as usize], place));
+            return w.act_as(s, *hand, dice, fitted);
+        }
         let all = match (self, held) {
             (Model::Invented(m), What::Worth(x)) => m.chances(f, *x),
             (Model::Amateur(m), What::Amateur(h)) => m.chances(f, h, s.street() == Street::River),

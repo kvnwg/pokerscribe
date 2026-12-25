@@ -420,9 +420,9 @@ fn main() {
     let name = get("file", "");
     let file = open(&name);
     let (seed, weak, table) = (number("seed", "0"), number("tables", "0"), get("table", ""));
-    assert!((1_317_721..=1_317_780).contains(&seed) || own::SEEDS.contains(&seed), "--seed: one of the council's room, or of the better reading's");
+    assert!((1_317_721..=1_317_780).contains(&seed) || own::seed(seed), "--seed: one of the council's room, of the better reading's or of the page about more kinds");
     let own = own::maker(&table);
-    assert!(if own.is_some() { own::SEEDS.contains(&weak) } else { (1_316_601..=1_316_700).contains(&weak) }, "--tables: a tuning seed, or for our own players one of ours");
+    assert!(if own.is_some() { own::seed(weak) } else { (1_316_601..=1_316_700).contains(&weak) }, "--tables: a tuning seed, or for our own players one of ours");
     let kind = |name: &str| exam::Kind::named(name).unwrap_or_else(|| panic!("--table: no kind {name}"));
     let gut = table == "gut";
     let tables = Tables { kind: (table != "loose" && !gut && own.is_none()).then(|| kind(&table)), own, gut, seed: weak };

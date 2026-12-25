@@ -56,7 +56,7 @@ fn chances(model: &Model, s: &State) -> Vec<[f64; 4]> {
 fn a_fitted_model_is_the_model_until_it_has_learned() {
     let spots = spots();
     assert_eq!(spots.iter().map(|s| s.street().index()).collect::<Vec<_>>(), [0, 0, 0, 0, 0, 0, 1, 1, 2, 2]);
-    for (kind, models) in library(&Kind::ALL, 1).iter().enumerate() {
+    for (kind, models) in library(&Kind::ALL, 1, None).iter().enumerate() {
         for model in [&models[0], &models[7]] {
             let with = |by: f64, floor: f64| Model::Fitted(Arc::new(model.clone()), Fit { by: [by; QUESTIONS], floor });
             let (mut more, mut less) = (0.0, 0.0);

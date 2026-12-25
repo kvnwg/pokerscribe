@@ -1,7 +1,7 @@
 //! The council at the table.
 
 use std::collections::HashMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
@@ -83,6 +83,8 @@ pub struct Options {
     pub quiet: Option<f64>,
     /// Draws the invented players and the amateurs.
     pub library_seed: u64,
+    /// The folder of the players with a wrong goal, for [`Kind::Wrong`] ([`crate::wrong`]).
+    pub wrong: Option<PathBuf>,
 }
 
 impl Default for Options {
@@ -99,6 +101,7 @@ impl Default for Options {
             hedge: HEDGE,
             quiet: Some(QUIET),
             library_seed: 1,
+            wrong: None,
         }
     }
 }
@@ -192,7 +195,7 @@ pub type Known<'a> = [Option<&'a Notes>; SEATS];
 
 impl Council {
     pub fn new(file: Arc<dyn File>, options: Options) -> Council {
-        let library = library(&options.kinds, options.library_seed);
+        let library = library(&options.kinds, options.library_seed, options.wrong.as_deref());
         let order = options.fixed.as_ref().map_or(vec![], |fixed| {
             let of_kind = |models: &Vec<Model>| {
                 let mut order = unlike::order(models);
@@ -201,7 +204,7 @@ impl Council {
             };
             library.iter().map(of_kind).collect()
         });
-        let quickest = [Kind::Learned, Kind::Invented, Kind::Amateurs, Kind::Doubles];
+        let quickest = [Kind::Learned, Kind::Invented, Kind::Amateurs, Kind::Wrong, Kind::Doubles];
         let file: Arc<dyn File> = if options.quiet.is_none() && file.has_gaps() { Arc::new(Untold(file)) } else { file };
         let say = quickest.iter().filter_map(|kind| options.kinds.iter().position(|k| k == kind)).collect();
         Council { file, library, order, say, options, trial: Trial::default(), fitted: vec![], struck: AtomicU64::new(0) }
@@ -718,6 +721,7 @@ pub struct Named<'a> {
 impl<'a> Named<'a> {
     /// Reads the part of the name after [`PREFIX`]. Options: `tables=DIR`, `read=RULES` and `map=1`
     /// as for a strategy file; `kinds=GTDR` (letters of [`Kind`]), `notes=on|off`, `gate=on|off`;
+    /// `wrong=DIR`, the folder of the players of kind W ([`crate::wrong`]);
     /// `loudest=X`, the most a single hand may say for "not like us" ([`Options::loudest`]);
     /// `pays=X`, big blinds a hand that everybody still in must have paid before ([`Options::pays`]);
     /// `shared=on|off`, whether others who may be councils add to it ([`Options::shared`]); `credit=X`, what
@@ -747,6 +751,7 @@ impl<'a> Named<'a> {
             match key {
                 "tables" => named.tables = Some(Path::new(value)),
                 "read" => named.read = ReadRules::parse(value)?,
+                "wrong" => named.options.wrong = Some(PathBuf::from(value)),
                 "map" => named.load = if switch(value)? { Load::Map } else { Load::Read },
                 "notes" => named.options.notes = switch(value)?,
                 "gate" => named.options.gate = switch(value)?,
@@ -806,6 +811,9 @@ impl<'a> Named<'a> {
         if named.options.pays.is_some() && named.options.fixed.is_none() {
             return Err("pays= is for a fixed council: give it salt=N".into());
         }
+        if named.options.kinds.contains(&Kind::Wrong) != named.options.wrong.is_some() {
+            return Err("kind W and wrong=DIR, its folder, go together".into());
+        }
         Ok(named)
     }
 
@@ -816,6 +824,7 @@ impl<'a> Named<'a> {
 
     /// Opens the council on its file, for a table of six.
     pub fn open(&self) -> Result<Council, String> {
+        self.options.wrong.as_deref().map(crate::wrong::open).transpose()?;
         Ok(Council::new(self.open_file()?, self.options.clone()))
     }
 
@@ -854,7 +863,7 @@ mod tests {
         let measured = Named::parse("FILE?tables=DIR&read=never-all-in+near-all-in&map=1&salt=1&home=seat").unwrap();
         assert_eq!(full, measured);
         let fixed = Fixed { salt: 1, asked: 12, set: 0, home: false, limit: None };
-        let all = Options { fixed: Some(fixed), kinds: Kind::ALL.to_vec(), notes: true, gate: true, loudest: None, pays: None, shared: true, credit: 0.0, hedge: 0.3, quiet: Some(QUIET), library_seed: 1 };
+        let all = Options { fixed: Some(fixed), kinds: Kind::ALL.to_vec(), notes: true, gate: true, loudest: None, pays: None, shared: true, credit: 0.0, hedge: 0.3, quiet: Some(QUIET), library_seed: 1, wrong: None };
         assert_eq!(full.options, all);
     }
 
