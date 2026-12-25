@@ -15,3 +15,5 @@
 2026-12-25T17:17:57Z weak/fixed-gut-000.csv
 2026-12-25T17:17:57Z fixed ended
 2026-12-25T17:25:50Z weak/forms-folk-000.csv
+2026-12-25T17:30:10Z weak/forms-formula-000.csv
+2026-12-25T17:30:10Z (stopped after formula: gut, learned and amateur of this block's forms are played on the other machine)
