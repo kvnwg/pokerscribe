@@ -8,10 +8,10 @@ Play chips only, on your own computer, without the internet. You sit among five 
 | --- | --- | --- |
 | Free disk you need | about 2 GB | about 4 GB |
 | Of it stays in use | 1.1 GB | about 3 GB |
-| The first time takes | about 10 minutes, most of it waiting | about 10 minutes, and the copying |
+| The first time takes | about 10 minutes, most of it waiting | 10 to 20 minutes, most of it waiting, and the copying |
 | Every time after that | 10 seconds | 10 seconds |
 
-These times are estimates from other computers. Nobody has done it on your two yet.
+The times are estimates for home. On a rented Windows machine with a very fast connection the PC's steps took 5 minutes.
 
 ## On your Mac
 
@@ -88,3 +88,10 @@ Everything has a button too. **What would our bot do here?** shows how our bot w
 | Windows warns about a file from the internet | "More info", then "Run anyway" |
 | "There is no strategy file on this computer yet" | Start once with the long line from step 4 |
 | Anything else | Copy what the window says and give it to Claude |
+
+## What was tried, and what not
+
+- **The PC's steps:** all of them, one after the other, on a rented Windows machine that had neither Python nor Rust, on 25 December 2026. A program did them, nobody clicked. A small bot stood in for the big one, and lay on that machine's own disk instead of a stick.
+- **The Mac's steps 3 and 4:** on Linux, with a stand-in for the storage and for the bot.
+- **Not yet:** a real Mac, a real PC, and the real file of our best bot.
+- **The PC's 3 GB:** the bot 1.1, Python and Rust 1.1, PokerScribe 0.9 with its ZIP file.

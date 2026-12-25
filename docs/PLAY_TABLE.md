@@ -62,7 +62,7 @@ One script does everything. It needs Python and Rust, which are free. If one is 
 .\play_windows.cmd
 ```
 
-The first time it will most likely ask for these two. Copy each line, press Enter, wait for it to end, then type `.\play_windows.cmd` again:
+The first time it will most likely ask for these two. Press any key, so that the blinking cursor comes back. Then copy each line, press Enter, wait for it to end, then type `.\play_windows.cmd` again:
 
 ```
 winget install -e --id Python.Python.3.13
