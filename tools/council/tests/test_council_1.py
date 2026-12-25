@@ -62,7 +62,7 @@ a = dict(zip([x[2:] for x in words[::2]], words[1::2]))
 with open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "calls.log"), "a") as f:
     f.write(json.dumps([me, a]) + "\\n")
 SKILL = json.loads(os.environ.get("SKILL", "{{}}"))
-def skill(words, where): return SKILL.get(where, 0.0) if "agree=off" in words else 0.0
+def skill(words, where): return SKILL.get(where, 0.0) + ("bluffs=agree" in words) * SKILL.get(("exam" if "exam" in where else "") + "between", 0.0) * (where != "strike") if "agree=off" in words else 0.0
 if me == "warm":
     odds = []
     for s in range(int(a["sessions"])):
@@ -142,7 +142,7 @@ class Machine:
         return [a for p, a in map(json.loads, (self.tmp / "calls.log").read_text().splitlines()) if p == program]
 
 
-GOOD = {"strike": 0.2, "formula": 20.0, "amateur": 6.0, "learned": 8.0, "gut": 60.0, "folk": 12.0, "file": 0.5, "exam formula": 9.0, "exam amateur": 4.0, "exam learned": 5.0}
+GOOD = {"strike": 0.2, "formula": 20.0, "amateur": 6.0, "learned": 8.0, "gut": 60.0, "folk": 12.0, "file": 0.5, "exam formula": 9.0, "exam amateur": 4.0, "exam learned": 5.0, "between": -8.0, "exambetween": 0.0}       # `between`: what V1b wins more than V1
 
 
 @pytest.fixture(scope="module")
@@ -195,22 +195,23 @@ def test_the_rule_of_the_price(kit, loss, price):
 
 def test_the_price_of_the_first_step_is_what_the_later_ones_play(kit, good):
     price = json.loads((good.results / "after-price--price.json").read_text())
-    today, new = (price[n]["words"] for n in ("V0", "V1"))
+    today, new, between = (price[n]["words"] for n in ("V0", "V1", "V1b"))
+    assert between == kit.forms()["V1b"].replace("pays=0.06", f"pays={price['V1b']['price']:g}") and price["V1b"]["price"] == price["V1b"]["safe price"]
     assert price["V0"]["price"] == 0.06 and today == kit.forms()["V0"]
     assert price["V1"]["price"] == price["V1"]["safe price"] != 0.06 and new == kit.forms()["V1"].replace("pays=0.06", f"pays={price['V1']['price']:g}")
     letters = {"formula": "TDR", "amateur": "GTD", "learned": "GR", "gut": "GTDR"}
     rooms = {a["table"]: a for a in good.calls("room")}
     assert set(rooms) == set(letters)
     for kind, k in letters.items():
-        assert rooms[kind]["arms"].split(",") == [w.replace("kinds=GTDR", f"kinds={k}") for w in (today, new)]
+        assert rooms[kind]["arms"].split(",") == [w.replace("kinds=GTDR", f"kinds={k}") for w in (today, new, between)]
     assert {k: (a["seed"], a["tables"], a["sessions"], a["hands"], a["price"]) for k, a in rooms.items()} == {
         k: (str(1318262 + i), "1316698", "160", "300", "60") for i, k in enumerate(letters)}
     seats = good.calls("seats")
     assert [(a["first"], a["sessions"], a["seed"], a["hands"]) for a in seats] == [("0", "300", "1317850", "300"), ("300", "300", "1317850", "300")]
-    assert seats[0]["agent"].split(",") == [f"council:big.bps?tables=k&map=1&{today}", f"council:big.bps?tables=k&map=1&{new}", "blueprint:big.bps?tables=k&map=1"]
+    assert seats[0]["agent"].split(",") == [f"council:big.bps?tables=k&map=1&{today}", f"council:big.bps?tables=k&map=1&{new}", f"council:big.bps?tables=k&map=1&{between}", "blueprint:big.bps?tables=k&map=1"]
     exam = {a["table"]: a for a in good.calls("exam")}
     assert set(exam) == {"formula", "amateur", "learned"} and {(a["seed"], a["sessions"], a["hands"], a["keep"]) for a in exam.values()} == {("1316679", "600", "300", "600")}
-    assert {a["arms"] for a in exam.values()} == {",".join(seats[0]["agent"].split(",")[:2])}      # all four kinds of model in both, as the exam seats them
+    assert {a["arms"] for a in exam.values()} == {",".join(seats[0]["agent"].split(",")[:3])}      # all four kinds of model in both, as the exam seats them
     lab = good.calls("lab")
     assert [(a["first"], a["sessions"], a["seed"], a["table"]) for a in lab] == [("0", "1000", "1318259", "file:second.bps?tables=k&map=1"), ("1000", "1000", "1318259", "file:second.bps?tables=k&map=1")]
 
@@ -263,8 +264,9 @@ def test_the_known_reading_belongs_to_these_forms(kit, monkeypatch):
     known = kit.load("known.json")
     assert [k.get("differ", 0) for k in kit.steps()[0]["known"]] == [0, 2]       # another processor may round one close decision the other way
     assert known["councils"]["forms"] == kit.forms() and len(known["councils"]["rows"]) == 20 and len(known["people"]["rows"]) == 20
-    assert sum(r[2:4] != r[4:6] for r in known["councils"]["rows"]) >= 10       # plain, V0 and V1, each played and priced: it sees the new words
-    monkeypatch.setattr(kit, "load", lambda n, load=kit.load: {**load(n), "forms": {"V0": "", "V1": "&agree=off"}} if n == "steps.json" else load(n))
+    rows = known["councils"]["rows"]        # the plain file, V0, V1 and V1b, each played and priced: it sees every new word
+    assert all(len(r) == 8 for r in rows) and sum(r[2:4] != r[4:6] for r in rows) >= 10 and sum(r[2:4] != r[6:8] for r in rows) >= 10 and sum(r[4:6] != r[6:8] for r in rows) >= 5
+    monkeypatch.setattr(kit, "load", lambda n, load=kit.load: {**load(n), "forms": {"V0": "", "V1": "&agree=off", "V1b": "&agree=off&bluffs=agree"}} if n == "steps.json" else load(n))
     with pytest.raises(SystemExit, match="other forms"):
         kit.config()
 
@@ -300,8 +302,8 @@ def test_the_seeds_are_the_plans(cfg):
 
 def test_a_good_form_goes_on(kit, good):
     said = kit.result(str(good.results))
-    assert "**GO ON: V1" in said and "**Chosen: V1.** Does it go on? Yes" in said and "Not yet" not in said
-    at, illegal = kit.read.fresh(str(good.results), ["V0", "V1"])
+    assert "**GO ON: V1" in said and "**Chosen: V1.** Why: V1 is the first new form that is safe; V1b's figure is " in said and "Does it go on? Yes" in said and "The exam would see it" in said and "Not yet" not in said
+    at, illegal = kit.read.fresh(str(good.results), ["V0", "V1", "V1b"])
     d = kit.read.by_table(at, "V1", "V0", "priced")
     assert illegal == 0 and all(abs(d[k][0] - GOOD[k]) < 4 * d[k][1] for k in d)
     m, e = kit.read.together(d, kit.read.FIGURE)
@@ -327,7 +329,7 @@ def test_nothing_is_said_before_everything_is_there_and_illegal_moves_come_first
     said = kit.read.page(str(m.results))
     assert "**No answer yet.** Missing: Fresh weak tables" in said and "Chosen" not in said
     with open(m.results / "after-strong--strong-0000.csv", newline="") as f:
-        assert len(list(csv.DictReader(f))) == 3000
+        assert len(list(csv.DictReader(f))) == 4000
     (tmp_path / "fresh" / "gut.csv").unlink()
     assert m.step("fresh", ILLEGAL="1").returncode == 0
     assert "ILLEGAL MOVES" in kit.read.page(str(m.results)).splitlines()[2]
@@ -358,28 +360,59 @@ def test_a_second_form_has_to_be_an_error_ahead(kit):
     for v2, who in ((level, None), (far, "V2")):
         at = made_up(kit, V1=level, V2=v2)
         ahead = kit.read.z(kit.read.together(kit.read.by_table(at, "V2", "V1", "priced"), kit.read.FIGURE))
-        assert kit.read.chosen(at, ["V0", "V1", "V2"]) == ("V2" if ahead >= 1 else "V1") and (who is None or who == "V2" and ahead > 1)
+        assert kit.read.chosen(at, ["V0", "V1", "V2"])[0] == ("V2" if ahead >= 1 else "V1") and (who is None or who == "V2" and ahead > 1)
 
 
-def differences(**means):
-    rng = random.Random(5)
-    return {k: [rng.gauss(means[k], 55) for _ in range(600)] for k in ("formula", "amateur", "learned")}
+def test_the_form_in_between_may_also_win_by_the_exams_chance(kit):
+    """Written down before any figure of the job: V1b only if it is an error ahead, or if the exam wouldn't see V1, would see V1b, and V1b's figure isn't behind."""
+    R, places = kit.read, (*kit.read.KINDS, "folk")
+
+    def tables(more):
+        rng, out = random.Random(1), {}
+        for k in places:
+            both = [rng.gauss(20, 30) for _ in range(200)]
+            out[k] = {n: {s: {"priced": x + d, "played": x + d, "changed": 0.0} for s, x in enumerate(both)} for n, d in (("V0", -20.0), ("V1", 0.0))}
+            out[k]["V1b"] = {s: {w: v + more + (2 if s % 2 else -2) * 10 for w, v in x.items()} for s, x in out[k]["V1"].items()}
+        return out
+    little, behind, far = tables(0.1), tables(-0.1), tables(3.0)
+    d = [R.z(R.together(R.by_table(x, "V1b", "V1", "priced"), R.FIGURE)) for x in (little, behind, far)]
+    assert 0 < d[0] < 1 and -1 < d[1] < 0 and d[2] > 1
+    names, sees = ["V0", "V1", "V1b"], {"V1": 0.26, "V1b": 0.6}
+    assert [R.chosen(x, names, sees)[0] for x in (little, behind, far)] == ["V1b", "V1", "V1b"]
+    for chances in ({"V1": 0.5, "V1b": 0.9}, {"V1": 0.2, "V1b": 0.49}, None):       # the exam would see V1 too, or neither, or nobody knows
+        assert R.chosen(little, names, chances)[0] == "V1"
+    assert "wouldn't see V1 (0.26) and would see V1b (0.60)" in R.chosen(little, names, sees)[1]
 
 
-def test_the_chance_that_the_exam_sees_it(kit):
-    R = kit.read
-    n = R.needed(differences(formula=0, amateur=0, learned=0), 0.75)
-    assert abs(n - 55 ** 2 / 3 / 0.75 ** 2) < 200
-    (sure, passes), (never, _) = (R.chance(differences(formula=x, amateur=x, learned=x), n, 4000) for x in (12.0, 0.0))
-    assert sure > 0.99 and passes > 0.9 and never < 0.2
-    win, passes = R.chance(differences(formula=30.0, amateur=-9.0, learned=6.0), n, 4000)
-    assert win > 0.9 and passes < 0.1       # a clear win together, but the exam refuses who loses at a single kind
-    some = differences(formula=4.0, amateur=4.0, learned=4.0)
-    assert R.chance(some, 100, 4000)[0] < R.chance(some, n, 4000)[0]
-    # Known truth: 2.5 errors asked of each of two tests, and a lead of 3.2 errors is seen in both with a chance of a little over one half.
-    sharp = {k: [3.2 * 0.75 + (1 if i % 2 else -1) * 55 for i in range(600)] for k in some}
-    monte, m = R.chance(sharp, n, 20000)[0], sum(sum(x) / len(x) for x in sharp.values()) / 3
-    assert m == pytest.approx(2.4) and 0.3 < monte < 0.65
+def differences(formula, amateur, learned, n=400, apart=42.0):
+    """Sessions with exactly these means and this spread."""
+    rng, out = random.Random(5), {}
+    for k, m in (("formula", formula), ("amateur", amateur), ("learned", learned)):
+        x = [rng.gauss(0, 1) for _ in range(n)]
+        a = sum(x) / n
+        b = (sum((v - a) ** 2 for v in x) / (n - 1)) ** 0.5
+        out[k] = [m + (v - a) / b * apart for v in x]
+    return out
+
+
+def test_the_chance_that_the_exam_adopts_it_is_counted_by_kind(kit):
+    """Beside the fourth exam's own program (claude/exam-four-1, chances.py by-kind, 25 December 2026), which sends the same figures through the exam's reader."""
+    for leads, theirs in (((8.8, -2.1, 11.6), 0.26), ((8.8, 0, 11.6), 0.61), ((8.8, 2, 11.6), 0.86), ((3, 3, 3), 0.75), ((1, 1, 1), 0.24), ((5, 5, 5), 0.96)):
+        assert abs(kit.read.chance(differences(*leads), repeats=8000)[1] - theirs) < 0.04, leads
+    wins, passes = kit.read.chance(differences(8.8, -2.1, 11.6), repeats=8000)
+    assert wins > 0.98 and passes < 0.3     # the three together win clearly, and the amateurs alone decide
+
+
+def test_the_fourth_exams_program_decides_where_it_is_there(kit, tmp_path, monkeypatch):
+    got = {"V1": differences(8.8, -2.1, 11.6), "V1b": differences(3, 3, 3)}
+    monkeypatch.setattr(kit.read, "FOURTH", str(tmp_path / "chances.py"))
+    ours, whose = kit.read.chances(got)
+    assert "this page's own sum" in whose and ours["V1"] < 0.5 <= ours["V1b"]
+    (tmp_path / "chances.py").write_text("import sys\nassert sys.argv[1] == 'by-kind' and sys.argv[2].startswith('formula=+') and '\u00b1' in sys.argv[4]\n"
+                                         "print('Adopted, if the leads are truly so: 0.90')\nprint('Adopted, with their errors: 0.44')\n", encoding="utf-8")
+    theirs, whose = kit.read.chances(got)
+    assert theirs == {"V1": 0.44, "V1b": 0.44} and "fourth exam's own program" in whose
+    assert "**0.44, no**" in "\n".join(kit.read.chance_lines(got, theirs, whose))
 
 
 def test_a_form_that_the_trick_puts_out_isnt_played_any_further(kit, tmp_path):
@@ -387,16 +420,21 @@ def test_a_form_that_the_trick_puts_out_isnt_played_any_further(kit, tmp_path):
     assert m.step("price").returncode == 0 and m.step("trick").returncode == 0
     said = m.results / "after-trick--safe.json"
     verdict = json.loads(said.read_text())
-    assert set(verdict) == {"V0", "V1"} and verdict["V1"]["safe"] is True
+    assert set(verdict) == {"V0", "V1", "V1b"} and verdict["V1"]["safe"] is verdict["V1b"]["safe"] is True
     price = json.loads((m.results / "after-price--price.json").read_text())
-    price["V1"]["loses"] = [3.0, 0.1]       # a strike that brings far more than the price takes
-    for at in (m.results / "after-price--price.json", tmp_path / "price" / "price.json"):
-        at.write_text(json.dumps(price))
-    (tmp_path / "trick" / "safe.json").unlink()
-    assert m.step("trick").returncode == 0 and json.loads(said.read_text())["V1"]["safe"] is False
+    def strikes_bring(form, x):       # far more than its price takes
+        price[form]["loses"] = x
+        for at in (m.results / "after-price--price.json", tmp_path / "price" / "price.json"):
+            at.write_text(json.dumps(price))
+        (tmp_path / "trick" / "safe.json").unlink()
+        assert m.step("trick").returncode == 0 and json.loads(said.read_text())[form]["safe"] is False
+    strikes_bring("V1b", [3.0, 0.1])
+    assert m.step("exam-kinds", "--sessions", 4).returncode == 0 and all("bluffs=agree" not in a["arms"] and a["arms"].count("council:") == 2 for a in m.calls("exam"))     # V1 goes on alone
+    strikes_bring("V1", [3.0, 0.1])
+    n = len(m.calls("exam"))
     for name in ("exam-kinds", "fresh", "strong"):
         done = m.step(name)
         assert done.returncode == 0 and "nothing to play" in done.stderr
-    assert not (m.calls("exam") or m.calls("room") or m.calls("lab") or m.calls("seats"))
+    assert len(m.calls("exam")) == n and not (m.calls("room") or m.calls("lab") or m.calls("seats"))
     page = kit.read.page(str(m.results))
-    assert "**STOP: today's council stays" in page and "the best trick on paper may be worth more than 5 against V1" in page.split("## ")[0] and "Not yet" not in page
+    assert "**STOP: today's council stays" in page and "the best trick on paper may be worth more than 5 against V1; the best trick on paper may be worth more than 5 against V1b" in page.split("## ")[0] and "Not yet" not in page

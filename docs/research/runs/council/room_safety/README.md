@@ -42,7 +42,7 @@ The manager fixed it at 11:09 UTC for that job (`../next_version/PLAN.md`). Thre
 - **So about +0.50 stays,** in the council's other changes: calls, bets for value, checks.
 - The reading: `reading-softer.txt`.
 
-**The weak tables are read too (25 December 2026, 08:59 UTC, once): "no extra bluffs" at its safe price of 0.15 wins the most of all safe versions, +27.7 ± 6.1 bb/100 more than today's council over the four kinds. But all of that comes from the blind kind and the formula players.** Over the first three kinds together it is +3.7 ± 5.3, so nothing clear. The second round plays now. The best trick on paper is read again at the same time, because the first sample was too small (below, "A safe version").
+**The weak tables are read too (25 December 2026, 08:59 UTC, once): "no extra bluffs" at its safe price of 0.15 wins the most of all safe versions, +27.7 ± 6.1 bb/100 more than today's council over the four kinds. But all of that comes from the blind kind and the formula players.** Over the first three kinds together it is +3.7 ± 5.3, so nothing clear. **The second round rests since 12:11 UTC** (below, "Where the second round stands"): the rented job for the version chosen here comes first. The best trick on paper is read again at the same time, because the first sample was too small (below, "A safe version").
 
 | 80 sessions a kind, bb/100 more than the plain file | formula | amateur | learned | blind kind | **all four** | Minus today's council, all four | The same, first three kinds |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -61,6 +61,7 @@ The manager fixed it at 11:09 UTC for that job (`../next_version/PLAN.md`). Thre
 - **A price of 0.07 for today's council costs 3.5 ± 1.2 at the weak tables.** That is what the outside bot's version would pay to be off the line.
 - **The ban and the price together cost 18 ± 6** of what the average wins at 0.06.
 - **The second round is played,** by the rule below: no extra bluffs wins more than today's by more than two errors. It tries councils that leave out more, for a lower price.
+- **Where the second round stands (12:11 UTC).** The strikes at the soft tables are through for "never calls more" and for "neither bluffs nor calls more" (all 8 parts each). Of the thin slots 3 parts of 8 are through, and the 8 further parts of "no extra bluffs" are missing. **Nobody has read any of them.** It goes on when `../next_version/council_1/` no longer needs the cores. It is for the version after next: the form of the next one is fixed.
 - The reading: `reading-weak.txt`.
 
 **The answer for the outside bot's file is in: it stands exactly on the line** (`claude/trap-on-b-1`, `../../outside_bot/council_on_b/trap/`, 100 sessions). `trap6` wins +0.301 ± 0.020 from five open safer councils there, an open hand costs 0.30, and the best trick over a session is worth +2.1 ± 0.2 bb/100 (+5 is allowed). A price of 0.07 would cover it

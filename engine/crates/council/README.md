@@ -102,9 +102,10 @@ Off unless a name asks for them, and only with `salt=N` (a fixed council). Witho
 | --- | --- |
 | `agree=off` | The plain average over the kinds of model decides. Usually every kind has to see a gain |
 | `bluffs=off` | Never bets or raises with a weak hand where the file checks, calls or folds |
+| `bluffs=agree` | The same, unless every kind of model sees the gain, as the frozen council asks it. For `agree=off` |
 | `folds=off` | Never folds where the file stays in |
 | `calls=off` | Never calls where the file folds. A raise there is `bluffs=off`'s matter |
-| `weak=X` (0.6) | For `bluffs=off`: a hand is weak if it beats less than this share of all hands |
+| `weak=X` (0.6) | For `bluffs=`: a hand is weak if it beats less than this share of all hands |
 
 **A price belongs to one set of words.** `agree=off` alone at today's `pays=0.06` can be milked (`docs/research/runs/council/room_safety/README.md`).
 

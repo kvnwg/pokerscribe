@@ -89,7 +89,8 @@ def known(bins: str) -> str:
     with open(os.path.join(HERE, "known.json"), "w", encoding="utf-8") as f:
         text = json.dumps(out, indent=1)
         f.write(text + "\n")
-    return f"{len(rows)} sessions written, {sum(r[2:4] != r[4:6] for r in rows)} of them with another result for V1 than for V0"
+    names = list(forms())       # a row holds the plain file and then the forms, each played and priced
+    return f"{len(rows)} sessions written. " + ", ".join(f"{b} differs from {a} in {sum(r[2 * i + 2:2 * i + 4] != r[2 * j + 2:2 * j + 4] for r in rows)}" for j, b in enumerate(names) for i, a in enumerate(names[:j]))
 
 
 def result(folder: str) -> str:
