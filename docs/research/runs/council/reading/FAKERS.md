@@ -33,7 +33,7 @@ A test against somebody who fakes weakness has two parts. `warm` plays the fakin
 **44 of 2,044 sounds like little.** But a council that knew nobody at all would have made only 92 other moves there.
 
 **Today's council and `agree=off` are the same to the last digit:**
-- SAME14
+- The 14 tables of the exam's frozen council, 528 sessions, against the build it was frozen in (`exam/next/same_council.py`). The mark of this code: `b0a56a51c4d635de`.
 - The old programs and the new ones on the same cards: notes, strikes, fakers and the weak tables, every file the same.
 
 ## Before a version is tested against fakers
