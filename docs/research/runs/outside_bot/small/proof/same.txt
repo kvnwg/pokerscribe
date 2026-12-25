@@ -1,0 +1,18 @@
+council-amateur.json: 60 sessions, the same
+council-formula.json: 60 sessions, the same
+council-learned.json: 60 sessions, the same
+council-strong.json: 60 sessions, the same
+fcpa6.csv: 1000 deals, one by one, the same
+fcpa6.json: 1000 deals, the same
+sessions-amateur.json: 2000 sessions, the same
+sessions-formula.json: 2000 sessions, the same
+sessions-learned.json: 2000 sessions, the same
+wide-t.csv: 100 deals, one by one, the same
+wide-t.json: 100 deals, the same
+match-five.json: 756732 decisions against the bot's server, 0 different
+match-legal.json: 80829 decisions against the bot's server, 0 different
+match-one.json: 270620 decisions against the bot's server, 0 different
+match-station.json: 211955 decisions against the bot's server, 0 different
+server-any.json: 573546 decisions against the bot's server, 0 different
+server-menu.json: 238132 decisions against the bot's server, 0 different
+everything is the same
