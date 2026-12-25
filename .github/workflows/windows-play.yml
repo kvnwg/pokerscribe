@@ -6,6 +6,8 @@ name: Windows play table
 
 on:
   workflow_dispatch:
+  push:
+    branches: [claude/small-own-file-1]
   pull_request:
     paths:
       - ".github/workflows/windows-play.yml"
@@ -158,3 +160,82 @@ jobs:
       - run: rustc --version
       - run: cargo test --release --locked -p play
       - run: cargo test --release --locked -p blueprint --test small
+
+  # Only while the page is being made: docs/PLAY_OUR_BEST_BOT.md, "On a PC with Windows", step by step as it stands there.
+  guide:
+    name: Trial, the page for the owner
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: A stand-in for the best bot
+        run: cargo run --release --locked --manifest-path engine\Cargo.toml -p play --bin small-bot -- "$env:RUNNER_TEMP\stick\big-tree" --rounds 20000
+        env:
+          CARGO_PROFILE_RELEASE_LTO: "off"
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+      - name: No Rust, no Python
+        run: |
+          rustup self uninstall -y
+          foreach ($x in "HKLM:\Software\Python", "HKCU:\Software\Python") { if (Test-Path $x) { Remove-Item -Recurse $x } }
+      - name: The page, step by step
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          $page = Get-Content -Raw -Encoding UTF8 docs\PLAY_OUR_BEST_BOT.md
+          $line = [regex]::Match($page, '(?m)^\.\\play_windows\.cmd .*$').Value.Trim()
+          "The page's line: $line"
+          # 1. The bot from the stick
+          New-Item -ItemType Directory "$HOME\bots" | Out-Null
+          Copy-Item -Recurse "$env:RUNNER_TEMP\stick\big-tree" "$HOME\bots\big-tree"
+          Get-ChildItem -Recurse -File "$HOME\bots" | ForEach-Object { "$($_.FullName) $($_.Length)" }
+          # 2. The ZIP file
+          $ProgressPreference = "SilentlyContinue"
+          New-Item -ItemType Directory "$HOME\Downloads" -Force | Out-Null
+          $zip = "$HOME\Downloads\pokerscribe-main.zip"
+          Invoke-WebRequest -UseBasicParsing "https://github.com/$env:GITHUB_REPOSITORY/archive/$env:GITHUB_SHA.zip" -OutFile $zip
+          Set-Content $zip -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
+          $to = "$HOME\Downloads\pokerscribe-main"
+          New-Item -ItemType Directory $to | Out-Null
+          $t = Get-Date
+          $shell = New-Object -ComObject Shell.Application
+          $shell.NameSpace($to).CopyHere($shell.NameSpace($zip).Items(), 16)
+          for ($count = -1; $count -ne ($now = @(Get-ChildItem -Recurse -File -Force $to).Count) -and ((Get-Date) - $t).TotalMinutes -lt 20; Start-Sleep 10) { $count = $now }
+          "unpacked: $now files after $([int]((Get-Date) - $t).TotalSeconds) s, $(@(git ls-files).Count) in the repository"
+          $folder = (Get-ChildItem -Recurse $to -Filter play_windows.cmd).DirectoryName
+          "ZIP $((Get-Item $zip).Length), unpacked by Windows itself into $folder, marked as from the internet: $([bool](Get-Item "$folder\play_windows.cmd" -Stream Zone.Identifier -ErrorAction SilentlyContinue))"
+          # 3 and 4. PowerShell in that folder, and the line
+          Set-Location $folder
+          $env:PATH = "$env:SystemRoot\system32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0;$(Split-Path (Get-Command winget).Source)"
+          $said = (Invoke-Expression $line | Out-String)
+          $said
+          $install = @([regex]::Matches($said, '(?m)^winget .*$') | ForEach-Object { $_.Value.Trim() })
+          if ($install.Count -ne 2) { throw "it doesn't show two lines" }
+          $t = Get-Date
+          foreach ($x in $install) { "> $x"; Invoke-Expression "$x --accept-source-agreements --accept-package-agreements --disable-interactivity" | Select-Object -Last 1 }
+          "installed after $([int]((Get-Date) - $t).TotalSeconds) s"
+
+          function Open-Table([string]$program, [string]$arguments) {
+            $t = Get-Date
+            $table = Start-Process -PassThru -NoNewWindow $program $arguments
+            $null = $table.Handle
+            for ($window = $null; -not $window; Start-Sleep 1) {
+              if ($table.HasExited -or ((Get-Date) - $t).TotalMinutes -gt 20) { throw "no table" }
+              $window = Get-Process python -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -like "PokerScribe: play*"
+            }
+            "the table is open after $([int]((Get-Date) - $t).TotalSeconds) s"
+            Start-Sleep 10
+            $kept = Get-Content -Raw "$env:APPDATA\PokerScribe\play_table.json"
+            $kept
+            if (-not $kept.Contains("big-tree")) { throw "it doesn't remember the bot" }
+            if (Test-Path "$env:APPDATA\PokerScribe\bot\strategy.bps") { throw "it made a small bot nobody asked for" }
+            $window.CloseMainWindow() | Out-Null
+            if (-not $table.WaitForExit(30000)) { throw "it doesn't close" }
+            "it ended with $($table.ExitCode)"
+            if ($table.ExitCode) { throw "not well" }
+          }
+          Open-Table powershell "-NoProfile -EncodedCommand $([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($line)))"
+          # The next time: a double-click
+          Open-Table cmd "/c `"$folder\play_windows.cmd`""
+          .\.venv\Scripts\python app\tests\play_window_probe.py robot --hands 40 --bot "$HOME\bots\big-tree\strategy.bps"
+          function Size($f) { [double]$sum = 0; Get-ChildItem -LiteralPath $f -Recurse -File -Force -ErrorAction SilentlyContinue | ForEach-Object { $sum += $_.Length }; "{0:N2} GB" -f ($sum / 1e9) }
+          "rustup $(Size "$env:USERPROFILE\.rustup"), cargo $(Size "$env:USERPROFILE\.cargo"), PokerScribe with its packages $(Size $folder), Python $(Size "$env:LOCALAPPDATA\Programs\Python"), ZIP $(Size $zip)"

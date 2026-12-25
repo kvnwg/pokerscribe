@@ -1,0 +1,90 @@
+# Play against our best bot
+
+Play chips only, on your own computer, without the internet. You sit among five of our best bot, and each of them watches how you play and uses it.
+
+**Start with the Mac,** also if you want to play on the PC: the bot's file comes to the Mac first.
+
+| | On the Mac | On a PC |
+| --- | --- | --- |
+| Free disk you need | about 2 GB | about 4 GB |
+| Of it stays in use | 1.1 GB | about 3 GB |
+| The first time takes | about 10 minutes, most of it waiting | about 10 minutes, and the copying |
+| Every time after that | 10 seconds | 10 seconds |
+
+These times are estimates from other computers. Nobody has done it on your two yet.
+
+## On your Mac
+
+Press Cmd and the space bar, type `Terminal`, press Enter. A window opens. Copy each grey box below into it, one after the other, and press Enter. Wait until it is through: then the line with the blinking cursor is back.
+
+**1. Get the newest PokerScribe.**
+
+```
+cd ~/pokerscribe && git switch main && git -c gc.auto=0 -c maintenance.auto=false pull --ff-only
+```
+
+**2. Build the engine part.** It takes a few minutes and ends with "Done". If something is missing, it says so and shows the line that installs it.
+
+```
+cd ~/pokerscribe && ./tools/play/setup_engine.sh --again
+```
+
+**3. Get the bot,** 1.1 GB. If it says that you have to log in, type `gcloud auth login`, log in, and do this step again.
+
+```
+cd ~/pokerscribe && mkdir -p ~/bots/big-tree/tables && cp ~/abstraction/k200/{flop,turn,river}.abs ~/bots/big-tree/tables/ && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-after-2.env artifacts --download ~/bots/big-tree --only 'after-big-tree-small.bps' && mv ~/bots/big-tree/after-big-tree-small.bps ~/bots/big-tree/strategy.bps
+```
+
+**4. Play.** The table opens after about 10 seconds. Press the green button.
+
+```
+cd ~/pokerscribe && ./run_mac.sh --play --against council --bot ~/bots/big-tree/strategy.bps
+```
+
+**From the next time on** this is enough. The table remembers the bot:
+
+```
+cd ~/pokerscribe && ./run_mac.sh --play
+```
+
+## On a PC with Windows
+
+First do step 3 on the Mac. Steps 1, 2 and 4 there aren't needed for the PC.
+
+**1. Take the bot to the PC.** On the Mac: in the Finder press Shift, Cmd and H, open the folder `bots`, and copy the whole folder `big-tree` to a USB stick or into your cloud drive. On the PC: open the Explorer, click into the address bar at the top, type
+`%USERPROFILE%`, press Enter. Make a new folder there, call it `bots`, and put `big-tree` into it.
+
+**2. Get PokerScribe.** Open its page on GitHub in the browser. Click the green button **Code**, then **Download ZIP**. Right-click the file you got, then **Extract All**.
+
+**3. Open PowerShell.** Open the new folder until you see `play_windows.cmd` in it. Click into the address bar at the top, type `powershell`, press Enter. A new window opens.
+
+**4. Play.** Copy this line into the new window and press Enter:
+
+```
+.\play_windows.cmd -Against council -Bot "$HOME\bots\big-tree\strategy.bps"
+```
+
+The first time it probably says that Python and Rust are missing, and shows a line for each that installs it. Copy the line, press Enter, wait until it is through. If it asks whether you agree, type `Y` and press Enter; if Windows asks for permission, click Yes.
+Then copy the line from step 4 again and press Enter. It works for some minutes by itself, then the table opens.
+
+**From the next time on** double-click `play_windows.cmd`. The table remembers the bot.
+
+## At the table
+
+| Do | Key |
+| --- | --- |
+| Fold | F |
+| Check or call | C |
+| Bet or raise | R, then the number, then Enter |
+| Next hand | Enter |
+
+Everything has a button too. **What would our bot do here?** shows how our bot would play your cards. All the rest is in [PLAY_TABLE.md](PLAY_TABLE.md).
+
+## If something goes wrong
+
+| What you see | What to do |
+| --- | --- |
+| "The strategy file isn't there" | The folder is in the wrong place. In `bots` there must be `big-tree`, and in that `strategy.bps` and the folder `tables` |
+| Windows warns about a file from the internet | "More info", then "Run anyway" |
+| "There is no strategy file on this computer yet" | Start once with the long line from step 4 |
+| Anything else | Copy what the window says and give it to Claude |

@@ -3,6 +3,8 @@
 A window with a poker table. You sit in one seat, our bots sit in the other five. It is play chips only, on your own computer,
 without the internet.
 
+**Only want to play against our best bot?** [PLAY_OUR_BEST_BOT.md](PLAY_OUR_BEST_BOT.md) is the short way, step by step.
+
 ![Your turn, dark](play_table_dark.png)
 
 ## Start it
@@ -184,27 +186,14 @@ disk piece by piece, never loaded whole, so its size matters for the disk and no
 ### Our full-size bot, in the small form
 
 Our best bot's file has 16.5 GB. **In the small form it has 0.99 GB, and not one answer changed** (`docs/research/runs/exam/after2/RESULTS.md`). It was made on 25 December 2026 and lies in
-the project's storage. The table plays either form. To get it:
+the project's storage. The table plays either form.
 
-**1. The engine part again**, if it was built before 25 December 2026: the old one doesn't know the small form. It takes a few minutes.
+**How to get it and play, step by step, on a Mac and on a PC: [PLAY_OUR_BEST_BOT.md](PLAY_OUR_BEST_BOT.md).**
 
-- Mac: `./tools/play/setup_engine.sh --again`
-- Windows: `.\play_windows.cmd -Again`
-
-**2. The folder `big-tree`,** with the file and its card groups (0.14 GB).
-
-- **On the Mac that started the job:** the two lines of `docs/research/runs/exam/after2/LAUNCH.md`, step 10. They make `bots/big-tree` in your user folder.
-- **For a PC, or any other computer:** copy that whole folder from the Mac, with a USB stick or your own cloud drive, into a folder `bots` in your user folder there. In Windows' Explorer the
-  address `%USERPROFILE%` opens your user folder. The PC needs no Google login.
-- **Without the Mac:** Google's own program does it too (`winget install -e --id Google.CloudSDK`, then `gcloud.cmd auth login` with the project's account). But then you need the name of the storage,
+- **The engine part must be from 25 December 2026 or later:** an older one doesn't know the small form. Again: `./tools/play/setup_engine.sh --again`, on Windows `.\play_windows.cmd -Again`.
+- **Without the Mac:** Google's own program gets the file too (on Windows `winget install -e --id Google.CloudSDK`, then `gcloud.cmd auth login` with the project's account). But then you need the name of the storage,
   which isn't in this repository, and the three card files, which don't lie beside the bot's file there. So the copy from the Mac is simpler.
-
-**3. Play.** The table remembers the file, so this is needed once. After that the usual line is enough:
-
-- Mac: `./run_mac.sh --play --against council --bot "$HOME/bots/big-tree/strategy.bps"`
-- Windows: `.\play_windows.cmd -Against council -Bot "$HOME\bots\big-tree\strategy.bps"`
-
-Back to the small bot: Settings, and empty the field with the file.
+- **Back to the small bot:** Settings, and empty the field with the file.
 
 **What to expect,** measured on Linux with 4 cores and a lab file of the same tree, with fewer card groups. Nobody has tried it on a Mac or a real PC:
 
