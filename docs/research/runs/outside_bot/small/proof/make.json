@@ -1,0 +1,22 @@
+{
+  "bytes_new": 4221849608,
+  "bytes_old": 28295060078,
+  "entries": 2375883342,
+  "entries_of_lines": 2375883343,
+  "entries_two_lines_share": 2,
+  "lines": 44898297,
+  "lines_asked_with_nothing": 5805597,
+  "lines_by_street": [
+    1189522,
+    5752430,
+    13830060,
+    24126285
+  ],
+  "lines_walked": 45056843,
+  "most_memory": 9365487616,
+  "rest": 0,
+  "rest_no_line": 0,
+  "rest_other_moves": 0,
+  "seconds": 2058,
+  "wrongly_guessed_entries": 1047315
+}

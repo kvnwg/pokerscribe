@@ -20,7 +20,7 @@ if [ "$1" = stream ]; then
     for ((at = 0; at < size; at += step)); do
       end=$((at + step < size ? at + step : size)); have=0
       for try in 1 2 3 4 5 6 7 8 9 10; do
-        get -r "$at-$((end - 1))" -o "$piece" "$PAGE/$name" || { sleep 5; continue; }
+        get -r "$at-$((end - 1))" -o "$piece" "$PAGE/$name" || { sleep 60; continue; }
         have=$(wc -c < "$piece"); [ "$have" -eq $((end - at)) ] && break
       done
       [ "$have" -eq $((end - at)) ] || { echo "the download of $name stopped at $at" >&2; exit 1; }
