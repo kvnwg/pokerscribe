@@ -65,6 +65,11 @@ impl Notes {
         Ok(notes)
     }
 
+    /// By kind, then by model: the logarithm of the chance that it gave to all the player was seen doing.
+    pub fn foretold(&self) -> &[Vec<f64>] {
+        &self.models
+    }
+
     /// What the player has paid and we haven't used yet, in big blinds.
     pub fn paid(&self) -> f64 {
         self.paid

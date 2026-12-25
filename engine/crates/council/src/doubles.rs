@@ -285,7 +285,7 @@ pub(crate) fn holding(hand: [Card; 2], board: &[Card], dice: &mut Dice) -> Holdi
     }
 }
 
-fn before(hand: [Card; 2]) -> Holding {
+pub(crate) fn before(hand: [Card; 2]) -> Holding {
     let starts = Starts::get();
     let mut x = [0.0; HOLDING];
     let (a, b) = ((hand[0] / 4) as f32, (hand[1] / 4) as f32);
@@ -304,7 +304,7 @@ fn before(hand: [Card; 2]) -> Holding {
     x
 }
 
-fn after(place: f32, kind: u8) -> Holding {
+pub(crate) fn after(place: f32, kind: u8) -> Holding {
     let mut x = [0.0; HOLDING];
     x[10] = place;
     x[11] = place * place * place;

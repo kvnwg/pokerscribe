@@ -114,7 +114,7 @@ impl Boards {
         }
     }
 
-    fn on(&self, street: usize) -> &OnBoard {
+    pub(crate) fn on(&self, street: usize) -> &OnBoard {
         self.0[street - 1].as_ref().expect("the board was seen when the player acted")
     }
 }

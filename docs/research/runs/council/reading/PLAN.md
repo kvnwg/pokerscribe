@@ -1,0 +1,79 @@
+# Reading weak players better: the plan
+
+Written on 25 December 2026, 02:05 UTC, before the first counted figure. $0: one free container.
+
+## What is asked
+
+The council's models tell it what weaker players would do (`engine/crates/council/README.md`). Somebody who has 200 other people of the right maker wins 207 bb/100 more than our file. Our four kinds of model, averaged and without
+caution, win 102 (`../room/README.md`). Can we read the players better, and get a part of the 105 between them? **And not by knowing the exam's makers: a gain counts only if it is still there without the related kind of model.**
+
+## First a cheap measure: bits
+
+A model says how likely each move of a player was. The number of bits is minus the logarithm (base 2) of that chance. Fewer bits: better foretold. **Bits lost** are the bits above those of the truth, the player's own strategy.
+
+**How it is taken** (`engine/crates/council/examples/bits.rs`, read by `bits.py` here). The plain file plays sessions of 360 hands with five players of one maker. A council's notes are taken after 0, 10, 30, 100 and 300 hands. Each time they foretell
+the **same 60 hands**, the last ones. None of these players change, so that is fair, and all figures are about the same decisions. Every decision of the five counts, also after we have folded, because we see those too.
+
+Only the kind of move is foretold (fold, check, call, raise), not the size of a bet.
+
+**Who foretells:**
+
+| Name | What it is |
+| --- | --- |
+| the truth | the player itself |
+| the right maker | 200 others of the same maker, the 12 that fit the notes best, each weighed by its fit |
+| G, T, D, R | each of our four kinds alone: its 12 best, weighed by their fit |
+| the average | step 3 of the room: each kind reads the hand by itself, then the plain average of the four |
+| the pot | all 48 in one list, weighed by their fit whatever their kind |
+| our file | as if the player were one of us |
+
+**Which measure is the right one?** We know the chips of four of these (without any caution, together): truth 259, maker 207, average 102, pot 71. So a good measure puts them in this order. Six measures are tried, in this order of preference:
+
+| | Bits of | Over |
+| --- | --- | --- |
+| A | the move, by what everybody sees | all decisions |
+| B | the move, if one knows the player's cards: what does this player do **with this hand**? | all decisions |
+| C | the move and the cards together (A, and how likely the hand really held was) | all decisions |
+| D | as B | only against a bet |
+| E | as B | only after the flop |
+| F | as B, each decision counted by the size of the pot | all decisions |
+
+**The rule:** the first one in this list that puts all four known ones in the order of their chips, at the three kinds together, and none of them wrongly by more than two errors at a single kind. If none does, the closest one is used, and the README says so.
+If time allows, the four kinds alone (G, T, D, R) are played for chips too: then there are eight known ones and not four.
+
+## The candidates
+
+**Everything a candidate needs to be told is learned on our own practice players, never on the exam's** (`engine/crates/council/src/practice.rs`): fresh ones from our four makers, none of them in the council's library. G and R are drawn anew. T and D are
+other people, from the audit's "odd" files, which the library never saw. **At a table of one maker, its own kind of model is taken away** (T and D are related and go together). So the numbers are learned where the right maker is missing, as at a real table.
+
+1. **Softer weights.** Within a kind, a model counts by its fit to the power a. Between the kinds, a kind counts by its fit to the power b. The average is a = 1, b = 0. The pot is a = 1, b = 1. Both are tried from 0 to 1, and also falling with the hands seen.
+2. **Fitted models.** Every model asked gets small corrections during the session, by kind of spot, so that it folds, calls and raises as often as this player did. They are pulled back to nothing when there are few hands. How strongly is learned on the practice players.
+3. **More kinds of our own**, if 1 and 2 leave much.
+4. **A learned reader.** Only an estimate, then the manager decides.
+
+**What counts as better in bits:** fewer bits than the average, by the measure chosen above, after 30, 100 and 300 hands taken together, **without the related kind of model**, by 2.5 errors, at the exam's three tuning kinds together, and not clearly worse (2 errors) at any one.
+The session is the unit of every error. The candidates' numbers are fixed on the practice players first. The exam's tuning players are then read once for each candidate.
+
+## Then the table
+
+The best one or two play in `room` beside step 3, on the same sessions, players and cards: first without caution, then with today's (one error off, the hedge, the gate, the account).
+
+**A candidate counts if, without the related kind of model, it wins more than step 3 without that kind, by 2.5 errors, the three kinds together, priced.** With caution it is compared with the average with the same caution. Beside it stand the figures with all four
+kinds. Whatever is proposed must win again on fresh players and cards.
+
+The `gut` kind was used for choosing by the other session. It is read once at the end, when the candidate is fixed, and only as a hint. The fresh kind of another session (`engine/crates/folk`) is never looked at.
+
+## Seeds
+
+| What | Players | Cards |
+| --- | --- | --- |
+| Trials, never counted | 1,316,605 and 1,317,881 | 1,317,881 |
+| Bits of the known ones: the room's own players | 1,316,608 | 1,317,882 |
+| Bits of the candidates | 1,316,693 | 1,317,883 |
+| Practice players, for learning | 1,317,891 | 1,317,892 |
+| Practice players, for checking what was learned | 1,317,893 | 1,317,894 |
+| Chips, beside step 3 | 1,316,608 | the room's 1,317,731, 1,317,732, 1,317,733 |
+| Chips, fresh players and cards | 1,316,694 | 1,317,901 (formula), 1,317,902 (amateur), 1,317,903 (learned) |
+
+40 sessions a kind. The others are held for follow-ups. The 200 others of the right maker are the room's (1,317,723). The lab file is made as in the room's plan: 60 card groups, 128 hands a deal, 30 million rounds, training 1,317,721. Four threads don't
+train the same file twice, so it isn't theirs to the last digit.

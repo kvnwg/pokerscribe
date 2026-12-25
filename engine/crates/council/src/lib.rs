@@ -28,6 +28,7 @@ pub mod learned;
 pub mod models;
 pub mod notes;
 pub mod playout;
+pub mod practice;
 pub mod reading;
 pub mod rule;
 pub mod spot;
