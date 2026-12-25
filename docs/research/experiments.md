@@ -12481,6 +12481,18 @@ bb/100 over R4 in the same seat, both tests together:
 - **The play table** opens the small file with the council in about 10 seconds, takes 1.1 GB of memory, and a bot thinks half a second at the longest. Tried on Linux only.
 - No strength question was asked, nothing is adopted. `runs/small_own_file/RESULTS.md`; seeds 1,318,226 and 1,318,229 to 233, and the exam's tuning seed 1,316,672 again.
 
+## Where the outside bot's lead comes from: three quarters of it is bet sizes our file doesn't know (25 Dec 2026, $0)
+
+Our lab file (`big-tree`'s tree, 60 card groups, 40 minutes on 4 cores) asks B's file at decisions of one kind (`borrow:`, `engine/crates/search/src/borrow.rs`). 2,000,000 deals a version and table, shares averaged over every order of repair. A reading:
+nothing is adopted. Page, programs and rows: `runs/outside_bot/WHERE.md`.
+
+- **B is 3.75 ± 0.21 ahead of the lab file.** Before the flop 1.40 ± 0.14 of it, the flop 0.61 ± 0.09, the turn 0.71 ± 0.08, the river 1.03 ± 0.07.
+- **Foreign sizes explain 74% ± 5% of it** (2.94 ± 0.24 among five of B, 2.63 ± 0.16 among five of ours). Against players who know them, the same sizes bring B nothing (+0.04 ± 0.17).
+- **Which ones:** re-raises before the flop 1.37 ± 0.11, first raises 0.73 ± 0.14, bets on the flop 0.65 ± 0.06, on the turn and river 0.10 ± 0.02. B re-raises to 1.25 pots and opens to 2 big blinds; our tree knows neither.
+- **Borrowing as a bot:** B wherever nobody else limped gains 3.51 ± 0.19 among strong files and isn't better than ours at the exam's weak kinds (-0.93 ± 0.49). B only after a foreign size gains 1.58 ± 0.12 (3.16 of B's 4.13 among five of B), with no loss shown at weak tables
+  (-0.23 ± 0.51, folk -1.51 ± 2.14) or to fcpa6 (+2.44 ± 1.68). B only after the flop loses 4.88 ± 1.72 more to fcpa6 than ours.
+- **Not shown:** any of it for `big-tree`, whose whole gap to B (1.3) is smaller than the lab file's leak. The rented machine's step for that is written (`runs/outside_bot/where/step.json`), not launched.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

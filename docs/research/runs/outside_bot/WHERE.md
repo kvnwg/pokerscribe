@@ -48,7 +48,7 @@ Minus our file alone, bb/100. Two million fresh deals among strong files, 12,000
 | --- | --- | --- | --- | --- |
 | Always (that is B) | +3.92 ± 0.20 | -0.80 ± 0.57 | -4.30 ± 2.38 | +0.97 |
 | **After a size that we don't know (`foreign`)** | +1.58 ± 0.12 (+3.16 among five of B, 0 among five of ours) | -0.23 ± 0.51 | -1.51 ± 2.14 | +2.44 ± 1.68 |
-| But where somebody else limped | **+3.51 ± 0.19** | -0.93 ± 0.49 | +0.07 ± 1.93 | +1.02 ± 1.82 |
+| Always, but where somebody else limped | **+3.51 ± 0.19** | -0.93 ± 0.49 | +0.07 ± 1.93 | +1.02 ± 1.82 |
 | After the flop | +2.32 ± 0.17 | +1.18 ± 0.49 | -4.15 ± 2.09 | **+4.88 ± 1.72** |
 | After the flop, in pots of two | +1.93 ± 0.16 | +0.61 ± 0.41 | -0.64 ± 1.65 | **+4.97 ± 1.70** |
 | After the flop, but where somebody else limped | +1.89 ± 0.16 | +0.60 ± 0.41 | -1.73 ± 1.66 | +3.28 ± 1.60 |
