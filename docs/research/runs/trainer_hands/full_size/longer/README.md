@@ -1,0 +1,53 @@
+# Going on after 1.6 billion rounds: the lab ($0, 25 December 2026)
+
+What `../LONGER.md` builds on. **Written before any file was read** (the first legs were training, 05:50 UTC).
+
+## The questions
+
+The full-size training ends after about 1.6 billion rounds, with discounts (early rounds count less) made for that length. If it goes on to 4.8 billion:
+
+1. **Room.** Its regrets are whole numbers that stop at a largest value, 21.5 million big blinds at 100 units a big blind. Can it go on at 25 units, which leaves four times the room, and lose nothing?
+2. **Discounts.** Is it as good as a training planned for 4.8 billion from the start, whose discounts would end at 1.3 billion rounds, not at 0.45?
+
+## The trainings
+
+`lab.sh`. Three players, today's tree, all 200 card groups, 128 hands a deal, one thread each, two seeds. The table is small (5.4 million situations), so it gets as far as a full-size file does with six players: `../../RESULTS.md` used it for the same reason. 27 million
+rounds stand for 4.8 billion, 9 million for 1.6.
+
+| Name | Up to 9 million rounds | From there to 27 million |
+| --- | --- | --- |
+| `planned` | Discounts for 27 million: they end at 7.3 | |
+| `same` | Discounts for 9 million: they end at 2.4 | Goes on as it is |
+| `quarter` | The same checkpoint as `same` | At 25 units a big blind, the floor still 3.1 million big blinds below zero |
+| `again` | The same checkpoint | At 25 units, and discounts start again until 13.1 million rounds. The first 9 million then weigh as much as in `planned` |
+
+Files at 9, 13.5, 18, 22.5 and 27 million rounds: one, two, three and four hours of the real run.
+
+**The reading** is the audit's exact evaluator with two sets of card tables (`../../programs/two_tables.patch`): every file alone among two strangers and one stranger among two of it, the same deals for all. The stranger sorts cards by strength alone, on tables of its own.
+Direct matches between our own files are reported beside it and decide nothing.
+
+## The rule
+
+The measure is **what the last doubling brings**: `quarter` after 27 million rounds against `quarter` after 13.5 million, the mean of the two trainings. Call it D. Three players' bb/100 aren't six players', so a loss is judged by this and not by itself.
+
+1. **25 units lose nothing** if `quarter` isn't behind `same` by more than a quarter of D, and not by 2.5 errors.
+2. **Going on is as good as planning it** if `quarter` isn't behind `planned` by more than a quarter of D, and not by 2.5 errors.
+3. **Discounts start again in the kit** only if `again` is ahead of `quarter` by 2.5 errors and in both trainings. Otherwise they stay off, the simpler way.
+
+If 1 or 2 fails, that goes to the owner with its size, before anything else.
+
+**What it can't show:** six players, 62 threads, the bigger tree, or regrets that really come near the largest value (here they reach about 1% of it). Two trainings a way are few.
+
+Seeds: trainings 1,317,827 and 1,317,828, the stranger's 1,317,829, its card tables 1,317,830, the matches 1,317,832 (`docs/research/seeds.json`, "many-cores").
+
+## The toy game (measured)
+
+Two-player Leduc, where the distance to perfect play can be computed (NashConv, 0 is perfect). 16 seeds a way, one thread, the same plan as above (`engine/crates/cfr/examples/going_on.rs`):
+
+| Rounds in all | A third of them alone | Planned that long | Went on | At a quarter of the units | And discounts again to 48.5% | To 70% | To the end |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 300,000 | 0.0860 | 0.0563 ± 0.0005 | -0.0014 ± 0.0006 | -0.0015 ± 0.0009 | -0.0012 ± 0.0007 | -0.0006 ± 0.0009 | +0.0004 ± 0.0008 |
+| 1.2 million | 0.0505 | 0.0317 ± 0.0003 | -0.0003 ± 0.0004 | -0.0003 ± 0.0004 | -0.0004 ± 0.0004 | +0.0008 ± 0.0005 | +0.0014 ± 0.0005 |
+| 4.8 million | 0.0282 | 0.0174 ± 0.0002 | -0.0003 ± 0.0002 | -0.0003 ± 0.0002 | -0.0003 ± 0.0002 | +0.0005 ± 0.0002 | +0.0008 ± 0.0002 |
+
+The last five columns are the distance to the one planned that long, seed by seed: below zero is better. **Going on is as good as planning it, and a quarter of the units costs nothing.** Discounts that run much longer are worse here.
