@@ -148,9 +148,10 @@ seeds 1,316,654 to 1,316,657. **The figures say nothing about any full-size file
 - **With the switch on "no" the plain file's tables are the same to the last digit**: all 36 tables of the file and of `twin`, both tests and both seatings.
 - **The page gives an answer for each version.** Both won clearly at the weak tables (+3.21 ± 0.53 and +18.53 ± 1.91 over the lab's R4), and neither got a verdict: the outside bot's tables have only 60 sessions there,
   too few for the limits among strong files. The page says so, and that nothing more will come.
-- **Today's engine plays the frozen council's very hands** (`same_council.py`). The council was frozen in commit 97198bb2, and the engine has changed since: #380, #382, the play table (#383) and the trainer's repair for many cores. Each time the build
-  of that day and the new one played the same council's tables: 14 tables, 528 sessions, every seat the same to the last digit, and in about 370 of them the council played moves of its own. **The mark in `settings.json` is that of the code with the trainer's
-  repair in it.** Step 2 of the launch refuses any other code, so it also refuses main until the repair is merged.
+- **Today's engine plays the frozen council's very hands** (`same_council.py`). The council was frozen in commit 97198bb2, and the engine has changed since: #380, #382, the play table (#383) and the trainer's repair for many cores (#386). Each time the build
+  of that day and the new one played the same council's tables: 14 tables, 528 sessions, every seat the same to the last digit, and in about 370 of them the council played moves of its own. **The mark in `settings.json` is that of main with #386 in it.**
+  Step 2 of the launch refuses any other code. The mark covers the `src` folders of the council's crate and of the 11 crates that it uses, and the council's data. It doesn't see a changed version in
+  `engine/Cargo.lock`, a changed `Cargo.toml`, `eval/build.rs` or `arena/agents.json`: hold such changes back until the exam has run, or replay.
 - **`off6` runs and is read.** It wins 18.69 ± 10.83 more from the bigger tree's file than from the lab's R4. Those are only 1,000 deals, too few to say how much; the exam plays 100,000.
 
 ## Trade-offs
