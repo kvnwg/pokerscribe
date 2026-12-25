@@ -21,6 +21,16 @@ rounds stand for 4.8 billion, 9 million for 1.6.
 | `quarter` | The same checkpoint as `same` | At 25 units a big blind, the floor still 3.1 million big blinds below zero |
 | `again` | The same checkpoint | At 25 units, and discounts start again until 13.1 million rounds. The first 9 million then weigh as much as in `planned` |
 
+**Changed at 06:20 UTC, with no file read yet: `again` isn't trained, and three other trainings are.** The toy game had just shown (last table below) that the floor costs strength once the largest regrets grow past it. The floor is the value that no regret falls below, 3.1 million
+big blinds below zero. In the lab the largest regrets are a twentieth of that, so the trainings above can't see it. In the full-size run they should pass it (4.5 to 9 million expected at the end of the first run, 9 to 17 after this one). So the same is asked with a floor as close as there: 90,000
+big blinds, about half of the largest regret after 9 million rounds.
+
+| Name | Up to 9 million rounds | From there to 27 million |
+| --- | --- | --- |
+| `low` | As `same`, with the floor at 90,000 | |
+| `kept` | The checkpoint of `low` | At 25 units, the floor stays at 90,000 |
+| `lowered` | The checkpoint of `low` | At 25 units, the floor goes down out of reach (3.1 million) |
+
 Files at 9, 13.5, 18, 22.5 and 27 million rounds: one, two, three and four hours of the real run.
 
 **The reading** is the audit's exact evaluator with two sets of card tables (`../../programs/two_tables.patch`): every file alone among two strangers and one stranger among two of it, the same deals for all. The stranger sorts cards by strength alone, on tables of its own.
@@ -32,7 +42,9 @@ The measure is **what the last doubling brings**: `quarter` after 27 million rou
 
 1. **25 units lose nothing** if `quarter` isn't behind `same` by more than a quarter of D, and not by 2.5 errors.
 2. **Going on is as good as planning it** if `quarter` isn't behind `planned` by more than a quarter of D, and not by 2.5 errors.
-3. **Discounts start again in the kit** only if `again` is ahead of `quarter` by 2.5 errors and in both trainings. Otherwise they stay off, the simpler way.
+3. **Discounts don't start again in the kit**: the simpler way. `again` was meant to ask, and the toy game sees no gain.
+4. **The kit lowers the floor** (added at 06:20 UTC, before any file was read) unless `lowered` is behind `kept` after 27 million rounds by 2.5 errors. What the floor has cost by then is `kept` against `quarter`, what lowering it leaves of that is `lowered` against `quarter`, and what the first run's own
+   file loses is `low` against `short` after 9 million.
 
 If 1 or 2 fails, that goes to the owner with its size, before anything else.
 
