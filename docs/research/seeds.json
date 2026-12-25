@@ -1063,7 +1063,7 @@
       "name": "search-road",
       "milestone": "later",
       "seeds": [1318911, 1318960],
-      "use": "The road to full search on the bigger tree (docs/research/runs/search_road/README.md, $0). Training the lab files: 1,318,911 (10 card groups, to try programs on), 1,318,912 (the file that gets search), 1,318,913 (the stranger, its card groups with 1,318,914). Leaf tables 1,318,915 to 1,318,917. Comparing ways to get leaf values 1,318,921 to 1,318,925. The lab match: among strangers 1,318,931, among five of the outside bot 1,318,932, among copies 1,318,933, at the weak tables 1,318,934 to 1,318,936. Practice and speed, never counted, 1,318,951 to 1,318,960. The rest held.",
+      "use": "The road to full search on the bigger tree (docs/research/runs/search_road/README.md, $0). Training the lab files: 1,318,911 (10 card groups, to try programs on), 1,318,912 (the file that gets search), 1,318,913 (the stranger, its card groups with 1,318,914). Leaf tables 1,318,915 to 1,318,917. Comparing ways to get leaf values 1,318,921 to 1,318,925. The lab test (PLAN.md there), the lab file in the seat: among strangers 1,318,931, among five of the outside bot 1,318,932, among copies 1,318,933, at the weak tables 1,318,934 to 1,318,936. The outside bot's file in the seat: 1,318,937 to 1,318,940. Practice and speed, never counted, 1,318,951 to 1,318,960. The rest held.",
       "registered_in": "docs/research/runs/search_road/README.md",
       "date": "2026-12-25"
     },
