@@ -1,16 +1,18 @@
 # How much is left at weak tables, and what leaves it there
 
-**Not final. Figures as of 25 December 2026, 01:40 UTC; the runs go on.** `PLAN.md` has what was fixed beforehand, and every change on the way. $0.
+**Not final: the choice between the two candidates, the confirming run, the council's arms at the very loose table and the second file are still being played.**** `PLAN.md` has what was fixed beforehand, and every change on the way. $0, 25 December 2026.
 
-## The answer so far
+## The answer
 
 **Very much is left.** Somebody who knows how the five weak players play, but never their cards, wins about **259 ± 5 bb/100** more than our plain file. Our safer council wins about 12 more on the same cards.
 
-**Two steps leave most of it:** our models aren't the right people (106 ± 8), and all four kinds of model must agree (64 ± 6).
+**Not knowing the player costs more than our caution, but our caution is the part we can change now.** Our models aren't the right people: that costs 155 in two steps. That all four kinds of model must agree costs 64. The other cautions together cost 25.
+
+**The change to build next: the four kinds vote by their average, and the least hopeful one no longer decides alone.** All other cautions stay. Which of two ways to do that is proposed is being decided by a rule written beforehand (below).
 
 ## Who knows what: bb/100 more than the plain file
 
-Priced, the three weak kinds together. 160 sessions a kind for step 1. The others have 80 at the formula kind and 40 at the two others so far.
+Priced, sessions of 300 hands. 160 sessions a kind for step 1. The others have 80 at the formula kind and 40 at the two others.
 
 | Step | Formula | Amateur | Learned | Together | This step |
 | --- | --- | --- | --- | --- | --- |
@@ -23,34 +25,96 @@ Priced, the three weak kinds together. 160 sessions a kind for step 1. The other
 | 7. The gate: the frozen council | +20 ± 3 | +12 ± 6 | +16 ± 3 | **+16 ± 2** | -1 ± 1 |
 | 8. The account: the safer council | +15 ± 2 | +10 ± 5 | +10 ± 2 | **+12 ± 2** | -4 ± 1 |
 
-The chips won say the same: +263 ± 6 for step 1.
+- **The chips won say the same:** +263 ± 6 for step 1.
+- **The errors of the steps are larger than planned.** The plan wanted 1 at most. The runs were slower than expected, so the steps have fewer sessions. The order of the steps is clear all the same.
+- **What a step costs depends on the order.** The hedge and one error off cost little after "all four agree", because few moves are left by then. Taken off the truth, the two cost 110 ± 4.
+- **More play-outs don't help the truth:** +249 ± 7 with 8 times the deals.
 
-**Beside the steps:**
+**The truth is a measuring tool, never a bot.** It can't sit an exam. It is also no promise: it is today's way of deciding with perfect knowledge, and these players never adjust to being exploited.
 
-| | Together |
-| --- | --- |
-| The truth, 8 times the deals | +249 ± 7, no more than with the usual deals |
-| The truth, with one error off and the hedge | +149 ± 3 |
-| One pot for all models, 4 times the deals, with one error off, the hedge and the gate | **+46 ± 4** |
+## How fast we learn
 
-**The one pot** drops the agreement. All models of all kinds are in one list, and each counts as much as it foretold the player.
+| bb/100 more than the plain file | Hands 1 to 30 | 31 to 100 | 101 to 300 |
+| --- | --- | --- | --- |
+| The truth | +251 ± 11 | +263 ± 8 | +259 ± 5 |
+| The right maker, other people | +213 ± 20 | +206 ± 15 | +207 ± 8 |
+| Our four kinds, their average, no caution | +108 ± 18 | +92 ± 12 | +104 ± 7 |
+| All four must agree | +43 ± 9 | +30 ± 5 | +39 ± 3 |
+| The frozen council | +13 ± 4 | +11 ± 3 | +18 ± 3 |
+| The safer council | +13 ± 4 | +8 ± 2 | +13 ± 3 |
+| The average with the usual caution | +17 ± 9 | +46 ± 8 | +64 ± 5 |
+| The average with the account | +17 ± 9 | +34 ± 7 | +41 ± 4 |
 
-## Is the pot only good at players it knows?
+**The notes teach us almost nothing about which model is right.** Without caution we win as much in the first 30 hands as in the last 200. What the hands do is open the gate and shrink the hedge. So "learn faster" isn't a matter of more hands. It needs notes that say more about the player.
 
-The doubt: its models come from the same workshops as the test players. The rule was written before (`PLAN.md`): it holds if it beats the frozen council by 2.5 errors in both tests.
+## Where it is left
 
-| bb/100 more than the plain file | Frozen council | One pot | The pot's lead | Errors |
+The truth, 160 sessions a kind, in bb/100:
+
+| By street | | By players still in | |
+| --- | --- | --- | --- |
+| Before the flop | +42 ± 2 | One other | +179 ± 3 |
+| Flop | **+145 ± 3** | Two others | +66 ± 2 |
+| Turn | +42 ± 2 | Three others | +15 ± 1 |
+| River | +30 ± 2 | Four or five | -1 ± 1 |
+
+| By move | The truth | The safer council | The average with the account |
+| --- | --- | --- | --- |
+| Bets a weak hand where the file checks (bluffs more) | **+68** | +2.1 | +6.8 |
+| Bets a good hand where the file checks (value) | +42 | +1.8 | +5.8 |
+| Raises where the file folds | +33 | +2.7 | +4.1 |
+| Folds where the file stays in | +28 | +1.9 | +6.2 |
+| A bigger bet, within the file's sizes | +26 | +0.6 | +4.8 |
+| A bigger bet, above the file's biggest | +18 | +0.1 | +3.2 |
+| Raises a good hand where the file calls | +16 | +0.9 | +3.0 |
+| Checks or calls where the file bets | +16 | +0.2 | +1.6 |
+| A smaller bet | +8 | +0.6 | +0.4 |
+| Raises a weak hand where the file calls | +3 | +0.0 | +0.2 |
+| Calls where the file folds | 0 | +1.0 | +1.4 |
+
+**More than half is on the flop, and the most is in betting more, with weak hands and good ones alike.** Bigger bets than the file's menu are worth 18 to the truth. Folding less by calling is worth nothing. Raising instead of folding is worth 33.
+
+## The two candidates
+
+Both drop the agreement of all four kinds. Everything else stays: one error off, the hedge, the gate, and the account for the version to be fielded.
+
+- **The average:** the four kinds vote, and the plain average of their figures decides.
+- **The one pot:** all models of all kinds are in one list, and each counts as much as it foretold the player. 4 times the deals.
+
+| bb/100 more than the plain file, 40 sessions a kind | Formula | Amateur | Learned | Together |
 | --- | --- | --- | --- | --- |
-| The three kinds, all models | +16 ± 2 | +46 ± 4 | +30 ± 4 | 7.5 |
-| **Test 1:** the three kinds, without the related kind of model | +13 ± 2 | +29 ± 4 | **+16.0 ± 4.5** | **3.6** |
-| **Test 2:** the blind kind (`gut`), 80 sessions | +38 ± 3 | +59 ± 7 | **+21.1 ± 7.0** | **3.0** |
-| The blind kind, both with the account | +30 ± 3 | +42 ± 7 | +12.5 ± 6.7 | 1.9 |
+| The frozen council | +17 | +12 | +16 | +15 ± 3 |
+| The safer council | +16 | +10 | +10 | +12 ± 2 |
+| **The average** | +75 | +32 | +58 | **+55 ± 4** |
+| **The average with the account** | +55 | +20 | +37 | **+37 ± 4** |
+| The one pot | +64 | +10 | +64 | +46 ± 4 |
+| The one pot with the account | +47 | +14 | +41 | +34 ± 3 |
+| The one pot without any caution | +119 | +27 | +67 | +71 ± 7 |
 
-**It holds.** About half of its lead at the three kinds was knowing the maker. With the account, its lead at the blind kind isn't clear.
+**Weighing by fit doesn't help.** Without any caution the pot wins 30 ± 9 less than the plain average of the four kinds.
+
+### Are they only good at players they know?
+
+Their models come from the same workshops as the test players. So both played again without the related kind of model, and at the blind kind (`gut`), written by somebody who never saw the council. The rule was written before: a candidate holds if it beats the frozen council by 2.5 errors in both tests.
+
+| bb/100 more than the plain file | Frozen council | The one pot | Its lead | The average | Its lead |
+| --- | --- | --- | --- | --- | --- |
+| **Test 1:** three kinds, without the related kind | +13 ± 2 | +29 ± 4 | +16.0 ± 4.5 (3.6 errors) | +26 ± 3 | +13.1 ± 3.2 (4.1 errors) |
+| **Test 2:** the blind kind, 80 sessions | +38 ± 3 | +59 ± 7 | +21.1 ± 7.0 (3.0 errors) | **+93 ± 7** | **+55.0 ± 6.4 (8.6 errors)** |
+
+**Both hold.** Three things to know:
+
+- **About half of the lead at the three kinds was knowing the maker.** Of the average's +55, +26 are left without the related kind.
+- **At amateur tables without our amateurs the average wins nothing:** -0.7 ± 6.0, and 10.1 ± 5.9 less than the frozen council. The three other kinds don't know such players.
+- **The blind kind isn't blind any more** for either candidate. The final test needs a fresh one.
+
+### Which one, by the rule
+
+Being played: the three arms with the account, without the related kind of model (`PLAN.md`, 01:56 UTC).
 
 ## The very loose table
 
-B0, our old rule engine, wins 56.4 ± 2.3 bb/100 more there than our plain file: +71.6 ± 2.3 against +15.2 ± 1.7, 1,600 sessions, the same cards, in chips. The other arms follow.
+B0, our old rule engine, wins 56.4 ± 2.3 bb/100 more there than our plain file: +71.6 ± 2.3 against +15.2 ± 1.7, 1,600 sessions, the same cards, in chips. The council's arms and the truth follow.
 
 ## To run it again
 
@@ -59,3 +123,5 @@ cd engine && cargo build --release -p council --example room
 bash docs/research/runs/council/room/run.sh LAB ROOM          # the lab folder with the card tables and both files, and the program
 python3 docs/research/runs/council/room/room.py steps LAB/rows/1/*.csv
 ```
+
+The lab files are our own tree by the new trainer: 60 card groups, 128 hands a deal, 30M rounds, seeds 1,317,721 and 1,317,722. The tables, the cards' seeds and the sessions are in `PLAN.md`.
