@@ -1,0 +1,4 @@
+2026-12-25T20:58:37Z build
+2026-12-25T20:58:51Z card tables, 36 groups
+2026-12-25T21:01:06Z train mwi
+2026-12-25T23:42:05Z mwi trained: {"file":"/root/next-tree-lab/longer/files/mwi-time","gb":7.47,"rounds":100850027,"seconds":9600.0,"visited":100279789,"without_average":51296973}
