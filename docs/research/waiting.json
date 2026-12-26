@@ -111,7 +111,7 @@
    "waits_for": [
     "new-base-file"
    ],
-   "who": "claude/preflop-search-1"
+   "who": "claude/trainer-average-1"
   },
   {
    "name": "search-and-council",
