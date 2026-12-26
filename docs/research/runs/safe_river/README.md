@@ -84,7 +84,7 @@ Five forms are tried on one seed, so a form that passes must do it again on fres
 **What it can't show:** pots of three, the turn, big-tree itself.
 
 
-## 7. Results so far (14:50 UTC): the attacker and the outside bot's table
+## 7. Results so far (14:45 UTC): the attacker and the outside bot's table
 
 bb/100 more than `known=0.01` with 20% "any hand", 9,000 hands, 777 rivers. Attacker: what he wins outright with his real hands, 410 rivers.
 
@@ -103,3 +103,9 @@ bb/100 more than `known=0.01` with 20% "any hand", 9,000 hands, 777 rivers. Atta
 - **`safe=0.2&known=0.01` passes the first and the third condition** (+0.25 is 2.8 errors). The four other tables decide. I expected no form to get this far.
 - **Two of my expectations are wrong already.** `safe=0.9` gives the attacker no more than today's search does. And without `known=`, the safeguard with 5% or 20% beats today's 20% "any hand" (3.6 and 2.9 errors), for the same attacker. It is small: 0.3 to 0.4 of the 2 that the real hands are worth.
 - **Digit for digit?** The old call gives the old rows, every field (24 numbers, 67 rivers). With other forms beside them, 32 of the 410 attacked rivers and 84 of the 777 differ a little in the table's values, never in the attacker's: a line that comes up in less than 0.2% of play is played on by the file, and that share counts over all forms together. The earlier rows differ from each other in the same way.
+
+## 8. The repeat, written before the four other tables are read (14:50 UTC)
+
+- **Seed 1,319,853**, the same six runs, the same rule word for word. On it stand `known=0.01`, today's search, every form that passed on the first seed, and one new form: **`safe=0.05&known=0.01`**.
+- Why the new one: without `known=`, 5% did a little better than 20% on the first seed. So it is picked after a look, and the first seed can't judge it. If it passes on the fresh seed, that counts as its first pass, not its second: it needs another seed of the block (1,319,854).
+- If no form passes on the first seed, the repeat isn't run.
