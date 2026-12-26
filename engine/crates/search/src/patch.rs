@@ -43,7 +43,8 @@ use crate::street::pot_seats;
 use crate::table::ActionModel;
 use crate::table_preflop::off_menu_by;
 
-/// Names of a file with a patch: `patched:FILE|PATCH`, or `patched:FILE|PATCH?only=two-far` for the patch cut down ([`Patch::cut`]).
+/// Names of a file with a patch: `patched:FILE|PATCH`, and what makes the patch answer less often after a `?`, joined by `&`: `only=two-far`
+/// ([`Patch::cut`]), `from=X` ([`Patch::from`]).
 pub const PREFIX: &str = "patched:";
 const MAGIC: &[u8; 8] = b"PSPATCH1";
 /// Everybody's chips, and the big blind: a patch knows this table only.
@@ -53,7 +54,8 @@ pub const SEATS: usize = 6;
 
 /// A line before the flop: 0 a fold, 1 a check or call, otherwise what a raise was to.
 pub type Line = Vec<u16>;
-/// Marks a foreign player's own answers while a patch is made.
+/// Marks a foreign player's own answers while a patch is made. Before it, where its menu has several sizes, `FOREIGN - 1 - k`: the hand's one is
+/// the `k`-th ([`Maker::hands_size`]).
 const FOREIGN: u16 = u16::MAX;
 
 fn word(action: Action) -> u16 {
@@ -83,6 +85,16 @@ pub struct Answers {
 }
 
 impl Answers {
+    /// Adds the chances of other answers to the same line, which may have other moves.
+    fn add(&mut self, actions: &[Action], chances: &[f32]) {
+        let mut all = self.actions.clone();
+        all.extend(actions.iter().filter(|a| !self.actions.contains(a)));
+        let at = |of: &[Action], row: &[f32], a: Action| of.iter().position(|&x| x == a).map_or(0.0, |i| row[i]);
+        let rows = self.chances.chunks_exact(self.actions.len()).zip(chances.chunks_exact(actions.len()));
+        self.chances = rows.flat_map(|(x, y)| all.iter().map(|&a| at(&self.actions, x, a) + at(actions, y, a)).collect::<Vec<f32>>()).collect();
+        self.actions = all;
+    }
+
     fn row(&self, hand: [Card; 2]) -> Option<&[f32]> {
         let n = self.actions.len();
         let row = &self.chances[preflop_class(hand) as usize * n..][..n];
@@ -99,11 +111,13 @@ pub struct Patch {
     pub lines: HashMap<Line, Answers>,
     /// Only pots of two after a far raise ([`Patch::cut`]).
     cut: bool,
+    /// Only after a raise that is so many times ours ([`Patch::from`]).
+    from: Option<f64>,
 }
 
 impl Patch {
     pub fn new(ours: &str, foreign: &str, lines: HashMap<Line, Answers>) -> Result<Patch, String> {
-        Ok(Patch { menus: [blueprint::table_menus(ours)?, blueprint::table_menus(foreign)?], ours: ours.into(), foreign: foreign.into(), lines, cut: false })
+        Ok(Patch { menus: [blueprint::table_menus(ours)?, blueprint::table_menus(foreign)?], ours: ours.into(), foreign: foreign.into(), lines, cut: false, from: None })
     }
 
     pub fn save(&self, path: &Path) -> std::io::Result<()> {
@@ -160,15 +174,36 @@ impl Patch {
         Patch::new(&ours, &foreign, lines).map_err(|e| bad(&e))
     }
 
-    /// Opens what a name says: `PATCH` or `PATCH?only=two-far`.
+    /// Opens what a name says: `PATCH`, `PATCH?only=two-far`, `PATCH?from=1.6`, or both with `&`.
     pub fn open(name: &str) -> Result<Patch, String> {
-        let (path, only) = name.split_once('?').map_or((name, None), |(path, rest)| (path, Some(rest)));
-        let patch = Patch::load(Path::new(path)).map_err(|e| format!("{path}: {e}"))?;
-        match only {
-            None => Ok(patch),
-            Some("only=two-far") => Ok(patch.cut()),
-            Some(other) => Err(format!("?{other}: a patch knows ?only=two-far")),
+        let (path, words) = name.split_once('?').unwrap_or((name, ""));
+        let mut patch = Patch::load(Path::new(path)).map_err(|e| format!("{path}: {e}"))?;
+        for word in words.split('&').filter(|x| !x.is_empty()) {
+            patch = match word.split_once('=') {
+                Some(("only", "two-far")) => patch.cut(),
+                Some(("from", x)) => patch.from(x.parse().ok().filter(|x| *x > 1.0 && *x < 100.0).ok_or(format!("{word}: a number over 1"))?),
+                _ => return Err(format!("?{word}: a patch knows ?only=two-far and ?from=X")),
+            }
         }
+        Ok(patch)
+    }
+
+    /// The patch for big raises only: it answers once another seat has raised to at least `times` the largest size of ours there, all in left out.
+    pub fn from(mut self, times: f64) -> Patch {
+        self.from = Some(times);
+        self
+    }
+
+    /// Whether another seat has made a move of which `says` says yes: it gets the state before it, our menu there and the move.
+    fn another_did(&self, public: &PublicState<'_>, says: impl Fn(&State, &[Action], Action) -> bool) -> bool {
+        let (mut state, mut menu) = (rebuild(&config(public), &[], &[]), Vec::new());
+        public.history().iter().any(|m| {
+            menu.clear();
+            self.menus[0].offer(&state, &mut menu);
+            let yes = Some(m.seat as usize) != public.current_player() && says(&state, &menu, m.action);
+            state.apply(m.action).expect("it was played");
+            yes
+        })
     }
 
     /// The patch cut down: it answers only where two are still in, and another seat's size is more than a big blind from every one of ours,
@@ -178,19 +213,15 @@ impl Patch {
         self
     }
 
-    /// Whether the cut patch answers here, by the real sizes.
-    fn two_and_far(&self, public: &PublicState<'_>) -> bool {
-        if (0..public.num_players()).filter(|&p| !public.is_folded(p)).count() != 2 {
-            return false;
-        }
-        let (mut state, mut menu) = (rebuild(&config(public), &[], &[]), Vec::new());
-        public.history().iter().any(|m| {
-            menu.clear();
-            self.menus[0].offer(&state, &mut menu);
-            let far = Some(m.seat as usize) != public.current_player() && off_menu_by(&state, &menu, m.action, f64::from(BIG));
-            state.apply(m.action).expect("it was played");
-            far
-        })
+    /// Whether the patch answers here at all, by the real sizes.
+    fn is_asked(&self, public: &PublicState<'_>) -> bool {
+        let two = || (0..public.num_players()).filter(|&p| !public.is_folded(p)).count() == 2;
+        let far = |state: &State, menu: &[Action], action| off_menu_by(state, menu, action, f64::from(BIG));
+        let big = |menu: &[Action], action, times: f64| {
+            let ours = menu.iter().filter_map(|a| if let Action::RaiseTo(to) = a { Some(*to).filter(|&x| x < STACK) } else { None }).max();
+            matches!((action, ours), (Action::RaiseTo(to), Some(ours)) if f64::from(to) >= times * f64::from(ours) - 1e-6)
+        };
+        (!self.cut || two() && self.another_did(public, far)) && self.from.is_none_or(|times| self.another_did(public, |_, menu, action| big(menu, action, times)))
     }
 
     /// The line as the patch reads it, and its state: every raise taken for the nearest size on either menu, ours before the other when
@@ -225,7 +256,7 @@ impl Patch {
     fn answers(&self, public: &PublicState<'_>) -> Option<(Vec<Action>, &Answers)> {
         let (line, known) = self.read(public)?;
         let found = self.lines.get(&line)?;
-        if self.cut && !self.two_and_far(public) {
+        if !self.is_asked(public) {
             return None;
         }
         let real = rebuild(&config(public), public.history(), &[]);
@@ -391,6 +422,8 @@ pub struct Maker {
     pub foreign: String,
     pub ranges: Ranges,
     pub seed: u64,
+    /// The share of hands with one foreign player among five of ours; the rest have one of ours among five foreign ones.
+    pub lone: f64,
     menus: [TableMenus; 2],
     /// What a flop with two players is worth, where that is known beforehand.
     starts: Option<Arc<dyn Starts>>,
@@ -827,6 +860,7 @@ impl Maker {
             foreign: foreign.into(),
             ranges,
             seed,
+            lone: 0.5,
             starts: None,
             learned: (0..256).map(|_| Mutex::default()).collect(),
             frozen: RwLock::default(),
@@ -868,7 +902,7 @@ impl Maker {
         let state = State::from_seed(&config, dice);
         let coin = |k: usize| die(dice, 50, k);
         let odd = (coin(0) * SEATS as f64) as usize;
-        let lone_foreign = coin(1) < 0.5;
+        let lone_foreign = coin(1) < self.lone;
         // More often one of ours: their answers are what the patch keeps.
         let other = (odd + 1 + (coin(2) * (SEATS - 1) as f64) as usize) % SEATS;
         let who = if (coin(3) < 1.0 / 3.0) == lone_foreign { odd } else { other };
@@ -943,13 +977,12 @@ impl Maker {
             }
             return self.step(r, state, line, met, way, action);
         }
-        if foreign {
-            line.push(FOREIGN);
-        }
-        let spot = self.spot(state, line, foreign);
-        if foreign {
-            line.pop();
-        }
+        let moves = line.len();
+        let size = if foreign { self.hands_size(r, state) } else { None };
+        line.extend(size.map(|k| FOREIGN - 1 - k as u16));
+        line.extend(foreign.then_some(FOREIGN));
+        let spot = self.spot(state, line, foreign, size);
+        line.truncate(moves);
         if seat != r.who {
             let action = {
                 let spot = spot.lock().unwrap();
@@ -1007,7 +1040,15 @@ impl Maker {
         value
     }
 
-    fn spot(&self, state: &State, line: &Line, foreign: bool) -> Arc<Mutex<Spot>> {
+    /// Where the foreign menu has several sizes besides all in, the hand has one of them for each raise, drawn for all foreign players alike, and
+    /// they know it. If they could choose, they would settle on the best one, and the answers to the others would hardly be practised.
+    fn hands_size(&self, r: &Round, state: &State) -> Option<usize> {
+        let sizes = raises(&self.menus[1], state).iter().filter(|&&to| to < STACK).count();
+        let before = state.history().iter().filter(|m| matches!(m.action, Action::RaiseTo(_))).count();
+        (sizes > 1).then(|| (die(r.dice, 60 + before.min(9), 0) * sizes as f64) as usize)
+    }
+
+    fn spot(&self, state: &State, line: &Line, foreign: bool, size: Option<usize>) -> Arc<Mutex<Spot>> {
         let part = line.iter().fold(7u64, |h, &w| arena::mix(h, u64::from(w)));
         let mut part = self.learned[part as usize % 256].lock().unwrap();
         if let Some(spot) = part.get(line) {
@@ -1015,6 +1056,10 @@ impl Maker {
         }
         let mut actions = Vec::new();
         self.menus[usize::from(foreign)].offer(state, &mut actions);
+        if let Some(k) = size {
+            let one = raises(&self.menus[1], state).into_iter().filter(|&to| to < STACK).nth(k).expect("one of its sizes");
+            actions.retain(|a| !matches!(a, Action::RaiseTo(to) if *to < STACK && *to != one));
+        }
         let n = CLASSES * actions.len();
         let spot = Arc::new(Mutex::new(Spot { actions, regrets: vec![0.0; n], sums: vec![0.0; n], visits: 0 }));
         part.insert(line.clone(), Arc::clone(&spot));
@@ -1148,9 +1193,10 @@ impl Maker {
     }
 
     /// What ours have learned so far: the average over all rounds. A line where the moves were tried fewer than `least` times is left
-    /// out, and the file answers. `foreign`: the foreign players' own answers instead.
+    /// out, and the file answers. `foreign`: the foreign players' own answers instead, all of a hand's possible sizes alike.
     pub fn patch(&self, least: u32, foreign: bool) -> Patch {
-        let mut lines = HashMap::new();
+        let mut lines: HashMap<Line, Answers> = HashMap::new();
+        let mut times: HashMap<Line, f32> = HashMap::new();
         for part in &self.learned {
             for (line, spot) in part.lock().unwrap().iter().filter(|x| (x.0.last() == Some(&FOREIGN)) == foreign) {
                 let spot = spot.lock().unwrap();
@@ -1163,8 +1209,16 @@ impl Maker {
                     let all: f32 = row.iter().sum();
                     row.iter_mut().for_each(|p| *p /= all);
                 }
-                lines.insert(line[..line.len() - usize::from(foreign)].to_vec(), Answers { actions: spot.actions.clone(), chances });
+                let line: Line = line.iter().copied().filter(|&w| u32::from(w) <= STACK).collect();
+                *times.entry(line.clone()).or_default() += 1.0;
+                match lines.entry(line) {
+                    std::collections::hash_map::Entry::Vacant(e) => drop(e.insert(Answers { actions: spot.actions.clone(), chances })),
+                    std::collections::hash_map::Entry::Occupied(mut e) => e.get_mut().add(&spot.actions, &chances),
+                }
             }
+        }
+        for (line, answers) in &mut lines {
+            answers.chances.iter_mut().for_each(|p| *p /= times[line]);
         }
         Patch::new(&self.ours, &self.foreign, lines).expect("menus that were read before")
     }
@@ -1287,6 +1341,57 @@ mod tests {
         assert!(!Patch::open(&name).unwrap().cut && Patch::open(&format!("{name}?only=two-far")).unwrap().cut);
         assert!(Patch::open(&format!("{name}?only=far")).is_err());
         std::fs::remove_file(&path).unwrap();
+    }
+
+    #[test]
+    fn from_a_size_on_means_the_real_raise_beside_ours() {
+        let actions = vec![Action::Fold, Action::Call];
+        let always = || Answers { actions: actions.clone(), chances: [0.0, 1.0].repeat(CLASSES) };
+        let big = "spec:pre_hu=4x+1l,6x+1l,a/6x,a/a pre_mw=4x+1l,6x+1l,a/6x,a/a open_sb=4x+1l,6x+1l,a";
+        let lines: Vec<Line> = vec![vec![400], vec![600], vec![0, 0, 0, 250, 0, 1500], vec![600, 1800]];
+        let patch = Patch::new(OURS, big, lines.iter().map(|x| (x.clone(), always())).collect()).unwrap();
+        let p = with(patch.from(1.6));
+        let after = |moves: &[Action]| after(3, STACK, moves);
+        let answers = |moves: &[Action]| p.patch.answers(&PublicState::new(&after(moves))).is_some();
+        let to = Action::RaiseTo;
+        // Ours is to 2.5. A raise to 3.9 is read as one to 4, but it is less than 1.6 times ours.
+        assert!(answers(&[to(400)]) && answers(&[to(600)]) && answers(&[to(1000)]) && !answers(&[to(390)]) && !answers(&[to(250)]));
+        // A re-raise: ours is to 3 times 250, so from 1200 on. All in is a size of ours, and so is what is nearer to it.
+        let re = |x| [Action::Fold, Action::Fold, Action::Fold, to(250), Action::Fold, to(x)];
+        assert!(answers(&re(1500)) && answers(&re(1200)) && !answers(&re(1190)) && !answers(&re(8000)) && !answers(&re(STACK)));
+        // The one who made the big raise doesn't ask the patch about it: here the first seat has raised to 6, and somebody to 3 times that.
+        let own = [&[to(600), to(1800)][..], &[Action::Fold; 4]].concat();
+        assert_eq!(after(&own).current_player(), after(&[]).current_player());
+        assert!(!answers(&own));
+        let path = std::env::temp_dir().join(format!("from-{}.patch", std::process::id()));
+        p.patch.save(&path).unwrap();
+        let open = |words: &str| Patch::open(&format!("{}{words}", path.display()));
+        let both = open("?only=two-far&from=1.6").unwrap();
+        assert!(both.cut && both.from == Some(1.6) && open("").unwrap().from.is_none());
+        assert!(open("?from=0.5").is_err() && open("?from=").is_err() && open("?of=2").is_err());
+        std::fs::remove_file(&path).unwrap();
+    }
+
+    #[test]
+    fn a_menu_of_several_sizes_has_all_of_them_practised() {
+        let big = "spec:pre_hu=4x+1l,6x+1l,9x+1l,a/6x,9x,a/a pre_mw=4x+1l,6x+1l,9x+1l,a/6x,9x,a/a open_sb=4x+1l,6x+1l,9x+1l,a";
+        let mut m = Maker::new(plain(), OURS, big, Ranges::Learned, 7).unwrap();
+        m.lone = 0.75;
+        m.run(0, 6_000, Duration::from_secs(600), 1);
+        let (ours, foreign) = (m.patch(1, false), m.patch(1, true));
+        for size in [400, 600, 900] {
+            assert!(ours.lines.contains_key(&vec![size]), "an open to {size}");
+        }
+        // The first seat, foreign, opens by each of the three sizes with some hand, and the chances of a hand add up to 1.
+        let first = &foreign.lines[&vec![]];
+        assert_eq!(first.actions.iter().filter(|a| matches!(a, Action::RaiseTo(to) if *to < STACK)).count(), 3);
+        for a in foreign.lines.values().chain(ours.lines.values()) {
+            assert_eq!(a.chances.len(), a.actions.len() * CLASSES);
+            assert!(a.chances.chunks_exact(a.actions.len()).all(|row| (row.iter().sum::<f32>() - 1.0).abs() < 1e-3));
+        }
+        // Ours never answers by a foreign size.
+        assert!(ours.lines[&vec![600]].actions.contains(&Action::RaiseTo(1800)));
+        assert!(!ours.lines[&vec![600]].actions.contains(&Action::RaiseTo(3600)));
     }
 
     #[test]

@@ -3,10 +3,11 @@
 //! ```text
 //! patch_make --file NAME --foreign MENU --seed N --out FILE [--ours six-mwi] [--ranges learned|ours] [--minutes 60] [--rounds N]
 //!       [--threads 4] [--least 100] [--report 5] [--foreign-out FILE] [--starts FILE --cards DIR --shares FILE[,FILE...] [--missing LIST]]
-//!       [--keep 1]
+//!       [--keep 1] [--lone 0.5]
 //! ```
 //! A JSON line every `--report` minutes, where it also saves the patch as it stands. A line where the moves were tried fewer than `--least` times isn't in it.
 //! `--keep 1`: also as FILE.1, FILE.2, FILE.4, ... at the first, second, fourth, ... report.
+//! `--lone`: the share of hands with one foreign player among five of ours. MENU may have several sizes for a raise: each hand has one of them.
 //! `--starts`: the strategy file itself, with its card tables and its tables of what a flop is worth (`flop_starts shares`), for flops with two players. `--missing`: the starts that
 //! no table has and how often one was asked for since the last report, as `flop_starts shares --list` reads them.
 
@@ -34,7 +35,8 @@ fn main() -> Result<(), String> {
         x => return Err(format!("--ranges {x}: learned or ours")),
     };
     let file = search::agents::strategy(need("--file")?)?.strategy;
-    let maker = Maker::new(file, args.get("--ours").copied().unwrap_or("six-mwi"), need("--foreign")?, ranges, number("--seed", None)? as u64)?;
+    let mut maker = Maker::new(file, args.get("--ours").copied().unwrap_or("six-mwi"), need("--foreign")?, ranges, number("--seed", None)? as u64)?;
+    maker.lone = number("--lone", Some(0.5))?;
     let starts = match args.get("--starts") {
         Some(file) => {
             let read = ReadRules::parse("never-all-in+near-all-in")?;
