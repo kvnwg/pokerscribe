@@ -1,12 +1,22 @@
 # One tree, trained once at full size: the proposal ($0 so far, nothing launched)
 
-**ONE TREE KIT: CLOSED 795b7880e, for both trees, now with the small form in it (11:47 UTC, 26 December). Please take it into the package.** Only the name is chosen at the end. Nothing is launched, nothing rented.
+**ONE TREE KIT, FINER CARDS: DRY RUN, PLEASE 88850f5a6 (13:04 UTC, 26 December).** `five` can be launched with finer card groups by one word more, `--cards flop`, `flopturn` or `flopriver`. **It isn't tried yet: the dry run is the next step,** on the other machine, 45 minutes (estimated).
 
-- **The first dry runs have passed,** `wide`, `five` and all that comes after a training (`dry_run/README.md`; I have read the reports).
-- **The small form of the last file** is made by the training's own machine, last of all, on the manager's conditions (the kit, 13, has them one by one). **It has gone through a whole run (12:26 UTC, with `wide`, on the manager's next package `01f82df7`; I have read the report):** 975 MB became 115 MB in 22 seconds, not one of 487,469,371 numbers different, asked twice, and it went up after everything else.
-- **The last look with the small form: `wide` has passed (12:26 UTC), `five` runs since then** and should be through at about 12:50. Both on `01f82df7`: main as of #426, this kit, and faster search. **What is still missing: that package on main.** Then `changed.sh` must say `NOTHING HAS CHANGED` for the chosen tree (`LAUNCH.md`, part B, point 6).
-- **If that package doesn't get to main in time:** main as it is now (#426, `5b18852cc`) is to the byte the commit `cf745cdff`, on which `five` passed at 12:02 UTC, without the small form. `wide` wasn't tried to the end on that one. Its `LAUNCH.md` still compares with the first dry run: in part B, point 6, `cf745cdffeedb3f01937a748a686d23bd8b9e333` has to stand in place of `3766daaef...`.
-- **After the last look please nothing new under `engine` on main until the launch:** each change there costs one more.
+```
+git fetch -q origin claude/next-tree-1 && git merge --no-edit FETCH_HEAD
+setsid nohup bash docs/research/runs/next_tree/one_tree/dry_run/elsewhere.sh ~/one-tree-dry finer > ~/one-tree-dry-finer.txt 2>&1 < /dev/null &
+```
+
+- **It needs the engine with more than 256 card groups** (`ec15d54c0`, or main with it) in the same checkout, 36 GB of free disk, 12 GB of free memory, and no other `elsewhere.sh` beside it. Without that engine it stops at once and says so. What it does and when it has passed: `dry_run/README.md`, "With finer card groups".
+- **The training keeps its machine and its cap of $6.50** with every row, about $4.90 expected. **The check for holes doesn't:** it needs a larger machine, and a cap of $8.50 (`flop`), $10.50 (`flopturn`) or $9.60 (`flopriver`) instead of $5.00. That is the owner's word, and it's only needed after an exam that says yes (`LAUNCH.md`, part F).
+- **The card tables are built once on the Mac** (5 to 20 minutes, $0), compared there with the sha256 of the tables that the test plays with, and go up with the launch.
+- **Still missing:** the sha256 of the card tables of `flopturn` and `flopriver` (about 13:15 UTC on `FINER_FIVE.md`). Until they stand in `finer.py`, the kit refuses these two rows. The dry run doesn't need them.
+- **Nothing closed was touched.** Two new files, `tools/full_size/finer.py` and `finer_job.py`, and `prepare.py` around the closed programs. Without the new word the settings and the config are the same to the byte (tested), and `changed.sh` still says `NOTHING HAS CHANGED` for `five` and for `wide`.
+
+**ONE TREE KIT WITH 200 GROUPS: CLOSED, and on main since #427 (`91683c0d6`).** Nothing is launched, nothing rented.
+
+- **All dry runs have passed, and both last looks with the small form** (`wide` 12:26, `five` 12:50 UTC, both on `01f82df7`). I have read the reports. `five`: 28,728,732 decision points, stopped at round 173,732 and gone on at that very round on an empty disk, the last file held up once and then sent, its small form 69 MB instead of 851 with not one of 425,336,075 numbers different.
+- **`changed.sh` says `NOTHING HAS CHANGED` for both trees on main as of #427.** So it can be launched from there at any minute. The engine change for finer cards costs one more last look for each tree, which the manager has asked for.
 
 **LAUNCH PAGE READY 3f1807cce (11:10 UTC): `LAUNCH.md`.** Part A can be done on the Mac as soon as the kit is closed and on main: about 20 minutes, $0, for both trees at once. Then one command is left. The exam's steps and those of the check for holes stand there too, and both have their kits.
 
@@ -31,7 +41,7 @@
 | 3 | **What does the raise to 6 cost?** | | **READ at 09:10 UTC: 3.02 ± 0.20 at the weak tables** | **The 6 is out** |
 | 4 | **Does the lead last when the cards get finer?** `wide` against today's tree with 60 card groups instead of 36 (`../longer/PLAN.md`), **read over both machines that play it** (this one and `claude/shared-tree-lines-3`) | At least 0.5 among strangers, the mean of the two, its error beside it (about 0.16; from one machine 0.22). It was 1.26 ± 0.11 with 36 | At equal memory: level (read at 11:10 UTC). The answer at about 14:40 | **I would not pay yet,** whichever tree it is |
 | 5 | **Would the exam take the file?** The standing rule: an exam is bought only for a chance of one half or more. `chances.py` works it out, weak kind by weak kind. **The row that counts is settled since 08:35 UTC, before any reading: a quarter of the lead at 60 card groups is lost before 200** | **0.50 or more in that row.** That asks for a lead of about 0.67 at 60 groups. "Nothing lost" and "half lost" stand beside it | After 4 | No training: a file that the exam will probably refuse isn't worth its price |
-| 6 | **Is the kit in order?** The dry runs with `wide` and with `five` (`dry_run/README.md`), the reader's two looks (answered, `REVIEW.md`), everything on main with green checks | | **Both have passed** (`five` at 11:36 UTC), without the small form. Still missing: main, and the last look at the chosen tree on main's commit | Mend it first |
+| 6 | **Is the kit in order?** The dry runs with `wide` and with `five` (`dry_run/README.md`), the reader's two looks (answered, `REVIEW.md`), everything on main with green checks | | **Yes for 200 groups:** all of it has passed and is on main (#427). One more last look if main's engine changes, and with finer cards their own dry run | Mend it first |
 
 **The figures that go into condition 5, settled before the long test or the finer cards were read** (for `six` at 08:35 UTC; at 09:22 `five` took its place, the words are the same):
 
@@ -147,6 +157,7 @@ Spent so far of the audit's $170: about $23. Of the $30 in it for the faster tra
 11. **A finished file is never deleted with its machine** (new after the fresh reader, `REVIEW.md`, 6, and its second look, 1): `keep`, `unsent` and `_finish` in `tools/cloud/supervisor.py`; `only_there`, `why_kept`, `decide` and `recover` in `tools/cloud/control.py`; and `result` looks into the bucket (`holds` in `tools/full_size/kit.py`). In doubt the disk stays.
 12. **A trainer that hangs is ended** after 15 minutes without a word (new, `REVIEW.md`, 9): `listen` in `tools/full_size/job.py`. One that waits for room on the disk says so every minute (`wait_for_room` in `engine/crates/blueprint/src/train.rs`).
 13. **The training's own machine makes the small form of the last file** (new, 26 December, the manager's wish of 11:18 UTC): `tools/full_size/small_form.py`, started by `last_step` in `tools/cloud/supervisor.py`, asked for by `TRAINER_LAST_ARGS` in the settings example. Off for every other run.
+14. **`five` with finer card groups** (new, 26 December, the manager's wish of 12:39 UTC; only if `../../shared_tree/FINER_FIVE.md` names a row): `tools/full_size/finer.py` has the rows, what hangs on them and the sums of their card tables. `finer_job.py` is the kit's job with three things more: it checks the new file's own card tables, it looks before the training whether R4 and `big-tree` name the tables that are there for them, and in every match and attack each file plays with its own. `prepare.py` takes `--cards`, and carries the row on to the exam's page and to the check for holes. Tests: `tools/full_size/tests/test_finer.py`.
 
 **How the small form can't hurt the run** (each point has a test):
 
