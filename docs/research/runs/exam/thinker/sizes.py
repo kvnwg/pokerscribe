@@ -1,5 +1,7 @@
 """How many hands the exam needs for our best bot with search, what they take, and how often a truly better bot gets through: python3 sizes.py [HANDS A TEST ...]
 
+python3 sizes.py smallest: the size by the rule in PLAN.md, the smallest step of 25,000 at which a bot 1 better among strong players and level at the weak tables passes 90 times in 100.
+
 The question is council with search, minus the council (README.md). The rule is the one a plain file has today (tools/exam/read.py): 2.5 errors in test 1
 and again in test 2, strangers at 2 with both tests together, and no limit broken: 2 at each weak kind, 0.75 among strong files, in both seatings.
 MEASURED holds everything that was measured: a table's spread of one dealt hand in big blinds, with small pots looked at less often, and its core seconds.
@@ -20,7 +22,7 @@ MEASURED = {
 }
 STRONG, WEAK, ALONE, TIMES = -0.75, -2.0, 0.75, 4000
 DOLLARS = 2.342 / 64            # one core for an hour on the rented machine
-CASES = ((0, 0), (0.5, 0.5), (1, 1), (2, 2), (3, 3), (1, 0), (2, 0), (0, 2), (0, 3), (0, 5), (3, -3), (-1, 5))
+CASES = ((0, 0), (0.5, 0.5), (1, 1), (2, 2), (1, 0), (2, 0), (1, -0.5), (0, 2), (0, 3), (0, 5), (3, -3), (-1, 5))
 
 
 def errors(k, n):
@@ -60,6 +62,16 @@ def room(a, n):
     return a["limit"] - mean - 2.06 * math.hypot(error, 100 * a["spread"] / math.sqrt(n)), n * a["seconds"] / 3600
 
 
+def smallest(m, draws, passes=0.9, step=25_000, most=400_000):
+    """The exam's size by the rule: hands a table and test, and how often such a bot passes at each step up to it."""
+    seen = []
+    for n in range(step, most + 1, step):
+        seen.append((n, chance(m, 1, 0, n, draws)))
+        if seen[-1][1] >= passes:
+            break
+    return seen
+
+
 if __name__ == "__main__":
     words = sys.argv[1:]
     m = MEASURED
@@ -69,7 +81,11 @@ if __name__ == "__main__":
             m = json.load(f)
         del words[i:i + 2]
     rng = random.Random(1)
-    draws = [[rng.gauss(0, 1) for _ in range(18)] for _ in range(TIMES)]
+    draws = [[rng.gauss(0, 1) for _ in range(18)] for _ in range(TIMES * (5 if "smallest" in words else 1))]
+    if "smallest" in words:
+        for n, c in smallest(m, draws):
+            print(f"{n:9,} hands: {100 * c:.1f} of 100")
+        sys.exit()
     print("hands a table and test | error among strong files, at the weak tables (one test) | core hours, hours on ten machines with 4 cores, dollars | how many of 100 get through, truly better by (strong, weak):")
     print(" | ".join(f"{s:g}, {w:g}" for s, w in CASES))
     for n in map(int, words or ["50000", "100000", "150000", "200000", "300000"]):

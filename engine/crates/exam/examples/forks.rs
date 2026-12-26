@@ -3,7 +3,7 @@
 //! ```text
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
 //!       --table formula|amateur|learned|strong:NAME|strong:same|lone:NAME|lone:same|fcpa6|wide-t
-//!       [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200]
+//!       [--his NAME] [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--whole-from BB] [--threads 4] [--each no]
 //!       [--done FILE] [--minutes M]
 //! ```
@@ -14,7 +14,9 @@
 //! An arm's name may begin with `one-hand:` for a searcher that thinks about its own hand alone (`mfocus=on`), or with `free:` for a
 //! bot that doesn't play as the file before the flop. `player:` seats any agent, also one that can't say its chances. `same` is the file itself. A `council:` keeps its notes for the hands of one table
 //! number, and with `salt=N` it says its chances for every hand it could hold, by the notes it had when the hand began. `both:COUNCIL|SEARCHER` is the
-//! council, and the searcher where the council would play as the file. `--whole-from`: a hand with less in the pot at the flop is looked at less often
+//! council, and the searcher where the council would play as the file. `cut:COUNCIL` is that council with a bad thinker under it: the file without
+//! its moves under 10%, the exam's known bad file. `--his`: what fcpa6 plays before the flop, a whole file or one cut down to that play
+//! (as `search lbr6 --play`; without it, the plain file). `--whole-from`: a hand with less in the pot at the flop is looked at less often
 //! and counts more. `--each no` leaves the single hands out, for long rows. `--players`: whose weak tables (a tuning seed of the exam's). Read with
 //! `docs/research/runs/exam/thinker/read.py`.
 
@@ -24,7 +26,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use exam::forks::{Acts, Arm, Five, Hands, Job, Plays, Remembers, Shared, Sums};
-use exam::minds::{Both, Noted};
+use exam::minds::{Both, Cut, Noted};
 use exam::Kind;
 use lbr6::Lbr6Config;
 use serde_json::json;
@@ -42,6 +44,17 @@ fn main() -> Result<(), String> {
     let table = need("--table")?;
     let stranger = matches!(table, "fcpa6" | "wide-t");
     for name in &names {
+        if let Some(council) = name.strip_prefix("cut:") {
+            let council = search::agents::council_named(council, 0).ok_or("cut:COUNCIL")??;
+            let both = Arc::new(search::both::Both::new(council, Arc::new(Cut { file: Arc::clone(&plain), under: 0.1 }))?);
+            let plays = if stranger {
+                Plays::Every(Arc::new(search::both::Read::new(both)))
+            } else {
+                Plays::Remembers(Arc::new(move || Box::new(Both::new(Arc::clone(&both))) as Box<dyn Remembers>))
+            };
+            arms.push(Arm { plays, same_before_flop: false });
+            continue;
+        }
         if name.starts_with("council:") || name.starts_with(search::both::PREFIX) {
             if stranger {
                 arms.push(Arm { plays: Plays::Every(open(name)?), same_before_flop: false });
@@ -77,6 +90,11 @@ fn main() -> Result<(), String> {
         "wide-t" => Some(Lbr6Config::wide()),
         _ => None,
     };
+    let his = match args.get("--his") {
+        Some(_) if !attacker.as_ref().is_some_and(Lbr6Config::plays_only_before_the_flop) => return Err("--his is for fcpa6: nobody else here plays a file before the flop alone".into()),
+        Some(name) => Some(lbr6::opponents::play_before_the_flop(name, None, blueprint::Load::Map)?.strategy),
+        None => None,
+    };
     let lone = table.starts_with("lone:") || attacker.is_some();
     let five = match table.strip_prefix("strong:").or(table.strip_prefix("lone:")) {
         _ if attacker.is_some() => Five::Attacker(Arc::new(attacker.expect("he is"))),
@@ -92,6 +110,7 @@ fn main() -> Result<(), String> {
         plain,
         arms,
         five,
+        his,
         lone,
         players: number("--players", 1_316_601.0)? as u64,
         seed: seed as u64,

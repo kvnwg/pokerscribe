@@ -17,6 +17,26 @@ use nlhe::{Action, Card, Config, Deal, State};
 
 use crate::forks::{Remembers, Shared};
 
+/// A file without its rare moves: every move under this chance is dropped, the others share its part, and the likeliest stays if none is left
+/// (`blueprint::PostProcess::Threshold`, here on what the file says at the table). It thinks about nothing, wins small sums from those who don't
+/// look for its holes, and an attacker who trains against it finds them: the exam's known bad file `cut`, also for the exam of a bot that thinks.
+pub struct Cut {
+    pub file: Shared,
+    pub under: f64,
+}
+
+impl Strategy for Cut {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        let mut file = ActionProbs::new();
+        self.file.action_probs(public, hole, &mut file);
+        let most = file.as_slice().iter().map(|x| file.prob(x.0)).fold(0.0, f64::max);
+        let least = most.min(self.under * file.total());
+        let kept = || file.as_slice().iter().filter(|x| file.prob(x.0) >= least);
+        let left: f64 = kept().map(|x| x.1).sum();
+        kept().for_each(|&(action, p)| out.push(action, p / left));
+    }
+}
+
 /// The hand as the table sees it, with any cards where none are seen.
 fn seen(public: &PublicState<'_>) -> State {
     let config = Config::new(public.starting_stacks(), public.small_blind(), public.big_blind(), public.ante(), public.button());

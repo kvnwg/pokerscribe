@@ -4,6 +4,9 @@
  "searcher": "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2",
  "bad": "amateur",
  "file": "big-tree",
+ "his": "first-round",
+ "again": ["copies-1", "formula-1"],
+ "tries before": [],
  "read": "never-all-in+near-all-in",
  "session": 300,
  "pairs": 300,
@@ -13,7 +16,8 @@
   "big-tree": {"at": "~/bots/big-tree/strategy.bps", "sha256": "05a2ae6814f43a49e8a1cc17c04909ca39b1ba1e10170a34ea6a7f74404d154c", "cards": "k200", "how": "the locked copy, the manager knows how"},
   "small": {"at": "~/bots/stranger/strategy.bps", "sha256": "ae30338d2e5a2024665da76999a0db507550ec75b3290d8b05065c96c1bf67fd", "cards": "k10", "how": "lies in the bucket with the exam's files, the manager has to deliver it"},
   "second": {"at": "~/bots/second/strategy.bps", "sha256": "d6ae6db9a0b06fe8acaa91ba3a00c025c59d599c670110aced88b9ac23f49287", "cards": "k200-second", "how": "lies in the bucket with the exam's files, the manager has to deliver it. A small form has another sha256: write it here first"},
-  "bot": {"at": "{W}/B/B-small.plcp", "sha256": "5f436fba238fcd84893b41e909980fb197d62d8677d02884c137bac1eea61b03", "cards": "{W}/B/buckets-200", "how": "fetched and made by docs/research/runs/outside_bot/small/get.sh (28.3 GB twice, 50 minutes, 11 GB of memory)"}
+  "bot": {"at": "{W}/B/B-small.plcp", "sha256": "5f436fba238fcd84893b41e909980fb197d62d8677d02884c137bac1eea61b03", "cards": "{W}/B/buckets-200", "how": "fetched and made by docs/research/runs/outside_bot/small/get.sh (28.3 GB twice, 50 minutes, 11 GB of memory)"},
+  "first-round": {"at": "~/bots/r-plus/before-the-flop.bps", "sha256": null, "cards": "none", "how": "the fixed file R+ cut down to its play before the flop, 28 MB, no card tables: `blueprint post-process --strategy R+ --out FILE --how before-the-flop`, or `blueprint unpack` of exam-before-the-flop.pack, which the exam's last step keeps. The manager has to deliver it, then its sha256 goes in here"}
  },
  "cards": {
   "k200": {"build": ["--buckets", "200"], "sha256": {"flop.abs": "668e7275c81d5442709820a39a7e9e7d33aab84f4abab1c52d37e99e06ab29cc", "turn.abs": "5fca9a892093d47fd4259a2c93bf0d344064f032872753f4cb924900d220254e", "river.abs": "2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325"}},
@@ -24,7 +28,7 @@
  "strangers": ["small", "second", "bot"],
  "full strangers": ["second", "bot"],
  "weak": ["formula", "amateur", "learned"],
- "sessions": {"strong": 334, "weak": 334, "amateur": 668, "alone": 334, "fcpa6": 2000, "wide-t": 1000, "chips": 3334},
+ "sessions": {"strong": 417, "weak": 417, "amateur": 834, "alone": 417, "fcpa6": 2000, "wide-t": 1000, "chips": 3334, "again": 16},
  "attack session": 20,
  "seconds": {"strong": 0.6, "weak": 0.7, "alone": 0.6, "fcpa6": 1.5, "wide-t": 12, "chips": 0.003},
  "limits": {"weak": -2.0, "strong": -0.75, "alone": 0.75, "fcpa6": 10.0, "wide-t": 20.0},

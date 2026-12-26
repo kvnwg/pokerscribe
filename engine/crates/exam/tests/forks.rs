@@ -7,7 +7,7 @@ use arena::View;
 use cfr::{Game, Node};
 use council::agent::{Council, Fixed, Options};
 use exam::forks::{Arm, Five, Hands, Job, Plays, Remembers, Sums, HERO};
-use exam::minds::{Both, Noted};
+use exam::minds::{Both, Cut, Noted};
 use exam::Kind;
 use lbr::{ActionProbs, PublicState, Strategy};
 use lbr6::Lbr6Config;
@@ -176,6 +176,7 @@ fn job(arms: Vec<Arm>, five: Five, lone: bool) -> Job {
         plain: Arc::new(PLAIN),
         arms,
         five,
+        his: None,
         lone,
         players: 1_316_601,
         seed: 1_318_966,
@@ -344,6 +345,90 @@ fn an_attacker_who_knows_the_bot_too() {
     let mut job = job(vec![arm(Cards { soft: true, ..PLAIN })], Five::Attacker(Arc::new(Lbr6Config::fcpa6())), true);
     (job.hands, job.pairs, job.ways) = (10, 3, vec![Hands::All]);
     agrees(&job, 200);
+}
+
+/// What fcpa6 plays before the flop can be another file's play (`search lbr6 --play`): the same man in both halves of a sum.
+#[test]
+fn the_attackers_first_round_can_be_another_files() {
+    let with = |his: Option<Cards>, config: Lbr6Config, bot: Cards| {
+        let mut job = job(vec![arm(bot)], Five::Attacker(Arc::new(config)), true);
+        (job.hands, job.pairs, job.ways) = (30, 3, vec![Hands::All]);
+        job.his = his.map(|x| Arc::new(x) as exam::forks::Shared);
+        job.row(0).unwrap().arms[0]
+    };
+    let told = |s: Sums| (s.chips, s.ways, s.decisions, s.forks);
+    let soft = Cards { soft: true, ..PLAIN };
+    let otherwise = Cards { turned: true, always: true, soft: false };
+    let usual = told(with(None, Lbr6Config::fcpa6(), soft));
+    assert_eq!(told(with(Some(PLAIN), Lbr6Config::fcpa6(), soft)), usual, "without a file of his own he plays the plain one");
+    assert_ne!(told(with(Some(otherwise), Lbr6Config::fcpa6(), soft)), usual, "he comes to the flop with other hands");
+    // Nothing that he plays himself makes a difference between a bot and its file where there is none.
+    let same = with(Some(otherwise), Lbr6Config::fcpa6(), PLAIN);
+    assert!(same.decisions > 0);
+    assert_eq!((same.chips, same.ways, same.forks), (0.0, [0.0; 3], 0));
+    // wide-T plays every round himself and never looks at it.
+    assert_eq!(told(with(Some(otherwise), Lbr6Config::wide(), soft)), told(with(None, Lbr6Config::wide(), soft)));
+}
+
+#[test]
+fn an_attacker_with_another_files_first_round_too() {
+    let mut job = job(vec![arm(Cards { soft: true, ..PLAIN })], Five::Attacker(Arc::new(Lbr6Config::fcpa6())), true);
+    (job.hands, job.pairs, job.ways) = (10, 3, vec![Hands::All]);
+    job.his = Some(Arc::new(Cards { turned: true, always: true, soft: false }));
+    agrees(&job, 500);
+}
+
+/// The exam's known bad file, as a thinker: rare moves are gone, the rest keep their shares.
+#[test]
+fn the_file_without_its_rare_moves() {
+    struct Says(Vec<(Action, f64)>);
+    impl Strategy for Says {
+        fn action_probs(&self, _: &PublicState<'_>, _: [Card; 2], out: &mut ActionProbs) {
+            self.0.iter().for_each(|x| out.push(x.0, x.1));
+        }
+    }
+    let config = nlhe::Config::new(&[10_000; 6], 50, 100, 0, 0).unwrap();
+    let state = nlhe::State::from_seed(&config, 1);
+    let cut = |under: f64, moves: &[(Action, f64)]| {
+        let mut out = ActionProbs::new();
+        Cut { file: Arc::new(Says(moves.to_vec())), under }.action_probs(&PublicState::new(&state), [0, 1], &mut out);
+        out.as_slice().to_vec()
+    };
+    let near = |a: Vec<(Action, f64)>, b: &[(Action, f64)]| a.len() == b.len() && a.iter().zip(b).all(|(x, y)| x.0 == y.0 && (x.1 - y.1).abs() < 1e-12);
+    let (fold, call, raise) = (Action::Fold, Action::Call, Action::RaiseTo(300));
+    assert!(near(cut(0.1, &[(fold, 0.05), (call, 0.6), (raise, 0.35)]), &[(call, 0.6 / 0.95), (raise, 0.35 / 0.95)]));
+    assert!(near(cut(0.1, &[(fold, 0.1), (call, 0.9)]), &[(fold, 0.1), (call, 0.9)]), "10% itself stays");
+    assert!(near(cut(0.1, &[(call, 0.06), (fold, 0.88), (call, 0.06)]), &[(call, 0.06), (fold, 0.88), (call, 0.06)]), "one move that is named twice");
+    assert!(near(cut(0.5, &[(fold, 0.3), (call, 0.4), (raise, 0.3)]), &[(call, 1.0)]), "the likeliest stays");
+}
+
+/// Small pots are looked at less often, and a hand that the bot left before the flop isn't one of them: its chips count once.
+#[test]
+fn a_hand_that_the_bot_left_before_the_flop_counts_once() {
+    let folds = || Box::new(Leaves) as Box<dyn Remembers>;
+    let left = |whole_from: f64| {
+        let mut job = job(vec![Arm { plays: Plays::Remembers(Arc::new(folds)), same_before_flop: false }], Five::Strong(Arc::new(PLAIN)), false);
+        job.whole_from = whole_from;
+        // Without a pot at the flop it never decided there.
+        job.row(0).unwrap().each[0].iter().filter(|h| h[4] == 0.0).map(|h| [h[3], h[5]]).collect::<Vec<_>>()
+    };
+    let every = left(0.0);
+    assert!(every.iter().any(|h| h[0] != 0.0));
+    // (With small pots skipped, a hand that isn't looked at after the flop has no pot there either: that one isn't in `every`.)
+    let some = left(20.0);
+    assert!(every.iter().all(|h| some.contains(h)), "{every:?}\n{some:?}");
+}
+
+/// It folds whatever it is dealt, or checks where that is free.
+struct Leaves;
+
+impl Remembers for Leaves {
+    fn begin_session(&mut self, _: u64) {}
+    fn begin_hand(&mut self, _: &View<'_>) {}
+    fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)> {
+        vec![(view.check_or_fold(), 1.0)]
+    }
+    fn end_hand(&mut self, _: &View<'_>) {}
 }
 
 /// The mean of what `f` reads from a table number, and its error.

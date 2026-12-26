@@ -151,6 +151,8 @@ pub struct Job {
     pub plain: Shared,
     pub arms: Vec<Arm>,
     pub five: Five,
+    /// What an attacker plays on the streets that aren't his own (fcpa6: before the flop), as `search lbr6`'s `--play` does. `None`: the plain file.
+    pub his: Option<Shared>,
     /// One of the others alone among five of the bot.
     pub lone: bool,
     /// Who the weak players are: a tuning seed of the exam's.
@@ -432,7 +434,8 @@ impl Job {
                     minds.iter_mut().flatten().for_each(|m| m.rest());
                 }
             }
-            if !flop && state.street() != Street::Preflop && self.whole_from > 0.0 && arm.is_some() {
+            // Without the seat that counts the hand is over for every sum, its chips are what they are and stay counted once.
+            if !flop && state.street() != Street::Preflop && self.whole_from > 0.0 && arm.is_some() && !state.is_folded(HERO) {
                 flop = true;
                 let share = (state.pot() as f64 / (self.whole_from * state.big_blind() as f64)).min(1.0);
                 if die(own, 50, 0) < share {
@@ -514,13 +517,13 @@ impl Job {
         (chips(&state, mix(own, 99)), weight)
     }
 
-    /// The attacker's move. On a street that isn't his own he plays by the file.
+    /// The attacker's move. On a street that isn't his own he plays by [`Job::his`] file.
     fn attackers_move(&self, who: &mut Lbr6, state: &State, u: f64, probs: &mut ActionProbs) -> Action {
         if who.config().streets[state.street().index()] != StreetPolicy::Play {
             return who.act(state);
         }
         probs.clear();
-        self.plain.action_probs(&PublicState::new(state), state.hole_cards(HERO), probs);
+        self.his.as_ref().unwrap_or(&self.plain).action_probs(&PublicState::new(state), state.hole_cards(HERO), probs);
         probs.sample(u).expect("a play")
     }
 

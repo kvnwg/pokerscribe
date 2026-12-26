@@ -30,8 +30,11 @@ def rows(cfg, better, spread=1.2, sessions=40):
     cfg = copy.deepcopy(cfg)
     cfg["sessions"] = dict.fromkeys(cfg["sessions"], sessions)
     got, rng = {}, random.Random(1)
-    usual = {"strong": 0.0, "weak": 0.0, "alone": 0.0, "fcpa6": 0.0, "wide-t": 0.0, "check-bad": -9.0, "check-strong": 3.0, "check-weak": 8.0}
+    usual = {"cut": 0.5, "strong": 0.0, "weak": 0.0, "alone": 0.0, "fcpa6": 0.0, "wide-t": 0.0, "check-bad": -9.0, "check-strong": 3.0, "check-weak": 8.0}
     for name, part in K.parts(cfg).items():
+        if "again" in part:
+            got[name] = ([K.made_by(cfg)], {k: {**copy.deepcopy(got[part["again"]][1][k]), "seconds": 9.0} for k in range(part["sessions"])})
+            continue
         kind = "weak" if part["table"] in cfg["weak"] else part["kind"]
         x = next({**usual, **better}[k] for k in (name, name[:-2], *([part["table"]] if part["kind"] in ("strong", "weak") else []), kind) if k in {**usual, **better})
         noise = [rng.gauss(0, spread) for _ in range(sessions)]
@@ -46,7 +49,9 @@ def rows(cfg, better, spread=1.2, sessions=40):
             council = {**zero, "chips": 100.0, "ways": [0, 100.0, 100.0], "forks": 1}
             both = arm(x, loud)
             both = {**both, "chips": both["chips"] + 100.0, "ways": [w + 100.0 for w in both["ways"]]}
-            arms = [council, both, zero] if len(K.names_of(part)) == 3 else [arm(x, loud)]
+            cut = arm({**usual, **better}.get("cut " + kind, usual["cut"]) * (-1 if kind == "alone" else 1))
+            cut = {**cut, "ways": [w + 100.0 for w in cut["ways"]]}
+            arms = [council, both, zero, cut] if len(K.names_of(part)) == 4 else [arm(x, loud)]
             out[k] = {"number": k, "hands": part["hands"], "seconds": 1.0, "arms": arms, "each": [[] for _ in arms]}
         got[name] = ([K.made_by(cfg)], out)
     return cfg, got
@@ -120,6 +125,48 @@ def test_nothing_is_read_before_all_is_there_and_right(cfg):
         assert "No verdict" in text and word in text and "±" not in text
 
 
+def test_the_first_lines_say_whether_anybody_looked_for_holes(cfg):
+    whole, got = rows(cfg, {"strong": 2.0})
+    text = K.page(whole, got).split("\n")
+    assert text[2].startswith("**Nobody has looked for hidden holes in this bot.**") and "won clearly against strong players and weaker players" in text[2]
+    whole, got = rows(cfg, {"strong": 2.0, "cut weak": -4.0})
+    text = K.page(whole, got).split("\n")
+    assert "can't play against a bot that thinks" in text[2] and "refused it" in text[2] and text[4].startswith("- formula: -4.00")
+    assert "passes" in text[0], "what becomes of `cut` says something about the exam, not about the bot"
+
+
+def test_every_try_is_named(cfg):
+    whole, got = rows(cfg, {"strong": 2.0})
+    assert "This bot's first try." in K.page(whole, got)
+    whole["tries before"] = ["26 December, refused by amateur"]
+    got = {name: ([K.made_by(whole)], x) for name, (_, x) in got.items()}
+    assert "This bot's try number 2. Before it: 26 December, refused by amateur." in K.page(whole, got)
+
+
+def test_what_is_played_twice_comes_out_the_same(cfg):
+    whole, got = rows(cfg, {"strong": 2.0})
+    assert "again-formula-1" in got and "passes" in K.page(whole, got), "other times are no difference"
+    got["again-formula-1"][1][3]["arms"][1]["ways"][1] += 0.01
+    text = K.page(whole, got)
+    assert "No verdict" in text and "formula-1: 1 of" in text and "different on another machine" in text
+
+
+def test_fcpa6_plays_the_fixed_files_first_round(cfg, tmp_path, monkeypatch):
+    monkeypatch.setenv("W", str(tmp_path))
+    seeds, all_ = {"deals": 1000, "players": [1, 2]}, K.parts(cfg)
+    if not cfg["files"][cfg["his"]]["sha256"]:
+        with pytest.raises(SystemExit, match="its sha256 isn't in the settings yet"):
+            K.ready(cfg, cfg["his"], "")
+    cfg["files"][cfg["his"]]["sha256"] = "0" * 64
+    his = {name for name, p in all_.items() if "--his" in K.command(cfg, p, 0, 4, seeds, "forks", 4)}
+    assert his == {"fcpa6"} and cfg["his"] in K.needs(cfg, all_["fcpa6"])
+
+
+def test_no_short_exam(cfg):
+    """In short runs luck passes more often than the bell curve says (the review: once in 3,400 at 2,500 hands a table)."""
+    assert all(p["sessions"] * p["hands"] >= 50_000 for p in K.parts(cfg).values() if p["kind"] in ("strong", "weak", "alone") and "again" not in p)
+
+
 def test_no_judging_without_seeds_and_no_two_parts_on_the_same_cards(cfg, tmp_path, monkeypatch):
     monkeypatch.setenv("W", str(tmp_path))
     with pytest.raises(SystemExit, match="no judging seeds yet"):
@@ -128,7 +175,7 @@ def test_no_judging_without_seeds_and_no_two_parts_on_the_same_cards(cfg, tmp_pa
     seeds = {"deals": 1000, "players": [1, 2]}
     commands = [K.command(cfg, p, 0, 4, seeds, "forks", 4) for p in all_.values()]
     of = lambda c, key: c[c.index(key) + 1]
-    assert len({of(c, "--seed") for c in commands}) == len(all_)
+    assert len({of(c, "--seed") for c in commands}) == len(all_) - len(cfg["again"]), "only what is played twice sits on the same cards"
     # On judging seeds nobody looks into the weak players' books.
     for name, c in zip(all_, commands):
         if of(c, "--table") in cfg["weak"]:
@@ -153,6 +200,9 @@ def test_the_machines_play_every_session_once(cfg):
                 got.setdefault(name, []).extend(i for first, count in K.pieces(K.parts(cfg)[name]["sessions"], 16, share) for i in range(first, first + count))
         assert sorted(got) == sorted(want)
         assert all(sorted(x) == list(range(K.parts(cfg)[name]["sessions"])) for name, x in got.items())
+        for name in cfg["again"] if n > 1 else []:
+            of = lambda x: {i for i, (_, jobs) in enumerate(dealt) for part, share in jobs if part == x and (share == "1/1" or int(share.split("-")[0]) < cfg["sessions"]["again"])}
+            assert not of(name) & of("again-" + name), "on another machine"
         assert len(dealt) == n and max(h for h, _ in dealt) < min(h for h, _ in dealt) + 0.5
 
 
