@@ -121,4 +121,4 @@ On 4 cores, one table number a core, all four busy, 25 and 26 December.
 - **How busy 64 cores are:** 0.85 is assumed. Played through with the measured times, pieces of 2 to 10 minutes gave 0.85 to 0.98 at the honest tables, 0.89 to 0.94 at `fcpa6` from 5 minutes on, and 0.72 to 0.84 at `wide-T`.
 - **The program needs 16 to 24 seconds before it plays**, so each table is one piece. A Spot stop costs one piece, ten minutes at most.
 - **Leaf values cost the same** with 200 groups in the small form as with 20 in the ordinary one (2.1 s a flop with 49 cards, 6.7 to 7.0 with 100, 15.7 to 16.0 with 245, one core).
-- **Seeds** 1,319,001 to 1,319,060, "lab-search" in `../../../seeds.json`. No judging or held-out seed.
+- **Seeds** 1,319,281 to 1,319,320, "lab-search" in `../../../seeds.json`. The rows here were played with 1,319,001 to 1,319,053, before the block moved: two other pages had taken those numbers at the same time. Nothing is lost by that, because these rows measured time and spread only. No judging or held-out seed.

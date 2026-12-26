@@ -9,7 +9,7 @@
   "FILE": "{names}/big-tree-small.bps", "CARDS": "{names}/big-tree-small.cards", "BOT": "{agent:b}",
   "second_FILE": "{names}/second.bps", "second_CARDS": "{names}/second.cards", "stranger_FILE": "{names}/stranger.bps", "stranger_CARDS": "{names}/stranger.cards",
   "SEARCH": "over:streets=flop+turn+river&live=98/8/s60&live-turn=48/16/s60&iters=300/1000&blind=0.2",
-  "HANDS": "10", "WHOLE_FROM": "20", "SEED": "1319020", "PLAYERS": "1316601"
+  "HANDS": "10", "WHOLE_FROM": "20", "SEED": "1319281", "PLAYERS": "1316601"
  },
  "keep": ["rows/*.jsonl", "steps.txt", "page.txt", "!*.log"],
  "page": ["steps.txt", "page.txt"],
@@ -23,7 +23,7 @@
  ],
  "here": {
   "files": {"big-tree-small": ["~/lab/s200.bps", "~/lab/k200"], "second": ["~/lab/S10.bps", "~/lab/k10"], "stranger": ["~/lab/td.bps", "~/lab/k20"]},
-  "env": {"SMALL": "4", "PAIRS": "200", "ATTACKERS_PAIRS": "50", "SEED": "1319040", "BOT": ""},
+  "env": {"SMALL": "4", "PAIRS": "200", "ATTACKERS_PAIRS": "50", "SEED": "1319301", "BOT": ""},
   "slower": 4
  }
 }
