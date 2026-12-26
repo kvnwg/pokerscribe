@@ -1,6 +1,6 @@
 # The exam for a bot that thinks (25 and 26 December 2026, $0)
 
-**Status: the trial is playing, half of its rows are in.** Nothing here is a verdict about a bot, and no rule of the exam changes by this page. At its end stands a proposal for the owner.
+**Status: the trial is playing, 7 of its 22 rows are in (26 December, 01:37 UTC).** Nothing here is a verdict about a bot, and no rule of the exam changes by this page. At its end stands a proposal for the owner.
 
 ## In plain words
 
