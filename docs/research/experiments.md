@@ -12784,6 +12784,15 @@ A plan with prices for one question: what does full search (flop, turn, river, p
 - `five` against today's tree (shown, no rule): +0.48 ± 0.16 among strangers, +0.82 ± 0.20 at weak tables. It meets the bigger tree `wide` after 160 minutes next.
 - **A learner of a million hands doesn't win clearly less because of the 6** (`GAIN.md`, 09:23 UTC, two trainings): with the free rule `tiny-check` he wins 126 ± 6 from `five` and 94 ± 7 from `six`, 31.5 ± 13.5 less, 2.3 errors where 2.5 were asked. Before the flop, where the 6 should help, nothing. Without the rule 298 ± 4 and 226 ± 3.
 
+## The shared tree `five` is as good as the bigger tree `wide` after a long training (26 Dec 2026, $0)
+
+**Question:** which tree would a full-size training take, the plain bigger one (`wide`, 11.38 billion places at 200 card groups) or the shared one (`five`, 5.50 billion)? `docs/research/runs/shared_tree/DECIDE.md`, five-point rule before any row. 160 minutes each, 36 card groups, three machines, the same deals, points 1 to 4 read once at 13:18 UTC.
+
+- **Points 1 to 4 hold.** `five` minus `wide`: among strangers +0.14 ± 0.13, weak tables +0.42 ± 0.27 (folk -0.18 ± 0.57, formula +0.58, amateur +1.03, learned +0.24), fcpa6 +0.1 ± 0.7, wide-T wins 61 ± 5 less.
+- Against today's tree (shown, no rule): `five` +1.36 ± 0.13 among strangers and +0.79 ± 0.20 at weak tables, no kind behind, wide-T wins 90 ± 5 less. `wide` +1.23 ± 0.13 and +0.37 ± 0.15.
+- **"As good as", not "better".** `five` is the best of five shared trees tried, and the lab's cards are coarse.
+- Point 5 (do two easy habits win less among five of `five` than among five of today's tree?) is read when all three machines have played it.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
