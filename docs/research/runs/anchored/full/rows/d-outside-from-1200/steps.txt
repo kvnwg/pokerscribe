@@ -1,0 +1,22 @@
+2026-12-26T05:56:48Z building
+2026-12-26T05:58:13Z practice, never counted: outside, 4 table numbers
+practice: 80 hands, odd 0 and 0, 2.0 and 0.0 core seconds a hand, mark ce0ac6116b03
+2026-12-26T06:14:46Z outside:1400:50 took 913 s; 11 pieces to go, about 167 minutes
+2026-12-26T06:30:08Z outside:1450:50 took 922 s; 10 pieces to go, about 153 minutes
+2026-12-26T06:45:37Z outside:1500:50 took 929 s; 9 pieces to go, about 139 minutes
+2026-12-26T07:00:46Z outside:1550:50 took 909 s; 8 pieces to go, about 121 minutes
+2026-12-26T07:14:34Z outside:1600:50 took 828 s; 7 pieces to go, about 96 minutes
+2026-12-26T07:29:46Z outside:1650:50 took 912 s; 6 pieces to go, about 91 minutes
+2026-12-26T07:44:20Z outside:1700:50 took 874 s; 5 pieces to go, about 72 minutes
+2026-12-26T07:56:39Z outside:1750:50 took 739 s; 4 pieces to go, about 49 minutes
+2026-12-26T08:09:55Z outside:1800:50 took 796 s; 3 pieces to go, about 39 minutes
+2026-12-26T08:26:36Z outside:1850:50 took 1001 s; 2 pieces to go, about 33 minutes
+2026-12-26T08:44:04Z outside:1900:50 took 1048 s; 1 pieces to go, about 17 minutes
+2026-12-26T09:02:42Z outside:1950:50 took 1118 s; 0 pieces to go, about 0 minutes
+2026-12-26T09:02:43Z PART d-outside-from-1400 DONE, unread: commit /home/user/pokerscribe/docs/research/runs/anchored/full/rows/d-outside-from-1400
+2026-12-26T09:02:46Z building
+practice: 80 hands, odd 0 and 0, 2.0 and 0.0 core seconds a hand, mark ce0ac6116b03
+2026-12-26T09:18:28Z outside:1200:50 took 942 s; 3 pieces to go, about 47 minutes
+2026-12-26T09:33:52Z outside:1250:50 took 924 s; 2 pieces to go, about 30 minutes
+2026-12-26T09:52:10Z outside:1300:50 took 1098 s; 1 pieces to go, about 18 minutes
+2026-12-26T10:07:50Z outside:1350:50 took 940 s; 0 pieces to go, about 0 minutes
