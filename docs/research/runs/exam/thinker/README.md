@@ -1,8 +1,22 @@
-# The exam for a bot that thinks (25 December 2026, $0)
+# The exam for a bot that thinks (25 and 26 December 2026, $0)
 
-**Status: being built.** Nothing here is a verdict, and no rule of the exam changes by this page. At the end stands a proposal for the owner.
+**Status: the trial is playing, half of its rows are in.** Nothing here is a verdict about a bot, and no rule of the exam changes by this page. At its end stands a proposal for the owner.
 
-**The question.** Today's exam plays millions of hands. A plain file answers in microseconds, a bot that thinks needs seconds a hand, so the exam would cost hundreds of dollars or see nothing. How can its three questions (strong players with strangers among them, at least three kinds of weak players, attackers) be answered for such a bot, as strictly as for a file (2.5 errors, twice on fresh deals, no kind clearly worse), for about $5 to $10 a time?
+## In plain words
+
+**The problem.** Our exam plays millions of hands, because luck is large and skill is small. A bot that only looks its moves up answers at once. A bot that thinks needs about a second a hand, so the same exam would cost hundreds of dollars, or be too short to see anything.
+
+**The way out.** A bot that thinks is our file plus a few moves that it changes. All it wins or loses against the file comes from those moves. So let it play its own hands, and each time it changes a move, play the hand on from there a thousand times both ways, with the quick file in the seat. That costs almost nothing, because nobody thinks in those thousand hands. Add the differences up. On average that is exactly what the bot wins more than its file, and most of the luck is gone.
+
+**Does it work?** So far yes:
+
+- A bot that changes nothing reads exactly zero, on a million hands.
+- Two bots that we know to be bad read the same as in plain play: +37.7 against +37.4 for the one that only beats its own copies, and -16.4 against -16.4 for the one we broke on purpose.
+- Real search needs 20 to 50 times fewer hands than plain play for the same certainty, and about half of the thinking can be saved on top.
+
+**What it costs.** For one table and a certainty of ± 0.5 big blinds per 100 hands: about 8 to 24 core hours, **$0.30 to $0.90**, where plain play needs about $37. A whole exam as strict as today's comes to about **$4 to $10** without the attackers. Those are being measured now.
+
+**What it can't do.** It compares the thinking bot with its own file, so the file itself still sits today's exam. And the other players must be ones that forget a hand when it ends, as all of today's do.
 
 ## The ways side by side
 
@@ -16,10 +30,12 @@ All for one table of five others, and an error of **0.5 bb/100**. "Core hours" a
 | 4. More seats a deal | The same hands in fewer deals | 1,010 | The bot then plays copies of itself in the other seats: another question | Duplicate play is standard here. It saves hands of files, but each seat of a searcher thinks for itself |
 | 5. A cheaper search: fewer rounds, kept solves | As the way it is used with | A half to a fifth of any line (E) | It is another bot unless the same moves come out. "Equal" has to be shown at a table too | Nothing. Only worth it for the bot itself, not for the exam |
 | 6. The truth test on the river (`../../search_next/river/truth/`) | 20 to 80 times fewer than chips (M) | 15 to 50 | Rivers of two only. It says nothing about flop and turn | Agreed with all five matches it was held against |
-| 7. Forks, everybody's cards as dealt | 930,000 (M, practice) | 410 | As line 8 | Exact on small games. This is how the council's changes were priced |
-| **8. Forks, all hands averaged** | **9,000 to 14,000** (M, practice on a tiny file) | **4 to 6** | The others must not remember, and their chances must be known for every hand. The file must be the one under the bot. A bug in the instrument: that's what the trial is for | Exact on small games; the trial below |
+| 7. Forks, everybody's cards as dealt | 930,000 (M, practice on a tiny file) | 410 | As line 9 | Exact on small games. This is how the council's changes were priced |
+| 8. Forks, the bot's own hand averaged | 79,000 to 217,000 (M, the trial) | 35 to 95 | As line 9, but the others' chances needn't be known | As line 9 |
+| **9. Forks, all hands averaged** | **35,000 to 110,000** (M, the trial) | **15 to 47** | The others must not remember, and their chances must be known for every hand. The file must be the one under the bot. A bug in the instrument: that's what the trial is for | Exact on small games; the trial below |
+| **9b. The same, small pots looked at less often** | More hands, most of them without thinking | **8 to 24** (E, from the trial's hands) | As line 9 | The weights are tested. The saving is worked out from the hands played, not yet played itself |
 
-**Way 8 is the one.** The others either cost a hundred times more, or see only a part.
+**Way 9 is the one, with 9b on top.** The others cost ten to a hundred times more, or see only a part. A first practice on a tiny file had promised 9,000 to 14,000 hands. **That was too good:** on the trial's file one hand spreads twice as wide.
 
 ## The idea, in plain words
 
@@ -64,16 +80,44 @@ bot - file = the forks inside each hand, with his notes as they are at that mome
 
 ### How many hands of thinking for "clearly", twice
 
-For a chance of 80% that **both** tests come out at 2.5 errors or more, the error of one test must be the true edge divided by 3.75. With the practice spread of 0.6 bb a hand (the trial's figures replace it below) and 1.58 core seconds a hand on a machine at $2.34 an hour for 64 cores:
+For a chance of 80% that **both** tests come out at 2.5 errors or more, the error of one test must be the true edge divided by 3.75. With the trial's spread at strong tables (1.06 bb a hand) and small pots looked at less often. The first price is for 1.58 core seconds a hand (`S_off` on the old full-size file), the second for 0.6 (full search on `big-tree` itself with values on the spot, as measured by the search helper on 26 December, `claude/search-road-1`). A machine with 64 cores costs $2.34 an hour.
 
-| The bot is truly better by | Error a test | Hands a test | Both tests | In chips, both tests |
-| --- | --- | --- | --- | --- |
-| 5 bb/100 | 1.33 | 2,000 | 4,100 hands, 1.8 core hours, $0.07 | 650,000 hands, $10 |
-| 3 bb/100 | 0.80 | 5,600 | 11,300 hands, 4.9 core hours, $0.18 | 1.8 million hands, $29 |
-| 2 bb/100 | 0.53 | 12,700 | 25,300 hands, 11 core hours, $0.41 | 4.1 million hands, $65 |
-| 1 bb/100 | 0.27 | 50,700 | 101,000 hands, 45 core hours, $1.63 | 16 million hands, $261 |
+| The bot is truly better by | Error a test | Hands, both tests | Core hours | Price | In chips, both tests |
+| --- | --- | --- | --- | --- | --- |
+| 5 bb/100 | 1.33 | 12,700 | 1.1 to 2.8 | $0.04 to $0.10 | 650,000 hands, $4 to $10 |
+| 3 bb/100 | 0.80 | 35,000 | 2.9 to 7.7 | $0.11 to $0.28 | 1.8 million hands, $11 to $29 |
+| 2 bb/100 | 0.53 | 79,000 | 6.6 to 17 | $0.24 to $0.64 | 4.1 million hands, $25 to $65 |
+| 1 bb/100 | 0.27 | 316,000 | 26 to 69 | $0.96 to $2.54 | 16 million hands, $99 to $261 |
+
+The hands count every hand dealt to the bot; about half of the thinking in them is skipped. The figures of 25 December stood on the tiny practice file and were three times smaller.
 
 That is **one** question, the win alone. The limits ("no kind clearly worse"), the other seating and the attackers need more than the win does, so they set the size of the whole exam (`sizes.py`; the proposal at the end).
+
+## The proposal, a draft (the attackers' sizes follow when their rows are read)
+
+**For the owner to decide. Until then the exam's rules stay as they are.**
+
+1. **The file first.** The file under the thinking bot sits today's exam as a plain file, or has sat it already.
+2. **Then the thinking alone.** The same tables, the same two tests on other cards, counted by forks: thinking bot minus its file. Set against today's best or against R+, the two parts are added, errors included.
+3. **The same bars as for a plain file.** 2.5 errors in test 1 and again in test 2, strangers at 2, at no kind of weak player below -2, among strong files not below -0.75. Today a searcher gets wider limits (-3 everywhere), only because a narrow one couldn't be paid.
+4. **The known bad bots sit in every time.** The plain file must read exactly 0, the bot that only beats its copies and the one broken on purpose must be refused, `odd` must be 0, and a quick searcher must agree with its chips. Otherwise the exam says nothing.
+
+Sizes (`sizes.py`, with the trial's spreads; the attackers and the file's own exam come on top):
+
+| Hands a table and test | Core hours | Price | Passes if truly better by 2 everywhere | 2 among strong files, 0 at weak tables | 1 among strong files, 0 at weak tables | No better at all |
+| --- | --- | --- | --- | --- | --- | --- |
+| 24,000 | 48 to 126 | $1.76 to $4.63 | 56% | 41% | 7% | 0% |
+| **50,000** | **100 to 263** | **$3.66 to $9.64** | **87%** | **86%** | 43% | 0% |
+| 100,000 | 200 to 527 | $7.32 to $19.27 | 99% | 99% | 79% | 0% |
+
+The tables with five of the bot against one strong file get a quarter of the hands, because five seats think there. Their spread is worked out, not measured yet (part 3 of the trial).
+
+**What needs the owner's word:**
+
+- That forks may decide for a bot that thinks. Today only chips may.
+- That the measuring program may look at the weak players' chances on the judging seeds. The bot never sees them, only the counting does. Without that, "own hand averaged" does it with about 1.9 times the hands at the weak tables.
+
+**What this exam can't see:** an opponent who remembers (see above), a bot whose thinking is cut off by a clock (it plays other moves on a slower machine, so it must think a fixed number of rounds), a fault that the file and the bot share (the file's own exam is for that), and everything today's exam doesn't see either: real people, and an attacker cleverer than our two.
 
 ## The trial: what is played, and how it is read
 
@@ -99,6 +143,8 @@ Rules:
 6. `both` minus `council` is reported, no bar hangs on it. It shows whether the question for our real best bot (does search add something on top of the council?) can be asked this way.
 7. A repeat on fresh deals: the first tables of `search` are played a second time under other seeds, **and on another training of the lab file** (decided on 25 December, 23:40 UTC, before the first counted hand, so that other machines can play them at the same time). So the repeat also asks whether the reading hangs on one lab file. The two aren't added together.
 
+8. **Added on 26 December, 01:36 UTC, after the rows of `search` among strangers and copies and the helper's part 2 had been read, and before either new row was played.** The chips say too little in the short rows of `search`, and two of the five are apart by 2 errors. So the same search code is held against chips in numbers, with settings that are quick: `quick` thinks a twentieth of the rounds, `river` only thinks on the last card. They are worse bots, which doesn't matter here. Rule 2 counts for both: apart by 3 errors or more, and the instrument has failed.
+
 | Seed | Table | Bots | Hands a number | Numbers | Pairs of play-outs |
 | --- | --- | --- | --- | --- | --- |
 | 1,318,970 | Five copies of B | `thinker`, `same` | 1,000 | 1,000 | 300 |
@@ -113,6 +159,8 @@ Rules:
 | 1,318,979 | The attacker wide-T against five of the bot | `search` | 10 | 100 | 100 |
 | 1,318,987 | `amateur`, `formula`, `learned`, each, if the night is long enough | `council`, and `both`: the same council with `search` wherever it would play as the file | 300 | 40 | 300 |
 | 1,318,984 to 1,318,986 | As 974 to 976, the repeat | `search` | the same | the same | 1,000 |
+| 1,318,980 | Five of S | `quick` | 500 | 200 | 300 |
+| 1,318,981 | `amateur` | `river` | 2,000 | 250 | 300 |
 
 `trial.sh` plays them, and `read.py` reads them. The main machine plays 970 to 976 and 978. The rest can go to helpers, each with `PART=N bash helper.sh`:
 
@@ -127,13 +175,26 @@ A part that nobody takes is played on the main machine afterwards.
 
 ## The trial's results
 
-Each row read once when it was complete, bb/100 more than the plain file B in the same seat on the same cards. "Spread" is that of one hand in big blinds, and "for ± 0.5" what an error of 0.5 takes.
+Each row read once when it was complete, bb/100 more than the plain file B in the same seat on the same cards. "Spread" is that of one hand in big blinds, and the last column says how many hands an error of 0.5 takes.
 
-| Row | Hands | Forks, all hands averaged | Chips on the same hands | Apart | Spread: forks, chips | For ± 0.5: forks, chips |
+| Row | Hands | Forks, all hands averaged | Chips on the same hands | Apart | Spread: forks, chips | Hands for ± 0.5: forks, chips |
 | --- | --- | --- | --- | --- | --- | --- |
 | `thinker` among copies | 1,000,000 | **+37.65 ± 0.28** | +37.41 ± 0.84 | +0.24 ± 0.80 | 2.80, 8.38 | 314,000, 2.8 million |
+| `big-pot` among copies | 100,000 | **-16.42 ± 0.38** | -16.44 ± 1.57 | +0.02 ± 1.55 | 1.21, 4.98 | 59,000, 1.0 million |
+| `search` among strangers | 5,000 | **+3.96 ± 1.32** | +8.31 ± 8.84 | -4.35 ± 8.92 | 0.93, 6.25 | 35,000, 1.6 million |
+| `search` among copies | 5,000 | **+6.05 ± 1.68** | -16.90 ± 11.39 | +22.95 ± 11.48 | 1.19, 8.05 | 57,000, 2.6 million |
+| Another training, played by a helper: `search` at `formula` | 3,000 | -1.64 ± 2.26 | +19.94 ± 10.44 | -21.58 ± 9.86 | 1.24, 5.72 | 61,000, 1.3 million |
+| The same at `amateur` | 3,000 | -0.13 ± 3.00 | -4.92 ± 13.48 | +4.78 ± 12.85 | 1.65, 7.39 | 108,000, 2.2 million |
+| The same at `learned` | 3,000 | +2.63 ± 1.85 | +1.77 ± 15.50 | +0.86 ± 15.35 | 1.01, 8.49 | 41,000, 2.9 million |
 
-`same` read exactly 0 on all 1,000,000 hands, and `odd` was 0.
+`same` read exactly 0 on all 1,000,000 hands, and `odd` was 0 in every row.
+
+What it says so far:
+
+- **Rule 2 holds where it can be asked sharply.** `thinker` and `big-pot`, with real numbers of hands, are apart by 0.3 and 0.0 errors. In the short rows of `search` the chips are too noisy to say much; the largest gaps there are 2.0 errors (copies) and 2.2 (`formula`, the repeat), on opposite sides. Five short rows with two such gaps is more than one would like, so two rows more hold search itself against chips in numbers (rule 8).
+- **Search among copies is clearly positive** (3.6 errors), as it had to be, and so it is among these strangers (3.0).
+- **At the weak tables the repeat shows nothing clear:** the three together +0.29 ± 1.39. "Positive over the three together" isn't met there. The main machine's own three tables follow.
+- **A few hands make most of the noise.** In 5,000 hands the ten largest forks hold about 70% of it. They come from pots that were big from the start, and those cost next to no thinking. That is why looking less often at small pots saves half.
 
 ## Seeds
 
@@ -145,7 +206,7 @@ The block 1,318,961 to 1,319,000, "exam-thinker" in `../../../seeds.json`. Weak 
 | 1,318,963 and 1,318,964 | The training of B and S |
 | 1,318,965 | B's leaf tables |
 | 1,318,966 to 1,318,969 | Practice and the tests. Never counted |
-| 1,318,970 to 1,318,979, 1,318,984 to 1,318,987 | The trial, by the table above |
+| 1,318,970 to 1,318,981, 1,318,984 to 1,318,987 | The trial, by the table above |
 | 1,318,988 to 1,318,999 | The helpers' own lab files, three for each part: B, its leaf tables, S (`helper.sh`) |
 | The rest | Held |
 

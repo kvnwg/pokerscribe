@@ -8,10 +8,11 @@ import math
 import random
 
 p = argparse.ArgumentParser()
-p.add_argument("--strong", type=float, default=0.6, help="spread at a table of strong files")
-p.add_argument("--weak", type=float, default=0.6, help="spread at a weak table")
-p.add_argument("--turned", type=float, default=1.3, help="spread with one strong file among five of the bot")
+p.add_argument("--strong", type=float, default=1.06, help="spread at a table of strong files (the trial: 0.93 among strangers, 1.19 among copies)")
+p.add_argument("--weak", type=float, default=1.33, help="spread at a weak table (the trial's repeat: 1.24, 1.65, 1.01)")
+p.add_argument("--turned", type=float, default=2.4, help="spread with one strong file among five of the bot (worked out: root of five times --strong)")
 p.add_argument("--seconds", type=float, default=1.58, help="core seconds a hand, one seat thinks")
+p.add_argument("--pots", type=float, default=0.5, help="thinking left when small pots are looked at less often, at the same error (forks --whole-from 20; the trial's hands: 0.3 to 0.6)")
 p.add_argument("--dollars", type=float, default=2.342 / 64, help="one core for an hour")
 p.add_argument("--limits", default="-0.75,-2", help="strong and weak: a plain file's, or -3,-3 as for a searcher today")
 p.add_argument("--hands", default="3000,6000,12000,24000", help="hands a table and test")
@@ -48,12 +49,12 @@ def passes(strong, weak, n, rng):
 print("Truly better by | error a test | hands a test | both tests, core hours | dollars")
 for edge in (1, 2, 3, 5):
     n = hands(a.strong, edge)
-    h = 2 * n * a.seconds / 3600
+    h = 2 * n * a.seconds * a.pots / 3600
     print(f"{edge:15} | {edge / 3.7523:12.2f} | {n:12,.0f} | {h:22.1f} | {h * a.dollars:.2f}")
 print(f"\nThe whole exam, limits {STRONG} and {WEAK}, attackers apart. Chance to be adopted if truly better by (strong files, weak players):")
 cases = [(0, 0), (0, 2), (2, 2), (1, 0), (2, 0), (3, 0), (5, 0), (0, 3), (0, 5)]
 print("hands a table and test | core hours | dollars | " + " | ".join(f"{s}, {w}" for s, w in cases))
 for n in map(int, a.hands.split(",")):
     rng = random.Random(1)
-    core = 2 * n * (FILES + KINDS + 5 * FILES * a.turned_hands) * a.seconds / 3600     # five seats think in the other seating
+    core = 2 * n * (FILES + KINDS + 5 * FILES * a.turned_hands) * a.seconds * a.pots / 3600     # five seats think in the other seating
     print(f"{n:22,} | {core:10.1f} | {core * a.dollars:7.2f} | " + " | ".join(f"{sum(passes(s, w, n, rng) for _ in range(4000)) / 4000:.2f}" for s, w in cases))
