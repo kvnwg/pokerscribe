@@ -1,0 +1,4 @@
+small:1 for 5 hands: -1.8 ± 3.6 big blinds over 40 sessions
+small:1 for 10 hands: -2.2 ± 5.4 big blinds over 40 sessions
+small:1 for 20 hands: -6.2 ± 9.9 big blinds over 40 sessions
+small:1 for 40 hands: -10.1 ± 12.9 big blinds over 40 sessions
