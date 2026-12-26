@@ -153,15 +153,17 @@ def turn(outs):
 
 
 def early(outs):
-    """The files after a third of the training. The strangers and the weak tables stand on the sets that have them."""
-    pairs = [(a, "k200") for a in ARMS] + [("flopturn", "flop")]; strong, mild = sets(outs, "early", "in-lean"), sets(outs, "early")
-    print(f"After 7 million rounds: {len(strong)} sets among strangers, {len(mild)} at the weak tables\n\n| | " + " | ".join(f"{a} minus {b}" for a, b in pairs) + " |\n| --- |" + " --- |" * len(pairs))
-    d = {p: {n: over(v) for n, v in lines(strong, "early", *p).items()} | ({"weak tables": over([weak(o, "early", s, *p) for o, s in mild]), **{f"  {t}": over([gap(o, [t], "early", s, *p) for o, s in mild]) for t in WEAK}} if mild else {}) for p in pairs}
-    for n in d[pairs[0]]: print(f"| {n.replace('  ', '&nbsp;&nbsp;')} | " + " | ".join(show(d[p][n]) for p in pairs) + " |")
-    print("\nSet by set, among strangers:")
-    for p in pairs: print(f"  {p[0]} minus {p[1]}: " + ", ".join(show(gap(o, BOTH, "early", s, *p)) for o, s in strong))
-    print("Set by set, weak tables:")
-    for p in pairs: print(f"  {p[0]} minus {p[1]}: " + ", ".join(show(weak(o, "early", s, *p)) for o, s in mild))
+    """The files after a third of the training, no rule. A column stands on the sets that have both of its files; the weak tables on fewer sets than the strangers."""
+    pairs = [("flopturn", "k200"), ("turn", "k200"), ("turn", "flopturn"), ("flop", "k200"), ("flopriver", "k200")]; f, one = {}, {}
+    for p in pairs:
+        g = "turnearly" if "turn" in p else "early"; have = sorted(set(sets(outs, g, "in-lean")) | set(sets(outs, g)))
+        cells = {"among strangers": [gap(o, BOTH, g, s, *p) for o, s in have], **{f"  {t}": [gap(o, [f"five-{t}", f"in-{t}"], g, s, *p) for o, s in have] for t in STRONG},
+                 "weak tables": [weak(o, g, s, *p) for o, s in have], **{f"  {t}": [gap(o, [t], g, s, *p) for o, s in have] for t in WEAK}}
+        one[p] = {n: [x for x in v if x] for n, v in cells.items()}; f[p] = {n: over(v) if v else None for n, v in one[p].items()}
+    print("After 7 million rounds, no rule\n\n| | " + " | ".join(f"{a} minus {b}" for a, b in pairs) + " |\n| --- |" + " --- |" * len(pairs))
+    for n in f[pairs[0]]: print(f"| {n.replace('  ', '&nbsp;&nbsp;')} | " + " | ".join(show(f[p][n]) for p in pairs) + " |")
+    print("| sets among strangers, at the weak tables | " + " | ".join(f"{len(one[p]['among strangers'])}, {len(one[p]['weak tables'])}" for p in pairs) + " |\n\nSet by set, among strangers | weak tables | folk:")
+    for p in pairs: print(f"  {p[0]} minus {p[1]}: " + " | ".join(", ".join(map(show, one[p][n])) for n in ("among strangers", "weak tables", "  folk")))
 
 
 if __name__ == "__main__":
