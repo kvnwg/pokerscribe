@@ -1,6 +1,6 @@
 # The exam of `D`, our best bot thinking on every street after the flop: passed
 
-**Status, 26 December 2026, 22:10 UTC: `D` passes, held against `C`.** The whole page was read once with every row there: by the manager at 22:05 UTC, and here at 22:03 UTC from rows gathered apart from theirs. Both got the same page. Its first line: "passes: adopted on the owner's word". $0, 390 core hours on free machines, played from commit b0fd914f9, read with 2adbfcd76.
+**Status, 26 December 2026, 22:50 UTC: `D` passes, held against `C`.** The whole page was read once with every row there: by the manager at 22:05 UTC, and here at 22:03 UTC from rows gathered apart from theirs. Both got the same page. Its first line: "passes: adopted on the owner's word". $0, 390 core hours on free machines, played from commit b0fd914f9, read with 2adbfcd76.
 
 **In plain words:** our best bot looks its moves up in a book. `C` thinks on the last card only, `D` from the flop on. `C` passed its own exam half an hour before, so `D` had to beat `C`, not only the book. It does: among strong players it wins about 2 big blinds per 100 hands more than `C`, and about 4 more than the bot that doesn't think. Among weak players it is a little ahead. Nobody found a way to take more from it.
 
@@ -30,7 +30,7 @@
 
 **What to know:**
 
-- **`formula` is the nearest table.** Over `C` it stands at -1.25 with its error counted, over the bot that doesn't think at -1.0, and the limit is -2. Small pots are looked at less often in this exam, and a tilt of up to 1.0 from that isn't ruled out yet (`README.md`, rules 14 and 14b). With all of it on top `formula` would stand at -2.25 over `C`, just past the limit. Rule 14c measures the tilt about eight times more finely and is read tonight.
+- **`formula` is the nearest table, and it stays inside.** Over `C` it stands at -1.25 with its error counted, over the bot that doesn't think at -1.0, and the limit is -2. Small pots are looked at less often in this exam. When this page was read, a tilt of up to 1.0 from that wasn't ruled out, and with all of it `formula` would have been just past the limit. **Rule 14c settled it at 22:42 UTC** (`README.md`): at `formula` the shortcut reads -0.10 ± 0.14, so it can flatter a bot there by 0.17 at most. That leaves `D` at -1.42 over `C`. At the worst table, `learned`, it can be 0.75, where `D` is +1.09 ± 0.40 ahead. It was measured with `cut`, a quick bot, not with `D`.
 - **The bot plays without the mend for very big raises,** as every bot here does. That the two together do what each does alone is shown (`D.md`, "`D` with the patch").
 - **The second candidate,** the same bot with another gate for raises, isn't judged: its own test elsewhere says no.
 - **The owner's word** on what happens after a pass stands in `../../../MANAGER.md` (26 December, 12:53 UTC). The manager carries it out.
@@ -41,7 +41,7 @@ The manager's question of 22:07 UTC, looked at after the reading; it decides not
 
 **My answer: chance, as far as these rows can tell.** Four reasons:
 
-1. **The tilt of rule 14 can't make this gap.** Chips and changed moves are counted from the same hands, with the same small pots left out and the same notes. A tilt would move both alike. So the gap says nothing about the tilt, and rule 14c has to answer that by itself.
+1. **The tilt of rule 14 can't make this gap.** Chips and changed moves are counted from the same hands, with the same small pots left out and the same notes. A tilt would move both alike. So the gap says nothing about the tilt, and rule 14c answered that by itself (above).
 2. **More than half of it comes from `C`'s side, and there it doesn't repeat.** In these rows `C` over the bot that doesn't think is -1.63 ± 0.80 apart at `formula`. In `C`'s own exam, on other cards, it is +0.59 ± 0.99, the other way. `D` over the bot that doesn't think is +1.26 ± 1.49 apart, 0.8 errors.
 3. **Among seven tables two such gaps aren't strange, and they point both ways.** `amateur` is -2.55 ± 1.38 apart, so there the chips like `D` better than the changed moves do. All seven together would be this far apart about one time in six. The three weak tables together are -0.47 ± 0.85 apart, the four strong ones +0.64 ± 1.19.
 4. **No other place shows a lean.** The quick bots of this exam's own check, one of them at `formula`, agree (+0.42 ± 0.62 there), and 24 million hands of one quick bot ruled out a lean of 0.7 or more (rule 12).
