@@ -13,17 +13,18 @@ An assistant made a poker bot in two hours, without looking at ours. It is about
 
 ## Results so far
 
-**1. The catch is real (26 December, 04:34 UTC).** The thief who bets ordinary sizes wins about two and a half times as much from the two-hour bot as from ours.
+**1. The catch is real, for ordinary bets (26 December, 05:16 UTC).** The thief who bets ordinary sizes wins about two and a half times as much from the two-hour bot as from ours. The thief who may bet anything wins about the same from both, and that is a lot.
 
 | Five of this bot against the attacker | He wins with ordinary bets (`fcpa6`) | with any bets (`wide-t`) |
 |---|---:|---:|
-| the two-hour bot, sealed | **+102.26 ± 1.40** (100,000 deals, his play before the flop is the bot's own) | about 05:15 UTC |
+| the two-hour bot, sealed | **+102.26 ± 1.40** (100,000 deals, his play before the flop is the bot's own) | **+332.38 ± 6.23** (22,000 deals) |
 | `big-tree`, from the exam: other deals, and he plays R+'s way before the flop | +39.65 ± 2.67 | +338.5 ± 5.3 |
 
-- The gap is about 63 ± 3, and the exam allows 10. **It isn't the plan's own verdict yet:** that needs `big-tree` on the same deals with the same play before the flop (`attack-big`, next on this machine).
+- **Ordinary bets:** the gap is about 63 ± 3, and the exam allows 10. **Any bets:** about -6 ± 8, and the exam allows 20. **Neither is the plan's own verdict yet:** that needs `big-tree` on the same deals, for ordinary bets also with the same play before the flop (`attack-big`, about 06:00 to 08:30 UTC on this machine).
+- **Practising with stretched bet sizes has not closed the big hole.** That was the hope for this part of the recipe: a bot that has seen every size should lose less to odd ones. It loses about as much as ours. Whether it would lose even more without the stretching is question 3 (`no-stretch`).
 - **Where he gets it:** 86 of the 102 in pots of two, 15 in pots of three. By his own estimate, pushing all-in on the flop is worth more to him than anything else he does; he did it in 25,161 of 600,000 hands. So the bot folds too much, or calls with the wrong hands, against a very big flop bet. Looked at after the fact, not planned: a hint for what to test, not a finding.
-- **What it doesn't say yet:** how much of it is rule 4 (moves under a fifth dropped) and how much the short training. `clean-0` and `clean-10` are played for that after `wide-t`. And LBR6 sees only a part of what a trained attacker would.
-- 0 illegal moves on either side in 600,000 hands.
+- **What it doesn't say yet:** how much of it is rule 4 (moves under a fifth dropped) and how much the short training. `clean-0` is playing now, `clean-10` comes after `attack-big`. And LBR6 sees only a part of what a trained attacker would.
+- 0 illegal moves on either side in 732,000 hands.
 
 ## What is different in it
 
