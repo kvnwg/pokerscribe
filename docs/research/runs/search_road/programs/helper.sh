@@ -8,7 +8,7 @@
 #   explain     the turn to its end, other blind shares      needs the outside bot's small file
 #   files       two other files in the seat, not big-tree    needs the outside bot's small file, trains the coarse file and the stranger (80 minutes); it doesn't need big-tree's file
 # First the bot's file has to stand at ~/bots/big-tree/strategy.bps (or BIG_FILE=): the manager knows how. It never goes into a repository.
-# It builds the engine and the 200 card groups (10 minutes), plays its rows and packs them UNREAD into docs/research/runs/search_road/rows/PART/. Commit that folder. Nothing else runs beside it.
+# It builds the engine and the 200 card groups (10 minutes), plays its rows and packs them UNREAD into docs/research/runs/search_road/rows/PART/ (a share: PART-from-700). Commit that folder. Nothing else runs beside it.
 # Before `outside` it plays 320 practice hands (seed 1,318,952, the same on every machine) and stops if one of the three conditions in ../PLAN.md fails.
 set -uo pipefail
 PART=${PART:?outside, strangers, weak, attackers, explain or files}; HERE=$PWD/docs/research/runs/search_road; L=${L:-$HOME/search-road}; mkdir -p "$L"
@@ -35,5 +35,5 @@ if [ "$PART" = outside ]; then
   grep -q "PRACTICE PASSED" "$L/practice/read.txt" || exit 1
 fi
 OUT=$L/rows/$PART bash "$HERE/programs/match.sh" $PIECES || exit 1
-to=$HERE/rows/$PART; mkdir -p "$to"; tar czf "$to/rows.tar.gz" -C "$L/rows/$PART" . && cp "$L/steps.txt" "$to/files.txt" 2> /dev/null
+to=$HERE/rows/$PART${FROM:+-from-$FROM}; mkdir -p "$to"; tar czf "$to/rows.tar.gz" -C "$L/rows/$PART" . && cp "$L/steps.txt" "$to/files.txt" 2> /dev/null
 echo "PART $PART DONE, unread: commit $to"
