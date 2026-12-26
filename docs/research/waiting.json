@@ -257,11 +257,21 @@
    "name": "one-week-bot",
    "worth": "middle",
    "what": "A bot that an AI builds alone in a few hours, against ours",
-   "figure": "sealed at 23:48 UTC on 25 December; the matches are being played",
+   "figure": "sealed at 23:48 UTC on 25 December. So far (02:40 UTC, 26 December) level head to head (one of it among five of our file -0.40 ± 1.17), and at the learned weak table it wins 49.59 ± 2.32 against 43.74 ± 1.91 for our best bot; three more weak kinds and the long matches are being played",
    "where": "docs/research/runs/week_bot/README.md",
    "state": "running",
    "waits_for": [],
    "who": "claude/week-bot-1"
+  },
+  {
+   "name": "quick-bot",
+   "worth": "big",
+   "what": "What the one-week bot does better than ours, and whether its way of describing a hand gives a better file with more training",
+   "figure": "it learned for 90 minutes on 4 cores, ours for about 130 core hours, and they are level head to head. Not known yet: what an attacker wins from it",
+   "where": "docs/research/runs/week_bot/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/quick-bot-1 since 02:48 UTC on 26 December"
   },
   {
    "name": "big-lab",
