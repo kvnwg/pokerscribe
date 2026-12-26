@@ -103,7 +103,7 @@ Sets, seeds, sizes, the rule and the one reading stay as they are. Only the plac
 - **The error will be about 0.10 (estimated).** A true gain of 0.3 then passes seven times in ten, one of 0.2 three times in ten. From the known step, the finer cards should be worth between 0.03 and 0.4, depending on how fast the gain dies down. **So "none" is a likely answer, and it would mean "probably less than 0.3", not "worth nothing".**
 - **Three rows are asked at once.** If finer cards are worth nothing, the chance that one passes by luck is under 2%.
 - **From the small tree to `five` is a step of faith.** The cards and the practice are like the real thing, the bets aren't: `five` has more sizes after the flop, so telling hands apart may be worth more there. The size of the gain can't be carried over, only which street pays.
-- **No attacker plays.** Whether finer cards give a learner more is left to the exam of the full-size file.
+- **No attacker plays.** Whether finer cards give a learner more is left to the exam of the full-size file. (Since 14:40 UTC the kit's author measures it for fcpa6 with the same small tree and cards, `../next_tree/finer_attack/` on `claude/next-tree-1`. Lab files with 60 groups gave him 3 to 4 more than those with 36. It is one more figure beside this answer and doesn't change the rule.)
 - **The full-size price and memory** of a row with finer cards have to be tried by the kit's dry run again.
 
 ## One more figure, which decides nothing (asked by the manager, 12:29 UTC)
