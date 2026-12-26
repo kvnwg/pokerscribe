@@ -126,7 +126,7 @@ a1's error of 1.2 can't say who is ahead when both are this close. So, on fresh 
   between the two. There are hundreds of parts, so a single one that stands out is a hint, not a proof: only whole streets and the largest
   groups, named with their errors, are talked about, and what is found there is checked on b's cards or said to be unchecked.
 
-### Where the difference at the weak tables comes from (looked at afterwards, 04:45 UTC, so a hint and not a planned test)
+### Where the difference at the weak tables comes from (looked at afterwards, 04:28 UTC, so a hint and not a planned test)
 
 The week bot against our file with the council, bb/100 of all hands; the parts of a row add up to the whole difference. "Plays" means putting money in by
 choice before the flop.
