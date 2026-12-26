@@ -4,7 +4,7 @@
 
 ## D's answer (opened 26 December, 10:09 UTC)
 
-**In very plain words:** D is the thinker that may not make a move its book never makes. Against the strong stranger it wins more than the free thinker `full`, and twice as much as the same rule on the last card alone. So thinking pays most when it stays near the book. At one weak table (`formula`) the free thinker was better, because against those players its wild moves were good ones.
+**In very plain words:** D is the thinker that may not make a move its book never makes. Against the strong stranger it wins more than the free thinker `full`, and twice as much as the same rule on the last card alone. So thinking pays most when it stays near the book. At one weak table (`formula`) the free thinker was better, because against those players the moves outside the book seem to have been good ones.
 
 **D is a YES by its rule** (at least +1 and 2.5 errors at `outside`, no brake tripped; also at 2.8 errors, the bar for a second try). bb/100 more than the plain file, one standard error:
 
