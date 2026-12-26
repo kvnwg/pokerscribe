@@ -35,6 +35,7 @@ LBR6 alone against five of the bot; he knows its chances for every hand. The sam
 - `fcpa6` needs somebody's play before the flop. **Two readings:** with the play of the bot he attacks (`own`), and with `big-tree`'s against both (`same`). `same` is the one that counts for the comparison; `own` comes first because it needs no file.
 - **Yes, "no more than ours"**: what he wins more from it than from `big-tree`, plus 2.5 errors, is at most 10 (`fcpa6`, `same`) and 20 (`wide-t`): the exam's limits. **"Far more"**: the difference minus 2.5 errors is over the limit. Between them: not settled.
 - Then, on the first 50,000 and 11,000 of the same deals, the bot with rare moves dropped under 10%, and with none dropped: what rule 4 costs against him.
+- And `big-tree` with rule 4 (`big-tree-cut`), the same 50,000 and 11,000: what rule 4 would cost **ours**. (Added 26 December, 03:24 UTC, before a hand of it or of `big-tree` was played.)
 
 ### 2. Why does it win more at weak tables?
 
