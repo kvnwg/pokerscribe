@@ -17,7 +17,7 @@ from tools.full_size import one_tree as O
 from tools.full_size.tests import test_one_tree as T
 
 steps, trees, made, trained = T.steps, T.trees, T.made, T.trained       # its fixtures
-KNOWN = {"flop": 6018674145, "flopturn": 7978545695, "flopriver": 7994326645}       # docs/research/runs/shared_tree/FINER_FIVE.md
+KNOWN = {"flop": 6018674145, "flopturn": 7978545695, "flopriver": 7994326645, "turn": 7456827295}       # docs/research/runs/shared_tree/FINER_FIVE.md
 rows = pytest.mark.parametrize("row", sorted(KNOWN))
 
 
@@ -50,8 +50,9 @@ def test_the_sums_of_the_tables_that_are_known_are_the_ones_of_the_page(monkeypa
     assert finer.ROWS["flop"]["sums"]["flop.abs"].startswith("290d46112ce4e678") and finer.PLAIN["flop.abs"].startswith("668e7275c81d5442")
     for x in finer.ROWS.values():
         assert set(x["sums"]) == set(finer.STREETS) and all(s is None or len(s) == 64 for s in x["sums"].values())
-        g = x["groups"]
-        assert all((x["sums"][t] == finer.PLAIN[t]) == (all(n == 200 for n in g[i:])) for i, t in enumerate(finer.STREETS) if x["sums"][t]), "a street stands on those after it"
+        g, kept = x["groups"], x.get("kept", ())
+        assert all((x["sums"][t] == finer.PLAIN[t]) == (t in kept or all(n == 200 for n in g[i:])) for i, t in enumerate(finer.STREETS) if x["sums"][t]), "a street stands on those after it"
+    assert [k for k, x in finer.ROWS.items() if "kept" in x] == ["turn"] and finer.ROWS["turn"]["sums"] == {**finer.PLAIN, "turn.abs": finer.ROWS["flopturn"]["sums"]["turn.abs"]}
 
 
 @rows
@@ -76,6 +77,29 @@ def test_no_row_without_its_sums_and_none_for_the_other_trees(monkeypatch, table
     for call in (lambda: finer.plan(f_of("flopturn")), lambda: finer.build("flopturn")):
         with pytest.raises(SystemExit, match="sha256 of its card tables isn't in"):
             call()
+
+
+@pytest.mark.parametrize("flop", ["turn flop.abs", "another one"])
+def test_the_turn_alone_gets_k200s_own_flop_back(monkeypatch, tables, flop):
+    """The builder makes a flop on top of every new turn. That one isn't the row's: k200's takes its place before the sums are looked at."""
+    x = finer.ROWS["turn"]
+    shutil.rmtree(tables / x["folder"])
+    (tables / "k200").mkdir()
+    (tables / "k200" / "flop.abs").write_text(flop)
+
+    def run(cmd, check):
+        assert cmd == [finer.PROGRAM, "build", *"--flop 200 --turn 550 --streets turn,flop --over".split(), str(tables / "k200"), "--out", str(tables / x["folder"]) + ".part"] and check
+        os.mkdir(cmd[-1])
+        for t in finer.STREETS:
+            with open(os.path.join(cmd[-1], t), "w") as f:
+                f.write("the builder's" if t == "flop.abs" else f"turn {t}")
+    monkeypatch.setattr(finer, "subprocess", type("S", (), {"run": staticmethod(run)}))
+    monkeypatch.setattr(finer, "PROGRAM", __file__)
+    if flop.startswith("turn"):
+        assert "card tables match" in finer.build("turn") and (tables / "k200" / "flop.abs").read_text() == flop
+    else:
+        with pytest.raises(SystemExit, match="flop.abs isn't the table"):
+            finer.build("turn")
 
 
 @pytest.mark.parametrize("good", [True, False])
@@ -195,7 +219,7 @@ def test_one_more_word_makes_and_chooses_five_with_finer_cards(made, row):
     assert plain == {x: open(os.path.join(made.conf, "one-tree-1-five", x)).read() for x in plain}      # today's stand there as they were
     with pytest.raises(SystemExit, match="for `five` only"):
         made.choose("wide", "a page", made.conf, cards=row)
-    assert made.choose("five", "a page", made.conf, cards=row) == f"CHOSEN: {finer.say(f)}, cap $6.50, from a page" and "1,000 / " in finer.say(f)
+    assert made.choose("five", "a page", made.conf, cards=row) == f"CHOSEN: {finer.say(f)}, cap $6.50, from a page" and " / ".join(f"{g:,}" for g in finer.ROWS[row]["groups"]) + " card groups" in finer.say(f)
     s = cloud.load(path, environ={}, require_file=True)
     assert s.problems(for_launch=False) == [] and (s.RUN_NAME, float(s.BUDGET_USD), s.MACHINE_TYPE) == ("one-tree-1", 6.5, "c4a-highcpu-64")
     assert s.TRAINER_PYTHON_MODULE == "tools.full_size.finer_job" and s.values["TRAINER_FILES"] == ["~/abstraction/k200", "~/abstraction/" + finer.ROWS[row]["folder"]]
@@ -211,7 +235,7 @@ def test_without_the_word_not_one_byte_is_different(made):
     """The settings are the committed example's but for the account's lines and the config's place, and the config is one_tree's own."""
     said = finer.words(["choose", "five", "a page"]), finer.words(["choose", "five", "a page", "--cards", "k200"])
     assert said[0] == said[1] == (["choose", "five", "a page"], "k200") and finer.words(["ahead", "--cards", "flop", "1", "2"]) == (["ahead", "1", "2"], "flop")
-    for bad in (["choose", "five", "--cards"], ["choose", "five", "--cards", "turn"]):
+    for bad in (["choose", "five", "--cards"], ["choose", "five", "--cards", "river"]):
         with pytest.raises(SystemExit, match="NOTHING CHOSEN"):
             finer.words(bad)
     made.choose("five", "a page", made.conf)
@@ -283,7 +307,7 @@ def test_the_exam_and_the_check_for_holes_know_the_cards(trained, tmp_path, monk
     assert P.settings(str(tmp_path / "mac")) == "ready: br6"
     s = cloud.load(str(tmp_path / "mac" / "cloud-one-tree-holes.env"), environ={}, require_file=True)
     step = json.load(open(tmp_path / "holes" / "steps.json"))["steps"][0]
-    exact = {"flop": 17462168945, "flopturn": 23308017345, "flopriver": 21046371745}[row]      # 169 groups before the flop, then the row's
+    exact = {"flop": 17462168945, "flopturn": 23308017345, "flopriver": 21046371745, "turn": 17981630145}[row]      # 169 groups before the flop, then the row's
     assert finer.count(trained.EXACT_BY_STREET, finer.ROWS[row]["groups"]) == exact and sum(trained.EXACT_BY_STREET) == trained.EXACT["five"]
     assert s.problems(for_launch=False) == [] and s.MACHINE_TYPE == "c4a-highmem-64" and step["gb"] == round(3 + 6.7 * 2 * exact / 1e9, 1) <= float(s.TRAINER_MEMORY_GB)
     assert float(s.BUDGET_USD) == 5.0 and s.values["TRAINER_FILES"] == [f"~/abstraction/{folder}"]      # a higher cap is the owner's word

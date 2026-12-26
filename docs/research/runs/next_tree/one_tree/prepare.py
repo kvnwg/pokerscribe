@@ -5,7 +5,7 @@ that nothing after it runs. After the training: ``result DIR`` (it says DONE onl
 the page of the check for holes, both from the training's own record, so that no name and no checksum is typed. One by one, as before: ``form``,
 ``settings``, ``sources``, ``bucket``. They are tools/full_size/kit.py's.
 
-With ``--cards flop``, ``flopturn`` or ``flopriver`` behind it (tools/full_size/finer.py), ``ahead`` and ``choose`` do the same for `five` with finer card groups, in a
+With ``--cards flop``, ``flopturn``, ``flopriver`` or ``turn`` behind it (tools/full_size/finer.py), ``ahead`` and ``choose`` do the same for `five` with finer card groups, in a
 folder of its own; ``tables ROW`` builds those card tables first and looks at their sha256. Without the word it is k200, 200 groups on every street, as ever.
 Standard library only."""
 import json
