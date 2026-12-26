@@ -52,3 +52,4 @@
 2026-12-26T05:11:38Z fcpa6-wide.csv done
 2026-12-26T05:21:00Z wide-t-mwi.csv done
 2026-12-26T05:30:29Z wide-t-wide.csv done
+2026-12-26T05:30:38Z machine 4 finished
