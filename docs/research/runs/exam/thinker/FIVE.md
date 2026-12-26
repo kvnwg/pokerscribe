@@ -111,15 +111,17 @@ If all three questions say yes, it still isn't adopted by itself: **who becomes 
 - **Planning and trial found three mistakes before the real file could:** `D`'s sizes, the way the council's part was measured, and a line that Python 3.11 can't read.
 - **Main's engine is the same bot as the one `D`'s machines play with:** 16 sessions of four parts (five of `big-tree`'s stand-in, the formula players, the other seating, fcpa6) came out the same to the last digit. So `D`'s rows can count here.
 - **Both bots share a little luck on the same cards** (0.07 to 0.32 in the thinking, 0.6 in the council's own part at the weak table; 1,200 hands each). The chances above don't count it, so they are a little too low.
+- **The rented exam's page and raw rows are read as they will come:** tried on a whole made-up exam from that branch (e3e231c6b), printed by its own reader.
 - **Not tried: the real `five`.** Before it is closed, two machines play 12 sessions of every kind on it and have to agree to the last digit. That takes about half an hour.
 
 ## What has to happen, in order
 
 1. About 19:00 UTC: `D`'s first page. `five` comes out of its training, and its small form is made and checked.
 2. Two machines practise with it, about half an hour. The three empty lines go in. The headline "READY" names one commit.
-3. Sixteen machines play from one commit of main, after this kit has been merged there: `EXAM=FIVE MACHINE=n/16 bash docs/research/runs/exam/thinker/kit/kit.sh`. They needn't wait for the rented exam. If `five` fails there, stop them.
-4. `D`'s last page, the rented page, BR6 in `five`'s tree, the fooled notes and the hole finder on this bot.
-5. One reading.
+3. Somebody who didn't write it reads `kit/new_file.py`, as claude/exam-thinker-review-1 did for `D`. It plays nothing, so the machines needn't wait for that, but no row is opened before.
+4. Sixteen machines play from one commit of main, after this kit has been merged there: `EXAM=FIVE MACHINE=n/16 bash docs/research/runs/exam/thinker/kit/kit.sh`. They needn't wait for the rented exam. If `five` fails there, stop them.
+5. `D`'s last page, the rented page, BR6 in `five`'s tree, the fooled notes and the hole finder on this bot.
+6. One reading.
 
 | File | What |
 | --- | --- |
