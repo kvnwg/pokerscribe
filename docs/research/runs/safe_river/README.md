@@ -1,6 +1,6 @@
 # SAFE RIVER, lab: no. The promise can be kept, but it wins next to nothing that fewer "any hand" don't win too
 
-**The answer (26 December 2026, 17:10 UTC), first seed and fresh cards.** A river search can promise that no hand wins more from it than from our file (section 5). Is that worth something?
+**The answer (26 December 2026, 17:04 UTC), first seed and fresh cards.** A river search can promise that no hand wins more from it than from our file (section 5). Is that worth something?
 
 - **By the written rule: no.** `safe=0.2&known=0.01` was the only one of five forms to pass on the first seed. On fresh cards it passes five of six conditions and misses the first: at the outside bot's table it wins +0.171 ± 0.069 over `known=0.01`, 2.497 errors, and the rule asks for 2.5. **That is a miss by a hair, and a miss.**
 - **The hair isn't what matters.** Over both seeds it does win there (+0.21 ± 0.06, 3.8 errors). But 5% "any hand" beside `known=0.01`, which we have had since this morning, wins the same:
