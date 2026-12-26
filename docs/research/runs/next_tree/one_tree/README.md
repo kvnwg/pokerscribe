@@ -1,17 +1,17 @@
 # One tree, trained once at full size: the proposal ($0 so far, nothing launched)
 
-**ONE TREE KIT, FINER CARDS: DRY RUN, PLEASE e694c0d33 (13:10 UTC, 26 December).** The engine of the manager's next package (`ab13bf46e`, #428) is in it, so one merge is enough. `five` can be launched with finer card groups by one word more, `--cards flop`, `flopturn` or `flopriver`. **Its dry run has been running on the other machine since 13:27 UTC,** about 45 minutes (estimated). Until it has passed, no launch with finer cards.
+**ONE TREE KIT, FINER CARDS: DRY RUN, PLEASE b848f95d6 (13:58 UTC, 26 December; the second try).** The first one failed at 13:53 UTC, and the fault was in my own new check, not in the kit: the engine names four numbers of card groups (169 hands before the flop, then 300, 5 and 5), and the check compared them with three. **The training itself had gone through to its end:** 617,719,735 places, a stop at 171,235 rounds and on from there on an empty disk, the late last file, and the small form with `"different": 0`. The check is mended and has a test with the engine's own numbers. The whole run is played once more (26 minutes, and then what comes after it, about 20), because a run that hasn't passed every check hasn't passed. `five` can be launched with finer card groups by one word more, `--cards flop`, `flopturn` or `flopriver`. Until the dry run has passed, no launch with finer cards. **The kit with 200 groups isn't touched by this: `changed.sh` says `NOTHING HAS CHANGED` for `five` and `wide`.**
 
 ```
 git fetch -q origin claude/next-tree-1 && git merge --no-edit FETCH_HEAD
 setsid nohup bash docs/research/runs/next_tree/one_tree/dry_run/elsewhere.sh ~/one-tree-dry finer > ~/one-tree-dry-finer.txt 2>&1 < /dev/null &
 ```
 
-- **It needs** 36 GB of free disk, 12 GB of free memory, and no other `elsewhere.sh` beside it: first the last looks at `five` and `wide` on `ab13bf46e`, then this one. What it does and when it has passed: `dry_run/README.md`, "With finer card groups".
+- **It needs** 36 GB of free disk, 12 GB of free memory, and no other `elsewhere.sh` beside it: the last looks at `five` and `wide` on `ab13bf46e` have passed (13:16 and 13:27 UTC), so the machine is free for it. What it does and when it has passed: `dry_run/README.md`, "With finer card groups".
 - **The training keeps its machine and its cap of $6.50** with every row, about $4.90 expected. **The check for holes doesn't:** it needs a larger machine, and a cap of $8.50 (`flop`), $10.50 (`flopturn`) or $9.60 (`flopriver`) instead of $5.00. That is the owner's word, and it's only needed after an exam that says yes (`LAUNCH.md`, part F).
 - **The card tables are built once on the Mac** (5 to 20 minutes, $0), compared there with the sha256 of the tables that the test plays with, and go up with the launch.
 - **The sha256 of all three rows' card tables are in** (`finer_tables.json`, 13:20 UTC, from `FINER_FIVE.md`). They need no new dry run.
-- **All tests of both kits, the exam's and the check's settings and the cloud program pass here** (13:10 UTC), the new ones for finer cards among them.
+- **All tests of both kits, the exam's and the check's settings and the cloud program pass here** (13:10 UTC), and those for finer cards again with the mended check (13:56 UTC).
 - **Nothing closed was touched.** Two new programs, `tools/full_size/finer.py` and `finer_job.py`, and `prepare.py` around the closed programs. The exam's and the check's makers of settings (`tools/exam/make_config.py`, `../../exam/fourth/` and `after/prepare.py`) now take a new file with card tables of its own, and do what they did for every other file. Without the new word the settings and the config are the same to the byte (tested), and `changed.sh` still says `NOTHING HAS CHANGED` for `five` and for `wide`.
 
 **ONE TREE KIT WITH 200 GROUPS: CLOSED, and on main since #427 (`91683c0d6`).** Nothing is launched, nothing rented.
