@@ -1,4 +1,4 @@
-**NO SECOND MACHINE IS NEEDED ANY MORE (25 December 2026, 23:37 UTC).** Part 1 is in, and part 2 runs on this machine until about 02:05 UTC. Rows of part 2 from another machine wouldn't be used, so please don't start it.
+**NOT READ YET (26 December 2026, 00:05 UTC). The second machine's 60 tables can't be used: they were played with V2F at 0.20,** because that run began before the strikes asked for 0.23. They lie in `second_machine_020/`, unread. Part 2 has been running here at 0.23 since 23:37 UTC and ends at about 02:00 UTC. Then both parts are read once. Nothing is needed from another machine.
 
 # Does fitting the models to each player help the next council?
 
