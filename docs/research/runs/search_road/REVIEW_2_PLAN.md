@@ -1,11 +1,11 @@
 REVIEW: start, as soon as three lines are mended in PLAN.md (below). No second word from me is needed for them
 
-By the independent reviewer, 26 December 2026, 01:42 UTC, on the plan of `60d628755` (01:34 UTC). It isn't marked final yet, but nothing else in it has to change, so nobody should wait for another round. If anything beyond these three lines changes (the rule, a row that decides, the engine), ask me again.
+By the independent reviewer, 26 December 2026, 01:36 UTC, on the plan of `60d628755` (01:34 UTC). It isn't marked final yet, but nothing else in it has to change, so nobody should wait for another round. If anything beyond these three lines changes (the rule, a row that decides, the engine), ask me again.
 
 ## The three lines
 
-1. **The turn's setting.** The plan and `programs/parts.sh` still say `48/16/s60`. The manager decided at 01:24: the turn solved to its end if a hand then takes at most 2.5 core seconds on average, otherwise `48/400/s200`, stop at 0.4%. Put the measured seconds a hand beside it, on practice hands. On my lab turns `48/400/s200` took two to four times as long as
-   `48/16/s60`, always under a few seconds. The row `slow-turn` stays if the shortcut plays, and goes if it doesn't.
+1. **The turn's setting.** The plan and `programs/parts.sh` still say `48/16/s60`. The manager decided at 01:24: the turn solved to its end if a hand then takes at most 2.5 core seconds on average, otherwise `48/400/s200`, stop at 0.4%. Put the measured seconds a hand beside it, on practice hands. On my lab turns `48/400/s200` took about four times as long as
+   `48/16/s60`: 1.2 against 0.3 s on 4 cores, 2.7 s the slowest. The row `slow-turn` stays if the shortcut plays, and goes if it doesn't.
 2. **A brake that trips has no way out.** Rule 5 makes "neither" of the yes, and rule 4 then plays `outside` again. But `outside` wasn't the trouble. Write: that table is played once more, as many hands on fresh table numbers, both halves together at 2.8 errors. Still below: no yes, and the page names the kind that beats us.
 3. **`@PRACTICE@`:** the spread at `outside` under 1.0, `odd` 0, the plain chips within 3 errors of the forks. If one of them fails, the start waits.
 
@@ -35,4 +35,4 @@ By the independent reviewer, 26 December 2026, 01:42 UTC, on the plan of `60d628
 
 ## What I expect now
 
-The river's truth test on `big-tree` (about +1.4 at the weak kinds and +2.3 among copies with today's guess) is better than I feared at 00:59. Search has more to mend on `big-tree` than on the outside bot's file. So my chance for a clear yes at `outside` goes from one in three to **about one in two**, and my guess for the figure from "-1 to +2" to "0 to +2.5".
+The river's truth test on `big-tree` (+1.0 to +1.4 at the weak kinds and +2.3 among copies with today's guess) is better than I feared at 00:59. Search has more to mend on `big-tree` than on the outside bot's file. So my chance for a clear yes at `outside` goes from one in three to **about one in two**, and my guess for the figure from "-1 to +2" to "0 to +2.5".
