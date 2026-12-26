@@ -1,6 +1,6 @@
 # Does a search before the flop close the hole at foreign bet sizes? ($0)
 
-**Status (03:00 UTC, 26 December): the search doesn't close the hole in the lab (-0.08 ± 0.06 among strangers), and could not have: it reaches 7% of the decisions. The patch for the real best file wins a little on practice cards (+0.33 ± 0.08). Its trainer had two weak spots. They are mended, and it trains again (part 5).** Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
+**Status (04:16 UTC, 26 December): the patch for the real best file passes at the outside bot's tables, twice: +0.22 ± 0.08 and +0.27 ± 0.08 bb/100. That is a fifth of what there is to win (1.26), and all of it comes from pots of two after a big re-raise (part 5). The weak players, G and the attackers are being played. The search itself doesn't close the hole in the lab (-0.08 ± 0.06).** Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
 
 **For a five-year-old:** our robot has learned answers to a few raises. If somebody raises by another amount, it takes the answer to the nearest one it knows, and that is often wrong. Can it work out a better answer while it sits there?
 
@@ -216,6 +216,38 @@ The first one's mistake was again luck: 241,000 kinds of flop with about 112 han
 - **The mended trainer does what it should among its own players, but wins 0.27 ± 0.11 less against F.** Where the two differ at the first raise, they are level in the second one's world (-0.003 ± 0.005 and -0.002 ± 0.005 big blinds each time): close hands, such as calling with small pairs. F is weak after the flop, so looser calls pay there.
 - **Which of the two goes to the judge, written before looking (04:02 UTC):** both play among the outside bot on practice cards (1,319,039, 300,000 hands a seating). The better one goes; if they are less than one error apart, the second. The judge's cards are fresh, so this choice can't help it there.
 - **Read 04:09 UTC:** the first try +0.04 ± 0.08, the second **+0.21 ± 0.08**, 0.17 ± 0.11 apart. So the second goes, with 48 minutes.
+
+### The judge, question 1: yes, but only a fifth of the hole (read once, 04:16 UTC)
+
+600,000 hands each time (300,000 a seating), priced at the forks, bb/100 more than the plain `big-tree`:
+
+| Among the outside bot | Five of it | One of it | **Together** | Errors ahead (the bar: 2.5) |
+| --- | --- | --- | --- | --- |
+| First cards (1,319,029) | +0.58 ± 0.12 | -0.14 ± 0.12 | **+0.22 ± 0.08** | 2.7 |
+| Fresh cards (1,319,030) | +0.44 ± 0.11 | +0.09 ± 0.12 | **+0.27 ± 0.08** | 3.2 |
+| All 1.2 million hands | +0.51 ± 0.08 | -0.03 ± 0.09 | **+0.24 ± 0.06** | |
+
+- **It passes the rule, both times.** The first time by little.
+- **It gets a fifth of what there is to win** (0.24 of 1.26). Among five of the outside bot two fifths (0.51 of 1.19 ± 0.23), with one of it at the table nothing.
+
+**Where the gain sits (all 1.2 million hands):**
+
+| Facing a foreign raise | Decisions, per 100 hands, ours among five | Gain, both seatings together |
+| --- | --- | --- |
+| **Pots of two, further than one blind from ours** | 3.2 | **+0.42 ± 0.04** |
+| Pots of two, nearer | 7.2 | -0.05 ± 0.02 |
+| Three or more, further than one blind | 4.3 | -0.01 ± 0.03 |
+| Three or more, nearer | 25.6 | **-0.12 ± 0.03** |
+
+| By the raise | Gain, both seatings together |
+| --- | --- |
+| The first (its opens to 2) | **-0.16 ± 0.03** |
+| The second (its re-raises to about 4.4 times) | +0.22 ± 0.04 |
+| The third or later | +0.17 ± 0.02 |
+
+- **Three quarters of the decisions are in pots of three or more, but none of the gain is.** All of it comes from pots of two after a big re-raise. That is exactly where the search before the flop would start. In the lab it gained nothing there, among F.
+- **Its new answers to small opens lose a little.** Our file reads an open to 2 as its own 2.5, and that is good enough. This is seen after the fact, so it needs cards of its own before anyone builds on it.
+
 
 **How it is made** (measured on this container's 4 cores):
 

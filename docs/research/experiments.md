@@ -12696,6 +12696,17 @@ The rule was written before any figure and read once (`runs/next_tree/README.md`
 - Open: `wide` is still catching up (0.83 ± 0.21 behind after 20 minutes, 0.40 ± 0.15 after 40), and it had 42 card groups against 60. Two points can't say whether it would be ahead at full size.
 - Another reading of foreign sizes (`+nearest`) is worth 0.07 ± 0.10: nothing.
 
+## Learned answers to foreign raises before the flop, beside our best file: ahead among the outside bot, but only by a fifth of the hole (26 Dec 2026, $0)
+
+`runs/preflop_search/README.md`. bb/100 more than the plain file, priced at the forks, ± one error.
+
+- **The question.** The outside bot leads our best file, `big-tree`, by 1.23 ± 0.10, because it bets sizes before the flop that ours never learned. Can a search at the table, or a patch of learned answers with every old answer frozen, close that?
+- **The census, on a lab file:** only 7% of the decisions after a foreign raise are where the built search starts (pots of two, more than a blind from ours). 75% are in pots of three or more.
+- **The search in the lab:** -0.08 ± 0.06 among a stranger of ours. No.
+- **The patch on `big-tree`** (48 minutes on 4 cores, 7.8 MB): **+0.22 ± 0.08 among the outside bot, and +0.27 ± 0.08 on fresh cards** (600,000 hands each, both seatings). It passes the rule written before (2.5 errors, twice).
+- **All of it is won in pots of two after a big re-raise (+0.42 ± 0.04).** In pots of three or more it loses 0.12 ± 0.03 at sizes near ours. New answers to small opens don't help: -0.16 ± 0.03.
+- Weak players, G and the attackers: being played. Nothing is adopted here.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
