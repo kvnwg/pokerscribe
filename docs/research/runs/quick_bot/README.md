@@ -13,24 +13,26 @@ An assistant made a poker bot in two hours, without looking at ours. It is about
 
 ## Results so far
 
-**1. The catch is real, for ordinary bets (26 December, 05:16 UTC).** The thief who bets ordinary sizes wins about two and a half times as much from the two-hour bot as from ours. The thief who may bet anything wins about the same from both, and that is a lot.
+**1. The catch is real, for ordinary bets (26 December, 07:08 UTC).** The thief who bets ordinary sizes wins about two and a half times as much from the two-hour bot as from ours. The thief who may bet anything wins about the same from both, and that is a lot.
 
 | Five of this bot against the attacker | He wins with ordinary bets (`fcpa6`) | with any bets (`wide-t`) |
 |---|---:|---:|
 | the two-hour bot, sealed | **+102.26 ± 1.40** (100,000 deals, his play before the flop is the bot's own) | **+332.38 ± 6.23** (22,000 deals) |
 | the same bot with no move dropped (`clean-0`), the first half of the same deals | +86.58 ± 2.00 (50,000 deals) | +307.94 ± 9.05 (11,000 deals) |
-| `big-tree` on the same deals, he plays its own way before the flop | **+40.30 ± 1.34** (100,000 deals) | playing, about 06:45 UTC |
+| `big-tree` on the same deals, he plays its own way before the flop | **+40.30 ± 1.34** (100,000 deals) | **+324.06 ± 5.36** (22,000 deals) |
 | `big-tree`, from the exam: other deals, and he plays R+'s way before the flop | +39.65 ± 2.67 | +338.5 ± 5.3 |
 
-- **Ordinary bets, the same deals (06:16 UTC): he wins 61.96 ± 1.84 more from it than from ours.** The exam allows 10. The plan's verdict word waits for one row more, the same play before the flop against both (about 07:30 UTC), but 52 beyond the limit won't come from there alone.
-- **Any bets:** about -6 ± 8 on other deals, and the exam allows 20. `big-tree` is playing the same deals now.
+- **Ordinary bets, the same deals (06:16 UTC): he wins 61.96 ± 1.84 more from it than from ours.** The exam allows 10. The plan's verdict word waits for one row more, the same play before the flop against both (about 07:40 UTC), but 52 beyond the limit won't come from there alone.
+- **Any bets, the same deals: he wins 8.32 ± 6.82 more from it than from ours. By the plan's rule: not settled.** The difference and 2.5 errors come to 25, and the exam allows 20. No difference is seen, and up to 25 can't be ruled out. The size was fixed beforehand, so it isn't played on.
 - **Practising with stretched bet sizes has not closed the big hole.** That was the hope for this part of the recipe: a bot that has seen every size should lose less to odd ones. It loses about as much as ours. Whether it would lose even more without the stretching is question 3 (`no-stretch`).
 - **Where he gets it:** 86 of the 102 in pots of two, 15 in pots of three. By his own estimate, pushing all-in on the flop is worth more to him than anything else he does: he does it in 42 of 1,000 hands against this bot, and in 15 of 1,000 against ours. Dropping no move changes nothing about it (42 again). So the bot answers a very big flop bet badly, and that comes from its training. Looked at after the fact, not planned: a hint for what to test, not a finding.
 - **Rule 4 is a part of the hole, not the main one** (06:09 UTC). On the same deals the attacker wins 15.27 ± 1.66 less with ordinary bets and 37.32 ± 6.32 less with any bets when the bot drops nothing. That still leaves about 87 with ordinary bets, against 40 from ours. The rest comes from the training itself: its length, what it forgets, or its loose seats.
   LBR6 sees only a part of what a trained attacker would, so the true price of rule 4 is higher.
 - 0 illegal moves on either side in more than a million hands.
 
-**2. At the first weak table rule 4 brings nothing (06:10 UTC).** `formula`, 5,000 sessions each, the same people and cards: the sealed bot +58.33 ± 0.95, with nothing dropped +57.84 ± 0.97, with moves under 10% dropped +58.62 ± 0.96. The rule is worth 0.49 ± 0.50 there: nothing to see. The other three tables are playing; the plan reads all four together.
+**2. At the first weak table rule 4 brings nothing (06:10 UTC).** `formula`, 5,000 sessions each, the same people and cards: the sealed bot +58.33 ± 0.95, with nothing dropped +57.84 ± 0.97, with moves under 10% dropped +58.62 ± 0.96. The rule is worth 0.49 ± 0.50 there: nothing to see. The plan reads all four tables together.
+
+At `amateur` it brings something, provisional: its machine was called away before the end, for a bigger job and not because of the figures. On the first 3,000 of 5,000 sessions the sealed bot wins 8.66 ± 0.83 more than with nothing dropped, and 3.98 ± 0.61 more than with moves under 10% dropped. The rest of `amateur`, and `learned` and `folk`, still have to be played.
 
 ## What is different in it
 

@@ -3,7 +3,7 @@
 #   PART=again bash docs/research/runs/quick_bot/programs/helper.sh        (the same command goes on after a stop)
 #   again no-loose no-stretch again-2    trains 90 minutes, then plays about 130 (again 220): attackers, weak tables, five of the sealed bot
 #   long long-400                        ONLY by the rule in ../README.md, question 4. Trains 9 hours (state saved every 30 minutes; long-400 needs 25 GB of disk), then plays about 3. With big-tree's file there also among five of it
-#   weak-formula weak-amateur weak-learned weak-folk    the sealed bot with less of rule 4: one table each, about 70 minutes
+#   weak-formula weak-amateur weak-learned weak-folk    the sealed bot with less of rule 4: one table each, about 90 minutes. Goes on with packed rows if rows/PART is in the checkout
 #   attack                               the attackers against the sealed bot: 95 minutes, and 95 more with less of rule 4
 #   weak-big attack-big                  the same rows for big-tree        needs big-tree's file
 #   attack-big-cut                       the attackers against big-tree with rare moves dropped under 20%, 5% and 3%, half the deals     needs big-tree's file
@@ -15,6 +15,8 @@
 set -uo pipefail
 PART=${PART:?which part}; HERE=$PWD/docs/research/runs/quick_bot; export L=${L:-$HOME/quick}; mkdir -p "$L"; export OUT=$L/rows/$PART; mkdir -p "$OUT"
 say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$OUT/steps.txt"; }
+# Rows of this part that another machine has played and packed: they are not played again.
+[ ! -s "$HERE/rows/$PART/rows.tar.xz" ] || ls "$OUT"/*.csv > /dev/null 2>&1 || { tar xJf "$HERE/rows/$PART/rows.tar.xz" -C "$OUT" && say "goes on with $(ls "$OUT"/*.csv | wc -l) packed pieces"; } || exit 1
 BIG_FILE=${BIG_FILE:-$HOME/bots/big-tree/strategy.bps}
 case $PART in weak-big|attack-big|attack-big-cut|learned-big|strangers) NEEDS_BIG=1;; *) NEEDS_BIG=;; esac
 if [ -n "$NEEDS_BIG" ]; then
