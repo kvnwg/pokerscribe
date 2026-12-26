@@ -55,11 +55,15 @@ The truth test's instrument, with the council behind the chair (`engine/crates/e
 
 **The file in the seat** is our best bot's own, `big-tree` (small form, sha256 `05a2ae68...`, all numbers the same), with its 200 card groups. (Until 01:55 UTC this page said "the lab file": `big-tree` came to this machine at 01:58, before any row.)
 
-**Checked first, with no new figure:** the program plays the old test's first rivers again (`formula`, cards 1,318,641, 30 hands a table number, players of 1,316,700), and `file`, `guess` and `truth` have to come out as in the old rows (`../search_next/river/truth/lines/big-tree-formula.jsonl.gz`). A small difference is allowed in one place: lines rarer than 2 in 1,000 are played on by the file in every way, and with more ways fewer lines are that rare.
+**Checked first, with no new figure (26 December, 03:52 UTC): it is the same instrument.** The program played the old test's first 600 hands again (`formula`, cards 1,318,641, 30 hands a table number, players of 1,316,700) and was held against the old rows (`../search_next/river/truth/lines/big-tree-formula.jsonl.gz` on main). All 36 rivers are there. `file` is the same to the last digit at all 36, `guess` and `truth` at 34. The other two are apart by at most 0.3 chips of a pot of 250 and 682, and both have lines rarer than 2 in 1,000: those the file plays on in every way, and with more ways fewer lines are that rare.
+
+**What the check found:** the old rows had `big-tree` in the seat without `read=never-all-in+near-all-in`, the way our best bot reads bets that its tree doesn't know (`READ` in `tools/exam/make_config.py`). With that reading the same 600 hands reach 39 rivers instead of 36, and 10 of the 36 have another value, most by less than 2 chips, one by 670 (today's search in a pot of 18,702). So the figures of the table above are for the file with the plain reading. The runs here use the bot's own reading (`READING` in `run.sh`), so their bar is worked out from their own rows, not from that table.
 
 ### The rule, read once
 
-One way of putting the kinds together is chosen on practice sessions, which don't count. Then, on fresh sessions and cards:
+One way of putting the kinds together is chosen on practice sessions, which don't count. **How it is chosen (written at 03:53 UTC, before any practice row was looked at):** 60 sessions at each of the three tables, four ways: `equal`, `posterior`, and both with today's blind share (`+0.2`). The one with the largest `council+X` minus `council+guess` in the mean of the three tables plays. If `equal`, the simplest, is within one error of it on the same sessions, `equal` plays. The number of sessions that count is set from the practice's spreads, not from its averages, and written here before the first one.
+
+Then, on fresh sessions and cards:
 
 1. **The old bar for a better guess, at `formula` and at `amateur`:** `X-open` minus `guess`, less a third of `truth` minus `guess`, is at least 2 errors above zero.
 2. **It has to help the bot we really have, the one with the council:** `council+X` minus `council+guess`, the mean of the three tables, is at least 2.5 errors above zero, and at no single table 2.5 errors below.
@@ -88,7 +92,7 @@ One way of putting the kinds together is chosen on practice sessions, which don'
 
 ## Seeds
 
-`council-river`, 1,319,161 to 1,319,200 (`docs/research/seeds.json`): cards with `big-tree` in the seat 1,319,171 (`formula`), 1,319,172 (`amateur`), 1,319,173 (`learned`), 1,319,174 (five of the file itself, explains only); 1,319,161 to 1,319,164, in the same order, were meant for the lab file and are held; practice and speed, never counted, 1,319,199 and 1,319,200; the rest held. The weak players are the exam's tuning people of 1,316,671, sessions from 700 on for what counts, from 900 on for practice. No held-out table, no sealed people, no judging seed.
+`council-river`, 1,319,161 to 1,319,200 (`docs/research/seeds.json`): cards with `big-tree` in the seat 1,319,171 (`formula`), 1,319,172 (`amateur`), 1,319,173 (`learned`), 1,319,174 (five of the file itself, explains only); 1,319,161 to 1,319,164, in the same order, were meant for the lab file and are held; practice and speed, never counted, 1,319,199 and 1,319,200; the rest held. The weak players are the exam's tuning people of 1,316,671, sessions 700 to 899 and from 1,000 on for what counts, 900 to 999 for practice. No held-out table, no sealed people, no judging seed.
 
 ## Beside another run
 

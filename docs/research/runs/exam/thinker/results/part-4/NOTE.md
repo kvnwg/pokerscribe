@@ -1,6 +1,6 @@
 # Part 4: played (26 December 2026, 03:46 UTC)
 
-**On this small lab file, search under the council shows no gain and no loss at the three weak tables: -0.5 ± 1.2 bb/100 over the three.** The rows are too short to say more: they leave room for about 3 bb/100 either way. By rule 6 of the page this row is reported and no bar hangs on it. It shows that the question "does search add something on top of the council?" can be asked this way.
+**On this small lab file, search under the council shows no gain and no loss at the three weak tables: -0.5 ± 1.3 bb/100 over the three.** The rows are too short to say more: they leave room for about 3 bb/100 either way. By rule 6 of the page this row is reported and no bar hangs on it. It shows that the question "does search add something on top of the council?" can be asked this way.
 
 `both` minus `council`, bb/100 with one standard error over 40 table numbers, 12,000 hands a table (seed 1,318,987, file B of this machine's own, seeds 1,318,997 to 1,318,999):
 

@@ -1087,7 +1087,7 @@
       "name": "council-river",
       "milestone": "later",
       "seeds": [1319161, 1319200],
-      "use": "River search that takes the other player's hands from the council's models (docs/research/runs/council_river/README.md, $0): cards with big-tree in the seat 1,319,171 (formula), 1,319,172 (amateur), 1,319,173 (learned), 1,319,174 (five of the file itself); held for the lab file 1,319,161 to 1,319,164 in the same order; practice and speed, never counted, 1,319,199 and 1,319,200; the rest held. The weak players are the exam's tuning people of 1,316,671, sessions from 700 on, practice from 900 on. Registered before any of them is used.",
+      "use": "River search that takes the other player's hands from the council's models (docs/research/runs/council_river/README.md, $0): cards with big-tree in the seat 1,319,171 (formula), 1,319,172 (amateur), 1,319,173 (learned), 1,319,174 (five of the file itself); held for the lab file 1,319,161 to 1,319,164 in the same order; practice and speed, never counted, 1,319,199 and 1,319,200; the rest held. The weak players are the exam's tuning people of 1,316,671, sessions 700 to 899 and from 1,000 on, practice 900 to 999; and those of 1,316,700 for one check against the old truth test's rows. Registered before any of them is used.",
       "registered_in": "docs/research/runs/council_river/README.md",
       "date": "2026-12-26"
     }
