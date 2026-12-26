@@ -1,10 +1,60 @@
 # Review of the exam for a bot that thinks: confirmed, it may go to the owner as written. The counting is right, my seven points are in, and what is still open is named in the plan
 
-**Status: the kit for C stands in the next section, the kit as it was first closed (08:40 UTC) after it, then the last look at the plan (05:30 UTC) after it. Under them, unchanged, the review of the third draft that it answers** (verdict there: go, with changes).
+**Status: D's kit stands first, the reading and then the playing (26 December 2026, 14:15 UTC, done). Then the kit for C, the kit as it was first closed (08:40 UTC) after it, then the last look at the plan (05:30 UTC) after it. Under them, unchanged, the review of the third draft that it answers** (verdict there: go, with changes).
+
+## D's kit, the reading (`b0fd914f9`), 26 December 2026, 14:15 UTC: done, nothing in it lets a bad bot through
+
+**The rows may be opened, once three lines are written and pushed (below).** In plain words: whoever sits beside D can't change D's word, no limit is missing, no part can be missing without the page saying so. What I found is about the order of the steps and about five sentences on the page that will be wrong. None of it touches a figure, and all of it can be put right while the machines play, in the copy that reads.
+
+### What to write down before the first row of D is opened
+
+1. **Whom D has to beat when its page is read in two steps.** This is the one real gap. C hasn't passed yet: its last page waits for our own two strangers, and so does D's. So C's last page will most likely be read *between* D's first page and D's last one. Then the word in `"against"` changes after rows of D have been opened, and everybody has seen by then how D stands against both.
+   That is harmless if C's page alone decides it, and if that is written down now:
+   - **First page: `"against": "council"`,** because C hasn't passed.
+   - **C's last page is read before D's last page.** If it says "passes", D's last page is read with `"against": "C"`, whatever D's first page looked like. If it doesn't, with `"council"`.
+   - **This order can't refuse D wrongly.** Every limit against the bot without search and against R+ holds as well when C is the one to beat. I played it on 600 made-up exams with bots near the limits, both pages, both answers. Read first with `"council"`, "failed for good" came 255 times, and not one of them passed on the last page, with either word. Read first with `"C"`, 146 exams said "failed for good" and then passed against the bot without search. So `"C"` on the first page, before C has passed, could throw D out for a limit that never held.
+2. **That line is a commit of its own, pushed before anybody reads,** and the page's head names it. The page always says "that was written down before any row was opened", whether it was so or not; the program can't know it, the history can. The same for the gate's own test (`"second's own test"`). Both lines only in the copy that reads, never on a machine that plays.
+3. **`"tries before"` is still empty.** Read today, the page would say "This bot's first try", and `D.md` promises that C's sitting is named there.
+
+### Sentences on the page that will be wrong (no figure is)
+
+| Where | What is wrong | Better |
+| --- | --- | --- |
+| "fcpa6, more than from today's best" | If C is today's best, he is still counted from the bot without search (as the rule says). The page then gives two different figures for what looks like one thing: in my made-up page -2.93 in the table and -1.96 "than from `C`" below it | "more than from our file without search" |
+| "What is known about today's best over the fixed file" | It is known about the bot without search, not about C | "about the bot without search" |
+| "That was written down before any row was opened" | On the last page it isn't so any more, if C passes in between | "It follows from C's page alone", and the commit |
+| The gate's bot: "it passes too, and is the better one" | D's own line has "BUT NOT TO BE ADOPTED YET" until somebody has tried to fool the notes. The gate's bot needs that test for itself (`D.md` says so, the page doesn't) | Add "its own test against somebody who fools the notes is still to come" |
+| "This bot's first try" | See 3 above | |
+
+### The rule, checked
+
+| | Answer | How I looked |
+| --- | --- | --- |
+| **Switches off: is C's page the same?** | **Yes, letter for letter** | 800 made-up exams of C with rows of my own (passes, refusals, "says nothing", broken rows), page of the closed kit 0a654b59c against this one: 0 differ |
+| **Can the gate turn a no into a yes?** | **No** | 800 made-up exams of D with the gate's bot, good ones and bad ones, then the same rows with that column cut out: D's word was the same every time. The gate's bot took D's place only when its own test said yes, D had passed, and it had won clearly over D in both tests. In the first page it isn't shown at all |
+| **Is a part missing or counted twice?** | **No** | Every part taken away, one session taken away, one too many, `odd` set, another file for each stranger, the repeat on another machine changed: "No verdict" each time. Only `tiny` may be missing; it decides nothing, and the page says that it is missing |
+| **D against whom?** | **No limit is missing, the signs are right** | At every table and in both seatings against today's best, the bot without search and R+, for the gate's bot against D too. Where one strong file sits alone, the figure is what *he* wins more, so there the upper end counts, and it does. What is known over R+ is added to the bot without search and not to C, which is right |
+| **Do the sizes follow the rule as written?** | **Yes** | My own simulation of the rule at 75,000 / 100,000 / 50,000 with the measured noise, 20,000 exams a line: next table |
+
+| Truly over today's best (strong / weak) | 1 / 0 | 1 / -0.5 | 0.5 / 0.5 | 1.9 / -0.5 | 0 / 0 | 3 / -2 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `D.md`: of 100 pass | 96 | 84 | 23 | 87 | 0 | 0 |
+| Mine | 95.5 | 84.3 | 21.6 | 87.0 | 0 | 0 |
+| Mine, the attackers counted, who win no more from it than from the file | 92.9 | 82.2 | 21.1 | 84.6 | 0 | 0 |
+
+wide-T's new size does what it was made for: 97.5 of 100 harmless bots get by both attackers with 80,000 hands, 85.8 with 40,000.
+
+**The shared prices (the author's question 3): the list is complete.** A price depends on the deal, the moves so far, who may hold another hand, the weights of those seats and the two mixes for every hand. All of them are compared, exactly and not by rounding. The rest is the same for all bots of a deal. The list is emptied before each deal, and attackers are left out, rightly.
+
+**The gate and the attackers:** an attacker has no notes, and a council that weighs by notes isn't asked about somebody without them (`both.rs`, `Read::new`). So for him the gate's bot *is* D. For the same reason the hole finder's rows of D count for it too.
+
+**One thing D's yes won't say.** Since 13:48 UTC our best bot answers very big raises by a file of its own, and no bot in this exam has it. The page says so. The two haven't been played together, so the short look at the pair that `D.md` promises comes before D is made the best bot, not after.
+
+**What I didn't look at:** the patch's own code (it is off) and the whole test run of the engine, which the author runs. The kit's 42 tests pass here.
 
 ## D's kit, the playing (`b0fd914f9`), 26 December 2026, 13:55 UTC: nothing stops it, the machines may start
 
-I read the kit at 4d2150f96, then the last difference up to b0fd914f9, and played both. **Nothing in what the machines play would make the hands worthless.** The reading follows in a section of its own; nobody opens a row before it says "done".
+I read the kit at 4d2150f96, then the last difference up to b0fd914f9, and played both. **Nothing in what the machines play would make the hands worthless.** The reading stands in the section above.
 
 | What the machines play | What I found |
 | --- | --- |
