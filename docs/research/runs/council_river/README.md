@@ -49,7 +49,21 @@ But our bot has a second helper, the council. It has watched this player all eve
 
 ## Search under the council: which form costs nothing?
 
-**Not read yet.** Written on 26 December at 09:11 UTC, after the run had started and before any of its rows was opened.
+**`amateur` is read (26 December, 10:06 UTC): search that keeps away from the file's rare moves wins there, under the council too. `formula` and `learned` are still being played.** The plan below was written at 09:11 UTC, after the run had started and before any of its rows was opened.
+
+bb/100 more than the council alone, our best bot, at `amateur`, 200 sessions, 3,743 rivers of two, the same ones as above:
+
+| | As it is | Resting where the council is open |
+| --- | --- | --- |
+| Today's search | **-1.65 ± 0.26** | +0.02 ± 0.17 |
+| **`known`** | **+0.67 ± 0.14** | **+0.44 ± 0.10** |
+| `raises` | -0.71 ± 0.25 | +0.16 ± 0.18 |
+
+- **The manager's guess was right about today's search:** its whole loss comes from where the council is open (-1.68 ± 0.20). The council was open at 87% of the decisions.
+- **But `known` mends it without resting.** It is 2.32 ± 0.21 better than today's search on the same rivers, and even where the council is open it wins a little more than the file does (+0.22 ± 0.10).
+- **Holding back only bets and raises isn't enough:** `raises` is 1.37 ± 0.19 behind `known`. So much of the harm is in calls, checks and folds that the file hardly ever makes.
+- Without a council `known` is +2.60 ± 0.23 over the file here (today's search -0.47 ± 0.39), as `claude/anchored-1` found on other sessions (+2.71 ± 0.36).
+- The rows agree with this morning's: today's search comes out the same, -1.65 ± 0.26.
 
 **Why now:** the bot with full thinking under the council was opened at 09:00 UTC (`../one_bot/`). At the amateurs' table it is 3.47 ± 1.03 behind the council alone, 2.06 ± 0.71 of it on the river. The hint above says the same of the river (1.65 ± 0.26). So the manager asks: what does river search cost or win under today's council, in these forms?
 
