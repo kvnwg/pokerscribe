@@ -1,6 +1,6 @@
 # The next exam: `D`, the bot that thinks on every street but stays near its book
 
-**Status, 26 December 2026, 12:05 UTC: being prepared, no hand is played.** `C`'s exam (the river alone) plays now. $0.
+**Status, 26 December 2026, 12:40 UTC: being prepared, no counted hand is played.** The practice runs on two machines. `C`'s exam (the river alone) plays now. $0.
 
 In plain words: `D` thinks on the flop, the turn and the river. But if its book almost never makes a move with a hand, `D` doesn't make it either. Among five of the outside bot it won 3.50 ± 0.37 more than the plain file, about twice what `C` wins there (`runs/anchored/full/README.md`). If it also holds at the weak tables with the council on top, it sits this exam.
 
@@ -19,7 +19,9 @@ In plain words: `D` thinks on the flop, the turn and the river. But if its book 
 
 Everything else is `C`'s exam: the same tables, checks, reading of the others' bets and rule, by the same program with `EXAM=D` in front (`kit/settings-D.json`, rows in `kit/rows-D/`). The program reads `C`'s page as before: 180 made-up pages came out the same, letter for letter, from this one and from 1bc86c927.
 
-## Two switches, off until their own tests have said yes
+## Two switches: the new gate sits from the first hand, the patch stays off
+
+**The manager's word, 12:16 UTC:** the gate is on, if the clean clock says that it costs the whole exam at most about a tenth more and the reviewer finds nothing against it. The patch is off: its last question is read about 13:50 UTC, and the start doesn't wait. If its answer and the owner's word for the file are there before the first hand, the manager says which setting is right. After the first hand it stays off for this exam.
 
 Two other pieces may be ready before `D` sits: the patch for big raises (`runs/preflop_search`, part 7) and the new gate for raises in the council (`runs/council/own_plan`, the council's word `raises=average`). Both can now be put in with one line in `kit/settings-D.json`. Every combination was played on the lab file at three tables: all run, and in none did a hand come out otherwise than its decisions say (`odd` is 0). **With both off, `C`'s page comes out the same as from its closed kit, 180 made-up pages, letter for letter.**
 
@@ -80,7 +82,7 @@ The last line isn't proposed. The final three sizes come from `D`'s own noise ag
 It gives what the size and the hours hang on: `D`'s seconds with the faster search **with four sessions at once on four cores, as the exam plays**, its noise on the real file against each bot beside it, and whether two machines give the same figures. The manager measured about 2.5 times less thinking that way, the author 5 to 6 times alone on one core: the large tables wait for memory. So no hour below is planned with "a sixth" before this is back. The new gate sits there too, so its price is measured with the same hands. The seeds are the practice's and are never counted; nothing is taken from it but times and noise (`kit.py` prints no figure).
 
 ```text
-C=COMMIT_OF_THE_HEADLINE; git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/thinker-practice-D $C && cd ~/thinker-practice-D
+C=a19d22b92; git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/thinker-practice-D $C && cd ~/thinker-practice-D
 sed -i 's/"second": null/"second": "raises=average"/' docs/research/runs/exam/thinker/kit/settings-D.json
 mkdir -p ~/thinker-exam/cards ~/thinker-practice-rows-D && ln -sfn ~/thinker-exam/cards ~/thinker-practice-rows-D/cards
 export EXAM=D PRACTICE=1 SMALL=12 W=~/thinker-practice-rows-D
@@ -90,6 +92,20 @@ python3 docs/research/runs/exam/thinker/kit/kit.py times                        
 ```
 
 The rows lie in `docs/research/runs/exam/thinker/kit/rows-practice-D/` there. Each machine commits that folder on its own branch. Nothing else may run on it meanwhile, or the clock is worth nothing.
+
+## The whole dry run
+
+Two machines, each one half, on the practice's seeds, two sessions a part: that every command goes through as it will on the day, on the real files. It gets a checkout and rows of its own, so `~/thinker-exam-code` and `~/thinker-exam` of `C` stay as they are for the strangers' parts. The outside bot's and our two strangers' parts are left out: their files, words and card tables are those of `C`'s kit, unchanged, and that bot's file would take an hour to fetch.
+
+```text
+C=COMMIT_OF_THE_HEADLINE; git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/thinker-exam-D $C && cd ~/thinker-exam-D
+mkdir -p ~/thinker-exam/cards ~/thinker-dry-D && ln -sfn ~/thinker-exam/cards ~/thinker-dry-D/cards
+export EXAM=D PRACTICE=1 SMALL=2 W=~/thinker-dry-D LEFT_OUT="small second bot"
+MACHINE=1/2 bash docs/research/runs/exam/thinker/kit/kit.sh        # the other half: MACHINE=2/2
+python3 docs/research/runs/exam/thinker/kit/kit.py times
+```
+
+The fourth command ends with "machine 1/2: ALL DONE". Commit the folder `docs/research/runs/exam/thinker/kit/rows-practice-D/` on the machine's own branch, unread. The page itself is made on the lab's files on this session's machine, where every part is there.
 
 ## What is still open
 

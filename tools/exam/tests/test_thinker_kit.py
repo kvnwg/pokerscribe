@@ -474,9 +474,9 @@ def test_the_first_page_can_say_no_and_never_yes(cfg):
 
 @pytest.fixture
 def two(cfg, monkeypatch):
-    """The settings of the exam with a rival, D's."""
+    """The settings of the exam with a rival, D's, with both switches off."""
     monkeypatch.setenv("EXAM", "D")
-    return {**K.settings(), **dict.fromkeys(K.BESIDE)}
+    return {**K.settings(), **dict.fromkeys(K.BESIDE), "patch": None, "second": None}
 
 
 def test_with_a_rival_both_sit_on_the_same_cards(two, tmp_path, monkeypatch):
@@ -548,6 +548,20 @@ def test_the_patch_sits_in_the_candidate_and_in_nobody_else_until_todays_best_ha
     assert "&patch=" not in x[x.index("--plain") + 1] and "patched:" not in x[x.index("--plain") + 1]
 
 
+def test_without_a_rival_the_same_settings_give_the_first_exams_page(two, tmp_path, monkeypatch):
+    """If C's own page refuses it, C doesn't sit: the bot without search is today's best then, and nothing has to be written down."""
+    monkeypatch.setenv("W", str(tmp_path))
+    alone = {**two, "rival": None}
+    for more in ({}, {"second": "raises=average"}, {"patch": "candidate"}):
+        cfg = {**alone, **more}
+        assert K.names_of(cfg, K.parts(cfg)["formula-1"]) == ["council", "both", *["second"] * ("second" in more), *["still"] * ("patch" in more), "same", "cut"]
+        assert K.names_of(cfg, K.parts(cfg)["wide-t"]) == ["both"]
+        text = K.page(*rows(cfg, {"strong": 2.0}))
+        assert "passes" in LINE(text) and "`C`" not in text
+        assert "don't adopt" in LINE(K.page(*rows(cfg, {"strong": 2.0, "amateur": -4.0})))
+    K.command(alone, K.parts(alone)["formula-1"], 0, 4, {"deals": 1000, "players": [1, 2], "people": 3}, "forks", 4)
+
+
 def LINE(text):
     """The page's headline."""
     return next(x for x in text.split("\n") if x.startswith("# The exam"))
@@ -567,6 +581,8 @@ def test_bad_thinking_cant_hide_behind_the_patch(two):
 
 
 def test_the_second_candidate_is_asked_about_only_once_the_first_has_passed(two, tmp_path, monkeypatch):
+    # As it is in the settings: the gate from the first hand, the patch off, and nothing said about the gate's own test yet.
+    assert (K.settings()["second"], K.settings()["patch"], K.settings()["second's own test"]) == ("raises=average", None, None)
     on = {**two, "against": "council", "second": "raises=average"}
     yes, no = ({"holds": x, "said": "Its test, 15:15 UTC."} for x in (True, False))
 
