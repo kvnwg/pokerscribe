@@ -12,6 +12,16 @@
 - **A machine that begins later must also begin from 0a654b59c,** not from the branch's newest commit, although only a README lies between them. Rows that name two commits aren't read together.
 - **A small form's sha256 may come in later without harm:** it stands outside the settings, every row says which file it was played with, rows of two files of one stranger give no verdict, and the page names the small form.
 
+**The manager's three questions (10:37 UTC):**
+
+1. **Can a wrong or a mixed row get into the verdict unseen? No.** On made-up rows I changed one part's commit, its engine, its settings and its `big-tree` file: each time "No verdict", with the reason. A missing session, or one that two machines played differently, was tried before, with the same end.
+   What nobody can see is a row that somebody writes by hand.
+2. **Can anything still be changed after the first hand without the page showing it? One thing: the program that reads.** The candidate, the reading, the council, the seeds, a limit, the earlier tries and the strangers' reading each gave "No verdict" when I changed them after the rows were there. A small form is named on the page. But the page prints the commit that
+   *played*, not the one that reads. **So read it with `kit.py` from 0a654b59c**, as the kit's README says, and say so on the page.
+3. **Is the candidate exactly C? Yes.** From the kit's own command: `over:streets=river&blind=0.2&known=0.01` under today's council, on `big-tree`, and `never-all-in+near-all-in+tiny-first` in the plain file, in today's best and in the bot, one and the same.
+
+**Ten machines or eleven?** The start block says M=1/11 to 11/11. If only ten start, it has to be 1/10 to 10/10 on all of them (3.1 hours), or the eleventh part is played by nobody until somebody takes it. The number can't change once they have begun.
+
 | The closing change | Right? | How I know |
 | --- | --- | --- |
 | The seeds are filled in | **Yes** | They are the block registered for this exam (on `main`, "exam-thinker-judging"), 28 of its 30 deal seeds are used, each by one part, and the two replayed parts share theirs on purpose. The weak players' seeds, 1,316,725 and 1,316,726, stand in no earlier exam |
