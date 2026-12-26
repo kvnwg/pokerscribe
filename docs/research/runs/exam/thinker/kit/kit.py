@@ -69,15 +69,18 @@ def parts(cfg, small=None):
     return out
 
 
-def mended(cfg):
-    """Whether the candidate has more than search that today's best hasn't: another council, or another reading of the others' bets."""
-    return any(cfg["candidate"][k] != cfg[k] for k in ("council", "read"))
+def searcher(cfg):
+    """What the candidate has and today's best hasn't: search, and nothing else. A mend of its own (another reading, another council) could carry bad thinking through."""
+    word, known_ = cfg["candidate"], {k: v for k, v in cfg["searchers"].items() if k != "about"}
+    if not isinstance(word, str) or word not in known_ or any(x in known_[word] for x in ("read=", "@", "|", "council")):
+        sys.exit(f"the candidate has to be one word ({' or '.join(known_)}): this exam judges the thinking alone. With a reading or a council of its own, what the mend wins could carry bad thinking "
+                 "through (REVIEW.md on claude/exam-thinker-review-1, 05:55 UTC). A mend is a change of the file: it sits by itself first, and then in both bots (\"read\", \"council\")")
+    return known_[word]
 
 
 def names_of(cfg, part):
-    """The bots of a part, in the order of the rows. ``council`` is today's best and ``both`` the candidate. ``mended``, the candidate without search, sits there only
-    if that is another bot than today's best: then the page can say what of the win is the thinking's."""
-    return {"attack": ["both"], "check": ["thinker"]}.get(part["kind"], ["council", "both", "same"] + ["cut"] * (part["kind"] != "beside") + ["mended"] * mended(cfg))
+    """The bots of a part, in the order of the rows. ``council`` is today's best and ``both`` the candidate, the same with search."""
+    return {"attack": ["both"], "check": ["thinker"]}.get(part["kind"], ["council", "both", "same"] + ["cut"] * (part["kind"] != "beside"))
 
 
 def needs(cfg, part):
@@ -99,13 +102,11 @@ def work():
 
 
 def command(cfg, part, first, count, seeds, program, threads):
-    at = lambda name, read=cfg["read"]: "{}?tables={}&read={}&map=1".format(*place_of(cfg, name), read)
-    # The plain file is today's best's, whatever the candidate reads otherwise: it plays on in every play-out, and it is the attackers' other half.
-    file, t, new = at(cfg["file"]), part["table"], cfg["candidate"]
-    its = at(cfg["file"], new["read"])
-    council, its_council = f"council:{file}&{cfg['council']}", f"council:{its}&{new['council']}"
-    bots = {"council": council, "both": f"both:{its_council}|over:{new['searcher']}@blueprint:{its}", "same": "same",
-            "cut": f"cut:{council}", "mended": its_council, "thinker": f"player:think:{file}"}
+    at = lambda name: "{}?tables={}&read={}&map=1".format(*place_of(cfg, name), cfg["read" if name == cfg["file"] else "strangers read"])
+    # One file, one reading and one council for both bots. The plain file plays on in every play-out, and it is the attackers' other half.
+    file, t = at(cfg["file"]), part["table"]
+    council = f"council:{file}&{cfg['council']}"
+    bots = {"council": council, "both": f"both:{council}|over:{searcher(cfg)}@blueprint:{file}", "same": "same", "cut": f"cut:{council}", "thinker": f"player:think:{file}"}
     given = t in cfg["weak"] or part["kind"] in ("attack", "beside")
     who = t if given else "same" if t == "copies" else \
         "plcp:{}?tables={}".format(*place_of(cfg, t)) if place_of(cfg, t)[0].endswith(".plcp") else "blueprint:" + at(t)
@@ -201,6 +202,7 @@ def pieces(n, size, share):
 
 
 def play(cfg, which):
+    searcher(cfg)
     seeds = cfg["practice"] if practice() else cfg["judging"]
     if not seeds:
         sys.exit("no judging seeds yet: they are filled in after the owner's yes. PRACTICE=1 plays a dry run")
@@ -348,9 +350,8 @@ def measured(cfg, got, all_):
             figs[name] = of_sessions(rows, lambda r: arm(r, "both")["ways"][w] - arm(r, "council")["ways"][w])
             figs[name + " chips"] = of_sessions(rows, lambda r: arm(r, "both")["chips"] - arm(r, "council")["chips"])
             figs[name + " council"] = of_sessions(rows, lambda r: arm(r, "council")["ways"][w])
-            for other in ("cut", "mended"):
-                if other in bots:
-                    figs[f"{other} {name}"] = of_sessions(rows, lambda r: arm(r, other)["ways"][w] - arm(r, "council")["ways"][w])
+            if "cut" in bots:
+                figs[f"cut {name}"] = of_sessions(rows, lambda r: arm(r, "cut")["ways"][w] - arm(r, "council")["ways"][w])
             if part["kind"] == "beside":
                 figs[name + " file"] = of_sessions(rows, lambda r: r["file"])
                 figs.update({f"{name} {bot} whole": of_sessions(rows, lambda r: r["file"] + arm(r, bot)["ways"][w]) for bot in ("council", "both")})
@@ -366,8 +367,7 @@ def measured(cfg, got, all_):
 
 
 def pooled(cfg, figs, whose=""):
-    """The figures of a bot, both tests together and over the tables that are read together. ``whose``: "cut " for the known bad file under the council, "mended " for
-    the candidate without search."""
+    """The figures of a bot, both tests together and over the tables that are read together. ``whose``: "cut " for the known bad file under the council."""
     both = lambda name: average([figs[f"{whose}{name}-1"], figs[f"{whose}{name}-2"]])
     out = {f"{q}-{t}": average([figs[f"{whose}{x}-{t}"] for x in cfg[q]]) for q in ("strong", "weak") for t in (1, 2)}
     out.update({x: both(x) for x in cfg["strong"] + cfg["weak"]})
@@ -379,7 +379,7 @@ def pooled(cfg, figs, whose=""):
 
 
 def known(cfg):
-    return {k: Fig(*v) for k, v in cfg["known"].items() if k != "about"}
+    return {k: Fig(*v) for k, v in cfg["known"].items() if k not in ("about", "read")}
 
 
 def whom(cfg, attacker):
@@ -477,11 +477,11 @@ def beside(cfg, figs):
         return lines + ["**People who bet the least, beside the exam: not played whole, so not read.** They decide nothing."]
     now, then, more, file = figs["tiny both whole"], figs["tiny council whole"], figs["tiny"], figs["tiny file"]
     return lines + [f"**People who bet the least, beside the exam; it decides nothing.** Five ordinary people who bet one big blind after the flop whenever they would have checked. This bot wins {now} from them, "
-                    f"today's best {then}, the plain file {file}. On the same cards this bot wins **{more}** more than today's best"
-                    + (f", {figs['mended tiny']} of it without thinking" if "mended tiny" in figs else "") + "."]
+                    f"today's best {then}, the plain file {file}. On the same cards this bot wins **{more}** more than today's best."]
 
 
 def page(cfg, got):
+    searcher(cfg)
     all_ = parts(cfg, small())
     figs, wrong, notes = measured(cfg, got, all_)
     top = ["# DRY RUN on practice seeds: no figure here means anything", ""] if practice() else []
@@ -490,20 +490,19 @@ def page(cfg, got):
     said, why, out = verdict(cfg, figs)
     hands = lambda n: f"{all_[n]['sessions'] * all_[n]['hands']:,}"
     tries = cfg["tries before"]
-    lines = top + [f"# The exam of our best bot with search: {said}", "", *holes(cfg, figs), "", *beside(cfg, figs), "", "Why this verdict:", "", *[f"- {w}" for w in why], "",
+    other = [f"Both bots read the others' bets by `{cfg['read']}`. What is known about today's best over the fixed file, and about `cut` and the attackers, was played with `{cfg['known']['read']}`.",
+             ""] if cfg["read"] != cfg["known"]["read"] else []
+    lines = top + [f"# The exam of our best bot with search (`{cfg['candidate']}`): {said}", "", *holes(cfg, figs), "", *beside(cfg, figs), "", *other, "Why this verdict:", "", *[f"- {w}" for w in why], "",
                    "This bot's first try." if not tries else f"This bot's try number {len(tries) + 1}. Before it: " + "; ".join(tries) + ".", "",
-                   "bb/100 that " + ("search and the mend that comes with it add" if mended(cfg) else "search adds") + " to our best bot in the same seat on the same cards, one standard error after the ±."
-                   + (" The last column: the same bot without search. What it wins, the mend wins, and the rest is the thinking's." if mended(cfg) else ""), "",
-                   "| Five of | Hands a test | Test 1 | Test 2 | Both | In plain chips, both |" + " Without search |" * mended(cfg), "| --- | --- | --- | --- | --- | --- |" + " --- |" * mended(cfg)]
-    alone = pooled(cfg, figs, "mended ") if mended(cfg) else {}
-    last = lambda x: f" {alone[x]} |" if alone else ""
+                   "bb/100 that search adds to our best bot in the same seat on the same cards, one standard error after the ±.", "",
+                   "| Five of | Hands a test | Test 1 | Test 2 | Both | In plain chips, both |", "| --- | --- | --- | --- | --- | --- |"]
     for q, words in (("strong", "All strong files"), ("weak", "All weak tables")):
         for x in cfg[q]:
             chips = average([figs[f"{x}-{t} chips"] for t in (1, 2)])
-            lines.append(f"| {x}{' (stranger)' if x in cfg['strangers'] else ''} | {hands(x + '-1')} | {figs[x + '-1']} | {figs[x + '-2']} | {out[x]} | {chips} |" + last(x))
-        lines.append(f"| **{words}** | | {out[q + '-1']} | {out[q + '-2']} | **{out[q]}** | |" + last(q))
+            lines.append(f"| {x}{' (stranger)' if x in cfg['strangers'] else ''} | {hands(x + '-1')} | {figs[x + '-1']} | {figs[x + '-2']} | {out[x]} | {chips} |")
+        lines.append(f"| **{words}** | | {out[q + '-1']} | {out[q + '-2']} | **{out[q]}** | |")
         if q == "strong":
-            lines.append(f"| **The strangers alone** | | | | **{out['strangers']}** | |" + last("strangers"))
+            lines.append(f"| **The strangers alone** | | | | **{out['strangers']}** | |")
     lines += ["", "What one strong file wins more when it sits alone among five of the thinking bot (less is better), and what each attacker wins more from it than from a plain file:", "",
               "| | Figure | Limit, error included |", "| --- | --- | --- |"]
     lines += [f"| {x} | {out['alone-' + x]} | |" for x in cfg["strong"]]
