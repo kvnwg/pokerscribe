@@ -115,6 +115,7 @@ Counted by `engine/crates/abstract_game/examples/shared_sizes.rs`. **Places** ar
 | 1,000 on the flop, 300 on the river | 7.93 | 0.32 |
 | The second open instead (`rich2`), 200 everywhere | 9.15 | None, 0.90 too many |
 
+- **Corrected on 26 December, 12:15 UTC: the trainer can't do any of the three rows with finer cards as it is.** It takes at most 256 card groups on a street, and this table only counted the memory. `FINER_FIVE.md` has the small patch that lifts it, and the test that asks whether finer cards pay.
 - **More card groups on the flop are cheap: five times as many cost 0.52 billion places.** Few decisions lie there.
 - **The second open and more card groups don't both fit** on today's machine (128 GB).
 - **What they would bring isn't known.** In our own early tests more card groups didn't show against attackers (Phase 5), and heads-up 200 beat 50 by 3.6. New card tables would be needed, and an own lab test before anybody pays for them.
