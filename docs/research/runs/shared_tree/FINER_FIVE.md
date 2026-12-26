@@ -15,7 +15,7 @@ It's easy to mend. With 128 hands a deal the trainer only works on the few group
 | 200 groups, one thread, 60,000 rounds: the old trainer and the patched one | The same file to the byte, but for the noted training time and the checksum over it |
 | 740 groups of which 720 are empty, against 20 groups (new test `many_buckets_are_the_same_run`) | The same training to the bit |
 | The engine's tests of the changed parts (`cfr`, `toygames`, `abstract_game`) | 266 passed, none failed, 4 left out (they are always left out) |
-| The same on a clean copy of `main` (5b18852cc), with `blueprint`'s | Running (12:30 UTC), the result comes here. A first run of `blueprint`'s had one failure: my copy lacked a page that the test reads |
+| All tests of `cfr`, `toygames`, `abstract_game` and `blueprint` on a clean copy of `main` (5b18852cc) with the change, 12:43 UTC | 448 passed, none failed. 27 weren't run: 21 need built card tables, the others are slow ones that are always left out |
 | 1,000 groups on the flop: trains, plays, no illegal move | Yes, in a trial of 300,000 rounds |
 
 **If finer cards win here, the kit has to have run dry with them** before a full-size training may use them. That is part of their price. Without it, up to 256 groups on every street are possible (6.95 billion places), a much smaller step.
