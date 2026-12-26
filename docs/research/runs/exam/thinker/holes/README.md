@@ -195,6 +195,8 @@ machines: `both.sh`, one command each, seeds 1,319,745 and 746.
 - **Smaller than the plan for ten machines below, on purpose.** A good thinker isn't one or two a hundred harder to beat than its file but about 30 on the lab file, so the limit (figure + 2 errors at or below 0) is reached with far fewer deals.
   If it comes out between, more deals follow as the limit says.
 - **Unread until the deciding test is out (09:00 UTC).** The limit is the one above, for each bot, street by street. D against `full`: the difference on the same deals with its error, told and not judged.
+- **Who plays what:** three machines, all from commit ed036bef7 exactly, part 1 here since 07:52 UTC. `both.py` reads all parts together and refuses a street that isn't whole. It was written before any row was there and
+  tried on `cut2`, where it gives the figures above (+2.49 ± 0.15).
 - What I have seen so far of the two on `big-tree`: the first practice spot of each (seed 1,319,760, printed while timing). They count nowhere.
 
 ## The plan for ten free machines
