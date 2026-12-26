@@ -79,7 +79,7 @@ The halves are written down now, before any row. The average is the same in all 
 | `files.five.sha256`: `five`'s small form | The manager, from the training's machine | Before the first hand |
 | `files.five.made from`: the sha256 of the full file that the small form was made from | The same | Before the first hand. The page looks for it among the files that sat in the rented exam |
 | `candidate`: it says `D` | It stays `D`, unless `D`'s first page says "failed for good". Then it is `C`, one word | After `D`'s first page, about 19:00 UTC, before the first hand |
-| `patch` and `files.patch.sha256`: `five`'s own mend for big raises | claude/trainer-average-1 makes it. `"everybody"` if it has passed its checks and both files' patches are on the machines, else `null` for both bots | Before the first hand. If it comes later, the bot sits without it, and the short test "with the patch" follows as for `D` (`WITH_PATCH.md`) |
+| `patch` and `files.patch.sha256`: `five`'s own mend for big raises | claude/trainer-average-1 makes it: ready to start, about 6.5 hours on one machine or 4 on three once `five` is there (532d1bc7b). `"everybody"` if it has passed its checks and both files' patches are on the machines, else `null` for both bots | Before the first hand. If it comes later, the bot sits without it, and the short test "with the patch" follows as for `D` (`WITH_PATCH.md`) |
 | `against` | `D` or `C` if it passed its last page, else `council` | After `D`'s last page, before a row here is opened. A commit of its own |
 | `rented`: the page and the raw rows | The rented exam | The same |
 | `br6 in its own tree` | The rented exam's extra job | The same |
@@ -116,7 +116,7 @@ If all three questions say yes, it still isn't adopted by itself: **who becomes 
 
 ## The review: five faults, all mended
 
-claude/exam-thinker-review-1 read `kit/new_file.py` on 26 December (2d8ac832c, 17:21 UTC). **The arithmetic holds:** seats, signs, errors, nothing counted twice. What was wrong is what the page didn't ask. No row existed, and nothing that the machines play has changed.
+claude/exam-thinker-review-1 read `kit/new_file.py` on 26 December (2d8ac832c, 17:21 UTC). **The arithmetic holds:** seats, signs, errors, nothing counted twice. What was wrong is what the page didn't ask. No row existed, and nothing that the machines play has changed. **The mends are commit 26b9ea666.**
 
 | | Fault | Now |
 | --- | --- | --- |
