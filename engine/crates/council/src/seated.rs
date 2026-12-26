@@ -44,8 +44,8 @@ const MOST: usize = 300;
 pub struct AsSeated {
     council: Arc<Council>,
     notes: Option<Frozen>,
-    /// By spot and button, then hand.
-    said: Mutex<HashMap<(u64, usize), Vec<Said>>>,
+    /// By spot and button: whether the council is open there, and what it said by hand.
+    said: Mutex<HashMap<(u64, usize), (bool, Vec<Said>)>>,
 }
 
 impl AsSeated {
@@ -55,8 +55,8 @@ impl AsSeated {
         AsSeated { council, notes, said: Mutex::default() }
     }
 
-    /// Our moves with each of `hands` at `s`, and their chances.
-    fn judge(&self, s: &State, round: &State, hands: &[[Card; 2]]) -> Vec<Vec<(Action, f64)>> {
+    /// Our moves with each of `hands` at `s`, and their chances, and whether the council is open at `s`.
+    fn judge(&self, s: &State, round: &State, hands: &[[Card; 2]]) -> (bool, Vec<Vec<(Action, f64)>>) {
         let mut probs = ActionProbs::new();
         let homes: Vec<Vec<(Action, f64)>> = hands
             .iter()
@@ -79,11 +79,11 @@ impl AsSeated {
         let mut followed = Followed::default();
         self.council.follow(&mut followed, round, &known);
         let answers = self.council.answer(round, &asked, &mut followed, &known, &Clock::default());
-        answers.into_iter().zip(&homes).map(|(moves, homes)| added(moves, homes)).collect()
+        (followed.judged, answers.into_iter().zip(&homes).map(|(moves, homes)| added(moves, homes)).collect())
     }
 
     /// Makes sure that these hands have been asked about, and gives what was said about all.
-    fn ask<T>(&self, public: &PublicState<'_>, hands: &[[Card; 2]], then: impl FnOnce(&[Said]) -> T) -> T {
+    fn ask<T>(&self, public: &PublicState<'_>, hands: &[[Card; 2]], then: impl FnOnce(bool, &[Said]) -> T) -> T {
         let s = seen(public);
         let round = turned(&s);
         // The number of a spot knows the moves from the button on, but not where the button is.
@@ -92,33 +92,42 @@ impl AsSeated {
         let new: Vec<[Card; 2]> = {
             let said = self.said.lock().expect("no thread has died");
             let row = said.get(&key);
-            hands.iter().copied().filter(|h| row.is_none_or(|x| x[at(h)].is_none())).collect()
+            hands.iter().copied().filter(|h| row.is_none_or(|x| x.1[at(h)].is_none())).collect()
         };
         // Nobody waits while this thinks. Two who ask the same get the same.
-        let answers = if new.is_empty() { vec![] } else { self.judge(&s, &round, &new) };
+        let (open, answers) = if new.is_empty() { (false, vec![]) } else { self.judge(&s, &round, &new) };
         let mut said = self.said.lock().expect("no thread has died");
         if said.len() >= MOST && !said.contains_key(&key) {
             said.clear();
         }
-        let row = said.entry(key).or_insert_with(|| vec![None; HANDS]);
+        // Whether it is open doesn't hang on the hand.
+        let (is_open, row) = said.entry(key).or_insert_with(|| (false, vec![None; HANDS]));
+        *is_open |= open;
         new.iter().zip(answers).for_each(|(hand, moves)| row[at(hand)] = Some(moves));
         // What was there a moment ago may have been forgotten since.
         let gone: Vec<[Card; 2]> = hands.iter().copied().filter(|h| row[at(h)].is_none()).collect();
         if !gone.is_empty() {
-            let answers = self.judge(&s, &round, &gone);
+            let (open, answers) = self.judge(&s, &round, &gone);
+            *is_open |= open;
             gone.iter().zip(answers).for_each(|(hand, moves)| row[at(hand)] = Some(moves));
         }
-        then(row)
+        then(*is_open, row)
+    }
+
+    /// Whether the council is open where `public` stands: everybody still in has paid and the gate lets it through. Then it judged the moves,
+    /// and what it says is its word, also where that is the file's move.
+    pub fn judges(&self, public: &PublicState<'_>, hand: [Card; 2]) -> bool {
+        self.ask(public, &[hand], |open, _| open)
     }
 }
 
 impl Strategy for AsSeated {
     fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
-        self.ask(public, &[hole], |said| said[Starts::get().at(hole)].as_ref().expect("it was asked").iter().for_each(|x| out.push(x.0, x.1)))
+        self.ask(public, &[hole], |_, said| said[Starts::get().at(hole)].as_ref().expect("it was asked").iter().for_each(|x| out.push(x.0, x.1)))
     }
 
     fn action_prob_for_range(&self, public: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
-        self.ask(public, hands, |said| {
+        self.ask(public, hands, |_, said| {
             for (hand, slot) in hands.iter().zip(out) {
                 let moves = said[Starts::get().at(*hand)].as_ref().expect("it was asked");
                 *slot = moves.iter().filter(|x| x.0 == action).map(|x| x.1).sum::<f64>() / moves.iter().map(|x| x.1).sum::<f64>();

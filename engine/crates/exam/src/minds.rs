@@ -14,13 +14,13 @@ use nlhe::Action;
 
 use crate::forks::{Remembers, Shared};
 
-/// How the council in this chair plays the hand that begins with every hand it could hold. `None` for one whose dice come from the deal.
-fn this_hand(adviser: &Adviser, view: &View<'_>) -> Option<Shared> {
+/// The notes of the council in this chair as they stand, for reading how it plays the hand that begins with every hand it could hold. `None` for
+/// one whose dice come from the deal.
+fn this_hand(adviser: &Adviser, view: &View<'_>) -> Option<Frozen> {
     let council = adviser.council();
     council.is_fixed().then(|| {
         let of = |seat: usize| view.player_id(seat).filter(|_| seat != view.seat()).and_then(|id| adviser.notes().get(&id).cloned());
-        let notes = Frozen { place: view.seat(), notes: (0..view.num_players()).map(of).collect() };
-        Arc::new(AsSeated::new(Arc::clone(council), Some(notes))) as Shared
+        Frozen { place: view.seat(), notes: (0..view.num_players()).map(of).collect() }
     })
 }
 
@@ -43,7 +43,8 @@ impl Remembers for Noted {
 
     fn begin_hand(&mut self, view: &View<'_>) {
         self.adviser.begin_hand(view);
-        self.now = this_hand(&self.adviser, view);
+        let council = self.adviser.council();
+        self.now = this_hand(&self.adviser, view).map(|notes| Arc::new(AsSeated::new(Arc::clone(council), Some(notes))) as Shared);
     }
 
     fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)> {
@@ -82,7 +83,7 @@ impl Remembers for Both {
     fn begin_hand(&mut self, view: &View<'_>) {
         self.seat.begin_hand(view);
         self.rests = false;
-        self.now = this_hand(self.seat.adviser(), view).map(|council| Arc::new(search::both::Read::by(Arc::clone(&self.both), council)) as Shared);
+        self.now = this_hand(self.seat.adviser(), view).map(|notes| Arc::new(search::both::Read::knowing(Arc::clone(&self.both), Some(notes))) as Shared);
     }
 
     fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)> {

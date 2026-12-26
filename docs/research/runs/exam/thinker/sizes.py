@@ -5,7 +5,7 @@ python3 sizes.py smallest: the size by the rule in PLAN.md, the smallest step of
 The question is council with search, minus the council (README.md). The rule is the one a plain file has today (tools/exam/read.py): 2.5 errors in test 1
 and again in test 2, strangers at 2 with both tests together, and no limit broken: 2 at each weak kind, 0.75 among strong files, in both seatings.
 MEASURED holds everything that was measured: a table's spread of one dealt hand in big blinds, with small pots looked at less often, and its core seconds.
-The seconds are those of big-tree, from the kit's practice on 26 December (kit/settings.json); the spreads are a lab file's still.
+The seconds are big-tree's on the slower of two machines (kit/settings.json); the spreads are a lab file's still.
 python3 sizes.py smallest formula=2.4 second=1.5 ...: the same with big-tree's own spreads, by point 2 of that rule. The names are TABLES'.
 "hands": how many hands a table gets for each one of the others, more where it is noisier.
 python3 sizes.py known 125000 formula=1.23:0.68 amateur=-3.47:1.03 ...: how often a bot gets through of which so much is known, each table's figure and its error. All seven tables.
@@ -17,11 +17,11 @@ import random
 import sys
 
 MEASURED = {
-    "strong": {"spread": [1.7, 1.3, 1.3, 1.3], "seconds": 0.6},                         # five of the file itself, then the three strangers
-    "weak": {"spread": [2.6, 3.7, 2.1], "hands": [1, 2, 1], "seconds": 0.54},            # formula, amateur, learned. The bot's own hand averaged, not theirs
-    "alone": {"spread": [1.4, 1.4, 1.4, 1.4], "seconds": 0.8},                          # one of the strong files among five of the bot
-    "fcpa6": {"spread": 4.2, "seconds": 0.6, "known": [0.0, 0.0], "limit": 5.0},
-    "wide-t": {"spread": 10.6, "seconds": 7.0, "known": [1.20, 4.19], "limit": 20.0},
+    "strong": {"spread": [1.7, 1.3, 1.3, 1.3], "seconds": 0.85},                        # five of the file itself, then the three strangers
+    "weak": {"spread": [2.6, 3.7, 2.1], "hands": [1, 2, 1], "seconds": 0.72},            # formula, amateur, learned. The bot's own hand averaged, not theirs
+    "alone": {"spread": [1.4, 1.4, 1.4, 1.4], "seconds": 1.25},                         # one of the strong files among five of the bot
+    "fcpa6": {"spread": 4.2, "seconds": 1.05, "known": [0.0, 0.0], "limit": 5.0},
+    "wide-t": {"spread": 10.6, "seconds": 8.0, "known": [1.20, 4.19], "limit": 20.0},
 }
 TABLES = {"strong": ["copies", "small", "second", "bot"], "weak": ["formula", "amateur", "learned"],
           "alone": ["alone-copies", "alone-small", "alone-second", "alone-bot"]}

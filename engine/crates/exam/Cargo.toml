@@ -8,6 +8,8 @@ publish = false
 [dependencies]
 # The menu a perfect opponent chooses from (exam::holes).
 abstract_game = { path = "../abstract_game" }
+# Card groups (exam::reads).
+abstraction = { path = "../abstraction" }
 arena = { path = "../arena" }
 blueprint = { path = "../blueprint" }
 # A bot that remembers its players (exam::forks).
