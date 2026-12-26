@@ -9,6 +9,9 @@ B=$(at "$L/B.bps" "$L/k10"); S=$(at "$L/S.bps" "$L/k10s")
 SEARCH="search6:$B&iters=400/300/1000&min=32&leaf=$L/B.bps.leaf&map=1&multi=off"
 # The fault of tools/multiway_guard.py, as the exam's own known bad version has it.
 BIGPOT="search6:$B&iters=400/300/1000&min=32&work=1/1/1&multi=average&miters=6976/33984/4096&mmin=4096&mcache=32&leaf=$L/B.bps.leaf&map=1"
+# The same search with a twentieth of the rounds, and on the river alone: worse bots, but quick enough to hold the forks against chips in numbers.
+QUICK="search6:$B&iters=20/15/50&min=8&leaf=$L/B.bps.leaf&map=1&multi=off"
+RIVER="search6:$B&iters=400/300/1000&min=32&streets=river&leaf=$L/B.bps.leaf&map=1&multi=off"
 THINKER="player:think:$B&map=1"
 COUNCIL="council:$B&map=1&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5"
 row() { # name, table, arms, seed, hands a number, numbers, pairs, ways
@@ -34,8 +37,11 @@ play() {
     strangers-2) row "$1" "strong:blueprint:$S" "$SEARCH" 1318984 20 250 1000 own,all ;;
     copies-2) row "$1" strong:same "$SEARCH" 1318985 20 250 1000 own,all ;;
     formula-2 | amateur-2 | learned-2) row "$1" "${1%-2}" "$SEARCH" 1318986 20 150 1000 own,all ;;
+    both-amateur | both-formula | both-learned) row "$1" "${1#both-}" "$COUNCIL,both:$COUNCIL|$SEARCH" 1318987 300 40 300 ;;
+    quick) row "$1" "strong:blueprint:$S" "$QUICK" 1318980 500 200 300 ;;
+    river) row "$1" amateur "$RIVER" 1318981 2000 250 300 ;;
     *) echo "no row is called $1"; exit 1 ;;
   esac
 }
-for r in "${@:-thinker-copies thinker-strangers bigpot-copies council-formula strangers copies formula amateur learned fcpa6 lone wide-t strangers-2 copies-2 formula-2 amateur-2 learned-2}"; do for x in $r; do play "$x" || exit 1; done; done
+for r in "${@:-thinker-copies thinker-strangers bigpot-copies council-formula strangers copies formula amateur learned fcpa6 lone wide-t strangers-2 copies-2 formula-2 amateur-2 learned-2 both-amateur both-formula both-learned quick river}"; do for x in $r; do play "$x" || exit 1; done; done
 echo "$(date -u +%FT%TZ) trial finished" | tee -a "$L/trial/steps.txt"

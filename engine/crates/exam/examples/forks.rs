@@ -1,23 +1,59 @@
 //! What a bot that thinks wins more than its plain file, by its forks (`exam::forks`): a JSON line for every table number.
 //!
 //! ```text
-//! forks --plain NAME --arms NAME[,NAME...] --table formula|amateur|learned|strong:NAME|strong:same|lone:NAME|lone:same|fcpa6|wide-t --seed N
-//!       [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200] [--ways dealt,own,all] [--whole-from BB] [--threads 4]
+//! forks --plain NAME --arms NAME[,NAME...] --seed N
+//!       --table formula|amateur|learned|strong:NAME|strong:same|lone:NAME|lone:same|fcpa6|wide-t
+//!       [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200]
+//!       [--ways dealt,own,all] [--whole-from BB] [--threads 4]
 //! ```
 //!
 //! An arm's name may begin with `one-hand:` for a searcher that thinks about its own hand alone (`mfocus=on`), or with `free:` for a
 //! bot that doesn't play as the file before the flop. `player:` seats any agent, also one that can't say its chances. `same` is the file itself. A `council:` keeps its notes for the hands of one table
-//! number. `--players`: whose weak tables (a tuning seed of the exam's). Read with `docs/research/runs/exam/thinker/read.py`.
+//! number. `both:COUNCIL|SEARCHER` is the council, and the searcher where the council would play as the file. `--players`: whose weak tables (a tuning seed of the exam's). Read with `docs/research/runs/exam/thinker/read.py`.
 
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
 
+use arena::View;
 use exam::forks::{Acts, Arm, Five, Hands, Job, Plays, Remembers, Shared, Sums};
 use exam::Kind;
+use lbr::{ActionProbs, PublicState};
 use lbr6::Lbr6Config;
+use nlhe::Action;
 use rayon::prelude::*;
 use serde_json::json;
+
+/// The council with a searcher under it: where the council would play as the file, the searcher plays; elsewhere the council's move stands.
+struct Both {
+    council: council::agent::Adviser,
+    file: Shared,
+    search: Shared,
+}
+
+impl Remembers for Both {
+    fn begin_session(&mut self, session: u64) {
+        self.council.begin_session(session)
+    }
+    fn begin_hand(&mut self, view: &View<'_>) {
+        self.council.begin_hand(view)
+    }
+    fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)> {
+        let said = self.council.chances(view);
+        let state = search::agents::visible_state(view);
+        let of = |who: &Shared| {
+            let mut probs = ActionProbs::new();
+            who.action_probs(&PublicState::new(&state), view.hole(), &mut probs);
+            probs
+        };
+        let file = of(&self.file);
+        let quiet = said.iter().all(|x| (x.1 - file.prob(x.0)).abs() < 1e-9);
+        if quiet { of(&self.search).as_slice().to_vec() } else { said }
+    }
+    fn end_hand(&mut self, view: &View<'_>) {
+        self.council.end_hand(view)
+    }
+}
 
 fn main() -> Result<(), String> {
     let words: Vec<String> = std::env::args().skip(1).collect();
@@ -29,6 +65,16 @@ fn main() -> Result<(), String> {
     let names: Vec<&str> = need("--arms")?.split(',').collect();
     let mut arms = vec![];
     for name in &names {
+        if let Some((council, searcher)) = name.strip_prefix("both:").and_then(|x| x.split_once('|')) {
+            let council = search::agents::council_named(council, 0).ok_or("both:COUNCIL|SEARCHER")??;
+            let (file, searcher) = (Arc::clone(&plain), open(searcher)?);
+            let new = move || {
+                let council = council::agent::Adviser::new(Arc::clone(&council));
+                Box::new(Both { council, file: Arc::clone(&file), search: Arc::clone(&searcher) }) as Box<dyn Remembers>
+            };
+            arms.push(Arm { plays: Plays::Remembers(Arc::new(new)), same_before_flop: false });
+            continue;
+        }
         // At this table a council keeps its notes. Read as a strategy it would know nobody.
         if let Some(council) = search::agents::council_named(name, 0) {
             let council = council?;
@@ -89,7 +135,9 @@ fn main() -> Result<(), String> {
         (first..first + count).collect::<Vec<u64>>().into_par_iter().with_max_len(1).try_for_each(|n| {
             let from = Instant::now();
             let row = job.row(n)?;
-            println!("{}", json!({"number": n, "hands": row.hands, "seconds": short(from.elapsed().as_secs_f64()), "arms": row.arms.iter().map(arm).collect::<Vec<_>>(), "each": row.each.iter().map(|x| x.iter().map(|h| h.map(short)).collect::<Vec<_>>()).collect::<Vec<_>>()}));
+            let arms: Vec<_> = row.arms.iter().map(arm).collect();
+            let each: Vec<Vec<_>> = row.each.iter().map(|x| x.iter().map(|h| h.map(short)).collect()).collect();
+            println!("{}", json!({"number": n, "hands": row.hands, "seconds": short(from.elapsed().as_secs_f64()), "arms": arms, "each": each}));
             Ok::<(), String>(())
         })
     })?;

@@ -59,8 +59,8 @@ No new piece starts after 08:50 UTC. Rows that take turns are cut to the same nu
 So a third of this table takes 2.5 to 4 hours, not two.
 
 **The row `told`** (added at 02:06 UTC, before any of its hands and before any counted hand was looked at). The searcher is `full`, but it reads the others' moves by the outside bot's own chances, not by our file's, and needs no blind guess. Nobody has that at a real table. It plays the same hands as `outside`, so the two are compared hand by hand. It can't change the
-verdict. It says what to do after it: if `full` isn't good enough and `told` is clearly ahead of it, the guess of the others' hands is what has to be repaired. If `told` isn't above zero either, thinking on the flop and turn has nothing to win here, however good the guess. The option is a patch of its own (`programs/told.patch`, with its test), so the engine
-of the deciding rows stays untouched while they play.
+verdict. It says what to do after it: if `full` isn't good enough and `told` is clearly ahead of it, the guess of the others' hands is what has to be repaired. If `told` isn't above zero either, thinking on the flop and turn has nothing to win here, however good the guess. The option (`told=NAME`, `engine/crates/search/src/over.rs`) was a patch of its own while the deciding
+rows played, so their engine stayed untouched.
 
 **The size of `outside`:** in practice hands among copies the win of a hand spreads by 0.4 to 1.2 big blinds. At 0.7 an error of 0.35 needs 40,000 hands. By the times among copies that is about 20 core hours; by the practice among the outside bot it is 30 to 50, 2.5 to 4 hours on three machines.
 
