@@ -315,7 +315,25 @@ The exam that comes first has no next council: `settings.json` says "no", and on
 
 - **The stand-in for the new file is in a tree of the candidates, not in `big-tree`'s.** The next file is `five` or `wide` (`../../next_tree/one_tree/README.md`). `five` shares copies between lines after the flop, so its file has another format, and its menu is written out as text. No exam has met either.
 - One stop in the middle, among the councils' tables. Then B0, and the page with its answer.
-- **Not played yet.**
+
+**Passed: 26 December 2026, 11:58 to 13:26 UTC, $0,** on commit cf745cdff, with the reading of tiny bets as the exam will have it.
+
+| What was asked | What came out |
+| --- | --- |
+| The job from start to end | Exit 0, every step, the scorecards and the answer in words. 89 minutes by the clock, on a file with shared copies (`five`, ten card groups, 4 million rounds) |
+| The stop | One, 25 seconds into the tables where the councils meet one strong file. Exit 75, 117 finished files kept, and it went on from them. Nothing finished was played again |
+| The exam's checks on itself | "It is sound": the known reading came out the same (-2.95 ± 5.15), `likeliest`, `cut`, `thinker` and `big-pot` were refused, each by its own check, `twin` read exactly 0. No illegal move at any of the 66 tables |
+| Who sits | The new file, `big-tree` and R+ in the same sessions. The new file with today's council, our best bot, the new file alone and R+ in the same sessions |
+| The answer by the plan's rule | "isn't shown to be a better file", and with today's council "not shown to beat our best bot". Right for so few sessions |
+| What the card says about wide-T | The new sentence is there, and it was needed: wide-T won 204 ± 83 less from the stand-in than from the small R+, far under the limit |
+| B0 | Played the six weak tables of each of the two rows in 79 seconds. Its lines stand on both cards |
+
+No lead in it says anything about a real file: the stand-ins are small.
+
+**Two short checks after it (13:28 to 13:46 UTC, $0):**
+
+- **Main's newer engine (5abbccaf2, #428) plays the same.** It has faster search and other trainer code than cf745cdff. `big-pot` at its strong table (120 sessions), `thinker` at `amateur` (1,000 sessions) and wide-T's last 50 deals against the new file came out as in the run: every figure of the tables to the last digit, and every deal. Only clock times differ, and one sum for the record in its 17th digit. Not played again: the councils, whose own code didn't change.
+- **A small file in the tree `wide` sits too:** seven pieces of a few hands each, alone, with today's council, in both seatings, beside the outside bot, and against both attackers. No error, no illegal move. The tree has since been chosen: it is `five`.
 
 ## Who reads tiny bets how (looked through on 26 December 2026)
 

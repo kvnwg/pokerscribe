@@ -2,7 +2,7 @@
 
 The manager session's working notes: who does what, the standing rules, and what is open. A
 new manager session starts here instead of from the old session's history. Keep it short:
-history belongs in `experiments.md`, not here. Updated 26 Dec 2026, 13:42 UTC.
+history belongs in `experiments.md`, not here. Updated 26 Dec 2026, 14:55 UTC.
 
 ## Standing rules (Kevin)
 
@@ -165,7 +165,7 @@ stays his own decision; (2) locked copies of the exam's two older strangers in h
 **His yes of 09:28 UTC to the tiny-bet fix** is carried out: in our best bot since 10:54 UTC (#424).
 
 **His two answers of 26 December, 12:53 UTC ("allow rverything approve it whatever u reccomend") and 13:01 UTC ("i go sleep, i approve everything except for deletion of key parts of the project, only parts that arent needed anymore").** As the manager told him: (1) locked copies of the big-raise mend and of the next big strategy in his private repository; (2) the mend goes into his best bot if its last check passes: **it passed at 13:10 UTC and is in**; (3) the bot that thinks becomes his best bot if it passes its exam; and everything he was told about before. Not taken as a yes to: money beyond the caps he was told, changed rules or gates, B0, rule 4. Deleted is only what isn't needed any more.
-**Two things wait for him in person:** his Mac's own safety check stopped the sending of the two older strangers' locked files (13:05 UTC), so the last tables of both thinkers' exams wait; and the helper who holds the mend's file sends it only on his own word in its chat.
+**"approve wverything" (26 December, about 14:01 UTC), his answer to the question about the two older strangers' files.** The smaller one is in his private storage since 14:05 UTC and opens right; its tables play. **Two things wait for him in person:** the bigger one's sending puts up a card on his phone, which closed untapped at 14:35 UTC, so it is asked again when he says that he is there; and the helper who holds the mend's file sends it only on his own word in its chat.
 
 **The owner's word of 25 December, 10:23 UTC: paid runs that need to run in the next ten hours may start without asking, $40 estimated for all of them together.** As the manager told him: until 20:20 UTC, only what is really worth it, each one after its practice run and its free checks. Two runs used it ($3.40 together). The four quality safeguards, the review above $10, a short plan for each,
 the spend log and the audit's total of $170 stay. After 20:20 UTC every paid run is asked for again. The yes of 03:29 UTC ("Start all three") is used up.
@@ -180,7 +180,7 @@ the spend log and the audit's total of $170 stay. After 20:20 UTC every paid run
 | Not bought | The council's job with two files, on the real files | council-3 (`runs/council/next_version/council_3/README.md`), parked | | The same. The next version can use the kit |
 | After the next training | **The fourth exam,** for the next trained file (the bots that think sit theirs on free machines) | #398, and `runs/exam/thinker/` | $5 | Needs a chance by its own simulation of one half or more. **The exam's money ($18 in all) reaches for one more exam** |
 | Not bought | The council's job and an exam for V2 alone | council-2 | | The exam would refuse it (below) |
-| About 15:35 UTC on 26 Dec at the earliest | **One full-size training of the next tree, `five`** | `runs/next_tree/one_tree/` | $6.50 | The owner said yes on 26 December. `five` holds all its five points (13:37 UTC): as good as `wide` at half the places, +1.36 ± 0.13 over today's tree among strangers. Two things come first: `wide`'s lead with finer cards must be at least 0.5 (about 14:40 UTC), and the first look at finer cards for `five` itself (`runs/shared_tree/FINER_FIVE.md`), because the money allows one such training. His Mac is ready for it |
+| About 15:45 UTC on 26 Dec at the earliest | **One full-size training of the next tree, `five`** | `runs/next_tree/one_tree/` | $6.50 | The owner said yes on 26 December. **All six conditions hold (14:34 UTC, the last word 14:45):** as good as `wide` at half the places, +1.36 ± 0.13 over today's tree among strangers, a lead that lasts with finer cards (+0.97 ± 0.16 for `wide`), a chance of 0.95 in the exam. The dry run with finer cards has passed (14:30). It waits for the first look at finer cards for `five` itself (`runs/shared_tree/FINER_FIVE.md`), because the money allows one such training |
 
 **Read as a no on 25 December, $0 each:**
 
@@ -221,7 +221,7 @@ On the lab's tables, relatives sitting out, V2 is 7.9 ± 2.0 ahead of today's co
 
 **The real best bot on free machines (the owner's yes, "Upload locked copy", 25 December, 23:51 UTC).** `big-tree`'s small form (0.99 GB, sha256 `05a2ae68...`, all numbers the same) lies locked in a private place of the owner's. The way to it and the key come from the manager by message only and stand nowhere in this repository; the file itself never goes into one. So since 00:10 UTC on 26 December the tests that decide put `big-tree` itself in the seat, not a lab file: full search, the bet sizes it never learned, the one-week bot, and the river's truth test.
 
-**A bot by Pluribus's published recipe, for ours to beat (since 01:06 UTC on 26 December, `claude/pluribus-yardstick-1`, $0).** The owner asked whether the finished bot will be stronger than Pluribus, and by how much. Pluribus was never released, so a helper builds its documented method on our own file. The manager's estimate until then, told to the owner: about 10 bb/100 more against weaker players, because ours learns their mistakes and Pluribus didn't adapt; about level, from 2 behind to 3 ahead, among the best; without thinking ahead ours is behind there today.
+**A bot by Pluribus's published recipe, for ours to beat (since 01:06 UTC on 26 December, `claude/pluribus-yardstick-1`, $0).** The owner asked whether the finished bot will be stronger than Pluribus, and by how much. Pluribus was never released, so a helper builds its documented method on our own file. The manager's estimate until then, told to the owner: about 10 bb/100 more against weaker players, because ours learns their mistakes and Pluribus didn't adapt; about level, from 2 behind to 3 ahead, among the best; without thinking ahead ours is behind there today. **Answered on 26 December (`runs/pluribus_yardstick/README.md`):** among strangers `D` is 3.34 ± 1.16 ahead of that bot, face to face 1.40 ± 0.57 behind (30,100 hands). Not our caution, most likely the guess of the others' hands. The estimate against the real one stays: about 12 more at weak tables (8 to 16), about level among the best.
 
 **The night of 26 December (UTC), who plays what, $0 each:**
 

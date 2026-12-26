@@ -26,7 +26,7 @@ Opened once, by the rule in `PLAN.md` that was written before the first counted 
 - **Our bot against the real Pluribus, at a table of weaker players: about 12 more for ours** (roughly 8 to 16). That is almost all the council's work: it sees who plays badly and takes more. The real one never looked at who it was playing. Our weak players are programs, so for real people the lead is likely smaller.
 - **Among strong players: about level** (from 5 behind to 2 ahead for the thinker we asked about, from 2 or 3 behind to 4 ahead for the newer one, D). We can't say that we are stronger than Pluribus there, and we don't say it.
 - **Our thinker beside the yardstick, against strangers:** not told apart. Ours won 1.1 ± 1.2 more.
-- **Our thinker beside the yardstick, face to face: ours is behind,** by 3.5 ± 1.1 for each seat. That is the bad news, and it goes on the page like everything else. It is a small sample with a warning on it (below).
+- **Our thinker beside the yardstick, face to face: ours is behind,** by 3.5 ± 1.1 for each seat. That is the bad news, and it goes on the page like everything else. It is a small sample with a warning on it (below). **D, our newer thinker, came closer: 1.4 ± 0.6 behind on 30,100 hands, which our bar calls not told apart.**
 - **What the recipe does and ours doesn't, brought nothing here:** thinking in pots of three and more (-0.8 ± 0.4) and before the flop after a strange raise (it lost there). So that isn't what we lack. But it may also mean that we built those two parts less well than the real one's makers did.
 
 ### What was measured: ours against the yardstick
@@ -52,7 +52,7 @@ Every bot over the plain file `big-tree`, at the same tables:
 
 The instrument held: `odd` is 0 in every row and the plain chips lie within 1.5 errors of the forks.
 
-**The better thinker, D** (`full` held to the moves its book knows, `../anchored/full/README.md`), on the same hands. This line was added to the plan at 11:56 UTC, before the rows were opened, but D's own good result was known then. D minus the yardstick: **+3.34 ± 1.16 among the outside bot** (2.9 errors), at the weak tables +3.33 ± 2.20 (`formula` -5.29 ± 2.53, `amateur` +12.98 ± 5.47, `learned` +2.29 ± 2.70). D hasn't met the yardstick face to face.
+**The better thinker, D** (`full` held to the moves its book knows, `../anchored/full/README.md`), on the same hands. This line was added to the plan at 11:56 UTC, before the rows were opened, but D's own good result was known then. D minus the yardstick: **+3.34 ± 1.16 among the outside bot** (2.9 errors), at the weak tables +3.33 ± 2.20 (`formula` -5.29 ± 2.53, `amateur` +12.98 ± 5.47, `learned` +2.29 ± 2.70). How D did face to face stands below.
 
 **A weak spot of the yardstick, seen afterwards:** at the outside bot's table its thinking before the flop loses 1.08 ± 0.24 (4.5 errors), and at `formula` and `amateur` more than 3 (at `learned` it wins 3.5 ± 1.9). Without that it would stand at about +1.2 over the file there, level with `full`. Why it loses isn't known. Either the belief that a stranger raises like our own book is wrong, which would hurt the real one too, or our quick solver for these spots is too rough, which wouldn't. In the second case line 1 flatters ours by about 1, and the estimate below for strong players with it.
 
@@ -61,7 +61,46 @@ The instrument held: `odd` is 0 in every row and the plain chips lie within 1.5 
 - **By the rule it counts:** 3.2 errors where 2.8 were asked. The rule says that line 1 speaks for strangers and line 2 for relatives. The real Pluribus would be a stranger, with another book.
 - **A warning, seen afterwards:** the loss sits in the second half of the hands. In the first half ours was level (+0.4 ± 2.0 and, from the other side, the yardstick +0.4 ± 2.0), in the second -9.0 ± 2.7 and +5.5 ± 2.1. The program didn't change: three table numbers from both halves, played again, came out the same to the last digit. So it is chance, in one half or the other, and chance is larger here than the error alone suggests.
 - **Where it is lost:** mostly on the river (-3.11 ± 1.48 of the -4.03).
-- **A guess at the reason, not tested:** both bots have the same book. The yardstick believes the others play by it, which is nearly true at this table. Ours always keeps 20% for "could be anything", which costs when the others really do play by the book. Against strangers the same caution should help.
+- **A guess at the reason, tested since and wrong:** we thought it was our caution, the 20% we always keep for "could be anything". It isn't. See "Why ours loses to a relative" below.
+
+### D face to face with the yardstick (26 December, 13:45 UTC)
+
+**In very plain words:** D is our newer thinker, the one that never makes a move its book hardly ever makes. It met the yardstick on 30,100 hands. **It loses less than the old one did, but it still doesn't win.** By our own bar the two aren't told apart; the figure leans to the yardstick.
+
+The rule stood in `PLAN.md` ("D face to face") before the first counted hand. Read once. Three machines, 6,540, 11,780 and 11,780 hands.
+
+| Row | Hands | bb/100 | First half | Second half |
+| --- | --- | --- | --- | --- |
+| One D among five yardsticks | 15,480 | -1.38 ± 0.77 | -2.51 ± 1.19 | -0.24 ± 0.97 |
+| One yardstick among five D | 14,620 | +1.43 ± 0.84 | +1.26 ± 1.03 | +1.59 ± 1.33 |
+| **D minus the yardstick, half of the two** | 30,100 | **-1.40 ± 0.57** | -1.89 ± 0.79 | -0.91 ± 0.82 |
+
+- **The word: not told apart** (2.5 errors, 2.8 were asked). Two errors to either side: -2.5 to -0.3. All three machines lean the same way (-1.5 ± 1.0, -0.9 ± 0.9, -1.9 ± 1.0), and so do both halves. So if there is a gap, the yardstick is the one in front, by 1 or 2.
+- **D is probably better than `full` here:** 2.1 ± 1.2 nearer, 1.7 errors, on other hands. So it isn't shown.
+- **The instrument held:** `odd` 0, the chips at most 1.5 errors from the forks.
+- **For the estimate:** face to face as relatives, D minus the real one is -3.8 ± 1.4 (-6.6 to -1.0), behind. The line for strong strangers, which is the one that counts for the real Pluribus, stays at +0.9 ± 1.7 for D: about level.
+
+### Why ours loses to a relative (26 December, 14:25 UTC)
+
+**In very plain words:** our thinker guesses what cards the others hold from how they bet, and it believes that they bet by the book. The yardsticks don't: they think for themselves after the flop. When we told our thinker how they really play, most of the loss was gone, in this small sample. When we only took away its caution, nothing changed that we could see. **So what costs us is most likely the wrong guess about the others, not the caution and not the way we think.**
+
+The same cards as before, one habit changed at a time. The rule stood in `PLAN.md` first: a cause is named from 2.5 errors on.
+
+| At the table | What was changed | bb/100 against the row as it was | The word |
+| --- | --- | --- | --- |
+| `full` among five yardsticks, 3,420 hands (as it was: -4.03 ± 1.69) | Told how the yardsticks really play | +3.48 ± 1.82 | Not named (1.9 errors) |
+| The same | Its 20% "could be anything" taken away | -0.57 ± 1.20 | Nothing |
+| The same | **Told, against without the 20%:** the guess alone, no caution in either | **+4.05 ± 1.59** | 2.5 errors |
+| One yardstick among five of ours, 3,220 hands | It plays the average of its thinking, not the last round | -0.04 ± 0.87 | Nothing |
+| D among five yardsticks, 2,080 hands (as it was: -1.82 ± 1.43) | Told | +2.46 ± 2.14 | Not named |
+| The same | Without its 20% | +0.91 ± 2.12 | Nothing |
+
+- **How sure is that?** Not very. By the written rule, which holds each change against the row as it was, nothing is named. The third line reaches 2.5 errors; it stood in the reading program before any figure was seen, but not in the rule, and it is one of seven comparisons.
+- **It fits what others found:** at the outside bot's table the same wrong guess costs 4.07 ± 0.18 on the river (`../strong_guess/README.md`, a smaller file). So it isn't a weakness against relatives only. It is the same hole, seen from another side.
+- **What it is not good for:** nobody tells us how a stranger plays. "Told" is a measure of the prize, not a bot.
+- **A rule that is right in both places** (trust the book where the others play by it, doubt it elsewhere) would not help here, because the caution costs nothing here that shows (at most about 2). What would help is a better guess of what they do on the flop and the turn, learned from their play. Five ideas for that were tried on 26 December and none won back much (the same page). We have no sixth to offer from these figures.
+
+`results/why.txt` is what the program printed, `rows/why/` holds the rows.
 
 ### From there to the real one: the estimate
 
@@ -85,7 +124,7 @@ Four more sums, made after the opening with figures that were measured elsewhere
 
 - **Why 12 and not 13 at the weak tables:** the rule adds the council's gain and the thinker's gain. In one bot they overlap. There the thinker added +0.5 ± 0.5 to the council, not the +1.8 it brings alone.
 - **How much is measured and how much is guessed:** at weak tables nearly all of the lead is measured, and the guesses can take away 2.4 ± 1.3 of it. Among strong players the guesses are larger than what was measured, so more hands alone won't settle it.
-- **What would move the figure most:** the row with ten times the thinking time (it replaces a guess), and D face to face.
+- **What would move the figure most:** the row with ten times the thinking time (it replaces a guess).
 
 `results/rough.txt`, `results/better.txt` and `results/estimate.txt` are what the programs printed. `rows/rough/` holds the rows.
 
@@ -241,6 +280,7 @@ Block 1,319,121 to 1,319,160, "pluribus-yardstick", in `docs/research/seeds.json
 | 1,318,932, 1,318,934 to 936, 1,318,952 | Not ours: the search match's `outside`, its three weak tables, and its practice. The yardstick plays the same hands there, with the manager's word (`PLAN.md`) |
 | 1,319,126, 1,319,131 to 1,319,134 | Not used |
 | 1,319,135 to 1,319,137 | The other counted rows, one each (`PLAN.md`) |
+| 1,319,141, 1,319,142 | D face to face with the yardstick, a row each (`PLAN.md`, "D face to face") |
 | 1,319,138 to 1,319,140 | Kept for the whole bot, row (d) |
 
 A clock practice also used a thousand times its seed plus a small number (1,319,122,000 and on, 1,319,125,000 and on). No counted hand comes from there.
