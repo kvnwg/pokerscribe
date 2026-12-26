@@ -45,3 +45,10 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 2026-12-26T15:30:39Z amateur-known-1.jsonl done, 7 s
 2026-12-26T15:30:47Z learned-known-1.jsonl done, 8 s
 2026-12-26T15:30:51Z machine 2 finished, finer cards
+2026-12-26T15:32:23Z five-b-early-1.jsonl done, 88 s
+2026-12-26T15:33:51Z in-b-early-1.jsonl done, 88 s
+2026-12-26T15:35:09Z five-third-early-1.jsonl done, 78 s
+2026-12-26T15:36:34Z in-third-early-1.jsonl done, 85 s
+2026-12-26T15:37:58Z five-lean-early-1.jsonl done, 84 s
+2026-12-26T15:39:26Z in-lean-early-1.jsonl done, 87 s
+2026-12-26T15:39:26Z the early files are played too
