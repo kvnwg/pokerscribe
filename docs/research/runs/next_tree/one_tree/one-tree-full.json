@@ -46,7 +46,7 @@
   "calibration": {
    "after_seconds": 720
   },
-  "slowest": 80000,
+  "slowest": 75000,
   "round": 250000,
   "max_iterations": 3312000000,
   "trainer": {
@@ -85,9 +85,9 @@
    408750000,
    817750000
   ],
-  "slowest_start": 91000,
+  "slowest_start": 85000,
   "least_seconds": 600,
-  "end_by": 164,
+  "end_by": 182,
   "change": "menu",
   "places": 6012835315
  },

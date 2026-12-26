@@ -242,7 +242,7 @@ def test_the_disk_and_the_memory_hold_it(tmp_path, f):
 
 
 # Of big-tree's rounds a second, one_tree/README.md, "Time and price". `wide` made 0.61 to 0.75 in the longer look's four pairs.
-SPEED = {"six": 0.70, "six2": 0.55, "wide": 0.70}
+SPEED = {"six": 0.69, "six2": 0.55, "wide": 0.70}
 DEAREST = {"c4a-highcpu-64": 1.50, "c4a-standard-64": 1.74}         # what LAUNCH.md, step 4, lets through
 # Minutes before the last training is over: the build and the files, four starts of the trainer, two files with their matches and three files' attacks.
 BEFORE = {"six": 19 + 19 + 14 + 11, "six2": 19 + 27 + 14 + 11, "wide": 19 + 27 + 9 + 7.5}

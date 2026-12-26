@@ -42,7 +42,7 @@ HOLDS = {"c4a-highcpu-64": 134.8, "c4a-standard-64": 270.0}      # GB, as the sy
 # over; the cap. ``every``: minutes between two saves, longer than one takes to go up. ``match``: the threads of a match process and its GB.
 FORMS = {
     "six": {"menu": SIX, "share": SHARED, "machine": SMALL, "checkpoint": 73, "files": 60, "memory": 90,
-            "slowest": 80000, "slowest_start": 91000, "end_by": 164, "cap": 6.00, "every": 30.0, "reserve": 40, "match": (4, 4.7)},
+            "slowest": 75000, "slowest_start": 85000, "end_by": 182, "cap": 6.50, "every": 30.0, "reserve": 40, "match": (4, 4.7)},
     "six2": {"menu": SIX2, "share": SHARED, "machine": LARGE, "checkpoint": 117, "files": 82, "memory": 140,
              "slowest": 62000, "slowest_start": 71000, "end_by": 208, "cap": 9.00, "every": 50.0, "reserve": 45, "match": (4, 6.0)},
     "wide": {"menu": N.WIDE, "share": None, "machine": LARGE, "checkpoint": 137, "files": 91, "memory": 155,
