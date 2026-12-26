@@ -70,6 +70,16 @@ A solve takes 3 to 5 seconds on one thread of this machine (32,768 rounds: 0.2 t
 - **Point 2 plays 120 rivers a place instead of 60.** The file's mistakes are rare and big, so 60 say too little. Among copies the rivers of four stay as many as 400,000 hands have, at most 120.
 - **The judge learns for 512 rounds, not 128.** With 128 it leaves 6 to 9% of the pot unsolved over the three seats together, more than what is measured here. With 512 the judged seat of the judge gives up 0.1 to 0.5% itself. The judge also lets two of the others hold the same card; that costs about 1% of the pot, all seats together (`river_floor`).
 
+**Sizes of points 3 and 4** (from practice with seed 1,319,357, 04:50 UTC, before their first counted hand; time and spread only):
+
+| Row | Hands | Spread of a hand in practice, big blinds | Error to expect, bb/100 | Room to the bar |
+| --- | --- | --- | --- | --- |
+| Point 3, `copies-lab` and `copies-big` | 60,000 each | 0.04 (3,000 hands), 0.01 (2,000) | under 0.1 | 2 |
+| Point 4, `fcpa6` | 40,000 | 1.27 (2,000 hands) | 0.6 | 3.5 |
+| Point 4, `wide-t` | 20,000 | 0 (600 hands, no big river among them) | unknown; 0.9 if it spreads as `fcpa6` | 3.5 |
+
+In the attackers' rows the figure is what *he* wins, so there a plus is bad for us.
+
 **Rivers of four are new in the check.** `search quality` had none. They are off unless named (`--kinds river4`). Their judge deals with everybody's cards as the one for three does, and a test holds it against the exact measure.
 
 ## Step 2: what it is worth
@@ -93,7 +103,7 @@ Counted by the forks (`../exam/thinker/README.md`): wherever a bot's mix of move
 | `c-formula`, `c-amateur`, `c-learned` | 1,800 each | 0.14, 0.16, 0.35 | 5, 4 and 5 of 6 | 0.04, 0.03, 0.03 |
 | `copies-big` | 2,000 | 0.01 | 9 of 100 | 0.02 |
 
-What the two differ in is rare and now and then very big, so a short practice can miss the big ones. The sizes therefore take the largest spread seen, 1.65, for every row: 120,000 hands a kind then give an error of 0.27 for the three kinds together, near the aim of 0.25. The two rows of point 3 play 60,000 hands each. The practice reader prints no wins. `odd` was 0 everywhere, and the chips lay within 1.5 errors of the forks.
+What the two differ in is rare and now and then very big, so a short practice can miss the big ones. The sizes therefore take the largest spread seen, 1.65, for every row: 120,000 hands a kind then give an error of 0.27 for the three kinds together, near the aim of 0.25. The practice reader prints no wins. `odd` was 0 everywhere, and the chips lay within 1.5 errors of the forks.
 
 ## What would be a yes (written before any counted hand)
 
