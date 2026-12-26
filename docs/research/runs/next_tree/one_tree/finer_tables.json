@@ -11,8 +11,8 @@
   "river.abs": "2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325"
  },
  "flopriver": {
-  "flop.abs": null,
-  "turn.abs": null,
-  "river.abs": null
+  "flop.abs": "b1d3a9c288276857050a61a4ada8841ea7b0a7c75b17636cc1aa7a8e04507ec9",
+  "turn.abs": "1cddce536083144b11d4c29bd8926fe3a0a7dd7e32ae0b6a0b8bf6d75f1c1e9f",
+  "river.abs": "64d2929fc72d0cfaa7b42e07e8a27ff5bce888712b7a34fe194469ea490249c1"
  }
 }
