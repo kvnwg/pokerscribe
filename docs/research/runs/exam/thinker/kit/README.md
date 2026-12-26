@@ -191,7 +191,7 @@ One command makes both and checks their sha256s: `CARDS="small second" bash docs
 
 If one of the exam's own checks fails, it says so and nothing else, as the last page would.
 
-**Step 2, in any case:** the two strangers' parts are played as soon as their files are there, whatever the first page said.
+**Step 2, in any case:** the two strangers' parts are played as soon as their files are there, whatever the first page said. **Between the two pages nothing may be chosen, stopped or changed.** Only the sha256 of a stranger's small form may be written down, before any row of that stranger's parts is played.
 
 **Step 3, the verdict:** `python3 kit.py read > PAGE`, once, with every row. **That page alone is the verdict,** by the rule as it stands in `kit.py` at the commit of the start block, on all rows together: no weighing by step, no second chance. A bot that failed for good in step 1 stays refused.
 
