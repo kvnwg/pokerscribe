@@ -13,8 +13,9 @@
 
 **FINER ATTACK, `flopturn`: fcpa6 wins -2.1 ± 0.9 more, so less, one training each (16:29 UTC, 26 December). No objection to `flopturn`.** 5 more, by 2 errors, would have been one. He wins 88.9 a seat from `flopturn` and 91.0 from 200 groups, on the same 200,000 deals. The error is the deals' alone: how much two trainings differ, one pair can't show. But even some luck of that kind doesn't make 5 more out of 2 less.
 
-- **`turn` is training now, its figure is due at about 16:58 UTC** (estimated: the training 21 minutes, the attack 9). Then the files after 7 million rounds, `flopturn` and `k200` by about 17:16. Set 2 only for the row that is named in the end.
-- The writer of `FINER_FIVE.md` plays a second pair of trainings, now `turn` against `k200` (since 16:27 UTC). How the pairs are put together is written down before any is seen (`../finer_attack/README.md`).
+- **`turn`, first pair, from the writer of `FINER_FIVE.md` (16:36 UTC): fcpa6 wins 0.5 ± 1.2 less from it than from 200 groups,** 100,000 deals. No objection to `turn` so far either.
+- **My own pair with `turn` is training, its figure is due at about 16:58 UTC** (estimated: the training 21 minutes, the attack 9). Then the files after 7 million rounds, `flopturn` and `k200` by about 17:16. Set 2 only for the row that is named in the end.
+- The two pairs with `turn` are put together when both are in. How is written down since 15:50 UTC, before any was seen (`../finer_attack/README.md`).
 - **`flop`, for comparison: fcpa6 wins -1.1 ± 0.9 more,** so a little less if anything, one training each (15:47 UTC). No objection there.
 - **Not to forget with `flopturn`:** its check for holes, after an exam that says yes, needs the larger machine and a cap of **$10.50 instead of $5.00**. That is over $10, so a fresh reader looks at it first, and it is the owner's word (`LAUNCH.md`, part F). The training's own cap stays $6.50.
 - **A turn group gets less practice at full size too,** not only a flop group: 1.5 million rounds with 550 groups, 7.2 million in `big-tree`. In rare spots the full run is like the small tree after 7 million rounds, not 20. There look 1's own early figure for `flopturn` is +0.20 ± 0.27, one set, so it says neither yes nor no. `../finer_attack/README.md`.

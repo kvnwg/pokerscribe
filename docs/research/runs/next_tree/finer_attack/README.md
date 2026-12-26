@@ -10,6 +10,7 @@
 | **`flop`**, 1,000 on the flop | 89.87 ± 0.89 | **-1.10 ± 0.86**, one training each |
 | **`flopturn`**, 1,000 on the flop, 550 on the turn | 88.87 ± 0.88 | **-2.09 ± 0.88**, one training each |
 | **`turn`**, 550 on the turn only | due at about 16:58 | |
+| `turn`, a second machine's pair, 100,000 other deals | on its page | **-0.5 ± 1.2** (16:36 UTC, `../../shared_tree/FINER_FIVE.md`) |
 
 - **Why less?** Not shown. The likeliest reason is that a file with finer cards is simply the better one here (+0.46 ± 0.11 among strangers).
 - **The lab's 3 to 4 more with 60 groups than with 36 don't come back here.** There a training had a fixed time, here a fixed number of rounds.
