@@ -1,6 +1,6 @@
 # Does our thinker get better if the council tells it what the others hold?
 
-**Status, 26 December 2026, 18:20 UTC: the river question is being played from commit `0a038f91c` on three machines, unread. The rule below was written first. The second step is written and tested, but not played.** $0, offline, our own programs only. It adopts nothing.
+**Status, 26 December 2026, 21:30 UTC: the river question is played from commit `0a038f91c`, unread: `amateur`, `folk` and `formula` 3,100 to 3,199 are here; `formula` 3,000 to 3,099, `learned` and `gut` are missing. The rule below was written first. The second step is written and tested, but not played.** $0, offline, our own programs only. It adopts nothing.
 
 ## Like you're five
 
