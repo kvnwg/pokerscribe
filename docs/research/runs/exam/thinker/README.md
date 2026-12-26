@@ -234,7 +234,7 @@ The program's own words for each row are in `results/`: `main/` from this machin
 | `amateur` | -7.72 ± 4.71 | -7.20 ± 5.35 | 3.65, 4.14, 10.73 | 0.26 |
 | `learned` | -0.03 ± 1.22 | -0.69 ± 2.53 | 0.94, 1.96, 13.27 | 0.24 |
 
-At `amateur` one hand holds 80% of the noise: 52 big blinds, counted five times because its pot was small. Is it wise, then, to look at small pots so rarely? On the rows in which every hand was looked at I worked out gentler settings (10 and 15 big blinds, or never rarer than one in five, three or two). Each costs more thinking for the same error at every table, so 20 stays.
+At `amateur` one hand holds 80% of the noise: it counts as 259 big blinds, more than a stack, so it was a hand with a small pot that counts several times. Is it wise, then, to look at small pots so rarely? On the rows in which every hand was looked at I worked out gentler settings (10 and 15 big blinds, or never rarer than one in five, three or two). Each costs more thinking for the same error at every table, so 20 stays.
 
 `same` read exactly 0 on all 2,000,000 hands, and `odd` was 0 in every row.
 
