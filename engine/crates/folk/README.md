@@ -236,3 +236,4 @@ python3 train/people.py $S/tuning.pt $S/data $S/lines/people.txt data/folk-tunin
 | `src/habits.rs`, `src/read.rs` | How somebody plays, and recorded hands for the trainer |
 | `train/` | Reading the archive, the fit, the smooth distribution, the bits, who is solid |
 | `examples/exam_eyes.rs` | The same recorded hands as the exam's types see them |
+| `examples/stranger.rs` | One seat at any table, several bots in it on the same cards, with the rake counted and the difference split by first different move (`docs/research/runs/week_bot/README.md`) |
