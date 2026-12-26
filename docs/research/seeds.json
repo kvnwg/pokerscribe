@@ -1066,6 +1066,14 @@
       "use": "How the exam's three questions can be answered for a bot that searches (docs/research/runs/exam/thinker/README.md, $0). Lab files: card tables 1,318,961 (the base's) and 1,318,962 (the stranger's), trainings 1,318,963 (the base) and 1,318,964 (the stranger), leaf tables 1,318,965. Practice, never counted: 1,318,966 to 1,318,969. The rest is given out on that page before it is used. Weak players come from the exam's tuning range: 1,316,601 for practice.",
       "registered_in": "docs/research/runs/exam/thinker/README.md",
       "date": "2026-12-25"
+    },
+    {
+      "name": "exam-thinker-review",
+      "milestone": "later",
+      "seeds": [1319401, 1319420],
+      "use": "The independent review of the plan for a thinking bot's exam (docs/research/runs/exam/thinker/REVIEW.md, $0). Lab files of its own: trainings 1,319,401 (the base) and 1,319,403 (the stranger), leaf tables 1,319,402. Practice, never counted: 1,319,404. Checks of the instrument against chips 1,319,405 to 1,319,412, the bad bots 1,319,413 to 1,319,416, made-up exams 1,319,417. The rest held. Weak players come from the exam's tuning range: 1,316,601.",
+      "registered_in": "docs/research/runs/exam/thinker/REVIEW.md",
+      "date": "2026-12-26"
     }
   ]
 }
