@@ -50,7 +50,21 @@ The same script on machine 1, the same seeds and cards, only `G=60`. $0, about 7
 - **It reads a little low for the bigger tree:** with 60 groups each group gets fewer rounds, and the bigger tree is the one that still gains at the end (+0.20 ± 0.12 from 80 to 160 minutes, today's +0.06 ± 0.12). It also needs about 17 GB, so some of its pages are squeezed.
 - **What I expect:** 0.9 to 1.2.
 - **It is a condition for the launch** (`../one_tree/README.md`, 4 and 5): under 0.5, no launch. It is read together with machine 3, which plays the same test (`claude/shared-tree-lines-3`), and the error stands beside the figure. My tests ran beside its first training from 08:01 to 08:07 and from 08:36 to 08:43 UTC, and the count of `five` at 09:26 for a minute. Together that cost it at most 1.3 of about 95 million rounds, with the tries of the memory's repair 1.9. That speaks for `wide`, by about 2%.
-- **It also answers at equal memory:** today's tree with 60 groups against the bigger one with 36, both after 160 minutes, on the same cards. That figure is there at about 11:10 UTC.
+- **It also answers at equal memory:** today's tree with 60 groups against the bigger one with 36, both after 160 minutes, on the same cards. **READ at 11:12 UTC: level, no longer a loss.** The next section.
+
+### Equal memory after 160 minutes: level *(read once, 11:12 UTC, 26 December)*
+
+One pair on this machine, `python3 finer.py OUT36 OUT60`. The cards' errors stand behind the figures. Two trainings add about 0.2, so **the first figure is +0.25 ± 0.23 with everything.**
+
+| bb/100 | Among strangers | `b` | `third` | `lean` | Weak tables | folk | formula | amateur | learned |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **The bigger tree with 36 groups less today's with 60** | **+0.25 ± 0.11** | +0.88 ± 0.16 | -0.17 ± 0.16 | +0.04 ± 0.17 | +0.23 ± 0.16 | +1.16 ± 0.36 | -0.04 ± 0.25 | -1.52 ± 0.30 | +1.29 ± 0.30 |
+| What finer cards bring today's tree (60 less 36) | +1.09 ± 0.10 | +0.56 ± 0.15 | +1.19 ± 0.14 | +1.51 ± 0.15 | -0.09 ± 0.15 | -0.96 ± 0.34 | +0.09 ± 0.23 | +0.78 ± 0.28 | -0.26 ± 0.28 |
+
+- **After 40 minutes the bigger tree lost at equal memory (-0.40 ± 0.15). After 160 it is level.** That was with 42 groups against 60, now it is 36 against 60, so the longer training helps the bigger tree more than its coarser cards cost it. The whole small lead comes from one stranger, `b`.
+- **Finer cards are worth as much to today's tree as the bigger tree is:** +1.09 against +1.34, on this machine. So at equal memory it doesn't matter much on which of the two the memory is spent.
+- **It says nothing about condition 4.** The question there is the lead when both have 60 groups. This row must not be read as a hint: it is known since the first look that finer cards help today's tree. Whether they help the bigger one as much is what the running training shows at 14:40.
+- **For the full size:** there both have 200 groups, and the bigger tree gets more memory. That is what the money buys. `five` needs less memory than today's tree, so this comparison doesn't bind it.
 
 ### The memory: machine 3's `wide` was killed after 30 minutes, and the repair *(09:52 UTC, 26 December)*
 
