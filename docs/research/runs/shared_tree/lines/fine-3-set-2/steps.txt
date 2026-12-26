@@ -1,0 +1,16 @@
+2026-12-26T14:45:42Z waits for five's games and the habits
+2026-12-26T14:45:42Z train k200, set 2
+2026-12-26T14:57:21Z train flop, set 2
+2026-12-26T15:09:29Z train flopturn, set 2
+2026-12-26T15:21:58Z train flopriver, set 2
+2026-12-26T15:37:01Z five-b-late-2.jsonl done, 158 s
+2026-12-26T15:39:34Z in-b-late-2.jsonl done, 153 s
+2026-12-26T15:41:51Z five-third-late-2.jsonl done, 137 s
+2026-12-26T15:44:20Z in-third-late-2.jsonl done, 149 s
+2026-12-26T15:46:44Z five-lean-late-2.jsonl done, 145 s
+2026-12-26T15:49:14Z in-lean-late-2.jsonl done, 150 s
+2026-12-26T15:51:25Z folk-late-2.jsonl done, 130 s
+2026-12-26T15:51:35Z formula-late-2.jsonl done, 11 s
+2026-12-26T15:51:48Z amateur-late-2.jsonl done, 12 s
+2026-12-26T15:52:01Z learned-late-2.jsonl done, 14 s
+2026-12-26T15:52:02Z machine 3 finished, finer cards
