@@ -27,11 +27,35 @@ The manager's three questions:
    0.76 at the formula's table and 0.52 at the learned one, with it nothing. The share kept search from leaving the file on a wrong guess, and `known=0.01` does that better.
 2. **How much of the 4.6 is still there?** Half. With `known=0.01` the real hands win +2.43 ± 0.30 more, without it +4.61 ± 0.48. The other half needs moves the file never makes. So nobody can take both:
    the better the guess, the more `known=0.01` costs.
-3. **What does an attacker win?** Being worked out, on this page next.
+3. **What does an attacker win?** From the smaller share a little, from `known=0.01` itself a lot. Next section.
 
 - **The solve of the turn beside the file adds nothing** (+0.39 beside +0.41). Alone it is no better than our file. That was the last idea on the list.
 - **On this lab file `known=0.01` itself wins nothing at the outside bot's table** (today's search is 0.47 ± 0.37 better). On our best file the other session counted +0.88 ± 0.10 for it there. A lab file with 12 minutes of training
   has good moves under 1% that a real one doesn't have. So the lab can say what the guess is worth beside `known=0.01`, not what `known=0.01` is worth.
+
+## What an attacker wins
+
+An attacker who knows exactly how we play every hand, and answers best on the river: check, call, fold, the file's own bet sizes, the pot, all in. Worked out exactly on 410 rivers of the outside bot's table (4,500 hands, `Attack` in
+`search/src/quality/rest.rs`, tested against a count by hand). This is the most anybody can win there with these moves, not what a real opponent wins. bb/100 more than he wins from the search with `known=0.01` and 20%:
+
+| Our river | With the hands the outside bot really has | With any hand | With hands our file hardly expects |
+|---|---:|---:|---:|
+| The plain file | +11.8 ± 1.5 | +12.5 ± 1.5 | +12.5 ± 1.6 |
+| **Today's search (any move)** | **-17.3 ± 1.2** | **-18.1 ± 1.3** | **-18.1 ± 1.4** |
+| `known=0.01`, 20% | 0 | 0 | 0 |
+| `known=0.01`, 10% | +0.3 ± 0.1 | +1.6 ± 0.3 | +1.8 ± 0.4 |
+| `known=0.01`, 5% | +0.8 ± 0.2 | +2.7 ± 0.5 | +2.9 ± 0.5 |
+| `known=0.01`, none | +1.3 ± 0.4 | +4.2 ± 0.6 | +4.6 ± 0.7 |
+
+- **`known=0.01` gives back more than half of what search takes from an attacker.** The plain file is 29 bb/100 easier to attack on the river than today's search, and `known=0.01` stands 17 of those 29 away from today's search.
+  That is a lab file with 20 card groups. A big file has fewer holes, so on it all these figures should be smaller. It should be counted on the big file before `known=0.01` is taken.
+- **The smaller share costs far less:** at 5% an attacker wins 1 to 3 bb/100 more, with no share 1 to 5. Every row with search stays harder to attack than the plain file.
+
+## The confirming seed (written 07:55 UTC, before any of its hands)
+
+**Chosen: 5% "any hand" beside `known=0.01`.** It keeps three quarters of what no share at all wins (+0.32 of +0.41) for two thirds of what that gives an attacker. Seed 1,319,221, the same five tables,
+9,000 hands each, against `known=0.01` with 20%. **Yes** if it wins at the outside bot's table by 2 errors, and loses more than 0.5 at none of the other four. No share at all plays beside it, for the page only. `fcpa6` plays
+against the same searchers, 8,000 deals each, seed 1,319,238; it is reported, it decides nothing.
 
 ## The ceiling: what would a twin of the stranger win?
 
