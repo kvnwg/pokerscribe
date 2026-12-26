@@ -12719,16 +12719,16 @@ Page: `runs/search_next/river/truth/BIG_TREE_RESULTS.md`, bb/100:
 - On the outside bot's file the same search lost at `learned`. No match with `big-tree` stands beside the instrument yet.
 - Seed 1,318,641, practice 1,318,650.
 
-## Full search on the big machine: what an hour buys (26 Dec 2026, $0)
+## Full search on our best file: two jobs, rented or free (26 Dec 2026, $0)
 
 A plan with prices for one question: what does full search (flop, turn, river, pots of two) win more than `big-tree`'s plain file? Only the moves where it leaves the file are counted. Times and spreads were measured on 4 free cores and scaled; nothing was launched (`runs/lab_machine/search/README.md`).
 
-- **One hour, $1.49:** the three strangers together to ± 0.21, the three weak kinds together to ± 0.50, the attacker `fcpa6` to ± 1.47. A gain of 0.5 among strangers is clear.
-- **Under three hours, about $4.20:** ± 0.13, ± 0.30 and ± 1.04, and `wide-T` to ± 4.69. One hour is too short for `wide-T`.
-- **That is the quick setting.** With the turn solved to its end, as the reviewer advises, a hand took 3.7 times as long, so the errors are 1.9 times as large for the same money.
+- **With the setting that is being tested** (`big-tree` among the outside bot: 5.2 core seconds a decision, 0.72 a hand with small pots looked at less often; times only, no win was read) there are two jobs. `plan.json`: the three strangers together to ± 0.21, the three weak kinds to ± 0.43. `attackers.json`: `fcpa6` to ± 2.1, `wide-T` to ± 5.9, against the exam's limits.
+- **On ten free machines both take about 6 hours and $0,** about 9 with the first one played twice. Rented $2.93 and $3.81.
+- `wide-T` costs half of it. His time is a guess still (3.0 to 4.0 times that of a quicker setting). If search changes nothing for him, the bot passes his limit 75 times in 100 with these 32,768 hands and 95 with twice as many.
 - No leaf tables are needed (304 GB for this tree). The job wants about 5 to 8 GB of memory of its own.
-- **Money buys time, not a better answer:** one rented hour is 10 hours of a free machine with 4 cores, and `big-tree` may sit on those now.
-- The job (`plan.json`, `search.sh`) ran in miniature. It waits for the free lab test of search, the leaf setting chosen there, two other branches on main, and the owner's yes.
+- **Money buys time, not a better answer.** `free.sh` splits either job over free machines.
+- Both wait for the free lab test of search. A rented one also needs the owner's yes.
 - What search won in these rows was on a coarse lab file. It isn't reported and says nothing about `big-tree`.
 
 ## The council's version after the next one: neither single people nor single people with fitted models passed (25 Dec 2026, $0)

@@ -1,9 +1,12 @@
 """The general lab job (docs/research/runs/lab_machine/): what a plan becomes, its limits, what `ready` refuses, and a small one played here. The job itself: test_steps.py."""
+import hashlib
 import importlib.util
 import json
 import os
 import re
 import shutil
+import subprocess
+import tarfile
 
 import pytest
 
@@ -217,8 +220,41 @@ def test_a_folder_may_hold_a_second_plan(lab, tmp_path):
     assert lab.plan()["name"] == "lab-toy"
 
 
-@pytest.mark.parametrize("name", ["plan.json"])
+@pytest.mark.parametrize("name", ["plan.json", "attackers.json"])
 def test_the_jobs_for_search_are_within_the_limits(lab, name):
     lab.job(os.path.join(HERE, "search", name))
+    assert lab.settings(lab.conf).startswith("ready: build, ")      # the machine's own check of the steps takes it
     p = lab.plan()
-    assert "NOT ALLOWED" not in lab.price() and p["env"]["SEARCH"].startswith("over:streets=flop+turn+river&") and set(p["here"]["files"]) < set(p["files"]) | {"big-tree-small"}
+    assert "NOT ALLOWED" not in lab.price() and p["env"]["SEARCH"].startswith("over:streets=flop+turn+river&") and set(p["here"]["files"]) <= set(p["files"]) and "big-tree-small" in p["here"]["files"]
+
+
+def test_free_machines_share_a_plan_and_play_each_number_once(tmp_path):
+    """free.sh with a made-up counting program: three machines, one of them started twice, and then every table number of the plan is there once."""
+    folder, home = os.path.join(HERE, "search"), tmp_path / "home"
+    fake = tmp_path / "forks"
+    fake.write_text("""#!/bin/bash
+echo x >> "$CALLS"
+while [ $# -gt 0 ]; do case $1 in --table) table=$2 ;; --first) first=$2 ;; --count) count=$2 ;; --hands) hands=$2 ;; --arms) arms=$2 ;; esac; shift; done
+for ((n = first; n < first + count; n++)); do echo "$table $n $hands $arms"; done
+""")
+    fake.chmod(0o755)
+    (home / "k200").mkdir(parents=True)
+    (home / "k200" / "flop.abs").write_text("x")
+    (home / "file").write_text("the bot")
+    env = {**os.environ, "BIG_FILE": str(home / "file"), "BIG_CARDS": str(home / "k200"), "BIG_SHA": hashlib.sha256(b"the bot").hexdigest()[:8], "FORKS": str(fake), "L": str(tmp_path / "L"),
+           "TO": str(tmp_path / "to"), "CALLS": str(tmp_path / "calls")}
+    calls = []
+    for share in ("1/3", "2/3", "3/3", "2/3"):
+        subprocess.run(["bash", os.path.join(folder, "free.sh")], env={**env, "SHARE": share}, check=True, capture_output=True)
+        calls.append(len((tmp_path / "calls").read_text().split()))
+    assert calls[0] < calls[1] < calls[2] == calls[3]        # the second time nothing is played again
+    p = json.load(open(os.path.join(folder, "attackers.json")))
+    rows = []
+    for pack in sorted((tmp_path / "to").iterdir()):
+        with tarfile.open(pack) as t:
+            rows += [line.split() for m in t if m.name.endswith(".jsonl") for line in t.extractfile(m).read().decode().splitlines()]
+    assert {r[2] for r in rows} == {p["env"]["HANDS"]} and all(r[3].startswith(p["env"]["SEARCH"] + "@blueprint:") for r in rows)
+    for table, most in (("fcpa6", 10240), ("wide-t", 8192)):
+        assert sorted(int(r[1]) for r in rows if r[0] == table) == list(range(most))
+    wrong = subprocess.run(["bash", os.path.join(folder, "free.sh")], env={**env, "SHARE": "1/3", "BIG_SHA": "00000000"}, capture_output=True, text=True)
+    assert wrong.returncode and "isn't big-tree's small file" in wrong.stdout

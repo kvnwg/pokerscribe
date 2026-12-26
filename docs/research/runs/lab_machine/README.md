@@ -52,7 +52,7 @@ The real supervisor and the real bundle, with a toy script, on 4 cores. `dry_run
 - **It found two faults, both mended, with tests.** After a Spot stop the build was taken for done, because the note that it was done had come back and the program hadn't. And a step that the cap had ended was shown as "stopped, and goes on".
 - **Not seen yet:** the real machine with this list. New for it are numpy in the scripts' Python (the pinned wheel and tools/cloud's own way, used on a rented machine before) and a build by the script itself.
 
-**A second job stands in `search/`, not launched:** what full search wins more than `big-tree`'s plain file, and what one hour and three hours of this machine say about it.
+**Two more jobs stand in `search/`, not launched:** what full search wins more than `big-tree`'s plain file (`plan.json`), and what two attackers win more from it (`attackers.json`). Free machines can play both.
 
 ## The first example, not launched: `two_files/`
 
