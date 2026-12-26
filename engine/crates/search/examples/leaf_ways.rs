@@ -264,6 +264,8 @@ fn compare(agent: &Search6<Arc<Buckets>>, bp: &File, o: &HashMap<String, String>
         for &way in &ways {
             let parts: Vec<&str> = way.trim_end_matches(":one").trim_end_matches(":opp").split(':').collect();
             let c = choices(way, f.searcher);
+            // `live:98:16:s60:stop0.4`: the solve stops at 0.4% of the pot instead of 1%.
+            let stop = parts.iter().find_map(|x| x.strip_prefix("stop")).map_or(0.01, |x| x.parse::<f64>().unwrap() / 100.0);
             let t0 = Instant::now();
             let mut leaf_s = 0.0;
             let sigma = if parts[0] == "file" {
@@ -319,7 +321,7 @@ fn compare(agent: &Search6<Arc<Buckets>>, bp: &File, o: &HashMap<String, String>
                 };
                 leaf_s = t0.elapsed().as_secs_f64();
                 let p = f.problem(leaves, classes, sizes, c);
-                let s = solve_until(&p, 0.01, 400, true, Play::Average, None, None);
+                let s = solve_until(&p, stop, 2000, true, Play::Average, None, None);
                 let own = [0, 1].map(|p| s.picks[p].clone());
                 let leaf = [0, 1].map(|p| {
                     own[p].iter().enumerate().map(|(id, v)| {

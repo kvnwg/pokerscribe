@@ -66,3 +66,16 @@ This was the one check that the third exam had missed. It is made now, so our be
 
 - **$1.22 of the $5 cap,** 12 minutes to come up, 9 for the tables, 35 for BR6. No Spot stop, no step failed. The machine and its disk deleted themselves; `leftovers` found neither.
 - `results/page.txt` is the reader's page as the machine printed it, `results/raw.tar.xz` holds all 14 result files with the rows of the 1,000 tables (sha256 `8c5d8932...`). Printed again from them: every figure of our own bots is the same.
+
+## 4. Five questions about the +41.8, asked by the owner (26 December 2026, $0)
+
+1. **Real hands or simple rules?** Real hands. Every opponent is an invented person whose style is drawn from 1,664 real people, learned from recorded cash games of July 2009, $1 to $10 a big blind, without names (`engine/crates/folk/README.md`). Nobody there plays by a written rule. They aren't exact copies of one person, though the pages call them that for short.
+2. **Were they kept out of our bot's training?** Yes. The file learned only from playing itself and has never seen a human hand. The council's models learned from other sites of the same collection, never from this site (`engine/crates/council/data/README.md`). The people were made by a session that didn't know how our bot works. Two limits: it is the same month of 2009, and since that day the next council was compared on these people, so they aren't fresh any more for later versions. 1,778 other people are sealed, and nobody has played them.
+3. **How many hands, how sure?** 300,000 hands, 1,000 tables of 300. 95% interval: **+37.5 to +46.1**. The unit is the table.
+4. **Before or after rake?** Before. With 5%, at most 3 big blinds a pot and nothing without a flop (`Rake::K1`), the house takes **10.8 ± 0.4** from our seat at 40 of the same tables, so about **+31** is left. At a table of six equal files it takes 9.3 ± 0.4 from each. The bot doesn't know of the rake and doesn't play for it.
+5. **And against better players, or players who adapt?**
+   - Among strong files, trained like ours by playing themselves, it falls to about nothing: -1.3 ± 0.3 at five of the outside bot, +0.8 ± 0.3 at five of R4, +1.5 ± 0.3 at five of our second stranger (`../next/RESULTS.md`, before rake).
+   - **Nobody at the tables of people adapts, and no test of ours has players who learn during a session.** That is a gap.
+   - The worst case is measured: an attacker who holds our whole file and knows our chance for every move with every hand. With the bet sizes that the file knows (`fcpa6`) he wins 39.7 ± 2.7 from five of it, 8 from each seat. With any bet size (`wide-t`) he wins 338.5 ± 5.3, 68 from each. The reference file R+ loses as much to both (40.9 and 337.3). So the hole is the bet sizes, and that is what search is being built for.
+
+The rake is counted by `engine/crates/folk/examples/rake.rs`, beside the same play: all 40 tables came out as in the rented job, to the last digit. Rows: `results/rake-people-40.jsonl`, `results/rake-equals-40.jsonl`.

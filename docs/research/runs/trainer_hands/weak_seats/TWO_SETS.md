@@ -1,10 +1,6 @@
 # Weak seats with a free opponent: the engine part ($0)
 
-**THE PILOT'S ANSWER, 25 December 2026, 18:10 UTC: no.** With six players and 12 minutes of training, `+one` at p = 0.05, 0.1 and 0.2 loses 1.8, 2.0 and 4.3 bb/100 more among strangers than the file without weak seats (0.4 was allowed), and the attackers win about as much more as without a free opponent. So this code stays on this branch as a record (`PILOT2.md` on `claude/weak-seats-1`; a long training was never measured).
-
 **READY FOR THE PILOT, 25 December 2026, 15:26 UTC. Read the first section before you train: it changes one sentence of your plan.**
-
-**Corrected at 15:54 UTC** with figures from the finished code. One sentence was wrong: `+one` isn't "never worse at the weak players". Station pays it a little less than it pays `+all`. The rest holds.
 
 25 December 2026, on the manager's word. For the session that plays the second pilot (`PILOT2.md` on `claude/weak-seats-1`). Nothing is launched or adopted by this, and nothing here says that a file got stronger.
 
@@ -16,17 +12,17 @@ The order was: in a round in which ours learns, every other seat is weak with ch
 
 With two players it is exactly right. With three it isn't, and the order's own test showed it: with nobody weak at all, what a perfect attacker wins stopped falling: 0.035 and 0.053 chips after 2.4 million rounds, 0.037 and 0.045 after 4.8 million. Today's trainer goes to 0.012, and then 0.011. The likely reason, which the second form bears out: ours only ever practised against a table full of free opponents. It never met one alone among copies of itself, and the exam's attacker is exactly that.
 
-So there is a second form, `+one`: **one free opponent at the table, in a seat drawn at random, and copies of ours in the other seats** (each seat is still weak with chance p first). With two players both forms are the same run, bit for bit. In three-player Leduc `+one` gives the attacker less in every case. From Honest it wins more than `+all`, from Station a little less (1.722 against 1.758, and 2.069 against 2.083):
+So there is a second form, `+one`: **one free opponent at the table, in a seat drawn at random, and copies of ours in the other seats** (each seat is still weak with chance p first). With two players both forms are the same run, bit for bit. In three-player Leduc `+one` is better against the attacker in every case, and never worse at the weak players:
 
 | Three players, chips a hand | One set of numbers | `+all` (as ordered) | `+one` |
 | --- | --- | --- | --- |
 | Nobody weak: a perfect attacker wins | 0.012 | 0.044 | **0.013** |
-| Honest, p 0.1: ours wins from weak players only / the attacker wins | 0.057 / 0.102 | 0.049 / 0.048 | **0.070 / 0.020** |
-| Honest, p 0.3 | 0.177 / 0.485 | 0.160 / 0.088 | **0.176 / 0.067** |
-| Station, p 0.1 | 1.818 / 0.222 | 1.758 / 0.106 | **1.722 / 0.075** |
-| Station, p 0.3 | 2.085 / 0.558 | 2.083 / 0.259 | **2.069 / 0.196** |
+| Honest, p 0.1: ours wins from weak players only / the attacker wins | 0.057 / 0.102 | 0.049 / 0.048 | **0.064 / 0.019** |
+| Honest, p 0.3 | 0.177 / 0.485 | 0.160 / 0.088 | **0.169 / 0.065** |
+| Station, p 0.1 | 1.818 / 0.222 | 1.758 / 0.106 | **1.762 / 0.083** |
+| Station, p 0.3 | 2.085 / 0.558 | 2.083 / 0.259 | **2.086 / 0.193** |
 
-Measured: the mean of two runs of 2.4 million rounds each, by the finished every-hand trainer on one thread (`three_player_table` in `cfr/tests/free_opponents.rs`). Two runs of a trial copy gave `+one` 0.064 / 0.019, 0.169 / 0.065, 1.762 / 0.083 and 2.086 / 0.193. The two runs lie up to 0.02 apart for the attacker, and up to 0.04 for what Station pays. "Honest" bets only good hands, "Station" never folds (`REVIEW.md`). **For six players neither form has been measured, and nobody has a theorem.**
+Measured: the mean of two runs of 2.4 million rounds each, by the every-hand trainer itself, on one thread. The two runs lie up to 0.02 apart for the attacker, and up to 0.04 for what Station pays. "Honest" bets only good hands, "Station" never folds (`REVIEW.md`). **For six players neither form has been measured, and nobody has a theorem.**
 
 **So please train f10 and f20 with `+one`.** That is a change of your plan's sentence "every other seat is weak with chance p, or plays the free opponent's numbers". It is yours to make, on your page, before your first figure. If you have 12 minutes to spare, `0.1+all` beside it shows which form six players like.
 
@@ -95,21 +91,21 @@ Two of three rounds for ours is worse everywhere. With three players (tried with
 
 | Who sits there | Rounds a second | Against today's trainer |
 | --- | --- | --- |
-| Nobody weak, today's trainer | 13,266 | |
-| Weak seats, p 0.1, one set of numbers | 11,566 | 13% fewer |
-| **`0.1+one`** | **11,502** | **13% fewer** |
-| `0.1+all` | 11,133 | 16% fewer |
+| Nobody weak, today's trainer | 12,450 | |
+| Weak seats, p 0.1, one set of numbers | 10,808 | 13% fewer |
+| **`0.1+one`** | **11,126** | **11% fewer** |
+| `0.1+all` | 11,353 | 9% fewer |
 
-Measured with the finished code, the mean of six stretches of 25 seconds each, single ones up to 11% off. So the second set itself costs almost no rounds. Half of the rounds have no weak seat, and rounds of ours add nothing to the average. **What it costs is that ours learns in only half of them.** For your discounts: 9,000,000 times 11,502 / 13,266 is about 7.8 million rounds in 12 minutes, but use your own speed test.
+The mean of six stretches of 25 seconds each, single ones up to 12% off. So the second set costs no rounds: half of the rounds have no weak seat, and rounds of ours add nothing to the average. **What it costs is that ours learns in only half of them.** For your discounts: 9,000,000 times 11,126 / 12,450 is about 8.0 million rounds in 12 minutes, but use your own speed test.
 
-- **Switched off it costs nothing.** My first version was about 8% slower with everything off. The trainer is now compiled once with and once without free opponents, and off is as fast as the old program, as far as ten pairs side by side can tell (5% ± 5 faster). In the measurement above it made 13,548 and 11,484 rounds a second, and the old program 13,266 and 11,566.
+- **Switched off it costs nothing.** My first version was about 8% slower with everything off. The trainer is now compiled once with and once without free opponents, and off is as fast as the old program, as far as ten pairs side by side can tell (5% ± 5 faster). The table above is from before that change and is being measured again.
 - **Memory:** 4.84 GB after 726,612 rounds, 4.50 with one set, 4.10 without weak seats. If every place were used it would be 3.7 GB more than with one set (919,740,575 numbers of 4 bytes). Your machine has room.
 - **Fewer situations have an average.** After the same 726,612 rounds: 8.6 million without weak seats, 8.9 with one set, **5.8 with `+one`**, 6.5 with `+all`. The file plays the last strategy where there is no average. This may cost among strangers at 12 minutes, and less in a long training. Copies of ours could add to the average in rounds of ours too. In Leduc that changed nothing, and it breaks your check 4, so it isn't built.
 - **Your old judges read the new files.** An `lbr6` built from the older commit played 200 deals against one.
 
 ## At full size, one honest line
 
-Estimated, from the full-size plan (`../../big_tree/DETAILS.md`): 8.25 billion places at 12 bytes are 99 GB, and the second set adds 33, so **132 GB. That doesn't fit the planned machine** (134.8 GB for everything). The next one is c4a-standard-64 with 256 GB, about $1.71 an hour on Spot and $1.86 with a larger disk, instead of $1.56. The same 1.4 billion rounds would take about 2 hours of training instead of 1.7, and the whole run about **$8 instead of $6**. If ours is to learn in as many rounds as planned, it is twice the rounds, about 4 hours of training and about **$11**. That is over $10, so it would need an independent review. The speed on 64 cores with weak seats has never been measured, and the cloud trainer can't seat them yet.
+Estimated, from the full-size plan (`../../big_tree/DETAILS.md`): 8.25 billion places at 12 bytes are 99 GB, and the second set adds 33, so **132 GB. That doesn't fit the planned machine** (134.8 GB for everything). The next one is c4a-standard-64 with 256 GB, about $1.71 an hour on Spot and $1.86 with a larger disk, instead of $1.56. The same 1.4 billion rounds would take about 1.9 hours of training instead of 1.7, and the whole run about **$8 instead of $6**. If ours is to learn in as many rounds as planned, it is twice the rounds, about 3.8 hours of training and about **$11**. That is over $10, so it would need an independent review. The speed on 64 cores with weak seats has never been measured, and the cloud trainer can't seat them yet.
 
 ## What isn't proven
 

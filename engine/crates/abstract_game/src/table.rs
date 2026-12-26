@@ -63,12 +63,53 @@ fn place(state: &State, seat: usize) -> usize {
     (seat + n - state.button()) % n
 }
 
-/// Where a preflop line stands for [`Limp::Merged`]: whether it has a limp the small-blind
-/// rule doesn't allow, and whether anyone has raised.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+/// Which lines meet at the flop, so that one tree after it serves them all.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Meeting {
+    /// None: every line has its own tree.
+    Nobody,
+    /// [`Limp::Merged`] in a game that shares no storage: the limp lines that reach the same
+    /// state, whoever raised last.
+    Limps,
+    /// [`Limp::Merged`] in a game that shares storage ([`crate::share`]): all lines, limped or
+    /// not, that reach the same state with the same last raiser. Those lines have one storage
+    /// group and the same chips at every decision after the flop, so this forgets nothing that
+    /// the sharing keeps; it only builds each of these trees once.
+    SameRaiser,
+}
+
+impl Meeting {
+    /// How lines meet in the game of `menus`: `sharing` says whether it shares storage.
+    pub fn of(menus: &impl Offers, sharing: bool) -> Meeting {
+        match (menus.merges_limp_lines(), sharing) {
+            (false, _) => Meeting::Nobody,
+            (true, false) => Meeting::Limps,
+            (true, true) => Meeting::SameRaiser,
+        }
+    }
+}
+
+/// What the lines that meet at a flop start have in common: its state, and with
+/// [`Meeting::SameRaiser`] the last raiser ([`crate::NO_RAISER`] otherwise).
+pub(crate) type MeetingKey = (StartKey, u8);
+
+/// Where a preflop line stands for [`Meeting`]: whether it has a limp the small-blind rule
+/// doesn't allow, whether anyone has raised, and who raised last.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Line {
     pub limp: bool,
     pub raised: bool,
+    pub raiser: u8,
+}
+
+impl Default for Line {
+    fn default() -> Line {
+        Line {
+            limp: false,
+            raised: false,
+            raiser: crate::share::NO_RAISER,
+        }
+    }
 }
 
 impl Line {
@@ -78,22 +119,38 @@ impl Line {
             return self;
         }
         let seat = state.current_player();
+        let raises = matches!(action, Action::RaiseTo(_));
         Line {
             limp: self.limp
                 || (!self.raised
                     && action == Action::Call
                     && seat.is_some_and(|s| s != state.small_blind_seat())),
-            raised: self.raised || matches!(action, Action::RaiseTo(_)),
+            raised: self.raised || raises,
+            raiser: match seat {
+                Some(seat) if raises => seat as u8,
+                _ => self.raiser,
+            },
         }
     }
 
-    /// Whether going from `state` to `next` (by `next_line`'s action) starts the flop of a
-    /// limp line that [`Limp::Merged`] shares.
-    pub fn merges_at(next_line: Line, state: &State, next: &State) -> bool {
-        next_line.limp
-            && state.street() == Street::Preflop
+    /// What going from `state` to `next` (by `next_line`'s action) has in common with the other
+    /// lines it meets, if it starts the flop of a line that `meeting` lets meet others.
+    pub fn meets_at(
+        next_line: Line,
+        meeting: Meeting,
+        state: &State,
+        next: &State,
+    ) -> Option<MeetingKey> {
+        let raiser = match meeting {
+            Meeting::Nobody => return None,
+            Meeting::Limps if !next_line.limp => return None,
+            Meeting::Limps => crate::share::NO_RAISER,
+            Meeting::SameRaiser => next_line.raiser,
+        };
+        (state.street() == Street::Preflop
             && next.street() == Street::Flop
-            && next.current_player().is_some()
+            && next.current_player().is_some())
+        .then(|| (start_key(next), raiser))
     }
 }
 
@@ -567,12 +624,22 @@ pub(crate) fn start_key(state: &State) -> StartKey {
 /// Counts the betting tree `menus` make from `root`, a hand of 2 to 6 equal stacks,
 /// without building it. Each street start is walked once and reused.
 pub fn count_table(root: &State, menus: &impl Offers) -> TableSize {
+    count_meeting(root, menus, Meeting::of(menus, false))
+}
+
+/// [`count_table`] for the tree of a game that shares storage
+/// ([`crate::TableTree::build_for_sharing`]): another tree only with [`Limp::Merged`].
+pub fn count_table_for_sharing(root: &State, menus: &impl Offers) -> TableSize {
+    count_meeting(root, menus, Meeting::of(menus, true))
+}
+
+pub(crate) fn count_meeting(root: &State, menus: &impl Offers, meeting: Meeting) -> TableSize {
     let mut counter = Counter {
         menus,
         memo: HashMap::new(),
         actions: Vec::new(),
-        merge: menus.merges_limp_lines(),
-        merged: HashSet::new(),
+        meeting,
+        met: HashSet::new(),
     };
     let size = counter.walk(root, Line::default());
     let mut out = size;
@@ -589,9 +656,9 @@ struct Counter<'a, M: Offers> {
     menus: &'a M,
     memo: HashMap<StartKey, TableSize>,
     actions: Vec<Vec<Action>>,
-    /// [`Limp::Merged`]: the flop starts of limp lines already counted.
-    merge: bool,
-    merged: HashSet<StartKey>,
+    meeting: Meeting,
+    /// The flop starts where lines meet that are counted already.
+    met: HashSet<MeetingKey>,
 }
 
 impl<M: Offers> Counter<'_, M> {
@@ -626,11 +693,9 @@ impl<M: Offers> Counter<'_, M> {
             let next_line = line.after(state, action);
             let below = if !next.is_terminal() && next.street().index() != street {
                 let key = start_key(&next);
-                if self.merge
-                    && Line::merges_at(next_line, state, &next)
-                    && !self.merged.insert(key)
-                {
-                    // A limp line's flop start already counted: the tree is shared.
+                let met = Line::meets_at(next_line, self.meeting, state, &next);
+                if met.is_some_and(|met| !self.met.insert(met)) {
+                    // Another line's flop start, already counted: one tree serves both.
                     TableSize::default()
                 } else {
                     match self.memo.get(&key) {

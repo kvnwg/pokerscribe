@@ -16,9 +16,11 @@ file() { # name, card groups, their seed, training seed, rounds expected, second
   echo "{\"players\":6,\"stack_bb\":100,\"menu\":\"six-mwi\",\"limp\":\"merged\",\"abstraction\":\"$PWD/$1\",\"training\":{\"seed\":1,\"threads\":$T,\"compact_scale\":100.0,\"regret_floor\":-3100000.0,\"dense\":{},\"linear\":[500,20000]}}" > "$1.json"
   "$BIN/examples/hands_lab" train "$1.json" 128 "$4" "$5" "$6" 1 "$1-new.bps" > "$1.jsonl" 2> "$1.err" && mv "$1-new-1.bps" "$1.bps" && log "$1: trained" || { log "$1: training FAILED"; exit 1; }
 }
+# SEEDS="A B C" for a helper machine: the training of base, the training of other, the card groups of other.
+read -r S_BASE S_OTHER S_GROUPS <<< "${SEEDS:-1318912 1318913 1318914}"
 for n in "$@"; do case $n in
   dev) file dev 10 1 1318911 3845000 300;;
-  base) file base 60 1 1318912 30760000 2400;;
-  other) file other 60 1318914 1318913 30760000 2400;;
+  base) file base 60 1 $S_BASE 30760000 2400;;
+  other) file other 60 $S_GROUPS $S_OTHER 30760000 2400;;
 esac; done
 log "files.sh ended: $*"

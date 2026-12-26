@@ -1,6 +1,8 @@
 # Weak seats: does it help to practise with real kinds of weak players? ($0)
 
-Started on 25 December 2026, 10:39 UTC. The question is the manager's. **VERDICT (13:35 UTC): none. No form passes the pilot's rule, so there is no reading and no big training with weak seats.** The council's test and the other attackers are still being played and can't change that. Nothing is launched and nothing is adopted by this.
+**What is on main and what isn't:** the weak seats are (`engine/crates/blueprint/src/weak_seats.rs`, `council/examples/practise.rs`). The free opponent of `PILOT2.md` isn't, nor are its tests: that code is on the branches `claude/trainer-average-1` and `claude/weak-seats-1`. `programs/lab.sh`, `programs/pair.sh` and `review/` were written for a checkout of `claude/weak-seats-1` and weren't tried on main.
+
+Started on 25 December 2026, 10:39 UTC. The question is the manager's. **VERDICT (13:35 UTC): none. No form passes the pilot's rule, so there is no reading and no big training with weak seats.** The other attackers are read too (15:11 UTC) and say the same. A second hundred of the council's sessions was never played; it could not have changed that. Nothing is launched and nothing is adopted by this. **One more try, with the cure that the review names, has its own page: `PILOT2.md`.**
 
 **Like you're five.** Our bot learns by playing against itself. Everybody at that table plays well, so it never learns what to do with somebody who plays badly. Now we sit down some bad players at the practice table. We don't tell the bot who they are. It has to notice.
 
@@ -141,19 +143,32 @@ Minus e0, bb/100, the same cards for every file, ± the cards alone. In bold: th
 
 | | Alone among five strangers | A stranger among five of it (less is better) | fcpa6 wins more (less is better) | formula | amateur | learned | folk |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| a05, all four kinds | +0.23 ± 0.03 | -0.95 ± 0.06 | being played | +5.5 ± 0.3 | +10.0 ± 0.4 | +5.9 ± 0.3 | +8.8 ± 0.4 |
+| a05, all four kinds | +0.23 ± 0.03 | -0.95 ± 0.06 | +4.6 ± 1.3 | +5.5 ± 0.3 | +10.0 ± 0.4 | +5.9 ± 0.3 | +8.8 ± 0.4 |
 | a10, all four kinds | -0.26 ± 0.04 | -2.98 ± 0.08 | **+7.5 ± 1.4** | +10.8 ± 0.3 | +17.4 ± 0.4 | +12.4 ± 0.4 | +15.6 ± 0.5 |
 | a20, all four kinds | -3.73 ± 0.06 | -8.01 ± 0.11 | not needed | +21.4 ± 0.4 | +27.0 ± 0.5 | +29.8 ± 0.5 | +24.7 ± 0.5 |
-| gr10, G and R only | **-1.78 ± 0.05** | -7.37 ± 0.10 | being played | +15.8 ± 0.4 | +24.0 ± 0.5 | **+15.6 ± 0.4** | **+19.2 ± 0.5** |
-| td10, T and D only | -0.06 ± 0.03 | -0.34 ± 0.06 | being played | **+6.2 ± 0.3** | **+6.4 ± 0.4** | +9.1 ± 0.3 | +9.8 ± 0.4 |
+| gr10, G and R only | **-1.78 ± 0.05** | -7.37 ± 0.10 | +12.2 ± 1.4 | +15.8 ± 0.4 | +24.0 ± 0.5 | **+15.6 ± 0.4** | **+19.2 ± 0.5** |
+| td10, T and D only | -0.06 ± 0.03 | -0.34 ± 0.06 | +4.0 ± 1.3 | **+6.2 ± 0.3** | **+6.4 ± 0.4** | +9.1 ± 0.3 | +9.8 ± 0.4 |
 
 e0 itself: +2.20 alone among strangers; +27.5, +9.8, +32.1 and +10.0 at the four tables; fcpa6 wins 41.0 from it.
+
+**The attackers (15:11 UTC, 100,000 deals each, the same cards).** What each wins more than from e0, beside the gain at the four weak tables:
+
+| | fcpa6 | off6 | Mean gain at the four weak tables | Mean of both attackers, for each bb/100 of gain |
+| --- | --- | --- | --- | --- |
+| td10 | +4.0 ± 1.3 | +5.2 ± 1.3 | +7.9 | 0.6 |
+| a05 | +4.6 ± 1.3 | not played | +7.5 | |
+| a10 | +7.5 ± 1.4 | +13.7 ± 1.4 | +14.0 | 0.8 |
+| gr10 | +12.2 ± 1.4 | +20.4 ± 1.5 | +18.6 | 0.9 |
+
+- **The price goes with the gain, whoever sits at the practice table.** No choice of weak players gets around it.
+- **off6 takes more than fcpa6.** It bets sizes that aren't on our menu. From e0 it wins 61.4. fcpa6 alone made the price look smaller than it is.
+- These are the figures that the second pilot has to beat.
 
 **The rule, as it was written before these figures**
 
 | Form | Rule 1: strangers (-0.4, +0.4), fcpa6 (+4) | Rule 2: unrelated gain at the exam's three kinds, and what it needs | |
 | --- | --- | --- | --- |
-| a05 | Holds among strangers, fcpa6 being played | +4.9, needs 6.2 | **Out by 2** |
+| a05 | Holds among strangers. fcpa6 +4.6, 4 allowed: just over, by less than one training's luck | +4.9, needs 6.2 | **Out by 1 (just), and by 2** |
 | a10 | Holds among strangers. **fcpa6 fails: +7.5, 4 allowed** | +9.4, needs 9.6 | **Out by 1, and by 2 (narrowly)** |
 | a20 | **Fails: loses 3.73 alone** | | **Out by 1** |
 
@@ -212,6 +227,21 @@ If one fails, the form fails. There is no second try on other seeds.
 **What a pass would not show.** The lab trains 0.02 rounds a situation, a full-size file about 0.4, and in another tree. Practice with weak seats changes the game itself, so neither the gain nor the price should fade with more training, but nobody has measured that.
 
 **One program does a pair:** `bash docs/research/runs/trainer_hands/weak_seats/programs/pair.sh 3` (for pair 3) from a checkout of `claude/weak-seats-1`. **STOPPED (13:35 UTC): the pilot chose none.** The script was tried from a clean copy to the end and works (READY since 13:05). It reads `none` in `programs/form.txt` and ends by itself. For another form with another rule, only that file has to change.
+
+## With the council on both files (14:03 UTC, measured, 100 sessions a table and file)
+
+The same council as our best bot's, on the same players and cards. bb/100, at tables whose makers the file never met:
+
+| File, minus e0 | Table | The plain files | The council wins on e0 | The council wins on the file | Left with the council on both |
+| --- | --- | --- | --- | --- | --- |
+| gr10 | learned | +15.6 ± 0.4 | +10.0 ± 1.7 | +14.0 ± 1.6 | +19.6 ± 2.2 |
+| gr10 | folk | +19.2 ± 0.5 | +18.8 ± 2.4 | +11.7 ± 1.9 | +12.1 ± 2.6 |
+| td10 | formula | +6.2 ± 0.3 | +14.6 ± 1.9 | +16.5 ± 1.6 | +8.1 ± 2.0 |
+| td10 | amateur | +6.4 ± 0.4 | +15.0 ± 2.0 | +14.1 ± 1.9 | +5.5 ± 2.3 |
+| **Together** | | **+11.9 ± 0.4** | | | **+11.3 ± 1.1** |
+
+- **Nearly all of the gain is left.** The council wins 0.5 ± 1.0 less on the files that practised with weak seats. So the two don't take the same money, as far as this can see.
+- By rule 3 that is still "not known yet", because the error is 1.1 and the rule wants 1. A second hundred of sessions was never played: the machine went to the switch (`BOLDER.md`). It changes nothing about the verdict: rules 1 and 2 failed.
 
 ## The review and what was done about it (`REVIEW.md`, 12:55 UTC, taken in at 13:38)
 

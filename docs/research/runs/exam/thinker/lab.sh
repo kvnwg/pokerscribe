@@ -2,6 +2,7 @@
 # The lab files of README.md: the tree of our best bot (six-mwi) on card tables with 10 groups. A base file B with search's leaf tables, and a stranger S on
 # other card tables. $0, one free container. A file that is there is kept, so the same command goes on after a stop.
 #   L=folder BIN=engine/target/release T=4 bash lab.sh
+# SB, SL, SS: other seeds for B, its leaf tables and S (another training of the same recipe). WITHOUT_S=1: no stranger. WITHOUT_B=1: only the stranger.
 set -uo pipefail
 L=${L:?}; BIN=${BIN:?}; T=${T:-4}; mkdir -p "$L"
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$L/steps.txt"; }
@@ -17,7 +18,7 @@ train() { # name, card tables, seed, iterations
   log "file $1 ready"
 }
 cards k10 1318961; cards k10s 1318962
-train B k10 1318963 "${UB:-24000000}"
-[ -s "$L/B.bps.leaf" ] || { log "leaf tables"; "$BIN/search" leaf --strategy "$L/B.bps" --tables "$L/k10" --deals 20000 --lanes 16 --threads "$T" --seed 1318965 > "$L/leaf.json" 2> "$L/leaf.err" || { log "leaf tables FAILED"; exit 1; }; }
-train S k10s 1318964 "${US:-12000000}"
+[ -n "${WITHOUT_B:-}" ] || train B k10 "${SB:-1318963}" "${UB:-24000000}"
+[ -n "${WITHOUT_B:-}" ] || [ -s "$L/B.bps.leaf" ] || { log "leaf tables"; "$BIN/search" leaf --strategy "$L/B.bps" --tables "$L/k10" --deals 20000 --lanes 16 --threads "$T" --seed "${SL:-1318965}" > "$L/leaf.json" 2> "$L/leaf.err" || { log "leaf tables FAILED"; exit 1; }; }
+[ -n "${WITHOUT_S:-}" ] || train S k10s "${SS:-1318964}" "${US:-12000000}"
 log finished

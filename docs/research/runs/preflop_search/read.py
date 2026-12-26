@@ -8,7 +8,8 @@
                                              of a patched one (each PATCHED: a folder of learn.sh), and the share of it that is gone. Errors: the larger of the one
                                              between trainings and the one by deal; of a difference the two together
   read.py council FOLDER ARM,ARM,...         part 7's question 3 under the council (council.sh): what the council wins more than our file, and what it wins more still on each patched file
-Errors are over table numbers."""
+  read.py attack FOLDER NAME NAME...         part 7's question 2 (attack.sh): what LBR6 wins from each, and from the later ones more than from the first, deal by deal
+Errors are over table numbers (attack: over deals)."""
 import glob, json, math, os, re, sys
 
 RAISES = ["the first raise", "the second raise", "a third or later raise"]
@@ -143,6 +144,15 @@ def council(folder, arms):
     print(f"{'the three':21}" + "".join(f"{show((sum(x[0] for x in m) / len(m), math.hypot(*(x[1] for x in m)) / len(m))):>20}" for m in zip(*every)))
 
 
+def attack(folder, *names):
+    """The figure is LBR6's own best one, `a6`; the same deals for all."""
+    chips = [[float(l.split(",")[4]) for l in open(f"{folder}/{n}.csv").read().split()[1:]] for n in names]
+    hands = json.load(open(f"{folder}/{names[0]}.json"))["replays_per_deal"]
+    for n, rows in zip(names, chips):
+        assert len(rows) == len(chips[0]), "not the same deals"
+        print(f"{n:24}{show(mean([x / hands for x in rows]))}   less the first {show(mean([(x - y) / hands for x, y in zip(rows, chips[0])]))}   {len(rows):,} deals")
+
+
 def report(name, tables):
     cells = [[mean(x) for x in zip(*t)] for t in tables]
     for seating, row in zip(("ours among five", "one among ours"), cells): print(f"{name + ', ' + seating:28}" + "".join(f"{show(x):>20}" for x in row))
@@ -154,5 +164,6 @@ if __name__ == "__main__":
     elif sys.argv[1] == "match": match(*sys.argv[2:4])
     elif sys.argv[1] == "judge": judge(*sys.argv[2:4])
     elif sys.argv[1] == "council": council(*sys.argv[2:4])
+    elif sys.argv[1] == "attack": attack(*sys.argv[2:])
     elif sys.argv[1] == "learn": learn(*sys.argv[2:])
     else: total(sys.argv[2:])

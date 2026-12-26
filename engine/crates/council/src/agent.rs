@@ -15,7 +15,7 @@ use nlhe::{Action, Card, State};
 use outside::plcp::reader::Reader;
 
 use crate::account::paid;
-use crate::cards::{Starts, STARTS};
+use crate::cards::{Starts, HANDS, STARTS};
 use crate::dice::{mix, Dice};
 use crate::fitted::{Pull, Way};
 use crate::fixed::{judge_by, spot, turned, Allowed, Asked, Bluffs, Candidate, Clock, Followed, Others, Weighing, GROUP};
@@ -27,7 +27,8 @@ use crate::reading::{turn, Reading};
 use crate::rule::{choose, HEDGE};
 use crate::shy::{ByKind, Shy};
 use crate::spot::SEATS;
-use crate::{unlike, File};
+use crate::second::{self, first_decision, Played, Second};
+use crate::{diary, unlike, File};
 
 /// Its name in `arena/agents.json`.
 pub const PREFIX: &str = "council:";
@@ -111,7 +112,7 @@ impl Default for Options {
 
 /// Another way of weighing the kinds' words, for a trial. A council gets it from [`Council::on_trial`], as in `examples/room.rs`. What it
 /// measured: `docs/research/runs/council/room/README.md`. An agent's name may ask for [`Trial::agree`], [`Trial::allowed`],
-/// [`Trial::debts`] and [`Trial::shy`] only ([`Named::trial`]): they may become the next version (`docs/research/runs/council/next_version/PLAN.md`).
+/// [`Trial::debts`], [`Trial::now`], [`Trial::own`], [`Trial::shy`], [`Trial::by_file`], [`Trial::raises`] and [`Trial::moves`] only ([`Named::trial`]): they may become the next version (`docs/research/runs/council/next_version/PLAN.md`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Trial {
     /// [`Weighing::agree`], [`Weighing::margin`], [`Weighing::deals`].
@@ -139,8 +140,39 @@ pub struct Trial {
     /// With `pays`: an account may go below 0. Otherwise it stops there, and an attacker whose bookings go up and down gets the good luck for nothing
     /// (`docs/research/runs/council/planner/README.md`).
     pub debts: bool,
+    /// With `pays`: what was used on a player counts once for everybody who can still be a council **now**, not for as many as there could be in the
+    /// hand in which it was used. Against five councils that is the same; at a table of strangers the first hands become cheaper once we know them
+    /// (`docs/research/runs/council/cheaper_safety/README.md`).
+    pub now: bool,
+    /// With `now`: once everybody else is surely no council, a player's own account need only cover this part of what is used on them, and the rest may come
+    /// from what the others at the table gave and we haven't used. `None`: everybody pays alone.
+    pub own: Option<f64>,
     /// The models fold to big bets more often than they say ([`crate::shy`]).
     pub shy: Option<ByKind>,
+    /// Every move that isn't the file's is written down with what the council believed ([`crate::diary`]), and asked anew with so many times the deals. 0: no.
+    pub diary: f64,
+    /// The council may change moves. `false`: it keeps its notes and accounts, and chooses the file ([`crate::second`]), but plays that file's every move.
+    pub moves: bool,
+    /// When a move is tried out, we may also play on by our own file, a fifth plan beside the four simple ones ([`crate::playout::PLANS`]), before the flop and
+    /// after it, or only for the moves before it (`docs/research/runs/council/own_plan/README.md`).
+    pub by_file: ByFile,
+    /// [`Weighing::raises`].
+    pub raises: bool,
+}
+
+/// At which of our decisions our own file is one of the ways to play on. It then plays the rest of the hand, on every street.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ByFile {
+    Never,
+    /// At decisions before the flop. After it the four simple plans alone, as ever.
+    Before,
+    Always,
+}
+
+impl ByFile {
+    pub fn at(self, s: &State) -> bool {
+        self == ByFile::Always || self == ByFile::Before && s.board().is_empty()
+    }
 }
 
 /// The same library, where the models of these kinds fold to big bets more often than they say.
@@ -159,8 +191,8 @@ fn power(p: f64, hands: u32) -> f64 {
 
 impl Trial {
     /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=X`, `pool=on|off`, `within=X`, `between=X`,
-    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, and `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off`,
-    /// `weak=X` ([`Allowed`]), and `shy=...` ([`ByKind::of_words`]). What is left is for [`Named::parse`].
+    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off`,
+    /// `weak=X` ([`Allowed`]), `shy=...` ([`ByKind::of_words`]), `diary=X`, `plans=simple|file|file-before`, `raises=agree|average`, and `moves=on|off`. What is left is for [`Named::parse`].
     pub fn split(words: &str) -> Result<(Trial, String), String> {
         let (mut trial, mut rest) = (Trial::default(), vec![]);
         for word in words.split('&') {
@@ -174,6 +206,18 @@ impl Trial {
                 Some(("agree", x)) => trial.agree = on(x)?,
                 Some(("pool", x)) => trial.pool = on(x)?,
                 Some(("debts", x)) => trial.debts = on(x)?,
+                Some(("counts", "now")) => trial.now = true,
+                Some(("counts", "then")) => trial.now = false,
+                Some(("counts", _)) => return Err(wrong()),
+                Some(("own", x)) => trial.own = Some(x.parse().ok().filter(|m| (0.0..=1.0).contains(m)).ok_or_else(wrong)?),
+                Some(("moves", x)) => trial.moves = on(x)?,
+                Some(("plans", "file")) => trial.by_file = ByFile::Always,
+                Some(("plans", "file-before")) => trial.by_file = ByFile::Before,
+                Some(("plans", "simple")) => trial.by_file = ByFile::Never,
+                Some(("plans", _)) => return Err(wrong()),
+                Some(("raises", "average")) => trial.raises = true,
+                Some(("raises", "agree")) => trial.raises = false,
+                Some(("raises", _)) => return Err(wrong()),
                 Some(("bluffs", "agree")) => trial.allowed.bluffs = Bluffs::Agreed,
                 Some(("bluffs", x)) => trial.allowed.bluffs = if on(x)? { Bluffs::Yes } else { Bluffs::No },
                 Some(("folds", x)) => trial.allowed.folds = on(x)?,
@@ -191,6 +235,7 @@ impl Trial {
                 Some(("fitted", x)) => trial.fitted = x.parse().ok().filter(|n| (1..=1000).contains(n)).ok_or_else(wrong)?,
                 Some(("voice", x)) => trial.voice = Some(x.parse().ok().filter(|m| (0.01..=0.99).contains(m)).ok_or_else(wrong)?),
                 Some(("shy", x)) => trial.shy = Some(ByKind::of_words(x).ok_or_else(wrong)?),
+                Some(("diary", x)) => trial.diary = x.parse().ok().filter(|n| (0.0..=100.0).contains(n)).ok_or_else(wrong)?,
                 Some(("deals", x)) => trial.deals = x.parse().ok().filter(|n| (1.0..=100.0).contains(n)).ok_or_else(wrong)?,
                 _ => rest.push(word),
             }
@@ -203,7 +248,7 @@ impl Default for Trial {
     /// None: as every named council weighs them.
     fn default() -> Trial {
         let Weighing { agree, margin, deals, allowed, .. } = Weighing::usual(0.0);
-        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, shy: None }
+        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, now: false, own: None, shy: None, diary: 0.0, moves: true, by_file: ByFile::Never, raises: false }
     }
 }
 
@@ -221,6 +266,7 @@ pub struct Council {
     fitted: Vec<Vec<usize>>,
     /// Decisions at the table that ran out of time.
     struck: AtomicU64,
+    second: Option<Second>,
 }
 
 /// What is known of each seat's player. `None`: nothing.
@@ -246,7 +292,15 @@ impl Council {
         let quickest = [Kind::Learned, Kind::Invented, Kind::Amateurs, Kind::Wrong, Kind::Doubles, Kind::People];
         let file: Arc<dyn File> = if options.quiet.is_none() && file.has_gaps() { Arc::new(Untold(file)) } else { file };
         let say = quickest.iter().filter_map(|kind| options.kinds.iter().position(|k| k == kind)).collect();
-        Council { file, library, order, say, options, trial: Trial::default(), fitted: vec![], struck: AtomicU64::new(0) }
+        Council { file, library, order, say, options, trial: Trial::default(), fitted: vec![], struck: AtomicU64::new(0), second: None }
+    }
+
+    /// The same council with a second file, which plays whole hands against players who are surely unlike us and whose accounts cover `pays` big blinds,
+    /// counted as [`Options::pays`] is ([`crate::second`]). `gate`: how sure it must be of them, [`GATE`] as the council itself, or more.
+    pub fn with_second(self, file: Arc<dyn File>, pays: f64, gate: f64) -> Council {
+        assert!((GATE..1.0).contains(&gate), "the second file's gate is at least the council's");
+        assert!(self.is_fixed() && self.options.notes && self.options.gate, "a second file is for a fixed council with notes and the gate");
+        Council { second: Some(Second { file, pays, gate }), ..self }
     }
 
     /// The same council with another way of weighing, for a fixed one.
@@ -267,6 +321,16 @@ impl Council {
 
     pub fn file(&self) -> &dyn File {
         &*self.file
+    }
+
+    /// The second file, if there is one.
+    pub fn second(&self) -> Option<&Second> {
+        self.second.as_ref()
+    }
+
+    /// The file whose moves are the home moves of a hand: the strong one, or the second.
+    pub fn file_of(&self, second: bool) -> &dyn File {
+        if second { &*self.second.as_ref().expect("a second file").file } else { &*self.file }
     }
 
     pub fn library(&self) -> &[Vec<Model>] {
@@ -302,13 +366,19 @@ impl Council {
 
     /// The move our file makes at `view`, where `s` is what it shows.
     pub fn home(&self, view: &View<'_>, s: &State, probs: &mut ActionProbs) -> Action {
+        self.home_of(false, view, s, probs)
+    }
+
+    /// [`Council::home`] in a hand that the second file plays, or that it doesn't.
+    pub fn home_of(&self, second: bool, view: &View<'_>, s: &State, probs: &mut ActionProbs) -> Action {
+        let file = self.file_of(second);
         probs.clear();
-        self.file.chances(&PublicState::new(s), view.hole(), probs);
+        file.chances(&PublicState::new(s), view.hole(), probs);
         if matches!(self.options.fixed, Some(Fixed { home: true, .. })) {
             return self.drawn(spot(&turned(s)), view.hole(), probs).expect("a fixed draw");
         }
         // The same draw as the plain file's in this seat.
-        self.file.draw(view, probs)
+        file.draw(view, probs)
     }
 
     /// The file's move with `hand` at `spot`, where the salt draws it from its chances.
@@ -321,6 +391,12 @@ impl Council {
     /// How many decisions at the table ran out of time ([`Fixed::limit`]) and made the file's move.
     pub fn struck(&self) -> u64 {
         self.struck.load(Ordering::Relaxed)
+    }
+
+    /// Whether it plays as the file whenever somebody it knows nothing about is still in: with `pays=` nobody without an account has paid
+    /// ([`Council::everybody_paid`]). Without it a council may open within one hand, by what is done there.
+    pub fn is_shut_to_strangers(&self) -> bool {
+        self.options.pays.is_some()
     }
 
     pub fn is_fixed(&self) -> bool {
@@ -343,6 +419,35 @@ impl Council {
         };
         let still_in = |seat: usize| seat < s.num_players() && Some(seat) != us && !s.is_folded(seat);
         let of_kind = |kind| std::array::from_fn(|seat| if still_in(seat) { of_seat(kind, known[seat]) } else { vec![] });
+        (0..self.library.len()).map(of_kind).collect()
+    }
+
+    /// What each kind of model says that the player in `seat` holds at `s` ([`turned`]), whoever is to act there: how likely the kind was to act as
+    /// the player did in this hand, and by hand the chance of doing so, the models of a kind counted by the notes. For whoever wants to search with it
+    /// (`docs/research/runs/council_river/README.md`); the council itself draws hands instead.
+    pub fn hands_at(&self, s: &State, us: usize, seat: usize, known: &Known<'_>) -> Vec<(f64, Vec<f64>)> {
+        let fixed = self.options.fixed.as_ref().expect("a fixed council");
+        let board = crate::cards::mask(s.board());
+        let free: Vec<bool> = Starts::get().hands.iter().map(|h| board & crate::cards::mask(h) == 0).collect();
+        let mut followed = Followed::default();
+        followed.moods = self.moods(known);
+        followed.follow(s, us);
+        let of_kind = |kind: usize| {
+            let weights = match known[seat] {
+                Some(notes) if self.options.notes => notes.weights(kind),
+                _ => vec![1.0; self.library[kind].len()],
+            };
+            let mut order = self.order[kind].clone();
+            order.sort_by(|&a, &b| weights[b].total_cmp(&weights[a]));
+            order.truncate(fixed.asked);
+            let all: f64 = order.iter().map(|&i| weights[i]).sum();
+            let mut sum = vec![0.0; HANDS];
+            for i in order {
+                let theirs = followed.weights(&self.library[kind][i], (kind, i), seat);
+                sum.iter_mut().zip(theirs).zip(&free).filter(|x| *x.1).for_each(|((sum, w), _)| *sum += weights[i] / all * w);
+            }
+            (sum.iter().sum::<f64>() / free.iter().filter(|x| **x).count() as f64, sum)
+        };
         (0..self.library.len()).map(of_kind).collect()
     }
 
@@ -464,6 +569,10 @@ impl Council {
             return asked.iter().map(|x| x.homes.clone()).collect();
         }
         let file = &*self.file;
+        // Without a price it is never charged for being open, so there is nothing to find out.
+        if !self.trial.moves && self.options.pays.is_none() {
+            return asked.iter().map(|x| x.homes.clone()).collect();
+        }
         if !self.everybody_paid(s, known) {
             return asked.iter().map(|x| x.homes.clone()).collect();
         }
@@ -472,26 +581,21 @@ impl Council {
             Some((kind, (part / (1.0 - part) * (self.library.len() - 1) as f64).ln()))
         });
         let others = Others::at(s, self.asked_of_all(fixed, s, known)).feeling(followed.moods).louder(louder);
-        if !others.live().iter().all(|&seat| self.hand_counts(|| followed.gap(file, seat))) {
+        if !self.open_to_all(&others, followed, known, GATE) {
             return asked.iter().map(|x| x.homes.clone()).collect();
         }
-        if self.options.gate {
-            let unlike_us = others.live().iter().enumerate().all(|(k, &seat)| {
-                let (chances, by_file) = others.chances(k, followed, file);
-                self.unlike_us(known[seat], chances.into_iter(), by_file)
-            });
-            if !unlike_us {
-                return asked.iter().map(|x| x.homes.clone()).collect();
-            }
-        }
         others.live().iter().for_each(|&seat| followed.open[seat] = true);
+        if !self.trial.moves {
+            return asked.iter().map(|x| x.homes.clone()).collect();
+        }
         let unstored = unstored(file, s, &asked.iter().map(|x| x.hand).collect::<Vec<_>>());
         if unstored.iter().all(|gap| *gap) {
             return asked.iter().map(|x| x.homes.clone()).collect();
         }
         let seed = mix(fixed.salt, spot(s));
-        let Trial { agree, margin, deals, pool, within, between, keep, pull, allowed, .. } = self.trial;
-        let weighing = Weighing { agree, margin, hedge: self.options.hedge, keep, deals, allowed };
+        let Trial { agree, margin, deals, pool, within, between, keep, pull, allowed, by_file, raises, .. } = self.trial;
+        let by_file = by_file.at(s);
+        let weighing = Weighing { agree, margin, hedge: self.options.hedge, keep, deals, allowed, by_file, raises };
         let pooled;
         let (others, say) = if within != 1.0 || between.is_some() || pull.is_some() {
             pooled = self.on_other_terms(fixed, s, known).feeling(followed.moods).louder(louder);
@@ -506,7 +610,46 @@ impl Council {
         for ((answer, x), _) in answers.iter_mut().zip(asked).zip(unstored).filter(|x| x.1) {
             *answer = x.homes.clone();
         }
+        if let (true, [x], [answer]) = (self.trial.diary > 0.0, asked, &answers[..]) {
+            for (&home, &answer) in x.homes.iter().zip(answer).filter(|x| x.0 != x.1) {
+                assert!(keep == 0.0 && !pool && between.is_none() && within == 1.0 && pull.is_none() && louder.is_none(), "a diary knows only the plain average");
+                let mut asks = |seed, times| diary::reckon(s, others, say, x.hand, [answer, home], by_file.then_some(file), followed, seed, times).unwrap_or_default();
+                diary::write(diary::Entry { moves: [answer, home], then: asks(seed, deals), anew: asks(mix(seed, 0xD1A2), self.trial.diary) });
+            }
+        }
         answers
+    }
+
+    /// Whether the hand counts and the gate is open against everybody still in, by the notes and by what they did in the hand.
+    fn open_to_all(&self, others: &Others<'_>, followed: &mut Followed, known: &Known<'_>, gate: f64) -> bool {
+        let file = &*self.file;
+        others.live().iter().all(|&seat| self.hand_counts(|| followed.gap(file, seat)))
+            && (!self.options.gate
+                || others.live().iter().enumerate().all(|(k, &seat)| {
+                    let (chances, by_file) = others.chances(k, followed, file);
+                    let by_us = match &self.second {
+                        Some(second) => {
+                            let now = [by_file.max(1e-9), others.chance_of_second(k, followed, &*second.file).max(1e-9)];
+                            known[seat].map_or(now[0].max(now[1]), |notes| notes.as_us(now))
+                        }
+                        None => by_file,
+                    };
+                    self.unlike_us(known[seat], chances.into_iter(), by_us, gate)
+                }))
+    }
+
+    /// Whether the second file plays this hand for whoever is to act at `s`, which is [`turned`]. That is decided at their first decision of the hand, so
+    /// the answer is the same at every later one.
+    pub fn takes_second(&self, s: &State, known: &Known<'_>) -> bool {
+        let Some(second) = &self.second else { return false };
+        let s = &first_decision(s);
+        if !self.everybody_covers(second.pays, s, known) {
+            return false;
+        }
+        let mut followed = Followed::default();
+        self.follow(&mut followed, s, known);
+        let asked = self.asked_of_all(self.options.fixed.as_ref().expect("a fixed council"), s, known);
+        self.open_to_all(&Others::at(s, asked).feeling(followed.moods), &mut followed, known, second.gate)
     }
 
     /// **The one place that says "this hand doesn't count".** False if at one of a player's moves in the hand too much
@@ -519,8 +662,13 @@ impl Council {
 
     /// The notes on a player we know nothing of.
     fn nothing_known(&self) -> Notes {
-        let notes = Notes::new(&self.library);
-        if self.options.pays.is_some() { notes.with_credit(self.options.credit) } else { notes }
+        let mut notes = Notes::new(&self.library);
+        notes.also = self.second.as_ref().map(|_| [0.0; 2]);
+        if self.keeps_accounts() { notes.with_credit(self.options.credit) } else { notes }
+    }
+
+    fn keeps_accounts(&self) -> bool {
+        self.options.pays.is_some() || self.second.is_some()
     }
 
     /// Whether the notes say how many hands were seen: in a trial.
@@ -550,6 +698,11 @@ impl Council {
             (true, true) if hands > 0 => return Err("notes without what the player has been through, and the council asks single people (kinds=P)".into()),
             _ => {}
         }
+        match (&self.second, notes.also) {
+            (None, _) => notes.also = None,
+            (Some(_), None) if hands > 0 => return Err("notes without what a second file says, and the council has one (second=)".into()),
+            (Some(_), also) => notes.also = also.or(Some([0.0; 2])),
+        }
         let (ours, theirs) = (self.way(), notes.tailor.as_ref().and_then(|x| x.way));
         match (ours, theirs) {
             (None, _) => notes.tailor = None,
@@ -560,41 +713,101 @@ impl Council {
         Ok(notes)
     }
 
-    /// Whether the notes alone say that a player is surely unlike us.
-    fn known_unlike_us(&self, notes: Option<&Notes>) -> bool {
-        self.unlike_us(notes, self.library.iter().map(|_| 1.0), 1.0)
+    /// Whether the notes alone say that a player is surely unlike us, as sure as `gate`.
+    fn known_unlike_us(&self, notes: Option<&Notes>, gate: f64) -> bool {
+        self.unlike_us(notes, self.library.iter().map(|_| 1.0), 1.0, gate)
     }
 
     /// The price of a hand against each seat's player, where `pays` is asked for: once for us, and with
     /// [`Options::shared`] once more for everybody else whom the notes don't call surely unlike us.
     fn prices(&self, pays: f64, players: usize, us: usize, known: &Known<'_>) -> [f64; SEATS] {
+        self.sharing(players, us, known).map(|many| pays * many as f64)
+    }
+
+    /// How many councils may share what each seat's player gives: us, and everybody else whom the notes don't call surely unlike us.
+    fn sharing(&self, players: usize, us: usize, known: &Known<'_>) -> [usize; SEATS] {
         let others = (0..players).filter(|&p| p != us);
-        let like: Vec<usize> = others.filter(|&p| self.options.shared && !self.known_unlike_us(known[p])).collect();
-        std::array::from_fn(|p| pays * (1 + like.iter().filter(|&&q| q != p).count()) as f64)
+        let like: Vec<usize> = others.filter(|&p| self.options.shared && !self.known_unlike_us(known[p], GATE)).collect();
+        std::array::from_fn(|p| 1 + like.iter().filter(|&&q| q != p).count())
+    }
+
+    /// Whose account covers a hand, by the notes as they were when it started. The one place that knows what an account is.
+    fn covered(&self, pays: f64, players: usize, us: usize, known: &Known<'_>) -> [bool; SEATS] {
+        let many = self.sharing(players, us, known);
+        let left = |p: usize| known[p].map(|notes| notes.left(many[p]));
+        let mut covered: [bool; SEATS] = std::array::from_fn(|p| p != us && left(p).is_some_and(|x| x >= pays * many[p] as f64));
+        let others = || (1..players).map(|k| (us + k) % players);
+        let Some(own) = self.trial.own.filter(|_| others().all(|p| self.known_unlike_us(known[p], GATE))) else { return covered };
+        // We are the only council here. What the table gave and we haven't used pays for those whose own account is empty: the fullest first, and
+        // of two as full the next one clockwise from us.
+        let mut table = others().filter_map(left).sum::<f64>() - pays * others().filter(|&p| covered[p]).count() as f64;
+        let mut short: Vec<usize> = others().filter(|&p| !covered[p]).collect();
+        short.sort_by(|&p, &q| left(q).partial_cmp(&left(p)).expect("numbers"));
+        for p in short {
+            let theirs = known[p].is_some_and(|notes| notes.paid >= own * (notes.used + pays));
+            if theirs && table >= pays {
+                covered[p] = true;
+                table -= pays;
+            }
+        }
+        covered
     }
 
     /// Whether everybody still in beside us has paid for this hand, if that is asked for.
     fn everybody_paid(&self, s: &State, known: &Known<'_>) -> bool {
-        let Some(pays) = self.options.pays else { return true };
+        self.options.pays.is_none_or(|pays| self.everybody_covers(pays, s, known))
+    }
+
+    /// Whether everybody still in beside us has an account that covers a hand at `pays`.
+    fn everybody_covers(&self, pays: f64, s: &State, known: &Known<'_>) -> bool {
         let us = s.current_player().expect("our turn");
-        let prices = self.prices(pays, s.num_players(), us, known);
+        let covered = self.covered(pays, s.num_players(), us, known);
         let mut live = (0..s.num_players()).filter(|&p| p != us && !s.is_folded(p));
-        live.all(|p| known[p].is_some_and(|notes| notes.covers(prices[p])))
+        live.all(|p| covered[p])
     }
 
     /// The price of a hand against each seat's player if the council is open against them before the hand
     /// starts, by the gate and by the account; `None` if it is shut. Without `pays` nothing is asked for.
     pub fn open_against(&self, players: usize, us: usize, known: &Known<'_>) -> [Option<f64>; SEATS] {
-        let prices = self.prices(self.options.pays.unwrap_or(0.0), players, us, known);
+        self.open_at(self.options.pays.unwrap_or(0.0), GATE, players, us, known)
+    }
+
+    /// The same for the second file: its price against each seat's player whom it may play against by the notes and the account; `None` everywhere if there is none.
+    pub fn second_against(&self, players: usize, us: usize, known: &Known<'_>) -> [Option<f64>; SEATS] {
+        self.second.as_ref().map_or([None; SEATS], |x| self.open_at(x.pays, x.gate, players, us, known))
+    }
+
+    fn open_at(&self, pays: f64, gate: f64, players: usize, us: usize, known: &Known<'_>) -> [Option<f64>; SEATS] {
+        let (prices, covered) = (self.prices(pays, players, us, known), self.covered(pays, players, us, known));
         std::array::from_fn(|p| {
-            let covered = p != us && known[p].is_some_and(|notes| notes.covers(prices[p]));
-            (covered && (!self.options.gate || self.known_unlike_us(known[p]))).then_some(prices[p])
+            (covered[p] && (!self.options.gate || self.known_unlike_us(known[p], gate))).then_some(prices[p])
         })
     }
 
-    /// Whether a player is surely unlike us: `chances` are those of each kind to act as it did in this
-    /// hand, `by_file` our own file's.
-    fn unlike_us(&self, notes: Option<&Notes>, chances: impl Iterator<Item = f64>, by_file: f64) -> bool {
+    /// What a hand costs each seat's account, and how many accounts pay the council's price and how many the second file's. A hand is charged if it
+    /// started open and covered, by the notes `known` before it, or if the council was `found` open at one of our decisions, or the second file `met` the player.
+    /// The council's price goes first. `None`: there are no accounts.
+    fn costs(&self, players: usize, us: usize, known: &Known<'_>, found: impl Fn(usize) -> bool, met: impl Fn(usize) -> bool) -> Option<([f64; SEATS], [u8; 2])> {
+        if !self.keeps_accounts() {
+            return None;
+        }
+        let whole = self.options.pays.map(|pays| (self.prices(pays, players, us, known), self.open_against(players, us, known)));
+        let small = self.second.as_ref().map(|x| (self.prices(x.pays, players, us, known), self.second_against(players, us, known)));
+        let (mut costs, mut charged) = ([0.0; SEATS], [0; 2]);
+        for seat in (0..players).filter(|&p| p != us) {
+            let whole = whole.as_ref().filter(|x| x.1[seat].is_some() || found(seat)).map(|x| (0, x.0[seat]));
+            let small = small.as_ref().filter(|x| x.1[seat].is_some() || met(seat)).map(|x| (1, x.0[seat]));
+            if let Some((which, price)) = whole.or(small) {
+                costs[seat] = price;
+                charged[which] += 1;
+            }
+        }
+        Some((costs, charged))
+    }
+
+    /// Whether a player is surely unlike us, as sure as `gate`: `chances` are those of each kind to act as it did in this
+    /// hand, `by_file` our own file's, or with a second file that of one of us ([`Notes::as_us`]).
+    fn unlike_us(&self, notes: Option<&Notes>, chances: impl Iterator<Item = f64>, by_file: f64, gate: f64) -> bool {
         let kinds = self.library.len() as f64;
         let by_file = by_file.max(1e-9);
         if let Some(loudest) = self.options.loudest {
@@ -603,11 +816,11 @@ impl Council {
                 Some(notes) => notes.capped(now, loudest),
                 None => Notes::new(&self.library).capped(now, loudest),
             };
-            return sure >= (GATE / (1.0 - GATE)).ln();
+            return sure >= (gate / (1.0 - gate)).ln();
         }
         let odds = chances.enumerate().map(|(kind, chance)| notes.map_or(1.0, |n| n.odds(kind)) * chance / by_file / kinds);
         let odds = odds.sum::<f64>();
-        odds.is_infinite() || odds / (1.0 + odds) >= GATE
+        odds.is_infinite() || odds / (1.0 + odds) >= gate
     }
 
     /// Our move at `s`, where the file would make `home`. `reading` has followed the hand; `seed`
@@ -624,7 +837,7 @@ impl Council {
         if self.options.gate {
             let dead = crate::cards::mask(&s.hole_cards(us)) | crate::cards::mask(s.board());
             let unlike_us = table.live.iter().enumerate().all(|(k, &seat)| {
-                self.unlike_us(known[seat], chances.iter().map(|chance| chance[k]), reading.chance_of_file(seat, dead))
+                self.unlike_us(known[seat], chances.iter().map(|chance| chance[k]), reading.chance_of_file(seat, dead), GATE)
             });
             if !unlike_us {
                 return home;
@@ -647,14 +860,28 @@ struct Seated {
     /// By [`View::player_id`]; empty in a match, where nobody is known.
     notes: HashMap<u32, Notes>,
     reading: Reading,
+    /// The same hand if everybody played our second file. Empty without one.
+    by_second: Reading,
     followed: Followed,
     probs: ActionProbs,
+    /// Whether the second file plays the hand, once we have had a decision, and against whom, counted from the button.
+    second: Option<bool>,
+    met: [bool; SEATS],
+}
+
+/// What the notes say, by chair from the button.
+fn known_at<'a>(notes: &'a HashMap<u32, Notes>, view: &View<'_>) -> Known<'a> {
+    let (n, button) = (view.num_players(), view.button());
+    std::array::from_fn(|k| if k < n { view.player_id((k + button) % n).and_then(|id| notes.get(&id)) } else { None })
 }
 
 impl Seated {
     fn follow(&mut self, view: &View<'_>) -> State {
         let s = visible_state(view);
         self.reading.follow(&s, view.seat(), self.council.file());
+        if let Some(second) = &self.council.second {
+            self.by_second.follow(&s, view.seat(), &*second.file);
+        }
         s
     }
 
@@ -665,9 +892,33 @@ impl Seated {
             session: (0, 0),
             notes: HashMap::new(),
             reading: Reading::default(),
+            by_second: Reading::default(),
             followed: Followed::default(),
             probs: ActionProbs::new(),
+            second: None,
+            met: [false; SEATS],
         }
+    }
+
+    /// Which file plays this hand: decided at our first move of it.
+    fn takes_second(&mut self, view: &View<'_>, s: &State) -> bool {
+        if self.council.second.is_none() {
+            return false;
+        }
+        if let Some(second) = self.second {
+            return second;
+        }
+        let s = turned(s);
+        let second = self.council.takes_second(&s, &known_at(&self.notes, view));
+        self.met = std::array::from_fn(|k| second && k < s.num_players() && Some(k) != s.current_player() && !s.is_folded(k));
+        self.second = Some(second);
+        second
+    }
+
+    /// The home move at `view`, from the file that plays this hand; its chances stay in `probs`.
+    fn home(&mut self, view: &View<'_>, s: &State) -> Action {
+        let second = self.takes_second(view, s);
+        self.council.home_of(second, view, s, &mut self.probs)
     }
 
     /// Our move at `view` for each move the file may make there. `s` is what the view shows.
@@ -675,10 +926,8 @@ impl Seated {
         if self.council.library.is_empty() {
             return homes;
         }
-        let known: Known = std::array::from_fn(|seat| view.player_id(seat).and_then(|id| self.notes.get(&id)));
         if self.council.options.fixed.is_some() {
-            let (n, button) = (s.num_players(), s.button());
-            let known = std::array::from_fn(|k| known[(k + button) % n]);
+            let known = known_at(&self.notes, view);
             let clock = Clock::starting(self.council.options.fixed.as_ref().and_then(|x| x.limit));
             let s = turned(s);
             self.council.follow(&mut self.followed, &s, &known);
@@ -687,6 +936,7 @@ impl Seated {
             self.council.struck.fetch_add(clock.struck() as u64, Ordering::Relaxed);
             return answers;
         }
+        let known: Known = std::array::from_fn(|seat| view.player_id(seat).and_then(|id| self.notes.get(&id)));
         self.reading.follow(s, view.seat(), self.council.file());
         homes.into_iter().map(|home| self.council.choose(s, home, &self.reading, &known, view.seed())).collect()
     }
@@ -700,12 +950,14 @@ impl Player for Seated {
 
     fn begin_hand(&mut self, _view: &View<'_>) {
         self.reading = Reading::default();
+        self.by_second = Reading::default();
         self.followed = Followed::default();
+        (self.second, self.met) = (None, [false; SEATS]);
     }
 
     fn act(&mut self, view: &View<'_>) -> Action {
         let s = visible_state(view);
-        let home = self.council.home(view, &s, &mut self.probs);
+        let home = self.home(view, &s);
         self.answers(view, &s, vec![home])[0]
     }
 
@@ -715,14 +967,15 @@ impl Player for Seated {
         }
         let s = self.follow(view);
         // What the hand costs each account: its price if the council was open, by the notes as they were when it started or at one of our
-        // decisions, whether we did something with it or not.
+        // decisions, whether we did something with it or not. Else the second file's, by the same rule.
         let n = view.num_players();
-        let costs: Option<[f64; SEATS]> = self.council.options.pays.map(|pays| {
+        let (costs, many) = {
             let known: Known = std::array::from_fn(|seat| view.player_id(seat).and_then(|id| self.notes.get(&id)));
-            let (prices, open) = (self.council.prices(pays, n, view.seat(), &known), self.council.open_against(n, view.seat(), &known));
-            let found = |seat: usize| self.followed.open[(seat + n - s.button()) % n];
-            std::array::from_fn(|seat| if open[seat].is_some() || found(seat) { prices[seat] } else { 0.0 })
-        });
+            let chair = |seat: usize| (seat + n - s.button()) % n;
+            let costs = self.council.costs(n, view.seat(), &known, |seat| self.followed.open[chair(seat)], |seat| self.met[chair(seat)]);
+            (costs, self.council.sharing(n, view.seat(), &known))
+        };
+        let mut booked = 0.0;
         for seat in (0..view.num_players()).filter(|&p| p != view.seat()) {
             if let Some(id) = view.player_id(seat) {
                 let library = self.council.library();
@@ -733,6 +986,7 @@ impl Player for Seated {
                     Some(loudest) => notes.add_capped(library, &self.reading, &s, view.seat(), seat, loudest),
                     None => notes.add(library, &self.reading, &s, view.seat(), seat),
                 }
+                notes.add_second([&self.reading, &self.by_second], &s, view.seat(), seat);
                 if self.council.asks_people() {
                     notes.lived(&s, seat);
                 }
@@ -740,13 +994,23 @@ impl Player for Seated {
                 if let Some(way) = self.council.way() {
                     notes.fit(library, &self.council.fitted, &way, &s, view.seat(), seat, &moods);
                 }
-                if let Some(costs) = costs {
+                if let Some((costs, _)) = costs {
                     let shown = view.shown(seat).is_some();
                     let salt = self.council.options.fixed.as_ref().map_or(0, |x| x.salt);
                     let gave = if shown { paid(&s, seat, self.council.file(), salt) } else { 0.0 };
-                    if self.council.trial.debts { notes.settle_with_debts(costs[seat], gave) } else { notes.settle(costs[seat], gave) }
+                    let Trial { now, own, debts, .. } = self.council.trial;
+                    if now {
+                        // The price once, whichever file it was for: what it counts is settled at every look.
+                        let times = own.filter(|_| many[seat] == 1).unwrap_or(many[seat] as f64);
+                        notes.settle_apart(costs[seat] / many[seat] as f64, gave, times, debts);
+                    } else if debts { notes.settle_with_debts(costs[seat], gave) } else { notes.settle(costs[seat], gave) }
+                    booked += gave;
                 }
             }
+        }
+        if let Some(me) = view.player_id(view.seat()) {
+            let charged = costs.map_or([0; 2], |x| x.1);
+            second::tell(me, Played { second: self.second == Some(true), open: self.followed.open.contains(&true), charged, booked });
         }
         self.session.1 += 1;
         if let (Some(listener), Some(me)) = (&self.listener, view.player_id(view.seat())) {
@@ -762,6 +1026,11 @@ pub struct Adviser(Seated);
 impl Adviser {
     pub fn new(council: Arc<Council>) -> Adviser {
         Adviser(Seated::new(council, None))
+    }
+
+    /// What it knows of each player, by [`View::player_id`].
+    pub fn notes(&self) -> &HashMap<u32, Notes> {
+        &self.0.notes
     }
 
     pub fn begin_session(&mut self, session: u64) {
@@ -786,19 +1055,34 @@ impl Adviser {
         if matches!(seated.council.options.fixed, Some(Fixed { home: true, .. })) {
             return vec![(seated.act(view), 1.0)];
         }
-        let (council, s) = (Arc::clone(&seated.council), visible_state(view));
-        council.home(view, &s, &mut seated.probs);
+        let s = visible_state(view);
+        seated.home(view, &s);
         let homes: Vec<(Action, f64)> = seated.probs.as_slice().iter().copied().filter(|x| x.1 > 0.0).collect();
         let moves = seated.answers(view, &s, homes.iter().map(|x| x.0).collect());
-        let mut out: Vec<(Action, f64)> = vec![];
-        for (action, (_, chance)) in moves.into_iter().zip(homes) {
-            match out.iter_mut().find(|x| x.0 == action) {
-                Some(x) => x.1 += chance,
-                None => out.push((action, chance)),
-            }
-        }
-        out
+        added(moves, &homes)
     }
+
+    /// The move a council in the chair makes at `view`, with the same dice.
+    pub fn act(&mut self, view: &View<'_>) -> Action {
+        self.0.act(view)
+    }
+
+    /// The council it sits in for.
+    pub fn council(&self) -> &Arc<Council> {
+        &self.0.council
+    }
+}
+
+/// The chance of each move, where `moves` are the answers to `homes`: the same answer to two of them once, with both chances.
+pub fn added(moves: Vec<Action>, homes: &[(Action, f64)]) -> Vec<(Action, f64)> {
+    let mut out: Vec<(Action, f64)> = vec![];
+    for (action, &(_, chance)) in moves.into_iter().zip(homes) {
+        match out.iter_mut().find(|x| x.0 == action) {
+            Some(x) => x.1 += chance,
+            None => out.push((action, chance)),
+        }
+    }
+    out
 }
 
 /// Seats the council.
@@ -823,10 +1107,12 @@ pub struct Named<'a> {
     pub options: Options,
     /// How it weighs the kinds' words and what it leaves out. Only [`WEIGHED`] can be asked for in a name.
     pub trial: Trial,
+    /// The second file, what a hand of it costs, and its gate ([`crate::second`]).
+    pub second: Option<(&'a Path, f64, f64)>,
 }
 
 /// The words of a [`Trial`] that an agent's name may hold.
-const WEIGHED: [&str; 7] = ["agree", "bluffs", "folds", "calls", "weak", "debts", "shy"];
+const WEIGHED: [&str; 12] = ["agree", "bluffs", "folds", "calls", "weak", "debts", "counts", "own", "shy", "moves", "plans", "raises"];
 
 impl<'a> Named<'a> {
     /// Reads the part of the name after [`PREFIX`]. Options: `tables=DIR`, `read=RULES` and `map=1`
@@ -842,7 +1128,12 @@ impl<'a> Named<'a> {
     /// `limit=MILLISECONDS` as in [`Fixed`];
     /// for a fixed one, `agree=off`, the average of the kinds instead of all of them ([`Trial::agree`]), and `bluffs=off|agree`, `folds=off`,
     /// `calls=off`, `weak=X`, what it leaves out ([`Allowed`]); `debts=on`, an account that may go below 0 ([`Trial::debts`]);
-    /// `shy=...`, models that fold to big bets more often than they say ([`Trial::shy`]).
+    /// `counts=now`, what was used counts by who can still be a council ([`Trial::now`]), and with it `own=X` from 0 to 1 ([`Trial::own`]);
+    /// `shy=...`, models that fold to big bets more often than they say ([`Trial::shy`]); `plans=file`, our own file as a fifth way to play on when a move is
+    /// tried out, and `plans=file-before`, the same at our decisions before the flop only ([`Trial::by_file`]);
+    /// `raises=average`, the average of the kinds decides about a raise with a good hand after the flop where the file calls ([`Trial::raises`]).
+    /// `second=FILE2&second-pays=X`, a second file on the same card groups for hands against players who are surely unlike us, and its price in big blinds
+    /// ([`crate::second`]); `second-gate=X`, how sure it must be of that (0.95, as the council itself); `moves=off`, a council that chooses the file and never changes a move ([`Trial::moves`]).
     /// `kinds=none` asks nobody: the plain file. FILE may also be `plcp:FILE`: the outside bot's, read by
     /// our reader (`outside::plcp`); then `tables=` is its folder of card groups.
     pub fn parse(rest: &'a str) -> Result<Named<'a>, String> {
@@ -854,7 +1145,9 @@ impl<'a> Named<'a> {
             read: ReadRules::default(),
             options: Options::default(),
             trial: Trial::default(),
+            second: None,
         };
+        let (mut second, mut its_price, mut its_gate) = (None, None, None);
         let switch = |value: &str| match value {
             "on" | "1" => Ok(true),
             "off" | "0" => Ok(false),
@@ -881,6 +1174,15 @@ impl<'a> Named<'a> {
                 "credit" => match value.parse::<f64>() {
                     Ok(x) if (0.0..1e3).contains(&x) => named.options.credit = x,
                     _ => return Err(format!("{option}: big blinds")),
+                },
+                "second" => second = Some(Path::new(value)),
+                "second-pays" => match value.parse::<f64>() {
+                    Ok(x) if x > 0.0 && x.is_finite() => its_price = Some(x),
+                    _ => return Err(format!("{option}: a number above 0")),
+                },
+                "second-gate" => match value.parse::<f64>() {
+                    Ok(x) if (GATE..1.0).contains(&x) => its_gate = Some(x),
+                    _ => return Err(format!("{option}: a number from {GATE} to below 1")),
                 },
                 "shared" => named.options.shared = switch(value)?,
                 "hedge" => match value.parse::<f64>() {
@@ -923,6 +1225,20 @@ impl<'a> Named<'a> {
                 _ => return Err(format!("{key}= is not an option of the council")),
             }
         }
+        named.second = match (second, its_price) {
+            (None, None) if its_gate.is_none() => None,
+            (Some(file), Some(pays)) => Some((file, pays, its_gate.unwrap_or(GATE))),
+            _ => return Err("second=FILE and second-pays=X go together".into()),
+        };
+        if named.second.is_some() && (named.options.fixed.is_none() || !named.options.notes || !named.options.gate) {
+            return Err("second= is for a fixed council with notes and the gate: give it salt=N".into());
+        }
+        if named.second.is_some() && named.options.loudest.is_some() {
+            return Err("second= and loudest= don't go together: that one asks our own file alone who is one of us".into());
+        }
+        if matches!((&named.second, named.options.pays), (&Some((_, its, _)), Some(pays)) if its > pays) {
+            return Err("second-pays= above pays=: an open hand would cost less than a shut one".into());
+        }
         named.trial = Trial::split(&weighed.join("&"))?.0;
         if named.trial != Trial::default() && named.options.fixed.is_none() {
             return Err(format!("{}: for a fixed council, give it salt=N", weighed.join("&")));
@@ -932,6 +1248,12 @@ impl<'a> Named<'a> {
         }
         if named.trial.debts && named.options.pays.is_none() {
             return Err("debts= is for a council with an account: give it pays=X".into());
+        }
+        if named.trial.now && named.options.pays.is_none() {
+            return Err("counts=now is for a council with an account: give it pays=X".into());
+        }
+        if named.trial.own.is_some() && !named.trial.now {
+            return Err("own= goes with counts=now".into());
         }
         if named.options.kinds.contains(&Kind::Wrong) != named.options.wrong.is_some() {
             return Err("kind W and wrong=DIR, its folder, go together".into());
@@ -952,7 +1274,20 @@ impl<'a> Named<'a> {
     /// [`Named::open`], on this strategy instead of the file: the file with something over it, such as a patch.
     pub fn open_on(&self, file: Arc<dyn File>) -> Result<Council, String> {
         self.options.wrong.as_deref().map(crate::wrong::open).transpose()?;
-        Ok(Council::new(file, self.options.clone()).on_trial(self.trial))
+        let council = Council::new(file, self.options.clone()).on_trial(self.trial);
+        Ok(match self.open_second()? {
+            Some((file, pays, gate)) => council.with_second(file, pays, gate),
+            None => council,
+        })
+    }
+
+    /// The second file, its price and its gate, opened as the first is.
+    pub fn open_second(&self) -> Result<Option<(Arc<dyn File>, f64, f64)>, String> {
+        let Some((file, pays, gate)) = self.second else { return Ok(None) };
+        if self.outside().is_some() || file.to_str().is_some_and(|x| x.starts_with(PLCP)) {
+            return Err("second= is for files of our own".into());
+        }
+        Ok(Some((Named { file, second: None, options: self.options.clone(), ..*self }.open_file()?, pays, gate)))
     }
 
     /// [`Named::parse`] and [`Named::open`], and `rest` may hold the words of a trial too ([`Trial::split`]). For the programs that measure: the
@@ -979,8 +1314,8 @@ impl<'a> Named<'a> {
         if spec.players != SEATS {
             return Err(format!("{path}: a file for {} players, the council plays six", spec.players));
         }
-        let file = TableBlueprint::open(self.file, self.tables, self.load).map_err(|e| format!("{path}: {e}"))?;
-        Ok(Arc::new(file.with_read_rules(self.read)))
+        let file = TableBlueprint::shared(self.file, self.tables, self.load, self.read).map_err(|e| format!("{path}: {e}"))?;
+        Ok(file)
     }
 }
 
@@ -1034,6 +1369,17 @@ mod tests {
         }
         for wrong in ["b.bps?quiet=on", "b.bps?quiet=2", "b.bps?pays=0.06", "b.bps?credit=-1", "b.bps?credit=a", "b.bps?pays=0", "b.bps?pays=a", "b.bps?hedge=1.1", "b.bps?hedge=a", "b.bps?kinds=GX", "b.bps?kinds=GG", "b.bps?kinds=", "b.bps?notes=yes", "b.bps?heat=1", "b.bps?map", "b.bps?asked=0", "b.bps?home=1", "b.bps?loudest=0", "b.bps?loudest=a"] {
             assert!(Named::parse(wrong).is_err(), "{wrong}");
+        }
+    }
+
+    #[test]
+    fn a_name_may_ask_for_counting_by_now() {
+        let trial = |words: &str| Named::parse(words).map(|x| x.trial);
+        assert_eq!(trial("file?salt=1&pays=0.12&counts=now"), Ok(Trial { now: true, ..Trial::default() }));
+        assert_eq!(trial("file?salt=1&pays=0.12&counts=now&own=0.5"), Ok(Trial { now: true, own: Some(0.5), ..Trial::default() }));
+        assert_eq!(trial("file?salt=1&pays=0.12&counts=then"), Ok(Trial::default()));
+        for wrong in ["file?salt=1&counts=now", "file?pays=0.12&counts=now", "file?salt=1&pays=0.12&own=0.5", "file?salt=1&pays=0.12&counts=now&own=2", "file?salt=1&pays=0.12&counts=on"] {
+            assert!(trial(wrong).is_err(), "{wrong}");
         }
     }
 }

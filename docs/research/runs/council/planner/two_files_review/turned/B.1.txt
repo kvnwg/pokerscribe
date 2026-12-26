@@ -1,0 +1,12 @@
+salt=1&home=seat&kinds=none&notes=off&gate=off
+   he wins +21.37 ± 13.77, more by changed moves +0.00 ± 0.00, by the second file +0.00 ± 0.00, both +0.00 ± 0.00; second file in 0.000% of the hands of one of us, open 0.000%, 0 moves changed; 10 s
+salt=1&home=seat&pays=0.06&credit=7.5
+   he wins +20.69 ± 15.42, more by changed moves +0.55 ± 0.93, by the second file +0.00 ± 0.00, both +0.55 ± 0.93; second file in 0.000% of the hands of one of us, open 0.344%, 17 moves changed; 119 s
+salt=1&home=seat&pays=0.11&credit=7.5&second=/root/weak-lab/pilot/gr10-time.bps&second-pays=0.05
+   he wins +20.96 ± 15.10, more by changed moves +0.92 ± 0.77, by the second file -0.33 ± 0.19, both +0.59 ± 0.84; second file in 0.122% of the hands of one of us, open 0.222%, 6 moves changed; 152 s
+salt=1&home=seat&pays=0.20&credit=5&agree=off&bluffs=agree&second=/root/weak-lab/pilot/gr10-time.bps&second-pays=0.06
+   he wins +22.98 ± 14.91, more by changed moves +1.39 ± 0.94, by the second file -0.19 ± 0.11, both +1.20 ± 0.90; second file in 0.050% of the hands of one of us, open 0.106%, 10 moves changed; 156 s
+salt=1&home=seat&pays=0.11&credit=7.5&second=/root/weak-lab/pilot/td20-time.bps&second-pays=0.04
+   he wins +19.31 ± 13.93, more by changed moves +0.56 ± 0.48, by the second file +0.05 ± 0.12, both +0.61 ± 0.52; second file in 0.106% of the hands of one of us, open 0.200%, 5 moves changed; 165 s
+salt=1&home=seat&pays=0.20&credit=5&agree=off&bluffs=agree&second=/root/weak-lab/pilot/td20-time.bps&second-pays=0.04
+   he wins +20.79 ± 13.98, more by changed moves +0.01 ± 0.10, by the second file -0.02 ± 0.07, both -0.02 ± 0.15; second file in 0.044% of the hands of one of us, open 0.078%, 8 moves changed; 143 s

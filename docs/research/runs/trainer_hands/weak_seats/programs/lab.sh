@@ -2,14 +2,18 @@
 # The weak seats' lab, step by step. $0, 4 cores, 15 GB of memory. Goes on where it stopped; a training that was cut off starts again.
 #   lab.sh build                 today's judges from the commit this branch began at (as ../tremble/programs/pair.sh builds them), and this branch's programs into $W/bin
 #   lab.sh cards                 the two card tables, the stranger, the evaluator's rows
-#   lab.sh train NAME SEED KINDS CHANCE        one training of 12 minutes: NAME-time.bps
+#   lab.sh train NAME SEED KINDS CHANCE        one training of 12 minutes: NAME-time.bps. CHANCE may name free opponents too (0.1+one, 0.1+all)
 #   lab.sh weak NAME...  and  lab.sh strong NAME...   the two halves of it: the weak kinds, and strangers with fcpa6 and off6
+#   lab.sh gut NAME...           the players who go by feeling (engine/crates/gut), beside e0
+#   lab.sh among NAME...         the strangers' part of `strong` alone
+#   lab.sh attack SETTING NAME...   one attacker: fcpa6, off6, trap6 or wide-t
 #   lab.sh council NAME KIND...  our best bot's council on the file, on the exam's sessions of these kinds: what it wins on top of the file, priced; 100 sessions, the BLOCKth hundred
+#   lab.sh seen NAME...          how well trained the situations are that a file plays from at the weak tables (../tremble/programs/marks.patch, in a copy of the code)
 #   lab.sh judge NAME...         each file beside e0, on the same cards: among strangers, at the weak kinds and the folk, against fcpa6
 # Nothing else may run beside a training: it goes by the clock.
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../../../.." && pwd); W=${W:-/root/weak-lab}; T=4; BIN=$W/bin; O=$W/pilot; mkdir -p $BIN $O
-SEC=${SEC:-720} EXPECTED=${EXPECTED:-9000000} DUEL=${DUEL:-400000} SESSIONS=${SESSIONS:-24000} FCPA=${FCPA:-100000}; SEED=1318055 WEAK=1316699 FOLK=1317850
+SEC=${SEC:-720} EXPECTED=${EXPECTED:-9000000} DUEL=${DUEL:-400000} SESSIONS=${SESSIONS:-24000} FCPA=${FCPA:-100000}; SEED=1318055 WEAK=1316699 FOLK=1317850 GUT=1316655
 R="read=never-all-in+near-all-in"; BASE=${BASE:-e0}
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a $W/steps.txt; }
 stop() { log "$1 FAILED: $(tail -c 300 "$2" 2>/dev/null)"; exit 1; }
@@ -34,19 +38,34 @@ cards() {
 duel() { $BIN/vec_lab duel --spec $W/k20.json --rows $W/k20.rows --second $W/k20s --second-rows $W/k20s.rows --pairs "$1:$W/S-time.bps@2" --deals $2 --from $3 --seed $4 --each $5; }
 train() { [ -s $O/$1.txt ] && return; $BIN/practise $W/k20.json $2 $3 $4 $EXPECTED 0 $SEC $O/$1 > $O/$1.part 2> $O/$1.err && mv $O/$1.part $O/$1.txt && log "$1 trained: $(cat $O/$1.txt)" || stop "training $1" $O/$1.err; }
 judge() { weak "$@"; strong "$@"; log "judged: $*"; }
-strong() {
-  local x i P s
+strong() { among "$@"; attack fcpa6 $BASE "$@"; attack off6 $BASE "$@"; }
+among() {
+  local x i P
   for x in $BASE "$@"; do [ -s $O/duel-$x.done ] && continue; P=()
     for i in 0 1 2 3; do duel $O/$x-time.bps $((DUEL / 4)) $((i * DUEL / 4)) $SEED $O/duel-$x > $O/d.$x.$i 2>&1 & P+=($!); done
     for i in "${P[@]}"; do wait $i || stop "among strangers $x" $O/d.$x.0; done; date -u > $O/duel-$x.done; log "$x among strangers done"; done
-  for s in fcpa6 off6; do for x in $BASE "$@"; do [ $s = off6 ] && [[ " ${OFF6:-e0 a10 gr10 td10} " != *" $x "* ]] && continue
-    step $s-$x-time.txt $BIN/lbr6 --against "blueprint:$O/$x-time.bps?$R" --settings $s --play "blueprint:$W/S-time.bps?$R" --deals $FCPA --seed $((SEED + 1)) --players 6 --threads $T --out $O/$s-$x-time.json --deal-rows $O/$s-$x-time.csv; done; done
+}
+attack() { # an attacker's setting (fcpa6, off6, wide-t), files; DEALS of its own if set
+  local s=$1 x; shift; for x in "$@"; do step $s-$x-time.txt $BIN/lbr6 --against "blueprint:$O/$x-time.bps?$R" --settings $s --play "blueprint:$W/S-time.bps?$R" --deals ${DEALS:-$FCPA} --seed $((SEED + 1)) --players 6 --threads $T --out $O/$s-$x-time.json --deal-rows $O/$s-$x-time.csv; done
+}
+gut() {
+  local x files="$BASE-time=$O/$BASE-time.bps"; for x in "$@"; do files="$files,$x-time=$O/$x-time.bps"; done
+  step weak-gut.$(echo "$*" | tr ' ' +).json $BIN/free_check --files "$files" --tables $W/k20 --at gut --seed $GUT --sessions $SESSIONS --threads $T
 }
 weak() {
   local x t files g
   files="$BASE-time=$O/$BASE-time.bps"; for x in "$@"; do files="$files,$x-time=$O/$x-time.bps"; done; g=$(echo "$*" | tr ' ' +)
   for t in formula amateur learned; do step weak-$t.$g.json $BIN/free_check --files "$files" --tables $W/k20 --at $t --seed $WEAK --sessions $SESSIONS --threads $T; done
   step weak-folk.$g.json $BIN/free_check --files "$files" --tables $W/k20 --at folk --seed $FOLK --sessions $SESSIONS --threads $T
+}
+seen() {
+  local S=$W/src-seen t x files g f; [ -x $BIN/free_check_seen ] || {
+    rm -rf $S; mkdir -p $S; (cd $ROOT && git archive HEAD engine data) | tar x -C $S; (cd $S && patch -p1 < $D/../../tremble/programs/marks.patch) \
+      && (cd $S/engine && CARGO_TARGET_DIR=$W/target-seen cargo build --release -p exam --example free_check) && cp $W/target-seen/release/examples/free_check $BIN/free_check_seen || stop "build seen" /dev/null; }
+  files=$(for x in "$@"; do printf ',%s=%s' $x $O/$x-time.bps; done); g=$(echo "$*" | tr ' ' +)
+  for t in formula amateur learned folk; do f=$O/seen-$t.$g.txt; [ -s $f ] && continue
+    $BIN/free_check_seen --files "${files#,}" --tables $W/k20 --at $t --seed $([ $t = folk ] && echo $FOLK || echo $WEAK) --sessions ${SEEN:-1200} --threads $T > $O/seen.one 2> $O/seen.one.err || stop "seen $t" $O/seen.one.err
+    grep '"marks"' $O/seen.one.err > $f && log "$(basename $f) done" || stop "seen $t" $O/seen.one.err; done
 }
 council() {
   local x=$1 t w f how; shift; how=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1]))['options'])" $D/../../../exam/outside/council-pays-first.json)

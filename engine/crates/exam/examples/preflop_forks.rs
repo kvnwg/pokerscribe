@@ -21,7 +21,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use abstract_game::{Offers, TableMenus};
-use exam::forks::{Arm, Five, Job, Pile, Shared, Sums};
+use exam::forks::{Arm, Five, Hands, Job, Pile, Plays, Shared, Sums};
 use exam::Kind;
 use lbr::PublicState;
 use nlhe::{Action, Street};
@@ -74,7 +74,7 @@ fn main() -> Result<(), String> {
     };
     let plain = open(need("--plain")?)?;
     let same = |name: &str| if name == "same" { Ok(Arc::clone(&plain)) } else { open(name) };
-    let arms = need("--arms")?.split(';').map(|n| Ok(Arm { plays: same(n)?, one_hand: false })).collect::<Result<Vec<_>, String>>()?;
+    let arms = need("--arms")?.split(';').map(|n| Ok(Arm { plays: Plays::Every(same(n)?), same_before_flop: false })).collect::<Result<Vec<_>, String>>()?;
     let table = need("--table")?;
     let five = match table.strip_prefix("strong:").or(table.strip_prefix("lone:")) {
         Some(name) => Five::Strong(same(name)?),
@@ -84,14 +84,15 @@ fn main() -> Result<(), String> {
     let job = Job {
         arms,
         five,
+        his: None,
         lone: table.starts_with("lone:"),
         players: number("--players", Some(1_316_601))?,
         seed: number("--seed", None)?,
         hands: number("--hands", Some(1000))?,
         pairs: number("--pairs", Some(32))? as usize,
-        same_before_flop: false,
+        ways: vec![Hands::All],
         whole_from: 0.0,
-        last_way: true,
+        side: 0,
         pile: Some(pile(blueprint::table_menus(menu).map_err(|e| format!("{menu}: {e}"))?)),
         plain,
     };

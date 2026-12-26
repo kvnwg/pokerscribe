@@ -1,6 +1,6 @@
 # Does a search before the flop close the hole at foreign bet sizes? ($0)
 
-**Status (05:24 UTC, 26 December): both patches of learned answers win at the outside bot's tables and lose elsewhere, so by the rule neither goes on. The cut one: +0.29 ± 0.04 bb/100 among the outside bot, but -0.05 ± 0.02 at the weak tables and -0.14 ± 0.06 among F. The next one is made for something bigger: raises of 1.6 times ours and more, with which a learner who never saw our file wins 247 to 568 bb/100 from five of it (part 7). It is being trained until about 08:15 UTC. The search itself doesn't close the hole in the lab (-0.08 ± 0.06).** Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
+**Status (10:26 UTC, 26 December): the big-raise patch (part 7) passes every question read so far.** With it and the reading rule `tiny-first` together, a learner who never saw our file wins +11 ± 11 bb/100 from five of it after a million hands; from the plain file it wins 488 ± 9. The attacker LBR6-wide-T wins 176.7 ± 4.6 instead of 311.2 ± 4.4. The patch costs nothing at the three weak tables (+0.10 ± 0.04) and wins a little among the outside bot (+0.11 ± 0.03). Still open: the weak tables under the council. **The two patches before it are out** (parts 5 and 6: they win at the outside bot's tables and lose elsewhere), and the search itself doesn't close the hole in the lab (-0.08 ± 0.06). Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
 
 **For a five-year-old:** our robot has learned answers to a few raises. If somebody raises by another amount, it takes the answer to the nearest one it knows, and that is often wrong. Can it work out a better answer while it sits there?
 
@@ -322,11 +322,11 @@ The same cards for both patches, bb/100 more than the plain `big-tree`:
 | --- | --- | --- |
 | `over:...@patched:FILE\|PATCH` | It opened, but as if the file were a stranger's: another menu of bets (`six-lean`) and a coarser way to read odd sizes | **Works.** It takes the file's own menu. It reads moves, the others' and its own, by the patched answers where the patch answers, and as the file elsewhere |
 | `council:FILE?patch=PATCH&...` | Refused | **Works.** The council stands on the patched file: it plays it when it has nothing to say, and it reads the others as copies of it |
-| `both:COUNCIL\|SEARCHER` (branch `claude/one-bot-1`) | It took the searcher, but could not give the council the patch, and its check that both stand on one file was skipped | **Works in a trial merge of the two branches** with the small change in `for_one_bot.diff` (the check now asks for the same file, reading and patch). That branch isn't mine, so nothing is changed there |
+| `both:COUNCIL\|SEARCHER` | It took the searcher, but could not give the council the patch, and its check that both stand on one file was skipped | **Works.** The check asks for the same file, reading and patch |
 
-- **Tests:** `engine/crates/search/tests/patched.rs` (three: how moves are read; the river is solved against the hands that the patched answers leave, and a patch that says what the file says changes nothing; the council stands on it), `tests/council_name.rs` (by name), and in `for_one_bot.diff` one more for `both:`. In the trial merge its own four tests pass too.
+- **Tests:** `engine/crates/search/tests/patched.rs` (three: how moves are read; the river is solved against the hands that the patched answers leave, and a patch that says what the file says changes nothing; the council stands on it), `tests/council_name.rs` (by name), and `tests/both.rs` (one file, one reading and one patch for both halves).
 - **Tried with the real file:** `both:council:...|over:streets=river...@patched:...` opened and played 60 hands. It played the same hands as the searcher alone, as it should while the council has seen nobody pay.
-- **When the branches are merged:** both add a field to `search::agents::Opened` (`patched`, `leaves`); keep both, and let `patched_file` hand on the file's `leaves`. The flop search reads them, and the patch changes nothing after the flop.
+- **Leaf values worked out on the spot** (`live`) come from the file under the patch: the patch changes nothing after the flop.
 
 ## Part 7. The big-raise patch
 
@@ -383,6 +383,17 @@ The same cards for both patches, bb/100 more than the plain `big-tree`:
 | Nothing is answered below the line | A learner may move to raises just under it | Question 1: the learner's sizes hold 3.5 blinds, which 1.3 answers and 1.6 doesn't |
 | After the flop our file plays on, as if the pot had been made by its own sizes | The half after the flop stays open | The learner with many sizes only before the flop, beside the one with many everywhere |
 | 150 minutes for six worlds | Noise in rare lines | The second training |
+
+**The patch file made again from the bot's file** (it is a piece of our bot, so it lies in no repository). One command, about three hours on a 4-core machine: 5 minutes, then 17, then 150 (measured here).
+
+```text
+cargo build --release -p search --example patch_make --example flop_starts     # in engine/
+OURS=.../strategy.bps TABLES=.../k200 X=engine/target/release/examples OUT=some/folder SEED=1319016 bash docs/research/runs/preflop_search/big.sh
+```
+
+- It leaves `some/folder/big-1319016.patch`, about 15 MB. `OURS` is `big-tree-small`, sha256 05a2ae68..., and `TABLES` are its 200 card groups.
+- **It is never the same file bit for bit.** The training runs for a time, not for a number of rounds, and on several threads. So a file made again is another training of the same recipe, with another sha256, and all that is measured below is measured on 22933d05... **The surest way is to copy that one file.** A file made again should first pass questions 3 and 1 (100,000 hands), about 45 minutes (estimated).
+- On another machine give it the same rounds, not the same minutes: `ROUNDS=1221288141 MINUTES=600` stops after as many as here.
 
 ### Part 7: what came out
 
@@ -451,6 +462,18 @@ The same cards for both patches, bb/100 more than the plain `big-tree`:
 - If it always makes its likeliest move it wins 56 ± 9 (524 from the plain file).
 - **Checked that the learner wasn't broken:** as many updates as ever, no illegal move. And two learners who had learned to win 340 from the file with the patch alone lose 74 ± 10 and 85 ± 9 against both (20,000 deals each).
 - **What this doesn't say.** A million hands and two trainings are what a new learner finds, not the most that there is. A learner with ten million hands won 568 instead of 488 from the plain file, so ten million against both is the next honest question. Bets of the learner's grid only; the hole finder's perfect opponent asks the sharper question.
+
+**Question 2, read at 10:26 UTC: `from=1.6` passes, and the attacker loses 43% of what he won.** LBR6-wide-T, a player who knows our file and works out his best raise on the spot, 22,000 deals (132,000 hands), the same deals for both, bb/100 (`read.py attack`):
+
+| From five of | He wins |
+| --- | --- |
+| The plain file | 311.2 ± 4.4 |
+| The file with the patch | **176.7 ± 4.6** |
+| Less, deal by deal | **134.5 ± 4.6** (29 errors) |
+
+- **He changes his raises.** Against the plain file he mostly opens to 2 blinds and makes the least re-raise (62,481 and 69,837 times). Against the patched one he opens to 5 (67,317 times) and re-raises by twice the pot (40,464). Pots end before the flop more often (100,199 hands of 132,000 instead of 56,759), and what he wins after it falls from 180 to 63.
+- He isn't a learner. He takes everybody's answers one street ahead, so this is the least that such a player wins, not the most.
+- The rule above names 338 for the plain file, the figure that was given with the question. On these deals it is 311, and the comparison is made on these deals alone.
 
 ## Seeds
 
