@@ -54,4 +54,6 @@ The bot's file has to stand at `~/bots/big-tree/strategy.bps`. The same command 
 
 **D without the word** plays since 09:10 UTC on other machines with the manager's helper (`second/helper.sh` on the manager's branch), on the same sessions.
 
+**12:02 UTC, 26 December, before anybody had opened a row of `formula` or `learned`:** three machines play the rest of D's `learned` sessions with the faster search (`../search_speed/README.md`, `live.rs` and `flop.rs` of e607d24be on this test's engine). It gives the same answers: sessions 20 to 23 of `learned` were played by both programs, and every number but the clocks is the same to the last digit. Each machine's commit says from which session on.
+
 Reading, once, all together: `python3 docs/research/runs/one_bot/read_second.py FIRST_DIR SECOND_DIR`, or the manager's `second/read.py`, which takes these files too.
