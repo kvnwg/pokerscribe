@@ -411,6 +411,9 @@ PEOPLE_FIRST, WORD = "sealed people first", "word on them"
 _SIX = r"\d+(?:\.\d+)?(?::\d+(?:\.\d+)?){5}"      # six numbers, one for each size of bet
 NEW_COUNCIL_MORE = {"kinds": "GTDR[A-Z]{0,2}", "agree": "on|off", "bluffs": "on|off|agree", "folds": "on|off", "calls": "on|off", "weak": r"0\.\d+", "debts": "on|off",
                     "shy": f"{_SIX}|[A-Z]{_SIX}(?:_[A-Z]{_SIX})*"}
+# The engine knows these too, and they stay out: a council that only picks a file and never changes a move is a figure of the lab (council/two_files/PLAN.md), and another way of
+# counting the account (council/cheaper_safety/README.md) has to pass its own test first, and so has the fifth plan (council/own_plan/README.md).
+NOT_IN_AN_EXAM = {"moves", "counts", "own", "plans"}
 ENGINE_WORDS = os.path.join(J.ROOT, "engine", "crates", "council", "src", "agent.rs")
 ENGINE_KINDS = os.path.join(J.ROOT, "engine", "crates", "council", "src", "models.rs")
 FAKER_LIMIT = 5.0       # the council's own bar: the upper bound of the best trick over a session (council/next_version/PLAN.md, "Step 1")

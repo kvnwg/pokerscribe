@@ -1,0 +1,22 @@
+illegal moves: 0
+
+What the bot wins, bb/100, in all hands up to there
+  file     still            | 1,000:   +21.9 ±  0.8 (2000)
+  file     big:0:0:0:0      | 1,000:   +17.0 ±  0.9 (2000)
+  file     big:1:1:0:0      | 1,000:   +22.2 ±  1.0 (2000)
+  file     both:0:0:0:0     | 1,000:   -20.3 ±  0.8 (2000)
+  file     both:1:1:0:0     | 1,000:   -19.6 ±  0.9 (2000)
+  file     one-both:0:0:0:0 | 1,000:    +9.4 ±  0.8 (2000)
+  file     one-tiny:0:0:0:0 | 1,000:   +13.1 ±  0.8 (2000)
+  file     tiny:0:0:0:0     | 1,000:    -9.2 ±  0.7 (2000)
+
+Less the still ones, on the same cards
+  file     big:0:0:0:0      | 1,000:    -4.9 ±  0.6
+  file     big:1:1:0:0      | 1,000:    +0.3 ±  0.9
+  file     both:0:0:0:0     | 1,000:   -42.3 ±  0.8
+  file     both:1:1:0:0     | 1,000:   -41.5 ±  0.9
+  file     one-both:0:0:0:0 | 1,000:   -12.6 ±  0.5
+  file     one-tiny:0:0:0:0 | 1,000:    -8.8 ±  0.4
+  file     tiny:0:0:0:0     | 1,000:   -31.1 ±  0.7
+
+How far their habits have turned (play on, raise, call, bet), mean of the five and how far tables differ

@@ -9,10 +9,14 @@
 //! ```text
 //! lone --file 'FILE?tables=DIR&map=1' --council 'salt=1&home=seat' --kind formula|amateur|learned --tables N --seed N --strikes N
 //!      [--sessions 8] [--first 0] [--deals 600] [--wait 100] [--threads 4] --out FILE
+//! lone --one FILE2 [--settings fcpa6,off6] ... --out FILE
 //! ```
 //!
 //! `--seed`: the cards of the first part, `--strikes`: LBR6's deals. One line a deal: what LBR6 won in its six hands from the
 //! table with the council and from the table with our file, in big blinds, all-in equity.
+//!
+//! `--one FILE2`: a plain file on the same card groups sits there in place of the council, in every hand, and nobody has notes. It goes into the same column,
+//! after the name of the attacker (`docs/research/runs/council/two_files/PLAN.md`, line e).
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -66,13 +70,31 @@ impl Strategy for Steady {
     }
 }
 
+/// The first four of a table, as LBR6 reads them.
+fn weak(table: Vec<Agent>, tables: u64, session: u64) -> Vec<Shared> {
+    let seat = |(k, who)| Arc::new(Steady { who, seed: mix(tables, session * 10 + k as u64), pool: Mutex::default() }) as Shared;
+    table.into_iter().take(4).enumerate().map(seat).collect()
+}
+
+/// What an attacker wins on each deal, in its six hands, from `first` and the four others. Before the flop it plays `play`.
+#[allow(clippy::too_many_arguments)]
+fn strike(config: &Lbr6Config, first: &Shared, weak: &[Shared], play: &Shared, seed: u64, from: u64, deals: u64, threads: usize) -> Vec<f64> {
+    let all: Vec<Shared> = std::iter::once(first).chain(weak).cloned().collect();
+    let setup = Lbr6Setup::new(config.clone(), all.clone(), Some(Arc::clone(play)));
+    let opponents: Vec<Opponent> = all.into_iter().enumerate().map(|(k, x)| Opponent::new(format!("place {}", k + 1), x)).collect();
+    let mut arena = MatchConfig::new(&[0; 6], deals, seed).with_block(2).with_first_deal(from);
+    arena.threads = threads;
+    let (_, scores, _) = lbr6::run(&setup, &opponents, None, &Lbr6Match { arena, a6: false, by_line: false }).expect("a match");
+    scores.iter().map(|x| x.plain / 100.0).collect()
+}
+
 fn main() {
     let words: Vec<String> = std::env::args().skip(1).collect();
     let args: HashMap<&str, &str> = words.chunks(2).map(|x| (x[0].trim_start_matches("--"), x[1].as_str())).collect();
     let get = |key: &str, usual: &'static str| args.get(key).copied().unwrap_or(usual);
     let number = |key: &str, usual: &'static str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
     let (seed, strikes, tables) = (number("seed", "0"), number("strikes", "0"), number("tables", "0"));
-    assert!([seed, strikes].iter().all(|x| [1_317_111..=1_317_200, 1_317_881..=1_317_940].iter().any(|ours| ours.contains(x))), "--seed, --strikes: two of the council's");
+    assert!([seed, strikes].iter().all(|&x| council::is_ours(x)), "--seed, --strikes: two of the council's");
     assert!((1_316_601..=1_316_700).contains(&tables), "--tables: a tuning seed");
     let kind = exam::Kind::named(get("kind", "")).expect("--kind: one of the exam's");
     let (sessions, first, deals) = (number("sessions", "8"), number("first", "0"), number("deals", "600"));
@@ -82,6 +104,25 @@ fn main() {
         let name = format!("{}{sep}{options}", get("file", ""));
         Arc::new(Named::open_on_trial(&name).unwrap_or_else(|e| panic!("{name}: {e}")))
     };
+    if let Some(path) = args.get("one") {
+        let options = get("file", "").split_once('?').map_or(String::new(), |x| format!("{}&", x.1));
+        let name = format!("{path}?{options}kinds=none&notes=off&gate=off");
+        let second: Shared = Arc::new(File(Arc::new(Named::open_on_trial(&name).unwrap_or_else(|e| panic!("{name}: {e}")))));
+        let ours: Shared = Arc::new(File(open("kinds=none&notes=off&gate=off")));
+        let mut text = "attacker,session,deal,with_second,with_file\n".to_string();
+        for settings in get("settings", "fcpa6,off6").split(',') {
+            let config = Lbr6Config::named(settings).unwrap_or_else(|| panic!("--settings: {settings}"));
+            for session in first..first + sessions {
+                let weak = weak(exam::table(kind, tables, session).expect("a tuning seed"), tables, session);
+                let match_of = |x: &Shared| strike(&config, x, &weak, &ours, strikes, session * deals, deals, threads);
+                for (k, (a, b)) in match_of(&second).iter().zip(&match_of(&ours)).enumerate() {
+                    text += &format!("{settings},{session},{},{a:.4},{b:.4}\n", session * deals + k as u64);
+                }
+            }
+        }
+        std::fs::write(get("out", "lone.csv"), text).expect("the deals are written");
+        return;
+    }
     let council = open(get("council", ""));
     let plain = agent("plain", open("kinds=none&notes=off&gate=off"));
     let from = std::time::Instant::now();
@@ -118,19 +159,8 @@ fn main() {
         let mut notes = told[&(session, wait)].clone();
         notes[0] = told[&(session, hands)][0].clone();
         let known = notes.iter().enumerate().filter(|x| x.0 != 1 && sure(x.1) >= 19f64.ln()).count();
-        let weak = table(session).into_iter().enumerate().map(|(k, who)| {
-            Arc::new(Steady { who, seed: mix(tables, session * 10 + k as u64), pool: Mutex::default() }) as Shared
-        });
-        let weak: Vec<Shared> = weak.collect();
-        let strike = |first: Shared| {
-            let all: Vec<Shared> = std::iter::once(first).chain(weak.iter().cloned()).collect();
-            let setup = Lbr6Setup::new(Lbr6Config::fcpa6(), all.clone(), Some(Arc::clone(&file)));
-            let opponents: Vec<Opponent> = all.into_iter().enumerate().map(|(k, x)| Opponent::new(format!("place {}", k + 1), x)).collect();
-            let mut arena = MatchConfig::new(&[0; 6], deals, strikes).with_block(2).with_first_deal(session * deals);
-            arena.threads = threads;
-            let (_, scores, _) = lbr6::run(&setup, &opponents, None, &Lbr6Match { arena, a6: false, by_line: false }).expect("a match");
-            scores.iter().map(|x| x.plain / 100.0).collect::<Vec<f64>>()
-        };
+        let weak = weak(table(session), tables, session);
+        let strike = |first: Shared| strike(&Lbr6Config::fcpa6(), &first, &weak, &file, strikes, session * deals, deals, threads);
         let frozen = Frozen { place: 1, notes };
         let (council, plain) = (strike(Arc::new(Readable::new(Arc::clone(&council), Some(frozen)))), strike(Arc::clone(&file)));
         for (k, (a, b)) in council.iter().zip(&plain).enumerate() {

@@ -1196,6 +1196,9 @@ likely it makes a move with each hand, and it needs no tree, no card groups and 
 - Options: `streets=` (needed), `iters=T/R` or `F/T/R`, `stop=SHARE` or `FLOP/TURN` (a solve stops when a perfect opponent wins less than this share of the pot), `blind=SHARE` or `X/Y` (Y after an
   odd size), `menu=NAME` (the bets of a solve; `six-lean` if the strategy isn't a file of ours), `live=` and `live-turn=` (above).
 - `told=NAME` reads the others' moves by NAME's own chances instead of the file's, with no blind share: what search would win if it knew who sits there. Only for measuring what the guess costs.
+- Near the file (`docs/research/runs/anchored/README.md`; off unless named): `known=0.01` on any searched street doesn't play a move that the
+  file makes less than 1 time in 100 with the hand, and gives its share to the hand's other moves. On the river alone also `step=HEAT` (the file's
+  mix times e^(value / heat)) and `anchor=HEAT` (a solve that pays for leaving the file), both in `anchor.rs`, with `floor=SHARE`.
 - `search lbr6` reads it, one solve for all hands. The exam seats it by name (`arena/agents.json`).
 - Not in it: pots of three or more, the growing blind share, a clock. The flop only on our own files and the outside bot's, whose leaf values `live.rs` can work out (`streets=flop+turn+river&live=...`).
 

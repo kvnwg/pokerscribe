@@ -1,0 +1,38 @@
+== cut as the bot itself -> don't adopt
+  - fcpa6: he wins +1.33 ± 2.39 more than from today's best, the limit is 5, error included
+  - wide-t: he wins +12.56 ± 5.64 more than from the fixed file, the limit is 20, error included
+  - a clear win against strong players, in both tests
+  - a clear win against weaker players, in both tests
+HOLES
+   None
+   **Nobody has looked for hidden holes in this bot.** Our hole finder (BR6) can't play against a bot that thinks, and the tables of this exam don't see such holes: our best file without its rare moves (`cut`), which BR6 refuses in every exam when it is made from the fixed file, sat it as if it were a thinker, and no table refused it (+1.41 ± 0.02 among strong files, +0.90 ± 0.03 at the weak tables). It even won clearly against strong players and weaker players. Not both attackers have been asked about it.
+HOLES
+   {'fcpa6': [1.33, 2.39], 'wide-t': [1.33, 4.0]}
+   **Our hole finder (BR6) can't play against a bot that thinks.** As a check our best file without its rare moves (`cut`), which BR6 refuses in every exam when it is made from the fixed file, sat this exam as if it were a thinker, and no table refused it, but fcpa6 did (+1.41 ± 0.02 among strong files, +0.90 ± 0.03 at the weak tables):
+   
+   - fcpa6: he wins +1.33 ± 2.39 more from it than from today's best, the limit is 5, error included
+HOLES
+   {'fcpa6': [0.5, 1.3], 'wide-t': [12.56, 3.78]}
+   **Our hole finder (BR6) can't play against a bot that thinks.** As a check our best file without its rare moves (`cut`), which BR6 refuses in every exam when it is made from the fixed file, sat this exam as if it were a thinker, and no table refused it, but wide-t did (+1.41 ± 0.02 among strong files, +0.90 ± 0.03 at the weak tables):
+   
+   - wide-t: he wins +12.56 ± 3.78 more from it than from the fixed file, the limit is 20, error included
+HOLES
+   {'fcpa6': [4.0, 1.3], 'wide-t': [2.0, 3.78]}
+   **Our hole finder (BR6) can't play against a bot that thinks.** As a check our best file without its rare moves (`cut`), which BR6 refuses in every exam when it is made from the fixed file, sat this exam as if it were a thinker, and no table refused it, but fcpa6 did (+1.41 ± 0.02 among strong files, +0.90 ± 0.03 at the weak tables):
+   
+   - fcpa6: he wins +4.00 ± 1.30 more from it than from today's best, the limit is 5, error included
+== one better among strong -> passes: adopted on the owner's word
+  - a clear win against strong players, in both tests
+== fcpa6 +2.2 -> passes: adopted on the owner's word
+  - a clear win against strong players, in both tests
+== fcpa6 +2.3 -> don't adopt
+  - fcpa6: he wins +2.30 ± 1.33 more than from today's best, the limit is 5, error included
+  - a clear win against strong players, in both tests
+== wide +4.8 -> passes: adopted on the owner's word
+  - a clear win against strong players, in both tests
+== wide +5 -> don't adopt
+  - wide-t: he wins +6.20 ± 6.76 more than from the fixed file, the limit is 20, error included
+  - a clear win against strong players, in both tests
+== second weak kind -1.7 -> don't adopt
+  - learned: -1.70 ± 0.20 against today's best, the limit is -2, error included
+  - a clear win against strong players, in both tests
