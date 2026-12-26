@@ -2,11 +2,17 @@
 
 The owner's question of 26 December 2026: "How much does performance decline when the opponents play closer to equilibrium or ADAPT to the bot?" This page answers the second half. $0, offline, nothing is adopted by it and no gate changes. The plan with everything that was written before: [PLAN.md](PLAN.md).
 
-**First page, 26 December 2026, 04:24 UTC.** Part 1's curve is read. The ordinary people who learn (part 2), the whole best bot with its council (steps F and G) and the lab file (step H) are still to come.
+**26 December 2026.** The curve was read at 04:24 UTC, the whole best bot with its council at 05:07, ordinary people who are told the trick against the file at 05:27. The same people against the whole best bot, the file that thinks (step I), the ordinary people who learn by themselves (part 2) and the lab file (step H) are still to come.
 
 ## The answer so far
 
 **Somebody who starts with nothing, never sees our file and only plays against it beats it badly after about 100,000 hands, if they may bet any size. With the bet sizes that our file knows, they don't beat it even after ten million hands.**
+
+**With today's council the bot loses far less to the one who learned for 100,000 hands, and still a lot to the one who learned for ten million** ([below](#with-the-council)).
+
+**It doesn't take a hundred thousand hands if somebody tells you. Five ordinary players who bet one big blind whenever they would have checked after the flop turn our file's +22 bb/100 into -9** ([below](#ordinary-people-who-are-told)).
+
+**The tiny bet can be mended for free, by reading it as a check** ([below](#a-free-mend-for-the-tiny-bets)): with the told people the file then wins 17 instead of losing 9, and it loses nothing with the others. The big raises before the flop stay open.
 
 One learner sits against five of `big-tree`'s file, 100 big blinds, no rake, without the council. What the learner wins, in bb/100, when it has stopped learning and is judged:
 
@@ -26,6 +32,73 @@ One learner sits against five of `big-tree`'s file, 100 big blinds, no rake, wit
 
 **The far end that we had was too low.** The attacker who holds our whole file wins 338.5 ± 5.3 with many sizes (`../exam/after/RESULTS.md`, section 4). He looks only one step ahead. A learner who never sees the file finds 1.7 times as much. It still is a floor: a better learner would win more.
 
+## With the council
+
+The same two learners (many sizes, their play frozen) against five of the whole best bot, and on the same cards against five of the file alone. 40 sessions of 1,000 hands each, bb/100, ± by session:
+
+| The learner has played | wins from five of the best bot | from five of the file | what the council takes away |
+| --- | --- | --- | --- |
+| 100,000 hands | **+30 ± 16** | +281 ± 15 | -251 ± 12 |
+| 10 million hands | **+427 ± 19** | +588 ± 19 | -161 ± 10 |
+
+- **Against the short learner the council takes away nine tenths.** What is left is under 2.5 errors, so it isn't sure that he still wins anything. He plays almost every hand, and players like that are what the council was built for.
+- **Against the long learner it takes away a quarter.** He still wins 85 bb/100 from each of our five seats.
+- **This is the kind side of the question.** Both learned against the file and had never met a council. Somebody who learns from the whole bot would find what is still open there. How much isn't measured: the council remembers its table, so the learner's fast practice table can't seat it.
+
+## A free mend for the tiny bets
+
+**The file's answers to tiny bets can be mended without training anything, by the way it reads them. That wins back most of what the trick costs, and it wins a little more from ordinary people who don't know the trick.** One form is left to be judged, `tiny-bets`; the figures here are for its parts (step N, read at 07:09 UTC).
+
+What the file wins from ordinary people, 2,000 sessions of 1,000 hands, the same people and cards in every column, bb/100, ± by session:
+
+| Who sits there | The file as it is | `tiny-check` | `small-folds` | Both (`small-bets`) |
+| --- | --- | --- | --- | --- |
+| The folk as they always play | +21.9 ± 0.8 | **+23.1 ± 0.8** | +18.9 ± 0.9 | +20.0 ± 0.9 |
+| Whoever would check after the flop bets one big blind | -9.2 ± 0.7 | **+17.3 ± 0.8** | -1.0 ± 0.9 | +20.2 ± 0.9 |
+| Tiny bets, and big raises before the flop | -20.3 ± 0.8 | **+11.3 ± 0.9** | -3.4 ± 0.9 | +17.9 ± 1.0 |
+| Only one of the five makes tiny bets | +13.1 ± 0.8 | **+18.3 ± 0.8** | +11.9 ± 0.9 | +17.2 ± 0.9 |
+| They bet a fifth of the pot instead of checking | +1.6 ± 0.8 | **+22.1 ± 0.9** | +0.4 ± 0.9 | +22.7 ± 1.0 |
+| They bet a quarter of the pot instead of checking | +5.3 ± 0.8 | +7.0 ± 0.8 | +3.4 ± 0.9 | +4.7 ± 0.9 |
+
+- **`tiny-check` gains in every row,** with the people who play as always 1.19 ± 0.17. The first bet of a street after the flop is read as a check if it lies nearer to a check than to the smallest bet that the file knows there (a third of the pot or more, so the border is at a seventh or above). The file then calls it where it would have checked, raises where it would have bet, and doesn't fold. Where a check can't be answered so (our seat had checked before it, somebody has folded to it), it stays the smallest bet. A street on which it was only called was a street that was checked, so the pot in the file's head stays right.
+- **`small-folds` costs 3.03 ± 0.29 with ordinary people.** It folds less to every bet that is smaller than the file knows. Ordinary people's small bets are honest, so that calls too much. Against a learner it closes the hole (below). By the rule written before, it is out, and `small-bets` with it (-1.89 ± 0.32).
+- **`tiny-bets` is the form that is left:** `tiny-check`, and fewer folds only against bets and raises that really are tiny. It is judged on fresh cards now (step O).
+- **A quarter of the pot stays as it was.** It lies nearer to a third than to nothing.
+
+What a new learner with one million hands wins from five of the file, bb/100, two trainings, judged on the same 300,000 hands as all others:
+
+| The file | Foreign sizes only after the flop | Foreign sizes everywhere |
+| --- | --- | --- |
+| As it is | +257 ± 4 | +488 ± 9 |
+| Folds less to small bets (`small-folds`, as an instrument) | **-19 ± 2** | +369 ± 12 |
+| For comparison: only the file's own sizes, the file as it is | -19 ± 1 | |
+
+- **So the hole after the flop is a matter of folding too much to small bets, and nothing else.** What is left is the big raises before the flop, all of it (+389 ± 12 for a learner who may use foreign sizes only there). They need answers that the file doesn't have, so they need training.
+- **Correction, 06:41 UTC.** The first rows with `tiny-check` (+41 and +360, with the instrument -15 and +372) were played with a fault that the manager found by reading the code: when somebody had checked, the next one bet tiny and a third one called, the file lost the thread of the hand and only called from there on. It is mended, with a test over random hands that the rules never leave the tree where the hand stays on it without them. Those rows are being played again. The table of people above is from after the mend.
+- Whoever only makes bets that the file knows never meets any of these rules. The words go into a name's `read=`: `read=never-all-in+near-all-in+tiny-bets` (`ReadRules` in `engine/crates/blueprint/src/table_play.rs`, off unless named).
+- **It is a proposal. Nothing is adopted by this page.**
+
+## Ordinary people who are told
+
+**One sentence is enough: "after the flop, bet one big blind instead of checking". Ordinary people who do nothing else differently take 31 bb/100 from our file, more than it wins from them.** The big raises, told alone, bring them almost nothing.
+
+The folk (invented people made from 1,664 real ones), 2,000 sessions of 1,000 hands, the same people and cards in every row, our file alone in one seat, bb/100, ± by session:
+
+| Who sits there | The file wins | Change |
+| --- | --- | --- |
+| The folk as they always play | **+21.9 ± 0.8** | |
+| Whoever raises before the flop raises to 6 big blinds, or 6 times | +17.0 ± 0.9 | -4.9 ± 0.6 |
+| The same, and they play and raise more hands | +22.2 ± 1.0 | +0.3 ± 0.9 |
+| **Whoever would check after the flop bets one big blind** | **-9.2 ± 0.7** | **-31.1 ± 0.7** |
+| Tiny bets and big raises | **-20.3 ± 0.8** | -42.3 ± 0.8 |
+| Tiny bets, big raises, and more hands | -19.6 ± 0.9 | -41.5 ± 0.9 |
+| Only one of the five makes tiny bets | +13.1 ± 0.8 | -8.8 ± 0.4 |
+| Only one of the five makes tiny bets and big raises | +9.4 ± 0.8 | -12.6 ± 0.5 |
+
+- **Why the tiny bet is worth so much:** our file reads a bet of one big blind as a third of the pot and folds as often as against that. The one who bets pays one blind and wins the pot each time. They need no good cards, no judgement and no knowledge of our file.
+- **It is the first thing to mend, and [the mend is free](#a-free-mend-for-the-tiny-bets).** It costs more against ordinary people than anything else on this page, and it may happen by accident: some people do make such bets. How often real ones do isn't looked at here; the folk's own bets are in the first row.
+- **Not said yet:** whether the council notices. The same people play against the whole best bot next.
+
 ## What the learner does
 
 Looked at with new cards, 100,000 hands, after ten million hands of learning with many sizes (`engine/crates/abr6/examples/moves.rs`):
@@ -37,18 +110,84 @@ Looked at with new cards, 100,000 hands, after ten million hands of learning wit
 
 **Why it works, as far as I can see:** our tree knows one first raise, to 2.5 (3 from the small blind), and one re-raise, to 3 times. It answers larger ones as if they were these, short of nearly all in (`../next_tree/PLAN.md`). The figures show it: when the learner raises to 6, everybody folds 35 times in 100, and when the other learner raises to 2.5, 31 times. So our file goes on against a raise to 6 with nearly all the hands that are good enough against 2.5, and plays a pot more than twice as large with them. How much is lost at once and how much on later streets isn't measured. With our own sizes the same learner finds nothing: it bets few hands and loses a little.
 
-**Added at 04:41 UTC: that explanation is not enough.** In practice (20,000 hands) the same learner still won 298 ± 19 with its raises before the flop cut to 3 big blinds and 3 times, sizes that our file nearly knows. So about half of the hole is after the flop. Steps J and K of the plan measure it.
+## Where the money is made: not only in the big raise
+
+**A file that learns good answers to big raises before the flop closes only a part of the hole. Our own sizes before the flop and foreign ones after it still win 257 from five of the file.** (Steps J and K, read at 05:07 UTC. Against the file alone.)
+
+**New learners, one million hands each, foreign sizes allowed on one side of the flop only.** Two trainings each for the mixed ones, judged on the same 300,000 hands:
+
+| Before the flop | After the flop | The learner wins |
+| --- | --- | --- |
+| Our file's sizes | Our file's sizes | -19 ± 1 |
+| Our file's sizes | **Many sizes** | **+257 ± 4** |
+| **Many sizes** | Our file's sizes | **+389 ± 12** |
+| **Many sizes** | **Many sizes** | **+488 ± 9** |
+
+So each half is a hole by itself, and they don't add up: closing one leaves more than half of the winnings.
+
+**The ten-million learner, street by street** (100,000 hands, bb for 100 of all its hands):
+
+| | As it learned | Raises before the flop cut to 3 blinds and 3 times |
+| --- | --- | --- |
+| Hands that are over for it before the flop (won, folded or all in) | +171 ± 3 | +126 ± 2 |
+| The others, if everybody checked from the flop on | -321 ± 4 | -149 ± 2 |
+| Betting on the flop | +183 ± 6 | +77 ± 4 |
+| Betting on the turn | +309 ± 7 | +153 ± 4 |
+| Betting on the river | +248 ± 6 | +96 ± 4 |
+| **Together** | **+590 ± 12** | **+302 ± 8** |
+
+It pays 321 to see flops with weak hands in large pots, and the betting after the flop brings back 740. Before the flop it wins only what the folds give it.
+
+**From which size on does it hurt? From the first one.** There is no size below which the file is safe. The same learner with its raises cut (100,000 hands each, the same cards, ± 8 to 12):
+
+| Cut to at most | The first raise, in big blinds | Later raises, in times the bet | Both |
+| --- | --- | --- | --- |
+| no cut | +590 | +590 | +590 |
+| 5 | +520 | +542 | +472 |
+| 4 | +484 | +505 | +399 |
+| 3.5 | +453 | +486 | +348 |
+| 3 | +425 | +464 | +302 |
+
+A frozen play that is cut plays worse than one that learned with the smaller sizes, so these are floors.
+
+**The largest single piece: tiny bets.** The learner bets the least that is allowed into big pots: on the turn about 20 times in 100 hands, into 94 big blinds on average, and everybody folds at once 26 times in 100. Nobody should fold a quarter of the time to a bet that costs almost nothing. Our file does, because its smallest bet after the flop is about a third of the pot and it reads every smaller one as that (`read_action` in `engine/crates/blueprint/src/table_play.rs`). A quarter is the right share of folds against a third of the pot.
+
+**In practice, on 20,000 hands, that is almost everything this learner has:** with its bets and raises under a tenth of the pot turned into checks and calls, and nothing else changed, it loses 64 ± 38 instead of winning 593 ± 30. It had never learned to do without them, so a new learner would find other ways. What is left when the file answers tiny bets sensibly: [below](#a-free-mend-for-the-tiny-bets).
 
 ## What this doesn't say yet
 
-- **It isn't the whole bot.** The council wasn't there. Step F seats the same learners against five of the best bot with its council. It runs now.
-- **It isn't a person.** 100,000 hands are about 1,300 hours at one table online, but only half a minute for this program. Whether ordinary people get anything out of learning, or of raising to 6 like the learner, is part 2 (steps A to E and G).
+- **Nobody has learned against the whole bot,** only against its file.
+- **It isn't a person.** 100,000 hands are about 1,300 hours at one table online, but only half a minute for this program. Ordinary people don't find the tiny bet by the learning that part 2 gives them (steps A to E): their four habits don't have it. They would have to be told, or to come upon it.
 - **Practice says that nobody needs our bot to learn this.** A learner with 100,000 hands against my small lab file, which has the same bet sizes, won 350 ± 40 from five of `big-tree` in 10,000 practice hands. Step H counts it.
+
+## Recipe: train and judge a learner against any agent
+
+For whoever mends the file. **Train a fresh learner against the mended file.** One that learned from the plain file knows only the old holes and is too kind to the mend.
+
+```
+# Once: the binding (47 seconds after a first build), a python with torch and numpy, and the two programs.
+python3 -m pip install ./engine/crates/py
+(cd engine && cargo build --release -p abr6 --example moves)
+
+# NAME: any agent of search::agents, for example  blueprint:FILE?tables=CARDS&read=never-all-in+near-all-in&map=1
+# Train, about 5 minutes on one core for a million hands; two or four seeds side by side.
+OMP_NUM_THREADS=1 python3 docs/research/runs/adapting/learn.py --against "any:$NAME" --grid wide-t --hands 1000000 --seed $SEED --out $OUT/learner-$SEED
+
+# Judge, half a minute on four cores: five of NAME, 100 sessions of 1,000 hands, by session, street by street and bet by bet.
+engine/target/release/examples/moves --policy $OUT/learner-$SEED/policy-1000000.json --five "$NAME" --seed $CARDS_SEED --sessions 100 --out $OUT/judged.csv
+```
+
+- **Practice seeds for you:** trainings 1,319,261 to 1,319,268, cards to judge on 1,319,269 and 1,319,270. They are from this block and I don't use them. For a figure that counts, register your own.
+- **What to compare with:** the plain file loses 488 ± 9 to a learner with a million hands. Train at least two seeds: four seeds gave 482 to 499.
+- **To see one half only:** `--grid wide-t-before` (foreign sizes before the flop only: +389) or `--grid wide-t-after` (after it only: +257).
+- **`any:` plays the same hands** as naming the file directly: checked over 50,000 hands, the same to the last digit and as fast. An agent must be able to say its chances, and it is asked as if it had just sat down: right for a file, wrong for a council, and far too slow for a file that thinks (about 4 seconds a hand).
+- Memory: about 2 GB for each training, most of it the file, which is shared.
 
 ## Reading it again
 
 ```
 python3 read.py curve DIR      # DIR: this folder's curve.tar.xz, unpacked
+python3 read.py people CSV...  # the people's rows, people.tar.xz
 ```
 
 The learned plays themselves (6 MB each) aren't in the repository; `curve.sh` makes them again from the seeds in PLAN.md.

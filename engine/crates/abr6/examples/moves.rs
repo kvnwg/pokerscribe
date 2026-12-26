@@ -2,12 +2,12 @@
 //!
 //! ```text
 //! moves --policy FILE --against 'blueprint:FILE?read=...' [--tables DIR] --seed N [--first 0] [--sessions 100] [--hands 1000] [--threads 4]
-//!       [--five NAME] [--cap FIRST:AGAIN] [--out ROWS.csv]
+//!       [--five NAME] [--cap FIRST:AGAIN] [--least SHARE] [--out ROWS.csv]
 //! ```
 //!
 //! `--five`: the agent of `search::agents` that sits in the five other seats instead of the target, for example the file with a council. The target still says which
 //! sizes the `menu` grid has; a learner with sizes of its own (`wide-t`) needs none then. `--cap`: before the flop the learner's first raise is cut to at most FIRST big blinds (one more for each limper), a later one to at most
-//! AGAIN times the bet that stands, or to the least that is allowed; `-` leaves one alone. `--out`: a row a session with what the learner won, bb/100, and street by street.
+//! AGAIN times the bet that stands, or to the least that is allowed; `-` leaves one alone. `--least`: after the flop a bet or raise of the learner under this share of the pot becomes a check or a call. `--out`: a row a session with what the learner won, bb/100, and street by street.
 //!
 //! It plays as it learned (sampled) against five of the target. Three tables:
 //! - **by street**: what it wins in hands that are over for it before the flop (won, folded or all in); in the others, what it would win if everybody checked from the flop on (its share of the pot with
@@ -54,11 +54,12 @@ fn add(tally: &mut Tally, key: String, x: [f64; 4]) {
     }
 }
 
-/// The learner with its raises before the flop cut ([module docs](self), `--cap`).
+/// The learner with some of its sizes taken away ([module docs](self), `--cap` and `--least`).
 struct Cut {
     learner: Box<dyn Player>,
     first: Option<f64>,
     again: Option<f64>,
+    least: f64,
 }
 
 impl Player for Cut {
@@ -73,9 +74,15 @@ impl Player for Cut {
     }
     fn act(&mut self, view: &View<'_>) -> Action {
         let action = self.learner.act(view);
-        let (Action::RaiseTo(to), Street::Preflop) = (action, view.street()) else {
+        let Action::RaiseTo(to) = action else {
             return action;
         };
+        if view.street() != Street::Preflop {
+            // The share of the pot after calling, as `name` counts it.
+            let (stands, mine) = (view.max_bet() as f64, view.bets()[view.seat()] as f64);
+            let share = (to as f64 - stands) / (view.pot() as f64 + stands - mine);
+            return if share < self.least { view.check_or_call() } else { action };
+        }
         let (blind, stands) = (view.big_blind(), view.max_bet());
         let most = if stands > blind {
             self.again.map(|x| x * stands as f64)
@@ -154,11 +161,13 @@ fn main() -> Result<(), String> {
     let other = five.unwrap_or_else(|| lbr6::strategy_agent("target", as_shared(&against)));
     let five = vec![other; 5];
     let mut learner = agent("ABR6", Arc::new(policy), grid, against, Pick::Sample);
-    if let Some(cap) = flags.get("cap") {
+    if flags.contains_key("cap") || flags.contains_key("least") {
+        let cap = flags.get("cap").map_or("-:-", |x| x);
+        let least: f64 = flags.get("least").map_or(Ok(0.0), |x| x.parse().map_err(|_| format!("--least {x}: a share of the pot")))?;
         let one = |x: &str| if x == "-" { Ok(None) } else { x.parse::<f64>().map(Some).map_err(|_| format!("--cap {cap}: FIRST:AGAIN")) };
         let (first, again) = cap.split_once(':').ok_or_else(|| format!("--cap {cap}: FIRST:AGAIN"))?;
         let (first, again, whole) = (one(first)?, one(again)?, learner);
-        learner = Agent::new("ABR6 cut", move || Box::new(Cut { learner: whole.player(), first, again }));
+        learner = Agent::new("ABR6 cut", move || Box::new(Cut { learner: whole.player(), first, again, least }));
     }
     let config = SessionConfig {
         hands: num("hands", 1000)? as u32,

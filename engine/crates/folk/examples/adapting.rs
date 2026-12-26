@@ -6,10 +6,15 @@
 //!          [--first 0] [--sessions 100] [--hands 3000] [--ends 300,1000,3000] [--turn 1.0] [--threads 4]
 //! ```
 //!
-//! NAME is any agent of `search::agents`. Everybody at the table is of the same sort: `still` people play as they always do, to the last move as [`folk::Person`].
+//! NAME is any agent of `search::agents`, or `small:blueprint:FILE?tables=CARDS&read=RULES`: the file with `abr6::target::Small` around it, which folds less to
+//! bets after the flop that are smaller than any it knows. Everybody at the table is of the same sort: `still` people play as they always do, to the last move as [`folk::Person`].
 //! `learn`: each has four habits ([`HABITS`]) and turns them the way that has paid at this table so far. `coin`: the same, but a coin says what each hand
 //! has taught, so they drift as far by luck alone and learn nothing. `fixed:A:B:C:D`: the four habits are turned from the first hand and stay there.
 //! `big:A:B:C:D`: the same, and whoever raises before the flop raises big, to [`BIG`] big blinds (one more for each limper), or to so many times a bet that stands.
+//! `tiny:A:B:C:D`: the same as `fixed`, and whoever would check after the flop bets one big blind instead; their other bets stay. `both:A:B:C:D`: big and tiny.
+//! `fifth:`, `quarter:`: as `tiny:`, but they bet a fifth or a quarter of the pot, one big blind at least.
+//! `least:`: whoever would fold after the flop raises the least instead, once a street. `tinyleast:`: tiny and least.
+//! `one-WHO`: only the first of the five is so, the other four are still.
 //!
 //! **What a habit is.** The chance of one thing against the other (play on or fold, raise or call, bet or check), with its odds multiplied by e^(turn x level), the
 //! level from -1 to 1. **What teaches.** A close decision: one that the habit's two ends would decide differently with the same dice. What the person won from
@@ -98,7 +103,8 @@ enum Sort {
     Learn,
     Coin,
     Fixed([f64; HABITS]),
-    Big([f64; HABITS]),
+    /// People who were told a trick, or two: raise big before the flop; after it bet this share of the pot, at least one big blind, instead of checking.
+    Told { levels: [f64; HABITS], big: bool, small: Option<f64>, least: bool },
 }
 
 impl Sort {
@@ -113,8 +119,11 @@ impl Sort {
         let levels: Option<Vec<f64>> = levels.split(':').map(|v| v.parse().ok().filter(|v: &f64| v.abs() <= 1.0)).collect();
         match (word, levels.and_then(|x| <[f64; HABITS]>::try_from(x).ok())) {
             ("fixed", Some(four)) => Ok(Sort::Fixed(four)),
-            ("big", Some(four)) => Ok(Sort::Big(four)),
-            _ => Err(format!("{name}: still, learn, coin, fixed:A:B:C:D or big:A:B:C:D, each from -1 to 1")),
+            ("big", Some(levels)) => Ok(Sort::Told { levels, big: true, small: None, least: false }),
+            ("tiny" | "both", Some(levels)) => Ok(Sort::Told { levels, big: word == "both", small: Some(0.0), least: false }),
+            ("fifth" | "quarter", Some(levels)) => Ok(Sort::Told { levels, big: false, small: Some(if word == "fifth" { 0.2 } else { 0.25 }), least: false }),
+            ("least" | "tinyleast", Some(levels)) => Ok(Sort::Told { levels, big: false, small: (word != "least").then_some(0.0), least: true }),
+            _ => Err(format!("{name}: still, learn, coin, or fixed, big, tiny, both, fifth, quarter, least, tinyleast with :A:B:C:D, each from -1 to 1")),
         }
     }
 }
@@ -194,7 +203,7 @@ impl Player for Turning {
     fn begin_session(&mut self, session: u64) {
         self.person.begin_session(session);
         self.habits = Default::default();
-        self.levels = if let Sort::Fixed(levels) | Sort::Big(levels) = self.sort { levels } else { [0.0; HABITS] };
+        self.levels = if let Sort::Fixed(levels) | Sort::Told { levels, .. } = self.sort { levels } else { [0.0; HABITS] };
         self.open.clear();
         LEVELS.with_borrow_mut(|all| all[self.number] = self.levels);
     }
@@ -223,12 +232,21 @@ impl Player for Turning {
             }
             (_, false) => (0.0, self.more(view, 3, raise, 1.0, x, coin())),
         };
-        if x < rises && street == 0 && matches!(self.sort, Sort::Big(_)) {
+        if x < rises && street == 0 && matches!(self.sort, Sort::Told { big: true, .. }) {
             big_raise(view)
         } else if x < rises {
             their_raise(&self.person, view, &mut dice)
         } else if x < on {
             view.check_or_call()
+        } else if let (true, Sort::Told { small: Some(share), .. }) = (street > 0 && !faced, self.sort) {
+            view.raise_to(view.big_blind().max((share * view.pot() as f64).round() as nlhe::Chips))
+        } else if street > 0 && faced && matches!(self.sort, Sort::Told { least: true, .. }) {
+            // Once a street, and not if it takes all their chips.
+            let raised = view.history().iter().any(|m| m.street == view.street() && m.seat as usize == view.seat() && matches!(m.action, Action::RaiseTo(_)));
+            match view.legal().raise {
+                Some(r) if !raised && r.min_to < r.max_to => Action::RaiseTo(r.min_to),
+                _ => view.check_or_fold(),
+            }
         } else {
             view.check_or_fold()
         }
@@ -258,12 +276,24 @@ impl Player for Turning {
     }
 }
 
-fn table(folk: u64, session: u64, sort: Sort, turn: f64) -> Result<Vec<Agent>, String> {
+fn table(folk: u64, session: u64, (one, sort): (bool, Sort), turn: f64) -> Result<Vec<Agent>, String> {
     let named = |(number, person): (usize, Person)| {
+        let sort = if one && number > 0 { Sort::Still } else { sort };
         let own = Turning { person, number, sort, turn, habits: Default::default(), levels: [0.0; HABITS], open: Vec::new() };
         Agent::of(format!("folk:{folk}/{session}#{number}"), own)
     };
     Ok(folk::persons(folk, session, 5)?.into_iter().enumerate().map(named).collect())
+}
+
+/// A bot by its name: an agent of `search::agents`, or a file that answers small bets sensibly.
+fn bot(name: &str) -> Result<Agent, String> {
+    let Some((file, rules)) = name.strip_prefix("small:").and_then(|rest| rest.split_once('?')) else {
+        return search::agents::agent(name, 0, &Rake::NONE);
+    };
+    let tables = rules.split('&').find_map(|r| r.strip_prefix("tables=")).ok_or_else(|| format!("{name}: tables= is needed"))?;
+    let rest: Vec<&str> = rules.split('&').filter(|r| !r.starts_with("tables=")).collect();
+    let target = abr6::target(&format!("small:{file}?{}", rest.join("&")), Some(tables.as_ref()), blueprint::Load::Map)?;
+    Ok(lbr6::strategy_agent(name, abr6::target::as_shared(&target)))
 }
 
 fn main() -> Result<(), String> {
@@ -275,16 +305,17 @@ fn main() -> Result<(), String> {
     if !CARDS.contains(&seed) {
         return Err(format!("--seed {seed}: one of {CARDS:?}, the block of this test"));
     }
-    table(folk, 0, Sort::Still, 0.0)?; // refuses the sealed people
+    table(folk, 0, (false, Sort::Still), 0.0)?; // refuses the sealed people
     let hands = num("hands", 3000)?;
     let ends: Vec<u64> = flags.get("ends").map_or("300,1000,3000", |x| x).split(',').map(|x| x.parse().map_err(|_| format!("--ends {x}"))).collect::<Result<_, String>>()?;
     let turn: f64 = flags.get("turn").map_or(Ok(1.0), |x| x.parse().map_err(|_| format!("--turn {x}")))?;
-    let who: Vec<(String, Sort)> = get("who")?.split(',').map(|x| Sort::named(x).map(|s| (x.to_string(), s))).collect::<Result<_, _>>()?;
+    let sort = |x: &str| Sort::named(x.strip_prefix("one-").unwrap_or(x)).map(|s| (x.to_string(), (x.starts_with("one-"), s)));
+    let who: Vec<(String, (bool, Sort))> = get("who")?.split(',').map(sort).collect::<Result<_, _>>()?;
     let (mut names, mut bots) = (Vec::new(), Vec::new());
-    for bot in get("bots")?.split(';') {
-        let (short, name) = bot.split_once('=').ok_or_else(|| format!("{bot}: SHORT=NAME"))?;
+    for one in get("bots")?.split(';') {
+        let (short, name) = one.split_once('=').ok_or_else(|| format!("{one}: SHORT=NAME"))?;
         names.push(short.to_string());
-        bots.push(search::agents::agent(name, 0, &Rake::NONE)?);
+        bots.push(self::bot(name)?);
     }
     let config = SessionConfig { first: num("first", 0)?, hands: hands as u32, threads: num("threads", 4)? as usize, ..SessionConfig::new(seed, num("sessions", 100)?) };
     let out = get("out")?;
