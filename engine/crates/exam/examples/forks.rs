@@ -138,7 +138,13 @@ fn main() -> Result<(), String> {
             let arms: Vec<_> = row.arms.iter().map(arm).collect();
             let each: Vec<Vec<_>> = row.each.iter().map(|x| x.iter().map(|h| h.map(short)).collect()).collect();
             println!("{}", json!({"number": n, "hands": row.hands, "seconds": short(from.elapsed().as_secs_f64()), "arms": arms, "each": each}));
-            Ok(())
+            Ok::<(), String>(())
         })
-    })
+    })?;
+    // Leaf values on the spot: the ends whose betting the file can't follow are checked down.
+    let [ends, lost] = search::live::worked();
+    if ends > 0 {
+        eprintln!("leaves worked out on the spot: {ends}, checked down because the file can't follow: {lost}");
+    }
+    Ok(())
 }
