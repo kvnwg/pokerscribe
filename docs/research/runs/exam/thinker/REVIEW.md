@@ -1,6 +1,46 @@
 # Review of the exam for a bot that thinks: confirmed, it may go to the owner as written. The counting is right, my seven points are in, and what is still open is named in the plan
 
-**Status: D's kit stands first, the reading and then the playing (26 December 2026, 14:15 UTC, done). Then the kit for C, the kit as it was first closed (08:40 UTC) after it, then the last look at the plan (05:30 UTC) after it. Under them, unchanged, the review of the third draft that it answers** (verdict there: go, with changes).
+**Status: the program that reads D's rows stands first (26 December 2026, 16:30 UTC: one line to mend before a row is opened). Then D's kit, the reading and then the playing (14:15 UTC, done). Then the kit for C, the kit as it was first closed (08:40 UTC) after it, then the last look at the plan (05:30 UTC) after it. Under them, unchanged, the review of the third draft that it answers** (verdict there: go, with changes).
+
+## The program that reads D's rows (`03d5eeadb`), 26 December 2026, 16:30 UTC: one line to mend before a row is opened
+
+**In plain words: no bad bot gets through, but D could be refused for something that never happened.** The new look back at the first page is right and closes a hole that I had missed. It reads that page against the wrong bot, though, if `C` has passed in between.
+
+### The fault
+
+The first page is read against the bot without search (`"against": "council"`). If `C` then passes, the last page is read against `C`, and the look back (`refused_before`, `kit.py` line 697) uses the same word: it reads the first page's rows **against `C`** too. So the last page can say "the first page refused it for good, and that stays" about a page that said "ready to adopt".
+
+I played it on 800 made-up exams, both pages, whose tables differ much from each other. In 151 of them the last page against `C` says so and the first page had refused nothing. In 23 of these nothing else speaks against D, and its yes becomes a no for this alone. One of them: "the outside bot: -1.89 ± 0.06 against today's best" stands there as the first page's reason, and that page never held D against `C`.
+
+It is a mistake to the safe side: it can only take a yes away. But the rule says "a bot that failed for good in step 1 stays refused", and that bot didn't fail in step 1.
+
+### The mend
+
+One line, in `refused_before`: look back the way the first page was read.
+
+```python
+    few = without_ours({**cfg, "against": "council"})
+```
+
+With it, on the first 200 of the same exams: the sentence never comes without a first page that really refused, everybody whom the first page refused stays refused (73 of 73, against either bot), and no page against the bot without search changes. **Only the last page against `C` is touched,** so D's first page can be read with `03d5eeadb` as it is. The better way is still to mend it first and name the new commit, so that nobody changes the reader after a look at D.
+
+If the stricter way is what is wanted (D must not be far behind `C` on the first page's rows either), that is a new limit. Then it has to be written down now as one, and the sentence on the page has to say what it is.
+
+### What I checked beside it
+
+| Question | Answer |
+| --- | --- |
+| Does the new reader ever turn a no into a yes? | No: 0 of 1,600 last pages (800 exams, against either bot) |
+| Is the first page's word the same as with the closed kit `b0fd914f9`? | Yes, 800 of 800 |
+| Can a bot that failed for good on the first page still pass the last one? | No, 0 of 309. With the closed kit's reader 50 of 498 passes were such bots. **I had said that this doesn't happen; the author is right and I was wrong.** In my 600 exams of 14:15 UTC every strong table had the same true strength, so our own two strangers could never make up for the outside bot |
+| Is C's page still the same, letter for letter, as from its own kit `0a654b59c`? | Yes, 400 of 400 |
+| Do `f1c0cded5` and `03d5eeadb` write the same pages of D? | Yes, 480 of 480 (first and last, against either bot, some with a part missing). The parts that only the exam of `five` has don't come into D's |
+| The lines that came in later | Three commits of one line each (`ccf03bfa8` 14:15, `bace37d9d` 14:49, `2f9601660` 14:56 UTC), and the page names them. The settings' mark is the one the machines play with (c9565dae...) |
+| The five sentences | Put right. I read them on a made-up page |
+
+**Not looked at:** the exam of `five` (`new_file.py`, `settings-FIVE.json`), which isn't closed yet, and the test with fooled notes (`runs/one_bot`), which isn't mine.
+
+The hole finder's line for D is still empty. The river is played and the gain among copies nearly; the turn comes after it. Nothing of it is read before all three are there.
 
 ## D's kit, the reading (`b0fd914f9`), 26 December 2026, 14:15 UTC: done, nothing in it lets a bad bot through
 
