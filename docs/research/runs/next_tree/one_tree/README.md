@@ -1,5 +1,19 @@
 # One tree, trained once at full size: the proposal ($0 so far, nothing launched)
 
+**THE FULL-SIZE TRAINING OF `five` RUNS SINCE 19:39 UTC (26 December), AND ALL ITS FIRST FIGURES ARE AS THEY SHOULD BE (looked at 20:16 UTC; the figures are the manager's report). Nothing to stop, nothing to watch.**
+
+| | Seen | Asked for |
+| --- | --- | --- |
+| Minute 19, `written_first` | 65,900,904,448 bytes | 65.3 to 66.0 billion. The tree has 65.96, less the ends that fill no whole page |
+| Decision points before cards | 12,886,378, shared `spr13` | 12.886 million (`counts.txt`) |
+| "Advised" memory | 103 GB | Not on the page before. It is room set aside in blocks that double in size, not memory in use: only the 65.9 are written. Even all of it would fit into the 134.8 |
+| The speed's reading | 157,291 rounds a second | About 163,000 expected, 85,000 is the least |
+| A save | 38.4 and 39.9 seconds | Under 100 |
+| The first file | 204,250,000 rounds, at minute 30 of the training | 204 million |
+| Cost so far | $0.94 | $6.50 at the most |
+
+At this speed the rounds that were left then take about 65 minutes, without the pauses. **When it is done I look at the result files before the exam starts,** as the manager asks: `prepare.py result` must say `DONE. For the exam:`.
+
 **`five` GETS 200 / 200 / 200 CARD GROUPS, AND THE KIT FOR IT IS READY ON `cea54d6bd` (16:50 UTC, 26 December).** The last reading came at 16:49 UTC (`FINER_FIVE.md`, on `claude/shared-tree-1`): M = -0.08 ± 0.08, above zero was asked. After a third of the training `flopturn`'s lead among strangers is gone (+0.06 ± 0.11), and at the weak tables it is 0.66 ± 0.13 behind.
 
 - **The launch is `LAUNCH.md`, parts A to E, as they stand on the Mac. Part F is empty paper.** The word `--cards` appears nowhere.
