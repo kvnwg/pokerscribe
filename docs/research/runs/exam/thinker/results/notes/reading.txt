@@ -1,0 +1,8 @@
+| Table | Hands | `cut` minus council, every hand looked at | Small pots less often | Apart | Errors |
+| --- | --- | --- | --- | --- | --- |
+| `formula` | 12,000 | -0.74 ± 0.45 | -0.53 ± 0.50 | +0.21 ± 0.44 | 0.5 |
+| `amateur` | 12,000 | +0.94 ± 0.68 | +1.78 ± 0.75 | +0.84 ± 0.68 | 1.2 |
+| `learned` | 12,000 | +0.37 ± 0.38 | +0.23 ± 0.46 | -0.14 ± 0.31 | 0.4 |
+
+Over the three together: +0.30 ± 0.29 apart. The gap plus 2 errors is 0.88, asked is below 0.5
+At each table less than 3 errors apart: yes

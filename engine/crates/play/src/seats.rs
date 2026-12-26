@@ -8,7 +8,7 @@ use exam::tables::{players, Kind, Range, OTHERS};
 use lbr::{ActionProbs, PublicState};
 use nlhe::{Action, Rake};
 use outside::plcp::reader;
-use search::agents::{agent, check_ante, council_named, shared_agent, strategy, visible_state, Shared};
+use search::agents::{agent, both_named, check_ante, council_named, shared_agent, strategy, visible_state, Shared};
 
 /// A chair at the table.
 #[derive(Clone)]
@@ -24,13 +24,50 @@ pub enum Adviser {
     File(Shared),
     /// The council remembers the session, so it watches all of it from the person's chair.
     Council(Box<council::agent::Adviser>),
+    /// The council with a searcher under it. It watches the session too, and thinks only when it is asked.
+    Both(Box<search::both::Seated>),
 }
 
 impl Adviser {
+    pub(crate) fn begin_session(&mut self, session: u64) {
+        match self {
+            Adviser::File(_) => {}
+            Adviser::Council(council) => council.begin_session(session),
+            Adviser::Both(both) => both.begin_session(session),
+        }
+    }
+
+    pub(crate) fn begin_hand(&mut self, view: &View<'_>) {
+        match self {
+            Adviser::File(_) => {}
+            Adviser::Council(council) => council.begin_hand(view),
+            Adviser::Both(both) => both.begin_hand(view),
+        }
+    }
+
+    pub(crate) fn end_hand(&mut self, view: &View<'_>) {
+        match self {
+            Adviser::File(_) => {}
+            Adviser::Council(council) => council.end_hand(view),
+            Adviser::Both(both) => both.end_hand(view),
+        }
+    }
+
+    /// A decision of the person's at which nobody asked. A council wants to be asked at every one, heard or not
+    /// (`council::agent::Adviser::chances`): its account of the others counts the hands in which it was ready to act.
+    pub(crate) fn unheard(&mut self, view: &View<'_>) {
+        match self {
+            Adviser::File(_) => {}
+            Adviser::Council(council) => drop(council.chances(view)),
+            Adviser::Both(both) => drop(both.without_thinking(view)),
+        }
+    }
+
     /// Each move with a chance above 0. They add up to 1.
     pub fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)> {
         let mut chances = match self {
             Adviser::Council(council) => council.chances(view),
+            Adviser::Both(both) => both.chances(view).0,
             Adviser::File(file) => {
                 let (state, mut probs) = (visible_state(view), ActionProbs::new());
                 file.action_probs(&PublicState::new(&state), view.hole(), &mut probs);
@@ -53,6 +90,7 @@ struct Opened {
 enum Ask {
     File(Shared),
     Council(Arc<council::agent::Council>),
+    Both(Arc<search::both::Both>),
 }
 
 /// The exam's own name for one of its weak players: `formula:SEED/TABLE#CHAIR`. `None` for any other name. Only tables
@@ -84,6 +122,10 @@ fn open_one(name: &str) -> Result<Opened, String> {
         let council = council?;
         return Ok(Opened { agent: council::agent::agent(name, council.clone()), ask: Some(Ask::Council(council)) });
     }
+    if let Some(both) = both_named(name, 0) {
+        let both = both?;
+        return Ok(Opened { agent: search::both::agent(name, both.clone()), ask: Some(Ask::Both(both)) });
+    }
     if let Some(rest) = name.strip_prefix(reader::PREFIX) {
         let file = Arc::new(reader::Reader::named(rest)?);
         return Ok(Opened { agent: reader::agent(name, file.clone()), ask: Some(Ask::File(file)) });
@@ -103,7 +145,7 @@ fn open_one(name: &str) -> Result<Opened, String> {
 }
 
 /// Opens a table: each chair's name (`None`: the person), and the adviser's, if there is one. The names are the arena's
-/// (`council:FILE?...`, `blueprint:FILE?...`, `plcp:FILE?...`, `tag`), and the exam's for its weak players
+/// (`council:FILE?...`, `both:COUNCIL|SEARCHER`, `blueprint:FILE?...`, `plcp:FILE?...`, `tag`), and the exam's for its weak players
 /// (`formula:1316601/12#3`).
 pub fn open(names: &[Option<String>], adviser: Option<&str>) -> Result<(Vec<Seat>, Option<Adviser>), String> {
     let mut opened: HashMap<&str, Opened> = HashMap::new();
@@ -116,6 +158,7 @@ pub fn open(names: &[Option<String>], adviser: Option<&str>) -> Result<(Vec<Seat
     let adviser = adviser.map(|name| match opened[name].ask.clone() {
         Some(Ask::File(file)) => Ok(Adviser::File(file)),
         Some(Ask::Council(council)) => Ok(Adviser::Council(Box::new(council::agent::Adviser::new(council)))),
+        Some(Ask::Both(both)) => Ok(Adviser::Both(Box::new(search::both::Seated::new(both)))),
         None => Err(format!("{name}: it plays, but can't say its chances for a hand")),
     });
     Ok((names.iter().map(seat).collect(), adviser.transpose()?))

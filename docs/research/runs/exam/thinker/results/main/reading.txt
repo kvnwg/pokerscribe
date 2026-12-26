@@ -129,3 +129,24 @@ river: 0.433 decisions a hand, 0.065 forks, 0.005 s thinking, 0.000 s play-outs,
   all hands averaged              +0.54 ±  0.15  z   +3.5   spread  1.09 bb a hand, ±0.5 takes     47,366 hands       0.1 core hours  (play-outs alone 0.15)
     minus the chips -0.66 ± 0.56
     river      +0.54 ± 0.15
+
+== tiny-check and thinker among five people who bet the least (rule 16, read once on 26 December, 06:23 UTC; the rows without their times: tiny-check.jsonl.xz)
+1,000,000 hands, 5000 table numbers
+tiny-check: 0.479 decisions a hand, 0.165 forks, 0.000 s thinking, 0.001 s play-outs, 0 odd
+  chips                          +20.72 ±  0.79  z  +26.2   spread  7.90 bb a hand, ±0.5 takes  2,495,131 hands       0.0 core hours
+  own hand averaged              +20.87 ±  0.38  z  +55.4   spread  3.77 bb a hand, ±0.5 takes    567,114 hands       0.1 core hours  (play-outs alone 0.96)
+    minus the chips +0.15 ± 0.78
+    flop       -1.84 ± 0.18
+    turn       +6.13 ± 0.20
+    river     +16.59 ± 0.26
+thinker: 1.433 decisions a hand, 0.345 forks, 0.000 s thinking, 0.001 s play-outs, 0 odd
+  chips                          +19.34 ±  1.04  z  +18.6   spread 10.40 bb a hand, ±0.5 takes  4,323,715 hands       0.6 core hours
+  own hand averaged              +19.74 ±  0.54  z  +36.7   spread  5.38 bb a hand, ±0.5 takes  1,159,846 hands       0.4 core hours  (play-outs alone 0.99)
+    minus the chips +0.40 ± 0.91
+    flop       +9.34 ± 0.35
+    turn       +4.55 ± 0.30
+    river      +5.85 ± 0.26
+thinker minus tiny-check
+  chips                           -1.38 ±  1.13  z   -1.2   spread 11.28 bb a hand, ±0.5 takes  5,087,588 hands
+  own hand averaged               -1.13 ±  0.63  z   -1.8   spread  6.31 bb a hand, ±0.5 takes  1,592,036 hands       0.8 core hours
+the plain file itself: -5.60 ± 1.06

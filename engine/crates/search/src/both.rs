@@ -7,8 +7,8 @@
 //! - A council that changes nothing leaves the searcher, move for move.
 //! - Its notes are the council's own. The council sits behind the chair ([`Adviser`]), sees every hand to its end and is asked at every decision,
 //!   heard or not. What the searcher does is one more thing that happens at the table, as the file's own dice are.
-//! - Without notes the council's gate is shut and it says what the file says. So for whoever reads it as a strategy that knows nobody
-//!   ([`Read`]), it is the searcher.
+//! - With `pays=` a council without notes on somebody still in plays as the file. So for whoever reads it as a strategy that knows nobody
+//!   ([`Read`]), it is the searcher, and the council isn't even asked. (Without `pays=` it can open within one hand, by what is done there.)
 //!
 //! By name: `both:COUNCIL|SEARCHER`, COUNCIL a whole `council:` name with `salt=N` and SEARCHER any name that says its chances (`over:...`).
 
@@ -16,6 +16,7 @@ use std::sync::Arc;
 
 use arena::{Agent, Player, View};
 use council::agent::{Adviser, Council};
+use council::strategy::{Frozen, Readable};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card};
 
@@ -80,7 +81,8 @@ impl Both {
         &self.searcher
     }
 
-    fn file(&self, public: &PublicState<'_>, hand: [Card; 2]) -> Chances {
+    /// The file's own chances, which both are held against.
+    pub fn file(&self, public: &PublicState<'_>, hand: [Card; 2]) -> Chances {
         let mut probs = ActionProbs::new();
         self.council.file().chances(public, hand, &mut probs);
         probs.as_slice().to_vec()
@@ -213,25 +215,38 @@ pub fn agent(name: &str, both: Arc<Both>) -> Agent {
 /// The bot as a strategy, for whoever reads its chances for every hand.
 pub struct Read {
     both: Arc<Both>,
-    council: Shared,
+    /// `None` if it would never say anything but the file's moves.
+    council: Option<Shared>,
 }
 
 impl Read {
-    /// For somebody who sits at the table as a stranger: it knows nobody. The council is read as [`council::strategy::Readable`] reads it.
+    /// For somebody who sits at the table as a stranger: it knows nobody.
     pub fn new(both: Arc<Both>) -> Read {
-        let council = Arc::new(council::strategy::Readable::new(Arc::clone(&both.council), None));
-        Read { both, council }
+        if both.council.is_shut_to_strangers() {
+            return Read { both, council: None };
+        }
+        Read::knowing(both, None)
     }
 
-    /// Where `council` says what its council does with every hand, by notes of its own.
+    /// With notes that stay as they are, or with none. The council has to judge every hand here. By itself [`Readable`] leaves out the hands that
+    /// it would hardly have come with, by its own moves in the hand, and says the file's chances for them. But here some of the moves were the
+    /// searcher's, and the bot does hold such hands: it would be read as playing the file where it plays its council.
+    pub fn knowing(both: Arc<Both>, notes: Option<Frozen>) -> Read {
+        let council = Arc::new(Readable::new(Arc::clone(&both.council), notes).with_seldom(0.0));
+        Read { both, council: Some(council) }
+    }
+
+    /// Where `council` says what its council does with every hand, by notes of its own. It must judge every hand it is asked about
+    /// ([`Read::knowing`] says why).
     pub fn by(both: Arc<Both>, council: Shared) -> Read {
-        Read { both, council }
+        Read { both, council: Some(council) }
     }
 }
 
 impl Strategy for Read {
     fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
-        self.council.action_probs(public, hole, out);
+        let Some(council) = &self.council else { return self.both.searcher.action_probs(public, hole, out) };
+        council.action_probs(public, hole, out);
         if same(out.as_slice(), &self.both.file(public, hole)) {
             out.clear();
             self.both.searcher.action_probs(public, hole, out);
@@ -240,11 +255,12 @@ impl Strategy for Read {
 
     fn action_prob_for_range(&self, public: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
         // The council is asked about all of them at once here, so asking hand by hand afterwards costs next to nothing.
-        self.council.action_prob_for_range(public, action, hands, out);
+        let Some(council) = &self.council else { return self.both.searcher.action_prob_for_range(public, action, hands, out) };
+        council.action_prob_for_range(public, action, hands, out);
         let mut probs = ActionProbs::new();
         let mut speaks = |hand: [Card; 2]| {
             probs.clear();
-            self.council.action_probs(public, hand, &mut probs);
+            council.action_probs(public, hand, &mut probs);
             !same(probs.as_slice(), &self.both.file(public, hand))
         };
         let quiet: Vec<usize> = (0..hands.len()).filter(|&i| !speaks(hands[i])).collect();

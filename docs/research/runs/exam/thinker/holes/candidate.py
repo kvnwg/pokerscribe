@@ -1,7 +1,10 @@
 """Reads what candidate.sh (or both.sh) wrote of the one bot that sits the exam, all machines together:
 
+    python3 candidate.py C|C-open [ROWS_FOLDER]                      it plays as its file before the river, so there is no gain to take off: the plain difference
     python3 candidate.py full|D|D2 --gain MEAN SE [ROWS_FOLDER]      the gain from the exam's own row of copies: way `all`, bb/100, once that row is open
     python3 candidate.py full|D|D2 [ROWS_FOLDER]                     the gain from STEPS="gain"
+
+With the reading tiny-first: C-tiny, C-open-tiny, D2-tiny and so on. C-open is C for somebody whom its council doesn't know, as the finder's opponent: the same rows.
 
 It says what a perfect opponent wins more in all from the bot than from its file, on the river and on the turn, each by itself, and what the limit in README.md
 says to it. It refuses a street that isn't whole. The last line is what goes into the kit's settings.json under "hole finder".
@@ -16,30 +19,39 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import both  # noqa: E402
 
 STREETS = ("river", "turn")
+NEEDS = {"C": {"river": 80, "turn": 240}}
 SIZES = ((0, "every size"), (1, "the file's sizes"))
 
 
+def bot(word):
+    """The bot without its reading."""
+    return word.removesuffix("-tiny")
+
+
 def street(folder, word, name, gain):
-    """The figures of a street by the way to choose: what he wins more from the bot, its error, and the limit's word."""
+    """The figures of a street by the way to choose: what he wins more from the bot, its error, and the limit's word. Without a gain: the bot must come to the
+    street exactly as its file, in every spot, and the plain difference counts."""
     paths = sorted(glob.glob(os.path.join(folder, f"{word}-{name}-*.jsonl")))
-    numbers = len({r["number"] for r in both.holes.rows(paths)})
-    needs = both.NEEDS[name] * (2 if numbers > both.NEEDS[name] else 1)
-    spots, deals, _, often = both.spots(paths, needs)
+    needs = NEEDS.get(bot(word), both.NEEDS)[name]
+    twice = len({r["number"] for r in both.holes.rows(paths)}) > needs
+    spots, deals, _, often = both.spots(paths, needs * (1 + twice))
     out = {"deals": deals, "spots": len(spots), "often": often}
+    plain = both.holes.figures(*both.holes.look(paths)[:2]) if gain is None else None
+    assert plain is None or plain["same"], "the bot doesn't play as its file before the street: it needs a gain"
     for how, said in SIZES:
         each = [both.holes.Mean(deals, [x[who][how] for x in spots.values()]) for who in (0, 1)]
         more = both.holes.Mean(deals, [x[1][how] - x[0][how] for x in spots.values()])
-        out[said] = {"file": each[0], "bot": each[1], "apart": more, "all": (more.mean - gain[0], math.hypot(more.se, gain[1]))}
+        out[said] = {"file": each[0], "bot": each[1], "apart": more, "all": (plain[said]["total"].mean, plain[said]["total"].se) if plain else (more.mean - gain[0], math.hypot(more.se, gain[1]))}
     m, e = out["every size"]["all"]
-    word = both.verdict(m, e)
-    out["word"] = "BETWEEN after twice the deals: the owner decides" if word.startswith("BETWEEN") and needs > both.NEEDS[name] else word
+    says = both.verdict(m, e)
+    out["word"] = "BETWEEN after twice the deals: the owner decides" if says.startswith("BETWEEN") and twice else says
     return out
 
 
 def summary(word, found):
     """For the kit's settings: whether the finder clears the bot, and why."""
     words = [found[s]["word"] for s in STREETS]
-    holds = True if all(w == "NO HOLE" for w in words) else False if any(w == "A HOLE" for w in words) else None
+    holds = all(w == "NO HOLE" for w in words)          # the kit wants yes or no: "between" doesn't clear him
     said = "; ".join(f"on the {s} a perfect opponent wins {found[s]['every size']['all'][0]:+.1f} ± {found[s]['every size']['all'][1]:.1f} more from it than from its file: {found[s]['word'].lower()}" for s in STREETS)
     return {"holds": holds, "said": f"{word}: {said}"}
 
@@ -50,14 +62,16 @@ def main(args):
         at = args.index("--gain")
         gain, args = tuple(float(x) for x in args[at + 1:at + 3]), args[:at] + args[at + 3:]
     word, folder = args[0], args[1] if len(args) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "rows")
-    assert word in ("full", "D", "D2"), word
-    if gain is None:
+    assert bot(word) in ("full", "D", "D2", "C", "C-open"), word
+    rows_of = word.replace("-open", "")
+    assert gain is None or bot(rows_of) != "C", "C plays as its file before the river: no gain"
+    if gain is None and bot(rows_of) != "C":
         rows = both.forks.rows_of(sorted(glob.glob(os.path.join(folder, f"{word}-gain-*.jsonl"))))
         assert len(rows) == both.NEEDS["gain"], f"{len(rows)} of {both.NEEDS['gain']} table numbers of the gain"
         gain = both.forks.read(rows, lambda r: r["arms"][-1]["ways"][both.WAY])[:2]
     # Both streets are opened together or not at all.
-    found = {s: street(folder, word, s, gain) for s in STREETS}
-    print(f"{word}: it wins {gain[0]:+.2f} ± {gain[1]:.2f} among copies of its file, and that is taken off below")
+    found = {s: street(folder, rows_of, s, gain) for s in STREETS}
+    print(f"{word}: it plays as its file before the river, so nothing is taken off below" if gain is None else f"{word}: it wins {gain[0]:+.2f} ± {gain[1]:.2f} among copies of its file, and that is taken off below")
     for s, x in found.items():
         print(f"{s}: {x['deals']:,} deals, {x['spots']:,} spots; in 100 hands the file comes there {x['often'][0]:.1f} times, the bot {x['often'][1]:.1f}")
         for _, said in SIZES:

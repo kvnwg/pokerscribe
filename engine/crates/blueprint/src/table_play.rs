@@ -40,11 +40,13 @@
 //! called is read as the menu's all-in, as a real all-in is. `multiway_raise_all_in` is a
 //! diagnostic, not a way to play.
 
+use std::fs;
 use std::io;
 use std::ops::Range;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
+use std::time::SystemTime;
 
 use abstract_game::{
     map_size, pot_fraction, table_root_with_ante, Bucketer, Limp, Mapping, TableGame, TableNext,
@@ -55,6 +57,7 @@ use nlhe::{Action, Card, Config, LegalActions, State, Street};
 
 use crate::buckets::Buckets;
 use crate::file::{decode, Layout, OpenFile, StrategyFile};
+use crate::held::Held;
 use crate::play::{action_code, mix, passive, MAX_READINGS};
 use crate::probs::{Load, Probs};
 use crate::spec::TableSpec;
@@ -134,6 +137,8 @@ pub struct ReadRules {
     /// could. Ordinary people's small bets are honest, and folding less to all of them costs
     /// (`docs/research/runs/adapting/README.md`); hardly anybody makes tiny ones.
     pub tiny_folds: bool,
+    /// The same only against tiny first bets of a street, not against raises: weaker players' least raises are honest as well.
+    pub tiny_first_folds: bool,
 }
 
 /// [`ReadRules::near_all_in`]: a raise commits the raiser when what it leaves behind is at
@@ -144,8 +149,9 @@ pub const NEAR_ALL_IN_BEHIND: f64 = 0.25;
 
 impl ReadRules {
     /// Rules as a name writes them: `none`, or `never-all-in`, `last-node`, `limp-hu`,
-    /// `near-all-in`, `multiway-raise-all-in`, `nearest`, `tiny-check`, `tiny-folds` and `small-folds` joined by `+` (not a comma, which separates
-    /// the files of a list such as `table-match --strategies`). `tiny-bets` is `tiny-check` and `tiny-folds` together, `small-bets`
+    /// `near-all-in`, `multiway-raise-all-in`, `nearest`, `tiny-check`, `tiny-folds`, `tiny-first-folds` and `small-folds` joined by `+` (not a comma, which separates
+    /// the files of a list such as `table-match --strategies`). `tiny-first` is `tiny-check` and `tiny-first-folds` together, `tiny-bets`
+    /// is `tiny-check` and `tiny-folds` together, `small-bets`
     /// `tiny-check` and `small-folds`.
     pub fn parse(text: &str) -> Result<ReadRules, String> {
         let mut rules = ReadRules::default();
@@ -164,11 +170,13 @@ impl ReadRules {
                 "small-folds" => rules.small_folds = true,
                 "tiny-folds" => rules.tiny_folds = true,
                 "tiny-bets" => (rules.tiny_check, rules.tiny_folds) = (true, true),
+                "tiny-first-folds" => rules.tiny_first_folds = true,
+                "tiny-first" => (rules.tiny_check, rules.tiny_first_folds) = (true, true),
                 "small-bets" => (rules.tiny_check, rules.small_folds) = (true, true),
                 _ => {
                     return Err(format!(
                         "read={text}: none, or a list of never-all-in, last-node, limp-hu, \
-                         near-all-in, multiway-raise-all-in, nearest, tiny-check, tiny-folds, tiny-bets, small-folds and small-bets"
+                         near-all-in, multiway-raise-all-in, nearest, tiny-check, tiny-folds, tiny-bets, tiny-first-folds, tiny-first, small-folds and small-bets"
                     ))
                 }
             }
@@ -197,13 +205,14 @@ impl ReadRules {
         if self.nearest {
             words.push("nearest");
         }
-        match (self.tiny_check, self.small_folds, self.tiny_folds) {
-            (true, true, tiny) => words.extend(["small-bets"].into_iter().chain(tiny.then_some("tiny-folds"))),
-            (true, false, true) => words.push("tiny-bets"),
-            (check, small, tiny) => {
-                let each = [(check, "tiny-check"), (small, "small-folds"), (tiny, "tiny-folds")];
-                words.extend(each.into_iter().filter(|e| e.0).map(|e| e.1));
-            }
+        // The check and one way of folding less have a word together.
+        let folds = [(self.small_folds, "small-folds", "small-bets"), (self.tiny_folds, "tiny-folds", "tiny-bets"), (self.tiny_first_folds, "tiny-first-folds", "tiny-first")];
+        let mut check = self.tiny_check;
+        for (_, alone, together) in folds.into_iter().filter(|f| f.0) {
+            words.push(if std::mem::take(&mut check) { together } else { alone });
+        }
+        if check {
+            words.push("tiny-check");
         }
         if words.is_empty() {
             "none".into()
@@ -256,7 +265,7 @@ struct Place {
     /// With [`ReadRules::last_node`], where `node` is `None`: the last decision point where
     /// the seat to act acted on the tree, and the abstract line there.
     fallback: Option<(u32, State)>,
-    /// With [`ReadRules::small_folds`] or [`ReadRules::tiny_folds`], what is left of the file's folds here; 1 where nothing changes.
+    /// With [`ReadRules::small_folds`], [`ReadRules::tiny_folds`] or [`ReadRules::tiny_first_folds`], what is left of the file's folds here; 1 where nothing changes.
     left: f64,
 }
 
@@ -599,7 +608,7 @@ impl<B: Bucketer> TableBlueprint<B> {
                 skip &= !(1 << m.seat);
             } else if let Some(at) = node {
                 let seat = seat_of(m.seat as usize);
-                if (self.rules.small_folds || self.rules.tiny_folds) && matches!(m.action, Action::RaiseTo(_)) {
+                if (self.rules.small_folds || self.rules.tiny_folds || self.rules.tiny_first_folds) && matches!(m.action, Action::RaiseTo(_)) {
                     left = self.folds_left(at, &abs, &real, m.action);
                 }
                 node = if tree.node(at).player as usize != seat {
@@ -798,7 +807,7 @@ impl<B: Bucketer> TableBlueprint<B> {
         raises.fold(f64::INFINITY, f64::min)
     }
 
-    /// With [`ReadRules::small_folds`] or [`ReadRules::tiny_folds`]: what is left of the folds to the bet `action`, made at decision point `at`.
+    /// With [`ReadRules::small_folds`], [`ReadRules::tiny_folds`] or [`ReadRules::tiny_first_folds`]: what is left of the folds to the bet `action`, made at decision point `at`.
     fn folds_left(&self, at: u32, abs: &State, real: &State, action: Action) -> f64 {
         let Action::RaiseTo(to) = action else {
             return 1.0;
@@ -812,7 +821,7 @@ impl<B: Bucketer> TableBlueprint<B> {
         // The call that is in a raise, as a share of the pot after it; 0 for a first bet.
         let to_call = real.max_bet() - real.current_player().map_or(0, |seat| real.bets()[seat]);
         let call = to_call as f64 / (real.pot() + to_call) as f64;
-        if self.rules.small_folds || tiny { (call + x) * (1.0 + s) / ((call + s) * (1.0 + x)) } else { 1.0 }
+        if self.rules.small_folds || tiny && (self.rules.tiny_folds || to_call == 0) { (call + x) * (1.0 + s) / ((call + s) * (1.0 + x)) } else { 1.0 }
     }
 
     /// With [`ReadRules::tiny_check`]: how move `i` of the hand is read if it is a tiny bet that may be read as a check, by all that has
@@ -1205,6 +1214,18 @@ impl TableBlueprint<Arc<Buckets>> {
         let (_, game, file) = open_table_file(path, tables, load)?;
         TableBlueprint::from_open(game, file)
             .map_err(|m| io::Error::new(io::ErrorKind::InvalidData, m))
+    }
+
+    /// [`TableBlueprint::open`], read by `rules`, in one copy for everybody in this program who asks for the same while somebody
+    /// holds it. Its counts ([`TableBlueprint::decisions`]) are everybody's together: whoever wants their own opens the file.
+    pub fn shared(path: &Path, tables: Option<&Path>, load: Load, rules: ReadRules) -> io::Result<Arc<TableBlueprint<Arc<Buckets>>>> {
+        /// The file, with its length and age: one that was written anew is another file.
+        type Key = (PathBuf, u64, SystemTime, Option<PathBuf>, Load, ReadRules);
+        static HELD: Held<Key, TableBlueprint<Arc<Buckets>>> = Held::new();
+        let about = fs::metadata(path)?;
+        let tables_at = tables.map(fs::canonicalize).transpose()?;
+        let key = (fs::canonicalize(path)?, about.len(), about.modified()?, tables_at, load, rules);
+        HELD.get(key, || Ok(TableBlueprint::open(path, tables, load)?.with_read_rules(rules)))
     }
 
     /// Another strategy file for the same game, for [`TableBlueprint::stored_by_group`].

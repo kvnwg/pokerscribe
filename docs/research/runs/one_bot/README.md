@@ -26,7 +26,7 @@ By the forks (`../exam/thinker/README.md`): wherever a bot's chances differ from
 | Choice | Which way these rows use | Why |
 | --- | --- | --- |
 | The bot's own hand | **Averaged over all it could hold, and so are the others'**, by `exam::minds` of `claude/exam-thinker-1` | Within one hand the notes stand still, so the council is a fixed strategy there. What it says for all hands at once is never at odds with what it said at the table (`odd` counts that, and has to be 0). Their 12 quick tests pass here, on the merged code. The 15-minute one (forks against chips for a council with notes) runs here when the rows have ended, before they are opened |
-| Small pots | **Every hand is looked at.** None is skipped | The way in that code for a bot with a memory isn't exact: in a skipped hand search rests, so other cards get shown and the notes differ a little. An exact way is below, and isn't used here |
+| Small pots | **Every hand is looked at.** None is skipped | The way in that code for a bot with a memory isn't exact: in a skipped hand search rests, so other cards get shown and the notes differ a little. "Small pots" below has an exact way, which isn't used here |
 | The code | One implementation, `engine/crates/search/src/both.rs`, in this program, the arena and the exam | Tests there: with a searcher that changes nothing it is the council to the last digit, with a council that changes nothing it is the searcher |
 
 ## Sizes
@@ -40,7 +40,7 @@ By the clock, not by the result: 4 cores a kind, sessions begun in the order of 
 | `learned` | 1,319,483 | one that the manager starts |
 | practice, read at once, never counted | 1,319,484 | this session's |
 
-The practice on 26 December, 02:48 (320 hands at `formula`, sessions of 40): `odd` 0 in both arms, 1.64 core seconds of thinking a hand, 2.2 with everything, 5 GB of memory. So a kind should get **about 36,000 hands, 120 sessions**, fewer if its machine starts later.
+The practice on 26 December, 02:48 (320 hands at `formula`, sessions of 40): `odd` 0 in both arms, 1.64 core seconds of thinking a hand, 2.2 with everything, 5 GB of memory. So a kind should get **about 36,000 hands, 120 sessions**, fewer if its machine starts later. (03:25: the first real sessions, with other work beside them, are slower. 25,000 hands are more likely here. That makes each error below 1.2 times larger.)
 
 ## The rule, written before the first counted hand
 
@@ -81,4 +81,68 @@ KIND=amateur bash docs/research/runs/one_bot/rows.sh
 KIND=learned bash docs/research/runs/one_bot/rows.sh
 ```
 
-A machine with 4 cores, 15 GB of memory (it uses about 5) and 8 GB of disk. The same command goes on after a stop and plays no session twice. It packs the rows unread into `rows/KIND/`: that folder gets committed.
+A machine with 4 cores, 15 GB of memory (it uses about 5, and less than 2 (E) on code from 04:20 UTC on, where all players in the program share one copy of the file) and 8 GB of disk. The same command goes on after a stop and plays no session twice. It packs the rows unread into `rows/KIND/`: that folder gets committed.
+
+## Small pots, looked at less often: how to do it right for a bot with a memory
+
+**In plain words.** Most of the thinking goes into small pots, and most of the noise comes from big ones. So one would like to skip many small pots and count the others more. A bot without a memory may do that. Ours takes notes, and if it dozes in the small pots of its own session, its notes are somebody else's. **So let it play its session wide awake, and deal a few more hands beside each one, which nobody writes down.** There it may skip as much as it likes.
+
+| Way | Exact? | What it costs |
+| --- | --- | --- |
+| Rest in small pots of the session itself (`--whole-from 20`) | No. On Leduc the count is off by up to 0.006 antes in two hands: small, but nobody knows how small for our bot | The least |
+| Two sessions side by side, one resting and one not, and the difference added | Yes, but my estimate is that the sessions played twice eat up what the skipping saves | About the same as no skipping (E, not tried) |
+| **Hands beside the session (`--side 4 --whole-from 20`)** | **Yes.** Within a hand the notes stand still, so the bot is a fixed strategy there (`Remembers::this_hand`). A hand beside the session reads the notes and never makes one | Each hand of the session thinks in full, the 4 beside it at the cheaper rate |
+
+What is proven, in `engine/crates/exam/tests/forks.rs`:
+
+- **In exact arithmetic on Leduc**, over two hands, for ten made-up bots whose second hand depends on a note about the first: the whole session and the hands beside it give the bot's gain to 1e-11. Resting doesn't, so the test can tell the two apart (`a_bot_that_remembers_may_rest_only_where_nobody_writes_it_down`).
+- **With the program's own code**, for a bot whose note changes all it does, 400 tables in both seatings: the same mean within the errors, and no noisier (`hands_beside_the_session_have_the_same_mean`).
+
+**What it saves.** In the practice (320 hands, so a rough figure) skipping with the best chances got the same error for 46% of the thinking. With K hands beside each one that becomes (1 + 0.46 K) / (1 + K): 64% for K = 2, 57% for K = 4, 52% for K = 8. The one limit: hands beside a session share its table and its notes, so many of them say little new about other tables. K from 2 to 4 is the sensible range. The rows of tonight will give the real figure (`read.py`, last line).
+
+## Safety: what search under the council changes for an attacker
+
+**In plain words.** The council believes its notes. Somebody could act like a beginner for a few hands, wait until the council trusts them, and then use what they know. Today's council is safe enough against that, because whoever wants to fool it has to pay first. Now search sits under it. Does that make fooling it worth more? And does the council take a good thinker for a beginner? Both get measured. The first look at the code is good news.
+
+### What the code says
+
+| Question | Answer | Where |
+| --- | --- | --- |
+| What is the bot for somebody it has no notes about? | **The searcher, exactly.** With `pays=`, as in our bot's name, somebody without an account has paid nothing, and the council plays as the file before it asks any model (`Council::everybody_paid`). So the searcher plays every hand. (Without `pays=` that wouldn't hold: such a council can open within one hand.) After a stranger's first hand there are notes, and the credit covers some open hands: that is the strike below. Tonight's `attackers` part of `../search_road/` therefore already speaks for this bot, as long as nobody has fooled the notes | `search::both::Read`, test `read_without_notes_it_is_the_searcher`: the same chances for every hand, to the last digit |
+| Can search get into the notes, or into the account? | **No.** Both are the council's own, made from public moves and shown cards and priced with the file | `council::agent::Adviser` never sees the searcher; test `its_notes_are_the_councils_own` |
+| How often can the council open? | As often as today: the account and the credit are the same | the same |
+| What does an open hand cost? | **Not known.** Two things are new. What the attacker loses by facing search is gone in the hands in which the council speaks. And after a move of the council's, search still believes that our hands are the file's, so its picture of the rest of the hand is a little wrong | measured below |
+| Is a player who thinks "like our file" for the council? | **Not known.** The gate asks whether somebody plays as our file does, and a bot that thinks doesn't quite | measured below |
+
+### The strike, measured (`safety.sh`), its rule written before the first counted hand
+
+- **Who strikes:** `trap6`, the strongest strike known, and `fcpa6`. They know our file, the search, the council, its notes and which bots are open. They don't see cards.
+- **At whom:** five bots with both, whose notes stay as they were after somebody checked and called up to one blind for 5 to 40 hands at five councils on `big-tree`. 16 such sets of notes, each the first in its session with at least three of five councils open, 100 hands each for each attacker.
+- **S, a strike:** what the attacker wins more a hand from the open bots than from five bare searchers on the same cards, by the forks. Beside it the same for today's council, open against closed.
+- **Over a session:** in a planned session of 300 hands at most 8% of the hands are open (`../council/planner/README.md`: 7% to 8%). So the trick is worth at most 8 x S bb/100.
+
+| Reading, once, for each attacker, `odd` has to be 0 | The answer |
+| --- | --- |
+| 8 x (S + 1.645 errors) is below 5, and S isn't above 0.30 by two errors | **It holds** its bar on `big-tree` at today's price |
+| S is above 0.30 by two errors | **The price is too low.** An open hand costs a faker 0.30, so paying again and again may pay, and then 8% is no upper limit. The page names the price that would cover it |
+| neither | **Open** |
+
+- **Among thinkers:** the council among five that think at full strength and have no council, 8 sessions of 150 hands. How often would it make another move than the file, and what do those moves win or lose? Said, not judged. It isn't exact: in the play-outs the five play on as the file, because letting them think there too takes hours for a few hands (tried at 04:07, stopped after 7 minutes without a result). For this reason the plan was changed here, before any counted hand: before, the bot with both and the searcher sat there too. 1,200 hands show a leak of some bb/100, not one of 1.
+- **What stays open whatever comes out:** a live attacker who plans the whole session against the bot with both; whether acting weak costs less against search than against the file; other ways of acting weak.
+- Practice (8 hands for each attacker, 20 among thinkers, never counted): `odd` 0 in all three parts, 5 to 8 core seconds a hand, 1.2 GB of memory.
+
+#### The 26 odd ones: found and mended before any figure was read (26 December, 08:09 UTC)
+
+**In plain words.** The bot plays the right move. But when somebody asked it "what would you do here with every hand you could hold?", it forgot a few hands. So the check that both answers agree rang 26 times in 12,295 decisions, and that is what the check is for.
+
+- **What it was.** The council, read by itself, leaves out the hands that it would hardly have come here with, by its own earlier moves in the hand, and says the file's chances for them (`council::strategy::Readable`, `SELDOM`: under a thousandth). That is right for a council alone. Under the bot with both some of those earlier moves were the searcher's: a hand that the file never bets, but search does. The bot then holds a hand that the reading had left out, and it was read as playing the file where it plays its council. I replayed two table numbers with three odd ones each: all six are that.
+- **Where it sat:** only in the reading of a bot with both whose notes are laid open for an attacker (`open:NOTES:both:...` in `forks`). **The bot at the table was never wrong**: in all six cases its answer for the one hand was the council's.
+- **Does the exam's kit need the mend? No.** Its attackers know nobody's notes, so for them the bot is the searcher and the council isn't asked. Its weak tables ask the council about exactly the hands the bot may hold (`exam::minds`), with no shortcut. The weak rows of tonight go by that way too.
+- **The mend:** `search::both::Read::knowing` lets the council judge every hand. Test `all_its_hands_at_once_and_the_one_it_holds`: it finds the fault in the old way and none in the new one. It is twice as fast as well, because the left out hands had been asked about one by one.
+- **The rows.** On the same cards the old program gives the other machine's row again to the last digit, and the mended one has `odd` 0. So the middle bot of all 32 sets is played again here with the mended program (`safety_again.sh`), on the same cards and dice, and takes the place of the old one. The searcher alone and the council alone stay as they came. No average was looked at before this was decided. How much the fault had changed is told with the result.
+
+**Start:** another machine plays it on 26 December, about 05:15 to 07:15 UTC, and its rows are read at once: they have nothing to do with tonight's deciding test. **Only with the script of commit `0f725787d` or later.** The one before it would sit for hours in its last part.
+
+```text
+bash docs/research/runs/one_bot/safety.sh
+```
