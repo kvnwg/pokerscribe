@@ -62,12 +62,12 @@ fn main() -> Result<(), String> {
             all.sort_unstable_by_key(|x| (std::cmp::Reverse(x.1), x.0));
             std::fs::write(out, all.iter().map(|(n, c)| format!("{n} {c}\n")).collect::<String>()).map_err(|e| e.to_string())?;
         }
-        let ([ours, foreign], [tables, seen]) = (maker.lines(), maker.ends());
+        let ([ours, foreign], [tables, seen, flops]) = (maker.lines(), maker.ends());
         println!(
             "{}",
             json!({"seconds": from.elapsed().as_secs(), "rounds": done, "tried": maker.tried.load(Relaxed), "played": maker.played.load(Relaxed),
                 "lines_ours": ours, "lines_foreign": foreign, "lines_kept": patch.lines.len(),
-                "ends_with_a_table": tables, "ends_played_out": seen})
+                "ends_with_a_table": tables, "ends_played_out": seen, "flops": flops})
         );
     }
     Ok(())

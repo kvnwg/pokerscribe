@@ -73,7 +73,7 @@ def match(folder, arms):
     for n in names:
         if n.endswith("-lone"): continue
         a = [gain(n, i) for i in range(len(arms))]
-        if n.endswith("-five"):
+        if n.endswith("-five") and n[:-5] + "-lone" in tables:
             b = [gain(n[:-5] + "-lone", i, -1) for i in range(len(arms))]
             c = [x and y and ((x[0] + y[0]) / 2, math.hypot(x[1], y[1]) / 2) for x, y in zip(a, b)]
             line(n[:-5] + ", ours among five", a); line(n[:-5] + ", one among ours", b); line(n[:-5] + ", TOGETHER", c)

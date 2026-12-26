@@ -273,6 +273,9 @@ pub struct Maker {
     frozen: RwLock<HashMap<Line, Arc<Answers>>>,
     /// The ends by line and seat.
     ends: RwLock<HashMap<(Line, usize), Arc<End>>>,
+    /// What flops were worth, by the file's flop and the seat, and what the classes are worth in each kind of flop.
+    seen: Mutex<HashMap<(u32, usize), Arc<Mutex<Seen>>>>,
+    kinds: Vec<Mutex<Offs>>,
     pub tried: AtomicU64,
     pub played: AtomicU64,
 }
@@ -281,6 +284,11 @@ pub struct Maker {
 pub trait Starts: Send + Sync {
     /// `[mine][theirs]`, by class: `seat`'s share of the pot when the file plays on for both. `None`: not known.
     fn shares(&self, state: &State, seat: usize) -> Option<Arc<Vec<f32>>>;
+
+    /// Which of its own flops the file takes this one for, whatever the number of players. `None`: none, or nobody knows.
+    fn flop(&self, _state: &State) -> Option<u32> {
+        None
+    }
 }
 
 /// [`Starts`] from leaf tables ([`crate::table_leaf`]), a flop start read as the search before the flop reads it.
@@ -329,33 +337,61 @@ impl<B: Bucketer + Send + Sync> Starts for Tables<B> {
         self.known.lock().unwrap().insert(key, Arc::clone(&out));
         Some(out)
     }
+
+    fn flop(&self, state: &State) -> Option<u32> {
+        let readings = self.bp.decision_points_mapped(&PublicState::new(state));
+        readings.into_iter().max_by(|a, b| a.1.total_cmp(&b.1)).map(|r| r.0)
+    }
 }
 
 /// Where the preflop ends for a seat that is still in.
 enum End {
     /// Its share against each hand of the one other player.
     Share(Arc<Vec<f32>>),
-    /// Learned on the way from hands that the file plays out.
-    Seen(Mutex<Seen>),
+    /// Learned on the way from hands that the file plays out, together with every line that the file takes for the same flop. And which
+    /// of the [`Maker::kinds`] it is.
+    Seen(Arc<Mutex<Seen>>, usize),
 }
 
-/// What a flop turned out to be worth: a straight line over a hand's chance ([`chance`]), and each hand's distance from it.
+/// What a flop turned out to be worth to a seat, as a share of the pot: a straight line over a hand's chance ([`chance`]), and each
+/// hand's distance from it.
 struct Seen {
     /// Weights, x, y, xx, xy: x a hand's chance, y the share of the pot it took home.
     fit: [f64; 5],
-    /// By class: weights and weighted distances.
-    off: Vec<[f64; 2]>,
+    /// By class: how far it is from the line, over what its kind says.
+    off: Offs,
 }
 
-/// Hands played out that a class's own distance needs to count for half.
-const PRIOR: f64 = 50.0;
+/// By class: weights and weighted distances.
+struct Offs(Vec<[f64; 2]>);
+
+/// So many hands played out count as much as what was thought before: that a hand is worth its chance, that a class is worth the same at
+/// every flop of a kind as the line says, and the same here as in its kind. One hand played out is off by two or three pots.
+const FIT: f64 = 100.0;
+const KIND: f64 = 300.0;
+const OWN: f64 = 1000.0;
+
+impl Offs {
+    fn new() -> Offs {
+        Offs(vec![[0.0; 2]; CLASSES])
+    }
+
+    fn at(&self, class: usize, prior: f64) -> f64 {
+        self.0[class][1] / (self.0[class][0] + prior)
+    }
+
+    fn add(&mut self, class: usize, off: f64, weight: f64) {
+        self.0[class][0] += weight;
+        self.0[class][1] += weight * off;
+    }
+}
 
 impl Seen {
-    fn new() -> Seen {
-        // At first a hand is worth its chance: as if that had been seen 50 times.
-        let at = |x: f64| [1.0, x, x, x * x, x * x].map(|v| v * PRIOR / 2.0 * 1e-6);
+    /// `weight`: that of the first hand.
+    fn new(weight: f64) -> Seen {
+        let at = |x: f64| [1.0, x, x, x * x, x * x].map(|v| v * FIT / 2.0 * weight);
         let (a, b) = (at(0.15), at(0.6));
-        Seen { fit: std::array::from_fn(|i| a[i] + b[i]), off: vec![[0.0; 2]; CLASSES] }
+        Seen { fit: std::array::from_fn(|i| a[i] + b[i]), off: Offs::new() }
     }
 
     fn line(&self) -> (f64, f64) {
@@ -364,18 +400,34 @@ impl Seen {
         ((y - slope * x) / n, slope)
     }
 
-    fn add(&mut self, class: usize, x: f64, y: f64, weight: f64) {
+    fn add(&mut self, kind: &mut Offs, class: usize, x: f64, y: f64, weight: f64) {
         [1.0, x, y, x * x, x * y].iter().zip(&mut self.fit).for_each(|(v, f)| *f += weight * v);
         let (level, slope) = self.line();
-        self.off[class][0] += weight;
-        self.off[class][1] += weight * (y - level - slope * x);
+        let off = y - level - slope * x;
+        self.off.add(class, off - kind.at(class, KIND * weight), weight);
+        kind.add(class, off, weight);
     }
 
     /// Each class's share, `weight` being that of a hand seen now.
-    fn shares(&self, chances: &[f64], weight: f64) -> Vec<f32> {
+    fn shares(&self, kind: &Offs, chances: &[f64], weight: f64) -> Vec<f32> {
         let (level, slope) = self.line();
-        chances.iter().zip(&self.off).map(|(x, off)| (level + slope * x + off[1] / (off[0] + PRIOR * weight)) as f32).collect()
+        let one = |(c, x): (usize, &f64)| level + slope * x + kind.at(c, KIND * weight) + self.off.at(c, OWN * weight);
+        chances.iter().enumerate().map(|x| one(x) as f32).collect()
     }
+}
+
+/// The kind of a flop for a seat: how many players, who acts first, in the middle or last, and how big the pot is.
+const KINDS: usize = 27;
+
+fn kind_of(state: &State, seat: usize) -> usize {
+    let still: Vec<usize> = (1..=SEATS).map(|k| (state.button() + k) % SEATS).filter(|&s| !state.is_folded(s)).collect();
+    let place = match still.iter().position(|&s| s == seat) {
+        Some(0) => 0,
+        Some(p) if p + 1 == still.len() => 2,
+        _ => 1,
+    };
+    let pot = state.pot() / BIG;
+    9 * (still.len().clamp(2, 4) - 2) + 3 * place + usize::from(pot >= 12) + usize::from(pot >= 36)
 }
 
 /// A rough chance of each class to win against these hands, all in: each player's chances against each other multiplied, then shared out.
@@ -452,6 +504,8 @@ impl Maker {
             learned: (0..256).map(|_| Mutex::default()).collect(),
             frozen: RwLock::default(),
             ends: RwLock::default(),
+            seen: Mutex::default(),
+            kinds: (0..KINDS).map(|_| Mutex::new(Offs::new())).collect(),
             tried: AtomicU64::new(0),
             played: AtomicU64::new(0),
         })
@@ -665,21 +719,26 @@ impl Maker {
         let found = self.ends.read().unwrap().get(&key).cloned();
         let end = found.unwrap_or_else(|| {
             let known = if others.len() == 1 { self.starts.as_ref().and_then(|s| s.shares(state, who)) } else { None };
-            let end = known.map_or_else(|| End::Seen(Mutex::new(Seen::new())), End::Share);
+            let end = known.map(End::Share).unwrap_or_else(|| {
+                let new = || Arc::new(Mutex::new(Seen::new(f64::from(r.weight))));
+                let flop = self.starts.as_ref().and_then(|s| s.flop(state));
+                End::Seen(flop.map_or_else(new, |f| Arc::clone(self.seen.lock().unwrap().entry((f, who)).or_insert_with(new))), kind_of(state, who))
+            });
             Arc::clone(self.ends.write().unwrap().entry(key).or_insert(Arc::new(end)))
         });
         match &*end {
             End::Share(s) => std::array::from_fn(|c| s[c * CLASSES + r.classes[others[0]]] * pot - paid),
-            End::Seen(seen) => {
+            End::Seen(seen, kind) => {
                 if let (1, Some(s)) = (others.len(), &self.starts) {
                     s.shares(state, who); // Only to count what is missing.
                 }
                 let hands: Vec<usize> = others.iter().map(|&s| r.classes[s]).collect();
                 let chances = chance(&hands);
                 let weight = f64::from(r.weight);
-                let shares = seen.lock().unwrap().shares(&chances, weight);
+                let kind = &self.kinds[*kind];
+                let shares = seen.lock().unwrap().shares(&kind.lock().unwrap(), &chances, weight);
                 let share = f64::from((self.play_out(r, state) / BIG as f32 + paid) / pot);
-                seen.lock().unwrap().add(r.classes[who], chances[r.classes[who]], share, weight);
+                seen.lock().unwrap().add(&mut kind.lock().unwrap(), r.classes[who], chances[r.classes[who]], share, weight);
                 std::array::from_fn(|c| shares[c] * pot - paid)
             }
         }
@@ -714,11 +773,11 @@ impl Maker {
         n
     }
 
-    /// Ends with a table, and ends that are learned by playing out.
-    pub fn ends(&self) -> [usize; 2] {
+    /// Ends with a table, ends that are learned by playing out, and how many flops of the file these are.
+    pub fn ends(&self) -> [usize; 3] {
         let ends = self.ends.read().unwrap();
         let tables = ends.values().filter(|e| matches!(***e, End::Share(_))).count();
-        [tables, ends.len() - tables]
+        [tables, ends.len() - tables, self.seen.lock().unwrap().len()]
     }
 
     /// What ours have learned so far: the average over all rounds. A line where the moves were tried fewer than `least` times is left
@@ -852,8 +911,8 @@ mod tests {
     #[test]
     fn what_is_learned_is_sound() {
         let m = Maker::new(plain(), OURS, FOREIGN, Ranges::Ours, 7).unwrap();
-        m.run(0, 1_500_000, Duration::from_secs(600), 4);
-        let (patch, menus) = (m.patch(20, false), blueprint::table_menus(OURS).unwrap());
+        m.run(0, 100_000, Duration::from_secs(600), 4);
+        let (patch, menus) = (m.patch(200, false), blueprint::table_menus(OURS).unwrap());
         for (line, answers) in &patch.lines {
             assert!(line.iter().any(|&w| w > 1), "somebody has raised");
             let state = after(0, STACK, &line.iter().fold(vec![], |mut all, &w| {
@@ -864,7 +923,7 @@ mod tests {
             let mut offered = vec![];
             menus.offer(&state, &mut offered);
             assert_eq!(answers.actions, offered, "our own moves at {line:?}");
-            assert!(answers.chances.chunks(offered.len()).map(|c| c.iter().sum::<f32>()).all(|c| c == 0.0 || (c - 1.0).abs() < 1e-3));
+            assert!(answers.chances.chunks(offered.len()).map(|c| c.iter().sum::<f32>()).all(|c| (c - 1.0).abs() < 1e-3));
         }
         // Nobody bets after the flop here, so big pairs want the money in, and the worst hands only to be out of it.
         let folds = |hands: [[Card; 2]; 3]| {
@@ -874,6 +933,44 @@ mod tests {
             rows.iter().sum::<f32>() / rows.len() as f32
         };
         let (big, worst) = (folds([[48, 49], [44, 45], [40, 41]]), folds([[20, 1], [24, 1], [4, 1]]));
-        assert!(big < 0.15 && worst > 0.6, "big pairs fold {big}, the worst hands {worst}");
+        assert!(big < 0.05 && worst > 0.6, "big pairs fold {big}, the worst hands {worst}");
+    }
+
+    #[test]
+    fn what_a_flop_is_worth_is_learned() {
+        // Shares that lie on a line, but for one class.
+        let (mut seen, mut kind, hands) = (Seen::new(1.0), Offs::new(), [100, 120]);
+        let chances = chance(&hands);
+        let truth = |c: usize| 0.1 + 0.8 * chances[c] + if c == 7 { 0.2 } else { 0.0 };
+        assert!(chances.iter().all(|&x| x > 0.0 && x < 1.0) && chances[0] > 0.6, "aces are ahead of two hands");
+        assert!(seen.shares(&kind, &chances, 1.0).iter().zip(&chances).all(|(s, x)| (f64::from(*s) - x).abs() < 1e-6), "at first a hand is worth its chance");
+        for i in 0..200_000usize {
+            let class = (i * 37) % CLASSES;
+            seen.add(&mut kind, class, chances[class], truth(class) + if i % 2 == 0 { 0.5 } else { -0.5 }, 1.0);
+        }
+        for (c, s) in seen.shares(&kind, &chances, 1.0).into_iter().enumerate() {
+            assert!((f64::from(s) - truth(c)).abs() < 0.03, "class {c}: {s} for {}", truth(c));
+        }
+    }
+
+    /// Every flop with two players is worth the chance of the hand.
+    struct Even;
+
+    impl Starts for Even {
+        fn shares(&self, _: &State, _: usize) -> Option<Arc<Vec<f32>>> {
+            Some(Arc::new(class_tables().equity.iter().map(|&x| x as f32).collect()))
+        }
+    }
+
+    #[test]
+    fn a_table_is_used_where_there_is_one() {
+        let m = Maker::new(plain(), OURS, FOREIGN, Ranges::Ours, 7).unwrap().with_starts(Arc::new(Even));
+        m.run(0, 20_000, Duration::from_secs(600), 1);
+        let [tables, seen, _] = m.ends();
+        assert!(tables > 50 && seen > 50, "{tables} and {seen}");
+        assert!(m.ends.read().unwrap().iter().all(|((line, _), end)| {
+            let still = SEATS - line.iter().filter(|&&w| w == 0).count();
+            matches!(**end, End::Share(_)) == (still == 2)
+        }));
     }
 }

@@ -1,6 +1,6 @@
 # Does a search before the flop close the hole at foreign bet sizes? ($0)
 
-**Status (01:15 UTC, 26 December): the census is read with F as the yardstick, and with a first patch. Both know the foreign sizes, and both play worse than our misreading. For the patch the reason is found (too much luck in its training), and a quieter trainer runs. The search's tables are being made.** Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
+**Status (01:38 UTC, 26 December): the match runs. Done: the search's flop tables (part 2), and rule 3 (among our own copies neither search ever plays otherwise, 40,000 hands). Running: the search among F and at the weak tables. Next: the patch from its second, quieter trainer, on the same cards.** Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
 
 **For a five-year-old:** our robot has learned answers to a few raises. If somebody raises by another amount, it takes the answer to the nearest one it knows, and that is often wrong. Can it work out a better answer while it sits there?
 
@@ -16,6 +16,12 @@
 | The same at the old tables of weak bots | +0.4 ± 0.3, level | the same |
 | Of all decisions after a foreign size there, the search reached | 41%. The rest were in pots of three and more | the same |
 | What the outside bot's foreign sizes before the flop cost a lab file | 2.03 ± 0.16: its first raises 0.73, its re-raises **1.37 ± 0.11** | `../outside_bot/WHERE.md` |
+
+**What there is to win at full size, by others' figures of 25 December** (`../exam/after2/RESULTS.md`, `../outside_bot/FOREIGN_AT_WEAK_TABLES.md`):
+
+- The 1.26 ± 0.07 is what our file gains when it borrows *all* of the outside bot's play before the flop. That includes the outside bot's own small opens and big re-raises, which the others then misread.
+- **An answer to foreign sizes, by search or by patch, can win only the part after such a size.** Borrowing only there gains 1.19 ± 0.23 among five of the outside bot, but 0.18 ± 0.06 at the exam's strong tables, where such sizes are rare.
+- At weak tables it matters which sizes one knows. Small opens: +0.18 ± 0.03. **Large opens: -1.38 ± 0.09.** Re-raises: about 0.
 
 So it was judged once, against an attacker and at weak tables, and passed. **It never played among strangers who bet foreign sizes.** That is the gap.
 
@@ -70,7 +76,7 @@ Both seatings: ours alone among five of F, and one F alone among five of ours. 5
 - **I read that as F being a poor file, not as "there is no hole".** F has a third of our file's rounds, and our file plays on after the flop with hands that F chose. The outside bot is a strong file, and there the same loan pays 1.26 ± 0.07 at full size.
 - **So the census needs a better yardstick:** answers learned for our own file, with far more tries for each of these few decisions. That is the patch of part 4.
 
-**1c. The first patch loses too (read 00:42 UTC, 300,000 hands among five of F and 108,000 with one F, `results/census-by-first-patch.txt`).** Everything together **-2.06 ± 0.12**. Pots of two: -0.18 ± 0.07 far, +0.01 ± 0.05 near. Pots of three or more, near: -1.27 ± 0.07.
+**1c. The first patch loses too (300,000 hands a seating, `results/census-by-first-patch.txt`).** Both seatings together **-2.20 ± 0.09**. Pots of two: -0.20 ± 0.05 far, -0.02 ± 0.03 near. Pots of three or more: -0.64 ± 0.04 far, **-1.34 ± 0.05** near. (The page's version of 00:59 UTC, and its commit's first line, gave -2.06 ± 0.12: the second seating read before it was complete.)
 
 - **It isn't that somebody knows our play after the flop.** Against F before the flop with our own play after it, the patch loses as much (-2.79 ± 0.36 among five).
 - **It is luck in the training.** At one spot (the first seat opens to 2, we are next) I played each move out by itself, in the very world the patch was trained in: re-raising with ace-ten of two suits costs 1.80 ± 0.21 big blinds. The patch re-raises it every time. One sample of its training is off by some 40 big blinds, and that hand had about 6,000 samples there. So the answer is known to half a big blind, where a tenth is needed.
@@ -83,6 +89,7 @@ The search before the flop needs the value of every flop start it can reach. Two
 | | |
 | --- | --- |
 | **Tables made beforehand** | `search leaf --start flop` makes them for every flop start in a pot of two. `flop_starts` (`engine/crates/search/examples/flop_starts.rs`) first plays hands to see which starts the search ever reads, and makes only those |
+| **What it costs here (measured)** | Of 8,887 flop starts in pots of two the search asked for 372 in 200,000 hands, and 173 of them hold 99% of the questions. Tables for these 173: 2.5 million deals each, 37 minutes on this container's 4 cores (other work ran beside it), 138 MB. A start without a table counts as checked down |
 | **On the spot** (`engine/crates/search/src/live.rs`) | Playing out some hundred deals for each start at the table. A solve before the flop reads up to a few dozen starts for 169 by 169 pairs of hands, so tables are the natural way here |
 
 ## Part 3. The match
@@ -121,13 +128,22 @@ The search before the flop needs the value of every flop start it can reach. Two
 | **What of a size that the patch doesn't know either?** | The nearest size answers, of ours and the patch's together. So a small miss stays a small miss |
 | **A line that was hardly ever tried** | It isn't in the patch, and the file answers |
 
-**The trainer, second version (26 December, 01:10 UTC).** The first one dealt one hand to the seat that learns and played every flop out once. It gave noise (1c). Now:
+**The trainer, second version (26 December, 00:57 UTC).** The first one dealt one hand to the seat that learns and played every flop out once. It gave noise (1c). Now:
 
 | | First | Second |
 | --- | --- | --- |
 | Hands a round | 1 | All 169 kinds at once |
 | A flop with two players | Played out once | Read from tables: hand against hand, the file playing on for both. The same tables as the search's |
-| A flop with more | Played out once | What such flops were worth so far, for this line, seat and hand. Each is played out once more to learn from it |
+| A flop with more | Played out once | What such flops were worth so far, for this seat and hand, over all lines that the file takes for the same flop. Each is played out once more to learn from it |
+
+**Two tries on the way, neither counted (practice seeds).** At one spot (the first seat opens to 2, we are next) `patch_spot` plays every differing move out against F:
+
+| Trained | Wins at that spot, big blinds each time | Everything, both seatings |
+| --- | --- | --- |
+| 6 minutes, no tables, each line's flops by themselves | -0.080 ± 0.013 | -3.2 ± 0.3 (100,000 hands) |
+| 5 minutes, no tables, flops that the file takes for the same one together, small samples held back | -0.034 ± 0.013 | not played |
+
+The first one's mistake was again luck: 241,000 kinds of flop with about 112 hands each, and a learner that picks the best of many shaky figures picks the lucky ones. It called too much, and each added call cost 0.9 big blinds.
 
 ## Seeds
 
