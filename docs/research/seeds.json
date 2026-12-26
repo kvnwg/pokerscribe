@@ -1082,6 +1082,14 @@
       "use": "How far a river search should move away from the file (docs/research/runs/anchored/README.md, $0), our best file in the seat. Where the quick thinker's win comes from, among five of the outside bot 1,319,431, and the same two bots among five of our own stranger 1,319,432, among copies 1,319,433, at the weak tables 1,319,434 to 1,319,436. Choosing a heat 1,319,437 to 1,319,442, confirming it 1,319,443 to 1,319,448, attackers alone against five of it 1,319,449 and 1,319,450, one second try 1,319,451 to 1,319,458. Practice and speed, never counted, 1,319,461 to 1,319,470. The rest held. Weak players come from the exam's tuning range (1,316,700).",
       "registered_in": "docs/research/runs/anchored/README.md",
       "date": "2026-12-26"
+    },
+    {
+      "name": "anchored-full",
+      "milestone": "later",
+      "seeds": [1319651, 1319680],
+      "use": "Full search held to the moves its file knows (docs/research/runs/anchored/full/README.md, $0). Practice, never counted, 1,319,651. A second look, only if the deciding test plays no fresh hands: outside 1,319,652, the weak tables 1,319,653 to 1,319,655, the stranger 1,319,656. The rest held. Its counted hands are the search road's own (1,318,931 to 1,318,936). Weak players come from the exam's tuning range (1,316,700).",
+      "registered_in": "docs/research/runs/anchored/full/README.md",
+      "date": "2026-12-26"
     }
   ]
 }

@@ -1,0 +1,97 @@
+# D: the full thinker, held to the moves its book knows
+
+**The plan, written on 26 December 2026 before any of its hands was played and while every row of the deciding test was still closed.** $0, free machines with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds per 100 hands).
+
+## In very plain words
+
+Tonight a big test asks: does our bot play better when it stops and thinks on the flop, the turn and the river? That thinker is called `full`. On the river we saw that a thinker sometimes makes moves that our bot's book never makes, and that those moves lose money. So D is `full` with one more rule: **if the book almost never makes a move with this hand, D doesn't make it either.** D plays exactly the hands that `full` played. Then we
+can say, hand for hand, whether the rule helps.
+
+## Who plays
+
+| | |
+| --- | --- |
+| **`full`** | The searcher of the deciding test (`../../search_road/PLAN.md`): `over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2@NAME` |
+| **D** | The same name with `&known=0.01`: it solves the same game, then takes away those of its own moves that the file makes less than 1 time in 100 with this hand, on all three streets. Their share goes to its other moves; if none is left, it plays the file's |
+| **C** | `over:streets=river&blind=0.2&known=0.01@NAME`: the same rule on the river alone. It has its own test (`../README.md`). It costs little and sits beside D on the same hands |
+| `NAME` | `big-tree`, the plain file. All are counted as wins over it, as in the deciding test |
+
+**Why only the rule of 1 in 100:** it is C's, chosen and written down before C's confirming seeds. No other number is tried here.
+
+## The hands
+
+The same seeds, table numbers, sizes, options and way of counting as in the deciding test, so only D (and C) has to be played.
+
+| Part | Rows | Seed | Table numbers, 20 hands each | Machines |
+| --- | --- | --- | --- | --- |
+| `d-outside` | `outside` | 1,318,932 | 0 to 1,999 | three, or five with 400 each |
+| `d-weak` | `formula`, `amateur`, `learned` | 1,318,934 to 936, players 1,316,700 | 0 to 999, as far as the clock lets them. Only numbers that `full` has too are compared | one or two; `KIND=` for one kind |
+| `d-look` | `outside` again, `full` and D side by side, every fork by itself | 1,318,932 | 0 to 99 | the first that is free after `d-outside`, 1 hour |
+| `d-strangers` | `strangers` | 1,318,931 | 0 to 999 | last, and **only the machine that played `strangers` for `full`**: that stranger was trained by the clock and is another one on every machine |
+
+**Time:** `full` and the river searcher needed 2.3 hours for 700 table numbers on 4 cores, so the same for D and C. Building takes 5 to 10 minutes more.
+
+## The one command
+
+On a free machine, from the root of any checkout of this repository. The same command goes on after a stop.
+
+```
+git fetch origin claude/anchored-1 && { [ -d ~/anchored-d ] || git worktree add --detach ~/anchored-d FETCH_HEAD; } && PART=d-outside FROM=0 TO=700 bash ~/anchored-d/docs/research/runs/anchored/full/helper.sh
+```
+
+The others: `PART=d-outside FROM=700 TO=1400`, `PART=d-outside FROM=1400 TO=2000`, `PART=d-weak KIND=formula` (or `amateur`, `learned`, or no `KIND` for the three turn about), `PART=d-look`, `PART=d-strangers`.
+
+- It needs `big-tree` at `~/bots/big-tree/strategy.bps` (or `BIG_FILE=`) and checks its fingerprint. The card groups and the outside bot's small file are taken from `~/search-road` if they are there (only read), otherwise made anew (10 minutes, and about an hour).
+- **It touches nothing of the deciding test:** a checkout of its own (`~/anchored-d`), its own build, its own folder for rows (`~/anchored-d-files`). If a helper of that test, or another count of hands, runs on the machine, it waits.
+- It first plays 80 practice hands (seed 1,319,651), never counted. `odd` must be 0, otherwise it stops. It prints how long a hand takes and a mark of what was played, not what anybody won. **The mark must be the same on every machine that plays the same table.**
+- The log says after every piece of 50 numbers how long it took and how long the rest will take. No new piece after 10:50 UTC (`UNTIL=` changes that).
+- At the end the rows are packed unread in `docs/research/runs/anchored/full/rows/PART.../` of the checkout where the command was given. Commit that folder there.
+
+## How it is read (written before any of its hands)
+
+**When.** All rows of D are opened once and together, after the deciding test's verdict is out. Which moment: when `d-outside` has its 2,000 numbers and each weak kind has as many as `full` has, or whenever the manager says so, but without having looked at any of D's rows. 11:00 UTC on 26 December at the latest, with the numbers there are.
+
+**First the instrument.** `odd` is 0 everywhere, the plain chips lie within 3 errors of the forks (as in the deciding test), and `full` in `d-look`, played by this engine, gives the same figures as `full` in the deciding rows on the same table numbers. If the last one fails, "D minus `full`" isn't read before it is explained.
+
+**D's own figure** is read by the five points of the deciding test, word for word, by the same program (`../../search_road/programs/verdict.py`), with C in the place of the river searcher. So its point 3 asks more here: thinking on the flop and the turn has to earn something beside a river that is already mended.
+
+**D is better than `full`** if, on the same table numbers,
+
+1. D minus `full` at `outside` is at least 2 errors above zero, and
+2. D minus `full` is at none of the brakes 2 errors or more below zero. The brakes are the three weak kinds, and `strangers` if it was played with the same stranger.
+
+| `full` by its own test | D by the same lines | D is better than `full` | Who goes to the exam |
+| --- | --- | --- | --- |
+| YES | YES | yes | **D** |
+| YES | YES | no, or it can't be told | **`full`**: it was tested first, and nothing shows that D earns its place |
+| YES | anything else | | **`full`** |
+| anything else | YES at 2.8 errors instead of 2.5 (outside and brakes) | | **D**. The bar is higher because it is the second candidate on the same hands |
+| anything else | AGAIN at those bars | | nobody yet. D gets one second look, below |
+| anything else | anything else | | nobody. If D's word is THE RIVER, C is the one to look at, by its own test |
+
+**A second look:** if the deciding test plays fresh table numbers, D plays the same ones, so that the two stay side by side. If it doesn't, D plays as many again on its own seeds (1,319,652 `outside`, 653 to 655 the weak kinds, 656 `strangers`). Both halves together are read at 2.8 errors, the floor of +1 holds, and there is no third time.
+
+**What else the page prints:** D, `full` and D minus `full` for each street, at every table. From `d-look`: how often `full` makes a move the file hardly ever makes, on which street, and what those moves win or lose. It explains and decides nothing.
+
+## What it can't say
+
+- **How sharp it is:** the two play the same cards and differ only where `full` makes a rare move. I expect an error of 0.25 to 0.35 for D minus `full` at `outside`. So a gain under about 0.6 can't be shown, and then `full` stays although D may be a little better.
+- The rule comes from the river. On the flop and the turn a rare move can be right more often, because the file's sizes there are few. If D loses there, the split by street will show it, and a rule on the river alone would be a new candidate with new hands.
+- Nothing about attackers, and nothing about the council beside it.
+- A yes here is a yes about one strong stranger. The exam judges.
+
+## What each choice may cost (safeguard 1)
+
+| Choice | What it may cost | How it is seen |
+| --- | --- | --- |
+| Rare moves forbidden on the flop and turn too | unknown, more than 2 bb/100 is possible if such moves are good there | the split by street, against `full` on the same hands |
+| The same hands as the deciding test instead of fresh ones | two candidates on one set of hands: a lucky set would flatter both | the bar of 2.8 when only D says yes; the exam's own hands |
+| Weak tables only as long as the clock allows | a small loss there isn't seen | each brake is printed with its lower end |
+
+## Seeds
+
+Block 1,319,651 to 1,319,680, "anchored-full", in `../../../seeds.json`: practice 1,319,651, the second look 1,319,652 to 656, the rest held. The counted hands are the deciding test's own (1,318,931 to 936).
+
+## Checked before anybody else runs it
+
+The helper was tried here with a stand-in that plays no hands (shares, turns, a stop and a second start, packing, refusing without the stranger) and once with the real program on 6 practice hands: `odd` 0. The option `known=` has its tests on all three streets (`engine/crates/search/tests/live.rs`).
