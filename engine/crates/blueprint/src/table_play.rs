@@ -129,6 +129,10 @@ pub struct ReadRules {
     /// range questions ([`Strategy`], [`TableBlueprint::mapped_action_prob_for_range`]), not in what the file stores
     /// ([`TableBlueprint::stored_by_group`], [`TableBlueprint::mapped_readings_of`]).
     pub small_folds: bool,
+    /// The same only against tiny bets and raises, those that [`ReadRules::tiny_check`] would read as a check (a raise: as a call) if it
+    /// could. Ordinary people's small bets are honest, and folding less to all of them costs
+    /// (`docs/research/runs/adapting/README.md`); hardly anybody makes tiny ones.
+    pub tiny_folds: bool,
 }
 
 /// [`ReadRules::near_all_in`]: a raise commits the raiser when what it leaves behind is at
@@ -139,8 +143,9 @@ pub const NEAR_ALL_IN_BEHIND: f64 = 0.25;
 
 impl ReadRules {
     /// Rules as a name writes them: `none`, or `never-all-in`, `last-node`, `limp-hu`,
-    /// `near-all-in`, `multiway-raise-all-in`, `nearest`, `tiny-check` and `small-folds` joined by `+` (not a comma, which separates
-    /// the files of a list such as `table-match --strategies`). `small-bets` is `tiny-check` and `small-folds` together.
+    /// `near-all-in`, `multiway-raise-all-in`, `nearest`, `tiny-check`, `tiny-folds` and `small-folds` joined by `+` (not a comma, which separates
+    /// the files of a list such as `table-match --strategies`). `tiny-bets` is `tiny-check` and `tiny-folds` together, `small-bets`
+    /// `tiny-check` and `small-folds`.
     pub fn parse(text: &str) -> Result<ReadRules, String> {
         let mut rules = ReadRules::default();
         if text == "none" {
@@ -156,11 +161,13 @@ impl ReadRules {
                 "nearest" => rules.nearest = true,
                 "tiny-check" => rules.tiny_check = true,
                 "small-folds" => rules.small_folds = true,
+                "tiny-folds" => rules.tiny_folds = true,
+                "tiny-bets" => (rules.tiny_check, rules.tiny_folds) = (true, true),
                 "small-bets" => (rules.tiny_check, rules.small_folds) = (true, true),
                 _ => {
                     return Err(format!(
                         "read={text}: none, or a list of never-all-in, last-node, limp-hu, \
-                         near-all-in, multiway-raise-all-in, nearest, tiny-check, small-folds and small-bets"
+                         near-all-in, multiway-raise-all-in, nearest, tiny-check, tiny-folds, tiny-bets, small-folds and small-bets"
                     ))
                 }
             }
@@ -189,11 +196,13 @@ impl ReadRules {
         if self.nearest {
             words.push("nearest");
         }
-        match (self.tiny_check, self.small_folds) {
-            (true, true) => words.push("small-bets"),
-            (true, false) => words.push("tiny-check"),
-            (false, true) => words.push("small-folds"),
-            (false, false) => {}
+        match (self.tiny_check, self.small_folds, self.tiny_folds) {
+            (true, true, tiny) => words.extend(["small-bets"].into_iter().chain(tiny.then_some("tiny-folds"))),
+            (true, false, true) => words.push("tiny-bets"),
+            (check, small, tiny) => {
+                let each = [(check, "tiny-check"), (small, "small-folds"), (tiny, "tiny-folds")];
+                words.extend(each.into_iter().filter(|e| e.0).map(|e| e.1));
+            }
         }
         if words.is_empty() {
             "none".into()
@@ -246,7 +255,7 @@ struct Place {
     /// With [`ReadRules::last_node`], where `node` is `None`: the last decision point where
     /// the seat to act acted on the tree, and the abstract line there.
     fallback: Option<(u32, State)>,
-    /// With [`ReadRules::small_folds`], what is left of the file's folds here; 1 where nothing changes.
+    /// With [`ReadRules::small_folds`] or [`ReadRules::tiny_folds`], what is left of the file's folds here; 1 where nothing changes.
     left: f64,
 }
 
@@ -589,7 +598,7 @@ impl<B: Bucketer> TableBlueprint<B> {
                 skip &= !(1 << m.seat);
             } else if let Some(at) = node {
                 let seat = seat_of(m.seat as usize);
-                if self.rules.small_folds && matches!(m.action, Action::RaiseTo(_)) {
+                if (self.rules.small_folds || self.rules.tiny_folds) && matches!(m.action, Action::RaiseTo(_)) {
                     left = self.folds_left(at, &abs, &real, m.action);
                 }
                 node = if tree.node(at).player as usize != seat {
@@ -788,14 +797,18 @@ impl<B: Bucketer> TableBlueprint<B> {
         raises.fold(f64::INFINITY, f64::min)
     }
 
-    /// With [`ReadRules::small_folds`]: what is left of the folds to the bet `action`, made at decision point `at`.
+    /// With [`ReadRules::small_folds`] or [`ReadRules::tiny_folds`]: what is left of the folds to the bet `action`, made at decision point `at`.
     fn folds_left(&self, at: u32, abs: &State, real: &State, action: Action) -> f64 {
         let Action::RaiseTo(to) = action else {
             return 1.0;
         };
         let (x, s) = (pot_fraction(real, to), self.smallest(at, abs));
         let all_in = real.legal_actions().raise.map(|r| r.max_to) == Some(to);
-        if real.street() == Street::Preflop || all_in || !s.is_finite() || x >= s { 1.0 } else { x * (1.0 + s) / (s * (1.0 + x)) }
+        if real.street() == Street::Preflop || all_in || !s.is_finite() || x >= s {
+            return 1.0;
+        }
+        let tiny = map_size(&[0.0, s], x).nearest() == 0;
+        if self.rules.small_folds || tiny { x * (1.0 + s) / (s * (1.0 + x)) } else { 1.0 }
     }
 
     /// With [`ReadRules::tiny_check`]: how move `i` of the hand is read if it is a tiny bet that may be read as a check, by all that has

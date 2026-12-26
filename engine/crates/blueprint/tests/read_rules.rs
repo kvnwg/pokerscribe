@@ -42,6 +42,7 @@ fn rules_are_named_and_split_from_a_file_name() {
             nearest: false,
             tiny_check: false,
             small_folds: false,
+            tiny_folds: false,
         }
     );
     let near = ReadRules {
@@ -955,15 +956,16 @@ fn tiny_check_answers_a_tiny_bet_as_a_check() {
 
 /// `tiny_check` never leaves the tree where the hand stays on it without the rule: random hands with tiny bets in every position, checks
 /// before them, and calls, folds and raises behind them. A tiny bet that everybody called is a street that was checked, whoever made
-/// it. `small_folds` changes no reading, and in the answers only folds to small bets, for one hand as for a range.
+/// it. `small_folds` and `tiny_folds` change no reading, and in the answers only folds to small bets, for one hand as for a range.
 #[test]
 fn the_small_bet_rules_keep_the_hand_on_the_tree_and_change_only_what_they_say() {
     for n in [2, 3] {
         let solver = table_trained(n, 40, if cfg!(debug_assertions) { 300 } else { 3_000 });
         let with = |words: &str| table_play(&solver).with_read_rules(ReadRules::parse(words).unwrap());
         let (off, check, both, folds) = (table_play(&solver), with("tiny-check"), with("small-bets"), with("small-folds"));
+        let (tiny, tiny_only) = (with("tiny-bets"), with("tiny-folds"));
         let mut rng = Rng::new(37 + n as u64);
-        let (mut otherwise, mut called_around, mut cut) = (0, 0, 0);
+        let (mut otherwise, mut called_around, mut cut, mut not_tiny) = (0, 0, 0, 0);
         for hand in 0..3_000 {
             let cards = deal(&mut rng, 2 * n + 5);
             let hole: Vec<[Card; 2]> = (0..n).map(|k| [cards[2 * k], cards[2 * k + 1]]).collect();
@@ -975,6 +977,7 @@ fn the_small_bet_rules_keep_the_hand_on_the_tree_and_change_only_what_they_say()
                 let public = PublicState::new(&real);
                 assert_eq!(folds.reading(&public), off.reading(&public));
                 assert_eq!(both.reading(&public), check.reading(&public));
+                assert_eq!(tiny.reading(&public), check.reading(&public));
                 if off.decision_point(&public).is_some() {
                     let at = check.decision_point(&public);
                     assert!(at.is_some(), "left the tree: {:?}", public.history());
@@ -989,7 +992,11 @@ fn the_small_bet_rules_keep_the_hand_on_the_tree_and_change_only_what_they_say()
                 }
                 // The answers with fewer folds.
                 let hole = real.hole_cards(real.current_player().unwrap());
-                for (rule, base) in [(&folds, &off), (&both, &check)] {
+                let left = |rule: &TableBlueprint<Category>| probs_of(rule, &real, hole).prob(Action::Fold);
+                // Only tiny ones: the same cut as for all small bets, or none.
+                assert!(left(&tiny_only) == left(&folds) || left(&tiny_only) == left(&off));
+                not_tiny += (left(&tiny_only) != left(&folds)) as usize;
+                for (rule, base) in [(&folds, &off), (&both, &check), (&tiny, &check), (&tiny_only, &off)] {
                     let (a, b) = (probs_of(base, &real, hole), probs_of(rule, &real, hole));
                     let moved = a.prob(Action::Fold) - b.prob(Action::Fold);
                     assert!((-1e-12..).contains(&moved));
@@ -1032,6 +1039,15 @@ fn the_small_bet_rules_keep_the_hand_on_the_tree_and_change_only_what_they_say()
                 }
             }
         }
-        assert!([otherwise, called_around, cut].iter().all(|&k| k > 300), "{otherwise} {called_around} {cut}");
+        assert!([otherwise, called_around, cut, not_tiny].iter().all(|&k| k > 300), "{otherwise} {called_around} {cut} {not_tiny}");
     }
+}
+
+#[test]
+fn the_small_bet_rules_have_names() {
+    for words in ["tiny-check", "tiny-folds", "small-folds", "tiny-bets", "small-bets", "small-folds+tiny-folds", "small-bets+tiny-folds", "never-all-in+near-all-in+tiny-bets"] {
+        assert_eq!(ReadRules::parse(words).unwrap().name(), words);
+    }
+    assert_eq!(ReadRules::parse("tiny-check+tiny-folds").unwrap().name(), "tiny-bets");
+    assert_eq!(ReadRules::parse("tiny-check+small-folds").unwrap().name(), "small-bets");
 }

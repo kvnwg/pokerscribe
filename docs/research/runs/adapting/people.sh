@@ -1,12 +1,12 @@
 #!/bin/bash
 # The people who learn: PLAN.md, part 2. $0, offline, four cores. A block of sessions that is there already isn't played again, so the same command goes on after a stop.
-#   bash people.sh OUT A|B|C|D|E|G|H|N (H: step G's half with the best bot)
+#   bash people.sh OUT A|B|C|D|E|G|H|N|O (H: step G's half with the best bot)
 # ADAPTING: folk's example `adapting`. FILE: big-tree-small. CARDS: the folder of its 200 card groups. TURNED (step E): the four habits as step C says, for example -1:1:1:-1.
 set -uo pipefail
 O=$1; STEP=$2; T=${CORES:-4}; mkdir -p "$O/people"
 file="file=blueprint:$FILE?tables=$CARDS&read=never-all-in+near-all-in&map=1"
 best="best=council:$FILE?tables=$CARDS&read=never-all-in+near-all-in&map=1&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5"
-mended="mended=${best#best=}"; mended=${mended/near-all-in/near-all-in+small-bets}
+mended="mended=${best#best=}"; mended=${mended/near-all-in/near-all-in+${MEND:-tiny-bets}}
 log() { echo "$(date -u +%FT%TZ) $*" >> "$O/steps.txt"; }
 block() { # NAME BOTS WHO CARDS FIRST SESSIONS HANDS ENDS
   local out="$O/people/$1.csv"; [ -s "$out" ] && return
@@ -30,5 +30,8 @@ case $STEP in
     plain="blueprint:$FILE?tables=$CARDS&read=never-all-in+near-all-in"
     block n "file=$plain&map=1;mended=$plain+small-bets&map=1;check=$plain+tiny-check&map=1;folds=$plain+small-folds&map=1" \
       still,tiny:0:0:0:0,both:0:0:0:0,one-tiny:0:0:0:0,fifth:0:0:0:0,quarter:0:0:0:0 1319256 1000 2000 1000 1000 ;;
+  O) # step O: the narrower form, on fresh cards with other people
+    plain="blueprint:$FILE?tables=$CARDS&read=never-all-in+near-all-in"
+    block o "file=$plain&map=1;tinybets=$plain+tiny-bets&map=1;check=$plain+tiny-check&map=1" still,tiny:0:0:0:0,both:0:0:0:0,one-tiny:0:0:0:0 1319259 5000 3000 1000 1000 ;;
   *) echo "no step $STEP"; exit 1 ;;
 esac

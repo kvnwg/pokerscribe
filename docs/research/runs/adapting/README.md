@@ -12,7 +12,7 @@ The owner's question of 26 December 2026: "How much does performance decline whe
 
 **It doesn't take a hundred thousand hands if somebody tells you. Five ordinary players who bet one big blind whenever they would have checked after the flop turn our file's +22 bb/100 into -9** ([below](#ordinary-people-who-are-told)).
 
-**The tiny bet can be mended for free, by two small rules and without training** ([below](#a-free-mend-for-the-tiny-bets)). After that, foreign sizes after the flop bring a learner nothing (-15 instead of +257). The big raises before the flop stay open: +372 instead of +488 with any size.
+**The tiny bet can be mended for free, by reading it as a check** ([below](#a-free-mend-for-the-tiny-bets)): with the told people the file then wins 17 instead of losing 9, and it loses nothing with the others. The big raises before the flop stay open.
 
 One learner sits against five of `big-tree`'s file, 100 big blinds, no rake, without the council. What the learner wins, in bb/100, when it has stopped learning and is judged:
 
@@ -47,24 +47,35 @@ The same two learners (many sizes, their play frozen) against five of the whole 
 
 ## A free mend for the tiny bets
 
-**Correction, 06:41 UTC.** The rows with rule 1 below were played with a fault that the manager found by reading the code: when somebody had checked, the next one bet tiny and a third one called, the file lost the thread of the hand and only called from there on (a check and a call had ended the street in our game, but not at the table). It is mended, with a test over random hands that the rule never leaves the tree where the hand stays on it without the rule, and both rules are in the file's reading now. **The word is `small-bets`** (`read=never-all-in+near-all-in+small-bets`): `tiny-check` (rule 1) and `small-folds` (rule 2) together. The rows are being played again with it. Rule 2 alone, as an instrument, didn't have the fault.
+**The file's answers to tiny bets can be mended without training anything, by the way it reads them. That wins back most of what the trick costs, and it wins a little more from ordinary people who don't know the trick.** One form is left to be judged, `tiny-bets`; the figures here are for its parts (step N, read at 07:09 UTC).
 
-**The way the file answers bets that are smaller than any it knows can be mended without training anything, and that closes the hole after the flop completely.** Two small rules, alone and together, each against new learners (one million hands, two trainings, judged on the same 300,000 hands as all others; steps L and M, read at 05:56 and 06:26 UTC), what the learner wins from five, bb/100:
+What the file wins from ordinary people, 2,000 sessions of 1,000 hands, the same people and cards in every column, bb/100, ± by session:
+
+| Who sits there | The file as it is | `tiny-check` | `small-folds` | Both (`small-bets`) |
+| --- | --- | --- | --- | --- |
+| The folk as they always play | +21.9 ± 0.8 | **+23.1 ± 0.8** | +18.9 ± 0.9 | +20.0 ± 0.9 |
+| Whoever would check after the flop bets one big blind | -9.2 ± 0.7 | **+17.3 ± 0.8** | -1.0 ± 0.9 | +20.2 ± 0.9 |
+| Tiny bets, and big raises before the flop | -20.3 ± 0.8 | **+11.3 ± 0.9** | -3.4 ± 0.9 | +17.9 ± 1.0 |
+| Only one of the five makes tiny bets | +13.1 ± 0.8 | **+18.3 ± 0.8** | +11.9 ± 0.9 | +17.2 ± 0.9 |
+| They bet a fifth of the pot instead of checking | +1.6 ± 0.8 | **+22.1 ± 0.9** | +0.4 ± 0.9 | +22.7 ± 1.0 |
+| They bet a quarter of the pot instead of checking | +5.3 ± 0.8 | +7.0 ± 0.8 | +3.4 ± 0.9 | +4.7 ± 0.9 |
+
+- **`tiny-check` gains in every row,** with the people who play as always 1.19 ± 0.17. The first bet of a street after the flop is read as a check if it lies nearer to a check than to the smallest bet that the file knows there (a third of the pot or more, so the border is at a seventh or above). The file then calls it where it would have checked, raises where it would have bet, and doesn't fold. Where a check can't be answered so (our seat had checked before it, somebody has folded to it), it stays the smallest bet. A street on which it was only called was a street that was checked, so the pot in the file's head stays right.
+- **`small-folds` costs 3.03 ± 0.29 with ordinary people.** It folds less to every bet that is smaller than the file knows. Ordinary people's small bets are honest, so that calls too much. Against a learner it closes the hole (below). By the rule written before, it is out, and `small-bets` with it (-1.89 ± 0.32).
+- **`tiny-bets` is the form that is left:** `tiny-check`, and fewer folds only against bets and raises that really are tiny. It is judged on fresh cards now (step O).
+- **A quarter of the pot stays as it was.** It lies nearer to a third than to nothing.
+
+What a new learner with one million hands wins from five of the file, bb/100, two trainings, judged on the same 300,000 hands as all others:
 
 | The file | Foreign sizes only after the flop | Foreign sizes everywhere |
 | --- | --- | --- |
 | As it is | +257 ± 4 | +488 ± 9 |
-| Rule 1: a tiny bet is read as a check | +41 ± 4 | +360 ± 19 |
-| Rule 2: it folds less to small bets | **-19 ± 2** | +369 ± 12 |
-| Both | **-15 ± 3** | +372 ± 14 |
+| Folds less to small bets (`small-folds`, as an instrument) | **-19 ± 2** | +369 ± 12 |
 | For comparison: only the file's own sizes, the file as it is | -19 ± 1 | |
 
-- **With rule 2 foreign sizes after the flop are worth nothing any more** to a learner with a million hands. He loses as much as with our own sizes.
-- **What is left is the big raises before the flop,** all of it (+389 ± 12 for a learner who may use foreign sizes only there). They need answers that the file doesn't have, so they need training.
-- **Rule 1,** `read=never-all-in+near-all-in+tiny-check` (`ReadRules::tiny_check` in `engine/crates/blueprint/src/table_play.rs`, off unless named, with a test). The first bet of a street after the flop is read as a check if it lies nearer to a check than to the smallest bet that the file knows (about a third of the pot, so the border is about a seventh). The file then calls it where it would have checked, raises where it would have bet, and doesn't fold.
-- **Rule 2,** `small:` (`abr6::target::Small`, a measuring instrument so far, with a test). When the last bet after the flop is smaller than the smallest that the file knows there, its folds are cut in the proportion in which such a bet should be folded to less often, and what is cut is called.
-- Whoever only makes bets that the file knows never meets either rule.
-- **Against ordinary people the two differ,** and practice (100 sessions) says that rule 1 matters more there: people who were told of the tiny bet cost the file 30 ± 3, with rule 1 4 ± 3, with rule 2 18 ± 3, with both nothing (+3 ± 3). The count with 2,000 sessions and the whole best bot with rule 1 come next.
+- **So the hole after the flop is a matter of folding too much to small bets, and nothing else.** What is left is the big raises before the flop, all of it (+389 ± 12 for a learner who may use foreign sizes only there). They need answers that the file doesn't have, so they need training.
+- **Correction, 06:41 UTC.** The first rows with `tiny-check` (+41 and +360, with the instrument -15 and +372) were played with a fault that the manager found by reading the code: when somebody had checked, the next one bet tiny and a third one called, the file lost the thread of the hand and only called from there on. It is mended, with a test over random hands that the rules never leave the tree where the hand stays on it without them. Those rows are being played again. The table of people above is from after the mend.
+- Whoever only makes bets that the file knows never meets any of these rules. The words go into a name's `read=`: `read=never-all-in+near-all-in+tiny-bets` (`ReadRules` in `engine/crates/blueprint/src/table_play.rs`, off unless named).
 - **It is a proposal. Nothing is adopted by this page.**
 
 ## Ordinary people who are told
