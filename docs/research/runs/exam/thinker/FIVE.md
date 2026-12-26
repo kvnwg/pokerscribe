@@ -1,6 +1,6 @@
 # The next exam: `five` with today's council and `D`'s thinking, the whole bot at once
 
-**Status, 26 December 2026, 17:05 UTC: the plan and the kit stand and have been tried on lab files. Not closed: three things can't be known yet, and the kit refuses every counted hand until they are in.** $0, sixteen free machines, about 10 to 12 hours. Nobody has opened a row of any exam for this page. **Agreed as a plan with the sizes below (the manager, 17:04 UTC). It starts only by the manager's word,** after `five` is there and `D`'s first page is read.
+**Status, 26 December 2026, 17:35 UTC: the plan and the kit stand and have been tried on lab files. The reviewer found five faults in the program that reads it, and all five are mended ([below](#the-review-five-faults-all-mended)). Not closed: four things can't be known yet, and the kit refuses every counted hand until they are in.** $0, sixteen free machines, about 10 to 12 hours. Nobody has opened a row of any exam for this page. **Agreed as a plan with the sizes below (the manager, 17:04 UTC). It starts only by the manager's word,** after `five` is there and `D`'s first page is read.
 
 **Like you're five.** We have a new book (`five`). We have a helper that watches weak players (the council). And we have a bot that thinks for itself when a hand gets big (`D`). Put together that could be our best player ever. This exam asks whether all of it together really beats today's best bot, and whether every part pulls its weight.
 
@@ -27,13 +27,15 @@
 
 | | Question | Yes if | From |
 | --- | --- | --- | --- |
-| **1** | Is the file good by itself? | `five` with the council is adopted in the rented exam, and BR6 finds no hole in `five`'s own tree | The rented exam |
+| **1** | Is the file good by itself? | `five` with the council is adopted in the rented exam, `five` alone breaks no limit there, and BR6 finds no hole in `five`'s own tree | The rented exam |
 | **2** | Is the thinking good on this file? | The bot beats the same bot without its thinking clearly, and breaks none of `D`'s limits: weak kinds, strong files in both seatings, R+, both attackers | These rows |
 | **3** | Does the whole beat today's best? | A clear win over today's best (2.5 errors in test 1 and again in test 2), and the limits hold against it **and** against `big-tree` with the council and without thinking, so that they can't creep | These rows, `D`'s and the rented exam's |
 
 **Why not only question 3?** A far better file could carry thinking that does harm. On made-up rows that happens, and question 2 stops it. **Why not only 1 and 2?** Because thinking may bring less on a better file: there is less left to repair. Then both steps say yes, and the whole is still no better than `D` on `big-tree`. Only question 3 sees that.
 
-**The limits, unchanged:** 2 at each weak kind, 0.75 among strong files in both seatings, fcpa6 at most 5 more than from the plain file, wide-T at most 20 more than from R+. Errors included, as always.
+**The limits are `D`'s:** 2 at each weak kind, 0.75 among strong files in both seatings, fcpa6 at most 5 more than from the plain file, wide-T at most 20 more than from R+. Errors included, as always.
+
+**One is tighter than `D`'s (the manager, 17:24 UTC): wide-T may also win at most 20 more than from the same bot without its thinking.** `five` reads tiny bets and R+ doesn't, so `five` stands about 50 under R+ against wide-T before anybody thinks. Without the second line the thinking could have given him about 70 and still passed. It should cost a good bot nothing: `C`'s thinking took about 17 from him.
 
 ## How the whole is measured
 
@@ -75,6 +77,7 @@ The halves are written down now, before any row. The average is the same in all 
 | In `kit/settings-FIVE.json` | Who fills it | When |
 | --- | --- | --- |
 | `files.five.sha256`: `five`'s small form | The manager, from the training's machine | Before the first hand |
+| `files.five.made from`: the sha256 of the full file that the small form was made from | The same | Before the first hand. The page looks for it among the files that sat in the rented exam |
 | `candidate`: it says `D` | It stays `D`, unless `D`'s first page says "failed for good". Then it is `C`, one word | After `D`'s first page, about 19:00 UTC, before the first hand |
 | `patch` and `files.patch.sha256`: `five`'s own mend for big raises | claude/trainer-average-1 makes it. `"everybody"` if it has passed its checks and both files' patches are on the machines, else `null` for both bots | Before the first hand. If it comes later, the bot sits without it, and the short test "with the patch" follows as for `D` (`WITH_PATCH.md`) |
 | `against` | `D` or `C` if it passed its last page, else `council` | After `D`'s last page, before a row here is opened. A commit of its own |
@@ -88,7 +91,14 @@ The halves are written down now, before any row. The average is the same in all 
 
 ## How it is read
 
-Once, when every row and every line is there: `EXAM=FIVE python3 kit/new_file.py read`. There is no first page and no look on the way. The program refuses to say anything before. It also holds the rented raw rows against the rented page, figure by figure, and refuses rows from another exam.
+Once: `EXAM=FIVE python3 kit/new_file.py read`. There is no first page and no look on the way.
+
+**It says nothing** until every row is there and these lines are in: `against`, `rented`, `br6 in its own tree`, `tries before`. It also says nothing if
+- `D`'s exam fails its own look at itself (if its known bad bot won there, its rows mean nothing here either);
+- the rented exam played another `five` or another `big-tree` than the ones whose small forms sit here (sha256);
+- the rented raw rows and the rented page don't agree, figure by figure.
+
+**Its first line says "BUT NOT TO BE ADOPTED YET"** after three yeses, as long as nobody has looked for hidden holes in this very bot, nobody has tried to fool its notes, or `five` has no mend of its own for very big raises. These don't hold up the reading, because a bot that fails needn't be looked at.
 
 If all three questions say yes, it still isn't adopted by itself: **who becomes the best bot is the owner's decision,** and somebody must have tried to fool the notes of this very bot (the test that `D` passed, on `five`).
 
@@ -98,11 +108,25 @@ If all three questions say yes, it still isn't adopted by itself: **who becomes 
 | --- | --- | --- |
 | **Holes that only thinking opens.** BR6 can't play against a thinking bot | **Unknown** | The hole finder, 5 hours on one machine, on `five` with `D`. Nobody has been asked yet |
 | Without the mend for big raises in the exam, if it comes too late | Nothing for the comparison, both bots go without | The short test afterwards |
-| The rented rows are played without the mend. If both bots carry it here, what it adds to the one file more than to the other isn't counted | Small, not measured. It moves only after raises of 1.6 times ours or more | The mend's own checks |
+| The rented rows and `D`'s are played without the mend for big raises. If both bots carry it here, a part of what it adds isn't counted, or is counted for one bot only | About 0.1: on `big-tree` it was worth between -0.02 and +0.25 at these tables (`../../council/FROZEN_BIG_RAISES.md`). The page says so | The mend's own checks |
 | `D`'s rows count again here, and `D` may have become today's best with their help | It makes today's best look a little too good. So it can only cost a yes | |
 | A true loss of up to about 1 at one weak kind can pass | That much there | The limit of 2 with the error in it |
 
 **What each part meets:** strong files with four other ways of betting or sorting cards, one of them somebody else's bot; three kinds of weak players, new ones every 300 hands; two attackers with bets off the menu. No real people, and nobody who knows this bot's thinking.
+
+## The review: five faults, all mended
+
+claude/exam-thinker-review-1 read `kit/new_file.py` on 26 December (2d8ac832c, 17:21 UTC). **The arithmetic holds:** seats, signs, errors, nothing counted twice. What was wrong is what the page didn't ask. No row existed, and nothing that the machines play has changed.
+
+| | Fault | Now |
+| --- | --- | --- |
+| **1** | A `five` that breaks a limit when it stands alone still got its yes. The rented exam refuses it | Question 1 asks for it. The page names every limit that is broken or not settled |
+| **2** | wide-T's limit had no teeth: `five` stands about 50 under R+ | The same 20 against the same bot without its thinking too. **And if both bots carry the mend for big raises, it is the mended one:** that mend alone takes about 134 from wide-T, which would have hidden far more |
+| **3** | `D`'s exam may have failed its own look at itself, and nobody would have noticed | No verdict then |
+| **4** | Nobody checked that the rented `five` and this small form are the same file | The full files' sha256s have to be among those that sat there. `big-tree`'s stands already in the settings |
+| **5** | Lines that this page promises were missing: hole finder, tries before, the people who bet the least, the commit | All on the page. Without the hole finder a yes says "not to be adopted yet" |
+
+**Checked:** a test for each, which fails on the program as it was. The file cards that the rented exam's own reader prints, made up and real ones of 24 and 25 December, are understood as they are meant. 144 made-up pages of `C`'s and `D`'s exams come out the same, byte for byte.
 
 ## The trial, on lab files ($0)
 
@@ -117,8 +141,8 @@ If all three questions say yes, it still isn't adopted by itself: **who becomes 
 ## What has to happen, in order
 
 1. About 19:00 UTC: `D`'s first page. `five` comes out of its training, and its small form is made and checked.
-2. Two machines practise with it, about half an hour. The three empty lines go in. The headline "READY" names one commit.
-3. claude/exam-thinker-review-1 reads `kit/new_file.py`, as it did for `D` (the manager's yes, 17:04 UTC). It plays nothing, so the machines needn't wait for that, but no row is opened before.
+2. Two machines practise with it, about half an hour. The four empty lines go in. The headline "READY" names one commit.
+3. claude/exam-thinker-review-1 looks at the five mends in `kit/new_file.py`. It plays nothing, so the machines needn't wait for that, but no row is opened before.
 4. Sixteen machines play from one commit of main, after this kit has been merged there: `EXAM=FIVE MACHINE=n/16 bash docs/research/runs/exam/thinker/kit/kit.sh`. They needn't wait for the rented exam. If `five` fails there, stop them.
 5. `D`'s last page, the rented page, BR6 in `five`'s tree, the fooled notes and the hole finder on this bot.
 6. One reading.
