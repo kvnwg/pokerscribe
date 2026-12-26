@@ -303,6 +303,16 @@ What it says so far:
 
     No table is more than 0.9 errors apart. The gap plus 2 errors is 0.96, and below 0.5 was asked. **By the rule every page of this exam says it: with small pots looked at less often, a lean of up to 1.0 bb/100 at the weak tables isn't ruled out.** Both rows lean to the side that would flatter a bot. **For `C` it changes nothing:** its worst weak table is `formula`, +0.02 ± 0.28, so -0.5 with the exam's own error and -1.5 with such a lean on top, and the limit is -2.
 - **Why 4.5 times the hands gave no smaller error** (looked at after the reading). One hand of 162,000 did it. At `amateur` a pot of 3.5 big blinds at the flop grew to all the chips; in one row it counts once, in the other 5.7 times. The council lost 40 big blinds in it by its price, so there it lost 227, and that one session holds 63% of the spread at that table. Played again it is the same hand for hand, and the program weighs it as it should. **So what this comparison measures is mostly the draw of the small pots, hardly the notes.** Rule 14c counts without it.
+- **Rule 14c: holds** (read once on 26 December, 22:42 UTC, all six rows whole; `results/notes-14c/`). What the exam's shortcut reads too much for `cut` over the council, 54,000 hands a table:
+
+    | Table | Too much, bb/100 | Errors | At most (gap plus 2 errors) |
+    | --- | ---: | ---: | ---: |
+    | `formula` | -0.10 ± 0.14 | 0.7 | 0.38 |
+    | `amateur` | +0.07 ± 0.18 | 0.4 | 0.43 |
+    | `learned` | +0.34 ± 0.20 | 1.7 | 0.75 |
+    | **All three** | **+0.10 ± 0.10** | 1.0 | **0.31** (below 0.5 was asked) |
+
+    The council alone read exactly 0 on all 162,000 hands, as it must. No table reaches 1.0. **So looking at small pots less often stays, and what the exam's weak tables say can be off by about 0.3 on the whole and 0.75 at one table, not by 1.0.** It was measured with `cut`, a quick bot, on the lab's file: with a bot that thinks it would take weeks.
 - **At the table of people who bet the least one hand spreads much wider than elsewhere** (read once on 26 December, 07:05 UTC, for the spread and the time only; `odd` 0; `results/noise/tiny.txt`): 5.5 big blinds for the thinking bot on the mended reading minus today's best, against 2.6 to 4.1 at the exam's weak tables. A tiny bet at every turn makes for many changed moves in pots that go on. For the thinking alone, both on the mended reading, it is 3.7. 125,000 hands give errors of 1.6 and 1.0. The thinking takes 0.6 seconds a hand and its play-outs 0.3, on the lab file and a crowded machine.
 - **Rule 15: one of the two attackers finds hidden holes in our best file** (played by `claude/next-tree-lines-2` with the program of e34443822, read once on 26 December, 07:11 UTC; the 80 repeated deals of wide-T came out the same in every digit; rows in `kit/rows/attackers.tar.xz`). What they win more from `cut`, `big-tree` without its moves under 10%, on the same deals:
 
