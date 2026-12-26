@@ -1,6 +1,6 @@
 #!/bin/bash
 # The people who learn: PLAN.md, part 2. $0, offline, four cores. A block of sessions that is there already isn't played again, so the same command goes on after a stop.
-#   bash people.sh OUT A|B|C|D|E
+#   bash people.sh OUT A|B|C|D|E|G
 # ADAPTING: folk's example `adapting`. FILE: big-tree-small. CARDS: the folder of its 200 card groups. TURNED (step E): the four habits as step C says, for example -1:1:1:-1.
 set -uo pipefail
 O=$1; STEP=$2; T=${CORES:-4}; mkdir -p "$O/people"
@@ -20,5 +20,7 @@ case $STEP in
   C) block c "$file" still,fixed:1:0:0:0,fixed:-1:0:0:0,fixed:0:1:0:0,fixed:0:-1:0:0,fixed:0:0:1:0,fixed:0:0:-1:0,fixed:0:0:0:1,fixed:0:0:0:-1 1319251 0 2000 1000 1000 ;;
   D) block d "$file" still,learn,coin 1319252 0 200 30000 300,1000,3000,10000,30000 ;;
   E) for i in 0 1 2 3; do block "e-$((25 * i))" "$file;$best" "still,fixed:$TURNED" 1319253 $((25 * i)) 25 1000 1000; done ;;
+  G) block g-file "$file" still,big:0:0:0:0,big:1:1:0:0 1319256 1000 2000 1000 1000
+    for i in 0 1 2 3; do block "g-$((25 * i))" "$file;$best" still,big:0:0:0:0,big:1:1:0:0 1319256 $((25 * i)) 25 1000 1000; done ;;
   *) echo "no step $STEP"; exit 1 ;;
 esac

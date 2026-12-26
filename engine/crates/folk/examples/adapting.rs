@@ -9,6 +9,7 @@
 //! NAME is any agent of `search::agents`. Everybody at the table is of the same sort: `still` people play as they always do, to the last move as [`folk::Person`].
 //! `learn`: each has four habits ([`HABITS`]) and turns them the way that has paid at this table so far. `coin`: the same, but a coin says what each hand
 //! has taught, so they drift as far by luck alone and learn nothing. `fixed:A:B:C:D`: the four habits are turned from the first hand and stay there.
+//! `big:A:B:C:D`: the same, and whoever raises before the flop raises big, to [`BIG`] big blinds (one more for each limper), or to so many times a bet that stands.
 //!
 //! **What a habit is.** The chance of one thing against the other (play on or fold, raise or call, bet or check), with its odds multiplied by e^(turn x level), the
 //! level from -1 to 1. **What teaches.** A close decision: one that the habit's two ends would decide differently with the same dice. What the person won from
@@ -39,6 +40,8 @@ const CARDS: std::ops::RangeInclusive<u64> = 1_319_241..=1_319_280;
 const HABITS: usize = 4;
 /// Before anything has happened, a close decision is thought to come out this far from its mean, in big blinds, and that thought weighs as much as so many of them.
 const SPREAD: (f64, f64) = (10.0, 5.0);
+/// How big `big` people raise before the flop.
+const BIG: f64 = 6.0;
 /// Close decisions until a habit may turn half way.
 const SLOW: f64 = 20.0;
 
@@ -95,6 +98,7 @@ enum Sort {
     Learn,
     Coin,
     Fixed([f64; HABITS]),
+    Big([f64; HABITS]),
 }
 
 impl Sort {
@@ -105,9 +109,13 @@ impl Sort {
             "coin" => return Ok(Sort::Coin),
             _ => {}
         }
-        let levels: Option<Vec<f64>> = name.strip_prefix("fixed:").and_then(|x| x.split(':').map(|v| v.parse().ok().filter(|v: &f64| v.abs() <= 1.0)).collect());
-        let four = levels.and_then(|x| <[f64; HABITS]>::try_from(x).ok());
-        four.map(Sort::Fixed).ok_or_else(|| format!("{name}: still, learn, coin or fixed:A:B:C:D, each from -1 to 1"))
+        let (word, levels) = name.split_once(':').unwrap_or((name, ""));
+        let levels: Option<Vec<f64>> = levels.split(':').map(|v| v.parse().ok().filter(|v: &f64| v.abs() <= 1.0)).collect();
+        match (word, levels.and_then(|x| <[f64; HABITS]>::try_from(x).ok())) {
+            ("fixed", Some(four)) => Ok(Sort::Fixed(four)),
+            ("big", Some(four)) => Ok(Sort::Big(four)),
+            _ => Err(format!("{name}: still, learn, coin, fixed:A:B:C:D or big:A:B:C:D, each from -1 to 1")),
+        }
     }
 }
 
@@ -153,6 +161,21 @@ fn their_raise(person: &Person, view: &View<'_>, dice: &mut Rng) -> Action {
     raise_to(net, view, &sizes, size, dice.below(INSIDE as u64) as usize)
 }
 
+/// A big raise before the flop; all in where the people's own raises are, if hardly anything would be left.
+fn big_raise(view: &View<'_>) -> Action {
+    let (me, blind, stands) = (view.seat(), view.big_blind() as f64, view.max_bet() as f64);
+    let to = if stands > blind {
+        BIG * stands
+    } else {
+        // Whoever has put in a whole big blind without being the big blind has limped.
+        let limpers = (0..view.num_players()).filter(|&i| i != view.big_blind_seat() && !view.is_folded(i) && view.bets()[i] as f64 == blind).count();
+        (BIG + limpers as f64) * blind
+    };
+    let all = (view.stacks()[me] + view.bets()[me]) as f64;
+    let pot = view.pot() as f64 + to.min(all) - view.bets()[me] as f64;
+    view.raise_to(if all - to <= 0.25 * pot { all } else { to } as nlhe::Chips)
+}
+
 impl Turning {
     /// Decides one thing by the number `x`, below 1: whether they do more of the habit. `chance`: how likely that is as they always play, given that it is
     /// open at all, which it is below `open`.
@@ -171,7 +194,7 @@ impl Player for Turning {
     fn begin_session(&mut self, session: u64) {
         self.person.begin_session(session);
         self.habits = Default::default();
-        self.levels = if let Sort::Fixed(levels) = self.sort { levels } else { [0.0; HABITS] };
+        self.levels = if let Sort::Fixed(levels) | Sort::Big(levels) = self.sort { levels } else { [0.0; HABITS] };
         self.open.clear();
         LEVELS.with_borrow_mut(|all| all[self.number] = self.levels);
     }
@@ -200,7 +223,9 @@ impl Player for Turning {
             }
             (_, false) => (0.0, self.more(view, 3, raise, 1.0, x, coin())),
         };
-        if x < rises {
+        if x < rises && street == 0 && matches!(self.sort, Sort::Big(_)) {
+            big_raise(view)
+        } else if x < rises {
             their_raise(&self.person, view, &mut dice)
         } else if x < on {
             view.check_or_call()
