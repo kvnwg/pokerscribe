@@ -5,7 +5,7 @@
 //!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|fcpa6|trap6|wide-t|folk:still|folk:tiny
 //!       [--his NAME] [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--whole-from BB] [--threads 4] [--each no]
-//!       [--done FILE] [--minutes M]
+//!       [--done FILE] [--minutes M] [--detail 1]
 //! ```
 //!
 //! The numbers are begun in their order. `--done`: what an earlier run wrote, its numbers aren't played again. `--minutes`: no number is begun
@@ -26,6 +26,9 @@
 //! is a tuning seed of the folk's, a table number is a session in which their mood goes up and down with the plain file at the table, and the way `all`
 //! can't be had. `file` in a row: what the plain file wins there. Read with
 //! `docs/research/runs/exam/thinker/read.py`.
+//!
+//! `--detail 1`: a further line `{"number", "detail"}` with every fork by itself: deal, street, players, pot, call, value, how far apart, and what each of
+//! the bot's kinds of move wins in the place of each of the file's (`exam::forks::KINDS`). Read with `docs/research/runs/anchored/programs/where.py`.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -33,7 +36,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use arena::Agent;
-use exam::forks::{Acts, Arm, Five, Frozen, Hands, Job, Plays, Remembers, Shared, Sums};
+use exam::forks::{Acts, Arm, Five, Fork, Frozen, Hands, Job, Plays, Remembers, Shared, Sums};
 use exam::holes::Cut2;
 use exam::minds::{Both, Noted};
 use exam::tiny::Tiny;
@@ -195,7 +198,11 @@ fn main() -> Result<(), String> {
     let (first, count) = (number("--first", 0.0)? as u64, number("--count", 1.0)? as u64);
     let pool = rayon::ThreadPoolBuilder::new().num_threads(number("--threads", 4.0)? as usize).build().map_err(|e| e.to_string())?;
     let short = |x: f64| (x * 100.0).round() / 100.0;
-    let single = args.get("--each") != Some(&"no");
+    let (single, detail) = (args.get("--each") != Some(&"no"), args.contains_key("--detail"));
+    let fork = |f: &Fork| {
+        let kinds: Vec<_> = (0..25).filter(|i| f.kinds[i / 5][i % 5] != 0.0).map(|i| json!([i / 5, i % 5, short(f.kinds[i / 5][i % 5])])).collect();
+        json!([f.deal, f.street, f.players, f.pot, f.call, short(f.value), (f.apart * 1e4).round() / 1e4, kinds])
+    };
     let arm = |s: &Sums| {
         json!({
             "chips": short(s.chips), "ways": s.ways.map(short), "noise": s.noise.map(|x| x.round()), "streets": s.streets.map(short),
@@ -227,6 +234,9 @@ fn main() -> Result<(), String> {
             let arms: Vec<_> = row.arms.iter().map(arm).collect();
             let each: Vec<Vec<_>> = row.each.iter().filter(|_| single).map(|x| x.iter().map(|h| h.map(short)).collect()).collect();
             println!("{}", json!({"number": n, "hands": row.hands, "seconds": short(from.elapsed().as_secs_f64()), "file": short(row.file), "arms": arms, "each": each}));
+            if detail {
+                println!("{}", json!({"number": n, "detail": row.forks.iter().map(|x| x.iter().map(fork).collect::<Vec<_>>()).collect::<Vec<_>>()}));
+            }
         }
     });
     if let Some(e) = wrong.into_inner().expect("no panic") {

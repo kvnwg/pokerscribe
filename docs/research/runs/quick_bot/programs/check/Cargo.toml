@@ -1,0 +1,10 @@
+[package]
+name = "same-as-sealed"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+quick = { path = "../../../../../../engine/crates/quick" }
+
+[workspace]

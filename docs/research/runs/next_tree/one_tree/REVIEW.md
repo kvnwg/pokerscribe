@@ -2,7 +2,7 @@
 
 **A fresh session read the kit at commit 4e624b802 on 26 December 2026, before anything was launched. Its verdict: go with changes.** The nine points and the manager's decision on each came at 07:36 UTC. This page says what was done. The same reader looks a second time once the kit is closed. $0, nothing launched.
 
-**In short:** eight points are done. The ninth thing, the dry run with `wide`, waits for this machine until about 10:30 UTC (point 5). The one that mattered most was point 6: a finished file could have been deleted with its machine.
+**In short:** eight points are done. The ninth thing, the dry run with `wide`, passed on another machine at 11:09 UTC (point 5, `dry_run/README.md`). The one that mattered most was point 6: a finished file could have been deleted with its machine.
 
 | | What the reader found | What was done | Where |
 | --- | --- | --- | --- |
@@ -15,6 +15,8 @@
 | **7** | Three things about the money that the owner wasn't told | All three are in his five lines and in the price's part: it is a second full-size training, beyond the plan's one. The exam's money reaches for one more exam, which needs a chance of one half or more. The speeds come from small machines. **The chance is worked out:** with `wide`'s lab figures 0.71 if half of the lead is left at full size, 0.22 if a quarter is left. About 0.5 bb/100 has to be left for an even chance | `README.md`, top and "What the whole answer costs"; `chances.py` |
 | **8** | The first lines left out that `wide` lost at equal memory (-0.40 ± 0.15) and won with 36 card groups, not 200 | Both are in line 4 and in the table, with what follows: a bigger tree only pays with as many card groups and enough training for each number, hence the finer-cards test | `README.md`, top |
 | **9** | Small things. A trainer that hangs silently would run until the cap (about $5.70). Sharing's one measured cost was missing. The exam cut BR6 off after an hour where 80 minutes are expected | **A watchdog:** after 15 minutes without a word the job tells the trainer to save, three minutes later it kills it, and the next start goes on from the last saved state. (15 and not 10, because loading and saving are silent; it normally speaks every two minutes.) Sharing's cost, 10 ± 5 more for the attacker with many sizes, is in part 4. BR6 gets 147 minutes (commit 1ed9843e0) | `tools/full_size/job.py`; `README.md`, parts 4 and 6; `tools/exam/job.py` |
+
+**After both looks, at 09:10 UTC, the raise to 6 was read, and it is out** (point 2 saw it coming): 3.02 ± 0.20 at the weak tables. The kit's first word is `five` now, `six` without that raise. The program, the machine, the limits and the cap are `six`'s; smaller are the places (5,496,955,745), the memory and the files. `five` gets a dry run of its own (`README.md`, part 7).
 
 **The heading that didn't exist** (`LAUNCH.md`, step 8) points to part 6 now.
 

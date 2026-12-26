@@ -10,6 +10,8 @@
 - **With a second opening bet (`rich2`) it is worse:** -0.49 ± 0.15 among strangers and -1.59 ± 0.17 at weak tables. That idea is dropped for trainings of this length.
 - **What came next (09:10 UTC, `DECIDE.md`): a first raise to 6 blinds doesn't belong in the tree.** Knowing it costs 3.0 ± 0.2 at the weak tables. **`five`** (`rich` and a re-raise of 2 pots) does not have that fault: +0.82 ± 0.20 at weak tables and +0.48 ± 0.16 among strangers against today's tree, and the attacker with many sizes wins 82 ± 7 less.
 - **What comes now:** `five` against `wide`, the plain bigger tree that has passed its own test, 160 minutes each. **Until that is read, `wide` stays the tree to propose.**
+- **A learner who only plays and learns** (09:26 UTC, `GAIN.md`) wins 126 ± 6 bb/100 from five of `five` when the free rule for tiny bets is on, and 298 ± 4 without it. The raise to 6 doesn't take a clear part of the 126. What is left is before the flop.
+- **The three trees side by side, for the proposal:** `CHOICE.md`.
 
 | Minus today's tree (`mwi`), 40 minutes each, bb/100 | `mwi-s`: shared, same sizes | **`rich`: shared, more sizes** | `rich2`: and a second open |
 | --- | --- | --- | --- |
@@ -113,6 +115,7 @@ Counted by `engine/crates/abstract_game/examples/shared_sizes.rs`. **Places** ar
 | 1,000 on the flop, 300 on the river | 7.93 | 0.32 |
 | The second open instead (`rich2`), 200 everywhere | 9.15 | None, 0.90 too many |
 
+- **Corrected on 26 December, 12:15 UTC: the trainer can't do any of the three rows with finer cards as it is.** It takes at most 256 card groups on a street, and this table only counted the memory. `FINER_FIVE.md` has the small patch that lifts it, and the test that asks whether finer cards pay.
 - **More card groups on the flop are cheap: five times as many cost 0.52 billion places.** Few decisions lie there.
 - **The second open and more card groups don't both fit** on today's machine (128 GB).
 - **What they would bring isn't known.** In our own early tests more card groups didn't show against attackers (Phase 5), and heads-up 200 beat 50 by 3.6. New card tables would be needed, and an own lab test before anybody pays for them.

@@ -102,6 +102,8 @@ What is proven, in `engine/crates/exam/tests/forks.rs`:
 
 ## Safety: what search under the council changes for an attacker
 
+**Since 26 December, 10:28 UTC, this test is played for the bot that sits the exam, `C`: [`FOOLED.md`](FOOLED.md).** `C` passed. The one below, for `full`, stopped at 24 of 32 replayed sets and stays unread.
+
 **In plain words.** The council believes its notes. Somebody could act like a beginner for a few hands, wait until the council trusts them, and then use what they know. Today's council is safe enough against that, because whoever wants to fool it has to pay first. Now search sits under it. Does that make fooling it worth more? And does the council take a good thinker for a beginner? Both get measured. The first look at the code is good news.
 
 ### What the code says

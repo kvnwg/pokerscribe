@@ -21,9 +21,11 @@ import subprocess
 import sys
 import time
 
+from tools.cloud import settings as cloud
 from tools.cloud.supervisor import ARTIFACTS, STATUS, UNSENT, remote_checkpoints
 from tools.full_size import job as J
 from tools.full_size import kit as K
+from tools.full_size import small_form
 from tools.s1b_b.job import sha256_of, tree_digest
 
 spec = importlib.util.spec_from_file_location("big_tree_rehearse", os.path.join(K.RUNS, "big_tree", "dry_run", "rehearse.py"))
@@ -45,6 +47,7 @@ def option(name: str, default: str) -> str:
 
 AT, ROOM, CAP = [int(x) for x in option("--at", "80000,160000,282000").split(",")], float(option("--room", "1000")), float(option("--cap", "0"))
 SAME_DISK = "--same-disk" in sys.argv and not sys.argv.remove("--same-disk")
+SHARD = int(option("--shard-deals", "1000"))        # of 4,000 deals: each process loads its files again, so fewer of them are quicker
 OUTAGE = "--outage" in sys.argv and not sys.argv.remove("--outage")
 
 
@@ -122,7 +125,7 @@ class Rehearsal(R.Rehearsal):
         cfg["training"].update(cores=n, round=1000, at=AT, end_by=end_by, slowest=1, slowest_start=1, least_seconds=5, calibration={"after_seconds": 20}, trainer=self.trainer())
         if "places" in cfg["training"]:
             cfg["training"]["places"] = self.PLACES
-        few = {"deals": 4000, "shard_deals": 1000, "seed": self.OTHERS}
+        few = {"deals": 4000, "shard_deals": SHARD, "seed": self.OTHERS}
         for c in cfg["matches"].values():
             c.update(few)
         self.measures(cfg, few)
@@ -137,11 +140,46 @@ class Rehearsal(R.Rehearsal):
         """As the bigger tree's, with the plain file beside R4. With ``--cap`` a machine costs a dollar a minute."""
         real, more = R.run_config, [{"run": PLAIN_RUN, "pattern": os.path.basename(self.beside)}]
         money = {"machine_per_hour": 60.0, "ip_per_hour": 0.0, "disk_per_hour": 0.0, "budget_margin_seconds": 60.0, "budget_usd": CAP + J.AFTER / 60 + 1} if CAP else {}
-        R.run_config = lambda *a, **kw: real(*a, **{**kw, **money, "reuse_artifacts": kw["reuse_artifacts"] + more})
+        last = {"last_args": self.last_args(), "last_seconds": 900.0} if self.last_args() else {}
+        R.run_config = lambda *a, **kw: real(*a, **{**kw, **money, **last, "reuse_artifacts": kw["reuse_artifacts"] + more})
         try:
-            return super().machine(name, config, fresh)
+            self.started = [*getattr(self, "started", []), super().machine(name, config, fresh)]
+            return self.started[-1]
         finally:
             R.run_config = real
+
+    @staticmethod
+    def last_args() -> list:
+        """The settings example's own: what the machine does once the run is over."""
+        return cloud.load(R.SETTINGS, environ={}, require_file=True).trainer_last_args
+
+    def small_form(self, disk: str, last: dict) -> None:
+        """The last file's small form came last of all into the bucket, and there the engine finds not one other number in it."""
+        there = os.path.join(self.bucket, R.RUN, "artifacts")
+        x = json.load(open(os.path.join(there, small_form.RECORD)))
+        assert x.get("of") == last["file"] and x["of_sha256"] == last["sha256"], x
+        path = os.path.join(there, x["file"])
+        assert (os.path.getsize(path), sha256_of(path)) == (x["bytes"], x["sha256"]) and x["numbers"] == (self.PLACES or x["numbers"]), x
+        found = subprocess.run([self.engine, "small", "check", os.path.join(there, last["file"]), path], check=True, capture_output=True, text=True)
+        assert json.loads(found.stdout.splitlines()[-1])["the_same"] is True, found.stdout
+        others = [y for y in os.listdir(there) if y not in (x["file"], small_form.RECORD)]
+        assert os.path.getmtime(path) >= max(os.path.getmtime(os.path.join(there, y)) for y in others), "something the run needs went up after it"
+        assert R.read_json(self.st, R.STATE)["detail"].endswith("the last step: done"), R.read_json(self.st, R.STATE)
+        self.report["small_form"] = x
+
+    def run(self) -> None:
+        """A rehearsal that fails takes its machines' programs with it: left alone, they would train on beside the next try."""
+        try:
+            self.steps()
+        except BaseException:
+            for p in getattr(self, "started", []):
+                if p.poll() is None:
+                    for pid in [p.pid] + R.descendants(p.pid):
+                        try:
+                            os.kill(pid, 9)
+                        except ProcessLookupError:
+                            pass
+            raise
 
     def unsent(self, disk: str, blocked: str, cfg: str) -> None:
         """Machine 2 has ended, and the bucket doesn't have its last file. The machine's next start brings it there."""
@@ -154,7 +192,7 @@ class Rehearsal(R.Rehearsal):
         assert sum(1 for _ in open(os.path.join(disk, R.J.J.TRAIN_LOG))) == trained, "a start after the end trained again"
         self.report["outage"] = {"seconds": time.time() - t0, "file": os.path.basename(blocked)}
 
-    def run(self) -> None:
+    def steps(self) -> None:
         self.plain_file()
         cfg = self.config()
         t0, p = time.time(), self.machine("machine-1", cfg)
@@ -219,6 +257,8 @@ class Rehearsal(R.Rehearsal):
             assert info["iterations"] == x["iterations"], info
             infos.append(info)
             exports.append({"file": x["file"], "bytes": x["bytes"], "sha256": x["sha256"], "fingerprint": info.get("fingerprint")})
+        if self.last_args():
+            self.small_form(d2, s["training"]["files"][-1])
         self.checks(first, second, log, infos)
         self.report["machine_2"] = {"seconds": time.time() - t0, "resumed_at": [x["iterations"] for x in second]}
         self.report.update(room=ROOM, cap=CAP, same_disk=SAME_DISK, points=points, outcome=s["outcome"], exports=exports, sessions=len(log),

@@ -87,6 +87,7 @@ RESTORE_BATCH_BYTES = 64 * 1000 ** 3
 TRANSFER_FLOOR_BYTES_PER_SECOND = 10 * 1000 * 1000
 
 FINAL_STATES = ("done", "failed", "budget", "stopped")
+LAST_SPARE_SECONDS = 600.0      # a last step (last_step) has to end this long before the cap
 UNSENT = "unsent"       # the stop reason, and state.json's list, when big files are on the machine's disk alone
 
 # A run whose artifacts hold this file is a benchmark (tools/gtowizard/job.py writes it): its
@@ -100,6 +101,8 @@ DEFAULTS = {
     "gcloud": ["gcloud"],
     "trainer": None,
     "trainer_args": [],
+    "last_args": [],
+    "last_seconds": 900.0,
     "config": None,
     "checkpoint_dir": None,
     "work_dir": None,
@@ -1716,6 +1719,98 @@ class Supervisor:
                      f"the disk keeps them")
         return left
 
+    def last_step(self) -> str:
+        """``last_args``: a run is done and all of it is in the bucket. The trainer's program runs
+        once more with these words behind its command, for something that is only nice to have,
+        and what it wrote goes up too. It gets ``last_seconds``, and never the last ten minutes
+        before the cap. Whatever comes of it, the run ends as it would have ended: if the program
+        fails or is late, if the machine goes down or an upload fails, its big files are deleted,
+        so that no file of this step keeps the machine. Before the final state: recover deletes
+        a finished run's machine at once. Returns what became of it, for that state."""
+        rate, new = self._rates(), []
+        room = 1e9 if rate <= 0 else (float(self.cfg["budget_usd"]) - self.cost()["total_usd"]) \
+            * 3600.0 / rate - LAST_SPARE_SECONDS
+        limit = float(self.cfg["last_seconds"])
+        if room < min(limit, 300.0):
+            said = f"no last step: {max(0.0, room) / 60:.0f} minutes of room under the cap"
+            self.log(said)
+            return said
+        t0, limit = time.time(), min(limit, room)
+        end, before = t0 + limit, {n for n, _st in self._artifacts_here()}
+
+        def over() -> str | None:
+            if self._going_down():
+                return "the machine is going down"
+            if self.user_stop:
+                return "a stop was asked for"
+            return f"it isn't done after {limit / 60:.0f} minutes" if time.time() >= end else None
+
+        try:
+            why = self._last_program(over)
+            new = [n for n, _st in self._artifacts_here() if n not in before]
+            if why is None:
+                # In a thread: gcloud itself may take an hour over an upload that hangs.
+                lane = threading.Thread(target=self.flush_big, args=(None,), daemon=True)
+                lane.start()
+                while lane.is_alive() and why is None:
+                    lane.join(timeout=0.2)
+                    why = over() if lane.is_alive() else None
+                missing = [n for n, _size in self.big_left() if n in new]
+                if why is None and missing:
+                    why = f"{', '.join(missing)} didn't get through to the bucket"
+        except Exception as e:                              # nothing here may cost a finished run
+            why = f"{type(e).__name__}: {e}"
+            new = [n for n, _st in self._artifacts_here() if n not in before]
+        if why is not None:
+            for name in new:
+                path = os.path.join(self.ckdir, name)
+                try:
+                    if os.path.getsize(path) >= SMALL_ARTIFACT_BYTES:
+                        os.unlink(path)
+                except OSError as e:
+                    self.log(f"{name} not deleted: {e}")
+        self.flush_small(time.time() + 60.0)                # its record, whatever it says
+        said = f"the last step: {'done' if why is None else 'nothing, ' + why}"
+        self.log(f"{said} ({time.time() - t0:.0f} s)")
+        return said
+
+    def _artifacts_here(self) -> list[tuple[str, os.stat_result]]:
+        return local_artifacts(self.ckdir, self.cfg.get("artifact_patterns") or [],
+                               self.cfg["checkpoint_pattern"])
+
+    def _last_program(self, over) -> str | None:
+        """The last step's program, until ``over`` says why it has to end. None if it ended well."""
+        cmd = self.trainer_command(False) + list(self.cfg["last_args"])
+        self.log(f"the last step: {' '.join(cmd)}")
+        env = dict(os.environ, PYTHONUNBUFFERED="1", PSCLOUD_RUN=str(self.cfg["run"]),
+                   PSCLOUD_SESSION=str(self.session.get("session")))
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                stdin=subprocess.DEVNULL, cwd=self.work, env=env,
+                                start_new_session=True)
+        path = self.trainer_log_path or os.path.join(self.logdir, "trainer-last.log")
+        reader = threading.Thread(target=self._read_output, args=(proc, path), daemon=True)
+        reader.start()
+        why = None
+        while proc.poll() is None and why is None:
+            time.sleep(0.1)
+            why = over()
+        # What it started goes with it: first asked, so that it can write its record, then not.
+        for sig, wait in ((signal.SIGTERM, 10.0), (signal.SIGKILL, 10.0)):
+            if proc.poll() is None:
+                try:
+                    os.killpg(proc.pid, sig)
+                    proc.wait(timeout=wait)
+                except (OSError, subprocess.TimeoutExpired):
+                    pass
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except OSError:
+            pass
+        reader.join(timeout=10)
+        if why is None and proc.returncode != 0:
+            why = f"it ended with code {proc.returncode}"
+        return why
+
     def big_left(self) -> list[tuple[str, int]]:
         """The big artifacts on this disk that this start hasn't seen in the bucket, (name, bytes)."""
         with self.lock:
@@ -2008,6 +2103,8 @@ class Supervisor:
         self.write_status()
         self.flush_checkpoints(time.time() + float(self.cfg["final_upload_seconds"]))
         left = self.flush_big(big_lane)
+        if outcome == "done" and not left and self.cfg.get("last_args"):
+            detail += f"; {self.last_step()}"
         self._quit_reporter.set()
         reporter.join(timeout=float(self.cfg["final_upload_seconds"]))
         if self.stop_reason == "shutdown" and self.metadata is not None \

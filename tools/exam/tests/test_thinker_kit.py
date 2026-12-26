@@ -30,7 +30,7 @@ with pytest.MonkeyPatch.context() as patch:
 
 @pytest.fixture
 def cfg(monkeypatch):
-    for name in ("PRACTICE", "SMALL", "SETTINGS", "SHARE", "W"):
+    for name in ("PRACTICE", "SMALL", "SETTINGS", "SHARE", "W", "EXAM"):
         monkeypatch.delenv(name, raising=False)
     return {**K.settings(), **dict.fromkeys(K.BESIDE)}        # What others found beside the exam is put in by the tests that ask about it.
 
@@ -41,7 +41,7 @@ def rows(cfg, better, spread=1.2, sessions=40):
     cfg = copy.deepcopy(cfg)
     cfg["sessions"] = dict.fromkeys(cfg["sessions"], sessions)
     got, rng = {}, random.Random(1)
-    usual = {"cut": 0.5, "beside": 25.0, "strong": 0.0, "weak": 0.0, "alone": 0.0, "fcpa6": 0.0, "wide-t": 0.0, "check-bad": -9.0, "check-strong": 3.0, "check-weak": 8.0}
+    usual = {"rival": 0.0, "cut": 0.5, "beside": 25.0, "strong": 0.0, "weak": 0.0, "alone": 0.0, "fcpa6": 0.0, "wide-t": 0.0, "check-bad": -9.0, "check-strong": 3.0, "check-weak": 8.0}
     for name, part in K.parts(cfg).items():
         if "again" in part:
             got[name] = ([K.made_by(cfg)], {k: {**copy.deepcopy(got[part["again"]][1][k]), "seconds": 9.0} for k in range(part["sessions"])})
@@ -62,8 +62,10 @@ def rows(cfg, better, spread=1.2, sessions=40):
             both = {**both, "chips": both["chips"] + 100.0, "ways": [w + 100.0 for w in both["ways"]]}
             cut = arm({**usual, **better}.get("cut " + kind, usual["cut"]) * (-1 if kind == "alone" else 1))
             cut = {**cut, "ways": [w + 100.0 for w in cut["ways"]]}
-            by_name = {"council": council, "both": both, "same": zero, "cut": cut}
-            arms = [by_name.get(name, arm(x, loud)) for name in K.names_of(cfg, part)] if part["kind"] not in ("attack", "check") else [arm(x, loud)]
+            rival = arm({**usual, **better}["rival"] * (-1 if kind == "alone" else 1))
+            rival = {**rival, "ways": [w + 100.0 for w in rival["ways"]]} if part["kind"] != "attack" else arm(0.0)
+            by_name = {"council": council, "both": both, "same": zero, "cut": cut, "rival": rival}
+            arms = [by_name.get(name, arm(x, loud)) for name in K.names_of(cfg, part)] if part["kind"] not in ("attack", "check") else [arm(x, loud)] + [rival] * (len(K.names_of(cfg, part)) - 1)
             out[k] = {"number": k, "hands": part["hands"], "seconds": 1.0, "file": -9.0 * part["hands"], "arms": arms, "each": [[] for _ in arms]}
         got[name] = ([K.made_by(cfg)], out)
     return cfg, got
@@ -171,11 +173,35 @@ def test_what_comes_in_later_stands_on_the_page_and_mixes_no_rows(cfg):
     whole, got = rows(cfg, {"strong": 2.0})
     text = K.page(whole, got)
     assert "Not played yet: somebody who knows this bot and fools the council's notes" in text
-    whole.update({"somebody who fools the notes": "he wins nothing.", "hole finder": "it found 0.3 bb a hand."})
+    whole.update({"somebody who fools the notes": {"holds": True, "said": "he wins nothing."}, "hole finder": {"holds": True, "said": "he wins 20 less than from its file."}})
     later = K.page(whole, got).split("\n")
-    assert later[0] == text.split("\n")[0] and "Not played yet" not in later[4] and "he wins nothing." in later[4]
-    assert later[2].startswith("**A perfect opponent has looked for hidden holes in this bot:** it found 0.3 bb a hand. The tables of this exam don't see such holes")
+    assert later[0].endswith("passes: adopted on the owner's word") and "Not played yet" not in later[4] and "he wins nothing." in later[4]
+    assert later[2].startswith("**A perfect opponent has looked for hidden holes in this bot, and by his limit there is none:** he wins 20 less than from its file. The tables of this exam don't see such holes")
     assert "Nobody has looked" not in "\n".join(later)
+
+
+def test_the_first_line_says_what_still_stands_against_a_bot_that_passes(cfg):
+    """The tables and the attackers alone don't adopt anybody: the test against somebody who fools the notes, and a hole that a perfect opponent found, stand in the same line."""
+    whole, got = rows(cfg, {"strong": 2.0})
+    first = lambda **found: K.page({**whole, **{k.replace("_", " "): v for k, v in found.items()}}, got).split("\n")[0]
+    fine, bad = {"holds": True, "said": "fine."}, {"holds": False, "said": "bad."}
+    assert "NOT TO BE ADOPTED YET" in first() and "isn't played" in first(), "nobody has tried to fool it"
+    assert first(somebody_who_fools_the_notes=fine).endswith("passes: adopted on the owner's word")
+    assert "NOT TO BE ADOPTED YET: the test against somebody who fools the council's notes isn't passed" in first(somebody_who_fools_the_notes=bad)
+    assert "NOT TO BE ADOPTED YET: the hole finder doesn't clear it" in first(somebody_who_fools_the_notes=fine, hole_finder=bad)
+    assert "his limit does NOT clear it:** bad." in K.page({**whole, "hole finder": bad}, got)
+    with pytest.raises(SystemExit, match="true or false"):
+        first(hole_finder="it found something")
+    refused, got = rows(cfg, {})
+    assert "don't adopt" in K.page({**refused, "hole finder": bad}, got).split("\n")[0]
+
+
+def test_a_stranger_counts_only_if_it_sat(cfg):
+    for lists in (("strong", "strangers", "full strangers"), ("strong", "strangers")):
+        fewer = copy.deepcopy(cfg)
+        for x in lists:
+            fewer[x] = [name for name in fewer[x] if name not in ("small", "second")]
+        assert said(fewer, {"strong": 2.0})[0] == "ready to adopt, strangers missing"
 
 
 def test_people_who_bet_the_least_stand_beside_the_exam(cfg, tmp_path, monkeypatch):
@@ -198,29 +224,34 @@ def test_the_exam_judges_the_thinking_alone(cfg, tmp_path, monkeypatch):
     seeds, all_ = {"deals": 1000, "players": [1, 2], "people": 3}, K.parts(cfg)
     of = lambda cfg, name, key: (lambda c: c[c.index(key) + 1])(K.command(cfg, all_[name], 0, 4, seeds, "forks", 4))
     whole, got = rows(cfg, {"strong": 2.0})
-    for word in ("full", "D", "D2"):
+    assert list(K.words(cfg)) == ["full", "D", "D2", "C", "C-open"]
+    for word in K.words(cfg):
         cfg["candidate"] = word
         for name, part in all_.items():
             arms = dict(zip(K.names_of(cfg, part), of(cfg, name, "--arms").split(",")))
             if "both" in arms:
                 council, searcher = arms["both"].removeprefix("both:").split("|")
-                assert council == arms.get("council", council) and searcher == f"over:{cfg['searchers'][word]}@{of(cfg, name, '--plain')}"
+                assert council.startswith("rest=open:") == (word == "C-open") == ("rest" in cfg["searchers"][word]) and "rest=" not in arms.get("council", "")
+                council = council.removeprefix("rest=open:")
+                assert council == arms.get("council", council) and searcher == f"over:{cfg['searchers'][word]['search']}@{of(cfg, name, '--plain')}"
                 assert council.startswith(of(cfg, name, "--plain").replace("blueprint:", "council:", 1) + "&") and council.endswith(cfg["council"])
-                assert ("known=0.01" in searcher, "only=raises" in searcher) == (word != "full", word == "D2")
-    for own in ({"searcher": "streets=river", "read": cfg["read"] + "+tiny-bets"}, "D&read=never-all-in", "C", None):
+                assert ("known=0.01" in searcher, "only=raises" in searcher, "streets=river&" in searcher) == (word != "full", word == "D2", word in ("C", "C-open"))
+    for own in ({"searcher": "streets=river", "read": cfg["read"] + "+tiny-bets"}, "D&read=never-all-in", "E", None):
         for x in (cfg, whole):
             x["candidate"] = own
         for ask in (lambda: of(cfg, "copies-1", "--arms"), lambda: K.play({**cfg, "judging": seeds}, ["copies-1"]), lambda: K.page(whole, got)):
             with pytest.raises(SystemExit, match="judges the thinking alone"):
                 ask()
-    cfg["candidate"], cfg["searchers"]["own"] = "own", "streets=river@blueprint:other?read=nearest"
-    with pytest.raises(SystemExit, match="judges the thinking alone"):
-        of(cfg, "copies-1", "--arms")
+    for own in ({"search": "streets=river@blueprint:other?read=nearest"}, {"search": "streets=river", "rest": "now"}):
+        cfg["candidate"], cfg["searchers"]["own"] = "own", own
+        with pytest.raises(SystemExit, match="judges the thinking alone"):
+            of(cfg, "copies-1", "--arms")
 
 
 def test_one_switch_changes_the_reading_of_both_bots_and_of_nobody_else(cfg, tmp_path, monkeypatch):
     monkeypatch.setenv("W", str(tmp_path))
-    seeds, all_, plain = {"deals": 1000, "players": [1, 2], "people": 3}, K.parts(cfg), cfg["read"]
+    seeds, all_, plain = {"deals": 1000, "players": [1, 2], "people": 3}, K.parts(cfg), cfg["known"]["read"]
+    cfg["read"] = plain
     of = lambda name, key: (lambda c: c[c.index(key) + 1])(K.command(cfg, all_[name], 0, 4, seeds, "forks", 4))
     before = {name: (of(name, "--plain"), of(name, "--arms"), of(name, "--table")) for name in all_}
     whole, got = rows(cfg, {"strong": 2.0})
@@ -261,15 +292,83 @@ def test_fcpa6_plays_the_same_first_round_in_both_halves(cfg, tmp_path, monkeypa
     assert his() == {"fcpa6"} and "small" in K.needs(cfg, all_["fcpa6"])
 
 
+def test_a_practice_tells_its_noise_and_never_its_figure(cfg, monkeypatch, capsys):
+    monkeypatch.setenv("PRACTICE", "1")
+    monkeypatch.setenv("SMALL", "40")
+    whole, got = rows(cfg, {"strong": 2.0, "weak": 7.77})
+    part = K.parts(whole)["formula-1"]
+    mine = list(got["formula-1"][1].values())
+    noise = K.of_sessions(mine, lambda r: r["arms"][1]["ways"][1] - r["arms"][0]["ways"][1]).se * (40 * part["hands"]) ** 0.5 / 100
+    assert K.spread(whole, part, mine) == f"  spread {noise:.2f}" and noise > 0.1
+    assert K.spread(whole, K.parts(whole)["fcpa6"], list(got["fcpa6"][1].values())) == ""
+    monkeypatch.setattr(K, "load", lambda: got)
+    K.times(whole)
+    said = capsys.readouterr().out
+    assert f"spread {noise:.2f}" in said and "7.77" not in said
+    monkeypatch.delenv("PRACTICE")
+    K.times(whole)
+    assert "spread" not in capsys.readouterr().out
+
+
 def test_no_short_exam(cfg):
     """In short runs luck passes more often than the bell curve says (the review: once in 3,400 at 2,500 hands a table)."""
-    assert all(p["sessions"] * p["hands"] >= 50_000 for p in K.parts(cfg).values() if p["kind"] in ("strong", "weak", "alone") and "again" not in p)
+    for word, mine in K.words(cfg).items():
+        parts = [p for p in K.parts(K.chosen(cfg, word)).values() if p["kind"] in ("strong", "weak", "alone") and "again" not in p]
+        assert mine["hands"] >= 50_000 and len(parts) == 22
+        assert all(p["sessions"] * p["hands"] >= mine["hands"] * (2 if p["table"] == "amateur" else 1) for p in parts)
+
+
+def test_a_counted_hand_is_played_by_the_named_commits_own_programs(cfg, tmp_path, monkeypatch):
+    """No program from somewhere else and no edited engine; the page says from which commit all was played, and rows of two commits are not read together."""
+    monkeypatch.setenv("W", str(tmp_path))
+    seeds = {"deals": 1000, "players": [1, 2], "people": 3}
+    clean = {**K.made_by(cfg), "engine": "abc"}
+    monkeypatch.setattr(K, "made_by", lambda cfg: dict(clean))
+    monkeypatch.setattr(K, "ready", lambda *x: sys.exit("it would begin"))
+    with pytest.raises(SystemExit, match="it would begin"):
+        K.play({**cfg, "judging": seeds}, ["formula-1"])
+    monkeypatch.setenv("BIN", "/elsewhere")
+    with pytest.raises(SystemExit, match="named in README.md"):
+        K.play({**cfg, "judging": seeds}, ["formula-1"])
+    monkeypatch.delenv("BIN")
+    clean["engine"] = "abc+"
+    with pytest.raises(SystemExit, match="named in README.md"):
+        K.play({**cfg, "judging": seeds}, ["formula-1"])
+    whole, got = rows(cfg, {"strong": 2.0})
+    for heads, _ in got.values():
+        heads[0]["commit"] = "c0ffee"
+    assert "Played from commit c0ffee on every machine" in K.page(whole, got) and "passes" in K.page(whole, got)
+    got["bot-2"][0][0]["commit"] = "another"
+    assert K.page(whole, got).startswith("**No verdict. Nothing is read until this is right:**") and "different settings or engines" in K.page(whole, got)
+
+
+def test_the_commit_stays_the_one_a_machine_began_with(tmp_path, monkeypatch):
+    monkeypatch.setenv("W", str(tmp_path))
+    now = K.git("rev-parse", "HEAD")
+    assert K.commit() == now
+    (tmp_path / "commit").write_text(K.git("rev-parse", "HEAD~40") + "\n")
+    assert K.commit() == now, "another engine or kit: it begins anew, and what was begun is refused"
+
+
+def test_card_tables_can_be_made_before_the_file_comes(cfg, tmp_path, monkeypatch):
+    monkeypatch.setenv("W", str(tmp_path))
+    asked = []
+    monkeypatch.setattr(K.subprocess, "run", lambda c, **_: asked.append(c))
+    monkeypatch.setattr(K, "sha256", lambda path: cfg["cards"]["k200-second"]["sha256"][os.path.basename(path)])
+    os.makedirs(tmp_path / "cards" / "k200-second")
+    K.make_cards(cfg, "second", "bins")
+    assert len(asked) == 1 and asked[0][-2:] == ["--threads", "4"] and "1317261" in asked[0] and os.path.exists(tmp_path / "cards" / "k200-second" / "right")
 
 
 def test_no_judging_without_seeds_and_no_two_parts_on_the_same_cards(cfg, tmp_path, monkeypatch):
     monkeypatch.setenv("W", str(tmp_path))
     with pytest.raises(SystemExit, match="no judging seeds yet"):
-        K.play(cfg, ["formula-1"])
+        K.play({**cfg, "judging": None}, ["formula-1"])
+    with open(os.path.join(J.ROOT, "docs", "research", "seeds.json"), encoding="utf-8") as f:
+        text = f.read()
+    # The block is registered, unless this branch is older than the register.
+    assert cfg["judging"] == {"deals": 1319621, "players": [1316725, 1316726], "people": 1317857} and max(p["place"] for p in K.parts(cfg).values()) < 30
+    assert "exam-thinker-judging" not in text or "1319621" in text
     all_ = K.parts(cfg)
     seeds = {"deals": 1000, "players": [1, 2], "people": 3}
     commands = [K.command(cfg, p, 0, 4, seeds, "forks", 4) for p in all_.values()]
@@ -290,7 +389,7 @@ def test_shares_and_pieces_cover_everything_once():
 
 
 def test_the_machines_play_every_session_once(cfg):
-    for n, left_out in ((1, ()), (3, ("attackers",)), (10, ()), (10, ("small", "second")), (25, ("bot",))):
+    for n, left_out in ((1, ()), (3, ("attackers",)), (10, ()), (11, ()), (10, ("small", "second")), (25, ("bot",))):
         dealt = K.machines(cfg, n, left_out)
         want = [name for name, p in K.parts(cfg).items() if not set(K.needs(cfg, p)) & set(left_out) and not ("attackers" in left_out and p["kind"] == "attack")]
         got = {}
@@ -310,14 +409,135 @@ def test_a_file_may_come_in_its_small_form_and_no_other(cfg, tmp_path, monkeypat
     monkeypatch.setenv("W", str(tmp_path))
     at = tmp_path / "strategy.bps"
     cfg["files"]["small"].update(at=str(at), cards="none")
-    for text, right in ((b"the small form", True), (b"something else", False)):
-        at.write_bytes(text)
-        cfg["files"]["small"]["small forms"] = [K.hashlib.sha256(b"the small form").hexdigest()]
-        if right:
-            K.ready(cfg, "small", "")
-        else:
-            with pytest.raises(SystemExit, match="another file"):
-                K.ready(cfg, "small", "")
+    form = K.hashlib.sha256(b"the small form").hexdigest()
+    assert K.small_forms("small") == [] and K.small_forms("second") == [], "nothing is written there yet"
+    fixed = K.made_by(cfg)
+    at.write_bytes(b"the small form")
+    with pytest.raises(K.Waits, match="another file"):
+        K.ready(cfg, "small", "")
+    monkeypatch.setattr(K, "small_forms", lambda name: [form] if name == "small" else [])
+    assert K.ready(cfg, "small", "") == form and K.made_by(cfg) == fixed, "it isn't one of the settings that the first hand fixes"
+    at.write_bytes(b"something else")
+    with pytest.raises(K.Waits, match="another file"):
+        K.ready(cfg, "small", "")
+    # Every row says which file it was played with. Two forms of one file are never read together, nor one that nobody named.
+    whole, got = rows(cfg, {"strong": 2.0})
+    his = [n for n, p in K.parts(whole).items() if p["table"] == "small"]
+    for n in his:
+        got[n][0][0]["files"] = {"big-tree": cfg["files"]["big-tree"]["sha256"], "small": form}
+    text = K.page(whole, got)
+    assert "passes" in text and f"`small` ({form[:8]}...) sat in the small form" in text
+    got[his[0]][0][0]["files"]["small"] = cfg["files"]["small"]["sha256"]
+    assert "only one file of its own may have played" in K.page(whole, got)
+    for n in his:
+        got[n][0][0]["files"]["small"] = "f" * 64
+    assert "only one file of its own may have played" in K.page(whole, got)
+    for n in his:
+        got[n][0][0]["files"]["small"] = cfg["files"]["small"]["sha256"]
+    assert "passes" in K.page(whole, got) and "small form" not in K.page(whole, got)
+
+
+def test_the_first_page_can_say_no_and_never_yes(cfg):
+    """Before our own two strangers have played: written down in the kit's README before the first judging hand."""
+    def pages(better, spread=1.2, change=None):
+        whole, got = rows(cfg, better, spread=spread)
+        change and change(got)
+        few = {n: x for n, x in got.items() if K.parts(whole)[n]["table"] not in K.OURS}
+        assert K.page(whole, few).startswith("**No verdict"), "the verdict waits for every row"
+        assert "have played" in K.page(whole, got, True).split("\n")[0], "with every row there is only the last page"
+        text = K.page(whole, few, True)
+        assert "small" not in text.split("bb/100 that search adds")[-1] and "second (" not in text
+        return text, K.page(whole, got)
+    first = lambda *x, **y: (lambda t: (t.split("\n")[0], t.split("\n")[4]))(pages(*x, **y)[0])
+    late = {"small": 2.0, "second": 2.0}
+    for better, spread, word in (({"strong": 2.0}, 1.2, "ready to adopt, strangers missing"), ({}, 1.2, "still open"), ({"strong": 2.0, "amateur": -5.0}, 1.2, "failed for good"),
+                                 ({"strong": 2.0, "wide-t": 30.0}, 1.2, "failed for good"), ({"strong": 2.0, "fcpa6": 9.0}, 1.2, "failed for good"),
+                                 ({"copies": -4.0, "bot": -4.0, **late}, 1.2, "failed for good"), ({"alone": 4.0, "strong": 2.0}, 1.2, "failed for good"),
+                                 ({"copies": -0.7, "bot": -0.7, **late}, 1.2, "still open")):
+        top, said = first(better, spread)
+        assert top == "# NOT THE LAST WORD: our own two strangers haven't played" and f"): {word}" in said, (better, said)
+        assert "passes" not in said and "adopted on" not in said
+    # What fails for good by a line that has all its rows is refused by the last page too.
+    for better in ({"strong": 2.0, "amateur": -5.0}, {"strong": 2.0, "wide-t": 30.0}, {"strong": 2.0, "fcpa6": 9.0}):
+        assert "): don't adopt" in pages(better)[1]
+    # And one that is ready without them may still fall with them.
+    text, last = pages({"copies": 2.0, "bot": 2.0, "small": -9.0, "second": -9.0})
+    assert "): ready to adopt, strangers missing" in text and "): don't adopt" in last
+    sick = pages({"strong": 2.0}, change=lambda got: [r["arms"][0].update(chips=9e6) for r in got["check-weak"][1].values()])[0]
+    assert "): the exam says nothing" in sick
+
+
+@pytest.fixture
+def two(cfg, monkeypatch):
+    """The settings of the exam with a rival, D's."""
+    monkeypatch.setenv("EXAM", "D")
+    return {**K.settings(), **dict.fromkeys(K.BESIDE)}
+
+
+def test_with_a_rival_both_sit_on_the_same_cards(two, tmp_path, monkeypatch):
+    monkeypatch.setenv("W", str(tmp_path))
+    seeds = {"deals": 1000, "players": [1, 2], "people": 3}
+    assert (two["candidate"], two["rival"], two["against"], two["judging"]) == ("D", "C", None, None)
+    for name, part in K.parts(two).items():
+        c = K.command(two, part, 0, 4, seeds, "forks", 4)
+        arms = dict(zip(K.names_of(two, part), c[c.index("--arms") + 1].split(",")))
+        if part["kind"] == "check":
+            assert list(arms) == ["thinker"]
+            continue
+        assert list(arms) == (["both", "rival"] if part["kind"] == "attack" else ["council", "both", "rival", "same"] + ["cut"] * (part["kind"] != "beside"))
+        assert "flop+turn+river" in arms["both"] and "streets=river&" in arms["rival"] and arms["both"].split("|")[0] == arms["rival"].split("|")[0]
+        assert arms["both"].split("|")[0] == "both:" + arms.get("council", arms["both"].split("|")[0][5:])
+    # Its rows and its settings are its own, and whom it is held against may be written down later.
+    assert (K.of_exam("rows"), K.of_exam("settings")) == ("rows-D", "settings-D")
+    before = K.made_by(two)
+    assert K.made_by({**two, "against": "C", "tries before": ["C"]}) == before != K.made_by({**two, "rival": "D"})
+
+
+def test_with_a_rival_the_bot_is_held_against_todays_best(two):
+    """The win has to be over today's best, whichever of the two that is; the limits hold against the bot without search too, and against the fixed file through it."""
+    whole, got = rows(two, {"strong": 2.0, "rival": 1.9})
+    with pytest.raises(SystemExit, match="whichever is today's best"):
+        K.page(whole, got)
+    page = lambda better, against, **x: (lambda c, g: K.page({**c, "against": against}, g))(*rows(two, better, **x))
+    line = lambda text: next(x for x in text.split("\n") if x.startswith("# The exam"))
+    # 2 better than the bot without search. The rival is 1.9 better too: then it is no clear win over the rival.
+    noisy = {"spread": 1.2}
+    assert "passes" in line(page({"strong": 2.0, "rival": 0.0}, "council", **noisy)) and "passes" in line(page({"strong": 2.0, "rival": 0.0}, "C", **noisy))
+    text = page({"strong": 2.0, "rival": 2.0}, "council", **noisy)
+    assert "passes" in line(text) and "Today's best is the bot without search" in text and "wins more than `C`, both tests together. It decides nothing" in text
+    text = page({"strong": 2.0, "rival": 2.0}, "C", **noisy)
+    assert "): don't adopt" in line(text) and "no clear win" in text and "Today's best is `C`" in text and "wins more than the bot without search" in text
+    # Better than the rival and worse than the bot without search: the limits don't creep.
+    text = page({"strong": -1.0, "rival": -4.0}, "C", **noisy)
+    assert "): don't adopt" in line(text) and "all strong files: -1.00" in text and "against the same bot without search, the limit is -0.75" in text
+    text = page({"strong": 2.0, "amateur": -2.5, "rival": -4.0}, "C", **noisy)
+    assert "): don't adopt" in line(text) and "amateur: -2.5" in text and "against the same bot without search, the limit is -2" in text
+    # The first page, before our own two strangers have played, knows the rival too.
+    whole, got = rows(two, {"strong": 2.0, "rival": 0.0})
+    few = {n: x for n, x in got.items() if K.parts(whole)[n]["table"] not in K.OURS}
+    assert "): ready to adopt, strangers missing" in line(K.page({**whole, "against": "C"}, few, True))
+
+
+def test_a_part_whose_file_is_missing_waits_and_stops_nobody_else(cfg, tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("W", str(tmp_path))
+    monkeypatch.setenv("SHARE", "1/1")
+    here, played = {"big-tree", "bot", "small"}, []
+
+    def play(cfg, which):
+        for f in K.needs(cfg, K.parts(cfg)[which[0]]):
+            if f not in here:
+                raise K.Waits(f"{f} isn't here")
+        played.append((which[0], os.environ["SHARE"]))
+    monkeypatch.setattr(K, "play", play)
+    jobs = K.machines(cfg, 2)[0][1]
+    ours = [x for x in jobs if "second" in x[0]]
+    with pytest.raises(SystemExit, match="DONE BUT FOR .*second"):
+        K.machine(cfg, 1, 2)
+    assert ours and played == [x for x in jobs if x not in ours] and "WAITS" in capsys.readouterr().out
+    here.add("second")
+    played.clear()
+    K.machine(cfg, 1, 2)
+    assert played == jobs and "ALL DONE" in capsys.readouterr().out
 
 
 def test_the_attackers_play_the_exams_own_deals(cfg, tmp_path, monkeypatch):

@@ -9,9 +9,10 @@ from typing import List, Optional, Tuple
 
 from app.config.settings import app_data_dir
 
-# How our own files read a bet they don't know, as in every exam.
-READ = "read=never-all-in+near-all-in"
-# The safer council, as it was frozen (docs/research/runs/council/FROZEN_PAYS.md). A test holds the two together.
+# How our own files read a bet they don't know. `tiny-first` is the mend for tiny bets (the owner, 26 December 2026): a street's first bet
+# that is far smaller than any the file learned is no longer answered with the folds that belong to its smallest one.
+READ = "read=never-all-in+near-all-in+tiny-first"
+# The safer council, as it was frozen, with that reading (docs/research/runs/council/FROZEN_TINY_FIRST.md). A test holds the two together.
 COUNCIL = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5"
 # How the bot that thinks looks ahead: `full` of docs/research/runs/search_road/PLAN.md. A test holds it and the one the measurements use together.
 SEARCH = "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2"

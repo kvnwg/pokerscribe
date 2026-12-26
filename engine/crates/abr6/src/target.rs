@@ -84,9 +84,9 @@ pub fn agent_target(agent: arena::Agent) -> SharedTarget {
 
 /// The target `spec` names, as the `lbr6` program names opponents: `blueprint:FILE` (a real
 /// table file with its bucket tables, or a lab file with its `lab.json`; `?read=` rules as
-/// there), `patched:FILE|PATCH` (that file with a patch, its bucket tables named in it), or any other name `lbr6::opponent` knows (`fold`, `call`, `agent:tag`, ...), which
-/// has no menu. `small:SPEC` is the target SPEC that answers small bets sensibly ([`Small`]), `big:SPEC` the one that answers
-/// raises before the flop that are bigger than its menu's ([`Big`]).
+/// there), `patched:FILE|PATCH` (that file with a patch, its bucket tables named in it), the quick bot (`quick:FILE?groups=GROUPS...`), any target without its moves rarer
+/// than SHARE (`cut:SHARE:SPEC`), or any other name `lbr6::opponent` knows (`fold`, `call`, `agent:tag`, ...). The last three have no menu. `small:SPEC` is the target
+/// SPEC that answers small bets sensibly ([`Small`]), `big:SPEC` the one that answers raises before the flop that are bigger than its menu's ([`Big`]).
 pub fn target(spec: &str, tables: Option<&Path>, load: Load) -> Result<SharedTarget, String> {
     if let Some(rest) = spec.strip_prefix("small:") {
         return Ok(Arc::new(Small(target(rest, tables, load)?)));
@@ -116,6 +116,14 @@ pub fn target(spec: &str, tables: Option<&Path>, load: Load) -> Result<SharedTar
     if spec.starts_with(search::patch::PREFIX) {
         let (patched, file) = search::agents::strategy(spec)?.patched.ok_or(format!("{spec}: a patch on one of our files"))?;
         return Ok(with_patch(patched, file));
+    }
+    if let Some(rest) = spec.strip_prefix(quick::PREFIX) {
+        return Ok(Arc::new(Plain(Arc::new(quick::Quick::named(rest)?))));
+    }
+    if let Some(rest) = spec.strip_prefix(lbr6::cut::PREFIX) {
+        let (under, name) = lbr6::Cut::split(rest)?;
+        let file = as_shared(&target(name, tables, load)?);
+        return Ok(Arc::new(Plain(Arc::new(lbr6::Cut { file, under }))));
     }
     let o = lbr6::opponent(spec, tables, load)?;
     Ok(Arc::new(Plain(o.strategy)))

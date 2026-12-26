@@ -241,6 +241,36 @@ pub struct Sums {
     pub pricing: f64,
 }
 
+/// What moves are called in [`Fork::kinds`]. A raise is new if the file plays it with less than 1% of this hand.
+pub const KINDS: [&str; 5] = ["fold", "check", "call", "raise", "new raise"];
+
+/// One fork, by the last of the [`Job::ways`]: where it was, and which moves the bot put in the place of which.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Fork {
+    pub deal: u64,
+    pub street: usize,
+    /// Players still in, the seat that decides among them.
+    pub players: usize,
+    /// The pot, and what a call costs, in chips.
+    pub pot: f64,
+    pub call: f64,
+    /// What the bot's mix is worth more than the file's, in chips, times the weight of the hand.
+    pub value: f64,
+    /// How far the mixes are apart, over the hands the seat may hold: 0 the same, 1 never the same move.
+    pub apart: f64,
+    /// The value by [`KINDS`]: the bot's move, then the file's in its place.
+    pub kinds: [[f64; 5]; 5],
+}
+
+/// What pricing a fork gives: the mean in chips, the variance of that mean, and the last two of [`Fork`].
+#[derive(Clone, Copy, Default)]
+struct Priced {
+    mean: f64,
+    noise: f64,
+    apart: f64,
+    kinds: [[f64; 5]; 5],
+}
+
 pub struct Row {
     pub number: u64,
     pub hands: u64,
@@ -250,6 +280,8 @@ pub struct Row {
     /// By bot, each hand with a decision looked at: the pot at its first one in chips, the seconds of thinking, the sum of its forks
     /// by the last of the [`Job::ways`], the chips, the pot at the flop (0 without a decision after it), and which hand of the table number it was.
     pub each: Vec<Vec<[f64; 6]>>,
+    /// By bot, its forks one by one. A hand beside the session's ([`Job::side`]) has the deal of the one it lies beside.
+    pub forks: Vec<Vec<Fork>>,
 }
 
 /// Before two moves are played out, this many deals are drawn, and the play-outs go to those where the moves differ most.
@@ -298,6 +330,8 @@ struct Seen {
     weights: [Vec<f64>; MAX_PLAYERS],
     /// How the bots play this hand with every hand they could hold, by seat. `None`: only the hand it was dealt can be asked about.
     bots: [Option<Shared>; MAX_PLAYERS],
+    /// The hand's forks so far.
+    forks: Vec<Fork>,
 }
 
 /// The chances of one decision: a row for each hand asked, a column for each move.
@@ -345,6 +379,20 @@ impl Moves {
     /// How far the two mixes of this hand are apart: 0 the same, 1 never the same move.
     fn apart(&self, hand: usize) -> f64 {
         self.rows[hand].as_ref().map_or(0.0, |r| 0.5 * r.iter().map(|x| (x[0] - x[1]).abs()).sum::<f64>())
+    }
+
+    /// What a move of this hand is called, a place in [`KINDS`].
+    fn kind(&self, hand: usize, action: Action) -> usize {
+        match action {
+            Action::Fold => 0,
+            Action::Check => 1,
+            Action::Call => 2,
+            Action::RaiseTo(_) => {
+                let at = self.actions.iter().position(|a| *a == action);
+                let file = self.rows[hand].as_ref().zip(at).and_then(|(r, k)| r.get(k)).map_or(0.0, |x| x[1]);
+                if file < 0.01 { 4 } else { 3 }
+            }
+        }
     }
 
     /// Two moves of a hand whose mixes differ: one that the bot plays more often, one that the file does, each by how much more.
@@ -426,7 +474,7 @@ impl Job {
                 (0..OTHERS + 1).map(seat).collect()
             })
             .collect();
-        let mut out = Row { number, hands: self.hands, file: 0.0, arms: vec![Sums::default(); self.arms.len()], each: vec![vec![]; self.arms.len()] };
+        let mut out = Row { number, hands: self.hands, file: 0.0, arms: vec![Sums::default(); self.arms.len()], each: vec![vec![]; self.arms.len()], forks: vec![vec![]; self.arms.len()] };
         for deal in number * self.hands..(number + 1) * self.hands {
             let config = Config::new(&[10_000; OTHERS + 1], 50, 100, 0, deal as usize % (OTHERS + 1)).expect("a table");
             let own = mix(mix(self.seed, 0x666f_726b), deal);
@@ -435,21 +483,21 @@ impl Job {
             for s in (0..=OTHERS).filter(remember) {
                 players[self.other(s)].begin_hand(&View::new(&start, s, mix(own, 2 + s as u64)));
             }
-            let (plain, _, end) = self.play(None, &start, own, &table, &mut players, &mut vec![], None, 0.0, &mut Sums::default());
+            let (plain, _, end, _) = self.play(None, &start, own, &table, &mut players, &mut vec![], None, 0.0, &mut Sums::default());
             out.file += plain;
             let beside: Vec<(u64, State, f64)> = (0..self.side)
                 .map(|k| {
                     let own = mix(mix(mix(self.seed, 0x7369_6465), deal), k);
                     let start = State::from_seed(&config, own);
-                    let (plain, _, _) = self.play(None, &start, own, &table, &mut players, &mut vec![], None, 0.0, &mut Sums::default());
+                    let (plain, ..) = self.play(None, &start, own, &table, &mut players, &mut vec![], None, 0.0, &mut Sums::default());
                     (own, start, plain)
                 })
                 .collect();
-            for (((arm, minds), sums), each) in self.arms.iter().zip(&mut minds).zip(&mut out.arms).zip(&mut out.each) {
+            for ((((arm, minds), sums), each), forks) in self.arms.iter().zip(&mut minds).zip(&mut out.arms).zip(&mut out.each).zip(&mut out.forks) {
                 let mut mine = Sums::default();
                 let remembers = minds.iter().any(Option::is_some);
                 let whole_from = if remembers && self.side > 0 { 0.0 } else { self.whole_from };
-                let (bot, weight, _) = self.play(Some(arm), &start, own, &table, &mut players, minds, None, whole_from, &mut mine);
+                let (bot, weight, _, mut new) = self.play(Some(arm), &start, own, &table, &mut players, minds, None, whole_from, &mut mine);
                 mine.chips = weight * (bot - plain);
                 if mine.decisions > 0 {
                     let last = Hands::WAYS.iter().rposition(|w| self.ways.contains(w)).map_or(0.0, |w| mine.ways[w]);
@@ -462,13 +510,16 @@ impl Job {
                     }
                     for (own, start, plain) in &beside {
                         let mut one = Sums::default();
-                        let (bot, weight, _) = self.play(Some(arm), start, *own, &table, &mut players, &mut vec![], frozen.as_ref(), self.whole_from, &mut one);
+                        let (bot, weight, _, more) = self.play(Some(arm), start, *own, &table, &mut players, &mut vec![], frozen.as_ref(), self.whole_from, &mut one);
                         one.chips = weight * (bot - plain);
                         mine.add(&one);
+                        new.extend(more);
                     }
                     mine.share(1.0 / (self.side + 1) as f64);
                 }
                 sums.add(&mine);
+                let share = 1.0 / (self.side + 1) as f64;
+                forks.extend(new.into_iter().map(|f| Fork { deal, value: share * f.value, kinds: f.kinds.map(|row| row.map(|x| share * x)), ..f }));
             }
             // Only now, when every bot has played the hand against them as they were.
             for s in (0..=OTHERS).filter(remember) {
@@ -480,9 +531,9 @@ impl Job {
     }
 
     /// One hand with a bot in its seats, its forks added to `sums`: the chips that count, how many times the hand does, and how it stood
-    /// when nothing could count any more. Without a bot the file sits there.
+    /// when nothing could count any more, and the forks one by one. Without a bot the file sits there.
     #[allow(clippy::too_many_arguments)]
-    fn play(&self, arm: Option<&Arm>, start: &State, own: u64, table: &Table, players: &mut [Box<dyn Player>], minds: &mut Minds, frozen: Option<&Frozen>, whole_from: f64, sums: &mut Sums) -> (f64, f64, State) {
+    fn play(&self, arm: Option<&Arm>, start: &State, own: u64, table: &Table, players: &mut [Box<dyn Player>], minds: &mut Minds, frozen: Option<&Frozen>, whole_from: f64, sums: &mut Sums) -> (f64, f64, State, Vec<Fork>) {
         let mut state = start.clone();
         fn sees(state: &State, seat: usize, own: u64) -> View<'_> {
             View::new(state, seat, mix(own, 40 + seat as u64)).with_ids(&IDS)
@@ -498,7 +549,7 @@ impl Job {
             Some(arm) => arm.every(s).cloned().or_else(|| minds.get(s)?.as_ref()?.this_hand()),
             None => None,
         };
-        let mut seen = Seen { before: vec![], known: [0; MAX_PLAYERS], weights: std::array::from_fn(|_| vec![]), bots: std::array::from_fn(bot_at) };
+        let mut seen = Seen { before: vec![], known: [0; MAX_PLAYERS], weights: std::array::from_fn(|_| vec![]), bots: std::array::from_fn(bot_at), forks: vec![] };
         let (mut probs, mut weight, mut flop) = (ActionProbs::new(), 1.0, false);
         let mut attack = match &self.five {
             Five::Attacker(config) => {
@@ -530,7 +581,7 @@ impl Job {
                     weight = 0.0;
                     minds.iter_mut().flatten().for_each(|m| m.rest());
                 } else {
-                    return (0.0, 0.0, state);
+                    return (0.0, 0.0, state, vec![]);
                 }
             }
             let u = die(own, seat, state.history().len());
@@ -602,7 +653,7 @@ impl Job {
                 mind.end_hand(&View::finished(&state, seat, mix(own, 40 + seat as u64), net).with_ids(&IDS));
             }
         }
-        (chips(&state, mix(own, 99)), weight, state)
+        (chips(&state, mix(own, 99)), weight, state, seen.forks)
     }
 
     /// The attacker's move. On a street that isn't his own he plays by [`Job::his`] file.
@@ -807,12 +858,12 @@ impl Job {
             Hands::Own => s == seat,
             Hands::All => true,
         };
-        let mut before: Option<(Vec<bool>, f64, f64)> = None;
+        let mut before: Option<(Vec<bool>, Priced)> = None;
         for (w, way) in Hands::WAYS.into_iter().enumerate().filter(|x| self.ways.contains(&x.1)) {
             let who: Vec<bool> = (0..n).map(|s| turned(way, s)).collect();
             // The same way as the one before it: the same figure.
-            let (value, noise) = match &before {
-                Some((same, v, x)) if *same == who => (*v, *x),
+            let priced = match &before {
+                Some((same, p)) if *same == who => *p,
                 _ => {
                     for s in (0..n).filter(|&s| who[s]) {
                         self.catch_up(here, s, seen);
@@ -820,17 +871,30 @@ impl Job {
                     self.priced(here, &who, moves, seen, players)
                 }
             };
-            before = Some((who, value, noise));
+            before = Some((who, priced));
+            let Priced { mean: value, noise, .. } = priced;
             sums.ways[w] += weight * value;
             sums.noise[w] += weight * weight * noise;
             if self.ways.last() == Some(&way) {
                 sums.streets[state.street().index()] += weight * value;
             }
         }
+        if let Some((_, last)) = before {
+            seen.forks.push(Fork {
+                deal: 0,
+                street: state.street().index(),
+                players: (0..n).filter(|&s| !state.is_folded(s)).count(),
+                pot: state.pot() as f64,
+                call: (state.max_bet() - state.bets()[seat]) as f64,
+                value: weight * last.mean,
+                apart: last.apart,
+                kinds: last.kinds.map(|row| row.map(|x| weight * x)),
+            });
+        }
     }
 
-    /// The mean over deals of the bot's mix minus the file's, in chips, and the variance of that mean. `who` may hold other hands.
-    fn priced(&self, here: &Here, who: &[bool], moves: &Moves, seen: &Seen, players: &mut [Box<dyn Player>]) -> (f64, f64) {
+    /// The mean over deals of the bot's mix minus the file's, in chips. `who` may hold other hands.
+    fn priced(&self, here: &Here, who: &[bool], moves: &Moves, seen: &Seen, players: &mut [Box<dyn Player>]) -> Priced {
         let &Here { state, seat, seed, attack, .. } = here;
         let n = state.num_players();
         let mut rng = Rng::new(mix(seed, 1));
@@ -866,10 +930,10 @@ impl Job {
             }
         }
         if all == 0.0 {
-            return (0.0, 0.0);
+            return Priced::default();
         }
         let mut probs = ActionProbs::new();
-        let (mut sum, mut squares) = (0.0, 0.0);
+        let (mut sum, mut squares, mut kinds) = (0.0, 0.0, [[0.0; 5]; 5]);
         let turn = unit(&mut rng);
         for k in 0..self.pairs {
             // Evenly spread over the deals, each as often as its two mixes differ.
@@ -894,10 +958,12 @@ impl Job {
             let d = end(a) - end(b);
             sum += d;
             squares += d * d;
+            kinds[moves.kind(own, a)][moves.kind(own, b)] += d;
         }
         let (n, apart) = (self.pairs as f64, all / drawn as f64);
         let mean = sum / n;
-        (apart * mean, apart * apart * (squares / n - mean * mean).max(0.0) / (n - 1.0).max(1.0))
+        let noise = apart * apart * (squares / n - mean * mean).max(0.0) / (n - 1.0).max(1.0);
+        Priced { mean: apart * mean, noise, apart, kinds: kinds.map(|row| row.map(|x| apart * x / n)) }
     }
 }
 

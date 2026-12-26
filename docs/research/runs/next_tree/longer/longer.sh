@@ -76,6 +76,7 @@ train() { # tree, seed, rounds expected
   [ -s "$O/train-$1.jsonl" ] && return
   log "train $1"
   python3 -I "$D/../spec.py" "$1" "$1" "$K" "$D/../trees.txt" $T > "$F/$1.json"
+  bash "$D/hold.sh" "$C" >> "$W/hold.txt" 2>&1 &       # the kernel kills a training that stands at its limit (PLAN.md, "The memory")
   (echo $BASHPID > "$C/cgroup.procs"; exec "$W/practise" "$F/$1.json" "$2" GR 0 "$(($3 * LONG / 9600))" 0 $LONG "$F/$1") > "$W/train.part" 2> "$W/train.err" && [ -s "$F/$1-time.bps" ] || stop "train $1" "$W/train.err"
   mv "$F/$1-time.bps" "$F/$1-160.bps"; cp "$W/train.err" "$O/minutes-$1.jsonl"; mv "$W/train.part" "$O/train-$1.jsonl"; log "$1 trained: $(tail -1 "$O/train-$1.jsonl" | cut -c1-250)"; save "$1 trained"
 }

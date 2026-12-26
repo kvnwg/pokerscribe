@@ -109,6 +109,14 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
         let reader = Arc::new(outside::plcp::reader::Reader::named(rest)?);
         return Ok(Opened { leaves: Some(reader.clone()), ..opened(reader, 0) });
     }
+    if let Some(rest) = name.strip_prefix(lbr6::cut::PREFIX) {
+        let (under, name) = lbr6::Cut::split(rest)?;
+        let of = strategy(name)?;
+        return Ok(opened(Arc::new(lbr6::Cut { file: of.strategy, under }), of.ante));
+    }
+    if let Some(rest) = name.strip_prefix(quick::PREFIX) {
+        return Ok(opened(Arc::new(quick::Quick::named(rest)?), 0));
+    }
     if let Some(rest) = name.strip_prefix("blueprint:") {
         let (path, tables, load, read) = split_options(rest).map_err(|e| format!("{name}: {e}"))?;
         let path = Path::new(path);
@@ -548,15 +556,15 @@ pub fn council_named(name: &str, ante: Chips) -> Option<Result<Arc<council::agen
     Some(open())
 }
 
-/// The bot a name `both:COUNCIL|SEARCHER` asks for ([`crate::both`]), at a table with this ante. `None` for any other name.
+/// The bot a name `both:COUNCIL|SEARCHER` asks for, with or without `rest=open:` or `rest=late:` before the two names ([`crate::both`]), at a table with this ante. `None` for any other name.
 pub fn both_named(name: &str, ante: Chips) -> Option<Result<Arc<crate::both::Both>, String>> {
     let rest = name.strip_prefix(crate::both::PREFIX)?;
     let open = || {
-        let (council, searcher) = crate::both::split(rest)?;
+        let (rests, council, searcher) = crate::both::split(rest)?;
         let council = council_named(council, ante).ok_or("both:COUNCIL|SEARCHER, the first a council: name")??;
         let searcher = strategy(searcher)?;
         check_ante(name, searcher.ante, ante)?;
-        crate::both::Both::new(council, searcher.strategy).map(Arc::new)
+        Ok(Arc::new(crate::both::Both::new(council, searcher.strategy)?.resting(rests)))
     };
     Some(open().map_err(|e: String| format!("{name}: {e}")))
 }
