@@ -387,27 +387,27 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 
 ## Part F. `five` with finer card groups
 
-**Only if `../../shared_tree/FINER_FIVE.md` names a row** (its answer comes at about 17:05 UTC). If it says "none", this part is empty paper: parts A to E with 200 groups. **The training keeps its machine, its disk and its cap of $6.50. The check for holes doesn't:** it needs a larger machine and a higher cap, and that is the owner's word (the last table here).
+**Only with the row that `../../shared_tree/FINER_FIVE.md` names** (look 1 at 15:47 UTC: `flopturn`; whether `turn` is better still is asked until about 17:00). If in the end none is taken, this part is empty paper: parts A to E with 200 groups. **The training keeps its machine, its disk and its cap of $6.50. The check for holes doesn't:** it needs a larger machine and a higher cap, and that is the owner's word (the last table here).
 
-| | 200 / 200 / 200 | `flop` | `flopturn` | `flopriver` |
-| --- | --- | --- | --- | --- |
-| Card groups on the flop, the turn and the river | 200 / 200 / 200 | 1,000 / 200 / 200 | 1,000 / 550 / 200 | 1,000 / 200 / 300 |
-| Numbers to train | 5,496,955,745 | 6,018,674,145 | 7,978,545,695 | 7,994,326,645 |
-| Expected price of the training | about $4.80 | about $4.90 | about $4.90 | about $4.90 |
-| The trainer's memory, of 134.8 GB (estimated) | 80 GB | 86 | 110 | 110 |
-| A saved state | 66 GB | 73 | 96 | 96 |
-| **Minute 19, `written_first`: `bytes`, billion** | 65.3 to 66.0 | **71.5 to 72.2** | **94.8 to 95.7** | **95.0 to 95.9** |
-| The file for the exam | 11 GB | 12 | 16 | 16 |
+| | 200 / 200 / 200 | `flop` | `flopturn` | `flopriver` | `turn` |
+| --- | --- | --- | --- | --- | --- |
+| Card groups on the flop, the turn and the river | 200 / 200 / 200 | 1,000 / 200 / 200 | 1,000 / 550 / 200 | 1,000 / 200 / 300 | 200 / 550 / 200 |
+| Numbers to train | 5,496,955,745 | 6,018,674,145 | 7,978,545,695 | 7,994,326,645 | 7,456,827,295 |
+| Expected price of the training | about $4.80 | about $4.90 | about $4.90 | about $4.90 | about $4.90 |
+| The trainer's memory, of 134.8 GB (estimated) | 80 GB | 86 | 110 | 110 | 104 |
+| A saved state | 66 GB | 73 | 96 | 96 | 90 |
+| **Minute 19, `written_first`: `bytes`, billion** | 65.3 to 66.0 | **71.5 to 72.2** | **94.8 to 95.7** | **95.0 to 95.9** | **88.6 to 89.5** |
+| The file for the exam | 11 GB | 12 | 16 | 16 | 15 |
 
 - **Why the price hardly moves:** a round costs the same however many groups there are. On 4 cores 1,000 groups on the flop were as fast as 200 (`FINER_FIVE.md`). On 64 cores nobody has measured it. If it is 10% slower, the training costs about $5.15, still under its cap, and under 85,000 rounds a second it stops itself as before. The larger saves take a few minutes more in all, so the training may end two minutes earlier.
-- **What gets tighter:** a saved state of 96 GB takes 53 seconds, and Google gives two minutes. If Google refuses the disk's speed (part C's table), it takes 1.6 minutes, which still fits, but barely.
+- **What gets tighter:** a saved state of 96 GB takes 53 seconds (`turn`'s 90 GB take 50), and Google gives two minutes. If Google refuses the disk's speed (part C's table), it takes 1.6 minutes, which still fits, but barely.
 - **`big-tree` and R4 keep their own cards.** In every match, attack and exam each file plays with the card tables it was trained with.
 
 **How the card tables get to the rented machine:** built once on the Mac by one command, compared there with the sha256 of the tables that the test itself played with, and uploaded beside `k200` by the launch, which checks them again before it trains. The other way, building them on the rented machine, would find a wrong table only on paid time. **A Mac makes the same bytes as the Linux machines:** `k200` and the second stranger's tables came out the same on both. If these don't, the command says so, nothing is launched with finer cards, and 200 groups can still be launched.
 
 ### What is different, step by step
 
-**F1, after A1. The card tables,** $0. `flop` about 5 minutes, `flopturn` 20, `flopriver` 15 (measured on 4 cores, not on the Mac). It can be done for all three rows before the answer is known. It must end with `card tables match`.
+**F1, after A1. The card tables,** $0. `flop` about 5 minutes, `flopturn` 9 to 20, `flopriver` 15, `turn` about as long as `flopturn` (measured on 4 cores, not on the Mac; `turn` is estimated). It can be done for every row before the answer is known. It must end with `card tables match`.
 
 ```bash
 cd ~/pokerscribe && caffeinate -i cargo build --release --locked --manifest-path engine/Cargo.toml -p abstraction --bin abstraction-build && caffeinate -i python3 docs/research/runs/next_tree/one_tree/prepare.py tables flop
@@ -421,7 +421,7 @@ cd ~/pokerscribe && python3 docs/research/runs/next_tree/one_tree/prepare.py ahe
 
 It must end with `five WITH flop READY. Nothing is chosen and nothing is launched`, and above it `1,000 / 200 / 200 card groups`, `cap $6.50` and `sources match`.
 
-**F3, instead of A3 to A5:** the same commands with the folder `one-tree-1-five-flop` (or `-flopturn`, `-flopriver`) in place of `one-tree-1-five`:
+**F3, instead of A3 to A5:** the same commands with the folder `one-tree-1-five-flop` (or `-flopturn`, `-flopriver`, `-turn`) in place of `one-tree-1-five`:
 
 ```bash
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/one-tree-1-five-flop/cloud-one-tree-1.env check
@@ -435,7 +435,7 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/one-
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/one-tree-1-five-flop/cloud-one-tree-1.env leftovers
 ```
 
-**F4, instead of condition 6 in part B.** The dry run with finer cards has passed on this code. It must say `finer: NOTHING HAS CHANGED since the last look on` and a commit:
+**F4, instead of condition 6 in part B.** The dry run with finer cards has passed on the code with the first three rows (`cea54d6bd`). **On a checkout that has the row `turn`, `finer.py` has changed, so it says `CHANGED` until one more dry run has passed.** It must say `finer: NOTHING HAS CHANGED since the last look on` and a commit:
 
 ```bash
 cd ~/pokerscribe && bash docs/research/runs/next_tree/one_tree/dry_run/changed.sh finer
@@ -457,14 +457,14 @@ cd ~/pokerscribe && python3 docs/research/runs/next_tree/one_tree/prepare.py cho
 
 **The check for holes (E9 to E12) needs the owner's word.** The attacker learns more numbers, so it needs more memory than c4a-standard-64 has (256 GB), and longer:
 
-| | 200 / 200 / 200 | `flop` | `flopturn` | `flopriver` |
-| --- | --- | --- | --- | --- |
-| Numbers that it learns | 12.14 billion | 17.46 | 23.31 | 21.05 |
-| Memory it asks for | 166 GB | 237 | 315 | 285 |
-| Machine, Spot, an hour with its disk | c4a-standard-64, $1.75 | c4a-highmem-64, $2.32 | the same | the same |
-| Expected, with the start | 93 minutes, about $2.70 | 125, about $4.85 | 160, about $6.20 | 147, about $5.70 |
-| Its own time limit | 122 minutes | 175 | 234 | 211 |
-| **The cap it needs** | **$5.00** | **$8.50, so $3.50 more** | **$10.50, so $5.50 more** | **$9.60, so $4.60 more** |
+| | 200 / 200 / 200 | `flop` | `flopturn` | `flopriver` | `turn` |
+| --- | --- | --- | --- | --- | --- |
+| Numbers that it learns | 12.14 billion | 17.46 | 23.31 | 21.05 | 17.98 |
+| Memory it asks for | 166 GB | 237 | 315 | 285 | 244 |
+| Machine, Spot, an hour with its disk | c4a-standard-64, $1.75 | c4a-highmem-64, $2.32 | the same | the same | the same |
+| Expected, with the start | 93 minutes, about $2.70 | 125, about $4.85 | 160, about $6.20 | 147, about $5.70 | 128, about $4.95 |
+| Its own time limit | 122 minutes | 175 | 234 | 211 | 180 |
+| **The cap it needs** | **$5.00** | **$8.50, so $3.50 more** | **$10.50, so $5.50 more** | **$9.60, so $4.60 more** | **$8.50, so $3.50 more** |
 
 - These caps hold a run that goes to its own time limit. A Spot stop late in the run may not fit any more, because this check can't go on from half.
 - **`flopturn`'s is above $10,** so by the project's rule a fresh reader looks at it before it is launched.
