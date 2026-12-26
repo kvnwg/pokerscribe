@@ -132,6 +132,14 @@ def test_shares_of_a_table_are_one_table(tmp_path):
             f.write(json.dumps(one) + "\n")
     (tmp_path / "learned.jsonl").unlink()
     assert R.rows(tmp_path, "learned") == whole
+    for changed, says in ({"seconds": 9.0}, None), ({"rivers": []}, "twice, and not the same"):
+        with gzip.open(tmp_path / "learned-99.jsonl.gz", "wt") as f:       # another machine's share, one session on top of the others'
+            f.write(json.dumps({**whole[2], **changed}) + "\n")
+        if says is None:
+            assert len(R.rows(tmp_path, "learned")) == len(whole)
+        else:
+            with pytest.raises(SystemExit, match=says):
+                R.rows(tmp_path, "learned")
 
 
 def test_the_helper_and_its_known_rows():

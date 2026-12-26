@@ -30,9 +30,14 @@ def rows(folder, table):
     for path in found:
         with (gzip.open if path.suffix == ".gz" else open)(path, "rt") as f:
             out += [json.loads(line) for line in f if line.strip()]
-    numbers = [r["number"] for r in out]
-    if len(set(numbers)) != len(numbers):
+    if len(found) == 1 and len({r["number"] for r in out}) != len(out):
         raise SystemExit(f"{found[0]}: a session twice")
+    once = {}
+    for r in out:      # shares of two machines may overlap, as long as both played the same
+        was = once.setdefault(r["number"], r)
+        if was is not r and (r["ways"], [(x["deal"], x["values"]) for x in r["rivers"]]) != (was["ways"], [(x["deal"], x["values"]) for x in was["rivers"]]):
+            raise SystemExit(f"{table}, session {r['number']}: twice, and not the same")
+    out = list(once.values())
     if any(r["ways"] != out[0]["ways"] or r["hands"] != out[0]["hands"] for r in out):
         raise SystemExit(f"{found[0]}: sessions of two kinds")
     return sorted(out, key=lambda r: r["number"])
