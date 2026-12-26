@@ -1,7 +1,37 @@
-# STRONG GUESS: a twin of the stranger wins 60% of the cost back, our file with two more 47% among lab strangers, but only a tenth among five of the outside bot
+# STRONG GUESS: no guess wins a third of the cost back. But where search keeps to the file's own moves (`known=0.01`), the 20% of "any hand" can go: +0.4 to +0.8 at three tables, no loss at the other two
 
-**26 December 2026, 06:30 UTC. Lab tables, not our best file.** $0, one free machine, seeds 1,319,201 to 1,319,240. The plan below was written and pushed before any counted
-figure. Nothing here meets the bar (a third of the cost among five of the outside bot). Playing now: the same guesses beside the search that keeps to moves the file makes (`known=0.01`).
+**26 December 2026, 07:45 UTC. Lab tables, not our best file.** $0, one free machine, seeds 1,319,201 to 1,319,240. The plan below was written and pushed before any counted
+figure. Nothing here meets the bar (a third of the cost among five of the outside bot). Playing now: what an attacker wins from the smaller share.
+
+## With `known=0.01` in place
+
+`known=0.01` is the find of claude/anchored-1: search makes no move that the file makes less than 1% of the time with that hand. Its engine is merged into this page's patch, and all guesses below are held against it. A lab
+file in the seat, 9,000 hands a table, seed 1,319,211, bb/100, one standard error.
+
+| Wins over the search with `known=0.01` and 20% "any hand" | Outside bot | Copies | Formula | Amateur | Learned |
+|---|---:|---:|---:|---:|---:|
+| **No "any hand"** | **+0.41 ± 0.12** | **+0.74 ± 0.11** | -0.06 ± 0.17 | **+0.80 ± 0.21** | +0.08 ± 0.06 |
+| 5% "any hand" | +0.32 ± 0.09 | +0.54 ± 0.08 | -0.13 ± 0.11 | +0.56 ± 0.15 | +0.10 ± 0.05 |
+| 10% "any hand" | +0.21 ± 0.06 | +0.39 ± 0.06 | -0.03 ± 0.08 | +0.39 ± 0.11 | +0.08 ± 0.04 |
+| Doubt 0.05 / 0.2 / 0.22, no "any hand" | +0.18 ± 0.06 | +0.15 ± 0.06 | -0.12 ± 0.11 | +0.23 ± 0.13 | -0.16 ± 0.04 |
+| 20%, but only of hands about as strong | +0.34 ± 0.11 | +0.59 ± 0.10 | -0.09 ± 0.14 | +0.69 ± 0.21 | +0.02 ± 0.07 |
+| Our file and a solve of the turn, no "any hand" | +0.39 ± 0.12 | | | | |
+| The solve of the turn alone, no "any hand" | +0.18 ± 0.19 | | | | |
+| The real hands | +2.43 ± 0.30 | +0.75 ± 0.11 | +3.56 ± 0.54 | +4.06 ± 0.66 | +0.00 ± 0.18 |
+| Today's search, which may make any move | +0.47 ± 0.37 | -0.32 ± 0.41 | **-1.49 ± 0.41** | **-2.99 ± 0.67** | **-1.14 ± 0.35** |
+| Today's search with the real hands | +5.08 ± 0.59 | +0.79 ± 0.43 | +4.98 ± 0.78 | +3.29 ± 0.90 | -0.16 ± 0.39 |
+
+The manager's three questions:
+
+1. **Is dropping "any hand" worth more or less now?** Among strong players the same (+0.41 where it was +0.46 at the outside bot's table, +0.74 where it was +1.09 among copies). At the weak tables more: without `known` it lost
+   0.76 at the formula's table and 0.52 at the learned one, with it nothing. The share kept search from leaving the file on a wrong guess, and `known=0.01` does that better.
+2. **How much of the 4.6 is still there?** Half. With `known=0.01` the real hands win +2.43 ± 0.30 more, without it +4.61 ± 0.48. The other half needs moves the file never makes. So nobody can take both:
+   the better the guess, the more `known=0.01` costs.
+3. **What does an attacker win?** Being worked out, on this page next.
+
+- **The solve of the turn beside the file adds nothing** (+0.39 beside +0.41). Alone it is no better than our file. That was the last idea on the list.
+- **On this lab file `known=0.01` itself wins nothing at the outside bot's table** (today's search is 0.47 ± 0.37 better). On our best file the other session counted +0.88 ± 0.10 for it there. A lab file with 12 minutes of training
+  has good moves under 1% that a real one doesn't have. So the lab can say what the guess is worth beside `known=0.01`, not what `known=0.01` is worth.
 
 ## The ceiling: what would a twin of the stranger win?
 
@@ -46,9 +76,9 @@ about the hand, before the flop / on the flop / on the turn.
 3. **Our file's guess has no lean.** Without "any hand" it is right on average after every line of play I looked at (checks, calls and bets on each street, small and big pots). So there is no simple correction to learn.
 4. **Dropping "any hand" wins a little here.** On our best file the tries of 24 December already found at most +0.13 ± 0.08 for a smaller share. It is there for safety, so its price is known, not its worth.
 5. **At the weak tables "any hand" earns its keep.** Taken away whole, it costs -0.76 ± 0.33 at the formula's table and -0.52 ± 0.12 at the learned one, both past the 0.5 we allow. With 10% nothing is
-   lost past 0.26. So the share would have to depend on who sits there: little against players our file foretells well, today's 20% against the others. Not built.
+   lost past 0.26. So the share would have to depend on who sits there: little against players our file foretells well, today's 20% against the others. Not built, and with `known=0.01` not needed.
 
-`step1.sh` can still run on our best file in one command. That run is off since 05:15 UTC: its answer would change nothing now.
+Step 1 on our best file is off since 05:15 UTC: its answer would change nothing now.
 
 ## Step 1: where the guess is wrong
 
