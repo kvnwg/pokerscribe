@@ -8,7 +8,7 @@
 
 ## 1. What the money buys
 
-**One hour ($1.50) shows a gain of half a big blind per 100 hands among strangers with the quick setting, and of 1.0 with the likely one.** By chips alone the same answer would take about 70 times as many hands.
+**One hour ($1.50) shows a gain of half a big blind per 100 hands among strangers with the quick setting, and of 0.8 to 1.0 with a finer one.** By chips alone the same answer would take about 70 times as many hands.
 
 "Search minus file", the error of each answer. The right column is what $5 can buy: three hours is the most that a job may take, and they cost $4.53.
 
@@ -22,7 +22,7 @@
 | Attacker `fcpa6` | 1.47 | 1.04 |
 | Attacker `wide-T` | left out | 4.69 |
 
-**These are the figures of the quick setting. The likely one is dearer** (added 01:30 UTC). The reviewer found that the turn's shortcut (`live-turn=48/16/...`) gives away much of what search repairs there, and advises solving the turn to its end (`REVIEW_1.md` on `claude/weak-seats-1`). On the same 160 hands here that took 3.7 times as long. The errors for the same money are then 1.9 times as large:
+**These are the figures of the quick setting. A finer one is dearer** (added 01:30 UTC). The reviewer found that the turn's shortcut (`live-turn=48/16/...`) gives away much of what search repairs there, and advises solving the turn to its end (`REVIEW_1.md` on `claude/weak-seats-1`). On the same 160 hands here that took 3.7 times as long. The errors for the same money are then 1.9 times as large:
 
 | With the turn solved to its end | One hour, $1.49 | Under three hours, about $4.20 |
 | --- | --- | --- |
@@ -31,7 +31,9 @@
 | Attacker `fcpa6` | 2.83 | 2.00 |
 | Attacker `wide-T` | left out | 9.02, too much to pass its limit |
 
-So what the quick setting shows in one hour takes this one about 160 minutes, $4.05. A finer stop costs a little more on top and wasn't timed here. The search page picks the setting; the sizes in `plan.json` are then set anew.
+So what the quick setting shows in one hour takes this one about 160 minutes, $4.05. A finer stop costs a little more on top and wasn't timed here.
+
+**The final plan's setting lies between the two** (`98/16/s60`, on the turn `48/400/s200`, a stop at 0.4%; 01:42 UTC). On the search page's practice hands it takes 1.76 core seconds where the turn solved to its end takes 2.49, on other hands. So it is about 2.6 times the quick setting's time, and its errors are about 1.6 times as large: in one hour 0.34 among strangers, 0.81 over the weak kinds, 2.4 at `fcpa6`. That is a rough figure until its own rows give the time. The sizes in `plan.json` are set anew then.
 
 **Clear twice, on fresh hands** (the quick setting)**:** split the three hours in halves. A gain that is truly 0.7 among strangers, or 1.6 over the weak kinds, then comes out clear in both halves four times in five.
 
