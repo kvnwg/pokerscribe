@@ -94,7 +94,18 @@ Among five of the outside bot, rivers of two worked out exactly, the same rivers
 | Our own stranger | | | | being trained |
 
 What it means: where the guess of the others' hands is wrong (weak players, a stranger), the moves the file hardly makes cost money, and forbidding them turns today's search from "nothing" into a clear win. Where the guess is right (copies), it costs at most a little. The quick thinker is the opposite: it lost the river at all three weak tables.
-So wherever a river search plays anyway, it should play with `known=0.01`. By the rule here C still isn't reason enough for a version of its own: the table that decides said +0.88, not +1. Still open: our own stranger and the attackers. A and B stand at 750 of their 2,000 table numbers, unread.
+So wherever a river search plays anyway, it should play with `known=0.01`. By the rule here C still isn't reason enough for a version of its own: the table that decides said +0.88, not +1. Still open: our own stranger. A and B stand at 750 of their 2,000 table numbers, unread.
+
+## Answer 4: attackers
+
+**Both attackers win less from C than from the plain file.** The attacker sits alone among five seats of the bot and knows how it plays, its thinking included. The line was at most +3.5 more, 2 errors counted. Read at 07:20 UTC.
+
+| Attacker | Hands | He wins more from C than from the file | Chips on the same cards, as a check | Line held |
+| --- | --- | --- | --- | --- |
+| `fcpa6` | 12,000 | **-5.49 ± 1.83** | -4.38 ± 5.48 | yes |
+| `wide-t` (bets sizes the file doesn't know) | 8,000 | **-27.91 ± 2.58** | -37.78 ± 7.35 | yes |
+
+He gets something from C's extra folds (+7.75 and +9.86) and loses more to its checks, calls and raises. `odd` is 0. Today's search wasn't played here, so this doesn't say that C is better than today's search against attackers, only that a river search with this rule opens no hole that these two find.
 
 ## If the guess gets better one day: which form can use it?
 
@@ -230,6 +241,7 @@ an attacker has less to take. Of the two, the one with the higher figure at the 
   - If a form of A or B later does better, it is confirmed on the held seeds 1,319,451 to 458, at 2.8 errors, as a second try.
 - **05:19 UTC, before the attackers' seeds were opened: their sizes.** `fcpa6` 600 table numbers of 20 hands (12,000 hands, 1,319,449), `wide-t` 800 of 10 (8,000 hands, 1,319,450), 100 pairs of play-outs. In practice (seed 1,319,470) 160 and 80 hands had errors of 4.5 and 5.0, so about 0.5 each at these sizes.
 - **05:31 UTC, a plan beside this one: D (`full/README.md`).** The manager asked for it: `full`, the searcher of the deciding test on `claude/search-road-1`, with C's rule on the flop, turn and river, on the same hands as that test. Other machines play it; nothing here changes.
+- **07:10 UTC: the attackers before the stranger.** The stranger's training was cut off after 17 of 40 minutes by a time limit of this session. It started again from the beginning at 07:20 UTC, after the attackers. No row was lost or read early.
   The figure is what the attacker wins more from five of the bot than from five of the file.
 - **Said openly:** on 310 practice rivers of another seed (1,319,467) C was no better than today's search (-0.31 ± 0.55). That is 2 errors below the choosing seed's +0.88. The confirming seed decides.
 
