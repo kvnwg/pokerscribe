@@ -65,7 +65,7 @@ them, only to explain: A with the quick thinker's guess (`odd=all`, no blind sha
 | Confirm | the outside bot | 1,319,443 | 4,000 |
 | Confirm | the other five | 1,319,444 to 448 | 2,000 each |
 
-**The heats, written at 03:43 UTC, before seed 1,319,437 was opened** (from practice hands that are never counted, table below): A at 1, 4 and 16 bb, B at 0.5, 1, 2 and 4 bb. Beside them the two explaining ones, `odd=all&step=1` and `odd=all`, both without the blind share.
+**The heats, written at 03:43 UTC, before seed 1,319,437 was opened** (from practice hands that are never counted, table below): A at 1, 4 and 16 bb, B at 0.5, 1, 2 and 4 bb, **B with a floor of 0.0001** ("Changed on the way", third point). Beside them, only to explain: `odd=all&step=1` and `odd=all`, both without the blind share, and B at 1 bb with the floor of 1%.
 
 Practice, wins more than the plain file (seeds 1,319,464 to 466; 1,200 to 3,000 hands a table, so only good enough to pick a range):
 
@@ -108,6 +108,15 @@ an attacker has less to take. Of the two, the one with the higher figure at the 
   1,319,527 to 529; its lines were read again here and give the same figures). Today's river search is measured at these tables by question 3 anyway. The time goes to question 3.
 - **03:43 UTC, before the choosing seeds were opened: a stop that can only say no.** A yes needs at least 1 more than today's search among five of the outside bot. If on the choosing seed no setting that is still in reaches 1 even with 2 of its (paired) errors added, the answer is no and the confirming
   seeds and the attackers aren't played. It can't make a yes easier. The outside bot's table is played first, because it decides this.
+- **03:54 UTC, before the choosing seeds were opened: B's floor is 0.0001, not 0.01.** The floor is the chance that a move the file never makes is given, so that it isn't forbidden. The first 100,000 hands of the row `where` say that today's river search loses 0.62 ± 0.08 on bets the file hardly makes
+  (less than 1 time in 100 with that hand) and wins everything elsewhere. A low floor makes such a bet dearer. On practice hands (the outside bot, the same 244 rivers) B wins this much more than today's search:
+
+  | B's heat | Floor 1% | Floor 0.0001 |
+  | --- | --- | --- |
+  | 0.2 bb | | +0.60 ± 0.10 |
+  | 0.5 bb | +0.45 ± 0.12 | +0.67 ± 0.16 |
+  | 1 bb | +0.43 ± 0.17 | +0.64 ± 0.22 |
+  | 2 bb | +0.28 ± 0.25 | +0.35 ± 0.29 |
 - For the same reason as the first point `amateur` is played first of the five other tables when choosing. It is where the quick thinker lost most. The rule stays as it was.
 
 ## What it can't say
