@@ -41,6 +41,17 @@ The manager's question of 08:01 UTC. **None that I could find, in the code or by
 
 **Played as well** (the bot with both, `D` as its searcher, my lab file, notes kept hand by hand): the exam's weak players 134 decisions, strangers who always bet 0.6 pots 156, strangers who bet 1.25 pots 146. **`odd` is 0 in all 436.** Small numbers, because it thinks at nearly every one of them; `claude/one-bot-1` counted 0 in 75,006.
 
+**THE OPEN BOT IS RIGHT: `3a7d45b9c`** (09:10 UTC). Three bots with notes sat with three clumsy players who call too much and bet sizes that no file knows. Before each hand the notes were written out and read back, as `open:` does it. Then, at every decision, I held the
+bot in its chair against the reader who has its notes (`review/seat_and_reader.rs`, lab file, seeds 1,319,415 to 417):
+
+| Reader | Decisions | Council spoke | One hand asked: other than the chair | All hands asked: other than the chair |
+| --- | --- | --- | --- | --- |
+| **New** (`AsSeated`), another file as the searcher | **2,835** (776 after an odd size) | 209 | **0** | **0** |
+| **New**, with the real searcher `full` | 99 (31) | 2 | **0** | **0** |
+| Old, on 700 of the same decisions | 700 (197) | 41 | 5, all after an odd size | 14, of them 11 after an odd size |
+
+The old reader's five and fourteen are the two known faults, so the check does find them where they are.
+
 **What `odd` can't see.** Where the bot is asked as a strategy (both attackers, `open:`), the reader is held against itself. So a reader that is wrong both ways reads 0, as the turned table did. What stands against that: for the attackers the thinking bot is now the bare searcher to the last digit, and at the weak tables the answer for all hands is held against the bot in its chair.
 
 **My own hole finder has no `odd`.** It needs none for `full` and `D`: they are searchers without a council, and one hand and all hands come out of the same solve there. It plays no `both:` name today. If it ever should, **build it from `dbe2b7b1d` or later**: the engine of the rows that play now still has the old view of `both:`.
