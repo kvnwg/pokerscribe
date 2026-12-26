@@ -5,6 +5,7 @@
 //! ```text
 //! council_river --over OVER_NAME --council COUNCIL_NAME --table learned|formula|amateur|same --seed N
 //!       [--players SEED] [--first 0] [--count 1] [--hands 300] [--threads 4] [--mixes equal,posterior,equal+0.2]
+//!       [--forms known:OVER_NAME,raises:OVER_NAME]
 //! ```
 //!
 //! The plain file sits in the seat for the hands of one table number, and a council behind its chair keeps its notes and accounts. Every river of two that
@@ -13,6 +14,9 @@
 //!
 //! `--table same`: five of the file itself, asked for their chances. `--mixes`: how the hands of the kinds of models are put together, `equal`, `posterior`, with
 //! `+X` a blind share ([`Mix`]).
+//!
+//! `--forms`: another question on the same rivers, what search costs or wins under the council, without the true hands and the models' ones. The other forms
+//! of search that are named here sit under the council as today's does, and each once more so that it rests wherever the council is open.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -56,6 +60,8 @@ struct Job {
     mixes: Vec<Mix>,
     /// Their names.
     names: Vec<String>,
+    /// Other forms of search, with their names: the other question.
+    forms: Vec<(String, Arc<Searcher>)>,
 }
 
 impl Job {
@@ -113,8 +119,16 @@ impl Job {
     }
 
     /// The ways to play a river, in the order of its `values`. `X-open`: search with these hands where the council is open, today's search elsewhere;
-    /// `council+X`: the same with the council's own moves on top; `X` alone: everywhere.
+    /// `council+X`: the same with the council's own moves on top; `X` alone: everywhere. With `--forms`: `council+FORM`, and `council+rest+FORM`, the same but
+    /// with the file wherever the council is open.
     fn ways(&self) -> Vec<String> {
+        if !self.forms.is_empty() {
+            let names = || std::iter::once("guess").chain(self.forms.iter().map(|x| x.0.as_str()));
+            let mut all = vec!["file".to_string(), "council".into()];
+            all.extend(names().map(String::from));
+            all.extend(names().flat_map(|x| [format!("council+{x}"), format!("council+rest+{x}")]));
+            return all;
+        }
         let told: Vec<String> = std::iter::once("truth".to_string()).chain(self.names.iter().cloned()).collect();
         let mut all = vec!["file".to_string(), "guess".into()];
         all.extend(told.iter().cloned());
@@ -130,28 +144,38 @@ impl Job {
         // The hands that search is told and those it is scored on come from two sets of draws.
         let asked = |set: u64| Weak::new(agent.clone(), DRAWS, mix(mix(self.seed, 0x7472_7574 + set), deal));
         let (first, real) = (asked(0), asked(1));
-        let ((theirs_told, a), (theirs, b)) = match self.kind {
-            None => {
-                let x = said(start, other, &hands, file);
-                (x.clone(), x)
-            }
-            Some(_) => {
-                let of = |w: &Weak| reach(start, other, &hands, &|before, action, now| w.chances(before, action, &hands.list, now));
-                (of(&first), of(&real))
-            }
+        let of = |w: &Weak| match self.kind {
+            None => said(start, other, &hands, file),
+            Some(_) => reach(start, other, &hands, &|before, action, now| w.chances(before, action, &hands.list, now)),
         };
+        let (theirs, b) = of(&real);
         let (n, button) = (start.num_players(), start.button());
         let known: Known = std::array::from_fn(|k| if k < n { adviser.notes().get(&IDS[(k + button) % n]) } else { None });
         let chair = Chair::new(&self.council, known, &**file);
+        fn way<'a>(chair: &'a Chair<'a>, council: bool, open: &'a dyn Moves, shut: &'a dyn Moves) -> Way<'a> {
+            Way { chair, council, open, shut }
+        }
+        let plain = Asked(&**file);
+        let them: &dyn Moves = if self.kind.is_some() { &real } else { &plain };
+        if !self.forms.is_empty() {
+            let searchers: Vec<Searcher> = std::iter::once(&self.over).chain(self.forms.iter().map(|x| &x.1)).map(|x| x.beside(None)).collect();
+            // In the order of [`Job::ways`].
+            let mut ways = vec![way(&chair, true, &plain, &plain)];
+            ways.extend(searchers.iter().flat_map(|x| [way(&chair, true, x, x), way(&chair, true, &plain, x)]));
+            let mut all: Vec<&dyn Moves> = vec![&plain, &ways[0]];
+            all.extend(searchers.iter().map(|x| x as &dyn Moves));
+            all.extend(ways[1..].iter().map(|x| x as &dyn Moves));
+            let worked = Rest { hands: &hands, me: HERO, ways: &all, them, pairs: &[], rare: RARE }.work(start, &mine, &theirs)?;
+            let [asked, open] = chair.asked();
+            let values: Vec<f64> = worked.values.iter().map(|&x| short(x)).collect();
+            return Some(json!({"deal": deal, "pot": start.pot(), "values": values, "asked": asked, "open": open, "seconds": short(from.elapsed().as_secs_f64())}));
+        }
+        let (theirs_told, a) = of(&first);
         let reading = chair.reads(start, HERO, other);
         let given = |theirs: &[f64]| told(&self.over, n, &hands.list, [(HERO, &mine), (other, theirs)]);
         let models: Vec<Vec<f64>> = self.mixes.iter().map(|m| m.weights(&reading, &hands.list)).collect();
         let (guess, truth) = (self.over.beside(None), given(&theirs_told));
         let by_models: Vec<Searcher> = models.iter().map(|w| given(w)).collect();
-        let plain = Asked(&**file);
-        fn way<'a>(chair: &'a Chair<'a>, council: bool, open: &'a dyn Moves, shut: &'a dyn Moves) -> Way<'a> {
-            Way { chair, council, open, shut }
-        }
         // In the order of [`Job::ways`].
         let mut ways = vec![way(&chair, true, &plain, &plain), way(&chair, true, &guess, &guess)];
         for m in std::iter::once(&truth).chain(&by_models) {
@@ -160,7 +184,6 @@ impl Job {
         let mut all: Vec<&dyn Moves> = vec![&plain, &guess, &truth];
         all.extend(by_models.iter().map(|m| m as &dyn Moves));
         all.extend(ways.iter().map(|w| w as &dyn Moves));
-        let them: &dyn Moves = if self.kind.is_some() { &real } else { &plain };
         let worked = Rest { hands: &hands, me: HERO, ways: &all, them, pairs: &[], rare: RARE }.work(start, &mine, &theirs)?;
         let (by_file, _) = said(start, other, &hands, file);
         let [asked, open] = chair.asked();
@@ -196,7 +219,13 @@ fn main() -> Result<(), String> {
     let names: Vec<String> = args.get("--mixes").unwrap_or(&"equal").split(',').map(String::from).collect();
     let mixes = names.iter().map(|x| Mix::parse(x)).collect::<Result<Vec<_>, _>>()?;
     let (seed, first, count) = (number("--seed", None)?, number("--first", Some(0))?, number("--count", Some(1))?);
-    let job = Job { over, council, kind, players: number("--players", Some(1_316_671))?, seed, hands: number("--hands", Some(300))?, mixes, names };
+    let named = args.get("--forms").map_or(vec![], |x| x.split(',').collect());
+    let form = |x: &str| -> Result<(String, Arc<Searcher>), String> {
+        let (name, over) = x.split_once(':').ok_or(format!("{x}: NAME:OVER_NAME"))?;
+        Ok((name.to_string(), search::agents::over_reader(over).ok_or(format!("{over}: not a searcher's name"))??.0))
+    };
+    let forms = named.into_iter().map(form).collect::<Result<Vec<_>, _>>()?;
+    let job = Job { over, council, kind, players: number("--players", Some(1_316_671))?, seed, hands: number("--hands", Some(300))?, mixes, names, forms };
     let pool = rayon::ThreadPoolBuilder::new().num_threads(number("--threads", Some(4))? as usize).build().map_err(|e| e.to_string())?;
     pool.install(|| {
         (first..first + count).collect::<Vec<u64>>().into_par_iter().with_max_len(1).try_for_each(|n| {

@@ -47,6 +47,30 @@ But our bot has a second helper, the council. It has watched this player all eve
 2. **Any bot with the council and river search needs a look at `amateur` first.** That goes for `../one_bot/` too: there today's search under the council may cost 1 to 2 bb/100 on rivers of two.
 3. **One cheap question is left:** the plainest form of search, the one that never makes a move that the file makes under 1% of the time (`runs/anchored/` on `claude/anchored-1`), was far better at `amateur` (+2.71 ± 0.36 over the file, where today's was at 0). With the council's guess in it, does it beat the council alone? Same instrument, fresh sessions, about 4 hours of one free machine.
 
+## Search under the council: which form costs nothing?
+
+**Not read yet.** Written on 26 December at 09:11 UTC, after the run had started and before any of its rows was opened.
+
+**Why now:** the bot with full thinking under the council was opened at 09:00 UTC (`../one_bot/`). At the amateurs' table it is 3.47 ± 1.03 behind the council alone, 2.06 ± 0.71 of it on the river. The hint above says the same of the river (1.65 ± 0.26). So the manager asks: what does river search cost or win under today's council, in these forms?
+
+| | Where the council plays another move than the file | Where the council is open and plays as the file | Where the council is shut |
+| --- | --- | --- | --- |
+| The council alone, our best bot | the council | the file | the file |
+| Today's search under it | the council | search | search |
+| `known` (`known=0.01`: never a move that the file makes under 1% of the time with that hand) | the council | that search | that search |
+| `raises` (`known=0.01&only=raises`: the same for bets and raises alone) | the council | that search | that search |
+| **Resting**, for each of the three | the council | **the file** | that search |
+
+**Why resting may be the point:** the council has looked at a weak player with its models and found that no move beats the file's. Then a searcher who believes that everybody plays like us overrules it.
+
+**The same rivers as above:** sessions 700 to 899 at each table, the same cards, `amateur` first, then `formula` and `learned`. The file, the council, today's search and both together are worked out once more, and on four sessions they came out the same to 4 chips a river. So everything is paired. The true hands and the models' hands are left out, which makes it twice as fast.
+
+**How it is read** (`read.py under FOLDER`): each form less the council alone, by session. `amateur` is opened as soon as it is there, because the bot is stuck on it. **A form is good enough to be tried in a bot** if the mean of the three tables is at least 2.5 errors above zero and no table is 2.5 errors below. If several are, the one with the largest mean, unless a simpler one (today's search, resting) is within one error of it. If none is, the river stays with the council alone. It adopts nothing: the bot that gets the form is tested on fresh hands by `../one_bot/`.
+
+**What it can't say:** nothing about the turn and the flop, and nothing about strong tables, where the council is hardly ever open.
+
+The run: `FORMS='known:known=0.01,raises:known=0.01&only=raises' run.sh TO 700 200 1319171 amateur formula learned`. The forms are `claude/anchored-1`'s, taken over from its commit a14356f70.
+
 ## Why
 
 From the river's truth test with `big-tree` itself in the seat (`../search_next/river/truth/BIG_TREE_RESULTS.md`, on main since 26 December), in bb/100:
