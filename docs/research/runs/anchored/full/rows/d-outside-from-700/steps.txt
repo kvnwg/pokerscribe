@@ -8,3 +8,8 @@ practice: 80 hands, odd 0 and 0, 2.1 and 0.0 core seconds a hand, mark ce0ac6116
 2026-12-26T08:52:00Z outside:900:50 took 723 s; 5 pieces to go, about 60 minutes
 2026-12-26T09:04:09Z building
 practice: 80 hands, odd 0 and 0, 2.1 and 0.0 core seconds a hand, mark ce0ac6116b03
+2026-12-26T09:16:01Z outside:950:50 took 710 s; 4 pieces to go, about 47 minutes
+2026-12-26T09:28:49Z outside:1000:50 took 768 s; 3 pieces to go, about 38 minutes
+2026-12-26T09:41:05Z outside:1050:50 took 736 s; 2 pieces to go, about 24 minutes
+2026-12-26T09:52:16Z outside:1100:50 took 671 s; 1 pieces to go, about 11 minutes
+2026-12-26T10:04:14Z outside:1150:50 took 718 s; 0 pieces to go, about 0 minutes
