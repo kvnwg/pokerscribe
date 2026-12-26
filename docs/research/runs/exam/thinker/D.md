@@ -143,7 +143,7 @@ fcpa6 keeps his 100,000 hands: his noise was 3.6, so a bot from which he wins no
   | 11 shared-tree-lines-2 | 18:15 | `SHARE=168-249 PART=copies-1`, then `SHARE=0-47 PART=formula-1` | 70 | 3 |
   | 2 exam-four-1 | 18:20 | `SHARE=480-539 PART=amateur-1` | 50 | 5 |
 
-  **19:45 UTC: 436 sessions are missing for the first page, all from machines that haven't pushed since about 18:20.** `amateur-2` 604 to 667 (machine 10, quick-bot-1), `wide-t` 900 to 1155 (machine 13, week-bot-1), `wide-t` 2036 to 2151 (machine 14, pluribus-yardstick-1). By their own pace they were played by about 18:40, 19:15 and 18:50. So `kit.py pack` and a push on each should make the first page whole.
+  **19:46 UTC: every row for the first page is there.** Gathered with `gather.py` and counted with `kit.py times`, no result looked at: every part it needs is whole, one commit (b0fd914f9), one settings mark (c9565daea), one engine (34dac8ac7), and the 32 sessions that two machines played came out the same. The last three machines pushed within two minutes of being asked.
 
   **How:** once a machine's own parts for the first page are whole (its log then says `tiny` or a stranger's name), it stops its program, gives the piece in the same folder and with the same words as at its start (`cd ~/thinker-judge-D`, `EXAM=D W=~/thinker-judge-D-rows`), and afterwards its own start line again. A stop costs one piece of ten minutes. Then `kit.py pack` as always, into its usual `rows-D/`. Machines 3, 5, 9, 10 and 15 change nothing and go on.
 - **`FETCH=0`** says that the first machines have the outside bot's file already, from `C`'s exam. Without it they are dealt 50 minutes less.
