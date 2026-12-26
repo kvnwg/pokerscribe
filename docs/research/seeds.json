@@ -1309,6 +1309,14 @@
       "use": "Making the search on the flop, turn and river faster with the same answers (docs/research/runs/search_speed/README.md, $0): 1,319,781 the hands on which the old and the new engine must answer the same, 1,319,782 the hands of the clock, 1,319,790 practice and the profile, never counted; the rest held. All hands are six copies of the lab's small file; no match is played and no version is judged. Given by the manager on 26 December, before any of them is used.",
       "registered_in": "docs/research/runs/search_speed/README.md",
       "date": "2026-12-26"
+    },
+    {
+      "name": "exam-thinker-every-street",
+      "milestone": "later",
+      "seeds": [1319791, 1319820],
+      "use": "THE SECOND EXAM OF A BOT THAT THINKS, judging (docs/research/runs/exam/thinker/D.md, $0): the deals, one seed for each part. Its weak players are 1,316,727 (test 1) and 1,316,728 (test 2) of the range exam-judging, the next free ones. Nobody opens them before. The row beside the exam meets the folk's open people of 1,317,857 again.",
+      "registered_in": "docs/research/runs/exam/thinker/D.md",
+      "date": "2026-12-26"
     }
   ]
 }
