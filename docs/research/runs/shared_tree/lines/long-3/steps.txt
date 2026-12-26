@@ -29,3 +29,14 @@
 2026-12-26T07:21:02Z 26 tables compared: the same hands, digit for digit
 2026-12-26T07:21:12Z train six
 2026-12-26T10:02:27Z six trained: {"file":"/root/next-tree-lab/longer/six/files/six-time","gb":9.09,"rounds":76228832,"seconds":9600.0,"visited":119183631,"without_average":74548220}
+2026-12-26T16:00:08Z five-b-final-six.jsonl done, 105 s
+2026-12-26T16:01:48Z in-b-final-six.jsonl done, 100 s
+2026-12-26T16:03:15Z five-third-final-six.jsonl done, 87 s
+2026-12-26T16:04:43Z in-third-final-six.jsonl done, 88 s
+2026-12-26T16:06:07Z five-lean-final-six.jsonl done, 84 s
+2026-12-26T16:07:37Z in-lean-final-six.jsonl done, 89 s
+2026-12-26T16:08:02Z five-odd-final-six.jsonl done, 25 s
+2026-12-26T16:11:03Z folk-final-six.jsonl done, 181 s
+2026-12-26T16:11:15Z formula-final-six.jsonl done, 12 s
+2026-12-26T16:11:28Z amateur-final-six.jsonl done, 13 s
+2026-12-26T16:11:42Z learned-final-six.jsonl done, 14 s
