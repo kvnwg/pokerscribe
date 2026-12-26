@@ -1,0 +1,8 @@
+# finer_five.sh's small tree, and the first 16 letters of the sums of its card tables. A line per thing.
+small own pre_hu=2.5x,a/3x,a/2.25x,a/a pre_mw=2.5x,a/a open_sb=3x,a flop_hu=0.33,0.75,a/0.75,a/a turn_hu=0.5,1,a/a river_hu=0.5,1,a/a flop_mw=0.5/- turn_mw=0.66/- river_mw=0.66/-
+sum k200 river 2f5dad0a9ddcbf23
+sum k200 turn 5fca9a892093d47f
+sum k200 flop 668e7275c81d5442
+sum flop river 2f5dad0a9ddcbf23
+sum flop turn 5fca9a892093d47f
+sum flop flop 290d46112ce4e678
