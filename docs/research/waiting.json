@@ -47,7 +47,7 @@
   },
   "leaf-values": {
    "what": "Search has leaf values for big-tree",
-   "happened": null
+   "happened": "2026-12-26"
   },
   "search-passes": {
    "what": "big-tree with full search passed the exam",
@@ -143,10 +143,11 @@
    "what": "A bot by Pluribus's method at our size, to be beaten",
    "figure": "the only way to show that level: Pluribus itself was never released",
    "where": "docs/research/ROADMAP.md, section 2",
-   "state": "waiting",
+   "state": "running",
    "waits_for": [
     "leaf-values"
-   ]
+   ],
+   "who": "claude/pluribus-yardstick-1"
   },
   {
    "name": "wider-tree",
@@ -264,13 +265,13 @@
    "name": "river-truth",
    "worth": "middle",
    "what": "The river's truth test on big-tree: the written stop of river search",
-   "figure": "an hour on a free machine once the real file is there, or $0.15 in the council's job; +6.0 ± 0.5 on our lab file, +1.3 ± 0.3 on the outside bot's",
+   "figure": "+1.4 ± 0.3 at two of the three deciding tables with today's search, +2.5 and +5.5 with the others' true hands; +1.3 ± 0.3 at most on the outside bot's file",
    "where": "docs/research/runs/search_next/river/truth/BIG_TREE.md",
    "state": "running",
    "waits_for": [
     "real-file-free"
    ],
-   "who": "the manager's own machine: learned, formula, amateur and itself from 00:12 UTC on 26 December; five of the outside bot on a helper's machine after that"
+   "who": "four of its tables are read (river/truth/BIG_TREE_RESULTS.md); the last one that decides, five of the outside bot, is played on claude/exam-four-1 since 01:11 UTC on 26 December"
   },
   {
    "name": "speed-report",
