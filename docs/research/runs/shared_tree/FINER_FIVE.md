@@ -108,7 +108,7 @@ Steps 3 and 5 are being prepared by the kit's author (`claude/next-tree-1`) and 
 | `k200` | `2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325` | `5fca9a892093d47fd4259a2c93bf0d344064f032872753f4cb924900d220254e` | `668e7275c81d5442709820a39a7e9e7d33aab84f4abab1c52d37e99e06ab29cc` |
 | `flop` | as `k200` | as `k200` | `290d46112ce4e6784971cc85a75c737d1d1e9b7d2a7fa55a594e4b31718aeb57` |
 | `flopturn` | as `k200` | `1c093a82c1292434bc9b9d042c8188e2970d9be6166c1a9e551b9eb33130d7e3` | `bdfcbdc2bd837cf3a97747e4e876e8a25e60a00c1527b8a06a92bba2557d1545` |
-| `flopriver` | about 13:30 UTC | about 13:30 UTC | about 13:30 UTC |
+| `flopriver` | `64d2929fc72d0cfaa7b42e07e8a27ff5bce888712b7a34fe194469ea490249c1` | `1cddce536083144b11d4c29bd8926fe3a0a7dd7e32ae0b6a0b8bf6d75f1c1e9f` | `b1d3a9c288276857050a61a4ada8841ea7b0a7c75b17636cc1aa7a8e04507ec9` |
 
 ## How long
 
