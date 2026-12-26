@@ -1,6 +1,6 @@
 # The full search, faster, with the same answers
 
-**Plan and first profile, 26 December 2026, 10:16 UTC, before any change of code.** $0, one free machine. Seeds 1,319,781 to 1,319,790 (block "search-speed").
+**Plan and first profile, 26 December 2026, 10:13 UTC, before any change of code.** $0, one free machine. Seeds 1,319,781 to 1,319,790 (block "search-speed").
 
 The bot: `over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01@FILE`. Its exam would take 16 hours on 15 machines. **Goal: half the time, with the same answers.** Anything above
 1.3 times is worth merging.
@@ -24,7 +24,7 @@ A sampling profiler says the same from inside: 69% in one loop (`Rest::table`), 
 
 For each end of the street, each drawn card and each of up to 1,081 hands it draws hands of the other player (16 on the flop, 400 on the turn). For each pair it adds up the whole rest of the hand: every end of the tree after it (5 to 390) times 16 pairs of versions.
 
-**But two hands of the same card groups play alike.** On one board only 12 to 120 different hands are left for the file, and the same sum is worked out again and again:
+**But two hands of the same card groups play alike.** On one board only 12 to 121 different hands are left for the file, and the same sum is worked out again and again:
 
 | One end, one drawn card | Pairs of hands | Different sums among them |
 |---|---:|---:|
@@ -33,7 +33,7 @@ For each end of the street, each drawn card and each of up to 1,081 hands it dra
 | Flop, lab file | 15,400 to 15,900 | 145 to 689 |
 | Flop, 200 groups | 6,600 to 15,800 | 1,840 to 3,079 |
 
-And in 25% to 85% of the places one of the two never gets there with these groups, so the term is 0.
+And at 14% to 85% of the ends a player never gets there with its groups, so the term is 0.
 
 ## The plan
 
