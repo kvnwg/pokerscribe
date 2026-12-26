@@ -47,7 +47,7 @@
   },
   "leaf-values": {
    "what": "Search has leaf values for big-tree",
-   "happened": null
+   "happened": "2026-12-26"
   },
   "search-passes": {
    "what": "big-tree with full search passed the exam",
@@ -143,10 +143,11 @@
    "what": "A bot by Pluribus's method at our size, to be beaten",
    "figure": "the only way to show that level: Pluribus itself was never released",
    "where": "docs/research/ROADMAP.md, section 2",
-   "state": "waiting",
+   "state": "running",
    "waits_for": [
     "leaf-values"
-   ]
+   ],
+   "who": "claude/pluribus-yardstick-1"
   },
   {
    "name": "wider-tree",
