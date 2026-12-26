@@ -1,6 +1,6 @@
 # One tree, trained once at full size: the proposal ($0 so far, nothing launched)
 
-**THE FULL-SIZE TRAINING OF `five` RUNS SINCE 19:39 UTC (26 December), AND ALL ITS FIRST FIGURES ARE AS THEY SHOULD BE (looked at 20:16 UTC; the figures are the manager's report). Nothing to stop, nothing to watch.**
+**THE FULL-SIZE TRAINING OF `five` RUNS SINCE 19:39 UTC (26 December), AND ALL ITS FIRST FIGURES ARE AS THEY SHOULD BE (looked at 20:15 UTC; the figures are the manager's report). Nothing to stop, nothing to watch.**
 
 | | Seen | Asked for |
 | --- | --- | --- |
@@ -9,7 +9,7 @@
 | "Advised" memory | 103 GB | Not on the page before. It is room set aside in blocks that double in size, not memory in use: only the 65.9 are written. Even all of it would fit into the 134.8 |
 | The speed's reading | 157,291 rounds a second | About 163,000 expected, 85,000 is the least |
 | A save | 38.4 and 39.9 seconds | Under 100 |
-| The first file | 204,250,000 rounds, at minute 30 of the training | 204 million |
+| The first file | 204,250,000 rounds, 140,071 a second with the start in it | 204 million |
 | Cost so far | $0.94 | $6.50 at the most |
 
 At this speed the rounds that were left then take about 65 minutes, without the pauses. **When it is done I look at the result files before the exam starts,** as the manager asks: `prepare.py result` must say `DONE. For the exam:`.
