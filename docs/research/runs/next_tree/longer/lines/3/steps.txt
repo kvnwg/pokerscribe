@@ -35,3 +35,14 @@
 2026-12-26T02:59:28Z formula-curve-wide.jsonl done, 10 s
 2026-12-26T02:59:39Z amateur-curve-wide.jsonl done, 11 s
 2026-12-26T02:59:50Z learned-curve-wide.jsonl done, 11 s
+2026-12-26T03:02:02Z five-b-final-wide.jsonl done, 115 s
+2026-12-26T03:03:53Z in-b-final-wide.jsonl done, 112 s
+2026-12-26T03:05:30Z five-third-final-wide.jsonl done, 97 s
+2026-12-26T03:07:17Z in-third-final-wide.jsonl done, 106 s
+2026-12-26T03:09:00Z five-lean-final-wide.jsonl done, 104 s
+2026-12-26T03:10:48Z in-lean-final-wide.jsonl done, 107 s
+2026-12-26T03:11:16Z five-odd-final-wide.jsonl done, 29 s
+2026-12-26T03:13:52Z folk-final-wide.jsonl done, 156 s
+2026-12-26T03:14:05Z formula-final-wide.jsonl done, 12 s
+2026-12-26T03:14:18Z amateur-final-wide.jsonl done, 13 s
+2026-12-26T03:14:29Z learned-final-wide.jsonl done, 12 s
