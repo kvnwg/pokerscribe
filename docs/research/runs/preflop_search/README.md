@@ -412,14 +412,16 @@ The same cards for both patches, bb/100 more than the plain `big-tree`:
 
 **Question 6, read at 09:02 UTC: with the patch and `tiny-check` together the four easy habits win nothing any more.** One player among five of ours plays as our file but for the habit; what he wins more than our file would in his seat, bb/100, 30,000 hands (60 tables, the same in both columns):
 
-| The habit | Five of the plain file (the hole finder's rows, other cards) | Five with the patch, `from=1.6` | Five with the patch and `tiny-check` |
-| --- | --- | --- | --- |
-| Re-raises to 5 times instead of 3 | +2.93 ± 0.07 | +1.25 ± 0.07 | +1.25 ± 0.07 |
-| Opens to 6 blinds instead of 2.5 | -2.9 | **-4.15 ± 0.12** | -4.15 ± 0.12 |
-| Both | | -3.96 ± 0.13 | -3.96 ± 0.13 |
-| Both, one blind instead of every check, and the least raise instead of every fold | **+43.5 ± 1.4** | +21.7 ± 1.3 | **-1.3 ± 1.4** |
+| The habit | Five of the plain file * | With `tiny-check` alone * | With the patch, `from=1.6` | With the patch and `tiny-check` |
+| --- | --- | --- | --- | --- |
+| Re-raises to 5 times instead of 3 | +2.93 ± 0.07 | the same | +1.25 ± 0.07 | +1.25 ± 0.07 |
+| Opens to 6 blinds instead of 2.5 | -2.89 ± 0.08 | the same | **-4.15 ± 0.12** | -4.15 ± 0.12 |
+| Both | -0.97 ± 0.10 | the same | -3.96 ± 0.13 | -3.96 ± 0.13 |
+| Both, one blind instead of every check, and the least raise instead of every fold | **+43.5 ± 1.4** | +12.9 ± 1.5 | +21.7 ± 1.3 | **-1.3 ± 1.4** |
 
-- **The patch takes half of it, `tiny-check` the other half.** With the patch alone, what is left is all won after the flop (+25.6), before it he loses 4.0.
+\* The hole finder's rows, on other cards (`claude/exam-thinker-review-1`, 3f693b5e7).
+
+- **Each of the two is needed.** With the patch alone, what is left is all won after the flop (+25.6), before it he loses 4.0. With `tiny-check` alone he keeps 12.9.
 - **Re-raises to 5 times still pay a little** (+1.25 of +2.93 are left).
 - **What this doesn't say:** these are four fixed habits. A learner who may choose freely can find others (questions 1 and 7).
 - The rows with `from=1.3` are played last, as it is out.
