@@ -4,7 +4,7 @@
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
 //!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
 //!       [--his NAME] [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200]
-//!       [--ways dealt,own,all] [--whole-from BB] [--threads 4] [--each no]
+//!       [--ways dealt,own,all] [--whole-from BB] [--until flop|turn|river] [--threads 4] [--each no]
 //!       [--done FILE] [--minutes M] [--detail 1]
 //! ```
 //!
@@ -20,13 +20,18 @@
 //! alone (`exam::holes`). `trick:RULES:NAME` is NAME with a habit that anybody can have, such as `bet=1bb` (`exam::tricks`). `--his`: what fcpa6 plays before the flop, a whole file or one cut down to that play
 //! (as `search lbr6 --play`; without it, the plain file). `--side K`: K hands more beside each one of a session, which nobody remembers
 //! (`exam::forks::Job::side`); small pots are then skipped there alone. `--whole-from`: a hand with less in the pot at the flop is looked at less often
-//! and counts more. `think:NAME` seats five that take seconds for a move: in the play-outs they play on as the file does, so its figures are near the
+//! and counts more. `--until turn`: the river isn't looked at, and a bot that remembers doesn't think there: what it wins by its moves on the flop and the turn,
+//! while its chips are no longer its own. `think:NAME` seats five that take seconds for a move: in the play-outs they play on as the file does, so its figures are near the
 //! truth and not exact (`exam::forks::Five::Thinkers`). `--each no` leaves the single hands out, for long rows. `--players`: whose weak tables (a tuning seed of
 //! the exam's). `folk:still`: five of the folk's open people, `folk:tiny`: the same who bet one big blind after the flop instead of checking. There `--players`
 //! is a tuning seed of the folk's, a table number is a session in which their mood goes up and down with the plain file at the table, and the way `all`
 //! can't be had. `gut`: the same with five who go by feeling (`engine/crates/gut`, whose strategies nobody opens), and `--players` a seed of theirs; each of
 //! their decisions is made as if they had just sat down to the hand (`exam::forks::Anew`). `file` in a row: what the plain file wins there. Read with
 //! `docs/research/runs/exam/thinker/read.py`.
+//!
+//! `more:NAME than NAME`: two councils, each with a searcher or without, in one chair, and what the first wins more than the second (`exam::forks::Plays::Versus`): far
+//! calmer than two arms, because both judge the same hands. Its `chips` are twice what the one who played the hand won more than the file, with
+//! a minus for the second.
 //!
 //! `--detail 1`: a further line `{"number", "detail"}` with every fork by itself: deal, street, players, pot, call, value, how far apart, and what each of
 //! the bot's kinds of move wins in the place of each of the file's (`exam::forks::KINDS`). Read with `docs/research/runs/anchored/programs/where.py`.
@@ -37,14 +42,14 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use arena::Agent;
-use exam::forks::{Acts, Anew, Arm, Five, Fork, Frozen, Hands, Job, Plays, Remembers, Shared, Sums};
+use exam::forks::{Acts, Anew, Arm, Five, Fork, Frozen, Hands, Job, New, Plays, Remembers, Shared, Sums};
 use exam::holes::Cut2;
 use exam::minds::{Both, Noted};
 use exam::tiny::Tiny;
 use exam::tricks::Trick;
 use exam::Kind;
 use lbr6::{Cut, Lbr6Config};
-use nlhe::Chips;
+use nlhe::{Chips, Street};
 use serde_json::json;
 
 /// `NOTES@SESSION@HANDS:NAME`: five councils (or bots with a council on top) around the attacker, each with its own notes as they stood after so
@@ -117,7 +122,28 @@ fn main() -> Result<(), String> {
     // The attackers ask about every hand and know nobody's notes, and the council is a stranger to them: it has no notes either.
     let table = need("--table")?;
     let stranger = matches!(table, "fcpa6" | "trap6" | "wide-t");
+    // A bot with a memory in a chair of its own.
+    let remembering = |name: &str| -> Result<New, String> {
+        Ok(match search::agents::both_over(name, 0, with_ante, over) {
+            Some(both) => {
+                let both = both?;
+                Arc::new(move || Box::new(Both::new(Arc::clone(&both))))
+            }
+            None => {
+                let council = search::agents::council_named(name, 0).ok_or(format!("{name}: a council, or both:"))??;
+                Arc::new(move || Box::new(Noted::new(Arc::clone(&council))))
+            }
+        })
+    };
     for name in &names {
+        if let Some(two) = name.strip_prefix("more:") {
+            if stranger {
+                return Err("more: isn't for an attacker's table".into());
+            }
+            let (a, b) = two.split_once(" than ").ok_or("more:NAME than NAME")?;
+            arms.push(Arm { plays: Plays::Versus([remembering(a)?, remembering(b)?]), same_before_flop: false });
+            continue;
+        }
         if let Some(council) = name.strip_prefix("cut:") {
             let council = search::agents::council_named(council, 0).ok_or("cut:COUNCIL")??;
             let both = Arc::new(search::both::Both::new(council, Arc::new(Cut { file: Arc::clone(&plain), under: 0.1 }))?);
@@ -139,17 +165,7 @@ fn main() -> Result<(), String> {
                 continue;
             }
             // Read as a strategy it would know nobody here either. In a chair it keeps its notes.
-            let new: Arc<dyn Fn() -> Box<dyn Remembers> + Send + Sync> = match search::agents::both_over(name, 0, with_ante, over) {
-                Some(both) => {
-                    let both = both?;
-                    Arc::new(move || Box::new(Both::new(Arc::clone(&both))))
-                }
-                None => {
-                    let council = search::agents::council_named(name, 0).ok_or("a council")??;
-                    Arc::new(move || Box::new(Noted::new(Arc::clone(&council))))
-                }
-            };
-            arms.push(Arm { plays: Plays::Remembers(new), same_before_flop: false });
+            arms.push(Arm { plays: Plays::Remembers(remembering(name)?), same_before_flop: false });
             continue;
         }
         if let Some(name) = name.strip_prefix("player:") {
@@ -214,6 +230,12 @@ fn main() -> Result<(), String> {
         pairs: number("--pairs", 200.0)? as usize,
         ways: (0..3).filter(|&w| args.get("--ways").is_none_or(|x| x.split(',').any(|y| y == ["dealt", "own", "all"][w]))).map(|w| Hands::WAYS[w]).collect(),
         whole_from: number("--whole-from", 0.0)?,
+        until: match args.get("--until").copied() {
+            None | Some("river") => Street::River,
+            Some("turn") => Street::Turn,
+            Some("flop") => Street::Flop,
+            Some(x) => return Err(format!("--until {x}: flop, turn or river")),
+        },
         side: number("--side", 0.0)? as u64,
         pile: None,
     };

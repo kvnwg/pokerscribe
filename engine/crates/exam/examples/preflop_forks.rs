@@ -92,6 +92,7 @@ fn main() -> Result<(), String> {
         pairs: number("--pairs", Some(32))? as usize,
         ways: vec![Hands::All],
         whole_from: 0.0,
+        until: nlhe::Street::River,
         side: 0,
         pile: Some(pile(blueprint::table_menus(menu).map_err(|e| format!("{menu}: {e}"))?)),
         plain,
