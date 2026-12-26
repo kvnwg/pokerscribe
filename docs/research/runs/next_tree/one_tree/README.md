@@ -2,7 +2,7 @@
 
 **ONE TREE KIT: NOT CLOSED YET (11:09 UTC, 26 December).** Nothing is launched, nothing rented. **What is missing before it closes: the dry run with `wide`,** on another machine (`dry_run/README.md`). It stopped at 10:53 because that machine is faster than my rehearsal expected. Mended at 10:57, no fault of the kit.
 
-**LAUNCH PAGE READY (11:09 UTC): `LAUNCH.md`.** Part A can be done on the Mac as soon as the kit is closed and on main: about 20 minutes, $0, for both trees at once. Then one command is left. The exam's steps and those of the check for holes stand there too, and both have their kits.
+**LAUNCH PAGE READY 3f1807cce (11:10 UTC): `LAUNCH.md`.** Part A can be done on the Mac as soon as the kit is closed and on main: about 20 minutes, $0, for both trees at once. Then one command is left. The exam's steps and those of the check for holes stand there too, and both have their kits.
 
 **The owner has said yes at 10:49 UTC,** as the manager reported it: "i approve all the runs, including the big one", with its exam and its check for holes. It starts only when one tree has clearly won by the rules as written. The lines below are what stood before that yes.
 
