@@ -107,3 +107,15 @@ def test_the_script_plays_the_two_bots_that_differ_in_one_word():
     cards = dict(re.findall(r"^  ([a-z]+)\) TABLE=.*? PLAYERS=\d+ CARDS=(\d+)", script, re.M))
     assert cards == {"formula": "1319888", "amateur": "1319889", "learned": "1319890", "gut": "1319891", "folk": "1319892", "strangers": "1319893"}
     assert all((HERE / f"known/every-{k}.jsonl").exists() for k in E.SIZE)
+
+
+def test_the_shares_on_the_page_are_the_sessions_that_count():
+    page = (HERE / "README.md").read_text()
+    table = page[page.index("| Five of | A practice session's figure spreads by |"):].split("\n\n")[0].splitlines()[2:]
+    wanted = [*E.SIZE.values(), E.STRANGERS]
+    assert len(table) == len(wanted)
+    for line, size in zip(table, wanted):
+        cells = [x.strip() for x in line.strip("|").split("|")]
+        shares = [tuple(map(int, x)) for x in re.findall(r"(\d{4}) to (\d{4})", cells[4])]
+        assert int(cells[2]) == size and shares[0][0] == E.FIRST and shares[-1][1] == E.FIRST + size
+        assert all(a[1] == b[0] for a, b in zip(shares, shares[1:]))

@@ -17,9 +17,9 @@ import os
 import re
 import sys
 
-#: Every kind's first session and how many of them count. None: the size isn't written yet, so nothing can be read.
-SIZE = {"formula": None, "amateur": None, "learned": None, "gut": None, "folk": None}
-STRANGERS = None
+#: How many sessions count at every kind, and among the strangers, from FIRST on: README.md, "The size". None would mean that it isn't written yet, so nothing can be read.
+SIZE = {"formula": 300, "amateur": 500, "learned": 100, "gut": 300, "folk": 300}
+STRANGERS = 200
 FIRST = 3200
 FLOP, TURN, RIVER = 1, 2, 3
 CLOCKS = ("thinking", "pricing")

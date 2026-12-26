@@ -116,7 +116,16 @@ For the three old kinds nothing changed: the check sessions of `../council_river
 
 **The size**, from practice sessions (their spread and their time; nobody looked at a gain). `every.py rule` refuses before all of it is there:
 
-(comes tonight: sixteen practice sessions a table are being played for it)
+| Five of | A practice session's figure spreads by | Sessions that count, from 3,200 on | So its error is about | Shares, a machine with four cores each |
+| --- | ---: | ---: | ---: | --- |
+| `formula` | 1.4 | 300 | 0.08 | 3200 to 3350, 3350 to 3500: 1.5 hours each |
+| `amateur` | 3.5 | 500 | 0.16 | 3200 to 3325, 3325 to 3450, 3450 to 3575, 3575 to 3700: 1.5 hours each |
+| `learned` | 0.5 | 100 | 0.05 | 3200 to 3300: 1 hour |
+| `gut` | 1.6 | 300 | 0.09 | 3200 to 3300, 3300 to 3400, 3400 to 3500: 2 hours each |
+| `folk` | 1.1 | 300 | 0.06 | 3200 to 3350, 3350 to 3500: 2 hours each |
+| Strong strangers (the outside bot) | 0.6, at another strong file | 200 | 0.05 | 3200 to 3400: 2 hours |
+
+So the mean of the five has an error of about 0.045, and a gain from about 0.13 shows. All of it is about 20 hours of one machine, or 2 on thirteen.
 
 | The choice | What it may hide |
 | --- | --- |
@@ -129,7 +138,7 @@ For the three old kinds nothing changed: the check sessions of `../council_river
 ### 2. Safety, before anybody calls it good
 
 Whoever fakes a weak player knows that we now think with a wrong guess about them. `../one_bot/FOOLED.md` (on `claude/one-bot-1`) measures what that brings: the attackers `trap6` and `fcpa6` against five bots whose notes were fooled, 40 sets of notes. `D`
-passed there on 26 December. The word gets the same test on the same notes with fresh cards (`safe.sh`, `safe.py`: 40 sets of notes, 6 tables of 25 hands each, for each attacker, as `D` had), and one figure more:
+passed there on 26 December. The word gets the same test on the same notes with fresh cards (`safe.sh`, `safe.py`: 40 sets of notes, 6 tables of 25 hands each, for each attacker, as `D` had; `HOW=posterior@river` if only the last card stayed), and one figure more:
 
 - **W:** what the attacker wins more a hand from five fooled `D` with the word than from five fooled `D` without it. It fails if 8 x (W - 1.645 errors) is above 5 bb/100 or if any of the three lines of `FOOLED.md` breaks. It passes if those three
   lines hold and 8 x (W + 1.645 errors) is below 5. Anything else stays open. (8: of 100 hands at most 8 are open in a planned session.)
@@ -151,10 +160,11 @@ PART=formula setsid nohup bash ~/council-guess/docs/research/runs/council_guess/
 
 `PART` is `formula`, `amateur`, `learned`, `gut` or `folk`. The first start needs the bot's file in `~/bots/big-tree/`, 10 minutes to build and one practice session. The same command goes on after a stop. **Commit `rows/` unread.**
 
-Every street, only after a yes on the river (the commit is named here once the size is):
+Every street, only after a yes on the river (`COMMIT` is named here with that yes; the shares stand under "The size"). The rows land, unread, in `docs/research/runs/council_guess/every/` of your own checkout: commit that folder.
 
 ```text
-PART=formula FROM=3200 TO=... setsid nohup bash ~/council-guess-every/docs/research/runs/council_guess/every.sh > ~/council-guess-every.txt 2>&1 < /dev/null &
+git fetch origin claude/cheaper-safety-1 && git worktree add --detach ~/council-guess-every COMMIT
+PART=formula FROM=3200 TO=3350 setsid nohup bash ~/council-guess-every/docs/research/runs/council_guess/every.sh > ~/council-guess-every.txt 2>&1 < /dev/null &
 ```
 
 `PART=strangers` needs the outside bot's file too (`STRANGER=.../B-small.plcp STRANGER_CARDS=.../buckets-200`), which only a few machines have.
