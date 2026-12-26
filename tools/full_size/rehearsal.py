@@ -45,6 +45,7 @@ def option(name: str, default: str) -> str:
 
 AT, ROOM, CAP = [int(x) for x in option("--at", "80000,160000,282000").split(",")], float(option("--room", "1000")), float(option("--cap", "0"))
 SAME_DISK = "--same-disk" in sys.argv and not sys.argv.remove("--same-disk")
+SHARD = int(option("--shard-deals", "1000"))        # of 4,000 deals: each process loads its files again, so fewer of them are quicker
 OUTAGE = "--outage" in sys.argv and not sys.argv.remove("--outage")
 
 
@@ -122,7 +123,7 @@ class Rehearsal(R.Rehearsal):
         cfg["training"].update(cores=n, round=1000, at=AT, end_by=end_by, slowest=1, slowest_start=1, least_seconds=5, calibration={"after_seconds": 20}, trainer=self.trainer())
         if "places" in cfg["training"]:
             cfg["training"]["places"] = self.PLACES
-        few = {"deals": 4000, "shard_deals": 1000, "seed": self.OTHERS}
+        few = {"deals": 4000, "shard_deals": SHARD, "seed": self.OTHERS}
         for c in cfg["matches"].values():
             c.update(few)
         self.measures(cfg, few)
