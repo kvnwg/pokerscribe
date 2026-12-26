@@ -45,4 +45,4 @@ A clear win over four strong tables needs 2.5 errors in each test. With one step
 
 **What it can't mend:** the weak kinds' own limits stay open in about 15 of 100 runs with the council's 1,800 sessions there.
 
-**What hangs on it:** "The best bot changes only if F with today's council is adopted" (`../fourth/PLAN.md`). And the next exam here, `five` with `D`'s thinking, takes its first piece from this very figure (`FIVE.md`, to come). Without the mend that exam can't pass either.
+**What hangs on it:** "The best bot changes only if F with today's council is adopted" (`../fourth/PLAN.md`). And the next exam here, `five` with `D`'s thinking, takes its first piece from the same rows (`FIVE.md`): the files' many sessions, and the council's few ones with plain `big-tree` in them. Without the mend that exam can't be read.

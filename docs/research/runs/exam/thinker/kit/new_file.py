@@ -59,7 +59,7 @@ def rented(cfg):
         text = f.read()
     alone, both = card(text, x["file"]), card(text, x["bot"])
     lacks = [t for q, part in (("strong", "strong"), ("weak", "weak"), ("strong", "alone")) for t in cfg[q] if t not in both[part]]
-    if lacks or not {"strong", "strangers"} <= set(both["strong"]) & set(both["alone"]) or alone["attackers"].get("wide-t") is None:
+    if lacks or not ("strong" in both["strong"] and "strong" in both["alone"]) or alone["attackers"].get("wide-t") is None:
         sys.exit(f"the rented exam's page lacks figures that are needed here: {', '.join(lacks) or 'the pooled lines, or wide-t against the file alone'}")
     return alone, both
 
@@ -100,11 +100,13 @@ def leads(cfg, both):
     return out
 
 
-def over_fixed(alone, both):
-    """What is known over the fixed file, as kit.py wants it: the file with the council, and wide-T against the file alone."""
+def over_fixed(cfg, alone, both):
+    """What is known over the fixed file, as kit.py wants it: the file with the council, and wide-T against the file alone. The strangers are ours: to a file with card tables of its own
+    `big-tree` is one too, so the page's own line for them may hold four files."""
     pair = lambda f: [f.mean, f.se]
-    return {**{t: pair(x[3]) for t, x in both["weak"].items() if t != "weak"}, "strong": pair(both["strong"]["strong"][3]), "strangers": pair(both["strong"]["strangers"][3]),
-            "alone": pair(both["alone"]["strong"][3]), "alone strangers": pair(both["alone"]["strangers"][3]), "wide-t": pair(alone["attackers"]["wide-t"])}
+    strangers = {k: K.average([both[part][t][3] for t in cfg["strangers"]]) for k, part in (("strangers", "strong"), ("alone strangers", "alone"))}
+    return {**{t: pair(x[3]) for t, x in both["weak"].items() if t != "weak"}, "strong": pair(both["strong"]["strong"][3]), "alone": pair(both["alone"]["strong"][3]),
+            **{k: pair(f) for k, f in strangers.items()}, "wide-t": pair(alone["attackers"]["wide-t"])}
 
 
 # --- the pieces ----------------------------------------------------------------------------------
@@ -201,7 +203,7 @@ def read(cfg, got, old, by):
     if cfg["against"] not in ("council", *cfg["best"]["words"]):
         sys.exit('"against" in the settings: "council", or ' + " or ".join(cfg["best"]["words"]))
     file_alone, both = rented(cfg)
-    cfg = {**cfg, "known": {**cfg["known"], **over_fixed(file_alone, both)}}
+    cfg = {**cfg, "known": {**cfg["known"], **over_fixed(cfg, file_alone, both)}}
     lead_of = leads(cfg, both)
     figs.update(pieces(cfg, got, all_, (old_cfg, old_got, old_parts), lead_of))
     word, questions, thinks, whole, bare = judged(cfg, figs, both, file_alone)
@@ -214,15 +216,16 @@ def read(cfg, got, old, by):
     lines += [f"Written into the settings after the first hand: \"{k}\" ({x})." for k, x in by.items()] + ([""] if by else [])
     for q, yes, why in questions:
         lines += [f"**{q}: {'yes' if yes else 'NO'}**", "", *[f"- {w}" for w in why], ""]
-    lines += [*K.holes(cfg, figs), "", "bb/100 in the same seat on the same cards, one standard error after the ±. The whole bot against today's best is the sum of the file's lead (the rented exam) and of what thinking adds to "
-              "it, minus what thinking adds to today's best.", "",
-              "| Five of | The file's lead, both | Thinking adds, both | The whole bot, test 1 | Test 2 | Both | Over today's file without search, both |", "| --- " * 7 + "|"]
+    lines += [*K.holes(cfg, figs), "", "bb/100 in the same seat on the same cards, one standard error after the ±. The whole bot against today's best is a sum of three pieces: the new file against today's best file, "
+              "both without council and thinking (the rented exam's many sessions), plus what council and thinking add to the new file, minus what they add to today's best file. What the council alone adds comes "
+              "from these rows at the strong tables, and half from these and half from the rented rows at the weak ones. The first column is the rented page's own figure, with the council on both.", "",
+              "| Five of | The file's lead with the council, both | Thinking adds, both | The whole bot, test 1 | Test 2 | Both | Over today's file without search, both |", "| --- " * 7 + "|"]
     for q, words in (("strong", "All strong files"), ("weak", "All weak tables")):
         for x in cfg[q]:
             lines.append(f"| {x}{' (stranger)' if x in cfg['strangers'] else ''} | {both[q][x][2]} | {thinks[x]} | {figs[f'whole {x}-1']} | {figs[f'whole {x}-2']} | {whole[x]} | {bare[x]} |")
         lines.append(f"| **{words}** | {both[q][q][2]} | {thinks[q]} | {whole[q + '-1']} | {whole[q + '-2']} | **{whole[q]}** | {bare[q]} |")
         if q == "strong":
-            lines.append(f"| **The strangers alone** | {both[q]['strangers'][2]} | {thinks['strangers']} | | | **{whole['strangers']}** | {bare['strangers']} |")
+            lines.append(f"| **The strangers alone** | {K.average([both[q][x][2] for x in cfg['strangers']])} | {thinks['strangers']} | | | **{whole['strangers']}** | {bare['strangers']} |")
     lines += ["", "One strong file alone among five of it, what he wins more (less is better, the limit is " + f"{cfg['limits']['alone']:g}, error included), and the attackers:", "", "| | From the thinking on the new file | From the whole bot than from today's best |", "| --- | --- | --- |"]
     lines += [f"| {x} | {thinks['alone-' + x]} | {whole['alone-' + x]} |" for x in cfg["strong"]] + [f"| **{w}** | **{thinks[k]}** | **{whole[k]}** |" for k, w in (("alone", "All of them"), ("alone strangers", "The strangers alone"))]
     lines += [f"| {a}, more than from {K.whom({**cfg, 'rival': True}, a)}, the limit is {cfg['limits'][a]:g} | {thinks[a]} | |" for a in ("fcpa6", "wide-t")]

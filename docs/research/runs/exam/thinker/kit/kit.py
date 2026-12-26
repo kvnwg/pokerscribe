@@ -376,6 +376,8 @@ def play(cfg, which):
     mine = {**made_by(cfg), "commit": commit()}
     if not practice() and (os.environ.get("BIN") or mine["engine"].endswith("+")):
         sys.exit("a counted hand is played by the programs that kit.sh builds from the commit named in README.md, unchanged: no BIN=, and nothing of engine/ edited")
+    if not practice() and cfg.get("open"):
+        sys.exit(f"this exam isn't closed: {', '.join(cfg['open'])} can't be known yet, and no counted hand is played before the settings' list of them is empty")
     for name in which:
         part = all_[name]
         mine["files"] = {f: ready(cfg, f, bins) for f in needs(cfg, part)}

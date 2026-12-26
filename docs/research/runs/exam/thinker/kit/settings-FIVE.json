@@ -1,9 +1,9 @@
 {
  "about": "The exam of the bot that is `five` (a new file), today's council and D's thinking, against today's best bot. Not closed: what can't be known yet is null and named under \"open\" (../FIVE.md). It is kit.py's with EXAM=FIVE, by D's rules and limits; new_file.py reads it, because the bot stands on another file than today's best and is judged by a sum of three pieces.",
- "open": ["files.five.sha256", "files.five.cards", "best.words", "judging.deals"],
+ "open": ["files.five.sha256", "candidate", "patch"],
  "council": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5",
  "candidate": "D",
- "best": {"about": "Today's best stands on another file. What thinking adds to it is measured in parts of its own (\"best-...\"), in the same seats on the same cards as the new bot's, on top of the rows of D's exam. \"words\": who may be today's best when this is read; one word alone as soon as D's last page is there. \"hands\": a table and test, amateur twice as many.", "file": "big-tree", "words": ["D", "C"], "hands": {"strong": 150000, "weak": 100000, "alone": 0}, "seconds": {"strong": 0.33, "formula": 0.4, "amateur": 0.49, "learned": 0.43, "alone": 0.85}},
+ "best": {"about": "Today's best stands on another file. What thinking adds to it is measured in parts of its own (\"best-...\"), in the same seats on the same cards as the new bot's, on top of the rows of D's exam. \"words\": who may be today's best when this is read: both play in those parts, and the bot without search is in them too, so the exam needn't wait for D's last page. \"hands\": a table and test, amateur twice as many.", "file": "big-tree", "words": ["D", "C"], "hands": {"strong": 150000, "weak": 100000, "alone": 0}, "seconds": {"strong": 0.33, "formula": 0.4, "amateur": 0.49, "learned": 0.43, "alone": 0.85}},
  "council's own part": {"about": "What today's council alone adds to a file, the thinking left out. These rows measure it move by move, the rented exam session by session (chips). \"rented\": how much of it is taken from the rented exam's rows, the rest from these. At the strong tables it hardly ever moves, and move by move that is known almost without luck. At the weak ones both are about as exact, so half of each (../FIVE.md).", "rented": {"strong": 0, "weak": 0.5, "alone": 0}},
  "against": null,
  "rented": null,
@@ -15,7 +15,7 @@
  "searchers": {
   "about": "The candidate is one of these words, chosen before the first hand: search under today's council. File, reading and council are today's best's, so this exam judges the thinking alone. A new word is one new line here: search, when it rests (\"rest\": open means that it isn't asked where the council is open), the hands a table and test gets (amateur gets twice as many, the attackers have their own sizes below), and the core seconds a hand on the slower of the two practice machines, rounded up, `cut` included.",
   "D": {"search": "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01", "hands": {"strong": 200000, "weak": 150000, "alone": 50000}, "seconds": {"strong": 0.36, "formula": 0.45, "amateur": 0.55, "learned": 0.48, "alone": 0.95, "fcpa6": 0.45, "wide-t": 2.4, "chips": 0.003, "beside": 0.5}},
-  "C": {"search": "streets=river&blind=0.2&known=0.01", "hands": 50000, "seconds": {"strong": 0.14, "formula": 0.22, "amateur": 0.2, "learned": 0.2, "alone": 0.42, "fcpa6": 0.01, "wide-t": 0.18, "chips": 0.003, "beside": 0.17}}
+  "C": {"search": "streets=river&blind=0.2&known=0.01", "hands": {"strong": 200000, "weak": 150000, "alone": 50000}, "seconds": {"strong": 0.14, "formula": 0.22, "amateur": 0.2, "learned": 0.2, "alone": 0.42, "fcpa6": 0.01, "wide-t": 0.18, "chips": 0.003, "beside": 0.17}}
  },
  "bad": "amateur",
  "file": "five",
@@ -29,7 +29,7 @@
  "whole_from": 20,
  "ways": {"strong": "own,all", "weak": "own", "alone": "own,all", "attack": "own,all", "beside": "own"},
  "files": {
-  "five": {"at": "~/bots/five/strategy.bps", "sha256": null, "cards": "flopturn", "how": "the new file in its small form, comes through the manager. Its card tables: 1,000 / 550 / 200 groups (runs/shared_tree/FINER_FIVE.md, look 1), or `turn` if that wins there"},
+  "five": {"at": "~/bots/five/strategy.bps", "sha256": null, "cards": "flopturn", "how": "the new file in its small form, comes through the manager. Its card tables: 1,000 / 550 / 200 groups (runs/shared_tree/FINER_FIVE.md, settled 16:38 UTC)"},
   "big-tree": {"at": "~/bots/big-tree/strategy.bps", "sha256": "05a2ae6814f43a49e8a1cc17c04909ca39b1ba1e10170a34ea6a7f74404d154c", "cards": "k200", "how": "the locked copy, the manager knows how"},
   "small": {"at": "~/bots/stranger/strategy.bps", "sha256": "ae30338d2e5a2024665da76999a0db507550ec75b3290d8b05065c96c1bf67fd", "cards": "k10", "how": "lies in the bucket with the exam's files, the manager has to deliver it"},
   "second": {"at": "~/bots/second/strategy.bps", "sha256": "d6ae6db9a0b06fe8acaa91ba3a00c025c59d599c670110aced88b9ac23f49287", "cards": "k200-second", "how": "lies in the bucket with the exam's files, the manager has to deliver it. A small form has another sha256: small_forms.json"},

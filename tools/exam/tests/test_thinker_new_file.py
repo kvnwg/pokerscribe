@@ -98,10 +98,11 @@ def test_the_rented_page_is_read_as_the_exams_reader_prints_it():
     alone, both = N.card(text, "big-tree"), N.card(text, "big-tree-council")
     assert (alone["verdict"], both["verdict"]) == ("adopt", "adopt")
     assert [str(f) for f in both["strong"]["small"]] == ["+0.56 ± 0.37", "-0.01 ± 0.37", "+0.27 ± 0.26", "+1.14 ± 0.28"]
-    known = N.over_fixed(alone, both)
+    known = N.over_fixed({"strangers": ["small", "second", "bot"]}, alone, both)
     with open(os.path.join(T.KIT, "settings.json"), encoding="utf-8") as f:       # what C's exam wrote down by hand from the same page
         by_hand = T.json.load(f)["known"]
-    assert {k: v for k, v in by_hand.items() if k not in ("about", "read")} == known
+    by_hand = {k: v for k, v in by_hand.items() if k not in ("about", "read")}
+    assert set(by_hand) == set(known) and all(abs(a - b) < 0.011 for k in known for a, b in zip(by_hand[k], known[k]))      # the strangers' line is put together from their rounded rows
     # B0's table has as many columns and is nobody's lead.
     assert str(both["weak"]["formula"][0]) == "+15.86 ± 1.26"
     with pytest.raises(SystemExit, match="no card for five"):
@@ -219,15 +220,19 @@ def test_what_is_played(cfg):
     assert "bots/big-tree/big-1319016.patch" in " ".join(K.command(both, parts["best-small-1"], 0, 4, seeds, "forks", 4)) and "bots/five/big.patch" in " ".join(K.command(both, parts["small-1"], 0, 4, seeds, "forks", 4))
 
 
-def test_the_rules_are_d_s(cfg):
+def test_the_rules_are_d_s(cfg, monkeypatch, tmp_path):
     d = K.settings(os.path.join(T.KIT, "settings-D.json"))
     for k in ("limits", "council", "read", "strangers read", "session", "pairs", "ways", "weak", "strangers", "full strangers", "bad"):
         assert cfg[k] == d[k], k
     assert cfg["searchers"]["D"]["search"] == d["searchers"]["D"]["search"] and cfg["sessions"]["fcpa6"] == d["sessions"]["fcpa6"] and cfg["sessions"]["wide-t"] == d["sessions"]["wide-t"]
     assert all(K.sizes(cfg["searchers"]["D"])[k] >= K.sizes(d["searchers"]["D"])[k] for k in ("strong", "weak", "alone"))
-    # Nothing starts while the page says that it isn't closed.
-    with pytest.raises(SystemExit):
+    # Nothing starts while something is still open: not one counted hand, even of a part that lacks nothing.
+    with pytest.raises(SystemExit, match="its sha256 isn't in the settings yet"):
         K.ready(cfg, "five", "bins")
+    monkeypatch.setenv("W", str(tmp_path))
+    monkeypatch.setattr(K, "made_by", lambda cfg: {"engine": "abc", "settings": "def"})
+    with pytest.raises(SystemExit, match="this exam isn't closed: files.five.sha256, candidate, patch can't be known yet"):
+        K.play(cfg, ["best-formula-1"])
 
 
 def test_finer_card_tables_are_built_over_the_old_ones_or_copied(cfg, monkeypatch, tmp_path):
