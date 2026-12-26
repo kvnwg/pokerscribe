@@ -19,8 +19,8 @@ A lab file in the seat, 9,000 hands a table, seed 1,319,211, bb/100, one standar
 
 - **By the lines I wrote before the first figure: no.** `only=raises` had to stay within 0.5 of the whole rule at the weak tables. It misses that at all three. It keeps 39%, 12% and nothing of what the whole rule wins there, and under half was my line for "the guess is wrong, and that is the end of it".
 - **Among strong players it is the better half:** +0.68 ± 0.33 at the outside bot's table, +0.28 ± 0.37 among copies, and an attacker finds 24% of the holes instead of 59%.
-- **Why the two sides differ.** Against weak players search's rare calls, folds and checks lose the money: it believes that they hold what our file would hold, and folds or calls by that. Against somebody who knows our play these same moves are what
-  protects us: a hand that never folds, or never calls, is easy to attack. So it is a trade, not a free win.
+- **Why the two sides differ.** At the amateur and learned tables search's rare calls, folds and checks lose most of the money, at the formula's table both halves about alike. My reading, not measured: search believes that they hold what our file
+  would hold, and folds or calls by that. Against somebody who knows our play these same moves are what protects us: a hand that never folds, or never calls, is easy to attack. So it is a trade, not a free win.
 - **What follows for D2, if big-tree says the same:** it should be better than D against the attackers and the outside bot, and worse at the weak tables. So its weak rows are the ones to look at, beside D's on the same hands. Its own written rule stays as it is.
 - **What this can't say:** how large it is on big-tree. The lab file has good moves under 1% that a fine file doesn't have. The attacker's shares were the same on both files; the wins were not (at the outside bot's table the whole rule loses 0.47 ± 0.37 here and wins 0.88 ± 0.10 on big-tree).
 
