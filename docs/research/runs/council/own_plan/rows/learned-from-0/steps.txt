@@ -1,0 +1,8 @@
+2026-12-26T11:48:06Z building
+2026-12-26T11:49:22Z practice at learned, never counted
+practice: no illegal move, 16 of 16 rows as on the first machine
+2026-12-26T11:54:04Z learned:0 took 248 s; 4 pieces to go, about 16 minutes
+2026-12-26T11:58:06Z learned:40 took 242 s; 3 pieces to go, about 12 minutes
+2026-12-26T12:02:28Z learned:80 took 262 s; 2 pieces to go, about 8 minutes
+2026-12-26T12:06:16Z learned:120 took 228 s; 1 pieces to go, about 3 minutes
+2026-12-26T12:10:08Z learned:160 took 232 s; 0 pieces to go, about 0 minutes

@@ -1,0 +1,11 @@
+d-among-yards: 15,480 hands, -1.38 ± 0.77   (first half -2.51 ± 1.19, second half -0.24 ± 0.97)
+   preflop +0.00 ± 0.00, flop -0.08 ± 0.18, turn -0.08 ± 0.38, river -1.22 ± 0.62
+   plain chips -1.26 ± 7.20, -0.0 errors away; odd 0
+yard-among-d: 14,620 hands, +1.43 ± 0.84   (first half +1.26 ± 1.03, second half +1.59 ± 1.33)
+   preflop +0.00 ± 0.00, flop +0.18 ± 0.18, turn +0.76 ± 0.30, river +0.48 ± 0.77
+   plain chips -8.32 ± 6.53, +1.5 errors away; odd 0
+
+THE READING RULE: D minus the yardstick, half of (what D wins alone among five yardsticks minus what one yardstick wins among five D)
+  all hands       -1.40 ± 0.57   z -2.5   two errors to either side -2.54 to -0.26   NOT TOLD APART
+  first halves    -1.89 ± 0.79   z -2.4   two errors to either side -3.46 to -0.31   shown, no rule
+  second halves   -0.91 ± 0.82   z -1.1   two errors to either side -2.56 to +0.74   shown, no rule

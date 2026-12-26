@@ -116,7 +116,8 @@ bb/100 more than `known=0.01` with 20% "any hand", 9,000 hands, 777 rivers. Atta
 | `safe=0.9&known=0.01` | -0.90 ± 0.15 (-5.9) | -0.17 ± 0.31 (-0.6) | +0.34 ± 0.36 (+0.9) |
 
 - **The order's guess, that the safeguard holds the weak tables without `known`, is wrong.** Every form without `known=` loses 1.3 to 2.8 there, like today's search.
-- **`safe=0.2&known=0.01` still passes,** at the learned table only just: 0.10 behind is 1.9 errors, and the line is at 2. 
+- **`safe=0.2&known=0.01` still passes,** at the learned table only just: 0.10 behind is 1.9 errors, and the line is at 2.
+
 **Copies (15:55 UTC), the last table: `safe=0.2&known=0.01` +0.36 ± 0.06 (+5.7 errors).** The other forms: today's search -0.32 ± 0.41, `safe=0.05` +0.63 ± 0.42, `safe=0.2` +0.14 ± 0.40, `safe=0.9` -1.43 ± 0.31, `safe=0.9&known=0.01` -0.66 ± 0.18.
 
 **So on the first seed `safe=0.2&known=0.01` passes the whole rule, the only form that does. I expected none to.** The repeat is running.

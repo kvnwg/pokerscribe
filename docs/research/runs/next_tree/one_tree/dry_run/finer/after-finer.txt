@@ -1,0 +1,13 @@
+14:25:09 small-make: done
+14:25:34 small-check: done
+14:25:35 small-undo: done
+the small form gives the same file back: 1235441228 bytes, small 81498826
+14:26:09 match-whole: done
+14:26:40 match-small: done
+the same hands with both forms
+14:27:44 exam-formula: done
+14:28:46 exam-amateur: done
+14:29:54 exam-strong: done
+14:30:09 little: done
+14:30:14 br6: done
+AFTER: PASSED
