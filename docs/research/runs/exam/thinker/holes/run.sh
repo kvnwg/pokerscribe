@@ -8,7 +8,7 @@
 # of the file, 200,000 hands in 400 table numbers (the forks), for read.py's --gain. Each machine plays its own table numbers
 # and writes one file; the same command goes on after a stop. Commit rows/ unread; read them all together with read.py. SEED: a fresh one, from a registered block.
 # BOT=... with NAME=...: another bot (default: the searcher of kit/settings.json). D=1: the searcher that never makes a move which the file makes less than 1 time in 100 (known=0.01). D2=1: the same for its bets and raises alone (only=raises).
-# C=1: the one that thinks on the river alone, known=0.01 (it plays as its file before, so it needs no `gain`). READ=never-all-in+near-all-in+tiny-first: another reading, for the bot and for the file
+# C=1: the one that thinks on the river alone, known=0.01 (it plays as its file before, so it needs no `gain`). C5=1: the same with 5% of "any hand" in the place of 20% (blind=0.05). READ=never-all-in+near-all-in+tiny-first: another reading, for the bot and for the file
 # at all seats; with tiny-first he may also bet one big blind, the very bet that this reading is about.
 # CHECK=1: the known bad bot, `cut2`, made from FILE at the table. PLAIN=1: FILE itself, and beside it FILE with the reading rule `tiny-check` (or BOT); what he wins with each
 # size on nobody's menu alone is told too. NUMBERS, DEALS: other sizes. BIN: programs that are built already.
@@ -26,6 +26,7 @@ esac
 [ -z "${D:-}" ] || { NAME=${NAME:-D}; SEARCH="$SEARCH&known=0.01"; }
 [ -z "${D2:-}" ] || { NAME=${NAME:-D2}; SEARCH="$SEARCH&known=0.01&only=raises"; }
 [ -z "${C:-}" ] || { NAME=${NAME:-C}; SEARCH="over:streets=river&blind=0.2&known=0.01"; }
+[ -z "${C5:-}" ] || { NAME=${NAME:-C5}; SEARCH="over:streets=river&blind=0.05&known=0.01"; }
 case $STREET:$READ in river:*tiny-first* | turn:*tiny-first*) [ -n "${PLAIN:-}" ] || MORE+=(odd=1bb,1/3,0.6,1.25,2) ;; esac
 [ -z "${CHECK:-}" ] || { NAME=cut2; BOT="cut2:0.1:$(at "$FILE")"; }
 [ -z "${PLAIN:-}" ] || { NAME=${NAME:-tiny-check}; BOT=${BOT:-$(at "$FILE" +tiny-check)}; MORE+=(odd=1bb,min,1/4,1/3,1/2,0.6,1,1.25,2,2.5,4,99 each=yes); }

@@ -201,7 +201,9 @@ python3 docs/research/runs/exam/thinker/holes/candidate.py C-tiny
 | **`C-open`** | **The same rows count.** With `rest=open` the searcher rests only where the council is open, and a council with `pays=` is shut to everybody whom it has no notes on. The finder's opponent is such a one: there the code asks the searcher and not even the council (`both.rs`, `Read::new`, at bb6455590). What somebody wins who makes the council open on purpose is fcpa6's question in the exam, not this one's |
 | **The turn** | C plays the turn as its file. What the turn shows is whether he can steer into rivers that C thinks badly about |
 
-- **The words and marks are new for all bots.** Each machine first plays 60 practice deals that need the right engine, file, card groups **and reading**; there are eight marks now, one for each bot and reading. The rows of `full`, D and D2 that were there before keep counting: with the old reading they are the same digits.
+- **The words and marks are new for all bots.** Each machine first plays 60 practice deals that need the right engine, file, card groups **and reading**; there are ten marks now, one for each bot and reading. The rows of `full`, D and D2 that were there before keep counting: with the old reading they are the same digits.
+- **`C5`** (asked for at 09:57 UTC, before any row of C was opened) is C with `blind=0.05`: it believes in 5% of "any hand" at the other seat where C believes in 20%, so an attacker who knows everything has more to find. `WORD=C5`, its rows are `C5-tiny`. It has the same size,
+  seeds and deals as C, and the same limit. **Each figure is about the bot in its name and no other:** C's rows don't clear C5, and C5's don't clear C.
 - **What the finder can't say about C**: holes in pots of three or more (C doesn't think there), and what a council that knows somebody does.
 
 ### The bot that sits the exam: one word, one command (26 December, 09:30 UTC, before any row of it was opened)

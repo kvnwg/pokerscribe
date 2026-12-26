@@ -1,10 +1,11 @@
 #!/bin/bash
-# The hole finder on the one bot that sits the exam. One word: `C`, `C-open`, `full`, `D` or `D2`; $0; one command a machine, from the repository's root. The same command goes on after a stop:
+# The hole finder on the one bot that sits the exam. One word: `C`, `C5`, either with `-open` behind it, `full`, `D` or `D2`; $0; one command a machine, from the repository's root. The same command goes on after a stop:
 #
 #   WORD=C MACHINE=1/1 READ=never-all-in+near-all-in+tiny-first FILE=~/bots/big-tree/strategy.bps CARDS=~/bots/k200 bash docs/research/runs/exam/thinker/holes/candidate.sh
 #
 # C thinks on the river alone: the river 80,000 deals, the turn 6,000, about 2 hours on ONE machine of 4 cores. It needs no `gain`, because it plays as its file before the river.
-# C-open is the same bot for somebody whom its council doesn't know, and the finder's opponent is one: the same rows count for both words.
+# C5 is C with blind=0.05 in the place of 0.2: the searcher believes in 5% of "any hand" and not in 20%. As long as C.
+# C-open and C5-open are the same bots for somebody whom its council doesn't know, and the finder's opponent is one: the same rows count with and without `-open`.
 # full, D, D2: the river 20,000 deals (about 1,500 spots, 13 core hours), the turn 2,000 deals (about 14 core hours). Together 7 hours on one machine, 3 and a half on two, 2 and a half on three.
 # Give every machine its own part: 1/3, 2/3, 3/3. 5 GB of memory.
 # READ: how the bot and its file read sizes that they don't know (without the word: never-all-in+near-all-in, the reading until 26 December). The rows of the reading with tiny-first are called C-tiny, and he may bet one big blind there too.
@@ -13,12 +14,12 @@
 # STEPS="gain": what the bot wins among copies of its file too, for a reading before the exam's own row of copies is open. MORE=1: twice as many deals, once, if the limit says "between".
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)" || exit 1; export SEED=1319745
-: "${WORD:?C, C-open, full, D or D2}" "${MACHINE:?1/1}" "${FILE:?the strategy file}" "${CARDS:?its card tables}"
+: "${WORD:?C, C5, C-open, C5-open, full, D or D2}" "${MACHINE:?1/1}" "${FILE:?the strategy file}" "${CARDS:?its card tables}"
 export READ=${READ:-never-all-in+near-all-in}; WORD=${WORD%-open}
 case $READ in never-all-in+near-all-in) TAG="" ;; never-all-in+near-all-in+tiny-first) TAG="-tiny" ;; *) echo "READ: never-all-in+near-all-in, with or without +tiny-first"; exit 1 ;; esac
 FULL="over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2"
-case $WORD in C) BOT="over:streets=river&blind=0.2&known=0.01" ;; full) BOT=$FULL ;; D) BOT="$FULL&known=0.01" ;; D2) BOT="$FULL&known=0.01&only=raises" ;; *) echo "WORD: C, C-open, full, D or D2"; exit 1 ;; esac
-case $WORD$TAG in C) MARK=fd349ad37d63 ;; C-tiny) MARK=dec2fce30cb7 ;; full) MARK=90a6008701bd ;; full-tiny) MARK=7038d6e7b209 ;; D) MARK=dece2dd20c0e ;; D-tiny) MARK=f2f542c966ba ;; D2) MARK=6de5b7c257f2 ;; D2-tiny) MARK=456571bf32e2 ;; esac
+case $WORD in C) BOT="over:streets=river&blind=0.2&known=0.01" ;; C5) BOT="over:streets=river&blind=0.05&known=0.01" ;; full) BOT=$FULL ;; D) BOT="$FULL&known=0.01" ;; D2) BOT="$FULL&known=0.01&only=raises" ;; *) echo "WORD: C, C5, C-open, C5-open, full, D or D2"; exit 1 ;; esac
+case $WORD$TAG in C) MARK=fd349ad37d63 ;; C-tiny) MARK=dec2fce30cb7 ;; C5) MARK=4628c0a5be77 ;; C5-tiny) MARK=014fe5f91aa8 ;; full) MARK=90a6008701bd ;; full-tiny) MARK=7038d6e7b209 ;; D) MARK=dece2dd20c0e ;; D-tiny) MARK=f2f542c966ba ;; D2) MARK=6de5b7c257f2 ;; D2-tiny) MARK=456571bf32e2 ;; esac
 [ -n "${BIN:-}" ] || (cd engine && cargo build --release -p exam --example holes --example forks) || exit 1
 export BIN=${BIN:-engine/target/release/examples}
 AT="blueprint:$FILE?tables=$CARDS&read=$READ&map=1"
@@ -27,12 +28,12 @@ SEEN=$("$BIN/holes" look "$BOT@$AT" "$AT" river 1319760 2 1 60 1 rare=0.01 odd=1
 echo "$(date -u +%T) the mark is right: $WORD, $READ"
 for STEP in ${STEPS:-river turn}; do
   case $STEP:$WORD in
-    river:C) N=80 DEALS=1000 ;; turn:C) N=240 DEALS=25 ;; gain:C) echo "C needs no gain"; exit 1 ;;
+    river:C | river:C5) N=80 DEALS=1000 ;; turn:C | turn:C5) N=240 DEALS=25 ;; gain:C | gain:C5) echo "$WORD needs no gain"; exit 1 ;;
     river:*) N=80 DEALS=250 ;; turn:*) N=80 DEALS=25 ;; gain:*) N=100 DEALS=500; MORE=0 ;;
     *) echo "STEPS: river, turn, gain"; exit 1 ;;
   esac
   echo "$(date -u +%T) $STEP $WORD"
-  (unset BOT C D D2 CHECK PLAIN; [ "$WORD" = full ] || export "$WORD=1"
+  (unset BOT C C5 D D2 CHECK PLAIN; [ "$WORD" = full ] || export "$WORD=1"
    NUMBERS=$((N * (1 + ${MORE:-0}))) DEALS=$DEALS NAME=$WORD$TAG bash docs/research/runs/exam/thinker/holes/run.sh "$STEP") || exit 1
 done
 echo "$(date -u +%T) done: commit docs/research/runs/exam/thinker/holes/rows/$WORD$TAG-* unread. Read: candidate.py $WORD$TAG"
