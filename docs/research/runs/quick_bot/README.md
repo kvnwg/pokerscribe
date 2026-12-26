@@ -34,6 +34,22 @@ An assistant made a poker bot in two hours, without looking at ours. It is about
 
 At `amateur` it brings something, provisional: its machine was called away before the end, for a bigger job and not because of the figures. On the first 3,000 of 5,000 sessions the sealed bot wins 8.66 ± 0.83 more than with nothing dropped, and 3.98 ± 0.61 more than with moves under 10% dropped. The rest of `amateur`, and `learned` and `folk`, still have to be played.
 
+### Where does rule 4 win at `amateur`? (the manager's question, 07:36 UTC)
+
+Looked at after the fact, on the first 1,000 of the counted sessions, played again: all 1,000 came out the same. There the rule is worth 11.18 ± 1.42, a little more than over the 3,000. Every hand is put down to the first move that the bot makes differently with the rule and without it.
+
+| What the bot does with rule 4 | before the flop | after the flop | hands of 300,000 |
+|---|---:|---:|---:|
+| **doesn't raise somebody's bet** where it would do so only rarely (it folds or calls) | +2.26 ± 0.48 | **+5.35 ± 0.57** | 3,300 |
+| folds where it would rarely call | +1.26 ± 0.33 | +0.81 ± 0.36 | 2,043 |
+| everything else (checks, bets, sizes, calls) | +0.63 ± 0.58 | +0.87 ± 0.94 | 14,449 |
+| **all** | **+4.15 ± 0.82** | **+7.03 ± 1.16** | 19,792 |
+
+- **So nearly two thirds is won after the flop, and most of that by one habit: against these players, don't raise a bet when your own plan would do it only rarely.** My guess at the reason, not checked: such a raise is mostly a bluff, and these players call too much. Not betting first, or choosing another size, matters little.
+- It is a small rule: 1,696 of 300,000 hands after the flop. That fits the idea of giving it to the council, only against players it has recognised as weak.
+- **This is the quick bot, not ours.** Our own file raises differently. The same split for `big-tree` is playing now, on cards that no counted test uses (seed 1,319,570).
+- Program: `programs/split.py`; the split itself: `split/sealed-amateur.txt`.
+
 ## What is different in it
 
 1. It forgets most of the hand: a short description of the situation, not the whole betting line.
@@ -148,6 +164,7 @@ One free machine a part (`PART=... bash docs/research/runs/quick_bot/programs/he
 | among five of the sealed bot / of `big-tree` / of the outside bot | 1,319,557 / 1,319,558 / 1,319,559 |
 | trainings | `again` 1,319,561, `no-loose` 1,319,562, `no-stretch` 1,319,563, `again-2` 1,319,564, `long` 1,319,565, `long-400` 1,319,566 |
 | trained attacker: trainings / scoring | 1,319,567 and 1,319,568 / 1,319,569 |
+| a side look at our own file at `amateur`, by first different move | 1,319,570 |
 | practice and speed, never counted | 1,319,611 to 1,319,620 |
 
 **My guess, written down before the first counted hand:** the attackers win clearly more from it than from ours, mostly because of rule 4; at weak tables the loose seats and rule 4 are what helps; it grows with more rounds. A practice run of 512 deals, not counted, has already hinted at the first (`fcpa6` 108 ± 19).
