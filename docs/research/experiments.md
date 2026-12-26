@@ -12730,6 +12730,7 @@ A plan with prices for one question: what does full search (flop, turn, river, p
 - **Money buys time, not a better answer.** `free.sh` splits either job over free machines.
 - Both wait for the free lab test of search. A rented one also needs the owner's yes.
 - What search won in these rows was on a coarse lab file. It isn't reported and says nothing about `big-tree`.
+- **Afterwards (12:00 UTC): neither job is needed.** The free test answered both questions, and the exam for a bot that thinks asks them again. The guessed times were too low: measured on `big-tree`, a hand takes 0.96 core seconds among strangers (guessed 0.72), 0.88 to 1.10 at weak tables (0.54 to 0.85), 2.23 at `fcpa6` (1.5) and 17 ± 3 at `wide-T` (13).
 
 ## The council's version after the next one: neither single people nor single people with fitted models passed (25 Dec 2026, $0)
 

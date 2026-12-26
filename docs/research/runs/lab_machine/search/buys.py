@@ -18,6 +18,7 @@ START, PIECE = 0.35, {"wide-t": 2048}    # minutes until the program plays (16 t
 FREE = 4 * 0.95                          # core hours that a free machine works in an hour: the pieces of free.sh keep 0.93 to 0.97 of its 4 cores busy
 # A hand of big-tree among five of the outside bot takes 0.72 core seconds now (5,000 hands of the running test, times only), among strangers here it took 0.24. At the attackers nothing is timed yet:
 # a decision takes 4.0 times as long now, a hand 3.0 times, and the attackers' hands lie between.
+# Measured since on big-tree itself, and slower: fcpa6 5.3 times the quick setting, wide-t about 4.4, honest tables 4 to 5 (README.md, "Afterwards"). The numbers here stay as the plans were sized with them.
 FINER = {"fcpa6": 3.5, "wide-t": 3.5}
 HONEST = 3.0
 KNOWN = {"fcpa6": (10, -1.21, 2.88), "wide-t": (20, 1.20, 4.19)}      # the exam's limit, and what the attacker wins more from big-tree's plain file than from the fixed file (../../exam/next/RESULTS.md)
