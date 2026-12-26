@@ -1,6 +1,6 @@
 # One tree, trained once at full size: the proposal ($0 so far, nothing launched)
 
-**The dry run with `six` has passed from start to end** (`dry_run/README.md`). Nothing is launched, nothing rented.
+**ONE TREE KIT: CLOSED, eaf2e3744** (07:48 UTC). **The dry run with `six` has passed from start to end** (`dry_run/README.md`). Nothing is launched, nothing rented.
 
 **For the owner, in plain words (07:46 UTC, 26 December 2026). Draft: one free test is still to come, at about 11:00 to 11:20 UTC. The five lines you need for a yes or no:**
 
