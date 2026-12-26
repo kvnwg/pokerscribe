@@ -1,0 +1,13 @@
+2026-12-26T02:39:16Z card tables k10
+2026-12-26T02:39:41Z card tables k10s
+2026-12-26T02:40:12Z train B
+2026-12-26T03:11:22Z file B ready
+2026-12-26T03:11:22Z leaf tables
+2026-12-26T03:22:30Z train S
+2026-12-26T03:38:19Z file S ready
+2026-12-26T03:38:19Z finished
+2026-12-26T03:38:19Z sharp-strong
+2026-12-26T04:14:48Z 12000 of 12000 numbers
+2026-12-26T04:14:48Z sharp-weak
+2026-12-26T04:38:06Z 40000 of 40000 numbers
+2026-12-26T04:38:06Z trial finished

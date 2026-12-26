@@ -209,6 +209,17 @@ def test_what_is_finished_goes_out_while_the_step_runs_and_comes_back_on_a_new_m
     assert lab.calls()[-1].endswith("scratch")
 
 
+@pytest.mark.parametrize("clock", ["the job's own", "the supervisor's"])
+def test_a_step_that_the_cap_ends_says_so(lab, clock):
+    lab.step("script", minutes=0.001, runs=[{"cmd": ["{program:tool}", "files", "{out}", "30"], "env": {"WORD": "x"}}])
+    job = lab.job(stop_at=time.time() + 2)
+    if clock == "the supervisor's":
+        threading.Timer(1, job.on_signal, (signal.SIGTERM, None)).start()
+    assert job.run() == (0 if clock == "the job's own" else J.EXIT_STOPPED)
+    got = lab.state("script")
+    assert got["state"] == ("failed" if clock == "the job's own" else "stopped") and got["why"].endswith("the cap came")
+
+
 def test_a_step_that_makes_a_big_file_hands_it_over_only_when_all_went_well(lab):
     keep = {"{scratch}/small.bps": "big-small.bps"}
     lab.step("bad", ["make", "{scratch}/small.bps"], ["fail"], keep={"{scratch}/small.bps": "bad.bps"}, whole=True)
@@ -260,6 +271,127 @@ def test_another_config_on_a_started_run_is_refused(lab):
     assert lab.job().run() == 0
     lab.step("two", ["never"])
     assert lab.job().run() == 2
+
+
+# --- what only a plain script of the repo needs (docs/research/runs/lab_machine/) ---
+
+SCRIPT = """#!/bin/bash
+set -eu
+cd "$OUT"
+for s in "$@"; do case $s in
+  build) mkdir -p target; echo built >> target/tool; echo built >> built.log;;
+  rows) [ -s target/tool ]; for i in 1 2 3; do [ -s rows/$i ] || { mkdir -p rows; echo "$i $(cat "$FILE")" > rows/$i; }; done; rm -f notes.txt;;
+  notes) echo mine > notes.txt; echo no > rows/x.log; echo half > rows/y.part;;
+  around) echo "$HOME"; command -v python3; cat "$(cd "$(dirname "$0")/.." && pwd)/engine/Cargo.lock"; ls "$CARDS";;
+  break) echo "why it broke" >&2; exit 4;;
+esac; done
+"""
+
+
+@pytest.fixture
+def scripts(lab):
+    """The lab with a script of the repo, all steps in one folder."""
+    engine, repo = lab.tmp / "engine", lab.tmp / "bundle"
+    (repo / "docs").mkdir(parents=True)
+    engine.mkdir()
+    (engine / "Cargo.lock").write_text("the engine\n")
+    (repo / "docs" / "play.sh").write_text(SCRIPT)
+    lab.cfg.update(engine={"path": str(engine)}, cargo={"path": str(lab.bins / "cargo"), "env": {}}, repo={"dir": str(repo), "files": {"docs/play.sh": sha(SCRIPT)}})
+
+    def step(name, *words, **more):
+        return lab.step(name, **{"build": [], "shares": "all", "only": ["rows/*", "*.txt", "!*.log"], "runs": [
+            {"to": f"said-{name}.txt", "cmd": ["bash", "{repo}/docs/play.sh", *words], "env": {"OUT": "{out}", "FILE": "{names}/big.bps", "CARDS": "{names}/big.cards"}}], **more})
+    lab.script = step
+    return lab
+
+
+def there(lab):
+    return sorted(x[len("after-all--"):] for x in os.listdir(lab.dir) if x.startswith("after-all--"))
+
+
+def test_steps_of_one_script_share_a_folder_and_only_what_is_named_is_kept(scripts):
+    scripts.script("build", "build")
+    scripts.script("rows", "rows", "notes")
+    scripts.script("around", "around")
+    assert scripts.job().run() == 0
+    assert there(scripts) == ["notes.txt", "rows--1", "rows--2", "rows--3", "said-around.txt", "said-build.txt", "said-rows.txt"]
+    assert (scripts.dir / "after-all--rows--2").read_text() == "2 big\n"       # the file under its plain name
+    home, python, engine, cards = (scripts.dir / "after-all--said-around.txt").read_text().splitlines()
+    assert home == str(scripts.dir / "work") and os.path.dirname(python) == os.path.dirname(sys.executable) and (engine, cards) == ("the engine", "river.abs")
+
+
+def test_nothing_goes_on_after_a_step_that_stops_the_job(scripts):
+    scripts.script("one", "rows", build=[], stops=True)         # there is no program yet, so it fails
+    scripts.script("two", "build")
+    scripts.step("off", ["never"], on="no", **{"why off": "nobody has written it"})
+    assert scripts.job().run() == 0
+    assert [scripts.state(n)["state"] for n in ("one", "two", "off")] == ["failed", "left out", "off"] and scripts.state("two")["why"] == "nothing goes on without one"
+    other = scripts.cfg["steps"]
+    shutil.rmtree(scripts.dir)
+    scripts.dir.mkdir()
+    (scripts.dir / "big.bps").write_text("big")
+    other[0]["stops"] = False
+    assert scripts.job().run() == 0 and scripts.state("two")["state"] == "done"
+
+
+def test_a_step_that_stops_the_job_and_has_no_time_left_does_so_too(scripts):
+    scripts.script("one", "build", minutes=50, limit=60, stops=True)
+    scripts.script("two", "build")
+    assert scripts.job(stop_at=time.time() + 49 * 60).run() == 0
+    assert [scripts.state(n)["state"] for n in ("one", "two")] == ["no time", "left out"]
+    assert scripts.job(stop_at=time.time() + 51 * 60).run() == 0        # a machine with more time plays both
+    assert [scripts.state(n)["state"] for n in ("one", "two")] == ["done", "done"]
+
+
+def test_a_failed_step_leaves_its_last_words(scripts):
+    scripts.script("one", "build", "break")
+    assert scripts.job().run() == 0 and "exit 4: why it broke" in scripts.state("one")["why"]
+    assert "why it broke" in (scripts.dir / "after-one-last-words.txt").read_text()
+
+
+def test_a_build_is_made_again_on_a_new_machine_but_only_if_something_still_needs_it(scripts):
+    scripts.script("build", "build", **{"each machine": True})
+    scripts.script("rows", "rows")
+    scripts.script("last", "notes")
+    built = lambda: (scripts.dir / "work" / "steps" / "all" / "out" / "built.log").read_text().split()
+    assert scripts.job().run() == 0 and built() == ["built"]
+    os.remove(scripts.dir / "after-rows.json")
+    os.remove(scripts.dir / "after-all--rows--2")
+    assert scripts.job().run() == 0 and built() == ["built"]        # the same disk
+    os.remove(scripts.dir / "after-rows.json")
+    os.remove(scripts.dir / "after-all--said-rows.txt")
+    (scripts.dir / "after-all--rows--1").write_text("1 from the machine before\n")
+    shutil.rmtree(scripts.dir / "work")
+    assert scripts.job().run() == 0 and built() == ["built"] and scripts.state("rows")["state"] == "done"
+    assert (scripts.dir / "after-all--rows--1").read_text() == "1 from the machine before\n"
+    shutil.rmtree(scripts.dir / "work")
+    assert scripts.job().run() == 0 and not (scripts.dir / "work" / "steps").exists()       # all is played: nothing is built
+
+
+def test_a_file_that_the_script_took_away_stays_away(scripts):
+    scripts.script("one", "build", "rows", "notes")
+    scripts.script("two", "rows")       # it takes the notes away
+    scripts.script("three", "build")
+    assert scripts.job().run() == 0 and not (scripts.dir / "work" / "steps" / "all" / "out" / "notes.txt").exists()
+
+
+def test_another_script_than_the_launched_one_is_refused(scripts):
+    scripts.script("one", "build")
+    (scripts.tmp / "bundle" / "docs" / "play.sh").write_text(SCRIPT + "echo more\n")
+    assert scripts.job().run() == 2 and "play.sh: not the launch commit's" in (scripts.tmp / "err").read_text()
+
+
+@pytest.mark.parametrize("change, why", [({"shares": "one"}, "shares"), ({"shares": "a--b"}, "shares"), ({"whole": True}, "shares")])
+def test_a_shared_folder_needs_a_name_of_its_own(scripts, change, why):
+    s = scripts.script("one", "build")
+    S.check_config(scripts.cfg)
+    s.update(change)
+    with pytest.raises(J.Refused, match=why):
+        S.check_config(scripts.cfg)
+    del scripts.cfg["repo"], s["shares"]
+    s.pop("whole", None)
+    with pytest.raises(J.Refused, match="without scripts"):
+        S.check_config(scripts.cfg)
 
 
 def test_as_a_program_with_a_real_signal(lab):

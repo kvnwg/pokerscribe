@@ -23,6 +23,7 @@
 //!   `cfr::Game`, solved by batched MCCFR; exact values and NashConv on river subgames.
 //! - [`preflop`]: the depth-limited preflop solver over the 169 starting hands (search of
 //!   an off-menu raise before the flop).
+//! - [`council_river`]: river search with the other player's hands from the council's models, not used at any table.
 //! - [`equity`]: exact flop all-in equity for every pair of combos.
 //! - [`netleaf`]: the flop's leaves valued by a value network (Phase 9): the query, the
 //!   network directly or averaged over the next card, and a solve's root values as
@@ -40,6 +41,7 @@
 //!   the Slumbot client).
 //! - [`six`]: Mark 4's agent `search6` (Phase 8b): Mark 3 before the flop, then every
 //!   round searched from its start by the players in the pot then.
+//! - [`both`]: the one bot with both: the council, and a searcher where the council would play as the file.
 //! - [`table`]: the six-max real state for search (Phase 8b): a round's root, its players in
 //!   acting order and dead chips, which subgame a round gets, every seat's range and its
 //!   updates, and the census of streets reached.
@@ -59,6 +61,8 @@ pub mod agent;
 pub mod agents;
 pub mod anchor;
 pub mod borrow;
+pub mod both;
+pub mod council_river;
 pub mod nearer;
 pub mod cards;
 pub mod cells;

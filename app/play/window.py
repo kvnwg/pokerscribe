@@ -212,10 +212,12 @@ class PlayWindow(QMainWindow):
                 key = "learned"
             self.problem.setText(f"{problem}\n\nTo make a small one, type this in {bots.TERMINAL}, in PokerScribe's folder:\n{bots.MAKE}\n\n"
                                  "Or choose a file in the settings. The weak players need none.")
+        elif not bots.can_sit(key, strategy):
+            key = "council"
         self.problem.setVisible(strategy is None)
         self.advice_card.setVisible(strategy is not None)
         for k, x in enumerate(bots.LINEUPS):
-            self.lineup.model().item(k).setEnabled(strategy is not None or not x.needs_file)
+            self.lineup.model().item(k).setEnabled(bots.can_sit(x.key, strategy))
         self.lineup.setCurrentIndex(self.lineup.findData(key))
         self.about.setText(bots.BY_KEY[key].about)
         dice = random.Random(self.seed) if self.seed is not None else random.SystemRandom()

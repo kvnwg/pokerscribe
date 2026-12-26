@@ -1,6 +1,6 @@
 #!/bin/bash
 # The hands of D and D2 (README.md) on a free machine. $0, 4 cores, 15 GB of memory. One command, from the root of any checkout of this repository:
-#   git fetch origin claude/anchored-1 && { [ -d ~/anchored-d2 ] || git worktree add --detach ~/anchored-d2 FETCH_HEAD; } && PART=d2-outside FROM=0 TO=700 bash ~/anchored-d2/docs/research/runs/anchored/full/helper.sh
+#   git fetch origin claude/anchored-1 && { [ -d ~/anchored-d2 ] || git worktree add --detach ~/anchored-d2 6f799905d; } && PART=d2-outside FROM=0 TO=700 bash ~/anchored-d2/docs/research/runs/anchored/full/helper.sh
 # The same command goes on after a stop. A machine that plays D already has ~/anchored-d with D's first engine: it goes on with it, D is the same bot in both.
 # PART (d2-... the same for D2, which is D with `only=raises`):
 #   d-outside    big-tree among five of the outside bot; FROM and TO: a share of the 2,000 table numbers     needs the outside bot's small file

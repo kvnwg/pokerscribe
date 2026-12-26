@@ -35,10 +35,10 @@ The same seeds, table numbers, sizes, options and way of counting as in the deci
 
 ## The one command
 
-On a free machine, from the root of any checkout of this repository. The same command goes on after a stop.
+On a free machine, from the root of any checkout of this repository. The same command goes on after a stop. It plays with the engine of commit 6f799905d, the one all these rows were played with: the helper stops if the engine is another one, and main's is newer.
 
 ```
-git fetch origin claude/anchored-1 && { [ -d ~/anchored-d ] || git worktree add --detach ~/anchored-d FETCH_HEAD; } && PART=d-outside FROM=0 TO=700 bash ~/anchored-d/docs/research/runs/anchored/full/helper.sh
+git fetch origin claude/anchored-1 && { [ -d ~/anchored-d ] || git worktree add --detach ~/anchored-d 6f799905d; } && PART=d-outside FROM=0 TO=700 bash ~/anchored-d/docs/research/runs/anchored/full/helper.sh
 ```
 
 The others: `PART=d-outside FROM=700 TO=1400`, `PART=d-outside FROM=1400 TO=2000`, `PART=d-weak KIND=formula` (or `amateur`, `learned`, or no `KIND` for the three turn about), `PART=d-look`, `PART=d-strangers`.
@@ -113,7 +113,7 @@ than 1 time in 100 with this hand.
 **The hands:** the same as D's, parts `d2-outside`, `d2-weak` (`KIND=`), `d2-strangers`, `d2-look`. No new piece after 14:00 UTC.
 
 ```
-git fetch origin claude/anchored-1 && { [ -d ~/anchored-d2 ] || git worktree add --detach ~/anchored-d2 FETCH_HEAD; } && PART=d2-outside FROM=0 TO=700 bash ~/anchored-d2/docs/research/runs/anchored/full/helper.sh
+git fetch origin claude/anchored-1 && { [ -d ~/anchored-d2 ] || git worktree add --detach ~/anchored-d2 6f799905d; } && PART=d2-outside FROM=0 TO=700 bash ~/anchored-d2/docs/research/runs/anchored/full/helper.sh
 ```
 
 The plan, the rule and the helper are commit e9a48ccc6 of this branch. A machine that still plays D may start D2 in its own checkout at once: it waits until D is through. The outside bot's small file and the card groups that D's helper made are used again.

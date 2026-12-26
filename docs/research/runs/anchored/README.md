@@ -1,6 +1,6 @@
 # ANCHORED: how far should the bot move away from its book?
 
-**Under way (26 December 2026). Question 1 is answered (04:06 UTC). Of question 3, C is judged at the table that decides (06:03 UTC): no by its own line, though twice today's search; it holds every other line, attackers included (08:09 UTC). Question 2 is answered (08:25 UTC). A and B are being played. The plan below was written before the first counted hand; what changed since stands under "Changed on the way".** $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
+**Under way (26 December 2026). Question 1 is answered (04:06 UTC). Of question 3, C is judged at the table that decides (06:03 UTC): no by its own line, though twice today's search; it holds every other line, attackers included (08:09 UTC). Question 2 is answered (08:25 UTC). A and B rest since 08:26 UTC, 750 of 2,000 table numbers played and unread: their turn comes when a machine is free. The plan below was written before the first counted hand; what changed since stands under "Changed on the way".** $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
 per 100 hands).
 
 ## In very plain words
@@ -78,7 +78,7 @@ That is what C takes away.
 
 How we read it (not measured by itself): the quick thinker takes the file's word for what the others do next. Where that is true (copies) it wins enormously, where it is roughly true (a strong bot) it wins, and where it is wrong it loses.
 
-Files: `results/where.txt`, `results/stranger.txt` and `results/copies.txt` are the full splits, the `.jsonl.gz` beside them have a line for every table number. The list of every single fork (45 MB) isn't kept; `programs/forks.sh` makes it again from the seeds.
+Files: `results/where.txt`, `results/stranger.txt` and `results/copies.txt` are the full splits, the `.jsonl.gz` beside them have a line for every table number (those of `where` in two halves). The list of every single fork (45 MB) isn't kept; `programs/forks.sh` makes it again from the seeds.
 
 ## Answer 3, so far: how far to move
 

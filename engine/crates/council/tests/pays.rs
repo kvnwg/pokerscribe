@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex};
 
 use arena::{play_sessions, Agent, SessionConfig, SessionSeen};
 use council::account::paid;
-use council::agent::{agent, heard, Council, Named, Trial};
+use council::agent::{agent, heard, Council, Known, Named, Trial};
 use council::notes::Notes;
 use holed::{Hole, Holed};
 use lbr::PublicState;
@@ -115,6 +115,111 @@ fn a_name_may_ask_for_debts_and_is_the_same_without() {
     assert_eq!(trial("file?salt=1&pays=0.15&agree=off&debts=on"), Ok(Trial { agree: false, debts: true, ..Trial::default() }));
     assert_eq!(trial("file?salt=1&pays=0.06&debts=off"), Ok(Trial::default()));
     assert!(["file?salt=1&debts=on", "file?pays=0.06&debts=on", "file?salt=1&pays=0.06&debts=1"].iter().all(|x| trial(x).is_err()));
+}
+
+/// Kept apart, the price makes the same account as long as the same number of councils is possible, and more of it is left once there are fewer.
+#[test]
+fn the_price_kept_apart_is_the_same_account_as_long_as_nobody_is_ruled_out() {
+    let library = council("toy?kinds=T");
+    let new = || Notes::new(library.library()).with_credit(5.0);
+    for debts in [false, true] {
+        let (mut usual, mut apart) = (new(), new());
+        for hand in 0..400u32 {
+            // gifts and bad luck, as a book would have them
+            let gave = if hand % 3 == 0 { ((hand * 7919) % 41) as f64 / 4.0 - 4.5 } else { 0.0 };
+            let price = if usual.covers(0.5) { 0.1 } else { 0.0 };
+            assert_eq!(price > 0.0, apart.left(5) + 1e-9 >= 0.5, "hand {hand}");
+            if debts { usual.settle_with_debts(5.0 * price, gave) } else { usual.settle(5.0 * price, gave) }
+            apart.settle_apart(price, gave, 5.0, debts);
+            assert!((usual.paid() - apart.left(5)).abs() < 1e-6, "hand {hand}: {} and {}", usual.paid(), apart.left(5));
+        }
+        // kept with the notes
+        let line = apart.line();
+        let again = Notes::of_line(&line, library.library()).expect("a line");
+        assert_eq!((again.left(3), again.line()), (apart.left(3), line));
+        assert!(apart.left(1) > apart.left(5) + 1.0);
+    }
+    // three of the five are ruled out: the account is worth more, and is used up at that count. Then one of them may be a council after all: what is
+    // missing isn't forgiven, neither by a hand without a gift nor by bad luck
+    let mut notes = new();
+    (0..25).for_each(|_| notes.settle_apart(0.1, 0.0, 2.0, false));
+    assert!((notes.left(2) - 0.0).abs() < 1e-9 && (notes.left(3) + 2.5).abs() < 1e-9);
+    notes.settle_apart(0.0, 0.0, 3.0, false);
+    notes.settle_apart(0.0, -4.0, 3.0, false);
+    assert!((notes.left(3) + 2.5).abs() < 1e-9);
+    notes.settle_apart(0.0, 3.0, 3.0, false);
+    assert!((notes.left(3) - 0.5).abs() < 1e-9);
+    // for whom the table pays half, bad luck counts until the account holds half of what was used, and not only until it holds all of it
+    let mut notes = new();
+    (0..60).for_each(|_| notes.settle_apart(0.1, 0.0, 0.5, false));
+    assert!((notes.left(1) + 1.0).abs() < 1e-9);
+    notes.settle_apart(0.0, -1.5, 0.5, false);
+    assert!((notes.left(1) + 2.5).abs() < 1e-9);
+    notes.settle_apart(0.0, -1.5, 0.5, false);
+    assert!((notes.left(1) + 3.0).abs() < 1e-9);
+}
+
+/// Which of five players a council on the test file with these words is open against, and at what price: each surely unlike us or not, what it gave and
+/// how much price was used on it.
+fn at_table(words: &str, players: [(bool, f64, f64); 5]) -> [Option<f64>; 6] {
+    let council = council(words);
+    let notes = players.map(|(unlike, paid, used)| {
+        let file = if unlike { -30.0 } else { 30.0 };
+        let models = council.library().iter().flatten().map(|_| " 0.0").collect::<String>();
+        council.recall(&format!("0.0 {file:?}{models} {paid:?} used={used:?}"), 0).expect("a line")
+    });
+    let known: Known = std::array::from_fn(|seat| seat.checked_sub(1).map(|k| &notes[k]));
+    council.open_against(6, 0, &known)
+}
+
+/// A player pays once for everybody who can still be a council, and what was used before is counted anew when that number changes.
+#[test]
+fn what_was_used_counts_by_who_can_still_be_a_council() {
+    let words = "toy?salt=9&kinds=T&pays=0.5&counts=now";
+    let open = |unlike: usize, paid: f64, used: f64| at_table(words, std::array::from_fn(|k| (k < unlike, paid, used)));
+    // the first is surely unlike us, the other four may be councils: five share
+    assert_eq!(open(1, 5.0, 0.5), [None, Some(2.5), None, None, None, None]);
+    assert_eq!(open(1, 4.9, 0.5), [None; 6]);
+    // of five players all are unlike us: the same account is worth more
+    assert_eq!(open(5, 1.0, 0.5), [None, Some(0.5), Some(0.5), Some(0.5), Some(0.5), Some(0.5)]);
+    assert_eq!(open(5, 0.9, 0.5), [None; 6]);
+    assert_eq!(open(4, 2.0, 0.5), [None, Some(1.0), Some(1.0), Some(1.0), Some(1.0), None]);
+}
+
+/// With `own=` the table pays for somebody whose account is empty, but only where nobody else can be a council, only as far as it has something left, and
+/// only for somebody who paid that part.
+#[test]
+fn the_table_pays_only_where_we_are_the_only_council() {
+    let words = "toy?salt=9&kinds=T&pays=1&counts=now&own=0.5";
+    let rich = (true, 9.0, 1.0);
+    let who = |players| at_table(words, players).map(|x| x.is_some());
+    // two whose own account is empty: used 3, gave 2 (half of 4) and 1.9 (less than half)
+    let empty = [(true, 2.0, 3.0), (true, 1.9, 3.0)];
+    assert_eq!(who([rich, empty[0], rich, empty[1], rich]), [false, true, true, true, false, true]);
+    // one of the others may be a council: everybody pays alone, and for two
+    assert_eq!(who([rich, empty[0], rich, empty[1], (false, 9.0, 1.0)]), [false, true, false, true, false, false]);
+    // the accounts hold 0, -1, 5, -1 and 0, so the table has 3. One goes to the player who pays alone, and the two who owe get the other two; the two who
+    // never gave anything get nothing
+    let (owes, none) = ((true, 3.0, 4.0), (true, 0.0, 0.0));
+    assert_eq!(who([none, owes, (true, 6.0, 1.0), owes, none]), [false, false, true, true, true, false]);
+    // with 1 less there is enough for one of the two: of two accounts as full the next one clockwise from us
+    assert_eq!(who([none, owes, (true, 6.0, 2.0), owes, none]), [false, false, true, true, false, false]);
+    // the fuller account comes first
+    assert_eq!(who([none, owes, (true, 6.0, 2.0), (true, 3.0, 3.9), none]), [false, false, false, true, true, false]);
+    // without the word nobody pays for another
+    let alone = |players| at_table("toy?salt=9&kinds=T&pays=1&counts=now", players).map(|x| x.is_some());
+    assert_eq!(alone([rich, empty[0], rich, empty[1], rich]), [false, true, false, true, false, true]);
+}
+
+/// At a table where every other player may be a council the word changes no move.
+#[test]
+fn counting_by_now_plays_the_same_among_councils() {
+    let words = "toy?salt=9&gate=off&pays=0.06&credit=1";
+    for own in ["", "&own=0"] {
+        let (_, usual) = play(file(), words, 40, 4);
+        assert_eq!(play(file(), &format!("{words}&counts=now{own}"), 40, 4).1, usual);
+    }
+    assert_eq!(play(caller(), &format!("{words}&counts=then"), 40, 4), play(caller(), words, 40, 4));
 }
 
 /// Somebody who calls everything pays, and only then does the council play against them.

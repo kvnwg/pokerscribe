@@ -38,6 +38,9 @@ pub const PLANS: [Plan; 4] = [
     Plan { plays: 0.35, raises: 0.28, reraises: 0.10, bets: 0.55, calls: 0.45, bluffs: 0.40, often: 0.90, size: (0.5, 0.9) },
 ];
 
+/// The number of the plan after [`PLANS`]: we play on by our own file ([`crate::fixed::Weighing::by_file`]).
+pub const BY_FILE: u8 = PLANS.len() as u8;
+
 /// A hand's strength as the plans count it.
 pub(crate) fn counted(hand: [Card; 2], board: &[Card]) -> f64 {
     let (made, draw) = strength(hand, board);

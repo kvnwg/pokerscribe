@@ -1,0 +1,13 @@
+{
+ "about": "Files in the bucket for lab jobs, beside our own full files and the strangers, which ../exam/after/prepare.py knows. A file without a sha256 can't be used yet: lab.py digest NAME writes it.",
+ "files": {
+  "big-tree-small": {
+   "about": "big-tree in the small form, all 8,250,834,215 numbers the same (../exam/after2/RESULTS.md)",
+   "run": "after-2",
+   "file": "after-big-tree-small.bps",
+   "bytes": 988522300,
+   "sha256": "05a2ae6814f43a49e8a1cc17c04909ca39b1ba1e10170a34ea6a7f74404d154c",
+   "cards": "k200"
+  }
+ }
+}

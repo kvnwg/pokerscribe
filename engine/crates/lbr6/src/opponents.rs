@@ -18,6 +18,8 @@
 //!   read through its agent interface ([`crate::AgentStrategy`]).
 //! - `no-own-limp:<spec>`: the opponent `<spec>` names, never limping itself
 //!   ([`crate::no_own_limp`]: the limp remedies' play-time switch).
+//! - `cut:<share>:<spec>`: the strategy `<spec>` names without its moves under that share
+//!   ([`crate::cut`]: the exam's known bad file, from what a file says at the table).
 //! - `force:<line>:<spec>`: the strategy `<spec>` names, taking one preflop line wherever its
 //!   spot comes ([`crate::force`]: the limp review's line-forced exploiter, for `--play`).
 //!
@@ -83,6 +85,14 @@ fn named(spec: &str, tables: Option<&Path>, load: Load, cut_will_do: bool) -> Re
         }
         let strategy: Shared = Arc::new(crate::NoOwnLimp::new(inner.strategy));
         return Ok(Opponent::new(spec, strategy));
+    }
+    if let Some(rest) = spec.strip_prefix(crate::cut::PREFIX) {
+        let (under, inner) = crate::Cut::split(rest).map_err(|e| format!("{spec}: {e}"))?;
+        let inner = named(inner, tables, load, cut_will_do)?;
+        if inner.seat.is_some() {
+            return Err(format!("{spec}: an opponent with a seat of its own can't be cut"));
+        }
+        return Ok(Opponent::new(spec, Arc::new(crate::Cut { file: inner.strategy, under })));
     }
     if let Some(rest) = spec.strip_prefix(crate::force::PREFIX) {
         let (line, inner) = rest
@@ -200,6 +210,7 @@ mod tests {
                 "route:" => "route:/no/base;/no/patch".to_string(),
                 "force:" => "force:limp-utg:call".into(),
                 "no-own-limp:" => "no-own-limp:call".into(),
+                "cut:" => "cut:0.1:call".into(),
                 "overfold:" => "overfold:0.5".into(),
                 // An arena bot, by the way this command line has written it since the start.
                 n if arena::bots::builtin(n).is_some() => format!("agent:{n}"),
@@ -230,6 +241,16 @@ mod tests {
         assert!(opponent("force:limp-sb:call", None, Load::Read).is_err());
         assert!(opponent("force:limp-utg", None, Load::Read).is_err());
         assert!(opponent("force:limp-utg:nobody", None, Load::Read).is_err());
+    }
+
+    #[test]
+    fn cut_wraps_the_strategy_it_names() {
+        let o = opponent("cut:0.1:call", None, Load::Read).unwrap();
+        assert_eq!(o.name, "cut:0.1:call");
+        assert!(o.seat.is_none());
+        for wrong in ["cut:0.1", "cut:0:call", "cut:1:call", "cut:tenth:call", "cut:0.1:nobody"] {
+            assert!(opponent(wrong, None, Load::Read).is_err(), "{wrong}");
+        }
     }
 
     #[test]
