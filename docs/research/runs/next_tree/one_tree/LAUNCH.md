@@ -86,7 +86,7 @@ caffeinate -i -t 36000
 3. **The raise to 6** has been read: out.
 4. **The finer cards** (`../longer/PLAN.md`), about 14:40 UTC: with 60 card groups `wide` is at least 0.5 ahead of today's tree among strangers, the mean over both machines, its error beside it. **Under 0.5 no launch,** whichever tree it is.
 5. **The exam's chance** is one half or more: `chances.py`, the row "25%", ends with `HOLDS`.
-6. **The kit:** `ONE TREE KIT: CLOSED`, and `five`'s whole dry run if the word is `five`. If the engine or the job's code has changed since the dry run's commit, first one more dry run (`dry_run/README.md`, "The last look"). This command shows it, and must print nothing. **Now it still names the first dry run and prints what came after it; the new run's commit comes in as soon as that has passed** (asked for at 11:45 UTC):
+6. **The kit:** `ONE TREE KIT: CLOSED`, and `five`'s whole dry run if the word is `five`. If the engine or the job's code has changed since the dry run's commit, first one more dry run (`dry_run/README.md`, "The last look"). This command shows it, and must print nothing. **Now it still names the first dry run and prints what came after it; the new run's commit comes in as soon as that has passed** (asked for at 11:42 UTC):
 
 ```bash
 cd ~/pokerscribe && git fetch -q origin && git diff --stat 3766daaef42a57dc97c97ec8dbf9d365e6841ff1 HEAD -- engine tools/{big_tree,cloud,fast_trainer,full_size,going_on,hands_file,multiway_guard.py,s1b_b,s1b_bp2,s1b_r0s} ':!engine/crates/play/*' ':!engine/crates/py/*' ':!tools/*/tests/*'

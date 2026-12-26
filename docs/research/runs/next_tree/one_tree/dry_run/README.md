@@ -48,7 +48,7 @@ tail -3 ~/one-tree-dry/reports/steps.txt
 
 **The kit has closed after step 4** (11:15 UTC). Step 5 is the whole run that `LAUNCH.md` asks for before a launch with `five`.
 
-**One more run of each tree is asked for (11:45 UTC): with the small form, and with main's newest engine.** Two things have changed since the first round: the training's machine also makes the small form of its last file (`../README.md`, the kit, 13), and #425 brought new engine code to main at 11:33 UTC. This branch has both. First `wide`, then `five` with the same command and the other word (10 and 22 minutes the first time; the program is built once before, a few minutes):
+**One more run of each tree is asked for (11:42 UTC): with the small form, and with main's newest engine.** Two things have changed since the first round: the training's machine also makes the small form of its last file (`../README.md`, the kit, 13), and #425 brought new engine code to main at 11:33 UTC. This branch has both. First `wide`, then `five` with the same command and the other word (10 and 22 minutes the first time; the program is built once before, a few minutes):
 
 ```
 git fetch -q origin claude/next-tree-1 && git merge --no-edit FETCH_HEAD
