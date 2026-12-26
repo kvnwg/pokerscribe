@@ -26,3 +26,4 @@
 2026-12-26T02:09:20Z amateur-final-mwi.jsonl done, 14 s
 2026-12-26T02:09:33Z learned-final-mwi.jsonl done, 13 s
 2026-12-26T02:09:33Z train wide
+2026-12-26T04:50:41Z wide trained: {"file":"/home/user/lab/longer/files/wide-time","gb":10.31,"rounds":79657573,"seconds":9600.0,"visited":157008763,"without_average":80225742}
