@@ -50,10 +50,14 @@ At the first three the council's models are nearly at home. **`gut` and `folk` a
 - **No:** anything else. Then it stops here, and the page says what the council's models lack.
 - **No answer:** more than 1 river in 100 at a table couldn't be worked out.
 
-**Beside it, deciding nothing:** the same guess with a fifth that may be anything (`posterior+0.2`); the search that is told the player's true chances (`council+truth`: is there anything to win at all?); how open the
+**Beside it, deciding nothing:** today's search with 35% "any hand" in place of 20% (`council+35`, asked for by the manager before any row: among recorded real strong players 35% guesses river cards better, and this says whether it
+costs anything at weak tables; its line is "not behind by 2 errors at the mean of the five"); the same guess with a fifth that may be anything (`posterior+0.2`); the search that is told the player's true chances (`council+truth`: is there anything to win at all?); how open the
 council was; the gain by thirds of the session.
 
 **How much it can see:** the old rows spread by 1.6, 2.1 and 0.7 a session. If these do too and the two new kinds are like `amateur`, the mean's error is about 0.06, so a gain from about 0.15 shows.
+
+**What the figures count:** big blinds per 100 hands dealt at that table, over all hands of a session, also those without a river. So the answer stands beside the +0.75 that the rule against rare moves wins on the last card, and beside the
++1.7 that thinking on every street wins under the council.
 
 ## How it is measured
 

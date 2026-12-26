@@ -5,7 +5,7 @@
 //! ```text
 //! council_river --over OVER_NAME --council COUNCIL_NAME --table learned|formula|amateur|gut|folk|same --seed N
 //!       [--players SEED] [--first 0] [--count 1] [--hands 300] [--threads 4] [--mixes equal,posterior,equal+0.2]
-//!       [--forms known:OVER_NAME,raises:OVER_NAME]
+//!       [--guesses 35:OVER_NAME] [--forms known:OVER_NAME,raises:OVER_NAME]
 //! ```
 //!
 //! The plain file sits in the seat for the hands of one table number, and a council behind its chair keeps its notes and accounts. Every river of two that
@@ -17,6 +17,8 @@
 //! hand began, so the one who is asked about his cards is the very one who plays (the folk say their chances themselves); `moods` in a row says how often somebody who goes on thinking
 //! through the hand would have done the same. `--mixes`: how the hands of the kinds of models are put together, `equal`, `posterior`, with
 //! `+X` a blind share ([`Mix`]).
+//!
+//! `--guesses`: other searchers beside the mixes, each under the council as today's is, `council+NAME`: they are the last ways of a row.
 //!
 //! `--forms`: another question on the same rivers, what search costs or wins under the council, without the true hands and the models' ones. The other forms
 //! of search that are named here sit under the council as today's does, and each once more so that it rests wherever the council is open.
@@ -151,6 +153,8 @@ struct Job {
     names: Vec<String>,
     /// Other forms of search, with their names: the other question.
     forms: Vec<(String, Arc<Searcher>)>,
+    /// Other searchers beside the mixes, with their names.
+    guesses: Vec<(String, Arc<Searcher>)>,
 }
 
 impl Job {
@@ -226,7 +230,7 @@ impl Job {
     }
 
     /// The ways to play a river, in the order of its `values`. `X-open`: search with these hands where the council is open, today's search elsewhere;
-    /// `council+X`: the same with the council's own moves on top; `X` alone: everywhere. With `--forms`: `council+FORM`, and `council+rest+FORM`, the same but
+    /// `council+X`: the same with the council's own moves on top; `X` alone: everywhere. A guess of [`Job::guesses`] is that searcher everywhere, under the council. With `--forms`: `council+FORM`, and `council+rest+FORM`, the same but
     /// with the file wherever the council is open.
     fn ways(&self) -> Vec<String> {
         if !self.forms.is_empty() {
@@ -241,6 +245,7 @@ impl Job {
         all.extend(told.iter().cloned());
         all.extend(["council".into(), "council+guess".into()]);
         all.extend(told.iter().flat_map(|x| [format!("council+{x}"), format!("{x}-open")]));
+        all.extend(self.guesses.iter().map(|x| format!("council+{}", x.0)));
         all
     }
 
@@ -285,12 +290,14 @@ impl Job {
         let given = |theirs: &[f64]| told(&self.over, n, &hands.list, [(HERO, &mine), (other, theirs)]);
         let models: Vec<Vec<f64>> = self.mixes.iter().map(|m| m.weights(&reading, &hands.list)).collect();
         let (guess, truth) = (self.over.beside(None), given(&theirs_told));
+        let others: Vec<Searcher> = self.guesses.iter().map(|x| x.1.beside(None)).collect();
         let by_models: Vec<Searcher> = models.iter().map(|w| given(w)).collect();
         // In the order of [`Job::ways`].
         let mut ways = vec![way(&chair, true, &plain, &plain), way(&chair, true, &guess, &guess)];
         for m in std::iter::once(&truth).chain(&by_models) {
             ways.extend([true, false].map(|council| way(&chair, council, m, &guess)));
         }
+        ways.extend(others.iter().map(|x| way(&chair, true, x, x)));
         let mut all: Vec<&dyn Moves> = vec![&plain, &guess, &truth];
         all.extend(by_models.iter().map(|m| m as &dyn Moves));
         all.extend(ways.iter().map(|w| w as &dyn Moves));
@@ -332,13 +339,14 @@ fn main() -> Result<(), String> {
     let names: Vec<String> = args.get("--mixes").unwrap_or(&"equal").split(',').map(String::from).collect();
     let mixes = names.iter().map(|x| Mix::parse(x)).collect::<Result<Vec<_>, _>>()?;
     let (seed, first, count) = (number("--seed", None)?, number("--first", Some(0))?, number("--count", Some(1))?);
-    let named = args.get("--forms").map_or(vec![], |x| x.split(',').collect());
+    let named = |key: &str| args.get(key).map_or(vec![], |x| x.split(',').collect::<Vec<_>>());
     let form = |x: &str| -> Result<(String, Arc<Searcher>), String> {
         let (name, over) = x.split_once(':').ok_or(format!("{x}: NAME:OVER_NAME"))?;
         Ok((name.to_string(), search::agents::over_reader(over).ok_or(format!("{over}: not a searcher's name"))??.0))
     };
-    let forms = named.into_iter().map(form).collect::<Result<Vec<_>, _>>()?;
-    let job = Job { over, council, who, players: number("--players", Some(theirs))?, seed, hands: number("--hands", Some(300))?, mixes, names, forms };
+    let forms = named("--forms").into_iter().map(form).collect::<Result<Vec<_>, _>>()?;
+    let guesses = named("--guesses").into_iter().map(form).collect::<Result<Vec<_>, _>>()?;
+    let job = Job { over, council, who, players: number("--players", Some(theirs))?, seed, hands: number("--hands", Some(300))?, mixes, names, forms, guesses };
     let pool = rayon::ThreadPoolBuilder::new().num_threads(number("--threads", Some(4))? as usize).build().map_err(|e| e.to_string())?;
     pool.install(|| {
         (first..first + count).collect::<Vec<u64>>().into_par_iter().with_max_len(1).try_for_each(|n| {

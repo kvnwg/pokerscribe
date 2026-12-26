@@ -14,12 +14,12 @@ S = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(S)
 
 WAYS = ["file", "guess", "truth", "posterior", "posterior+0.2", "council", "council+guess", "council+truth", "truth-open", "council+posterior", "posterior-open", "council+posterior+0.2",
-        "posterior+0.2-open"]
+        "posterior+0.2-open", "council+35"]
 
 
 def session(number, gain, failed=0):
     """One river in 300 hands: the council's guess wins `gain` bb/100 more than today's, which wins 1 over the council alone."""
-    values = dict.fromkeys(WAYS, 0.0) | {"council+guess": 300.0, "council+posterior": 300.0 * (1 + gain), "council+posterior+0.2": 300.0, "council+truth": 900.0}
+    values = dict.fromkeys(WAYS, 0.0) | {"council+guess": 300.0, "council+posterior": 300.0 * (1 + gain), "council+posterior+0.2": 300.0, "council+truth": 900.0, "council+35": 270.0}
     river = {"deal": number * 300 + 250, "pot": 100, "values": [values[w] for w in WAYS], "asked": 4, "open": 2, "silent": 0}
     return {"number": number, "hands": 300, "failed": failed, "seconds": 9.0, "ways": WAYS, "rivers": [river], "moods": [10, 9]}
 
@@ -41,7 +41,8 @@ def test_the_rule(tmp_path, capsys, gains, failed, says):
     play(tmp_path, gains, failed=failed)
     assert G.rule(tmp_path).startswith(says)
     out = capsys.readouterr().out
-    assert "| `formula` | 200" in out and f"| Mean of the five | | | {sum(gains) / 5:+.2f} ± 0.02 | +0.00 ± 0.00 | +2.00 ± 0.00 | +1.00 ± 0.00 |" in out
+    assert "| `formula` | 200" in out and f"| Mean of the five | | | {sum(gains) / 5:+.2f} ± 0.02 | -0.10 ± 0.00 | +0.00 ± 0.00 | +2.00 ± 0.00 | +1.00 ± 0.00 |" in out
+    assert "35% in place of 20% is behind by 2 errors at the mean of the five (-0.10 ± 0.00)" in out
 
 
 def test_nothing_is_read_before_it_is_whole(tmp_path, capsys):

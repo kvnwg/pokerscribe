@@ -16,7 +16,7 @@ for t in "$@"; do
   for ((n = FIRST; n < FIRST + COUNT; n += EACH)); do
     p="$TO/$t-$n.part"; parts+=("$p"); m=$((FIRST + COUNT - n)); [ "$m" -gt "$EACH" ] && m=$EACH
     [ -s "$p" ] && continue
-    "$BIN/examples/council_river" --over "over:streets=river&blind=0.2&known=0.01@blueprint:$F" --council "council:$F&$COUNCIL$k" --table "$t" --seed "${SEED:-$((CARDS + c))}" \
+    "$BIN/examples/council_river" --over "over:streets=river&blind=0.2&known=0.01@blueprint:$F" --guesses "35:over:streets=river&blind=0.35&known=0.01@blueprint:$F" --council "council:$F&$COUNCIL$k" --table "$t" --seed "${SEED:-$((CARDS + c))}" \
       --first "$n" --count "$m" --hands "${HANDS:-300}" --threads "${T:-4}" --mixes posterior,posterior+0.2 > "$p.now" 2> "$p.err" && mv "$p.now" "$p" && rm -f "$p.err" && log "$t $n" \
       || { log "$t $n FAILED: $(tail -c 300 "$p.err")"; exit 1; }
   done

@@ -24,6 +24,8 @@ KINDS = ["formula", "amateur", "learned", "gut", "folk"]
 FIRST, SESSIONS = 3000, 200
 #: The one that decides, and what it is held against.
 NEW, NOW = "council+posterior", "council+guess"
+#: The manager's line beside the rule: today's guess with more doubt.
+DOUBT = "council+35"
 
 
 def tables(folder):
@@ -51,7 +53,7 @@ def rule(folder):
     if lacks:
         raise SystemExit("not whole, so nothing is read: " + ", ".join(f"{k} lacks {n} sessions" for k, n in lacks.items()))
     t = {k: [r for r in rows if FIRST <= r["number"] < FIRST + SESSIONS] for k, rows in tables(folder).items()}
-    columns = [("**The council's guess, more than today's**", NEW, NOW), ("With a fifth that may be anything", "council+posterior+0.2", NOW), ("If it knew the true hands", "council+truth", NOW),
+    columns = [("**The council's guess, more than today's**", NEW, NOW), ("Today's with 35% \"any hand\", more than with 20%", DOUBT, NOW), ("With a fifth that may be anything", "council+posterior+0.2", NOW), ("If it knew the true hands", "council+truth", NOW),
                ("Today's: what this search wins over the council alone", NOW, "council")]
     print("| Five of | Rivers | The council open | " + " | ".join(c[0] for c in columns) + " |")
     print("| --- | ---: | ---: |" + " ---: |" * len(columns))
@@ -73,6 +75,8 @@ def rule(folder):
     print()
     print(f"1. The mean of the five: {m:+.2f} ± {e:.2f}, {m / e:.1f} errors (2.5 asked): {'yes' if m >= 2.5 * e else 'no'}.")
     print(f"2. Behind by 2 errors at: {', '.join(behind) or 'none'}.")
+    m35, e35 = mean_of(cells[columns[1][0]])
+    print(f"Beside the rule: 35% in place of 20% is {'behind by 2 errors' if m35 <= -2 * e35 else 'not behind by 2 errors'} at the mean of the five ({m35:+.2f} ± {e35:.2f}).")
     says = "Nothing is concluded: more than 1 river in 100 couldn't be worked out." if not sound else "**YES.**" if m >= 2.5 * e and not behind else "**NO.**"
     print(says)
     return says
