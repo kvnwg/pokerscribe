@@ -9,6 +9,7 @@
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../../.." && pwd); TWO="$D/../../council/two_files/second_lab"; M=${M:?}; T=4
 LAB=${LAB:-$HOME/next-tree-lab}; W=${W:-$LAB/longer}; G=${G:-36}; K="$W/k$G"; F="$W/files"; O="$W/out"; mkdir -p "$F" "$O"
+KEPT="$D/lines/$M"; [ "$G" = 36 ] || KEPT="$D/lines/$M-g$G"     # the look itself has 36 card groups; every other number keeps its own lines
 [[ $M =~ ^[1-4]$ ]] || { [ "$M" = 0 ] && [ -n "${TINY:-}" ] && NOPUSH=1; } || { echo "M is 1 to 4 (0 with TINY=1 is the trial)"; exit 1; }
 S=$((1318801 + 8 * (M - 1))); [ "$M" != 0 ] || S=1318833
 if [ -n "${TINY:-}" ]; then LONG=120 CURVE=3000 FINAL=6000 ODD=3000 SESSIONS=40 MANY=80 FCPA=200 WIDE=20
@@ -20,15 +21,17 @@ TRAINER=f60baf5312abd57b288b9e362476cdb55b9756b2 PLAY_AT=e8d90935dba698ea09d573f
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 save() {
   [ -n "${NOPUSH:-}" ] && return
-  mkdir -p "$D/lines/$M" && cp "$W/steps.txt" "$D/lines/$M/" && tar cJf "$D/lines/$M/out.tar.xz" -C "$W" --exclude='*.part' out
-  (cd "$ROOT" && git add "$D/lines/$M" && { git diff --cached --quiet || git commit -qm "The next tree, longer, machine $M: $1" -m "Co-Authored-By: Claude <noreply@anthropic.com>"; } && git push -q origin "HEAD:claude/next-tree-lines-$M") 2>> "$W/push.log" || log "push failed, the lines are kept"
+  mkdir -p "$KEPT" && cp "$W/steps.txt" "$KEPT/" && tar cJf "$KEPT/out.tar.xz" -C "$W" --exclude='*.part' out
+  (cd "$ROOT" && git add "$KEPT" && { git diff --cached --quiet || git commit -qm "The next tree, longer, machine $M: $1" -m "Co-Authored-By: Claude <noreply@anthropic.com>"; } && git push -q origin "HEAD:claude/next-tree-lines-$M") 2>> "$W/push.log" || log "push failed, the lines are kept"
 }
 stop() { log "$1 FAILED: $(tail -c 300 "$2" 2>/dev/null)"; save "$1 failed"; exit 1; }
 no() { echo "$2" > "$W/no.txt"; stop "$1" "$W/no.txt"; }
 
 # 1. Is there room, and is everything here?
 [ "$(id -u)" = 0 ] || no "the start" "run it as root"
-if pgrep -f 'second_(lab|part)\.sh|two_files\.sh|next_tree/run\.sh|examples/(practise|arms|room|strike|planner|lone|warm|hands_lab) |release/search lbr6' > /dev/null; then no "the start" "another part of the lab still runs here"; fi
+# Only programs that really run: a waiting command that has one of these names in its text doesn't count.
+runs=$(pgrep -af '^([^ ]*/)?bash ([^ ]*/)?(second_lab|two_files|run)\.sh|^[^ ]*/(examples/(practise|arms|room|strike|planner|lone|warm|hands_lab)|release/search) ' | grep -v "^$$ " | head -2 | cut -c1-150)
+[ -z "$runs" ] || no "the start" "another part of the lab still runs here: $runs"
 for f in "$LAB/files/lean-1.bps" "$LAB/files/third-1.bps" "$LAB/tables/k60s/done" "$LAB/b/B-small.plcp" "$LAB/b/buckets-200"; do [ -s "$f" ] || no "the files it needs" "missing: $f"; done
 space() { df --output=avail -B1000000000 "$W" | tail -1 | tr -d ' '; }
 [ -s "$O/train-wide.jsonl" ] || [ "$(space)" -ge "$ROOM" ] || no "the disk" "$(space) GB free, $ROOM needed. In $LAB these may go once the second lab is over: files/mwi-*, files/wide-*, files/between-* and two/files/*"

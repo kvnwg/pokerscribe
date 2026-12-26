@@ -1,6 +1,72 @@
 # The next tree with four times the training: is it ahead at full size after all? The plan ($0)
 
-**THE NIGHT'S LOOK: READY** (20:56 UTC). It ran through from the start to the end in miniature on practice cards. **Machine 3 can start now** (its commands are under "Commands"). No figure of it exists yet
+**ANSWER: YES, the bigger tree passes all four lines.** (Read once with all four machines, 05:37 UTC, 26 December 2026.) Among strangers `wide` is **+1.26 ± 0.11** bb/100 ahead of today's tree at equal card groups, at the weak tables +0.31 ± 0.12, and neither attacker wins more from it. By the rule its full-size training may be proposed to the owner. All figures: [`results/reading.txt`](results/reading.txt)
+
+**That is four times what I expected (0 to +0.3), so I checked it. The figure stands, and it has a condition.** On the same cards, machine 1 alone, against today's tree of the first look (60 card groups, 40 minutes). ± is the luck of the cards; one training stands behind each row, and its luck is about 0.2 more:
+
+| | Card groups | Training | Among strangers | Weak tables |
+| --- | --- | --- | --- | --- |
+| Today's tree | 36 | 40 minutes | **-0.70 ± 0.21** | +0.24 ± 0.30 |
+| Today's tree | 36 | 160 minutes | -0.60 ± 0.22 | +1.35 ± 0.31 |
+| The bigger tree | 36 | 40 minutes | -0.09 ± 0.23 | -0.34 ± 0.32 |
+| The bigger tree | 36 | 160 minutes | **+0.55 ± 0.22** | +1.63 ± 0.32 |
+
+- **Why the first look said no:** it gave the bigger tree 42 card groups against 60, so that both needed equal memory. Coarser cards cost today's tree about 0.7 here. At equal groups the lead was there after 40 minutes already (+0.90 ± 0.14).
+- **So the yes holds for equal card groups, and at full size both have 200.** It costs 1.4 times the memory and a bigger machine. **At equal memory it is no yes.**
+- **The doubt that is left:** does the lead shrink when the cards get finer? 36 groups are far from 200. That is being tested now (next).
+
+**All figures of the look** (four pairs; `results/reading.txt` has every machine):
+
+| `wide` minus `mwi`, both 36 groups, 160 minutes | bb/100 | The line | |
+| --- | --- | --- | --- |
+| **1. Among strangers** | **+1.26 ± 0.11** (+1.34, +1.14, +1.22, +1.32) | at least 0.3 and 2.5 errors | yes |
+| The outside bot, `third`, `lean` | +1.36, +1.07, +1.34 (± 0.12 each) | | |
+| **2. Weak tables, mean** | +0.31 ± 0.12 | not behind by 2 errors | yes |
+| **3.** Folk, formula, amateur, learned | +0.36 ± 0.28, +0.11 ± 0.15, **-0.36 ± 0.19**, +1.13 ± 0.17 | none under -2 with 2 errors | yes |
+| **4.** fcpa6 wins more | -0.0 ± 0.6 (38.3 outright from both) | not by 2 errors | yes |
+| wide-T wins more | **-29 ± 4** (306.6 outright, 335.7 from today's tree, ± 4) | not by 2 errors | yes |
+| Among strangers after 40, 80, 160 minutes | +0.90, +1.17, +1.31 (± 0.14) | no rule | |
+| `lean` with resized bets | +2.11 ± 0.19 | no rule | |
+| At equal speed (machine 1 was slow) | +1.26 ± 0.11, weak +0.36 ± 0.12 | no rule | the same answer |
+
+- **It wins everywhere, not only from the bot whose sizes it knows:** `third` bets sizes that neither tree knows, and `lean` only sizes that both know.
+- **The learners' hole stays open.** An attacker with many sizes still wins 307 outright. This tree also knows no raise to 6 blinds before the flop, where most of that comes from (`runs/adapting/` on `claude/people-kind-1`). **Before anybody pays for a full-size training: decide whether big raises go into the tree first.** Otherwise it may have to be paid twice.
+- **At the amateurs it is 1.9 errors behind.** In the first look it was 1.83 ± 0.30 behind there.
+- **What a full-size training costs:** about $6, and $12 to $13 with the exam and BR6 (`../full_size/README.md`, the kit is built and parked). It needs the owner's yes.
+- **For the waiting list:** the event `night-look-read` has happened. Marking it frees `card-groups-again` and `trainer-more-per-round`. I haven't marked it, because somebody has to be put on both in the same change, and that is the manager's. The 60-group test is a first step of `card-groups-again`.
+- **My own mistake, found and mended before this table was written:** I first played the check with the first look's 20-minute file instead of the 40-minute one. Playing the first look's own table again showed it: with the right file all rows are the same bit for bit.
+
+## The test that is left: 60 card groups for both *(plan, 05:49 UTC, 26 December, before it starts)*
+
+The same script on machine 1, the same seeds and cards, only `G=60`. $0, about 7 hours, done at about 13:00 UTC. It has no rule and closes nothing. It says how far tonight's yes can be trusted at full size:
+
+| The lead among strangers at 60 groups | What it means |
+| --- | --- |
+| 0.8 or more (it is +1.34 with 36 groups on this machine) | Finer cards don't eat it. The full-size training is a good bet |
+| 0.5 to 0.8 | Open: some of it goes with every step to finer cards |
+| under 0.5 | At 200 groups little may be left. I would not pay for it yet |
+
+- **Its error is about 0.22:** one pair, cards 0.10 and the trainings' luck 0.2. With three more machines it would be 0.11: `M=2 G=60 W=$LAB/longer-60 setsid nohup bash docs/research/runs/next_tree/longer/longer.sh > ~/night60.txt 2>&1 < /dev/null &` after a `git pull` (M = 2, 3 or 4, 38 GB of disk). **That is the manager's to decide.**
+- **It reads a little low for the bigger tree:** with 60 groups each group gets fewer rounds, and the bigger tree is the one that still gains at the end (+0.20 ± 0.12 from 80 to 160 minutes, today's +0.06 ± 0.12). It also needs about 17 GB, so some of its pages are squeezed.
+- **What I expect:** 0.9 to 1.2.
+- **It also answers at equal memory:** today's tree with 60 groups against the bigger one with 36, both after 160 minutes, on the same cards. That figure is there at about 09:00 UTC.
+
+## How the look ran
+
+| Machine | `mwi`, million rounds | `wide`, million rounds | `wide`'s share | |
+| --- | --- | --- | --- | --- |
+| 1 | 129.8 | 79.7 | **0.61** | Restarted by its host at 01:45, between the trainings; `wide` had a slower computer |
+| 2 | 136.2 | 102.0 | 0.75 | |
+| 3 | 100.85 | 74.7 | 0.74 | All played at 03:42 |
+| 4 | 147.9 | 101.5 | 0.69 | |
+
+A million rounds a card group is 36 million in this table: 2.1 to 4.1 of them each, 2.8 and 2.2 were expected. No training was stopped early. A restart loses nothing but a training that was cut off: start the same command again (`ROOM=14` in front after a first `mwi`, `ROOM=10` after a first `wide`, if the disk check stops it).
+
+**Machine 1's pair is unfair to `wide`, written at 02:49 UTC, before anybody had seen a difference between the trees.** Normally `wide` makes 0.76 of `mwi`'s rounds in the same time (0.70 to 0.79 in the first look). After the restart this container ran slower, down to 6,200 rounds a second after 10,900 at first, with all four cores busy and nothing squeezed out: probably a busy neighbour on the same computer. My guess: 0.1 to 0.2 bb/100 in this pair, a quarter of that in the mean of four. The files are whole: a table played again after the restart gave the same 3,000 figures.
+
+- **The rule stays as the manager wrote it,** over all complete pairs. I change nothing in it.
+- **Beside it, no rule:** `read.py` now also shows every pair "at equal speed", among strangers and at the weak tables. It adds what `mwi` gained in its last doubling (80 to 160 minutes, on the same cards), times the doublings that `wide` is short of 0.76. It works in both directions and for every machine alike.
+- **If line 1 or 2 would come out differently that way,** the page says so at the top, and it is the manager's to decide what counts.
 
 Written on 25 December 2026, 20:00 UTC, before any file of it was trained. The manager's order of 19:58 UTC. A lab test: $0, it adopts nothing, launches nothing and changes no rule.
 
@@ -96,15 +162,16 @@ Two minutes a training instead of 160, on practice cards (1,318,833 and up). Eve
 
 ```
 git pull --no-edit origin claude/next-tree-1
-M=3 nohup bash docs/research/runs/next_tree/longer/longer.sh > ~/night.txt 2>&1 &
+M=3 setsid nohup bash docs/research/runs/next_tree/longer/longer.sh > ~/night.txt 2>&1 < /dev/null &
 sleep 20; tail -3 ~/night.txt      # says "build", or what is missing
 ```
 
 - `LAB=...` if the lab's folder isn't `~/next-tree-lab`.
 - **It checks first** that nothing else of the lab runs, that all files are there, 13 GB of memory and 25 GB of disk. If something is missing it stops within seconds and says what.
-- A waiting command that has `second_lab.sh` or another of the lab's scripts in its own text counts as "still runs": stop it first.
+- **If it says "another part of the lab still runs here":** since 22:52 UTC it names the program that it found. Before, a waiting command with a script's name in its own text was enough to stop it (machine 4 at 22:51). `git pull` and start again.
 - **If the disk is short:** it deletes no old file by itself. In the lab's folder these may go once the second lab is over: `files/mwi-*`, `files/wide-*`, `files/between-*` and `two/files/*`. **`files/lean-1.bps`, `files/third-1.bps`, `tables/k60s` and `b/` must stay.**
 - It builds only the trainer (a small patch, `files_at.patch`, in its own copy) and uses the second lab's other programs.
+- **Detached, with `setsid nohup`, never as a session's own background task:** those are stopped after two hours, and a training that is cut off starts again from zero. A second command that only waits keeps the container awake.
 - Nothing else may run beside it. The same command goes on after a stop.
 - Its lines go to `claude/next-tree-lines-M`, folder `next_tree/longer/lines/M`.
 
