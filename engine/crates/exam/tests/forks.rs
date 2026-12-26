@@ -8,6 +8,7 @@ use cfr::{Game, Node};
 use council::agent::{Council, Fixed, Options};
 use exam::forks::{Anew, Arm, Five, Hands, Job, New, Pile, Plays, Remembers, Row, Shared, Sums, HERO};
 use exam::minds::{Both, Noted};
+use exam::moods::{Keeps, Sits};
 use exam::tiny::Tiny;
 use exam::Kind;
 use lbr::{ActionProbs, PublicState, Strategy};
@@ -278,6 +279,7 @@ fn job(arms: Vec<Arm>, five: Five, lone: bool) -> Job {
         ways: Hands::WAYS.to_vec(),
         whole_from: 0.0,
         until: Street::River,
+        asked: None,
         side: 0,
         pile: None,
     }
@@ -870,6 +872,53 @@ fn among_people_who_think_through_the_hand_too() {
     let mut job = job(vec![Arm { plays: Plays::Every(Arc::new(Cards { turned: true, always: true, soft: false })), same_before_flop: false }], five, false);
     job.ways = vec![Hands::Dealt, Hands::Own];
     agrees(&job, 200);
+}
+
+/// Plays by its cards, and likes them more after a lost hand.
+#[derive(Clone)]
+struct Feels {
+    lost: bool,
+}
+
+impl Feels {
+    fn says(&self, view: &View<'_>) -> Vec<(Action, f64)> {
+        let mut probs = ActionProbs::new();
+        let state = search::real::rebuild(&view.config(), view.history(), view.board());
+        Cards { soft: self.lost, ..PLAIN }.action_probs(&PublicState::new(&state), view.hole(), &mut probs);
+        probs.as_slice().iter().map(|x| (x.0, x.1 / probs.total())).collect()
+    }
+}
+
+impl Player for Feels {
+    fn act(&mut self, view: &View<'_>) -> Action {
+        let says = self.says(view);
+        says[view.pick(&says.iter().map(|x| x.1).collect::<Vec<_>>())].0
+    }
+    fn end_hand(&mut self, view: &View<'_>) {
+        self.lost = view.net().is_some_and(|x| x < 0);
+    }
+}
+
+/// The hands of people with moods can be averaged too, if they are asked what they do with each: the same mean, and calmer.
+#[test]
+fn people_can_be_asked_about_every_hand() {
+    let seats = || Five::People(Arc::new(|_| Ok(vec![Agent::of("feels", Feels { lost: false }); 5])));
+    for says in [true, false] {
+        let new = move || -> Box<dyn Sits> {
+            if says {
+                Box::new(Keeps::new(Feels { lost: false }, |p| {
+                    let p = p.clone();
+                    Some(Arc::new(move |view: &View<'_>| p.says(view)))
+                }))
+            } else {
+                Box::new(Keeps::new(Feels { lost: false }, |_| None))
+            }
+        };
+        let mut job = job(vec![arm(OTHER)], seats(), false);
+        job.asked = Some(Arc::new(move |_| Ok((0..5).map(|_| new()).collect())));
+        (job.hands, job.pairs, job.ways) = (if says { 50 } else { 12 }, 5, vec![Hands::Own, Hands::All]);
+        agrees(&job, 400);
+    }
 }
 
 /// Asked as often as you like, it answers as at the first time, and goes on from hand to hand as before.

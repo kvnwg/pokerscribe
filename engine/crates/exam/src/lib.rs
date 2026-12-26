@@ -23,6 +23,7 @@ pub mod forks;
 pub mod holes;
 pub mod learn;
 pub mod minds;
+pub mod moods;
 pub mod open_book;
 pub mod people;
 pub mod play;

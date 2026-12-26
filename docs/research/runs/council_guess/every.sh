@@ -1,12 +1,12 @@
 #!/bin/bash
-# "Every street" of README.md on a free machine: $0, 4 cores, 6 GB of memory. D under today's council against the same bot that also gets the council's guess, on the same hands.
+# "Every street" of README.md on a free machine: $0, 4 cores, 6 GB of memory. What D under today's council wins more if it also gets the council's guess: both bots in one chair, on the same hands.
 #   PART=formula|amateur|learned|gut|folk|strangers, FROM and TO: its sessions. The one command stands on README.md; the same command goes on after a stop and plays no session twice.
 # It builds in the checkout it stands in, writes in ~/council-guess-files/every, and every ten minutes packs what is there, UNREAD, into docs/research/runs/council_guess/every/ of the
 # checkout where the command was given: commit that folder. PART=strangers needs the outside bot's file: STRANGER=.../B-small.plcp and STRANGER_CARDS=.../buckets-200.
 # Before the first counted session it plays one of 40 hands on the practice cards and holds it against the first machine's (known/every-PART.jsonl). ONLY_PRACTICE=1 stops there.
 set -uo pipefail
 PART=${PART:?formula, amateur, learned, gut, folk or strangers}; HOME_REPO=$(git rev-parse --show-toplevel) || exit 1
-HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../../../.." && pwd); L=${L:-$HOME/council-guess-files}; T=${T:-4}; W=$L/every; mkdir -p "$W"
+HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../../../.." && pwd); L=${L:-$HOME/council-guess-files}; T=${T:-4}; PAIRS=300; W=$L/every; mkdir -p "$W"
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 FILE=${BIG_FILE:-$HOME/bots/big-tree/strategy.bps}
 [ -s "$FILE" ] || { echo "the bot's file isn't at $FILE: ask the manager"; exit 1; }
@@ -30,11 +30,12 @@ case $PART in
 esac
 F="$FILE?tables=$K&read=never-all-in+near-all-in+tiny-first&map=1"; COUNCIL="council:$F&salt=1&home=seat&pays=0.06&credit=7.5$KINDS"
 D="over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01@blueprint:$F"
-# In this order, and every.py knows it: the council alone, D under it, and D with the council's guess.
-ARMS="$COUNCIL,both:$COUNCIL|$D,both:hands=posterior:$COUNCIL|$D"
+ARM="more:both:hands=posterior:$COUNCIL|$D than both:$COUNCIL|$D"
+# The river of two was the first question. So it is looked at only where that one had no table: among the strangers.
+UNTIL=turn; [ "$PART" != strangers ] || UNTIL=river
 play() { # to, cards, hands, first, count
-  "$BIN/examples/forks" --plain "blueprint:$F" --arms "$ARMS" --table "$TABLE" --players $PLAYERS --seed "$2" --hands "$3" --first "$4" --count "$5" \
-    --pairs 300 --whole-from 20 --ways own --each no --threads "$T" --done "$1" >> "$1" 2>> "$W/err.txt"
+  "$BIN/examples/forks" --plain "blueprint:$F" --arms "$ARM" --table "$TABLE" --players $PLAYERS --seed "$2" --hands "$3" --first "$4" --count "$5" \
+    --pairs "$PAIRS" --whole-from 20 --until $UNTIL --ways own,all --each no --threads "$T" --done "$1" >> "$1" 2>> "$W/err.txt"
 }
 p=$W/practice-$PART.jsonl
 [ -s "$p" ] || { log "practice at $PART, never counted"; : > "$p.now"; play "$p.now" 1319912 40 2990 1 && mv "$p.now" "$p" || { log "practice FAILED: $(tail -c 300 "$W/err.txt")"; exit 1; }; }

@@ -6,7 +6,8 @@
     python every.py speed FOLDER         how long it took and how much the figures spread, for the plan; no average of a gain is shown
     python every.py same A B             whether two files hold the same sessions with the same values
 
-All figures in big blinds per 100 hands (a chip a hand), one standard error after the ±, by session. Standard library only.
+A row says what D with the council's guess wins more than D, both in one chair, by its moves on the flop and the turn; among the strangers on the river too. All figures in big blinds per
+100 hands (a chip a hand), one standard error after the ±, by session. The others' hands are averaged too (the way `all`). Standard library only.
 """
 import glob
 import gzip
@@ -16,13 +17,11 @@ import os
 import re
 import sys
 
-#: The arms of every.sh in their order.
-COUNCIL, NOW, NEW = 0, 1, 2
 #: Every kind's first session and how many of them count. None: the size isn't written yet, so nothing can be read.
 SIZE = {"formula": None, "amateur": None, "learned": None, "gut": None, "folk": None}
 STRANGERS = None
 FIRST = 3200
-OWN = 1  # the way "own hand averaged"
+FLOP, TURN, RIVER = 1, 2, 3
 CLOCKS = ("thinking", "pricing")
 
 
@@ -54,9 +53,14 @@ def mean(x):
     return m, math.sqrt(sum((y - m) ** 2 for y in x) / (len(x) - 1) / len(x)) if len(x) > 1 else math.nan
 
 
-def worth(rows, arm, than=None):
-    """By session, what an arm wins more than another, or than the plain file."""
-    return [(r["arms"][arm]["ways"][OWN] - (0 if than is None else r["arms"][than]["ways"][OWN])) / r["hands"] for r in rows]
+def worth(rows, *streets):
+    """By session, what the guess wins on these streets."""
+    return [sum(r["arms"][0]["streets"][s] for s in streets) / r["hands"] for r in rows]
+
+
+def judged(kind):
+    """The streets that count at this table. The river of the five weak kinds was the first question."""
+    return (FLOP, TURN, RIVER) if kind == "strangers" else (FLOP, TURN)
 
 
 def sizes():
@@ -88,35 +92,33 @@ def rule(folder):
     t = {k: [rows[n] for n in range(FIRST, FIRST + sizes()[k])] for k, rows in tables(folder).items() if k in sizes()}
     if any(a["odd"] for rows in t.values() for r in rows for a in r["arms"]):
         raise SystemExit("odd isn't 0: find out why first")
-    print("| Five of | Hands | **With the council's guess, more than without** | What thinking wins over the council alone, without it | With it |")
-    print("| --- | ---: | ---: | ---: | ---: |")
+    print("| Five of | Hands | **The council's guess, more than today's** | On the flop | On the turn | On the river |")
+    print("| --- | ---: | ---: | ---: | ---: | ---: |")
     cells = {}
     for k in sizes():
-        cells[k] = [worth(t[k], NEW, NOW), worth(t[k], NOW, COUNCIL), worth(t[k], NEW, COUNCIL)]
-        print(f"| `{k}` | {sum(r['hands'] for r in t[k]):,} | " + " | ".join(show(x) for x in cells[k]) + " |")
+        cells[k] = [worth(t[k], *judged(k)), worth(t[k], FLOP), worth(t[k], TURN)] + ([worth(t[k], RIVER)] if k == "strangers" else [])
+        print(f"| `{k}` | {sum(r['hands'] for r in t[k]):,} | " + " | ".join(show(x) for x in cells[k]) + (" |" if k == "strangers" else " | the first question |"))
     weak = [[mean(cells[k][i]) for k in SIZE] for i in range(3)]
     overall = [(sum(m for m, _ in x) / len(x), math.sqrt(sum(e * e for _, e in x)) / len(x)) for x in weak]
-    print("| Mean of the five weak kinds | | " + " | ".join(show(x) for x in overall) + " |\n")
+    print("| Mean of the five weak kinds | | " + " | ".join(show(x) for x in overall) + " | |\n")
     m, e = overall[0]
     gains = {k: mean(cells[k][0]) for k in sizes()}
     behind = [k for k, (x, y) in gains.items() if x <= -2 * y and x < 0]
-    print(f"1. The mean of the five weak kinds: {m:+.2f} ± {e:.2f}, {m / e:.1f} errors (2.5 asked): {'yes' if m >= 2.5 * e else 'no'}.")
+    print(f"1. The mean of the five weak kinds: {m:+.2f} ± {e:.2f}, {m / e if e else 0:.1f} errors (2.5 asked): {'yes' if m >= 2.5 * e and m > 0 else 'no'}.")
     print(f"2. Behind by 2 errors at: {', '.join(behind) or 'none'}, the strong strangers included.")
-    says = "**YES.**" if m >= 2.5 * e and not behind else "**NO.**"
+    says = "**YES.**" if m >= 2.5 * e and m > 0 and not behind else "**NO.**"
     print(says + (" Next: somebody who fools the notes (safe.sh)." if says == "**YES.**" else ""))
     return says
 
 
 def speed(folder):
-    print("| Five of | Sessions | Core seconds a hand, all three arms | Thinking: without the guess | More for the guess | Its gain spreads by, a session | So 100 sessions give an error of |")
-    print("| --- | ---: | ---: | ---: | ---: | ---: | ---: |")
+    print("| Five of | Sessions | Core seconds a hand | of them thinking | A session's figure spreads by | So 100 sessions give an error of |")
+    print("| --- | ---: | ---: | ---: | ---: | ---: |")
     for k, by in tables(folder).items():
         rows = list(by.values())
         hands = sum(r["hands"] for r in rows)
-        thinking = [sum(r["arms"][a]["thinking"] for r in rows) / hands for a in (NOW, NEW)]
-        spread = mean(worth(rows, NEW, NOW))[1] * math.sqrt(len(rows))
-        still = sum(x == 0 for x in worth(rows, NEW, NOW))
-        print(f"| `{k}` | {len(rows)}{f' ({still} without any difference)' if still else ''} | {sum(r['seconds'] for r in rows) / hands:.2f} | {thinking[0]:.2f} | {thinking[1]:.2f} | {spread:.2f} | {spread / 10:.2f} |")
+        spread = mean(worth(rows, *judged(k)))[1] * math.sqrt(len(rows))
+        print(f"| `{k}` | {len(rows)} | {sum(r['seconds'] for r in rows) / hands:.2f} | {sum(r['arms'][0]['thinking'] for r in rows) / hands:.2f} | {spread:.2f} | {spread / 10:.2f} |")
 
 
 def same(a, b):

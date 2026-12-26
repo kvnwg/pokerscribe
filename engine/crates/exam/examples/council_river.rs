@@ -29,10 +29,11 @@ use std::time::Instant;
 
 use arena::{mix, Agent, Player, View};
 use council::agent::{Adviser, Council, Known};
+use exam::moods::{Keeps, Sits};
 use exam::truth::{reach, said, Says, Shared, Weak, HERO};
 use exam::Kind;
 use lbr::{ActionProbs, PublicState, Strategy};
-use nlhe::{Action, Config, EvalRanker, Rng, State, Street};
+use nlhe::{Config, EvalRanker, Rng, State, Street};
 use rayon::prelude::*;
 use search::council_river::{told, Chair, Mix, Way};
 use search::over::Over;
@@ -67,7 +68,7 @@ impl Who {
     /// Those with moods, for one session.
     fn sit(self, players: u64, number: u64) -> Result<Vec<Box<dyn Sits>>, String> {
         fn keeps<P: Player + Clone + Sync + 'static>(p: P, says: fn(&P) -> Option<Says>) -> Box<dyn Sits> {
-            Box::new(Keeps { through: p.clone(), keeps: p, says })
+            Box::new(Keeps::new(p, says))
         }
         fn folk(p: &folk::Person) -> Option<Says> {
             let p = p.clone();
@@ -78,52 +79,6 @@ impl Who {
             Who::Folk => folk::persons(players, number, 5)?.into_iter().map(|p| keeps(p, folk)).collect(),
             _ => vec![],
         })
-    }
-}
-
-/// Somebody with moods in a chair for a session.
-trait Sits {
-    fn begin_session(&mut self, session: u64);
-    fn begin_hand(&mut self, view: &View<'_>);
-    fn end_hand(&mut self, view: &View<'_>);
-    /// The player as it was when the hand began.
-    fn now(&self) -> Agent;
-    /// The chances of that player, if it can say them.
-    fn says(&self) -> Option<Says>;
-    /// What it would do here if it had thought through the hand from its beginning.
-    fn through(&mut self, view: &View<'_>) -> Action;
-}
-
-struct Keeps<P> {
-    keeps: P,
-    through: P,
-    says: fn(&P) -> Option<Says>,
-}
-
-impl<P: Player + Clone + Sync + 'static> Sits for Keeps<P> {
-    fn begin_session(&mut self, session: u64) {
-        self.keeps.begin_session(session);
-    }
-
-    fn begin_hand(&mut self, view: &View<'_>) {
-        self.keeps.begin_hand(view);
-        self.through = self.keeps.clone();
-    }
-
-    fn end_hand(&mut self, view: &View<'_>) {
-        self.keeps.end_hand(view);
-    }
-
-    fn now(&self) -> Agent {
-        Agent::of("now", self.keeps.clone())
-    }
-
-    fn says(&self) -> Option<Says> {
-        (self.says)(&self.keeps)
-    }
-
-    fn through(&mut self, view: &View<'_>) -> Action {
-        self.through.act(view)
     }
 }
 

@@ -21,14 +21,11 @@ def sized(monkeypatch):
     monkeypatch.setattr(E, "STRANGERS", SIZE)
 
 
-def arm(own, odd=0):
-    return {"chips": 0, "ways": [0, own, 0], "noise": [0, 1, 0], "streets": [0, 0, 0, 0], "decisions": 300, "forks": 30, "odd": odd, "thinking": 60.0, "pricing": 30.0}
-
-
 def session(number, gain, odd=0):
-    """D wins 2 bb/100 more than the council, which wins 5 more than the file; the guess adds `gain`, up and down by a half."""
+    """The guess adds `gain`, up and down by a half: a quarter of it on the flop and the rest on the turn. What stands at the river counts only among the strangers."""
     gain += 0.5 if number % 2 else -0.5
-    return {"number": number, "hands": 300, "seconds": 100.0, "file": 0, "arms": [arm(1500), arm(2100), arm(2100 + 300 * gain, odd)], "each": []}
+    arm = {"chips": 0, "ways": [0, 300 * gain, 300 * gain], "noise": [0, 1, 1], "streets": [0, 75 * gain, 225 * gain, 0], "decisions": 300, "forks": 30, "odd": odd, "thinking": 60.0, "pricing": 30.0}
+    return {"number": number, "hands": 300, "seconds": 100.0, "file": 0, "arms": [arm], "each": []}
 
 
 def play(folder, gains, sessions=SIZE, odd=0):
@@ -40,7 +37,7 @@ def play(folder, gains, sessions=SIZE, odd=0):
 # With 50 sessions that go up and down by 0.5 a table's error is 0.07, and the mean's 0.03.
 @pytest.mark.parametrize("gains, says", [
     ([0.2, 0.2, 0.1, 0.1, 0.0, 0.0], "**YES.**"),
-    ([0.1, 0.1, 0.05, 0.05, 0.0, 0.0], "**NO.**"),
+    ([0.12, 0.1, 0.05, 0.05, 0.0, 0.0], "**NO.**"),
     ([0.5, 0.5, 0.5, 0.5, -0.2, 0.0], "**NO.**"),
     ([0.5, 0.5, 0.5, 0.5, 0.5, -0.2], "**NO.**"),
 ])
@@ -48,8 +45,8 @@ def test_the_rule(tmp_path, capsys, sized, gains, says):
     play(tmp_path, gains)
     assert E.rule(tmp_path) == says
     out = capsys.readouterr().out
-    assert f"| `formula` | 15,000 | {gains[0]:+.2f} ± 0.07 | +2.00 ± 0.00 | {2 + gains[0]:+.2f} ± 0.07 |" in out
-    assert f"| Mean of the five weak kinds | | {sum(gains[:5]) / 5:+.2f} ± 0.03 | +2.00 ± 0.00 |" in out
+    assert f"| `formula` | 15,000 | {gains[0]:+.2f} ± 0.07 | {gains[0] / 4:+.2f} ± 0.02 | {gains[0] * 0.75:+.2f} ± 0.05 | the first question |" in out
+    assert f"| Mean of the five weak kinds | | {sum(gains[:5]) / 5:+.2f} ± 0.03 |" in out
 
 
 def test_nothing_is_read_before_it_is_whole(tmp_path, capsys, sized):
@@ -59,7 +56,13 @@ def test_nothing_is_read_before_it_is_whole(tmp_path, capsys, sized):
     E.whole(tmp_path)
     E.speed(tmp_path)
     out = capsys.readouterr().out
-    assert "±" not in out and "gut: 49 sessions there, 1 of 50 missing, odd 0" in out and "| `gut` | 49 | 0.33 | 0.20 | 0.20 | 0.51 | 0.05 |" in out
+    assert "±" not in out and "gut: 49 sessions there, 1 of 50 missing, odd 0" in out and "| `gut` | 49 | 0.33 | 0.20 | 0.51 | 0.05 |" in out
+
+
+def test_the_river_counts_only_among_the_strangers():
+    rows = [session(3201, 0.5)]
+    rows[0]["arms"][0]["streets"][3] = 600
+    assert E.worth(rows, *E.judged("gut")) == [1.0] and E.worth(rows, *E.judged("strangers")) == [3.0]
 
 
 def test_nothing_is_read_without_a_size_or_with_an_odd_hand(tmp_path, monkeypatch):
@@ -76,7 +79,7 @@ def test_nothing_is_read_without_a_size_or_with_an_odd_hand(tmp_path, monkeypatc
 def test_a_session_played_twice_has_to_be_the_same(tmp_path, capsys):
     a, b = tmp_path / "gut-3200.jsonl", tmp_path / "gut-3300.jsonl"
     slower = session(3200, 0.1)
-    slower["seconds"], slower["arms"][2]["thinking"] = 1.0, 9.0
+    slower["seconds"], slower["arms"][0]["thinking"] = 1.0, 9.0
     a.write_text(json.dumps(session(3200, 0.1)) + "\n")
     b.write_text(json.dumps(slower) + "\n")
     assert len(E.tables(tmp_path)["gut"]) == 1
@@ -92,8 +95,9 @@ def test_a_session_played_twice_has_to_be_the_same(tmp_path, capsys):
 
 def test_the_script_plays_the_two_bots_that_differ_in_one_word():
     script = (HERE / "every.sh").read_text()
-    arms = re.search(r'^ARMS="(.*)"$', script, re.M)[1].split(",")
-    assert arms == ["$COUNCIL", "both:$COUNCIL|$D", "both:hands=posterior:$COUNCIL|$D"]
+    new, now = re.search(r'^ARM="more:(.*) than (.*)"$', script, re.M).groups()
+    assert now == "both:$COUNCIL|$D" and new == now.replace("both:", "both:hands=posterior:")
+    assert "UNTIL=turn; [ \"$PART\" != strangers ] || UNTIL=river" in script
     cards = dict(re.findall(r"^  ([a-z]+)\) TABLE=.*? PLAYERS=\d+ CARDS=(\d+)", script, re.M))
     assert cards == {"formula": "1319888", "amateur": "1319889", "learned": "1319890", "gut": "1319891", "folk": "1319892", "strangers": "1319893"}
     assert all((HERE / f"known/every-{k}.jsonl").exists() for k in E.SIZE)

@@ -24,9 +24,9 @@
 //! while its chips are no longer its own. `think:NAME` seats five that take seconds for a move: in the play-outs they play on as the file does, so its figures are near the
 //! truth and not exact (`exam::forks::Five::Thinkers`). `--each no` leaves the single hands out, for long rows. `--players`: whose weak tables (a tuning seed of
 //! the exam's). `folk:still`: five of the folk's open people, `folk:tiny`: the same who bet one big blind after the flop instead of checking. There `--players`
-//! is a tuning seed of the folk's, a table number is a session in which their mood goes up and down with the plain file at the table, and the way `all`
-//! can't be had. `gut`: the same with five who go by feeling (`engine/crates/gut`, whose strategies nobody opens), and `--players` a seed of theirs; each of
-//! their decisions is made as if they had just sat down to the hand (`exam::forks::Anew`). `file` in a row: what the plain file wins there. Read with
+//! is a tuning seed of the folk's, a table number is a session in which their mood goes up and down with the plain file at the table. The way `all`
+//! asks the still ones what they do with every hand (`exam::forks::Job::asked`); it can't be had for the tiny ones. `gut`: the same with five who go by feeling (`engine/crates/gut`, whose strategies nobody opens), and `--players` a seed of theirs; each of
+//! their decisions is made as if they had just sat down to the hand (`exam::forks::Anew`), and for `all` they are asked 64 times with every hand. `file` in a row: what the plain file wins there. Read with
 //! `docs/research/runs/exam/thinker/read.py`.
 //!
 //! `more:NAME than NAME`: two councils, each with a searcher or without, in one chair, and what the first wins more than the second (`exam::forks::Plays::Versus`): far
@@ -41,12 +41,14 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-use arena::Agent;
+use arena::{Agent, View};
 use exam::forks::{Acts, Anew, Arm, Five, Fork, Frozen, Hands, Job, New, Plays, Remembers, Shared, Sums};
 use exam::holes::Cut2;
 use exam::minds::{Both, Noted};
+use exam::moods::{Keeps, Moody, Sits};
 use exam::tiny::Tiny;
 use exam::tricks::Trick;
+use exam::truth::Says;
 use exam::Kind;
 use lbr6::{Cut, Lbr6Config};
 use nlhe::{Chips, Street};
@@ -214,6 +216,22 @@ fn main() -> Result<(), String> {
         }
         None => Five::Weak(Kind::named(table).ok_or(format!("no kind is called {table}"))?),
     };
+    // The same people again, to be asked with every hand they could hold (`--ways all`).
+    let asked: Option<Moody> = match table {
+        "folk:still" => {
+            let seed = need("--players")?.parse().map_err(|_| "--players: a seed of the folk's")?;
+            let says = |p: &folk::Person| {
+                let p = p.clone();
+                Some(Arc::new(move |view: &View<'_>| p.says(view)) as Says)
+            };
+            Some(Arc::new(move |number| Ok(folk::persons(seed, number, 5)?.into_iter().map(|p| Box::new(Keeps::new(p, says)) as Box<dyn Sits>).collect())))
+        }
+        "gut" => {
+            let seed = need("--players")?.parse().map_err(|_| "--players: a seed of gut's")?;
+            Some(Arc::new(move |number| Ok((0..5).map(|seat| Box::new(Keeps::new(gut::Gut::new(gut::tables::traits(seed, number, seat)), |_| None)) as Box<dyn Sits>).collect())))
+        }
+        _ => None,
+    };
     let seed = number("--seed", -1.0)?;
     if seed < 0.0 {
         return Err("--seed is missing".into());
@@ -229,6 +247,7 @@ fn main() -> Result<(), String> {
         hands: number("--hands", 300.0)? as u64,
         pairs: number("--pairs", 200.0)? as usize,
         ways: (0..3).filter(|&w| args.get("--ways").is_none_or(|x| x.split(',').any(|y| y == ["dealt", "own", "all"][w]))).map(|w| Hands::WAYS[w]).collect(),
+        asked,
         whole_from: number("--whole-from", 0.0)?,
         until: match args.get("--until").copied() {
             None | Some("river") => Street::River,

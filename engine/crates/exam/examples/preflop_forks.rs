@@ -93,6 +93,7 @@ fn main() -> Result<(), String> {
         ways: vec![Hands::All],
         whole_from: 0.0,
         until: nlhe::Street::River,
+        asked: None,
         side: 0,
         pile: Some(pile(blueprint::table_menus(menu).map_err(|e| format!("{menu}: {e}"))?)),
         plain,
