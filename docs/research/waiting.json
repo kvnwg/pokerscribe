@@ -43,7 +43,7 @@
   },
   "search-lab-read": {
    "what": "Full search on today's tree is read among strangers, in the lab",
-   "happened": "2026-12-26"
+   "happened": null
   },
   "leaf-values": {
    "what": "Search has leaf values for big-tree",
