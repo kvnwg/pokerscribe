@@ -68,7 +68,7 @@ of the deciding rows stays untouched while they play.
 
 Only `full` is judged. The rows are opened once, when `outside` has its full length, or at 09:00 UTC with the table numbers it has by then.
 
-**Made plain at 03:15 UTC, while every counted row was still closed:** `outside` will be complete hours before the brakes. The rows are opened **together, when all five judged rows have ended**, which is 09:00 UTC at the latest. Opening earlier would only make the brakes blunter. The five points are read by `programs/verdict.py`, which the manager wrote at 03:06, before anybody
+**Made plain at 03:12 UTC, while every counted row was still closed:** `outside` will be complete hours before the brakes. The rows are opened **together, when all five judged rows have ended**, which is 09:00 UTC at the latest. Opening earlier would only make the brakes blunter. The five points are read by `programs/verdict.py`, which the manager wrote at 03:06, before anybody
 had opened a row. I compared it with this rule point by point: it reads all of them as they are meant, the order too (no, then the river, then neither, then the brakes). It checks `odd` and the chips of the five judged rows; the rows that explain get the same check when they are read.
 
 1. **Yes, search wins against strangers:** at `outside`, `full` is at least 2.5 errors above zero **and** at least +1, and none of the four brakes (`strangers` and the three weak kinds) is 2.5 errors below zero.
