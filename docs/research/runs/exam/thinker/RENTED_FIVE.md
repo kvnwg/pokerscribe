@@ -45,4 +45,16 @@ A clear win over four strong tables needs 2.5 errors in each test. With one step
 
 **What it can't mend:** the weak kinds' own limits stay open in about 15 of 100 runs with the council's 1,800 sessions there.
 
-**What hangs on it:** "The best bot changes only if F with today's council is adopted" (`../fourth/PLAN.md`). And the next exam here, `five` with `D`'s thinking, takes its first piece from this very figure (`FIVE.md`, to come). Without the mend that exam can't pass either.
+**What hangs on it:** "The best bot changes only if F with today's council is adopted" (`../fourth/PLAN.md`). And the next exam here, `five` with `D`'s thinking, takes its first piece from the same rows (`FIVE.md`): the files' many sessions, and the council's few ones with plain `big-tree` in them. Without the mend that exam can't be read.
+
+## Checked: the kit does it now, and the sum is right
+
+**claude/exam-four-1 built it (5fca73cde). I checked it from outside, at cdbff6f02 and again at e819b1992 (26 December 2026, 17:54 UTC): it holds.** That branch said "READY" at 20:17 UTC (f5700a289), **and it holds there too (20:32 UTC).** Since e819b1992 only words have changed on the cards and in the notes, the page of what the next launch really runs has come, and the kit's tests no longer hang on who sits in the exam that day. Everything below played again at f5700a289: the same sums, the same four old pages byte for byte, all of the exam's tests, and the reader for `five` (`kit/new_file.py`) takes the pages that its reader prints.
+
+| What I looked at | |
+| --- | --- |
+| The figure and its error, 200 made-up tables, against my own sum from the single sessions | The same: 2 in a thousand million million apart at most |
+| The pages of the four older exams, by the reader before and the new one | The same, byte for byte, and the same as in the repository |
+| Who sits in the council's sessions | `five` with the council, `five`, `big-tree` with the council, R+, and now plain `big-tree` |
+| The exam's own tests there | All pass (177) |
+| `rented_five.py` there | The table above again: 86 in 100 for a file that is +1.0 / +0.6 better, 0 for one that is no better |

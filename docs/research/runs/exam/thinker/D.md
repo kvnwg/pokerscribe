@@ -1,6 +1,6 @@
 # The next exam: `D`, the bot that thinks on every street but stays near its book
 
-**Status, 26 December 2026, 14:45 UTC: it plays.** Sixteen free machines, commit b0fd914f9, the first ones since 13:48 UTC. All but our own two strangers' parts should be there about 19:00 UTC. The review of the reading is done, and nobody has opened a row. `C`'s first page says "ready to adopt, strangers missing" (`RESULTS.md`). $0.
+**Status, 26 December 2026, 22:10 UTC: `D` has passed, held against `C` (`RESULTS_D.md`).** Strong files +2.11 ± 0.16 over `C`, the three strangers alone +1.94 ± 0.18, weak tables +0.73 ± 0.28, no limit broken. Sixteen free machines and three helpers, commit b0fd914f9, from 13:48 to 22:03 UTC. $0.
 
 In plain words: `D` thinks on the flop, the turn and the river. But if its book almost never makes a move with a hand, `D` doesn't make it either. Among five of the outside bot it won 3.50 ± 0.37 more than the plain file, about twice what `C` wins there (`runs/anchored/full/README.md`). It also holds at the weak tables with the council on top (read at 12:51 UTC, below), so it sits this exam.
 
@@ -121,6 +121,31 @@ fcpa6 keeps his 100,000 hands: his noise was 3.6, so a bot from which he wins no
 - **Any number of machines will do,** as long as every machine is told the same one. The manager names it at the start.
 - **A machine may begin the moment it is free:** which sessions it plays hangs on its number alone.
 - **A machine that comes half an hour late** gives the same command with its own number when it comes. Nobody waits for it. If the manager knows it before the first hand, he writes `LATE="16=0.5"` into the block, the same on every machine. Then number 16 is dealt that much less and all end together. If nobody knew it, it ends half an hour after the others, and a machine that is done can take over the end of its last part (`PART=... SHARE=...`); a session that two machines played counts once and has to come out the same.
+- **Machine 7 is the last one (its own word, 17:44 UTC): it ends about 22:00 instead of 19:00.** `alone-copies-1` takes twice the time there that was counted, and the first page waits for its rows. **So three free machines take over four pieces (the manager's yes, 17:53 UTC),** from b0fd914f9. Expected between 19:10 and 19:40. Machine 7 goes on as it is.
+
+  | Machine | In front of `bash docs/research/runs/exam/thinker/kit/kit.sh` | Its rows |
+  | --- | --- | --- |
+  | claude/shared-tree-1 | `EXAM=D SHARE=120-143 PART=alone-copies-1` | `kit/rows-D-piece-1/` |
+  | claude/next-tree-lines-4 | `EXAM=D SHARE=144-166 PART=alone-copies-1` | `kit/rows-D-piece-2/` |
+  | claude/next-tree-lines-2 | `EXAM=D SHARE=0-47 PART=copies-2`, then `SHARE=48-95` | `kit/rows-D-piece-3/` |
+
+  The start line is right for a machine that had no number: with `PART=` the kit asks for none, and `LATE` and `FETCH` only matter for the dealing out. Its rows lie in `~/thinker-exam/rows-D` there if `W` isn't set. What is played twice does no harm: the reader holds both against each other, and stops if they differ.
+- **Machine 9 is later still (my own count at 17:50 UTC, from the clocks and times of the pieces, no result looked at): about 22:10.** Its line "3.4 of about 5 hours" was time on the clock; of `amateur-2` it had 96 of 364 sessions. Machines 3, 5, 10 and 15 end between 19:25 and 19:45. Eight others have all that the first page needs between 17:30 and 18:20, and would then play what it doesn't need (`tiny`, our own two strangers). **They play these pieces first (the manager's yes to all eight, sent to the machines at 17:56 UTC). Then everything for the first page is there at about 19:20 (estimated).** Each pushes at once when its piece is done. The manager gathers the rows with `gather.py` and reads the first page, once.
+
+  | Machine | Free at about | In front of `bash docs/research/runs/exam/thinker/kit/kit.sh` | Minutes | Instead of |
+  | --- | --- | --- | --- | --- |
+  | 16 exam-thinker-lines-6 | 17:30 | `SHARE=308-363 PART=amateur-2` | 45 | 9 |
+  | 4 anchored-1 | 18:00 | `SHARE=252-307 PART=amateur-2` | 45 | 9 |
+  | 1 search-road-1 | 18:10 | `SHARE=192-251 PART=amateur-2` | 50 | 9 |
+  | 6 search-road-lines-2 | 18:10 | `SHARE=60-119 PART=learned-2` | 45 | 10 |
+  | 8 shared-tree-lines-4 | 18:15 | `SHARE=0-59 PART=learned-2` | 45 | 10 |
+  | 12 big-pots-1 | 18:20 | `SHARE=2960-3171 PART=wide-t` | 55 | 15 |
+  | 11 shared-tree-lines-2 | 18:15 | `SHARE=168-249 PART=copies-1`, then `SHARE=0-47 PART=formula-1` | 70 | 3 |
+  | 2 exam-four-1 | 18:20 | `SHARE=480-539 PART=amateur-1` | 50 | 5 |
+
+  **19:46 UTC: every row for the first page is there.** Gathered with `gather.py` and counted with `kit.py times`, no result looked at: every part it needs is whole, one commit (b0fd914f9), one settings mark (c9565daea), one engine (34dac8ac7), and the 32 sessions that two machines played came out the same. The last three machines pushed within two minutes of being asked.
+
+  **How:** once a machine's own parts for the first page are whole (its log then says `tiny` or a stranger's name), it stops its program, gives the piece in the same folder and with the same words as at its start (`cd ~/thinker-judge-D`, `EXAM=D W=~/thinker-judge-D-rows`), and afterwards its own start line again. A stop costs one piece of ten minutes. Then `kit.py pack` as always, into its usual `rows-D/`. Machines 3, 5, 9, 10 and 15 change nothing and go on.
 - **`FETCH=0`** says that the first machines have the outside bot's file already, from `C`'s exam. Without it they are dealt 50 minutes less.
 
 **What `D-open` beside it would have cost** (asked at 11:19 UTC, no longer needed, since `D` alone sits): probably about as much time as the gate, because both think with the same searcher. That wasn't measured. The dearer price is the rule's: two equal candidates are two chances, so the chance that a bot which is no better slips in would double.
@@ -225,7 +250,26 @@ The five wrong sentences that the review found are put right, in this exam only.
 
 **What the review's check didn't find, and mine did.** Among its 600 made-up exams no bot that had "failed for good" on the first page passed the last one. Among 400 of mine, where the tables differ more from each other, 15 of 257 did: far behind against the outside bot, and good enough against our own two strangers to make up for it. The rule of 10:46 UTC (`kit/README.md`, "How it is read at the end") is clear about that: "A bot that failed for good in step 1 stays refused." But the program didn't remember it, and its last page would have said "passes". Now it looks back at the first page's rows and says no. That can only turn a yes into a no, and for `C`, whose first page refused nothing, it makes no difference.
 
+**How the rows come together.** `kit.py` reads one folder only, `kit/rows-D/` beside itself, and two machines may have packed different sessions under one name (`copies-2.from-0`). So don't copy the folders over each other. This gathers all of them from every branch, unread, keeps both archives where the names clash, and says what is still missing for the first page:
+
+```text
+git fetch origin && git worktree add --detach ~/read-D 7e641e3fc                  # the commit that reads
+git checkout claude/exam-thinker-1                                                # or any checkout that has gather.py
+K=docs/research/runs/exam/thinker; python3 $K/gather.py ~/read-D/$K/kit/rows-D    # "Everything is there for the first page."
+cd ~/read-D && EXAM=D python3 $K/kit/kit.py times                                 # whole, and what was played twice came out the same
+EXAM=D python3 $K/kit/kit.py read --strangers-missing                             # once
+```
+
 **Which commit reads: 7e641e3fc,** settings and `kit.py`, both of `D`'s pages. If one of them has to change again before a page is read (the hole finder's line may come in), the new commit is named here first. The program is the one that brought the answer to the review (162599221), with these changes since: four lines that Python 3.11 can read too (f1c0cded5), parts that only the exam of `five` has (818e6029a and 21acfb0e3, `FIVE.md`), and the mend below (7e641e3fc). After the first two 144 made-up pages of `C` and `D` came out the same byte for byte, and all 120 commands. `C`'s last page stays with 0a654b59c. The rule for the verdict is that of b0fd914f9, with the look back at the first page as the one thing more, and the engine and the settings are held against every row. The settings' mark is still c9565dae..., because the lines that may come in later aren't in it. `C`'s page comes out as before, letter for letter.
+
+**Which commit reads `D`'s last page: 2adbfcd76** (named at 21:32 UTC, 26 December, while 385 sessions of it were still missing). `C` passed on its last page at 21:30 UTC, so `D` is held against `C`: `"against"` since 6b97bf8cf, `"tries before"` since 2adbfcd76, one line each, both before `D`'s last rows are gathered. The settings have two more lines than 7e641e3fc, which read the first page: what the hole finder said (345e8527e) and the small form of `second` (0060fb32d). `kit.py` was put in order for the exam of `five` in between (26b9ea666): 60 made-up last pages of `D` against `C` came out the same from both, letter for letter, and so did 144 pages before that. The program refuses to read while a session is missing (tried at 21:32 UTC).
+
+```text
+git fetch origin && git worktree add --detach ~/read-D-last 2adbfcd76
+K=docs/research/runs/exam/thinker; python3 $K/gather.py ~/read-D-last/$K/kit/rows-D    # from a checkout of claude/exam-thinker-1: "Everything is there for the last page."
+cd ~/read-D-last && EXAM=D python3 $K/kit/kit.py times                                  # every part whole, and what was played twice came out the same
+EXAM=D python3 $K/kit/kit.py read                                                       # once: the verdict
+```
 
 **One line mended at 16:30 UTC, before anybody has opened a row** (`REVIEW.md` on claude/exam-thinker-review-1, c1f4dd96c). The last page looks back at the first one. If `C` had passed in between, it held the first page's rows against `C`, though that page was read against the bot without search. So it could say "the first page refused it for good" about a page that had said "ready". No bad bot got through by it, but a good one could have been refused for something that no page had said (23 of the reviewer's 800 made-up exams). Now it looks back at that page as it was read, and names whom it was read against. On the 144 made-up pages only last pages against `C` change, 6 of them. `D`'s first page is the same with 03d5eeadb.
 
@@ -242,7 +286,9 @@ The five wrong sentences that the review found are put right, in this exam only.
 1. **The thinking alone, without the council.** With and without the patch, every hand without a very big raise comes out the same to the last digit. If 5,000 are the same, fewer than 1 in 1,600 can differ (95 in 100).
 2. **The whole bot, council and all.** In every session the first hand in which the two differ is one with a very big raise, or one in which the council alone differs too.
 
-Both hold: shown. A single hand against either line: not shown, and that hand is looked at. What thinking wins more or less in the hands with a very big raise stands beside it and decides nothing.
+**Read once on 26 December, 18:48 UTC: both lines hold, so it is shown** (played by claude/trainer-average-1's machine; `results/D/with-patch.txt`, its rows beside it; the page comes out the same here). Alone, none of 5,692 hands without a very big raise differs, and in 299 of them `D` thinks its way to another move. Under the council all 20 sessions differ somewhere, the first time in a hand with a very big raise in 15, in one where the council alone differs too in 5, in any other never. In the hands with such a raise the thinking wins -8.9 ± 10.4 big blinds per 100 of them more with the patch at `amateur`, and +41.3 ± 17.2 among five of the outside bot, where there were 21 of them. That decides nothing.
+
+The rule was: both hold, shown. A single hand against either line: not shown, and that hand is looked at. What thinking wins more or less in the hands with a very big raise stands beside it and decides nothing.
 
 **Changed at 14:15 UTC, before any hand of the test.** At 13:57 I had written one line for the whole bot: every hand without such a raise the same. The manager agreed to it at 14:00. A look on the lab's files showed that it asks for something the council can't do, for two reasons that are no fault. The council looks ahead, and in some of the futures that it tries out somebody raises very big, so there it may choose otherwise without such a raise on the table. And it remembers: once a hand has gone another way, its notes are other notes for the rest of the session. The thinking has neither, so there the old line stands as it was. On the lab, 2,107 such hands at `amateur` came out the same, 92 of them hands in which `D` thinks its way to another move.
 

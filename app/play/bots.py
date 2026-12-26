@@ -19,8 +19,9 @@ COUNCIL = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat
 # (docs/research/runs/council/FROZEN_BIG_RAISES.md).
 MEND, MEND_FROM = "big-raises.patch", "from=1.6"
 PATCHED = "patched:"
-# How the bot that thinks looks ahead: `full` of docs/research/runs/search_road/PLAN.md. A test holds it and the one the measurements use together.
-SEARCH = "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2"
+# How our best bot thinks: on the flop, the turn and the river, and never a move that the file makes less than one time in a hundred. `D` of the exam it passed
+# (docs/research/runs/exam/thinker/kit/settings-D.json). A test holds the two together.
+SEARCH = "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01"
 BOTH = "both:"
 OUTSIDE = "plcp:"
 
@@ -51,13 +52,12 @@ class Lineup:
 
 
 LINEUPS = [
-    Lineup("council", "Our bot with the council",
-           "Our strategy file, and on top of it the council. It watches how you play and uses it.", True),
-    Lineup("both", "Our bot, council and thinking",
-           "The council, and where it has nothing to say the bot thinks the hand through. Slower, and still being tested.", True),
+    Lineup("both", "Our best bot",
+           "Our strategy file, the council that watches how you play and uses it, and after the flop the bot thinks the hand through.", True),
+    Lineup("council", "Our bot without thinking", "The strategy file and the council, no thinking.", True),
     Lineup("file", "Our bot alone", "Only the strategy file. It plays the same against everybody.", True),
     *(Lineup(kind, title, about, False) for kind, (title, about) in WEAK.items()),
-    Lineup("mix", "A mix", "Two of our bots with the council, and one weak player of each kind.", True),
+    Lineup("mix", "A mix", "Two of our best bots, and one weak player of each kind.", True),
 ]
 BY_KEY = {x.key: x for x in LINEUPS}
 
@@ -69,7 +69,12 @@ class Strategy:
     council: str
     alone: str
     label: str
-    both: str = ""  # with the council on top and thinking below it; empty for a file that isn't ours
+    both: str = ""  # with the council on top and thinking below it: our best bot. Empty for a file that isn't ours
+
+    @property
+    def best(self) -> str:
+        """The strongest player that this file can be: one of ours is thought through, another's plays under the council alone."""
+        return self.both or self.council
 
     @classmethod
     def of(cls, text: str) -> "Strategy":
@@ -164,10 +169,11 @@ def table(key: str, strategy: Optional[Strategy], dice: random.Random) -> List[C
     if key == "both":
         if not strategy.both:
             raise ValueError("this strategy file isn't one of ours: only ours can be played by the bot that thinks")
-        return [Chair(strategy.both, "our bot, thinking")] * OTHERS
-    council, alone = Chair(strategy.council, "our bot, council"), Chair(strategy.alone, "our bot")
+        return [Chair(strategy.both, "our best bot")] * OTHERS
+    council, alone = Chair(strategy.council, "our bot, no thinking"), Chair(strategy.alone, "our bot, file alone")
     if key == "mix":
-        five = [council, council, *(weak(kind, k) for k, kind in enumerate(WEAK))]
+        best = Chair(strategy.best, "our best bot")
+        five = [best, best, *(weak(kind, k) for k, kind in enumerate(WEAK))]
         dice.shuffle(five)
         return five
     return [council if key == "council" else alone] * OTHERS
@@ -179,7 +185,7 @@ def can_sit(key: str, strategy: Optional[Strategy]) -> bool:
 
 
 def adviser(key: str, strategy: Optional[Strategy]) -> Optional[str]:
-    """Who answers "What would our bot do here?": the bot at the table, and the council at a table of weak players."""
+    """Who answers "What would our bot do here?": the bot at the table, and our best one at a table of weak players."""
     if strategy is None:
         return None
-    return {"file": strategy.alone, "both": strategy.both}.get(key) or strategy.council
+    return {"file": strategy.alone, "council": strategy.council}.get(key) or strategy.best

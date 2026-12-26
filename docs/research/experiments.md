@@ -13306,14 +13306,6 @@ Page: `runs/shared_tree/FINER_FIVE.md`, figures in `runs/shared_tree/results/`. 
 
 `runs/one_bot/FOOLED.md`. An attacker plays like a beginner until the council believes it, then strikes. From `D` he wins no more than from today's best bot with the same fooled notes: -0.10 ± 0.08 big blinds a hand with `trap6`, +0.01 ± 0.06 with `fcpa6`, on open hands only. All three lines hold for both. It stands in the exam's settings since 16:01 UTC, before any of its rows was opened (`runs/exam/thinker/D.md` names the commit that reads them). Beside it, deciding nothing: at a table of five that think as `D` themselves, `D` wins 6.0 ± 1.4 bb/100 more than the plain file (12 sessions).
 
-## The rented exam could not have adopted a new file with the council (26 Dec 2026, $0)
-
-Found while the exam after it was planned, before a judging hand of this one was played (`runs/exam/thinker/RENTED_FIVE.md`).
-
-- **The fault:** today's best bot has the council, so it sits only in the council's few sessions. A new file with the council was held against it in one step, with all the noise between two different files in it: 0 to 2 chances in 100, even if the file is truly 1.0 to 1.4 better.
-- **The mend:** plain `big-tree` takes a seat in those sessions too, and the reader adds three small steps on the same cards. The average is the same, and no bar, limit or number of hands changes: 75 to 92 chances in 100 for a better file, still 0 for one that is no better.
-- It changes how a result is read, so it is built on its own branch and waits for the owner's word (asked at 15:53 UTC).
-
 ## Our bot looks at 10,000 real hands of Pluribus and five professionals (26 Dec 2026, $0)
 
 Page: `runs/real_strong/README.md`. The hands are public (MIT licence), nameless here, and every card is known. They are observations: nothing learns from them and nothing is chosen by them alone. Our council sat behind every chair of 92 sessions and kept its notes as at a table.
@@ -13344,6 +13336,27 @@ Found while the next exam was planned, before a judging hand of this one was pla
 - **The mend:** plain `big-tree` takes a seat there too, and the reader adds three small steps on the same cards (`runs/exam/fourth/PLAN.md`, "Three steps"). The average is the same, and no bar, limit or number of hands changes: 86 chances in 100 (80 to 92), and still 0 for a file that is no better. It costs $3.92 to $4.00 under the cap of $4.50.
 - A second session built the reader's figure anew on 200 made-up tables and got the same figure and error, and four old pages came out the same to the byte.
 - It changes how a result is read, so it was the owner's to decide: yes, 26 December 2026, 19:30 UTC.
+
+## The exam of the bot that thinks on the river, read whole: passed (26 Dec 2026, $0)
+
+**`runs/exam/thinker/RESULTS.md`.** `C` is our best bot, and on the last card it works the hand out before it moves. The last page has our own two older strangers too, and was read once, at 21:30 UTC, by the lines of `LAST_PAGES.md` written before a row of the bigger stranger existed.
+
+- **Strong files, four kinds, three of them strangers:** +2.04 ± 0.15 bb/100 over the best bot that doesn't think (+1.98 ± 0.22, on fresh cards again +2.11 ± 0.20). The three strangers alone +1.74 ± 0.17: our small one +2.07 ± 0.30, the bigger one +1.45 ± 0.27, the outside bot +1.71 ± 0.30. Copies of our own file +2.95 ± 0.33.
+- **Weak tables:** +0.33 ± 0.19, about level: formula +0.02 ± 0.28, amateur +0.57 ± 0.34, learned +0.40 ± 0.35. No kind behind.
+- **Nobody takes more from it:** a strong file alone among five of it wins 2.15 ± 0.16 less, fcpa6 7.50 ± 1.07 less, wide-T 15.54 ± 4.59 less than from the fixed file. A perfect opponent wins 14.0 ± 0.4 less on the river.
+- **What it costs:** mostly 0.1 seconds a move on the river, 0.4 at the longest, on four cores.
+
+## The exam of the bot that thinks on every street, read whole: passed, and it is our best bot now (26 Dec 2026, $0)
+
+**`runs/exam/thinker/RESULTS_D.md`.** `D` thinks on the flop, the turn and the river. Its first page said "ready to adopt, strangers missing" at 19:49 UTC. The last page was read once, at 22:05 UTC, against `C`, which had passed 35 minutes before.
+
+- **Strong files, four kinds, three of them strangers:** +2.11 ± 0.16 bb/100 over `C` (+2.34 ± 0.21, on fresh cards again +1.88 ± 0.24), the three strangers alone +1.94 ± 0.18. **Over the best bot that doesn't think +4.06 ± 0.15:** our small stranger +3.61 ± 0.27, the bigger one +2.92 ± 0.30, the outside bot +3.85 ± 0.30, copies of our own file +5.85 ± 0.29.
+- **Weak tables:** +0.73 ± 0.28 over `C` (formula -0.29 ± 0.48, amateur +1.40 ± 0.55, learned +1.09 ± 0.40), +1.33 ± 0.33 over the bot that doesn't think. In plain chips, which the rule doesn't use because they are far noisier, formula reads -3.19 ± 1.41 over `C` and amateur +3.95 ± 1.38.
+- **Nobody takes more from it:** a strong file alone among five of it wins 2.17 ± 0.20 less than among five of `C`, fcpa6 8.62 ± 1.60 less than from the bot that doesn't think, wide-T 21.96 ± 4.86 less than from the fixed file.
+- **A perfect opponent finds no hole:** he wins 14.9 ± 0.8 less from it than from its file on the river, 16.6 ± 1.3 less on the turn (`runs/exam/thinker/holes/README.md`).
+- **It goes together with the mend for very big raises:** of 5,692 hands without such a raise not one came out differently (`runs/exam/thinker/results/D/with-patch.txt`).
+- **What it costs** (400 hands, four cores; seconds, half under, 95% under, 99% under, longest): flop 0.50, 2.12, 2.50, 2.64; turn 0.70, 2.65, 4.23, 4.43; river 0.11, 0.44, 1.14, 4.33; all 3,009 moves 0.00, 1.08, 2.26, 4.43. Up to 1.9 GB of memory. No time limit was set, so none was broken and nothing fell back on the file for time. Reported, never a gate.
+- **Our best bot from now on,** by the owner's yes of 26 December, 12:53 UTC, to "if the bot that thinks passes its exam, it becomes our best bot". Its full name: `runs/exam/thinker/FROZEN_EVERY_STREET.md`. It sits in the app's play table.
 
 ## Research notes (paraphrased, with sources)
 

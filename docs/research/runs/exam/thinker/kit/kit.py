@@ -376,6 +376,8 @@ def play(cfg, which):
     mine = {**made_by(cfg), "commit": commit()}
     if not practice() and (os.environ.get("BIN") or mine["engine"].endswith("+")):
         sys.exit("a counted hand is played by the programs that kit.sh builds from the commit named in README.md, unchanged: no BIN=, and nothing of engine/ edited")
+    if not practice() and cfg.get("open"):
+        sys.exit(f"this exam isn't closed: {', '.join(cfg['open'])} can't be known yet, and no counted hand is played before the settings' list of them is empty")
     for name in which:
         part = all_[name]
         mine["files"] = {f: ready(cfg, f, bins) for f in needs(cfg, part)}
@@ -864,6 +866,14 @@ def against_the_other(cfg, figs):
             *[f"| {a} wins more from this bot than from `{cfg['rival']}` | {figs['rival ' + a]} |" for a in ("fcpa6", "wide-t")]]
 
 
+def played_from(cfg, got):
+    """The page's lines on what the rows were played from: the commit, and which strangers sat in a small form that was named later."""
+    from_ = sorted({h["commit"] for hs, _ in got.values() for h in hs if "commit" in h})
+    commits = [f"Played from commit {' and '.join(from_)} on every machine, by programs built from it.", ""] if from_ else []
+    as_small = sorted(n for n, x in played_with(got).items() if n in cfg["files"] and x != {cfg["files"][n]["sha256"]})
+    return commits + ([f"{' and '.join(f'`{n}` ({small_forms(n)[0][:8]}...)' for n in as_small)} sat in the small form of the file, named after the exam had begun and before any hand of its own parts.", ""] if as_small else [])
+
+
 def page(cfg, got, first=False, by=None):
     """The page with the verdict. ``first``: the one without our own two strangers, which is never the last word. ``by``: which commits wrote what came in after the first hand."""
     searcher(cfg)
@@ -888,10 +898,7 @@ def page(cfg, got, first=False, by=None):
     try_ = (f"Try number {len(tries) + 1} of a bot that thinks" if cfg.get("rival") else f"This bot's try number {len(tries) + 1}") + ". Before it: " + "; ".join(tries) + "." if tries else "This bot's first try."
     other = [f"Both bots read the others' bets by `{cfg['read']}`. What is known about {whose} over the fixed file, and about `cut` and the attackers, was played with `{cfg['known']['read']}`"
              + (" and without the big-raise patch." if patched(cfg) else "."), ""] if cfg["read"] != cfg["known"]["read"] else []
-    from_ = sorted({h["commit"] for hs, _ in got.values() for h in hs if "commit" in h})
-    commits = [f"Played from commit {' and '.join(from_)} on every machine, by programs built from it.", ""] if from_ else []
-    as_small = sorted(n for n, x in played_with(got).items() if n in cfg["files"] and x != {cfg["files"][n]["sha256"]})
-    commits += [f"{' and '.join(f'`{n}` ({small_forms(n)[0][:8]}...)' for n in as_small)} sat in the small form of the file, named after the exam had begun and before any hand of its own parts.", ""] if as_small else []
+    commits = played_from(cfg, got)
     word = headline(cfg, said) if not first else said + (f", but {', and '.join(beside_it(cfg))}" if said.startswith("ready") and beside_it(cfg) else "")
     lines = top + [f"# The exam of our best bot with search (`{cfg['candidate']}`): {word}", "", *commits, *holes(cfg, figs), "", *beside(cfg, figs), "", *other, "Why this verdict:", "", *[f"- {w}" for w in why], "",
                    try_, "",

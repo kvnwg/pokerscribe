@@ -51,7 +51,7 @@
   },
   "search-passes": {
    "what": "big-tree with full search passed the exam",
-   "happened": null
+   "happened": "2026-12-26"
   },
   "next-file-trained": {
    "what": "The next full-size file (`six`, `five` or `wide`) is trained",
@@ -71,7 +71,7 @@
   },
   "thinker-exam-read": {
    "what": "The exam of the bot that thinks on the river (`C`) is read whole, our two older strangers included",
-   "happened": null
+   "happened": "2026-12-26"
   },
   "every-street-holds": {
    "what": "The bot that thinks on every street without rare moves (`D`), with the council on top, holds at all three weak kinds",
@@ -80,6 +80,14 @@
   "next-tree-chosen": {
    "what": "One of the two new trees, `five` or `wide`, has clearly won by the rules as written",
    "happened": "2026-12-26"
+  },
+  "leaning-read": {
+   "what": "Leaning away from the file instead of working out a new solution (A and B of `anchored`) is read at all its tables",
+   "happened": null
+  },
+  "five-thinks-read": {
+   "what": "The exam of the new file with the thinking on every street is read",
+   "happened": null
   }
  },
  "items": [
@@ -132,9 +140,9 @@
    "name": "search-and-council",
    "worth": "big",
    "what": "Search and the council in one bot",
-   "figure": "the cure, read on 26 December: a thinker that never makes a move which the file makes under 1% of the time. On the river alone (`C`) it is +0.67 ± 0.14 at amateur, +0.47 ± 0.14 at formula and +1.11 ± 0.14 at learned over our best bot; it sits the exam. On every street (`D`) +1.59 ± 0.97 at amateur in a first look at 63 of 82 sessions, where full search was 3.47 behind; formula and learned are played whole, all three are read together when amateur is whole (about 13:00 UTC)",
-   "where": "docs/research/runs/council_river/README.md and docs/research/runs/one_bot/SECOND.md",
-   "state": "running",
+   "figure": "`D`, the bot that thinks on every street under the council, passed its exam on 26 December, 22:05 UTC: +4.06 ± 0.15 among strong files and +1.33 ± 0.33 at the weak tables over the bot that doesn't think. It is our best bot",
+   "where": "docs/research/runs/exam/thinker/FROZEN_EVERY_STREET.md",
+   "state": "done",
    "waits_for": [
     "new-base-file"
    ],
@@ -156,9 +164,9 @@
    "name": "exam-for-a-searcher",
    "worth": "big",
    "what": "An exam that can judge a bot that thinks: few hands, so less luck per hand",
-   "figure": "first page of `C` (thinks on the river, under the council), read at 13:33 UTC on 26 December by two people apart: +2.33 ± 0.22 among strong files, +0.33 ± 0.19 at the weak tables, no kind behind, both attackers win less. It can only refuse. The verdict needs the tables of our two older strangers: the smaller one's play since 14:43 UTC on five machines, the bigger one's file waits for a tap of the owner on his phone",
-   "where": "docs/research/runs/exam/thinker/RESULTS.md, PLAN.md and kit/README.md",
-   "state": "running",
+   "figure": "`C` (thinks on the river) passed on 26 December, 21:30 UTC, read by two people apart: +2.04 ± 0.15 among strong files, +1.74 ± 0.17 at the three strangers alone, +0.33 ± 0.19 at the weak tables, both attackers win less",
+   "where": "docs/research/runs/exam/thinker/RESULTS.md",
+   "state": "done",
    "waits_for": [
     "exam-in-force"
    ],
@@ -168,9 +176,9 @@
    "name": "exam-for-every-street",
    "worth": "big",
    "what": "The same exam for the bot that thinks on every street (`D`), against today's best at that moment",
-   "figure": "+3.50 ± 0.37 among five of the outside bot with the file alone, 1.90 ± 0.39 more than the river alone; under the council +0.54 ± 0.49, +1.14 ± 0.96 and +3.34 ± 0.60 over today's best bot at the three weak kinds (26 December, 12:51 UTC). About 4.4 hours on 16 free machines, 5.7 with our two older strangers; $0. It plays since 13:48 UTC on 26 December, its first page is due about 19:00 to 20:00 UTC. A cheat who fools the council's notes wins no more from it than from today's best (15:45 UTC, all three lines hold)",
-   "where": "docs/research/runs/exam/thinker/D.md on claude/exam-thinker-1",
-   "state": "running",
+   "figure": "`D` passed on 26 December, 22:05 UTC, held against `C`: +2.11 ± 0.16 among strong files, +1.94 ± 0.18 at the three strangers alone, +0.73 ± 0.28 at the weak tables, both attackers win less",
+   "where": "docs/research/runs/exam/thinker/RESULTS_D.md",
+   "state": "done",
    "waits_for": [
     "every-street-holds"
    ],
@@ -204,9 +212,9 @@
    "name": "wider-tree",
    "worth": "big",
    "what": "A file that knows more bet sizes, trained once at full size",
-   "figure": "+1.26 ± 0.11 among strangers and +0.31 ± 0.12 at weak tables over today's tree at equal card groups (160 minutes), but -0.40 ± 0.15 at equal memory. The owner said yes to the training on 26 December, 10:49 UTC, with its exam and its check for holes after it (about $9 to $13 in all); the tree is `five` (all five points, 13:37 UTC). All six conditions hold (14:34 UTC): `wide`'s lead with 60 card groups is +0.97 ± 0.16 where 0.5 was asked, and the exam would take `five` with a chance of 0.95. Its own finer cards won with much practice (+0.46 ± 0.11) and lost with little (-0.66 ± 0.13 at the weak tables), so it keeps 200 groups (16:49 UTC). Every check on the owner's Mac has passed; the Mac's auto mode wants one word of his before it rents the machine (asked at 16:56 UTC). `five` itself with 60 card groups is +1.19 ± 0.22 ahead among strangers and +0.96 ± 0.15 at weak tables: the exam's chance is 0.96 (20:33 UTC, `next_tree/longer/PLAN.md`). The full-size training runs since 19:39 UTC",
+   "figure": "`five`, 817,750,000 rounds at full size on 26 December, about $3.46. Its exam: see fourth-exam. +1.26 ± 0.11 among strangers and +0.31 ± 0.12 at weak tables over today's tree at equal card groups (160 minutes), but -0.40 ± 0.15 at equal memory. The owner said yes to the training on 26 December, 10:49 UTC, with its exam and its check for holes after it (about $9 to $13 in all); the tree is `five` (all five points, 13:37 UTC). All six conditions hold (14:34 UTC): `wide`'s lead with 60 card groups is +0.97 ± 0.16 where 0.5 was asked, and the exam would take `five` with a chance of 0.95. Its own finer cards won with much practice (+0.46 ± 0.11) and lost with little (-0.66 ± 0.13 at the weak tables), so it keeps 200 groups (16:49 UTC). Every check on the owner's Mac has passed; the Mac's auto mode wants one word of his before it rents the machine (asked at 16:56 UTC). `five` itself with 60 card groups is +1.19 ± 0.22 ahead among strangers and +0.96 ± 0.15 at weak tables: the exam's chance is 0.96 (20:33 UTC, `next_tree/longer/PLAN.md`)",
    "where": "docs/research/runs/shared_tree/CHOICE.md and docs/research/runs/next_tree/one_tree/",
-   "state": "running",
+   "state": "done",
    "waits_for": [],
    "who": "claude/next-tree-1 (the kit, finer cards), claude/shared-tree-1 (the last word), four machines"
   },
@@ -308,9 +316,9 @@
    "name": "one-week-bot",
    "worth": "middle",
    "what": "A bot that an AI builds alone in a few hours, against ours",
-   "figure": "final answer for our file alone (26 December, 12:02 UTC): hardly better. Five of our file win 1.74 ± 0.37 from it (7 million hands), but one of ours among five of it wins nothing (-0.52 ± 0.51, 3.6 million). After rake our best bot is 6.4 ± 1.3 ahead over four weak kinds: +10.9 ± 3.1 at the folk, +25.5 ± 2.8 at amateur, -7.8 ± 2.1 at formula, -3.0 ± 2.4 at learned. fcpa6 wins 102.3 ± 1.4 from it and 40.3 ± 1.3 from ours. Now: do the two bots that think (`C`, `D`) get clearly ahead among five of it? About 14:30 UTC",
+   "figure": "the last word (26 December, 21:25 UTC): at a table full of week bots `D` wins 3.17 ± 0.73, `C` 0.93 ± 0.53, the file alone -0.52 ± 0.51. After rake our best bot without the thinking was 6.4 ± 1.3 ahead over four weak kinds",
    "where": "docs/research/runs/week_bot/README.md",
-   "state": "running",
+   "state": "done",
    "waits_for": [],
    "who": "claude/week-bot-1"
   },
@@ -349,11 +357,11 @@
    "name": "strong-guess",
    "worth": "big",
    "what": "A better guess of the others' hands among strong strangers, for search",
-   "figure": "nine ideas tried until 26 December, 10:35 UTC. Beside the rule against rare moves the others' real hands would still win +2.43 ± 0.30 at the outside bot's table (lab file). A twin of the stranger wins 60% of that in the lab, a library of other files 47%, and neither works against the outside bot (+0.38 ± 0.15). A blind share of 5% instead of 20% wins +0.20 ± 0.09 there, but loses 0.23 ± 0.04 at learned under the council, so it stays out. No new idea is left on the page",
+   "figure": "nine ideas tried until 26 December, 10:35 UTC. Beside the rule against rare moves the others' real hands would still win +2.43 ± 0.30 at the outside bot's table (lab file). A twin of the stranger wins 60% of that in the lab, a library of other files 47%, and neither works against the outside bot (+0.38 ± 0.15). A blind share of 5% instead of 20% wins +0.20 ± 0.09 there, but loses 0.23 ± 0.04 at learned under the council, so it stays out. No new idea is left on the page. More doubt wins nothing either (26 December, 21:32 UTC: -0.17 ± 0.03 for `C` and -0.13 ± 0.06 for `D` at our two strangers)",
    "where": "docs/research/runs/strong_guess/README.md",
    "state": "waiting",
    "waits_for": [
-    "thinker-exam-read"
+    "leaning-read"
    ],
    "look_again": "2026-12-30"
   },
@@ -361,9 +369,9 @@
    "name": "safe-thinking",
    "worth": "big",
    "what": "Search that doesn't need to guess the others' hands: safe re-solving (the gadget of CFR-D, max-margin, Libratus)",
-   "figure": "the gadget was built here on 24 December already. Among strangers it brings nothing by itself (-0.06 ± 0.14 of the 4.89 ± 0.38 that wrong guesses cost): what is missing is knowledge, not safety. Beside the rule against rare moves a small share of it wins +0.25 ± 0.09 at the outside bot's table in the lab (26 December, 14:44 UTC); four more tables decide, then fresh cards",
+   "figure": "the gadget was built here on 24 December already. Among strangers it brings nothing by itself (-0.06 ± 0.14 of the 4.89 ± 0.38 that wrong guesses cost): what is missing is knowledge, not safety. Beside the rule against rare moves a small share of it wins +0.25 ± 0.09 at the outside bot's table in the lab (26 December, 14:44 UTC); four more tables decide, then fresh cards. The four tables are read (26 December): no form goes on",
    "where": "docs/research/runs/safe_river/README.md",
-   "state": "running",
+   "state": "done",
    "waits_for": [],
    "who": "claude/weak-seats-1"
   },
@@ -371,9 +379,9 @@
    "name": "real-strong-players",
    "worth": "big",
    "what": "Our bot looks at real strong players: 10,000 public hands of Pluribus against five professionals, every card known",
-   "figure": "never done: the audit named it on 23 December (reviewer_2.md, section 5, number 1). Does the council take them for weak ones, how well is their hand guessed (0 to 50% \"any hand\"), how well does the file foresee their moves? Observations, never labels; pooled and nameless; $0",
-   "where": "docs/research/runs/real_strong/README.md on claude/one-bot-1",
-   "state": "running",
+   "figure": "read on 26 December: the council takes them for weak ones in 4 to 8 hands of 100 and plays another move than the file at 1 decision in 180; our guess of their cards is too sure on the river, but more doubt wins no chips; the file foresees their moves with a chance of 52 to 58%",
+   "where": "docs/research/runs/real_strong/README.md and DOUBT.md",
+   "state": "done",
    "waits_for": [],
    "who": "claude/one-bot-1"
   },
@@ -381,7 +389,7 @@
    "name": "council-guess-with-known",
    "worth": "big",
    "what": "Search that takes the council's guess of a weak player's hand, beside the rule against rare moves",
-   "figure": "each half is known on the river: the rule +0.75 ± 0.08 under the council, the council's guess +0.41 ± 0.06 with today's search. Never played together. The river first, then every street; what somebody wins who fakes a weak player is counted too",
+   "figure": "yes on the last card (26 December, 22:07 UTC): +0.24 ± 0.03 over the five weak kinds, beside the rule against rare moves, no kind behind. Every street plays on nine free machines since 22:12 UTC, then a test whether somebody can fool it",
    "where": "docs/research/runs/council_guess/README.md on claude/cheaper-safety-1",
    "state": "running",
    "waits_for": [],
@@ -453,9 +461,9 @@
    "name": "speed-report",
    "worth": "small",
    "what": "The best bot's decision speed: p50, p95, p99, worst",
-   "figure": "reported, never a gate",
-   "where": "docs/research/README.md, Decision speed",
-   "state": "waiting",
+   "figure": "the best bot (`D`) on four cores, 400 hands, 26 December: half of its moves on the flop under 0.50 seconds, turn 0.70, river 0.11; 95% under 2.12, 2.65 and 0.44; 99% under 2.50, 4.23 and 1.14; the longest 4.43. Before the flop at once. Up to 1.9 GB of memory. No time limit, no fallbacks. Reported, never a gate",
+   "where": "docs/PLAY_TABLE.md and docs/research/README.md, Decision speed",
+   "state": "done",
    "waits_for": [
     "search-passes"
    ]
@@ -536,9 +544,9 @@
    "name": "search-streets",
    "worth": "middle",
    "what": "Search on the flop and river without the turn",
-   "figure": "the two ends are known: the river alone 1.80 ± 0.12, every street 3.50 ± 0.37 among five of the outside bot (26 December). If `D` is too slow for its exam, flop and river without the turn is the form between them",
+   "figure": "not needed: `D` passed its exam and mostly needs half a second to a second a move on the flop and the turn (26 December)",
    "where": "docs/research/runs/search_next/streets/PAPER.md",
-   "state": "waiting",
+   "state": "dropped",
    "waits_for": [
     "thinker-exam-read"
    ]
@@ -562,7 +570,7 @@
    "where": "docs/research/runs/audit_2026_12_23/APPENDIX.md, line 463",
    "state": "waiting",
    "waits_for": [
-    "search-passes"
+    "five-thinks-read"
    ]
   },
   {
@@ -573,7 +581,7 @@
    "where": "docs/research/runs/council/reading/README.md, line 115",
    "state": "waiting",
    "waits_for": [
-    "search-passes"
+    "five-thinks-read"
    ]
   },
   {
@@ -626,7 +634,7 @@
    "where": "docs/research/runs/council/HANDOVER.md, line 16",
    "state": "waiting",
    "waits_for": [
-    "search-passes"
+    "five-thinks-read"
    ]
   },
   {
