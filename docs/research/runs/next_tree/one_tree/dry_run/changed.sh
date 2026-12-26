@@ -7,11 +7,14 @@
 set -uo pipefail
 FORM=${1:?five, wide or finer}; BRANCH=${2:-claude/exam-thinker-lines-5}; H=docs/research/runs/next_tree/one_tree/dry_run
 cd "$(dirname "$0")/../../../../../.." || exit 1
-case "$FORM" in five|wide) OWN=(':!tools/full_size/finer.py' ':!tools/full_size/finer_job.py');; finer) OWN=();; *) echo "the word is five, wide or finer"; exit 1;; esac
-git fetch -q origin "$BRANCH" || { echo "$FORM: GitHub can't be reached"; exit 1; }
+# OWN is never empty: a Mac's bash is 3.2, which takes an empty list for an unset name and stops there.
+case "$FORM" in five|wide) OWN=(':!tools/full_size/finer.py' ':!tools/full_size/finer_job.py');; finer) OWN=(':!*.md');; *) echo "the word is five, wide or finer"; exit 1;; esac
+# Without the two switches a fetch can start Git's own tidying, which writes the packs anew: gigabytes that a small disk may not have.
+fetch() { git -c gc.auto=0 -c maintenance.auto=false fetch -q origin "$1"; }
+fetch "$BRANCH" || { echo "$FORM: GitHub can't be reached"; exit 1; }
 LOOK=$(git show "FETCH_HEAD:$H/reports/steps.txt" | sed -n "s/.*THE LAST LOOK HAS PASSED: $FORM, commit \([0-9a-f]\{40\}\).*/\1/p" | tail -1)
 [ -n "$LOOK" ] || { echo "$FORM: NO LAST LOOK YET on $BRANCH"; exit 1; }
-git cat-file -e "$LOOK^{commit}" 2> /dev/null || git fetch -q origin "$LOOK" || { echo "$FORM: the last look's commit $LOOK isn't on GitHub"; exit 1; }
+git cat-file -e "$LOOK^{commit}" 2> /dev/null || fetch "$LOOK" || { echo "$FORM: the last look's commit $LOOK isn't on GitHub"; exit 1; }
 SEEN=$(git diff --stat "$LOOK" -- engine tools/big_tree tools/cloud tools/fast_trainer tools/full_size tools/going_on tools/hands_file tools/multiway_guard.py \
   tools/s1b_b tools/s1b_bp2 tools/s1b_r0s ':!engine/crates/play/*' ':!engine/crates/py/*' ':!tools/*/tests/*' ':!*.md' "${OWN[@]}") || exit 1
 [ -z "$SEEN" ] && { echo "$FORM: NOTHING HAS CHANGED since the last look on $LOOK"; exit 0; }

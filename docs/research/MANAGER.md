@@ -56,6 +56,11 @@ history belongs in `experiments.md`, not here. Updated 26 Dec 2026, 14:55 UTC.
   the Mac fell asleep in the very minute the job was done, and the next job could not be launched. When
   jobs follow one another while nobody is there: first `caffeinate -i -t 36000` in the background, on its
   own (ten hours), then `launch` and `recover`. The Mac has to be plugged in and its lid open.
+- **The Mac's disk is nearly full, and Git can fill it in a minute** (26 Dec 2026, 15:06 UTC). A script of ours fetched without the two switches
+  below. Git began its own tidying, twice at once, wrote 0.7 GB each time and stopped with the disk full; after that no command could start on the
+  Mac until a little room came back. Every Git command there that fetches, pulls, merges or commits, **also inside a script**, starts with
+  `git -c gc.auto=0 -c maintenance.auto=false`; `tools/full_size/tests/test_one_tree.py` checks the pages and the script. What such a stop leaves
+  behind are files named `tmp_pack_*` in `.git/objects/pack`; they are of no use, and `lsof` shows whether anything still writes them.
 
 - **Follow every branch, not a list of them** (added 25 Dec 2026). A helper finished on a new branch whose name ended in -2, and the watcher
   looked only at the ones named to it: an hour lost. The watcher now asks for all branches under `claude/` and wakes for a new one too.

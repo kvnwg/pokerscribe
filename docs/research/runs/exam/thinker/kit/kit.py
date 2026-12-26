@@ -782,7 +782,9 @@ def beside_rival(cfg, by=None):
         return has
     if "case" in (by or {}):
         return has + [f"In this case today's best is {by['case']}.", ""]
-    return has + [f"Today's best is {'`' + cfg['rival'] + '`, the thinker that sat its exam before this one' if best_of(cfg) == 'rival' else 'the bot without search'}. That was written down before any row was opened{f" ({by['against']})" if 'against' in (by or {}) else ''}.", ""]
+    whom = "`" + cfg["rival"] + "`, the thinker that sat its exam before this one" if best_of(cfg) == "rival" else "the bot without search"
+    why = f" ({by['against']})" if "against" in (by or {}) else ""
+    return has + [f"Today's best is {whom}. That was written down before any row was opened{why}.", ""]
 
 
 def against_the_other(cfg, figs):
