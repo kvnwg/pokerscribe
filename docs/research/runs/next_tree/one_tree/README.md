@@ -66,7 +66,7 @@ At 200 card groups, all shared, 12 bytes a number. A bet of a size is a branch i
 | 1 | **Does sharing cost strength?** | **Nothing that we can see among strangers:** +0.10 ± 0.13 with the same sizes. The attacker with many sizes wins 10 ± 5 more |
 | 2 | **Is `six` as good as `wide` at equal time?** 160 minutes each, on the same deals. The rule is in `../../shared_tree/DECIDE.md`: not worse among strangers, at the weak tables and against two attackers | **Yes: `six`. No: `wide`.** It starts at about 07:30 UTC on machines 2, 3 and 4 and is read at about 11:00 |
 | 3 | **Does the raise to 6 cost too much at the weak tables?** The quick test, 40 minutes (the same page) | It can only take the 6 out. Then that smaller tree would first have to meet `wide` after a long training, and nothing is launched before |
-| 4 | **Does the lead last when the cards get finer?** 60 card groups for `wide` and today's tree (`../longer/PLAN.md`) | At equal memory about 3 hours after its start, the whole answer after 7. **Under 0.5: I would not pay yet** |
+| 4 | **Does the lead last when the cards get finer?** 60 card groups for `wide` and today's tree (`../longer/PLAN.md`) | Runs since 07:49 UTC. At equal memory at about 11:00, the whole answer at about 14:30. **Under 0.5: I would not pay yet** |
 
 **What I would say today:** a good bet, not a sure one. If I had to choose without reading 2, I would take `wide`: it is the only one that has passed a test. No file of any new tree has ever been trained at full size. The lab's trainings are short, and that may flatter a shared tree: its lead over today's shrank from 0.24 to 0.10 between 20 and 40 minutes, which may also be chance.
 
@@ -76,8 +76,8 @@ At 200 card groups, all shared, 12 bytes a number. A bet of a size is a branch i
 | --- | --- | --- |
 | **This training,** estimated | about $5 | about $6.35 |
 | **Its cap** | **$6.50** | **$7.50** |
-| The exam, with its own cap. Only it can say whether the file is better | about $4 | about $4 |
-| BR6, the check for holes, if the exam says yes, with its own cap | about $2.60 to $3 | about $2.40 to $2.70 |
+| The exam, with its own cap: the file alone and with today's council, as in the third exam, which cost $2.09. Only it can say whether the file is better | about $2.10 to $4 | about $2.10 to $4 |
+| BR6, the check for holes, if the exam says yes, with its own cap (part 6) | about $2.60 to $3.10 | about $2.40 to $2.70 |
 | **Together** | **about $12** | **about $13** |
 
 Spent so far of the audit's $170: about $23. Of the $30 in it for the faster trainer, the tree and one full-size training: about $6.20.
@@ -177,11 +177,32 @@ Spent so far of the audit's $170: about $23. Of the $30 in it for the faster tra
 - **Coverage:** this job meets only `big-tree`, R4, fcpa6 and off6. Nobody there raises to 6 on purpose, and nobody weak plays. The lab and the exam cover that. **The exam has no learner in it.** So one learns against the lab's file as soon as it exists (`../learners/FILES.md`, $0), and I propose the same against the finished file, before anybody calls the hole closed.
 - **The independent review:** the job stays under $10. The next tree's kit had two fresh readers, and what they found is in here. A fresh reader for what is new (sharing, one word for two trees, the numbers above) is the manager's to order.
 
-## 6. After the training: one thing in the exam's program must change for `six`
+## 6. After the training: BR6 against a file with shared lines
 
-- **BR6 would be too weak and too large.** Against a file with shared lines BR6 learns every line by itself (`EXACT_RESPONDER` in `engine/crates/blueprint/src/respond.rs`), so that sharing can't hide a hole from it. That is right. But then it trains 13.2 billion places, not 6.01, and needs about 170 GB.
-- **`own_tree` in `tools/exam/job.py` reckons with the size of the file:** 12 GB. It would give BR6 less than half of the rounds that this tree needs, and take it to a machine that is too small. **Too few rounds find fewer holes, so `six` could pass wrongly.** It has to reckon with the exact tree: 1.6 times `big-tree`'s rounds, about 80 minutes on the 256 GB machine, $2.60 to $3 (estimated).
-- I haven't touched the exam's code: it holds the gate's rule. The change is small, and it isn't needed before the training starts.
+BR6 is the check for holes: it learns against the finished file. **Against a shared file it learns every line by itself** (`engine/crates/blueprint/src/respond.rs`), so that sharing can't hide a hole from it. That is right, but then it has 14.66 billion places to learn, not the 6.01 of the file and 1.78 times `big-tree`'s (`counts.txt`, `exact_places`; my first figure here, 13.2, was another tree's).
+
+**The exam's program reckoned with the size of the file, 12 GB. Mended** (`br6_bytes` and `own_tree_needs` in `tools/exam/job.py`, tested, on this branch):
+
+| BR6 against `six` | As it was | Now |
+| --- | --- | --- |
+| Rounds, with 1.8 billion for R+ | 3.68 billion: **too few, so a hole could have passed unseen** | **9.02 billion** |
+| Rounds for each place, against `big-tree`'s | 0.41 times | **1.006 times.** Never fewer |
+| Memory that it asks for before it starts | 84 GB, on a machine where it then runs out | 201 GB, so the 256 GB machine. Really used: about 140 GB (estimated from `big-tree`'s 78) |
+| Stopped after | 60 minutes, before it is done | 147 minutes |
+
+- **The number comes from the file itself.** Its header names all actions of the exact tree (73,708,595), times 200 card groups. That is 0.6% more than the engine counts, because it takes 200 groups before the flop too, where there are 169. So a slip goes to the strong side.
+- **For plain files nothing changes,** not a digit: rounds, memory and time are tested against the old formula. The limit of 5 more than from R+ stays too.
+- The dry run's BR6 trained exactly these situations: 383,393,056 with 5 card groups, as counted.
+
+**What an exam for `six` costs in all (estimated):**
+
+| | Machine | Time | Price |
+| --- | --- | --- | --- |
+| The exam: the file alone and with today's council, as the third exam | 128 GB, $1.53 an hour with everything | 82 minutes then | **about $2.10.** With the larger tables of the fourth exam's plan up to $4 |
+| BR6 in its own tree, a job of its own | 256 GB, about $1.75 an hour | 71 to 88 minutes, and 17 for the start and the end | **about $2.60 to $3.10** |
+| **Together** | | | **about $4.70 to $7,** two caps |
+
+The exam's machine is too small for this BR6. There the exam says so on its page instead of trying, and BR6 runs as a second job, as it did for `big-tree`. **The exam needs the shared tree's engine too:** today's refuses a shared tree with limps.
 
 ## 7. What has to happen before a launch
 
