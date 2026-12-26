@@ -28,6 +28,8 @@ If the file is on the machines at 20:25: `C` whole at about 20:55, `D` at about 
 | next-tree-lines-4 | `alone-small-1` 136-166, then `alone-small-2` 80-95 | D `alone-second-1` 80-119 | |
 | shared-tree-1 (from 20:30) | nothing | D `alone-second-1` 120-155 | |
 
+**21:03 UTC: `C` lacks 47 sessions, all of machine 9** (`alone-second-1` 144-166, `alone-second-2` 0-23). If machine 9 hasn't begun them, machine 12 takes them (all its own are done, and it has `C`'s program): `SHARE=144-166 PART=alone-second-1`, then `SHARE=0-23 PART=alone-second-2`, about 25 minutes. If both play them it does no harm.
+
 **Machine 7 can stop at once.** `alone-copies-1` and `copies-2`, all it had left, are whole from other machines and are on the first page already. So is `learned-2`, which machine 10 would play again.
 
 ## Commands
