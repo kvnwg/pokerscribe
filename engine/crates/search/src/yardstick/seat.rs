@@ -35,7 +35,7 @@ const TWO: [(&str, &str); 4] = [("live", "98/16/s60"), ("live-turn", "48/400/s20
 pub struct Settings {
     /// How a pot of two is solved after the flop is dealt.
     pub two: solve::Settings,
-    /// Iterations on the flop, the turn and the river with three players and more.
+    /// Iterations on the flop, the turn and the river with three players and more. 0: the file plays there.
     pub many: [u32; 3],
     /// Before the flop. 0: never.
     pub before: u32,
@@ -70,6 +70,7 @@ impl Settings {
             let bad = || format!("{key}={value}: not a value it takes");
             let number = |ok: fn(f64) -> bool| value.parse::<f64>().ok().filter(|&x| x.is_finite() && ok(x)).ok_or_else(bad);
             match key {
+                "many" if value == "off" => many = [0; 3],
                 "many" => {
                     let v: Vec<u32> = value.split('/').map(|x| x.parse().ok().filter(|&n| n > 0)).collect::<Option<_>>().ok_or_else(bad)?;
                     many = v.try_into().map_err(|_| bad())?;
@@ -227,7 +228,9 @@ impl<B: Bucketer + Sync + Send + 'static> Yardstick<B> {
     fn root(&self, public: &PublicState<'_>, street: Street) -> Option<usize> {
         let history = public.history();
         if street != Street::Preflop {
-            return Some(street_start(history, street));
+            let start = street_start(history, street);
+            let players = Self::at(public, start).active_mask().count_ones();
+            return (players == 2 || self.settings.many[street.index() - 1] > 0).then_some(start);
         }
         if self.settings.before == 0 {
             return None;
@@ -379,7 +382,7 @@ impl<B: Bucketer + Sync + Send + 'static> Yardstick<B> {
                 Street::Preflop if root.is_none() => TableRanges::uniform(public.num_players()),
                 _ => (*self.ranges(public, before)).clone(),
             };
-            let from = root.unwrap_or(0);
+            let from = root.unwrap_or(if before == Street::Preflop { 0 } else { street_start(public.history(), before) });
             match solved {
                 Some(s) => self.follow(public, &s, from..to, &mut out),
                 None => self.read(public, from..to, &mut out),

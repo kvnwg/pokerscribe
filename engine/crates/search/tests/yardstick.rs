@@ -392,30 +392,52 @@ fn the_seat_thinks_when_the_recipe_says_so() {
     assert!(thought[2] > 20 && thought[3] > 20 && thought[4] > 20 && early > 5 && plain > 50);
 }
 
-/// On the flop of a pot of two it is our own searcher (`over:`) with other habits: playing the average and guessing nothing, the two play
-/// the same, digit for digit. By the recipe it plays the last iteration, which is something else.
+/// In its first round with two players it is our own searcher (`over:`) with other habits: playing the average and guessing nothing, the two
+/// play the same, digit for digit, on the flop and on a turn or river after bigger pots that the file played (`many=off`). By the recipe it
+/// plays the last iteration, which is something else.
 #[test]
-fn a_flop_of_two_is_our_own_searchers() {
+fn a_pot_of_two_is_our_own_searchers() {
     let file = file();
-    let mut state = table_root(PLAYERS, STACK_BB).unwrap();
-    for a in [Action::Fold, Action::Fold, Action::Call, Action::Check] {
-        state.apply(a).unwrap();
-    }
-    let (how, public) = ("live=4/2/s8&live-turn=4/2/s8&iters=20/20/20&stop=0.001", PublicState::new(&state));
+    let how = "live=4/2/s8&live-turn=4/2/s8&iters=20/20/20&stop=0.001";
     let named = Named::parse(&format!("streets=flop+turn+river&{how}@x")).unwrap();
     let menus = Arc::new(file.game().menus().clone());
     let over = Over::new(Arc::clone(&file), menus, named.settings, Limit::default(), true).unwrap().read_by(file.clone()).looking_on(file.clone());
-    let bot = |play: &str| Yardstick::new(Arc::clone(&file), Settings::parse(&format!("{how}&play={play}")).unwrap());
+    let bot = |play: &str| Yardstick::new(Arc::clone(&file), Settings::parse(&format!("{how}&many=off&before=0&play={play}")).unwrap());
     let (average, last) = (bot("average/average"), bot("last/average"));
-    let (mut a, mut b, mut c, mut differ) = (ActionProbs::new(), ActionProbs::new(), ActionProbs::new(), 0);
-    for hand in (0..NUM_COMBOS).map(combo_cards).filter(|h| card_mask(h) & card_mask(public.board()) == 0) {
-        [&mut a, &mut b, &mut c].into_iter().for_each(|p| p.clear());
-        over.action_probs(&public, hand, &mut a);
-        average.action_probs(&public, hand, &mut b);
-        last.action_probs(&public, hand, &mut c);
-        assert_eq!(a.as_slice(), b.as_slice(), "{hand:?}");
-        assert!((c.total() - 1.0).abs() < 1e-6);
-        differ += usize::from(b.as_slice() != c.as_slice());
+    let hands: Vec<[Card; 2]> = (0..NUM_COMBOS).map(combo_cards).collect();
+    let config = Config::new(&[2_000; PLAYERS], 50, 100, 0, 0).unwrap();
+    // By street: decisions of a first round with two players. And hands whose last iteration isn't the average, and what the file played.
+    let (mut same, mut differ, mut left_alone) = ([0; 4], 0, 0);
+    let mut rng = Rng::new(78);
+    for deal in 0..200u64 {
+        let mut state = State::from_seed(&config, 900 + deal);
+        let mut first = None;
+        while state.current_player().is_some() && first.is_none_or(|s| s == state.street()) {
+            let public = PublicState::new(&state);
+            let mut played = ActionProbs::new();
+            file.action_probs(&public, state.hole_cards(state.current_player().unwrap()), &mut played);
+            let (mut a, mut b, mut c) = (ActionProbs::new(), ActionProbs::new(), ActionProbs::new());
+            if average.thinks(&public) {
+                first = Some(state.street());
+                same[state.street().index()] += 1;
+                for &hand in hands.iter().filter(|h| card_mask(*h) & card_mask(public.board()) == 0).step_by(7) {
+                    [&mut a, &mut b, &mut c].into_iter().for_each(|p| p.clear());
+                    over.action_probs(&public, hand, &mut a);
+                    average.action_probs(&public, hand, &mut b);
+                    last.action_probs(&public, hand, &mut c);
+                    assert_eq!(a, b, "{hand:?} on the {:?}", state.street());
+                    differ += usize::from(b != c);
+                }
+            } else {
+                average.action_probs(&public, state.hole_cards(state.current_player().unwrap()), &mut b);
+                assert_eq!(b, played, "the file plays");
+                left_alone += usize::from(state.street() != Street::Preflop);
+            }
+            let legal = state.legal_actions();
+            let calls = state.street() == Street::Preflop && rng.next_f64() < 0.6;
+            state.apply(if calls { if legal.check { Action::Check } else { Action::Call } } else { played.sample(rng.next_f64()).unwrap() }).unwrap();
+        }
     }
-    assert!(over.counts().searched > 0 && average.counts().thought > 1_000 && differ > 100, "{differ}");
+    println!("first rounds of two, by street {same:?}; {differ} hands play the last iteration otherwise; {left_alone} left to the file");
+    assert!(same[1] > 10 && same[2] > 5 && same[3] > 0 && differ > 100 && left_alone > 50);
 }

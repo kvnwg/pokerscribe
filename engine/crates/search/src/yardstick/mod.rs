@@ -20,7 +20,7 @@
 //!
 //! - `live=`, `live-turn=`, `stop=`, `iters=`: the solves with two players, as in an `over:` name ([`crate::over`]); the
 //!   defaults are our own searcher's in `docs/research/runs/search_road/PLAN.md`; `live-turn=end`: the turn goes to the end of the hand;
-//! - `many=F/T/R`: iterations of a flop, a turn and a river solve with three players or more;
+//! - `many=F/T/R`: iterations of a flop, a turn and a river solve with three players or more; `many=off`: the file plays there;
 //! - `before=N`: iterations before the flop; 0: it never thinks there;
 //! - `play=last/average`: what is played with two players after the flop is dealt, and everywhere else;
 //! - `prune=SHARE`: hands under this share of a range's likeliest hand are left out;

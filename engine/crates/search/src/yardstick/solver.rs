@@ -838,14 +838,18 @@ impl<'a> Solver<'a> {
                     return vec![];
                 }
                 let n = s.next.len();
-                let from = &numbers[s.at..s.at + n * s.keys];
-                let mut by_key = vec![0.0; n * s.keys];
-                matched(from, s.keys, &mut by_key, s.keys);
-                // Never looked at: no answer.
-                for key in 0..s.keys {
-                    if (0..n).all(|a| from[a * s.keys + key] == 0.0) {
-                        (0..n).for_each(|a| by_key[a * s.keys + key] = f32::NAN);
-                    }
+                let (at, keys) = (s.at..s.at + n * s.keys, s.keys);
+                let mut by_key = vec![0.0; n * keys];
+                matched(&numbers[at.clone()], keys, &mut by_key, keys);
+                let empty = |of: &[f32], key: usize| (0..n).all(|a| of[a * keys + key] == 0.0);
+                let mut last = vec![0.0; if average { n * keys } else { 0 }];
+                if average {
+                    matched(&self.regret[at.clone()], keys, &mut last, keys);
+                }
+                for key in (0..keys).filter(|&k| empty(&numbers[at.clone()], k)) {
+                    // A hand that the average never brings here plays what it learned here all the same. Never looked at: no answer.
+                    let known = average && !empty(&self.regret[at.clone()], key);
+                    (0..n).for_each(|a| by_key[a * keys + key] = if known { last[a * keys + key] } else { f32::NAN });
                 }
                 by_key
             })
