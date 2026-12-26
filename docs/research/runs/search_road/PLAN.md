@@ -1,6 +1,6 @@
 # The test: does full search on `big-tree` win against strangers?
 
-**Written on 26 December 2026, before the first counted hand.** $0, free machines with 4 cores. It adopts nothing and changes no gate. ± is one standard error, bb/100.
+**Final, 26 December 2026, 01:42 UTC, before the first counted hand.** The independent reviewer read it (`REVIEW_2_PLAN.md` on `claude/weak-seats-1`); the three lines asked for there are in. $0, free machines with 4 cores. It adopts nothing and changes no gate. ± is one standard error, bb/100.
 
 **In one sentence:** our best file plays its hands, and on the flop, turn and river of a pot of two it works its move out anew; how much more does it win than the file alone, against players who learned with other card groups?
 
@@ -14,7 +14,7 @@
 | **B** | The outside bot's file in its small form, 200 card groups. Somebody else's program, tree, sizes and card groups. In plain play it is 1.23 ± 0.10 ahead of `big-tree` |
 | **O** | A stranger of our own making (`other.bps`): `big-tree`'s tree, its own 60 card groups, 40 minutes of training. A weaker player |
 | **A** | A coarse lab file (`base.bps`): the same tree, 60 other card groups, 40 minutes |
-| **`full`** | Search on the flop, turn and river in pots of two. Leaf values on the spot, no tables: `98/16/s60` on the flop (98 turn and river cards, 16 partners a hand, 60 classes of hands made for the flop), `48/16/s60` on the turn, the river to its end. The solves stop at 0.4% of the pot. 20% blind guess |
+| **`full`** | Search on the flop, turn and river in pots of two. Leaf values on the spot, no tables: `98/16/s60` on the flop (98 turn and river cards, 16 partners a hand, 60 classes of hands made for the flop), `48/400/s200` on the turn (all 48 river cards, 400 partners, 200 classes), the river to its end. The solves stop at 0.4% of the pot. 20% blind guess |
 | **`river`** | Search on the river alone, the kind that failed in the exam on R4. It explains, it decides nothing |
 
 Both searchers sit on the same file and are priced on the same hands.
@@ -26,17 +26,34 @@ beside it as a check. The unit of the error is a table number (20 hands).
 | --- | --- | --- | --- | --- | --- |
 | `outside` | `big-tree` | B | 1,318,932 | **decides** | 40,000 (2,000 table numbers) |
 | `strangers` | `big-tree` | O | 1,318,931 | a brake | 20,000 |
-| `formula`, `amateur`, `learned` | `big-tree` | weak players, tuning seed 1,316,700 | 1,318,934 to 936 | a brake | 6,000 each |
+| `formula`, `amateur`, `learned` | `big-tree` | weak players, tuning seed 1,316,700 | 1,318,934 to 936 | a brake | 20,000 each |
 | `copies` | `big-tree` | itself | 1,318,933 | explains | 6,000 |
-| `coarse` | A | B | 1,318,937 | explains: a coarse file | 4,000 |
+| `coarse` | A | B | 1,318,937 | explains: a coarse file | 20,000 |
+| `fine-other` | B | O | 1,318,938 | explains: the same search on somebody else's file | 20,000 |
 | `fcpa6`, `wide-t` | five times `big-tree` | the usual attacker, alone, who knows the bot he sits with, search and all | 1,318,940 and 1,318,941 | a first look, explains | 10,000 and 1,000 |
 | `slow-turn` | `big-tree` | B | 1,318,942 | explains: `full` with the turn solved to its end, beside `full` on the same hands | 4,000 |
 | `guess` | `big-tree` | B | 1,318,939 | explains, last: other blind shares (0.05, 0.5, and 0.2 with 0.6 after an odd size) beside `full` on the same hands | 6,000 |
 
-The pieces and settings stand in `programs/parts.sh`. `outside` goes first on the main machine and to its end. The other rows go to helper machines if some are free, else after it, in the order of this table.
+**The turn's setting.** On big-tree itself, 38 practice hands among copies (the manager's machine, seed 1,318,951), a hand takes 1.76 core seconds with `48/400/s200` and 1.52 with the coarser `48/16/s60`. A strict judge says that `48/400/s200` gives up 1.1 ± 0.2% of the pot on the turn, 0.5 more than the full solve, and `48/16/s60` 0.8 more (the reviewer, 6 turns of another file). So the finer one plays.
+The turn solved to its end took me 2.49 a hand (140 other hands, a busy machine); `slow-turn` shows what the shortcut costs at the table. `programs/settings_rule.md` has the whole story.
 
-**The size of `outside`:** in practice hands the win of a hand spreads by 0.4 to 1.2 big blinds. At 0.7 an error of 0.35 needs 40,000 hands, about 8 core hours, or two hours on this machine. The practice run among five of the outside bot (seed 1,318,952) must see a spread under 1.0, or the size is raised here before the first counted hand.
-@PRACTICE@
+**Who plays what.** The settings, sizes and pieces stand in `programs/parts.sh`; one command a machine, `programs/helper.sh`.
+
+| Part | Rows | Machine |
+| --- | --- | --- |
+| `outside`, numbers 0 to 699 | `outside` | `claude/exam-four-1` |
+| `outside`, 700 to 1,399 | `outside` | `claude/better-reading-1` |
+| `outside`, 1,400 to 1,999 | `outside` | this branch |
+| `weak` | `formula`, `amateur`, `learned`, turn about | the manager's |
+| `files` | `fine-other`, `coarse`, turn about; `big-tree`'s file isn't needed | `claude/many-cores-1` |
+| `strangers` | `strangers` | the first that is free, this branch otherwise |
+| `explain`, `attackers` | `slow-turn`, `guess`; `copies`, `wide-t`, `fcpa6` | whoever is free after that |
+
+No new piece starts after 08:50 UTC. Rows that take turns are cut to the same number of tables. If `strangers` is short by then, it is read as long as it is, with its error.
+
+**Before the first counted hand:** 320 practice hands at `outside` (seed 1,318,952; the same hands on every machine, `helper.sh` plays them by itself). The spread of a hand must be under 1.0 big blind, `odd` must be 0, and the plain chips must lie within 3 errors of the forks. If one of the three fails, the start waits.
+
+**The size of `outside`:** in practice hands among copies the win of a hand spreads by 0.4 to 1.2 big blinds. At 0.7 an error of 0.35 needs 40,000 hands. That is about 20 core hours, under two hours on three machines.
 
 ## How it is read (written before any counted hand)
 
@@ -45,10 +62,12 @@ Only `full` is judged. The rows are opened once, when `outside` has its full len
 1. **Yes, search wins against strangers:** at `outside`, `full` is at least 2.5 errors above zero **and** at least +1, and none of the four brakes (`strangers` and the three weak kinds) is 2.5 errors below zero.
 2. **No, stop this form of the road:** `outside` is 2.5 errors below zero, or `outside` plus 2 errors is under +1. Less than +1 isn't worth a searcher.
 3. **The flop and the turn must earn it:** if `full` minus `river` at `outside` isn't above zero, there is no reason to pay for more than the river, and the road ends there too.
-4. **Neither:** `outside` is played once more, as many hands on fresh table numbers. Both halves together are then read at 2.8 errors instead of 2.5. After that it is a no. There is no third time.
-5. A brake 2.5 errors below zero turns a yes into "neither", and the page says which.
+4. **Neither:** `outside` is played once more, as many hands on fresh table numbers. Both halves together are then read at 2.8 errors instead of 2.5, and the floor of +1 holds there too. After that it is a no. There is no third time.
+5. **A brake that trips** (2.5 errors below zero) holds the yes back. That table is played once more, as many hands on fresh table numbers, and both halves together are read at 2.8 errors. Still below: no yes, and the page names the kind that beats us. Otherwise the yes stands.
 
 `outside` decides alone because it is the only strong stranger here. That was the independent reviewer's advice (`REVIEW_1.md` on `claude/weak-seats-1`). `strangers` learned for 40 minutes: winning from it is easy.
+
+**The brakes are blunt.** With a spread of 0.7, `strangers` and each weak kind have an error of about 0.5 and trip below about -1.2. So "no brake tripped" means "no big loss", not "no loss". With four brakes one trips by luck in 2 to 3 of 100 tests; that is what the second look is for.
 
 **What this rule does, reckoned:** with an error of 0.35 a search that truly wins 2 gets its yes nearly always, 1.5 in 92 of 100 on the first reading (99 with the second), 1 in 50 (62). One that truly wins nothing gets a yes in fewer than 1 of 100, and a no at once in 81.
 

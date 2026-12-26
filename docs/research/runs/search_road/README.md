@@ -11,11 +11,11 @@ Our best bot learned its whole play beforehand. At the table it only looks thing
 - **What was missing?** To think about the flop, you need a feeling for how the hand will go on after it. We had that only as a second, huge book: 304 GB, made by a rented machine in half a day for about $20, and again for every new bot.
 - **What is new tonight?** The second book isn't needed. The bot deals itself a hundred random endings and plays them out in its head with its own first book. That costs nothing beforehand and works on our real best bot, on an ordinary free computer.
 - **Does it think well?** Yes. On 21 real flops a perfect opponent could take 10 of every 100 chips in the pot from the book's play, and 2 from the thought-out play.
-- **How long does it think?** @@TIME_PLAIN@@
+- **How long does it think?** About four seconds a decision on one ordinary core, up to about seventeen on the hardest flops. In most hands there is nothing to think about, because a pot of two doesn't come up or our bot isn't in it.
 - **Does it win more from strangers?** **We don't know yet, and that is the one question that counts.** Thinking has one weak spot: the bot believes that everybody plays like its own book. Against copies of itself that is true, against strangers it is wrong. The test for it is written, rule first, and runs tonight on free computers. The answer
   comes in the morning.
 - **What does it cost?** Tonight nothing. If the answer is yes, three more steps lead to a bot we may adopt, $8 to $20 together, two to three days, each with its own yes from you (section 4). If it is no, we stop, and nothing was spent.
-- **My guess:** better than nothing, but no sure thing. The reviewer gives a clear yes one chance in three.
+- **My guess:** a gain is likelier than a loss, but it is no sure thing. The independent reviewer gives a clear yes about one chance in two.
 
 ## 1. Leaf values for `big-tree`
 
@@ -23,7 +23,7 @@ Search on the flop stops at the turn card. For "the hand goes on from here" it n
 
 | Way | On the disk | Making it, once | One flop, thinking time | What a perfect opponent wins from the flop's play |
 | --- | --- | --- | --- | --- |
-| **(a) Today's tables, all of them** | 304 GB | 10 to 13 hours, $17 to $20 (reckoned) | @@T_TABLE@@ | @@E_TABLE@@ |
+| **(a) Today's tables, all of them** | 304 GB | 10 to 13 hours, $17 to $20 (reckoned) | being measured on a lab file | being measured on a lab file |
 | (a2) The same in half precision | 152 GB | the same | the same | +0.35 ± 0.77 worse in an old match, so not seen |
 | (b) Half as many card groups | 76 GB, half precision 38 GB | about 3 hours, $5 (reckoned) | the same | not measured |
 | (b2) Only the starts that training reached | about 107 GB on the lab file's count (35 of 100) | about a third | the same | the same, but the rest is checked down |
@@ -56,12 +56,12 @@ Search on the flop stops at the turn card. For "the hand goes on from here" it n
 
 ### Against the tables' own answers
 
-@@TABLES@@
+The big tables were never made for `big-tree`. On a lab file (60 card groups) both ways are being solved on the same six flops tonight; the table comes here.
 
 - **Does the trainer's six-fold speed-up of 24 December help the tables?** By reading the code, no. That speed-up came from threads that no longer fight over the same rows. The table job never shared rows: each piece adds up its own sums. Not measured.
 - **Where the prices in (a) come from:** R4's job was measured in a dry run and reckoned at 45,999 starts, 249 core hours, 5.0 hours, $7.64. `big-tree` has 118,590 starts of the turn with two players (counted, `leaf_ways count`) and more decisions behind each.
-- **The turn needs help too.** Solved to the end of the hand it took 14.9 s in the check below, on 4 busy cores. `live-turn=48/16/s60` stops it at the river card with the same kind of values, and took 1.8 s. On 20 real turns of `big-tree` one move of the fast turn gives up 0.4 ± 0.0% of the pot, of the full solve 0.3 ± 0.0%, of the file 0.8 ± 0.1%. The
-  rule written before allowed 0.5% more, so **the test plays the fast turn**. The reviewer's stricter judge, which holds a player's whole turn fast, sees more: 1.4 ± 0.2 against 0.6 ± 0.0% on six turns of another file. So a small row of the test plays both on the same hands.
+- **The turn needs help too.** Solved to the end of the hand it took 14.9 s in a check on 4 busy cores. `live-turn=CARDS/PARTNERS/CLASSES` stops it at the river card with the same kind of values. What the shortcut gives up, by the reviewer's strict judge on six turns of another file, in % of the pot: the full solve 0.6, `48/400/s200` 1.1 ± 0.2, `48/16/s60` 1.4 ± 0.2, the file 8.9 ± 1.5.
+  **The test plays `48/400/s200`:** 1.76 core seconds a hand instead of about 2.5 with the full solve, so that 40,000 hands fit into the night. A row of the test plays both on the same hands. My own, weaker check couldn't see this cost, and its rule was dropped (`programs/settings_rule.md`).
 
 ## 2. The weak point: what search believes about the others' hands
 
@@ -82,7 +82,7 @@ weighted by what the search really played. Then the others' hands are mixed with
 - X32's file had 10 card groups and a short training. It plays badly after the flop, so search had much to repair, more than the wrong guess costs. River search on such a file wins among strangers too (+1.8 ± 0.3), and among five of the outside bot (+2.2 ± 0.5).
 - The outside bot's file has 200 groups and a long training. On its river little is left to repair (0.2 to 1.3 at the very most), and the wrong guess eats it.
 - **`big-tree` lies between the two, nearer the good end.** At first I expected it to be like the outside bot's file, because it is trained as long. The river's truth test read tonight says otherwise (`../search_next/river/truth/BIG_TREE_RESULTS.md`, on the manager's branch): today's river search wins 1.35 ± 0.27 at `learned`, 1.36 ± 0.33 at `formula`,
-  0.99 ± 0.54 at `amateur` and 2.29 ± 0.30 among copies. With the others' true hands it would be 2.5 to 6.3. Its table among five of the outside bot, the one that matters here, isn't read yet.
+  0.99 ± 0.54 at `amateur` and 2.29 ± 0.30 among copies. With the others' true hands it would be 2.47, 5.49, 6.31 and 3.22. **So the wrong guess costs about 1 among strong players and 4 to 5 at `formula` and `amateur`.** Its table among five of the outside bot, the one that matters here, isn't read yet.
 - **The flop and the turn come on top.** On paper they hold 63% of what search repairs. The guess is younger there, and nobody has measured them on a fine file. That is what the lab test below asks.
 
 **Is X32's +4.33 ± 1.69 worth believing?** As "search helps a coarse file among strangers", yes: 2.6 errors, and river search has shown the same with a much smaller error. Its size, no: with its 16 pairs of trainings as the unit the error is 1.9, two of its four strangers gave nothing (0.0 ± 4.2 and -1.1 ± 3.5), the file was
@@ -99,21 +99,33 @@ coarse, and no attacker played. For `big-tree` it says next to nothing.
 
 The plan with its rule is `PLAN.md`, written before any counted hand. In short:
 
-- **Who:** `big-tree` itself, with and without search, among five strangers of two kinds: the outside bot's file (somebody else's program, tree, sizes and cards), and a file of our own making with other card groups. Those two decide. The weak tables are a brake. Copies, a coarse file and the outside bot's file in the seat only
-  explain.
-- **Where:** one free machine with 4 cores, tonight, $0. No job on the big machine is needed. Counting only the forks (`../exam/thinker/README.md`) made that possible: in plain chips the same answer would take about a hundred times as many hands.
-- **How sharp:** @@SIZE@@
-- **The rule:** yes, if search is 2.5 errors above zero at **both** strangers and clearly loses at no weak kind. No, if it is clearly behind at one, or if the mean of the two can't be +1 any more. Else the same once more, then it's over.
+- **Who:** `big-tree` itself, with and without search. **One table decides alone: five of the outside bot's file**, somebody else's program, tree, sizes and card groups. It is the only strong stranger here.
+- **Four brakes:** a stranger of our own making (other card groups, 40 minutes of training) and the three weak kinds. They can hold a yes back, they can't make one. Copies, two other files in the seat, two attackers and other settings only explain.
+- **Where:** free machines with 4 cores, tonight, $0. Counting only the forks (`../exam/thinker/README.md`) made that possible: in plain chips the same answer would take about a hundred times as many hands.
+- **How sharp:** 40,000 hands at the table that decides, an error of about 0.35. A search that truly wins 2 gets its yes nearly always, 1.5 in 92 of 100 cases on the first reading, 1 in 50. One that wins nothing gets a yes in fewer than 1 of 100.
+- **Yes:** at least 2.5 errors above zero **and** at least +1 at the outside bot, no brake 2.5 errors below zero, and more than river search alone wins there.
+- **No:** 2.5 errors below zero, or +1 is out of reach (the figure plus 2 errors is under it), or the flop and the turn add nothing to the river.
+- **Neither:** the same table once more on fresh hands, both halves together at 2.8 errors. Then it is over. A brake that trips gets the same second look.
+
+What follows from each answer:
+
+| Answer | What it means | What next |
+| --- | --- | --- |
+| **Yes** | Search on the plain file wins against one kind of strong stranger | Steps 3 to 5 of section 4, each with its own yes from the owner. The turn solved to its end can be put back there: it can only play better |
+| **Level** | If it wins, it wins less than about 1 | Not worth a searcher that costs seconds a decision. The way on is a better guess of the others' hands, not a faster search |
+| **No** | The wrong guess costs more than search repairs, even on `big-tree` | The road ends here until the guess is better |
+
+**What isn't in it:** attackers don't decide. Two short rows show them for the first time (`fcpa6` and `wide-t`, 10,000 and 1,000 hands), but the real test of them is step 4 of section 4 and costs $3 to $9. The brakes are blunt: "no brake tripped" means "no big loss" (each error about 0.5), not "no loss".
 
 ## 4. What the real thing costs
 
-**The first line, measured on 26 December, 00:28 UTC, on `big-tree` itself** (`big-tree-small`, sha256 05a2ae68...), on one core of a free machine with other programs beside it, among five copies, practice seeds, 430 hands:
+**What thinking costs, measured on `big-tree` itself** (`big-tree-small`, sha256 05a2ae68...) on practice hands among five copies. The quick setting is mine (430 hands, one core, other programs beside it), the test's setting is the manager's (38 hands, 17 decisions, a free machine):
 
-| | Full search, values on the spot | River search |
-| --- | --- | --- |
-| A decision | 1.3 s on one core | 0.01 s |
-| A hand, all its decisions together | 0.6 s | 0.005 s |
-| Memory | 3.4 GB, no tables | the same |
+| | The test's setting: `98/16/s60`, turn `48/400/s200` | A quicker one: `98/8/s60`, turn `48/8/s60` | River search |
+| --- | --- | --- | --- |
+| A decision | about 4 s on one core, some flops 9 to 17 s | 1.3 s | 0.01 s |
+| A hand, all its decisions together | 1.8 s | 0.6 s | 0.005 s |
+| Memory | 3.4 GB, no tables | 3.4 GB | the same |
 
 **The steps to a searching bot that may be adopted.** "Reckoned" means worked out from measured prices, not run. Every paid step waits for the owner's own yes. The audit's plan keeps $20 to $45 for this road.
 
@@ -136,7 +148,7 @@ The plan with its rule is `PLAN.md`, written before any counted hand. In short:
 | **Pots of three and more** | On paper they add nothing among strong files on the river (+0.04 ± 0.02), but a lot at tables of callers (+5.8 ± 2.4). In chips the built version gave +2.32 ± 1.02 on R+. It once lost 24 ± 7 with a bad setting, and a ban stands until four points are shown (`../search_next/river/BAN.md`) | The values on the spot carry over: a player's chance to reach an end is still a turn factor times a river factor, only with three players and 64 versions instead of 16 (an idea, not built). First the ban's four points on the lab file, $0 |
 | **Search before the flop against sizes never learned** | The outside bot's whole lead over `big-tree` (1.23 ± 0.10) comes from such sizes, 73% of it before the flop. **So nothing in this plan touches most of that lead.** Could search answer them instead of a bigger tree? Another session is measuring exactly that tonight (`preflop_search`, branch `claude/trainer-average-1`): a built search (`pfsearch:`) takes 94 ± 6 away from an attacker with many sizes, but reached only 41% of the decisions after a foreign size, because the rest had three or more players | Wait for that page. If it closes half the hole, it is worth more than everything after the flop |
 | **Search together with the council** | Council and river search in one bot weren't shown to add up. The council compares a player with our file, so a searcher under it changes who looks like "one of us" | Simple rule first: the council's move where it has one, else search. The new way of counting can price both on the same hands, $0 on the lab file |
-| **Thinking time a decision** | With values on the spot a hand costs about half a second of thinking on one core, all its decisions together. Pluribus took 1 to 33 seconds a decision on 28 cores | Time isn't the limit now. More of it can go to three things: more drawn cards, the turn to its end, all hands instead of 200 classes. Each can be priced one by one |
+| **Thinking time a decision** | With the test's setting a hand costs about 1.8 s of thinking on one core, all its decisions together. Pluribus took 1 to 33 seconds a decision on 28 cores | Time isn't the limit now. More of it can go to three things: more drawn cards, the turn to its end, all hands instead of 200 classes. Each can be priced one by one |
 | **How to show strength at that level** | The best known bots can't be played. Beating our own files says little | Three yardsticks: `PIR-1.0`, a bot by Pluribus's published method at our size, built by ourselves (`ROADMAP.md`, section 6); the outside bot's biggest file, about half a point stronger than the one we have by its author's word, about $5 to fetch and shrink; and the outside bot **with our search on top**, which since tonight can sit at a table as an opponent |
 
 ## The manager's five points of 23:26 UTC
