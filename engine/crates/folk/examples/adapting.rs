@@ -12,6 +12,7 @@
 //! has taught, so they drift as far by luck alone and learn nothing. `fixed:A:B:C:D`: the four habits are turned from the first hand and stay there.
 //! `big:A:B:C:D`: the same, and whoever raises before the flop raises big, to [`BIG`] big blinds (one more for each limper), or to so many times a bet that stands.
 //! `tiny:A:B:C:D`: the same as `fixed`, and whoever would check after the flop bets one big blind instead; their other bets stay. `both:A:B:C:D`: big and tiny.
+//! `fifth:`, `quarter:`: as `tiny:`, but they bet a fifth or a quarter of the pot, one big blind at least.
 //! `one-WHO`: only the first of the five is so, the other four are still.
 //!
 //! **What a habit is.** The chance of one thing against the other (play on or fold, raise or call, bet or check), with its odds multiplied by e^(turn x level), the
@@ -101,8 +102,8 @@ enum Sort {
     Learn,
     Coin,
     Fixed([f64; HABITS]),
-    /// People who were told a trick, or two: raise big before the flop, bet one big blind after it instead of checking.
-    Told { levels: [f64; HABITS], big: bool, tiny: bool },
+    /// People who were told a trick, or two: raise big before the flop; after it bet this share of the pot, at least one big blind, instead of checking.
+    Told { levels: [f64; HABITS], big: bool, small: Option<f64> },
 }
 
 impl Sort {
@@ -117,8 +118,10 @@ impl Sort {
         let levels: Option<Vec<f64>> = levels.split(':').map(|v| v.parse().ok().filter(|v: &f64| v.abs() <= 1.0)).collect();
         match (word, levels.and_then(|x| <[f64; HABITS]>::try_from(x).ok())) {
             ("fixed", Some(four)) => Ok(Sort::Fixed(four)),
-            ("big" | "tiny" | "both", Some(levels)) => Ok(Sort::Told { levels, big: word != "tiny", tiny: word != "big" }),
-            _ => Err(format!("{name}: still, learn, coin, or fixed, big, tiny, both with :A:B:C:D, each from -1 to 1")),
+            ("big", Some(levels)) => Ok(Sort::Told { levels, big: true, small: None }),
+            ("tiny" | "both", Some(levels)) => Ok(Sort::Told { levels, big: word == "both", small: Some(0.0) }),
+            ("fifth" | "quarter", Some(levels)) => Ok(Sort::Told { levels, big: false, small: Some(if word == "fifth" { 0.2 } else { 0.25 }) }),
+            _ => Err(format!("{name}: still, learn, coin, or fixed, big, tiny, both, fifth, quarter with :A:B:C:D, each from -1 to 1")),
         }
     }
 }
@@ -233,8 +236,8 @@ impl Player for Turning {
             their_raise(&self.person, view, &mut dice)
         } else if x < on {
             view.check_or_call()
-        } else if street > 0 && !faced && matches!(self.sort, Sort::Told { tiny: true, .. }) {
-            view.raise_to(view.big_blind())
+        } else if let (true, Sort::Told { small: Some(share), .. }) = (street > 0 && !faced, self.sort) {
+            view.raise_to(view.big_blind().max((share * view.pot() as f64).round() as nlhe::Chips))
         } else {
             view.check_or_fold()
         }
