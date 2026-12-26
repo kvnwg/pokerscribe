@@ -1,6 +1,6 @@
 # Does our bot that thinks get clearly ahead of the week bot?
 
-**Status: the rule below was written at 12:20 UTC on 26 December 2026, before the first counted hand. C is read (12:33 UTC). D is paused at 14:25 UTC with 1,298 of its 1,440 tables of 50 hands, unread: the machine plays its part of D's exam first, then D's last 142 tables are played and the row is read once.** $0, adopts nothing, changes no gate.
+**Status: the rule below was written at 12:20 UTC on 26 December 2026, before the first counted hand. C is read (12:33 UTC). D is paused at 14:25 UTC with 1,299 of its 1,440 tables of 50 hands, unread: the machine plays its part of D's exam first, then D's last 141 tables are played and the row is read once.** $0, adopts nothing, changes no gate.
 
 ## First result: C
 
