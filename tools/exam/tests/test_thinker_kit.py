@@ -222,30 +222,34 @@ def test_the_exam_judges_the_thinking_alone(cfg, tmp_path, monkeypatch):
     seeds, all_ = {"deals": 1000, "players": [1, 2], "people": 3}, K.parts(cfg)
     of = lambda cfg, name, key: (lambda c: c[c.index(key) + 1])(K.command(cfg, all_[name], 0, 4, seeds, "forks", 4))
     whole, got = rows(cfg, {"strong": 2.0})
-    assert list(K.words(cfg)) == ["full", "D", "D2", "C"]
+    assert list(K.words(cfg)) == ["full", "D", "D2", "C", "C-open"]
     for word in K.words(cfg):
         cfg["candidate"] = word
         for name, part in all_.items():
             arms = dict(zip(K.names_of(cfg, part), of(cfg, name, "--arms").split(",")))
             if "both" in arms:
                 council, searcher = arms["both"].removeprefix("both:").split("|")
+                assert council.startswith("rest=open:") == (word == "C-open") == ("rest" in cfg["searchers"][word]) and "rest=" not in arms.get("council", "")
+                council = council.removeprefix("rest=open:")
                 assert council == arms.get("council", council) and searcher == f"over:{cfg['searchers'][word]['search']}@{of(cfg, name, '--plain')}"
                 assert council.startswith(of(cfg, name, "--plain").replace("blueprint:", "council:", 1) + "&") and council.endswith(cfg["council"])
-                assert ("known=0.01" in searcher, "only=raises" in searcher, "streets=river&" in searcher) == (word != "full", word == "D2", word == "C")
+                assert ("known=0.01" in searcher, "only=raises" in searcher, "streets=river&" in searcher) == (word != "full", word == "D2", word in ("C", "C-open"))
     for own in ({"searcher": "streets=river", "read": cfg["read"] + "+tiny-bets"}, "D&read=never-all-in", "E", None):
         for x in (cfg, whole):
             x["candidate"] = own
         for ask in (lambda: of(cfg, "copies-1", "--arms"), lambda: K.play({**cfg, "judging": seeds}, ["copies-1"]), lambda: K.page(whole, got)):
             with pytest.raises(SystemExit, match="judges the thinking alone"):
                 ask()
-    cfg["candidate"], cfg["searchers"]["own"] = "own", {"search": "streets=river@blueprint:other?read=nearest"}
-    with pytest.raises(SystemExit, match="judges the thinking alone"):
-        of(cfg, "copies-1", "--arms")
+    for own in ({"search": "streets=river@blueprint:other?read=nearest"}, {"search": "streets=river", "rest": "now"}):
+        cfg["candidate"], cfg["searchers"]["own"] = "own", own
+        with pytest.raises(SystemExit, match="judges the thinking alone"):
+            of(cfg, "copies-1", "--arms")
 
 
 def test_one_switch_changes_the_reading_of_both_bots_and_of_nobody_else(cfg, tmp_path, monkeypatch):
     monkeypatch.setenv("W", str(tmp_path))
-    seeds, all_, plain = {"deals": 1000, "players": [1, 2], "people": 3}, K.parts(cfg), cfg["read"]
+    seeds, all_, plain = {"deals": 1000, "players": [1, 2], "people": 3}, K.parts(cfg), cfg["known"]["read"]
+    cfg["read"] = plain
     of = lambda name, key: (lambda c: c[c.index(key) + 1])(K.command(cfg, all_[name], 0, 4, seeds, "forks", 4))
     before = {name: (of(name, "--plain"), of(name, "--arms"), of(name, "--table")) for name in all_}
     whole, got = rows(cfg, {"strong": 2.0})
@@ -284,6 +288,24 @@ def test_fcpa6_plays_the_same_first_round_in_both_halves(cfg, tmp_path, monkeypa
     assert "fcpa6" not in cfg["known"] and (K.whom(cfg, "fcpa6"), K.whom(cfg, "wide-t")) == ("today's best", "the fixed file")
     cfg["his"] = "small"
     assert his() == {"fcpa6"} and "small" in K.needs(cfg, all_["fcpa6"])
+
+
+def test_a_practice_tells_its_noise_and_never_its_figure(cfg, monkeypatch, capsys):
+    monkeypatch.setenv("PRACTICE", "1")
+    monkeypatch.setenv("SMALL", "40")
+    whole, got = rows(cfg, {"strong": 2.0, "weak": 7.77})
+    part = K.parts(whole)["formula-1"]
+    mine = list(got["formula-1"][1].values())
+    noise = K.of_sessions(mine, lambda r: r["arms"][1]["ways"][1] - r["arms"][0]["ways"][1]).se * (40 * part["hands"]) ** 0.5 / 100
+    assert K.spread(whole, part, mine) == f"  spread {noise:.2f}" and noise > 0.1
+    assert K.spread(whole, K.parts(whole)["fcpa6"], list(got["fcpa6"][1].values())) == ""
+    monkeypatch.setattr(K, "load", lambda: got)
+    K.times(whole)
+    said = capsys.readouterr().out
+    assert f"spread {noise:.2f}" in said and "7.77" not in said
+    monkeypatch.delenv("PRACTICE")
+    K.times(whole)
+    assert "spread" not in capsys.readouterr().out
 
 
 def test_no_short_exam(cfg):

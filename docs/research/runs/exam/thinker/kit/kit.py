@@ -7,7 +7,7 @@
     python3 kit.py play PART [PART ..]  # plays them (kit.sh builds the engine first). SHARE=1/3: the first third of each part, SHARE=40-79: those sessions
     python3 kit.py cards small second   # the card tables of these files, before the files come (kit.sh does it with CARDS="small second")
     python3 kit.py pack                 # the rows so far into rows/, unread. Also in the middle of a part
-    python3 kit.py times                # what is there and how long it took, never a result
+    python3 kit.py times                # what is there and how long it took, never a result (of a practice also how noisy the tables are)
     python3 kit.py read                 # the page with the verdict. It says nothing until every row is there
 
 PRACTICE=1: a dry run on practice seeds, SMALL=4 sessions a part, whose page says so. W: the folder for files and rows (~/thinker-exam).
@@ -87,13 +87,13 @@ def parts(cfg, small=None):
 
 
 def searcher(cfg):
-    """What the candidate has and today's best hasn't: search, and nothing else. A mend of its own (another reading, another council) could carry bad thinking through."""
+    """What the candidate has and today's best hasn't: search, and nothing else, and before it the word that says where search rests. A mend of its own (another reading, another council) could carry bad thinking through."""
     word, known_ = cfg["candidate"], words(cfg)
     mine = known_.get(word) if isinstance(word, str) else None
-    if not mine or any(x in mine["search"] for x in ("read=", "@", "|", "council")):
+    if not mine or any(x in mine["search"] for x in ("read=", "@", "|", "council")) or mine.get("rest") not in (None, "open", "late"):
         sys.exit(f"the candidate has to be one word ({' or '.join(known_)}): this exam judges the thinking alone. With a reading or a council of its own, what the mend wins could carry bad thinking "
                  "through (REVIEW.md on claude/exam-thinker-review-1, 05:55 UTC). A mend is a change of the file: it sits by itself first, and then in both bots (\"read\", \"council\")")
-    return mine["search"]
+    return mine["search"], f"rest={mine['rest']}:" if mine.get("rest") else ""
 
 
 def names_of(cfg, part):
@@ -123,8 +123,8 @@ def command(cfg, part, first, count, seeds, program, threads):
     at = lambda name: "{}?tables={}&read={}&map=1".format(*place_of(cfg, name), cfg["read" if name == cfg["file"] else "strangers read"])
     # One file, one reading and one council for both bots. The plain file plays on in every play-out, and it is the attackers' other half.
     file, t = at(cfg["file"]), part["table"]
-    council = f"council:{file}&{cfg['council']}"
-    bots = {"council": council, "both": f"both:{council}|over:{searcher(cfg)}@blueprint:{file}", "same": "same", "cut": f"cut:{council}", "thinker": f"player:think:{file}"}
+    council, (search, rests) = f"council:{file}&{cfg['council']}", searcher(cfg)
+    bots = {"council": council, "both": f"both:{rests}{council}|over:{search}@blueprint:{file}", "same": "same", "cut": f"cut:{council}", "thinker": f"player:think:{file}"}
     given = t in cfg["weak"] or part["kind"] in ("attack", "beside")
     who = t if given else "same" if t == "copies" else \
         "plcp:{}?tables={}".format(*place_of(cfg, t)) if place_of(cfg, t)[0].endswith(".plcp") else "blueprint:" + at(t)
@@ -581,13 +581,22 @@ def page(cfg, got):
     return "\n".join(lines)
 
 
+def spread(cfg, part, rows):
+    """A practice's noise, for the size (../sizes.py): one hand's spread of both minus council in big blinds, small pots looked at less often. Never the figure itself."""
+    bots, w = names_of(cfg, part), best_way(cfg, part)
+    if "both" not in bots or "council" not in bots or len(rows) < 2:
+        return ""
+    at, hands = [bots.index(b) for b in ("both", "council")], sum(r["hands"] for r in rows)
+    return f"  spread {of_sessions(rows, lambda r: r['arms'][at[0]]['ways'][w] - r['arms'][at[1]]['ways'][w]).se * math.sqrt(hands) / 100:.2f}"
+
+
 def times(cfg):
     all_, got, whole = parts(cfg, small()), load(), 0.0
     for name, part in all_.items():
         rows = got.get(name, ([], {}))[1].values()
         n, s = sum(r["hands"] for r in rows), sum(r["seconds"] for r in rows)
         whole += s / 3600
-        print(f"{name:16} {len(rows):6} of {part['sessions']:6} sessions" + (f"  {s / n:7.3f} core seconds a hand  {s / 3600:6.1f} core hours" if n else ""))
+        print(f"{name:16} {len(rows):6} of {part['sessions']:6} sessions" + (f"  {s / n:7.3f} core seconds a hand  {s / 3600:6.1f} core hours" if n else "") + (spread(cfg, part, rows) if practice() else ""))
         if "again" in part and n:
             both, other = twice(got, part)
             print(f"    {both} sessions are here from both machines, {other or 'none'} came out different")
