@@ -20,13 +20,20 @@
 - **What the manager asked besides: what would a doubling of all groups bring?** By the curve through 36, 60 and 200 groups +0.07 (0.03 to 0.14), and four times the memory +0.10 (0.04 to 0.23). **I wouldn't trust that curve:** `flopturn` alone brought 0.46, much more than the curve gives to any number of groups. So the gain doesn't die down as fast as it says, or it hangs on the street more than on the number.
 - **What it costs:** 7,978,545,695 places instead of 5,496,955,745, about 116 GB instead of 80, on the same machine. The training's cap stays at $6.50. The check for holes afterwards needs a larger machine, cap $10.50 instead of $5.00 (the kit's page).
 
+**Why do all three rows lose at the folk?** (Asked by the manager; read from the rows of look 1 at 15:51 UTC, no new hands.) **The loss comes with the 1,000 groups on the flop. Why, the rows don't show.**
+
+- **It isn't finer cards as such.** From 60 to 200 groups on every street the small tree gained at the folk, +0.92 ± 0.52 and +0.72 ± 0.53. From 36 to 60 nothing changed (-0.16 and -0.23). Only the three rows with 1,000 on the flop lose, and the finer turn gives a part back (`flopturn` minus `flop` +0.55 ± 0.26).
+- **It isn't a few big pots or a few people.** Without the largest 1% of the tables each way, or even 25%, `flopturn`'s loss is the same (-0.97, -0.96). The same people sit at the same table number in all five sets, and no table loses more than luck explains. So it is a small, even loss everywhere: 50.9% of the tables are behind instead of half.
+- **What I suspect, not shown:** too little practice. With 1,000 groups each flop group gets a fifth of the rounds, and real people often take lines that the file rarely met in training. The formula players take the usual ones. **Written before the early files are read: if that is it, the loss at the folk is larger after 7 million rounds than after 20.** If it's the same or smaller, my suspicion is wrong.
+- **If it is practice, `five` at full size stands nearer to the files after 7 million rounds in rare spots.** So the folk's line there is the one to look at.
+
 **The next step on every machine (15:50 UTC, asked by the manager): no more second sets, the files after 7 million rounds instead.** No rule reads them. They are a warning light: if `flopturn` were clearly behind `k200` there, the manager stops and asks the owner. Pull first. A table that is there isn't played again, and since 15:50 the weak tables are in it (about 5 minutes more).
 
 | Machine | The command, after `git pull origin claude/shared-tree-1` |
 | --- | --- |
 | 2 | `M=2 SETS=1 bash docs/research/runs/shared_tree/finer_five.sh` (only the weak tables are missing) |
-| 3 | `M=3 SETS=1 ...`, once the one that runs has ended |
-| 4 | Stop set 2. Then `M=4 SETS=1 ...` |
+| 3 | `M=3 SETS=1 bash docs/research/runs/shared_tree/finer_five.sh`, once the one that runs has ended |
+| 4 | Stop set 2. Then `M=4 SETS=1 bash docs/research/runs/shared_tree/finer_five.sh` |
 | The fifth | Its own folders and words as before, `SETS=2`. Its second set may end first if its trainings are through |
 | The writer's | Set 1, behind the attacker's first figure (below) |
 
