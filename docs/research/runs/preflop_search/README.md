@@ -1,6 +1,6 @@
 # Does a search before the flop close the hole at foreign bet sizes? ($0)
 
-**Status (13:20 UTC, 26 December): the big-raise patch (part 7), `from=1.6`, has passed, one question at the second asking.** For the file alone it passes every question. Under the council `amateur` missed its bar at the first reading (-1.02 ± 0.64 from 10,800 hands) and passed at the second (-0.51 ± 0.56 from 48,000 fresh hands, down to -1.64, and -2 is allowed). With it and the reading rule `tiny-first` together, a learner who never saw our file wins +11 ± 11 bb/100 from five of it after a million hands; from the plain file it wins 488 ± 9. The attacker LBR6-wide-T wins 176.7 ± 4.6 instead of 311.2 ± 4.4. The patch costs nothing at the three weak tables (+0.10 ± 0.04) and wins a little among the outside bot (+0.11 ± 0.03). **The two patches before it are out** (parts 5 and 6: they win at the outside bot's tables and lose elsewhere), and the search itself doesn't close the hole in the lab (-0.08 ± 0.06). Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
+**Status (13:22 UTC, 26 December): the big-raise patch (part 7), `from=1.6`, has passed, one question at the second asking.** For the file alone it passes every question. Under the council `amateur` missed its bar at the first reading (-1.02 ± 0.64 from 10,800 hands) and passed at the second (-0.51 ± 0.56 from 48,000 fresh hands, down to -1.64, and -2 is allowed). With it and the reading rule `tiny-first` together, a learner who never saw our file wins +11 ± 11 bb/100 from five of it after a million hands; from the plain file it wins 488 ± 9. The attacker LBR6-wide-T wins 176.7 ± 4.6 instead of 311.2 ± 4.4. The patch costs nothing at the three weak tables (+0.10 ± 0.04) and wins a little among the outside bot (+0.11 ± 0.03). **The two patches before it are out** (parts 5 and 6: they win at the outside bot's tables and lose elsewhere), and the search itself doesn't close the hole in the lab (-0.08 ± 0.06). Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
 
 **For a five-year-old:** our robot has learned answers to a few raises. If somebody raises by another amount, it takes the answer to the nearest one it knows, and that is often wrong. Can it work out a better answer while it sits there?
 
@@ -399,7 +399,7 @@ OURS=.../strategy.bps TABLES=.../k200 X=engine/target/release/examples OUT=some/
 
 Every row of what follows is in `results/big.tar.xz` (the learners' own files and the patch stay on the machine).
 
-**The first training** (1,319,016, 150 minutes, 1,221 million rounds, 7,830 lines, 15 MB, sha256 22933d05...) was over at 08:16 UTC, 26 December. All figures are measured, bb/100, and read once.
+**The first training** (1,319,016, 150 minutes, 1,221 million rounds, 7,830 lines, 15 MB) was over at 08:16 UTC, 26 December. The patch file has 14,931,946 bytes and the sha256 `22933d05c84d43b05dc46999e1b02b3f5c3b882da717163e674111d3388295ed`. All figures are measured, bb/100, and read once.
 
 **Questions 3 and 5, read at 08:28 UTC. `from=1.3` is out, `from=1.6` costs nothing at a weak table:**
 
@@ -503,7 +503,7 @@ Every row of what follows is in `results/big.tar.xz` (the learners' own files an
 - By street, looked at afterwards: +0.05 ± 0.09 before the flop, -0.27 ± 0.16 on the flop, -0.03 ± 0.14 on the turn, -0.26 ± 0.44 on the river. The loss on the river in the first reading (-0.82 ± 0.45) didn't come back at that size.
 - The council itself wins 14.9 ± 1.0 more than the file at these tables, on the plain file.
 
-**The last row of question 1, read at 13:18 UTC: the half before the flop is closed.** Learners with many sizes only before the flop, a million hands, 2 trainings, against five of the patched file (`from=1.6`, the file alone, without `tiny-first`), bb/100:
+**The last row of question 1, read at 13:17 UTC: the half before the flop is closed.** Learners with many sizes only before the flop, a million hands, 2 trainings, against five of the patched file (`from=1.6`, the file alone, without `tiny-first`), bb/100:
 
 | How they play | From the plain file | From the patched file | Less by |
 | --- | --- | --- | --- |
