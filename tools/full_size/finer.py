@@ -5,11 +5,12 @@ tools/full_size/one_tree.py's training with card tables of the new file's own, a
 - the new file's card tables go to the machine beside `k200`, which `big-tree` and R4 were trained with. Each file plays with its own. That is another
   job, tools/full_size/finer_job.py.
 
-``ROWS`` has a line for each: the groups on the flop, the turn and the river, how the tables are built, and their sha256. A line without them can't be
+``ROWS`` has a line for each: the groups on the flop, the turn and the river, how the tables are built, and their sha256 (finer_tables.json). A line without them can't be
 launched, and neither can tables on this machine that are others. Nothing here is used by a launch with 200 groups, whose config and settings stay as
 they are to the byte. ``one_tree/prepare.py`` takes a line by ``--cards``. Standard library only."""
 from __future__ import annotations
 
+import json
 import math
 import os
 import subprocess
@@ -27,15 +28,15 @@ PROGRAM = os.path.join(K.ROOT, "engine", "target", "release", "abstraction-build
 STREETS = ("flop.abs", "turn.abs", "river.abs")
 PLAIN = {t: x["sha256"] for t, x in MC.K200["files"].items()}       # k200's
 ABOUT = O.ABOUT.replace("tools/full_size/one_tree.py", "tools/full_size/finer.py, with card groups of its own")
-# ``build``: what `abstraction-build build` is told, {k200} the folder of those tables. The sums are the ones that stand on FINER_FIVE.md, from the tables
-# that its test plays with. ``None``: not known yet.
+# The sums are the ones on FINER_FIVE.md, from the tables that its test plays with. ``None``: not known yet. A file of its own, so that a sum that comes late
+# doesn't change the program that has had its dry run.
+with open(os.path.join(K.RUNS, "next_tree", "one_tree", "finer_tables.json"), encoding="utf-8") as _f:
+    SUMS = json.load(_f)
+# ``build``: what `abstraction-build build` is told, {k200} the folder of those tables.
 ROWS: Dict[str, dict] = {
-    "flop": {"groups": (1000, 200, 200), "folder": "k200-flop", "build": "--flop 1000 --streets flop --over {k200}",
-             "sums": {**PLAIN, "flop.abs": "290d46112ce4e6784971cc85a75c737d1d1e9b7d2a7fa55a594e4b31718aeb57"}},
-    "flopturn": {"groups": (1000, 550, 200), "folder": "k200-flopturn", "build": "--flop 1000 --turn 550 --streets turn,flop --over {k200}",
-                 "sums": {**PLAIN, "turn.abs": None, "flop.abs": None}},
-    "flopriver": {"groups": (1000, 200, 300), "folder": "k200-flopriver", "build": "--flop 1000 --turn 200 --river 300",
-                  "sums": {"river.abs": None, "turn.abs": None, "flop.abs": None}},
+    "flop": {"groups": (1000, 200, 200), "folder": "k200-flop", "build": "--flop 1000 --streets flop --over {k200}", "sums": SUMS["flop"]},
+    "flopturn": {"groups": (1000, 550, 200), "folder": "k200-flopturn", "build": "--flop 1000 --turn 550 --streets turn,flop --over {k200}", "sums": SUMS["flopturn"]},
+    "flopriver": {"groups": (1000, 200, 300), "folder": "k200-flopriver", "build": "--flop 1000 --turn 200 --river 300", "sums": SUMS["flopriver"]},
 }
 CHECKPOINT, MORE_MEMORY = 12, 18        # bytes a number in the training, and the GB that one_tree's `five` counts beside them
 FILES = 23                              # GB: R4 and big-tree, 5.9 and 16.5
@@ -74,7 +75,7 @@ def tables(f: dict) -> dict:
     """The new file's card tables where they lie here, each looked at by its sha256, and where the rented machine has them."""
     x, files = row(f), {}
     if None in x["sums"].values():
-        raise SystemExit(f"{f['cards']}: the sha256 of its card tables isn't in tools/full_size/finer.py yet: stop")
+        raise SystemExit(f"{f['cards']}: the sha256 of its card tables isn't in one_tree/finer_tables.json yet: stop")
     here = os.path.join(LOCAL, x["folder"])
     for t in STREETS:
         path = os.path.join(here, t)
@@ -92,7 +93,7 @@ def build(name: str) -> str:
     x = row(f)
     here, k200 = os.path.join(LOCAL, x["folder"]), os.path.join(LOCAL, "k200")
     if None in x["sums"].values():
-        raise SystemExit(f"{name}: the sha256 of its card tables isn't in tools/full_size/finer.py yet: stop")
+        raise SystemExit(f"{name}: the sha256 of its card tables isn't in one_tree/finer_tables.json yet: stop")
     if not os.path.exists(here):
         if not os.path.exists(PROGRAM):
             raise SystemExit(f"{PROGRAM} isn't built: stop")

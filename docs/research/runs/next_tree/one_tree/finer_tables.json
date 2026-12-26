@@ -1,0 +1,18 @@
+{
+ "about": "The sha256 of the card tables of each row of finer cards (tools/full_size/finer.py), as they stand on ../../shared_tree/FINER_FIVE.md, from the machine that built them for its test. null: not known yet, and the kit refuses that row.",
+ "flop": {
+  "flop.abs": "290d46112ce4e6784971cc85a75c737d1d1e9b7d2a7fa55a594e4b31718aeb57",
+  "turn.abs": "5fca9a892093d47fd4259a2c93bf0d344064f032872753f4cb924900d220254e",
+  "river.abs": "2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325"
+ },
+ "flopturn": {
+  "flop.abs": "bdfcbdc2bd837cf3a97747e4e876e8a25e60a00c1527b8a06a92bba2557d1545",
+  "turn.abs": "1c093a82c1292434bc9b9d042c8188e2970d9be6166c1a9e551b9eb33130d7e3",
+  "river.abs": "2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325"
+ },
+ "flopriver": {
+  "flop.abs": null,
+  "turn.abs": null,
+  "river.abs": null
+ }
+}
