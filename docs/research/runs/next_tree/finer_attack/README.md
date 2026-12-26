@@ -1,6 +1,6 @@
 # Do finer cards make our file easier to attack? The plan ($0)
 
-**Written on 26 December 2026 at 14:41 UTC, before anything here was trained.** It adopts nothing and stops nothing. The rule that chooses the cards stays the one of [`../../shared_tree/FINER_FIVE.md`](../../shared_tree/FINER_FIVE.md). This page puts one more figure beside its answer.
+**Written on 26 December 2026 at 14:40 UTC, before anything here was trained.** It adopts nothing and stops nothing. The rule that chooses the cards stays the one of [`../../shared_tree/FINER_FIVE.md`](../../shared_tree/FINER_FIVE.md). This page puts one more figure beside its answer.
 
 **Like you're five.** The bot sorts hands into drawers. With more drawers it tells hands apart better, but each drawer gets less practice. Somebody who knows our book looks for drawers with too little practice. Does he win more when there are more drawers?
 
