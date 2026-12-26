@@ -46,12 +46,22 @@ made() {
     "$Q" train "$L/groups$g.bin" "$L/$name.sums" --rounds "$rounds" --seed "$seed" --keep 30 "$@" 2>> "$OUT/$name-training.txt" || return 1
   fi
   say "trained $name"
+  cut || return 1
   if [ -s "$L/$name.sums.s20" ]; then "$Q" export "$L/groups$g.bin" "$L/$name.sums.s20" "$L/$name-third.bin" $CUT --river off >> "$OUT/$name-training.txt" && rm "$L/$name.sums.s20" || return 1; fi
   "$Q" export "$L/groups$g.bin" "$L/$name.sums" "$L/$name-river.bin" $CUT --river on >> "$OUT/$name-training.txt" || return 1
-  "$Q" export "$L/groups$g.bin" "$L/$name.sums" "$L/$name.new" $CUT --river off >> "$OUT/$name-training.txt" && mv "$L/$name.new" "$L/$name.bin" && rm "$L/$name.sums"
+  "$Q" export "$L/groups$g.bin" "$L/$name.sums" "$L/$name.new" $CUT --river off >> "$OUT/$name-training.txt" && mv "$L/$name.new" "$L/$name.bin" || return 1
   sha256sum "$L/$name"*.bin >> "$OUT/$name-training.txt"
 }
-CUT="--seen 200 --few 30"
+# Which rows the bot's file keeps, as in the sealed one's: worked out while these trainings run (cut.txt, from the branch if this copy hasn't got it yet).
+cut() {
+  local at=docs/research/runs/quick_bot/programs/cut.txt try
+  for try in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    CUT=$(cat "$at" 2> /dev/null) && [ -n "$CUT" ] && break
+    git fetch -q origin claude/quick-bot-1 && CUT=$(git show FETCH_HEAD:$at 2> /dev/null) && [ -n "$CUT" ] && break
+    say "waiting for cut.txt"; sleep 300
+  done
+  [ -n "$CUT" ] && say "the file keeps rows by: $CUT"
+}
 source "$HERE/programs/rows.sh"
 bot() { echo "quick:$L/$1.bin?groups=$L/groups${2:-200}.bin"; }
 WEAK="formula amateur learned folk"
@@ -88,6 +98,9 @@ case $PART in
     [ -s "$L/B/B-small.plcp" ] || BIN=$BIN bash docs/research/runs/outside_bot/small/get.sh "$L/B" 4 || exit 1
     export B="plcp:$L/B/B-small.plcp?tables=$L/B/buckets-200"
     for ((from = 0; from < 12000; from += 1000)); do table sealed five-outside "$SEALED" $from $((from + 1000)) && table big-tree five-outside "$BIG" $from $((from + 1000)) || exit 1; done;;
+  try)        # the script itself, on practice seeds, two minutes
+    export SEED=1319615; made try 200 1319613 0.3 --snaps 20 && for x in try try-third; do table $x learned "$(bot $x)" 0 4 && attack $x fcpa6 "$(bot $x)" 0 8 && attack $x wide-t "$(bot $x)" 0 4 || exit 1; done &&
+      table try-no-river folk "$(bot try-river)&river=off" 0 4 && table try-cut formula "cut:0.2:$(bot try)" 0 4 && table try five-sealed "$(bot try)" 0 4;;
   *) echo "no part is called $PART"; exit 1;;
 esac || { say "PART $PART STOPPED"; exit 1; }
 to=$HERE/rows/$PART; mkdir -p "$to"; say "PART $PART DONE, unread: commit $to"

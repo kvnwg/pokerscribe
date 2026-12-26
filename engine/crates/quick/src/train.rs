@@ -387,14 +387,14 @@ impl Table {
     }
 }
 
-/// Everything counted in training: the rows' keys, then six sums for every hand group.
+/// Everything counted in training: the rows' keys, then six sums for every hand group. The file is there only when it is whole.
 fn save(table: &Table, path: &str) {
     let mut rows: Vec<(u64, usize)> = (0..SLOTS).filter_map(|i| {
         let k = table.keys[i].load(Ordering::Relaxed);
         (k != 0).then(|| (k, table.place[i].load(Ordering::Relaxed) as usize))
     }).collect();
     rows.sort_unstable();
-    let mut f = std::io::BufWriter::new(std::fs::File::create(path).unwrap());
+    let mut f = std::io::BufWriter::new(std::fs::File::create(format!("{path}.new")).unwrap());
     f.write_all(&(rows.len() as u64).to_le_bytes()).unwrap();
     rows.iter().for_each(|r| f.write_all(&r.0.to_le_bytes()).unwrap());
     for (k, p) in rows {
@@ -402,6 +402,8 @@ fn save(table: &Table, path: &str) {
             table.cell(p + g).sum.iter().for_each(|x| f.write_all(&x.to_le_bytes()).unwrap());
         }
     }
+    f.flush().unwrap();
+    std::fs::rename(format!("{path}.new"), path).unwrap();
 }
 
 /// Makes the bot's file from the counts: how many rows; each row's key; then its chances, a byte a
