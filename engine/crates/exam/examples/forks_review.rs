@@ -4,7 +4,7 @@
 //! the file never uses, so that a hand often holds several changed moves. They cost nothing to ask, so chips can be played by the tens of millions.
 //!
 //! ```text
-//! forks_review CASE SEED NUMBERS HANDS PAIRS WHOLE_FROM [THREADS] [ARMS] [WAYS]     CASE: strong lone copies lone-copies formula amateur learned fcpa6
+//! forks_review CASE SEED NUMBERS HANDS PAIRS WHOLE_FROM [THREADS] [ARMS] [WAYS]     (FIRST=n: from this table number on)     CASE: strong lone copies lone-copies formula amateur learned fcpa6
 //! ```
 use std::sync::Arc;
 
@@ -189,7 +189,8 @@ fn main() {
     let job = Job { plain: file, arms, five, lone: matches!(case, "lone" | "lone-copies" | "fcpa6"), players: 1_316_601, seed, hands, pairs, ways, whole_from: whole };
     let pool = rayon::ThreadPoolBuilder::new().num_threads(a.get(6).map_or(4, |x| x.parse().expect("threads"))).build().expect("threads");
     let from = std::time::Instant::now();
-    let rows: Vec<_> = pool.install(|| (0..numbers as u32).into_par_iter().with_max_len(1).map(|n| job.row(n as u64).expect("a row")).collect());
+    let first = way("FIRST", 0.0) as u32;
+    let rows: Vec<_> = pool.install(|| (first..first + numbers as u32).into_par_iter().with_max_len(1).map(|n| job.row(n as u64).expect("a row")).collect());
     println!("{case} whole_from {whole}: {} hands, {:.0} s", numbers * hands, from.elapsed().as_secs_f64());
     for (i, name) in names.iter().enumerate() {
         let of = |f: &dyn Fn(&exam::forks::Sums) -> f64| stats(&rows.iter().map(|r| f(&r.arms[i]) / hands as f64).collect::<Vec<_>>());
