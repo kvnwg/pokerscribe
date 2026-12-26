@@ -14,3 +14,15 @@
 2026-12-26T15:51:48Z amateur-late-2.jsonl done, 12 s
 2026-12-26T15:52:01Z learned-late-2.jsonl done, 14 s
 2026-12-26T15:52:02Z machine 3 finished, finer cards
+2026-12-26T16:18:10Z waits for five's games and the habits
+2026-12-26T16:18:10Z train turn, set 2
+2026-12-26T16:31:14Z five-b-turn-2.jsonl done, 39 s
+2026-12-26T16:31:53Z in-b-turn-2.jsonl done, 38 s
+2026-12-26T16:32:27Z five-third-turn-2.jsonl done, 35 s
+2026-12-26T16:33:06Z in-third-turn-2.jsonl done, 39 s
+2026-12-26T16:33:45Z five-lean-turn-2.jsonl done, 39 s
+2026-12-26T16:34:25Z in-lean-turn-2.jsonl done, 40 s
+2026-12-26T16:34:57Z folk-turn-2.jsonl done, 33 s
+2026-12-26T16:35:00Z formula-turn-2.jsonl done, 3 s
+2026-12-26T16:35:03Z amateur-turn-2.jsonl done, 3 s
+2026-12-26T16:35:07Z learned-turn-2.jsonl done, 3 s
