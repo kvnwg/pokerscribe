@@ -7,6 +7,19 @@
 | Lab file, 20 card groups: 5 hands, 12 decisions | 120.4 s | 19.4 s | 6.2 |
 | Outside bot's small file, 200 groups like big-tree: 3 hands, 7 decisions | 70.7 s | 14.3 s | 4.9 |
 
+**Is it the same bot?** Old and new engine asked the same questions, every answer compared byte by byte:
+
+| What | Hands | Decisions | That differ |
+|---|---:|---:|---:|
+| The river alone (`streets=river&blind=0.2&known=0.01`), lab file | 400 | 983, of them 182 river solves | **0** |
+| The river alone, outside bot's file | 400 | 1,037, of them 195 river solves | **0** |
+| New engine with its wide path switched off against itself, lab file | 100 | 252 | **0** |
+| The same, outside bot's file | 60 | 154 | **0** |
+| Old against new, full search, lab file | 400 | 1,007 | running |
+| Old against new, full search, outside bot's file | 60 | 154 | running |
+
+The river has its own solver, which this work didn't touch: today's bot that thinks on the river alone gets no faster and doesn't change.
+
 $0, one free machine. Seeds 1,319,781 to 1,319,790 (block "search-speed"). The plan and the first profile below were written at 10:13 UTC, before any change of code.
 
 The bot: `over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01@FILE`. Its exam would take 16 hours on 15 machines. **Goal: half the time, with the same answers.** Anything above
