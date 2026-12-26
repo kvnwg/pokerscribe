@@ -1,11 +1,12 @@
 //! `exam::forks`: the sum over the forks is what the bot wins more than its plain file.
 
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
 use arena::View;
 use cfr::{Game, Node};
 use council::agent::{Council, Fixed, Options};
-use exam::forks::{Arm, Five, Hands, Job, Plays, Remembers, Sums};
+use exam::forks::{Arm, Five, Hands, Job, Plays, Remembers, Sums, HERO};
 use exam::minds::{Both, Noted};
 use exam::Kind;
 use lbr::{ActionProbs, PublicState, Strategy};
@@ -231,6 +232,44 @@ fn a_bot_that_remembers_too() {
         let mut job = job(vec![Arm { plays: Plays::Remembers(Arc::new(new)), same_before_flop: true }], five, lone);
         job.pairs = 40;
         agrees(&job, 400);
+    }
+}
+
+/// It plays as the file, and counts how often it is asked to think after the one who sits alone has folded.
+struct Counts {
+    rests: bool,
+    late: Arc<AtomicUsize>,
+}
+
+impl Remembers for Counts {
+    fn begin_session(&mut self, _: u64) {}
+    fn begin_hand(&mut self, _: &View<'_>) {
+        self.rests = false;
+    }
+    fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)> {
+        let mut out = ActionProbs::new();
+        let state = search::agents::visible_state(view);
+        self.late.fetch_add(usize::from(!self.rests && state.is_folded(HERO)), Ordering::Relaxed);
+        PLAIN.action_probs(&PublicState::new(&state), view.hole(), &mut out);
+        out.as_slice().to_vec()
+    }
+    fn end_hand(&mut self, _: &View<'_>) {}
+    fn rest(&mut self) {
+        self.rests = true;
+    }
+}
+
+/// Five bots that remember play the hand to its end among themselves. Nothing counts there, so they needn't think, unless every hand is to be played in full.
+#[test]
+fn nobody_thinks_where_nothing_counts_any_more() {
+    for whole_from in [0.0, 20.0] {
+        let late = Arc::new(AtomicUsize::new(0));
+        let seen = Arc::clone(&late);
+        let new = move || Box::new(Counts { rests: false, late: Arc::clone(&seen) }) as Box<dyn Remembers>;
+        let mut job = job(vec![Arm { plays: Plays::Remembers(Arc::new(new)), same_before_flop: true }], Five::Strong(Arc::new(PLAIN)), true);
+        job.whole_from = whole_from;
+        job.row(0).unwrap();
+        assert_eq!(late.load(Ordering::Relaxed) == 0, whole_from > 0.0);
     }
 }
 

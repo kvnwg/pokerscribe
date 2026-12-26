@@ -165,8 +165,8 @@ pub struct Job {
     pub ways: Vec<Hands>,
     /// A hand whose pot at the flop is smaller than this many big blinds is looked at with a chance of its pot over this, and then
     /// counts as many times more. 0: every hand. A bot that remembers sees every hand to its end and plays on in one that isn't looked at,
-    /// by its cheaper play if it has one ([`Remembers::rest`]). Its notes then come partly from hands played so, the one thing in here that
-    /// isn't exact for it.
+    /// or in which nothing can count any more because the one who sits alone has folded, by its cheaper play if it has one
+    /// ([`Remembers::rest`]). Its notes then come partly from hands played so, the one thing in here that isn't exact for it.
     pub whole_from: f64,
 }
 
@@ -424,8 +424,13 @@ impl Job {
             _ => None,
         };
         while let Some(seat) = state.current_player() {
-            if state.is_folded(HERO) && !remembers {
-                break;
+            if state.is_folded(HERO) {
+                if !remembers {
+                    break;
+                }
+                if self.whole_from > 0.0 {
+                    minds.iter_mut().flatten().for_each(|m| m.rest());
+                }
             }
             if !flop && state.street() != Street::Preflop && self.whole_from > 0.0 && arm.is_some() {
                 flop = true;

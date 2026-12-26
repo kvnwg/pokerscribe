@@ -111,7 +111,7 @@ Each line needs the owner's yes. **All of it is for bots that think. Nothing cha
 2. **OPEN: the noise on `big-tree` itself.** The figures above are a lab file's, whose cards are sorted into 10 groups instead of 200. `claude/one-bot-1` plays the real pair at the three weak tables. If its spread is a third larger, the same error takes 1.8 times the hands.
 3. **A bug that only real thinking shows.** With real search the chips are too noisy to see a small one. Two rows with quick searchers narrow it (rule 8).
 4. **A few big pots carry most of the noise,** the ten largest hands of a row of 5,000 about 70% of it. In a short run the stated error is itself uncertain. The page of an exam names that share.
-5. **The council's notes come partly from hands without search,** where a small pot isn't looked at. It is the one thing that isn't exact. Search changes few moves and the notes are about the others, so I expect nothing that can be seen, and haven't measured it.
+5. **The council's notes come partly from hands without search,** where a small pot isn't looked at, or where the one stranger among five of the bot has folded. It is the one thing that isn't exact. Search changes few moves and the notes are about the others, so I expect nothing that can be seen, and haven't measured it.
 6. **The strangers' limit is read on their average,** as for plain files today. The bad bot lost 3.5 among one kind of stranger and won 3.1 among another. What stopped it for certain was a weak table.
 7. **The attackers are no cleverer than today.** An attacker who learns during a session doesn't exist in our exam, for files either.
 

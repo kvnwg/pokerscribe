@@ -13,7 +13,7 @@ In plain words: this folder lets ten small free computers sit one exam together.
 
 - **The bot:** `big-tree` with today's council and search under it. **Against:** the same bot without search, on the same cards.
 - **The parts:** each table twice (`-1` and `-2`, on cards of their own), each strong file alone among five of the bot (`alone-...`), the two attackers, and three checks of the exam itself.
-- **A stop costs one piece,** about ten minutes. The same command goes on. `kit.py pack` packs what is there at any time, so that it can be committed.
+- **A stop costs one piece,** about ten minutes. The same command goes on (tried on 26 December: a part was cut off in the middle, and only that piece was played again). `kit.py pack` packs what is there at any time, so that it can be committed.
 - **Nobody reads early.** `kit.py times` shows hours and never a result. `kit.py read` gives no figure until every session of every part is there, made with the same settings and the same engine.
 - **It says nothing if its own checks fail:** the file under a second name must read exactly 0, a bot asked about all its hands must say the same for its own, a bot that is bad for certain must be refused, and a quick bot's changed moves must agree with its plain chips.
 
