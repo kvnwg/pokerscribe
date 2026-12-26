@@ -12742,6 +12742,15 @@ Page: `runs/search_next/river/truth/BIG_TREE_RESULTS.md`, bb/100:
 - On the outside bot's file the same search lost at `learned`. No match with `big-tree` stands beside the instrument yet.
 - Seed 1,318,641, practice 1,318,650.
 
+## A training round that does more at 200 card groups: nothing on the list is worth it (26 Dec 2026, $0)
+
+`runs/trainer_more/README.md`. The fast trainer's lead shrinks from 23 times to about 4 with 200 card groups. Eight ideas for more out of a round were weighed; the best one was built and tried on three players, 200 groups, one thread.
+
+- **Paying every all-in by five boards instead of one** (exact on average, tested over 6 million deals): +0.48 ± 0.07 after 1.65 million rounds and **+0.20 ± 0.05** after 6.6 million, at equal rounds, against a stranger. That is worth about 10% more training (estimated), and it costs 12% more time
+  (measured). By the rule written before the last pair: no.
+- **With 10 blinds, all in or fold, it is worth about four times the training for 38% more time.** Kept as a patch for a tournament file, not in the engine.
+- So the proposed full-size training needn't wait for the trainer.
+
 ## Models fitted to each player win a little more, just enough for a yes, mostly from one kind (26 Dec 2026, $0)
 
 **Question:** is the next council (V2) worth more if each of its models is corrected towards what the player really does (`pull=1:1:0.03`)? `docs/research/runs/council/fitting/`. Plan, rule, sizes and seeds (1,318,771 to 1,318,800) before the first counted hand. Lab file, offline.
