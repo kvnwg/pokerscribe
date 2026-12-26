@@ -10,13 +10,14 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 OUT = os.path.join(HERE, "five_machines.json")
-# Which files lie on each machine, as its own rows of C's and D's exams show, and how many hours after the first ones it can begin (the manager, 26 December 2026, 23:28 UTC).
+# Which files lie on each machine, as its own rows of C's and D's exams show, and how many hours after the first ones it can begin (the manager,
+# 26 December 2026, 23:28 UTC: eight are free now, eight from about 01:30). exam-thinker-review-1 first looks for hidden holes in this very bot, about 5 hours.
 ALL = ["five", "big-tree"]
-MACHINES = [("exam-thinker-1", ["five"], 0), ("exam-thinker-review-1", ALL, 0.8), ("exam-four-1", [*ALL, "second", "bot"], 0), ("better-reading-1", [*ALL, "second", "bot"], 0),
+MACHINES = [("exam-thinker-1", ALL, 0), ("exam-thinker-review-1", ALL, 5.2), ("exam-four-1", [*ALL, "second", "bot"], 0), ("better-reading-1", [*ALL, "second", "bot"], 0),
             ("exam-thinker-lines-6", [*ALL, "small", "second"], 0), ("next-tree-lines-2", [*ALL, "second"], 0), ("next-tree-lines-4", [*ALL, "small", "second"], 0),
-            ("shared-tree-1", [*ALL, "second"], 0), ("search-road-1", [*ALL, "second", "bot"], 1.2), ("one-bot-lines-amateur", [*ALL, "second"], 1.2),
-            ("search-road-lines-2", [*ALL, "second"], 1.2), ("search-road-lines-1", [*ALL, "small", "second"], 1.2), ("shared-tree-lines-4", [*ALL, "small", "second"], 1.2),
-            ("shared-tree-lines-2", [*ALL, "small", "second"], 1.2), ("big-pots-1", [*ALL, "small", "second"], 1.2), ("week-bot-1", [*ALL, "small", "second"], 1.2)]
+            ("shared-tree-1", [*ALL, "second"], 0), ("search-road-1", [*ALL, "second", "bot"], 0.5), ("one-bot-lines-amateur", [*ALL, "second"], 0.5),
+            ("search-road-lines-2", [*ALL, "second"], 0.5), ("search-road-lines-1", [*ALL, "small", "second"], 0.5), ("shared-tree-lines-4", [*ALL, "small", "second"], 0.5),
+            ("shared-tree-lines-2", [*ALL, "small", "second"], 0.5), ("big-pots-1", [*ALL, "small", "second"], 0.5), ("week-bot-1", [*ALL, "small", "second"], 0.5)]
 SMALLEST = 0.4        # hours: no shorter piece of a part, if it can be helped
 
 
