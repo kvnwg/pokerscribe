@@ -729,13 +729,24 @@ def test_failed_for_good_against_the_bot_without_search_is_final(two):
         whole, got = rows(two, more, spread=rng.choice([0.3, 1.2]))
         few = {n: x for n, x in got.items() if K.parts(whole)[n]["table"] not in K.OURS}
         first = {case: "failed for good" in K.page({**whole, "against": case}, few, True) for case in ("council", "C")}
-        last = {case: "passes the tables" in LINE(K.page({**whole, "against": case}, got)) for case in ("council", "C")}
+        pages = {case: K.page({**whole, "against": case}, got) for case in ("council", "C")}
+        last = {case: "passes the tables" in LINE(x) for case, x in pages.items()}
         assert not first["council"] or first["C"] and not any(last.values()), more
-        assert not (first["C"] and last["C"]), more
+        # The first page is read against the bot without search. The last one, against either bot, says that it refused only if it did (the reviewer's find, 26 December 2026, 16:24 UTC).
+        assert all(("the first page refused it for good" in x) == first["council"] for x in pages.values()), more
         seen.append((first["council"], first["C"], any(last.values())))
     whole, got = rows({**two, "against": "council"}, {"strong": 2.0, "bot": -1.5})
     text = K.page(whole, got)
     assert "): don't adopt" in LINE(text) and "- the first page refused it for good, and that stays: the outside bot: -1.5" in text
+    # Ahead of the bot without search at every table, and behind `C` against the outside bot alone: the first page said "ready", so the last one is about what every row says.
+    whole, got = rows({**two, "against": "C"}, {"strong": 6.0, "bot": 2.0, "rival": 3.5, "alone": -3.0, "weak": 4.0})
+    few = {n: x for n, x in got.items() if K.parts(whole)[n]["table"] not in K.OURS}
+    assert "ready to adopt" in LINE(K.page({**whole, "against": "council"}, few, True)) and "failed for good" in K.page(whole, few, True)
+    text = K.page(whole, got)
+    assert "refused it for good" not in text and "passes the tables" in LINE(text)
+    # Where it did refuse, the last page against `C` says against whom that was.
+    whole, got = rows({**two, "against": "C"}, {"strong": 2.0, "bot": -3.0, "rival": 1.0})
+    assert "that stays: the outside bot: -3.0" in (text := K.page(whole, got)) and "against the bot without search, today's best then, the limit is -0.75" in text and "don't adopt" in LINE(text)
     assert {x[0] for x in seen} == {True, False} and seen[-1] == (False, True, True)
 
 

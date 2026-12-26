@@ -713,14 +713,17 @@ def for_good(cfg, figs, said, why, out):
 
 def refused_before(cfg, got):
     """Why the first page refused the bot for good, from the same rows, or nothing. That refusal stays, whatever our own two strangers' rows say (README.md, "How it is read at the
-    end", step 3). A bot far behind against the outside bot can pass the last page by what it wins from the other two, so the last page looks back."""
-    few = without_ours(cfg)
+    end", step 3). A bot far behind against the outside bot can pass the last page by what it wins from the other two, so the last page looks back. It looks at that page as it was
+    read: against the bot without search, whoever is today's best by now (../D.md, "How it is read", 4). Held against the other thinker it would refuse for what no page has said."""
+    few = without_ours({**cfg, "against": "council"})
     figs, wrong, _ = measured(few, got, parts(few, small()), cfg)
     if wrong:
         return []
     said, why, out = verdict(few, figs)
     said, why = for_good(few, figs, said, why, out)
-    return why if said == "failed for good" else []
+    if said != "failed for good":
+        return []
+    return [w.replace("today's best", "the bot without search, today's best then") for w in why] if best_of(cfg) == "rival" else why
 
 
 def headline(cfg, said):
