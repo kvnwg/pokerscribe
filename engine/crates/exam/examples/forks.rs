@@ -48,10 +48,9 @@ fn open_notes(rest: &str) -> Result<Frozen, String> {
     let mut out: Frozen = Default::default();
     for (place, seat) in out.iter_mut().enumerate().skip(1) {
         let notes = council::strategy::Frozen::of_lines(&text, session, hands, place, &council)?;
-        let alone: Shared = Arc::new(council::strategy::Readable::new(Arc::clone(&council), Some(notes)));
         *seat = Some(match &both {
-            Some(both) => Arc::new(search::both::Read::by(Arc::clone(both), alone)),
-            None => alone,
+            Some(both) => Arc::new(search::both::Read::knowing(Arc::clone(both), Some(notes))) as Shared,
+            None => Arc::new(council::strategy::Readable::new(Arc::clone(&council), Some(notes))),
         });
     }
     Ok(out)

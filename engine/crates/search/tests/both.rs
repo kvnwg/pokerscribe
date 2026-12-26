@@ -161,6 +161,50 @@ fn read_without_notes_it_is_the_searcher() {
     assert!(spots > 300, "{spots}");
 }
 
+/// Asked about all its hands at once, it says for the hand it holds what it plays with it, also after moves that only the searcher makes. A council
+/// that is read by itself doesn't: it leaves out the hands that it would not have come with (26 of 12,295 decisions in the one bot's first
+/// safety rows, `docs/research/runs/one_bot/README.md`).
+#[test]
+fn all_its_hands_at_once_and_the_one_it_holds() {
+    let bot = both("file?salt=1&home=seat", true);
+    let new = || (Read::new(bot.clone()), Read::by(bot.clone(), Arc::new(council::strategy::Readable::new(bot.council().clone(), None))));
+    let (mut spots, mut wrong) = (0, 0);
+    for number in 0..150u64 {
+        // For each hand anew, so that nothing is known from another.
+        let (read, short) = new();
+        let config = Config::new(&[10_000; 6], 50, 100, 0, number as usize % 6).expect("a table");
+        let mut s = State::from_seed(&config, 1_319_487_000 + number);
+        for turn in 0.. {
+            let Some(seat) = s.current_player() else { break };
+            let public = PublicState::new(&s);
+            let hole = s.hole_cards(seat);
+            let mut probs = ActionProbs::new();
+            bot_alone(&bot, &public, hole, &mut probs);
+            if s.street() != Street::Preflop {
+                let mut hands: Vec<[Card; 2]> = council::cards::Starts::get().hands.iter().copied().filter(|h| h.iter().all(|c| !s.board().contains(c))).step_by(40).collect();
+                hands.push(hole);
+                let rows = in_rows(&read, &public, &hands);
+                assert!(same(rows.last().expect("its own"), probs.as_slice()), "{:?} {hole:?}", s.history());
+                for (hand, row) in hands.iter().zip(&rows) {
+                    let mut alone = ActionProbs::new();
+                    bot_alone(&bot, &public, *hand, &mut alone);
+                    assert!(same(row, alone.as_slice()), "{:?} {hand:?}", s.history());
+                }
+                wrong += !same(in_rows(&short, &public, &hands).last().expect("its own"), probs.as_slice()) as usize;
+                spots += 1;
+            }
+            s.apply(probs.sample((arena::mix(number, turn) >> 11) as f64 / (1u64 << 53) as f64).expect("a move")).expect("a legal move");
+        }
+    }
+    println!("{spots} decisions after the flop, {wrong} of them wrong the short way");
+    assert!(spots > 100 && wrong > 0, "{spots} {wrong}");
+}
+
+/// Its chances with one hand, by a reader that was never asked about any other.
+fn bot_alone(bot: &Arc<Both>, public: &PublicState<'_>, hand: [Card; 2], out: &mut ActionProbs) {
+    Read::by(bot.clone(), Arc::new(council::strategy::Readable::new(bot.council().clone(), None))).action_probs(public, hand, out)
+}
+
 #[test]
 fn a_name_has_two_and_they_stand_on_one_file() {
     use search::both::split;
