@@ -1,6 +1,6 @@
 # `known=0.01` for bets and raises alone (`only=raises`): the attacker's holes go down to 24% (big-tree: 25%), BUT AT ALL THREE WEAK TABLES IT LOSES MOST OF WHAT THE WHOLE RULE WINS
 
-**26 December 2026, 09:33 UTC. Lab tables, not our best file: the file in the seat was trained for 12 minutes and has 20 card groups after the flop, big-tree has 200.** $0, one free machine, seeds 1,319,201 to 1,319,240. The
+**26 December 2026, 09:42 UTC. Lab tables, not our best file: the file in the seat was trained for 12 minutes and has 20 card groups after the flop, big-tree has 200.** $0, one free machine, seeds 1,319,201 to 1,319,240. The
 plans below were written and pushed before their figures. Nothing here meets the bar (a third of the cost among five of the outside bot).
 
 A lab file in the seat, 9,000 hands a table, seed 1,319,211, bb/100, one standard error. "Rest" is the other half of the rule: rare checks, calls and folds held back, rare bets free.
@@ -10,7 +10,8 @@ A lab file in the seat, 9,000 hands a table, seed 1,319,211, bb/100, one standar
 | Formula | **-0.91 ± 0.31** | -0.81 ± 0.31 | +1.49 ± 0.41 | +0.58 ± 0.30 | +0.68 ± 0.29 |
 | Amateur | **-2.63 ± 0.86** | -1.53 ± 0.39 | +2.99 ± 0.67 | +0.36 ± 0.75 | +1.46 ± 0.54 |
 | Learned | **-1.68 ± 0.30** | +0.28 ± 0.24 | +1.13 ± 0.35 | -0.54 ± 0.25 | +1.41 ± 0.28 |
-| Copies, outside bot | playing, done about 10:00 UTC | | | | |
+| Copies | +0.28 ± 0.37 | -0.94 ± 0.23 | +0.32 ± 0.41 | +0.59 ± 0.19 | -0.63 ± 0.40 |
+| The outside bot | playing, done about 10:05 UTC | | | | |
 
 - **My written line (no more than 0.5 behind at the weak tables) is missed at all three.** At the learned players `only=raises` is even a little behind today's search.
 - **So the guess we both had is wrong for weak players.** What loses money there is above all search's rare calls, folds and checks, not its rare bets. Search believes that they hold what our file would hold, and folds or calls by that.
