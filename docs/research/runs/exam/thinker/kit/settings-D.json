@@ -3,12 +3,12 @@
  "council": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5",
  "candidate": "D",
  "rival": "C",
- "against": null,
+ "against": "council",
  "later": ["against", "tries before", "second's own test"],
  "patch": null,
  "patch from": 1.6,
  "second": "raises=average",
- "second's own test": null,
+ "second's own test": {"holds": false, "said": "The new gate for raises is only 0.35 ± 0.37 bb/100 ahead at the weak tables, where 2.5 errors are asked, and clearly behind at `amateur`, by 2.70 ± 0.93 (runs/council/own_plan, read once on 26 December 2026, 14:01 UTC)."},
  "switches": "\"patch\": the big-raise patch (runs/preflop_search, part 7). null: nobody has it. \"candidate\": D has it, in the council's file and in the file its search takes the hands from, and D without its thinking sits beside it. \"everybody\": today's best has it too. It is in our best bot since 26 December, but its file isn't on the machines. So it is off, unless the file comes before the first hand and the manager writes \"everybody\" (13:14 UTC). \"second\": \"raises=average\", D with the new gate for raises (runs/council/own_plan), beside D on the same cards from the first hand (the manager, 12:16 UTC). It is judged only if \"second's own test\" says yes (that may come in after the first hand) and D has passed.",
  "searchers": {
   "about": "The candidate is one of these words, chosen before the first hand: search under today's council. File, reading and council are today's best's, so this exam judges the thinking alone. A new word is one new line here: search, when it rests (\"rest\": open means that it isn't asked where the council is open), the hands a table and test gets (amateur gets twice as many, the attackers have their own sizes below), and the core seconds a hand on the slower of the two practice machines, rounded up, `cut` included.",
@@ -19,7 +19,7 @@
  "file": "big-tree",
  "his": null,
  "again": ["copies-1", "formula-1"],
- "tries before": [],
+ "tries before": ["`C`, the same bot thinking on the river alone, 26 December 2026: \"ready to adopt, strangers missing\" on its first page (RESULTS.md)"],
  "read": "never-all-in+near-all-in+tiny-first",
  "strangers read": "never-all-in+near-all-in",
  "session": 300,
@@ -54,7 +54,7 @@
  },
  "cut and the attackers": {"fcpa6": [4.68, 0.77], "wide-t": [1.48, 4.2]},
  "hole finder": null,
- "somebody who fools the notes": null,
+ "somebody who fools the notes": {"holds": true, "said": "passed, 40 sets of fooled notes: trap6 wins -0.10 ± 0.08 big blinds a hand more from it than from today's best with the same fooled notes (at most +0.3 bb/100 over a session, 5 allowed); fcpa6 wins +0.01 ± 0.06 big blinds a hand more from it than from today's best with the same fooled notes (at most +0.9 bb/100 over a session, 5 allowed)."},
  "practice": {"about": "1,318,966 to 1,318,969, never counted, and the tuning range's weak players and practice people", "deals": 1318966, "players": [1316601, 1316602], "people": 1317858},
  "judging": {"deals": 1319791, "players": [1316727, 1316728], "people": 1317857}
 }

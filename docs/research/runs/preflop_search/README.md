@@ -586,23 +586,23 @@ That makes 3 x 1 x 2 = 6 worlds, as before.
 
 ### The rule for a patch of a new file
 
-**Written on 26 December 2026 at 16:55 UTC, before the file is there.** The bars are those of part 7. What is new: both sides read with `tiny-first`, as today's best bot does, and the hands under the council are said beforehand. One candidate: `patched:FILE|big-1319903.patch?from=1.6`.
+**Written on 26 December 2026 at 16:55 UTC, before the file is there.** The bars are those of part 7. What is new: both sides read with `tiny-first`, as today's best bot does, and the hands under the council are said beforehand. One candidate: `patched:FILE|big-1320003.patch?from=1.6`.
 
 | Question | Passes if | Hands | Seeds |
 | --- | --- | --- | --- |
-| 1. Learners who start with nothing, many sizes everywhere, against five of the patched file | A million hands (4 trainings): they win less than from the plain file by 2.5 errors. 100,000 hands (8): not more by 2 errors | judged on 200,000 and 80,000 deals a side | Trainings 1,319,911 to 918, judged on 1,319,919 |
+| 1. Learners who start with nothing, many sizes everywhere, against five of the patched file | A million hands (4 trainings): they win less than from the plain file by 2.5 errors. 100,000 hands (8): not more by 2 errors | judged on 200,000 and 80,000 deals a side | Trainings 1,320,011 to 018, judged on 1,320,019 |
 | The same with many sizes only before the flop, a million hands (2) | Shown, no bar. It is the half that the patch is for | 100,000 deals a side | The same |
-| 2. LBR6-wide-T | It doesn't win more by 2 errors | 22,000 deals | 1,319,909 |
-| 3. Weak tables, the file alone: formula, amateur, learned | At no kind is its gap less 2 errors at -2 or below | 300,000 each | 1,319,905 |
-| 3. The same under today's council | The same bar | 18,000, 48,000, 36,000 | 1,319,910 |
-| 4. Among the outside bot, both seatings, two sets of cards read as one | Not behind by 2 errors | 1,200,000 | 1,319,907 and 908 |
-| 5. Among copies | No fork at all | 40,000 | 1,319,906 |
+| 2. LBR6-wide-T | It doesn't win more by 2 errors | 22,000 deals | 1,320,009 |
+| 3. Weak tables, the file alone: formula, amateur, learned | At no kind is its gap less 2 errors at -2 or below | 300,000 each | 1,320,005 |
+| 3. The same under today's council | The same bar | 18,000, 48,000, 36,000 | 1,320,010 |
+| 4. Among the outside bot, both seatings, two sets of cards read as one | Not behind by 2 errors | 1,200,000 | 1,320,007 and 008 |
+| 5. Among copies | No fork at all | 40,000 | 1,320,006 |
 
 - **One bar is another than in part 7:** there the learner had to win less by 2.5 errors after 100,000 hands too. With `tiny-first` on both sides that figure is small to begin with (44 ± 11 from the lab file), so even a patch that closes everything before the flop could miss such a bar by chance. After a million it can't hide: 126 ± 6 from a lab `five` with the rule for tiny bets, about 100 of it before the flop (`../shared_tree/GAIN.md`).
 - **An error of question 1** is, for each side, the larger of the one between trainings and the one by deal; of the difference, the two together.
 - **Read once, with everything played** (`next.sh read`). A question with fewer hands than the table asks counts as not judged, and then there is no yes.
 - **One second look, only under the council:** a kind that misses the bar with a gap above -1 has too few hands rather than a loss. It is asked again on fresh tables, twice as many, and that reading alone counts. At `amateur` that is what happened in part 7.
-- **A no is a no for this patch.** The file then plays without it, as it was tested in its own exam. A second training (seed 1,319,904) may be tried once, on all questions again, with new seeds for the hands.
+- **A no is a no for this patch.** The file then plays without it, as it was tested in its own exam. A second training (seed 1,320,004) may be tried once, on all questions again, with new seeds for the hands.
 - **What a yes means:** the patched file may stand where the plain one stands in tests and exams. It isn't a claim of strength: questions 1 and 2 are about holes, the others ask that nothing is lost. The exam decides what we play.
 
 ### The command
@@ -701,16 +701,16 @@ Block 1,319,001 to 1,319,040, "preflop-search", in `docs/research/seeds.json`, r
 | 1,319,031 to 1,319,040 | practice and speed, never counted |
 | the rest | held |
 
-Block 1,319,901 to 1,319,920, "patch-for-five", for part 8, registered on 26 December before the new file is there:
+Block 1,320,001 to 1,320,020, "patch-for-five", for part 8, registered on 26 December before the new file is there:
 
 | Seeds | Use |
 | --- | --- |
-| 1,319,901 and 1,319,902 | which flops are asked for, and what they are worth |
-| 1,319,903 and 1,319,904 | the patch's training; a second one if it is wanted |
-| 1,319,905 and 1,319,906 | the weak tables; the copies |
-| 1,319,907 and 1,319,908 | among the outside bot, and again |
-| 1,319,909 and 1,319,910 | the attacker; under the council |
-| 1,319,911 to 1,319,918, and 1,319,919 | the learners' trainings, and the hands that judge them |
-| 1,319,920 | practice, never counted |
+| 1,320,001 and 1,320,002 | which flops are asked for, and what they are worth |
+| 1,320,003 and 1,320,004 | the patch's training; a second one if it is wanted |
+| 1,320,005 and 1,320,006 | the weak tables; the copies |
+| 1,320,007 and 1,320,008 | among the outside bot, and again |
+| 1,320,009 and 1,320,010 | the attacker; under the council |
+| 1,320,011 to 1,320,018, and 1,320,019 | the learners' trainings, and the hands that judge them |
+| 1,320,020 | practice, never counted |
 
-The block was 1,319,851 to 870 until 15:57 UTC. Another session had registered a part of that first, so it moved. The practice on lab files before that hour used some of those numbers; none of it is counted.
+The block was 1,319,851 to 870 until 15:57 UTC and 1,319,901 to 920 until 18:33. Each time other sessions had registered a part of it on main first, so it moved. Practice on lab files used some of those older numbers, never on a real file and never counted.

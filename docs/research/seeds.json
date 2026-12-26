@@ -1234,7 +1234,7 @@
       "name": "one-bot",
       "milestone": "later",
       "seeds": [1319481, 1319520],
-      "use": "The one bot with the council and full search (docs/research/runs/one_bot/README.md on claude/one-bot-1, $0). 1,319,481 formula, 1,319,482 amateur, 1,319,483 learned: the first real figures on big-tree; 1,319,484 practice, never counted; 1,319,485 and 1,319,486 tests of the engine; 1,319,487 acting weak at five councils, 1,319,488 the strikes at five open bots, 1,319,489 the council among five that think, 1,319,490 to 1,319,492 practice and seconds a move, never counted (safety.sh, tools/play/seconds_a_move.py). 1,319,493 strikes at fooled notes of the bot that sits the exam, C and then D, 1,319,494 the same bot among five thinkers, 1,319,495 their practice, never counted (FOOLED.md). The rest is given out in its page before use. The weak players come from the exam's tuning range alone (1,316,700).",
+      "use": "The one bot with the council and full search (docs/research/runs/one_bot/README.md on claude/one-bot-1, $0). 1,319,481 formula, 1,319,482 amateur, 1,319,483 learned: the first real figures on big-tree; 1,319,484 practice, never counted; 1,319,485 and 1,319,486 tests of the engine; 1,319,487 acting weak at five councils, 1,319,488 the strikes at five open bots, 1,319,489 the council among five that think, 1,319,490 to 1,319,492 practice and seconds a move, never counted (safety.sh, tools/play/seconds_a_move.py). 1,319,493 strikes at fooled notes of the bot that sits the exam, C and then D, 1,319,494 the same bot among five thinkers, 1,319,495 their practice, never counted (FOOLED.md). 1,319,501 to 1,319,505 five tables of ours beside the recorded hands of Pluribus and professionals: copies, the outside bot, formula, amateur, learned (docs/research/runs/real_strong/README.md, 26 December 2026). The rest is given out in its page before use. The weak players come from the exam's tuning range alone (1,316,700).",
       "registered_in": "docs/research/MANAGER.md",
       "date": "2026-12-26"
     },
@@ -1343,10 +1343,26 @@
       "date": "2026-12-26"
     },
     {
+      "name": "council-guess",
+      "milestone": "later",
+      "seeds": [1319883, 1319912],
+      "use": "Does the thinker get better if the council tells it what the others hold ($0, docs/research/runs/council_guess/README.md on claude/cheaper-safety-1)? Cards of the five tables 5; practice and speed 2; the five tables again with every street 5; the strikes at fooled notes 2, their practice 1; the rest held. Weak players come from the exam's tuning range, the gut table 1,317,350 and the folk's open seeds.",
+      "registered_in": "docs/research/runs/council_guess/README.md",
+      "date": "2026-12-26"
+    },
+    {
+      "name": "exam-five-thinking",
+      "milestone": "later",
+      "seeds": [1319913, 1319940],
+      "use": "The exam of the new file five with the thinker on every street, against today's best bot of that day, on free machines ($0; the plan is docs/research/runs/exam/thinker/FIVE.md on claude/exam-thinker-1). Its page says which seed is which before the first hand. Judging players 1,316,729 and 1,316,730 are kept for it.",
+      "registered_in": "docs/research/runs/exam/thinker/README.md",
+      "date": "2026-12-26"
+    },
+    {
       "name": "patch-for-five",
       "milestone": "later",
-      "seeds": [1319901, 1319920],
-      "use": "The big-raise patch for the next file, five (docs/research/runs/preflop_search/README.md, part 8, next.sh, $0): 1,319,901 the practice hands that say which flops are asked for, 902 what those flops are worth, 903 the training, 904 a second training if it is wanted; the questions of the rule: 905 the weak tables, 906 the copies, 907 and 908 the outside bot and again, 909 the attacker, 910 the council, 911 to 918 the learners' trainings, 919 the hands that judge them; 920 practice, never counted. Registered before the file is there.",
+      "seeds": [1320001, 1320020],
+      "use": "The big-raise patch for the next file, five (docs/research/runs/preflop_search/README.md, part 8, next.sh, $0): 1,320,001 the practice hands that say which flops are asked for, 002 what those flops are worth, 003 the training, 004 a second training if it is wanted; the questions of the rule: 005 the weak tables, 006 the copies, 007 and 008 the outside bot and again, 009 the attacker, 010 the council, 011 to 018 the learners' trainings, 019 the hands that judge them; 020 practice, never counted. Registered before the file is there.",
       "registered_in": "docs/research/runs/preflop_search/README.md",
       "date": "2026-12-26"
     }
