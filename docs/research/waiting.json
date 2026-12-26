@@ -19,7 +19,7 @@
   },
   "two-files-read": {
    "what": "The lab test of the council with a second file is read",
-   "happened": null
+   "happened": "2026-12-25"
   },
   "second-file-trained": {
    "what": "The second file is trained at full size",
@@ -31,7 +31,7 @@
   },
   "cheaper-safety-read": {
    "what": "The lab test of the cheaper safety is read",
-   "happened": null
+   "happened": "2026-12-25"
   },
   "fitting-read": {
    "what": "The lab test of models fitted to each player is read",
@@ -55,7 +55,15 @@
   },
   "big-lab-ready": {
    "what": "The kit for lab tests on the big rented machine is on main",
-   "happened": null
+   "happened": "2026-12-25"
+  },
+  "real-file-free": {
+   "what": "Our best bot's small file (0.99 GB) can be used on the free machines",
+   "happened": "2026-12-26"
+  },
+  "all-in-reading-read": {
+   "what": "The free test of bets read as all in is read",
+   "happened": "2026-12-25"
   }
  },
  "items": [
@@ -97,13 +105,13 @@
    "name": "search-before-the-flop",
    "worth": "big",
    "what": "Answer bet sizes that ours never learned by search before the flop",
-   "figure": "the outside bot's whole lead over big-tree, 1.23 ± 0.10, comes from such bets",
+   "figure": "the outside bot's whole lead over big-tree, 1.23 ± 0.10, comes from such bets, nearly all before the flop; the search for it is built since 2 December and was never judged at a table",
    "where": "docs/research/runs/exam/after2/RESULTS.md",
-   "state": "waiting",
+   "state": "running",
    "waits_for": [
-    "search-lab-read",
-    "night-look-read"
-   ]
+    "new-base-file"
+   ],
+   "who": "claude/trainer-average-1"
   },
   {
    "name": "search-and-council",
@@ -111,10 +119,11 @@
    "what": "Search and the council in one bot",
    "figure": "not measured for full search; river search with the council wasn't shown",
    "where": "docs/research/runs/search_next/both/RESULTS.md",
-   "state": "waiting",
+   "state": "running",
    "waits_for": [
-    "search-lab-read"
-   ]
+    "new-base-file"
+   ],
+   "who": "claude/exam-thinker-1, part 4 of its lab trial (both in one bot at the three weak kinds)"
   },
   {
    "name": "exam-for-a-searcher",
@@ -153,12 +162,10 @@
    "name": "two-files",
    "worth": "big",
    "what": "The council takes a file that practised with weak players, only against players who have paid",
-   "figure": "about +3 to +6 over today's bot on paper",
-   "where": "docs/research/runs/council/two_files/PLAN.md",
-   "state": "running",
-   "waits_for": [
-    "new-base-file"
-   ],
+   "figure": "+3.4 ± 1.2 over today's bot at tables it never practised with, as safe as today's bot; at the exam's three kinds about level, chance there 0.10: no",
+   "where": "docs/research/runs/council/two_files/PLAN.md on claude/better-reading-1",
+   "state": "done",
+   "waits_for": [],
    "who": "claude/better-reading-1"
   },
   {
@@ -167,10 +174,9 @@
    "what": "One full-size training of the practised file",
    "figure": "about $4, the owner's yes first",
    "where": "docs/research/runs/trainer_hands/second_file_full/LAUNCH.md",
-   "state": "waiting",
-   "waits_for": [
-    "two-files-read"
-   ]
+   "state": "dropped",
+   "waits_for": [],
+   "why": "The lab test said no on 25 December (a chance of 0.10 in the exam where one half was asked)"
   },
   {
    "name": "council-3",
@@ -178,29 +184,28 @@
    "what": "The council with two files on the real files, the strongest attacker first",
    "figure": "about $3.50, the owner's yes first",
    "where": "docs/research/runs/council/next_version/council_3/README.md",
-   "state": "waiting",
-   "waits_for": [
-    "second-file-trained"
-   ]
+   "state": "dropped",
+   "waits_for": [],
+   "why": "The same; the kit is parked and can be used by the next version"
   },
   {
    "name": "fourth-exam",
    "worth": "big",
-   "what": "The exam for the next version of the council",
-   "figure": "about $4.50, the owner's yes first; the exam's money allows one more",
+   "what": "The exam for the next version of our bot; the exam's money allows one more",
+   "figure": "about $4.50, the owner's yes first",
    "where": "docs/research/runs/exam/fourth/README.md",
    "state": "waiting",
    "waits_for": [
-    "council-3-read"
+    "search-lab-read"
    ]
   },
   {
    "name": "cheaper-safety",
    "worth": "big",
    "what": "Give back what was charged too early, once nobody else can be a copy of us",
-   "figure": "+3.1 ± 1.1 on paper at the same safety",
+   "figure": "+1.4 ± 1.3 over the flat price at the same safety; 2.5 errors asked, 1.1 found: no",
    "where": "docs/research/runs/council/cheaper_safety/README.md",
-   "state": "running",
+   "state": "done",
    "waits_for": [],
    "who": "claude/cheaper-safety-1"
   },
@@ -210,11 +215,9 @@
    "what": "The second file and the cheaper safety in one council",
    "figure": "not measured together",
    "where": "docs/research/runs/council/cheaper_safety/README.md",
-   "state": "waiting",
-   "waits_for": [
-    "two-files-read",
-    "cheaper-safety-read"
-   ]
+   "state": "dropped",
+   "waits_for": [],
+   "why": "The cheaper safety didn't pass, so there is only one step left"
   },
   {
    "name": "fitted-models",
@@ -242,7 +245,7 @@
    "name": "one-week-bot",
    "worth": "middle",
    "what": "A bot that an AI builds alone in a few hours, against ours",
-   "figure": "asked by the owner on 25 December",
+   "figure": "sealed at 23:48 UTC on 25 December; the matches are being played",
    "where": "docs/research/runs/week_bot/README.md",
    "state": "running",
    "waits_for": [],
@@ -252,24 +255,22 @@
    "name": "big-lab",
    "worth": "middle",
    "what": "A kit that plays any lab test on the big rented machine",
-   "figure": "half an hour and about $1 a test instead of hours",
-   "where": "docs/research/runs/lab_job/",
-   "state": "running",
-   "waits_for": [
-    "fast-trainer"
-   ],
-   "who": "claude/many-cores-1"
+   "figure": "half an hour and about $1.10 a test; every use needs the owner's yes",
+   "where": "docs/research/runs/lab_machine/README.md",
+   "state": "done",
+   "waits_for": []
   },
   {
    "name": "river-truth",
-   "worth": "small",
-   "what": "Is river search worth anything on big-tree?",
-   "figure": "0.15 dollars, rides along with the council job",
+   "worth": "middle",
+   "what": "The river's truth test on big-tree: the written stop of river search",
+   "figure": "an hour on a free machine once the real file is there, or $0.15 in the council's job; +6.0 ± 0.5 on our lab file, +1.3 ± 0.3 on the outside bot's",
    "where": "docs/research/runs/search_next/river/truth/BIG_TREE.md",
-   "state": "waiting",
+   "state": "running",
    "waits_for": [
-    "second-file-trained"
-   ]
+    "real-file-free"
+   ],
+   "who": "the manager's own machine: learned, formula, amateur and itself from 00:12 UTC on 26 December; five of the outside bot on a helper's machine after that"
   },
   {
    "name": "speed-report",
@@ -279,7 +280,7 @@
    "where": "docs/research/README.md, Decision speed",
    "state": "waiting",
    "waits_for": [
-    "council-3-read"
+    "search-lab-read"
    ]
   },
   {
@@ -305,7 +306,7 @@
   {
    "name": "leaf-tables-of-r-plus",
    "worth": "small",
-   "what": "R+'s leaf tables (119 GB) are deleted on 12 January 2027",
+   "what": "R+'s leaf tables (119 GB) are deleted on 12 January 2027. Another tree's file can't use them (search_next/old_tables/PLAN.md, line 19); keep them only if search on R+ is still asked",
    "figure": "search_next/old_tables asks whether another file can use them: answer that before they go",
    "where": "docs/research/runs/search_next/HANDOVER.md, question 4",
    "state": "waiting",
@@ -323,6 +324,211 @@
    "state": "waiting",
    "waits_for": [],
    "look_again": "2027-01-12"
+  },
+  {
+   "name": "shared-tree",
+   "worth": "big",
+   "what": "Many more bet sizes before the flop with one shared tree after it (design B), with limps",
+   "figure": "places to train: 5.44 billion with two more re-raises and two more flop bets, 8.25 today; the lab plays tonight. The outside bot's whole lead, 1.23 ± 0.10, comes from sizes before the flop",
+   "where": "docs/research/runs/shared_tree/README.md on claude/shared-tree-1",
+   "state": "running",
+   "waits_for": [
+    "fast-trainer"
+   ],
+   "who": "claude/shared-tree-1"
+  },
+  {
+   "name": "real-people-in-the-exam",
+   "worth": "big",
+   "what": "The owner's word: may copies of real people sit in the exam as a fourth weak kind?",
+   "figure": "the council's next version wins 7.7 ± 1.4 more than today's bot over five weak kinds, most of it where the exam doesn't look; as the exam stands it can't pass",
+   "where": "docs/research/runs/council/next_version/PLAN.md, lines 11 to 12; EXAM_KINDS_2.md",
+   "state": "dropped",
+   "waits_for": [],
+   "why": "It would not change the answer today: the council's next version is 7.0 ± 2.2 behind at the amateurs, so the exam refuses it with or without a fourth kind"
+  },
+  {
+   "name": "search-quality-real-file",
+   "worth": "middle",
+   "what": "Search's quality page on the real base file, before search on it is paid for",
+   "figure": "29 minutes on 4 cores",
+   "where": "docs/research/runs/search_next/README.md, lines 11 and 79",
+   "state": "running",
+   "waits_for": [
+    "real-file-free"
+   ],
+   "who": "the search's independent reviewer (claude/weak-seats-1), after its table of settings on lab files"
+  },
+  {
+   "name": "search-streets",
+   "worth": "middle",
+   "what": "Search on the flop and river without the turn",
+   "figure": "on paper four fifths of the gain for a sixth of the work",
+   "where": "docs/research/runs/search_next/streets/PAPER.md",
+   "state": "running",
+   "waits_for": [
+    "new-base-file"
+   ],
+   "who": "claude/search-road-1, an arm of its match"
+  },
+  {
+   "name": "search-reads-others",
+   "worth": "middle",
+   "what": "Search in big pots reads the others by the plain file, and a blind share that grows",
+   "figure": "0 to 3 on paper; one setting each",
+   "where": "docs/research/runs/audit_2026_12_23/specialists/literature.md, lines 129 and 403; docs/research/runs/search_next/README.md, line 160",
+   "state": "running",
+   "waits_for": [
+    "new-base-file"
+   ],
+   "who": "claude/search-road-1"
+  },
+  {
+   "name": "several-practised-files",
+   "worth": "big",
+   "what": "Several practised files, the right one chosen during play",
+   "figure": "one practised file inside the council was worth 3.4 ± 1.2 at the same safety, so a choice among several has to win much more than that; four such files nearly doubled a two-player bot's win rate (published)",
+   "where": "docs/research/runs/audit_2026_12_23/APPENDIX.md, line 463",
+   "state": "waiting",
+   "waits_for": [
+    "search-lab-read"
+   ]
+  },
+  {
+   "name": "learned-reader",
+   "worth": "middle",
+   "what": "A network that reads a player, for the council",
+   "figure": "20 to 30 more is a guess from two points; the ceiling at weak tables is 259 ± 5",
+   "where": "docs/research/runs/council/reading/README.md, line 115",
+   "state": "waiting",
+   "waits_for": [
+    "fitting-read"
+   ]
+  },
+  {
+   "name": "bets-read-as-all-in",
+   "worth": "small",
+   "what": "A bet that isn't all in, read as all in: the free test of a repair",
+   "figure": "the repair cuts those 14 spots' loss by 4%, half was asked; today it happens in 0 to 0.2 of 1,000 hands at strong tables and 0.8 to 1.8 at weak ones: closed",
+   "where": "docs/research/runs/s0/all_in_reading/README.md on claude/outside-base-1",
+   "state": "done",
+   "waits_for": []
+  },
+  {
+   "name": "spot-bank-2",
+   "worth": "small",
+   "what": "The spot bank's second stage",
+   "figure": "it ranks causes: bet reading 0.97 ± 0.26, sizes 0.50 ± 0.14, card groups 0.38 ± 0.09",
+   "where": "docs/research/runs/s0/SPOT_BANK_PARKED.md",
+   "state": "dropped",
+   "waits_for": [],
+   "why": "It was to be picked up if the repair of bets read as all in passed its free test. It failed"
+  },
+  {
+   "name": "card-groups-again",
+   "worth": "middle",
+   "what": "Other recipes for the card groups, or more of them, with the fast trainer",
+   "figure": "under 1 by the audit; another recipe at full size was 0.73 ± 0.13 worse, one seed",
+   "where": "docs/research/runs/exam/after2/RESULTS.md, line 71; docs/research/runs/outside_bot/WHY_AND_WHAT_NOW.md",
+   "state": "waiting",
+   "waits_for": [
+    "night-look-read"
+   ]
+  },
+  {
+   "name": "trainer-more-per-round",
+   "worth": "middle",
+   "what": "Several boards or opposing hands a round in the trainer",
+   "figure": "not measured; the fast trainer's speed-up shrinks from 23 times to about 4 with 200 card groups",
+   "where": "docs/research/runs/trainer_average/RESULTS.md, lines 63 to 65",
+   "state": "waiting",
+   "waits_for": [
+    "night-look-read"
+   ]
+  },
+  {
+   "name": "credit-that-grows",
+   "worth": "middle",
+   "what": "A credit that grows with the hands, against players who come back under new names",
+   "figure": "such a player wins 5.8 ± 1.0 from one council, 25 ± 4 from five",
+   "where": "docs/research/runs/council/HANDOVER.md, line 16",
+   "state": "waiting",
+   "waits_for": [
+    "search-lab-read"
+   ]
+  },
+  {
+   "name": "second-safety-round",
+   "worth": "small",
+   "what": "The council's versions that leave out more, for a lower price; an account that books more of what weak players lose",
+   "figure": "at most 6 ± 2",
+   "where": "docs/research/runs/council/room_safety/README.md, line 66; ACCOUNT.md",
+   "state": "waiting",
+   "waits_for": [
+    "search-lab-read"
+   ]
+  },
+  {
+   "name": "value-networks",
+   "worth": "middle",
+   "what": "Value networks instead of leaf tables, for search",
+   "figure": "unknown; may not be needed if the values can be worked out on the spot",
+   "where": "docs/research/ROADMAP.md, Phase 9, Stage 2",
+   "state": "waiting",
+   "waits_for": [
+    "search-lab-read"
+   ]
+  },
+  {
+   "name": "faster-search-solver",
+   "worth": "small",
+   "what": "A faster solver for search (DCFR+, 32 bits)",
+   "figure": "1.23 times on turns, 1.20 on rivers",
+   "where": "docs/research/runs/a3_solver/README.md",
+   "state": "waiting",
+   "waits_for": [
+    "search-lab-read"
+   ]
+  },
+  {
+   "name": "learned-attacker-on-full-files",
+   "worth": "small",
+   "what": "The learned attacker ABR6 against our full-size files",
+   "figure": "a better test, no strength; about $1.60, cap $4, the owner's yes first",
+   "where": "docs/research/runs/s0/abr6/README.md",
+   "state": "waiting",
+   "waits_for": [],
+   "look_again": "2027-01-05"
+  },
+  {
+   "name": "other-stack-depths",
+   "worth": "small",
+   "what": "Our bot at 50 and 200 blinds deep",
+   "figure": "question 31, never answered",
+   "where": "docs/research/ROADMAP.md, line 1825",
+   "state": "waiting",
+   "waits_for": [],
+   "look_again": "2027-01-08"
+  },
+  {
+   "name": "training-luck",
+   "worth": "small",
+   "what": "Two repeats of a full-size training, to see how much luck is in one",
+   "figure": "$8 to $10, the owner's yes first",
+   "where": "docs/research/EVALUATION.md, line 791",
+   "state": "waiting",
+   "waits_for": [],
+   "look_again": "2027-01-08"
+  },
+  {
+   "name": "train-on-outside-file",
+   "worth": "small",
+   "what": "Training on from the outside bot's file",
+   "figure": "+0.2 to +0.75 over it on paper; fcpa6 won 6.1 ± 0.8 more",
+   "where": "docs/research/runs/trainer_hands/train_on/FROM_B.md",
+   "state": "dropped",
+   "waits_for": [],
+   "why": "The owner chose our own file as the base on 25 December 2026"
   }
  ]
 }
