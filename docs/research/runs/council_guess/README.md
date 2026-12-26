@@ -121,14 +121,14 @@ python3 docs/research/runs/council_guess/read.py rule docs/research/runs/council
 
 ## Seeds
 
-All from the held part of this subject's own block, "council-river" (1,319,161 to 1,319,200). Nothing new is needed.
+Block "council-guess", 1,319,883 to 1,319,912 (`docs/research/seeds.json`).
 
 | | |
 | --- | --- |
-| Cards of the river question | 1,319,175 `formula`, 176 `amateur`, 177 `learned`, 178 `gut`, 179 `folk` |
-| The same five tables with every street, if the river says yes | 1,319,180 to 1,319,184 |
-| Strikes at fooled notes | 1,319,185, their practice 1,319,186 |
-| Practice and speed, never counted | 1,319,199 and 1,319,200 (sessions 2,990 on) |
+| Cards of the river question | 1,319,883 `formula`, 884 `amateur`, 885 `learned`, 886 `gut`, 887 `folk` |
+| The same five tables with every street, if the river says yes | 1,319,888 to 1,319,892; five strong strangers 1,319,893 |
+| Strikes at fooled notes | 1,319,894 and 1,319,895, their practice 1,319,896 |
+| Practice and speed, never counted | 1,319,911 and 1,319,912; and 1,319,200 of "council-river", whose session 2,990 every machine checks itself against |
 | Who sits there | the exam's tuning people of 1,316,671; `gut`'s 1,317,350; `folk`'s open people of 1,317,849 |
 
 No held-out table, no sealed people, no judging seed.

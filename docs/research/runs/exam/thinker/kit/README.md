@@ -195,6 +195,7 @@ If one of the exam's own checks fails, it says so and nothing else, as the last 
 
 **Step 3, the verdict:** `python3 kit.py read > PAGE`, once, with every row. **That page alone is the verdict,** by the rule as it stands in `kit.py` at the commit of the start block, on all rows together: no weighing by step, no second chance. A bot that failed for good in step 1 stays refused.
 
+- **Before the word "ready"** these tests run: `tools/exam/tests/test_thinker_*.py`, and `test_every_program_of_the_job_and_its_reader_runs_on_the_rented_machine_s_python` in `tools/council/tests/test_council_3.py` (on `main`; it finds lines that Python 3.11 can't read, and found four in `kit.py` on 26 December).
 - **Which program reads:** the last page is read with `kit.py` of the commit that was played, 0a654b59c, and the page says so (the reviewer's wish, 10:41 UTC). The first page needs a later one: `kit.py` of 1bc86c927, whose rule for the verdict is the same letter for letter. This session reads each page and the manager reads it beside, with the same program.
 - What may be put into the settings afterwards are the sentences of what others found beside the exam (`"hole finder"`, `"somebody who fools the notes"`, each with `"holds": true` or `false` by its own rule). They can take a yes back in the first line, never give one.
 - **A pass adopts nobody.** Whether the winner becomes our best bot is the owner's own decision (26 December, 08:46 UTC).

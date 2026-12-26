@@ -22,7 +22,7 @@ export TABLES=$K
 python3 "$HERE/read.py" same "$L/practice/$PART.jsonl" "$HERE/known/$PART.jsonl" 2>&1 | tee -a "$L/steps.txt"; [ "${PIPESTATUS[0]}" = 0 ] || exit 1
 to=$HOME_REPO/docs/research/runs/council_guess/rows; mkdir -p "$to"
 for ((n = ${FROM:-3000}; n < ${TO:-3200}; n += 10)); do
-  bash "$HERE/run.sh" "$L/rows/$n" "$n" 10 "${CARDS:-1319175}" "$PART" > "$L/run.log" 2>&1 || { log "$PART $n FAILED: $(tail -c 300 "$L/run.log")"; exit 1; }
+  bash "$HERE/run.sh" "$L/rows/$n" "$n" 10 "${CARDS:-1319883}" "$PART" > "$L/run.log" 2>&1 || { log "$PART $n FAILED: $(tail -c 300 "$L/run.log")"; exit 1; }
   gzip -9 -n -c "$L/rows/$n/$PART.jsonl" > "$to/$PART-$n.jsonl.gz" && log "$PART $n"
 done
 log "PART $PART from ${FROM:-3000} to ${TO:-3200} DONE, unread: commit $to"
