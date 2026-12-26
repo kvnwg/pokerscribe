@@ -1,6 +1,6 @@
 # The next exam: `five` with today's council and `D`'s thinking, the whole bot at once
 
-**Status, 26 December 2026, 22:45 UTC: the plan and the kit stand and have been tried on lab files. The reviewer found five faults in the program that reads it. All five are mended, and the second look says that it holds and may read the exam ([below](#the-review-five-faults-all-mended)). `five` is trained and `D` has passed, so two of the four open lines are in. Two are left, and the kit refuses every counted hand until they are there: the sha256 of `five`'s small form, and whether its mend for big raises comes in time.** $0, sixteen free machines, about 10 to 12 hours. Nobody has opened a row of any exam for this page. **Agreed as a plan with the sizes below (the manager, 17:04 UTC). It starts only by the manager's word.**
+**Status, 26 December 2026, 23:35 UTC: `five` is here, all four open lines are decided, and two machines practise with it now ([below](#the-practice-on-the-real-five)).** The kit refuses every counted hand until they agree to the last digit. The plan and the kit have been tried on lab files, and the reviewer's second look says that the program holds and may read the exam ([below](#the-review-five-faults-all-mended)). $0, sixteen free machines, about 10 to 12 hours. Nobody has opened a row of any exam for this page. **Agreed as a plan with the sizes below (the manager, 17:04 UTC). It starts only by the manager's word.**
 
 **Like you're five.** We have a new book (`five`). We have a helper that watches weak players (the council). And we have a bot that thinks for itself when a hand gets big (`D`). Put together that could be our best player ever. This exam asks whether all of it together really beats today's best bot, and whether every part pulls its weight.
 
@@ -76,10 +76,10 @@ The halves are written down now, before any row. The average is the same in all 
 
 | In `kit/settings-FIVE.json` | Who fills it | When |
 | --- | --- | --- |
-| `files.five.sha256`: `five`'s small form | The manager, from the training's machine | Before the first hand |
+| `files.five.sha256`: `five`'s small form | **In, 23:32 UTC:** 8853ca44..., 749,941,327 bytes, unlocked and checked here | |
 | `files.five.made from`: the sha256 of the full file that the small form was made from | **In, 22:45 UTC:** 836d6567... (`one-tree-817750000.bps`, `../fourth/new_file.json`, written by the training's own kit) | The page looks for it among the files that sat in the rented exam |
 | `candidate`: it says `D` | **Settled: `D`.** It passed its last page at 22:03 UTC and is our best bot since 22:44 UTC | |
-| `patch` and `files.patch.sha256`: `five`'s own mend for big raises | claude/trainer-average-1 makes it: ready to start, about 6.5 hours on one machine or 4 on three once `five` is there (532d1bc7b). `"everybody"` if it has passed its checks and both files' patches are on the machines, else `null` for both bots | Before the first hand. If it comes later, the bot sits without it, and the short test "with the patch" follows as for `D` (`WITH_PATCH.md`) |
+| `patch` and `files.patch.sha256`: `five`'s own mend for big raises | **Decided: `null` for both bots** (the manager, 23:28 UTC). The mend is still being learned, and the exam doesn't wait for it. The short test "with the patch" follows as for `D` (`WITH_PATCH.md`) | |
 | `against` | **In: `D`,** which passed its last page. A commit of its own | |
 | `rented`: the page and the raw rows | The rented exam | The same |
 | `br6 in its own tree` | The rented exam's extra job | The same |
@@ -137,6 +137,25 @@ claude/exam-thinker-review-1 read `kit/new_file.py` on 26 December (2d8ac832c, 1
 - **Both bots share a little luck on the same cards** (0.07 to 0.32 in the thinking, 0.6 in the council's own part at the weak table; 1,200 hands each). The chances above don't count it, so they are a little too low.
 - **The rented exam's page and raw rows are read as they will come:** tried on a whole made-up exam from that branch (e3e231c6b), printed by its own reader.
 - **Not tried: the real `five`.** Before it is closed, two machines play 12 sessions of every kind on it and have to agree to the last digit. That takes about half an hour.
+
+## The practice on the real `five`
+
+12 sessions of every kind, on seeds that never count, by two machines from one commit. Both have to say the same to the last digit. Only times, spread and agreement are taken from it.
+
+```text
+C=COMMIT; git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/five-practice $C && cd ~/five-practice
+mkdir -p ~/thinker-exam/cards ~/five-practice-rows && ln -sfn ~/thinker-exam/cards ~/five-practice-rows/cards && export EXAM=FIVE PRACTICE=1 SMALL=12 W=~/five-practice-rows
+K=docs/research/runs/exam/thinker/kit/kit.sh
+PART="formula-1 amateur-1 learned-1 fcpa6 wide-t check-bad check-weak tiny" bash $K        # needs five at ~/bots/five/strategy.bps. About 40 minutes and the building
+PART="big-tree-1 alone-big-tree-1 best-big-tree-1 best-formula-1" bash $K                  # needs five and big-tree. About 30 minutes
+```
+
+The rows are packed unread into `docs/research/runs/exam/thinker/kit/rows-practice-FIVE/` there. Copy that folder into the machine's own checkout, commit it on its own branch and push.
+
+| Machine | First line | Second line |
+| --- | --- | --- |
+| claude/exam-thinker-1 | Runs | It has no `big-tree`. With its key it plays this too |
+| claude/exam-thinker-review-1 | Wanted | Wanted |
 
 ## What has to happen, in order
 
