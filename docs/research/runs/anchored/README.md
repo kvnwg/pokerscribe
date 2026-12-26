@@ -99,6 +99,8 @@ New code, off unless named: `engine/crates/search/src/anchor.rs`, options of an 
 Heat in big blinds (`0.5`) or as a share of the pot (`5%`). A small heat is a full solve (B) or the best answer to the file (A), a large one is the file. Tests: the step against a count by hand, one pair of hands at a time; B's solve by the gap that is left, 0 at the solution; a
 large heat gives the file, also after a bet the file doesn't know; with less heat a perfect opponent wins less from B.
 
+**C. Known** (added at 04:12 UTC, "Changed on the way"): today's search as it is, but a move that the file makes less than 1 time in 100 with that hand isn't played; its share goes to the hand's other moves. `known=0.01`. The plainest of the three.
+
 ## The questions and the rows
 
 **1. Where do the +3.13 come from?** `think:` and today's river search on the same hands, counted at the forks (`../exam/thinker/README.md`). New: each fork is written down by itself (`--detail 1`): the players still in, the pot, and which move was played in the place of which.
@@ -176,6 +178,8 @@ an attacker has less to take. Of the two, the one with the higher figure at the 
   | 0.5 bb | +0.45 ± 0.12 | +0.67 ± 0.16 |
   | 1 bb | +0.43 ± 0.17 | +0.64 ± 0.22 |
   | 2 bb | +0.28 ± 0.25 | +0.35 ± 0.29 |
+- **04:12 UTC, the choosing seed is playing at the outside bot's table and none of its figures has been looked at: a third candidate, C (`known=0.01`).** The manager asked for it after answer 1. It is played on the same rivers of the choosing seeds at all six tables, and is under the same rule as A and
+  B: out if it is behind the file by 0.5 or more at one of the five other tables; the chosen one is the highest at the outside bot of what is still in; the stop counts it too.
 - For the same reason as the first point `amateur` is played first of the five other tables when choosing. It is where the quick thinker lost most. The rule stays as it was.
 
 ## What it can't say

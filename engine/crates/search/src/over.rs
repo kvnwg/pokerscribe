@@ -33,6 +33,8 @@
 //! - `odd=all`: after any raise of the others only that it was a raise is read;
 //! - `step=HEAT`, `anchor=HEAT`: near the file ([`crate::anchor`]), a step from it or a solve that pays for leaving it. HEAT in big
 //!   blinds, or `5%` of the pot. `floor=SHARE`: the least the file's chance of a move counts as (default 0.01). River only;
+//! - `known=SHARE`: the solve as ever, but a move that the file makes more rarely than this with the hand isn't played, and its share goes
+//!   to the hand's other moves. River only;
 //! - `menu=NAME`: the table menu of a solve's bets (default the file's own for one of our files, else `six-lean`).
 //!
 //! `blind=X/Y`, `odd=` and `safe=` guess the others' hands in another way (`docs/research/runs/search_next/river/better/PLAN.md`). They are off
@@ -162,7 +164,12 @@ impl Named {
                 "step" | "anchor" => {
                     let way = if key == "step" { Way::Step } else { Way::Solve };
                     if near.replace(Near::parse(way, value).map_err(|e| format!("{key}={e}"))?).is_some() {
-                        return Err("step= or anchor=, not both".into());
+                        return Err("step=, anchor= or known=, one of them".into());
+                    }
+                }
+                "known" => {
+                    if near.replace(Near::known(value).map_err(|e| format!("known={e}"))?).is_some() {
+                        return Err("step=, anchor= or known=, one of them".into());
                     }
                 }
                 "floor" => {
@@ -173,18 +180,18 @@ impl Named {
                 "stop" => settings.read_stops(value)?,
                 "live" => settings.live = Some(How::parse(value).map_err(|e| format!("live={e}"))?),
                 "live-turn" => settings.live_turn = Some(How::parse(value).map_err(|e| format!("live-turn={e}"))?),
-                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, odd, safe, step, anchor, floor, live, live-turn and menu")),
+                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, odd, safe, step, anchor, known, floor, live, live-turn and menu")),
             }
         }
         let (flop, turn) = streets.ok_or("streets= is needed: river, turn+river, flop+river or flop+turn+river")?;
         guess.check(&settings, turn)?;
         match (&mut near, least) {
-            (Some(near), Some(least)) => near.floor = least,
-            (None, Some(_)) => return Err("floor= goes with step= or anchor=".into()),
+            (Some(near), Some(least)) if near.way != Way::Known => near.floor = least,
+            (_, Some(_)) => return Err("floor= goes with step= or anchor=".into()),
             _ => {}
         }
         if near.is_some() && (flop || turn || guess.safe.is_some()) {
-            return Err("step= and anchor= are for streets=river, without safe=".into());
+            return Err("step=, anchor= and known= are for streets=river, without safe=".into());
         }
         if flop != settings.live.is_some() || settings.live_turn.is_some() && !turn {
             return Err("live= goes with a searched flop, which needs it, and live-turn= with a searched turn".into());
@@ -743,7 +750,8 @@ mod tests {
         assert_eq!(near("blind=0.2"), Ok(None));
         assert_eq!(near("step=0.5&blind=0.2"), Ok(Some(Near { way: Way::Step, heat: 0.5, of_pot: false, floor: 0.01 })));
         assert_eq!(near("anchor=5%&floor=0.002"), Ok(Some(Near { way: Way::Solve, heat: 0.05, of_pot: true, floor: 0.002 })));
-        for bad in ["step=0", "step=1&anchor=1", "anchor=x", "floor=0.01", "step=1&floor=0", "step=1&safe=0.5"] {
+        assert_eq!(near("known=0.01&blind=0.2"), Ok(Some(Near { way: Way::Known, heat: 0.0, of_pot: false, floor: 0.01 })));
+        for bad in ["known=0", "known=1", "known=0.01&step=1", "known=0.01&floor=0.01", "known=0.01&safe=0.5", "step=0", "step=1&anchor=1", "anchor=x", "floor=0.01", "step=1&floor=0", "step=1&safe=0.5"] {
             assert!(near(bad).is_err(), "{bad}");
         }
         assert!(Named::parse("streets=turn+river&step=1@call").is_err());
@@ -861,6 +869,33 @@ mod tests {
                 assert!(cold < 1e-3 && hot > 0.1, "{way}: {cold} {hot}");
             }
         }
+    }
+
+    #[test]
+    fn moves_the_file_hardly_makes_are_left_out_and_nothing_else_changes() {
+        let state = river(325);
+        let play = |near: &str| {
+            let name = Named::parse(&format!("streets=river{near}@x")).unwrap();
+            both(&toy("blind=0.2").staying(name.near), &state)
+        };
+        // A large heat plays the file, on the moves of the solve's tree. The toy makes some moves with exactly 0.1, so the line is drawn beside that.
+        let (solved, file, known) = (play(""), play("&anchor=1000000&floor=0.000000001"), play("&known=0.11"));
+        let mut left_out = 0;
+        for ((solved, file), known) in solved.iter().zip(&file).zip(&known) {
+            let rare = |a: Action| file[1].prob(a) < 0.11;
+            let kept: f64 = solved[1].as_slice().iter().filter(|x| !rare(x.0)).map(|x| x.1).sum();
+            assert!((known[1].total() - 1.0).abs() < 1e-5);
+            for &(a, p) in solved[1].as_slice() {
+                let now = known[1].prob(a);
+                if rare(a) {
+                    assert_eq!(now, 0.0, "{a:?}");
+                    left_out += (p > 0.01) as usize;
+                } else if kept > 0.01 {
+                    assert!((now - p / kept).abs() < 1e-4, "{a:?}: {now} for {p} of {kept}");
+                }
+            }
+        }
+        assert!(left_out > 0, "the solve makes no rare move here: the test says nothing");
     }
 
     #[test]

@@ -13,6 +13,9 @@
 //!
 //! A move that the file plays more rarely than [`Anchor::floor`] with a hand counts as played that often, so that it can be found at all.
 //!
+//! And the plainest of all, [`Way::Known`]: the ordinary solve, but a move that the file plays more rarely than `floor` with a hand isn't
+//! played ([`known`]).
+//!
 //! **The solve.** At a decision the best mix against fixed values Q is known: file x e^(Q / heat). Each round plays that against the mean
 //! of the values so far (later rounds count more), one player after the other, and the answer is the mean of the rounds, as in CFR.
 //! It stops when nobody could win more than `target` pots by another way of playing, his price counted ([`gap`]).
@@ -27,9 +30,10 @@ use crate::street::{Kind, StreetTree};
 pub enum Way {
     Step,
     Solve,
+    Known,
 }
 
-/// What `step=` and `anchor=` in an `over:` name ask for.
+/// What `step=`, `anchor=` and `known=` in an `over:` name ask for.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Near {
     pub way: Way,
@@ -49,6 +53,12 @@ impl Near {
         let heat = number.parse::<f64>().ok().filter(|h| h.is_finite() && *h > 0.0);
         let heat = heat.ok_or(format!("{value}: a heat in big blinds, such as 0.5, or of the pot, such as 5%"))?;
         Ok(Near { way, heat: if of_pot { heat / 100.0 } else { heat }, of_pot, floor: FLOOR })
+    }
+
+    /// [`Way::Known`]: `0.01` leaves out what the file plays less than 1 time in 100.
+    pub fn known(value: &str) -> Result<Near, String> {
+        let share = value.parse::<f64>().ok().filter(|x| *x > 0.0 && *x < 0.2);
+        Ok(Near { way: Way::Known, heat: 0.0, of_pot: false, floor: share.ok_or(format!("{value}: a share, such as 0.01"))? })
     }
 
     pub fn chips(&self, pot: f64, big_blind: f64) -> f64 {
@@ -94,6 +104,28 @@ pub fn play(game: &Game, ids: &[usize], tree: &StreetTree, combos: &[Vec<usize>;
     match anchor.way {
         Way::Step => step(game, file, me, anchor.heat, anchor.floor),
         Way::Solve => solve(game, file, anchor.heat, anchor.floor, most, target),
+        Way::Known => unreachable!("it plays the ordinary solve"),
+    }
+}
+
+/// [`Way::Known`]: what a solve plays (`[hand][move]` rows of `k` moves) without the moves that the file plays more rarely than `least`
+/// with the hand. Their share goes to the hand's other moves as the solve has them, or as the file has them if the solve plays none of
+/// those. A hand for which the file has no such move at all keeps the solve's.
+pub fn known(solved: &mut [f32], file: &[f64], k: usize, least: f64) {
+    for (row, file) in solved.chunks_exact_mut(k).zip(file.chunks_exact(k)) {
+        let allowed = |a: usize| file[a] >= least;
+        let kept: f64 = (0..k).filter(|&a| allowed(a)).map(|a| row[a] as f64).sum();
+        let own: f64 = (0..k).filter(|&a| allowed(a)).map(|a| file[a]).sum();
+        if own <= 0.0 {
+            continue;
+        }
+        for a in 0..k {
+            row[a] = match allowed(a) {
+                false => 0.0,
+                true if kept > 1e-6 => (row[a] as f64 / kept) as f32,
+                true => (file[a] / own) as f32,
+            };
+        }
     }
 }
 
@@ -404,6 +436,16 @@ mod tests {
         assert_eq!(near("0.5").unwrap(), Near { way: Way::Step, heat: 0.5, of_pot: false, floor: FLOOR });
         assert_eq!((near("0.5").unwrap().chips(3000.0, 100.0), near("5%").unwrap().chips(3000.0, 100.0)), (50.0, 150.0));
         assert!(["", "0", "-1", "x", "inf", "%"].iter().all(|x| near(x).is_err()));
+    }
+
+    #[test]
+    fn the_share_of_a_rare_move_goes_to_the_others() {
+        // Hands: the solve mixes, it plays only what is left out, and the file has nothing that may be played.
+        let mut solved = [0.2f32, 0.6, 0.2, 0.0, 1.0, 0.0, 0.3, 0.7, 0.0];
+        let file = [0.5, 0.005, 0.495, 0.7, 0.0, 0.3, 0.0, 0.0, 0.0];
+        known(&mut solved, &file, 3, 0.01);
+        let want = [0.5, 0.0, 0.5, 0.7, 0.0, 0.3, 0.3, 0.7, 0.0];
+        assert!(solved.iter().zip(want).all(|(x, y)| (x - y).abs() < 1e-6), "{solved:?}");
     }
 
     #[test]
