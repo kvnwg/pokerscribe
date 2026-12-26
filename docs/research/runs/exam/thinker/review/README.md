@@ -24,6 +24,7 @@ What they found: `../REVIEW.md`. All $0. Seeds 1,319,401 to 1,319,420 ("exam-thi
 | `kit_headline.patch` | The two mends of the page's first line, with their tests | `git apply` on `dbe2b7b1d` |
 | `same_digits.sh` | Old engine against new, digit by digit, at the exam's tables | the variables at its top |
 | `who_speaks.rs` | How often a council that knows nobody says something else than its file, and whether the turned table explains it | copy it to `engine/crates/search/examples/`, then `cargo run --release -p search --example who_speaks -- BOT SEED HANDS` |
+| `seat_and_reader.rs` | The bot in its chair, with notes it took itself, against the reader who has those notes in his hands, at every decision | copy it to `engine/crates/search/examples/` of `3a7d45b9c` or later, then `cargo run --release -p search --example seat_and_reader -- BOT SEED SESSIONS HANDS OLD` |
 
 `big/` holds what the made-up bots gave (`rank-*` with the ranks), `lab/` everything else: `reading.txt` (the bad bots, table by table), `rows.jsonl.gz` (their raw sums by table number, without the single hands), `kit_verdict.txt`, `third.txt`, `spread.txt`, `lean.txt`, `exact.txt`.
 

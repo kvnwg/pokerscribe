@@ -95,6 +95,11 @@ def pick(bounds, bar, worse):
     return safe[0] if safe else None
 
 
+def clearly(more):
+    """2.5 errors above zero. The same play on every deal isn't."""
+    return mean(more) > 0 and mean(more) >= 2.5 * error(more)
+
+
 def price(folder):
     folder = f"{folder}/trick"
     of, D = struck(folder), another("planner")
@@ -112,7 +117,7 @@ def price(folder):
             mine, old = of[who][3][a], of["today"][3][a]
             more = [(mine[k][0] - old[k][0]) / old[k][1] for k in sorted(mine)]
             print(f"{name}, {a}: loses {mean(more):+.3f} ± {error(more):.3f} more an open hand than today's, on the same deals")
-            worse |= mean(more) >= 2.5 * error(more)
+            worse |= clearly(more)
         for P in PRICES:
             m, bounds[P] = paper.worth(form(who, float(P)))
             print(f"{name} at {P}: {m:+.1f}, upper bound {bounds[P]:+.1f}: {'as safe' if bounds[P] <= bar else 'not as safe'}")

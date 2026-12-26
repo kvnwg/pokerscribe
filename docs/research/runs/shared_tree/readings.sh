@@ -19,7 +19,8 @@ if [ "$M" = 0 ]; then      # a trial: practice seeds, and nothing is pushed
   [ -n "${TINY:-}" ] || { echo "M=0 is a trial: TINY=1"; exit 1; }
   NOPUSH=1; [ $HOW = long ] && s=1318833 || s=1319111; k=$([ $HOW = long ] && echo 2 || echo 6); C1=$((s + k)) C2=$((s + k + 1)) C3=$((s + k + 2)) C4=$((s + k + 3))
 elif [[ ! $M =~ ^[1-4]$ ]] || [ $HOW$M = long1 ]; then echo "M is 2 to 4 for long, 1 to 4 for quick (0 with TINY=1 is a trial)"; exit 1; fi
-FEW=3000; [ -z "${TINY:-}" ] || DEALS=4000 ODD=2000 SESSIONS=20 FCPA=200 WIDE=20 FEW=10
+FEW=3000 TRY=100000 SOME=1500; [ -z "${TINY:-}" ] || DEALS=4000 ODD=2000 SESSIONS=20 FCPA=200 WIDE=20 FEW=10 TRY=3000 SOME=20
+[ -z "${TINY:-}" ] || [ $HOW = quick ] || DEALS=6000 ODD=3000 SESSIONS=80      # as many as six_long.sh's trial
 N="$W/readings"; mkdir -p "$N"
 log() { echo "$(date -u +%FT%TZ) readings: $*" | tee -a "$STEPS"; }
 save() {
@@ -65,7 +66,7 @@ if [ $HOW = long ]; then
     date -u > "$N/built"
   fi
   if [ ! -s "$N/check.txt" ]; then      # with the plain reading the new programs must play the test's own hands, digit for digit
-    tables "$NEW" "$N/check" final-six "160=$(ours "$SIX" "$K")" all $((DEALS / 40)) $((ODD / 10)) $((SESSIONS / 20))
+    tables "$NEW" "$N/check" final-six "160=$(ours "$SIX" "$K")" all $TRY $TRY $SOME
     python3 -I "$D/six_check.py" "$N/check" "$O" > "$N/check.part" 2>&1 || [ -n "${TINY:-}" ] || stop "the new programs play other hands" "$N/check.part"
     mv "$N/check.part" "$N/check.txt"; log "$(tail -1 "$N/check.txt")"
   fi

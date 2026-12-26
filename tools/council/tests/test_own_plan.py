@@ -109,6 +109,7 @@ def test_the_price_is_the_lowest_safe_one():
     bounds = {"0.06": 11.0, "0.09": 9.0, "0.13": 7.0}
     assert [R.pick(bounds, bar, False) for bar in (11.0, 10.0, 7.5, 5.0)] == ["0.06", "0.09", "0.13", None]
     assert R.pick(bounds, 12.0, True) == "0.09"
+    assert [R.clearly(x) for x in ([0.0] * 16, [1.0, 1.1, 0.9], [-1.0, -1.1, -0.9], [1.0, -1.0, 0.5])] == [False, True, False, False]
 
 
 def test_practice_knows_other_hands(tmp_path, capsys):

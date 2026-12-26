@@ -5,7 +5,8 @@
  "searchers": {
   "about": "The candidate is one of these words, chosen before the first hand: search under today's council. File, reading and council are today's best's, so this exam judges the thinking alone.",
   "full": "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2",
-  "D": "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01"
+  "D": "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01",
+  "D2": "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01&only=raises"
  },
  "bad": "amateur",
  "file": "big-tree",

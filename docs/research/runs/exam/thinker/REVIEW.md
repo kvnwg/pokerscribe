@@ -21,8 +21,40 @@
 **Three things to know, none of them holds anything up:**
 
 - **"The same figures to the last digit" isn't true for the attackers' rows of a bot that thinks.** 2 of 40 hands of fcpa6 differ between the old and the new engine, and **the new one is right.** The old one gave the attackers a wrong picture of the bot: after a bet of an odd size it sometimes let them see the plain file's move where the bot at the table thinks. Why: the file reads an odd size as one of its two neighbours by a draw, and the draw depends on the chair numbers. The old view turned the table round before it asked. So it took a different draw for "the council has something to say". That is 142 of 3,778 spots after the flop, and all 25,937 hands in them are explained by it (`review/who_speaks.rs`). **Practice rows of fcpa6 and wide-T from before `dbe2b7b1d` count for their times only.** The exam's own tables never had this: they don't turn the table, and with strangers who bet odd sizes not one odd answer came in 1,201 decisions.
-- **The same fault still stands in the test against somebody who fools the council's notes** (`open:` in `engine/crates/exam/examples/forks.rs`, used by `runs/one_bot/safety.sh`). There the open bot plays the file at those spots, and at the table it thinks. That test isn't part of this kit, but line 9 of the page waits for it. **Mend it before it is read for a bot that thinks:** don't turn the table (as `ThisHand` in `minds.rs` does), or ask the file with the same turned table before comparing. For a bot without thinking it changes nothing worth naming.
+- **The same fault stood in the test against somebody who fools the council's notes** (`open:`, used by `runs/one_bot/safety.sh`), beside a second one, the 26 odd answers. That test isn't part of this kit, but line 9 of the page waits for it. **Both are mended on `claude/one-bot-1` (`3a7d45b9c`), found there without me.** I read the mend: it is the reader that the exam's weak tables use already. Read that test only from rows played with it.
 - **All machines must play from one named commit, with programs built from it.** The rows carry the settings and the engine's fingerprint, but not `kit.py`'s own, and `BIN=` would let an older program play under a new name. The page should name the commit.
+
+### Is there any other place where the bot says one thing for all its hands and plays another?
+
+The manager's question of 08:01 UTC. **None that I could find, in the code or by playing.** `odd` counts how often the two answers differ.
+
+| Place | What the code does | Can the two differ? |
+| --- | --- | --- |
+| The account that opens within a hand | It is only booked at the end of a hand. The notes are copied when the hand begins, and the bot in its chair uses the same ones until the hand ends | No |
+| The price | Worked out from those notes and from who is still in. Everybody sees both | No |
+| A second file | The council and the searcher must stand on one file, one set of card groups and one reading. Anything else is refused by name | No |
+| `known=0.01` | The rare moves are taken out of the finished solve for every hand at once. The hand that is really held isn't named anywhere | No |
+| A hand that the solve left out | One hand alone and all hands together both go to the file for it | No |
+| Two moves that fall together | Added up in every reader | No |
+| Notes read from a file (`open:`) | Written with all their digits, the account too | No |
+| **A time limit for the council (`limit=`)** | At the table it stops after so many milliseconds and plays the file's move. Asked about all hands it never stops | **Yes.** No name in the kit has it. A bot whose council has one must not sit the exam |
+
+**Played as well** (the bot with both, `D` as its searcher, my lab file, notes kept hand by hand): the exam's weak players 134 decisions, strangers who always bet 0.6 pots 156, strangers who bet 1.25 pots 146. **`odd` is 0 in all 436.** Small numbers, because it thinks at nearly every one of them; `claude/one-bot-1` counted 0 in 75,006.
+
+**THE OPEN BOT IS RIGHT: `3a7d45b9c`** (09:10 UTC). Three bots with notes sat with three clumsy players who call too much and bet sizes that no file knows. Before each hand the notes were written out and read back, as `open:` does it. Then, at every decision, I held the
+bot in its chair against the reader who has its notes (`review/seat_and_reader.rs`, lab file, seeds 1,319,415 to 417):
+
+| Reader | Decisions | Council spoke | One hand asked: other than the chair | All hands asked: other than the chair |
+| --- | --- | --- | --- | --- |
+| **New** (`AsSeated`), another file as the searcher | **2,835** (776 after an odd size) | 209 | **0** | **0** |
+| **New**, with the real searcher `full` | 99 (31) | 2 | **0** | **0** |
+| Old, on 700 of the same decisions | 700 (197) | 41 | 5, all after an odd size | 14, of them 11 after an odd size |
+
+The old reader's five and fourteen are the two known faults, so the check does find them where they are.
+
+**What `odd` can't see.** Where the bot is asked as a strategy (both attackers, `open:`), the reader is held against itself. So a reader that is wrong both ways reads 0, as the turned table did. What stands against that: for the attackers the thinking bot is now the bare searcher to the last digit, and at the weak tables the answer for all hands is held against the bot in its chair.
+
+**My own hole finder has no `odd`.** It needs none for `full` and `D`: they are searchers without a council, and one hand and all hands come out of the same solve there. It plays no `both:` name today. If it ever should, **build it from `dbe2b7b1d` or later**: the engine of the rows that play now still has the old view of `both:`.
 
 **If `full` fails and `D` sits afterwards,** that is a second try by line 8, and `tries before` has to say so before `D`'s first hand.
 

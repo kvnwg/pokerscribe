@@ -1,6 +1,6 @@
 # The plan: an exam for our best bot when it thinks (26 December 2026, a proposal for the owner)
 
-**Status, 26 December, 07:15 UTC: the fourth draft, confirmed by the review, may go to the owner as written** (`REVIEW.md` on `claude/exam-thinker-review-1`, "The last look"). None of the nine lines has changed since; line 5 says one word more plainly. The programs have practised on `big-tree` without an error, a small lean of the counting is ruled out, search's own code agrees with plain chips, and one of the two attackers finds hidden holes in `big-tree` at the limit proposed here. **Still open, all named below:** the noise on `big-tree` itself (after 09:00 UTC, the rule for it stands), the test against somebody who fools the council's notes, a longer row about those notes (rule 14b), and what others deliver. No rule of the exam has changed yet. How the counting works and what the trial showed: `README.md`.
+**Status, 26 December, 09:05 UTC: the owner said yes at 08:46 UTC** ("lets do it", to the question whether this exam may start if all checks pass; recorded by the manager in 9b9aba998, together with the judging seeds). **What was asked is the fourth draft below, confirmed by the review** (`REVIEW.md` on `claude/exam-thinker-review-1`, "The last look"). None of the nine lines has changed since; line 5 says one word more plainly. The programs have practised on `big-tree` without an error, a small lean of the counting is ruled out, search's own code agrees with plain chips, and one of the two attackers finds hidden holes in `big-tree` at the limit proposed here. **Still open, all named below:** the noise on `big-tree` itself (after 09:00 UTC, the rule for it stands), the searcher that the deciding test names, the reading of tiny bets (its own yes or no), the test against somebody who fools the council's notes, a longer row about those notes (rule 14b), and what others deliver. No judging hand is played. `kit/README.md` says what still has to be filled in before the first one. How the counting works and what the trial showed: `README.md`.
 
 ## In plain words
 
@@ -178,6 +178,6 @@ Each line needs the owner's yes. **All of it is for bots that think. Nothing cha
 
 Its first page (02:22 and 02:40 UTC) was about the first draft. All its points were right, and the third draft closed them: both bots have the same file, the win is the difference, there is no choice between A and B, and hands and thinking time come from the same rows.
 
-## What I need
+## What was needed
 
-A yes or no to the nine lines, a word on who plays it (free machines or a rented one), and the judging seeds. Nothing paid starts from here.
+A yes or no to the nine lines (yes, 26 December, 08:46 UTC), the judging seeds (registered at 08:48 UTC), and a word on who plays it: free machines, unless the owner says otherwise. Nothing paid starts from here.
