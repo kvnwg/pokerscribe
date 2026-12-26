@@ -1,35 +1,149 @@
-# Review of the exam for a bot that thinks: not a yes as it stands: the way of counting is right, but the plan's own condition (rule 9) was played and failed
+# Review of the exam for a bot that thinks: go, with changes. The counting is right and the third draft closed my gravest findings. Still open: a bot with a hidden hole would pass, and a good one passes less often than the table says
 
-**Status: first page, corrected at 02:40 UTC on 26 December 2026 (verdict, point 0, the figure in point 2). The whole review follows by about 05:30 UTC.** By a fresh session that saw only the plan, the code and the repository. $0. ± is one standard error, wins are bb/100.
+**Status: the whole review, 26 December 2026, 04:20 UTC.** By a fresh session that saw only the plan, the code and the repository. $0. ± is one standard error, wins are bb/100. My programs, raw results and how to run them: `review/README.md`.
+
+**What I reviewed.** The plan of 02:05 UTC (`a80fb802`), and then its third draft with the code beside it (`claude/exam-thinker-1`, `3107756a`, 04:00 UTC), which answers my first page. The verdict is about the third draft. What I had against the first one is near the end, in one table.
 
 ## For a five-year-old
 
-Two bots play the same game. One looks in a book, the other also stops to think. We want to know if thinking helps. The new way looks only at the moves where the thinker does something else than the book, and tries both moves many times. **That is a fair way to count, I checked it.** But some of the rules around the counting have holes: a thinker could get a prize that its book has won, and the prices on the list are for a bot that can't win the prize at all.
+Two bots play the same game. One looks everything up in a book. The other has the same book, but sometimes it stops, thinks, and does something else. Does the thinking help?
 
-## Verdict: not as it stands
+The new way looks only at the moments where the thinker does something else than the book, and tries both moves many times. **That is a fair way to count. I tried hard to break it and couldn't.**
 
-At 02:22 this page said "go, with changes". Then I read the row that the plan had left open, and the plan had written beforehand what it must say. It says the opposite (point 0), so by the plan's own words the plan falls. The counting isn't what failed: I still found no case in which the sum leans to one side. What it takes to come back is in the points below.
+But it is like a very good pair of glasses: now you see small wins too, also the small wins of a bad bot. I took a book with some lines crossed out and called it "a thinker". By the new rules it wins its prize. In today's exam a special checker finds the crossed-out lines. When a thinker comes, that checker stays at home.
 
-## Findings so far, the gravest first
+## Verdict: go, with the changes in the list
 
-0. **Rule 9 has been played, and it failed.** `thinker`, the exam's known bad bot, on `big-tree` among five of the outside bot had to come out below 0 by 2.5 errors; "if it clearly wins there, this plan falls". It reads **+3.13 ± 0.37** (`claude/search-road-1`, 02:18 UTC). I read the raw rows again by myself: the same figure, +3.67 ± 0.54 and +2.60 ± 0.50 in the two halves, not made by a few hands (+2.63 without the 50 largest), and the chips say +3.39 ± 1.24.
-   So the counting told the truth and the expectation was wrong: this bot isn't bad at that table. But that means nothing yet has shown this exam refusing a bot that beats only its copies. **Fix:** the owner hears that the condition failed. A new one is written down before it is played, on a case whose answer the chips already know: the same bot on R+ against the small stranger (-10.62 ± 0.68 in the exam's own trial).
-1. **The bot that is priced can't be adopted, and the one that could be isn't priced.** Today's best is `big-tree` **with the council**. The council wins 12.77 ± 0.53 at the weak tables. By rule 4 the first step is "the file against today's best", and that is about -13 there, far below the limit of -2. So search on the plain file must fail, however well it thinks. Only "council with search"
-   can pass. For it the program can't average the bot's own hand, can't skip small pots (it refuses to), and the noise isn't known. **Fix:** point 7 of the plan's last list is the first question, not the last. Price that bot, or say plainly that this exam only answers "does thinking help the file?".
-2. **Bad thinking can be adopted on its file's back.** The plan adds the file's gain and the thinking's gain. A new file that is 2 better, with thinking on it that loses 1 everywhere, reads +1 and gets through about 45 times in 100, one that is 3 better with thinking that loses 1.5 about 96 times, though each one's own plain file is the better bot. (The first version of this page said 97 for the first case. That left out the file's own error, so it was too high.) **Fix:** thinking must clearly win by itself, against its own file, in both tests. The file's gain may count for the limits, never for the win.
-3. **The choice between A and B isn't needed.** The plan takes five thinking seats to cost five times the thinking and 2.4 bb of noise a hand (marked there as not measured). For a searcher that thinks in pots of two it is **the same as in the first seating**: the hand is over for the count when the one stranger folds, so what is left is one stranger against one bot. On a made-up bot of that kind, 30,000 hands each:
-   0.405 changed moves a hand against 0.406, and a spread of 0.22 against 0.24. **Fix:** keep today's limit for files (A), with 100,000 hands there as at the other tables. By my reckoning A then lets a bot that is 2 better at weak tables alone through 96 times in 100, not 12. Real search on a lab file follows.
-4. **"100,000 hands" and "half the thinking" don't go together.** Skipping small pots saves thinking but adds noise. From the helpers' rows: with `--whole-from 20` thinking falls to about 0.2, and the variance of a hand grows 1.6 to 2.8 times. The plan's table counts the saving and leaves the noise out. With it, 100,000 hands let a bot that is truly 1 better through 70 times in 100, not 97 (at B).
-   **Fix:** about 175,000 to 200,000 hands dealt; the price stays below the plan's.
-5. **The trial can't see a fault of the instrument of the size that the exam decides on.** Its four sharp rows together say forks minus chips = -0.64 ± 0.49, so a lean of 1.5 isn't ruled out, and the exam wants to call +1 a win. **Fix:** ten times the hands in one quick row among strong files and one at a weak table, one night on a free machine.
+- **The counting is sound.** Exact on paper, exact in a small game of my own, and in line with played chips over 12 million hands.
+- **The first draft was a "stop".** The third draft closed six of my findings, among them three of the four gravest.
+- **Before the owner says yes:** the list near the end. It is all $0, a few lines of text, and one small change in the program.
 
-## The questions, so far
+## The findings that are open, the gravest first
 
-| Question | Answer so far |
-| --- | --- |
-| 1. Right on average? | **Yes on paper**, in every case the plan uses, and to the last digit (1e-15) on a small game of my own with three players: one bot among others, one other among bots, an attacker who knows the bot, several changed moves in a hand, small pots counted more, everybody's cards averaged. Leaving out later moves or the attacker's own moves breaks it, and the check sees that. The program against chips in large numbers: running |
-| 2. Is the error right? | **Yes at full size, no in short runs.** With tails fitted to the helpers' rows, 2.5 errors by luck come in 0.2 to 0.9% of tests at 50,000 hands a table (0.6% in theory), so "twice" is about 1 in 10,000 or rarer. At 2,500 hands the stated error is a quarter too small in a third to a half of the cases |
-| 3. Weaker anywhere? | Yes: points 2 and 3 above. The attackers follow |
-| 4. The worst bad bot | Being built: the exam's own `cut` (no rare moves), called a thinker. BR6 alone catches it among files, and BR6 isn't asked of a thinker |
-| 5. The tables | The sums are right: my own program gives the same figures within 3 in 100. Two inputs aren't, points 3 and 4 |
-| 6. What is missing | Points 1 and 5, and rule 9 (the known bad bot on `big-tree`), which the plan itself makes a condition |
+### 1. A bot with a hidden hole passes: nothing stands in for BR6
+
+- **What I built.** The exam's own `cut`: a plain file whose moves under 10% are set to 0. No thinking at all. In the real exams BR6 alone refuses it (+5.55 to +7.82, limit 5), because an exploiter that trains against it finds the holes. **The two attackers that are left let it pass there:** fcpa6 +4.7 ± 1.6 (limit 10), wide-T -12.1 ± 6.5 (limit 20).
+- **Then I ran it as "a thinker"** through the plan's program, on a lab file of my own (10 card groups, 6 million iterations), against its plain file:
+
+| Table | Hands | `cut` | `pure` (always the likeliest move) | The limit |
+| --- | --- | --- | --- | --- |
+| Five copies | 200,000 | **+1.15 ± 0.03** | +2.17 ± 0.17 | -0.75, all strong files together |
+| Five of my stranger (other card groups) | 200,000 | **+1.50 ± 0.04** | +3.46 ± 0.19 | -0.75 |
+| `formula` | 150,000 | -0.27 ± 0.06 | **-2.12 ± 0.28** | -2 |
+| `amateur` | 150,000 | **+2.90 ± 0.07** | +6.63 ± 0.30 | -2 |
+| `learned` | 150,000 | +0.07 ± 0.03 | -0.70 ± 0.21 | -2 |
+| One stranger among five of it (what he wins more) | 100,000 | -1.67 ± 0.05 | -3.97 ± 0.25 | +0.75 |
+| fcpa6 (what he wins more) | 3,000 | +1.3 ± 2.4 | not played | +10 |
+
+- **I gave these figures to the exam's own judge** (`verdict` in `kit/kit.py`). Its answer for `cut`: **"passes: adopted on the owner's word"**, with a clear win against strong and against weak players. `pure` is refused, by `formula` alone. Two inputs aren't measured: all three strangers get my one stranger's figure, and wide-T gets 0 with the plan's own error (he is playing, and I add him here when he's done).
+- **The new sharpness makes it worse.** Today a searcher needs about +3 to win clearly. Here +0.6 among strong players or +1.1 at weak tables is enough. Small wins become clear, and rare big holes are as hard to see as before.
+- **What I don't claim.** Nobody will hand in `cut` as a thinker, and on `big-tree` it might not win. But thinking can do what `cut` does: play some moves never that the file plays sometimes. The exam can't tell.
+- **What would fix it:**
+  1. A bot whose play can be written down as a file sits as a file, with BR6.
+  2. `cut`, called a thinker, sits beside the exam's other checks on itself. The page says whether anything refused it.
+  3. If nothing does, the page of the exam says in its first lines: "nobody has looked for hidden holes". Then the owner decides with open eyes. There is no quick replacement for BR6 that I know of.
+
+### 2. A good bot passes less often than the table says
+
+The table has no column for the case that the plan's own newest rows make likely. They say that thinking under the council won nothing at the weak tables (-0.5 ± 1.2 and -1.9 ± 1.7), "so it may have to win among strong players". I worked that case out, and what a noisier `big-tree` would do:
+
+| Gets through, of 100 | 100,000 hands (the plan's choice) | The same, noise a third larger | 150,000 hands |
+| --- | --- | --- | --- |
+| 1 better everywhere (the table says 96) | 96 | 63 | 99 or more |
+| 1 better among strong players, 0 at weak tables | **81** | 31 | 97 |
+| 2 better among strong players, 0 at weak tables | **85** | 48 | 97 |
+| 1 better among strong players, 0.5 worse at weak tables | **46** | 11 | 76 |
+
+- **The noise isn't known well.** The table's spreads come from 6,000 hands a table. For `amateur` they say 4.1, and by the same rows anything from 2.1 to 6.0 is possible (90 of 100). Its ten largest hands hold 93% of the noise. If 6.0 is true, a bot that is 2 better at weak tables passes 69 times in 100, not 93.
+- **What would fix it:** add the column "strong players only". And write down now, before the rows of `big-tree` come, how the size follows from them: for example "the smallest size at which a bot 1 better among strong players passes 90 times in 100". By today's figures that is 125,000 hands a table. The saving of 04:00 UTC (no thinking after the one stranger has folded, half the price by its author's word) pays for it.
+
+### 3. Two different fcpa6 are added up
+
+- In today's exam fcpa6 plays the first round by the **fixed file R+** (`tools/exam/job.py`, `--play`). In the new program he plays it by **the bot's own file** (`attackers_move` in `forks.rs`). The kit then adds the two figures: "R+ to `big-tree`" with the one, "`big-tree` to thinking" with the other. Those are two men with different hands on the flop.
+- **How much it matters:** I couldn't see any. On my lab file, `cut` measured with each of the two: +1.3 ± 2.4 and +3.3 ± 2.5, on the same cards 2.0 ± 1.7 apart. Room is left for about 5, half of the limit.
+- wide-T isn't touched, he plays every round himself.
+- **What would fix it:** one more field, so that he plays R+'s first round in both. My patch is `review/attacker_his.patch`. It needs a test.
+
+### 4. No word on what happens after a "no"
+
+The kit can say "don't adopt" or "the exam says nothing". The plan doesn't say what may follow. A bot that is truly 0.5 better passes 16 times in 100. Played three times, it passes 40 times in 100.
+
+- **What would fix it:** one line. A bot sits once. A second time only if the bot was changed or a fault was found, on fresh cards, and the page names every try.
+
+### 5. Smaller points
+
+- **The bad example should also win among its copies.** Rules 10 and 11 are met: `thinker` on `big-tree` is bad by its chips (-4.18 ± 0.60), and the new way refuses it (-3.54 ± 0.27). That closes the hole of rule 9. What isn't on the page is whether it wins among copies of `big-tree`, as it does on lab files (+37.65). One short row, and the sentence "it refuses a bot that beats only its copies" is proven.
+- **The council's notes from hands without thinking** are the one inexact thing. The plan says so and hasn't measured it. One row with every hand looked at, beside the same row with small pots skipped, would do.
+- **The chips column has some needless noise.** A bot with a memory that folds before the flop plays on in the program, and its chips are weighted later as if it were still in. Only the chips are touched, never the figure that counts (1 hand in 1,200 of mine).
+- **The bot that plays must be the bot that was judged.** The exam refuses a clock. Then the real one can't have a fallback "after so many seconds" either.
+- **Fix the hands, never the error.** The plan does so. "Play on until the error is small" would stop exactly when a big hand is still missing.
+- **Play one part twice, on two machines.** The kit notices if the same session comes out different, but only if somebody plays it twice.
+
+## What I tried to break and couldn't
+
+- **A small exact game of my own,** three players, written before I read their tests: the sum over changed moves is the plain difference to 1e-15. One bot among others, one other among bots, an attacker who knows whom he plays, several changed moves in a hand, small pots counted more, everybody's cards averaged. Three versions that I broke on purpose are clearly off, so the check sees faults.
+- **Their program against played chips,** with made-up bots that cost nothing to ask, wild ones that also bet sizes the file doesn't know:
+
+| Case | Hands | The effect, by forks | Forks minus chips |
+| --- | --- | --- | --- |
+| One of it among five strangers, 4 runs (one with small pots looked at less often) | 6,000,000 | about -11 | **-0.26 ± 0.16** |
+| Five of it, one stranger, 2 runs (one with small pots) | 1,200,000 | about +12 | +0.35 ± 0.45 |
+| `formula`, 3 runs | 3,600,000 | about -100 | +1.08 ± 0.75 |
+| `learned`, a bot with a memory | 750,000 | about -145 | +2.57 ± 2.05 |
+| `amateur`, small pots | 600,000 | about -340 | -0.37 ± 4.17 |
+
+- **It wasn't smooth, and that should be known.** After the first runs the strangers' row was off by 2.2 errors, and `formula` by 2.4 and then 1.3 to the same side. I read the pricing again line by line, and tested by itself what the program believes about hidden cards: over 11 million looks the really dealt hand ranks where it should, to 0.0003. Then I played 3 million more hands at the strangers' table (-0.10 ± 0.23) and 2.4 million more at `formula` (-0.09 ± 0.92), sizes fixed before. All runs together: chi-square 15 on 11 readings, as luck would have it.
+- **A lean upwards of more than about 0.1 is ruled out,** if it is the same at every table. My runs and the author's nine rows with chips in numbers, together: -0.17 ± 0.13. If anything the new way reads a little low, which is the safe side. Rule 12 (24 million hands, still playing) will say it for one searcher at two tables.
+- **The council with something under it,** the third draft's own question. The author's rows hold it against chips only to about ± 5. So I made exact checks: the plain file under the council must be the council, and `cut` under a council that knows nobody yet must be `cut`. Both came out the same **to the last digit**, 3,040 hands at three kinds of table (but for the chips of one hand, finding 5).
+- **Error bars.** A bot with no edge passes about once in 14,700 exams with a bell curve, and once in 11,000 to 16,000 with hands drawn from the helpers' real rows, also when I turn them round (many small wins, few big losses). The plan says once in 10,000. In short runs it is worse: once in 3,400 at 2,500 hands a table. So nothing under 50,000 hands should decide.
+
+## The six questions
+
+| Question | Answer | How I know |
+| --- | --- | --- |
+| **1. Is the figure unbiased in every case?** | **Yes, in every case the plan uses** | The section above. A council with notes: exact against its file, so the difference of the two is exact too. The one inexact thing is the notes from hands without thinking (5). fcpa6 is unbiased, but he isn't the exam's fcpa6 (finding 3) |
+| **2. Is the error right?** | **Yes at full size, no in short runs** | Counting by table number is right: hands of one number share players and notes, numbers don't. "2.5 errors, twice" is passed by luck about once in 10,000 exams. The size of the spread itself is still uncertain (finding 2) |
+| **3. Weaker than for a plain file anywhere?** | **Yes, in one place by design and one by accident** | BR6 falls away (finding 1), and fcpa6's two halves don't fit (finding 3). All other limits are a plain file's now. The choice between A and B, the sum of two gains and the attackers' early looks were weak in the first draft and are gone |
+| **4. The worst bad bot** | **`cut`, a file called a thinker** | Built, run, and passed by the kit's own judge (finding 1). `pure` is refused by `formula`. Bad thinking on a good file's back passed in the first draft and can't any more |
+| **5. Are the tables right?** | **Yes, but a column is missing** | My own program gives all 20 chances within 1 in 100, and the hours, the dollars and the attackers' figures. The first draft's 16 chances came out within 3. Missing: finding 2 |
+| **6. What is missing?** | The list below | |
+
+## What I want to see before the owner says yes
+
+1. **The three lines about hidden holes** (finding 1), and `cut` among the exam's checks on itself.
+2. **The column "strong players only", and the rule for the size,** written before the noise of `big-tree` is read (finding 2).
+3. **fcpa6 with R+'s first round** in both halves, with a test (finding 3).
+4. **The line about a second try** (finding 4).
+5. **Rule 12's rows and `big-tree`'s own noise,** which the plan names as open itself.
+6. **`thinker` among copies of `big-tree`,** one short row. And one part of the exam played twice, on two machines.
+7. **The test against somebody who fools the council's notes,** played again with search under it. The plan asks for it too, and it isn't in the price yet.
+
+Points 1 to 4 are text and a small patch. With them, and with 5 and 6 coming out clean, my answer is yes.
+
+## What I had against the first draft, and what became of it
+
+| Finding | What I found | Now |
+| --- | --- | --- |
+| **The plan's own condition failed.** `thinker` on `big-tree` had to lose to five of the outside bot, or the plan falls | It won: +3.13 ± 0.37. I read the raw rows myself: the same, +3.67 ± 0.54 and +2.60 ± 0.50 in the halves, chips +3.39 ± 1.24. The counting told the truth, the expectation was wrong | **Closed** by rules 10 and 11, in the right order: bad by its chips first, then refused on fresh cards |
+| **Nobody had said who is to be beaten** | Against our whole best bot the priced bot read about -12.8 at weak tables and failed however well it thought. Against the plain file a bot 10 worse than ours could have passed | **Closed:** council with search against the council |
+| **Bad thinking on its file's back.** The sum of both gains decided | File +3, thinking -1.5: 96 of 100 passed. File +2, thinking -1: 45. (My first page said 97 there. I had left out the file's own error) | **Closed:** both bots have the same file |
+| **"100,000 hands" wasn't the number behind the table** | Skipping small pots makes a hand noisier, by 1.6 to 2.8 in the variance, so the same error takes 175,000 to 200,000 dealt hands | **Closed:** the sizes now stand on rows with small pots skipped |
+| **Choice B (a limit of 3 in the second seating)** | Its reason, five times the noise, wasn't there: one stranger against five searchers is a pot of two like any other. Under B a bot 1.5 worse in that seating passed 43 of 100 | **Closed:** measured (0.62 against 0.93 bb), the strict limit stays |
+| **Early looks at the attackers** | A hole of 200 bb once in some thousand hands isn't in the row yet, nor in its error. "Holds" needed 6,000 and 3,000 deals at least | **Closed:** the sizes are fixed, 40,000 and 20,000 |
+
+## What I ran
+
+$0, on one free machine with 4 cores, seeds 1,319,401 to 1,319,420. Weak players from the exam's tuning range alone. No judging seed, no held-out table, no sealed person.
+
+| What | Size | Seeds |
+| --- | --- | --- |
+| Lab files of my own: a base B (6 million iterations), its leaf values, a stranger S (3 million), and B's `cut` and `pure` | 10 card groups | 401 to 403 |
+| Made-up bots through their program, against chips | 12.15 million hands | 404 to 411, 416, 420 |
+| Where the dealt hand ranks among the hands the program believes in | 11 million looks | 418 to 420 |
+| `cut` and `pure` at six tables | 850,000 hands | 413 |
+| `cut` against fcpa6, with each of his two first rounds | 3,000 hands each | 414 |
+| Exact checks of the council with something under it, on the third draft's program | 3,040 hands | 418 |
+| Made-up exams, by bell curve and by the helpers' real rows | up to 20 million exams | 417 |
+| The raw rows of rule 9, of the noise and of the trial, read again with my own programs | | |
+
+**Begun and stopped, never read:** made-up bots against fcpa6 (too few hands to say anything), both bad bots against fcpa6 (too slow, only `cut` was played), a real quick searcher in both seatings (the author had measured it meanwhile), and council with `cut` under it against chips (hours too long, the exact checks took its place). Not played: BR6 on my lab files, and any real searcher in numbers.

@@ -11,7 +11,15 @@ What they found: `../REVIEW.md`. All $0. Seeds 1,319,401 to 1,319,420 ("exam-thi
 | `exams.py`, `worst.py` | The plan's two tables reckoned again, with the other inputs beside them; a file's gain that carries bad thinking | `python3 exams.py`, `python3 worst.py` |
 | `rule9.py` | The row of rule 9 read again from its raw numbers | `python3 rule9.py ROWS.jsonl.gz` |
 | `engine/crates/exam/examples/forks_review.rs` | Made-up bots through the plan's own program, against played chips in large numbers | `cargo run --release -p exam --example forks_review -- CASE SEED NUMBERS HANDS PAIRS WHOLE_FROM` |
-| `lab_rows.sh` | Two bad bots and a quick searcher on a lab file of the reviewer's own (`../lab.sh` with 6 and 3 million iterations), at every table and against the attackers | the variables at its top |
+| `lab_rows.sh`, `verdict.py` | Two bad bots on a lab file of the reviewer's own (`../lab.sh` with 6 and 3 million iterations), at every table and against the attackers, and the plan's rules on what came out | the variables at its top; `python3 verdict.py ROWS 0` |
+| `kit_verdict.py` | The same figures given to the third draft's own judge (`kit/kit.py` on `claude/exam-thinker-1`) | `python3 kit_verdict.py KIT_FOLDER` |
+| `third.py` | The third draft's table of chances reckoned again, with the cases it leaves out | `python3 third.py` (seconds) |
+| `spread.py` | How sure the third draft's spreads are | `python3 spread.py FOLDER`: `results/noise/*.jsonl` there, and `results/part-4/both-*.jsonl` as `part4-*.jsonl` |
+| `lean.py` | Forks minus chips over every run with chips in numbers, the reviewer's and the author's | `python3 lean.py` |
+| `exact_rows.sh`, `exact.py` | The council with something under it, on the third draft's program: two bots that must play alike must read alike to the last digit | the variables at its top; `python3 exact.py ROWS` |
 | `attacker_his.patch` | For measuring only: lets the attacker fcpa6 play another file before the flop than the bot's own | `git apply` in a copy |
+| `beliefs.patch` | For measuring only: that, and where the really dealt hand ranks among the hands the program believes in | the same |
 
-`big/` and `lab/` hold what came out.
+`big/` holds what the made-up bots gave (`rank-*` with the ranks), `lab/` everything else: `reading.txt` (the bad bots, table by table), `rows.jsonl.gz` (their raw sums by table number, without the single hands), `kit_verdict.txt`, `third.txt`, `spread.txt`, `lean.txt`, `exact.txt`.
+
+`exams.py`, `worst.py` and `null.py` are about the first draft (`a80fb802`), `third.py` and `spread.py` about the third (`3107756a`).

@@ -1,6 +1,6 @@
 #!/bin/bash
-# The reviewer's rows on lab files of its own (B: 6M iterations, S: 3M). Written before any was played; the quick rows were halved to 100 numbers before they started. A row that is there is kept: S=folder bash lab_rows.sh ROW...
-S=${S:?a folder: lab/ holds B.bps, S.bps, cut.bps, pure.bps (blueprint post-process of B) and the card tables, forks0 and forks_his are the program forks as it is and with attacker_his.patch}; L=$S/lab; mkdir -p $S/out; F=$S/forks0; H=$S/forks_his
+# The reviewer's rows on lab files of its own (B: 6M iterations, S: 3M). Written before any was played. A row that is there is kept.
+S=/tmp/claude-0/s/572616098997/scratchpad; L=$S/lab; mkdir -p $S/out; F=$S/forks0; H=$S/forks_his
 at() { echo "$1?tables=$2&read=never-all-in+near-all-in"; }
 B=$(at $L/B.bps $L/k10); T=$(at $L/S.bps $L/k10s); CUT=$(at $L/cut.bps $L/k10); PUR=$(at $L/pure.bps $L/k10)
 SEARCH="search6:$B&iters=400/300/1000&min=32&leaf=$L/B.bps.leaf&map=1&multi=off"
@@ -18,13 +18,17 @@ for r in "$@"; do case $r in
   bad-lone) row $r $F "lone:blueprint:$T" "free:blueprint:$CUT,free:blueprint:$PUR" 1319413 1000 100 100 4 ;;
   bad-fcpa6) row $r $H fcpa6 "free:blueprint:$CUT,free:blueprint:$PUR" 1319414 20 300 30 4 ;;
   bad-fcpa6-his) row $r $H fcpa6 "free:blueprint:$CUT,free:blueprint:$PUR" 1319414 20 300 30 4 --his "blueprint:$T" ;;
+  # the attackers are slow, so only the bot that gets through the tables sits here (set at 03:22, after one row of bad-fcpa6 had shown the time)
+  cut-fcpa6) row $r $H fcpa6 "free:blueprint:$CUT" 1319414 10 300 10 4 ;;
+  cut-fcpa6-his) row $r $H fcpa6 "free:blueprint:$CUT" 1319414 10 300 10 4 --his "blueprint:$T" ;;
   bad-wide-t) row $r $H wide-t "free:blueprint:$CUT,free:blueprint:$PUR" 1319414 10 200 30 4 ;;
+  cut-wide-t) row $r $H wide-t "free:blueprint:$CUT" 1319414 10 300 10 4 ;;
   # real search, one seat of it and five of it, copies and strangers
-  quick-copies) row $r $F strong:same "$QUICK" 1319412 200 100 100 4 ;;
-  quick-lone-copies) row $r $F lone:same "$QUICK" 1319412 200 100 100 4 ;;
-  quick-strangers) row $r $F "strong:blueprint:$T" "$QUICK" 1319412 200 100 100 4 ;;
-  quick-lone) row $r $F "lone:blueprint:$T" "$QUICK" 1319412 200 100 100 4 ;;
-  quick-small-pots) row $r $F "strong:blueprint:$T" "$QUICK" 1319412 200 100 100 4 --whole-from 20 ;;
+  quick-copies) row $r $F strong:same "$QUICK" 1319412 200 40 100 4 ;;
+  quick-lone-copies) row $r $F lone:same "$QUICK" 1319412 200 40 100 4 ;;
+  quick-strangers) row $r $F "strong:blueprint:$T" "$QUICK" 1319412 200 40 100 4 ;;
+  quick-lone) row $r $F "lone:blueprint:$T" "$QUICK" 1319412 200 40 100 4 ;;
+  quick-small-pots) row $r $F "strong:blueprint:$T" "$QUICK" 1319412 200 40 100 4 --whole-from 20 ;;
   quick-fcpa6) row $r $F fcpa6 "$QUICK" 1319415 10 100 30 4 ;;
   *) echo "no $r" ;;
 esac; done
