@@ -47,6 +47,8 @@ The same two learners (many sizes, their play frozen) against five of the whole 
 
 ## A free mend for the tiny bets
 
+**Correction, 06:41 UTC.** The rows with rule 1 below were played with a fault that the manager found by reading the code: when somebody had checked, the next one bet tiny and a third one called, the file lost the thread of the hand and only called from there on (a check and a call had ended the street in our game, but not at the table). It is mended, with a test over random hands that the rule never leaves the tree where the hand stays on it without the rule, and both rules are in the file's reading now. **The word is `small-bets`** (`read=never-all-in+near-all-in+small-bets`): `tiny-check` (rule 1) and `small-folds` (rule 2) together. The rows are being played again with it. Rule 2 alone, as an instrument, didn't have the fault.
+
 **The way the file answers bets that are smaller than any it knows can be mended without training anything, and that closes the hole after the flop completely.** Two small rules, alone and together, each against new learners (one million hands, two trainings, judged on the same 300,000 hands as all others; steps L and M, read at 05:56 and 06:26 UTC), what the learner wins from five, bb/100:
 
 | The file | Foreign sizes only after the flop | Foreign sizes everywhere |
