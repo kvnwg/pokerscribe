@@ -1,0 +1,4 @@
+11:09:43 small-make: done
+11:09:54 small-check: done
+11:09:55 small-undo: done
+the small form gives the same file back: 974940372 bytes, small 115634660
