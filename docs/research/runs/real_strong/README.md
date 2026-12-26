@@ -11,7 +11,7 @@ and 3 the real hands and four of our five tables are read. Only the outside bot'
 | Question | Answer |
 |---|---|
 | 1. Does the council take real strong players for weak ones? | **Yes.** It is open against the five professionals in 7.5% of the hands and against Pluribus in 4.3%. But it would play another move at only 1 decision in 180 |
-| 2. How well do we guess their cards, and is 20% "any hand" right for them? | **20% is too little.** On the river 35% guesses better, by 6 errors at Pluribus and 18 at the five others. So 35% is a candidate to try in chips. How far they are from our file beside the outside bot: needs our tables |
+| 2. How well do we guess their cards, and is 20% "any hand" right for them? | **20% is too little.** On the river 35% guesses better, by 6 errors at Pluribus and 18 at the five others. So 35% is a candidate to try in chips: [DOUBT.md](DOUBT.md). How far they are from our file beside the outside bot: needs our tables |
 | 3. How well does our file foresee their moves? | It gives Pluribus's real kind of move 58% and the others' 52%, where it expects 88%. Beside the outside bot: needs our tables |
 
 ## Question 1: yes, it opens against them

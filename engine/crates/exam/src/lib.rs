@@ -9,6 +9,7 @@
 //! - [`b0`]: the slow part of B0, the project's old rule engine, so that it can sit the weak tables.
 //! - [`truth`]: what a wrong guess of the others' hands costs search on the river.
 //! - [`reads`]: the same with only some of the others' moves read truly, to see where the guess is wrong.
+//! - [`doubt`]: how much a search should doubt its guess of the others' hands, in chips, on the turn and the river.
 //! - [`forks`]: what a bot that thinks wins more than its plain file, counted where the two play differently.
 //! - [`open_book`]: the weak players' exact chances for every hand. A measuring tool, never a bot.
 //! - [`tiny`]: anybody who bets the least there is instead of checking.
@@ -20,6 +21,7 @@
 pub mod amateur;
 pub mod b0;
 pub mod cli;
+pub mod doubt;
 pub mod forks;
 pub mod holes;
 pub mod learn;

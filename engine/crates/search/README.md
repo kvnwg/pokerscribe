@@ -1193,7 +1193,7 @@ likely it makes a move with each hand, and it needs no tree, no card groups and 
   `search_over_a_strategy_plays_as_the_files_own_searcher_does`). Use `search6:` there: it does more.
 - **A bet that the strategy never makes** is read as a mix of its two nearest raises (`over::nearest`), or by a reading of its own
   (`Over::read_by`), which our files bring.
-- Options: `streets=` (needed), `iters=T/R` or `F/T/R`, `stop=SHARE` or `FLOP/TURN` (a solve stops when a perfect opponent wins less than this share of the pot), `blind=SHARE` or `X/Y` (Y after an
+- Options: `streets=` (needed), `iters=T/R` or `F/T/R`, `stop=SHARE` or `FLOP/TURN` (a solve stops when a perfect opponent wins less than this share of the pot), `blind-turn=` and `blind-river=` (another share for that street's solves, beside `blind=SHARE`), `blind=SHARE` or `X/Y` (Y after an
   odd size), `menu=NAME` (the bets of a solve; `six-lean` if the strategy isn't a file of ours), `live=` and `live-turn=` (above).
 - `told=NAME` reads the others' moves by NAME's own chances instead of the file's, with no blind share: what search would win if it knew who sits there. Only for measuring what the guess costs.
 - Near the file (`docs/research/runs/anchored/README.md`; off unless named): `known=0.01` on any searched street doesn't play a move that the

@@ -356,6 +356,10 @@ cargo run --release -p exam --example forks -- --plain blueprint:A.bps --arms se
 `--detail 1` adds a line with every fork by itself: where it was, and which moves the bot put in the place of which (`docs/research/runs/anchored/programs/where.py` reads it).
 The truth test (`exam::truth`, `examples/truth.rs`) takes searchers after `told`: they know the others' real chances of every hand, so a rule can be tried with a perfect guess.
 
+**How much doubt pays** (`exam::doubt`, `examples/doubt.rs`): searchers that differ only in their blind share on the turn and the river (`blind-turn=`, `blind-river=`), on the same turns and rivers of two, worked out over all hands of both. The river as in the truth test; the turn with the
+plain file playing the rivers after it, on a few river cards that stand for all, the same for every share. From a searched turn several rivers are drawn. Tests: a turn counted card by card, and the truth test's own figures (`tests/doubt.rs`). A table may stray (`strays:0.1:NAME`): now and then its
+players act as if they held any two other cards. Rule and rows: `docs/research/runs/real_strong/DOUBT.md`.
+
 **Hands from somewhere else** (`exam::recorded`, `examples/real_strong.rs`): hands with every card known, seen through our own eyes. The council looks on behind each
 chair and never plays, our guess of a player's cards is scored against the real ones, and a file's chances against the moves really made. `deal` writes the same kind
 of hands from a table of ours, to compare. Rules, tables and how to run it: `docs/research/runs/real_strong/README.md`.
