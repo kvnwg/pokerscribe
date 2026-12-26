@@ -1,4 +1,17 @@
-# `known=0.01` for bets and raises alone (`only=raises`): the attacker's holes go down to 24% (big-tree: 25%), BUT AT ALL THREE WEAK TABLES IT LOSES MOST OF WHAT THE WHOLE RULE WINS
+# FIFTH SHARE, FRESH CARDS: beside `known=0.01`, 5% "any hand" against 20% wins +0.20 ± 0.09 at the outside bot's table (2.2 errors) and is even at the amateurs' (-0.08 ± 0.11). A first look: two of five tables are in
+
+**What it says for the exam's candidate (10:12 UTC):** 5% is safe so far and a little better among strong strangers. It is worth about a quarter of a big blind a hundred hands there, no more. At the amateurs' table the first seed's +0.56 ± 0.15 **didn't come back**.
+
+| Five of (9,000 hands a seed, bb/100, against 20%) | First seed, 5% | **Fresh cards, 5%** | Both together | Fresh cards, no share at all |
+|---|---:|---:|---:|---:|
+| The outside bot | +0.32 ± 0.09 | **+0.20 ± 0.09** | +0.26 ± 0.06 | +0.32 ± 0.12 |
+| Amateur | +0.56 ± 0.15 | **-0.08 ± 0.11** | +0.24 ± 0.09 | -0.16 ± 0.15 |
+
+The rule is read once, when formula, learned and copies are in too (about 10:35 UTC): below, "The confirming seed". Lab file, not big-tree.
+
+## The split of `known=0.01`
+
+**`known=0.01` for bets and raises alone (`only=raises`): the attacker's holes go down to 24% (big-tree: 25%), BUT AT ALL THREE WEAK TABLES IT LOSES MOST OF WHAT THE WHOLE RULE WINS**
 
 **BUNDLE READY: 5a45471a8** (09:43 UTC): main at d873d2fbb, this folder and its engine words, nothing else. All tests of `search` and `exam` pass (462, 0 failed, 14 ignored as on main), the whole engine compiles, `step1.sh` was tried from it, and the joined engine plays 31 rivers of
 this page digit for digit as before. Every new word is off unless named: `only=`, `at=`, `upto=` beside `known=`, and in the truth program `attack`, `sizes`, `told`, `reads`, `library`, `solver`. The reviews of the search road (`../search_road/REVIEW_*.md`, `review/`) aren't in it; they came back
