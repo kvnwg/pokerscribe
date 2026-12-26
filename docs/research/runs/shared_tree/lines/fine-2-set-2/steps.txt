@@ -1,0 +1,22 @@
+2026-12-26T13:12:51Z waits for five's games and the habits
+2026-12-26T13:12:51Z build the trainer
+2026-12-26T13:13:44Z card tables k200
+2026-12-26T13:19:30Z card tables flop
+2026-12-26T13:21:14Z card tables flopturn
+2026-12-26T13:28:00Z card tables flopriver
+2026-12-26T13:36:56Z flopriver has no sums to compare with
+2026-12-26T13:36:56Z train k200, set 2
+2026-12-26T13:48:57Z train flop, set 2
+2026-12-26T14:01:58Z train flopturn, set 2
+2026-12-26T14:14:52Z train flopriver, set 2
+2026-12-26T14:30:31Z five-b-late-2.jsonl done, 168 s
+2026-12-26T14:33:05Z in-b-late-2.jsonl done, 154 s
+2026-12-26T14:35:22Z five-third-late-2.jsonl done, 137 s
+2026-12-26T14:37:52Z in-third-late-2.jsonl done, 150 s
+2026-12-26T14:40:20Z five-lean-late-2.jsonl done, 148 s
+2026-12-26T14:42:50Z in-lean-late-2.jsonl done, 150 s
+2026-12-26T14:45:00Z folk-late-2.jsonl done, 130 s
+2026-12-26T14:45:11Z formula-late-2.jsonl done, 11 s
+2026-12-26T14:45:23Z amateur-late-2.jsonl done, 12 s
+2026-12-26T14:45:37Z learned-late-2.jsonl done, 14 s
+2026-12-26T14:45:37Z machine 2 finished, finer cards
