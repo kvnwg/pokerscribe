@@ -2,16 +2,20 @@
 //!
 //! ```text
 //! patch_make --file NAME --foreign MENU --seed N --out FILE [--ours six-mwi] [--ranges learned|ours] [--minutes 60] [--rounds N]
-//!       [--threads 4] [--least 100] [--report 5] [--foreign-out FILE]
+//!       [--threads 4] [--least 100] [--report 5] [--foreign-out FILE] [--starts FILE --cards DIR --leaf FILE[,FILE...] [--missing LIST]]
 //! ```
-//! A JSON line every `--report` minutes, where it also saves the patch as it stands. A hand whose moves were tried fewer than `--least` times at a line isn't in it.
+//! A JSON line every `--report` minutes, where it also saves the patch as it stands. A line where the moves were tried fewer than `--least` times isn't in it.
+//! `--starts`: the strategy file itself, with its card tables and its preflop leaf tables, for flops with two players. `--missing`: the starts that
+//! no table has and how often one was asked for since the last report, as `flop_starts build --list` reads them.
 
 use std::collections::HashMap;
 use std::path::Path;
-use std::sync::atomic::Ordering::Relaxed;
+use std::sync::{atomic::Ordering::Relaxed, Arc};
 use std::time::{Duration, Instant};
 
-use search::patch::{Maker, Ranges};
+use blueprint::{Load, ReadRules, TableBlueprint};
+use search::leaf::LeafTables;
+use search::patch::{Maker, Ranges, Tables};
 use serde_json::json;
 
 fn main() -> Result<(), String> {
@@ -29,6 +33,19 @@ fn main() -> Result<(), String> {
     };
     let file = search::agents::strategy(need("--file")?)?.strategy;
     let maker = Maker::new(file, args.get("--ours").copied().unwrap_or("six-mwi"), need("--foreign")?, ranges, number("--seed", None)? as u64)?;
+    let starts = match args.get("--starts") {
+        Some(file) => {
+            let read = ReadRules::parse("never-all-in+near-all-in")?;
+            let bp = TableBlueprint::open(Path::new(file), Some(Path::new(need("--cards")?)), Load::Map).map_err(|e| e.to_string())?.with_read_rules(read);
+            let leaf = need("--leaf")?.split(',').filter(|f| !f.is_empty()).map(|f| LeafTables::load(Path::new(f)).map_err(|e| format!("{f}: {e}")));
+            Some(Arc::new(Tables::new(bp, leaf.collect::<Result<Vec<_>, _>>()?)))
+        }
+        None => None,
+    };
+    let maker = match &starts {
+        Some(s) => maker.with_starts(s.clone()),
+        None => maker,
+    };
     let (rounds, least) = (number("--rounds", Some(1e15))? as u64, number("--least", Some(100.0))? as u32);
     let every = Duration::from_secs_f64(60.0 * number("--report", Some(5.0))?);
     let all = Duration::from_secs_f64(60.0 * number("--minutes", Some(60.0))?);
@@ -40,11 +57,17 @@ fn main() -> Result<(), String> {
         if let Some(out) = args.get("--foreign-out") {
             maker.patch(least, true).save(Path::new(out)).map_err(|e| e.to_string())?;
         }
-        let [ours, foreign] = maker.lines();
+        if let (Some(s), Some(out)) = (&starts, args.get("--missing")) {
+            let mut all: Vec<(u32, u64)> = s.missing.lock().unwrap().drain().collect();
+            all.sort_unstable_by_key(|x| (std::cmp::Reverse(x.1), x.0));
+            std::fs::write(out, all.iter().map(|(n, c)| format!("{n} {c}\n")).collect::<String>()).map_err(|e| e.to_string())?;
+        }
+        let ([ours, foreign], [tables, seen]) = (maker.lines(), maker.ends());
         println!(
             "{}",
             json!({"seconds": from.elapsed().as_secs(), "rounds": done, "tried": maker.tried.load(Relaxed), "played": maker.played.load(Relaxed),
-                "lines_ours": ours, "lines_foreign": foreign, "lines_kept": patch.lines.len()})
+                "lines_ours": ours, "lines_foreign": foreign, "lines_kept": patch.lines.len(),
+                "ends_with_a_table": tables, "ends_played_out": seen})
         );
     }
     Ok(())

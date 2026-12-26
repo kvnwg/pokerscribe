@@ -11,8 +11,13 @@
 //! hands our file would raise with). After the flop the frozen file plays every seat, reading the line as it always does. Half of the
 //! hands have one of ours among five foreign ones, half have one foreign one among five of ours.
 //!
-//! **How.** Counterfactual regret minimization with sampled deals: for one seat every move is tried, for the others one is drawn. A
-//! flop is played out once with the file, on the same cards and dice for every move. Later rounds count for more, in proportion.
+//! **How.** Counterfactual regret minimization with sampled deals: for one seat every move is tried, with all 169 starting hands at once,
+//! for the others one move is drawn. A flop with two players is worth what the leaf tables say ([`Tables`], hand against hand, the file
+//! playing on). A flop with more players, or one without a table, is worth what such flops were worth so far ([`Seen`]): the file plays
+//! each of them out once. Later rounds count for more, in proportion.
+//!
+//! The first version dealt one hand to the seat and played every flop out once. One such sample is off by some 40 big blinds, and a
+//! quarter of an hour of them gave noise.
 //!
 //! **What it can't know.** Nothing after the flop changes. The file there has never been in a pot of these sizes, and its hands there
 //! are the hands it would bring itself.
@@ -24,13 +29,16 @@ use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant};
 
-use abstract_game::{Offers, TableMenus};
-use abstract_game::preflop_class;
+use abstract_game::{preflop_class, Bucketer, Offers, TableMenus};
+use blueprint::TableBlueprint;
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, EvalRanker, State, Street};
 
+use crate::leaf::LeafTables;
 use crate::preflop::{class_tables, CLASSES};
 use crate::real::{config, rebuild};
+use crate::solve::leaf_table_key;
+use crate::street::pot_seats;
 
 /// Names of a file with a patch: `patched:FILE|PATCH`.
 pub const PREFIX: &str = "patched:";
@@ -257,27 +265,151 @@ pub struct Maker {
     pub ranges: Ranges,
     pub seed: u64,
     menus: [TableMenus; 2],
+    /// What a flop with two players is worth, where that is known beforehand.
+    starts: Option<Arc<dyn Starts>>,
     /// What is learned, in 256 parts.
     learned: Vec<Mutex<HashMap<Line, Arc<Mutex<Spot>>>>>,
     /// The file's own chances, asked once for each line.
     frozen: RwLock<HashMap<Line, Arc<Answers>>>,
+    /// The ends by line and seat.
+    ends: RwLock<HashMap<(Line, usize), Arc<End>>>,
     pub tried: AtomicU64,
     pub played: AtomicU64,
+}
+
+/// What a pot of two is worth where the flop starts.
+pub trait Starts: Send + Sync {
+    /// `[mine][theirs]`, by class: `seat`'s share of the pot when the file plays on for both. `None`: not known.
+    fn shares(&self, state: &State, seat: usize) -> Option<Arc<Vec<f32>>>;
+}
+
+/// [`Starts`] from leaf tables ([`crate::table_leaf`]), a flop start read as the search before the flop reads it.
+pub struct Tables<B> {
+    pub bp: TableBlueprint<B>,
+    pub tables: Vec<LeafTables>,
+    /// The starts that no table has, and how often one was asked for.
+    pub missing: Mutex<HashMap<u32, u64>>,
+    known: Mutex<HashMap<Vec<(u32, u64)>, Arc<Vec<f32>>>>,
+}
+
+impl<B: Bucketer + Send + Sync> Tables<B> {
+    pub fn new(bp: TableBlueprint<B>, tables: Vec<LeafTables>) -> Tables<B> {
+        Tables { bp, tables, missing: Mutex::default(), known: Mutex::default() }
+    }
+}
+
+impl<B: Bucketer + Send + Sync> Starts for Tables<B> {
+    fn shares(&self, state: &State, seat: usize) -> Option<Arc<Vec<f32>>> {
+        let readings = self.bp.decision_points_mapped(&PublicState::new(state));
+        let find = |node: u32| self.tables.iter().find_map(|t| t.node(leaf_table_key(&self.bp, t, node)));
+        let absent: Vec<u32> = readings.iter().map(|r| r.0).filter(|&n| find(n).is_none()).collect();
+        if readings.is_empty() || !absent.is_empty() {
+            let mut missing = self.missing.lock().unwrap();
+            absent.into_iter().for_each(|n| *missing.entry(n).or_default() += 1);
+            return None;
+        }
+        let first = pot_seats(state)[0] == seat;
+        let mut key: Vec<(u32, u64)> = readings.iter().map(|r| (r.0, r.1.to_bits())).collect();
+        key.push((u32::from(first), 0));
+        if let Some(m) = self.known.lock().unwrap().get(&key) {
+            return Some(Arc::clone(m));
+        }
+        let all: f64 = readings.iter().map(|r| r.1).sum();
+        let mut out = vec![0f32; CLASSES * CLASSES];
+        for &(node, p) in &readings {
+            let table = find(node).expect("seen above");
+            for (i, x) in out.iter_mut().enumerate() {
+                let (mine, theirs) = (i / CLASSES, i % CLASSES);
+                // The tables hold the share of the seat that acts first.
+                let share = if first { table.get(mine, theirs, 0) } else { 1.0 - table.get(theirs, mine, 0) };
+                *x += (p / all) as f32 * share;
+            }
+        }
+        let out = Arc::new(out);
+        self.known.lock().unwrap().insert(key, Arc::clone(&out));
+        Some(out)
+    }
+}
+
+/// Where the preflop ends for a seat that is still in.
+enum End {
+    /// Its share against each hand of the one other player.
+    Share(Arc<Vec<f32>>),
+    /// Learned on the way from hands that the file plays out.
+    Seen(Mutex<Seen>),
+}
+
+/// What a flop turned out to be worth: a straight line over a hand's chance ([`chance`]), and each hand's distance from it.
+struct Seen {
+    /// Weights, x, y, xx, xy: x a hand's chance, y the share of the pot it took home.
+    fit: [f64; 5],
+    /// By class: weights and weighted distances.
+    off: Vec<[f64; 2]>,
+}
+
+/// Hands played out that a class's own distance needs to count for half.
+const PRIOR: f64 = 50.0;
+
+impl Seen {
+    fn new() -> Seen {
+        // At first a hand is worth its chance: as if that had been seen 50 times.
+        let at = |x: f64| [1.0, x, x, x * x, x * x].map(|v| v * PRIOR / 2.0 * 1e-6);
+        let (a, b) = (at(0.15), at(0.6));
+        Seen { fit: std::array::from_fn(|i| a[i] + b[i]), off: vec![[0.0; 2]; CLASSES] }
+    }
+
+    fn line(&self) -> (f64, f64) {
+        let [n, x, y, xx, xy] = self.fit;
+        let slope = (n * xy - x * y) / (n * xx - x * x);
+        ((y - slope * x) / n, slope)
+    }
+
+    fn add(&mut self, class: usize, x: f64, y: f64, weight: f64) {
+        [1.0, x, y, x * x, x * y].iter().zip(&mut self.fit).for_each(|(v, f)| *f += weight * v);
+        let (level, slope) = self.line();
+        self.off[class][0] += weight;
+        self.off[class][1] += weight * (y - level - slope * x);
+    }
+
+    /// Each class's share, `weight` being that of a hand seen now.
+    fn shares(&self, chances: &[f64], weight: f64) -> Vec<f32> {
+        let (level, slope) = self.line();
+        chances.iter().zip(&self.off).map(|(x, off)| (level + slope * x + off[1] / (off[0] + PRIOR * weight)) as f32).collect()
+    }
+}
+
+/// A rough chance of each class to win against these hands, all in: each player's chances against each other multiplied, then shared out.
+fn chance(others: &[usize]) -> Vec<f64> {
+    let equity = &class_tables().equity;
+    let beats = |a: usize, b: usize| equity[a * CLASSES + b];
+    let among: Vec<f64> = (0..others.len()).map(|i| (0..others.len()).filter(|&j| j != i).map(|j| beats(others[i], others[j])).product()).collect();
+    (0..CLASSES)
+        .map(|c| {
+            let mine: f64 = others.iter().map(|&o| beats(c, o)).product();
+            let theirs: f64 = others.iter().zip(&among).map(|(&o, a)| beats(o, c) * a).sum();
+            mine / (mine + theirs)
+        })
+        .collect()
 }
 
 struct Spot {
     actions: Vec<Action>,
     regrets: Vec<f32>,
     sums: Vec<f32>,
-    /// How often each hand's moves were tried.
-    visits: Vec<u32>,
+    /// How often the moves were tried here.
+    visits: u32,
 }
 
-/// One deal and one seat for which every move is tried.
+/// A figure for each class.
+type Row = [f32; CLASSES];
+
+/// One deal and one seat for which every move is tried, with every starting hand at once.
 struct Round {
     who: usize,
     foreign: [bool; SEATS],
     classes: [usize; SEATS],
+    /// How many ways the seat can hold each class beside the others' cards, as a share of all its ways.
+    ways: Row,
     dice: u64,
     weight: f32,
 }
@@ -304,6 +436,9 @@ fn matched(regrets: &[f32]) -> Vec<f32> {
     regrets.iter().map(|r| if all > 0.0 { r.max(0.0) / all } else { 1.0 / regrets.len() as f32 }).collect()
 }
 
+/// The way there counts at least this much in the average, so that a hand that never comes there still has an answer.
+const HARDLY: f32 = 1e-4;
+
 impl Maker {
     pub fn new(file: Arc<dyn Strategy + Send + Sync>, ours: &str, foreign: &str, ranges: Ranges, seed: u64) -> Result<Maker, String> {
         Ok(Maker {
@@ -313,11 +448,18 @@ impl Maker {
             foreign: foreign.into(),
             ranges,
             seed,
+            starts: None,
             learned: (0..256).map(|_| Mutex::default()).collect(),
             frozen: RwLock::default(),
+            ends: RwLock::default(),
             tried: AtomicU64::new(0),
             played: AtomicU64::new(0),
         })
+    }
+
+    pub fn with_starts(mut self, starts: Arc<dyn Starts>) -> Maker {
+        self.starts = Some(starts);
+        self
     }
 
     /// Rounds from `first` on, until `rounds` are done or the time is over; how many are done. One thread makes the same patch again.
@@ -348,37 +490,58 @@ impl Maker {
         // More often one of ours: their answers are what the patch keeps.
         let other = (odd + 1 + (coin(2) * (SEATS - 1) as f64) as usize) % SEATS;
         let who = if (coin(3) < 1.0 / 3.0) == lone_foreign { odd } else { other };
+        let mut out = [false; 52];
+        (0..SEATS).filter(|&s| s != who).flat_map(|s| state.hole_cards(s)).for_each(|c| out[c as usize] = true);
+        let (mut ways, all) = ([0f32; CLASSES], &class_tables().combos);
+        for a in 0..52u8 {
+            for b in (0..a).filter(|&b| !out[a as usize] && !out[b as usize]) {
+                ways[preflop_class([a, b]) as usize] += 1.0;
+            }
+        }
+        ways.iter_mut().zip(all).for_each(|(w, &n)| *w /= n as f32);
         let r = Round {
             who,
             foreign: std::array::from_fn(|s| (s == odd) == lone_foreign),
             classes: std::array::from_fn(|s| preflop_class(state.hole_cards(s)) as usize),
+            ways,
             dice,
             weight: ((round + 1) as f64 / 1e6) as f32,
         };
-        self.walk(&r, &state, &mut Line::new(), false, false);
+        self.walk(&r, &state, &mut Line::new(), false, None);
     }
 
-    /// What the seat wins from here, in chips. Not worked out (0) unless `asked`: nothing was tried yet on the way.
-    fn walk(&self, r: &Round, state: &State, line: &mut Line, met: bool, asked: bool) -> f64 {
+    /// What the seat wins from here with each starting hand, in big blinds. `way`: how it plays its way here with each, by what it has
+    /// learned; `None` while nothing was tried yet, and then the answer means nothing.
+    fn walk(&self, r: &Round, state: &State, line: &mut Line, met: bool, way: Option<&Row>) -> Row {
         if state.is_folded(r.who) {
-            return -f64::from(state.committed()[r.who]);
+            return [-(state.committed()[r.who] as f32) / BIG as f32; CLASSES];
         }
         let seat = match state.current_player() {
             Some(seat) if state.street() == Street::Preflop => seat,
-            _ => return if asked { self.end(r, state) } else { 0.0 },
+            _ => return if way.is_some() { self.end(r, state, line) } else { [0.0; CLASSES] },
         };
         let foreign = r.foreign[seat];
         let u = die(r.dice, seat, line.len());
         if !(met || (foreign && self.ranges == Ranges::Learned)) {
             let file = self.frozen(state, line);
             let n = file.actions.len();
-            let mut action = file.actions[drawn(&file.chances[r.classes[seat] * n..][..n], u)];
+            let mut action = if seat == r.who {
+                // Nothing to learn here, and nothing after a fold: any other move, as often as the file makes it with all hands.
+                let often = |i: usize| if file.actions[i] == Action::Fold { 0.0 } else { file.chances.iter().skip(i).step_by(n).sum::<f32>() };
+                let often: Vec<f32> = (0..n).map(often).collect();
+                if often.iter().all(|&p| p == 0.0) {
+                    return [0.0; CLASSES];
+                }
+                file.actions[drawn(&often, u)]
+            } else {
+                file.actions[drawn(&file.chances[r.classes[seat] * n..][..n], u)]
+            };
             if let (true, Action::RaiseTo(to)) = (foreign, action) {
                 let sizes = [0, 1].map(|i| raises(&self.menus[i], state));
                 let at = sizes[0].iter().position(|&x| x == to).unwrap_or(0);
                 action = if to == STACK { action } else { Action::RaiseTo(*sizes[1].get(at).or(sizes[1].last()).expect("a raise on its menu")) };
             }
-            return self.step(r, state, line, met, asked, action);
+            return self.step(r, state, line, met, way, action);
         }
         if foreign {
             line.push(FOREIGN);
@@ -387,35 +550,59 @@ impl Maker {
         if foreign {
             line.pop();
         }
-        let class = r.classes[seat];
-        let (actions, chances, at) = {
-            let spot = spot.lock().unwrap();
-            let at = class * spot.actions.len();
-            (spot.actions.clone(), matched(&spot.regrets[at..][..spot.actions.len()]), at)
-        };
         if seat != r.who {
-            let mut spot = spot.lock().unwrap();
-            chances.iter().enumerate().for_each(|(i, p)| spot.sums[at + i] += r.weight * p);
-            drop(spot);
-            return self.step(r, state, line, met, asked, actions[drawn(&chances, u)]);
+            let action = {
+                let spot = spot.lock().unwrap();
+                let n = spot.actions.len();
+                spot.actions[drawn(&matched(&spot.regrets[r.classes[seat] * n..][..n]), u)]
+            };
+            return self.step(r, state, line, met, way, action);
         }
         self.tried.fetch_add(1, Relaxed);
-        let values: Vec<f64> = actions.iter().map(|&a| self.step(r, state, line, met, true, a)).collect();
-        let mean: f64 = values.iter().zip(&chances).map(|(v, &p)| v * f64::from(p)).sum();
+        let (actions, chances) = {
+            let spot = spot.lock().unwrap();
+            let n = spot.actions.len();
+            let mut chances = vec![[0f32; CLASSES]; n];
+            for (class, regrets) in spot.regrets.chunks_exact(n).enumerate() {
+                let all: f32 = regrets.iter().map(|r| r.max(0.0)).sum();
+                for (row, g) in chances.iter_mut().zip(regrets) {
+                    row[class] = if all > 0.0 { g.max(0.0) / all } else { 1.0 / n as f32 };
+                }
+            }
+            (spot.actions.clone(), chances)
+        };
+        let ones = [1f32; CLASSES];
+        let before = way.unwrap_or(&ones);
+        let mut mean = [0f32; CLASSES];
+        let values: Vec<Row> = actions
+            .iter()
+            .zip(&chances)
+            .map(|(&a, chance)| {
+                let on: Row = std::array::from_fn(|c| before[c] * chance[c]);
+                let v = self.step(r, state, line, met, Some(&on), a);
+                (0..CLASSES).for_each(|c| mean[c] += chance[c] * v[c]);
+                v
+            })
+            .collect();
         let mut spot = spot.lock().unwrap();
-        spot.visits[class] += 1;
-        for (i, v) in values.iter().enumerate() {
-            spot.regrets[at + i] += r.weight * ((v - mean) / f64::from(BIG)) as f32;
+        spot.visits += 1;
+        let (n, spot) = (actions.len(), &mut *spot);
+        for (class, (regrets, sums)) in spot.regrets.chunks_exact_mut(n).zip(spot.sums.chunks_exact_mut(n)).enumerate() {
+            let (g, s) = (r.weight * r.ways[class], r.weight * (before[class] + HARDLY));
+            for i in 0..n {
+                regrets[i] += g * (values[i][class] - mean[class]);
+                sums[i] += s * chances[i][class];
+            }
         }
         mean
     }
 
-    fn step(&self, r: &Round, state: &State, line: &mut Line, met: bool, asked: bool, action: Action) -> f64 {
+    fn step(&self, r: &Round, state: &State, line: &mut Line, met: bool, way: Option<&Row>, action: Action) -> Row {
         let met = met || !on(&self.menus[0], state, action);
         let mut next = state.clone();
         next.apply(action).expect("a legal move");
         line.push(word(action));
-        let value = self.walk(r, &next, line, met, asked);
+        let value = self.walk(r, &next, line, met, way);
         line.pop();
         value
     }
@@ -429,7 +616,7 @@ impl Maker {
         let mut actions = Vec::new();
         self.menus[usize::from(foreign)].offer(state, &mut actions);
         let n = CLASSES * actions.len();
-        let spot = Arc::new(Mutex::new(Spot { actions, regrets: vec![0.0; n], sums: vec![0.0; n], visits: vec![0; CLASSES] }));
+        let spot = Arc::new(Mutex::new(Spot { actions, regrets: vec![0.0; n], sums: vec![0.0; n], visits: 0 }));
         part.insert(line.clone(), Arc::clone(&spot));
         spot
     }
@@ -461,34 +648,61 @@ impl Maker {
         answers
     }
 
-    /// The end of the preflop, or of the hand: all in by the chances of the two starting hands, otherwise played out once by the file.
-    fn end(&self, r: &Round, state: &State) -> f64 {
+    /// The end of the preflop, or of the hand. Two players: by the chances of the starting hands when they are all in, by the tables at a
+    /// flop. Otherwise what such flops were worth so far, and the hand that was dealt is played out by the file to learn more.
+    fn end(&self, r: &Round, state: &State, line: &Line) -> Row {
         let who = r.who;
-        let still: Vec<usize> = (0..SEATS).filter(|&s| !state.is_folded(s)).collect();
-        if let (true, &[a, b]) = (state.is_terminal(), &still[..]) {
-            let paid = state.committed();
-            if paid[a] == paid[b] {
-                let other = if who == a { b } else { a };
-                let share = class_tables().equity[r.classes[who] * CLASSES + r.classes[other]];
-                return share * f64::from(state.pot()) - f64::from(paid[who]);
+        let (pot, paid) = (state.pot() as f32 / BIG as f32, state.committed()[who] as f32 / BIG as f32);
+        let others: Vec<usize> = (0..SEATS).filter(|&s| s != who && !state.is_folded(s)).collect();
+        if others.is_empty() {
+            return [pot - paid; CLASSES];
+        }
+        if let (true, &[other]) = (state.is_terminal(), &others[..]) {
+            let equity = &class_tables().equity;
+            return std::array::from_fn(|c| equity[c * CLASSES + r.classes[other]] as f32 * pot - paid);
+        }
+        let key = (line.clone(), who);
+        let found = self.ends.read().unwrap().get(&key).cloned();
+        let end = found.unwrap_or_else(|| {
+            let known = if others.len() == 1 { self.starts.as_ref().and_then(|s| s.shares(state, who)) } else { None };
+            let end = known.map_or_else(|| End::Seen(Mutex::new(Seen::new())), End::Share);
+            Arc::clone(self.ends.write().unwrap().entry(key).or_insert(Arc::new(end)))
+        });
+        match &*end {
+            End::Share(s) => std::array::from_fn(|c| s[c * CLASSES + r.classes[others[0]]] * pot - paid),
+            End::Seen(seen) => {
+                if let (1, Some(s)) = (others.len(), &self.starts) {
+                    s.shares(state, who); // Only to count what is missing.
+                }
+                let hands: Vec<usize> = others.iter().map(|&s| r.classes[s]).collect();
+                let chances = chance(&hands);
+                let weight = f64::from(r.weight);
+                let shares = seen.lock().unwrap().shares(&chances, weight);
+                let share = f64::from((self.play_out(r, state) / BIG as f32 + paid) / pot);
+                seen.lock().unwrap().add(r.classes[who], chances[r.classes[who]], share, weight);
+                std::array::from_fn(|c| shares[c] * pot - paid)
             }
         }
+    }
+
+    /// The hand that was dealt, played on by the file: what the seat wins, in chips.
+    fn play_out(&self, r: &Round, state: &State) -> f32 {
         self.played.fetch_add(1, Relaxed);
         let mut state = state.clone();
         let mut probs = ActionProbs::new();
         while let Some(seat) = state.current_player() {
-            if state.is_folded(who) {
-                return -f64::from(state.committed()[who]);
+            if state.is_folded(r.who) {
+                break;
             }
             probs.clear();
             self.file.action_probs(&PublicState::new(&state), state.hole_cards(seat), &mut probs);
             let action = probs.sample(die(r.dice, seat, state.history().len())).expect("a play");
             state.apply(action).expect("a legal move");
         }
-        if state.is_folded(who) {
-            return -f64::from(state.committed()[who]);
+        if state.is_folded(r.who) {
+            return -(state.committed()[r.who] as f32);
         }
-        state.payouts(&EvalRanker).expect("the hand is over")[who] as f64
+        state.payouts(&EvalRanker).expect("the hand is over")[r.who] as f32
     }
 
     /// Lines with something learned, ours and the foreign players'.
@@ -500,26 +714,30 @@ impl Maker {
         n
     }
 
-    /// What ours have learned so far: the average over all rounds. A hand whose moves were tried fewer than `least` times at a line is left
+    /// Ends with a table, and ends that are learned by playing out.
+    pub fn ends(&self) -> [usize; 2] {
+        let ends = self.ends.read().unwrap();
+        let tables = ends.values().filter(|e| matches!(***e, End::Share(_))).count();
+        [tables, ends.len() - tables]
+    }
+
+    /// What ours have learned so far: the average over all rounds. A line where the moves were tried fewer than `least` times is left
     /// out, and the file answers. `foreign`: the foreign players' own answers instead.
     pub fn patch(&self, least: u32, foreign: bool) -> Patch {
         let mut lines = HashMap::new();
         for part in &self.learned {
             for (line, spot) in part.lock().unwrap().iter().filter(|x| (x.0.last() == Some(&FOREIGN)) == foreign) {
                 let spot = spot.lock().unwrap();
+                if spot.visits < least.max(1) {
+                    continue;
+                }
                 let n = spot.actions.len();
-                let mut chances = vec![0.0; CLASSES * n];
-                for (class, row) in chances.chunks_exact_mut(n).enumerate().filter(|x| spot.visits[x.0] >= least) {
-                    let sums = &spot.sums[class * n..][..n];
-                    let all: f32 = sums.iter().sum();
-                    match all > 0.0 {
-                        true => row.iter_mut().zip(sums).for_each(|(p, s)| *p = s / all),
-                        false => row.copy_from_slice(&matched(&spot.regrets[class * n..][..n])),
-                    }
+                let mut chances = spot.sums.clone();
+                for row in chances.chunks_exact_mut(n) {
+                    let all: f32 = row.iter().sum();
+                    row.iter_mut().for_each(|p| *p /= all);
                 }
-                if chances.iter().any(|&p| p > 0.0) {
-                    lines.insert(line[..line.len() - usize::from(foreign)].to_vec(), Answers { actions: spot.actions.clone(), chances });
-                }
+                lines.insert(line[..line.len() - usize::from(foreign)].to_vec(), Answers { actions: spot.actions.clone(), chances });
             }
         }
         Patch::new(&self.ours, &self.foreign, lines).expect("menus that were read before")

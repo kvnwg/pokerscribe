@@ -2,6 +2,7 @@
   read.py piles ARM FIVE.jsonl LONE.jsonl    where arm number ARM (0, 1, ...) wins more than our file: bb/100, one of ours among five strangers, and
                                              one stranger among five of ours (there: how much less the stranger wins)
   read.py sum FILE...                        every arm's whole gain a file: by its forks, and in chips
+  read.py match FOLDER ARM,ARM,...           the match (match.sh): each arm at each table, both seatings together, bb/100
 Errors are over table numbers."""
 import json, math, sys
 
@@ -59,6 +60,29 @@ def total(paths):
             print(f"  arm {i}: forks {show(v)}   chips {show(c)}")
 
 
+def match(folder, arms):
+    """TABLE-five.jsonl and TABLE-lone.jsonl: a strong table's two seatings. TABLE.jsonl: a weak one."""
+    import os
+    names = sorted(f[:-6] for f in os.listdir(folder) if f.endswith(".jsonl"))
+    tables = {n: load(f"{folder}/{n}.jsonl") for n in names}
+    arms = arms.split(",")
+    print(f"{'':28}" + "".join(f"{a:>20}" for a in arms))
+    def line(name, cells): print(f"{name:28}" + "".join(f"{show(c) if c else '':>20}" for c in cells))
+    gain = lambda n, i, sign=1: cell(tables[n], i, range(20), sign) if i < len(tables[n][0]["arms"]) else None
+    weak = []
+    for n in names:
+        if n.endswith("-lone"): continue
+        a = [gain(n, i) for i in range(len(arms))]
+        if n.endswith("-five"):
+            b = [gain(n[:-5] + "-lone", i, -1) for i in range(len(arms))]
+            c = [x and y and ((x[0] + y[0]) / 2, math.hypot(x[1], y[1]) / 2) for x, y in zip(a, b)]
+            line(n[:-5] + ", ours among five", a); line(n[:-5] + ", one among ours", b); line(n[:-5] + ", TOGETHER", c)
+        else:
+            line(n, a); weak += [a] if n.split("-")[0] in ("formula", "amateur", "learned") else []
+    if weak: line("the weak kinds, TOGETHER", [None if None in x else (sum(y[0] for y in x) / len(x), math.sqrt(sum(y[1] ** 2 for y in x)) / len(x)) for x in zip(*weak)])
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "piles": piles(int(sys.argv[2]), *sys.argv[3:5])
+    elif sys.argv[1] == "match": match(*sys.argv[2:4])
     else: total(sys.argv[2:])

@@ -1,6 +1,6 @@
 # Does a search before the flop close the hole at foreign bet sizes? ($0)
 
-**Status (00:25 UTC, 26 December): the first half of the census is read. The second yardstick, the patch, is training.** Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
+**Status (01:15 UTC, 26 December): the census is read with F as the yardstick, and with a first patch. Both know the foreign sizes, and both play worse than our misreading. For the patch the reason is found (too much luck in its training), and a quieter trainer runs. The search's tables are being made.** Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
 
 **For a five-year-old:** our robot has learned answers to a few raises. If somebody raises by another amount, it takes the answer to the nearest one it knows, and that is often wrong. Can it work out a better answer while it sits there?
 
@@ -68,7 +68,13 @@ Both seatings: ours alone among five of F, and one F alone among five of ours. 5
 
 - **F knows the sizes, and still its answers are worse than our misreading.** Only when the big blind defends against an open to 2 does it pay (+0.18 ± 0.02). After a re-raise it loses 0.50 ± 0.04.
 - **I read that as F being a poor file, not as "there is no hole".** F has a third of our file's rounds, and our file plays on after the flop with hands that F chose. The outside bot is a strong file, and there the same loan pays 1.26 ± 0.07 at full size.
-- **So the census needs a better yardstick:** answers learned for our own file, with far more tries for each of these few decisions. That is the patch of part 4, 16 minutes of training. Its piles follow here.
+- **So the census needs a better yardstick:** answers learned for our own file, with far more tries for each of these few decisions. That is the patch of part 4.
+
+**1c. The first patch loses too (read 00:42 UTC, 300,000 hands among five of F and 108,000 with one F, `results/census-by-first-patch.txt`).** Everything together **-2.06 ± 0.12**. Pots of two: -0.18 ± 0.07 far, +0.01 ± 0.05 near. Pots of three or more, near: -1.27 ± 0.07.
+
+- **It isn't that somebody knows our play after the flop.** Against F before the flop with our own play after it, the patch loses as much (-2.79 ± 0.36 among five).
+- **It is luck in the training.** At one spot (the first seat opens to 2, we are next) I played each move out by itself, in the very world the patch was trained in: re-raising with ace-ten of two suits costs 1.80 ± 0.21 big blinds. The patch re-raises it every time. One sample of its training is off by some 40 big blinds, and that hand had about 6,000 samples there. So the answer is known to half a big blind, where a tenth is needed.
+- **So a patch needs a far quieter trainer.** That is built now: all 169 hands of a seat at once, and the flop's worth from tables instead of one hand played out (part 4).
 
 ## Part 2. What a flop is worth to the search
 
@@ -113,7 +119,15 @@ The search before the flop needs the value of every flop start it can reach. Two
 | **How many players?** | Any number. The search stops at two |
 | **Who else sits there?** | Half of the hands: one of ours among five foreign ones. Half: one foreign one among five of ours |
 | **What of a size that the patch doesn't know either?** | The nearest size answers, of ours and the patch's together. So a small miss stays a small miss |
-| **A hand or line that was hardly ever tried** | It isn't in the patch, and the file answers |
+| **A line that was hardly ever tried** | It isn't in the patch, and the file answers |
+
+**The trainer, second version (26 December, 01:10 UTC).** The first one dealt one hand to the seat that learns and played every flop out once. It gave noise (1c). Now:
+
+| | First | Second |
+| --- | --- | --- |
+| Hands a round | 1 | All 169 kinds at once |
+| A flop with two players | Played out once | Read from tables: hand against hand, the file playing on for both. The same tables as the search's |
+| A flop with more | Played out once | What such flops were worth so far, for this line, seat and hand. Each is played out once more to learn from it |
 
 ## Seeds
 
