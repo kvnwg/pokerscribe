@@ -1,6 +1,6 @@
 # Does a search before the flop close the hole at foreign bet sizes? ($0)
 
-**Status (10:26 UTC, 26 December): the big-raise patch (part 7) passes every question read so far.** With it and the reading rule `tiny-first` together, a learner who never saw our file wins +11 ± 11 bb/100 from five of it after a million hands; from the plain file it wins 488 ± 9. The attacker LBR6-wide-T wins 176.7 ± 4.6 instead of 311.2 ± 4.4. The patch costs nothing at the three weak tables (+0.10 ± 0.04) and wins a little among the outside bot (+0.11 ± 0.03). Still open: the weak tables under the council. **The two patches before it are out** (parts 5 and 6: they win at the outside bot's tables and lose elsewhere), and the search itself doesn't close the hole in the lab (-0.08 ± 0.06). Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
+**Status (10:52 UTC, 26 December): the big-raise patch (part 7) passes every question for the file alone. Under the council one weak kind of three misses its bar by a little (amateur -1.02 ± 0.64, reaching to -2.29, and -2 was allowed), from only 10,800 hands. It is asked again on fresh tables.** With it and the reading rule `tiny-first` together, a learner who never saw our file wins +11 ± 11 bb/100 from five of it after a million hands; from the plain file it wins 488 ± 9. The attacker LBR6-wide-T wins 176.7 ± 4.6 instead of 311.2 ± 4.4. The patch costs nothing at the three weak tables (+0.10 ± 0.04) and wins a little among the outside bot (+0.11 ± 0.03). **The two patches before it are out** (parts 5 and 6: they win at the outside bot's tables and lose elsewhere), and the search itself doesn't close the hole in the lab (-0.08 ± 0.06). Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
 
 **For a five-year-old:** our robot has learned answers to a few raises. If somebody raises by another amount, it takes the answer to the nearest one it knows, and that is often wrong. Can it work out a better answer while it sits there?
 
@@ -397,6 +397,8 @@ OURS=.../strategy.bps TABLES=.../k200 X=engine/target/release/examples OUT=some/
 
 ### Part 7: what came out
 
+Every row of what follows is in `results/big.tar.xz` (the learners' own files and the patch stay on the machine).
+
 **The first training** (1,319,016, 150 minutes, 1,221 million rounds, 7,830 lines, 15 MB, sha256 22933d05...) was over at 08:16 UTC, 26 December. All figures are measured, bb/100, and read once.
 
 **Questions 3 and 5, read at 08:28 UTC. `from=1.3` is out, `from=1.6` costs nothing at a weak table:**
@@ -474,6 +476,19 @@ OURS=.../strategy.bps TABLES=.../k200 X=engine/target/release/examples OUT=some/
 - **He changes his raises.** Against the plain file he mostly opens to 2 blinds and makes the least re-raise (62,481 and 69,837 times). Against the patched one he opens to 5 (67,317 times) and re-raises by twice the pot (40,464). Pots end before the flop more often (100,199 hands of 132,000 instead of 56,759), and what he wins after it falls from 180 to 63.
 - He isn't a learner. He takes everybody's answers one street ahead, so this is the least that such a player wins, not the most.
 - The rule above names 338 for the plain file, the figure that was given with the question. On these deals it is 311, and the comparison is made on these deals alone.
+
+**Question 3 under the council, read at 10:51 UTC: two kinds pass, `amateur` misses the bar.** Today's council on the plain file and on the patched one, the same tables of 300 hands, eight minutes a kind, bb/100 (`council.sh`, `read.py council`):
+
+| | Hands | The council on the plain file wins more than the file | With `from=1.6` more still | Less 2 errors (the bar is -2) |
+| --- | --- | --- | --- | --- |
+| formula | 11,700 | +15.7 ± 1.6 | -0.09 ± 0.09 | -0.28 |
+| amateur | 10,800 | +13.9 ± 1.6 | -1.02 ± 0.64 | **-2.29: no** |
+| learned | 11,100 | +10.6 ± 0.8 | +0.47 ± 0.71 | -0.94 |
+| The three together | 33,600 | +13.4 ± 0.8 | -0.21 ± 0.32 | -0.85 |
+
+- **By the words of the rule that is a no at `amateur`.** It isn't shown that the patch costs anything there (1.6 errors), and it isn't shown that it costs less than 2.
+- **Looked at afterwards, so it proves nothing:** before the flop, where the patch plays, the difference at `amateur` is +0.00 ± 0.17. The loss sits on the river (-0.82 ± 0.45), and one table of the 36 holds 16.9 of it. With the file alone the patch wins 0.07 ± 0.05 there, from 300,000 hands.
+- **Asked once more, written at 10:52 UTC before a hand of it is played:** `amateur` alone, 160 fresh tables (numbers 100 to 259, 48,000 hands, the same seed 1,319,024, `FIRST=100 COUNT=160 MINUTES=600 PAIRS=100 KINDS=amateur FROM=1.6`), the same bar, read once when all of them are played. The error should then be about 0.3 (estimated). Only the fresh tables count for the second reading, and both readings stay on this page. A second question after a no is a second chance, so whether it counts is the manager's to say.
 
 ## Seeds
 
