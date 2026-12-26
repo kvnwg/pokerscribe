@@ -8,7 +8,7 @@ Our best bot is a file with a council on top. We want to know if it gets better 
 
 The way out: wherever the thinking bot does something else than its file, we play both moves out many times with the quick file and add up the differences. On average that is exactly what the thinking wins, and most of the luck is gone.
 
-**What it takes:** about 500 core hours. That is $0 on ten free machines, **14 hours from the start to the last row** (11.5 without the two attackers), or about $18 on a rented one. Such an exam lets a bot through 96 times in 100 if thinking truly makes it 1 bb/100 better everywhere, and about once in 10,000 if thinking adds nothing. A half-sized one for about $11 finds a win of 2 as surely, and a win of 1 every second time.
+**What it takes:** about 500 core hours. That is $0 on ten free machines, **13 hours from the start to the last row** (11 without the two attackers), or about $18 on a rented one. Such an exam lets a bot through 96 times in 100 if thinking truly makes it 1 bb/100 better everywhere, and about once in 10,000 if thinking adds nothing. A half-sized one for about $11 finds a win of 2 as surely, and a win of 1 every second time.
 
 **What went wrong on the way.** The first draft said: a bot we know to be bad must lose at one table, or the plan falls. It was played and **it won** there, in plain chips too. So the counting told the truth and my example was wrong. The draft fell by its own words. Then I asked for an example that is bad in plain chips first, and only after that for the exam to refuse it. That was played too: it lost 4.2 ± 0.6 in chips, and on fresh cards the new way refused it, at -3.5 ± 0.3. At one of the weak tables it loses 10.8 ± 0.4, so it can't get through a whole exam.
 
@@ -46,7 +46,22 @@ Measured on a lab file, not guessed: council with search minus council, 6,000 ha
 | **100,000 (my choice)** | 0.22, 0.45 | 422 | 11 hours | $15 | 0 | **96** | 100 | 93 | 98 |
 | 150,000 | 0.18, 0.37 | 633 | 16 hours | $23 | 0 | 100 | 100 | 99 | 100 |
 
-The attackers come on top: 84 core hours, 2 hours on ten machines, or $3. With building, fetching files and dealing out the parts, ten machines need 14 hours for all of it (`kit/README.md`). These hours are provisional until the kit has practised on `big-tree`.
+The attackers come on top: 84 core hours, 2 hours on ten machines, or $3. With building and fetching files, ten machines need 13.3 hours for all of it. These hours are provisional until the kit has practised on `big-tree`.
+
+**Which part on which of ten machines.** All end together, and what needs our own two strangers' files comes last everywhere, so the exam can begin without them: 9.9 hours, then 3.4 more. A part is a table and a test; the numbers are its sessions of 300 hands (20 for the attackers).
+
+| Machine | Hours | Parts, and which of their sessions |
+| --- | --- | --- |
+| 1 | 13.2 | `bot-1`, `alone-bot-1`, `bot-2` 0 to 23, `second-1` 0 to 267 |
+| 2 | 13.2 | `bot-2` 24 to 333, `alone-bot-2`, `check-strong`, `copies-1` 0 to 31, `second-1` 268 to 333, `alone-second-1` 0 to 199 |
+| 3 | 13.2 | `copies-1` 32 to 333, `formula-1`, `amateur-1` 0 to 63, `alone-second-1` 200 to 333, `second-2` 0 to 131 |
+| 4 | 13.2 | `amateur-1` 64 to 667, `learned-1` 0 to 51, `second-2` 132 to 333, `alone-second-2` 0 to 63 |
+| 5 | 13.2 | `learned-1` 52 to 333, `alone-copies-1`, `copies-2` 0 to 103, `alone-second-2` 64 to 327 |
+| 6 | 13.2 | `copies-2` 104 to 333, `formula-2`, `amateur-2` 0 to 123, `alone-second-2` 328 to 333, `small-1` 0 to 259 |
+| 7 | 13.2 | `amateur-2` 124 to 667, `learned-2` 0 to 111, `small-1` 260 to 333, `alone-small-1` 0 to 191 |
+| 8 | 13.2 | `learned-2` 112 to 333, `alone-copies-2`, `fcpa6` 0 to 1031, `alone-small-1` 192 to 333, `small-2` 0 to 123 |
+| 9 | 13.2 | `fcpa6` 1032 to 1999, `wide-t` 0 to 451, `small-2` 124 to 333, `alone-small-2` 0 to 59 |
+| 10 | 13.3 | `wide-t` 452 to 999, `check-bad`, `check-weak`, `alone-small-2` 60 to 333 |
 
 In plain chips each strong table would need about 3.8 million hands for the same error instead of 100,000, and the bot would have to think in all of them.
 
@@ -125,7 +140,7 @@ Each line needs the owner's yes. **All of it is for bots that think. Nothing cha
 | 1. The priced bot can't be adopted, the one that could be isn't priced | This plan is about that bot alone. The council now says its chances for every hand, so its own hand is averaged, and small pots may be skipped |
 | 2. Bad thinking can be adopted on its file's back | Closed: both bots have the same file, and the win is the difference |
 | 3. No choice between A and B is needed | Dropped, as measured by part 3 of the trial too |
-| 4. Hands and thinking time belong to one setting | The table above takes both from the same rows, small pots skipped |
+| 4. Hands and thinking time belong to one setting | The sizes above take both from the same rows, small pots skipped |
 | 5. A lean of 1 must be ruled out | Rule 12, 24 million hands, playing |
 
 ## What I need

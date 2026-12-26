@@ -153,4 +153,18 @@ def test_the_machines_play_every_session_once(cfg):
                 got.setdefault(name, []).extend(i for first, count in K.pieces(K.parts(cfg)[name]["sessions"], 16, share) for i in range(first, first + count))
         assert sorted(got) == sorted(want)
         assert all(sorted(x) == list(range(K.parts(cfg)[name]["sessions"])) for name, x in got.items())
-        assert len(dealt) == n and max(h for h, _ in dealt) < 1.4 * min(h for h, _ in dealt)
+        assert len(dealt) == n and max(h for h, _ in dealt) < min(h for h, _ in dealt) + 0.5
+
+
+def test_a_file_may_come_in_its_small_form_and_no_other(cfg, tmp_path, monkeypatch):
+    monkeypatch.setenv("W", str(tmp_path))
+    at = tmp_path / "strategy.bps"
+    cfg["files"]["small"].update(at=str(at), cards="none")
+    for text, right in ((b"the small form", True), (b"something else", False)):
+        at.write_bytes(text)
+        cfg["files"]["small"]["small forms"] = [K.hashlib.sha256(b"the small form").hexdigest()]
+        if right:
+            K.ready(cfg, "small", "")
+        else:
+            with pytest.raises(SystemExit, match="another file"):
+                K.ready(cfg, "small", "")
