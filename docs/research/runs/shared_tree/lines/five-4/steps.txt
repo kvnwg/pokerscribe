@@ -1,2 +1,4 @@
 2026-12-26T09:22:34Z six_long.sh was stopped here on purpose, by the word STOP_SIX=now: no file of six from this machine
 2026-12-26T09:22:35Z six_long.sh's proof: 26 tables compared: the same hands, digit for digit
+2026-12-26T09:22:54Z train five
+2026-12-26T12:04:28Z five trained: {"file":"/root/next-tree-lab/longer/five/files/five-time","gb":7.7,"rounds":61856106,"seconds":9600.0,"visited":101549059,"without_average":60259934}
