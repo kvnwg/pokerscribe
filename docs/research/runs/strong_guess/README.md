@@ -51,6 +51,14 @@ An attacker who knows exactly how we play every hand, and answers best on the ri
   That is a lab file with 20 card groups. A big file has fewer holes, so on it all these figures should be smaller. It should be counted on the big file before `known=0.01` is taken.
 - **The smaller share costs far less:** at 5% an attacker wins 1 to 3 bb/100 more, with no share 1 to 5. Every row with search stays harder to attack than the plain file.
 
+**REQUEST, only if the manager wants it: the same on our best file.** One command, about 20 minutes on 4 cores beside the build. It says whether `known=0.01` gives an attacker as much there as in the lab, and what 5% and
+no share win there. `ALSO` takes any other searchers too (`step=`, `anchor=`), a space between them.
+
+```
+OPT="streets=river&blind=0.2&known=0.01" ALSO="streets=river&blind=0.2" ARMS="by=ours&blind=0 by=ours&blind=0.05" ATTACK=1 LABEL=known SEED=1319211 \
+  bash docs/research/runs/strong_guess/programs/step1.sh FILE.bps CARD_TABLES outside:B-small.plcp:buckets-200 OUT 150
+```
+
 ## The confirming seed (written 07:55 UTC, before any of its hands)
 
 **Chosen: 5% "any hand" beside `known=0.01`.** It keeps three quarters of what no share at all wins (+0.32 of +0.41) for two thirds of what that gives an attacker. Seed 1,319,221, the same five tables,
