@@ -183,7 +183,7 @@ Whoever builds a menu on that figure has to say so when he plays `wide-h`.)
 
 ### D before its own exam: the plan (26 December, 12:35 UTC, before any counted deal of it)
 
-**How far it is, 26 December, 17:10 UTC, nothing read:** the river (80 of 80) and the gain among copies (200 of 200) are there, the turn has 40 of 240. The turn takes about 50 seconds a number, so everything is there at about 19:45 UTC, and the page is read right after.
+**How far it is, 26 December, 18:08 UTC, nothing read:** the river (80 of 80) and the gain among copies (200 of 200) are there. The turn is playing now on all four cores, 130 of 240, about 1.4 numbers a minute, so everything is there at about 19:30 UTC, and the page is read right after.
 
 **D** thinks on the flop, the turn and the river, and never makes a move that its file makes less than one time in a hundred (`streets=flop+turn+river`, `live=98/16/s60`, `live-turn=48/400/s200`, `stop=0.004`, 1,000 rounds a street, `blind=0.2`, `known=0.01`): letter for letter the
 candidate in `kit/settings-D.json` at dd11e4233, with today's reading (`tiny-first`), on `big-tree`. $0.
