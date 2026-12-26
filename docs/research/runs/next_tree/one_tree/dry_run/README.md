@@ -22,7 +22,7 @@ tail -3 ~/one-tree-dry/reports/steps.txt
 | 4 | `start.py` with `five` on the real trainer | `FIVE-START PASSED` | `start-five.json`: `places` is 425336075, `resumed_at` 40000 | 5 |
 | 5 | `rehearse.py` with `five`, as step 2 | `FIVE PASSED`, then `THE END` | `report-five.json`: as `wide`'s, but `share` is `spr13` | 35 |
 
-**The first try stopped at step 1 (10:47 UTC), and that was the script's fault, not the kit's:** it asked `abstraction-build check` as well, which also tests how finely single hands are told apart. Tables with only 5 groups can't pass that (7 of 20 checks fail, here too). The tables themselves were the right ones. Mended at 10:50 UTC.
+**The first try stopped at step 1 (10:47 UTC), and that was the script's fault, not the kit's:** it asked `abstraction-build check` as well, which also tests how finely single hands are told apart. Tables with only 5 groups can't pass that (7 of 20 checks fail, here too). The tables themselves were the right ones. Mended at 10:49 UTC.
 
 **Step 4 has passed here at 10:49 UTC as well,** in 140 seconds: 425,336,075 places, gone on at round 40,000 in a folder with only the bucket's files (`start-five.json`). My first version of `start.py` gave the trainer an empty list of files to write, and it refused; that is mended too.
 

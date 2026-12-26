@@ -1,6 +1,6 @@
 # One tree, trained once at full size: the proposal ($0 so far, nothing launched)
 
-**ONE TREE KIT: NOT CLOSED YET (09:27 UTC, 26 December).** Nothing is launched, nothing rented. `five` is in the kit beside `wide`, counted, with its price and its cap. What is missing before it closes: the dry run with `wide` and a first short run of `five` on the real trainer. Another machine does both since 10:45 (`dry_run/README.md`, "The commands"), probably until about 12:15.
+**ONE TREE KIT: NOT CLOSED YET (10:49 UTC, 26 December).** Nothing is launched, nothing rented. `five` is in the kit beside `wide`, counted, with its price and its cap, and the real trainer has started, saved and gone on with it (10:49 UTC, `dry_run/start-five.json`). **What is missing before it closes: the dry run with `wide`,** on another machine since 10:45 (`dry_run/README.md`), probably until about 12:15. `five`'s whole run follows it there.
 
 **The raise to 6 is out, and with it the tree `six`** (read at 09:10 UTC, `../../shared_tree/DECIDE.md`, "ANSWER"): knowing a first raise to 6 blinds costs 3.02 ± 0.20 bb/100 at the weak tables, at one kind 4.26, and brings nothing among strangers (-0.16 ± 0.16). The exam refuses a file that loses 2 at any kind. **So the choice is `five` or `wide`.** `five` is `six` without that raise.
 
