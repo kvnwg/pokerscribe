@@ -131,7 +131,7 @@ What is proven, in `engine/crates/exam/tests/forks.rs`:
 - **What stays open whatever comes out:** a live attacker who plans the whole session against the bot with both; whether acting weak costs less against search than against the file; other ways of acting weak.
 - Practice (8 hands for each attacker, 20 among thinkers, never counted): `odd` 0 in all three parts, 5 to 8 core seconds a hand, 1.2 GB of memory.
 
-**Start,** on this session's machine when its rows have ended (about 08:45 UTC), or earlier on any free machine with 4 cores:
+**Start:** another machine plays it on 26 December, about 05:15 to 07:15 UTC, and its rows are read at once: they have nothing to do with tonight's deciding test. **Only with the script of commit `0f725787d` or later.** The one before it would sit for hours in its last part.
 
 ```text
 bash docs/research/runs/one_bot/safety.sh
