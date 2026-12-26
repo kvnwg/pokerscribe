@@ -126,4 +126,27 @@ a1's error of 1.2 can't say who is ahead when both are this close. So, on fresh 
   between the two. There are hundreds of parts, so a single one that stands out is a hint, not a proof: only whole streets and the largest
   groups, named with their errors, are talked about, and what is found there is checked on b's cards or said to be unchecked.
 
+### Where the difference at the weak tables comes from (looked at afterwards, 04:45 UTC, so a hint and not a planned test)
+
+The week bot against our file with the council, bb/100 of all hands; the parts of a row add up to the whole difference. "Plays" means putting money in by
+choice before the flop.
+
+| Weak players | Hands it plays and we fold | Hands both play | All other hands |
+|---|---:|---:|---:|
+| formula | **+18.6 ± 1.3** (14% of hands) | -3.9 ± 1.6 | -2.9 ± 0.4 |
+| learned | **+5.6 ± 1.1** (7%) | +2.0 ± 1.9 | -1.7 ± 0.5 |
+| folk (open) | +0.5 ± 1.8 (14%) | -4.8 ± 2.4 | -0.1 ± 0.7 |
+| amateur | **-7.3 ± 1.9** (17%) | -9.7 ± 1.9 | -3.9 ± 0.6 |
+
+- **We fold money away against players who can be pushed around.** At the formula table the week bot's whole lead, and more, is hands we don't play.
+  It plays 37% of its hands there, our file with the council 25%, and our file alone 24%: the council hardly makes us play more hands. The gain is largest in the big
+  blind (+5.7 ± 0.6), on the button (+4.5 ± 0.6) and in the small blind (+4.0 ± 0.6), and more of it is in hands the week bot only called (+11.0 ± 1.0) than in
+  those it raised (+7.5 ± 0.8).
+- **It isn't true everywhere**: against the amateurs the same looseness costs 7.3 ± 1.9. Playing more hands would have to depend on who sits there, which is
+  the council's kind of work.
+- **Once both are in, we aren't behind**: with the council we do better in those hands at three tables and are level at the fourth.
+
+To see which hands and which situations, the same cards are played once more at the four tables with the split by first different move switched
+on (no new result, only the parts), between the two long tests.
+
 This adopts nothing and changes no gate.
