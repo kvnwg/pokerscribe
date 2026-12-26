@@ -81,7 +81,7 @@ The rows are opened **once for the rough figure, at 12:15 UTC**, with the table 
 6. **The clock:** `yard x10` minus `yard`.
 7. **`odd`** must be 0 in every row, and the plain chips within 3 errors of the forks. If not, the instrument is looked at first.
 
-**An extra line, written at 12:00 UTC on 26 December, before any row of the yardstick was opened.** Since 10:09 UTC the project has a better thinker than `full`: D, which never makes a move that its book hardly ever makes (`../anchored/full/README.md`, +3.50 ± 0.37 at `outside`, 1.25 ± 0.47 more than `full` on the same hands). It played the same hands too. So `programs/better.py` prints D minus `yard` beside the lines above. It replaces none of them: the question was asked about `full`, and D's own result was known when this was written. `yard` was built with `full`'s searcher and without D's fence, as the recipe has none.
+**An extra line, written at 11:56 UTC on 26 December, before any row of the yardstick was opened.** Since 10:09 UTC the project has a better thinker than `full`: D, which never makes a move that its book hardly ever makes (`../anchored/full/README.md`, +3.50 ± 0.37 at `outside`, 1.25 ± 0.47 more than `full` on the same hands). It played the same hands too. So `programs/better.py` prints D minus `yard` beside the lines above. It replaces none of them: the question was asked about `full`, and D's own result was known when this was written. `yard` was built with `full`'s searcher and without D's fence, as the recipe has none.
 
 **What comes out of it for the real Pluribus** is an estimate, not a result of these rows: section 5 of `README.md`, with every step and its error named.
 
