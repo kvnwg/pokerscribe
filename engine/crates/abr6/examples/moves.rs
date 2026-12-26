@@ -1,7 +1,7 @@
 //! What does a trained ABR6 do, and what does each bet bring it? A measurement for `docs/research/runs/adapting/README.md`.
 //!
 //! ```text
-//! moves --policy FILE --against 'blueprint:FILE?read=...' [--tables DIR] --seed N [--sessions 100] [--hands 1000] [--threads 4]
+//! moves --policy FILE --against 'blueprint:FILE?read=...' [--tables DIR] --seed N [--first 0] [--sessions 100] [--hands 1000] [--threads 4]
 //!       [--five NAME] [--cap FIRST:AGAIN] [--out ROWS.csv]
 //! ```
 //!
@@ -163,6 +163,7 @@ fn main() -> Result<(), String> {
     let config = SessionConfig {
         hands: num("hands", 1000)? as u32,
         threads: num("threads", 4)? as usize,
+        first: num("first", 0)?,
         ..SessionConfig::new(get("seed")?.parse().map_err(|_| "--seed: a number")?, num("sessions", 100)?)
     };
     let tallies: Mutex<[Tally; 2]> = Mutex::default();
