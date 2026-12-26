@@ -2,13 +2,13 @@
 
 **Written on 26 December 2026 at 14:40 UTC, before anything here was trained.** It adopts nothing and stops nothing. The rule that chooses the cards stays the one of [`../../shared_tree/FINER_FIVE.md`](../../shared_tree/FINER_FIVE.md). This page puts one more figure beside its answer.
 
-**So far (15:47 UTC, 26 December): no objection to `flop`.** bb/100 for one seat, 200,000 deals, the same for every file:
+**So far (15:51 UTC, 26 December): no objection to `flop`. Look 1 of `FINER_FIVE.md` has named `flopturn` (15:47 UTC), so from now on only that row is played, first figure at about 16:35 UTC (estimated).** bb/100 for one seat, 200,000 deals, the same for every file:
 
 | After 20 million rounds | fcpa6 wins outright | More than from `k200` |
 | --- | --- | --- |
 | `k200`, 200 groups on every street | 90.96 ± 0.89 | |
 | **`flop`**, 1,000 on the flop | 89.87 ± 0.89 | **-1.10 ± 0.86**, one training each |
-| `flopturn`, `flopriver` | about 17:00 and 17:30 | |
+| **`flopturn`**, 1,000 on the flop, 550 on the turn | due at about 16:35 | |
 
 - **The errors are the deals' alone.** One training stands behind each file. How much two trainings differ shows with set 2.
 - **He wins far more from this small tree than from `big-tree` (39.7 ± 2.7):** it knows fewer bets. So only the differences say anything here.
@@ -30,6 +30,8 @@
 | **`five` at full size, `flop`** | 818 million | **1,000** | **0.82 million** |
 | The small tree of `FINER_FIVE.md` | 20 million | 1,000 | 0.02 million |
 
+**With `flopturn` the turn is thinner too:** 550 groups instead of 200 leave a turn group 1.5 million rounds at full size (`five` with 200: 4.1, `big-tree`: 7.2).
+
 - **Rounds a group can't be compared between trees of different size.** The small tree has 0.40 million decisions, `five` 12.9 million, 32 times as many. Per decision and group the full run gives about 1.3 times the small tree's rounds on average.
 - **It isn't spread evenly.** Spots that come up all the time get 10 to 20 times more practice at full size. By the share of all spots ever visited, the full run stands where the small tree stands after 7 million rounds, not 20 (both from `FINER_FIVE.md`). **There the small tree flatters finer cards.**
 - **So the files after 7 million rounds are the fair look at rare spots.** `FINER_FIVE.md` plays them last and lets no rule read them. I would look at them before finer cards are bought: if a row that is ahead after 20 million rounds is behind after 7, that speaks against it.
@@ -40,7 +42,7 @@
 
 - **The small tree and the real card tables of `FINER_FIVE.md`:** 200 groups on every street (`k200`), and `flop`, `flopturn`, `flopriver`, each trained for the same 20 million rounds. **Since 14:45 UTC, before anything was trained, the files after 7 million rounds are attacked too** (above). The tables have to have the same sums as there.
 - **fcpa6 plays 200,000 deals against each file, the same deals for all.** Two sets of trainings (seeds 1,319,715 and 716, deals 1,319,717).
-- **The order:** set 1 first, `k200` and `flop` before the other two, and their files after 7 million rounds right behind. Then `flopturn` and `flopriver`, then set 2, then the rest. About 3 hours (estimated), one machine.
+- **The order since 15:49 UTC, when look 1 had named `flopturn`:** its set 1 after 20 million rounds, then the pair (`k200` and `flopturn`) after 7 million, then set 2 of both. `flopriver` and the rest of `flop` are left out (the manager, 15:52). The order before: set 1 first, `k200` and `flop` before the other two, and their files after 7 million rounds right behind. Then `flopturn` and `flopriver`, then set 2, then the rest. About 3 hours (estimated), one machine.
 
 ## How it is read
 
@@ -50,5 +52,5 @@
 
 ## What it can't see
 
-- The tree is small and well practised for its size, `five` isn't. The lab's 3 to 4 came from trainings by the clock, where more groups meant fewer rounds for each. At full size the groups on the turn and the river get what they get today, and those on the flop a fifth of it.
+- The tree is small and well practised for its size, `five` isn't. The lab's 3 to 4 came from trainings by the clock, where more groups meant fewer rounds for each. At full size a row's finer groups get a part of what `five` gives them with 200: a fifth on the flop, and with `flopturn` a bit over a third on the turn.
 - One attacker, one kind. wide-T has much more room in the exam (20) and isn't played.

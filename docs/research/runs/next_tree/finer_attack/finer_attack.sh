@@ -45,10 +45,8 @@ one() { # arm, set: train, then the attacker on the same deals for every file. T
   attack "$n-late" "$1"
 }
 early() { attack "$1-$2-early" "$1"; }
-one k200 1; one flop 1; early k200 1; early flop 1
-for a in flopturn flopriver; do one $a 1; done
-log "set 1 is through"
-for a in k200 flop flopturn flopriver; do one $a 2; done
-early k200 2; early flop 2
-for a in flopturn flopriver; do early $a 1; early $a 2; done
+# Look 1 of FINER_FIVE.md named `flopturn` at 15:47 UTC, so only that row counts from then on (`flop`, set 1, was played before).
+one k200 1; one flop 1; one flopturn 1; early flopturn 1; early k200 1
+log "flopturn, set 1, is through"
+one k200 2; one flopturn 2; early flopturn 2; early k200 2
 log "finished"
