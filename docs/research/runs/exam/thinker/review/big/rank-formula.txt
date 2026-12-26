@@ -1,0 +1,4 @@
+formula whole_from 0: 180000 hands, 336 s
+  every  chips   -103.93 ± 3.96 (spread 16.80 bb a hand, all averaged 11.85)  forks a hand 2.670 odd 0 | dealt +0.00 ± 0.00, minus chips +103.93 ± 3.96 (+26.2) | own -101.59 ± 2.83, minus chips +2.35 ± 3.60 (+0.7) | all -100.04 ± 2.79, minus chips +3.89 ± 3.98 (+1.0) | all minus own +1.54 ± 2.90
+         rank of the dealt hand, the seat to move: 480672 looked at, mean less 1/2 +0.00064 ± 0.00069 (+0.9), square less 1/3 +0.00084 ± 0.00071 (+1.2)
+         rank of the dealt hand, the others still in: 997985 looked at, mean less 1/2 -0.00031 ± 0.00038 (-0.8), square less 1/3 -0.00021 ± 0.00039 (-0.5)

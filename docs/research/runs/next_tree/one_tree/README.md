@@ -1,0 +1,274 @@
+# One tree, trained once at full size: the proposal ($0 so far, nothing launched)
+
+**ONE TREE KIT: NOT CLOSED YET (10:49 UTC, 26 December).** Nothing is launched, nothing rented. `five` is in the kit beside `wide`, counted, with its price and its cap, and the real trainer has started, saved and gone on with it (10:49 UTC, `dry_run/start-five.json`). **What is missing before it closes: the dry run with `wide`,** on another machine since 10:45 (`dry_run/README.md`), probably until about 12:15. `five`'s whole run follows it there.
+
+**The raise to 6 is out, and with it the tree `six`** (read at 09:10 UTC, `../../shared_tree/DECIDE.md`, "ANSWER"): knowing a first raise to 6 blinds costs 3.02 ± 0.20 bb/100 at the weak tables, at one kind 4.26, and brings nothing among strangers (-0.16 ± 0.16). The exam refuses a file that loses 2 at any kind. **So the choice is `five` or `wide`.** `five` is `six` without that raise.
+
+**For the owner, in plain words. Draft, 26 December 2026. The five lines you need for a yes or no:**
+
+1. **What it is:** one training at full size of a new bot that knows more bets. About three hours on one rented machine. **It is a second one:** the plan you approved has money for one, and that was `big-tree`. So this one needs its own yes. **There are two candidates, and a free test chooses at about 14:20 UTC:** `five`, which fits on today's machine, or `wide`, which needs a dearer one. If `five` is as good as `wide`, it is `five`.
+2. **What it costs: `five` $6.50 at the most, about $4.80 expected. `wide` $7.50 at the most, about $6.35 expected.** No tree of this kind has run on the big machine, so the speed is worked out from small ones. If it is too slow, the run stops itself in its first minutes and has cost about $1.20 to $1.50. Afterwards come the exam (about $2 to $4) and the check for holes (about $2.50), each with its own question to you. **All of it about $9 to $11.50, with `wide` $11 to $13.** That uses up the exam's money.
+3. **What you get:** a file that is probably better than `big-tree` against strong players. In the lab `wide` was 1.26 ± 0.11 bb/100 ahead after the long training, and a learner won 369 from it instead of 526. `five` was 0.48 ± 0.16 ahead after a short one, and 0.82 ± 0.20 at the weak tables; its long training is running. If a quarter of `wide`'s lead is lost at full size, the exam takes its file 96 times in 100, if half is lost 7 times in 10, if three quarters are lost 2 times in 10.
+4. **What could go wrong:** the lead shrinks at full size. The lab had much coarser cards (36 groups, the real thing 200), and when both trees had to share the same memory, `wide` **lost** by 0.40 ± 0.15. Then the exam says no, the money is gone, and nothing else has changed: today's bot stays. **And one hole stays open with either tree:** neither knows a big first raise (6 blinds), where half of what a learner wins begins. We tried to close it inside the tree, and it cost too much against weak players. A free patch beside the file is being tried.
+5. **When: not before the finer-cards test is read, at about 14:40 UTC (9:40 in the morning, your time),** and only if all six conditions below hold. **Still open now:** which of the two trees (about 14:20), whether the lead lasts with finer cards (about 14:40), and then whether the exam's chance is one half or more. No launch without your yes right before it.
+
+## Before any money: six conditions, all of them
+
+| | The question | The bar | When | If not |
+| --- | --- | --- | --- | --- |
+| 1 | **The long test: is `five` as good as `wide`?** 160 minutes each, the same deals, three machines (`../../shared_tree/DECIDE.md`, "The second main test") | Not worse among strangers, at the weak tables, at any weak kind and against two attackers | About 14:20 UTC | The tree is `wide` |
+| 2 | **What are the bigger re-raises good for?** Somebody with an easy habit sits among five copies (the same page, point 5) | Re-raising to 5 times, and that together with opening to 6, each win less from `five` than from today's tree, by 2.5 errors | After 1 | The tree is `wide` |
+| 3 | **What does the raise to 6 cost?** | | **READ at 09:10 UTC: 3.02 ± 0.20 at the weak tables** | **The 6 is out** |
+| 4 | **Does the lead last when the cards get finer?** `wide` against today's tree with 60 card groups instead of 36 (`../longer/PLAN.md`), **read over both machines that play it** (this one and `claude/shared-tree-lines-3`) | At least 0.5 among strangers, the mean of the two, its error beside it (about 0.16; from one machine 0.22). It was 1.26 ± 0.11 with 36 | At equal memory at about 11:10 UTC, the answer at about 14:40 | **I would not pay yet,** whichever tree it is |
+| 5 | **Would the exam take the file?** The standing rule: an exam is bought only for a chance of one half or more. `chances.py` works it out, weak kind by weak kind. **The row that counts is settled since 08:35 UTC, before any reading: a quarter of the lead at 60 card groups is lost before 200** | **0.50 or more in that row.** That asks for a lead of about 0.67 at 60 groups. "Nothing lost" and "half lost" stand beside it | After 4 | No training: a file that the exam will probably refuse isn't worth its price |
+| 6 | **Is the kit in order?** The dry runs with `wide` and with `five` (`dry_run/README.md`), the reader's two looks (answered, `REVIEW.md`), everything on main with green checks | | `wide` and a short look at `five` about 12:15 UTC, `five`'s whole run about 13:00 | Mend it first |
+
+**The figures that go into condition 5, settled before the long test or the finer cards were read** (for `six` at 08:35 UTC; at 09:22 `five` took its place, the words are the same):
+
+- **For `wide`:** its lead among strangers and its three weak kinds with 60 card groups, both machines.
+- **For `five`,** which has no long training with 60 groups: its lead over today's tree in the long test (36 groups), times the share of `wide`'s lead that the finer cards leave (condition 4's figure over 1.26, and never more than all of it). Its weak kinds are its own against today's tree in the long test, one by one (`claude/shared-tree-1` prints them). Beside it stands what it did with 60 groups after 40 minutes, today: 0.48 ± 0.16 among strangers and no weak kind behind. By that alone the row that counts says 0.59. It decides nothing.
+- **Why a quarter:** finer cards take from the lead. But the full-size training gives each card group about 2.5 times as many rounds as the finer-cards test does, and that speaks for the bigger tree.
+
+And then the owner's yes, to the cap and to the whole price.
+
+**Which tree the money buys is decided by 1 and 2, not by me:**
+
+| | **`five`, if it holds in 1 and 2** | **`wide`, if it doesn't** |
+| --- | --- | --- |
+| This training | **about $4.80, cap $6.50** | about $6.35, cap $7.50 |
+| With the exam and the check for holes | about $9 to $11.50 | about $11 to $13 |
+| What speaks for it | Today's machine and half of the numbers. A learner wins 298 ± 4 from its young lab file, with a free rule for tiny bets 126 ± 6 (`../../shared_tree/GAIN.md`; other files and minutes than `wide`'s 369, so not to be put beside it). After 40 minutes with 60 card groups: +0.48 ± 0.16 among strangers, +0.82 ± 0.20 at the weak tables, no kind behind, and the attacker with many sizes wins 82 ± 7 less than from today's tree | **It has passed its lab test:** 1.26 ± 0.11 ahead of today's tree among strangers after 160 minutes, both with 36 card groups |
+| What speaks against it | **No shared tree has had a long training yet.** Sharing's one measured cost: that attacker wins 10 ± 5 more than from the same tree with its own copies. In the short test it was clearly ahead of only one of the three strangers (`lean` +0.89, `b` +0.30, `third` +0.27, errors 0.2 to 0.3) | It **lost** at equal memory, by 0.40 ± 0.15 (42 card groups against 60, 40 minutes). It needs the dearer machine, and one more start after a failed upload doesn't fit under its cap |
+
+**What follows from the loss at equal memory:** a bigger tree only pays with as many card groups as the small one, and with enough training for each number. At full size all have 200 groups. `wide` gets that with 1.4 times the memory, `five` with two thirds of it. Whether the lead lasts when the cards get finer is condition 4.
+
+| | `big-tree` today | **`five`** | `wide` |
+| --- | --- | --- | --- |
+| First raise before the flop | 2.5 blinds | 2.5 | 2.5 |
+| Re-raise | 3 times | 3 times, **1.25 and 2 pots** (about 4.3 and 6 times) | 3 and 4.3 times |
+| Fourth bet | 2.25 times | 2.25 times and **1.1 pots** | 2.25 times |
+| Flop bets, two players | 0.33, 0.75, 1.5 | those, **0.5 and 1** | those, 0.5 and 1 |
+| Raises after the flop, two players | 0.75 | 0.75 | **0.4 and 1** |
+| Lines that reach the flop alike | each its own copy | **share one copy** | each its own copy |
+| Numbers to train | 8.25 billion | **5.50 billion** | 11.38 billion |
+| Memory | 111 GB | **about 80 GB** (estimated) | about 152 GB (estimated) |
+| Machine | 128 GB | **128 GB, the same** | 256 GB, a fifth dearer |
+
+All in is in every one. The sharing is the shared tree's session's work (`../../shared_tree/README.md`). Its engine is on main.
+
+## Why a new tree at all
+
+| What we know | How sure |
+| --- | --- |
+| **A bigger tree plays better at equal card groups:** `wide` is 1.26 ± 0.11 bb/100 ahead of today's among strangers, and level or better at the weak tables (`../longer/PLAN.md`) | Four pairs of trainings, 36 card groups |
+| **The hole is real:** somebody who learns only by playing for a million hands wins 488 from five of `big-tree` | Measured |
+| **After the flop the hole is a matter of tiny bets, and a free word in the file's name closes it, with any tree:** `tiny-first` (proposed at 08:37 UTC, `../../adapting/README.md` on `claude/people-kind-1`; nothing is adopted yet). With it a learner with foreign sizes after the flop loses 24 ± 3 instead of winning 257 ± 4. Ordinary people lose 0.9 ± 0.2 more than before, and no weak kind gains by it | A learner of a million hands. People: thousands of sessions |
+| **Before the flop the hole stays:** with foreign sizes everywhere the learner still wins 372 ± 12 instead of 488, all of it from big raises. **A free patch for them is being tried** on `claude/trainer-average-1`: from the patched file a learner wins 55% less after 100,000 hands and 31% less after a million (read at 09:20 UTC). It puts answers beside a finished file, so it would work with a new tree as well, but it would have to be made again for it | Two learners. The patch is not through its tests |
+| **`wide` closes a part:** the learner wins 369 from it instead of 526 from today's lab file (`../learners/README.md`) | One pair of files, two learners each |
+
+## What each more size costs
+
+At 200 card groups, all shared, 12 bytes a number. A bet of a size is a branch in the tree, and everything after it has to be stored too.
+
+| More size | Billion places | Memory | Which free lab run shows whether it pays | Where it stands |
+| --- | --- | --- | --- | --- |
+| **`rich`: re-raise of 1.25 pots, fourth bet of 1.1, five flop bets** | **5.44** | 65 GB | `rich` against today's tree, 40 minutes, four machines | **Read at 06:47 UTC: a near miss.** Strangers +0.30 ± 0.14 (0.35 asked), weak tables +0.84 ± 0.17, the attacker with many sizes wins 39 ± 5 less |
+| **Re-raise of 2 pots: with it `rich` is `five`** | **+0.06, together 5.50** | +0.6 GB, together 66 | `five` against `rich`, 40 minutes, three machines | **Read at 09:10 UTC: in.** Weak tables -0.13 ± 0.19, strangers +0.17 ± 0.15, the attacker with many sizes wins 41 ± 6 less. The long test decides |
+| First raise to 6 blinds: with it `five` is `six` | +0.52, together 6.01 | +6 GB, together 72 | `six` against `five`, the same | **Read at 09:10 UTC: out.** It costs 3.02 ± 0.20 at the weak tables (folk 4.26, formula 2.72, amateur 3.60, learned 1.51) and brings nothing among strangers. What it is good for is real too: the attacker who holds the whole file wins 64 ± 6 less |
+| A second first raise, to 2 | +3.68 | +44 GB, the dearer machine | `rich2` against `rich`, the first test | **Read: worse.** Strangers -0.49 ± 0.15, weak tables -1.59 ± 0.17 against today's tree. Dropped, for trainings of this length |
+| First raise to 4 instead of 6 | about twice what 6 costs | +13 GB | None planned | Left out: it leaves the raise to 6 unknown |
+| One more fourth bet, 3.5 times | +0.13 | +1.6 GB | None planned | Left out |
+| 1,000 card groups on the flop instead of 200 | +0.58 | +7 GB | `card-groups-again` on the waiting list | Fits. Nobody has shown that it pays |
+
+**A large raise is cheap, a small one is dear.** After a raise to 6 the pot is big, the money is soon in, and little tree is left. After a raise to 2 a lot of play follows.
+
+## What has been read, and what I would say today
+
+**Sharing costs nothing that we can see among strangers:** +0.10 ± 0.13 with the same sizes, after 40 minutes. **One cost was measured:** the attacker with many sizes wins 10 ± 5 more from a shared tree (on top of 327), and with `rich`'s sizes 39 ± 5 less.
+
+**What I would say today:** a good bet, not a sure one. `wide` is the only tree that has passed a long test. `five` is cheaper, and at 14:20 we know whether it is as good. No file of any new tree has ever been trained at full size. The lab's trainings are short, and that may flatter a shared tree: its lead over today's shrank from 0.24 to 0.10 between 20 and 40 minutes, which may also be chance.
+
+**How many trees were tried** for the place beside `wide`: `rich`, `rich2`, `rich6`, `six` and `five`. Each try is one more chance for luck. That is why the exam's own answer counts, and not the lab's.
+
+## What the whole answer costs
+
+| | `five` | `wide` |
+| --- | --- | --- |
+| **This training,** estimated | about $4.80 | about $6.35 |
+| **Its cap** | **$6.50** | **$7.50** |
+| The exam, with its own cap: the file alone and with today's council, as in the third exam, which cost $2.09. Only it can say whether the file is better | about $2.10 to $4 | about $2.10 to $4 |
+| BR6, the check for holes, if the exam says yes, with its own cap (part 6) | about $2.20 to $2.60 | about $2.40 to $2.70 |
+| **Together** | **about $9 to $11.50** | **about $11 to $13** |
+
+**Three things about this money:**
+
+- **It is a second full-size training.** The $30 in the plan for the faster trainer, the tree and one full-size training had one in it, and `big-tree` was that one. About $6.20 of the $30 is spent, so the money is there, but the yes for a second one isn't.
+- **The exam's money ($18 in all) reaches for one more exam,** and the rule is to buy one only for a chance of one half or more, worked out by simulation. `chances.py` gives made-up readings to the exam's own reader, with the third exam's sizes, the file alone against `big-tree`. With `wide`'s figures of the long look:
+
+| Of its lead in the lab (1.26 with 36 card groups), this is lost at full size | The exam adopts the file |
+| --- | --- |
+| Nothing | 1.00 |
+| **A quarter** (0.95 is left) | **0.96** |
+| Half (0.63) | 0.71 |
+| Three quarters (0.31) | 0.23 |
+| All of it | 0.02 |
+
+  **The same table for a lead of 0.67 with 60 card groups, the least that condition 5 lets through:** 0.74 if nothing more is lost, **0.53 if a quarter is,** 0.28 if half is. With a lead of only 0.5: 0.53, **0.35** and 0.18. So condition 5 asks for more than condition 4.
+- **The price rests on speeds of small machines.** No shared tree and no `wide` has run on 64 cores. On 25 December a speed that was carried over like this was four times too high. The first stretch of the training measures it, and a run that is too slow ends there, at about $1.20 (`wide`: $1.50).
+
+Spent so far of the audit's $170: about $23. Of the $30 in it for the faster trainer, the tree and one full-size training: about $6.20.
+
+# The kit
+
+**One word in `form.json` chooses the tree,** `five` or `wide`, and everything that hangs on it: the menu as text, whether lines share their copies, the number of places, the machine, its memory and disk, the limits and the cap (`FORMS` in `tools/full_size/one_tree.py`). Everything else is as in the next tree's kit, which has had its dry run and two reviews (`../full_size/README.md`). With `wide` it is that kit again (tested). The word `six` is still there, for whoever wants to train it one day, **but it is out** (top of the page).
+
+**What is new against the kit that two readers have checked (`../full_size/`), for the next reader:**
+
+1. **One word chooses all of it:** `FORMS`, `SMALL` and `LARGE` in `tools/full_size/one_tree.py`. Tested form by form.
+2. **The menus `five` and `six`** as text: `FIVE` and `SIX` there. They differ in the first raise to 6 and in nothing else (tested). Step 0 compares it with the lab's page (`known`).
+3. **Lines share their copies:** `share: spr13` in the trainer's settings (`plan`). The engine for it came from the shared tree's session and is on main since 07:11 UTC (limps in a shared tree: `TableTree::build_for_sharing`).
+4. **The number of places** comes from the engine's count (`ACTIONS`, `places`, `counts.txt`), and the job stops a trainer that has another one.
+5. **`groups.json` goes to the bucket:** `ARTIFACT_PATTERNS` in `cloud-one-tree-1.env.example`. Found by the first dry run.
+6. **The settings file is filled by the form:** `env` in `one_tree.py`, and `Steps.settings` in `tools/full_size/kit.py`, which refuses a line that is missing or there twice.
+7. **The 128 GB machine again, with a smaller disk** for `five` and `six`: 350 GB, 1,800 MB a second.
+8. **A match process with four threads for `five` and `six`:** `match` in `FORMS`, and `match_threads` in `tools/full_size/job.py`, which now allows 4 beside 1 and 2.
+9. **New limits for `five` and `six`:** the slowest speeds 85,000 and 75,000, all training over by minute 182, cap $6.50. `wide`'s are the old ones, tested to be the same.
+10. **The dry run** starts from the settings' own upload list and checks the count of the places with 5 card groups (`dry_run/rehearse.py`), and a second part tries what comes after the training (`dry_run/after.sh`).
+11. **A finished file is never deleted with its machine** (new after the fresh reader, `REVIEW.md`, 6, and its second look, 1): `keep`, `unsent` and `_finish` in `tools/cloud/supervisor.py`; `only_there`, `why_kept`, `decide` and `recover` in `tools/cloud/control.py`; and `result` looks into the bucket (`holds` in `tools/full_size/kit.py`). In doubt the disk stays.
+12. **A trainer that hangs is ended** after 15 minutes without a word (new, `REVIEW.md`, 9): `listen` in `tools/full_size/job.py`. One that waits for room on the disk says so every minute (`wait_for_room` in `engine/crates/blueprint/src/train.rs`).
+
+**The dry run found a real fault, on its first try (06:41 UTC).** A saved state of a shared tree is worth nothing without a small file beside it, `groups.json`, and that file didn't go to the bucket. If Google had taken the machine away for good, the training would have been lost. It goes up now, and the second dry run passed: machine 2 started with an empty disk, took everything back and went on (`dry_run/README.md`).
+
+**What a reader can't check from here,** so don't lose time on it:
+
+- Google's prices (Spot and standard, machine and disk). Read on its pages on 24 and 25 December 2026, and `check` and step 4 of `LAUNCH.md` look again before a launch.
+- Google's limits for this project: 72 vCPUs at a time, 500 GB of this disk, the disk's highest speed for its size. And whether a machine is free on the day.
+- What lies in the bucket: R4's and `big-tree`'s files. Step 3 looks.
+- What the owner's Mac holds: the card tables, the account lines and the settings of an earlier run. Step 2 looks.
+- Figures measured on earlier rented machines: `big-tree`'s speed and memory, 134.8 GB of memory as the system counts it, 75 MB a second to the bucket. They stand in `../../big_tree/` and `../../trainer_hands/full_size/`.
+- **The speed of `five` at full size** is reckoned from the lab's pairs. The job measures it in its first minutes and stops if it is under the limit.
+- **Conditions 1, 2, 4 and 5,** which aren't read yet.
+
+## 1. Does it fit?
+
+| | `big-tree`, measured | `five` | `wide` |
+| --- | --- | --- | --- |
+| Places | 8,250,834,215 | 5,496,955,745 | 11,379,723,991 |
+| Numbers | 99.0 GB | 66.0 GB | 136.6 GB |
+| Everything, at the most (estimated) | 110.8 GB | about 80 GB | about 152 GB |
+| **The machine** | 128 GB, 134.8 as the system counts | **the same** | **256 GB** |
+| A strategy file | 16.5 GB | 11.0 GB | 22.8 GB |
+| Disk needed, of what is ordered | | 218 of 350 GB | 395 of 500 GB |
+
+- **All of the memory is taken and written before the first round,** so it can't run out in the middle.
+- **A trainer with another tree is stopped at its first line,** before it trains: the job knows the right number of places and compares. Tested for each form with the other forms' numbers, with `big-tree`'s, and with the same menu without sharing (11.2 billion for `five`).
+- **The numbers come from the engine's own count** (`counts.txt`), and the dry run checks the same count with 5 card groups against the real trainer.
+
+## 2. Time and price
+
+| Minutes, estimated | `five` | `wide` |
+| --- | --- | --- |
+| Building, two files to fetch | 19 | 19 |
+| Training: 817.75 million rounds | 95 | 98 |
+| Four starts of the trainer, three files | 16 | 27 |
+| Three times four matches, and the two attackers | 31 | 26 |
+| The last uploads | 17 | 26 |
+| **Together** | **178** | **196** |
+| An hour costs, machine and disk | $1.61 | $1.94 |
+| **Price** | **about $4.80** | **about $6.35** |
+| **Cap** | **$6.50** | **$7.50** |
+
+- **Speeds against `big-tree`'s 198,613 rounds a second:** `wide` 0.70, the mean of the longer look's four pairs (0.61, 0.75, 0.74, 0.69). `rich` made 0.75, 0.75, 0.76 and 0.71 in the shared tree's test. `six` does about 7% more work a round than `rich` (measured here, 100 seconds each): 0.69. **`five` made 1.05 times `six`'s rounds** on the quick test's three machines (23.9, 20.1 and 24.5 against 23.5, 19.0 and 22.9 million): 0.72.
+- **`five`'s limit of time leaves 25 minutes more than it needs,** for a slow hour, a Spot stop, or one more start after a failed upload (`wide` 7). The machine's speed differs by up to 15% from hour to hour.
+- **817.75 million rounds** are where `big-tree` had stopped getting better (`../../exam/after2/RESULTS.md`, part 3).
+
+## 3. What is measured in the first minutes, and how it stops
+
+| When | What | It ends the run if |
+| --- | --- | --- |
+| First line of every start | The number of places and the memory written | it isn't the form's number (99% of it, whole memory pages only) |
+| Minute 12 of the training | Rounds a second | under 85,000 (`wide` 91,000). `big-tree` made 227,144 there. Cost up to there about $1.20 (`wide`: $1.50) |
+| After 204 million rounds | Against `big-tree` in both seatings, and fcpa6 | over 3 behind, or fcpa6 wins over 8 more, errors included |
+| After 409 million | The same | over 1.5 behind, or over 8 more |
+| After the last file | The same, and off6 | nothing: `result` says `NO EXAM before the manager has seen this` |
+| Minute 182 of the machine (`wide` 168), or 22 minutes before the cap's margin | | the training ends there and the last file is written where it stands |
+
+**The matches beside the training only show that nothing is broken.** `big-tree` must misread the new sizes, so a file that is no better can look good there. Only the exam answers.
+
+## 4. The trade-offs (safeguard 1), for `five`
+
+| Choice | Possible cost, bb/100 | What would show it |
+| --- | --- | --- |
+| Lines that share a copy forget how the pot came about | None seen among strangers: +0.10 ± 0.13 at 40 minutes. **The attacker with many sizes wins 10 ± 5 more,** the one cost that was measured. At full size not known | Condition 1, then the exam |
+| **It doesn't know a first raise to 6,** as today's tree and `wide` | None against today. **It leaves the hole open:** half of what a learner wins begins with big first raises. Knowing it would cost 3.02 ± 0.20 at the weak tables | Nothing in the exam: it has no learner. The learners' runs (`../learners/`) |
+| **It doesn't know the bet of one blind after the flop** | **None that we can see, with the free word `tiny-first`** (above): people who know the trick lose to our file with it (+27, without it the file loses 8). In the tree the bet would be 1.8 billion more numbers (22 GB). The word isn't adopted yet | The hole finder's habit `bet=1bb`, and `claude/people-kind-1`'s tables |
+| 200 card groups, as today | None against today | |
+| 818 million rounds instead of 1,438 | About 0.1 or less | The exam |
+| Raises of 0.75 after the flop, not `wide`'s 0.4 and 1 | **Not known.** After the flop is where `wide` took most from the learner | Condition 1 compares the two, among strangers and attackers |
+| No first raise to 2, which the outside bot makes most of the time | About 0.6 among five of that bot (± 0.2) | Known and accepted: the lab's tree with it was worse |
+| One training, one seed | About 0.05 | The exam reads the file, not the idea |
+
+**Two of these are open until the conditions are read** (sharing after a long training, the raises after the flop), and the big first raise stays open afterwards. That is why nothing starts before, and why they stand on the owner's page. For `wide` they stand in `../full_size/README.md`, part 3.
+
+## 5. The other three safeguards
+
+- **The free check before paying:** conditions 1 to 4, against strangers with other sizes, four kinds of weak players, two attackers and somebody with easy habits.
+- **Coverage:** this job meets only `big-tree`, R4, fcpa6 and off6. Nobody there raises to 6 on purpose, and nobody weak plays. The lab and the exam cover that. **The exam has no learner in it.** So one learns against the lab's file as soon as it exists (`../learners/FILES.md`, $0), and I propose the same against the finished file, before anybody calls the hole closed.
+- **The independent review:** the job stays under $10. The next tree's kit had two fresh readers, and what they found is in here. A third read this kit on 26 December: *go with changes*. The nine points and the answers are in `REVIEW.md`. The same reader looked again at 08:30 UTC: *go with changes*, six points, and they are answered there too.
+
+## 6. After the training: BR6 against a file with shared lines
+
+BR6 is the check for holes: it learns against the finished file. **Against a shared file it learns every line by itself** (`engine/crates/blueprint/src/respond.rs`), so that sharing can't hide a hole from it. That is right, but then it has 12.14 billion places to learn against `five`, not the 5.50 of the file (`counts.txt`, `exact_places`).
+
+**The exam's program reckoned with the size of the file. Mended** (`br6_bytes` and `own_tree_needs` in `tools/exam/job.py`, tested, on this branch):
+
+| BR6 against `five` | As it was, with the file's 11 GB | Now |
+| --- | --- | --- |
+| Rounds, with 1.8 billion for R+ | 3.36 billion: **too few, so a hole could have passed unseen** | **7.46 billion** |
+| Rounds for each place, against `big-tree`'s | 0.45 times | **1.004 times.** Never fewer |
+| Memory that it asks for before it starts | 77 GB, on a machine where it then runs out | 166 GB, so the 256 GB machine. Really used: about 115 GB (estimated from `big-tree`'s 78) |
+| Stopped after | 60 minutes, before it is done | 122 minutes |
+
+- **The number comes from the file itself.** Its header names all actions of the exact tree (60,949,741), times 200 card groups. That is 0.4% more than the engine counts, because it takes 200 groups before the flop too, where there are 169. So a slip goes to the strong side.
+- **For plain files nothing changes,** not a digit: rounds, memory and time are tested against the old formula. The limit of 5 more than from R+ stays too.
+- **Tried with `six`:** the dry run's BR6 trained exactly the situations that were counted, 383,393,056 with 5 card groups.
+
+**What an exam for `five` costs in all (estimated):**
+
+| | Machine | Time | Price |
+| --- | --- | --- | --- |
+| The exam: the file alone and with today's council, as the third exam | 128 GB, $1.53 an hour with everything | 82 minutes then | **about $2.10.** With the larger tables of the fourth exam's plan up to $4 |
+| BR6 in its own tree, a job of its own | 256 GB, about $1.75 an hour | 59 to 73 minutes, and 17 for the start and the end | **about $2.20 to $2.60** |
+| **Together** | | | **about $4.30 to $6.60,** two caps |
+
+The exam's machine is too small for this BR6. There the exam says so on its page instead of trying, and BR6 runs as a second job, as it did for `big-tree`. **The exam needs the shared tree's engine too:** today's refuses a shared tree with limps.
+
+## 7. What has to happen before a launch
+
+The six conditions at the top of this page, and the owner's yes. The shared tree's engine and its page `trees.txt` are on main (07:45 UTC), and all three menus there are this kit's, word for word (step 0 compares them again).
+
+**Does `five` need a dry run of its own, or is `six`'s enough? It needs one,** although it is the same program with one size less in the tree:
+
+- **`six`'s run had the engine and the job of 06:51 UTC.** Since then the cloud program keeps a file that didn't get through, the job ends a trainer that hangs, the trainer says that it waits for room, and main's engine has one more change in the tree's code. `LAUNCH.md` asks for a run with what is on main, for good reason.
+- **`wide`'s run doesn't show it either.** `wide` shares nothing. Only a shared tree needs `groups.json` to come back from the bucket, and that is where the first dry run found the real fault.
+- **It costs $0 and an hour of my machine,** and a fault found after the launch costs the training.
+
+**When:** on another machine since 10:45 UTC, right after `wide`'s run there (`dry_run/README.md`): first a short look (`dry_run/start.py`: the real trainer with `five`'s tree counts the places, trains, saves, and goes on in an empty folder that holds only what the bucket would have), then the whole run. So the finer-cards test here isn't held up.
+
+If the engine or the job's code changes once more before the launch, one more dry run, an hour and $0.
+
+`LAUNCH.md` has the steps.
+
+## Files
+
+| | |
+| --- | --- |
+| `tools/full_size/one_tree.py`, `tests/test_one_tree.py` | The config: the trees as text, the limits, the seeds |
+| `form.json`, `one-tree-full.json` | The choice (empty until step 0), and the plan |
+| `REVIEW.md` | The fresh reader's two looks and what was done |
+| `chances.py` | The chance that the exam adopts the file, from the lab's figures |
+| `counts.txt`, `exact_sizes.rs` | The engine's count of the places, and the program for the tree that BR6 trains |
+| `prepare.py`, `cloud-one-tree-1.env.example`, `LAUNCH.md` | The launch steps |
+| `dry_run/` | The dry run and its report |
+
+Seeds: 1,319,721 to 1,319,727 (training, four matches, fcpa6, off6), 1,319,728 the dry run, from the block `next-tree-learners` in `docs/research/seeds.json`. No judging or held-out seed is used.

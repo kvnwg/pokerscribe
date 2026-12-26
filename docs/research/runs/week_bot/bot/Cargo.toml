@@ -1,0 +1,18 @@
+[package]
+name = "weekbot"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+debug = 1
+panic = "unwind"
+
+[workspace]
+
+[dev-dependencies]
+nlhe = { path = "../../../../../engine/crates/nlhe" }

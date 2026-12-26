@@ -95,7 +95,7 @@ if ($env:POKERSCRIBE_HOME) { $place = $env:POKERSCRIBE_HOME }
 $place = Join-Path $place "bot"
 
 $needPackages = -not (Test-Line $venv "import PySide6.QtWidgets")
-$needEngine = $needPackages -or $Again -or -not (Test-Line $venv "import pokerscribe_engine as p; p.PlayTable")
+$needEngine = $needPackages -or $Again -or -not (Test-Line $venv "import pokerscribe_engine as p; assert p.PLAY_TABLE >= 2")
 # No small bot is made for somebody who plays with another file.
 $chosen = $Bot
 if (-not $chosen -and (Test-Path "$place\..\play_table.json")) {
@@ -169,8 +169,8 @@ if ($needEngine -or $needBot) {
             $module = ".venv\Lib\site-packages\pokerscribe_engine.pyd"
             Remove-Free $module "The new engine part"
             Copy-Item "$work\release\pokerscribe_engine.dll" $module
-            if (-not (Test-Line $venv "import pokerscribe_engine as p; p.PlayTable")) {
-                & $venv -c "import pokerscribe_engine as p; p.PlayTable"
+            if (-not (Test-Line $venv "import pokerscribe_engine as p; assert p.PLAY_TABLE >= 2")) {
+                & $venv -c "import pokerscribe_engine as p; assert p.PLAY_TABLE >= 2"
                 Stop-Here "The engine part was built, but Python can't load it. The lines above say why."
             }
         }

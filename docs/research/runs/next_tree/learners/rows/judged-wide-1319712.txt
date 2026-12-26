@@ -1,0 +1,143 @@
++367.8 ± 5.5 bb/100 in 300000 hands, 0 illegal moves
+
+By street, bb for 100 of all its hands
+  out, over or all in before the flop          +246.9 ± 1.5
+  the others, if all check from the flop on    -271.2 ± 2.3
+  betting on the flop                          +136.3 ± 2.9
+  betting on the turn                          +157.2 ± 3.2
+  betting on the river                          +98.7 ± 2.0
+  hands of 100 that go on after the flop        +50.8 ± 0.1
+
+By hand, sorted by the learner's first bet: share of its hands, bb for 100 of all its hands
+  preflop, first raise, 6.0 bb          46.9%    +193.1
+  preflop, raise 2, 5.8 times            7.0%     +26.6
+  preflop, raise 2, 3.6 times            8.3%     +25.8
+  preflop, raise 2, 5.4 times            5.2%     +20.3
+  preflop, first raise, 5.0 bb           5.2%     +15.5
+  preflop, first raise, 8.0 bb           4.2%     +14.3
+  preflop, first raise, 7.0 bb           2.3%     +11.7
+  preflop, raise 2, 1.6 times            3.2%      +9.2
+  preflop, raise 2, 6.2 times            2.1%      +5.7
+  preflop, raise 2, 7.4 times            0.8%      +5.6
+  preflop, raise 2, 7.8 times            1.1%      +5.5
+  preflop, raise 2, 3.4 times            1.1%      +4.3
+  preflop, raise 2, 3.9 times            0.8%      +2.6
+  preflop, raise 2, 7.0 times            0.4%      +2.4
+  preflop, raise 3, 3.7 times            0.3%      +2.0
+  preflop, first raise, 3.2 bb           0.9%      +1.9
+  preflop, raise 3, 3.6 times            0.3%      +1.6
+  preflop, first raise, 9.0 bb           0.4%      +1.4
+  preflop, raise 3, 5.9 times            0.1%      +1.4
+  preflop, raise 2, 3.2 times            0.3%      +1.2
+  preflop, raise 3, 3.4 times            0.2%      +1.1
+  preflop, raise 3, 1.7 times            0.5%      +1.0
+  preflop, raise 3, 5.8 times            0.1%      +1.0
+  preflop, raise 2, 2.2 times            0.3%      +1.0
+  preflop, raise 2, 2.3 times            0.4%      +1.0
+  preflop, raise 2, 1.7 times            0.4%      +0.9
+  preflop, raise 2, 5.0 times            0.5%      +0.8
+  preflop, first raise, 3.8 bb           0.2%      +0.8
+  preflop, raise 2, 2.1 times            0.2%      +0.7
+  preflop, raise 2, 1.8 times            0.4%      +0.7
+  no bet, no call                        1.4%      +0.6
+  preflop, first raise, 3.5 bb           0.3%      +0.5
+  preflop, raise 2, 4.6 times            0.3%      +0.5
+  preflop, raise 2, 4.4 times            0.1%      +0.5
+  preflop, first raise, 10.0 bb          0.2%      +0.4
+  preflop, raise 2, 4.7 times            0.1%      +0.4
+  preflop, raise 3, 3.5 times            0.5%      +0.3
+  preflop, first raise, 3.0 bb           0.1%      +0.3
+  preflop, raise 3, 1.8 times            0.6%      +0.3
+  flop, bet, 2.0 pot                     0.1%      +0.3
+  preflop, raise 2, 3.8 times            0.1%      +0.3
+  preflop, raise 2, 4.5 times            0.1%      +0.3
+  preflop, raise 2, 4.3 times            0.1%      +0.2
+  preflop, raise 2, 2.5 times            0.1%      +0.2
+  preflop, raise 2, 8.2 times            0.1%      +0.2
+  preflop, first raise, 2.0 bb           0.1%      +0.2
+  preflop, raise 2, 6.0 times            0.3%      +0.1
+  preflop, first raise, 2.2 bb           0.3%      +0.1
+  preflop, raise 3, 2.2 times            0.1%      +0.1
+  preflop, raise 3, 3.3 times            0.1%      +0.0
+  flop, bet, 1.0 pot                     0.1%      -0.0
+
+By bet: how many for 100 hands, bb in the pot before it, everybody folds at once, bb the hand brings
+  preflop, first raise, 6.0 bb          46.9     1.5   37%     +4.1
+  turn, bet, 0.0 pot                    19.5    77.6   21%    -11.4
+  river, bet, 0.0 pot                   14.0    87.4   16%    -24.8
+  flop, bet, 0.0 pot                    13.4    80.5   16%     -6.3
+  flop, bet, 2.0 pot                    11.8    13.6   61%     +6.5
+  preflop, raise 2, 3.6 times            8.3     4.0   49%     +3.1
+  preflop, raise 2, 5.8 times            7.0     4.1   51%     +3.8
+  flop, bet, 1.0 pot                     6.6    17.0   51%     +4.7
+  flop, bet, 0.1 pot                     6.6    15.0   32%     +3.5
+  flop, bet, 0.5 pot                     5.8    20.4   36%     +7.6
+  preflop, raise 2, 5.4 times            5.2     4.0   53%     +3.9
+  preflop, first raise, 5.0 bb           5.2     1.7   30%     +3.0
+  flop, raise, 0.2 pot                   4.9    49.0   54%     +1.6
+  preflop, first raise, 8.0 bb           4.2     2.6   17%     +3.4
+  preflop, raise 4, 1.6 times            4.1    36.5   45%     +1.7
+  preflop, raise 3, 3.0 times            3.7    30.9   61%     +2.3
+  preflop, raise 2, 1.6 times            3.2     4.4   35%     +2.9
+  preflop, raise 3, 3.1 times            3.0    25.3   28%     +9.6
+  preflop, raise 3, 3.3 times            2.7    27.4   33%     +9.0
+  turn, bet, 0.1 pot                     2.6    15.8   35%     +1.3
+  flop, bet, 1.1 pot                     2.6    14.8   54%     +4.9
+  preflop, first raise, 7.0 bb           2.3     2.6   13%     +5.0
+  preflop, raise 2, 6.2 times            2.1     4.0   61%     +2.7
+  preflop, raise 3, 1.8 times            1.2    22.3   46%     -0.2
+  flop, bet, 0.2 pot                     1.1    26.0   28%     +5.6
+  preflop, raise 2, 3.4 times            1.1     4.1   41%     +3.9
+  preflop, raise 2, 7.8 times            1.1     6.5   30%     +5.2
+  turn, bet, 0.5 pot                     1.0    49.7   31%    +18.6
+  preflop, raise 3, 1.7 times            1.0    19.9   35%     +1.0
+  turn, bet, all in                      1.0   107.3   41%    +20.8
+  turn, bet, 1.0 pot                     1.0    37.9   50%     +8.2
+  turn, raise, 0.2 pot                   0.9    58.5   35%    -16.2
+  preflop, first raise, 3.2 bb           0.9     1.7   28%     +2.1
+  preflop, raise 4, 1.5 times            0.9    49.4   42%     +2.0
+  river, bet, all in                     0.9   125.2   29%    +34.8
+  preflop, raise 2, 3.9 times            0.8     4.1   57%     +3.1
+  preflop, raise 2, 7.4 times            0.8     6.5   27%     +6.8
+  river, bet, 0.1 pot                    0.8    15.7   33%     -2.4
+  preflop, raise 3, 3.2 times            0.7    31.0   58%     +1.0
+  preflop, raise 3, 3.5 times            0.7    20.9   40%     +0.0
+  flop, bet, all in                      0.7   103.8   44%    +21.1
+  turn, bet, 1.1 pot                     0.6    40.1   53%     +8.9
+  flop, raise, all in                    0.6   110.7   45%     +3.9
+  preflop, raise 2, 5.0 times            0.5     4.1   60%     +1.8
+  river, bet, 0.5 pot                    0.4    58.5   26%    +23.9
+  preflop, first raise, 9.0 bb           0.4     3.6   15%     +3.2
+  flop, raise, 0.3 pot                   0.4    41.7   47%     -5.2
+  preflop, raise 2, 7.0 times            0.4     6.0   39%     +5.8
+  preflop, raise 2, 2.3 times            0.4     4.0   43%     +2.4
+  flop, raise, 0.5 pot                   0.4    31.9   49%     +7.7
+  preflop, raise 2, 1.7 times            0.4     4.4   46%     +2.3
+  preflop, raise 2, 1.8 times            0.4     6.7   42%     +1.8
+  preflop, first raise, 2.2 bb           0.3     1.5   37%     +0.3
+  preflop, raise 3, 3.4 times            0.3    20.3   26%     +4.9
+  preflop, raise 3, 3.7 times            0.3    15.6   29%     +7.2
+  preflop, raise 2, 6.0 times            0.3     6.5   55%     +0.4
+  preflop, raise 3, 3.6 times            0.3    14.3   30%     +4.3
+  preflop, raise 2, 4.6 times            0.3     6.5   45%     +1.7
+  preflop, first raise, 3.5 bb           0.3     1.7   32%     +1.8
+  river, bet, 1.0 pot                    0.3    39.4   43%     +7.9
+  preflop, raise 2, 2.2 times            0.3     4.4   30%     +3.8
+  preflop, raise 2, 3.2 times            0.3     4.1   45%     +4.5
+  preflop, first raise, 3.8 bb           0.2     1.5   37%     +3.3
+  turn, raise, all in                    0.2   119.7   40%     -8.5
+  preflop, first raise, 10.0 bb          0.2     3.6   30%     +1.9
+  turn, bet, 0.2 pot                     0.2    49.3   28%     +2.1
+  preflop, raise 2, 2.1 times            0.2     4.0   31%     +3.2
+  flop, raise, 2.0 pot                   0.2    21.4   61%     -3.1
+  turn, bet, 2.0 pot                     0.2    26.2   66%     +5.9
+  preflop, raise 3, 2.0 times            0.2    27.2   38%     +7.0
+  flop, raise, 1.1 pot                   0.2    23.2   59%     +2.0
+  preflop, raise 3, 1.6 times            0.1    29.3   36%     +1.1
+  preflop, first raise, 2.0 bb           0.1     1.8   33%     +1.6
+  preflop, raise 3, 5.8 times            0.1    11.6   24%     +8.5
+  preflop, raise 3, 5.9 times            0.1    11.8   31%    +12.0
+  river, bet, 0.2 pot                    0.1    75.0   20%     +2.6
+  preflop, raise 3, all in               0.1    39.1   54%     -4.7
+  flop, raise, 1.0 pot                   0.1    26.0   59%     +1.1
+  preflop, first raise, 3.0 bb           0.1     1.6   30%     +2.9

@@ -110,6 +110,7 @@ The green button always says what it will do: "Raise to 850". While checking is 
 | Choice | Who sits there | Needs a file |
 | --- | --- | --- |
 | Our bot with the council | Five of our bots. Each watches how you play for the whole session and uses it | yes |
+| Our bot, council and thinking | The same five, and where the council has nothing to say they think the hand through. Slower, and still being tested (`research/runs/one_bot/README.md`) | yes, one of ours |
 | Our bot alone | Five of our bots that play the same against everybody | yes |
 | Weak players, simple | Five made-up players with fixed habits | no |
 | Weak players, amateurs | Five typical beginners | no |
@@ -180,7 +181,7 @@ On the command line, with the same names as everywhere in the engine:
 ```
 
 `FILE.bps?tables=FOLDER` is one of our files with its card groups, `plcp:FILE?tables=FOLDER` the outside bot's, and a whole `council:...` name
-is taken as it is. The council put on top is the safer one, as frozen in `docs/research/runs/council/FROZEN_PAYS.md`. A file is read from the
+is taken as it is, and so is a whole `both:COUNCIL|SEARCHER` name with `--against both`. The council put on top is the safer one, as frozen in `docs/research/runs/council/FROZEN_TINY_FIRST.md`: that of `FROZEN_PAYS.md`, and since 26 December 2026 the file no longer folds to a tiny bet as if it were a third of the pot. A file is read from the
 disk piece by piece, never loaded whole, so its size matters for the disk and not for the memory.
 
 ### Our full-size bot, in the small form
@@ -190,7 +191,7 @@ the project's storage. The table plays either form.
 
 **How to get it and play, step by step, on a Mac and on a PC: [PLAY_OUR_BEST_BOT.md](PLAY_OUR_BEST_BOT.md).**
 
-- **The engine part must be from 25 December 2026 or later:** an older one doesn't know the small form. Again: `./tools/play/setup_engine.sh --again`, on Windows `.\play_windows.cmd -Again`.
+- **The engine part must be from 26 December 2026 or later:** an older one doesn't know how our bot reads tiny bets, and the window says so. Again: `./tools/play/setup_engine.sh --again`, on Windows `.\play_windows.cmd -Again`.
 - **Without the Mac:** Google's own program gets the file too (on Windows `winget install -e --id Google.CloudSDK`, then `gcloud.cmd auth login` with the project's account). But then you need the name of the storage,
   which isn't in this repository, and the three card files, which don't lie beside the bot's file there. So the copy from the Mac is simpler.
 - **Back to the small bot:** Settings, and empty the field with the file.

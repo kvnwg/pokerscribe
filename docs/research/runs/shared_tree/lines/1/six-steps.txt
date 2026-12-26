@@ -1,0 +1,18 @@
+2026-12-26T06:58:44Z train six
+2026-12-26T07:39:43Z train five
+2026-12-26T08:23:58Z five-b-six.jsonl done, 164 s
+2026-12-26T08:26:36Z in-b-six.jsonl done, 158 s
+2026-12-26T08:28:27Z five-third-six.jsonl done, 111 s
+2026-12-26T08:29:45Z in-third-six.jsonl done, 78 s
+2026-12-26T08:30:59Z five-lean-six.jsonl done, 74 s
+2026-12-26T08:32:38Z in-lean-six.jsonl done, 99 s
+2026-12-26T08:33:18Z five-odd-six.jsonl done, 40 s
+2026-12-26T08:35:27Z folk-six.jsonl done, 129 s
+2026-12-26T08:35:39Z formula-six.jsonl done, 12 s
+2026-12-26T08:35:52Z amateur-six.jsonl done, 13 s
+2026-12-26T08:36:05Z learned-six.jsonl done, 13 s
+2026-12-26T08:39:51Z fcpa6-six.csv done
+2026-12-26T08:50:19Z wide-t-six.csv done
+2026-12-26T08:54:45Z fcpa6-five.csv done
+2026-12-26T09:03:41Z wide-t-five.csv done
+2026-12-26T09:03:41Z machine 1 finished, the six

@@ -9,6 +9,7 @@ use cfr::{Mccfr, MccfrConfig, Rng, Sampling, Solver};
 use lbr::PublicState;
 use nlhe::{Action, State};
 use std::sync::Arc;
+use search::anchor::Only;
 use search::cards::{combo_cards, combo_index};
 use search::leaf::{lane_of, Deal, LeafGame, Start, BOTH_LANES, MAX_LANES};
 use outside::plcp::{small::Stored, walk::Walk};
@@ -422,6 +423,62 @@ fn on_the_outside_bots_file_a_pair_of_hands_is_worth_what_playing_it_out_gives()
 }
 
 /// Search over any strategy with the flop and a turn that stops at the river card is the file's own searcher, digit for digit.
+/// `known=` on the flop, the turn and the river: no move that the file makes more rarely than that with the hand, and the others keep
+/// their shares. The shares are compared on the flop alone: later the two searchers come with other hands, as each reads its own play.
+/// With `only=raises` or `only=rest` that holds for some moves, and the others stay search's own.
+#[test]
+fn moves_the_file_hardly_makes_are_left_out_on_every_street() {
+    let bp = Arc::new(blueprint());
+    let play = |known: &str| {
+        let named = Named::parse(&format!("streets=flop+turn+river&blind=0.2&live=98/2/c40&live-turn=48/8/c40&iters=300/1000{known}@x")).unwrap();
+        let menus = Arc::new(bp.game().menus().clone());
+        Over::new(Arc::clone(&bp), menus, named.settings, Limit::default(), named.turn).unwrap().read_by(bp.clone()).looking_on(bp.clone()).staying(named.near)
+    };
+    let every = play("");
+    for (word, only) in [("", Only::All), ("&only=raises", Only::Raises), ("&only=rest", Only::Rest)] {
+        let known = play(&format!("&known=0.19{word}"));
+        for cards in [3, 4, 5] {
+            let state = deal(cards);
+            let public = PublicState::new(&state);
+            let (mut left_out, mut free, mut compared) = (0, 0, 0);
+            for c in (0..1326).step_by(11) {
+                let hole = search::cards::combo_cards(c);
+                if state.board().iter().any(|b| hole.contains(b)) {
+                    continue;
+                }
+                let mut said = [lbr::ActionProbs::new(), lbr::ActionProbs::new(), lbr::ActionProbs::new()];
+                lbr::Strategy::action_probs(&*bp, &public, hole, &mut said[0]);
+                lbr::Strategy::action_probs(&every, &public, hole, &mut said[1]);
+                lbr::Strategy::action_probs(&known, &public, hole, &mut said[2]);
+                let [file, every, known] = &said;
+                // A hand that can't be here isn't in the solve: the file plays it. Later that can be one that `known` alone never brings here.
+                if known.as_slice() == file.as_slice() || every.as_slice() == file.as_slice() {
+                    assert!(cards > 3 || known.as_slice() == every.as_slice());
+                    continue;
+                }
+                compared += 1;
+                let rare = |a: Action| only.holds(a) && file.prob(a) < 0.19;
+                let kept: f64 = every.as_slice().iter().filter(|x| !rare(x.0)).map(|x| x.1).sum();
+                assert!((known.total() - 1.0).abs() < 1e-5);
+                for &(a, p) in every.as_slice() {
+                    if rare(a) {
+                        assert_eq!(known.prob(a), 0.0, "{word}, {cards} cards, {a:?}");
+                        left_out += (p > 0.01) as usize;
+                    } else if cards == 3 && kept > 0.01 {
+                        assert!((known.prob(a) - p / kept).abs() < 1e-4, "{word}, {cards} cards, {a:?}: {} for {p} of {kept}", known.prob(a));
+                    }
+                    free += (!only.holds(a) && file.prob(a) < 0.19 && known.prob(a) > 0.01) as usize;
+                }
+            }
+            println!("{word:13} {cards} cards: {compared} hands compared, {left_out} rare moves left out, {free} rare moves left alone");
+            assert!(compared > 40, "{cards} cards: only {compared} hands are in both solves");
+            // The river has a test of its own in `search::over`, where the solve does make such moves.
+            assert!(left_out > 0 || cards == 5, "{word}, {cards} cards: the solve makes no rare move here, the test says nothing");
+            assert!(free > 0 || cards == 5 || only == Only::All, "{word}, {cards} cards: no rare move was left alone");
+        }
+    }
+}
+
 #[test]
 fn search_over_a_strategy_works_its_leaf_values_out_as_the_files_own_searcher_does() {
     let bp = Arc::new(blueprint());

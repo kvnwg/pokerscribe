@@ -7,7 +7,8 @@ stands in for what) with the kit's job, config and settings, and a small file in
 3. The files in the bucket have the sha256 that the job wrote down, and the engine reads each one and its own checksum.
 
 ``--at`` are the rounds of the three files. The first must come later than the 20 seconds in which the speed is read; in a paid run it does, by
-far. ``--room`` is the minutes from the start by which all training is over: with too few, the last file is written where the training stands.
+far. ``--outage`` lets no upload of the last file through until machine 2 has ended: its disk then has the only copy, so the machine must go off
+instead of deleting itself, and its next start sends the file and trains nothing. ``--room`` is the minutes from the start by which all training is over: with too few, the last file is written where the training stands.
 ``--cap`` does the same with money: the supervisor's cap leaves that many minutes of both machines for training, and the job has to ask it. No
 speed and no figure is too small here: files of a minute say nothing. Writes ``report.json`` in --root and prints it."""
 from __future__ import annotations
@@ -20,7 +21,7 @@ import subprocess
 import sys
 import time
 
-from tools.cloud.supervisor import ARTIFACTS, remote_checkpoints
+from tools.cloud.supervisor import ARTIFACTS, STATUS, UNSENT, remote_checkpoints
 from tools.full_size import job as J
 from tools.full_size import kit as K
 from tools.s1b_b.job import sha256_of, tree_digest
@@ -44,6 +45,8 @@ def option(name: str, default: str) -> str:
 
 AT, ROOM, CAP = [int(x) for x in option("--at", "80000,160000,282000").split(",")], float(option("--room", "1000")), float(option("--cap", "0"))
 SAME_DISK = "--same-disk" in sys.argv and not sys.argv.remove("--same-disk")
+SHARD = int(option("--shard-deals", "1000"))        # of 4,000 deals: each process loads its files again, so fewer of them are quicker
+OUTAGE = "--outage" in sys.argv and not sys.argv.remove("--outage")
 
 
 class Rehearsal(R.Rehearsal):
@@ -120,7 +123,7 @@ class Rehearsal(R.Rehearsal):
         cfg["training"].update(cores=n, round=1000, at=AT, end_by=end_by, slowest=1, slowest_start=1, least_seconds=5, calibration={"after_seconds": 20}, trainer=self.trainer())
         if "places" in cfg["training"]:
             cfg["training"]["places"] = self.PLACES
-        few = {"deals": 4000, "shard_deals": 1000, "seed": self.OTHERS}
+        few = {"deals": 4000, "shard_deals": SHARD, "seed": self.OTHERS}
         for c in cfg["matches"].values():
             c.update(few)
         self.measures(cfg, few)
@@ -137,11 +140,37 @@ class Rehearsal(R.Rehearsal):
         money = {"machine_per_hour": 60.0, "ip_per_hour": 0.0, "disk_per_hour": 0.0, "budget_margin_seconds": 60.0, "budget_usd": CAP + J.AFTER / 60 + 1} if CAP else {}
         R.run_config = lambda *a, **kw: real(*a, **{**kw, **money, "reuse_artifacts": kw["reuse_artifacts"] + more})
         try:
-            return super().machine(name, config, fresh)
+            self.started = [*getattr(self, "started", []), super().machine(name, config, fresh)]
+            return self.started[-1]
         finally:
             R.run_config = real
 
     def run(self) -> None:
+        """A rehearsal that fails takes its machines' programs with it: left alone, they would train on beside the next try."""
+        try:
+            self.steps()
+        except BaseException:
+            for p in getattr(self, "started", []):
+                if p.poll() is None:
+                    for pid in [p.pid] + R.descendants(p.pid):
+                        try:
+                            os.kill(pid, 9)
+                        except ProcessLookupError:
+                            pass
+            raise
+
+    def unsent(self, disk: str, blocked: str, cfg: str) -> None:
+        """Machine 2 has ended, and the bucket doesn't have its last file. The machine's next start brings it there."""
+        ended = R.read_json(self.st, R.STATE), (R.read_json(self.st, STATUS) or {}).get("stop_reason")
+        assert ended == (None, UNSENT) and not os.path.exists(os.path.join(self.root, R.RUN, "machine-2.deleted")), ended
+        assert os.path.exists(os.path.join(disk, os.path.basename(blocked))), "the only copy"
+        os.rmdir(blocked)
+        t0, trained = time.time(), sum(1 for _ in open(os.path.join(disk, R.J.J.TRAIN_LOG)))
+        assert self.machine("machine-2", cfg, fresh=False).wait(timeout=1800) == 0
+        assert sum(1 for _ in open(os.path.join(disk, R.J.J.TRAIN_LOG))) == trained, "a start after the end trained again"
+        self.report["outage"] = {"seconds": time.time() - t0, "file": os.path.basename(blocked)}
+
+    def steps(self) -> None:
         self.plain_file()
         cfg = self.config()
         t0, p = time.time(), self.machine("machine-1", cfg)
@@ -173,8 +202,13 @@ class Rehearsal(R.Rehearsal):
             shutil.rmtree(d1)       # its disk goes with it: what comes back is the bucket's
 
         t0 = time.time()
+        blocked = os.path.join(self.bucket, R.RUN, "artifacts", f"{self.KIT.KIND}-{AT[-1]}.bps")
+        if OUTAGE:
+            os.makedirs(blocked)        # a folder with the file's name: every upload of it fails
         p = self.machine("machine-2", cfg, fresh=not SAME_DISK)
         assert p.wait(timeout=2 * 3600) == 0
+        if OUTAGE:
+            self.unsent(d2, blocked, cfg)
         assert (R.read_json(self.st, R.STATE) or {}).get("state") == "done", R.read_json(self.st, R.STATE)
         assert os.path.exists(os.path.join(self.root, R.RUN, "machine-2.deleted"))
         second = self.events("machine-2", "resumed")
