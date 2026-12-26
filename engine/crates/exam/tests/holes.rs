@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use abstract_game::{Offers, TableMenus};
 use exam::forks::Shared;
-use exam::holes::{left, meets, AtOnce, Bot, Job, Look, Shy, BOT};
+use exam::holes::{left, meets, AtOnce, Bot, Cut2, Job, Look, Shy, Size, BOT};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, State, Street};
 use search::quality::rest::{Asked, Moves};
@@ -136,8 +136,8 @@ fn agrees(street: Street, seed: u64, raise: u32) {
     let chances = |k: usize| (0..list.len()).map(|h| ((h * k) % 97).saturating_sub(19) as f64 / 77.0).collect::<Vec<f64>>();
     let (mine, his) = (chances(31), chances(58));
     let (ask_bot, ask_file) = (Asked(&*bot), Asked(&*file));
-    let look = Look { bot_seat: BOT, bot: &ask_bot, file: &ask_file, menu: &*menus, odd: &[], rivers: None, rare: 0.0 };
-    let [best, own, plays_on] = look.work(&state, &mine);
+    let look = Look { bot_seat: BOT, bot: &ask_bot, file: &ask_file, menu: &*menus, odd: &[], each: false, rivers: None, rare: 0.0 };
+    let [best, own, plays_on] = <[Vec<f64>; 3]>::try_from(look.work(&state, &mine)).unwrap();
     assert_eq!(best, own, "no odd sizes were offered");
     // The solver counts from the spot's start; here what he put in before is taken off, for every hand of the bot's he can meet.
     let paid = state.committed()[1] as f64;
@@ -164,18 +164,18 @@ fn a_turn_is_worked_out_as_the_solver_does() {
     agrees(Street::Turn, 4, 2_500);
 }
 
-fn job(bot: Shared, bold: f64, odd: Vec<f64>, rare: f64) -> Job {
-    Job { file: toy(bold), bot: Box::new(move || Bot::plain(Arc::clone(&bot))), menu: menu(), street: Street::River, odd, rivers: 0, rare, seed: 7 }
+fn job(bot: Shared, bold: f64, odd: Vec<Size>, rare: f64) -> Job {
+    Job { file: toy(bold), bot: Box::new(move || Bot::plain(Arc::clone(&bot))), menu: menu(), street: Street::River, odd, each: false, rivers: 0, rare, seed: 7 }
 }
 
 /// Of the file against itself he wins the same, to the last digit, and never less with more sizes.
 #[test]
 fn the_file_has_no_more_holes_than_itself() {
-    let job = job(toy(0.8), 0.8, vec![0.6, 2.0], 0.0);
+    let job = job(toy(0.8), 0.8, vec![Size::Pot(0.6), Size::Pot(2.0)], 0.0);
     let seen: Vec<_> = (0..400).filter_map(|d| job.deal(d)).take(6).collect();
     assert_eq!(seen.len(), 6);
     for s in seen {
-        assert_eq!((s.share, s.wins[0]), ([1.0, 1.0], s.wins[1]));
+        assert_eq!((s.share, &s.wins[0]), ([1.0, 1.0], &s.wins[1]));
         assert!(s.wins[0][0] >= s.wins[0][1] && s.wins[0][1] >= s.wins[0][2]);
     }
 }
@@ -206,11 +206,75 @@ fn a_spot_counts_as_often_as_the_bot_brings_it() {
 #[test]
 fn a_hole_against_odd_sizes_is_seen_with_odd_sizes_only() {
     let shy: Shared = Arc::new(Shy { file: toy(0.8), menu: menu(), share: 0.9 });
-    let job = job(shy, 0.8, vec![0.6, 1.25], 0.0);
+    let job = job(shy, 0.8, vec![Size::Pot(0.6), Size::Pot(1.25)], 0.0);
     let seen: Vec<_> = (0..400).filter_map(|d| job.deal(d)).take(6).collect();
     let more = |how: usize| seen.iter().map(|s| s.wins[1][how] - s.wins[0][how]).sum::<f64>();
     assert_eq!((more(1), more(2)), (0.0, 0.0));
     assert!(more(0) > 0.0);
+}
+
+/// A size alone beside the menu wins what it wins when nothing else is offered, on the river and with some rivers of a turn. One big blind is a bet of one
+/// big blind, and the least raise is the least raise.
+#[test]
+fn a_size_alone_wins_what_it_wins_alone() {
+    let (bot, file, menus) = (toy(1.7), toy(0.8), menu());
+    let (ask_bot, ask_file) = (AtOnce(&*bot), AtOnce(&*file));
+    let odd = [Size::Blinds(1.0), Size::Least, Size::Pot(3.0)];
+    for street in [Street::River, Street::Turn] {
+        let state = start(street, 11, 400);
+        let mine = vec![1.0; left(&state.board()[..street.board_len()]).len()];
+        let rivers = (street == Street::Turn).then(|| {
+            let deck: Vec<Card> = (0..52).filter(|c| !state.board()[..4].contains(c)).collect();
+            [vec![deck[3], deck[17]], vec![deck[8], deck[40]]]
+        });
+        let work = |odd: &[Size], each: bool| Look { bot_seat: BOT, bot: &ask_bot, file: &ask_file, menu: &*menus, odd, each, rivers: rivers.clone(), rare: 0.0 }.work(&state, &mine);
+        let all = work(&odd, true);
+        assert_eq!(all.len(), 6);
+        assert_eq!(all[..3], work(&odd, false)[..]);
+        for (i, size) in odd.iter().enumerate() {
+            assert_eq!(all[3 + i], work(&[*size], false)[0], "{size:?}");
+        }
+        let sum = |v: &[f64]| v.iter().sum::<f64>();
+        assert!(all[3..].iter().any(|v| sum(v) > sum(&all[1])), "no odd size wins anything: the test shows nothing");
+        // Where nobody has bet, the blind alone is the bet of 100 chips; as a share of the pot it is the same move.
+        let share = Size::Pot(100.0 / state.pot() as f64);
+        assert_eq!(state.pot(), 900);
+        if street == Street::River && state.current_player() != Some(BOT) {
+            assert!(sum(&work(&[share], false)[0]) >= sum(&all[3]) - 1e-9);
+        }
+    }
+}
+
+/// The hole made at the table: only after the flop, only in pots of two, only the rare moves, and the same for one hand as for all.
+#[test]
+fn the_cut_drops_rare_moves_in_pots_of_two_alone() {
+    let (file, cut) = (toy(0.8), Cut2 { file: toy(0.8), under: 0.12 });
+    let three = {
+        let mut s = State::from_seed(&Config::new(&[10_000; 6], 50, 100, 0, 0).unwrap(), 3);
+        [Action::Fold, Action::Fold, Action::Fold, Action::RaiseTo(300), Action::Call, Action::Call].into_iter().for_each(|a| { s.apply(a).unwrap(); });
+        s
+    };
+    let before = State::from_seed(&Config::new(&[10_000; 6], 50, 100, 0, 0).unwrap(), 3);
+    let mut dropped = 0;
+    for (state, cuts) in [(start(Street::River, 9, 700), true), (start(Street::Flop, 9, 700), true), (three, false), (before, false)] {
+        let public = PublicState::new(&state);
+        let list = left(state.board());
+        let all = cut.moves(&public, &list, &vec![1.0; list.len()]);
+        for (h, &hole) in list.iter().enumerate().step_by(7) {
+            let (mut was, mut is) = (ActionProbs::new(), ActionProbs::new());
+            file.action_probs(&public, hole, &mut was);
+            cut.action_probs(&public, hole, &mut is);
+            let of = |p: &ActionProbs, a: Action| p.as_slice().iter().filter(|m| m.0 == a).map(|m| m.1).sum::<f64>();
+            let kept: f64 = was.as_slice().iter().map(|m| m.1).filter(|&p| !cuts || p >= 0.12).sum();
+            for &(a, p) in was.as_slice() {
+                let should = if cuts && p < 0.12 { 0.0 } else { p / kept };
+                dropped += (should == 0.0) as usize;
+                let row = all.iter().find(|m| m.0 == a).map_or(0.0, |m| m.1[h]);
+                assert!((of(&is, a) - should).abs() < 1e-9 && (row - should).abs() < 1e-9, "{a:?}: {p} became {} and {row}, not {should}", of(&is, a));
+            }
+        }
+    }
+    assert!(dropped > 0);
 }
 
 /// All hands at once says the same as hand by hand, and leaves no move out.
@@ -241,8 +305,8 @@ fn some_rivers_promise_no_more_than_all() {
     let mine: Vec<f64> = (0..list.len()).map(|h| ((h * 31) % 97) as f64 / 96.0).collect();
     let (ask_bot, ask_file) = (AtOnce(&*bot), AtOnce(&*file));
     let work = |rivers: Option<[Vec<Card>; 2]>| {
-        let look = Look { bot_seat: BOT, bot: &ask_bot, file: &ask_file, menu: &*menus, odd: &[], rivers, rare: 0.0 };
-        look.work(&state, &mine).map(|v| v.iter().sum::<f64>())
+        let look = Look { bot_seat: BOT, bot: &ask_bot, file: &ask_file, menu: &*menus, odd: &[], each: false, rivers, rare: 0.0 };
+        <[f64; 3]>::try_from(look.work(&state, &mine).iter().map(|v| v.iter().sum::<f64>()).collect::<Vec<_>>()).unwrap()
     };
     let whole = work(None);
     let deck: Vec<Card> = (0..52).filter(|c| !state.board()[..4].contains(c)).collect();

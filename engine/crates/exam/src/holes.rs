@@ -10,7 +10,8 @@
 //!   but its cards. So what he wins is a lower bound of what somebody who plays the whole hand perfectly wins.
 //! - **The bot** has the hands its own play brings there, and the plain file those of the file's. A spot comes up as often as the two bring it
 //!   there ([`Seen::share`]), so the figures are per hand played and may be compared.
-//! - **His sizes**: the file's menu, and on the street looked at also sizes that are on nobody's menu, in his first bet or raise.
+//! - **His sizes**: the file's menu, and on the street looked at also sizes that are on nobody's menu ([`Size`]), in his first bet or raise. What he wins with
+//!   the menu and one of those sizes alone can stand beside it ([`Look::each`]).
 //! - The cards of the players who folded are left out, as search leaves them out.
 //!
 //! The walk is checked against `subgame::exploit` in `tests/holes.rs`.
@@ -29,29 +30,69 @@ use search::table::RoundRoot;
 use crate::forks::Shared;
 use crate::people::unit;
 
-/// What stands beside each other: he plays perfectly with every size, perfectly with the file's own sizes, and as the file.
+/// What stands beside each other: he plays perfectly with every size, perfectly with the file's own sizes, and as the file. With [`Look::each`] then
+/// perfectly with the file's own sizes and one of the odd ones, for each of them.
 pub const HOW: [&str; 3] = ["perfect", "perfect, the file's sizes", "the file"];
 
 /// What each of his hands wins from here on, summed over the bot's hands that get here, in lanes ([`LAST`], [`BEFORE`]).
 type Worth = Vec<Vec<f64>>;
 
-/// Lanes: his choices, and beside each the lane that follows them (none, or the same choices on the other half of the rivers); then the file's.
+/// Lanes. He may choose in several ways ([`Lanes::ways`]): with every size, with the file's sizes, and with each odd size alone beside the file's. On the river
+/// a way has one lane, then comes the file's.
+///
+/// On the turn he may be shown only some of the rivers ([`Look::rivers`]). Then he makes up his mind on one half of them and is paid on the other, both
+/// ways round. So he never profits from having seen what comes, and what he wins is at most what he wins with every river, on average. So a way has four
+/// lanes there: the choices made on the first half, what follows from them on the second, and the other way round.
+#[derive(Clone, Copy)]
 struct Lanes {
-    choices: &'static [(usize, Option<usize>)],
-    file: usize,
+    ways: usize,
+    river: bool,
 }
 
-/// On the river: every size, the file's sizes, the file.
-const LAST: Lanes = Lanes { choices: &[(0, None), (1, None)], file: 2 };
-/// On the turn he may be shown only some of the rivers ([`Look::rivers`]). Then he makes up his mind on one half of them and is paid on the other, both
-/// ways round. So he never profits from having seen what comes, and what he wins is at most what he wins with every river, on average.
-const BEFORE: Lanes = Lanes { choices: &[(0, Some(1)), (2, Some(3)), (4, Some(5)), (6, Some(7))], file: 8 };
+impl Lanes {
+    /// The lane of the file's own play, the last one.
+    fn file(self) -> usize {
+        if self.river { self.ways } else { 4 * self.ways }
+    }
+
+    /// The lanes in which he chooses: the way, the lane, and the lane that follows it.
+    fn choices(self) -> impl Iterator<Item = (usize, usize, Option<usize>)> {
+        let half = move |i: usize| if self.river { (i, i, None) } else { (i / 2, 2 * i, Some(2 * i + 1)) };
+        (0..if self.river { self.ways } else { 2 * self.ways }).map(half)
+    }
+}
+
+/// A size on nobody's menu.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Size {
+    /// A share of the pot after a call.
+    Pot(f64),
+    /// So many big blinds, where nobody has bet yet.
+    Blinds(f64),
+    /// The least raise there is, after a bet.
+    Least,
+}
 
 /// The seat of the bot. The button moves around it.
 pub const BOT: usize = 0;
 
-/// Sizes on nobody's menu, as shares of the pot after a call.
-pub const ODD: [f64; 4] = [1.0 / 3.0, 0.6, 1.25, 2.0];
+/// The odd sizes of the instrument's own test. (A third of the pot is where a file without small bets sees them.)
+pub const ODD: [Size; 4] = [Size::Pot(1.0 / 3.0), Size::Pot(0.6), Size::Pot(1.25), Size::Pot(2.0)];
+
+impl Size {
+    /// The move, if he can make it.
+    fn at(self, state: &State) -> Option<Action> {
+        let legal = state.legal_actions().raise?;
+        let (seat, bet) = (state.current_player().expect("he acts"), state.max_bet());
+        let to = match self {
+            Size::Pot(share) => bet + (share * (state.pot() + bet - state.bets()[seat]) as f64).round() as Chips,
+            Size::Blinds(n) if bet == 0 => (n * state.big_blind() as f64).round() as Chips,
+            Size::Least if bet > 0 => legal.min_to,
+            _ => return None,
+        };
+        Some(Action::RaiseTo(to.clamp(legal.min_to, legal.max_to)))
+    }
+}
 
 /// Cards still to come for two hands and a turn board.
 const RIVERS: f64 = 44.0;
@@ -63,7 +104,9 @@ pub struct Look<'a> {
     pub file: &'a dyn Moves,
     pub menu: &'a dyn Offers,
     /// His sizes besides the menu, in his first bet or raise of the street where the walk starts.
-    pub odd: &'a [f64],
+    pub odd: &'a [Size],
+    /// Each of these sizes also by itself, beside the menu's.
+    pub each: bool,
     /// From a turn on: the rivers that are played, in two halves. `None`: all of them.
     pub rivers: Option<[Vec<Card>; 2]>,
     /// Places that the bot gets to more rarely than this, in shares of its hands at the start, are played on by the file.
@@ -74,7 +117,7 @@ struct Walk<'a> {
     look: &'a Look<'a>,
     /// The street of the start: odd sizes are offered there alone.
     first: Street,
-    lanes: &'static Lanes,
+    lanes: Lanes,
     list: &'a [[Card; 2]],
     /// On the river, the same hands by strength.
     river: Option<&'a Hands>,
@@ -105,42 +148,45 @@ fn dot(a: &[f64], b: &[f64]) -> f64 {
 
 impl Look<'_> {
     /// Works out the rest of the hand from `start`, the start of a turn or a river with two players. `reach`: the bot's chance of being here with
-    /// each hand of [`left`]. For each of his hands what he wins, less what he has put into the pot before, in chips, summed over `reach`.
-    pub fn work(&self, start: &State, reach: &[f64]) -> [Vec<f64>; 3] {
+    /// each hand of [`left`]. For each of his hands what he wins, less what he has put into the pot before, in chips, summed over `reach`. In the order of [`HOW`].
+    pub fn work(&self, start: &State, reach: &[f64]) -> Vec<Vec<f64>> {
         let street = start.street();
         let board = &start.board()[..street.board_len()];
         let (list, river) = (left(board), (street == Street::River).then(|| Hands::on(board)));
         let list = river.as_ref().map_or(&list, |h| &h.list);
-        let lanes = if river.is_some() { &LAST } else { &BEFORE };
+        let lanes = Lanes { ways: 2 + if self.each { self.odd.len() } else { 0 }, river: river.is_some() };
         let walk = Walk { look: self, first: street, lanes, list, river: river.as_ref(), all: reach.iter().sum() };
         let mut worth = walk.go(start, reach.to_vec(), false);
-        let file = worth.swap_remove(lanes.file);
-        if river.is_some() {
-            return [std::mem::take(&mut worth[0]), std::mem::take(&mut worth[1]), file];
-        }
-        let paid = |a: usize, b: usize| worth[a].iter().zip(&worth[b]).map(|(x, y)| 0.5 * (x + y)).collect();
-        [paid(1, 3), paid(5, 7), file]
+        let file = worth.swap_remove(lanes.file());
+        let paid = |way: usize| match lanes.river {
+            true => worth[way].clone(),
+            false => worth[4 * way + 1].iter().zip(&worth[4 * way + 3]).map(|(x, y)| 0.5 * (x + y)).collect(),
+        };
+        let mut out: Vec<Vec<f64>> = (0..lanes.ways).map(paid).collect();
+        out.insert(2, file);
+        out
     }
 
-    /// His moves at `state`: those of the menu and the file's own first, how many they are, and then the odd sizes.
-    fn his(&self, state: &State, first: Street, played: &[(Action, Vec<f64>)]) -> (Vec<Action>, usize) {
-        let mut moves = Vec::new();
-        self.menu.offer(state, &mut moves);
+    /// His moves at `state`: those of the menu and the file's own first, how many they are, and then the odd sizes, each with the numbers of its [`Look::odd`].
+    fn his(&self, state: &State, first: Street, played: &[(Action, Vec<f64>)]) -> (Vec<(Action, Vec<usize>)>, usize) {
+        let mut menu = Vec::new();
+        self.menu.offer(state, &mut menu);
         for (a, _) in played {
-            if !moves.contains(a) {
-                moves.push(*a);
+            if !menu.contains(a) {
+                menu.push(*a);
             }
         }
-        let known = moves.len();
+        let known = menu.len();
+        let mut moves: Vec<(Action, Vec<usize>)> = menu.into_iter().map(|a| (a, vec![])).collect();
         let seat = state.current_player().expect("he acts");
         let raised = state.history().iter().any(|m| m.street == first && m.seat as usize == seat && matches!(m.action, Action::RaiseTo(_)));
-        if let (Some(legal), true) = (state.legal_actions().raise, state.street() == first && !raised) {
-            let call = state.max_bet() - state.bets()[seat];
-            for share in self.odd {
-                let to = state.max_bet() + (share * (state.pot() + call) as f64).round() as Chips;
-                let to = Action::RaiseTo(to.clamp(legal.min_to, legal.max_to));
-                if !moves.contains(&to) {
-                    moves.push(to);
+        if state.street() == first && !raised {
+            for (i, size) in self.odd.iter().enumerate() {
+                let Some(to) = size.at(state) else { continue };
+                match moves.iter().position(|m| m.0 == to) {
+                    Some(at) if at < known => {}
+                    Some(at) => moves[at].1.push(i),
+                    None => moves.push((to, vec![i])),
                 }
             }
         }
@@ -159,7 +205,7 @@ impl Walk<'_> {
 
     /// The same in every lane.
     fn alike(&self, v: Vec<f64>) -> Worth {
-        vec![v; self.lanes.file + 1]
+        vec![v; self.lanes.file() + 1]
     }
 
     /// `file`: the bot's places are the file's from here on, as they come up too rarely.
@@ -189,14 +235,13 @@ impl Walk<'_> {
         }
         let played = self.look.file.moves(&public, self.list, &vec![1.0; self.list.len()]);
         let (moves, known) = self.look.his(state, self.first, &played);
-        for &(lane, _) in self.lanes.choices {
+        for (_, lane, _) in self.lanes.choices() {
             out[lane].fill(f64::NEG_INFINITY);
         }
-        let own = self.lanes.choices.len() / 2;
-        for (i, action) in moves.into_iter().enumerate() {
+        for (i, (action, odd)) in moves.into_iter().enumerate() {
             let worth = after(action, reach.clone(), file);
-            for (n, &(lane, follows)) in self.lanes.choices.iter().enumerate() {
-                if i >= known && n >= own {
+            for (way, lane, follows) in self.lanes.choices() {
+                if i >= known && way > 0 && !odd.iter().any(|x| x + 2 == way) {
                     continue;
                 }
                 for h in 0..self.list.len() {
@@ -209,7 +254,7 @@ impl Walk<'_> {
                 }
             }
             if let Some((_, p)) = played.iter().find(|x| x.0 == action) {
-                let file = self.lanes.file;
+                let file = self.lanes.file();
                 out[file].iter_mut().zip(p.iter().zip(&worth[file])).for_each(|(o, (p, v))| *o += p * v);
             }
         }
@@ -259,7 +304,8 @@ impl Walk<'_> {
             let at: Vec<usize> = (0..self.list.len()).filter(|&i| !self.list[i].contains(&card)).collect();
             debug_assert!(at.iter().zip(&hands.list).all(|(&i, h)| self.list[i] == *h));
             let here: Vec<f64> = at.iter().map(|&i| reach[i]).collect();
-            let walk = Walk { lanes: &LAST, list: &hands.list, river: Some(&hands), ..*self };
+            let last = Lanes { river: true, ..self.lanes };
+            let walk = Walk { lanes: last, list: &hands.list, river: Some(&hands), ..*self };
             let next = rebuild(&table, state.history(), &board);
             let worth = match on {
                 Some(file) => walk.go(&next, here, file),
@@ -269,11 +315,11 @@ impl Walk<'_> {
                 at.iter().zip(&worth[from]).for_each(|(&i, v)| out[lane][i] += counts * v / RIVERS);
             };
             // Two choices of a kind, made on the first half and on the second, each paid on the other.
-            for (n, &(lane, follows)) in self.lanes.choices.iter().enumerate() {
-                add(lane, n / 2, counts[n % 2]);
-                add(follows.expect("a turn's lanes"), n / 2, counts[1 - n % 2]);
+            for (n, (way, lane, follows)) in self.lanes.choices().enumerate() {
+                add(lane, way, counts[n % 2]);
+                add(follows.expect("a turn's lanes"), way, counts[1 - n % 2]);
             }
-            add(self.lanes.file, LAST.file, 0.5 * (counts[0] + counts[1]));
+            add(self.lanes.file(), last.file(), 0.5 * (counts[0] + counts[1]));
         }
         out
     }
@@ -328,7 +374,9 @@ pub struct Job {
     pub bot: Box<dyn Fn() -> Bot + Send + Sync>,
     pub menu: Arc<dyn Offers + Send + Sync>,
     pub street: Street,
-    pub odd: Vec<f64>,
+    pub odd: Vec<Size>,
+    /// [`Look::each`].
+    pub each: bool,
     /// From a turn on: how many rivers are in each half of those that are played ([`Look::rivers`]); 0 for all rivers.
     pub rivers: usize,
     pub rare: f64,
@@ -364,7 +412,7 @@ pub struct Seen {
     /// How often the file comes here, and the bot, by how often this program comes here.
     pub share: [f64; 2],
     /// What he wins from the file, and from the bot, each times its share: [`HOW`].
-    pub wins: [[f64; 3]; 2],
+    pub wins: [Vec<f64>; 2],
 }
 
 impl Job {
@@ -431,11 +479,11 @@ impl Job {
         let ways: [&dyn Moves; 2] = [&file, &*bot.moves];
         let wins = [0, 1].map(|i| {
             let rivers = self.rivers(&start, deal);
-            let look = Look { bot_seat: BOT, bot: ways[i], file: &file, menu: &*self.menu, odd: &self.odd, rivers, rare: self.rare };
+            let look = Look { bot_seat: BOT, bot: ways[i], file: &file, menu: &*self.menu, odd: &self.odd, each: self.each, rivers, rare: self.rare };
             if share[i] <= 0.0 {
-                return [0.0; 3];
+                return vec![0.0; 3 + if self.each { self.odd.len() } else { 0 }];
             }
-            look.work(&start, &mine[i]).map(|v| dot(&v, &his) / all)
+            look.work(&start, &mine[i]).iter().map(|v| dot(v, &his) / all).collect()
         });
         Some(Seen { deal, by_bot, pot: start.pot(), share, wins })
     }
@@ -503,5 +551,68 @@ impl Strategy for Shy {
         let mut calls = vec![0.0; hands.len()];
         self.file.action_prob_for_range(public, Action::Call, hands, &mut calls);
         out.iter_mut().zip(calls).for_each(|(p, c)| *p += self.share * c);
+    }
+}
+
+/// The file without its rare moves after the flop in pots of two alone: every move under this share is dropped, the others share its part, and the likeliest stays
+/// if none is left. `holes cut` makes the same bot as a file. This one is asked at the table, so a file that doesn't fit into memory can sit with the hole too.
+pub struct Cut2 {
+    pub file: Shared,
+    pub under: f64,
+}
+
+impl Cut2 {
+    fn cuts(public: &PublicState<'_>) -> bool {
+        public.street() != Street::Preflop && RoundRoot::at(public, public.street()).and_then(|r| r.heads_up()).is_some()
+    }
+
+    fn cut(&self, chances: &mut [f64]) {
+        let (total, most) = chances.iter().fold((0.0, 0.0f64), |(t, m), &p| (t + p, m.max(p)));
+        let least = most.min(self.under * total);
+        chances.iter_mut().filter(|p| **p < least).for_each(|p| *p = 0.0);
+        let left: f64 = chances.iter().sum();
+        if left > 0.0 {
+            chances.iter_mut().for_each(|p| *p /= left);
+        }
+    }
+}
+
+impl Moves for Cut2 {
+    fn moves(&self, public: &PublicState<'_>, hands: &[[Card; 2]], weights: &[f64]) -> Vec<(Action, Vec<f64>)> {
+        let mut out = AtOnce(&*self.file).moves(public, hands, weights);
+        if Cut2::cuts(public) {
+            for h in 0..hands.len() {
+                let mut chances: Vec<f64> = out.iter().map(|m| m.1[h]).collect();
+                self.cut(&mut chances);
+                out.iter_mut().zip(chances).for_each(|(m, p)| m.1[h] = p);
+            }
+        }
+        out
+    }
+}
+
+impl Strategy for Cut2 {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        let mut file = ActionProbs::new();
+        self.file.action_probs(public, hole, &mut file);
+        let mut told: Vec<(Action, f64)> = Vec::new();
+        for &(action, _) in file.as_slice() {
+            if told.iter().all(|x| x.0 != action) {
+                told.push((action, file.prob(action)));
+            }
+        }
+        if Cut2::cuts(public) {
+            let mut chances: Vec<f64> = told.iter().map(|x| x.1).collect();
+            self.cut(&mut chances);
+            told.iter_mut().zip(chances).for_each(|(x, p)| x.1 = p);
+        }
+        told.into_iter().filter(|x| x.1 > 0.0).for_each(|(a, p)| out.push(a, p));
+    }
+
+    fn action_prob_for_range(&self, public: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
+        out.fill(0.0);
+        if let Some((_, p)) = self.moves(public, hands, &vec![1.0; hands.len()]).into_iter().find(|m| m.0 == action) {
+            out.copy_from_slice(&p);
+        }
     }
 }

@@ -7,30 +7,30 @@
 # river: 80,000 deals in 80 table numbers; turn: 24,000 deals in 240 table numbers, after the river. gain: what the bot wins more than its file among five copies
 # of the file, 200,000 hands in 400 table numbers (the forks), for read.py's --gain. Each machine plays its own table numbers
 # and writes one file; the same command goes on after a stop. Commit rows/ unread; read them all together with read.py. SEED: a fresh one, from a registered block.
-# BOT=... another bot (default: the searcher of kit/settings.json). NUMBERS, DEALS: other sizes. BIN: programs that are built already. CHECK=1: the known bad bot instead, `cut2` (made here from FILE).
+# BOT=... with NAME=...: another bot (default: the searcher of kit/settings.json). D=1: the searcher that also believes the file a little (known=0.01).
+# CHECK=1: the known bad bot, `cut2`, made from FILE at the table. PLAIN=1: FILE itself, and beside it FILE with the reading rule `tiny-check`; what he wins with each
+# size on nobody's menu alone is told too. NUMBERS, DEALS: other sizes. BIN: programs that are built already.
 set -uo pipefail
 STREET=${1:?river, turn or gain}; : "${MACHINE:?3/10}" "${SEED:?a fresh seed}" "${FILE:?the strategy file}" "${CARDS:?its card tables}"
 HERE=docs/research/runs/exam/thinker/holes; K=${MACHINE%/*}; M=${MACHINE#*/}
-READ=${READ:-never-all-in+near-all-in}; at() { echo "blueprint:$1?tables=$CARDS&read=$READ&map=1"; }
+READ=${READ:-never-all-in+near-all-in}; at() { echo "blueprint:$1?tables=$CARDS&read=$READ${2:-}&map=1"; }
 SEARCH="over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2"
 case $STREET in
-  river) N=${NUMBERS:-80}; D=${DEALS:-1000}; FROM=0; MORE=(rare=0.01) ;;
-  turn) N=${NUMBERS:-240}; D=${DEALS:-100}; FROM=1000; MORE=(rivers=4 rare=0.01) ;;
-  gain) N=${NUMBERS:-400}; D=${DEALS:-500}; FROM=2000 ;;
+  river) N=${NUMBERS:-80}; HANDS=${DEALS:-1000}; FROM=0; MORE=(rare=0.01) ;;
+  turn) N=${NUMBERS:-240}; HANDS=${DEALS:-100}; FROM=1000; MORE=(rivers=4 rare=0.01) ;;
+  gain) N=${NUMBERS:-400}; HANDS=${DEALS:-500}; FROM=2000; MORE=() ;;
   *) echo "river, turn or gain"; exit 1 ;;
 esac
+[ -z "${D:-}" ] || { NAME=${NAME:-D}; SEARCH="$SEARCH&known=0.01"; }
+[ -z "${CHECK:-}" ] || { NAME=cut2; BOT="cut2:0.1:$(at "$FILE")"; }
+[ -z "${PLAIN:-}" ] || { NAME=tiny-check; BOT=$(at "$FILE" +tiny-check); MORE+=(odd=1bb,min,1/3,0.6,1.25,2,3 each=yes); }
 NAME=${NAME:-thinker}; BOT=${BOT:-$SEARCH@$(at "$FILE")}
 [ -n "${BIN:-}" ] || (cd engine && cargo build --release -p exam --example holes --example forks) || exit 1
 BIN=${BIN:-engine/target/release/examples}; P=$BIN/holes; mkdir -p $HERE/rows
-if [ -n "${CHECK:-}" ]; then
-  NAME=cut2; BAD=$(dirname "$FILE")/cut2.bps
-  [ -s "$BAD" ] || $P cut "$FILE" "$BAD.part" 0.1 && { [ -s "$BAD" ] || mv "$BAD.part" "$BAD"; }
-  BOT=$(at "$BAD")
-fi
 if [ $STREET = gain ]; then
   # Two or more machines: each its own stretch of table numbers. A stop costs the stretch.
   FIRST=$(((K - 1) * N / M)); COUNT=$((K * N / M - FIRST)); OUT=$HERE/rows/$NAME-gain-$K-of-$M.jsonl
-  "$BIN/forks" --plain "$(at "$FILE")" --arms "${CHECK:+free:}$BOT" --table strong:same --seed $((SEED + 1)) --hands $D --first $((FROM + FIRST)) --count $COUNT --pairs 300 --ways own,all --whole-from 20 \
+  "$BIN/forks" --plain "$(at "$FILE")" --arms "${CHECK:+free:}$BOT" --table strong:same --seed $((SEED + 1)) --hands $HANDS --first $((FROM + FIRST)) --count $COUNT --pairs 300 --ways own,all --whole-from 20 \
     --threads "${THREADS:-4}" > "$OUT.part" && mv "$OUT.part" "$OUT" && echo "$OUT"
   exit
 fi
@@ -44,5 +44,5 @@ def whole(line):
 lines = [x for x in open(sys.argv[1]) if whole(x)]
 open(sys.argv[1], "w").writelines(lines)
 EOP
-$P look "$BOT" "$(at "$FILE")" $STREET $SEED $((FROM + K - 1)) $(((N - K) / M + 1)) $D "${THREADS:-4}" step=$M but="$OUT" "${MORE[@]}" >> "$OUT" || exit 1
+$P look "$BOT" "$(at "$FILE")" $STREET $SEED $((FROM + K - 1)) $(((N - K) / M + 1)) $HANDS "${THREADS:-4}" step=$M but="$OUT" "${MORE[@]}" >> "$OUT" || exit 1
 echo "$(wc -l < "$OUT") of $(((N - K) / M + 1)) table numbers: $OUT"

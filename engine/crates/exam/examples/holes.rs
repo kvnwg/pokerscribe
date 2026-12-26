@@ -1,14 +1,17 @@
 //! The hole finder (`exam::holes`; `docs/research/runs/exam/thinker/holes/README.md`): what a perfect opponent wins from a bot, and from its file, at real spots.
 //!
 //! ```text
-//! holes look BOT FILE turn|river SEED FIRST COUNT DEALS THREADS [odd=1/3,0.6,1.25,2] [rare=0.002] [rivers=0] [step=1] [but=ROWS]
+//! holes look BOT FILE turn|river SEED FIRST COUNT DEALS THREADS [odd=1/3,0.6,1.25,2] [each=yes] [rare=0.002] [rivers=0] [step=1] [but=ROWS]
 //! holes cut FILE OUT T
 //! ```
 //!
 //! `look`: COUNT table numbers from FIRST on, DEALS deals each, a JSON line per number. FILE: `blueprint:...`. BOT: anybody who can say his chances for a
-//! hand, `over:...` among them, or `shy:SHARE`: the file, folding SHARE of its calls against sizes that aren't on its menu (a hole made on purpose).
-//! `odd=none`: the menu's sizes alone. `rivers=N`: from a turn on, only two times N rivers of the 48 are played; on the one half he makes up his mind, on the
-//! other he is paid. `rare=X`: places the bot gets to more rarely are played on by the file.
+//! hand, `over:...` among them, or `shy:SHARE`: the file, folding SHARE of its calls against sizes that aren't on its menu (a hole made on purpose), or
+//! `cut2:SHARE:NAME`: NAME without its moves under SHARE after the flop in pots of two, decided at the table (the bot that `cut` makes as a file).
+//! `odd`: sizes on nobody's menu, in shares of the pot; `1bb` is a bet of one big blind, `min` the least raise after a bet. `odd=none`: the menu's sizes alone.
+//! `each=yes`: also what each of them wins alone, beside the menu's; a row's figures then go on in the order of its `odd`.
+//! `rivers=N`: from a turn on, only two times N rivers of the 48 are played; on the one half he makes up his mind, on the other he is paid. `rare=X`:
+//! places the bot gets to more rarely are played on by the file.
 //!
 //! `step=10`: every tenth table number, COUNT of them. `but=ROWS`: not those that a file of such lines holds already.
 //!
@@ -20,18 +23,18 @@ use std::time::Instant;
 
 use abstract_game::{Street as At, TableNext};
 use blueprint::PostProcess;
-use exam::holes::{Bot, Job, Seen, Shy, ODD};
+use exam::holes::{Bot, Cut2, Job, Seen, Shy, Size, ODD};
 use nlhe::{Action, Street};
 use rayon::prelude::*;
 use serde_json::{json, Value};
 
 fn seen(s: &Seen) -> Value {
     let short = |x: f64| (x * 1e3).round() / 1e3;
-    json!([s.deal, s.by_bot as u8, s.pot, s.share.map(|x| (x * 1e5).round() / 1e5), s.wins.map(|w| w.map(short))])
+    json!([s.deal, s.by_bot as u8, s.pot, s.share.map(|x| (x * 1e5).round() / 1e5), s.wins.each_ref().map(|w| w.iter().copied().map(short).collect::<Vec<_>>())])
 }
 
 fn look(args: &[String]) -> Result<(), String> {
-    let (options, args): (Vec<String>, Vec<String>) = args.iter().cloned().partition(|a| ["odd=", "rare=", "rivers=", "step=", "but="].iter().any(|k| a.starts_with(k)));
+    let (options, args): (Vec<String>, Vec<String>) = args.iter().cloned().partition(|a| ["odd=", "each=", "rare=", "rivers=", "step=", "but="].iter().any(|k| a.starts_with(k)));
     let [bot, file, street, numbers @ ..] = args.as_slice() else { return Err("look BOT FILE turn|river SEED FIRST COUNT DEALS THREADS".into()) };
     let [seed, first, count, deals, threads] = numbers else { return Err("five numbers: SEED FIRST COUNT DEALS THREADS".into()) };
     let number = |x: &String| x.parse::<u64>().map_err(|_| format!("{x}: not a number"));
@@ -40,11 +43,17 @@ fn look(args: &[String]) -> Result<(), String> {
         let one = |x: &str| x.parse::<f64>().map_err(|_| format!("{x}: not a share"));
         x.split_once('/').map_or_else(|| one(x), |(a, b)| Ok(one(a)? / one(b)?))
     };
-    let (mut odd, mut rare, mut rivers, mut step, mut had) = (ODD.to_vec(), 0.002, 0, 1, Vec::new());
+    let size = |x: &str| match x.strip_suffix("bb") {
+        Some(n) => share(n).map(Size::Blinds),
+        None if x == "min" => Ok(Size::Least),
+        None => share(x).map(Size::Pot),
+    };
+    let (mut odd, mut each, mut rare, mut rivers, mut step, mut had) = (ODD.to_vec(), false, 0.002, 0, 1, Vec::new());
     for o in &options {
         match o.split_once('=').expect("filtered") {
             ("odd", "none") => odd.clear(),
-            ("odd", list) => odd = list.split(',').map(share).collect::<Result<_, _>>()?,
+            ("odd", list) => odd = list.split(',').map(size).collect::<Result<_, _>>()?,
+            ("each", x) => each = x == "yes",
             ("rivers", x) => rivers = x.parse().ok().filter(|&n| n <= 24).ok_or("rivers=N, at most 24")?,
             ("step", x) => step = x.parse().map_err(|_| "step=N")?,
             ("but", x) => {
@@ -62,7 +71,11 @@ fn look(args: &[String]) -> Result<(), String> {
     let opened = search::agents::strategy(file)?;
     let menu = Arc::new(opened.table.ok_or("FILE is a table strategy file, blueprint:FILE")?.game().menus().clone());
     let plain = opened.strategy;
-    let bot: Box<dyn Fn() -> Bot + Send + Sync> = if let Some(share) = bot.strip_prefix("shy:") {
+    let bot: Box<dyn Fn() -> Bot + Send + Sync> = if let Some(rest) = bot.strip_prefix("cut2:") {
+        let (under, name) = rest.split_once(':').ok_or("cut2:SHARE:NAME")?;
+        let cut = Arc::new(Cut2 { file: search::agents::strategy(name)?.strategy, under: under.parse().map_err(|_| "cut2:SHARE:NAME")? });
+        Box::new(move || Bot { strategy: cut.clone(), moves: cut.clone() })
+    } else if let Some(share) = bot.strip_prefix("shy:") {
         let shy = Arc::new(Shy { file: Arc::clone(&plain), menu: menu.clone(), share: share.parse().map_err(|_| "shy:SHARE")? });
         Box::new(move || Bot::plain(shy.clone()))
     } else if let Some(over) = search::agents::over_reader(bot) {
@@ -76,14 +89,15 @@ fn look(args: &[String]) -> Result<(), String> {
         let s = search::agents::strategy(bot)?.strategy;
         Box::new(move || Bot::plain(Arc::clone(&s)))
     };
-    let job = Job { file: plain, bot, menu, street, odd, rivers, rare, seed };
+    let job = Job { file: plain, bot, menu, street, odd: odd.clone(), each, rivers, rare, seed };
+    let names: Vec<String> = odd.iter().map(|s| match s { Size::Pot(x) => format!("{x:.2}"), Size::Blinds(n) => format!("{n}bb"), Size::Least => "min".into() }).collect();
     let pool = rayon::ThreadPoolBuilder::new().num_threads(threads as usize).build().map_err(|e| e.to_string())?;
     pool.install(|| {
         let numbers: Vec<u64> = (0..count).map(|i| first + i * step).filter(|n| !had.contains(n)).collect();
         numbers.into_par_iter().with_max_len(1).for_each(|n| {
             let started = Instant::now();
             let spots: Vec<Value> = (n * deals..(n + 1) * deals).filter_map(|d| job.deal(d)).map(|s| seen(&s)).collect();
-            println!("{}", json!({"number": n, "deals": deals, "seconds": (started.elapsed().as_secs_f64() * 10.0).round() / 10.0, "spots": spots}));
+            println!("{}", json!({"number": n, "deals": deals, "odd": names, "seconds": (started.elapsed().as_secs_f64() * 10.0).round() / 10.0, "spots": spots}));
         });
     });
     Ok(())
