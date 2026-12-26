@@ -57,6 +57,22 @@ Every figure is `six` minus `wide`, both after 160 minutes, on the same cards. T
 - **Shown, no rule:** the five points of `PLAN.md` for both against `mwi`.
 - 40 minutes with 60 card groups are a young file. A bigger tree looks worse there than it will be. So this test may drop the 6 wrongly, but hardly keep it wrongly.
 
+## Which reading of foreign bets decides what
+
+**Written on 26 December 2026 at 07:04 UTC, before a row of either test existed.** A file must read a bet that it doesn't know as one that it knows. Every rule on this page stands on **the plain reading**, `read=never-all-in+near-all-in`, for all files alike. It draws lots between the two nearest sizes.
+
+**Two more readings are played beside it, on the same cards, with the same files, without any training** (`readings.sh`):
+
+| | What it is | Where | What it decides |
+| --- | --- | --- | --- |
+| **`six-nearest`** (`+nearest`) | A foreign size is always read as the nearer one. **Why:** with 2.5 and 6 on the menu, the lots take a first raise to 3 blinds for the 6 in 24 of 100 cases, one to 3.5 in 43, one to 4 in 58. So the file may fold too much against exactly the raises that weak players make. With `nearest` the border is at 3.7 blinds | Every table and both attackers, in both tests | Only what the next lines say |
+| `six-small`, `wide-small` (`+small-bets`) | The two free rules for small bets after the flop. The file of a proposal would play with them | Main test: resized bets, the weak tables, wide-T | **Nothing.** Shown |
+
+- **`six` is judged as it is,** by the four points above and no other reading.
+- **Only if `six` fails point 2 or 3 and no other, and `six-nearest` holds all four points,** the proposal may be `six` with that reading. **First both play once more on fresh cards** (the same files, no training), and `six-nearest` has to hold the four points there again. If not, `wide` stays.
+- **An attacker can aim at a fixed border.** So fcpa6 and wide-T count against `six-nearest` as they do against `six`.
+- The quick test's two steps stand on the plain reading too. `six-nearest` is shown there.
+
 **And the first test comes first:** if `PLAN.md`'s reading says that sharing itself costs strength (`mwi-s` behind `mwi` by 2 errors among strangers, and `rich` not ahead), I say so at once, and the manager decides whether the main test goes on.
 
 **That reading is done (06:47 UTC, `README.md`): sharing costs nothing visible among strangers** (`mwi-s` +0.10 ± 0.13), **and `rich` is a near miss** (+0.30 ± 0.14, no pass). So the main test goes on, and its rule stays as it was written.
@@ -107,4 +123,5 @@ Both: nothing else may run beside them, the trainings go by the clock. The same 
 
 - **Main test:** the longer look's block. Machine M has S = 1,318,801 + 8 (M - 1): the training of `six` is its held S+6, everything else is what was played there.
 - **Quick test:** `PLAN.md`'s S = 1,319,041 + 12 (M - 1): trainings `six` S+10 and `five` S+11, both held until now. Cards as in `PLAN.md`.
-- 1,319,089 to 1,319,110 are held again (they were the long pair's, which isn't played).
+- **Readings:** the cards of the test they stand beside. If the run on fresh cards is needed, machine M (2 to 4) takes S = 1,319,092 + 4 (M - 2): deals S, weak tables S+1, fcpa6 S+2, wide-T S+3.
+- 1,319,089 to 1,319,091 are the learners' (`GAIN.md`), 1,319,104 to 1,319,110 held.
