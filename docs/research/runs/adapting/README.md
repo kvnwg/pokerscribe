@@ -2,11 +2,13 @@
 
 The owner's question of 26 December 2026: "How much does performance decline when the opponents play closer to equilibrium or ADAPT to the bot?" This page answers the second half. $0, offline, nothing is adopted by it and no gate changes. The plan with everything that was written before: [PLAN.md](PLAN.md).
 
-**First page, 26 December 2026, 04:24 UTC.** Part 1's curve is read. The ordinary people who learn (part 2), the whole best bot with its council (steps F and G) and the lab file (step H) are still to come.
+**26 December 2026.** The curve was read at 04:24 UTC, the whole best bot with its council at 05:07. The file that thinks (step I), the ordinary people who learn (part 2 and step G) and the lab file (step H) are still to come.
 
 ## The answer so far
 
 **Somebody who starts with nothing, never sees our file and only plays against it beats it badly after about 100,000 hands, if they may bet any size. With the bet sizes that our file knows, they don't beat it even after ten million hands.**
+
+**With today's council the bot loses far less to the one who learned for 100,000 hands, and still a lot to the one who learned for ten million** ([below](#with-the-council)).
 
 One learner sits against five of `big-tree`'s file, 100 big blinds, no rake, without the council. What the learner wins, in bb/100, when it has stopped learning and is judged:
 
@@ -26,6 +28,19 @@ One learner sits against five of `big-tree`'s file, 100 big blinds, no rake, wit
 
 **The far end that we had was too low.** The attacker who holds our whole file wins 338.5 ± 5.3 with many sizes (`../exam/after/RESULTS.md`, section 4). He looks only one step ahead. A learner who never sees the file finds 1.7 times as much. It still is a floor: a better learner would win more.
 
+## With the council
+
+The same two learners (many sizes, their play frozen) against five of the whole best bot, and on the same cards against five of the file alone. 40 sessions of 1,000 hands each, bb/100, ± by session:
+
+| The learner has played | wins from five of the best bot | from five of the file | what the council takes away |
+| --- | --- | --- | --- |
+| 100,000 hands | **+30 ± 16** | +281 ± 15 | -251 ± 12 |
+| 10 million hands | **+427 ± 19** | +588 ± 19 | -161 ± 10 |
+
+- **Against the short learner the council takes away nine tenths.** What is left is under 2.5 errors, so it isn't sure that he still wins anything. He plays almost every hand and plays them badly after the flop, which is what the council was built for.
+- **Against the long learner it takes away a quarter.** He still wins 85 bb/100 from each of our five seats.
+- **This is the kind side of the question.** Both learned against the file and had never met a council. Somebody who learns from the whole bot would find what is still open there. How much isn't measured: the council remembers its table, so the learner's fast practice table can't seat it.
+
 ## What the learner does
 
 Looked at with new cards, 100,000 hands, after ten million hands of learning with many sizes (`engine/crates/abr6/examples/moves.rs`):
@@ -41,7 +56,7 @@ Looked at with new cards, 100,000 hands, after ten million hands of learning wit
 
 ## What this doesn't say yet
 
-- **It isn't the whole bot.** The council wasn't there. Step F seats the same learners against five of the best bot with its council. It runs now.
+- **Nobody has learned against the whole bot,** only against its file.
 - **It isn't a person.** 100,000 hands are about 1,300 hours at one table online, but only half a minute for this program. Whether ordinary people get anything out of learning, or of raising to 6 like the learner, is part 2 (steps A to E and G).
 - **Practice says that nobody needs our bot to learn this.** A learner with 100,000 hands against my small lab file, which has the same bet sizes, won 350 ± 40 from five of `big-tree` in 10,000 practice hands. Step H counts it.
 
