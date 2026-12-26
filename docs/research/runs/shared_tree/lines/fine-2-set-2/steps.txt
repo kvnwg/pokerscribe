@@ -44,3 +44,20 @@
 2026-12-26T16:18:00Z formula-turn-2.jsonl done, 3 s
 2026-12-26T16:18:03Z amateur-turn-2.jsonl done, 3 s
 2026-12-26T16:18:07Z learned-turn-2.jsonl done, 3 s
+2026-12-26T16:35:35Z waits for five's games and the habits
+2026-12-26T16:36:14Z in-lean-early-2.jsonl done, 39 s
+2026-12-26T16:37:20Z folk-early-2.jsonl done, 65 s
+2026-12-26T16:37:25Z formula-early-2.jsonl done, 6 s
+2026-12-26T16:37:31Z amateur-early-2.jsonl done, 6 s
+2026-12-26T16:37:38Z learned-early-2.jsonl done, 7 s
+2026-12-26T16:37:57Z five-b-turnearly-2.jsonl done, 19 s
+2026-12-26T16:38:16Z in-b-turnearly-2.jsonl done, 19 s
+2026-12-26T16:38:35Z five-third-turnearly-2.jsonl done, 18 s
+2026-12-26T16:38:54Z in-third-turnearly-2.jsonl done, 20 s
+2026-12-26T16:39:15Z five-lean-turnearly-2.jsonl done, 20 s
+2026-12-26T16:39:36Z in-lean-turnearly-2.jsonl done, 21 s
+2026-12-26T16:40:08Z folk-turnearly-2.jsonl done, 32 s
+2026-12-26T16:40:11Z formula-turnearly-2.jsonl done, 3 s
+2026-12-26T16:40:14Z amateur-turnearly-2.jsonl done, 3 s
+2026-12-26T16:40:17Z learned-turnearly-2.jsonl done, 3 s
+2026-12-26T16:40:17Z turn alone is through
