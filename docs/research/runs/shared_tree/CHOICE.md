@@ -1,12 +1,14 @@
 # `five`, `wide` or today's tree: which one would I train at full size today? ($0, for the ONE proposal)
 
-**First version, 09:30 UTC, 26 December 2026. The last one before the proposal comes by 11:15. My word today: `wide`, if one had to be bought today. But nothing should be bought before `five`'s long test is read (about 13:15 UTC, if machines 2 and 3 take the second command) and the finer-cards test after it (15:15).**
+**Final version for the proposal of 11:30, written at 09:41 UTC, 26 December 2026.** No further figure of these trees comes before that. The next one is `five`'s long test, at about 13:15 UTC.
 
-**Like you're five.** We have three recipes for a new bot. One is today's. One is a bigger book. One is a cleverer book, where pages that say the same are printed once. The bigger book has won its long race. The clever book has only run a short one. It won, by less. Its long race is running now.
+**My word: buy nothing yet. If one had to be bought today, `wide`.** It is the only one of the two that has passed a long test. Waiting costs no money, and by about 15:15 UTC both open questions are answered. My guess, no more than that: `wide` stays the tree, two chances in three.
+
+**Like you're five.** We have three recipes for a bot. One is today's. One is a bigger book. One is a cleverer book, where pages that say the same are printed once. The bigger book has won its long race. The clever book has only run a short one. It won too, but by less against strong players. Its long race is running now.
 
 ## The three trees
 
-All figures are bb/100 against today's tree at equal training time, lab files. **The two columns didn't run the same race** (minutes and card groups differ), so they can't be taken from each other. That is what `five`'s long test is for.
+All figures are bb/100 against today's tree at equal training time, lab files. **The two columns didn't run the same race** (minutes and card groups differ), so don't take one from the other. That is what `five`'s long test is for.
 
 | | `five` (shared) | `wide` (plain, bigger) | Today's (`big-tree`) |
 | --- | --- | --- | --- |
@@ -17,27 +19,44 @@ All figures are bb/100 against today's tree at equal training time, lab files. *
 | By kind: folk, formula, amateur, learned | +0.88, +0.56, +0.52, +1.31 (± 0.3 to 0.4) | +0.36, +0.11, -0.36, +1.13 (± 0.2 to 0.3) | 0 |
 | **fcpa6 wins more** | +1.5 ± 1.1 | 0.0 ± 0.6 | 0 |
 | **wide-T wins more** | **-82 ± 7** | **-29 ± 4** | 0 |
-| A learner of a million hands wins, files as they stand | 298 ± 4 (40 minutes, 60 groups), 126 ± 6 with `tiny-check` | 369 ± 5 (160 minutes, 36 groups) | 526 ± 6 (as `wide`), 488 from the full-size file |
+| A learner of a million hands wins, files as they stand | 298 ± 4 (40 minutes, 60 groups) | 369 ± 5 (160 minutes, 36 groups) | 526 ± 6 (as `wide`), 488 ± 9 from the full-size file |
 | Places at 200 card groups | 5.50 billion | 11.38 billion | 8.25 billion |
-| **Memory at full size** | About 80 GB, today's machine | About 152 GB, the dearer machine | 111 GB |
-| **Price of the training** (from the kit) | About $5, cap $6.50 | About $6.35, cap $7.50 | Paid, the file exists |
-| Has passed its own test | No: its sister `rich` missed narrowly, and `five` would miss one of the same five points (`third`) | **Yes** | |
+| **Memory at full size** (the kit's estimates) | About 80 GB, today's machine | About 152 GB, a dearer machine | 111 GB, measured |
+| **Price of the training** (the kit's) | About $4.80, cap $6.50 | About $6.35, cap $7.50 | Paid, the file exists |
+| With the exam and the check for holes | About $9 to $11.50 | About $11 to $13 | |
+| Has passed a long test | **Not yet** | **Yes** | |
 
-`five`'s memory is reckoned from the kit's `six` (12 bytes a place, and 14 GB beside them). The kit hasn't counted `five`'s places at full size yet, and no shared tree has run on a big machine.
+No shared tree and no `wide` has ever run on a big machine.
+
+## What the new tree has to be good for, since this morning
+
+**The big hole is no reason to buy a tree any more.** With the big-raise patch and the reading rule `tiny-first` a new learner wins 11 ± 11 from five of today's file, instead of 488 ± 9 (`../preflop_search/README.md`, question 7, branch `claude/trainer-average-1`, 90c7c1065; two trainings of a million hands). Both are free. So the rows about the learner and about wide-T are no longer worth much here.
+
+**What is left is strong strangers and weak tables:**
+
+- **Strangers: the patch doesn't bring it.** It wins 0.11 ± 0.03 among the outside bot. The trees' leads are 0.48 and 1.26, though in the lab and against small files. So here a new tree still has something to give.
+- **Weak tables:** `five` is ahead at every kind in the short test, `wide` about level.
+- **A new file loses the patch at first.** The patch was learned for `big-tree`. A new file needs its own, learned and judged again, at $0. Until then a new tree must be compared with today's bot **with** patch and rule, not with the bare file. Nobody has done that yet.
 
 ## What is still missing
 
-- **`five`:** its long test against `wide` on the same deals, and point 5, the habits. Then the kit needs its form, and a dry run.
-- **`wide`:** whether its lead lasts when the cards get finer (15:15). With 42 card groups against 60, so that both fit the same memory, it **lost** by 0.40 ± 0.15.
-- **Both:** the exam's chance with the figures of today.
+| | `five` | `wide` |
+| --- | --- | --- |
+| **The long test** | Running on machine 4 since 09:22. Machines 2 and 3 follow when `six` is trained there, at about 10:00. Read once, at about 13:15 UTC | Passed |
+| **The habits** (point 5 of `DECIDE.md`) | After that, on its long file | Not asked |
+| **Finer cards:** does the lead last with 60 groups instead of 36? | Taken from `wide`'s share | About 15:15 UTC. At equal memory (42 groups against 60) it **lost** by 0.40 ± 0.15 |
+| **The dry run of the kit** | After `wide`'s | About 11:20 UTC |
+| **Its own patch and `tiny-first`** | Not tried | Not tried |
 
 ## What would change my word
 
-- **`five` holds its five points against `wide`: then `five`,** as the rule says. It is cheaper, fits today's machine and gives the attacker with many sizes less.
-- **`wide`'s lead with 60 card groups is under 0.5: then neither.** The proposal's own condition 4 says so.
-- **A warning about `five`, before its long test:** the proposal asks for a lead of about 0.67 among strangers at 60 card groups to give the exam an even chance. `five` had 0.48 ± 0.16 there after 40 minutes. It may well grow: `rich` went from -0.09 to +0.30 between 20 and 40 minutes, and `wide` from +0.90 to +1.31 between 40 and 160. But nobody has measured it. **So "not worse than `wide`" isn't enough by itself,** and the chance has to be worked out with `five`'s own figures.
-- **What speaks the other way:** `five`'s lead at the weak tables is the larger one, and the exam also adopts a file that clearly wins there.
+- **`five` holds its five points against `wide`: then `five`,** as the rule says. It is cheaper and fits today's machine.
+- **Why I guess that it won't:** after 40 minutes `wide` was 0.90 ± 0.14 ahead of today's tree among strangers and `five` 0.48 ± 0.16. That is 0.42 ± 0.21 apart, with other card groups. The rule forgives less than that. What could turn it: `rich`, `five`'s sister, went from -0.09 to +0.30 between 20 and 40 minutes, so the shared trees were still gaining.
+- **`wide`'s lead with 60 card groups is under 0.5: then neither.** That is the proposal's own condition 4.
+- **The exam's chance is under one half: then neither.** For `five` with today's short figures the kit reckons 0.59, mostly because of the weak tables. That decides nothing yet.
 
-## What neither tree mends
+## What this page can't promise
 
-The first raise to large sizes, and one-blind bets among three players or more. The 6 took 64 ± 6 from the attacker and cost 3.0 ± 0.2 at the weak tables, so it is out (`DECIDE.md`). Candidates tried so far for the shared tree: `mwi-s`, `rich`, `rich2`, `six`, `five`. The more are tried, the more one of them is lucky.
+- **Luck of the choice.** Five shared trees were tried (`mwi-s`, `rich`, `rich2`, `six`, `five`). `five` is the best of them, and the best of several always looks a little better than it is.
+- **Full size.** Lab files are young and coarse. A shared tree may look better in a short training than in a long one: the lead of plain sharing went from 0.24 to 0.10 between 20 and 40 minutes.
+- **The hole for large first raises stays in both trees.** The raise to 6 cost 3.0 ± 0.2 at the weak tables, so it is out (`DECIDE.md`). The patch closes it from outside.
