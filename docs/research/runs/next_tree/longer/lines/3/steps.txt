@@ -23,3 +23,5 @@
 2026-12-26T00:06:32Z formula-final-mwi.jsonl done, 11 s
 2026-12-26T00:06:45Z amateur-final-mwi.jsonl done, 13 s
 2026-12-26T00:06:58Z learned-final-mwi.jsonl done, 13 s
+2026-12-26T00:07:02Z train wide
+2026-12-26T02:48:23Z wide trained: {"file":"/root/next-tree-lab/longer/files/wide-time","gb":10.7,"rounds":74731702,"seconds":9600.0,"visited":155676678,"without_average":79617568}
