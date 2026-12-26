@@ -35,4 +35,25 @@
 - **The second candidate,** the same bot with another gate for raises, isn't judged: its own test elsewhere says no.
 - **The owner's word** on what happens after a pass stands in `../../../MANAGER.md` (26 December, 12:53 UTC). The manager carries it out.
 
+## Plain chips at `formula`: chance, or something the count misses?
+
+The manager's question of 22:07 UTC, looked at after the reading; it decides nothing. At `formula` plain chips say -3.19 ± 1.41 over `C`, and the changed moves say -0.29 ± 0.48. Session by session the two are **2.90 ± 1.38 apart, 2.1 errors.**
+
+**My answer: chance, as far as these rows can tell.** Four reasons:
+
+1. **The tilt of rule 14 can't make this gap.** Chips and changed moves are counted from the same hands, with the same small pots left out and the same notes. A tilt would move both alike. So the gap says nothing about the tilt, and rule 14c has to answer that by itself.
+2. **More than half of it comes from `C`'s side, and there it doesn't repeat.** In these rows `C` over the bot that doesn't think is -1.63 ± 0.80 apart at `formula`. In `C`'s own exam, on other cards, it is +0.59 ± 0.99, the other way. `D` over the bot that doesn't think is +1.26 ± 1.49 apart, 0.8 errors.
+3. **Among seven tables two such gaps aren't strange, and they point both ways.** `amateur` is -2.55 ± 1.38 apart, so there the chips like `D` better than the changed moves do. All seven together would be this far apart about one time in six. The three weak tables together are -0.47 ± 0.85 apart, the four strong ones +0.64 ± 1.19.
+4. **No other place shows a lean.** The quick bots of this exam's own check, one of them at `formula`, agree (+0.42 ± 0.62 there), and 24 million hands of one quick bot ruled out a lean of 0.7 or more (rule 12).
+
+The figures come from `results/D/gap.py`.
+
+| Changed moves less plain chips, bb/100 | `D` over `C` | `D` over the bot that doesn't think | `C` over it, these rows | `C` over it, its own exam |
+| --- | ---: | ---: | ---: | ---: |
+| `formula` | +2.90 ± 1.38 | +1.26 ± 1.49 | -1.63 ± 0.80 | +0.59 ± 0.99 |
+| `amateur` | -2.55 ± 1.38 | -3.36 ± 1.40 | -0.81 ± 0.77 | +0.94 ± 0.84 |
+| `learned` | -1.76 ± 1.66 | -0.47 ± 1.78 | +1.29 ± 1.09 | +0.54 ± 1.29 |
+
+**What speaks against chance:** it isn't one lucky hand. Both tests show it (+2.7 and +3.1), and it stays at +2.30 ± 1.19 without the ten largest sessions. Chips alone are too noisy to settle it: with their error `D` could be anywhere from -6 to -0.4 there. Both ways of counting weighed together, `D` stands at about -0.4 ± 0.5 over `C` at `formula`. The next exam with this thinking (`FIVE.md`) plays `formula` on fresh cards and shows the same two figures.
+
 The whole page: `results/D/last-page.md`; the first one, read at about 19:50 UTC against the bot that doesn't think: `results/D/first-page.md`. The commands: `D.md`, "Which commit reads `D`'s last page". The rows: `kit/rows-D/`.
