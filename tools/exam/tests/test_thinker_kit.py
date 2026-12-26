@@ -509,15 +509,15 @@ def test_the_first_page_can_say_no_and_never_yes(cfg):
 
 @pytest.fixture
 def two(cfg, monkeypatch):
-    """The settings of the exam with a rival, D's, with both switches off."""
+    """The settings of the exam with a rival, D's, with both switches off, and what came in after the first hand as it was before."""
     monkeypatch.setenv("EXAM", "D")
-    return {**K.settings(), **dict.fromkeys(K.BESIDE), "patch": None, "second": None}
+    return {**K.settings(), **dict.fromkeys(K.BESIDE), "patch": None, "second": None, "against": None, "tries before": [], "second's own test": None}
 
 
 def test_with_a_rival_both_sit_on_the_same_cards(two, tmp_path, monkeypatch):
     monkeypatch.setenv("W", str(tmp_path))
     seeds = {"deals": 1000, "players": [1, 2], "people": 3}
-    assert (two["candidate"], two["rival"], two["against"], two["judging"]["deals"]) == ("D", "C", None, 1319791)
+    assert (two["candidate"], two["rival"], K.settings()["against"], two["judging"]["deals"]) == ("D", "C", "council", 1319791)
     for name, part in K.parts(two).items():
         c = K.command(two, part, 0, 4, seeds, "forks", 4)
         arms = dict(zip(K.names_of(two, part), c[c.index("--arms") + 1].split(",")))
@@ -633,8 +633,8 @@ def test_bad_thinking_cant_hide_behind_the_patch(two):
 
 
 def test_the_second_candidate_is_asked_about_only_once_the_first_has_passed(two, tmp_path, monkeypatch):
-    # As it is in the settings: the gate from the first hand, the patch off, and nothing said about the gate's own test yet.
-    assert (K.settings()["second"], K.settings()["patch"], K.settings()["second's own test"]) == ("raises=average", None, None)
+    # As it is in the settings: the gate from the first hand, the patch off. The gate's own test said no on 26 December, after the exam had begun.
+    assert (K.settings()["second"], K.settings()["patch"], K.settings()["second's own test"]["holds"]) == ("raises=average", None, False)
     on = {**two, "against": "council", "second": "raises=average"}
     yes, no = ({"holds": x, "said": "Its test, 15:15 UTC."} for x in (True, False))
 
@@ -699,7 +699,7 @@ def test_what_comes_in_after_the_first_hand_is_a_commit_of_its_own_and_the_page_
     monkeypatch.setenv("EXAM", "D")
     whole, got = rows({**two, "against": "C", "second": "raises=average", "second's own test": {"holds": True, "said": "It won there."}}, {"strong": 3.0, "second more": 2.0})
     text = K.page(whole, got, by=said)
-    assert f"before any row was opened ({said['against']})" in text and "nobody has tried to fool its notes" in text and "said yes: It won there." in text
+    assert f"before this page was read ({said['against']})" in text and "last page of `C`'s own exam alone" in text and "nobody has tried to fool its notes" in text and "said yes: It won there." in text
 
 
 def test_before_its_settled_who_todays_best_is_the_first_page_is_whole_for_each_case(two):
@@ -707,12 +707,54 @@ def test_before_its_settled_who_todays_best_is_the_first_page_is_whole_for_each_
     for name in [n for n in got if "small" in n or "second" in n]:
         del got[name]
     text = K.both_cases(whole, got, {})
-    one, other = text.split("# CASE: ")[1:]
-    assert one.startswith("`C` passes") and other.startswith("`C` doesn't pass")
+    other, one = text.split("# CASE: ")[1:]
+    assert one.startswith("`C` passes") and other.startswith("`C` hasn't passed") and "The word of this page is the first case's" in text
     assert "still open" in one and "ready to adopt, strangers missing" in other and "NOT THE LAST WORD" in one and "NOT THE LAST WORD" in other
-    assert "In this case today's best is `C`." in one and "In this case today's best is the bot without search." in other and "written down before any row" not in text and text.count("it is read on the last page alone") == 2
+    assert "In this case today's best is `C`." in one and "In this case today's best is the bot without search." in other and "Written into the settings" not in text and text.count("it is read on the last page alone") == 2
     with pytest.raises(SystemExit, match='"against" in the settings'):
         K.page(whole, got)
+    # Written down for the first page, it says until when.
+    text = K.page({**whole, "against": "council"}, got, True, {"against": "commit abc"})
+    assert "On this first page today's best is the bot without search, because `C` hasn't passed its own exam yet (commit abc)" in text and "it alone decides whom that one is held against" in text
+    assert "ready to adopt, strangers missing" in text and "Beside the exam, what this bot wins more than `C`" in text
+
+
+def test_failed_for_good_against_the_bot_without_search_is_final(two):
+    """The first page's word while the other thinker hasn't passed: whoever it throws out is thrown out by the whole page too, whoever is today's best by then. Not by itself: a bot far
+    behind against the outside bot and good against our own two strangers would pass the last page, so that one looks back at the first."""
+    rng, seen = random.Random(5), []
+    drawn = [{x: rng.choice([0, 2, -1.5, -3, rng.uniform(-3, 4)]) for x in rng.sample(["strong", "weak", "amateur", "copies", "bot", "alone", "fcpa6", "wide-t", "rival"], 5)} for _ in range(20)]
+    # The last one is ahead of the bot without search and far behind the other thinker: refused only if that one passes.
+    for more in [*drawn, {"strong": 2.0, "rival": 5.0}]:
+        whole, got = rows(two, more, spread=rng.choice([0.3, 1.2]))
+        few = {n: x for n, x in got.items() if K.parts(whole)[n]["table"] not in K.OURS}
+        first = {case: "failed for good" in K.page({**whole, "against": case}, few, True) for case in ("council", "C")}
+        pages = {case: K.page({**whole, "against": case}, got) for case in ("council", "C")}
+        last = {case: "passes the tables" in LINE(x) for case, x in pages.items()}
+        assert not first["council"] or first["C"] and not any(last.values()), more
+        # The first page is read against the bot without search. The last one, against either bot, says that it refused only if it did (the reviewer's find, 26 December 2026, 16:24 UTC).
+        assert all(("the first page refused it for good" in x) == first["council"] for x in pages.values()), more
+        seen.append((first["council"], first["C"], any(last.values())))
+    whole, got = rows({**two, "against": "council"}, {"strong": 2.0, "bot": -1.5})
+    text = K.page(whole, got)
+    assert "): don't adopt" in LINE(text) and "- the first page refused it for good, and that stays: the outside bot: -1.5" in text
+    # Ahead of the bot without search at every table, and behind `C` against the outside bot alone: the first page said "ready", so the last one is about what every row says.
+    whole, got = rows({**two, "against": "C"}, {"strong": 6.0, "bot": 2.0, "rival": 3.5, "alone": -3.0, "weak": 4.0})
+    few = {n: x for n, x in got.items() if K.parts(whole)[n]["table"] not in K.OURS}
+    assert "ready to adopt" in LINE(K.page({**whole, "against": "council"}, few, True)) and "failed for good" in K.page(whole, few, True)
+    text = K.page(whole, got)
+    assert "refused it for good" not in text and "passes the tables" in LINE(text)
+    # Where it did refuse, the last page against `C` says against whom that was.
+    whole, got = rows({**two, "against": "C"}, {"strong": 2.0, "bot": -3.0, "rival": 1.0})
+    assert "that stays: the outside bot: -3.0" in (text := K.page(whole, got)) and "against the bot without search, today's best then, the limit is -0.75" in text and "don't adopt" in LINE(text)
+    assert {x[0] for x in seen} == {True, False} and seen[-1] == (False, True, True)
+
+
+def test_the_page_of_an_exam_with_two_that_may_be_todays_best_names_them_rightly(two):
+    whole, got = rows({**two, "against": "C", "tries before": ["`C`, 26 December"]}, {"strong": 3.0})
+    text = K.page(whole, got)
+    assert "fcpa6, more than from our file without search" in text and "What is known about the bot without search over the fixed file" in text
+    assert "Try number 2 of a bot that thinks. Before it: `C`, 26 December." in text and "than from today's best" not in text
 
 
 def test_a_part_whose_file_is_missing_waits_and_stops_nobody_else(cfg, tmp_path, monkeypatch, capsys):

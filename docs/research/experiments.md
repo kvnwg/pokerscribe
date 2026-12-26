@@ -13282,6 +13282,45 @@ Page: `runs/council/own_plan/README.md`. Each form alone against today's council
 - **Before a row is opened** two lines are written down, each as a commit of its own: whom `D` has to beat (on the first page the bot without search, on the last one whatever `C`'s own page says), and that the council's new gate for raises has failed its test, so the bot with it isn't looked at.
 - Both bots play without the mend for very big raises. That the mend and the thinking don't touch each other is tested beside it on 6,000 hands.
 
+## The next big file keeps 200 card groups: finer cards win with much practice and lose with little (26 Dec 2026, $0)
+
+Page: `runs/shared_tree/FINER_FIVE.md`, figures in `runs/shared_tree/results/`. A small tree with the real card tables, five or six sets of trainings on five machines, each file 2 million deals at each of six seatings among strangers and 10,000 tables of four weak kinds. Every rule was written before its rows were read, and a second reader written from the page has the same figures each time.
+
+| Less 200 / 200 / 200, bb/100 | Among strangers | Weak tables | Folk (made of real people) |
+| --- | ---: | ---: | ---: |
+| **After 20 million rounds:** 1,000 / 200 / 200 | +0.13 ± 0.10 | -0.38 ± 0.13 | -1.57 ± 0.27 |
+| **1,000 / 550 / 200** | **+0.46 ± 0.11** (4.4 errors, 3.28 asked) | -0.15 ± 0.13 | -1.01 ± 0.26 |
+| 1,000 / 200 / 300 | +0.24 ± 0.11 | -0.30 ± 0.13 | -1.36 ± 0.32 |
+| 200 / 550 / 200 (a second question) | +0.26 ± 0.10 | -0.10 ± 0.13 | -0.33 ± 0.24 |
+| **After 7 million rounds:** 1,000 / 550 / 200 | +0.06 ± 0.11 | **-0.66 ± 0.13** | -1.93 ± 0.25 |
+
+- **The first look named 1,000 / 550 / 200, and the last one took it back.** In rare spots the full-size training stands near 7 million rounds of the small tree, in common ones beyond 20 million. So the manager wrote a rule before the early files were read (one set was seen): the plain mean of the four leads, strangers and weak tables, after 20 and after 7 million rounds, has to be above zero. It is -0.08 ± 0.08. **`five` is trained with 200 / 200 / 200.**
+- **Why:** more groups get less practice each. The loss at the folk nearly doubles with a third of the practice, as the writer had foretold.
+- **What it saves:** new card tables on the owner's Mac, and about $3.50 for a larger machine at the check for holes.
+- **The attacker** had no objection to any row (fcpa6 wins 1 to 3.5 less from the finer files).
+- **What it leaves open:** finer cards with a longer training. At four times the rounds they might pay, for about four times the money.
+
+## Fooling the notes of the bot that thinks on every street: passed (26 Dec 2026, $0)
+
+`runs/one_bot/FOOLED.md`. An attacker plays like a beginner until the council believes it, then strikes. From `D` he wins no more than from today's best bot with the same fooled notes: -0.10 ± 0.08 big blinds a hand with `trap6`, +0.01 ± 0.06 with `fcpa6`, on open hands only. All three lines hold for both. It stands in the exam's settings since 16:01 UTC, before any of its rows was opened (`runs/exam/thinker/D.md` names the commit that reads them). Beside it, deciding nothing: at a table of five that think as `D` themselves, `D` wins 6.0 ± 1.4 bb/100 more than the plain file (12 sessions).
+
+## The rented exam could not have adopted a new file with the council (26 Dec 2026, $0)
+
+Found while the exam after it was planned, before a judging hand of this one was played (`runs/exam/thinker/RENTED_FIVE.md`).
+
+- **The fault:** today's best bot has the council, so it sits only in the council's few sessions. A new file with the council was held against it in one step, with all the noise between two different files in it: 0 to 2 chances in 100, even if the file is truly 1.0 to 1.4 better.
+- **The mend:** plain `big-tree` takes a seat in those sessions too, and the reader adds three small steps on the same cards. The average is the same, and no bar, limit or number of hands changes: 75 to 92 chances in 100 for a better file, still 0 for one that is no better.
+- It changes how a result is read, so it is built on its own branch and waits for the owner's word (asked at 15:53 UTC).
+
+## Our bot looks at 10,000 real hands of Pluribus and five professionals (26 Dec 2026, $0)
+
+Page: `runs/real_strong/README.md`. The hands are public (MIT licence), nameless here, and every card is known. They are observations: nothing learns from them and nothing is chosen by them alone. Our council sat behind every chair of 92 sessions and kept its notes as at a table.
+
+- **Does the council take real strong players for weak ones? Now and then.** It is open against the five in 7.5 ± 1.1% of the hands and against Pluribus in 4.3 ± 1.1% (the line was 3%). It would play another move than the file at 1 decision in 180, and by its own book the five gave nothing away for it.
+- **How well do we guess their cards? Too surely.** The thinker says "one time in five they hold anything". On the river one time in three fits better, by 5.8 errors at Pluribus and 18 at the five, on the turn a little, on the flop not. With no doubt at all the guess is worse than none.
+- **How well does the file foresee their moves?** It gave the move that was really made a chance of 58% for Pluribus and 52% for the five (geometric mean); if they played as it does, that would be 88%.
+- **Next:** 35% "any hand" on the river, and a doubt that grows by street, in chips, among strangers and at weak tables. A better guess needn't win more.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
