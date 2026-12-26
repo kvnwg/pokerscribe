@@ -12,7 +12,7 @@ An assistant made a poker bot in two hours, without looking at ours. It is about
 - **The catch we look for first:** a thief who has read the bot's whole book and knows what it does with every hand. Our own bot loses about 40 to him with ordinary bets and about 340 with any bets.
 - **What we found:** the catch is real. The thief takes about 100 with ordinary bets, two and a half times as much as from ours, and more practice doesn't help. What it does better against weak players comes mostly from what it learned in its practice, a smaller part from never making a move it would make only rarely. Neither goes into our bot as it is, because both open the door wider for the thief.
 
-## The answer so far (26 December, 13:45 UTC)
+## The answer so far (26 December, 13:28 UTC)
 
 | What it has | Should our bot take it? | Why |
 |---|---|---|
@@ -62,7 +62,7 @@ An assistant made a poker bot in two hours, without looking at ours. It is about
   LBR6 sees only a part of what a trained attacker would, so the true price of rule 4 is higher.
 - 0 illegal moves on either side in 2.4 million hands.
 
-**2. Why it wins more at weak tables: about three fifths is its training and how it sees the game, two fifths is rule 4, and nothing is the river solver (26 December, 13:45 UTC, complete).** 5,000 sessions a table, the same people and cards. Compared is our file alone, without the council.
+**2. Why it wins more at weak tables: about three fifths is its training and how it sees the game, two fifths is rule 4, and nothing is the river solver (26 December, 13:28 UTC, complete).** 5,000 sessions a table, the same people and cards. Compared is our file alone, without the council.
 
 | More than `big-tree`, bb/100 | formula | amateur | learned | folk | **all four** |
 |---|---:|---:|---:|---:|---:|
@@ -76,9 +76,9 @@ An assistant made a poker bot in two hours, without looking at ours. It is about
 - **The river solver brings nothing at weak tables:** without it the bot trained again wins 0.07 ± 0.30 less, which is nothing (`amateur` -4.14 ± 0.58, folk +2.53 ± 0.78, `learned` +1.41 ± 0.52, `formula` -0.10 ± 0.45), and it plays about fifty times faster.
 - **Our best bot isn't our file alone.** With the council it is already ahead of the two-hour bot over the four kinds, by 6.4 ± 1.3 after rake, and behind only at `formula` (-7.8 ± 2.1) and `learned` (-3.0 ± 2.4) (`../week_bot/README.md`). So what could still be taken is smaller than this table looks.
 
-**3. The recipe repeats (13:45 UTC).** Trained again with another seed (`again`), it wins +0.98 ± 0.66 more than the sealed one at the four weak tables, -0.22 ± 0.95 alone among five of the sealed one, and the attackers win about the same from it (`fcpa6` 5.68 ± 2.28 less, `wide-t` 7.17 ± 8.49 less). The trainings without loose seats and without stretched sizes are still to come.
+**3. The recipe repeats (13:28 UTC).** Trained again with another seed (`again`), it wins +0.98 ± 0.66 more than the sealed one at the four weak tables, -0.22 ± 0.95 alone among five of the sealed one, and the attackers win about the same from it (`fcpa6` 5.68 ± 2.28 less, `wide-t` 7.17 ± 8.49 less). The trainings without loose seats and without stretched sizes are still to come.
 
-**4. More training doesn't make it safe, so the long training doesn't start (13:45 UTC).** By the rule written down before any attacker row was opened:
+**4. More training doesn't make it safe, so the long training doesn't start (13:28 UTC).** By the rule written down before any attacker row was opened:
 
 | No move dropped, the attacker wins | ordinary bets (`fcpa6`, 50,000 deals) | any bets (`wide-t`, 11,000) |
 |---|---:|---:|
@@ -138,7 +138,7 @@ Looked at after the fact, on the first 1,000 of the counted sessions, played aga
 
 - Passed: all tests of `quick` and `abr6`'s table tests; `app/tests/test_agents_list.py` and `test_battery.py`, none skipped (the first failed for `quick:` and `cut:` until its list had an example of each).
 - **Not run yet, after the merge with main (10:45 UTC):** the merged code builds, all 246 Rust test programs of it. Three of them had passed, none had failed, when the machine was called to the thinker's exam; the rest and all Python tests are still to be run.
-- **One `cut:` since the merge, main's (`lbr6::cut`).** The rows here were played with this branch's own, which differed in one thing: a move of just the share always stays. Checked after the merge (13:30 UTC): `big-tree` with 20% and with 5% dropped, 10,000 deals each against `fcpa6`, came out the same to the last digit.
+- **One `cut:` since the merge, main's (`lbr6::cut`).** The rows here were played with this branch's own, which differed in one thing: a move of just the share always stays. Checked after the merge (13:31 UTC): `big-tree` with 20% and with 5% dropped, 10,000 deals each against `fcpa6`, 400 with 20% dropped against `wide-t`, and the sealed bot's first 1,000 against `fcpa6` came out the same to the last digit.
 
 ## The plan
 
