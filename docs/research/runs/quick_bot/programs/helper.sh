@@ -6,7 +6,7 @@
 #   weak-formula weak-amateur weak-learned weak-folk    the sealed bot with less of rule 4: one table each, about 70 minutes
 #   attack                               the attackers against the sealed bot: 95 minutes, and 95 more with less of rule 4
 #   weak-big attack-big                  the same rows for big-tree        needs big-tree's file
-#   attack-big-cut                       the attackers against big-tree with the 20% rule, half the deals     needs big-tree's file
+#   attack-big-cut                       the attackers against big-tree with rare moves dropped under 20%, 5% and 3%, half the deals     needs big-tree's file
 #   strangers                            among five of the outside bot     needs big-tree's file and makes the outside bot's (28.3 GB fetched twice, 50 minutes)
 # big-tree's file has to stand at ~/bots/big-tree/strategy.bps (or BIG_FILE=): the manager knows how. It never goes into a repository.
 # It builds the engine and the card groups (10 minutes), plays its rows and packs them UNREAD into docs/research/runs/quick_bot/rows/PART/. Commit that folder. Nothing else runs beside it.
@@ -91,14 +91,18 @@ case $PART in
   weak-formula|weak-amateur|weak-learned|weak-folk)
     t=${PART#weak-}
     for from in 0 1000 2000 3000 4000; do for x in "sealed " "clean-0 &clean=0" "clean-10 &clean=0.1"; do table "${x%% *}" "$t" "$SEALED${x#* }" $from $((from + 1000)) || exit 1; done; done;;
-  weak-big)   for t in $WEAK; do table big-tree "$t" "$BIG" 0 5000 && table big-tree-cut "$t" "cut:0.2:$BIG" 0 5000 || exit 1; done;;
+  weak-big)   for t in $WEAK; do table big-tree "$t" "$BIG" 0 5000 && table big-tree-cut "$t" "cut:0.2:$BIG" 0 5000 || exit 1; done
+              for t in $WEAK; do table big-tree-cut5 "$t" "cut:0.05:$BIG" 0 3000 && table big-tree-cut3 "$t" "cut:0.03:$BIG" 0 3000 || exit 1; done;;
   attack)     attack sealed fcpa6 "$SEALED" 0 100000 && attack sealed wide-t "$SEALED" 0 22000 &&
               for x in "clean-0 &clean=0" "clean-10 &clean=0.1"; do attack "${x%% *}" fcpa6 "$SEALED${x#* }" 0 50000 && attack "${x%% *}" wide-t "$SEALED${x#* }" 0 11000 || exit 1; done;;
   attack-big) attack big-tree fcpa6 "$BIG" 0 100000 && attack big-tree wide-t "$BIG" 0 22000 && PLAY=$BIG attack sealed-same fcpa6 "$SEALED" 0 100000;;
-  attack-big-cut) attack big-tree-cut fcpa6 "cut:0.2:$BIG" 0 50000 && attack big-tree-cut wide-t "cut:0.2:$BIG" 0 11000;;
+  attack-big-cut) for x in "big-tree-cut 0.2" "big-tree-cut5 0.05" "big-tree-cut3 0.03"; do attack "${x% *}" fcpa6 "cut:${x#* }:$BIG" 0 50000 && attack "${x% *}" wide-t "cut:${x#* }:$BIG" 0 11000 || exit 1; done;;
   strangers)
-    [ -s "$L/B/B-small.plcp" ] || BIN=$BIN bash docs/research/runs/outside_bot/small/get.sh "$L/B" 4 || exit 1
-    export B="plcp:$L/B/B-small.plcp?tables=$L/B/buckets-200"
+    # The outside bot's small file: from B_AT if the machine has it (B-small.plcp and buckets-200), else fetched.
+    B_AT=${B_AT:-$HOME/search-road/B}; [ -s "$B_AT/B-small.plcp" ] && [ -s "$B_AT/buckets-200/meta.txt" ] || B_AT=$L/B
+    [ -s "$B_AT/B-small.plcp" ] || BIN=$BIN bash docs/research/runs/outside_bot/small/get.sh "$B_AT" 4 || exit 1
+    [ "$(sha256sum "$B_AT/B-small.plcp" | cut -c1-8)" = 5f436fba ] || { echo "$B_AT/B-small.plcp is another file"; exit 1; }
+    export B="plcp:$B_AT/B-small.plcp?tables=$B_AT/buckets-200"
     for ((from = 0; from < 12000; from += 1000)); do table sealed five-outside "$SEALED" $from $((from + 1000)) && table big-tree five-outside "$BIG" $from $((from + 1000)) || exit 1; done;;
   try)        # the script itself, on practice seeds, two minutes
     export SEED=1319615; made try 200 1319613 0.3 --snaps 20 && for x in try try-third; do table $x learned "$(bot $x)" 0 4 && attack $x fcpa6 "$(bot $x)" 0 8 && attack $x wide-t "$(bot $x)" 0 4 || exit 1; done &&

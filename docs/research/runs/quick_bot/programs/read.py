@@ -60,7 +60,7 @@ def main():
         print(f"| {bot} | {where} | {say(stat(list(r.values())))} | {len(r)} |")
     print("\n## What the attackers win more (same deals)\n")
     for how, limit in (("fcpa6", 10), ("wide-t", 20)):
-        for a, b in [("sealed-same", "big-tree"), ("sealed", "big-tree"), ("big-tree-cut", "big-tree")] + [(x, y) for y in ("sealed", "again") for x in bots if x not in (y, "sealed-same") and not x.startswith("big-tree")]:
+        for a, b in [("sealed-same", "big-tree"), ("sealed", "big-tree"), ("big-tree-cut", "big-tree"), ("big-tree-cut5", "big-tree"), ("big-tree-cut3", "big-tree")] + [(x, y) for y in ("sealed", "again") for x in bots if x not in (y, "sealed-same") and not x.startswith("big-tree")]:
             if (a, how) in rows and (b, how) in rows and (d := paired(rows[a, how], rows[b, how])):
                 word = ""
                 if b == "big-tree" and (how == "wide-t" or a == "sealed-same"):

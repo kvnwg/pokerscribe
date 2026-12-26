@@ -35,7 +35,8 @@ LBR6 alone against five of the bot; he knows its chances for every hand. The sam
 - `fcpa6` needs somebody's play before the flop. **Two readings:** with the play of the bot he attacks (`own`), and with `big-tree`'s against both (`same`). `same` is the one that counts for the comparison; `own` comes first because it needs no file.
 - **Yes, "no more than ours"**: what he wins more from it than from `big-tree`, plus 2.5 errors, is at most 10 (`fcpa6`, `same`) and 20 (`wide-t`): the exam's limits. **"Far more"**: the difference minus 2.5 errors is over the limit. Between them: not settled.
 - Then, on the first 50,000 and 11,000 of the same deals, the bot with rare moves dropped under 10%, and with none dropped: what rule 4 costs against him.
-- And `big-tree` with rule 4 (`big-tree-cut`), the same 50,000 and 11,000: what rule 4 would cost **ours**. (Added 26 December, 03:24 UTC, before a hand of it or of `big-tree` was played.)
+- And `big-tree` with rule 4 (`big-tree-cut`), and with two mild forms of it, moves under 5% and under 3% dropped (`big-tree-cut5`, `big-tree-cut3`), the same 50,000 and 11,000 each: what rule 4 would cost **ours**. (Added 26 December, 03:24 and 03:52 UTC, before a hand of them or of `big-tree` was played.)
+- **LBR6 sees only a small part of what dropping moves costs.** When Mark 3 always played its likeliest move, a trained attacker (BR6) won 254.04 ± 1.23 more from it, and LBR6 `fcpa6` only about 30 more (`../s1b/br6_mark3/results/README.md`). So a small loss to LBR6 here never proves that rule 4 is safe.
 
 ### 2. Why does it win more at weak tables?
 
@@ -46,6 +47,7 @@ The same seat, cards and people for all, at `formula`, `amateur`, `learned` (the
 | `sealed` | as it is |
 | `clean-10`, `clean-0` | rare moves dropped under 10%, and none dropped |
 | `big-tree`, `big-tree-cut` | our file alone, and with the same rule at 20% |
+| `big-tree-cut5`, `big-tree-cut3` | our file, moves under 5% and under 3% dropped: the first 3,000 sessions of each table (added 03:52 UTC, before a hand of them was played) |
 
 "Without the river solver" can't be asked of the sealed file: its maker left the learned rivers of two out. It is asked of the bot trained again (question 3), where they are kept.
 
@@ -86,9 +88,9 @@ One free machine a part (`PART=... bash docs/research/runs/quick_bot/programs/he
 | Part | Question | Needs `big-tree`'s file | About |
 |---|---|---|---|
 | `attack` | 1, on this session's own machine | | 3 hours |
-| `attack-big`, `attack-big-cut` | 1 | yes | 3 hours, 1.5 hours |
+| `attack-big`, `attack-big-cut` | 1 | yes | 3 hours, 4 hours |
 | `weak-formula`, `weak-amateur`, `weak-learned`, `weak-folk` | 2 | | 70 minutes each |
-| `weak-big` | 2 | yes | 3 hours |
+| `weak-big` | 2 | yes | 5 hours |
 | `again`, `again-2`, `no-loose`, `no-stretch` | 3 | | 3.7 hours each |
 | `long`, `long-400` | 4 | only for its last table | 12 hours each |
 | `strangers` | 5 | yes | 3 hours |
