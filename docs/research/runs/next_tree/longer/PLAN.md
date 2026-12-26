@@ -84,7 +84,7 @@ One command, once, when both machines have all their rows: `python3 ../one_tree/
 **Two things that aren't good:**
 
 - **`wide` gets worse at the amateurs, -0.88 ± 0.24.** The exam refuses a loss of 2 at any kind, so there is room. `five` was **ahead** there in the long test (+0.80 ± 0.20 with 36 groups).
-- **With 60 groups the attacker with ordinary bets (fcpa6) wins 3 to 4 more from both trees** (+3.1 ± 1.3 and +4.2 ± 1.4 from today's, +3.1 and +3.4 from the bigger one) at equal minutes. It doesn't touch the choice of the tree. **It matters for finer cards at full size (`../../shared_tree/FINER_FIVE.md`): they should not be taken without looking at this attacker.**
+- **With 60 groups the attacker with ordinary bets (fcpa6) wins 3 to 4 more from both trees** (+3.1 ± 1.3 and +4.2 ± 1.4 from today's, +3.1 and +3.4 from the bigger one) at equal minutes. It doesn't touch the choice of the tree. **It may matter for finer cards at full size:** no attacker plays in `../../shared_tree/FINER_FIVE.md`. The exam has room for about 5 more than today, so 3 to 4 alone wouldn't stop a file. It is being measured with the real numbers of card groups since 14:42 UTC (`../finer_attack/README.md`).
 
 ### Equal memory after 160 minutes: level *(read once, 11:10 UTC, 26 December)*
 
