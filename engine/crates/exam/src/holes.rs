@@ -31,9 +31,14 @@ use crate::forks::Shared;
 use crate::people::unit;
 
 /// What stands beside each other: he plays perfectly with every size, perfectly with the file's own sizes, and as the file. With [`Look::each`] then
-/// perfectly with the file's own sizes and one of the odd ones, for each of them. Then the tricks that anybody can play: he plays as the file, but bets that
-/// size wherever he would check, for each size; and he plays as the file, but raises by that size wherever he would fold, for each. One bet or raise a hand.
+/// perfectly with the file's own sizes and one of the odd ones, for each of them. Then the tricks that anybody can play ([`GIVES`]): he plays as the file,
+/// but bets that size wherever he would check, for each size; then the same instead of every fold, instead of every call, and instead of every other bet or
+/// raise. One bet or raise a street.
 pub const HOW: [&str; 3] = ["perfect", "perfect, the file's sizes", "the file"];
+
+/// What a trick gives up for its size: checks, folds, calls, and other bets and raises.
+pub const GIVES: [fn(Action) -> bool; 4] =
+    [|a| a == Action::Check, |a| a == Action::Fold, |a| a == Action::Call, |a| matches!(a, Action::RaiseTo(_))];
 
 /// What each of his hands wins from here on, summed over the bot's hands that get here, in lanes ([`LAST`], [`BEFORE`]).
 type Worth = Vec<Vec<f64>>;
@@ -163,7 +168,7 @@ impl Look<'_> {
         let (list, river) = (left(board), (street == Street::River).then(|| Hands::on(board)));
         let list = river.as_ref().map_or(&list, |h| &h.list);
         let alone = if self.each { self.odd.len() } else { 0 };
-        let lanes = Lanes { ways: 2 + alone, tricks: 2 * alone, river: river.is_some() };
+        let lanes = Lanes { ways: 2 + alone, tricks: GIVES.len() * alone, river: river.is_some() };
         let walk = Walk { look: self, first: street, lanes, list, river: river.as_ref(), all: reach.iter().sum() };
         let mut worth = walk.go(start, reach.to_vec(), false);
         let tricks = worth.split_off(lanes.file() + 1);
@@ -250,12 +255,15 @@ impl Walk<'_> {
         }
         let sizes = self.look.odd.len();
         // What a trick gives up, and whether it can here.
-        let swaps: Vec<Option<&Vec<f64>>> = (0..self.lanes.tricks)
-            .map(|t| {
-                let gives = if t < sizes { Action::Check } else { Action::Fold };
-                moves.iter().any(|m| m.1.contains(&(t % sizes))).then(|| played.iter().find(|x| x.0 == gives).map(|x| &x.1)).flatten()
+        let given: Vec<Vec<f64>> = GIVES
+            .iter()
+            .map(|gives| {
+                let mut all = vec![0.0; self.list.len()];
+                played.iter().filter(|x| gives(x.0)).for_each(|x| all.iter_mut().zip(&x.1).for_each(|(a, p)| *a += p));
+                all
             })
             .collect();
+        let swaps: Vec<Option<&Vec<f64>>> = (0..self.lanes.tricks).map(|t| moves.iter().any(|m| m.1.contains(&(t % sizes))).then(|| &given[t / sizes])).collect();
         for (i, (action, odd)) in moves.iter().enumerate() {
             let action = *action;
             let worth = after(action, reach.clone(), file);
@@ -279,8 +287,7 @@ impl Walk<'_> {
             }
             for (t, swap) in swaps.iter().enumerate() {
                 let lane = self.lanes.file() + 1 + t;
-                let given = swap.is_some() && action == if t < sizes { Action::Check } else { Action::Fold };
-                if let (Some(p), false) = (own, given) {
+                if let (Some(p), false) = (own, swap.is_some() && GIVES[t / sizes](action)) {
                     plays(lane, p);
                 }
                 if let (Some(p), true) = (swap, odd.contains(&(t % sizes))) {
@@ -515,7 +522,7 @@ impl Job {
             let rivers = self.rivers(&start, deal);
             let look = Look { bot_seat: BOT, bot: ways[i], file: &file, menu: &*self.menu, odd: &self.odd, each: self.each, rivers, rare: self.rare };
             if share[i] <= 0.0 {
-                return vec![0.0; 3 + if self.each { 3 * self.odd.len() } else { 0 }];
+                return vec![0.0; 3 + if self.each { (1 + GIVES.len()) * self.odd.len() } else { 0 }];
             }
             look.work(&start, &mine[i]).iter().map(|v| dot(v, &his) / all).collect()
         });

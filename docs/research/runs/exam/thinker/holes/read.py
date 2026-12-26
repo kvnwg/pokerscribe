@@ -50,15 +50,18 @@ def size(x):
 
 def table(name, deals, spots, odd):
     """Every size by itself, bb/100, from the file and from the bot: what it adds to perfect play with the file's sizes, and what it brings somebody who
-    plays as the file but for one trick: he bets the size wherever he would check, or raises by it wherever he would fold."""
+    plays as the file but for one trick: he bets or raises that size wherever he would check, fold, call, or bet otherwise."""
     n = len(odd)
     own = Mean(deals, [s[4][0][1] - s[4][0][2] for s in spots]), Mean(deals, [s[4][1][1] - s[4][1][2] for s in spots])
     print(f"{name}: {deals} deals, {len(spots)} spots. Perfect with the file's own sizes: from the file {own[0]}, from {name} {own[1]}")
-    print("| Size | Adds to perfect play: file | " + name + " | Instead of a check: file | " + name + " | A donk bet instead of a check: file | " + name + " | Instead of a fold: file | " + name + " |")
-    print("| --- |" + " --- |" * 8)
+    heads = ["Adds to perfect play", "Instead of every check", "A donk bet instead of every check there", "Instead of every fold", "Instead of every call", "Instead of every other bet or raise"]
+    heads = heads[:2 + (len(spots[0][4][0]) - 3 - n) // n]
+    print("| Size | " + " | ".join(f"{h}: file | {name}" for h in heads) + " |")
+    print("| --- |" + " --- |" * (2 * len(heads)))
     for i, x in enumerate(odd):
         cells = []
-        for col, base, only in ((3 + i, 1, None), (3 + n + i, 2, None), (3 + n + i, 2, 1), (3 + 2 * n + i, 2, None)):
+        columns = [(3 + i, 1, None), (3 + n + i, 2, None), (3 + n + i, 2, 1)] + [(3 + k * n + i, 2, None) for k in range(2, len(heads) - 1)]
+        for col, base, only in columns:
             for who in (0, 1):
                 v = [s[4][who][col] - s[4][who][base] if only is None or s[5] == only else 0.0 for s in spots]
                 cells.append(str(Mean(deals, v)).strip() if any(v) else "")

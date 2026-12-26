@@ -153,8 +153,12 @@ impl Strategy for Trick {
 /// The file, folding less to a bet or raise that is smaller than the smallest it knows there, after the flop. It reads such a bet as its smallest one, s of the
 /// pot, and folds as often as against that. The folds are cut to what the bet x deserves, x / (1 + x) against s / (1 + s), and what is cut is called. The
 /// second rule of `docs/research/runs/adapting/README.md` (`small:` there), written again here from its description, so the hole finder can look at it.
+///
+/// For a raise that proportion isn't the bluff's break-even, as whoever raises also has to put in the call. With `even` x and s are what the raiser puts in, as
+/// shares of the pot before he does, so the folds are cut to the bluff's break-even there too. A first bet is the same either way.
 pub struct Fair {
     pub file: Shared,
+    pub even: bool,
     pub menu: Arc<dyn Offers + Send + Sync>,
 }
 
@@ -171,8 +175,10 @@ impl Fair {
         let before = rebuild(&config(public), &history[..at], public.board());
         let mut menu = Vec::new();
         self.menu.offer(&before, &mut menu);
-        let least = menu.iter().filter_map(|a| if let Action::RaiseTo(y) = a { Some(pot_fraction(&before, *y)) } else { None }).fold(f64::INFINITY, f64::min);
-        let bet = pot_fraction(&before, to);
+        let paid = before.bets()[last.seat as usize];
+        let size = |to: Chips| if self.even { (to - paid) as f64 / before.pot() as f64 } else { pot_fraction(&before, to) };
+        let least = menu.iter().filter_map(|a| if let Action::RaiseTo(y) = a { Some(size(*y)) } else { None }).fold(f64::INFINITY, f64::min);
+        let bet = size(to);
         if least.is_finite() && bet < least { bet * (1.0 + least) / (least * (1.0 + bet)) } else { 1.0 }
     }
 }

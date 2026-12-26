@@ -17,7 +17,7 @@
 //! council, and the searcher where the council would play as the file. `cut:COUNCIL` is that council with a bad thinker under it: the file without
 //! its moves under 10%, the exam's known bad file. `cut2:SHARE:NAME` is NAME without its moves under SHARE after the flop in pots of two alone (`exam::holes`). `trick:RULES:NAME`
 //! is NAME with a habit that anybody can have, such as `bet=1bb` (`exam::tricks`). `fair:NAME` folds less to
-//! bets smaller than any it knows. `--his`: what fcpa6 plays before the flop, a whole file or one cut down to that play
+//! bets smaller than any it knows, `even:NAME` too, by the bluff's break-even for raises as well. `--his`: what fcpa6 plays before the flop, a whole file or one cut down to that play
 //! (as `search lbr6 --play`; without it, the plain file). `--whole-from`: a hand with less in the pot at the flop is looked at less often
 //! and counts more. `--each no` leaves the single hands out, for long rows. `--players`: whose weak tables (a tuning seed of the exam's). `folk:still`: five of the folk's
 //! open people, `folk:tiny`: the same who bet one big blind after the flop instead of checking. There `--players` is a tuning seed of the folk's, a table number is a session in
@@ -61,9 +61,9 @@ fn main() -> Result<(), String> {
         if let Some(trick) = name.strip_prefix("trick:") {
             return Ok(Arc::new(Trick::named(trick, |name| Ok(once(name)?.0))?));
         }
-        if let Some(name) = name.strip_prefix("fair:") {
-            let (file, menu) = once(name)?;
-            return Ok(Arc::new(Fair { file, menu: menu.ok_or("fair:blueprint:FILE")? }));
+        if let Some(rest) = name.strip_prefix("fair:").or(name.strip_prefix("even:")) {
+            let (file, menu) = once(rest)?;
+            return Ok(Arc::new(Fair { file, even: name.starts_with("even:"), menu: menu.ok_or("fair:blueprint:FILE")? }));
         }
         let Some(cut) = name.strip_prefix("cut2:") else { return Ok(once(name)?.0) };
         let (under, name) = cut.split_once(':').ok_or("cut2:SHARE:NAME")?;

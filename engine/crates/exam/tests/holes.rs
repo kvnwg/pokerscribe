@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use abstract_game::{Offers, TableMenus};
 use exam::forks::Shared;
-use exam::holes::{left, meets, AtOnce, Bot, Cut2, Job, Look, Shy, Size, BOT};
+use exam::holes::{left, meets, AtOnce, Bot, Cut2, Job, Look, Shy, Size, BOT, GIVES};
 use exam::tricks::{rules, Fair, Trick};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, State, Street};
@@ -230,7 +230,7 @@ fn a_size_alone_wins_what_it_wins_alone() {
         });
         let work = |odd: &[Size], each: bool| Look { bot_seat: BOT, bot: &ask_bot, file: &ask_file, menu: &*menus, odd, each, rivers: rivers.clone(), rare: 0.0 }.work(&state, &mine);
         let all = work(&odd, true);
-        assert_eq!(all.len(), 3 + 3 * odd.len());
+        assert_eq!(all.len(), 3 + 5 * odd.len());
         assert_eq!(all[..3], work(&odd, false)[..]);
         for (i, size) in odd.iter().enumerate() {
             assert_eq!(all[3 + i], work(&[*size], false)[0], "{size:?}");
@@ -250,7 +250,7 @@ fn a_size_alone_wins_what_it_wins_alone() {
 struct Tricky {
     file: Shared,
     street: Street,
-    gives: Action,
+    gives: fn(Action) -> bool,
     pots: f64,
 }
 
@@ -265,7 +265,7 @@ impl Strategy for Tricky {
         let moves = out.as_slice().to_vec();
         out.clear();
         for (a, p) in moves {
-            out.push(if a == self.gives { Action::RaiseTo(to.clamp(legal.min_to, legal.max_to)) } else { a }, p);
+            out.push(if (self.gives)(a) { Action::RaiseTo(to.clamp(legal.min_to, legal.max_to)) } else { a }, p);
         }
     }
 }
@@ -288,13 +288,13 @@ fn a_trick_wins_what_somebody_wins_who_plays_it() {
         let plain = toy(0.8);
         let all = work(&plain, true);
         let mut other = 0;
-        for (t, (gives, pots)) in [(Action::Check, 0.2), (Action::Check, 2.0), (Action::Fold, 0.2), (Action::Fold, 2.0)].into_iter().enumerate() {
+        for (t, (gives, pots)) in GIVES.into_iter().flat_map(|g| [(g, 0.2), (g, 2.0)]).enumerate() {
             let tricky: Shared = Arc::new(Tricky { file: plain.clone(), street, gives, pots });
             let wins = &work(&tricky, false)[2];
-            assert!(wins.iter().zip(&all[5 + t]).all(|(a, b)| (a - b).abs() < 1e-7 * (1.0 + a.abs())), "{street:?} {gives:?} {pots}");
+            assert!(wins.iter().zip(&all[5 + t]).all(|(a, b)| (a - b).abs() < 1e-7 * (1.0 + a.abs())), "{street:?} {t}");
             other += all[2].iter().zip(wins).any(|(a, b)| (a - b).abs() > 1.0) as usize;
         }
-        assert_eq!(other, 4, "a trick that changes nothing shows nothing");
+        assert_eq!(other, 8, "a trick that changes nothing shows nothing");
     }
 }
 
@@ -374,7 +374,7 @@ fn some_rivers_promise_no_more_than_all() {
 /// Folds less to a bet under its smallest, in the proportion of the two bets, and calls instead. Nothing else moves.
 #[test]
 fn a_fair_file_folds_less_to_small_bets_alone() {
-    let (file, fair) = (toy(0.8), Fair { file: toy(0.8), menu: menu() });
+    let (file, fair) = (toy(0.8), Fair { file: toy(0.8), even: false, menu: menu() });
     let mut state = start(Street::River, 9, 700);
     let pot = state.pot() as f64;
     let mut offers = Vec::new();
@@ -401,6 +401,35 @@ fn a_fair_file_folds_less_to_small_bets_alone() {
             }
         }
         state = before;
+    }
+}
+
+/// For a raise the break-even counts the call that the raiser puts in. The manager's example: over half the pot the least raise, where the menu's smallest is a
+/// pot-size raise, keeps 0.64 of the folds, and 0.40 by the size of the raise alone.
+#[test]
+fn a_raise_has_a_break_even_of_its_own() {
+    struct Pots(f64);
+    impl Offers for Pots {
+        fn offer(&self, state: &State, out: &mut Vec<Action>) {
+            let call = state.max_bet() - state.bets()[state.current_player().unwrap()];
+            out.push(Action::Fold);
+            out.push(Action::RaiseTo(state.max_bet() + (self.0 * (state.pot() + call) as f64).round() as u32));
+        }
+    }
+    let mut state = start(Street::River, 9, 975);
+    let pot = state.pot();
+    assert_eq!(pot, 2_050);
+    state.apply(Action::RaiseTo(pot / 2)).unwrap();
+    state.apply(Action::RaiseTo(pot)).unwrap();
+    let hole = left(state.board())[40];
+    let folds = |s: &dyn Strategy| {
+        let mut out = ActionProbs::new();
+        s.action_probs(&PublicState::new(&state), hole, &mut out);
+        out.prob(Action::Fold)
+    };
+    let fair = |even: bool, pots: f64| folds(&Fair { file: toy(0.8), even, menu: Arc::new(Pots(pots)) }) / folds(&*toy(0.8));
+    for (even, pots, stays) in [(true, 1.0, 0.64), (false, 1.0, 0.40), (true, 0.4, 0.86), (false, 0.4, 0.70)] {
+        assert!((fair(even, pots) - stays).abs() < 0.005, "{even} {pots}: {}", fair(even, pots));
     }
 }
 
