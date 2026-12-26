@@ -1,12 +1,16 @@
 """The exam of a thinking bot on a new file (docs/research/runs/exam/thinker/kit/new_file.py, FIVE.md): the sum of three pieces, and who gets through, on made-up rows."""
 import copy
+import io
+import json
 import math
 import os
 import random
 import sys
+import tarfile
 
 import pytest
 
+import tools.exam.tests.made_up as M
 import tools.exam.tests.test_thinker_kit as T
 
 K = T.K
@@ -14,7 +18,7 @@ with pytest.MonkeyPatch.context() as patch:
     patch.setitem(sys.modules, "kit", K)
     N = T.program("new_file")
 THIRD = os.path.join(T.J.ROOT, "docs", "research", "runs", "exam", "next", "results", "reading.txt")
-STRONG, WEAK = ("big-tree", "stranger (stranger)", "second (stranger)", "bot (stranger)"), ("formula", "amateur", "learned")
+STRONG, WEAK = ("big-tree", "stranger", "second", "bot"), ("formula", "amateur", "learned")
 
 
 @pytest.fixture
@@ -23,28 +27,59 @@ def cfg(monkeypatch):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("EXAM", "FIVE")
     return {**K.settings(), **dict.fromkeys(K.BESIDE), "against": "D", "br6 in its own tree": {"holds": True, "said": "It wins 1 less than from R+."},
-            "rented": {"page": "reading.txt", "file": "five", "bot": "five-council"}}
+            "rented": {"page": "reading.txt", "raw": "raw.tar.xz", "file": "five", "bot": "five-council"}}
 
 
-def reading(strong=1.0, weak=0.6, verdict="adopt", se=0.4, weak_se=0.95):
-    """The rented exam's page, as tools/exam/read.py prints it."""
-    row = lambda who, x, e, over: f"| {who} | 540,000 | {x:+.2f} ± {e:.2f} | {x:+.2f} ± {e:.2f} | {x:+.2f} ± {e / math.sqrt(2):.2f} | {over} | ahead |"
-    pool = lambda who, x, e, over: f"| **{who}** | | {x:+.2f} ± {e:.2f} | {x:+.2f} ± {e:.2f} | {x:+.2f} ± {e / math.sqrt(2):.2f} | {over} | |"
+NAMES = ["five-council", "five", "big-tree-council", "r-plus", "big-tree"]        # the seats in the rented exam's council sessions, "three steps"
+
+
+def rented_rows(strong=1.0, weak=0.6, se=0.4, weak_se=0.95, council=(1.0, 1.0)):
+    """The rented exam's result files: ``strong``, ``weak``: the file's lead, ``se``, ``weak_se``: its error over the many sessions. ``council``: what the council adds to either file."""
+    out, line = {}, {"hands": 300, "seed": 5, "illegal": [0] * 5}
+    for i, (kind, t, k) in enumerate((kind, t, k) for kind, of in (("strong", STRONG), ("weak", WEAK), ("alone", STRONG)) for t in of for k in (1, 2)):
+        lead, e, t = (weak, weak_se, t) if kind == "weak" else (-strong if kind == "alone" else strong, se, t.split(" ")[0])
+        name = N.R.turned_name if kind == "alone" else N.R.play_name
+        out[name("file", k, t)] = {**line, "stream": i, "names": ["five", "big-tree"], "sessions": 800, "minus": [{"a": 0, "b": 1, "sums": M.sums(lead, e, 800)}]}
+        # Every seat goes up and down around its level in a pattern of its own that has nothing in common with another's.
+        kept = [[x + 1.7 * (1 if bin(k_ & (j + 1)).count("1") % 2 else -1) for k_ in range(64)] for j, x in enumerate([lead + council[0], lead, council[1], -2.0, 0.0])]
+        out[name("council", k, t)] = {**line, "stream": i, "names": NAMES, "sessions": 64, "kept": kept, "minus": []}
+    return out
+
+
+def packed(rows, path):
+    with tarfile.open(path, "w:xz") as f:
+        for name, x in rows.items():
+            text = json.dumps(x).encode()
+            info = tarfile.TarInfo("results/" + name)
+            info.size = len(text)
+            f.addfile(info, io.BytesIO(text))
+
+
+def reading(cfg, rows, verdict="adopt"):
+    """The rented exam's page, as tools/exam/read.py prints it, from its rows."""
+    def table(kind, over):
+        q, figs = "weak" if kind == "weak" else "strong", {}
+        for t in cfg[q]:
+            figs[t] = [N.lead(cfg, rows, kind, t, k, 1) for k in (1, 2)]
+        cells = lambda x: f"{x[0]} | {x[1]} | {K.average(x)} | {over}"
+        pool = lambda of: [K.average([figs[t][k] for t in of]) for k in (0, 1)]
+        lines = [f"| {next((k for k, v in N.CALLED.items() if v == t), t)}{' (stranger)' if t in cfg['strangers'] else ''} | 540,000 | {cells(x)} | ahead |" for t, x in figs.items()]
+        lines.append(f"| **{'All weak tables' if q == 'weak' else 'All strong files'}** | | {cells(pool(cfg[q]))} | |")
+        return lines + ([f"| **Strangers only** | | {cells(pool(cfg['strangers']))} | |"] if q == "strong" else [])
     lines = []
     for name, said in (("five", "adopt"), ("five-council", verdict)):
-        lines += [f"# {name}: {said}", "", "Why:", "", "## 1. Does it beat strong players? yes", "", *[row(t, strong, se, "+2.40 ± 0.30") for t in STRONG],
-                  pool("All strong files", strong, se / 2, "+2.40 ± 0.15"), pool("Strangers only", strong, se / math.sqrt(3), "+2.20 ± 0.18"), "",
-                  "## 2. Does it beat weaker players? yes", "", *[row(t, weak, weak_se, "+16.00 ± 0.90") for t in WEAK], pool("All weak tables", weak, weak_se / math.sqrt(3), "+16.00 ± 0.60"), "",
+        lines += [f"# {name}: {said}", "", "Why:", "", "## 1. Does it beat strong players? yes", "", *table("strong", "+2.40 ± 0.30"), "", "## 2. Does it beat weaker players? yes", "", *table("weak", "+16.00 ± 0.90"), "",
                   "## Beside B0, the old rule engine (reported, it decides nothing)", "", "| formula | 300,000 | +42.5 ± 1.6 | +29.9 ± 1.6 | +12.6 ± 1.7 | ahead |", "",
-                  "## The other seating: one strong file among five of it", "", *[row(t, -strong, se, "-2.10 ± 0.30") for t in STRONG], pool("All strong files", -strong, se / 2, "-2.10 ± 0.15"),
-                  pool("Strangers only", -strong, se / math.sqrt(3), "-2.00 ± 0.18"), "", "## 3. Does it fail anything?", "", "| attacker fcpa6 | -1.21 ± 2.88 | under 10 | holds |",
+                  "## The other seating: one strong file among five of it", "", *table("alone", "-2.10 ± 0.30"), "", "## 3. Does it fail anything?", "", "| attacker fcpa6 | -1.21 ± 2.88 | under 10 | holds |",
                   "| attacker wide-t | -50.20 ± 4.19 | under 20 | holds |", ""]
     return "\n".join(lines + ["# The next bot: adopt", ""])
 
 
-def exam(cfg, monkeypatch, tmp_path, better, before=None, **page):
+def exam(cfg, monkeypatch, tmp_path, better, before=None, verdict="adopt", **page):
     """The whole page. ``better``: what thinking adds on the new file (and to today's best: "best"). ``before``: what D's exam said of it."""
-    (tmp_path / "reading.txt").write_text(reading(**page), encoding="utf-8")
+    rows = rented_rows(**page)
+    packed(rows, tmp_path / "raw.tar.xz")
+    (tmp_path / "reading.txt").write_text(reading({**cfg, "rented": {"file": "five", "bot": "five-council"}}, rows, verdict), encoding="utf-8")
     monkeypatch.setattr(K, "ROOT", str(tmp_path))
     best = better.pop("best", 2.0)
     better = {"rival": best, **better, **{f"best-{t}": best for t in cfg["strong"]}}
@@ -124,6 +159,42 @@ def test_today_s_best_can_be_either_thinker_or_nobody(cfg, monkeypatch, tmp_path
     # C's own rows: 2.0 in the new parts (``rival`` there is the made-up best) and 0.5 in D's exam, 40 sessions each.
     assert abs(whole(c, "bot (stranger)") - 1.75) < 0.02
     assert abs(whole(d, "formula") - 0.6) < 0.02                                       # no part of its own at the weak tables: D's rows alone
+
+
+def test_the_council_s_own_part_comes_from_both_rows_as_the_settings_say(cfg, monkeypatch, tmp_path):
+    """In the rented rows the council adds 2.0 more to the new file than to today's best. In these rows it adds the same to both. Half counts at the weak tables, nothing at the strong ones."""
+    row = lambda page, of: next(x for x in page.splitlines() if x.startswith(f"| {of} |")).split("|")
+    whole = lambda page, of, k=6: float(row(page, of)[k].strip("* ").split(" ")[0])
+    page = exam(copy.deepcopy(cfg), monkeypatch, tmp_path, dict(GOOD), se=0.2, weak_se=0.5, council=(3.0, 1.0))
+    assert abs(whole(page, "formula") - 1.6) < 0.02 and abs(whole(page, "bot (stranger)") - 1.0) < 0.02
+    # The rented page's own figure counts all of it.
+    rows = rented_rows(council=(3.0, 1.0))
+    asked = {**cfg, "rented": {"file": "five", "bot": "five-council"}}
+    assert [round(N.lead(asked, rows, "weak", "formula", 1, x).mean, 6) for x in (0, 0.5, 1)] == [0.6, 1.6, 2.6]
+    # The error by another road: from the single sessions, the many sessions' first ones being the council's.
+    rng = random.Random(9)
+    all_ = [(a := rng.gauss(0.5, 35), rng.gauss(1, 27) + 0.2 * a, rng.gauss(1, 27) - 0.1 * a) for _ in range(500)]        # the file's lead, and what the council adds to the new file and to the old one
+    many = {**rows[N.R.play_name("file", 1, "formula")], "sessions": 500, "minus": [{"a": 0, "b": 1, "sums": [sum(x[0] for x in all_), sum(x[0] ** 2 for x in all_)]}]}
+    few = {**rows[N.R.play_name("council", 1, "formula")], "sessions": 60, "kept": [list(x) for x in zip(*[(a + b, a, c, 5.0, 0.0) for a, b, c in all_[:60]])]}
+    got = N.lead(asked, {N.R.play_name("file", 1, "formula"): many, N.R.play_name("council", 1, "formula"): few}, "weak", "formula", 1, 0.5)
+    weigh = [a / 500 + (0.5 * (b - c) / 60 if i < 60 else 0) for i, (a, b, c) in enumerate(all_)]
+    mean = lambda v: sum(v) / len(v)
+    cov = lambda x, y: sum((i - mean(x)) * (j - mean(y)) for i, j in zip(x, y)) / (len(x) - 1)
+    lead, adds = [x[0] for x in all_], [0.5 * (x[1] - x[2]) for x in all_[:60]]
+    assert got.mean == pytest.approx(sum(weigh), abs=1e-9)
+    assert got.se == pytest.approx(math.sqrt(cov(lead, lead) / 500 + cov(adds, adds) / 60 + 2 * cov(lead[:60], adds) / 500), rel=1e-9)
+
+
+def test_rented_rows_that_lack_something_or_belong_to_another_page_are_refused(cfg, monkeypatch, tmp_path):
+    asked = {**cfg, "rented": {"file": "five", "bot": "five-council"}}
+    whole = rented_rows()
+    name = N.R.play_name("council", 2, "learned")
+    for change in ({"kept": None}, {"names": [*NAMES[:-1], "somebody"]}, {"stream": 99}):
+        with pytest.raises(SystemExit, match="lack what is needed here: exam-play-file-2-learned.json"):
+            N.lead(asked, {**whole, name: {**whole[name], **change}}, "weak", "learned", 2, 0.5)
+    monkeypatch.setattr(N, "raw", lambda path: rented_rows(weak=0.8))          # the page says 0.6
+    with pytest.raises(SystemExit, match="aren't of one exam: weak formula, test 1"):
+        exam(copy.deepcopy(cfg), monkeypatch, tmp_path, dict(GOOD))
 
 
 def test_what_is_played(cfg):

@@ -3,18 +3,23 @@
     EXAM=FIVE python3 new_file.py read     # the page with the verdict, once, when every row is there. It says nothing before
     EXAM=FIVE python3 new_file.py errors   # how exact each figure is, never the figure: for the sizes, and only of a practice
 
-It plays nothing: kit.py plays, with the same EXAM=FIVE. The whole bot's lead is the sum of three pieces, each from its own rows, and the council is on both sides of every one:
-    the file, with today's council, against today's best file with it       the rented exam's page ("rented" in the settings)
-  + what thinking adds to the new file                                      this exam's rows: kit.py's own figures
-  - what thinking adds to today's best                                      D's exam (rows-D), and this exam's parts called "best-..."
+It plays nothing: kit.py plays, with the same EXAM=FIVE. The whole bot's lead is the sum of three pieces, each from its own rows:
+    the new file against today's best file, nothing on either              the rented exam's many sessions ("rented" in the settings: its page and its raw rows)
+  + what the council and the thinking add to the new file                   this exam's rows
+  - what the council and the thinking add to today's best file              D's exam (rows-D), and this exam's parts called "best-..."
+What the council alone adds is measured twice at the weak tables: here, move by move, and by the rented exam, session by session. Each counts as much as the settings say ("council's own part").
 """
+import json
 import math
 import os
 import re
 import sys
+import tarfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit as K     # noqa: E402
+sys.path.insert(1, os.path.join(K.HERE, *[".."] * 6))
+from tools.exam import read as R     # noqa: E402
 
 CALLED = {"stranger": "small"}      # the rented exam's names for our tables, where they are others
 OLD = "D"                           # the exam whose rows hold what thinking adds to today's best
@@ -59,6 +64,42 @@ def rented(cfg):
     return alone, both
 
 
+def raw(path):
+    """The rented exam's result files, from its raw.tar.xz."""
+    with tarfile.open(path) as t:
+        return {n: json.load(t.extractfile(x)) for x in t if (n := os.path.basename(x.name)).startswith(R.PREFIX) and n.endswith(".json")}
+
+
+def lead(cfg, rows, kind, table, test, share):
+    """The new file's lead over today's best file at one table: alone, over the rented exam's many sessions, plus ``share`` times what today's council adds to it there more than it adds to today's
+    best file (the few sessions of the council, the same cards). A share of 1 is the figure that stands on the rented exam's own page ("three steps")."""
+    x, was = cfg["rented"], next((k for k, v in CALLED.items() if v == table), table)
+    name = R.turned_name if kind == "alone" else R.play_name
+    new, best, councils = x["file"], cfg["best"]["file"], (x["bot"], x["file"], cfg["best"]["file"] + "-council", cfg["best"]["file"])
+    many, few = (rows.get(name(g, test, was)) for g in ("file", "council"))
+    if not many or not few or R.cards(many) != R.cards(few) or not set(councils) <= set(few["names"]) or len(few.get("kept") or ()) != len(few["names"]):
+        sys.exit(f"the rented exam's rows lack what is needed here: {name('file', test, was)}, and in the council's own sessions of it {', '.join(councils)}, each session by itself")
+    rest = R.minus(many, new, best)
+    if not share:
+        return K.Fig(rest.mean, rest.se)
+    a, b, c, d = (few["kept"][few["names"].index(k)] for k in councils)
+    f = R.in_two([share * ((i - j) - (k - m)) for i, j, k, m in zip(a, b, c, d)], [j - m for j, m in zip(b, d)], rest, many["sessions"])
+    return K.Fig(f.mean, f.se)
+
+
+def leads(cfg, both):
+    """Every table's lead as this exam counts it, and the raw rows held against the rented exam's page."""
+    rows, out, part_of = raw(os.path.join(K.ROOT, cfg["rented"]["raw"])), {}, {"strong": "strong", "weak": "weak", "alone": "strong"}
+    for kind, q in part_of.items():
+        for t in cfg[q]:
+            for k in (1, 2):
+                page, own = both[kind][t][k - 1], lead(cfg, rows, kind, t, k, 1)
+                if abs(page.mean - own.mean) > 0.0051 or abs(page.se - own.se) > 0.0051:
+                    sys.exit(f"the rented exam's page and its raw rows aren't of one exam: {kind} {t}, test {k}: {page} on the page, {own} from the rows")
+                out[kind, t, k] = lead(cfg, rows, kind, t, k, cfg["council's own part"]["rented"][kind])
+    return out
+
+
 def over_fixed(alone, both):
     """What is known over the fixed file, as kit.py wants it: the file with the council, and wide-T against the file alone."""
     pair = lambda f: [f.mean, f.se]
@@ -68,10 +109,10 @@ def over_fixed(alone, both):
 
 # --- the pieces ----------------------------------------------------------------------------------
 
-def sessions(rows, bots, a, b, w):
-    """Session by session, bb/100: what bot ``a`` wins more than bot ``b``."""
+def sessions(rows, bots, a, b, w, less=1.0):
+    """Session by session, bb/100: what bot ``a`` wins more than bot ``b``. ``less``: that share of what ``b`` wins more than the plain file, so 0 is ``a`` over the plain file."""
     i, j = bots.index(a), bots.index(b)
-    return {n: (r["arms"][i]["ways"][w] - r["arms"][j]["ways"][w]) / r["hands"] for n, r in rows.items()}
+    return {n: (r["arms"][i]["ways"][w] - less * r["arms"][j]["ways"][w]) / r["hands"] for n, r in rows.items()}
 
 
 def together(first, adds, beside, before):
@@ -96,25 +137,29 @@ def old_rows():
         os.environ.pop("EXAM") if now is None else os.environ.update(EXAM=now)
 
 
-def pieces(cfg, got, all_, old, both):
-    """The figures "whole TABLE-TEST" (against today's best) and "bare TABLE-TEST" (against that file with the council and without search)."""
+def pieces(cfg, got, all_, old, lead_of):
+    """The figures "whole TABLE-TEST" (against today's best) and "bare TABLE-TEST" (against that file with the council and without search). ``lead_of``: see ``leads``. What the rented rows don't
+    say about the council (all of it at the strong tables, a part at the weak ones) comes from these rows, for both files."""
     out, best, words = {}, cfg["against"], cfg["best"]["words"]
     old_cfg, old_got, old_parts = old
     for name, part in all_.items():
         if part["kind"] not in ("strong", "weak", "alone") or part.get("best") or "again" in part:
             continue
-        w, t = K.best_way(cfg, part), part["table"]
+        w, t, kind = K.best_way(cfg, part), part["table"], part["kind"]
+        less = cfg["council's own part"]["rented"][kind]
         rows = lambda g, n: g.get(n, ([], {}))[1]
-        lead = both[part["kind"]][t][part["test"] - 1]
-        adds = sessions(rows(got, name), K.names_of(cfg, part), "both", "council", w)
-        beside, before = {}, []
-        if best != "council":
-            if p := all_.get("best-" + name):
-                beside = sessions(rows(got, "best-" + name), K.names_of(cfg, p), ("both", "rival")[words.index(best)], "council", w)
-            was = name.replace(cfg["best"]["file"], "copies") if t == cfg["best"]["file"] else name
-            before = list(sessions(rows(old_got, was), K.names_of(old_cfg, old_parts[was]), "both" if best == old_cfg["candidate"] else "rival", "council", w).values())
-        out["whole " + name] = together(lead, adds, beside, before)
-        out["bare " + name] = together(lead, adds, {}, [])
+        first, adds = lead_of[kind, t, part["test"]], sessions(rows(got, name), K.names_of(cfg, part), "both", "council", w, less)
+        fresh, was = all_.get("best-" + name), name.replace(cfg["best"]["file"], "copies") if t == cfg["best"]["file"] else name
+        old_names, old_rows_ = K.names_of(old_cfg, old_parts[was]), rows(old_got, was)
+
+        def over(of):
+            """What today's best file gets from the bot ``of`` there: on the same cards as the new file's, and from D's exam."""
+            here = {"council": "council", best: ("both", "rival")[words.index(best)] if best in words else "council"}[of]
+            there = {"council": "council", best: "both" if best == old_cfg["candidate"] else "rival" if best in words else "council"}[of]
+            beside = sessions(rows(got, "best-" + name), K.names_of(cfg, fresh), here, "council", w, less) if fresh else {}
+            return beside, list(sessions(old_rows_, old_names, there, "council", w, less).values())
+        out["whole " + name] = together(first, adds, *over(best))
+        out["bare " + name] = together(first, adds, *over("council"))
     return out
 
 
@@ -150,14 +195,15 @@ def read(cfg, got, old, by):
     old_cfg, old_got, old_parts, wrong = old
     figs, bad, notes = K.measured(cfg, got, all_)
     missing = [k for k in ("against", "rented", "br6 in its own tree") if not cfg[k]]
-    wrong = bad + ([f"{OLD}'s exam: {w}" for w in wrong] if cfg["against"] != "council" else []) + [f'"{k}" isn\'t in the settings yet' for k in missing]
+    wrong = bad + [f"{OLD}'s exam: {w}" for w in wrong] + [f'"{k}" isn\'t in the settings yet' for k in missing]
     if wrong:
         return "\n".join(top + ["**No verdict. Nothing is read until this is right:**", "", *[f"- {w}" for w in wrong]])
     if cfg["against"] not in ("council", *cfg["best"]["words"]):
-        sys.exit(f'"against" in the settings: "council", or {" or ".join(cfg['best']["words"])}')
+        sys.exit('"against" in the settings: "council", or ' + " or ".join(cfg["best"]["words"]))
     file_alone, both = rented(cfg)
     cfg = {**cfg, "known": {**cfg["known"], **over_fixed(file_alone, both)}}
-    figs.update(pieces(cfg, got, all_, (old_cfg, old_got, old_parts), both))
+    lead_of = leads(cfg, both)
+    figs.update(pieces(cfg, got, all_, (old_cfg, old_got, old_parts), lead_of))
     word, questions, thinks, whole, bare = judged(cfg, figs, both, file_alone)
     best, against = cfg["best"]["file"], cfg["against"]
     stands = K.beside_it(cfg) if word.startswith("passes") else []

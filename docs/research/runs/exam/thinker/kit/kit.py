@@ -961,21 +961,21 @@ def plan(cfg):
 
 def hours_of(cfg, p):
     """How long a part takes on one machine with 4 cores."""
-    each = cfg["seconds"]
+    each = cfg["best"]["seconds"] if p.get("best") else cfg["seconds"]
     return p["sessions"] * p["hands"] * each["chips" if p["kind"] == "check" else p["kind"] if p["kind"] in each else p["table"]] / 3600 / 4
 
 
 SETUP, FETCH = 0.3, 0.9        # hours: the engine and the card tables; the outside bot's file
 
 
-def begins(n, few):
+def begins(n, few, setup=SETUP):
     """When each of n machines can play its first hand, in hours. The first ``few`` need the outside bot's file; FETCH=0 where they have it already. LATE="15=0.5 16=1": these
     machines begin so much later and are dealt less. Both words decide who plays what, so every machine has to be given the same ones."""
     late = {int(i): float(h) for i, h in (x.split("=") for x in os.environ.get("LATE", "").split())}
     if any(not 1 <= i <= n or h < 0 for i, h in late.items()):
         sys.exit(f'LATE="{os.environ["LATE"]}": machines are numbered 1 to {n}, and the hours can\'t be negative')
     fetch = float(os.environ.get("FETCH", FETCH))
-    return [SETUP + fetch * (i <= few) + late.get(i, 0) for i in range(1, n + 1)]
+    return [setup + fetch * (i <= few) + late.get(i, 0) for i in range(1, n + 1)]
 
 
 def dealt(cfg, all_, n, start):
@@ -1008,7 +1008,7 @@ def machines(cfg, n, left_out=()):
     of_bot = {k: p for k, p in all_.items() if "bot" in needs(cfg, p)}
     first = {**of_bot, **{k: p for k, p in all_.items() if k not in ours}}
     for few in range(n + 1):
-        load, work_ = dealt(cfg, first, n, begins(n, few))
+        load, work_ = dealt(cfg, first, n, begins(n, few, cfg.get("setup hours", SETUP)))
         if sum(any(name in of_bot for name, _ in w) for w in work_) <= few:
             break
     load, last = dealt(cfg, dict(sorted(ours.items(), key=lambda x: x[1]["table"])), n, load)
