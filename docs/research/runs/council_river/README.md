@@ -41,7 +41,7 @@ But our bot has a second helper, the council. It has watched this player all eve
 - Without a council today's search was a little ahead of the plain file at two tables (+0.75 ± 0.33, +0.63 ± 0.27) and not at `amateur` (-0.47 ± 0.39).
 - The council's guess is best early and stays so: at `formula` +0.30, +0.14 and +0.28 in the three thirds of a session, at `amateur` +0.75, +0.69 and +0.78 (`read.py when`). At `learned` the council is open in only a third to a little over half of the rivers.
 
-**What I would do with it** (the manager decides):
+**What I would do with it** (the manager decides; point 3 was answered in part the same morning, in the next section):
 
 1. **Not the steps under "If it passes".** The gain is over a bot that we don't have. Over the one we have it is nothing.
 2. **Any bot with the council and river search needs a look at `amateur` first.** That goes for `../one_bot/` too: there today's search under the council may cost 1 to 2 bb/100 on rivers of two.
@@ -49,26 +49,28 @@ But our bot has a second helper, the council. It has watched this player all eve
 
 ## Search under the council: which form costs nothing?
 
-**`amateur` and `learned` are read (26 December, 10:06 and 10:09 UTC): search that keeps away from the file's rare moves wins at both, under the council too. `formula` is still being played.** The plan below was written at 09:11 UTC, after the run had started and before any of its rows was opened.
+**The answer (26 December 2026, 10:46 UTC, all three tables): yes, one form wins under the council. It is `known`: today's river search, but it never makes a move that the file makes under 1% of the time with that hand. +0.75 ± 0.08 bb/100 more than the council alone, our best bot (9 errors, 2.5 asked), and ahead at every table.** Today's search as it is loses 0.39 ± 0.15.
 
-bb/100 more than the council alone, our best bot, 200 sessions a table, 7,999 rivers of two, the same ones as above:
+bb/100 more than the council alone, 200 sessions a table, 12,353 rivers of two, the same ones as above, all paired (`read.py under under`):
 
-| | `amateur` | Resting where the council is open | `learned` | Resting where the council is open |
+| | `amateur` | `formula` | `learned` | Mean |
 | --- | --- | --- | --- | --- |
-| Today's search | **-1.65 ± 0.26** | +0.02 ± 0.17 | +0.37 ± 0.23 | +0.36 ± 0.19 |
-| **`known`** | **+0.67 ± 0.14** | **+0.44 ± 0.10** | **+1.11 ± 0.14** | **+0.93 ± 0.13** |
-| `raises` | -0.71 ± 0.25 | +0.16 ± 0.18 | -0.39 ± 0.21 | -0.19 ± 0.17 |
+| Today's search | **-1.65 ± 0.26** | +0.11 ± 0.30 | +0.37 ± 0.23 | **-0.39 ± 0.15** |
+| The same, resting where the council is open | +0.02 ± 0.17 | +0.63 ± 0.24 | +0.36 ± 0.19 | +0.34 ± 0.12 |
+| **`known`** | **+0.67 ± 0.14** | **+0.47 ± 0.14** | **+1.11 ± 0.14** | **+0.75 ± 0.08** |
+| `known`, resting | +0.44 ± 0.10 | +0.41 ± 0.10 | +0.93 ± 0.13 | +0.60 ± 0.06 |
+| `raises` (holds back rare bets and raises alone) | -0.71 ± 0.25 | -0.18 ± 0.19 | -0.39 ± 0.21 | -0.42 ± 0.13 |
+| `raises`, resting | +0.16 ± 0.18 | +0.27 ± 0.12 | -0.19 ± 0.17 | +0.08 ± 0.09 |
 
-At `amateur`:
+- **By the rule below** four things had to hold, and they do: the mean is far more than 2.5 errors above zero, no table is behind, it has the largest mean, and no simpler form is within one error (today's search, resting, is 0.41 ± 0.11 behind it). **So `known` is the form to be tried in a bot.**
+- **By the manager's rule for the exam:** `known` is above -1 and not behind at any of the three, with and without resting. The other half of that rule, the exam kit's chance table, isn't worked out here.
+- **The manager's guess was right about today's search:** its loss comes from where the council is open (-0.72 ± 0.09 in the mean, -1.68 ± 0.20 at `amateur`). Resting mends that. But `known` mends it better, and doesn't need resting: where the council is open it even wins a little more than the file (+0.15 ± 0.05).
+- **Holding back only bets and raises isn't enough:** `raises` is 1.17 ± 0.09 behind `known`, at each table by 5 errors or more. So much of the harm is in calls, checks and folds that the file hardly ever makes. That is a warning for every form of full search with `only=raises`.
+- Without a council `known` is +1.79 ± 0.11 over the plain file, today's search +0.30 ± 0.19.
+- The council was open at 87%, 83% and 46% of the decisions.
+- The rows come from eight machines and agree with this morning's: today's search comes out the same at all three tables, to 0.01.
 
-- **The manager's guess was right about today's search:** its whole loss comes from where the council is open (-1.68 ± 0.20). The council was open at 87% of the decisions.
-- **But `known` mends it without resting.** It is 2.32 ± 0.21 better than today's search on the same rivers, and even where the council is open it wins a little more than the file does (+0.22 ± 0.10).
-- **Holding back only bets and raises isn't enough:** `raises` is 1.37 ± 0.19 behind `known`. So much of the harm is in calls, checks and folds that the file hardly ever makes.
-- Without a council `known` is +2.60 ± 0.23 over the file here (today's search -0.47 ± 0.39), as `claude/anchored-1` found on other sessions (+2.71 ± 0.36).
-
-At `learned` the council is open at only 46% of the decisions, so resting changes little. `known` is ahead without a council too (+1.57 ± 0.16 over the file, today's search +0.62 ± 0.27), and `raises` is again the worst.
-
-The rows agree with this morning's: today's search comes out the same at both, -1.65 ± 0.26 and +0.37 ± 0.23.
+**The plan below was written at 09:11 UTC,** after the run had started and before any of its rows was opened.
 
 **Why now:** the bot with full thinking under the council was opened at 09:00 UTC (`../one_bot/`). At the amateurs' table it is 3.47 ± 1.03 behind the council alone, 2.06 ± 0.71 of it on the river. The hint above says the same of the river (1.65 ± 0.26). So the manager asks: what does river search cost or win under today's council, in these forms?
 

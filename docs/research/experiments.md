@@ -12806,6 +12806,22 @@ A plan with prices for one question: what does full search (flop, turn, river, p
 - No bot changes. What is left to ask: the same with search that keeps away from moves the file hardly ever makes (`runs/anchored/` on `claude/anchored-1`).
 - Seeds 1,319,171 to 1,319,173, practice 1,319,200.
 
+## River search under our best bot's council: it wins if it keeps away from moves the file hardly ever makes (26 Dec 2026, $0)
+
+**`runs/council_river/README.md`, "Search under the council".** The bot with full search under the council lost 3.47 ± 1.03 at the amateurs' table. So: what does river search cost or win under the council, in which form? The same 12,353 rivers as in the entry above, 200 sessions at each weak table, eight free machines, rule written before any row was opened. bb/100 more than the council alone, our best bot:
+
+| | `amateur` | `formula` | `learned` | Mean |
+| --- | --- | --- | --- | --- |
+| Today's river search | -1.65 ± 0.26 | +0.11 ± 0.30 | +0.37 ± 0.23 | -0.39 ± 0.15 |
+| The same, the file's move wherever the council is open | +0.02 ± 0.17 | +0.63 ± 0.24 | +0.36 ± 0.19 | +0.34 ± 0.12 |
+| **`known=0.01`: never a move that the file makes under 1% of the time** | +0.67 ± 0.14 | +0.47 ± 0.14 | +1.11 ± 0.14 | **+0.75 ± 0.08** |
+| `known=0.01&only=raises`: the same for bets and raises alone | -0.71 ± 0.25 | -0.18 ± 0.19 | -0.39 ± 0.21 | -0.42 ± 0.13 |
+
+- **Yes for `known=0.01`** (9 errors, 2.5 asked, ahead at every table). Resting where the council is open adds nothing to it (-0.15 ± 0.05).
+- Today's search loses where the council is open, by overruling it. Holding back only rare bets and raises isn't enough: 1.17 ± 0.09 behind.
+- No bot changes. It says nothing about the turn, the flop or strong tables. Whether such a bot is adopted is for the exam.
+- Seeds 1,319,171 to 1,319,173, practice 1,319,200.
+
 ## One tree after the flop shared by many lines: more bet sizes for less memory, but a near miss (26 Dec 2026, $0)
 
 `runs/shared_tree/README.md`. Two hands that reach the flop with the same players, the same last raiser and about the same money use one copy of everything that comes after. The engine's part, with limped hands, is tested and in `abstract_game` and `blueprint`. Four free machines, 40 minutes a file, 60 card groups, the rule written before any file was trained and read once (06:47 UTC). bb/100 minus today's tree:
