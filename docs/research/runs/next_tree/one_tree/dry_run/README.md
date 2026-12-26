@@ -6,7 +6,7 @@
 | **What comes after `wide`'s training** (small form, the exam's tables, BR6) | There, 11:09 to 11:12 | **Passed** |
 | **`five`, the short start** | Here at 10:49 and there at 11:13 | **Passed, both** |
 | **`five`, from start to end** | There, commit `3766daae`, 11:13 to 11:36 | **Passed** |
-| Both again, with the small form and the engine of main as of 11:33 | There | **Asked for**, below |
+| **The last look: both again,** on the commit of main that will be launched, now with the small form | There | **Still to come**, below |
 | `six`, from start to end | Here, 06:51 to 07:46 | Passed. That tree is out since 09:10 (`../README.md`, top) |
 
 I have looked over the other machine's reports myself (11:15 UTC); they lie on its branch, `claude/exam-thinker-lines-5`, in `dry_run/reports/`, and both whole runs are in `report.json` here too. What they show:
@@ -18,7 +18,7 @@ I have looked over the other machine's reports myself (11:15 UTC); they lie on i
 
 **None of this says how strong or how fast the real run is.** The files had minutes of training and 5 card groups.
 
-**Since that commit the engine is the same, and the job's code has one addition: the small form** (11:35 UTC, `../README.md`, the kit, 13). It is off unless the settings ask for it. It is tried whole in one more run, below. `../LAUNCH.md`, part B, point 6, has the command that shows what has changed. #424 changed only the home bot and the Python door.
+**Since that commit two things have changed:** new engine code from main (#425), and in the job's code one addition, the small form (11:35 UTC, `../README.md`, the kit, 13), which is off unless the settings ask for it. The last look tries both, below. `changed.sh` shows what has changed since the newest last look. #424 changed only the home bot and the Python door.
 
 ## The dry runs on another machine: the commands
 
@@ -48,20 +48,17 @@ tail -3 ~/one-tree-dry/reports/steps.txt
 
 **The kit has closed after step 4** (11:15 UTC). Step 5 is the whole run that `LAUNCH.md` asks for before a launch with `five`.
 
-**One more run of each tree is asked for (11:42 UTC): with the small form, and with main's newest engine.** Two things have changed since the first round: the training's machine also makes the small form of its last file (`../README.md`, the kit, 13), and #425 brought new engine code to main at 11:33 UTC. This branch has both. First `wide`, then `five` with the same command and the other word (10 and 22 minutes the first time; the program is built once before, a few minutes):
+**The last look: both trees once more, on the commit of main that will be launched.** It is needed: main has had new engine code since the first round (#425), and the training's machine now also makes the small form of its last file (`../README.md`, the kit, 13). From a checkout with that commit in it, the same folder, first `wide`, then `five` with the other word. It builds the program again first (a few minutes), and the runs took 10 and 22 minutes the first time:
 
 ```
-git fetch -q origin claude/next-tree-1 && git merge --no-edit FETCH_HEAD
 setsid nohup bash docs/research/runs/next_tree/one_tree/dry_run/elsewhere.sh ~/one-tree-dry wide > ~/one-tree-dry-last.txt 2>&1 < /dev/null &
 ```
 
-It has passed if `steps.txt` says `THE LAST LOOK HAS PASSED:`, the tree and the commit, and the report (`report-wide.json`, `report-five.json`) has a `small_form` with `"different": 0`. Please push the reports after each of the two. The rehearsal itself asks the engine once more, on the copy in the bucket, and checks that the small form went up after everything else.
-
-**The last look, whenever the engine or the job's code has changed before the launch.** A checkout of the commit that will be launched, the same folder, and the tree's name behind it. It builds the program again if anything under `engine` has changed, runs that tree from start to end, and ends with `THE LAST LOOK HAS PASSED`, the tree and the commit. About 15 minutes (`wide`'s whole run took 10 there, a build 2):
-
-```
-setsid nohup bash docs/research/runs/next_tree/one_tree/dry_run/elsewhere.sh ~/one-tree-dry five > ~/one-tree-dry-last.txt 2>&1 < /dev/null &
-```
+- **It has passed** if `steps.txt` says `THE LAST LOOK HAS PASSED:`, the tree and the commit, and the report (`report-wide.json`, `report-five.json`) has a `small_form` with `"different": 0`. The rehearsal itself asks the engine once more, on the copy in the bucket, and checks that the small form went up after everything else.
+- **Please push the reports after each of the two,** `steps.txt` with them, to `claude/exam-thinker-lines-5`: `changed.sh` reads the commit there, and `../LAUNCH.md`, part B, point 6, asks it before the money.
+- **If that machine is free before the commit exists:** `wide` from this branch is worth its 15 minutes. The small form has passed its tests here, but it hasn't gone through a whole run yet, and this shows it earlier. It doesn't replace the last look unless `changed.sh` then says that nothing has changed.
+- **If the small form fails there,** I empty one line, `TRAINER_LAST_ARGS` in the settings example, and the run is as it was.
+- **Every later change under `engine` or in the job's code** needs one more such look.
 
 **Where the reports go:** the folder `~/one-tree-dry/reports` (small texts), into `docs/research/runs/next_tree/one_tree/dry_run/reports/` of your own branch, please once after step 4 and once at the end. After a `FAILED` right away. Then `~/one-tree-dry` can go.
 

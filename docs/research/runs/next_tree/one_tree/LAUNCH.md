@@ -86,13 +86,13 @@ caffeinate -i -t 36000
 3. **The raise to 6** has been read: out.
 4. **The finer cards** (`../longer/PLAN.md`), about 14:40 UTC: with 60 card groups `wide` is at least 0.5 ahead of today's tree among strangers, the mean over both machines, its error beside it. **Under 0.5 no launch,** whichever tree it is.
 5. **The exam's chance** is one half or more: `chances.py`, the row "25%", ends with `HOLDS`.
-6. **The kit:** `ONE TREE KIT: CLOSED`, and `five`'s whole dry run if the word is `five`. If the engine or the job's code has changed since the dry run's commit, first one more dry run (`dry_run/README.md`, "The last look"). This command shows it, and must print nothing. **Now it still names the first dry run and prints what came after it; the new run's commit comes in as soon as that has passed** (asked for at 11:42 UTC):
+6. **The kit:** `ONE TREE KIT: CLOSED`, and the last look has passed with the chosen tree (`dry_run/README.md`), on the code that will be launched. This shows it, with `wide` for `five` if that is the word:
 
 ```bash
-cd ~/pokerscribe && git fetch -q origin && git diff --stat 3766daaef42a57dc97c97ec8dbf9d365e6841ff1 HEAD -- engine tools/{big_tree,cloud,fast_trainer,full_size,going_on,hands_file,multiway_guard.py,s1b_b,s1b_bp2,s1b_r0s} ':!engine/crates/play/*' ':!engine/crates/py/*' ':!tools/*/tests/*' ':!*.md'
+cd ~/pokerscribe && bash docs/research/runs/next_tree/one_tree/dry_run/changed.sh five
 ```
 
-`bad object` means that git doesn't have the dry run's commit: `git fetch origin claude/next-tree-1`, then again. What the command leaves out (the home bot, the Python door, the kit's tests, texts) isn't built or run on the rented machine.
+It must say `NOTHING HAS CHANGED since the last look on` and a commit. It takes that commit itself, always the newest last look's, from the reports of the machine that ran it. After `CHANGED` or `NO LAST LOOK YET`: no launch, first one more last look. What it leaves out (the home bot, the Python door, the kits' tests, texts) isn't built or run on the rented machine.
 
 **B1. Launch. This spends the money.** For `five`:
 
