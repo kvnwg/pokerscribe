@@ -10,10 +10,10 @@
 | **The last look at `wide`, with the small form** | There, `01f82df7` (the manager's next package), 12:14 to 12:26 | **Passed** |
 | **The last look at `five`, with the small form** | There, the same commit, 12:26 to 12:50 | **Passed** |
 | **The last look at `five` on today's main** (#428, more than 256 card groups) | There, `ab13bf46e`, 12:52 to 13:16 | **Passed** |
-| **The last look at `wide` on today's main** | There, the same commit, since 13:16 | Running |
-| **`five` with finer card groups** (below) | There | Not yet |
+| **The last look at `wide` on today's main** | There, the same commit, 13:16 to 13:27 | **Passed** |
+| **`five` with finer card groups** (below) | There, since 13:27 | Running |
 
-I have looked over the other machine's reports myself (11:15 UTC); they lie on its branch, `claude/exam-thinker-lines-5`, in `dry_run/reports/`, and `report.json` here has the newest last look at each of the two trees (`five` on `ab13bf46e`, `wide` on `01f82df7`). What the first round showed:
+I have looked over the other machine's reports myself (11:15 UTC); they lie on its branch, `claude/exam-thinker-lines-5`, in `dry_run/reports/`, and `report.json` here has the newest last look at each of the two trees (both on `ab13bf46e`). What the first round showed:
 
 - **`wide`:** the tree that was asked for, no line shared, 26,545,710 decision points, the same as in `../counts.txt`. The first machine was stopped as Google stops a Spot machine, at round 174,246. The second one had an empty disk and went on at that very round. Files after 160,000, 300,000 and 440,000 rounds, each with its matches and fcpa6. The last file didn't get through at first and went up at the next start. The outcome is `trained`.
 - **After it:** the small form gives the same file back byte for byte (974,940,372 bytes, small 115,634,660), both forms play the same hands, and the exam's three tables and BR6 run with it.

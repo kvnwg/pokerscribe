@@ -1,6 +1,6 @@
 # One tree, trained once at full size: the proposal ($0 so far, nothing launched)
 
-**ONE TREE KIT, FINER CARDS: DRY RUN, PLEASE e694c0d33 (13:10 UTC, 26 December).** The engine of the manager's next package (`ab13bf46e`, #428) is in it, so one merge is enough. `five` can be launched with finer card groups by one word more, `--cards flop`, `flopturn` or `flopriver`. **It isn't tried yet: the dry run is the next step,** on the other machine, 45 minutes (estimated).
+**ONE TREE KIT, FINER CARDS: DRY RUN, PLEASE e694c0d33 (13:10 UTC, 26 December).** The engine of the manager's next package (`ab13bf46e`, #428) is in it, so one merge is enough. `five` can be launched with finer card groups by one word more, `--cards flop`, `flopturn` or `flopriver`. **Its dry run has been running on the other machine since 13:27 UTC,** about 45 minutes (estimated). Until it has passed, no launch with finer cards.
 
 ```
 git fetch -q origin claude/next-tree-1 && git merge --no-edit FETCH_HEAD
@@ -17,7 +17,7 @@ setsid nohup bash docs/research/runs/next_tree/one_tree/dry_run/elsewhere.sh ~/o
 **ONE TREE KIT WITH 200 GROUPS: CLOSED, and on main since #427 (`91683c0d6`).** Nothing is launched, nothing rented.
 
 - **All dry runs have passed, and both last looks with the small form** (`wide` 12:26, `five` 12:50 UTC, both on `01f82df7`). I have read the reports. `five`: 28,728,732 decision points, stopped at round 173,732 and gone on at that very round on an empty disk, the last file held up once and then sent, its small form 69 MB instead of 851 with not one of 425,336,075 numbers different.
-- **`five` can be launched from main as it is now (#428):** its last look has passed on that engine (13:16 UTC, `ab13bf46e`; I have read the report). **`wide`'s runs since then,** through at about 13:30. Until it has passed, `wide` can be launched from #427: `git switch --detach 91683c0d6` in place of `git switch main` and the pull in `LAUNCH.md`, A1, and nothing else is different. `changed.sh` there compares with the newest look at `wide`, which is still the one that fits.
+- **Both trees can be launched from main as it is now (#428):** their last looks have passed on that engine (`five` 13:16, `wide` 13:27 UTC, both on `ab13bf46e`; I have read the reports), and `changed.sh` says `NOTHING HAS CHANGED` for both.
 
 **LAUNCH PAGE READY 3f1807cce (11:10 UTC): `LAUNCH.md`.** Part A can be done on the Mac as soon as the kit is closed and on main: about 20 minutes, $0, for both trees at once. Then one command is left. The exam's steps and those of the check for holes stand there too, and both have their kits.
 
