@@ -1,6 +1,6 @@
 # Is our bot better than one somebody whips up in a week?
 
-**Status: the week bot is sealed (25 December 2026, 23:48 UTC). The matches come next.** $0, offline.
+**Status: the week bot is sealed (25 December 2026, 23:48 UTC). The matches are running.** $0, offline.
 
 ## Part 1: how the week bot is made
 
@@ -65,8 +65,16 @@ The weak players are the exam's **tuning** ones (1,316,671) and the folk's **ope
 held-out ones. At the tables the council's own models come from, the kind it would be too good at is left out, as in our own tests: formula
 `kinds=TDR`, amateur `GTD`, learned `GR`. Practice and speed: 1,318,901 and up, never counted.
 
-**Sizes**: wanted are errors of about 3 bb/100 in a and b, and 3 to 4 a kind in c. The sessions are fixed by a short practice
-run (its speed and its spread) and written here before the first counted hand: **SIZES**.
+**Sizes**, fixed at 00:23 UTC on 26 December after a practice run of 8 to 24 sessions each (its figures don't count), before the
+first counted hand. Sessions of 300 hands, in this order:
+
+| | Sessions | Hands in the seat | Expected error, bb/100 |
+|---|---:|---:|---:|
+| a1, five times our file alone | 2,400 | 720,000 | 1.3 |
+| b, both of ours among five week bots | 600 | 180,000 each | 2.3 (between the two much less) |
+| a2, five times our file with the council | 500 (the first 500 of a1's cards) | 150,000 | 3 |
+| c, each of the four kinds | 1,000 | 300,000 each | 2.5 between two versions |
+| d, the small bot, five times our file alone | 2,400 | 720,000 | 1 |
 
 **Read once.** What counts as clear: 2.5 standard errors. Every refused question, unusable answer and illegal move is counted;
 more than a handful would mean a bug in the seat, to be found first. Then the 20 hands in which the week bot loses most to ours are looked at.
