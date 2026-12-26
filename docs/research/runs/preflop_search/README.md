@@ -173,6 +173,16 @@ The first one's mistake was again luck: 241,000 kinds of flop with about 112 han
 
 **How long it trains** is read on practice cards only (1,319,031 to 1,319,040): the patch is saved on the way, and it is long enough when twice the time brings nothing that the instrument sees.
 
+**How it is made** (measured on this container's 4 cores):
+
+| Step | Program | Time | Result |
+| --- | --- | --- | --- |
+| 1. Which flops with two players the training reads | `patch_make --missing` | 3 minutes | 400 of 8,887 starts hold 98% of the questions |
+| 2. What these are worth, all 169 x 169 pairs of hands at once on each of 600 boards, corrected by the exact chances all in | `flop_starts shares` (`engine/crates/search/src/shares.rs`) | 10 minutes, with other work beside it | 46 MB |
+| 3. The patch | `patch_make` | 24 minutes, 200,000 rounds a second and more, 169 hands a round | Read below |
+
+Step 2 is new. The search's own tables deal one pair of hands and one board at a time: for these 400 flops that would have taken more than an hour. On 40 flops the two agree: 0.0005 of a pot apart on average.
+
 ## Seeds
 
 Block 1,319,001 to 1,319,040, "preflop-search", in `docs/research/seeds.json`, registered before the first counted hand.

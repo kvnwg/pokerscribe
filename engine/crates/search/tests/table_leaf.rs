@@ -426,3 +426,46 @@ fn a_flop_solve_at_a_table_values_its_leaves_from_the_tables() {
         "the tables change the solve"
     );
 }
+
+/// [`search::shares`]: every pair of hands on each board at once says what deals of one pair at a time do.
+#[test]
+fn shares_of_all_hands_at_once_are_those_of_single_deals() {
+    let bp = blueprint();
+    let leaves = TableLeaves::new(&bp, Start::Flop);
+    let all = leaves.leaf_nodes(Start::Flop);
+    let nodes = [all[0], all[all.len() / 2], all[all.len() - 1]];
+    let (boards, deals) = if cfg!(debug_assertions) { (100, 20_000) } else { (8_000, 4_000_000) };
+    let made = search::shares::shares(&leaves, &nodes, boards, 3, |_| ());
+    assert_eq!(made.nodes, nodes);
+    let again = search::shares::shares(&leaves, &nodes, boards, 3, |_| ());
+    assert!(made.values.iter().zip(&again.values).all(|(a, b)| (a - b).abs() < 1e-4), "the same boards, the same shares");
+    let config = BuildConfig { deals, seed: 4, start: Start::Flop, ..Default::default() };
+    let part = build_part(&leaves, &nodes, &config, &|| false, |_| ()).unwrap();
+    let pairs = &search::preflop::class_tables().pairs;
+    for (n, &node) in nodes.iter().enumerate() {
+        let ours = made.node(node).unwrap();
+        let theirs = &part.q[n * part.node_values..][..169 * 169];
+        // Over all pairs, and over those where one player holds a pair, or two suited cards.
+        type Kind = fn(usize) -> bool;
+        let kinds: [Kind; 3] = [|_| true, |c| c / 13 == c % 13, |c| c / 13 < c % 13];
+        for (k, kind) in kinds.iter().enumerate() {
+            for first in [true, false] {
+                let (mut sums, mut weight) = ([0.0f64; 2], 0.0);
+                for (cell, w) in pairs.iter().enumerate().filter(|x| kind(if first { x.0 / 169 } else { x.0 % 169 })) {
+                    sums[0] += w * f64::from(ours[cell]);
+                    sums[1] += w * f64::from(theirs[cell]);
+                    weight += w;
+                }
+                let gap = (sums[0] - sums[1]) / weight;
+                let most = if cfg!(debug_assertions) { 0.15 } else { 0.03 };
+                assert!(gap.abs() < most, "node {node}, kind {k}, first {first}: {gap}");
+            }
+        }
+    }
+    let path = std::env::temp_dir().join(format!("shares-{}", std::process::id()));
+    made.save(&path).unwrap();
+    assert_eq!(search::shares::Shares::load(&path).unwrap(), made);
+    std::fs::write(&path, b"PSSHARE1 and nothing").unwrap();
+    assert!(search::shares::Shares::load(&path).is_err());
+    std::fs::remove_file(&path).unwrap();
+}

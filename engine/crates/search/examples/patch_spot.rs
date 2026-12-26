@@ -66,7 +66,14 @@ fn main() -> Result<(), String> {
     let line: Vec<u32> = args["--line"].split(',').map(|w| w.parse().expect("a number")).collect();
     let (deals, seed) = (number("--deals", 1_000_000), number("--seed", 1));
     let config = Config::new(&[10_000; 6], 50, 100, 0, 0).expect("a table");
-    let me = (3 + line.len()) % 6;
+    let me = {
+        let mut state = State::from_seed(&config, seed);
+        for &w in &line {
+            let action = match w { 0 => Action::Fold, 1 if state.legal_actions().check => Action::Check, 1 => Action::Call, x => Action::RaiseTo(x) };
+            state.apply(action).map_err(|e| format!("--line: {e:?}"))?;
+        }
+        state.current_player().ok_or("--line: nobody is to act")?
+    };
     // By class and move: weight, weight x how much more often the arm makes it, that x its value, and the square of the hand's whole gain.
     type Sums = Vec<[[f64; 3]; 4]>;
     let (sums, [n, gain, squares]) = (0..deals)
