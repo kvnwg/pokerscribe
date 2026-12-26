@@ -26,3 +26,5 @@ Here: `train-1319017.out`, `steps.txt`, and of the learners `evals/` and `runs/*
 
 A first start at 12:23 UTC with 150 minutes was stopped after a minute and a half, in the step that lists the flops, before the training. Started again from nothing at 12:25 UTC. Rounds and minutes both go beside the figures.
 If it would run past 17:30 UTC, a headline says so.
+
+12:53 UTC: the training step began at 12:40, and in its second six minutes it played 76 million rounds. This machine is faster than the first (about 100 minutes instead of 150), so it ends at **about 14:20 UTC**. The learners follow.
