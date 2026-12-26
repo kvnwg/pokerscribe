@@ -116,6 +116,7 @@ impl Remembers for Acts {
 }
 
 /// How a bot plays.
+#[derive(Clone)]
 pub enum Plays {
     /// It says its chances for every hand it could hold.
     Every(Shared),
@@ -128,6 +129,7 @@ pub enum Plays {
 }
 
 /// A bot that is measured against the plain file.
+#[derive(Clone)]
 pub struct Arm {
     pub plays: Plays,
     /// It plays as the file before the flop. Checked at every decision with the hand that was dealt.

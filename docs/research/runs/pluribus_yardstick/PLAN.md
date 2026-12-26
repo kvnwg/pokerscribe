@@ -102,3 +102,28 @@ The first look was at 12:15 UTC (`README.md`, "The first rough answer"). The pla
 | `formula`, `amateur`, `learned` | 140, 125, 135 | 500, 450, 450: all that the search match has |
 
 They are read once, with everything from the first look in them, when all are full or at 06:00 UTC on 27 December, whichever comes first. The reading rule doesn't change.
+
+## D face to face (the rule, written at 12:31 UTC on 26 December, before the first counted hand)
+
+**In one sentence:** `full` was behind the yardstick when they met. D is `full` that never makes a move its book hardly ever makes. Is D behind too?
+
+Asked for by the manager at 12:23 UTC, after the first look. $0, three free machines.
+
+| Row | Who sits where | Seed |
+| --- | --- | --- |
+| `d-among-yards` | one D among five yardsticks | 1,319,141 |
+| `yard-among-d` | one yardstick among five D | 1,319,142 |
+
+- **D:** `full` with `known=0.01` (`../anchored/full/README.md`). **The yardstick** is the frozen one.
+- **The engine is a new one:** this branch, with `claude/anchored-1` (D) and the faster search of `claude/weak-seats-1` (e607d24be) merged in. Before it counts, table numbers that the frozen engine has played have to come out the same to the last digit, and 80 practice hands a row (seed 1,319,124) have to pass the same three limits as every other row among strong bots: `odd` 0, the plain chips within 3 errors of the forks, a spread under 1.5 big blinds.
+- **Who plays what:** both rows run beside each other on every machine, so they grow evenly. Table numbers from 1,000 on the main machine, from 2,000 and from 3,000 on the two helpers (`programs/helper.sh 4` and `5`). No number is begun after 13:34 UTC. All that have begun are played to their end, so the clock can't choose among hands.
+- **Read once, at 13:45 UTC,** with what is there, by `programs/d_read.py`.
+
+**The rule:** half of (what D wins among five yardsticks minus what one yardstick wins among five D). From 2.8 errors on it says **ahead** or **behind**, else **not told apart** with the range of two errors to either side: the same words and the same bar as for `full`.
+
+**Shown beside it, without a rule:**
+
+- The first and the second half of the hands (every machine's numbers in their order, cut in the middle), because `full`'s loss sat in the second half alone.
+- D's figure beside `full`'s -3.51 ± 1.11. The hands are others, so the difference carries both errors.
+
+**What it can't see:** the two are relatives with the same book. It says nothing about strangers, and nothing about the real Pluribus by itself. In the estimate it takes the place of `full`'s figure in the line "face to face" for D, by the same steps as before.
