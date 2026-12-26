@@ -1,6 +1,6 @@
 # Does our thinker get better if the council tells it what the others hold?
 
-**Status, 26 December 2026, 17:50 UTC: built, tested and ready to play from commit `f7be3abbe`. No counted row exists. The rule below was written first.** $0, offline, our own programs only. It adopts nothing.
+**Status, 26 December 2026, 17:50 UTC: built, tested and ready to play from commit `0a038f91c`. No counted row exists. The rule below was written first.** $0, offline, our own programs only. It adopts nothing.
 
 ## Like you're five
 
@@ -122,7 +122,7 @@ python3 docs/research/runs/council_guess/read.py rule docs/research/runs/council
 On another machine, from your own checkout (the rows land there, in `docs/research/runs/council_guess/rows/`):
 
 ```text
-git fetch origin claude/cheaper-safety-1 && git worktree add --detach ~/council-guess f7be3abbe
+git fetch origin claude/cheaper-safety-1 && git worktree add --detach ~/council-guess 0a038f91c
 PART=formula setsid nohup bash ~/council-guess/docs/research/runs/council_guess/helper.sh > ~/council-guess.txt 2>&1 < /dev/null &
 ```
 
