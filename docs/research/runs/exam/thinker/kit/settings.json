@@ -1,5 +1,5 @@
 {
- "about": "The exam of a bot that thinks: our best bot (big-tree with today's council) with search under the council, against the same bot without search. ../PLAN.md says why each number is what it is. Nothing plays as judging until \"judging\" is filled in, and that waits for the owner's yes.",
+ "about": "The exam of a bot that thinks: our best bot (big-tree with today's council) with search under the council, against the same bot without search. ../PLAN.md says why each number is what it is. The owner said yes on 26 December 2026, 08:46 UTC, and the judging seeds are the block that is registered for it (docs/research/seeds.json, exam-thinker-judging).",
  "council": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5",
  "candidate": "C",
  "searchers": {
@@ -7,8 +7,8 @@
   "full": {"search": "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2", "hands": 125000, "seconds": {"strong": 0.85, "formula": 0.8, "amateur": 0.6, "learned": 0.85, "alone": 1.25, "fcpa6": 1.05, "wide-t": 8, "chips": 0.003, "beside": 0.85}},
   "D": {"search": "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01", "hands": 125000, "seconds": {"strong": 0.85, "formula": 0.8, "amateur": 0.6, "learned": 0.85, "alone": 1.25, "fcpa6": 1.05, "wide-t": 8, "chips": 0.003, "beside": 0.85}},
   "D2": {"search": "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01&only=raises", "hands": 125000, "seconds": {"strong": 0.85, "formula": 0.8, "amateur": 0.6, "learned": 0.85, "alone": 1.25, "fcpa6": 1.05, "wide-t": 8, "chips": 0.003, "beside": 0.85}},
-  "C": {"search": "streets=river&blind=0.2&known=0.01", "hands": 50000, "seconds": {"strong": 0.15, "formula": 0.3, "amateur": 0.25, "learned": 0.3, "alone": 0.5, "fcpa6": 0.02, "wide-t": 0.2, "chips": 0.003, "beside": 0.3}},
-  "C-open": {"search": "streets=river&blind=0.2&known=0.01", "rest": "open", "hands": 50000, "seconds": {"strong": 0.15, "formula": 0.3, "amateur": 0.25, "learned": 0.3, "alone": 0.5, "fcpa6": 0.02, "wide-t": 0.2, "chips": 0.003, "beside": 0.3}}
+  "C": {"search": "streets=river&blind=0.2&known=0.01", "hands": 50000, "seconds": {"strong": 0.14, "formula": 0.22, "amateur": 0.2, "learned": 0.2, "alone": 0.42, "fcpa6": 0.01, "wide-t": 0.18, "chips": 0.003, "beside": 0.17}},
+  "C-open": {"search": "streets=river&blind=0.2&known=0.01", "rest": "open", "hands": 50000, "seconds": {"strong": 0.14, "formula": 0.22, "amateur": 0.2, "learned": 0.2, "alone": 0.42, "fcpa6": 0.01, "wide-t": 0.18, "chips": 0.003, "beside": 0.17}}
  },
  "bad": "amateur",
  "file": "big-tree",
@@ -24,7 +24,7 @@
  "files": {
   "big-tree": {"at": "~/bots/big-tree/strategy.bps", "sha256": "05a2ae6814f43a49e8a1cc17c04909ca39b1ba1e10170a34ea6a7f74404d154c", "cards": "k200", "how": "the locked copy, the manager knows how"},
   "small": {"at": "~/bots/stranger/strategy.bps", "sha256": "ae30338d2e5a2024665da76999a0db507550ec75b3290d8b05065c96c1bf67fd", "cards": "k10", "how": "lies in the bucket with the exam's files, the manager has to deliver it"},
-  "second": {"at": "~/bots/second/strategy.bps", "sha256": "d6ae6db9a0b06fe8acaa91ba3a00c025c59d599c670110aced88b9ac23f49287", "cards": "k200-second", "how": "lies in the bucket with the exam's files, the manager has to deliver it. A small form has another sha256: write it here first"},
+  "second": {"at": "~/bots/second/strategy.bps", "sha256": "d6ae6db9a0b06fe8acaa91ba3a00c025c59d599c670110aced88b9ac23f49287", "cards": "k200-second", "how": "lies in the bucket with the exam's files, the manager has to deliver it. A small form has another sha256: small_forms.json"},
   "bot": {"at": "{W}/B/B-small.plcp", "sha256": "5f436fba238fcd84893b41e909980fb197d62d8677d02884c137bac1eea61b03", "cards": "{W}/B/buckets-200", "how": "fetched and made by docs/research/runs/outside_bot/small/get.sh (28.3 GB twice, 50 minutes, 11 GB of memory)"}
  },
  "cards": {
@@ -50,5 +50,5 @@
  "hole finder": null,
  "somebody who fools the notes": null,
  "practice": {"about": "1,318,966 to 1,318,969, never counted, and the tuning range's weak players and practice people", "deals": 1318966, "players": [1316601, 1316602], "people": 1317858},
- "judging": null
+ "judging": {"deals": 1319621, "players": [1316725, 1316726], "people": 1317857}
 }

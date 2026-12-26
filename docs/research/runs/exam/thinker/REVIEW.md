@@ -2,9 +2,26 @@
 
 **Status: the kit for C stands in the next section, the kit as it was first closed (08:40 UTC) after it, then the last look at the plan (05:30 UTC) after it. Under them, unchanged, the review of the third draft that it answers** (verdict there: go, with changes).
 
-## The kit for C, 26 December 2026: what changed since `84fc6b452`, looked at up to `2e1f8689b` (10:05 UTC)
+## The kit for C (`0a654b59c`), 26 December 2026, 10:45 UTC: confirmed
 
-**Nothing wrong found. The word "confirmed" waits for the commit that closes it.** I read every changed line, and played C and C-open on `big-tree` beside the counted runs.
+**The machines may start from 0a654b59c.** I read every line that changed since `84fc6b452`, in two looks: up to `2e1f8689b` (first table) and from there to the closing (second table).
+
+**Three things for whoever starts them,** none of them a fault:
+
+- **After the first hand the exam needs both of our own strangers' files.** They can no longer be taken out of the settings, and without their rows there is never a page. The kit's README says so too.
+- **A machine that begins later must also begin from 0a654b59c,** not from the branch's newest commit, although only a README lies between them. Rows that name two commits aren't read together.
+- **A small form's sha256 may come in later without harm:** it stands outside the settings, every row says which file it was played with, rows of two files of one stranger give no verdict, and the page names the small form.
+
+| The closing change | Right? | How I know |
+| --- | --- | --- |
+| The seeds are filled in | **Yes** | They are the block registered for this exam (on `main`, "exam-thinker-judging"), 28 of its 30 deal seeds are used, each by one part, and the two replayed parts share theirs on purpose. The weak players' seeds, 1,316,725 and 1,316,726, stand in no earlier exam |
+| The candidate, the reading, the size, the limits | **Unchanged** since the first look | Only the seconds a hand came in from the practice. They share out the work and decide nothing |
+| The engine | **Unchanged** since `2e1f8689b` | The same fingerprint, so the practice of the two machines counts for it |
+| Who plays what on 11 machines | **Yes** | Every session of every part exactly once, and both replayed parts wholly on another machine than the first time |
+| A missing stranger's file | **The machine says WAITS and goes on** | Tried with the kit itself on `big-tree`: `formula-1` was played and packed, `small-1` waited, `copies-1` began |
+| The kit's tests | **30 pass** | Run here from 0a654b59c |
+
+**The first look, up to `2e1f8689b` (10:05 UTC).** I played C and C-open on `big-tree` beside the counted runs.
 
 | What changed | Right? | How I know |
 | --- | --- | --- |

@@ -361,7 +361,12 @@ def test_card_tables_can_be_made_before_the_file_comes(cfg, tmp_path, monkeypatc
 def test_no_judging_without_seeds_and_no_two_parts_on_the_same_cards(cfg, tmp_path, monkeypatch):
     monkeypatch.setenv("W", str(tmp_path))
     with pytest.raises(SystemExit, match="no judging seeds yet"):
-        K.play(cfg, ["formula-1"])
+        K.play({**cfg, "judging": None}, ["formula-1"])
+    with open(os.path.join(J.ROOT, "docs", "research", "seeds.json"), encoding="utf-8") as f:
+        text = f.read()
+    # The block is registered, unless this branch is older than the register.
+    assert cfg["judging"] == {"deals": 1319621, "players": [1316725, 1316726], "people": 1317857} and max(p["place"] for p in K.parts(cfg).values()) < 30
+    assert "exam-thinker-judging" not in text or "1319621" in text
     all_ = K.parts(cfg)
     seeds = {"deals": 1000, "players": [1, 2], "people": 3}
     commands = [K.command(cfg, p, 0, 4, seeds, "forks", 4) for p in all_.values()]
@@ -382,7 +387,7 @@ def test_shares_and_pieces_cover_everything_once():
 
 
 def test_the_machines_play_every_session_once(cfg):
-    for n, left_out in ((1, ()), (3, ("attackers",)), (10, ()), (10, ("small", "second")), (25, ("bot",))):
+    for n, left_out in ((1, ()), (3, ("attackers",)), (10, ()), (11, ()), (10, ("small", "second")), (25, ("bot",))):
         dealt = K.machines(cfg, n, left_out)
         want = [name for name, p in K.parts(cfg).items() if not set(K.needs(cfg, p)) & set(left_out) and not ("attackers" in left_out and p["kind"] == "attack")]
         got = {}
@@ -402,14 +407,54 @@ def test_a_file_may_come_in_its_small_form_and_no_other(cfg, tmp_path, monkeypat
     monkeypatch.setenv("W", str(tmp_path))
     at = tmp_path / "strategy.bps"
     cfg["files"]["small"].update(at=str(at), cards="none")
-    for text, right in ((b"the small form", True), (b"something else", False)):
-        at.write_bytes(text)
-        cfg["files"]["small"]["small forms"] = [K.hashlib.sha256(b"the small form").hexdigest()]
-        if right:
-            K.ready(cfg, "small", "")
-        else:
-            with pytest.raises(SystemExit, match="another file"):
-                K.ready(cfg, "small", "")
+    form = K.hashlib.sha256(b"the small form").hexdigest()
+    assert K.small_forms("small") == [] and K.small_forms("second") == [], "nothing is written there yet"
+    fixed = K.made_by(cfg)
+    at.write_bytes(b"the small form")
+    with pytest.raises(K.Waits, match="another file"):
+        K.ready(cfg, "small", "")
+    monkeypatch.setattr(K, "small_forms", lambda name: [form] if name == "small" else [])
+    assert K.ready(cfg, "small", "") == form and K.made_by(cfg) == fixed, "it isn't one of the settings that the first hand fixes"
+    at.write_bytes(b"something else")
+    with pytest.raises(K.Waits, match="another file"):
+        K.ready(cfg, "small", "")
+    # Every row says which file it was played with. Two forms of one file are never read together, nor one that nobody named.
+    whole, got = rows(cfg, {"strong": 2.0})
+    his = [n for n, p in K.parts(whole).items() if p["table"] == "small"]
+    for n in his:
+        got[n][0][0]["files"] = {"big-tree": cfg["files"]["big-tree"]["sha256"], "small": form}
+    text = K.page(whole, got)
+    assert "passes" in text and f"`small` ({form[:8]}...) sat in the small form" in text
+    got[his[0]][0][0]["files"]["small"] = cfg["files"]["small"]["sha256"]
+    assert "only one file of its own may have played" in K.page(whole, got)
+    for n in his:
+        got[n][0][0]["files"]["small"] = "f" * 64
+    assert "only one file of its own may have played" in K.page(whole, got)
+    for n in his:
+        got[n][0][0]["files"]["small"] = cfg["files"]["small"]["sha256"]
+    assert "passes" in K.page(whole, got) and "small form" not in K.page(whole, got)
+
+
+def test_a_part_whose_file_is_missing_waits_and_stops_nobody_else(cfg, tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("W", str(tmp_path))
+    monkeypatch.setenv("SHARE", "1/1")
+    here, played = {"big-tree", "bot", "small"}, []
+
+    def play(cfg, which):
+        for f in K.needs(cfg, K.parts(cfg)[which[0]]):
+            if f not in here:
+                raise K.Waits(f"{f} isn't here")
+        played.append((which[0], os.environ["SHARE"]))
+    monkeypatch.setattr(K, "play", play)
+    jobs = K.machines(cfg, 2)[0][1]
+    ours = [x for x in jobs if "second" in x[0]]
+    with pytest.raises(SystemExit, match="DONE BUT FOR .*second"):
+        K.machine(cfg, 1, 2)
+    assert ours and played == [x for x in jobs if x not in ours] and "WAITS" in capsys.readouterr().out
+    here.add("second")
+    played.clear()
+    K.machine(cfg, 1, 2)
+    assert played == jobs and "ALL DONE" in capsys.readouterr().out
 
 
 def test_the_attackers_play_the_exams_own_deals(cfg, tmp_path, monkeypatch):

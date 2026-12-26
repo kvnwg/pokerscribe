@@ -50,6 +50,12 @@ def words(cfg):
     return {k: v for k, v in cfg["searchers"].items() if k != "about"}
 
 
+def small_forms(name):
+    """The sha256 of a stranger's small form, which may come in after the first hand and before any row of his parts. It stands beside the settings, not in them."""
+    x = json.load(open(os.path.join(HERE, "small_forms.json"), encoding="utf-8")).get(name)
+    return [x] if x else []
+
+
 # --- the parts -----------------------------------------------------------------------------------
 
 def parts(cfg, small=None):
@@ -166,26 +172,31 @@ def say(text):
         f.write(line + "\n")
 
 
+class Waits(SystemExit):
+    """A file that isn't here yet, or isn't known yet. What needs it waits, and the machine goes on with its other parts."""
+
+
 def ready(cfg, name, bins):
-    """Makes sure that a file and its card tables are here and are the right ones."""
+    """Makes sure that a file and its card tables are here and are the right ones. Gives the file's sha256."""
     f, (at, cards) = cfg["files"][name], place_of(cfg, name)
     if not f["sha256"]:
         sys.exit(f"{name}: its sha256 isn't in the settings yet: {f['how']}")
     if at.endswith(".plcp") and not os.path.exists(at) and "get.sh" in f["how"]:
         say(f"{name}: fetching and making it, about 50 minutes")
-        subprocess.run(["bash", os.path.join(ROOT, "docs/research/runs/outside_bot/small/get.sh"), os.path.dirname(at), "4"], check=True, env={**os.environ, "BIN": bins})
+        subprocess.run(["bash", os.path.join(ROOT, "docs/research/runs/outside_bot/small/get.sh"), os.path.dirname(at), "4"], env={**os.environ, "BIN": bins})
     if not os.path.exists(at):
-        sys.exit(f"{name}'s file isn't at {at}: {f['how']}")
+        raise Waits(f"{name}'s file isn't at {at}: {f['how']}")
     seen = os.path.join(work(), "seen.json")
     known = json.load(open(seen)) if os.path.exists(seen) else {}
     mark = f"{at} {os.path.getsize(at)} {os.stat(at).st_mtime_ns}"
-    right = [f["sha256"]] + f.get("small forms", [])
+    right = [f["sha256"]] + small_forms(name)
     if known.get(mark) not in right:
         known[mark] = sha256(at)
         if known[mark] not in right:
-            sys.exit(f"{at} is another file: its sha256 isn't {' or '.join(x[:8] for x in right)}...")
+            raise Waits(f"{at} is another file: its sha256 is {known[mark][:8]}... and isn't {' or '.join(x[:8] for x in right)}...")
         json.dump(known, open(seen, "w"))
     make_cards(cfg, name, bins)
+    return known[mark]
 
 
 def make_cards(cfg, name, bins):
@@ -256,8 +267,7 @@ def play(cfg, which):
         sys.exit("a counted hand is played by the programs that kit.sh builds from the commit named in README.md, unchanged: no BIN=, and nothing of engine/ edited")
     for name in which:
         part = all_[name]
-        for f in needs(cfg, part):
-            ready(cfg, f, bins)
+        mine["files"] = {f: ready(cfg, f, bins) for f in needs(cfg, part)}
         head = os.path.join(rows, name + ".json")
         if os.path.exists(head) and json.load(open(head)) != mine:
             sys.exit(f"{name} was begun with other settings or another engine: {head}. Nothing is mixed")
@@ -362,12 +372,23 @@ def best_way(cfg, part):
     return max(WAYS.index(w) for w in cfg["ways"][kind].split(","))
 
 
+def played_with(got):
+    """The files that the rows were played with: their sha256s by name."""
+    out = {}
+    for name, x in ((n, x) for hs, _ in got.values() for h in hs for n, x in h.get("files", {}).items()):
+        out.setdefault(name, set()).add(x)
+    return out
+
+
 def measured(cfg, got, all_):
     """The figures, and what is wrong with the rows. The figures are of both minus council, of the attackers what they win more from both than from the file."""
     figs, wrong, notes = {}, [], []
-    heads = [h for hs, _ in got.values() for h in hs]
+    heads = [{k: v for k, v in h.items() if k != "files"} for hs, _ in got.values() for h in hs]
     if any(h != heads[0] for h in heads):
         wrong.append("the rows were made with different settings or engines")
+    for name, files in played_with(got).items():
+        if len(files) > 1 or name in cfg["files"] and files - {cfg["files"][name]["sha256"], *small_forms(name)}:
+            wrong.append(f"{name}: rows of {' and '.join(sorted(x[:8] for x in files))}, and only one file of its own may have played")
     if heads and heads[0]["settings"] != made_by(cfg)["settings"]:
         wrong.append("the rows were made with other settings than these")
     for name, part in all_.items():
@@ -557,6 +578,8 @@ def page(cfg, got):
              ""] if cfg["read"] != cfg["known"]["read"] else []
     from_ = sorted({h["commit"] for hs, _ in got.values() for h in hs if "commit" in h})
     commits = [f"Played from commit {' and '.join(from_)} on every machine, by programs built from it.", ""] if from_ else []
+    as_small = sorted(n for n, x in played_with(got).items() if n in cfg["files"] and x != {cfg["files"][n]["sha256"]})
+    commits += [f"{' and '.join(f'`{n}` ({small_forms(n)[0][:8]}...)' for n in as_small)} sat in the small form of the file, named after the exam had begun and before any hand of its own parts.", ""] if as_small else []
     lines = top + [f"# The exam of our best bot with search (`{cfg['candidate']}`): {headline(cfg, said)}", "", *commits, *holes(cfg, figs), "", *beside(cfg, figs), "", *other, "Why this verdict:", "", *[f"- {w}" for w in why], "",
                    "This bot's first try." if not tries else f"This bot's try number {len(tries) + 1}. Before it: " + "; ".join(tries) + ".", "",
                    "bb/100 that search adds to our best bot in the same seat on the same cards, one standard error after the ±.", "",
@@ -660,6 +683,21 @@ def machines(cfg, n, left_out=()):
     return list(zip(load, [a + b + c for a, b, c in zip(work_, last, end)]))
 
 
+def machine(cfg, i, n, left_out=()):
+    """Plays what the i-th of n machines has to. A part whose file isn't here waits and stops nobody else; the same command goes on with it later."""
+    waiting = []
+    for name, share in machines(cfg, n, left_out)[i - 1][1]:
+        os.environ["SHARE"] = share
+        try:
+            play(cfg, [name])
+        except Waits as why:
+            waiting.append(name)
+            say(f"{name} WAITS, and the others go on: {why}")
+    if waiting:
+        sys.exit(f"DONE BUT FOR {', '.join(waiting)}: the same command again when the file is here")
+    say(f"machine {i}/{n}: ALL DONE")
+
+
 def hours(cfg, numbers):
     """From the start to the last row for every candidate."""
     longest = lambda c, n, *without: max(h for h, _ in machines(c, n, without))
@@ -688,10 +726,7 @@ if __name__ == "__main__":
         print(f"\nFrom the start to the last row: {max(h for h, _ in out):.1f} hours")
     elif what == "machine" and rest:
         i, n = map(int, rest[0].split("/"))
-        cfg = settings()
-        for name, share in machines(cfg, n, rest[1:])[i - 1][1]:
-            os.environ["SHARE"] = share
-            play(cfg, [name])
+        machine(settings(), i, n, rest[1:])
     elif what == "cards" and rest:
         for name in rest:
             make_cards(settings(), name, os.path.join(ROOT, "engine/target/release"))
