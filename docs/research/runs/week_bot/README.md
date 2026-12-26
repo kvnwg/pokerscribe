@@ -46,6 +46,20 @@ the rake is only counted. The rake was counted in the first 200 sessions of the 
 The week bot plays more hands and so pays about half as much again as we do. After rake our file with the council is clearly ahead at two tables of four, the week bot at one. The plain average of the
 four (not planned beforehand): we are 6.4 ± 1.3 ahead. Our file alone stays behind the week bot at three of the four.
 
+**Seventh (06:00 UTC): the play table's small bot**, in the week bot's place among five of our file alone: **-6.70 ± 1.07** (720,000 hands), a clear loss. The week bot stood at
+-0.40 ± 1.17 in the same place, so such a table does tell a weaker bot from a level one.
+
+**Eighth (06:12 UTC): the trick with the tiny bet, first quarter.** People who bet one big blind after the flop instead of checking turn our file's gain into a loss
+(`docs/research/runs/adapting/README.md` on the branch claude/people-kind-1). The week bot in the same seat with the same people and cards, 500 sessions of 1,000 hands, bb/100:
+
+| Who sits there | The week bot | Our file alone |
+|---|---:|---:|
+| The folk as they always play | +34.2 ± 2.4 | +23.1 ± 1.6 |
+| The folk, betting one big blind instead of checking | +13.2 ± 2.3 | **-7.9 ± 1.5** |
+| What the trick costs | -21.0 ± 1.9 | -31.1 ± 1.4 |
+
+**The week bot falls for it too, but less (by 10.1 ± 2.4), and it still wins.** Of the 2,000 sessions planned, 1,500 are still to come; the final figure will be all 2,000.
+
 **Why we fold hands that the week bot wins with**: [why/README.md](why/README.md).
 
 ## Part 1: how the week bot is made
