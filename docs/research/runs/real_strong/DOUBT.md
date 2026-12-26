@@ -1,11 +1,40 @@
 # Question 2 in chips: should our search doubt its guess more?
 
-**State, 26 December 2026, 18:05 UTC: ready to play, no row is played yet.** The manager has read the plan, given the seeds and left the rule as it stands (17:46 UTC).
+**Answer, 26 December 2026, 21:32 UTC: NO, for both candidates. 20% stays.** Every row was whole and read once, by the rule below. Only the weak kinds' line is still being played (claude/cheaper-safety-1). It can't change the answer: a yes needs all three lines, and the first two say no.
 
 ## In plain words
 
 Our search looks at what the others did and guesses which cards they hold. It doesn't trust that guess all the way: a part of it says "or any cards at all". Today that part is 20%. When we looked at real strong players' hands ([README](README.md), question 2), 35% came nearer to their
-real cards on the river. But a better guess isn't always more chips. An earlier try came nearer to the cards and lost money. So now we count chips.
+real cards on the river. But a better guess isn't always more chips. An earlier try came nearer to the cards and lost money. So now we counted chips. **It is the same again: nearer to the cards, and fewer chips.**
+
+## The answer
+
+**Doubting more gets nearer to the cards and loses chips.** bb/100 against today's 20%:
+
+| Line of the rule | Candidate 1, `C`: 35% on the river | Candidate 2, `D`: 20 / 25 / 35 |
+| --- | ---: | ---: |
+| 1. The two strangers, wanted: 2.5 errors above zero | **-0.17 ± 0.03: no** | **-0.13 ± 0.06: no** |
+| 2. The strangers and the copies, wanted: 2 errors above zero | **-0.28 ± 0.03: no** | **-0.26 ± 0.04: no** |
+| 3. Weak kinds, wanted: not 2 errors behind | still played | still played |
+| The manager's stricter line: not 2 errors behind among copies | -0.49 ± 0.05: not held | -0.52 ± 0.06: not held |
+
+Table by table, 36,000 hands each for `C` and 6,000 for `D`:
+
+| Five others | `C`: 35% | `C`: 50% | `C`: 5% | `D`: 20 / 25 / 35 | `D`: 20 / 20 / 35 | Bits nearer with 35%, river (`C`) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| The outside bot | -0.21 ± 0.04 | -0.40 ± 0.06 | +0.21 ± 0.05 | -0.09 ± 0.09 | -0.10 ± 0.08 | +0.044 ± 0.003 |
+| Our small older stranger | -0.13 ± 0.03 | -0.32 ± 0.05 | +0.06 ± 0.04 | -0.17 ± 0.07 | -0.14 ± 0.07 | +0.098 ± 0.003 |
+| Copies | -0.49 ± 0.05 | -1.02 ± 0.10 | +0.47 ± 0.04 | -0.52 ± 0.06 | -0.48 ± 0.05 | -0.225 ± 0.001 |
+| **The outside bot, straying** (beside) | **-0.06 ± 0.03** | -0.10 ± 0.04 | +0.07 ± 0.04 | **+0.02 ± 0.05** | -0.02 ± 0.04 | +0.103 ± 0.003 |
+
+- **The straying table, as hard for us to guess as the professionals: doubt doesn't win there either.** 35% is 2 errors behind for `C` and level for `D`. With the strangers' loss that is the last line of the table under "Why the straying one": the better guess doesn't pay. **Case closed for more doubt.**
+- **The harder somebody is to guess, the less doubt costs:** half a big blind among copies, a sixth at the strangers, about nothing at the straying one. But it never turned into a gain.
+- **The turn's 25%** is worth hardly anything: -0.03 (outside bot), -0.01 (small stranger), -0.05 (copies) and +0.01 (straying), each ± 0.02 or less.
+- **5% goes the other way:** clearly ahead at the outside bot and among copies, a little (under 2 errors) at the other two tables. That line decided nothing here. It agrees with `../strong_guess/`, where a lab file showed the same twice. It isn't a new candidate: under the council 5% lost 0.23 ± 0.04 at `learned` (`../council_river/`), and it opens us more to an
+  attacker. That is why the bot has 20%.
+- **What our search wins at all,** so that one sees the scale: over the plain file, river `C` +1.79 ± 0.21 (outside bot), +2.01 ± 0.20 (small stranger), +3.30 ± 0.22 (copies), +1.07 ± 0.16 (straying). The question of the share is worth a tenth of that.
+- **Checks:** 600 numbers of `C-small` and 65 of `D-strays` were played on two machines and are the same figure for figure. All tests of `search`, `exam` and `council` pass (594).
+- **Not needed now:** the repeat on fresh cards. Seeds 1,319,943 to 1,319,946 were never used and are free again.
 
 ## What is tried
 
@@ -67,6 +96,8 @@ dealt. Mine asks that doubt wins more at the strangers than it costs among copie
 
 **No, for both candidates.** On a small lab file less doubt was better in chips: 5% beat 20% by 0.26 ± 0.06 at the outside bot's table and by 0.53 ± 0.05 among copies (`../strong_guess/README.md`). If that goes on in a straight line, 35% loses about 0.3 at the outside bot and 0.5 among copies. The turn's part
 of candidate 2 should be a few hundredths. I give a yes one chance in ten.
+
+(What came: no for both; 0.21 and 0.49 lost; the turn's part 0.05 at most.)
 
 ## Why the straying one
 

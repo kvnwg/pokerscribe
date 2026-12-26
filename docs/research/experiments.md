@@ -13262,9 +13262,22 @@ The play table takes the mend by itself if it lies in the folder of the strategy
 | 3. Bits our file misses at a decision, foreseeing their moves | 0.00 | 0.55 | **0.59** | **0.76** | 1.8 to 2.1 |
 
 - **The council takes real strong players for weak ones now and then,** more than the 3% allowed, but could play another move at only 1 decision in 180.
-- **On the river 35% "any hand" guesses their cards better than today's 20%,** by 6 errors at Pluribus and 18 at the five. A better guess isn't more chips: that is `runs/real_strong/DOUBT.md`.
+- **On the river 35% "any hand" guesses their cards better than today's 20%,** by 6 errors at Pluribus and 18 at the five. A better guess isn't more chips: see the next entry.
 - **The outside bot is the best copy of a real strong player that we have.** By the rule it is as far from our file as Pluribus on all counts. The professionals are further. If it plays one decision in ten as if it held other cards, all twelve figures of question 2 fall on theirs.
 - **What it can't say:** one robot of 2019 and one circle of professionals, and nothing in chips.
+
+## Should our search doubt its guess more? No: nearer to the cards, fewer chips (26 Dec 2026, $0)
+
+**`runs/real_strong/DOUBT.md`.** Real strong players' river cards are guessed better with 35% "any hand" than with today's 20%. Tried in chips on fresh cards, every river and turn worked out over all hands. Rule before any row, each row read once: **no for both candidates, 20% stays.** bb/100 against 20%:
+
+| | The two strangers | With the copies | The outside bot, straying (as hard to guess as the professionals) |
+| --- | ---: | ---: | ---: |
+| `C`, 35% on the river | -0.17 ± 0.03 | -0.28 ± 0.03 | -0.06 ± 0.03 |
+| `D`, 20 / 25 / 35 on flop, turn and river | -0.13 ± 0.06 | -0.26 ± 0.04 | +0.02 ± 0.05 |
+
+- **More doubt never won,** not even at the table that is as hard to guess as the five professionals. 5% stood beside it and was ahead at every strong table, as in `runs/strong_guess/`; under the council it lost at a weak one, so it isn't a candidate.
+- **The weak kinds' line is still being played** (with the council's guess, `claude/cheaper-safety-1`) and can't change the answer.
+- **New tools:** `blind-turn=` and `blind-river=` in an `over:` name; `exam`'s example `doubt`, which counts the turn in chips over all hands; the table `strays:SHARE:NAME`.
 
 ## Research notes (paraphrased, with sources)
 

@@ -11,7 +11,7 @@ Pluribus is. The five others are a bit further. $0, on this machine.
 | Question | Answer |
 |---|---|
 | 1. Does the council take real strong players for weak ones? | **Yes.** It is open against the five professionals in 7.5% of the hands and against Pluribus in 4.3%. But it would play another move at only 1 decision in 180 |
-| 2. How well do we guess their cards, and is 20% "any hand" right for them? | **20% is too little.** On the river 35% guesses better, by 6 errors at Pluribus and 18 at the five others. So 35% is a candidate to try in chips: [DOUBT.md](DOUBT.md). Pluribus's cards are as hard for us to guess as the outside bot's, the five others' a little harder |
+| 2. How well do we guess their cards, and is 20% "any hand" right for them? | **20% is too little.** On the river 35% guesses better, by 6 errors at Pluribus and 18 at the five others. **In chips it lost, so 20% stays:** [DOUBT.md](DOUBT.md). Pluribus's cards are as hard for us to guess as the outside bot's, the five others' a little harder |
 | 3. How well does our file foresee their moves? | It gives Pluribus's real kind of move 58% and the others' 52%, where it expects 88%. Pluribus is about as far from our file as the outside bot, the five others further |
 
 ## Question 1: yes, it opens against them
@@ -84,7 +84,7 @@ Bits by which the guess beats "any hand" (1 bit: twice as likely), by the share 
 | Flop, Pluribus | 1,576 | 0.63 | 1.06 | 1.11 | 1.12 ± 0.04 | 1.05 | 0.92 |
 | Flop, the five others | 7,894 | -0.08 | 0.67 | 0.79 | 0.86 ± 0.02 | 0.85 | 0.77 |
 
-- **By the rule 35% is a candidate,** at both, and 50% at the five others. The gain is 0.09 and 0.13 bits. It is tried in chips on fresh cards or not at all: a better guess needn't win more.
+- **By the rule 35% is a candidate,** at both, and 50% at the five others. The gain is 0.09 and 0.13 bits. It was then tried in chips on fresh cards, and lost: -0.17 ± 0.03 at the two strangers ([DOUBT.md](DOUBT.md)). A better guess needn't win more.
 - **The doubt should grow with the hand.** On the flop 20% is right, on the turn a little more, on the river 35% to 50%. Every move we read wrong adds to the error.
 - **Never no doubt at all.** Without it the guess is worse than "any hand" on the river: it is sure of the wrong hands.
 - **The council's guess** (its models by what it believes of them), where it is open and sees the cards turned up: ahead of 20% on the river at the five others by **+0.48 ± 0.13** bits
