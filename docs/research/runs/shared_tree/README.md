@@ -92,6 +92,38 @@ Asked by the manager. Tried on 26 December at 00:55 UTC with the search helper's
 - **Not tried yet:** a full search with a six-seat lab file.
 - The two branches merge without a conflict in the code, only in `docs/research/seeds.json`.
 
+## 5. Which shared tree would I train at full size?
+
+Asked by the manager at 05:47 UTC on 26 December, **written before any row of the lab test was opened.** Three findings of the night came in: the bigger tree `wide` is 1.26 ± 0.11 ahead of today's among strangers once it is trained four times as long (`../next_tree/longer/`, branch `claude/next-tree-1`). A learner who may bet any size wins 389 from five of our file with large raises before the flop, and 257 with foreign sizes after it. And ordinary people who bet one big blind whenever they would check turn our file's +22 into -9 (both `../adapting/`, branch `claude/people-kind-1`).
+
+**What each new size costs on top of `rich`** (5.44 billion places at 200 card groups):
+
+| Size | Places shared | More than `rich` | Without sharing |
+| --- | --- | --- | --- |
+| A re-raise of 2 pots (to about 6 times the bet) | 5.50 | **+0.06** | +0.65 |
+| A first raise to 6 beside 2.5 | 5.94 | **+0.50** | +1.88 |
+| Both | 6.01 | +0.57 | +2.65 |
+| A bet of one big blind, heads-up, on the flop only | 5.49 | **+0.05** | +0.67 |
+| The same, heads-up, on all three streets | 7.09 | +1.65 | +6.99 |
+| Only with three players and more, on the flop | 18.63 | +13.19 | +31.14 |
+| Only with three players and more, on the river | 15.19 | +9.75 | +16.92 |
+| Heads-up and with more players, on every street | Can't be built: 1.6 billion decision points | | +579 |
+| **All of it (`rich6`): 6, 2 pots, one big blind heads-up on all three streets** | **7.80** | **+2.36** | +12.25 |
+| **`rich6` and the second open, to 2** | **12.51** | +7.07 | +34.58 |
+| `rich6` with `wide`'s raises after the flop, 0.4 and 1 pot instead of 0.75 | 9.35 | +3.91 | +17.38 |
+
+**For 110 GB in all: `rich6`. That is `rich` + a first raise to 6 + a re-raise of 2 pots + a bet of one big blind heads-up on every street.** 7.80 billion places are 94 GB, about 107 GB in all (estimated: `big-tree`'s 99 GB were 110.8). Without sharing the same tree has 22.8 billion places, 274 GB.
+
+- **It knows the three moves that the learner used most:** the large first raise, the large re-raise, and the bet that costs almost nothing. How much of the hole that closes isn't measured yet.
+- **What stays open: the tiny bet with three players and more.** Nobody can build that tree. The free answer is a reading rule: a tiny bet is read as a check (step M of `../adapting/PLAN.md`, being tested there).
+- **The first raise to 6 is the one doubtful piece.** Knowing it cost the outside bot's file 1.38 ± 0.09 at the weak tables, because our deaf file calls people who raise large with too much (`../outside_bot/FOREIGN_AT_WEAK_TABLES.md`). Against somebody who has understood us the same deafness is a hole of hundreds. **So this tree needs its own lab test at the weak tables before it is bought.** Neither `rich` nor `rich2` has the 6, so tonight's test can't say.
+- **Left out: the second open, to 2.** It costs 4.7 billion places here, twice as much as everything above together.
+- **Also left out: `wide`'s raises after the flop.** With them it is about 125 GB in all, too close to the 128 GB of today's machine.
+
+**For 230 GB in all: `rich6` and the second open, to 2.** 12.51 billion places are 150 GB, about 170 GB in all (estimated). `wide`'s raises after the flop would fit as well (about 15 billion places, 200 GB, estimated and not counted). This is the machine that the plain `wide` needs too, with 11.38 billion places and far fewer sizes.
+
+**What I would do first: the 110 GB tree.** It trains on today's machine, it is smaller than `big-tree`, and it holds every size that the night's findings asked for, but for the tiny bet among three and more. The second open is worth +0.63 ± 0.18 among five of the outside bot (`../outside_bot/FOREIGN_AT_WEAK_TABLES.md`), so it is the next thing to add, not the first.
+
 ## Limits of this page
 
 - **Sharing has a price that the lab must measure.** Lines that share a copy forget how the pot came about. L1 (16 December) saw no loss by 12 readings, but in another tree, without limps, and with the old trainer.
