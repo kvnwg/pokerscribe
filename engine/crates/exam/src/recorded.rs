@@ -91,7 +91,8 @@ impl Played {
         }
         let stacks = end.final_stacks(&EvalRanker).ok_or("not played to the end")?;
         if let Some(said) = v["end"].as_array() {
-            if said.len() != SEATS || said.iter().zip(&stacks).any(|(x, &y)| x.as_u64() != Some(y as u64)) {
+            // Somebody else may cut a chip in two when a pot is split.
+            if said.len() != SEATS || said.iter().zip(&stacks).any(|(x, &y)| x.as_f64().is_none_or(|x| (x - y as f64).abs() >= 1.0)) {
                 return Err(format!("other stacks at the end: {:?}", &stacks[..SEATS]));
             }
         }
