@@ -90,7 +90,7 @@ an attacker has less to take. Of the two, the one with the higher figure at the 
 
 ## Changed on the way
 
-- **03:25 UTC, before any of these seeds was opened: the three weak rows of question 2 aren't played here.** The exam's trial measured the same quick thinker on `big-tree` there with three times the hands (branch `claude/exam-thinker-lines-6`, `../exam/thinker/results/part-6/`, seeds
+- **03:23 UTC, before any of these seeds was opened: the three weak rows of question 2 aren't played here.** The exam's trial measured the same quick thinker on `big-tree` there with three times the hands (branch `claude/exam-thinker-lines-6`, `../exam/thinker/results/part-6/`, seeds
   1,319,527 to 529; its lines were read again here and give the same figures). Today's river search is measured at these tables by question 3 anyway. The time goes to question 3.
 - For the same reason `amateur` is played first of the five other tables when choosing. It is where the quick thinker lost most. The rule stays as it was.
 
