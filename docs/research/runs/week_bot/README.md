@@ -17,8 +17,21 @@ answer and no illegal move in 232,036 decisions.
 the week bot +49.59 ± 2.32, our file with the council +43.74 ± 1.91, our file alone +35.56 ± 1.84. The week bot is ahead of our file
 alone by 14.03 ± 2.33, which is clear (6 errors), and ahead of our file with the council by 5.85 ± 2.36, which is just short of clear
 (2.48 errors, and 2.5 is the bar). Our two figures agree with the exam's (about +36 and +44.8), so our seats are set up as they
-should be. Nothing refused, unusable or illegal in 474,253 decisions. Still to come: the three other kinds of weak player, the small bot, and the
-two long tests.
+should be. Nothing refused, unusable or illegal in 474,253 decisions.
+
+**Fifth (04:27 UTC): all four kinds of weak player.** It goes both ways. The same seat, the same cards, 300,000 hands each, bb/100:
+
+| Weak players | The week bot | Our file alone | Our file with the council | The week bot against our file alone | The week bot against our file with the council |
+|---|---:|---:|---:|---:|---:|
+| formula | +58.58 ± 2.12 | +28.40 ± 1.57 | +46.88 ± 1.67 | +30.18 ± 2.09, clear | **+11.70 ± 2.12, clear** |
+| learned | +49.59 ± 2.32 | +35.56 ± 1.84 | +43.74 ± 1.91 | +14.03 ± 2.33, clear | +5.85 ± 2.36, just short of clear |
+| folk (open) | +38.31 ± 3.17 | +24.75 ± 2.11 | +42.76 ± 2.27 | +13.56 ± 3.17, clear | -4.45 ± 3.13, not clear |
+| amateur | +7.61 ± 2.78 | +15.48 ± 1.85 | +28.48 ± 1.87 | -7.87 ± 2.78, clear | **-20.87 ± 2.78, clear** |
+
+Against our file alone the week bot wins more at three kinds out of four. Against our file with the council it is one clear win each, one lean
+each. The plain average over the four kinds (not planned beforehand, so only a summary): the week bot is 12.5 ± 1.3 ahead of our file alone, and
+1.9 ± 1.3 behind our file with the council, which is not clear. Nothing refused, unusable or illegal in 2,052,350 decisions. Still to come: the small
+bot and the two long tests.
 
 ## Part 1: how the week bot is made
 
