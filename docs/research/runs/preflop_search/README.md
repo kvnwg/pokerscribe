@@ -214,7 +214,8 @@ The first one's mistake was again luck: 241,000 kinds of flop with about 112 han
 
 - **How long: 48 minutes (395 million rounds) are enough.** Twice the time brought 0.13 ± 0.10, which the instrument doesn't see as a gain.
 - **The mended trainer does what it should among its own players, but wins 0.27 ± 0.11 less against F.** Where the two differ at the first raise, they are level in the second one's world (-0.003 ± 0.005 and -0.002 ± 0.005 big blinds each time): close hands, such as calling with small pairs. F is weak after the flop, so looser calls pay there.
-- **Which of the two goes to the judge, written before looking (04:04 UTC):** both play among the outside bot on practice cards (1,319,039, 300,000 hands a seating). The better one goes; if they are less than one error apart, the second. The judge's cards are fresh, so this choice can't help it there.
+- **Which of the two goes to the judge, written before looking (04:02 UTC):** both play among the outside bot on practice cards (1,319,039, 300,000 hands a seating). The better one goes; if they are less than one error apart, the second. The judge's cards are fresh, so this choice can't help it there.
+- **Read 04:09 UTC:** the first try +0.04 ± 0.08, the second **+0.21 ± 0.08**, 0.17 ± 0.11 apart. So the second goes, with 48 minutes.
 
 **How it is made** (measured on this container's 4 cores):
 
