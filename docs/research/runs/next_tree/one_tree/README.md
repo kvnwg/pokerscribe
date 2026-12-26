@@ -1,6 +1,6 @@
 # One tree, trained once at full size: the proposal ($0 so far, nothing launched)
 
-**ONE TREE KIT: CLOSED COMMIT, for both trees, now with the small form in it (TIME UTC, 26 December). Please take it into the package.** Only the name is chosen at the end. Nothing is launched, nothing rented.
+**ONE TREE KIT: CLOSED 795b7880e, for both trees, now with the small form in it (11:47 UTC, 26 December). Please take it into the package.** Only the name is chosen at the end. Nothing is launched, nothing rented.
 
 - **The first dry runs have passed,** `wide`, `five` and all that comes after a training (`dry_run/README.md`; I have read the reports).
 - **The small form of the last file** is made by the training's own machine, last of all, on the manager's conditions (the kit, 13, has them one by one). Its tests pass here. It hasn't gone through a whole run yet: the last look does that.
