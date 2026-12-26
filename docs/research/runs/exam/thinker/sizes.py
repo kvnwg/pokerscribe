@@ -1,84 +1,76 @@
-"""How many hands the exam needs for a bot that thinks, what they cost, and how often a truly better bot gets through: python3 sizes.py
+"""How many hands the exam needs for our best bot with search, what they take, and how often a truly better bot gets through: python3 sizes.py [HANDS A TEST ...]
 
-The rule is today's (tools/exam/read.py): 2.5 errors in test 1 and again in test 2, strangers at 2 with both tests together, and no limit broken, in both
-seatings. Everything that was measured stands at the top. A spread is that of a single hand in big blinds, "all hands averaged" (read.py prints it).
-The attackers aren't in here. Standard library only.
+The question is council with search, minus the council (README.md). The rule is the one a plain file has today (tools/exam/read.py): 2.5 errors in test 1
+and again in test 2, strangers at 2 with both tests together, and no limit broken: 2 at each weak kind, 0.75 among strong files, in both seatings.
+MEASURED holds everything that was measured: a table's spread of one dealt hand in big blinds, with small pots looked at less often, and its core seconds.
+Another set: --set FILE.json. Standard library only.
 """
-import argparse
+import json
 import math
 import random
+import sys
 
-p = argparse.ArgumentParser()
-p.add_argument("--copies", type=float, default=1.19, help="spread among five of the file itself")
-p.add_argument("--strangers", type=float, default=0.93, help="spread among five of a stranger")
-p.add_argument("--weak", default="1.19,1.65,1.01", help="spreads at formula (the mean square of the two rows), amateur and learned")
-p.add_argument("--turned", type=float, default=2.4, help="spread with one strong file among five of the bot (not measured: root of five times the two above)")
-p.add_argument("--seconds", type=float, default=1.58, help="core seconds a hand when one seat thinks")
-p.add_argument("--pots", type=float, default=0.5, help="thinking left when small pots are looked at less often, at the same error (forks --whole-from 20; worked out: 0.3 to 0.6)")
-p.add_argument("--dollars", type=float, default=2.342 / 64, help="one core for an hour")
-p.add_argument("--limits", default="-0.75,-2", help="strong and weak: a plain file's, or -3,-3 as for a searcher today")
-p.add_argument("--other", type=float, help="the limit with five of the bot at the table, if it isn't the one among strong files")
-a = p.parse_args()
-STRONG, WEAK = map(float, a.limits.split(","))
-OTHER = STRONG if a.other is None else a.other
-FILES = [a.copies] + [a.strangers] * 3                 # the strong files of the exam of 25 December, three of them strangers
-KINDS = list(map(float, a.weak.split(",")))
-TIMES = 3000
-rng = random.Random(1)
-DRAWS = [[rng.gauss(0, 1) for _ in range(2 * 4 + 2 * 3 + 4)] for _ in range(TIMES)]
+MEASURED = {
+    "strong": {"spread": [1.6, 1.6, 1.6, 1.6], "seconds": 0.7},      # five of the file itself, then the three strangers
+    "weak": {"spread": [2.8, 2.9, 2.2], "seconds": 0.8},             # formula, amateur, learned
+    "alone": {"spread": [1.6, 1.6, 1.6, 1.6], "seconds": 0.8},       # one of the strong files among five of the bot
+    "fcpa6": {"spread": 4.2, "seconds": 1.5, "known": [-1.21, 2.88], "limit": 10.0},
+    "wide-t": {"spread": 10.6, "seconds": 12.0, "known": [1.20, 4.19], "limit": 20.0},
+}
+STRONG, WEAK, ALONE, TIMES = -0.75, -2.0, 0.75, 4000
+DOLLARS = 2.342 / 64            # one core for an hour on the rented machine
+CASES = ((0, 0), (0.5, 0.5), (1, 1), (2, 2), (3, 3), (1, 0), (2, 0), (0, 2), (0, 3), (0, 5), (3, -3), (-1, 5))
 
 
 def mean_error(spreads, n):
     return 100 * math.sqrt(sum(s * s for s in spreads) / n) / len(spreads)
 
 
-def chance(strong, weak, n, turned):
-    """How often a bot truly this much better gets through, with n hands a table and test, and turned x n with five of it at the table."""
-    good = 0
-    for z in DRAWS:
-        s = [[strong + 100 * f / math.sqrt(n) * z[4 * t + i] for i, f in enumerate(FILES)] for t in (0, 1)]
-        w = [[weak + 100 * k / math.sqrt(n) * z[8 + 3 * t + i] for i, k in enumerate(KINDS)] for t in (0, 1)]
-        o = [strong + 100 * a.turned / math.sqrt(2 * n * turned) * z[14 + i] for i in range(4)]
+def chance(m, strong, weak, n, draws):
+    """How often a bot truly this much better than today's best gets through, with n hands at each table and test."""
+    f, k, a, good = m["strong"]["spread"], m["weak"]["spread"], m["alone"]["spread"], 0
+    for z in draws:
+        s = [[strong + 100 * x / math.sqrt(n) * z[4 * t + i] for i, x in enumerate(f)] for t in (0, 1)]
+        w = [[weak + 100 * x / math.sqrt(n) * z[8 + 3 * t + i] for i, x in enumerate(k)] for t in (0, 1)]
+        o = [-strong + 100 * x / math.sqrt(2 * n) * z[14 + i] for i, x in enumerate(a)]
         strangers = (sum(s[0][1:]) + sum(s[1][1:])) / 6
-        first = all(sum(x) / 4 >= 2.5 * mean_error(FILES, n) for x in s) and strangers >= 2 * mean_error(FILES[1:], 2 * n)
-        second = all(sum(x) / 3 >= 2.5 * mean_error(KINDS, n) for x in w)
-        if not (first or second):
-            continue
-        if any((w[0][i] + w[1][i]) / 2 - 1.96 * 100 * k / math.sqrt(2 * n) <= WEAK for i, k in enumerate(KINDS)):
-            continue
-        if (sum(s[0]) + sum(s[1])) / 8 - 1.96 * mean_error(FILES, 2 * n) <= STRONG or strangers - 1.96 * mean_error(FILES[1:], 2 * n) <= STRONG:
-            continue
-        good += sum(o) / 4 - 1.96 * mean_error([a.turned] * 4, 2 * n * turned) > OTHER and sum(o[1:]) / 3 - 1.96 * mean_error([a.turned] * 3, 2 * n * turned) > OTHER
-    return good / TIMES
+        first = all(sum(x) / 4 >= 2.5 * mean_error(f, n) for x in s) and strangers >= 2 * mean_error(f[1:], 2 * n)
+        second = all(sum(x) / 3 >= 2.5 * mean_error(k, n) for x in w)
+        holds = (all((w[0][i] + w[1][i]) / 2 - 1.96 * 100 * x / math.sqrt(2 * n) > WEAK for i, x in enumerate(k))
+                 and (sum(s[0]) + sum(s[1])) / 8 - 1.96 * mean_error(f, 2 * n) > STRONG and strangers - 1.96 * mean_error(f[1:], 2 * n) > STRONG
+                 and sum(o) / 4 + 1.96 * mean_error(a, 2 * n) < ALONE and sum(o[1:]) / 3 + 1.96 * mean_error(a[1:], 2 * n) < ALONE)
+        good += holds and (first or second)
+    return good / len(draws)
 
 
-def hours(n, turned):
-    """Core hours of both tests: one table with one seat that thinks, one with five, and all of them."""
-    one = 2 * n * a.seconds * a.pots / 3600
-    return one, 5 * turned * one, one * (7 + 4 * 5 * turned)
+def hours(m, n):
+    return 2 * n * sum(len(m[k]["spread"]) * m[k]["seconds"] for k in ("strong", "weak", "alone")) / 3600
 
 
-def cheapest(strong, weak):
-    """The cheapest exam that lets such a bot through 8 times out of 10."""
-    best = None
-    for turned in (0.1, 0.15, 0.2, 0.3, 0.4, 0.6, 1.0):
-        low, high = 100, 10_000_000
-        while high / low > 1.03:
-            mid = math.sqrt(low * high)
-            low, high = (low, mid) if chance(strong, weak, mid, turned) >= 0.8 else (mid, high)
-        if best is None or hours(high, turned)[2] < hours(*best)[2]:
-            best = (high, turned)
-    return best
+def room(a, n):
+    """How much more than from the plain file an attacker may win, so that he still stays under his limit half the time."""
+    mean, error = a["known"]
+    return a["limit"] - mean - 2.06 * math.hypot(error, 100 * a["spread"] / math.sqrt(n)), n * a["seconds"] / 3600
 
 
-print(f"limits {STRONG} among strong files, {WEAK} at each weak kind, {OTHER} with five of it; {a.seconds} core seconds a hand, times {a.pots}")
-print("truly better by (strong, weak) | hands a table, both tests | with five of the bot | core hours: a table, one with five, all | dollars, all")
-for strong, weak in ((1, 1), (2, 2), (3, 3), (5, 5), (2, 0), (3, 0), (5, 0)):
-    n, turned = cheapest(strong, weak)
-    one, five, both = hours(n, turned)
-    print(f"{strong}, {weak} | {2 * n:9,.0f} | {2 * n * turned:9,.0f} | {one:6.2f} {five:6.2f} {both:7.1f} | {both * a.dollars:.2f}")
-print("\nof one size, how often does a bot get through that is truly better by (strong, weak)")
-cases = ((0, 0), (1, 1), (2, 2), (3, 3), (1, 0), (2, 0), (3, 0), (0, 2), (0, 5), (3, -3))
-print("hands a table, both tests, and with five of the bot | dollars | " + " | ".join(f"{s}, {w}" for s, w in cases))
-for n, turned in ((12_000, 0.3), (25_000, 0.3), (50_000, 0.1), (50_000, 0.3), (50_000, 1.0), (100_000, 0.3)):
-    print(f"{2 * n:9,} and {2 * n * turned:9,.0f} | {hours(n, turned)[2] * a.dollars:6.2f} | " + " | ".join(f"{chance(s, w, n, turned):.2f}" for s, w in cases))
+if __name__ == "__main__":
+    words = sys.argv[1:]
+    m = MEASURED
+    if "--set" in words:
+        i = words.index("--set")
+        with open(words[i + 1], encoding="utf-8") as f:
+            m = json.load(f)
+        del words[i:i + 2]
+    rng = random.Random(1)
+    draws = [[rng.gauss(0, 1) for _ in range(18)] for _ in range(TIMES)]
+    print("hands a table and test | error among strong files, at the weak tables (one test) | core hours, hours on ten machines with 4 cores, dollars | how many of 100 get through, truly better by (strong, weak):")
+    print(" | ".join(f"{s:g}, {w:g}" for s, w in CASES))
+    for n in map(int, words or ["50000", "100000", "150000", "200000", "300000"]):
+        h = hours(m, n)
+        print(f"{n:9,} | {mean_error(m['strong']['spread'], n):.2f}, {mean_error(m['weak']['spread'], n):.2f} | {h:5.0f}, {h / 40:5.1f}, {h * DOLLARS:6.2f} | "
+              + " | ".join(f"{100 * chance(m, s, w, n, draws):3.0f}" for s, w in CASES))
+    for name in ("fcpa6", "wide-t"):
+        print(f"{name}: hands | he may win so much more than from the file and it still passes half the time | core hours")
+        for n in (20_000, 40_000, 80_000, 160_000):
+            r, h = room(m[name], n)
+            print(f"{n:9,} | {r:+.1f} | {h:.0f}")

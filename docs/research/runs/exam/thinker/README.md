@@ -1,6 +1,6 @@
 # The exam for a bot that thinks (25 and 26 December 2026, $0)
 
-**Status: the trial is playing (26 December, 02:35 UTC). The known bad bot wins at the table where it had to lose (rule 9), so the proposal fell as it was written, and rules 10 to 13 are the way back.** The two ways of counting still agree everywhere. A fresh session reviews the plan (`REVIEW.md` on `claude/exam-thinker-review-1`), and its first page is "go, with changes". Nothing here is a verdict about a bot, and no rule of the exam changes by this page. The proposal for the owner is `PLAN.md`; it is being rewritten.
+**Status: the trial is playing (26 December, 03:10 UTC). The known bad bot wins at the table where it had to lose (rule 9), so the proposal fell as it was written, and rules 10 to 13 are the way back.** The two ways of counting still agree everywhere. A fresh session reviews the plan (`REVIEW.md` on `claude/exam-thinker-review-1`), and its first page is "go, with changes". Nothing here is a verdict about a bot, and no rule of the exam changes by this page. The proposal for the owner is `PLAN.md`; it is being rewritten.
 
 ## In plain words
 
@@ -90,7 +90,7 @@ forks --plain "blueprint:BIG?tables=K200&read=...&map=1" \
 python3 read.py council,both,same FILE       # the lines under "both minus council"
 ```
 
-- **Take the program from `claude/exam-thinker-1` as it is since 02:35 UTC** (`engine/crates/exam/src/minds.rs`). Before that the council's own hand stayed as it was dealt, which makes the difference about twice as noisy. The council needs `salt=` in its name, as ours has.
+- **Take the program from `claude/exam-thinker-1` as it is since 02:35 UTC** (`engine/crates/exam/src/minds.rs`). Before that the council's own hand stayed as it was dealt, which makes the difference noisier. The council needs `salt=` in its name, as ours has.
 - **How it works.** The council takes notes from hand to hand, never inside a hand. So with its notes as they stood when the hand began it is a strategy that can say its chances for every hand it might hold (`Noted`, `ThisHand`). Under it the searcher plays each hand with which the council would do as the file does (`Under`, `Both`).
 - **`odd` has to stay 0**: what it says about all hands at once is held against what it said at the table, at every decision.
 - **`--whole-from 20` works for it too.** In a hand that isn't looked at it plays as the council alone, without thinking, because its notes need the hand's end. So some notes come from hands played without search. That is the one thing here which isn't exact; search changes few moves, and the notes are about the others.
@@ -173,7 +173,7 @@ Rules:
 | 1,319,523, then 1,319,524 | Five of S, `big-tree` in the seat | `thinker`: chips alone, then forks | 1,000 | 2,000, then 1,000 | none, then 300 |
 | 1,319,525, then 1,319,526, only if the first isn't bad | The same | `thinker` with 2 play-outs a move | 1,000 | 2,000, then 1,000 | none, then 300 |
 | 1,319,527 to 1,319,529 | `formula`, `amateur`, `learned`, `big-tree` in the seat | `thinker` | 300 | 3,000 | 300 |
-| 1,319,530 to 1,319,533 | `formula`, `amateur`, `learned`, five of S | `council` and `both`, everybody's hands averaged: only how noisy the difference is and how long it takes | 100 | 30 | 300 |
+| 1,319,530 to 1,319,533 | `formula`, `amateur`, `learned`, five of S | `council` and `both`, everybody's hands averaged, small pots looked at less often (`--whole-from 20`, as an exam would): only how noisy the difference is and how long it takes | 100 | 60 | 300 |
 
 `trial.sh` plays them, and `read.py` reads them. The main machine plays 970 to 976 and 978. The rest can go to helpers, each with `PART=N bash helper.sh`:
 
@@ -207,6 +207,13 @@ Each row read once when it was complete, bb/100 more than the plain file B in th
 | Another training, played by a helper: `search` at `formula` | 3,000 | -1.64 ± 2.26 | +19.94 ± 10.44 | -21.58 ± 9.86 | 1.24, 5.72 | 61,000, 1.3 million |
 | The same at `amateur` | 3,000 | -0.13 ± 3.00 | -4.92 ± 13.48 | +4.78 ± 12.85 | 1.65, 7.39 | 108,000, 2.2 million |
 | The same at `learned` | 3,000 | +2.63 ± 1.85 | +1.77 ± 15.50 | +0.86 ± 15.35 | 1.01, 8.49 | 41,000, 2.9 million |
+| A third training, a helper's (part 1): `search` among strangers | 5,000 | +2.02 ± 1.35 | +2.39 ± 9.18 | -0.37 ± 9.13 | 0.95, 6.49 | 36,000, 1.7 million |
+| The same among copies | 5,000 | **+7.18 ± 1.59** | +0.70 ± 11.30 | +6.48 ± 11.29 | 1.13, 7.99 | 51,000, 2.6 million |
+| A fourth training, a helper's (part 3): what one S wins more when it sits alone among five that search | 2,000 | +0.08 ± 1.39 | +20.23 ± 15.37 | -20.15 ± 15.49 | 0.62, 6.87 | 15,000, 1.9 million |
+| What the attacker fcpa6 wins more from five that search (on B, 1,318,978) | 4,000 | **-34.65 ± 6.22** | -28.09 ± 13.04 | -6.56 ± 12.34 | 3.94, 8.25 | 620,000, 2.7 million |
+| The same training: what wide-T wins more from five that search | 1,000 | **-171.99 ± 27.38** | -178.62 ± 59.42 | +6.62 ± 53.18 | 8.66, 18.79 | 3.0 million, 14 million |
+
+The program's own words for each row are in `results/`: `main/` from this machine, `part-1` to `part-3` from the helpers.
 
 `same` read exactly 0 on all 2,000,000 hands, and `odd` was 0 in every row.
 
@@ -216,6 +223,10 @@ What it says so far:
 - **One expectation of mine was not met: `thinker` clearly wins among strangers here, +12.41.** It is not the counting, the chips say the same. It is the lab file. B has 10 card groups, so there is much that any thinking repairs. The audit had seen this (`../../audit_2026_12_23/APPENDIX.md`: with 10 groups the thinker keeps +4.0 ± 2.6 and +6.6 ± 4.0 among strangers, with 200 groups it loses), and I overlooked it when I wrote the table. **So this trial hasn't shown yet that the forks catch the bad bot that beats only its own copies.** That needs a file with 200 groups in the seat: rule 9. It also means that a win of `search` among strangers on this lab file promises nothing for `big-tree`.
 - **Search among copies is clearly positive** (3.6 errors), as it had to be, and so it is among these strangers (3.0).
 - **At the weak tables search is ahead on one training and level on the other:** the three together +3.18 ± 1.45, and +0.29 ± 1.39 on the helper's. "Positive over the three together" is met on the first and not on the second.
+- **The repeat on other trainings holds among copies and leans the same way among strangers:** +7.18 ± 1.59 and +2.02 ± 1.35.
+- **Five that search are no noisier than one, seen from the stranger who sits alone:** 0.62 bb a hand, against 0.93 with one of them among five strangers. My plan had guessed 2.4. The review had foreseen it: a hand is over for the count as soon as the one stranger folds.
+- **wide-T, who bets sizes that the file doesn't know, wins far less from five that search,** 172 ± 27 less. That is a lab file of 10 card groups with holes that `big-tree` doesn't have, so the figure says nothing about our real bot. The spread and the time are what the plan needs: 8.66 bb and 5.8 core seconds a hand.
+- **fcpa6 wins less from five that search, too:** 35 ± 6 less, on all three streets after the flop's cards. Its hands are the best check of search against chips so far on an attacker: the two are 0.5 errors apart. Each hand took 2.0 core seconds.
 - **Rule 9 went against me.** `thinker` on `big-tree` wins among five of the outside bot, nearly all of it on the last card (+3.15 ± 0.30). Forks and chips agree, so the bot is good there and I had the wrong example. What follows from that is written under the rules.
 - **A few hands make most of the noise.** In 5,000 hands the ten largest forks hold about 70% of it. They come from pots that were big from the start, and those cost next to no thinking. That is why looking less often at small pots saves half.
 

@@ -199,8 +199,8 @@ pub struct Row {
     pub hands: u64,
     pub arms: Vec<Sums>,
     /// By bot, each hand with a decision looked at: the pot at its first one in chips, the seconds of thinking, the sum of its forks
-    /// by the last of the [`Job::ways`], and the chips.
-    pub each: Vec<Vec<[f64; 4]>>,
+    /// by the last of the [`Job::ways`], the chips, and which hand of the table number it was.
+    pub each: Vec<Vec<[f64; 5]>>,
 }
 
 /// Before two moves are played out, this many deals are drawn, and the play-outs go to those where the moves differ most.
@@ -384,7 +384,7 @@ impl Job {
                 mine.chips = weight * (bot - plain);
                 if mine.decisions > 0 {
                     let last = Hands::WAYS.iter().rposition(|w| self.ways.contains(w)).map_or(0.0, |w| mine.ways[w]);
-                    each.push([mine.pot, mine.thinking, last, mine.chips]);
+                    each.push([mine.pot, mine.thinking, last, mine.chips, (deal - number * self.hands) as f64]);
                 }
                 sums.add(&mine);
             }

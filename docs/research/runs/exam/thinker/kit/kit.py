@@ -98,7 +98,7 @@ def command(cfg, part, first, count, seeds, program, threads):
     each = ["--each", "no"] if part["kind"] == "check" else []
     pairs = 100 if part["kind"] in ("check", "attack") else cfg["pairs"]
     return [str(x) for x in [program, "--plain", "blueprint:" + file, "--arms", ",".join(bots[n] for n in names_of(part)), "--table", table,
-                             "--players", seeds["players"][part["test"] - 1], "--seed", seeds["deals"] + (0 if practice() else part["place"]), "--hands", part["hands"],
+                             "--players", seeds["players"][part["test"] - 1], "--seed", seeds["deals"] + (part["place"] % 4 if practice() else part["place"]), "--hands", part["hands"],
                              "--first", first, "--count", count, "--pairs", pairs, "--ways", ways, "--threads", threads, *whole, *each]]
 
 
