@@ -69,7 +69,7 @@ From one command on each machine to the last row, with building and fetching fil
 | 15 | 15.7 | 10.8, then 4.9 |
 | 20 | 11.9 | 8.3, then 3.6 |
 
-**A bot that thinks on the river alone (`C`) takes a sixth of the time:** 2.6 hours on 15 machines, and nothing else about the exam changes. Its size follows from its own noise by the same rule and is never under 50,000 (`kit/README.md`, "Why 50,000 for `C`").
+**A bot that thinks on the river alone (`C`) takes a tenth of the core hours:** 2.8 hours on 11 machines, and nothing else about the exam changes. Its size follows from its own noise by the same rule and is never under 50,000 (`kit/README.md`, "Why 50,000 for `C`").
 
 **The row beside the exam** (people who bet the least, below) isn't in this table. It comes after everything else: 0.7 hours more on ten machines, 0.4 on fifteen and twenty. The verdict doesn't wait for it.
 
