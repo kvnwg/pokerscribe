@@ -1,6 +1,6 @@
 # The next exam: `D`, the bot that thinks on every street but stays near its book
 
-**Status, 26 December 2026, 13:57 UTC: it plays.** Sixteen free machines, commit b0fd914f9, the first ones since 13:48 UTC. All but our own two strangers' parts should be there about 19:00 UTC. Nobody opens a row before the review of the reading says "done". `C`'s first page says "ready to adopt, strangers missing" (`RESULTS.md`). $0.
+**Status, 26 December 2026, 14:45 UTC: it plays.** Sixteen free machines, commit b0fd914f9, the first ones since 13:48 UTC. All but our own two strangers' parts should be there about 19:00 UTC. The review of the reading is done, and nobody has opened a row. `C`'s first page says "ready to adopt, strangers missing" (`RESULTS.md`). $0.
 
 In plain words: `D` thinks on the flop, the turn and the river. But if its book almost never makes a move with a hand, `D` doesn't make it either. Among five of the outside bot it won 3.50 ± 0.37 more than the plain file, about twice what `C` wins there (`runs/anchored/full/README.md`). It also holds at the weak tables with the council on top (read at 12:51 UTC, below), so it sits this exam.
 
@@ -30,9 +30,7 @@ Everything else is `C`'s exam: the same tables, checks, reading of the others' b
 
 **What that means for the verdict.** The exam judges the thinking (and the new gate beside it). `D` and today's best both play without the patch, though the patch has passed its own tests and is in our best bot at the owner's table. So one thing has to be shown before `D` plays there with the patch: **that the two together do what each does alone.** `D`'s thinking begins on the flop and the patch speaks before it, so they touch in one place only: the hands that the search believes the others hold after a very big raise.
 
-- **The test, written before any hand of it:** 6,000 hands, `D` with and without the patch on the same cards, 3,000 at `amateur` and 3,000 among five of the outside bot. About half an hour on one free machine. The program has to mark the hands in which somebody raised to 1.6 times our largest size or more before the flop.
-- **It passes** if every other hand comes out the same to the last digit. If 5,000 of them are the same, fewer than 1 in 1,600 can differ (95 in 100). The marked hands are counted, and what `D` wins more or less in them stands beside it.
-- **A first look on the lab file:** among five copies, where nobody ever raises like that, 1,200 hands came out the same to the last digit, with and without the patch.
+The test for that has a section of its own, "`D` with the patch".
 
 **The manager's last word (13:39 UTC): off, for everybody.** It doesn't change after the first hand. The patch takes no more than about a tenth of the time more (0.18 against 0.16 core seconds a hand at five copies on the lab, where the same run twice differed by a quarter).
 
@@ -212,7 +210,50 @@ The fourth command ends with "machine 1/2: ALL DONE". Commit the folder `docs/re
 
 1. **`"against"` and `"second's own test"` go in as a commit of their own each,** one line, before anybody reads a row, and the page names the commit and its time (the reviewer's wish). The program refuses a line that isn't committed or came together with another one. They go into the copy that reads; the machines stay where they are.
 2. **The new gate's bot gets a word of caution on the page:** nobody has tried to fool its notes. It needs that test for itself before it can become our best bot (the reviewer's wish).
-3. **A proposal, for the manager to confirm: whom `D` has to beat is settled by `C`'s last page alone.** `C` if it passes there, the bot without search if it doesn't. The rule above says "if it passed and the owner took it". But by then `D`'s first page may be known, and a yes or no to `C` that is given with an eye on `D`'s figures would choose `D`'s opponent afterwards. `C`'s last page can't do that.
+3. **Whom `D` has to beat is settled by `C`'s last page alone** (the manager, 14:00 UTC): `C` if it passes there, the bot without search if it doesn't. It isn't a new rule, only one open place less. The owner gave the word in advance, at 12:53 UTC, before any row of `D` existed: the thinking bot becomes the best bot if it passes its exam. So nobody's yes is left that could be given with an eye on `D`'s figures.
 4. **So the first page is printed whole for both cases,** if `C`'s last page isn't there yet. Nobody chooses between them. The last page is never read before `"against"` is written.
 
-**Which program reads:** `kit.py` of this branch, from the commit that the review names when it is done. The rule for the verdict is that of b0fd914f9, and the engine and the settings are held against every row. The settings' mark is still c9565dae..., because the lines that may come in later aren't in it. `C`'s page comes out as before, letter for letter.
+**The review of the reading is done** (`REVIEW.md`, 14:10 UTC): nothing lets a bad bot through, and the rows may be opened once three lines are written and pushed. They are, before anybody has opened a row:
+
+| The reviewer asks for | Where it stands |
+| --- | --- |
+| Whom `D` has to beat when its page is read in two steps: the bot without search on the first page, because `C` hasn't passed; `C`'s last page is read before `D`'s last one and decides, whatever `D`'s first page looked like | Here, and at the top of the page that the program prints. **The first page still shows both cases, and its word is the first case's, against the bot without search.** "Failed for good" against `C` counts only if `C` passes |
+| `"against"` and the gate's own test as commits of their own, named on the page | The program refuses anything else |
+| `C`'s sitting in `"tries before"` | A commit of its own, right before this one |
+
+His five wrong sentences are put right, in this exam only. `C`'s page comes out as before, letter for letter.
+
+**What his check didn't find, and mine did.** Among his 600 made-up exams no bot that had "failed for good" on the first page passed the last one. Among 400 of mine, where the tables differ more from each other, 15 of 257 did: far behind against the outside bot, and good enough against our own two strangers to make up for it. The rule of 10:46 UTC (`kit/README.md`, "How it is read at the end") is clear about that: "A bot that failed for good in step 1 stays refused." But the program didn't remember it, and its last page would have said "passes". Now it looks back at the first page's rows and says no. That can only turn a yes into a no, and for `C`, whose first page refused nothing, it makes no difference.
+
+**Which program reads:** `kit.py` of this branch, from the commit that brought this answer to the review. The rule for the verdict is that of b0fd914f9, with the look back at the first page as the one thing more, and the engine and the settings are held against every row. The settings' mark is still c9565dae..., because the lines that may come in later aren't in it. `C`'s page comes out as before, letter for letter.
+
+**The gate's own test says no** (14:01 UTC, `runs/council/own_plan`): +0.35 ± 0.37 at the weak tables where 2.5 errors are asked, and `amateur` clearly behind, by 2.70 ± 0.93. It went into the settings as commit ccf03bfa8. So the bot with the gate isn't judged here. The machines play it on, because they stay on their commit.
+
+## `D` with the patch
+
+**Why:** the exam plays without the patch for very big raises, and our best bot at the owner's table has it. Before `D` plays there with the patch, one thing has to be shown: the two together do what each does alone. **$0, one free machine, about half an hour, before `D`'s last page.** It adopts nothing.
+
+**The two lines, 6,000 hands on fresh cards** (3,000 at `amateur`, 3,000 among five of the outside bot, sessions of 300; a hand counts as one with a very big raise if the file with the patch alone does something else in it than the file):
+
+1. **The thinking alone, without the council.** With and without the patch, every hand without a very big raise comes out the same to the last digit. If 5,000 are the same, fewer than 1 in 1,600 can differ (95 in 100).
+2. **The whole bot, council and all.** In every session the first hand in which the two differ is one with a very big raise, or one in which the council alone differs too.
+
+Both hold: shown. A single hand against either line: not shown, and that hand is looked at. What thinking wins more or less in the hands with a very big raise stands beside it and decides nothing.
+
+**Changed at 14:15 UTC, before any hand of the test.** At 13:57 I had written one line for the whole bot: every hand without such a raise the same. The manager agreed to it at 14:00. A look on the lab's files showed that it asks for something the council can't do, for two reasons that are no fault. The council looks ahead, and in some of the futures that it tries out somebody raises very big, so there it may choose otherwise without such a raise on the table. And it remembers: once a hand has gone another way, its notes are other notes for the rest of the session. The thinking has neither, so there the old line stands as it was. On the lab, 2,107 such hands at `amateur` came out the same, 92 of them hands in which `D` thinks its way to another move.
+
+**The whole test was tried on the lab's files first** (practice cards, 14:46 UTC, 31 minutes on four busy cores): both lines hold. None of 5,714 hands without a very big raise differs, 264 of them hands in which `D` thinks its way to another move. Under the council 10 of 10 sessions at `amateur` differ somewhere, for the first time in a hand with such a raise in 9 and where the council alone differs too in 1. The lab's strong file never raises like that, so its table says nothing about the raises; the outside bot is there for that.
+
+```text
+git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/with-patch b0fd914f9 && cd ~/with-patch
+git checkout origin/claude/exam-thinker-1 -- docs/research/runs/exam/thinker/with_patch.sh docs/research/runs/exam/thinker/with_patch.py
+(cd engine && cargo build --release -p exam --example forks)
+export OURS=~/bots/big-tree/strategy.bps TABLES=~/thinker-exam/cards/k200 PATCH=WHERE/big-1319016.patch B="WHERE/B-small.plcp?tables=WHERE/buckets-200"
+X=engine/target/release/examples OUT=~/with-patch-rows bash docs/research/runs/exam/thinker/with_patch.sh
+python3 docs/research/runs/exam/thinker/with_patch.py ~/with-patch-rows          # once, when it says "finished"
+```
+
+- **WHERE** is that machine's own folder of the patch and of the outside bot (`runs/preflop_search/judge.sh` took both under the same names). sha256: the patch 22933d05c84d43b05dc46999e1b02b3f5c3b882da717163e674111d3388295ed, the outside bot 5f436fba238fcd84893b41e909980fb197d62d8677d02884c137bac1eea61b03, our file 05a2ae6814f43a49e8a1cc17c04909ca39b1ba1e10170a34ea6a7f74404d154c.
+- **The bots:** `D` is `both:council:...|over:...@blueprint:...`; with the patch the council has `patch=...?from=1.6` and the searcher stands on `patched:blueprint:...|...`. The script writes the names.
+- **Seeds:** deals 1,319,819 (`amateur`) and 1,319,820 (the outside bot), the two of this exam's block that no part uses. Weak players 1,316,601, from the tuning range.
+- Without the outside bot's file, `PARTS=amateur` plays the first table, and another machine that has the file and may have the patch plays `PARTS=bot`.
