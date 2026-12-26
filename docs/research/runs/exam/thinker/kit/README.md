@@ -150,10 +150,10 @@ The practice's seeds are never counted, and nothing was taken from it but the ti
 
 ## Start: one block for each machine
 
-**All machines play from one named commit, by programs that `kit.sh` builds from it.** The kit writes the commit into every row and the page prints it. In a counted run it refuses `BIN=` and an edited engine, and rows of two commits aren't read together. **The commit: THE_COMMIT.**
+**All machines play from one named commit, by programs that `kit.sh` builds from it.** The kit writes the commit into every row and the page prints it. In a counted run it refuses `BIN=` and an edited engine, and rows of two commits aren't read together. **The commit: 0a654b59c.**
 
 ```text
-C=THE_COMMIT; M=3/11          # this machine's number, and how many there are
+C=0a654b59c; M=3/11          # this machine's number, and how many there are
 git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/thinker-exam-code $C && cd ~/thinker-exam-code
 MACHINE=$M setsid nohup bash docs/research/runs/exam/thinker/kit/kit.sh > ~/thinker-exam.txt 2>&1 < /dev/null &
 sleep 60; tail -3 ~/thinker-exam.txt
