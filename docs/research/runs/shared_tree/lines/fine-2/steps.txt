@@ -8,3 +8,17 @@
 2026-12-26T13:37:36Z flopturn has no sums to compare with
 2026-12-26T13:37:36Z card tables flopriver
 2026-12-26T13:47:49Z flopriver has no sums to compare with
+2026-12-26T13:47:51Z train k200, set 1
+2026-12-26T13:58:50Z train flop, set 1
+2026-12-26T14:10:31Z train flopturn, set 1
+2026-12-26T14:22:21Z train flopriver, set 1
+2026-12-26T14:37:04Z five-b-late-1.jsonl done, 176 s
+2026-12-26T14:40:01Z in-b-late-1.jsonl done, 177 s
+2026-12-26T14:42:39Z five-third-late-1.jsonl done, 158 s
+2026-12-26T14:45:33Z in-third-late-1.jsonl done, 174 s
+2026-12-26T14:48:16Z five-lean-late-1.jsonl done, 164 s
+2026-12-26T14:51:10Z in-lean-late-1.jsonl done, 174 s
+2026-12-26T14:53:36Z folk-late-1.jsonl done, 147 s
+2026-12-26T14:53:49Z formula-late-1.jsonl done, 12 s
+2026-12-26T14:54:03Z amateur-late-1.jsonl done, 14 s
+2026-12-26T14:54:19Z learned-late-1.jsonl done, 16 s
