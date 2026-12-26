@@ -66,6 +66,8 @@ pub struct DecisionCounts {
     /// is thin).
     pub rows: u64,
     pub thin: u64,
+    /// The same two by the players in the hand at the round's start: three, four, five, six.
+    pub by_players: [[u64; 2]; 4],
 }
 
 impl DecisionCounts {
@@ -128,8 +130,12 @@ pub fn count<B: Bucketer + Sync + Send + 'static>(
                     if let Some(plan) = agent.multi_plan_for(&public, hole) {
                         let combo = combo_index(hole[0], hole[1]);
                         let updates = plan.round.solve.updates(plan.node, combo);
+                        let thin = (updates.map_or(0, |u| u[0]) < THIN) as u64;
                         c.rows += 1;
-                        c.thin += (updates.map_or(0, |u| u[0]) < THIN) as u64;
+                        c.thin += thin;
+                        let of = &mut c.by_players[RoundRoot::of(&public).players() - 3];
+                        of[0] += 1;
+                        of[1] += thin;
                     }
                 }
                 probs.sample(draw).expect("a play")
@@ -142,6 +148,10 @@ pub fn count<B: Bucketer + Sync + Send + 'static>(
             out.bigger.add(&c.bigger);
             out.rows += c.rows;
             out.thin += c.thin;
+            for (all, x) in out.by_players.iter_mut().zip(c.by_players) {
+                all[0] += x[0];
+                all[1] += x[1];
+            }
         }
         out.deals += jobs.len() as u64;
         from += BLOCK;

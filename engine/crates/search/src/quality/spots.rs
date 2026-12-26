@@ -27,17 +27,23 @@ use crate::table::{RoundRoot, Subgame, TableRanges};
 pub enum SpotKind {
     River2,
     River3,
+    /// Only when it is asked for by name: the page's own kinds are [`SpotKind::ALL`].
+    River4,
     Turn2,
     Flop2,
 }
 
 impl SpotKind {
+    /// What the page looks at unless it is told otherwise.
     pub const ALL: [SpotKind; 4] = [SpotKind::River2, SpotKind::River3, SpotKind::Turn2, SpotKind::Flop2];
+    /// Every kind there is.
+    pub const NAMED: [SpotKind; 5] = [SpotKind::River2, SpotKind::River3, SpotKind::River4, SpotKind::Turn2, SpotKind::Flop2];
 
     pub fn name(self) -> &'static str {
         match self {
             SpotKind::River2 => "river, two players",
             SpotKind::River3 => "river, three players",
+            SpotKind::River4 => "river, four players",
             SpotKind::Turn2 => "turn, two players",
             SpotKind::Flop2 => "flop, two players",
         }
@@ -48,6 +54,7 @@ impl SpotKind {
         match self {
             SpotKind::River2 => "river2",
             SpotKind::River3 => "river3",
+            SpotKind::River4 => "river4",
             SpotKind::Turn2 => "turn2",
             SpotKind::Flop2 => "flop2",
         }
@@ -55,19 +62,25 @@ impl SpotKind {
 
     fn street(self) -> Street {
         match self {
-            SpotKind::River2 | SpotKind::River3 => Street::River,
+            SpotKind::River2 | SpotKind::River3 | SpotKind::River4 => Street::River,
             SpotKind::Turn2 => Street::Turn,
             SpotKind::Flop2 => Street::Flop,
         }
     }
 
+    /// Whether three or more play it: the multiway solver's.
+    pub fn multiway(self) -> bool {
+        matches!(self, SpotKind::River3 | SpotKind::River4)
+    }
+
     /// Whether a round starting at `state` is one of these: the hero can act in it, against one
-    /// other player or two.
+    /// other player, or two or three.
     fn is(self, state: &State) -> bool {
         let public = PublicState::new(state);
         let root = RoundRoot::of(&public);
         let size = match self {
             SpotKind::River3 => root.players() == 3,
+            SpotKind::River4 => root.players() == 4,
             _ => root.subgame() == Subgame::TwoPlayer,
         };
         let turns = root.deciders().any(|s| s == HERO);
@@ -81,9 +94,9 @@ pub struct Reference {
     /// The targets of a two-player flop, turn and river, in shares of the pot.
     pub targets: [f64; 3],
     pub iterations: [u32; 3],
-    /// Passes of the solver for three players.
+    /// Passes of the solver for three players or four.
     pub passes: u32,
-    /// The hands scored on a river with three players.
+    /// The hands scored on a river with three players or four.
     pub hands: usize,
 }
 
@@ -114,8 +127,8 @@ fn per_table(count: usize) -> usize {
     count.div_ceil(tables().len())
 }
 
-/// `count` spots of `kind` from the stream `seed`, in the order of the deals: rivers of three from
-/// the table of stations, the others from all eight tables in turn. The file plays the hero, so
+/// `count` spots of `kind` from the stream `seed`, in the order of the deals: rivers of three
+/// and of four from the table of stations, the others from all eight tables in turn. The file plays the hero, so
 /// every searcher gets the same spots. Fewer when `most` deals don't have them.
 ///
 /// With `only`, every such spot of that table's deals from the first on: what a street gives up a
@@ -130,7 +143,7 @@ pub fn collect<B: Bucketer + Sync + Send>(
 ) -> Vec<Spot> {
     let seats = match (only, kind) {
         (Some(name), _) => vec![table(name)],
-        (None, SpotKind::River3) => vec![table("stations")],
+        (None, k) if k.multiway() => vec![table("stations")],
         _ => tables(),
     };
     let cap = if seats.len() == 1 { count } else { per_table(count) };
@@ -165,7 +178,7 @@ pub struct Outcome {
     /// What the searcher's gives up; `None` when it leaves the round to the file.
     pub searcher: Option<f64>,
     /// How good the reference is: with two players its exploitability in shares of the pot, with
-    /// three what its own play gives up, in shares of the pot.
+    /// more what its own play gives up, in shares of the pot.
     pub reference: f64,
     /// Seconds of the searcher's solve.
     pub seconds: f64,
@@ -190,7 +203,7 @@ pub fn score<B: Bucketer + Sync + Send + 'static>(
 ) -> Vec<Scored> {
     let one = |spot: &Spot| {
         let outcomes = match spot.kind {
-            SpotKind::River3 => three(agents, spot, reference),
+            k if k.multiway() => several(agents, spot, reference),
             _ => two(agents, spot, reference),
         }?;
         Some(Scored {
@@ -355,9 +368,9 @@ pub(super) fn spread(dealt: &[f64], rank: &[u32], count: usize, draw: f64) -> Ve
     out
 }
 
-/// A river with three players: a few hands, each played by the solve the searcher would run
+/// A river with three players or four: a few hands, each played by the solve the searcher would run
 /// holding it.
-fn three<B: Bucketer + Sync + Send + 'static>(
+fn several<B: Bucketer + Sync + Send + 'static>(
     agents: &[Search6<B>],
     spot: &Spot,
     reference: &Reference,

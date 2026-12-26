@@ -15,7 +15,7 @@
 //!                [--prune P] [--spots K] [--threads T] [--out FILE]   (a table blueprint's range check)
 //! search trees   [--stack-bb B] [--menu standard]     (tree sizes, for the 200bb estimate)
 //! search scale   --strategy F --hands N --seed S [--spots K] (the same solves on 1, 2, 4 threads)
-//! search quality --agent NAME[,NAME...] [--checks abc] [--kinds river2,river3,turn2,flop2] [--spots N]
+//! search quality --agent NAME[,NAME...] [--checks abc] [--kinds river2,river3,turn2,flop2,river4] [--table NAME] [--spots N] [--passes N]
 //!                [--hands F/T/R] [--decisions N] [--seeds A,B,C] [--tables DIR] [--threads T] [--out FILE]
 //!                (is a searcher any good: docs/research/runs/search_next/)
 //! search turn-judge --agent NAME [--spots N] [--hands N] [--scored N] [--passes N] [--seed S] [--tables DIR]
@@ -596,11 +596,12 @@ fn quality(opts: &HashMap<String, String>) {
     plan.agents = split("agent").expect("--agent NAME[,NAME...]");
     plan.checks = get(opts, "checks", plan.checks);
     if let Some(kinds) = split("kinds") {
-        let kind = |k: &String| SpotKind::ALL.into_iter().find(|s| s.key() == k);
-        plan.kinds = kinds.iter().map(|k| kind(k).expect("--kinds river2,river3,turn2,flop2")).collect();
+        let kind = |k: &String| SpotKind::NAMED.into_iter().find(|s| s.key() == k);
+        plan.kinds = kinds.iter().map(|k| kind(k).expect("--kinds river2,river3,river4,turn2,flop2")).collect();
     }
     plan.spots = get(opts, "spots", plan.spots);
     plan.table = opts.get("table").cloned();
+    plan.reference.passes = get(opts, "passes", plan.reference.passes);
     if let Some(hands) = opts.get("hands") {
         let hands: Vec<usize> = hands.split('/').map(|n| n.parse().expect("--hands F/T/R")).collect();
         plan.hands = hands.try_into().expect("--hands F/T/R: hands a table on each street");
