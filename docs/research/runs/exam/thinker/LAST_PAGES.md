@@ -1,6 +1,6 @@
 # The pieces for the last pages of `C` and `D`
 
-**26 December 2026, 19:55 UTC.** `D`'s first page is read ("ready to adopt, strangers missing", the manager, 19:51 UTC), `C`'s too since 13:33. Both last pages wait for our own two strangers' parts and a few rows of `tiny`. The bigger stranger's small form should lie in the private store at about 20:20 UTC. $0. `tiny` 80-99 is in since 19:51. Every other session that is missing stands here exactly once (checked by a program). Nobody opens a row, and nothing about either bot is chosen or changed before both last pages are read.
+**26 December 2026, 19:53 UTC.** `D`'s first page is read ("ready to adopt, strangers missing", the manager, 19:51 UTC), `C`'s too since 13:33. Both last pages wait for our own two strangers' parts and a few rows of `tiny`. The bigger stranger's small form should lie in the private store at about 20:20 UTC. $0. `tiny` 80-99 is in since 19:51. Every other session that is missing stands here exactly once (checked by a program). Nobody opens a row, and nothing about either bot is chosen or changed before both last pages are read.
 
 **Three rounds.** Round 1 needs no missing file: it starts now. Round 2 starts on each machine the minute the bigger stranger's file and his sha256 are there. `C` comes first, on the nine machines that have `C`'s program built. The other ten begin with `D`. Round 3 is the rest of `D`, on the nine when `C` is done.
 
