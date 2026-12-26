@@ -1253,6 +1253,14 @@
       "use": "What the one-week bot does better than our file: attackers against it, trainings with one thing changed, longer training (claude/quick-bot-1, $0).",
       "registered_in": "docs/research/MANAGER.md",
       "date": "2026-12-26"
+    },
+    {
+      "name": "five-finer-cards",
+      "milestone": "later",
+      "seeds": [1319821, 1319840],
+      "use": "Which finer cards the shared tree five should get at full size, tried on a small tree with the real card groups (claude/shared-tree-1, $0): 1,319,821 to 828 the trainings, 831 to 838 their games, 840 trials, never counted.",
+      "registered_in": "docs/research/runs/shared_tree/FINER_FIVE.md",
+      "date": "2026-12-26"
     }
   ]
 }

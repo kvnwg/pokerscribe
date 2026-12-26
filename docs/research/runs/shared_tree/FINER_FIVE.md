@@ -1,0 +1,93 @@
+# Which finer cards should `five` get at full size?
+
+**The rule was written on 26 December 2026 at 11:55 UTC, before anything of this test was trained,** and hasn't changed since. (One trial with 300,000 rounds and 6,000 deals ran at 12:10 to try the programs. It isn't counted.) $0. It changes nothing in `DECIDE.md`, `CHOICE.md` or `LAST_WORD.md`: those say whether a tree is bought and which. This page only says which cards `five` would get. If `five` loses its long test (about 13:20 UTC), nobody needs this answer.
+
+**Like you're five.** The bot can't remember every hand, so it puts hands that are alike into one drawer. The new tree is smaller than the machine has room for, so it could have more drawers. More drawers tell hands apart better, but each drawer gets less practice. Where do more drawers help: after three cards, after four, after five, or nowhere?
+
+## Found on the way: the trainer refuses more than 256 card groups
+
+**The fast trainer, the one the full-size kit uses, takes at most 256 card groups on a street.** With 1,000 on the flop it stops at once and says so. The older pages that offer finer cards (mine too: `README.md`, "What the saved third could buy") only counted the memory. So as things stand every row below but the first can't be bought.
+
+It's easy to mend. With 128 hands a deal the trainer only works on the few groups those hands fall into, so the limit is just a byte in three places. **`many_groups.patch` lifts it to 65,534 groups.** It is a patch, not a change of the engine: it is applied in a copy, for this test only, and it fits `main` as it is.
+
+| Check of the patch | Result |
+| --- | --- |
+| 200 groups, one thread, 60,000 rounds: the old trainer and the patched one | The same file to the byte, but for the noted training time and the checksum over it |
+| 740 groups of which 720 are empty, against 20 groups (new test `many_buckets_are_the_same_run`) | The same training to the bit |
+| The engine's tests of the changed parts (`cfr`, `toygames`, `abstract_game`) | 266 passed, none failed, 4 left out (they are always left out) |
+| The tests of `blueprint`, where two lines changed | Running (12:20 UTC), the result comes here |
+| 1,000 groups on the flop: trains, plays, no illegal move | Yes, in a trial of 300,000 rounds |
+
+**If finer cards win here, the patch has to go into `main` and the kit has to run dry with it again** before a full-size training may use them. That is part of their price. Without it, up to 256 groups on every street are possible (6.95 billion places), a much smaller step.
+
+## What there is to choose
+
+`five` with 200 card groups on every street needs 5.50 billion places. Today's machine holds `mwi`'s 8.25 billion.
+
+| Name | Groups on the flop / turn / river | Places in `five` | Memory (estimated from the kit's 80 GB) |
+| --- | --- | --- | --- |
+| `k200` | 200 / 200 / 200 | 5,496,955,745 | 80 GB |
+| `flop` | 1,000 / 200 / 200 | 6,018,674,145 | 88 GB |
+| `flopturn` | 1,000 / 550 / 200 | 7,978,545,695 | 116 GB |
+| `flopriver` | 1,000 / 200 / 300 | 7,994,326,645 | 116 GB |
+
+The flop is cheap: five times the groups cost a tenth more. The last two spend the rest of the room, one on the turn, one on the river, about the same amount.
+
+## The test: a small tree with the real cards
+
+The lab can't hold `five` with 200 groups. With 36 it can, but there a step from 36 to 180 says little about one from 200 to 1,000. So the test does it the other way round: **the real numbers of card groups, on a much smaller tree of bets** (`small` in `finer_five.txt`: 0.40 million decisions against 12.9 million).
+
+- Four trainings a set, one for each row above, with the same seed and the same 20 million rounds. By rounds, not by the clock, because at full size every file would get the same rounds too.
+- Then each plays 2 million deals at each of the six seatings among the three strangers, and 10,000 tables of each of the four weak kinds, all four files on the same cards.
+- **Two sets on each of four machines** (2, 3, 4 and the writer's own), so 8 sets.
+- **Does the small tree feel cards at all?** On the writer's machine it is also trained with 36 and with 60 groups, for both sets. Today's tree gained 1.09 ± 0.10 from that step in the lab.
+
+**Is 20 million rounds the right amount?** There's no single answer, so here are both.
+
+- By the share of all situations that practice has ever visited, the small tree after 0.2 million rounds stands where `five` stands after 24 million (60 groups, both measured). So 818 million rounds of `five` are about 7 million here, and 20 million are three times that. This speaks for the finer cards.
+- A spot that comes up all the time gets less practice here than at full size, roughly ten to twenty times less (reckoned, not measured). That speaks against them.
+
+The truth lies between. The files after 7 million rounds are played as well, on fewer deals, to show whether more practice helps the finer cards. No rule reads them.
+
+## The rule
+
+Every figure is among the strangers, minus `k200`, on the same cards. The error over the sets is the usual one (`PLAN.md`): the larger of how far the sets lie apart, and the cards' luck together with 0.2 for the luck of one pair's trainings. **Read once** by `finer_five.py read`, when all 8 sets are in, or at 17:05 UTC with those that are complete. Fewer than 5 sets aren't read.
+
+0. **The small tree must feel the known step:** 60 groups beat 36 by 2 errors, over the sets played. If not, the test says nothing, and `five` stays at 200 / 200 / 200.
+1. **A row passes** if it is ahead of `k200` by 2.5 errors, and isn't behind `k200` at the weak tables by 2 errors.
+2. **None passes:** `five` stays at 200 / 200 / 200.
+3. **Otherwise the row that is furthest ahead is taken.** The one exception: if `flop` passes too, and the furthest is ahead of `flop` by less than one error, `flop` is taken, because it needs 28 GB less.
+
+## What it can see, and what it can't
+
+- **The error will be about 0.10 (estimated).** A true gain of 0.3 then passes seven times in ten, one of 0.2 three times in ten. From the known step, the finer cards should be worth between 0.03 and 0.4, depending on how fast the gain dies down. **So "none" is a likely answer, and it would mean "probably less than 0.3", not "worth nothing".**
+- **Three rows are asked at once.** If finer cards are worth nothing, the chance that one passes by luck is under 2%.
+- **From the small tree to `five` is a step of faith.** The cards and the practice are like the real thing, the bets aren't: `five` has more sizes after the flop, so telling hands apart may be worth more there. The size of the gain can't be carried over, only which street pays.
+- **No attacker plays.** Whether finer cards give a learner more is left to the exam of the full-size file.
+- **The full-size price and memory** of a row with finer cards have to be tried by the kit's dry run again.
+
+## How long
+
+| Machine | Free from | Card tables | Two sets | Through |
+| --- | --- | --- | --- | --- |
+| 4 | 13:05 | 43 minutes with the trainer's build | 2 hours 30 | about 16:20 |
+| 2 and 3 | 13:35 | 43 minutes with the trainer's build | 2 hours 30 | about 16:50 |
+| the writer's | 12:45 | 30 minutes | 2 hours 30, and 36 and 60 groups after each set | about 16:55 |
+
+A training takes 13 minutes (25,000 rounds a second, measured; 1,000 groups on the flop aren't slower), a set's games about 22 (estimated). Memory: under 5 GB a training. Disk: 7 GB.
+
+## Commands
+
+On machines 2, 3 and 4, as root, any time (it waits for `five`'s games and the habits):
+
+```
+git pull origin claude/shared-tree-1
+```
+
+```
+M=4 setsid nohup bash docs/research/runs/shared_tree/finer_five.sh > ~/finer-five.txt 2>&1 < /dev/null &
+```
+
+(`M=2`, `M=3` on the others.) On machines 2 and 3 the leftover games of `six`, which no rule reads, are stopped for this and go on at the very end. The rows go unread to `claude/next-tree-lines-$M`, folder `shared_tree/lines/fine-$M`.
+
+Seeds: 1,319,821 to 1,319,840, "five-finer-cards" in `docs/research/seeds.json`. 821 to 828 are the trainings (two a machine), 831 to 838 their games, 840 trials, which are never counted.
