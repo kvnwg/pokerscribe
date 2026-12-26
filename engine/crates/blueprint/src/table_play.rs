@@ -114,6 +114,13 @@ pub struct ReadRules {
     /// A raise between two of the menu's is read as the likelier of the two, always, instead of being drawn by the mapping's
     /// chances (`docs/research/runs/next_tree/PLAN.md`: does another reading win back what foreign sizes cost?).
     pub nearest: bool,
+    /// A tiny first bet after the flop is read as a check, not as the menu's smallest bet, as `abstract_game::map_size` says the
+    /// mapping's paper allows (`docs/research/runs/adapting/PLAN.md`, step M): where the pseudo-harmonic mapping between a check (0)
+    /// and the menu's smallest bet gives the check at least half (under about a seventh of the pot, for a smallest bet of a third).
+    /// The seats after it then answer as after a check: they call it where they would have checked, raise it where they would have
+    /// bet, and never fold to it. Read as the smallest bet, as without the rule, where a check would have ended the street, or once
+    /// somebody has folded to it, because nobody can fold to a check.
+    pub tiny_check: bool,
 }
 
 /// [`ReadRules::near_all_in`]: a raise commits the raiser when what it leaves behind is at
@@ -124,7 +131,7 @@ pub const NEAR_ALL_IN_BEHIND: f64 = 0.25;
 
 impl ReadRules {
     /// Rules as a name writes them: `none`, or `never-all-in`, `last-node`, `limp-hu`,
-    /// `near-all-in`, `multiway-raise-all-in` and `nearest` joined by `+` (not a comma, which separates
+    /// `near-all-in`, `multiway-raise-all-in`, `nearest` and `tiny-check` joined by `+` (not a comma, which separates
     /// the files of a list such as `table-match --strategies`).
     pub fn parse(text: &str) -> Result<ReadRules, String> {
         let mut rules = ReadRules::default();
@@ -139,10 +146,11 @@ impl ReadRules {
                 "near-all-in" => rules.near_all_in = true,
                 "multiway-raise-all-in" => rules.multiway_raise_all_in = true,
                 "nearest" => rules.nearest = true,
+                "tiny-check" => rules.tiny_check = true,
                 _ => {
                     return Err(format!(
                         "read={text}: none, or a list of never-all-in, last-node, limp-hu, \
-                         near-all-in, multiway-raise-all-in and nearest"
+                         near-all-in, multiway-raise-all-in, nearest and tiny-check"
                     ))
                 }
             }
@@ -170,6 +178,9 @@ impl ReadRules {
         }
         if self.nearest {
             words.push("nearest");
+        }
+        if self.tiny_check {
+            words.push("tiny-check");
         }
         if words.is_empty() {
             "none".into()
@@ -559,8 +570,13 @@ impl<B: Bucketer> TableBlueprint<B> {
                     if self.rules.last_node {
                         last[seat] = Some((at, abs.history().len()));
                     }
-                    let own = to_act == Some(seat);
-                    self.step(at, &mut abs, &real, m.action, own, || self.draw(public, i))
+                    match self.check_for(public, i, at, &abs, &real) {
+                        Some(check) => self.follow(at, &mut abs, check),
+                        None => {
+                            let own = to_act == Some(seat);
+                            self.step(at, &mut abs, &real, m.action, own, || self.draw(public, i))
+                        }
+                    }
                 };
             }
             real.apply(m.action)
@@ -730,6 +746,33 @@ impl<B: Bucketer> TableBlueprint<B> {
         read_action(self.game.tree(), &self.rules, at, abs, real, action, own)
     }
 
+    /// With [`ReadRules::tiny_check`]: the check at decision point `at` as which move `i` of the hand is read, if it is a tiny bet
+    /// that may be read so. `real` and `abs` stand before that move.
+    fn check_for(&self, public: &PublicState<'_>, i: usize, at: u32, abs: &State, real: &State) -> Option<usize> {
+        let (street, Action::RaiseTo(to)) = (public.history()[i].street, public.history()[i].action) else {
+            return None;
+        };
+        if !self.rules.tiny_check || street == Street::Preflop || real.max_bet() > 0 || abs.max_bet() > 0 {
+            return None;
+        }
+        if real.legal_actions().raise.map(|r| r.max_to) == Some(to) {
+            return None;
+        }
+        let edges = || self.game.tree().actions(at);
+        let smallest = edges().filter_map(|a| if let Action::RaiseTo(y) = a { Some(pot_fraction(abs, y)) } else { None }).fold(f64::INFINITY, f64::min);
+        if !smallest.is_finite() || map_size(&[0.0, smallest], pot_fraction(real, to)).nearest() != 0 {
+            return None;
+        }
+        let answers = public.history()[i + 1..].iter().take_while(|m| m.street == street && !matches!(m.action, Action::RaiseTo(_)));
+        if answers.into_iter().any(|m| m.action == Action::Fold) {
+            return None;
+        }
+        let check = edges().position(|a| a == Action::Check)?;
+        let mut then = abs.clone();
+        then.apply(Action::Check).ok()?;
+        (!then.is_terminal() && then.street() == street).then_some(check)
+    }
+
     /// The edge taken at decision point `at` for a real action; `abs` moves along it.
     /// Returns the next decision point, or `None` when the abstract game can't follow.
     fn step(
@@ -885,6 +928,10 @@ impl<B: Bucketer> TableBlueprint<B> {
                         next.push((to, abs, p));
                     }
                 };
+                if let Some(check) = self.check_for(public, i, at, &abs, &real) {
+                    go(abs, check, p);
+                    continue;
+                }
                 match self.read(at, &abs, &real, m.action, to_act == Some(seat)) {
                     None => {}
                     Some(Read::Edge(i)) => go(abs, i, p),

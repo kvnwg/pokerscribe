@@ -1,6 +1,6 @@
 #!/bin/bash
 # The people who learn: PLAN.md, part 2. $0, offline, four cores. A block of sessions that is there already isn't played again, so the same command goes on after a stop.
-#   bash people.sh OUT A|B|C|D|E|G|H (H: step G's half with the best bot)
+#   bash people.sh OUT A|B|C|D|E|G|H|M (H: step G's half with the best bot)
 # ADAPTING: folk's example `adapting`. FILE: big-tree-small. CARDS: the folder of its 200 card groups. TURNED (step E): the four habits as step C says, for example -1:1:1:-1.
 set -uo pipefail
 O=$1; STEP=$2; T=${CORES:-4}; mkdir -p "$O/people"
@@ -24,5 +24,8 @@ case $STEP in
   H) # the same against the best bot, the tiny bets first
     for i in 0 1 2 3; do block "g-tiny-$((25 * i))" "$file;$best" still,tiny:0:0:0:0,both:0:0:0:0 1319256 $((25 * i)) 25 1000 1000; done
     for i in 0 1 2 3; do block "g-big-$((25 * i))" "$file;$best" big:0:0:0:0,big:1:1:0:0,one-both:0:0:0:0 1319256 $((25 * i)) 25 1000 1000; done ;;
+  M) # step M: the mends of the tiny bet, on step G's cards
+    plain="blueprint:$FILE?tables=$CARDS&read=never-all-in+near-all-in"
+    block m "file=$plain&map=1;check=$plain+tiny-check&map=1;small=small:$plain;checksmall=small:$plain+tiny-check" still,tiny:0:0:0:0,both:0:0:0:0,one-tiny:0:0:0:0 1319256 1000 2000 1000 1000 ;;
   *) echo "no step $STEP"; exit 1 ;;
 esac

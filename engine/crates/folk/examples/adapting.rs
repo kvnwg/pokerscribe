@@ -6,7 +6,8 @@
 //!          [--first 0] [--sessions 100] [--hands 3000] [--ends 300,1000,3000] [--turn 1.0] [--threads 4]
 //! ```
 //!
-//! NAME is any agent of `search::agents`. Everybody at the table is of the same sort: `still` people play as they always do, to the last move as [`folk::Person`].
+//! NAME is any agent of `search::agents`, or `small:blueprint:FILE?tables=CARDS&read=RULES`: the file with `abr6::target::Small` around it, which folds less to
+//! bets after the flop that are smaller than any it knows. Everybody at the table is of the same sort: `still` people play as they always do, to the last move as [`folk::Person`].
 //! `learn`: each has four habits ([`HABITS`]) and turns them the way that has paid at this table so far. `coin`: the same, but a coin says what each hand
 //! has taught, so they drift as far by luck alone and learn nothing. `fixed:A:B:C:D`: the four habits are turned from the first hand and stay there.
 //! `big:A:B:C:D`: the same, and whoever raises before the flop raises big, to [`BIG`] big blinds (one more for each limper), or to so many times a bet that stands.
@@ -272,6 +273,17 @@ fn table(folk: u64, session: u64, (one, sort): (bool, Sort), turn: f64) -> Resul
     Ok(folk::persons(folk, session, 5)?.into_iter().enumerate().map(named).collect())
 }
 
+/// A bot by its name: an agent of `search::agents`, or a file that answers small bets sensibly.
+fn bot(name: &str) -> Result<Agent, String> {
+    let Some((file, rules)) = name.strip_prefix("small:").and_then(|rest| rest.split_once('?')) else {
+        return search::agents::agent(name, 0, &Rake::NONE);
+    };
+    let tables = rules.split('&').find_map(|r| r.strip_prefix("tables=")).ok_or_else(|| format!("{name}: tables= is needed"))?;
+    let rest: Vec<&str> = rules.split('&').filter(|r| !r.starts_with("tables=")).collect();
+    let target = abr6::target(&format!("small:{file}?{}", rest.join("&")), Some(tables.as_ref()), blueprint::Load::Map)?;
+    Ok(lbr6::strategy_agent(name, abr6::target::as_shared(&target)))
+}
+
 fn main() -> Result<(), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let flags: HashMap<String, String> = blueprint::table_match::parse_flags(&args)?.into_iter().collect();
@@ -288,10 +300,10 @@ fn main() -> Result<(), String> {
     let sort = |x: &str| Sort::named(x.strip_prefix("one-").unwrap_or(x)).map(|s| (x.to_string(), (x.starts_with("one-"), s)));
     let who: Vec<(String, (bool, Sort))> = get("who")?.split(',').map(sort).collect::<Result<_, _>>()?;
     let (mut names, mut bots) = (Vec::new(), Vec::new());
-    for bot in get("bots")?.split(';') {
-        let (short, name) = bot.split_once('=').ok_or_else(|| format!("{bot}: SHORT=NAME"))?;
+    for one in get("bots")?.split(';') {
+        let (short, name) = one.split_once('=').ok_or_else(|| format!("{one}: SHORT=NAME"))?;
         names.push(short.to_string());
-        bots.push(search::agents::agent(name, 0, &Rake::NONE)?);
+        bots.push(self::bot(name)?);
     }
     let config = SessionConfig { first: num("first", 0)?, hands: hands as u32, threads: num("threads", 4)? as usize, ..SessionConfig::new(seed, num("sessions", 100)?) };
     let out = get("out")?;

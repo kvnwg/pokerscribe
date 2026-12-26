@@ -39,7 +39,8 @@ fn rules_are_named_and_split_from_a_file_name() {
             limp_hu: false,
             near_all_in: false,
             multiway_raise_all_in: false,
-            nearest: false
+            nearest: false,
+            tiny_check: false,
         }
     );
     let near = ReadRules {
@@ -878,4 +879,75 @@ fn nearest_reads_a_raise_as_the_likelier_of_the_two_whatever_the_draw() {
         if readings.len() == 2 { by_lot += 1 } else { exact += 1 }
     }
     assert!(by_lot > 100, "{by_lot} raises read by lot, {exact} not");
+}
+
+/// `tiny_check`: a tiny first bet after the flop is answered as a check would be, a raise where a bet was, a call where a check was, never a
+/// fold; it is the menu's smallest bet as ever where a check would end the street and once somebody has folded to it; and a hand
+/// without such a bet is read as without the rule.
+#[test]
+fn tiny_check_answers_a_tiny_bet_as_a_check() {
+    let n = 3;
+    let solver = table_trained(n, 40, if cfg!(debug_assertions) { 300 } else { 3_000 });
+    let rules = ReadRules { tiny_check: true, ..ReadRules::default() };
+    assert_eq!((ReadRules::parse("tiny-check").unwrap(), rules.name()), (rules, "tiny-check".to_string()));
+    let (off, on) = (table_play(&solver), table_play(&solver).with_read_rules(rules));
+    let mut rng = Rng::new(31);
+    let (mut answered, mut raised, mut last_to_act, mut after_a_fold, mut others) = (0, 0, 0, 0, 0);
+    for hand in 0..400 {
+        let cards = deal(&mut rng, 2 * n + 5);
+        let hole: Vec<[Card; 2]> = (0..n).map(|k| [cards[2 * k], cards[2 * k + 1]]).collect();
+        let mut flop = real_table(4_000, hand % n, &hole, cards[2 * n..].try_into().unwrap());
+        // Everybody in for a raise, so that the least bet is tiny.
+        let raise = flop.legal_actions().raise.unwrap();
+        for action in [Action::RaiseTo(raise.min_to + 100), Action::Call, Action::Call] {
+            flop.apply(action).unwrap();
+        }
+        let same = |state: &State| {
+            let public = PublicState::new(state);
+            assert_eq!(off.reading(&public), on.reading(&public));
+            assert_eq!(off.decision_points_mapped(&public), on.decision_points_mapped(&public));
+        };
+        let and = |state: &State, action: Action| {
+            let mut then = state.clone();
+            then.apply(action).unwrap();
+            then
+        };
+        same(&flop);
+        let least = Action::RaiseTo(flop.legal_actions().raise.unwrap().min_to);
+        let (checked, bet) = (and(&flop, Action::Check), and(&flop, least));
+        let public = PublicState::new(&bet);
+        assert_eq!(on.reading(&public), on.reading(&PublicState::new(&checked)));
+        assert_ne!(on.reading(&public), off.reading(&public));
+        let at = on.decision_point(&public).unwrap();
+        assert_eq!(on.decision_points_mapped(&public), vec![(at, 1.0)]);
+        let hole = bet.hole_cards(bet.current_player().unwrap());
+        let (after_check, after_bet) = (probs_of(&on, &checked, hole), probs_of(&on, &bet, hole));
+        assert_eq!(after_bet.prob(Action::Fold), 0.0);
+        assert!((after_bet.prob(Action::Call) - after_check.prob(Action::Check)).abs() < 1e-12);
+        answered += 1;
+        // The next one raises: a bet after a check, for everybody who comes after.
+        let bets = |s: &State, share: f64| {
+            let to = s.max_bet() as f64 + share * (s.pot() + s.max_bet() - s.bets()[s.current_player().unwrap()]) as f64;
+            Action::RaiseTo(to.round() as u32)
+        };
+        let half = |s: &State| and(s, bets(s, 0.5));
+        if half(&bet).current_player() == half(&checked).current_player() {
+            let (a, b) = (on.reading(&PublicState::new(&half(&bet))).1, on.reading(&PublicState::new(&half(&checked))).1);
+            assert_eq!(a.last().unwrap().0, b.last().unwrap().0);
+            assert_eq!(a[..a.len() - 1], b[..b.len() - 1]);
+            assert!(on.decision_point(&PublicState::new(&half(&bet))).is_some());
+            raised += 1;
+        }
+        // Checked to the last one: a check would end the street, so their tiny bet is a bet.
+        let last = and(&checked, Action::Check);
+        same(&and(&last, least));
+        last_to_act += 1;
+        // Somebody has folded to it.
+        same(&and(&bet, Action::Fold));
+        after_a_fold += 1;
+        // A bet of half the pot isn't tiny.
+        same(&half(&flop));
+        others += 1;
+    }
+    assert!([answered, raised, last_to_act, after_a_fold, others].iter().all(|&n| n > 100));
 }

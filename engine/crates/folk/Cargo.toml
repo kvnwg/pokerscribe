@@ -16,6 +16,9 @@ search = { path = "../search" }
 serde_json = "1"
 
 [dev-dependencies]
+# examples/adapting.rs seats a file that answers small bets sensibly.
+abr6 = { path = "../abr6" }
+lbr6 = { path = "../lbr6" }
 # examples/folk_bet_sizes.rs counts bets as shares of the pot; examples/borrow_weak.rs wraps the outside bot's file.
 abstract_game = { path = "../abstract_game" }
 lbr = { path = "../lbr" }
