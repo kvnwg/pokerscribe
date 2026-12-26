@@ -1943,6 +1943,10 @@ method.
   in pots of two, the multiway solver in pots of three or more (S4b, a setting), the ranges
   through the rounds.
 - `src/play.rs`: a `Strategy` seated in the arena.
+- `src/both.rs`: the council with a searcher under it, by name `both:COUNCIL|SEARCHER`, and two words that are off unless named: `rest=` (where the searcher
+  isn't asked) and `hands=posterior:` (the council tells the searcher what the others hold; `posterior@river`: on the last card only).
+- `src/council_river.rs`: rivers of two under the council, worked out once for each way to guess the other's hands; the word behind `hands=`
+  (`docs/research/runs/council_guess/README.md`).
 - `src/netleaf.rs`: leaf values from a value network (Phase 9): the query, the conversion to
   the flop solver's units, the average over the next card for a network one card later.
 - `src/harvest.rs`: the flop leaves' public belief states kept from the agent's solves, and the

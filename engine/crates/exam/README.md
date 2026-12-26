@@ -354,6 +354,9 @@ cargo run --release -p exam --example forks -- --plain blueprint:A.bps --arms se
 ```
 
 `--detail 1` adds a line with every fork by itself: where it was, and which moves the bot put in the place of which (`docs/research/runs/anchored/programs/where.py` reads it).
+`--until turn` leaves the river out: later streets aren't looked at, and a bot that remembers doesn't think there.
+**Two bots in one chair** (`--arms "more:A than B"`, `forks::Plays::Versus`): what the bot `A` wins more than `B`, both of them councils with or without a searcher. A coin at the start of each hand says who plays, both are asked and
+keep notes, and only the moves in which they differ count. It is far calmer than two counts by themselves (`docs/research/runs/council_guess/README.md`, "Every street").
 The truth test (`exam::truth`, `examples/truth.rs`) takes searchers after `told`: they know the others' real chances of every hand, so a rule can be tried with a perfect guess.
 
 ## The hole finder
