@@ -181,6 +181,32 @@ Whoever builds a menu on that figure has to say so when he plays `wide-h`.)
 | 7. Over-bets with the right hands | Only somebody very good | A perfect opponent gets 2 to 4 more from it on the river | No |
 | 8. Limp and re-raise | One sentence | No, it loses 9 | |
 
+### D before its own exam: the plan (26 December, 12:35 UTC, before any counted deal of it)
+
+**D** thinks on the flop, the turn and the river, and never makes a move that its file makes less than one time in a hundred (`streets=flop+turn+river`, `live=98/16/s60`, `live-turn=48/400/s200`, `stop=0.004`, 1,000 rounds a street, `blind=0.2`, `known=0.01`): letter for letter the
+candidate in `kit/settings-D.json` at dd11e4233, with today's reading (`tiny-first`), on `big-tree`. $0.
+
+```
+WORD=D MACHINE=1/1 READ=never-all-in+near-all-in+tiny-first FILE=~/bots/big-tree/strategy.bps CARDS=~/bots/k200 bash docs/research/runs/exam/thinker/holes/candidate.sh
+python3 docs/research/runs/exam/thinker/holes/candidate.py D-tiny
+```
+
+| | |
+| --- | --- |
+| **The limit** | The one at the top of this page, unchanged, river and turn each by itself, every size: figure + 2 errors at or below 0 is no hole; figure - 2 errors above 0 is a hole, and D isn't adopted before the reason is known; between: twice the deals, once, then the owner decides |
+| **The figure** | D plays otherwise than its file before the river and the turn. So it is how much more his perfect play brings him against D than against the file, **less what D wins from copies of its file** (the top of this page, "Wins more in all"). C needed no such gain |
+| **How much, in this order** | River 40,000 deals (80 table numbers of 500); the gain among five copies of the file, 100,000 hands (200 of 500); turn 6,000 deals (240 of 25), 4 and 4 rivers |
+| **Its own cards** | Seed 1,319,747, the gain 1,319,748, from the block "holes". C played on 1,319,745 |
+| **How long** | Timed on practice cards on this machine: 0.6 core seconds a river deal, 0.13 a hand of the gain, 5.7 a turn deal. 6.6, 3.6 and 9.5 core hours: **about 5 hours on one machine of 4 cores.** It stops when the review of D's kit is due and goes on afterwards, with nothing lost but the few numbers under way |
+| **How sharp** | About ± 0.6 on the river and ± 1.2 on the turn, the gain's own ± 0.3 included. The turn's is a rough guess from 12 practice spots; C's came out half as large again as I had guessed. I printed no mean of the practice deals |
+| **Reading** | Once, when both streets and the gain are whole. `candidate.py` refuses it before |
+
+- **The faster search plays here**: `flop.rs` and `live.rs` of e607d24be, nothing else changed in the engine since C's run. The marks of D, D2 and `full` came out as with the old search, letter for letter (60 practice deals each).
+- **The gate for raises in the council** (`"second"` in D's settings) changes nothing here: the finder's opponent is somebody whom the council doesn't know.
+- **The patch for big raises would change it.** With `"patch"` on, D has another file under it, and these rows don't count for that bot. They would have to be played again.
+- **What it can't see:** the flop. D thinks there, C didn't. A hole that opens and closes on the flop alone stays hidden; what D's flop play changes for the turn and the river is seen. Pots of three or more aren't looked at either.
+- D's rows with the old reading (none is there) and `full`'s and D2's keep the older plan below.
+
 ### C: NO HOLE, on the river and on the turn (26 December, read once at 12:03 UTC, both streets whole)
 
 **A perfect opponent wins less from C than from its file: 14.0 ± 0.4 less on the river, 13.0 ± 0.7 less on the turn.** By the limit at the top of this page that is "no hole" on both. C is `over:streets=river&blind=0.2&known=0.01` with `tiny-first`, on

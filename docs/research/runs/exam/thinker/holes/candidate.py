@@ -20,7 +20,7 @@ import both  # noqa: E402
 
 STREETS = ("river", "turn")
 RIVER_ALONE = ("C", "C5")          # they play as their file before the river
-NEEDS = {w: {"river": 80, "turn": 240} for w in RIVER_ALONE}
+NEEDS = {w + tag: {"river": 80, "turn": 240} for w in RIVER_ALONE for tag in ("", "-tiny")} | {"D-tiny": {"river": 80, "turn": 240, "gain": 200}}
 SIZES = ((0, "every size"), (1, "the file's sizes"))
 
 
@@ -33,7 +33,7 @@ def street(folder, word, name, gain):
     """The figures of a street by the way to choose: what he wins more from the bot, its error, and the limit's word. Without a gain: the bot must come to the
     street exactly as its file, in every spot, and the plain difference counts."""
     paths = sorted(glob.glob(os.path.join(folder, f"{word}-{name}-*.jsonl")))
-    needs = NEEDS.get(bot(word), both.NEEDS)[name]
+    needs = NEEDS.get(word, both.NEEDS)[name]
     twice = len({r["number"] for r in both.holes.rows(paths)}) > needs
     spots, deals, _, often = both.spots(paths, needs * (1 + twice))
     out = {"deals": deals, "spots": len(spots), "often": often}
@@ -67,8 +67,8 @@ def main(args):
     rows_of = word.replace("-open", "")
     assert gain is None or bot(rows_of) not in RIVER_ALONE, f"{word} plays as its file before the river: no gain"
     if gain is None and bot(rows_of) not in RIVER_ALONE:
-        rows = both.forks.rows_of(sorted(glob.glob(os.path.join(folder, f"{word}-gain-*.jsonl"))))
-        assert len(rows) == both.NEEDS["gain"], f"{len(rows)} of {both.NEEDS['gain']} table numbers of the gain"
+        rows, needs = both.forks.rows_of(sorted(glob.glob(os.path.join(folder, f"{rows_of}-gain-*.jsonl")))), NEEDS.get(rows_of, both.NEEDS)["gain"]
+        assert len(rows) == needs == len({r["number"] for r in rows}), f"{len(rows)} of {needs} table numbers of the gain"
         gain = both.forks.read(rows, lambda r: r["arms"][-1]["ways"][both.WAY])[:2]
     # Both streets are opened together or not at all.
     found = {s: street(folder, rows_of, s, gain) for s in STREETS}
