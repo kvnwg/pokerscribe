@@ -116,7 +116,7 @@ And at the exam's kinds of weak players, 10,000 sessions of 300 hands each, the 
 - **A learner with 100,000 hands and any size** wins 247 ± 19 from the file as it is, and 17 ± 20 with `small-bets`.
 - **Two corrections on the way** (the manager found both by reading the code). Until 06:41 UTC `tiny-check` lost the thread of a hand when somebody had checked, the next one bet tiny and a third one called; the rows from before were played again, and a test over random hands now holds the rules to the tree. Until 07:20 UTC the folds to a raise were cut without the call that the raiser risks too; that touches only `small-bets` in these tables.
 - **Together with the big-raise patch** (`../preflop_search/README.md`, part 7, on claude/trainer-average-1): the two work in one name today, `patched:blueprint:FILE?tables=CARDS&read=never-all-in+near-all-in+tiny-first&map=1|PATCH?from=1.6`. The patch answers the big raises before the flop, the word the tiny bets after it. Tried at 09:10 UTC in a copy of both branches joined (one conflict, in a comment), with a made-up patch; [the test](with_the_patch.diff) belongs beside theirs once both are in one place.
-- **The whole best bot** gains as much by it ([below](#ordinary-people-who-are-told)). **Among copies nothing changes,** the rule never fires there (300 sessions, claude/quick-bot-1). **The two attackers** are being played there.
+- **The whole best bot** gains as much by it ([below](#ordinary-people-who-are-told)). **Among copies nothing changes,** the rule never fires there (300 sessions, claude/quick-bot-1). **The two attackers** are being played there. The owner said yes to the word at 09:28 UTC, if they hold.
 
 ## Ordinary people who are told
 
@@ -144,10 +144,10 @@ The folk (invented people made from 1,664 real ones), 2,000 sessions of 1,000 ha
 | --- | --- | --- | --- |
 | The folk as they always play | +17.0 ± 3.4 | +36.3 ± 3.8 | +36.5 ± 3.8 |
 | **Whoever would check after the flop bets one big blind** | -11.1 ± 3.6 | **+13.7 ± 3.3** | **+37.9 ± 3.9** |
-| Tiny bets and big raises | -25.0 ± 3.6 | **0.0 ± 3.9** | being played |
+| Tiny bets and big raises | -25.0 ± 3.6 | **0.0 ± 3.9** | **+30.3 ± 4.5** |
 
 - **The trick costs the best bot nearly as much as the file:** 22.7 ± 3.5 against 28.1 ± 3.3. The council still adds its 19 to 25, but it doesn't see that the tiny bets are the reason. More than half of what the best bot wins from ordinary people is gone, all of it with the big raises.
-- **With the word it is all back:** people who know the trick lose 1.4 ± 3.1 more than those who don't. The word brings 24.2 ± 2.6 against them and costs nothing against the others (+0.1 ± 0.9).
+- **With the word it is all back:** people who know the trick lose 1.4 ± 3.1 more than those who don't. The word brings 24.2 ± 2.6 against them, 30.3 ± 3.5 if they raise big too, and costs nothing against the others (+0.1 ± 0.9).
 
 ## What the learner does
 
