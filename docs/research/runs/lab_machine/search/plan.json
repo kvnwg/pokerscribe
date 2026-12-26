@@ -1,0 +1,29 @@
+{
+ "name": "search-lab-1",
+ "about": "What full search (flop, turn, river, pots of two) wins more than big-tree's plain file, priced at its forks: strangers, three weak kinds, two attackers, one strong file among five of it",
+ "cap": 2.25, "start": 10, "disk": 100,
+ "script": "docs/research/runs/lab_machine/search/search.sh",
+ "brings": ["docs/research/runs/exam/thinker/read.py"],
+ "files": ["big-tree-small", "second", "stranger", "b"],
+ "env": {
+  "FILE": "{names}/big-tree-small.bps", "CARDS": "{names}/big-tree-small.cards", "BOT": "{agent:b}",
+  "second_FILE": "{names}/second.bps", "second_CARDS": "{names}/second.cards", "stranger_FILE": "{names}/stranger.bps", "stranger_CARDS": "{names}/stranger.cards",
+  "SEARCH": "over:streets=flop+turn+river&live=98/8/s60&live-turn=48/16/s60&iters=300/1000&blind=0.2",
+  "HANDS": "10", "WHOLE_FROM": "20", "SEED": "1319281", "PLAYERS": "1316601"
+ },
+ "keep": ["rows/*.jsonl", "steps.txt", "page.txt", "!*.log"],
+ "page": ["steps.txt", "page.txt"],
+ "steps": [
+  {"name": "build", "about": "The counting program", "run": "build", "files": [], "expects": 3, "limit": 10, "each machine": true, "if it fails": "stops the job"},
+  {"name": "strangers", "about": "Alone among five of each of our two strangers, and one stranger among five of it", "run": "play second:8192 stranger:8192 lone-second:2048", "files": ["big-tree-small", "second", "stranger"], "expects": 13, "limit": 26, "if it fails": "goes on"},
+  {"name": "weak", "about": "Alone at the three weak kinds, a new table every ten hands", "run": "play formula:6144 amateur:8192 learned:4096", "files": ["big-tree-small"], "expects": 12, "limit": 24, "if it fails": "goes on"},
+  {"name": "outside", "about": "Alone among five of the outside bot", "run": "play b:8192", "expects": 7, "limit": 15, "if it fails": "goes on"},
+  {"name": "attackers", "about": "The attacker fcpa6 alone against five of it. wide-T is for the job of three hours (README.md)", "run": "play fcpa6:8192", "files": ["big-tree-small"], "expects": 10, "limit": 20, "if it fails": "goes on"},
+  {"name": "read", "about": "The page, by the thinker's reader", "run": "read", "files": [], "expects": 1, "limit": 5, "if it fails": "goes on"}
+ ],
+ "here": {
+  "files": {"big-tree-small": ["~/lab/s200.bps", "~/lab/k200"], "second": ["~/lab/S10.bps", "~/lab/k10"], "stranger": ["~/lab/td.bps", "~/lab/k20"]},
+  "env": {"SMALL": "4", "PAIRS": "200", "ATTACKERS_PAIRS": "50", "SEED": "1319301", "BOT": ""},
+  "slower": 4
+ }
+}
