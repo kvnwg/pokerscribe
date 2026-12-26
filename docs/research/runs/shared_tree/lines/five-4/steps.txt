@@ -13,3 +13,5 @@
 2026-12-26T12:18:51Z formula-final-five.jsonl done, 10 s
 2026-12-26T12:19:02Z amateur-final-five.jsonl done, 11 s
 2026-12-26T12:19:14Z learned-final-five.jsonl done, 12 s
+2026-12-26T12:23:22Z fcpa6-five.csv done
+2026-12-26T12:32:47Z wide-t-five.csv done
