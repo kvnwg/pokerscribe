@@ -140,7 +140,7 @@ $0, on one free machine with 4 cores, seeds 1,319,401 to 1,319,420. Weak players
 | Lab files of my own: a base B (6 million iterations), its leaf values, a stranger S (3 million), and B's `cut` and `pure` | 10 card groups | 401 to 403 |
 | Made-up bots through their program, against chips | 12.15 million hands | 404 to 411, 416, 420 |
 | Where the dealt hand ranks among the hands the program believes in | 11 million looks | 418 to 420 |
-| `cut` and `pure` at six tables | 850,000 hands | 413 |
+| `cut` and `pure` at six tables | 950,000 hands each | 413 |
 | `cut` against fcpa6, with each of his two first rounds | 3,000 hands each | 414 |
 | Exact checks of the council with something under it, on the third draft's program | 3,040 hands | 418 |
 | Made-up exams, by bell curve and by the helpers' real rows | up to 20 million exams | 417 |
