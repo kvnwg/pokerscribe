@@ -1,6 +1,6 @@
 # The exam for a bot that thinks (25 and 26 December 2026, $0)
 
-**Status (26 December, 03:25 UTC): the trial is nearly over. A bot that is bad by its chips is refused now, on our real best file (rules 10 and 11 are met), and the quick thinker that had won at one table (rule 9) falls at another.** The two ways of counting still agree everywhere. Still playing: the large rows that rule out a small lean (rule 12) and the noise of the council with search. A fresh session reviews the plan (`REVIEW.md` on `claude/exam-thinker-review-1`); its first page says "not a yes as it stands", and `PLAN.md` is being rewritten for that. Nothing here is a verdict about a bot, and no rule of the exam changes by this page.
+**Status (26 December, 03:40 UTC): the trial is nearly over. A bot that is bad by its chips is refused now, on our real best file (rules 10 and 11 are met), and the quick thinker that had won at one table (rule 9) falls at another.** The two ways of counting still agree everywhere. The noise of the council with search is measured, and `PLAN.md` stands on it. Still playing: the large rows that rule out a small lean (rule 12). A fresh session reviews the plan (`REVIEW.md` on `claude/exam-thinker-review-1`); its first page says "not a yes as it stands", and `PLAN.md` was rewritten for that. Nothing here is a verdict about a bot, and no rule of the exam changes by this page.
 
 ## In plain words
 
@@ -224,6 +224,17 @@ The program's own words for each row are in `results/`: `main/` from this machin
 | At `formula` (rule 13) | 900,000 | **+6.70 ± 0.40** | +5.94 ± 0.84 | +0.76 ± 0.75 | Lower bound above -2 | Holds there |
 | At `amateur` | 900,000 | **-10.81 ± 0.42** | -10.23 ± 1.00 | -0.58 ± 0.91 | The same | **Broken: refused** |
 | At `learned` | 900,000 | **+5.35 ± 0.26** | +6.24 ± 1.02 | -0.89 ± 0.99 | The same | Holds there |
+
+**How noisy the council with search minus the council is** (1,319,530 to 1,319,533, 6,000 hands a table, `--whole-from 20`; the program's words are in `results/noise/`). These rows are for the plan's sizes and too short for a verdict:
+
+| Five of | All hands averaged | The bot's own only | Spread: all, own, chips | Core seconds a dealt hand, both bots |
+| --- | --- | --- | --- | --- |
+| S | +3.64 ± 1.73 | +3.21 ± 3.34 | 1.34, 2.58, 8.03 | 0.24 |
+| `formula` | +1.97 ± 1.89 | -0.08 ± 3.34 | 1.46, 2.59, 9.02 | 0.27 |
+| `amateur` | -7.72 ± 4.71 | -7.20 ± 5.35 | 3.65, 4.14, 10.73 | 0.26 |
+| `learned` | -0.03 ± 1.22 | -0.69 ± 2.53 | 0.94, 1.96, 13.27 | 0.24 |
+
+At `amateur` one hand holds 80% of the noise: 52 big blinds, counted five times because its pot was small. Is it wise, then, to look at small pots so rarely? On the rows in which every hand was looked at I worked out gentler settings (10 and 15 big blinds, or never rarer than one in five, three or two). Each costs more thinking for the same error at every table, so 20 stays.
 
 `same` read exactly 0 on all 2,000,000 hands, and `odd` was 0 in every row.
 

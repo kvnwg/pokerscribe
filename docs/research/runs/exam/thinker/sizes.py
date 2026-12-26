@@ -12,9 +12,9 @@ import random
 import sys
 
 MEASURED = {
-    "strong": {"spread": [1.8, 1.4, 1.4, 1.4], "seconds": 0.6},      # five of the file itself, then the three strangers
-    "weak": {"spread": [2.6, 3.0, 2.2], "seconds": 0.7},             # formula, amateur, learned. The bot's own hand averaged, not theirs
-    "alone": {"spread": [1.4, 1.4, 1.4, 1.4], "seconds": 0.6},       # one of the strong files among five of the bot
+    "strong": {"spread": [1.7, 1.3, 1.3, 1.3], "seconds": 0.6},                         # five of the file itself, then the three strangers
+    "weak": {"spread": [2.6, 3.7, 2.1], "hands": [1, 2, 1], "seconds": 0.7},            # formula, amateur, learned. The bot's own hand averaged, not theirs
+    "alone": {"spread": [1.4, 1.4, 1.4, 1.4], "seconds": 0.6},                          # one of the strong files among five of the bot
     "fcpa6": {"spread": 4.2, "seconds": 1.5, "known": [-1.21, 2.88], "limit": 10.0},
     "wide-t": {"spread": 10.6, "seconds": 12.0, "known": [1.20, 4.19], "limit": 20.0},
 }

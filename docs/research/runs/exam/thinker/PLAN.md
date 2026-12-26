@@ -1,47 +1,84 @@
-# The plan: an exam for a bot that thinks (26 December 2026, a proposal for the owner)
+# The plan: an exam for our best bot when it thinks (26 December 2026, a proposal for the owner)
 
-**Status: being rewritten, not for a decision yet (26 December, 02:35 UTC).** The check on our real best file came out against the plan's own condition (rule 9 in `README.md`: the "known bad" bot wins there, by chips too), and the review's first page asks for five changes, all of which are right. What stands below is the draft as the review read it. No rule of the exam has changed. How the way of counting works and what the trial showed: `README.md`.
+**Status: third draft, not for a decision yet.** The point on which the first draft fell is closed: a bot that is bad for certain is refused now, on our real best file. Still open: a small lean of the program must be ruled out (rule 12 in `README.md`, playing), the noise on `big-tree` itself (`claude/one-bot-1`, after 09:00 UTC), and the review's last page. No rule of the exam has changed. How the counting works and what the trial showed: `README.md`.
 
 ## In plain words
 
-A bot that thinks is our file plus some moves that it changes. We let it play, and each time it changes a move, the hand is played on from there about a thousand times both ways with the quick file. The differences, added up, are on average exactly what the thinking wins. That needs 20 to 50 times fewer hands than today's way, so a thinking bot can sit an exam **as strict as a file's** for **about $4 to $10, attackers not yet included**. Today's exam could only be strict with it for hundreds of dollars.
+Our best bot is a file with a council on top. We want to know if it gets better when it also **thinks** at the table. Thinking takes about a second a hand, so millions of hands as in today's exam would cost hundreds of dollars.
 
-**I recommend it, if the check on the real file comes out as it must.**
+The way out: wherever the thinking bot does something else than its file, we play both moves out many times with the quick file and add up the differences. On average that is exactly what the thinking wins, and most of the luck is gone.
 
-## What one exam costs
+**What it takes:** about 500 core hours. That is **13 hours on ten free machines and $0**, or about $18 on a rented one. Such an exam lets a bot through 96 times in 100 if thinking truly makes it 1 bb/100 better everywhere, and about once in 10,000 if thinking adds nothing. A half-sized one for about $11 finds a win of 2 as surely, and a win of 1 every second time.
 
-Both tests together. "Truly better by" means everywhere, among strong files and at the weak tables. The hands are those that let such a bot through 8 times out of 10, the limits and the other seating included. The first price is for 1.58 core seconds of thinking a hand (the old searcher on the old full-size file), the second for 0.6 (full search on `big-tree`, as `claude/search-road-1` measured it).
+**What went wrong on the way.** The first draft said: a bot we know to be bad must lose at one table, or the plan falls. It was played and **it won** there, in plain chips too. So the counting told the truth and my example was wrong. The draft fell by its own words. Then I asked for an example that is bad in plain chips first, and only after that for the exam to refuse it. That was played too: it lost 4.2 ± 0.6 in chips, and on fresh cards the new way refused it, at -3.5 ± 0.3. At one of the weak tables it loses 10.8 ± 0.4, so it can't get through a whole exam.
 
-| The bot is truly better by | Hands at each of the 7 tables with one seat of it | Core hours a table | Hands at each of the 4 tables with five of it | Core hours a table | Everything: core hours | Dollars |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 bb/100 | 93,000 | 20 | 56,000 | 61 | 387 | $14.14, or $5.37 |
-| 2 bb/100 | 24,000 | 5.3 | 24,000 | 26 | 143 | $5.21, or $1.98 |
-| 3 bb/100 | 13,000 | 2.9 | 13,000 | 14 | 78 | $2.84, or $1.08 |
-| 5 bb/100 | 8,400 | 1.8 | 5,000 | 5.5 | 35 | $1.28, or $0.48 |
+## What is asked
 
-- **The 7 tables:** five of `big-tree`, of the small stranger, of our second stranger, of the outside bot; `formula`, `amateur`, `learned`. **The 4 tables:** each of the four strong files alone among five of the new bot. There five seats think, so a hand costs five times as much.
-- 64 cores do 387 core hours in 6 hours and 143 in 2.2. A free machine with 4 cores needs about 4 days and 1.5 days.
-- The file's own exam (about $2, millions of quick hands) and the machine's start come on top, and the attackers.
+**Is our best bot with search better than our best bot without it?** Both sit in the same seat on the same cards: `big-tree` with today's council, once with search under it, once without. Search plays a hand wherever the council would do as the file does.
 
-**Nobody knows beforehand how good a bot is, so one size is fixed: 100,000 hands a table, 30,000 with five of it.** 285 core hours, **$10.44, or $3.96** at the faster thinking. How many of 100 such bots get through:
+- **The win is the thinking's alone.** Both bots have the same file and the same council, so nothing that the file has won can count for the thinking.
+- **If search sits on the plain file, without the council,** it can't be adopted at all: today's best has the council, and that alone is worth 12.77 ± 0.53 at the weak tables. Such a run answers another question, "does thinking help the file?". It may choose a setting, never a bot.
+- **A bot with a new file and search at once** isn't asked here either. The new file sits today's exam first, by itself.
 
-| Truly better by, strong files and weak tables | 0 and 0 | 1 and 1 | 2 and 2 | 3 and 3 | 1 and 0 | 2 and 0 | 0 and 2 | 3 and -3 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **A. As strict as for a file, everywhere** | 0 | 56 | 93 | 100 | 54 | 91 | **12** | 0 |
-| **B. The same, but with five of it at the table the limit stays at 3, as for a searcher today** | 0 | 98 | 100 | 100 | 93 | 97 | **95** | 0 |
+## How noisy it is, and what it takes
 
-**This is a real choice.** With five of it at the table the error is large (0.7 over the four files together), because five seats think and all five bring noise. Under A a good bot is then often refused for noise alone, above all one that helps only against weak players. A plain file doesn't have that trouble: it plays millions of hands there. Three times the hands at those tables would cost $21.68 and still let only 37 of 100 through at "0 and 2".
+Measured on a lab file, not guessed: council with search minus council, 6,000 hands a table, small pots looked at less often, as the exam would do. "Spread" is how far one dealt hand is off, in big blinds. Smaller is better, and half the spread needs a quarter of the hands.
 
-**I recommend B.** The other seating can only refuse, never adopt. What passes between a strong file and the bot is measured first at the tables with one seat of it, with a small error and the narrow limit; the other seating is the second look at nearly the same thing. The price of B: a bot that loses between 0.75 and 3 only when five of it sit together could get through. The figure would stand on the page.
+| Five of | Spread, everybody's possible hands averaged | Spread, only the bot's own averaged | Used below | Core seconds a dealt hand |
+| --- | --- | --- | --- | --- |
+| Our lab stranger | **1.34** | 2.58 | 1.3 | 0.24 |
+| `formula` | 1.46 | **2.59** | 2.6 | 0.27 |
+| `amateur` | 3.65 | **4.14** | 3.7 | 0.26 |
+| `learned` | 0.94 | **1.96** | 2.1 | 0.24 |
+| Copies of the file | not played with the council | | 1.7 | |
 
-## The attackers, when the bot in all five seats thinks
+- **Bold is the way the exam would use.** At the weak tables it's the worse one, for a reason given under "What would change".
+- **"Used below"** puts these rows together with those of search alone (`README.md`). At `amateur` a single hand made 80% of the noise in this row, so its own figure is shaky.
+- **The time below is 0.6 to 0.7 core seconds a hand,** more than in the table: the search that we would judge thinks about 1.7 times as long as the lab's, and the real file is bigger. The first practice of the real pair on `big-tree` fits it (1.6 seconds of thinking a hand if no hand is skipped, and skipping saves four fifths).
+- These rows say how noisy the counting is. They're far too short to say who is better.
 
-- **Who sits:** the attacker alone against five of the thinking bot, as today. He knows the bot's chances with every hand, its thinking included. So he plays otherwise than against the plain file.
-- **What is counted:** both kinds of changes on the way, those of the five seats and his own. Each is played on with the plain file in the five seats and with the attacker who knows the plain file. The sum is what he wins more from the thinking bot than from its file. On small games this is exact to the last digit.
-- **How it is judged:** to that is added what he wins more from the file than from the fixed file R+, out of the file's own exam. The total, errors included, must stay **under 10 for fcpa6 and under 20 for wide-T, as today.** The early looks stay.
-- **It is the dearest part:** five seats think, he asks the bot about every hand he might face, and his own hand can't be averaged away.
-- **OPEN: hands and price.** fcpa6 plays tonight, wide-T on a helper's machine.
-- He is no cleverer than today. "Passed the attackers" stays a sentence about these two.
+`python3 sizes.py` gives this. Eleven tables, each played twice on fresh cards; `amateur`, the noisiest, gets twice the hands.
+
+| Hands a table and test | Error of one test: strong files, weak tables | Core hours | Ten free machines | Rented | Gets through if thinking adds 0 | 1 everywhere | 2 everywhere | 2 at weak tables only | 3 at weak tables only |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 50,000 | 0.32, 0.63 | 211 | 5 hours | $8 | 0 of 100 | 52 | 100 | 40 | 69 |
+| 75,000 | 0.26, 0.52 | 317 | 8 hours | $12 | 0 | 84 | 100 | 76 | 91 |
+| **100,000 (my choice)** | 0.22, 0.45 | 422 | 11 hours | $15 | 0 | **96** | 100 | 93 | 98 |
+| 150,000 | 0.18, 0.37 | 633 | 16 hours | $23 | 0 | 100 | 100 | 99 | 100 |
+
+The attackers come on top: 84 core hours, 2 hours on ten machines, or $3.
+
+In plain chips each strong table would need about 3.8 million hands for the same error instead of 100,000, and the bot would have to think in all of them.
+
+## The rule
+
+As strict as for a plain file today, and nothing is softer:
+
+| | Today, for a bot that searches | Here |
+| --- | --- | --- |
+| A clear win | 2.5 errors in test 1 and 2.5 again in test 2, on fresh cards; among strong files also 2 errors against the strangers, both tests together | The same |
+| No weak kind clearly worse than | 3 | **2**, as for a plain file |
+| Strong files, and the strangers alone, not worse than | 3 | **0.75**, as for a plain file |
+| One strong file alone among five of it wins no more than | 3 | **0.75**, as for a plain file |
+| fcpa6 and wide-T win no more than from the fixed file R+ plus | 10 and 20 | The same |
+
+All of it with the error counted against the bot, against today's best and against R+. What today's best wins more than R+ is known from the exam of 25 December and is added with its error (`kit/settings.json`, "known"), so R+ needn't play again.
+
+**The choice between A and B in the first draft is gone.** It came from a guess of mine: five seats that think would bring five times the noise. Played, they bring less than one does (0.62 bb a hand against 0.93), because a hand is over for the count when the one stranger folds. So the strict limit holds in both seatings.
+
+## The attackers
+
+fcpa6 and wide-T sit alone against five of the bot, as today. On the lab file both win clearly less from a searching bot than from the plain file: fcpa6 34.7 ± 6.2 less, wide-T 172 ± 27 less.
+
+| | Hands | Error that search adds | He passes his limit half the time if he truly wins this much more than from the file | Core hours |
+| --- | --- | --- | --- | --- |
+| fcpa6 | 40,000 | 2.1 | 3.9 | 17 |
+| wide-T | 20,000 | 7.5 | 1.1 | 67 |
+
+- **wide-T is dear and rough.** 20,000 hands are enough only because I expect him to win *less* from a bot that searches, as he did on this lab file and on a practice file of `claude/many-cores-1` (308 ± 48 less in 480 hands). If the first figures on `big-tree` don't show that, he needs 40,000, and the exam 67 core hours more. This is fixed before the first judging hand.
+
+- He knows the bot's chances with every hand, its thinking included, so he plays otherwise than against the file. Both kinds of changes are counted, the bot's and his.
+- He meets the council without notes, as today. "Passed the attackers" stays a sentence about these two attackers and the file with search.
 
 ## What would change in the exam's rules
 
@@ -49,28 +86,47 @@ Each line needs the owner's yes. **All of it is for bots that think. Nothing cha
 
 | | Today | New |
 | --- | --- | --- |
-| **1. What decides** | Chips alone | The changed moves, played on both ways |
-| **2. The limits** | A searcher may be 3 worse at a kind of weak player and 3 among strong files, in both seatings | 2 and 0.75, a file's limits. **Stricter**, because it can be paid now. With five of it at the table: 0.75 (A) or 3 as today (B) |
-| **3. The planned error** | 1.25 a test is enough for a searcher | 0.25 to 0.4, by the size above |
-| **4. Two steps** | The new bot is held against today's best and R+ on the same cards | First its file against them, as today; then the thinking against its own file. The two are added, errors included |
-| **5. A look into the weak players' chances** | Forbidden on the seeds that judge | The counting program may look, the bot never. Without this yes it still works, with about 1.9 times the hands at the weak tables |
-| **6. Small pots** | Every hand counts once | A small pot is looked at less often and then counts more. The average stays the same |
-| **7. A bot with a clock** | Not said | Refused: it must think a fixed number of rounds, or the same exam gives other moves on another machine |
+| **1. What decides** | Chips alone | The changed moves, played out both ways. The chips stand beside them on the page |
+| **2. The limits** | 3 everywhere for a searcher | A plain file's: 2 and 0.75. Stricter |
+| **3. The size** | An error of 1.25 a test is enough for a searcher | Fixed beforehand, by the table above |
+| **4. Small pots** | Every hand counts once | A hand with less than 20 big blinds in the pot at the flop is looked at less often and then counts more. The average stays the same |
+| **5. R+** | Plays along | Its distance to today's best is taken from the exam of 25 December |
+| **6. A bot with a clock** | Not said | Refused: it must think a fixed number of rounds, or the same exam gives other moves on another machine |
 
-**What stays:** 2.5 errors in test 1 and again in test 2 on fresh cards; strangers at 2 with both tests together; the same strong files, the same three kinds of weak players, new players every 300 hands; the other seating, which can only refuse; the attackers' limits; R+ as the fixed file; each judging seed used once; BR6 not for a searcher; adoption only on the owner's word.
+**One change of the first draft is taken back:** the exam needn't look into the weak players' own chances (the first draft asked for that). The judging players stay as closed as today. The price is more noise at the weak tables, and it's in the sizes above. With their books open, `formula` and `learned` would need a third of the hands, `amateur` two thirds.
 
-**The exam checks itself every time, and says nothing if one of these fails:** the file under a second name reads exactly 0; the bot that beats only its copies is refused; the bot broken on purpose is refused; the bot asked about all hands says the same for its own; a quick searcher agrees with its chips within 3 errors.
+**What stays:** the strong files, strangers among them; the three kinds of weak players, new ones every 300 hands; the attackers' limits; each judging seed used once; BR6 not for a searcher; adoption only on the owner's word.
 
-## What could still be wrong with this way of counting
+**The exam checks itself every time, and says nothing if one of these fails:**
 
-1. **It hasn't caught the bot that beats only its copies yet. OPEN.** On the lab file that bot wins among strangers too, by the chips as well, because a file with 10 card groups leaves so much to repair. `big-tree` among five of the outside bot is being played (rule 9 in `README.md`, written before the play). It must come out clearly below 0. **If it clearly wins there, this plan falls.**
-2. **A bug that only real thinking shows.** The four rows that chips can check sharply use quick bots. With real search the chips are too noisy: four of six such rows are within 1 error, two are about 2 away, on opposite sides. Two rows with quick searchers play tonight to settle it (rule 8).
-3. **A few big pots carry most of the noise.** In 5,000 hands the ten largest changes held about 70% of it. In a short run the error itself is then uncertain, and a win can hang on two hands. So the size above shouldn't be cut much, and the page of an exam must name its largest hands.
-4. **The prices come from small files.** On `big-tree` one hand may spread more or less than on the lab file. Half or double is possible. The rows of `claude/search-road-1` will say.
-5. **Looking less often at small pots** is tested code, but the saving of about half is worked out from hands already played, not yet played itself.
-6. **Others who remember.** Nobody at today's tables does. If a council sits there one day, one more term is needed (`README.md`, "Opponents who remember").
-7. **Search and council in one bot.** The council remembers and changes moves too, so the question is then "council with search, minus council". Part 4 of the trial shows how noisy that is. **OPEN.**
+1. The file under a second name reads exactly 0.
+2. The bot, asked about all its hands at once, says the same for its own hand as at the table.
+3. A bot that is bad for certain is refused: the quick thinker at the `amateur` table, a million hands.
+4. That quick bot's changed moves agree with its plain chips within 3 errors, there, among strong files and at a second weak table, a million hands each.
+
+## What could still be wrong
+
+1. **OPEN: a small lean of the program.** The rows so far can't rule out 1.5 bb/100. 24 million hands of a quick bot are playing for that (rule 12). A lean of 1 or less may still hide after them.
+2. **OPEN: the noise on `big-tree` itself.** The figures above are a lab file's, whose cards are sorted into 10 groups instead of 200. `claude/one-bot-1` plays the real pair at the three weak tables. If its spread is a third larger, the same error takes 1.8 times the hands.
+3. **A bug that only real thinking shows.** With real search the chips are too noisy to see a small one. Two rows with quick searchers narrow it (rule 8).
+4. **A few big pots carry most of the noise,** the ten largest hands of a row of 5,000 about 70% of it. In a short run the stated error is itself uncertain. The page of an exam names that share.
+5. **The council's notes come partly from hands without search,** where a small pot isn't looked at. It is the one thing that isn't exact. Search changes few moves and the notes are about the others, so I expect nothing that can be seen, and haven't measured it.
+6. **The strangers' limit is read on their average,** as for plain files today. The bad bot lost 3.5 among one kind of stranger and won 3.1 among another. What stopped it for certain was a weak table.
+7. **The attackers are no cleverer than today.** An attacker who learns during a session doesn't exist in our exam, for files either.
+
+## The review's first page, answered
+
+`REVIEW.md` on `claude/exam-thinker-review-1`, 26 December, 02:22 and 02:40 UTC. All its points are right.
+
+| Its point | Answer |
+| --- | --- |
+| 0. Rule 9 was played and failed | Said above and in `README.md`. New rules 10 and 11 were written before their rows were played, and both are met |
+| 1. The priced bot can't be adopted, the one that could be isn't priced | This plan is about that bot alone. The council now says its chances for every hand, so its own hand is averaged, and small pots may be skipped |
+| 2. Bad thinking can be adopted on its file's back | Closed: both bots have the same file, and the win is the difference |
+| 3. No choice between A and B is needed | Dropped, as measured by part 3 of the trial too |
+| 4. Hands and thinking time belong to one setting | The table above takes both from the same rows, small pots skipped |
+| 5. A lean of 1 must be ruled out | Rule 12, 24 million hands, playing |
 
 ## What I need
 
-A yes or no to the seven lines of the table, and A or B for the other seating, once the open points are filled in. Nothing paid starts from here.
+Not yet a yes. When the open points are closed: a yes or no to the six lines, a word on who plays it (free machines or a rented one), and the judging seeds. Nothing paid starts from here.
