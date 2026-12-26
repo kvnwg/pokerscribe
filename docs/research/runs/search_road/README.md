@@ -4,6 +4,8 @@
 
 **The question:** what is the fastest and cheapest road to full search (flop, turn, river; pots of two first, bigger pots after that) on `big-tree` that wins against strangers, not only against copies of ourselves, and what does each step cost?
 
+**Since then, 26 December 2026, 21:07 UTC:** the bot that thinks on every street after the flop (`D`) is in the exam. Its first page says "ready to adopt, two strangers missing", which is no pass yet: +3.85 ± 0.30 at the outside bot's table, +1.33 ± 0.33 at the weak tables, no limit broken (`docs/research/runs/exam/thinker/RESULTS_D.md`, still on the branch `claude/exam-thinker-1`). This branch's machine played its share of both exams, and its rows are in `docs/research/runs/exam/thinker/kit/`, unread.
+
 ## In very plain words
 
 Our best bot learned its whole play beforehand. At the table it only looks things up in one very big book. The strongest bots in the world have such a book too, but they also **stop and think**: this hand, these bets, what now? Ours can't do that yet on the flop and the turn.
