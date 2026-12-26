@@ -25,7 +25,7 @@
 - **`six` trains at another hour than `wide` did,** and these machines run up to 15% faster or slower from hour to hour. The rounds stand beside the figures.
 - Files after 40 and 80 minutes show the curve, if the disk has room. No rule reads them.
 
-**What it can't see: the use of the new sizes.** Nobody here raises to 6 on purpose but the weak players and wide-T. So `six` is asked only whether it **loses** anything by knowing them. What it gains against people who were told the trick, and against a learner, is another test (`../adapting/` has the programs).
+**What it can't see: the use of the new sizes.** Nobody here raises to 6 on purpose but the weak players and wide-T. So `six` is asked only whether it **loses** anything by knowing them. What it gains against a learner is another look: `GAIN.md`.
 
 ### The rule
 
