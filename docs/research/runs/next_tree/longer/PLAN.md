@@ -38,7 +38,7 @@
 
 ## The test that is left: 60 card groups for both *(plan, 05:49 UTC, 26 December, before it started)*
 
-The same script on machine 1, the same seeds and cards, only `G=60`. $0, about 7 hours. **It runs since 07:49 UTC and is done at about 15:15 UTC** (more than two hours later than planned: the kit's dry run needed the same four cores, and this training goes by the clock. Between its two trainings the dry run with `wide` gets the machine for about 45 minutes). It has no rule and closes nothing. It says how far tonight's yes can be trusted at full size:
+The same script on machine 1, the same seeds and cards, only `G=60`. $0, about 7 hours. **It runs since 07:49 UTC and is done at about 14:40 UTC** (later than planned: the kit's first dry run needed the same four cores before it, and this training goes by the clock. The dry run with `wide` was to come between its two trainings. Another machine does that since 10:45). It has no rule and closes nothing. It says how far tonight's yes can be trusted at full size:
 
 | The lead among strangers at 60 groups | What it means |
 | --- | --- |
@@ -81,7 +81,7 @@ If the training has died before that: start it again as before, and then the sam
 - **What doesn't change:** minutes, threads, seeds, cards, the reading rule. `mwi` never met its limit (10.9 GB at the end), so today's tree is as it was.
 - **Does squeezing slow `wide` down?** In the first try it didn't show: 10,600 rounds a second in the seven minutes at the limit, 10,000 in the ten before. If it does later, that is a handicap for `wide`, and its rounds will stand beside `mwi`'s here (with 36 groups it made 0.61 to 0.75 of them).
 - **50 card groups for both** would have been the way out if nothing held. It isn't needed, and it would have said less about 200.
-- **On this machine** `hold.sh` waits for `wide`'s training (about 11:27 UTC). My three tries took about 0.6 million rounds from `mwi` here (09:48 to 09:50), 1.9 of about 95 million with the earlier ones.
+- **On this machine** `hold.sh` waits for `wide`'s training (about 11:00 UTC). My three tries took about 0.6 million rounds from `mwi` here (09:48 to 09:50), 1.9 of about 95 million with the earlier ones.
 
 ## How the look ran
 

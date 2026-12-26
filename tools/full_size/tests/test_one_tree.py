@@ -7,6 +7,8 @@ import os
 import shutil
 import subprocess
 import sys
+import time
+from types import SimpleNamespace
 
 import pytest
 
@@ -220,6 +222,69 @@ def test_the_form_goes_in_once_a_reading_is_named_and_the_settings_pass(steps, f
     assert "stop" in steps.STEPS.settings(steps.conf)       # never written over
 
 
+@pytest.fixture
+def made(steps, monkeypatch):
+    """Both trees' settings, made ahead. The bucket has what the config names, and nothing is changed in the checkout, whatever this one looks like."""
+    steps.dirty = ""
+    monkeypatch.setattr(steps.STEPS.b, "subprocess", SimpleNamespace(run=lambda *_, **__: SimpleNamespace(stdout=steps.dirty)))
+    monkeypatch.setattr(type(steps.STEPS), "holds", staticmethod(lambda env, run, file, size: size in (16501669795, 5881958700)))
+    said = steps.ahead(steps.conf)
+    assert said.count("sources match; the bucket has R4 and big-tree") == 2 and said.endswith("Nothing is chosen and nothing is launched")
+    assert "tree `five`" in said and "cap $6.50" in said and "tree `wide`" in said and "cap $7.50" in said
+    return steps
+
+
+@pytest.mark.parametrize("f", [FIVE, WIDE], ids=lambda f: f["form"])
+def test_both_are_made_ahead_and_one_word_chooses(made, f):
+    name, x, path = f["form"], MC.FORMS[f["form"]], os.path.join(made.conf, "cloud-one-tree-1.env")
+    assert not os.path.exists(path) and MC.form()["form"] is None        # the repo's own form stays as it is
+    assert made.ahead(made.conf)            # again, after a pull
+    assert made.choose(name, "a page", made.conf) == f"CHOSEN: {MC.say(f)}, cap ${x['cap']:.2f}, from a page"
+    s = cloud.load(path, environ={}, require_file=True)
+    assert s.problems(for_launch=False) == [] and (s.RUN_NAME, s.PROJECT, s.BUCKET, float(s.BUDGET_USD)) == ("one-tree-1", "p", "bucket-b", x["cap"])
+    assert {k: str(s.values[k]) for k in MC.env(f)} == {k: str(type(s.values[k])(v)) for k, v in MC.env(f).items()}
+    assert s.TRAINER_CONFIG == os.path.join(made.conf, "one-tree-1-launch.json") and json.load(open(s.TRAINER_CONFIG)) == MC.launch(f)
+    for again in (lambda: made.ahead(made.conf), lambda: made.choose("five", "a page", made.conf)):
+        with pytest.raises(SystemExit, match="Stop"):
+            again()
+    assert MC.FORM.endswith("form.json") and MC.form()["form"] is None and made.STEPS.b.PLAN == "one-tree-full.json"
+
+
+def test_choosing_stops_with_an_error_so_that_the_launch_behind_it_doesnt_run(made, monkeypatch):
+    path = os.path.join(made.conf, "one-tree-1-wide", "cloud-one-tree-1.env")
+    with open(path) as x:
+        good = x.read()
+    for word, page, match in (("six", "a page", "one of five, wide"), ("wide", " ", "one of five, wide")):
+        with pytest.raises(SystemExit, match=match):
+            made.choose(word, page, made.conf)
+    for a, b, match in (("BUDGET_USD=7.50", "BUDGET_USD=7.60", "another cap"), ("SPOT_PRICE_PER_HOUR=1.714176", "SPOT_PRICE_PER_HOUR=1.75", "more than .1.74"),
+                        ("DISK_SIZE_GB=500", "DISK_SIZE_GB=400", "another cap, machine or disk")):
+        assert good.count(a) == 1
+        with open(path, "w") as x:
+            x.write(good.replace(a, b))
+        with pytest.raises(SystemExit, match=match):
+            made.choose("wide", "a page", made.conf)
+    with open(path, "w") as x:
+        x.write(good.replace("SPOT_PRICE_PER_HOUR=1.714176", "SPOT_PRICE_PER_HOUR=1.73"))      # today's price, still under the limit
+    made.dirty = " M tools/full_size/job.py"
+    with pytest.raises(SystemExit, match="the code has changed"):
+        made.choose("wide", "a page", made.conf)
+    made.dirty = ""
+    with monkeypatch.context() as m, pytest.raises(SystemExit, match="the code has changed"):
+        m.setattr(MC.K.MC, "commit", lambda: "1" * 40)      # a pull after `ahead`
+        made.choose("wide", "a page", made.conf)
+    assert not os.path.exists(os.path.join(made.conf, "cloud-one-tree-1.env"))
+    assert made.choose("wide", "a page", made.conf).startswith("CHOSEN: the tree `wide`")
+
+
+def test_without_the_bucket_or_the_trees_nothing_is_ready(steps, monkeypatch):
+    with pytest.raises(SystemExit, match="`ahead` comes first"):
+        steps.choose("five", "a page", steps.conf)
+    monkeypatch.setattr(type(steps.STEPS), "holds", staticmethod(lambda *_: False))
+    with pytest.raises(SystemExit, match="five: NOT READY.*ISN'T IN THE BUCKET"):
+        steps.ahead(steps.conf)
+
+
 def test_a_line_that_the_settings_lack_is_no_quiet_loss(steps):
     path = os.path.join(steps.STEPS.b.HERE, "cloud-one-tree-1.env.example")
     with open(path) as x:
@@ -338,3 +403,31 @@ def test_the_exams_chance_follows_the_lead_that_is_left_and_the_worst_weak_kind(
     monkeypatch.setattr(sys, "argv", ["chances.py", "strangers=+0.30±0.16", *wide[1:], "repeats=60"])
     C.main()
     assert "FAILS" in capsys.readouterr().out
+
+
+def test_a_rehearsal_that_fails_takes_its_programs_with_it():
+    """On 26 December 2026 the trainer of a failed dry run went on beside the next try, on a machine with room for one."""
+    code = """
+import subprocess, sys
+from tools.full_size import rehearsal
+r = rehearsal.Rehearsal.__new__(rehearsal.Rehearsal)
+r.started = [subprocess.Popen(["bash", "-c", "sleep 300 & echo $!; wait"], stdout=subprocess.PIPE, text=True)]
+print(r.started[0].stdout.readline().strip(), flush=True)
+def fault():
+    raise AssertionError("the speed test ran past the first file")
+r.steps = fault
+try:
+    r.run()
+except AssertionError:
+    r.started[0].wait(timeout=20)
+    sys.exit(0)
+sys.exit(1)
+"""
+    got = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=kit.ROOT, timeout=60)
+    assert got.returncode == 0, got.stderr
+    child = f"/proc/{int(got.stdout)}/stat"
+    for _ in range(100):        # gone, or a dead entry that nobody has collected yet
+        if not os.path.exists(child) or open(child).read().rsplit(")", 1)[1].split()[0] == "Z":
+            return
+        time.sleep(0.1)
+    raise AssertionError("the trainer's stand-in is still running")
