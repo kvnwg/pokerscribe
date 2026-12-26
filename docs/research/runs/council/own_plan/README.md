@@ -152,6 +152,8 @@ The others: `PART=amateur`, `PART=learned`, `PART=folk`, `PART=strong`, `PART=tr
 
 **Most useful first:** `trick`, `formula`, `amateur`, then `folk`, `learned`, `strong`, and `live` last.
 
+**Who has what (26 December, 09:03 UTC):** `trick` plays since 08:53 on the machine of `claude/cheaper-safety-1`, about 4.5 minutes a slot, then `formula` there. The others are free.
+
 ## The rule, written before any counted hand
 
 **"The fifth plan" is the one before the flop only.** Why that one: the finding that started this is about hands folded before the flop, and in practice the bets after the flop that the form on every street drops had won (above). Practice speaks for neither of the two as a whole, so it gave no reason to choose the other.
