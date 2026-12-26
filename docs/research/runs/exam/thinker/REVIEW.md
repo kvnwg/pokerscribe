@@ -1,6 +1,72 @@
 # Review of the exam for a bot that thinks: confirmed, it may go to the owner as written. The counting is right, my seven points are in, and what is still open is named in the plan
 
-**Status: the program that reads D's rows stands first (26 December 2026, 16:30 UTC: one line to mend before a row is opened). Then D's kit, the reading and then the playing (14:15 UTC, done). Then the kit for C, the kit as it was first closed (08:40 UTC) after it, then the last look at the plan (05:30 UTC) after it. Under them, unchanged, the review of the third draft that it answers** (verdict there: go, with changes).
+**Status: the reader of `five`'s exam stands first (26 December 2026, 17:25 UTC: five faults, two of them can give a yes). Then the program that reads D's rows (16:24 UTC: one line, mended by the author in 7e641e3fc). Then D's kit, the reading and then the playing (14:15 UTC, done). Then the kit for C, the kit as it was first closed (08:40 UTC) after it, then the last look at the plan (05:30 UTC) after it. Under them, unchanged, the review of the third draft that it answers** (verdict there: go, with changes).
+
+## The reader of `five`'s exam (`new_file.py` at `a049662c5`), 26 December 2026, 17:25 UTC: five faults, two of them can give a yes
+
+**In plain words: the arithmetic is right. What is wrong is what the page doesn't ask.** The sum of the three pieces, its signs, its seats and its errors hold. But the page says "yes" to a file that the rented exam refuses, and one attacker's limit has lost its teeth. No row exists, so all five can be mended before the start. None of them changes what the machines play, except that the settings get one line more (fault 4).
+
+### The two that can give a yes
+
+**1. A file that is refused when it stands alone still gets "The file by itself: yes".** The rented exam's plan says (`../fourth/PLAN.md`, "The best bot changes only if"): the file with the council is adopted **and the file alone breaks no limit**. `judged` looks only at the first half. I printed the rented exam's page with its own reader from its own made-up exam, for a file that alone loses 2.5 at the weak tables and with the council wins. The page of `five` then says:
+
+> 1. The file by itself (the rented exam): **yes**
+> - five: "don't adopt" in its own exam
+
+and at the top "passes: adopted on the owner's word". `FIVE.md` has the same gap in its table (question 1). The verdict "adopt" can't be asked of the file alone, because its card always waits for BR6 and says "not yet". What can be asked is the line "Fails: nothing." on its card.
+
+**2. wide-T's limit has no teeth here.** It says: at most 20 more than from R+. `five` and `big-tree` take a tiny first bet for a check, R+ doesn't, and that alone is worth 57.9 ± 3.3 against wide-T (`../fourth/PLAN.md`, "wide-T"). So `five` will stand about 50 to 57 **under** R+, and the thinking may give wide-T that much more and still pass. In a made-up exam wide-T wins 60 more from the thinking bot than from plain `five`, and the page says "passes". In D's exam this isn't so: there R+ is held against `big-tree` with the old reading on both sides (+1.2 ± 4.2), so D's thinking has about 19 to give, not 70. "The limits, unchanged" isn't true for this one.
+**The mend:** the same 20 also against plain `five` itself, as fcpa6's 5 already is. The rows for it are there (`figs["wide-t"]`), it costs no hand. It tightens the rule, so it needs the manager's word before the first row.
+
+### The three that are read past in silence
+
+**3. D's exam may have failed its own look at itself.** Its rows are a third of the sum. If its known bad bot had won there, D's own page would say "the exam says nothing". `old_rows` keeps only what is missing or odd, so `five`'s page goes on and says "passes" (tried).
+
+**4. Nobody checks that it is the same `five`.** The rented exam plays the full file, these machines its small form, and both are only called "five". A page and rows of another training under that name would be read. The rented raw rows hold the full file's sha256 (`exam-sources.json`). So: write that sha256 into the settings beside the small form's, as a line of its own before the first hand, and let the reader look for it in the raw rows.
+
+**5. Lines that `FIVE.md` promises and the page doesn't miss.** "Once, when every row and every line is there", but only three lines are asked for (`against`, `rented`, BR6).
+- Without the hole finder's line the first line of the page is a plain "passes: adopted on the owner's word". For this bot nobody has been asked yet.
+- `tries before` is never printed, filled or not.
+- The people who bet the least (`tiny`) are played, about 5 hours of one machine, and never printed, whole or not.
+- The commit that the rows were played from isn't named, as it is on D's page.
+
+### The mend for 1 to 3, tried
+
+A few lines in `new_file.py`. With them the first and the second case say "don't adopt", the third says "No verdict", and a good bot still passes (also with wide-T at +10).
+
+```python
+# card(), after `end = ...`
+    broke = re.search(r"^Fails: (.+?)\. ", body[:end.start()] if end else body, re.M)
+    out["breaks no limit"] = bool(broke) and broke[1] == "nothing"
+# judged()
+    good = both["verdict"].startswith("adopt") and file_alone["breaks no limit"] and hole is True
+    if K.too_much(cfg, "wide-t", figs["wide-t"]):       # before `whole, bare = ...`
+        said, own = said if said == "the exam says nothing" else "don't adopt", [f"wide-t: he wins {figs['wide-t']} more than from the plain new file, the limit is {cfg['limits']['wide-t']:g}, error included", *own]
+# old_rows(), instead of its return
+        cfg_ = {**cfg, "against": "council"}
+        figs, wrong, _ = K.measured(cfg_, got, all_)
+        said, why = K.verdict(cfg_, figs)[:2] if not wrong else ("", [])
+        return cfg, got, all_, wrong or why[:1] * (said == "the exam says nothing")
+```
+
+The made-up page in `test_thinker_new_file.py` has no line "Fails: nothing." and needs one then.
+
+### What was asked, and what holds
+
+| Question | Answer |
+| --- | --- |
+| **A wrong seat or sign?** | None found. In 13,200 made-up exams of mine with known answers every figure (strong, weak, strangers, the other seating, one table by itself; against D, against C, against nobody) lands on the true value. On the real raw rows of the exam of 25 December the single sessions give the same figure and error as the sums, in both seatings, and the few sessions are the first ones of the many |
+| **A row counted twice?** | No. D's rows and the fresh ones are other deals (1,319,791 to 1,319,818 and 1,319,913 to 1,319,940), the pieces that are played again are left out, and D's "copies" goes to `five`'s table `big-tree`, once |
+| **An error too small where rows share hands?** | No. The true spread over the error that the page gives is 0.98 to 1.03 everywhere, with shared luck between the two bots and between the council's sessions and the files' |
+| **A yes that a file no better could get?** | By luck: 1 in 6,000 exams in which the whole bot is no better than D (the rule itself allows about 1 in 13,000 for each, so 1 is no surprise). By what isn't asked: faults 1 and 2 |
+| **Rows it reads past?** | Faults 3 to 5. It does refuse: a missing or surplus session here or in D's exam, a missing part, an odd hand, two files under one name, another `big-tree` in D's rows, a rented page that doesn't fit its raw rows. A part that nobody knows (`best-alone-bot-1`) is passed over without a word, which does no harm |
+
+### Two small things
+
+- **If the mend for big raises comes in** (`"patch": "everybody"`), D's rows are of a bot without it and the fresh ones of a bot with it, and the reader takes their average as today's best. It is small, and `FIVE.md` names it for the rented rows only.
+- **Seeds:** `FIVE.md` says that 1,319,913 to 1,319,940 are registered as "exam-five-thinking". They aren't in `docs/research/seeds.json`, neither on main nor on that branch (17:20 UTC).
+
+**Not looked at:** the sizes and chances (`new_file_sizes.py`), the parts of `kit.py` that play (only the names and seats they use), and any real row of D or C.
 
 ## The program that reads D's rows (`03d5eeadb`), 26 December 2026, 16:30 UTC: one line to mend before a row is opened
 
