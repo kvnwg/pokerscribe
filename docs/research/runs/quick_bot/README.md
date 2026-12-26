@@ -79,6 +79,20 @@ A small training spreads its visits a little wider, so the round 2,000 is taken 
 
 Alone among five of the outside bot's file, beside `big-tree` in the same seat on the same cards: 12,000 sessions, 3.6 million hands each.
 
+### Who plays what
+
+One free machine a part (`PART=... bash docs/research/runs/quick_bot/programs/helper.sh`). All parts were tried on practice hands first (seeds 1,319,613 to 1,319,616), except the outside bot's download.
+
+| Part | Question | Needs `big-tree`'s file | About |
+|---|---|---|---|
+| `attack` | 1, on this session's own machine | | 3 hours |
+| `attack-big`, `attack-big-cut` | 1 | yes | 3 hours, 1.5 hours |
+| `weak-formula`, `weak-amateur`, `weak-learned`, `weak-folk` | 2 | | 70 minutes each |
+| `weak-big` | 2 | yes | 3 hours |
+| `again`, `again-2`, `no-loose`, `no-stretch` | 3 | | 3.7 hours each |
+| `long`, `long-400` | 4 | only for its last table | 12 hours each |
+| `strangers` | 5 | yes | 3 hours |
+
 ### Seeds, block `quick-bot`
 
 | | |
