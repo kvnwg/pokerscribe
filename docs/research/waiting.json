@@ -94,8 +94,8 @@
    "name": "search-big-pots",
    "worth": "big",
    "what": "Search in pots of three and more",
-   "figure": "+2.3 ± 1.0 on top of pots of two, on R+; under a ban until four points are shown",
-   "where": "docs/research/runs/search_next/river/BAN.md",
+   "figure": "all four points of the ban hold (06:25 UTC, 26 December) when it thinks 524,288 rounds; with 32,768 the second fails. Thinking in rivers of three and more is +0.10 ± 0.06 among copies of big-tree and +0.18 ± 0.10 on the lab file, where the old fault was 24 behind; fcpa6 wins 0.64 ± 0.37 less, wide-T hardly ever gets there. What it is worth is being counted; +2.3 ± 1.0 on R+ was the hope",
+   "where": "docs/research/runs/big_pots/README.md on claude/big-pots-1; the ban: docs/research/runs/search_next/river/BAN.md",
    "state": "running",
    "waits_for": [
     "real-file-free"
@@ -267,7 +267,7 @@
    "name": "quick-bot",
    "worth": "big",
    "what": "What the one-week bot does better than ours, and whether its way of describing a hand gives a better file with more training",
-   "figure": "fcpa6 wins 102.3 ± 1.4 from five of it and 39.7 ± 2.7 from ours, wide-T 332 ± 6 and 339 ± 5 (05:15 UTC, 26 December). Its lead at formula is hands that our council folds before the flop (council-own-plan)",
+   "figure": "fcpa6 wins 102.3 ± 1.4 from five of it and 40.3 ± 1.3 from ours on the same deals (06:20 UTC, 26 December), wide-T 332 ± 6 and 339 ± 5 on others. Dropping its rare moves costs it 15 to 37 and brings nothing; the hole is in its training. Its lead at formula is hands that our council folds before the flop (council-own-plan)",
    "where": "docs/research/runs/week_bot/README.md",
    "state": "running",
    "waits_for": [],
@@ -298,8 +298,8 @@
    "name": "strong-guess",
    "worth": "big",
    "what": "A better guess of the others' hands among strong strangers, for search",
-   "figure": "The wrong guess costs river search 4.07 ± 0.18 among five of the outside bot; the bar is a third of it",
-   "where": "docs/research/runs/search_next/river/truth/BIG_TREE_RESULTS.md",
+   "figure": "the wrong guess costs river search 4.07 ± 0.18 among five of the outside bot. A twin of the stranger, the same recipe trained twice, wins 60% of it back, three files of our own kind 47% among lab strangers and a tenth among five of the outside bot (06:20 UTC, 26 December). Our own guess without the fifth of \"any hand\" is +0.46 ± 0.14 there, but -0.76 ± 0.33 at formula, so the share has to depend on who sits there",
+   "where": "docs/research/runs/strong_guess/README.md on claude/weak-seats-1",
    "state": "running",
    "waits_for": [],
    "who": "claude/weak-seats-1 since 01:53 UTC on 26 December"
@@ -328,8 +328,8 @@
    "name": "opponents-who-adapt",
    "worth": "big",
    "what": "Players who learn our bot's habits during a session: no test of ours has any",
-   "figure": "against five of the whole best bot somebody who learned from the file for 100,000 hands wins 30 ± 16 bb/100 (from the file alone 281 ± 15), and after ten million hands 427 ± 19 (588 ± 19) (05:07 UTC, 26 December). With the file's own sizes nobody gets ahead. Learning against the whole bot, five that think, and ordinary people who learn are next",
-   "where": "docs/research/runs/adapting/README.md on claude/people-kind-1",
+   "figure": "against five of the whole best bot somebody who learned from the file for 100,000 hands wins 30 ± 16 bb/100 (from the file alone 281 ± 15), after ten million 427 ± 19 (588 ± 19) (05:07 UTC, 26 December). In the lab a learner of a million hands wins 526 ± 6 from five of today's tree and 207 ± 5 from a bigger tree with the first of the two free rules (06:23 UTC). With the file's own sizes nobody gets ahead. Learning against the whole bot, five that think, and ordinary people who learn are next",
+   "where": "docs/research/runs/adapting/README.md on claude/people-kind-1, docs/research/runs/next_tree/learners/README.md",
    "state": "running",
    "waits_for": [
     "fitting-read"
@@ -340,7 +340,7 @@
    "name": "tiny-bets",
    "worth": "big",
    "what": "Bets much smaller than ours: the file reads the least bet as a third of the pot and folds a quarter of the time",
-   "figure": "ordinary people who bet one big blind instead of checking after the flop turn the file's +21.9 ± 0.8 bb/100 into -9.2 ± 0.7 (05:26 UTC, 26 December). A reading rule, tiny-check, exists since 05:33 UTC: in 100 practice sessions the trick then costs 4 ± 3 instead of 30 ± 3. 2,000 sessions, fresh learners, strangers and attackers are next",
+   "figure": "two free rules close the hole after the flop completely (06:26 UTC, 26 December): a learner of a million hands wins 257 ± 4 bb/100 there with foreign sizes from five of the file, 41 ± 4 if a tiny bet is read as a check, -19 ± 2 if folds to small bets are cut by their price, -15 ± 3 with both. Ordinary people who bet one big blind instead of checking turn +21.9 ± 0.8 into -9.2 ± 0.7; in practice both rules together win all of it back. The first rule's code is being checked for pots of three and more. Then the people's rows, and the owner is asked",
    "where": "docs/research/runs/adapting/README.md on claude/people-kind-1",
    "state": "running",
    "waits_for": [],
@@ -350,11 +350,11 @@
    "name": "big-raises",
    "worth": "big",
    "what": "Raises before the flop that are much bigger than ours: the file answers a raise to 6 blinds as if it were 2.5",
-   "figure": "foreign sizes before the flop alone win 389 ± 12 bb/100 from five of the file, after it alone 257 ± 4, both 488 ± 9 (a million hands of learning). No gate sees it, because the attackers are compared with R+, which has the same hole. Knowing raises to 3 or 4 cost 1.38 ± 0.09 at weak tables, so only the big ones are learned",
+   "figure": "foreign sizes before the flop alone win 389 ± 12 bb/100 from five of the file (a million hands of learning), and after the two free rules for tiny bets that is all that is left of the hole (372 ± 14). No gate sees it, because the attackers are compared with R+, which has the same hole. Two answers are being tried: a patch for the raises only, and a new tree that knows a first raise to 6 and a re-raise of 2 pots",
    "where": "docs/research/runs/adapting/README.md on claude/people-kind-1",
    "state": "running",
    "waits_for": [],
-   "who": "claude/trainer-average-1 (the patch), claude/people-kind-1 (the learner as its judge) since 04:25 UTC on 26 December"
+   "who": "claude/trainer-average-1 (the patch), claude/shared-tree-1 (the tree), claude/people-kind-1 (the learner as their judge)"
   },
   {
    "name": "hidden-holes",
