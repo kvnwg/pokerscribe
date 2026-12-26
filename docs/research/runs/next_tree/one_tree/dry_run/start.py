@@ -41,7 +41,7 @@ def main() -> int:
                     os.rename(os.path.join(before, x), os.path.join(here, x))
             shutil.rmtree(before)
         with open(os.path.join(work, "trainer.json"), "w") as f:
-            json.dump({**t, "until": until, "strategies": {"at": [first]} if n else {"at": []}, "stage_prefix": D.one_tree.KIND}, f)
+            json.dump({**t, "until": until, "strategies": {"at": [first]}, "stage_prefix": D.one_tree.KIND}, f)
         got = subprocess.run([engine, "--config", os.path.join(work, "trainer.json"), "--checkpoint-dir", here] + ["--resume"] * n, capture_output=True, text=True)
         assert got.returncode == 0, got.stderr[-2000:]
         lines.append([json.loads(x) for x in got.stdout.splitlines() if x.startswith("{")])

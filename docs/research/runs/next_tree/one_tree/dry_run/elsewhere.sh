@@ -29,7 +29,7 @@ whole() { # name, form, options
   local W="$D/$1"; had "${1^^} PASSED" && return
   [ -x "$W/engine-bin" ] || { mkdir -p "$W" && cp -r "$D/wide/src" "$W/src" && cp "$D/wide/engine-bin" "$W/engine-bin"; }
   # Half a try leaves its folders: they go, all of it made by this script.
-  rm -rf "${W:?}/one-tree-dry" "${W:?}/bucket"
+  rm -rf "${W:?}/one-tree-dry" "${W:?}/bucket" "${W:?}/base" "${W:?}/plain"
   log "$1: the whole run"
   run rehearse.py --root "$W" --tables "$D/k5" --form "$2" --at 60000,120000,210000 --shard-deals 2000 "${@:3}" > "$O/rehearse-$1.txt" 2>&1 || stop "${1^^}" "$O/rehearse-$1.txt"
   cp "$W/report.json" "$O/report-$1.json"; log "${1^^} PASSED"
