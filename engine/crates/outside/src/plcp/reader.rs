@@ -287,6 +287,18 @@ impl Reader {
         Situation { real, walk, moves }
     }
 
+    /// What the file holds at `walk` for every card group of its street; `None`: nothing for that one.
+    pub fn held(&self, walk: &Walk) -> Vec<Option<Stored>> {
+        let mut out = vec![None; self.groups.counts[walk.street().index()]];
+        self.file.all(walk, walk.moves().as_slice().len(), &mut out);
+        out
+    }
+
+    /// Its card groups.
+    pub fn groups(&self) -> &Groups {
+        &self.groups
+    }
+
     fn stored(&self, at: &Situation, group: usize) -> Option<Stored> {
         self.file.one(&at.walk, group, at.moves().len())
     }

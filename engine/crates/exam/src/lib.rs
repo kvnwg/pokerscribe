@@ -8,6 +8,7 @@
 //! - [`cli`]: the program's commands, which `trainer exam` has too.
 //! - [`b0`]: the slow part of B0, the project's old rule engine, so that it can sit the weak tables.
 //! - [`truth`]: what a wrong guess of the others' hands costs search on the river.
+//! - [`forks`]: what a bot that thinks wins more than its plain file, counted where the two play differently.
 //! - [`open_book`]: the weak players' exact chances for every hand. A measuring tool, never a bot.
 //! - [`shares`]: how often players fold, call and raise, beside real people.
 //!
@@ -16,6 +17,7 @@
 pub mod amateur;
 pub mod b0;
 pub mod cli;
+pub mod forks;
 pub mod learn;
 pub mod open_book;
 pub mod people;

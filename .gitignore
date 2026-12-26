@@ -81,3 +81,5 @@ docs/research/runs/n1/results/**/state.pt
 docs/research/runs/n1/results/**/*.tmp
 docs/research/runs/n1/results/**/ckpt-*
 docs/research/runs/n1/results/**/*.deals
+# The bucket files that lab jobs may name
+!docs/research/runs/lab_machine/files.json

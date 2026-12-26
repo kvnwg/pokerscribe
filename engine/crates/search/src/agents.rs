@@ -75,6 +75,8 @@ pub struct Opened {
     pub ante: Chips,
     /// The strategy file itself, when that is all it is.
     pub table: Option<Table>,
+    /// What works a flop's leaf values out on the spot, for a strategy that can ([`crate::live`]).
+    pub leaves: Option<Arc<dyn crate::live::LeafWorker + Send + Sync>>,
 }
 
 /// The strategy `name` asks for, for whoever reads its chances (the attackers, the spot bank, the
@@ -89,6 +91,7 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
         strategy,
         ante,
         table: None,
+        leaves: None,
     };
     if let Some(rest) = name.strip_prefix("route:") {
         let route = blueprint::open_route(rest, blueprint::Load::Read)?;
@@ -98,7 +101,8 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
         return Ok(opened(Arc::new(route), ante));
     }
     if let Some(rest) = name.strip_prefix(outside::plcp::reader::PREFIX) {
-        return outside::plcp::reader::Reader::named(rest).map(|r| opened(Arc::new(r), 0));
+        let reader = Arc::new(outside::plcp::reader::Reader::named(rest)?);
+        return Ok(Opened { leaves: Some(reader.clone()), ..opened(reader, 0) });
     }
     if let Some(rest) = name.strip_prefix("blueprint:") {
         let (path, tables, load, read) = split_options(rest).map_err(|e| format!("{name}: {e}"))?;
@@ -118,6 +122,7 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
             );
             return Ok(Opened {
                 table: Some(b.clone()),
+                leaves: Some(b.clone()),
                 ..opened(b, ante)
             });
         }
@@ -220,6 +225,7 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
     let rest = name.strip_prefix(crate::over::PREFIX)?;
     let open = || {
         let named = crate::over::Named::parse(rest)?;
+        let live = named.settings.live.is_some() || named.settings.live_turn.is_some();
         let base = strategy(&named.base)?;
         let menus = match (&named.menu, &base.table) {
             (None, Some(file)) => file.game().menus().clone(),
@@ -232,6 +238,11 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
         let over = match base.table {
             Some(file) => over.read_by(file),
             None => over,
+        };
+        let over = match (live, base.leaves) {
+            (false, _) => over,
+            (true, Some(leaves)) => over.looking_on(leaves),
+            (true, None) => return Err("live= and live-turn= need one of our files or the outside bot's".into()),
         };
         Ok((Arc::new(over), base.ante))
     };
