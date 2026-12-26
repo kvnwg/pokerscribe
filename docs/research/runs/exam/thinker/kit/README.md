@@ -16,7 +16,7 @@ In plain words: this folder lets ten small free computers sit one exam together.
 - **The bot:** `big-tree` with today's council and search under it (`"candidate"` in `settings.json` says which search). **Against:** today's best, the same bot without search, on the same cards.
 - **The parts:** each table twice (`-1` and `-2`, on cards of their own), each strong file alone among five of the bot (`alone-...`), the two attackers, and three checks of the exam itself.
 - **A stop costs one piece,** about ten minutes. The same command goes on (tried on 26 December: a part was cut off in the middle, and only that piece was played again). `kit.py pack` packs what is there at any time, so that it can be committed.
-- **Nobody reads early.** `kit.py times` shows hours and never a result. `kit.py read` gives no figure until every session of every part is there, made with the same settings and the same engine.
+- **Nobody reads early.** `kit.py times` shows hours and never a result. `kit.py read` gives no figure until every session of every part is there, made with the same settings and the same engine. The one exception was written down before the first hand: a first page without our own two strangers, which can say no and can't say yes ("How it is read at the end").
 - **It says nothing if its own checks fail:** the file under a second name must read exactly 0, a bot asked about all its hands must say the same for its own, a bot that is bad for certain must be refused, a quick bot's changed moves must agree with its plain chips, and what is played twice (`again-...`, the first 16 sessions of two parts, on another machine) must come out the same to the last digit.
 - **The first lines of the page are about hidden holes.** Beside the bot sits `cut` at every table: `big-tree` without its moves under 10%, called a thinker. If no table refuses it, the page begins with "Nobody has looked for hidden holes in this bot".
 - **Under them, two things that decide nothing:** whether somebody who fools the council's notes has sat against this bot, and the part `tiny`: five ordinary people who bet one big blind after the flop instead of checking.
@@ -103,7 +103,7 @@ As above, our second stranger is a guess (+2 ± 0.4), and the attackers aren't i
 - The outside bot's parts sit on the first few machines, because its file takes about 50 minutes to fetch.
 - **If a stranger's file isn't there when its turn comes, the machine says "WAITS" and goes on with its other parts.** The same command plays what is left later.
 - **The number of machines may not change once they have begun,** or parts are played twice and others not at all.
-- Who plays what: `python3 kit.py machines 11` (and `WORD=D` in front for another candidate than the one in the settings). It prints the table, machine by machine.
+- **Ten machines play it** (the manager, 26 December). Who plays what: `python3 kit.py machines 10` (and `WORD=D` in front for another candidate than the one in the settings). It prints the table, machine by machine.
 
 ## Do the attackers find hidden holes? DONE on 26 December, 07:11 UTC
 
@@ -153,7 +153,7 @@ The practice's seeds are never counted, and nothing was taken from it but the ti
 **All machines play from one named commit, by programs that `kit.sh` builds from it.** The kit writes the commit into every row and the page prints it. In a counted run it refuses `BIN=` and an edited engine, and rows of two commits aren't read together. **The commit: 0a654b59c.**
 
 ```text
-C=0a654b59c; M=3/11          # this machine's number, and how many there are
+C=0a654b59c; M=3/10          # this machine's number, and how many there are
 git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/thinker-exam-code $C && cd ~/thinker-exam-code
 MACHINE=$M setsid nohup bash docs/research/runs/exam/thinker/kit/kit.sh > ~/thinker-exam.txt 2>&1 < /dev/null &
 sleep 60; tail -3 ~/thinker-exam.txt
@@ -177,11 +177,27 @@ One command makes both and checks their sha256s: `CARDS="small second" bash docs
 
 ## How it is read at the end
 
-1. All rows lie in `kit/rows/` on `claude/exam-thinker-1`: one archive a part and share, from every machine's branch.
-2. `python3 kit.py times`: every part is whole, and the parts that were played twice came out the same.
-3. `python3 kit.py read > PAGE`: once, the whole page together. This session reads it and the manager reads it beside, with the same program from the same commit. A row that is missing or came out different means no page at all.
-4. What may be put into the settings afterwards are the sentences of what others found beside the exam (`"hole finder"`, `"somebody who fools the notes"`, each with `"holds": true` or `false` by its own rule). They can take a yes back in the first line, never give one.
-5. **A pass adopts nobody.** Whether the winner becomes our best bot is the owner's own decision (26 December, 08:46 UTC).
+**In two steps. Written on 26 December 2026, 10:50 UTC, before the first judging hand.** Our own two strangers' files wait for the owner's computer, and nobody knows for how long. So the rest is read once before them. The first page can only say no early, or tell the owner where the exam stands. **It makes nothing easier, and it changes nothing:** not the settings, the sizes, the machines or the candidate.
+
+**Before both:** all rows lie in `kit/rows/` on `claude/exam-thinker-1`, one archive a part and share, from every machine's branch. `python3 kit.py times` says that every part is whole and that what was played twice came out the same. A row that is missing or came out different means no page at all.
+
+**Step 1, once, when everything is there but the parts of our two strangers** (`small-1`, `small-2`, `second-1`, `second-2`, `alone-small-1`, `alone-small-2`, `alone-second-1`, `alone-second-2`): `python3 kit.py read --strangers-missing > FIRST_PAGE`. The page begins with **"NOT THE LAST WORD: our own two strangers haven't played"**, and it says one of three things:
+
+| The first page says | When | What it means |
+| --- | --- | --- |
+| "Failed for good" | A line is broken that has all its rows already: a weak kind, or an attacker. Or a line among strong files is *clearly* broken without the two strangers, on the wrong side of its limit even with the error counted for the bot | The bot isn't adopted, whatever the strangers' rows say. This is stricter than the rule below, never softer |
+| "Ready to adopt, strangers missing" | No line is broken on the rows that are there, the error counted against the bot as always, and there is a clear win. "Strong files" are the copies and the outside bot here, "the strangers" the outside bot alone | The best word it has. It is no pass |
+| "Still open" | Anything else | Only the last page can tell |
+
+If one of the exam's own checks fails, it says so and nothing else, as the last page would.
+
+**Step 2, in any case:** the two strangers' parts are played as soon as their files are there, whatever the first page said.
+
+**Step 3, the verdict:** `python3 kit.py read > PAGE`, once, with every row. **That page alone is the verdict,** by the rule as it stands in `kit.py` at the commit of the start block, on all rows together: no weighing by step, no second chance. A bot that failed for good in step 1 stays refused.
+
+- This session reads each page and the manager reads it beside, with the same program from the same commit. The program for step 1 may come from a later commit than the one that is played from, but the rule for the verdict (`verdict`, `broken`, `clear_wins`, the limits) isn't touched.
+- What may be put into the settings afterwards are the sentences of what others found beside the exam (`"hole finder"`, `"somebody who fools the notes"`, each with `"holds": true` or `false` by its own rule). They can take a yes back in the first line, never give one.
+- **A pass adopts nobody.** Whether the winner becomes our best bot is the owner's own decision (26 December, 08:46 UTC).
 
 ## The odd ones of 26 December: no part of this kit is touched
 

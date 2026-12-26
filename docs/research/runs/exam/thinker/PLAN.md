@@ -94,6 +94,8 @@ All of it with the error counted against the bot, against today's best and again
 
 **A second try.** A bot sits once. It may sit again only if the bot was changed or a fault was found in the exam, always on fresh cards, and the page names every try. Why: a bot that is truly 0.5 better passes about 27 times in 100 (at 125,000 hands). Three tries would make that 61.
 
+**Reading in two steps, if our own strangers' files come late** (written on 26 December 2026, 10:50 UTC, before the first judging hand). First, once, a page without the parts of our own two strangers. It begins with "not the last word". It can say no for good, "ready to adopt, strangers missing" at best, or "still open". The strangers' parts are played whatever it says. Then the whole page once, with every row, by the rule above and nothing else: that page alone is the verdict. So the first page can refuse a bot early and can't let one through. When it says what: `kit/README.md`, "How it is read at the end".
+
 **Which bots may sit here.** Only those whose play can't be written down as a file. If it can, the bot sits as a file, with BR6.
 
 **The choice between A and B in the first draft is gone.** It came from a guess of mine: five seats that think would bring five times the noise. Played, they bring less than one does (0.62 bb a hand against 0.93), because a hand is over for the count when the one stranger folds. So the strict limit holds in both seatings.
