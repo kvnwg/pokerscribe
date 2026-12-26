@@ -7,6 +7,8 @@ and again in test 2, strangers at 2 with both tests together, and no limit broke
 MEASURED holds everything that was measured: a table's spread of one dealt hand in big blinds, with small pots looked at less often, and its core seconds.
 The seconds are big-tree's on the slower of two machines (kit/settings.json); the spreads are a lab file's still.
 python3 sizes.py smallest formula=2.4 second=1.5 ...: the same with big-tree's own spreads, by point 2 of that rule. The names are TABLES'.
+python3 sizes.py apart [STRONG,WEAK ...]: the three sizes chosen apart (the strong tables, the weak ones, the seating with one strong file among five of the bot): the cheapest three with which the
+same bot passes 90 times in 100 (or a bot truly STRONG and WEAK better). Seconds and spreads come from the set, as above. The rule for the verdict doesn't change, so a bad bot gets through no more often.
 "hands": how many hands a table gets for each one of the others, more where it is noisier.
 python3 sizes.py known 125000 formula=1.23:0.68 amateur=-3.47:1.03 ...: how often a bot gets through of which so much is known, each table's figure and its error. All seven tables.
 Another set: --set FILE.json. Standard library only.
@@ -101,6 +103,42 @@ def smallest(m, draws, passes=0.9, step=25_000, most=400_000):
     return seen
 
 
+def halves(m, strong, weak, n, draws):
+    """What each kind of table alone says with n hands: how often the strong ones hold and win, how often they hold, how often the weak ones hold and win, how often they hold, how
+    often the seating alone holds. The three kinds are played on cards of their own, so their chances multiply: that is `chance` with three sizes instead of one."""
+    f, k, a = errors(m["strong"], n), errors(m["weak"], n), errors(m["alone"], 2 * n)
+    # With no luck and no errors elsewhere the other two kinds always hold; a kind that is level never wins.
+    none, far, level = [1e-12] * 4, [9.0] * 4, [0.0] * 4
+    share = lambda x: sum(x) / len(draws)
+    only = lambda z, keep: [x if i in keep else 0.0 for i, x in enumerate(z)]
+    s_, w_, a_ = set(range(8)), set(range(8, 14)), set(range(14, 18))
+    strong_ = [strong] * 4
+    return {
+        "strong wins": share(gets_through(f, none[:3], none, strong_, [-0.1] * 3, only(z, s_)) for z in draws),
+        "strong holds": share(gets_through(f, none[:3], none, strong_, far[:3], only(z, s_)) for z in draws),
+        "weak wins": share(gets_through(none, k, none, level, [weak] * 3, only(z, w_)) for z in draws),
+        "weak holds": share(gets_through(none, k, none, far, [weak] * 3, only(z, w_)) for z in draws),
+        "alone holds": share(gets_through(none, none[:3], a, strong_, far[:3], only(z, a_)) for z in draws),
+    }
+
+
+def together(s, w, a):
+    """The chance to get through from the halves of three sizes."""
+    return a["alone holds"] * (s["strong wins"] * w["weak holds"] + (s["strong holds"] - s["strong wins"]) * w["weak wins"])
+
+
+def hours_apart(m, sizes):
+    return sum(2 * n * sum(m[k].get("hands", [1] * len(m[k]["spread"]))) * m[k]["seconds"] for k, n in sizes.items()) / 3600
+
+
+def apart(m, strong, weak, draws, passes=0.9, steps=range(50_000, 300_001, 25_000)):
+    """The cheapest three sizes with which such a bot gets through often enough: (core hours, {kind: hands}, chance), or None."""
+    seen = {n: halves(m, strong, weak, n, draws) for n in steps}
+    out = [(hours_apart(m, x), x, c) for i in steps for j in steps for l in steps
+           if (c := together(seen[i], seen[j], seen[l])) >= passes for x in [{"strong": i, "weak": j, "alone": l}]]
+    return min(out, key=lambda x: (x[0], -x[2])) if out else None
+
+
 if __name__ == "__main__":
     words = sys.argv[1:]
     m = MEASURED
@@ -120,6 +158,15 @@ if __name__ == "__main__":
         print("spreads: " + ", ".join(f"{t} {x:.2f}" for k, names in TABLES.items() for t, x in zip(names, m[k]["spread"])))
         for n, c in smallest(m, draws):
             print(f"{n:9,} hands: {100 * c:.1f} of 100")
+        sys.exit()
+    if "apart" in words:
+        one = smallest(m, draws)[-1]
+        print(f"one size, 1 better among strong players and level at the weak tables: {one[0]:,} hands, {100 * one[1]:.1f} of 100, {hours(m, one[0]):.0f} core hours")
+        for word in [w for w in words if w != "apart"] or ["1,0"]:
+            s_, w_ = map(float, word.split(","))
+            got = apart(m, s_, w_, draws)
+            print(f"apart, {s_:g} better among strong players and {w_:g} at the weak tables: "
+                  + (f"{got[1]['strong']:,} strong, {got[1]['weak']:,} weak, {got[1]['alone']:,} alone: {100 * got[2]:.1f} of 100, {got[0]:.0f} core hours" if got else "more than 300,000"))
         sys.exit()
     print("hands a table and test | error among strong files, at the weak tables (one test) | core hours, hours on ten machines with 4 cores, dollars | how many of 100 get through, truly better by (strong, weak):")
     print(" | ".join(f"{s:g}, {w:g}" for s, w in CASES))

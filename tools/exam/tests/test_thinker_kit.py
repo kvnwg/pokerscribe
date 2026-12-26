@@ -583,11 +583,41 @@ def test_the_attackers_rows_are_not_taken_for_the_exams(cfg):
     assert os.path.exists(A.OUT) and "attackers" not in " ".join(K.load())
 
 
-def test_how_often_a_bot_gets_through_of_which_something_is_known():
-    """One weak table over its limit is enough to fall, whatever the others say; and what is known for sure gives the same chance as the table of sizes."""
+def test_the_strong_and_the_weak_tables_may_have_sizes_of_their_own(cfg):
+    raw = json.load(open(os.path.join(KIT, "settings.json"), encoding="utf-8"))
+    raw["searchers"][raw["candidate"]]["hands"] = {"strong": 90_000, "weak": 150_000, "alone": 60_000}
+    got = K.chosen(raw)
+    n = {name: p["sessions"] * p["hands"] for name, p in K.parts(got).items()}
+    for t in (1, 2):
+        assert {n[f"{x}-{t}"] for x in cfg["strong"]} == {90_000} and {n[f"alone-{x}-{t}"] for x in cfg["strong"]} == {60_000}
+        assert (n[f"formula-{t}"], n[f"learned-{t}"], n[f"amateur-{t}"]) == (150_000, 150_000, 300_000)
+    assert n["tiny"] == 150_000 and n["wide-t"] == sum(p["sessions"] * p["hands"] for k, p in K.parts(cfg).items() if k == "wide-t")
+    assert K.made_by(got) != K.made_by(cfg), "rows of two sizes are never read together"
+
+
+def test_three_sizes_chosen_apart_give_the_same_chance_as_one():
+    """The three kinds of table are played on cards of their own, so their chances multiply. With one size for all that has to be the old figure."""
+    z = sizes_program()
+    rng = random.Random(4)
+    draws = [[rng.gauss(0, 1) for _ in range(18)] for _ in range(4000)]
+    for strong, weak, n in ((1, 0, 125_000), (0.5, 0.5, 125_000), (0, 2, 50_000), (2, -0.5, 125_000)):
+        h = z.halves(z.MEASURED, strong, weak, n, draws)
+        assert abs(z.together(h, h, h) - z.chance(z.MEASURED, strong, weak, n, draws)) < 0.025
+    core, got, c = z.apart(z.MEASURED, 1, 0, draws, steps=(50_000, 100_000, 125_000, 150_000))
+    assert c >= 0.9 and core < z.hours(z.MEASURED, 125_000) and got["weak"] > got["alone"]
+    assert z.apart(z.MEASURED, 0, 0, draws[:200], steps=(50_000, 100_000)) is None, "a bot that is no better never gets a size"
+
+
+def sizes_program():
     spec = importlib.util.spec_from_file_location("thinker_sizes", os.path.join(KIT, "..", "sizes.py"))
     z = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(z)
+    return z
+
+
+def test_how_often_a_bot_gets_through_of_which_something_is_known():
+    """One weak table over its limit is enough to fall, whatever the others say; and what is known for sure gives the same chance as the table of sizes."""
+    z = sizes_program()
     rng = random.Random(3)
     draws = [[rng.gauss(0, 1) for _ in range(18)] for _ in range(1000)]
     known = lambda **k: {**{t: (1.0, 0.0) for t in z.TABLES["strong"]}, **{t: (0.0, 0.0) for t in z.TABLES["weak"]}, **k}

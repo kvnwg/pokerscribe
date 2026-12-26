@@ -48,9 +48,15 @@ def chosen(cfg, word=None):
     cfg = {**cfg, "candidate": word or cfg["candidate"]}
     mine = words(cfg).get(cfg["candidate"]) if isinstance(cfg["candidate"], str) else None
     if mine:
-        n = math.ceil(mine["hands"] / cfg["session"])
-        cfg.update(sessions={**cfg["sessions"], "strong": n, "weak": n, "alone": n, "tiny": n, "amateur": 2 * n}, seconds=mine["seconds"])
+        n = {k: math.ceil(x / cfg["session"]) for k, x in sizes(mine).items()}
+        cfg.update(sessions={**cfg["sessions"], **n, "tiny": n["weak"], "amateur": 2 * n["weak"]}, seconds=mine["seconds"])
     return cfg
+
+
+def sizes(mine):
+    """How many hands a table and test gets: one number for all, or three (`../sizes.py apart`): the strong tables, the weak ones, the seating with one strong file among five of the bot."""
+    x = mine["hands"]
+    return {k: x[k] if isinstance(x, dict) else x for k in ("strong", "weak", "alone")}
 
 
 def words(cfg):
@@ -802,7 +808,7 @@ def hours(cfg, numbers):
     for word, mine in words(cfg).items():
         c = chosen(cfg, word)
         whole = 4 * sum(hours_of(c, p) for p in parts(c).values())
-        print(f"| `{word}` | {mine['hands']:,} | {whole:.0f} | " + " | ".join(f"{longest(c, n):.1f} ({longest(c, n, 'small', 'second'):.1f})" for n in numbers) + " |")
+        print(f"| `{word}` | {' / '.join(f'{x:,}' for x in (sizes(mine).values() if isinstance(mine['hands'], dict) else [mine['hands']]))} | {whole:.0f} | " + " | ".join(f"{longest(c, n):.1f} ({longest(c, n, 'small', 'second'):.1f})" for n in numbers) + " |")
 
 
 def asked_about():
