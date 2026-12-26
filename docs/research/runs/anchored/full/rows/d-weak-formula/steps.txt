@@ -1,0 +1,16 @@
+2026-12-26T05:32:39Z building
+2026-12-26T05:33:52Z the 200 card groups, 10 minutes
+2026-12-26T05:40:43Z practice, never counted: formula, 4 table numbers
+practice: 80 hands, odd 0 and 0, 1.4 and 0.0 core seconds a hand, mark 55dd49ff075a
+2026-12-26T05:53:42Z formula:0:50 took 713 s; 11 pieces to go, about 130 minutes
+2026-12-26T06:04:09Z formula:50:50 took 627 s; 10 pieces to go, about 104 minutes
+2026-12-26T06:15:15Z formula:100:50 took 666 s; 9 pieces to go, about 99 minutes
+2026-12-26T06:25:42Z formula:150:50 took 627 s; 8 pieces to go, about 83 minutes
+2026-12-26T06:38:52Z formula:200:50 took 790 s; 7 pieces to go, about 92 minutes
+2026-12-26T06:50:57Z formula:250:50 took 725 s; 6 pieces to go, about 72 minutes
+2026-12-26T07:02:59Z formula:300:50 took 722 s; 5 pieces to go, about 60 minutes
+2026-12-26T07:15:47Z formula:350:50 took 768 s; 4 pieces to go, about 51 minutes
+2026-12-26T07:26:51Z formula:400:50 took 664 s; 3 pieces to go, about 33 minutes
+2026-12-26T07:37:17Z formula:450:50 took 626 s; 2 pieces to go, about 20 minutes
+2026-12-26T07:49:05Z formula:500:50 took 708 s; 1 pieces to go, about 11 minutes
+2026-12-26T07:49:05Z stopped by the clock before formula:550:50
