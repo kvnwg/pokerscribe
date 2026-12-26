@@ -75,7 +75,7 @@
   },
   "every-street-holds": {
    "what": "The bot that thinks on every street without rare moves (`D`), with the council on top, holds at all three weak kinds",
-   "happened": null
+   "happened": "2026-12-26"
   },
   "next-tree-chosen": {
    "what": "One of the two new trees, `five` or `wide`, has clearly won by the rules as written",
@@ -168,13 +168,13 @@
    "name": "exam-for-every-street",
    "worth": "big",
    "what": "The same exam for the bot that thinks on every street (`D`), against today's best at that moment",
-   "figure": "+3.50 ± 0.37 among five of the outside bot with the file alone, 1.90 ± 0.39 more than the river alone. About 16 hours on 15 free machines at today's speed, half with the faster search; $0. Its kit is being prepared (EXAM=D, two bots beside it on the same cards)",
+   "figure": "+3.50 ± 0.37 among five of the outside bot with the file alone, 1.90 ± 0.39 more than the river alone; under the council +0.54 ± 0.49, +1.14 ± 0.96 and +3.34 ± 0.60 over today's best bot at the three weak kinds (26 December, 12:51 UTC). About 6 to 8 hours on 14 free machines with the faster search; $0",
    "where": "docs/research/runs/exam/thinker/D.md on claude/exam-thinker-1",
    "state": "running",
    "waits_for": [
     "every-street-holds"
    ],
-   "who": "claude/exam-thinker-1 prepares the kit; machines when the river's exam is through"
+   "who": "claude/exam-thinker-1 closes the kit; review, dry run and practice run; 14 machines from about 13:45 UTC on 26 December"
   },
   {
    "name": "big-raise-patch-for-a-new-file",
@@ -203,7 +203,7 @@
    "name": "wider-tree",
    "worth": "big",
    "what": "A file that knows more bet sizes, trained once at full size",
-   "figure": "+1.26 ± 0.11 among strangers and +0.31 ± 0.12 at weak tables over today's tree at equal card groups (160 minutes), but -0.40 ± 0.15 at equal memory. The owner said yes to the training on 26 December, 10:49 UTC, with its exam and its check for holes after it (about $9 to $13 in all); it starts when one of the two trees has clearly won by the rules as written: `five`'s long test about 13:30 UTC, the finer cards about 14:40",
+   "figure": "+1.26 ± 0.11 among strangers and +0.31 ± 0.12 at weak tables over today's tree at equal card groups (160 minutes), but -0.40 ± 0.15 at equal memory. The owner said yes to the training on 26 December, 10:49 UTC, with its exam and its check for holes after it (about $9 to $13 in all); it starts when one of the two trees has clearly won by the rules as written: `five` holds four of its five points (13:18 UTC), the fifth and the finer cards come until about 14:40 UTC",
    "where": "docs/research/runs/shared_tree/CHOICE.md and docs/research/runs/next_tree/one_tree/",
    "state": "running",
    "waits_for": [],
@@ -367,17 +367,17 @@
    "name": "council-own-plan",
    "worth": "big",
    "what": "The council imagines us playing on by four simple plans; let our own file be a fifth",
-   "figure": "the third form, raises after the flop: in the lab it brings about 2.3 per 100 hands at weak tables. Its test on fresh cards plays since 09:49 UTC on 26 December: amateur is whole, formula, the attackers, learned, folk and the strong tables play on eight machines. First look about 13:00 UTC, the whole answer about 14:30",
+   "figure": "The fifth plan (our own file in the council's picture) stopped at the first look on 26 December, 13:20 UTC: at the price its safety asks for, 0.09, it loses 1.09 ± 0.46 to today's bot. The new gate for raises after the flop, about 2.3 per 100 hands in the lab, keeps today's price of 0.06; the last tables (learned, folk, strong) are being played for it",
    "where": "docs/research/runs/council/own_plan/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/shared-tree-1; the exam's machines after the exam"
+   "who": "claude/cheaper-safety-1 reads it; six machines play the last shares"
   },
   {
    "name": "opponents-who-adapt",
    "worth": "big",
    "what": "Players who learn our bot's habits during a session: no test of ours has any",
-   "figure": "somebody who learns only by playing against five of our file wins 488 ± 9 bb/100 after a million hands if he may bet any size, and never gets ahead with our own sizes. With `tiny-first` (in our best bot since 26 December) and the big-raise patch he wins 11 ± 11. Ordinary people who learn by themselves are half played",
+   "figure": "somebody who learns only by playing against five of our file wins 488 ± 9 bb/100 after a million hands if he may bet any size, and never gets ahead with our own sizes. With `tiny-first` (in our best bot since 26 December) and the big-raise patch he wins 11 ± 11. Ordinary people who learn by themselves cost it only 0.63 ± 0.24 of 23.3 after 3,000 hands with the same five; the same against the whole best bot comes next",
    "where": "docs/research/runs/adapting/README.md",
    "state": "running",
    "waits_for": [
@@ -399,11 +399,11 @@
    "name": "big-raises",
    "worth": "big",
    "what": "Raises before the flop that are much bigger than ours: the file answers a raise to 6 blinds as if it were 2.5",
-   "figure": "the patch passes everything for the file alone (26 December, 10:51 UTC): a learner 488 ± 9 to 339 ± 6, with `tiny-first` 11 ± 11; wide-T 134.5 ± 4.6 less; weak tables +0.10 ± 0.04; the outside bot +0.11 ± 0.03. Under the council amateur is -1.02 ± 0.64 from 10,800 hands and misses its bar by 0.3; asked again on 48,000 fresh hands after the exam. Then the owner is asked once",
-   "where": "docs/research/runs/preflop_search/README.md, part 7",
+   "figure": "the patch has passed (26 December, 13:10 UTC): a learner 488 ± 9 to 339 ± 6, with `tiny-first` 11 ± 11; wide-T 134.5 ± 4.6 less; weak tables +0.10 ± 0.04; the outside bot +0.11 ± 0.03; under the council amateur -0.51 ± 0.56 from 48,000 fresh hands (down to -1.64, -2 allowed; the first asking had missed). The owner's yes is there, so it is built into our best bot. Open: a second training from another seed, and a learner with ten million hands",
+   "where": "docs/research/runs/council/FROZEN_BIG_RAISES.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/trainer-average-1"
+   "who": "claude/trainer-average-1, the second training on claude/exam-thinker-lines-6"
   },
   {
    "name": "hidden-holes",
@@ -469,7 +469,7 @@
    "name": "shared-tree",
    "worth": "big",
    "what": "Many more bet sizes before the flop with one shared tree after it (design B), with limps",
-   "figure": "`five` (five flop bets, two more re-raises, one shared tree after the flop, 5.5 billion places) is +0.48 ± 0.16 among strangers and +0.82 ± 0.20 at weak tables over today's tree in the short test; its long test plays until about 13:25 UTC. `six` is out: a first raise to 6 costs 3.0 ± 0.2 at weak tables",
+   "figure": "`five` (five flop bets, two more re-raises, one shared tree after the flop, 5.5 billion places) is +0.48 ± 0.16 among strangers and +0.82 ± 0.20 at weak tables over today's tree in the short test; after 160 minutes +1.36 ± 0.13 and +0.79 ± 0.20, and as good as `wide` (points 1 to 4 of 5, 13:18 UTC on 26 December). `six` is out: a first raise to 6 costs 3.0 ± 0.2 at weak tables",
    "where": "docs/research/runs/shared_tree/CHOICE.md and DECIDE.md",
    "state": "running",
    "waits_for": [

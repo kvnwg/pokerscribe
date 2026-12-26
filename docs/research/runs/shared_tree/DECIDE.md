@@ -55,6 +55,26 @@ Every figure is `six` minus `wide`, both after 160 minutes, on the same cards. T
 
 ## The second main test: `five` after 160 minutes
 
+**ANSWER to points 1 to 4 (read once with machines 2, 3 and 4, 26 December 2026, 13:18 UTC): `five` holds them all.** Point 5, the habits, is read when machines 2 and 3 have played them. All figures: [`results/five_long.txt`](results/five_long.txt)
+
+| bb/100, 160 minutes, 36 card groups | **`five` minus `wide`: the rule** | `five` minus today's tree | `wide` minus today's tree |
+| --- | --- | --- | --- |
+| **1. Among strangers** | **+0.14 ± 0.13** (+0.21, +0.17, +0.03): yes | **+1.36 ± 0.13** | +1.23 ± 0.13 |
+| By stranger: b, third, lean | -0.24, +0.18, +0.47 (± 0.14) | +1.09, +1.27, +1.74 | +1.33, +1.09, +1.27 |
+| **2. Weak tables, mean** | **+0.42 ± 0.27** (+0.66, +0.71, -0.12): yes | **+0.79 ± 0.20** | +0.37 ± 0.15 |
+| **3. Folk** | -0.18 ± 0.57, less 2 errors -1.32: yes | +0.24 ± 0.47 | +0.41 ± 0.39 |
+| **3. Formula, amateur, learned** | +0.58, +1.03, +0.24 (± 0.2 to 0.3): yes | +0.71, +0.80, +1.40 (± 0.2) | +0.13, -0.24, +1.16 (± 0.2) |
+| **4. fcpa6 wins more** | +0.1 ± 0.7: yes | -0.1 ± 0.7 | -0.2 ± 0.7 |
+| **4. wide-T wins more** | **-61 ± 5**: yes | **-90 ± 5** | -29 ± 4 |
+| `lean` with resized bets (no rule) | +0.11 ± 0.21 | +2.27 ± 0.22 | +2.16 ± 0.22 |
+
+- **"As good as `wide`", not "better":** +0.14 ± 0.13 is one error. But the rule asked only for that, because `five` needs half the memory and the cheaper machine.
+- **My guess was wrong.** At 09:40 I gave `wide` two chances in three (`CHOICE.md`). `five`'s lead over today's tree went from 0.48 after 40 minutes (60 card groups) to 1.36 after 160 (36 groups). Those two didn't run the same race, so how much of that is time and how much is coarser cards can't be told apart.
+- **No weak kind is under -1 against today's tree.** The folk are the least sure: +1.05, +0.24 and -0.59 on the three machines.
+- **On machine 4 `five` got little practice.** Million rounds, machines 2, 3, 4: `five` 114, 77, 62, `wide` 102, 75, 102. So there it made only 0.6 of `wide`'s rounds in the same 160 minutes. Probably the machine was slower at that hour; the cause isn't checked. It speaks against `five`, not for it, and it is also the machine where `five` did worst.
+- **What it means for the last word** (worked out at 13:21 UTC with `last_word.py`, changes no rule): if `five` is the tree, and `wide`'s lead with 60 card groups is just the 0.5 that is asked (± 0.16), the exam would take `five` with a chance of 0.78, and of 0.63 against `big-tree` with its patch. Both are above one half, and a larger lead only raises them. So then point 5 and the finer cards decide, and the chance is no further hurdle.
+- **Beside the rule:** `wide` was chosen on these very deals, so its luck speaks against `five` too. On the other side, `five` is the best of five shared trees that were tried.
+
 **Written on 26 December 2026 at 08:16 UTC, before a row of the quick test or of the long test of `six` was opened** (asked by the manager, 08:14). **Why:** knowing a first raise to 6 cost another bot 2.41 at one weak kind. If it costs `six` as much, the exam would refuse it 99 times in 100, whatever it wins among strong players (`../next_tree/one_tree/REVIEW.md`, branch `claude/next-tree-1`). `five` doesn't have that piece. So it gets its own long training now, not after everything else.
 
 - **What runs:** `five_long.sh`. The same machines 2, 3 and 4, the same 160 minutes, deals, strangers, people and attackers as `six`. It takes `six_long.sh`'s programs and its proof that they play the old hands.
