@@ -23,7 +23,7 @@
 | 5 | **Would the exam take the file?** The standing rule: an exam is bought only for a chance of one half or more. `chances.py` works it out, weak kind by weak kind. **The row that counts is settled since 08:35 UTC, before any reading: a quarter of the lead at 60 card groups is lost before 200** | **0.50 or more in that row.** That asks for a lead of about 0.67 at 60 groups. "Nothing lost" and "half lost" stand beside it | After 4 | No training: a file that the exam will probably refuse isn't worth its price |
 | 6 | **Is the kit in order?** The dry runs with `wide` and with `five` (`dry_run/README.md`), the reader's two looks (answered, `REVIEW.md`), everything on main with green checks | | `wide` about 11:20 UTC, `five` about 14:50 | Mend it first |
 
-**The figures that go into condition 5, also settled before any reading:**
+**The figures that go into condition 5, settled before the long test or the finer cards were read** (for `six` at 08:35 UTC; at 09:22 `five` took its place, the words are the same):
 
 - **For `wide`:** its lead among strangers and its three weak kinds with 60 card groups, both machines.
 - **For `five`,** which has no long training with 60 groups: its lead over today's tree in the long test (36 groups), times the share of `wide`'s lead that the finer cards leave (condition 4's figure over 1.26, and never more than all of it). Its weak kinds are its own against today's tree in the long test, one by one (`claude/shared-tree-1` prints them). Beside it stands what it did with 60 groups after 40 minutes, today: 0.48 ± 0.16 among strangers and no weak kind behind. By that alone the row that counts says 0.59. It decides nothing.
