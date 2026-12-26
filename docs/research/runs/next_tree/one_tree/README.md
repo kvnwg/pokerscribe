@@ -4,6 +4,9 @@
 
 - **The first dry runs have passed,** `wide`, `five` and all that comes after a training (`dry_run/README.md`; I have read the reports).
 - **The small form of the last file** is made by the training's own machine, last of all, on the manager's conditions (the kit, 13, has them one by one). Its tests pass here. It hasn't gone through a whole run yet: the last look does that.
+- **The last look at `five` has passed at 12:02 UTC on the package as it was at 11:36 (`cf745cdff`), so without the small form.** I have read the report. That one shows that main's new engine code (#425) does this tree no harm. `wide` runs there since 12:02. So there are two ways, and both are in time for 14:40:
+  - **With the small form (as wished):** this branch into the package, then one more look at both trees, about 35 minutes. `changed.sh five` says now what has changed since `cf745cdff`: the eight files of the small form, nothing under `engine`.
+  - **Without it:** the package as it was. Nothing has to be tried again, and the small form is a job of its own ($0.40). Its `LAUNCH.md` still compares with the first dry run: there `cf745cdff` has to stand in place of `3766daaef...`, or part B, point 6, prints a lot.
 - **What is still missing: this kit on main, and the last look** at both trees on the commit of main that will be launched (`dry_run/README.md`, "The last look"). `changed.sh` there starts from the newest last look by itself, and `LAUNCH.md`, part B, point 6, asks it before the money.
 - **After the last look please nothing new under `engine` on main until the launch:** each change there costs one more.
 

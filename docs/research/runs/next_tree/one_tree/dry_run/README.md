@@ -6,6 +6,7 @@
 | **What comes after `wide`'s training** (small form, the exam's tables, BR6) | There, 11:09 to 11:12 | **Passed** |
 | **`five`, the short start** | Here at 10:49 and there at 11:13 | **Passed, both** |
 | **`five`, from start to end** | There, commit `3766daae`, 11:13 to 11:36 | **Passed** |
+| **The last look at `five`, without the small form** | There, `cf745cdff` (main's engine after #425), 11:39 to 12:02 | **Passed.** `wide` runs since 12:02 |
 | **The last look: both again,** on the commit of main that will be launched, now with the small form | There | **Still to come**, below |
 | `six`, from start to end | Here, 06:51 to 07:46 | Passed. That tree is out since 09:10 (`../README.md`, top) |
 
