@@ -46,3 +46,5 @@
 2026-12-26T03:14:05Z formula-final-wide.jsonl done, 12 s
 2026-12-26T03:14:18Z amateur-final-wide.jsonl done, 13 s
 2026-12-26T03:14:29Z learned-final-wide.jsonl done, 12 s
+2026-12-26T03:17:39Z fcpa6-mwi.csv done
+2026-12-26T03:22:08Z fcpa6-wide.csv done
