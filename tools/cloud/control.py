@@ -542,6 +542,9 @@ def run_config(s: Settings) -> dict:
         "session_from_boot": True,
         "provisioning": s.PROVISIONING,
     }
+    if s.trainer_last_args:
+        cfg["last_args"] = s.trainer_last_args
+        cfg["last_seconds"] = float(s.TRAINER_LAST_MINUTES) * 60.0
     if s.trainer_secrets:
         cfg["secrets"] = [{"secret": e["secret"], "file": e["file"], "project": s.PROJECT}
                           for e in s.trainer_secrets]

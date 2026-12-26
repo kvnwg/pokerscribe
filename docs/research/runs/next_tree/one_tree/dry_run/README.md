@@ -5,18 +5,20 @@
 | **`wide`, from start to end** | The other machine, commit `3766daaef42a57dc97c97ec8dbf9d365e6841ff1`, 10:59 to 11:09 UTC | **Passed** |
 | **What comes after `wide`'s training** (small form, the exam's tables, BR6) | There, 11:09 to 11:12 | **Passed** |
 | **`five`, the short start** | Here at 10:49 and there at 11:13 | **Passed, both** |
-| `five`, from start to end | There, since 11:13 | Running. Only a launch with `five` needs it |
+| **`five`, from start to end** | There, commit `3766daae`, 11:13 to 11:36 | **Passed** |
+| Both again, with the small form and the engine of main as of 11:33 | There | **Asked for**, below |
 | `six`, from start to end | Here, 06:51 to 07:46 | Passed. That tree is out since 09:10 (`../README.md`, top) |
 
-I have looked over the other machine's reports myself (11:15 UTC); they lie on its branch, `claude/exam-thinker-lines-5`, in `dry_run/reports/`, and `wide`'s is in `report.json` here too. What they show:
+I have looked over the other machine's reports myself (11:15 UTC); they lie on its branch, `claude/exam-thinker-lines-5`, in `dry_run/reports/`, and both whole runs are in `report.json` here too. What they show:
 
 - **`wide`:** the tree that was asked for, no line shared, 26,545,710 decision points, the same as in `../counts.txt`. The first machine was stopped as Google stops a Spot machine, at round 174,246. The second one had an empty disk and went on at that very round. Files after 160,000, 300,000 and 440,000 rounds, each with its matches and fcpa6. The last file didn't get through at first and went up at the next start. The outcome is `trained`.
 - **After it:** the small form gives the same file back byte for byte (974,940,372 bytes, small 115,634,660), both forms play the same hands, and the exam's three tables and BR6 run with it.
-- **`five`:** 425,336,075 places with the small card tables, as reckoned, and it goes on at round 40,000 in a folder that has only the bucket's files.
+- **`five`, the short start:** 425,336,075 places with the small card tables, as reckoned, and it goes on at round 40,000 in a folder that has only the bucket's files.
+- **`five`, from start to end** (read 11:40 UTC): the tree that was asked for, its lines shared as `spr13`, 28,728,732 decision points. Stopped at round 176,986, gone on at that very round on an empty disk. Files after 160,000, 300,000 and 440,000 rounds with their matches and fcpa6, the last one held up once and then sent. The outcome is `trained`.
 
 **None of this says how strong or how fast the real run is.** The files had minutes of training and 5 card groups.
 
-**Since that commit nothing has changed that is built or run on the rented machine.** `../LAUNCH.md`, part B, point 6, has the command that shows it. #424 changed only the home bot and the Python door.
+**Since that commit the engine is the same, and the job's code has one addition: the small form** (11:35 UTC, `../README.md`, the kit, 13). It is off unless the settings ask for it. It is tried whole in one more run, below. `../LAUNCH.md`, part B, point 6, has the command that shows what has changed. #424 changed only the home bot and the Python door.
 
 ## The dry runs on another machine: the commands
 
@@ -46,7 +48,16 @@ tail -3 ~/one-tree-dry/reports/steps.txt
 
 **The kit has closed after step 4** (11:15 UTC). Step 5 is the whole run that `LAUNCH.md` asks for before a launch with `five`.
 
-**The last look, only if the engine or the job's code changes before the launch.** A checkout of the commit that will be launched, the same folder, and the tree's name behind it. It builds the program again if anything under `engine` has changed, runs that tree from start to end, and ends with `THE LAST LOOK HAS PASSED`, the tree and the commit. About 15 minutes (`wide`'s whole run took 10 there, a build 2):
+**One more run of each tree is asked for (11:45 UTC): with the small form, and with main's newest engine.** Two things have changed since the first round: the training's machine also makes the small form of its last file (`../README.md`, the kit, 13), and #425 brought new engine code to main at 11:33 UTC. This branch has both. First `wide`, then `five` with the same command and the other word (10 and 22 minutes the first time; the program is built once before, a few minutes):
+
+```
+git fetch -q origin claude/next-tree-1 && git merge --no-edit FETCH_HEAD
+setsid nohup bash docs/research/runs/next_tree/one_tree/dry_run/elsewhere.sh ~/one-tree-dry wide > ~/one-tree-dry-last.txt 2>&1 < /dev/null &
+```
+
+It has passed if `steps.txt` says `THE LAST LOOK HAS PASSED:`, the tree and the commit, and the report (`report-wide.json`, `report-five.json`) has a `small_form` with `"different": 0`. Please push the reports after each of the two. The rehearsal itself asks the engine once more, on the copy in the bucket, and checks that the small form went up after everything else.
+
+**The last look, whenever the engine or the job's code has changed before the launch.** A checkout of the commit that will be launched, the same folder, and the tree's name behind it. It builds the program again if anything under `engine` has changed, runs that tree from start to end, and ends with `THE LAST LOOK HAS PASSED`, the tree and the commit. About 15 minutes (`wide`'s whole run took 10 there, a build 2):
 
 ```
 setsid nohup bash docs/research/runs/next_tree/one_tree/dry_run/elsewhere.sh ~/one-tree-dry five > ~/one-tree-dry-last.txt 2>&1 < /dev/null &

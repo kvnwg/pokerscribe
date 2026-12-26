@@ -86,7 +86,7 @@ caffeinate -i -t 36000
 3. **The raise to 6** has been read: out.
 4. **The finer cards** (`../longer/PLAN.md`), about 14:40 UTC: with 60 card groups `wide` is at least 0.5 ahead of today's tree among strangers, the mean over both machines, its error beside it. **Under 0.5 no launch,** whichever tree it is.
 5. **The exam's chance** is one half or more: `chances.py`, the row "25%", ends with `HOLDS`.
-6. **The kit:** `ONE TREE KIT: CLOSED`, and `five`'s whole dry run if the word is `five`. If the engine or the job's code has changed since the dry run's commit, first one more dry run (`dry_run/README.md`, "The last look"). This command shows it, and must print nothing:
+6. **The kit:** `ONE TREE KIT: CLOSED`, and `five`'s whole dry run if the word is `five`. If the engine or the job's code has changed since the dry run's commit, first one more dry run (`dry_run/README.md`, "The last look"). This command shows it, and must print nothing. **Now it still names the first dry run and prints what came after it; the new run's commit comes in as soon as that has passed** (asked for at 11:45 UTC):
 
 ```bash
 cd ~/pokerscribe && git fetch -q origin && git diff --stat 3766daaef42a57dc97c97ec8dbf9d365e6841ff1 HEAD -- engine tools/{big_tree,cloud,fast_trainer,full_size,going_on,hands_file,multiway_guard.py,s1b_b,s1b_bp2,s1b_r0s} ':!engine/crates/play/*' ':!engine/crates/py/*' ':!tools/*/tests/*'
@@ -150,6 +150,7 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 | **33: the first checkpoint** | `watch` | `checkpoint   written` ... ago, 66 GB (`wide` 137). In `logs` a line with `save_seconds`: under 100 is fine. Above that a Spot stop may lose the rounds since the last save, up to 30 minutes (`wide` 50). Nothing has to be stopped for it |
 | 35 | `logs` | `"event":"resumed"`, and the rounds go on |
 | About 50, 80 and the end | `watch` | The three files, each followed by its matches |
+| **Last of all: the small form** | `logs` | `the last step:` with `--small-form` behind it, then `"event": "small form"` with its bytes and sha256. One to three minutes (estimated: `big-tree`'s took one), 15 at the most. By then everything else is in the bucket. After it the machine deletes itself |
 
 **It stops by itself, and nobody has to do anything, if**
 
@@ -175,6 +176,7 @@ A trainer that says nothing for 15 minutes is started again from its last saved 
 | `recover` says `the budget is spent`, and a file is still on the disk | Leave the disk (about $4 to $5.40 a day) and ask the same day. Starting the machine once more costs money past the cap, so it needs its own yes |
 | The trainer says nothing for 15 minutes | It hangs. The job tells it to save, kills it three minutes later if it doesn't, and starts again from the last saved state, three times at most. The log says `the trainer has said nothing for`. Nothing to do. If it happens twice, tell the kit's session |
 | Hours pass before the machine is back, or the machine is dearer than planned | The job asks the cloud program when the cap comes, and ends its training 22 minutes before. The last file gets fewer rounds, and nothing else is lost |
+| **There is no small form** (`the last step: nothing`, `no last step`, or `NO SMALL FORM` in `result`) | Nothing to do, and nothing else is missing: the run is as good without it. The manager has it made in a job of its own. It is given up if it fails, takes over 15 minutes, comes within 10 minutes of the cap, if one number is different, or if it doesn't get through to the bucket |
 | `result` says that the attacker with other bets didn't get through | The run is whole, only this one report is missing. The manager decides whether the exam needs it first |
 | It ends "stopped early" with minutes left | Spot stops took so much time that the next file didn't fit under the cap. The files so far stay |
 | It ends "failed" later | The machine and its disk delete themselves, the files and the last checkpoint stay in the bucket. Read the logs before anything is launched again |
@@ -194,7 +196,7 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-one-tree-1.env artifacts --download ~/one-tree-1/results --only 's1b-bp2-*'
 ```
 
-**D2. What it says.** It must say `DONE. For the exam:` with the file's name, its bytes and its sha256.
+**D2. What it says.** It must say `DONE. For the exam:` with the file's name, its bytes and its sha256. Under it stands `SMALL FORM:` with the same three, or `NO SMALL FORM:` and why. Both are fine.
 
 ```bash
 cd ~/pokerscribe && python3 docs/research/runs/next_tree/one_tree/prepare.py result ~/one-tree-1/results
@@ -220,7 +222,15 @@ If it names this run's machine or disk, **and only once D2 has said `DONE` or `S
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-one-tree-1.env cleanup
 ```
 
-**D4. For the record,** not on the Mac's main: this kit's session writes `form.json` and `one-tree-full.json` for the tree that ran, by `prepare.py form FORM "PAGE"`, and the manager writes the result and the real cost into `docs/research/experiments.md` and `MANAGER.md`, "Spend".
+**D4. The small form, if there is one,** to the Mac: about 0.7 GB for `five`, 1.4 for `wide` (estimated from `big-tree`'s). It is the same file stored in another way, every number the same, and everything that plays a file plays it.
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-one-tree-1.env artifacts --download ~/one-tree-1/small --only 'small-one-tree-*'
+```
+
+Its sha256 (`shasum -a 256`) must be the one that D2 has shown.
+
+**D5. For the record,** not on the Mac's main: this kit's session writes `form.json` and `one-tree-full.json` for the tree that ran, by `prepare.py form FORM "PAGE"`, and the manager writes the result and the real cost into `docs/research/experiments.md` and `MANAGER.md`, "Spend".
 
 ## Part E. The exam and the check for holes
 

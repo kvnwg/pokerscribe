@@ -333,7 +333,7 @@ def test_the_committed_settings_are_the_first_forms(tmp_path):
 
 def test_the_bucket_gets_everything_that_a_new_machine_needs(tmp_path):
     """The first dry run (26 December 2026): a shared tree's saved state is refused without the trainer's groups.json, and it wasn't uploaded."""
-    assert {"log.jsonl", "stages.jsonl", "groups.json", "one-tree-*.bps", "s1b-bp2-*"} == set(settings(FIVE, tmp_path).artifact_patterns)
+    assert {"log.jsonl", "stages.jsonl", "groups.json", "one-tree-*.bps", "small-one-tree-*.bps", "s1b-bp2-*"} == set(settings(FIVE, tmp_path).artifact_patterns)
 
 
 @each

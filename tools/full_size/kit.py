@@ -15,6 +15,7 @@ from typing import Callable, List, Optional
 
 from tools.big_tree.make_config import arena
 from tools.full_size import job as J
+from tools.full_size import small_form
 from tools.hands_file import make_config as H
 from tools.s1b_b.job import tree_digest
 from tools.s1b_bp2 import make_config as MC
@@ -194,7 +195,25 @@ class Steps:
             return "\n".join(lines + [f"TRAINED, BUT NOT DONE: {', '.join(lost)} can't be seen in the bucket with the right size. Only the machine's disk may "
                                       "have it. NO `cleanup`: start `recover` again, and if it says `NOT deleted`, `resume` first (LAUNCH.md, step 7)"])
         lines.append(f"DONE. {self.FOR}: {last['file']}, {last['bytes']} bytes, sha256 {last['sha256']}")
+        lines += self.small(folder, last, env)
         return "\n".join(lines + [self.ABOUT] + [f"{self.WAIT}: {x}" for x in self.doubts(last, curve)])
+
+    def small(self, folder: str, last: dict, env: dict) -> List[str]:
+        """The last file's small form, if the settings asked the training's machine for one. It is only nice to have: without it the run is as good."""
+        if small_form.FLAG not in env.get("TRAINER_LAST_ARGS", ""):
+            return []
+        try:
+            with open(os.path.join(os.path.expanduser(folder), small_form.RECORD), encoding="utf-8") as f:
+                x = json.load(f)
+        except (OSError, ValueError):
+            x = {"none": "the machine left no word about it (no room under the cap, over its 15 minutes, or it went down)"}
+        if "none" not in x and x["of_sha256"] != last["sha256"]:
+            x = {"none": f"the one that was made is {x['of']}'s"}
+        if "none" not in x and not self.holds(env, env["RUN_NAME"], x["file"], x["bytes"]):
+            x = {"none": f"{x['file']} was made, but it isn't in the bucket"}
+        if "none" in x:
+            return [f"NO SMALL FORM: {x['none']}. Nothing else is missing"]
+        return [f"SMALL FORM: {x['file']}, {x['bytes']} bytes, sha256 {x['sha256']}. None of {x['numbers']:,} numbers is different"]
 
     def line(self, x: dict, c: Optional[dict]) -> str:
         """One file: how it was trained, and what it did ``beside`` the others."""
