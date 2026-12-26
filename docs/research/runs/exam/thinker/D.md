@@ -121,6 +121,16 @@ fcpa6 keeps his 100,000 hands: his noise was 3.6, so a bot from which he wins no
 - **Any number of machines will do,** as long as every machine is told the same one. The manager names it at the start.
 - **A machine may begin the moment it is free:** which sessions it plays hangs on its number alone.
 - **A machine that comes half an hour late** gives the same command with its own number when it comes. Nobody waits for it. If the manager knows it before the first hand, he writes `LATE="16=0.5"` into the block, the same on every machine. Then number 16 is dealt that much less and all end together. If nobody knew it, it ends half an hour after the others, and a machine that is done can take over the end of its last part (`PART=... SHARE=...`); a session that two machines played counts once and has to come out the same.
+- **Machine 7 is the last one (its own word, 17:44 UTC): it ends about 22:00 instead of 19:00.** `alone-copies-1` takes twice the time there that was counted, and the first page waits for its rows. Four machines that are done by then can take over what it hasn't reached, a piece each. The same commit and the same folder, so nothing is built or fetched anew:
+
+  | Command, in front of `bash docs/research/runs/exam/thinker/kit/kit.sh` | About (estimated) |
+  | --- | --- |
+  | `EXAM=D SHARE=120-143 PART=alone-copies-1` | 55 minutes |
+  | `EXAM=D SHARE=144-166 PART=alone-copies-1` | 55 minutes |
+  | `EXAM=D SHARE=0-47 PART=copies-2` | 40 minutes |
+  | `EXAM=D SHARE=48-95 PART=copies-2` | 40 minutes |
+
+  Machine 7 reaches session 119 by itself at about 19:00. So everything for the first page would be there at about 20:00. What is played twice does no harm: the reader holds both against each other, and stops if they differ.
 - **`FETCH=0`** says that the first machines have the outside bot's file already, from `C`'s exam. Without it they are dealt 50 minutes less.
 
 **What `D-open` beside it would have cost** (asked at 11:19 UTC, no longer needed, since `D` alone sits): probably about as much time as the gate, because both think with the same searcher. That wasn't measured. The dearer price is the rule's: two equal candidates are two chances, so the chance that a bot which is no better slips in would double.
