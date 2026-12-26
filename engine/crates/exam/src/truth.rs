@@ -219,7 +219,7 @@ pub struct Row {
 }
 
 /// Every hand's chance to make all the moves of `seat` up to `start`, by `chance`. A move that no hand would make is left out and counted.
-fn reach(
+pub fn reach(
     start: &State,
     seat: usize,
     hands: &Hands,
@@ -243,7 +243,7 @@ fn reach(
 }
 
 /// [`reach`] of a strategy, which says its chances.
-fn said(start: &State, seat: usize, hands: &Hands, strategy: &Shared) -> (Vec<f64>, u32) {
+pub fn said(start: &State, seat: usize, hands: &Hands, strategy: &Shared) -> (Vec<f64>, u32) {
     reach(start, seat, hands, &|before, action, _| {
         let mut out = vec![0.0; hands.list.len()];
         strategy.action_prob_for_range(before, action, &hands.list, &mut out);

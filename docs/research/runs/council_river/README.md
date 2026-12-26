@@ -1,0 +1,90 @@
+# River search that asks the council what the others hold
+
+**The answer: not played yet.** This page is the plan, written on 26 December 2026 before any counted row. $0, offline, our own programs only. It adopts nothing and changes no bot.
+
+## Like you're five
+
+On the last card, our bot can stop and think the hand through anew. To do that it has to guess which cards the other player has. Today it guesses: "you play like me, or maybe you have just anything". Weak players don't play like us, so the guess is wrong, and a wrong guess spoils the thinking.
+
+But our bot has a second helper, the council. It has watched this player all evening and knows how several kinds of weak players play. So we ask the council what the other one is likely to hold, and think with that. Only against somebody the council is sure about. Against everybody else nothing changes.
+
+## Why
+
+From the river's truth test with `big-tree` itself in the seat (`../search_next/river/truth/BIG_TREE.md`, read by the manager on 26 December), in bb/100:
+
+| Five of | Today's river search over the plain file | If it knew the others' true chances of every hand | So the wrong guess costs |
+| --- | --- | --- | --- |
+| `learned` | +1.35 ± 0.27 | +2.47 | 1.1 |
+| `formula` | +1.36 ± 0.33 | +5.49 | 4.1 |
+| `amateur` | +0.99 ± 0.54 | +6.31 | 5.3 |
+| itself | +2.29 ± 0.30 | +3.22 | 0.9 |
+
+Three better guesses were tried on 24 December and failed by far (`../search_next/river/better/RESULTS.md`). None of them knew anything about the players at the table. The council does.
+
+## How it is built, all from parts that exist
+
+| Part | From | New |
+| --- | --- | --- |
+| When to trust it | The council's own safety: surely unlike us, by the notes and by this hand, and the player's account covers the hand's price | nothing |
+| What the other one holds | The council's models, 12 of each kind, those that fit the notes best. Each says for all 1,326 hands how likely it is to have played the hand as we saw it | `Council::hands_at` hands these numbers out. Until now the council drew single hands from them |
+| Putting the kinds together | | `Mix`: every kind counts the same (`equal`), or by how well it foretold this player (`posterior`). Perhaps with today's blind share on top (`+0.2`) |
+| The thinking | Today's river search. It could already start from given hands: the truth test uses that | nothing |
+| Who decides | The council's own move stands where it differs from the file's. Elsewhere search plays | `Way` in `engine/crates/search/src/council_river.rs` |
+
+**It is off.** No agent's name asks for it, so every bot plays exactly as before. If the test says yes, it gets a name of its own.
+
+**The price.** A hand in which the council is open is already charged to the player's account, whether the council changes a move or not. So nothing new is charged. But somebody who only acts weak may win more from an open hand than before, because now more of our moves lean on what the models say. That has to be measured before anybody proposes this for a real bot (below, "If it passes").
+
+## The simplest first test
+
+The truth test's instrument, with the council behind the chair (`engine/crates/exam/examples/council_river.rs`):
+
+- The plain file plays sessions of 300 hands against five weak players. A council behind its chair sees what the seat sees, and keeps its notes and accounts as it would at a table.
+- Every river of two that the seat reaches is then worked out over all hands of both, once for every way to play it. So the difference between two ways has no luck of the cards in it.
+- The real chances of the weak player come from asking it 64 times with each hand. Search that "knows the truth" is told another set of 64 draws than the one it is scored on.
+
+| Way | What plays the river |
+| --- | --- |
+| `file`, `guess`, `truth` | the plain file; today's search; search that knows the true hands. As in the old test |
+| `X-open` | search with the models' hands where the council is open, today's search elsewhere |
+| `council+guess` | the council, and today's search where it would play as the file: what we could already build today |
+| `council+X` | the same, but with the models' hands where the council is open |
+| `truth-open`, `council+truth` | the ceiling for both |
+
+**The council** is today's (`pays=0.06`, credit 7.5). The kinds of model that are related to the table's players sit out, as in all our honest tests: G at `formula`, R at `amateur`, T and D at `learned`.
+
+**The file in the seat** is the lab file with `big-tree`'s tree (60 card groups). My machine doesn't have `big-tree`'s small form. With it the same command runs again.
+
+### The rule, read once
+
+One way of putting the kinds together is chosen on practice sessions, which don't count. Then, on fresh sessions and cards:
+
+1. **The old bar for a better guess, at `formula` and at `amateur`:** `X-open` minus `guess`, less a third of `truth` minus `guess`, is at least 2 errors above zero.
+2. **It has to help the bot we really have, the one with the council:** `council+X` minus `council+guess`, the mean of the three tables, is at least 2.5 errors above zero, and at no single table 2.5 errors below.
+
+| Answer | What follows |
+| --- | --- |
+| Both hold | It goes on: the steps below |
+| Only 1 | The hands are better, but the council already wins what they are worth. It stops |
+| Only 2 | It helps less than hoped for. The manager decides whether that is worth the next step |
+| Neither | It stops, with this fact |
+| More than 1 river in 100 at a table can't be worked out | No answer |
+
+`read.py rule FOLDER X` works it out (tests: `tools/council/tests/test_council_river.py`).
+
+### If it passes
+
+1. The same test once more with `big-tree` in the seat, if it wasn't there the first time.
+2. A bot that really sits at a table with it, and a match against the council with today's search. The instrument knows no memory effects and only rivers of two.
+3. What somebody wins who acts weak and then strikes, with this in the seat, against today's price. It may cost more than 0.06.
+4. The turn and the flop, where the same hands could be used.
+
+## What it can't say
+
+- Only rivers of two players that the plain file reaches. A council that plays the earlier streets reaches others.
+- It knows the others' hands better, not their habits. Search still thinks that they play the river well. The council's own moves are what uses the habits.
+- The weak players are three kinds of programs, not people.
+
+## Seeds
+
+`council-river`, 1,319,161 to 1,319,200 (`docs/research/seeds.json`): cards with the lab file 1,319,161 (`formula`), 1,319,162 (`amateur`), 1,319,163 (`learned`), 1,319,164 (five of the file itself, explains only); with `big-tree` in the seat 1,319,171 to 1,319,174 in the same order; practice and speed, never counted, 1,319,199 and 1,319,200; the rest held. The weak players are the exam's tuning people of 1,316,671, sessions from 700 on for what counts, from 900 on for practice. No held-out table, no sealed people, no judging seed.

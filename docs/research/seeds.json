@@ -1082,6 +1082,14 @@
       "use": "Real kinds of weak players at the every-hand trainer's practice table, at $0 (docs/research/runs/trainer_hands/weak_seats/README.md): the pilot's trainings 1,318,296 to 1,318,309, the council on top 1,318,310 to 1,318,314 (never needed there; the bolder files gr20, td20 and gr40 were trained with 1,318,310 to 1,318,312 instead, 1,318,313 and 1,318,314 stayed unused, BOLDER.md in the same folder, registered 25 December 2026, 18:05 UTC, before the first of them), a later reading's fresh trainings and matches 1,318,315 to 1,318,338, trials and speed tests, never read for strength, 1,318,339 to 1,318,345. The pilot's stranger is trained again by the trembling hand's recipe and seed 1,318,046, and its matches are on the trembling hand's cards, 1,318,055 and 1,318,056, so that the two tables can stand side by side. The exam's weak kinds on 1,316,699 (pilot) and 1,316,666 (a later reading), the folk on the open seeds 1,317,850 (pilot) and 1,317,845 (a later reading). Registered before any of them is used for a counted hand.",
       "registered_in": "docs/research/runs/trainer_hands/weak_seats/README.md",
       "date": "2026-12-25"
+    },
+    {
+      "name": "council-river",
+      "milestone": "later",
+      "seeds": [1319161, 1319200],
+      "use": "River search that takes the other player's hands from the council's models (docs/research/runs/council_river/README.md, $0): cards with the lab file in the seat 1,319,161 (formula), 1,319,162 (amateur), 1,319,163 (learned), 1,319,164 (five of the file itself); with big-tree in the seat 1,319,171 to 1,319,174 in the same order; practice and speed, never counted, 1,319,199 and 1,319,200; the rest held. The weak players are the exam's tuning people of 1,316,671, sessions from 700 on, practice from 900 on. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/council_river/README.md",
+      "date": "2026-12-26"
     }
   ]
 }

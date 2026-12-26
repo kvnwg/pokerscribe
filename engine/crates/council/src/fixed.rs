@@ -81,7 +81,7 @@ pub struct Followed {
     /// The same for our second file ([`crate::second`]), if anybody asks.
     as_second: [(usize, AsFile); SEATS],
     /// By seat: whether the council was open against it at one of our decisions.
-    pub(crate) open: [bool; SEATS],
+    pub open: [bool; SEATS],
     /// By seat: what each player had been through before the hand, if anybody knows. To be written before the first move is read.
     pub moods: [Moods; SEATS],
 }
@@ -107,6 +107,14 @@ impl Followed {
     /// Each hand's weight if `seat` is this model, and the chance of all it did over the hands `free`
     /// of the board.
     fn range(&mut self, model: &Model, id: (usize, usize), seat: usize, free: &[bool]) -> (Drawer, f64) {
+        let weights = self.weights(model, id, seat);
+        let drawer = Drawer::new(weights.iter().zip(free).map(|(&w, &free)| if free { w } else { 0.0 }));
+        let likely = drawer.total() / free.iter().filter(|x| **x).count() as f64;
+        (drawer, likely)
+    }
+
+    /// The chance of each hand to do all that `seat` did if it is this model.
+    pub(crate) fn weights(&mut self, model: &Model, id: (usize, usize), seat: usize) -> &[f64] {
         let known = self.ranges.iter().position(|r| (r.seat, r.model) == (seat, id));
         let at = known.unwrap_or_else(|| {
             self.ranges.push(Range { seat, model: id, read: 0, weights: vec![1.0; HANDS] });
@@ -117,9 +125,7 @@ impl Followed {
             model.weigh_at(&self.boards, o, before, &mut range.weights);
         }
         range.read = self.seen[seat].len();
-        let drawer = Drawer::new(range.weights.iter().zip(free).map(|(&w, &free)| if free { w } else { 0.0 }));
-        let likely = drawer.total() / free.iter().filter(|x| **x).count() as f64;
-        (drawer, likely)
+        &range.weights
     }
 
     /// What the moves of `seat` say if it plays our file.

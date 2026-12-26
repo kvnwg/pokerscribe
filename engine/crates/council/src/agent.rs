@@ -15,7 +15,7 @@ use nlhe::{Action, Card, State};
 use outside::plcp::reader::Reader;
 
 use crate::account::paid;
-use crate::cards::{Starts, STARTS};
+use crate::cards::{Starts, HANDS, STARTS};
 use crate::dice::{mix, Dice};
 use crate::fitted::{Pull, Way};
 use crate::fixed::{judge_by, spot, turned, Allowed, Asked, Bluffs, Candidate, Clock, Followed, Others, Weighing, GROUP};
@@ -386,6 +386,35 @@ impl Council {
         };
         let still_in = |seat: usize| seat < s.num_players() && Some(seat) != us && !s.is_folded(seat);
         let of_kind = |kind| std::array::from_fn(|seat| if still_in(seat) { of_seat(kind, known[seat]) } else { vec![] });
+        (0..self.library.len()).map(of_kind).collect()
+    }
+
+    /// What each kind of model says that the player in `seat` holds at `s` ([`turned`]), whoever is to act there: how likely the kind was to act as
+    /// the player did in this hand, and by hand the chance of doing so, the models of a kind counted by the notes. For whoever wants to search with it
+    /// (`docs/research/runs/council_river/README.md`); the council itself draws hands instead.
+    pub fn hands_at(&self, s: &State, us: usize, seat: usize, known: &Known<'_>) -> Vec<(f64, Vec<f64>)> {
+        let fixed = self.options.fixed.as_ref().expect("a fixed council");
+        let board = crate::cards::mask(s.board());
+        let free: Vec<bool> = Starts::get().hands.iter().map(|h| board & crate::cards::mask(h) == 0).collect();
+        let mut followed = Followed::default();
+        followed.moods = self.moods(known);
+        followed.follow(s, us);
+        let of_kind = |kind: usize| {
+            let weights = match known[seat] {
+                Some(notes) if self.options.notes => notes.weights(kind),
+                _ => vec![1.0; self.library[kind].len()],
+            };
+            let mut order = self.order[kind].clone();
+            order.sort_by(|&a, &b| weights[b].total_cmp(&weights[a]));
+            order.truncate(fixed.asked);
+            let all: f64 = order.iter().map(|&i| weights[i]).sum();
+            let mut sum = vec![0.0; HANDS];
+            for i in order {
+                let theirs = followed.weights(&self.library[kind][i], (kind, i), seat);
+                sum.iter_mut().zip(theirs).zip(&free).filter(|x| *x.1).for_each(|((sum, w), _)| *sum += weights[i] / all * w);
+            }
+            (sum.iter().sum::<f64>() / free.iter().filter(|x| **x).count() as f64, sum)
+        };
         (0..self.library.len()).map(of_kind).collect()
     }
 
@@ -963,6 +992,11 @@ pub struct Adviser(Seated);
 impl Adviser {
     pub fn new(council: Arc<Council>) -> Adviser {
         Adviser(Seated::new(council, None))
+    }
+
+    /// What it knows of each player, by [`View::player_id`].
+    pub fn notes(&self) -> &HashMap<u32, Notes> {
+        &self.0.notes
     }
 
     pub fn begin_session(&mut self, session: u64) {

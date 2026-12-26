@@ -23,6 +23,7 @@
 //!   `cfr::Game`, solved by batched MCCFR; exact values and NashConv on river subgames.
 //! - [`preflop`]: the depth-limited preflop solver over the 169 starting hands (search of
 //!   an off-menu raise before the flop).
+//! - [`council_river`]: river search with the other player's hands from the council's models, not used at any table.
 //! - [`equity`]: exact flop all-in equity for every pair of combos.
 //! - [`netleaf`]: the flop's leaves valued by a value network (Phase 9): the query, the
 //!   network directly or averaged over the next card, and a solve's root values as
@@ -58,6 +59,7 @@ pub mod adapt_host;
 pub mod agent;
 pub mod agents;
 pub mod borrow;
+pub mod council_river;
 pub mod nearer;
 pub mod cards;
 pub mod cells;
