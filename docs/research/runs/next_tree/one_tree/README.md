@@ -1,6 +1,6 @@
 # One tree, trained once at full size: the proposal ($0 so far, nothing launched)
 
-**ONE TREE KIT: NOT CLOSED YET (09:27 UTC, 26 December).** Nothing is launched, nothing rented. `five` is in the kit beside `wide`, counted, with its price and its cap. What is missing before it closes: the dry run with `wide` (about 10:47 to 11:25, my machine trains by the clock until then) and a first short run of `five` on the real trainer right after it.
+**ONE TREE KIT: NOT CLOSED YET (09:27 UTC, 26 December).** Nothing is launched, nothing rented. `five` is in the kit beside `wide`, counted, with its price and its cap. What is missing before it closes: the dry run with `wide` and a first short run of `five` on the real trainer. Another machine does both since 10:45 (`dry_run/README.md`, "The commands"), probably until about 12:15.
 
 **The raise to 6 is out, and with it the tree `six`** (read at 09:10 UTC, `../../shared_tree/DECIDE.md`, "ANSWER"): knowing a first raise to 6 blinds costs 3.02 ± 0.20 bb/100 at the weak tables, at one kind 4.26, and brings nothing among strangers (-0.16 ± 0.16). The exam refuses a file that loses 2 at any kind. **So the choice is `five` or `wide`.** `five` is `six` without that raise.
 
@@ -21,7 +21,7 @@
 | 3 | **What does the raise to 6 cost?** | | **READ at 09:10 UTC: 3.02 ± 0.20 at the weak tables** | **The 6 is out** |
 | 4 | **Does the lead last when the cards get finer?** `wide` against today's tree with 60 card groups instead of 36 (`../longer/PLAN.md`), **read over both machines that play it** (this one and `claude/shared-tree-lines-3`) | At least 0.5 among strangers, the mean of the two, its error beside it (about 0.16; from one machine 0.22). It was 1.26 ± 0.11 with 36 | At equal memory at about 11:10 UTC, the answer at about 15:15 | **I would not pay yet,** whichever tree it is |
 | 5 | **Would the exam take the file?** The standing rule: an exam is bought only for a chance of one half or more. `chances.py` works it out, weak kind by weak kind. **The row that counts is settled since 08:35 UTC, before any reading: a quarter of the lead at 60 card groups is lost before 200** | **0.50 or more in that row.** That asks for a lead of about 0.67 at 60 groups. "Nothing lost" and "half lost" stand beside it | After 4 | No training: a file that the exam will probably refuse isn't worth its price |
-| 6 | **Is the kit in order?** The dry runs with `wide` and with `five` (`dry_run/README.md`), the reader's two looks (answered, `REVIEW.md`), everything on main with green checks | | `wide` about 11:20 UTC, `five` about 14:50 | Mend it first |
+| 6 | **Is the kit in order?** The dry runs with `wide` and with `five` (`dry_run/README.md`), the reader's two looks (answered, `REVIEW.md`), everything on main with green checks | | `wide` and a short look at `five` about 12:15 UTC, `five`'s whole run about 13:00 | Mend it first |
 
 **The figures that go into condition 5, settled before the long test or the finer cards were read** (for `six` at 08:35 UTC; at 09:22 `five` took its place, the words are the same):
 
@@ -253,10 +253,7 @@ The six conditions at the top of this page, and the owner's yes. The shared tree
 - **`wide`'s run doesn't show it either.** `wide` shares nothing. Only a shared tree needs `groups.json` to come back from the bucket, and that is where the first dry run found the real fault.
 - **It costs $0 and an hour of my machine,** and a fault found after the launch costs the training.
 
-**When:** in two parts, so that the finer-cards answer (condition 4) isn't pushed back by an hour.
-
-1. **Right after `wide`'s run (about 11:20 UTC), a few minutes:** `dry_run/start.py` starts the real trainer with `five`'s tree, checks the places and the sharing, trains, saves, and goes on in an empty folder that holds only what the bucket would have.
-2. **The whole run (about 14:05 to 14:50 UTC),** beside the last games of the finer-cards test, which go by deals and not by the clock.
+**When:** on another machine since 10:45 UTC, right after `wide`'s run there (`dry_run/README.md`): first a short look (`dry_run/start.py`: the real trainer with `five`'s tree counts the places, trains, saves, and goes on in an empty folder that holds only what the bucket would have), then the whole run. So the finer-cards test here isn't held up.
 
 If the engine or the job's code changes once more before the launch, one more dry run, an hour and $0.
 
