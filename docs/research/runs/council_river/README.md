@@ -67,12 +67,16 @@ But our bot has a second helper, the council. It has watched this player all eve
 
 **How it is read** (`read.py under FOLDER`): each form less the council alone, by session. `amateur` is opened as soon as it is there, because the bot is stuck on it. **A form is good enough to be tried in a bot** if the mean of the three tables is at least 2.5 errors above zero and no table is 2.5 errors below. If several are, the one with the largest mean, unless a simpler one (today's search, resting) is within one error of it. If none is, the river stays with the council alone. It adopts nothing: the bot that gets the form is tested on fresh hands by `../one_bot/`.
 
+**The manager's own rule for the exam** (09:30 UTC, also before any row was opened): the bot with river search goes to the exam first if the form's best figure under the council, less the council alone, is above -1 at each of the three weak kinds, and the exam kit's own chance table gives it one half or more. That is another question than the one above. Both are answered.
+
+**Is resting here the same as `both:rest=open` in `../one_bot/SECOND.md`? Yes.** Both take the council's word wherever it is open at this very decision: everybody still in has paid, the hand counts, and nobody looks too much like us. Read in the code of both (`Followed::open` here, `Adviser::judged` there, set at the same place), not played against each other. Here it is asked on the river only.
+
 **What it can't say:** nothing about the turn and the flop, and nothing about strong tables, where the council is hardly ever open.
 
 **The command for another machine** (from the root of any checkout of this repository, on a free one; the same command goes on after a stop):
 
 ```
-git fetch origin claude/cheaper-safety-1 && { [ -d ~/river-under ] || git worktree add --detach ~/river-under COMMIT; } && PART=learned bash ~/river-under/docs/research/runs/council_river/helper.sh
+git fetch origin claude/cheaper-safety-1 && { [ -d ~/river-under ] || git worktree add --detach ~/river-under 427da20a0cbdbe82c1282e023f33dbec872e977c; } && PART=learned bash ~/river-under/docs/research/runs/council_river/helper.sh
 ```
 
 - `PART=learned` first. Then `PART=formula DOWN=1`: from session 899 downwards, because the machine of `claude/cheaper-safety-1` plays `amateur` and then `formula` from 700 upwards. FROM and TO share a table: `PART=learned FROM=700 TO=800` and `PART=learned FROM=800 TO=900`. About 2.5 minutes for ten sessions.
