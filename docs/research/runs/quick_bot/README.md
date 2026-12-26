@@ -64,6 +64,9 @@ Trained again with the sealed bot's recipe and rounds (795.7 million, about 90 m
 
 Each: the four weak tables, 3,000 sessions each (the first of question 2's), `fcpa6` with `own` play 50,000 deals and `wide-t` 11,000 (the first of question 1's), and alone among five of the sealed bot, 3,000 sessions. `again` also without the river solver at the weak tables.
 
+**Which rows the file keeps.** The sealed bot's maker left rarely seen situations out, and didn't write down below how many visits. A practice training of 40 million rounds (seed 1,319,613), scaled up, keeps the sealed file's 76,643 rows at about 2,400 visits, and 79,900 at 2,000.
+A small training spreads its visits a little wider, so the round 2,000 is taken for every bot trained here (`programs/cut.txt`, written before any of them had finished). A group seen fewer than 30 times borrows from its neighbours: that 30 is assumed, the sealed file doesn't show it.
+
 **What counts:** against the mean of the two `again`. A part of the recipe matters if the difference is over 2.5 errors, the distance between the two `again` counted as an error too.
 
 ### 4. Does it grow?
