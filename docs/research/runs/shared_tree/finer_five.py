@@ -1,6 +1,9 @@
 """Reads FINER_FIVE.md's test: which finer cards should `five` get at full size? The rule is there, written before any training.
   finer_five.py look1 OUT OUT ...    the early look, once, as soon as 5 sets and one known step are in (OUT is finer_five.sh's folder of results)
   finer_five.py look2 N OUT OUT ...  the last reading, over all sets of all machines, once. N is how many sets look 1 had (0: there was none)
+  finer_five.py early OUT OUT ...    after look 1: the same files after 7 million rounds, no rule, a warning light
+  finer_five.py light OUT OUT ...    the warning light with the manager's rule: M, the mean of flopturn's four leads over k200 (strangers and weak tables, 20 and 7 million rounds), once
+  finer_five.py turn OUT OUT ...     "Turn alone": 200 / 550 / 200 against flopturn and k200, once, with 5 sets, or from 17:00 UTC on with 4
   finer_five.py count OUT OUT ...    how many sets and known steps are complete, opens no figure
 Every figure is bb/100, the first file minus the second on the same cards, ± one error."""
 import glob, json, math, os, random, sys
@@ -18,7 +21,7 @@ def over(pairs):
 
 
 def rows(out, table, group, s, arm):
-    for g in (group, "late"):       # the known step's first file is a set's own
+    for g in (group, "early") if group.endswith("early") else (group, "late"):       # the known step's first file is a set's own
         path = f"{out}/{table}-{g}-{s}.jsonl"
         for line in open(path) if os.path.exists(path) else ():
             r = json.loads(line)
@@ -123,8 +126,68 @@ def read(outs, look, before=0):
     print(f"\n{'LOOK 1' if look == 1 else 'ANSWER'}: " + verdict(lead, {a: f[(a, "k200")]["weak tables"] for a in ARMS}, {a: f[(a, "flop")]["among strangers"] for a in ("flopturn", "flopriver")}, feels, bar, look == 1))
 
 
+
+
+def both(o, s, a, b, group="turn"):
+    """The plain mean of a lead among strangers and at the weak tables, one set."""
+    x, y = gap(o, BOTH, group, s, a, b), weak(o, group, s, a, b)
+    return [(x[0] + y[0]) / 2, math.hypot(x[1], y[1]) / 2]
+
+
+def turn_rule(k_strong, k_weak, f_both, f_strong):
+    """FINER_FIVE.md, "Turn alone". turn minus k200 (strangers, weak tables), turn minus flopturn (the mean of the two leads, strangers)."""
+    return [("1. ahead of k200 among strangers by 2.5 errors, and not behind at the weak tables by 2", k_strong[0] >= 2.5 * k_strong[1] and k_weak[0] >= -2 * k_weak[1]),
+            ("2. the mean of its two leads over flopturn is above zero by one error", f_both[0] >= f_both[1] and f_both[0] > 0), ("3. among strangers not more than 0.25 behind flopturn", f_strong[0] >= -0.25)]
+
+
+def turn(outs):
+    have = sets(outs, "turn"); print(f"{len(have)} sets with the turn alone\n")
+    if len(have) < (1 if os.environ.get("TINY") else 4): sys.exit("fewer than 4 sets: not read")
+    pairs = [("turn", "k200"), ("turn", "flopturn"), ("flopturn", "k200")]; f = {p: {n: over(v) for n, v in lines(have, "turn", *p).items()} for p in pairs}; mix = over([both(o, s, "turn", "flopturn") for o, s in have])
+    print("| | " + " | ".join(f"{a} minus {b}" for a, b in pairs) + " |\n| --- |" + " --- |" * len(pairs))
+    for n in f[pairs[0]]: print(f"| {n.replace('  ', '&nbsp;&nbsp;')} | " + " | ".join(show(f[p][n]) for p in pairs) + " |")
+    print(f"| mean of strangers and weak tables | | {show(mix)} | |\n\nSet by set, among strangers, then the weak tables:")
+    for p in pairs: print(f"  {p[0]} minus {p[1]}: " + ", ".join(show(gap(o, BOTH, "turn", s, *p)) for o, s in have) + " | " + ", ".join(show(weak(o, "turn", s, *p)) for o, s in have))
+    said = turn_rule(f[pairs[0]]["among strangers"], f[pairs[0]]["weak tables"], mix, f[pairs[1]]["among strangers"]); print()
+    for what, ok in said: print(f"  {what}: {'yes' if ok else 'NO'}")
+    print("\nTURN ALONE: " + ("turn: `five` gets 200 / 550 / 200 groups on the flop, turn and river" if all(ok for _, ok in said) else "flopturn stays, 1,000 / 550 / 200"))
+
+
+def early(outs):
+    """The files after a third of the training, no rule. A column stands on the sets that have both of its files; the weak tables on fewer sets than the strangers."""
+    pairs = [("flopturn", "k200"), ("turn", "k200"), ("turn", "flopturn"), ("flop", "k200"), ("flopriver", "k200")]; f, one = {}, {}
+    for p in pairs:
+        g = "turnearly" if "turn" in p else "early"; have = sorted(set(sets(outs, g, "in-lean")) | set(sets(outs, g)))
+        cells = {"among strangers": [gap(o, BOTH, g, s, *p) for o, s in have], **{f"  {t}": [gap(o, [f"five-{t}", f"in-{t}"], g, s, *p) for o, s in have] for t in STRONG},
+                 "weak tables": [weak(o, g, s, *p) for o, s in have], **{f"  {t}": [gap(o, [t], g, s, *p) for o, s in have] for t in WEAK}}
+        one[p] = {n: [x for x in v if x] for n, v in cells.items()}; f[p] = {n: over(v) if v else None for n, v in one[p].items()}
+    print("After 7 million rounds, no rule\n\n| | " + " | ".join(f"{a} minus {b}" for a, b in pairs) + " |\n| --- |" + " --- |" * len(pairs))
+    for n in f[pairs[0]]: print(f"| {n.replace('  ', '&nbsp;&nbsp;')} | " + " | ".join(show(f[p][n]) for p in pairs) + " |")
+    print("| sets among strangers, at the weak tables | " + " | ".join(f"{len(one[p]['among strangers'])}, {len(one[p]['weak tables'])}" for p in pairs) + " |\n\nSet by set, among strangers | weak tables | folk:")
+    for p in pairs: print(f"  {p[0]} minus {p[1]}: " + " | ".join(", ".join(map(show, one[p][n])) for n in ("among strangers", "weak tables", "  folk")))
+
+
+def light(outs):
+    """FINER_FIVE.md, "The files after 7 million rounds": above zero `five` gets flopturn's cards, otherwise 200 groups on every street."""
+    p = ("flopturn", "k200"); late = sets(outs); early = [(o, s) for o, s in sets(outs, "early") if gap(o, BOTH, "early", s, *p) and weak(o, "early", s, *p)]
+    if len(early) < (1 if os.environ.get("TINY") else 3): sys.exit(f"{len(early)} complete sets after 7 million rounds: not read")
+    names = ["among strangers", "weak tables", *[f"  {t}" for t in WEAK]]; cell = lambda n, g, o, s: gap(o, BOTH, g, s, *p) if n == names[0] else weak(o, g, s, *p) if n == names[1] else gap(o, [n.strip()], g, s, *p)
+    f = {(n, g): [cell(n, g, o, s) for o, s in have] for n in names for g, have in (("late", late), ("early", early))}; same = [(o, s) for o, s in late if (o, s) in early]
+    print(f"flopturn minus k200 (`five`: 1,000 / 550 / 200 or 200 / 200 / 200)\n\n| | After 20 million rounds, {len(late)} sets | After 7 million, {len(early)} sets | 7 minus 20 million, the {len(same)} sets with both |\n| --- | --- | --- | --- |")
+    for n in names:
+        d = [(cell(n, "early", o, s), cell(n, "late", o, s)) for o, s in same]
+        print(f"| {n.replace('  ', '&nbsp;&nbsp;')} | {show(over(f[n, 'late']))} | {show(over(f[n, 'early']))} | {show(over([[a[0] - b[0], math.hypot(a[1], b[1])] for a, b in d]))} |")
+    four = [over(f[n, g]) for g in ("late", "early") for n in names[:2]]; m = sum(x[0] for x in four) / 4; e = (math.hypot(four[0][1], four[1][1]) + math.hypot(four[2][1], four[3][1])) / 4
+    print("\nSet by set, among strangers | weak tables | folk:")
+    for g, w in (("late", "20 million"), ("early", "7 million")): print(f"  {w}: " + " | ".join(", ".join(map(show, f[n, g])) for n in (names[0], names[1], "  folk")))
+    print(f"\nM = {m:+.3f} ± {e:.2f} (the error if the luck after 7 and after 20 million rounds is the same luck; no rule on it)\nFINER FIVE, EARLY FILES: M = {m:+.2f}, so " + ("`five` gets 1,000 / 550 / 200" if m > 0 else "`five` gets 200 / 200 / 200"))
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "count": print(len(sets(sys.argv[2:])), len(sets(sys.argv[2:], "known")))
+    elif sys.argv[1] == "early": early(sys.argv[2:])
+    elif sys.argv[1] == "turn": turn(sys.argv[2:])
+    elif sys.argv[1] == "light": light(sys.argv[2:])
     elif sys.argv[1] == "look1": read(sys.argv[2:], 1)
     elif sys.argv[1] == "look2": read(sys.argv[3:], 2, int(sys.argv[2]))
     else: sys.exit(__doc__)
