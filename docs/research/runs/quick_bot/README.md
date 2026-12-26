@@ -14,7 +14,7 @@ An assistant made a poker bot in two hours, without looking at ours. It is about
 
 ## The answer (26 December, 21:05 UTC)
 
-Complete for every question but one side of the first: a **trained** attacker against our own file with rare moves dropped (`learned-big`) plays on `claude/quick-bot-1` until about 03:30 UTC on 27 December. It can't turn the "no" for our file into a yes; it says how careful the council has to be.
+Complete for every question but one side of the first: a **trained** attacker against our own file with rare moves dropped (`learned-big`) plays on `claude/quick-bot-1` until about 03:00 UTC on 27 December. It can't turn the "no" for our file into a yes; it says how careful the council has to be.
 
 | What it has | Should our bot take it? | Why |
 |---|---|---|
@@ -37,19 +37,28 @@ Complete for every question but one side of the first: a **trained** attacker ag
 | **loses more to the attacker with ordinary bets** (five of it, 50,000 deals) | **10.93 ± 1.50** |
 | loses more to the attacker with any bets (11,000 deals) | -7.25 ± 3.75, so not more |
 | loses more to a perfect opponent on the river, for the milder 10% (another session, `../exam/thinker/holes/README.md` on `claude/exam-thinker-review-1`) | 2.49 ± 0.15 |
-| loses more to a trained attacker | playing (`learned-big`, until about 03:30 UTC on 27 December) |
+| loses more to a trained attacker | playing (`learned-big`, until about 03:00 UTC on 27 December) |
 
 - **Why not in the file:** it costs far more against somebody who looks for the hole than it brings from everybody else. The exam allows 10 more with ordinary bets; 10.93 plus 2.5 errors is 15.
 - **Why perhaps in the council:** it plays its moves only against players it has recognised, where such an attacker doesn't sit, and "pays first" limits what a faker can take. Used at the right two tables alone it would bring about 1.1 on average over the four.
 - **The narrow form is enough:** after the flop, don't raise a bet where the file would do so in under a fifth of the cases. At `amateur` that alone is 1.39 ± 0.25 of 2.53 ± 0.59, on 1 hand in 400.
 - **Not known:** whether the council already gets this money with the moves it makes today. That needs the council with and without it on the same cards, then a new freeze and the exam's three questions.
-- **The mild form, 5%,** costs 1.96 ± 0.77 against ordinary bets and brings 0.31 ± 0.11. Not worth it either. Its any-bet row and the 3% form are playing (until about 23:40 UTC).
+- **The mild forms are cheap, and they bring next to nothing** (complete, 23:19 UTC; the same 50,000 and 11,000 deals):
+
+  | dropped | weak tables, all four | ordinary bets: he wins more | any bets: he wins more |
+  |---|---:|---:|---:|
+  | under 20% | +0.56 ± 0.19 | 10.93 ± 1.50 | -7.25 ± 3.75 |
+  | under 5% | +0.31 ± 0.11 | 1.96 ± 0.77 | -3.99 ± 1.82 |
+  | under 3% | +0.16 ± 0.09 | 1.60 ± 0.59 | -3.32 ± 1.37 |
+
+  Under 5% and under 3% stay inside the exam's limits for both simple attackers (10 and 20 more, with 2.5 errors added). What he wins more with ordinary bets is clear for all three forms. With any bets he wins a little less from each, and none of that is clear (2.4 errors at most). But a third of a big blind per 100 hands isn't worth an exam of its own.
+  If a new file goes to an exam anyway, the 5% form is the only one that could ride along, and only if the trained attacker doesn't win clearly more from it.
 
 **What the trained attacker's result will mean** (written 26 December, 22:00 UTC, before one of its rows exists; "clear" is the plan's 2.5 errors with the distance between the two trainings in it):
 
 - **He wins clearly more with 20% dropped:** the council may not use the rule before a test in which somebody plays like an amateur on purpose and then attacks. Without that test the line in `waiting.json` stays shut.
 - **Not clearly more:** no proof of safety. The page says how much could still be hidden, and the council's idea goes on as it stands, with its freeze and the exam's three questions.
-- **The file stays as it is in both cases.**
+- **The file stays as it is in both cases.** The 5% form gets the same reading; it matters only for the ride along above. (Added 23:24 UTC, the trained attacker still learning, nothing scored.)
 
 ## Results so far
 
