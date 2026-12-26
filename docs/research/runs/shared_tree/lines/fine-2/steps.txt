@@ -52,3 +52,4 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 2026-12-26T15:37:58Z five-lean-early-1.jsonl done, 84 s
 2026-12-26T15:39:26Z in-lean-early-1.jsonl done, 87 s
 2026-12-26T15:39:26Z the early files are played too
+2026-12-26T16:15:30Z waits for five's games and the habits
