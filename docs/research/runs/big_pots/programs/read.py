@@ -1,11 +1,12 @@
 """Reads the rows of ../README.md: python3 read.py FOLDER [ROW ...]
 
-FOLDER holds ROW-FIRST-COUNT.jsonl, written by play.sh. Every row has two arms, `two` (thinks on the river in pots of two) and `all` (in every
+FOLDER holds ROW-FIRST-COUNT.jsonl, written by play.sh, or ROW.jsonl.gz, the same lines packed (../results/rows). Every row has two arms, `two` (thinks on the river in pots of two) and `all` (in every
 pot). Prints for each row, in bb/100 with one standard error: what each wins more than the file, `all` minus `two`, the same in plain chips, and
 the checks. The unit is a table number. Then the three weak kinds together, each counting the same.
 """
 
 import glob
+import gzip
 import json
 import math
 import os
@@ -21,12 +22,15 @@ def mean(x):
     return m, math.sqrt(sum((y - m) ** 2 for y in x) / (len(x) - 1) / len(x))
 
 
+PIECE = r"(-\d+-\d+\.jsonl|\.jsonl\.gz)"
+
+
 def rows_of(folder, row):
     out = {}
-    for f in glob.glob(os.path.join(folder, row + "-*.jsonl")):
-        if not re.fullmatch(re.escape(row) + r"-\d+-\d+\.jsonl", os.path.basename(f)):
+    for f in glob.glob(os.path.join(folder, row + "*")):
+        if not re.fullmatch(re.escape(row) + PIECE, os.path.basename(f)):
             continue
-        for line in open(f):
+        for line in gzip.open(f, "rt") if f.endswith(".gz") else open(f):
             r = json.loads(line)
             assert r["number"] not in out, f"{row}: table number {r['number']} twice"
             out[r["number"]] = r
@@ -56,7 +60,7 @@ def show(m):
 def main():
     folder, names = sys.argv[1], sys.argv[2:]
     if not names:
-        names = sorted({re.sub(r"-\d+-\d+\.jsonl$", "", os.path.basename(f)) for f in glob.glob(os.path.join(folder, "*.jsonl"))})
+        names = sorted({re.sub(PIECE + "$", "", os.path.basename(f)) for f in glob.glob(os.path.join(folder, "*.jsonl*"))})
     found = {}
     print("| Row | Hands | `two` minus the file | `all` minus the file | **`all` minus `two`** | Errors | The same in chips | Forks minus chips, in errors | odd | Core seconds a hand |")
     print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")

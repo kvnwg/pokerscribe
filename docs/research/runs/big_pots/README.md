@@ -10,9 +10,9 @@ An older bot that thought in big pots thought so badly that it lost a lot. So th
 
 ## Results so far
 
-**26 December, 04:02 UTC: points 1 and 2 hold on `big-tree` itself, when it thinks 524,288 rounds.** With the ban page's 32,768 rounds point 2 fails at all four places. Points 3 and 4 come next, then what it is worth. Files: `results/points/`.
+**26 December, 06:35 UTC: all four points hold, when it thinks 524,288 rounds.** With the ban page's 32,768 rounds point 2 fails at all four places. What it is worth is being counted now. Files: `results/points/`, `results/rows/`.
 
-Like you're five: if it thinks a little, it plays the last card in big pots worse than the book. If it thinks 16 times longer, it plays it better than the book, wherever we looked.
+Like you're five: if it thinks a little, it plays the last card in big pots worse than the book. If it thinks 16 times longer, it plays it better than the book, wherever we looked. It loses nothing against itself, and the two cheaters we have win no more from it. But one of the cheaters hardly ever got into a big pot, so he told us little.
 
 | Point 1: rows learned fewer than 50 times (seed 1,319,323) | 32,768 | **524,288** | Bar |
 | --- | --- | --- | --- |
@@ -28,6 +28,17 @@ Like you're five: if it thinks a little, it plays the last card in big pots wors
 | 107 rivers of four, copies | 1.9 ± 0.3 | 2.5 ± 0.2, worse | **0.7 ± 0.1** | 1.2 ± 0.2 | the same |
 
 A solve takes 3 to 5 seconds on one thread of this machine (32,768 rounds: 0.2 to 0.3).
+
+| Points 3 and 4 (seeds 1,319,327 to 330) | Hands | `all` minus `two`, bb/100 | With 2 errors | Bar | |
+| --- | --- | --- | --- | --- | --- |
+| 3: five copies, lab file O | 60,000 | +0.18 ± 0.10 | at least -0.02 | not under -2 | holds |
+| 3: five copies, `big-tree` | 60,000 | +0.10 ± 0.06 | at least -0.02 | not under -2 | holds |
+| 4: `fcpa6`, what he wins more | 40,000 | -0.64 ± 0.37 | at most +0.10 | under 3.5 | holds |
+| 4: `wide-t`, what he wins more | 20,000 | +0.07 ± 0.08 | at most +0.23 | under 3.5 | holds, but see below |
+
+- **The old fault is gone.** It was 24 behind among copies.
+- **`wide-t` says little.** The two bots differed against him at only 3 of 2,000 table numbers: he is hardly ever in a river of three. `fcpa6` met one at 270 of 2,000, so point 4 rests on him. Both play the lab file, not `big-tree`.
+- The checks: `odd` 0 everywhere; the forks lie within 1.9 errors of the plain chips (bar 3).
 
 ## Who plays
 
