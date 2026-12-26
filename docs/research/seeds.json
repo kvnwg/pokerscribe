@@ -1186,7 +1186,7 @@
       "name": "next-tree-longer",
       "milestone": "later",
       "seeds": [1318801, 1318840],
-      "use": "The next tree with four times the training, at lab scale and $0 (docs/research/runs/next_tree/longer/PLAN.md): today's tree and the bigger one with equal card groups. Machine M (1 to 4) has S = 1,318,801 + 8 (M - 1): trainings S and S+1, deals among strong files S+2, cards at the weak tables S+3, the attackers fcpa6 S+4 and wide-T S+5; S+6 the training of `rich6` on the same machines (docs/research/runs/shared_tree/DECIDE.md); practice, never counted, 1,318,833 to 1,318,840. The weak players: 1,316,659 of the exam's tuning range and the folk's open people of 1,317,844, tables 50,000 and up. Registered before any of them is used. Its page docs/research/runs/next_tree/longer/PLAN.md is on claude/next-tree-1 until that study reaches main.",
+      "use": "The next tree with four times the training, at lab scale and $0 (docs/research/runs/next_tree/longer/PLAN.md): today's tree and the bigger one with equal card groups. Machine M (1 to 4) has S = 1,318,801 + 8 (M - 1): trainings S and S+1, deals among strong files S+2, cards at the weak tables S+3, the attackers fcpa6 S+4 and wide-T S+5; S+6 and S+7 the trainings of `six` and `five` on the same machines (docs/research/runs/shared_tree/DECIDE.md); practice, never counted, 1,318,833 to 1,318,840. The weak players: 1,316,659 of the exam's tuning range and the folk's open people of 1,317,844, tables 50,000 and up. Registered before any of them is used. Its page docs/research/runs/next_tree/longer/PLAN.md is on claude/next-tree-1 until that study reaches main.",
       "registered_in": "docs/research/MANAGER.md",
       "date": "2026-12-25"
     },
@@ -1194,7 +1194,7 @@
       "name": "next-tree-learners",
       "milestone": "later",
       "seeds": [1319711, 1319730],
-      "use": "Does the bigger tree close the hole that learners find? At $0 (docs/research/runs/next_tree/learners/README.md): trainings 1,319,711 and 1,319,712, the hands to judge on 1,319,713, the everyday people's cards 1,319,714, practice, never counted, 1,319,729 and 1,319,730, the rest held. The people are the folk's open ones of 1,317,857. Registered before any of them is used.",
+      "use": "Does the bigger tree close the hole that learners find? At $0 (docs/research/runs/next_tree/learners/README.md): trainings 1,319,711 and 1,319,712, the hands to judge on 1,319,713, the everyday people's cards 1,319,714, practice, never counted, 1,319,729 and 1,319,730. 1,319,721 to 1,319,727 are for the kit of the one tree (docs/research/runs/next_tree/one_tree/README.md; nothing is launched): the training, its four matches, fcpa6, off6; 1,319,728 is its dry run's. The rest held. The people are the folk's open ones of 1,317,857. Registered before any of them is used.",
       "registered_in": "docs/research/runs/next_tree/learners/README.md",
       "date": "2026-12-26"
     },
@@ -1282,8 +1282,16 @@
       "name": "council-own-plan",
       "milestone": "later",
       "seeds": [1319681, 1319710],
-      "use": "The council's play-outs with our own file as a fifth plan (docs/research/runs/council/own_plan/README.md, $0): the tables' cards 1,319,681 (formula), 1,319,682 (amateur), 1,319,683 (learned), 1,319,684 (the folk's open people), 1,319,685 (copies of big-tree), 1,319,686 (the outside bot), 1,319,687 held for the blind kind gut; acting weak 1,319,688, the strikes 1,319,689, the ways of paying 1,319,690, the planner at live councils 1,319,691; practice and speed, never counted, 1,319,709 and 1,319,710; the rest held. The weak players are the exam's tuning people of 1,316,671 and the folk's open tables 1,317,849, sessions 2,000 to 2,799, practice 2,900 on; who acts weak acts like 1,316,627. Registered before any of them is used.",
+      "use": "The council's play-outs with our own file as a fifth plan, and a new gate for raises where the file calls (docs/research/runs/council/own_plan/README.md, $0): the tables' cards 1,319,681 (formula), 1,319,682 (amateur), 1,319,683 (learned), 1,319,684 (the folk's open people), 1,319,685 (copies of big-tree), 1,319,686 (the outside bot), 1,319,687 held for the blind kind gut; acting weak 1,319,688, the strikes 1,319,689, the ways of paying 1,319,690, the planner at live councils 1,319,691; practice and speed, never counted, 1,319,709 and 1,319,710; the rest held. The weak players are the exam's tuning people of 1,316,671 and the folk's open tables 1,317,849, sessions 2,000 to 2,399, practice 2,900 on; who acts weak acts like 1,316,627. Registered before any of them is used.",
       "registered_in": "docs/research/runs/council/own_plan/README.md",
+      "date": "2026-12-26"
+    },
+    {
+      "name": "exam-thinker-judging",
+      "milestone": "later",
+      "seeds": [1319621, 1319650],
+      "use": "THE EXAM OF A BOT THAT THINKS, judging (docs/research/runs/exam/thinker/kit/README.md, $0, on the owner's yes of 26 December 2026, 08:46 UTC): the deals, one seed for each part, 1,319,621 to 1,319,650. Its weak players are 1,316,725 (test 1) and 1,316,726 (test 2) of the range exam-judging, the next free ones. The row beside the exam meets the folk's open people of 1,317,857. Registered before any of them is played, and before the candidate is named.",
+      "registered_in": "docs/research/runs/exam/thinker/PLAN.md",
       "date": "2026-12-26"
     }
   ]

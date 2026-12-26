@@ -15,7 +15,7 @@ is PyTorch (`tools/abr6`). Pre-registration and results: `docs/research/runs/s0/
 | `src/env.rs` | `TableEnv`: a batch of No-Limit Hold'em hands in lockstep, the learner in one seat (rotating hand by hand), the target in the others, played to the learner's next decision inside the engine. Deals and the target's draws come from one `cfr::Rng`, saved and restored for resume. The learner's reward is its real chips. |
 | `src/features.rs` | `encode`: 704 values (`abr6-features/1`) from the learner's own cards and the public state only. The file's doc comment has the layout. |
 | `src/grid.rs` | `Grid`: the learner's columns. Fold, check or call, then one column a raise: LBR6's size grids (`wide-t`, `fcpa`) made legal as LBR6 makes them, or the target's own menu at the decision (`menu`). `wide-t-before` and `wide-t-after` are the size grid on one side of the flop and the menu on the other. `wide-h`, LBR6-wide-H's held-out grid, is refused unless a registered gate asked for it (ROADMAP 2.6). |
-| `src/target.rs` | The frozen target: a blueprint file (`blueprint:FILE`), or a fixed agent (`call`, `fold`, ...) for tests, or any agent name of `search::agents` (`any:NAME`, through `agent_target`; the trainer's binding knows it), behind one `Target` trait that also gives the menu at a decision. `small:SPEC` is SPEC with its folds to tiny bets after the flop cut to what such a bet deserves, a measuring instrument. |
+| `src/target.rs` | The frozen target: a blueprint file (`blueprint:FILE`), or a fixed agent (`call`, `fold`, ...) for tests, or any agent name of `search::agents` (`any:NAME`, through `agent_target`; the trainer's binding knows it), behind one `Target` trait that also gives the menu at a decision. `small:SPEC` is SPEC with its folds to tiny bets after the flop cut to what such a bet deserves, `big:SPEC` SPEC with its calls of raises before the flop cut that are bigger than its menu knows, both measuring instruments. |
 | `src/mlp.rs` | `Mlp`: the policy file (JSON written by `tools/abr6/train.py`) and its forward pass, tanh layers and a masked softmax. |
 | `src/agent.rs` | The policy as an arena player: it rebuilds what it may see (`lbr6::visible_state`), encodes it and plays a column, sampled or greedy. |
 | `src/eval.rs` | `evaluate`: the policy in one seat and the target in the others, every deal replayed from every seat (the arena's duplicate play), scored by LBR6's scorer: all-in equity (the main figure), the real chips and A6, each in bb/100 with its SE over deals; per-deal rows on request. |
@@ -55,6 +55,7 @@ whose name starts with `gate-`; anything else is refused before a hand is dealt.
 - raising against a folder wins the blinds (exactly 125 bb/100 six-handed);
 - a mixed grid is the size grid on its side of the flop and the menu on the other;
 - `small:` changes nothing but folds to small bets after the flop, in the right proportion, for one hand as for a range.
+- `big:` changes nothing but calls (and folds) against raises before the flop that are bigger than the menu's, likewise.
 
 The Python side's tests (the trainer, resume bit for bit, the engine's forward pass against
 PyTorch's) are in `tools/abr6/tests`.

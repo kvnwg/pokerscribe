@@ -1,0 +1,226 @@
+{
+ "format": "full-size/1",
+ "kind": "one-tree",
+ "phase": "launch",
+ "build": null,
+ "sources": null,
+ "about": "One full-size training of the one tree beside big-tree: docs/research/runs/next_tree/one_tree/README.md. Written by tools/full_size/one_tree.py; never changed once launched.",
+ "files": {
+  "R4": {
+   "file": "strategy-4096000000.bps",
+   "bytes": 5881958700,
+   "sha256": "6941478ef58a3e9b5c624afaf9f0d3ad5a217e98c2eca12b8a8d5e1542aaecf8"
+  },
+  "plain": {
+   "file": "hands-file-1438500000.bps",
+   "bytes": 16501669795,
+   "sha256": "d2c49afacccda34b3ae6cf01220e5281f91aefc70e32f725885a843911489ddd"
+  }
+ },
+ "agents": {
+  "R4": "strategy-4096000000.bps",
+  "plain": "hands-file-1438500000.bps"
+ },
+ "read": "never-all-in+near-all-in",
+ "tables": {
+  "dir": "/opt/pscloud/bundle/files/k200",
+  "files": {
+   "flop.abs": {
+    "bytes": 1449675,
+    "sha256": "668e7275c81d5442709820a39a7e9e7d33aab84f4abab1c52d37e99e06ab29cc"
+   },
+   "turn.abs": {
+    "bytes": 14289343,
+    "sha256": "5fca9a892093d47fd4259a2c93bf0d344064f032872753f4cb924900d220254e"
+   },
+   "river.abs": {
+    "bytes": 123332276,
+    "sha256": "2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325"
+   }
+  }
+ },
+ "stages": [],
+ "slots": 64,
+ "training": {
+  "cores": 64,
+  "calibration": {
+   "after_seconds": 720
+  },
+  "slowest": 75000,
+  "round": 250000,
+  "max_iterations": 3312000000,
+  "trainer": {
+   "spec": {
+    "players": 6,
+    "stack_bb": 100,
+    "menu": "spec:pre_hu=2.5x+1.5l,6x+1.5l,a/3x,1.25,2,a/2.25x,1.1,a/a pre_mw=2.5x+1.5l,6x+1.5l,a/3x,1.25,2,a/2.25x,1.1,a/a open_sb=3x+1.5l,6x+1.5l,a flop_hu=0.33,0.5,0.75,1,1.5,a/0.75,a/a turn_hu=0.5,1,1.5,a/0.75,a/a river_hu=0.5,1,1.5,a/0.75,a/a flop_mw=0.5,a/1,a/- turn_mw=0.66,a/1,a/- river_mw=0.66,a/1,a/- limp=merged",
+    "abstraction": "/opt/pscloud/bundle/files/k200",
+    "training": {
+     "seed": 1319721,
+     "threads": 62,
+     "compact_scale": 100.0,
+     "regret_floor": -3100000.0,
+     "linear": [
+      6500000,
+      260000000
+     ],
+     "dense": {},
+     "every_hand": true,
+     "hands_per_deal": 128
+    },
+    "share": "spr13"
+   },
+   "every_minutes": 30.0,
+   "report_minutes": 2.0,
+   "huge_pages": true,
+   "streamed_export": true,
+   "sharing": {
+    "patient": true,
+    "merge_every": 64
+   },
+   "written_first": true
+  },
+  "at": [
+   204250000,
+   408750000,
+   817750000
+  ],
+  "slowest_start": 85000,
+  "least_seconds": 600,
+  "end_by": 182,
+  "change": "menu",
+  "places": 6012835315
+ },
+ "matches": {
+  "p1a": {
+   "kind": "arena",
+   "agent": "p1",
+   "field": "R4",
+   "deals": 2000000,
+   "seed": 1319722,
+   "shard_deals": 100000
+  },
+  "p1b": {
+   "kind": "arena",
+   "agent": "R4",
+   "field": "p1",
+   "deals": 2000000,
+   "seed": 1319723,
+   "shard_deals": 100000
+  },
+  "p1c": {
+   "kind": "arena",
+   "agent": "p1",
+   "field": "plain",
+   "deals": 2000000,
+   "seed": 1319724,
+   "shard_deals": 100000
+  },
+  "p1d": {
+   "kind": "arena",
+   "agent": "plain",
+   "field": "p1",
+   "deals": 2000000,
+   "seed": 1319725,
+   "shard_deals": 100000
+  },
+  "p2a": {
+   "kind": "arena",
+   "agent": "p2",
+   "field": "R4",
+   "deals": 2000000,
+   "seed": 1319722,
+   "shard_deals": 100000
+  },
+  "p2b": {
+   "kind": "arena",
+   "agent": "R4",
+   "field": "p2",
+   "deals": 2000000,
+   "seed": 1319723,
+   "shard_deals": 100000
+  },
+  "p2c": {
+   "kind": "arena",
+   "agent": "p2",
+   "field": "plain",
+   "deals": 2000000,
+   "seed": 1319724,
+   "shard_deals": 100000
+  },
+  "p2d": {
+   "kind": "arena",
+   "agent": "plain",
+   "field": "p2",
+   "deals": 2000000,
+   "seed": 1319725,
+   "shard_deals": 100000
+  },
+  "p3a": {
+   "kind": "arena",
+   "agent": "p3",
+   "field": "R4",
+   "deals": 2000000,
+   "seed": 1319722,
+   "shard_deals": 100000
+  },
+  "p3b": {
+   "kind": "arena",
+   "agent": "R4",
+   "field": "p3",
+   "deals": 2000000,
+   "seed": 1319723,
+   "shard_deals": 100000
+  },
+  "p3c": {
+   "kind": "arena",
+   "agent": "p3",
+   "field": "plain",
+   "deals": 2000000,
+   "seed": 1319724,
+   "shard_deals": 100000
+  },
+  "p3d": {
+   "kind": "arena",
+   "agent": "plain",
+   "field": "p3",
+   "deals": 2000000,
+   "seed": 1319725,
+   "shard_deals": 100000
+  }
+ },
+ "memory": {
+  "reserve_gb": 40,
+  "sample_seconds": 10,
+  "shard_gb": {
+   "arena": 4.7,
+   "lbr6": 4.7
+  }
+ },
+ "shard_env": {
+  "RAYON_NUM_THREADS": "1",
+  "MALLOC_ARENA_MAX": "2"
+ },
+ "stop": {
+  "p1": 3.0,
+  "p2": 1.5
+ },
+ "match_threads": 4,
+ "play": "R4",
+ "attack": {
+  "settings": "fcpa6",
+  "deals": 600000,
+  "shard_deals": 18750,
+  "seed": 1319726,
+  "stop": {
+   "p1": 8.0,
+   "p2": 8.0
+  },
+  "last": {
+   "settings": "off6",
+   "deals": 300000,
+   "shard_deals": 9375,
+   "seed": 1319727
+  }
+ }
+}

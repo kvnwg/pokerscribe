@@ -131,6 +131,28 @@ What is proven, in `engine/crates/exam/tests/forks.rs`:
 - **What stays open whatever comes out:** a live attacker who plans the whole session against the bot with both; whether acting weak costs less against search than against the file; other ways of acting weak.
 - Practice (8 hands for each attacker, 20 among thinkers, never counted): `odd` 0 in all three parts, 5 to 8 core seconds a hand, 1.2 GB of memory.
 
+#### The 26 odd ones: found and mended before any figure was read (26 December, 08:25 UTC)
+
+**In plain words.** The bot at the table plays the right move. But when somebody asked it "what would you do here with every hand you could hold?", it forgot a few hands, and a few times it answered for a table with the button in another chair. The check that both answers agree rang 26 times in 12,295 decisions, and that is what the check is for.
+
+| | Point 1: hands left out | Point 2: the turned table |
+| --- | --- | --- |
+| What | The council, read by itself, doesn't judge hands that its own earlier moves would hardly have brought here, and says the file's chances for them. Under the bot with both some of those moves were the searcher's, so the bot does hold such hands. It was read as playing the file where it plays its council | The council's reader sets the button into the first chair before it asks the file, and the file rounds a bet it doesn't know by the chairs' numbers. Held against the file at the real table, a silent council then looks as if it spoke, and **the searcher wasn't asked** |
+| Who found it | The manager, the session that played the rows (`safety/ODD.md` on `claude/exam-four-1`) and I, each alone; I replayed two table numbers with three odd ones each, and all six are this | The session that played the rows |
+| Does `odd` show it? | Yes, all 26 | No: both ways of asking do the same |
+
+- **The mend:** one reader for every bot whose notes lie open, `council::seated::AsSeated`: it asks about the table as it is and judges every hand it is asked about. It is what the weak tables used all along (`ThisHand`), moved into the council's crate. Tests `all_its_hands_at_once_and_the_one_it_holds` and `a_silent_council_leaves_every_spot_to_the_searcher`: each finds its fault in the old way and nothing in the new one. The play-outs for the bot with both take a third of the time as well.
+
+| Rows | Touched? |
+| --- | --- |
+| Safety, the bot with both, notes open | **Yes, by both points.** Played again |
+| Safety, the council alone, notes open | Not by point 1. By point 2 only so far that it rounds with other dice: noise, no lean. Played again all the same |
+| Safety, the searcher alone | No |
+| The three weak kinds of tonight, and the council among five that think | **No.** There the bot keeps notes of its own and is read by the right reader. Counted before 09:00, and nothing else: `odd` 0 in 75,006 decisions of 88 formula sessions |
+| The exam's kit | **No odd one can come up there, with the mend or without.** Its attackers know nobody's notes, so for them the bot is the searcher and the council isn't asked; its weak tables use the right reader. One harmless thing: today's best bot with the council, read by the attackers, still goes by the turned table. For them that council is the file with other dice for its rounding: a little noise, no lean |
+
+- **The rows.** On the same cards the old program gives the other machine's row again to the last digit, so nothing else differs between the two machines. The two open bots of all 32 sets are played again here with the mended program (`safety_again.sh`), on the same cards and dice, and take the place of the old ones. This was decided before any average was looked at. How much the faults had changed is told with the result.
+
 **Start:** another machine plays it on 26 December, about 05:15 to 07:15 UTC, and its rows are read at once: they have nothing to do with tonight's deciding test. **Only with the script of commit `0f725787d` or later.** The one before it would sit for hours in its last part.
 
 ```text

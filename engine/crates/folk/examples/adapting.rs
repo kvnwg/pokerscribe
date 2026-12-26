@@ -7,7 +7,8 @@
 //! ```
 //!
 //! NAME is any agent of `search::agents`, or `small:blueprint:FILE?tables=CARDS&read=RULES`: the file with `abr6::target::Small` around it, which folds less to
-//! bets after the flop that are smaller than any it knows. Everybody at the table is of the same sort: `still` people play as they always do, to the last move as [`folk::Person`].
+//! bets after the flop that are smaller than any it knows; `big:` so is the file with `abr6::target::Big`, which calls raises before the flop less that are bigger
+//! than any it knows. Everybody at the table is of the same sort: `still` people play as they always do, to the last move as [`folk::Person`].
 //! `learn`: each has four habits ([`HABITS`]) and turns them the way that has paid at this table so far. `coin`: the same, but a coin says what each hand
 //! has taught, so they drift as far by luck alone and learn nothing. `fixed:A:B:C:D`: the four habits are turned from the first hand and stay there.
 //! `big:A:B:C:D`: the same, and whoever raises before the flop raises big, to [`BIG`] big blinds (one more for each limper), or to so many times a bet that stands.
@@ -285,14 +286,15 @@ fn table(folk: u64, session: u64, (one, sort): (bool, Sort), turn: f64) -> Resul
     Ok(folk::persons(folk, session, 5)?.into_iter().enumerate().map(named).collect())
 }
 
-/// A bot by its name: an agent of `search::agents`, or a file that answers small bets sensibly.
+/// A bot by its name: an agent of `search::agents`, or a file in one of `abr6::target`'s instruments.
 fn bot(name: &str) -> Result<Agent, String> {
-    let Some((file, rules)) = name.strip_prefix("small:").and_then(|rest| rest.split_once('?')) else {
+    let file = name.strip_prefix("small:").or_else(|| name.strip_prefix("big:"));
+    let Some(rules) = file.and_then(|rest| rest.split_once('?')).map(|x| x.1) else {
         return search::agents::agent(name, 0, &Rake::NONE);
     };
     let tables = rules.split('&').find_map(|r| r.strip_prefix("tables=")).ok_or_else(|| format!("{name}: tables= is needed"))?;
-    let rest: Vec<&str> = rules.split('&').filter(|r| !r.starts_with("tables=")).collect();
-    let target = abr6::target(&format!("small:{file}?{}", rest.join("&")), Some(tables.as_ref()), blueprint::Load::Map)?;
+    let rest: Vec<&str> = rules.split('&').filter(|r| !r.starts_with("tables=") && *r != "map=1").collect(); // it is mapped anyway
+    let target = abr6::target(&format!("{}?{}", name.split('?').next().unwrap(), rest.join("&")), Some(tables.as_ref()), blueprint::Load::Map)?;
     Ok(lbr6::strategy_agent(name, abr6::target::as_shared(&target)))
 }
 
