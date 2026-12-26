@@ -1,2 +1,13 @@
 2026-12-26T07:17:13Z train five
 2026-12-26T07:58:15Z train six
+2026-12-26T08:41:12Z five-b-six.jsonl done, 64 s
+2026-12-26T08:42:09Z in-b-six.jsonl done, 57 s
+2026-12-26T08:42:58Z five-third-six.jsonl done, 49 s
+2026-12-26T08:43:50Z in-third-six.jsonl done, 52 s
+2026-12-26T08:44:41Z five-lean-six.jsonl done, 51 s
+2026-12-26T08:45:37Z in-lean-six.jsonl done, 56 s
+2026-12-26T08:46:07Z five-odd-six.jsonl done, 30 s
+2026-12-26T08:47:40Z folk-six.jsonl done, 94 s
+2026-12-26T08:47:49Z formula-six.jsonl done, 9 s
+2026-12-26T08:47:58Z amateur-six.jsonl done, 9 s
+2026-12-26T08:48:07Z learned-six.jsonl done, 9 s
