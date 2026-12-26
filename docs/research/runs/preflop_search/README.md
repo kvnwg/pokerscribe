@@ -1,6 +1,6 @@
 # Does a search before the flop close the hole at foreign bet sizes? ($0)
 
-**Status (05:09 UTC, 26 December): both patches of learned answers win at the outside bot's tables and lose elsewhere, so by the rule neither goes on. The cut one: +0.29 ± 0.04 bb/100 among the outside bot, but -0.05 ± 0.02 at the weak tables and -0.14 ± 0.06 among F. The next one is made for something bigger: raises of 1.6 times ours and more, with which a learner who never saw our file wins 247 to 568 bb/100 from five of it (part 7). It is being trained. The search itself doesn't close the hole in the lab (-0.08 ± 0.06).** Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
+**Status (05:24 UTC, 26 December): both patches of learned answers win at the outside bot's tables and lose elsewhere, so by the rule neither goes on. The cut one: +0.29 ± 0.04 bb/100 among the outside bot, but -0.05 ± 0.02 at the weak tables and -0.14 ± 0.06 among F. The next one is made for something bigger: raises of 1.6 times ours and more, with which a learner who never saw our file wins 247 to 568 bb/100 from five of it (part 7). It is being trained until about 08:15 UTC. The search itself doesn't close the hole in the lab (-0.08 ± 0.06).** Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
 
 **For a five-year-old:** our robot has learned answers to a few raises. If somebody raises by another amount, it takes the answer to the nearest one it knows, and that is often wrong. Can it work out a better answer while it sits there?
 
@@ -337,23 +337,24 @@ The same cards for both patches, bb/100 more than the plain `big-tree`:
 | | The first patch | The big-raise patch |
 | --- | --- | --- |
 | First raises of the others | 2 | **4, 6 or 9** blinds (one more a limper) |
-| Re-raises | 4.3 times | **6 or 9 times** |
+| Re-raises | 4.3 times | **4.5 or 7 times** |
 | Third raises | 3 times | **4.5 times** |
 | Always | all in | all in |
-| When it answers | after any foreign size, or `only=two-far` | `from=1.6`: only once somebody else has raised to at least 1.6 times our largest size there (4 blinds as a first raise, 4.8 times as a re-raise, 3.6 times as a third raise). The file answers everything else |
+| When it answers | after any foreign size, or `only=two-far` | Only once somebody else has raised to so many times our largest size there. **`from=1.6`:** 4 blinds as a first raise, 4.8 times as a re-raise, 3.6 times as a third raise. **`from=1.3`:** 3.25 blinds, 3.9 times, 2.9 times. The file answers everything else |
 | Hands with one stranger among five of ours, in training | half | two thirds, because a learner sits alone |
 
 - **Each practice hand has one size for the first raise, one for the second and one for the third,** the same for all strangers in it, and all of them are practised. So the patch holds six worlds where the first had one.
-- **`from` is a word of the name,** not of the training: one patch, any line. The helper of `../adapting` measures from which size it hurts.
+- **`from` is a word of the name,** not of the training: one patch, any line. `../adapting` found (05:07 UTC) that it hurts from the first size on: with raises cut to 3.5 blinds and 3.5 times the learner still wins 348 of its 590. So **both names are tried, 1.6 and 1.3, both written here before any hand.**
+- **Changed at 05:24 UTC, before the training began:** the re-raises were 6 and 9 times. The learner's own are about 5 and 6 times, and 1.3 needs a size near 4. Between the sizes 4, 6, 9 and between 4.5 and 7 each raise is at most a quarter from the nearest one.
 - **How it is made:** `big.sh`, one command, the same on any machine: which flops such pots begin with and how deep (5 minutes of practice), what 1,500 of them are worth (about 13 minutes, estimated from 5 for 600; they hold 99% of the questions), then 150 minutes of training. Six worlds instead of one, but most pots end sooner, so 150 minutes against the first patch's 48 is a guess. It is long enough if the patch of 96 minutes does as well.
 - **A second training from another seed** (1,319,017) on a second machine, so that the luck of one training is known at the first reading.
 
-**The rule, written before any of its hands was played (26 December 2026, 05:09 UTC; the manager's words of 04:25 and 04:46).** The candidate is the first training, `patched:FILE|big-1319016.patch?from=1.6`.
+**The rule, written before any of its hands was played (26 December 2026, 05:09 UTC; the manager's words of 04:25 and 04:46).** The candidates are two names of the first training, `patched:FILE|big-1319016.patch?from=1.6` and `...?from=1.3`. Each is read by the whole rule. If both pass, 1.3 goes on only if learners with a million hands win less from it than from 1.6 by 2.5 errors; if not, 1.6, which changes less.
 
 | Question | Passes if | Seeds |
 | --- | --- | --- |
 | 1. Learners who start with nothing, against five of the **patched** file (`learn.sh`; the recipe of `../adapting`): many sizes everywhere, 100,000 hands (8 trainings) and a million (4) | They win less than from the plain file by 2.5 errors, at both budgets. Said beside it: what share of 247 and 488 is gone | The adapting block's own: trainings from 1,319,241, judged on 1,319,249 |
-| The same with many sizes **only before the flop**, a million hands (2) | Reported beside step K there: what is this patch's to win, and how much of it it wins | The same |
+| The same with many sizes **only before the flop**, a million hands (2) | Reported beside step K there: **389 ± 12** from the plain file. That is what this patch is up against. The other half (257 ± 4 with many sizes only after the flop) isn't its to win | The same |
 | 2. LBR6-wide-T, 22,000 deals (338 from the plain file) | It doesn't win more by 2 errors | 1,319,028 |
 | 3. Weak tables (formula, amateur, learned), 300,000 hands each, the file alone and, if it can be done in time, under the council | At no kind is its gap less 2 errors under -2 | 1,319,024 |
 | 4. Among the outside bot, both seatings, 600,000 hands | Not behind by 2 errors | 1,319,019, then 1,319,020 |
@@ -369,7 +370,7 @@ The same cards for both patches, bb/100 more than the plain `big-tree`:
 | Choice | What it may cost | What shows it |
 | --- | --- | --- |
 | Strangers have one size a raise in each practice hand | Our answer to 6 may lean on what a player holds who has only 6 | Question 1: the learner chooses freely |
-| 4.3 times isn't in it, and nothing is answered below 1.6 times | A learner may move to 3.9 blinds and 4.7 times | Question 1 with the learner's sizes (3.5 is one of them); a size between 3.5 and 4 isn't tested |
+| Nothing is answered below the line | A learner may move to raises just under it | Question 1: the learner's sizes hold 3.5 blinds, which 1.3 answers and 1.6 doesn't |
 | After the flop our file plays on, as if the pot had been made by its own sizes | The half after the flop stays open | The learner with many sizes only before the flop, beside the one with many everywhere |
 | 150 minutes for six worlds | Noise in rare lines | The second training |
 

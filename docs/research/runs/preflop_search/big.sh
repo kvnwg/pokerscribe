@@ -1,5 +1,5 @@
 #!/bin/bash
-# The big-raise patch of README.md, part 7: answers of our best file to raises of 1.6 times its own and more. $0, offline.
+# The big-raise patch of README.md, part 7: answers of our best file to raises much larger than its own. $0, offline.
 #   OURS=.../strategy.bps TABLES=.../k200 X=engine/target/release/examples OUT=folder SEED=1319016 bash big.sh
 # 1. which flops such pots start with (LIST minutes of practice, seed 1,319,031), 2. what those flops are worth when both play on by the file
 # (seed 1,319,015), 3. the training (MINUTES). A step whose file is there isn't done again. Leaves OUT/big-SEED.patch: a piece of our bot, it stays
@@ -7,8 +7,8 @@
 set -uo pipefail
 OUT=${OUT:?}; X=${X:?}; T=${T:-$(nproc)}; SEED=${SEED:?}; mkdir -p "$OUT"; cd "$OUT" || exit 1
 FILE="blueprint:${OURS:?}?tables=${TABLES:?}&read=never-all-in+near-all-in&map=1"
-# First raises to 4, 6 and 9 blinds (one more a limper), re-raises to 6 and 9 times, third raises to 4.5 times, all in. After the flop as the first patch.
-MENU=${MENU:-"spec:pre_hu=4x+1l,6x+1l,9x+1l,a/6x,9x,a/4.5x,a/a pre_mw=4x+1l,6x+1l,9x+1l,a/6x,9x,a/4.5x,a/a open_sb=4x+1l,6x+1l,9x+1l,a flop_mw=0.5,a/1,a/- turn_mw=0.66,a/1,a/- river_mw=0.66,a/1,a/- limp=merged"}
+# First raises to 4, 6 and 9 blinds (one more a limper), re-raises to 4.5 and 7 times, third raises to 4.5 times, all in. After the flop as the first patch.
+MENU=${MENU:-"spec:pre_hu=4x+1l,6x+1l,9x+1l,a/4.5x,7x,a/4.5x,a/a pre_mw=4x+1l,6x+1l,9x+1l,a/4.5x,7x,a/4.5x,a/a open_sb=4x+1l,6x+1l,9x+1l,a flop_mw=0.5,a/1,a/- turn_mw=0.66,a/1,a/- river_mw=0.66,a/1,a/- limp=merged"}
 make() { "$X/patch_make" --file "$FILE" --foreign "$MENU" --threads "$T" --least "${LEAST:-200}" --lone "${LONE:-0.67}" --starts "$OURS" --cards "$TABLES" "$@"; }
 step() { # name, the file it leaves, command
   [ -s "$2" ] && return; local name=$1 left=$2; shift 2

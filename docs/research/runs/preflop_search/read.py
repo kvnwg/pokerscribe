@@ -4,8 +4,11 @@
   read.py sum FILE...                        every arm's whole gain a file: by its forks, and in chips
   read.py match FOLDER ARM,ARM,...           the match (match.sh): each arm at each table, both seatings together, bb/100
   read.py judge FOLDER ARM,ARM,...           the judge (judge.sh): first cards, fresh cards and both, each arm and the last arm less the first
+  read.py learn PLAIN PATCHED ...            part 7's question 1: what learners win from five of the plain file (PLAIN: ../adapting's folder with evals/) and from five
+                                             of a patched one (each PATCHED: a folder of learn.sh), and the share of it that is gone. Errors: the larger of the one
+                                             between trainings and the one by deal; of a difference the two together
 Errors are over table numbers."""
-import json, math, sys
+import glob, json, math, os, re, sys
 
 RAISES = ["the first raise", "the second raise", "a third or later raise"]
 FAR = ["nearer than one blind", "further than one blind"]
@@ -97,6 +100,37 @@ def judge(folder, arms):
     report("all of them", [every[0][i] + every[1][i] for i in range(2)])
 
 
+def learners(folder):
+    """What the learners of a folder of curve.sh win: grid and hands of the training -> how they play -> what each training wins, and its error by deal."""
+    out = {}
+    for path in sorted(glob.glob(os.path.join(folder, "evals", "*.json"))):
+        name = re.fullmatch(r".+-(wide|before|after)-(\d+)-\d+@(\d+)-(sample|greedy)", os.path.basename(path)[:-5])
+        if name and name[2] == name[3]:
+            r = json.load(open(path)); out.setdefault((name[1], int(name[2])), {}).setdefault(name[4], []).append((r["bb_per_100"], r["error"]))
+    return out
+
+
+def won(plays):
+    """Mean and error of the trainings: the same deals for all of them, so the error by deal doesn't shrink with their number."""
+    by_deal = sum(e for _, e in plays) / len(plays)
+    m, e = mean([v for v, _ in plays])
+    return m, by_deal if math.isnan(e) else max(e, by_deal)
+
+
+def learn(plain, *patched):
+    plain = learners(plain)
+    for folder in patched:
+        print(folder)
+        for key, ways in sorted(learners(folder).items(), key=lambda x: (x[0][0] != "wide", x[0][1])):
+            for how, plays in sorted(ways.items(), reverse=True):
+                b, was = won(plays), plain.get(key, {}).get(how)
+                line = f"  {dict(wide='many sizes', before='many sizes before the flop only', after='many after it only')[key[0]]}, {key[1]:>9,} hands, {how:6}: patched {b[0]:+7.1f} ± {b[1]:4.1f} ({len(plays)}: {', '.join(f'{v:+.0f}' for v, _ in plays)})"
+                if was:
+                    a = won(was); d, e = a[0] - b[0], math.hypot(a[1], b[1])
+                    line += f"   plain {a[0]:+7.1f} ± {a[1]:4.1f} ({len(was)})   less by {d:+7.1f} ± {e:4.1f}, {d / e:4.1f} errors, {100 * d / a[0]:3.0f}% gone"
+                print(line)
+
+
 def report(name, tables):
     cells = [[mean(x) for x in zip(*t)] for t in tables]
     for seating, row in zip(("ours among five", "one among ours"), cells): print(f"{name + ', ' + seating:28}" + "".join(f"{show(x):>20}" for x in row))
@@ -107,4 +141,5 @@ if __name__ == "__main__":
     if sys.argv[1] == "piles": piles(int(sys.argv[2]), *sys.argv[3:5])
     elif sys.argv[1] == "match": match(*sys.argv[2:4])
     elif sys.argv[1] == "judge": judge(*sys.argv[2:4])
+    elif sys.argv[1] == "learn": learn(*sys.argv[2:])
     else: total(sys.argv[2:])
