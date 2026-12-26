@@ -206,3 +206,19 @@ def test_the_first_example_is_within_the_limits_and_waits_for_its_file(lab):
     else:
         with pytest.raises(SystemExit, match="two_files.sh isn't in the repo"):
             lab.load("steps.json")
+
+
+def test_a_folder_may_hold_a_second_plan(lab, tmp_path):
+    p = json.loads((tmp_path / "plan.json").read_text())
+    (tmp_path / "other.json").write_text(json.dumps({**p, "name": "lab-other", "cap": 0.9}))
+    lab.job(str(tmp_path / "other.json"))
+    assert lab.plan()["name"] == "lab-other" and "cap $0.90" in lab.price() and "/other.json price" in lab.commands() and "cloud-lab-other.env" in lab.commands()
+    lab.job(str(tmp_path))
+    assert lab.plan()["name"] == "lab-toy"
+
+
+@pytest.mark.parametrize("name", ["plan.json"])
+def test_the_jobs_for_search_are_within_the_limits(lab, name):
+    lab.job(os.path.join(HERE, "search", name))
+    p = lab.plan()
+    assert "NOT ALLOWED" not in lab.price() and p["env"]["SEARCH"].startswith("over:streets=flop+turn+river&") and set(p["here"]["files"]) < set(p["files"]) | {"big-tree-small"}
