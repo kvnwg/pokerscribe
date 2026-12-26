@@ -1,6 +1,10 @@
 # Is our bot better than one somebody whips up in a week?
 
-**Status: the week bot is sealed (25 December 2026, 23:48 UTC). The matches are running.** $0, offline.
+**Status: the week bot is sealed (25 December 2026, 23:48 UTC). The matches are running.**
+
+**First number (00:35 UTC, 26 December): one week bot among five of our real file alone wins -0.40 ± 1.17 bb/100 over 720,000 hands:
+level. No lead of ours can be seen there.** (One of our own files in that seat would win exactly 0 in the long run.) No question refused, no
+unusable answer, no illegal move in 1,114,282 decisions. Still to come: the council, the weak tables, and checks that nothing is wrong with the seats. $0, offline.
 
 ## Part 1: how the week bot is made
 
