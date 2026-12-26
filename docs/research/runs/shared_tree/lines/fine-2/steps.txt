@@ -53,3 +53,15 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 2026-12-26T15:39:26Z in-lean-early-1.jsonl done, 87 s
 2026-12-26T15:39:26Z the early files are played too
 2026-12-26T16:15:30Z waits for five's games and the habits
+2026-12-26T16:15:34Z card tables turn
+2026-12-26T16:15:34Z train turn, set 1
+2026-12-26T16:27:34Z five-b-turn-1.jsonl done, 43 s
+2026-12-26T16:28:16Z in-b-turn-1.jsonl done, 43 s
+2026-12-26T16:28:54Z five-third-turn-1.jsonl done, 37 s
+2026-12-26T16:29:36Z in-third-turn-1.jsonl done, 42 s
+2026-12-26T16:30:16Z five-lean-turn-1.jsonl done, 41 s
+2026-12-26T16:30:59Z in-lean-turn-1.jsonl done, 42 s
+2026-12-26T16:31:35Z folk-turn-1.jsonl done, 36 s
+2026-12-26T16:31:38Z formula-turn-1.jsonl done, 3 s
+2026-12-26T16:31:42Z amateur-turn-1.jsonl done, 3 s
+2026-12-26T16:31:46Z learned-turn-1.jsonl done, 4 s
