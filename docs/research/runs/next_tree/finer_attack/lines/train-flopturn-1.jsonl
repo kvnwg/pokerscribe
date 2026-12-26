@@ -1,0 +1,2 @@
+{"file":"/home/user/lab/finer-attack/files/flopturn-1-early","gb":2.37,"rounds":7000000,"seconds":449.0,"situations":[63568531,13320290,10881163,3877389,1843808,303767],"visited":30226417,"without_average":13320290}
+{"file":"/home/user/lab/finer-attack/files/flopturn-1-late","gb":2.56,"rounds":20000000,"seconds":1339.0,"situations":[56242933,15625784,12340960,5050024,3214332,1320915],"visited":37552013,"without_average":15625782}

@@ -203,7 +203,7 @@
    "name": "wider-tree",
    "worth": "big",
    "what": "A file that knows more bet sizes, trained once at full size",
-   "figure": "+1.26 ± 0.11 among strangers and +0.31 ± 0.12 at weak tables over today's tree at equal card groups (160 minutes), but -0.40 ± 0.15 at equal memory. The owner said yes to the training on 26 December, 10:49 UTC, with its exam and its check for holes after it (about $9 to $13 in all); the tree is `five` (all five points, 13:37 UTC). All six conditions hold (14:34 UTC): `wide`'s lead with 60 card groups is +0.97 ± 0.16 where 0.5 was asked, and the exam would take `five` with a chance of 0.95. It starts after the first look at `five`'s own finer cards (about 15:35 UTC, 17:05 at the latest), because the money allows one such training",
+   "figure": "+1.26 ± 0.11 among strangers and +0.31 ± 0.12 at weak tables over today's tree at equal card groups (160 minutes), but -0.40 ± 0.15 at equal memory. The owner said yes to the training on 26 December, 10:49 UTC, with its exam and its check for holes after it (about $9 to $13 in all); the tree is `five` (all five points, 13:37 UTC). All six conditions hold (14:34 UTC): `wide`'s lead with 60 card groups is +0.97 ± 0.16 where 0.5 was asked, and the exam would take `five` with a chance of 0.95. Its cards are settled: 200 groups on every street (16:49 UTC), so nothing free is left to wait for. `five` itself with 60 card groups plays till about 20:45 UTC, for the exam's chance alone",
    "where": "docs/research/runs/shared_tree/CHOICE.md and docs/research/runs/next_tree/one_tree/",
    "state": "running",
    "waits_for": [],
@@ -596,9 +596,9 @@
    "name": "card-groups-again",
    "worth": "middle",
    "what": "Other recipes for the card groups, or more of them, with the fast trainer",
-   "figure": "two tests: 60 groups instead of 36 in the lab (read at 14:34 UTC on 26 December: they bring today's tree 1.09 and 0.82, the bigger one 0.70 and 0.59 among strangers, and fcpa6 wins 3 to 4 more), and which finer cards `five` should get at full size, with the real numbers of groups on a small tree (`shared_tree/FINER_FIVE.md`, a first look about 15:35 UTC, the last at 17:05). The trainer takes more than 256 groups now. Another recipe at full size was 0.73 ± 0.13 worse, one seed. What the attacker wins more from finer cards is counted beside it (`next_tree/finer_attack/`)",
-   "where": "docs/research/runs/next_tree/one_tree/",
-   "state": "running",
+   "figure": "finer cards (1,000 on the flop, 550 on the turn) lead among strangers by 0.45 ± 0.10 after much practice on a small tree and by nothing after a third of it (+0.06 ± 0.11, weak tables -0.66 ± 0.13), so `five` keeps 200 groups (16:49 UTC, 26 December, `shared_tree/FINER_FIVE.md`). They don't make a file easier to attack (fcpa6 wins 2 to 3 less, `next_tree/finer_attack/`). The question comes back if a file is trained several times longer than 818 million rounds: the trainer, the kit and the card tables are ready. Another recipe at full size was 0.73 ± 0.13 worse, one seed",
+   "where": "docs/research/runs/shared_tree/FINER_FIVE.md, docs/research/runs/next_tree/finer_attack/README.md",
+   "state": "done",
    "waits_for": [
     "night-look-read"
    ],

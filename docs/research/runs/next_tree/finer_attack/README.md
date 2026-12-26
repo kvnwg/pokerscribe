@@ -2,23 +2,30 @@
 
 **Written on 26 December 2026 at 14:40 UTC, before anything here was trained.** It adopts nothing and stops nothing. The rule that chooses the cards stays the one of [`../../shared_tree/FINER_FIVE.md`](../../shared_tree/FINER_FIVE.md). This page puts one more figure beside its answer.
 
-**So far (16:42 UTC, 26 December): no objection to `flopturn`, and none to `flop`. The attacker wins a little less from both than from 200 groups.** `FINER_FIVE.md` asked besides whether `turn` (200 / 550 / 200) is better still: no (16:38 UTC), `flopturn` stays, and only that row is played on. bb/100 for one seat, 200,000 deals, the same for every file:
+**ANSWER (16:58 UTC, 26 December): NO. The attacker with ordinary bets (fcpa6) wins 2 to 3 less from finer cards than from 200 groups, also after little training.** It changes nothing any more: `five` keeps 200 groups for another reason (`FINER_FIVE.md`, 16:49 UTC), and the test ended after its first set. bb/100 for one seat, 200,000 deals, the same for every file:
 
-| After 20 million rounds | fcpa6 wins outright | More than from `k200` |
+| | fcpa6 wins outright | More than from `k200` |
 | --- | --- | --- |
+| **After 20 million rounds** | | |
 | `k200`, 200 groups on every street | 90.96 ± 0.89 | |
-| **`flop`**, 1,000 on the flop | 89.87 ± 0.89 | **-1.10 ± 0.86**, one training each |
+| `flop`, 1,000 on the flop | 89.87 ± 0.89 | **-1.10 ± 0.86**, one training each |
 | **`flopturn`**, 1,000 on the flop, 550 on the turn | 88.87 ± 0.88 | **-2.09 ± 0.88**, one training each |
 | `flopturn`, a second machine's pair, 100,000 other deals | on its page | **-3.5 ± 1.2** (16:39 UTC, `../../shared_tree/FINER_FIVE.md`) |
 | **`flopturn`, both pairs together** | | **-2.6 ± 0.7** |
 | `turn`, a second machine's pair, 100,000 other deals | on its page | **-0.5 ± 1.2** (16:36 UTC, `../../shared_tree/FINER_FIVE.md`) |
+| **After 7 million rounds, the same trainings** | | |
+| `k200` | 90.24 ± 0.89 | |
+| **`flopturn`** | 87.32 ± 0.88 | **-2.92 ± 0.90**, one training each |
 
-- **Why less?** Not shown. The likeliest reason is that a file with finer cards is simply the better one here (+0.46 ± 0.11 among strangers).
+- **So little practice doesn't open a hole for this attacker.** After 7 million rounds `flopturn` has lost its lead among strangers and is behind at the weak tables (`FINER_FIVE.md`), but he wins no more from it than after 20 million.
+- **Why less?** Not shown.
 - **The lab's 3 to 4 more with 60 groups than with 36 don't come back here.** There a training had a fixed time, here a fixed number of rounds.
-- **The errors are the deals' alone.** One training stands behind each file. How much two trainings differ shows with set 2.
+- **The errors are the deals' alone.** One training stands behind each file. Only `flopturn` after 20 million rounds has a second pair, and it says the same.
+- **Both files after 7 million rounds come from the trainings of the lines above,** so that row is no second witness.
 - **He wins far more from this small tree than from `big-tree` (39.7 ± 2.7):** it knows fewer bets. So only the differences say anything here.
+- **Not played:** `flopriver`, the second set, the rest of `flop`. My training of `turn` was stopped half way. The rows are in [`lines/`](lines/).
 
-**Like you're five.** The bot sorts hands into drawers. With more drawers it tells hands apart better, but each drawer gets less practice. Somebody who knows our book looks for drawers with too little practice. Does he win more when there are more drawers?
+**Like you're five.** The bot sorts hands into drawers. With more drawers it tells hands apart better, but each drawer gets less practice. Somebody who knows our book looks for drawers with too little practice. Does he win more when there are more drawers? No, a little less.
 
 **Why:** in the lab the attacker with ordinary bets (fcpa6) won **3 to 4 more** from the same tree with 60 card groups than with 36, on both machines and from both trees (`../longer/results/finer.txt`). `FINER_FIVE.md` says itself that no attacker plays there. The tree is bought once, and its cards may be chosen at 15:35 or 17:05 UTC.
 

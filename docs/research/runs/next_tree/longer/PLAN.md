@@ -101,7 +101,7 @@ One pair on this machine, `python3 finer.py OUT36 OUT60`. The cards' errors stan
 - **Machine 3 says the same (14:34 UTC, `results/finer.txt`): +0.41 ± 0.12.** Both machines together: +0.33, with an error of about 0.16.
 - **For the full size:** there both have 200 groups, and the bigger tree gets more memory. That is what the money buys. `five` needs less memory than today's tree, so this comparison doesn't bind it.
 
-### `five` itself with 60 card groups *(plan, 16:56 UTC, 26 December, before it was trained)*
+### `five` itself with 60 card groups *(plan, 16:54 UTC, 26 December, before it was trained)*
 
 **Why:** the exam's chance of 0.95 for `five` rests on a stand-in. `five` had its long training only with 36 card groups. How much of its lead finer cards leave was read off `wide`. This closes that gap: `five` is trained here for 160 minutes with 60 groups, on the same card tables, and plays the same cards as `wide` and today's tree did. $0, one training, about 3 and a half hours, done at about 20:45 UTC (estimated).
 

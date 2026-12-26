@@ -6,3 +6,13 @@
 2026-12-26T15:18:28Z card tables flop
 2026-12-26T15:20:33Z train flop-1
 2026-12-26T15:46:44Z fcpa6 against flop-1-late done
+2026-12-26T15:48:08Z card tables flopturn
+2026-12-26T15:57:15Z train flopturn-1
+2026-12-26T16:28:39Z fcpa6 against flopturn-1-late done
+2026-12-26T16:28:43Z card tables turn
+2026-12-26T16:28:43Z train turn-1
+2026-12-26T16:48:25Z fcpa6 against flopturn-1-early done
+2026-12-26T16:57:57Z fcpa6 against k200-1-early done
+2026-12-26T16:57:57Z set 1 is through
+2026-12-26T16:57:57Z train k200-2
+2026-12-26T16:57:57Z stopped by hand after set 1: five keeps 200 groups, set 2 isn't needed

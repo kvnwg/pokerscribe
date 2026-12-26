@@ -14,7 +14,7 @@
 
 **FINER ATTACK, `flopturn`: fcpa6 wins -2.6 ± 0.7 more, so less, two pairs of trainings on two machines (16:42 UTC, 26 December). No objection to `flopturn`.** 5 more, by 2 errors, would have been one. My pair: -2.1 ± 0.9 (200,000 deals). The pair of the writer of `FINER_FIVE.md`: -3.5 ± 1.2 (100,000 other deals, 16:39 UTC). Put together as written before either was seen: weighted by their deals, the error the larger of the deals' (0.7) and the trainings' (0.7).
 
-- **Settled without it:** `five` keeps 200 groups (top of the page). The comparison after 7 million rounds comes at about 16:58 UTC, for the record, and then this test ends.
+- **After 7 million rounds the same: -2.9 ± 0.9** (16:58 UTC, one training each). So little practice doesn't open a hole for him either. It changes nothing: `five` keeps 200 groups (top of the page), and this test is over.
 - **`turn`, for comparison** (another machine, 16:36 UTC): fcpa6 wins 0.5 ± 1.2 less from it than from 200 groups. My own pair with it was stopped at 16:39, when `flopturn` stayed.
 - **`flop`, for comparison: fcpa6 wins -1.1 ± 0.9 more,** so a little less if anything, one training each (15:47 UTC). No objection there.
 

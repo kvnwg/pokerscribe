@@ -12756,6 +12756,19 @@ The rule was written before any figure and read once (`runs/next_tree/README.md`
 - At equal memory (the bigger tree with 36 groups against today's with 60) it is +0.33 ± 0.16 over both machines.
 - From 36 to 60 groups today's tree gains 1.09 and 0.82 among strangers, and fcpa6 wins 3 to 4 more from either tree.
 
+## Finer cards don't make a file easier to attack (26 Dec 2026, $0)
+
+In the lab the attacker with ordinary bets (fcpa6) won 3 to 4 more with 60 card groups than with 36, at equal minutes. Does that come back with the real numbers of groups, at equal rounds? The small tree of `runs/shared_tree/FINER_FIVE.md`, 200,000 deals, the same for every file, one training each (`runs/next_tree/finer_attack/README.md`, plan and rule before any training; 5 more by 2 errors would have been an objection). What he wins more than from 200 groups on every street, bb/100 for one seat:
+
+| | After 20 million rounds | After 7 million |
+| --- | --- | --- |
+| 1,000 on the flop | -1.10 ± 0.86 | not played |
+| **1,000 on the flop, 550 on the turn** | **-2.09 ± 0.88**, with a second machine's pair -2.6 ± 0.7 | **-2.92 ± 0.90** |
+
+- **No: he wins a little less, also where each group had little practice.** Why isn't shown.
+- **It decides nothing now:** `five` keeps 200 groups because finer cards don't pay with its amount of practice.
+- One attacker only. wide-T wasn't played, and the second set wasn't either. Seeds 1,319,715 (trainings) and 1,319,717 (deals).
+
 ## A lab on the big machine: one job for every test that has a script (25 Dec 2026, $0)
 
 Until now every test on the rented 64-core machine needed a program of its own. Now a test needs its own shell script and a page of steps with minutes, a limit and what happens if one fails (`runs/lab_machine/README.md`). Nothing was launched.
