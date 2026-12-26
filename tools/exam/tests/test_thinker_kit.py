@@ -198,7 +198,7 @@ def test_the_exam_judges_the_thinking_alone(cfg, tmp_path, monkeypatch):
     seeds, all_ = {"deals": 1000, "players": [1, 2], "people": 3}, K.parts(cfg)
     of = lambda cfg, name, key: (lambda c: c[c.index(key) + 1])(K.command(cfg, all_[name], 0, 4, seeds, "forks", 4))
     whole, got = rows(cfg, {"strong": 2.0})
-    for word in ("full", "D"):
+    for word in ("full", "D", "D2"):
         cfg["candidate"] = word
         for name, part in all_.items():
             arms = dict(zip(K.names_of(cfg, part), of(cfg, name, "--arms").split(",")))
@@ -206,7 +206,7 @@ def test_the_exam_judges_the_thinking_alone(cfg, tmp_path, monkeypatch):
                 council, searcher = arms["both"].removeprefix("both:").split("|")
                 assert council == arms.get("council", council) and searcher == f"over:{cfg['searchers'][word]}@{of(cfg, name, '--plain')}"
                 assert council.startswith(of(cfg, name, "--plain").replace("blueprint:", "council:", 1) + "&") and council.endswith(cfg["council"])
-                assert ("known=0.01" in searcher) == (word == "D")
+                assert ("known=0.01" in searcher, "only=raises" in searcher) == (word != "full", word == "D2")
     for own in ({"searcher": "streets=river", "read": cfg["read"] + "+tiny-bets"}, "D&read=never-all-in", "C", None):
         for x in (cfg, whole):
             x["candidate"] = own
@@ -361,3 +361,17 @@ def test_the_attackers_are_read_whole_and_against_the_right_file(cfg, tmp_path):
 def test_the_attackers_rows_are_not_taken_for_the_exams(cfg):
     """Both lie in kit/rows/."""
     assert os.path.exists(A.OUT) and "attackers" not in " ".join(K.load())
+
+
+def test_how_often_a_bot_gets_through_of_which_something_is_known():
+    """One weak table over its limit is enough to fall, whatever the others say; and what is known for sure gives the same chance as the table of sizes."""
+    spec = importlib.util.spec_from_file_location("thinker_sizes", os.path.join(KIT, "..", "sizes.py"))
+    z = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(z)
+    rng = random.Random(3)
+    draws = [[rng.gauss(0, 1) for _ in range(18)] for _ in range(1000)]
+    known = lambda **k: {**{t: (1.0, 0.0) for t in z.TABLES["strong"]}, **{t: (0.0, 0.0) for t in z.TABLES["weak"]}, **k}
+    ask = lambda k: z.by_what_is_known(z.MEASURED, k, 125_000, draws, rng)
+    assert ask(known()) == z.chance(z.MEASURED, 1, 0, 125_000, draws) > 0.85
+    assert ask(known(amateur=(-3.0, 0.0), learned=(6.0, 0.0))) == 0
+    assert 0 < ask(known(amateur=(-1.5, 1.0))) < ask(known(amateur=(-1.0, 0.3))) < ask(known())
