@@ -22,3 +22,4 @@
 2026-12-26T14:53:49Z formula-late-1.jsonl done, 12 s
 2026-12-26T14:54:03Z amateur-late-1.jsonl done, 14 s
 2026-12-26T14:54:19Z learned-late-1.jsonl done, 16 s
+2026-12-26T14:54:22Z machine 2 finished, finer cards
