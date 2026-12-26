@@ -1,6 +1,6 @@
-# Review of the exam for a bot that thinks: go, with changes. The counting is right and the third draft closed my gravest findings. Still open: a bot with a hidden hole would pass, and a good one passes less often than the table says
+# Review of the exam for a bot that thinks: go, with changes. The counting is right. Still open: a bot with a hidden hole would pass, a good one passes less often than the table says, and fcpa6's known figure over R+ can't simply be added
 
-**Status: the whole review, 26 December 2026, 04:20 UTC.** By a fresh session that saw only the plan, the code and the repository. $0. ± is one standard error, wins are bb/100. My programs, raw results and how to run them: `review/README.md`.
+**Status: the whole review, 26 December 2026, 04:20 UTC, with two answers for the manager added at 04:30** (hidden holes with ten machines, and tonight's deciding test; both near the end). By a fresh session that saw only the plan, the code and the repository. $0. ± is one standard error, wins are bb/100. My programs, raw results and how to run them: `review/README.md`.
 
 **What I reviewed.** The plan of 02:05 UTC (`a80fb802`), and then its third draft with the code beside it (`claude/exam-thinker-1`, `3107756a`, 04:00 UTC), which answers my first page. The verdict is about the third draft. What I had against the first one is near the end, in one table.
 
@@ -57,12 +57,15 @@ The table has no column for the case that the plan's own newest rows make likely
 - **The noise isn't known well.** The table's spreads come from 6,000 hands a table. For `amateur` they say 4.1, and by the same rows anything from 2.1 to 6.0 is possible (90 of 100). Its ten largest hands hold 93% of the noise. If 6.0 is true, a bot that is 2 better at weak tables passes 69 times in 100, not 93.
 - **What would fix it:** add the column "strong players only". And write down now, before the rows of `big-tree` come, how the size follows from them: for example "the smallest size at which a bot 1 better among strong players passes 90 times in 100". By today's figures that is 125,000 hands a table. The saving of 04:00 UTC (no thinking after the one stranger has folded, half the price by its author's word) pays for it.
 
-### 3. Two different fcpa6 are added up
+### 3. fcpa6's known figure can't simply be added. The others can
 
-- In today's exam fcpa6 plays the first round by the **fixed file R+** (`tools/exam/job.py`, `--play`). In the new program he plays it by **the bot's own file** (`attackers_move` in `forks.rs`). The kit then adds the two figures: "R+ to `big-tree`" with the one, "`big-tree` to thinking" with the other. Those are two men with different hands on the flop.
-- **How much it matters:** I couldn't see any. On my lab file, `cut` measured with each of the two: +1.3 ± 2.4 and +3.3 ± 2.5, on the same cards 2.0 ± 1.7 apart. Room is left for about 5, half of the limit.
-- wide-T isn't touched, he plays every round himself.
-- **What would fix it:** one more field, so that he plays R+'s first round in both. My patch is `review/attacker_his.patch`. It needs a test.
+The third draft adds what today's best won over R+ in the exam of 25 December. **At the tables that is fine, and it never decides anything there:** a bot that holds its limit against today's best holds the one against R+ with more than 1 to spare among strong files, and more than 9 at the weak tables. (One quarter of the figure for strong files is about copies of `r4`, not of `big-tree`. That is too small to matter.) wide-T's figure was read at the full 22,000 deals and may be added too.
+
+**fcpa6's figure has two faults:**
+
+- **It is about another man.** In today's exam fcpa6 plays the first round by the **fixed file R+** (`tools/exam/job.py`, `--play`). In the new program he plays it by **the bot's own file** (`attackers_move` in `forks.rs`). So he comes to the flop with other hands. I couldn't see that it matters: on my lab file, `cut` measured with each of the two gives +1.3 ± 2.4 and +3.3 ± 2.5, on the same cards 2.0 ± 1.7 apart. Room is left for about 5, half of the limit.
+- **It was read early.** -1.21 ± 2.88 comes from a quarter of the deals, because the exam stops when fcpa6 looks harmless. Such a figure is too friendly on average. If he truly wins 5 more from `big-tree` than from R+, a figure that stops there is 4.4 too low, and a bot exactly at the limit of 10 passes 12 times in 100, not 2.5 (`review/known.py`).
+- **What would fix both:** play fcpa6 once more against `big-tree` and against R+, all 100,000 deals, read once at the end. These are plain files, so nobody thinks and it costs $0. And one more field in the program, so that he plays R+'s first round in both halves. My patch is `review/attacker_his.patch`. It needs a test.
 
 ### 4. No word on what happens after a "no"
 
@@ -101,9 +104,9 @@ The kit can say "don't adopt" or "the exam says nothing". The plan doesn't say w
 
 | Question | Answer | How I know |
 | --- | --- | --- |
-| **1. Is the figure unbiased in every case?** | **Yes, in every case the plan uses** | The section above. A council with notes: exact against its file, so the difference of the two is exact too. The one inexact thing is the notes from hands without thinking (5). fcpa6 is unbiased, but he isn't the exam's fcpa6 (finding 3) |
+| **1. Is the figure unbiased in every case?** | **Yes, in every case the plan uses** | The section above. A council with notes: exact against its file, so the difference of the two is exact too. The one inexact thing is the notes from hands without thinking (5). fcpa6's own row is unbiased, but the known figure that is added to it isn't (finding 3) |
 | **2. Is the error right?** | **Yes at full size, no in short runs** | Counting by table number is right: hands of one number share players and notes, numbers don't. "2.5 errors, twice" is passed by luck about once in 10,000 exams. The size of the spread itself is still uncertain (finding 2) |
-| **3. Weaker than for a plain file anywhere?** | **Yes, in one place by design and one by accident** | BR6 falls away (finding 1), and fcpa6's two halves don't fit (finding 3). All other limits are a plain file's now. The choice between A and B, the sum of two gains and the attackers' early looks were weak in the first draft and are gone |
+| **3. Weaker than for a plain file anywhere?** | **Yes, in one place by design and one by accident** | BR6 falls away (finding 1), and fcpa6's known figure doesn't fit (finding 3). All other limits are a plain file's now. The choice between A and B, the sum of two gains and the attackers' early looks were weak in the first draft and are gone |
 | **4. The worst bad bot** | **`cut`, a file called a thinker** | Built, run, and passed by the kit's own judge (finding 1). `pure` is refused by `formula`. Bad thinking on a good file's back passed in the first draft and can't any more |
 | **5. Are the tables right?** | **Yes, but a column is missing** | My own program gives all 20 chances within 1 in 100, and the hours, the dollars and the attackers' figures. The first draft's 16 chances came out within 3. Missing: finding 2 |
 | **6. What is missing?** | The list below | |
@@ -112,13 +115,41 @@ The kit can say "don't adopt" or "the exam says nothing". The plan doesn't say w
 
 1. **The three lines about hidden holes** (finding 1), and `cut` among the exam's checks on itself.
 2. **The column "strong players only", and the rule for the size,** written before the noise of `big-tree` is read (finding 2).
-3. **fcpa6 with R+'s first round** in both halves, with a test (finding 3).
+3. **fcpa6 with R+'s first round** in both halves, with a test, and his known figure played again at full length (finding 3).
 4. **The line about a second try** (finding 4).
 5. **Rule 12's rows and `big-tree`'s own noise,** which the plan names as open itself.
 6. **`thinker` among copies of `big-tree`,** one short row. And one part of the exam played twice, on two machines.
 7. **The test against somebody who fools the council's notes,** played again with search under it. The plan asks for it too, and it isn't in the price yet.
 
 Points 1 to 4 are text and a small patch. With them, and with 5 and 6 coming out clean, my answer is yes.
+
+## How I would look for hidden holes with ten free machines for a day
+
+BR6 can't sit against a bot that thinks. But one thing helps a lot: **the thinker is the file before the flop and in pots of three. New holes can only be where it thinks,** after the flop in pots of two. In this order:
+
+1. **The perfect opponent at real spots. This first, about ten hours.**
+   - Take spots that the bot really reached. Ask it at every place of the rest of the hand what it does with every hand it could hold. Then its play there is written down completely, and the best answer to it can be worked out **exactly**. The engine has that part (`subgame::exploit`).
+   - Do the same with the plain file at the same spots. The figure is: how much more does a perfect opponent win from the thinker than from the file?
+   - My guess of the price, to be timed first: half a minute a river spot, ten minutes a turn spot. That makes 10,000 river spots in 2 hours and 2,000 turn spots in 8 hours, on ten machines.
+   - It sees every hole on the turn and river, odd bet sizes too if they are in the list. It doesn't see a trap that begins on the flop.
+2. **ABR6 against a copycat. The rest of the day.**
+   - **Straight against the thinker is too dear.** ABR6 needs 15 to 19 million hands. At 1 to 2 core seconds a hand that is 4,000 to 10,000 core hours, and ten machines have 960 a day. Starting from the attacker that was trained on the file, and thinking only where it can matter, may bring 2 million hands. If he finds nothing in so few, that proves little.
+   - **The cheaper way:** let the thinker answer a few hundred thousand spots, for all its hands at once. Train a small network to imitate it. Then ABR6 trains against the **copycat** at nearly full speed, a few core hours, starting from the attacker of the file. When he is done, he sits against the **real** thinker, 40,000 hands counted by the new way, about 20 core hours.
+   - **Why that is honest:** it doesn't matter where he learned. What he wins from the real one is really won. A bad copy can only make him find too little, never too much. A second round, with spots that this attacker likes to reach, makes the copy better there.
+3. **Both need a test of themselves, before the thinker's figure is read:** `cut`, but only after the flop in pots of two. If a method doesn't find its holes, then "found nothing" about the thinker says nothing.
+
+**The limit must be written down first,** for example "he wins no more from the thinker than from the file, two errors included". BR6's limit of 5 can't be taken over: on the lab files ABR6 found 3 to 12 times as much as BR6. For the same reason ABR6 would be the better look at plain files, too.
+
+## Tonight's deciding test (`search_road`): is its answer wrong anywhere?
+
+**No.** I read `PLAN.md` and `programs/verdict.py` as they were at 04:13 UTC, no row and no figure. The error is counted right (by table number), the pieces are whole, so slow hands don't fall out, and the five points are read in the right order. Four things its page should say:
+
+1. **A yes at `outside` is a yes about one stranger.** The exam's known bad bot, `thinker`, wins **+3.13 ± 0.37** at exactly this table, with the same file, and it costs nothing. So +2 there would be less than the bad bot has. Print the two side by side, and don't write "wins against strangers".
+2. **The brakes are blunter than the plan says.** It reckons with a spread of 0.7. On the lab files search had 1.0 to 1.8 at the weak tables. With 1.7 at `amateur`, a search that truly loses 2 there trips the brake only 1 time in 5. And 2 is what the exam refuses. The page should print the lower bound of every brake and say for which ones a loss of 2 isn't ruled out.
+3. **The check against chips is rough.** With 40,000 hands the chips have an error of about 3.5, so only a gap of 10 would be noticed. What speaks for the counting is rule 12 and this review, not that check.
+4. **`full` ahead of `river` needs no error bar by the rule.** If the two are equally good, the road goes on half the time. The page should show that difference with its error.
+
+One thing to do right: `verdict.py` would open the rows as soon as `outside` is complete. The plan says together, when all five have ended. So nobody should start it earlier.
 
 ## What I had against the first draft, and what became of it
 
@@ -143,7 +174,7 @@ $0, on one free machine with 4 cores, seeds 1,319,401 to 1,319,420. Weak players
 | `cut` and `pure` at six tables | 950,000 hands each | 413 |
 | `cut` against fcpa6, with each of his two first rounds | 3,000 hands each | 414 |
 | Exact checks of the council with something under it, on the third draft's program | 3,040 hands | 418 |
-| Made-up exams, by bell curve and by the helpers' real rows | up to 20 million exams | 417 |
+| Made-up exams, by bell curve and by the helpers' real rows, and the early look at fcpa6 | up to 20 million exams | 417 |
 | The raw rows of rule 9, of the noise and of the trial, read again with my own programs | | |
 
 **Begun and stopped, never read:** made-up bots against fcpa6 (too few hands to say anything), both bad bots against fcpa6 (too slow, only `cut` was played), a real quick searcher in both seatings (the author had measured it meanwhile), and council with `cut` under it against chips (hours too long, the exact checks took its place). Not played: BR6 on my lab files, and any real searcher in numbers.

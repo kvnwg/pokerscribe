@@ -15,6 +15,7 @@ What they found: `../REVIEW.md`. All $0. Seeds 1,319,401 to 1,319,420 ("exam-thi
 | `kit_verdict.py` | The same figures given to the third draft's own judge (`kit/kit.py` on `claude/exam-thinker-1`) | `python3 kit_verdict.py KIT_FOLDER` |
 | `third.py` | The third draft's table of chances reckoned again, with the cases it leaves out | `python3 third.py` (seconds) |
 | `spread.py` | How sure the third draft's spreads are | `python3 spread.py FOLDER`: `results/noise/*.jsonl` there, and `results/part-4/both-*.jsonl` as `part4-*.jsonl` |
+| `known.py` | Whether the known figure of today's best over R+ may be added, at the tables and for fcpa6, whose figure was read at an early look | `python3 known.py` |
 | `lean.py` | Forks minus chips over every run with chips in numbers, the reviewer's and the author's | `python3 lean.py` |
 | `exact_rows.sh`, `exact.py` | The council with something under it, on the third draft's program: two bots that must play alike must read alike to the last digit | the variables at its top; `python3 exact.py ROWS` |
 | `attacker_his.patch` | For measuring only: lets the attacker fcpa6 play another file before the flop than the bot's own | `git apply` in a copy |
