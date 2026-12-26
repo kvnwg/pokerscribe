@@ -43,6 +43,7 @@ fn rules_are_named_and_split_from_a_file_name() {
             tiny_check: false,
             small_folds: false,
             tiny_folds: false,
+            tiny_first_folds: false,
         }
     );
     let near = ReadRules {
@@ -963,7 +964,7 @@ fn the_small_bet_rules_keep_the_hand_on_the_tree_and_change_only_what_they_say()
         let solver = table_trained(n, 40, if cfg!(debug_assertions) { 300 } else { 3_000 });
         let with = |words: &str| table_play(&solver).with_read_rules(ReadRules::parse(words).unwrap());
         let (off, check, both, folds) = (table_play(&solver), with("tiny-check"), with("small-bets"), with("small-folds"));
-        let (tiny, tiny_only) = (with("tiny-bets"), with("tiny-folds"));
+        let (tiny, tiny_only, first_only) = (with("tiny-bets"), with("tiny-folds"), with("tiny-first-folds"));
         let mut rng = Rng::new(37 + n as u64);
         let (mut otherwise, mut called_around, mut cut, mut not_tiny) = (0, 0, 0, 0);
         for hand in 0..3_000 {
@@ -996,7 +997,10 @@ fn the_small_bet_rules_keep_the_hand_on_the_tree_and_change_only_what_they_say()
                 // Only tiny ones: the same cut as for all small bets, or none.
                 assert!(left(&tiny_only) == left(&folds) || left(&tiny_only) == left(&off));
                 not_tiny += (left(&tiny_only) != left(&folds)) as usize;
-                for (rule, base) in [(&folds, &off), (&both, &check), (&tiny, &check), (&tiny_only, &off)] {
+                // And only a street's first bet: a raise changes nothing.
+                let raised = real.history().iter().filter(|m| m.street == real.street() && matches!(m.action, Action::RaiseTo(_))).count() > 1;
+                assert_eq!(left(&first_only), if raised { left(&off) } else { left(&tiny_only) });
+                for (rule, base) in [(&folds, &off), (&both, &check), (&tiny, &check), (&tiny_only, &off), (&first_only, &off)] {
                     let (a, b) = (probs_of(base, &real, hole), probs_of(rule, &real, hole));
                     let moved = a.prob(Action::Fold) - b.prob(Action::Fold);
                     assert!((-1e-12..).contains(&moved));
@@ -1045,7 +1049,7 @@ fn the_small_bet_rules_keep_the_hand_on_the_tree_and_change_only_what_they_say()
 
 #[test]
 fn the_small_bet_rules_have_names() {
-    for words in ["tiny-check", "tiny-folds", "small-folds", "tiny-bets", "small-bets", "small-folds+tiny-folds", "small-bets+tiny-folds", "never-all-in+near-all-in+tiny-bets"] {
+    for words in ["tiny-check", "tiny-folds", "small-folds", "tiny-bets", "small-bets", "tiny-first-folds", "tiny-first", "small-folds+tiny-folds", "small-bets+tiny-folds", "never-all-in+near-all-in+tiny-bets"] {
         assert_eq!(ReadRules::parse(words).unwrap().name(), words);
     }
     assert_eq!(ReadRules::parse("tiny-check+tiny-folds").unwrap().name(), "tiny-bets");
