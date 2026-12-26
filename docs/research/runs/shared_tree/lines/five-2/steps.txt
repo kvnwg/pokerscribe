@@ -16,3 +16,14 @@
 2026-12-26T12:50:15Z learned-final-five.jsonl done, 11 s
 2026-12-26T12:53:43Z fcpa6-five.csv done
 2026-12-26T13:02:57Z wide-t-five.csv done
+2026-12-26T13:05:37Z five-b-curve-five.jsonl done, 104 s
+2026-12-26T13:07:51Z in-b-curve-five.jsonl done, 135 s
+2026-12-26T13:09:45Z five-third-curve-five.jsonl done, 114 s
+2026-12-26T13:11:52Z in-third-curve-five.jsonl done, 127 s
+2026-12-26T13:13:56Z five-lean-curve-five.jsonl done, 124 s
+2026-12-26T13:15:59Z in-lean-curve-five.jsonl done, 123 s
+2026-12-26T13:19:00Z folk-curve-five.jsonl done, 181 s
+2026-12-26T13:19:16Z formula-curve-five.jsonl done, 17 s
+2026-12-26T13:19:35Z amateur-curve-five.jsonl done, 19 s
+2026-12-26T13:19:49Z learned-curve-five.jsonl done, 14 s
+2026-12-26T13:19:49Z machine 2 finished, five long
