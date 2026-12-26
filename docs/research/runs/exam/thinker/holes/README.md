@@ -181,6 +181,41 @@ Whoever builds a menu on that figure has to say so when he plays `wide-h`.)
 | 7. Over-bets with the right hands | Only somebody very good | A perfect opponent gets 2 to 4 more from it on the river | No |
 | 8. Limp and re-raise | One sentence | No, it loses 9 | |
 
+### C: NO HOLE, on the river and on the turn (26 December, read once at 12:03 UTC, both streets whole)
+
+**A perfect opponent wins less from C than from its file: 14.0 ± 0.4 less on the river, 13.0 ± 0.7 less on the turn.** By the limit at the top of this page that is "no hole" on both. C is `over:streets=river&blind=0.2&known=0.01` with `tiny-first`, on
+`big-tree`. bb/100 with one standard error:
+
+| | River | Turn |
+| --- | --- | --- |
+| Deals, spots | 80,000 and 6,878 | 6,000 and 724 |
+| **Wins more in all from C than from its file, every size** | **-13.96 ± 0.36** (two errors: -14.69 to -13.24) | **-12.98 ± 0.74** (two errors: -14.47 to -11.50) |
+| The same with the file's sizes alone | -12.27 ± 0.34 | -11.29 ± 0.65 |
+| **By the limit** | **No hole** | **No hole** |
+| What his perfect play brings him from the file, every size: more than our file would win in his place | +42.4 ± 0.6 | +59.9 ± 2.4 |
+| What it brings him from C | +31.5 ± 0.5 | +50.1 ± 2.1 |
+
+- **C is harder to beat, but far from unbeatable.** Three quarters of what perfect play brings on the river are still there. On the lab file search on the river took nearly all of it away; that was a searcher which may do more than C (no `known=0.01`) on a much weaker file, so I can't say
+  which of the two is the reason.
+- **How -14.0 is made up:** his perfect play brings him 10.8 ± 0.4 less against C. The other 3.1 ± 0.1 is what C wins more from somebody who simply plays on as our file. That second part is a win among relatives and **isn't called strength**; the exam's own rows decide about that. None of them has been opened here.
+- **On the turn it is the river again:** C plays the turn as its file, and he can't steer it into rivers that would pay him.
+- **Not every spot is better.** In 1,360 of the 6,878 river spots he wins more from C than from its file, in 5,518 less. The limit asks for the sum. In every one of the 80 table numbers of the river the sum was below 0.
+
+**What this doesn't say:**
+
+- Nothing about pots of three or more (C doesn't think there) and nothing about a council that knows somebody. `C-open` is C for him, so the figures count for both.
+- He comes to the street with the hands that our file would hold. Somebody who has played otherwise before, so that C believes in the wrong hands, is seen only from the turn on.
+- Nothing about C5, D, D2 or `full`. C thinks on the river alone, the others also on the flop and the turn.
+
+**Checks:** no table number is missing or double. The main figures counted a second time without `candidate.py`, with the error taken from whole table numbers: -13.96 ± 0.35 and -12.98 ± 0.73. The exam's engine (`0a654b59c`) is a little newer than the one that played here: C's mark is the same
+on both, and eight counted table numbers (2 river, 6 turn) played again on it give the same digits. The turn was stopped once by a two-hour limit and went on with the same command. The turn's error came out larger than I had guessed (0.7, not 0.5), which changes nothing.
+
+**For the exam's settings**, tried with the kit of `0a654b59c`, which takes it. It can only take a yes back, never give one:
+
+```
+"hole finder": {"holds": true, "said": "On the river he wins 14.0 ± 0.4 bb/100 less from C than from its file, on the turn 13.0 ± 0.7 less, so there is no hole by his limit. C isn't unbeatable: his perfect play still brings him 31.5 on the river, against 42.4 from the file."}
+```
+
 ### C sits the exam first: river thinking alone, one machine, about 2 hours (26 December, 09:50 UTC, before any counted deal of it)
 
 **C** plays as its file before the river and thinks there alone, never making a move that the file makes less than one time in a hundred (`over:streets=river&blind=0.2&known=0.01`).
