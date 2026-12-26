@@ -104,6 +104,14 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
         let reader = Arc::new(outside::plcp::reader::Reader::named(rest)?);
         return Ok(Opened { leaves: Some(reader.clone()), ..opened(reader, 0) });
     }
+    if let Some(rest) = name.strip_prefix(quick::cut::PREFIX) {
+        let (share, name) = quick::cut::Cut::split(rest)?;
+        let of = strategy(name)?;
+        return Ok(opened(Arc::new(quick::cut::Cut::new(share, of.strategy)), of.ante));
+    }
+    if let Some(rest) = name.strip_prefix(quick::PREFIX) {
+        return Ok(opened(Arc::new(quick::Quick::named(rest)?), 0));
+    }
     if let Some(rest) = name.strip_prefix("blueprint:") {
         let (path, tables, load, read) = split_options(rest).map_err(|e| format!("{name}: {e}"))?;
         let path = Path::new(path);

@@ -447,6 +447,10 @@ fn lbr6_with_counts(args: &[String]) -> ExitCode {
         if let Some(r) = search::agents::nearer_reader(spec) {
             return Some(r.map(|(nearer, _)| lbr6::Opponent::new(spec, nearer)));
         }
+        // The quick bot, and any strategy without its rare moves.
+        if spec.starts_with(quick::PREFIX) || spec.starts_with(quick::cut::PREFIX) {
+            return Some(search::agents::strategy(spec).map(|o| lbr6::Opponent::new(spec, o.strategy)));
+        }
         // Search over any strategy: its base opens by its own name.
         if let Some(r) = search::agents::over_reader(spec) {
             return Some(r.map(|(over, _)| {

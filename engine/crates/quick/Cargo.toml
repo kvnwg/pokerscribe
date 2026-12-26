@@ -1,0 +1,14 @@
+[package]
+name = "quick"
+version = "0.1.0"
+edition = "2021"
+description = "The quick bot: the bot of docs/research/runs/week_bot as a library, with switches for its training and its play, and as a strategy that attackers can read."
+publish = false
+
+[dependencies]
+lbr = { path = "../lbr" }
+nlhe = { path = "../nlhe" }
+
+[[bin]]
+name = "quick"
+path = "src/bin/quick.rs"

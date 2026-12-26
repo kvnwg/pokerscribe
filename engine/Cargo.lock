@@ -754,6 +754,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "quick"
+version = "0.1.0"
+dependencies = [
+ "lbr",
+ "nlhe",
+]
+
+[[package]]
 name = "quote"
 version = "1.0.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -849,6 +857,7 @@ dependencies = [
  "nlhe",
  "oppmodel",
  "outside",
+ "quick",
  "rayon",
  "serde",
  "serde_json",

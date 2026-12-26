@@ -1,0 +1,88 @@
+# The quick bot: what has a bot made in two hours that ours lacks?
+
+26 December 2026, $0. Nothing here adopts a version or changes a gate. ± is one standard error, wins are bb/100 (big blinds per 100 hands), 100 big blinds each, no rake.
+
+**The plan below was written and pushed before the first counted hand.**
+
+## Like you're five
+
+An assistant made a poker bot in two hours, without looking at ours. It is about as good as our best bot, which had practised about twenty times as long, and it wins more from people who play badly. So: what does it do better? And is there a catch, a hole that a clever thief would find?
+
+- **The bot** (`../week_bot/`) is ours to take from. The sealed one stays as it is; the changed ones here are other bots with other names.
+- **The catch we look for first:** a thief who has read the bot's whole book and knows what it does with every hand. Our own bot loses about 40 to him with ordinary bets and about 340 with any bets.
+
+## What is different in it
+
+1. It forgets most of the hand: a short description of the situation, not the whole betting line.
+2. Every bet size is stretched at random in practice.
+3. With a chance of 7% each other seat plays loosely for the whole hand.
+4. At the table it drops moves it would play less than a fifth of the time.
+5. It solves the river between two players on the spot.
+
+## The programs
+
+- `engine/crates/quick`: the bot as a library. `quick:FILE?groups=GROUPS[&river=off][&clean=0.1]` seats it anywhere, also for the attackers. `cut:0.2:NAME` is its rule 4 for any other bot.
+- **Is it the same bot?** `programs/check/` plays 6,000 hands, half of them with random bets, and asks both the sealed bot's own code and the crate at each of 65,898 decisions. Before the river, and on rivers of more than two: never a difference. On solved rivers (2,729 decisions) the two mixes are apart by 0.001 on average for hands really in play,
+  from rounding, and by 0.018 for hands that hardly ever come there (one solve answers for all hands; the sealed bot solves for each and gives such a hand a little weight first). The card groups come out byte for byte the same.
+- `programs/helper.sh`: one part on one free machine. `programs/read.py`: every figure and verdict.
+
+## The plan
+
+### 1. Can a smart attacker take it apart?
+
+LBR6 alone against five of the bot; he knows its chances for every hand. The same deals against every bot. Sizes as in every exam: `fcpa6` 100,000 deals, `wide-t` 22,000 (each played from all six seats).
+
+- `fcpa6` needs somebody's play before the flop. **Two readings:** with the play of the bot he attacks (`own`), and with `big-tree`'s against both (`same`). `same` is the one that counts for the comparison; `own` comes first because it needs no file.
+- **Yes, "no more than ours"**: what he wins more from it than from `big-tree`, plus 2.5 errors, is at most 10 (`fcpa6`, `same`) and 20 (`wide-t`): the exam's limits. **"Far more"**: the difference minus 2.5 errors is over the limit. Between them: not settled.
+- Then, on the first 50,000 and 11,000 of the same deals, the bot with rare moves dropped under 10%, and with none dropped: what rule 4 costs against him.
+
+### 2. Why does it win more at weak tables?
+
+The same seat, cards and people for all, at `formula`, `amateur`, `learned` (the exam's tuning people, 1,316,671) and the folk's open people (1,317,849). Sessions of 300 hands, 5,000 a table, 1.5 million hands a bot and table. The unit is the session.
+
+| Bot in the seat | |
+|---|---|
+| `sealed` | as it is |
+| `clean-10`, `clean-0` | rare moves dropped under 10%, and none dropped |
+| `big-tree`, `big-tree-cut` | our file alone, and with the same rule at 20% |
+
+"Without the river solver" can't be asked of the sealed file: its maker left the learned rivers of two out. It is asked of the bot trained again (question 3), where they are kept.
+
+**What counts:** the difference of two bots over all four tables, each table a quarter. Clear is 2.5 errors. A single table is reported and called clear only at 3.
+
+### 3. Which part of the training does it?
+
+Trained again with the sealed bot's recipe and rounds (795.7 million, about 90 minutes), one thing changed at a time:
+
+| Name | Training | Seed |
+|---|---|---|
+| `again` | nothing changed: the yardstick, and a check that the recipe repeats | 1,319,561 |
+| `no-loose` | no loose seats | 1,319,562 |
+| `no-stretch` | the menu's sizes only | 1,319,563 |
+| `again-2` | nothing changed, another seed: how much is luck of one training | 1,319,564 |
+
+Each: the four weak tables, 3,000 sessions each (the first of question 2's), `fcpa6` with `own` play 50,000 deals and `wide-t` 11,000 (the first of question 1's), and alone among five of the sealed bot, 3,000 sessions. `again` also without the river solver at the weak tables.
+
+**What counts:** against the mean of the two `again`. A part of the recipe matters if the difference is over 2.5 errors, the distance between the two `again` counted as an error too.
+
+### 4. Does it grow?
+
+`long`: the same recipe, six times the rounds (4,774 million, about 9 hours). `long-400`: the same with 400 card groups in place of 200. Tested as in question 3, and among five of `big-tree`, 5,000 sessions beside the sealed bot and `big-tree` on the same cards. The state after a third (twice the sealed bot's rounds) is kept and tested too.
+
+**"It grows"**: `long` wins more than the sealed bot among five of `big-tree` and at the weak tables by 2.5 errors in at least one and loses clearly in neither, and the attackers don't win clearly more from it. Matches among relatives (five of the sealed bot) are reported and never called strength.
+
+### 5. How does it stand among real strangers?
+
+Alone among five of the outside bot's file, beside `big-tree` in the same seat on the same cards: 12,000 sessions, 3.6 million hands each.
+
+### Seeds, block `quick-bot`
+
+| | |
+|---|---|
+| `fcpa6` / `wide-t` | 1,319,551 / 1,319,552 |
+| formula, amateur, learned, folk | 1,319,553 to 1,319,556 |
+| among five of the sealed bot / of `big-tree` / of the outside bot | 1,319,557 / 1,319,558 / 1,319,559 |
+| trainings | `again` 1,319,561, `no-loose` 1,319,562, `no-stretch` 1,319,563, `again-2` 1,319,564, `long` 1,319,565, `long-400` 1,319,566 |
+| practice and speed, never counted | 1,319,611 to 1,319,620 |
+
+**My guess, written down before the first counted hand:** the attackers win clearly more from it than from ours, mostly because of rule 4; at weak tables the loose seats and rule 4 are what helps; it grows with more rounds. A practice run of 512 deals, not counted, has already hinted at the first (`fcpa6` 108 ± 19).

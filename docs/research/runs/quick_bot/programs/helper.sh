@@ -1,0 +1,94 @@
+#!/bin/bash
+# One part of ../README.md on a machine of its own. $0, 4 cores, 15 GB of memory, 15 GB of disk. From the repository's root:
+#   PART=again bash docs/research/runs/quick_bot/programs/helper.sh        (the same command goes on after a stop)
+#   again no-loose no-stretch again-2    trains 90 minutes, then plays about 130: attackers, weak tables, five of the sealed bot
+#   long long-400                        trains 9 hours (state saved every 30 minutes; long-400 needs 25 GB of disk), then plays about 3. With big-tree's file there also among five of it
+#   weak-formula weak-amateur weak-learned weak-folk    the sealed bot with less of rule 4: one table each, about 70 minutes
+#   attack                               the attackers against the sealed bot: 95 minutes, and 95 more with less of rule 4
+#   weak-big attack-big                  the same rows for big-tree        needs big-tree's file
+#   strangers                            among five of the outside bot     needs big-tree's file and makes the outside bot's (28.3 GB fetched twice, 50 minutes)
+# big-tree's file has to stand at ~/bots/big-tree/strategy.bps (or BIG_FILE=): the manager knows how. It never goes into a repository.
+# It builds the engine and the card groups (10 minutes), plays its rows and packs them UNREAD into docs/research/runs/quick_bot/rows/PART/. Commit that folder. Nothing else runs beside it.
+set -uo pipefail
+PART=${PART:?which part}; HERE=$PWD/docs/research/runs/quick_bot; export L=${L:-$HOME/quick}; mkdir -p "$L"; export OUT=$L/rows/$PART; mkdir -p "$OUT"
+say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$OUT/steps.txt"; }
+BIG_FILE=${BIG_FILE:-$HOME/bots/big-tree/strategy.bps}
+case $PART in weak-big|attack-big|strangers) NEEDS_BIG=1;; *) NEEDS_BIG=;; esac
+if [ -n "$NEEDS_BIG" ]; then
+  [ -s "$BIG_FILE" ] || { echo "the bot's file isn't at $BIG_FILE: ask the manager"; exit 1; }
+fi
+echo 1 > /proc/sys/vm/overcommit_memory 2> /dev/null
+# The same play as an ordinary build, faster: our own machines have these instructions.
+export CARGO_TARGET_DIR=$L/target RUSTFLAGS="-C target-cpu=x86-64-v3"
+(cd engine && cargo build --release -p quick && cargo build --release -p search --bin search && cargo build --release -p folk --example stranger) || exit 1
+[ "$PART" != strangers ] || (cd engine && cargo build --release -p outside) || exit 1
+export BIN=$CARGO_TARGET_DIR/release; Q=$BIN/quick
+BOT=docs/research/runs/week_bot/bot/weekbot.bin.xz
+[ -s "$L/sealed.bin" ] || { xz -dc $BOT > "$L/sealed.new" && mv "$L/sealed.new" "$L/sealed.bin"; } || exit 1
+groups() { [ -s "$L/groups$1.bin" ] || { say "card groups $1"; "$Q" groups "$L/groups$1.new" --groups "$1" 2>&1 | tail -1 && mv "$L/groups$1.new" "$L/groups$1.bin"; }; }
+groups 200 || exit 1
+(cd "$L" && sha256sum -c - <<< "c9f611e514ed819862ef6ca208357668fb1b09dec7fef705359fc7194234aeaf  sealed.bin
+7f6da186f6424c4d25b7d0e55f5224ad97d21414bf56c5f2aac4ca9e2f0de0a4  groups200.bin") || { echo "not the sealed bot"; exit 1; }
+export SEALED="quick:$L/sealed.bin?groups=$L/groups200.bin"
+big() {
+  [ "$(sha256sum "$BIG_FILE" | cut -c1-8)" = 05a2ae68 ] || { echo "$BIG_FILE is another file"; return 1; }
+  [ -s "$L/k200/flop.abs" ] || (cd engine && cargo build --release -p abstraction) && [ -s "$L/k200/flop.abs" ] || "$BIN/abstraction-build" build --out "$L/k200" --buckets 200 --threads 4 || return 1
+  export BIG="blueprint:$BIG_FILE?tables=$L/k200&read=never-all-in+near-all-in&map=1"
+}
+[ -z "$NEEDS_BIG" ] || big || exit 1
+# made NAME GROUPS SEED ROUNDS [options]: trains it unless it is there. NAME.bin is the bot, NAME-river.bin keeps the rivers of two, NAME-third.bin is the state after a third.
+made() {
+  local name=$1 g=$2 seed=$3 rounds=$4; shift 4
+  [ -s "$L/$name.bin" ] && return
+  groups "$g" || return 1
+  if [ ! -s "$L/$name.sums" ]; then
+    say "training $name"
+    "$Q" train "$L/groups$g.bin" "$L/$name.sums" --rounds "$rounds" --seed "$seed" --keep 30 "$@" 2>> "$OUT/$name-training.txt" || return 1
+  fi
+  say "trained $name"
+  if [ -s "$L/$name.sums.s20" ]; then "$Q" export "$L/groups$g.bin" "$L/$name.sums.s20" "$L/$name-third.bin" $CUT --river off >> "$OUT/$name-training.txt" && rm "$L/$name.sums.s20" || return 1; fi
+  "$Q" export "$L/groups$g.bin" "$L/$name.sums" "$L/$name-river.bin" $CUT --river on >> "$OUT/$name-training.txt" || return 1
+  "$Q" export "$L/groups$g.bin" "$L/$name.sums" "$L/$name.new" $CUT --river off >> "$OUT/$name-training.txt" && mv "$L/$name.new" "$L/$name.bin" && rm "$L/$name.sums"
+  sha256sum "$L/$name"*.bin >> "$OUT/$name-training.txt"
+}
+CUT="--seen 200 --few 30"
+source "$HERE/programs/rows.sh"
+bot() { echo "quick:$L/$1.bin?groups=$L/groups${2:-200}.bin"; }
+WEAK="formula amateur learned folk"
+# one trained bot's tests: NAME GROUPS
+tests() {
+  attack "$1" fcpa6 "$(bot "$1" "$2")" 0 50000 && attack "$1" wide-t "$(bot "$1" "$2")" 0 11000 || return 1
+  for t in $WEAK; do table "$1" "$t" "$(bot "$1" "$2")" 0 3000 || return 1; done
+  table "$1" five-sealed "$(bot "$1" "$2")" 0 3000
+}
+# among five of big-tree, if its file is there: the named bots, the sealed one and big-tree itself: NAME GROUPS NAME GROUPS ...
+among_big() {
+  [ -s "$BIG_FILE" ] || { say "big-tree's file isn't here: its table is left out"; return 0; }
+  big || return 1
+  for ((from = 0; from < 5000; from += 1000)); do
+    for ((k = 1; k < $#; k += 2)); do table "${!k}" five-big "$(bot "${!k}" "${@:k+1:1}")" $from $((from + 1000)) || return 1; done
+    table sealed five-big "$SEALED" $from $((from + 1000)) && table big-tree five-big "$BIG" $from $((from + 1000)) || return 1
+  done
+}
+case $PART in
+  again)      made again 200 1319561 795.7 && tests again 200 && for t in $WEAK; do table again-no-river "$t" "$(bot again-river)&river=off" 0 3000 || exit 1; done;;
+  no-loose)   made no-loose 200 1319562 795.7 --loose 0 && tests no-loose 200;;
+  no-stretch) made no-stretch 200 1319563 795.7 --stretch off && tests no-stretch 200;;
+  again-2)    made again-2 200 1319564 795.7 && tests again-2 200;;
+  long)       made long 200 1319565 4774 --snaps 20 && tests long 200 && among_big long 200 long-third 200 && tests long-third 200;;
+  long-400)   made long-400 400 1319566 4774 --snaps 20 --cells 260 && tests long-400 400 && among_big long-400 400;;
+  weak-formula|weak-amateur|weak-learned|weak-folk)
+    t=${PART#weak-}
+    for from in 0 1000 2000 3000 4000; do for x in "sealed " "clean-0 &clean=0" "clean-10 &clean=0.1"; do table "${x%% *}" "$t" "$SEALED${x#* }" $from $((from + 1000)) || exit 1; done; done;;
+  weak-big)   for t in $WEAK; do table big-tree "$t" "$BIG" 0 5000 && table big-tree-cut "$t" "cut:0.2:$BIG" 0 5000 || exit 1; done;;
+  attack)     attack sealed fcpa6 "$SEALED" 0 100000 && attack sealed wide-t "$SEALED" 0 22000 &&
+              for x in "clean-0 &clean=0" "clean-10 &clean=0.1"; do attack "${x%% *}" fcpa6 "$SEALED${x#* }" 0 50000 && attack "${x%% *}" wide-t "$SEALED${x#* }" 0 11000 || exit 1; done;;
+  attack-big) attack big-tree fcpa6 "$BIG" 0 100000 && attack big-tree wide-t "$BIG" 0 22000 && PLAY=$BIG attack sealed-same fcpa6 "$SEALED" 0 100000;;
+  strangers)
+    [ -s "$L/B/B-small.plcp" ] || BIN=$BIN bash docs/research/runs/outside_bot/small/get.sh "$L/B" 4 || exit 1
+    export B="plcp:$L/B/B-small.plcp?tables=$L/B/buckets-200"
+    for ((from = 0; from < 12000; from += 1000)); do table sealed five-outside "$SEALED" $from $((from + 1000)) && table big-tree five-outside "$BIG" $from $((from + 1000)) || exit 1; done;;
+  *) echo "no part is called $PART"; exit 1;;
+esac || { say "PART $PART STOPPED"; exit 1; }
+to=$HERE/rows/$PART; mkdir -p "$to"; say "PART $PART DONE, unread: commit $to"
+tar cJf "$to/rows.tar.xz" -C "$OUT" .
