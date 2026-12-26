@@ -2,6 +2,8 @@
 
 **Written on 26 December 2026, 06:50 UTC, before a hand was played. The rows aren't in yet.** Nothing here changes a gate or adopts a version.
 
+**News from 07:09 UTC, before these rows were in:** against ordinary people the second rule costs 3.0 ± 0.3, so `small-bets` is out by the rule of `runs/adapting/` (step N), and a narrower form, `tiny-bets`, is judged there. This test is read all the same, once and by its own rule: it says what the wider form does among strangers.
+
 ## Like you're five
 
 Our file knows no bet smaller than a third of the pot. Somebody who bets one chip therefore gets far too many folds from it. Two free rules mend that: a tiny bet is answered like a check, and against any other bet smaller than the ones it knows the file folds less often (`read=never-all-in+near-all-in+small-bets`, on `claude/people-kind-1`, commit c57637a0b). They were built against people who play that trick. Here we ask the other question: **does the mend cost anything against everybody else?**
