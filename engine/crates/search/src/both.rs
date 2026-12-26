@@ -20,6 +20,13 @@
 //! - `both:rest=late:COUNCIL|SEARCHER`: the same, but only on the turn and the river.
 //!
 //! Why: `docs/research/runs/one_bot/RESULTS.md`, "Where it comes from".
+//!
+//! **Whose hands the searcher thinks of** ([`crate::council_river::Word`]), another word before the two names, off unless named, and not beside `rest=`:
+//!
+//! - `both:hands=posterior:COUNCIL|SEARCHER`: at a decision where the council is open the searcher takes the other player's hands at the round's start from the
+//!   council's models, by its notes as they were when the hand began, not from its own reading with a blind share. On every street it searches. Where
+//!   the council is shut it is the searcher as ever. `equal` in place of `posterior`: every kind of model counts the same; `+0.2` behind either: with that blind
+//!   share. SEARCHER must be an `over:` name. (`docs/research/runs/council_guess/README.md`.)
 
 use std::sync::Arc;
 
@@ -31,6 +38,8 @@ use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Street};
 
 use crate::agents::{visible_state, Shared};
+use crate::council_river::{Mix, Word};
+use crate::over::Over;
 
 pub const PREFIX: &str = "both:";
 
@@ -57,16 +66,32 @@ impl Rests {
     }
 }
 
-/// What follows [`PREFIX`]: when the searcher rests, and the two names.
-pub fn split(rest: &str) -> Result<(Rests, &str, &str), String> {
-    let (rests, rest) = match rest.strip_prefix("rest=") {
-        None => (Rests::Never, rest),
-        Some(x) => match x.split_once(':') {
-            Some(("open", names)) => (Rests::Open, names),
-            Some(("late", names)) => (Rests::Late, names),
+/// What stands before the two names.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Words {
+    /// `rest=`.
+    pub rests: Rests,
+    /// `hands=`: how the kinds of models are put together.
+    pub hands: Option<Mix>,
+}
+
+/// What follows [`PREFIX`]: the words before the two names, and those.
+pub fn split(rest: &str) -> Result<(Words, &str, &str), String> {
+    let (words, rest) = if let Some(x) = rest.strip_prefix("rest=") {
+        match x.split_once(':') {
+            Some(("open", names)) => (Words { rests: Rests::Open, hands: None }, names),
+            Some(("late", names)) => (Words { rests: Rests::Late, hands: None }, names),
             _ => return Err("both:rest=open:COUNCIL|SEARCHER or both:rest=late:COUNCIL|SEARCHER".into()),
-        },
+        }
+    } else if let Some(x) = rest.strip_prefix("hands=") {
+        let (mix, names) = x.split_once(':').ok_or("both:hands=posterior:COUNCIL|SEARCHER")?;
+        (Words { rests: Rests::Never, hands: Some(Mix::parse(mix)?) }, names)
+    } else {
+        (Words::default(), rest)
     };
+    if ["rest=", "hands="].iter().any(|word| rest.starts_with(word)) {
+        return Err("both: takes one word, rest= or hands=, not two".into());
+    }
     let (council, searcher) = rest.split_once('|').ok_or("both:COUNCIL|SEARCHER, two whole names")?;
     // The file, how it is read and its patch must be the same: elsewhere "the council plays as the file" would not mean the searcher's file.
     let base = searcher.split_once('@').map_or(searcher, |x| x.1);
@@ -85,7 +110,7 @@ pub fn split(rest: &str) -> Result<(Rests, &str, &str), String> {
             return Err(format!("the council has the patch {} and the searcher {}: one for both", patch.unwrap_or("none"), on.unwrap_or("none")));
         }
     }
-    Ok((rests, council, searcher))
+    Ok((words, council, searcher))
 }
 
 /// Chances of moves, as they come: the same move may stand there twice.
@@ -113,7 +138,12 @@ pub struct Both {
     council: Arc<Council>,
     searcher: Shared,
     rests: Rests,
+    /// The searcher again, for whoever tells it the others' hands, and how the council does that ([`Both::telling`]).
+    told: Option<(Arc<Searcher>, Mix)>,
 }
+
+/// A searcher over any strategy.
+pub type Searcher = Over<dyn Strategy + Send + Sync>;
 
 impl Both {
     /// The council must be a fixed one (`salt=N`): only that says its chances for any hand.
@@ -121,7 +151,20 @@ impl Both {
         if !council.is_fixed() {
             return Err("the council must be a fixed one: give it salt=N".into());
         }
-        Ok(Both { council, searcher, rests: Rests::Never })
+        Ok(Both { council, searcher, rests: Rests::Never, told: None })
+    }
+
+    /// The bot whose council tells `searcher` what the others hold wherever it is open, by `mix`.
+    pub fn telling(council: Arc<Council>, searcher: Arc<Searcher>, mix: Mix) -> Result<Both, String> {
+        Ok(Both { told: Some((Arc::clone(&searcher), mix)), ..Both::new(council, searcher)? })
+    }
+
+    /// The searcher for a hand that begins with these notes: the one for all hands, or one that asks this council.
+    fn for_a_hand(&self, notes: Option<Frozen>) -> Shared {
+        match (&self.told, notes) {
+            (Some((over, mix)), Some(notes)) => Arc::new(over.helped_by(Arc::new(Word::new(Arc::clone(&self.council), notes, *mix)))),
+            _ => Arc::clone(&self.searcher),
+        }
     }
 
     /// The same, with a searcher that rests there.
@@ -176,6 +219,8 @@ pub fn in_rows(strategy: &(dyn Strategy + Send + Sync), public: &PublicState<'_>
 pub struct Seated {
     both: Arc<Both>,
     adviser: Adviser,
+    /// The searcher in this hand.
+    searcher: Shared,
     /// The last decision, and whose it was.
     said: Chances,
     from: From,
@@ -184,7 +229,7 @@ pub struct Seated {
 impl Seated {
     pub fn new(both: Arc<Both>) -> Seated {
         let adviser = Adviser::new(Arc::clone(&both.council));
-        Seated { both, adviser, said: vec![], from: From::Searcher }
+        Seated { searcher: Arc::clone(&both.searcher), both, adviser, said: vec![], from: From::Searcher }
     }
 
     pub fn begin_session(&mut self, session: u64) {
@@ -193,6 +238,9 @@ impl Seated {
 
     pub fn begin_hand(&mut self, view: &View<'_>) {
         self.adviser.begin_hand(view);
+        if self.both.told.is_some() {
+            self.searcher = self.both.for_a_hand(Some(self.adviser.frozen(view)));
+        }
     }
 
     pub fn end_hand(&mut self, view: &View<'_>) {
@@ -209,13 +257,19 @@ impl Seated {
             return (said, From::Council);
         }
         let mut probs = ActionProbs::new();
-        self.both.searcher.action_probs(&public, view.hole(), &mut probs);
+        self.searcher.action_probs(&public, view.hole(), &mut probs);
         (probs.as_slice().to_vec(), From::Searcher)
     }
 
     /// The council's chances alone, for a hand in which nobody shall think. In place of [`Seated::chances`].
     pub fn without_thinking(&mut self, view: &View<'_>) -> Chances {
         self.adviser.chances(view)
+    }
+
+    /// The bot as a strategy in the hand that has just begun, `view` its first look at it: what it knows is what it knows here, and the two share their solves.
+    pub fn laid_open(&self, view: &View<'_>) -> Read {
+        let council = Asked::Seated(Arc::new(AsSeated::new(Arc::clone(&self.both.council), Some(self.adviser.frozen(view)))));
+        Read { both: Arc::clone(&self.both), searcher: Arc::clone(&self.searcher), council: Some(council) }
     }
 
     /// The council behind the chair, with its notes.
@@ -272,6 +326,8 @@ pub fn agent(name: &str, both: Arc<Both>) -> Agent {
 /// The bot as a strategy, for whoever reads its chances for every hand.
 pub struct Read {
     both: Arc<Both>,
+    /// The searcher with the notes it is read with.
+    searcher: Shared,
     /// `None` if it would never say anything but the file's moves.
     council: Option<Asked>,
 }
@@ -297,7 +353,7 @@ impl Read {
     /// For somebody who sits at the table as a stranger: it knows nobody.
     pub fn new(both: Arc<Both>) -> Read {
         if both.council.is_shut_to_strangers() {
-            return Read { both, council: None };
+            return Read { searcher: Arc::clone(&both.searcher), both, council: None };
         }
         Read::knowing(both, None)
     }
@@ -307,14 +363,15 @@ impl Read {
     /// were the searcher's. And it asks the file about a table with other chairs, where a bet the file doesn't know is rounded in another way, so
     /// a silent council would look as if it spoke.
     pub fn knowing(both: Arc<Both>, notes: Option<Frozen>) -> Read {
+        let searcher = both.for_a_hand(notes.clone());
         let council = Asked::Seated(Arc::new(AsSeated::new(Arc::clone(&both.council), notes)));
-        Read { both, council: Some(council) }
+        Read { both, searcher, council: Some(council) }
     }
 
     /// Where `council` says what its council does with every hand, by a reading of its own. Only to hold it against [`Read::knowing`].
     pub fn by(both: Arc<Both>, council: Shared) -> Read {
         assert!(both.rests == Rests::Never, "nobody but AsSeated says whether the council is open");
-        Read { both, council: Some(Asked::Other(council)) }
+        Read { searcher: Arc::clone(&both.searcher), both, council: Some(Asked::Other(council)) }
     }
 
     /// Whether the council plays this hand at `public`: it isn't the searcher's.
@@ -332,24 +389,24 @@ impl Read {
 
 impl Strategy for Read {
     fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
-        let Some(council) = &self.council else { return self.both.searcher.action_probs(public, hole, out) };
+        let Some(council) = &self.council else { return self.searcher.action_probs(public, hole, out) };
         if self.is_the_councils(council, public, hole, &mut ActionProbs::new()) {
             council.chances().action_probs(public, hole, out)
         } else {
-            self.both.searcher.action_probs(public, hole, out)
+            self.searcher.action_probs(public, hole, out)
         }
     }
 
     fn action_prob_for_range(&self, public: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
         // The council is asked about all of them at once here, so asking hand by hand afterwards costs next to nothing.
-        let Some(council) = &self.council else { return self.both.searcher.action_prob_for_range(public, action, hands, out) };
+        let Some(council) = &self.council else { return self.searcher.action_prob_for_range(public, action, hands, out) };
         council.chances().action_prob_for_range(public, action, hands, out);
         let mut probs = ActionProbs::new();
         let quiet: Vec<usize> = (0..hands.len()).filter(|&i| !self.is_the_councils(council, public, hands[i], &mut probs)).collect();
         if !quiet.is_empty() {
             let asked: Vec<[Card; 2]> = quiet.iter().map(|&i| hands[i]).collect();
             let mut p = vec![0.0; asked.len()];
-            self.both.searcher.action_prob_for_range(public, action, &asked, &mut p);
+            self.searcher.action_prob_for_range(public, action, &asked, &mut p);
             quiet.into_iter().zip(p).for_each(|(i, x)| out[i] = x);
         }
     }

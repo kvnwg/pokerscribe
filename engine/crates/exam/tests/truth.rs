@@ -135,6 +135,72 @@ fn a_player_asked_many_times_shows_its_chances() {
     assert_eq!(silent.chances(&public, Action::Check, &hands.list, &some)[7], 0.0);
 }
 
+/// It bets with high cards and checks with low ones, a big bet with the highest and a small one otherwise. And it goes on playing the first hand it was
+/// asked about, whatever it holds later.
+#[derive(Clone)]
+struct Stuck(Option<[u8; 2]>);
+
+const HIGH: u8 = 13;
+
+fn height(hand: [u8; 2]) -> u8 {
+    hand[0] / 4 + hand[1] / 4
+}
+
+/// Its chances with a hand: of a bet, and of each size.
+fn stuck(view: &View<'_>, hand: [u8; 2]) -> (f64, Vec<Action>) {
+    let to = |share: f64| view.raise_to(view.max_bet() + (share * view.pot() as f64) as u32);
+    let from = if height(hand) > HIGH { 8 } else { 3 };
+    (if height(hand) > 8 { 0.5 } else { 0.0 }, (from..from + 5).map(|k| to(k as f64 / 10.0)).collect())
+}
+
+impl Player for Stuck {
+    fn act(&mut self, view: &View<'_>) -> Action {
+        let hand = *self.0.get_or_insert(view.hole());
+        let (bet, sizes) = stuck(view, hand);
+        let mut rng = view.rng();
+        if (rng.next_u64() >> 11) as f64 / (1u64 << 53) as f64 >= bet { view.check_or_fold() } else { sizes[rng.below(5) as usize] }
+    }
+}
+
+#[test]
+fn a_player_with_moods_is_asked_anew_each_time_and_its_sizes_tell_its_hand() {
+    let state = river();
+    let public = PublicState::new(&state);
+    let hands = Hands::on(state.board());
+    let agent = || Agent::of("stuck", Stuck(None));
+    let says = |view: &View<'_>| {
+        let (bet, sizes) = stuck(view, view.hole());
+        std::iter::once((view.check_or_fold(), 1.0 - bet)).chain(sizes.into_iter().map(|a| (a, bet / 5.0))).collect()
+    };
+    let (asked, told) = (Weak::moody(agent(), 400, 5), Weak::says(agent(), Arc::new(says)));
+    let weights: Vec<f64> = hands.list.iter().map(|&h| if height(h) == 5 { 0.0 } else { 1.0 + (h[0] % 3) as f64 }).collect();
+    let (a, b) = (asked.moves(&public, &hands.list, &weights), told.moves(&public, &hands.list, &weights));
+    assert_eq!(a.iter().map(|m| m.0).collect::<Vec<_>>(), b.iter().map(|m| m.0).collect::<Vec<_>>());
+    // Ten sizes, five of them only with high hands, became three.
+    assert_eq!(b.len(), 4);
+    let mut all = [0.0; 4];
+    for (h, &hand) in hands.list.iter().enumerate() {
+        let sum: f64 = b.iter().map(|m| m.1[h]).sum();
+        assert!((sum - (weights[h] > 0.0) as u8 as f64).abs() < 1e-9, "{hand:?} {sum}");
+        for (k, (x, y)) in a.iter().zip(&b).enumerate() {
+            assert!((x.1[h] - y.1[h]).abs() < 5.0 * (0.25f64 / 400.0).sqrt(), "{hand:?} {k}: {} {}", x.1[h], y.1[h]);
+            all[k] += weights[h] * y.1[h];
+        }
+        // The smallest third of the bets never comes with a high hand, the biggest never with a low one.
+        assert!(if height(hand) > HIGH { b[1].1[h] == 0.0 } else { b[3].1[h] == 0.0 }, "{hand:?}");
+    }
+    let bets: f64 = all[1..].iter().sum();
+    assert!(all[1..].iter().all(|x| (x / bets - 1.0 / 3.0).abs() < 1e-9), "each a third of the bets: {all:?}");
+    // What it says of a bet that was made: only the hands that bet about so much, each by its own chance.
+    let sized = |share: f64| Action::RaiseTo((share * state.pot() as f64) as u32);
+    let (small, big) = (told.chances(&public, sized(0.3), &hands.list, &weights), told.chances(&public, sized(1.3), &hands.list, &weights));
+    assert!(hands.list.iter().enumerate().all(|(h, &x)| (small[h] > 0.0) == (weights[h] > 0.0 && (9..=HIGH).contains(&height(x)))));
+    assert!(hands.list.iter().enumerate().all(|(h, &x)| (big[h] > 0.0) == (weights[h] > 0.0 && height(x) > HIGH)));
+    // Without moods every hand counts the same for every size: that is what the three kinds of the exam are asked by.
+    let plain = Weak::new(agent(), 400, 5);
+    assert_eq!(plain.chances(&public, sized(0.3), &hands.list, &weights), plain.chances(&public, sized(1.3), &hands.list, &weights));
+}
+
 #[test]
 fn many_sizes_become_three_and_keep_their_shares() {
     assert_eq!(grouped(&[(100, 1.0), (300, 3.0)]), vec![(100, 0.25), (300, 0.75)]);

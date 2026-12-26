@@ -556,15 +556,20 @@ pub fn council_named(name: &str, ante: Chips) -> Option<Result<Arc<council::agen
     Some(open())
 }
 
-/// The bot a name `both:COUNCIL|SEARCHER` asks for, with or without `rest=open:` or `rest=late:` before the two names ([`crate::both`]), at a table with this ante. `None` for any other name.
+/// The bot a name `both:COUNCIL|SEARCHER` asks for, with or without `rest=open:`, `rest=late:` or `hands=posterior:` before the two names ([`crate::both`]), at a table with this ante. `None` for any other name.
 pub fn both_named(name: &str, ante: Chips) -> Option<Result<Arc<crate::both::Both>, String>> {
     let rest = name.strip_prefix(crate::both::PREFIX)?;
     let open = || {
-        let (rests, council, searcher) = crate::both::split(rest)?;
+        let (words, council, searcher) = crate::both::split(rest)?;
         let council = council_named(council, ante).ok_or("both:COUNCIL|SEARCHER, the first a council: name")??;
+        if let Some(mix) = words.hands {
+            let (over, trained) = over_reader(searcher).ok_or("both:hands= needs a searcher by an over: name")??;
+            check_ante(name, trained, ante)?;
+            return Ok(Arc::new(crate::both::Both::telling(council, over, mix)?));
+        }
         let searcher = strategy(searcher)?;
         check_ante(name, searcher.ante, ante)?;
-        Ok(Arc::new(crate::both::Both::new(council, searcher.strategy)?.resting(rests)))
+        Ok(Arc::new(crate::both::Both::new(council, searcher.strategy)?.resting(words.rests)))
     };
     Some(open().map_err(|e: String| format!("{name}: {e}")))
 }

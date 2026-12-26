@@ -52,7 +52,7 @@ use std::sync::{Arc, Mutex};
 
 use abstract_game::Offers;
 use lbr::{ActionProbs, PublicState, Strategy};
-use nlhe::{Action, Card, Chips, Street};
+use nlhe::{Action, Card, Chips, State, Street};
 
 use crate::anchor::{known_by, Anchor, Near, Only, Rule, Spots, Way};
 use crate::agent::{extras_for, plan_probs, Bounded, Plan, CACHE_ENTRIES};
@@ -224,6 +224,15 @@ impl Named {
 /// The solves its cache keeps, as `Search6`'s.
 const SOLVES: usize = 1024;
 
+/// Somebody who may know more about the others' hands than the strategy says, for one hand of poker ([`Over::helped_by`]).
+pub trait Helper: Send + Sync {
+    /// Whether its word counts at this decision of the searcher's. The answer must be the same whenever it is asked.
+    fn knows(&self, at: &PublicState<'_>) -> bool;
+
+    /// What it says that `seat` holds at `start`, where a round begins, as seen from the seat `me`: a weight for each of the 1,326 combos.
+    fn hands(&self, start: &State, me: usize, seat: usize) -> Vec<f64>;
+}
+
 /// How often it searched, and what became of it ([`Over::counts`]).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Counts {
@@ -258,6 +267,8 @@ pub struct Over<S: ?Sized> {
     told: Option<Arc<dyn Strategy + Send + Sync>>,
     /// The ranges every solve starts from, in place of its own ([`Over::beside`]).
     given: Option<Arc<TableRanges>>,
+    /// Whom it asks about the others' hands ([`Over::helped_by`]).
+    helper: Option<Arc<dyn Helper>>,
     caches: Mutex<Caches>,
     asked: [AtomicU64; 4],
 }
@@ -271,7 +282,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             return Err("search over any strategy takes a fixed blind share, no growing one and no floor".into());
         }
         let caches = Caches { ranges: Bounded::new(CACHE_ENTRIES), solves: Bounded::new(SOLVES), short: Bounded::new(CACHE_ENTRIES) };
-        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, limit, turn, leaves: None, reader: None, told: None, given: None, caches: Mutex::new(caches), asked: Default::default() })
+        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, limit, turn, leaves: None, reader: None, told: None, given: None, helper: None, caches: Mutex::new(caches), asked: Default::default() })
     }
 
     /// The same, with moves read by `reader` instead of [`nearest`].
@@ -338,9 +349,17 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             reader: self.reader.clone(),
             told: self.told.clone(),
             given,
+            helper: None,
             caches: Mutex::new(caches),
             asked: Default::default(),
         }
+    }
+
+    /// The same searcher again, with nothing remembered, for **one** hand of poker in which `helper` may know more about the others. Wherever it does
+    /// ([`Helper::knows`]), the solve that the decision is played from starts from the other player's hands as the helper says them, without a blind share.
+    /// Everywhere else it is this searcher, to the last digit. Its own hands are read by its own solves as ever, each by the one it really played from.
+    pub fn helped_by(&self, helper: Arc<dyn Helper>) -> Over<S> {
+        Over { helper: Some(helper), ..self.beside(None) }
     }
 
     /// Reads a move of somebody else as the searcher does: by its reader, or else by [`nearest`].
@@ -417,6 +436,22 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         let r = Arc::new(r);
         self.caches.lock().unwrap().ranges.insert(key, Arc::clone(&r));
         r
+    }
+
+    /// [`Over::start_ranges`] with the other player's hands as the helper says them.
+    fn helped_ranges(&self, helper: &dyn Helper, public: &PublicState<'_>, street: Street, me: usize) -> Arc<TableRanges> {
+        let usual = self.start_ranges(public, street, me);
+        let start = rebuild(&config(public), &public.history()[..street_start(public.history(), street)], public.board());
+        let mut all = (*usual).clone();
+        for seat in pot_seats(&start).into_iter().filter(|&seat| seat != me) {
+            let says = helper.hands(&start, me, seat);
+            // Whoever says that no hand comes here says nothing.
+            if says.iter().any(|&w| w > 0.0) {
+                all.seat_mut(seat).copy_from_slice(&says);
+            }
+        }
+        all.remove_cards(board_at(public.board(), street));
+        Arc::new(all)
     }
 
     /// The ranges a solve starts from: small weights cut, and the blind share in every other seat's.
@@ -560,6 +595,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         // The searcher's decisions of the round so far, and this one: each has the solve it was played from.
         let mine = (0..actions.len()).filter(|&k| history[start + k].seat as usize == me).chain([actions.len()]);
         let mut last: Option<Arc<StreetSolve>> = None;
+        let mut last_helped = false;
         let mut frozen: Vec<(Vec<Action>, Vec<f32>)> = Vec::new();
         for k in mine {
             let key = format!("S{me}|{}", table_key(public, start + k, street));
@@ -570,13 +606,15 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             if short {
                 return None;
             }
+            // What the helper knew at a decision hangs on the moves before it alone, and so does the key.
+            let helper = self.helper.as_deref().filter(|x| x.knows(&PublicState::new(&rebuild(&config(public), &history[..start + k], public.board()))));
             let solve = match (kept, &last) {
                 (Some(s), _) => s,
-                (None, Some(s)) if s.tree.walk(&actions[..k]).is_ok() => Arc::clone(s),
+                (None, Some(s)) if helper.is_some() == last_helped && s.tree.walk(&actions[..k]).is_ok() => Arc::clone(s),
                 _ => {
                     let extras: Vec<Extra> = last.as_ref().map(|s| s.extras.clone()).unwrap_or_default();
                     let extras = extras_for(&start_state, &*self.menus, extras, &actions[..k])?;
-                    let ranges = self.start_ranges(public, street, me);
+                    let ranges = helper.map_or_else(|| self.start_ranges(public, street, me), |x| self.helped_ranges(x, public, street, me));
                     let inputs = Inputs {
                         start: &start_state,
                         board: board_at(public.board(), street),
@@ -617,7 +655,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                 let node = solve.tree.walk(&actions[..k]).ok()?;
                 frozen.push((solve.tree.nodes[node].path.clone(), solve.strategy[node].clone()));
             }
-            last = Some(solve);
+            (last, last_helped) = (Some(solve), helper.is_some());
         }
         let solve = last?;
         let node = solve.tree.walk(&actions).ok()?;

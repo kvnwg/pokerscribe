@@ -18,10 +18,7 @@ use crate::forks::{Remembers, Shared};
 /// one whose dice come from the deal.
 fn this_hand(adviser: &Adviser, view: &View<'_>) -> Option<Frozen> {
     let council = adviser.council();
-    council.is_fixed().then(|| {
-        let of = |seat: usize| view.player_id(seat).filter(|_| seat != view.seat()).and_then(|id| adviser.notes().get(&id).cloned());
-        Frozen { place: view.seat(), notes: (0..view.num_players()).map(of).collect() }
-    })
+    council.is_fixed().then(|| adviser.frozen(view))
 }
 
 /// The council in a chair, with its notes laid open for the hand that begins.
@@ -62,7 +59,6 @@ impl Remembers for Noted {
 
 /// The one bot with both ([`search::both`]) in a chair, its notes laid open too.
 pub struct Both {
-    both: Arc<search::both::Both>,
     seat: search::both::Seated,
     now: Option<Shared>,
     /// In this hand it doesn't think: it plays as the council alone.
@@ -71,7 +67,7 @@ pub struct Both {
 
 impl Both {
     pub fn new(both: Arc<search::both::Both>) -> Both {
-        Both { seat: search::both::Seated::new(Arc::clone(&both)), both, now: None, rests: false }
+        Both { seat: search::both::Seated::new(both), now: None, rests: false }
     }
 }
 
@@ -83,7 +79,7 @@ impl Remembers for Both {
     fn begin_hand(&mut self, view: &View<'_>) {
         self.seat.begin_hand(view);
         self.rests = false;
-        self.now = this_hand(self.seat.adviser(), view).map(|notes| Arc::new(search::both::Read::knowing(Arc::clone(&self.both), Some(notes))) as Shared);
+        self.now = Some(Arc::new(self.seat.laid_open(view)) as Shared);
     }
 
     fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)> {

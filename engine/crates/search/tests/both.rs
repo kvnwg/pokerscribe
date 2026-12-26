@@ -8,7 +8,8 @@ use council::File;
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, State, Street};
 use search::agents::Shared;
-use search::both::{agent, in_rows, same, Both, From, Read, Rests, Seated};
+use search::council_river::Mix;
+use search::both::{agent, in_rows, same, Both, From, Read, Rests, Seated, Words};
 
 #[path = "../../council/tests/common/toy.rs"]
 mod toy;
@@ -348,10 +349,14 @@ fn a_name_has_two_and_they_stand_on_one_file() {
     }
     assert!(split(council).is_err());
     let searcher = "over:streets=river@blueprint:a.bps?tables=k&read=never-all-in+near-all-in&map=1";
-    assert_eq!(split(&format!("rest=open:{council}|{searcher}")), Ok((Rests::Open, council, searcher)));
-    assert_eq!(split(&format!("rest=late:{council}|{searcher}")), Ok((Rests::Late, council, searcher)));
+    assert_eq!(split(&format!("rest=open:{council}|{searcher}")), Ok((Words { rests: Rests::Open, hands: None }, council, searcher)));
+    assert_eq!(split(&format!("rest=late:{council}|{searcher}")), Ok((Words { rests: Rests::Late, hands: None }, council, searcher)));
     assert!(split(&format!("rest=now:{council}|{searcher}")).is_err());
-    assert_eq!(split(&format!("{council}|{searcher}")), Ok((Rests::Never, council, searcher)));
+    assert_eq!(split(&format!("{council}|{searcher}")), Ok((Words::default(), council, searcher)));
+    let hands = |word: &str| split(&format!("hands={word}:{council}|{searcher}")).map(|x| (x.0, x.1.to_string(), x.2.to_string()));
+    let told = |posterior, blind| Ok((Words { rests: Rests::Never, hands: Some(Mix { posterior, blind }) }, council.to_string(), searcher.to_string()));
+    assert_eq!((hands("posterior"), hands("equal+0.2")), (told(true, 0.0), told(false, 0.2)));
+    assert!(["", "guess", "posterior+2", "posterior:rest=open"].iter().all(|x| hands(x).is_err()));
     let paper: Shared = Arc::new(Paper { thinks: true });
     assert!(Both::new(self::council("file"), paper).is_err(), "a council whose dice come from the deal can't say its chances");
 }

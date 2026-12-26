@@ -7,7 +7,7 @@ use folknet::{numbers, raise as raise_to, NUMBERS};
 use nlhe::{Action, Rng};
 
 use crate::held::{kind, start};
-use crate::net::{Net, INSIDE};
+use crate::net::{Net, INSIDE, SIZES};
 use crate::num::unit;
 use crate::past::{entered, Past};
 use crate::spot::MOODS;
@@ -52,6 +52,21 @@ impl Person {
         let (side, deep, traits) = self.look(view);
         let legal = view.legal();
         self.net.moves(side, &deep, traits, legal.call.is_some(), legal.raise.is_some())
+    }
+
+    /// Every move they could make here with its chance, bets by size: what [`Person::act`] draws from. A move may stand there more than once.
+    pub fn says(&self, view: &View<'_>) -> Vec<(Action, f64)> {
+        let (side, deep, traits) = self.look(view);
+        let legal = view.legal();
+        let [out, call, raise] = self.net.moves(side, &deep, traits, legal.call.is_some(), legal.raise.is_some());
+        let mut all = vec![(view.check_or_fold(), out), (view.check_or_call(), call)];
+        if raise > 0.0 {
+            for (size, p) in self.net.sizes(side, &deep, traits).into_iter().enumerate() {
+                let sure: [f64; SIZES] = std::array::from_fn(|i| (i == size) as u8 as f64);
+                all.extend((0..INSIDE).map(|inside| (raise_to(&self.net, view, &sure, 0.5, inside), raise * p / INSIDE as f64)));
+            }
+        }
+        all
     }
 
     /// The network, what the style adds to each side of it, and what they have been through at the table: all there is to know about how

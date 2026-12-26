@@ -9,8 +9,9 @@ use council::dice::Dice;
 use council::File;
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Config, EvalRanker, State, Street};
-use search::council_river::{told, Chair, Mix, Reading, Way};
-use search::over::Over;
+use search::both::{Both, Read, Seated};
+use search::council_river::{told, Chair, Mix, Reading, Way, Word};
+use search::over::{Helper, Over};
 use search::quality::rest::{Asked, Hands, Moves};
 use search::solve::Settings;
 
@@ -221,4 +222,124 @@ fn the_models_are_nearer_to_a_loose_player() {
     });
     println!("nearer than the file at {nearer} of {rivers} rivers");
     assert!(rivers > 6 && 2 * nearer > rivers, "{nearer} of {rivers}");
+}
+
+/// The bot with the word `hands=` (`search::both`) plays a river as the way that was measured on rivers does, wherever the council is open, and as the bot
+/// without the word where it is shut. And the bot in its chair plays what it says when it is read.
+#[test]
+fn the_word_is_the_way_that_was_measured() {
+    let council = council(None);
+    let file: Shared = Arc::new(toy::Toy);
+    let over = Arc::new(over(&file));
+    let mix = Mix::parse("posterior").expect("a mix");
+    let told_ = Arc::new(Both::telling(Arc::clone(&council), Arc::clone(&over), mix).expect("a fixed council"));
+    let plain = Arc::new(Both::new(Arc::clone(&council), Arc::clone(&over) as Shared).expect("a fixed council"));
+    let (mut open, mut shut, mut other_moves) = (0, 0, 0);
+    session(&council, 260, |s, other, adviser, n| {
+        if n < 100 || open >= 6 && shut >= 2 {
+            return;
+        }
+        let hands = Hands::on(s.board());
+        let public = PublicState::new(s);
+        let view = arena::View::new(s, 0, n).with_ids(&IDS);
+        let (read, without) = (Read::knowing(Arc::clone(&told_), Some(adviser.frozen(&view))), Read::knowing(Arc::clone(&plain), Some(adviser.frozen(&view))));
+        let ask = |strategy: &Read, hand| {
+            let mut probs = ActionProbs::new();
+            strategy.action_probs(&public, hand, &mut probs);
+            probs
+        };
+        let chair = Chair::new(&council, known(adviser, s), &*file);
+        let (mine, _) = said(s, 0, &hands, &file);
+        let weights = mix.weights(&chair.reads(s, 0, other), &hands.list);
+        let (by_models, guess) = (told(&over, 6, &hands.list, [(0, &mine), (other, &weights)]), over.beside(None));
+        let way = Way { chair: &chair, council: true, open: &by_models, shut: &guess }.moves(&public, &hands.list, &mine);
+        let is_open = chair.answer(&public, &hands.list, &mine).open;
+        let word = Word::new(Arc::clone(&council), adviser.frozen(&view), mix);
+        assert_eq!(word.knows(&public), is_open);
+        for (h, &hand) in hands.list.iter().enumerate().step_by(9).filter(|x| mine[x.0] > 1e-3) {
+            let (now, was) = (ask(&read, hand), ask(&without, hand));
+            for (action, _) in way.iter() {
+                assert!((now.prob(*action) - chance(&way, *action, h)).abs() < 1e-6, "{action:?} {hand:?}: {} {}", now.prob(*action), chance(&way, *action, h));
+            }
+            if !is_open {
+                assert_eq!(now.as_slice(), was.as_slice());
+            }
+            other_moves += now.as_slice().iter().any(|x| (x.1 - was.prob(x.0)).abs() > 0.01) as usize;
+        }
+        *(if is_open { &mut open } else { &mut shut }) += 1;
+    });
+    println!("open at {open}, shut at {shut}, {other_moves} hands play otherwise with the word");
+    assert!(open >= 4 && other_moves > 50, "too little to say anything: {open} {shut} {other_moves}");
+}
+
+/// The chances of each hand to make all the moves of `seat` up to `start`, by the file.
+fn said(start: &State, seat: usize, hands: &Hands, file: &Shared) -> (Vec<f64>, u32) {
+    let mut at = State::new(&Config::new(&[10_000; 6], 50, 100, 0, start.button()).expect("a table"), *start.deal()).expect("the cards");
+    let mut out = vec![1.0; hands.list.len()];
+    for m in start.history() {
+        if m.seat as usize == seat {
+            let mut p = vec![0.0; out.len()];
+            file.action_prob_for_range(&PublicState::new(&at), m.action, &hands.list, &mut p);
+            out.iter_mut().zip(p).for_each(|(o, p)| *o *= p);
+        }
+        at.apply(m.action).expect("a legal move");
+    }
+    (out, 0)
+}
+
+/// Sessions at which the council says much, with the turn and the river searched: in its chair the bot with the word says what it says when it is laid open
+/// ([`Seated::laid_open`]), and with a council that nobody paid it is the bot without the word, to the last digit, at every decision.
+#[test]
+fn in_its_chair_it_plays_what_it_says() {
+    let file: Shared = Arc::new(toy::Toy);
+    let settings = Settings { turn_iterations: 20, river_iterations: 30, blind: 0.2, ..Settings::default() };
+    let over: Arc<Over<dyn Strategy + Send + Sync>> =
+        Arc::new(Over::new(Arc::clone(&file), Arc::new(TableMenus::by_name("six-lean").expect("a menu")), settings, Default::default(), true).expect("settings"));
+    let mix = Mix::parse("posterior").expect("a mix");
+    for (pays, opens) in [(None, true), (Some(1e6), false)] {
+        let council = council(pays);
+        let mut with = Seated::new(Arc::new(Both::telling(Arc::clone(&council), Arc::clone(&over), mix).expect("a fixed council")));
+        let mut without = Seated::new(Arc::new(Both::new(Arc::clone(&council), Arc::clone(&over) as Shared).expect("a fixed council")));
+        [&mut with, &mut without].into_iter().for_each(|x| x.begin_session(0));
+        let (mut late, mut apart, mut looked) = (0, 0, 0);
+        for n in 0..if opens { 130 } else { 40 } {
+            let table = Config::new(&[10_000; 6], 50, 100, 0, n as usize % 6).expect("a table");
+            let mut s = State::from_seed(&table, 77_000 + n);
+            let mut dice = Dice::new(n);
+            [&mut with, &mut without].into_iter().for_each(|x| x.begin_hand(&arena::View::new(&s, 0, n).with_ids(&IDS)));
+            let open = with.laid_open(&arena::View::new(&s, 0, n).with_ids(&IDS));
+            while let Some(p) = s.current_player() {
+                let two = (1..6).filter(|&q| !s.is_folded(q)).count() == 1;
+                if p == 0 && (n >= 70 || !opens) {
+                    let view = arena::View::new(&s, 0, n).with_ids(&IDS);
+                    let (a, b) = (with.chances(&view).0, without.chances(&view).0);
+                    let mut read = ActionProbs::new();
+                    open.action_probs(&PublicState::new(&s), s.hole_cards(0), &mut read);
+                    assert!(search::both::same(&a, read.as_slice()), "{a:?} {read:?}");
+                    if !opens {
+                        assert_eq!(a, b);
+                    }
+                    if two && matches!(s.street(), Street::Turn | Street::River) {
+                        late += 1;
+                        apart += !search::both::same(&a, &b) as usize;
+                    }
+                    looked += 1;
+                } else if p == 0 {
+                    // So that the notes and accounts are the same; nothing is searched.
+                    let view = arena::View::new(&s, 0, n).with_ids(&IDS);
+                    with.without_thinking(&view);
+                    without.without_thinking(&view);
+                }
+                let mut probs = ActionProbs::new();
+                toy::Toy.chances(&PublicState::new(&s), s.hole_cards(p), &mut probs);
+                let action = probs.sample(dice.unit()).expect("a move");
+                let stays = LOOSE.contains(&p) && action == Action::Fold && dice.unit() < 0.7;
+                s.apply(if stays { Action::Call } else { action }).expect("a legal move");
+            }
+            let net = s.payouts(&EvalRanker).expect("it is over")[0];
+            [&mut with, &mut without].into_iter().for_each(|x| x.end_hand(&arena::View::finished(&s, 0, n, net).with_ids(&IDS)));
+        }
+        println!("{looked} decisions, {late} on the turn or river against one, {apart} of them otherwise with the word");
+        assert!(looked > 30 && late > 3 && (apart > 0) == opens, "{looked} {late} {apart}");
+    }
 }

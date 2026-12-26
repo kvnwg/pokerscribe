@@ -1,8 +1,8 @@
 //! Search on the river that takes the other player's hands from the council's models of weaker players, not from our own file with a blind share
 //! (`docs/research/runs/council_river/README.md`).
 //!
-//! **Nothing at a table uses this yet.** No agent's name asks for it, so every bot plays as before. It is there to be measured
-//! (`exam/examples/council_river.rs`).
+//! **Off unless named.** Only `both:hands=...` asks for it ([`crate::both`], `docs/research/runs/council_guess/README.md`), and no bot of ours has that word. It is
+//! there to be measured: on rivers of two (`exam/examples/council_river.rs`), and as a bot on every street that is searched ([`Word`]).
 //!
 //! At a decision on the river of two players:
 //!
@@ -17,10 +17,13 @@ use std::sync::{Arc, Mutex};
 use council::agent::{Council, Known};
 use council::cards::Starts;
 use council::fixed::{turned, Asked, Clock, Followed};
+use council::seated::seen;
+use council::strategy::Frozen;
 use lbr::{combo_index, ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, State};
 
-use crate::over::Over;
+use crate::cards::{blocked, card_mask, combo_cards, NUM_COMBOS};
+use crate::over::{Helper, Over};
 use crate::quality::rest::Moves;
 use crate::real::{config, rebuild};
 use crate::table::TableRanges;
@@ -97,13 +100,58 @@ impl<'a> Chair<'a> {
 
     /// What its models say that the player in `seat` holds at `state`, as seen from the seat `me`.
     pub fn reads(&self, state: &State, me: usize, seat: usize) -> Reading {
-        let (n, button) = (state.num_players(), state.button());
-        let chair = |seat: usize| (seat + n - button) % n;
-        let kinds = self.council.hands_at(&turned(state), chair(me), chair(seat), &self.known);
-        let odds = |kind: usize| self.known[chair(seat)].map_or(0.0, |notes| notes.odds(kind).clamp(1e-300, 1e300).ln());
-        let odds = (0..kinds.len()).map(odds).collect();
-        let (likely, hands) = kinds.into_iter().unzip();
-        Reading { likely, hands, odds }
+        reads(self.council, &self.known, state, me, seat)
+    }
+}
+
+/// What the models of `council` say that the player in `seat` holds at `state`, as seen from the seat `me`. `known`: the notes by chair from the button.
+fn reads(council: &Council, known: &Known<'_>, state: &State, me: usize, seat: usize) -> Reading {
+    let (n, button) = (state.num_players(), state.button());
+    let chair = |seat: usize| (seat + n - button) % n;
+    let kinds = council.hands_at(&turned(state), chair(me), chair(seat), known);
+    let odds = |kind: usize| known[chair(seat)].map_or(0.0, |notes| notes.odds(kind).clamp(1e-300, 1e300).ln());
+    let odds = (0..kinds.len()).map(odds).collect();
+    let (likely, hands) = kinds.into_iter().unzip();
+    Reading { likely, hands, odds }
+}
+
+/// The council's word for a searcher ([`Helper`]), for one hand of poker: what the others hold, by its models and the notes it had when the hand began. It
+/// counts at the decisions at which the council is open. By name `both:hands=...` ([`crate::both`]).
+pub struct Word {
+    council: Arc<Council>,
+    notes: Frozen,
+    mix: Mix,
+    /// By the moves so far: whether the council is open.
+    open: Mutex<HashMap<Vec<Action>, bool>>,
+}
+
+impl Word {
+    pub fn new(council: Arc<Council>, notes: Frozen, mix: Mix) -> Word {
+        Word { council, notes, mix, open: Mutex::default() }
+    }
+}
+
+impl Helper for Word {
+    fn knows(&self, at: &PublicState<'_>) -> bool {
+        let key: Vec<Action> = at.history().iter().map(|m| m.action).collect();
+        if let Some(&open) = self.open.lock().unwrap().get(&key) {
+            return open;
+        }
+        let s = turned(&seen(at));
+        let open = self.council.opens(&s, &self.notes.known(s.num_players(), s.current_player().expect("our turn")));
+        self.open.lock().unwrap().insert(key, open);
+        open
+    }
+
+    fn hands(&self, start: &State, me: usize, seat: usize) -> Vec<f64> {
+        let (n, board) = (start.num_players(), card_mask(start.board()));
+        let known = self.notes.known(n, (me + n - start.button()) % n);
+        let combos: Vec<usize> = (0..NUM_COMBOS).filter(|&c| !blocked(c, board)).collect();
+        let hands: Vec<[Card; 2]> = combos.iter().map(|&c| combo_cards(c)).collect();
+        let weights = self.mix.weights(&reads(&self.council, &known, start, me, seat), &hands);
+        let mut all = vec![0.0; NUM_COMBOS];
+        combos.into_iter().zip(weights).for_each(|(c, w)| all[c] = w);
+        all
     }
 }
 
