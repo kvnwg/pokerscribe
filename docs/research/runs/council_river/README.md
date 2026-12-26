@@ -63,6 +63,20 @@ The truth test's instrument, with the council behind the chair (`engine/crates/e
 
 One way of putting the kinds together is chosen on practice sessions, which don't count. **How it is chosen (written at 03:53 UTC, before any practice row was looked at):** 60 sessions at each of the three tables, four ways: `equal`, `posterior`, and both with today's blind share (`+0.2`). The one with the largest `council+X` minus `council+guess` in the mean of the three tables plays. If `equal`, the simplest, is within one error of it on the same sessions, `equal` plays. The number of sessions that count is set from the practice's spreads, not from its averages, and written here before the first one.
 
+**What the practice said (26 December, 05:22 UTC; sessions 900 to 959 at each table, cards 1,319,200, none of it counts):**
+
+| Hands from | At `formula` | At `amateur` | At `learned` | Mean of the three | More than `equal`, same sessions |
+| --- | --- | --- | --- | --- | --- |
+| `equal` | -0.14 ± 0.28 | +0.35 ± 0.21 | -0.10 ± 0.10 | +0.04 ± 0.12 | |
+| `posterior` | -0.21 ± 0.31 | +0.45 ± 0.26 | +0.13 ± 0.08 | +0.12 ± 0.14 | +0.08 ± 0.06 |
+| `equal+0.2` | -0.13 ± 0.18 | +0.24 ± 0.22 | +0.08 ± 0.07 | +0.06 ± 0.10 | +0.03 ± 0.05 |
+| `posterior+0.2` | -0.24 ± 0.21 | +0.27 ± 0.24 | +0.19 ± 0.07 | +0.07 ± 0.11 | +0.03 ± 0.07 |
+| the true hands (the ceiling) | +0.89 ± 0.40 | +1.87 ± 0.23 | +0.26 ± 0.07 | | |
+
+(`council+X` minus `council+guess`.) **`posterior` plays:** it has the largest mean, and `equal` is 1.3 errors behind, more than one.
+
+**How many sessions count: 200 at each table, 700 to 899, and no more after that.** From the practice's spreads that gives an error of about 0.21 at `formula` and 0.17 at `amateur` for point 1, and 0.08 for the mean in point 2, so point 2 can see a gain from about 0.2 bb/100. A smaller one wouldn't be worth the work. The practice makes me expect a no at `formula` (`posterior-open` minus `guess` +0.07 ± 0.40). It is played all the same: 60 practice sessions are no answer, and the rule was written for these.
+
 Then, on fresh sessions and cards:
 
 1. **The old bar for a better guess, at `formula` and at `amateur`:** `X-open` minus `guess`, less a third of `truth` minus `guess`, is at least 2 errors above zero.
@@ -92,7 +106,7 @@ Then, on fresh sessions and cards:
 
 ## Seeds
 
-`council-river`, 1,319,161 to 1,319,200 (`docs/research/seeds.json`): cards with `big-tree` in the seat 1,319,171 (`formula`), 1,319,172 (`amateur`), 1,319,173 (`learned`), 1,319,174 (five of the file itself, explains only); 1,319,161 to 1,319,164, in the same order, were meant for the lab file and are held; practice and speed, never counted, 1,319,199 and 1,319,200; the rest held. The weak players are the exam's tuning people of 1,316,671, sessions 700 to 899 and from 1,000 on for what counts, 900 to 999 for practice. No held-out table, no sealed people, no judging seed.
+`council-river`, 1,319,161 to 1,319,200 (`docs/research/seeds.json`): cards with `big-tree` in the seat 1,319,171 (`formula`), 1,319,172 (`amateur`), 1,319,173 (`learned`), 1,319,174 (five of the file itself, explains only); 1,319,161 to 1,319,164, in the same order, were meant for the lab file and are held; practice and speed, never counted, 1,319,199 and 1,319,200; the rest held. The weak players are the exam's tuning people of 1,316,671, sessions 700 to 899 for what counts, 900 to 999 for practice. No held-out table, no sealed people, no judging seed.
 
 ## Beside another run
 
