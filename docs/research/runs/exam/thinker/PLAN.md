@@ -79,6 +79,7 @@ fcpa6 and wide-T sit alone against five of the bot, as today. On the lab file bo
 
 - He knows the bot's chances with every hand, its thinking included, so he plays otherwise than against the file. Both kinds of changes are counted, the bot's and his.
 - He meets the council without notes, as today. "Passed the attackers" stays a sentence about these two attackers and the file with search.
+- **Somebody who fools the council's notes is a test of its own,** for today's council too. With search under it, that test has to be played again before this bot can be adopted. `claude/one-bot-1` has it ready (`runs/one_bot/README.md`, "Safety"). It isn't in the sizes above.
 
 ## What would change in the exam's rules
 

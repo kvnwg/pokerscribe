@@ -213,7 +213,7 @@ Each row read once when it was complete, bb/100 more than the plain file B in th
 | What the attacker fcpa6 wins more from five that search (on B, 1,318,978) | 4,000 | **-34.65 ± 6.22** | -28.09 ± 13.04 | -6.56 ± 12.34 | 3.94, 8.25 | 620,000, 2.7 million |
 | The same training: what wide-T wins more from five that search | 1,000 | **-171.99 ± 27.38** | -178.62 ± 59.42 | +6.62 ± 53.18 | 8.66, 18.79 | 3.0 million, 14 million |
 
-The program's own words for each row are in `results/`: `main/` from this machine, `part-1` to `part-3` from the helpers.
+The program's own words for each row are in `results/`: `main/` from this machine, `part-1` to `part-4` and `part-6` from the helpers.
 
 **Part 6, on our real best file (rules 10, 11 and 13), played by a helper, read once on 26 December, 03:24 UTC:**
 
@@ -233,6 +233,10 @@ The program's own words for each row are in `results/`: `main/` from this machin
 | `formula` | +1.97 ± 1.89 | -0.08 ± 3.34 | 1.46, 2.59, 9.02 | 0.27 |
 | `amateur` | -7.72 ± 4.71 | -7.20 ± 5.35 | 3.65, 4.14, 10.73 | 0.26 |
 | `learned` | -0.03 ± 1.22 | -0.69 ± 2.53 | 0.94, 1.96, 13.27 | 0.24 |
+
+**The same question on a helper's file, every hand looked at** (part 4, 1,318,987, 12,000 hands a table; the program of before 02:35 UTC, which takes the bot's own hand as it was dealt): `formula` -1.73 ± 2.31, `amateur` -0.64 ± 2.10, `learned` +0.95 ± 2.04, the three together **-0.47 ± 1.24**. Forks and chips agree in all six figures behind it, the widest 2.4 errors apart. `results/part-4/NOTE.md`.
+
+**Worth knowing before the real bot sits down:** on two lab files, search under the council has not won anything at weak tables (here -1.93 ± 1.74 over the three, there -0.47 ± 1.24), while search on the plain file was ahead on one training and level on another. My guess: the council already changes many of the moves that search would improve there. If `big-tree` shows the same, thinking has to win among strong players.
 
 At `amateur` one hand holds 80% of the noise: it counts as 259 big blinds, more than a stack, so it was a hand with a small pot that counts several times. Is it wise, then, to look at small pots so rarely? On the rows in which every hand was looked at I worked out gentler settings (10 and 15 big blinds, or never rarer than one in five, three or two). Each costs more thinking for the same error at every table, so 20 stays.
 
