@@ -10,7 +10,7 @@ An older bot that thought in big pots thought so badly that it lost a lot. So th
 
 ## Results so far
 
-**26 December, 06:35 UTC: all four points hold, when it thinks 524,288 rounds.** With the ban page's 32,768 rounds point 2 fails at all four places. What it is worth is being counted now. Files: `results/points/`, `results/rows/`.
+**26 December, 06:25 UTC: all four points hold, when it thinks 524,288 rounds.** With the ban page's 32,768 rounds point 2 fails at all four places. **08:25 UTC: with the file alone in the seat it is worth almost nothing at the weak tables, +0.11 ± 0.22.** The rows with the council decide; they are still being played. Files: `results/points/`, `results/rows/`.
 
 Like you're five: if it thinks a little, it plays the last card in big pots worse than the book. If it thinks 16 times longer, it plays it better than the book, wherever we looked. It loses nothing against itself, and the two cheaters we have win no more from it. But one of the cheaters hardly ever got into a big pot, so he told us little.
 
@@ -39,6 +39,17 @@ A solve takes 3 to 5 seconds on one thread of this machine (32,768 rounds: 0.2 t
 - **The old fault is gone.** It was 24 behind among copies.
 - **`wide-t` says little.** The two bots differed against him at only 3 of 2,000 table numbers: he is hardly ever in a river of three. `fcpa6` met one at 270 of 2,000, so point 4 rests on him. Both play the lab file, not `big-tree`.
 - The checks: `odd` 0 everywhere; the forks lie within 1.9 errors of the plain chips (bar 3).
+
+| Step 2, the file alone in the seat (seeds 1,319,331 to 334) | Hands | `two` minus the file | `all` minus the file | **`all` minus `two`** |
+| --- | --- | --- | --- | --- |
+| `formula` | 60,000 | +0.68 ± 0.42 | +0.66 ± 0.53 | **-0.01 ± 0.32** |
+| `amateur` | 60,000 | -0.52 ± 0.40 | -0.46 ± 0.68 | **+0.06 ± 0.55** |
+| `learned` | 60,000 | +0.98 ± 0.37 | +1.25 ± 0.39 | **+0.27 ± 0.13** |
+| The three weak kinds together | 180,000 | | | **+0.11 ± 0.22**, with 2 errors at most +0.54 |
+| `strangers` | 60,000 | +0.20 ± 0.32 | +0.33 ± 0.32 | **+0.13 ± 0.05** |
+
+- **Among strangers it is not behind,** so that part of a yes holds.
+- The checks: `odd` 0 everywhere; the forks lie within 1.1 errors of the plain chips.
 
 ## Who plays
 
