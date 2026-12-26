@@ -269,9 +269,9 @@ def twice(got, part):
 
 
 def load():
-    """Everything packed, by part: what made it, and its rows by session number."""
+    """Everything packed, by part: what made it, and its rows by session number. The attackers' rows (attackers.py) lie in the same folder and aren't the exam's."""
     folder, out = os.path.join(HERE, "rows" + ("-practice" if practice() else "")), {}
-    for path in sorted(glob.glob(os.path.join(folder, "*.tar.xz"))):
+    for path in sorted(glob.glob(os.path.join(folder, "*.from-*.tar.xz"))):
         name = os.path.basename(path).split(".from-")[0]
         heads, rows = out.setdefault(name, ([], {}))
         with tarfile.open(path) as tar:

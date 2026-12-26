@@ -32,7 +32,7 @@ with pytest.MonkeyPatch.context() as patch:
 def cfg(monkeypatch):
     for name in ("PRACTICE", "SMALL", "SETTINGS", "SHARE", "W"):
         monkeypatch.delenv(name, raising=False)
-    return K.settings()
+    return {**K.settings(), **dict.fromkeys(K.BESIDE)}        # What others found beside the exam is put in by the tests that ask about it.
 
 
 def rows(cfg, better, spread=1.2, sessions=40):
@@ -160,6 +160,9 @@ def test_the_first_lines_say_what_the_attackers_made_of_the_file_with_holes(cfg)
     assert "Not both attackers have been asked" in first()[2] and "Not both attackers have been asked" in first(wide_t=[1.0, 4.0])[2]
     text = first(fcpa6=[0.5, 2.0], wide_t=[2.0, 4.0])
     assert text[2].startswith("**Nobody has looked") and "let it pass too (fcpa6 wins +0.50 ± 2.00 more than from today's best, wide-t wins +2.00 ± 4.00 more than from the fixed file)." in text[2]
+    # What was found on 26 December.
+    text = first(fcpa6=K.settings()["cut and the attackers"]["fcpa6"], wide_t=K.settings()["cut and the attackers"]["wide-t"])
+    assert "no table refused it, but fcpa6 did" in text[2] and text[4].startswith("- fcpa6: he wins +4.68 ± 0.77 more from it than from today's best, the limit is 5")
     # Over his limit only because the figure is rough: he has found nothing.
     assert first(fcpa6=[1.3, 2.4], wide_t=[2.0, 4.0])[2].startswith("**Nobody has looked")
     text = first(fcpa6=[0.5, 2.0], wide_t=[12.5, 4.0])
@@ -340,3 +343,8 @@ def test_the_attackers_are_read_whole_and_against_the_right_file(cfg, tmp_path):
     (tmp_path / "fcpa6-file.json").write_text(json.dumps(made["fcpa6-file"][:-1]))
     text = page()
     assert "not whole, not read" in text and "refuses" not in text and "lets it pass" in text
+
+
+def test_the_attackers_rows_are_not_taken_for_the_exams(cfg):
+    """Both lie in kit/rows/."""
+    assert os.path.exists(A.OUT) and "attackers" not in " ".join(K.load())

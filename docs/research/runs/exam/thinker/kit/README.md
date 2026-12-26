@@ -1,6 +1,6 @@
 # The kit: the exam of a bot that thinks, on free machines
 
-**Status, 26 December 2026, 06:00 UTC: ready to play but for the seeds, which wait for the owner's yes.** The rule is tested on made-up rows, whole dry runs on lab files went through to the page, and the practice on `big-tree` itself went through without an error (04:20 to 04:45 UTC, `claude/exam-four-1`, at commit adea43cc1). **No judging seed is registered or played.** What changed since that practice: 125,000 hands a table, `cut` at every table, two short parts played twice, fcpa6 against today's best at 5 with 100,000 hands, wide-T with 40,000, and at 06:00 UTC the row of people who bet the least and a candidate that may differ from today's best in more than search.
+**Status, 26 December 2026, 07:15 UTC: ready to play but for the seeds, which wait for the owner's yes.** The rule is tested on made-up rows, whole dry runs on lab files went through to the page, and the practice on `big-tree` itself went through without an error (04:20 to 04:45 UTC, `claude/exam-four-1`, at commit adea43cc1). **No judging seed is registered or played.** What changed since that practice: 125,000 hands a table, `cut` at every table, two short parts played twice, fcpa6 against today's best at 5 with 100,000 hands, wide-T with 40,000, and at 06:00 UTC the row of people who bet the least and a candidate that may differ from today's best in more than search.
 
 In plain words: this folder lets ten small free computers sit one exam together. Each takes a few parts, plays them, and sends back its rows without looking at them. When every part is there, one program reads them all and writes the page: passed or not, and why.
 
@@ -27,7 +27,6 @@ In plain words: this folder lets ten small free computers sit one exam together.
 | What | From whom | Without it |
 | --- | --- | --- |
 | The owner's yes to `../PLAN.md` | The owner | Nothing plays as judging. `kit.py` refuses while `"judging"` is empty |
-| Whether the attackers find hidden holes (`attackers.py`, below) | A machine that has `big-tree`, for about an hour | The exam can play and judge without it. Its page then says that not both attackers have been asked |
 | The practice once more, on two machines (below) | Two machines that have `big-tree`, about 25 and 15 minutes | The hours are those of an older commit, and that two machines come to the same figures is shown on one machine only. The exam checks it anyway, but only at its end |
 | Our two strangers' files on the machines that play `small-...`, `second-...`, `alone-small-...`, `alone-second-...`: `ae30338d` (0.4 GB) and `d6ae6db9` (5.9 GB). As small forms they have other sha256s. Those go into `settings.json` as `"small forms": ["..."]` beside the old one, before the first hand, because the settings may not change after it | The manager: 26 December, 13:00 to 16:00 UTC at the earliest | All other parts can play first. If they never come, the names go out of `settings.json` before the first hand, and the best verdict is "ready to adopt, strangers missing" |
 | Seeds: a block of 30 for the deals, one for each part (1,319,621 to 1,319,650), two seeds of weak players from the judging range, the next free ones (1,316,725 and 1,316,726), and for the row `tiny` the folk's open people of 1,317,857, the same who met the plain file in `runs/adapting`. In `settings.json`: `"judging": {"deals": 1319621, "players": [1316725, 1316726], "people": 1317857}` | The manager registers them on the owner's yes | Nothing plays as judging |
@@ -76,16 +75,9 @@ Ten machines (`python3 kit.py machines 15` prints the table for fifteen):
 | 9 | 18.1 | `fcpa6` 2120 to 4999, `wide-t` 0 to 919, `small-2` 192 to 416, `alone-small-2` 0 to 123, `tiny` 332 to 375 |
 | 10 | 18.0 | `wide-t` 920 to 1999, `check-bad`, `check-weak`, `again-copies-1`, `again-formula-1`, `alone-small-2` 124 to 416, `tiny` 376 to 416 |
 
-## Do the attackers find hidden holes? About an hour on one machine
+## Do the attackers find hidden holes? DONE on 26 December, 07:11 UTC
 
-**Only from commit a22b549a5 of `claude/exam-thinker-1` or later.** The one before it (466fbf127) leaves fcpa6 out without the fixed file R+. It needs `big-tree` at `~/bots/big-tree/strategy.bps` and nothing else. From the repository's root:
-
-```text
-(cd engine && cargo build --release -p abstraction -p search)
-python3 docs/research/runs/exam/thinker/kit/attackers.py play
-```
-
-It repeats 80 of the exam's own deals first and stops if one differs in a digit. Then commit `kit/rows/attackers.tar.xz`, unread, on any branch. A stop costs one piece, a few minutes.
+fcpa6 does: he wins 4.68 ± 0.77 more from `cut` than from today's best, over his limit of 5 with the error. wide-T doesn't (+1.48 ± 4.20 more than from R+). Both figures are in `settings.json`, the page's first lines use them, and the rows lie in `rows/attackers.tar.xz` (`../README.md`, rule 15). `python3 attackers.py read` prints them again. It has to be played again only when today's best is another file.
 
 ## The practice on `big-tree`, about 25 minutes on one machine: DONE on 26 December, 04:45 UTC
 

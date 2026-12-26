@@ -1,6 +1,6 @@
-"""Rule 14 in README.md: what the council's notes lose when small pots are looked at less often. Standard library only.
+"""Rules 14 and 14b in README.md: what the council's notes lose when small pots are looked at less often. Standard library only.
 
-    python3 notes.py FOLDER        # FOLDER/formula-0.jsonl (every hand looked at), FOLDER/formula-20.jsonl (--whole-from 20), and the same for amateur and learned
+    python3 notes.py FOLDER [180]        # how many table numbers a row has: 40 (rule 14), 180 (rule 14b). FOLDER/formula-0.jsonl (every hand looked at), FOLDER/formula-20.jsonl (--whole-from 20), and the same for amateur and learned
 """
 import json
 import math
@@ -37,4 +37,4 @@ def main(folder, count=40):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], *map(int, sys.argv[2:]))
