@@ -48,3 +48,5 @@
 2026-12-26T03:14:29Z learned-final-wide.jsonl done, 12 s
 2026-12-26T03:17:39Z fcpa6-mwi.csv done
 2026-12-26T03:22:08Z fcpa6-wide.csv done
+2026-12-26T03:32:10Z wide-t-mwi.csv done
+2026-12-26T03:41:54Z wide-t-wide.csv done
