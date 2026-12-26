@@ -11,6 +11,7 @@ LAB=${LAB:-$HOME/next-tree-lab}; L="$LAB/longer"; W=${W:-$LAB/fine}; K="$W/table
 [[ $M =~ ^[1-4]$ ]] || { [ "$M" = 0 ] && [ -n "${TINY:-}" ] && NOPUSH=1; } || { echo "M is 1 to 4 (0 with TINY=1 is a trial)"; exit 1; }
 [ "$M" -gt 1 ] || NOPUSH=1
 STRANGERS=${STRANGERS:-$LAB/files}; BIN=${BIN:-$L/six/target/release}; SMALL="$D/finer_five.txt"; ARMS=${ARMS:-k200 flop flopturn flopriver}; SETS=${SETS:-1 2}
+KNOWN=${KNOWN-$([ "$M" -gt 1 ] || echo "$SETS")}      # after which sets 36 and 60 groups are trained too
 ROUNDS=20000000 EARLY=7000000 DEALS=2000000 SESSIONS=10000 CURVE=1000000
 [ -z "${TINY:-}" ] || ROUNDS=300000 EARLY=100000 DEALS=6000 SESSIONS=40 CURVE=3000
 export LEAST_GB=0.7; unset FILES_AT
@@ -90,8 +91,8 @@ for s in $SETS; do
     for a in $ARMS; do train "$a" "$s"; done
     games "$s" late late $DEALS $SESSIONS "$ARMS"; rm -f "$F"/*-"$s"-late.bps
   fi
-  # Only on the writer's machine: the step we know, 36 against 60 groups on every street. Does the small tree feel it as today's tree did (+1.09)?
-  if [ "$M" -le 1 ] && [ ! -s "$O/learned-known-$s.jsonl" ]; then
+  # After the sets in KNOWN: the step we know, 36 against 60 groups on every street. Does the small tree feel it as today's tree did (+1.09)?
+  if [[ " $KNOWN " = *" $s "* ]] && [ ! -s "$O/learned-known-$s.jsonl" ]; then
     for a in k60 k36; do build "$a"; train "$a" "$s"; done
     games "$s" known late $DEALS $SESSIONS "k60 k36"; rm -f "$F"/k60-"$s"-late.bps "$F"/k36-"$s"-late.bps
   fi
