@@ -1,0 +1,59 @@
+{
+ "about": "The exam of the bot that is `five` (a new file), today's council and D's thinking, against today's best bot. Not closed: what can't be known yet is null and named under \"open\" (../FIVE.md). It is kit.py's with EXAM=FIVE, by D's rules and limits; new_file.py reads it, because the bot stands on another file than today's best and is judged by a sum of three pieces.",
+ "open": ["files.five.sha256", "files.five.cards", "best.words", "judging.deals"],
+ "council": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5",
+ "candidate": "D",
+ "best": {"about": "Today's best stands on another file. What thinking adds to it is measured in parts of its own (\"best-...\"), in the same seats on the same cards as the new bot's, on top of the rows of D's exam. \"words\": who may be today's best when this is read; one word alone as soon as D's last page is there. \"hands\": a table and test, amateur twice as many.", "file": "big-tree", "words": ["D", "C"], "hands": {"strong": 75000, "weak": 0, "alone": 0}},
+ "against": null,
+ "rented": null,
+ "br6 in its own tree": null,
+ "tries before": [],
+ "later": ["against", "rented", "br6 in its own tree", "tries before"],
+ "patch": null,
+ "patch from": 1.6,
+ "searchers": {
+  "about": "The candidate is one of these words, chosen before the first hand: search under today's council. File, reading and council are today's best's, so this exam judges the thinking alone. A new word is one new line here: search, when it rests (\"rest\": open means that it isn't asked where the council is open), the hands a table and test gets (amateur gets twice as many, the attackers have their own sizes below), and the core seconds a hand on the slower of the two practice machines, rounded up, `cut` included.",
+  "D": {"search": "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01", "hands": {"strong": 150000, "weak": 100000, "alone": 50000}, "seconds": {"strong": 0.4, "formula": 0.58, "amateur": 0.5, "learned": 0.55, "alone": 0.9, "fcpa6": 0.45, "wide-t": 2.8, "chips": 0.003, "beside": 0.5}},
+  "C": {"search": "streets=river&blind=0.2&known=0.01", "hands": 50000, "seconds": {"strong": 0.14, "formula": 0.22, "amateur": 0.2, "learned": 0.2, "alone": 0.42, "fcpa6": 0.01, "wide-t": 0.18, "chips": 0.003, "beside": 0.17}}
+ },
+ "bad": "amateur",
+ "file": "five",
+ "his": null,
+ "again": ["big-tree-1", "formula-1"],
+ "read": "never-all-in+near-all-in+tiny-first",
+ "strangers read": "never-all-in+near-all-in",
+ "session": 300,
+ "pairs": 300,
+ "whole_from": 20,
+ "ways": {"strong": "own,all", "weak": "own", "alone": "own,all", "attack": "own,all", "beside": "own"},
+ "files": {
+  "five": {"at": "~/bots/five/strategy.bps", "sha256": null, "cards": "k200", "how": "the new file in its small form, comes through the manager. Its card tables: 200 groups a street, or finer ones (../FIVE.md)"},
+  "big-tree": {"at": "~/bots/big-tree/strategy.bps", "sha256": "05a2ae6814f43a49e8a1cc17c04909ca39b1ba1e10170a34ea6a7f74404d154c", "cards": "k200", "how": "the locked copy, the manager knows how"},
+  "small": {"at": "~/bots/stranger/strategy.bps", "sha256": "ae30338d2e5a2024665da76999a0db507550ec75b3290d8b05065c96c1bf67fd", "cards": "k10", "how": "lies in the bucket with the exam's files, the manager has to deliver it"},
+  "second": {"at": "~/bots/second/strategy.bps", "sha256": "d6ae6db9a0b06fe8acaa91ba3a00c025c59d599c670110aced88b9ac23f49287", "cards": "k200-second", "how": "lies in the bucket with the exam's files, the manager has to deliver it. A small form has another sha256: small_forms.json"},
+  "patch": {"at": "~/bots/five/big.patch", "sha256": null, "how": "five's own mend for very big raises, a piece of our bot: never in a repository, comes through the manager. Needed only if \"patch\" is on"},
+  "patch of big-tree": {"at": "~/bots/big-tree/big-1319016.patch", "sha256": "22933d05c84d43b05dc46999e1b02b3f5c3b882da717163e674111d3388295ed", "how": "a piece of our bot, so it lies in no repository that anybody can read: 14,931,946 bytes, comes from the machine that made it, through the manager. Needed only if \"patch\" is on"},
+  "bot": {"at": "{W}/B/B-small.plcp", "sha256": "5f436fba238fcd84893b41e909980fb197d62d8677d02884c137bac1eea61b03", "cards": "{W}/B/buckets-200", "how": "fetched and made by docs/research/runs/outside_bot/small/get.sh (28.3 GB twice, 50 minutes, 11 GB of memory)"}
+ },
+ "cards": {
+  "k200": {"build": ["--buckets", "200"], "sha256": {"flop.abs": "668e7275c81d5442709820a39a7e9e7d33aab84f4abab1c52d37e99e06ab29cc", "turn.abs": "5fca9a892093d47fd4259a2c93bf0d344064f032872753f4cb924900d220254e", "river.abs": "2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325"}},
+  "k10": {"build": ["--buckets", "10", "--seed", "1"], "sha256": {"flop.abs": "222620ba24c6e719331befb06dc16c9780ba1cf60aa1f822f6e3dffbae2c2565", "turn.abs": "3e4caf6920def81ad38b736f77d91d614e4b8e0105fd8ee20d762b1b8574e333", "river.abs": "db7e624305f6e3dd7af233d4268e27119a67c625f185b2af6e9e8c7cfad8ce36"}},
+  "k200-second": {"build": ["--buckets", "200", "--seed", "1317261", "--river-feature", "equity", "--turn-histogram", "equity"], "sha256": {"flop.abs": "b3538008788a1b661cec5438af5bff525c88e0490824d61a6fbc5418893cbea3", "turn.abs": "488db7f84bf9bbe866ee4dd636582d4c447b1382033425cdf043aa9c7c222064", "river.abs": "c1935a365f254a5bb190029fccbc8aad6472d7d6d56ec793fdab0b7548c89eb8"}}
+ },
+ "strong": ["big-tree", "small", "second", "bot"],
+ "strangers": ["small", "second", "bot"],
+ "full strangers": ["second", "bot"],
+ "weak": ["formula", "amateur", "learned"],
+ "sessions": {"about": "What no candidate changes. The tables' own follow from the candidate's hands", "fcpa6": 5000, "wide-t": 4000, "chips": 3334, "again": 16},
+ "attack session": 20,
+ "limits": {"weak": -2.0, "strong": -0.75, "alone": 0.75, "fcpa6": 5.0, "wide-t": 20.0},
+ "known": {
+  "about": "What the new file with the council wins over the fixed file R+ comes from its own rented exam (\"rented\"), and is put in by new_file.py.",
+  "read": "never-all-in+near-all-in+tiny-first"
+ },
+ "cut and the attackers": null,
+ "hole finder": null,
+ "somebody who fools the notes": null,
+ "practice": {"about": "1,318,966 to 1,318,969, never counted, and the tuning range's weak players and practice people", "deals": 1318966, "players": [1316601, 1316602], "people": 1317858},
+ "judging": {"deals": null, "players": [1316729, 1316730], "people": 1317857}
+}
