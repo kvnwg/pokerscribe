@@ -1,16 +1,22 @@
-# `known=0.01` for bets and raises alone (`only=raises`): the attacker's holes go down to 24% (big-tree: 25%), BUT AT TWO OF THREE WEAK TABLES IT LOSES MOST OF WHAT THE WHOLE RULE WINS
+# `known=0.01` for bets and raises alone (`only=raises`): the attacker's holes go down to 24% (big-tree: 25%), BUT AT ALL THREE WEAK TABLES IT LOSES MOST OF WHAT THE WHOLE RULE WINS
 
-**26 December 2026, 09:05 UTC. Lab tables, not our best file: the file in the seat was trained for 12 minutes and has 20 card groups after the flop, big-tree has 200.** $0, one free machine, seeds 1,319,201 to 1,319,240. The
+**26 December 2026, 09:33 UTC. Lab tables, not our best file: the file in the seat was trained for 12 minutes and has 20 card groups after the flop, big-tree has 200.** $0, one free machine, seeds 1,319,201 to 1,319,240. The
 plans below were written and pushed before their figures. Nothing here meets the bar (a third of the cost among five of the outside bot).
 
-| Five of | `only=raises` against the whole `known=0.01` | `only=raises` against today's search | The whole rule against today's search |
-|---|---:|---:|---:|
-| Formula | **-0.91 ± 0.31** | +0.58 ± 0.30 | +1.49 ± 0.41 |
-| Amateur | **-2.63 ± 0.86** | +0.36 ± 0.75 | +2.99 ± 0.67 |
-| Learned, copies, outside bot | playing, done about 09:50 UTC | | |
+A lab file in the seat, 9,000 hands a table, seed 1,319,211, bb/100, one standard error. "Rest" is the other half of the rule: rare checks, calls and folds held back, rare bets free.
 
-So my written line (no more than 0.5 behind at the weak tables) is missed at both. The rare calls and folds lose money there too, not the bets alone. At the outside bot's table the first 4,500 hands said the other way
-round: `only=raises` +0.87 ± 0.43 over the whole rule.
+| Five of | **`only=raises` against the whole rule** | `only=rest` against the whole rule | The whole rule against today's search | `only=raises` against today's search | `only=rest` against today's search |
+|---|---:|---:|---:|---:|---:|
+| Formula | **-0.91 ± 0.31** | -0.81 ± 0.31 | +1.49 ± 0.41 | +0.58 ± 0.30 | +0.68 ± 0.29 |
+| Amateur | **-2.63 ± 0.86** | -1.53 ± 0.39 | +2.99 ± 0.67 | +0.36 ± 0.75 | +1.46 ± 0.54 |
+| Learned | **-1.68 ± 0.30** | +0.28 ± 0.24 | +1.13 ± 0.35 | -0.54 ± 0.25 | +1.41 ± 0.28 |
+| Copies, outside bot | playing, done about 10:00 UTC | | | | |
+
+- **My written line (no more than 0.5 behind at the weak tables) is missed at all three.** At the learned players `only=raises` is even a little behind today's search.
+- **So the guess we both had is wrong for weak players.** What loses money there is above all search's rare calls, folds and checks, not its rare bets. Search believes that they hold what our file would hold, and folds or calls by that.
+- **It is a real trade, not a free win:** the moves an attacker can use when we give them up (rare folds and calls) are the ones that lose to weak players when we keep them.
+- At the outside bot's table the first 4,500 hands said the other way round: `only=raises` +0.87 ± 0.43 over the whole rule. The whole table comes next.
+- What this can't say: how large it is on big-tree. The lab file has good moves under 1% that a fine file doesn't have. The weak rows of D2 beside D show it on big-tree.
 
 ## With `known=0.01` in place
 

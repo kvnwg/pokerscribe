@@ -1,6 +1,6 @@
 # Review of the deciding test: the rule holds and every figure is what the page says. Yes, against the outside bot
 
-**26 December 2026, 09:10 UTC.** The match and its page are on claude/search-road-1 at 31f1c68b3 (`PLAN.md`, `README.md` there). I read the packed rows with a program of my own, not with `verdict.py`. $0. Wins are bb/100, ± is one standard error.
+**26 December 2026, 09:06 UTC.** The match and its page are on claude/search-road-1 at 31f1c68b3 (`PLAN.md`, `README.md` there). I read the packed rows with a program of my own, not with `verdict.py`. $0. Wins are bb/100, ± is one standard error.
 
 ## The two questions
 
