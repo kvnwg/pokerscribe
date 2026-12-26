@@ -1,6 +1,8 @@
 # The next tree with four times the training: is it ahead at full size after all? The plan ($0)
 
-**NIGHT'S LOOK: all eight files are trained, machine 3 is through, machines 1, 2 and 4 play their last tables and the attackers** (04:50 UTC, 26 December). No difference between the trees has been looked at. The rule is read once, when all four are through, at about 05:45 UTC.
+**ANSWER: YES, the bigger tree passes all four lines.** (Read once with all four machines, 05:37 UTC, 26 December 2026.) Among strangers `wide` is **+1.26 ± 0.11** bb/100 ahead of today's tree at equal card groups, at the weak tables +0.31 ± 0.12, and neither attacker wins more from it. By the rule its full-size training may be proposed to the owner. All figures: [`results/reading.txt`](results/reading.txt)
+
+**That is four times what I expected (0 to +0.3), so I'm checking it now** (05:44 UTC): what do the card groups do to today's tree?
 
 | Machine | `mwi`, million rounds | `wide`, million rounds | `wide`'s share | |
 | --- | --- | --- | --- | --- |
