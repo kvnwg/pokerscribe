@@ -20,3 +20,27 @@
 2026-12-26T14:45:23Z amateur-late-2.jsonl done, 12 s
 2026-12-26T14:45:37Z learned-late-2.jsonl done, 14 s
 2026-12-26T14:45:37Z machine 2 finished, finer cards
+2026-12-26T15:52:05Z waits for five's games and the habits
+2026-12-26T15:52:05Z machine 2 finished, finer cards
+2026-12-26T15:53:24Z five-b-early-2.jsonl done, 78 s
+2026-12-26T15:53:56Z waits for five's games and the habits
+2026-12-26T15:53:56Z the disk FAILED: 7 GB needed
+2026-12-26T15:55:19Z waits for five's games and the habits
+2026-12-26T15:55:19Z machine 2 finished, finer cards
+2026-12-26T15:56:36Z in-b-early-2.jsonl done, 76 s
+2026-12-26T15:57:45Z five-third-early-2.jsonl done, 69 s
+2026-12-26T15:59:01Z in-third-early-2.jsonl done, 76 s
+2026-12-26T16:00:15Z five-lean-early-2.jsonl done, 74 s
+2026-12-26T16:00:43Z waits for five's games and the habits
+2026-12-26T16:00:43Z card tables turn
+2026-12-26T16:00:43Z train turn, set 2
+2026-12-26T16:14:17Z five-b-turn-2.jsonl done, 38 s
+2026-12-26T16:14:56Z in-b-turn-2.jsonl done, 38 s
+2026-12-26T16:15:30Z five-third-turn-2.jsonl done, 34 s
+2026-12-26T16:16:08Z in-third-turn-2.jsonl done, 38 s
+2026-12-26T16:16:46Z five-lean-turn-2.jsonl done, 38 s
+2026-12-26T16:17:25Z in-lean-turn-2.jsonl done, 39 s
+2026-12-26T16:17:57Z folk-turn-2.jsonl done, 33 s
+2026-12-26T16:18:00Z formula-turn-2.jsonl done, 3 s
+2026-12-26T16:18:03Z amateur-turn-2.jsonl done, 3 s
+2026-12-26T16:18:07Z learned-turn-2.jsonl done, 3 s
