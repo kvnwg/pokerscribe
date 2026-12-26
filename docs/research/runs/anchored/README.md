@@ -1,6 +1,6 @@
 # ANCHORED: how far should the bot move away from its book?
 
-**Under way (26 December 2026). Question 1 is answered (04:06 UTC), 2 to 4 are being played. The plan below was written before the first counted hand; what changed since stands under "Changed on the way".** $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
+**Under way (26 December 2026). Question 1 is answered (04:06 UTC). Of question 3, C is judged at the table that decides (06:03 UTC): no by its own line, though twice today's search. The rest is being played. The plan below was written before the first counted hand; what changed since stands under "Changed on the way".** $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
 per 100 hands).
 
 ## In very plain words
@@ -72,15 +72,18 @@ Files: `results/where.txt` and `results/copies.txt` are the full splits, the `.j
 
 ## Answer 3, so far: how far to move
 
-The choosing seed at the outside bot's table (1,319,437, 60,000 hands, 5,174 rivers of two), C is whole, A and B are still playing:
+**C, by its own line: no. It wins +0.88 ± 0.10 more than today's river search, and the rule asks for +1.** That is still twice today's search, 9 errors above zero, and the same on two sets of hands. The rule has no second try for this line. Read at 06:03 UTC, when the outside bot's table was whole.
 
-| | Wins more than the plain file | Wins more than today's search |
+Among five of the outside bot, rivers of two worked out exactly, the same rivers for all:
+
+| Wins more than the plain file | Choosing seed (1,319,437, 60,000 hands, 5,174 rivers) | **Confirming seed** (1,319,443, 120,000 hands, 10,563 rivers) |
 | --- | --- | --- |
-| Today's river search | +0.83 ± 0.23 | |
-| **C, today's search without the moves the file hardly makes** | **+1.71 ± 0.17** | **+0.88 ± 0.15** |
-| Today's search, told the others' true hands | +5.30 ± 0.28 | +4.47 ± 0.20 |
+| Today's river search | +0.83 ± 0.23 | +0.92 ± 0.16 |
+| **C**, `over:streets=river&blind=0.2&known=0.01@NAME` | +1.71 ± 0.17 | **+1.80 ± 0.12** |
+| **C more than today's search** | +0.88 ± 0.15 | **+0.88 ± 0.10** |
+| Today's search, told the others' true hands | +5.30 ± 0.28 | +5.18 ± 0.19 |
 
-So one line of code doubles today's river search at this table. A yes needs +1, and the five other tables aren't played yet.
+What it means: forbidding the moves the file hardly makes is worth having wherever a river search plays anyway, but by this rule it isn't reason enough for a version of its own. Whether it does harm elsewhere is still open: the five other tables and the attackers are playing. A and B stand at 750 of their 2,000 table numbers, unread.
 
 ## If the guess gets better one day: which form can use it?
 
