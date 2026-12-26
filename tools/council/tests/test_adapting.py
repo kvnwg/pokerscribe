@@ -49,3 +49,10 @@ def test_a_session_read_twice_is_refused(tmp_path):
     path.write_text(HEAD + "0,still,file,300,1,0,0,0,0,0,0\n")
     with pytest.raises(AssertionError, match="twice"):
         read.people([path, path])
+
+
+def test_the_whole_bot_and_the_file_are_compared_by_session(tmp_path):
+    (tmp_path / "whole").mkdir()
+    for name, won in (("best-1000", (100, 220)), ("file-1000", (130, 230))):
+        (tmp_path / "whole" / f"{name}.csv").write_text("session,learner,illegal\n" + "".join(f"{s},{w},0\n" for s, w in enumerate(won)))
+    assert read.whole(tmp_path) == {1000: [-30.0, -10.0]}

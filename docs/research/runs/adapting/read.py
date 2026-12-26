@@ -1,6 +1,7 @@
 """Reads the runs of PLAN.md.
 
     python3 read.py curve DIR             what the learner wins, by its hands of experience (evals/*.json, runs/*/purse.jsonl)
+    python3 read.py whole DIR             the same learners against five of the whole best bot and five of the file (step F, whole/*.csv)
     python3 read.py people CSV [CSV ...]  what the bot wins from people who learn, by hands at the table (rows of folk's example `adapting`)
 
 Errors: of the curve by training seed and by deal, whichever is larger; of the people by session.
@@ -53,6 +54,17 @@ def curve(folder):
     return out
 
 
+def whole(folder):
+    out = {}
+    for path in sorted(Path(folder).glob("whole/best-*.csv"), key=lambda p: int(p.stem.split("-")[1])):
+        hands = int(path.stem.split("-")[1])
+        best, file = ({int(r["session"]): float(r["learner"]) for r in csv.DictReader(open(p, newline=""))} for p in (path, path.with_name(f"file-{hands}.csv")))
+        assert best.keys() == file.keys(), "not the same sessions"
+        out[hands] = less = [best[s] - file[s] for s in sorted(best)]
+        print(f"after {hands:>10,} hands of learning: from five of the best bot {show(best.values())}, from five of the file {show(file.values())}, difference {show(less)} ({len(best)} sessions)")
+    return out
+
+
 def people(paths):
     won, levels, illegal = defaultdict(dict), defaultdict(list), 0
     for path in paths:
@@ -89,4 +101,4 @@ def people(paths):
 
 
 if __name__ == "__main__":
-    {"curve": lambda a: curve(a[0]), "people": people}[sys.argv[1]](sys.argv[2:])
+    {"curve": lambda a: curve(a[0]), "whole": lambda a: whole(a[0]), "people": people}[sys.argv[1]](sys.argv[2:])
