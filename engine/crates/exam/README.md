@@ -178,6 +178,9 @@ python3 -m tools.exam.read --config exam.json RUN --ledger docs/research/exam_le
 - **A version on top of another one** may be read in two steps: `through` in its row names the other version, which plays at least as many sessions in a group of its own. Then what it adds is read on its
   few sessions, and how the other one does on its many, test by test on the same cards. `docs/research/runs/exam/outside/PLAN.md`, "Two steps". `base` names the stepping stone if it isn't that other version
   itself: R4 with search is read through R4 (`"through": "b", "base": "r4"`), straight against R4, and against R+ with R4's many sessions beside `b`. A table where the other one doesn't sit is read in one step.
+- **A new file with a council, against a best bot that is another file with one,** may be read in three steps: `"three_steps": "big-tree"` in its row names the plain file under today's best, and `"seats": ["big-tree"]` gives that one a seat in the row's own
+  few sessions. Then it is what the council adds to the new file, plus the two files' step from their many sessions, minus what the council adds to the old file. The average is the same as in one step, and the error comes from the single sessions (`keep`).
+  Without the seat such a config is refused (`docs/research/runs/exam/fourth/PLAN.md`, "Three steps").
 - **A file that only measures** has `"measures": true`: it sits there so that others can be read through it. Nobody judges it, no attacker plays it, and somebody must be read through it.
 - **Search on top of any file** is `over:OPTIONS@NAME` (`engine/crates/search/README.md`). It counts as a searcher, and the attackers read it through `search lbr6`.
 - **A quick searcher** may be held to a plain file's limits with `"strict": true` in its row. Nothing loosens a limit. `"searches": true` says that a version searches though its name doesn't

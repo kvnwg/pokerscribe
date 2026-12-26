@@ -13,7 +13,7 @@ from tools.exam import job as J
 from tools.exam import make_config as MC
 from tools.exam import read as R
 from tools.exam.tests import made_up as M
-from tools.exam.tests.test_fourth import FILE, TODAY, TOP, V0, whole
+from tools.exam.tests.test_fourth import FILE, TODAY, TOP, V0, load, whole
 
 RUNS = os.path.join(J.ROOT, "docs", "research", "runs", "exam")
 FILES = ("longer", "big-tree")
@@ -187,3 +187,22 @@ def test_no_limit_and_no_size_moves_with_the_three_steps():
     cfg = config()
     assert cfg["rows"][TOP]["sessions"] == {"strong": 600, "weak": 1800, "turned": 450} and cfg["rows"]["longer"]["sessions"] == MC.FULL
     assert [x["sessions"] for x in J.plays(cfg) if x["group"] == "council"] == [*[600] * 4, *[1800] * 3, *[450] * 4] * 2
+
+
+def test_the_chances_on_the_page_come_from_the_exams_own_judge(capsys):
+    """PLAN.md, "Three steps": a better file is hardly ever adopted in one step and mostly in three, and a file that isn't better never is."""
+    m = load("chances")
+    alone, one, three_ = (m.file_chances(1.0, 0.6, how, 300) for how in ("alone", "one", "three"))
+    assert alone["adopt"] > 0.98 and one["adopt"] < 0.05 and 0.78 < three_["adopt"] < 0.94 and 0.06 < three_["stopped: weak"] < 0.24
+    for lead in ((0.0, 0.0), (-1.0, -1.0)):
+        assert all(m.file_chances(*lead, how, 200)["adopt"] < 0.02 for how in ("alone", "one", "three"))
+    assert m.file_chances(1.0, 0.6, "three", 300, {"weak": 2700})["adopt"] > three_["adopt"] + 0.05 and m.more_weak(2700) == pytest.approx(14.625)
+    # The spreads are the third exam's own, to the digits on the page.
+    m.R.load, was = lambda _: packed(os.path.join(RUNS, "next", "results", "raw.tar.xz")), m.R.load
+    try:
+        m.file_spreads("")
+    finally:
+        m.R.load = was
+    said = capsys.readouterr().out
+    for k in m.FILES_APART:
+        assert f"| {k} | {m.FILES_APART[k]:.1f} | {m.COUNCIL_ADDS[k]:.1f} | " in said and f" | {m.MANY[k]:.3f} |" in said

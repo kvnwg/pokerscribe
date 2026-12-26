@@ -3,6 +3,8 @@
     python3 docs/research/runs/exam/fourth/chances.py [REPEATS]
     python3 docs/research/runs/exam/fourth/chances.py by-kind formula=+8.8±2.1 amateur=-2.1±2.1 learned=+11.6±2.1     # the launch's rule: is the chance one half or more?
     python3 docs/research/runs/exam/fourth/chances.py by-kind (the three kinds) strong=-0.1±0.1 strong-apart=14 weak-apart=55     # the same for a council that plays further away from today's
+    python3 docs/research/runs/exam/fourth/chances.py file [REPEATS]          # a new file of ours: alone, and with today's council in one step and in three (PLAN.md, "Three steps")
+    python3 docs/research/runs/exam/fourth/chances.py rows FOLDER             # its spreads, from the third exam's sessions (../next/results/raw.tar.xz, unpacked)
 
 ``strong``: what it wins more than today's among strong files. ``strong-apart`` and ``weak-apart``: how far the two lie apart in one session of 300 hands, bb/100 (without the words 7 and 42).
 
@@ -43,6 +45,15 @@ PRICE = 1.53
 PEOPLE = 10
 # What a new plain file adds (PLAN.md, "A new file of ours"): its own tables beside the plain file's, and the attackers on it and on the council that sits on it.
 NEW_FILE = {"The new file's own tables": 5, "The attackers on it, alone and with the council": 3}
+
+# A new file (PLAN.md, "Three steps"). bb/100 between two files in one session on the same cards, and between a file with today's council and the file alone: the third exam's own sessions
+# (``rows``: `big-tree` and R4, 7,200 sessions in both seatings and 1,000 at each weak kind). And the plain files' error a table and test, with all their sessions there.
+FILES_APART = {"strong": 34.9, "turned": 36.2, "formula": 38.6, "amateur": 49.4, "learned": 42.7}
+COUNCIL_ADDS = {"strong": 4.2, "turned": 4.0, "formula": 27.1, "amateur": 31.2, "learned": 27.8}
+MANY = {"strong": 0.285, "turned": 0.297, "formula": 0.281, "amateur": 0.357, "learned": 0.315}
+MADE_UP_FILE = {"sits": "yes", "name": "five", "file": "made-up.bps", "bytes": "1", "sha256": "0" * 64, "run": "made-up", "owner on memory": "made up"}
+# True leads of the file: among strong files (in the other seating 0.7 of that), at the weak tables. The first three are what the lab leaves likely.
+TRUE_LEADS = ((0.8, 0.6), (1.0, 0.6), (1.4, 0.8), (0.0, 0.0), (-1.0, -1.0))
 
 
 def row(sessions: dict = {}) -> dict:
@@ -132,6 +143,77 @@ def further(words: List[str]) -> Tuple[List[str], Tuple[float, float], Dict[str,
     return kinds, strong, apart
 
 
+def file_drawn(r: dict, strong: float, weak: float, rng: random.Random, how: str) -> dict:
+    """One made-up reading of a new file: alone, or with today's council in ``one`` step or in ``three``. The luck in each part is drawn by itself, and a figure over the fixed
+    file shares with the one over today's best what the file and its council did."""
+    out: dict = {"tables": {}, "turned": {}, "old": {}, "b0": {}, "attacks": {s: {"state": "holds", "stop": {"figure": R.Fig(0.0, 1.0)}} for s in R.LIMITS}, "br6": None, "same tree": False,
+                 "own tree": R.own_tree(None, None), "illegal": 0, "missing": []}
+    for part, tables in (("strong", r["pool"]), ("weak", r["weak"]), ("turned", r["turned"])):
+        for t in tables:
+            kind, n, tests = t if part == "weak" else part, r["sessions"].get(t, r["sessions"][part]), {}
+            true, few = weak if part == "weak" else strong if part == "strong" else -0.7 * strong, 0.0 if how == "alone" else COUNCIL_ADDS[kind] / math.sqrt(n)
+            files = MANY[kind] if how != "one" else FILES_APART[kind] / math.sqrt(n)
+            for k in (1, 2):
+                own, council, other = rng.gauss(0, files), rng.gauss(0, few), rng.gauss(0, few)
+                level = true + FILE[kind][0] + (0.0 if how == "alone" else TODAY[kind])
+                tests[k] = {"best": R.Fig(true + own + council - other, math.sqrt(files ** 2 + 2 * few ** 2)), "hands": 0,
+                            "fixed": R.Fig(level + MANY[kind] * (0.5 * own / files + math.sqrt(0.75) * rng.gauss(0, 1)) + council, math.hypot(MANY[kind], few))}
+            out["turned" if part == "turned" else "tables"][t] = {"part": part, "stranger": t in r["strangers"], "tests": tests}
+    return out
+
+
+def file_chances(strong: float, weak: float, how: str, repeats: int, sessions: dict = {}) -> Counter:
+    """How often the exam's judge adopts a new file that is truly so much better, and what stays open or fails when it doesn't. The attackers are taken as passed."""
+    cfg = MC.two_councils(file=MADE_UP_FILE)
+    name = "five" if how == "alone" else "five-council"
+    cfg["rows"][name]["sessions"] = {**cfg["rows"][name]["sessions"], **sessions}
+    r, rng, said = R.row_config(cfg, name), random.Random(1), Counter()
+    for _ in range(repeats):
+        j = R.judge(r, file_drawn(r, strong, weak, rng, how))
+        said["adopt"] += j["verdict"] == "adopt"
+        said["wins"] += "holds" in j["won"].values()
+        said.update({f"stopped: {c}" for c in {x["check"] for x in j["conditions"] if x["state"] in ("fails", "open")}})
+    return Counter({k: v / repeats for k, v in said.items()})
+
+
+def more_weak(n: int) -> float:
+    """The minutes that ``n`` sessions a test at every weak kind cost more than the page's, for two councils."""
+    return 2 * 3 * (n - sizes()["weak"]) * CORE["weak"] * 2 / 64 / 60
+
+
+def file_page(repeats: int = 4000) -> None:
+    print("| True lead of the file: strong files, weak tables | The file alone | With today's council, in one step | **In three steps** | What stops it then |\n" + "| --- " * 5 + "|")
+    for strong, weak in TRUE_LEADS:
+        c = {how: file_chances(strong, weak, how, repeats) for how in ("alone", "one", "three")}
+        words = ", ".join(f"{k[9:]} {v:.2f}" for k, v in c["three"].most_common() if k.startswith("stopped") and v >= 0.01) or "nothing"
+        print(f"| {strong:+g}, {weak:+g} | {c['alone']['adopt']:.2f} | {c['one']['adopt']:.2f} | **{c['three']['adopt']:.2f}** | {words}; no clear win {1 - c['three']['wins']:.2f} |")
+    print("\n| Sessions at each weak kind, each test | " + " | ".join(f"Adopted at {a:+g}, {b:+g}" for a, b in TRUE_LEADS[:3]) + " | A weak kind's own limit stays open, at the second | More minutes | More dollars |\n" + "| --- " * 7 + "|")
+    for n in (1800, 2700, 3600):
+        c, m = [file_chances(a, b, "three", repeats, {"weak": n}) for a, b in TRUE_LEADS[:3]], more_weak(n)
+        print(f"| {n:,} | " + " | ".join(f"{x['adopt']:.2f}" for x in c) + f" | {c[1]['stopped: weak']:.2f} | {m:.0f} | ${m / 60 * PRICE:.2f} |")
+
+
+def file_spreads(folder: str) -> None:
+    """The third exam's council sessions, one by one: how far `big-tree` lies from R4, today's council on it from the file alone, and what the two have in common."""
+    got = R.load(folder)
+    spread = lambda x: R.average_of(x).se * math.sqrt(len(x))       # noqa: E731
+    lines: Dict[str, list] = {}
+    for name, x in got.items():
+        if "big-tree-council" in x.get("names", ()):
+            _, part, _, test, *table = name[:-5].split("-")
+            t = "-".join(table)
+            many = got[(R.turned_name if part == "turned" else R.play_name)("versions", int(test), t)]
+            of = dict(zip(x["names"], x["kept"]))
+            council, files = [a - b for a, b in zip(of["big-tree-council"], of["big-tree"])], [a - b for a, b in zip(of["big-tree"], of["r4"])]
+            both = [a + b for a, b in zip(council, files)]
+            share = (spread(both) ** 2 - spread(council) ** 2 - spread(files) ** 2) / 2 / spread(council) / spread(files)
+            lines.setdefault("turned" if part == "turned" else t if t in R.WEAK else "strong", []).append((spread(files), spread(council), share, R.minus(many, "big-tree", "r4").se))
+    print("| Kind | Two files in one session | The council and its file | How much the two go together | The files' error, all sessions |\n" + "| --- " * 5 + "|")
+    for k in FILES_APART:
+        a, b, c, d = (sum(v) / len(v) for v in zip(*lines[k]))
+        print(f"| {k} | {a:.1f} | {b:.1f} | {c:+.2f} | {d:.3f} |")
+
+
 @contextlib.contextmanager
 def spread(apart: Dict[str, float]) -> Iterator[None]:
     """While it is open, the two councils lie so far apart in one session. Both seatings of strong files grow alike, and so does the distance to the plain file."""
@@ -170,6 +252,10 @@ def launch_rule(words: List[str], repeats: int = 4000) -> None:
 def main() -> None:
     if sys.argv[1:2] == ["by-kind"]:
         return launch_rule(sys.argv[2:])
+    if sys.argv[1:2] == ["file"]:
+        return file_page(*map(int, sys.argv[2:3]))
+    if sys.argv[1:2] == ["rows"]:
+        return file_spreads(sys.argv[2])
     repeats, rng, n = int(sys.argv[1]) if len(sys.argv) > 1 else 2000, random.Random(1), sizes()
     print("| Part, in this order | Minutes | If the councils think 1.3 times as long |\n| --- | --- | --- |")
     usual, slow = minutes(n), minutes(n, 1.3)

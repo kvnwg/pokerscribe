@@ -444,7 +444,7 @@ A second switch with a page of its own, `new_file.json` (`sits`: "no"). While it
 | Row | What it is | Measured against | What a win says |
 | --- | --- | --- | --- |
 | F alone | The plain file | Plain `big-tree`, and R+ | **Only this row can say that F is the better file.** Then new files are compared with F |
-| F with today's council | F with V0 on it, option for option | Today's best bot (`big-tree` with V0), and R+ in two steps through F's own row | The pair beats our best bot. Both have the same council, so the council can't win it for F |
+| F with today's council | F with V0 on it, option for option | Today's best bot (`big-tree` with V0) in three steps ("Three steps", below), and R+ in two steps through F's own row | The pair beats our best bot. Both have the same council, so the council can't win it for F |
 
 - **The best bot changes only if** F with today's council is adopted, F alone breaks no limit, BR6 was read in F's own tree, and the owner says yes. BR6 there takes 50 minutes, so it is a job of its own, as it is for `big-tree`.
 - **The kit refuses** to measure a bot with a council against a plain file (`job.py`, `check_config`), so nobody can set F's council against plain `big-tree` by mistake.
@@ -453,13 +453,53 @@ A second switch with a page of its own, `new_file.json` (`sits`: "no"). While it
 - **How the others' bets are read (added on 26 December 2026, 11:14 UTC, before any new file existed):** our best bot reads with `tiny-first` since that day (`../../council/FROZEN_TINY_FIRST.md`), so `big-tree` does here too, alone and under the council, and F as well (`READ_NOW` in `tools/exam/make_config.py`). R+, R4 and the strangers read as in every exam before. Nothing else changes: the limits against the attackers stay the ones over R+.
 - **The patch against big raises isn't in this exam.** It is made for one file. If the owner takes it into our best bot, F is judged here without it against `big-tree` without it, and **F can take the place only with a patch of its own** (about three hours on a free machine) that has passed the same checks (`../../preflop_search/README.md`, part 7).
 
-| | Minutes | Price | Sessions with a council: strong, weak, other seating | V1 with a true lead of 2.4, 3 or 4 is adopted with a chance of |
-| --- | --- | --- | --- | --- |
-| V1 alone (this page) | 146 | $3.72 | 600, 1,800, 450 | 0.88, 0.97, 0.97 |
-| F, without V1 | 154 | $3.92 | 600, 1,800, 450 | |
-| V1 and F | 160 | $4.07 | 600, 1,200, 300 | 0.62, 0.86, 0.92 |
+| | Minutes | Price | Sessions with a council: strong, weak, other seating | V1 with a true lead of 2.4, 3 or 4 is adopted with a chance of | F with today's council, with the first three leads of the table below |
+| --- | --- | --- | --- | --- | --- |
+| V1 alone (this page) | 146 | $3.72 | 600, 1,800, 450 | 0.88, 0.97, 0.97 | |
+| F, without V1 | 154 | $3.92 | 600, 1,800, 450 | | 0.80, 0.86, 0.92 |
+| V1 and F | 160 | $4.07 | 600, 1,200, 300 | 0.62, 0.86, 0.92 | 0.59, 0.63, 0.74 |
 
 **With both, V1 pays for F with its chance,** because a third council sits at every table and the cap stays. If V1's lead is small, F should have an exam of its own.
+
+### Three steps: F with today's council against today's best bot
+
+**Written on 26 December 2026, 15:42 UTC, before any judging hand of this exam and before `five` came out of its training.** The author of the thinker's exam found the gap (`../thinker/RENTED_FIVE.md` on the branch claude/exam-thinker-1), and the manager ordered this mend at 15:33 UTC. The cell for F in the table above
+was empty until then.
+
+**In plain words.** Only F with today's council can change our best bot. The first kit held it against our best bot in one step, over the few sessions that a council can play. Two councils on the **same** file make nearly the same moves, so for V1 that is enough. Two different
+**files** lie 35 to 49 bb/100 apart in a single session, and all that luck came in with 600 sessions. So a clearly better file would have failed nearly always. Now the exam adds three steps, on the same cards:
+
+    F with the council  -  big-tree with the council  =   (F with the council - F)                    the council's few sessions
+                                                        + (F - big-tree)                              the files' many sessions
+                                                        - (big-tree with the council - big-tree)      the council's few sessions
+
+- **Plain `big-tree` has one more seat in the council's sessions,** strong, weak and turned, read as our best bot reads. It costs under a cent (19,200 sessions of a plain file, seconds on 64 cores).
+- **The average is the same one.** The error comes from the single sessions, with everything that the steps have in common (`in_three` in `tools/exam/read.py`).
+- **No bar, no limit and no number of hands changes.** F alone is read as before, and so is V1. R+ stays in two steps.
+- The kit refuses a config that asks for three steps without that seat. A config from before is read as before, and the pages of the four exams already read come out the same to the last byte (`tools/exam/tests/test_three_steps.py`).
+
+| True lead of the file: strong files, weak tables | F alone is adopted | With today's council, in one step (the kit before) | **In three steps** | What stops it then |
+| --- | --- | --- | --- | --- |
+| +0.8, +0.6 | 1.00 | 0.00 | **0.80** | A weak kind's limit stays open 0.14, no clear win 0.07 |
+| +1.0, +0.6 (about what the lab promises) | 1.00 | 0.01 | **0.86** | A weak kind's limit 0.14, no clear win 0.01 |
+| +1.4, +0.8 | 1.00 | 0.03 | **0.92** | A weak kind's limit 0.08 |
+| No better | 0.00 | 0.00 | 0.00 | No clear win |
+| 1.0 worse | 0.00 | 0.00 | 0.00 | The limits |
+
+`chances.py file`: 4,000 made-up readings a cell, the exam's own judge and the row of the real config. The spreads are the third exam's own (`chances.py rows`): two files lie 35 apart in a session among strong files and 39 to 49 at the weak kinds, a council lies 4 and 27 to 31 from its own file.
+The thinker's author has another program and the same picture (0.75, 0.86, 0.92).
+
+What it takes for granted: the council adds as much to F as to `big-tree`, what it adds to the one is luck of its own beside the other, `five` lies as far from `big-tree` as R4 does, and both attackers pass.
+
+**What it can't mend, and what that would cost (the manager's question, nothing is built):** the limit at each weak kind stays open in 14 of 100 exams.
+
+| Sessions at each weak kind, each test | Adopted at +0.8, +0.6 | At +1.0, +0.6 | At +1.4, +0.8 | A weak kind's limit stays open (second lead) | More minutes | More dollars |
+| --- | --- | --- | --- | --- | --- | --- |
+| **1,800 (the kit)** | 0.80 | **0.86** | 0.92 | 0.14 | | |
+| 2,700 | 0.90 | **0.97** | 0.99 | 0.03 | 15 | $0.37 |
+| 3,600 | 0.92 | 0.99 | 1.00 | 0.01 | 29 | $0.75 |
+
+With 2,700 the run would be 169 minutes and $4.29. That is under the cap of $4.50, but with less than the quarter of an hour of room that the kit asks for, so the cap would have to be $5.00.
 
 ## Trade-offs
 

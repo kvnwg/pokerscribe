@@ -604,7 +604,7 @@ def test_the_small_whole_run_with_a_new_file_and_no_next_council(tmp_path):
     assert arms[0] == arms[1] and set(J.attacked(cfg)) == set(J.attacked(real))
     for n in ("newer", "newer-council"):
         a, b = (R.row_config(c, n) for c in (cfg, real))
-        assert all(a[k] == b[k] for k in ("through", "base", "best", "group", "br6", "attack", "plain", "version"))
+        assert all(a[k] == b[k] for k in ("through", "base", "best", "group", "br6", "attack", "plain", "version", "three_steps", "seats"))
     assert {n: a for n, a in cfg["agents"].items() if "council" in n} == {n: a for n, a in real["agents"].items() if "council" in n}
     # The same from the command line.
     subprocess.run([sys.executable, dry.__file__, "file", folder, out, "mwi2.bps"], check=True, cwd=J.ROOT)

@@ -129,6 +129,8 @@ The judging seeds 1,316,722 to 1,316,724 are used up then, whatever came out.
 
 **If a new file of ours sits too** (off; `PLAN.md`, "A new file of ours"): fill in `new_file.json` before step 1 and commit it to main: `sits` on "yes", its name, its file with bytes and sha256 as its run wrote them down, that run's name, and the
 owner's words on the attackers. Nothing else changes: step 2 names the file, step 3 finds seven files, step 7 answers for it too. Without a next council `settings.json` stays on "no".
+**The new file with today's council is read against our best bot in three steps** (`PLAN.md`, "Three steps"): the config has them, with one more seat for plain `big-tree` in the council's sessions, and nobody types anything for it. The new file alone is
+the first answer on step 7's page, and only the pair can change our best bot. About 154 minutes and $3.92 without a next council.
 
 **If something isn't as it must be**
 
