@@ -65,7 +65,21 @@ them, only to explain: A with the quick thinker's guess (`odd=all`, no blind sha
 | Confirm | the outside bot | 1,319,443 | 4,000 |
 | Confirm | the other five | 1,319,444 to 448 | 2,000 each |
 
-The heats are written here before seed 1,319,437 is opened. What rows 1 and 2 show may be used for them, because they are other hands.
+**The heats, written at 03:50 UTC, before seed 1,319,437 was opened** (from practice hands that are never counted, table below): A at 1, 4 and 16 bb, B at 0.5, 1, 2 and 4 bb. Beside them the two explaining ones, `odd=all&step=1` and `odd=all`, both without the blind share.
+
+Practice, wins more than the plain file (seeds 1,319,464 to 466; 1,200 to 3,000 hands a table, so only good enough to pick a range):
+
+| | The outside bot | `amateur` | `formula` |
+| --- | --- | --- | --- |
+| Today's search | +1.0 ± 0.7 | +0.9 ± 2.9 | +2.6 ± 2.5 |
+| A, heat 1 | +0.2 ± 1.7 | -13.6 ± 4.4 | |
+| A, heat 4 | +0.1 ± 1.4 | -9.0 ± 4.0 | +0.5 ± 1.8 |
+| A, heat 16 | -0.4 ± 0.7 | -1.8 ± 1.6 | +0.4 ± 0.6 |
+| B, heat 1 | +1.5 ± 0.7 | +1.0 ± 1.7 | |
+| B, heat 4 | +0.9 ± 0.6 | +1.5 ± 2.6 | +1.2 ± 0.7 |
+| B, heat 16 | -0.1 ± 0.4 | +0.1 ± 1.6 | +0.8 ± 0.5 |
+
+A heat as a share of the pot was no better than one in big blinds and isn't played.
 
 **4. Attackers.** `fcpa6` (1,319,449) and `wide-t` (1,319,450), alone against five seats of the chosen one, by the forks: what the attacker wins more from it than from the file. The size follows the time a hand takes in practice and is written here before they play.
 
@@ -92,7 +106,9 @@ an attacker has less to take. Of the two, the one with the higher figure at the 
 
 - **03:23 UTC, before any of these seeds was opened: the three weak rows of question 2 aren't played here.** The exam's trial measured the same quick thinker on `big-tree` there with three times the hands (branch `claude/exam-thinker-lines-6`, `../exam/thinker/results/part-6/`, seeds
   1,319,527 to 529; its lines were read again here and give the same figures). Today's river search is measured at these tables by question 3 anyway. The time goes to question 3.
-- For the same reason `amateur` is played first of the five other tables when choosing. It is where the quick thinker lost most. The rule stays as it was.
+- **03:50 UTC, before the choosing seeds were opened: a stop that can only say no.** A yes needs at least 1 more than today's search among five of the outside bot. If on the choosing seed no setting that is still in reaches 1 even with 2 of its (paired) errors added, the answer is no and the confirming
+  seeds and the attackers aren't played. It can't make a yes easier. The outside bot's table is played first, because it decides this.
+- For the same reason as the first point `amateur` is played first of the five other tables when choosing. It is where the quick thinker lost most. The rule stays as it was.
 
 ## What it can't say
 
