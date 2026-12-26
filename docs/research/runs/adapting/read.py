@@ -1,0 +1,92 @@
+"""Reads the runs of PLAN.md.
+
+    python3 read.py curve DIR             what the learner wins, by its hands of experience (evals/*.json, runs/*/purse.jsonl)
+    python3 read.py people CSV [CSV ...]  what the bot wins from people who learn, by hands at the table (rows of folk's example `adapting`)
+
+Errors: of the curve by training seed and by deal, whichever is larger; of the people by session.
+"""
+import csv
+import json
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+
+def mean(x):
+    x = list(x)
+    return sum(x) / len(x)
+
+
+def error(x):
+    x = list(x)
+    m = mean(x or [0.0])
+    return (sum((v - m) ** 2 for v in x) / (len(x) - 1) / len(x)) ** 0.5 if len(x) > 1 else float("nan")
+
+
+def show(x):
+    return f"{mean(x):+7.1f} ± {error(x):4.1f}"
+
+
+def curve(folder):
+    """Rows: against, grid, hands. A run's name is AGAINST-GRID-HANDS-SEED, an evaluation's RUN@POINT-PICK."""
+    folder = Path(folder)
+    evals, own = defaultdict(list), {}
+    for path in sorted(folder.glob("evals/*.json")):
+        against, grid, hands, seed, point, pick = re.fullmatch(r"(.+)-(menu|wide)-(\d+)-(\d+)@(\d+)-(sample|greedy)", path.stem).groups()
+        r = json.loads(path.read_text())
+        evals[against, grid, int(hands), int(point), pick].append((r["bb_per_100"], r["error"]))
+    for path in sorted(folder.glob("runs/*/purse.jsonl")):
+        against, grid, hands, seed = re.fullmatch(r"(.+)-(menu|wide)-(\d+)-(\d+)", path.parent.name).groups()
+        for r in map(json.loads, path.open()):
+            if r["hands"]:
+                own.setdefault((against, grid, int(hands), r["point"]), []).append(100 * r["bb"] / r["hands"])
+    out = {}
+    for (against, grid, hands, point, pick), x in sorted(evals.items()):
+        values = [v for v, _ in x]
+        by_deal = mean(e for _, e in x)  # the same deals for every seed: more seeds don't make it smaller
+        e = max(error(values), by_deal) if len(x) > 1 else by_deal
+        out[against, grid, hands, point, pick] = mean(values), e, len(x)
+        paid = own.get((against, grid, hands, point))
+        print(f"{against:10} {grid:5} told {hands:>10,} hands, after {point:>10,}, {pick:6}: {mean(values):+7.1f} ± {e:4.1f} ({len(x)} seeds: {', '.join(f'{v:+.0f}' for v in values)})"
+              + (f"; while learning {show(paid) if len(paid) > 1 else f'{paid[0]:+7.1f}'}" if paid else ""))
+    return out
+
+
+def people(paths):
+    won, levels, illegal = defaultdict(dict), defaultdict(list), 0
+    for path in paths:
+        for r in csv.DictReader(open(path, newline="")):
+            key, s, hands = (r["bot"], r["who"]), int(r["session"]), int(r["hands"])
+            assert s not in won[key, hands], f"{path}: {key} {s} {hands} twice"
+            won[key, hands][s] = 100 * float(r["bot_won"]) / hands
+            levels[key, hands].append([float(r[k]) for k in ("on", "rises", "calls", "bets")])
+            illegal += int(r["illegal"])
+    bots, sorts = (sorted({k[0][i] for k in won}) for i in (0, 1))
+    ends = sorted({k[1] for k in won})
+    print(f"illegal moves: {illegal}\n\nWhat the bot wins, bb/100, in all hands up to there")
+    for bot in bots:
+        for sort in sorted(sorts, key=lambda x: (x != "still", x)):
+            cells = [won.get(((bot, sort), h)) for h in ends]
+            if any(cells):
+                print(f"  {bot:8} {sort:16} | " + " | ".join(f"{h:,}: {show(c.values())} ({len(c)})" for h, c in zip(ends, cells) if c))
+    print("\nLess the still ones, on the same cards")
+    for bot in bots:
+        for sort in sorts:
+            if sort == "still" or ((bot, sort), ends[-1]) not in won:
+                continue
+            line = []
+            for h in ends:
+                a, b = won.get(((bot, sort), h), {}), won.get(((bot, "still"), h), {})
+                both = sorted(a.keys() & b.keys())
+                if len(both) > 1:
+                    line.append(f"{h:,}: {show([a[s] - b[s] for s in both])}")
+            print(f"  {bot:8} {sort:16} | " + " | ".join(line))
+    print("\nHow far their habits have turned (play on, raise, call, bet), mean of the five and how far tables differ")
+    for (key, h), x in sorted(levels.items()):
+        if key[1] in ("learn", "coin"):
+            print(f"  {key[0]:8} {key[1]:6} {h:>6,}: " + ", ".join(f"{mean(v[i] for v in x):+.2f} (±{error(v[i] for v in x) * len(x) ** 0.5:.2f})" for i in range(4)))
+
+
+if __name__ == "__main__":
+    {"curve": lambda a: curve(a[0]), "people": people}[sys.argv[1]](sys.argv[2:])

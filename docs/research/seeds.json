@@ -967,16 +967,24 @@
       "name": "hands-file-3",
       "milestone": "later",
       "seeds": [1318276, 1318295],
-      "use": "A full-size training beside big-tree with one thing changed. Two kits with this block were parked without a launch, the trembling hand (docs/research/runs/trainer_hands/tremble_full/README.md) and the weak seats (docs/research/runs/trainer_hands/weak_seats_full/README.md): their dry runs, speed tests and trials, never read for strength, used 1,318,283 to 1,318,291. Now the next tree (docs/research/runs/next_tree/full_size/README.md): the paid training 1,318,276, its matches 1,318,277 to 1,318,280, the attackers' deals 1,318,282 and 1,318,295; the dry run 1,318,293 and 1,318,294, the speed test 1,318,292; 1,318,281 held. No paid run had used any of them when this was written.",
-      "registered_in": "docs/research/runs/next_tree/full_size/README.md",
+      "use": "A full-size training beside big-tree with one thing changed. Two kits with this block were parked without a launch, the trembling hand (docs/research/runs/trainer_hands/tremble_full/README.md) and the weak seats (docs/research/runs/trainer_hands/weak_seats_full/README.md): their dry runs, speed tests and trials, never read for strength, used 1,318,283 to 1,318,291. Now the next tree (docs/research/runs/next_tree/full_size/README.md): the paid training 1,318,276, its matches 1,318,277 to 1,318,280, the attackers' deals 1,318,282 and 1,318,295; the dry run 1,318,293 and 1,318,294, the speed test 1,318,292; 1,318,281 held. That kit was parked too. Now the second file for open hands (docs/research/runs/trainer_hands/second_file_full/README.md): the paid training 1,318,276, its two seatings beside big-tree 1,318,279 and 1,318,280, the invented weak players 1,318,281, the attackers' deals 1,318,282, the dry run 1,318,283 and 1,318,284, a length test at $0 1,318,285 (three trainings), 1,318,287 (its attackers' deals) and 1,318,288 (its invented weak players). No paid run had used any of them when this was written.",
+      "registered_in": "docs/research/runs/trainer_hands/second_file_full/README.md",
       "date": "2026-12-25"
     },
     {
       "name": "tremble-grows",
       "milestone": "later",
-      "seeds": [1318346, 1318355],
-      "use": "Does the price of a trembling hand grow with the length of the training? A lab at three players (docs/research/runs/trainer_hands/tremble_full/grows/README.md): trainings 1,318,346 and 1,318,347, the stranger 1,318,348, matches 1,318,349, the attacker 1,318,350. Registered before any of them is used.",
+      "seeds": [1318346, 1318350],
+      "use": "Does the price of a trembling hand grow with the length of the training? A lab at three players (docs/research/runs/trainer_hands/tremble_full/grows/README.md): trainings 1,318,346 and 1,318,347, the stranger 1,318,348, matches 1,318,349, the attacker 1,318,350. Registered before any of them is used. The block reached to 1,318,355 at first; the last five were never used here and belong to the next tree (corrected on the day).",
       "registered_in": "docs/research/runs/trainer_hands/tremble_full/grows/README.md",
+      "date": "2026-12-25"
+    },
+    {
+      "name": "next-tree",
+      "milestone": "later",
+      "seeds": [1318351, 1318430],
+      "use": "How our next file learns to answer the bet sizes that others use, at lab scale and $0 (docs/research/runs/next_tree/PLAN.md): one bigger tree, or two files of which the nearer one answers. Machine M (1 to 6) has S = 1,318,351 + 12 (M - 1): trainings S to S+4 (two strangers, today's tree, the bigger one, the one between), deals among strong files S+5, cards at the weak tables S+6, LBR6-fcpa6 S+7, wide-T S+8, S+9 to S+11 held; practice, never counted, 1,318,422 to 1,318,430 (the script's small trial, its machine 0). The strangers' card tables 1,317,477 again, as in the bigger tree's pairs. The weak players are the folk's open people of 1,317,844 from the 1,001st table on, and the exam's kinds of 1,316,659 of its tuning range; for the counts of bet sizes only, before that, 1,317,852 and 1,316,700, with no file of ours at them. The block was moved by five on the day: until then the cards of the size counts and two short practice runs had taken three of the five numbers just below it, which belong to somebody else. Registered before any of them is counted.",
+      "registered_in": "docs/research/runs/next_tree/PLAN.md",
       "date": "2026-12-25"
     },
     {
@@ -1058,6 +1066,14 @@
       "use": "One question, one pair of councils (docs/research/runs/council/fitting/PLAN.md, $0): the next council V2 with models fitted to each player (pull=1:1:0.03) against V2 alone. Acting weak 1,318,771; its attackers' deals 1,318,772; cards at the weak tables, for each of up to three machines in the order formula, amateur, learned, gut, folk: part 1 1,318,773 to 1,318,777, part 2 1,318,778 to 1,318,782, part 3 1,318,783 to 1,318,787; the training of a second lab file, if one is needed, 1,318,788; practice, spread and speed, never counted, 1,318,800; the rest held. Weak players: 1,316,667 of the exam's tuning range from session 1,000 on (council-after-next played its sessions 0 to 119), for practice 1,316,610, and who acts weak 1,316,627; the folk's tuning tables 1,317,854, for practice 1,317,845. Registered before any of them is used.",
       "registered_in": "docs/research/runs/council/fitting/PLAN.md",
       "date": "2026-12-25"
+    },
+    {
+      "name": "adapting",
+      "milestone": "later",
+      "seeds": [1319241, 1319280],
+      "use": "How much opponents who learn while they play win from our best bot, big-tree with today's council (docs/research/runs/adapting/PLAN.md, $0). The learner ABR6 against five of a file: trainings 1,319,241 to 1,319,248, the evaluation's deals 1,319,249. People who turn their habits: cards 1,319,250, with habits turned from the first hand 1,319,251, over very long sessions 1,319,252. Practice and speed, never counted: trainings 1,319,276 to 1,319,279, cards and deals 1,319,280; the rest held. The people are the folk's tuning people of 1,317,857, for practice 1,317,858. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/adapting/PLAN.md",
+      "date": "2026-12-26"
     }
   ]
 }

@@ -13,11 +13,11 @@
 | **V** | The rule of V2, and FILE2 | P, at least 0.20, and c |
 | V2 | The next council on `big-tree` alone. It isn't a candidate: in the exam's own seating it is 4.4 ± 1.3 behind V0 at the amateurs | Only beside V, in step 2 |
 
-FILE2 is a full-size file of the same tree and the same card tables as `big-tree`. It practised with weak players. It is trained first, with the kit of `claude/second-file-1`.
+FILE2 is a full-size file of the same tree and the same card tables as `big-tree`. It practised with weak players. It is trained first, by a job of its own (`../../../trainer_hands/second_file_full/`, on `claude/many-cores-1`).
 
 **One form plays, or both.** Both only if both have passed the lab **and want the same FILE2** (the same share of weak players in practice), because only one is trained. Both cost about 30 minutes and $0.77 more. My advice is to pay that if it comes so: the training costs $4, and a second candidate on it costs a fifth of that.
 
-## What is decided (the manager, 18:59 and 19:10 UTC)
+## What is decided (the manager, 18:59, 19:10 and 19:28 UTC)
 
 1. **FILE2 practises with G and R, or with T and D, never with all four.** The lab's second reading picks, on honest tables only. With G and R it is honest at `learned`, the folk and `gut`; with T and D at `formula`, `amateur` and `gut`. The job counts honest tables, and refuses any other pair.
 2. **BR6 against FILE2 is this job's first step.** It doesn't fit under the training's $5, and it may ask for a higher c than the three other attackers. So nothing is played at a price that later turns out too low. The words "br6: later" and "dearer" are gone from the page.

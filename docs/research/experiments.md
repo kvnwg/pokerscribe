@@ -12373,6 +12373,19 @@ very players. bb/100 more than the plain file, sessions of 300 hands, two lab fi
 - **The floor under the regrets costs strength once the largest regrets reach it:** 0.33 ± 0.02 bb/100 with the floor at half of the largest regret, and it doesn't fade with length. Lowering it on the way wins two thirds back. In the full-size run it was still far enough away (1.9 times), in a longer one it wouldn't be, so the kit lowers it.
 - **The attacker finds no more in a file that went on:** fcpa6 wins 0.89 ± 0.74 less than from the file before, and 2.40 ± 0.73 less than from one planned that long (three players, two trainings a way, rule written first). So the harm in `runs/trainer_hands/train_on/` came from its way of going on.
 
+## A second file for open hands, at full size: the kit (25 Dec 2026, $0)
+
+**`runs/trainer_hands/second_file_full/README.md`.** `big-tree`'s training with weak players at the practice table (`"weak_seats"`), for another purpose: this file never plays alone. The council would take it for a hand only when everybody still in is surely unlike us and has paid for it. **Not launched, $0:** the lab of the two files (`runs/council/two_files/`) decides whether it is bought and chooses the form. 818 million rounds, about $4, cap $5.00. It adopts nothing. Seeds 1,318,276 to 1,318,295.
+
+- **Other stops.** None for a seat lost among strong players and none for what attackers win. Those for speed, time and the cap stay, and a file that isn't clearly ahead of `big-tree` at the exam's three weak kinds is broken and ends the run.
+- **Measured instead:** what fcpa6, off6 and trap6 win more from it than from `big-tree`, on the same deals. The council's job sets the price of an open hand from them, and from BR6 on this file, its own first step.
+- **A practised file needs its rounds more than `big-tree` did** (a lab test, 20 card groups, three trainings, bb/100 at the three weak kinds). The doubling from 3 to 6 million rounds brings +1.64 ± 0.15 with nobody weak, **+3.88 ± 0.18 with a chance of 0.2 and +5.12 ± 0.21 with 0.4.** So half the length would save $1.10 to $1.30 and may cost 0.4 to 1.8 at the weak tables, and 818 instead of 1,190 million costs 0.1 to 0.8 (estimates).
+- **Both files fit on one machine:** 33 GB raw, shared by all programs, of 134. The small form's builder takes such a file as it is, every number the same. It gets 1.3 to 1.4 times as big as a plain one in the lab.
+- **`TD` or `GR`, not all four kinds:** after all four no weak table of the exam is honest for the file any more, and the form step refuses it. `result` prints the honest tables apart.
+- **It can't run out of memory,** however many places the weak players lead it into: all 99.0 GB of numbers are written before the first round, 110.9 GB in all, of 134.8.
+- **New in the engine:** `trainer exam`, the exam's own program inside the rented machine's program (`engine/crates/exam/src/cli.rs`). It plays the weak tables beside the training, on tuning seeds only.
+- **The dry run passed at the first try** on the real engine and the real tree with 10 card groups: three weak tables, three attackers, one Spot stop. A second one passed with the disk kept and the training cut at the cap.
+
 ## The next tree at full size: the kit (25 Dec 2026, $0)
 
 **`runs/next_tree/full_size/README.md`.** `big-tree`'s training once more in a tree that knows more bet sizes (`wide`, or `between` as a second file beside `big-tree`; 11.4 billion places for a number instead of 8.25). **Not launched, $0:** the lab said no to both forms (18:00 UTC, `runs/next_tree/`): `wide` is 0.40 ± 0.15 behind at the strong tables, `two` 1.10 ± 0.13. The kit is parked, and its form is empty. 818 million rounds, about $6.05, cap $7.50: `big-tree`'s own last 620 million rounds brought nothing (`runs/exam/after2/RESULTS.md`). **The whole answer costs about $12 to $13:** the exam (about $4) and BR6 (about $2 to $2.70) come after it, and only the exam can say whether the file is better.
@@ -12680,6 +12693,41 @@ read once at 18:53 UTC. It adopts nothing. **`runs/council/next_version/EXAM_KIN
 - V1b at a price of 0.20: +3.8 ± 0.9, the amateurs -3.9 ± 1.3. V2's smaller credit costs 0.9 ± 0.3 here.
 - Today's council wins 19.3 ± 0.6 more than its file at these tables.
 - **What follows:** the council with a second file is tried with today's rule too.
+
+## A next tree that knows foreign bet sizes, in the lab: no (25 Dec 2026, $0)
+
+Can our next file learn to answer the bet sizes that others use, for the least memory and training? Two forms against today's bigger tree, at equal memory in training and equal time (40 minutes on 4 cores), four pairs of trainings on four free machines.
+The rule was written before any figure and read once (`runs/next_tree/README.md`, `runs/next_tree/PLAN.md`). bb/100 minus today's tree:
+
+| Form | Strong tables | Outside bot | `third`, sizes nobody knows | Weak tables | wide-T wins more |
+| --- | --- | --- | --- | --- | --- |
+| One bigger tree (`wide`) | -0.40 ± 0.15 | -0.03 ± 0.19 | -0.53 ± 0.28 | -0.34 ± 0.18 | -21 ± 7 |
+| Two files, the nearer one answers (20 + 20 minutes) | -1.10 ± 0.13 | -0.34 ± 0.18 | -1.86 ± 0.27 | -2.03 ± 0.17 | -39 ± 9 |
+| The same with twice the training (40 + 40) | -0.08 ± 0.12 | +0.99 ± 0.16 | -1.11 ± 0.22 | -0.68 ± 0.27 | -31 ± 5 |
+
+- **Neither form passes, so the full-size training (about $6) isn't proposed.** Knowing sizes pays against the opponent who bets them, not over all opponents.
+- Open: `wide` is still catching up (0.83 ± 0.21 behind after 20 minutes, 0.40 ± 0.15 after 40), and it had 42 card groups against 60. Two points can't say whether it would be ahead at full size.
+- Another reading of foreign sizes (`+nearest`) is worth 0.07 ± 0.10: nothing.
+
+## A lab on the big machine: one job for every test that has a script (25 Dec 2026, $0)
+
+Until now every test on the rented 64-core machine needed a program of its own. Now a test needs its own shell script and a page of steps with minutes, a limit and what happens if one fails (`runs/lab_machine/README.md`). Nothing was launched.
+
+- **One hour costs $1.51 with everything.** Each plan has its own cap, checked at launch: never above $5.00 and never more than three hours.
+- **The dry run passed in all four cases,** with the real supervisor and the real bundle: a Spot stop with an empty and with a kept disk (13 and 7 of 20 rows, none played twice), the cut at the cap, and a first step that breaks. In the Spot cases one step failed and one ran too long, and the job went on.
+- It found two faults on the way: after a Spot stop the programs weren't built again, and the page didn't say that it was the cap that had ended a step.
+- **First example, not launched:** the council with a second file on the full-size files, about 76 minutes and $1.92 by the core seconds of a small run here. It waits for that file, which isn't trained.
+
+## Search on the river with our best bot's own file: a gain at all four tables so far (26 Dec 2026, $0)
+
+The river's truth test (`truth.rs`) with `big-tree` in the seat, one free machine, 5,000 table numbers of 30 hands, 10,311 rivers of two players. **The answer waits for one more table,** five of the outside bot, because the rule asks for all three. Nothing is adopted.
+Page: `runs/search_next/river/truth/BIG_TREE_RESULTS.md`, bb/100:
+
+- **Today's river search is ahead of the plain file by** +1.35 ± 0.27 at `learned`, +1.36 ± 0.33 at `formula`, +0.99 ± 0.54 at `amateur` and +2.29 ± 0.30 among five of itself.
+- **With the others' true hands it would be** +2.47 ± 0.28, +5.49 ± 0.39, +6.31 ± 0.61 and +3.22 ± 0.33. The first two decide and are far above the bar of 2 errors.
+- **At weak tables the wrong guess about the others' hands costs more than the search wins:** 4.1 ± 0.3 at `formula`, 5.3 ± 0.4 at `amateur`. Next idea for this instrument: hands from the council's models of the players.
+- On the outside bot's file the same search lost at `learned`. No match with `big-tree` stands beside the instrument yet.
+- Seed 1,318,641, practice 1,318,650.
 
 ## Models fitted to each player win a little more, just enough for a yes, mostly from one kind (26 Dec 2026, $0)
 

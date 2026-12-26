@@ -20,7 +20,7 @@ import os
 import re
 import subprocess
 import sys
-from typing import Dict, List
+from typing import Dict, List, Sequence
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, *[".."] * 5))
@@ -117,7 +117,8 @@ def config(steps: List[dict] = None) -> dict:  # type: ignore[assignment]
            "engine": exam["engine"], "python": {p: MC.sha256_of(os.path.join(ROOT, p)) for p in S.PYTHON_FILES}, "cargo": exam["cargo"], "threads": 0, "files": have,
            "cards": {k: v for k, v in cards.items() if any(f["cards"] == k for f in have.values())}, "fetched": ["b"] if "b" in needs else [], "processed": {},
            "trained": {"stranger": {**MC.trained(10, 1), **MC.kept()["stranger"]}} if "stranger" in needs else {},
-           "agents": {n: a for n, a in agents().items() if set(re.findall(r"{([^}.]*)}", a)) <= needs}, "steps": steps}
+           "agents": {n: a for n, a in agents().items() if set(re.findall(r"{([^}.]*)}", a)) <= needs}, "steps": steps,
+           **({"repo": repo} if (repo := load("steps.json").get("repo")) else {})}
     try:
         S.check_config(cfg)
     except S.Refused as e:
@@ -145,7 +146,8 @@ def env(path: str) -> Dict[str, str]:
         return dict(x.rstrip("\n").split("=", 1) for x in f if "=" in x and not x.startswith("#"))
 
 
-def settings(conf: str = CONF) -> str:
+def settings(conf: str = CONF, more: Dict[str, str] = {}, bring: Sequence[str] = ()) -> str:
+    """``more``: other lines of the example with a value of their own. ``bring``: more folders for the machine."""
     new, path = os.path.join(conf, SETTINGS), os.path.join(conf, CONFIG)
     for f in (new, path):
         if os.path.exists(f):
@@ -153,7 +155,7 @@ def settings(conf: str = CONF) -> str:
     made, old = config(), env(os.path.join(conf, OLD))
     kits = list(dict.fromkeys(s["kit"] for s in load("steps.json")["steps"] if s["on"] == "yes" and s.get("kit")))
     change = {**{k: old[k] for k in ACCOUNT}, "TRAINER_CONFIG": path, "REUSE_ARTIFACTS": ",".join(reuse(made)),
-              "TRAINER_FILES": ",".join([{"k200": "~/abstraction/k200", "second": "~/abstraction/k200-second"}[c] for c in made["cards"]] + kits)}
+              "TRAINER_FILES": ",".join([{"k200": "~/abstraction/k200", "second": "~/abstraction/k200-second"}[c] for c in made["cards"]] + kits + list(bring)), **more}
     with open(os.path.join(JOB, EXAMPLE), encoding="utf-8") as f:
         text = "".join(f"{k}={change[k]}\n" if (k := line.split("=", 1)[0]) in change else line for line in f)
     for at, what in ((path, json.dumps(made, indent=1) + "\n"), (new, text)):
@@ -169,7 +171,7 @@ def sources(conf: str = CONF) -> str:
     def git(*x: str) -> str:
         return subprocess.run(["git", *x], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
 
-    if git("status", "--porcelain", "--", "engine", "tools", os.path.relpath(HERE, ROOT), os.path.relpath(JOB, ROOT)) or got != json.loads(json.dumps(config())):
+    if git("status", "--porcelain", "--", "engine", "tools", os.path.relpath(HERE, ROOT), os.path.relpath(JOB, ROOT), *load("steps.json").get("repo", {}).get("files", ())) or got != json.loads(json.dumps(config())):
         return "SOURCES DIFFER: stop"
     return f"sources match: commit {git('log', '-1', '--format=%h')}. On: " + ", ".join(s["name"] for s in got["steps"] if s["on"] == "yes")
 
@@ -233,7 +235,7 @@ def longer(folder: str) -> List[str]:
 
 
 READERS = {"folk": read_folk.page, "br6": br6, "small": small, "where": where, "longer": longer}
-CALLED = {"done": "done", "off": "switched off", "failed": "**FAILED**", "no time": "**not started**", "stopped": "stopped, and goes on", "started": "playing", "refused": "**REFUSED, and the job stopped**"}
+CALLED = {"done": "done", "off": "switched off", "failed": "**FAILED**", "no time": "**not started**", "stopped": "stopped, and goes on", "started": "playing", "left out": "**left out**", "refused": "**REFUSED, and the job stopped**"}
 
 
 def result(folder: str) -> str:
@@ -246,7 +248,8 @@ def result(folder: str) -> str:
     out = [f"# The rented job {NAME}", ""]
     for s in load("steps.json")["steps"]:
         got = S.read_json(folder, f"{S.PREFIX}{s['name']}.json") or {}
-        out += [f"## {s['name']}: {CALLED.get(got.get('state'), 'not reached yet')}" + (f" after {got['seconds'] / 60:.0f} minutes" if got.get("seconds") else ""), "", s["about"] + ".", ""]
+        called = "**stopped**" if got.get("state") == "stopped" and got.get("why") else CALLED.get(got.get("state"), "not reached yet")
+        out += [f"## {s['name']}: {called}" + (f" after {got['seconds'] / 60:.0f} minutes" if got.get("seconds") else ""), "", s["about"] + ".", ""]
         out += [f"Why: {got['why']}", ""] if got.get("why") else []
         if got.get("state") == "done" and s["name"] in readers:
             try:
