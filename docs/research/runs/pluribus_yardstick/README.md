@@ -126,6 +126,25 @@ The plan with its sizes and its reading rule is `PLAN.md`, written before the fi
 
 Never the held-out tables, never the sealed seeds.
 
+## 5. From the yardstick to the real Pluribus: how the estimate will be made
+
+**Written at 03:06 UTC on 26 December, before any row was opened**, so that the results can't bend the guesses. Nobody can play the real one, so this will always be an estimate. It has two halves.
+
+**Ours against the yardstick** is measured: the reading rule in `PLAN.md`.
+
+**The real one against the yardstick** is put together from these steps. Plus means: the real one is stronger. Among strong players, bb/100:
+
+| Step | Guess | What it rests on |
+| --- | --- | --- |
+| **Its book is bigger and trained longer** | **+1.5 ± 1.0** | 413 million betting sequences against our 19 million, and about as much computing for each, or more. Two things we measured: four times the training was worth 0.75 ± 0.12 among the outside bot, and the outside bot, whose book learned more bet sizes with about 600 core hours, is 1.23 ± 0.10 ahead of ours. Thinking hides a part of a poorer book, so the two aren't simply added |
+| **It has far more time** | twice what the row `ten` shows, with twice its error | It thought about 20 s a hand on 28 cores, which is over 100 times the work of the yardstick. The row measures the first ten times. The second ten times can hardly bring more than the first |
+| **Finer card groups for the later rounds**, made for each flop | +0.2 ± 0.2 | More groups hardly showed in our own tests (200 were kept). A guess |
+| **It plays the last round of its thinking in big pots too, and other small differences** | 0 ± 0.3 | Section 2, rows 4 to 11. They push both ways |
+
+**At tables of weaker players** the same steps count, and one thing on our side is added: the council. On `big-tree` without thinking it brings +12.77 ± 0.53 at our three weak tables (`../exam/next/RESULTS.md`). The real one has nothing like it. Whether that much is left when the council and the thinking work in one bot isn't known until row (d). Our weak tables are programs, and most of them are weaker than people who play for money, so for real people the figure would be smaller. How much smaller nobody has measured.
+
+**What this can't settle:** the real one was measured against professionals, ours never was. Both halves are measured among programs. If the estimate comes out within two of its errors from zero, the page says "about level", whichever sign it has.
+
 ## Seeds
 
 Block 1,319,121 to 1,319,160, "pluribus-yardstick", in `docs/research/seeds.json`, registered before the first counted hand.

@@ -1194,6 +1194,21 @@ likely it makes a move with each hand, and it needs no tree, no card groups and 
 - `search lbr6` reads it, one solve for all hands. The exam seats it by name (`arena/agents.json`).
 - Not in it: pots of three or more, the growing blind share, a clock. The flop only on our own files and the outside bot's, whose leaf values `live.rs` can work out (`streets=flop+turn+river&live=...`).
 
+### The yardstick: a bot by Pluribus's published recipe (`yardstick/`)
+
+`yardstick:OPTIONS@blueprint:FILE?...` is a reference to measure our own searcher against, never a candidate and not Pluribus
+(`docs/research/runs/pluribus_yardstick/README.md`: the recipe, PIR-1.1, and every place where it differs from the real one). It thinks at every
+decision after the flop with any number of players, and before the flop after a raise more than one big blind from every size of the menu once four or
+fewer are left. `yardstick/mod.rs` lists the options.
+
+- **Pots of two** after the flop is dealt go to the solvers that `over:` uses, with the same settings by default. The seat plays their last iteration
+  (`Play::Final`) and believes their average, which a solve hands back beside it (`StreetSolve::average`, filled only for `Play::Final`).
+- **Three and more, and before the flop** (`yardstick/solver.rs`): linear CFR on drawn boards with all hands of a player at once. A hand meets each
+  opponent's hands without the cards they share with it, but two opponents may hold the same card. `yardstick/beyond.rs` plays the file on behind
+  the end of the round, in the four ways, on drawn cards and in the real chips. Lines that the others play together less often than `rare` are
+  followed only now and then and then count more. The seat plays the average there.
+- `examples/yardstick.rs`: `clock` (how long its thinking takes), `settle` (how far a short solve is from a long one).
+
 ### L3's X, opponent adaptation (`adapt.rs`)
 
 `Adapt` (X, ROADMAP 5.8, `docs/research/runs/l3/DESIGN.md`) wraps a `Search6` (S) and an
@@ -1906,6 +1921,7 @@ method.
   item 2c), off by default.
 - `examples/widen_leaf.rs`: a stand-in 16-lane table file from a 7-lane one (the 9 lanes where
   both players are biased made up), for measuring memory and speed only (A4).
+- `src/yardstick/`: the yardstick, a bot by Pluribus's published recipe (`seat.rs`, `solver.rs`, `beyond.rs`).
 - `src/over.rs`: search over any strategy, on the turn and the river, and on the flop with leaf values on the spot (`over:OPTIONS@NAME`).
 - `src/live.rs`: leaf values worked out on the spot (`live=`, `live-turn=`).
 - `src/plan_job.rs`: the Phase 7 plan as one `tools/cloud` job.
