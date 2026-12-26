@@ -103,13 +103,7 @@ impl Player for Beside {
         self.council.begin_hand(view);
     }
     fn act(&mut self, view: &View<'_>) -> Action {
-        // Its chances for every hand hold the ones for its own, and asking for them changes nothing.
-        let free: Vec<[Card; 2]> = council::cards::Starts::get().hands.iter().copied().filter(|h| h.iter().all(|c| !view.board().contains(c))).collect();
-        let every = self.bot.chances_of(view, &free);
-        let mine = |h: &[Card; 2]| h.contains(&view.hole()[0]) && h.contains(&view.hole()[1]);
-        let place = free.iter().position(mine).expect("the hand it holds");
         let action = self.bot.act(view);
-        assert!(same(&every[place], self.bot.probabilities().expect("it says them")), "{:?} {:?}", every[place], self.bot.probabilities());
         let council = self.council.act(view);
         if self.bot.from() == From::Council {
             assert_eq!(action, council);

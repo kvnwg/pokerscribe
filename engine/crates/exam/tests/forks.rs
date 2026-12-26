@@ -4,12 +4,19 @@ use std::sync::Arc;
 
 use arena::View;
 use cfr::{Game, Node};
+use council::agent::{Council, Fixed, Options};
 use exam::forks::{Arm, Five, Hands, Job, Plays, Remembers, Sums};
+use exam::minds::{Both, Noted};
 use exam::Kind;
 use lbr::{ActionProbs, PublicState, Strategy};
 use lbr6::Lbr6Config;
 use nlhe::{Action, Card, Street};
 use toygames::{Kuhn, Leduc};
+
+#[path = "../../council/tests/common/toy.rs"]
+mod toy;
+
+impl council::File for toy::Toy {}
 
 /// Made-up chances for each move at a decision, by who plays.
 fn mix_of(who: u64, key: u64, moves: usize) -> Vec<f64> {
@@ -196,17 +203,6 @@ fn a_bot_that_changes_nothing_reads_zero() {
 struct Grudge {
     angry: bool,
     hands: u32,
-    /// It says its chances for hands it doesn't hold.
-    open: bool,
-}
-
-impl Grudge {
-    fn says(&self, view: &View<'_>, hand: [Card; 2]) -> Vec<(Action, f64)> {
-        let mut out = ActionProbs::new();
-        let state = search::agents::visible_state(view);
-        if self.angry { OTHER } else { PLAIN }.action_probs(&PublicState::new(&state), hand, &mut out);
-        out.as_slice().to_vec()
-    }
 }
 
 impl Remembers for Grudge {
@@ -218,10 +214,10 @@ impl Remembers for Grudge {
         self.hands += 1;
     }
     fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)> {
-        self.says(view, view.hole())
-    }
-    fn every(&mut self, view: &View<'_>, hands: &[[Card; 2]]) -> Option<Vec<Vec<(Action, f64)>>> {
-        self.open.then(|| hands.iter().map(|&h| self.says(view, h)).collect())
+        let mut out = ActionProbs::new();
+        let state = search::agents::visible_state(view);
+        if self.angry { OTHER } else { PLAIN }.action_probs(&PublicState::new(&state), view.hole(), &mut out);
+        out.as_slice().to_vec()
     }
     fn end_hand(&mut self, view: &View<'_>) {
         self.angry |= self.hands > 5 && (0..view.num_players()).any(|s| s != view.seat() && view.shown(s).is_some_and(|h| h[0] / 4 + h[1] / 4 < 8));
@@ -230,28 +226,66 @@ impl Remembers for Grudge {
 
 #[test]
 fn a_bot_that_remembers_too() {
-    let arm = |open| Arm { plays: Plays::Remembers(Arc::new(move || Box::new(Grudge { angry: false, hands: 0, open }) as Box<dyn Remembers>)), same_before_flop: true };
+    let new = || Box::new(Grudge { angry: false, hands: 0 }) as Box<dyn Remembers>;
     for (five, lone) in [(Five::Weak(Kind::Learned), false), (Five::Strong(Arc::new(PLAIN)), true)] {
-        let mut job = job(vec![arm(false)], five, lone);
+        let mut job = job(vec![Arm { plays: Plays::Remembers(Arc::new(new)), same_before_flop: true }], five, lone);
         job.pairs = 40;
         agrees(&job, 400);
     }
 }
 
-/// One that says its chances for every hand is calmer still: its own hand is averaged too. The two play the same hands, so the means lie close.
-#[test]
-fn a_bot_that_remembers_and_says_its_chances_for_every_hand_too() {
-    let arm = |open| Arm { plays: Plays::Remembers(Arc::new(move || Box::new(Grudge { angry: false, hands: 0, open }) as Box<dyn Remembers>)), same_before_flop: true };
-    for (five, lone) in [(Five::Weak(Kind::Learned), false), (Five::Strong(Arc::new(PLAIN)), true)] {
-        let mut job = job(vec![arm(true), arm(false)], five, lone);
-        job.pairs = 40;
-        let rows = agrees(&job, 400);
-        let of = |a: usize| rows.iter().map(|r| r[a]).collect::<Vec<Sums>>();
-        assert!(of(0).iter().zip(&of(1)).all(|(x, y)| x.chips == y.chips && x.decisions == y.decisions), "the same bot");
-        let [(open, by), (_, shut)] = [read(&of(0), |s| s.ways[2]), read(&of(1), |s| s.ways[2])];
-        println!("open {open:.0} ± {by:.0}, shut ± {shut:.0}");
-        assert!(by < shut, "{by} against {shut}");
+/// The toy file after a little thought: it folds less often.
+struct Stays;
+
+impl Strategy for Stays {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        let mut file = ActionProbs::new();
+        toy::Toy.chances(public, hole, &mut file);
+        let folds = if public.street() == Street::Preflop { 0.0 } else { file.prob(Action::Fold) };
+        for &(action, chance) in file.as_slice() {
+            out.push(action, chance + 0.4 * folds * f64::from(action == Action::Call) - 0.4 * folds * f64::from(action == Action::Fold));
+        }
     }
+}
+
+/// The council at the table of weak players it is made for, with its notes and its gate, alone and with a searcher under it.
+fn councils() -> Job {
+    // The file's own move is drawn at the table, as in the exam.
+    let fixed = Fixed { home: false, ..Fixed::salted(1) };
+    let council = Arc::new(Council::new(Arc::new(toy::Toy), Options { fixed: Some(fixed), notes: true, gate: true, ..Options::default() }));
+    let both = Arc::new(search::both::Both::new(Arc::clone(&council), Arc::new(Stays)).unwrap());
+    let alone = Arc::clone(&council);
+    let noted = move || Box::new(Noted::new(Arc::clone(&alone))) as Box<dyn Remembers>;
+    let under = move || Box::new(Both::new(Arc::clone(&both))) as Box<dyn Remembers>;
+    let mind = |new: Arc<dyn Fn() -> Box<dyn Remembers> + Send + Sync>| Arm { plays: Plays::Remembers(new), same_before_flop: false };
+    let mut job = job(vec![mind(Arc::new(noted)), mind(Arc::new(under))], Five::Weak(Kind::Formula), false);
+    job.plain = Arc::new(toy::Toy);
+    job
+}
+
+/// Its own hand is averaged too, and what it says about all its hands at once is never at odds with what it said at the table.
+#[test]
+fn a_council_with_notes_and_a_searcher_under_it() {
+    let mut job = councils();
+    (job.hands, job.pairs) = (40, 10);
+    let rows: Vec<_> = (0..2).map(|n| job.row(n).unwrap().arms).collect();
+    assert!(rows.iter().flatten().all(|s| s.odd == 0 && s.decisions > 0));
+    assert!(rows.iter().any(|r| r[0].ways[0] != r[0].ways[2]), "another figure than with the hand it was dealt");
+    assert!(rows.iter().any(|r| r[0].ways[2] != r[1].ways[2]), "the searcher does something");
+}
+
+#[test]
+#[ignore = "15 minutes"]
+fn a_council_gives_what_the_chips_give() {
+    agrees(&councils(), 160);
+}
+
+#[test]
+#[ignore = "10 minutes"]
+fn a_council_that_rests_in_small_pots_too() {
+    let mut job = councils();
+    job.whole_from = 20.0;
+    agrees(&job, 160);
 }
 
 #[test]
@@ -282,7 +316,7 @@ fn read(rows: &[Sums], f: impl Fn(&Sums) -> f64) -> (f64, f64) {
 }
 
 /// Every way of counting gives what the chips give, and each is calmer than the one before it.
-fn agrees(job: &Job, numbers: u64) -> Vec<Vec<Sums>> {
+fn agrees(job: &Job, numbers: u64) {
     // More hands for a closer look: FORKS_TIMES=10.
     let numbers = numbers * std::env::var("FORKS_TIMES").map_or(1, |x| x.parse().unwrap());
     let rows: Vec<Vec<Sums>> = std::thread::scope(|s| {
@@ -290,9 +324,8 @@ fn agrees(job: &Job, numbers: u64) -> Vec<Vec<Sums>> {
         parts.into_iter().flat_map(|p| p.join().unwrap()).collect()
     });
     assert!(rows.iter().flatten().all(|s| s.odd == 0));
-    let all = rows;
     for a in 0..job.arms.len() {
-        let rows: Vec<Sums> = all.iter().map(|r| r[a]).collect();
+        let rows: Vec<Sums> = rows.iter().map(|r| r[a]).collect();
         let (chips, off) = read(&rows, |s| s.chips);
         let (calm, by) = read(&rows, |s| s.ways[2]);
         assert!(calm.abs() > 5.0 * by, "there is something to see: {calm} ± {by}");
@@ -307,7 +340,6 @@ fn agrees(job: &Job, numbers: u64) -> Vec<Vec<Sums>> {
         }
         assert!((read(&rows, |s| s.streets.iter().sum::<f64>() - s.ways[2]).0).abs() < 1e-6);
     }
-    all
 }
 
 #[test]

@@ -85,11 +85,6 @@ impl Both {
         self.council.file().chances(public, hand, &mut probs);
         probs.as_slice().to_vec()
     }
-
-    /// The searcher's chances for each hand. It solves once, and answers for the range move by move, as the attackers ask it.
-    fn searched(&self, public: &PublicState<'_>, hands: &[[Card; 2]]) -> Vec<Chances> {
-        in_rows(&*self.searcher, public, hands)
-    }
 }
 
 /// A strategy's chances for each of these hands: the moves found by asking about a few, then each move for all hands at once. A hand whose
@@ -159,17 +154,14 @@ impl Seated {
         (probs.as_slice().to_vec(), From::Searcher)
     }
 
-    /// The same for each of these hands in place of the one it holds, by the notes as they are. Asking changes nothing.
-    pub fn chances_of(&mut self, view: &View<'_>, hands: &[[Card; 2]]) -> Vec<Chances> {
-        let mut out = self.adviser.chances_of(view, hands).expect("a fixed council");
-        let state = visible_state(view);
-        let public = PublicState::new(&state);
-        let quiet: Vec<usize> = (0..hands.len()).filter(|&i| same(&out[i], &self.both.file(&public, hands[i]))).collect();
-        if !quiet.is_empty() {
-            let asked: Vec<[Card; 2]> = quiet.iter().map(|&i| hands[i]).collect();
-            quiet.into_iter().zip(self.both.searched(&public, &asked)).for_each(|(i, x)| out[i] = x);
-        }
-        out
+    /// The council's chances alone, for a hand in which nobody shall think. In place of [`Seated::chances`].
+    pub fn without_thinking(&mut self, view: &View<'_>) -> Chances {
+        self.adviser.chances(view)
+    }
+
+    /// The council behind the chair, with its notes.
+    pub fn adviser(&self) -> &Adviser {
+        &self.adviser
     }
 
     /// Whose the last decision was.
@@ -218,15 +210,21 @@ pub fn agent(name: &str, both: Arc<Both>) -> Agent {
     Agent::new(name, move || Box::new(Seated::new(Arc::clone(&both))) as Box<dyn Player>)
 }
 
-/// The bot as a strategy, for whoever reads its chances: it knows nobody then. The council is read as [`council::strategy::Readable`] reads it.
+/// The bot as a strategy, for whoever reads its chances for every hand.
 pub struct Read {
     both: Arc<Both>,
-    council: council::strategy::Readable,
+    council: Shared,
 }
 
 impl Read {
+    /// For somebody who sits at the table as a stranger: it knows nobody. The council is read as [`council::strategy::Readable`] reads it.
     pub fn new(both: Arc<Both>) -> Read {
-        let council = council::strategy::Readable::new(Arc::clone(&both.council), None);
+        let council = Arc::new(council::strategy::Readable::new(Arc::clone(&both.council), None));
+        Read { both, council }
+    }
+
+    /// Where `council` says what its council does with every hand, by notes of its own.
+    pub fn by(both: Arc<Both>, council: Shared) -> Read {
         Read { both, council }
     }
 }
@@ -241,11 +239,15 @@ impl Strategy for Read {
     }
 
     fn action_prob_for_range(&self, public: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
-        let said = in_rows(&self.council, public, hands);
-        let quiet: Vec<usize> = (0..hands.len()).filter(|&i| same(&said[i], &self.both.file(public, hands[i]))).collect();
-        for (slot, row) in out.iter_mut().zip(&said) {
-            *slot = row.iter().filter(|x| x.0 == action).map(|x| x.1).sum();
-        }
+        // The council is asked about all of them at once here, so asking hand by hand afterwards costs next to nothing.
+        self.council.action_prob_for_range(public, action, hands, out);
+        let mut probs = ActionProbs::new();
+        let mut speaks = |hand: [Card; 2]| {
+            probs.clear();
+            self.council.action_probs(public, hand, &mut probs);
+            !same(probs.as_slice(), &self.both.file(public, hand))
+        };
+        let quiet: Vec<usize> = (0..hands.len()).filter(|&i| !speaks(hands[i])).collect();
         if !quiet.is_empty() {
             let asked: Vec<[Card; 2]> = quiet.iter().map(|&i| hands[i]).collect();
             let mut p = vec![0.0; asked.len()];

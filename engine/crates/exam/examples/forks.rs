@@ -4,7 +4,7 @@
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
 //!       --table formula|amateur|learned|strong:NAME|strong:same|lone:NAME|lone:same|fcpa6|wide-t
 //!       [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200]
-//!       [--ways dealt,own,all] [--whole-from BB] [--threads 4]
+//!       [--ways dealt,own,all] [--whole-from BB] [--threads 4] [--each no]
 //!       [--done FILE] [--minutes M]
 //! ```
 //!
@@ -13,7 +13,10 @@
 //!
 //! An arm's name may begin with `one-hand:` for a searcher that thinks about its own hand alone (`mfocus=on`), or with `free:` for a
 //! bot that doesn't play as the file before the flop. `player:` seats any agent, also one that can't say its chances. `same` is the file itself. A `council:` keeps its notes for the hands of one table
-//! number. `both:COUNCIL|SEARCHER` is the council, and the searcher where the council would play as the file. `--players`: whose weak tables (a tuning seed of the exam's). Read with `docs/research/runs/exam/thinker/read.py`.
+//! number, and with `salt=N` it says its chances for every hand it could hold, by the notes it had when the hand began. `both:COUNCIL|SEARCHER` is the
+//! council, and the searcher where the council would play as the file. `--whole-from`: a hand with less in the pot at the flop is looked at less often
+//! and counts more. `--each no` leaves the single hands out, for long rows. `--players`: whose weak tables (a tuning seed of the exam's). Read with
+//! `docs/research/runs/exam/thinker/read.py`.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -21,6 +24,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use exam::forks::{Acts, Arm, Five, Hands, Job, Plays, Remembers, Shared, Sums};
+use exam::minds::{Both, Noted};
 use exam::Kind;
 use lbr6::Lbr6Config;
 use serde_json::json;
@@ -34,18 +38,27 @@ fn main() -> Result<(), String> {
     let plain = open(need("--plain")?)?;
     let names: Vec<&str> = need("--arms")?.split(',').collect();
     let mut arms = vec![];
+    // The attackers ask about every hand and know nobody's notes, and the council is a stranger to them: it has no notes either.
+    let table = need("--table")?;
+    let stranger = matches!(table, "fcpa6" | "wide-t");
     for name in &names {
-        if let Some(both) = search::agents::both_named(name, 0) {
-            let both = both?;
-            let new = move || Box::new(search::both::Seated::new(Arc::clone(&both))) as Box<dyn Remembers>;
-            arms.push(Arm { plays: Plays::Remembers(Arc::new(new)), same_before_flop: false });
-            continue;
-        }
-        // At this table a council keeps its notes. Read as a strategy it would know nobody.
-        if let Some(council) = search::agents::council_named(name, 0) {
-            let council = council?;
-            let new = move || Box::new(council::agent::Adviser::new(Arc::clone(&council))) as Box<dyn Remembers>;
-            arms.push(Arm { plays: Plays::Remembers(Arc::new(new)), same_before_flop: false });
+        if name.starts_with("council:") || name.starts_with(search::both::PREFIX) {
+            if stranger {
+                arms.push(Arm { plays: Plays::Every(open(name)?), same_before_flop: false });
+                continue;
+            }
+            // Read as a strategy it would know nobody here either. In a chair it keeps its notes.
+            let new: Arc<dyn Fn() -> Box<dyn Remembers> + Send + Sync> = match search::agents::both_named(name, 0) {
+                Some(both) => {
+                    let both = both?;
+                    Arc::new(move || Box::new(Both::new(Arc::clone(&both))))
+                }
+                None => {
+                    let council = search::agents::council_named(name, 0).ok_or("a council")??;
+                    Arc::new(move || Box::new(Noted::new(Arc::clone(&council))))
+                }
+            };
+            arms.push(Arm { plays: Plays::Remembers(new), same_before_flop: false });
             continue;
         }
         if let Some(name) = name.strip_prefix("player:") {
@@ -59,7 +72,6 @@ fn main() -> Result<(), String> {
         let plays = if name == "same" { Arc::clone(&plain) } else { open(name)? };
         arms.push(Arm { plays: if one { Plays::One(plays) } else { Plays::Every(plays) }, same_before_flop: !free });
     }
-    let table = need("--table")?;
     let attacker = match table {
         "fcpa6" => Some(Lbr6Config::fcpa6()),
         "wide-t" => Some(Lbr6Config::wide()),
@@ -91,6 +103,7 @@ fn main() -> Result<(), String> {
     let (first, count) = (number("--first", 0.0)? as u64, number("--count", 1.0)? as u64);
     let pool = rayon::ThreadPoolBuilder::new().num_threads(number("--threads", 4.0)? as usize).build().map_err(|e| e.to_string())?;
     let short = |x: f64| (x * 100.0).round() / 100.0;
+    let single = args.get("--each") != Some(&"no");
     let arm = |s: &Sums| {
         json!({
             "chips": short(s.chips), "ways": s.ways.map(short), "noise": s.noise.map(|x| x.round()), "streets": s.streets.map(short),
@@ -120,7 +133,7 @@ fn main() -> Result<(), String> {
                 }
             };
             let arms: Vec<_> = row.arms.iter().map(arm).collect();
-            let each: Vec<Vec<_>> = row.each.iter().map(|x| x.iter().map(|h| h.map(short)).collect()).collect();
+            let each: Vec<Vec<_>> = row.each.iter().filter(|_| single).map(|x| x.iter().map(|h| h.map(short)).collect()).collect();
             println!("{}", json!({"number": n, "hands": row.hands, "seconds": short(from.elapsed().as_secs_f64()), "arms": arms, "each": each}));
         }
     });
