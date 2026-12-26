@@ -347,6 +347,16 @@ def test_a_counted_hand_is_played_by_the_named_commits_own_programs(cfg, tmp_pat
     assert K.page(whole, got).startswith("**No verdict. Nothing is read until this is right:**") and "different settings or engines" in K.page(whole, got)
 
 
+def test_the_second_exam_is_closed_as_agreed():
+    """What stands in settings-D.json is what the manager named, and its seeds are its own."""
+    d = K.settings(os.path.join(os.path.dirname(K.__file__), "settings-D.json"))
+    assert (d["candidate"], d["rival"], d["second"], d["patch"]) == ("D", "C", "raises=average", None)
+    assert d["judging"] == {"deals": 1319791, "players": [1316727, 1316728], "people": 1317857} and max(p["place"] for p in K.parts(d).values()) < 30
+    hands = {n: p["sessions"] * p["hands"] for n, p in K.parts(d).items()}
+    assert [hands[n] for n in ("copies-1", "formula-2", "amateur-1", "alone-bot-2", "fcpa6", "wide-t")] == [75000, 100200, 200400, 50100, 100000, 80000]
+    assert set(d["later"]) == {"against", "tries before", "second's own test"}
+
+
 def test_a_late_machine_is_dealt_less_and_everything_is_still_played_once(two, tmp_path, monkeypatch):
     monkeypatch.setenv("W", str(tmp_path))
     for n in (15, 16, 17):
@@ -507,7 +517,7 @@ def two(cfg, monkeypatch):
 def test_with_a_rival_both_sit_on_the_same_cards(two, tmp_path, monkeypatch):
     monkeypatch.setenv("W", str(tmp_path))
     seeds = {"deals": 1000, "players": [1, 2], "people": 3}
-    assert (two["candidate"], two["rival"], two["against"], two["judging"]) == ("D", "C", None, None)
+    assert (two["candidate"], two["rival"], two["against"], two["judging"]["deals"]) == ("D", "C", None, 1319791)
     for name, part in K.parts(two).items():
         c = K.command(two, part, 0, 4, seeds, "forks", 4)
         arms = dict(zip(K.names_of(two, part), c[c.index("--arms") + 1].split(",")))

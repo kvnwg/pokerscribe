@@ -1,6 +1,6 @@
 # The next exam: `D`, the bot that thinks on every street but stays near its book
 
-**Status, 26 December 2026, 13:33 UTC: being prepared, no counted hand is played.** The practice is done; the review and one more look at an attacker's noise are open. The kit can start with the big-raise patch in every bot or in none; as it looks, in none. `C`'s exam (the river alone) plays now. $0.
+**Status, 26 December 2026, 13:45 UTC: the kit is closed and no counted hand is played.** It waits for one thing, the review's last word. `C`'s first page says "ready to adopt, strangers missing" (`RESULTS.md`). $0.
 
 In plain words: `D` thinks on the flop, the turn and the river. But if its book almost never makes a move with a hand, `D` doesn't make it either. Among five of the outside bot it won 3.50 ± 0.37 more than the plain file, about twice what `C` wins there (`runs/anchored/full/README.md`). It also holds at the weak tables with the council on top (read at 12:51 UTC, below), so it sits this exam.
 
@@ -30,7 +30,7 @@ Everything else is `C`'s exam: the same tables, checks, reading of the others' b
 
 **What a yes without the patch is worth:** `D`'s thinking begins on the flop and the patch speaks before it, so they touch in one place only: the hands that the search believes the others hold after a very big raise. Among the exam's players such raises are rare (the patch moves nothing at `formula` and 0.1 to 0.25 at the other weak kinds, `runs/preflop_search`). So the verdict carries over to the pair with the patch, and a short look at the two together, thinking and patch, before it becomes the best bot closes the rest.
 
-The manager writes the last word before the first hand. After that it doesn't change.
+**The manager's last word (13:39 UTC): off, for everybody.** It doesn't change after the first hand. The patch takes no more than about a tenth of the time more (0.18 against 0.16 core seconds a hand at five copies on the lab, where the same run twice differed by a quarter).
 
 Two other pieces may be ready before `D` sits: the patch for big raises (`runs/preflop_search`, part 7) and the new gate for raises in the council (`runs/council/own_plan`, the council's word `raises=average`). Both can now be put in with one line in `kit/settings-D.json`. Every combination was played on the lab file at three tables: all run, and in none did a hand come out otherwise than its decisions say (`odd` is 0). **With both off, `C`'s page comes out the same as from its closed kit, 180 made-up pages, letter for letter.**
 
@@ -103,23 +103,18 @@ The manager asked at 11:00 UTC: what does it cost if the strong tables and the w
 
 fcpa6 keeps his 100,000 hands: his noise was 3.6, so a bot from which he wins no more than from today's best passes him 99 times in 100.
 
-**wide-T's 40,000 hands may be too few.** The plan counted with a noise of 10.6 (82 of 100 harmless bots pass him then). Twelve sessions of 20 hands with `D` say 23, but one session alone makes most of it. At 23, luck would refuse seven of ten harmless bots. More hands make him kinder to a harmless bot and harder on a bad one. **The rule, written at 13:10 UTC before the longer look:** the two practice machines play 200 sessions of him (4,000 hands, practice seeds, only the noise is taken). He gets the first of 40,000, 80,000 and 120,000 hands with which 90 of 100 harmless bots pass him, and 120,000 if none does. Each 40,000 cost 31 core hours, about 35 minutes on 14 machines.
-
-```text
-cd ~/thinker-practice-D && export EXAM=D PRACTICE=1 SMALL=200 W=~/thinker-practice-rows-D-wide && mkdir -p $W && ln -sfn ~/thinker-exam/cards $W/cards
-SHARE=1/2 PART=wide-t bash docs/research/runs/exam/thinker/kit/kit.sh         # the other machine: SHARE=2/2
-```
+**wide-T gets 80,000 hands instead of 40,000.** The rule was written at 13:10 UTC, before the longer look: he gets the first of 40,000, 80,000 and 120,000 hands with which 90 of 100 harmless bots pass him. Two machines then played 200 sessions of him (4,000 hands, practice seeds). Only the noise was taken: **9.9** (the first twelve sessions alone had said 23, because one of them was very large; the plan had counted 10.6). With that, 86 of 100 harmless bots would pass with 40,000 hands and 98 with 80,000. The rows are on `claude/one-bot-lines-amateur` (edb7a3a32) and `claude/search-road-lines-2` (81ffc09e7), in `rows-practice-D/`.
 
 ### The hours
 
-347 core hours in all, 40,000 hands of wide-T in them (each 40,000 more: 31 core hours, about 30 minutes on 16 machines).
+378 core hours in all. **With the sixteen machines the manager named, and the four that come later: 5.0 h until all is there but our own two strangers' parts, 6.4 h for everything.**
 
-| Machines | Until all is there but our own two strangers' parts | Everything | The same with one machine half an hour late |
-| --- | ---: | ---: | ---: |
-| 14 | 5.0 h | 6.5 h | 6.5 h |
-| 15 | 4.7 h | 6.1 h | 6.1 h |
-| 16 | 4.4 h | 5.7 h | 5.8 h |
-| 17 | 4.2 h | 5.4 h | 5.4 h |
+| Machines, none late | Until all is there but our own two strangers' parts | Everything |
+| --- | ---: | ---: |
+| 14 | 5.6 h | 7.1 h |
+| 15 | 5.2 h | 6.6 h |
+| 16 | 4.9 h | 6.2 h |
+| 17 | 4.6 h | 5.9 h |
 
 - **Any number of machines will do,** as long as every machine is told the same one. The manager names it at the start.
 - **A machine may begin the moment it is free:** which sessions it plays hangs on its number alone.
@@ -130,10 +125,10 @@ SHARE=1/2 PART=wide-t bash docs/research/runs/exam/thinker/kit/kit.sh         # 
 
 ## Start: one block for each machine
 
-**Not yet: the manager's word opens it.** The number, the late ones and the commit are the manager's to fill in.
+**Not yet: the manager sends the word when the review says that nothing stops it.** The commit stands in the headline "D KIT CLOSED" on this branch.
 
 ```text
-C=COMMIT; export M=3/16 LATE="" FETCH=0          # the commit, this machine's number of how many, who comes later by how many hours; the same C, LATE and FETCH on all
+C=COMMIT; export M=3/16 LATE="2=0.4 13=0.5 15=0.6 16=0.6" FETCH=0     # the commit, this machine's number, who comes later by how many hours: the same C, LATE and FETCH on all
 export EXAM=D W=~/thinker-judge-D-rows
 git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/thinker-judge-D $C && cd ~/thinker-judge-D
 mkdir -p ~/thinker-exam/cards $W && ln -sfn ~/thinker-exam/cards $W/cards; [ -d ~/thinker-exam/B ] && ln -sfn ~/thinker-exam/B $W/B
@@ -141,10 +136,10 @@ MACHINE=$M setsid nohup bash docs/research/runs/exam/thinker/kit/kit.sh > ~/thin
 sleep 60; tail -3 ~/thinker-judge-D.txt
 ```
 
-- **Numbers 1 to 4 go to the machines that have the outside bot's file** from `C`'s exam (`~/thinker-exam/B`): search-road-1, exam-four-1, better-reading-1, anchored-1.
+- **Who is which number** (the manager, 13:39 UTC): 1 search-road-1, 2 exam-four-1, 3 better-reading-1, 4 anchored-1 (these four have the outside bot's file from `C`'s exam), 5 one-bot-lines-amateur, 6 search-road-lines-2, 7 search-road-lines-1, 8 shared-tree-lines-4, 9 cheaper-safety-1, 10 quick-bot-1, 11 shared-tree-lines-2, 12 big-pots-1, 13 week-bot-1, 14 pluribus-yardstick-1, 15 people-kind-1, 16 exam-thinker-lines-6.
 - **It needs** what `C`'s exam needed: `big-tree`'s locked copy at `~/bots/big-tree/strategy.bps`, 4 cores, 15 GB of memory, 15 GB of disk. Nothing else runs beside it, `C`'s own last parts neither.
-- **After a stop:** the second line, `cd ~/thinker-judge-D`, and the last two lines again, all with the same words. It costs one piece, about ten minutes.
-- **The rows** are packed at the end, unread, in `docs/research/runs/exam/thinker/kit/rows-D/` there. `python3 docs/research/runs/exam/thinker/kit/kit.py pack` packs what is there at any time (with the second line's words). Copy that folder into the machine's own checkout, commit it on the machine's own branch, push. **Nobody opens a row.**
+- **After a stop:** the first two lines, `cd ~/thinker-judge-D`, and the last two lines again, all with the same words. It costs one piece, about ten minutes.
+- **The rows** are packed at the end, unread, in `docs/research/runs/exam/thinker/kit/rows-D/` there. `python3 docs/research/runs/exam/thinker/kit/kit.py pack` packs what is there at any time (after the second line). Copy that folder into the machine's own checkout, commit it on the machine's own branch, push. **Nobody opens a row.**
 - **Our own two strangers' parts** come last on every machine, as in `C`'s exam. Without a file the machine says "WAITS" and goes on.
 
 ## The engine
@@ -186,7 +181,7 @@ The fourth command ends with "machine 1/2: ALL DONE". Commit the folder `docs/re
 | What | How it is settled |
 | --- | --- |
 | Whether `D` sits at all | **Settled, 12:51 UTC: `D` itself sits, not `D-open`.** The manager read its test under the council once, every session there (95, 82 and 100): `D` less the council alone is +0.54 ± 0.49 at `formula`, +1.14 ± 0.96 at `amateur` and +3.34 ± 0.60 at `learned`. No kind is near the limit of -2, the error counted 2.5 times |
-| **The size** | Settled above, but for wide-T's hands |
+| **The size** | Settled above |
 | The faster search | **In the kit's engine** (`claude/weak-seats-1`, steps 1 to 3, e607d24be). Its answers are the same to the last digit: here at `formula` (11 sessions of 300 hands), `amateur` (4) and `learned` (4), at the manager's at `learned` under the council (4), and at the author's over 1,161 decisions. All 581 tests of the exam, the search and the council pass with it |
-| Seeds | **Settled, 11:00 UTC.** Deals: 1,319,791 to 1,319,820. Weak players: 1,316,727 and 1,316,728, kept for this exam alone. The people of the row `tiny`: 1,317,857 again, the folk's open ones. They stand under `"lent"` in `settings-D.json` and move into `"judging"` when the kit is closed |
+| Seeds | **Settled, 11:00 UTC.** Deals: 1,319,791 to 1,319,820. Weak players: 1,316,727 and 1,316,728, kept for this exam alone. The people of the row `tiny`: 1,317,857 again, the folk's open ones. They stand under `"judging"` in `settings-D.json` |
 | `"against"` | After `C`'s page and the owner's word, before any row of `D` is opened |

@@ -1,5 +1,5 @@
 {
- "about": "The exam of D, the bot that thinks on every street and makes no move that its file hardly makes. BEING PREPARED: nothing plays as judging until \"judging\" is filled in. It is kit.py's with EXAM=D, by the same rule as C's (settings.json). Two bots sit beside it on the same cards, because nobody knows yet which of them is today's best when this is read: the bot without search, and C. Which one it is held against (\"against\": council or C) is written down before any row is opened; the limits hold against the bot without search in any case.",
+ "about": "The exam of D, the bot that thinks on every street and makes no move that its file hardly makes. Closed on 26 December 2026, before the first hand (../D.md). It is kit.py's with EXAM=D, by the same rule as C's (settings.json). Two bots sit beside it on the same cards, because nobody knows yet which of them is today's best when this is read: the bot without search, and C. Which one it is held against (\"against\": council or C) is written down before any row is opened; the limits hold against the bot without search in any case.",
  "council": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5",
  "candidate": "D",
  "rival": "C",
@@ -42,7 +42,7 @@
  "strangers": ["small", "second", "bot"],
  "full strangers": ["second", "bot"],
  "weak": ["formula", "amateur", "learned"],
- "sessions": {"about": "What no candidate changes. The tables' own follow from the candidate's hands", "fcpa6": 5000, "wide-t": 2000, "chips": 3334, "again": 16},
+ "sessions": {"about": "What no candidate changes. The tables' own follow from the candidate's hands", "fcpa6": 5000, "wide-t": 4000, "chips": 3334, "again": 16},
  "attack session": 20,
  "limits": {"weak": -2.0, "strong": -0.75, "alone": 0.75, "fcpa6": 5.0, "wide-t": 20.0},
  "known": {
@@ -56,6 +56,5 @@
  "hole finder": null,
  "somebody who fools the notes": null,
  "practice": {"about": "1,318,966 to 1,318,969, never counted, and the tuning range's weak players and practice people", "deals": 1318966, "players": [1316601, 1316602], "people": 1317858},
- "lent": {"about": "For judging, kept for this exam alone and used by nothing before (the manager, 11:00 UTC). They move into \"judging\" when the kit is closed", "deals": 1319791, "players": [1316727, 1316728], "people": 1317857},
- "judging": null
+ "judging": {"deals": 1319791, "players": [1316727, 1316728], "people": 1317857}
 }
