@@ -11,5 +11,6 @@ case $PART in
   attackers) NEEDS=; PIECES="$(pieces copies 0 300) wide-t:0:10 $(pieces fcpa6 0 500) wide-t:10:40";;
   explain)   NEEDS=B; PIECES="$(pieces slow-turn 0 200) $(pieces guess 0 300)";;
   files)     NEEDS="B base other"; NEEDS_BIG=; PIECES=$(turns 1000 fine-other coarse);;
-  *) echo "PART: outside, strangers, weak, attackers, explain or files"; exit 1;;
+  told)      NEEDS=B; PIECES=$(pieces told ${FROM:-1400} ${TO:-2000});;      # first: git apply docs/research/runs/search_road/programs/told.patch
+  *) echo "PART: outside, strangers, weak, attackers, explain, files or told"; exit 1;;
 esac
