@@ -43,9 +43,23 @@ So of the gap that the order wants to close, safety closes at most 0.3 of 4.89 a
 
 - `safe` at the three weak tables.
 - The attacker against `safe`.
-- `safe` together with `known=0.01`. A name can't say both yet; that is one line. `known=` takes rare moves out of a finished solve, so it can break the promise. The attacker's row will show how much.
+- `safe` together with `known=0.01`. A name couldn't say both; that was one line. `known=` takes rare moves out of a finished solve, so it can break the promise. The attacker's row will show how much.
 
-## 5. The test
+## 5. The exact test holds (14:20 UTC, before any figure of the test below)
+
+A perfect opponent, hand for hand, against the new play and against the file: how much more does the luckiest of his 1,326 hands win? On 12 drawn rivers, with drawn guesses (one hand in up to nine guessed at all, by any weight), in pots:
+
+| The search | The luckiest hand wins more than from the file |
+|---|---:|
+| The guess alone | up to 0.088 |
+| `safe=0.9` | 0.0007 to 0.0050 |
+| `safe=0.98` | 0.0003 to 0.0010 (the solve's own gap is 0.001) |
+
+So the promise is kept as far as SHARE asks for it. Six of these rivers are a test now (`on_any_river_and_with_any_guess_the_safeguard_gives_no_hand_more`, in `search/src/over.rs`), beside the one of 24 December.
+
+New in the names: `safe=` and `known=` can stand together. **The promise is then the solve's, before its rare moves are taken out.**
+
+## 6. The test
 
 The hands of `strong_guess`: 9,000 a table, seed 1,319,211, five tables, a lab file of 20 card groups in the seat. The rows for the file, for `known=0.01` with 20%, and for the real hands must come out digit for digit as there. The attacker on the same 410 rivers.
 
