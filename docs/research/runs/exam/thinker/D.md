@@ -1,6 +1,6 @@
 # The next exam: `D`, the bot that thinks on every street but stays near its book
 
-**Status, 26 December 2026, 11:15 UTC: being prepared, no hand is played.** `C`'s exam (the river alone) plays now. $0.
+**Status, 26 December 2026, 11:25 UTC: being prepared, no hand is played.** `C`'s exam (the river alone) plays now. $0.
 
 In plain words: `D` thinks on the flop, the turn and the river. But if its book almost never makes a move with a hand, `D` doesn't make it either. Among five of the outside bot it won 3.50 ± 0.37 more than the plain file, about twice what `C` wins there (`runs/anchored/full/README.md`). If it also holds at the weak tables with the council on top, it sits this exam.
 
@@ -47,6 +47,6 @@ The last line isn't proposed. The final three sizes come from `D`'s own noise ag
 | --- | --- |
 | Whether `D` sits at all | The manager: `formula` and `learned` under the council, about 12:30 UTC. Its best figure at each weak kind has to be above -1, and the table of chances has to give it one half or more |
 | **The size** | By the rule above from `D`'s own noise. It is measured on the lab file now (spread and time alone, practice seeds), against the bot without search and against `C`. The larger of the two decides, because both may be asked |
-| The hours | At 125,000 hands and with today's speed 16 hours on 15 machines. `claude/weak-seats-1` makes the same search faster; its engine comes in if every answer is the same to the last digit |
+| The hours | At today's speed as in the table above. **The faster search of `claude/weak-seats-1` (steps 1 to 3, e607d24be) gives the same answers here too:** at `formula`, 11 sessions of 300 hands with three bots each, every number the same to the last digit but the clocks. Thinking alone fell from 1,528 to 265 seconds (the first figure is a little too high, other work ran beside it), so the exam should take well under half the hours; a figure follows from the clean clocks. The other six tables are being compared now. The kit takes it in when all of them agree |
 | Seeds | **Settled, 11:00 UTC.** Deals: 1,319,791 to 1,319,820. Weak players: 1,316,727 and 1,316,728, kept for this exam alone. The people of the row `tiny`: 1,317,857 again, the folk's open ones. They stand under `"lent"` in `settings-D.json` and move into `"judging"` when the kit is closed |
 | `"against"` | After `C`'s page and the owner's word, before any row of `D` is opened |
