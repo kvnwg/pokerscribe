@@ -55,7 +55,18 @@ The council's short name stands for the whole one in `app/play/bots.py`: 200 pra
 
 ## The 200 hands
 
-RESULTS
+All 1,200 pass `tools/watch/check.py` and the test in the browser. Big blinds won in 200 hands, which is mostly luck and measures nothing:
+
+| Who plays | At the everyday players: result; decisions: book, noticed, worked out | At five of B |
+| --- | --- | --- |
+| Best bot | +339.97; 264, 19, 0 | -139.23; 311, 0, 0 |
+| Thinking ahead | +314.21; 233, 13, 39 | -55.47; 222, 3, 88 |
+| Small bot | +74.04; 255, 0, 0 | -24.46; 295, 0, 0 |
+
+- **Whose decisions count as "noticed" here:** every one at which the council's chances differ from the file's at all. The page counts the smallest changes as the book.
+- **A move worked out took 1.7 seconds in the middle, 11.8 at most** (127 of them).
+- **Beside the strong bots the council left the book 3 times** in the thinking bot's hands, never in the best bot's.
+- A page with a planted leak (the move shown before the press) was refused by the browser test.
 
 ## What each wins in the long run
 
