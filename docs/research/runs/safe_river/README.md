@@ -1,4 +1,30 @@
-# SAFE RIVER: rule written. Most of it is built since 24 December, and among strangers it brought nothing
+# SAFE RIVER, lab: no. The promise can be kept, but it wins next to nothing that fewer "any hand" don't win too
+
+**The answer (26 December 2026, 17:10 UTC), first seed and fresh cards.** A river search can promise that no hand wins more from it than from our file (section 5). Is that worth something?
+
+- **By the written rule: no.** `safe=0.2&known=0.01` was the only one of five forms to pass on the first seed. On fresh cards it passes five of six conditions and misses the first: at the outside bot's table it wins +0.171 ± 0.069 over `known=0.01`, 2.497 errors, and the rule asks for 2.5. **That is a miss by a hair, and a miss.**
+- **The hair isn't what matters.** Over both seeds it does win there (+0.21 ± 0.06, 3.8 errors). But 5% "any hand" beside `known=0.01`, which we have had since this morning, wins the same:
+
+| `safe=0.2&known=0.01` less 5% "any hand" with `known=0.01`, paired | First seed | Fresh cards | Both |
+|---|---:|---:|---:|
+| Outside bot | +0.04 ± 0.06 | -0.07 ± 0.07 | -0.02 ± 0.05 |
+| Copies | -0.03 ± 0.04 | -0.24 ± 0.06 | **-0.14 ± 0.04** |
+| Learned | -0.18 ± 0.04 | -0.10 ± 0.07 | **-0.14 ± 0.04** |
+| Formula | -0.03 ± 0.10 | +0.04 ± 0.08 | +0.01 ± 0.06 |
+| Amateur | +0.23 ± 0.11 | +0.07 ± 0.08 | +0.15 ± 0.07 |
+| **The attacker wins more from it** | -0.99 ± 0.20 | -0.92 ± 0.28 | **-0.96 ± 0.17** |
+
+- **What the promise is good for:** the attacker, and that did repeat. He wins about 1 bb/100 less from it than from the 5%, of 28 to 32 in all.
+- **It doesn't hold the weak tables without `known=`.** Every such form loses 1.3 to 2.8 there on the first seed, like today's search.
+- **It doesn't close the gap to the real hands** (+2.4 and +2.7 at the outside bot's table). That gap is knowledge of what he holds, and a promise knows nothing.
+
+**Still running, only because it was written down before:** `safe=0.05&known=0.01` passes the whole rule on the fresh cards, its first pass, so it gets its second seed (1,319,854). I expect little from it whatever comes out: it plays like 5% "any hand" (+0.04 ± 0.03 at the outside bot's table, attacker -0.21 ± 0.19).
+
+**My advice:** don't take it to big-tree, and don't build it for the turn. The promise changes the attacker's 28 to 32 by 1, and nothing else. What makes our river play easy to attack is `known=0.01` itself (12 to 15 without it, 28 to 32 with it).
+
+*Below: the page as it grew, each part written before the next figure.*
+
+## 0. As it stood before the first figure: most of it is built since 24 December, and among strangers it brought nothing
 
 **26 December 2026, 13:45 UTC, before any new figure.** $0, lab file only, one free machine. The answer to the rest is expected by 17:00 UTC.
 
@@ -142,4 +168,20 @@ bb/100 more than `known=0.01` with 20% "any hand", 9,000 hands, 777 rivers. Atta
 - **Seed 1,319,853**, the same six runs, the same rule word for word. On it stand `known=0.01`, today's search, every form that passed on the first seed, and one new form: **`safe=0.05&known=0.01`**.
 - Why the new one: without `known=`, 5% did a little better than 20% on the first seed. So it is picked after a look, and the first seed can't judge it. If it passes on the fresh seed, that counts as its first pass, not its second: it needs another seed of the block (1,319,854).
 - If no form passes on the first seed, the repeat isn't run.
-- **Added at 16:00 UTC, before any figure of the fresh seed was read:** 5% "any hand" beside `known=0.01` plays on the same fresh cards, only to compare. It isn't up for the rule. My guess: at the tables the two are level again, the learned table a little worse for the safeguard, and the attacker wins about 1 less from it.
+- **Added at 15:56 UTC, before any figure of the fresh seed was read:** 5% "any hand" beside `known=0.01` plays on the same fresh cards, only to compare. It isn't up for the rule. My guess: at the tables the two are level again, the learned table a little worse for the safeguard, and the attacker wins about 1 less from it.
+
+## 9. The repeat on fresh cards (17:03 UTC)
+
+Seed 1,319,853, 9,000 hands a table, the attacker on 383 rivers. bb/100 more than `known=0.01` with 20%, in brackets how many errors:
+
+| | `safe=0.2&known=0.01` | `safe=0.05&known=0.01` (new) | 5% "any hand", `known=0.01` (to compare) | Today's search | Told his real hands |
+|---|---:|---:|---:|---:|---:|
+| Outside bot: over by 2.5 errors | **+0.17 ± 0.07 (2.497): misses** | +0.28 ± 0.09 (3.0) | +0.24 ± 0.08 (2.9) | +0.59 ± 0.40 | +2.72 ± 0.33 |
+| Copies: not behind by 2 | +0.27 ± 0.05 (5.5) | +0.53 ± 0.08 (6.9) | +0.51 ± 0.08 (6.7) | -1.00 ± 0.21 | +0.65 ± 0.09 |
+| Learned: the same | -0.05 ± 0.09 (-0.6) | +0.01 ± 0.10 (0.1) | +0.05 ± 0.07 (0.8) | -1.13 ± 0.22 | +0.28 ± 0.15 |
+| Formula: the same | +0.15 ± 0.09 (1.7) | +0.17 ± 0.10 (1.6) | +0.11 ± 0.09 (1.2) | -0.38 ± 0.46 | +2.50 ± 0.56 |
+| Amateur: the same | +0.17 ± 0.11 (1.6) | +0.07 ± 0.12 (0.6) | +0.10 ± 0.11 (0.9) | -3.98 ± 0.60 | +3.04 ± 0.47 |
+| The attacker: no more by 2 | -0.04 ± 0.25 (-0.2) | +0.67 ± 0.34 (1.97) | +0.88 ± 0.25 (3.5): misses | -15.73 ± 1.35 | -1.07 ± 0.50 |
+| He wins outright | 27.9 | 28.7 | 28.9 | 12.3 | 26.9 |
+
+`known=0.01` with 20% itself gives him 28.0, the plain file 38.0. The program that reads the rule: `programs/rule.py`. My guess before (level at the tables, learned a little worse, the attacker about 1 less) held, except that copies are worse too.
