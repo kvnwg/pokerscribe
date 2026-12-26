@@ -598,7 +598,11 @@ That makes 3 x 1 x 2 = 6 worlds, as before.
 
 ### The rule for a patch of a new file
 
-**Written on 26 December 2026 at 16:55 UTC, before the file is there.** The bars are those of part 7. What is new: both sides read with `tiny-first`, as today's best bot does, and the hands under the council are said beforehand. One candidate: `patched:FILE|big-1320003.patch?from=1.6`.
+**Written on 26 December 2026 at 16:55 UTC, before the file is there.** The bars are those of part 7.
+
+> **Added on 26 December 2026 at 23:28 UTC, before the first counted hand and before the training: it trains 60 minutes (`MINUTES=60`),** by the manager's decision, on the ground of the tables under "How long must it train?" below: 24 and 48 minutes of `big-tree`'s patch did as well as 150 at the weak tables, with the learners and with the attacker. No bar, seed or number of hands changes. The file is `five`, 749,941,327 bytes, sha256 8853ca44..., with `big-tree`'s 200 / 200 / 200 card groups. All on one machine.
+
+What is new: both sides read with `tiny-first`, as today's best bot does, and the hands under the council are said beforehand. One candidate: `patched:FILE|big-1320003.patch?from=1.6`.
 
 | Question | Passes if | Hands | Seeds |
 | --- | --- | --- | --- |
@@ -652,7 +656,7 @@ setsid nohup bash docs/research/runs/preflop_search/next.sh all > "$OUT.txt" 2>&
 | **Three** | `make`; then `WHAT="copies weak council:amateur council:formula"` | `WHAT=learners ... plain`; then `WHAT="learners outside" ... check` | `WHAT=attack ... plain`; then `WHAT="attack council:learned" ... check` | **about 4 hours** |
 
 - **More than three don't help:** the training is the longest part, and it is one machine's work.
-- **What does help is a shorter training:** `MINUTES=60 bash next.sh make` takes an hour and a half off every row, so about 2.5 hours on three machines. The tables under "How long must it train?" are the reason to dare it: 60 minutes of `five` are about 43 of `big-tree` (estimated), and both 24 and 48 of those did as well as 150. The script's own number stays 150 until somebody chooses the other.
+- **What does help is a shorter training:** `MINUTES=60 bash next.sh make` takes an hour and a half off every row, so about 2.5 hours on three machines. The tables under "How long must it train?" are the reason to dare it: 60 minutes of `five` are about 43 of `big-tree` (estimated), and both 24 and 48 of those did as well as 150. For `five` it was decided on 26 December, 23:27 UTC: 60. The script's own number stays 150.
 - **The patch has to be on every machine that checks.** Two ways:
   - **It travels locked,** by the manager's way and with the owner's yes. `PATCH=...` names where it lies.
   - **Or it doesn't travel:** `SAME=1 bash next.sh make` on each machine makes it there, on one thread and to the bit the same. The sha256 in the last line must agree. The other three cores play the plain half meanwhile (`T=3 CORES=3`). It isn't faster: 200 million rounds on one thread take 2 to 2.5 hours (estimated), as many as four threads do in about 35 minutes.
@@ -694,7 +698,7 @@ Practice on `big-tree`'s patch: it was saved on the way, and the saved ones play
 | Only raises from 1.6 times on | The weak tables: 1.3 cost 3.29 ± 0.07 at `formula` | First raises to 3 and 3.5 blinds stay with the file. Measured on `big-tree`: a learner keeps 20 ± 7 before the flop | 1 |
 | Flops whose money agrees to 2% are one | Half of the start-up | At most a fiftieth of a pot in the depth. Not measured by itself | All, together with the rest |
 | 2,000 flops have a table, the rest are played out by one deal | Memory (3.4 GB) and minutes | Only noise in 6% of the questions | None by itself |
-| A training of 60 minutes, if somebody chooses it, instead of 150 | An hour and a half on every machine | Nothing seen on `big-tree`: the table above. For `five` not measured | 1 and 2 |
+| A training of 60 minutes instead of 150 (decided for `five`) | An hour and a half on every machine | Nothing seen on `big-tree`: the table above. For `five` not measured | 1 and 2 |
 | After the flop the file plays as it is | A patch of 15 MB instead of a new file | What `tiny-first` leaves | 1 |
 
 No choice here is known to cost more than 2 bb/100 at a group of players. The first row's cost isn't known. By the project's rule an unknown cost goes to the owner before a version with it is adopted, so it belongs into that question. If the learner still wins much, that is where to look.
