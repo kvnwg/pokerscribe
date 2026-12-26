@@ -1,0 +1,6 @@
+copies-1             12 of    200 sessions    0.379 core seconds a hand     0.4 core hours  spread 0.85, over rival 0.72, second over it 0.00
+formula-1            12 of    200 sessions    0.516 core seconds a hand     0.5 core hours  spread 0.93, over rival 0.85, second over it 2.32
+amateur-1            12 of    200 sessions    0.486 core seconds a hand     0.5 core hours  spread 1.77, over rival 1.61, second over it 1.37
+alone-copies-1       12 of    200 sessions    0.885 core seconds a hand     0.9 core hours  spread 0.56, over rival 0.61, second over it 0.00
+wide-t              100 of    200 sessions    2.590 core seconds a hand     1.4 core hours
+in all 3.7 core hours
