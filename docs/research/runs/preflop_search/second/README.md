@@ -18,3 +18,10 @@ How it is worked out, fixed here:
 ## What lies where
 
 Here: `train-1319017.out`, `steps.txt`, and of the learners `evals/` and `runs/*/purse.jsonl`. The patch file is a piece of our bot: it stays on the machine that made it, and so does the bot's file.
+
+## Running
+
+Started 26 December 2026, 12:23 UTC: 5 minutes for the flops, about 17 for what they are worth, 150 for the training, so **until about 15:16 UTC**. The learners follow.
+
+**QUESTION (nothing waits for it).** The commit's command, which the manager repeated, trains for 150 minutes. The page (part 7) says of a file made again on another machine: "give it the same rounds, not the same
+minutes: `ROUNDS=1221288141 MINUTES=600`". I run the command as given. The rounds reached are in `train-1319017.out`. If the same rounds are wanted, say so before the training is over: then it has to begin again.
