@@ -30,6 +30,7 @@ BIN=${BIN:-engine/target/release/examples}; P=$BIN/holes; mkdir -p $HERE/rows
 if [ $STREET = gain ]; then
   # Two or more machines: each its own stretch of table numbers. A stop costs the stretch.
   FIRST=$(((K - 1) * N / M)); COUNT=$((K * N / M - FIRST)); OUT=$HERE/rows/$NAME-gain-$K-of-$M.jsonl
+  [ ! -s "$OUT" ] || { echo "$OUT is there"; exit; }
   "$BIN/forks" --plain "$(at "$FILE")" --arms "${CHECK:+free:}$BOT" --table strong:same --seed $((SEED + 1)) --hands $HANDS --first $((FROM + FIRST)) --count $COUNT --pairs 300 --ways own,all --whole-from 20 \
     --threads "${THREADS:-4}" > "$OUT.part" && mv "$OUT.part" "$OUT" && echo "$OUT"
   exit

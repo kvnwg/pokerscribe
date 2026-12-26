@@ -94,6 +94,22 @@ same bot as the cut file wherever the file's own sizes are played, up to roundin
 | Less what `cut2` wins among copies of the file (200,000 hands) | 0.38 ± 0.03 | 0.38 ± 0.03 |
 | **Wins more in all** | **+2.49 ± 0.15** | **+2.78 ± 0.15** |
 
+### `full` and D on `big-tree`: the plan, written before any counted deal
+
+`full` is the searcher of the deciding test, D the same with `known=0.01` (it never makes a move that the file makes less than one time in a hundred). Both go through the finder on the same deals, for $0, on up to three free
+machines: `both.sh`, one command each, seeds 1,319,745 and 746.
+
+| Step | A bot | Core hours a bot, about |
+| --- | --- | --- |
+| Gain among five copies of the file (forks, ways `own` and `all`) | 50,000 hands | 3.5 |
+| River, every size | 20,000 deals | 11 |
+| Turn, 4 and 4 rivers, every size | 2,000 deals | 12 |
+
+- **Smaller than the plan for ten machines below, on purpose.** A good thinker isn't one or two a hundred harder to beat than its file but about 30 on the lab file, so the limit (figure + 2 errors at or below 0) is reached with far fewer deals.
+  If it comes out between, more deals follow as the limit says.
+- **Unread until the deciding test is out (09:00 UTC).** The limit is the one above, for each bot, street by street. D against `full`: the difference on the same deals with its error, told and not judged.
+- What I have seen so far of the two on `big-tree`: the first practice spot of each (seed 1,319,760, printed while timing). They count nowhere.
+
 ## The plan for ten free machines
 
 Timed on the lab file, with the searcher that the exam would judge, on one machine with 4 cores. `big-tree`'s file is bigger, so I reckon with up to twice as long there. The first machine's first table number will tell.
