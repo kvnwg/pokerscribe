@@ -78,7 +78,20 @@ fn main() -> Result<(), String> {
     // A file is opened once, however many ask for it: a large one takes half a gigabyte beside its map. A searcher too: it remembers the spots it
     // has solved, so of two bots that think alike only the first one has to.
     let opened: Mutex<HashMap<String, (Shared, Chips)>> = Mutex::new(HashMap::new());
+    let overs: Mutex<HashMap<String, (Arc<search::both::Searcher>, Chips)>> = Mutex::new(HashMap::new());
+    let over = |name: &str| -> Result<(Arc<search::both::Searcher>, Chips), String> {
+        let mut overs = overs.lock().expect("no other thread died");
+        if let Some(had) = overs.get(name) {
+            return Ok(had.clone());
+        }
+        let new = search::agents::over_reader(name).ok_or(format!("{name}: not a searcher's name"))??;
+        overs.insert(name.into(), new.clone());
+        Ok(new)
+    };
     let with_ante = |name: &str| -> Result<(Shared, Chips), String> {
+        if name.starts_with(search::over::PREFIX) {
+            return over(name).map(|x| (x.0 as Shared, x.1));
+        }
         let mut opened = opened.lock().expect("no other thread died");
         if let Some(had) = opened.get(name) {
             return Ok(had.clone());
@@ -125,7 +138,7 @@ fn main() -> Result<(), String> {
                 continue;
             }
             // Read as a strategy it would know nobody here either. In a chair it keeps its notes.
-            let new: Arc<dyn Fn() -> Box<dyn Remembers> + Send + Sync> = match search::agents::both_on(name, 0, with_ante) {
+            let new: Arc<dyn Fn() -> Box<dyn Remembers> + Send + Sync> = match search::agents::both_over(name, 0, with_ante, over) {
                 Some(both) => {
                     let both = both?;
                     Arc::new(move || Box::new(Both::new(Arc::clone(&both))))

@@ -1,6 +1,6 @@
 # Does our thinker get better if the council tells it what the others hold?
 
-**Status, 26 December 2026: being built. Nothing is played, no row exists. The rule below was written first.** $0, offline, our own programs only. It adopts nothing.
+**Status, 26 December 2026, 17:00 UTC: built, tested and ready to play. No counted row exists. The rule below was written first.** $0, offline, our own programs only. It adopts nothing.
 
 ## Like you're five
 
@@ -38,6 +38,9 @@ First on the last card only, because there we can work out the answer without th
 
 At the first three the council's models are nearly at home. **`gut` and `folk` are the honest half: no model was made from them.**
 
+**One hint from outside** (26 December, `claude/one-bot-1`, "REAL STRONG PLAYERS"): in recorded hands of real strong players, at the 309 rivers where the council was open, its guess of their cards was better than today's guess with 20%, by
+0.48 ± 0.13 bits. That is about guessing, not yet about winning.
+
 ## The rule, written before any row
 
 200 sessions of 300 hands at each of the five tables (3,000 to 3,199; no earlier study used them), fresh cards. The figure is new less today's, by session, in bb/100. It is read once, when all of it is there
@@ -62,7 +65,7 @@ chair with its notes and accounts, and every river of two is worked out over all
 - **Their bets tell their cards.** The exam's three kinds bet the same sizes with every hand, so the instrument put all sizes together. These two don't, so for them each hand has its own shares of up to three groups of sizes.
 - `gut` is asked 64 times with every hand, as the three old kinds are. The folk say their chances themselves (`Person::says`), so nothing is drawn.
 
-For the three old kinds nothing changed, to the last digit.
+For the three old kinds nothing changed: the check sessions of `../council_river/known` come out the same to the last digit (64 rivers).
 
 ## What each choice may cost, and how that shows
 
@@ -75,19 +78,57 @@ For the three old kinds nothing changed, to the last digit.
 
 ## If it says yes
 
-1. **Every street.** `both:hands=posterior:COUNCIL|SEARCHER` is a word of its own, off unless named: wherever the council is open, the searcher takes the other player's hands at the round's start from the council, on every street it searches. (Being built and
-   tested now; how it works, what it costs in time and the test that nothing else changes come here.)
-2. **Safety, before anybody calls it good.** Whoever fakes a weak player knows that we now think with a wrong guess about him. `../one_bot/FOOLED.md` measures what that brings him; the same instrument, with this word in the seat.
+### 1. Every street
+
+**The word is built:** `both:hands=posterior:COUNCIL|SEARCHER` (`engine/crates/search/src/both.rs`, `council_river::Word`, `over::Helper`). Off unless named; no bot of ours has it.
+
+- At each decision that is searched, the searcher asks: is the council open here? If yes, the solve starts from the hands that the council's models give the other player at the round's start, by the notes as they were when the hand began. If no,
+  it is today's searcher.
+- Our own hands are read as ever, each move by the solve it was really played from. If the council opens in the middle of a round, the earlier move stays as it was played.
+- As long as the council was shut in a hand, today's searcher itself plays, with the solves it already has. So the word costs time only where it counts.
+
+| Test | |
+| --- | --- |
+| Without the word every decision is the same | The old names build the old bot; all tests of the two-in-one bot, the forks and the searcher pass unchanged |
+| With the word and a council that nobody paid, every decision is the same to the last digit | `in_its_chair_it_plays_what_it_says`: 40 hands, turn and river searched |
+| On the river the word is the way that is measured here, to nine digits | `the_word_is_the_way_that_was_measured`: open and shut, first and second decision |
+| In its chair the bot plays what it says when it is laid open | the same test, 60 hands |
+
+**How it will be measured:** `forks` (`engine/crates/exam/examples/forks.rs`), `D` under today's council against the same with the word, on the same hands, at `formula`, `amateur`, `learned` and `folk:still`; `gut` once it has a table there. The rule is
+this page's: the mean of the kinds at least 2.5 errors above zero, no kind 2 errors behind. **And one table of strong strangers beside them** (five of the outside bot's file): the council's credit lets it open there too, in 4 to 7
+of 100 hands of real strong players, and then the guess would be a weak player's. There the word must not be 2 errors behind. The size comes from practice sessions, and is written here before the first counted hand. Time per hand: measured when this machine is free of
+the exam.
+
+### 2. Safety, before anybody calls it good
+
+Whoever fakes a weak player knows that we now think with a wrong guess about them. `../one_bot/FOOLED.md` (on `claude/one-bot-1`) measures what that brings: the attackers `trap6` and `fcpa6` against five bots whose notes were fooled, 40 sets of notes. `D`
+passed there on 26 December. The word gets the same test on the same notes, and one figure more:
+
+- **W:** what the attacker wins more a hand from five fooled `D` with the word than from five fooled `D` without it. It fails if 8 x (W - 1.645 errors) is above 5 bb/100 or if any of the three lines of `FOOLED.md` breaks. It passes if those three
+  lines hold and 8 x (W + 1.645 errors) is below 5. Anything else stays open. (8: of 100 hands at most 8 are open in a planned session.)
 
 ## Start
 
 ```text
-FILE=~/bots/big-tree/strategy.bps TABLES=(200 card groups) BIN=engine/target/release bash docs/research/runs/council_guess/run.sh OUT 3000 200 CARDS formula amateur learned gut folk
-PART=gut FROM=3000 TO=3100 bash docs/research/runs/council_guess/helper.sh      # on another machine: builds, checks itself against this one, packs unread
+PART=gut bash docs/research/runs/council_guess/helper.sh                        # one table, on a free machine: builds, checks itself against the first machine, plays, packs unread
+PART=gut FROM=3000 TO=3100 bash docs/research/runs/council_guess/helper.sh      # half of it
 python3 docs/research/runs/council_guess/read.py rule docs/research/runs/council_guess/rows
 ```
 
+`PART` is `formula`, `amateur`, `learned`, `gut` or `folk`. The first start needs the bot's file in `~/bots/big-tree/`, 10 minutes to build and one practice session. The same command goes on after a stop. **Commit `rows/` unread.**
+
+**How long, on four cores** (from one practice session a table on a machine that was busy with the exam, so rather too much): `formula` 1.1 hours, `amateur` 1.4, `learned` 1.1, `gut` 1.2, `folk` 1.0. All on one machine: about 6 hours.
+
 ## Seeds
 
-Asked for: a block of 30, "council-guess". Cards of the five tables 5; practice and speed 2; the five tables again with every street 5; the strikes at fooled notes 2, their practice 1; the rest held.
+All from the held part of this subject's own block, "council-river" (1,319,161 to 1,319,200). Nothing new is needed.
+
+| | |
+| --- | --- |
+| Cards of the river question | 1,319,175 `formula`, 176 `amateur`, 177 `learned`, 178 `gut`, 179 `folk` |
+| The same five tables with every street, if the river says yes | 1,319,180 to 1,319,184 |
+| Strikes at fooled notes | 1,319,185, their practice 1,319,186 |
+| Practice and speed, never counted | 1,319,199 and 1,319,200 (sessions 2,990 on) |
+| Who sits there | the exam's tuning people of 1,316,671; `gut`'s 1,317,350; `folk`'s open people of 1,317,849 |
+
 No held-out table, no sealed people, no judging seed.

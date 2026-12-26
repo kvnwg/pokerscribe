@@ -270,6 +270,8 @@ pub struct Over<S: ?Sized> {
     given: Option<Arc<TableRanges>>,
     /// Whom it asks about the others' hands ([`Over::helped_by`]).
     helper: Option<Arc<dyn Helper>>,
+    /// The searcher without the helper. It plays a hand for as long as the helper knows nothing, so nothing is solved twice.
+    usual: Option<Arc<Over<S>>>,
     caches: Mutex<Caches>,
     asked: [AtomicU64; 4],
 }
@@ -283,7 +285,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             return Err("search over any strategy takes a fixed blind share, no growing one and no floor".into());
         }
         let caches = Caches { ranges: Bounded::new(CACHE_ENTRIES), solves: Bounded::new(SOLVES), short: Bounded::new(CACHE_ENTRIES) };
-        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, limit, turn, leaves: None, reader: None, told: None, given: None, helper: None, caches: Mutex::new(caches), asked: Default::default() })
+        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, limit, turn, leaves: None, reader: None, told: None, given: None, helper: None, usual: None, caches: Mutex::new(caches), asked: Default::default() })
     }
 
     /// The same, with moves read by `reader` instead of [`nearest`].
@@ -351,6 +353,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             told: self.told.clone(),
             given,
             helper: None,
+            usual: None,
             caches: Mutex::new(caches),
             asked: Default::default(),
         }
@@ -359,8 +362,15 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
     /// The same searcher again, with nothing remembered, for **one** hand of poker in which `helper` may know more about the others. Wherever it does
     /// ([`Helper::knows`]), the solve that the decision is played from starts from the other player's hands as the helper says them, without a blind share.
     /// Everywhere else it is this searcher, to the last digit. Its own hands are read by its own solves as ever, each by the one it really played from.
-    pub fn helped_by(&self, helper: Arc<dyn Helper>) -> Over<S> {
-        Over { helper: Some(helper), ..self.beside(None) }
+    pub fn helped_by(self: &Arc<Self>, helper: Arc<dyn Helper>) -> Over<S> {
+        Over { helper: Some(helper), usual: Some(Arc::clone(self)), ..self.beside(None) }
+    }
+
+    /// Whether the helper knew anything at a decision of `me`'s in this hand that is searched, the one at `public` among them.
+    fn was_helped(&self, helper: &dyn Helper, public: &PublicState<'_>, me: usize) -> bool {
+        let history = public.history();
+        let mine = (0..history.len()).filter(|&k| history[k].seat as usize == me && self.searches(public, history[k].street));
+        mine.chain([history.len()]).any(|k| helper.knows(&PublicState::new(&rebuild(&config(public), &history[..k], public.board()))))
     }
 
     /// Reads a move of somebody else as the searcher does: by its reader, or else by [`nearest`].
@@ -587,6 +597,11 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         let (me, street, history) = (public.current_player()?, public.street(), public.history());
         if !self.searches(public, street) {
             return None;
+        }
+        if let (Some(helper), Some(usual)) = (&self.helper, &self.usual) {
+            if !self.was_helped(&**helper, public, me) {
+                return usual.plan(public);
+            }
         }
         let start = street_start(history, street);
         let actions: Vec<Action> = history[start..].iter().map(|m| m.action).collect();

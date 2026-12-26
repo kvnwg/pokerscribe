@@ -565,13 +565,22 @@ pub fn both_named(name: &str, ante: Chips) -> Option<Result<Arc<crate::both::Bot
 /// [`both_named`] with a searcher that `open` gives, and the ante it was trained with: so several bots may think with one and the same searcher, which
 /// remembers the spots it has solved.
 pub fn both_on(name: &str, ante: Chips, open: impl Fn(&str) -> Result<(Shared, Chips), String>) -> Option<Result<Arc<crate::both::Both>, String>> {
+    both_over(name, ante, open, |searcher| over_reader(searcher).ok_or("both:hands= needs a searcher by an over: name")?)
+}
+
+/// [`both_on`], with `over` for the searcher of a bot whose council tells it what the others hold (`hands=`).
+pub fn both_over(
+    name: &str,
+    ante: Chips,
+    open: impl Fn(&str) -> Result<(Shared, Chips), String>,
+    over: impl Fn(&str) -> Result<(Arc<crate::both::Searcher>, Chips), String>,
+) -> Option<Result<Arc<crate::both::Both>, String>> {
     let rest = name.strip_prefix(crate::both::PREFIX)?;
     let made = || {
         let (words, council, searcher) = crate::both::split(rest)?;
         let council = council_named(council, ante).ok_or("both:COUNCIL|SEARCHER, the first a council: name")??;
         if let Some(mix) = words.hands {
-            // Every hand has a searcher of its own there, so nobody shares its solves; the file under it is opened once all the same.
-            let (over, trained) = over_reader(searcher).ok_or("both:hands= needs a searcher by an over: name")??;
+            let (over, trained) = over(searcher)?;
             check_ante(name, trained, ante)?;
             return Ok(Arc::new(crate::both::Both::telling(council, over, mix)?));
         }
