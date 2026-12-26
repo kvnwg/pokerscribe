@@ -23,6 +23,7 @@
 use subgame::tree::NodeKind;
 use subgame::Game;
 
+use crate::quality::rest::Spot;
 use crate::solve::FileRows;
 use crate::street::{Kind, StreetTree};
 
@@ -51,6 +52,23 @@ pub struct Rule {
     pub only: Only,
     /// How much of a hand's play each rare move may still have.
     pub upto: f64,
+    pub at: Spots,
+}
+
+/// The spots at which a [`Rule`] holds, a bit for each of [`Spot::ALL`]. None named: at all of them.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Spots(u8);
+
+impl Spots {
+    /// `lead+raised` ([`Spot::NAMES`]).
+    pub fn parse(value: &str) -> Result<Spots, String> {
+        let bit = |name: &str| Spot::NAMES.iter().position(|n| *n == name).map(|i| 1 << i).ok_or(format!("at={value}: {}", Spot::NAMES.join("+")));
+        value.split('+').map(bit).try_fold(0, |all, b| b.map(|b| all | b)).map(Spots)
+    }
+
+    pub fn holds(self, spot: Spot) -> bool {
+        self.0 == 0 || Spot::ALL.iter().position(|s| *s == spot).is_some_and(|i| self.0 >> i & 1 == 1)
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

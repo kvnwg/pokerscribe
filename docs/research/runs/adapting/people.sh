@@ -17,8 +17,8 @@ case $STEP in
   A) # the long sessions in blocks of 24, the coin's people in the first five of them; then the short ones
     for i in 0 1 2 3 4 5 6 7 8 9; do f=$((24 * i)); w=still,learn; [ $i -lt 5 ] && w=$w,coin; block "a-long-$f" "$file;$best" $w 1319250 $f 24 3000 300,1000,3000; done
     for i in 0 1 2 3 4 5 6 7; do f=$((10000 + 100 * i)); block "a-short-$f" "$file;$best" still,learn 1319250 $f 100 300 300; done ;;
-  B) block b "$file" still,learn,coin 1319250 100000 4000 3000 300,1000,3000 ;;
-  C) block c "$file" still,fixed:1:0:0:0,fixed:-1:0:0:0,fixed:0:1:0:0,fixed:0:-1:0:0,fixed:0:0:1:0,fixed:0:0:-1:0,fixed:0:0:0:1,fixed:0:0:0:-1 1319251 0 2000 1000 1000 ;;
+  B) for i in 0 1 2 3; do block "b-$((1000 * i))" "$file" still,learn,coin 1319250 $((100000 + 1000 * i)) 1000 3000 300,1000,3000; done ;;
+  C) for i in 0 1; do block "c-$((1000 * i))" "$file" still,fixed:1:0:0:0,fixed:-1:0:0:0,fixed:0:1:0:0,fixed:0:-1:0:0,fixed:0:0:1:0,fixed:0:0:-1:0,fixed:0:0:0:1,fixed:0:0:0:-1 1319251 $((1000 * i)) 1000 1000 1000; done ;;
   D) block d "$file" still,learn,coin 1319252 0 200 30000 300,1000,3000,10000,30000 ;;
   E) for i in 0 1 2 3; do block "e-$((25 * i))" "$file;$best" "still,fixed:$TURNED" 1319253 $((25 * i)) 25 1000 1000; done ;;
   G) block g-file "$file" still,big:0:0:0:0,big:1:1:0:0,tiny:0:0:0:0,both:0:0:0:0,both:1:1:0:0,one-tiny:0:0:0:0,one-both:0:0:0:0 1319256 1000 2000 1000 1000 ;;

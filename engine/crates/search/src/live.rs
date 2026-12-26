@@ -18,6 +18,7 @@
 //! of the other one ([`Draw::partners`]), or all of them (0). The same cards serve every leaf, so
 //! the leaves differ by their betting and not by their luck.
 
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 
 use abstract_game::{winnings, Bucketer, TableNext};
@@ -27,7 +28,7 @@ use nlhe::{Card, State, Street, MAX_PLAYERS};
 use outside::plcp::{reader::Reader, small::Stored, walk::Walk};
 use rayon::prelude::*;
 
-use crate::cards::{combo_cards, eval_card, mix};
+use crate::cards::{card_mask, combo_cards, eval_card, mix};
 use crate::leaf::{biased, kind, CHOICES, MAX_EDGES, PRIOR_DEALS};
 use crate::street::pot_seats;
 
@@ -52,6 +53,37 @@ pub struct Runouts {
     /// `[runout][combo]` a player: the turn group ([`NONE`] when a card is blocked), the river group,
     /// the hand's strength.
     hands: [Vec<Vec<(u16, u16, u16)>>; 2],
+    /// `[player][runout]`: the hands by both groups, and by the river's alone.
+    keys: [Vec<[Keys; 2]>; 2],
+    /// Each combo's two cards, a bit a card.
+    masks: [Vec<u64>; 2],
+}
+
+/// The hands of one player on one runout by their groups: hands with the same ones play alike.
+struct Keys {
+    /// By combo; a blocked one has 0.
+    of: Vec<u32>,
+    /// The turn and the river group of each key.
+    groups: Vec<(u16, u16)>,
+}
+
+impl Keys {
+    /// With `river` the river's group alone counts.
+    fn new(hands: &[(u16, u16, u16)], river: bool) -> Keys {
+        let (mut of, mut groups, mut seen) = (Vec::with_capacity(hands.len()), Vec::new(), HashMap::new());
+        for &(turn, group, _) in hands {
+            if turn == NONE {
+                of.push(0);
+                continue;
+            }
+            let key = if river { (0, group) } else { (turn, group) };
+            of.push(*seen.entry(key).or_insert_with(|| {
+                groups.push(key);
+                groups.len() as u32 - 1
+            }));
+        }
+        Keys { of, groups }
+    }
 }
 
 impl Runouts {
@@ -74,7 +106,7 @@ impl Runouts {
         let k = turns.len();
         let n = draw.runouts.clamp(1, k * 48);
         let cards: Vec<(Card, Card)> = (0..n).map(|i| (turns[i % k], rivers[i % k][i / k])).collect();
-        let hands = combos.map(|list| {
+        let hands: [Vec<Vec<(u16, u16, u16)>>; 2] = combos.map(|list| {
             let one = |&(t, r): &(Card, Card)| {
                 let board = [on[0], on[1], on[2], t, r];
                 let on = eval::Hand::from_cards(&board.map(eval_card));
@@ -91,7 +123,9 @@ impl Runouts {
             };
             cards.par_iter().map(one).collect()
         });
-        Runouts { combos: combos.map(|c| c.to_vec()), cards, hands }
+        let keys = [0, 1].map(|p: usize| hands[p].par_iter().map(|h| [Keys::new(h, false), Keys::new(h, true)]).collect());
+        let masks = combos.map(|list| list.iter().map(|&c| card_mask(&combo_cards(c))).collect());
+        Runouts { combos: combos.map(|c| c.to_vec()), cards, hands, keys, masks }
     }
 
     pub fn len(&self) -> usize {
@@ -323,6 +357,8 @@ pub struct Rest {
     /// `[player][turn, river][group]`: by end and version, the product of the player's chances on that
     /// street. Player 0 is out of position.
     parts: [[Vec<Vec<f32>>; 2]; 2],
+    /// Nobody decides on the turn any more, so a hand's turn group says nothing.
+    river: bool,
     /// Decision points, for the reports.
     pub decisions: usize,
 }
@@ -443,7 +479,7 @@ impl Rest {
                     .collect()
             })
         });
-        Rest { shares, parts, decisions: points.len() }
+        Rest { shares, parts, river: points.iter().all(|p| p.river), decisions: points.len() }
     }
 
     pub fn ends(&self) -> usize {
@@ -469,68 +505,135 @@ impl Rest {
     /// The leaf's table on this flop: the share of the pot of the player out of position, by the two
     /// hands' classes and pair of versions, `[class][class][version x 4 + version]`.
     pub fn table(&self, on: &Runouts, classes: [&[u32]; 2], sizes: [usize; 2], draw: &Draw, salt: u64) -> Vec<f32> {
+        added(on, sizes, |first| self.piece(on, classes, sizes, draw, salt, first))
+    }
+
+    /// The sums and counts of [`PIECE`] runouts from `first` on, eight numbers at a time where the processor can. The results are the
+    /// same bit for bit: nothing is multiplied and added in one step.
+    fn piece(&self, on: &Runouts, classes: [&[u32]; 2], sizes: [usize; 2], draw: &Draw, salt: u64, first: usize) -> (Vec<f32>, Vec<f32>) {
+        #[cfg(target_arch = "x86_64")]
+        if std::arch::is_x86_feature_detected!("avx2") {
+            // SAFETY: the processor has AVX2, asked for one line above.
+            return unsafe { self.piece_by_eight(on, classes, sizes, draw, salt, first) };
+        }
+        self.piece_plain(on, classes, sizes, draw, salt, first)
+    }
+
+    #[cfg(target_arch = "x86_64")]
+    #[target_feature(enable = "avx2")]
+    fn piece_by_eight(&self, on: &Runouts, classes: [&[u32]; 2], sizes: [usize; 2], draw: &Draw, salt: u64, first: usize) -> (Vec<f32>, Vec<f32>) {
+        self.piece_plain(on, classes, sizes, draw, salt, first)
+    }
+
+    /// Every hand out of position in order, and for each its partners in the order they are drawn. Few of the pairs differ for the
+    /// file ([`Keys`]), so what a pair is worth is worked out when it first comes up and then looked up. The values are added
+    /// up pair by pair, in the order of the draws: the same sums as with every pair worked out ([`Rest::table_by_pair`]).
+    #[inline(always)]
+    fn piece_plain(&self, on: &Runouts, classes: [&[u32]; 2], sizes: [usize; 2], draw: &Draw, salt: u64, first: usize) -> (Vec<f32>, Vec<f32>) {
         let cells = sizes[0] * sizes[1];
         let width = CHOICES * self.ends();
-        // A piece of runouts at a time, each with its own sums, added up in order: the same on any
-        // number of threads.
-        let piece = |first: usize| {
-            let mut sum = vec![0f32; cells * LANES];
-            let mut count = vec![0f32; cells];
+        let mut sum = vec![0f32; cells * LANES];
+        let mut count = vec![0f32; cells];
+        let mut rng = Rng::new(mix(draw.seed ^ mix(salt ^ first as u64)));
+        let n = on.hands[1].first().map_or(0, Vec::len);
+        let (mut out, mut inn, mut paid) = (Vec::new(), Vec::new(), Vec::new());
+        let mut held: Vec<Held> = Vec::with_capacity(n);
+        let mut met = vec![(0u32, 0u32); if draw.partners == 0 { n } else { draw.partners }];
+        let (mut place, mut values, mut new) = (Vec::new(), Vec::new(), Vec::new());
+        let mut lines = Lines::default();
+        for k in first..(first + PIECE).min(on.len()) {
+            let keys = [0, 1].map(|p: usize| &on.keys[p][k][self.river as usize]);
+            for (p, reach) in [(0, &mut out), (1, &mut inn)] {
+                reach.clear();
+                keys[p].groups.iter().for_each(|&(turn, river)| self.reach(p, turn, river, reach));
+            }
+            // The other player's chances times what each end pays, for each result.
+            paid.clear();
+            for row in inn.chunks_exact(width) {
+                for result in 0..3 {
+                    paid.extend(row.chunks_exact(CHOICES).zip(&self.shares).flat_map(|(v, s)| [v[0] * s[result], v[1] * s[result], v[2] * s[result], v[3] * s[result]]));
+                }
+            }
+            held.clear();
+            held.extend(on.hands[1][k].iter().zip(&on.masks[1]).zip(&keys[1].of).zip(classes[1]).map(|(((h, &mask), &key), &class)| Held {
+                // Blocked by the board: as if it held every card.
+                mask: if h.0 == NONE { u64::MAX } else { mask },
+                strength: h.2,
+                key: 3 * key,
+                class,
+            }));
+            let wide = 3 * keys[1].groups.len();
+            place.clear();
+            place.resize(keys[0].groups.len() * wide, u32::MAX);
+            values.clear();
+            lines.clear(keys[0].groups.len());
+            for (i, h) in on.hands[0][k].iter().enumerate().filter(|(_, h)| h.0 != NONE) {
+                let mask = on.masks[0][i];
+                let mut many = 0;
+                let mut meet = |g: &Held| {
+                    met[many] = (g.key + (h.2 >= g.strength) as u32 + (h.2 > g.strength) as u32, g.class);
+                    many += (mask & g.mask == 0) as usize;
+                };
+                if draw.partners == 0 {
+                    for g in &held {
+                        meet(g);
+                    }
+                }
+                for _ in 0..draw.partners {
+                    meet(&held[(rng.next_f64() * n as f64) as usize]);
+                }
+                let met = &mut met[..many];
+                // Pairs that didn't come up before on these cards.
+                let key = keys[0].of[i] as usize;
+                let places = &mut place[key * wide..][..wide];
+                new.clear();
+                for (pair, _) in met.iter_mut() {
+                    let at = &mut places[*pair as usize];
+                    if *at == u32::MAX {
+                        *at = (values.len() + new.len()) as u32;
+                        new.push(*pair);
+                    }
+                    *pair = *at;
+                }
+                if !new.is_empty() {
+                    lines.values(key, &out[key * width..][..width], &paid, &new, &mut values);
+                }
+                let row = classes[0][i] as usize * sizes[1];
+                let (sums, counts) = (&mut sum[row * LANES..][..sizes[1] * LANES], &mut count[row..][..sizes[1]]);
+                for &(at, class) in met.iter() {
+                    counts[class as usize] += 1.0;
+                    let to: &mut [f32; LANES] = (&mut sums[class as usize * LANES..][..LANES]).try_into().unwrap();
+                    // Whole, not number by number in place: that keeps it eight at a time.
+                    let (mut s, v) = (*to, &values[at as usize]);
+                    for l in 0..LANES {
+                        s[l] += v[l];
+                    }
+                    *to = s;
+                }
+            }
+        }
+        (sum, count)
+    }
+
+    /// [`Rest::table`] with every pair of hands worked out by itself: the reference.
+    #[cfg(test)]
+    fn table_by_pair(&self, on: &Runouts, classes: [&[u32]; 2], sizes: [usize; 2], draw: &Draw, salt: u64) -> Vec<f32> {
+        added(on, sizes, |first| {
+            let mut sum = vec![0f32; sizes[0] * sizes[1] * LANES];
+            let mut count = vec![0f32; sizes[0] * sizes[1]];
             let mut rng = Rng::new(mix(draw.seed ^ mix(salt ^ first as u64)));
-            let mut keys: [Keys; 2] = [Keys::default(), Keys::default()];
             for k in first..(first + PIECE).min(on.len()) {
                 let hands = [&on.hands[0][k], &on.hands[1][k]];
-                for p in 0..2 {
-                    keys[p].fill(self, p, hands[p]);
-                }
-                let [out, inn] = &keys;
-                // The other player's chances times what each end pays, for each result.
-                let paid: Vec<Vec<f32>> = (0..3)
-                    .map(|result| {
-                        let pays = self.shares.iter().map(|s| s[result]);
-                        let row = |r: &[f32]| -> Vec<f32> {
-                            r.chunks_exact(CHOICES).zip(pays.clone()).flat_map(|(v, x)| [v[0] * x, v[1] * x, v[2] * x, v[3] * x]).collect()
-                        };
-                        inn.reach.chunks_exact(width).flat_map(row).collect()
-                    })
-                    .collect();
-                if draw.partners == 0 {
-                    // Every pair of keys once a result, then every pair of hands.
-                    let (a, b) = (out.count(width), inn.count(width));
-                    let mut value = vec![[0f32; LANES]; a * b * 3];
-                    for (i, x) in out.reach.chunks_exact(width).enumerate() {
-                        for (result, paid) in paid.iter().enumerate() {
-                            for (j, y) in paid.chunks_exact(width).enumerate() {
-                                value[(i * b + j) * 3 + result] = pair(x, y);
-                            }
-                        }
-                    }
-                    for (i, h) in hands[0].iter().enumerate().filter(|(_, h)| h.0 != NONE) {
-                        let hole = combo_cards(on.combos[0][i]);
-                        for (j, g) in hands[1].iter().enumerate().filter(|(_, g)| g.0 != NONE) {
-                            let other = combo_cards(on.combos[1][j]);
-                            if hole.iter().any(|c| other.contains(c)) {
-                                continue;
-                            }
-                            let v = &value[(out.of[i] as usize * b + inn.of[j] as usize) * 3 + result_of(h.2, g.2)];
-                            let cell = classes[0][i] as usize * sizes[1] + classes[1][j] as usize;
-                            count[cell] += 1.0;
-                            sum[cell * LANES..(cell + 1) * LANES].iter_mut().zip(v).for_each(|(s, v)| *s += v);
-                        }
-                    }
-                    continue;
-                }
                 for (i, h) in hands[0].iter().enumerate().filter(|(_, h)| h.0 != NONE) {
                     let hole = combo_cards(on.combos[0][i]);
-                    let x = &out.reach[out.of[i] as usize * width..][..width];
-                    for _ in 0..draw.partners {
-                        let j = (rng.next_f64() * hands[1].len() as f64) as usize;
+                    for j in 0..if draw.partners == 0 { hands[1].len() } else { draw.partners } {
+                        let j = if draw.partners == 0 { j } else { (rng.next_f64() * hands[1].len() as f64) as usize };
                         let g = hands[1][j];
                         let other = combo_cards(on.combos[1][j]);
                         if g.0 == NONE || hole.iter().any(|c| other.contains(c)) {
                             continue;
                         }
-                        let v = pair(x, &paid[result_of(h.2, g.2)][inn.of[j] as usize * width..][..width]);
+                        let v = self.value((h.0, h.1), (g.0, g.1), result_of(h.2, g.2));
                         let cell = classes[0][i] as usize * sizes[1] + classes[1][j] as usize;
                         count[cell] += 1.0;
                         sum[cell * LANES..(cell + 1) * LANES].iter_mut().zip(&v).for_each(|(s, v)| *s += v);
@@ -538,25 +641,102 @@ impl Rest {
                 }
             }
             (sum, count)
+        })
+    }
+}
+
+/// The table made of pieces of runouts, each with its own sums, added up in order: the same on any number of threads.
+fn added(on: &Runouts, sizes: [usize; 2], piece: impl Fn(usize) -> (Vec<f32>, Vec<f32>) + Sync) -> Vec<f32> {
+    let firsts: Vec<usize> = (0..on.len()).step_by(PIECE).collect();
+    let mut sum = vec![0f64; sizes[0] * sizes[1] * LANES];
+    let mut count = vec![0f64; sizes[0] * sizes[1]];
+    // Few pieces at a time in memory: a table of every pair of hands is large.
+    for some in firsts.chunks(16) {
+        let done: Vec<(Vec<f32>, Vec<f32>)> = some.par_iter().map(|&f| piece(f)).collect();
+        for (s, c) in done {
+            sum.iter_mut().zip(&s).for_each(|(a, &b)| *a += b as f64);
+            count.iter_mut().zip(&c).for_each(|(a, &b)| *a += b as f64);
+        }
+    }
+    smooth(&sum, &count, sizes)
+}
+
+/// A hand in position on one runout.
+struct Held {
+    mask: u64,
+    strength: u16,
+    /// Three times its place among the [`Keys`].
+    key: u32,
+    class: u32,
+}
+
+/// The chances of the player out of position without the ends it never gets to, for each of its [`Keys`] that was asked for.
+#[derive(Default)]
+struct Lines {
+    /// By key: where its line starts and stops, once it is made.
+    at: Vec<Option<(usize, usize)>>,
+    /// The places of the ends in a player's chances.
+    ends: Vec<usize>,
+    /// For each of them the four versions' chances, each four times, a number for each of the other player's versions.
+    chances: Vec<[f32; LANES]>,
+}
+
+impl Lines {
+    fn clear(&mut self, keys: usize) {
+        self.at.clear();
+        self.at.resize(keys, None);
+        self.ends.clear();
+        self.chances.clear();
+    }
+
+    /// What this key, with the chances `reach`, is worth against each of these rows of `paid`: the two players' chances, one of them
+    /// already times the pay, added up over the ends for each pair of versions.
+    #[inline(always)]
+    fn values(&mut self, key: usize, reach: &[f32], paid: &[f32], rows: &[u32], out: &mut Vec<[f32; LANES]>) {
+        let (from, to) = match self.at[key] {
+            Some(x) => x,
+            None => {
+                let from = self.ends.len();
+                for (e, v) in reach.chunks_exact(CHOICES).enumerate().filter(|(_, v)| v.iter().any(|&x| x != 0.0)) {
+                    self.ends.push(e * CHOICES);
+                    self.chances.push(std::array::from_fn(|l| v[l / CHOICES]));
+                }
+                *self.at[key].insert((from, self.ends.len()))
+            }
         };
-        let firsts: Vec<usize> = (0..on.len()).step_by(PIECE).collect();
-        let mut sum = vec![0f64; cells * LANES];
-        let mut count = vec![0f64; cells];
-        // Few pieces at a time in memory: a table of every pair of hands is large.
-        for some in firsts.chunks(16) {
-            let done: Vec<(Vec<f32>, Vec<f32>)> = some.par_iter().map(|&f| piece(f)).collect();
-            for (s, c) in done {
-                sum.iter_mut().zip(&s).for_each(|(a, &b)| *a += b as f64);
-                count.iter_mut().zip(&c).for_each(|(a, &b)| *a += b as f64);
+        let (ends, chances, width) = (&self.ends[from..to], &self.chances[from..to], reach.len());
+        let row = |r: &u32| &paid[*r as usize * width..][..width];
+        let mut some = rows.chunks_exact(TOGETHER);
+        for r in &mut some {
+            out.extend(sums::<TOGETHER>(ends, chances, std::array::from_fn(|i| row(&r[i]))));
+        }
+        for r in some.remainder() {
+            out.extend(sums::<1>(ends, chances, [row(r)]));
+        }
+    }
+}
+
+/// Rows of the other player worked out side by side.
+const TOGETHER: usize = 4;
+
+#[inline(always)]
+fn sums<const N: usize>(ends: &[usize], chances: &[[f32; LANES]], paid: [&[f32]; N]) -> [[f32; LANES]; N] {
+    let mut v = [[0f32; LANES]; N];
+    for (&e, x) in ends.iter().zip(chances) {
+        for (v, paid) in v.iter_mut().zip(&paid) {
+            let y: &[f32; CHOICES] = paid[e..e + CHOICES].try_into().unwrap();
+            for l in 0..LANES {
+                v[l] += x[l] * y[l % CHOICES];
             }
         }
-        smooth(&sum, &count, sizes)
     }
+    v
 }
 
 /// Runouts that share one stream of draws.
 const PIECE: usize = 16;
 
+#[cfg(test)]
 fn result_of(out: u16, inn: u16) -> usize {
     match out.cmp(&inn) {
         std::cmp::Ordering::Less => 0,
@@ -578,38 +758,6 @@ fn pair(out: &[f32], paid: &[f32]) -> [f32; LANES] {
         }
     }
     v
-}
-
-/// The hands of one runout by their two groups: hands with the same ones play alike.
-#[derive(Default)]
-struct Keys {
-    of: Vec<u32>,
-    reach: Vec<f32>,
-    seen: std::collections::HashMap<(u16, u16), u32>,
-}
-
-impl Keys {
-    fn fill(&mut self, rest: &Rest, player: usize, hands: &[(u16, u16, u16)]) {
-        self.of.clear();
-        self.reach.clear();
-        self.seen.clear();
-        for &(turn, river, _) in hands {
-            if turn == NONE {
-                self.of.push(0);
-                continue;
-            }
-            let next = self.seen.len() as u32;
-            let at = *self.seen.entry((turn, river)).or_insert(next);
-            if at == next {
-                rest.reach(player, turn, river, &mut self.reach);
-            }
-            self.of.push(at);
-        }
-    }
-
-    fn count(&self, width: usize) -> usize {
-        self.reach.len() / width
-    }
 }
 
 /// Copies the tree under `node` and returns its place among the points.
@@ -796,4 +944,64 @@ fn smooth(sum: &[f64], count: &[f64], sizes: [usize; 2]) -> Vec<f32> {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Card groups out of thin air: by the sum of the cards, `turn` and `river` of them.
+    struct Sums(u64, u64);
+
+    impl Bucketer for Sums {
+        fn num_buckets(&self, street: Street) -> u64 {
+            if street == Street::Turn { self.0 } else { self.1 }
+        }
+
+        fn bucket(&self, hole: [Card; 2], board: &[Card]) -> u64 {
+            let all = hole.iter().chain(board).fold(7, |h, &c| mix(h + c as u64));
+            all % self.num_buckets(if board.len() == 4 { Street::Turn } else { Street::River })
+        }
+    }
+
+    /// The rest of a hand with made-up chances, a good part of them 0, and ends that pay from under nothing to more than the pot.
+    fn rest(rng: &mut Rng, ends: usize, groups: [usize; 2], river: bool) -> Rest {
+        let mut chances = |groups: usize, sure: bool| -> Vec<Vec<f32>> {
+            (0..groups)
+                .map(|_| (0..ends).flat_map(|_| if sure { [1.0; CHOICES] } else { [(rng.next_f64() - 0.4).max(0.0); CHOICES].map(|x| (x * rng.next_f64()) as f32) }).collect())
+                .collect()
+        };
+        let parts = [0, 1].map(|_| [chances(groups[0], river), chances(groups[1], false)]);
+        let shares = (0..ends).map(|_| [0; 3].map(|_| (3.0 * rng.next_f64() - 1.0) as f32)).collect();
+        Rest { shares, parts, river, decisions: 0 }
+    }
+
+    /// Every value worked out once and looked up, eight numbers at a time or one by one, is the table of every pair worked out by
+    /// itself, bit for bit: with few groups and with many, on a flop and on a turn, with drawn partners and with all of them.
+    #[test]
+    fn a_table_is_the_same_as_with_every_pair_worked_out() {
+        let mut rng = Rng::new(11);
+        let bits = |t: Vec<f32>| t.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+        for (board, groups, ends) in [(3, [3, 4], 9), (3, [40, 60], 70), (4, [40, 5], 21), (4, [2, 90], 33)] {
+            let flop: Vec<Card> = [5, 18, 40, 51][..board].to_vec();
+            let mut list = |n: usize| -> Vec<usize> {
+                let mut all: Vec<usize> = (0..crate::cards::NUM_COMBOS).filter(|&c| combo_cards(c).iter().all(|x| !flop.contains(x))).collect();
+                (0..n).for_each(|i| all.swap(i, i + (rng.next_f64() * (1000 - i) as f64) as usize));
+                all.truncate(n);
+                all.sort_unstable();
+                all
+            };
+            let combos = [list(130), list(90)];
+            let rest = rest(&mut rng, ends, groups, board == 4);
+            for partners in [0, 1, 7, 40] {
+                let draw = Draw { runouts: 21, partners, seed: 3 };
+                let on = Runouts::new(&Sums(groups[0] as u64, groups[1] as u64), &flop, [&combos[0], &combos[1]], &draw);
+                let classes = [on.classes(0, 12, Alike::Spread), on.classes(1, 9, Alike::Cards)];
+                let (class, sizes) = ([&classes[0].0[..], &classes[1].0[..]], [classes[0].1, classes[1].1]);
+                let want = bits(rest.table_by_pair(&on, class, sizes, &draw, 8));
+                assert_eq!(bits(rest.table(&on, class, sizes, &draw, 8)), want, "{board} cards, {groups:?}, {partners} partners");
+                assert_eq!(bits(added(&on, sizes, |first| rest.piece_plain(&on, class, sizes, &draw, 8, first))), want, "one by one");
+            }
+        }
+    }
 }
