@@ -13,9 +13,9 @@ row() {
   more=
   case $1 in
     outside)      TABLE="strong:${B:?}"; S=1318932; ARMS="$YARD,$SMALL";;     # the hands of the search match, which plays $FULL on them
-    formula)      TABLE=formula; S=1319132; ARMS="$FULL,$YARD"; more="--players 1316700";;
-    amateur)      TABLE=amateur; S=1319133; ARMS="$FULL,$YARD"; more="--players 1316700";;
-    learned)      TABLE=learned; S=1319134; ARMS="$FULL,$YARD"; more="--players 1316700";;
+    formula)      TABLE=formula; S=1318934; ARMS="$YARD"; more="--players 1316700";;               # these three too
+    amateur)      TABLE=amateur; S=1318935; ARMS="$YARD"; more="--players 1316700";;
+    learned)      TABLE=learned; S=1318936; ARMS="$YARD"; more="--players 1316700";;
     among-yards)  TABLE="bot:$YARD"; S=1319135; ARMS="$FULL";;
     among-ours)   TABLE="bot:$FULL"; S=1319136; ARMS="$YARD";;
     ten)          TABLE="strong:${B:?}"; S=1319137; ARMS="$YARD,$TEN";;

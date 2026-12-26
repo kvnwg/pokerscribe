@@ -1,5 +1,5 @@
 """Opens the rows of ../PLAN.md: python3 read.py --full FOLDER FOLDER [FOLDER ...]   (every folder with ROW-FIRST-COUNT.jsonl files, unpacked)
---full: the rows of the search match (`../../search_road`). `full` played `outside` there, on the same table numbers and the same hands (the seed is the same),
+--full: the rows of the search match (`../../search_road`). `full` played `outside` and the weak tables there, on the same table numbers and the same hands (the seed is the same),
 and is paired with the yardstick number by number.
 
 Written before the first counted hand. bb/100 with one standard error; the unit is a table number of 20 hands. Prints every row, then the lines
@@ -11,9 +11,9 @@ import math
 import sys
 
 ARMS = {"outside": ["yard", "yard, small pots"], "among-yards": ["full"], "among-ours": ["yard"], "ten": ["yard", "yard x10"]}
-ARMS.update({k: ["full", "yard"] for k in ("formula", "amateur", "learned")})
+ARMS.update({k: ["yard"] for k in ("formula", "amateur", "learned")})
 CLEAR = 2.8
-PAIRED = ["outside"]      # rows that the search match played too, with `full` as its first bot
+PAIRED = ["outside", "formula", "amateur", "learned"]      # rows that the search match played too, with `full` as its first bot
 
 
 def mean(x):

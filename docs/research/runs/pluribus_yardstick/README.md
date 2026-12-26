@@ -160,9 +160,9 @@ Block 1,319,121 to 1,319,160, "pluribus-yardstick", in `docs/research/seeds.json
 | 1,319,123 | The flops of section 3 |
 | 1,319,124 | Practice of the matches: spread, `odd`, time |
 | 1,319,125 | Clock practice with strange raises, and the three spots of section 3 |
-| 1,318,932, 1,318,952 | Not ours: the search match's `outside` and its practice. The yardstick plays the same hands there, with the manager's word (`PLAN.md`) |
-| 1,319,126, 1,319,131 | Not used |
-| 1,319,132 to 1,319,137 | The other counted rows, one each (`PLAN.md`) |
+| 1,318,932, 1,318,934 to 936, 1,318,952 | Not ours: the search match's `outside`, its three weak tables, and its practice. The yardstick plays the same hands there, with the manager's word (`PLAN.md`) |
+| 1,319,126, 1,319,131 to 1,319,134 | Not used |
+| 1,319,135 to 1,319,137 | The other counted rows, one each (`PLAN.md`) |
 | 1,319,138 to 1,319,140 | Kept for the whole bot, row (d) |
 
 A clock practice also used a thousand times its seed plus a small number (1,319,122,000 and on, 1,319,125,000 and on). No counted hand comes from there.

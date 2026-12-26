@@ -2,7 +2,7 @@
 # A share of the matches of ../PLAN.md on a machine of its own. $0, 4 cores, 15 GB of memory. From the repository's root, on this branch:
 #   bash docs/research/runs/pluribus_yardstick/programs/helper.sh NUMBER        (the same command goes on after a stop)
 #   1   the two bots against each other               needs nothing more
-#   2   both at the three weak tables                 needs nothing more
+#   2   the yardstick at the three weak tables        needs nothing more. On the hands of the search match, which plays `full` there: table numbers from 0
 #   3   the yardstick with ten times the time         needs the outside bot's small file. A machine that played `outside` or `explain` of the search match has it;
 #                                                     else it makes it (28.3 GB fetched twice, an hour, 11 GB of memory)
 # First the best file has to stand at ~/bots/big-tree/strategy.bps (or BIG_FILE=), as for the search match. It never goes into a repository.
@@ -30,6 +30,7 @@ for r in $ROWS; do
   OUT=$L/practice SEED=1319124 bash "$HERE/programs/match.sh" $r:$((1000 * M)):4 && python3 "$HERE/programs/check.py" "$L/practice/$r-$((1000 * M))-4.jsonl" | tee "$L/practice/$r.txt"
   grep -q "PRACTICE PASSED" "$L/practice/$r.txt" || exit 1
 done
-PIECES=; for ((i = 0; i < 1000; i += 20)); do for r in $ROWS; do PIECES="$PIECES $r:$((1000 * M + i)):20"; done; done
+[ "$M" = 2 ] && { FROM=0; TO=500; } || { FROM=$((1000 * M)); TO=$((FROM + 1000)); }       # number 2 is paired with 500 numbers a kind of the search match
+PIECES=; for ((i = FROM; i < TO; i += 20)); do for r in $ROWS; do PIECES="$PIECES $r:$i:20"; done; done
 bash "$HERE/programs/match.sh" $PIECES || exit 1
 to=$HERE/rows/$M; mkdir -p "$to"; tar czf "$to/rows.tar.gz" -C "$OUT" . && cp "$L"/practice/*.txt "$to/" && echo "MACHINE $M DONE, unread: commit $to"
