@@ -1186,7 +1186,7 @@
       "name": "next-tree-longer",
       "milestone": "later",
       "seeds": [1318801, 1318840],
-      "use": "The next tree with four times the training, at lab scale and $0 (docs/research/runs/next_tree/longer/PLAN.md): today's tree and the bigger one with equal card groups. Machine M (1 to 4) has S = 1,318,801 + 8 (M - 1): trainings S and S+1, deals among strong files S+2, cards at the weak tables S+3, the attackers fcpa6 S+4 and wide-T S+5; S+6 the training of `rich6` on the same machines (docs/research/runs/shared_tree/DECIDE.md); practice, never counted, 1,318,833 to 1,318,840. The weak players: 1,316,659 of the exam's tuning range and the folk's open people of 1,317,844, tables 50,000 and up. Registered before any of them is used. Its page docs/research/runs/next_tree/longer/PLAN.md is on claude/next-tree-1 until that study reaches main.",
+      "use": "The next tree with four times the training, at lab scale and $0 (docs/research/runs/next_tree/longer/PLAN.md): today's tree and the bigger one with equal card groups. Machine M (1 to 4) has S = 1,318,801 + 8 (M - 1): trainings S and S+1, deals among strong files S+2, cards at the weak tables S+3, the attackers fcpa6 S+4 and wide-T S+5; S+6 and S+7 the trainings of `six` and `five` on the same machines (docs/research/runs/shared_tree/DECIDE.md); practice, never counted, 1,318,833 to 1,318,840. The weak players: 1,316,659 of the exam's tuning range and the folk's open people of 1,317,844, tables 50,000 and up. Registered before any of them is used. Its page docs/research/runs/next_tree/longer/PLAN.md is on claude/next-tree-1 until that study reaches main.",
       "registered_in": "docs/research/MANAGER.md",
       "date": "2026-12-25"
     },
