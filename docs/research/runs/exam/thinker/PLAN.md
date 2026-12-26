@@ -1,6 +1,6 @@
 # The plan: an exam for a bot that thinks (26 December 2026, a proposal for the owner)
 
-**Status: a draft to decide on. No rule of the exam has changed.** Three things are still open and marked **OPEN** below: a check on our real best file, the attackers' price, and council and search in one bot. How the way of counting works and what the trial showed: `README.md`.
+**Status: being rewritten, not for a decision yet (26 December, 02:55 UTC).** The check on our real best file came out against the plan's own condition (rule 9 in `README.md`: the "known bad" bot wins there, by chips too), and the review's first page asks for five changes, all of which are right. What stands below is the draft as the review read it. No rule of the exam has changed. How the way of counting works and what the trial showed: `README.md`.
 
 ## In plain words
 

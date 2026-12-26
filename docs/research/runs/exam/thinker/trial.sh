@@ -5,7 +5,7 @@
 set -uo pipefail
 L=${L:?}; FORKS=${FORKS:?}; T=${T:-4}; MINUTES=${MINUTES:-600}; mkdir -p "$L/trial"
 at() { echo "$1?tables=$2&read=never-all-in+near-all-in"; }
-B=$(at "$L/B.bps" "$L/k10"); S=$(at "$L/S.bps" "$L/k10s")
+B=$(at "$L/B.bps" "$L/k10"); BIG=$(at "${BIG_FILE:-none}" "${BIG_CARDS:-none}"); S=$(at "$L/S.bps" "$L/k10s")
 SEARCH="search6:$B&iters=400/300/1000&min=32&leaf=$L/B.bps.leaf&map=1&multi=off"
 # The fault of tools/multiway_guard.py, as the exam's own known bad version has it.
 BIGPOT="search6:$B&iters=400/300/1000&min=32&work=1/1/1&multi=average&miters=6976/33984/4096&mmin=4096&mcache=32&leaf=$L/B.bps.leaf&map=1"
@@ -13,11 +13,12 @@ BIGPOT="search6:$B&iters=400/300/1000&min=32&work=1/1/1&multi=average&miters=697
 QUICK="search6:$B&iters=20/15/50&min=8&leaf=$L/B.bps.leaf&map=1&multi=off"
 RIVER="search6:$B&iters=400/300/1000&min=32&streets=river&leaf=$L/B.bps.leaf&map=1&multi=off"
 THINKER="player:think:$B&map=1"
+BIG_THINKER="player:think:$BIG&map=1"
 COUNCIL="council:$B&map=1&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5"
 row() { # name, table, arms, seed, hands a number, numbers, pairs, ways
   [ -s "$L/trial/$1.done" ] && return
   echo "$(date -u +%FT%TZ) $1" | tee -a "$L/trial/steps.txt"
-  timeout $((MINUTES * 60)) "$FORKS" --plain "blueprint:$B" --arms "$3" --table "$2" --seed "$4" --hands "$5" --count "$6" --pairs "$7" --ways "${8:-all}" --threads "$T" > "$L/trial/$1.jsonl" 2> "$L/trial/$1.err"
+  timeout $((MINUTES * 60)) "$FORKS" --plain "blueprint:${P:-$B}" --arms "$3" --table "$2" --seed "$4" --hands "$5" --count "$6" --pairs "$7" --ways "${8:-all}" --threads "$T" ${EACH:+--each $EACH} > "$L/trial/$1.jsonl" 2> "$L/trial/$1.err"
   local code=$?
   [ $code = 0 ] || [ $code = 124 ] || { echo "$(date -u +%FT%TZ) $1 FAILED" | tee -a "$L/trial/steps.txt"; return 1; }
   echo "$(date -u +%FT%TZ) $(wc -l < "$L/trial/$1.jsonl") of $6 numbers" | tee "$L/trial/$1.done" >> "$L/trial/steps.txt"
@@ -40,6 +41,16 @@ play() {
     both-amateur | both-formula | both-learned) row "$1" "${1#both-}" "$COUNCIL,both:$COUNCIL|$SEARCH" 1318987 300 40 300 ;;
     quick) row "$1" "strong:blueprint:$S" "$QUICK" 1318980 500 200 300 ;;
     river) row "$1" amateur "$RIVER" 1318981 2000 250 300 ;;
+    sharp-strong) EACH=no row "$1" "strong:blueprint:$S" "$THINKER" 1319431 1000 12000 100 ;;
+    sharp-weak) EACH=no row "$1" formula "$THINKER" 1319432 300 40000 100 ;;
+    # Rule 10: the chips alone say whether the example is bad. The forks of these rows aren't worked out (one pair of play-outs is the least the program takes).
+    bad-chips) EACH=no P=$BIG row "$1" "strong:blueprint:$S" "$BIG_THINKER" 1319433 1000 2000 1 dealt ;;
+    bad-forks) P=$BIG row "$1" "strong:blueprint:$S" "$BIG_THINKER" 1319434 1000 1000 300 ;;
+    bad-chips-2) EACH=no P=$BIG row "$1" "strong:blueprint:$S" "$BIG_THINKER&n=2" 1319435 1000 2000 1 dealt ;;
+    bad-forks-2) P=$BIG row "$1" "strong:blueprint:$S" "$BIG_THINKER&n=2" 1319436 1000 1000 300 ;;
+    big-formula) P=$BIG row "$1" formula "$BIG_THINKER" 1319437 300 3000 300 ;;
+    big-amateur) P=$BIG row "$1" amateur "$BIG_THINKER" 1319438 300 3000 300 ;;
+    big-learned) P=$BIG row "$1" learned "$BIG_THINKER" 1319439 300 3000 300 ;;
     *) echo "no row is called $1"; exit 1 ;;
   esac
 }

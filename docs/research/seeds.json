@@ -1074,6 +1074,14 @@
       "use": "How the exam's three questions can be answered for a bot that searches (docs/research/runs/exam/thinker/README.md, $0). Lab files: card tables 1,318,961 (the base's) and 1,318,962 (the stranger's), trainings 1,318,963 (the base) and 1,318,964 (the stranger), leaf tables 1,318,965. Practice, never counted: 1,318,966 to 1,318,969. The rest is given out on that page before it is used. Weak players come from the exam's tuning range: 1,316,601 for practice.",
       "registered_in": "docs/research/runs/exam/thinker/README.md",
       "date": "2026-12-25"
+    },
+    {
+      "name": "exam-thinker-2",
+      "milestone": "later",
+      "seeds": [1319431, 1319460],
+      "use": "The same page, the rows added on 26 December 2026 after the review's first page ($0). A quick bot against its chips in large numbers 1,319,431 (strong files) and 1,319,432 (formula). A bad example, chips alone 1,319,433 and 1,319,435, then the forks 1,319,434 and 1,319,436. The quick thinker on big-tree at the weak tables 1,319,437 to 1,319,439. Council with search against the council 1,319,440 to 1,319,443. Lab files of the helpers' parts 5 and 6: 1,319,445 to 1,319,450. The rest held.",
+      "registered_in": "docs/research/runs/exam/thinker/README.md",
+      "date": "2026-12-26"
     }
   ]
 }

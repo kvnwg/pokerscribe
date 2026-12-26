@@ -55,6 +55,12 @@ pub trait Remembers: Send {
     fn begin_hand(&mut self, view: &View<'_>);
     fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)>;
     fn end_hand(&mut self, view: &View<'_>);
+    /// How it plays the hand that has just begun with every hand it could hold, if it can say so. Its own hand is then averaged too.
+    fn this_hand(&self) -> Option<Shared> {
+        None
+    }
+    /// The rest of the hand isn't looked at ([`Job::whole_from`]): it may play on without thinking.
+    fn rest(&mut self) {}
 }
 
 impl Remembers for council::agent::Adviser {
@@ -158,7 +164,9 @@ pub struct Job {
     /// The ways of averaging that are worked out. The others read 0.
     pub ways: Vec<Hands>,
     /// A hand whose pot at the flop is smaller than this many big blinds is looked at with a chance of its pot over this, and then
-    /// counts as many times more. 0: every hand. Not for a bot that remembers: it must see every hand to its end.
+    /// counts as many times more. 0: every hand. A bot that remembers sees every hand to its end and plays on in one that isn't looked at,
+    /// by its cheaper play if it has one ([`Remembers::rest`]). Its notes then come partly from hands played so, the one thing in here that
+    /// isn't exact for it.
     pub whole_from: f64,
 }
 
@@ -223,7 +231,6 @@ impl Attack {
 
 /// A decision of a bot, or of the attacker.
 struct Here<'a> {
-    arm: &'a Arm,
     state: &'a State,
     seat: usize,
     /// For everything drawn here.
@@ -240,6 +247,8 @@ struct Seen {
     /// How many of the moves each seat's weights know.
     known: [usize; MAX_PLAYERS],
     weights: [Vec<f64>; MAX_PLAYERS],
+    /// How the bots play this hand with every hand they could hold, by seat. `None`: only the hand it was dealt can be asked about.
+    bots: [Option<Shared>; MAX_PLAYERS],
 }
 
 /// The chances of one decision: a row for each hand asked, a column for each move.
@@ -344,9 +353,6 @@ impl Job {
             _ => Table { agents: vec![], open: vec![] },
         };
         let mut players: Vec<Box<dyn Player>> = table.agents.iter().map(Agent::player).collect();
-        if self.whole_from > 0.0 && self.arms.iter().any(|a| matches!(a.plays, Plays::Remembers(_))) {
-            return Err("a bot that remembers must see every hand".into());
-        }
         let mut minds: Vec<Minds> = self
             .arms
             .iter()
@@ -394,7 +400,11 @@ impl Job {
         for (seat, mind) in minds.iter_mut().enumerate() {
             mind.iter_mut().for_each(|m| m.begin_hand(&sees(&state, seat, own)));
         }
-        let mut seen = Seen { before: vec![], known: [0; MAX_PLAYERS], weights: std::array::from_fn(|_| vec![]) };
+        let bot_at = |s: usize| match arm.filter(|_| s < state.num_players() && self.measured(s)) {
+            Some(arm) => arm.every().cloned().or_else(|| minds.get(s)?.as_ref()?.this_hand()),
+            None => None,
+        };
+        let mut seen = Seen { before: vec![], known: [0; MAX_PLAYERS], weights: std::array::from_fn(|_| vec![]), bots: std::array::from_fn(bot_at) };
         let (mut probs, mut weight, mut flop) = (ActionProbs::new(), 1.0, false);
         let mut attack = match &self.five {
             Five::Attacker(config) => {
@@ -414,13 +424,17 @@ impl Job {
             if !flop && state.street() != Street::Preflop && self.whole_from > 0.0 && arm.is_some() {
                 flop = true;
                 let share = (state.pot() as f64 / (self.whole_from * state.big_blind() as f64)).min(1.0);
-                if die(own, 50, 0) >= share {
+                if die(own, 50, 0) < share {
+                    weight = 1.0 / share;
+                } else if remembers {
+                    weight = 0.0;
+                    minds.iter_mut().flatten().for_each(|m| m.rest());
+                } else {
                     return (0.0, 0.0);
                 }
-                weight = 1.0 / share;
             }
             let u = die(own, seat, state.history().len());
-            let here = |arm, attack| Here { arm, state: &state, seat, seed: mix(own, 7000 + state.history().len() as u64), weight, table, attack };
+            let here = |attack| Here { state: &state, seat, seed: mix(own, 7000 + state.history().len() as u64), weight, table, attack };
             let action = if self.measured(seat) {
                 let public = PublicState::new(&state);
                 let hole = state.hole_cards(seat);
@@ -441,15 +455,15 @@ impl Job {
                             let mut file = ActionProbs::new();
                             self.plain.action_probs(&public, hole, &mut file);
                             assert_eq!(file.as_slice(), probs.as_slice(), "it plays as the file before the flop");
-                        } else if !state.is_folded(HERO) {
+                        } else if !state.is_folded(HERO) && weight > 0.0 {
                             let from = Instant::now();
-                            self.fork(&here(arm, attack.as_ref()), &probs, &mut seen, players, sums);
+                            self.fork(&here(attack.as_ref()), &probs, &mut seen, players, sums);
                             sums.pricing += from.elapsed().as_secs_f64();
                         }
                     }
                 }
                 probs.sample(u).expect("a play")
-            } else if let (Some(attack), Some(arm)) = (&mut attack, arm) {
+            } else if let (Some(attack), Some(_)) = (&mut attack, arm) {
                 let from = Instant::now();
                 let mut move_of = |who: &mut Lbr6| self.attackers_move(who, &state, u, &mut probs);
                 let (a, b) = (move_of(&mut attack.bot), move_of(&mut attack.file));
@@ -460,7 +474,7 @@ impl Job {
                     let mut moves = Moves { actions: vec![a, b], rows: vec![None; NUM_COMBOS] };
                     let hole = state.hole_cards(seat);
                     moves.rows[combo_index(hole[0], hole[1])] = Some(vec![[1.0, 0.0], [0.0, 1.0]]);
-                    self.averages(&here(arm, Some(attack)), &moves, &mut seen, players, sums);
+                    self.averages(&here(Some(attack)), &moves, &mut seen, players, sums);
                     sums.pricing += from.elapsed().as_secs_f64();
                 }
                 a
@@ -554,6 +568,8 @@ impl Job {
         let mut out = Moves { actions: vec![], rows: vec![None; NUM_COMBOS] };
         let mut probs = ActionProbs::new();
         let who = [bot, &self.plain];
+        // Asked about all hands at once first, a bot that works them out together does so.
+        bot.action_prob_for_range(&public, Action::Fold, &cards, &mut vec![0.0; cards.len()]);
         // The moves come from a few hands. A hand whose chances don't add up to 1 over them is asked by itself.
         for s in who {
             for &hand in cards.iter().step_by((cards.len() / 8).max(1)) {
@@ -608,7 +624,7 @@ impl Job {
         }
         for (before, m) in seen.before.iter().zip(state.history()).skip(seen.known[seat]).filter(|x| x.1.seat as usize == seat) {
             let strategy = match &self.five {
-                _ if self.measured(seat) => here.arm.every().expect("its hand stays as it was dealt"),
+                _ if self.measured(seat) => seen.bots[seat].as_ref().expect("its hand stays as it was dealt"),
                 Five::Strong(s) => s,
                 Five::Attacker(_) => unreachable!("he keeps the hand he was dealt"),
                 Five::Weak(_) => {
@@ -630,18 +646,18 @@ impl Job {
 
     /// One decision of a bot's: what its mix of moves is worth more than the file's.
     fn fork(&self, here: &Here, said: &ActionProbs, seen: &mut Seen, players: &mut [Box<dyn Player>], sums: &mut Sums) {
-        let &Here { arm, state, seat, .. } = here;
+        let &Here { state, seat, .. } = here;
         sums.decisions += 1;
         if sums.pot == 0.0 {
             sums.pot = state.pot() as f64;
         }
-        let moves = match arm.every() {
+        let moves = match seen.bots[seat].clone() {
             None => self.moves_of_one(said, state, state.hole_cards(seat)),
             Some(bot) => {
                 self.catch_up(here, seat, seen);
                 let board = card_mask(state.board());
                 let hands: Vec<usize> = (0..NUM_COMBOS).filter(|&h| seen.weights[seat][h] > 0.0 && card_mask(&combo_cards(h)) & board == 0).collect();
-                let moves = self.moves(bot, state, &hands);
+                let moves = self.moves(&bot, state, &hands);
                 let hole = state.hole_cards(seat);
                 let alone = self.moves_of_one(said, state, hole);
                 sums.odd += !moves.agree(&alone, combo_index(hole[0], hole[1])) as u64;
@@ -655,12 +671,13 @@ impl Job {
 
     /// One fork, by every way of averaging.
     fn averages(&self, here: &Here, moves: &Moves, seen: &mut Seen, players: &mut [Box<dyn Player>], sums: &mut Sums) {
-        let &Here { arm, state, seat, weight, .. } = here;
+        let &Here { state, seat, weight, .. } = here;
         sums.forks += 1;
         let n = state.num_players();
+        let bots = seen.bots.clone();
         // Who may hold something else: nobody but the seats still in. The attacker's moves are for the hand he has.
         let turned = |way: Hands, s: usize| match way {
-            _ if state.is_folded(s) || (self.measured(s) && arm.every().is_none()) || (here.attack.is_some() && s == HERO) => false,
+            _ if state.is_folded(s) || (self.measured(s) && bots[s].is_none()) || (here.attack.is_some() && s == HERO) => false,
             Hands::Dealt => false,
             Hands::Own => s == seat,
             Hands::All => true,

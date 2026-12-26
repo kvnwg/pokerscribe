@@ -19,6 +19,7 @@ pub mod b0;
 pub mod cli;
 pub mod forks;
 pub mod learn;
+pub mod minds;
 pub mod open_book;
 pub mod people;
 pub mod play;

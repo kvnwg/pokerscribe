@@ -4,12 +4,19 @@ use std::sync::Arc;
 
 use arena::View;
 use cfr::{Game, Node};
-use exam::forks::{Arm, Five, Hands, Job, Plays, Remembers, Sums};
+use council::agent::{Council, Fixed, Options};
+use exam::forks::{Arm, Five, Hands, Job, Plays, Remembers, Shared, Sums};
+use exam::minds::{Both, Noted};
 use exam::Kind;
 use lbr::{ActionProbs, PublicState, Strategy};
 use lbr6::Lbr6Config;
 use nlhe::{Action, Card, Street};
 use toygames::{Kuhn, Leduc};
+
+#[path = "../../council/tests/common/toy.rs"]
+mod toy;
+
+impl council::File for toy::Toy {}
 
 /// Made-up chances for each move at a decision, by who plays.
 fn mix_of(who: u64, key: u64, moves: usize) -> Vec<f64> {
@@ -225,6 +232,59 @@ fn a_bot_that_remembers_too() {
         job.pairs = 40;
         agrees(&job, 400);
     }
+}
+
+/// The toy file after a little thought: it folds less often.
+struct Stays;
+
+impl Strategy for Stays {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        let mut file = ActionProbs::new();
+        toy::Toy.chances(public, hole, &mut file);
+        let folds = if public.street() == Street::Preflop { 0.0 } else { file.prob(Action::Fold) };
+        for &(action, chance) in file.as_slice() {
+            out.push(action, chance + 0.4 * folds * f64::from(action == Action::Call) - 0.4 * folds * f64::from(action == Action::Fold));
+        }
+    }
+}
+
+/// The council at the table of weak players it is made for, with its notes and its gate, alone and with a searcher under it.
+fn councils() -> Job {
+    // The file's own move is drawn at the table, as in the exam.
+    let fixed = Fixed { home: false, ..Fixed::salted(1) };
+    let council = Arc::new(Council::new(Arc::new(toy::Toy), Options { fixed: Some(fixed), notes: true, gate: true, ..Options::default() }));
+    let (alone, file): (_, Shared) = (Arc::clone(&council), Arc::new(toy::Toy));
+    let noted = move || Box::new(Noted::new(Arc::clone(&alone))) as Box<dyn Remembers>;
+    let both = move || Box::new(Both::new(Arc::clone(&council), Arc::clone(&file), Arc::new(Stays))) as Box<dyn Remembers>;
+    let mind = |new: Arc<dyn Fn() -> Box<dyn Remembers> + Send + Sync>| Arm { plays: Plays::Remembers(new), same_before_flop: false };
+    let mut job = job(vec![mind(Arc::new(noted)), mind(Arc::new(both))], Five::Weak(Kind::Formula), false);
+    job.plain = Arc::new(toy::Toy);
+    job
+}
+
+/// Its own hand is averaged too, and what it says about all its hands at once is never at odds with what it said at the table.
+#[test]
+fn a_council_with_notes_and_a_searcher_under_it() {
+    let mut job = councils();
+    (job.hands, job.pairs) = (40, 10);
+    let rows: Vec<_> = (0..2).map(|n| job.row(n).unwrap().arms).collect();
+    assert!(rows.iter().flatten().all(|s| s.odd == 0 && s.decisions > 0));
+    assert!(rows.iter().any(|r| r[0].ways[0] != r[0].ways[2]), "another figure than with the hand it was dealt");
+    assert!(rows.iter().any(|r| r[0].ways[2] != r[1].ways[2]), "the searcher does something");
+}
+
+#[test]
+#[ignore = "15 minutes"]
+fn a_council_gives_what_the_chips_give() {
+    agrees(&councils(), 160);
+}
+
+#[test]
+#[ignore = "10 minutes"]
+fn a_council_that_rests_in_small_pots_too() {
+    let mut job = councils();
+    job.whole_from = 20.0;
+    agrees(&job, 160);
 }
 
 #[test]
