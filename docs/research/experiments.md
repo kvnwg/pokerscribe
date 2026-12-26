@@ -12705,6 +12705,17 @@ Until now every test on the rented 64-core machine needed a program of its own. 
 - It found two faults on the way: after a Spot stop the programs weren't built again, and the page didn't say that it was the cap that had ended a step.
 - **First example, not launched:** the council with a second file on the full-size files, about 76 minutes and $1.92 by the core seconds of a small run here. It waits for that file, which isn't trained.
 
+## Full search on the big machine: what an hour buys (26 Dec 2026, $0)
+
+A plan with prices for one question: what does full search (flop, turn, river, pots of two) win more than `big-tree`'s plain file? Only the moves where it leaves the file are counted. Times and spreads were measured on 4 free cores and scaled; nothing was launched (`runs/lab_machine/search/README.md`).
+
+- **One hour, $1.49:** the three strangers together to ± 0.21, the three weak kinds together to ± 0.50, the attacker `fcpa6` to ± 1.47. A gain of 0.5 among strangers is clear.
+- **Under three hours, about $4.20:** ± 0.13, ± 0.30 and ± 1.04, and `wide-T` to ± 4.69. One hour is too short for `wide-T`.
+- No leaf tables are needed (304 GB for this tree). The job wants about 5 to 8 GB of memory of its own.
+- **Money buys time, not a better answer:** one rented hour is 10 hours of a free machine with 4 cores, and `big-tree` may sit on those now.
+- The job (`plan.json`, `search.sh`) ran in miniature. It waits for the free lab test of search, the leaf setting chosen there, two other branches on main, and the owner's yes.
+- What search won in these rows was on a coarse lab file. It isn't reported and says nothing about `big-tree`.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

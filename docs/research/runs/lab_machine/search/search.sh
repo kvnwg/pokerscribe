@@ -31,7 +31,7 @@ piece() { # table, first number, how many
   mv "$out.part" "$out"; say "$1: $3 numbers from $2"
 }
 play() { local at n first piece; for at in "$@"; do n=${at#*:}
-  piece=${PIECE:-4096}; case $at in fcpa6:*) piece=${PIECE:-2048} ;; wide-t:*) piece=${PIECE:-1024} ;; esac        # two to six minutes on the big machine: what a stop costs at most
+  piece=${PIECE:-8192}; case $at in wide-t:*) piece=${PIECE:-1024} ;; esac        # at most ten minutes on the big machine: what a stop costs
   case $at in *b:*) [ -n "${BOT:-}" ] || { say "$at left out: the outside bot isn't here"; continue; } ;; esac
   [ -z "${SMALL:-}" ] || [ "$n" -le "$SMALL" ] || n=$SMALL
   for ((first = 0; first < n; first += piece)); do piece "${at%:*}" $first $((n - first < piece ? n - first : piece)); done; done; }

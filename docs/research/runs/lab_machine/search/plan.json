@@ -15,10 +15,10 @@
  "page": ["steps.txt", "page.txt"],
  "steps": [
   {"name": "build", "about": "The counting program", "run": "build", "files": [], "expects": 3, "limit": 10, "each machine": true, "if it fails": "stops the job"},
-  {"name": "strangers", "about": "Alone among five of each of our two strangers, and one stranger among five of it", "run": "play second:8192 stranger:8192 lone-second:2048", "files": ["big-tree-small", "second", "stranger"], "expects": 10, "limit": 20, "if it fails": "goes on"},
-  {"name": "weak", "about": "Alone at the three weak kinds, a new table every ten hands", "run": "play formula:4096 amateur:8192 learned:4096", "files": ["big-tree-small"], "expects": 10, "limit": 20, "if it fails": "goes on"},
-  {"name": "outside", "about": "Alone among five of the outside bot", "run": "play b:8192", "expects": 5, "limit": 10, "if it fails": "goes on"},
-  {"name": "attackers", "about": "Two attackers, each alone against five of it", "run": "play fcpa6:4096 wide-t:1024", "files": ["big-tree-small"], "expects": 10, "limit": 20, "if it fails": "goes on"},
+  {"name": "strangers", "about": "Alone among five of each of our two strangers, and one stranger among five of it", "run": "play second:8192 stranger:8192 lone-second:2048", "files": ["big-tree-small", "second", "stranger"], "expects": 13, "limit": 26, "if it fails": "goes on"},
+  {"name": "weak", "about": "Alone at the three weak kinds, a new table every ten hands", "run": "play formula:6144 amateur:8192 learned:4096", "files": ["big-tree-small"], "expects": 12, "limit": 24, "if it fails": "goes on"},
+  {"name": "outside", "about": "Alone among five of the outside bot", "run": "play b:8192", "expects": 7, "limit": 15, "if it fails": "goes on"},
+  {"name": "attackers", "about": "The attacker fcpa6 alone against five of it. wide-T is for the job of three hours (README.md)", "run": "play fcpa6:8192", "files": ["big-tree-small"], "expects": 10, "limit": 20, "if it fails": "goes on"},
   {"name": "read", "about": "The page, by the thinker's reader", "run": "read", "files": [], "expects": 1, "limit": 5, "if it fails": "goes on"}
  ],
  "here": {

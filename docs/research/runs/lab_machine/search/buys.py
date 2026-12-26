@@ -2,7 +2,7 @@
 
 A row file is what engine/crates/exam/examples/forks.rs printed at one table. From it come two numbers: the core seconds a hand takes, and how far one hand's figure lies from the mean.
 The error after so many minutes on the big machine follows from them, with 64 cores, the speed of its cores beside ours, and the share of the time that they really work.
-The second table is the job of plan.json with its own sizes, the third the same job three and a half times as long."""
+The second table is the job of plan.json with its own sizes, the third a job of three hours."""
 import json
 import math
 import random
@@ -14,7 +14,9 @@ HERE = Path(__file__).parent
 CORES, SPEED, BUSY = 64, 1.15, 0.85      # speed: search on this kind of core, beside a core here (../../s1b/r0_search/PLAN.md). Busy: the last hands of a step leave cores idle
 WAY = 2                                  # the third way of forks.rs: all hands averaged
 STRANGERS, WEAK = ("second", "stranger", "b"), ("formula", "amateur", "learned")
-LONGER = 3.5                             # play in three hours beside play in one
+START, PIECE = 0.35, 8192                # minutes until the program plays (16 to 24 s here), once for each piece of search.sh
+# Table numbers at each table in three hours, for "$4.53"
+THREE_HOURS = {"second": 20480, "stranger": 20480, "b": 20480, "lone-second": 8192, "formula": 16384, "amateur": 24576, "learned": 12288, "fcpa6": 16384, "wide-t": 5120}
 
 
 def rows(path):
@@ -51,8 +53,8 @@ def measured(path):
 
 
 def job(plan):
-    """Hands at each table, by plan.json's own steps."""
-    return {t: int(n) * int(plan["env"]["HANDS"]) for s in plan["steps"] for t, n in re.findall(r"([\w-]+):(\d+)", s["run"])}
+    """Table numbers at each table, by plan.json's own steps."""
+    return {t: int(n) for s in plan["steps"] for t, n in re.findall(r"([\w-]+):(\d+)", s["run"])}
 
 
 def like(table):
@@ -67,12 +69,14 @@ if __name__ == "__main__":
     for name, m in found.items():
         a_minute = 1 / minutes(1, m["seconds"])
         print(f"| {name} | {m['hands']:,} | {m['seconds']:.2f} | {m['decisions']:.2f} | {m['forks']:.2f} | {m['spread']:.0f} ({m['low']:.0f} to {m['high']:.0f}) | {m['chips']:.0f} | {a_minute:,.0f} | {a_minute / 60 * m['decisions']:.0f} | {a_minute / 60 * m['forks']:.0f} |")
-    hands = job(json.loads((HERE / "plan.json").read_text()))
-    if {like(t) for t in hands} <= set(found):
-        for times in (1, LONGER):
-            took = {t: minutes(n * times, found[like(t)]["seconds"]) for t, n in hands.items()}
-            error = {t: found[like(t)]["spread"] / math.sqrt(n * times) for t, n in hands.items()}
-            print(f"\nplan.json{f' times {times}' if times > 1 else ''}: {sum(took.values()):.0f} minutes of play\n| Table | Minutes | Hands | Error | Clear from (2.5 errors) |\n|" + " --- |" * 5)
-            for name, group in [*((t, [t]) for t in hands), ("**the three strangers together**", STRANGERS), ("**the three weak kinds together**", WEAK)]:
-                e = math.sqrt(sum(error[t] ** 2 for t in group)) / len(group)
-                print(f"| {name} | {sum(took[t] for t in group):.1f} | {sum(hands[t] for t in group) * times:,.0f} | {e:.2f} | {2.5 * e:.1f} |")
+    plan = json.loads((HERE / "plan.json").read_text())
+    for title, numbers in (("One hour, plan.json", job(plan)), ("Three hours", THREE_HOURS)):
+        if not {like(t) for t in numbers} <= set(found):
+            break
+        hands = {t: n * int(plan["env"]["HANDS"]) for t, n in numbers.items()}
+        took = {t: minutes(hands[t], found[like(t)]["seconds"]) + START * math.ceil(numbers[t] / PIECE) for t in hands}
+        error = {t: found[like(t)]["spread"] / math.sqrt(hands[t]) for t in hands}
+        print(f"\n{title}: {sum(took.values()):.0f} minutes of play\n| Table | Minutes | Hands | Error | Clear from (2.5 errors) |\n|" + " --- |" * 5)
+        for name, group in [*((t, [t]) for t in hands), ("**the three strangers together**", STRANGERS), ("**the three weak kinds together**", WEAK)]:
+            e = math.sqrt(sum(error[t] ** 2 for t in group)) / len(group)
+            print(f"| {name} | {sum(took[t] for t in group):.1f} | {sum(hands[t] for t in group):,} | {e:.2f} | {2.5 * e:.1f} |")
