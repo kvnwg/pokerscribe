@@ -2,14 +2,13 @@
 
 **Written on 26 December 2026 at 14:40 UTC, before anything here was trained.** It adopts nothing and stops nothing. The rule that chooses the cards stays the one of [`../../shared_tree/FINER_FIVE.md`](../../shared_tree/FINER_FIVE.md). This page puts one more figure beside its answer.
 
-**So far (16:29 UTC, 26 December): no objection to `flopturn`, and none to `flop`. The attacker wins a little less from both than from 200 groups.** `turn` (200 / 550 / 200) is next, because `FINER_FIVE.md` asks since 16:01 whether it is better still. bb/100 for one seat, 200,000 deals, the same for every file:
+**So far (16:29 UTC, 26 December): no objection to `flopturn`, and none to `flop`. The attacker wins a little less from both than from 200 groups.** `FINER_FIVE.md` asked besides whether `turn` (200 / 550 / 200) is better still: no (16:38 UTC), `flopturn` stays, and only that row is played on. bb/100 for one seat, 200,000 deals, the same for every file:
 
 | After 20 million rounds | fcpa6 wins outright | More than from `k200` |
 | --- | --- | --- |
 | `k200`, 200 groups on every street | 90.96 ± 0.89 | |
 | **`flop`**, 1,000 on the flop | 89.87 ± 0.89 | **-1.10 ± 0.86**, one training each |
 | **`flopturn`**, 1,000 on the flop, 550 on the turn | 88.87 ± 0.88 | **-2.09 ± 0.88**, one training each |
-| **`turn`**, 550 on the turn only | due at about 16:58 | |
 | `turn`, a second machine's pair, 100,000 other deals | on its page | **-0.5 ± 1.2** (16:36 UTC, `../../shared_tree/FINER_FIVE.md`) |
 
 - **Why less?** Not shown. The likeliest reason is that a file with finer cards is simply the better one here (+0.46 ± 0.11 among strangers).
@@ -46,7 +45,7 @@
 
 - **The small tree and the real card tables of `FINER_FIVE.md`:** 200 groups on every street (`k200`), and `flop`, `flopturn`, `flopriver`, each trained for the same 20 million rounds. **Since 14:45 UTC, before anything was trained, the files after 7 million rounds are attacked too** (above). The tables have to have the same sums as there.
 - **fcpa6 plays 200,000 deals against each file, the same deals for all.** Two sets of trainings (seeds 1,319,715 and 716, deals 1,319,717).
-- **The order since 16:02 UTC:** set 1 of `flopturn` and of `turn` after 20 million rounds, then `flopturn`, `k200` and `turn` after 7 million, then set 2 of `k200` and of the row that is named in the end. `flopriver` and the rest of `flop` are left out (the manager, 15:52). The order before: set 1 first, `k200` and `flop` before the other two, and their files after 7 million rounds right behind. Then `flopturn` and `flopriver`, then set 2, then the rest. About 3 hours (estimated), one machine.
+- **The order since 16:39 UTC, when `flopturn` had stayed ahead of `turn`:** `flopturn` and `k200` after 7 million rounds, then set 2 of both. My training of `turn` was stopped half way, no figure of it exists here. `flopriver` and the rest of `flop` are left out (the manager, 15:52). The order before: set 1 first, `k200` and `flop` before the other two, and their files after 7 million rounds right behind. Then `flopturn` and `flopriver`, then set 2, then the rest. About 3 hours (estimated), one machine.
 
 ## How it is read
 

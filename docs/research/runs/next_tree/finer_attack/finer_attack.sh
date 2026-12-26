@@ -49,11 +49,9 @@ one() { # arm, set: train, then the attacker on the same deals for every file. T
   attack "$n-late" "$1"
 }
 early() { attack "$1-$2-early" "$1"; }
-# Look 1 of FINER_FIVE.md named `flopturn` at 15:47 UTC. Since 16:01 it asks whether `turn` (200 / 550 / 200) is better still, so that row comes right behind.
-one k200 1; one flop 1; one flopturn 1; one turn 1
-log "set 1 is through after all rounds"
-early flopturn 1; early k200 1; early turn 1
+# FINER_FIVE.md named `flopturn` at 15:47 UTC, and at 16:38 it stayed ahead of `turn` (200 / 550 / 200), whose training was stopped here. So only `flopturn` counts.
+one k200 1; one flop 1; one flopturn 1
+early flopturn 1; early k200 1
 log "set 1 is through"
-# Set 2 only for the row that is named in the end: its name stands in $W/row.
-r=$(cat "$W/row" 2>/dev/null || echo flopturn); one k200 2; one "$r" 2; early "$r" 2; early k200 2
+one k200 2; one flopturn 2; early flopturn 2; early k200 2
 log "finished"

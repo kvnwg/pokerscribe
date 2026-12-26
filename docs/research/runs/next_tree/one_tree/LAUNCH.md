@@ -387,7 +387,7 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 
 ## Part F. `five` with finer card groups
 
-**Only with the row that `../../shared_tree/FINER_FIVE.md` names** (look 1 at 15:47 UTC: `flopturn`; whether `turn` is better still is asked until about 17:00). If in the end none is taken, this part is empty paper: parts A to E with 200 groups. **The training keeps its machine, its disk and its cap of $6.50. The check for holes doesn't:** it needs a larger machine and a higher cap, and that is the owner's word (the last table here).
+**Only with the row that `../../shared_tree/FINER_FIVE.md` names** (**`flopturn`**, 15:47 UTC, and it stayed ahead of `turn` at 16:38). The commands below are for `flopturn`. **The copy of this page on the Mac (`cea54d6bd`) still has `flop` in them as an example. Copied from there they would buy the wrong cards.** **The training keeps its machine, its disk and its cap of $6.50. The check for holes doesn't:** it needs a larger machine and a higher cap, and that is the owner's word (the last table here).
 
 | | 200 / 200 / 200 | `flop` | `flopturn` | `flopriver` | `turn` |
 | --- | --- | --- | --- | --- | --- |
@@ -410,29 +410,29 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 **F1, after A1. The card tables,** $0. `flop` about 5 minutes, `flopturn` 9 to 20, `flopriver` 15, `turn` about as long as `flopturn` (measured on 4 cores, not on the Mac; `turn` is estimated). It can be done for every row before the answer is known. It must end with `card tables match`.
 
 ```bash
-cd ~/pokerscribe && caffeinate -i cargo build --release --locked --manifest-path engine/Cargo.toml -p abstraction --bin abstraction-build && caffeinate -i python3 docs/research/runs/next_tree/one_tree/prepare.py tables flop
+cd ~/pokerscribe && caffeinate -i cargo build --release --locked --manifest-path engine/Cargo.toml -p abstraction --bin abstraction-build && caffeinate -i python3 docs/research/runs/next_tree/one_tree/prepare.py tables flopturn
 ```
 
 **F2, instead of A2.** The same two prices, and the row. It leaves the settings with 200 groups alone, if they are there.
 
 ```bash
-cd ~/pokerscribe && python3 docs/research/runs/next_tree/one_tree/prepare.py ahead 1.446 1.714 --cards flop
+cd ~/pokerscribe && python3 docs/research/runs/next_tree/one_tree/prepare.py ahead 1.446 1.714 --cards flopturn
 ```
 
-It must end with `five WITH flop READY. Nothing is chosen and nothing is launched`, and above it `1,000 / 200 / 200 card groups`, `cap $6.50` and `sources match`.
+It must end with `five WITH flopturn READY. Nothing is chosen and nothing is launched`, and above it `1,000 / 550 / 200 card groups`, `cap $6.50` and `sources match`.
 
-**F3, instead of A3 to A5:** the same commands with the folder `one-tree-1-five-flop` (or `-flopturn`, `-flopriver`, `-turn`) in place of `one-tree-1-five`:
-
-```bash
-cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/one-tree-1-five-flop/cloud-one-tree-1.env check
-```
+**F3, instead of A3 to A5:** the same commands with the folder `one-tree-1-five-flopturn` in place of `one-tree-1-five`:
 
 ```bash
-cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/one-tree-1-five-flop/cloud-one-tree-1.env launch --dry-run | grep -v "^would upload"
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/one-tree-1-five-flopturn/cloud-one-tree-1.env check
 ```
 
 ```bash
-cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/one-tree-1-five-flop/cloud-one-tree-1.env leftovers
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/one-tree-1-five-flopturn/cloud-one-tree-1.env launch --dry-run | grep -v "^would upload"
+```
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/one-tree-1-five-flopturn/cloud-one-tree-1.env leftovers
 ```
 
 **F4, instead of condition 6 in part B.** The dry run with finer cards has passed on the code with the first three rows (`cea54d6bd`). **On a checkout that has the row `turn`, `finer.py` has changed, so it says `CHANGED` until one more dry run has passed.** It must say `finer: NOTHING HAS CHANGED since the last look on` and a commit:
@@ -444,12 +444,12 @@ cd ~/pokerscribe && bash docs/research/runs/next_tree/one_tree/dry_run/changed.s
 **F5, instead of B1. This spends the money.** The page is the one that chose the cards, the row is that page's. In the background, as B1. It must print `CHOSEN:` with the row's three numbers and `cap $6.50`.
 
 ```bash
-cd ~/pokerscribe && python3 docs/research/runs/next_tree/one_tree/prepare.py choose five "docs/research/runs/shared_tree/FINER_FIVE.md" --cards flop && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-one-tree-1.env launch
+cd ~/pokerscribe && python3 docs/research/runs/next_tree/one_tree/prepare.py choose five "docs/research/runs/shared_tree/FINER_FIVE.md" --cards flopturn && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-one-tree-1.env launch
 ```
 
 **Parts B2, C and D stay word for word.** The two numbers to look for in part C are in the table above. `result` and `pages` find the row by themselves.
 
-**D4 at home:** the small form plays with its own card tables. The play table looks for a folder `tables` beside the file, so the row's folder is copied there (`cp -R ~/abstraction/k200-flop DIR/tables`), or the name says it: `FILE?tables=~/abstraction/k200-flop`. Nothing in the program changes.
+**D4 at home:** the small form plays with its own card tables. The play table looks for a folder `tables` beside the file, so the row's folder is copied there (`cp -R ~/abstraction/k200-flopturn DIR/tables`), or the name says it: `FILE?tables=~/abstraction/k200-flopturn`. Nothing in the program changes.
 
 **E2: one file more goes into that commit,** `docs/research/runs/next_tree/one_tree/holes/cloud-one-tree-holes.env.example`: `pages` has written the larger machine into it, and left the cap at 5.00.
 
