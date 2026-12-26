@@ -34,7 +34,7 @@
 ## How it is read
 
 - **The figure:** what fcpa6 wins more from a row than from `k200`, bb/100 for one seat. Its error is the larger of the deals' and how far the two sets lie apart. **Set 1 alone doesn't show the luck of the trainings.**
-- **It is an estimate, not a gate, so it may be looked at more than once:** when `flop` is there (about 15:45, estimated), when set 1 is through, and at the end.
+- **It is an estimate, not a gate, so it may be looked at more than once:** when `flop` is there (about 15:55, estimated), when set 1 is through, and at the end.
 - **What I say then:** 5 or more, by 2 errors: I advise against that row. Under 5: no objection, and the figure stands beside the row. The manager holds the launch if my figures speak against the row that look 1 names, and takes the best row left (14:46 UTC).
 
 ## What it can't see

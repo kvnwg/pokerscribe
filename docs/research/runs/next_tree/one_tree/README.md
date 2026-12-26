@@ -1,6 +1,6 @@
 # One tree, trained once at full size: the proposal ($0 so far, nothing launched)
 
-**FINER ATTACK, `flop`: no figure yet, it comes at about 15:45 UTC (estimated), one training.** Does fcpa6 win more from files with finer cards? `../finer_attack/README.md`. There too: how much practice a flop group gets at full size. With 1,000 groups 0.82 million rounds, 40 times the small tree's, so that alone doesn't speak against finer cards. **But in rare spots the full run is like the small tree after 7 million rounds, not 20: please look at those files too before finer cards are bought.** And the full run has 818 million rounds, not 2 billion.
+**FINER ATTACK, `flop`: no figure yet, it comes at about 15:55 UTC (estimated at 15:05), one training. That is after look 1.** Does fcpa6 win more from files with finer cards? `../finer_attack/README.md`. There too: how much practice a flop group gets at full size. With 1,000 groups 0.82 million rounds, 40 times the small tree's, so that alone doesn't speak against finer cards. **But in rare spots the full run is like the small tree after 7 million rounds, not 20: please look at those files too before finer cards are bought.** And the full run has 818 million rounds, not 2 billion.
 
 **ALL SIX CONDITIONS HOLD, AND THE TREE IS `five` (14:38 UTC, 26 December).** The last two were read once at 14:34 UTC, over both machines and by the rules that stood before:
 
