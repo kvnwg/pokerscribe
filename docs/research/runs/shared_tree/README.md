@@ -8,7 +8,8 @@
 - **Sharing alone costs nothing that we can see among strong players:** +0.10 ± 0.13 bb/100, with 37% less memory. One warning: the attacker with many bet sizes wins a little more from it, 10 ± 5 on top of 327.
 - **With the cheap extra sizes (`rich`) it looks a little better, but not clearly enough:** +0.30 ± 0.14 among strong strangers. The rule, written before, asked for 0.35. On all four machines it was ahead (+0.40, +0.23, +0.28, +0.31). At the weak tables it is ahead by 0.84 ± 0.17, and the attacker with many sizes wins 39 ± 5 less.
 - **With a second opening bet (`rich2`) it is worse:** -0.49 ± 0.15 among strangers and -1.59 ± 0.17 at weak tables. That idea is dropped for trainings of this length.
-- **What comes now:** the test that was planned before this reading (`DECIDE.md`). It holds a shared tree against `wide`, the plain bigger tree that has passed its own test. **Until that is read, `wide` stays the tree to propose.**
+- **What came next (09:10 UTC, `DECIDE.md`): a first raise to 6 blinds doesn't belong in the tree.** Knowing it costs 3.0 ± 0.2 at the weak tables. **`five`** (`rich` and a re-raise of 2 pots) does not have that fault: +0.82 ± 0.20 at weak tables and +0.48 ± 0.16 among strangers against today's tree, and the attacker with many sizes wins 82 ± 7 less.
+- **What comes now:** `five` against `wide`, the plain bigger tree that has passed its own test, 160 minutes each. **Until that is read, `wide` stays the tree to propose.**
 
 | Minus today's tree (`mwi`), 40 minutes each, bb/100 | `mwi-s`: shared, same sizes | **`rich`: shared, more sizes** | `rich2`: and a second open |
 | --- | --- | --- | --- |

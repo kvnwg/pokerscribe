@@ -12774,6 +12774,15 @@ A plan with prices for one question: what does full search (flop, turn, river, p
 - **Sharing alone (today's sizes) costs nothing visible among strangers:** +0.10 ± 0.13, weak tables +0.16 ± 0.16, with 37% less memory. But wide-T wins 10 ± 5 more, and the lead shrank from +0.24 after 20 minutes to +0.10 after 40.
 - **What it changes:** nothing is proposed from this test. A shared tree with still more sizes meets the plain bigger tree `wide` after 160 minutes next (`DECIDE.md`, rule written before this reading). Until then `wide` is the tree to propose.
 
+## Knowing a first raise to 6 blinds costs 3 bb/100 at the weak tables (26 Dec 2026, $0)
+
+**Question:** may the shared tree know a first raise to 6 blinds? `docs/research/runs/shared_tree/DECIDE.md`, rule before the trainings. `six` (the shared tree `rich`, a re-raise of 2 pots, a first raise to 6) against `five` (without the 6), 40 minutes, 60 card groups, three machines, read once.
+
+- **No: `six` is -3.02 ± 0.20 behind `five` at the weak tables** (folk -4.26, formula -2.72, amateur -3.60, learned -1.51) and -0.16 ± 0.16 among strangers. So `five` takes its place in the search for the next tree.
+- **It has a use:** wide-T wins 64 ± 6 less from `six` than from `five`. The hole for large first raises stays open without it.
+- **The re-raise of 2 pots is free:** `five` minus `rich` -0.13 ± 0.19 at weak tables, +0.17 ± 0.15 among strangers, wide-T wins 41 ± 6 less.
+- `five` against today's tree (shown, no rule): +0.48 ± 0.16 among strangers, +0.82 ± 0.20 at weak tables. It meets the bigger tree `wide` after 160 minutes next.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
