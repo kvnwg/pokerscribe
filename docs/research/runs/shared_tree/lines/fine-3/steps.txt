@@ -30,3 +30,15 @@
 2026-12-26T15:57:42Z in-lean-early-1.jsonl done, 111 s
 2026-12-26T15:57:42Z the early files are played too
 2026-12-26T16:15:28Z waits for five's games and the habits
+2026-12-26T16:15:31Z card tables turn
+2026-12-26T16:15:31Z train turn, set 1
+2026-12-26T16:33:27Z five-b-turn-1.jsonl done, 54 s
+2026-12-26T16:34:17Z in-b-turn-1.jsonl done, 50 s
+2026-12-26T16:35:09Z five-third-turn-1.jsonl done, 52 s
+2026-12-26T16:36:05Z in-third-turn-1.jsonl done, 56 s
+2026-12-26T16:37:03Z five-lean-turn-1.jsonl done, 58 s
+2026-12-26T16:38:02Z in-lean-turn-1.jsonl done, 58 s
+2026-12-26T16:38:55Z folk-turn-1.jsonl done, 54 s
+2026-12-26T16:39:00Z formula-turn-1.jsonl done, 4 s
+2026-12-26T16:39:04Z amateur-turn-1.jsonl done, 5 s
+2026-12-26T16:39:09Z learned-turn-1.jsonl done, 4 s
