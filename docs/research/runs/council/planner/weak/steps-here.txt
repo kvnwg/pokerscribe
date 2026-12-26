@@ -1,0 +1,24 @@
+2026-12-25T16:27:59Z weak/fixed-folk-040.csv
+2026-12-25T16:30:49Z weak/fixed-formula-040.csv
+2026-12-25T16:34:20Z weak/fixed-amateur-040.csv
+2026-12-25T16:35:58Z weak/fixed-learned-040.csv
+2026-12-25T16:41:36Z weak/fixed-gut-040.csv
+2026-12-25T16:41:36Z fixed ended
+2026-12-25T16:59:08Z weak/forms-folk-040.csv
+2026-12-25T17:07:16Z weak/forms-formula-040.csv
+2026-12-25T17:12:35Z weak/forms-amateur-040.csv
+2026-12-25T17:15:42Z weak/forms-learned-040.csv
+2026-12-25T17:25:24Z weak/forms-gut-040.csv
+2026-12-25T17:25:24Z forms ended
+2026-12-25T17:30:49Z weak/fixed-gut-000.csv
+2026-12-25T17:30:49Z fixed ended
+2026-12-25T17:40:27Z weak/forms-gut-000.csv
+2026-12-25T17:40:27Z forms ended
+2026-12-25T17:41:56Z weak/fixed-learned-000.csv
+2026-12-25T17:41:56Z fixed ended
+2026-12-25T17:44:40Z weak/forms-learned-000.csv
+2026-12-25T17:44:40Z forms ended
+2026-12-25T17:47:15Z weak/fixed-amateur-000.csv
+2026-12-25T17:47:15Z fixed ended
+2026-12-25T17:52:20Z weak/forms-amateur-000.csv
+2026-12-25T17:52:20Z forms ended

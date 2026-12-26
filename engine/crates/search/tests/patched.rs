@@ -5,18 +5,22 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use abstract_game::{preflop_class, Bucketer, TableGame};
-use blueprint::{table_menus, StrategyFile, TableBlueprint};
+use blueprint::spec::ShareRule;
+use blueprint::{build_table_game, table_menus, FileGame, StrategyFile, TableBlueprint, TableSpec, Training};
 use cfr::{Mccfr, MccfrConfig, Sampling, Solver};
 use council::agent::Named;
 use council::strategy::Readable;
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, State, Street};
 use search::cards::{combo_cards, NUM_COMBOS};
+use search::leaf::Start;
 use search::over::Over;
-use search::patch::{Answers, Line, Patch, Patched, Reader};
+use search::patch::{Answers, Line, Maker, Patch, Patched, Ranges, Reader, Starts, Tables};
 use search::real::rebuild_actions;
+use search::shares::{depth, shares};
 use search::six::Limit;
 use search::table::ActionModel;
+use search::table_leaf::TableLeaves;
 
 const OURS: &str = "spec:pre_hu=2.5x,a/3x,a/a pre_mw=2.5x,a/3x,a/a open_sb=2.5x,a limp=none flop_hu=1 flop_mw=~ turn_hu=1 turn_mw=~ river_hu=1,a river_mw=~";
 const FOREIGN: &str = "spec:pre_hu=2x,a/4.3x,a/a pre_mw=2x,a/4.3x,a/a open_sb=2x,a limp=none flop_hu=1 flop_mw=~ turn_hu=1 turn_mw=~ river_hu=1,a river_mw=~";
@@ -189,4 +193,128 @@ fn a_council_stands_on_the_patched_file() {
         }
     }
     assert!(patch_spoke > 5 && spots > 500, "{patch_spoke} of {spots}");
+}
+
+/// The same tree, with its flops' answers stored once for all lines with the same players, last raiser and money band, or for each line.
+fn game(share: Option<ShareRule>) -> TableGame<Category> {
+    let spec = TableSpec {
+        players: 6,
+        stack_bb: 100,
+        menu: OURS.into(),
+        abstraction: "/nowhere".into(),
+        training: Training::default(),
+        ante: 0,
+        rake: Default::default(),
+        limp: None,
+        share,
+    };
+    build_table_game(&spec, Category).unwrap()
+}
+
+/// A shared file, and the file that stores the same answers line by line.
+fn shared_and_not() -> [File; 2] {
+    let shared = game(Some(ShareRule::Spr13));
+    let mut solver = Mccfr::new(shared, MccfrConfig::new(Sampling::External, 5));
+    solver.run(if cfg!(debug_assertions) { 300 } else { 3_000 });
+    let file = StrategyFile::from_table_solver(&solver, None, None, 0.0).file;
+    let (shared, plain) = (game(Some(ShareRule::Spr13)), game(None));
+    let (from, to) = (shared.layout(), plain.layout());
+    let map = shared.group_map().expect("a shared game");
+    let mut whole = StrategyFile::from_table_solver(&Mccfr::new(game(None), MccfrConfig::new(Sampling::External, 5)), None, None, 0.0).file;
+    for node in 0..to.len() as u32 {
+        let (group, n) = (map.group_of(node), to.block_actions(node));
+        for bucket in 0..to.block_buckets(node) {
+            let (s, d) = (from.block_start(group, bucket), to.block_start(node, bucket));
+            whole.probs[d..d + n].copy_from_slice(&file.probs[s..s + n]);
+        }
+    }
+    [TableBlueprint::new(shared, file).unwrap(), TableBlueprint::new(plain, whole).unwrap()]
+}
+
+/// What a patch needs of the flops is the same from a shared file: which start a line comes to, what it is worth to two players, and what a hand played on by
+/// the file brings. So is the patch.
+#[test]
+fn a_shared_file_gives_the_same_patch() {
+    let files = shared_and_not();
+    let map = files[0].game().group_map().unwrap();
+    let made = files.each_ref().map(|bp| {
+        let leaves = TableLeaves::new(bp, Start::Flop);
+        // Starts that share their answers, each with its own pot and chips.
+        let mut starts = vec![];
+        for (i, a) in leaves.leaves().iter().enumerate() {
+            let mut others = leaves.leaves()[i + 1..].iter().filter(|b| map.group_of(a.node) == map.group_of(b.node));
+            if let Some(b) = others.next() {
+                starts.extend([a, b].map(|l| (l.node, depth(l.behind, l.pot))));
+            }
+        }
+        assert!(starts.len() > 10, "{} starts share", starts.len());
+        starts.truncate(24);
+        shares(&leaves, &starts, 20, 3, |_| ())
+    });
+    assert_eq!(made[0], made[1], "what the flops are worth to two");
+    let bps = files.map(Arc::new);
+    let [a, b] = shared_and_not();
+    let tables = [Arc::new(Tables::new(a, vec![made[0].clone()])), Arc::new(Tables::new(b, vec![made[1].clone()]))];
+    let mut hands = 0;
+    for line in [&[0, 0, 0, 250, 1, 1][..], &[250, 0, 0, 1, 0, 1], &[250, 0, 750, 0, 0, 1, 0], &[250, 0, 0, 1, 0, 0], &[600, 0, 0, 0, 0, 1]] {
+        let state = after(line, &[]);
+        let [a, b] = tables.each_ref().map(|t| t.flop(&state).expect("a flop of the file"));
+        assert_eq!((&a.readings, a.depth), (&b.readings, b.depth), "{line:?}");
+        let who = (0..6).find(|&s| !state.is_folded(s)).unwrap();
+        for dice in 0..50 {
+            let cards: Vec<[Card; 2]> = (0..6).map(|s| [2 * s as Card, 2 * s as Card + 1]).collect();
+            let plays = [0, 1].map(|i| tables[i].play(&a, &tables[i].deal(&cards, who, dice).unwrap(), dice).unwrap());
+            assert_eq!(plays[0], plays[1], "{line:?}, {dice}");
+            hands += plays[0].iter().filter(|x| **x != 0.0).count();
+        }
+    }
+    assert!(hands > 1_000);
+    let patches = [0, 1].map(|i| {
+        let maker = Maker::new(bps[i].clone(), OURS, FOREIGN, Ranges::Learned, 7).unwrap().with_starts(tables[i].clone());
+        maker.run(0, 2_000, std::time::Duration::from_secs(600), 1);
+        let ends = maker.ends();
+        assert!(ends[1] > 50, "{ends:?}");
+        maker.patch(1, false).lines
+    });
+    assert!(patches[0].len() > 50);
+    assert_eq!(patches[0], patches[1]);
+}
+
+/// Starts of a shared file with the same answers and the same chips behind beside the pot are worth the same share of it, so one stands for all.
+#[test]
+fn one_start_stands_for_its_like() {
+    let [a, b] = shared_and_not();
+    let [again, _] = shared_and_not();
+    let (alone, alike, plain) = (Tables::new(a, vec![]), Tables::new(again, vec![]).alike(), Tables::new(b, vec![]).alike());
+    let [all, stand] = alike.starts();
+    assert!(stand < all, "{stand} of {all}");
+    assert_eq!((alone.starts(), plain.starts()), ([all; 2], [all; 2]), "without the word, and in a file that isn't shared, each is a start of its own");
+    // First under the gun and the button after two raises, with 2.5 blinds from a third player who has folded: one or the other of two, so one start stands for both.
+    let mut other = 0;
+    for line in [&[250, 1, 0, 750, 0, 0, 1, 0][..], &[250, 0, 1, 750, 0, 0, 1, 0], &[250, 1, 0, 1075, 0, 0, 1, 0], &[250, 0, 1, 1075, 0, 0, 1, 0], &[600, 0, 0, 0, 0, 1]] {
+        let state = after(line, &[]);
+        let who = (0..6).find(|&s| !state.is_folded(s)).unwrap();
+        let [x, y] = [&alone, &alike].map(|t| t.flop(&state).expect("a flop of the file"));
+        assert_eq!(x.depth, y.depth);
+        other += usize::from(x.readings != y.readings);
+        assert!((x.readings.iter().map(|r| r.1).sum::<f64>() - y.readings.iter().map(|r| r.1).sum::<f64>()).abs() < 1e-9);
+        let mut far = 0.0f32;
+        for dice in 0..20 {
+            let cards: Vec<[Card; 2]> = (0..6).map(|s| [2 * s as Card, 2 * s as Card + 1]).collect();
+            let [p, q] = [(&alone, &x), (&alike, &y)].map(|(t, f)| t.play(f, &t.deal(&cards, who, dice).unwrap(), dice).unwrap());
+            far = p.iter().zip(&q).fold(far, |m, (p, q)| m.max((p - q).abs()));
+        }
+        assert!(far < 1e-4, "{line:?}: {far} pots");
+    }
+    assert_eq!(other, 2, "one line of each pair is read as the other");
+}
+
+#[test]
+fn a_patch_stays_with_the_file_it_was_made_for() {
+    let patch = Patch::new(OURS, FOREIGN, HashMap::new()).unwrap();
+    assert!(patch.fits(&table_menus(OURS).unwrap()).is_ok());
+    // Another tree after the flop makes no difference, other sizes before it do.
+    assert!(patch.fits(&table_menus(&OURS.replace("flop_hu=1", "flop_hu=0.5,1")).unwrap()).is_ok());
+    assert!(patch.fits(&table_menus(&OURS.replace("a/3x", "a/3x,1.25")).unwrap()).is_err());
+    assert!(patch.fits(&table_menus("six-mwi").unwrap()).is_err());
 }

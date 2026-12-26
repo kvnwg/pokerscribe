@@ -206,6 +206,46 @@ def test_br6_in_a_larger_tree_trains_longer(tmp_path):
     assert its[f["file"]] == [3 * x for x in its["rplus.bps"]]
 
 
+def shared(actions, **game):
+    """The header of a file whose lines share their copies, as the engine writes it."""
+    return {"buckets": [169, 200, 200, 200], "decision_points": actions // 2, "actions": actions,
+            "groups": {"count": actions // 5, "share": "spr13", "fingerprint": 1}, **game}
+
+
+def test_br6_against_shared_copies_trains_for_the_exact_tree(tmp_path):
+    # Every line by itself, so the rounds follow that tree and not the file, which is no larger here than the fixed one.
+    lab = in_another_tree(tmp_path)
+    f, fixed = lab.cfg["files"]["new"], lab.cfg["files"]["rplus"]["bytes"]
+    data = M.strategy("new", "limps", **shared(1000))
+    (lab.dir / f["file"]).write_bytes(data)
+    f.update(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+    code, err = lab.run()
+    assert code == 0, err
+    asked = next(c for c in lab.calls("respond") if f["file"] in c)
+    b, times = lab.cfg["br6"], 2 * 200 * 1000 / fixed
+    assert times > 1000 and f"--iterations {round(b['iterations'] * times)} --linear {round(times)},{round(2 * times)} " in asked
+    assert lab.reading()["rows"]["new"]["verdict"] == R.READY
+
+
+def test_what_br6_needs_in_another_tree(tmp_path, monkeypatch):
+    sizes = {"rplus": 5_884_000_000, "big-tree": 16_507_000_000, "six": 12_100_000_000}       # about the real files
+    for name, game in (("rplus", {}), ("big-tree", {"actions": 41_350_633, "buckets": [169, 200, 200, 200]}), ("six", shared(73_708_595))):
+        (tmp_path / name).write_bytes(M.strategy(name, name, **game))
+    monkeypatch.setattr(J.os.path, "getsize", lambda p: sizes[os.path.basename(p)])
+    needs = {n: J.own_tree_needs(str(tmp_path / n), str(tmp_path / "rplus")) for n in sizes}
+    # A plain file: its own size and nothing else, as before.
+    for n in ("rplus", "big-tree"):
+        assert needs[n] == {"times": sizes[n] / sizes["rplus"], "gb": 3.0 + 6.7 * sizes[n] / 1e9, "seconds": 3600}
+    # The tree `six`: 14,656,294,315 places with every line by itself (counted by the engine), two bytes each. Never less, and under 1% more.
+    exact = 2 * 14_656_294_315
+    assert 1 <= needs["six"]["times"] * sizes["rplus"] / exact < 1.01 and 1 <= (needs["six"]["gb"] - 3) / (6.7 * exact / 1e9) < 1.01
+    assert needs["six"]["seconds"] == pytest.approx(3600 * exact / 12e9, rel=0.01)
+    # A tiny one still gets the hour.
+    (tmp_path / "six").write_bytes(M.strategy("six", "six", **shared(1000)))
+    sizes["six"] = 1000
+    assert J.own_tree_needs(str(tmp_path / "six"), str(tmp_path / "rplus"))["seconds"] == 3600
+
+
 def test_a_failure_in_another_tree_costs_the_exam_nothing(tmp_path):
     lab = in_another_tree(tmp_path, {**GOOD, "fail": ["respond --strategy " + str(tmp_path / "run" / "new.bps")]})
     code, err = lab.run()

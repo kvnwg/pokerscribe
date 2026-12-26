@@ -1,0 +1,63 @@
+{
+ "about": "Written by ../prepare.py pages from the training's own record. The check for holes: BR6 against the new file in that file's own tree, a job of ../../../exam/after/prepare.py (LAUNCH.md, part E).",
+ "start": 17,
+ "an hour": 1.75,
+ "files": {
+  "five": {
+   "run": "one-tree-1",
+   "file": "one-tree-817750000.bps",
+   "bytes": 10993913278,
+   "sha256": "836d65675576004277efe0c12a0a2ad554f00750efb26f654220a176e46afe7f",
+   "cards": "k200"
+  }
+ },
+ "steps": [
+  {
+   "name": "br6",
+   "about": "BR6 against five in its own tree, exactly as the exam would have done it. It needs the machine alone",
+   "on": "yes",
+   "expects": 73,
+   "minutes": 90,
+   "limit": 122,
+   "needs": [
+    "five"
+   ],
+   "build": [
+    [
+     "blueprint",
+     "bin",
+     "blueprint"
+    ]
+   ],
+   "gb": 166.3,
+   "whole": true,
+   "runs": [
+    {
+     "to": "answer.jsonl",
+     "cmd": [
+      "{program:blueprint}",
+      "respond",
+      "--strategy",
+      "{file:five}",
+      "--tables",
+      "{cards:five}",
+      "--out",
+      "{scratch}/answer.bps",
+      "--iterations",
+      "7460748330",
+      "--linear",
+      "248691611,3730374165",
+      "--threads",
+      "{threads}",
+      "--seed",
+      "1316724",
+      "--value-hands",
+      "6000000",
+      "--value-seed",
+      "1316724"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+3 machines, 40 minutes, 60 card groups
+
+| | six minus five | six minus rich | five minus rich | six minus mwi | five minus mwi |
+| --- | --- | --- | --- | --- | --- |
+| among strangers | -0.16 ± 0.16 | +0.01 ± 0.16 | +0.17 ± 0.15 | +0.32 ± 0.17 | +0.48 ± 0.16 |
+| &nbsp;&nbsp;b, both seatings | +0.10 ± 0.20 | +0.18 ± 0.20 | +0.08 ± 0.19 | +0.40 ± 0.34 | +0.30 ± 0.31 |
+| &nbsp;&nbsp;third, both seatings | -0.47 ± 0.20 | -0.54 ± 0.20 | -0.07 ± 0.24 | -0.20 ± 0.21 | +0.27 ± 0.25 |
+| &nbsp;&nbsp;lean, both seatings | -0.13 ± 0.20 | +0.38 ± 0.20 | +0.50 ± 0.20 | +0.76 ± 0.21 | +0.89 ± 0.20 |
+| &nbsp;&nbsp;&nbsp;&nbsp;one among five of b | +0.10 ± 0.20 | +0.33 ± 0.20 | +0.23 ± 0.20 | +0.58 ± 0.30 | +0.48 ± 0.25 |
+| &nbsp;&nbsp;&nbsp;&nbsp;one among five of third | -0.10 ± 0.21 | -0.13 ± 0.22 | -0.03 ± 0.24 | +0.21 ± 0.22 | +0.31 ± 0.29 |
+| &nbsp;&nbsp;&nbsp;&nbsp;one among five of lean | +0.17 ± 0.21 | +0.60 ± 0.21 | +0.43 ± 0.20 | +0.81 ± 0.22 | +0.64 ± 0.21 |
+| resized bets | -0.69 ± 0.30 | -0.22 ± 0.31 | +0.47 ± 0.28 | +0.29 ± 0.41 | +0.98 ± 0.31 |
+| weak tables | -3.02 ± 0.20 | -3.15 ± 0.20 | -0.13 ± 0.19 | -2.21 ± 0.21 | +0.82 ± 0.20 |
+| &nbsp;&nbsp;folk | -4.26 ± 0.65 | -3.65 ± 0.59 | +0.61 ± 0.37 | -3.38 ± 0.62 | +0.88 ± 0.39 |
+| &nbsp;&nbsp;formula | -2.72 ± 0.50 | -3.22 ± 0.30 | -0.50 ± 0.39 | -2.16 ± 0.31 | +0.56 ± 0.42 |
+| &nbsp;&nbsp;amateur | -3.60 ± 0.33 | -4.04 ± 0.34 | -0.44 ± 0.31 | -3.09 ± 0.56 | +0.52 ± 0.32 |
+| &nbsp;&nbsp;learned | -1.51 ± 0.31 | -1.70 ± 0.31 | -0.19 ± 0.29 | -0.20 ± 0.34 | +1.31 ± 0.32 |
+| fcpa6 wins more | -1.73 ± 1.04 | -1.41 ± 1.06 | +0.32 ± 1.02 | -0.25 ± 1.09 | +1.48 ± 1.06 |
+| wide-T wins more | -64.00 ± 6.19 | -104.77 ± 6.43 | -40.78 ± 5.86 | -145.76 ± 7.00 | -81.77 ± 6.63 |
+
+Machine by machine, weak tables and among strangers:
+  six minus five: -2.82 ± 0.28, -2.96 ± 0.28, -3.29 ± 0.28; -0.06 ± 0.19, -0.21 ± 0.19, -0.22 ± 0.19
+  six minus rich: -3.09 ± 0.28, -3.32 ± 0.28, -3.04 ± 0.28; +0.10 ± 0.19, -0.21 ± 0.20, +0.13 ± 0.18
+  five minus rich: -0.28 ± 0.25, -0.36 ± 0.26, +0.25 ± 0.25; +0.17 ± 0.18, -0.00 ± 0.18, +0.35 ± 0.17
+
+six against today's tree, the five points of PLAN.md (shown, no rule):
+  1. ahead by 2.5 errors among strangers: NO
+  2. ahead by 2 errors at third: NO
+  3. at lean its gap less 2 errors is above -0.75: yes
+  4a. weak tables: not behind by 2 errors on average, nor by 3 at any: NO
+  4b. at every weak kind its gap less 2 errors is above -2: NO
+  5. fcpa6 and wide-T don't win more by 2 errors: yes
+
+five against today's tree, the five points of PLAN.md (shown, no rule):
+  1. ahead by 2.5 errors among strangers: yes
+  2. ahead by 2 errors at third: NO
+  3. at lean its gap less 2 errors is above -0.75: yes
+  4a. weak tables: not behind by 2 errors on average, nor by 3 at any: yes
+  4b. at every weak kind its gap less 2 errors is above -2: yes
+  5. fcpa6 and wide-T don't win more by 2 errors: yes
+
+ANSWER: if the main test passes six, the tree of the proposal is five

@@ -1,4 +1,6 @@
-"""Reads the rows of rows.sh: python3 read.py [--cut N] FILE [FILE ...]        (the files of one table together)
+"""Reads the rows of rows.sh: python3 read.py [--cut N] [--spread] FILE [FILE ...]        (the files of one table together)
+
+--spread: only how far a hand's figure swings and the thinking it takes, for the size of the exam. No average is printed.
 
 Arm 0 is the council, arm 1 the bot with both. Prints both minus the council, its error over sessions, what a hand's noise and its thinking are, and what
 looking less often at small pots would save. Only the sessions 0 to N without a gap are read: a session that a stop left out is not a random one.
@@ -9,6 +11,7 @@ import math
 import sys
 
 args = sys.argv[1:]
+only_spread = "--spread" in args and not args.remove("--spread")
 cut = int(args.pop(args.index("--cut") + 1)) if "--cut" in args else None
 rows = {}
 for f in (x for x in args if x != "--cut"):
@@ -33,6 +36,15 @@ def say(name, x):
 
 
 print(f"{n} sessions of {H} hands, {hands:,} hands")
+if only_spread:
+    d = [r["arms"][1]["ways"][2] - r["arms"][0]["ways"][2] for r in rows]
+    spread = lambda x: mean([v / H for v in x])[1] * math.sqrt(len(x) * H) / 100
+    # Its own error: the same with each session left out in turn.
+    without = [spread(d[:k] + d[k + 1:]) for k in range(n)]
+    m = sum(without) / n
+    print(f"both minus the council, forks: spread of a hand {spread(d):.2f} ± {math.sqrt((n - 1) / n * sum((x - m) ** 2 for x in without)):.2f} bb, so an error of {spread(d) * 100 / math.sqrt(hands):.2f} bb/100")
+    print(f"core seconds a hand: {sum(r['seconds'] for r in rows) / hands:.2f}, of these thinking {sum(r['arms'][1]['thinking'] for r in rows) / hands:.2f}; odd {[sum(r['arms'][a]['odd'] for r in rows) for a in (0, 1)]}")
+    sys.exit()
 for a, name in enumerate(["council", "both"]):
     s = [r["arms"][a] for r in rows]
     t = {k: sum(x[k] for x in s) / hands for k in ("decisions", "forks", "odd", "thinking", "pricing")}

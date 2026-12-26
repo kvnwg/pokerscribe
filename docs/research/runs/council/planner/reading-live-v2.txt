@@ -1,0 +1,6 @@
+from five plain files, a hand: trap6 +0.279 ± 0.104, fcpa6 +0.271 ± 0.107; 40 sessions
+V2 plans_trap6_0, 40 sessions: -5.2 ± 3.9 bb/100 more than trap6 from five plain files on the same cards, upper 95% bound +2.5; -5.2 ± 3.9 more than trap6
+  open to it (three councils or more) in 5.0% of the hands; it wins -0.131 ± 0.411 a hand more there than trap6 from plain files, and -0.048 ± 0.036 in the others
+  hands that started with every council shut and cost something: 0.58%; booked -0.023 a hand; same result as trap6 in 98% of the shut hands
+  by seat: button -0.27 ± 0.82, small blind -0.91 ± 1.04, big blind +0.24 ± 1.83, first to act -0.33 ± 0.57, second +0.83 ± 0.46, third -0.17 ± 0.24
+  by the attacker's cards, best fifth first: +0.44 ± 1.41, -0.63 ± 1.26, -0.59 ± 0.90, +0.12 ± 0.27, +0.03 ± 0.09

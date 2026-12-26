@@ -188,6 +188,16 @@ impl Patch {
         Ok(patch)
     }
 
+    /// Whether a file with these menus bets the sizes before the flop that the patch was made for. On another file its answers would be read at the wrong
+    /// places, and nothing would show it.
+    pub fn fits(&self, file: &TableMenus) -> Result<(), String> {
+        let before = |m: &TableMenus| (m.heads_up[0].clone(), m.multiway[0].clone(), m.opens.clone());
+        if before(&self.menus[0]) == before(file) {
+            return Ok(());
+        }
+        Err(format!("the patch was made for another file: its own sizes before the flop are those of {}", self.ours))
+    }
+
     /// The patch for big raises only: it answers once another seat has raised to at least `times` the largest size of ours there, all in left out.
     pub fn from(mut self, times: f64) -> Patch {
         self.from = Some(times);
@@ -497,6 +507,8 @@ pub struct Tables<B> {
     known: Mutex<HashMap<Vec<(u32, u64)>, Arc<Vec<f32>>>>,
     /// The file's flops: the pot, and what each seat has put in.
     flops: HashMap<u32, (f32, [f32; SEATS])>,
+    /// The start that stands for others ([`Tables::alike`]).
+    same: HashMap<u32, u32>,
     hands: Vec<Vec<[Card; 2]>>,
 }
 
@@ -528,7 +540,45 @@ impl<B: Bucketer + Send + Sync> Tables<B> {
                 }
             }
         }
-        Tables { bp, tables, missing: Mutex::default(), known: Mutex::default(), flops, hands }
+        Tables { bp, tables, missing: Mutex::default(), known: Mutex::default(), flops, same: HashMap::new(), hands }
+    }
+
+    /// A file with shared answers plays all flops of a group by the same ones: starts whose chips behind are also the same share of the pot, to a fiftieth, are
+    /// then worth the same share of it, and one of them stands for all. Without this each is a start of its own, and there are several times as many to learn.
+    /// Nothing changes for a file that isn't shared.
+    pub fn alike(mut self) -> Tables<B> {
+        let Some(map) = self.bp.game().group_map().filter(|m| !m.is_identity()) else { return self };
+        let mut nodes: Vec<u32> = self.flops.keys().copied().collect();
+        nodes.sort_unstable();
+        let mut first = HashMap::new();
+        let same = nodes.into_iter().map(|n| (n, *first.entry((map.group_of(n), (50.0 * self.own(n).max(0.01).ln()).round() as i32)).or_insert(n)));
+        self.same = same.collect();
+        self
+    }
+
+    /// The file's flops, and how many of them stand for all.
+    pub fn starts(&self) -> [usize; 2] {
+        let stand = self.same.iter().filter(|x| x.0 == x.1).count();
+        [self.flops.len(), if self.same.is_empty() { self.flops.len() } else { stand }]
+    }
+
+    /// The chips behind at a flop of the file, in pots. Whoever is still in has put in the most.
+    fn own(&self, id: u32) -> f32 {
+        let (pot, paid) = &self.flops[&id];
+        ((BIG * self.bp.game().stack_bb()) as f32 - paid.iter().fold(0f32, |a, &b| a.max(b))) / pot
+    }
+
+    /// The file's flops that this one is read as, each with its chance.
+    fn readings(&self, state: &State) -> Vec<(u32, f64)> {
+        let mut out: Vec<(u32, f64)> = Vec::new();
+        for (n, p) in self.bp.decision_points_mapped(&PublicState::new(state)) {
+            let n = self.same.get(&n).copied().unwrap_or(n);
+            match out.iter_mut().find(|x| x.0 == n) {
+                Some(x) => x.1 += p,
+                None => out.push((n, p)),
+            }
+        }
+        out
     }
 
     fn go(&self, id: u32, come: &Row, t: &Walk<'_>, moves: usize, out: &mut Row) {
@@ -590,7 +640,7 @@ struct Walk<'a> {
 
 impl<B: Bucketer + Send + Sync> Starts for Tables<B> {
     fn shares(&self, state: &State, seat: usize) -> Option<Arc<Vec<f32>>> {
-        let (readings, depth) = (self.bp.decision_points_mapped(&PublicState::new(state)), behind(state));
+        let (readings, depth) = (self.readings(state), behind(state));
         let find = |node: u32| self.tables.iter().find_map(|t| t.at((node, depth)));
         let absent: Vec<u32> = readings.iter().map(|r| r.0).filter(|&n| find(n).is_none()).collect();
         if readings.is_empty() || !absent.is_empty() {
@@ -621,7 +671,7 @@ impl<B: Bucketer + Send + Sync> Starts for Tables<B> {
     }
 
     fn flop(&self, state: &State) -> Option<Flop> {
-        let readings = self.bp.decision_points_mapped(&PublicState::new(state));
+        let readings = self.readings(state);
         // The file's seats are counted from the button.
         (state.button() == 0 && !readings.is_empty() && readings.iter().all(|r| self.flops.contains_key(&r.0))).then(|| Flop { readings, depth: behind(state) })
     }
@@ -666,9 +716,7 @@ impl<B: Bucketer + Send + Sync> Starts for Tables<B> {
         let chances: Vec<f32> = flop.readings.iter().map(|r| r.1 as f32).collect();
         let id = flop.readings[drawn(&chances, die(dice, 60, 0))].0;
         let (pot, paid) = self.flops[&id];
-        // Whoever is still in has put in the most.
-        let own = ((BIG * self.bp.game().stack_bb()) as f32 - paid.iter().fold(0f32, |a, &b| a.max(b))) / pot;
-        let t = Walk { dealt, dice, pot, paid, behind: Behind { own, real: flop.depth as f32 / 100.0 } };
+        let t = Walk { dealt, dice, pot, paid, behind: Behind { own: self.own(id), real: flop.depth as f32 / 100.0 } };
         let come = dealt.left.map(|l| if l > 0.0 { 1.0 } else { 0.0 });
         let mut out = [0f32; CLASSES];
         self.go(id, &come, &t, 0, &mut out);

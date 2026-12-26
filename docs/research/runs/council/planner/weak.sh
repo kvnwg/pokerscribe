@@ -4,6 +4,7 @@
 #   ... bash weak.sh forms                                                                 the four new forms; their prices stand in forms.txt here, once the strikes are read
 #   OUT=folder TARGET=target bash weak.sh build                                            the program (2 minutes)
 #   OUT=folder TARGET=target bash weak.sh train                                            a lab file like ours where there is none: 50 minutes on 4 cores, 7 GB of disk
+#   KINDS="folk formula" ...                                                               only these kinds, if two machines share a block
 # A block is 40 sessions of 300 hands at each of the five kinds of table, cards and players the same for all forms. The same command goes on after a stop.
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../../.." && pwd); T=${T:-4}; mkdir -p "${OUT:?}/weak"; cd "$OUT"
@@ -22,7 +23,7 @@ fixed|forms)
   if [ $1 = fixed ]; then words=("$O&pays=0.06&credit=7.5" "$O&pays=0.15&$V"); else mapfile -t words < <(grep '^salt=' "$D/forms.txt"); [ ${#words[@]} = 4 ] || { log "forms.txt isn't there yet"; exit 1; }; fi
   F="${FILE:?}?tables=${TABLES:?}&read=never-all-in+near-all-in&map=1"
   for first in ${BLOCKS:?}; do for a in folk::1317849:1318605 formula:TDR:1316671:1318601 amateur:GTD:1316671:1318602 learned:GR:1316671:1318603 gut::1316671:1318604; do
-    IFS=: read -r kind letters players cards <<< "$a"; f=weak/$1-$kind-$(printf %03d $first).csv; [ -s "$f" ] && continue
+    IFS=: read -r kind letters players cards <<< "$a"; [[ " ${KINDS:-$kind} " = *" $kind "* ]] || continue; f=weak/$1-$kind-$(printf %03d $first).csv; [ -s "$f" ] && continue
     "${BIN:?}/examples/room" --file "$F" --arms "$(printf '%s\n' "${words[@]}" | sed "s/home=seat/&${letters:+\&kinds=$letters}/" | paste -sd,)" --table $kind --tables $players --seed $cards \
       --first $first --sessions ${SESSIONS:-40} --hands 300 --price 60 --threads $T --out "$f.part" > "$f.log" 2>&1 && mv "$f.part" "$f" && log "$f" || log "$f FAILED: $(tail -c 300 "$f.log")"
   done; done;;

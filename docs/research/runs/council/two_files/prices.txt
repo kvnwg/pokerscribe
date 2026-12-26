@@ -1,0 +1,22 @@
+# FILE FORM c P, then the upper bound of trap6's best plan, bb/100. As safe as today's bot: no attacker's best plan of a whole session is worth more than the best one of all
+# against today's bot, and at the upper bound (in brackets) each stays under the same attacker's there. In # lines: blinds a hand
+# today's bot, open: trap6 wins +0.282 ± 0.053 more, booked +0.017 ± 0.019 more; off6 wins +0.221 ± 0.165 more, booked +0.018 ± 0.028 more
+#   the best plan: trap6 +8.1 (+14.5), off6 +5.1 (+23.8)
+base T - 0.06 +14.5
+# gr10, five plain ones: fcpa6 wins +0.122 ± 0.014 more, booked +0.057 ± 0.014 more (100,000 deals); off6 wins +0.204 ± 0.015 more, booked +0.046 ± 0.020 more (100,000 deals); trap6 wins +0.119 ± 0.013 more, booked +0.060 ± 0.014 more (100,000 deals). The worst: off6
+# td20, five plain ones: fcpa6 wins +0.106 ± 0.014 more, booked +0.077 ± 0.016 more (100,000 deals); off6 wins +0.134 ± 0.014 more, booked +0.054 ± 0.017 more (100,000 deals); trap6 wins +0.119 ± 0.012 more, booked +0.055 ± 0.016 more (100,000 deals). The worst: off6
+# V:base, an open hand: trap6 wins +0.688 ± 0.058 more, booked +0.001 ± 0.018 more; off6 wins +0.431 ± 0.132 more, booked +0.038 ± 0.027 more (measured)
+#   the best plan: trap6 +7.3 (+11.8), off6 +3.2 (+9.2)
+base V - 0.16 +11.8
+# T:gr10, an open hand: trap6 wins +0.402 ± 0.054 more, booked +0.076 ± 0.024 more; off6 wins +0.425 ± 0.166 more, booked +0.063 ± 0.034 more (the open council's strike and the plain file's, added up)
+#   the best plan: trap6 +7.8 (+12.8), off6 +8.1 (+21.8)
+gr10 T 0.05 0.11 +12.8
+# V:gr10, an open hand: trap6 wins +0.807 ± 0.059 more, booked +0.061 ± 0.023 more; off6 wins +0.635 ± 0.133 more, booked +0.084 ± 0.033 more (the open council's strike and the plain file's, added up)
+#   the best plan: trap6 +7.6 (+11.8), off6 +5.1 (+11.2)
+gr10 V 0.06 0.20 +11.8
+# T:td20, an open hand: trap6 wins +0.402 ± 0.054 more, booked +0.071 ± 0.025 more; off6 wins +0.355 ± 0.166 more, booked +0.072 ± 0.033 more (the open council's strike and the plain file's, added up)
+#   the best plan: trap6 +7.1 (+12.5), off6 +5.9 (+19.2)
+td20 T 0.04 0.11 +12.5
+# V:td20, an open hand: trap6 wins +0.808 ± 0.059 more, booked +0.055 ± 0.024 more; off6 wins +0.565 ± 0.133 more, booked +0.092 ± 0.032 more (the open council's strike and the plain file's, added up)
+#   the best plan: trap6 +7.7 (+12.0), off6 +5.1 (+10.1)
+td20 V 0.04 0.20 +12.0

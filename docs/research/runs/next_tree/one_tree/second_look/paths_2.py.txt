@@ -1,0 +1,40 @@
+import os, time
+import pytest
+from tools.cloud import control
+from tools.cloud import supervisor as sup
+from tools.cloud.supervisor import BUNDLE, STATE, STATUS, read_json, write_json, remote_checkpoints
+from .test_flows import make_ctx, preempted_machine, STOCKOUT, Done
+from .test_paths import SIX, gone
+from .test_supervisor import bucket_that_refuses
+
+@pytest.mark.parametrize("state", ["failed", "stopped"])
+def test_G_not_deleted_then_recover_again(tmp_path, state):
+    ctx, fake, out = make_ctx(tmp_path, **SIX)
+    fake.add("ps-hu-test", status="TERMINATED", started=time.time() - 3600)
+    write_json(ctx.store, STATUS, {"updated_at": time.time() - 60, "cost": {"total_usd": 10.0}})
+    write_json(ctx.store, STATE, {"state": state, "session": "x", "detail": "d", "unsent": ["one-tree-817750000.bps"]})
+    said = [control.recover(ctx, once=True) for _ in range(3)]
+    print("G recover, three times:", said, "started:", "start" in fake.verbs(), "|", out[-1][:90])
+    rc = control.resume(ctx)
+    print("G resume:", rc, "started:", "start" in fake.verbs())
+
+def test_H_what_the_extra_start_fetches(tmp_path, monkeypatch):
+    boot, store, mdir, refused = bucket_that_refuses(tmp_path, monkeypatch, tries=5)
+    boot()
+    for f in os.listdir(mdir / "checkpoints"):          # what tools/full_size/job.py does after a good end
+        if f.endswith(".ckpt"): os.remove(mdir / "checkpoints" / f)
+    n = len(remote_checkpoints(store))
+    boot()
+    log = "".join(open(mdir / "logs" / x, errors="replace").read() for x in os.listdir(mdir / "logs")) if (mdir / "logs").exists() else ""
+    print("H checkpoints in the bucket:", n, "| status:", (read_json(store, STATUS) or {}).get("checkpoint", {}).get("restored_from") or [l for l in log.splitlines() if "restoring" in l][:1])
+
+def test_D_whole_loop(tmp_path):
+    sleeps = []
+    ctx, fake, out = make_ctx(tmp_path, sleeps=sleeps, **{**SIX, "RECREATE_AFTER_FAILED_STARTS": "5"})
+    write_json(ctx.store, BUNDLE + "manifest.json", {"version": "v1"})
+    preempted_machine(fake)
+    write_json(ctx.store, STATUS, {"updated_at": time.time() - 60, "stop_reason": "preempted", "cost": {"total_usd": 10.0}})
+    fake.fail["start"] = [STOCKOUT] * 5
+    with pytest.raises(Done):
+        control.recover(ctx)
+    print("D verbs:", [v for v in fake.verbs() if v in ("start", "delete", "create")], "|", [o for o in out if "deleted" in o])

@@ -1,0 +1,40 @@
+diff --git a/engine/crates/abr6/tests/patched.rs b/engine/crates/abr6/tests/patched.rs
+index 01de61318..b0fa67f61 100644
+--- a/engine/crates/abr6/tests/patched.rs
++++ b/engine/crates/abr6/tests/patched.rs
+@@ -55,3 +55,35 @@ fn a_patched_file_answers_by_the_patch_and_has_the_files_menu() {
+     let menu = target.menu(&PublicState::new(&state)).expect("a menu");
+     assert_eq!(Some(menu), file.menu_actions(&PublicState::new(&state)));
+ }
++
++/// The patch and the reading rules for tiny bets sit in one name: the patch answers the big raise, the file under it reads the tiny bet after the flop.
++#[test]
++fn a_patch_and_the_rules_for_tiny_bets_work_together() {
++    let game = || TableGame::new(6, 100, &table_menus(OURS).unwrap(), Classes, 1 << 24).unwrap();
++    let mut solver = Mccfr::new(game(), MccfrConfig::new(Sampling::External, 5));
++    solver.run(300);
++    let file = |rules: &str| {
++        let file = StrategyFile::from_table_solver(&solver, None, None, 0.0).file;
++        Arc::new(TableBlueprint::new(game(), file).unwrap().with_read_rules(blueprint::ReadRules::parse(rules).unwrap()))
++    };
++    let (plain, first) = (file("never-all-in+near-all-in"), file("never-all-in+near-all-in+tiny-first"));
++    let actions = vec![Action::Fold, Action::Call, Action::RaiseTo(10_000)];
++    let calls = Answers { actions, chances: [0.0, 1.0, 0.0].repeat(169) };
++    let patch = Patch::new(OURS, FOREIGN, HashMap::<Line, Answers>::from([(vec![600], calls)])).unwrap();
++    let under: Arc<dyn Strategy + Send + Sync> = first.clone();
++    let target = abr6::target::with_patch(Arc::new(Patched { file: under, patch }), first.clone());
++    let mut state = State::from_seed(&Config::new(&[10_000; 6], 50, 100, 0, 0).unwrap(), 1);
++    let hand = [0, 14];
++    state.apply(Action::RaiseTo(600)).unwrap();
++    assert_eq!(chances(&*target, &state, hand), [(Action::Call, 1.0)]);
++    // One seat calls, the others fold; then one big blind into 13.5.
++    for a in [Action::Call, Action::Fold, Action::Fold, Action::Fold, Action::Fold, Action::RaiseTo(100)] {
++        state.apply(a).unwrap();
++    }
++    assert_eq!(state.street(), Street::Flop);
++    let answer = chances(&*target, &state, hand);
++    assert_eq!(answer, chances(&*first, &state, hand));
++    let fold = |a: &[(Action, f64)]| a.iter().filter(|x| x.0 == Action::Fold).map(|x| x.1).sum::<f64>();
++    assert_eq!(fold(&answer), 0.0);
++    assert!(fold(&chances(&*plain, &state, hand)) > 0.0);
++}

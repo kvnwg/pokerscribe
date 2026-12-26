@@ -15,13 +15,18 @@ STACK, BIG = 10_000, 100
 SPEEDS = {"at once": 0, "normal": 900, "slow": 2000}  # milliseconds a bot's move takes at least
 
 
+# What the module has to count itself at least (PLAY_TABLE in engine/crates/py/src/lib.rs): an older one doesn't know every word
+# in our bots' names. The scripts that build it ask for the same (tools/play).
+ENGINE = 3
+
+
 def engine():
-    """The engine's module, or None: then there is no table, and the window says so."""
+    """The engine's module, or None if it isn't there or too old: then there is no table, and the window says so."""
     try:
         import pokerscribe_engine
     except ImportError:
         return None
-    return pokerscribe_engine if hasattr(pokerscribe_engine, "PlayTable") else None
+    return pokerscribe_engine if getattr(pokerscribe_engine, "PLAY_TABLE", 0) >= ENGINE else None
 
 
 class Game(QObject):

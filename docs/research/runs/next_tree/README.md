@@ -2,6 +2,8 @@
 
 **ANSWER: no. Neither form passes, and the full-size training isn't proposed.** (18:00 UTC, 25 December 2026. Read once at 17:59 UTC with all four machines, by the rule in `PLAN.md`. $0.)
 
+> **Since 05:37 UTC, 26 December 2026, this no holds only for equal memory.** With equal card groups (36 for both) and four times the training the bigger tree is **1.26 ± 0.11 ahead** among strangers, and 0.90 ± 0.14 already after 40 minutes. Here it had 42 card groups against 60. [`longer/PLAN.md`](longer/PLAN.md)
+
 Each form minus today's tree (`mwi`, 40 minutes), at equal memory in training and equal training time. bb/100, ± one error over four pairs of trainings:
 
 | | Strong tables | Weak tables | Passes? |

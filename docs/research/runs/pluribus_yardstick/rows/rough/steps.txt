@@ -1,0 +1,18 @@
+2026-12-26T04:06:28Z outside:0:4
+leaves worked out on the spot: 606, checked down because the file can't follow: 0
+2026-12-26T04:07:51Z done: outside:0:4
+2026-12-26T06:21:10Z formula:0:4
+leaves worked out on the spot: 111, checked down because the file can't follow: 0
+2026-12-26T06:22:03Z done: formula:0:4
+2026-12-26T06:23:39Z amateur:0:4
+leaves worked out on the spot: 121, checked down because the file can't follow: 0
+2026-12-26T06:24:53Z done: amateur:0:4
+2026-12-26T06:24:58Z learned:0:4
+leaves worked out on the spot: 199, checked down because the file can't follow: 0
+2026-12-26T06:25:58Z done: learned:0:4
+2026-12-26T06:26:50Z amateur:4:16
+leaves worked out on the spot: 1006, checked down because the file can't follow: 13
+2026-12-26T06:32:40Z done: amateur:4:16
+2026-12-26T06:32:40Z formula:4:16
+leaves worked out on the spot: 762, checked down because the file can't follow: 0
+2026-12-26T06:38:34Z done: formula:4:16

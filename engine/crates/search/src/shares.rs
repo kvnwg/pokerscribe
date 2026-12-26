@@ -117,14 +117,25 @@ pub(crate) struct Board {
     pub ways: [Row; 2],
 }
 
-/// The ends of a flop's betting on one board: the chances of both to come there, and what the first player takes home there after a lost and
+/// The ends of a flop's betting on one board: the chances to come there, and what the first player takes home there after a lost and
 /// after a won showdown.
 #[derive(Default)]
 pub(crate) struct Ends {
-    pub first: Vec<Row>,
-    pub second: Vec<Row>,
+    pub spots: Vec<Spot>,
+    /// By end: the chance of each hand of the player who makes the last move to come there and make it.
+    pub chances: Vec<Row>,
     pub lost: Vec<f32>,
     pub won: Vec<f32>,
+}
+
+/// A decision with moves that end the betting.
+pub(crate) struct Spot {
+    /// Whether it is the first player's.
+    pub first_acts: bool,
+    /// The chance of each hand of the other player to come there.
+    pub other: Row,
+    /// Its ends.
+    pub moves: std::ops::Range<usize>,
 }
 
 /// The sums of some boards.
@@ -211,6 +222,68 @@ pub fn shares<B: Bucketer + Sync>(leaves: &TableLeaves<'_, B>, starts: &[At], bo
     Shares { starts, values }
 }
 
+/// One decision's ends: for each pair of hands `level` is a first player's figure times a second player's, and so is `half`.
+struct Pairs {
+    level: [Row; 2],
+    half: [Row; 2],
+}
+
+/// The moves that end the betting at one decision share the other player's chances, so they are added up first and cost as much as one.
+fn pairs(ends: &Ends, levels: &[f32], halves: &[f32], out: &mut Vec<Pairs>) {
+    out.clear();
+    for spot in &ends.spots {
+        let (mut level, mut half) = ([0f32; CLASSES], [0f32; CLASSES]);
+        for t in spot.moves.clone() {
+            for ((l, h), c) in level.iter_mut().zip(&mut half).zip(&ends.chances[t]) {
+                *l += c * levels[t];
+                *h += c * halves[t];
+            }
+        }
+        let by = |own: Row| if spot.first_acts { [own, spot.other] } else { [spot.other, own] };
+        out.push(Pairs { level: by(level), half: by(half) });
+    }
+}
+
+/// What the first player takes home for each pair of hands: `level`, and `half` more or less by the showdown. The decisions go by blocks, so that a block stays
+/// in the nearest memory while all the first player's hands go over it.
+#[inline(always)]
+fn play_by_blocks(pairs: &[Pairs], ways: &Row, level: &mut [f32], half: &mut [f32]) {
+    level.fill(0.0);
+    half.fill(0.0);
+    for block in pairs.chunks(16) {
+        for first in (0..CLASSES).filter(|&c| ways[c] > 0.0) {
+            let level: &mut Row = (&mut level[first * CLASSES..][..CLASSES]).try_into().expect("a row");
+            let half: &mut Row = (&mut half[first * CLASSES..][..CLASSES]).try_into().expect("a row");
+            for p in block {
+                let (a, b) = (p.level[0][first], p.half[0][first]);
+                if a == 0.0 && b == 0.0 {
+                    continue;
+                }
+                for j in 0..CLASSES {
+                    level[j] += a * p.level[1][j];
+                    half[j] += b * p.half[1][j];
+                }
+            }
+        }
+    }
+}
+
+/// [`play_by_blocks`], eight figures at a time where the processor can: the same bits.
+fn play(pairs: &[Pairs], ways: &Row, level: &mut [f32], half: &mut [f32]) {
+    #[cfg(target_arch = "x86_64")]
+    {
+        #[target_feature(enable = "avx2")]
+        fn wide(pairs: &[Pairs], ways: &Row, level: &mut [f32], half: &mut [f32]) {
+            play_by_blocks(pairs, ways, level, half);
+        }
+        if std::arch::is_x86_feature_detected!("avx2") {
+            // SAFETY: the processor has just said that it can.
+            return unsafe { wide(pairs, ways, level, half) };
+        }
+    }
+    play_by_blocks(pairs, ways, level, half);
+}
+
 fn one<B: Bucketer + Sync>(leaves: &TableLeaves<'_, B>, starts: &[At], hands: &[Vec<[Card; 2]>], seed: u64, ends: &mut Ends, sums: &mut Sums) {
     let mut rng = nlhe::Rng::new(seed);
     let mut draw = |n: usize| (rng.next_u64() % n as u64) as usize;
@@ -261,10 +334,12 @@ fn one<B: Bucketer + Sync>(leaves: &TableLeaves<'_, B>, starts: &[At], hands: &[
         }
     }
     let (mut levels, mut halves) = (vec![], vec![]);
+    let (mut level, mut half) = (vec![0f32; CELLS], vec![0f32; CELLS]);
+    let mut sides = vec![];
     for (n, &(node, depth)) in starts.iter().enumerate() {
         if n == 0 || starts[n - 1].0 != node {
-            ends.first.clear();
-            ends.second.clear();
+            ends.spots.clear();
+            ends.chances.clear();
             ends.lost.clear();
             ends.won.clear();
             leaves.ends_on(node, &board, ends);
@@ -278,25 +353,15 @@ fn one<B: Bucketer + Sync>(leaves: &TableLeaves<'_, B>, starts: &[At], hands: &[
             levels.push((won + lost) / 2.0);
             halves.push((won - lost) / 2.0);
         }
+        pairs(ends, &levels, &halves, &mut sides);
+        play(&sides, &board.ways[1], &mut level, &mut half);
         let out = &mut sums.won[n * CELLS..][..CELLS];
         for first in (0..CLASSES).filter(|&c| board.ways[1][c] > 0.0) {
-            let (mut level, mut half) = ([0f32; CLASSES], [0f32; CLASSES]);
-            for (t, second) in ends.second.iter().enumerate() {
-                let come = ends.first[t][first];
-                if come == 0.0 {
-                    continue;
-                }
-                let (a, b) = (come * levels[t], come * halves[t]);
-                for j in 0..CLASSES {
-                    level[j] += a * second[j];
-                    half[j] += b * second[j];
-                }
-            }
             let row = first * CLASSES;
             let (mut by_first, both) = (0f32, &mut sums.both[n]);
             for j in 0..CLASSES {
                 let (w, s) = (weight[row + j], share[row + j]);
-                let won = w * (level[j] + (2.0 * s - 1.0) * half[j]);
+                let won = w * (level[row + j] + (2.0 * s - 1.0) * half[row + j]);
                 out[row + j] += won;
                 by_first += won * s;
                 both[0][j] += f64::from(won * s);

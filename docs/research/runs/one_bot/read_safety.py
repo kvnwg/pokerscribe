@@ -1,6 +1,6 @@
 """Reads the rows of safety.sh: python3 read_safety.py [again=DIR] FILE [FILE ...]        (ATTACKER-SLOT.jsonl)
 
-again=DIR: the bot with both comes from there, played again on the same cards by safety_again.sh, and what that changed is told.
+again=DIR: the two open bots come from there, played again on the same cards by safety_again.sh, and what that changed is told.
 
 Arm 0 is the searcher alone: what the bot is for somebody it has no notes about. Arm 1 is the bot with both, its notes fooled, arm 2 the council alone with the same
 notes. Every figure is what the attacker wins more a hand than from five plain files, in big blinds, by the forks. The error is over the sets of notes.
@@ -28,11 +28,11 @@ for path in paths:
     who, slot = re.search(r"(\w+)-(\d+)\.jsonl$", path).groups()
     rows = [json.loads(line) for line in open(path)]
     if again and who != "thinkers":
-        new = {r["number"]: r["arms"][0] for r in map(json.loads, open(f"{again}/{who}-{slot}.jsonl"))}
+        new = {r["number"]: r["arms"] for r in map(json.loads, open(f"{again}/{who}-{slot}.jsonl"))}
         assert sorted(new) == sorted(r["number"] for r in rows), f"{path}: other table numbers"
         was[who][int(slot)] = [r["arms"][1] for r in rows]
         for r in rows:
-            r["arms"][1] = new[r["number"]]
+            r["arms"][1:] = new[r["number"]]
     by[who][int(slot)] = rows
 # The council among five that think and have none. The error is over the sessions.
 thinkers = [r for x in by.pop("thinkers", {}).values() for r in x]

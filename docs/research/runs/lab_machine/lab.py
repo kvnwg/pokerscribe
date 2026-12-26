@@ -1,6 +1,6 @@
 """A test on the big rented machine that needs only its own script (README.md)::
 
-    L=docs/research/runs/lab_machine/lab.py; J=the job's folder, with its plan.json
+    L=docs/research/runs/lab_machine/lab.py; J=the job's folder, with its plan.json, or another plan of that folder by its name, as folder/other.json
     python3 $L --job $J price             # the steps, their minutes, the money, and what an hour costs
     python3 $L --job $J try DIR [STEP..]  # the same job here in miniature ($0): the plan's own small files and sizes, results and page in DIR. Again with the same DIR it goes on; new sizes want a new one
     python3 $L --job $J commands          # LAUNCH.md with this job's names in it
@@ -51,10 +51,11 @@ TEXT, SMALL = (".py", ".sh", ".txt", ".json", ".csv"), 1e6
 SHARED = "lab"              # the one folder, and its files are after-lab--... in the bucket
 JUDGING = P.S.R.RANGES["judging"]
 small_run = False           # True in `try`
+plan_file = "plan.json"
 
 
 def plan() -> dict:
-    with open(os.path.join(P.JOB, "plan.json"), encoding="utf-8") as f:
+    with open(os.path.join(P.JOB, plan_file), encoding="utf-8") as f:
         p = json.load(f)
     wrong = sorted(set(p) - PLAN) + sorted({k for s in p["steps"] for k in s} - STEP)
     if wrong:
@@ -66,8 +67,9 @@ def plan() -> dict:
     return p
 
 
-def job(folder: str) -> None:
-    P.JOB = os.path.abspath(folder)
+def job(at: str) -> None:
+    global plan_file
+    P.JOB, plan_file = os.path.split(os.path.abspath(at)) if at.endswith(".json") else (os.path.abspath(at), "plan.json")
     P.NAME = plan()["name"]
     P.EXAMPLE, P.SETTINGS, P.CONFIG, P.load = os.path.join(HERE, "cloud-lab.env.example"), f"cloud-{P.NAME}.env", f"{P.NAME}.json", load
 
@@ -204,7 +206,7 @@ def digest(name: str, at: str = "", conf: str = P.CONF) -> str:
 
 def commands() -> str:
     with open(os.path.join(HERE, "LAUNCH.md"), encoding="utf-8") as f:
-        return f.read().replace("JOB", os.path.relpath(P.JOB, ROOT)).replace("NAME", P.NAME)
+        return f.read().replace("JOB", os.path.relpath(os.path.join(P.JOB, "" if plan_file == "plan.json" else plan_file), ROOT)).replace("NAME", P.NAME)
 
 
 # --- the answers ----------------------------------------------------------------------------------------------

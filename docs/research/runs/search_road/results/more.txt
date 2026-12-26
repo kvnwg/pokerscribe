@@ -1,0 +1,7 @@
+outside 0 699 full +1.91 ± 0.88 river +0.92 ± 0.83
+outside 700 1399 full +1.94 ± 0.76 river +0.22 ± 0.61
+outside 1400 1999 full +3.01 ± 0.80 river +2.61 ± 0.88
+without the best and worst 1 in 100 table numbers: +1.85 ± 0.32 ; median 0.66 ; biggest [188, 192, 208, 298] smallest [-161, -122, -111, -96]
+formula cut to 450: full gap -16.61 ± 6.20 2.68 chips +19.25 ± 6.40
+chips against forks, first arm of 10 rows: sum of squares 13.5
+hands with thinking 0.1717
