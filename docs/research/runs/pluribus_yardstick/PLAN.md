@@ -126,4 +126,10 @@ Asked for by the manager at 12:23 UTC, after the first look. $0, three free mach
 - The first and the second half of the hands (every machine's numbers in their order, cut in the middle), because `full`'s loss sat in the second half alone.
 - D's figure beside `full`'s -3.51 ± 1.11. The hands are others, so the difference carries both errors.
 
+**The practice, 12:34 UTC. Nobody looked at who won.**
+
+- **The new engine is the old one:** 100 hands that the frozen engine had played (two table numbers of `among-yards`, one each of `among-ours`, `outside` and `formula`) came out the same to the last digit, forks and all. It thinks about five times faster on them.
+- **80 hands a row: `d-among-yards` missed one limit by a hair,** a spread of 1.55 big blinds where 1.5 is allowed. `odd` 0 and the chips 1.3 errors from the forks. `yard-among-d` passed (1.09, `odd` 0, 0.4 errors).
+- **400 hands a row, played because of that, as at the weak tables this morning: both pass.** Spread 1.01 and 1.05, `odd` 0, the chips 1.1 and 0.0 errors from the forks. The limit wasn't changed. One larger pot weighs a lot in 80 hands. That a second, longer practice decided is a choice made after seeing the first one miss, so it is written down here.
+
 **What it can't see:** the two are relatives with the same book. It says nothing about strangers, and nothing about the real Pluribus by itself. In the estimate it takes the place of `full`'s figure in the line "face to face" for D, by the same steps as before.
