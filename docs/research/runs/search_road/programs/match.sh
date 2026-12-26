@@ -22,6 +22,8 @@ row() { # the file in the seat, the table, the seed, further options
     coarse)     P=${A:?}; TABLE="strong:${B:?}"; S=1318937;;
     fcpa6)      P=${BIG:?}; TABLE=fcpa6; S=1318940; arms="$FULL@$P";;
     wide-t)     P=${BIG:?}; TABLE=wide-t; S=1318941; arms="$FULL@$P";;
+    slow-turn)  P=${BIG:?}; TABLE="strong:${B:?}"; S=1318942
+                arms="$FULL@$P,over:streets=flop+turn+river&live=$LIVE&stop=$STOP/0.02&iters=1000/1000/1000&blind=0.2@$P";;
     guess)      P=${BIG:?}; TABLE="strong:${B:?}"; S=1318939
                 arms="${FULL%0.2}0.05@$P,$FULL@$P,${FULL%0.2}0.5@$P,$FULL/0.6@$P";;
     *) echo "no row is called $1"; exit 1;;

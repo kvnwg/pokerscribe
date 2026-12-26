@@ -14,26 +14,29 @@
 | **B** | The outside bot's file in its small form, 200 card groups. Somebody else's program, tree, sizes and card groups. In plain play it is 1.23 ± 0.10 ahead of `big-tree` |
 | **O** | A stranger of our own making (`other.bps`): `big-tree`'s tree, its own 60 card groups, 40 minutes of training. A weaker player |
 | **A** | A coarse lab file (`base.bps`): the same tree, 60 other card groups, 40 minutes |
-| **`full`** | Search on the flop, turn and river in pots of two. Leaf values on the spot, no tables: @LIVE@ on the flop, @LIVE_TURN@ on the turn, the river to its end. 20% blind guess |
+| **`full`** | Search on the flop, turn and river in pots of two. Leaf values on the spot, no tables: `98/16/s60` on the flop (98 turn and river cards, 16 partners a hand, 60 classes of hands made for the flop), `48/16/s60` on the turn, the river to its end. The solves stop at 0.4% of the pot. 20% blind guess |
 | **`river`** | Search on the river alone, the kind that failed in the exam on R4. It explains, it decides nothing |
 
 Both searchers sit on the same file and are priced on the same hands.
 
-**How it is counted:** by `../exam/thinker/README.md`. The searcher plays its hands. Wherever its mix of moves differs from its file's, both are played out @PAIRS@ times with the file in the seat. The sum is on average exactly what search wins. The figure is "all hands averaged"; the plain chips on the same cards stand
-beside it as a check. The unit of the error is a table number (@HANDS@ hands).
+**How it is counted:** by `../exam/thinker/README.md`. The searcher plays its hands. Wherever its mix of moves differs from its file's, both are played out 1,000 times with the file in the seat. The sum is on average exactly what search wins. The figure is "all hands averaged"; the plain chips on the same cards stand
+beside it as a check. The unit of the error is a table number (20 hands).
 
 | Row | In the seat | The five others | Seed | What for | Hands |
 | --- | --- | --- | --- | --- | --- |
-| `outside` | `big-tree` | B | 1,318,932 | **decides** | @N1@ |
-| `strangers` | `big-tree` | O | 1,318,931 | a brake | @N2@ |
-| `formula`, `amateur`, `learned` | `big-tree` | weak players, tuning seed 1,316,700 | 1,318,934 to 936 | a brake | @N3@ each |
-| `copies` | `big-tree` | itself | 1,318,933 | explains | @N4@ |
-| `fine-other` | B | O | 1,318,938 | explains: the other fine file | @N5@ |
-| `coarse` | A | B | 1,318,937 | explains: a coarse file | @N6@ |
-| `fcpa6`, `wide-t` | five times `big-tree` | the usual attacker, alone, who knows the bot he sits with, search and all | 1,318,940 and 1,318,941 | a first look, explains | @N8@ |
-| `guess` | `big-tree` | B | 1,318,939 | explains, last: other blind shares (0.05, 0.5, and 0.2 with 0.6 after an odd size) beside `full` on the same hands | @N7@ |
+| `outside` | `big-tree` | B | 1,318,932 | **decides** | 40,000 (2,000 table numbers) |
+| `strangers` | `big-tree` | O | 1,318,931 | a brake | 20,000 |
+| `formula`, `amateur`, `learned` | `big-tree` | weak players, tuning seed 1,316,700 | 1,318,934 to 936 | a brake | 6,000 each |
+| `copies` | `big-tree` | itself | 1,318,933 | explains | 6,000 |
+| `coarse` | A | B | 1,318,937 | explains: a coarse file | 4,000 |
+| `fcpa6`, `wide-t` | five times `big-tree` | the usual attacker, alone, who knows the bot he sits with, search and all | 1,318,940 and 1,318,941 | a first look, explains | 10,000 and 1,000 |
+| `slow-turn` | `big-tree` | B | 1,318,942 | explains: `full` with the turn solved to its end, beside `full` on the same hands | 4,000 |
+| `guess` | `big-tree` | B | 1,318,939 | explains, last: other blind shares (0.05, 0.5, and 0.2 with 0.6 after an odd size) beside `full` on the same hands | 6,000 |
 
-`outside` is played first and to its end, then the brakes.
+The pieces and settings stand in `programs/parts.sh`. `outside` goes first on the main machine and to its end. The other rows go to helper machines if some are free, else after it, in the order of this table.
+
+**The size of `outside`:** in practice hands the win of a hand spreads by 0.4 to 1.2 big blinds. At 0.7 an error of 0.35 needs 40,000 hands, about 8 core hours, or two hours on this machine. The practice run among five of the outside bot (seed 1,318,952) must see a spread under 1.0, or the size is raised here before the first counted hand.
+@PRACTICE@
 
 ## How it is read (written before any counted hand)
 
@@ -47,7 +50,7 @@ Only `full` is judged. The rows are opened once, when `outside` has its full len
 
 `outside` decides alone because it is the only strong stranger here. That was the independent reviewer's advice (`REVIEW_1.md` on `claude/weak-seats-1`). `strangers` learned for 40 minutes: winning from it is easy.
 
-@CHANCES@
+**What this rule does, reckoned:** with an error of 0.35 a search that truly wins 2 gets its yes nearly always, 1.5 in 92 of 100 on the first reading (99 with the second), 1 in 50 (62). One that truly wins nothing gets a yes in fewer than 1 of 100, and a no at once in 81.
 
 **Before it is read:** `odd` must be 0 in every row (the bot, asked about all its hands at once, says the same for the one it holds). The plain chips on the same cards must lie within 3 errors of the forks. If not, the instrument is looked at first and nothing is read as a result.
 

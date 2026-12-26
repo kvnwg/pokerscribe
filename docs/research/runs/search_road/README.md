@@ -60,7 +60,8 @@ Search on the flop stops at the turn card. For "the hand goes on from here" it n
 
 - **Does the trainer's six-fold speed-up of 24 December help the tables?** By reading the code, no. That speed-up came from threads that no longer fight over the same rows. The table job never shared rows: each piece adds up its own sums. Not measured.
 - **Where the prices in (a) come from:** R4's job was measured in a dry run and reckoned at 45,999 starts, 249 core hours, 5.0 hours, $7.64. `big-tree` has 118,590 starts of the turn with two players (counted, `leaf_ways count`) and more decisions behind each.
-- **The turn needs help too.** Solved to the end of the hand it takes 14 to 31 s on one core. `live-turn=` stops it at the river card with the same kind of values: @@TURN@@
+- **The turn needs help too.** Solved to the end of the hand it took 14.9 s in the check below, on 4 busy cores. `live-turn=48/16/s60` stops it at the river card with the same kind of values, and took 1.8 s. On 20 real turns of `big-tree` one move of the fast turn gives up 0.4 ± 0.0% of the pot, of the full solve 0.3 ± 0.0%, of the file 0.8 ± 0.1%. The
+  rule written before allowed 0.5% more, so **the test plays the fast turn**. The reviewer's stricter judge, which holds a player's whole turn fast, sees more: 1.4 ± 0.2 against 0.6 ± 0.0% on six turns of another file. So a small row of the test plays both on the same hands.
 
 ## 2. The weak point: what search believes about the others' hands
 
@@ -80,8 +81,9 @@ weighted by what the search really played. Then the others' hands are mixed with
 
 - X32's file had 10 card groups and a short training. It plays badly after the flop, so search had much to repair, more than the wrong guess costs. River search on such a file wins among strangers too (+1.8 ± 0.3), and among five of the outside bot (+2.2 ± 0.5).
 - The outside bot's file has 200 groups and a long training. On its river little is left to repair (0.2 to 1.3 at the very most), and the wrong guess eats it.
-- `big-tree` is a fine file. So the honest forecast for its **river** is the outside bot's, not X32's.
-- **The flop and the turn are the hope.** On paper they hold 63% of what search repairs. The guess is younger there, and nobody has measured them on a fine file. That is what the lab test below asks.
+- **`big-tree` lies between the two, nearer the good end.** At first I expected it to be like the outside bot's file, because it is trained as long. The river's truth test read tonight says otherwise (`../search_next/river/truth/BIG_TREE_RESULTS.md`, on the manager's branch): today's river search wins 1.35 ± 0.27 at `learned`, 1.36 ± 0.33 at `formula`,
+  0.99 ± 0.54 at `amateur` and 2.29 ± 0.30 among copies. With the others' true hands it would be 2.5 to 6.3. Its table among five of the outside bot, the one that matters here, isn't read yet.
+- **The flop and the turn come on top.** On paper they hold 63% of what search repairs. The guess is younger there, and nobody has measured them on a fine file. That is what the lab test below asks.
 
 **Is X32's +4.33 ± 1.69 worth believing?** As "search helps a coarse file among strangers", yes: 2.6 errors, and river search has shown the same with a much smaller error. Its size, no: with its 16 pairs of trainings as the unit the error is 1.9, two of its four strangers gave nothing (0.0 ± 4.2 and -1.1 ± 3.5), the file was
 coarse, and no attacker played. For `big-tree` it says next to nothing.
@@ -141,7 +143,7 @@ The plan with its rule is `PLAN.md`, written before any counted hand. In short:
 
 | Point | What I did with it |
 | --- | --- |
-| 1. Flop and river without the turn as an arm, or show that the turn got cheap | Shown: @@TURN_SHORT@@ So the arm is left out. The program can play it (`streets=flop+river`) |
+| 1. Flop and river without the turn as an arm, or show that the turn got cheap | Shown: the turn takes an eighth of the time now (section 1). So the arm is left out. The program can play it (`streets=flop+river`) |
 | 2. Pots of three as a third arm | Left out tonight. The values on the spot exist for two players only, the older version needs tables for its flop, and its ban stands until four points are shown (`../search_next/river/BAN.md`) |
 | 3. A better reading of the others, a blind share that grows | In, as the last row of the test (`guess`): four blind shares on the same hands among the outside bot, one of them larger after an odd bet size. It explains and decides nothing. Reading big pots by the plain file is left out: it is what search does already, by the file under it |
 | 4. How good is search on the real file, no file names in the script, the small form | In: section 1 is measured on `big-tree` itself in its small form. The script takes all files by name from outside |
@@ -157,6 +159,6 @@ Block 1,318,911 to 1,318,960, "search-road", in `docs/research/seeds.json`, regi
 | 1,318,912 | training the lab file that gets search (60 card groups) |
 | 1,318,913 and 1,318,914 | training the stranger, and its own card groups |
 | 1,318,921 to 1,318,925 | comparing ways to get leaf values |
-| 1,318,931 to 1,318,941 | the lab test, a seed a row (`PLAN.md`) |
+| 1,318,931 to 1,318,942 | the lab test, a seed a row (`PLAN.md`) |
 | 1,318,951 to 1,318,960 | practice and speed, never counted |
 | the rest | held |
