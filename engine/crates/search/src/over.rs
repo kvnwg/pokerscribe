@@ -189,7 +189,7 @@ impl Named {
                     rule.get_or_insert_default().upto = share.ok_or(format!("upto={value}: a share, such as 0.05"))?;
                 }
                 "menu" => menu = Some(value.to_string()),
-                "told" => told = Some(value.to_string()),
+                "told" => told = Some(value.replace("%26", "&").replace("%40", "@")),
                 "stop" => settings.read_stops(value)?,
                 "live" => settings.live = Some(How::parse(value).map_err(|e| format!("live={e}"))?),
                 "live-turn" => settings.live_turn = Some(How::parse(value).map_err(|e| format!("live-turn={e}"))?),
@@ -1131,6 +1131,8 @@ mod tests {
         let read = |over: Over<Toy>| over.start_ranges(&PublicState::new(&sized), Street::River, me);
         assert_eq!(read(toy("iters=300/1000").told(Arc::new(Toy))), read(toy("iters=300/1000")));
         assert_eq!(Named::parse("streets=river&told=plcp:B?tables=D@call").unwrap().told.as_deref(), Some("plcp:B?tables=D"));
+        // A name with an `&` or an `@` of its own is written with %26 and %40.
+        assert_eq!(Named::parse("streets=river&told=yardstick:%40blueprint:B?tables=D%26map=1@call").unwrap().told.as_deref(), Some("yardstick:@blueprint:B?tables=D&map=1"));
         assert!(["blind=0.2", "odd=raise", "safe=0.5"].iter().all(|x| Named::parse(&format!("streets=river&told=call&{x}@call")).is_err()));
     }
 
