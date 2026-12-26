@@ -1,6 +1,6 @@
 # ANCHORED: how far should the bot move away from its book?
 
-**Under way (26 December 2026, 02:50 UTC). This page is the plan, written before the first counted hand.** $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
+**Under way (26 December 2026, 02:35 UTC). This page is the plan, written before the first counted hand.** $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
 per 100 hands).
 
 ## In very plain words
@@ -65,7 +65,7 @@ them, only to explain: A with the quick thinker's guess (`odd=all`, no blind sha
 | Confirm | the outside bot | 1,319,443 | 4,000 |
 | Confirm | the other five | 1,319,444 to 448 | 2,000 each |
 
-**The heats, written at 03:50 UTC, before seed 1,319,437 was opened** (from practice hands that are never counted, table below): A at 1, 4 and 16 bb, B at 0.5, 1, 2 and 4 bb. Beside them the two explaining ones, `odd=all&step=1` and `odd=all`, both without the blind share.
+**The heats, written at 03:43 UTC, before seed 1,319,437 was opened** (from practice hands that are never counted, table below): A at 1, 4 and 16 bb, B at 0.5, 1, 2 and 4 bb. Beside them the two explaining ones, `odd=all&step=1` and `odd=all`, both without the blind share.
 
 Practice, wins more than the plain file (seeds 1,319,464 to 466; 1,200 to 3,000 hands a table, so only good enough to pick a range):
 
@@ -106,7 +106,7 @@ an attacker has less to take. Of the two, the one with the higher figure at the 
 
 - **03:23 UTC, before any of these seeds was opened: the three weak rows of question 2 aren't played here.** The exam's trial measured the same quick thinker on `big-tree` there with three times the hands (branch `claude/exam-thinker-lines-6`, `../exam/thinker/results/part-6/`, seeds
   1,319,527 to 529; its lines were read again here and give the same figures). Today's river search is measured at these tables by question 3 anyway. The time goes to question 3.
-- **03:50 UTC, before the choosing seeds were opened: a stop that can only say no.** A yes needs at least 1 more than today's search among five of the outside bot. If on the choosing seed no setting that is still in reaches 1 even with 2 of its (paired) errors added, the answer is no and the confirming
+- **03:43 UTC, before the choosing seeds were opened: a stop that can only say no.** A yes needs at least 1 more than today's search among five of the outside bot. If on the choosing seed no setting that is still in reaches 1 even with 2 of its (paired) errors added, the answer is no and the confirming
   seeds and the attackers aren't played. It can't make a yes easier. The outside bot's table is played first, because it decides this.
 - For the same reason as the first point `amateur` is played first of the five other tables when choosing. It is where the quick thinker lost most. The rule stays as it was.
 

@@ -59,6 +59,20 @@ def split(hands, numbers, forks, name_of, order=None):
     return parts
 
 
+def change(i, j):
+    """What playing KINDS[i] in the place of KINDS[j] is."""
+    if i == 4:
+        return "a bet the file hardly makes"
+    if i == 3:
+        return "another size" if j >= 3 else "bets more"
+    if j >= 3:
+        return "bets less"
+    return "calls more" if i == 2 else "folds more" if i == 0 else "other"
+
+
+CHANGES = ["bets less", "bets more", "another size", "a bet the file hardly makes", "calls more", "folds more"]
+
+
 def pot(f):
     for top in [5, 10, 20, 40, 80]:
         if f.pot < 100 * top:
@@ -91,6 +105,7 @@ def main():
         kinds = split(hands, numbers, two, lambda f: [(f"{KINDS[i]} for {KINDS[j]}", v, 1) for i, j, v in f.kinds])
         kinds = dict(sorted(kinds.items(), key=lambda x: -sum(v[0] for v in x[1].values())))
         show("river of two, the bot's move for the file's", hands, numbers, kinds)
+        show("river of two, the same in six kinds", hands, numbers, split(hands, numbers, two, lambda f: [(change(i, j), v, 1) for i, j, v in f.kinds], CHANGES))
         moved = [f.apart for n in numbers for f in two[n]]
         if moved:
             print(f"  at a fork on the river of two the mixes are {100 * sum(moved) / len(moved):.0f}% apart on average")
@@ -110,6 +125,15 @@ def main():
                     parts[key][n] = (a + f.value, b + 1)
         print()
         show(f"{names[0]}, river of two, by what {names[1]} does in the same hand", hands, numbers, parts)
+        a, b = [{n: {} for n in numbers} for _ in range(2)]
+        for by, forks in ((a, all_forks[0]), (b, all_forks[1])):
+            for n in numbers:
+                for f in forks[n]:
+                    if f.street == 3 and f.players == 2:
+                        by[n][f.deal] = by[n].get(f.deal, 0.0) + f.value
+        both = [(a[n].get(d, 0.0), b[n].get(d, 0.0)) for n in numbers for d in a[n].keys() | b[n].keys()]
+        x, y, xy = (sum(p[i] * p[j] for p in both) for i, j in ((0, 0), (1, 1), (0, 1)))
+        print(f"  hand by hand the two wins go together with a correlation of {xy / math.sqrt(x * y):+.2f}")
         m, e = mean([(own[n][0] - own[n][1]) / hands for n in numbers])
         print(f"\n{names[0]} minus {names[1]}: {m:+.2f} ± {e:.2f}")
 
