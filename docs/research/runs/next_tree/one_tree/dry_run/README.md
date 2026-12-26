@@ -30,6 +30,14 @@ tail -3 ~/one-tree-dry/reports/steps.txt
 
 **The kit closes after step 4.** Step 5 is the whole run that `LAUNCH.md` asks for before a launch with `five`. It was planned for the afternoon here; there it is done sooner.
 
+**The last look, on the commit that will be launched** (new, 11:05 UTC). When this kit is on main and one tree has won, or sooner for the one that leads: a checkout of that very commit, the same folder, and the tree's name behind it. It builds the program again if anything under `engine` has changed, runs that tree from start to end, and ends with `THE LAST LOOK HAS PASSED`, the tree and the commit. About 25 minutes (estimated):
+
+```
+setsid nohup bash docs/research/runs/next_tree/one_tree/dry_run/elsewhere.sh ~/one-tree-dry five > ~/one-tree-dry-last.txt 2>&1 < /dev/null &
+```
+
+**Why:** the first program there was built from commit d097a390. Since then #423 and #424 have changed main's engine. None of it is in the training's code, so this is insurance, not a repair. The four steps above don't wait for it. The script builds the program again by itself as soon as the checkout has a newer engine.
+
 **Where the reports go:** the folder `~/one-tree-dry/reports` (small texts), into `docs/research/runs/next_tree/one_tree/dry_run/reports/` of your own branch, please once after step 4 and once at the end. After a `FAILED` right away. Then `~/one-tree-dry` can go.
 
 **Passed with `six`, from start to end, on the second try.** The first try found a real fault, which would have cost the whole training after a Spot stop (below). It is mended and tested.

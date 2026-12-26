@@ -218,11 +218,149 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 
 ## Part E. The exam and the check for holes
 
-**Their kits aren't there yet.** They are the next thing this session builds, for the new file by its own record (D1), and their steps come here in the same form. They are needed at about 18:00 UTC at the earliest, after D2 and D3: both take 64 vCPUs, so neither fits beside the training or beside the other.
+**In this order: the exam, then the check for holes, and that one only if the exam says yes.** Both take 64 vCPUs, so neither fits beside the training or beside the other. D2 must have said `DONE` and D3 nothing.
 
-| | Machine | Price, estimated |
-| --- | --- | --- |
-| The exam: the file alone and with today's council | c4a-highcpu-64 | about $2.10, up to $4 with the larger tables |
-| The check for holes (BR6), if the exam says yes | `five` c4a-standard-64: it learns every line by itself, 12.1 billion numbers | about $2.20 to $2.60 |
+| | Kit | Machine | Expected | Cap |
+| --- | --- | --- | --- | --- |
+| **The exam:** the new file alone against `big-tree` alone, and with today's council on it against our best bot | `../../exam/fourth/`, built and tried on 25 December | c4a-highcpu-64 | about $3.90, two and a half hours | **$4.50** |
+| **The check for holes** (BR6) in the new file's own tree | `holes/PLAN.md` here | c4a-standard-64 | about $2.60, an hour and a half | **$5.00** |
 
-The judging seeds come from the manager alone (`README.md`, part 6).
+The exam's own text on this case is `../../exam/fourth/PLAN.md`, "A new file of ours in the same exam". It uses the judging seeds 1,316,722 to 1,316,724 once and for good. **If another exam has taken them by then, the manager gives new ones,** and until then nothing is launched.
+
+**E1. The two pages.** Name, bytes and sha256 come from the training's record. Nothing is typed.
+
+```bash
+cd ~/pokerscribe && git switch main && git -c gc.auto=0 -c maintenance.auto=false pull --ff-only && git switch -c one-tree-pages && python3 docs/research/runs/next_tree/one_tree/prepare.py pages ~/one-tree-1/results
+```
+
+It must say `wrote docs/research/runs/exam/fourth/new_file.json and` ... `holes/steps.json`. If the result had said `NO EXAM before the manager has seen this`, it refuses: with the manager's yes the same command again, their words in quotes behind it.
+
+**E2. Both pages to main,** by a pull request with green checks. No other change to `engine` or `tools` between this and E9.
+
+```bash
+cd ~/pokerscribe && git add docs/research/runs/exam/fourth/new_file.json docs/research/runs/next_tree/one_tree/holes/steps.json && git commit -m "The one tree's file sits the exam: its page, and the page of the check for holes" && git push -u origin one-tree-pages
+```
+
+After the merge:
+
+```bash
+cd ~/pokerscribe && git switch main && git -c gc.auto=0 -c maintenance.auto=false pull --ff-only && git status --short
+```
+
+### The exam
+
+**E3. Its settings.** It must print `ready`, then `sources match` with the commit and `The new file five` (or `wide`) `sits too, alone and with today's council`.
+
+```bash
+cd ~/pokerscribe && python3 docs/research/runs/exam/fourth/prepare.py settings && python3 docs/research/runs/exam/fourth/prepare.py sources
+```
+
+**E4. The files in the bucket.** It must end with `all 7 files are there`.
+
+```bash
+cd ~/pokerscribe && python3 docs/research/runs/exam/fourth/prepare.py files
+```
+
+**E5. The checks.** `leftovers`: no machine, no disk. `check`: `all checks passed`. The dry launch: `cap $4.50` and `(c4a-highcpu-64, SPOT)`. If today's price is above `SPOT_PRICE_PER_HOUR`, today's goes into that settings file.
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-fourth.env leftovers
+```
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-fourth.env check
+```
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-fourth.env launch --dry-run | grep -v "^would upload"
+```
+
+**E6. Launch. This spends the money.** In the background, never under a 10-minute limit. It must end with `created`.
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-fourth.env launch
+```
+
+At once, in its own window, until it says that the run finished:
+
+```bash
+cd ~/pokerscribe && mkdir -p ~/exam-fourth && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-fourth.env recover 2>&1 | tee -a ~/exam-fourth/recover.log
+```
+
+**E7. The answer.** During the run it says what is missing. There is no answer before the last table.
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-fourth.env artifacts --download ~/exam-fourth/results --only 'exam-*.json'
+```
+
+```bash
+cd ~/pokerscribe && python3 docs/research/runs/exam/fourth/prepare.py result ~/exam-fourth/results
+```
+
+Only the row of the file **alone** can say that it is the better file. **If it isn't adopted, it ends here: no check for holes, and today's bot stays.** What to do if something isn't as it must be stands in `../../exam/fourth/LAUNCH.md`, at its end.
+
+**E8. Nothing may stand there any more.** Then the ledger, B0's rows and the spend, as in that page's steps 9 and 10.
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-fourth.env leftovers
+```
+
+### The check for holes, if the exam said yes
+
+**E9. Its price, then its settings.** First `cap $5.00` and about 93 minutes. Then `ready: br6`, and `sources match` with the commit.
+
+```bash
+cd ~/pokerscribe && python3 docs/research/runs/exam/after/prepare.py --job docs/research/runs/next_tree/one_tree/holes price
+```
+
+```bash
+cd ~/pokerscribe && python3 docs/research/runs/exam/after/prepare.py --job docs/research/runs/next_tree/one_tree/holes settings && python3 docs/research/runs/exam/after/prepare.py --job docs/research/runs/next_tree/one_tree/holes sources
+```
+
+```bash
+cd ~/pokerscribe && python3 docs/research/runs/exam/after/prepare.py --job docs/research/runs/next_tree/one_tree/holes files
+```
+
+The last one must say `all 1 files are there`.
+
+**E10. The checks,** as in E5: nothing stands there, `all checks passed`, `cap $5.00` and `(c4a-standard-64, SPOT)`.
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-one-tree-holes.env leftovers
+```
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-one-tree-holes.env check
+```
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-one-tree-holes.env launch --dry-run | grep -v "^would upload"
+```
+
+**E11. Launch. This spends the money.** Then `recover` in its own window, as in E6.
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-one-tree-holes.env launch
+```
+
+```bash
+cd ~/pokerscribe && mkdir -p ~/one-tree-holes && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-one-tree-holes.env recover 2>&1 | tee -a ~/one-tree-holes/recover.log
+```
+
+**E12. The answer:** `No hole` or `A HOLE`. **If it says `A HOLE`, the owner hears that first and at once.**
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-one-tree-holes.env artifacts --download ~/one-tree-holes/results --only 'after-*.[jt]*'
+```
+
+```bash
+cd ~/pokerscribe && python3 docs/research/runs/exam/after/prepare.py --job docs/research/runs/next_tree/one_tree/holes result ~/one-tree-holes/results
+```
+
+**E13. Nothing may stand there any more,** and both results and prices go into `experiments.md` and `MANAGER.md`, "Spend".
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-one-tree-holes.env leftovers
+```
+
+**The file becomes ours only by the owner's word,** after the exam's yes and `No hole`. Then `BEST` in `tools/exam/make_config.py` changes, by a pull request.

@@ -1,6 +1,10 @@
 # One tree, trained once at full size: the proposal ($0 so far, nothing launched)
 
-**ONE TREE KIT: NOT CLOSED YET (10:49 UTC, 26 December).** Nothing is launched, nothing rented. `five` is in the kit beside `wide`, counted, with its price and its cap, and the real trainer has started, saved and gone on with it (10:49 UTC, `dry_run/start-five.json`). **What is missing before it closes: the dry run with `wide`,** on another machine since 10:45 (`dry_run/README.md`), probably until about 12:15. `five`'s whole run follows it there.
+**ONE TREE KIT: NOT CLOSED YET (11:09 UTC, 26 December).** Nothing is launched, nothing rented. **What is missing before it closes: the dry run with `wide`,** on another machine (`dry_run/README.md`). It stopped at 10:53 because that machine is faster than my rehearsal expected. Mended at 10:57, no fault of the kit.
+
+**LAUNCH PAGE READY (11:09 UTC): `LAUNCH.md`.** Part A can be done on the Mac as soon as the kit is closed and on main: about 20 minutes, $0, for both trees at once. Then one command is left. The exam's steps and those of the check for holes stand there too, and both have their kits.
+
+**The owner has said yes at 10:49 UTC,** as the manager reported it: "i approve all the runs, including the big one", with its exam and its check for holes. It starts only when one tree has clearly won by the rules as written. The lines below are what stood before that yes.
 
 **The raise to 6 is out, and with it the tree `six`** (read at 09:10 UTC, `../../shared_tree/DECIDE.md`, "ANSWER"): knowing a first raise to 6 blinds costs 3.02 ± 0.20 bb/100 at the weak tables, at one kind 4.26, and brings nothing among strangers (-0.16 ± 0.16). The exam refuses a file that loses 2 at any kind. **So the choice is `five` or `wide`.** `five` is `six` without that raise.
 
@@ -141,9 +145,9 @@ Spent so far of the audit's $170: about $23. Of the $30 in it for the faster tra
 
 **What a reader can't check from here,** so don't lose time on it:
 
-- Google's prices (Spot and standard, machine and disk). Read on its pages on 24 and 25 December 2026, and `check` and step 4 of `LAUNCH.md` look again before a launch.
+- Google's prices (Spot and standard, machine and disk). Read on its pages on 24 and 25 December 2026. Whoever launches types today's in (`LAUNCH.md`, A2).
 - Google's limits for this project: 72 vCPUs at a time, 500 GB of this disk, the disk's highest speed for its size. And whether a machine is free on the day.
-- What lies in the bucket: R4's and `big-tree`'s files. Step 3 looks.
+- What lies in the bucket: R4's and `big-tree`'s files. `LAUNCH.md`, A2, looks.
 - What the owner's Mac holds: the card tables, the account lines and the settings of an earlier run. Step 2 looks.
 - Figures measured on earlier rented machines: `big-tree`'s speed and memory, 134.8 GB of memory as the system counts it, 75 MB a second to the bucket. They stand in `../../big_tree/` and `../../trainer_hands/full_size/`.
 - **The speed of `five` at full size** is reckoned from the lab's pairs. The job measures it in its first minutes and stops if it is under the limit.
@@ -237,15 +241,15 @@ BR6 is the check for holes: it learns against the finished file. **Against a sha
 
 | | Machine | Time | Price |
 | --- | --- | --- | --- |
-| The exam: the file alone and with today's council, as the third exam | 128 GB, $1.53 an hour with everything | 82 minutes then | **about $2.10.** With the larger tables of the fourth exam's plan up to $4 |
-| BR6 in its own tree, a job of its own | 256 GB, about $1.75 an hour | 59 to 73 minutes, and 17 for the start and the end | **about $2.20 to $2.60** |
-| **Together** | | | **about $4.30 to $6.60,** two caps |
+| The exam: the file alone against `big-tree` alone, and with today's council against our best bot. The fourth exam's kit has this case (`../../exam/fourth/PLAN.md`, "F") | 128 GB, $1.53 an hour with everything | 154 minutes | **about $3.90,** cap $4.50 |
+| BR6 in its own tree, a job of its own | 256 GB, about $1.75 an hour | 59 to 73 minutes, and 20 for the start and the end | **about $2.30 to $2.70,** cap $5.00 (`holes/PLAN.md`) |
+| **Together** | | | **about $6.20 to $6.60,** two caps |
 
 The exam's machine is too small for this BR6. There the exam says so on its page instead of trying, and BR6 runs as a second job, as it did for `big-tree`. **The exam needs the shared tree's engine too:** today's refuses a shared tree with limps.
 
 ## 7. What has to happen before a launch
 
-The six conditions at the top of this page, and the owner's yes. The shared tree's engine and its page `trees.txt` are on main (07:45 UTC), and all three menus there are this kit's, word for word (step 0 compares them again).
+The six conditions at the top of this page. The shared tree's engine and its page `trees.txt` are on main (07:45 UTC), and all three menus there are this kit's, word for word (`prepare.py ahead` compares them again).
 
 **Does `five` need a dry run of its own, or is `six`'s enough? It needs one,** although it is the same program with one size less in the tree:
 
@@ -255,7 +259,7 @@ The six conditions at the top of this page, and the owner's yes. The shared tree
 
 **When:** on another machine since 10:45 UTC, right after `wide`'s run there (`dry_run/README.md`): first a short look (`dry_run/start.py`: the real trainer with `five`'s tree counts the places, trains, saves, and goes on in an empty folder that holds only what the bucket would have), then the whole run. So the finer-cards test here isn't held up.
 
-If the engine or the job's code changes once more before the launch, one more dry run, an hour and $0.
+If the engine or the job's code changes once more before the launch, one more dry run, $0 and about 25 minutes on the other machine: `dry_run/README.md`, "The last look".
 
 `LAUNCH.md` has the steps.
 
@@ -264,11 +268,12 @@ If the engine or the job's code changes once more before the launch, one more dr
 | | |
 | --- | --- |
 | `tools/full_size/one_tree.py`, `tests/test_one_tree.py` | The config: the trees as text, the limits, the seeds |
-| `form.json`, `one-tree-full.json` | The choice (empty until step 0), and the plan |
+| `form.json`, `one-tree-full.json` | The choice and the plan, for the record: they are filled in after the launch. The launch itself takes the tree from `prepare.py choose` |
 | `REVIEW.md` | The fresh reader's two looks and what was done |
 | `chances.py` | The chance that the exam adopts the file, from the lab's figures |
 | `counts.txt`, `exact_sizes.rs` | The engine's count of the places, and the program for the tree that BR6 trains |
 | `prepare.py`, `cloud-one-tree-1.env.example`, `LAUNCH.md` | The launch steps |
+| `holes/` | The check for holes in the new file, a job of its own |
 | `dry_run/` | The dry run and its report |
 
 Seeds: 1,319,721 to 1,319,727 (training, four matches, fcpa6, off6), 1,319,728 the dry run, from the block `next-tree-learners` in `docs/research/seeds.json`. No judging or held-out seed is used.

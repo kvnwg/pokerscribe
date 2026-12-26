@@ -453,3 +453,86 @@ sys.exit(1)
             return
         time.sleep(0.1)
     raise AssertionError("the trainer's stand-in is still running")
+
+
+# --- the exam and the check for holes: two pages from the training's record ------------------------------------------
+
+BYTES = {"five": 10_996_000_000, "wide": 22_760_000_000}
+
+
+@pytest.fixture
+def trained(made, tmp_path, monkeypatch):
+    """A training that has ended, its small results on the Mac, and pages of their own for what is written."""
+    def of(name, words="DONE. For the exam: x"):
+        made.choose(name, "a page", made.conf)
+        files = [{"file": f"one-tree-{n}.bps", "bytes": BYTES[name] + n, "sha256": f"{n % 10}" * 64} for n in MC.AT]
+        down = tmp_path / "down"
+        down.mkdir(exist_ok=True)
+        (down / "s1b-bp2-summary.json").write_text(json.dumps({"complete": True, "training": {"files": files}}))
+        monkeypatch.setattr(made.STEPS, "result", lambda *_: words)
+        return str(down), files[-1]
+    (tmp_path / "holes").mkdir()
+    monkeypatch.setattr(made.exams, "NEW_FILE", str(tmp_path / "new_file.json"))
+    monkeypatch.setattr(made, "HOLES", str(tmp_path / "holes" / "steps.json"))
+    made.of = of
+    return made
+
+
+@pytest.mark.parametrize("name", ["five", "wide"])
+def test_the_exam_and_the_check_for_holes_get_the_file_from_the_record(trained, tmp_path, monkeypatch, name):
+    down, last = trained.of(name)
+    assert f"{last['bytes']:,} bytes" in trained.pages(down, conf=trained.conf)
+    cfg = trained.exams.two_councils()          # as the exam's own kit makes it, from the page
+    assert cfg["files"][name] == {**last, "cards": "k200", "read": "never-all-in+near-all-in"}
+    assert {name, f"{name}-council"} <= set(cfg["rows"]) and cfg["rows"][name]["best"] == trained.exams.BEST and cfg["rows"][f"{name}-council"]["through"] == name
+    # The check for holes asks what the exam asks, on a machine where it fits.
+    job = trained.exam.Job(json.loads(json.dumps(cfg)), str(tmp_path / "job"), text="", blueprint="/bin/blueprint")
+    job.threads, said = 64, {}
+    monkeypatch.setattr(job, "run_one", lambda what, cmd, **more: said.update(cmd=[str(c) for c in cmd]) or (_ for _ in ()).throw(trained.exam.Failed("enough")))
+    w, fixed = job.where(name), job.where("r-plus")
+    game = {"buckets": [200, 200, 200], "actions": 60949741, "groups": 1} if name == "five" else None
+    monkeypatch.setattr(trained.exam, "game_of", lambda path: game if path == w["path"] else {})
+    monkeypatch.setattr(trained.exam.os.path, "getsize", lambda path: {w["path"]: last["bytes"], fixed["path"]: 5881958696}[path])
+    needs = trained.exam.own_tree_needs(w["path"], fixed["path"])
+    monkeypatch.undo()
+    with open(tmp_path / "holes" / "steps.json") as f:
+        s = json.load(f)["steps"][0]
+    job.run_one = lambda what, cmd, **more: said.update(cmd=[str(c) for c in cmd]) or (_ for _ in ()).throw(trained.exam.Failed("enough"))
+    with pytest.raises(trained.exam.Failed):
+        job.respond(name, needs["times"])
+    fill = {"{program:blueprint}": "/bin/blueprint", "{file:%s}" % name: w["path"], "{cards:%s}" % name: w["cards"], "{scratch}/answer.bps": os.path.join(job.work, "answer.bps"), "{threads}": "64"}
+    assert [fill.get(x, x) for x in s["runs"][0]["cmd"]] == said["cmd"] and abs(s["gb"] - needs["gb"]) < 0.1
+    assert s["limit"] * 60 >= needs["seconds"] - 10 and s["expects"] < s["minutes"] < s["limit"]
+
+
+def test_the_check_for_holes_is_a_whole_job(trained, tmp_path, monkeypatch):
+    down, last = trained.of("five")
+    trained.pages(down, conf=trained.conf)
+    for x in ("cloud-one-tree-holes.env.example", "readers.py"):
+        shutil.copy(os.path.join(FOLDER, "holes", x), tmp_path / "holes")
+    spec = importlib.util.spec_from_file_location("holes_prepare", os.path.join(kit.RUNS, "exam", "after", "prepare.py"))
+    P = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(P)
+    P.job(str(tmp_path / "holes"))
+    (tmp_path / "mac").mkdir()
+    (tmp_path / "mac" / P.OLD).write_text("PROJECT=p\nBUCKET=bucket-b\nSERVICE_ACCOUNT=a@b\n")
+    assert P.settings(str(tmp_path / "mac")) == "ready: br6" and "together about 93 minutes and $2.71, cap $5.00" in P.price()
+    s = cloud.load(str(tmp_path / "mac" / "cloud-one-tree-holes.env"), environ={}, require_file=True)
+    assert s.problems(for_launch=False) == [] and (s.RUN_NAME, s.MACHINE_TYPE, float(s.BUDGET_USD)) == ("one-tree-holes", "c4a-standard-64", 5.0)
+    assert s.values["REUSE_ARTIFACTS"] == [f"one-tree-1:{last['file']}"] and s.values["TRAINER_FILES"] == ["~/abstraction/k200"]
+    assert float(s.TRAINER_MEMORY_GB) >= json.load(open(tmp_path / "holes" / "steps.json"))["steps"][0]["gb"] and s.disk_needed_gb() <= int(s.DISK_SIZE_GB)
+    (tmp_path / "after-br6.json").write_text(json.dumps({"state": "done", "tries": 1, "seconds": 4000}))
+    for won, word in ((6.1, "No hole"), (6.3, "A HOLE")):
+        (tmp_path / "after-br6--answer.jsonl").write_text(json.dumps({"iterations": 7460000000, "train_seconds": 4000.0, "value": {"bb_per_100": won, "std_err": 0.4}}))
+        assert word in P.result(str(tmp_path))
+
+
+def test_no_page_without_a_training_that_is_done_or_against_a_doubt(trained):
+    down, _ = trained.of("five", "NOT FINISHED")
+    with pytest.raises(SystemExit, match="the training isn't done"):
+        trained.pages(down, conf=trained.conf)
+    trained.STEPS.result = lambda *_: "DONE. For the exam: x\nNO EXAM before the manager has seen this: why"
+    with pytest.raises(SystemExit, match="the manager looks at that first"):
+        trained.pages(down, conf=trained.conf)
+    assert not os.path.exists(trained.HOLES) and not os.path.exists(trained.exams.NEW_FILE)
+    assert trained.pages(down, "the manager, 18:10 UTC: go on", trained.conf).startswith("wrote")
