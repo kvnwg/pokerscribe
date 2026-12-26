@@ -34,7 +34,7 @@
 //! - `step=HEAT`, `anchor=HEAT`: near the file ([`crate::anchor`]), a step from it or a solve that pays for leaving it. HEAT in big
 //!   blinds, or `5%` of the pot. `floor=SHARE`: the least the file's chance of a move counts as (default 0.01). River only;
 //! - `known=SHARE`: the solve as ever, but a move that the file makes more rarely than this with the hand isn't played, and its share goes
-//!   to the hand's other moves. River only;
+//!   to the hand's other moves. On every searched street;
 //! - `menu=NAME`: the table menu of a solve's bets (default the file's own for one of our files, else `six-lean`).
 //!
 //! `blind=X/Y`, `odd=` and `safe=` guess the others' hands in another way (`docs/research/runs/search_next/river/better/PLAN.md`). They are off
@@ -50,7 +50,7 @@ use abstract_game::Offers;
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Chips, Street};
 
-use crate::anchor::{Anchor, Near, Way};
+use crate::anchor::{known, Anchor, Near, Way};
 use crate::agent::{extras_for, plan_probs, Bounded, Plan, CACHE_ENTRIES};
 use crate::cards::{blocked, card_mask, combo_cards, combo_index, NUM_COMBOS};
 use crate::floor;
@@ -190,8 +190,8 @@ impl Named {
             (_, Some(_)) => return Err("floor= goes with step= or anchor=".into()),
             _ => {}
         }
-        if near.is_some() && (flop || turn || guess.safe.is_some()) {
-            return Err("step=, anchor= and known= are for streets=river, without safe=".into());
+        if near.is_some_and(|n| guess.safe.is_some() || n.way != Way::Known && (flop || turn)) {
+            return Err("step= and anchor= are for streets=river, and none of step=, anchor= and known= goes with safe=".into());
         }
         if flop != settings.live.is_some() || settings.live_turn.is_some() && !turn {
             return Err("live= goes with a searched flop, which needs it, and live-turn= with a searched turn".into());
@@ -433,6 +433,19 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         rows
     }
 
+    /// `known=`: takes the moves that the strategy makes more rarely than `least` out of the searcher's play ([`known`]). A decision that was
+    /// already played stays as it was played.
+    fn keep_known(&self, solve: &mut StreetSolve, inputs: &Inputs<'_>, least: f64) {
+        for (id, node) in solve.tree.nodes.iter().enumerate() {
+            let Kind::Decision { player, actions, .. } = &node.kind else { continue };
+            if *player != inputs.searcher || inputs.frozen.iter().any(|f| f.0 == node.path) || solve.strategy[id].is_empty() {
+                continue;
+            }
+            let file = self.read_rows(&solve.tree, &inputs.extras, id, &solve.combos[*player]);
+            known(&mut solve.strategy[id], &file, actions.len(), least);
+        }
+    }
+
     /// The solve that plays the decision at `public` and where in it that is, or `None`: the strategy plays it.
     fn plan(&self, public: &PublicState<'_>) -> Option<Plan> {
         let (me, street, history) = (public.current_player()?, public.street(), public.history());
@@ -479,7 +492,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                         bounded.keep[1 - player] = Some(&every);
                     }
                     let read = |t: &StreetTree, id: usize, c: &[usize]| self.read_rows(t, &inputs.extras, id, c);
-                    bounded.anchor = self.near.map(|near| {
+                    bounded.anchor = self.near.filter(|n| n.way != Way::Known).map(|near| {
                         let heat = near.chips(start_state.pot() as f64, start_state.big_blind() as f64);
                         Anchor { way: near.way, heat, floor: near.floor, file: &read }
                     });
@@ -492,7 +505,12 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                         _ => solve_late_street(&*self.menus, &self.settings, &inputs, &bounded),
                     };
                     match solved {
-                        Ok(s) => Arc::new(s),
+                        Ok(mut s) => {
+                            if let Some(Near { floor, .. }) = self.near.filter(|n| n.way == Way::Known) {
+                                self.keep_known(&mut s, &inputs, floor);
+                            }
+                            Arc::new(s)
+                        }
                         Err(e) => {
                             if e.is_bound() {
                                 self.caches.lock().unwrap().short.insert(key, true);
@@ -755,6 +773,9 @@ mod tests {
             assert!(near(bad).is_err(), "{bad}");
         }
         assert!(Named::parse("streets=turn+river&step=1@call").is_err());
+        assert!(Named::parse("streets=turn+river&anchor=1@call").is_err());
+        let all = Named::parse("streets=flop+turn+river&live=98/16/s60&blind=0.2&known=0.01@call").unwrap();
+        assert_eq!((all.flop, all.turn, all.near.unwrap().way), (true, true, Way::Known));
         let all = Named::parse("streets=river&odd=all@call").unwrap().guess;
         assert_eq!(all, Guess { any_raise: true, every_raise: true, ..Guess::default() });
     }

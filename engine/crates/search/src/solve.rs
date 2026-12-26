@@ -1132,12 +1132,10 @@ fn solve_late(
     }
     let unit = game.tree.nodes.len() as u64 * (out.combos[0].len() + out.combos[1].len()) as u64;
     let (iterations, capped) = extras.bound.iterations(unit, iterations)?;
-    if extras.anchor.is_some() {
+    if let Some(anchor) = &extras.anchor {
         if out.street != Street::River || extras.safe.is_some() || extras.restrict.is_some() || !settings.rake.is_none() {
             return Err(SolveError("play near the file is for the river, without a safeguard, a restriction or a rake".into()));
         }
-    }
-    if let Some(anchor) = extras.anchor.as_ref().filter(|a| a.way != crate::anchor::Way::Known) {
         let played = crate::anchor::play(&game, &converted.ids, tree, &out.combos, inputs.searcher, anchor, iterations, target);
         out.strategy = (0..tree.nodes.len())
             .map(|id| match tree.nodes[id].kind {
@@ -1182,16 +1180,6 @@ fn solve_late(
             _ => Vec::new(),
         })
         .collect();
-    if let Some(anchor) = &extras.anchor {
-        let me = inputs.searcher;
-        for (id, n) in tree.nodes.iter().enumerate() {
-            if let Kind::Decision { player, actions, .. } = &n.kind {
-                if *player == me && game.frozen_at(converted.ids[id]).is_none() {
-                    crate::anchor::known(&mut out.strategy[id], &(anchor.file)(tree, id, &out.combos[me]), actions.len(), anchor.floor);
-                }
-            }
-        }
-    }
     out.iterations = solution.iterations;
     out.exploitability = solution.exploitability;
     out.solver_nodes = game.tree.nodes.len();

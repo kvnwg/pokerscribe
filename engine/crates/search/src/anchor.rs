@@ -14,7 +14,7 @@
 //! A move that the file plays more rarely than [`Anchor::floor`] with a hand counts as played that often, so that it can be found at all.
 //!
 //! And the plainest of all, [`Way::Known`]: the ordinary solve, but a move that the file plays more rarely than `floor` with a hand isn't
-//! played ([`known`]).
+//! played ([`known`]). It doesn't need the river: [`crate::over::Over`] does it on every street it searches, after the solve.
 //!
 //! **The solve.** At a decision the best mix against fixed values Q is known: file x e^(Q / heat). Each round plays that against the mean
 //! of the values so far (later rounds count more), one player after the other, and the answer is the mean of the rounds, as in CFR.
@@ -104,7 +104,7 @@ pub fn play(game: &Game, ids: &[usize], tree: &StreetTree, combos: &[Vec<usize>;
     match anchor.way {
         Way::Step => step(game, file, me, anchor.heat, anchor.floor),
         Way::Solve => solve(game, file, anchor.heat, anchor.floor, most, target),
-        Way::Known => unreachable!("it plays the ordinary solve"),
+        Way::Known => unreachable!("an ordinary solve, and `known` afterwards"),
     }
 }
 
