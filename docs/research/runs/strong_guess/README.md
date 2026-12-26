@@ -1,9 +1,35 @@
-# STRONG GUESS: the guess is wrong mostly about the turn, and the 20% of "any hand" is a third of the cost
+# STRONG GUESS: doubt about each move loses money, dropping the 20% of "any hand" wins +0.5 of 4.6. Nothing yet comes near a third
 
-**Step 1, 26 December 2026, 03:55 UTC: the first answer, on lab tables. Not yet on our best file.** $0, one free machine, seeds 1,319,201 to 1,319,240. The plan below was
-written and pushed before any counted figure.
+**26 December 2026, 05:15 UTC. Lab tables, not yet our best file.** $0, one free machine, seeds 1,319,201 to 1,319,240. The plan below was written and pushed before any counted
+figure.
 
-**REQUEST: a machine with our best file (big-tree) and the outside bot.** One command, about 70 minutes on 4 cores (`outside:` takes what `outside_bot/small/get.sh` made):
+## Step 2, first ideas
+
+A lab file in the seat, 9,000 hands a table (777 and 765 rivers), seed 1,319,211. bb/100 won over today's guess, one standard error. "Doubt": this share of the time a move says nothing
+about the hand, before the flop / on the flop / on the turn.
+
+| Guess of the others' hands | Five of the outside bot | Five copies |
+|---|---:|---:|
+| The real hands (what is there to win) | +4.61 ± 0.48 | +1.10 ± 0.15 |
+| **Our file, no "any hand"** | **+0.46 ± 0.14** | **+1.09 ± 0.15** |
+| Our file, 5% "any hand" | +0.38 ± 0.10 | +0.84 ± 0.13 |
+| Our file, 10% "any hand" | +0.23 ± 0.07 | +0.60 ± 0.08 |
+| Doubt 0.05 / 0.2 / 0.22, no "any hand" | +0.28 ± 0.08 | +0.25 ± 0.07 |
+| Doubt 0.1 / 0.4 / 0.45, no "any hand" | -0.15 ± 0.13 | **-0.87 ± 0.11** |
+| Doubt 0.1 / 0.4 / 0.45, 5% "any hand" | -0.25 ± 0.15 | -1.07 ± 0.12 |
+| A library of four files, 20% "any hand" | -0.04 ± 0.16 | |
+| A library of four files, no "any hand" | +0.38 ± 0.15 | |
+
+1. **Doubt by street: no.** It brings the guess nearer to the real hands in bits (2.0 to 1.8), and it loses money. The reason: "the move says nothing" adds weak hands. The others' average hand at the river beats 68% of
+   all hands. Our file's own guess says 68%, today's guess with 20% "any hand" says 65%, and doubt says 65% too. Money hangs on how strong the others are, more than on which cards they hold.
+   My advice of 03:55 UTC to put doubt in was wrong.
+2. **A library of four files: no gain in money**, though it is the nearest guess of all (1.6 bits).
+3. **Our file's guess has no lean.** Without "any hand" it is right on average after every line of play I looked at (checks, calls and bets on each street, small and big pots). So there is no simple correction to learn.
+4. **Dropping "any hand" wins a little here.** On our best file the tries of 24 December already found at most +0.13 ± 0.08 for a smaller share. It is there for safety, so its price is known, not its worth.
+
+The weak tables are playing now. After them: a solve of the turn beside the file, and what a twin of the stranger would win, which is the ceiling for any guess.
+
+**REQUEST (under way on another machine): our best file (big-tree) and the outside bot.** One command, about 70 minutes on 4 cores (`outside:` takes what `outside_bot/small/get.sh` made):
 
 ```
 bash docs/research/runs/strong_guess/programs/step1.sh FILE.bps CARD_TABLES outside:B-small.plcp:buckets-200 OUT
@@ -54,8 +80,6 @@ A move says something about the hand. Counted in bits, for each move by itself, 
 - **More files help, slowly.** Two files catch a third more than one. By the usual rule for averages (each two files agree about 40%), eight files with card groups of their own would catch twice as much as one, and no number of them more than 2.3 times.
 - A solve of the turn (Pluribus's way) reads as well as a file does, not better, and adds a little beside one. In our code today the others' moves are never read by the solve.
 - Blurring our own file over other card groups helps very little (0.11 to 0.12).
-
-**Next:** the ideas judged in bb/100: doubt about each move by street with a smaller share at the end, and a library of files with other card groups and other bet sizes (three are in training).
 
 ## The question
 

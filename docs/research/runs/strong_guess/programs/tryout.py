@@ -12,8 +12,9 @@ class Dump:
             raw = np.fromfile(f"{folder}/{t['number']}.f32", dtype=np.float32)
             for r in t["rivers"]:
                 k = len(r["moves"])
-                p = raw[r["at"]:r["at"] + k * (self.n + 1) * 1081].reshape(k, self.n + 1, 1081).astype(np.float64)
-                self.rivers.append(dict(r, number=t["number"], p=p))
+                at = r["at"] + 1081
+                p = raw[at:at + k * (self.n + 1) * 1081].reshape(k, self.n + 1, 1081).astype(np.float64)
+                self.rivers.append(dict(r, number=t["number"], p=p, strong=raw[r["at"]:at].astype(np.float64)))
 
 def product(ps, start=None):
     w = np.ones(1081) if start is None else start.copy()

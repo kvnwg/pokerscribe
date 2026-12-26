@@ -25,10 +25,10 @@ index ecbbb4898..682364a16 100644
  # A bot that remembers its players (exam::forks).
 diff --git a/engine/crates/exam/examples/readings.rs b/engine/crates/exam/examples/readings.rs
 new file mode 100644
-index 000000000..074462543
+index 000000000..b50f9bf65
 --- /dev/null
 +++ b/engine/crates/exam/examples/readings.rs
-@@ -0,0 +1,130 @@
+@@ -0,0 +1,135 @@
 +//! How several files read the others' moves, beside the player's real chances: raw numbers to try guesses on, without any search.
 +//!
 +//! ```text
@@ -37,7 +37,7 @@ index 000000000..074462543
 +//!
 +//! The first FILE sits in the seat and is played plain, as in the example `truth`: the same SEED, numbers and HANDS give the same rivers. TABLE as there.
 +//! Standard output: a JSON line for each table number, with what the others did in every hand and how well each file foretold it, and an entry for each
-+//! river of two. OUT/NUMBER.f32 holds, river by river and move by move, the chance of each of the 1,081 hands to make the move: by the player itself, by each FILE, by the first
++//! river of two. OUT/NUMBER.f32 holds, river by river, how strong each of the 1,081 hands is on the board (the share of all hands it beats) and then, move by move, the chance of each of the 1,081 hands to make the move: by the player itself, by each FILE, by the first
 +//! FILE blurred over the groups of each of the CARD_TABLES, and by a solve of
 +//! the flop and the turn with these OPTIONS (as in an `over:` name) on the seat's file.
 +
@@ -84,7 +84,12 @@ index 000000000..074462543
 +        };
 +        let mut theirs = Moves::of(start, seat, &self.files[0], &own, &self.files[1..]);
 +        let solved = self.solver.as_ref().map_or(0, |s| theirs.solve(&s.beside(None), HERO));
-+        let mut rows = Vec::new();
++        // How strong each hand is at the river: the share of all hands it beats, a tie counting half.
++        let ranks: Vec<_> = hands.list.iter().map(|h| h.iter().chain(start.board()).fold(eval::Hand::new(), |x, &c| x.add(eval::Card::from_index(c).expect("a card"))).eval()).collect();
++        let mut sorted = ranks.clone();
++        sorted.sort_unstable();
++        let below = |r| (sorted.partition_point(|x| x < r) + sorted.partition_point(|x| x <= r)) as f32 / 2.0 / sorted.len() as f32;
++        let mut rows: Vec<f32> = ranks.iter().map(below).collect();
 +        for m in &theirs.list {
 +            let like: Vec<Vec<f64>> = self.like.iter().map(|g| regroup(&m.ours, &start.board()[..m.board], g)).collect();
 +            let solve = self.solver.as_ref().map(|_| m.solve.as_ref().unwrap_or(&m.ours));
