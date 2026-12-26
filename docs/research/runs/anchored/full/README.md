@@ -138,3 +138,21 @@ other machines; `formula` 0 to 499, `amateur` and `learned` 0 to 449, as many as
 
 **What the exact attacker says about the turn: not known, and too big for tonight.** The program works on the river only. For the turn it would have to work out our river play after every line of the turn and for each of 48 river cards. The 407 rivers above took 0.8 core hours for eight ways to play, so about 0.8 core seconds for one river and one way. Three ways, 150 turns, about 8 lines and 48 cards each make about 40 core hours, 7 with a sample of 8 cards, and new code with tests before that. So for D2 the flop and the turn
 are a guess from the river: the same solve and the same fence, so I expect the same order (fewer holes with only the bets held back), but nobody has measured it.
+
+## The deciding test said yes: where does `full` win? (09:10 UTC)
+
+`full` won its test at 09:00 UTC (`claude/search-road-1`): +2.25 ± 0.47 at `outside`, no brake. Its rows, street by street (`streets.py`), bb/100 more than the plain file:
+
+| Table | Everything | Flop | Turn | River | The river's search alone |
+| --- | --- | --- | --- | --- | --- |
+| `outside`, 40,000 hands | **+2.25 ± 0.47** | +0.40 ± 0.12 | **+0.98 ± 0.17** | +0.87 ± 0.42 | +1.18 ± 0.45 |
+| `strangers`, 20,000 | **+1.70 ± 0.60** | +0.31 ± 0.11 | **+1.29 ± 0.26** | +0.09 ± 0.53 | +0.24 ± 0.56 |
+| `learned`, 9,000 | **+5.48 ± 1.03** | **+3.15 ± 0.59** | +1.77 ± 0.53 | +0.56 ± 0.65 | +0.44 ± 1.02 |
+| `formula`, 10,000 | +2.77 ± 1.29 | **+2.69 ± 0.68** | +0.98 ± 0.71 | -0.90 ± 0.63 | +0.97 ± 0.88 |
+| `amateur`, 9,000 | -0.45 ± 1.50 | -0.63 ± 0.30 | +1.33 ± 0.68 | -1.15 ± 1.27 | -0.53 ± 0.86 |
+
+- **The turn wins at every table,** the flop at every table but `amateur`.
+- **The river is the weak street:** no clear win outside `outside`, and below zero at two weak tables (within the errors). That is where C's rule won most in the exact count (`../README.md`: `amateur` +2.72, our stranger +2.08 over today's river search). So if D is better than `full`, I expect it there first.
+
+**The order of reading, changed by the manager at 09:08 UTC, before anybody had seen a row of D or D2:** D is opened as soon as its `outside` rows are whole (about 10:00 UTC), with the weak rows it has by then, by the rule above. D2 stays as planned. **And who sits the exam is decided anew, because the bot that sits it has the council on top:** with the council, `full` loses 3.47 ± 1.03 at `amateur` (`claude/one-bot-1`), so it doesn't sit the exam as it is. D sits it if D is a yes at `outside` by the rule above **and** its best figure with the council on top is above -1 at each of the three weak kinds.
+The table "Who goes to the exam" above is read all the same and printed, but the manager's rule decides. Those rows with the council aren't played here.
