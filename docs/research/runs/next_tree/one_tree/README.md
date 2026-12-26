@@ -17,7 +17,7 @@ setsid nohup bash docs/research/runs/next_tree/one_tree/dry_run/elsewhere.sh ~/o
 **ONE TREE KIT WITH 200 GROUPS: CLOSED, and on main since #427 (`91683c0d6`).** Nothing is launched, nothing rented.
 
 - **All dry runs have passed, and both last looks with the small form** (`wide` 12:26, `five` 12:50 UTC, both on `01f82df7`). I have read the reports. `five`: 28,728,732 decision points, stopped at round 173,732 and gone on at that very round on an empty disk, the last file held up once and then sent, its small form 69 MB instead of 851 with not one of 425,336,075 numbers different.
-- **`changed.sh` says `NOTHING HAS CHANGED` for both trees on main as of #427.** So it can be launched from there at any minute. #428 changes the engine (more than 256 card groups), so once it is on main each tree needs one more last look. The manager has asked for them.
+- **It can be launched at any minute from #427:** there `changed.sh` says `NOTHING HAS CHANGED` for both trees. **Since #428 (13:11 UTC) main has another engine** (more than 256 card groups), so on main itself each tree needs one more last look first; the manager has asked for them. If the word comes before they have passed: `git switch --detach 91683c0d6` in place of `git switch main` and the pull in `LAUNCH.md`, A1, and nothing else is different.
 
 **LAUNCH PAGE READY 3f1807cce (11:10 UTC): `LAUNCH.md`.** Part A can be done on the Mac as soon as the kit is closed and on main: about 20 minutes, $0, for both trees at once. Then one command is left. The exam's steps and those of the check for holes stand there too, and both have their kits.
 
