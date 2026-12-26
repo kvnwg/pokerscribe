@@ -130,7 +130,7 @@
    "name": "small-steps-from-the-file",
    "worth": "big",
    "what": "Move away from the file only a little, and only where it pays, instead of a new solution of the whole river",
-   "figure": "read in part (06:03 UTC, 26 December): today's river search without the moves that the file makes under 1% of the time (known=0.01) wins 1.80 ± 0.12 instead of 0.92 ± 0.16 among five of the outside bot, on fresh cards. No by its own line (+0.88 ± 0.10 more, +1 was asked), but worth having wherever search plays. The same rule on all three streets plays the deciding test's hands; the weak tables and the attackers are open",
+   "figure": "the river part is read for the most part (06:52 UTC, 26 December): today's river search without the moves that the file makes under 1% of the time (known=0.01) wins 1.80 ± 0.12 instead of 0.92 ± 0.16 among five of the outside bot, and it helps most at weak tables: amateur +2.71 ± 0.36 (today's search -0.01), formula +1.36 ± 0.29 (+0.21), learned +2.03 ± 0.21 (+1.61). No by its own line at the outside bot (+0.88 ± 0.10 more, +1 was asked), but it goes wherever river search plays. The same rule on all three streets plays the deciding test's hands, read by 11:00 UTC. Our own stranger and the attackers are open",
    "where": "docs/research/runs/anchored/README.md on claude/anchored-1",
    "state": "running",
    "waits_for": [
@@ -318,8 +318,8 @@
    "name": "council-own-plan",
    "worth": "big",
    "what": "The council imagines us playing on by four simple plans; let our own file be a fifth",
-   "figure": "the hands before the flop that it folds and the one-week bot plays bring us 13.8 ± 3.1 per 100 hands at formula if our bot plays them, the council thinks -7.6 (05:34 UTC, 26 December); at amateur they bring nothing (+0.6 ± 4.1)",
-   "where": "docs/research/runs/week_bot/why/README.md on claude/week-bot-1",
+   "figure": "the hands before the flop that it folds and the one-week bot plays bring us 13.8 ± 3.1 per 100 hands at formula if our bot plays them, the council thinks -7.6. Built at 06:46 UTC on 26 December; practice shows no gain (-1.5 ± 2.3), because after the flop it bets less often. A second form, before the flop only, is judged on fresh cards",
+   "where": "docs/research/runs/council/own_plan/README.md on claude/cheaper-safety-1",
    "state": "running",
    "waits_for": [],
    "who": "claude/cheaper-safety-1 since 05:40 UTC on 26 December"
@@ -360,8 +360,8 @@
    "name": "hidden-holes",
    "worth": "big",
    "what": "Look for rare big holes in a bot that thinks: BR6 can't play against one",
-   "figure": "the exam's reviewer had a file with holes, called a thinker, passed by the exam's own judge. First a perfect opponent at spots that the bot really reached, then ABR6 against a copy",
-   "where": "docs/research/runs/exam/thinker/REVIEW.md on claude/exam-thinker-review-1",
+   "figure": "the finder works: on `big-tree` it finds a hole made on purpose with 17 errors (+2.49 ± 0.15 on the river, 06:38 UTC, 26 December). It looks at `big-tree` with and without the rules for tiny bets now, then at full search and the same without unpractised moves, unread until the deciding test is out",
+   "where": "docs/research/runs/exam/thinker/holes/README.md on claude/exam-thinker-review-1",
    "state": "running",
    "waits_for": [],
    "who": "claude/exam-thinker-review-1 since 04:26 UTC on 26 December"
@@ -423,13 +423,13 @@
    "name": "shared-tree",
    "worth": "big",
    "what": "Many more bet sizes before the flop with one shared tree after it (design B), with limps",
-   "figure": "places to train: 5.44 billion with two more re-raises and two more flop bets, 8.25 today; the lab plays tonight. The outside bot's whole lead, 1.23 ± 0.10, comes from sizes before the flop",
-   "where": "docs/research/runs/shared_tree/README.md on claude/shared-tree-1",
+   "figure": "read at 06:47 UTC on 26 December: no, a near miss. `rich` is +0.30 ± 0.14 among strangers (0.35 asked) and +0.84 ± 0.17 at weak tables, wide-T wins 39 ± 5 less; sharing alone costs nothing we can see (+0.10 ± 0.13); the open to 2 is worse and out. Next: `six` (`rich` with a first raise to 6 and a re-raise of 2 pots, 6.01 billion places) against `wide`, 160 minutes each on three machines",
+   "where": "docs/research/runs/shared_tree/README.md and DECIDE.md on claude/shared-tree-1",
    "state": "running",
    "waits_for": [
     "fast-trainer"
    ],
-   "who": "claude/shared-tree-1"
+   "who": "claude/shared-tree-1, the machines of claude/next-tree-lines-2 to -4 and claude/shared-tree-lines-2 and -4"
   },
   {
    "name": "real-people-in-the-exam",
@@ -534,13 +534,12 @@
    "name": "trainer-more-per-round",
    "worth": "middle",
    "what": "Several boards or opposing hands a round in the trainer",
-   "figure": "not measured; the fast trainer's speed-up shrinks from 23 times to about 4 with 200 card groups",
-   "where": "docs/research/runs/trainer_average/RESULTS.md, lines 63 to 65",
-   "state": "running",
+   "figure": "read at 06:53 UTC on 26 December: no. The best of eight ideas (five boards for whoever is all in) is worth about 10% more training at 200 card groups and costs 12% more time. With 10 blinds it is worth four times the training: a patch waits there for a tournament file",
+   "where": "docs/research/runs/trainer_more/README.md on claude/trainer-average-1",
+   "state": "done",
    "waits_for": [
     "night-look-read"
-   ],
-   "who": "claude/trainer-average-1 since 05:48 UTC on 26 December"
+   ]
   },
   {
    "name": "credit-that-grows",

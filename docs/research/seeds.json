@@ -1253,6 +1253,22 @@
       "use": "What the one-week bot does better than our file: attackers against it, trainings with one thing changed, longer training (claude/quick-bot-1, $0).",
       "registered_in": "docs/research/MANAGER.md",
       "date": "2026-12-26"
+    },
+    {
+      "name": "trainer-more-per-round",
+      "milestone": "later",
+      "seeds": [1319731, 1319740],
+      "use": "Whether a training round can do more for nearly nothing at 200 card groups (docs/research/runs/trainer_more/README.md, $0; the answer is no). 1,319,740 for the small trainings and their matches. A ten-blind game of all in or fold also used 1,319,741 to 1,319,751, outside this block, by mistake: training seeds of a toy game only. 1,319,731 to 1,319,739 were never used and may be given out again.",
+      "registered_in": "docs/research/runs/trainer_more/README.md",
+      "date": "2026-12-26"
+    },
+    {
+      "name": "small-bets-lab",
+      "milestone": "later",
+      "seeds": [1319761, 1319780],
+      "use": "What the two free rules for small bets cost among strangers, at the weak tables and against the attackers, on lab files ($0). Machines 2, 4 and 3 use 1,319,761 to 772.",
+      "registered_in": "docs/research/runs/adapting/small_bets_lab/README.md",
+      "date": "2026-12-26"
     }
   ]
 }

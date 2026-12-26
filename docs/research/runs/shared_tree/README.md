@@ -1,15 +1,52 @@
 # Many bet sizes before the flop, one shared tree after it
 
-**For Kevin, in plain words (26 December 2026, 00:00 UTC):**
+**ANSWER of the lab test (read once with all four machines, 26 December 2026, 06:47 UTC): NO, not proven.** No richer shared tree passes the rule, so this test proposes no full-size training. All figures: [`results/reading.txt`](results/reading.txt)
 
-- **The question:** the best free bot beats ours only because it bets sizes ours never learned, nearly all of them before the flop. Can ours learn many more sizes without becoming too big to train?
-- **The idea:** today every way of betting before the flop has its own copy of everything that comes after. That is why more sizes made the last attempt too big and too slow. Here, two hands that reach the flop with the same players, the same last raiser and about the same money left use **one** copy.
-- **What stood in the way:** the program refused this idea as soon as players may just call the big blind (limp), and our best bot's tree has such hands. **That is solved and tested.**
-- **Does it pay on paper? Yes.** With sharing, a tree that knows two more re-raise sizes and two more flop bets needs **34% less** memory than today's tree without them, and trains at about the same speed.
-- **One size is dear:** a second opening bet (2 big blinds beside 2.5) costs 15 times as much memory as all the other new sizes together.
-- **Is it stronger? Not known yet.** The lab trains tonight. First figures by about 12:00 UTC on 26 December. It costs $0, and nothing is bought.
+**In plain words:**
 
-The plan of the lab and its rule, written before any hand: `PLAN.md`.
+- **The idea:** today every way of betting before the flop has its own copy of everything that comes after. Here, two hands that reach the flop with the same players, the same last raiser and about the same money left use **one** copy. That leaves room for more bet sizes.
+- **Sharing alone costs nothing that we can see among strong players:** +0.10 ± 0.13 bb/100, with 37% less memory. One warning: the attacker with many bet sizes wins a little more from it, 10 ± 5 on top of 327.
+- **With the cheap extra sizes (`rich`) it looks a little better, but not clearly enough:** +0.30 ± 0.14 among strong strangers. The rule, written before, asked for 0.35. On all four machines it was ahead (+0.40, +0.23, +0.28, +0.31). At the weak tables it is ahead by 0.84 ± 0.17, and the attacker with many sizes wins 39 ± 5 less.
+- **With a second opening bet (`rich2`) it is worse:** -0.49 ± 0.15 among strangers and -1.59 ± 0.17 at weak tables. That idea is dropped for trainings of this length.
+- **What comes now:** the test that was planned before this reading (`DECIDE.md`). It holds a shared tree against `wide`, the plain bigger tree that has passed its own test. **Until that is read, `wide` stays the tree to propose.**
+
+| Minus today's tree (`mwi`), 40 minutes each, bb/100 | `mwi-s`: shared, same sizes | **`rich`: shared, more sizes** | `rich2`: and a second open |
+| --- | --- | --- | --- |
+| Places at 200 card groups (today's: 8.25 billion) | 5.20 | 5.44 | 9.15 |
+| **1. Among strangers** (at least 2.5 errors ahead) | +0.10 ± 0.13 | **+0.30 ± 0.14, 2.1 errors: no** | **-0.49 ± 0.15: no** |
+| The outside bot's small file | -0.00 ± 0.16 | +0.22 ± 0.19 | -0.34 ± 0.25 |
+| **2. `third`, sizes that nobody knows** (2 errors ahead) | +0.09 ± 0.15 | **+0.33 ± 0.17, 1.9 errors: no** | **-0.45 ± 0.19: no** |
+| **3. `lean`** (less 2 errors above -0.75) | +0.21 ± 0.25 | +0.37 ± 0.18: yes | **-0.69 ± 0.18: no** |
+| **4. Weak tables, mean** (not behind) | +0.16 ± 0.16 | **+0.84 ± 0.17: yes** | **-1.59 ± 0.17: no** |
+| Folk, formula, amateur, learned | +0.46, -0.47, +0.87, -0.21 (± 0.2 to 0.5) | +0.25, +0.89, +0.86, +1.37 (± 0.2 to 0.4) | **-5.90**, +0.23, -2.23, +1.55 (± 0.3 to 0.6) |
+| **5. fcpa6 wins more** (41.3 outright from today's) | +1.6 ± 0.8 | +0.7 ± 0.9: yes | -0.5 ± 1.1: yes |
+| **5. wide-T wins more** (326.5 outright) | **+10.0 ± 4.6** | **-39.1 ± 5.5: yes** | -47.4 ± 5.7: yes |
+| `lean` with resized bets (no rule) | +0.20 ± 0.22 | +0.63 ± 0.25 | +0.38 ± 0.26 |
+| Among strangers when both had 20 minutes (no rule) | +0.24 ± 0.13 | -0.09 ± 0.17 | -1.45 ± 0.21 |
+
+**How to read it:**
+
+- **`rich` is a near miss, and it stays a miss.** The rule isn't softened afterwards. It could not see a small lead well: a tree that is truly 0.5 ahead passes point 1 about 6 times in 7, one that is truly 0.3 ahead about 1 time in 3.
+- **What sharing costs: about nothing at this length, and the direction isn't in its favour.** `mwi-s` was 0.24 ahead after 20 minutes and is 0.10 ahead after 40. A change that small may be chance, but it goes the way I feared: a short training flatters a shared tree, because each place gets more visits. Whether today's tree catches up fully at full size isn't known.
+- **The extra sizes point the other way:** `rich` was level after 20 minutes and is 0.30 ahead after 40, although it made only 0.74 of today's rounds. It was still gaining.
+- **The richer tree's gain comes from the sizes, not from sharing,** as far as it can be told apart: `rich` minus `mwi-s` is +0.20 ± 0.14 among strangers, +0.68 ± 0.17 at weak tables, and wide-T wins 49 ± 5 less.
+- **`rich2` was the youngest file:** 0.57 of today's rounds in a bigger tree. Among strangers it went from 1.45 behind to 0.49 behind. So this says "not worth it at this length", not "never". Its big loss is at one kind, the folk.
+- **Not comparable with `wide`'s +1.26** (`../next_tree/longer/`): that had 36 card groups instead of 60 and four times the training. `DECIDE.md` compares the two directly.
+
+**How it ran** (million rounds in 40 minutes; every machine finished, no illegal move):
+
+| Machine | `mwi` | `mwi-s` | `rich` | `rich2` |
+| --- | --- | --- | --- | --- |
+| 1 | 32.1 | 34.1 | 24.0 | 17.8 |
+| 2 | 27.3 | 27.0 | 20.5 | 15.4 |
+| 3 | 36.2 | 35.0 | 27.3 | 20.6 |
+| 4 | 32.1 | 30.5 | 22.7 | 18.6 |
+
+- **The same training runs up to 15% faster or slower from hour to hour.** The order of the four changes from machine to machine, so no tree always had the quiet hours.
+- **Machine 1's `mwi-s` was trained twice,** because of a fault in my script (`PLAN.md`). Without machine 1, `rich` is +0.27 and `mwi-s` +0.07 among strangers: the same answer.
+- **My mistake after the reading (06:48 UTC):** clearing room on machine 1, I deleted its four finished 40-minute files instead of the 20-minute ones. Every row they played is saved, and no rule needs the files. Machines 2 to 4 aren't touched.
+
+The plan and its rule, written before any hand: `PLAN.md`. The rows: `lines/1/` here, the others on `claude/shared-tree-lines-2`, `-3` and `-4`.
 
 ## 1. Limps: what stood in the way
 
@@ -96,6 +133,8 @@ Asked by the manager. Tried on 26 December at 00:55 UTC with the search helper's
 
 Asked by the manager at 05:47 UTC on 26 December, **written before any row of the lab test was opened.** Three findings of the night came in: the bigger tree `wide` is 1.26 ± 0.11 ahead of today's among strangers once it is trained four times as long (`../next_tree/longer/`, branch `claude/next-tree-1`). A learner who may bet any size wins 389 from five of our file with large raises before the flop, and 257 with foreign sizes after it. And ordinary people who bet one big blind whenever they would check turn our file's +22 into -9 (both `../adapting/`, branch `claude/people-kind-1`).
 
+> **Changed at 06:59 UTC on 26 December, after this part was written:** the tree that is tested now is **`six`**: `rich` + a first raise to 6 + a re-raise of 2 pots, **without** the bet of one big blind. **6.01 billion places, 72 GB of numbers** ("Both" in the table). Two free rules for reading small bets close that hole at the table (`small-bets`, branch `claude/people-kind-1`), so the tree needn't pay for it. The second open is out as well, by the reading at the top. `DECIDE.md` has the test. The proposal itself is being written in `../next_tree/one_tree/` (branch `claude/next-tree-1`).
+
 **What each new size costs on top of `rich`** (5.44 billion places at 200 card groups):
 
 | Size | Places shared | More than `rich` | Without sharing |
@@ -126,8 +165,8 @@ Asked by the manager at 05:47 UTC on 26 December, **written before any row of th
 
 ## Limits of this page
 
-- **Sharing has a price that the lab must measure.** Lines that share a copy forget how the pot came about. L1 (16 December) saw no loss by 12 readings, but in another tree, without limps, and with the old trainer.
-- The speed table is rough. The trainings of the lab give the real figures.
+- **Sharing's price is measured for a short training only.** Lines that share a copy forget how the pot came about. The lab saw no loss among strangers after 40 minutes, and its small lead was shrinking.
+- The speed table of part 2 is rough. The rounds at the top are the real figures: `rich` makes 0.74 of today's rounds, not 0.97.
 
 ## Seeds
 
