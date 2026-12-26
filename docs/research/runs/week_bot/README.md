@@ -42,7 +42,7 @@ Its river solver takes 25 to 30 ms on an idle core; every other answer less than
 
 **Our side** is our real best bot: `big-tree` with today's council (`salt=1&home=seat&pays=0.06&credit=7.5`), and `big-tree`
 alone. The file is used in its small form (0.99 GB, every number the same as in the big one), with the 200 card groups built here.
-*Changed at 00:08 UTC on 26 December, before any hand was played*: the plan had a lab file trained in 40 minutes, because the real
+*Changed at 00:06 UTC on 26 December, before any hand was played*: the plan had a lab file trained in 40 minutes, because the real
 one wasn't to be had on this machine. Its training was stopped.
 
 **The unit** is a session of 300 hands; the error is the standard error over sessions. All-ins before the river count by their
