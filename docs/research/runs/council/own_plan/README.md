@@ -1,6 +1,6 @@
 # Two changes to the council, in one test: the fifth plan, and a new gate for raises
 
-**The answer so far (26 December 2026, 13:20 UTC): the fifth plan stops here; the new gate isn't read yet.** By equal safety the fifth plan is judged at a price of 0.09 a hand, and there it loses **1.09 ± 0.46** bb/100 to today's bot (mean of `formula` and `amateur`; section "The first look"). The plan itself works at `formula`, but its higher price costs more than it brings. The new gate is judged at 0.06, today's price, when all tables are played. The rest of this page is the plan, written on 26 December 2026 before any counted hand. $0, offline, our own programs only. It adopts nothing, changes no gate of the exam, and no bot plays otherwise unless its name asks for it.
+**The answer (26 December 2026, 14:01 UTC): no, twice. Neither change passes, and today's council stays as it is.** The new gate for raises, at today's price of 0.06, is only **0.35 ± 0.37** bb/100 ahead at the weak tables (2.5 errors asked) and clearly behind at `amateur`, by **2.70 ± 0.93**. The fifth plan stopped at the first look: at 0.09, the price its safety asks for, it loses **1.09 ± 0.46**. The rest of this page is the plan, written on 26 December 2026 before any counted hand. $0, offline, our own programs only. It adopts nothing, changes no gate of the exam, and no bot plays otherwise unless its name asks for it.
 
 **Two forms are judged, each alone against today's council, on the same cards:**
 
@@ -246,6 +246,26 @@ Both are close calls at 0.06. The bounds lie 0.35 above and 0.07 under the bar, 
 - **A price in between doesn't save it either.** On paper the bound is 14.19 at 0.065 and 12.22 at 0.07, so 0.07 would be as safe as today's bot. No hand was played at 0.07. On a straight line between the two prices that were, the plan would be about 0.1 ahead there: nothing.
 
 What would be a new question, and not this one: a safer way to pay for the fifth plan, or many more deals for the attackers' part. It would need its own rule and fresh cards. Nobody has started it.
+
+## The whole answer, read once (26 December 2026, 14:01 UTC): the new gate for raises doesn't pass
+
+400 sessions of 300 hands at each table, all paired, played on ten machines. Less today's bot, bb/100, the judged line in bold:
+
+| | `formula` | `amateur` | `learned` | `folk` | **Mean of the four** | Copies | Outside bot |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **The new gate at 0.06, priced** | +1.08 ± 0.68 | **-2.70 ± 0.93** | +0.09 ± 0.38 | +2.94 ± 0.82 | **+0.35 ± 0.37** | 0.00 | +0.02 ± 0.08 |
+| the same in chips | -0.24 ± 0.87 | -4.16 ± 1.28 | -0.06 ± 0.68 | +1.82 ± 1.47 | -0.66 ± 0.56 | 0.00 | +0.05 ± 0.19 |
+| at 0.09, priced (not judged) | -0.52 ± 0.74 | -4.17 ± 0.98 | -1.89 ± 0.55 | +2.01 ± 0.84 | -1.14 ± 0.40 | 0.00 | -0.02 ± 0.08 |
+| at 0.13, priced (not judged) | -2.79 ± 0.87 | -4.44 ± 1.04 | -3.27 ± 0.61 | -0.06 ± 0.89 | -2.64 ± 0.43 | 0.00 | -0.07 ± 0.10 |
+| today's bot more than the plain file | +17.21 ± 1.09 | +11.41 ± 1.33 | +8.55 ± 0.84 | +16.64 ± 1.12 | | 0.00 | +0.26 ± 0.13 |
+
+The rule's three points, word for word:
+
+1. **The price: 0.06,** as safe as today's bot (section "1. The price").
+2. **At the weak tables: no.** +0.35 ± 0.37, 0.9 errors above zero where 2.5 are asked. And `amateur` is clearly behind: 2.9 errors below zero, and with two errors more the gap is -4.56, under the -2 that is allowed.
+3. **Among strong players: yes.** Two errors off, nothing is under -0.33.
+
+**So the new gate stops: the raises that won in old rows don't win enough here.** It fails point 2 twice, by the mean and by `amateur`. The exam needs no line for it. Today's council stays as it is.
 
 ## What each choice may cost (safeguard 1)
 
