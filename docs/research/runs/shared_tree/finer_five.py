@@ -33,8 +33,15 @@ def weak(out, group, s, a, b):
     return None if None in (folk, kinds) else [(folk[0] + 3 * kinds[0]) / 4, math.hypot(folk[1], 3 * kinds[1]) / 4]
 
 
+HELPED = {"fine-2": "2", "fine-3": "2"}      # machine 2's and 3's second set counts only from the helper's folders, fine-2-set-2 and fine-3-set-2
+
+
 def sets(outs, group="late", last="learned"):
-    return [(o, p.rsplit("-", 1)[1][:-6]) for o in outs for p in sorted(glob.glob(f"{o}/{last}-{group}-*.jsonl"))]
+    name = lambda o: os.path.basename(os.path.dirname(os.path.abspath(o)))      # .../fine-2/out is "fine-2"
+    have = [(o, p.rsplit("-", 1)[1][:-6]) for o in outs for p in sorted(glob.glob(f"{o}/{last}-{group}-*.jsonl"))]
+    have = [(o, s) for o, s in have if HELPED.get(name(o)) != s]
+    seeds = [json.loads(open(f"{o}/{last}-{group}-{s}.jsonl").readline())["seed"] for o, s in have]; assert len(set(seeds)) == len(seeds), "the same set twice"
+    return have
 
 
 def lines(have, group, a, b):

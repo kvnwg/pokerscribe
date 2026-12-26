@@ -188,6 +188,8 @@ def test_the_council_is_the_frozen_one():
     ours = f"council:FILE?tables=DIR&{bots.READ}&map=1&{bots.COUNCIL}\n"
     assert ours in page("FROZEN_TINY_FIRST.md")
     assert "+tiny-first" in ours and ours.replace("+tiny-first", "") in page("FROZEN_PAYS.md")
+    mended = bots.Strategy.of(f"patched:FILE?tables=DIR|MEND?{bots.MEND_FROM}").council + "\n"
+    assert mended in page("FROZEN_BIG_RAISES.md") and mended.replace(f"&patch=MEND?{bots.MEND_FROM}", "") == ours
 
 
 @pytest.mark.parametrize("text, council, alone", [
@@ -203,6 +205,28 @@ def test_a_strategy_is_named_as_everywhere_in_the_engine(text, council, alone):
         council, alone = council if text.startswith("council:") else slashes(council), slashes(alone)
     assert (s.council, s.alone) == (council, alone)
     assert str(Path("/x/_"))[:-1] in s.problem()
+
+
+def test_the_mend_for_big_raises_is_played_when_it_lies_beside_the_file(tmp_path):
+    """One small file more in the bot's folder: then every form of our bot has it, the council and the search the very same."""
+    file, mend = tmp_path / "strategy.bps", tmp_path / bots.MEND
+    file.write_bytes(b"")
+    plain = bots.Strategy.of(str(file))
+    assert plain.mend is None and "patch" not in plain.council + plain.alone + plain.both and plain.problem() is None
+    mend.write_bytes(b"")
+    s = bots.Strategy.of(str(file))
+    with_it = f"{mend}?{bots.MEND_FROM}"
+    assert s.alone == f"patched:{plain.alone}|{with_it}" and s.council == plain.council.replace("&map=1", f"&map=1&patch={with_it}")
+    assert s.both == f"both:{s.council}|over:{bots.SEARCH}@{s.alone}"
+    assert (s.file, s.mend, s.problem()) == (file, mend, None)
+    # A whole name is taken as it is, and what was once named is found again.
+    assert bots.Strategy.of(plain.council).mend is None and bots.Strategy.of(s.alone).council == bots.Strategy.of(s.council).council == s.council
+    assert bots.Strategy.of(s.both).both == s.both and bots.Strategy.of(s.both).alone == s.alone
+    mend.unlink()
+    assert str(mend) in s.problem()
+    # The outside bot's file isn't ours: it never plays with a mend that was made for ours.
+    mend.write_bytes(b"")
+    assert bots.Strategy.of(f"plcp:{tmp_path / 'o.plcp'}").mend is None
 
 
 def test_the_bot_that_thinks_is_the_one_that_is_measured():

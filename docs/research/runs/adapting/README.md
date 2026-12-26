@@ -2,13 +2,15 @@
 
 The owner's question of 26 December 2026: "How much does performance decline when the opponents play closer to equilibrium or ADAPT to the bot?" This page answers the second half. $0, offline, nothing is adopted by it and no gate changes. The plan with everything that was written before: [PLAN.md](PLAN.md).
 
-**26 December 2026.** *Paused at 10:43 UTC for the exam of the bot that thinks; 2,000 of the 4,000 sessions of step B lie unread in `unread/`.* The curve was read at 04:24 UTC, the whole best bot with its council at 05:07, ordinary people who are told the trick against the file at 05:27. The mend of the tiny bets was read at 08:35, the whole best bot with it at 09:39. The file that thinks (step I), the ordinary people who learn by themselves (part 2) and the learners of the lab file are still to come.
+**26 December 2026.** The curve was read at 04:24 UTC, the whole best bot with its council at 05:07, ordinary people who are told the trick against the file at 05:27. The mend of the tiny bets was read at 08:35, the whole best bot with it at 09:39. Ordinary people who learn by themselves were read against the file at 13:17, and what each habit is worth at 13:24. The same against the whole best bot (step A), the file that thinks (step I) and the learners of the lab file are still to come.
 
 ## The answer so far
 
 **Somebody who starts with nothing, never sees our file and only plays against it beats it badly after about 100,000 hands, if they may bet any size. With the bet sizes that our file knows, they don't beat it even after ten million hands.**
 
 **With today's council the bot loses far less to the one who learned for 100,000 hands, and still a lot to the one who learned for ten million** ([below](#with-the-council)).
+
+**Ordinary people who learn by themselves cost it almost nothing:** 0.6 ± 0.2 of 23.3 bb/100 after 3,000 hands at the same table ([below](#ordinary-people-who-learn-by-themselves)).
 
 **It doesn't take a hundred thousand hands if somebody tells you. Five ordinary players who bet one big blind whenever they would have checked after the flop turn our file's +22 bb/100 into -9** ([below](#ordinary-people-who-are-told)).
 
@@ -118,6 +120,35 @@ And at the exam's kinds of weak players, 10,000 sessions of 300 hands each, the 
 - **Together with the big-raise patch** (`../preflop_search/README.md`, part 7, on claude/trainer-average-1): the two work in one name today, `patched:blueprint:FILE?tables=CARDS&read=never-all-in+near-all-in+tiny-first&map=1|PATCH?from=1.6`. The patch answers the big raises before the flop, the word the tiny bets after it. Tried at 09:10 UTC in a copy of both branches joined (one conflict, in a comment), with a made-up patch; [the test](with_the_patch.diff) belongs beside theirs once both are in one place.
 - **The whole best bot** gains as much by it ([below](#ordinary-people-who-are-told)). **Among copies nothing changes,** the rule never fires there (300 sessions, claude/quick-bot-1). **The two attackers** hold: the one who may bet tiny (LBR6-wide-T, 22,000 deals) wins 270.5 instead of 328.4 (-57.9 ± 3.3), the one with the file's sizes (LBR6-fcpa6) exactly the same (both read there at 10:06 UTC). The owner had said yes to the word at 09:28 UTC, if they hold.
 
+## Ordinary people who learn by themselves
+
+**They cost our file almost nothing: 0.6 of 23.3 bb/100 after 3,000 hands with the same five.** Five invented people sit with our file for 3,000 hands. After every close decision each one remembers what it brought, and turns four habits the way that has paid: play on more or less, raise more or less, call more or less, bet more or less. Nobody tells them anything. 4,000 tables, the same people and cards in every row, the file alone, bb/100, ± by table (step B, read at 13:17 UTC):
+
+| Who sits there | The file wins in the first 300 hands | in 1,000 | in 3,000 |
+| --- | --- | --- | --- |
+| The folk as they always play | +24.1 ± 1.1 | +23.3 ± 0.6 | +23.3 ± 0.3 |
+| **They learn** | +24.0 ± 1.0 | +22.5 ± 0.6 | +22.6 ± 0.3 |
+| They change as much, but by a coin (the control) | +23.9 ± 1.1 | +23.6 ± 0.6 | +24.0 ± 0.3 |
+| Learning less as always | -0.1 ± 0.6 | -0.8 ± 0.4 | **-0.6 ± 0.2** |
+| Learning less coin | +0.1 ± 0.6 | -1.1 ± 0.4 | **-1.3 ± 0.3** |
+
+- **They do learn something real,** by the rule written before (2.5 errors against the coin's people; it is 4.9). After 3,000 hands they throw away more hands before the flop (a quarter of the way), and they call and bet more after it (a quarter and a fifth of the way).
+- **Half of it is the wrong lesson.** The table below says what each habit is worth when it is turned fully from the first hand: throwing away more hands before the flop pays, calling more after it costs them. They learn from every hand between a habit's two ends, so good calls make them believe in bad ones. Real people do that too. *(Corrected at 13:25 UTC: at 13:17 this page called all they learn right.)*
+- **It is small because a hand teaches little.** Most of what a single hand brings is luck, and 3,000 hands are about 40 hours at one table online.
+- **They only turn what they already do.** None of them comes upon a new trick. Whoever is told the tiny bet takes 30 at once ([below](#ordinary-people-who-are-told)), fifty times as much as 3,000 hands of learning bring.
+- **Not said yet:** the same against the whole best bot (step A).
+
+**What each habit is worth when all five turn it fully** (step C, read at 13:24 UTC, 2,000 tables of 1,000 hands, the file alone, which wins 23.8 ± 0.8 from them as they always play):
+
+| The habit | Turned down | Turned up |
+| --- | --- | --- |
+| Play on before the flop instead of folding | **the file wins 2.8 ± 0.6 less** | 1.3 ± 0.7 more |
+| Raise before the flop instead of calling | 0.3 ± 0.5 more | 0.4 ± 0.5 more |
+| Play on against a bet after the flop | 1.5 ± 0.5 more | 4.4 ± 0.5 more |
+| Bet after the flop instead of checking | 1.2 ± 0.5 more | 0.4 ± 0.5 less |
+
+**So the best that one of these habits can do is 2.8 of 23.8,** and it is the oldest advice there is: play fewer hands. Six of the eight turns bring them nothing or cost them money.
+
 ## Ordinary people who are told
 
 **One sentence is enough: "after the flop, bet one big blind instead of checking". Ordinary people who do nothing else differently take 31 bb/100 from our file, more than it wins from them.** The big raises, told alone, bring them almost nothing.
@@ -207,7 +238,7 @@ A frozen play that is cut plays worse than one that learned with the smaller siz
 ## What this doesn't say yet
 
 - **Nobody has learned against the whole bot,** only against its file.
-- **It isn't a person.** 100,000 hands are about 1,300 hours at one table online, but only half a minute for this program. Ordinary people don't find the tiny bet by the learning that part 2 gives them (steps A to E): their four habits don't have it. They would have to be told, or to come upon it.
+- **It isn't a person.** 100,000 hands are about 1,300 hours at one table online, but only half a minute for this program. Ordinary people don't find the tiny bet by the learning that part 2 gives them: their four habits don't have it. They would have to be told, or to come upon it.
 - **Practice says that nobody needs our bot to learn this.** A learner with 100,000 hands against my small lab file, which has the same bet sizes, won 350 ± 40 from five of `big-tree` in 10,000 practice hands. Step H counts it.
 
 ## Recipe: train and judge a learner against any agent
