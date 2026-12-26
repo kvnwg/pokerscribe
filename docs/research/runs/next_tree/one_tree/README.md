@@ -5,6 +5,8 @@
 - **The launch is `LAUNCH.md`, parts A to E, as they stand on the Mac. Part F is empty paper.** The word `--cards` appears nowhere.
 - **Looked at here just now on that commit:** `changed.sh five` says `NOTHING HAS CHANGED`. All six conditions hold (below), and all were worked out for 200 groups.
 - **The numbers to look for:** 5,496,955,745 places, and at minute 19 `written_first` between 65.3 and 66.0 billion bytes.
+- **On the Mac everything has passed at 16:53 UTC** (the manager's report, 16:55): `changed.sh`, `check`, `leftovers` and the launch with nothing made. What is left is the owner's word for the launch itself.
+- **When it runs, I read the figures of minute 19 and minute 31** against `LAUNCH.md`, part C: bytes 65.3 to 66.0 billion, and about 163,000 rounds a second (it stops itself under 85,000).
 - **The money is as it was:** the training $6.50 at the most, about $4.80 expected, and the check for holes $5.00 at the most.
 - **The rows for finer cards stay in the kit, unused.** The question comes back if `five` is ever trained several times longer: the finer cards were still gaining.
 
