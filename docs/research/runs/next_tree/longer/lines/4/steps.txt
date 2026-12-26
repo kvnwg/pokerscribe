@@ -50,3 +50,5 @@
 2026-12-26T05:04:52Z learned-final-mwi.jsonl done, 14 s
 2026-12-26T05:08:09Z fcpa6-mwi.csv done
 2026-12-26T05:11:38Z fcpa6-wide.csv done
+2026-12-26T05:21:00Z wide-t-mwi.csv done
+2026-12-26T05:30:29Z wide-t-wide.csv done
