@@ -1,6 +1,6 @@
-# Review of the exam for a bot that thinks: go, with changes. The counting is right. Still open: a bot with a hidden hole would pass, a good one passes less often than the table says, and fcpa6's known figure over R+ can't simply be added
+# Review of the exam for a bot that thinks: go, with changes. The counting is right. Still open: a bot with a hidden hole can pass, a good one passes less often than the table says, and fcpa6's known figure over R+ can't simply be added
 
-**Status: the whole review, 26 December 2026, 04:20 UTC, with two answers for the manager added at 04:30** (hidden holes with ten machines, and tonight's deciding test; both near the end). By a fresh session that saw only the plan, the code and the repository. $0. ± is one standard error, wins are bb/100. My programs, raw results and how to run them: `review/README.md`.
+**Status: the whole review, 26 December 2026, 04:20 UTC, with two answers for the manager added at 04:30** (hidden holes with ten machines, and tonight's deciding test; both near the end), **and one correction at 04:45: wide-T is measured now, and on my lab file he alone refuses `cut`** (finding 1). By a fresh session that saw only the plan, the code and the repository. $0. ± is one standard error, wins are bb/100. My programs, raw results and how to run them: `review/README.md`.
 
 **What I reviewed.** The plan of 02:05 UTC (`a80fb802`), and then its third draft with the code beside it (`claude/exam-thinker-1`, `3107756a`, 04:00 UTC), which answers my first page. The verdict is about the third draft. What I had against the first one is near the end, in one table.
 
@@ -10,7 +10,7 @@ Two bots play the same game. One looks everything up in a book. The other has th
 
 The new way looks only at the moments where the thinker does something else than the book, and tries both moves many times. **That is a fair way to count. I tried hard to break it and couldn't.**
 
-But it is like a very good pair of glasses: now you see small wins too, also the small wins of a bad bot. I took a book with some lines crossed out and called it "a thinker". By the new rules it wins its prize. In today's exam a special checker finds the crossed-out lines. When a thinker comes, that checker stays at home.
+But it is like a very good pair of glasses: now you see small wins too, also the small wins of a bad bot. I took a book with some lines crossed out and called it "a thinker". At all the tables it wins its prize. In today's exam a special checker finds the crossed-out lines. When a thinker comes, that checker stays at home, and only one of the two that are left noticed something. In our last real exam he hadn't.
 
 ## Verdict: go, with the changes in the list
 
@@ -20,7 +20,7 @@ But it is like a very good pair of glasses: now you see small wins too, also the
 
 ## The findings that are open, the gravest first
 
-### 1. A bot with a hidden hole passes: nothing stands in for BR6
+### 1. A bot with a hidden hole can pass: of all that is left, only wide-T can stop it, and in the real exam he didn't
 
 - **What I built.** The exam's own `cut`: a plain file whose moves under 10% are set to 0. No thinking at all. In the real exams BR6 alone refuses it (+5.55 to +7.82, limit 5), because an exploiter that trains against it finds the holes. **The two attackers that are left let it pass there:** fcpa6 +4.7 ± 1.6 (limit 10), wide-T -12.1 ± 6.5 (limit 20).
 - **Then I ran it as "a thinker"** through the plan's program, on a lab file of my own (10 card groups, 6 million iterations), against its plain file:
@@ -34,8 +34,10 @@ But it is like a very good pair of glasses: now you see small wins too, also the
 | `learned` | 150,000 | +0.07 ± 0.03 | -0.70 ± 0.21 | -2 |
 | One stranger among five of it (what he wins more) | 100,000 | -1.67 ± 0.05 | -3.97 ± 0.25 | +0.75 |
 | fcpa6 (what he wins more) | 3,000 | +1.3 ± 2.4 | not played | +10 |
+| wide-T (what he wins more) | 2,870 | **+11.4 ± 3.8** | not played | +20 |
 
-- **I gave these figures to the exam's own judge** (`verdict` in `kit/kit.py`). Its answer for `cut`: **"passes: adopted on the owner's word"**, with a clear win against strong and against weak players. `pure` is refused, by `formula` alone. Two inputs aren't measured: all three strangers get my one stranger's figure, and wide-T gets 0 with the plan's own error (he is playing, and I add him here when he's done).
+- **I gave these figures to the exam's own judge** (`verdict` in `kit/kit.py`). `cut` wins clearly against strong and against weak players and holds every limit but one: **wide-T refuses it** (+12.6 with what he won from today's best, the limit of 20 taken with the error). `pure` is refused by `formula`, without the attackers. All three strangers get my one stranger's figure.
+- **Correction, 04:45 UTC.** Until now this page said that the judge lets `cut` pass. That was with 0 for wide-T, before he was measured, and it was wrong for my lab file. What stands: in the exam's trial, on R+, both attackers let `cut` pass (above), so there nothing but BR6 refused it. So wide-T finds some holes of this kind and misses others. He is worth his price here: don't shorten him, and don't leave him for last if the time runs out.
 - **The new sharpness makes it worse.** Today a searcher needs about +3 to win clearly. Here +0.6 among strong players or +1.1 at weak tables is enough. Small wins become clear, and rare big holes are as hard to see as before.
 - **What I don't claim.** Nobody will hand in `cut` as a thinker, and on `big-tree` it might not win. But thinking can do what `cut` does: play some moves never that the file plays sometimes. The exam can't tell.
 - **What would fix it:**
@@ -173,6 +175,7 @@ $0, on one free machine with 4 cores, seeds 1,319,401 to 1,319,420. Weak players
 | Where the dealt hand ranks among the hands the program believes in | 11 million looks | 418 to 420 |
 | `cut` and `pure` at six tables | 950,000 hands each | 413 |
 | `cut` against fcpa6, with each of his two first rounds | 3,000 hands each | 414 |
+| `cut` against wide-T (300 table numbers were planned, 287 came in the time I had set before) | 2,870 hands | 414 |
 | Exact checks of the council with something under it, on the third draft's program | 3,040 hands | 418 |
 | Made-up exams, by bell curve and by the helpers' real rows, and the early look at fcpa6 | up to 20 million exams | 417 |
 | The raw rows of rule 9, of the noise and of the trial, read again with my own programs | | |

@@ -1,7 +1,11 @@
-cut: passes: adopted on the owner's word
+cut: don't adopt
+  - wide-t: he wins +12.56 ± 5.64 more than from the fixed file, the limit is 20, error included
   - a clear win against strong players, in both tests
   - a clear win against weaker players, in both tests
 pure: don't adopt
   - formula: -2.12 ± 0.28 against today's best, the limit is -2, error included
+  - a clear win against strong players, in both tests
+  - a clear win against weaker players, in both tests
+cut without wide-T: passes: adopted on the owner's word
   - a clear win against strong players, in both tests
   - a clear win against weaker players, in both tests

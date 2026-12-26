@@ -144,3 +144,13 @@ cut: 3.755 decisions a hand, 3.737 forks, 0.004 s thinking, 0.246 s play-outs, 0
     flop       -0.26 ± 1.04
     turn       +2.26 ± 1.77
     river      +1.26 ± 1.18
+== cut-wide-t
+2,870 hands, 287 table numbers
+cut: 6.874 decisions a hand, 6.768 forks, 0.110 s thinking, 2.131 s play-outs, 0 odd
+  chips                          +19.39 ± 13.21  z   +1.5   spread  7.08 bb a hand, ±0.5 takes  2,002,647 hands      61.2 core hours
+  all hands averaged             +11.36 ±  3.78  z   +3.0   spread  2.02 bb a hand, ±0.5 takes    163,995 hands     102.1 core hours  (play-outs alone 1.58)
+    minus the chips -8.02 ± 13.30
+    preflop    -0.31 ± 1.10
+    flop       +4.08 ± 1.78
+    turn       +2.89 ± 2.56
+    river      +4.70 ± 1.68
