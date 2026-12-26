@@ -1,5 +1,10 @@
 # One tree, trained once at full size: the proposal ($0 so far, nothing launched)
 
+**ROW `turn` (200 / 550 / 200), ONE WARNING BEFORE ANYBODY BUILDS ITS CARD TABLES (15:59 UTC, 26 December):** the builder refuses `--streets turn --over k200` ("a street built anew needs every street before it built over it"). Two ways lead to such a set, and **the test and the kit must take the same one:**
+
+- **What the kit gets now, as you described it:** `turn.abs` is `flopturn`'s, `flop.abs` and `river.abs` are `k200`'s. It's built with `--flop 200 --turn 550 --streets turn,flop --over k200`, and then `k200`'s own `flop.abs` is put back. The engine trains and plays with such a set (only the builder and the leaf tables of the search ask that each street stands on the next).
+- **The other way:** the same command without putting `flop.abs` back. Then the 200 flop groups are new ones, and the sum of `flop.abs` isn't `k200`'s. If the test has played this, please say so, it's one word in the kit.
+
 **ONE TREE KIT: NO LAST LOOK IS NEEDED (15:46 UTC, 26 December; I had asked for one at 15:43, nobody starts it).** The launch goes from the owner's Mac, whose checkout stays at `cea54d6bd` (#430) until the machine is created. On that commit `changed.sh` says `NOTHING HAS CHANGED` for `five` and for `finer`, there (the manager) and here. **Only if the launch slips past today and moves to a newer main** is one more last look needed first, because #431 changed engine code that the training's machine builds in (`search`, `exam`).
 
 **FINER ATTACK, `flopturn`: the first figure is due at about 16:35 UTC** (estimated at 15:50: card tables until about 16:08, training until 16:25, the attack 9 minutes). The same pair after 7 million rounds at about 16:55, set 2 at about 17:50. `flopriver` and the rest of `flop` are left out, as you asked. **The writer of `FINER_FIVE.md` plays a second pair of trainings on another machine and may be first, at about 16:25.** Both pairs are put together when both are in; how is written down before either is seen (`../finer_attack/README.md`).
