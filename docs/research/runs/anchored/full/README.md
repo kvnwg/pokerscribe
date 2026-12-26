@@ -129,6 +129,6 @@ The plan, the rule and the helper are commit e9a48ccc6 of this branch. A machine
 
 If all four hold, **D2 sits the exam**, in the place of `full` or D, also if neither of them passed its own test. If one fails, D2 is out and the table above decides as it stands. The exam judges the chosen one on hands of its own, so choosing the best of three here fools nobody.
 
-**When:** D2's rows are opened once and together, after D's, when `d2-outside` has its 2,000 numbers and each weak kind has as many as `full` has, or whenever the manager says so without having looked at them.
+**The program:** `read.py`, with `--d2` for D2's packed rows beside the others. **When:** D2's rows are opened once and together, after D's, when `d2-outside` has its 2,000 numbers and each weak kind has as many as `full` has, or whenever the manager says so without having looked at them.
 
 **What it may cost:** points 3 and 4 don't ask that D2 is better, only that it isn't shown to be worse. With an error of 0.3 a D2 that is truly 0.3 worse than `full` passes point 3 most of the time. That is the price for fewer holes than D and fewer bad bets than `full`. And the holes were counted on the river alone: what the flop and the turn leave open isn't known for any of the three.

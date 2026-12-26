@@ -1,9 +1,10 @@
-"""Reads D's rows beside the deciding test's by README.md, "How it is read". Written before anybody saw a row of either:
+"""Reads D's and D2's rows beside the deciding test's by README.md. Written before anybody saw a row of any of them:
 
-    python3 read.py --full PATH ... --d PATH ... [--look PATH ...]
+    python3 read.py --full PATH ... --d PATH ... [--look PATH ...] [--d2 PATH ...]
 
 --full: the deciding test's packed rows (rows.tar.gz), folders with them, or .jsonl files. --d: D's, the parts d-outside, d-weak and d-strangers (leave
-d-strangers out if D met another stranger than `full`; it is then read with --other-stranger PATH, as a brake of D's own). --look: the part d-look.
+d-strangers out if D met another stranger than `full`; it is then read with --other-stranger PATH, as a brake of D's own). --look: the part d-look (or d2-look). --d2: D2's parts;
+then D2's own rule is read as well ("D2: only the bets are held back").
 It opens nothing before 09:00 UTC on 26 December 2026: D is read after the deciding test.
 """
 
@@ -69,6 +70,45 @@ def who(full, word, strict, is_better):
     return "nobody" + ("; C is the one to look at, by its own test" if strict == "THE RIVER" else "")
 
 
+def third(own, minus):
+    """D2's rule: it is the third try on the same hands. own: its figures, {row: (bb/100, error)}. minus: D2 less the better of `full` and D. The points that fail."""
+    x, e = own["outside"]
+    fails = []
+    if x < 2.9 * e or x < v.FLOOR:
+        fails.append(f"1: outside is {shown((x, e))}, and 2.9 errors and +{v.FLOOR:g} were asked")
+    fails += [f"2: {r} is {shown(own[r])}" for r in v.BRAKES if r in own and own[r][0] <= -2.5 * own[r][1]]
+    for point, rows in ((3, ["outside"]), (4, v.WEAK)):
+        fails += [f"{point}: {shown(minus[r])} against the better one at {r}" for r in rows if minus.get(r) and minus[r][0] <= -2 * minus[r][1]]
+    return fails
+
+
+def read_third(paths, full, d):
+    """D2 beside the better of `full` and D at `outside`, on the table numbers all three have."""
+    d2 = {r: v.parse(x, r) for r, x in v.lines_of(paths).items()}
+    judged = {r: x for r, x in v.cut(d2).items() if x}
+    missing = [r for r in ["outside"] + v.WEAK if r not in judged]
+    bad = v.instrument(judged) + ([f"D2 has no row {', '.join(missing)}"] if missing else [])
+    if bad:
+        print("\nD2, THE INSTRUMENT FIRST, nothing is read as a result:\n  " + "\n  ".join(bad))
+        return 1
+    all3 = sorted(full["outside"].keys() & d["outside"].keys() & d2["outside"].keys())
+    at = {name: sum(value(x["outside"][n], 0) for n in all3) for name, x in (("`full`", full), ("D", d))}
+    name = max(at, key=at.get)
+    best = {"`full`": full, "D": d}[name]
+    own_d2, own_c2, less = v.figures(judged)
+    minus = {r: paired(best[r], d2[r], lambda x: value(x, 0), lambda x: value(x, 0)) for r in v.JUDGED}
+    print(f"\nD2. The better one at outside, on {len(all3):,} table numbers all three have: {name}\n{'row':10} {'hands of D2':>11}  {'D2':>14}  {'C2':>14}  {'D2 minus C2':>14}  {'D2 minus ' + name:>16}")
+    for r in judged:
+        print(f"{r:10} {len(judged[r]) * judged[r][0]['hands']:11,}  {shown(own_d2[r]):>14}  {shown(own_c2[r]):>14}  {shown(less[r]):>14}  {shown(minus[r]) if minus[r] else 'no hands together':>16}")
+    for r in judged:
+        for s in (1, 2, 3) if minus[r] else ():
+            street = lambda x: x["arms"][0]["streets"][s]
+            print(f"  {r:10} {STREETS[s]:6} D2 minus {name} {shown(paired(best[r], d2[r], street, street)):>14}")
+    fails = third(own_d2, minus)
+    print("\nD2: " + ("OUT, point " + "; ".join(fails) if fails else "all four points hold: D2 GOES TO THE EXAM") + ".")
+    return 0
+
+
 def look(paths, full):
     """The part d-look: is `full` the same bot here and there, and what do its rare moves do?"""
     rows, detail = {}, {}
@@ -95,6 +135,7 @@ def main(args, now=None):
     p.add_argument("--d", nargs="+", required=True)
     p.add_argument("--look", nargs="+", default=[])
     p.add_argument("--other-stranger", nargs="+", default=[])
+    p.add_argument("--d2", nargs="+", default=[])
     a = p.parse_args(args)
     now = now or datetime.datetime.now(datetime.timezone.utc)
     if now < v.OPENS:
@@ -139,8 +180,8 @@ def main(args, now=None):
     print(f"D, by the same lines: {word[0]} ({word[1]}). At 2.8 errors: {strict}.")
     print(f"D in the place of `full`: {'yes' if is_better else 'no'}, {why}.")
     print("At the worst, two errors below, D: " + ", ".join(f"{r} {own_d[r][0] - 2 * own_d[r][1]:+.2f}" for r in v.BRAKES if r in own_d) + ".")
-    print(f"\nWHO: {who(word_full[0], word[0], strict, is_better)}.")
-    return 0
+    print(f"\nWHO{', without D2' if a.d2 else ''}: {who(word_full[0], word[0], strict, is_better)}.")
+    return read_third(a.d2, full, d) if a.d2 else 0
 
 
 if __name__ == "__main__":

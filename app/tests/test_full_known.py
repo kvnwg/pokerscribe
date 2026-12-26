@@ -92,3 +92,32 @@ def test_the_two_engines_must_play_the_same_full(tmp_path, capsys):
     other = folder(tmp_path / "other", {"look": look(lines(2.1, 1, 0.35)[:40], forks)})
     assert read.main(["--full", full, "--d", d, "--look", other], LATE) == 1
     assert "WHO" not in capsys.readouterr().out
+
+
+GOOD_D2 = {**GOOD_D, "outside": lines(2.9, 1.5, 0.35, 0.2)}
+
+
+@pytest.mark.parametrize(
+    "d2, said",
+    [
+        (GOOD_D2, "D2 GOES TO THE EXAM"),
+        ({**GOOD_D2, "outside": lines(2.7, 1.5, 0.35, 0.2)}, "D2 GOES TO THE EXAM"),  # 0.25 behind D, a little over one error
+        ({**GOOD_D2, "outside": lines(2.5, 1.5, 0.35, 0.2)}, "OUT, point 3"),  # 0.45 behind D, more than 2 errors
+        ({**GOOD_D2, "outside": lines(1.1, 0.5, 0.35, 0.2)}, "OUT, point 1"),
+        ({**GOOD_D2, "amateur": lines(-0.5, 0, 0.5, 0.2)}, "OUT, point 4"),
+        ({**GOOD_D2, "learned": lines(-1.5, 0, 0.5, 0.2)}, "OUT, point 2"),
+    ],
+)
+def test_the_third_try_has_a_rule_of_its_own(tmp_path, capsys, d2, said):
+    # D's wobble is taken away, so that the differences have an error that is known.
+    d = {r: lines(x, 0, e) for r, (x, e) in dict(outside=(2.95, 0.35), formula=(0, 0.5), amateur=(0, 0.5), learned=(0, 0.5)).items()}
+    args = ["--full", folder(tmp_path / "full", FULL), "--d", folder(tmp_path / "d", d), "--d2", folder(tmp_path / "d2", d2)]
+    assert read.main(args, LATE) == 0
+    out = capsys.readouterr().out
+    assert "all three have: D\n" in out and said in out
+
+
+def test_the_third_try_needs_its_weak_tables(tmp_path, capsys):
+    args = ["--full", folder(tmp_path / "full", FULL), "--d", folder(tmp_path / "d", GOOD_D), "--d2", folder(tmp_path / "d2", {"outside": GOOD_D2["outside"]})]
+    assert read.main(args, LATE) == 1
+    assert "EXAM" not in capsys.readouterr().out.split("D2, THE INSTRUMENT")[1]
