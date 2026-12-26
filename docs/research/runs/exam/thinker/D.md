@@ -125,10 +125,10 @@ fcpa6 keeps his 100,000 hands: his noise was 3.6, so a bot from which he wins no
 
 ## Start: one block for each machine
 
-**Not yet: the manager sends the word when the review says that nothing stops it.** The commit stands in the headline "D KIT CLOSED" on this branch.
+**Not yet: the manager sends the word when the review says that nothing stops it.** The commit: **b0fd914f9**.
 
 ```text
-C=COMMIT; export M=3/16 LATE="2=0.4 13=0.5 15=0.6 16=0.6" FETCH=0     # the commit, this machine's number, who comes later by how many hours: the same C, LATE and FETCH on all
+C=b0fd914f9; export M=3/16 LATE="2=0.4 13=0.5 15=0.6 16=0.6" FETCH=0     # the commit, this machine's number, who comes later by how many hours: the same C, LATE and FETCH on all
 export EXAM=D W=~/thinker-judge-D-rows
 git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/thinker-judge-D $C && cd ~/thinker-judge-D
 mkdir -p ~/thinker-exam/cards $W && ln -sfn ~/thinker-exam/cards $W/cards; [ -d ~/thinker-exam/B ] && ln -sfn ~/thinker-exam/B $W/B
