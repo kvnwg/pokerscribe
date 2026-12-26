@@ -2,6 +2,7 @@
 """Reads the rows of README.md. FOLDER: the parts, unpacked beside each other (FOLDER/formula, FOLDER/strong, ..., a shared table as FOLDER/formula-from-400; all shares of `trick` together in FOLDER/trick).
 
     python read.py price FOLDER              point 1 of the rule: the price at which the fifth plan is as safe as today's bot
+    python read.py look FOLDER PRICE         the look at `formula` and `amateur` that can only stop it, once
     python read.py rule FOLDER PRICE         points 2 and 3, once, at that price
     python read.py where FOLDER              what the changes bring by street and by kind of change; explains only
     python read.py bets FOLDER               bets after the flop where the file checks: those that a form of the fifth plan drops, keeps and adds; explains only
@@ -120,6 +121,22 @@ def price(folder):
     return chosen
 
 
+def look(folder, P):
+    """The look that can only stop it: True if it stops."""
+    if P not in PRICES:
+        raise SystemExit(f"PRICE: one of {', '.join(PRICES)}")
+    cells = []
+    for t in KINDS[:2]:
+        table = rows(folder, t)
+        if len(table.get(TODAY, ())) < 400:
+            raise SystemExit(f"{t}: {len(table.get(TODAY, ()))} of 400 sessions are there")
+        cells.append(less(table, P, TODAY))
+    m, e = together(cells)
+    stop = m < 0 or m < 0.2 and e < 0.3
+    print(f"The fifth plan at {P} less today's bot, priced: {KINDS[0]} {show(cells[0])}, {KINDS[1]} {show(cells[1])}, mean {m:+.2f} ± {e:.2f}: {'**it stops here**' if stop else 'the other tables are played'}.")
+    return stop
+
+
 def rule(folder, P):
     if P not in PRICES:
         raise SystemExit(f"PRICE: one of {', '.join(PRICES)}")
@@ -230,4 +247,4 @@ def practice(path, known):
 
 if __name__ == "__main__":
     what, *rest = sys.argv[1:] or ["?"]
-    {"price": price, "rule": rule, "where": where, "bets": bets, "live": live, "practice": practice}.get(what, lambda *_: sys.exit(__doc__))(*rest)
+    {"price": price, "look": look, "rule": rule, "where": where, "bets": bets, "live": live, "practice": practice}.get(what, lambda *_: sys.exit(__doc__))(*rest)

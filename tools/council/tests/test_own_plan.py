@@ -79,6 +79,22 @@ def test_the_rule_passes_and_fails(tmp_path, capsys):
         R.rule(tmp_path, "0.06")
 
 
+def test_the_look_can_only_stop_it(tmp_path):
+    for name, wins, stops in (("behind", {"0.06": -1.0}, True), ("nothing", {"0.06": 0.0, "today": -0.1}, True), ("ahead", {"0.06": 1.0}, False)):
+        for t in R.KINDS[:2]:
+            write(tmp_path / name, t, wins, sessions=400, jump=1)
+        assert R.look(tmp_path / name, "0.06") is stops, name
+    # A small gain with a wide error goes on.
+    for t in R.KINDS[:2]:
+        write(tmp_path / "wide", t, {"0.06": 1.0}, sessions=400, jump=6)
+    cells = [R.less(R.rows(tmp_path / "wide", t), "0.06", R.TODAY) for t in R.KINDS[:2]]
+    m, e = R.together(cells)
+    assert R.look(tmp_path / "wide", "0.06") == (m < 0 or m < 0.2 and e < 0.3)
+    write(tmp_path / "half", "formula", {}, sessions=200)
+    with pytest.raises(SystemExit, match="200 of 400"):
+        R.look(tmp_path / "half", "0.06")
+
+
 def test_the_price_is_the_lowest_safe_one():
     bounds = {"0.06": 11.0, "0.09": 9.0, "0.13": 7.0}
     assert [R.pick(bounds, bar, False) for bar in (11.0, 10.0, 7.5, 5.0)] == ["0.06", "0.09", "0.13", None]

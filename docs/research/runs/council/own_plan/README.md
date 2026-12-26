@@ -118,11 +118,11 @@ The others: `PART=amateur`, `PART=learned`, `PART=folk`, `PART=strong`, `PART=tr
 - It first plays two practice sessions, never counted, and holds them against the rows of the first machine (`known/`). It says how many are the same and nothing about who won.
 - At the end the rows are packed unread in `docs/research/runs/council/own_plan/rows/PART/` of the checkout where the command was given. **Commit that folder on your own branch, first line "FIFTH PLAN, PART: played".**
 
-**Most useful first:** `trick`, `formula`, `amateur`, `folk`, `learned`, `strong`, `live`.
+**Most useful first:** `trick`, `formula`, `amateur`, then `folk`, `learned`, `strong`, and `live` last.
 
 ## The rule, written before any counted hand
 
-**"The fifth plan" in this rule is the one before the flop only.** Why that one: the finding that started this is about hands folded before the flop, and in practice the bets after the flop that the other form drops had won (above). Practice speaks for neither of the two as a whole, so it gave no reason to choose the other. `read.py` works it out. Everything is opened once, together, in this order. ± is one standard error.
+**"The fifth plan" in this rule is the one before the flop only.** Why that one: the finding that started this is about hands folded before the flop, and in practice the bets after the flop that the other form drops had won (above). Practice speaks for neither of the two as a whole, so it gave no reason to choose the other. `read.py` works it out. Everything is opened once, together, in this order (but for the look below). ± is one standard error.
 
 1. **The price, by equal safety** (`read.py price`). It is the rule of `../planner/EQUAL_SAFETY.md`: the fifth plan gets the lowest of 0.06, 0.09 and 0.13 at which the attacker who knows everything can't be shown to win more than from today's bot at 0.06. In figures: the upper 95% bound of his best plan over 300 hands isn't higher than today's bot's, both from this very part. **If it is higher even at 0.13, the fifth plan stops here.**
 2. **At the weak tables** (`read.py rule FOLDER PRICE`): the fifth plan at that price less today's bot, priced, the plain mean of the four tables, is at least 2.5 errors above zero, and at none of the four 2.5 errors below.
@@ -134,6 +134,13 @@ The others: `PART=amateur`, `PART=learned`, `PART=folk`, `PART=strong`, `PART=tr
 | 2 fails | It stops, with this fact: the picture of ourselves was wrong, but putting it right wins nothing we can see |
 | 1 or 3 fails | It stops |
 | The form on every street does better than the judged one, however clearly | It isn't chosen here. It would need a plan and fresh cards of its own |
+
+**A look that can only stop it** (the manager's, added on 26 December at 08:05 UTC, before any counted hand). When `trick`, `formula` and `amateur` are in, those three are opened once: first the price (point 1), then `read.py look FOLDER PRICE`. If the fifth plan at that price less today's bot, priced, the mean of `formula` and `amateur`, is
+
+- below 0, or
+- below +0.2 with an error under 0.3,
+
+then the other tables aren't played and the fifth plan is parked with this page. Otherwise everything goes on, and the look says nothing about passing: points 2 and 3 stay as they are and are read once, on all tables. What it may cost: with an error of about 0.26, a true gain of 0.5 is stopped about 1 time in 8, one of 0.7 about 1 time in 40.
 
 **The attackers' part, `trick`.** It is the council's usual one (`../room_safety/`, `../planner/`):
 
@@ -159,6 +166,25 @@ The others: `PART=amateur`, `PART=learned`, `PART=folk`, `PART=strong`, `PART=tr
 
 - Made-up weak players and the folk's people, not real ones at a table. No rake.
 - How much of what is left is wrong about the others' hands and how much about how they play on.
+
+## Beside it: does the gate leave out good raises where the file calls?
+
+**Yes, after the flop, against four kinds of five.** Asked by the manager on 26 December, answered from rows that were there; nothing new was played. In practice above such a raise is worth about ten times one in place of a fold, and there are few. Is that because every kind of model has to see the gain?
+
+The big-bets study (`../big_bets/rows.tgz`, `raises.py`) has both gates on the same cards, 80 sessions at each of five tables, with our lab file: today's council, and one in which the plain average of the kinds decides (`agree=off&bluffs=agree`, price 0.15). Both take one error off. Raises where the file calls:
+
+| | Raises | Blinds each | bb/100, mean of the five |
+| --- | --- | --- | --- |
+| Today's council makes | 528 | +8.0 ± 1.0 | +3.5 |
+| **Left out by today's, made by the average** | **913** | **+3.4 ± 0.7** | **+2.6 ± 0.5** |
+| of these before the flop | 445 | +0.9 ± 0.7 | +0.3 ± 0.3 |
+| **of these after the flop** | **468** | **+5.8 ± 1.1** | **+2.3 ± 0.4** |
+
+- At `amateur` they lose: 221 raises, -1.0 ± 1.1 blinds each. At `formula` +5.5 ± 1.8, `learned` +2.7 ± 2.3, `gut` +6.0 ± 1.3, `folk` +2.7 ± 1.5.
+- A little is wrong with the count: hands that went another way before are counted as left out, and the average is open less often, because its price is higher. How many raises "one error off" leaves out can't be seen here: both take it off.
+- Somebody who knew the players' true play would win 16 bb/100 with good raises where the file calls (`../room/README.md`). Today's council wins about 1 of them there, the average 3.
+
+**A gate that asks less of such a raise, in two lines (not built, not tested):** for a raise with a good hand in place of a call, after the flop, the plain average of the kinds decides, still one error off; every other move as today. By these rows it could bring up to 2.3 ± 0.4 bb/100, before the price for safety, which has to be measured anew: when the average decided about *all* moves, the safe price rose from 0.06 to 0.15.
 
 ## Left to do
 
