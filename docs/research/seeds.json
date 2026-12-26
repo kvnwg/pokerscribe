@@ -1357,6 +1357,14 @@
       "use": "The exam of the new file five with the thinker on every street, against today's best bot of that day, on free machines ($0; the plan is docs/research/runs/exam/thinker/FIVE.md on claude/exam-thinker-1). Its page says which seed is which before the first hand. Judging players 1,316,729 and 1,316,730 are kept for it.",
       "registered_in": "docs/research/runs/exam/thinker/README.md",
       "date": "2026-12-26"
+    },
+    {
+      "name": "doubt-in-chips",
+      "milestone": "later",
+      "seeds": [1319941, 1319946],
+      "use": "Whether search should doubt its guess of strong players' cards more, counted in chips (docs/research/runs/real_strong/DOUBT.md, $0): 1,319,941 the rows of the river alone, 942 the rows of every street, the same cards at every table; 943 and 944 the repeat; 945 and 946 held. Practice, never counted, 1,319,519.",
+      "registered_in": "docs/research/runs/real_strong/DOUBT.md",
+      "date": "2026-12-26"
     }
   ]
 }

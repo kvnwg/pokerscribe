@@ -13308,6 +13308,26 @@ Page: `runs/real_strong/README.md`. The hands are public (MIT licence), nameless
 - **How well does the file foresee their moves?** It gave the move that was really made a chance of 58% for Pluribus and 52% for the five (geometric mean); if they played as it does, that would be 88%.
 - **Next:** 35% "any hand" on the river, and a doubt that grows by street, in chips, among strangers and at weak tables. A better guess needn't win more.
 
+## The next full-size file is in training: `five`, 200 card groups (26 Dec 2026, cap $6.50)
+
+**The first full-size training of a tree that knows more raise sizes without spreading its practice thin** (one shared tree, `runs/shared_tree/`). All six conditions of `runs/shared_tree/DECIDE.md` held at 14:45 UTC. The owner said yes to this run, its exam and its check for holes in the morning, and once more at 19:30 UTC.
+
+- **Launched 19:37 UTC,** machine up at 19:39, one rented 64-core Spot machine, from commit cea54d6bd (`runs/next_tree/one_tree/LAUNCH.md`). It stops by itself after about 818 million rounds, at the latest when the money of its cap is used up.
+- **The first figures are the expected ones:** the tree's first file 65,900,904,448 bytes, 157,291 rounds a second in the calibration, 38 seconds for a save, the first file at 204,250,000 rounds.
+- **What is expected** from the lab: +1.4 bb/100 over today's tree among strangers (+1.36 ± 0.13), +0.8 at weak tables (+0.79 ± 0.20), and an exam that says yes with a chance of about 0.86.
+- **Finer cards: no,** they win with much practice and lose with little (`runs/shared_tree/FINER_FIVE.md`).
+- **Two and a half hours were lost** between 16:54 and 19:30 UTC: the safety check of the owner's computer refused the launch and wanted his yes in the chat, though he had given it in the morning. From now on the words that such a check wants are asked for before he goes away.
+- That computer's disk filled up while its checks ran: two of our own commands fetched without the switches that keep Git from tidying up, and left two half-written files of 0.7 GB. Deleted, the script mended, a test holds it (pull request 431).
+
+## The rented exam could never have adopted a new file with the council, and now it can (26 Dec 2026, $0)
+
+Found while the next exam was planned, before a judging hand of this one was played (`runs/exam/thinker/RENTED_FIVE.md`).
+
+- **The fault:** today's best bot has the council, so it sits only in the council's few sessions. A new file with the council was held against it in one step, with all the noise between two different files in it: 0 to 2 chances in 100 to be adopted, even if the file is truly 1.0 to 1.4 better.
+- **The mend:** plain `big-tree` takes a seat there too, and the reader adds three small steps on the same cards (`runs/exam/fourth/PLAN.md`, "Three steps"). The average is the same, and no bar, limit or number of hands changes: 86 chances in 100 (80 to 92), and still 0 for a file that is no better. It costs $3.92 to $4.00 under the cap of $4.50.
+- A second session built the reader's figure anew on 200 made-up tables and got the same figure and error, and four old pages came out the same to the byte.
+- It changes how a result is read, so it was the owner's to decide: yes, 26 December 2026, 19:30 UTC.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
