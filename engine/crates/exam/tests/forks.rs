@@ -6,13 +6,13 @@ use std::sync::Arc;
 use arena::{Agent, Player, View};
 use cfr::{Game, Node};
 use council::agent::{Council, Fixed, Options};
-use exam::forks::{Arm, Five, Hands, Job, Pile, Plays, Remembers, Row, Shared, Sums, HERO};
+use exam::forks::{Anew, Arm, Five, Hands, Job, Pile, Plays, Remembers, Row, Shared, Sums, HERO};
 use exam::minds::{Both, Noted};
 use exam::tiny::Tiny;
 use exam::Kind;
 use lbr::{ActionProbs, PublicState, Strategy};
 use lbr6::{Cut, Lbr6Config};
-use nlhe::{Action, Card, Street};
+use nlhe::{Action, Card, Chips, Config, State, Street};
 use toygames::{Kuhn, Leduc};
 
 #[path = "../../council/tests/common/toy.rs"]
@@ -721,6 +721,50 @@ fn among_people_who_remember_too() {
         assert!(job.row(0).is_err_and(|e| e.contains("leave the way `all` out")));
         job.ways = vec![Hands::Dealt, Hands::Own];
         agrees(&job, 200);
+    }
+}
+
+/// Five who go by feeling and also remember what they thought earlier in the hand.
+#[test]
+fn among_people_who_think_through_the_hand_too() {
+    let five = Five::People(Arc::new(|number| Ok((0..5).map(|seat| Agent::of("gut", Anew(gut::Gut::new(gut::tables::traits(1_317_350, number, seat))))).collect())));
+    let mut job = job(vec![Arm { plays: Plays::Every(Arc::new(Cards { turned: true, always: true, soft: false })), same_before_flop: false }], five, false);
+    job.ways = vec![Hands::Dealt, Hands::Own];
+    agrees(&job, 200);
+}
+
+/// Asked as often as you like, it answers as at the first time, and goes on from hand to hand as before.
+#[test]
+fn who_decides_anew_is_not_changed_by_a_question() {
+    /// Raises at its first question of a hand and checks or calls ever after; every hand makes the raise bigger.
+    #[derive(Clone, Default)]
+    struct Moody {
+        asked: u32,
+        hands: Chips,
+    }
+    impl Player for Moody {
+        fn begin_hand(&mut self, _: &View<'_>) {
+            self.asked = 0;
+        }
+        fn act(&mut self, view: &View<'_>) -> Action {
+            self.asked += 1;
+            if self.asked == 1 { Action::RaiseTo((3 + self.hands) * view.big_blind()) } else { Action::Call }
+        }
+        fn end_hand(&mut self, _: &View<'_>) {
+            self.hands += 1;
+        }
+    }
+    let state = State::from_seed(&Config::new(&[10_000; 6], 50, 100, 0, 0).expect("a table"), 1);
+    let view = View::new(&state, state.current_player().expect("somebody's turn"), 1);
+    let (mut plain, mut anew) = (Moody::default(), Anew(Moody::default()));
+    for hand in 0..3 {
+        plain.begin_hand(&view);
+        anew.begin_hand(&view);
+        let first = Action::RaiseTo((3 + hand) * 100);
+        assert_eq!([plain.act(&view), plain.act(&view)], [first, Action::Call]);
+        assert_eq!([anew.act(&view), anew.act(&view)], [first, first]);
+        plain.end_hand(&view);
+        anew.end_hand(&view);
     }
 }
 

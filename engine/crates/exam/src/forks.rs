@@ -110,6 +110,26 @@ impl Remembers for Acts {
     }
 }
 
+/// Somebody who also remembers what it thought earlier in the hand, made fit for [`Five::People`]: each of its decisions is made by a copy as it was
+/// when the hand began. So asking changes nothing in it, and its mood still goes from hand to hand.
+#[derive(Clone)]
+pub struct Anew<P>(pub P);
+
+impl<P: Player + Clone> Player for Anew<P> {
+    fn begin_session(&mut self, session: u64) {
+        self.0.begin_session(session)
+    }
+    fn begin_hand(&mut self, view: &View<'_>) {
+        self.0.begin_hand(view)
+    }
+    fn act(&mut self, view: &View<'_>) -> Action {
+        self.0.clone().act(view)
+    }
+    fn end_hand(&mut self, view: &View<'_>) {
+        self.0.end_hand(view)
+    }
+}
+
 /// How a bot plays.
 pub enum Plays {
     /// It says its chances for every hand it could hold.

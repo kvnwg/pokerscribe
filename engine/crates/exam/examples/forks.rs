@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
-//!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|fcpa6|trap6|wide-t|folk:still|folk:tiny
+//!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
 //!       [--his NAME] [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--whole-from BB] [--threads 4] [--each no]
 //!       [--done FILE] [--minutes M] [--detail 1]
@@ -24,7 +24,8 @@
 //! truth and not exact (`exam::forks::Five::Thinkers`). `--each no` leaves the single hands out, for long rows. `--players`: whose weak tables (a tuning seed of
 //! the exam's). `folk:still`: five of the folk's open people, `folk:tiny`: the same who bet one big blind after the flop instead of checking. There `--players`
 //! is a tuning seed of the folk's, a table number is a session in which their mood goes up and down with the plain file at the table, and the way `all`
-//! can't be had. `file` in a row: what the plain file wins there. Read with
+//! can't be had. `gut`: the same with five who go by feeling (`engine/crates/gut`, whose strategies nobody opens), and `--players` a seed of theirs; each of
+//! their decisions is made as if they had just sat down to the hand (`exam::forks::Anew`). `file` in a row: what the plain file wins there. Read with
 //! `docs/research/runs/exam/thinker/read.py`.
 //!
 //! `--detail 1`: a further line `{"number", "detail"}` with every fork by itself: deal, street, players, pot, call, value, how far apart, and what each of
@@ -36,7 +37,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use arena::Agent;
-use exam::forks::{Acts, Arm, Five, Fork, Frozen, Hands, Job, Plays, Remembers, Shared, Sums};
+use exam::forks::{Acts, Anew, Arm, Five, Fork, Frozen, Hands, Job, Plays, Remembers, Shared, Sums};
 use exam::holes::Cut2;
 use exam::minds::{Both, Noted};
 use exam::tiny::Tiny;
@@ -190,6 +191,10 @@ fn main() -> Result<(), String> {
                 let seat = |p: folk::Person| if tiny { Agent::new("tiny", move || Box::new(Tiny(Box::new(p.clone())))) } else { Agent::of("still", p) };
                 Ok(folk::persons(seed, number, 5)?.into_iter().map(seat).collect())
             }))
+        }
+        None if table == "gut" => {
+            let seed = need("--players")?.parse().map_err(|_| "--players: a seed of gut's")?;
+            Five::People(Arc::new(move |number| Ok((0..5).map(|seat| Agent::of("gut", Anew(gut::Gut::new(gut::tables::traits(seed, number, seat))))).collect())))
         }
         None => Five::Weak(Kind::named(table).ok_or(format!("no kind is called {table}"))?),
     };
