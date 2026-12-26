@@ -157,3 +157,28 @@ def test_the_rules_are_d_s(cfg):
     # Nothing starts while the page says that it isn't closed.
     with pytest.raises(SystemExit):
         K.ready(cfg, "five", "bins")
+
+
+def test_finer_card_tables_are_built_over_the_old_ones_or_copied(cfg, monkeypatch, tmp_path):
+    asked = []
+
+    def build(cmd, **more):
+        at = cmd[cmd.index("--out") + 1]
+        asked.append(" ".join(cmd[2:]).replace(str(tmp_path), "W"))
+        os.makedirs(at, exist_ok=True)
+        for x in ("flop.abs", "turn.abs", "river.abs"):
+            with open(os.path.join(at, x), "w") as f:
+                f.write(f"{x} of {os.path.basename(at)}")
+    monkeypatch.setenv("W", str(tmp_path))
+    monkeypatch.setattr(K.subprocess, "run", build)
+    right = {**cfg, "cards": {k: {**x, "sha256": {}} for k, x in cfg["cards"].items()}}
+    K.make_cards(right, "five", "bins")
+    assert asked == ["--out W/cards/k200 --buckets 200 --threads 4", "--out W/cards/flopturn --flop 1000 --turn 550 --streets turn,flop --over W/cards/k200 --threads 4"]
+    K.make_cards(right, "big-tree", "bins")      # the same machine's other file: its tables are there already
+    K.make_cards({**right, "files": {**cfg["files"], "five": {**cfg["files"]["five"], "cards": "turn"}}}, "five", "bins")
+    assert len(asked) == 2 and [(tmp_path / "cards" / "turn" / f"{x}.abs").read_text() for x in ("flop", "turn", "river")] == ["flop.abs of k200", "turn.abs of flopturn", "river.abs of k200"]
+    # Tables that came out another stop the machine.
+    (tmp_path / "other").mkdir()
+    monkeypatch.setenv("W", str(tmp_path / "other"))
+    with pytest.raises(SystemExit, match="came out another"):
+        K.make_cards(cfg, "five", "bins")

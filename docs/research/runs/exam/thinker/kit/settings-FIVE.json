@@ -27,7 +27,7 @@
  "whole_from": 20,
  "ways": {"strong": "own,all", "weak": "own", "alone": "own,all", "attack": "own,all", "beside": "own"},
  "files": {
-  "five": {"at": "~/bots/five/strategy.bps", "sha256": null, "cards": "k200", "how": "the new file in its small form, comes through the manager. Its card tables: 200 groups a street, or finer ones (../FIVE.md)"},
+  "five": {"at": "~/bots/five/strategy.bps", "sha256": null, "cards": "flopturn", "how": "the new file in its small form, comes through the manager. Its card tables: 1,000 / 550 / 200 groups (runs/shared_tree/FINER_FIVE.md, look 1), or `turn` if that wins there"},
   "big-tree": {"at": "~/bots/big-tree/strategy.bps", "sha256": "05a2ae6814f43a49e8a1cc17c04909ca39b1ba1e10170a34ea6a7f74404d154c", "cards": "k200", "how": "the locked copy, the manager knows how"},
   "small": {"at": "~/bots/stranger/strategy.bps", "sha256": "ae30338d2e5a2024665da76999a0db507550ec75b3290d8b05065c96c1bf67fd", "cards": "k10", "how": "lies in the bucket with the exam's files, the manager has to deliver it"},
   "second": {"at": "~/bots/second/strategy.bps", "sha256": "d6ae6db9a0b06fe8acaa91ba3a00c025c59d599c670110aced88b9ac23f49287", "cards": "k200-second", "how": "lies in the bucket with the exam's files, the manager has to deliver it. A small form has another sha256: small_forms.json"},
@@ -38,7 +38,9 @@
  "cards": {
   "k200": {"build": ["--buckets", "200"], "sha256": {"flop.abs": "668e7275c81d5442709820a39a7e9e7d33aab84f4abab1c52d37e99e06ab29cc", "turn.abs": "5fca9a892093d47fd4259a2c93bf0d344064f032872753f4cb924900d220254e", "river.abs": "2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325"}},
   "k10": {"build": ["--buckets", "10", "--seed", "1"], "sha256": {"flop.abs": "222620ba24c6e719331befb06dc16c9780ba1cf60aa1f822f6e3dffbae2c2565", "turn.abs": "3e4caf6920def81ad38b736f77d91d614e4b8e0105fd8ee20d762b1b8574e333", "river.abs": "db7e624305f6e3dd7af233d4268e27119a67c625f185b2af6e9e8c7cfad8ce36"}},
-  "k200-second": {"build": ["--buckets", "200", "--seed", "1317261", "--river-feature", "equity", "--turn-histogram", "equity"], "sha256": {"flop.abs": "b3538008788a1b661cec5438af5bff525c88e0490824d61a6fbc5418893cbea3", "turn.abs": "488db7f84bf9bbe866ee4dd636582d4c447b1382033425cdf043aa9c7c222064", "river.abs": "c1935a365f254a5bb190029fccbc8aad6472d7d6d56ec793fdab0b7548c89eb8"}}
+  "k200-second": {"build": ["--buckets", "200", "--seed", "1317261", "--river-feature", "equity", "--turn-histogram", "equity"], "sha256": {"flop.abs": "b3538008788a1b661cec5438af5bff525c88e0490824d61a6fbc5418893cbea3", "turn.abs": "488db7f84bf9bbe866ee4dd636582d4c447b1382033425cdf043aa9c7c222064", "river.abs": "c1935a365f254a5bb190029fccbc8aad6472d7d6d56ec793fdab0b7548c89eb8"}},
+  "flopturn": {"build": ["--flop", "1000", "--turn", "550", "--streets", "turn,flop"], "over": "k200", "sha256": {"flop.abs": "bdfcbdc2bd837cf3a97747e4e876e8a25e60a00c1527b8a06a92bba2557d1545", "turn.abs": "1c093a82c1292434bc9b9d042c8188e2970d9be6166c1a9e551b9eb33130d7e3", "river.abs": "2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325"}},
+  "turn": {"copy": {"flop.abs": "k200", "turn.abs": "flopturn", "river.abs": "k200"}, "sha256": {"flop.abs": "668e7275c81d5442709820a39a7e9e7d33aab84f4abab1c52d37e99e06ab29cc", "turn.abs": "1c093a82c1292434bc9b9d042c8188e2970d9be6166c1a9e551b9eb33130d7e3", "river.abs": "2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325"}}
  },
  "strong": ["big-tree", "small", "second", "bot"],
  "strangers": ["small", "second", "bot"],

@@ -11,13 +11,13 @@ import math
 import random
 
 STRONG, WEAK = ("copies", "small", "second", "bot"), ("formula", "amateur", "learned")
-# How far one dealt hand is off, in big blinds, thinking minus not thinking under the council: D.md, "What the practice said" (the column "Counted with").
-THINK = {"copies": 0.90, "small": 1.40, "second": 1.40, "bot": 0.90, "formula": 1.24, "amateur": 1.89, "learned": 2.16, "alone": 1.40}
+# How far one dealt hand is off, in big blinds, thinking minus not thinking under the council: the spread of D's own counted rows, 26 December 2026, 16:03 UTC (1,569 sessions, no mean looked
+# at). It is about 1.4 times what D's sizes were counted with (0.90, 0.90, 1.24, 1.89, 2.16, 1.40). Our own two strangers haven't played: their practice figure, times 1.3.
+THINK = {"copies": 1.36, "small": 1.80, "second": 1.80, "bot": 1.17, "formula": 1.74, "amateur": 2.65, "learned": 3.84, "alone": 1.50}
 OLD = {"strong": 75_000, "weak": 100_000, "alone": 50_000}        # D's exam, hands a table and test
 TWICE = {"amateur": 2}
-# The rented exam's errors of the file's lead, one table and one test, bb/100. Strong tables and the other seating: the third exam's, both rows (exam/next/results/reading.txt).
-# The weak kinds: its council's error there with 500 sessions, for the 1,800 of the next exam, times 1.2, because two councils sit there and share their cards.
-RENTED = {**dict.fromkeys(STRONG, 0.33), "formula": 0.77, "amateur": 0.90, "learned": 0.80, "alone": 0.42}
+# The rented exam's errors of the file's lead, one table and one test, bb/100, read in three steps (RENTED_FIVE.md; the same figures as in rented_five.py).
+RENTED = {**dict.fromkeys(STRONG, 0.40), "formula": 0.95, "amateur": 1.10, "learned": 0.98, "alone": 0.44}
 SECONDS = {"strong": 0.40, "weak": {"formula": 0.58, "amateur": 0.50, "learned": 0.55}, "alone": 0.90}
 FIXED_HOURS = 100_000 * 0.45 / 3600 + 80_000 * 2.8 / 3600 + 12       # the two attackers, and the exam's look at itself with the row beside it
 

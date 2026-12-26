@@ -24,6 +24,7 @@ import json
 import math
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -295,16 +296,32 @@ def ready(cfg, name, bins):
 
 def make_cards(cfg, name, bins):
     """The card tables that a file needs, made if they aren't here and held against their sha256s. They need no file, so they can be made before it comes."""
-    f, cards = cfg["files"][name], place_of(cfg, name)[1]
-    how = cfg["cards"].get(f.get("cards"))
+    card_tables(cfg, cfg["files"][name].get("cards"), place_of(cfg, name)[1], bins)
+
+
+def card_tables(cfg, called, cards, bins):
+    """The tables of this name in the folder ``cards``, by their recipe in the settings: ``build``, what the program is asked for; ``over``: the tables that lie there already, whose
+    finer streets are built on; or ``copy``: each street's file from other tables, if nothing new is built."""
+    how = cfg["cards"].get(called)
     if how and not os.path.exists(os.path.join(cards, "right")):
+        for other in {how["over"]} if "over" in how else set(how.get("copy", {}).values()):
+            card_tables(cfg, other, beside_them(cards, other), bins)
         if not os.path.exists(os.path.join(cards, "flop.abs")):
-            say(f"card tables {f['cards']}")
-            subprocess.run([os.path.join(bins, "abstraction-build"), "build", "--out", cards, *how["build"], "--threads", os.environ.get("T", "4")], check=True, stdout=subprocess.DEVNULL)
+            say(f"card tables {called}")
+            os.makedirs(cards, exist_ok=True)
+            for x, other in how.get("copy", {}).items():
+                shutil.copyfile(os.path.join(beside_them(cards, other), x), os.path.join(cards, x))
+            if "build" in how:
+                over = ["--over", beside_them(cards, how["over"])] if "over" in how else []
+                subprocess.run([os.path.join(bins, "abstraction-build"), "build", "--out", cards, *how["build"], *over, "--threads", os.environ.get("T", "4")], check=True, stdout=subprocess.DEVNULL)
         for x, want in how["sha256"].items():
             if want and sha256(os.path.join(cards, x)) != want:
                 sys.exit(f"{cards}/{x} came out another: its sha256 isn't {want[:8]}...")
         open(os.path.join(cards, "right"), "w").close()
+
+
+def beside_them(cards, other):
+    return os.path.join(os.path.dirname(cards), other)
 
 
 # What stands beside the verdict on the page and may come in after the rows were played.
