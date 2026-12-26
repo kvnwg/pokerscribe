@@ -12792,6 +12792,7 @@ A plan with prices for one question: what does full search (flop, turn, river, p
 - Against today's tree (shown, no rule): `five` +1.36 ± 0.13 among strangers and +0.79 ± 0.20 at weak tables, no kind behind, wide-T wins 90 ± 5 less. `wide` +1.23 ± 0.13 and +0.37 ± 0.15.
 - **"As good as", not "better".** `five` is the best of five shared trees tried, and the lab's cards are coarse.
 - **Point 5 holds too (13:37 UTC):** re-raising to 5 times wins 2.67 ± 0.12 among five of today's tree and -0.69 ± 0.12 among five of `five`, 3.36 ± 0.12 less; that and opening to 6 blinds wins 1.25 ± 0.14 less. **So `five` is the tree of the proposal.**
+- **The last word (14:45 UTC, `LAST_WORD.md`, all rules written before): `five` is worth its price.** With 60 card groups `wide`'s lead over today's tree lasts (+0.97 ± 0.16, 0.5 asked), and with a quarter of the lead lost the exam would take `five` with a chance of 0.95, or 0.90 against `big-tree` with its patch for big raises (0.50 asked). Only the card groups are still open (`FINER_FIVE.md`).
 
 ## Research notes (paraphrased, with sources)
 
