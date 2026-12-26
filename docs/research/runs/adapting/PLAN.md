@@ -17,6 +17,16 @@ ABR6, repaired (T3, `../s0/abr6/PREREG_FIX.md`), learns only by playing: it sees
 - **What learning costs:** what it won or lost in all hands of its training, the tries included. That is what our bot earns from such an opponent meanwhile.
 - **What is read:** the curve, the first of the four budgets at which the winnings are over 0 by 2.5 errors, and from which number of hands the learner has won back what it paid. The error is the larger of two: between trainings, or by deal.
 - **Settings of the short budgets:** how many hands an update takes is chosen on practice seeds against the lab file only. For 1 and 10 million it is T3's own (4,096). The rest is T3's.
+  - **Chosen at 03:07 UTC, before any short run against `big-tree`:** 256 hands an update for the budget of 10,000, and 1,024 for 100,000, the best mean of the two sorts of bets. Practice, four trainings each, 5,000 deals, bb/100 from five of the lab file:
+
+    | Budget | Bets | 256 | 512 | 1,024 | 2,048 | 4,096 |
+    | --- | --- | --- | --- | --- | --- | --- |
+    | 10,000 | The file's own | -110 ± 22 | -104 ± 11 | -151 ± 13 | | |
+    | 10,000 | Many sizes | -181 ± 17 | -196 ± 16 | -204 ± 7 | | |
+    | 100,000 | The file's own | | -52 ± 7 | -47 ± 2 | -44 ± 4 | -52 ± 5 |
+    | 100,000 | Many sizes | | +188 ± 17 | +207 ± 12 | +151 ± 18 | +44 ± 12 |
+
+    4,096 is slow for 100,000 hands, so it may be slow for a million too. That stays as planned: the figures are floors.
 
 **What it can't tell.** The file alone sits there, without the council. The council only leaves the file against players who look weak and have paid for it, but what a trained learner wins from the whole bot is not measured by this. A figure is a floor: a better learner wins more. Nobody human starts from random moves, so the first thousands of hands say more about the program than about people.
 

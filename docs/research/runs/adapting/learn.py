@@ -20,7 +20,7 @@ import torch  # noqa: E402
 
 from tools.abr6 import spec, train  # noqa: E402
 
-HANDS_AN_UPDATE = ((30_000, 256), (300_000, 1024))  # up to so many hands in all: so many an update; more: T3's own 4,096
+HANDS_AN_UPDATE = ((30_000, 256), (300_000, 1024))  # up to so many hands in all: so many an update (PLAN.md, chosen on practice seeds); more: T3's own 4,096
 
 
 class Purse:
