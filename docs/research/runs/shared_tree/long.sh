@@ -10,7 +10,7 @@ log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps-5.txt"; }
 train() { # name, seed, rounds expected in all: they only set the discounts
   [ -s "$O/train-$1.jsonl" ] && return
   sync; echo 3 2> /dev/null > /proc/sys/vm/drop_caches || true
-  log "train $1"; rm -f "$F/$1"-*; touch "$F/$1-1.go" "$F/$1-2.go"
+  log "train $1"; rm -f "${F:?}/${1:?}"-[0-9]*; touch "$F/$1-1.go" "$F/$1-2.go"
   python3 -I "$D/spec.py" "$1" "$K/k60" "$D/trees.txt" $T > "$F/$1.json"
   "$BIN/examples/hands_lab" train "$F/$1.json" 128 "$2" "$3" 7200 3 "$F/$1.bps" > "$W/train-$1.part" 2> "$W/train-$1.err" && [ -s "$F/$1-3.bps" ] || { log "train $1 FAILED: $(tail -c 300 "$W/train-$1.err")"; exit 1; }
   mv "$W/train-$1.part" "$O/train-$1.jsonl"; rm -f "$F/$1-1.bps"
