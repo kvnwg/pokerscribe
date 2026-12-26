@@ -55,7 +55,7 @@
   },
   "next-file-trained": {
    "what": "The next full-size file (`six`, `five` or `wide`) is trained",
-   "happened": null
+   "happened": "2026-12-26"
   },
   "big-lab-ready": {
    "what": "The kit for lab tests on the big rented machine is on main",
@@ -182,10 +182,11 @@
    "what": "A new full-size file needs its own big-raise patch, and is compared with today's bot with its patch",
    "figure": "the patch was learned for `big-tree` (150 minutes on 4 cores, $0)",
    "where": "docs/research/runs/preflop_search/README.md, part 7",
-   "state": "waiting",
+   "state": "running",
    "waits_for": [
     "next-file-trained"
-   ]
+   ],
+   "who": "claude/trainer-average-1, as soon as the file's small form lies in the private store"
   },
   {
    "name": "pluribus-yardstick",
@@ -243,12 +244,13 @@
    "name": "fourth-exam",
    "worth": "big",
    "what": "The exam for the next version of our bot; the exam's money allows one more",
-   "figure": "about $4.50. The owner said yes on 26 December (\"i approve all the runs, including the big one\"): it follows the next full-size training. As it was, it could not have adopted a new file with the council (0 to 2 chances in 100): it is read in three steps now, once the owner says yes (docs/research/runs/exam/thinker/RENTED_FIVE.md)",
+   "figure": "about $4.00, cap $4.50, the owner's yes of 26 December (19:30 UTC). `five` alone and with today's council, read in three steps: a chance of 0.86 (0.80 to 0.92) to be adopted if it is as good as in the lab. It starts when its two pages are on main",
    "where": "docs/research/runs/exam/fourth/README.md",
-   "state": "waiting",
+   "state": "running",
    "waits_for": [
     "next-file-trained"
-   ]
+   ],
+   "who": "the manager, on a rented machine tonight"
   },
   {
    "name": "exam-for-the-new-file-thinking",
@@ -256,10 +258,11 @@
    "what": "The exam of the whole new bot: `five`, today's council, the thinking on every street, its own mend for big raises",
    "figure": "the lab's leads are +1.36 ± 0.13 among strangers for the tree and +3.50 ± 0.37 for the thinking on today's file; nobody has measured them together. Free machines, $0. The plan is being written, so that it can start on the evening of the training",
    "where": "docs/research/runs/exam/thinker/ on claude/exam-thinker-1",
-   "state": "waiting",
+   "state": "running",
    "waits_for": [
     "next-file-trained"
-   ]
+   ],
+   "who": "claude/exam-thinker-1 has its kit ready (FIVE.md there). It plays on sixteen free machines as soon as the file's own mend for big raises is learned, tonight"
   },
   {
    "name": "cheaper-safety",

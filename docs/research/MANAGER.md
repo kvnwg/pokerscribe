@@ -185,7 +185,7 @@ the spend log and the audit's total of $170 stay. After 20:20 UTC every paid run
 | Not bought | The council's job with two files, on the real files | council-3 (`runs/council/next_version/council_3/README.md`), parked | | The same. The next version can use the kit |
 | After the next training | **The fourth exam,** for the next trained file (the bots that think sit theirs on free machines) | #398, and `runs/exam/thinker/` | $5 | Needs a chance by its own simulation of one half or more. **The exam's money ($18 in all) reaches for one more exam** |
 | Not bought | The council's job and an exam for V2 alone | council-2 | | The exam would refuse it (below) |
-| 26 Dec, **RUNNING since 19:39 UTC**, done about 22:00 to 22:40 | **One full-size training of the next tree, `five`** | `runs/next_tree/one_tree/` | $6.50 | The owner said yes on 26 December. **All six conditions hold (14:34 UTC, the last word 14:45):** as good as `wide` at half the places, +1.36 ± 0.13 over today's tree among strangers, a lead that lasts with finer cards (+0.97 ± 0.16 for `wide`), a chance of 0.95 in the exam. The dry run with finer cards has passed (14:30). Finer cards for `five` itself won with much practice and lost with little (`runs/shared_tree/FINER_FIVE.md`, 16:49), so it keeps 200 card groups. `check`, `leftovers` and the dry launch passed on the Mac at 16:53; its auto mode wanted one word of the owner's more before the machine was rented (asked 16:56, given 19:30, launched 19:37). First figures as expected: 157,291 rounds a second, the first file at 204,250,000 rounds |
+| 26 Dec, **DONE at 21:48 UTC,** about $3.46 | **One full-size training of the next tree, `five`** | `runs/next_tree/one_tree/` | $6.50 | The owner said yes on 26 December. **All six conditions hold (14:34 UTC, the last word 14:45):** as good as `wide` at half the places, +1.36 ± 0.13 over today's tree among strangers, a lead that lasts with finer cards (+0.97 ± 0.16 for `wide`), a chance of 0.95 in the exam. The dry run with finer cards has passed (14:30). Finer cards for `five` itself won with much practice and lost with little (`runs/shared_tree/FINER_FIVE.md`, 16:49), so it keeps 200 card groups. `check`, `leftovers` and the dry launch passed on the Mac at 16:53; its auto mode wanted one word of the owner's more before the machine was rented (asked 16:56, given 19:30, launched 19:37). First figures as expected: 157,291 rounds a second, the first file at 204,250,000 rounds |
 
 **Read as a no on 25 December, $0 each:**
 
@@ -254,7 +254,7 @@ On the lab's tables, relatives sitting out, V2 is 7.9 ± 2.0 ahead of today's co
 
 ## Spend
 
-**About $89.9** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $23.0 of
+**About $94.1** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $27.2 of
 $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 
 | Run | Cap | Cost |
@@ -274,6 +274,8 @@ $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 | after-1 (25 Dec): BR6 finds no hole in our best bot's file; at single real people it is level with B0 | $5 | $1.22 |
 | after-2 (25 Dec): the file in 0.99 GB, the outside bot's lead is bet sizes, borrowing its play is closed, longer training doesn't pay | $4 | $2.18 |
 | The small form of `big-tree`, fetched once for the locked copy (26 Dec) | | about $0.12 |
+| Our second stranger's file, 5.9 GB, sent out of the storage once (26 Dec, for the thinkers' exam) | $1 | about $0.71 |
+| **The full-size training of `five`** (26 Dec, `runs/next_tree/one_tree/`): whole, nothing broken | $6.50 | about $3.46 |
 
 ## Deadlines and loose ends
 
