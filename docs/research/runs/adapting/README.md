@@ -41,7 +41,7 @@ Our bot folds far too often to a bet of one big blind after the flop, because it
 | Our file against ordinary people as they always play | wins 22.7 ± 0.8 | wins 23.6 ± 0.8 | +0.9 ± 0.2, and at the exam's weak players +0.35 ± 0.04 |
 | Our file against ordinary people who know the trick | **loses 7.6 ± 0.7** | **wins 26.7 ± 0.8** | +34.3 ± 0.6 |
 | Somebody who starts from nothing, plays a million hands against our file and may bet any size after the flop | **wins 257 ± 4** | **loses 24 ± 3** | |
-| Our file among copies of itself, and the two attackers | | copies: nothing changes; the attackers: not yet | |
+| Two attackers who hold our whole file. The one who may bet tiny, and the one who only has the file's own sizes | the first wins 328.4 | the first wins 270.5 | -57.9 ± 3.3; the second: exactly the same. Among copies of our file nothing changes either (claude/quick-bot-1) |
 | **The whole best bot with its council:** people as always, and people who know the trick | wins 36.3 ± 3.8, and 13.7 ± 3.3 | wins 36.5 ± 3.8, and **37.9 ± 3.9** | +0.1 ± 0.9, and +24.2 ± 2.6 |
 
 **What it does not mend:** big raises before the flop. Somebody who may bet any size on every street still wins 372 ± 12 of the 488 ± 9.
@@ -116,7 +116,7 @@ And at the exam's kinds of weak players, 10,000 sessions of 300 hands each, the 
 - **A learner with 100,000 hands and any size** wins 247 ± 19 from the file as it is, and 17 ± 20 with `small-bets`.
 - **Two corrections on the way** (the manager found both by reading the code). Until 06:41 UTC `tiny-check` lost the thread of a hand when somebody had checked, the next one bet tiny and a third one called; the rows from before were played again, and a test over random hands now holds the rules to the tree. Until 07:20 UTC the folds to a raise were cut without the call that the raiser risks too; that touches only `small-bets` in these tables.
 - **Together with the big-raise patch** (`../preflop_search/README.md`, part 7, on claude/trainer-average-1): the two work in one name today, `patched:blueprint:FILE?tables=CARDS&read=never-all-in+near-all-in+tiny-first&map=1|PATCH?from=1.6`. The patch answers the big raises before the flop, the word the tiny bets after it. Tried at 09:10 UTC in a copy of both branches joined (one conflict, in a comment), with a made-up patch; [the test](with_the_patch.diff) belongs beside theirs once both are in one place.
-- **The whole best bot** gains as much by it ([below](#ordinary-people-who-are-told)). **Among copies nothing changes,** the rule never fires there (300 sessions, claude/quick-bot-1). **The two attackers** are being played there. The owner said yes to the word at 09:28 UTC, if they hold.
+- **The whole best bot** gains as much by it ([below](#ordinary-people-who-are-told)). **Among copies nothing changes,** the rule never fires there (300 sessions, claude/quick-bot-1). **The two attackers** hold: the one who may bet tiny (LBR6-wide-T, 22,000 deals) wins 270.5 instead of 328.4 (-57.9 ± 3.3), the one with the file's sizes (LBR6-fcpa6) exactly the same (both read there at 10:06 UTC). The owner had said yes to the word at 09:28 UTC, if they hold.
 
 ## Ordinary people who are told
 
