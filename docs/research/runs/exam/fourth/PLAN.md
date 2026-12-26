@@ -330,6 +330,11 @@ The exam that comes first has no next council: `settings.json` says "no", and on
 
 No lead in it says anything about a real file: the stand-ins are small.
 
+**Two short checks after it (13:28 to 13:46 UTC, $0):**
+
+- **Main's newer engine (5abbccaf2, #428) plays the same.** It has faster search and other trainer code than cf745cdff. `big-pot` at its strong table (120 sessions), `thinker` at `amateur` (1,000 sessions) and wide-T's last 50 deals against the new file came out as in the run: every figure of the tables to the last digit, and every deal. Only clock times differ, and one sum for the record in its 17th digit. Not played again: the councils, whose own code didn't change.
+- **A small file in the tree `wide` sits too:** seven pieces of a few hands each, alone, with today's council, in both seatings, beside the outside bot, and against both attackers. No error, no illegal move. The tree has since been chosen: it is `five`.
+
 ## Who reads tiny bets how (looked through on 26 December 2026)
 
 Our best bot reads with `tiny-first` since 26 December (`../../council/FROZEN_TINY_FIRST.md`). `big-tree` and the new file get that word here, alone and under the council. R+, R4 and the strangers keep the old reading.
