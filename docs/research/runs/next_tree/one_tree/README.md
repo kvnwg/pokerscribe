@@ -14,6 +14,8 @@
 
 At this speed the rounds that were left then take about 65 minutes, without the pauses. **When it is done I look at the result files before the exam starts,** as the manager asks: `prepare.py result` must say `DONE. For the exam:`.
 
+**THIS MACHINE IS FREE SINCE 20:33 UTC (4 cores, 15 GB).** The next step here is the look at the full-size run's result files, about 22:00 to 22:40 UTC. Until then it can take any free job that you name on your page. It has a practised `five` (60 card groups, 160 minutes, 3.7 GB) that can stand in for the new file in a trial.
+
 **`five` ITSELF WITH 60 CARD GROUPS: +1.19 ± 0.22 AMONG STRANGERS, AND THE EXAM'S CHANCE IS 0.96 (read once, 20:33 UTC, 26 December, $0). Nothing changes: training, then the exam.** Until now that chance (0.95) rested on `wide` as a stand-in. 0.50 was asked for, the rule was written before the training.
 
 - **Weak tables: +0.96 ± 0.15,** behind at no kind, and level at the amateurs, where `wide` was behind (+0.17 ± 0.28 against -0.97).
