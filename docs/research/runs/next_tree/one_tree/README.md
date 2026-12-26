@@ -8,7 +8,8 @@
 | The rounds | 817,750,000, all that were planned |
 | The exam's page (`new_file.json`) | The exam's own maker of settings takes it, and its check passes. `five` sits alone against `big-tree` alone, and with today's council, both with the same words and the same card tables |
 | The way both read bets they don't know | The same for both, with `tiny-first` |
-| The seeds | 1,316,722 and 1,316,723, the attackers 1,316,724 |
+| The seeds | 1,316,722 and 1,316,723, the attackers 1,316,724. No other exam has played them |
+| The tests of the exam and of the kits, with both pages filled in | All pass, none skipped (22:03 UTC) |
 | The page of the check for holes | Word for word what the kit writes from these three figures. 93 minutes, about $2.71, cap $5.00 |
 | The first matches, against the kit's own four limits | None is touched: +1.31 ± 0.21 alone among five `big-tree`, one `big-tree` among five of it loses 1.75 ± 0.22, fcpa6 wins 0.43 ± 0.63 more, with other bets 0.35 ± 0.87 |
 
