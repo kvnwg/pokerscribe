@@ -11,3 +11,8 @@
 2026-12-26T08:50:54Z formula-six.jsonl done, 8 s
 2026-12-26T08:51:04Z amateur-six.jsonl done, 10 s
 2026-12-26T08:51:14Z learned-six.jsonl done, 10 s
+2026-12-26T08:53:55Z fcpa6-six.csv done
+2026-12-26T09:00:55Z wide-t-six.csv done
+2026-12-26T09:03:31Z fcpa6-five.csv done
+2026-12-26T09:10:21Z wide-t-five.csv done
+2026-12-26T09:10:21Z machine 4 finished, the six
