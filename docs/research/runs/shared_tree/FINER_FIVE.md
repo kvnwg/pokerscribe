@@ -81,6 +81,33 @@ It trains one file (13 to 18 minutes), plays it (about 7), pushes ("turn alone, 
 
 **Like you're five.** The bot can't remember every hand, so it puts hands that are alike into one drawer. The new tree is smaller than the machine has room for, so it could have more drawers. More drawers tell hands apart better, but each drawer gets less practice. Where do more drawers help: after three cards, after four, after five, or nowhere?
 
+## The files after 7 million rounds: the light gets a rule (the manager's, 16:42 UTC by their clock, written here at 16:41 UTC before the reading)
+
+**Like you're five.** Will the big bot get much practice or little? In common spots much, in rare ones little. So we look at the small bot after much practice and after little, and take the middle. If more drawers still help there, we buy them. If not, we keep the simple version.
+
+**The rule, as the manager gave it:**
+
+- **M = the plain mean of four figures, `flopturn` less `k200`: strangers and weak tables, after 20 million rounds (all sets that are in) and after 7 million.**
+- **M above zero: `five` gets 1,000 / 550 / 200. M at zero or below: `five` gets 200 / 200 / 200,** the version that is checked on the Mac and needs nothing more.
+- Read once, when five sets have both rows after 7 million rounds at the six stranger tables and the four weak ones, or at 17:15 UTC with what is there (at least three sets). Errors beside every figure, the folk by itself too.
+- **Why:** by my own reckoning (section "The test") the full run stands near 7 million rounds in rare spots and far beyond 20 million in common ones, so the truth lies between. Finer cards cost about $3.50 more and a word of the owner's.
+
+**What was seen before the rule:** all sets after 20 million rounds (+0.46 and +0.43 among strangers, -0.15 and -0.17 at the weak tables), and one set after 7 million rounds (+0.20 ± 0.27 among strangers; -0.73 ± 0.31 at the weak tables in the manager's own reader, I haven't opened that one).
+
+**What to know about it:** with those figures M starts out near zero, and its error will be about 0.1. So if the light stays where that one set has it, the answer is close to a toss. That does little harm, because then the two versions are about equally good, and the simple one is cheaper. Look 1's yes was for 20 million rounds only.
+
+| Set (training seed) | After 7 million rounds, `k200` and `flopturn` | When (estimated, UTC) |
+| --- | --- | --- |
+| 1,319,823 (machine 2) | Complete | In |
+| 1,319,825 (machine 3) | Strangers in, weak tables playing | 16:43 |
+| 1,319,827 (machine 4) | Playing | 16:44 |
+| 1,319,821 (mine) | Playing | 16:44 |
+| 1,319,822 (mine) | Its files were kept, it plays next | 16:49 |
+| 1,319,826 (the fifth machine) | Playing, if its command went on by itself | 16:44 |
+| 1,319,824 (the fifth machine) | Lacks one stranger table (`in-lean`) and the four weak ones. Nobody plays them now | Not needed for the five |
+
+My set 1,319,822 also plays its two files after 20 million rounds afterwards. They count if they are in at the reading.
+
 ## Found on the way: the trainer refuses more than 256 card groups
 
 **The fast trainer, the one the full-size kit uses, takes at most 256 card groups on a street.** With 1,000 on the flop it stops at once and says so. The older pages that offer finer cards (mine too: `README.md`, "What the saved third could buy") only counted the memory. So as things stand every row below but the first can't be bought.
