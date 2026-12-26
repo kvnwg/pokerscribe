@@ -77,7 +77,19 @@ In big blinds a hand, by the forks. e is one error over the 40 sets of notes.
 
 - Somebody who plans a whole session against exactly this bot, and other ways of acting weak.
 - Whether acting weak costs him less against a bot that thinks. The council's account is the same and books by the file.
-- Another candidate. `D` gets the same test afterwards, by the same three lines, with 50 hands for each set of notes on the same cards (it thinks for much longer) and 8 sessions of 150 hands among thinkers.
+- Another candidate. `D` gets the same test afterwards, by the same three lines, on the same cards. Its size is in the next section.
+
+## The size for `D`, changed before its first counted hand (12:26 UTC)
+
+| | First plan | Now |
+| --- | ---: | ---: |
+| Hands for each set of notes and attacker | 50 | **150** (the first half of `C`'s cards) |
+| Sessions of 150 hands among five that think as `D` | 8 | **12** |
+
+- **Why:** `C`'s rows show the noise. With 50 hands a set, the error of S would be about 0.11, and then line 2 could hardly come out for a bot like `C` (S 0.41, the most that passes 0.44). With 150 it is about 0.05 to 0.06.
+- **What makes it possible:** the faster search of `claude/weak-seats-1`. The engine is 2e1f8689b, as before, with the two files `flop.rs` and `live.rs` as commits 3ada7d042 and e607d24be change them, nothing else. On practice cards it has to give the old engine's figures to the last digit before a counted hand is played.
+- **The rule stays**, all three lines and every number in it. The council alone is taken from `C`'s rows on the same hands.
+- `D` is `streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01`, without the patch for big raises and without the council's new gate for raises. If one of them is switched on in `D`'s exam, this answer isn't about that bot.
 
 ## `full` won't sit, so its test stopped
 
@@ -88,4 +100,5 @@ At the manager's word (26 December, 10:28 UTC) the replay for `full` was stopped
 ```text
 BOT=C BIN=~/thinker-practice/engine/target/release/examples bash docs/research/runs/one_bot/fooled.sh      # BIN: the engine at commit 2e1f8689b, examples forks (crate exam) and warm (council)
 python3 docs/research/runs/one_bot/read_fooled.py C ~/one-bot/fooled/C
+BOT=D BIN=(the engine with the faster search) bash docs/research/runs/one_bot/fooled.sh && python3 docs/research/runs/one_bot/read_fooled.py D ~/one-bot/fooled/D ~/one-bot/fooled/C
 ```
