@@ -1282,8 +1282,16 @@
       "name": "council-own-plan",
       "milestone": "later",
       "seeds": [1319681, 1319710],
-      "use": "The council's play-outs with our own file as a fifth plan (docs/research/runs/council/own_plan/README.md, $0): the tables' cards 1,319,681 (formula), 1,319,682 (amateur), 1,319,683 (learned), 1,319,684 (the folk's open people), 1,319,685 (copies of big-tree), 1,319,686 (the outside bot), 1,319,687 held for the blind kind gut; acting weak 1,319,688, the strikes 1,319,689, the ways of paying 1,319,690, the planner at live councils 1,319,691; practice and speed, never counted, 1,319,709 and 1,319,710; the rest held. The weak players are the exam's tuning people of 1,316,671 and the folk's open tables 1,317,849, sessions 2,000 to 2,799, practice 2,900 on; who acts weak acts like 1,316,627. Registered before any of them is used.",
+      "use": "The council's play-outs with our own file as a fifth plan, and a new gate for raises where the file calls (docs/research/runs/council/own_plan/README.md, $0): the tables' cards 1,319,681 (formula), 1,319,682 (amateur), 1,319,683 (learned), 1,319,684 (the folk's open people), 1,319,685 (copies of big-tree), 1,319,686 (the outside bot), 1,319,687 held for the blind kind gut; acting weak 1,319,688, the strikes 1,319,689, the ways of paying 1,319,690, the planner at live councils 1,319,691; practice and speed, never counted, 1,319,709 and 1,319,710; the rest held. The weak players are the exam's tuning people of 1,316,671 and the folk's open tables 1,317,849, sessions 2,000 to 2,399, practice 2,900 on; who acts weak acts like 1,316,627. Registered before any of them is used.",
       "registered_in": "docs/research/runs/council/own_plan/README.md",
+      "date": "2026-12-26"
+    },
+    {
+      "name": "exam-thinker-judging",
+      "milestone": "later",
+      "seeds": [1319621, 1319650],
+      "use": "THE EXAM OF A BOT THAT THINKS, judging (docs/research/runs/exam/thinker/kit/README.md, $0, on the owner's yes of 26 December 2026, 08:46 UTC): the deals, one seed for each part, 1,319,621 to 1,319,650. Its weak players are 1,316,725 (test 1) and 1,316,726 (test 2) of the range exam-judging, the next free ones. The row beside the exam meets the folk's open people of 1,317,857. Registered before any of them is played, and before the candidate is named.",
+      "registered_in": "docs/research/runs/exam/thinker/PLAN.md",
       "date": "2026-12-26"
     }
   ]

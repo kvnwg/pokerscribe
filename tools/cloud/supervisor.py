@@ -962,6 +962,10 @@ class Supervisor:
         self._next_preempt_poll = 0.0
         self.sup_log_path = os.path.join(self.logdir, "supervisor.log")
         self.trainer_log_path = None
+        # The big files that a finished run has on this disk alone. Kept on the disk too, so that
+        # a later start says so from its first report on (keep).
+        self.keep_path = os.path.join(self.work, "unsent.json")
+        self.kept: list[str] = self._read_kept()
 
     # --- small helpers ---
 
@@ -1096,6 +1100,7 @@ class Supervisor:
                 "cost": self.cost(now),
                 "stop_reason": self.stop_reason,
                 "outcome": self.outcome,
+                UNSENT: list(self.kept),
             }
         return st
 
@@ -1110,7 +1115,48 @@ class Supervisor:
         mem["session_trainer_peak_bytes"] = peak or None
         return mem
 
+    def _read_kept(self) -> list[str]:
+        try:
+            with open(self.keep_path, encoding="utf-8") as f:
+                names = json.load(f)
+            return [n for n in names if os.path.exists(os.path.join(self.ckdir, n))]
+        except (OSError, ValueError, TypeError):
+            return []
+
+    def keep(self, names: list[str]) -> None:
+        """The run is finished and only this disk has ``names``: written on the disk and in every
+        status.json from here on, also those of later starts, until each one is in the bucket.
+        recover then never puts a new machine in this one's place (that would delete the disk)."""
+        with self.lock:
+            if list(names) == self.kept:
+                return
+            self.kept = list(names)
+            try:
+                if self.kept:
+                    with open(self.keep_path + ".tmp", "w", encoding="utf-8") as f:
+                        json.dump(self.kept, f)
+                    os.replace(self.keep_path + ".tmp", self.keep_path)
+                elif os.path.exists(self.keep_path):
+                    os.remove(self.keep_path)
+            except OSError as e:
+                self.log(f"{self.keep_path} not written: {e}")
+
+    def _still_kept(self) -> list[str]:
+        """The names of ``kept`` that are still on this disk and that the bucket doesn't have."""
+        out = []
+        with self.lock:
+            for n in self.kept:
+                try:
+                    st = os.stat(os.path.join(self.ckdir, n))
+                except OSError:
+                    continue
+                if self._art_uploaded.get(n) != file_key(st):
+                    out.append(n)
+        return out
+
     def write_status(self) -> None:
+        if self.kept:
+            self.keep(self._still_kept())
         try:
             write_json(self.store, STATUS, self.status())
             self._write_session()
@@ -1663,16 +1709,20 @@ class Supervisor:
             if not self.upload_artifact(name, st):
                 tries[name] = tries.get(name, 0) + 1
                 time.sleep(min(10.0, 1.0 * tries[name]))
-        with self.lock:
-            done = dict(self._art_uploaded)
-        left = [(n, st.st_size) for n, st in local_artifacts(
-            self.ckdir, self.cfg.get("artifact_patterns") or [], self.cfg["checkpoint_pattern"])
-            if st.st_size >= SMALL_ARTIFACT_BYTES and done.get(n) != file_key(st)]
+        left = self.big_left()
         if left:
             self.log(f"{len(left)} big artifact(s) not uploaded "
                      f"({sum(b for _n, b in left)} bytes: {', '.join(n for n, _b in left)}); "
                      f"the disk keeps them")
         return left
+
+    def big_left(self) -> list[tuple[str, int]]:
+        """The big artifacts on this disk that this start hasn't seen in the bucket, (name, bytes)."""
+        with self.lock:
+            done = dict(self._art_uploaded)
+        return [(n, st.st_size) for n, st in local_artifacts(
+            self.ckdir, self.cfg.get("artifact_patterns") or [], self.cfg["checkpoint_pattern"])
+            if st.st_size >= SMALL_ARTIFACT_BYTES and done.get(n) != file_key(st)]
 
     # --- the reporter thread ---
 
@@ -1942,6 +1992,10 @@ class Supervisor:
         # first: it says why the machine stopped, which the recovery loop needs, and it is
         # small. The reporter goes on reporting until the last upload is done.
         self._quit.set()
+        if outcome == "done" and self.cfg.get("delete_when_finished"):
+            # Before the uploads: from here on a machine that goes off in any way has files that
+            # nothing else has.
+            self.keep([n for n, _size in self.big_left()])
         if outcome == "done":
             # What a finished run was for, and it takes seconds. A big checkpoint on its way can
             # take longer than the cap leaves.
@@ -1961,7 +2015,8 @@ class Supervisor:
             self.stop_reason = "preempted"
         if left and self._going_down():
             # Not a final state, whatever the trainer did: after a preemption the next start
-            # sends them; at the cap, the disk keeps them.
+            # sends them; at the cap, the disk keeps them. If the trainer had finished, status.json
+            # names them (keep), and recover starts this machine again, never a new one.
             self.stop_reason = "preempted" if self.preempted else "shutdown"
             outcome = self.outcome = None
         elif left and outcome == "done" and self.cfg.get("delete_when_finished"):
@@ -2016,6 +2071,7 @@ class Supervisor:
     def _finish(self, state: str, detail: str) -> int:
         # A disk with the only copy of a big file is never deleted, whatever the state.
         left = self.unsent() if self.cfg.get("delete_when_finished") else []
+        self.keep([n for n, _size in left])
         if left:
             detail += "; the machine is off but NOT deleted, only its disk has " \
                       + ", ".join(f"{n} ({size} bytes)" for n, size in left)

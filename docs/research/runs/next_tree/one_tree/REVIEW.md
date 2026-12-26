@@ -28,3 +28,25 @@
 
 - **The exam would probably refuse `six` if the 6 costs at one weak kind what it cost the other bot** (point 2). That isn't in `DECIDE.md`'s rule: it holds `six` against `wide`, and the exam holds the file against `big-tree`. Condition 5 closes that gap.
 - **My tests ran beside the finer-cards training from 08:01 to 08:07 UTC,** and it made 6,900 to 10,300 rounds a second in those minutes, against about 10,000 before. At most that is 0.6 million of about 95 million rounds of today's tree in that test: too little to matter, but it speaks for `wide`. I run nothing heavy beside the training any more until it is done.
+
+# The second look, and the answers
+
+**The same reader looked again at 08:30 UTC, at commit 6929480fd. Verdict: go with changes.** Its page and its tries are `second_look/` on `claude/gifted-hypatia-gvgjrh`. **All six points are done** (code: commit 2fedc7646). What is still to come is the dry run with `wide`, which takes this code.
+
+| | What was open | What was done | Where |
+| --- | --- | --- | --- |
+| **1** | **The finished file could still be lost in four rare ways:** `stop` and then `recover`; an extra start that stays silent; an extra start whose setup or supervisor fails; a Spot stop during the last upload and then 30 failed starts. And `cleanup` didn't warn | **`recover` deletes a machine only after a final state that the supervisor itself wrote and that names no file.** From the end of the training until the last file is up, a finished run names its files on the disk and in every report, also after a Spot stop and in later starts, and it is never replaced by a new machine. `cleanup` reads the machine's last report too. **The reader's tries are tests now,** 15 of them fail on the code before | `tools/cloud/control.py`, `supervisor.py`, `tests/test_paths.py` |
+| **2** | A trainer that waits for room on the disk is silent for up to an hour, and the watchdog would end it | It prints a line every minute while it waits, and the job counts it as a word. No number of the training changes | `engine/crates/blueprint/src/train.rs`; a test there and one of the job |
+| **3** | Condition 5 didn't say which row of `chances.py` counts | **The row "a quarter is lost" between 60 and 200 card groups, 0.50 or more there,** settled at 08:35 UTC before any reading. The program prints `HOLDS` or `FAILS`. A lead of 0.67 with 60 groups gives 0.53, as the reader said. "Nothing lost" and "half lost" stand beside it. I also wrote down now which figures go in for a tree that nobody trains with 60 groups | `README.md`, the six conditions; `chances.py`; `LAUNCH.md` |
+| **4** | Condition 4 left out its error, and called 0.5 a fair bet | It is read over both machines that play it, with the error beside it (about 0.16 instead of 0.22). The sentence is gone. With a lead of just 0.5 the row that counts says 0.35, so condition 5 asks for more | `README.md`, `LAUNCH.md`, `../longer/PLAN.md` |
+| **5** | The owner's lines gave `wide`'s chances only | Line 4 says it plainly: if the 6 costs `six` what it cost the other bot, the exam refuses it 99 times in 100. The long test's own figures take that place when they are read | `README.md`, top; also the sentence for the owner in `LAUNCH.md` |
+| **6** | `LAUNCH.md` said `recover` where only `resume` starts the machine, and too little time and money for the extra start | Mended: `resume` after `NOT deleted`, 25 minutes and $0.65, `wide` 40 minutes and $1.30 | `LAUNCH.md`, the table of step 6 |
+
+**Found while answering:**
+
+- **While somebody's `stop` was still running, a `recover` in another window deleted the machine in the middle of its last save.** That was a fifth way, and the same mend closes it (tested).
+- **A run that is "done" but has a file left couldn't be started again:** `resume` said that there was nothing to resume. It starts now.
+- **The extra start doesn't always fit under the cap.** `recover` makes no start when less than 30 minutes of the cap are left (`wide`: 40). So above about $5.70 (`wide`: $6.20) the disk stays with the file, and one more start needs the owner's yes. **For `wide`, which should cost $6.35, that is the normal case.** It only matters if the last uploads fail three times in a row.
+- **What a stopped machine costs now:** after a `stop` or a failed setup the disk stays until somebody says `cleanup`, about $4 to $5.40 a day. Before, `recover` took it away. That is the price of "in doubt the disk stays", and `leftovers` shows it.
+
+**How it was tested:** all tests of the cloud program (08:41 UTC), this kit's tests for the watchdog, `result` and `chances.py`, and the trainer's code compiles with its tests. The trainer's own test for the new line needs card tables and memory: it runs with the dry run at about 10:35 UTC. These tests cost the finer-cards training another 0.6 million of its rounds (8,400 a second instead of 10,200 from 08:36 to 08:43 UTC), so nothing more runs beside it.

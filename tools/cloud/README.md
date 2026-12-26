@@ -426,9 +426,17 @@ settings close that (S1b Route L's plan, `docs/research/runs/s1b/blueprint2/PLAN
   it deletes, the supervisor compares names and sizes with the bucket's list. If a run is done and
   a file's uploads have failed, the machine powers off without a final state (`stop_reason`
   `unsent` in `status.json`), and `recover` starts it again: it sends the file, and a trainer that
-  has nothing left to do ends at once. If a run ends stopped, failed or at its cap with such a file,
-  `state.json` names it (`unsent`), the disk stays and bills, and `recover` says `NOT deleted` and
-  exits with 1. `cleanup` deletes it all the same: fetch the file first.
+  has nothing left to do ends at once. From the trainer's end until the last file is up, the names
+  stand in `unsent.json` on the disk and under `unsent` in every `status.json`, also after a Spot
+  stop and at later starts, and `recover` then never puts a new machine in the old one's place,
+  however many starts fail. If a run ends stopped, failed or at its cap with such a file,
+  `state.json` names it (`unsent`).
+  **`recover` deletes a machine only after a final state that the supervisor itself wrote** (with
+  its `session`) **and that names no file.** After a `stop` of a machine that was already off, a
+  start that stayed silent, or a setup that failed, nobody has looked at the disk: it stays and
+  bills, `recover` says `NOT deleted` and exits with 1. `resume` starts such a machine again, and
+  `recover` doesn't. `cleanup` warns when either file names one, and deletes it all the same: fetch
+  the file first. The ways in which a file could be lost are tests (`tests/test_paths.py`).
 
 With `PREEMPTION_NOTICE_SECONDS=120` it is also created with
 `gcloud beta compute instances create ... --preemption-notice-duration=120s`. As Google documents

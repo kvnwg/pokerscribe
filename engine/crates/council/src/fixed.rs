@@ -427,6 +427,9 @@ pub struct Weighing {
     pub allowed: Allowed,
     /// We may also play on by our own file, a fifth plan beside the four of [`PLANS`] ([`crate::agent::Trial::by_file`]).
     pub by_file: bool,
+    /// After the flop, a raise with a good hand (not a weak one by [`Allowed::weak`]) where the file calls: the average over the kinds decides, as without
+    /// [`Weighing::agree`], still [`Weighing::margin`] off. Every other move as [`Weighing::agree`] has it.
+    pub raises: bool,
 }
 
 impl Weighing {
@@ -436,7 +439,7 @@ impl Weighing {
     }
 
     pub fn usual(hedge: f64) -> Weighing {
-        Weighing { agree: true, margin: 1.0, hedge, keep: 0.0, deals: 1.0, allowed: Allowed::default(), by_file: false }
+        Weighing { agree: true, margin: 1.0, hedge, keep: 0.0, deals: 1.0, allowed: Allowed::default(), by_file: false, raises: false }
     }
 }
 
@@ -472,9 +475,9 @@ impl Default for Allowed {
 }
 
 impl Allowed {
-    /// The hands on the board, where [`Allowed::bluff`] needs them.
-    fn place(&self, board: &[Card]) -> Option<OnBoard> {
-        (self.bluffs != Bluffs::Yes && !board.is_empty()).then(|| OnBoard::new(board))
+    /// The hands on the board, where [`Allowed::bluff`] needs them; `anyway`: something else needs it too.
+    fn place(&self, board: &[Card], anyway: bool) -> Option<OnBoard> {
+        ((anyway || self.bluffs != Bluffs::Yes) && !board.is_empty()).then(|| OnBoard::new(board))
     }
 
     /// Whether move `a` bets or raises with a weak `hand` where the file makes `home`, neither of the two.
@@ -641,13 +644,14 @@ pub fn judge_by<'a>(
     seed: u64,
     clock: &'a Clock,
 ) -> Vec<Vec<Action>> {
-    let &Weighing { agree, margin, hedge, keep, deals, allowed, by_file } = weighing;
+    let &Weighing { agree, margin, hedge, keep, deals, allowed, by_file, raises } = weighing;
+    let raises = raises && agree && !s.board().is_empty();
     let times = |n: usize| (n as f64 * deals).round() as usize;
     let looks = [times(FIRST), times(SECOND)];
     let mut all = moves(s);
     let tried = all.len();
     let mut races: Vec<Vec<Race>> = vec![];
-    let place = allowed.place(s.board());
+    let place = allowed.place(s.board(), raises);
     for x in asked {
         let mut race = |home: &Action| {
             let known = all.iter().position(|a| a == home);
@@ -660,8 +664,13 @@ pub fn judge_by<'a>(
         };
         races.push(x.homes.iter().map(&mut race).collect());
     }
+    let all = all;
     let (us, count) = (others.us, asked.len());
     let hands: Vec<[Card; 2]> = asked.iter().map(|x| x.hand).collect();
+    // The moves about which the average decides although every kind has its say about the others.
+    let averaged = |hand: usize, home: usize, a: usize| {
+        raises && all[home] == Action::Call && matches!(all[a], Action::RaiseTo(_)) && !allowed.bluff(hands[hand], place.as_ref(), all[home], all[a])
+    };
     let masks: Vec<u64> = hands.iter().map(|h| mask(h)).collect();
     let mut ours = Ours::new(&hands);
     let mut probs = lbr::ActionProbs::new();
@@ -708,13 +717,18 @@ pub fn judge_by<'a>(
                 let results = &mut results.chips;
                 Round { us, deal, ours: &mut ours, file: None, own: by_file.then_some(file), results, probs: &mut probs }.play(&mut ways);
             });
+            if !agree || raises {
+                counted.iter_mut().zip(&open).for_each(|(all, open)| *all &= open);
+            }
             if !agree {
-                counted.iter_mut().zip(open).for_each(|(all, open)| *all &= open);
                 continue;
             }
             for (hand, races) in races.iter_mut().enumerate() {
                 for r in races {
                     r.others.retain_mut(|(a, least)| {
+                        if averaged(hand, r.home, *a) {
+                            return open[hand];
+                        }
                         let (mean, se) = if open[hand] { results.gain(hand, *a, r.home) } else { (f64::MIN, 0.0) };
                         if first {
                             return mean + 1.5 * se > 0.0;
@@ -725,7 +739,7 @@ pub fn judge_by<'a>(
                 }
             }
         }
-        if agree {
+        if agree && !races.iter().enumerate().any(|(hand, races)| races.iter().any(|r| r.others.iter().any(|x| averaged(hand, r.home, x.0)))) {
             continue;
         }
         // The average over the kinds. A hand that isn't in any race has nothing to be told.
@@ -737,6 +751,9 @@ pub fn judge_by<'a>(
         for (hand, races) in races.iter_mut().enumerate() {
             for r in races {
                 r.others.retain_mut(|(a, least)| {
+                    if agree && !averaged(hand, r.home, *a) {
+                        return true;
+                    }
                     let gains = kinds.iter().zip(&shares).map(|((_, _, results), &share)| (share, results.gain(hand, *a, r.home)));
                     let every = allowed.bluffs == Bluffs::Agreed && allowed.bluff(hands[hand], place.as_ref(), all[r.home], all[*a]);
                     if every {
@@ -746,10 +763,12 @@ pub fn judge_by<'a>(
                         }
                         return counted[hand] && worst > 0.0;
                     }
+                    // What every kind lets through stays in, so that no raise of today's council is lost.
+                    let wanted = agree && first && gains.clone().all(|(_, (mean, se))| mean + 1.5 * se > 0.0);
                     let (sum, squares) = gains.fold((0.0, 0.0), |(sum, squares), (share, (mean, se))| (sum + share * mean, squares + (share * se).powi(2)));
                     let (mean, se) = (sum / whole, squares.sqrt() / whole);
                     if first {
-                        return counted[hand] && mean + 1.5 * se > 0.0;
+                        return counted[hand] && (wanted || mean + 1.5 * se > 0.0);
                     }
                     *least = mean - margin * se;
                     counted[hand] && *least > 0.0

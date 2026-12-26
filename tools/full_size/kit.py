@@ -192,7 +192,7 @@ class Steps:
         lost = [x["file"] for x in t["files"] if self.look and not self.holds(env, env["RUN_NAME"], x["file"], x["bytes"])]
         if lost:
             return "\n".join(lines + [f"TRAINED, BUT NOT DONE: {', '.join(lost)} can't be seen in the bucket with the right size. Only the machine's disk may "
-                                      "have it. NO `cleanup`: start `recover` again (LAUNCH.md, step 7)"])
+                                      "have it. NO `cleanup`: start `recover` again, and if it says `NOT deleted`, `resume` first (LAUNCH.md, step 7)"])
         lines.append(f"DONE. {self.FOR}: {last['file']}, {last['bytes']} bytes, sha256 {last['sha256']}")
         return "\n".join(lines + [self.ABOUT] + [f"{self.WAIT}: {x}" for x in self.doubts(last, curve)])
 
