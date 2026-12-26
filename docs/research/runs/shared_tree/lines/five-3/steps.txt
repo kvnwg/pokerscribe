@@ -3,3 +3,14 @@
 2026-12-26T10:02:55Z six_long.sh's proof: 26 tables compared: the same hands, digit for digit
 2026-12-26T10:03:07Z train five
 2026-12-26T12:44:14Z five trained: {"file":"/root/next-tree-lab/longer/five/files/five-time","gb":7.77,"rounds":76917760,"seconds":9600.0,"visited":103679162,"without_average":61367075}
+2026-12-26T12:47:05Z five-b-final-five.jsonl done, 128 s
+2026-12-26T12:48:57Z in-b-final-five.jsonl done, 112 s
+2026-12-26T12:50:33Z five-third-final-five.jsonl done, 96 s
+2026-12-26T12:52:21Z in-third-final-five.jsonl done, 108 s
+2026-12-26T12:54:07Z five-lean-final-five.jsonl done, 106 s
+2026-12-26T12:55:57Z in-lean-final-five.jsonl done, 110 s
+2026-12-26T12:56:25Z five-odd-final-five.jsonl done, 29 s
+2026-12-26T12:59:05Z folk-final-five.jsonl done, 160 s
+2026-12-26T12:59:18Z formula-final-five.jsonl done, 13 s
+2026-12-26T12:59:32Z amateur-final-five.jsonl done, 14 s
+2026-12-26T12:59:45Z learned-final-five.jsonl done, 13 s
