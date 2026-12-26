@@ -125,6 +125,8 @@ M=3 setsid nohup bash docs/research/runs/shared_tree/five_long.sh > ~/five-long.
 sleep 30; tail -3 ~/five-long.txt     # says "train five", or what is missing
 ```
 
+- **Tried on 26 December, 08:31 to 08:51 UTC,** in a miniature of the longer lab with the practice seeds: `six_long.sh` with its new tree from the build to the end, then `five_long.sh` with its training, every table, both attackers and the curve. The old hands came out digit for digit, no illegal move.
+
 **The quick test,** on machines 2 and 4 of `PLAN.md` once `run.sh` has said "finished" (mine is number 1), from the checkout of `claude/shared-tree-lines-2` or `-4`. About 2 hours (estimated):
 
 ```
