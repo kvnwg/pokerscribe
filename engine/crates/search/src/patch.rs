@@ -39,8 +39,9 @@ use crate::preflop::{class_tables, CLASSES};
 use crate::real::{config, rebuild};
 use crate::shares::{depth, At, Behind, Shares};
 use crate::street::pot_seats;
+use crate::table_preflop::off_menu_by;
 
-/// Names of a file with a patch: `patched:FILE|PATCH`.
+/// Names of a file with a patch: `patched:FILE|PATCH`, or `patched:FILE|PATCH?only=two-far` for the patch cut down ([`Patch::cut`]).
 pub const PREFIX: &str = "patched:";
 const MAGIC: &[u8; 8] = b"PSPATCH1";
 /// Everybody's chips, and the big blind: a patch knows this table only.
@@ -94,11 +95,13 @@ pub struct Patch {
     pub foreign: String,
     menus: [TableMenus; 2],
     pub lines: HashMap<Line, Answers>,
+    /// Only pots of two after a far raise ([`Patch::cut`]).
+    cut: bool,
 }
 
 impl Patch {
     pub fn new(ours: &str, foreign: &str, lines: HashMap<Line, Answers>) -> Result<Patch, String> {
-        Ok(Patch { menus: [blueprint::table_menus(ours)?, blueprint::table_menus(foreign)?], ours: ours.into(), foreign: foreign.into(), lines })
+        Ok(Patch { menus: [blueprint::table_menus(ours)?, blueprint::table_menus(foreign)?], ours: ours.into(), foreign: foreign.into(), lines, cut: false })
     }
 
     pub fn save(&self, path: &Path) -> std::io::Result<()> {
@@ -155,6 +158,39 @@ impl Patch {
         Patch::new(&ours, &foreign, lines).map_err(|e| bad(&e))
     }
 
+    /// Opens what a name says: `PATCH` or `PATCH?only=two-far`.
+    pub fn open(name: &str) -> Result<Patch, String> {
+        let (path, only) = name.split_once('?').map_or((name, None), |(path, rest)| (path, Some(rest)));
+        let patch = Patch::load(Path::new(path)).map_err(|e| format!("{path}: {e}"))?;
+        match only {
+            None => Ok(patch),
+            Some("only=two-far") => Ok(patch.cut()),
+            Some(other) => Err(format!("?{other}: a patch knows ?only=two-far")),
+        }
+    }
+
+    /// The patch cut down: it answers only where two are still in, and another seat's size is more than a big blind from every one of ours,
+    /// which is where the search before the flop would start ([`crate::table_preflop`]). The file answers elsewhere.
+    pub fn cut(mut self) -> Patch {
+        self.cut = true;
+        self
+    }
+
+    /// Whether the cut patch answers here, by the real sizes.
+    fn two_and_far(&self, public: &PublicState<'_>) -> bool {
+        if (0..public.num_players()).filter(|&p| !public.is_folded(p)).count() != 2 {
+            return false;
+        }
+        let (mut state, mut menu) = (rebuild(&config(public), &[], &[]), Vec::new());
+        public.history().iter().any(|m| {
+            menu.clear();
+            self.menus[0].offer(&state, &mut menu);
+            let far = Some(m.seat as usize) != public.current_player() && off_menu_by(&state, &menu, m.action, f64::from(BIG));
+            state.apply(m.action).expect("it was played");
+            far
+        })
+    }
+
     /// The line as the patch reads it, and its state: every raise taken for the nearest size on either menu, ours before the other when
     /// they are as near. `None` where nobody has raised by a foreign size, after the flop, or at another table than the patch's.
     fn read(&self, public: &PublicState<'_>) -> Option<(Line, State)> {
@@ -187,6 +223,9 @@ impl Patch {
     fn answers(&self, public: &PublicState<'_>) -> Option<(Vec<Action>, &Answers)> {
         let (line, known) = self.read(public)?;
         let found = self.lines.get(&line)?;
+        if self.cut && !self.two_and_far(public) {
+            return None;
+        }
         let real = rebuild(&config(public), public.history(), &[]);
         let sizes = [raises(&self.menus[0], &known), raises(&self.menus[0], &real)];
         let legal = real.legal_actions();
@@ -1156,6 +1195,42 @@ mod tests {
         let mut flop = line(200).to_vec();
         flop.push(Action::Call);
         assert_eq!(says(&p, &after(0, STACK, &flop)), [(Action::Check, 1.0)]);
+    }
+
+    #[test]
+    fn the_cut_patch_answers_only_in_pots_of_two_after_a_far_raise() {
+        let actions = vec![Action::Fold, Action::Call, Action::RaiseTo(STACK)];
+        let always = || Answers { actions: actions.clone(), chances: [0.0, 1.0, 0.0].repeat(CLASSES) };
+        let patch = |lines: &[Line]| Patch::new(OURS, FOREIGN, lines.iter().map(|x| (x.clone(), always())).collect()).unwrap();
+        // The button opens to 2: near. The big blind raises our open to 4.3 times it: far, and two are in. The button does that to the open of the
+        // seat before it: three others are still in for the small blind, two for the opener once a blind has called, and one once both have folded.
+        let near = vec![0, 0, 0, 200, 0];
+        let two = vec![0, 0, 0, 250, 0, 1075];
+        let many = vec![0, 0, 250, 1075];
+        let three = vec![0, 0, 250, 1075, 0, 1];
+        let folded = vec![0, 0, 250, 1075, 0, 0];
+        // The button raises again by a size of ours: the big blind's own far size doesn't count.
+        let sizes = raises(&blueprint::table_menus(OURS).unwrap(), &after(3, STACK, &[Action::Fold, Action::Fold, Action::Fold, Action::RaiseTo(250), Action::Fold, Action::RaiseTo(1075)]));
+        let own = vec![0, 0, 0, 250, 0, 1075, sizes[0] as u16];
+        let lines = [near.clone(), two.clone(), many.clone(), three.clone(), folded.clone(), own.clone()];
+        let (full, cut) = (Patched { file: plain(), patch: patch(&lines) }, Patched { file: plain(), patch: patch(&lines).cut() });
+        for (line, answered) in [(near, false), (two, true), (many, false), (three, false), (folded, true), (own, false)] {
+            let moves: Vec<Action> = line.iter().map(|&w| match w { 0 => Action::Fold, 1 => Action::Call, to => Action::RaiseTo(to as u32) }).collect();
+            let state = after(3, STACK, &moves);
+            assert_eq!(says(&full, &state), [(Action::Call, 1.0)], "{line:?}");
+            assert_eq!(says(&cut, &state).len(), if answered { 1 } else { 2 }, "{line:?}");
+        }
+        // The real size counts, not the one it is read as: 950 is read as 1075 and is two blinds from our 750.
+        let real = |to| after(3, STACK, &[Action::Fold, Action::Fold, Action::Fold, Action::RaiseTo(250), Action::Fold, Action::RaiseTo(to)]);
+        assert_eq!(says(&cut, &real(950)), [(Action::Call, 1.0)]);
+        // A size of ours stays the file's.
+        assert_eq!(says(&cut, &real(750)).len(), 2);
+        let path = std::env::temp_dir().join(format!("cut-{}.patch", std::process::id()));
+        full.patch.save(&path).unwrap();
+        let name = path.display().to_string();
+        assert!(!Patch::open(&name).unwrap().cut && Patch::open(&format!("{name}?only=two-far")).unwrap().cut);
+        assert!(Patch::open(&format!("{name}?only=far")).is_err());
+        std::fs::remove_file(&path).unwrap();
     }
 
     #[test]

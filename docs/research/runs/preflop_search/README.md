@@ -259,6 +259,29 @@ The first one's mistake was again luck: 241,000 kinds of flop with about 112 han
 
 Step 2 is new. The search's own tables deal one pair of hands and one board at a time: for these 400 flops that would have taken more than an hour. On 40 flops the two agree: 0.0005 of a pot apart on average.
 
+## Part 6. The patch cut down
+
+**What it is.** Part 5's table says where the patch's gain sits: in pots of two, when somebody else's bet is further than one big blind from every size of ours. There it won 0.42 ± 0.04, and it lost 0.18 elsewhere. So the **cut patch** is the same learned answers, used only there. The file answers everything else, small opens and all pots of three and more. Its name is `patched:FILE|PATCH?only=two-far`; nothing is trained anew. In practice it answers big re-raises and what comes after them, about 3 decisions in 100 hands.
+
+**That was seen after the fact, on the judge's own cards.** So the cut patch gets fresh ones.
+
+**Its rule, written before any of its hands was played (26 December 2026, 04:27 UTC; the manager's word of 04:20):**
+
+| Question | Passes if | Seeds |
+| --- | --- | --- |
+| 1. Among the outside bot, both seatings together, 600,000 hands | Ahead of the plain file by 2.5 errors, **and again on fresh cards** | 1,319,013, then 1,319,014 |
+| Check: among F | Not behind by 2 errors | 1,319,021 |
+| 2. Among G, both seatings, 600,000 hands twice | Not behind by 2 errors | 1,319,025 and 1,319,026 |
+| 3. Among copies | No fork at all | 1,319,023 |
+| 4. Weak tables (formula, amateur, learned), 300,000 hands each | Not behind by 2 errors on average, nor by 3 at any. And at each: its gap less 2 errors is above -2 | 1,319,024 |
+| 5. LBR6-fcpa6 (20,000 deals) and LBR6-wide-T (22,000) | They don't win more by 2 errors than from the plain file | 1,319,027 and 1,319,028 |
+| 6. Cost | Reported | |
+
+- **The full patch sits beside it at every table,** on the same cards. Its question 1 is read (part 5) and isn't asked again; here it only explains.
+- **If both pass everything, the cut one goes on,** because it changes less.
+- **What was seen before this was written:** the full patch's totals at the weak tables, among copies and with ours among five of F (its queue was stopped at 04:21 for the cut patch's sake). At the weak kinds it was **0.10 ± 0.03 behind on average, three errors, so the full patch fails question 4.** Nobody looked where that loss sits. The cut patch plays on the same cards there.
+- **The luck of one training.** A second patch from another seed (1,319,008), as many rounds, sits at the same tables of the outside bot in both forms. The luck counts as small if the two cut patches are less than 0.14 apart (a third of 0.42) or within 2 errors of each other; both figures are given.
+
 ## Seeds
 
 Block 1,319,001 to 1,319,040, "preflop-search", in `docs/research/seeds.json`, registered before the first counted hand.
@@ -271,6 +294,7 @@ Block 1,319,001 to 1,319,040, "preflop-search", in `docs/research/seeds.json`, r
 | 1,319,007 and 1,319,008 | the lab's patch; `big-tree`'s second patch |
 | 1,319,009 and 1,319,010 | `big-tree`: the flop's worth, and its patch |
 | 1,319,011 and 1,319,012 | the census |
+| 1,319,013 and 1,319,014 | the cut patch among the outside bot, and again (part 6) |
 | 1,319,021 and 1,319,022 | the match among F, and again |
 | 1,319,023 | among copies |
 | 1,319,024 | the weak tables |

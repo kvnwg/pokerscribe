@@ -314,12 +314,12 @@ pub fn nearer_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     })
 }
 
-/// The agent a name `patched:FILE|PATCH` asks for ([`crate::patch`]), and the ante its file was trained with. `None` for any other name.
+/// The agent a name `patched:FILE|PATCH[?only=two-far]` asks for ([`crate::patch`]), and the ante its file was trained with. `None` for any other name.
 pub fn patched_reader(name: &str) -> Option<Result<(Arc<crate::patch::Patched>, Chips), String>> {
     let rest = name.strip_prefix(crate::patch::PREFIX)?;
     let open = || {
         let (file, patch) = rest.rsplit_once('|').ok_or("patched:FILE|PATCH")?;
-        let patch = crate::patch::Patch::load(Path::new(patch)).map_err(|e| format!("{patch}: {e}"))?;
+        let patch = crate::patch::Patch::open(patch)?;
         let file = strategy(file)?;
         Ok((Arc::new(crate::patch::Patched { file: file.strategy, patch }), file.ante))
     };
