@@ -28,7 +28,7 @@ If the file is on the machines at 20:25: `C` whole at about 20:55, `D` at about 
 | next-tree-lines-4 | `alone-small-1` 136-166, then `alone-small-2` 80-95 | D `alone-second-1` 80-119 | |
 | shared-tree-1 (from 20:30) | nothing | D `alone-second-1` 120-155 | |
 
-**21:06 UTC: machine 9 is behind, and others take its whole share.** Its push of 20:34 says it was still at `amateur-2` 240 to 255, which is whole from others. `C` lacks only its 47 sessions, and of `D` its `small-1` is missing. So, right away, on machines that are done or nearly done and have both files:
+**21:03 UTC: machine 9 is behind, and others take its whole share.** Its push of 20:34 says it was still at `amateur-2` 240 to 255, which is whole from others. `C` lacks only its 47 sessions, and of `D` its `small-1` is missing. So, right away, on machines that are done or nearly done and have both files:
 
 | Machine | Takes over from 9 | Minutes |
 | --- | --- | ---: |
