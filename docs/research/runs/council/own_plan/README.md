@@ -108,7 +108,7 @@ No sealed people, no held-out table, no judging seed. The blind kind `gut` isn't
 On a free machine, from the root of any checkout of this repository. The same command goes on after a stop.
 
 ```
-git fetch origin claude/cheaper-safety-1 && { [ -d ~/own-plan-2 ] || git worktree add --detach ~/own-plan-2 COMMIT; } && PART=formula bash ~/own-plan-2/docs/research/runs/council/own_plan/helper.sh
+git fetch origin claude/cheaper-safety-1 && { [ -d ~/own-plan-2 ] || git worktree add --detach ~/own-plan-2 af044e2a3f5e6c30e741b941620a4ae9be28461e; } && PART=formula bash ~/own-plan-2/docs/research/runs/council/own_plan/helper.sh
 ```
 
 The others: `PART=amateur`, `PART=learned`, `PART=folk`, `PART=strong`, `PART=trick`, and last, if a machine is idle, `PART=live`. Two machines can share a part: `PART=formula FROM=0 TO=200` and `PART=formula FROM=200 TO=400`, or the attackers' 16 slots, `PART=trick FROM=0 TO=8` and `PART=trick FROM=8 TO=16`.
