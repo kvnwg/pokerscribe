@@ -1,9 +1,9 @@
 #!/bin/bash
 # The lab test of ../PLAN.md: full search in pots of two against the plain file, priced at its forks (../../exam/thinker/README.md). $0, one free machine with 4 cores.
 #   LIVE=... LIVE_TURN=... (the settings PLAN.md names)  FORKS=engine/target/release/examples/forks  OUT=folder for the rows
-#   A=, B=, O= the players by their full names (blueprint:FILE?tables=DIR&read=never-all-in+near-all-in&map=1, or plcp:FILE?tables=DIR)
+#   BIG=, A=, B=, O= the players by their full names (blueprint:FILE?tables=DIR&read=never-all-in+near-all-in&map=1, or plcp:FILE?tables=DIR)
 #   bash match.sh ROW:FIRST:COUNT ...
-# A: our file. B: the outside bot's small file. O: the stranger. A row needs only the players it names. Any file may be A, also one in the small form.
+# BIG: our best file. A: the coarse lab file. B: the outside bot's small file. O: the stranger. A row needs only the players it names. Any file may be in the small form.
 # Every piece of table numbers has its own file and is played once: the same command goes on after a stop. T threads. SEED: practice instead of the row's own seed.
 set -uo pipefail
 FORKS=${FORKS:?}; T=${T:-4}; OUT=${OUT:?}; mkdir -p "$OUT"
@@ -12,16 +12,14 @@ RIVER="over:streets=river&blind=0.2"
 row() { # the file in the seat, the table, the seed, further options
   more=
   case $1 in
-    strangers)    P=${A:?}; TABLE="strong:${O:?}"; S=1318931;;
-    outside)      P=${A:?}; TABLE="strong:${B:?}"; S=1318932;;
-    copies)       P=${A:?}; TABLE=strong:same; S=1318933;;
-    formula)      P=${A:?}; TABLE=formula; S=1318934; more="--players 1316700";;
-    amateur)      P=${A:?}; TABLE=amateur; S=1318935; more="--players 1316700";;
-    learned)      P=${A:?}; TABLE=learned; S=1318936; more="--players 1316700";;
-    fine-ours)    P=${B:?}; TABLE="strong:${A:?}"; S=1318937;;
-    fine-other)   P=${B:?}; TABLE="strong:${O:?}"; S=1318938;;
-    fine-copies)  P=${B:?}; TABLE=strong:same; S=1318939;;
-    fine-learned) P=${B:?}; TABLE=learned; S=1318940; more="--players 1316700";;
+    outside)    P=${BIG:?}; TABLE="strong:${B:?}"; S=1318932;;
+    strangers)  P=${BIG:?}; TABLE="strong:${O:?}"; S=1318931;;
+    formula)    P=${BIG:?}; TABLE=formula; S=1318934; more="--players 1316700";;
+    amateur)    P=${BIG:?}; TABLE=amateur; S=1318935; more="--players 1316700";;
+    learned)    P=${BIG:?}; TABLE=learned; S=1318936; more="--players 1316700";;
+    copies)     P=${BIG:?}; TABLE=strong:same; S=1318933;;
+    fine-other) P=${B:?}; TABLE="strong:${O:?}"; S=1318938;;
+    coarse)     P=${A:?}; TABLE="strong:${B:?}"; S=1318937;;
     *) echo "no row is called $1"; exit 1;;
   esac
 }
