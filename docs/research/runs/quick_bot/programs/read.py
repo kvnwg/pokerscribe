@@ -21,7 +21,7 @@ def load(folders):
         for name, text in texts(folder):
             bot, where, _, _ = name.rsplit(".", 3)
             rows = out.setdefault((bot, where), {})
-            if where in ("fcpa6", "wide-t"):
+            if where in ("fcpa6", "wide-t") or where.startswith("learned-"):
                 new = {int(r["deal"]): float(r["all_in_equity"]) / float(r["hands"]) for r in csv.DictReader(io.StringIO(text))}
             else:
                 new = {int(s): float(x) for s, x in (line.split(",") for line in text.split())}
@@ -66,6 +66,13 @@ def main():
                 if b == "big-tree" and (how == "wide-t" or a == "sealed-same"):
                     word = "no more than ours" if d[0] + 2.5 * d[1] <= limit else "FAR MORE than ours" if d[0] - 2.5 * d[1] > limit else "not settled"
                 print(f"{how}: from {a} minus from {b} {say(d)} ({d[2]:,} deals) {word}")
+    print("\n## What the trained attacker wins (two trainings a bot)\n")
+    seeds = sorted({w for _, w in rows if w.startswith("learned-")})
+    for a, b in [(x, "big-tree") for x in ("big-tree-cut", "big-tree-cut5", "big-tree-cut3", "again-river", "again-river-0")] + [("again-river", "again-river-0")]:
+        d = [paired(rows[a, w], rows[b, w]) for w in seeds if (a, w) in rows and (b, w) in rows]
+        if len(d) == 2:
+            m, e = (d[0][0] + d[1][0]) / 2, ((d[0][1] ** 2 + d[1][1] ** 2) / 4 + (d[0][0] - d[1][0]) ** 2 / 4) ** 0.5     # the deals' error and the luck of a training
+            print(f"from {a} minus from {b}: {m:+.2f} ± {e:.2f}{'  CLEAR' if abs(m) > 2.5 * e else ''}   (each: {say(d[0])}, {say(d[1])})")
     print("\n## Weak tables, all four together (same people and cards)\n")
     for b in ("big-tree", "sealed", "again"):
         for a in bots:

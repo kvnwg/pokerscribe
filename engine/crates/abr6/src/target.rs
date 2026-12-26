@@ -51,8 +51,9 @@ pub type SharedTarget = Arc<dyn Target>;
 
 /// The target `spec` names, as the `lbr6` program names opponents: `blueprint:FILE` (a real
 /// table file with its bucket tables, or a lab file with its `lab.json`; `?read=` rules as
-/// there), or any other name `lbr6::opponent` knows (`fold`, `call`, `agent:tag`, ...), which
-/// has no menu.
+/// there), the quick bot (`quick:FILE?groups=GROUPS...`), any target without its moves rarer
+/// than SHARE (`cut:SHARE:SPEC`), or any other name `lbr6::opponent` knows (`fold`, `call`,
+/// `agent:tag`, ...). All but the first have no menu.
 pub fn target(spec: &str, tables: Option<&Path>, load: Load) -> Result<SharedTarget, String> {
     if let Some(rest) = spec.strip_prefix("blueprint:") {
         let (path, rules) = ReadRules::split(rest)?;
@@ -72,6 +73,14 @@ pub fn target(spec: &str, tables: Option<&Path>, load: Load) -> Result<SharedTar
                     .with_read_rules(rules),
             )
         });
+    }
+    if let Some(rest) = spec.strip_prefix(quick::PREFIX) {
+        return Ok(Arc::new(Plain(Arc::new(quick::Quick::named(rest)?))));
+    }
+    if let Some(rest) = spec.strip_prefix(quick::cut::PREFIX) {
+        let (share, name) = quick::cut::Cut::split(rest)?;
+        let of = as_shared(&target(name, tables, load)?);
+        return Ok(Arc::new(Plain(Arc::new(quick::cut::Cut::new(share, of)))));
     }
     let o = lbr6::opponent(spec, tables, load)?;
     Ok(Arc::new(Plain(o.strategy)))

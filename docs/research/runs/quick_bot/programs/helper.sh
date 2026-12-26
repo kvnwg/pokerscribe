@@ -7,6 +7,8 @@
 #   attack                               the attackers against the sealed bot: 95 minutes, and 95 more with less of rule 4
 #   weak-big attack-big                  the same rows for big-tree        needs big-tree's file
 #   attack-big-cut                       the attackers against big-tree with rare moves dropped under 20%, 5% and 3%, half the deals     needs big-tree's file
+#   learned-big                          a TRAINED attacker (ABR6) against big-tree, and against it with rare moves dropped under 20%, 5% and 3%: 3.5 hours    needs big-tree's file
+#   learned-again                        the same attacker against `again` with its own learned rivers: 2 hours, on the machine that has played PART=again, after it
 #   strangers                            among five of the outside bot     needs big-tree's file and makes the outside bot's (28.3 GB fetched twice, 50 minutes)
 # big-tree's file has to stand at ~/bots/big-tree/strategy.bps (or BIG_FILE=): the manager knows how. It never goes into a repository.
 # It builds the engine and the card groups (10 minutes), plays its rows and packs them UNREAD into docs/research/runs/quick_bot/rows/PART/. Commit that folder. Nothing else runs beside it.
@@ -14,7 +16,7 @@ set -uo pipefail
 PART=${PART:?which part}; HERE=$PWD/docs/research/runs/quick_bot; export L=${L:-$HOME/quick}; mkdir -p "$L"; export OUT=$L/rows/$PART; mkdir -p "$OUT"
 say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$OUT/steps.txt"; }
 BIG_FILE=${BIG_FILE:-$HOME/bots/big-tree/strategy.bps}
-case $PART in weak-big|attack-big|attack-big-cut|strangers) NEEDS_BIG=1;; *) NEEDS_BIG=;; esac
+case $PART in weak-big|attack-big|attack-big-cut|learned-big|strangers) NEEDS_BIG=1;; *) NEEDS_BIG=;; esac
 if [ -n "$NEEDS_BIG" ]; then
   [ -s "$BIG_FILE" ] || { echo "the bot's file isn't at $BIG_FILE: ask the manager"; exit 1; }
 fi
@@ -63,7 +65,7 @@ cut() {
   done
   [ -n "$CUT" ] && say "the file keeps rows by: $CUT"
 }
-source "$HERE/programs/rows.sh"
+source "$HERE/programs/rows.sh"; source "$HERE/programs/learned.sh"
 bot() { echo "quick:$L/$1.bin?groups=$L/groups${2:-200}.bin"; }
 WEAK="formula amateur learned folk"
 # one trained bot's tests: NAME GROUPS
@@ -97,6 +99,12 @@ case $PART in
               for x in "clean-0 &clean=0" "clean-10 &clean=0.1"; do attack "${x%% *}" fcpa6 "$SEALED${x#* }" 0 50000 && attack "${x%% *}" wide-t "$SEALED${x#* }" 0 11000 || exit 1; done;;
   attack-big) attack big-tree fcpa6 "$BIG" 0 100000 && attack big-tree wide-t "$BIG" 0 22000 && PLAY=$BIG attack sealed-same fcpa6 "$SEALED" 0 100000;;
   attack-big-cut) for x in "big-tree-cut 0.2" "big-tree-cut5 0.05" "big-tree-cut3 0.03"; do attack "${x% *}" fcpa6 "cut:${x#* }:$BIG" 0 50000 && attack "${x% *}" wide-t "cut:${x#* }:$BIG" 0 11000 || exit 1; done;;
+  learned-big)
+    B0="blueprint:$BIG_FILE?read=never-all-in+near-all-in"; export TABLES=$L/k200
+    learned big-tree "$B0" big-tree-cut "cut:0.2:$B0" big-tree-cut5 "cut:0.05:$B0" big-tree-cut3 "cut:0.03:$B0";;
+  learned-again)
+    [ -s "$L/again-river.bin" ] || { echo "play PART=again on this machine first"; exit 1; }
+    learned again-river "$(bot again-river)&river=off" again-river-0 "$(bot again-river)&river=off&clean=0";;
   strangers)
     # The outside bot's small file: from B_AT if the machine has it (B-small.plcp and buckets-200), else fetched.
     B_AT=${B_AT:-$HOME/search-road/B}; [ -s "$B_AT/B-small.plcp" ] && [ -s "$B_AT/buckets-200/meta.txt" ] || B_AT=$L/B

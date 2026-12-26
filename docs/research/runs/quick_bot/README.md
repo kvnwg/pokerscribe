@@ -35,8 +35,14 @@ LBR6 alone against five of the bot; he knows its chances for every hand. The sam
 - `fcpa6` needs somebody's play before the flop. **Two readings:** with the play of the bot he attacks (`own`), and with `big-tree`'s against both (`same`). `same` is the one that counts for the comparison; `own` comes first because it needs no file.
 - **Yes, "no more than ours"**: what he wins more from it than from `big-tree`, plus 2.5 errors, is at most 10 (`fcpa6`, `same`) and 20 (`wide-t`): the exam's limits. **"Far more"**: the difference minus 2.5 errors is over the limit. Between them: not settled.
 - Then, on the first 50,000 and 11,000 of the same deals, the bot with rare moves dropped under 10%, and with none dropped: what rule 4 costs against him.
-- And `big-tree` with rule 4 (`big-tree-cut`), and with two mild forms of it, moves under 5% and under 3% dropped (`big-tree-cut5`, `big-tree-cut3`), the same 50,000 and 11,000 each: what rule 4 would cost **ours**. (Added 26 December, 03:24 and 03:52 UTC, before a hand of them or of `big-tree` was played.)
+- And `big-tree` with rule 4 (`big-tree-cut`), and with two mild forms of it, moves under 5% and under 3% dropped (`big-tree-cut5`, `big-tree-cut3`), the same 50,000 and 11,000 each: what rule 4 would cost **ours**. (Added 26 December, 03:24 and 03:50 UTC, before a hand of them or of `big-tree` was played.)
 - **LBR6 sees only a small part of what dropping moves costs.** When Mark 3 always played its likeliest move, a trained attacker (BR6) won 254.04 ± 1.23 more from it, and LBR6 `fcpa6` only about 30 more (`../s1b/br6_mark3/results/README.md`). So a small loss to LBR6 here never proves that rule 4 is safe.
+
+**A trained attacker beside the simple ones** (added 26 December, 04:06 UTC, before any attacker row was opened; the manager asked for it). LBR6 looks one move ahead. ABR6 (`../s0/abr6/`, its registered learner T3) learns over 33.5 million decisions how to beat one frozen bot, and may use any bet size.
+
+- Against `big-tree`, and against it with moves under 20%, 5% and 3% dropped (`learned-big`); against `again` as it is and with no move dropped (`learned-again`), both with their own learned rivers: the live river solver is far too slow to train against (two days), so for the quick bot the solver's part is not tested.
+- Two trainings each (seeds 1,319,567 and 1,319,568), then 100,000 fresh deals from all six seats (1,319,569). The error counts the deals and the distance between the two trainings. With two trainings it is rough: only big differences can be seen.
+- **What counts:** dropping moves is **unsafe** if the trained attacker wins clearly more (2.5 errors) than from the same bot without it. If not, the page says how much could still be hidden. BR6's limit for our files, 5 more, is the yardstick. What he wins is a floor: a better attacker could win more.
 
 ### 2. Why does it win more at weak tables?
 
@@ -47,7 +53,7 @@ The same seat, cards and people for all, at `formula`, `amateur`, `learned` (the
 | `sealed` | as it is |
 | `clean-10`, `clean-0` | rare moves dropped under 10%, and none dropped |
 | `big-tree`, `big-tree-cut` | our file alone, and with the same rule at 20% |
-| `big-tree-cut5`, `big-tree-cut3` | our file, moves under 5% and under 3% dropped: the first 3,000 sessions of each table (added 03:52 UTC, before a hand of them was played) |
+| `big-tree-cut5`, `big-tree-cut3` | our file, moves under 5% and under 3% dropped: the first 3,000 sessions of each table (added 03:50 UTC, before a hand of them was played) |
 
 "Without the river solver" can't be asked of the sealed file: its maker left the learned rivers of two out. It is asked of the bot trained again (question 3), where they are kept.
 
@@ -77,7 +83,7 @@ A small training spreads its visits a little wider, so the round 2,000 is taken 
 
 **"It grows"**: `long` wins more than the sealed bot among five of `big-tree` and at the weak tables by 2.5 errors in at least one and loses clearly in neither, and the attackers don't win clearly more from it. Matches among relatives (five of the sealed bot) are reported and never called strength.
 
-**When the two long trainings start** (written 26 December, 03:56 UTC, before any attacker row was opened; I had seen only the practice run named at the end of this plan). They cost two machines for 12 hours, so they have to earn them. `long` starts only if **both** hold:
+**When the two long trainings start** (written 26 December, 03:51 UTC, before any attacker row was opened; I had seen only practice runs of 512, 64 and 48 deals). They cost two machines for 12 hours, so they have to earn them. `long` starts only if **both** hold:
 
 1. **It can be made safe.** Either (a) from `clean-0`, the bot with no move dropped, the attackers don't win far more than from `big-tree` on the same deals: the difference minus 2.5 errors is at most 10 (`fcpa6`, each file with its own play before the flop) and at most 20 (`wide-t`).
    Or (b) growing closes the gap: `again` is attacked twice with no move dropped, as it stood after a third of its rounds (`again-third-0`) and at its end (`again-0`). Say the attackers' win falls by d from the first to the second. Six times the rounds is 1.63 such steps. (b) holds if at each setting the gap of `clean-0` minus 1.63 d is within the limit, and d is over 2.5 errors at every setting where (a) failed.
@@ -91,12 +97,13 @@ Alone among five of the outside bot's file, beside `big-tree` in the same seat o
 
 ### Who plays what
 
-One free machine a part (`PART=... bash docs/research/runs/quick_bot/programs/helper.sh`). All parts were tried on practice hands first (seeds 1,319,613 to 1,319,616), except the outside bot's download.
+One free machine a part (`PART=... bash docs/research/runs/quick_bot/programs/helper.sh`). All parts were tried on practice hands first (seeds 1,319,613 to 1,319,619), except the outside bot's download.
 
 | Part | Question | Needs `big-tree`'s file | About |
 |---|---|---|---|
 | `attack` | 1, on this session's own machine | | 3 hours |
 | `attack-big`, `attack-big-cut` | 1 | yes | 3 hours, 4 hours |
+| `learned-big`, `learned-again` | 1, the trained attacker | `learned-big` only | 3.5 hours; 2 hours, on the machine of `again`, after it |
 | `weak-formula`, `weak-amateur`, `weak-learned`, `weak-folk` | 2 | | 70 minutes each |
 | `weak-big` | 2 | yes | 5 hours |
 | `again` | 3, and the rule for `long` | | 5.5 hours |
@@ -112,6 +119,7 @@ One free machine a part (`PART=... bash docs/research/runs/quick_bot/programs/he
 | formula, amateur, learned, folk | 1,319,553 to 1,319,556 |
 | among five of the sealed bot / of `big-tree` / of the outside bot | 1,319,557 / 1,319,558 / 1,319,559 |
 | trainings | `again` 1,319,561, `no-loose` 1,319,562, `no-stretch` 1,319,563, `again-2` 1,319,564, `long` 1,319,565, `long-400` 1,319,566 |
+| trained attacker: trainings / scoring | 1,319,567 and 1,319,568 / 1,319,569 |
 | practice and speed, never counted | 1,319,611 to 1,319,620 |
 
 **My guess, written down before the first counted hand:** the attackers win clearly more from it than from ours, mostly because of rule 4; at weak tables the loose seats and rule 4 are what helps; it grows with more rounds. A practice run of 512 deals, not counted, has already hinted at the first (`fcpa6` 108 ± 19).
