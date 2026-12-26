@@ -44,6 +44,9 @@ SECOND = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "strangers", "
 VM = "/opt/pscloud"
 FILES = VM + "/bundle/files"
 READ = "never-all-in+near-all-in"
+# How our best bot reads the others' bets since 26 December 2026, on the owner's yes (docs/research/runs/council/FROZEN_TINY_FIRST.md): the first tiny bet after the
+# flop is taken for a check. A new file of ours would play that way too. Every other file, and every exam before that day, keeps ``READ``.
+READ_NOW = READ + "+tiny-first"
 FILE = "blueprint:{%s}&map=1"
 # Today's best. It plays a new version's seat on the same cards, and it is the file of ours at the strong tables. **The
 # next adoption changes this line and nothing else.** big-tree since 25 December 2026, on the owner's word (docs/research/runs/exam/next/RESULTS.md); R4 before it.
@@ -555,6 +558,12 @@ def beside_new_file(name: str, x: dict) -> List[str]:
         "sessions, and how that file alone does, on its many more."]
 
 
+def other_reading(name: str, on: str) -> str:
+    """Why passing wide-T says less for a new file that reads tiny bets as today's best does (council/FROZEN_TINY_FIRST.md) than it says for the fixed file, which doesn't."""
+    return (f"**Passing wide-T says little here.** {name} reads a tiny first bet as a check, as {on} does, and the fixed file doesn't. For {on} that reading alone was worth 57.9 ± 3.3 there: wide-T won "
+            f"1.2 ± 4.2 more from it than from the fixed file before it, so about 57 less with it. A file that is up to about 70 worse than {on} would still stay under the limit. So look at its figure beside {on}'s -57.")
+
+
 def two_councils(seed: int = NEW_COUNCIL_SEED, made_up: Optional[dict] = None, file: Optional[dict] = None) -> dict:
     """The exam of the next council on ``BEST``, against today's council on the same file. Today's best is that whole bot, so it sits in the new one's seat at every table, in the same sessions
     on the same cards. The plain file only ``measures``: against the fixed file the new council is read through it.
@@ -566,9 +575,9 @@ def two_councils(seed: int = NEW_COUNCIL_SEED, made_up: Optional[dict] = None, f
     about = [f"the next council on {on} (frozen in {x['frozen in']}), against today's council on {on}"] if x else []
     about += [f"{new['name']}, alone against {on} alone, and with today's council on it against today's council on {on}"] if new else []
     have = our_files()
-    files = {n: have[n] for n in dict.fromkeys((FIXED, on, KNOWN["agent"]))}
+    files = {n: {**have[n], "read": READ_NOW} if n == on else have[n] for n in dict.fromkeys((FIXED, on, KNOWN["agent"]))}
     if new:
-        files[new["name"]] = {"file": new["file"], "bytes": int(new["bytes"]), "sha256": new["sha256"], "cards": "k200", "read": READ}
+        files[new["name"]] = {"file": new["file"], "bytes": int(new["bytes"]), "sha256": new["sha256"], "cards": "k200", "read": READ_NOW}
     sit = [{"name": on}, {"name": NEW, "br6": NOT_A_FILE}] if x else []
     sit += [{"name": new["name"], "br6": NO_OWN_TREE}, {"name": f"{new['name']}-council", "br6": NOT_A_FILE}] if new else []
     cfg = read_by_us(with_strangers(strong("councils", f"The exam of {'; and of '.join(about)}.", seed, files, sit, [on], kept(), best=today, br6=BR6, old_tables=OLD_TABLES), guest=False))
@@ -583,7 +592,8 @@ def two_councils(seed: int = NEW_COUNCIL_SEED, made_up: Optional[dict] = None, f
         cfg[J.BEST_FILE] = on
         cfg["agents"][top] = council_on(cfg["agents"][new["name"]], todays_council()["options"])
         cfg["rows"][new["name"]].update(group="file", best=on, called="today's best file", beside=[
-            f"Its figures are over {on} alone, not over our best bot, which has a council on top. Nothing on this card comes from a council."])
+            f"Its figures are over {on} alone, not over our best bot, which has a council on top. Nothing on this card comes from a council.",
+            *([] if files[new["name"]]["read"] == files[FIXED]["read"] else [other_reading(new["name"], on)])])
         cfg["rows"][top].update(group="council", sessions=sizes, through=new["name"], beside=beside_new_file(new["name"], new))
     cfg["keep"], cfg["last"] = ["council"], [["council", part] for part in ("strong", "weak", "turned")]
     if x is None or x[PEOPLE_FIRST] == OUT:
