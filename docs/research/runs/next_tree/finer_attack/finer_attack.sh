@@ -27,6 +27,10 @@ build() {
     flop) cards flop --flop 1000 --streets flop --over "$K/k200";;
     flopturn) cards flopturn --flop 1000 --turn 550 --streets turn,flop --over "$K/k200";;
     flopriver) cards flopriver --flop 1000 --turn 200 --river 300;;
+    turn) [ -s "$K/turn/done" ] && return; build flopturn; log "card tables turn"; rm -rf "${K:?}/turn"; mkdir -p "$K/turn"       # nothing is built: flopturn's turn on k200's flop and river
+      cp "$K/k200/river.abs" "$K/flopturn/turn.abs" "$K/k200/flop.abs" "$K/turn/" && for s in river turn flop; do echo "sum turn $s $(sha256sum < "$K/turn/$s.abs" | cut -c1-16)"; done > "$K/turn/sums"
+      diff <(sed -n 's/^sum k200 \(river\|flop\) /sum turn \1 /p; s/^sum flopturn turn /sum turn turn /p' "$S/finer_five.txt" | sort) <(sort "$K/turn/sums") > "$W/sums.txt" || stop "card tables turn, the sums" "$W/sums.txt"
+      date -u > "$K/turn/done";;
   esac
 }
 grep "^small " "$S/finer_five.txt" > "$W/small.txt"
@@ -45,8 +49,11 @@ one() { # arm, set: train, then the attacker on the same deals for every file. T
   attack "$n-late" "$1"
 }
 early() { attack "$1-$2-early" "$1"; }
-# Look 1 of FINER_FIVE.md named `flopturn` at 15:47 UTC, so only that row counts from then on (`flop`, set 1, was played before).
-one k200 1; one flop 1; one flopturn 1; early flopturn 1; early k200 1
-log "flopturn, set 1, is through"
-one k200 2; one flopturn 2; early flopturn 2; early k200 2
+# Look 1 of FINER_FIVE.md named `flopturn` at 15:47 UTC. Since 16:01 it asks whether `turn` (200 / 550 / 200) is better still, so that row comes right behind.
+one k200 1; one flop 1; one flopturn 1; one turn 1
+log "set 1 is through after all rounds"
+early flopturn 1; early k200 1; early turn 1
+log "set 1 is through"
+# Set 2 only for the row that is named in the end: its name stands in $W/row.
+r=$(cat "$W/row" 2>/dev/null || echo flopturn); one k200 2; one "$r" 2; early "$r" 2; early k200 2
 log "finished"

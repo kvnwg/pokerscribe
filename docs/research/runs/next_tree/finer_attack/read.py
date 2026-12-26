@@ -2,7 +2,7 @@
 bb/100 for one seat, on the same deals. ± the larger of the deals' error and how far the sets lie apart. Standard library only."""
 import csv, math, os, sys
 
-ROWS, OUT = ("flop", "flopturn", "flopriver"), sys.argv[1]
+ROWS, OUT = ("flop", "flopturn", "flopriver", "turn"), sys.argv[1]
 
 
 def wins(arm, s, when):
