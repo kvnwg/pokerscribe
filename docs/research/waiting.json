@@ -43,7 +43,7 @@
   },
   "search-lab-read": {
    "what": "Full search on today's tree is read among strangers, in the lab",
-   "happened": null
+   "happened": "2026-12-26"
   },
   "leaf-values": {
    "what": "Search has leaf values for big-tree",
@@ -71,8 +71,8 @@
    "name": "full-search",
    "worth": "big",
    "what": "Search on the flop, turn and river, in pots of two, on big-tree",
-   "figure": "+4.8 ± 0.8 at seven tables and +8.0 ± 2.0 among copies on R+, +4.3 ± 1.7 among strangers in the lab",
-   "where": "docs/research/runs/s1b/searcher_check/RESULTS_RPLUS.md",
+   "figure": "+2.25 ± 0.47 among five of the outside bot, +1.70 ± 0.60 among our own stranger (lab test of 26 December, a yes by its rule); the exam comes next",
+   "where": "docs/research/runs/search_road/README.md",
    "state": "running",
    "waits_for": [
     "new-base-file"

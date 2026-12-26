@@ -12753,6 +12753,27 @@ A plan with prices for one question: what does full search (flop, turn, river, p
 - **It costs safety:** five open councils lose more to an attacker with the fitting than without, at the worst strike +0.065 ± 0.035 a hand, so it paid 0.23 for an open hand and V2 0.20. On this lab file V2's own 0.20 looks too cheap too (about 0.24 to 0.29 by the planner's bound, 8 to 16 sessions).
 - **What it changes:** the version after the next one starts from V2 with the fitting, at a price from its own strikes on the real file. It doesn't make V2 good enough at the amateurs for the exam, and it adopts nothing.
 
+## Full search on `big-tree`, the deciding lab test: yes against the outside bot (26 Dec 2026, $0)
+
+**`runs/search_road/README.md`.** `big-tree` plays its hands and works its move out anew on the flop, turn and river of a pot of two, with leaf values made on the spot (no tables). Counted at the forks, against the plain file on the same cards. Rule, sizes and seeds first (`PLAN.md`), reviewed, opened once at 09:00 UTC. It adopts nothing: the exam judges. bb/100:
+
+| Table | Hands | Full search | River search alone | Full minus river |
+| --- | --- | --- | --- | --- |
+| Five of the outside bot (decides) | 40,000 | **+2.25 ± 0.47** | +1.18 ± 0.45 | +1.07 ± 0.52 |
+| Five of our own stranger | 20,000 | +1.70 ± 0.60 | +0.24 ± 0.56 | +1.46 ± 0.75 |
+| Formula, amateur, learned | 9,000 each | +2.64 ± 1.41, -0.45 ± 1.50, +5.48 ± 1.03 | +0.68 ± 0.95, -0.53 ± 0.86, +0.44 ± 1.02 | +1.96 ± 1.47, +0.08 ± 1.47, +5.05 ± 1.12 |
+
+- **A yes about one strong stranger.** The quick thinker wins +3.13 ± 0.37 at the same table. At `amateur` a loss of 2, which the exam refuses, isn't ruled out.
+- **The wrong guess about the others' hands costs 5.68 ± 0.89 there** (12,000 of the same hands): told the outside bot's true chances, full search wins 8.69 ± 0.82 instead of 3.01 ± 0.80. That is the biggest thing left to win.
+- **Attackers win less from it than from the file:** `fcpa6` 45.3 ± 3.9 less (10,000 hands), `wide-t` 291 ± 52 less (200 hands).
+- Explaining rows: copies +5.48 ± 0.99, a coarse file among the outside bot +4.94 ± 0.76, the outside bot's file among our stranger +0.61 ± 0.78.
+- **Speed:** 5.7 s a decision on average on a busy 4-core machine; a hand in which it thinks 12 s at p50, 41 s at p95, 71 s at p99, the longest 557 s. No limit was set, so there were no fallbacks for time.
+- Seeds 1,318,931 to 1,318,942, practice 1,318,951 to 1,318,953.
+
+## The word `tiny-bets` among five of the outside bot: not one hand differs (26 Dec 2026, $0)
+
+`runs/adapting/among_b/README.md`. Reading a tiny bet as a check repairs a hole that ordinary people can use. Among five of the outside bot it changes nothing in 15 million hands: that bot bets half the pot, the pot or all in. Seed 1,316,640, sessions 300,000 to 349,999.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

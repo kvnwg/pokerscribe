@@ -1,0 +1,61 @@
+table numbers there: outside 2,000, strangers 1,000, formula 500, amateur 450, learned 450, copies 300, coarse 800, fine-other 850, slow-turn 50, told 600, fcpa6 500, wide-t 10
+
+outside, 40,000 hands
+  full                            +2.25 ± 0.47   flop +0.40 ± 0.12, turn +0.98 ± 0.17, river +0.87 ± 0.42   chips -0.90 ± 3.95
+  river                           +1.18 ± 0.45   flop +0.00 ± 0.00, turn +0.00 ± 0.00, river +1.18 ± 0.45   chips +0.88 ± 2.30
+  full minus river                +1.07 ± 0.52   flop +0.40 ± 0.12, turn +0.98 ± 0.17, river -0.31 ± 0.47
+
+strangers, 20,000 hands
+  full                            +1.70 ± 0.60   flop +0.31 ± 0.11, turn +1.29 ± 0.26, river +0.09 ± 0.53   chips +1.81 ± 5.28
+  river                           +0.24 ± 0.56   flop +0.00 ± 0.00, turn +0.00 ± 0.00, river +0.24 ± 0.56   chips +3.03 ± 3.95
+  full minus river                +1.46 ± 0.75   flop +0.31 ± 0.11, turn +1.29 ± 0.26, river -0.15 ± 0.69
+
+formula, 10,000 hands
+  full                            +2.77 ± 1.29   flop +2.69 ± 0.68, turn +0.98 ± 0.71, river -0.90 ± 0.63   chips +19.76 ± 6.06
+  river                           +0.97 ± 0.88   flop +0.00 ± 0.00, turn +0.00 ± 0.00, river +0.97 ± 0.88   chips +1.04 ± 3.96
+  full minus river                +1.80 ± 1.34   flop +2.69 ± 0.68, turn +0.98 ± 0.71, river -1.87 ± 0.87
+
+amateur, 9,000 hands
+  full                            -0.45 ± 1.50   flop -0.63 ± 0.30, turn +1.33 ± 0.68, river -1.15 ± 1.27   chips -5.54 ± 8.19
+  river                           -0.53 ± 0.86   flop +0.00 ± 0.00, turn +0.00 ± 0.00, river -0.53 ± 0.86   chips +2.93 ± 4.26
+  full minus river                +0.08 ± 1.47   flop -0.63 ± 0.30, turn +1.33 ± 0.68, river -0.62 ± 1.36
+
+learned, 9,000 hands
+  full                            +5.48 ± 1.03   flop +3.15 ± 0.59, turn +1.77 ± 0.53, river +0.56 ± 0.65   chips -8.86 ± 9.01
+  river                           +0.44 ± 1.02   flop +0.00 ± 0.00, turn +0.00 ± 0.00, river +0.44 ± 1.02   chips -0.04 ± 5.15
+  full minus river                +5.05 ± 1.12   flop +3.15 ± 0.59, turn +1.77 ± 0.53, river +0.13 ± 1.08
+
+copies, 6,000 hands
+  full                            +5.48 ± 0.99   flop +0.64 ± 0.20, turn +3.00 ± 0.57, river +1.83 ± 0.74   chips +1.32 ± 10.78
+  river                           +2.74 ± 0.99   flop +0.00 ± 0.00, turn +0.00 ± 0.00, river +2.74 ± 0.99   chips +4.97 ± 6.25
+  full minus river                +2.74 ± 1.17   flop +0.64 ± 0.20, turn +3.00 ± 0.57, river -0.91 ± 1.05
+
+coarse, 16,000 hands
+  full                            +4.94 ± 0.76   flop +1.01 ± 0.16, turn +2.05 ± 0.24, river +1.88 ± 0.67   chips +8.65 ± 6.08
+  river                           +1.97 ± 0.69   flop +0.00 ± 0.00, turn +0.00 ± 0.00, river +1.97 ± 0.69   chips -1.17 ± 3.58
+  full minus river                +2.97 ± 0.85   flop +1.01 ± 0.16, turn +2.05 ± 0.24, river -0.09 ± 0.78
+
+fine-other, 17,000 hands
+  full                            +0.61 ± 0.78   flop -0.41 ± 0.17, turn +0.32 ± 0.30, river +0.70 ± 0.67   chips -4.45 ± 6.22
+  river                           -1.20 ± 0.64   flop +0.00 ± 0.00, turn +0.00 ± 0.00, river -1.20 ± 0.64   chips +2.43 ± 3.63
+  full minus river                +1.81 ± 0.89   flop -0.41 ± 0.17, turn +0.32 ± 0.30, river +1.90 ± 0.80
+
+slow-turn, 1,000 hands
+  full                            +0.69 ± 1.87   flop +1.44 ± 0.68, turn +0.11 ± 1.02, river -0.85 ± 1.92   chips +15.85 ± 31.51
+  turn to its end                 -1.50 ± 1.84   flop +1.44 ± 0.68, turn -1.30 ± 1.30, river -1.64 ± 1.84   chips +28.67 ± 31.21
+  turn to its end minus full      -2.19 ± 1.29   flop +0.00 ± 0.00, turn -1.41 ± 0.61, river -0.79 ± 1.04
+
+told, 12,000 hands
+  told                            +8.69 ± 0.82   flop +1.38 ± 0.21, turn +3.39 ± 0.45, river +3.92 ± 0.63   chips +0.48 ± 7.03
+
+fcpa6, 10,000 hands
+  full                           -45.31 ± 3.92   flop -16.42 ± 1.27, turn -15.78 ± 1.96, river -13.11 ± 3.17   chips -28.56 ± 11.99
+
+wide-t, 200 hands
+  full                         -291.28 ± 51.73   flop -88.31 ± 24.95, turn -125.37 ± 25.93, river -77.60 ± 28.69   chips -466.73 ± 86.98
+
+told minus full, the same 12,000 hands: +5.68 ± 0.89   flop +1.07 ± 0.26, turn +2.53 ± 0.44, river +2.08 ± 0.70
+  full on these hands alone: +3.01 ± 0.80
+
+full at outside minus the quick thinker there, other hands: -0.88 ± 0.60
+thinking of full at outside, four tables at a time on 4 cores: 5.7 s a decision on average; a hand in which it thinks, all its decisions together: p50 12.1 s, p95 41.2 s, p99 70.7 s, the longest 557.2 s, 6,868 such hands
