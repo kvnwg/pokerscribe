@@ -662,7 +662,7 @@ Practice on `big-tree`'s patch: it was saved on the way, and the saved ones play
 
 - **Nothing here gets better after the first minutes.** The largest gap to the finished one is 2 errors (0.12 ± 0.06, the patch of 96 minutes among five of the outside bot), one of 25, so it is chance.
 - **Learners say the same:** against the patches of 24, 48 and 96 minutes they won 106 ± 13, against the finished one 110 ± 13 (practice, 100,000 hands, without `tiny-first`).
-- **Not known yet: the attacker** (LBR6-wide-T) against the short trainings. It is being played on practice deals, and the figure comes here.
+- **Not known: the attacker** (LBR6-wide-T) against the short trainings. It was begun on practice deals and stopped at 17:30 UTC, because the exam needed the machine. So a training of 60 minutes is a risk there, and question 2 would show it.
 
 ### What it may cost (the trade-offs)
 
