@@ -59,3 +59,4 @@
 2026-12-26T16:48:40Z formula-turnearly-1.jsonl done, 4 s
 2026-12-26T16:48:44Z amateur-turnearly-1.jsonl done, 4 s
 2026-12-26T16:48:49Z learned-turnearly-1.jsonl done, 5 s
+2026-12-26T16:48:56Z turn alone is through

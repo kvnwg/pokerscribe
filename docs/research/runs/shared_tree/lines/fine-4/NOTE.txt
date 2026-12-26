@@ -1,1 +1,4 @@
 FINER FIVE, M=4: card tables are the author's (flopturn and flopriver, all six sums, checked 13:52 UTC, 26 December 2026)
+"Turn alone" with SETS=1 finished 16:48:56 UTC, 26 December 2026. Rows unread, no FAILED line.
+Set 1 is complete. Set 2 is not: k200, flop and flopturn were trained, none of its games were played; stopped at 16:15 at the manager's word, during flopriver.
+Odd: the container restarted by itself at about 15:42 UTC (cause unknown). It cut off flopturn of set 2, which was trained again from the beginning.
