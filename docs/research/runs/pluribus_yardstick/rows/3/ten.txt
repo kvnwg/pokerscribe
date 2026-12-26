@@ -1,0 +1,3 @@
+bot 1: spread 3.08 bb, odd 0, chips 0.5 errors from the forks, 3.27 s of thinking and 0.05 s of play-outs a hand: NOT FINE
+bot 2: spread 1.39 bb, odd 0, chips 0.3 errors from the forks, 21.31 s of thinking and 0.03 s of play-outs a hand: fine
+PRACTICE FAILED (80 hands)
