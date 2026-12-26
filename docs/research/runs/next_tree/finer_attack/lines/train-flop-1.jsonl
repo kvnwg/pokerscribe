@@ -1,0 +1,2 @@
+{"file":"/home/user/lab/finer-attack/files/flop-1-early","gb":2.09,"rounds":7000000,"seconds":356.0,"situations":[57203313,10644600,9013529,3180508,1628320,333878],"visited":24800833,"without_average":10644598}
+{"file":"/home/user/lab/finer-attack/files/flop-1-late","gb":2.25,"rounds":20000000,"seconds":1046.0,"situations":[51150194,12655371,10096647,4188024,2674104,1239808],"visited":30853953,"without_average":12655370}

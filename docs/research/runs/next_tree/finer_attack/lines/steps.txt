@@ -1,0 +1,8 @@
+2026-12-26T14:40:28Z build the trainer
+2026-12-26T14:41:27Z card tables k200
+2026-12-26T14:47:52Z train k200-1
+2026-12-26T14:47:54Z train k200-1
+2026-12-26T15:18:28Z fcpa6 against k200-1-late done
+2026-12-26T15:18:28Z card tables flop
+2026-12-26T15:20:33Z train flop-1
+2026-12-26T15:46:44Z fcpa6 against flop-1-late done

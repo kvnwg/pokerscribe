@@ -2,6 +2,17 @@
 
 **Written on 26 December 2026 at 14:40 UTC, before anything here was trained.** It adopts nothing and stops nothing. The rule that chooses the cards stays the one of [`../../shared_tree/FINER_FIVE.md`](../../shared_tree/FINER_FIVE.md). This page puts one more figure beside its answer.
 
+**So far (15:47 UTC, 26 December): no objection to `flop`.** bb/100 for one seat, 200,000 deals, the same for every file:
+
+| After 20 million rounds | fcpa6 wins outright | More than from `k200` |
+| --- | --- | --- |
+| `k200`, 200 groups on every street | 90.96 ± 0.89 | |
+| **`flop`**, 1,000 on the flop | 89.87 ± 0.89 | **-1.10 ± 0.86**, one training each |
+| `flopturn`, `flopriver` | about 17:00 and 17:30 | |
+
+- **The errors are the deals' alone.** One training stands behind each file. How much two trainings differ shows with set 2.
+- **He wins far more from this small tree than from `big-tree` (39.7 ± 2.7):** it knows fewer bets. So only the differences say anything here.
+
 **Like you're five.** The bot sorts hands into drawers. With more drawers it tells hands apart better, but each drawer gets less practice. Somebody who knows our book looks for drawers with too little practice. Does he win more when there are more drawers?
 
 **Why:** in the lab the attacker with ordinary bets (fcpa6) won **3 to 4 more** from the same tree with 60 card groups than with 36, on both machines and from both trees (`../longer/results/finer.txt`). `FINER_FIVE.md` says itself that no attacker plays there. The tree is bought once, and its cards may be chosen at 15:35 or 17:05 UTC.
