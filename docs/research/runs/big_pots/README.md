@@ -57,13 +57,22 @@ Counted by the forks (`../exam/thinker/README.md`): wherever a bot's mix of move
 
 | Row | In the seat | The five others | Seed | Hands |
 | --- | --- | --- | --- | --- |
-| `formula`, `amateur`, `learned` | `two`, `all` | the exam's weak kinds, tuning seed 1,316,700 | 1,319,331 to 333 | 30,000 each |
+| `formula`, `amateur`, `learned` | `two`, `all` | the exam's weak kinds, tuning seed 1,316,700 | 1,319,331 to 333 | 60,000 each |
 | `strangers` | `two`, `all` | O | 1,319,334 | 60,000 |
-| **`c-formula`, `c-amateur`, `c-learned`** | `council + two`, `council + all` | the same three kinds, 300 hands a table, as in the exam | 1,319,335 to 337 | **60,000 each** |
+| **`c-formula`, `c-amateur`, `c-learned`** | `council + two`, `council + all` | the same three kinds, 300 hands a table, as in the exam | 1,319,335 to 337 | **120,000 each** |
 | `c-strangers` | `council + two`, `council + all` | O | 1,319,338 | 30,000 |
 
-**The sizes are a guess from the lab file, where big pots were worth 1.0, 1.5 and 0.1 at the three kinds.** Practice hands (1,319,352 to 1,319,360) show the time and the spread of a hand. If they ask for other sizes, those are written here before the first counted hand. The aim: an error of 0.25 for the three kinds together with the council in the seat, and 0.12 among strangers.
-The practice reader prints no wins.
+**The sizes come from practice** (seed 1,319,356; 03:37 UTC, before the first counted hand of this step and without looking at a win). The first plan had 30,000 and 60,000. A hand of `all` minus `two` spreads like this, in big blinds:
+
+| Practice row | Hands | Spread of a hand | Hands where the two differ | Seconds a hand, one thread |
+| --- | --- | --- | --- | --- |
+| `formula` | 3,000 | 1.65 | at 45 of 150 table numbers | 0.07 |
+| `amateur` | 3,000 | 0.44 | 30 of 150 | 0.06 |
+| `learned` | 3,000 | 0.08 | 20 of 150 | 0.04 |
+| `c-formula`, `c-amateur`, `c-learned` | 1,800 each | 0.14, 0.16, 0.35 | 5, 4 and 5 of 6 | 0.04, 0.03, 0.03 |
+| `copies-big` | 2,000 | 0.01 | 9 of 100 | 0.02 |
+
+What the two differ in is rare and now and then very big, so a short practice can miss the big ones. The sizes therefore take the largest spread seen, 1.65, for every row: 120,000 hands a kind then give an error of 0.27 for the three kinds together, near the aim of 0.25. The two rows of point 3 play 60,000 hands each. The practice reader prints no wins. `odd` was 0 everywhere, and the chips lay within 1.5 errors of the forks.
 
 ## What would be a yes (written before any counted hand)
 
