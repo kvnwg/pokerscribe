@@ -1082,6 +1082,22 @@
       "use": "Does the preflop search in pots of two close the hole at foreign bet sizes (docs/research/runs/preflop_search/README.md, $0)? The stranger's card tables 1,319,001 and training 1,319,002; a second stranger 1,319,003 and 1,319,004; the leaf tables 1,319,005 and which of them are needed 1,319,006; the census 1,319,011 and 1,319,012; the cut patch among the outside bot 1,319,013 and 1,319,014; the patches 1,319,007 (the lab's) and 1,319,008 (a second one for the real best file); for the real best file the worth of its flops 1,319,009 and its first patch 1,319,010; the match among the first stranger 1,319,021 and 1,319,022, among copies 1,319,023, at weak tables 1,319,024, among the second stranger 1,319,025 and 1,319,026, the attackers 1,319,027 and 1,319,028; the judge among the outside bot 1,319,029 and 1,319,030; practice and speed, never counted, 1,319,031 to 1,319,040; the rest held. Weak players come from the exam's tuning range alone (1,316,601).",
       "registered_in": "docs/research/runs/preflop_search/README.md",
       "date": "2026-12-25"
+    },
+    {
+      "name": "council-fitting",
+      "milestone": "later",
+      "seeds": [1318771, 1318800],
+      "use": "One question, one pair of councils (docs/research/runs/council/fitting/PLAN.md, $0): the next council V2 with models fitted to each player (pull=1:1:0.03) against V2 alone. Acting weak 1,318,771; its attackers' deals 1,318,772; cards at the weak tables, for each of up to three machines in the order formula, amateur, learned, gut, folk: part 1 1,318,773 to 1,318,777, part 2 1,318,778 to 1,318,782, part 3 1,318,783 to 1,318,787; the training of a second lab file, if one is needed, 1,318,788; practice, spread and speed, never counted, 1,318,800; the rest held. Weak players: 1,316,667 of the exam's tuning range from session 1,000 on (council-after-next played its sessions 0 to 119), for practice 1,316,610, and who acts weak 1,316,627; the folk's tuning tables 1,317,854, for practice 1,317,845. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/council/fitting/PLAN.md",
+      "date": "2026-12-25"
+    },
+    {
+      "name": "adapting",
+      "milestone": "later",
+      "seeds": [1319241, 1319280],
+      "use": "How much opponents who learn while they play win from our best bot, big-tree with today's council (docs/research/runs/adapting/PLAN.md, $0). The learner ABR6 against five of a file: trainings 1,319,241 to 1,319,248, the evaluation's deals 1,319,249. People who turn their habits: cards 1,319,250, with habits turned from the first hand 1,319,251, over very long sessions 1,319,252, with the costliest habits 1,319,253. Practice and speed, never counted: trainings 1,319,276 to 1,319,279, cards and deals 1,319,280; the rest held. The people are the folk's tuning people of 1,317,857, for practice 1,317,858. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/adapting/PLAN.md",
+      "date": "2026-12-26"
     }
   ]
 }

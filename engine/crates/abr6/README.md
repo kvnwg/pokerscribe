@@ -35,6 +35,9 @@ target/release/abr6 eval --policy policy-16.json --against blueprint:strategy-16
 `--grid wide-h` needs `--gate gate-NAME` naming an allocation of `docs/research/seeds.json`
 whose name starts with `gate-`; anything else is refused before a hand is dealt.
 
+`examples/moves.rs` shows what a trained policy does against a target and what each of its bets brings
+(`docs/research/runs/adapting/README.md`).
+
 ## Tests
 
 `cargo test --release -p abr6`:

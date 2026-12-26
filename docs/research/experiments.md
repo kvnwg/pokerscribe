@@ -12437,6 +12437,19 @@ The four kinds of model in our council aren't the right people, and weighing the
 - **Not built:** a learned reader (one network, trained on many makers and recorded hands). A guess: 10 to 15 with the account if it closes half of the open bits. Proposed first: more makers of our own.
 - **Not tested: safety.** Corrected models are easier to fool: ten faked folds in a row move a model from 50% to 79%. Nothing is adopted, every switch is off by default.
 
+## The council's version after the next one: neither single people nor single people with fitted models passed (25 Dec 2026, $0)
+
+**`runs/council/after_next/README.md`.** V1b (`agree=off&bluffs=agree`) against X1 (the same with 200 single real people as a fifth kind) and X2 (X1 with `pull=1:1:0.03`, models fitted to each player). Rule, sizes and seeds (1,318,461 to 1,318,520) written first, each candidate at its own safe price, 680 fresh sessions of 300 hands, read once. bb/100, priced. The figure that chooses is half the folk, half the mean of the four other places; the bar was 2.5 errors over V1b.
+
+| | Price | Less V1b | In errors |
+| --- | --- | --- | --- |
+| X1 | 0.16 | +1.8 ± 1.2 | 1.5: no |
+| X2 | 0.17 | +3.4 ± 1.5 | 2.3: no |
+
+- **X1's no is a real one:** a true lead of +5 would have passed with a chance of about 0.95.
+- **X2's no is a narrow one.** What it adds over X1 is the fitting (+1.6 ± 1.5 over all, +4.1 ± 1.3 over V1b at the learned players, where single people sit out). That split was looked for afterwards, so it is asked again alone on fresh cards: `runs/council/fitting/`.
+- **V1b here weighs an agreed bluff the first way** (by the average of the kinds). Main weighs it by the kind that sees the least since commit 5903579d0. So these prices aren't carried over.
+
 ## What the exam would see of the next council: a clear lead, but the amateurs may stop it (25 Dec 2026, $0)
 
 1,200 sessions of 300 hands at the exam's three weak kinds, lab file, both councils with all four kinds of model as an exam seats them, seed 1,316,680, planned before the first figure, read once. It decides nothing. **`runs/council/next_version/EXAM_KINDS.md`**, bb/100:
@@ -12706,6 +12719,34 @@ The rule was written before any figure and read once (`runs/next_tree/README.md`
 - **The patch on `big-tree`** (48 minutes on 4 cores, 7.8 MB): **+0.22 ± 0.08 among the outside bot, and +0.27 ± 0.08 on fresh cards** (600,000 hands each, both seatings). It passes the rule written before (2.5 errors, twice).
 - **All of it is won in pots of two after a big re-raise (+0.42 ± 0.04).** In pots of three or more it loses 0.12 ± 0.03 at sizes near ours. New answers to small opens don't help: -0.16 ± 0.03.
 - Weak players, G and the attackers: being played. Nothing is adopted here.
+## A lab on the big machine: one job for every test that has a script (25 Dec 2026, $0)
+
+Until now every test on the rented 64-core machine needed a program of its own. Now a test needs its own shell script and a page of steps with minutes, a limit and what happens if one fails (`runs/lab_machine/README.md`). Nothing was launched.
+
+- **One hour costs $1.51 with everything.** Each plan has its own cap, checked at launch: never above $5.00 and never more than three hours.
+- **The dry run passed in all four cases,** with the real supervisor and the real bundle: a Spot stop with an empty and with a kept disk (13 and 7 of 20 rows, none played twice), the cut at the cap, and a first step that breaks. In the Spot cases one step failed and one ran too long, and the job went on.
+- It found two faults on the way: after a Spot stop the programs weren't built again, and the page didn't say that it was the cap that had ended a step.
+- **First example, not launched:** the council with a second file on the full-size files, about 76 minutes and $1.92 by the core seconds of a small run here. It waits for that file, which isn't trained.
+
+## Search on the river with our best bot's own file: a gain at all four tables so far (26 Dec 2026, $0)
+
+The river's truth test (`truth.rs`) with `big-tree` in the seat, one free machine, 5,000 table numbers of 30 hands, 10,311 rivers of two players. **The answer waits for one more table,** five of the outside bot, because the rule asks for all three. Nothing is adopted.
+Page: `runs/search_next/river/truth/BIG_TREE_RESULTS.md`, bb/100:
+
+- **Today's river search is ahead of the plain file by** +1.35 ± 0.27 at `learned`, +1.36 ± 0.33 at `formula`, +0.99 ± 0.54 at `amateur` and +2.29 ± 0.30 among five of itself.
+- **With the others' true hands it would be** +2.47 ± 0.28, +5.49 ± 0.39, +6.31 ± 0.61 and +3.22 ± 0.33. The first two decide and are far above the bar of 2 errors.
+- **At weak tables the wrong guess about the others' hands costs more than the search wins:** 4.1 ± 0.3 at `formula`, 5.3 ± 0.4 at `amateur`. Next idea for this instrument: hands from the council's models of the players.
+- On the outside bot's file the same search lost at `learned`. No match with `big-tree` stands beside the instrument yet.
+- Seed 1,318,641, practice 1,318,650.
+
+## Models fitted to each player win a little more, just enough for a yes, mostly from one kind (26 Dec 2026, $0)
+
+**Question:** is the next council (V2) worth more if each of its models is corrected towards what the player really does (`pull=1:1:0.03`)? `docs/research/runs/council/fitting/`. Plan, rule, sizes and seeds (1,318,771 to 1,318,800) before the first counted hand. Lab file, offline.
+
+- **The answer is yes by 2.59 errors, 2.5 asked: +1.9 ± 0.75 bb/100** over the five kinds, each counted once, on 1,650 fresh sessions of 300 hands (priced: every changed move played out 60 times). In chips +1.8 ± 1.1. Behind at no kind.
+- **Most of it is one kind:** `gut` +6.7 ± 2.4. Formula +0.8 ± 1.4, amateur +1.5 ± 1.4, learned +0.0 ± 0.9, folk +0.7 ± 1.8. At the exam's three kinds +0.8 ± 0.7.
+- **It costs safety:** five open councils lose more to an attacker with the fitting than without, at the worst strike +0.065 ± 0.035 a hand, so it paid 0.23 for an open hand and V2 0.20. On this lab file V2's own 0.20 looks too cheap too (about 0.24 to 0.29 by the planner's bound, 8 to 16 sessions).
+- **What it changes:** the version after the next one starts from V2 with the fitting, at a price from its own strikes on the real file. It doesn't make V2 good enough at the amateurs for the exam, and it adopts nothing.
 
 ## Research notes (paraphrased, with sources)
 

@@ -49,6 +49,12 @@ impl Target for Plain {}
 /// A shared target.
 pub type SharedTarget = Arc<dyn Target>;
 
+/// Any arena agent as a target, through its agent interface ([`lbr6::AgentStrategy`]): exact for one that says its chances and
+/// whose play depends only on what it sees now. One that remembers earlier hands is asked as if it had just sat down. No menu.
+pub fn agent_target(agent: arena::Agent) -> SharedTarget {
+    Arc::new(Plain(Arc::new(lbr6::AgentStrategy::new(agent))))
+}
+
 /// The target `spec` names, as the `lbr6` program names opponents: `blueprint:FILE` (a real
 /// table file with its bucket tables, or a lab file with its `lab.json`; `?read=` rules as
 /// there), or any other name `lbr6::opponent` knows (`fold`, `call`, `agent:tag`, ...), which

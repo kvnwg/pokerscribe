@@ -145,6 +145,7 @@ half is foretold.
 | 1,317,845 | Speed |
 | 1,317,849 | The council with an account that may go below 0, or a higher price: which wins most at weak tables (`docs/research/runs/council/planner/`) |
 | 1,317,844 from table 1,000 on, 1,317,852 | The next tree's lab files (`docs/research/runs/next_tree/PLAN.md`), from table 20,000 on files that practised with weak players (`docs/research/runs/council/two_files/SECOND_LAB.md`); 852 only for counts of bet sizes |
+| 1,317,857, for practice 1,317,858 | The same people with habits that they turn while they play (`docs/research/runs/adapting/PLAN.md`) |
 | 1,317,846 to 1,317,860 but for these | Held for whoever uses them; say so here |
 
 ## Changes
