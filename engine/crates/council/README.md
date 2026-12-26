@@ -117,6 +117,7 @@ Off unless a name asks for them, and only with `salt=N` (a fixed council). Witho
 | `second-gate=X` | The second file asks to be X sure that a player is unlike us (0.95 to below 1; usually 0.95 as the council) |
 | `plans=file` | When a move is tried out, we may also play on by our own file: a fifth plan beside the four simple `PLANS` (`docs/research/runs/council/own_plan/README.md`) |
 | `plans=file-before` | The same at our decisions before the flop only. After it the four simple plans, as ever |
+| `raises=average` | After the flop, a raise with a good hand (`weak=`) where the file calls: the plain average of the kinds decides, still one error off. About every other move each kind must see the gain, as ever (`docs/research/runs/council/own_plan/README.md`) |
 | `moves=off` | Keeps the notes and the accounts and chooses the file, but changes no move. Fast: nothing is played out |
 
 `kinds=GTDRP` adds single real people as a fifth kind of model (`docs/research/runs/council/people/README.md`). It isn't a word of this table: a name could always choose its kinds.

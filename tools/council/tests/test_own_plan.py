@@ -15,7 +15,7 @@ R = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(R)
 
 V0 = "salt=1&home=seat&pays=0.06&credit=7.5"
-ARMS = {"plain": "plain", "today": V0, **{p + more: V0.replace("0.06", p) + "&plans=" + word for more, word in (("", "file-before"), (", every street", "file")) for p in R.PRICES}}
+ARMS = {"plain": "plain", "today": V0, **{more + p: V0.replace("0.06", p) + word for more, word in (("", "&plans=file-before"), ("gate ", "&raises=average")) for p in R.PRICES}}
 
 
 def write(folder, table, wins, sessions=60, first=2000, part=None, illegal=0, jump=3):
@@ -36,7 +36,8 @@ def write(folder, table, wins, sessions=60, first=2000, part=None, illegal=0, ju
 
 
 def test_an_arm_is_named_by_its_words():
-    assert [R.arm(w + "&kinds=TDR" if w != "plain" else w) for w in ARMS.values()] == ["plain", "today", *R.PRICES, *R.BESIDE]
+    assert [R.arm(w + "&kinds=TDR" if w != "plain" else w) for w in ARMS.values()] == ["plain", "today", *R.PRICES, *R.GATES]
+    assert R.arm(V0 + "&plans=file") == "0.06, every street"
 
 
 def test_a_session_counts_once_and_an_illegal_move_stops_it(tmp_path):
@@ -52,31 +53,40 @@ def test_a_session_counts_once_and_an_illegal_move_stops_it(tmp_path):
         R.rows(tmp_path, "folk")
 
 
-def everything(folder, wins, strong=None):
+def everything(folder, wins, strong=None, jump=3):
     for t in R.KINDS:
-        write(folder, t, wins.get(t, {"0.06": 5.0, "0.09": 5.0, "0.13": 5.0}))
+        write(folder, t, wins[t], jump=jump)
     for t in R.STRONG:
         write(folder, t, strong or {}, part="strong", jump=1)
 
 
-def test_the_rule_passes_and_fails(tmp_path, capsys):
-    everything(tmp_path / "good", {})
-    assert R.rule(tmp_path / "good", "0.09")
-    assert "Passes, at the price 0.09" in capsys.readouterr().out
+def test_the_rules_pass_and_fail(tmp_path, capsys):
+    everything(tmp_path / "good", {k: {"0.09": 5.0, "gate 0.06": 5.0} for k in R.KINDS})
+    assert R.rule(tmp_path / "good", "own", "0.09") and R.rule(tmp_path / "good", "gate", "0.06")
+    said = capsys.readouterr().out
+    assert "The fifth plan: passes, at the price 0.09" in said and "The new gate: passes, at the price 0.06" in said
+    # Each form is judged by its own arms.
+    assert not R.rule(tmp_path / "good", "own", "0.06") and not R.rule(tmp_path / "good", "gate", "0.09")
     # Better in the mean, but clearly behind at one kind.
-    everything(tmp_path / "behind", {"amateur": {"0.06": -4.0}})
-    assert not R.rule(tmp_path / "behind", "0.06")
-    assert "behind by 2.5 errors at: amateur" in capsys.readouterr().out
+    wins = {k: {"0.06": 5.0, "gate 0.06": 5.0} for k in R.KINDS}
+    everything(tmp_path / "behind", {**wins, "amateur": {"0.06": -4.0, "gate 0.06": -4.0}})
+    capsys.readouterr()
+    assert not R.rule(tmp_path / "behind", "own", "0.06") and not R.rule(tmp_path / "behind", "gate", "0.06")
+    assert capsys.readouterr().out.count("behind at: amateur") == 2
+    # A small gap, however sure, stops the fifth plan but not the new gate: less two errors it isn't under -2.
+    everything(tmp_path / "little", {**wins, "amateur": {"0.06": -1.0, "gate 0.06": -1.0}}, jump=1)
+    assert not R.rule(tmp_path / "little", "own", "0.06") and R.rule(tmp_path / "little", "gate", "0.06")
     # Among strong players it gives something away.
-    everything(tmp_path / "strong", {}, strong={"0.06": -3.0})
-    assert not R.rule(tmp_path / "strong", "0.06")
+    everything(tmp_path / "strong", wins, strong={"0.06": -3.0})
+    assert not R.rule(tmp_path / "strong", "own", "0.06") and R.rule(tmp_path / "strong", "gate", "0.06")
     # Nothing gained.
     everything(tmp_path / "none", {k: {} for k in R.KINDS})
-    assert not R.rule(tmp_path / "none", "0.06")
-    with pytest.raises(SystemExit):
-        R.rule(tmp_path / "good", "0.10")
+    assert not R.rule(tmp_path / "none", "own", "0.06") and not R.rule(tmp_path / "none", "gate", "0.06")
+    for wrong in (("own", "0.10"), ("both", "0.06")):
+        with pytest.raises(SystemExit):
+            R.rule(tmp_path / "good", *wrong)
     with pytest.raises(SystemExit, match="not there"):
-        R.rule(tmp_path, "0.06")
+        R.rule(tmp_path, "own", "0.06")
 
 
 def test_the_look_can_only_stop_it(tmp_path):
@@ -114,14 +124,16 @@ def test_practice_knows_other_hands(tmp_path, capsys):
 def test_bets_are_matched_by_the_spot(tmp_path, capsys):
     for t in R.KINDS:
         path = write(tmp_path, t, {}, sessions=2)
-        head = "arm,session,hand,street,live,pot,bet,ours_in,home,move,beats,file_chance,file_most,bb"
-        spots = {"1": [(7, 1, "X", 3.0), (8, 1, "X", 1.0), (9, 0, "X", 50.0), (9, 2, "C", 50.0)], "2": [(8, 1, "X", 2.0)], "5": [(8, 1, "X", 2.0), (7, 2, "X", 6.0)]}
+        head = ["# 0 plain", f"# 1 {ARMS['today']}&kinds=TDR", f"# 2 {ARMS['0.06']}", f"# 5 {ARMS['gate 0.06']}", "arm,session,hand,street,live,pot,bet,ours_in,home,move,beats,file_chance,file_most,bb"]
+        spots = {"1": [(7, 1, "X", 3.0), (8, 1, "X", 1.0), (9, 0, "X", 50.0), (9, 2, "C", 50.0)], "2": [(8, 1, "X", 2.0)], "5": [(8, 1, "X", 2.0), (7, 2, "X", 6.0), (3, 1, "C", 9.0)]}
         moves = [f"{arm},2000,{hand},{street},1,650,0,0,{home},R429,0.7,0,650,{won}" for arm, x in spots.items() for hand, street, home, won in x]
-        Path(f"{path}.moves").write_text("\n".join(["# 0 plain", head, *moves]))
-    R.bets(tmp_path)
-    lines = [x for x in capsys.readouterr().out.splitlines() if x.startswith("| 0.06")]
+        Path(f"{path}.moves").write_text("\n".join([*head, *moves]))
+    R.bets(tmp_path, "X")
+    lines = [x for x in capsys.readouterr().out.splitlines()[2:]]
     assert [x.split(" | ")[-1] for x in lines] == ["4 |", "4 |", "0 |", "4 |", "4 |", "4 |"]
-    assert "+0.50" in lines[0] and "| 0.06, every street: only it | +1.00" in lines[5]
+    assert "+0.50" in lines[0] and "| gate 0.06: only it | +1.00" in lines[5]
+    R.bets(tmp_path, "C", "gate 0.06")
+    assert [x.split(" | ")[-1] for x in capsys.readouterr().out.splitlines()[2:]] == ["4 |", "0 |", "4 |"]
 
 
 def test_the_known_rows_are_there_and_hold_against_themselves():
