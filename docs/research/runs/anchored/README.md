@@ -1,6 +1,6 @@
 # ANCHORED: how far should the bot move away from its book?
 
-**Under way (26 December 2026). Question 1 is answered (04:06 UTC). Of question 3, C is judged at the table that decides (06:03 UTC): no by its own line, though twice today's search; it holds every other line, attackers included (08:09 UTC). A and B and the last row of question 2 are being played. The plan below was written before the first counted hand; what changed since stands under "Changed on the way".** $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
+**Under way (26 December 2026). Question 1 is answered (04:06 UTC). Of question 3, C is judged at the table that decides (06:03 UTC): no by its own line, though twice today's search; it holds every other line, attackers included (08:09 UTC). Question 2 is answered (08:25 UTC). A and B are being played. The plan below was written before the first counted hand; what changed since stands under "Changed on the way".** $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
 per 100 hands).
 
 ## In very plain words
@@ -52,9 +52,9 @@ What the bot does in the place of what the file does, same hands:
   the same spots, and the quick thinker gets more out of them.
 - **Today's search has a leak of its own:** almost all it gives away are bets the file hardly makes. If it played the file's own moves in their place, it would stand near +1.4 (a sum, not a measurement; the anchor in question 3 measures it).
 
-## Answer 2, so far: is it only this opponent?
+## Answer 2: is it only this opponent?
 
-On the river, mostly yes. The quick thinker's river (all pots) at each table:
+**No, but only strong players.** The quick thinker also wins from our own stranger. It loses the river at every weak table. The quick thinker's river (all pots) at each table:
 
 | The five others | Everything | The river alone | Played by |
 | --- | --- | --- | --- |
@@ -64,11 +64,21 @@ On the river, mostly yes. The quick thinker's river (all pots) at each table:
 | `learned` | +5.35 ± 0.26 | **-1.17 ± 0.17** | the same |
 | `amateur` | -10.81 ± 0.42 | **-4.89 ± 0.31** | the same |
 | The exam's own weak stranger | -3.54 ± 0.27 | **-2.15 ± 0.22** | the same, 1,000,000 hands |
-| Our own stranger | | | being trained |
+| Our own stranger | +2.82 ± 0.42 | +1.98 ± 0.35 | here, 300,000 hands |
+
+**The leak of today's search is the same at both strangers.** What the moves do that the file hardly makes (under 1% with that hand), river of two:
+
+| | The outside bot | Our own stranger | `big-tree` itself |
+| --- | --- | --- | --- |
+| Today's search, everything | +0.77 ± 0.13 | +0.22 ± 0.14 | +3.10 ± 0.15 |
+| Its bets that the file hardly makes | **-0.67 ± 0.04** | **-0.81 ± 0.05** | -0.09 ± 0.04 |
+| The quick thinker's | -0.17 ± 0.12 | -0.85 ± 0.17 | +3.08 ± 0.16 |
+
+That is what C takes away.
 
 How we read it (not measured by itself): the quick thinker takes the file's word for what the others do next. Where that is true (copies) it wins enormously, where it is roughly true (a strong bot) it wins, and where it is wrong it loses.
 
-Files: `results/where.txt` and `results/copies.txt` are the full splits, the `.jsonl.gz` beside them have a line for every table number. The list of every single fork (45 MB) isn't kept; `programs/forks.sh` makes it again from the seeds.
+Files: `results/where.txt`, `results/stranger.txt` and `results/copies.txt` are the full splits, the `.jsonl.gz` beside them have a line for every table number. The list of every single fork (45 MB) isn't kept; `programs/forks.sh` makes it again from the seeds.
 
 ## Answer 3, so far: how far to move
 
