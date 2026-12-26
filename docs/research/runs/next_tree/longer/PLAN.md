@@ -1,17 +1,23 @@
 # The next tree with four times the training: is it ahead at full size after all? The plan ($0)
 
-**NIGHT'S LOOK, all four machines: training** (01:42 UTC, 26 December). After each training come about 25 minutes of tables for that file. No difference between the trees has been looked at. The rule is read once, when all four are through, at about 06:30 UTC or a little later. **Start it detached, as under "Commands": a session's background task ends after two hours at most, and one training takes 160 minutes**
+**NIGHT'S LOOK, all four machines: training** (02:52 UTC, 26 December). After each training come about 25 minutes of tables for that file. No difference between the trees has been looked at. The rule is read once, when all four are through, at about 06:30 UTC or a little later. **Start it detached, as under "Commands": a session's background task ends after two hours at most, and one training takes 160 minutes**
 
 | Machine | First file | Second file |
 | --- | --- | --- |
-| 1 (restarted by its host at 01:45, went on at 01:49) | `mwi`, done 01:41: 129.8 million rounds, 3.61 million a card group (expected: about 2.8), 7.3 GB | `wide`, since 02:09 |
+| 1 (restarted by its host at 01:45, went on at 01:49) | `mwi`, done 01:41: 129.8 million rounds, 3.61 million a card group (expected: about 2.8), 7.3 GB | `wide`, since 02:09, **on a slower computer than `mwi` had** (below) |
 | 2 | `wide`, done 01:34: 102.0 million rounds, 2.83 million a card group (expected: about 2.2), 11 GB | `mwi`, since 01:59 |
-| 3 | `mwi`, done 23:42: 100.85 million rounds, 2.80 million a card group (expected: about 2.8), 7.5 GB | `wide`, since 00:07 |
+| 3 | `mwi`, done 23:42: 100.85 million rounds, 2.80 million a card group (expected: about 2.8), 7.5 GB | `wide`, done 02:48: 74.7 million rounds, 0.74 of its `mwi`, as usual; 10.7 GB |
 | 4 | `wide`, done 01:39: 101.5 million rounds, 2.82 million a card group, 10.9 GB | `mwi`, since 02:01 |
 
-The machines aren't equally fast: `mwi` got 100.85 million rounds on machine 3 and 129.8 million on machine 1. That is why every difference is taken inside one machine, whose two files get the same minutes.
+The machines aren't equally fast: `mwi` got 100.85 million rounds on machine 3 and 129.8 million on machine 1. That is why every difference is taken inside one machine, whose two files get the same minutes. Normally `wide` then makes 0.76 of `mwi`'s rounds (0.70 to 0.79 in the first look).
 
 **Machine 1's container was restarted at 01:45 UTC,** four minutes after its first training. Nothing of a training is lost. The files are whole: the last table played before the restart, played again after it, gives the same 3,000 figures. **If this happens to another machine, start the same command again.** It keeps what is finished, and only a training that was cut off starts from zero. If the disk check stops it, `ROOM=14` in front is enough after a first `mwi`, `ROOM=10` after a first `wide`: that is the size of the files still to come.
+
+**Something is wrong with machine 1's pair, written at 02:52 UTC, before anybody has seen a difference between the trees.** Since the restart this container runs slower: 6,200 to 7,300 rounds a second for the last ten minutes, after 10,900 at first. Machines 2 and 4 made 10,600 with the same tree. All four cores are busy and nothing is squeezed out, so it looks like a busy neighbour on the same computer. `wide` will end at about 0.55 of its `mwi`'s rounds. **So this pair is unfair to `wide`.** My guess: 0.1 to 0.2 bb/100 in this pair, a quarter of that in the mean of four.
+
+- **The rule stays as the manager wrote it,** over all complete pairs. I change nothing in it.
+- **Beside it, no rule:** `read.py` now also shows every pair "at equal speed", among strangers and at the weak tables. It adds what `mwi` gained in its last doubling (80 to 160 minutes, on the same cards), times the doublings that `wide` is short of 0.76. It works in both directions and for every machine alike.
+- **If line 1 or 2 would come out differently that way,** the page says so at the top, and it is the manager's to decide what counts.
 
 Written on 25 December 2026, 20:00 UTC, before any file of it was trained. The manager's order of 19:58 UTC. A lab test: $0, it adopts nothing, launches nothing and changes no rule.
 

@@ -10,6 +10,7 @@ mean, over, show = first.mean, first.over, first.show           # `over`: pairs 
 STRONG, PEOPLE, WEAK = first.STRONG, first.PEOPLE, first.WEAK
 BOTH = [f"{s}-{t}" for t in STRONG for s in ("five", "in")]
 MINUTES = ("40", "80", "160")
+USUAL = 0.76        # what the bigger tree makes of today's rounds on one machine in the same time: 0.78, 0.79, 0.70 and 0.76 in the first look
 
 
 def rows(out, table, group, minutes):
@@ -36,6 +37,19 @@ def weak(out, a, b):
     return None if None in (folk, kinds) else [(folk[0] + 3 * kinds[0]) / 4, math.hypot(folk[1], 3 * kinds[1]) / 4]
 
 
+def short(out):
+    """By how many doublings of its rounds the bigger tree got less than its usual share on this machine (under 0: more)."""
+    try: a, b = (json.loads(open(f"{out}/train-{x}.jsonl").readlines()[-1])["rounds"] for x in ("mwi", "wide"))
+    except FileNotFoundError: return None
+    return math.log2(USUAL * a / b)
+
+
+def fair(out, gap160, gain):
+    """The gap if both had trained at the same speed: plus what today's file gained from 80 to 160 minutes, a doubling, times the doublings that are missing. No rule."""
+    n = short(out)
+    return None if None in (n, gap160, gain) else [gap160[0] + n * gain[0], math.hypot(gap160[1], n * gain[1])]
+
+
 def figures(out):
     a, b = ("final-wide", "160"), ("final-mwi", "160")
     d = {"among strangers": gap(out, BOTH, a, b), **{f"  {t}": gap(out, [f"five-{t}", f"in-{t}"], a, b) for t in STRONG}, "resized bets (no rule)": gap(out, ["five-odd"], a, b),
@@ -44,6 +58,9 @@ def figures(out):
     for m in MINUTES: d[f"curve: wide minus mwi after {m} minutes, weak tables"] = weak(out, ("curve-wide", m), ("curve-mwi", m))
     for x in ("mwi", "wide"):
         for p, q in (("40", "80"), ("80", "160")): d[f"curve: {x} from {p} to {q} minutes, strangers"] = gap(out, BOTH, (f"curve-{x}", q), (f"curve-{x}", p))
+    more, less = ("curve-mwi", "160"), ("curve-mwi", "80")
+    d["at equal speed (no rule), strangers"] = fair(out, d["among strangers"], gap(out, BOTH, more, less))
+    d["at equal speed (no rule), weak tables"] = fair(out, d["weak tables"], weak(out, more, less))
     return d
 
 
@@ -51,6 +68,7 @@ def trainings(out):
     for x in ("mwi", "wide"):
         if os.path.exists(f"{out}/train-{x}.jsonl"):
             print(f"  {x}: " + ", ".join(f"{r['rounds'] / 1e6:.1f} million rounds after {r['seconds'] / 60:.0f} minutes" for r in map(json.loads, open(f"{out}/train-{x}.jsonl"))))
+    if short(out) is not None: print(f"  the bigger tree got {USUAL * 2 ** -short(out):.2f} of today's rounds, {USUAL} is usual")
 
 
 def read(outs):
