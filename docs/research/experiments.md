@@ -13319,6 +13319,16 @@ Page: `runs/real_strong/README.md`. The hands are public (MIT licence), nameless
 - **How well does the file foresee their moves?** It gave the move that was really made a chance of 58% for Pluribus and 52% for the five (geometric mean); if they played as it does, that would be 88%.
 - **Next:** 35% "any hand" on the river, and a doubt that grows by street, in chips, among strangers and at weak tables. A better guess needn't win more.
 
+## The council tells the thinker what weak players hold: yes on the last card (26 Dec 2026, $0)
+
+Page: `runs/council_guess/README.md`; rule, sizes and reader were written before a row. The bot that thinks on the river under today's council guesses the other's cards by our own file, with a fifth "anything". Now the council's models give that guess
+wherever the council is open. 200 sessions of 300 hands at each of five tables, tuning people and fresh cards; both ways are worked out on the same rivers.
+
+- **Yes: +0.24 ± 0.03 bb/100** over all hands (7.6 errors, 2.5 asked). `formula` +0.13 ± 0.07, `amateur` +0.24 ± 0.08, `learned` +0.03 ± 0.02, `gut` +0.50 ± 0.11, `folk` +0.32 ± 0.05. The last two are kinds from which no model was made.
+- **Small beside the others:** the rule against rare moves is worth +0.75 on the last card, thinking on every street +1.7. Whoever knew the true hands would win +0.68, so the guess brings a third of what is there.
+- **More doubt alone** (35% "anything" in place of 20%) wins +0.12 ± 0.02 there, nothing at `formula` and `amateur`. The council's guess is 0.12 ± 0.03 better than that.
+- **Next:** the same on every street (1,700 sessions, 13 shares), then an attacker who fools the notes. Until both have said yes no bot has the word.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

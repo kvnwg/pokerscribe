@@ -1,6 +1,6 @@
 # Does our thinker get better if the council tells it what the others hold?
 
-**Status, 26 December 2026, 21:45 UTC: the river question is played from commit `0a038f91c`, unread: `formula`, `amateur` and `folk` are here, `learned` is being played, `gut` is missing. The rule below was written first. The second step is written and tested, but not played.** $0, offline, our own programs only. It adopts nothing.
+**Status, 26 December 2026, 22:10 UTC: YES on the last card, +0.24 ± 0.03 bb/100 (7.6 errors), no kind behind. The second step, every street, can start: 13 shares, below. Then the safety test. $0, offline, our own programs only. It adopts nothing: no bot of ours has the word.**
 
 ## Like you're five
 
@@ -11,6 +11,39 @@ We tried that before with an older thinker, and it helped a little (`../council_
 makes (`known=0.01`). That made it much better. **The two were never tried together.** The council may whisper only about players it is sure of. About everybody else the thinker guesses as today.
 
 First on the last card only, because there we can work out the answer without the luck of the cards. If that says no, we stop.
+
+## The answer: yes, on the last card
+
+Read once, by the rule below, on 26 December at 22:07 UTC, when all 1,000 sessions were there (300,000 hands, 19,288 rivers, none failed; played by six machines from `0a038f91c`). Big blinds per 100 hands of the whole table.
+
+| Five of | Rivers | The council open | **The council's guess, more than today's** | Today's with 35% "any hand", more than with 20% | With a fifth that may be anything | If it knew the true hands | Today's: what this search wins over the council alone |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `formula` | 4,168 | 0.83 | +0.13 ± 0.07 | -0.04 ± 0.02 | +0.09 ± 0.07 | +0.61 ± 0.09 | +0.32 ± 0.12 |
+| `amateur` | 3,779 | 0.86 | +0.24 ± 0.08 | -0.02 ± 0.03 | +0.12 ± 0.07 | +0.90 ± 0.11 | +0.58 ± 0.16 |
+| `learned` | 4,245 | 0.44 | +0.03 ± 0.02 | +0.08 ± 0.02 | +0.06 ± 0.02 | +0.12 ± 0.02 | +1.23 ± 0.12 |
+| `gut` | 2,985 | 0.89 | +0.50 ± 0.11 | +0.40 ± 0.05 | +0.60 ± 0.11 | +1.20 ± 0.14 | +0.35 ± 0.25 |
+| `folk` | 4,111 | 0.87 | +0.32 ± 0.05 | +0.18 ± 0.03 | +0.35 ± 0.05 | +0.57 ± 0.06 | +0.72 ± 0.11 |
+| **Mean of the five** | | | **+0.24 ± 0.03** | +0.12 ± 0.02 | +0.25 ± 0.03 | +0.68 ± 0.04 | +0.64 ± 0.07 |
+
+1. The mean is 7.6 errors above zero (2.5 asked). 2. No kind is 2 errors behind; all five are ahead. **Yes.**
+
+**How large is that?** Small. The rule against rare moves wins +0.75 on the last card and thinking on every street +1.7 under the council; this adds +0.24 on the last card. With it the river's search is worth +0.88 ± 0.07 over the council alone instead of +0.64.
+
+**What else the rows say** (none of it decides anything):
+
+- **The honest half gains most:** `gut` and `folk`, from which no model of the council was made, +0.41 ± 0.06; the three old kinds +0.13 ± 0.04. Without the rule against rare moves those three had shown +0.41, so that rule seems to have taken most of it already.
+- **It is more than doubt.** Merely saying "it may be anything" more often (35%) wins half as much, +0.12 ± 0.02, and nothing at `formula` and `amateur`. The council's guess is 0.12 ± 0.03 better than that. At `gut`, though, most of the gain (0.40 of 0.50) comes with the doubt alone.
+- **There is more to win:** whoever knew the true hands would win +0.68. The council's guess brings a third of it.
+- **It has to know them first.** In the first third of a session it brings almost nothing at the three old kinds (table), and about half as much as later at `gut` and `folk`.
+- A `gut` player who keeps one picture of the others from street to street does the same as the one who is asked at 90 of 100 decisions, a `folk` player always.
+
+| The gain by part of the session | Hands 0 to 100 | 100 to 200 | 200 to 300 |
+| --- | ---: | ---: | ---: |
+| `formula` | -0.01 ± 0.03 | +0.10 ± 0.05 | +0.05 ± 0.04 |
+| `amateur` | -0.00 ± 0.03 | +0.11 ± 0.05 | +0.13 ± 0.05 |
+| `learned` | +0.02 ± 0.01 | +0.00 ± 0.01 | +0.01 ± 0.01 |
+| `gut` | +0.10 ± 0.07 | +0.19 ± 0.06 | +0.20 ± 0.07 |
+| `folk` | +0.07 ± 0.03 | +0.14 ± 0.03 | +0.11 ± 0.03 |
 
 ## The question
 
@@ -80,7 +113,7 @@ For the three old kinds nothing changed: the check sessions of `../council_river
 | The council's models of the hands, not of the habits | The search still thinks that the others play on as our file does |
 | The weak kinds are programs | Nothing here is about people at real tables |
 
-## If it says yes
+## It said yes: what comes next
 
 ### 1. Every street
 
@@ -160,11 +193,28 @@ PART=formula setsid nohup bash ~/council-guess/docs/research/runs/council_guess/
 
 `PART` is `formula`, `amateur`, `learned`, `gut` or `folk`. The first start needs the bot's file in `~/bots/big-tree/`, 10 minutes to build and one practice session. The same command goes on after a stop. **Commit `rows/` unread.**
 
-Every street, only after a yes on the river (`COMMIT` is named here with that yes; the shares stand under "The size"). The rows land, unread, in `docs/research/runs/council_guess/every/` of your own checkout: commit that folder.
+Every street: 13 shares, one to a free machine with the bot's file in `~/bots/big-tree/`, nothing else beside it. First, on each, in its own checkout:
 
 ```text
-git fetch origin claude/cheaper-safety-1 && git worktree add --detach ~/council-guess-every COMMIT
-PART=formula FROM=3200 TO=3350 setsid nohup bash ~/council-guess-every/docs/research/runs/council_guess/every.sh > ~/council-guess-every.txt 2>&1 < /dev/null &
+git fetch origin claude/cheaper-safety-1 && git worktree add --detach ~/council-guess-every d2c4cd9fd
+```
+
+Then its line. The same line goes on after a stop. It builds (3 minutes), plays one practice session against the first machine's, then its share, and packs every ten minutes, **unread**, into `docs/research/runs/council_guess/every/` of its own checkout: commit that folder.
+
+```text
+PART=formula FROM=3200 TO=3350 setsid nohup bash ~/council-guess-every/docs/research/runs/council_guess/every.sh > ~/council-guess-every.txt 2>&1 < /dev/null &   # 1
+PART=formula FROM=3350 TO=3500 setsid nohup bash ~/council-guess-every/docs/research/runs/council_guess/every.sh > ~/council-guess-every.txt 2>&1 < /dev/null &   # 2
+PART=amateur FROM=3200 TO=3325 setsid nohup bash ~/council-guess-every/docs/research/runs/council_guess/every.sh > ~/council-guess-every.txt 2>&1 < /dev/null &   # 3
+PART=amateur FROM=3325 TO=3450 setsid nohup bash ~/council-guess-every/docs/research/runs/council_guess/every.sh > ~/council-guess-every.txt 2>&1 < /dev/null &   # 4
+PART=amateur FROM=3450 TO=3575 setsid nohup bash ~/council-guess-every/docs/research/runs/council_guess/every.sh > ~/council-guess-every.txt 2>&1 < /dev/null &   # 5
+PART=amateur FROM=3575 TO=3700 setsid nohup bash ~/council-guess-every/docs/research/runs/council_guess/every.sh > ~/council-guess-every.txt 2>&1 < /dev/null &   # 6
+PART=learned FROM=3200 TO=3300 setsid nohup bash ~/council-guess-every/docs/research/runs/council_guess/every.sh > ~/council-guess-every.txt 2>&1 < /dev/null &   # 7
+PART=gut FROM=3200 TO=3300 setsid nohup bash ~/council-guess-every/docs/research/runs/council_guess/every.sh > ~/council-guess-every.txt 2>&1 < /dev/null &   # 8
+PART=gut FROM=3300 TO=3400 setsid nohup bash ~/council-guess-every/docs/research/runs/council_guess/every.sh > ~/council-guess-every.txt 2>&1 < /dev/null &   # 9
+PART=gut FROM=3400 TO=3500 setsid nohup bash ~/council-guess-every/docs/research/runs/council_guess/every.sh > ~/council-guess-every.txt 2>&1 < /dev/null &   # 10
+PART=folk FROM=3200 TO=3350 setsid nohup bash ~/council-guess-every/docs/research/runs/council_guess/every.sh > ~/council-guess-every.txt 2>&1 < /dev/null &   # 11
+PART=folk FROM=3350 TO=3500 setsid nohup bash ~/council-guess-every/docs/research/runs/council_guess/every.sh > ~/council-guess-every.txt 2>&1 < /dev/null &   # 12
+STRANGER=.../B-small.plcp STRANGER_CARDS=.../buckets-200 PART=strangers FROM=3200 TO=3400 setsid nohup bash ~/council-guess-every/docs/research/runs/council_guess/every.sh > ~/council-guess-every.txt 2>&1 < /dev/null &   # 13
 ```
 
 `PART=strangers` needs the outside bot's file too (`STRANGER=.../B-small.plcp STRANGER_CARDS=.../buckets-200`), which only a few machines have.
