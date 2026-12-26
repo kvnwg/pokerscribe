@@ -7,6 +7,7 @@
   read.py learn PLAIN PATCHED ...            part 7's question 1: what learners win from five of the plain file (PLAIN: ../adapting's folder with evals/) and from five
                                              of a patched one (each PATCHED: a folder of learn.sh), and the share of it that is gone. Errors: the larger of the one
                                              between trainings and the one by deal; of a difference the two together
+  read.py council FOLDER ARM,ARM,...         part 7's question 3 under the council (council.sh): what the council wins more than our file, and what it wins more still on each patched file
 Errors are over table numbers."""
 import glob, json, math, os, re, sys
 
@@ -131,6 +132,17 @@ def learn(plain, *patched):
                 print(line)
 
 
+def council(folder, arms):
+    arms = arms.split(","); every = []
+    print(f"{'':12}{'hands':>9}{'the council':>20}" + "".join(f"{a + ' more':>20}" for a in arms) + "    bb/100; the council: more than the plain file")
+    for kind in ("formula", "amateur", "learned"):
+        if not os.path.exists(f"{folder}/{kind}.jsonl"): continue
+        rows = load(f"{folder}/{kind}.jsonl"); won = [[a["ways"][2] / r["hands"] for a in r["arms"]] for r in rows]
+        cells = [mean([w[0] for w in won])] + [mean([w[i + 1] - w[0] for w in won]) for i in range(len(arms))]
+        print(f"{kind:12}{sum(r['hands'] for r in rows):9,}" + "".join(f"{show(c):>20}" for c in cells)); every.append(cells)
+    print(f"{'the three':21}" + "".join(f"{show((sum(x[0] for x in m) / len(m), math.hypot(*(x[1] for x in m)) / len(m))):>20}" for m in zip(*every)))
+
+
 def report(name, tables):
     cells = [[mean(x) for x in zip(*t)] for t in tables]
     for seating, row in zip(("ours among five", "one among ours"), cells): print(f"{name + ', ' + seating:28}" + "".join(f"{show(x):>20}" for x in row))
@@ -141,5 +153,6 @@ if __name__ == "__main__":
     if sys.argv[1] == "piles": piles(int(sys.argv[2]), *sys.argv[3:5])
     elif sys.argv[1] == "match": match(*sys.argv[2:4])
     elif sys.argv[1] == "judge": judge(*sys.argv[2:4])
+    elif sys.argv[1] == "council": council(*sys.argv[2:4])
     elif sys.argv[1] == "learn": learn(*sys.argv[2:])
     else: total(sys.argv[2:])

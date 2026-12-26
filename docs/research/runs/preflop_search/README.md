@@ -384,6 +384,32 @@ The same cards for both patches, bb/100 more than the plain `big-tree`:
 | After the flop our file plays on, as if the pot had been made by its own sizes | The half after the flop stays open | The learner with many sizes only before the flop, beside the one with many everywhere |
 | 150 minutes for six worlds | Noise in rare lines | The second training |
 
+### Part 7: what came out
+
+**The first training** (1,319,016, 150 minutes, 1,221 million rounds, 7,830 lines, 15 MB, sha256 22933d05...) was over at 08:16 UTC, 26 December. All figures are measured, bb/100, and read once.
+
+**Questions 3 and 5, read at 08:28 UTC. `from=1.3` is out, `from=1.6` costs nothing at a weak table:**
+
+| 300,000 hands each, the file alone | `from=1.6` | `from=1.3` |
+| --- | --- | --- |
+| formula | -0.02 ± 0.01 | **-3.29 ± 0.07** |
+| amateur | +0.07 ± 0.05 | -0.16 ± 0.07 |
+| learned | +0.25 ± 0.10 | -1.15 ± 0.12 |
+| The three together | **+0.10 ± 0.04** | -1.53 ± 0.05 |
+| Among copies (40,000 hands) | no fork | no fork |
+
+- **Where 1.3 loses (measured): in the answers to a first raise of 3.25 to 4 blinds,** -3.25 of the -3.29 at formula. Why is a guess: these players raise to such sizes with many more hands than the practice partners do, so folding more is wrong against them.
+- **Where 1.6 wins:** at learned in the answers to re-raises (+0.38) and third raises (+0.17); its answers to first raises cost 0.29 there. The first patch had lost at learned in its answers to big re-raises.
+- By the rule 1.3 can't go on any more. Its other questions are still played, last, only to be known.
+
+**Question 4, read at 08:47 UTC: `from=1.6` passes, and it is a small gain among strangers.** Among the outside bot, 300,000 hands a cell:
+
+| | `from=1.6` | `from=1.3` (out) |
+| --- | --- | --- |
+| First cards, both seatings | +0.14 ± 0.04 | +0.35 ± 0.06 |
+| Fresh cards, both seatings | +0.09 ± 0.04 | +0.17 ± 0.06 |
+| All of them | **+0.11 ± 0.03** | +0.26 ± 0.04 |
+
 ## Seeds
 
 Block 1,319,001 to 1,319,040, "preflop-search", in `docs/research/seeds.json`, registered before the first counted hand.
