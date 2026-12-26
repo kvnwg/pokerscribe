@@ -9,7 +9,8 @@
 //! `--seed` deals the cards. `--players` names the weak people: the exam's tuning seeds and the folk's open ones only.
 //! NAME is an agent of `search::agents` or `outside:127.0.0.1:PORT`. `--out` writes a row a hand and arm:
 //! session, hand, arm, seat after the button, chips won (all-in equity), street of its last move (0: none), whether it put chips in
-//! by choice before the flop, whether it raised there. `--split FILE`, for two arms: what the first wins more than the second, by the first move
+//! by choice before the flop, whether it raised there. Beside every figure stands what the house would take from the arm's pots (`Rake::K1`: 5%, at most 3 big
+//! blinds, nothing without a flop); nobody at the table knows of it, so the play is the same. `--split FILE`, for two arms: what the first wins more than the second, by the first move
 //! that they make differently (a hand they play alike adds nothing): street, situation, the first's move, the second's; hands, sum and sum of squares in
 //! big blinds. `--rows`: a row a session, every arm's bb/100. The split is exact only where nobody remembers earlier hands. `--worst` prints the hands in which the first arm lost most.
 
@@ -214,7 +215,14 @@ fn main() -> Result<(), String> {
     let game = nlhe::Config::new(&[config.stack; 6], config.small_blind, config.big_blind, 0, 0).map_err(|e| e.to_string())?;
     let waiting: Mutex<HashMap<(u64, u64), (nlhe::State, f64)>> = Mutex::default();
     let parts: Mutex<BTreeMap<[String; 4], (u64, f64, f64)>> = Mutex::default();
+    let rake = format::Rake::K1.at(config.big_blind).map_err(|e| e.to_string())?;
+    let house: Mutex<HashMap<(u64, usize), i64>> = Mutex::default();
     let seen = |s: SessionSeen<'_>| {
+        {
+            let us = s.ids.iter().position(|&id| id == 0).expect("the arm sits somewhere");
+            let after = s.hand.state.raked_payouts(&arena::EvalRanker, &rake).expect("the hand is over");
+            *house.lock().expect("no panics").entry((s.session, s.arm)).or_default() += s.hand.payouts[us] - after[us];
+        }
         if split.is_some() {
             let key = (s.session, s.number);
             if s.arm == 0 {
@@ -254,6 +262,7 @@ fn main() -> Result<(), String> {
     let from = std::time::Instant::now();
     let rows = play_sessions(&config, &arms, &|s| table(s).expect("the seed was checked"), &seen).map_err(|e| e.to_string())?;
     let seconds = from.elapsed().as_secs_f64();
+    let house = house.into_inner().expect("no panics");
     let mean = |v: Vec<f64>| {
         let n = v.len() as f64;
         let m = v.iter().sum::<f64>() / n;
@@ -263,7 +272,9 @@ fn main() -> Result<(), String> {
     for (a, name) in names.split(';').enumerate() {
         let (m, e) = mean(rows.iter().map(|r| r.bb_per_100[a]).collect());
         let (d, f) = mean(rows.iter().map(|r| r.bb_per_100[a] - r.bb_per_100[0]).collect());
-        println!("{m:+8.2} ± {e:5.2} bb/100, more than the first {d:+7.2} ± {f:5.2}, illegal at its table {}  {name}", rows.iter().map(|r| r.illegal[a]).sum::<u64>());
+        let taken = |s: u64| house[&(s, a)] as f64 / config.hands as f64;
+        let (r, g) = mean(rows.iter().map(|r| taken(r.session)).collect());
+        println!("{m:+8.2} ± {e:5.2} bb/100, rake {r:5.2} ± {g:4.2}, more than the first {d:+7.2} ± {f:5.2}, illegal at its table {}  {name}", rows.iter().map(|r| r.illegal[a]).sum::<u64>());
     }
     for (name, bot) in guests {
         println!("{name}: {}", (bot.report)());

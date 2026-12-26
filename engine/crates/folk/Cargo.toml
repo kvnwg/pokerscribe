@@ -18,6 +18,8 @@ serde_json = "1"
 [dev-dependencies]
 # examples/folk_bet_sizes.rs counts bets as shares of the pot; examples/borrow_weak.rs wraps the outside bot's file.
 abstract_game = { path = "../abstract_game" }
+# examples/stranger.rs counts what the house would take, by the table's format.
+format = { path = "../format" }
 lbr = { path = "../lbr" }
 outside = { path = "../outside" }
 blueprint = { path = "../blueprint" }
