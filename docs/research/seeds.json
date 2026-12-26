@@ -1359,6 +1359,14 @@
       "date": "2026-12-26"
     },
     {
+      "name": "doubt-in-chips",
+      "milestone": "later",
+      "seeds": [1319941, 1319946],
+      "use": "Whether search should doubt its guess of strong players' cards more, counted in chips (docs/research/runs/real_strong/DOUBT.md, $0): 1,319,941 the rows of the river alone, 942 the rows of every street, the same cards at every table; 943 and 944 the repeat; 945 and 946 held. Practice, never counted, 1,319,519.",
+      "registered_in": "docs/research/runs/real_strong/DOUBT.md",
+      "date": "2026-12-26"
+    },
+    {
       "name": "patch-for-five",
       "milestone": "later",
       "seeds": [1320001, 1320020],

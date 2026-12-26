@@ -85,7 +85,7 @@ POTS = ("all", "flops of three or more", "limped pots of three or more")
 
 def groups(cfg: dict) -> Dict[str, dict]:
     """Versions that sit at the same tables on the same cards are played by one command. Its arms:
-    those versions, then the files they are measured against."""
+    those versions, then the files they are measured against, and any that take a seat so that a version can be read through them (``seats``)."""
     out: Dict[str, dict] = {}
     for name in cfg["rows"]:
         r = R.row_config(cfg, name)
@@ -94,7 +94,7 @@ def groups(cfg: dict) -> Dict[str, dict]:
         g["arms"] += [r["agent"]]
     for name in cfg["rows"]:
         r = R.row_config(cfg, name)
-        out[r["group"]]["arms"] += [*([r["base"]] if r["base"] else []), r["best"], r["fixed"]]
+        out[r["group"]]["arms"] += [*([r["base"]] if r["base"] else []), r["best"], r["fixed"], *r["seats"]]
     for g in out.values():
         g["arms"] = list(dict.fromkeys(g["arms"]))
     return out
@@ -367,6 +367,13 @@ def check_config(cfg: dict) -> None:
                  f"through: {n} sits wherever {r['through']} does, on the same cards, its base plays there, and {r['through']} plays at least as many sessions")
         else:
             need(r["base"] is None, f"base: {n} isn't read through anybody")
+        if r["three_steps"]:        # a file with a council against today's best, which is another file with one
+            sat = groups(cfg)[r["group"]]["arms"]
+            need(bool(r["through"]) and r["three_steps"] == cfg.get(BEST_FILE) == R.row_config(cfg, r["through"])["best"] and r["best"] == cfg["best"] and r["base"] == R.row_config(cfg, r["through"])["agent"]
+                 and r["base"] != r["three_steps"], f"three_steps: {n} is read through a new file's own row, and names the plain file under today's best, which that file is measured against")
+            need(r["three_steps"] in sat, f"three_steps: {r['three_steps']} has no seat in {n}'s own sessions (seats), so they can't be read in three steps")
+            need(r["group"] in cfg.get("keep", ()), f"three_steps: {n}'s sessions have to be kept one by one (keep)")
+        need(isinstance(r["seats"], list) and set(r["seats"]) <= {r["three_steps"]}, f"seats: {n} is read in three steps through whoever gets a seat, or nobody gets one")
         if r["measures"]:
             need(r["measures"] is True and not (r["bad"] or r["same"]) and n in [x.get("through") for x in cfg["rows"].values()], f"measures: somebody is read through {n}")
     need(all(r.get(x) in (None, True) for r in cfg["rows"].values() for x in ("strict", "searches")), "strict and searches are true, or left out")
