@@ -1,6 +1,6 @@
 # Does a search before the flop close the hole at foreign bet sizes? ($0)
 
-**Status: the census is being made.** Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
+**Status (00:25 UTC, 26 December): the first half of the census is read. The second yardstick, the patch, is training.** Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
 
 **For a five-year-old:** our robot has learned answers to a few raises. If somebody raises by another amount, it takes the answer to the nearest one it knows, and that is often wrong. Can it work out a better answer while it sits there?
 
@@ -26,9 +26,12 @@ So it was judged once, against an attacker and at weak tables, and passed. **It 
 | | |
 | --- | --- |
 | **Ours** | `mwi-1`: today's tree (`six-mwi`, the tree of our best bot), 60 card groups, 40 minutes, 29.4 million rounds. Made for the account lab, seed and tables there |
-| **The stranger F** | The same tree after the flop, but before it the outside bot's usual sizes: opens to 2, re-raises to 4.3 times, a third raise to 3 times. Its own card tables (seed 1,319,001), 14 million rounds (seed 1,319,002). `lab.sh` |
+| **The stranger F** | The same tree after the flop, but before it the outside bot's usual sizes: opens to 2, re-raises to 4.3 times, a third raise to 3 times. Its own card tables (seed 1,319,001), 9 million rounds (seed 1,319,002). `lab.sh` |
+| **The stranger G** | A stranger whose sizes nobody here has, before the flop and after it: opens to 3, re-raises to 3.75 times, a third raise to 2.6 times (`third` of `../next_tree/trees.txt`). Its own card tables (1,319,003), 5 million rounds (1,319,004) |
 
 The outside bot's own file isn't on this machine, so F stands for it.
+
+**One thing went wrong (23:47 UTC):** F was trained for 14 million rounds, and then the disk was too small for the trainer's last step, which saves its whole memory. The file was lost, and no hand had been played with it. F is trained again with the same seeds, 9 million rounds, and the strategy is written first.
 
 ## Part 1. The census: where does the loss sit?
 
@@ -42,7 +45,75 @@ Every decision where the two differ is priced: both moves are played out many ti
 | How far the size is from ours | More than one big blind (there the search starts), or nearer |
 | How many are still in | Two (there the search can work), three, more |
 
-Both seatings: ours alone among five of F, and one F alone among five of ours.
+Both seatings: ours alone among five of F, and one F alone among five of ours. 500,000 hands each (1,319,011 and 1,319,012), read at 00:19 UTC, `results/census-by-F.txt`.
+
+**1a. How often (measured).** Decisions before the flop after a foreign raise, among five of F, for every 100 hands:
+
+| | Two still in | Three or more | Together |
+| --- | --- | --- | --- |
+| Further than one blind from ours | **2.4** (the search starts here) | 3.5 | 5.9 |
+| Nearer | 6.1 | **22.3** | 28.4 |
+| Together | 8.5 | 25.8 | 34.4 |
+
+- **The built search reaches 7% of them.** Two things stop it, and both matter: it starts only beyond one blind, and F's opens to 2 (like the outside bot's) are half a blind away; and it stops at two players.
+- **With a smaller trigger it reaches 25%.** The other 75% are in pots of three or more. No setting of the built search reaches them. The patch does.
+
+**1b. What it costs: F can't say.** What `knows` (F answers) wins more than our file, bb/100, both seatings together:
+
+| | Two still in | Three or more |
+| --- | --- | --- |
+| Further than one blind | -0.07 ± 0.04 | **-0.44 ± 0.03** |
+| Nearer | **+0.20 ± 0.02** | -0.02 ± 0.03 |
+| **Everything** | | **-0.34 ± 0.06** |
+
+- **F knows the sizes, and still its answers are worse than our misreading.** Only when the big blind defends against an open to 2 does it pay (+0.18 ± 0.02). After a re-raise it loses 0.50 ± 0.04.
+- **I read that as F being a poor file, not as "there is no hole".** F has a third of our file's rounds, and our file plays on after the flop with hands that F chose. The outside bot is a strong file, and there the same loan pays 1.26 ± 0.07 at full size.
+- **So the census needs a better yardstick:** answers learned for our own file, with far more tries for each of these few decisions. That is the patch of part 4, 16 minutes of training. Its piles follow here.
+
+## Part 2. What a flop is worth to the search
+
+The search before the flop needs the value of every flop start it can reach. Two ways exist:
+
+| | |
+| --- | --- |
+| **Tables made beforehand** | `search leaf --start flop` makes them for every flop start in a pot of two. `flop_starts` (`engine/crates/search/examples/flop_starts.rs`) first plays hands to see which starts the search ever reads, and makes only those |
+| **On the spot** (`engine/crates/search/src/live.rs`) | Playing out some hundred deals for each start at the table. A solve before the flop reads up to a few dozen starts for 169 by 169 pairs of hands, so tables are the natural way here |
+
+## Part 3. The match
+
+**The rule, written before any of its hands was played (25 December 2026, 23:55 UTC).** All arms sit at the same tables with the same cards. Each figure is an arm minus our plain file, priced at the forks.
+
+| Arm | |
+| --- | --- |
+| **search** | `pfsearch:` as it was built: more than one big blind from ours, pots of two |
+| **search near** | The same, but it starts at a quarter of a big blind (`pf-trigger=0.25`), so an open to 2 starts it too |
+| **patch** | Part 4 |
+| **knows** | F answers. It is no candidate, but the measure: what there is to win |
+
+| Question | Passes if |
+| --- | --- |
+| 1. Does it close the hole? Among F, both seatings together | Ahead by 2.5 errors, and again on fresh cards. The share is its gain divided by `knows`' |
+| 2. Does it help against sizes that nobody knows? Among G, both seatings | Not behind by 2 errors. Ahead by 2.5 would be a gain of its own |
+| 3. Our own copies | Nobody bets a foreign size there, so it must play exactly as the file: no fork at all |
+| 4. Weak tables (formula, amateur, learned; the exam's tuning players) | Not behind by 2 errors on average over the three, nor by 3 at any. And at each: its gap less 2 errors is above -2 |
+| 5. Attackers (LBR6-fcpa6 and LBR6-wide-T) | They don't win more by 2 errors |
+| 6. Cost | Time a decision and memory: reported, no rule |
+
+**What this rule doesn't cover:** each file is trained once, so the luck of a training isn't in the errors. And the lab's file is weaker than our best bot. A yes here means: worth trying on `big-tree`, never an adoption.
+
+## Part 4. A patch instead of thinking
+
+**The idea (the manager's).** Train answers to the foreign sizes once, before the flop alone, and leave every old answer as it is. After the flop our file plays on as always, reading the line as the nearest one it knows.
+
+**Built, not only planned** (`engine/crates/search/src/patch.rs`, `engine/crates/search/examples/patch_make.rs`; by name `patched:FILE|PATCH`), because it turned out small: only the betting before the flop has to be learned, for 169 starting hands, and a flop is played out by the finished file. That is quick.
+
+| Question | How it is answered here |
+| --- | --- |
+| **Whose hands bet the foreign size?** | A foreign player learns that for itself: six seats, some of ours (frozen until a foreign raise) and some foreign ones, who learn everything before the flop with their own sizes. The other way, "with the hands our file would raise", is built too (`--ranges ours`) |
+| **How many players?** | Any number. The search stops at two |
+| **Who else sits there?** | Half of the hands: one of ours among five foreign ones. Half: one foreign one among five of ours |
+| **What of a size that the patch doesn't know either?** | The nearest size answers, of ours and the patch's together. So a small miss stays a small miss |
+| **A hand or line that was hardly ever tried** | It isn't in the patch, and the file answers |
 
 ## Seeds
 
@@ -53,7 +124,12 @@ Block 1,319,001 to 1,319,040, "preflop-search", in `docs/research/seeds.json`, r
 | 1,319,001 and 1,319,002 | F's card tables and training |
 | 1,319,003 and 1,319,004 | a second stranger, if there is time |
 | 1,319,005 and 1,319,006 | the leaf tables, and which of them are needed |
+| 1,319,007 and 1,319,008 | the patches |
 | 1,319,011 and 1,319,012 | the census |
-| 1,319,021 to 1,319,028 | the match: among strangers, among copies, at weak tables, the attackers |
+| 1,319,021 and 1,319,022 | the match among F, and again |
+| 1,319,023 | among copies |
+| 1,319,024 | the weak tables |
+| 1,319,025 and 1,319,026 | among G, and again |
+| 1,319,027 and 1,319,028 | the attackers |
 | 1,319,031 to 1,319,040 | practice and speed, never counted |
 | the rest | held |

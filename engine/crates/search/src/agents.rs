@@ -56,6 +56,7 @@ pub fn agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Result<Agent, String
         .or_else(|| over_agent(name, ante))
         .or_else(|| borrow_agent(name, ante))
         .or_else(|| nearer_agent(name, ante))
+        .or_else(|| patched_agent(name, ante))
     {
         return made;
     }
@@ -142,6 +143,9 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
     }
     if let Some(nearer) = nearer_reader(name) {
         return nearer.map(|(nearer, ante)| opened(nearer, ante));
+    }
+    if let Some(patched) = patched_reader(name) {
+        return patched.map(|(patched, ante)| opened(patched, ante));
     }
     // LBR's test players and the wrappers around another name: LBR6 opens them.
     lbr6::opponent(name, None, blueprint::Load::Read).map(|o| opened(o.strategy, 0))
@@ -307,6 +311,27 @@ pub fn nearer_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
         let (nearer, trained) = r?;
         check_ante(name, trained, ante)?;
         Ok(shared_agent(name, nearer, true))
+    })
+}
+
+/// The agent a name `patched:FILE|PATCH` asks for ([`crate::patch`]), and the ante its file was trained with. `None` for any other name.
+pub fn patched_reader(name: &str) -> Option<Result<(Arc<crate::patch::Patched>, Chips), String>> {
+    let rest = name.strip_prefix(crate::patch::PREFIX)?;
+    let open = || {
+        let (file, patch) = rest.rsplit_once('|').ok_or("patched:FILE|PATCH")?;
+        let patch = crate::patch::Patch::load(Path::new(patch)).map_err(|e| format!("{patch}: {e}"))?;
+        let file = strategy(file)?;
+        Ok((Arc::new(crate::patch::Patched { file: file.strategy, patch }), file.ante))
+    };
+    Some(open().map_err(|e: String| format!("{name}: {e}")))
+}
+
+/// [`patched_reader`]'s agent at the table, at this ante.
+pub fn patched_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    patched_reader(name).map(|r| {
+        let (patched, trained) = r?;
+        check_ante(name, trained, ante)?;
+        Ok(shared_agent(name, patched, true))
     })
 }
 
