@@ -11,7 +11,7 @@ SEARCH="search6:$B&iters=400/300/1000&min=32&leaf=$L/B.bps.leaf&map=1&multi=off"
 BIGPOT="search6:$B&iters=400/300/1000&min=32&work=1/1/1&multi=average&miters=6976/33984/4096&mmin=4096&mcache=32&leaf=$L/B.bps.leaf&map=1"
 # The same search with a twentieth of the rounds, and on the river alone: worse bots, but quick enough to hold the forks against chips in numbers.
 QUICK="search6:$B&iters=20/15/50&min=8&leaf=$L/B.bps.leaf&map=1&multi=off"
-RIVER="search6:$B&iters=400/300/1000&min=32&streets=river&leaf=$L/B.bps.leaf&map=1&multi=off"
+RIVER="search6:$B&iters=400/300/1000&min=32&streets=river&map=1&multi=off"
 THINKER="player:think:$B&map=1"
 BIG_THINKER="player:think:$BIG&map=1"
 COUNCIL="council:$B&map=1&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5"
