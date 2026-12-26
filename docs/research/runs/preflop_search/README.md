@@ -652,7 +652,7 @@ setsid nohup bash docs/research/runs/preflop_search/next.sh all > "$OUT.txt" 2>&
 | **Three** | `make`; then `WHAT="copies weak council:amateur council:formula"` | `WHAT=learners ... plain`; then `WHAT="learners outside" ... check` | `WHAT=attack ... plain`; then `WHAT="attack council:learned" ... check` | **about 4 hours** |
 
 - **More than three don't help:** the training is the longest part, and it is one machine's work.
-- **What does help is a shorter training:** `MINUTES=60 bash next.sh make` takes an hour and a half off every row, so about 2.5 hours on three machines. The table under "How long must it train?" is the reason to dare it. 150 stays the usual one.
+- **What does help is a shorter training:** `MINUTES=60 bash next.sh make` takes an hour and a half off every row, so about 2.5 hours on three machines. The tables under "How long must it train?" are the reason to dare it: 60 minutes of `five` are about 43 of `big-tree` (estimated), and both 24 and 48 of those did as well as 150. The script's own number stays 150 until somebody chooses the other.
 - **The patch has to be on every machine that checks.** Two ways:
   - **It travels locked,** by the manager's way and with the owner's yes. `PATCH=...` names where it lies.
   - **Or it doesn't travel:** `SAME=1 bash next.sh make` on each machine makes it there, on one thread and to the bit the same. The sha256 in the last line must agree. The other three cores play the plain half meanwhile (`T=3 CORES=3`). It isn't faster: 200 million rounds on one thread take 2 to 2.5 hours (estimated), as many as four threads do in about 35 minutes.
@@ -674,7 +674,17 @@ Practice on `big-tree`'s patch: it was saved on the way, and the saved ones play
 
 - **Nothing here gets better after the first minutes.** The largest gap to the finished one is 2 errors (0.12 ± 0.06, the patch of 96 minutes among five of the outside bot), one of 25, so it is chance.
 - **Learners say the same:** against the patches of 24, 48 and 96 minutes they won 106 ± 13, against the finished one 110 ± 13 (practice, 100,000 hands, without `tiny-first`).
-- **Not known: the attacker** (LBR6-wide-T) against the short trainings. It was begun on practice deals and stopped at 17:30 UTC, because the exam needed the machine. So a training of 60 minutes is a risk there, and question 2 would show it.
+- **The attacker says it too** (LBR6-wide-T, 6,000 practice deals, seed 1,319,040, both sides with `tiny-first`, the same deals for every row; played 19:44 to 20:25 UTC, 26 December):
+
+| Minutes | It wins, bb/100 | More than from the finished patch, deal by deal | Less than without a patch |
+| --- | --- | --- | --- |
+| No patch | 280.6 ± 12.3 | | |
+| 12 | 165.2 ± 11.7 | +1.3 ± 6.3 | 115 ± 12 |
+| 24 | 161.3 ± 11.7 | -2.7 ± 6.0 | 119 ± 12 |
+| 48 | 156.1 ± 11.5 | -7.9 ± 5.1 | 125 ± 12 |
+| **150, the finished one** | 164.0 ± 11.7 | | 117 ± 12 |
+
+- **So no short training is seen to be worse at anything we measured.** What this can't rule out (2 errors): that the attacker wins up to 9 bb/100 more after 24 minutes and up to 2 more after 48, out of the 117 that the patch takes from him. Questions 1 and 2 judge the real patch in any case, however long it trained.
 
 ### What it may cost (the trade-offs)
 
@@ -684,6 +694,7 @@ Practice on `big-tree`'s patch: it was saved on the way, and the saved ones play
 | Only raises from 1.6 times on | The weak tables: 1.3 cost 3.29 ± 0.07 at `formula` | First raises to 3 and 3.5 blinds stay with the file. Measured on `big-tree`: a learner keeps 20 ± 7 before the flop | 1 |
 | Flops whose money agrees to 2% are one | Half of the start-up | At most a fiftieth of a pot in the depth. Not measured by itself | All, together with the rest |
 | 2,000 flops have a table, the rest are played out by one deal | Memory (3.4 GB) and minutes | Only noise in 6% of the questions | None by itself |
+| A training of 60 minutes, if somebody chooses it, instead of 150 | An hour and a half on every machine | Nothing seen on `big-tree`: the table above. For `five` not measured | 1 and 2 |
 | After the flop the file plays as it is | A patch of 15 MB instead of a new file | What `tiny-first` leaves | 1 |
 
 No choice here is known to cost more than 2 bb/100 at a group of players. The first row's cost isn't known. By the project's rule an unknown cost goes to the owner before a version with it is adopted, so it belongs into that question. If the learner still wins much, that is where to look.

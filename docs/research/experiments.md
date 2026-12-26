@@ -13270,7 +13270,6 @@ Page: `runs/council/own_plan/README.md`. Each form alone against today's council
 - **Before a row is opened** two lines are written down, each as a commit of its own: whom `D` has to beat (on the first page the bot without search, on the last one whatever `C`'s own page says), and that the council's new gate for raises has failed its test, so the bot with it isn't looked at.
 - Both bots play without the mend for very big raises. That the mend and the thinking don't touch each other is tested beside it on 6,000 hands.
 
-<<<<<<< HEAD
 ## The big-raise patch for the next file, `five`: ready to start, and it works on a lab file (26 Dec 2026, $0)
 
 `runs/preflop_search/README.md`, part 8: the rule, one command (`next.sh`), the times, and how to share the work. Practice only, nothing here is counted or adopted.
@@ -13278,8 +13277,9 @@ Page: `runs/council/own_plan/README.md`. Each form alone against today's council
 - **The patch maker runs on `five`** as it is, also with 1,000 card groups on the flop. A patch is now refused on a file with other sizes than the one it was made for.
 - **On a lab file with `five`'s sizes** a learner with many sizes only before the flop wins 120 ± 8 bb/100 after a million hands, and 22 ± 5 from the same file with a patch of 20 minutes.
 - **How long it must train:** `big-tree`'s patch as it was after 6, 12, 24, 48 and 96 minutes wins as much at the weak tables and among the outside bot as the finished one (150 minutes), within 2 errors.
+- **The attacker sees no difference either** (LBR6-wide-T, 6,000 practice deals): he wins 281 ± 12 bb/100 without a patch, 165, 161 and 156 (± 12) after 12, 24 and 48 minutes of training, and 164 ± 12 from the finished one. Against the finished one, deal by deal: +1 ± 6, -3 ± 6, -8 ± 5. So 60 minutes for `five` look enough; the checks judge it either way.
 - **One thread makes the same patch to the bit,** so several machines can each make it.
-=======
+
 ## The next big file keeps 200 card groups: finer cards win with much practice and lose with little (26 Dec 2026, $0)
 
 Page: `runs/shared_tree/FINER_FIVE.md`, figures in `runs/shared_tree/results/`. A small tree with the real card tables, five or six sets of trainings on five machines, each file 2 million deals at each of six seatings among strangers and 10,000 tables of four weak kinds. Every rule was written before its rows were read, and a second reader written from the page has the same figures each time.
@@ -13318,7 +13318,6 @@ Page: `runs/real_strong/README.md`. The hands are public (MIT licence), nameless
 - **How well do we guess their cards? Too surely.** The thinker says "one time in five they hold anything". On the river one time in three fits better, by 5.8 errors at Pluribus and 18 at the five, on the turn a little, on the flop not. With no doubt at all the guess is worse than none.
 - **How well does the file foresee their moves?** It gave the move that was really made a chance of 58% for Pluribus and 52% for the five (geometric mean); if they played as it does, that would be 88%.
 - **Next:** 35% "any hand" on the river, and a doubt that grows by street, in chips, among strangers and at weak tables. A better guess needn't win more.
->>>>>>> origin/main
 
 ## Research notes (paraphrased, with sources)
 
