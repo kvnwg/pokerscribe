@@ -80,7 +80,8 @@ impl Both {
         &self.searcher
     }
 
-    fn file(&self, public: &PublicState<'_>, hand: [Card; 2]) -> Chances {
+    /// The file's own chances, which both are held against.
+    pub fn file(&self, public: &PublicState<'_>, hand: [Card; 2]) -> Chances {
         let mut probs = ActionProbs::new();
         self.council.file().chances(public, hand, &mut probs);
         probs.as_slice().to_vec()

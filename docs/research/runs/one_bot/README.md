@@ -26,7 +26,7 @@ By the forks (`../exam/thinker/README.md`): wherever a bot's chances differ from
 | Choice | Which way these rows use | Why |
 | --- | --- | --- |
 | The bot's own hand | **Averaged over all it could hold, and so are the others'**, by `exam::minds` of `claude/exam-thinker-1` | Within one hand the notes stand still, so the council is a fixed strategy there. What it says for all hands at once is never at odds with what it said at the table (`odd` counts that, and has to be 0). Their 12 quick tests pass here, on the merged code. The 15-minute one (forks against chips for a council with notes) runs here when the rows have ended, before they are opened |
-| Small pots | **Every hand is looked at.** None is skipped | The way in that code for a bot with a memory isn't exact: in a skipped hand search rests, so other cards get shown and the notes differ a little. An exact way is below, and isn't used here |
+| Small pots | **Every hand is looked at.** None is skipped | The way in that code for a bot with a memory isn't exact: in a skipped hand search rests, so other cards get shown and the notes differ a little. "Small pots" below has an exact way, which isn't used here |
 | The code | One implementation, `engine/crates/search/src/both.rs`, in this program, the arena and the exam | Tests there: with a searcher that changes nothing it is the council to the last digit, with a council that changes nothing it is the searcher |
 
 ## Sizes
@@ -82,3 +82,20 @@ KIND=learned bash docs/research/runs/one_bot/rows.sh
 ```
 
 A machine with 4 cores, 15 GB of memory (it uses about 5) and 8 GB of disk. The same command goes on after a stop and plays no session twice. It packs the rows unread into `rows/KIND/`: that folder gets committed.
+
+## Small pots, looked at less often: how to do it right for a bot with a memory
+
+**In plain words.** Most of the thinking goes into small pots, and most of the noise comes from big ones. So one would like to skip many small pots and count the others more. A bot without a memory may do that. Ours takes notes, and if it dozes in the small pots of its own session, its notes are somebody else's. **So let it play its session wide awake, and deal a few more hands beside each one, which nobody writes down.** There it may skip as much as it likes.
+
+| Way | Exact? | What it costs |
+| --- | --- | --- |
+| Rest in small pots of the session itself (`--whole-from 20`) | No. On Leduc the count is off by up to 0.006 antes in two hands: small, but nobody knows how small for our bot | The least |
+| Two sessions side by side, one resting and one not, and the difference added | Yes, but my estimate is that the sessions played twice eat up what the skipping saves | About the same as no skipping (E, not tried) |
+| **Hands beside the session (`--side 4 --whole-from 20`)** | **Yes.** Within a hand the notes stand still, so the bot is a fixed strategy there (`Remembers::this_hand`). A hand beside the session reads the notes and never makes one | Each hand of the session thinks in full, the 4 beside it at the cheaper rate |
+
+What is proven, in `engine/crates/exam/tests/forks.rs`:
+
+- **In exact arithmetic on Leduc**, over two hands, for ten made-up bots whose second hand depends on a note about the first: the whole session and the hands beside it give the bot's gain to 1e-11. Resting doesn't, so the test can tell the two apart (`a_bot_that_remembers_may_rest_only_where_nobody_writes_it_down`).
+- **With the program's own code**, for a bot whose note changes all it does, 400 tables in both seatings: the same mean within the errors, and no noisier (`hands_beside_the_session_have_the_same_mean`).
+
+**What it saves.** In the practice (320 hands, so a rough figure) skipping with the best chances got the same error for 46% of the thinking. With K hands beside each one that becomes (1 + 0.46 K) / (1 + K): 64% for K = 2, 57% for K = 4, 52% for K = 8. The one limit: hands beside a session share its table and its notes, so many of them say little new about other tables. K from 2 to 4 is the sensible range. The rows of tonight will give the real figure (`read.py`, last line).

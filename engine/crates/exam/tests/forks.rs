@@ -5,7 +5,7 @@ use std::sync::Arc;
 use arena::View;
 use cfr::{Game, Node};
 use council::agent::{Council, Fixed, Options};
-use exam::forks::{Arm, Five, Hands, Job, Plays, Remembers, Sums};
+use exam::forks::{Arm, Five, Hands, Job, Plays, Remembers, Shared, Sums};
 use exam::minds::{Both, Noted};
 use exam::Kind;
 use lbr::{ActionProbs, PublicState, Strategy};
@@ -134,6 +134,98 @@ fn against_others_who_remember_one_term_is_missing_and_it_needs_the_file_alone()
     check(&Leduc::new(2));
 }
 
+/// How likely each note about a hand of Leduc is if the bot may stop thinking when the table's card comes: with a chance of `rests` it plays
+/// on as the file from there.
+fn notes_of_a_hand(game: &Leduc, state: &<Leduc as Game>::State, seats: [&[u64]; 2], played: bool, rests: f64, p: f64, out: &mut [f64]) {
+    match game.node(state) {
+        Node::Terminal => out[if game.utility(state, 0) > 0.0 { 0 } else if game.utility(state, 0) < -1.0 { 1 } else { 2 }] += p,
+        Node::Chance => {
+            let mut cards = vec![];
+            game.chance_outcomes(state, &mut cards);
+            for (card, q) in cards {
+                let mut s = state.clone();
+                game.apply(&mut s, card);
+                if played {
+                    // The table's card: from here on the file or the bot, whole.
+                    notes(game, &s, seats[1], p * q * rests, out);
+                    notes(game, &s, seats[0], p * q * (1.0 - rests), out);
+                } else {
+                    notes_of_a_hand(game, &s, seats, played, rests, p * q, out);
+                }
+            }
+        }
+        Node::Player(seat) => {
+            let mut legal = vec![];
+            game.legal_actions(state, &mut legal);
+            for (&a, q) in legal.iter().zip(mix_of(seats[0][seat], game.info_key(state), legal.len())) {
+                let mut s = state.clone();
+                game.apply(&mut s, a);
+                notes_of_a_hand(game, &s, seats, true, rests, p * q, out);
+            }
+        }
+    }
+}
+
+/// Two hands. The bot takes a note in the first and plays the second by it; the file and the other don't. Its forks add up to its gain if the note
+/// comes from the bot's own play. If it rests now and then in the first, the note is another bot's, and the sum is off. A second hand that is
+/// dealt beside the session, by the note as it stands, may be looked at as seldom as you like: nobody writes anything down there.
+#[test]
+fn a_bot_that_remembers_may_rest_only_where_nobody_writes_it_down() {
+    let game = Leduc::new(2);
+    let root = game.root();
+    let mut furthest: f64 = 0.0;
+    for t in 0..10u64 {
+        let (file, bot) = (100 * t, 100 * t + 50);
+        let seats = |who: u64| vec![who, 100 * t + 1];
+        let by = |note: usize| bot + 10 * (note as u64 + 1);
+        let wins = |who: u64| walk(&game, &root, &seats(who), &[true, false], None);
+        let forks = |who: u64| walk(&game, &root, &seats(who), &[true, false], Some(&seats(file)));
+        let written = |rests: f64| {
+            let mut out = [0.0; 3];
+            notes_of_a_hand(&game, &root, [&seats(bot), &seats(file)], false, rests, 1.0, &mut out);
+            assert!((out.iter().sum::<f64>() - 1.0).abs() < 1e-12);
+            out
+        };
+        let gain = wins(bot) + (0..3).map(|k| written(0.0)[k] * wins(by(k))).sum::<f64>() - 2.0 * wins(file);
+        let counted = |rests: f64| forks(bot) + (0..3).map(|k| written(rests)[k] * forks(by(k))).sum::<f64>();
+        assert!((gain - counted(0.0)).abs() < 1e-11, "whole: {gain} {}", counted(0.0));
+        furthest = furthest.max((gain - counted(0.6)).abs());
+        // Beside the session: looked at with a chance of 0.4, and then counted 1 / 0.4 times.
+        let beside = forks(bot) + (0..3).map(|k| written(0.0)[k] * (0.4 * (forks(by(k)) / 0.4) + 0.6 * 0.0)).sum::<f64>();
+        assert!((gain - beside).abs() < 1e-11, "beside: {gain} {beside}");
+    }
+    println!("resting in the session itself is off by up to {furthest:.4} chips in two hands");
+    assert!(furthest > 1e-3, "{furthest}");
+}
+
+/// The same with the program's own code, for a bot whose notes change all it does: small pots are looked at less often in the hands beside the
+/// session, and the mean stays that of the session looked at whole. Nothing is skipped in the session itself.
+#[test]
+fn hands_beside_the_session_have_the_same_mean() {
+    let new = || Box::new(Grudge { angry: false, hands: 0 }) as Box<dyn Remembers>;
+    for (five, lone) in [(Five::Weak(Kind::Learned), false), (Five::Strong(Arc::new(PLAIN)), true)] {
+        let of = |side, whole_from| {
+            let mut job = job(vec![Arm { plays: Plays::Remembers(Arc::new(new)), same_before_flop: true }], five.clone(), lone);
+            (job.pairs, job.side, job.whole_from) = (40, side, whole_from);
+            job
+        };
+        let (whole, beside) = (of(0, 0.0), of(3, 20.0));
+        let rows: Vec<(Sums, Sums)> = std::thread::scope(|s| {
+            let one = |k| { let (a, b) = (&whole, &beside); s.spawn(move || (0..400).filter(|n| n % 4 == k).map(|n| (a.row(n).unwrap().arms[0], b.row(n).unwrap().arms[0])).collect::<Vec<_>>()) };
+            let parts: Vec<_> = (0..4).map(one).collect();
+            parts.into_iter().flat_map(|p| p.join().unwrap()).collect()
+        });
+        let (a, b): (Vec<Sums>, Vec<Sums>) = rows.into_iter().unzip();
+        assert!(a.iter().chain(&b).all(|s| s.odd == 0));
+        let ((x, dx), (y, dy), (c, dc)) = (read(&a, |s| s.ways[2]), read(&b, |s| s.ways[2]), read(&a, |s| s.chips));
+        println!("whole {x:.0} ± {dx:.0}, with hands beside it {y:.0} ± {dy:.0}, chips of the session {c:.0} ± {dc:.0}");
+        assert!(y.abs() > 5.0 * dy, "there is something to see");
+        assert!((x - y).abs() < 4.0 * dx.hypot(dy) && (c - y).abs() < 4.0 * dc.hypot(dy));
+        // Looking less often adds noise of its own: how much is saved depends on the bot. It must not cost anything here.
+        assert!(dy < dx, "no noisier than the session alone: {dy} after {dx}");
+    }
+}
+
 /// Bets and calls by how high its cards are; after the flop it may like low cards instead.
 #[derive(Clone, Copy)]
 struct Cards {
@@ -182,6 +274,7 @@ fn job(arms: Vec<Arm>, five: Five, lone: bool) -> Job {
         pairs: 20,
         ways: Hands::WAYS.to_vec(),
         whole_from: 0.0,
+        side: 0,
     }
 }
 
@@ -218,6 +311,9 @@ impl Remembers for Grudge {
         let state = search::agents::visible_state(view);
         if self.angry { OTHER } else { PLAIN }.action_probs(&PublicState::new(&state), view.hole(), &mut out);
         out.as_slice().to_vec()
+    }
+    fn this_hand(&self) -> Option<Shared> {
+        Some(Arc::new(if self.angry { OTHER } else { PLAIN }))
     }
     fn end_hand(&mut self, view: &View<'_>) {
         self.angry |= self.hands > 5 && (0..view.num_players()).any(|s| s != view.seat() && view.shown(s).is_some_and(|h| h[0] / 4 + h[1] / 4 < 8));
