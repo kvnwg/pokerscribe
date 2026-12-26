@@ -5,6 +5,8 @@ python3 sizes.py smallest: the size by the rule in PLAN.md, the smallest step of
 The question is council with search, minus the council (README.md). The rule is the one a plain file has today (tools/exam/read.py): 2.5 errors in test 1
 and again in test 2, strangers at 2 with both tests together, and no limit broken: 2 at each weak kind, 0.75 among strong files, in both seatings.
 MEASURED holds everything that was measured: a table's spread of one dealt hand in big blinds, with small pots looked at less often, and its core seconds.
+The seconds are those of big-tree, from the kit's practice on 26 December (kit/settings.json); the spreads are a lab file's still.
+python3 sizes.py smallest formula=2.4 second=1.5 ...: the same with big-tree's own spreads, by point 2 of that rule. The names are TABLES'.
 "hands": how many hands a table gets for each one of the others, more where it is noisier.
 Another set: --set FILE.json. Standard library only.
 """
@@ -15,11 +17,13 @@ import sys
 
 MEASURED = {
     "strong": {"spread": [1.7, 1.3, 1.3, 1.3], "seconds": 0.6},                         # five of the file itself, then the three strangers
-    "weak": {"spread": [2.6, 3.7, 2.1], "hands": [1, 2, 1], "seconds": 0.7},            # formula, amateur, learned. The bot's own hand averaged, not theirs
-    "alone": {"spread": [1.4, 1.4, 1.4, 1.4], "seconds": 0.6},                          # one of the strong files among five of the bot
-    "fcpa6": {"spread": 4.2, "seconds": 1.5, "known": [-1.21, 2.88], "limit": 10.0},
-    "wide-t": {"spread": 10.6, "seconds": 12.0, "known": [1.20, 4.19], "limit": 20.0},
+    "weak": {"spread": [2.6, 3.7, 2.1], "hands": [1, 2, 1], "seconds": 0.54},            # formula, amateur, learned. The bot's own hand averaged, not theirs
+    "alone": {"spread": [1.4, 1.4, 1.4, 1.4], "seconds": 0.8},                          # one of the strong files among five of the bot
+    "fcpa6": {"spread": 4.2, "seconds": 0.6, "known": [-1.21, 2.88], "limit": 10.0},
+    "wide-t": {"spread": 10.6, "seconds": 7.0, "known": [1.20, 4.19], "limit": 20.0},
 }
+TABLES = {"strong": ["copies", "small", "second", "bot"], "weak": ["formula", "amateur", "learned"],
+          "alone": ["alone-copies", "alone-small", "alone-second", "alone-bot"]}
 STRONG, WEAK, ALONE, TIMES = -0.75, -2.0, 0.75, 4000
 DOLLARS = 2.342 / 64            # one core for an hour on the rented machine
 CASES = ((0, 0), (0.5, 0.5), (1, 1), (2, 2), (1, 0), (2, 0), (1, -0.5), (0, 2), (0, 3), (0, 5), (3, -3), (-1, 5))
@@ -62,6 +66,20 @@ def room(a, n):
     return a["limit"] - mean - 2.06 * math.hypot(error, 100 * a["spread"] / math.sqrt(n)), n * a["seconds"] / 3600
 
 
+def with_the_real_file(m, played):
+    """The spreads the size stands on, once the real file has played: at each of its tables the larger of the two; at a table where it hasn't played the lab's, times what
+    the real file's were larger on average at the tables of that kind (of any kind, where it played none of that kind), never less than once."""
+    lab = {t: x for k, names in TABLES.items() for t, x in zip(names, m[k]["spread"])}
+    if wrong := set(played) - set(lab):
+        raise ValueError(f"no such table: {', '.join(sorted(wrong))}")
+    out = json.loads(json.dumps(m))
+    for k, names in TABLES.items():
+        seen = [t for t in names if t in played] or list(played)
+        more = max(1.0, sum(played[t] / lab[t] for t in seen) / len(seen)) if seen else 1.0
+        out[k]["spread"] = [max(lab[t], played[t]) if t in played else lab[t] * more for t in names]
+    return out
+
+
 def smallest(m, draws, passes=0.9, step=25_000, most=400_000):
     """The exam's size by the rule: hands a table and test, and how often such a bot passes at each step up to it."""
     seen = []
@@ -83,6 +101,8 @@ if __name__ == "__main__":
     rng = random.Random(1)
     draws = [[rng.gauss(0, 1) for _ in range(18)] for _ in range(TIMES * (5 if "smallest" in words else 1))]
     if "smallest" in words:
+        m = with_the_real_file(m, {t: float(x) for t, x in (w.split("=") for w in words if w != "smallest")})
+        print("spreads: " + ", ".join(f"{t} {x:.2f}" for k, names in TABLES.items() for t, x in zip(names, m[k]["spread"])))
         for n, c in smallest(m, draws):
             print(f"{n:9,} hands: {100 * c:.1f} of 100")
         sys.exit()

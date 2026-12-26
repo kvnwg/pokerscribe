@@ -30,7 +30,7 @@
  "weak": ["formula", "amateur", "learned"],
  "sessions": {"strong": 417, "weak": 417, "amateur": 834, "alone": 417, "fcpa6": 2000, "wide-t": 1000, "chips": 3334, "again": 16},
  "attack session": 20,
- "seconds": {"strong": 0.6, "weak": 0.7, "alone": 0.6, "fcpa6": 1.5, "wide-t": 12, "chips": 0.003},
+ "seconds": {"about": "Core seconds a hand, from the practice on big-tree of 26 December, 04:20 UTC (four sessions a part), rounded up, `cut` included", "strong": 0.6, "formula": 0.6, "amateur": 0.45, "learned": 0.65, "alone": 0.8, "fcpa6": 0.6, "wide-t": 7, "chips": 0.003},
  "limits": {"weak": -2.0, "strong": -0.75, "alone": 0.75, "fcpa6": 10.0, "wide-t": 20.0},
  "known": {
   "about": "Today's best against the fixed file R+, both tests of the exam of 25 December 2026 (docs/research/runs/exam/next/results/reading.txt, big-tree-council, the columns over the fixed file). The attackers' figures are big-tree's.",
@@ -38,6 +38,7 @@
   "strong": [1.43, 0.13], "strangers": [1.22, 0.15], "alone": [-1.28, 0.15], "alone strangers": [-1.07, 0.19],
   "fcpa6": [-1.21, 2.88], "wide-t": [1.20, 4.19]
  },
+ "cut and the attackers": null,
  "practice": {"about": "1,318,966 to 1,318,969, never counted, and the tuning range's weak players", "deals": 1318966, "players": [1316601, 1316602]},
  "judging": null
 }

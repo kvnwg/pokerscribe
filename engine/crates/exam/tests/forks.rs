@@ -7,10 +7,10 @@ use arena::View;
 use cfr::{Game, Node};
 use council::agent::{Council, Fixed, Options};
 use exam::forks::{Arm, Five, Hands, Job, Plays, Remembers, Sums, HERO};
-use exam::minds::{Both, Cut, Noted};
+use exam::minds::{Both, Noted};
 use exam::Kind;
 use lbr::{ActionProbs, PublicState, Strategy};
-use lbr6::Lbr6Config;
+use lbr6::{Cut, Lbr6Config};
 use nlhe::{Action, Card, Street};
 use toygames::{Kuhn, Leduc};
 

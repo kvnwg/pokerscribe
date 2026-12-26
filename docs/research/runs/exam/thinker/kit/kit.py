@@ -204,7 +204,7 @@ def play(cfg, which):
             sys.exit(f"{name} was begun with other settings or another engine: {head}. Nothing is mixed")
         json.dump(mine, open(head, "w"))
         # A piece takes about ten minutes. A stop costs one.
-        a_session = cfg["seconds"][{"attack": part["table"], "check": "chips"}.get(part["kind"], part["kind"])] * part["hands"]
+        a_session = hours_of(cfg, part) * 3600 * 4 / part["sessions"]
         size = threads * math.ceil(600 / a_session)
         for first, count in pieces(part["sessions"], size, os.environ.get("SHARE", "1/1")):
             to = os.path.join(rows, f"{name}.{first}-{count}.jsonl")
@@ -359,6 +359,11 @@ def known(cfg):
     return {k: Fig(*v) for k, v in cfg["known"].items() if k != "about"}
 
 
+def too_much(cfg, attacker, f):
+    """An attacker's limit against the fixed file, error included."""
+    return cfg["limits"][attacker] - f.mean < ATTACK * f.se
+
+
 def broken(cfg, out):
     """The limits that a bot with these figures breaks at the tables."""
     fails, lim, base = [], cfg["limits"], known(cfg)
@@ -395,7 +400,7 @@ def verdict(cfg, figs):
     fails = broken(cfg, out)
     for a in ("fcpa6", "wide-t"):
         out[a] = figs[a] + base[a]
-        if (lim[a] - out[a].mean) < ATTACK * out[a].se:
+        if too_much(cfg, a, out[a]):
             fails.append(f"{a}: he wins {out[a]} more than from the fixed file, the limit is {lim[a]:g}, error included")
     wins = clear_wins(cfg, out)
     if sick:
@@ -413,16 +418,20 @@ CUT = "our best file without its rare moves (`cut`), which BR6 refuses in every 
 
 
 def holes(cfg, figs):
-    """The first lines of every page: whether anything here can see a hidden hole. ``cut``, a file with known holes, was put in as if it were a thinker."""
+    """The first lines of every page: whether anything here can see a hidden hole. ``cut``, a file with known holes, was put in as if it were a thinker. The attackers
+    were asked about it once, beside the exam (attackers.py), and their figures over the fixed file stand in the settings."""
     out = pooled(cfg, figs, "cut ")
-    seen, wins = broken(cfg, out), clear_wins(cfg, out)
+    asked = {a: Fig(*f) for a, f in (cfg["cut and the attackers"] or {}).items()}
+    caught = [a for a, f in asked.items() if too_much(cfg, a, f)]
+    tables, wins = broken(cfg, out), clear_wins(cfg, out)
+    seen = tables + [f"{a}: he wins {asked[a]} more from it than from the fixed file, the limit is {cfg['limits'][a]:g}, error included" for a in caught]
     figures = f"{out['strong']} among strong files, {out['weak']} at the weak tables"
     if seen:
-        return [f"**Our hole finder (BR6) can't play against a bot that thinks.** As a check {CUT}, sat this exam as if it were a thinker, and the exam refused it ({figures}):", "",
-                *[f"- {x}" for x in seen]]
+        return [f"**Our hole finder (BR6) can't play against a bot that thinks.** As a check {CUT}, sat this exam as if it were a thinker, and "
+                + ("the exam refused it" if tables else f"no table refused it, but {' and '.join(caught)} did") + f" ({figures}):", "", *[f"- {x}" for x in seen]]
     return [f"**Nobody has looked for hidden holes in this bot.** Our hole finder (BR6) can't play against a bot that thinks, and the tables of this exam don't see such holes: {CUT}, sat it as if it were a thinker, "
             f"and no table refused it ({figures}). " + (f"It even won clearly against {' and '.join(wins)}. " if wins else "")
-            + "The two attackers weren't asked about it. In the earlier exams they let the fixed file's `cut` pass."]
+            + (f"The attackers let it pass too ({', '.join(f'{a} {f}' for a, f in asked.items())}, over the fixed file)." if len(asked) == 2 else "Not both attackers have been asked about it.")]
 
 
 def page(cfg, got):
@@ -483,7 +492,8 @@ def plan(cfg):
 
 def hours_of(cfg, p):
     """How long a part takes on one machine with 4 cores."""
-    return p["sessions"] * p["hands"] * cfg["seconds"][{"attack": p["table"], "check": "chips"}.get(p["kind"], p["kind"])] / 3600 / 4
+    each = cfg["seconds"]
+    return p["sessions"] * p["hands"] * each["chips" if p["kind"] == "check" else p["kind"] if p["kind"] in each else p["table"]] / 3600 / 4
 
 
 SETUP, FETCH = 0.3, 0.9        # hours: the engine and the card tables; the outside bot's file

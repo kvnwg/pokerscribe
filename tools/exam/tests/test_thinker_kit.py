@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 import random
+import sys
 
 import pytest
 
@@ -11,10 +12,20 @@ from tools.exam import job as J
 from tools.exam import make_config as MC
 from tools.exam import read as R
 
-PATH = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "thinker", "kit", "kit.py")
-spec = importlib.util.spec_from_file_location("thinker_kit", PATH)
-K = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(K)
+KIT = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "thinker", "kit")
+
+
+def program(name):
+    spec = importlib.util.spec_from_file_location("thinker_" + name, os.path.join(KIT, name + ".py"))
+    made = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(made)
+    return made
+
+
+K = program("kit")
+with pytest.MonkeyPatch.context() as patch:
+    patch.setitem(sys.modules, "kit", K)
+    A = program("attackers")
 
 
 @pytest.fixture
@@ -135,6 +146,20 @@ def test_the_first_lines_say_whether_anybody_looked_for_holes(cfg):
     assert "passes" in text[0], "what becomes of `cut` says something about the exam, not about the bot"
 
 
+def test_the_first_lines_say_what_the_attackers_made_of_the_file_with_holes(cfg):
+    whole, _ = rows(cfg, {"strong": 2.0})
+
+    def first(**asked):
+        whole["cut and the attackers"] = {a.replace("_", "-"): f for a, f in asked.items()} or None
+        return K.page(whole, rows(whole, {"strong": 2.0})[1]).split("\n")
+
+    assert "Not both attackers have been asked" in first()[2] and "Not both attackers have been asked" in first(wide_t=[1.0, 4.0])[2]
+    text = first(fcpa6=[1.0, 2.0], wide_t=[2.0, 4.0])
+    assert text[2].startswith("**Nobody has looked") and "let it pass too (fcpa6 +1.00 ± 2.00, wide-t +2.00 ± 4.00" in text[2]
+    text = first(fcpa6=[1.0, 2.0], wide_t=[12.5, 4.0])
+    assert "no table refused it, but wide-t did" in text[2] and text[4].startswith("- wide-t: he wins +12.50 ± 4.00 more from it") and not text[5].startswith("- fcpa6")
+
+
 def test_every_try_is_named(cfg):
     whole, got = rows(cfg, {"strong": 2.0})
     assert "This bot's first try." in K.page(whole, got)
@@ -218,3 +243,39 @@ def test_a_file_may_come_in_its_small_form_and_no_other(cfg, tmp_path, monkeypat
         else:
             with pytest.raises(SystemExit, match="another file"):
                 K.ready(cfg, "small", "")
+
+
+def test_the_attackers_play_the_exams_own_deals(cfg, tmp_path, monkeypatch):
+    monkeypatch.setenv("W", str(tmp_path))
+    assert A.rows_of(cfg) == (list(A.ROWS) if cfg["files"][cfg["his"]]["sha256"] else ["repeat-wide-t", "wide-t-cut"])
+    cfg["files"][cfg["his"]]["sha256"] = "0" * 64
+    assert A.rows_of(cfg) == list(A.ROWS)
+    commands = {name: A.command(cfg, name, 7, 9, "search", 4, "out") for name in A.ROWS}
+    of = lambda name, key: commands[name][commands[name].index(key) + 1]
+    for name, (who, against, seed, deals, _) in A.ROWS.items():
+        assert of(name, "--settings") == who and int(of(name, "--seed")) == seed and ("--play" in commands[name]) == (who == "fcpa6")
+        assert of(name, "--against").startswith("cut:0.1:blueprint:" if against == "cut" else "blueprint:")
+        assert (of(name, "--first-deal"), of(name, "--deals")) == ("7", "9")
+        if name in A.AGAIN:
+            then = A.stored([A.AGAIN[name]])
+            assert then[0] == seed and len(then[1]) >= deals
+        else:
+            assert deals == R.DEALS[who], "the exam's own size"
+            assert A.stored(A.FIXED[who])[0] == seed and len(A.stored(A.FIXED[who])[1]) == deals, "the fixed file sat on the same deals"
+
+
+def test_the_attackers_are_read_whole_and_against_the_fixed_file(cfg, tmp_path):
+    then = A.stored([A.AGAIN["repeat-wide-t"]])[1]
+    assert A.others("repeat-wide-t", then[:80]) == 0 and A.others("repeat-wide-t", [then[0] + 1e-9] + then[1:80]) == 1
+    made = {}
+    for name, more in (("fcpa6-file", 2.0), ("fcpa6-cut", 30.0), ("wide-t-cut", 3.0)):
+        made[name] = [x + more + 400 * (-1) ** k for k, x in enumerate(A.stored(A.FIXED[A.ROWS[name][0]])[1])]
+        (tmp_path / (name + ".json")).write_text(json.dumps(made[name]))
+    page = lambda: A.pack(cfg, str(tmp_path), str(tmp_path / "rows.tar.xz")) or A.read(cfg, str(tmp_path / "rows.tar.xz"))
+    text = page()
+    assert "- fcpa6 refuses `cut`: +30.00 ± 1.26" in text and "- wide-t lets pass `cut`: +3.00 ± 2.70" in text and "- fcpa6 lets pass today's best without search: +2.00 ± 1.26" in text
+    settings = json.loads(text.split("For settings.json: ")[1])
+    assert set(settings["cut and the attackers"]) == {"fcpa6", "wide-t"} and set(settings["known"]) == {"fcpa6"}
+    (tmp_path / "fcpa6-cut.json").write_text(json.dumps(made["fcpa6-cut"][:-1]))
+    text = page()
+    assert "not whole, not read" in text and "- fcpa6 refuses" not in text

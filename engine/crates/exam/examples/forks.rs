@@ -26,9 +26,9 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use exam::forks::{Acts, Arm, Five, Hands, Job, Plays, Remembers, Shared, Sums};
-use exam::minds::{Both, Cut, Noted};
+use exam::minds::{Both, Noted};
 use exam::Kind;
-use lbr6::Lbr6Config;
+use lbr6::{Cut, Lbr6Config};
 use serde_json::json;
 
 fn main() -> Result<(), String> {
