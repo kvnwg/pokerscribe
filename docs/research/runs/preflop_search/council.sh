@@ -2,10 +2,10 @@
 # Question 3 of README.md, part 7, under the council: at the weak tables, what the council wins more than our file, on the plain file and on the patched one, the same tables
 # and cards, by the forks (matches are too noisy: 15 bb/100 of error after 2,400 hands, 8 tables of practice). $0, offline.
 #   OURS=.../strategy.bps TABLES=.../k200 PATCH=.../big-1319016.patch FORKS=.../forks OUT=folder [COUNT=200] [KINDS="learned amateur formula"] bash council.sh
-# FORKS: as in habits.sh, with this branch's option `patch=` of the council in it. COUNT: tables of 300 hands, from number FIRST on; MINUTES: no table of a kind is begun after so many. SEED: the cards. Read with read.py council.
+# FORKS: as in habits.sh, with this branch's option `patch=` of the council in it. COUNT: tables of 300 hands, from number FIRST on; MINUTES: no table of a kind is begun after so many. SEED: the cards. READ: other reading rules of the file, on both sides. Read with read.py council.
 set -uo pipefail
 : "${OURS:?}" "${TABLES:?}" "${PATCH:?}" "${FORKS:?}"; OUT=${OUT:?}; mkdir -p "$OUT"
-F="$OURS?tables=$TABLES&read=never-all-in+near-all-in&map=1"; C="council:$F&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5"
+F="$OURS?tables=$TABLES&read=${READ:-never-all-in+near-all-in}&map=1"; C="council:$F&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5"
 ARMS=$C; for f in ${FROM:-1.6 1.3}; do ARMS+=",$C&patch=$PATCH?from=$f"; done
 for k in ${KINDS:-learned amateur formula}; do
   [ -s "$OUT/$k.jsonl" ] && continue
