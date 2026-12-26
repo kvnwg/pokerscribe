@@ -139,7 +139,7 @@ def ready(cfg, name, bins):
         sys.exit(f"{name}'s file isn't at {at}: {f['how']}")
     seen = os.path.join(work(), "seen.json")
     known = json.load(open(seen)) if os.path.exists(seen) else {}
-    mark = f"{at} {os.path.getsize(at)} {int(os.path.getmtime(at))}"
+    mark = f"{at} {os.path.getsize(at)} {os.stat(at).st_mtime_ns}"
     right = [f["sha256"]] + f.get("small forms", [])
     if known.get(mark) not in right:
         known[mark] = sha256(at)
