@@ -7,7 +7,8 @@
 - **Condition 4, the lead lasts with finer cards:** `wide` is **+0.97 ± 0.16** ahead of today's tree with 60 card groups. 0.5 was asked for.
 - **Condition 5, the exam would probably take the file:** `five`'s chance is **0.95** in the row that counts (a quarter of the lead is lost). 0.50 was asked for. If half is lost it is 0.63, if three quarters are lost 0.19. The chance falls under one half when more than about 55% is lost.
 - **What I expect myself:** a lead of about 1.0 at full size with an error of about 0.6, and the weak tables keeping three quarters of theirs. The same program then says 0.92. That is a guess, not a measurement.
-- **Still open, and not mine:** the last word's second, stricter row on `claude/shared-tree-1` (against `big-tree` with its mend for big raises; my own reckoning says 0.89), and whether `five` gets finer cards than 200 groups (first look about 15:35 UTC, last about 17:05).
+- **The last word says `five` too** (`claude/shared-tree-1`, `../../shared_tree/LAST_WORD.md`, 14:44 UTC): all rules hold, also the stricter one, 0.90 against today's best bot with its mend for big raises.
+- **Still open, and not mine:** whether `five` gets finer cards than 200 groups (first look about 15:35 UTC, last about 17:05). The launch waits for the first look, as the manager decided at 13:28.
 - **My advice: wait for that answer.** The training costs the same with finer cards, and it is paid only once. In the lab, going from 36 to 60 groups brought today's tree 0.8 to 1.1 bb/100, almost as much as the bigger tree. The kit with 200 groups can be launched from main at any minute if you don't want to wait.
 
 Nothing is launched and nothing rented. Figures: `../longer/results/finer.txt`, and what they mean: `../longer/PLAN.md`, "The answer with 60 card groups".
