@@ -10,14 +10,14 @@ But our bot has a second helper, the council. It has watched this player all eve
 
 ## Why
 
-From the river's truth test with `big-tree` itself in the seat (`../search_next/river/truth/BIG_TREE.md`, read by the manager on 26 December), in bb/100:
+From the river's truth test with `big-tree` itself in the seat (`../search_next/river/truth/BIG_TREE_RESULTS.md`, on main since 26 December), in bb/100:
 
-| Five of | Today's river search over the plain file | If it knew the others' true chances of every hand | So the wrong guess costs |
-| --- | --- | --- | --- |
-| `learned` | +1.35 ± 0.27 | +2.47 | 1.1 |
-| `formula` | +1.36 ± 0.33 | +5.49 | 4.1 |
-| `amateur` | +0.99 ± 0.54 | +6.31 | 5.3 |
-| itself | +2.29 ± 0.30 | +3.22 | 0.9 |
+| Five of | Today's river search over the plain file | If it knew the others' true chances of every hand | So the wrong guess costs | A third of it, the bar |
+| --- | --- | --- | --- | --- |
+| `learned` | +1.35 ± 0.27 | +2.47 ± 0.28 | 1.12 ± 0.13 | 0.4 |
+| `formula` | +1.36 ± 0.33 | +5.49 ± 0.39 | 4.13 ± 0.33 | 1.4 |
+| `amateur` | +0.99 ± 0.54 | +6.31 ± 0.61 | 5.32 ± 0.39 | 1.8 |
+| itself | +2.29 ± 0.30 | +3.22 ± 0.33 | 0.93 ± 0.10 | |
 
 Three better guesses were tried on 24 December and failed by far (`../search_next/river/better/RESULTS.md`). None of them knew anything about the players at the table. The council does.
 
@@ -70,7 +70,7 @@ One way of putting the kinds together is chosen on practice sessions, which don'
 | Neither | It stops, with this fact |
 | More than 1 river in 100 at a table can't be worked out | No answer |
 
-`read.py rule FOLDER X` works it out (tests: `tools/council/tests/test_council_river.py`).
+`run.sh` plays it, `read.py rule FOLDER X` works it out (tests: `tools/council/tests/test_council_river.py`).
 
 ### If it passes
 
@@ -88,3 +88,7 @@ One way of putting the kinds together is chosen on practice sessions, which don'
 ## Seeds
 
 `council-river`, 1,319,161 to 1,319,200 (`docs/research/seeds.json`): cards with the lab file 1,319,161 (`formula`), 1,319,162 (`amateur`), 1,319,163 (`learned`), 1,319,164 (five of the file itself, explains only); with `big-tree` in the seat 1,319,171 to 1,319,174 in the same order; practice and speed, never counted, 1,319,199 and 1,319,200; the rest held. The weak players are the exam's tuning people of 1,316,671, sessions from 700 on for what counts, from 900 on for practice. No held-out table, no sealed people, no judging seed.
+
+## Beside another run
+
+Builds and tests of this ran beside part 4 of the thinker (`../exam/thinker/`) from 01:29:39 UTC on 26 December. Until 01:42 they took up to one of the four cores, although they ran with `nice -n 19`: this system shares its cores between sessions first (`autogroup`), so `nice` only counts within one. From 01:44 on they ran with `echo 19 > /proc/self/autogroup` and took about a tenth of a core. Part 4's results don't hang on the clock, its times do.
