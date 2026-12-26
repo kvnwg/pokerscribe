@@ -53,6 +53,10 @@ The council's short name stands for the whole one in `app/play/bots.py`: 200 pra
 **Another bot or table:** a line in `WHO` or `TABLE` and its lines in `LONG` in the page, and its hands beside it. Any name the table knows works as `--bot`, if the player can say its chances.
 
 
+## The 200 hands
+
+RESULTS
+
 ## What each wins in the long run
 
 What the page says beside the 200 hands. bb/100, one standard error, before rake.
