@@ -2,7 +2,7 @@
 
 The owner's question of 26 December 2026: "How much does performance decline when the opponents play closer to equilibrium or ADAPT to the bot?" This page answers the second half. $0, offline, nothing is adopted by it and no gate changes. The plan with everything that was written before: [PLAN.md](PLAN.md).
 
-**26 December 2026.** The curve was read at 04:24 UTC, the whole best bot with its council at 05:07, ordinary people who are told the trick against the file at 05:27. The mend of the tiny bets was read at 08:35, the whole best bot with it at 09:39. The file that thinks (step I), the ordinary people who learn by themselves (part 2) and the learners of the lab file are still to come.
+**26 December 2026.** *Paused at 10:43 UTC for the exam of the bot that thinks; 2,000 of the 4,000 sessions of step B lie unread in `unread/`.* The curve was read at 04:24 UTC, the whole best bot with its council at 05:07, ordinary people who are told the trick against the file at 05:27. The mend of the tiny bets was read at 08:35, the whole best bot with it at 09:39. The file that thinks (step I), the ordinary people who learn by themselves (part 2) and the learners of the lab file are still to come.
 
 ## The answer so far
 
