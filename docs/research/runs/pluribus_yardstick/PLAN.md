@@ -32,7 +32,7 @@ Counted by `../exam/thinker/README.md`: a bot plays its hands, and wherever its 
 
 | Row | Who sits where | Seed | Asks | Hands wanted | What it can't see |
 | --- | --- | --- | --- | --- | --- |
-| `outside` | `full`, `yard`, `yard, small pots` in turn, on the same hands, among five of the outside bot | 1,318,932, table numbers from 0 upwards without gaps | Which way wins more from strong strangers? | 8,000 | Only one kind of strong stranger. It gives strange bet sizes, which is where the two differ most |
+| `outside` | `full`, `yard`, `yard, small pots` in turn, on the same hands, among five of the outside bot | 1,318,932, table numbers from 0 upwards without gaps | Which way wins more from strong strangers? | 8,000 or more, up to the search match's 40,000 | Only one kind of strong stranger. It gives strange bet sizes, which is where the two differ most |
 | `among-yards` | one `full` among five `yard` | 1,319,135 | Who wins when they meet? | 8,000 | Relatives: the same book, so the guess about hands is nearly right. Nothing about strangers |
 | `among-ours` | one `yard` among five `full` | 1,319,136 | The same from the other side | 8,000 | The same |
 | `formula`, `amateur`, `learned` | `full` and `yard` in turn among five weak players of the open tables (tuning seed 1,316,700) | 1,318,934 to 936, table numbers from 0 upwards without gaps | Which way wins more from weaker players? | up to 10,000 each | Neither learns about them. The council isn't here |
@@ -50,6 +50,8 @@ Never the held-out tables, never the sealed seeds.
 **The cost:** a hand takes 3 to 5 core seconds of thinking a bot. `outside` is about 18 core hours, the two direct rows 15, the three weak tables 27 to 37, `ten` 25: about 90, and one machine has 35 until noon. So helpers are asked for. Without them the main machine plays what it can in the order of the table and the errors are as much larger.
 
 **Before the first counted hand of a row:** 80 practice hands (seed 1,319,124; `outside` 1,318,952, the search match's practice seed, where the two engines are compared as well), read by `programs/check.py`, which doesn't print who wins. `odd` must be 0, the plain chips must lie within 3 errors of the forks, and the spread must be under 1.5 big blinds. Else the row waits and the reason goes on the page.
+
+**The practice, 04:07 UTC: passed.** Both engines give the same `full` at the outside bot's table too (40 hands of the search match's practice seed). 80 practice hands a row: `odd` 0 everywhere; the plain chips lie 1.4 and 0.8 errors from the forks at `outside`, 3.0 at `among-yards` (just inside the limit) and 1.3 at `among-ours`; a hand spreads by 0.2, 0.4 and 0.8 big blinds. On a quiet machine a hand at `outside` takes 2.3 s for both yardsticks together, a quarter of what was planned, so this row can grow well past 8,000 hands by noon. Nobody looked at who won.
 
 ## How it is read (written before any counted hand)
 
