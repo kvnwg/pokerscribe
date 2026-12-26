@@ -1,6 +1,6 @@
 """Somebody who knows nothing and learns by playing against five of one bot: the repaired learner of tools/abr6 (T3, ../s0/abr6/PREREG_FIX.md).
 
-    python3 learn.py --against 'blueprint:FILE?read=...' --tables CARDS --grid menu|wide-t --hands 1000000 --seed S --out DIR [--points 10000,100000]
+    python3 learn.py --against 'blueprint:FILE?read=...' --tables CARDS --grid menu|wide-t|wide-t-before|wide-t-after --hands 1000000 --seed S --out DIR [--points 10000,100000]
 
 Nothing in the learning is new. Three things are counted differently here: the learning rate, the entropy and the exploring weight fall over the HANDS that the
 learner has, not over its decisions; its play is saved after given numbers of hands (policy-HANDS.json, for `abr6 eval`); and purse.jsonl says what it won or lost
@@ -107,7 +107,7 @@ if __name__ == "__main__":
     for name in ("against", "out"):
         ap.add_argument(f"--{name}", required=True)
     ap.add_argument("--tables")
-    ap.add_argument("--grid", required=True, choices=("menu", "wide-t"))
+    ap.add_argument("--grid", required=True, choices=("menu", "wide-t", "wide-t-before", "wide-t-after"))
     for name in ("hands", "seed"):
         ap.add_argument(f"--{name}", required=True, type=int)
     ap.add_argument("--episodes", type=int)

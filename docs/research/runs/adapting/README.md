@@ -37,6 +37,8 @@ Looked at with new cards, 100,000 hands, after ten million hands of learning wit
 
 **Why it works, as far as I can see:** our tree knows one first raise, to 2.5 (3 from the small blind), and one re-raise, to 3 times. It answers larger ones as if they were these, short of nearly all in (`../next_tree/PLAN.md`). The figures show it: when the learner raises to 6, everybody folds 35 times in 100, and when the other learner raises to 2.5, 31 times. So our file goes on against a raise to 6 with nearly all the hands that are good enough against 2.5, and plays a pot more than twice as large with them. How much is lost at once and how much on later streets isn't measured. With our own sizes the same learner finds nothing: it bets few hands and loses a little.
 
+**Added at 04:41 UTC: that explanation is not enough.** In practice (20,000 hands) the same learner still won 298 ± 19 with its raises before the flop cut to 3 big blinds and 3 times, sizes that our file nearly knows. So about half of the hole is after the flop. Steps J and K of the plan measure it.
+
 ## What this doesn't say yet
 
 - **It isn't the whole bot.** The council wasn't there. Step F seats the same learners against five of the best bot with its council. It runs now.

@@ -377,6 +377,41 @@ fn the_menu_grid_offers_the_targets_own_raises() {
     }
 }
 
+#[test]
+fn a_mixed_grid_is_wide_on_its_side_of_the_flop_and_the_menu_on_the_other() {
+    let bp = lab_blueprint();
+    let [wide, menu, before, after] =
+        ["wide-t", "menu", "wide-t-before", "wide-t-after"].map(|n| Grid::named(n, false).unwrap());
+    let raises = |grid: &Grid, s: &nlhe::State| {
+        let mut opts = Vec::new();
+        grid.options(s, &*bp, &mut opts);
+        assert_eq!(opts.len(), grid.columns());
+        opts.into_iter().flatten().collect::<Vec<Action>>()
+    };
+    for grid in [&before, &after] {
+        assert!(grid.columns() <= MAX_COLUMNS);
+        assert_eq!(grid.column_names().len(), grid.columns());
+    }
+    let (mut differ_before, mut differ_after) = (0, 0);
+    let mut env = TableEnv::new(bp.clone(), wide.clone(), 3, 20, 64, 9).unwrap();
+    for _ in 0..4 {
+        env.reset();
+        while env.num_waiting() > 0 {
+            let states: Vec<nlhe::State> = env.waiting_states().cloned().collect();
+            for s in &states {
+                let (all, own) = (raises(&wide, s), raises(&menu, s));
+                let first = s.street() == nlhe::Street::Preflop;
+                assert_eq!(raises(&before, s), if first { all.clone() } else { own.clone() });
+                assert_eq!(raises(&after, s), if first { own.clone() } else { all.clone() });
+                *(if first { &mut differ_before } else { &mut differ_after }) += usize::from(all != own);
+            }
+            // Checks and calls, so that hands reach the later streets.
+            env.step(&vec![1; states.len()]).unwrap();
+        }
+    }
+    assert!(differ_before > 0 && differ_after > 0);
+}
+
 /// A network that always gives column `best` the most weight.
 fn constant_policy(columns: usize, best: usize) -> Mlp {
     let hidden = 4;

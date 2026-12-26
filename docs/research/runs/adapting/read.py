@@ -34,11 +34,11 @@ def curve(folder):
     folder = Path(folder)
     evals, own = defaultdict(list), {}
     for path in sorted(folder.glob("evals/*.json")):
-        against, grid, hands, seed, point, pick = re.fullmatch(r"(.+)-(menu|wide)-(\d+)-(\d+)@(\d+)-(sample|greedy)", path.stem).groups()
+        against, grid, hands, seed, point, pick = re.fullmatch(r"(.+)-(menu|wide|before|after)-(\d+)-(\d+)@(\d+)-(sample|greedy)", path.stem).groups()
         r = json.loads(path.read_text())
         evals[against, grid, int(hands), int(point), pick].append((r["bb_per_100"], r["error"]))
     for path in sorted(folder.glob("runs/*/purse.jsonl")):
-        against, grid, hands, seed = re.fullmatch(r"(.+)-(menu|wide)-(\d+)-(\d+)", path.parent.name).groups()
+        against, grid, hands, seed = re.fullmatch(r"(.+)-(menu|wide|before|after)-(\d+)-(\d+)", path.parent.name).groups()
         for r in map(json.loads, path.open()):
             if r["hands"]:
                 own.setdefault((against, grid, int(hands), r["point"]), []).append(100 * r["bb"] / r["hands"])
@@ -49,7 +49,7 @@ def curve(folder):
         e = max(error(values), by_deal) if len(x) > 1 else by_deal
         out[against, grid, hands, point, pick] = mean(values), e, len(x)
         paid = own.get((against, grid, hands, point))
-        print(f"{against:10} {grid:5} told {hands:>10,} hands, after {point:>10,}, {pick:6}: {mean(values):+7.1f} ± {e:4.1f} ({len(x)} seeds: {', '.join(f'{v:+.0f}' for v in values)})"
+        print(f"{against:10} {grid:6} told {hands:>10,} hands, after {point:>10,}, {pick:6}: {mean(values):+7.1f} ± {e:4.1f} ({len(x)} seeds: {', '.join(f'{v:+.0f}' for v in values)})"
               + (f"; while learning {show(paid) if len(paid) > 1 else f'{paid[0]:+7.1f}'}" if paid else ""))
     return out
 
