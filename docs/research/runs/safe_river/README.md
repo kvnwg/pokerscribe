@@ -104,6 +104,20 @@ bb/100 more than `known=0.01` with 20% "any hand", 9,000 hands, 777 rivers. Atta
 - **Two of my expectations are wrong already.** `safe=0.9` gives the attacker no more than today's search does. And without `known=`, the safeguard with 5% or 20% beats today's 20% "any hand" (3.6 and 2.9 errors), for the same attacker. It is small: 0.3 to 0.4 of the 2 that the real hands are worth.
 - **Digit for digit?** The old call gives the old rows, every field (24 numbers, 67 rivers). With other forms beside them, 32 of the 410 attacked rivers and 84 of the 777 differ a little in the table's values, never in the attacker's: a line that comes up in less than 0.2% of play is played on by the file, and that share counts over all forms together. The earlier rows differ from each other in the same way.
 
+**The three weak tables (15:45 UTC).** bb/100 more than `known=0.01` with 20%, 9,000 hands each; in brackets how many errors that is:
+
+| Form | Learned | Formula | Amateur |
+|---|---:|---:|---:|
+| Today's search, 20% | -1.14 ± 0.35 (-3.3) | -1.49 ± 0.41 (-3.6) | -3.00 ± 0.67 (-4.5) |
+| `safe=0.05` | -1.50 ± 0.37 (-4.1) | -1.89 ± 0.52 (-3.7) | -2.78 ± 0.75 (-3.7) |
+| `safe=0.2` | -1.34 ± 0.36 (-3.8) | -1.46 ± 0.41 (-3.6) | -2.46 ± 0.69 (-3.6) |
+| `safe=0.9` | -1.97 ± 0.35 (-5.6) | -1.42 ± 0.49 (-2.9) | -2.49 ± 0.66 (-3.8) |
+| **`safe=0.2&known=0.01`** | -0.10 ± 0.05 (-1.9) | -0.06 ± 0.15 (-0.4) | **+0.63 ± 0.19 (+3.3)** |
+| `safe=0.9&known=0.01` | -0.90 ± 0.15 (-5.9) | -0.17 ± 0.31 (-0.6) | +0.34 ± 0.36 (+0.9) |
+
+- **The order's guess, that the safeguard holds the weak tables without `known`, is wrong.** Every form without `known=` loses 1.3 to 2.8 there, like today's search.
+- **`safe=0.2&known=0.01` still passes,** at the learned table only just: 0.10 behind is 1.9 errors, and the line is at 2. The table of copies is still running.
+
 ## 8. The repeat, written before the four other tables are read (14:50 UTC)
 
 - **Seed 1,319,853**, the same six runs, the same rule word for word. On it stand `known=0.01`, today's search, every form that passed on the first seed, and one new form: **`safe=0.05&known=0.01`**.
