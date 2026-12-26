@@ -125,6 +125,16 @@ Rules:
 
 A part that nobody takes is played on the main machine afterwards.
 
+## The trial's results
+
+Each row read once when it was complete, bb/100 more than the plain file B in the same seat on the same cards. "Spread" is that of one hand in big blinds, and "for ± 0.5" what an error of 0.5 takes.
+
+| Row | Hands | Forks, all hands averaged | Chips on the same hands | Apart | Spread: forks, chips | For ± 0.5: forks, chips |
+| --- | --- | --- | --- | --- | --- | --- |
+| `thinker` among copies | 1,000,000 | **+37.65 ± 0.28** | +37.41 ± 0.84 | +0.24 ± 0.80 | 2.80, 8.38 | 314,000, 2.8 million |
+
+`same` read exactly 0 on all 1,000,000 hands, and `odd` was 0.
+
 ## Seeds
 
 The block 1,318,961 to 1,319,000, "exam-thinker" in `../../../seeds.json`. Weak players come from the exam's tuning range alone (1,316,601), never from its judging or sealed ranges.
