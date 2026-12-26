@@ -2,7 +2,7 @@
 
 **Asked by the owner on 26 December 2026:** "How much does performance decline when the opponents play closer to equilibrium or ADAPT to the bot?" The first half is measured (`../exam/after/RESULTS.md`, section 4 on main). This is the second half. Until now nobody at any of our tables has learned while playing.
 
-It adopts nothing, changes no gate and gives no version a pass. Written before the first counted hand (26 December 2026, 02:35 UTC).
+It adopts nothing, changes no gate and gives no version a pass. Written before the first counted hand (26 December 2026, 02:31 UTC).
 
 **Our best bot** is `big-tree` with today's council (`kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5`). The file here is the small form, `big-tree-small`, sha256 `05a2ae68...`, with the 200 card groups, built here and the same as Mark 3's to the last bit.
 
