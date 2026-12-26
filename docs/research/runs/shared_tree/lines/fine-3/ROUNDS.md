@@ -1,0 +1,10 @@
+# The finer cards for `five` on machine 3: how the run went
+
+No playing figure stands here, and none was read. All times are UTC, 26 December 2026.
+
+- **Set 1 only** (`SETS=1`). Set 2 of machine 3 is another machine's (branch `claude/shared-tree-lines-3`).
+- Four trainings, 20 million rounds each, one after another from 14:03:59 to about 15:22: `k200`, `flop`, `flopturn`, `flopriver`. Nothing was squeezed.
+- All ten groups of games were through at 15:46:55, without an error.
+- **The card tables are the writer's.** `steps.txt` says `flopturn` and `flopriver` had no sums to compare with: this checkout's `finer_five.txt` was older than those sums. Compared afterwards with the list on `claude/shared-tree-1`, all 12 sums are the same.
+- `out.tar.xz` was unpacked again and was the same as the files on the machine.
+- The files after 7 million rounds (shown only, no rule reads them) play next and come with a later commit.
