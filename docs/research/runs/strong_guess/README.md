@@ -1,13 +1,19 @@
-# FIFTH SHARE, FRESH CARDS: beside `known=0.01`, 5% "any hand" against 20% wins +0.20 ± 0.09 at the outside bot's table (2.2 errors) and is even at the amateurs' (-0.08 ± 0.11). A first look: two of five tables are in
+# FIFTH SHARE, FRESH CARDS: YES. Beside `known=0.01`, 5% "any hand" wins +0.20 ± 0.09 over 20% at the outside bot's table (2.2 errors) and loses at none of the other four
 
-**What it says for the exam's candidate (10:12 UTC):** 5% is safe so far and a little better among strong strangers. It is worth about a quarter of a big blind a hundred hands there, no more. At the amateurs' table the first seed's +0.56 ± 0.15 **didn't come back**.
+**For the exam's candidate (all five tables in, rule read once at 10:35 UTC, 26 December 2026):** take 5%. It wins a quarter of a big blind a hundred hands among strong strangers and half a big blind among copies. At the weak tables it is worth nothing either way.
 
 | Five of (9,000 hands a seed, bb/100, against 20%) | First seed, 5% | **Fresh cards, 5%** | Both together | Fresh cards, no share at all |
 |---|---:|---:|---:|---:|
 | The outside bot | +0.32 ± 0.09 | **+0.20 ± 0.09** | +0.26 ± 0.06 | +0.32 ± 0.12 |
+| Copies | +0.54 ± 0.08 | **+0.51 ± 0.07** | +0.53 ± 0.05 | +0.61 ± 0.09 |
 | Amateur | +0.56 ± 0.15 | **-0.08 ± 0.11** | +0.24 ± 0.09 | -0.16 ± 0.15 |
+| Formula | -0.13 ± 0.11 | **-0.02 ± 0.08** | -0.08 ± 0.07 | -0.06 ± 0.11 |
+| Learned | +0.10 ± 0.05 | **-0.00 ± 0.09** | +0.05 ± 0.05 | -0.04 ± 0.12 |
 
-The rule is read once, when formula, learned and copies are in too (about 10:35 UTC): below, "The confirming seed". Lab file, not big-tree.
+- **The rule, written before the hands:** over 20% by 2 errors at the outside bot's table (it is 2.2), and more than 0.5 behind at none of the others (the worst is -0.08). Both hold.
+- **What I got wrong:** I expected about +0.5 at the amateurs' table again. That figure of the first seed was luck.
+- **The price:** an attacker who knows exactly how we play wins 0.8 ± 0.2 bb/100 more with 5% than with 20% from the hands the outside bot really has, and up to 2.9 ± 0.5 from hands our file hardly expects. `known=0.01` itself gives him 17 (the table of holes below).
+- **How far it carries:** a lab file with 20 card groups in the seat, not big-tree, and the river search alone, without the council. The size at the outside bot's table is small, and if 5% were no better, this seed alone would show 2.2 errors about once in 75 times.
 
 ## The split of `known=0.01`
 
@@ -162,6 +168,7 @@ Seed 1,319,221, the same five tables, 9,000 hands each, read once when all five 
 - **What I expect (09:54 UTC):** the same as on the first seed: +0.2 to +0.4 at the outside bot's table, about +0.5 among copies and the amateurs, nothing at the formula's and learned tables. It would change my mind if it lost more than 0.3 anywhere, or won less than 0.1 at the outside bot's table.
 - **Changed at 09:53 UTC, by the manager's word:** two more questions (`only=raises` in the place of the whole rule) are dropped, since the weak tables answered them. 32 table numbers of the outside bot had been played with that rule in the seat; they were deleted unread. The seed's cards are the same, so nothing was seen.
   Amateur and the outside bot play first, and their figures may be told as a first look, because the exam's candidate is named at about 10:40 UTC. The rule is still read on all five.
+- **Read at 10:35 UTC, once, with all five in: YES.** The figures stand at the top of this page.
 
 ## The ceiling: what would a twin of the stranger win?
 
