@@ -2,7 +2,7 @@
 
 The manager session's working notes: who does what, the standing rules, and what is open. A
 new manager session starts here instead of from the old session's history. Keep it short:
-history belongs in `experiments.md`, not here. Updated 26 Dec 2026, 00:20 UTC.
+history belongs in `experiments.md`, not here. Updated 26 Dec 2026, 03:02 UTC.
 
 ## Standing rules (Kevin)
 
@@ -205,11 +205,17 @@ On the lab's tables, relatives sitting out, V2 is 7.9 ± 2.0 ahead of today's co
 
 **The night of 26 December (UTC), who plays what, $0 each:**
 
-- **The deciding test of thinking ahead** (`runs/search_road/PLAN.md`, reviewed before the first counted hand): five of the outside bot on three machines (`claude/exam-four-1`, `claude/better-reading-1`, `claude/search-road-1`), a stranger of our own (`claude/search-road-lines-1`), attackers against five thinking seats (`claude/search-road-lines-2`), the weak kinds here, finer settings on `claude/many-cores-1`. Read once by its rule, at 09:00 UTC at the latest.
+- **The deciding test of thinking ahead** (`runs/search_road/PLAN.md`, reviewed before the first counted hand): five of the outside bot on three machines (`claude/exam-four-1`, `claude/better-reading-1`, `claude/search-road-1`), a stranger of our own (`claude/search-road-lines-1`), attackers against five thinking seats (`claude/search-road-lines-2`), the weak kinds here, finer settings on `claude/many-cores-1`. Read once by its rule, at 09:00 UTC at the latest, with `runs/search_road/programs/verdict.py`: it was written at 03:06 UTC, before anybody had opened a counted row, applies the plan's five points by itself and opens nothing before its time.
 - **An exam for a bot that thinks:** the plan for the owner is written (`runs/exam/thinker/PLAN.md`). It counts only the moves that thinking changes, needs 20 to 50 times fewer hands, and changes seven rules of the exam for such a bot, each with the owner's yes. A fresh session checks it first (`claude/exam-thinker-review-1`). **It can run on ten free machines overnight instead of a rented one.**
 - **Thinking in pots of three and more** (`claude/big-pots-1`): the ban's first two points needed a full-size file on a free machine. Now there is one.
 - **Players who learn our habits** (`claude/people-kind-1`, `runs/adapting/`): the owner's question of 01:42 UTC, and no test of ours had any. The learned attacker ABR6 starts from nothing against our best bot, and copies of people drift to what pays.
 - **A better guess of the others' cards** among strong strangers (`claude/weak-seats-1`, `runs/strong_guess/`) and at weak tables (`claude/cheaper-safety-1`, `runs/council_river/`).
+- **A surprise at 02:18 UTC:** the audit's quick thinker, kept as a bad example for the exam, wins 3.13 ± 0.37 on `big-tree` among five of the outside bot, three times what today's river search wins there. It is no candidate as it stands (it lost to weaker strangers before, and no attacker has met it on this file). `claude/anchored-1` (`runs/anchored/`) finds out where it comes from and builds a form that can be tested for safety.
+- **The council and full search in one bot** (`claude/one-bot-1`, `runs/one_bot/`): the exam's reviewer says rightly that only this bot can be adopted, because today's best has the council. It is measured at the three weak kinds tonight: `formula` there, `amateur` and `learned` on machines of their own (`claude/one-bot-lines-amateur`, `claude/one-bot-lines-learned`).
+- **What the one-week bot does better** (`claude/quick-bot-1`, `runs/quick_bot/`): a fresh AI session wrote it alone in a few hours, it learned for 90 minutes on 4 cores, and it is level with `big-tree` head to head. At the learned weak table it wins 49.59 ± 2.32 bb/100, our best bot 43.74 ± 1.91. The helper finds out why, what an attacker wins from it, and what more training gives. If it stays hard to attack, a full-size training of its recipe is a paid question for the owner.
+- **The exam's own check** (`claude/exam-thinker-lines-5` and `-6`): 24 million quick hands, forks against chips, and a bad bot that the exam has to refuse.
+
+**Machines at once.** At 02:56 UTC on 26 December a new session was refused with "Too many tasks at once" (30 helpers were running beside the manager). Such a session stays and keeps its first message. Archive a finished helper whose work is pushed, then send the new session one message: it starts. So the next machines come from those that finish first, not from new sessions.
 
 **The river's truth test on `big-tree` (26 December, 01:09 UTC, `runs/search_next/river/truth/BIG_TREE_RESULTS.md`):** **yes** (last table read at 01:48 UTC). Today's river search wins 1.0 to 2.3 bb/100 more than the plain file at all five tables, 1.04 ± 0.26 among five of the outside bot. With the others' true hands it would be 2.5 to 6.3, so the wrong guess is the bigger half; hands from the council's models are being tried (`claude/cheaper-safety-1`).
 
