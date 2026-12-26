@@ -426,6 +426,17 @@ The same cards for both patches, bb/100 more than the plain `big-tree`:
 - **What this doesn't say:** these are four fixed habits. A learner who may choose freely can find others (questions 1 and 7).
 - The rows with `from=1.3` are played last, as it is out.
 
+**Question 1, read at 09:17 UTC: `from=1.6` passes at both budgets, and most of the hole is still open.** Learners who start with nothing, many sizes everywhere, against five of the patched file; what they win, bb/100, played as they were learned (sample):
+
+| | From the plain file | From the patched file | Less by | Gone |
+| --- | --- | --- | --- | --- |
+| 100,000 hands (8 trainings) | 247 ± 19 | **110 ± 13** | 137 ± 23, 5.9 errors | 55% |
+| 1,000,000 hands (4 trainings) | 488 ± 9 | **339 ± 6** | 149 ± 10, 14.6 errors | 31% |
+
+- If they always make their likeliest move: 312 → 176 and 524 → 370.
+- **What is left is mostly not the patch's to win:** a learner with many sizes only after the flop takes 257 ± 4 from the plain file, and there our file plays on as before.
+- **Changed at 09:17 UTC, before any hand of it was read:** question 7 is played with the reading rule `tiny-first` instead of `tiny-check`, because that is the form now proposed (`claude/people-kind-1`, 2bbcfe5c3; the manager's words of 09:16). The order is now: this learner, LBR6-wide-T, the weak tables under the council, then many sizes only before the flop, and last the rest of 1.3.
+
 ## Seeds
 
 Block 1,319,001 to 1,319,040, "preflop-search", in `docs/research/seeds.json`, registered before the first counted hand.
