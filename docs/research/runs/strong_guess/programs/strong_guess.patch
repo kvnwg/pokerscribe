@@ -213,17 +213,19 @@ index 000000000..b50f9bf65
 +    })
 +}
 diff --git a/engine/crates/exam/examples/truth.rs b/engine/crates/exam/examples/truth.rs
-index 25eaa0fc9..d362c7856 100644
+index 25eaa0fc9..e7bc2e736 100644
 --- a/engine/crates/exam/examples/truth.rs
 +++ b/engine/crates/exam/examples/truth.rs
-@@ -1,16 +1,17 @@
+@@ -1,16 +1,19 @@
  //! What a wrong guess of the others' hands costs search on the river: `exam::truth` for some table numbers, a JSON line each.
  //!
  //! ```text
 -//! truth OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE] [also OPTIONS...]
-+//! truth OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE] [also OPTIONS...] [told OPTIONS...] [library FILE...] [solver OPTIONS] [reads READS...]
++//! truth [attack] OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE] [also OPTIONS...] [told OPTIONS...] [library FILE...] [solver OPTIONS] [reads READS...]
  //! ```
  //!
++//! `attack` first: what an attacker who knows the seat's play wins from each way too (`exam::truth::River::attack`).
++//!
  //! OVER_NAME: `over:OPTIONS@NAME`, the seat's searcher and its file. TABLE: a weak kind (`learned:1316700`: its players by that seed, not by SEED), or `strong:NAME`, `strong:same` for the
  //! seat's own file. OPTIONS: other searchers on the same file, played on the same rivers, each by what an `over:` name has before the
 -//! `@` (`streets=river&safe=0.5`). Read with `docs/research/runs/search_next/river/truth.py`.
@@ -236,18 +238,21 @@ index 25eaa0fc9..d362c7856 100644
  use exam::truth::{Five, Job, River, Row};
  use exam::Kind;
  use rayon::prelude::*;
-@@ -24,14 +25,20 @@ fn river(r: &River) -> Value {
+@@ -24,14 +27,23 @@ fn river(r: &River) -> Value {
      json!({
          "deal": r.deal, "pot": r.pot, "before": r.before, "values": r.worked.values.iter().map(|&x| short(x)).collect::<Vec<_>>(),
          "parts": rows(&r.worked.parts), "odd": rows(&r.worked.odd), "rare": short(r.worked.rare), "solves": r.solves, "silent": r.silent,
 +        "moves": r.moves.iter().map(|m| m.map(|n| NAMES[n])).collect::<Vec<_>>(), "bits": r.bits.iter().map(|&x| short(x)).collect::<Vec<_>>(),
 +        "sums": r.sums.iter().map(|&x| short(x)).collect::<Vec<_>>(), "streets": r.streets,
++        "attack": r.attack.iter().map(|x| x.map(short)).collect::<Vec<_>>(),
      })
  }
  
  fn main() -> Result<(), String> {
      let mut args: Vec<String> = std::env::args().skip(1).collect();
 -    let also = args.iter().position(|a| a == "also").map_or(Vec::new(), |at| args.split_off(at).split_off(1));
++    let attack = args.first().is_some_and(|a| a == "attack");
++    args.drain(..attack as usize);
 +    let mut after = |word: &str| args.iter().position(|a| a == word).map_or(Vec::new(), |at| args.split_off(at).split_off(1));
 +    let [reads, solver, library, told, also] = ["reads", "solver", "library", "told", "also"].map(&mut after);
 +    let reads = reads.iter().map(|r| Reads::parse(r, library.len())).collect::<Result<Vec<_>, String>>()?;
@@ -255,11 +260,11 @@ index 25eaa0fc9..d362c7856 100644
 +    let library = library.iter().map(|f| open(&format!("over:streets=river@{f}")).map(|o| o.beside(None))).collect::<Result<Vec<_>, String>>()?;
      let [name, table, numbers @ ..] = args.as_slice() else {
 -        return Err("truth OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE] [also OPTIONS...]".into());
-+        return Err("truth OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE] [also OPTIONS...] [told OPTIONS...] [library FILE...] [solver OPTIONS] [reads READS...]".into());
++        return Err("truth [attack] OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE] [also OPTIONS...] [told OPTIONS...] [library FILE...] [solver OPTIONS] [reads READS...]".into());
      };
      let number = |i: usize| -> Result<u64, String> {
          numbers.get(i).ok_or("too few arguments")?.parse().map_err(|_| "not a number".to_string())
-@@ -49,8 +56,10 @@ fn main() -> Result<(), String> {
+@@ -49,8 +61,10 @@ fn main() -> Result<(), String> {
          None => Five::Weak(Kind::named(kind).ok_or(format!("no kind is called {kind}"))?),
      };
      let other = |o: &String| over.other(&search::over::Named::parse(&format!("{o}@"))?).map_err(|e| format!("{o}: {e}"));
@@ -268,7 +273,7 @@ index 25eaa0fc9..d362c7856 100644
 +    let all = |x: &[String]| x.iter().map(other).collect::<Result<Vec<_>, String>>();
 +    let (others, told) = (all(&also)?, all(&told)?);
 +    let solver = solver.first().map(|o| open(&format!("over:{o}@{}", name.split_once('@').expect("a searcher's name has a file").1))).transpose()?.map(|o| o.beside(None));
-+    let job = Job { over, others, told, reads, library, solver, five, players, seed, hands, draws: 64, rare };
++    let job = Job { over, others, told, reads, library, solver, five, players, seed, hands, draws: 64, rare, attack };
      let pool = rayon::ThreadPoolBuilder::new().num_threads(threads as usize).build().map_err(|e| e.to_string())?;
      pool.install(|| {
          (first..first + count).collect::<Vec<u64>>().into_par_iter().with_max_len(1).try_for_each(|n| {
@@ -939,10 +944,16 @@ index 000000000..d42341803
 +    truth.iter().zip(guess).map(one).sum()
 +}
 diff --git a/engine/crates/exam/src/truth.rs b/engine/crates/exam/src/truth.rs
-index 7a2d3cfb2..93590dddb 100644
+index 7a2d3cfb2..1d8b06f1a 100644
 --- a/engine/crates/exam/src/truth.rs
 +++ b/engine/crates/exam/src/truth.rs
-@@ -16,6 +16,7 @@ use search::real::{config, rebuild, rebuild_seen};
+@@ -11,11 +11,12 @@ use arena::{mix, Agent, Player, View};
+ use lbr::{ActionProbs, PublicState, Strategy};
+ use nlhe::{Action, Card, Chips, Config, Rng, State, Street};
+ use search::over::Over;
+-use search::quality::rest::{odd_before, Asked, Hands, Moves, Rest, Worked};
++use search::quality::rest::{odd_before, Asked, Attack, Hands, Moves, Rest, Worked};
+ use search::real::{config, rebuild, rebuild_seen};
  use search::table::{RoundRoot, TableRanges};
  
  use crate::people::unit;
@@ -1002,7 +1013,16 @@ index 7a2d3cfb2..93590dddb 100644
      pub five: Five,
      /// Who the weak players are: a seed of the exam's own ranges.
      pub players: u64,
-@@ -207,6 +217,14 @@ pub struct River {
+@@ -190,6 +200,8 @@ pub struct Job {
+     pub draws: u64,
+     /// [`Rest::rare`].
+     pub rare: f64,
++    /// Work out too what an attacker who knows the seat's play wins from each way ([`River::attack`]).
++    pub attack: bool,
+ }
+ 
+ /// The ways, in the order of [`Worked::values`].
+@@ -207,8 +219,23 @@ pub struct River {
      pub solves: u64,
      /// Moves that no hand would make by the draws, and so say nothing.
      pub silent: u32,
@@ -1014,10 +1034,19 @@ index 7a2d3cfb2..93590dddb 100644
 +    pub sums: Vec<f64>,
 +    /// Streets of it that were read by a solve.
 +    pub streets: u32,
++    /// With [`Job::attack`], for each way: what the other player wins from here on, less what he had put in, if he knows how the seat plays and
++    /// answers best with every hand ([`Attack`]). Three figures: with the hands he really comes with, with any hand alike, and with
++    /// the hands that the seat's file hardly expects of him ([`UNEXPECTED`]).
++    pub attack: Vec<[f64; 3]>,
  }
  
++/// A hand counts as unexpected if by the seat's file it is this many times rarer than the usual hand, or more.
++pub const UNEXPECTED: f64 = 10.0;
++
  /// What came up at one table number.
-@@ -260,25 +278,39 @@ impl Job {
+ pub struct Row {
+     pub number: u64,
+@@ -260,25 +287,39 @@ impl Job {
              Five::Strong(s) => vec![search::play::strategy_agent("strong", Arc::clone(s)); OTHERS],
          };
          let mut row = Row { number, hands: self.hands, rivers: Vec::new(), failed: 0 };
@@ -1066,7 +1095,7 @@ index 7a2d3cfb2..93590dddb 100644
          let ((theirs_told, a), (theirs, b)) = match &self.five {
              Five::Strong(s) => {
                  let x = said(start, other, &hands, s);
-@@ -286,7 +318,7 @@ impl Job {
+@@ -286,7 +327,7 @@ impl Job {
              }
              Five::Weak(_) => {
                  let of = |w: &Weak| reach(start, other, &hands, &|before, action, now| w.chances(before, action, &hands.list, now));
@@ -1075,7 +1104,7 @@ index 7a2d3cfb2..93590dddb 100644
              }
          };
          let mut given = TableRanges::uniform(start.num_players());
-@@ -295,7 +327,8 @@ impl Job {
+@@ -295,7 +336,8 @@ impl Job {
              all.fill(0.0);
              hands.combos.iter().zip(weights).for_each(|(&c, &w)| all[c] = w);
          }
@@ -1085,7 +1114,7 @@ index 7a2d3cfb2..93590dddb 100644
          let plain = Asked(&**file);
          let strong;
          let them: &dyn Moves = match &self.five {
-@@ -305,9 +338,35 @@ impl Job {
+@@ -305,19 +347,70 @@ impl Job {
              }
              Five::Weak(_) => &real,
          };
@@ -1123,7 +1152,28 @@ index 7a2d3cfb2..93590dddb 100644
          let pairs: Vec<(usize, usize)> = PAIRS.into_iter().chain((WAYS.len()..ways.len()).map(|w| (w, 1))).collect();
          let rest = Rest { hands: &hands, me: HERO, ways: &ways, them, pairs: &pairs, rare: self.rare };
          let worked = rest.work(start, &mine, &theirs)?;
-@@ -316,8 +375,12 @@ impl Job {
++        let mut attack = Vec::new();
++        if self.attack {
++            let (n, meets) = (hands.list.len(), hands.meets(&mine));
++            let file = reach(start, other, &hands, &|before, action, _| {
++                let mut out = vec![0.0; n];
++                self.over.read(before, action, &hands.list, &mut out);
++                out
++            });
++            let usual = file.0.iter().sum::<f64>() / n as f64;
++            let strange: Vec<f64> = file.0.iter().map(|&w| (w * UNEXPECTED < usual) as u8 as f64).collect();
++            for way in &ways {
++                let won = Attack { hands: &hands, me: HERO, way: *way, file: &plain, rare: self.rare }.work(start, &mine);
++                let with = |w: &[f64]| {
++                    let sum = |x: &[f64]| w.iter().zip(x).map(|(w, x)| w * x).sum::<f64>();
++                    // No hand of the kind: nothing to win.
++                    sum(&won) / sum(&meets).max(1e-300)
++                };
++                attack.push([with(&theirs), with(&vec![1.0; n]), with(&strange)]);
++            }
++        }
+         Some(River {
+             deal,
              pot: start.pot(),
              before: odd_before(start, HERO, &plain, &hands),
              worked,
@@ -1134,6 +1184,7 @@ index 7a2d3cfb2..93590dddb 100644
 +            bits,
 +            sums: sums.to_vec(),
 +            streets,
++            attack,
          })
      }
  }
@@ -1167,7 +1218,7 @@ index 255d2cfa7..c6633f546 100644
      let new = || Box::new(Grudge { angry: false, hands: 0 }) as Box<dyn Remembers>;
 diff --git a/engine/crates/exam/tests/reads.rs b/engine/crates/exam/tests/reads.rs
 new file mode 100644
-index 000000000..7b33a4daa
+index 000000000..d99a16b47
 --- /dev/null
 +++ b/engine/crates/exam/tests/reads.rs
 @@ -0,0 +1,248 @@
@@ -1188,7 +1239,7 @@ index 000000000..7b33a4daa
 +
 +fn job(blind: &str, five: Five, library: Vec<Searcher>, reads: &[&str]) -> Job {
 +    let reads = reads.iter().map(|r| Reads::parse(r, library.len()).unwrap()).collect();
-+    Job { over: over(blind), others: Vec::new(), told: Vec::new(), reads, library, solver: None, five, players: 1_316_660, seed: 1_316_660, hands: 20, draws: 8, rare: 0.002 }
++    Job { over: over(blind), others: Vec::new(), told: Vec::new(), reads, library, solver: None, five, players: 1_316_660, seed: 1_316_660, hands: 20, draws: 8, rare: 0.002, attack: false }
 +}
 +
 +fn rivers(blind: &str, five: Five, numbers: u64, reads: &[&str]) -> Vec<River> {
@@ -1480,7 +1531,7 @@ index 000000000..84885ee95
 +    Arc::new(Over::new(base, menus(), named.settings, Limit::default(), false).unwrap())
 +}
 diff --git a/engine/crates/exam/tests/truth.rs b/engine/crates/exam/tests/truth.rs
-index 4e4a39043..8f3e1b386 100644
+index 4e4a39043..7bac9f5f4 100644
 --- a/engine/crates/exam/tests/truth.rs
 +++ b/engine/crates/exam/tests/truth.rs
 @@ -1,55 +1,17 @@
@@ -1556,7 +1607,7 @@ index 4e4a39043..8f3e1b386 100644
 +fn beside_and_told(over: Arc<Over<dyn Strategy + Send + Sync>>, others: &[&str], told: &[&str], five: Five, numbers: u64, draws: u64) -> Vec<River> {
 +    let all = |x: &[&str]| x.iter().map(|o| over.other(&Named::parse(&format!("streets=river&iters=100/200&{o}@")).unwrap()).unwrap()).collect();
 +    let (others, told) = (all(others), all(told));
-+    let job = Job { over, others, told, reads: Vec::new(), library: Vec::new(), solver: None, five, players: 1_316_660, seed: 1_316_660, hands: 20, draws, rare: 0.002 };
++    let job = Job { over, others, told, reads: Vec::new(), library: Vec::new(), solver: None, five, players: 1_316_660, seed: 1_316_660, hands: 20, draws, rare: 0.002, attack: false };
      (0..numbers).flat_map(|n| job.row(n).unwrap().rivers).collect()
  }
  
@@ -2688,6 +2739,109 @@ index 7a6f85109..1d9c4199e 100644
      #[test]
      fn the_blind_share_goes_by_the_size_of_the_raise() {
          let (known, odd) = (river(325), river(240));
+diff --git a/engine/crates/search/src/quality/rest.rs b/engine/crates/search/src/quality/rest.rs
+index ca9a47b08..8b4f5e9fd 100644
+--- a/engine/crates/search/src/quality/rest.rs
++++ b/engine/crates/search/src/quality/rest.rs
+@@ -227,6 +227,98 @@ impl Rest<'_> {
+     }
+ }
+ 
++/// An attacker on this river: somebody who knows how the seat plays in one way and answers best with every hand he may hold.
++pub struct Attack<'a> {
++    pub hands: &'a Hands,
++    /// The seat that is attacked.
++    pub me: usize,
++    pub way: &'a dyn Moves,
++    /// The plain file. Its bet sizes are those the attacker tries, beside the pot and all in.
++    pub file: &'a dyn Moves,
++    /// Lines the seat gets into more rarely than this are played on by the file: it saves their solves.
++    pub rare: f64,
++}
++
++impl Attack<'_> {
++    /// For each hand of the attacker, what he wins from here on, less what he had put in, against the seat's hands `mine` at the
++    /// river's start: summed over the hands he can meet. Hand by hand he takes his best move, so his own range plays no part in it.
++    pub fn work(&self, start: &State, mine: &[f64]) -> Vec<f64> {
++        self.go(start, mine.to_vec(), mine.iter().sum::<f64>() * self.rare, false)
++    }
++
++    /// The moves the attacker may make.
++    fn tries(&self, public: &PublicState<'_>) -> Vec<Action> {
++        let legal = public.legal_actions();
++        let mut out = Vec::new();
++        if legal.check {
++            out.push(Action::Check);
++        } else {
++            out.push(Action::Fold);
++        }
++        if legal.call.is_some() {
++            out.push(Action::Call);
++        }
++        let mut sizes: Vec<Action> = self.file.moves(public, &self.hands.list, &vec![1.0; self.hands.list.len()]).into_iter().map(|m| m.0).collect();
++        if let Some(raise) = legal.raise {
++            let seat = public.current_player().expect("somebody to act");
++            let bet = public.max_bet();
++            let pot = bet + public.pot() + (bet - public.bets()[seat]);
++            sizes.extend([pot.clamp(raise.min_to, raise.max_to), raise.max_to].map(Action::RaiseTo));
++        }
++        for a in sizes {
++            if matches!(a, Action::RaiseTo(_)) && !out.contains(&a) {
++                out.push(a);
++            }
++        }
++        out
++    }
++
++    fn go(&self, state: &State, mine: Vec<f64>, rare: f64, file: bool) -> Vec<f64> {
++        let n = self.hands.list.len();
++        let after = |a: Action| {
++            let mut next = state.clone();
++            next.apply(a).expect("a legal move");
++            next
++        };
++        let Some(seat) = state.current_player() else { return self.end(state, &mine) };
++        let public = PublicState::new(state);
++        if seat != self.me {
++            let mut best = vec![f64::NEG_INFINITY; n];
++            for a in self.tries(&public) {
++                let v = self.go(&after(a), mine.clone(), rare, file);
++                best.iter_mut().zip(v).for_each(|(b, v)| *b = b.max(v));
++            }
++            return best;
++        }
++        let file = file || mine.iter().sum::<f64>() < rare;
++        let mut sum = vec![0.0; n];
++        for (a, p) in if file { self.file } else { self.way }.moves(&public, &self.hands.list, &mine) {
++            let mine = times(&mine, &p);
++            if mine.iter().any(|&x| x > 0.0) {
++                sum.iter_mut().zip(self.go(&after(a), mine, rare, file)).for_each(|(s, v)| *s += v);
++            }
++        }
++        sum
++    }
++
++    fn end(&self, state: &State, mine: &[f64]) -> Vec<f64> {
++        let him = (0..state.num_players()).find(|&s| s != self.me && !state.is_folded(s));
++        let meets = self.hands.meets(mine);
++        let pot = state.pot() as f64;
++        // Somebody who folded has lost what he put in, and it is the last thing he did here.
++        let Some(him) = him else {
++            let last = state.history().last().expect("a fold").seat as usize;
++            return meets.iter().map(|m| -(state.committed()[last] as f64) * m).collect();
++        };
++        let paid = state.committed()[him] as f64;
++        if state.is_folded(self.me) {
++            return meets.iter().map(|m| (pot - paid) * m).collect();
++        }
++        let (wins, ties) = self.hands.against(mine);
++        (0..meets.len()).map(|h| pot * (wins[h] + 0.5 * ties[h]) - paid * meets[h]).collect()
++    }
++}
++
+ impl Walk<'_> {
+     /// For each way, what the seat's hands win from here on, against the hands `at.theirs`.
+     fn go(&mut self, state: &State, at: At) -> Vec<Vec<f64>> {
 diff --git a/engine/crates/search/src/solve.rs b/engine/crates/search/src/solve.rs
 index 1743620f6..c45dd73a6 100644
 --- a/engine/crates/search/src/solve.rs
@@ -2784,3 +2938,100 @@ index 3b6c4fda0..0b772f9a5 100644
  #[test]
  fn search_over_a_strategy_works_its_leaf_values_out_as_the_files_own_searcher_does() {
      let bp = Arc::new(blueprint());
+diff --git a/engine/crates/search/tests/rest.rs b/engine/crates/search/tests/rest.rs
+index 73253a023..224a6d79c 100644
+--- a/engine/crates/search/tests/rest.rs
++++ b/engine/crates/search/tests/rest.rs
+@@ -3,7 +3,7 @@
+ use lbr::{ActionProbs, PublicState, Strategy};
+ use nlhe::{Action, Card, Config, State, Street};
+ use search::cards::mix;
+-use search::quality::rest::{oddness, Asked, Hands, Moves, Rest, ODDS};
++use search::quality::rest::{oddness, Asked, Attack, Hands, Moves, Rest, ODDS};
+ 
+ /// Somebody who mixes every move at random, but always in the same way for the same hand and spot. `sizes` are its raises, in shares
+ /// of the pot.
+@@ -125,6 +125,83 @@ fn every_pair_of_hands_played_out_gives_the_same_values() {
+     }
+ }
+ 
++/// What the best answer of a player with the hand `his` wins against the hands `mine`, by following every line hand by hand.
++fn best_by_hand(state: &State, me: usize, his: [Card; 2], mine: &[([Card; 2], f64)], way: &Odd, sizes: &[f64]) -> f64 {
++    let him = 3 - me;
++    let Some(seat) = state.current_player() else {
++        let one = |&(hand, w): &([Card; 2], f64)| {
++            let mut free = (0..52).filter(|c| !hand.contains(c) && !his.contains(c) && !state.board().contains(c));
++            let spare = [free.next().unwrap(), free.next().unwrap()];
++            let holes: Vec<[Card; 2]> = (0..3).map(|s| if s == 0 { spare } else if s == me { hand } else { his }).collect();
++            let shown = state.with_deal(nlhe::Deal::new(&holes, state.board().try_into().unwrap()).unwrap()).unwrap();
++            w * shown.payouts(&nlhe::EvalRanker).unwrap()[him] as f64
++        };
++        return mine.iter().map(one).sum();
++    };
++    let public = PublicState::new(state);
++    let after = |a: Action| {
++        let mut next = state.clone();
++        next.apply(a).unwrap();
++        next
++    };
++    if seat == him {
++        let legal = public.legal_actions();
++        let mut moves = vec![if legal.check { Action::Check } else { Action::Fold }];
++        moves.extend(legal.call.map(|_| Action::Call));
++        if let Some(raise) = legal.raise {
++            let pot = 2 * public.max_bet() + public.pot() - public.bets()[seat];
++            moves.push(Action::RaiseTo(raise.max_to));
++            for to in sizes.iter().map(|s| public.max_bet() + (s * public.pot() as f64) as u32).chain([pot]) {
++                moves.push(Action::RaiseTo(to.max(raise.min_to).min(raise.max_to)));
++            }
++        }
++        return moves.into_iter().map(|a| best_by_hand(&after(a), me, his, mine, way, sizes)).fold(f64::NEG_INFINITY, f64::max);
++    }
++    let mut out: Vec<(Action, Vec<([Card; 2], f64)>)> = Vec::new();
++    for &(hand, w) in mine {
++        let mut probs = ActionProbs::new();
++        way.action_probs(&public, hand, &mut probs);
++        for &(a, p) in probs.as_slice() {
++            match out.iter_mut().find(|x| x.0 == a) {
++                Some(x) => x.1.push((hand, w * p)),
++                None => out.push((a, vec![(hand, w * p)])),
++            }
++        }
++    }
++    out.iter().map(|(a, mine)| best_by_hand(&after(*a), me, his, mine, way, sizes)).sum()
++}
++
++#[test]
++fn an_attacker_takes_his_best_move_with_every_hand() {
++    let (file, way) = (Odd { seed: 1, sizes: vec![0.5, 1.4] }, Odd { seed: 2, sizes: vec![1.0] });
++    let them = Odd { seed: 3, sizes: vec![1.4] };
++    for (seed, me) in [(11, 1), (12, 2)] {
++        let state = river(seed);
++        let hands = Hands::on(state.board());
++        let n = hands.list.len();
++        let mine: Vec<f64> = (0..n as u64).map(|h| if mix(h ^ 5) % 60 == 0 { (1 + mix(h) % 3) as f64 } else { 0.0 }).collect();
++        let (f, w, t) = (Asked(&file), Asked(&way), Asked(&them));
++        let attack = Attack { hands: &hands, me, way: &w, file: &f, rare: 0.0 };
++        let won = attack.work(&state, &mine);
++        for h in (0..n).step_by(97) {
++            let his = hands.list[h];
++            let met: Vec<([Card; 2], f64)> = (0..n).filter(|&i| mine[i] > 0.0 && !hands.list[i].iter().any(|c| his.contains(c))).map(|i| (hands.list[i], mine[i])).collect();
++            let by_hand = best_by_hand(&state, me, his, &met, &way, &file.sizes);
++            assert!((won[h] - by_hand).abs() < 1e-6 * by_hand.abs().max(1.0), "{seed} {his:?}: {} and {by_hand}", won[h]);
++        }
++        // Nobody who makes some of the same moves wins more, whatever his hands. The one who folded left 100 chips.
++        let theirs: Vec<f64> = (0..n as u64).map(|h| (mix(h ^ 77) % 4) as f64).collect();
++        let sum = |x: &[f64]| x.iter().zip(&theirs).map(|(x, y)| x * y).sum::<f64>();
++        let plays: [&dyn Moves; 1] = [&w];
++        let seat = Rest { hands: &hands, me, ways: &plays, them: &t, pairs: &[], rare: 0.0 }.work(&state, &mine, &theirs).unwrap().values[0];
++        let best = sum(&won) / sum(&hands.meets(&mine));
++        assert!(best > 100.0 - seat + 1.0, "{best} and {}", 100.0 - seat);
++        // Where everything is rare the file is attacked.
++        let (all, other) = (Attack { rare: 2.0, ..attack }.work(&state, &mine), Attack { hands: &hands, me, way: &f, file: &f, rare: 0.0 }.work(&state, &mine));
++        assert!(all.iter().zip(&other).all(|(x, y)| (x - y).abs() < 1e-6 * y.abs().max(1.0)) && all != won);
++    }
++}
++
+ #[test]
+ fn a_bet_is_as_odd_as_its_nearest_known_size() {
+     let state = river(11);

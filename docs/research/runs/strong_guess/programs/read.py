@@ -60,6 +60,12 @@ def main(argv):
         bits = 0 if w == 1 else w - 2 - len(also) if name in arms else None
         off = "" if bits is None else f"{sum(x['bits'][bits] for x in rivers) / len(rivers):6.2f} bits off"
         print("%-34s %+6.2f ± %4.2f  %s" % (name, *edge(tables, w, names.index(base)), off))
+    if any("attack" in x and x["attack"] for x in rivers):
+        print("\nWhat an attacker who knows our play wins on the river, bb/100 more than from", base, "\n%-34s %15s %15s %15s" % ("", "his real hands", "any hand", "unexpected"))
+        for w, name in enumerate(names):
+            over = lambda x, k: x["attack"][w][k] - x["attack"][names.index(base)][k]
+            cells = [mean([sum(over(x, k) for x in t["rivers"]) / t["hands"] for t in tables]) for k in range(3)]
+            print("%-34s" % name, *["%+7.2f ± %4.2f " % c for c in cells])
     seen = {}
     for x in rivers:
         for street, kind in x["moves"]:
