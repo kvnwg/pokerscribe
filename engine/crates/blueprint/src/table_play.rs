@@ -1112,6 +1112,17 @@ impl<B: Bucketer + Sync> TableBlueprint<B> {
         self.probs_of(public, hole, out, false)
     }
 
+    /// [`TableBlueprint::action_probs_uncounted`] for each of `holes` at one spot, whose place in the tree is looked up once. `each` gets the number of the
+    /// hand and its chances.
+    pub fn probs_of_each(&self, public: &PublicState<'_>, holes: &[[Card; 2]], out: &mut ActionProbs, mut each: impl FnMut(usize, &ActionProbs)) {
+        let place = self.place(public);
+        for (i, &hole) in holes.iter().enumerate() {
+            out.clear();
+            self.probs_at(&place, public, hole, out);
+            each(i, out);
+        }
+    }
+
     /// [`Strategy::action_probs`], counted when `count`.
     fn probs_of(
         &self,
@@ -1121,14 +1132,19 @@ impl<B: Bucketer + Sync> TableBlueprint<B> {
         count: bool,
     ) {
         let place = self.place(public);
-        let legal = place.real.legal_actions();
         if count {
             self.decisions.fetch_add(1, Ordering::Relaxed);
             if place.node.is_none() {
                 self.off_tree.fetch_add(1, Ordering::Relaxed);
             }
         }
-        let Some((at, abs, shown)) = self.answering(&place, public) else {
+        self.probs_at(&place, public, hole, out)
+    }
+
+    /// The chances of one hand at `public`, which is at `place`.
+    fn probs_at(&self, place: &Place, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        let legal = place.real.legal_actions();
+        let Some((at, abs, shown)) = self.answering(place, public) else {
             out.push(passive(&legal), 1.0);
             return;
         };

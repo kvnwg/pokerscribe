@@ -50,10 +50,10 @@ use nlhe::{Action, Card};
 
 /// Whether a number is one of those that `docs/research/seeds.json` gives to the council's measuring programs, for cards: `council-play`,
 /// `council-tricks`, `council-reading`, `council-room-safety`, `council-people`, `council-kinds`, `council-next-version`, `council-2`, `council-after-next`, `council-say`,
-/// `council-planner`, `council-two-files`, `council-3`, `cheaper-safety`. They refuse every other one.
+/// `council-planner`, `council-two-files`, `council-3`, `cheaper-safety`, `council-own-plan`. They refuse every other one.
 pub fn is_ours(seed: u64) -> bool {
     matches!(seed, 1_317_111..=1_317_200 | 1_317_781..=1_317_800 | 1_317_881..=1_317_980 | 1_317_986..=1_318_045 | 1_318_106..=1_318_165 | 1_318_256..=1_318_275
-        | 1_318_461..=1_318_640 | 1_318_651..=1_318_700 | 1_318_741..=1_318_770 | 1_318_841..=1_318_880)
+        | 1_318_461..=1_318_640 | 1_318_651..=1_318_700 | 1_318_741..=1_318_770 | 1_318_841..=1_318_880 | 1_319_681..=1_319_710)
 }
 
 /// A strategy the council can stand on. `chances` is asked millions of times, so a strategy that
@@ -61,6 +61,15 @@ pub fn is_ours(seed: u64) -> bool {
 pub trait File: Strategy + Send + Sync {
     fn chances(&self, public: &PublicState<'_>, hand: [Card; 2], out: &mut ActionProbs) {
         self.action_probs(public, hand, out)
+    }
+
+    /// [`File::chances`] for each of `hands` at one spot: `each` gets the hand's number and its chances. A file that has to look for the spot does it once.
+    fn chances_of_each(&self, public: &PublicState<'_>, hands: &[[Card; 2]], out: &mut ActionProbs, each: &mut dyn FnMut(usize, &ActionProbs)) {
+        for (i, &hand) in hands.iter().enumerate() {
+            out.clear();
+            self.chances(public, hand, out);
+            each(i, out);
+        }
     }
 
     /// The move that the file's own player draws from its chances at `view`. A council that makes the file's move then plays the same hand as the
@@ -85,5 +94,9 @@ pub trait File: Strategy + Send + Sync {
 impl<B: abstract_game::Bucketer + Send + Sync> File for blueprint::TableBlueprint<B> {
     fn chances(&self, public: &PublicState<'_>, hand: [Card; 2], out: &mut ActionProbs) {
         self.action_probs_uncounted(public, hand, out)
+    }
+
+    fn chances_of_each(&self, public: &PublicState<'_>, hands: &[[Card; 2]], out: &mut ActionProbs, each: &mut dyn FnMut(usize, &ActionProbs)) {
+        self.probs_of_each(public, hands, out, each)
     }
 }

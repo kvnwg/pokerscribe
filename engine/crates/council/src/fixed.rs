@@ -425,11 +425,18 @@ pub struct Weighing {
     /// This many times the usual number of deals, in both looks. 1.5 is allowed, for a fair comparison of two kinds with three.
     pub deals: f64,
     pub allowed: Allowed,
+    /// We may also play on by our own file, a fifth plan beside the four of [`PLANS`] ([`crate::agent::Trial::by_file`]).
+    pub by_file: bool,
 }
 
 impl Weighing {
+    /// How many plans are tried.
+    pub(crate) fn plans(&self) -> usize {
+        PLANS.len() + self.by_file as usize
+    }
+
     pub fn usual(hedge: f64) -> Weighing {
-        Weighing { agree: true, margin: 1.0, hedge, keep: 0.0, deals: 1.0, allowed: Allowed::default() }
+        Weighing { agree: true, margin: 1.0, hedge, keep: 0.0, deals: 1.0, allowed: Allowed::default(), by_file: false }
     }
 }
 
@@ -491,6 +498,8 @@ impl Allowed {
 /// Our chips at the end of each deal of one stream, by hand of ours, move and plan.
 pub(crate) struct Results {
     moves: usize,
+    /// How many plans ([`Weighing::plans`]).
+    plans: usize,
     /// Deals in the first look and in the second.
     looks: [usize; 2],
     /// The first look at every move with every plan, then the second looks.
@@ -522,9 +531,9 @@ fn gain(a: Line<'_>, b: Line<'_>) -> (f64, f64) {
 
 impl Results {
     /// Everything is a fold until it is played.
-    pub(crate) fn new(hands: usize, moves: usize, folded: i32, looks: [usize; 2]) -> Results {
+    pub(crate) fn new(hands: usize, moves: usize, plans: usize, folded: i32, looks: [usize; 2]) -> Results {
         let slots = hands * moves;
-        Results { moves, looks, chips: vec![folded; slots * PLANS.len() * looks[0]], second: vec![None; slots] }
+        Results { moves, plans, looks, chips: vec![folded; slots * plans * looks[0]], second: vec![None; slots] }
     }
 
     fn slot(&self, hand: usize, a: usize) -> usize {
@@ -533,20 +542,20 @@ impl Results {
 
     /// Where the look at hand begins in `chips`, for each plan that is played out.
     pub(crate) fn places(&self, slot: usize) -> impl Iterator<Item = (u8, usize)> {
-        let (second, looks) = (self.second[slot], self.looks);
-        (0..if second.is_some() { KEPT } else { PLANS.len() }).map(move |k| match second {
-            Some((from, plans)) => (plans[k], from + k * looks[1]),
-            None => (k as u8, (slot * PLANS.len() + k) * looks[0]),
+        let (second, looks, plans) = (self.second[slot], self.looks, self.plans);
+        (0..if second.is_some() { KEPT } else { plans }).map(move |k| match second {
+            Some((from, kept)) => (kept[k], from + k * looks[1]),
+            None => (k as u8, (slot * plans + k) * looks[0]),
         })
     }
 
     fn first(&self, slot: usize, plan: usize) -> &[i32] {
-        &self.chips[(slot * PLANS.len() + plan) * self.looks[0]..][..self.looks[0]]
+        &self.chips[(slot * self.plans + plan) * self.looks[0]..][..self.looks[0]]
     }
 
-    /// The plans, from the one that did best in the first look.
-    fn order(&self, slot: usize) -> [u8; PLANS.len()] {
-        let sums: [i64; PLANS.len()] = std::array::from_fn(|plan| sum([self.first(slot, plan), &[]]));
+    /// The plans, from the one that did best in the first look. Those that aren't played come last.
+    fn order(&self, slot: usize) -> [u8; PLANS.len() + 1] {
+        let sums: [i64; PLANS.len() + 1] = std::array::from_fn(|plan| if plan < self.plans { sum([self.first(slot, plan), &[]]) } else { i64::MIN });
         let mut order = std::array::from_fn(|plan| plan as u8);
         order.sort_by_key(|&plan| std::cmp::Reverse(sums[plan as usize]));
         order
@@ -632,7 +641,7 @@ pub fn judge_by<'a>(
     seed: u64,
     clock: &'a Clock,
 ) -> Vec<Vec<Action>> {
-    let &Weighing { agree, margin, hedge, keep, deals, allowed } = weighing;
+    let &Weighing { agree, margin, hedge, keep, deals, allowed, by_file } = weighing;
     let times = |n: usize| (n as f64 * deals).round() as usize;
     let looks = [times(FIRST), times(SECOND)];
     let mut all = moves(s);
@@ -678,7 +687,7 @@ pub fn judge_by<'a>(
                     .feeling(others.moods)
                 };
                 let stream = Stream { deals: vec![], seed: mix(seed, 1 + kind as u64), deal, clock, most: times(MOST) };
-                kinds.push((stream, vec![0; count], Results::new(count, all.len(), folded, looks)));
+                kinds.push((stream, vec![0; count], Results::new(count, all.len(), weighing.plans(), folded, looks)));
             }
             let (stream, from, results) = &mut kinds[turn];
             if !first {
@@ -697,7 +706,7 @@ pub fn judge_by<'a>(
                     }
                 }
                 let results = &mut results.chips;
-                Round { us, deal, ours: &mut ours, file: None, results, probs: &mut probs }.play(&mut ways);
+                Round { us, deal, ours: &mut ours, file: None, own: by_file.then_some(file), results, probs: &mut probs }.play(&mut ways);
             });
             if !agree {
                 counted.iter_mut().zip(open).for_each(|(all, open)| *all &= open);
@@ -768,7 +777,7 @@ pub fn judge_by<'a>(
                 chips.push(folded);
             }
             let results = &mut chips;
-            Round { us, deal, ours: &mut ours, file: Some(file), results, probs: &mut probs }.play(&mut ways);
+            Round { us, deal, ours: &mut ours, file: Some(file), own: None, results, probs: &mut probs }.play(&mut ways);
             moves().zip(&chips).for_each(|((hand, a), &x)| safe[hand * all.len() + a] += x as i64);
         });
     }
