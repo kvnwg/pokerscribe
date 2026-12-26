@@ -2,7 +2,7 @@
 
 The owner's question of 26 December 2026: "How much does performance decline when the opponents play closer to equilibrium or ADAPT to the bot?" This page answers the second half. $0, offline, nothing is adopted by it and no gate changes. The plan with everything that was written before: [PLAN.md](PLAN.md).
 
-**26 December 2026.** The curve was read at 04:24 UTC, the whole best bot with its council at 05:07, ordinary people who are told the trick against the file at 05:27. The mend of the tiny bets was read at 08:35, the whole best bot with it at 09:39. Ordinary people who learn by themselves were read against the file at 13:17. The same against the whole best bot (step A), the file that thinks (step I) and the learners of the lab file are still to come.
+**26 December 2026.** The curve was read at 04:24 UTC, the whole best bot with its council at 05:07, ordinary people who are told the trick against the file at 05:27. The mend of the tiny bets was read at 08:35, the whole best bot with it at 09:39. Ordinary people who learn by themselves were read against the file at 13:17, and what each habit is worth at 13:24. The same against the whole best bot (step A), the file that thinks (step I) and the learners of the lab file are still to come.
 
 ## The answer so far
 
@@ -132,10 +132,22 @@ And at the exam's kinds of weak players, 10,000 sessions of 300 hands each, the 
 | Learning less as always | -0.1 ± 0.6 | -0.8 ± 0.4 | **-0.6 ± 0.2** |
 | Learning less coin | +0.1 ± 0.6 | -1.1 ± 0.4 | **-1.3 ± 0.3** |
 
-- **They do learn something real,** by the rule written before (2.5 errors against the coin's people; it is 4.9). They learn the right things: to throw away more hands before the flop, and to call and bet more after it.
+- **They do learn something real,** by the rule written before (2.5 errors against the coin's people; it is 4.9). After 3,000 hands they throw away more hands before the flop (a quarter of the way), and they call and bet more after it (a quarter and a fifth of the way).
+- **Half of it is the wrong lesson.** The table below says what each habit is worth when it is turned fully from the first hand: throwing away more hands before the flop pays, calling more after it costs them. They learn from every hand between a habit's two ends, so good calls make them believe in bad ones. Real people do that too. *(Corrected at 13:25 UTC: at 13:17 this page called all they learn right.)*
 - **It is small because a hand teaches little.** Most of what a single hand brings is luck, and 3,000 hands are about 40 hours at one table online.
 - **They only turn what they already do.** None of them comes upon a new trick. Whoever is told the tiny bet takes 30 at once ([below](#ordinary-people-who-are-told)), fifty times as much as 3,000 hands of learning bring.
-- **Not said yet:** the same against the whole best bot (step A, begun after the exams), and what each habit is worth alone (step C, being played).
+- **Not said yet:** the same against the whole best bot (step A).
+
+**What each habit is worth when all five turn it fully** (step C, read at 13:24 UTC, 2,000 tables of 1,000 hands, the file alone, which wins 23.8 ± 0.8 from them as they always play):
+
+| The habit | Turned down | Turned up |
+| --- | --- | --- |
+| Play on before the flop instead of folding | **the file wins 2.8 ± 0.6 less** | 1.3 ± 0.7 more |
+| Raise before the flop instead of calling | 0.3 ± 0.5 more | 0.4 ± 0.5 more |
+| Play on against a bet after the flop | 1.5 ± 0.5 more | 4.4 ± 0.5 more |
+| Bet after the flop instead of checking | 1.2 ± 0.5 more | 0.4 ± 0.5 less |
+
+**So the best that one of these habits can do is 2.8 of 23.8,** and it is the oldest advice there is: play fewer hands. Six of the eight turns bring them nothing or cost them money.
 
 ## Ordinary people who are told
 
