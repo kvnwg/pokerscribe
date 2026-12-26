@@ -1237,6 +1237,14 @@
       "use": "The exam for a bot that thinks: a bad bot must be refused, and forks against chips in 24 million hands (claude/exam-thinker-1, parts 5 and 6, $0).",
       "registered_in": "docs/research/runs/exam/thinker/README.md",
       "date": "2026-12-26"
+    },
+    {
+      "name": "quick-bot",
+      "milestone": "later",
+      "seeds": [1319551, 1319620],
+      "use": "What the one-week bot does better than our file: attackers against it, trainings with one thing changed, longer training (claude/quick-bot-1, $0).",
+      "registered_in": "docs/research/MANAGER.md",
+      "date": "2026-12-26"
     }
   ]
 }
