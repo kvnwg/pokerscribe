@@ -6,28 +6,30 @@ What it is for, what it costs and what it risks is in `README.md`. The manager l
 
 **One word chooses the tree. What hangs on it, to compare with what the steps print:**
 
-| | `six` | `wide` |
+| | `five` | `wide` |
 | --- | --- | --- |
 | Machine, Spot | c4a-highcpu-64 | c4a-standard-64 |
 | Disk | 350 GB, 1,800 MB a second | 500 GB, 2,400 MB a second |
 | **Cap** | **$6.50** | **$7.50** |
 | **No launch above this price of the machine, an hour** | $1.50 | $1.74 |
 | Slowest speed at the start, and up to a file | 85,000 and 75,000 | 91,000 and 80,000 |
-| Expected | about 157,000 and 137,000 | about 159,000 and 139,000 |
+| Expected | about 163,000 and 143,000 | about 159,000 and 139,000 |
 | How long | about three hours | three and a quarter |
+
+**The word `six` still works, but `six` is out** since 26 December 2026, 09:10 UTC (`README.md`, top). Never write it into `form.json` without a new reading.
 
 `wide` is the tree of `../full_size/` again.
 
 **Before step 0:**
 
 - **All six conditions of `README.md` (top of the page) hold, each with its bar and its page.** Copy the figures into the launch's note:
-  1. **The long test,** `six` against `wide` (`../../shared_tree/DECIDE.md`, "The rule", points 1 to 4). And no weak kind of `six` is under -1 against today's tree. If one fails, the tree is `five`, if its own long test holds the same points (read at about 14:30 UTC on 26 December), else `wide`.
-  2. **The easy habits** (the same page, point 5): re-raising to 5 times, and that together with opening to 6, each win less from the new tree than from today's by 2.5 errors. If not, the same: `five`, else `wide`.
-  3. **The quick test of the raise to 6** (the same page, "Beside it"): `six` isn't 2 errors behind the same tree without the 6, neither at the weak tables nor among strangers. If it is, the 6 goes out: `five`, by its own long test.
+  1. **The long test,** `five` against `wide` (`../../shared_tree/DECIDE.md`, "The second main test", points 1 to 4). If one fails, the tree is `wide`. Read at about 14:20 UTC on 26 December.
+  2. **The easy habits** (the same page, point 5): re-raising to 5 times, and that together with opening to 6, each win less from `five` than from today's tree by 2.5 errors. If not, the tree is `wide`.
+  3. **The raise to 6** has been read: out.
   4. **The finer cards** (`../longer/PLAN.md`): with 60 card groups `wide` is at least 0.5 ahead of today's tree among strangers, the mean over both machines that play it, with its error beside it. Under 0.5, **no launch,** whichever tree it is. Read at about 15:15 UTC on 26 December.
-  5. **The exam's chance** is one half or more, by `chances.py`: its last line says `HOLDS`. **The row that counts is "25%", a quarter of the lead at 60 card groups is lost.** Which figures go in is settled in `README.md`, under the six conditions. For `six` above all: no weak kind near 2 behind today's tree.
+  5. **The exam's chance** is one half or more, by `chances.py`: its last line says `HOLDS`. **The row that counts is "25%", a quarter of the lead at 60 card groups is lost.** Which figures go in is settled in `README.md`, under the six conditions.
   6. **The kit:** the dry run with the chosen form has passed (`dry_run/README.md`), and the points of the reader's two looks are answered (`REVIEW.md`).
-- **The owner has said yes** after hearing four things. **That this is a second full-size training,** beyond the one in the plan. **The cap.** **The price of the whole answer:** this run, the exam about $2 to $4, which uses up the exam's money, and BR6 about $2.40 to $3 if the exam says yes. **And the risk:** *"The new bot knows more bets, with `six` big raises among them. It should do better against strong players and against somebody who learns. Against weak players who raise big it may win less, because it folds more: another bot lost 1.4 by it on average, and 2.4 at one kind. If the new bot loses as much there, the exam refuses it 99 times in 100. Only the lab and the exam look at that, not this run. And the lead may shrink at full size: at equal memory the bigger tree lost in the lab."*
+- **The owner has said yes** after hearing four things. **That this is a second full-size training,** beyond the one in the plan. **The cap.** **The price of the whole answer:** this run, the exam about $2 to $4, which uses up the exam's money, and BR6 about $2.20 to $2.70 if the exam says yes. **And the risk:** *"The new bot knows more bets. It should do better against strong players, and somebody who learns should win less from it. It still doesn't know very big first raises, so that hole stays open. And the lead may shrink at full size: at equal memory the bigger tree lost in the lab."*
 - **This kit, the shared tree's engine and its folder of pages are on main, with all checks green.** Step 0 compares this kit's menu with `docs/research/runs/shared_tree/trees.txt` there. Without the engine the trainer refuses the tree.
 - Nothing else over 8 vCPUs runs in the project: this run takes 64 of its 72 cores and 350 GB or all of its 500 GB of disk. So **not at the same time as an exam or another rented job**.
 - **The dry run has passed with the engine that is on main now.** If the engine or the job's code has changed since, one more.
@@ -35,7 +37,7 @@ What it is for, what it costs and what it risks is in `README.md`. The manager l
 - **On the Mac, Git's clean-up stays off** for every pull while something runs there: `git -c gc.auto=0 -c maintenance.auto=false pull --ff-only`. The step below does it.
 - On the Mac: the card tables in `~/abstraction/k200`, fast64's settings in `~/.config/pokerscribe/cloud-fast64.env`, and 1 GB of free disk.
 
-**0. The form.** On a branch. In place of `FORM` put `six` or `wide`, and in place of `PAGE` the page with the reading. It writes `form.json` and `one-tree-full.json`, which are then merged to main like any change. It refuses a menu that isn't the lab's. Step 2 refuses while this is missing.
+**0. The form.** On a branch. In place of `FORM` put `five` or `wide`, and in place of `PAGE` the page with the reading. It writes `form.json` and `one-tree-full.json`, which are then merged to main like any change. It refuses a menu that isn't the lab's. Step 2 refuses while this is missing.
 
 ```bash
 cd ~/pokerscribe && python3 docs/research/runs/next_tree/one_tree/prepare.py form FORM "PAGE"
@@ -93,7 +95,7 @@ cd ~/pokerscribe && mkdir -p ~/one-tree-1 && caffeinate -i python3 -m tools.clou
 
 | What can go wrong | Then |
 | --- | --- |
-| Google refuses the disk's speed when the machine is made | Put `DISK_IOPS=4000` and `DISK_THROUGHPUT_MBPS=1000` in the settings file and launch again. Then a save of `six` takes 1.2 minutes, which fits into Google's two. `wide` takes 2.3: a Spot stop may then cost the rounds since the last save. Every load and save is slower too, up to 10 minutes together |
+| Google refuses the disk's speed when the machine is made | Put `DISK_IOPS=4000` and `DISK_THROUGHPUT_MBPS=1000` in the settings file and launch again. Then a save of `five` takes 1.1 minutes, which fits into Google's two. `wide` takes 2.3: a Spot stop may then cost the rounds since the last save. Every load and save is slower too, up to 10 minutes together |
 | It ends "failed" within minutes, and the log says something about a menu, or `isn't the one that was asked for` | The trainer doesn't know the tree, or has another one. Nothing was trained. Tell the kit's session: the config pins the engine's code, so this shouldn't happen |
 | It ends "stopped early" with a speed | Rounds a second under the table's numbers. At the start that has cost about $1.20 (`wide`: $1.50), with the last uploads |
 | It ends "stopped early" with a seat, or with what fcpa6 wins | A file is clearly over a limit of `README.md`, part 3. The files stay, and there is no exam |

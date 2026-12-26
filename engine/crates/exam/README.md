@@ -304,7 +304,7 @@ wildcard's ranges, so they were not taken over.
 
 A seed belongs to one range, and each range has learned players from files the others never saw.
 
-**Judging seeds that are used up:** 1,316,719 to 1,316,721 by the second exam (`docs/research/runs/exam/outside/`) and 1,316,713 to 1,316,715 by the third (`docs/research/runs/exam/next/`). **Kept for the fourth exam, two councils on one file** (`docs/research/runs/exam/fourth/`): 1,316,722 to 1,316,724. Nobody touches them before it. 1,316,716 to 1,316,718 were kept for the council on R4, which isn't needed any more, and nobody played them.
+**Judging seeds that are used up:** 1,316,719 to 1,316,721 by the second exam (`docs/research/runs/exam/outside/`) and 1,316,713 to 1,316,715 by the third (`docs/research/runs/exam/next/`), 1,316,725 and 1,316,726 by the first exam of a bot that thinks (`docs/research/runs/exam/thinker/`; 1,316,727 and 1,316,728 are kept for the second). **Kept for the fourth exam, two councils on one file** (`docs/research/runs/exam/fourth/`): 1,316,722 to 1,316,724. Nobody touches them before it. 1,316,716 to 1,316,718 were kept for the council on R4, which isn't needed any more, and nobody played them.
 
 **1,316,800 and 1,316,801 are left out for good.** On 24 December 2026 a check of the outside bot's file reader dealt random hands on them by mistake. No version played.
 
@@ -352,6 +352,9 @@ an attacker who knows it (LBR6), and bots that remember (the council). The idea,
 ```bash
 cargo run --release -p exam --example forks -- --plain blueprint:A.bps --arms search6:A.bps?OPTIONS --table formula --seed N --hands 20 --count 50 --pairs 1000 --ways all
 ```
+
+`--detail 1` adds a line with every fork by itself: where it was, and which moves the bot put in the place of which (`docs/research/runs/anchored/programs/where.py` reads it).
+The truth test (`exam::truth`, `examples/truth.rs`) takes searchers after `told`: they know the others' real chances of every hand, so a rule can be tried with a perfect guess.
 
 ## The hole finder
 

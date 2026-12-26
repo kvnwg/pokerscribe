@@ -1,5 +1,7 @@
 # One command: what does a learner win from a file on this machine?
 
+**Since 09:10 UTC on 26 December the tree of the proposal is `five`, not `six`: put `five` in the place of `six` in the command below** (`five=PATH/OF/five.bps`; the first name is the one that is compared).
+
 For `six` against `wide` and today's tree (`mwi`), as soon as a machine of the lab has all of them. $0, offline, 4 cores, 7 GB of memory or more, 4 GB of disk. The question and the first answers: `README.md`.
 
 **Like you're five.** Somebody who knows nothing sits down against five copies of the new file and learns for a million hands. Then we count what they win. The less, the smaller the hole.

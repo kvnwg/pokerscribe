@@ -132,13 +132,18 @@ impl Readable {
     /// `frozen=FILE@SESSION@HANDS`, notes that stay as they are ([`Frozen`]); `place` is then our seat,
     /// counted from the attacker's. `seldom=N`: another bar than [`SELDOM`].
     pub fn named(rest: &str, place: Option<usize>) -> Result<Readable, String> {
+        Readable::named_on(rest, place, &|named| named.open())
+    }
+
+    /// [`Readable::named`], with the council that `open` makes of the name ([`Named::open_on`]).
+    pub fn named_on(rest: &str, place: Option<usize>, open: &dyn Fn(&Named<'_>) -> Result<Council, String>) -> Result<Readable, String> {
         let (file, options) = rest.split_once('?').unwrap_or((rest, ""));
         let (frozen, options): (Vec<_>, Vec<_>) = options.split('&').partition(|x| x.starts_with("frozen="));
         let (seldom, options): (Vec<_>, Vec<_>) = options.into_iter().partition(|x| x.starts_with("seldom="));
         let share = |x: &&str| x["seldom=".len()..].parse().ok().filter(|x| (0.0..=1.0).contains(x));
         let seldom = seldom.first().map_or(Some(SELDOM), share).ok_or("seldom=: a number from 0 to 1")?;
         let name = format!("{file}?{}", options.join("&"));
-        let council = Named::parse(&name)?.open()?;
+        let council = open(&Named::parse(&name)?)?;
         if !council.is_fixed() {
             return Err("only a fixed council can be read: give it salt=N".into());
         }
