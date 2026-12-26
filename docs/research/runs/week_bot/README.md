@@ -33,6 +33,21 @@ each. The plain average over the four kinds (not planned beforehand, so only a s
 1.9 ± 1.3 behind our file with the council, which is not clear. Nothing refused, unusable or illegal in 2,052,350 decisions. Still to come: the small
 bot and the two long tests.
 
+**Sixth (05:59 UTC): after rake.** The house takes 5% of a pot, at most 3 blinds, and nothing without a flop. Nobody at the table knows of it, so the play is the same and
+the rake is only counted. The rake was counted in the first 200 sessions of the same cards and taken off the figures above, bb/100:
+
+| Weak players | Rake: the week bot | our file alone | our file with the council | After rake: the week bot | our file alone | our file with the council | The week bot against our file with the council |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| formula | 12.1 ± 0.2 | 7.4 ± 0.2 | 8.2 ± 0.2 | +46.5 | +21.0 | +38.7 | **+7.8 ± 2.1, clear** |
+| learned | 11.6 ± 0.2 | 8.8 ± 0.2 | 8.8 ± 0.2 | +38.0 | +26.8 | +35.0 | +3.0 ± 2.4, not clear |
+| folk (open) | 17.0 ± 0.3 | 9.8 ± 0.2 | 10.5 ± 0.2 | +21.3 | +15.0 | +32.2 | **-10.9 ± 3.1, clear** |
+| amateur | 11.9 ± 0.2 | 6.8 ± 0.2 | 7.3 ± 0.2 | -4.3 | +8.7 | +21.2 | **-25.5 ± 2.8, clear** |
+
+The week bot plays more hands and so pays about half as much again as we do. After rake our file with the council is clearly ahead at two tables of four, the week bot at one. The plain average of the
+four (not planned beforehand): we are 6.4 ± 1.3 ahead. Our file alone stays behind the week bot at three of the four.
+
+**Why we fold hands that the week bot wins with**: [why/README.md](why/README.md).
+
 ## Part 1: how the week bot is made
 
 Started at 22:02 UTC by an AI assistant that had read, of ours, only the door (`engine/crates/outside` without `src/plcp`, the
