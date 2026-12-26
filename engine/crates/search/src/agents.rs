@@ -361,6 +361,7 @@ fn patched_file(name: &str) -> Option<Result<(Arc<crate::patch::Patched>, Option
         let (file, patch) = rest.rsplit_once('|').ok_or("patched:FILE|PATCH")?;
         let patch = crate::patch::Patch::open(patch)?;
         let file = strategy(file)?;
+        file.table.as_ref().map_or(Ok(()), |f| patch.fits(f.game().menus()))?;
         Ok((Arc::new(crate::patch::Patched { file: file.strategy, patch }), file.table, file.ante))
     };
     Some(open().map_err(|e: String| format!("{name}: {e}")))
@@ -558,20 +559,27 @@ pub fn council_named(name: &str, ante: Chips) -> Option<Result<Arc<council::agen
 
 /// The bot a name `both:COUNCIL|SEARCHER` asks for, with or without `rest=open:`, `rest=late:` or `hands=posterior:` before the two names ([`crate::both`]), at a table with this ante. `None` for any other name.
 pub fn both_named(name: &str, ante: Chips) -> Option<Result<Arc<crate::both::Both>, String>> {
+    both_on(name, ante, |searcher| strategy(searcher).map(|x| (x.strategy, x.ante)))
+}
+
+/// [`both_named`] with a searcher that `open` gives, and the ante it was trained with: so several bots may think with one and the same searcher, which
+/// remembers the spots it has solved.
+pub fn both_on(name: &str, ante: Chips, open: impl Fn(&str) -> Result<(Shared, Chips), String>) -> Option<Result<Arc<crate::both::Both>, String>> {
     let rest = name.strip_prefix(crate::both::PREFIX)?;
-    let open = || {
+    let made = || {
         let (words, council, searcher) = crate::both::split(rest)?;
         let council = council_named(council, ante).ok_or("both:COUNCIL|SEARCHER, the first a council: name")??;
         if let Some(mix) = words.hands {
+            // Every hand has a searcher of its own there, so nobody shares its solves; the file under it is opened once all the same.
             let (over, trained) = over_reader(searcher).ok_or("both:hands= needs a searcher by an over: name")??;
             check_ante(name, trained, ante)?;
             return Ok(Arc::new(crate::both::Both::telling(council, over, mix)?));
         }
-        let searcher = strategy(searcher)?;
-        check_ante(name, searcher.ante, ante)?;
-        Ok(Arc::new(crate::both::Both::new(council, searcher.strategy)?.resting(words.rests)))
+        let (searcher, trained) = open(searcher)?;
+        check_ante(name, trained, ante)?;
+        Ok(Arc::new(crate::both::Both::new(council, searcher)?.resting(words.rests)))
     };
-    Some(open().map_err(|e: String| format!("{name}: {e}")))
+    Some(made().map_err(|e: String| format!("{name}: {e}")))
 }
 
 /// [`both_named`]'s bot at the table.
@@ -590,6 +598,10 @@ pub(crate) fn without_patch(rest: &str) -> (String, Option<&str>) {
 fn council_on(named: &council::agent::Named<'_>, patch: Option<&str>) -> Result<council::agent::Council, String> {
     let Some(patch) = patch else { return named.open() };
     let patch = crate::patch::Patch::open(patch)?;
+    // The outside bot's file has no such header.
+    if let Some(spec) = blueprint::TableBlueprint::spec_of(named.file).ok().flatten() {
+        patch.fits(&spec.menus()?)?;
+    }
     named.open_on(Arc::new(crate::patch::Patched::<dyn council::File> { file: named.open_file()?, patch }))
 }
 

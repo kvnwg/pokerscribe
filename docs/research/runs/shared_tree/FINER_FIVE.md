@@ -1,6 +1,6 @@
 # Which finer cards should `five` get at full size?
 
-**The rule was written on 26 December 2026 at 11:55 UTC, before anything of this test was trained,** and hasn't changed since. (One trial with 300,000 rounds and 6,000 deals ran at 12:10 to try the programs. It isn't counted.) $0. It changes nothing in `DECIDE.md`, `CHOICE.md` or `LAST_WORD.md`: those say whether a tree is bought and which. This page only says which cards `five` would get. If `five` loses its long test (about 13:20 UTC), nobody needs this answer.
+**The rule was written on 26 December 2026 at 11:55 UTC, before anything of this test was trained.** One thing was added at 13:30, before a hand of any set was played: an early look ("Two looks instead of one"). (One trial with 300,000 rounds and 6,000 deals ran at 12:10 to try the programs. It isn't counted.) $0. It changes nothing in `DECIDE.md`, `CHOICE.md` or `LAST_WORD.md`: those say whether a tree is bought and which. This page only says which cards `five` would get. If `five` loses its long test (about 13:20 UTC), nobody needs this answer.
 
 **Like you're five.** The bot can't remember every hand, so it puts hands that are alike into one drawer. The new tree is smaller than the machine has room for, so it could have more drawers. More drawers tell hands apart better, but each drawer gets less practice. Where do more drawers help: after three cards, after four, after five, or nowhere?
 
@@ -54,12 +54,32 @@ The truth lies between. The files after 7 million rounds are played as well, on 
 
 ## The rule
 
-Every figure is among the strangers, minus `k200`, on the same cards. The error over the sets is the usual one (`PLAN.md`): the larger of how far the sets lie apart, and the cards' luck together with 0.2 for the luck of one pair's trainings. **Read once** by `finer_five.py read`, when all 8 sets are in, or at 17:05 UTC with those that are complete. Fewer than 5 sets aren't read.
+Every figure is among the strangers, minus `k200`, on the same cards. The error over the sets is the usual one (`PLAN.md`): the larger of how far the sets lie apart, and the cards' luck together with 0.2 for the luck of one pair's trainings. **Read** by `finer_five.py` when all 8 sets are in, or at 17:05 UTC with those that are complete, and since 13:30 UTC once before that (next section). Fewer than 5 sets aren't read.
 
 0. **The small tree must feel the known step:** 60 groups beat 36 by 2 errors, over the sets played. If not, the test says nothing, and `five` stays at 200 / 200 / 200.
-1. **A row passes** if it is ahead of `k200` by 2.5 errors, and isn't behind `k200` at the weak tables by 2 errors.
+1. **A row passes** if it is ahead of `k200` by 2.5 errors (2.52 with the early look), and isn't behind `k200` at the weak tables by 2 errors.
 2. **None passes:** `five` stays at 200 / 200 / 200.
 3. **Otherwise the row that is furthest ahead is taken.** The one exception: if `flop` passes too, and the furthest is ahead of `flop` by less than one error, `flop` is taken, because it needs 28 GB less.
+
+## Two looks instead of one (added at 13:30 UTC, before a hand of any set was played)
+
+**Why:** the full-size training waits for this answer since 13:25 (the manager, 13:28). The first trainings were running then, nothing had been played. The error of 2.5 is now spent over two looks, so the chance of a wrong yes stays the same (0.62% for each row).
+
+| | Look 1 | Look 2 |
+| --- | --- | --- |
+| **When** | As soon as 5 sets and at least one known step are in, about 15:35 UTC. Whatever is in at that moment is read | All 8 sets, or 17:05 UTC with those that are complete |
+| **A row passes** | Ahead of `k200` by **3.28 errors** (with 6 sets 2.96, with 7 sets 2.71) | Ahead by **2.52 errors** (2.53 or 2.57 if look 1 had 6 or 7 sets) |
+| **"None" at once** | If no row is ahead by even one error. `five` then goes with 200 / 200 / 200 | As the rule says |
+| **The rest of the rule** | As written: the known step by 2 errors, not behind at the weak tables by 2 errors, which row is taken. If a row passes but the known step isn't felt yet, the test goes on | As written |
+
+- **The bars** are Lan and DeMets' with O'Brien-Fleming spending, from `tools/sequential.py`, rounded up. The manager proposed 3.27 and 2.52. I checked them: 3.2702 and 2.5103.
+- **"None" at look 1 can only make a yes rarer,** so it needs no bar of its own.
+- **What it costs, for one row** (reckoned, with an error of 0.10 at the end): a true gain of 0.3 passes 68 times in 100 instead of 69. A true gain of 0.3 is given up at look 1 9 times in 100, one of 0.2 28 times.
+- **What it brings:** with a row that is worth nothing, look 1 ends it 84 times in 100. A gain of 0.4 is seen there 46 times in 100. Otherwise it goes on, and look 2 is no later than it would have been.
+- **If 8 sets are in before look 1 is read,** there is only one look, with 2.5 errors.
+- **With 5 sets the error itself is less well known** than the bars pretend. The floor in it (0.2 for each pair's trainings) keeps it from coming out far too small by chance.
+- **A known step from one set alone** gets the 0.2 for the luck of the trainings too (the reader first left it out there, mended before any row existed).
+- **Nothing has to be left out to be faster:** the early files, which no rule reads, are played after both sets on every machine.
 
 ## Who plays which set: a fifth machine helps (13:12 UTC, before any training that counts had begun)
 
@@ -75,6 +95,7 @@ Sets, seeds, sizes, the rule and the one reading stay as they are. Only the plac
 | 1,319,827 and 828 (837, 838) | machine 4 | `lines/fine-4`, `claude/next-tree-lines-4` |
 
 - **If machine 2 or 3 has begun its own second set all the same, that copy isn't read,** even if the fifth machine's isn't there in time. The reader leaves it out by the folder's name, and it stops if a set appears twice.
+- **On the fifth machine two of the three strangers are others:** `lean` and `third` from the shared tree's lab there, made by the same recipe from other seeds. All four files of a set meet the same strangers, so the differences are as fair as elsewhere (`lines/fine-2-set-2/NOTE.md` on that branch).
 - **The known step (36 and 60 groups) is played after two sets, as before, but no longer both on the writer's machine:** after its set 1 (821), and after machine 2's set 1 (823). On the writer's machine the second one would have ended at about 17:15, last of all and past the reading.
 
 ## What it can see, and what it can't
@@ -82,7 +103,7 @@ Sets, seeds, sizes, the rule and the one reading stay as they are. Only the plac
 - **The error will be about 0.10 (estimated).** A true gain of 0.3 then passes seven times in ten, one of 0.2 three times in ten. From the known step, the finer cards should be worth between 0.03 and 0.4, depending on how fast the gain dies down. **So "none" is a likely answer, and it would mean "probably less than 0.3", not "worth nothing".**
 - **Three rows are asked at once.** If finer cards are worth nothing, the chance that one passes by luck is under 2%.
 - **From the small tree to `five` is a step of faith.** The cards and the practice are like the real thing, the bets aren't: `five` has more sizes after the flop, so telling hands apart may be worth more there. The size of the gain can't be carried over, only which street pays.
-- **No attacker plays.** Whether finer cards give a learner more is left to the exam of the full-size file.
+- **No attacker plays.** Whether finer cards give a learner more is left to the exam of the full-size file. (Since 14:40 UTC the kit's author measures it for fcpa6 with the same small tree and cards, `../next_tree/finer_attack/` on `claude/next-tree-1`. Lab files with 60 groups gave him 3 to 4 more than those with 36. It is one more figure beside this answer and doesn't change the rule.)
 - **The full-size price and memory** of a row with finer cards have to be tried by the kit's dry run again.
 
 ## One more figure, which decides nothing (asked by the manager, 12:29 UTC)
@@ -146,6 +167,13 @@ On machine 2, with the known step:
 M=2 SETS=1 KNOWN=1 setsid nohup bash docs/research/runs/shared_tree/finer_five.sh > ~/finer-five.txt 2>&1 < /dev/null &
 ```
 
- On machines 2 and 3 the leftover games of `six`, which no rule reads, are stopped for this and go on at the very end. The rows go unread to `claude/next-tree-lines-$M`, folder `shared_tree/lines/fine-$M`.
+- **If machine 2 already runs without `KNOWN=1`** (it started at 13:10:49, a minute before this line was pushed): let it go on. When its branch says "set 1 of 1 played", stop the program there, pull, and start the line above. It skips what is done and adds the known step.
+- **The card tables of `flopturn` and `flopriver`** couldn't be compared on machines 2 and 4, because my sums came later than their build. This says it afterwards, at any time, and must print nothing (pull first):
+
+```
+cat ~/next-tree-lab/fine/tables/flop{turn,river}/sums | grep -vxFf docs/research/runs/shared_tree/finer_five.txt
+```
+
+On machines 2 and 3 the leftover games of `six`, which no rule reads, are stopped for this and go on at the very end. The rows go unread to `claude/next-tree-lines-$M`, folder `shared_tree/lines/fine-$M`.
 
 Seeds: 1,319,821 to 1,319,840, "five-finer-cards" in `docs/research/seeds.json`. 821 to 828 are the trainings (two a machine), 831 to 838 their games, 840 trials, which are never counted.
