@@ -437,6 +437,21 @@ The same cards for both patches, bb/100 more than the plain `big-tree`:
 - **What is left is mostly not the patch's to win:** a learner with many sizes only after the flop takes 257 ± 4 from the plain file, and there our file plays on as before.
 - **Changed at 09:17 UTC, before any hand of it was read:** question 7 is played with the reading rule `tiny-first` instead of `tiny-check`, because that is the form now proposed (`claude/people-kind-1`, 2bbcfe5c3; the manager's words of 09:16). The order is now: this learner, LBR6-wide-T, the weak tables under the council, then many sizes only before the flop, and last the rest of 1.3.
 
+**Question 7, read at 09:28 UTC: with the patch and `tiny-first` together a new learner finds next to nothing.** Many sizes everywhere, a million hands, against five of the file with both, bb/100:
+
+| Five of | The learner wins |
+| --- | --- |
+| The plain file | 488 ± 9 |
+| The file with `tiny-first` alone (`../adapting/README.md`) | 372 ± 12 |
+| The file with the patch alone | 339 ± 6 |
+| **The file with both** | **+11 ± 11** (two trainings: +22 and 0) |
+| For comparison: a learner who only has our own sizes, the plain file | -19 ± 1 |
+
+- **98% of the hole is gone.** The two holes were alternatives for the learner: with only one of them closed it lives from the other.
+- If it always makes its likeliest move it wins 56 ± 9 (524 from the plain file).
+- **Checked that the learner wasn't broken:** as many updates as ever, no illegal move. And two learners who had learned to win 340 from the file with the patch alone lose 74 ± 10 and 85 ± 9 against both (20,000 deals each).
+- **What this doesn't say.** A million hands and two trainings are what a new learner finds, not the most that there is. A learner with ten million hands won 568 instead of 488 from the plain file, so ten million against both is the next honest question. Bets of the learner's grid only; the hole finder's perfect opponent asks the sharper question.
+
 ## Seeds
 
 Block 1,319,001 to 1,319,040, "preflop-search", in `docs/research/seeds.json`, registered before the first counted hand.
