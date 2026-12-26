@@ -1,6 +1,6 @@
 # The exam for a bot that thinks (25 and 26 December 2026, $0)
 
-**Status: the trial is playing, 7 of its 22 rows are in (26 December, 01:37 UTC).** Nothing here is a verdict about a bot, and no rule of the exam changes by this page. At its end stands a proposal for the owner.
+**Status: the trial is playing, 10 of its 23 rows are in (26 December, 02:05 UTC).** Nothing here is a verdict about a bot, and no rule of the exam changes by this page. At its end stands a proposal for the owner.
 
 ## In plain words
 
@@ -11,7 +11,8 @@
 **Does it work?** So far yes:
 
 - A bot that changes nothing reads exactly zero, on a million hands.
-- Two bots that we know to be bad read the same as in plain play: +37.7 against +37.4 for the one that only beats its own copies, and -16.4 against -16.4 for the one we broke on purpose.
+- Bots that we know read the same as in plain play: +37.7 against +37.4 for the one that shines among its own copies, -16.4 against -16.4 for the one we broke on purpose, +13.2 against +14.5 for our council.
+- One thing isn't shown yet: that this way also catches the bot that beats only its own copies. On our small lab file that bot wins among strangers too, in both ways of counting. The real best file has to say it, and that takes a few minutes on a machine that has it.
 - Real search needs 20 to 50 times fewer hands than plain play for the same certainty, and about half of the thinking can be saved on top.
 
 **What it costs.** For one table and a certainty of ± 0.5 big blinds per 100 hands: about 8 to 24 core hours, **$0.30 to $0.90**, where plain play needs about $37. A whole exam as strict as today's comes to about **$4 to $10** without the attackers. Those are being measured now.
@@ -145,6 +146,8 @@ Rules:
 
 8. **Added on 26 December, 01:36 UTC, after the rows of `search` among strangers and copies and the helper's part 2 had been read, and before either new row was played.** The chips say too little in the short rows of `search`, and two of the five are apart by 2 errors. So the same search code is held against chips in numbers, with settings that are quick: `quick` thinks a twentieth of the rounds, `river` only thinks on the last card. They are worse bots, which doesn't matter here. Rule 2 counts for both: apart by 3 errors or more, and the instrument has failed.
 
+9. **Added on 26 December, 02:05 UTC, before it is played.** `thinker` on our real best file, `big-tree`, among five of the outside bot, where a machine has both. The exam knows this answer in kind: on R+ it lost -10.62 ± 0.68 against the stranger. It must come out **below 0 by 2.5 errors or more**, and agree with its chips by rule 2. If it wins clearly there, forks don't catch this bad bot, and the proposal falls.
+
 | Seed | Table | Bots | Hands a number | Numbers | Pairs of play-outs |
 | --- | --- | --- | --- | --- | --- |
 | 1,318,970 | Five copies of B | `thinker`, `same` | 1,000 | 1,000 | 300 |
@@ -160,6 +163,7 @@ Rules:
 | 1,318,987 | `amateur`, `formula`, `learned`, each, if the night is long enough | `council`, and `both`: the same council with `search` wherever it would play as the file | 300 | 40 | 300 |
 | 1,318,984 to 1,318,986 | As 974 to 976, the repeat | `search` | the same | the same | 1,000 |
 | 1,318,980 | Five of S | `quick` | 500 | 200 | 300 |
+| 1,318,982 | Five of the outside bot, `big-tree` in the seat (a helper) | `thinker`, `same` | 1,000 | 500 | 300 |
 | 1,318,981 | `amateur` | `river` | 2,000 | 250 | 300 |
 
 `trial.sh` plays them, and `read.py` reads them. The main machine plays 970 to 976 and 978. The rest can go to helpers, each with `PART=N bash helper.sh`:
@@ -181,17 +185,21 @@ Each row read once when it was complete, bb/100 more than the plain file B in th
 | --- | --- | --- | --- | --- | --- | --- |
 | `thinker` among copies | 1,000,000 | **+37.65 ± 0.28** | +37.41 ± 0.84 | +0.24 ± 0.80 | 2.80, 8.38 | 314,000, 2.8 million |
 | `big-pot` among copies | 100,000 | **-16.42 ± 0.38** | -16.44 ± 1.57 | +0.02 ± 1.55 | 1.21, 4.98 | 59,000, 1.0 million |
+| `thinker` among strangers | 1,000,000 | **+12.41 ± 0.24** | +13.86 ± 0.84 | -1.46 ± 0.81 | 2.44, 8.36 | 238,000, 2.8 million |
+| `council` at `formula` | 90,000 | **+13.17 ± 0.61** | +14.45 ± 1.43 | -1.27 ± 1.26 | 1.82, 4.30 | 132,000, 739,000 |
 | `search` among strangers | 5,000 | **+3.96 ± 1.32** | +8.31 ± 8.84 | -4.35 ± 8.92 | 0.93, 6.25 | 35,000, 1.6 million |
 | `search` among copies | 5,000 | **+6.05 ± 1.68** | -16.90 ± 11.39 | +22.95 ± 11.48 | 1.19, 8.05 | 57,000, 2.6 million |
+| `search` at `formula` | 3,000 | +3.04 ± 2.08 | +10.21 ± 14.13 | -7.17 ± 14.04 | 1.14, 7.74 | 52,000, 2.4 million |
 | Another training, played by a helper: `search` at `formula` | 3,000 | -1.64 ± 2.26 | +19.94 ± 10.44 | -21.58 ± 9.86 | 1.24, 5.72 | 61,000, 1.3 million |
 | The same at `amateur` | 3,000 | -0.13 ± 3.00 | -4.92 ± 13.48 | +4.78 ± 12.85 | 1.65, 7.39 | 108,000, 2.2 million |
 | The same at `learned` | 3,000 | +2.63 ± 1.85 | +1.77 ± 15.50 | +0.86 ± 15.35 | 1.01, 8.49 | 41,000, 2.9 million |
 
-`same` read exactly 0 on all 1,000,000 hands, and `odd` was 0 in every row.
+`same` read exactly 0 on all 2,000,000 hands, and `odd` was 0 in every row.
 
 What it says so far:
 
-- **Rule 2 holds where it can be asked sharply.** `thinker` and `big-pot`, with real numbers of hands, are apart by 0.3 and 0.0 errors. In the short rows of `search` the chips are too noisy to say much; the largest gaps there are 2.0 errors (copies) and 2.2 (`formula`, the repeat), on opposite sides. Five short rows with two such gaps is more than one would like, so two rows more hold search itself against chips in numbers (rule 8).
+- **Rule 2 holds.** The four rows with chips in numbers (`thinker` twice, `big-pot`, `council`) are apart by 0.3, 1.8, 0.0 and 1.0 errors. In the short rows of `search` the chips are too noisy to say much; the largest gaps there are 2.0 errors (copies) and 2.2 (`formula`, the repeat), on opposite sides. Two rows more hold search itself against chips in numbers (rule 8).
+- **One expectation of mine was not met: `thinker` clearly wins among strangers here, +12.41.** It is not the counting, the chips say the same. It is the lab file. B has 10 card groups, so there is much that any thinking repairs. The audit had seen this (`../../audit_2026_12_23/APPENDIX.md`: with 10 groups the thinker keeps +4.0 ± 2.6 and +6.6 ± 4.0 among strangers, with 200 groups it loses), and I overlooked it when I wrote the table. **So this trial hasn't shown yet that the forks catch the bad bot that beats only its own copies.** That needs a file with 200 groups in the seat: rule 9. It also means that a win of `search` among strangers on this lab file promises nothing for `big-tree`.
 - **Search among copies is clearly positive** (3.6 errors), as it had to be, and so it is among these strangers (3.0).
 - **At the weak tables the repeat shows nothing clear:** the three together +0.29 ± 1.39. "Positive over the three together" isn't met there. The main machine's own three tables follow.
 - **A few hands make most of the noise.** In 5,000 hands the ten largest forks hold about 70% of it. They come from pots that were big from the start, and those cost next to no thinking. That is why looking less often at small pots saves half.
@@ -206,7 +214,7 @@ The block 1,318,961 to 1,319,000, "exam-thinker" in `../../../seeds.json`. Weak 
 | 1,318,963 and 1,318,964 | The training of B and S |
 | 1,318,965 | B's leaf tables |
 | 1,318,966 to 1,318,969 | Practice and the tests. Never counted |
-| 1,318,970 to 1,318,981, 1,318,984 to 1,318,987 | The trial, by the table above |
+| 1,318,970 to 1,318,982, 1,318,984 to 1,318,987 | The trial, by the table above |
 | 1,318,988 to 1,318,999 | The helpers' own lab files, three for each part: B, its leaf tables, S (`helper.sh`) |
 | The rest | Held |
 
