@@ -1087,6 +1087,14 @@
       "date": "2026-12-25"
     },
     {
+      "name": "exam-thinker-review",
+      "milestone": "later",
+      "seeds": [1319401, 1319420],
+      "use": "The independent review of the plan for a thinking bot's exam (docs/research/runs/exam/thinker/REVIEW.md, $0). Lab files of its own: 1,319,401 (the base's training), 1,319,402 (its leaf tables), 1,319,403 (the stranger's training). Made-up bots through the plan's program against chips: 1,319,404 to 1,319,411, 1,319,416 and 1,319,420. Where the dealt hand ranks among those believed in: 1,319,418 (practice, and the exact checks of council with something under it), 1,319,419, 1,319,420. The bad bots at the tables: 1,319,413, against the attackers: 1,319,414. The hole finder's own test (docs/research/runs/exam/thinker/holes/): 1,319,412, BR6 and the forks beside it 1,319,415 (rows of forks were begun on both, stopped and never read). Made-up exams: 1,319,417. Weak players come from the exam's tuning range: 1,316,601.",
+      "registered_in": "docs/research/runs/exam/thinker/REVIEW.md",
+      "date": "2026-12-26"
+    },
+    {
       "name": "lab-search",
       "milestone": "later",
       "seeds": [1319281, 1319320],
@@ -1130,8 +1138,8 @@
       "name": "cheaper-safety",
       "milestone": "later",
       "seeds": [1318841, 1318880],
-      "use": "Is there a cheaper way for the council to stay safe than a flat price a hand (docs/research/runs/council/cheaper_safety/README.md, $0, on the lab file): acting weak 1,318,841, the strikes 1,318,842, the payers 1,318,843; the weak tables' cards 1,318,851 (formula), 1,318,852 (amateur), 1,318,853 (learned), 1,318,854 (the blind kind gut), 1,318,855 (the folk's open people); held for a second step on fresh cards 1,318,861 to 1,318,868; practice and speed, never counted, 1,318,879 and 1,318,880; the rest held. The weak players are the exam's tuning people of 1,316,671 and the folk's open tables 1,317,849, as in council-planner; who acts weak acts like 1,316,627. Registered before any of them is used. Its page docs/research/runs/council/cheaper_safety/README.md is on claude/cheaper-safety-1 until that study reaches main.",
-      "registered_in": "docs/research/MANAGER.md",
+      "use": "Is there a cheaper way for the council to stay safe than a flat price a hand (docs/research/runs/council/cheaper_safety/README.md, $0, on the lab file): acting weak 1,318,841, the strikes 1,318,842, the payers 1,318,843; the weak tables' cards 1,318,851 (formula), 1,318,852 (amateur), 1,318,853 (learned), 1,318,854 (the blind kind gut), 1,318,855 (the folk's open people); held for a second step on fresh cards 1,318,861 to 1,318,868; practice and speed, never counted, 1,318,879 and 1,318,880; the rest held. The weak players are the exam's tuning people of 1,316,671 and the folk's open tables 1,317,849, as in council-planner; who acts weak acts like 1,316,627. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/council/cheaper_safety/README.md",
       "date": "2026-12-25"
     },
     {
@@ -1146,8 +1154,8 @@
       "name": "council-river",
       "milestone": "later",
       "seeds": [1319161, 1319200],
-      "use": "River search that takes the other player's hands from the council's models (docs/research/runs/council_river/README.md, $0): cards with big-tree in the seat 1,319,171 (formula), 1,319,172 (amateur), 1,319,173 (learned), 1,319,174 (five of the file itself); held for the lab file 1,319,161 to 1,319,164 in the same order; practice and speed, never counted, 1,319,199 and 1,319,200; the rest held. The weak players are the exam's tuning people of 1,316,671, sessions from 700 on, practice from 900 on. Registered before any of them is used. Its page docs/research/runs/council_river/README.md is on claude/cheaper-safety-1 until that study reaches main.",
-      "registered_in": "docs/research/MANAGER.md",
+      "use": "River search that takes the other player's hands from the council's models (docs/research/runs/council_river/README.md, $0): cards with big-tree in the seat 1,319,171 (formula), 1,319,172 (amateur), 1,319,173 (learned), 1,319,174 (five of the file itself); held for the lab file 1,319,161 to 1,319,164 in the same order; practice and speed, never counted, 1,319,199 and 1,319,200; the rest held. The weak players are the exam's tuning people of 1,316,671, sessions 700 to 899 and from 1,000 on, practice 900 to 999; and those of 1,316,700 for one check against the old truth test's rows. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/council_river/README.md",
       "date": "2026-12-26"
     },
     {
@@ -1194,8 +1202,8 @@
       "name": "adapting",
       "milestone": "later",
       "seeds": [1319241, 1319280],
-      "use": "Opponents who learn our bot's habits while they play (docs/research/runs/adapting/README.md on claude/people-kind-1, $0). Given out in its own plan before use.",
-      "registered_in": "docs/research/MANAGER.md",
+      "use": "How much opponents who learn while they play win from our best bot, big-tree with today's council (docs/research/runs/adapting/PLAN.md, $0). The learner ABR6 against five of a file: trainings 1,319,241 to 1,319,248, the evaluation's deals 1,319,249. People who turn their habits: cards 1,319,250, with habits turned from the first hand 1,319,251, over very long sessions 1,319,252, with the costliest habits 1,319,253. Practice and speed, never counted: trainings 1,319,276 to 1,319,279, cards and deals 1,319,280; the rest held. The people are the folk's tuning people of 1,317,857, for practice 1,317,858. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/adapting/PLAN.md",
       "date": "2026-12-26"
     },
     {
@@ -1203,14 +1211,6 @@
       "milestone": "later",
       "seeds": [1319321, 1319360],
       "use": "Search in pots of three and more on big-tree: the ban's four points and what it is worth (docs/research/runs/big_pots/README.md on claude/big-pots-1, $0). Given out in its own plan before use.",
-      "registered_in": "docs/research/MANAGER.md",
-      "date": "2026-12-26"
-    },
-    {
-      "name": "exam-thinker-review",
-      "milestone": "later",
-      "seeds": [1319401, 1319420],
-      "use": "The independent review of the exam for a bot that thinks (docs/research/runs/exam/thinker/REVIEW.md on claude/exam-thinker-review-1, $0).",
       "registered_in": "docs/research/MANAGER.md",
       "date": "2026-12-26"
     },
@@ -1234,7 +1234,7 @@
       "name": "one-bot",
       "milestone": "later",
       "seeds": [1319481, 1319520],
-      "use": "The council and full search in one bot at the three weak kinds, on big-tree (claude/one-bot-1, $0).",
+      "use": "The one bot with the council and full search (docs/research/runs/one_bot/README.md on claude/one-bot-1, $0). 1,319,481 formula, 1,319,482 amateur, 1,319,483 learned: the first real figures on big-tree; 1,319,484 practice, never counted; 1,319,485 and 1,319,486 tests of the engine; 1,319,487 acting weak at five councils, 1,319,488 the strikes at five open bots, 1,319,489 the council among five that think, 1,319,490 to 1,319,492 practice and seconds a move, never counted (safety.sh, tools/play/seconds_a_move.py). The rest is given out in its page before use. The weak players come from the exam's tuning range alone (1,316,700).",
       "registered_in": "docs/research/MANAGER.md",
       "date": "2026-12-26"
     },
@@ -1242,7 +1242,7 @@
       "name": "exam-thinker-2",
       "milestone": "later",
       "seeds": [1319521, 1319550],
-      "use": "The exam for a bot that thinks: a bad bot must be refused, and forks against chips in 24 million hands (claude/exam-thinker-1, parts 5 and 6, $0).",
+      "use": "The same page, the rows added on 26 December 2026 after the review's first page ($0). A quick bot against its chips in large numbers 1,319,521 (strong files) and 1,319,522 (formula). A bad example, chips alone 1,319,523 and 1,319,525, then the forks 1,319,524 and 1,319,526. The quick thinker on big-tree at the weak tables 1,319,527 to 1,319,529. Council with search against the council 1,319,530 to 1,319,533. Lab files of the helpers' parts 5 and 6: 1,319,535 to 1,319,540. The rest held.",
       "registered_in": "docs/research/runs/exam/thinker/README.md",
       "date": "2026-12-26"
     },
@@ -1268,6 +1268,22 @@
       "seeds": [1319761, 1319780],
       "use": "What the two free rules for small bets cost among strangers, at the weak tables and against the attackers, on lab files ($0). Machines 2, 4 and 3 use 1,319,761 to 772.",
       "registered_in": "docs/research/runs/adapting/small_bets_lab/README.md",
+      "date": "2026-12-26"
+    },
+    {
+      "name": "holes",
+      "milestone": "later",
+      "seeds": [1319741, 1319760],
+      "use": "The hole finder on the real best file and on the thinker (docs/research/runs/exam/thinker/holes/README.md, $0): `cut2` made from big-tree 1,319,741 (its gain 1,319,742); the plain file outright, with the one-blind bet and other odd sizes, beside the reading rule tiny-check 1,319,743; somebody who plays as the file but for one habit, among five of the file and five with tiny-check 1,319,744; the thinkers `full` and D 1,319,745 (their gain 1,319,746); speed and practice, never counted, 1,319,760; the rest held. Given by the manager on 26 December, before any of them is used.",
+      "registered_in": "docs/research/runs/exam/thinker/holes/README.md",
+      "date": "2026-12-26"
+    },
+    {
+      "name": "council-own-plan",
+      "milestone": "later",
+      "seeds": [1319681, 1319710],
+      "use": "The council's play-outs with our own file as a fifth plan (docs/research/runs/council/own_plan/README.md, $0): the tables' cards 1,319,681 (formula), 1,319,682 (amateur), 1,319,683 (learned), 1,319,684 (the folk's open people), 1,319,685 (copies of big-tree), 1,319,686 (the outside bot), 1,319,687 held for the blind kind gut; acting weak 1,319,688, the strikes 1,319,689, the ways of paying 1,319,690, the planner at live councils 1,319,691; practice and speed, never counted, 1,319,709 and 1,319,710; the rest held. The weak players are the exam's tuning people of 1,316,671 and the folk's open tables 1,317,849, sessions 2,000 to 2,799, practice 2,900 on; who acts weak acts like 1,316,627. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/council/own_plan/README.md",
       "date": "2026-12-26"
     }
   ]

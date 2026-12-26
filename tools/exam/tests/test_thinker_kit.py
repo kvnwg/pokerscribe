@@ -1,0 +1,350 @@
+"""The kit for a bot that thinks (docs/research/runs/exam/thinker/kit/kit.py): its rule on made-up rows."""
+import copy
+import importlib.util
+import json
+import os
+import random
+import sys
+
+import pytest
+
+from tools.exam import job as J
+from tools.exam import make_config as MC
+from tools.exam import read as R
+
+KIT = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "thinker", "kit")
+
+
+def program(name):
+    spec = importlib.util.spec_from_file_location("thinker_" + name, os.path.join(KIT, name + ".py"))
+    made = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(made)
+    return made
+
+
+K = program("kit")
+with pytest.MonkeyPatch.context() as patch:
+    patch.setitem(sys.modules, "kit", K)
+    A = program("attackers")
+
+
+@pytest.fixture
+def cfg(monkeypatch):
+    for name in ("PRACTICE", "SMALL", "SETTINGS", "SHARE", "W"):
+        monkeypatch.delenv(name, raising=False)
+    return {**K.settings(), **dict.fromkeys(K.BESIDE)}        # What others found beside the exam is put in by the tests that ask about it.
+
+
+def rows(cfg, better, spread=1.2, sessions=40):
+    """Rows of every part. ``better``: what search adds at a table (``strong``, ``weak``, a table's or a part's name), in bb/100. The noise is made to be small
+    beside the rule, and its mean is exactly 0."""
+    cfg = copy.deepcopy(cfg)
+    cfg["sessions"] = dict.fromkeys(cfg["sessions"], sessions)
+    got, rng = {}, random.Random(1)
+    usual = {"cut": 0.5, "mended": 0.3, "beside": 25.0, "strong": 0.0, "weak": 0.0, "alone": 0.0, "fcpa6": 0.0, "wide-t": 0.0, "check-bad": -9.0, "check-strong": 3.0, "check-weak": 8.0}
+    for name, part in K.parts(cfg).items():
+        if "again" in part:
+            got[name] = ([K.made_by(cfg)], {k: {**copy.deepcopy(got[part["again"]][1][k]), "seconds": 9.0} for k in range(part["sessions"])})
+            continue
+        kind = "weak" if part["table"] in cfg["weak"] else part["kind"]
+        x = next({**usual, **better}[k] for k in (name, name[:-2], *([part["table"]] if part["kind"] in ("strong", "weak") else []), kind) if k in {**usual, **better})
+        noise = [rng.gauss(0, spread) for _ in range(sessions)]
+        noise = [n - sum(noise) / sessions for n in noise]
+        out = {}
+        for k in range(sessions):
+            def arm(value, loud=0.0):
+                won = part["hands"] * (value + noise[k])
+                return {"chips": won + loud, "ways": [0.0, won, won], "odd": 0, "forks": 3, "thinking": 1.0}
+            zero = {"chips": 0, "ways": [0, 0, 0], "odd": 0, "forks": 0, "thinking": 0}
+            loud = part["hands"] * 5.0 * (-1) ** k
+            council = {**zero, "chips": 100.0, "ways": [0, 100.0, 100.0], "forks": 1}
+            both = arm(x, loud)
+            both = {**both, "chips": both["chips"] + 100.0, "ways": [w + 100.0 for w in both["ways"]]}
+            cut = arm({**usual, **better}.get("cut " + kind, usual["cut"]) * (-1 if kind == "alone" else 1))
+            cut = {**cut, "ways": [w + 100.0 for w in cut["ways"]]}
+            mended = arm({**usual, **better}["mended"])
+            mended = {**mended, "ways": [w + 100.0 for w in mended["ways"]]}
+            by_name = {"council": council, "both": both, "same": zero, "cut": cut, "mended": mended}
+            arms = [by_name.get(name, arm(x, loud)) for name in K.names_of(cfg, part)] if part["kind"] not in ("attack", "check") else [arm(x, loud)]
+            out[k] = {"number": k, "hands": part["hands"], "seconds": 1.0, "file": -9.0 * part["hands"], "arms": arms, "each": [[] for _ in arms]}
+        got[name] = ([K.made_by(cfg)], out)
+    return cfg, got
+
+
+def said(cfg, better, **more):
+    cfg, got = rows(cfg, better, **more)
+    figs, wrong, _ = K.measured(cfg, got, K.parts(cfg))
+    assert not wrong
+    return K.verdict(cfg, figs)
+
+
+def test_the_rule_is_the_exams(cfg):
+    assert (K.CLEAR, K.STRANGER, K.Z95, K.ATTACK) == (R.WIN, R.STRANGER, R.Z95, R.LOOKS[-1][1])
+    file, lim = R.KINDS["file"], cfg["limits"]
+    assert (lim["weak"], lim["strong"], lim["alone"]) == (file["weak"], file["strong"], -file["strong"])
+    # fcpa6: half of the exam's limit over the fixed file, but over today's best (the owner's line 5 in PLAN.md).
+    assert (lim["fcpa6"], lim["wide-t"]) == (R.LIMITS["fcpa6"] / 2, R.LIMITS["wide-t"])
+    assert tuple(cfg["weak"]) == R.WEAK and len(cfg["full strangers"]) >= R.FULL_STRANGERS
+    with open(MC.TODAYS_COUNCIL, encoding="utf-8") as f:
+        assert cfg["council"] == json.load(f)["options"]
+    assert cfg["cards"]["k200"]["sha256"] == MC.K200
+    with open(MC.SECOND, encoding="utf-8") as f:
+        second = json.load(f)
+    assert cfg["cards"]["k200-second"]["sha256"] == second["cards"]
+    assert MC.kept()["stranger"]["cards"] == cfg["cards"]["k10"]["sha256"] and MC.kept()["stranger"]["sha256"] == cfg["files"]["small"]["sha256"]
+
+
+def test_who_passes(cfg):
+    assert said(cfg, {})[0] == "don't adopt"
+    assert said(cfg, {"strong": 2.0})[0].startswith("passes")
+    assert said(cfg, {"weak": 2.0})[0].startswith("passes")
+    assert said(cfg, {"strong": -2.0, "weak": 5.0})[0] == "don't adopt"
+    one_kind = said(cfg, {"strong": 2.0, "learned": -3.0})
+    assert one_kind[0] == "don't adopt" and any(w.startswith("learned") for w in one_kind[1])
+    # Clear in one test only, and clear among copies of the file only.
+    assert said(cfg, {"strong": 2.0, **{f"{t}-2": 0.1 for t in cfg["strong"]}})[0] == "don't adopt"
+    assert said(cfg, {"copies": 9.0, **{t: -0.1 for t in cfg["strangers"]}})[0] == "don't adopt"
+
+
+def test_the_other_seating_and_the_attackers_can_only_refuse(cfg):
+    assert said(cfg, {"strong": 2.0, "alone": 1.5})[0] == "don't adopt"
+    assert said(cfg, {"alone": -5.0, "fcpa6": -5.0, "wide-t": -9.0})[0] == "don't adopt"
+    for a, much in (("fcpa6", 5.1), ("wide-t", 15.0)):
+        verdict = said(cfg, {"strong": 2.0, a: much})
+        assert verdict[0] == "don't adopt" and any(w.startswith(a) for w in verdict[1])
+
+
+def test_it_says_nothing_if_its_own_check_fails(cfg):
+    assert said(cfg, {"strong": 2.0, "check-bad": 0.5})[0] == "the exam says nothing"
+    cfg, got = rows(cfg, {"strong": 2.0})
+    for r in got["check-weak"][1].values():
+        r["arms"][0]["chips"] += 40.0 * r["hands"]
+    figs, wrong, _ = K.measured(cfg, got, K.parts(cfg))
+    assert not wrong and K.verdict(cfg, figs)[0] == "the exam says nothing"
+
+
+def test_nothing_is_read_before_all_is_there_and_right(cfg):
+    cfg, whole = rows(cfg, {"strong": 2.0})
+    assert "passes" in K.page(cfg, whole)
+
+    def broken(change):
+        got = copy.deepcopy(whole)
+        change(got)
+        return K.page(cfg, got)
+
+    for change, word in ((lambda g: g.pop("bot-2"), "0 of 40"), (lambda g: g["bot-2"][1].pop(7), "39 of 40"),
+                         (lambda g: g["bot-2"][1][7]["arms"][1].update(odd=1), "something else"),
+                         (lambda g: g["bot-2"][1][7]["arms"][2].update(chips=0.01), "second name"),
+                         (lambda g: g["bot-2"][0][0].update(engine="another"), "different settings or engines")):
+        text = broken(change)
+        assert "No verdict" in text and word in text and "±" not in text
+
+
+def test_the_first_lines_say_whether_anybody_looked_for_holes(cfg):
+    whole, got = rows(cfg, {"strong": 2.0})
+    text = K.page(whole, got).split("\n")
+    assert text[2].startswith("**Nobody has looked for hidden holes in this bot.**") and "won clearly against strong players and weaker players" in text[2]
+    whole, got = rows(cfg, {"strong": 2.0, "cut weak": -4.0})
+    text = K.page(whole, got).split("\n")
+    assert "can't play against a bot that thinks" in text[2] and "refused it" in text[2] and text[4].startswith("- formula: -4.00")
+    assert "passes" in text[0], "what becomes of `cut` says something about the exam, not about the bot"
+
+
+def test_the_first_lines_say_what_the_attackers_made_of_the_file_with_holes(cfg):
+    whole, _ = rows(cfg, {"strong": 2.0})
+
+    def first(**asked):
+        whole["cut and the attackers"] = {a.replace("_", "-"): f for a, f in asked.items()} or None
+        return K.page(whole, rows(whole, {"strong": 2.0})[1]).split("\n")
+
+    assert "Not both attackers have been asked" in first()[2] and "Not both attackers have been asked" in first(wide_t=[1.0, 4.0])[2]
+    text = first(fcpa6=[0.5, 2.0], wide_t=[2.0, 4.0])
+    assert text[2].startswith("**Nobody has looked") and "let it pass too (fcpa6 wins +0.50 ± 2.00 more than from today's best, wide-t wins +2.00 ± 4.00 more than from the fixed file)." in text[2]
+    # What was found on 26 December.
+    text = first(fcpa6=K.settings()["cut and the attackers"]["fcpa6"], wide_t=K.settings()["cut and the attackers"]["wide-t"])
+    assert "no table refused it, but fcpa6 did" in text[2] and text[4].startswith("- fcpa6: he wins +4.68 ± 0.77 more from it than from today's best, the limit is 5")
+    # Over his limit only because the figure is rough: he has found nothing.
+    assert first(fcpa6=[1.3, 2.4], wide_t=[2.0, 4.0])[2].startswith("**Nobody has looked")
+    text = first(fcpa6=[0.5, 2.0], wide_t=[12.5, 4.0])
+    assert "no table refused it, but wide-t did" in text[2] and text[4].startswith("- wide-t: he wins +12.50 ± 4.00 more from it") and not text[5].startswith("- fcpa6")
+
+
+def test_what_comes_in_later_stands_on_the_page_and_mixes_no_rows(cfg):
+    whole, got = rows(cfg, {"strong": 2.0})
+    text = K.page(whole, got)
+    assert "Not played yet: somebody who knows this bot and fools the council's notes" in text
+    whole.update({"somebody who fools the notes": "he wins nothing.", "hole finder": "it found 0.3 bb a hand."})
+    later = K.page(whole, got).split("\n")
+    assert later[0] == text.split("\n")[0] and "Not played yet" not in later[4] and "he wins nothing." in later[4]
+    assert later[2].startswith("**A perfect opponent has looked for hidden holes in this bot:** it found 0.3 bb a hand. The tables of this exam don't see such holes")
+    assert "Nobody has looked" not in "\n".join(later)
+
+
+def test_people_who_bet_the_least_stand_beside_the_exam(cfg, tmp_path, monkeypatch):
+    monkeypatch.setenv("W", str(tmp_path))
+    text = {much: K.page(*rows(cfg, {"strong": 2.0, "beside": much})) for much in (25.0, -25.0)}
+    line = next(x for x in text[25.0].split("\n") if x.startswith("**People who bet the least"))
+    assert "This bot wins +16.33 ± " in line and "today's best -8.67 ± 0.00, the plain file -9.00 ± 0.00" in line and "wins **+25.00 ± " in line
+    assert text[25.0].split("\n")[0] == text[-25.0].split("\n")[0], "it decides nothing"
+    whole, got = rows(cfg, {"strong": 2.0})
+    got["tiny"][1].pop(3)
+    assert "passes" in K.page(whole, got) and "not played whole, so not read" in K.page(whole, got), "and nothing waits for it"
+    said = K.command(cfg, K.parts(cfg)["tiny"], 0, 4, {"deals": 1000, "players": [1, 2], "people": 3}, "forks", 4)
+    of = lambda key: said[said.index(key) + 1]
+    assert (of("--table"), of("--players"), of("--ways")) == ("folk:tiny", "3", "own")
+
+
+def test_a_mend_may_sit_in_the_candidate_alone(cfg, tmp_path, monkeypatch):
+    """Everything that is held against the bot stays today's best's: the file that plays on, the attackers' other half and `cut`."""
+    monkeypatch.setenv("W", str(tmp_path))
+    seeds, all_ = {"deals": 1000, "players": [1, 2], "people": 3}, K.parts(cfg)
+    of = lambda name, key: (lambda c: c[c.index(key) + 1])(K.command(cfg, all_[name], 0, 4, seeds, "forks", 4))
+    before = {name: (of(name, "--plain"), of(name, "--table"), of(name, "--arms").split(",")) for name in all_}
+    assert not K.mended(cfg) and all(cfg["candidate"][k] == cfg[k] for k in ("council", "read"))
+    cfg["candidate"]["read"] += "+tiny-check"
+    assert K.mended(cfg)
+    for name, (plain, table, arms) in before.items():
+        now = of(name, "--arms").split(",")
+        assert (of(name, "--plain"), of(name, "--table")) == (plain, table)
+        kept = [K.names_of(cfg, all_[name]).index(x) for x in ("council", "same", "cut", "thinker") if x in K.names_of(cfg, all_[name])]
+        assert [now[i] for i in kept] == [arms[i] for i in kept], "nothing but the candidate changes"
+        if all_[name]["kind"] != "check":
+            both = now[K.names_of(cfg, all_[name]).index("both")]
+            council, searcher = both.removeprefix("both:").split("|")
+            reads = [x.split("read=")[1].split("&")[0] for x in (council, searcher)]
+            assert reads == ["never-all-in+near-all-in+tiny-check"] * 2, "one file and reading for both"
+            assert "mended" not in K.names_of(cfg, all_[name]) or now[-1] == council
+    whole, got = rows(cfg, {"strong": 2.0})
+    text = K.page(whole, got)
+    assert "passes" in text and "| Without search |" in text
+    assert next(x for x in text.split("\n") if x.startswith("| **All strong files**")).endswith("| | +0.30 ± 0.07 |")
+    assert ", +0.30 ± " in next(x for x in text.split("\n") if x.startswith("**People who bet the least"))
+
+
+def test_every_try_is_named(cfg):
+    whole, got = rows(cfg, {"strong": 2.0})
+    assert "This bot's first try." in K.page(whole, got)
+    whole["tries before"] = ["26 December, refused by amateur"]
+    got = {name: ([K.made_by(whole)], x) for name, (_, x) in got.items()}
+    assert "This bot's try number 2. Before it: 26 December, refused by amateur." in K.page(whole, got)
+
+
+def test_what_is_played_twice_comes_out_the_same(cfg):
+    whole, got = rows(cfg, {"strong": 2.0})
+    assert "again-formula-1" in got and "passes" in K.page(whole, got), "other times are no difference"
+    got["again-formula-1"][1][3]["arms"][1]["ways"][1] += 0.01
+    text = K.page(whole, got)
+    assert "No verdict" in text and "formula-1: 1 of" in text and "different on another machine" in text
+
+
+def test_fcpa6_plays_the_same_first_round_in_both_halves(cfg, tmp_path, monkeypatch):
+    """The plain file's, unless the settings name another file. His limit then stands against the plain file, never against a figure of another first round."""
+    monkeypatch.setenv("W", str(tmp_path))
+    seeds, all_ = {"deals": 1000, "players": [1, 2], "people": 3}, K.parts(cfg)
+    his = lambda: {name for name, p in all_.items() if "--his" in K.command(cfg, p, 0, 4, seeds, "forks", 4)}
+    assert cfg["his"] is None and his() == set() and K.needs(cfg, all_["fcpa6"]) == [cfg["file"]]
+    assert "fcpa6" not in cfg["known"] and (K.whom(cfg, "fcpa6"), K.whom(cfg, "wide-t")) == ("today's best", "the fixed file")
+    cfg["his"] = "small"
+    assert his() == {"fcpa6"} and "small" in K.needs(cfg, all_["fcpa6"])
+
+
+def test_no_short_exam(cfg):
+    """In short runs luck passes more often than the bell curve says (the review: once in 3,400 at 2,500 hands a table)."""
+    assert all(p["sessions"] * p["hands"] >= 50_000 for p in K.parts(cfg).values() if p["kind"] in ("strong", "weak", "alone") and "again" not in p)
+
+
+def test_no_judging_without_seeds_and_no_two_parts_on_the_same_cards(cfg, tmp_path, monkeypatch):
+    monkeypatch.setenv("W", str(tmp_path))
+    with pytest.raises(SystemExit, match="no judging seeds yet"):
+        K.play(cfg, ["formula-1"])
+    all_ = K.parts(cfg)
+    seeds = {"deals": 1000, "players": [1, 2], "people": 3}
+    commands = [K.command(cfg, p, 0, 4, seeds, "forks", 4) for p in all_.values()]
+    of = lambda c, key: c[c.index(key) + 1]
+    assert len({of(c, "--seed") for c in commands}) == len(all_) - len(cfg["again"]), "only what is played twice sits on the same cards"
+    # On judging seeds nobody looks into the weak players' books.
+    for name, c in zip(all_, commands):
+        if of(c, "--table") in cfg["weak"]:
+            assert of(c, "--ways") == "own"
+            assert of(c, "--players") == ("2" if name.endswith("-2") else "1")
+
+
+def test_shares_and_pieces_cover_everything_once():
+    for n in (1, 7, 334):
+        for of in (1, 2, 3):
+            got = [i for k in range(1, of + 1) for first, count in K.pieces(n, 12, f"{k}/{of}") for i in range(first, first + count)]
+            assert got == list(range(n))
+
+
+def test_the_machines_play_every_session_once(cfg):
+    for n, left_out in ((1, ()), (3, ("attackers",)), (10, ()), (10, ("small", "second")), (25, ("bot",))):
+        dealt = K.machines(cfg, n, left_out)
+        want = [name for name, p in K.parts(cfg).items() if not set(K.needs(cfg, p)) & set(left_out) and not ("attackers" in left_out and p["kind"] == "attack")]
+        got = {}
+        for _, jobs in dealt:
+            for name, share in jobs:
+                got.setdefault(name, []).extend(i for first, count in K.pieces(K.parts(cfg)[name]["sessions"], 16, share) for i in range(first, first + count))
+        assert sorted(got) == sorted(want)
+        assert all(sorted(x) == list(range(K.parts(cfg)[name]["sessions"])) for name, x in got.items())
+        for name in cfg["again"] if n > 1 else []:
+            of = lambda x: {i for i, (_, jobs) in enumerate(dealt) for part, share in jobs if part == x and (share == "1/1" or int(share.split("-")[0]) < cfg["sessions"]["again"])}
+            assert not of(name) & of("again-" + name), "on another machine"
+        assert all("tiny" not in [name for name, _ in jobs[:-1]] for _, jobs in dealt), "what decides nothing comes last"
+        assert len(dealt) == n and max(h for h, _ in dealt) < min(h for h, _ in dealt) + 0.5
+
+
+def test_a_file_may_come_in_its_small_form_and_no_other(cfg, tmp_path, monkeypatch):
+    monkeypatch.setenv("W", str(tmp_path))
+    at = tmp_path / "strategy.bps"
+    cfg["files"]["small"].update(at=str(at), cards="none")
+    for text, right in ((b"the small form", True), (b"something else", False)):
+        at.write_bytes(text)
+        cfg["files"]["small"]["small forms"] = [K.hashlib.sha256(b"the small form").hexdigest()]
+        if right:
+            K.ready(cfg, "small", "")
+        else:
+            with pytest.raises(SystemExit, match="another file"):
+                K.ready(cfg, "small", "")
+
+
+def test_the_attackers_play_the_exams_own_deals(cfg, tmp_path, monkeypatch):
+    monkeypatch.setenv("W", str(tmp_path))
+    commands = {name: A.command(cfg, name, 7, 9, "search", 4, "out") for name in A.ROWS}
+    of = lambda name, key: commands[name][commands[name].index(key) + 1]
+    for name, (who, against, seed, deals, _) in A.ROWS.items():
+        assert of(name, "--settings") == who and int(of(name, "--seed")) == seed
+        assert of(name, "--against").startswith("cut:0.1:blueprint:" if against == "cut" else "blueprint:")
+        assert (of(name, "--first-deal"), of(name, "--deals")) == ("7", "9")
+        assert ("--play" in commands[name]) == (who == "fcpa6") and (who != "fcpa6" or of(name, "--play") == of("fcpa6-file", "--against")), "the plain file's first round"
+        if name in A.AGAIN:
+            then = A.stored([A.AGAIN[name]])
+            assert then[0] == seed and len(then[1]) >= deals
+        else:
+            assert deals == R.DEALS[who], "the exam's own size"
+    seed, fixed = A.stored(A.FIXED)
+    assert (seed, len(fixed)) == A.ROWS["wide-t-cut"][2:4], "the fixed file sat on the same deals"
+    assert A.ROWS["fcpa6-cut"][2:] == A.ROWS["fcpa6-file"][2:]
+
+
+def test_the_attackers_are_read_whole_and_against_the_right_file(cfg, tmp_path):
+    then = A.stored([A.AGAIN["repeat-wide-t"]])[1]
+    assert A.others("repeat-wide-t", then[:80]) == 0 and A.others("repeat-wide-t", [then[0] + 1e-9] + then[1:80]) == 1
+    made = {"fcpa6-file": [50.0 * (k % 7) for k in range(R.DEALS["fcpa6"])]}
+    for name, more, over in (("fcpa6-cut", 7.0, made["fcpa6-file"]), ("wide-t-cut", 3.0, A.stored(A.FIXED)[1])):
+        made[name] = [x + more + 400 * (-1) ** k for k, x in enumerate(over)]
+    for name, deals in made.items():
+        (tmp_path / (name + ".json")).write_text(json.dumps(deals))
+    page = lambda: A.pack(cfg, str(tmp_path), str(tmp_path / "rows.tar.xz")) or A.read(cfg, str(tmp_path / "rows.tar.xz"))
+    text = page()
+    assert "| fcpa6 | 100,000 | today's best | +7.00 ± 1.26 | 5 | refuses it |" in text
+    assert "| wide-t | 22,000 | the fixed file | +3.00 ± 2.70 | 20 | lets it pass |" in text
+    cfg["cut and the attackers"] = json.loads(text.split("For settings.json: ")[1])["cut and the attackers"]
+    assert cfg["cut and the attackers"] == {"fcpa6": [7.0, 1.26], "wide-t": [3.0, 2.7]}
+    (tmp_path / "fcpa6-file.json").write_text(json.dumps(made["fcpa6-file"][:-1]))
+    text = page()
+    assert "not whole, not read" in text and "refuses" not in text and "lets it pass" in text
+
+
+def test_the_attackers_rows_are_not_taken_for_the_exams(cfg):
+    """Both lie in kit/rows/."""
+    assert os.path.exists(A.OUT) and "attackers" not in " ".join(K.load())

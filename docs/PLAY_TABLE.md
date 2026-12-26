@@ -110,6 +110,7 @@ The green button always says what it will do: "Raise to 850". While checking is 
 | Choice | Who sits there | Needs a file |
 | --- | --- | --- |
 | Our bot with the council | Five of our bots. Each watches how you play for the whole session and uses it | yes |
+| Our bot, council and thinking | The same five, and where the council has nothing to say they think the hand through. Slower, and still being tested (`research/runs/one_bot/README.md`) | yes, one of ours |
 | Our bot alone | Five of our bots that play the same against everybody | yes |
 | Weak players, simple | Five made-up players with fixed habits | no |
 | Weak players, amateurs | Five typical beginners | no |
@@ -180,7 +181,7 @@ On the command line, with the same names as everywhere in the engine:
 ```
 
 `FILE.bps?tables=FOLDER` is one of our files with its card groups, `plcp:FILE?tables=FOLDER` the outside bot's, and a whole `council:...` name
-is taken as it is. The council put on top is the safer one, as frozen in `docs/research/runs/council/FROZEN_PAYS.md`. A file is read from the
+is taken as it is, and so is a whole `both:COUNCIL|SEARCHER` name with `--against both`. The council put on top is the safer one, as frozen in `docs/research/runs/council/FROZEN_PAYS.md`. A file is read from the
 disk piece by piece, never loaded whole, so its size matters for the disk and not for the memory.
 
 ### Our full-size bot, in the small form

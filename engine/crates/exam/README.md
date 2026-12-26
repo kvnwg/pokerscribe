@@ -353,6 +353,11 @@ an attacker who knows it (LBR6), and bots that remember (the council). The idea,
 cargo run --release -p exam --example forks -- --plain blueprint:A.bps --arms search6:A.bps?OPTIONS --table formula --seed N --hands 20 --count 50 --pairs 1000 --ways all
 ```
 
+## The hole finder
+
+`src/holes.rs` and `examples/holes.rs`: what a perfect opponent wins from a bot, and from its file, at real rivers and turns of two players. For bots that think, against which BR6 can't be trained.
+It isn't a part of the exam. `docs/research/runs/exam/thinker/holes/README.md` has the method, its own test and how to run it.
+
 ## Tuning seeds used
 
 | Seed | Use |

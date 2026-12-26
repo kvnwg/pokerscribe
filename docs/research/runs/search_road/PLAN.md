@@ -103,4 +103,4 @@ A fresh session read this plan and `verdict.py` without any row (`REVIEW.md` on 
 
 ## Reading the rows
 
-`python3 ../exam/thinker/read.py full,river FILES`, and `programs/practice_read.py` for the times.
+`programs/verdict.py` for the five judged rows. `programs/explain.py` for everything else (written at 07:30 UTC on 26 December, all counted rows still closed; it refuses before 09:00 UTC too): every row by street, `told` minus `full` and `slow-turn` minus `full` on the same hands, the quick thinker beside `full`, and the thinking time. A row whose instrument fails is named there and not read. `programs/practice_read.py` is for practice hands.
