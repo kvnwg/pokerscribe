@@ -89,7 +89,7 @@ pub const ODD: [Size; 4] = [Size::Pot(1.0 / 3.0), Size::Pot(0.6), Size::Pot(1.25
 
 impl Size {
     /// The move, if he can make it.
-    fn at(self, state: &State) -> Option<Action> {
+    pub fn at(self, state: &State) -> Option<Action> {
         let legal = state.legal_actions().raise?;
         let (seat, bet) = (state.current_player().expect("he acts"), state.max_bet());
         let to = match self {

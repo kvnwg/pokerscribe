@@ -8,7 +8,7 @@
 # of the file, 200,000 hands in 400 table numbers (the forks), for read.py's --gain. Each machine plays its own table numbers
 # and writes one file; the same command goes on after a stop. Commit rows/ unread; read them all together with read.py. SEED: a fresh one, from a registered block.
 # BOT=... with NAME=...: another bot (default: the searcher of kit/settings.json). D=1: the searcher that also believes the file a little (known=0.01).
-# CHECK=1: the known bad bot, `cut2`, made from FILE at the table. PLAIN=1: FILE itself, and beside it FILE with the reading rule `tiny-check`; what he wins with each
+# CHECK=1: the known bad bot, `cut2`, made from FILE at the table. PLAIN=1: FILE itself, and beside it FILE with the reading rule `tiny-check` (or BOT); what he wins with each
 # size on nobody's menu alone is told too. NUMBERS, DEALS: other sizes. BIN: programs that are built already.
 set -uo pipefail
 STREET=${1:?river, turn or gain}; : "${MACHINE:?3/10}" "${SEED:?a fresh seed}" "${FILE:?the strategy file}" "${CARDS:?its card tables}"
@@ -23,7 +23,7 @@ case $STREET in
 esac
 [ -z "${D:-}" ] || { NAME=${NAME:-D}; SEARCH="$SEARCH&known=0.01"; }
 [ -z "${CHECK:-}" ] || { NAME=cut2; BOT="cut2:0.1:$(at "$FILE")"; }
-[ -z "${PLAIN:-}" ] || { NAME=tiny-check; BOT=$(at "$FILE" +tiny-check); MORE+=(odd=1bb,min,1/4,1/3,1/2,0.6,1,1.25,2,2.5,4,99 each=yes); }
+[ -z "${PLAIN:-}" ] || { NAME=${NAME:-tiny-check}; BOT=${BOT:-$(at "$FILE" +tiny-check)}; MORE+=(odd=1bb,min,1/4,1/3,1/2,0.6,1,1.25,2,2.5,4,99 each=yes); }
 NAME=${NAME:-thinker}; BOT=${BOT:-$SEARCH@$(at "$FILE")}
 [ -n "${BIN:-}" ] || (cd engine && cargo build --release -p exam --example holes --example forks) || exit 1
 BIN=${BIN:-engine/target/release/examples}; P=$BIN/holes; mkdir -p $HERE/rows

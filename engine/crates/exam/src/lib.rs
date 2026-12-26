@@ -29,6 +29,7 @@ pub mod shares;
 pub mod spot;
 pub mod tables;
 pub mod tiny;
+pub mod tricks;
 pub mod truth;
 
 pub use tables::{table, Kind, Range};

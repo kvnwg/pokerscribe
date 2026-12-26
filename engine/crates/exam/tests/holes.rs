@@ -5,6 +5,7 @@ use std::sync::Arc;
 use abstract_game::{Offers, TableMenus};
 use exam::forks::Shared;
 use exam::holes::{left, meets, AtOnce, Bot, Cut2, Job, Look, Shy, Size, BOT};
+use exam::tricks::{rules, Fair, Trick};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, State, Street};
 use search::quality::rest::{Asked, Moves};
@@ -368,4 +369,102 @@ fn some_rivers_promise_no_more_than_all() {
     let mean = |i: usize| some.iter().map(|s| s[i]).sum::<f64>() / 6.0;
     assert!((mean(2) - whole[2]).abs() < 1e-9 * whole[2].abs().max(1.0), "{} and {}", mean(2), whole[2]);
     assert!(mean(0) <= whole[0] && mean(0) > whole[2], "{} of {}, the file {}", mean(0), whole[0], whole[2]);
+}
+
+/// Folds less to a bet under its smallest, in the proportion of the two bets, and calls instead. Nothing else moves.
+#[test]
+fn a_fair_file_folds_less_to_small_bets_alone() {
+    let (file, fair) = (toy(0.8), Fair { file: toy(0.8), menu: menu() });
+    let mut state = start(Street::River, 9, 700);
+    let pot = state.pot() as f64;
+    let mut offers = Vec::new();
+    menu().offer(&state, &mut offers);
+    let least = offers.iter().filter_map(|a| if let Action::RaiseTo(x) = a { Some(*x as f64 / pot) } else { None }).fold(f64::INFINITY, f64::min);
+    let list = left(state.board());
+    for bet in [100u32, (least * pot) as u32 + 1, 4_000] {
+        let before = state.clone();
+        state.apply(Action::RaiseTo(bet)).unwrap();
+        let x = bet as f64 / pot;
+        let stays = if x < least { x / (1.0 + x) * (1.0 + least) / least } else { 1.0 };
+        assert_eq!(stays < 1.0, bet == 100);
+        let public = PublicState::new(&state);
+        for &hole in list.iter().step_by(11) {
+            let (mut was, mut is) = (ActionProbs::new(), ActionProbs::new());
+            file.action_probs(&public, hole, &mut was);
+            fair.action_probs(&public, hole, &mut is);
+            assert!((is.prob(Action::Fold) - stays * was.prob(Action::Fold)).abs() < 1e-12 && (is.total() - 1.0).abs() < 1e-9);
+            for &(a, p) in is.as_slice() {
+                let mut all = [0.0];
+                fair.action_prob_for_range(&public, a, &[hole], &mut all);
+                assert!((all[0] - p).abs() < 1e-12, "{a:?}");
+                assert!(matches!(a, Action::Fold | Action::Call) || p == was.prob(a));
+            }
+        }
+        state = before;
+    }
+}
+
+/// Every habit moves the chances it names and no other, at states made for it.
+#[test]
+fn a_habit_changes_what_it_names() {
+    let play = |moves: &[Action]| {
+        let mut s = State::from_seed(&Config::new(&[10_000; 6], 50, 100, 0, 0).unwrap(), 5);
+        moves.iter().for_each(|&a| s.apply(a).unwrap());
+        s
+    };
+    use Action::{Call, Check, Fold, RaiseTo};
+    // Six at the table, the button is seat 0: seat 3 is first before the flop, seat 1 after it.
+    let first = play(&[]);
+    let raised = play(&[RaiseTo(250)]);
+    let limped = play(&[Call, Fold, RaiseTo(400), Fold, Fold, Fold]);
+    let into_him = play(&[Fold, Fold, RaiseTo(250), Fold, Fold, Call]);
+    let from_him = play(&[Fold, Fold, RaiseTo(250), Fold, Fold, Call, Check]);
+    let bet = play(&[Fold, Fold, RaiseTo(250), Fold, Fold, Call, RaiseTo(300)]);
+    let cases: Vec<(&str, &State, Action, Action)> = vec![
+        ("open=6", &first, RaiseTo(250), RaiseTo(600)),
+        ("limp", &first, RaiseTo(250), Call),
+        ("three=5", &raised, RaiseTo(750), RaiseTo(1_250)),
+        ("limp=4", &limped, Fold, RaiseTo(1_600)),
+        ("limp=4", &limped, Call, RaiseTo(1_600)),
+        ("bet=1bb", &into_him, Check, RaiseTo(100)),
+        ("donk=1bb", &into_him, Check, RaiseTo(100)),
+        ("bet=2", &from_him, Check, RaiseTo(1_100)),
+        ("big=2", &into_him, RaiseTo(275), RaiseTo(1_100)),
+        ("raise=min", &bet, Fold, RaiseTo(600)),
+        ("bet=1bb+raise=min", &bet, Fold, RaiseTo(600)),
+        // Nothing of the kind here.
+        ("open=6", &raised, RaiseTo(750), RaiseTo(750)),
+        ("limp", &raised, RaiseTo(750), RaiseTo(750)),
+        ("three=5", &first, RaiseTo(250), RaiseTo(250)),
+        ("limp=4", &raised, Fold, Fold),
+        ("donk=1bb", &from_him, Check, Check),
+        ("bet=1bb", &bet, Call, Call),
+        ("big=2", &bet, RaiseTo(900), RaiseTo(900)),
+        ("raise=min", &raised, Fold, Fold),
+        ("raise=min", &into_him, Check, Check),
+    ];
+    struct Says(Action);
+    impl Strategy for Says {
+        fn action_probs(&self, _: &PublicState<'_>, _: [Card; 2], out: &mut ActionProbs) {
+            out.push(self.0, 1.0);
+        }
+    }
+    for (rule, state, file, his) in cases {
+        let trick = Trick { file: Arc::new(Says(file)), rules: rules(rule).unwrap() };
+        let mut out = ActionProbs::new();
+        trick.action_probs(&PublicState::new(state), [0, 5], &mut out);
+        assert_eq!(out.as_slice(), &[(his, 1.0)], "{rule} at {:?}", state.history());
+    }
+    // One hand and all hands say the same, and nothing is lost.
+    let trick = Trick { file: toy(0.8), rules: rules("bet=1bb+big=2").unwrap() };
+    let state = start(Street::River, 9, 700);
+    let (public, list) = (PublicState::new(&state), left(state.board()));
+    let all = trick.moves(&public, &list, &vec![1.0; list.len()]);
+    for (h, &hole) in list.iter().enumerate().step_by(9) {
+        let mut one = ActionProbs::new();
+        trick.action_probs(&public, hole, &mut one);
+        assert!((all.iter().map(|m| m.1[h]).sum::<f64>() - 1.0).abs() < 1e-9);
+        assert!(all.iter().all(|m| (m.1[h] - one.prob(m.0)).abs() < 1e-9));
+    }
+    assert!(rules("bets=1bb").is_err() && rules("bet=x").is_err());
 }
