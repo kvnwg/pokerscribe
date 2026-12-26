@@ -21,6 +21,7 @@ fi
 echo 1 > /proc/sys/vm/overcommit_memory         # the trainer asks for 17 GB at once and touches less
 cp -n docs/research/runs/trainer_hands/programs/hands_lab.rs engine/crates/blueprint/examples/ 2> /dev/null
 (cd engine && cargo build --release -p abstraction -p outside && cargo build --release -p blueprint --example hands_lab && cargo build --release -p exam --example forks) || exit 1
+cmp -s docs/research/runs/trainer_hands/programs/hands_lab.rs engine/crates/blueprint/examples/hands_lab.rs && rm engine/crates/blueprint/examples/hands_lab.rs      # only a copy for the build
 export BIN=$PWD/engine/target/release L LIVE LIVE_TURN STOP HANDS PAIRS UNTIL
 [ -z "$NEEDS_BIG" ] || [ -s "$L/k200/flop.abs" ] || "$BIN/abstraction-build" build --out "$L/k200" --buckets 200 --threads 4 || exit 1
 for f in $NEEDS; do case $f in

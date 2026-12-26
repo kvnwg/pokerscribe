@@ -99,6 +99,8 @@ pub struct Named {
     pub turn: bool,
     pub settings: Settings,
     pub guess: Guess,
+    /// Whose chances the others' moves are read by, when that is told ([`Over::told`]).
+    pub told: Option<String>,
     /// The menu, when one is named.
     pub menu: Option<String>,
     /// The strategy's own name.
@@ -110,7 +112,7 @@ impl Named {
     pub fn parse(rest: &str) -> Result<Named, String> {
         let (options, base) = rest.split_once('@').ok_or("over:OPTIONS@NAME, NAME the strategy to search on")?;
         let (mut streets, mut settings, mut menu, mut seen) = (None, SixSettings::gate().two, None, Vec::new());
-        let mut guess = Guess::default();
+        let (mut guess, mut told) = (Guess::default(), None);
         for option in options.split('&') {
             let (key, value) = option.split_once('=').ok_or_else(|| format!("{option:?}: an option is KEY=VALUE"))?;
             if seen.contains(&key) {
@@ -151,10 +153,11 @@ impl Named {
                 }
                 "safe" => guess.safe = Some(value.parse().map_err(|_| format!("safe={value}: a share, such as 0.5"))?),
                 "menu" => menu = Some(value.to_string()),
+                "told" => told = Some(value.to_string()),
                 "stop" => settings.read_stops(value)?,
                 "live" => settings.live = Some(How::parse(value).map_err(|e| format!("live={e}"))?),
                 "live-turn" => settings.live_turn = Some(How::parse(value).map_err(|e| format!("live-turn={e}"))?),
-                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, odd, safe, live, live-turn and menu")),
+                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, odd, safe, told, live, live-turn and menu")),
             }
         }
         let (flop, turn) = streets.ok_or("streets= is needed: river, turn+river, flop+river or flop+turn+river")?;
@@ -162,7 +165,10 @@ impl Named {
         if flop != settings.live.is_some() || settings.live_turn.is_some() && !turn {
             return Err("live= goes with a searched flop, which needs it, and live-turn= with a searched turn".into());
         }
-        Ok(Named { flop, turn, settings, guess, menu, base: base.to_string() })
+        if told.is_some() && (settings.guesses() || guess != Guess::default()) {
+            return Err("told= is in place of a guess: no blind=, odd= or safe= beside it".into());
+        }
+        Ok(Named { flop, turn, settings, guess, told, menu, base: base.to_string() })
     }
 }
 
@@ -198,6 +204,8 @@ pub struct Over<S: ?Sized> {
     /// Works out what the ends of a flop are worth, and of a turn that stops at the river card ([`Over::looking_on`]).
     leaves: Option<Arc<dyn LeafWorker + Send + Sync>>,
     reader: Option<Arc<dyn ActionModel + Send + Sync>>,
+    /// How the others really play ([`Over::told`]).
+    told: Option<Arc<dyn Strategy + Send + Sync>>,
     /// The ranges every solve starts from, in place of its own ([`Over::beside`]).
     given: Option<Arc<TableRanges>>,
     caches: Mutex<Caches>,
@@ -213,12 +221,19 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             return Err("search over any strategy takes a fixed blind share, no growing one and no floor".into());
         }
         let caches = Caches { ranges: Bounded::new(CACHE_ENTRIES), solves: Bounded::new(SOLVES), short: Bounded::new(CACHE_ENTRIES) };
-        Ok(Over { base, menus, settings, guess: Guess::default(), limit, turn, leaves: None, reader: None, given: None, caches: Mutex::new(caches), asked: Default::default() })
+        Ok(Over { base, menus, settings, guess: Guess::default(), limit, turn, leaves: None, reader: None, told: None, given: None, caches: Mutex::new(caches), asked: Default::default() })
     }
 
     /// The same, with moves read by `reader` instead of [`nearest`].
     pub fn read_by(mut self, reader: Arc<dyn ActionModel + Send + Sync>) -> Over<S> {
         self.reader = Some(reader);
+        self
+    }
+
+    /// The same, with the others' moves read by the chances of `them`, who really sit there. Only for measuring what a wrong guess
+    /// costs: at a table nobody knows them.
+    pub fn told(mut self, them: Arc<dyn Strategy + Send + Sync>) -> Over<S> {
+        self.told = Some(them);
         self
     }
 
@@ -242,6 +257,9 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         if named.menu.is_some() {
             return Err("another searcher on the same strategy keeps its menu".into());
         }
+        if named.told.is_some() {
+            return Err("told= isn't for another searcher on the same strategy".into());
+        }
         let other = Over::new(Arc::clone(&self.base), Arc::clone(&self.menus), named.settings.clone(), self.limit, named.turn)?;
         Over { reader: self.reader.clone(), leaves: self.leaves.clone(), ..other }.guessing(named.guess)
     }
@@ -261,6 +279,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             turn: self.turn && given.is_none(),
             leaves: self.leaves.clone().filter(|_| given.is_none()),
             reader: self.reader.clone(),
+            told: self.told.clone(),
             given,
             caches: Mutex::new(caches),
             asked: Default::default(),
@@ -305,8 +324,10 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         let mut state = rebuild(&config(public), &history[..from], public.board());
         for m in &history[from..to] {
             let before = PublicState::new(&state);
+            let said = self.told.as_deref().filter(|_| m.seat as usize != me).map(Said);
             let model: &dyn ActionModel = match &self.reader {
                 _ if own_by_solve && m.seat as usize == me => &Own(self),
+                _ if said.is_some() => said.as_ref().expect("asked"),
                 Some(reader) => &**reader,
                 None => &Nearest(&*self.base),
             };
@@ -484,6 +505,15 @@ struct Nearest<'a, S: ?Sized>(&'a S);
 impl<S: Strategy + ?Sized> ActionModel for Nearest<'_, S> {
     fn probs(&self, before: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
         nearest(self.0, before, action, hands, out)
+    }
+}
+
+/// A strategy's own chances, for reading the moves it really made.
+struct Said<'a>(&'a (dyn Strategy + Send + Sync));
+
+impl ActionModel for Said<'_> {
+    fn probs(&self, before: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
+        self.0.action_prob_for_range(before, action, hands, out)
     }
 }
 
@@ -743,6 +773,42 @@ mod tests {
         let (both, more, less) = (start("blind=0.1/0.4", &odd), start("blind=0.4", &odd), start("blind=0.1", &odd));
         assert_eq!((both.seat(0), both.seat(1)), (more.seat(0), less.seat(1)));
         assert_ne!(more.seat(0), less.seat(0));
+    }
+
+    /// Always the same bet, more often with low cards: the toy's opposite.
+    struct Low;
+
+    impl Strategy for Low {
+        fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+            let low = 1.0 - (hole[0] / 4 + hole[1] / 4) as f64 / 24.0;
+            out.push(Action::RaiseTo(240), low);
+            out.push(if public.legal_actions().check { Action::Check } else { Action::Fold }, 1.0 - low);
+        }
+    }
+
+    /// Told who sits there, it reads the others by their own chances and itself by its file.
+    #[test]
+    fn told_who_the_others_are_it_reads_them_by_their_own_chances() {
+        let state = river(240);
+        let (me, raiser, board) = (state.current_player().unwrap(), 0, card_mask(state.board()));
+        let read = |over: Over<Toy>| over.start_ranges(&PublicState::new(&state), Street::River, me);
+        let (guessed, told) = (read(toy("iters=300/1000")), read(toy("iters=300/1000").told(Arc::new(Low))));
+        assert_eq!(told.seat(me), guessed.seat(me), "its own hands stay its file's");
+        assert_ne!(told.seat(raiser), guessed.seat(raiser));
+        // One raise and three checks after it, each by the player's own chances.
+        for c in (0..NUM_COMBOS).filter(|&c| !blocked(c, board)) {
+            let [a, b] = combo_cards(c);
+            let low = 1.0 - (a / 4 + b / 4) as f64 / 24.0;
+            let moves = state.history().iter().filter(|m| m.seat as usize == raiser);
+            let want: f64 = moves.map(|m| if matches!(m.action, Action::RaiseTo(_)) { low } else { 1.0 - low }).product();
+            assert!((told.seat(raiser)[c] - want).abs() < 1e-12, "{c}: {} for {want}", told.seat(raiser)[c]);
+        }
+        // Told that it is the file itself, it reads as before.
+        let sized = river(325);
+        let read = |over: Over<Toy>| over.start_ranges(&PublicState::new(&sized), Street::River, me);
+        assert_eq!(read(toy("iters=300/1000").told(Arc::new(Toy))), read(toy("iters=300/1000")));
+        assert_eq!(Named::parse("streets=river&told=plcp:B?tables=D@call").unwrap().told.as_deref(), Some("plcp:B?tables=D"));
+        assert!(["blind=0.2", "odd=raise", "safe=0.5"].iter().all(|x| Named::parse(&format!("streets=river&told=call&{x}@call")).is_err()));
     }
 
     /// With the safeguard no hand of the other player can win more than against the plain file, nearly. Without it many can.
