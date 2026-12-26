@@ -2,7 +2,7 @@
 
 **The rule was written on 26 December 2026 at 06:15 UTC, before any row of the first test (`PLAN.md`) was opened, and before any file of this test was trained.** At 06:25 the manager changed what is trained, not the rule: fewer trainings, and longer ones. **At 06:59, still before any file of it was trained, the tree itself changed** (next paragraph). $0. It adopts nothing and buys nothing.
 
-**The tree is now `six`, and it was `rich6`.** The one difference: `six` doesn't know the bet of one big blind after the flop. That bet took 1.8 of `rich6`'s 7.8 billion places, and two free rules for reading small bets (`small-bets`, branch `claude/people-kind-1`, 47b18a209 and c57637a0b) close that hole at the table with any tree. So the tree keeps to what only a tree can give: sizes before the flop. `five` is `six` without the first raise to 6, as `rich5` was to `rich6`. **The rule below stays word for word, only the names changed.** The other session's thought of a second open on top (`six2`) is out: the first test says that `rich2` is behind `rich` by 0.80 ± 0.14 among strangers.
+**The tree is now `six`, and it was `rich6`.** The one difference: `six` doesn't know the bet of one big blind after the flop. That bet took 1.8 of `rich6`'s 7.8 billion places, and a free rule for reading tiny bets (`tiny-check`, branch `claude/people-kind-1`) mends most of that hole at the table with any tree. (It was a pair of rules, `small-bets`, when the tree was changed. The other one costs 3.0 with ordinary people and is out.) So the tree keeps to what only a tree can give: sizes before the flop. `five` is `six` without the first raise to 6, as `rich5` was to `rich6`. **The rule below stays word for word, only the names changed.** The other session's thought of a second open on top (`six2`) is out: the first test says that `rich2` is behind `rich` by 0.80 ± 0.14 among strangers.
 
 **Like you're five.** We know now that a bigger book of bets plays better, if it gets enough time to learn. There are two ways to make the book bigger. The plain way copies every page many times and needs a bigger, dearer machine. The shared way writes each page once and has room for more bets. Both get the same time to learn here. Is the shared book as good?
 
@@ -40,6 +40,15 @@ Every figure is `six` minus `wide`, both after 160 minutes, on the same cards. T
 
 **If one of them fails, `wide` stays the tree of the proposal.**
 
+**Added at 07:38 UTC on 26 December by the manager, before `six` had finished its training on any machine: a fifth condition, what the big raises are good for.** No strong player in this lab raises to 6 on purpose, so the four points can't see whether knowing it helps. The hole finder can (`../exam/thinker/holes/habits.sh`, branch `claude/exam-thinker-review-1`): somebody sits among five copies of a file and plays as it does but for one habit, and the forks say what the habit wins him.
+
+5. **Among five of `six`, two habits win less than among five of today's tree (`mwi`), each by 2.5 errors:** re-raising to 5 times instead of 3 (`three=5`), and that together with opening to 6 (`open=6+three=5`). Same cards, the files of 160 minutes of machines 2, 3 and 4, the error over the machines as above.
+
+- **If point 5 fails, the big raises have no reason to be in the tree, and `wide` is proposed.**
+- Against `big-tree` the first habit wins 2.93 ± 0.07 and opening to 6 alone loses 2.89 ± 0.08. So what there is to win here is mostly the re-raise, and that is in `five` as well.
+- The rows are played when the long test is through, at about 11:00 UTC. The manager joins the program with the shared trees for it. `GAIN.md` is a second look at the same question and decides nothing here.
+
+
 - **Why "not worse" is enough:** `six` needs about half of the memory (6.01 against 11.38 billion places) and today's cheaper machine, and it knows two more sizes that a learner used against us.
 - **What this rule lets through:** a tree that is truly 0.2 worse among strangers passes point 1 about 6 times in 10, one that is 0.5 worse 1 or 2 times in 100 (worked out for an error of 0.12).
 - The answer names the tree of a proposal. Money, the job and the exam each need their own yes.
@@ -66,7 +75,7 @@ Every figure is `six` minus `wide`, both after 160 minutes, on the same cards. T
 | | What it is | Where | What it decides |
 | --- | --- | --- | --- |
 | **`six-nearest`** (`+nearest`) | A foreign size is always read as the nearer one. **Why:** with 2.5 and 6 on the menu, the lots take a first raise to 3 blinds for the 6 in 24 of 100 cases, one to 3.5 in 43, one to 4 in 58. So the file may fold too much against exactly the raises that weak players make. With `nearest` the border is at 3.7 blinds | Every table and both attackers, in both tests | Only what the next lines say |
-| `six-small`, `wide-small` (`+small-bets`) | The two free rules for small bets after the flop. The file of a proposal would play with them | Main test: resized bets, the weak tables, wide-T | **Nothing.** Shown |
+| `six-tiny`, `wide-tiny` (`+tiny-check`) | The free rule for tiny bets after the flop: a bet nearer to a check than to the smallest one known is read as a check. The file of a proposal would play with it | Main test: resized bets, the weak tables, wide-T | **Nothing.** Shown |
 
 - **`six` is judged as it is,** by the four points above and no other reading.
 - **Only if `six` fails point 2 or 3 and no other, and `six-nearest` holds all four points,** the proposal may be `six` with that reading. **First both play once more on fresh cards** (the same files, no training), and `six-nearest` has to hold the four points there again. If not, `wide` stays.

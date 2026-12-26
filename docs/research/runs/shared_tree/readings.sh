@@ -1,6 +1,6 @@
 #!/bin/bash
 # DECIDE.md, "Which reading of foreign bets decides what": the finished files of the two tests again, on the same cards, with other readings. No training. $0, 4 cores.
-#   M=3 bash readings.sh long      after six_long.sh has said "finished", in the same checkout: six-nearest everywhere, then six-small and wide-small (about 45 minutes)
+#   M=3 bash readings.sh long      after six_long.sh has said "finished", in the same checkout: six-nearest everywhere, then six-tiny and wide-tiny (about 45 minutes)
 #   M=2 bash readings.sh quick     after six.sh has said "finished": six-nearest everywhere (about 25 minutes)
 # It writes new files only, beside the test's own rows, and pushes them to the same branch. What is there already isn't played again.
 # NOPUSH=1 keeps the lines here. TINY=1 is a trial. LAB, W and BIN as in the two scripts.
@@ -52,12 +52,12 @@ if [ $HOW = long ]; then G=final-six-nearest A=160; else G=nearest A=six-nearest
 [ -s "$O/learned-$G.jsonl" ] || { tables "$BIN" "$O" $G "$A=$(ours "$SIX" "$K" +nearest)" all $DEALS $ODD $SESSIONS; save "six-nearest played"; }
 attack "$BIN" "$O/fcpa6-six-nearest.csv" "$(ours "$SIX" "$K" +nearest)" fcpa6 $FCPA; attack "$BIN" "$O/wide-t-six-nearest.csv" "$(ours "$SIX" "$K" +nearest)" wide-t $WIDE; save "six-nearest, all of it"
 
-# 2. The two free rules for small bets, in the long test only: they aren't in the lab's engine, so they are built from a patch (branch claude/people-kind-1, c57637a0b).
+# 2. The free rule for tiny bets, in the long test only: it isn't in the lab's engine, so it is built from a patch (branch claude/people-kind-1, 12ea6b3ba).
 if [ $HOW = long ]; then
   NEW="$N/target/release"
   if [ ! -s "$N/built" ]; then
-    log "build the rules for small bets"; rm -rf "${N:?}/src"; mkdir -p "$N/src"
-    { cp -r "$W/src/." "$N/src/" && (cd "$N/src" && patch -N -p1 < "$D/small_bets.patch" && cd engine && export CARGO_TARGET_DIR="$N/target" && cargo build --release -p search --bin search && cargo build --release -p folk --example arms); } > "$N/build.txt" 2>&1 || stop "the build" "$N/build.txt"
+    log "build the rule for tiny bets"; rm -rf "${N:?}/src"; mkdir -p "$N/src"
+    { cp -r "$W/src/." "$N/src/" && (cd "$N/src" && patch -N -p1 < "$D/tiny_check.patch" && cd engine && export CARGO_TARGET_DIR="$N/target" && cargo build --release -p search --bin search && cargo build --release -p folk --example arms); } > "$N/build.txt" 2>&1 || stop "the build" "$N/build.txt"
     date -u > "$N/built"
   fi
   if [ ! -s "$N/check.txt" ]; then      # with the plain reading the new programs must play the test's own hands, digit for digit
@@ -66,8 +66,8 @@ if [ $HOW = long ]; then
     mv "$N/check.part" "$N/check.txt"; log "$(tail -1 "$N/check.txt")"
   fi
   for x in six wide; do file=$([ $x = six ] && echo "$SIX" || echo "$L/files/wide-160.bps")
-    [ -s "$O/learned-final-$x-small.jsonl" ] || tables "$NEW" "$O" "final-$x-small" "160=$(ours "$file" "$K" +small-bets)" some 0 $ODD $SESSIONS
-    attack "$NEW" "$O/wide-t-$x-small.csv" "$(ours "$file" "$K" +small-bets)" wide-t $FEW; save "$x-small"
+    [ -s "$O/learned-final-$x-tiny.jsonl" ] || tables "$NEW" "$O" "final-$x-tiny" "160=$(ours "$file" "$K" +tiny-check)" some 0 $ODD $SESSIONS
+    attack "$NEW" "$O/wide-t-$x-tiny.csv" "$(ours "$file" "$K" +tiny-check)" wide-t $FEW; save "$x-tiny"
   done
 fi
 log "machine $M finished, $HOW"; save "the end"

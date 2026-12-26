@@ -1,8 +1,8 @@
 diff --git a/engine/crates/blueprint/src/table_play.rs b/engine/crates/blueprint/src/table_play.rs
-index 5eb7b39f2..71835d776 100644
+index 5eb7b39f2..db41d8227 100644
 --- a/engine/crates/blueprint/src/table_play.rs
 +++ b/engine/crates/blueprint/src/table_play.rs
-@@ -114,6 +114,21 @@ pub struct ReadRules {
+@@ -114,6 +114,26 @@ pub struct ReadRules {
      /// A raise between two of the menu's is read as the likelier of the two, always, instead of being drawn by the mapping's
      /// chances (`docs/research/runs/next_tree/PLAN.md`: does another reading win back what foreign sizes cost?).
      pub nearest: bool,
@@ -16,58 +16,68 @@ index 5eb7b39f2..71835d776 100644
 +    /// tree where the hand stays on it without the rule.
 +    pub tiny_check: bool,
 +    /// After the flop, against a bet or raise that is smaller than any the menu has there, the file folds less: its folds are cut in
-+    /// the proportion in which the two should be folded to, x / (1 + x) against s / (1 + s) (x the bet, s the menu's smallest,
-+    /// as shares of the pot), and what is cut is called. Not against an all-in, which is the menu's all-in. In play and in the
++    /// the proportion in which the two should be folded to, and what is cut is called. A bet of x should be folded to x / (1 + x) of the
++    /// time (x as a share of the pot, as [`pot_fraction`] counts). For a raise it is (c + x) / (1 + x), c the call in it as a share of the same
++    /// pot, because the raiser risks the call as well. Not against an all-in, which is the menu's all-in. In play and in the
 +    /// range questions ([`Strategy`], [`TableBlueprint::mapped_action_prob_for_range`]), not in what the file stores
 +    /// ([`TableBlueprint::stored_by_group`], [`TableBlueprint::mapped_readings_of`]).
 +    pub small_folds: bool,
++    /// The same only against tiny bets and raises, those that [`ReadRules::tiny_check`] would read as a check (a raise: as a call) if it
++    /// could. Ordinary people's small bets are honest, and folding less to all of them costs
++    /// (`docs/research/runs/adapting/README.md`); hardly anybody makes tiny ones.
++    pub tiny_folds: bool,
  }
  
  /// [`ReadRules::near_all_in`]: a raise commits the raiser when what it leaves behind is at
-@@ -124,8 +139,8 @@ pub const NEAR_ALL_IN_BEHIND: f64 = 0.25;
+@@ -124,8 +144,9 @@ pub const NEAR_ALL_IN_BEHIND: f64 = 0.25;
  
  impl ReadRules {
      /// Rules as a name writes them: `none`, or `never-all-in`, `last-node`, `limp-hu`,
 -    /// `near-all-in`, `multiway-raise-all-in` and `nearest` joined by `+` (not a comma, which separates
 -    /// the files of a list such as `table-match --strategies`).
-+    /// `near-all-in`, `multiway-raise-all-in`, `nearest`, `tiny-check` and `small-folds` joined by `+` (not a comma, which separates
-+    /// the files of a list such as `table-match --strategies`). `small-bets` is `tiny-check` and `small-folds` together.
++    /// `near-all-in`, `multiway-raise-all-in`, `nearest`, `tiny-check`, `tiny-folds` and `small-folds` joined by `+` (not a comma, which separates
++    /// the files of a list such as `table-match --strategies`). `tiny-bets` is `tiny-check` and `tiny-folds` together, `small-bets`
++    /// `tiny-check` and `small-folds`.
      pub fn parse(text: &str) -> Result<ReadRules, String> {
          let mut rules = ReadRules::default();
          if text == "none" {
-@@ -139,10 +154,13 @@ impl ReadRules {
+@@ -139,10 +160,15 @@ impl ReadRules {
                  "near-all-in" => rules.near_all_in = true,
                  "multiway-raise-all-in" => rules.multiway_raise_all_in = true,
                  "nearest" => rules.nearest = true,
 +                "tiny-check" => rules.tiny_check = true,
 +                "small-folds" => rules.small_folds = true,
++                "tiny-folds" => rules.tiny_folds = true,
++                "tiny-bets" => (rules.tiny_check, rules.tiny_folds) = (true, true),
 +                "small-bets" => (rules.tiny_check, rules.small_folds) = (true, true),
                  _ => {
                      return Err(format!(
                          "read={text}: none, or a list of never-all-in, last-node, limp-hu, \
 -                         near-all-in, multiway-raise-all-in and nearest"
-+                         near-all-in, multiway-raise-all-in, nearest, tiny-check, small-folds and small-bets"
++                         near-all-in, multiway-raise-all-in, nearest, tiny-check, tiny-folds, tiny-bets, small-folds and small-bets"
                      ))
                  }
              }
-@@ -171,6 +189,12 @@ impl ReadRules {
+@@ -171,6 +197,14 @@ impl ReadRules {
          if self.nearest {
              words.push("nearest");
          }
-+        match (self.tiny_check, self.small_folds) {
-+            (true, true) => words.push("small-bets"),
-+            (true, false) => words.push("tiny-check"),
-+            (false, true) => words.push("small-folds"),
-+            (false, false) => {}
++        match (self.tiny_check, self.small_folds, self.tiny_folds) {
++            (true, true, tiny) => words.extend(["small-bets"].into_iter().chain(tiny.then_some("tiny-folds"))),
++            (true, false, true) => words.push("tiny-bets"),
++            (check, small, tiny) => {
++                let each = [(check, "tiny-check"), (small, "small-folds"), (tiny, "tiny-folds")];
++                words.extend(each.into_iter().filter(|e| e.0).map(|e| e.1));
++            }
 +        }
          if words.is_empty() {
              "none".into()
          } else {
-@@ -222,6 +246,15 @@ struct Place {
+@@ -222,6 +256,15 @@ struct Place {
      /// With [`ReadRules::last_node`], where `node` is `None`: the last decision point where
      /// the seat to act acted on the tree, and the abstract line there.
      fallback: Option<(u32, State)>,
-+    /// With [`ReadRules::small_folds`], what is left of the file's folds here; 1 where nothing changes.
++    /// With [`ReadRules::small_folds`] or [`ReadRules::tiny_folds`], what is left of the file's folds here; 1 where nothing changes.
 +    left: f64,
 +}
 +
@@ -79,7 +89,7 @@ index 5eb7b39f2..71835d776 100644
  }
  
  /// Where [`ReadRules::limp_hu`] starts reading a hand: the decision point at the flop of the
-@@ -545,22 +578,36 @@ impl<B: Bucketer> TableBlueprint<B> {
+@@ -545,22 +588,36 @@ impl<B: Bucketer> TableBlueprint<B> {
          // length of the abstract line there.
          let mut last = [None::<(u32, usize)>; nlhe::MAX_PLAYERS];
          let to_act = public.current_player().map(seat_of);
@@ -95,7 +105,7 @@ index 5eb7b39f2..71835d776 100644
 +                skip &= !(1 << m.seat);
 +            } else if let Some(at) = node {
                  let seat = seat_of(m.seat as usize);
-+                if self.rules.small_folds && matches!(m.action, Action::RaiseTo(_)) {
++                if (self.rules.small_folds || self.rules.tiny_folds) && matches!(m.action, Action::RaiseTo(_)) {
 +                    left = self.folds_left(at, &abs, &real, m.action);
 +                }
                  node = if tree.node(at).player as usize != seat {
@@ -119,7 +129,7 @@ index 5eb7b39f2..71835d776 100644
                  };
              }
              real.apply(m.action)
-@@ -586,11 +633,16 @@ impl<B: Bucketer> TableBlueprint<B> {
+@@ -586,11 +643,16 @@ impl<B: Bucketer> TableBlueprint<B> {
                  }),
              _ => None,
          };
@@ -136,7 +146,7 @@ index 5eb7b39f2..71835d776 100644
          }
      }
  
-@@ -730,6 +782,70 @@ impl<B: Bucketer> TableBlueprint<B> {
+@@ -730,6 +792,77 @@ impl<B: Bucketer> TableBlueprint<B> {
          read_action(self.game.tree(), &self.rules, at, abs, real, action, own)
      }
  
@@ -146,14 +156,21 @@ index 5eb7b39f2..71835d776 100644
 +        raises.fold(f64::INFINITY, f64::min)
 +    }
 +
-+    /// With [`ReadRules::small_folds`]: what is left of the folds to the bet `action`, made at decision point `at`.
++    /// With [`ReadRules::small_folds`] or [`ReadRules::tiny_folds`]: what is left of the folds to the bet `action`, made at decision point `at`.
 +    fn folds_left(&self, at: u32, abs: &State, real: &State, action: Action) -> f64 {
 +        let Action::RaiseTo(to) = action else {
 +            return 1.0;
 +        };
 +        let (x, s) = (pot_fraction(real, to), self.smallest(at, abs));
 +        let all_in = real.legal_actions().raise.map(|r| r.max_to) == Some(to);
-+        if real.street() == Street::Preflop || all_in || !s.is_finite() || x >= s { 1.0 } else { x * (1.0 + s) / (s * (1.0 + x)) }
++        if real.street() == Street::Preflop || all_in || !s.is_finite() || x >= s {
++            return 1.0;
++        }
++        let tiny = map_size(&[0.0, s], x).nearest() == 0;
++        // The call that is in a raise, as a share of the pot after it; 0 for a first bet.
++        let to_call = real.max_bet() - real.current_player().map_or(0, |seat| real.bets()[seat]);
++        let call = to_call as f64 / (real.pot() + to_call) as f64;
++        if self.rules.small_folds || tiny { (call + x) * (1.0 + s) / ((call + s) * (1.0 + x)) } else { 1.0 }
 +    }
 +
 +    /// With [`ReadRules::tiny_check`]: how move `i` of the hand is read if it is a tiny bet that may be read as a check, by all that has
@@ -207,7 +224,7 @@ index 5eb7b39f2..71835d776 100644
      /// The edge taken at decision point `at` for a real action; `abs` moves along it.
      /// Returns the next decision point, or `None` when the abstract game can't follow.
      fn step(
-@@ -863,9 +979,9 @@ impl<B: Bucketer> TableBlueprint<B> {
+@@ -863,9 +996,9 @@ impl<B: Bucketer> TableBlueprint<B> {
              Some(map) => map[real] as usize,
              None => (real + n - button) % n,
          };
@@ -220,7 +237,7 @@ index 5eb7b39f2..71835d776 100644
          };
          let to_act = public.current_player().map(seat_of);
          for (i, m) in public.history().iter().enumerate() {
-@@ -876,24 +992,32 @@ impl<B: Bucketer> TableBlueprint<B> {
+@@ -876,24 +1009,32 @@ impl<B: Bucketer> TableBlueprint<B> {
              }
              let seat = seat_of(m.seat as usize);
              let mut next = Vec::with_capacity(branches.len() * 2);
@@ -259,7 +276,7 @@ index 5eb7b39f2..71835d776 100644
                          }
                      }
                  }
-@@ -906,10 +1030,11 @@ impl<B: Bucketer> TableBlueprint<B> {
+@@ -906,10 +1047,11 @@ impl<B: Bucketer> TableBlueprint<B> {
              real.apply(m.action)
                  .expect("the public history is legal in its own table");
          }
@@ -272,7 +289,7 @@ index 5eb7b39f2..71835d776 100644
          (branches, Some(real))
      }
  
-@@ -987,6 +1112,7 @@ impl<B: Bucketer> TableBlueprint<B> {
+@@ -987,6 +1129,7 @@ impl<B: Bucketer> TableBlueprint<B> {
                  }
              }
          }
@@ -280,7 +297,7 @@ index 5eb7b39f2..71835d776 100644
          let uniform = weight[..n].iter().sum::<f64>() / n as f64;
          let board = &public.board()[..shown];
          self.for_hands(at, hands, board, out, |stored| {
-@@ -1138,6 +1264,13 @@ impl<B: Bucketer + Sync> TableBlueprint<B> {
+@@ -1138,6 +1281,13 @@ impl<B: Bucketer + Sync> TableBlueprint<B> {
          let bucket = self.game.bucketer().bucket(hole, &public.board()[..shown]);
          let mut probs = [0f64; MAX_ACTIONS];
          self.with_stored(at, bucket, |stored| decode(stored, &mut probs[..n]));
@@ -294,7 +311,7 @@ index 5eb7b39f2..71835d776 100644
          // Merge actions that became the same real action.
          for i in 0..n {
              if probs[i] == 0.0 {
-@@ -1189,6 +1322,17 @@ impl<B: Bucketer + Sync> Strategy for TableBlueprint<B> {
+@@ -1189,6 +1339,17 @@ impl<B: Bucketer + Sync> Strategy for TableBlueprint<B> {
          }
          let uniform = mask[..n].iter().filter(|&&m| m).count() as f64 / n as f64;
          let board = &public.board()[..shown];
@@ -313,15 +330,16 @@ index 5eb7b39f2..71835d776 100644
              let (mut hit, mut sum) = (0u32, 0u32);
              for i in 0..n {
 diff --git a/engine/crates/blueprint/src/weak_seats.rs b/engine/crates/blueprint/src/weak_seats.rs
-index 2d56b6517..01243006a 100644
+index 2d56b6517..87570545c 100644
 --- a/engine/crates/blueprint/src/weak_seats.rs
 +++ b/engine/crates/blueprint/src/weak_seats.rs
-@@ -102,6 +102,8 @@ const RULES: ReadRules = ReadRules {
+@@ -102,6 +102,9 @@ const RULES: ReadRules = ReadRules {
      near_all_in: true,
      multiway_raise_all_in: false,
      nearest: false,
 +    tiny_check: false,
 +    small_folds: false,
++    tiny_folds: false,
  };
  
  struct Seats<P: WeakPlayers> {
