@@ -45,6 +45,7 @@ PRICE = 1.53
 PEOPLE = 10
 # What a new plain file adds (PLAN.md, "A new file of ours"): its own tables beside the plain file's, and the attackers on it and on the council that sits on it.
 NEW_FILE = {"The new file's own tables": 5, "The attackers on it, alone and with the council": 3}
+FETCH = 4       # and up to so much for its 16 GB from the bucket: at 75 MB a second, the slowest that was ever seen here
 
 # A new file (PLAN.md, "Three steps"). bb/100 between two files in one session on the same cards, and between a file with today's council and the file alone: the third exam's own sessions
 # (``rows``: `big-tree` and R4, 7,200 sessions in both seatings and 1,000 at each weak kind). And the plain files' error a table and test, with all their sessions there.
@@ -264,7 +265,7 @@ def main() -> None:
     print(f"| **The whole run** | **{sum(usual.values()):.0f}, ${sum(usual.values()) / 60 * PRICE:.2f}** | **{sum(slow.values()):.0f}, ${sum(slow.values()) / 60 * PRICE:.2f}** |\n")
     for words, m in (("The new file, without a next council", minutes(n)), ("The new file and the next council", minutes(MC.THREE_COUNCILS, councils=3))):
         t = sum(m.values()) + sum(NEW_FILE.values())
-        print(f"{words}: {t:.0f} minutes, ${t / 60 * PRICE:.2f}")
+        print(f"{words}: {t:.0f} minutes, ${t / 60 * PRICE:.2f}; with a slow bucket {t + FETCH:.0f}, ${(t + FETCH) / 60 * PRICE:.2f}")
     print()
     print("The sealed people first: " + "; ".join(f"{t:.0f} minutes, ${t / 60 * PRICE:.2f}" for t in (sum(usual.values()) + PEOPLE, sum(slow.values()) + 1.2 * PEOPLE)) + "\n")
     error = math.sqrt(sum(APART[k] ** 2 for k in R.WEAK) / n["weak"]) / 3

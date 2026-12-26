@@ -690,3 +690,5 @@ def test_the_chances_page_plays_the_real_exam():
     for n, councils in ((m.sizes(), 2), (MC.THREE_COUNCILS, 3)):
         whole = sum(m.minutes(n, councils=councils).values()) + sum(m.NEW_FILE.values())
         assert whole < 180 and (whole + 15) / 60 * m.PRICE < cap
+        # The new file alone also if the bucket is as slow as it ever was. With the next council beside it 12 minutes of room are left then (PLAN.md).
+        assert (whole + m.FETCH + (15 if councils == 2 else 12)) / 60 * m.PRICE < cap
