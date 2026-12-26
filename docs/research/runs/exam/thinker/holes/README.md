@@ -134,24 +134,33 @@ A perfect opponent who knows `big-tree`'s whole play wins this much more in a hu
 **All of this is against the file.** Our whole best bot has the council beside it, which notices such habits after a while: a learner of 100,000 hands wins 281 from five of the file and 30 ± 16 from five of the best bot (`../../../adapting/README.md`).
 So nobody should read 43 below as what the best bot loses.
 
-**In the whole hand, before the flop and in pots of three too**, he sits among five of our file (forks, seed 1,319,744, 30,000 hands; `habits.sh`):
+**In the whole hand, before the flop and in pots of three too**, he sits among five of our file (forks, seed 1,319,744, 30,000 hands, the same for all three files; `habits.sh`). The first four lines
+are the yardstick for every mend; the last line is all four at once.
+
+| Habit, in one line | From five of `big-tree` | with `tiny-check` | with `tiny-bets` |
+| --- | --- | --- | --- |
+| **One blind:** bets one big blind wherever he would check after the flop | **+16.8 ± 0.7** | -2.5 ± 0.6 | **-10.2 ± 0.4** |
+| **A fifth:** bets a fifth of the pot wherever he would check | **+9.4 ± 0.7** | -5.8 ± 0.8 | **-9.0 ± 0.7** |
+| **Least raise:** makes the least raise wherever he would fold after the flop | +2.6 ± 1.4 | +2.6 ± 1.4 | **-3.7 ± 1.4** |
+| **Five times:** re-raises before the flop to 5 times the bet, where our file makes it 3 | **+2.93 ± 0.07** | **+2.93 ± 0.07** | **+2.93 ± 0.07** |
+| **All together:** one blind, least raise, five times, and opens to 6 big blinds | **+43.5 ± 1.4** | **+12.9 ± 1.5** | **-2.1 ± 1.4** |
+| Of these, one blind only into whoever raised last (a donk bet) | **+1.95 ± 0.26** | -2.80 ± 0.27 | -2.84 ± 0.27 |
+
+- **`tiny-bets` closes all four habits together:** from +43.5 to about nothing. **`tiny-check` alone doesn't:** +12.9 is left, because it does nothing about the least raise.
+- **Five times before the flop stays open with both.** Neither rule touches the play before the flop. That needs training.
+- **The least raise by itself is closed over the whole hand but not on the river:** there `tiny-bets` still loses 1.5 ± 1.0 here and 0.76 ± 0.14 in the table above. On the flop and the turn he loses 2.9 and 2.2 with it.
+- **The habits help each other.** Opening to 6 costs him 2.9 by itself. But it makes the pots larger in which one blind then wins them.
+- He plays as our file otherwise, so he is a good player. What an ordinary person gets from the same sentence stands in `../../../adapting/README.md`.
+
+The other habits, against the plain file alone:
 
 | Habit | From five of `big-tree` |
 | --- | --- |
-| One big blind instead of every check after the flop | **+16.8 ± 0.7** |
-| A fifth of the pot instead of every check | **+9.4 ± 0.7** |
-| Re-raises before the flop to 5 times the bet, not 3 | **+2.93 ± 0.07** |
-| The least raise instead of every fold after the flop | +2.6 ± 1.4 |
-| A donk bet of one big blind (into whoever raised last) | **+1.95 ± 0.26** |
 | Opens to 6 big blinds | -2.89 ± 0.08 |
 | Limps where our file would open | -1.36 ± 0.11 |
 | Limps, and raises to 4 times whoever then raises | -9.3 ± 0.4 |
 | Two and a half pots instead of every other first bet; four pots | -9.1 ± 0.5; -11.7 ± 0.5 |
 | Two and a half pots instead of every check | -19 ± 2 |
-| **One blind, the least raise, opens to 6 and re-raises to 5 times, all together** | **+43.5 ± 1.4** |
-
-- **The habits help each other.** Opening to 6 costs him 2.9 by itself. But it makes the pots larger in which one blind then wins them.
-- He plays as our file otherwise, so he is a good player. What an ordinary person gets from the same sentence stands in `../../../adapting/README.md`.
 
 ### Bets that nobody had made against us, the easiest first
 
@@ -161,10 +170,10 @@ Whoever builds a menu on that figure has to say so when he plays `wide-h`.)
 
 | | How easy for a person | Does it win? | Does `tiny-bets` stop it? |
 | --- | --- | --- | --- |
-| 1. One big blind instead of a check | One sentence, no cards needed | **Yes, by far the most** | Yes, on the river |
+| 1. One big blind instead of a check | One sentence, no cards needed | **Yes, by far the most** | Yes, on every street |
 | 2. Re-raise to 5 times before the flop | One sentence | **Yes, 2.9, with hands that re-raise anyway** | **No. It needs answers that the file doesn't have: training** |
-| 3. The least raise instead of a fold | One sentence, some courage | **Yes, on the river 2.2** | By two thirds, 0.8 is left |
-| 4. The donk bet of one blind | One sentence | Yes, 2, it is a part of the first | Yes, on the river |
+| 3. The least raise instead of a fold | One sentence, some courage | **Yes, on the river 2.2** | Over the whole hand yes. On the river by two thirds, 0.8 is left |
+| 4. The donk bet of one blind | One sentence | Yes, 2, it is a part of the first | Yes |
 | 5. A small raise, a third of the pot, instead of a fold | Needs a look at the pot | **Yes, on the river 1.6** | **No** |
 | 6. Over-bets of two pots and more as a habit | One sentence, expensive | No, it loses a lot | |
 | 7. Over-bets with the right hands | Only somebody very good | A perfect opponent gets 2 to 4 more from it on the river | No |
