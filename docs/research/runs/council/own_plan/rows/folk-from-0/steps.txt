@@ -20,3 +20,4 @@ practice: no illegal move, 16 of 16 rows as on the first machine
 2026-12-26T12:19:37Z practice at folk, never counted
 practice: no illegal move, 16 of 16 rows as on the first machine
 2026-12-26T12:31:38Z folk:0 took 631 s; 4 pieces to go, about 42 minutes
+2026-12-26T12:36:53Z folk stopped for the yardstick, whole: FROM=0 TO=40 (sessions 2000 to 2039 in the rows)
