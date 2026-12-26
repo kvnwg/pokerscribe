@@ -18,9 +18,10 @@
 - **It doesn't hold the weak tables without `known=`.** Every such form loses 1.3 to 2.8 there on the first seed, like today's search.
 - **It doesn't close the gap to the real hands** (+2.4 and +2.7 at the outside bot's table). That gap is knowledge of what he holds, and a promise knows nothing.
 
-**Still running, only because it was written down before:** `safe=0.05&known=0.01` passes the whole rule on the fresh cards, its first pass, so it gets its second seed (1,319,854). I expect little from it whatever comes out: it plays like 5% "any hand" (+0.04 ± 0.03 at the outside bot's table, attacker -0.21 ± 0.19).
+**The last form is out too (18:03 UTC).** `safe=0.05&known=0.01` passed the whole rule on the fresh cards and fails on its second seed, at two conditions: outside bot +0.13 ± 0.13 (0.9 errors, 2.5 asked), learned -0.12 ± 0.05 (2.4 errors behind, 2 allowed). It plays like 5% "any hand" (section 10).
+**No form goes on.**
 
-**My advice:** don't take it to big-tree, and don't build it for the turn. The promise changes the attacker's 28 to 32 by 1, and nothing else. What makes our river play easy to attack is `known=0.01` itself (12 to 15 without it, 28 to 32 with it).
+**My advice:** don't take it to big-tree, and don't build it for the turn. The promise changes the attacker's 28 to 32 by 1, and nothing else. What makes our river play easy to attack is `known=0.01` itself (12 to 16 without it, 28 to 32 with it).
 
 *Below: the page as it grew, each part written before the next figure.*
 
@@ -185,3 +186,18 @@ Seed 1,319,853, 9,000 hands a table, the attacker on 383 rivers. bb/100 more tha
 | He wins outright | 27.9 | 28.7 | 28.9 | 12.3 | 26.9 |
 
 `known=0.01` with 20% itself gives him 28.0, the plain file 38.0. The program that reads the rule: `programs/rule.py`. My guess before (level at the tables, learned a little worse, the attacker about 1 less) held, except that copies are worse too.
+
+## 10. The second pass of `safe=0.05&known=0.01` (18:03 UTC)
+
+Seed 1,319,854, 9,000 hands a table, the attacker on 386 rivers. bb/100 more than `known=0.01` with 20%, in brackets how many errors. Last column: this form less 5% "any hand", paired, over both fresh seeds.
+
+| | `safe=0.05&known=0.01` | 5% "any hand", `known=0.01` | Today's search | Told his real hands | The form less the 5%, both seeds |
+|---|---:|---:|---:|---:|---:|
+| Outside bot: over by 2.5 errors | **+0.13 ± 0.13 (0.9): fails** | +0.14 ± 0.13 (1.1) | +0.14 ± 0.24 | +2.44 ± 0.30 | +0.02 ± 0.02 |
+| Copies: not behind by 2 | +0.58 ± 0.09 (6.4) | +0.52 ± 0.09 (6.1) | -0.77 ± 0.26 | +0.61 ± 0.10 | +0.04 ± 0.02 |
+| Learned: the same | **-0.12 ± 0.05 (-2.4): fails** | -0.07 ± 0.05 (-1.6) | -1.34 ± 0.33 | +0.36 ± 0.18 | -0.05 ± 0.03 |
+| Formula: the same | +0.02 ± 0.18 (0.1) | +0.06 ± 0.16 (0.4) | +0.14 ± 0.39 | +2.28 ± 0.41 | +0.01 ± 0.03 |
+| Amateur: the same | +0.23 ± 0.13 (1.7) | +0.20 ± 0.12 (1.7) | -2.60 ± 0.65 | +4.72 ± 0.70 | -0.00 ± 0.04 |
+| The attacker: no more by 2 | +0.39 ± 0.22 (1.8) | +0.42 ± 0.20 (2.1) | -14.11 ± 0.99 | -0.77 ± 0.56 | -0.12 ± 0.10 |
+
+At 5% the promise is so soft that it changes nothing that can be measured: at every table the two are within 0.05 of each other. At 20% it does change something, 1 bb/100 for the attacker, and costs 0.14 among copies and at the learned table.
