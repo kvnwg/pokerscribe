@@ -1,6 +1,26 @@
 # Review of the exam for a bot that thinks: confirmed, it may go to the owner as written. The counting is right, my seven points are in, and what is still open is named in the plan
 
-**Status: the reader of `five`'s exam stands first (26 December 2026, 17:25 UTC: five faults, two of them can give a yes). Then the program that reads D's rows (16:24 UTC: one line, mended by the author in 7e641e3fc). Then D's kit, the reading and then the playing (14:15 UTC, done). Then the kit for C, the kit as it was first closed (08:40 UTC) after it, then the last look at the plan (05:30 UTC) after it. Under them, unchanged, the review of the third draft that it answers** (verdict there: go, with changes).
+**Status: the reader of `five`'s exam stands first (26 December 2026, 18:05 UTC: it holds at 26b9ea666, all five faults are mended). Under it the five faults as I reported them at 17:25 UTC. Then the program that reads D's rows (16:24 UTC: one line, mended by the author in 7e641e3fc). Then D's kit, the reading and then the playing (14:15 UTC, done). Then the kit for C, the kit as it was first closed (08:40 UTC) after it, then the last look at the plan (05:30 UTC) after it. Under them, unchanged, the review of the third draft that it answers** (verdict there: go, with changes).
+
+## The reader of `five`'s exam, second look (`new_file.py` at `26b9ea666`), 26 December 2026, 18:05 UTC: it holds, all five faults are mended
+
+**In plain words: I tried to get a wrong "yes" out of it again and didn't. It may read the exam.** Nothing in `kit/` has changed between 26b9ea666 and the branch's tip (f93d6dcc1, 17:54 UTC). I tested with my own made-up exams and with pages that the rented exam's own reader printed (claude/exam-four-1 at e3e231c6b; its reader and plan are the same at e819b1992), not with the author's tests.
+
+| Fault | What I tried now | What the page says |
+| --- | --- | --- |
+| **1. The file alone is refused** | Refused at the weak tables, among strong files, in the other seating, and by both attackers: four pages | Question 1 "NO" each time, with the limit that is broken. A good file whose card says "not yet" only because of BR6 still gets its yes |
+| **2. wide-T's limit** | He wins 60 more by the thinking while `five` stands 50 under R+. With the mend for big raises on both bots: the mend takes 134 from him and the thinking gives 60 back | "don't adopt" both times. 10 back passes, as it should. The other way round, 60 that come from the mend and not from the thinking, are refused against R+ |
+| **3. D's look at itself** | D's known bad bot wins | "No verdict", and it says why |
+| **4. The same file** | Another `five`, another `big-tree`, and nobody has written down which full file it was | It stops, all three times. The sha256 written down for `big-tree`'s full file is the one in `../next/file.json` |
+| **5. The missing lines** | Without the hole finder, with a bad answer from it, without the test of the fooled notes, without the mend for big raises, without the tries before | "BUT NOT TO BE ADOPTED YET" with the reason, or no verdict (the tries). The tries, both commits and the people who bet the least stand on the page |
+
+**The extra rule that the author added is right.** Where both bots carry the mend for big raises, an attacker has to be held against the file with that mend, or the mend's 134 would hide what the thinking gives away.
+
+**Nothing else has moved.** The cases of my first look: what was refused is still refused, and what was good still gets its three yeses. 2,250 more made-up exams: the spread is 0.95 to 1.06 times the error that the page gives, no figure leans to one side, and the new limit refused none of the bots that it shouldn't. None of the 500 bots that were no better than `D` got a yes. 200 made-up pages of `C` and one of `D` are the same letter for letter before and after. The kit's own tests pass.
+
+**What it can't see, and says so itself:** the rented rows and D's were played without the mend for big raises (up to about 0.25 off), and hidden holes of this very bot.
+
+**Also read, because D's rows go through it: `gather.py`** (287236a20). By reading only, I haven't run it, because no row of D is to be opened. It holds: a copy counts once, two archives of one name are both kept, and `kit.py` then stops if a session was played twice and came out different, or if the rows are of two commits. What is missing it names. The folder is empty at 7e641e3fc, as the program wants it.
 
 ## The reader of `five`'s exam (`new_file.py` at `a049662c5`), 26 December 2026, 17:25 UTC: five faults, two of them can give a yes
 
