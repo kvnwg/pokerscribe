@@ -29,7 +29,7 @@ use std::time::Instant;
 use arena::{all_in_equity, mix, Agent, Player, View, DEFAULT_MAX_RUNOUTS};
 use lbr::{card_mask, combo_cards, combo_index, ActionProbs, PublicState, Strategy, NUM_COMBOS};
 use lbr6::{Lbr6, Lbr6Config, StreetPolicy};
-use nlhe::{Action, Card, Config, EvalRanker, Rng, State, Street, MAX_PLAYERS};
+use nlhe::{Action, Card, Chips, Config, EvalRanker, Rng, State, Street, MAX_PLAYERS};
 
 use crate::open_book::{Open, CALL, CHECK, FOLD, RAISE};
 use crate::people::unit;
@@ -189,6 +189,8 @@ pub struct Sums {
     pub odd: u64,
     /// The pot at the first decision looked at, of one hand. 0 in a sum of hands.
     pub pot: f64,
+    /// The pot at the flop, of one hand, if there was a decision after it. 0 in a sum of hands.
+    pub flop: f64,
     /// Seconds in the bot's own thinking, and in the play-outs.
     pub thinking: f64,
     pub pricing: f64,
@@ -199,8 +201,8 @@ pub struct Row {
     pub hands: u64,
     pub arms: Vec<Sums>,
     /// By bot, each hand with a decision looked at: the pot at its first one in chips, the seconds of thinking, the sum of its forks
-    /// by the last of the [`Job::ways`], the chips, and which hand of the table number it was.
-    pub each: Vec<Vec<[f64; 5]>>,
+    /// by the last of the [`Job::ways`], the chips, the pot at the flop (0 without a decision after it), and which hand of the table number it was.
+    pub each: Vec<Vec<[f64; 6]>>,
 }
 
 /// Before two moves are played out, this many deals are drawn, and the play-outs go to those where the moves differ most.
@@ -384,7 +386,7 @@ impl Job {
                 mine.chips = weight * (bot - plain);
                 if mine.decisions > 0 {
                     let last = Hands::WAYS.iter().rposition(|w| self.ways.contains(w)).map_or(0.0, |w| mine.ways[w]);
-                    each.push([mine.pot, mine.thinking, last, mine.chips, (deal - number * self.hands) as f64]);
+                    each.push([mine.pot, mine.thinking, last, mine.chips, mine.flop, (deal - number * self.hands) as f64]);
                 }
                 sums.add(&mine);
             }
@@ -654,6 +656,10 @@ impl Job {
         sums.decisions += 1;
         if sums.pot == 0.0 {
             sums.pot = state.pot() as f64;
+        }
+        if sums.flop == 0.0 && state.street() != Street::Preflop {
+            // Without what was bet since: a seat that is in and can bet has a turn on the flop.
+            sums.flop = (state.pot() - state.bets().iter().sum::<Chips>()) as f64;
         }
         let moves = match seen.bots[seat].clone() {
             None => self.moves_of_one(said, state, state.hole_cards(seat)),

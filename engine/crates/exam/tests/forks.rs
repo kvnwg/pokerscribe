@@ -5,7 +5,7 @@ use std::sync::Arc;
 use arena::View;
 use cfr::{Game, Node};
 use council::agent::{Council, Fixed, Options};
-use exam::forks::{Arm, Five, Hands, Job, Plays, Remembers, Shared, Sums};
+use exam::forks::{Arm, Five, Hands, Job, Plays, Remembers, Sums};
 use exam::minds::{Both, Noted};
 use exam::Kind;
 use lbr::{ActionProbs, PublicState, Strategy};
@@ -253,11 +253,12 @@ fn councils() -> Job {
     // The file's own move is drawn at the table, as in the exam.
     let fixed = Fixed { home: false, ..Fixed::salted(1) };
     let council = Arc::new(Council::new(Arc::new(toy::Toy), Options { fixed: Some(fixed), notes: true, gate: true, ..Options::default() }));
-    let (alone, file): (_, Shared) = (Arc::clone(&council), Arc::new(toy::Toy));
+    let both = Arc::new(search::both::Both::new(Arc::clone(&council), Arc::new(Stays)).unwrap());
+    let alone = Arc::clone(&council);
     let noted = move || Box::new(Noted::new(Arc::clone(&alone))) as Box<dyn Remembers>;
-    let both = move || Box::new(Both::new(Arc::clone(&council), Arc::clone(&file), Arc::new(Stays))) as Box<dyn Remembers>;
+    let under = move || Box::new(Both::new(Arc::clone(&both))) as Box<dyn Remembers>;
     let mind = |new: Arc<dyn Fn() -> Box<dyn Remembers> + Send + Sync>| Arm { plays: Plays::Remembers(new), same_before_flop: false };
-    let mut job = job(vec![mind(Arc::new(noted)), mind(Arc::new(both))], Five::Weak(Kind::Formula), false);
+    let mut job = job(vec![mind(Arc::new(noted)), mind(Arc::new(under))], Five::Weak(Kind::Formula), false);
     job.plain = Arc::new(toy::Toy);
     job
 }

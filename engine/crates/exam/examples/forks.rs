@@ -5,7 +5,11 @@
 //!       --table formula|amateur|learned|strong:NAME|strong:same|lone:NAME|lone:same|fcpa6|wide-t
 //!       [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--whole-from BB] [--threads 4] [--each no]
+//!       [--done FILE] [--minutes M]
 //! ```
+//!
+//! The numbers are begun in their order. `--done`: what an earlier run wrote, its numbers aren't played again. `--minutes`: no number is begun
+//! after so long; those that have begun are played to their end.
 //!
 //! An arm's name may begin with `one-hand:` for a searcher that thinks about its own hand alone (`mfocus=on`), or with `free:` for a
 //! bot that doesn't play as the file before the flop. `player:` seats any agent, also one that can't say its chances. `same` is the file itself. A `council:` keeps its notes for the hands of one table
@@ -15,14 +19,14 @@
 //! `docs/research/runs/exam/thinker/read.py`.
 
 use std::collections::HashMap;
-use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use exam::forks::{Acts, Arm, Five, Hands, Job, Plays, Remembers, Shared, Sums};
-use exam::minds::{Both, Noted, Under};
+use exam::minds::{Both, Noted};
 use exam::Kind;
 use lbr6::Lbr6Config;
-use rayon::prelude::*;
 use serde_json::json;
 
 fn main() -> Result<(), String> {
@@ -38,22 +42,23 @@ fn main() -> Result<(), String> {
     let table = need("--table")?;
     let stranger = matches!(table, "fcpa6" | "wide-t");
     for name in &names {
-        let (council, searcher) = name.strip_prefix("both:").and_then(|x| x.split_once('|')).map_or((*name, None), |x| (x.0, Some(x.1)));
-        if council.starts_with("council:") {
-            let searcher = searcher.map(open).transpose()?;
+        if name.starts_with("council:") || name.starts_with(search::both::PREFIX) {
             if stranger {
-                let council = open(council)?;
-                let plays = searcher.map_or(Arc::clone(&council), |s| Arc::new(Under::new(council, Arc::clone(&plain), s)));
-                arms.push(Arm { plays: Plays::Every(plays), same_before_flop: false });
+                arms.push(Arm { plays: Plays::Every(open(name)?), same_before_flop: false });
                 continue;
             }
             // Read as a strategy it would know nobody here either. In a chair it keeps its notes.
-            let (council, file) = (search::agents::council_named(council, 0).ok_or("a council")??, Arc::clone(&plain));
-            let new = move || match &searcher {
-                Some(s) => Box::new(Both::new(Arc::clone(&council), Arc::clone(&file), Arc::clone(s))) as Box<dyn Remembers>,
-                None => Box::new(Noted::new(Arc::clone(&council))),
+            let new: Arc<dyn Fn() -> Box<dyn Remembers> + Send + Sync> = match search::agents::both_named(name, 0) {
+                Some(both) => {
+                    let both = both?;
+                    Arc::new(move || Box::new(Both::new(Arc::clone(&both))))
+                }
+                None => {
+                    let council = search::agents::council_named(name, 0).ok_or("a council")??;
+                    Arc::new(move || Box::new(Noted::new(Arc::clone(&council))))
+                }
             };
-            arms.push(Arm { plays: Plays::Remembers(Arc::new(new)), same_before_flop: false });
+            arms.push(Arm { plays: Plays::Remembers(new), same_before_flop: false });
             continue;
         }
         if let Some(name) = name.strip_prefix("player:") {
@@ -105,16 +110,36 @@ fn main() -> Result<(), String> {
             "decisions": s.decisions, "forks": s.forks, "odd": s.odd, "thinking": short(s.thinking), "pricing": short(s.pricing),
         })
     };
-    pool.install(|| {
-        (first..first + count).collect::<Vec<u64>>().into_par_iter().with_max_len(1).try_for_each(|n| {
+    let done = match args.get("--done") {
+        Some(file) if std::path::Path::new(file).exists() => {
+            let text = std::fs::read_to_string(file).map_err(|e| format!("{file}: {e}"))?;
+            let of = |line: &str| serde_json::from_str::<serde_json::Value>(line).ok().and_then(|x| x["number"].as_u64()).ok_or(format!("{file}: a broken line"));
+            text.lines().map(of).collect::<Result<Vec<u64>, String>>()?
+        }
+        _ => vec![],
+    };
+    let left: Vec<u64> = (first..first + count).filter(|n| !done.contains(n)).collect();
+    let (next, start, minutes) = (AtomicUsize::new(0), Instant::now(), number("--minutes", f64::INFINITY)?);
+    let wrong: Mutex<Option<String>> = Mutex::new(None);
+    pool.broadcast(|_| {
+        while start.elapsed().as_secs_f64() < 60.0 * minutes && wrong.lock().expect("no panic").is_none() {
+            let Some(&n) = left.get(next.fetch_add(1, Ordering::Relaxed)) else { break };
             let from = Instant::now();
-            let row = job.row(n)?;
+            let row = match job.row(n) {
+                Ok(row) => row,
+                Err(e) => {
+                    *wrong.lock().expect("no panic") = Some(e);
+                    break;
+                }
+            };
             let arms: Vec<_> = row.arms.iter().map(arm).collect();
             let each: Vec<Vec<_>> = row.each.iter().filter(|_| single).map(|x| x.iter().map(|h| h.map(short)).collect()).collect();
             println!("{}", json!({"number": n, "hands": row.hands, "seconds": short(from.elapsed().as_secs_f64()), "arms": arms, "each": each}));
-            Ok::<(), String>(())
-        })
-    })?;
+        }
+    });
+    if let Some(e) = wrong.into_inner().expect("no panic") {
+        return Err(e);
+    }
     // Leaf values on the spot: the ends whose betting the file can't follow are checked down.
     let [ends, lost] = search::live::worked();
     if ends > 0 {

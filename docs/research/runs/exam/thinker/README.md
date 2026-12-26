@@ -90,8 +90,8 @@ forks --plain "blueprint:BIG?tables=K200&read=...&map=1" \
 python3 read.py council,both,same FILE       # the lines under "both minus council"
 ```
 
-- **Take the program from `claude/exam-thinker-1` as it is since 02:35 UTC** (`engine/crates/exam/src/minds.rs`). Before that the council's own hand stayed as it was dealt, which makes the difference noisier. The council needs `salt=` in its name, as ours has.
-- **How it works.** The council takes notes from hand to hand, never inside a hand. So with its notes as they stood when the hand began it is a strategy that can say its chances for every hand it might hold (`Noted`, `ThisHand`). Under it the searcher plays each hand with which the council would do as the file does (`Under`, `Both`).
+- **There is one implementation of the bot with both:** `engine/crates/search/src/both.rs` (`claude/one-bot-1`, merged here on 26 December, 03:10 UTC). The arena seats it by the same name, `both:COUNCIL|SEARCHER`. The council needs `salt=` in its name, as ours has.
+- **How it works.** The council takes notes from hand to hand, never inside a hand. So with its notes as they stood when the hand began it is a strategy that can say its chances for every hand it might hold (`Noted`, `ThisHand`). Under it the searcher plays each hand with which the council would do as the file does (`search::both`).
 - **`odd` has to stay 0**: what it says about all hands at once is held against what it said at the table, at every decision.
 - **`--whole-from 20` works for it too.** In a hand that isn't looked at it plays as the council alone, without thinking, because its notes need the hand's end. So some notes come from hands played without search. That is the one thing here which isn't exact; search changes few moves, and the notes are about the others.
 - **On an attacker's table the council has no notes**, as in the exam.
