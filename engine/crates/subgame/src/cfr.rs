@@ -1363,8 +1363,10 @@ impl Default for SolveConfig {
 /// A solved spot.
 #[derive(Clone, Debug)]
 pub struct Solution {
-    /// The average strategy.
+    /// The average strategy (the last iteration's with [`Play::Final`]).
     pub strategy: Strategy,
+    /// With [`Play::Final`]: the average strategy beside it.
+    pub average: Option<Strategy>,
     pub iterations: u32,
     /// From the start of the solve to the finished strategy, the solver's own tables and
     /// every exploitability check included.
@@ -1514,6 +1516,7 @@ fn solve_stored<F: Store>(
         let values = strategy_values(game, &strategy, parallel);
         return Solution {
             strategy,
+            average: Some(solver.average()),
             iterations: ran(&solver),
             elapsed_ms: ms(start),
             exploitability,
@@ -1531,6 +1534,7 @@ fn solve_stored<F: Store>(
     let elapsed_ms = ms(start);
     Solution {
         strategy,
+        average: None,
         iterations: ran(&solver),
         elapsed_ms,
         exploitability,

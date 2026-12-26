@@ -36,14 +36,12 @@ pub struct How {
     pub iterations: u32,
     /// Hands under this share of a range's largest weight are left out.
     pub prune: f64,
-    /// In rounds after the first, an opponent's move is drawn by its chances instead of walking all of them.
-    pub draw_later: bool,
     pub seed: u64,
 }
 
 impl Default for How {
     fn default() -> How {
-        How { iterations: 500, prune: 0.001, draw_later: false, seed: 1 }
+        How { iterations: 500, prune: 0.001, seed: 1 }
     }
 }
 
@@ -729,19 +727,14 @@ impl<'a> Solver<'a> {
                     self.rows.give(p);
                     return;
                 }
-                let drawn = (self.how.draw_later && !first).then(|| {
-                    let mut left = self.rng.next_f64() as f32 * all;
-                    (0..n).find(|&a| { left -= mass[a]; left < 0.0 }).unwrap_or_else(|| (0..n).rfind(|&a| mass[a] > 0.0).expect("a move"))
-                });
                 let mut value = self.rows.take(out.len());
                 for a in 0..n {
-                    if mass[a] <= 0.0 || drawn.is_some_and(|d| d != a) {
+                    if mass[a] <= 0.0 {
                         continue;
                     }
-                    let more = if drawn.is_some() { all / mass[a] } else { 1.0 };
                     let (next, folds) = (self.spots[id as usize].next[a], self.spots[id as usize].fold == Some(a));
                     let mut row = self.rows.take(hands);
-                    row.iter_mut().zip(&reach[who]).zip(&p[a * hands..]).for_each(|((x, r), p)| *x = r * p * more);
+                    row.iter_mut().zip(&reach[who]).zip(&p[a * hands..]).for_each(|((x, r), p)| *x = r * p);
                     if folds {
                         let mut left = self.rows.take(scale.len());
                         left.copy_from_slice(scale);

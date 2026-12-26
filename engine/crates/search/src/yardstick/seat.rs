@@ -4,56 +4,58 @@ use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-use abstract_game::{Bucketer, Menus, Offers, TableMenus};
+use abstract_game::Bucketer;
 use blueprint::{Buckets, TableBlueprint};
 use lbr::{ActionProbs, PublicState, Strategy as Plays};
 use nlhe::{Action, Card, State, Street};
 
 use super::beyond::Beyond;
 use super::solver::{How, Solver, Strategy};
-use crate::agent::{row_probs, Bounded};
+use crate::agent::{extras_for, row_probs, Bounded};
 use crate::cards::{blocked, card_mask, combo_index, mix, NUM_COMBOS};
-use crate::multi::ladder::{choose, lists};
+use crate::multi::ladder::choose;
 use crate::multi::tree::{DepthRule, Kind, MultiTree};
 use crate::real::{board_at, config, rebuild, street_start};
 use crate::six::table_key;
-use crate::street::{find_action, Extra};
+use crate::solve::{self, solve_street_with, Extras, Inputs, LeafChoice, StreetSolve};
+use crate::street::{find_action, pot_seats, Extra, Kind as StreetKind};
 use crate::table::{ActionModel, TableRanges};
 use crate::table_preflop::off_menu_by;
 
 pub const PREFIX: &str = "yardstick:";
 
-/// Most decision points of a flop solve that goes to the end of the hand.
-const MOST: usize = 2_000;
 /// Solves and ranges kept. A hand needs a few.
 const KEPT: usize = 64;
 
-#[derive(Clone, Debug, PartialEq)]
+/// The solves of a pot of two, as the names of [`crate::over`] write them: those of our own searcher in
+/// `docs/research/runs/search_road/PLAN.md`, so that the two think equally long.
+const TWO: [(&str, &str); 4] = [("live", "98/16/s60"), ("live-turn", "48/400/s200"), ("stop", "0.004"), ("iters", "1000/1000/1000")];
+
+#[derive(Clone, Debug)]
 pub struct Settings {
-    /// Iterations on the flop, the turn and the river, with two players and with more.
-    pub two: [u32; 3],
+    /// How a pot of two is solved after the flop is dealt.
+    pub two: solve::Settings,
+    /// Iterations on the flop, the turn and the river with three players and more.
     pub many: [u32; 3],
     /// Before the flop. 0: never.
     pub before: u32,
-    pub times: f64,
-    /// A flop with two players goes to the end of the hand.
-    pub flop_to_end: bool,
-    /// The last iteration is played, or the average.
-    pub last: bool,
+    /// The last iteration is played, or the average: with two players after the flop, and everywhere else.
+    pub last: [bool; 2],
     pub prune: f64,
     pub trigger: f64,
 }
 
 impl Default for Settings {
     fn default() -> Settings {
-        Settings { two: [500, 500, 300], many: [300, 300, 300], before: 200, times: 1.0, flop_to_end: true, last: true, prune: 0.001, trigger: 1.0 }
+        Settings::parse("").expect("the defaults are fine")
     }
 }
 
 impl Settings {
     /// Reads the options of a name (what stands between [`PREFIX`] and `@`).
     pub fn parse(text: &str) -> Result<Settings, String> {
-        let mut s = Settings::default();
+        let (mut many, mut before, mut last, mut prune, mut trigger) = ([300; 3], 200, [true, false], 0.001, 1.0);
+        let mut two = TWO.map(|(k, v)| (k, v.to_string()));
         let mut seen = vec![];
         for option in text.split('&').filter(|o| !o.is_empty()) {
             let (key, value) = option.split_once('=').ok_or_else(|| format!("{option:?}: an option is KEY=VALUE"))?;
@@ -61,45 +63,115 @@ impl Settings {
                 return Err(format!("{key}= is given twice"));
             }
             seen.push(key);
+            if let Some(t) = two.iter_mut().find(|t| t.0 == key) {
+                t.1 = value.to_string();
+                continue;
+            }
             let bad = || format!("{key}={value}: not a value it takes");
-            let three = || -> Result<[u32; 3], String> {
-                let v: Vec<u32> = value.split('/').map(|x| x.parse().ok().filter(|&n| n > 0)).collect::<Option<_>>().ok_or_else(bad)?;
-                v.try_into().map_err(|_| bad())
-            };
             let number = |ok: fn(f64) -> bool| value.parse::<f64>().ok().filter(|&x| x.is_finite() && ok(x)).ok_or_else(bad);
             match key {
-                "two" => s.two = three()?,
-                "many" => s.many = three()?,
-                "before" => s.before = value.parse().map_err(|_| bad())?,
-                "times" => s.times = number(|x| x > 0.0)?,
-                "flop" => s.flop_to_end = match value { "end" => true, "cut" => false, _ => return Err(bad()) },
-                "play" => s.last = match value { "last" => true, "average" => false, _ => return Err(bad()) },
-                "prune" => s.prune = number(|x| (0.0..1.0).contains(&x))?,
-                "trigger" => s.trigger = number(|x| x >= 0.0)?,
-                _ => return Err(format!("{key}=: the options are two, many, before, times, flop, play, prune, trigger")),
+                "many" => {
+                    let v: Vec<u32> = value.split('/').map(|x| x.parse().ok().filter(|&n| n > 0)).collect::<Option<_>>().ok_or_else(bad)?;
+                    many = v.try_into().map_err(|_| bad())?;
+                }
+                "before" => before = value.parse().map_err(|_| bad())?,
+                "play" => {
+                    let one = |x: &str| match x { "last" => Ok(true), "average" => Ok(false), _ => Err(bad()) };
+                    let (a, b) = value.split_once('/').ok_or_else(bad)?;
+                    last = [one(a)?, one(b)?];
+                }
+                "prune" => prune = number(|x| (0.0..1.0).contains(&x))?,
+                "trigger" => trigger = number(|x| x >= 0.0)?,
+                _ => return Err(format!("{key}=: the options are live, live-turn, stop, iters, many, before, play, prune, trigger")),
             }
         }
-        Ok(s)
-    }
-
-    fn iterations(&self, street: Street, players: usize) -> u32 {
-        let n = match (street, players) {
-            (Street::Preflop, _) => self.before,
-            (s, 2) => self.two[s.index() - 1],
-            (s, _) => self.many[s.index() - 1],
-        };
-        ((n as f64 * self.times).round() as u32).max(1)
+        // `live-turn=end`: the turn is solved to the end of the hand.
+        let options: Vec<String> = two.iter().filter(|(k, v)| (*k, v.as_str()) != ("live-turn", "end")).map(|(k, v)| format!("{k}={v}")).collect();
+        let mut two = crate::over::Named::parse(&format!("streets=flop+turn+river&{}@", options.join("&")))?.settings;
+        two.play = if last[0] { solve::Play::Final } else { solve::Play::Average };
+        two.leaf_choice = LeafChoice::Both;
+        two.prune = prune;
+        Ok(Settings { two, many, before, last, prune, trigger })
     }
 }
 
 /// A round, thought through.
-pub struct Solved {
+pub enum Solved {
+    /// Two players after the flop is dealt: by the solvers our own searcher uses.
+    Two(StreetSolve),
+    /// Everything else: by [`super::solver`].
+    More(More),
+}
+
+pub struct More {
     pub tree: MultiTree,
     pub average: Strategy,
     pub last: Strategy,
     /// Leaves whose betting the file can't follow, and all of them.
     pub lost: [usize; 2],
     pub ms: f64,
+}
+
+impl Solved {
+    fn walk(&self, moves: &[Action]) -> Option<usize> {
+        match self {
+            Solved::Two(s) => s.tree.walk(moves).ok(),
+            Solved::More(s) => s.tree.walk(moves).ok().map(|at| at as usize),
+        }
+    }
+
+    /// Who decides at a place in the tree.
+    fn seat(&self, at: usize) -> Option<usize> {
+        match self {
+            Solved::Two(s) => match &s.tree.nodes[at].kind {
+                StreetKind::Decision { player, .. } => Some(s.tree.seats[*player]),
+                _ => None,
+            },
+            Solved::More(s) => (s.tree.node(at as u32).kind == Kind::Decision).then(|| s.tree.node(at as u32).seat as usize),
+        }
+    }
+
+    fn state(&self, at: usize) -> &State {
+        match self {
+            Solved::Two(s) => &s.tree.nodes[at].state,
+            Solved::More(s) => s.tree.state(at as u32),
+        }
+    }
+
+    /// The moves at a place where somebody decides.
+    fn actions(&self, at: usize) -> Vec<Action> {
+        match self {
+            Solved::Two(s) => match &s.tree.nodes[at].kind {
+                StreetKind::Decision { actions, .. } => actions.clone(),
+                _ => vec![],
+            },
+            Solved::More(s) => s.tree.actions(at as u32).collect(),
+        }
+    }
+
+    fn next(&self, at: usize, i: usize) -> usize {
+        match self {
+            Solved::Two(s) => match &s.tree.nodes[at].kind {
+                StreetKind::Decision { children, .. } => children[i],
+                _ => unreachable!("somebody decides"),
+            },
+            Solved::More(s) => s.tree.child(at as u32, i) as usize,
+        }
+    }
+
+    /// The chances of the moves with a hand, by its combo index, in the average or the last iteration. `None` for a hand the solve left out.
+    fn row(&self, at: usize, combo: usize, last: bool) -> Option<Vec<f64>> {
+        match self {
+            Solved::Two(s) => {
+                let StreetKind::Decision { player, actions, .. } = &s.tree.nodes[at].kind else { return None };
+                let (i, n) = (s.position(*player, combo)?, actions.len());
+                // The played strategy is the last iteration's when the average stands beside it.
+                let rows = s.average.as_ref().filter(|_| !last).unwrap_or(&s.strategy);
+                Some(rows[at][i * n..(i + 1) * n].iter().map(|&x| x as f64).collect())
+            }
+            Solved::More(s) => (if last { &s.last } else { &s.average }).row(at as u32, s.tree.node(at as u32).seat as usize, combo),
+        }
+    }
 }
 
 /// What it did, for the reports.
@@ -125,26 +197,6 @@ struct Tally {
     lost: AtomicU64,
     leaves: AtomicU64,
 }
-
-/// The file's bets in the round the solve starts in, a short list after it.
-struct Rounds<'a> {
-    first: Street,
-    menus: &'a TableMenus,
-    later: Option<Menus>,
-}
-
-impl Offers for Rounds<'_> {
-    fn offer(&self, state: &State, out: &mut Vec<Action>) {
-        match &self.later {
-            Some(later) if state.street() != self.first => later.actions(state, out),
-            _ => self.menus.actions(state, out),
-        }
-    }
-}
-
-/// The bets of the turn and the river in a flop solve that goes to the end, widest first; the first with at most [`MOST`] decision points
-/// plays, else the last.
-const LATER: [[&str; 2]; 4] = [["0.5,1,a/0.75,a/a", "0.5,1,a/a"], ["0.5,1,a/a", "0.75,a/a"], ["0.75,a/a", "0.75,a/a"], ["0.75,a/a", "a"]];
 
 pub struct Yardstick<B = Arc<Buckets>> {
     pub file: Arc<TableBlueprint<B>>,
@@ -209,6 +261,10 @@ impl<B: Bucketer + Sync + Send + 'static> Yardstick<B> {
         }
         let moves: Vec<Action> = public.history()[from..len.max(from)].iter().map(|m| m.action).collect();
         let players = start.active_mask().count_ones() as usize;
+        if players == 2 && street != Street::Preflop {
+            let extras = extras_for(&start, self.file.game().menus(), vec![], &moves)?;
+            return self.kept(public, from, street, &extras, |bot, _| bot.solve_two(public, street, &start, extras.clone()));
+        }
         let mut extras: Vec<Extra> = vec![];
         let tree = loop {
             let tree = self.tree(&start, players, &extras);
@@ -223,12 +279,17 @@ impl<B: Bucketer + Sync + Send + 'static> Yardstick<B> {
                 }
             }
         };
+        self.kept(public, from, street, &extras, |bot, key| bot.solve(public, street, &start, tree, players, key))
+    }
+
+    /// The solve of a round with these bets added, made if it isn't there yet.
+    fn kept(&self, public: &PublicState<'_>, from: usize, street: Street, extras: &[Extra], make: impl FnOnce(&Self, &str) -> Option<Solved>) -> Option<Arc<Solved>> {
         let mut key = table_key(public, from, street);
         extras.iter().for_each(|e| key.push_str(&format!("+{:?}{}", e.path, e.action)));
         if let Some(s) = self.solves.lock().unwrap().get(&key) {
             return s;
         }
-        let made = self.solve(public, street, &start, tree, players, &key).map(Arc::new);
+        let made = make(self, &key).map(Arc::new);
         self.solves.lock().unwrap().insert(key, made.clone());
         made
     }
@@ -246,28 +307,23 @@ impl<B: Bucketer + Sync + Send + 'static> Yardstick<B> {
         Some(out)
     }
 
-    /// The tree a round is thought through on.
-    pub fn tree(&self, start: &State, players: usize, extras: &[Extra]) -> MultiTree {
-        let street = start.street();
-        let menus = self.file.game().menus();
-        let cut = DepthRule { next_card: true, raises: None };
-        match (street, players) {
-            (Street::Preflop, _) => MultiTree::build(start, menus, extras, cut),
-            (Street::Flop, 2) if !self.settings.flop_to_end => MultiTree::build(start, menus, extras, cut),
-            (Street::Flop, 2) => {
-                let with = |[turn, river]: [&str; 2]| Rounds {
-                    first: street,
-                    menus,
-                    later: Some(Menus { streets: [vec![], vec![], lists(turn), lists(river)], limp: false }),
-                };
-                LATER
-                    .iter()
-                    .find_map(|&l| MultiTree::build_capped(start, &with(l), extras, DepthRule::END, MOST))
-                    .unwrap_or_else(|| MultiTree::build(start, &with(LATER[LATER.len() - 1]), extras, DepthRule::END))
-            }
-            (_, 2) => MultiTree::build(start, menus, extras, DepthRule::END),
-            _ => choose(start, extras, DepthRule::for_round(street, players)).tree,
+    fn tree(&self, start: &State, players: usize, extras: &[Extra]) -> MultiTree {
+        match start.street() {
+            Street::Preflop => MultiTree::build(start, self.file.game().menus(), extras, DepthRule { next_card: true, raises: None }),
+            street => choose(start, extras, DepthRule::for_round(street, players)).tree,
         }
+    }
+
+    fn solve_two(&self, public: &PublicState<'_>, street: Street, start: &State, extras: Vec<Extra>) -> Option<Solved> {
+        let ranges = self.ranges(public, street);
+        let seats = pot_seats(start);
+        let weights = [ranges.seat(seats[0]), ranges.seat(seats[1])];
+        // Both pick a way to play on, so it makes no difference who asks.
+        let inputs = Inputs { start, board: board_at(public.board(), street), weights, extras, frozen: vec![], searcher: 0 };
+        let live = Extras { live: Some(&*self.file), ..Extras::default() };
+        let solved = solve_street_with(&*self.file, None, &live, self.file.game().menus(), &self.settings.two, &inputs, None).ok()?;
+        self.tally(street, 0, solved.ms, [solved.equity_leaves, solved.table_leaves + solved.equity_leaves]);
+        Some(Solved::Two(solved))
     }
 
     fn solve(&self, public: &PublicState<'_>, street: Street, start: &State, tree: MultiTree, players: usize, key: &str) -> Option<Solved> {
@@ -278,9 +334,8 @@ impl<B: Bucketer + Sync + Send + 'static> Yardstick<B> {
         let seats = (0..start.num_players()).filter(|&s| !start.is_folded(s)).collect();
         let beyond = (tree.leaves() > 0).then(|| Beyond::new(&*self.file, start.committed(), seats));
         let how = How {
-            iterations: self.settings.iterations(street, players),
+            iterations: if street == Street::Preflop { self.settings.before } else { self.settings.many[street.index() - 1] },
             prune: self.settings.prune,
-            draw_later: false,
             seed: key.bytes().fold(0x7961_7264, |h, b| mix(h ^ b as u64)),
         };
         let mut solver = Solver::new(&tree, board, &by_seat, self.file.game().bucketer(), beyond, how)?;
@@ -289,12 +344,15 @@ impl<B: Bucketer + Sync + Send + 'static> Yardstick<B> {
         let lost = [solver.lost(), tree.leaves()];
         drop(solver);
         let ms = from.elapsed().as_secs_f64() * 1000.0;
-        let more = usize::from(players > 2);
+        self.tally(street, usize::from(players > 2), ms, lost);
+        Some(Solved::More(More { tree, average, last, lost, ms }))
+    }
+
+    fn tally(&self, street: Street, more: usize, ms: f64, lost: [usize; 2]) {
         self.tally.solves[street.index()][more].fetch_add(1, Relaxed);
         self.tally.ms[street.index()][more].fetch_add(ms as u64, Relaxed);
         self.tally.lost.fetch_add(lost[0] as u64, Relaxed);
         self.tally.leaves.fetch_add(lost[1] as u64, Relaxed);
-        Some(Solved { tree, average, last, lost, ms })
     }
 
     /// What everybody can hold where the solve of `street` starts.
@@ -346,31 +404,28 @@ impl<B: Bucketer + Sync + Send + 'static> Yardstick<B> {
     fn follow(&self, public: &PublicState<'_>, solved: &Solved, moves: std::ops::Range<usize>, ranges: &mut TableRanges) {
         let mut at = 0;
         for m in &public.history()[moves] {
-            let tree = &solved.tree;
-            let here: Vec<Action> = tree.actions(at).collect();
-            let Some(i) = find_action(tree.state(at), &here, m.action) else { return };
+            let Some(i) = find_action(solved.state(at), &solved.actions(at), m.action) else { return };
             let seat = m.seat as usize;
             let old = ranges.seat(seat).to_vec();
             let new: Vec<f64> = (0..NUM_COMBOS)
-                .map(|c| if old[c] > 0.0 { solved.average.row(at, seat, c).map_or(0.0, |p| old[c] * p[i]) } else { 0.0 })
+                .map(|c| if old[c] > 0.0 { solved.row(at, c, false).map_or(0.0, |p| old[c] * p[i]) } else { 0.0 })
                 .collect();
             if new.iter().sum::<f64>() > 0.0 {
                 ranges.seat_mut(seat).copy_from_slice(&new);
             }
-            at = tree.child(at, i);
+            at = solved.next(at, i);
         }
     }
 
     /// The solve that answers here, and the place in its tree.
-    fn thought(&self, public: &PublicState<'_>) -> Option<(Arc<Solved>, u32)> {
+    fn thought(&self, public: &PublicState<'_>) -> Option<(Arc<Solved>, usize)> {
         let street = public.street();
         let len = public.history().len();
         let from = self.root(public, street)?;
         let solved = self.solved(public, street, len)?;
         let moves: Vec<Action> = public.history()[from..].iter().map(|m| m.action).collect();
-        let at = solved.tree.walk(&moves).ok()?;
-        let node = solved.tree.node(at);
-        (node.kind == Kind::Decision && Some(node.seat as usize) == public.current_player()).then_some((solved, at))
+        let at = solved.walk(&moves)?;
+        (solved.seat(at).is_some() && solved.seat(at) == public.current_player()).then_some((solved, at))
     }
 
     /// Whether it thinks for itself here.
@@ -378,19 +433,17 @@ impl<B: Bucketer + Sync + Send + 'static> Yardstick<B> {
         self.root(public, public.street()).is_some()
     }
 
-    fn row(&self, solved: &Solved, at: u32, seat: usize, combo: usize) -> Option<Vec<f32>> {
-        let by = if self.settings.last { &solved.last } else { &solved.average };
-        by.row(at, seat, combo).map(|r| r.into_iter().map(|x| x as f32).collect())
+    fn row(&self, solved: &Solved, at: usize, combo: usize) -> Option<Vec<f32>> {
+        let last = self.settings.last[usize::from(matches!(solved, Solved::More(_)))];
+        solved.row(at, combo, last).map(|r| r.into_iter().map(|x| x as f32).collect())
     }
 }
 
 impl<B: Bucketer + Sync + Send + 'static> Plays for Yardstick<B> {
     fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
         if let Some((solved, at)) = self.thought(public) {
-            let seat = public.current_player().expect("somebody acts");
-            if let Some(row) = self.row(&solved, at, seat, combo_index(hole[0], hole[1])) {
-                let actions: Vec<Action> = solved.tree.actions(at).collect();
-                if row_probs(&actions, &row, public, out) {
+            if let Some(row) = self.row(&solved, at, combo_index(hole[0], hole[1])) {
+                if row_probs(&solved.actions(at), &row, public, out) {
                     self.tally.thought.fetch_add(1, Relaxed);
                     return;
                 }
@@ -407,14 +460,13 @@ impl<B: Bucketer + Sync + Send + 'static> Plays for Yardstick<B> {
         let Some((solved, at)) = self.thought(public) else {
             return self.file.action_prob_for_range(public, action, hands, out);
         };
-        let seat = public.current_player().expect("somebody acts");
-        let actions: Vec<Action> = solved.tree.actions(at).collect();
+        let actions = solved.actions(at);
         let mut probs = ActionProbs::new();
         let board = card_mask(public.board());
         for (&hand, o) in hands.iter().zip(out) {
             probs.clear();
             let c = combo_index(hand[0], hand[1]);
-            let row = if blocked(c, board) { None } else { self.row(&solved, at, seat, c) };
+            let row = if blocked(c, board) { None } else { self.row(&solved, at, c) };
             if !row.is_some_and(|r| row_probs(&actions, &r, public, &mut probs)) {
                 probs.clear();
                 self.file.action_probs(public, hand, &mut probs);

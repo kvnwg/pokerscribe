@@ -1477,6 +1477,8 @@ pub struct Solution {
     /// The strategy played (the average, or the last iteration's: [`Play`]) at every
     /// decision node (`[combo][action]`, empty elsewhere).
     pub strategy: Vec<Vec<f64>>,
+    /// With [`Play::Final`]: the average beside it, laid out the same way.
+    pub average: Option<Vec<Vec<f64>>>,
     /// Each player's picks at the leaves under that strategy (`[combo][pick]`).
     pub picks: [Vec<Vec<f64>>; 2],
     pub iterations: u32,
@@ -1602,6 +1604,7 @@ fn run(
     };
     Solution {
         strategy: sigma.node,
+        average: (play == Play::Final).then(|| s.average().node),
         picks: sigma.leaf,
         iterations: s.iterations,
         exploitability,

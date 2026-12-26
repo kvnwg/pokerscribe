@@ -11,7 +11,9 @@ use nlhe::{Action, Config, State, MAX_PLAYERS};
 use search::cards::eval_card;
 use search::multi::game::round_start;
 use search::multi::rollout::{Rollout, StrategyRollout};
-use search::multi::{exact, DepthRule, ExactHands, Kind, MultiGame, MultiTree};
+use search::multi::{exact, DepthRule, ExactHands, MultiGame, MultiTree};
+use search::over::{Named, Over};
+use search::six::Limit;
 use search::yardstick::beyond::{Beyond, LANES};
 use search::yardstick::solver::{worth, Against, End, Holder, How, Rows, Same, Solver, Table};
 use search::yardstick::{Settings, Yardstick};
@@ -340,7 +342,7 @@ fn behind_a_leaf_the_book_plays_on() {
 #[test]
 fn the_seat_thinks_when_the_recipe_says_so() {
     let file = file();
-    let settings = Settings { two: [12, 12, 12], many: [4, 4, 4], before: 8, ..Settings::default() };
+    let settings = Settings::parse("live=4/2/s8&live-turn=4/2/s8&iters=12/12/12&many=4/4/4&before=8").unwrap();
     let bots = [0, 1].map(|_| Yardstick::new(Arc::clone(&file), settings.clone()));
     let every: Vec<[Card; 2]> = (0..NUM_COMBOS).map(combo_cards).collect();
     let mut rng = Rng::new(77);
@@ -390,18 +392,30 @@ fn the_seat_thinks_when_the_recipe_says_so() {
     assert!(thought[2] > 20 && thought[3] > 20 && thought[4] > 20 && early > 5 && plain > 50);
 }
 
-/// The kinds of nodes a flop solve has: with two players none is a leaf, with three some are.
+/// On the flop of a pot of two it is our own searcher (`over:`) with other habits: playing the average and guessing nothing, the two play
+/// the same, digit for digit. By the recipe it plays the last iteration, which is something else.
 #[test]
-fn a_flop_of_two_goes_to_the_end() {
+fn a_flop_of_two_is_our_own_searchers() {
     let file = file();
     let mut state = table_root(PLAYERS, STACK_BB).unwrap();
     for a in [Action::Fold, Action::Fold, Action::Call, Action::Check] {
         state.apply(a).unwrap();
     }
-    let bot = Yardstick::new(Arc::clone(&file), Settings { two: [2, 2, 2], ..Settings::default() });
-    let s = bot.solved(&PublicState::new(&state), Street::Flop, state.history().len()).unwrap();
-    assert!((0..s.tree.len() as u32).all(|i| s.tree.node(i).kind != Kind::Leaf));
-    let cut = Yardstick::new(file, Settings { two: [2, 2, 2], flop_to_end: false, ..Settings::default() });
-    let s = cut.solved(&PublicState::new(&state), Street::Flop, state.history().len()).unwrap();
-    assert!(s.tree.leaves() > 0);
+    let (how, public) = ("live=4/2/s8&live-turn=4/2/s8&iters=20/20/20&stop=0.001", PublicState::new(&state));
+    let named = Named::parse(&format!("streets=flop+turn+river&{how}@x")).unwrap();
+    let menus = Arc::new(file.game().menus().clone());
+    let over = Over::new(Arc::clone(&file), menus, named.settings, Limit::default(), true).unwrap().read_by(file.clone()).looking_on(file.clone());
+    let bot = |play: &str| Yardstick::new(Arc::clone(&file), Settings::parse(&format!("{how}&play={play}")).unwrap());
+    let (average, last) = (bot("average/average"), bot("last/average"));
+    let (mut a, mut b, mut c, mut differ) = (ActionProbs::new(), ActionProbs::new(), ActionProbs::new(), 0);
+    for hand in (0..NUM_COMBOS).map(combo_cards).filter(|h| card_mask(h) & card_mask(public.board()) == 0) {
+        [&mut a, &mut b, &mut c].into_iter().for_each(|p| p.clear());
+        over.action_probs(&public, hand, &mut a);
+        average.action_probs(&public, hand, &mut b);
+        last.action_probs(&public, hand, &mut c);
+        assert_eq!(a.as_slice(), b.as_slice(), "{hand:?}");
+        assert!((c.total() - 1.0).abs() < 1e-6);
+        differ += usize::from(b.as_slice() != c.as_slice());
+    }
+    assert!(over.counts().searched > 0 && average.counts().thought > 1_000 && differ > 100, "{differ}");
 }
