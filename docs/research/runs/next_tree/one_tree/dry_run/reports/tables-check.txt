@@ -1,0 +1,38 @@
+river: building, 5 buckets, 4 threads
+river: 123156254 hands in 5 buckets, 20.7 s (features 11.4, seeding 0.1, 38 iterations 6.7, all hands 2.0, rest 0.4), peak memory 2943 MB, 123157552 bytes, checksum d546598f34a51dc4, cost 0.22465, full comparisons 100.0%
+  wrote /root/one-tree-dry/k5/river.abs
+turn: building, 5 buckets, 4 threads
+turn: 13960050 hands in 5 buckets, 14.4 s (features 11.8, seeding 0.1, 6 iterations 1.3, all hands 1.0, rest 0.1), peak memory 2943 MB, 13960956 bytes, checksum 1f83a6f0f90c6537, cost 0.19384, full comparisons 21.6%
+  wrote /root/one-tree-dry/k5/turn.abs
+flop: building, 5 buckets, 4 threads
+flop: 1286792 hands in 5 buckets, 2.3 s (features 1.3, seeding 0.1, 7 iterations 0.8, all hands 0.1, rest 0.0), peak memory 2943 MB, 1287428 bytes, checksum 16342ddbd515b5cb, cost 0.14522, full comparisons 22.2%
+  wrote /root/one-tree-dry/k5/flop.abs
+loaded and checksums verified in 0.077 s
+loaded without checking in 0.048 s
+flop: 1286792 hands, 5 buckets, checksum 16342ddbd515b5cb
+turn: 13960050 hands, 5 buckets, checksum 1f83a6f0f90c6537
+river: 123156254 hands, 5 buckets, checksum d546598f34a51dc4
+flop: 79 ns to look up a random hand's bucket (average bucket 1.9)
+turn: 203 ns to look up a random hand's bucket (average bucket 1.7)
+river: 241 ns to look up a random hand's bucket (average bucket 2.0)
+ok   tables chain: the flop was built over this turn table, the turn over this river table
+ok   flop: buckets are numbered by equity: bucket 0 has equity 0.279, bucket 4 has 0.851
+ok   flop: every deal is in a bucket and no bucket is empty: 25989600 deals in 5 buckets; the smallest holds 9.839%, the largest 31.494%
+ok   turn: buckets are numbered by equity: bucket 0 has equity 0.223, bucket 4 has 0.869
+ok   turn: every deal is in a bucket and no bucket is empty: 305377800 deals in 5 buckets; the smallest holds 16.104%, the largest 26.521%
+ok   river: buckets are numbered by equity: bucket 0 has equity 0.117, bucket 4 has 0.895
+ok   river: every deal is in a bucket and no bucket is empty: 2809475760 deals in 5 buckets; the smallest holds 16.940%, the largest 23.393%
+ok   the suits' names and the cards' order don't matter: 2000 random hands on each street, 0 changed bucket when relabelled
+FAIL river: the nuts are in the top bucket: KhKd on Ks9d7h4c2s: bucket 4 of 5, equity 0.895
+FAIL river: the near-nuts sit with the nuts or just below: 9h9c: bucket 4, equity 0.895; 7s7c: bucket 4, equity 0.895 (nuts: bucket 4)
+FAIL river: the nut flush and the second nut flush sit together at the top: KhQh on AhJh8h4c2d: bucket 4; QhTh: bucket 4, equity 0.895
+FAIL river: air sits apart, at the bottom: 5h3d on Ks9d7h4c2s: bucket 0, equity 0.117; 6h5d: bucket 0, equity 0.117
+FAIL river: stronger hands are in higher buckets: 5h3d 0 < AcQd 2 < KcQc 4 < 9h9c 4 <= KhKd 4
+ok   river: with a royal flush on the board every hand is in one bucket: bucket 2, equity 0.486
+ok   river: hole cards that don't play share a bucket, a straight is above them: 7c2d and 8c3d on AsAdKsKdQh: buckets 1 and 1; JcTd: bucket 3
+FAIL turn: a set and top two pair are near the top, air near the bottom: 2c2d on AhKh9c2s: bucket 4, equity 0.869; AsKd: bucket 4, equity 0.869; 6c5c: bucket 0, equity 0.223
+FAIL turn: a flush draw is apart from a no-draw hand of like equity: 5h4h on AhKh9c2s: bucket 0, equity 0.223, very strong on -0% of rivers, spread 0.228; Jc6d: bucket 1, equity 0.397, very strong on -0%, spread 0.203
+ok   flop: a set and an overpair are near the top, air near the bottom: 9c9d on 9h8h2c: bucket 4, equity 0.851; AcAd: bucket 4, equity 0.851; 5c4c: bucket 0, equity 0.279
+ok   flop: a combination draw is apart from a small pair: 7h6h on 9h8h2c: bucket 1, equity 0.376, spread 0.169; 3c3d: bucket 3, equity 0.622, spread 0.128
+ok   flop: two nut flush draws with overcards are in the same bucket or next to it: AhKh on 9h8h2c: bucket 3, equity 0.622, spread 0.128; AhQh: bucket 3, equity 0.622, spread 0.128
+20 checks, 7 failed
