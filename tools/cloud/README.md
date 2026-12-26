@@ -205,6 +205,13 @@ How the trainer gets to the machine:
   (the settings check reads its header) or a script, such as `tools/cloud/fake_trainer.py`.
 - `TRAINER_CONFIG` is copied and passed as `--config`. `TRAINER_ARGS` adds arguments, such as
   `--threads 64`.
+- `TRAINER_LAST_ARGS` (optional): a last step, for something that is only nice to have, such as the
+  small form of a finished strategy file. Once the run is done, its checkpoints have had their
+  turn and every big file is in the bucket, and before `state.json` says so, the trainer's program runs once more with these words
+  behind its command. It gets `TRAINER_LAST_MINUTES` (15) and never the last ten minutes before the
+  cap; with less than five minutes of room it isn't started. What it writes goes to the bucket as the
+  other files do. If it fails, is late, or a file doesn't get through, its big files are deleted, and
+  the run still ends as `done`: the state's detail says what became of the last step.
 - `TRAINER_FILES` (optional): files or folders the trainer reads, such as the bucket tables. Each
   goes into the bundle and is installed at `/opt/pscloud/bundle/files/<its name>` (a folder's
   files keep their place inside it), so a config names them there:
@@ -422,6 +429,21 @@ settings close that (S1b Route L's plan, `docs/research/runs/s1b/blueprint2/PLAN
   `storage-rw`, and its service account needs the right to delete it. If the delete fails, the
   machine powers off as before, and `recover`, which deletes a finished run's machine with this
   setting, removes it.
+  **It never deletes the only copy of a big file** (64 MB and more; since 26 December 2026). Before
+  it deletes, the supervisor compares names and sizes with the bucket's list. If a run is done and
+  a file's uploads have failed, the machine powers off without a final state (`stop_reason`
+  `unsent` in `status.json`), and `recover` starts it again: it sends the file, and a trainer that
+  has nothing left to do ends at once. From the trainer's end until the last file is up, the names
+  stand in `unsent.json` on the disk and under `unsent` in every `status.json`, also after a Spot
+  stop and at later starts, and `recover` then never puts a new machine in the old one's place,
+  however many starts fail. If a run ends stopped, failed or at its cap with such a file,
+  `state.json` names it (`unsent`).
+  **`recover` deletes a machine only after a final state that the supervisor itself wrote** (with
+  its `session`) **and that names no file.** After a `stop` of a machine that was already off, a
+  start that stayed silent, or a setup that failed, nobody has looked at the disk: it stays and
+  bills, `recover` says `NOT deleted` and exits with 1. `resume` starts such a machine again, and
+  `recover` doesn't. `cleanup` warns when either file names one, and deletes it all the same: fetch
+  the file first. The ways in which a file could be lost are tests (`tests/test_paths.py`).
 
 With `PREEMPTION_NOTICE_SECONDS=120` it is also created with
 `gcloud beta compute instances create ... --preemption-notice-duration=120s`. As Google documents

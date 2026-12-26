@@ -1,6 +1,19 @@
 # Does the bigger tree close the hole that learners find? ($0)
 
-**ANSWER, 06:13 UTC, 26 December 2026: a part, not the hole. Somebody who learns only by playing still wins 369 bb/100 from five of the bigger tree, against 526 from five of today's (-157 ± 5, 30% less).** Betting one big blind instead of checking works against it exactly as before. The free reading rule `tiny-check` mends that trick for both trees. The plan below was written at 05:53, before anything ran. A lab test: it adopts nothing, launches nothing and changes no rule.
+**ANSWER, 06:23 UTC, 26 December 2026. What somebody wins who starts with nothing and learns for a million hands, from five of the same file, in bb/100:**
+
+| | Today's tree | The bigger tree |
+| --- | --- | --- |
+| The file as it is | **+526 ± 6** | **+369 ± 5** |
+| With the free reading rule `tiny-check` | +402 ± 8 | **+207 ± 5** |
+
+- **The bigger tree alone closes a part: 30% less.** With the reading rule it is 61% less than today's tree as it stands. **Together they close more than half, and neither does it alone.**
+- **The hole is still there: +207 is 41 bb/100 from each of our five seats.** What is left is before the flop: neither tree knows a first raise above 2.5 big blinds.
+- **The trick of betting one big blind instead of checking works against the bigger tree exactly as before.** The reading rule mends four fifths of it for both, for free.
+
+**To ask the same about another file, `five` above all: one command, [`FILES.md`](FILES.md).**
+
+A lab test: it adopts nothing, launches nothing and changes no rule. The plan below was written at 05:53, before anything ran.
 
 **Like you're five.** Tonight somebody who starts with nothing learned to beat our best bot badly, by betting sizes that it doesn't know. The bigger tree knows more sizes. Does the same trick still work against it?
 
@@ -34,7 +47,24 @@
 - **The bigger tree changes nothing about the trick,** as expected: its smallest bet after the flop is a third of the pot, as today's.
 - **The rule wins back four fifths of it, with either file,** and costs nothing against people as they are (+0.6 ± 0.3).
 
-**C. The learners against both files with `tiny-check`:** running, done by about 06:25 UTC.
+**C. New learners against both files with `tiny-check`** (they never met the files without it):
+
+| | Today's tree | The bigger tree | Difference |
+| --- | --- | --- | --- |
+| Training 1 | +410 ± 8 | +203 ± 6 | -207 ± 7 |
+| Training 2 | +394 ± 8 | +212 ± 5 | -182 ± 7 |
+| **Both** | **+402 ± 8** | **+207 ± 5** | **-195 ± 13** |
+| Of it: hands that are over before the flop | +180 ± 2 | +215 ± 10 | +35 ± 10 |
+| The others, if everybody checked from the flop on | -309 ± 3 | -223 ± 15 | +86 ± 14 |
+| Betting on the flop, turn and river | +531 | +215 | **-316** |
+
+- **Which rule this is (noted 06:40 UTC):** `tiny-check` as it stands in commit `474efef0a` of `claude/people-kind-1`. It may have a fault in pots of three and more: if somebody checked before the tiny bet, he has to answer it after our game thinks the street is over, and from then on the file only checks and calls. Its author is looking at it. A mended rule could only do better than part C and B's last two rows, as I read it; the figures here are the unmended one's.
+- **There is a second free rule since** (`47b18a209`, same branch): the file folds less to bets smaller than any it knows, by their price. Against `big-tree` it closes the learner's hole after the flop completely (+257 before, -19 after). It isn't in the figures of this page.
+- **The rule helps the bigger tree more** (-162 against -124): the learner who loses the tiny bet has fewer other foreign bets to fall back on there.
+- **After the flop little is left to take from the bigger tree:** +215 for the bets, less the 223 that the learner pays to see flops with weak hands. As I read it, he keeps about what he wins before the flop. So the next size to learn is the big raise there.
+- **What it means for the full-size training:** `wide`'s sizes after the flop and the reading rule belong together. The tree itself needs no bet of one big blind for this, but that isn't tested against a tree that has one (`../one_tree/README.md`).
+
+**Limits:** one training stands behind each file, 36 card groups, 160 minutes. A million hands: with ten million the learner won 568 instead of 488 from `big-tree`. The council isn't at these tables.
 
 ## What is played
 
@@ -59,4 +89,6 @@ Both files are machine 1's of the night's look: `wide` and `mwi`, 36 card groups
 
 ## Seeds
 
-1,319,711 to 1,319,730, `next-tree-learners` in `docs/research/seeds.json`: trainings 1,319,711 and 1,319,712, the hands to judge on 1,319,713, the people's cards 1,319,714, practice 1,319,729 and 1,319,730, the rest held. The people are the folk's open ones of 1,317,857, as in `../../adapting/`.
+1,319,711 to 1,319,730, `next-tree-learners` in `docs/research/seeds.json`: trainings 1,319,711 and 1,319,712, the hands to judge on 1,319,713, the people's cards 1,319,714, practice 1,319,729 and 1,319,730, the rest held. The people are the folk's open ones of 1,317,857, as in `../../adapting/`. (Their row in `engine/crates/folk/DECISIONS.md` comes to main with that branch; this look belongs in it too.)
+
+Raw rows: `rows/`. `python3 read.py rows` reads them again after `tar xJf rows/people.tar.xz -C rows`.

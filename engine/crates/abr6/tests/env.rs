@@ -467,6 +467,73 @@ fn small_bets_are_folded_to_in_proportion_and_nothing_else_changes() {
     assert!(cut > 20 && same > 20, "{cut} {same}");
 }
 
+#[test]
+fn big_raises_before_the_flop_are_called_less_in_proportion_and_nothing_else_changes() {
+    let bp = lab_blueprint();
+    let big = abr6::target::Big(bp.clone());
+    // Before the flop every third move or so is a raise to 2 to 7 times what stands; after it everybody checks.
+    let table = nlhe::Config::new(&[20_000; 3], 50, 100, 0, 0).unwrap();
+    let mut dice = nlhe::Rng::new(11);
+    let (mut cut, mut same) = (0, 0);
+    for seed in 0..300 {
+        let mut now = nlhe::State::from_seed(&table, seed);
+        // The last raise's size, the biggest of the menu there and whether it may be cut at all.
+        let mut faced: Option<(f64, f64)> = None;
+        while !now.is_terminal() {
+            {
+                let s = &now;
+                let public = lbr::PublicState::new(s);
+                let hole = s.hole_cards(s.current_player().unwrap());
+                let (mut a, mut b) = (lbr::ActionProbs::new(), lbr::ActionProbs::new());
+                lbr::Strategy::action_probs(&*bp, &public, hole, &mut a);
+                lbr::Strategy::action_probs(&big, &public, hole, &mut b);
+                assert!((a.total() - b.total()).abs() < 1e-9);
+                for action in a.as_slice().iter().map(|x| x.0).chain([Action::Fold]) {
+                    let mut one = [0.0];
+                    lbr::Strategy::action_prob_for_range(&big, &public, action, &[hole], &mut one);
+                    assert!((one[0] - b.prob(action)).abs() < 1e-6, "{action:?}");
+                    if matches!(action, Action::RaiseTo(_) | Action::Check) {
+                        assert_eq!(b.prob(action), a.prob(action));
+                    }
+                }
+                let raise = a.as_slice().iter().filter(|x| matches!(x.0, Action::RaiseTo(_))).map(|x| x.1).sum::<f64>();
+                let (was, is) = (a.prob(Action::Call), b.prob(Action::Call));
+                match faced.filter(|_| s.street() == nlhe::Street::Preflop) {
+                    Some((x, most)) if x > most => {
+                        let kept = (1.0 + most) / (1.0 + x);
+                        assert!((is - ((was + raise) * kept - raise).max(0.0).min(was)).abs() < 1e-9, "{was} {raise} {kept} {is}");
+                        cut += usize::from(is < was);
+                    }
+                    _ => {
+                        assert_eq!(was, is);
+                        same += 1;
+                    }
+                }
+            }
+            let legal = now.legal_actions();
+            let action = match legal.raise {
+                Some(range) if now.street() == nlhe::Street::Preflop && dice.below(3) == 0 => {
+                    let to = (now.max_bet() * (2 + dice.below(6) as u32)).clamp(range.min_to, range.max_to);
+                    let public = lbr::PublicState::new(&now);
+                    let known = abr6::Target::menu(&*bp, &public).unwrap_or_default();
+                    let known = known.iter().filter_map(|a| match a {
+                        Action::RaiseTo(y) if *y < range.max_to => Some(abstract_game::pot_fraction(&now, *y)),
+                        _ => None,
+                    });
+                    let most = known.fold(f64::NEG_INFINITY, f64::max);
+                    let small = blueprint::commits(&now, to) || most == f64::NEG_INFINITY;
+                    faced = (!small).then(|| (abstract_game::pot_fraction(&now, to), most));
+                    Action::RaiseTo(to)
+                }
+                _ if legal.check => Action::Check,
+                _ => Action::Call,
+            };
+            now.apply(action).unwrap();
+        }
+    }
+    assert!(cut > 20 && same > 20, "{cut} {same}");
+}
+
 /// A network that always gives column `best` the most weight.
 fn constant_policy(columns: usize, best: usize) -> Mlp {
     let hidden = 4;
@@ -575,4 +642,29 @@ fn raising_against_a_folder_wins_the_blinds() {
     let r = evaluate(&ev, &config).unwrap();
     let want = 750.0 / 6.0;
     assert!((r.actual.bb_per_100 - want).abs() < 1e-9, "{:?}", r.actual);
+}
+
+#[test]
+fn a_target_without_its_rare_moves_opens_by_name() {
+    let probs = |spec: &str| -> Vec<Vec<(Action, f64)>> {
+        let t = abr6::target(spec, None, Load::Map).unwrap();
+        decisions(400, 77)
+            .into_iter()
+            .map(|(players, hole, board, history)| {
+                let state = state_of(players, &hole, board, &history);
+                let mut out = lbr::ActionProbs::new();
+                t.action_probs(&PublicState::new(&state), hole[state.current_player().unwrap()], &mut out);
+                out.as_slice().to_vec()
+            })
+            .collect()
+    };
+    let folds = |all: &[Vec<(Action, f64)>]| all.iter().flatten().filter(|x| x.0 == Action::Fold).count();
+    let some = probs("overfold:0.1");
+    assert!(folds(&some) > 0);
+    // A tenth is under a fifth: what is left is the caller. It is over a twentieth: nothing changes.
+    assert_eq!(probs("cut:0.2:overfold:0.1"), probs("call"));
+    assert_eq!(folds(&probs("cut:0.05:overfold:0.1")), folds(&some));
+    for wrong in ["cut:0.2", "cut:2:call", "cut:0.2:nobody", "quick:/nowhere", "quick:/nowhere?groups=/nowhere"] {
+        assert!(abr6::target(wrong, None, Load::Map).is_err(), "{wrong}");
+    }
 }

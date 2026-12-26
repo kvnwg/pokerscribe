@@ -5,9 +5,10 @@ python3 sizes.py smallest: the size by the rule in PLAN.md, the smallest step of
 The question is council with search, minus the council (README.md). The rule is the one a plain file has today (tools/exam/read.py): 2.5 errors in test 1
 and again in test 2, strangers at 2 with both tests together, and no limit broken: 2 at each weak kind, 0.75 among strong files, in both seatings.
 MEASURED holds everything that was measured: a table's spread of one dealt hand in big blinds, with small pots looked at less often, and its core seconds.
-The seconds are those of big-tree, from the kit's practice on 26 December (kit/settings.json); the spreads are a lab file's still.
+The seconds are big-tree's on the slower of two machines (kit/settings.json); the spreads are a lab file's still.
 python3 sizes.py smallest formula=2.4 second=1.5 ...: the same with big-tree's own spreads, by point 2 of that rule. The names are TABLES'.
 "hands": how many hands a table gets for each one of the others, more where it is noisier.
+python3 sizes.py known 125000 formula=1.23:0.68 amateur=-3.47:1.03 ...: how often a bot gets through of which so much is known, each table's figure and its error. All seven tables.
 Another set: --set FILE.json. Standard library only.
 """
 import json
@@ -16,11 +17,11 @@ import random
 import sys
 
 MEASURED = {
-    "strong": {"spread": [1.7, 1.3, 1.3, 1.3], "seconds": 0.6},                         # five of the file itself, then the three strangers
-    "weak": {"spread": [2.6, 3.7, 2.1], "hands": [1, 2, 1], "seconds": 0.54},            # formula, amateur, learned. The bot's own hand averaged, not theirs
-    "alone": {"spread": [1.4, 1.4, 1.4, 1.4], "seconds": 0.8},                          # one of the strong files among five of the bot
-    "fcpa6": {"spread": 4.2, "seconds": 0.6, "known": [0.0, 0.0], "limit": 5.0},
-    "wide-t": {"spread": 10.6, "seconds": 7.0, "known": [1.20, 4.19], "limit": 20.0},
+    "strong": {"spread": [1.7, 1.3, 1.3, 1.3], "seconds": 0.85},                        # five of the file itself, then the three strangers
+    "weak": {"spread": [2.6, 3.7, 2.1], "hands": [1, 2, 1], "seconds": 0.72},            # formula, amateur, learned. The bot's own hand averaged, not theirs
+    "alone": {"spread": [1.4, 1.4, 1.4, 1.4], "seconds": 1.25},                         # one of the strong files among five of the bot
+    "fcpa6": {"spread": 4.2, "seconds": 1.05, "known": [0.0, 0.0], "limit": 5.0},
+    "wide-t": {"spread": 10.6, "seconds": 8.0, "known": [1.20, 4.19], "limit": 20.0},
 }
 TABLES = {"strong": ["copies", "small", "second", "bot"], "weak": ["formula", "amateur", "learned"],
           "alone": ["alone-copies", "alone-small", "alone-second", "alone-bot"]}
@@ -38,22 +39,32 @@ def mean_error(e):
     return math.sqrt(sum(x * x for x in e)) / len(e)
 
 
+def gets_through(f, k, a, strong, weak, z):
+    """Whether a bot truly this much better than today's best at each table gets through with these errors and this luck (18 draws)."""
+    both = lambda e: mean_error(e) / math.sqrt(2)
+    s = [[strong[i] + x * z[4 * t + i] for i, x in enumerate(f)] for t in (0, 1)]
+    w = [[weak[i] + x * z[8 + 3 * t + i] for i, x in enumerate(k)] for t in (0, 1)]
+    o = [-strong[i] + x * z[14 + i] for i, x in enumerate(a)]
+    strangers = (sum(s[0][1:]) + sum(s[1][1:])) / 6
+    first = all(sum(x) / 4 >= 2.5 * mean_error(f) for x in s) and strangers >= 2 * both(f[1:])
+    second = all(sum(x) / 3 >= 2.5 * mean_error(k) for x in w)
+    holds = (all((w[0][i] + w[1][i]) / 2 - 1.96 * x / math.sqrt(2) > WEAK for i, x in enumerate(k))
+             and (sum(s[0]) + sum(s[1])) / 8 - 1.96 * both(f) > STRONG and strangers - 1.96 * both(f[1:]) > STRONG
+             and sum(o) / 4 + 1.96 * mean_error(a) < ALONE and sum(o[1:]) / 3 + 1.96 * mean_error(a[1:]) < ALONE)
+    return holds and (first or second)
+
+
 def chance(m, strong, weak, n, draws):
     """How often a bot truly this much better than today's best gets through, with n hands at each table and test."""
-    f, k, a, good = errors(m["strong"], n), errors(m["weak"], n), errors(m["alone"], 2 * n), 0
-    both = lambda e: mean_error(e) / math.sqrt(2)
-    for z in draws:
-        s = [[strong + x * z[4 * t + i] for i, x in enumerate(f)] for t in (0, 1)]
-        w = [[weak + x * z[8 + 3 * t + i] for i, x in enumerate(k)] for t in (0, 1)]
-        o = [-strong + x * z[14 + i] for i, x in enumerate(a)]
-        strangers = (sum(s[0][1:]) + sum(s[1][1:])) / 6
-        first = all(sum(x) / 4 >= 2.5 * mean_error(f) for x in s) and strangers >= 2 * both(f[1:])
-        second = all(sum(x) / 3 >= 2.5 * mean_error(k) for x in w)
-        holds = (all((w[0][i] + w[1][i]) / 2 - 1.96 * x / math.sqrt(2) > WEAK for i, x in enumerate(k))
-                 and (sum(s[0]) + sum(s[1])) / 8 - 1.96 * both(f) > STRONG and strangers - 1.96 * both(f[1:]) > STRONG
-                 and sum(o) / 4 + 1.96 * mean_error(a) < ALONE and sum(o[1:]) / 3 + 1.96 * mean_error(a[1:]) < ALONE)
-        good += holds and (first or second)
-    return good / len(draws)
+    f, k, a = errors(m["strong"], n), errors(m["weak"], n), errors(m["alone"], 2 * n)
+    return sum(gets_through(f, k, a, [strong] * 4, [weak] * 3, z) for z in draws) / len(draws)
+
+
+def by_what_is_known(m, known, n, draws, rng):
+    """The same for a bot of which each table's figure and its error are known: the truth is drawn around them. The attackers aren't in it, so it is an upper bound."""
+    f, k, a = errors(m["strong"], n), errors(m["weak"], n), errors(m["alone"], 2 * n)
+    truth = lambda kind: [rng.gauss(*known[t]) for t in TABLES[kind]]
+    return sum(gets_through(f, k, a, truth("strong"), truth("weak"), z) for z in draws) / len(draws)
 
 
 def hours(m, n):
@@ -100,6 +111,10 @@ if __name__ == "__main__":
         del words[i:i + 2]
     rng = random.Random(1)
     draws = [[rng.gauss(0, 1) for _ in range(18)] for _ in range(TIMES * (5 if "smallest" in words else 1))]
+    if words[:1] == ["known"]:
+        known = {t: tuple(map(float, x.split(":"))) for t, x in (w.split("=") for w in words[2:])}
+        print(f"{100 * by_what_is_known(m, known, int(words[1]), draws, rng):.1f} of 100")
+        sys.exit()
     if "smallest" in words:
         m = with_the_real_file(m, {t: float(x) for t, x in (w.split("=") for w in words if w != "smallest")})
         print("spreads: " + ", ".join(f"{t} {x:.2f}" for k, names in TABLES.items() for t, x in zip(names, m[k]["spread"])))

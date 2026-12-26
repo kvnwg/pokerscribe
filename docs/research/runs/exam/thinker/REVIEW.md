@@ -1,6 +1,106 @@
 # Review of the exam for a bot that thinks: confirmed, it may go to the owner as written. The counting is right, my seven points are in, and what is still open is named in the plan
 
-**Status: the last look, 26 December 2026, 05:30 UTC, stands in the next section. Under it, unchanged, the review of the third draft that it answers** (verdict there: go, with changes).
+**Status: the kit for C stands in the next section, the kit as it was first closed (08:40 UTC) after it, then the last look at the plan (05:30 UTC) after it. Under them, unchanged, the review of the third draft that it answers** (verdict there: go, with changes).
+
+## The kit for C (`0a654b59c`), 26 December 2026, 10:45 UTC: confirmed
+
+**The machines may start from 0a654b59c.** I read every line that changed since `84fc6b452`, in two looks: up to `2e1f8689b` (first table) and from there to the closing (second table).
+
+**Three things for whoever starts them,** none of them a fault:
+
+- **After the first hand the exam needs both of our own strangers' files.** They can no longer be taken out of the settings, and without their rows there is never a page. The kit's README says so too.
+- **A machine that begins later must also begin from 0a654b59c,** not from the branch's newest commit, although only a README lies between them. Rows that name two commits aren't read together.
+- **A small form's sha256 may come in later without harm:** it stands outside the settings, every row says which file it was played with, rows of two files of one stranger give no verdict, and the page names the small form.
+
+**The manager's three questions (10:37 UTC):**
+
+1. **Can a wrong or a mixed row get into the verdict unseen? No.** On made-up rows I changed one part's commit, its engine, its settings and its `big-tree` file: each time "No verdict", with the reason. A missing session, or one that two machines played differently, was tried before, with the same end.
+   What nobody can see is a row that somebody writes by hand.
+2. **Can anything still be changed after the first hand without the page showing it? One thing: the program that reads.** The candidate, the reading, the council, the seeds, a limit, the earlier tries and the strangers' reading each gave "No verdict" when I changed them after the rows were there. A small form is named on the page. But the page prints the commit that
+   *played*, not the one that reads. **So read it with `kit.py` from 0a654b59c**, as the kit's README says, and say so on the page.
+3. **Is the candidate exactly C? Yes.** From the kit's own command: `over:streets=river&blind=0.2&known=0.01` under today's council, on `big-tree`, and `never-all-in+near-all-in+tiny-first` in the plain file, in today's best and in the bot, one and the same.
+
+**Ten machines or eleven?** The start block says M=1/11 to 11/11. If only ten start, it has to be 1/10 to 10/10 on all of them (3.1 hours), or the eleventh part is played by nobody until somebody takes it. The number can't change once they have begun.
+
+| The closing change | Right? | How I know |
+| --- | --- | --- |
+| The seeds are filled in | **Yes** | They are the block registered for this exam (on `main`, "exam-thinker-judging"), 28 of its 30 deal seeds are used, each by one part, and the two replayed parts share theirs on purpose. The weak players' seeds, 1,316,725 and 1,316,726, stand in no earlier exam |
+| The candidate, the reading, the size, the limits | **Unchanged** since the first look | Only the seconds a hand came in from the practice. They share out the work and decide nothing |
+| The engine | **Unchanged** since `2e1f8689b` | The same fingerprint, so the practice of the two machines counts for it |
+| Who plays what on 11 machines | **Yes** | Every session of every part exactly once, and both replayed parts wholly on another machine than the first time |
+| A missing stranger's file | **The machine says WAITS and goes on** | Tried with the kit itself on `big-tree`: `formula-1` was played and packed, `small-1` waited, `copies-1` began |
+| The kit's tests | **30 pass** | Run here from 0a654b59c |
+
+**The first look, up to `2e1f8689b` (10:05 UTC).** I played C and C-open on `big-tree` beside the counted runs.
+
+| What changed | Right? | How I know |
+| --- | --- | --- |
+| **The candidate's words** (`C`, `C-open`, one entry each with its size and seconds) | **Yes** | The kit's command for `C-open` is `C`'s with `rest=open:` before the two names and nothing else. A word that brings a reading, a council or an unknown rest is refused. The candidate, its size and its seconds are part of the settings' mark, so nothing of them can be turned after the first hand |
+| **The engine for `rest=open`** | **Yes** | It is `claude/one-bot-1`'s at 46f7aa266, line for line. The council's notes are still its own, and the reader for all hands and the seat at the table decide by the same question whether the council is open. **`odd` is 0** in 2,400 hands a bot at `formula` and `amateur` (council, C and C-open; about 2,750 decisions each) |
+| **Without the new word** | **The same digits as before** | Council and C at `amateur`, 200 hands, the engine of e1b3d2bfa against this one: every row the same |
+| **The attackers and `C-open`** | **They meet C itself** | fcpa6, 400 hands: C and C-open the same to the last digit. So the row says nothing about somebody who makes the council open on purpose. That is the job of the test with the fooled notes, as the kit says |
+| **The reading in both bots** (`never-all-in+near-all-in+tiny-first`) | **Yes** | One switch for council, searcher and plain file, and the play-outs are played with it too. The strangers keep theirs. The page says that the figures over R+ and about `cut` come from the older reading |
+| **The size** (50,000 a table and test, amateurs 100,000) | **Yes, by the plan's own rule** | It is never under 50,000 there. The attackers and the checks keep their own sizes |
+| **What a machine writes down** (the commit in every row, no `BIN=` in a counted run) | **Yes** | Rows of two commits aren't read together. A commit that changes only a page keeps the first one's name on a machine that has begun, so **the commit that is named must stay the only one that machines start from** |
+| **The practice's new figure** (`spread`) | **Shows nothing it shouldn't** | How noisy a table is, never which way it leans, and only for practice rows |
+
+## The closed kit (`dbe2b7b1d`), 26 December 2026, 08:40 UTC: confirmed
+
+**Playing may start from this commit.** I read every line that changed since `e6ef5b2ce`, gave the judge made-up rows with parts missing, and played the old and the new engine against each other. Two sentences of the page's first line have to be mended **before the page is read, not before it is played**: the patch is ready and touches no row.
+
+| Question | Answer | How I know |
+| --- | --- | --- |
+| (a) Are the nine lines still the same? | **Yes,** word for word, but for the one sentence of my third note (line 5: "today's best" always means the plain file under the thinking bot) | Compared with `8cd4a1116` and `e6ef5b2ce`. "The rule" and every limit and size in `settings.json` are unchanged. In "The attackers" one sentence now says where the page shows the answer of the test with the fooled notes |
+| (b) Does "one word" leave nothing else to choose after a hand is seen? | **Yes, nothing.** `full` or `D` is chosen on other seeds before the first hand, and after it nothing can be turned | I changed `candidate`, `read`, `tries before`, `limits`, `known` and `sessions` after the rows were there: each time "No verdict". Only three notes stay open (`cut`, the hole finder, the fooled notes), and the verdict doesn't look at them. A candidate that isn't one of the two words is refused |
+| (c) Can the new engine change how today's best plays under the same name? | **No** | Old and new give the same digits for the council, `cut` and the file under a second name at `formula`, `amateur`, `learned`, `strong`, `lone:same` and `folk:tiny` (238, 90, 106, 0, 0 and 202 changed moves). The new settings are off unless they are named |
+| (d) Can a missing or late part print a verdict that isn't one? | **Not a verdict, but a first line that says too much, in two cases** (below) | A table gone, or one part of it short: "No verdict", at all seven that I tried. `tiny` gone: the verdict stands and the page says that it wasn't read, as planned. A late row can take a "passes" back, never give one |
+
+**To be mended before the page is read** (`review/kit_headline.patch`, the kit's 24 tests pass with it):
+
+1. **The first line says "passes: adopted on the owner's word" also when the hole finder found a hole,** and when the test with the fooled notes failed or wasn't played. The lines under it say so, the headline doesn't, and the headline is what gets passed on. With the patch both answers are yes, no or "not played", and the first line then reads "passes the tables and the attackers, BUT NOT TO BE ADOPTED YET", with the reason.
+2. **The strangers' files.** If they are taken out of the two lists of tables, but their names are forgotten under `full strangers`, the page says "adopted" instead of "ready to adopt, strangers missing". With the patch only strangers that really sat are counted.
+
+**Three things to know, none of them holds anything up:**
+
+- **"The same figures to the last digit" isn't true for the attackers' rows of a bot that thinks.** 2 of 40 hands of fcpa6 differ between the old and the new engine, and **the new one is right.** The old one gave the attackers a wrong picture of the bot: after a bet of an odd size it sometimes let them see the plain file's move where the bot at the table thinks. Why: the file reads an odd size as one of its two neighbours by a draw, and the draw depends on the chair numbers. The old view turned the table round before it asked. So it took a different draw for "the council has something to say". That is 142 of 3,778 spots after the flop, and all 25,937 hands in them are explained by it (`review/who_speaks.rs`). **Practice rows of fcpa6 and wide-T from before `dbe2b7b1d` count for their times only.** The exam's own tables never had this: they don't turn the table, and with strangers who bet odd sizes not one odd answer came in 1,201 decisions.
+- **The same fault stood in the test against somebody who fools the council's notes** (`open:`, used by `runs/one_bot/safety.sh`), beside a second one, the 26 odd answers. That test isn't part of this kit, but line 9 of the page waits for it. **Both are mended on `claude/one-bot-1` (`3a7d45b9c`), found there without me.** I read the mend: it is the reader that the exam's weak tables use already. Read that test only from rows played with it.
+- **All machines must play from one named commit, with programs built from it.** The rows carry the settings and the engine's fingerprint, but not `kit.py`'s own, and `BIN=` would let an older program play under a new name. The page should name the commit.
+
+### Is there any other place where the bot says one thing for all its hands and plays another?
+
+The manager's question of 08:01 UTC. **None that I could find, in the code or by playing.** `odd` counts how often the two answers differ.
+
+| Place | What the code does | Can the two differ? |
+| --- | --- | --- |
+| The account that opens within a hand | It is only booked at the end of a hand. The notes are copied when the hand begins, and the bot in its chair uses the same ones until the hand ends | No |
+| The price | Worked out from those notes and from who is still in. Everybody sees both | No |
+| A second file | The council and the searcher must stand on one file, one set of card groups and one reading. Anything else is refused by name | No |
+| `known=0.01` | The rare moves are taken out of the finished solve for every hand at once. The hand that is really held isn't named anywhere | No |
+| A hand that the solve left out | One hand alone and all hands together both go to the file for it | No |
+| Two moves that fall together | Added up in every reader | No |
+| Notes read from a file (`open:`) | Written with all their digits, the account too | No |
+| **A time limit for the council (`limit=`)** | At the table it stops after so many milliseconds and plays the file's move. Asked about all hands it never stops | **Yes.** No name in the kit has it. A bot whose council has one must not sit the exam |
+
+**Played as well** (the bot with both, `D` as its searcher, my lab file, notes kept hand by hand): the exam's weak players 134 decisions, strangers who always bet 0.6 pots 156, strangers who bet 1.25 pots 146. **`odd` is 0 in all 436.** Small numbers, because it thinks at nearly every one of them; `claude/one-bot-1` counted 0 in 75,006.
+
+**THE OPEN BOT IS RIGHT: `3a7d45b9c`** (09:10 UTC). Three bots with notes sat with three clumsy players who call too much and bet sizes that no file knows. Before each hand the notes were written out and read back, as `open:` does it. Then, at every decision, I held the
+bot in its chair against the reader who has its notes (`review/seat_and_reader.rs`, lab file, seeds 1,319,415 to 417):
+
+| Reader | Decisions | Council spoke | One hand asked: other than the chair | All hands asked: other than the chair |
+| --- | --- | --- | --- | --- |
+| **New** (`AsSeated`), another file as the searcher | **2,835** (776 after an odd size) | 209 | **0** | **0** |
+| **New**, with the real searcher `full` | 99 (31) | 2 | **0** | **0** |
+| Old, on 700 of the same decisions | 700 (197) | 41 | 5, all after an odd size | 14, of them 11 after an odd size |
+
+The old reader's five and fourteen are the two known faults, so the check does find them where they are.
+
+**What `odd` can't see.** Where the bot is asked as a strategy (both attackers, `open:`), the reader is held against itself. So a reader that is wrong both ways reads 0, as the turned table did. What stands against that: for the attackers the thinking bot is now the bare searcher to the last digit, and at the weak tables the answer for all hands is held against the bot in its chair.
+
+**My own hole finder has no `odd`.** It needs none for `full` and `D`: they are searchers without a council, and one hand and all hands come out of the same solve there. It plays no `both:` name today. If it ever should, **build it from `dbe2b7b1d` or later**: the engine of the rows that play now still has the old view of `both:`.
+
+**If `full` fails and `D` sits afterwards,** that is a second try by line 8, and `tries before` has to say so before `D`'s first hand.
+
+The thinking bot itself at the table `formula`, old engine against new: the same digits too, but only on 29 changed moves in 40 hands, because it thinks slowly. Programs: `review/probe_kit.py`, `review/same_digits.sh`, `review/who_speaks.rs`.
 
 ## The last look: confirmed
 

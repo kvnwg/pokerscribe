@@ -565,6 +565,7 @@ impl Council {
         clock: &Clock,
     ) -> Vec<Vec<Action>> {
         let fixed = self.options.fixed.as_ref().expect("a fixed council");
+        followed.judged = false;
         if self.library.is_empty() {
             return asked.iter().map(|x| x.homes.clone()).collect();
         }
@@ -588,6 +589,7 @@ impl Council {
         if !self.trial.moves {
             return asked.iter().map(|x| x.homes.clone()).collect();
         }
+        followed.judged = true;
         let unstored = unstored(file, s, &asked.iter().map(|x| x.hand).collect::<Vec<_>>());
         if unstored.iter().all(|gap| *gap) {
             return asked.iter().map(|x| x.homes.clone()).collect();
@@ -1067,6 +1069,12 @@ impl Adviser {
         self.0.act(view)
     }
 
+    /// Whether the council was open at the decision that [`Adviser::chances`] was asked about last: everybody still in had paid and the gate let it
+    /// through. It may have said the file's move all the same. For a fixed council.
+    pub fn judged(&self) -> bool {
+        self.0.followed.judged
+    }
+
     /// The council it sits in for.
     pub fn council(&self) -> &Arc<Council> {
         &self.0.council
@@ -1268,8 +1276,13 @@ impl<'a> Named<'a> {
 
     /// Opens the council on its file, for a table of six.
     pub fn open(&self) -> Result<Council, String> {
+        self.open_on(self.open_file()?)
+    }
+
+    /// [`Named::open`], on this strategy instead of the file: the file with something over it, such as a patch.
+    pub fn open_on(&self, file: Arc<dyn File>) -> Result<Council, String> {
         self.options.wrong.as_deref().map(crate::wrong::open).transpose()?;
-        let council = Council::new(self.open_file()?, self.options.clone()).on_trial(self.trial);
+        let council = Council::new(file, self.options.clone()).on_trial(self.trial);
         Ok(match self.open_second()? {
             Some((file, pays, gate)) => council.with_second(file, pays, gate),
             None => council,

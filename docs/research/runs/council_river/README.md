@@ -70,6 +70,20 @@ bb/100 more than the council alone, 200 sessions a table, 12,353 rivers of two, 
 - The council was open at 87%, 83% and 46% of the decisions.
 - The rows come from eight machines and agree with this morning's: today's search comes out the same at all three tables, to 0.01.
 
+### A smaller blind share under the council: no (26 December 2026, read at 10:35 UTC)
+
+River search doubts its own guess of the others' cards: a fifth of the time it thinks of "any hand". Without a council a smaller doubt, 5%, was worth a little (`../strong_guess/README.md`). Under the council it isn't.
+
+**The rule, written at 09:47 UTC before any row:** 5% takes the place of 20% (`known` with `blind=0.05`) if it is ahead by an error or more at `amateur`, and not 2 errors behind at what is played of `formula` and `learned` by then. The same rivers, the same council, bb/100:
+
+| | Sessions | 5% less the council alone | **5% less 20%** |
+| --- | ---: | ---: | ---: |
+| `amateur` | 200 | +0.76 ± 0.15 | **+0.09 ± 0.02** |
+| `formula` | 120 | +0.63 ± 0.18 | **+0.04 ± 0.03** |
+| `learned` | 100 | +0.86 ± 0.17 | **-0.23 ± 0.04: behind by 5 errors, so no** |
+
+So the exam's bot keeps 20%. `share/share.sh` played it on eight machines, `share/read.py KIND under -- share` reads it, and the rows lie beside them.
+
 **The plan below was written at 09:11 UTC,** after the run had started and before any of its rows was opened.
 
 **Why now:** the bot with full thinking under the council was opened at 09:00 UTC (`../one_bot/`). At the amateurs' table it is 3.47 ± 1.03 behind the council alone, 2.06 ± 0.71 of it on the river. The hint above says the same of the river (1.65 ± 0.26). So the manager asks: what does river search cost or win under today's council, in these forms?
