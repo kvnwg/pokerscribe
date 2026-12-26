@@ -6,3 +6,9 @@ sum k200 flop 668e7275c81d5442
 sum flop river 2f5dad0a9ddcbf23
 sum flop turn 5fca9a892093d47f
 sum flop flop 290d46112ce4e678
+sum flopturn river 2f5dad0a9ddcbf23
+sum flopturn turn 1c093a82c1292434
+sum flopturn flop bdfcbdc2bd837cf3
+sum flopriver river 64d2929fc72d0cfa
+sum flopriver turn 1cddce536083144b
+sum flopriver flop b1d3a9c288276857

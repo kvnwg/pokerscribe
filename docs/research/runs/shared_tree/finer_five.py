@@ -1,13 +1,20 @@
 """Reads FINER_FIVE.md's test: which finer cards should `five` get at full size? The rule is there, written before any training.
-  finer_five.py read OUT OUT ...     the reading, over all sets of all machines, once (OUT is finer_five.sh's folder of results)
-  finer_five.py count OUT            how many sets are complete, opens no figure
+  finer_five.py look1 OUT OUT ...    the early look, once, as soon as 5 sets and one known step are in (OUT is finer_five.sh's folder of results)
+  finer_five.py look2 N OUT OUT ...  the last reading, over all sets of all machines, once. N is how many sets look 1 had (0: there was none)
+  finer_five.py count OUT OUT ...    how many sets and known steps are complete, opens no figure
 Every figure is bb/100, the first file minus the second on the same cards, ± one error."""
 import glob, json, math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from read import BOTH, PEOPLE, STRONG, WEAK, mean, over, show        # `over`: the pairs together, with 0.2 for the luck of one pair's trainings
+from read import BOTH, LUCK, PEOPLE, STRONG, WEAK, mean, over as several, show
 
 ARMS = {"flop": "1,000 / 200 / 200", "flopturn": "1,000 / 550 / 200", "flopriver": "1,000 / 200 / 300"}
 LEAST = 1 if os.environ.get("TINY") else 5       # complete sets, fewer aren't read
+BARS = {0: (None, 2.5), 5: (3.28, 2.52), 6: (2.96, 2.53), 7: (2.71, 2.57)}      # sets at look 1: its bar and look 2's, in errors. tools/sequential.py, spending_bars([n / 8, 1]), rounded up
+
+
+def over(pairs):
+    """The pairs together, with 0.2 for the luck of one pair's trainings. read.py leaves that out for a pair that stands alone, and look 1 may have a single known step."""
+    return several(pairs) if len(pairs) > 1 or None in pairs else [pairs[0][0], math.hypot(pairs[0][1], LUCK)]
 
 
 def rows(out, table, group, s, arm):
@@ -33,8 +40,15 @@ def weak(out, group, s, a, b):
     return None if None in (folk, kinds) else [(folk[0] + 3 * kinds[0]) / 4, math.hypot(folk[1], 3 * kinds[1]) / 4]
 
 
+HELPED = {"fine-2": "2", "fine-3": "2"}      # machine 2's and 3's second set counts only from the helper's folders, fine-2-set-2 and fine-3-set-2
+
+
 def sets(outs, group="late", last="learned"):
-    return [(o, p.rsplit("-", 1)[1][:-6]) for o in outs for p in sorted(glob.glob(f"{o}/{last}-{group}-*.jsonl"))]
+    name = lambda o: os.path.basename(os.path.dirname(os.path.abspath(o)))      # .../fine-2/out is "fine-2"
+    have = [(o, p.rsplit("-", 1)[1][:-6]) for o in outs for p in sorted(glob.glob(f"{o}/{last}-{group}-*.jsonl"))]
+    have = [(o, s) for o, s in have if HELPED.get(name(o)) != s]
+    seeds = [json.loads(open(f"{o}/{last}-{group}-{s}.jsonl").readline())["seed"] for o, s in have]; assert len(set(seeds)) == len(seeds), "the same set twice"
+    return have
 
 
 def lines(have, group, a, b):
@@ -43,9 +57,9 @@ def lines(have, group, a, b):
     return d
 
 
-def answer(lead, mild, than_flop):
+def answer(lead, mild, than_flop, bar=2.5):
     """The rule of FINER_FIVE.md. `lead`, `mild`: each arm minus 200 groups among strangers and at the weak tables; `than_flop`: minus the arm `flop`, among strangers."""
-    good = [a for a in ARMS if lead[a][0] >= 2.5 * lead[a][1] and mild[a][0] >= -2 * mild[a][1]]
+    good = [a for a in ARMS if lead[a][0] >= bar * lead[a][1] and mild[a][0] >= -2 * mild[a][1]]
     if not good: return None
     best = max(good, key=lambda a: lead[a][0])
     return "flop" if best != "flop" and "flop" in good and than_flop[best][0] < than_flop[best][1] else best
@@ -74,9 +88,20 @@ def curve(first, second, draws=20000):
     return {n: [sorted(v)[int(len(v) * q)] for q in (0.5, 1 / 6, 5 / 6)] for n, v in out.items()}
 
 
-def read(outs):
-    have = sets(outs); print(f"{len(have)} sets of trainings\n")
+def verdict(lead, mild, than_flop, feels, bar, first):
+    """What a look says. feels: does the small tree feel the known step (None: not played)? first: is it look 1?"""
+    a = answer(lead, mild, than_flop, bar)
+    if first and all(lead[x][0] < lead[x][1] for x in ARMS): return "none: no row is ahead by even one error, `five` stays at 200 / 200 / 200"
+    if first and (a is None or not feels): return "goes on"
+    if not feels: return "the test says nothing, `five` stays at 200 / 200 / 200"
+    return "none, `five` stays at 200 / 200 / 200" if a is None else f"{a}: `five` gets {ARMS[a]} groups on the flop, turn and river"
+
+
+def read(outs, look, before=0):
+    have = sets(outs); print(f"{len(have)} sets of trainings, look {look}\n")
     if len(have) < LEAST: sys.exit(f"fewer than {LEAST} sets: not read")
+    if look == 1 and (len(have) > 7 or not sets(outs, "known")): sys.exit("all 8 sets are in: read look 2 with N = 0" if len(have) > 7 else "no known step yet: not read")
+    bar = BARS.get(len(have), BARS[5])[0] if look == 1 else BARS[before][1]
     pairs = [(a, "k200") for a in ARMS] + [("flopturn", "flop"), ("flopriver", "flop")]; f = {p: {n: over(v) for n, v in lines(have, "late", *p).items()} for p in pairs}
     print("| | " + " | ".join(f"{a} minus {b}" for a, b in pairs) + " |\n| --- |" + " --- |" * len(pairs))
     for n in f[pairs[0]]: print(f"| {n.replace('  ', '&nbsp;&nbsp;')} | " + " | ".join(show(f[p][n]) for p in pairs) + " |")
@@ -94,11 +119,12 @@ def read(outs):
     if early:
         print(f"\nAfter a third of the training, {len(early)} sets, among strangers (shown, no rule):")
         for p in pairs: print(f"  {p[0]} minus {p[1]}: {show(over([gap(o, BOTH, 'early', s, *p) for o, s in early]))}")
-    a = answer({a: f[(a, "k200")]["among strangers"] for a in ARMS}, {a: f[(a, "k200")]["weak tables"] for a in ARMS}, {a: f[(a, "flop")]["among strangers"] for a in ("flopturn", "flopriver")})
-    print("\nANSWER: " + ("the test says nothing, `five` stays at 200 / 200 / 200" if not feels else "none, `five` stays at 200 / 200 / 200" if a is None else f"`five` gets {ARMS[a]} groups on the flop, turn and river"))
+    lead = {a: f[(a, "k200")]["among strangers"] for a in ARMS}; print(f"\nThe bar at this look: {bar} errors. " + ", ".join(f"{a} {x / e:+.2f}" for a, (x, e) in lead.items()))
+    print(f"\n{'LOOK 1' if look == 1 else 'ANSWER'}: " + verdict(lead, {a: f[(a, "k200")]["weak tables"] for a in ARMS}, {a: f[(a, "flop")]["among strangers"] for a in ("flopturn", "flopriver")}, feels, bar, look == 1))
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "count": print(len(sets(sys.argv[2:3])))
-    elif sys.argv[1] == "read": read(sys.argv[2:])
+    if sys.argv[1] == "count": print(len(sets(sys.argv[2:])), len(sets(sys.argv[2:], "known")))
+    elif sys.argv[1] == "look1": read(sys.argv[2:], 1)
+    elif sys.argv[1] == "look2": read(sys.argv[3:], 2, int(sys.argv[2]))
     else: sys.exit(__doc__)

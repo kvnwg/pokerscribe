@@ -8,15 +8,15 @@
 
 | `DECIDE.md`'s five points | The figure | Holds? |
 | --- | --- | --- |
-| 1. Among strangers: not behind by 2 errors, and the gap less 2 errors is above -0.5 | ____ | ____ |
-| 2. Weak tables: not behind by 2 errors on average | ____ | ____ |
-| 3. At every weak kind the gap less 2 errors is above -2 | folk ____, formula ____, amateur ____, learned ____ | ____ |
-| 4. fcpa6 and wide-T don't win more by 2 errors | ____, ____ | ____ |
-| 5. Re-raising to 5 times, and that with opening to 6, each win less from `five` than from today's tree by 2.5 errors | ____, ____ | ____ |
+| 1. Among strangers: not behind by 2 errors, and the gap less 2 errors is above -0.5 | +0.14 ± 0.13 | yes |
+| 2. Weak tables: not behind by 2 errors on average | +0.42 ± 0.27 | yes |
+| 3. At every weak kind the gap less 2 errors is above -2 | folk -0.18 ± 0.57, formula +0.58 ± 0.18, amateur +1.03 ± 0.30, learned +0.24 ± 0.19 | yes |
+| 4. fcpa6 and wide-T don't win more by 2 errors | +0.07 ± 0.70, -61.27 ± 5.47 | yes |
+| 5. Re-raising to 5 times, and that with opening to 6, each win less from `five` than from today's tree by 2.5 errors | 3.36 ± 0.12 less, 1.25 ± 0.14 less | yes |
 
-**All five hold: the tree is `five`. One fails: it is `wide`.** So: ____.
+**All five hold: the tree is `five`. One fails: it is `wide`.** So: `five` (13:37 UTC).
 
-Shown, no rule: `five` against today's tree: strangers ____, weak tables ____, a weak kind under -1: ____.
+Shown, no rule: `five` against today's tree: strangers +1.36 ± 0.13, weak tables +0.79 ± 0.20, a weak kind under -1: none.
 
 ## 2. Does the lead last with finer cards?
 
