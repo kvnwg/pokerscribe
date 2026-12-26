@@ -11,6 +11,26 @@ An assistant made a poker bot in two hours, without looking at ours. It is about
 - **The bot** (`../week_bot/`) is ours to take from. The sealed one stays as it is; the changed ones here are other bots with other names.
 - **The catch we look for first:** a thief who has read the bot's whole book and knows what it does with every hand. Our own bot loses about 40 to him with ordinary bets and about 340 with any bets.
 
+## Should our bot take "drop the rare moves"? (26 December, 08:58 UTC)
+
+**In the file: no. In the council, only against players it has recognised as amateurs or folk: worth a try, for a small gain.**
+
+| `big-tree` with moves under 20% dropped, against `big-tree` as it is | bb/100 |
+|---|---:|
+| wins more at the four weak tables together | +0.56 ± 0.19 |
+| wins more at `amateur` / `folk` | +2.69 ± 0.37 / +1.73 ± 0.46 |
+| wins more at `formula` / `learned` | -1.35 ± 0.31 / -0.82 ± 0.36 |
+| **loses more to the attacker with ordinary bets** (five of it, 50,000 deals) | **10.93 ± 1.50** |
+| loses more to the attacker with any bets (11,000 deals) | -7.25 ± 3.75, so not more |
+| loses more to a perfect opponent on the river, for the milder 10% (another session, `../exam/thinker/holes/README.md` on `claude/exam-thinker-review-1`) | 2.49 ± 0.15 |
+| loses more to a trained attacker | not played yet (`learned-big`) |
+
+- **Why not in the file:** it costs far more against somebody who looks for the hole than it brings from everybody else. The exam allows 10 more with ordinary bets; 10.93 plus 2.5 errors is 15.
+- **Why perhaps in the council:** it plays its moves only against players it has recognised, where such an attacker doesn't sit, and "pays first" limits what a faker can take. Used at the right two tables alone it would bring about 1.1 on average over the four.
+- **The narrow form is enough:** after the flop, don't raise a bet where the file would do so in under a fifth of the cases. At `amateur` that alone is 1.39 ± 0.25 of 2.53 ± 0.59, on 1 hand in 400.
+- **Not known:** whether the council already gets this money with the moves it makes today. That needs the council with and without it on the same cards, then a new freeze and the exam's three questions.
+- **The mild form, 5%,** costs 1.96 ± 0.77 against ordinary bets and brings 0.31 ± 0.11. Not worth it either. Its any-bet row and the 3% form are still to come.
+
 ## Results so far
 
 **1. The catch is real, for ordinary bets: the verdict is "far more than ours" (26 December, 07:54 UTC).** The thief who bets ordinary sizes wins about two and a half times as much from the two-hour bot as from ours. The thief who may bet anything wins about the same from both, and that is a lot.
