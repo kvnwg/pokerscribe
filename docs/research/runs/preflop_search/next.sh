@@ -9,6 +9,7 @@
 #   bash next.sh read               each question with its bar, from what is in OUT
 # On several machines: WHAT= names the questions a machine answers (check's word below); `plain`, the half that needs no patch, can run while the patch is made.
 #   WHAT="learners attack" bash next.sh plain
+#   SAME=1 bash next.sh make      the same bits on every machine, on one thread (big.sh): each machine makes the patch for itself and it doesn't travel
 # What is there isn't done again, so the same command goes on after a stop. Seeds 1,319,851 to 1,319,869, each named beside its step.
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../.." && pwd); STEP=${1:?all, build, make, plain, check or read}; export OUT=${OUT:?}; mkdir -p "$OUT"
@@ -26,7 +27,7 @@ case $STEP in
   build)
     (cd "$ROOT/engine" && cargo build --release -p search -p abr6 -p exam --bin search --bin abr6 --example patch_make --example flop_starts --example preflop_forks --example forks) || exit 1
     [ -x "$PY" ] || { python3 -m venv "$OUT/venv" && "$PY" -m pip install -q torch numpy --index-url https://download.pytorch.org/whl/cpu && "$PY" -m pip install -q "$ROOT/engine/crates/py"; } || exit 1;;
-  make) OUT=$HOME_OF/patch SEED=$SEED MENU=$MENU LIST_SEED=1319851 SHARES_SEED=1319852 MINUTES=${MINUTES:-150} bash "$D/big.sh";;
+  make) OUT=$HOME_OF/patch SEED=$SEED MENU=$MENU LIST_SEED=1319851 SHARES_SEED=1319852 FIRST=${FIRST:-2000} MINUTES=${MINUTES:-150} bash "$D/big.sh";;
   plain)
     for w in $WHAT; do case $w in
       learners) learners plain none;;

@@ -1325,6 +1325,14 @@
       "use": "Which finer cards the shared tree five should get at full size, tried on a small tree with the real card groups (claude/shared-tree-1, $0): 1,319,821 to 828 the trainings, 831 to 838 their games, 840 trials, never counted.",
       "registered_in": "docs/research/runs/shared_tree/FINER_FIVE.md",
       "date": "2026-12-26"
+    },
+    {
+      "name": "patch-for-five",
+      "milestone": "later",
+      "seeds": [1319851, 1319870],
+      "use": "The big-raise patch for the next file, five (docs/research/runs/preflop_search/README.md, part 8, next.sh, $0): 1,319,851 the practice hands that say which flops are asked for, 852 what those flops are worth, 853 the training, 854 a second training if it is wanted; the questions of the rule: 855 the weak tables, 856 the copies, 857 and 858 the outside bot and again, 859 the attacker, 860 the council, 861 to 868 the learners' trainings, 869 the hands that judge them; 870 practice, never counted. Registered before the file is there.",
+      "registered_in": "docs/research/runs/preflop_search/README.md",
+      "date": "2026-12-26"
     }
   ]
 }

@@ -155,10 +155,12 @@ def attack(folder, *names):
 
 
 def rule(folder):
-    """The words of part 8's rule, one line a question. A question that isn't played says so, and then there is no yes."""
+    """The words of part 8's rule, one line a question. A question that isn't played, or on fewer hands than the rule asks, says so, and then there is no yes."""
     said = []
-    def says(question, figure, bar, yes):
-        said.append(yes); print(f"{question:46}{figure:34}{bar:44}{'yes' if yes else 'NO'}")
+    def says(question, figure, bar, yes, had=1, asked=1):
+        few = had < asked
+        said.append(None if few else yes)
+        print(f"{question:44}{figure:42}{bar:26}{f'too few: {had:,} of {asked:,}' if few else 'yes' if yes else 'NO'}")
     def there(*names):
         gone = [n for n in names if not os.path.exists(os.path.join(folder, n))]
         if gone: said.append(None); print(f"not played yet: {', '.join(gone)}")
@@ -166,30 +168,30 @@ def rule(folder):
     plain, patched = (learners(os.path.join(folder, "learn-" + n)) for n in ("plain", "patched"))
     for hands, seeds in ((100_000, 8), (1_000_000, 4)):
         a, b = (x.get(("wide", hands), {}).get("sample", []) for x in (plain, patched))
-        name = f"1. a learner, {hands:,} hands, wins less"
-        if min(len(a), len(b)) < seeds: said.append(None); print(f"not played yet: {name[3:]} ({len(a)} and {len(b)} of {seeds})"); continue
+        name = f"1. a learner of {hands:,} hands wins less"
+        if min(len(a), len(b)) < 2: said.append(None); print(f"not played yet: {name[3:]}"); continue
         (x, e), (y, f) = won(a), won(b); d, s = x - y, math.hypot(e, f)
-        says(name, f"{x:+.0f} ± {e:.0f} to {y:+.0f} ± {f:.0f}, {d / s:.1f} errors", "by 2.5 errors", d >= 2.5 * s)
+        says(name, f"{x:+.0f} ± {e:.0f} to {y:+.0f} ± {f:.0f}, {d / s:.1f} errors", "by 2.5 errors", d >= 2.5 * s, min(len(a), len(b)), seeds)
     if there("attack/wide-t-plain.json", "attack/wide-t-from=1.6.json", "attack/wide-t-plain.csv", "attack/wide-t-from=1.6.csv"):
         a, b = ([float(l.split(",")[4]) for l in open(f"{folder}/attack/wide-t-{n}.csv").read().split()[1:]] for n in ("plain", "from=1.6"))
         assert len(a) == len(b), "not the same deals"
         m, e = mean([(y - x) / json.load(open(f"{folder}/attack/wide-t-plain.json"))["replays_per_deal"] for x, y in zip(a, b)])
-        says("2. LBR6-wide-T wins no more", f"{m:+.1f} ± {e:.1f}", "not more by 2 errors", m <= 2 * e)
-    kinds = ("formula", "amateur", "learned")
-    for name, sub, gain in (("3. alone at ", "weak", lambda r: sum(p[3] for p in r["arms"][0]["piles"])), ("3. under the council at ", "council", lambda r: r["arms"][1]["ways"][2] - r["arms"][0]["ways"][2])):
-        for kind in kinds:
+        says("2. LBR6-wide-T wins no more", f"{m:+.1f} ± {e:.1f}", "not more by 2 errors", m <= 2 * e, len(a), 22_000)
+    alone, council = (lambda r: sum(p[3] for p in r["arms"][0]["piles"])), (lambda r: r["arms"][1]["ways"][2] - r["arms"][0]["ways"][2])
+    for name, sub, gain, asked in (("3. alone at ", "match/weak", alone, (300_000,) * 3), ("3. under the council at ", "council", council, (18_000, 48_000, 36_000))):
+        for kind, least in zip(("formula", "amateur", "learned"), asked):
             if there(f"{sub}/{kind}.jsonl"):
-                m, e = mean([gain(r) / r["hands"] for r in load(f"{folder}/{sub}/{kind}.jsonl")])
-                says(name + kind, f"{m:+.2f} ± {e:.2f}, down to {m - 2 * e:+.2f}", "not down to -2", m - 2 * e > -2)
+                rows = load(f"{folder}/{sub}/{kind}.jsonl"); m, e = mean([gain(r) / r["hands"] for r in rows])
+                says(name + kind, f"{m:+.2f} ± {e:.2f}, down to {m - 2 * e:+.2f}", "not down to -2", m - 2 * e > -2, sum(r["hands"] for r in rows), least)
     parts = [f"outside/{p}.jsonl" for p in ("five", "five2", "lone", "lone2")]
     if there(*parts):
-        of = lambda names, sign: mean([sign * sum(p[3] for p in r["arms"][0]["piles"]) / r["hands"] for n in names for r in load(f"{folder}/{n}")])
-        a, b = of(parts[:2], 1), of(parts[2:], -1); m, e = (a[0] + b[0]) / 2, math.hypot(a[1], b[1]) / 2
-        says("4. among the outside bot", f"{m:+.3f} ± {e:.3f}", "not behind by 2 errors", m >= -2 * e)
-    if there("weak/copies-five.jsonl"):
-        rows = load(f"{folder}/weak/copies-five.jsonl"); n = sum(p[2] for r in rows for p in r["arms"][0]["piles"])
-        says("5. among copies", f"{n:.0f} forks in {sum(r['hands'] for r in rows):,} hands", "none", n == 0)
-    print("THE PATCH " + ("PASSES" if all(said) else "DOES NOT PASS" if False in said else "isn't judged yet"))
+        rows = [[r for n in names for r in load(f"{folder}/{n}")] for names in (parts[:2], parts[2:])]
+        a, b = (mean([sign * alone(r) / r["hands"] for r in x]) for sign, x in zip((1, -1), rows)); m, e = (a[0] + b[0]) / 2, math.hypot(a[1], b[1]) / 2
+        says("4. among the outside bot", f"{m:+.3f} ± {e:.3f}", "not behind by 2 errors", m >= -2 * e, sum(r["hands"] for x in rows for r in x), 1_200_000)
+    if there("match/weak/copies-five.jsonl"):
+        rows = load(f"{folder}/match/weak/copies-five.jsonl"); n = sum(p[2] for r in rows for p in r["arms"][0]["piles"])
+        says("5. among copies", f"{n:.0f} forks in {sum(r['hands'] for r in rows):,} hands", "none", n == 0, sum(r["hands"] for r in rows), 40_000)
+    print("THE PATCH " + ("DOES NOT PASS" if False in said else "PASSES" if all(said) else "isn't judged yet"))
 
 
 def report(name, tables):
