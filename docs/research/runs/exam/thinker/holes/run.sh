@@ -15,7 +15,7 @@ READ=${READ:-never-all-in+near-all-in}; at() { echo "blueprint:$1?tables=$CARDS&
 SEARCH="over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2"
 case $STREET in
   river) N=${NUMBERS:-80}; D=${DEALS:-1000}; FROM=0; MORE=(rare=0.01) ;;
-  turn) N=${NUMBERS:-240}; D=${DEALS:-100}; FROM=1000; MORE=(rivers=4 odd=none rare=0.01) ;;
+  turn) N=${NUMBERS:-240}; D=${DEALS:-100}; FROM=1000; MORE=(rivers=4 rare=0.01) ;;
   gain) N=${NUMBERS:-200}; D=${DEALS:-300}; FROM=2000 ;;
   *) echo "river, turn or gain"; exit 1 ;;
 esac

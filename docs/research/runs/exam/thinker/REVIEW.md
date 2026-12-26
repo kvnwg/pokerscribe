@@ -27,6 +27,28 @@
 3. **Line 5 says "today's best".** If a thinker is adopted one day, that must go on meaning the plain file under it, or the limit does creep. One word more is enough.
 4. **"Nothing stands in for BR6" may be out of date soon.** The hole finder of `holes/README.md` plays a perfect opponent against a bot that thinks. If it has passed its own test and has looked at this bot, the page's first line has to say that instead.
 
+### 05:58 UTC: the kit went further than the plan (`e6ef5b2ce`, 05:52 UTC)
+
+**My word stands for the plan as written, and for the kit as it is set: the judged bot is today's best with search, and nothing else.** My four notes are in the page now, with tests, and all 20 tests of the kit pass.
+
+**But don't use the new switch yet.** The kit can now also seat a candidate with a mend of its own (another reading of small bets, say) beside the thinking. The plan doesn't mention that, and it opens again
+what the third draft had closed: **bad thinking gets through on somebody else's back.** The judge looks at mend and thinking together. I gave it made-up bots:
+
+| The mend wins (strong, weak) | The thinking wins (strong, weak) | The judge says |
+| --- | --- | --- |
+| +2, 0 | **-1, 0** | passes |
+| +3, 0 | **-2, 0** | passes |
+| 0, +3 | 0, **-1.9** | passes |
+| 0, +4 | -0.4, **-2.5** | passes |
+
+The page does show what the same bot wins without thinking, but only in a last column, and the first line says "passes". **The cure costs nothing, because the rows are there:**
+
+1. **The mend is a change of the file.** By line 7 of the plan it sits as a file, first and by itself. If it passes, it belongs to both bots, and the thinking is judged alone, as the plan has it. This is the clean way.
+2. **Or, if both have to sit at once:** the judge holds the thinking bot against the same bot **without** thinking (`both` less `mended`) by the same limits, and says "the thinking passes" only if that wins clearly. Otherwise
+   the page says "the mend passes, the thinking doesn't".
+
+Either way it is one more line for the owner, and it has to stand in the plan before he is asked.
+
 ## The review of the third draft
 
 **Written 26 December 2026, 04:20 UTC, with two answers for the manager added at 04:30** (hidden holes with ten machines, and tonight's deciding test; both near the end), **and one correction at 04:45: wide-T is measured now, and on my lab file he alone refuses `cut`** (finding 1). By a fresh session that saw only the plan, the code and the repository. $0. ± is one standard error, wins are bb/100. My programs, raw results and how to run them: `review/README.md`.
