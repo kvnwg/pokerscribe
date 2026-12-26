@@ -12716,6 +12716,16 @@ Page: `runs/search_next/river/truth/BIG_TREE_RESULTS.md`, bb/100:
 - On the outside bot's file the same search lost at `learned`. No match with `big-tree` stands beside the instrument yet.
 - Seed 1,318,641, practice 1,318,650.
 
+## Thinking on the river in big pots, on our best file: the ban's four points hold, but it wins nothing at weak tables, so no (26 Dec 2026, $0)
+
+**`runs/big_pots/README.md`.** `big-tree` thinking on the river in every pot, minus thinking in pots of two, bb/100. Rules, sizes and seeds (1,319,321 to 1,319,360) written before the first counted hand, every row read once at full length. Nothing adopted, the guard stays.
+
+- **It has to think 524,288 rounds, not the ban page's 32,768.** Point 1: 0.7% of the rows learned fewer than 50 times (bar 10%). Point 2: it gives up 0.7 to 1.3% of the pot where the file gives up 1.8 to 7.1%, at rivers of three and of four, at stations and among copies. With 32,768 it plays worse than the file at three of the four.
+- **Point 3:** among five copies +0.18 ± 0.10 (lab file) and +0.10 ± 0.06 (`big-tree`); the old fault was -24. **Point 4:** `fcpa6` wins 0.64 ± 0.37 less, `wide-t` 0.07 ± 0.08 more, but `wide-t` is hardly ever in a big river, so he says little.
+- **Worth, with the council in the seat: -0.08 ± 0.16** over formula, amateur and learned (+0.60 ± 0.31, -0.61 ± 0.34, -0.24 ± 0.16; 120,000 hands each). At least +1 was asked. With the file alone +0.11 ± 0.22 (60,000 each).
+- **Among strangers +0.13 ± 0.05:** real, and tiny. The older +2.3 ± 1.0 was among five of R+; among five of `big-tree` it is +0.10 ± 0.06.
+- **Built:** rivers of four in `search quality` (off unless named), and a judge several times faster, held against counting hand by hand.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

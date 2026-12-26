@@ -8,9 +8,29 @@ Our bot has a very big book that says what to do. When only one other player is 
 
 An older bot that thought in big pots thought so badly that it lost a lot. So there is a lock on the door. This page checks four things before anybody opens it: does it think long enough, does it think better than the book, does it lose nothing against itself, and can't a clever cheater use it? Then it counts how much more it wins.
 
-## Results so far
+## The answer: no, it isn't worth it
 
-**26 December, 06:25 UTC: all four points hold, when it thinks 524,288 rounds.** With the ban page's 32,768 rounds point 2 fails at all four places. **08:25 UTC: with the file alone in the seat it is worth almost nothing at the weak tables, +0.11 ± 0.22.** The rows with the council decide; they are still being played. Files: `results/points/`, `results/rows/`.
+**26 December, 09:57 UTC. The ban's four points hold for thinking on the river in pots of three and more, if it thinks long enough. But it wins nothing at weak tables:** with our best bot's council in the seat -0.08 ± 0.16 over the three weak kinds together, so at most +0.24 with 2 errors. The plan asked for at least +1, and calls everything that stays under 1 a no. **The guard stays as it is, nothing changes in the bot, and step 3 (turn and flop in big pots) isn't due.**
+
+Like you're five: we let our bot stop and think when many players are left at the last card. It did think better than its book. But that happens so rarely, and the others are so bad at punishing the book's small mistakes, that it won no more money. So we leave the lock on that door and spend the time elsewhere.
+
+| `all` minus `two`, bb/100 | The file alone in the seat (60,000 hands each) | **With the council** (120,000 each) |
+| --- | --- | --- |
+| `formula` | -0.01 ± 0.32 | +0.60 ± 0.31 |
+| `amateur` | +0.06 ± 0.55 | -0.61 ± 0.34 |
+| `learned` | +0.27 ± 0.13 | -0.24 ± 0.16 |
+| **The three together** | +0.11 ± 0.22, at most +0.54 | **-0.08 ± 0.16, at most +0.24** |
+| `strangers` | +0.13 ± 0.05 | still being played (30,000 hands). It can only block a yes, so it can't change this answer |
+
+- **Why so little?** Measured: with the council in the seat the two bots differ in about one hand in 110 to 190. Likely, but not measured: point 2 counts what a perfect opponent could take from the file's mistakes, and weak players don't take it.
+- **What is real is small:** among strangers +0.13 ± 0.05 and +0.10 to +0.18 among copies. For that a solve takes 3 to 5 seconds on one thread.
+- **The older +2.3 ± 1.0** (the figure in `waiting.json`) came from one seat among five of R+, an older file, with an older searcher (`../s1b/searcher_check/RESULTS_RPLUS.md`). Among five of `big-tree` the same question now reads +0.10 ± 0.06.
+- **What this doesn't say:** nothing about the turn and the flop in big pots, and nothing about river thinking in pots of two, which both bots here have.
+- The checks of the council's rows: `odd` 0; the forks lie within 2.0 errors of the plain chips (bar 3). Each row was read once, at its full length.
+
+## The results in detail
+
+**Points 1 to 4 hold, when it thinks 524,288 rounds** (read at 04:02 and 06:25 UTC). With the ban page's 32,768 rounds point 2 fails at all four places. Files: `results/points/`, `results/rows/`.
 
 Like you're five: if it thinks a little, it plays the last card in big pots worse than the book. If it thinks 16 times longer, it plays it better than the book, wherever we looked. It loses nothing against itself, and the two cheaters we have win no more from it. But one of the cheaters hardly ever got into a big pot, so he told us little.
 
@@ -50,6 +70,13 @@ A solve takes 3 to 5 seconds on one thread of this machine (32,768 rounds: 0.2 t
 
 - **Among strangers it is not behind,** so that part of a yes holds.
 - The checks: `odd` 0 everywhere; the forks lie within 1.1 errors of the plain chips.
+
+| Step 2, the council in the seat (seeds 1,319,335 to 337) | Hands | `council + two` minus the file | `council + all` minus the file | **`all` minus `two`** | The same in chips |
+| --- | --- | --- | --- | --- | --- |
+| `c-formula` | 120,000 | +14.19 ± 0.67 | +14.79 ± 0.75 | **+0.60 ± 0.31** | -0.23 ± 0.46 |
+| `c-amateur` | 120,000 | +12.70 ± 0.83 | +12.09 ± 0.89 | **-0.61 ± 0.34** | -0.52 ± 0.67 |
+| `c-learned` | 120,000 | +11.58 ± 0.52 | +11.34 ± 0.53 | **-0.24 ± 0.16** | +0.50 ± 0.54 |
+| The three weak kinds together | 360,000 | | | **-0.08 ± 0.16**, with 2 errors at most +0.24 | |
 
 ## Who plays
 
