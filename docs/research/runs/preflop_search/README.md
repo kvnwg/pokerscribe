@@ -1,6 +1,6 @@
 # Does a search before the flop close the hole at foreign bet sizes? ($0)
 
-**Status (01:38 UTC, 26 December): the match runs. Done: the search's flop tables (part 2), and rule 3 (among our own copies neither search ever plays otherwise, 40,000 hands). Running: the search among F and at the weak tables. Next: the patch from its second, quieter trainer, on the same cards.** Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
+**Status (01:59 UTC, 26 December): the search doesn't close the hole in the lab (-0.08 ± 0.06 among strangers), and could not have: it reaches 7% of the decisions. The patch for the real best file is training (part 5).** Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
 
 **For a five-year-old:** our robot has learned answers to a few raises. If somebody raises by another amount, it takes the answer to the nearest one it knows, and that is often wrong. Can it work out a better answer while it sits there?
 
@@ -111,6 +111,19 @@ The search before the flop needs the value of every flop start it can reach. Two
 | 4. Weak tables (formula, amateur, learned; the exam's tuning players) | Not behind by 2 errors on average over the three, nor by 3 at any. And at each: its gap less 2 errors is above -2 |
 | 5. Attackers (LBR6-fcpa6 and LBR6-wide-T) | They don't win more by 2 errors |
 | 6. Cost | Time a decision and memory: reported, no rule |
+
+**What came out for the search (read 01:59 UTC, 300,000 hands a seating, seed 1,319,021, `results/match-search-by-F.txt`):**
+
+| bb/100 more than our file | Ours among five of F | One F among ours | Together |
+| --- | --- | --- | --- |
+| **search** (as built) | -0.13 ± 0.08 | -0.04 ± 0.08 | **-0.08 ± 0.06** |
+| **search near** | -0.13 ± 0.09 | -0.15 ± 0.10 | **-0.14 ± 0.07** |
+| knows (F answers) | -0.34 ± 0.10 | -0.37 ± 0.11 | -0.35 ± 0.07 |
+
+- **Question 1: no.** It isn't ahead, if anything a little behind. Question 3: yes, not one fork among 40,000 hands of copies.
+- **It plays otherwise about once in 100 hands,** so there is little it could win. Where it starts, it changes 4 answers in 10.
+- **Its cost:** solved spots are kept, and with them the thinking was 0.03 to 0.04 milliseconds a hand on average. The tables cost 37 minutes and 138 MB.
+- **The rest of its match (weak tables, fresh cards, G, attackers) isn't played:** it stops at question 1, and the machine goes to the real file's patch (part 5). By the manager's word of 00:46 the search is an arm that explains.
 
 **What this rule doesn't cover:** each file is trained once, so the luck of a training isn't in the errors. And the lab's file is weaker than our best bot. A yes here means: worth trying on `big-tree`, never an adoption.
 

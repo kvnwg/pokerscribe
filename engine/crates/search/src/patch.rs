@@ -277,6 +277,8 @@ pub struct Maker {
     kinds: Vec<Mutex<Offs>>,
     pub tried: AtomicU64,
     pub played: AtomicU64,
+    /// The weights of the rounds in which one of ours learned, and in which a foreign player did.
+    learned_for: Mutex<[f64; 2]>,
 }
 
 /// What a pot of two is worth where the flop starts.
@@ -507,6 +509,7 @@ impl Maker {
             kinds: (0..KINDS).map(|_| Mutex::new(Offs::new())).collect(),
             tried: AtomicU64::new(0),
             played: AtomicU64::new(0),
+            learned_for: Mutex::default(),
         })
     }
 
@@ -560,7 +563,24 @@ impl Maker {
             dice,
             weight: ((round + 1) as f64 / 1e6) as f32,
         };
+        self.learned_for.lock().unwrap()[usize::from(r.foreign[who])] += f64::from(r.weight);
         self.walk(&r, &state, &mut Line::new(), false, None);
+    }
+
+    /// How much one of ours, and a foreign player, could at most have won more in a hand by always making the best move of hindsight at each
+    /// spot, against what the others played while this was learned: in big blinds a hundred hands. It falls as the answers settle.
+    pub fn regret(&self) -> [f64; 2] {
+        let (mut all, combos) = ([0.0; 2], &class_tables().combos);
+        for part in &self.learned {
+            for (line, spot) in part.lock().unwrap().iter() {
+                let spot = spot.lock().unwrap();
+                let best = |row: &[f32]| f64::from(row.iter().fold(0f32, |m, &r| m.max(r)));
+                let sum: f64 = spot.regrets.chunks_exact(spot.actions.len()).zip(combos).map(|(row, n)| n / lbr::NUM_COMBOS as f64 * best(row)).sum();
+                all[usize::from(line.last() == Some(&FOREIGN))] += sum;
+            }
+        }
+        let weights = *self.learned_for.lock().unwrap();
+        [0, 1].map(|i| 100.0 * all[i] / weights[i].max(f64::MIN_POSITIVE))
     }
 
     /// What the seat wins from here with each starting hand, in big blinds. `way`: how it plays its way here with each, by what it has

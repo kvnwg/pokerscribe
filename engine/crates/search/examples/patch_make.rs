@@ -3,8 +3,10 @@
 //! ```text
 //! patch_make --file NAME --foreign MENU --seed N --out FILE [--ours six-mwi] [--ranges learned|ours] [--minutes 60] [--rounds N]
 //!       [--threads 4] [--least 100] [--report 5] [--foreign-out FILE] [--starts FILE --cards DIR --shares FILE[,FILE...] [--missing LIST]]
+//!       [--keep 1]
 //! ```
 //! A JSON line every `--report` minutes, where it also saves the patch as it stands. A line where the moves were tried fewer than `--least` times isn't in it.
+//! `--keep 1`: also as FILE.1, FILE.2, FILE.4, ... at the first, second, fourth, ... report.
 //! `--starts`: the strategy file itself, with its card tables and its tables of what a flop is worth (`flop_starts shares`), for flops with two players. `--missing`: the starts that
 //! no table has and how often one was asked for since the last report, as `flop_starts shares --list` reads them.
 
@@ -49,11 +51,15 @@ fn main() -> Result<(), String> {
     let (rounds, least) = (number("--rounds", Some(1e15))? as u64, number("--least", Some(100.0))? as u32);
     let every = Duration::from_secs_f64(60.0 * number("--report", Some(5.0))?);
     let all = Duration::from_secs_f64(60.0 * number("--minutes", Some(60.0))?);
-    let (from, mut done) = (Instant::now(), 0);
+    let (from, mut done, mut reports) = (Instant::now(), 0, 0u32);
     while done < rounds && from.elapsed() < all {
         done = maker.run(done, rounds - done, every.min(all.saturating_sub(from.elapsed())), number("--threads", Some(4.0))? as usize);
         let patch = maker.patch(least, false);
         patch.save(Path::new(need("--out")?)).map_err(|e| e.to_string())?;
+        reports += 1;
+        if args.contains_key("--keep") && reports.is_power_of_two() {
+            patch.save(Path::new(&format!("{}.{reports}", need("--out")?))).map_err(|e| e.to_string())?;
+        }
         if let Some(out) = args.get("--foreign-out") {
             maker.patch(least, true).save(Path::new(out)).map_err(|e| e.to_string())?;
         }
@@ -67,7 +73,7 @@ fn main() -> Result<(), String> {
             "{}",
             json!({"seconds": from.elapsed().as_secs(), "rounds": done, "tried": maker.tried.load(Relaxed), "played": maker.played.load(Relaxed),
                 "lines_ours": ours, "lines_foreign": foreign, "lines_kept": patch.lines.len(),
-                "ends_with_a_table": tables, "ends_played_out": seen, "flops": flops})
+                "ends_with_a_table": tables, "ends_played_out": seen, "flops": flops, "regret": maker.regret()})
         );
     }
     Ok(())
