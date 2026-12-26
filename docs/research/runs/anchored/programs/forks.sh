@@ -6,7 +6,7 @@ set -uo pipefail
 OUT=${OUT:?}; ARMS=${ARMS:?}; T=${T:-4}; FORKS=${FORKS:?}; mkdir -p "$OUT"
 arms=; for a in $ARMS; do case $a in
   think) x="player:think:${BIG#blueprint:}";; river) x="over:streets=river&blind=0.2@$BIG";;
-  *noblind*) x="over:streets=river&${a%&noblind}@$BIG";; *blind=*) x="over:streets=river&$a@$BIG";; *) x="over:streets=river&blind=0.2&$a@$BIG";;
+  *noblind*) x="over:streets=river&${a/&noblind/}@$BIG";; *blind=*) x="over:streets=river&$a@$BIG";; *) x="over:streets=river&blind=0.2&$a@$BIG";;
 esac; arms+="${arms:+,}$x"; done
 for piece in "$@"; do
   IFS=: read -r name seed first count <<< "$piece"; f="$OUT/$name-$first-$count.jsonl"

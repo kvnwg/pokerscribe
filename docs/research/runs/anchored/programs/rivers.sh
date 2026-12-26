@@ -5,7 +5,7 @@
 # says noblind. Each piece has its own file and is played once: the same command goes on after a stop.
 set -uo pipefail
 OUT=${OUT:?}; ARMS=${ARMS:?}; T=${T:-4}; TRUTH=${TRUTH:?}; mkdir -p "$OUT"
-also=(); for a in $ARMS; do case $a in *noblind*) also+=("streets=river&${a%&noblind}");; *blind=*) also+=("streets=river&$a");; *) also+=("streets=river&blind=0.2&$a");; esac; done
+also=(); for a in $ARMS; do case $a in *noblind*) also+=("streets=river&${a/&noblind/}");; *blind=*) also+=("streets=river&$a");; *) also+=("streets=river&blind=0.2&$a");; esac; done
 for piece in "$@"; do
   IFS=: read -r name seed first count <<< "$piece"; f="$OUT/$name-$first-$count.jsonl"
   [ -s "$f" ] && continue
