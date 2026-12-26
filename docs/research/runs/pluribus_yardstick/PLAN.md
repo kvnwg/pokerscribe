@@ -49,13 +49,13 @@ Never the held-out tables, never the sealed seeds.
 
 **The cost:** a hand takes 3 to 5 core seconds of thinking a bot. `outside` is about 18 core hours, the two direct rows 15, the three weak tables 27 to 37, `ten` 25: about 90, and one machine has 35 until noon. So helpers are asked for. Without them the main machine plays what it can in the order of the table and the errors are as much larger.
 
-**Before the first counted hand of a row:** 80 practice hands (seed 1,319,124; `outside` 1,318,952, the search match's practice seed, where the two engines are compared as well), read by `programs/check.py`, which doesn't print who wins. `odd` must be 0, the plain chips must lie within 3 errors of the forks, and the spread must be under 1.5 big blinds. Else the row waits and the reason goes on the page.
+**Before the first counted hand of a row:** 80 practice hands (seed 1,319,124; `outside` 1,318,952, the search match's practice seed, where the two engines are compared as well), read by `programs/check.py`, which doesn't print who wins. `odd` must be 0, the plain chips must lie within 3 errors of the forks, and the spread must be under 1.5 big blinds (4 at `amateur` and `formula` since 06:40 UTC, see below). Else the row waits and the reason goes on the page.
 
 **The practice, 04:07 UTC: passed.** Both engines give the same `full` at the outside bot's table too (40 hands of the search match's practice seed). 80 practice hands a row: `odd` 0 everywhere; the plain chips lie 1.4 and 0.8 errors from the forks at `outside`, 3.0 at `among-yards` (just inside the limit) and 1.3 at `among-ours`; a hand spreads by 0.2, 0.4 and 0.8 big blinds. On a quiet machine a practice hand at `outside` took 2.3 s for both yardsticks together. Nobody looked at who won.
 
 **The pace, corrected at 06:12 UTC:** a counted hand at `outside` takes about 5 core seconds, not 2.3. By noon that is about 9,000 to 15,000 hands on the main machine, depending on what else it plays, and not the 25,000 that a commit of 04:08 said. Played so far, unread: `outside` 4,000 hands, `among-yards` 1,800, `among-ours` 1,600.
 
-**The practice at the weak tables, 06:38 UTC: `learned` passed, `amateur` and `formula` wait.** Nobody looked at who won.
+**The practice at the weak tables, 06:38 UTC: `learned` passed. `amateur` and `formula` failed one limit and stopped, and play on since 06:40 UTC with another.** Nobody looked at who won.
 
 | Table | Practice hands | A hand spreads by | `odd` | Plain chips from the forks |
 | --- | --- | --- | --- | --- |
@@ -66,7 +66,7 @@ Never the held-out tables, never the sealed seeds.
 - **What failed:** only the limit on the spread, 1.5 big blinds. `formula` had passed on 80 hands and started (10 numbers, 200 hands, unread). On 400 it fails too, so it was stopped again.
 - **Why:** now and then a whole stack goes in at these tables. One practice hand at `amateur` swung by 28.8 big blinds, and the forks and the plain chips agree on it (2,881 and 2,905 chips).
 - **The limit was set wrong, not the instrument.** It came from the rows among strong bots. Another page had planned the same count for our own thinking bot with 3.0 at `amateur`, 2.4 at `formula` and 1.0 at `learned` (`../lab_machine/search/README.md`, 03:55 UTC).
-- **What is proposed:** a limit of 4 big blinds for these two tables. `odd` 0 and the chips within 3 errors stay as they are. It isn't changed without the manager's word, because the limit was written before the practice and the practice failed it.
+- **The limit for these two tables is 4 big blinds since 06:40 UTC, by the manager's word, before any counted row was opened.** Why this is allowed: the limit's job is to catch a fault in the instrument. The two real checks for that hold (`odd` 0, the chips within 3 errors of the forks) and stay as they are. Another page had planned 3.0 and 2.4 for the same tables before this practice. And nobody has looked at who wins. All other rows keep 1.5.
 - **What it costs:** a wider error. About 2,500 hands a kind give perhaps ±2 for the three weak kinds together, not the ±1.5 hoped for.
 
 ## How it is read (written before any counted hand)
