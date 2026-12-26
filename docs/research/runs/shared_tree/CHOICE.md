@@ -61,9 +61,9 @@ No shared tree and no `wide` has ever run on a big machine.
 - **Full size.** Lab files are young and coarse. A shared tree may look better in a short training than in a long one: the lead of plain sharing went from 0.24 to 0.10 between 20 and 40 minutes.
 - **The hole for large first raises stays in both trees.** The raise to 6 cost 3.0 ± 0.2 at the weak tables, so it is out (`DECIDE.md`). The patch closes it from outside.
 
-## Being tried while the long test runs: does the free rule `tiny-first` cost `five` anything?
+## Still to be tried: does the free rule `tiny-first` cost `five` anything?
 
-**Written at 09:41 UTC, before a hand.** `tiny-first` reads a tiny bet after the flop as a check. It costs `big-tree` nothing at the weak tables (+0.35 ± 0.04, `../adapting/README.md`). A shared tree with five flop bets has never played with it.
+**Written at 09:41 UTC, before a hand.** **Put off at 09:45** (the manager): the machine plays the council's raises until about 12:50, then this. One table of ten had been played, and nobody has read it. `tiny-first` reads a tiny bet after the flop as a check. It costs `big-tree` nothing at the weak tables (+0.35 ± 0.04, `../adapting/README.md`). A shared tree with five flop bets has never played with it.
 
 - **Played:** the quick test's `five` of machine 1, plain and with `tiny-first`, at every table of the quick test on the same cards, and against both attackers (`tiny_five.sh`). The plain one plays again too: it must give the old hands digit for digit, or nothing counts.
 - **"It costs nothing"** if it isn't behind by 2 errors among strangers and at the weak tables on average, nor by 3 at any weak kind. **Shown only:** the attackers. fcpa6 has no tiny bets, wide-T has.
