@@ -295,6 +295,12 @@ an attacker has less to take. Of the two, the one with the higher figure at the 
   The figure is what the attacker wins more from five of the bot than from five of the file.
 - **Said openly:** on 310 practice rivers of another seed (1,319,467) C was no better than today's search (-0.31 ± 0.55). That is 2 errors below the choosing seed's +0.88. The confirming seed decides.
 
+- **23:28 UTC, before any of A's and B's five other tables was opened: how they are chosen and confirmed.** Choosing: `programs/choose.py`, the rule above word for word (tried on four made-up cases). It opens nothing before all six tables are whole. The outside bot's table was read at 21:29 UTC, as the stop asks for.
+  - Confirming: on the held seeds, as said at 05:09 UTC, because this is a second try. 1,319,451 the outside bot (4,000 table numbers), 1,319,452 `amateur`, 453 `formula`, 454 `learned`, 455 the stranger, 456 copies (2,000 each, the plan's size), 457 `fcpa6` (600 of 20 hands), 458 `wide-t` (800 of 10).
+    **Condition 1 is read at 2.8 errors,** everything else word for word.
+  - Order: the outside bot first, then the five others, then the attackers. If condition 1 fails at the outside bot, the answer is no and the rest isn't played. That can't make a yes easier.
+  - The seeds are used up with this. So the "one other chance" of the rule can't be played for the other way without new seeds; if it comes to that, the page asks for them.
+
 ## Checked on the way
 
 - **C plays in a program run of its own, on the same rivers.** The file's value is the same digit for digit in both runs; today's search differs by a few chips on a third of the rivers. The reason: the test lets the file play every line that comes up less than 2 times in 1,000 (`rare`), counted over all
