@@ -114,6 +114,7 @@ One pair on this machine, `python3 finer.py OUT36 OUT60`. The cards' errors stan
 | 0.50 or more | Nothing changes: training, then the exam |
 | Under 0.50 | The exam isn't a good bet by its own rule. I advise to let the finished file play against `big-tree` on free machines first. The manager and the owner decide |
 
+- **It runs since 17:10 UTC.** The trial went through before it: 26 tables of `wide` and today's tree again, the same hands digit for digit, then two minutes of training and every table. The first start stopped at 17:09, because the trial's own files had filled the disk. They are deleted.
 - **How it is read:** once, when `five60.sh` says "finished", with `python3 five60.py OUT`. It was tried with `wide`'s rows in `five`'s place and gave the figures known since 14:34 UTC.
 - **Its error is about 0.22 among strangers:** cards 0.10, the luck of a pair's trainings 0.2. It is one machine and one training. The estimate it stands beside is +1.05 ± 0.20.
 - **What I expect:** 0.9 to 1.3 among strangers, and at the weak tables level or a little ahead. `five` holds fewer numbers than today's tree, so each gets more training than `wide`'s.
