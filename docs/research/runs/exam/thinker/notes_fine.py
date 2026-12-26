@@ -87,17 +87,24 @@ def table(folder, name, seed, count, whole_from, a_session):
     return out, apart, all_
 
 
+def verdict(gaps):
+    """The rule's two lines: the gap plus 2 errors below 0.5 over the tables together, and below 1.0 at each."""
+    m, e = sum(d[0] for d in gaps) / len(gaps), math.sqrt(sum(d[1] ** 2 for d in gaps)) / len(gaps)
+    all_, each = abs(m) + 2 * e, max(abs(d[0]) + 2 * d[1] for d in gaps)
+    return (f"Over the {len(gaps)} together: {m:+.3f} ± {e:.3f}. The gap plus 2 errors is {all_:.2f} (below 0.5 is asked), at the worst table {each:.2f} (below 1.0 is asked).\n"
+            f"**{'Holds' if all_ < 0.5 and each < 1.0 else 'Does not hold'}.**")
+
+
 def main(folder, seeds, count, whole_from, a_session=300):
-    gaps = []
-    print("| Table | Hands | The council: small pots less often minus every hand looked at | `cut` over it, the same | `cut` minus council: the lean | Errors | Hands with another figure, council and `cut` |\n| --- | --- | --- | --- | --- | --- | --- |")
+    gaps, page = [], ["| Table | Hands | The council: small pots less often minus every hand looked at | `cut` over it, the same | `cut` minus council: the lean | Errors | Hands with another figure, council and `cut` |\n| --- | --- | --- | --- | --- | --- | --- |"]      # printed when every table is there and in order
     for name, seed in (x.split("=") for x in seeds.split(",")):
         rows, apart, all_ = table(folder, name, int(seed), count, whole_from, a_session)
         a, b, d = fig([x[0] for x in rows]), fig([x[1] for x in rows]), fig([x[1] - x[0] for x in rows])
+        if max(abs(x[0]) for x in rows) > 0.01:
+            sys.exit(f"{name}: the council alone isn't the same in both rows, so the draw isn't copied. Not read")
         gaps.append(d)
-        print(f"| `{name}` | {all_:,} | {a[0]:+.3f} ± {a[1]:.3f} | {b[0]:+.3f} ± {b[1]:.3f} | {d[0]:+.3f} ± {d[1]:.3f} | {abs(d[0]) / d[1] if d[1] else 0:.1f} | {apart[0]}, {apart[1]} |")
-    m, e = sum(d[0] for d in gaps) / len(gaps), math.sqrt(sum(d[1] ** 2 for d in gaps)) / len(gaps)
-    print(f"\nOver the {len(gaps)} together: {m:+.3f} ± {e:.3f}. The gap plus 2 errors is {abs(m) + 2 * e:.2f}, asked is below 0.5")
-    print("At each table less than 3 errors apart:", "yes" if all(abs(d[0]) <= 3 * d[1] for d in gaps) else "NO")
+        page.append(f"| `{name}` | {all_:,} | {a[0]:+.3f} ± {a[1]:.3f} | {b[0]:+.3f} ± {b[1]:.3f} | {d[0]:+.3f} ± {d[1]:.3f} | {abs(d[0]) / d[1] if d[1] else 0:.1f} | {apart[0]}, {apart[1]} |")
+    print("\n".join(page) + "\n\n" + verdict(gaps))
 
 
 if __name__ == "__main__":

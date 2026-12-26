@@ -94,3 +94,18 @@ def test_a_broken_row_is_refused(tmp_path):
         read(1, odd=1)
     with pytest.raises(SystemExit, match="Not read"):
         read(2)
+
+
+def test_the_rule_asks_for_both_lines():
+    assert "**Holds.**" in N.verdict([(0.2, 0.05), (0.3, 0.2), (-0.1, 0.05)])
+    assert "**Does not hold.**" in N.verdict([(0.5, 0.05), (0.5, 0.1), (0.4, 0.05)])         # 0.55 together
+    assert "**Does not hold.**" in N.verdict([(0.0, 0.05), (0.7, 0.2), (-0.7, 0.05)])        # nothing together, 1.1 at one table
+
+
+def test_a_council_that_differs_is_not_read(tmp_path, capsys):
+    rng = random.Random(5)
+    for w in (0, 20):
+        written(tmp_path / f"amateur-{w}.jsonl", [[session(rng), session(rng)] for _ in range(2)])
+    with pytest.raises(SystemExit, match="draw isn't copied"):
+        N.main(str(tmp_path), f"amateur={SEED}", 2, 20)
+    assert "±" not in capsys.readouterr().out
