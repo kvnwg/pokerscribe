@@ -1,0 +1,40 @@
+Read once, 20:33 UTC, 26 December 2026: python3 five60.py OUT, machine 1. The rows: lines/60-1-five/.
+
+60 card groups, 160 minutes each, one machine. ± the cards' error alone.
+
+| | five minus mwi | five minus wide | wide minus mwi |
+| --- | --- | --- | --- |
+| among strangers | +1.19 ± 0.10 | +0.25 ± 0.09 | +0.95 ± 0.10 |
+| &nbsp;&nbsp;b | +0.96 ± 0.15 | -0.00 ± 0.13 | +0.97 ± 0.15 |
+| &nbsp;&nbsp;third | +0.98 ± 0.14 | +0.20 ± 0.13 | +0.78 ± 0.14 |
+| &nbsp;&nbsp;lean | +1.63 ± 0.14 | +0.54 ± 0.14 | +1.09 ± 0.14 |
+| weak tables | +0.96 ± 0.15 | +0.64 ± 0.14 | +0.31 ± 0.15 |
+| &nbsp;&nbsp;folk | +1.20 ± 0.34 | +0.75 ± 0.33 | +0.46 ± 0.34 |
+| &nbsp;&nbsp;formula | +0.73 ± 0.25 | +0.30 ± 0.24 | +0.43 ± 0.24 |
+| &nbsp;&nbsp;amateur | +0.17 ± 0.28 | +1.14 ± 0.27 | -0.97 ± 0.28 |
+| &nbsp;&nbsp;learned | +1.73 ± 0.28 | +0.39 ± 0.26 | +1.34 ± 0.28 |
+| resized bets (no rule) | +2.30 ± 0.34 | +0.06 ± 0.31 | +2.23 ± 0.33 |
+| fcpa6 wins more | +0.90 ± 1.27 | +0.61 ± 1.22 | +0.29 ± 1.27 |
+| wide-T wins more | -78.18 ± 8.31 | -57.12 ± 7.30 | -21.07 ± 7.27 |
+| after 40 minutes, among strangers (fewer deals) | +0.40 ± 0.21 | +0.38 ± 0.19 | +0.02 ± 0.20 |
+| after 40 minutes, weak tables (fewer deals) | +1.08 ± 0.31 | +1.03 ± 0.30 | +0.05 ± 0.31 |
+| after 80 minutes, among strangers (fewer deals) | +0.95 ± 0.20 | +0.27 ± 0.18 | +0.68 ± 0.20 |
+| after 80 minutes, weak tables (fewer deals) | +0.93 ± 0.30 | +0.33 ± 0.28 | +0.60 ± 0.29 |
+| after 160 minutes, among strangers (fewer deals) | +1.16 ± 0.20 | +0.11 ± 0.18 | +1.05 ± 0.20 |
+| after 160 minutes, weak tables (fewer deals) | +0.89 ± 0.29 | +0.25 ± 0.27 | +0.65 ± 0.28 |
+
+  mwi: 24.2 million rounds after 40 minutes, 47.9 million rounds after 80 minutes, 93.5 million rounds after 160 minutes
+  wide: 16.4 million rounds after 40 minutes, 34.9 million rounds after 80 minutes, 69.6 million rounds after 160 minutes
+  five: 17.1 million rounds after 40 minutes, 34.4 million rounds after 80 minutes, 68.1 million rounds after 160 minutes
+
+With the luck of the trainings: chances.py strangers=+1.19±0.22 formula=+0.73±0.32 amateur=+0.17±0.34 learned=+1.73±0.35
+
+| Of the lead, this is lost before full size | The exam adopts the file | What stops it |
+| --- | --- | --- |
+| Nothing | **1.00** | no limit |
+| **25%: the row that counts** | **0.96** | no limit |
+| 50% | **0.70** | no limit |
+| 75% | **0.22** | no limit |
+| All of it | **0.02** | turned 0.03, strangers 0.02, strong 0.01 |
+
+Condition 5: 0.96, 0.50 is asked for: HOLDS. It means something only with the lead at 60 card groups.

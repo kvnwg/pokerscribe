@@ -1,0 +1,27 @@
+2026-12-26T17:09:56Z the disk FAILED: 12 GB free, 16 needed
+2026-12-26T17:10:13Z train five
+2026-12-26T19:51:40Z five trained: {"file":"/home/user/lab/longer-60/five/files/five-time","gb":9.93,"rounds":68126799,"seconds":9600.0,"visited":140240299,"without_average":78199968}
+2026-12-26T19:54:08Z five-b-final-five.jsonl done, 119 s
+2026-12-26T19:55:58Z in-b-final-five.jsonl done, 110 s
+2026-12-26T19:57:37Z five-third-final-five.jsonl done, 99 s
+2026-12-26T19:59:27Z in-third-final-five.jsonl done, 110 s
+2026-12-26T20:01:17Z five-lean-final-five.jsonl done, 110 s
+2026-12-26T20:03:10Z in-lean-final-five.jsonl done, 113 s
+2026-12-26T20:03:38Z five-odd-final-five.jsonl done, 28 s
+2026-12-26T20:06:01Z folk-final-five.jsonl done, 143 s
+2026-12-26T20:06:14Z formula-final-five.jsonl done, 13 s
+2026-12-26T20:06:27Z amateur-final-five.jsonl done, 13 s
+2026-12-26T20:06:42Z learned-final-five.jsonl done, 14 s
+2026-12-26T20:11:23Z fcpa6-five.csv done
+2026-12-26T20:21:19Z wide-t-five.csv done
+2026-12-26T20:23:30Z five-b-curve-five.jsonl done, 94 s
+2026-12-26T20:24:57Z in-b-curve-five.jsonl done, 87 s
+2026-12-26T20:26:10Z five-third-curve-five.jsonl done, 73 s
+2026-12-26T20:27:31Z in-third-curve-five.jsonl done, 81 s
+2026-12-26T20:28:54Z five-lean-curve-five.jsonl done, 83 s
+2026-12-26T20:30:23Z in-lean-curve-five.jsonl done, 89 s
+2026-12-26T20:32:38Z folk-curve-five.jsonl done, 135 s
+2026-12-26T20:32:48Z formula-curve-five.jsonl done, 10 s
+2026-12-26T20:32:58Z amateur-curve-five.jsonl done, 11 s
+2026-12-26T20:33:10Z learned-curve-five.jsonl done, 11 s
+2026-12-26T20:33:10Z finished

@@ -14,6 +14,12 @@
 
 At this speed the rounds that were left then take about 65 minutes, without the pauses. **When it is done I look at the result files before the exam starts,** as the manager asks: `prepare.py result` must say `DONE. For the exam:`.
 
+**`five` ITSELF WITH 60 CARD GROUPS: +1.19 ± 0.22 AMONG STRANGERS, AND THE EXAM'S CHANCE IS 0.96 (read once, 20:33 UTC, 26 December, $0). Nothing changes: training, then the exam.** Until now that chance (0.95) rested on `wide` as a stand-in. 0.50 was asked for, the rule was written before the training.
+
+- **Weak tables: +0.96 ± 0.15,** behind at no kind, and level at the amateurs, where `wide` was behind (+0.17 ± 0.28 against -0.97).
+- **Attackers:** fcpa6 wins +0.9 ± 1.3 more, wide-T 78 ± 8 less.
+- **One training, one machine.** If half of the lead is lost at full size, the exam takes the file 70 times in 100. All of it: `../longer/PLAN.md`, "`five` itself with 60 card groups: THE ANSWER".
+
 **`five` GETS 200 / 200 / 200 CARD GROUPS, AND THE KIT FOR IT IS READY ON `cea54d6bd` (16:50 UTC, 26 December).** The last reading came at 16:49 UTC (`FINER_FIVE.md`, on `claude/shared-tree-1`): M = -0.08 ± 0.08, above zero was asked. After a third of the training `flopturn`'s lead among strangers is gone (+0.06 ± 0.11), and at the weak tables it is 0.66 ± 0.13 behind.
 
 - **The launch is `LAUNCH.md`, parts A to E, as they stand on the Mac. Part F is empty paper.** The word `--cards` appears nowhere.
@@ -23,8 +29,6 @@ At this speed the rounds that were left then take about 65 minutes, without the 
 - **When it runs, I read the figures of minute 19 and minute 31** against `LAUNCH.md`, part C: bytes 65.3 to 66.0 billion, and about 163,000 rounds a second (it stops itself under 85,000).
 - **The money is as it was:** the training $6.50 at the most, about $4.80 expected, and the check for holes $5.00 at the most.
 - **The rows for finer cards stay in the kit, unused.** The question comes back if `five` is ever trained several times longer: the finer cards were still gaining.
-
-**RUNNING ON THIS MACHINE ($0, since 17:10 UTC): `five` itself for 160 minutes with 60 card groups.** The exam's chance of 0.95 rests on `wide` as a stand-in, because `five` had its long training only with 36 groups. It is done at about 20:45 UTC (estimated), before the full-size file can sit its exam. It changes nothing about the launch. Under 0.50 I would advise to let the new file play against `big-tree` on free machines before the exam is paid for. The plan and the rule: `../longer/PLAN.md`, "`five` itself with 60 card groups". If you need the machine for something else, a line on your page is enough and I stop it.
 
 **ONE TREE KIT: NO LAST LOOK IS NEEDED (15:46 UTC, 26 December; I had asked for one at 15:43, nobody starts it).** The launch goes from the owner's Mac, whose checkout stays at `cea54d6bd` (#430) until the machine is created. On that commit `changed.sh` says `NOTHING HAS CHANGED` for `five` and for `finer`, there (the manager) and here. **Only if the launch slips past today and moves to a newer main** is one more last look needed first, because #431 changed engine code that the training's machine builds in (`search`, `exam`).
 

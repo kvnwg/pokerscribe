@@ -101,7 +101,28 @@ One pair on this machine, `python3 finer.py OUT36 OUT60`. The cards' errors stan
 - **Machine 3 says the same (14:34 UTC, `results/finer.txt`): +0.41 ± 0.12.** Both machines together: +0.33, with an error of about 0.16.
 - **For the full size:** there both have 200 groups, and the bigger tree gets more memory. That is what the money buys. `five` needs less memory than today's tree, so this comparison doesn't bind it.
 
-### `five` itself with 60 card groups *(plan, 16:54 UTC, 26 December, before it was trained)*
+### `five` itself with 60 card groups: THE ANSWER *(read once, 20:33 UTC, 26 December)*
+
+**ANSWER: nothing changes, the exam stays a good bet. With 60 card groups `five` is +1.19 ± 0.22 bb/100 ahead of today's tree among strangers, and the exam's program gives it a chance of 0.96 in the row that counts (0.50 was asked for).** The stand-in had said +1.05 and 0.95. All figures: [`results/five60.txt`](results/five60.txt)
+
+| 160 minutes each, the same machine and the same cards, bb/100 | **`five` less today's tree** | `five` less `wide` | `wide` less today's tree |
+| --- | --- | --- | --- |
+| **Among strangers** | **+1.19 ± 0.10** | +0.25 ± 0.09 | +0.95 ± 0.10 |
+| The outside bot, `third`, `lean` (± 0.15) | +0.96, +0.98, +1.63 | -0.00, +0.20, +0.54 | +0.97, +0.78, +1.09 |
+| **Weak tables, mean** | **+0.96 ± 0.15** | +0.64 ± 0.14 | +0.31 ± 0.15 |
+| Folk, formula, amateur, learned (± 0.25 to 0.34) | +1.20, +0.73, +0.17, +1.73 | +0.75, +0.30, +1.14, +0.39 | +0.46, +0.43, **-0.97**, +1.34 |
+| fcpa6 wins more | +0.9 ± 1.3 | +0.6 ± 1.2 | +0.3 ± 1.3 |
+| wide-T wins more | **-78 ± 8** | -57 ± 7 | -21 ± 7 |
+
+- **The errors in the table are the cards' alone.** One training stands behind each file, and the luck of a pair's trainings adds about 0.2. So `five` less `wide` (+0.25 ± 0.22 with everything) isn't shown.
+- **`five`'s lead hardly shrank with finer cards:** +1.36 ± 0.13 with 36 groups on three other machines, +1.19 ± 0.22 here.
+- **It was still growing when the clock ended:** +0.40, +0.95 and +1.16 (± 0.2) after 40, 80 and 160 minutes.
+- **It is level at the amateurs, where `wide` was behind.** At no weak kind is it behind.
+- **If half of the lead is lost at full size, the exam takes the file 70 times in 100, if three quarters are lost 22 times.** (By the stand-in: 63 and 19.)
+- **Rounds:** 68.1 million against `wide`'s 69.6 and today's tree's 93.5.
+- **What it can't say:** what 200 card groups and the full training do. The full-size file runs since 19:39 UTC, and only its exam answers that.
+
+### The plan it followed *(16:54 UTC, 26 December, before it was trained)*
 
 **Why:** the exam's chance of 0.95 for `five` rests on a stand-in. `five` had its long training only with 36 card groups. How much of its lead finer cards leave was read off `wide`. This closes that gap: `five` is trained here for 160 minutes with 60 groups, on the same card tables, and plays the same cards as `wide` and today's tree did. $0, one training, about 3 and a half hours, done at about 20:45 UTC (estimated).
 

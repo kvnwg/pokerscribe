@@ -12756,6 +12756,8 @@ The rule was written before any figure and read once (`runs/next_tree/README.md`
 - At equal memory (the bigger tree with 36 groups against today's with 60) it is +0.33 ± 0.16 over both machines.
 - From 36 to 60 groups today's tree gains 1.09 and 0.82 among strangers, and fcpa6 wins 3 to 4 more from either tree.
 
+**`five` itself with 60 card groups: +1.19 ± 0.22 among strangers** (one training of 160 minutes on one of those two machines, the same cards, the rule written before, read once at 20:33 UTC on 26 December, `runs/next_tree/longer/PLAN.md`): weak tables +0.96 ± 0.15 and behind at no kind, fcpa6 +0.9 ± 1.3, wide-T 78 ± 8 less. The exam's program gives the full-size file a chance of 0.96 if a quarter of the lead is lost, 0.70 if half is. Until then the figure rested on `wide` as a stand-in (0.95).
+
 ## Finer cards don't make a file easier to attack (26 Dec 2026, $0)
 
 In the lab the attacker with ordinary bets (fcpa6) won 3 to 4 more with 60 card groups than with 36, at equal minutes. Does that come back with the real numbers of groups, at equal rounds? The small tree of `runs/shared_tree/FINER_FIVE.md`, 200,000 deals, the same for every file, one training each (`runs/next_tree/finer_attack/README.md`, plan and rule before any training; 5 more by 2 errors would have been an objection). What he wins more than from 200 groups on every street, bb/100 for one seat:
