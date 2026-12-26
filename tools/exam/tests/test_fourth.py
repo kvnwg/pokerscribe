@@ -2,6 +2,7 @@
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -563,7 +564,7 @@ def test_the_cloud_settings_are_whole(kit):
 def small_files(tmp_path):
     for n in ("one", "half", "mid", "two", "wide", "mwi", "mwi2"):
         (tmp_path / f"{n}.bps").write_text(n)
-    for k in ("k10", "k200"):
+    for k in ("k10", "k200", "own"):
         (tmp_path / k).mkdir()
         for a in J.ABS:
             (tmp_path / k / a).write_text(k + a)
@@ -613,6 +614,44 @@ def test_the_small_whole_run_with_a_new_file_and_no_next_council(tmp_path):
     assert dry.prepare.new_file(cfg) == "newer"
     with pytest.raises(SystemExit, match="a new file has to sit"):
         dry.config(folder, council=False)
+    # With card tables of its own, as the next file has.
+    subprocess.run([sys.executable, dry.__file__, "file", folder, out, "mwi2.bps:own"], check=True, cwd=J.ROOT)
+    with open(out, encoding="utf-8") as f:
+        own = json.load(f)
+    J.check_config(own)
+    assert own["files"]["newer"] == {**cfg["files"]["newer"], "cards": "own"} and own["cards"] == {**cfg["cards"], "own": {"dir": os.path.join(folder, "own"), "files": {
+        a: MC.sha256_of(os.path.join(folder, "own", a)) for a in J.ABS}}} and own["files"]["big-tree"] == cfg["files"]["big-tree"]
+    assert own["strangers"] == ["big-tree", *cfg["strangers"]] and {k: v for k, v in own.items() if k not in ("files", "cards", "strangers")} == {
+        k: v for k, v in json.loads(json.dumps(cfg)).items() if k not in ("files", "cards", "strangers")}
+
+
+def test_every_seat_of_a_file_with_card_tables_of_its_own_plays_with_them(tmp_path):
+    """The next file has 1,000 / 550 / 200 card groups (docs/research/runs/next_tree/one_tree/LAUNCH.md, part F). Every command of the exam is looked at: alone, under the council, among five
+    others and alone among five of it, and against the attackers. The new file always comes with its own tables, and every other file with those it was trained with, in the same command too."""
+    cfg, plain = (json.loads(json.dumps(MC.two_councils(file={**FILE, **x}))) for x in ({"cards": "k200-flopturn"}, {}))
+    J.check_config(cfg)
+    assert {k: v for k, v in cfg.items() if k not in ("files", "cards", "strangers")} == {k: v for k, v in plain.items() if k not in ("files", "cards", "strangers")}       # no size, no limit, no seat
+    assert cfg["files"] == {**plain["files"], "longer": {**plain["files"]["longer"], "cards": "k200-flopturn"}} and set(cfg["cards"]) == {*plain["cards"], "k200-flopturn"}
+    at = {n: x["dir"].rsplit("/", 1)[1] for n, x in cfg["cards"].items()}
+    assert at["k200-flopturn"] == "k200-flopturn"
+    job, seen = J.Job(cfg, str(tmp_path), text="", bins=str(tmp_path)), {}
+    played = {J.result_name(x): job.table(x, 1) for x in J.plays(cfg)}
+
+    def asked(todo, **_):
+        played.update(todo)
+        raise J.Failed("only the commands are looked at")
+    job.run_all = asked
+    with pytest.raises(J.Failed, match="only the commands"):
+        job.attack({R.attack_name(s, a, 0): (s, a, x["fixed"], 0, 34, 1) for s in cfg["attack"] for a, x in J.attacked_rows(cfg).items()})
+    for name, cmd in played.items():
+        for path, cards in re.findall(r"([^:,|]*\.bps)\?tables=([^&,|]*)", " ".join(map(str, cmd))):
+            seen.setdefault(path.rsplit("/", 1)[1], {}).setdefault(cards.rsplit("/", 1)[1], set()).add(name)
+    ours = {f["file"]: at[f["cards"]] for f in cfg["files"].values()}
+    assert {f: set(x) for f, x in seen.items() if f in ours} == {f: {c} for f, c in ours.items() if f in seen} and {"longer.bps", cfg["files"]["big-tree"]["file"], cfg["files"]["r-plus"]["file"]} <= set(seen)
+    # The new file really stands in all of these.
+    mine, tables = seen["longer.bps"]["k200-flopturn"], tuple(f"exam-{part}-{g}-" for part in ("play", "turned") for g in ("council", "file"))
+    assert {n for n in mine if n.startswith(tables)} == {n for n in played if n.startswith(tables)} and all(any(n.startswith(t) for n in mine) for t in tables)
+    assert {n.removesuffix(".json") for n in mine if "attack" in n} == {R.attack_name(s, a, 0).removesuffix(".json") for s in cfg["attack"] for a in ("longer", TOP)}
 
 
 def test_the_chances_page_plays_the_real_exam():

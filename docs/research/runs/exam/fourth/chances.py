@@ -51,7 +51,7 @@ NEW_FILE = {"The new file's own tables": 5, "The attackers on it, alone and with
 FILES_APART = {"strong": 34.9, "turned": 36.2, "formula": 38.6, "amateur": 49.4, "learned": 42.7}
 COUNCIL_ADDS = {"strong": 4.2, "turned": 4.0, "formula": 27.1, "amateur": 31.2, "learned": 27.8}
 MANY = {"strong": 0.285, "turned": 0.297, "formula": 0.281, "amateur": 0.357, "learned": 0.315}
-MADE_UP_FILE = {"sits": "yes", "name": "five", "file": "made-up.bps", "bytes": "1", "sha256": "0" * 64, "run": "made-up", "owner on memory": "made up"}
+MADE_UP_FILE = {"sits": "yes", "name": "five", "file": "made-up.bps", "bytes": "1", "sha256": "0" * 64, "run": "made-up", "owner on memory": "made up", "cards": "k200-flopturn"}     # as `five` will be: `big-tree` is a stranger to it
 # True leads of the file: among strong files (in the other seating 0.7 of that), at the weak tables. The first three are what the lab leaves likely.
 TRUE_LEADS = ((0.8, 0.6), (1.0, 0.6), (1.4, 0.8), (0.0, 0.0), (-1.0, -1.0))
 

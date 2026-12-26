@@ -7,7 +7,8 @@
 FILES is the folder of engine/crates/exam/README.md, "On a free container", with one file more: ``mwi.bps``, the stand-in for ``big-tree``. **It is made like the real one:** tree
 ``six-mwi`` with merged limps, 128 hands a deal, lean storage (PLAN.md, "The small whole run"). ``one`` stands in for R+ and ``mid`` for R4. The outside bot's file is the real one. ENGINE: another copy of
 ``engine/`` that knows the new council's words, as long as this one doesn't. The new council is the stand-in of PLAN.md. NEW: a file in FILES (``mwi2.bps``)
-that sits as our new plain file, the kit's second switch. With ``file`` it sits as in an exam whose page of the next council says no: nobody opens people first, and
+that sits as our new plain file, the kit's second switch. ``mwi2.bps:own``: it has card tables of its own, in the folder ``own`` in FILES, as the next file has, so our best
+file is a stranger to it. With ``file`` it sits as in an exam whose page of the next council says no: nobody opens people first, and
 the job is ``tools.exam.job``, not ``tools.exam.people_first``. So the results say nothing about any full-size file or
 about the next council. Tuning seeds that were used before, only."""
 import importlib.util
@@ -30,12 +31,14 @@ PRACTICE = {"seed": 1317850, "tables": 12, "block": 4, "clear": -1000.0}
 # The outside bot's 28 GB don't fit into a free container's memory, so its tables are the slow ones here.
 SESSIONS = {MC.BEST: {"strong": 1500, "weak": 1800, "turned": 1500, "bot": 60}, MC.NEW: {"strong": 32, "weak": 48, "turned": 8, "bot": 8}}
 DEALS = {"fcpa6": 2000, "wide-t": 100}
+OWN = "k200-flopturn"       # any row of tools/full_size/finer.py: the real config then has a file with card tables of its own
 
 
 def config(folder: str, engine: str = "", newer: str = "", council: bool = True) -> dict:
     if not (council or newer):
         raise SystemExit("without the next council a new file has to sit")
-    page = {"sits": "yes", "name": "newer", "file": newer, "bytes": "1", "sha256": "0" * 64, "run": "none", "owner on memory": "made up for the small run."} if newer else None
+    newer, _, own = newer.partition(":")
+    page = {"sits": "yes", "name": "newer", "file": newer, "bytes": "1", "sha256": "0" * 64, "run": "none", "owner on memory": "made up for the small run.", **({"cards": OWN} if own else {})} if newer else None
     cfg, real = MC.lab(folder, SEED), MC.two_councils(SEED, STAND_IN if council else None, page)
     on, today = MC.BEST, real["best"]
     for n in ("half", "again", "two"):
@@ -43,7 +46,10 @@ def config(folder: str, engine: str = "", newer: str = "", council: bool = True)
     del cfg["files"]["half"], cfg["files"]["two"]
     for n, f in {on: "mwi.bps", **({"newer": newer} if newer else {})}.items():
         path = os.path.join(folder, f)
-        cfg["files"][n] = {"file": f, "bytes": os.path.getsize(path), "sha256": MC.sha256_of(path), "cards": "k10", "read": MC.READ_NOW}
+        cfg["files"][n] = {"file": f, "bytes": os.path.getsize(path), "sha256": MC.sha256_of(path), "cards": own if own and n != on else "k10", "read": MC.READ_NOW}
+    if own:
+        at = os.path.join(folder, own)
+        cfg["cards"][own] = {"dir": at, "files": {f: MC.sha256_of(os.path.join(at, f)) for f in J.ABS}}
     sizes = {**(SESSIONS if council else {}), **({"newer": SESSIONS[on], "newer-council": SESSIONS[MC.NEW]} if newer else {})}
     cfg["agents"].update({n: real["agents"][n] for n in (*sizes, on, today, "bot")})
     cfg["rows"]["twin"]["sessions"] = {**cfg["rows"]["twin"]["sessions"], "bot": 10}
@@ -54,7 +60,7 @@ def config(folder: str, engine: str = "", newer: str = "", council: bool = True)
         cfg["engine"] = {"path": os.path.abspath(engine), "digest": MC.tree_digest(engine)["digest"]}
     about = "The fourth exam, small." if council else "The fourth exam, small, with a new file and no next council."
     cfg = {**cfg, "name": "councils-lab", "about": about, "best": today, "rows": {**rows, **cfg["rows"]}, "pool": [on, "stranger", "bot"],
-           "strangers": ["stranger", "bot"], "attack": DEALS, "b0": {"sessions": 40}, **{k: real[k] for k in ("old_tables", "fetched", "same cards", "keep", "last", J.BEST_FILE) if k in real}}
+           "strangers": [n for n in real["strangers"] if n != "second"], "attack": DEALS, "b0": {"sessions": 40}, **{k: real[k] for k in ("old_tables", "fetched", "same cards", "keep", "last", J.BEST_FILE) if k in real}}
     return MC.with_people_first(cfg, practice=PRACTICE) if council else cfg
 
 
