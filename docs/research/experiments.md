@@ -12533,8 +12533,6 @@ A judge for an agent that adapts to weaker players, written without knowing how 
 - `trap6` is also better than `fcpa6` against B alone: 0.524 ± 0.021 against 0.433 ± 0.024 a hand from five of them.
 - Nothing adopted. `runs/outside_bot/council_on_b/trap/README.md`, seeds 1,317,981 to 1,317,983.
 
-<<<<<<< HEAD
-=======
 ## The third exam: our own bigger bot passes, alone and with the safer council (25 Dec 2026, $2.09)
 
 The bigger tree's full-size file (`big-tree`), and the same file with the safer council on top, against R4 on fresh cards. Rules and chances written before. Seeds 1,316,713 to 1,316,715. **`runs/exam/next/RESULTS.md`**, plan in `PLAN.md` there.
@@ -12561,15 +12559,12 @@ A lab test in the bigger tree with 20 card groups, nothing adopted. `runs/traine
 - **With the council on both files** the gain stays so far: +3.1 ± 0.9 (two pairs).
 - **A trap in the measuring:** half of (a file alone among five strangers, minus a stranger alone among five of it) said +46 for a file that loses 19 alone. Five copies of a file from another game pull the stranger into pots it doesn't know. Read both seatings, each on its own.
 
->>>>>>> origin/main
 ## The small bot among five of the outside bot: it loses 7.3 (25 Dec 2026, $0)
 
 A reading, not a gate, made for the page on which the owner watches it play (`docs/research/runs/watch_bot/README.md`). One small bot of the play table
 (10 card groups, 6 million rounds, no council) among five of the outside bot's file B, 6 million hands on seed 1,318,247, search off: **-7.30 ± 0.30**
 bb/100 with all-in luck removed, -7.43 ± 0.32 in plain chips. No illegal move. Our best big file was 1.41 ± 0.15 behind B.
 
-<<<<<<< HEAD
-=======
 ## Our best bot at tables of single real people: level with the old rule engine, and the last attacker (25 Dec 2026, $1.22)
 
 A rented job after the third exam, planned and with its bars written before the launch. It adopts and drops nothing. **`runs/exam/after/RESULTS.md`**, bb/100:
@@ -12721,7 +12716,6 @@ Page: `runs/search_next/river/truth/BIG_TREE_RESULTS.md`, bb/100:
 - On the outside bot's file the same search lost at `learned`. No match with `big-tree` stands beside the instrument yet.
 - Seed 1,318,641, practice 1,318,650.
 
->>>>>>> origin/main
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
