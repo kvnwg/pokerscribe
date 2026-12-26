@@ -7,7 +7,7 @@
 set -uo pipefail
 ROOT=$PWD; HERE=$ROOT/docs/research/runs/real_strong; W=${W:-$HOME/doubt}; T=${T:-$(nproc)}; ROWS=${ROWS:?for example C-outside}; PART=${PART:-1/1}
 BIG_FILE=${BIG_FILE:-$HOME/bots/big-tree/strategy.bps} K200=${K200:-$HOME/one-bot/k200} OUTSIDE=${OUTSIDE:-$HOME/bots/outside} STRANGER=${STRANGER:-$HOME/bots/stranger/strategy.bps} K10=${K10:-$HOME/bots/stranger/k10}
-SEED_C=SEED_C_HERE SEED_D=SEED_D_HERE; OUT=$W/rows
+SEED_C=1319941 SEED_D=1319942; OUT=$W/rows
 [ -z "${PRACTICE:-}" ] || { SEED_C=1319519 SEED_D=1319519 OUT=$W/practice; }
 mkdir -p "$OUT"
 stop() { echo "DOUBT FAILED: $*"; exit 1; }
@@ -21,13 +21,13 @@ D="over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&
 for row in $ROWS; do
   case ${row#*-} in
     same) TABLE=same;;
-    outside|strays) right "$OUTSIDE/B-small.plcp" 5f436fba; TABLE="plcp:$OUTSIDE/B-small.plcp?tables=$OUTSIDE/buckets-200"; [ "${row#*-}" = outside ] || TABLE="strays:STRAY_HERE:$TABLE";;
+    outside|strays) right "$OUTSIDE/B-small.plcp" 5f436fba; TABLE="plcp:$OUTSIDE/B-small.plcp?tables=$OUTSIDE/buckets-200"; [ "${row#*-}" = outside ] || TABLE="strays:0.1:$TABLE";;
     small) right "$STRANGER" ae30338d; TABLE="blueprint:$STRANGER?tables=$K10&read=never-all-in+near-all-in&map=1";;
     *) stop "$row: outside, small, same or strays";;
   esac
   case ${row%%-*} in
     C) NAME=$C SEED=$SEED_C COUNT=1200 BLOCK=100 SHARES="0.2/0.2 0.2/0.35 0.2/0.5 0.2/0.05" DRAWS=1;;
-    D) NAME=$D SEED=$SEED_D COUNT=D_COUNT_HERE BLOCK=40 SHARES="0.2/0.2 0.25/0.35 0.2/0.35 0.2/0.5" DRAWS=6;;
+    D) NAME=$D SEED=$SEED_D COUNT=200 BLOCK=40 SHARES="0.2/0.2 0.25/0.35 0.2/0.35" DRAWS=6;;
     *) stop "$row: C or D";;
   esac
   [ -z "${PRACTICE:-}" ] || { COUNT=$((BLOCK / 5)); BLOCK=$COUNT; }

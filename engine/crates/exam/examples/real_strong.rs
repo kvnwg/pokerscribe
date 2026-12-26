@@ -3,9 +3,11 @@
 //! ```text
 //! real_strong look --hands FILE [--over NAME] [--council NAME] [--foresee NAME[,NAME...]] [--chairs all|0] [--mixes posterior,posterior+0.2]
 //!       [--threads 4] [--done FILE]                                                          a JSON line for every session of the file of hands
-//! real_strong deal --file NAME --table same|strong:NAME|formula|amateur|learned --lengths N[,N...] --seed N [--players SEED] [--threads 4]
+//! real_strong deal --file NAME --table same|strong:NAME|strays:SHARE:NAME|formula|amateur|learned --lengths N[,N...] --seed N [--players SEED] [--threads 4]
 //!                                                                                             the same kind of file from a table of ours
 //! ```
+//!
+//! `strays:0.15:NAME`: strong players who now and then act as if they held any two other cards (`exam::doubt::Strays`).
 //!
 //! `--over`: a searcher without a blind share, for example `over:streets=river@blueprint:FILE?...`; its reading of the moves is the guess, and the shares of any
 //! hand are put in here. `--foresee`: whose chances for every move are held against the moves really made. `--done`: what an earlier run wrote; its
@@ -65,7 +67,8 @@ fn main() -> Result<(), String> {
             let lengths: Vec<usize> = need("--lengths")?.split(',').map(|x| x.parse().map_err(|_| "--lengths: numbers")).collect::<Result<_, _>>()?;
             let strong = match table.strip_prefix("strong:") {
                 Some(name) => Some(open(name)?),
-                None => (table == "same").then(|| Arc::clone(&file)),
+                None if table == "same" || table.starts_with("strays:") => Some(exam::doubt::strong(table, &file, &open)?),
+                None => None,
             };
             let kind = Kind::named(table);
             let all: Vec<Vec<Played>> = lengths.par_iter().with_max_len(1).enumerate().map(|(k, &hands)| {

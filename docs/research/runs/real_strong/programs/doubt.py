@@ -4,10 +4,11 @@
 doubt.py ROWS                 every row in the folder ROWS (NAME.jsonl or NAME.jsonl.gz, NAME = C-outside and so on): bb/100 against today's 20%
 doubt.py ROWS rule            the two candidates by the rule
 doubt.py --spread FILE...     speed and spread of practice rows alone, no figure that decides
+doubt.py --bits FILE...       how much nearer to the real hands each share guesses, and nothing about chips: for setting the straying table
 """
 import gzip, json, math, os, sys
 
-ARMS = {"C": ["20%", "35%", "50%", "5%"], "D": ["20 / 20 / 20", "20 / 25 / 35", "20 / 20 / 35", "20 / 20 / 50"]}
+ARMS = {"C": ["20%", "35%", "50%", "5%"], "D": ["20 / 20 / 20", "20 / 25 / 35", "20 / 20 / 35"]}
 TABLES = {"outside": "the outside bot", "small": "our small older stranger", "same": "copies", "strays": "the outside bot, straying"}
 HANDS = 30
 
@@ -81,6 +82,12 @@ def main(argv):
             each = [[edge(rows, a, k)[1] * math.sqrt(len(rows) * HANDS) for k in (None, "turns", "rivers")] for a in arms]
             print(f"{os.path.basename(f)}: {len(rows) * HANDS} hands, {sum(r['seconds'] for r in rows) / len(rows) / HANDS:.3f} core seconds a hand; the error of 10,000 hands: " +
                   ", ".join("%.2f (turn %.2f, river %.2f)" % tuple(x / 100 for x in e) for e in each))
+        return
+    if argv[0] == "--bits":
+        for f in argv[1:]:
+            rows = load(f)
+            arms = range(1, len(next(p for r in rows for p in r["rivers"])["gains"]))
+            print(f"{os.path.basename(f)}: bits nearer than 20%, by the order of the shares: " + "; ".join(k + " " + ", ".join("%+.3f ± %.3f" % closer(rows, k, a) for a in arms) for k in ("turns", "rivers") if any(r[k] for r in rows)))
         return
     names = sorted({f.split(".")[0] for f in os.listdir(argv[0]) if ".jsonl" in f and not f.endswith(".part")})
     path = lambda n: next(p for p in (f"{argv[0]}/{n}.jsonl", f"{argv[0]}/{n}.jsonl.gz") if os.path.exists(p))

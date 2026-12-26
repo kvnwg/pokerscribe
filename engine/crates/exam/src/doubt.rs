@@ -330,6 +330,17 @@ impl Strays {
     }
 }
 
+/// The strong player a table's name asks for: `same` for this file, or any strategy's name, which `open` opens, and `strays:SHARE:` before
+/// either for [`Strays`].
+pub fn strong(name: &str, same: &Shared, open: &dyn Fn(&str) -> Result<Shared, String>) -> Result<Shared, String> {
+    if let Some(rest) = name.strip_prefix("strays:") {
+        let (share, who) = rest.split_once(':').ok_or("strays:SHARE:NAME")?;
+        let share = share.parse::<f64>().ok().filter(|x| *x > 0.0 && *x < 1.0).ok_or(format!("{name}: a share over 0 and under 1"))?;
+        return Ok(Arc::new(Strays::new(strong(who, same, open)?, share)));
+    }
+    if name == "same" { Ok(Arc::clone(same)) } else { open(name) }
+}
+
 impl Strategy for Strays {
     fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
         let mut own = ActionProbs::new();

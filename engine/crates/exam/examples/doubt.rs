@@ -9,10 +9,9 @@
 //! DRAWS: how many rivers are drawn from a searched turn. TURN/RIVER:
 //! blind shares, the first those that the others are held against. Read with `docs/research/runs/real_strong/programs/doubt.py`.
 
-use std::sync::Arc;
 use std::time::Instant;
 
-use exam::doubt::{Job, Part, Row, Shared, Shares, Strays};
+use exam::doubt::{strong, Job, Part, Row, Shares};
 use rayon::prelude::*;
 use serde_json::{json, Value};
 
@@ -36,20 +35,7 @@ fn main() -> Result<(), String> {
         return Err(usage.into());
     }
     let (over, _) = search::agents::over_reader(name).ok_or("not a searcher's name")??;
-    let (stray, who) = match table.strip_prefix("strays:") {
-        Some(rest) => {
-            let (share, who) = rest.split_once(':').ok_or("strays:SHARE:TABLE")?;
-            (Some(share.parse::<f64>().ok().filter(|x| *x > 0.0 && *x < 1.0).ok_or("strays: a share")?), who)
-        }
-        None => (None, table.as_str()),
-    };
-    let mut five: Shared = match who {
-        "same" => Arc::clone(over.base()),
-        who => search::agents::strategy(who)?.strategy,
-    };
-    if let Some(share) = stray {
-        five = Arc::new(Strays::new(five, share));
-    }
+    let five = strong(table, over.base(), &|who| Ok(search::agents::strategy(who)?.strategy))?;
     let job = Job { over, shares, five, seed, hands, rivers: rivers as usize, draws: draws as usize, rare };
     let pool = rayon::ThreadPoolBuilder::new().num_threads(threads as usize).build().map_err(|e| e.to_string())?;
     pool.install(|| {

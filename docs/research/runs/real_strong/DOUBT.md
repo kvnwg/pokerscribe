@@ -1,6 +1,6 @@
 # Question 2 in chips: should our search doubt its guess more?
 
-**State: the plan and the rule are written (26 December 2026, 17:45 UTC), no row is played. The seeds are asked for. The sizes at the outside bot's table follow when its file is made.**
+**State, 26 December 2026, 18:05 UTC: ready to play, no row is played yet.** The manager has read the plan, given the seeds and left the rule as it stands (17:46 UTC).
 
 ## In plain words
 
@@ -12,7 +12,7 @@ real cards on the river. But a better guess isn't always more chips. An earlier 
 | | Today | Tried | Beside it, deciding nothing |
 | --- | --- | --- | --- |
 | **Candidate 1: `C`** (search on the river alone, moves the file hardly makes left out) | 20% | **35%** on the river | 50% and 5% |
-| **Candidate 2: `D`** (search on flop, turn and river, the same rule) | 20 / 20 / 20 | **20 / 25 / 35** | 20 / 20 / 35 and 20 / 20 / 50 |
+| **Candidate 2: `D`** (search on flop, turn and river, the same rule) | 20 / 20 / 20 | **20 / 25 / 35** | 20 / 20 / 35 |
 
 The new words are `blind-turn=` and `blind-river=` in an `over:` name (`engine/crates/search/src/over.rs`), off unless named: `blind=0.2&blind-turn=0.25&blind-river=0.35`.
 
@@ -21,7 +21,7 @@ The new words are `blind-turn=` and `blind-river=` in an `over:` name (`engine/c
 | The outside bot | Somebody else's strong bot, with other card groups and other bet sizes |
 | Our small older stranger | Our own older file, 10 card groups that sort the cards in another way |
 | Copies of our own file | Here the guess is right, so doubt can only cost. It says how much |
-| **The outside bot, straying** (beside, deciding nothing) | At a few of its decisions (how many is set by practice, before the rows) it plays as if it held two other cards. See "Why the straying one" |
+| **The outside bot, straying** (beside, deciding nothing) | At one decision in ten it plays as if it held two other cards. See "Why the straying one" |
 
 The weak kinds aren't played here: claude/cheaper-safety-1 has them as one more row in its run of the council's guess (the manager, 16:46 UTC).
 
@@ -35,13 +35,16 @@ Nothing is won by luck here. Our seat and the others play until a turn or a rive
 - **From each turn of `D` six rivers are drawn**, with new hands for both. A share that plays the turn otherwise comes to the river with other hands and another chance, and both are counted.
 - Before the turn the shares play the same, so there is nothing to count.
 
-What is left of luck is which turns and rivers come up. Practice on the seed 1,319,519 (speed and spread only, no figure read) says how much:
+What is left of luck is which turns and rivers come up. Practice on the seed 1,319,519 says how much (speed, spread and bits; no figure in chips was reckoned for a candidate, though the raw lines of the first trial, 21 rivers among copies, were on my screen):
 
 | Row | Hands | Error, bb/100 | Core seconds a hand | Hours on 4 cores |
 | --- | --- | --- | --- | --- |
-| `C` among copies | 36,000 | about 0.04 | 0.05 | 0.2 |
-| `D` among copies | 6,000 | about 0.05 | 2.0 | 0.9 |
-| The others | the same | to come | to come | to come |
+| `C` at the outside bot, straying or not | 36,000 | 0.03 to 0.06 | 0.23 | 0.6 each |
+| `C` at the small stranger, among copies | 36,000 | 0.02 to 0.03 | 0.10 | 0.25 each |
+| `D` at the outside bot, straying or not | 6,000 | 0.10 | 3.5 to 5.5 | 1.5 to 2.3 each |
+| `D` at the small stranger, among copies | 6,000 | 0.05 | 2.0 | 0.8 each |
+
+About 7 hours on one machine, 3 hours for the rows that decide on two. (Seconds measured while other work ran.)
 
 ## The rule, written before any row
 
@@ -52,7 +55,7 @@ x is the candidate less today's 20%, in bb/100, e its error by table numbers of 
 3. **Weak kinds:** the mean over the three kinds isn't below zero by 2 errors (claude/cheaper-safety-1's rows).
 
 **Where this differs from what the manager suggested:** there the second line was "not behind among copies by 2 errors". Among copies the moves tell the truth, so more doubt has to cost something there, and this way of counting sees even a tenth of a big blind. That line would say no before a card is
-dealt. Mine asks that doubt wins more at the strangers than it costs among copies. Whether the stricter line holds is written beside it, and the manager may ask for it instead before the first row.
+dealt. Mine asks that doubt wins more at the strangers than it costs among copies. Whether the stricter line holds is written beside it. The manager has agreed (17:46 UTC).
 
 - A **yes** changes nothing about `C`'s and `D`'s exam. It is a candidate for the version after them, and it plays fresh cards once more first (rule of the house: the result repeats).
 - A **no** leaves 20% everywhere.
@@ -64,10 +67,18 @@ of candidate 2 should be a few hundredths. I give a yes one chance in ten.
 
 ## Why the straying one
 
-The outside bot and the small stranger play their files to the letter. Real strong players surprise our file far more often (README, question 1 and 3). So a no at the two strangers wouldn't say much about real ones, and we can't play chips against real ones: nobody knows what they would do with other cards.
+The first page has shown who our strangers are. **The outside bot is as hard for us to guess as Pluribus.** The five others at the real table, the professionals, are harder. And we can't play chips against real ones: nobody knows what they would have done with other cards.
 
-So one row has a player whose moves tell as little as the real ones'. It is the outside bot, but now and then it plays as if it held any two other cards. How often was set by bits alone, on practice cards: so that 35% comes as much nearer to its cards on the river as it did at the five others at the real table (+0.125 bits). It is a stand-in, and a crude one: real players don't stray by dice. It
-says whether doubt pays **if** a strong player's moves say as little as theirs do.
+So one row has a stand-in for them. It is the outside bot, but at one decision in ten it plays as if it held any two other cards, so its moves tell a little less. How often was set by bits alone, before any chip was counted, with the very look that the real hands had (4,400 hands of practice, seed 1,319,518).
+**One number was set, and all twelve figures fell into place:**
+
+| Bits ahead of 20% "any hand", river / turn / flop | 5% | 10% | 35% | 50% |
+| --- | ---: | ---: | ---: | ---: |
+| The five professionals | -0.49 / -0.35 / -0.19 | -0.23 / -0.16 / -0.07 | +0.13 / +0.06 / -0.01 | +0.14 / +0.04 / -0.09 |
+| **The outside bot, straying at one decision in ten** | -0.49 / -0.36 / -0.19 | -0.23 / -0.16 / -0.08 | +0.12 / +0.07 / -0.01 | +0.13 / +0.04 / -0.08 |
+| The outside bot as it is | -0.38 / -0.24 / -0.08 | -0.17 / -0.10 / -0.02 | +0.07 / +0.01 / -0.06 | +0.04 / -0.05 / -0.17 |
+
+(The errors are 0.02 and less.) It is still a stand-in, and a crude one: real players don't stray by dice. What it says is whether doubt pays **if** a strong player's moves tell as little as theirs do.
 
 | At the straying table | At the two strangers | What I would make of it |
 | --- | --- | --- |
@@ -89,9 +100,9 @@ says whether doubt pays **if** a strong player's moves say as little as theirs d
 | --- | --- | --- |
 | 8 of 48 river cards stand for all on a turn | Nothing on average, a little spread | It is in the error |
 | Lines under 2 in 1,000 are played by the file in every share | Hardly anything: 0.1 to 0.5% of play | The rows say how much |
-| 6,000 hands for a row of `D` | Differences under 0.1 aren't seen | The error |
+| 6,000 hands for a row of `D` | Differences under 0.15 or so aren't seen at one table | The error |
 
-$0. Seeds: six asked for, from 1,319,941 on: one for `C`'s rows, one for `D`'s, the same cards at every table, two for a repeat on fresh cards, two held.
+$0. Seeds 1,319,941 to 1,319,946 (the manager, 17:46 UTC, "doubt-in-chips"): 941 for `C`'s rows, 942 for `D`'s, the same cards at every table, 943 and 944 for a repeat on fresh cards, two held.
 
 ## How to play a row
 
@@ -99,5 +110,5 @@ $0. Seeds: six asked for, from 1,319,941 on: one for `C`'s rows, one for `D`'s, 
 ROWS="C-small D-small" STRANGER=.../strategy.bps K10=.../k10 bash docs/research/runs/real_strong/programs/doubt.sh
 ```
 
-From a checkout of this branch, 4 cores, about 4 GB. `PRACTICE=1` first: it says speed and spread and nothing else. The same command goes on after a stop. It ends with `DOUBT DONE` and the rows, unread, in `doubt/`. `PART=1/2` and `PART=2/2` share a row between two machines.
+From a checkout of this branch, 4 cores, about 4 GB. `C-same` and `D-same` need big-tree and its card groups alone. `PRACTICE=1` first: it says speed and spread and nothing else. The same command goes on after a stop. It ends with `DOUBT DONE` and the rows, unread, in `doubt/`. `PART=1/2` and `PART=2/2` share a row between two machines.
 `programs/doubt.py doubt rule` reads them.
