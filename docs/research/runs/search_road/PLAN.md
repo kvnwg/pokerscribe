@@ -92,6 +92,15 @@ had opened a row. I compared it with this rule point by point: it reads all of t
 - `strangers` is `big-tree`'s own tree with other card groups: a stranger in the cards, a relative in the sizes. `outside` is a stranger in everything, so where the two differ, `outside` is the one to believe.
 - The exam's judging seeds aren't touched, and nothing here was tuned on a counted row. The setting was chosen by `programs/settings_rule.md` on practice flops.
 
+## What the page must print beside the verdict (written at 04:30 UTC, all rows still closed)
+
+A fresh session read this plan and `verdict.py` without any row (`REVIEW.md` on `claude/exam-thinker-review-1`, last part): its answer isn't wrong anywhere. It asked for four things on the page. The rule stays as it is.
+
+1. **A yes is a yes about one stranger.** The page won't say "wins against strangers" but "wins against the outside bot". Beside it stands the quick thinker's +3.13 ± 0.37 at the same table with the same file. That bot costs almost no thinking and is known to be bad elsewhere. If `full` wins less than that, the page says so.
+2. **The brakes may be blunter than reckoned above:** the reviewer saw a spread of 1.0 to 1.8 at weak tables on lab files, not 0.7, and the weak rows are shorter than planned. The page prints for each brake the figure less two errors, and names each weak kind for which a loss of 2 (what the exam refuses) isn't ruled out.
+3. **The check against the plain chips is rough.** The chips' error at `outside` is about 3.5, so only a gap of about 10 would be seen. What speaks for the counting is the exact and large checks of `claude/exam-thinker-1` and its reviewer, not this one.
+4. **`full` less `river` is printed with its error.** The rule asks only that it is above zero. If the two were equally good, that would happen half the time.
+
 ## Reading the rows
 
 `python3 ../exam/thinker/read.py full,river FILES`, and `programs/practice_read.py` for the times.

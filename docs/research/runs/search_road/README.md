@@ -128,6 +128,8 @@ The plan with its rule is `PLAN.md`, written before any counted hand. In short:
 - **No:** 2.5 errors below zero, or +1 is out of reach (the figure plus 2 errors is under it), or the flop and the turn add nothing to the river.
 - **Neither:** the same table once more on fresh hands, both halves together at 2.8 errors. Then it is over. A brake that trips gets the same second look.
 
+**Beside the verdict** the page will show what a much simpler thinker wins at the same table (+3.13 ± 0.37, section 2). A yes with less than that would mean: thinking pays here, but full search isn't the best way to think yet.
+
 What follows from each answer:
 
 | Answer | What it means | What next |
