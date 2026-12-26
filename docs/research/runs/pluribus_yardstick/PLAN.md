@@ -142,6 +142,17 @@ By the manager's word of 13:46 UTC. The limit stays: a spread of at most 1.5 big
 
 Nothing else of the row's rule changes. It plays after D's exam.
 
+### Asked at 18:19 UTC on 26 December, not decided (no hand of `ten` has been played here, and nobody has looked at who won)
+
+**The size and the rule of this row don't fit each other.** `full` minus the yardstick at the same table had an error of ±1.19 on 10,200 hands. If these two spread alike, 2,000 hands give ±2.7. The rule of `README.md`, section 5, then puts **twice** the row in the place of the guess: ±5.4 where the guess has ±0.7. So the row would make the estimate for the real one much blurrier, not better.
+
+**What we propose:**
+
+1. After its 2,000 hands and after the longer stretch, `ten` plays on, unread, until 06:00 UTC on 27 December. No other stop. With the faster engine that may be 15,000 to 25,000 hands: ±0.8 to ±1.0, twice that ±1.5 to ±2.0. The time is a guess from the old engine's pace.
+2. In the estimate the row doesn't replace the guess. The two are averaged, each weighed by one over its error squared. The figure by the old rule stands beside it.
+
+**Without an answer** the old rule holds: the first 2,000 hands are read and replace the guess, and the page says how blurry that is. The hands after them stay unread.
+
 ## Why ours loses to a relative (written at 13:47 UTC, before any figure of it was looked at)
 
 `programs/why.sh` and `programs/why_d.sh` play table numbers again that have been read already, with one habit changed at a time. The seats and the cards are the same, so each change is paired with the row that was read.
