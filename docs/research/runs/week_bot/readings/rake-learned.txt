@@ -1,0 +1,4 @@
+learned players 1316671 cards 1318885: sessions 0 to 199, 300 hands each, 248 s
+  +49.36 ±  5.37 bb/100, rake 11.61 ± 0.21, more than the first   +0.00 ±  0.00, illegal at its table 0  ou
+  +35.08 ±  4.10 bb/100, rake  8.79 ± 0.17, more than the first  -14.28 ±  5.30, illegal at its table 0  bl
+  +42.64 ±  4.47 bb/100, rake  8.78 ± 0.17, more than the first   -6.72 ±  5.47, illegal at its table 0  co

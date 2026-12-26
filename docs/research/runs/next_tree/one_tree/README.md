@@ -1,6 +1,11 @@
 # One tree, trained once at full size: the proposal ($0 so far, nothing launched)
 
-**ONE TREE KIT: CLOSED ec192a9dd, for both trees (11:18 UTC, 26 December).** Only the name is chosen at the end. Nothing is launched, nothing rented. The dry run with `wide` went through from start to end on another machine, so did all that comes after a training, and `five`'s short start (`dry_run/README.md`; I have read the reports). `five`'s whole run is on there; only a launch with `five` needs it. **What the Mac still needs: this kit on main.** Until the launch nothing under `engine` or in the job's code should change; one command shows whether it has (`LAUNCH.md`, part B, point 6), and it prints nothing now.
+**ONE TREE KIT: CLOSED 795b7880e, for both trees, now with the small form in it (11:47 UTC, 26 December). Please take it into the package.** Only the name is chosen at the end. Nothing is launched, nothing rented.
+
+- **The first dry runs have passed,** `wide`, `five` and all that comes after a training (`dry_run/README.md`; I have read the reports).
+- **The small form of the last file** is made by the training's own machine, last of all, on the manager's conditions (the kit, 13, has them one by one). Its tests pass here. It hasn't gone through a whole run yet: the last look does that.
+- **What is still missing: this kit on main, and the last look** at both trees on the commit of main that will be launched (`dry_run/README.md`, "The last look"). `changed.sh` there starts from the newest last look by itself, and `LAUNCH.md`, part B, point 6, asks it before the money.
+- **After the last look please nothing new under `engine` on main until the launch:** each change there costs one more.
 
 **LAUNCH PAGE READY 3f1807cce (11:10 UTC): `LAUNCH.md`.** Part A can be done on the Mac as soon as the kit is closed and on main: about 20 minutes, $0, for both trees at once. Then one command is left. The exam's steps and those of the check for holes stand there too, and both have their kits.
 
@@ -25,7 +30,7 @@
 | 3 | **What does the raise to 6 cost?** | | **READ at 09:10 UTC: 3.02 ± 0.20 at the weak tables** | **The 6 is out** |
 | 4 | **Does the lead last when the cards get finer?** `wide` against today's tree with 60 card groups instead of 36 (`../longer/PLAN.md`), **read over both machines that play it** (this one and `claude/shared-tree-lines-3`) | At least 0.5 among strangers, the mean of the two, its error beside it (about 0.16; from one machine 0.22). It was 1.26 ± 0.11 with 36 | At equal memory: level (read at 11:10 UTC). The answer at about 14:40 | **I would not pay yet,** whichever tree it is |
 | 5 | **Would the exam take the file?** The standing rule: an exam is bought only for a chance of one half or more. `chances.py` works it out, weak kind by weak kind. **The row that counts is settled since 08:35 UTC, before any reading: a quarter of the lead at 60 card groups is lost before 200** | **0.50 or more in that row.** That asks for a lead of about 0.67 at 60 groups. "Nothing lost" and "half lost" stand beside it | After 4 | No training: a file that the exam will probably refuse isn't worth its price |
-| 6 | **Is the kit in order?** The dry runs with `wide` and with `five` (`dry_run/README.md`), the reader's two looks (answered, `REVIEW.md`), everything on main with green checks | | **`wide`: passed. `five`: the short start passed,** its whole run is on. Still missing: main | Mend it first |
+| 6 | **Is the kit in order?** The dry runs with `wide` and with `five` (`dry_run/README.md`), the reader's two looks (answered, `REVIEW.md`), everything on main with green checks | | **Both have passed** (`five` at 11:36 UTC), without the small form. Still missing: main, and the last look at the chosen tree on main's commit | Mend it first |
 
 **The figures that go into condition 5, settled before the long test or the finer cards were read** (for `six` at 08:35 UTC; at 09:22 `five` took its place, the words are the same):
 
@@ -140,6 +145,16 @@ Spent so far of the audit's $170: about $23. Of the $30 in it for the faster tra
 10. **The dry run** starts from the settings' own upload list and checks the count of the places with 5 card groups (`dry_run/rehearse.py`), and a second part tries what comes after the training (`dry_run/after.sh`).
 11. **A finished file is never deleted with its machine** (new after the fresh reader, `REVIEW.md`, 6, and its second look, 1): `keep`, `unsent` and `_finish` in `tools/cloud/supervisor.py`; `only_there`, `why_kept`, `decide` and `recover` in `tools/cloud/control.py`; and `result` looks into the bucket (`holds` in `tools/full_size/kit.py`). In doubt the disk stays.
 12. **A trainer that hangs is ended** after 15 minutes without a word (new, `REVIEW.md`, 9): `listen` in `tools/full_size/job.py`. One that waits for room on the disk says so every minute (`wait_for_room` in `engine/crates/blueprint/src/train.rs`).
+13. **The training's own machine makes the small form of the last file** (new, 26 December, the manager's wish of 11:18 UTC): `tools/full_size/small_form.py`, started by `last_step` in `tools/cloud/supervisor.py`, asked for by `TRAINER_LAST_ARGS` in the settings example. Off for every other run.
+
+**How the small form can't hurt the run** (each point has a test):
+
+- **It comes last.** It starts only when the run has ended as `done`, after the last saved state has had its turn (10 minutes at the most, as before), and when the supervisor has seen every strategy file in the bucket. If one is missing, it doesn't start.
+- **It ends in time.** 15 minutes at the most, and never the last ten before the cap. With less than five minutes of room it doesn't start. The caps stay 6.50 and 7.50.
+- **It changes nothing if it fails.** The run ends as `done` in every case, the state's detail says why there is none, and its big files are deleted, so none of them keeps the machine or its disk.
+- **Not one different number.** `blueprint small check` asks every number of the file in the small form, and there must be as many as the tree has. Else nothing is kept.
+- **What it costs:** one to three minutes, $0.03 to $0.10 (estimated: on `big-tree` making and checking took about one minute with 64 cores). It takes nothing from the training's time: that is over by then.
+- **What is left as a risk:** if Google takes the machine in just these minutes, `recover` starts it once more for something that is only nice to have. The training is done then and trains nothing: about 20 minutes, $0.50 to $0.65, inside the cap.
 
 **The dry run found a real fault, on its first try (06:41 UTC).** A saved state of a shared tree is worth nothing without a small file beside it, `groups.json`, and that file didn't go to the bucket. If Google had taken the machine away for good, the training would have been lost. It goes up now, and the second dry run passed: machine 2 started with an empty disk, took everything back and went on (`dry_run/README.md`).
 

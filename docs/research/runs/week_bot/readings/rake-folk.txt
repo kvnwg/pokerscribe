@@ -1,0 +1,4 @@
+folk players 1317849 cards 1318886: sessions 0 to 199, 300 hands each, 516 s
+  +36.93 ±  7.58 bb/100, rake 17.01 ± 0.28, more than the first   +0.00 ±  0.00, illegal at its table 0  ou
+  +26.80 ±  4.90 bb/100, rake  9.80 ± 0.17, more than the first  -10.12 ±  7.50, illegal at its table 0  bl
+  +43.46 ±  5.49 bb/100, rake 10.53 ± 0.18, more than the first   +6.53 ±  7.39, illegal at its table 0  co

@@ -333,7 +333,7 @@ def test_the_committed_settings_are_the_first_forms(tmp_path):
 
 def test_the_bucket_gets_everything_that_a_new_machine_needs(tmp_path):
     """The first dry run (26 December 2026): a shared tree's saved state is refused without the trainer's groups.json, and it wasn't uploaded."""
-    assert {"log.jsonl", "stages.jsonl", "groups.json", "one-tree-*.bps", "s1b-bp2-*"} == set(settings(FIVE, tmp_path).artifact_patterns)
+    assert {"log.jsonl", "stages.jsonl", "groups.json", "one-tree-*.bps", "small-one-tree-*.bps", "s1b-bp2-*"} == set(settings(FIVE, tmp_path).artifact_patterns)
 
 
 @each
@@ -572,3 +572,52 @@ def test_no_page_without_a_training_that_is_done_or_against_a_doubt(trained):
         trained.pages(down, conf=trained.conf)
     assert not os.path.exists(trained.HOLES) and not os.path.exists(trained.exams.NEW_FILE)
     assert trained.pages(down, "the manager, 18:10 UTC: go on", trained.conf).startswith("wrote")
+
+
+def test_the_check_before_the_launch_starts_from_the_newest_last_look(tmp_path):
+    """dry_run/changed.sh, in a small repository of its own: LAUNCH.md, part B, point 6, asks it before the money."""
+    here, away = tmp_path / "here", tmp_path / "away.git"
+    folder = here / "docs/research/runs/next_tree/one_tree/dry_run"
+    env = {**os.environ, "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null", **{f"GIT_{w}_{k}": "x@example.com" for w in ("AUTHOR", "COMMITTER") for k in ("NAME", "EMAIL")}}
+
+    def git(*words):
+        return subprocess.run(["git", *words], cwd=here, env=env, check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(name, text):
+        (here / name).parent.mkdir(parents=True, exist_ok=True)
+        (here / name).write_text(text)
+        git("add", "-A")
+        git("commit", "-q", "-m", name)
+        return git("rev-parse", "HEAD")
+
+    def asked(form="five"):
+        r = subprocess.run(["bash", str(folder / "changed.sh"), form, "looks"], cwd=tmp_path, env=env, capture_output=True, text=True)
+        return r.returncode, r.stdout.strip().splitlines()[-1]
+    here.mkdir()
+    subprocess.run(["git", "init", "-q", "--bare", str(away)], check=True, env=env)
+    git("init", "-q", "-b", "main")
+    git("remote", "add", "origin", str(away))
+    folder.mkdir(parents=True)
+    shutil.copy(os.path.join(FOLDER, "dry_run", "changed.sh"), folder / "changed.sh")
+    old = commit("engine/crates/cfr/a.rs", "1")
+    steps = "docs/research/runs/next_tree/one_tree/dry_run/reports/steps.txt"
+    git("push", "-q", "origin", "main", "main:looks")
+    assert asked()[0] == 1 and "NO LAST LOOK YET" in asked()[1]
+
+    def look(text):
+        git("switch", "-q", "-C", "looks", "main")
+        commit(steps, text)
+        git("push", "-q", "-f", "origin", "looks")
+        git("switch", "-q", "main")
+    look(f"T begin\nT THE LAST LOOK HAS PASSED: five, commit {old}\n")
+    assert asked() == (0, f"five: NOTHING HAS CHANGED since the last look on {old}") and asked("wide")[0] == 1
+    for name in ("engine/crates/play/a.rs", "engine/crates/py/a.rs", "tools/full_size/tests/a.py", "tools/cloud/README.md", "docs/a.md"):
+        commit(name, "not built or run there")
+    assert asked()[0] == 0
+    new = commit("tools/full_size/job.py", "2")
+    assert asked()[0] == 1 and asked()[1].startswith(f"five: CHANGED since the last look on {old}")
+    look(f"T THE LAST LOOK HAS PASSED: five, commit {old}\nT THE LAST LOOK HAS PASSED: wide, commit {old}\nT THE LAST LOOK HAS PASSED: five, commit {new}\n")
+    assert asked() == (0, f"five: NOTHING HAS CHANGED since the last look on {new}") and asked("wide")[0] == 1
+    (here / "engine/crates/cfr/a.rs").write_text("not committed")
+    assert asked()[0] == 1
+    assert asked("six")[0] == 1

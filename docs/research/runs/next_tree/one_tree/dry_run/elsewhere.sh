@@ -3,7 +3,7 @@
 #   setsid nohup bash docs/research/runs/next_tree/one_tree/dry_run/elsewhere.sh ~/one-tree-dry > ~/one-tree-dry.txt 2>&1 < /dev/null &
 # From a clean checkout of claude/next-tree-1 or of a branch that has it merged. Nothing else may use much memory beside it. The same command goes on after a stop:
 # a step that has passed isn't done again. Everything that counts lies in DIR/reports; steps.txt there has one line for every step.
-# With a second word, `five` or `wide`: only that tree, from start to end, once more (about 25 minutes). That is the last look before the launch, on the very commit
+# With a second word, `five` or `wide`: only that tree, from start to end, once more (10 to 25 minutes). That is the last look before the launch, on the very commit
 # that will be launched. If the engine has changed since the program was built, it is built again, whatever is asked for.
 set -uo pipefail
 D=${1:?a new folder outside the repo}; ONLY=${2:-}; mkdir -p "$D/reports"; D=$(cd "$D" && pwd); O="$D/reports"; H=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$H/../../../../../.." && pwd)
