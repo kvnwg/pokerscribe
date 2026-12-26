@@ -1,6 +1,21 @@
 # Does our bot that thinks get clearly ahead of the week bot?
 
-**Status: the rule below was written at 12:20 UTC on 26 December 2026, before the first counted hand. The hands are being played.** $0, adopts nothing, changes no gate.
+**Status: the rule below was written at 12:20 UTC on 26 December 2026, before the first counted hand. C is read (12:33 UTC), D is still playing.** $0, adopts nothing, changes no gate.
+
+## First result: C
+
+**C wins 1.44 ± 0.16 bb/100 more than our bare file among five week bots: clear (8.9 errors).** That lifts ours there from -0.52 ± 0.51 to **+0.93 ± 0.53**: ahead by the look of it, but not
+clearly (1.7 errors). Almost all of what is unsure comes from the bare file's own figure, not from C's gain.
+
+| | bb/100 | Hands |
+|---|---:|---:|
+| C over the bare file, all hands averaged (**the figure that counts**) | **+1.44 ± 0.16** | 100,000 |
+| the same, only the bot's own hand averaged | +1.31 ± 0.32 | |
+| the same in plain chips | +1.94 ± 1.08 | |
+| The week bot alone among five of C, more than among five of our bare file (only shown) | **-2.05 ± 0.37** | 40,000 |
+
+- With the first long test before it (-1.74 ± 0.37 among five of our bare file), the week bot stands at -3.79 ± 0.52 among five of C.
+- **The checks hold**: no chance told otherwise than played, the three ways of counting agree. The two readings of tiny bets never differed in 100,000 hands, so the bare file's figure needs no change.
 
 Our bare file wins nothing among five week bots (-0.52 ± 0.51, `../README.md`). Two new bots think while they play:
 
