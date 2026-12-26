@@ -308,11 +308,11 @@
    "name": "council-river",
    "worth": "big",
    "what": "River search that asks the council what weaker players hold",
-   "figure": "The wrong guess costs 4.1 ± 0.3 at formula and 5.3 ± 0.4 at amateur; the bar is a third of it",
-   "where": "docs/research/runs/search_next/river/truth/BIG_TREE_RESULTS.md",
-   "state": "running",
+   "figure": "Half a yes, so no: +0.41 ± 0.06 over the council with today's river search, but a third of the wrong guess's price isn't won back at formula. The council alone, our best bot, is as good (+0.03 ± 0.15); today's river search under the council costs 1.65 ± 0.26 at amateur",
+   "where": "docs/research/runs/council_river/README.md on claude/cheaper-safety-1",
+   "state": "done",
    "waits_for": [],
-   "who": "claude/cheaper-safety-1 since 01:27 UTC on 26 December"
+   "who": "read on 26 December, 08:53 UTC"
   },
   {
    "name": "council-own-plan",
