@@ -59,7 +59,7 @@
   },
   "real-file-free": {
    "what": "Our best bot's small file (0.99 GB) can be used on the free machines",
-   "happened": null
+   "happened": "2026-12-26"
   },
   "all-in-reading-read": {
    "what": "The free test of bets read as all in is read",
@@ -266,10 +266,11 @@
    "what": "The river's truth test on big-tree: the written stop of river search",
    "figure": "an hour on a free machine once the real file is there, or $0.15 in the council's job; +6.0 ± 0.5 on our lab file, +1.3 ± 0.3 on the outside bot's",
    "where": "docs/research/runs/search_next/river/truth/BIG_TREE.md",
-   "state": "waiting",
+   "state": "running",
    "waits_for": [
     "real-file-free"
-   ]
+   ],
+   "who": "the manager's own machine: learned, formula, amateur and itself from 00:12 UTC on 26 December; five of the outside bot on a helper's machine after that"
   },
   {
    "name": "speed-report",
@@ -352,10 +353,11 @@
    "what": "Search's quality page on the real base file, before search on it is paid for",
    "figure": "29 minutes on 4 cores",
    "where": "docs/research/runs/search_next/README.md, lines 11 and 79",
-   "state": "waiting",
+   "state": "running",
    "waits_for": [
     "real-file-free"
-   ]
+   ],
+   "who": "the search's independent reviewer (claude/weak-seats-1), after its table of settings on lab files"
   },
   {
    "name": "search-streets",
