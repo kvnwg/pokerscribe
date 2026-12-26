@@ -1,0 +1,44 @@
+outside: 510 table numbers with `full` of 510 here, 0 to 509
+formula: 140 table numbers with `full` of 140 here, 0 to 139
+amateur: 125 table numbers with `full` of 125 here, 0 to 124
+learned: 135 table numbers with `full` of 135 here, 0 to 134
+outside: 10,200 hands
+  full minus the file                                          +1.21 ±  0.85   z  +1.4   not told apart, -0.48 to +2.90
+      plain chips +1.18 ± 7.61, +0.0 errors away; odd 0; preflop +0.00, flop +0.40, turn +1.11, river -0.30; 2.5 s a hand
+  yard minus the file                                          +0.14 ±  0.94   z  +0.1   not told apart, -1.75 to +2.02
+      plain chips -3.68 ± 9.29, +0.4 errors away; odd 0; preflop -1.08, flop -0.07, turn +0.98, river +0.31; 2.1 s a hand
+  yard, small pots minus the file                              +0.93 ±  0.96   z  +1.0   not told apart, -0.99 to +2.86
+      plain chips -3.83 ± 9.11, +0.5 errors away; odd 0; preflop -1.08, flop +0.53, turn +1.16, river +0.32; 1.8 s a hand
+  full minus yard                                              +1.07 ±  1.19   z  +0.9   not told apart, -1.30 to +3.44
+  full minus yard, small pots                                  +0.28 ±  1.12   z  +0.2   not told apart, -1.97 to +2.53
+  yard minus yard, small pots                                  -0.80 ±  0.43   z  -1.9   not told apart, -1.65 to +0.06
+among-yards: 3,420 hands
+  full minus the file                                          -4.03 ±  1.69   z  -2.4   not told apart, -7.41 to -0.66
+      plain chips -18.83 ± 15.20, +1.0 errors away; odd 0; preflop +0.00, flop -0.28, turn -0.65, river -3.11; 4.0 s a hand
+among-ours: 3,220 hands
+  yard minus the file                                          +2.99 ±  1.45   z  +2.1   not told apart, +0.08 to +5.89
+      plain chips +25.59 ± 15.44, -1.5 errors away; odd 0; preflop +0.00, flop -0.17, turn +1.12, river +2.04; 3.8 s a hand
+formula: 2,800 hands
+  full minus the file                                          +2.77 ±  1.53   z  +1.8   not told apart, -0.30 to +5.84
+      plain chips +10.28 ± 9.62, -0.8 errors away; odd 0; preflop +0.00, flop +1.22, turn +1.84, river -0.28; 3.9 s a hand
+  yard minus the file                                          +4.50 ±  2.67   z  +1.7   not told apart, -0.84 to +9.85
+      plain chips +12.10 ± 15.17, -0.5 errors away; odd 0; preflop -3.25, flop +3.46, turn +3.01, river +1.28; 2.6 s a hand
+  full minus yard                                              -1.73 ±  2.60   z  -0.7   not told apart, -6.93 to +3.46
+amateur: 2,500 hands
+  full minus the file                                          -1.41 ±  3.29   z  -0.4   not told apart, -7.99 to +5.17
+      plain chips -6.94 ± 16.93, +0.3 errors away; odd 0; preflop +0.00, flop -0.49, turn +1.84, river -2.77; 3.7 s a hand
+  yard minus the file                                          -7.61 ±  2.66   z  -2.9   behind
+      plain chips -17.50 ± 22.97, +0.4 errors away; odd 0; preflop -3.88, flop -4.98, turn -1.28, river +2.53; 2.5 s a hand
+  full minus yard                                              +6.20 ±  3.68   z  +1.7   not told apart, -1.17 to +13.56
+learned: 2,700 hands
+  full minus the file                                          +3.97 ±  1.81   z  +2.2   not told apart, +0.34 to +7.60
+      plain chips +1.51 ± 15.28, +0.2 errors away; odd 0; preflop +0.00, flop +1.62, turn +2.75, river -0.40; 3.9 s a hand
+  yard minus the file                                          +0.36 ±  2.55   z  +0.1   not told apart, -4.74 to +5.46
+      plain chips -0.38 ± 17.31, +0.0 errors away; odd 0; preflop +3.48, flop -2.01, turn +0.86, river -1.97; 1.9 s a hand
+  full minus yard                                              +3.61 ±  3.01   z  +1.2   not told apart, -2.40 to +9.62
+
+THE READING RULE
+  1. strong strangers: full minus yard                         +1.07 ±  1.19   z  +0.9   not told apart, -1.30 to +3.44
+  2. face to face: half of (full's win minus yard's win)       -3.51 ±  1.11   z  -3.2   behind
+  3. weak tables, the mean of 3 kinds: full minus yard         +2.69 ±  1.81   z  +1.5   not told apart, -0.92 to +6.30
+  5. big pots: yard minus yard, small pots                     -0.80 ±  0.43   z  -1.9   not told apart, -1.65 to +0.06
