@@ -36,3 +36,14 @@
 2026-12-26T04:48:33Z formula-curve-mwi.jsonl done, 8 s
 2026-12-26T04:48:43Z amateur-curve-mwi.jsonl done, 10 s
 2026-12-26T04:48:53Z learned-curve-mwi.jsonl done, 10 s
+2026-12-26T04:50:42Z five-b-final-mwi.jsonl done, 94 s
+2026-12-26T04:52:09Z in-b-final-mwi.jsonl done, 87 s
+2026-12-26T04:53:30Z five-third-final-mwi.jsonl done, 81 s
+2026-12-26T04:54:58Z in-third-final-mwi.jsonl done, 88 s
+2026-12-26T04:56:28Z five-lean-final-mwi.jsonl done, 90 s
+2026-12-26T04:58:02Z in-lean-final-mwi.jsonl done, 94 s
+2026-12-26T04:58:27Z five-odd-final-mwi.jsonl done, 25 s
+2026-12-26T05:00:36Z folk-final-mwi.jsonl done, 128 s
+2026-12-26T05:00:45Z formula-final-mwi.jsonl done, 10 s
+2026-12-26T05:00:56Z amateur-final-mwi.jsonl done, 11 s
+2026-12-26T05:01:08Z learned-final-mwi.jsonl done, 11 s
