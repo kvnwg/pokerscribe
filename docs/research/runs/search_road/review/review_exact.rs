@@ -9,8 +9,9 @@
 //!     the same public hand with other hidden cards (the others' hands, the next cards, our own hand): nothing may change
 //! review_exact fall --ways a,b,... --judge RUNOUTS
 //!     how far off the values are with few drawn cards, and what the solve gives up, both judged with every turn and
-//!     river (2,352). A way: `RUNOUTS:PARTNERS:CLASSES[:new][:salt]`, CLASSES `own`, `file`, `sN`, `cN`; `new` makes the
-//!     classes from other cards than the values; `salt` lets every leaf meet the same drawn partners; `v` only the values
+//!     river (2,352). A way: `RUNOUTS:PARTNERS:CLASSES[:new][:salt][:fine]`, CLASSES `own`, `file`, `sN`, `cN`; `new` makes the
+//!     classes from other cards than the values; `salt` lets every leaf meet the same drawn partners; `v` only the values; `fine`
+//!     solves to 0.3% of the pot, not to the searcher's own 1%
 //! review_exact lines --spots N
 //!     flops from all eight open tables: how often a leaf's pot isn't the pot of the file's line that values it, by how
 //!     much, and how often the file has no line at all (the leaf is then checked down)
@@ -523,7 +524,9 @@ fn fall(agent: &Search6<Arc<Buckets>>, spot: &Spot, seed: u64, ways: &[String], 
             continue;
         }
         let q = f.problem(leaves, classes, sizes);
-        let s = solve_until(&q, 0.01, 400, true, Play::Average, None, None);
+        // The searcher's own stop on the flop, or a finer one.
+        let (target, most) = if way.split(':').any(|x| x == "fine") { (0.003, 1_000) } else { (0.01, 400) };
+        let s = solve_until(&q, target, most, true, Play::Average, None, None);
         let seconds = t0.elapsed().as_secs_f64();
         let mut picks = s.picks.clone();
         full(&mut picks);

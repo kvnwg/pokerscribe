@@ -1,0 +1,13 @@
+23:22:58 fall
+restarted before the first row, with the setting 98:2:c200 added
+23:25:06 fall
+restarted before the first row, looser stop for the reference solve
+23:30:40 fall
+restarted before the first row: reraised pots for the exact judge (over five minutes a flop otherwise)
+23:33:01 fall
+23:44:55 judge490
+stopped after judge490 (23:49:35), order changed (chain2.sh): more settings and the turn first; no counted row of full, money or fall1 had been seen
+23:49:44 more
+23:56:06 turn
+stopped after 2 turns (00:06:07): too slow, and the full solve at the searcher's own stop was missing. chain3.sh starts the turn again from the same first turn, with it and with finer stops
+00:06:07 turn2

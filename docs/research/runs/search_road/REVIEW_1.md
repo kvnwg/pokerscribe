@@ -1,20 +1,125 @@
-SEARCH REVIEW 1: FIRST WARNING (23:41 UTC): don't start the lab match with `live=98/2/c200`. It is far too few draws for 200 classes. Take `98/8/s60` or `490/8/s200` until the full review is here
+SEARCH REVIEW 1: the new leaf values are right and nothing peeks. Three settings throw away what search should win: the turn's shortcut, the loose stops, too few draws. Mend them before the first counted hand. Then the plan needs a reading rule and the attackers
 
-Interim, by the independent reviewer. The values themselves are right and nothing peeks. The full page follows by 01:15 UTC. ± is one standard error.
+**Second push, 00:20 UTC. Everything here stands. Still running, and added by 01:10: more turns, a finer stop on the flop, what a leaf with the wrong stacks costs, the small game solved to the river.**
 
-**The fault:** `programs/match.sh`, the crate's page and the tests use `98/2/c200` as the setting. With 98 cards and 2 partners a hand, each of the 200 x 200 cells gets about 4 draws, and 3 made-up ones are added to
-them. So nearly half of a cell is made up and the rest is luck. The solver then plays against that luck.
+By the independent reviewer, 26 December 2026. State of the branch: `d8b6cb678`, 00:08 UTC. $0. ± is one standard error. "Gives up" is what a perfect opponent wins from the play, in % of the pot. My lab file has 20 card groups, the plan's have 60 and 200.
 
-What a perfect opponent wins, in % of the pot, judged with **every** turn and river card (2,352) and every pair of hands. Another lab file than the helper's (20 card groups), so far only two flops of reraised pots, both the same way round:
+**In one sentence:** the idea is sound, the code does what it says, and the plan now asks the right question with the right bot in the seat; but as it is set today the searcher plays with its brake on.
 
-| Leaf values | A perfect opponent wins | Seconds, 4 cores |
-| --- | --- | --- |
-| The best there is with such leaves | 0.3 | |
-| `98/8/s60` | 1.9 ± 0.3 | 0.19 |
-| `490/8/s200` | 1.6 ± 0.0 | 0.77 |
-| `98/8` with the file's own groups | 3.1 ± 0.2 | 0.17 |
-| `98/8/c200` | 4.5 ± 0.2 | 0.35 |
-| **`98/2/c200`, the match's setting** | **6.7 ± 0.3** | 0.34 |
-| The file, no search | 10.3 ± 4.9 | |
+## 1. What to mend, the worst first
 
-The setting in the match throws away about half of what search can win there, and it isn't even faster than `98/8/s60`. More flops and more settings are running.
+| # | Fault | How much | Mend |
+| --- | --- | --- | --- |
+| 1 | **The turn's shortcut** (`live-turn=`) stops at the river card. It costs a good part of what search repairs on the turn | `48/16/c200` gives up 2.8 ± 0.4, the turn solved to the end 0.6 ± 0.0, the file 8.9 ± 2.1 | Solve the turn to its end if the clock allows (3 to 7 s on 4 cores here). If not, `48/16/s60` or finer **with the finer stop of fault 2** |
+| 2 | **The solves stop too soon.** The turn stops at 2% of the pot, the flop at 1%. That was right when a turn took 20 s. The shortcut takes 0.2 s | On the turn a stop at 0.4% wins back 0.6 (2.2 to 1.6) and costs 0.2 s. On the flop: running | A stop by name (`stop=`), 0.4% on both streets |
+| 3 | **Too few draws** (`98/2/c200`). You took this out at 23:50 after my first warning. It belongs in the crate's page, the tests and the default too | 5.6 ± 0.7 against 2.5 ± 0.4 for `98/8/s60`, in the same time | About 70 draws a cell or more. Table in section 3 |
+| 4 | **No reading rule yet, and no attacker** in the plan | | Section 5 |
+| 5 | **Seconds by kind of pot.** Limped pots have six to eleven times as many ends as reraised ones | One flop each: `98/8/s60` takes 0.4 s in a reraised pot, 1.3 s in a raised one, **4.3 s** in a limped one. `490/8/s200` 1.5, 5.7 and **14.4 s** | The rule "at most 1.5 s a flop" should name the limped pot. Report half, 95 of 100, 99 of 100 and the slowest, not a mean |
+| 6 | **After a foreign bet size the leaf plays with the file's stacks**, not the real ones | Section 4. What it costs is running | Free to mend: `review/real_chips.patch` |
+| 7 | A leaf whose betting the file can't follow is **checked down in silence** | 0.2 to 1.4 of 100 leaves on our file. On the outside bot's file nobody has counted | Print the count in every row. The solver already has it (`equity_leaves`) |
+| 8 | "All partners" can't be asked for by name: `0` is refused | small | Let `0` through, the code can do it |
+
+## 2. What is right
+
+- **The values.** I wrote a second walk that knows only the rules and the file's strategy. 1.1 million single values on 6 flops: the largest difference is 0.00002 of the pot. The table over all 2,352 turns and rivers is the plain mean of them, to 0.0013 (that is the three made-up draws).
+- **No peeking.** I changed the others' hands, the cards to come, and our own hand. Ranges, classes and every table stay the same, bit for bit, on all 6 flops. The draw's seed is made from the open cards alone.
+- **Cards that can't be** are left out pair by pair, and every turn card comes equally often.
+- **The guess goes in once,** in the solve, not again behind the leaf. Your answer 4.3 is right.
+- **The counting** (`exam/thinker`): the formula is right. It needs a file, cards and opponents without memory, and here all three are so. I read it and its tests, I didn't run it.
+- Your judge and your candidates draw different cards. I looked, because the same ones would have flattered `490`.
+
+## 3. How the error falls with the number of drawn cards
+
+Six flops of reraised pots, judged with **every** turn and river and every pair of hands. Error: one hand's value against the other's whole range, in % of the pot.
+
+| Cards drawn, every partner | 49 | 98 | 196 | 490 | 980 |
+| --- | --- | --- | --- | --- | --- |
+| Error of a value | 3.3 | 2.4 | 1.8 | 1.0 | 0.7 |
+
+**It falls with the square root of the number of cards**, as I expected. Four times the cards, half the error. **But the cards aren't the problem, the partners are.** With 98 cards the error is 2.4 with every partner, 7.4 with 8 and 11.4 with 2.
+
+| Setting | Gives up | Draws a cell, about | Seconds, 4 cores |
+| --- | --- | --- | --- |
+| The best such leaves allow | 0.3 | all | |
+| `490/8/s200` | 1.6 ± 0.1 | 90 | 1.8 |
+| `98/32/s200` | 2.0 ± 0.2 | 70 | 1.3 |
+| `98/16/s60` | 2.3 ± 0.5 | 400 | 0.6 |
+| `98/8/s60` | 2.5 ± 0.4 | 200 | 0.4 |
+| `98/8/s100` | 2.7 ± 0.2 | 70 | 0.5 |
+| `98/8/c200` | 3.7 ± 0.5 | 18 | 0.7 |
+| `98/8/file`, the file's own groups | 4.0 ± 0.4 | | 0.4 |
+| **`98/2/c200`** | **5.6 ± 0.7** | 4.5 | 0.5 |
+| The file, no search | 9.7 ± 1.7 | | |
+
+- **The best of four noisy values is too high,** as feared: by 0.9% of the pot at `98/2/c200`, by 0.2 at `98/8/s60`, by 0.0 with 490 cards and all partners. So it doesn't "mostly drop out" with two partners (your answer 9.1). With 70 draws a cell or more it does.
+- Classes by spread (`s`) or by cards (`c`): no difference at 200. 60 classes of one bad flop gave up 4.5, 200 never more than 2.5.
+- **Your judge has a floor.** 490 cards call even the exact values 0.9 ± 0.0, because the judge plays against its own luck too. So all figures on your page are about 0.6 too high. The order of the settings isn't touched.
+
+## 4. The turn, and the leaves after a foreign size
+
+Four turns so far (reraised pots and bet flops). The judge solves the turn and every river exactly. Then one player's turn play is held fast and all the rest is free. What that player loses is what the setting gives up. This judge doesn't need the leaf model, so it is stricter than the flop's.
+
+| On the turn | Gives up | Against the full solve | Seconds, 4 cores |
+| --- | --- | --- | --- |
+| Solved to the end, stop at 2% (the old way) | 0.6 ± 0.0 | | 5.1 (3 to 7) |
+| `48/400/s200`, stop at 0.4% | 1.2 ± 0.2 | +0.7 ± 0.2 | 1.5 |
+| `48/16/s60`, stop at 0.4% | 1.6 ± 0.3 | +1.0 ± 0.3 | 0.4 |
+| `48/16/s60`, stop at 2% | 2.2 ± 0.4 | +1.7 ± 0.4 | 0.2 |
+| **`48/16/c200`, stop at 2%, the first setting** | **2.8 ± 0.4** | **+2.2 ± 0.4** | 0.4 |
+| The file, no search | 8.9 ± 2.1 | +8.4 ± 2.1 | |
+
+- **Your own rule (at most 0.5 worse than the full solve) says no to every form of the shortcut here**, the finest by a little.
+- About 0.7 is the price of the model itself, that both players go on like the file at the river. In truth the searcher thinks again there. The rest is the stop and the draws, and both can be mended.
+
+**Foreign sizes.** 800 flops of two, 100 at each open table. How many leaves have another depth (stack over pot) in the file's line than in the real hand:
+
+| Table | off by over 10% | by over 25% | by over 50% | no line at all |
+| --- | --- | --- | --- | --- |
+| Copies of the file | 0 | 0 | 0 | 0 |
+| fish247 | 8% | 7% | 5% | 0.2% |
+| Stations | 12% | 10% | 4% | 0.2% |
+| Nits | 28% | 22% | 8% | 0.2% |
+| Lags | 40% | 34% | 13% | 0.6% |
+| Mixed | 41% | 37% | 18% | 0.8% |
+| Tags | 65% | 53% | 23% | 0.4% |
+| Maniacs | 72% | 65% | 29% | 1.4% |
+
+Five of the outside bot raise by foreign sizes in nearly every hand (your answer 2.2). So the row that decides most, `outside`, looks like the lower half of this table, and `copies` can't show it. What that costs is running.
+
+## 5. My nine questions, and what the plan answers
+
+| Question | State |
+| --- | --- |
+| 1. Strangers at full size | **Asked rightly now.** `big-tree` itself among five of the outside bot. That also answers the river's question at $0. One wish: O learned for 40 minutes, so row `strangers` shows what search wins from a weak stranger. **Only `outside` has a strong one.** If our second full-size stranger (`stranger-2048000000`) can be put into the small form, it should sit in O's place |
+| The river's truth test on `big-tree` | **Stranded.** It was to ride along with the council's paid job, and that job was parked at 23:37. The waiting list has it wait for the second file, which won't be trained now. The row `river` answers half of it. The other half, what a perfect guess would win, still needs it. **It can run at $0 now:** `big-tree`'s small form may sit on free machines, and the test is about 6 minutes on 64 cores, so about two hours on 4 |
+| 2. Foreign sizes | Before the flop nothing is won: the file plays there, and 73% of `big-tree`'s loss to foreign sizes lies there. After the flop the real size is in the tree. The leaf's stacks: fault 6 |
+| 3. Pots of three and more | The file plays them, counted as zero. Honest. Say in the answer how many of 100 flops are left to search at each table |
+| 4. Wrong guesses | **Open, and still the likeliest reason to fail.** Nothing in this plan makes the guess better. "Younger on the flop" is a hope. If the flop loses, nobody will know why. The instrument could tell: a searcher that is *told* the others' real chances (as in the river's truth test), priced at the same forks |
+| 5. A smart opponent | **Open.** Not in the plan. `fcpa6` and `wide-t` can sit in the new instrument. Do it before anything is paid, not after: they stopped a file in the first exam |
+| 6. The council | Open, said so. Our best bot is `big-tree` **with** the council. A win over the plain file isn't yet a win over our best bot |
+| 7. Seconds | Fault 5. On the big file nothing is measured. My lab file is all in memory |
+| 8. What the exam could see | Good news if the instrument holds: a hand swings by about 1 big blind at the forks, instead of 30 |
+
+**The reading rule I'd write, before the first hand:**
+
+1. `outside` decides alone. **Yes: at least 2.5 errors above zero, and at least +1.** Under +1 it isn't worth the paid part.
+2. `strangers` and the three weak tables are brakes: none more than 2 errors below zero.
+3. The size comes from the error. At 1 big blind of swing a hand, an error of 0.4 at `outside` needs about 62,000 hands. With fewer, "no" and "not seen" are the same, and the page must say which.
+4. If `full` minus `river` isn't above zero, the flop and the turn add nothing, and the project ends there.
+5. The split by street is read, but nothing is switched on or off by it in the same test. That would be a new version with a test of its own.
+
+**What I expect:** at `outside` something between -1 and +2, and about one chance in three for a clear yes. An hour ago I said one in four: there are no leaf tables to pay for any more, and the shortcuts can be mended.
+
+## 6. Where I was wrong
+
+- I feared that classes made from the same cards as the values would flatter themselves. They don't: -0.0 ± 0.1 at `98/2/c200`, and nothing to see at `490/8/s200`.
+- I feared that reading a foreign size draws a number that hangs on the next card. It hangs on the open cards alone.
+- My first warning said 6.7 and 1.9, from two flops. With six it is 5.6 and 2.5. The same way round, less far apart.
+
+## 7. How it was done, and what it can't say
+
+- **Programs:** `review/`. `review_exact.rs` (values, peeking, error, the small game), `review_turn.rs`, `review_money.rs` with `real_chips.patch`, `read.py` for the tables. The rows are beside them.
+- **Seeds:** 1,318,313 for practice, 1,318,314 for everything counted. My order of runs was changed three times for lack of time, never after looking at a row of the part that moved. `review/steps.txt` has it all.
+- **"Gives up" is the worst case.** An ordinary stranger wins less from a fault than a perfect one. So these figures say which setting is better, not how many bb/100 it is worth.
+- On the flop the judge lets both players go on in one of the file's four versions after the turn card. It can't see what is wrong with that model itself. Section 5's small game can, a little.
+- Another file than yours, 20 card groups, copies of itself at the table, and few flops. The order of the settings was the same on nearly every flop. The sizes may differ on 200 groups.
