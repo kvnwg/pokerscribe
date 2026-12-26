@@ -372,7 +372,12 @@ pub fn build_game(spec: &Spec, buckets: Arc<Buckets>) -> io::Result<BlueprintGam
 pub fn build_table_game<B: Bucketer>(spec: &TableSpec, buckets: B) -> io::Result<TableGame<B>> {
     let menus = spec.menus().map_err(bad)?;
     let rules = spec.rules().map_err(bad)?;
-    let game = TableGame::with_rules(
+    let share = spec.share_spec();
+    let build = match share {
+        Some(_) => TableGame::for_sharing,
+        None => TableGame::with_rules,
+    };
+    let game = build(
         spec.players,
         spec.stack_bb,
         rules,
@@ -387,7 +392,7 @@ pub fn build_table_game<B: Bucketer>(spec: &TableSpec, buckets: B) -> io::Result
     };
     // Shared postflop storage (design B's E4a): the full tree, its information sets stored
     // by group. Not set: the unshared game, as before.
-    match spec.share_spec() {
+    match share {
         Some(share) => game.shared(&share).map_err(|e| bad(e.to_string())),
         None => Ok(game),
     }

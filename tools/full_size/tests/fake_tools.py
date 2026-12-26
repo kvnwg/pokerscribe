@@ -2,7 +2,8 @@
 """Stand-in for the ``trainer`` that tools/full_size/job.py runs: tools/big_tree's ``blueprint`` (its docstring has the switches), whose first line
 names what is new as the engine's does, and tools/s1b_bp2's ``lbr6`` as a word of the same program. FAKE_FORGETS: it doesn't know the word.
 FAKE_SLOW ``N``: the N-th file is never reached: the trainer trains until it is told to save and stop, a tenth of the way there. FAKE_ATTACK
-``plain=x,p1=y``: what the attacker wins from each file. FAKE_PLACES: the numbers in the tree that it trains, if not `wide`'s. FAKE_LAST: the same for the one with other bets."""
+``plain=x,p1=y``: what the attacker wins from each file. FAKE_PLACES: the numbers in the tree that it trains, if not `wide`'s. FAKE_LAST: the same for the ones with other bets. FAKE_WEAK ``plain=x,p1=y``: what each
+file wins from weak players (``exam play``), with an error of about 1. FAKE_WEAK_FAILS: the kind of weak player whose table can't be played."""
 import builtins
 import json
 import os
@@ -16,7 +17,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), *["
 from tools.big_tree.tests import fake_tools as B  # noqa: E402
 
 F, T = B.F, B.F.T
-STAGE = B.STAGE = re.compile(r"(?:weak-seats|next-tree)-(\d+)\.bps$")       # this job's files
+STAGE = B.STAGE = re.compile(r"(?:weak-seats|next-tree|second-file)-(\d+)\.bps$")       # this job's files
 NEW = {}
 
 
@@ -70,8 +71,26 @@ def attack(argv):
     return T.lbr6(argv)
 
 
+def exam(argv):
+    """One line, as the engine's: sums and sums of squares over the sessions. The two arms sit the same sessions."""
+    o, _ = T.opts(argv)
+    arms, n = [x[len("blueprint:"):] for x in o["arms"].split(",")], int(o["sessions"])
+    T.log("exam", f"{o['table']} {o['seed']} {o['stream']} {n} {o['threads']} {','.join(map(label, arms))}")
+    if o["table"] == os.environ.get("FAKE_WEAK_FAILS"):
+        builtins.print("no such file", file=sys.stderr)
+        return 1
+    wins = [F.steer("FAKE_WEAK").get(label(a), 0.0) for a in arms]
+
+    def sums(m, sd):
+        return [m * n, (m * m + sd * sd) * n]
+    builtins.print(json.dumps({"sessions": n, "arms": [sums(x, n ** 0.5) for x in wins], "minus": [{"a": 0, "b": 1, "sums": sums(wins[0] - wins[1], n ** 0.5)}],
+                               "illegal": [0, 0], "seconds": 1.0}))
+    return 0
+
+
 B.print = F.print = say
 plain, F.train, F.label = F.train, train, label
 
 if __name__ == "__main__":
-    sys.exit((attack(sys.argv[2:]) if sys.argv[1] == "lbr6" else F.blueprint(sys.argv[1:])) or 0)
+    words = {"lbr6": lambda: attack(sys.argv[2:]), "exam": lambda: exam(sys.argv[3:])}
+    sys.exit(words.get(sys.argv[1], lambda: F.blueprint(sys.argv[1:]))() or 0)

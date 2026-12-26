@@ -29,7 +29,7 @@ use nlhe::{Action, State, Street, MAX_PLAYERS};
 
 use crate::menu::{offer_labelled, raises_this_street};
 use crate::size::TreeSize;
-use crate::table::{in_hand, Offers, TableMenus};
+use crate::table::{in_hand, TableMenus};
 use crate::table_game::{TableNext, TableTree};
 
 /// `last_raiser` of a [`ShareClass`] when nobody raised before the flop (the small blind
@@ -202,7 +202,9 @@ pub struct GroupShape {
 pub enum ShareError {
     /// [`ShareSpec::validate`] refused the bands.
     Bands,
-    /// [`crate::Limp::Merged`]'s tree is a graph: it is not shared by band.
+    /// Lines with different last raisers meet at one decision point of the tree, and the groups
+    /// must keep them apart: a tree of [`crate::Limp::Merged`] made for a game that shares
+    /// nothing. [`TableTree::build_for_sharing`] makes the right one.
     Merged,
     /// An assignment of another length than the tree's decision points.
     Length { nodes: usize, assigned: usize },
@@ -226,7 +228,8 @@ impl fmt::Display for ShareError {
             ),
             ShareError::Merged => write!(
                 f,
-                "share: a tree with merged limp lines (limp \"merged\") is not shared by band"
+                "share: lines with different last raisers meet in this tree (limp \"merged\"): it \
+                 must be built for sharing"
             ),
             ShareError::Length { nodes, assigned } => write!(
                 f,
@@ -281,9 +284,14 @@ impl GroupMap {
     ///    seat, street and actions by construction. Groups are numbered in the order of their
     ///    first member's node id; [`GroupMap::classes`] counts the classes met.
     ///
-    /// Refused for [`crate::Limp::Merged`] (its tree is a graph). The walk replays every line
-    /// from `root` and checks each decision point's seat, street and actions against `tree`,
-    /// so a tree that `menus` does not make from `root` panics rather than sharing wrongly.
+    /// With [`crate::Limp::Merged`] the tree is a graph: lines meet at the flop. Every line that
+    /// reaches a flop start is checked to have the same key there, so `tree` must be
+    /// [`TableTree::build_for_sharing`]'s; one where lines of different last raisers meet is
+    /// refused ([`ShareError::Merged`]).
+    ///
+    /// The walk replays every line up to where it meets an earlier one, from `root`, and checks
+    /// each decision point's seat, street and actions against `tree`, so a tree that `menus`
+    /// does not make from `root` panics rather than sharing wrongly.
     pub fn build(
         tree: &TableTree,
         root: &State,
@@ -291,9 +299,6 @@ impl GroupMap {
         spec: &ShareSpec,
     ) -> Result<GroupMap, ShareError> {
         spec.validate()?;
-        if menus.merges_limp_lines() {
-            return Err(ShareError::Merged);
-        }
         let mut builder = Builder {
             group_of: Vec::with_capacity(tree.len()),
             shapes: Vec::new(),
@@ -303,7 +308,7 @@ impl GroupMap {
             classes: HashSet::default(),
         };
         if !tree.is_empty() {
-            builder.walk(tree, root, menus, spec);
+            builder.walk(tree, root, menus, spec)?;
         }
         assert_eq!(
             builder.group_of.len(),
@@ -542,8 +547,15 @@ struct Builder {
 impl Builder {
     /// Walks every line of `tree` from `root` depth first, children in action order, which is
     /// the order [`TableTree`] numbers its decision points in, so each is visited in node
-    /// order and a group's first member is met first.
-    fn walk(&mut self, tree: &TableTree, root: &State, menus: &TableMenus, spec: &ShareSpec) {
+    /// order and a group's first member is met first. A line that meets an earlier one ends
+    /// there: its key must be the earlier one's, and what follows is the same for both.
+    fn walk(
+        &mut self,
+        tree: &TableTree,
+        root: &State,
+        menus: &TableMenus,
+        spec: &ShareSpec,
+    ) -> Result<(), ShareError> {
         let mut actions = Vec::new();
         let mut labels = Vec::new();
         let mut stack = vec![Visit {
@@ -554,9 +566,9 @@ impl Builder {
         }];
         while let Some(visit) = stack.pop() {
             let id = visit.node;
-            assert_eq!(
-                id as usize,
-                self.group_of.len(),
+            let met = (id as usize) < self.group_of.len();
+            assert!(
+                met || id as usize == self.group_of.len(),
                 "decision points are numbered depth first"
             );
             let node = *tree.node(id);
@@ -570,6 +582,16 @@ impl Builder {
                 "decision point {id}: the tree is not the one these menus make from this root"
             );
             let postflop = node.street != Street::Preflop;
+            if met {
+                assert!(
+                    postflop && visit.parent.is_none(),
+                    "decision point {id}: lines meet at the flop's first decision only"
+                );
+                if self.postflop_group(&visit, &labels, spec) != self.group_of[id as usize] {
+                    return Err(ShareError::Merged);
+                }
+                continue;
+            }
             let group = if postflop {
                 self.postflop_group(&visit, &labels, spec)
             } else {
@@ -611,6 +633,7 @@ impl Builder {
                 }
             }
         }
+        Ok(())
     }
 
     /// A new group with no members yet (its shape is set by its first member).
@@ -869,13 +892,14 @@ mod tests {
     }
 
     #[test]
-    fn merged_trees_are_refused() {
-        let (root, menus, tree) = six_test();
-        let mut merged = menus.clone();
-        merged.limp = crate::table::Limp::Merged;
-        assert_eq!(
-            GroupMap::build(&tree, &root, &merged, &ShareSpec::spr13()),
-            Err(ShareError::Merged)
-        );
+    fn a_tree_where_lines_of_two_raisers_meet_is_refused() {
+        let root = table_root(4, 30).unwrap();
+        let menus = TableMenus::by_name("six-mwi").unwrap();
+        let spec = ShareSpec::spr13();
+        let forgets = TableTree::build(&root, &menus);
+        let refused = GroupMap::build(&forgets, &root, &menus, &spec);
+        assert_eq!(refused, Err(ShareError::Merged));
+        let right = TableTree::build_for_sharing(&root, &menus, &nlhe::Rake::NONE);
+        assert!(GroupMap::build(&right, &root, &menus, &spec).is_ok());
     }
 }

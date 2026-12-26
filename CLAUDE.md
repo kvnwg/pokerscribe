@@ -4,9 +4,9 @@
 
 Kevin's macOS app (Python, PySide6). It reads a poker table from screen captures (cards by template
 matching, amounts by OCR, layout analysis, a hand tracker between reads) and shows one instruction
-per decision. Built and tested on 247 Free Poker (play money, bots). The long-term goal is the
-strongest six-max No-Limit Hold'em engine per dollar, with Pluribus a strength benchmark, not an
-architecture to copy (Kevin, 2 Dec 2026). The plan since 23 Dec 2026 is the engineering audit's
+per decision. Built and tested on 247 Free Poker (play money, bots). **The goal is the best six-max
+No-Limit Hold'em bot in the world** (Kevin, 25 Dec 2026), as strong per dollar as we can make it, with
+Pluribus a strength benchmark, not an architecture to copy (Kevin, 2 Dec 2026). The plan since 23 Dec 2026 is the engineering audit's
 (`docs/research/runs/audit_2026_12_23/`, the report's section E); `docs/research/ROADMAP.md` stays
 the record of the definitions it uses (the heads-up phases before it are in
 `docs/research/README.md`). This repo is the source of truth (it replaced the zip
@@ -51,6 +51,13 @@ Working relationship (Kevin, 3 Dec 2026):
 - Keep the authorization record accurate, including what remains unverified. Leave external
   correspondence to Kevin.
 - Prioritize engineering progress, technical excellence and efficient communication.
+- **Nothing that is ready lies idle** (Kevin, 25 Dec 2026, after search on every street had been free to
+  start for a day and nobody saw it). Whatever is parked, paused or held stands in
+  `docs/research/waiting.json` with the event that frees it; `tools/waiting.py` prints what is ready and
+  has nobody on it. When a result lands, its event is marked in the same pull request, and what it frees
+  starts within the hour: free work at once, paid work by asking Kevin. **A date in a plan is the latest
+  date, never a reason to wait.** The biggest gap between our best bot and the goal always has somebody
+  working on it. Before telling Kevin that something works, failed or is missing, open its page.
 
 Communication expectations (Kevin, 3 Dec 2026):
 - Treat information Kevin provides in good faith. Acknowledge evidence objectively, and

@@ -57,7 +57,7 @@ pub use share::{
 };
 pub use size::TreeSize;
 pub use table::{
-    count_table, table_root, table_root_with_ante, uniform_traversal, Limp, Offers, TableMenus,
+    count_table, count_table_for_sharing, table_root, table_root_with_ante, uniform_traversal, Limp, Offers, TableMenus,
     TableSize, TABLE_MENU_NAMES,
 };
 pub use table_game::{

@@ -314,6 +314,8 @@ fn two<B: Bucketer + Sync + Send + 'static>(
             // measured exactly either way.
             method: subgame::Method::DCFR_PLUS,
             precision: subgame::Precision::F32,
+            // A turn's reference goes to the end of the hand, whatever the searcher does.
+            live_turn: None,
             ..agent.settings.two.clone()
         };
         let extras = Extras {
