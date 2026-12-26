@@ -77,3 +77,13 @@ def test_the_other_pages_print(tmp_path, capsys):
     R.when(tmp_path, "equal")
     out = capsys.readouterr().out
     assert out.count("| same |") == 2 + 3 and "| formula | 200 to 300 | 4 | 0.50 | +2.00" in out
+
+
+def test_the_old_rows_beside_the_new(tmp_path, capsys):
+    play(tmp_path)
+    old = [session(n, 3.0, 0, 0) for n in range(5)]
+    old[2]["rivers"][1]["values"][2] += 0.5
+    write(tmp_path, "old", old, packed=True)
+    R.check(tmp_path, tmp_path / "old.jsonl.gz")
+    out = capsys.readouterr().out
+    assert "8 rivers in both, 0 in one only" in out and "truth: the same (within 0.001 chips) at 7, the largest difference 0.5000 chips, the mean -0.0625" in out

@@ -4,6 +4,7 @@
     python read.py mixes FOLDER          every way of putting the models' hands together, for the choice on practice sessions
     python read.py rule FOLDER MIX       the rule on README.md, once, with the mix chosen before
     python read.py when FOLDER MIX       the same gain by part of the session, and how often the council was open
+    python read.py check FOLDER OLD      FOLDER/formula.jsonl beside the old truth test's rows (OLD.jsonl.gz) of the same rivers
 
 All figures in big blinds per 100 hands, one standard error after the ±, by session.
 """
@@ -109,6 +110,21 @@ def when(folder, mix):
             print(f"| {kind} | {round(a * hands)} to {round(b * hands)} | {len(some)} | {share:.2f} | {show(worth(r, mix + '-open', 'guess', take))} | {show(worth(r, 'council+' + mix, 'council+guess', take))} |")
 
 
+def check(folder, old):
+    """How far this program's file, guess and truth are from the old rows, in chips a river."""
+    with gzip.open(old, "rt") as f:
+        was = {(r["number"], x["deal"]): x["values"][:3] for r in map(json.loads, f) for x in r["rivers"]}
+    r = rows(folder, "formula")
+    now = {(s["number"], x["deal"]): x["values"][:3] for s in r for x in s["rivers"]}
+    numbers = {s["number"] for s in r}
+    missing = {k for k in was if k[0] in numbers} ^ set(now)
+    apart = np.array([np.subtract(now[k], was[k]) for k in sorted(now) if k in was]).reshape(-1, 3)
+    print(f"{len(apart)} rivers in both, {len(missing)} in one only")
+    for i, way in enumerate(("file", "guess", "truth")):
+        x = np.abs(apart[:, i])
+        print(f"{way}: the same (within 0.001 chips) at {(x < 1e-3).sum()}, the largest difference {x.max():.4f} chips, the mean {apart[:, i].mean():+.4f}")
+
+
 if __name__ == "__main__":
     what, *rest = sys.argv[1:] or ["?"]
-    {"mixes": mixes, "rule": rule, "when": when}.get(what, lambda *_: sys.exit(__doc__))(*rest)
+    {"mixes": mixes, "rule": rule, "when": when, "check": check}.get(what, lambda *_: sys.exit(__doc__))(*rest)
