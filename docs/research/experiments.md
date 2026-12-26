@@ -13239,6 +13239,18 @@ The play table takes the mend by itself if it lies in the folder of the strategy
 - **The exam's own checks passed:** a file against itself under another name read 0, a bot that is bad for certain was refused (by fcpa6, +4.68 ± 0.77), 32 double sessions came out the same to the last digit.
 - **To know:** both bots here play without the mend for very big raises, which came into our best bot at 13:25 UTC. Two of the four strong tables are there, not all four.
 
+## The bot that thinks on every street: its notes can't be fooled for more either (26 Dec 2026, $0)
+
+**`runs/one_bot/FOOLED.md`, "The answer for `D`".** The same three lines as for `C`, on the first half of the same cards: 40 sets of fooled notes, 6,000 hands for each attacker, `odd` 0. **Passed, read once.**
+
+| What the attacker wins, big blinds a hand | `trap6` | `fcpa6` | Line |
+| --- | --- | --- | --- |
+| From `D` less today's best, both fooled | **-0.098 ± 0.081** | **+0.005 ± 0.063** | At most 5 bb/100 over a session (they are +0.29 and +0.87) |
+| What fooling is worth to him at `D` | +0.426 ± 0.063 | +0.302 ± 0.082 | The same (+4.23 and +3.49) |
+
+- **Blunter than for `C`:** half the hands and a noisier bot. A tenth of a big blind a hand more could hide here.
+- **It is about `D` without the patch for big raises and with the council's old gate.** The new gate `raises=average` has no such test yet.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

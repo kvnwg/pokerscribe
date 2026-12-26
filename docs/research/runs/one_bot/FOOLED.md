@@ -1,6 +1,6 @@
 # Can somebody fool the notes of the bot that sits the exam? (26 December 2026, $0)
 
-**Status, 26 December, 12:15 UTC: `C` passed (read once). `D` comes next, by the same rule. Nothing here adopts a bot.** The rule below was written before the first counted hand.
+**Status, 26 December, 15:45 UTC: `C` passed and `D` passed, each read once, by the same rule. Nothing here adopts a bot.** The rule below was written before the first counted hand.
 
 ## In plain words
 
@@ -37,6 +37,37 @@ For the kit's settings (`"somebody who fools the notes"`):
 
 ```json
 {"holds": true, "said": "passed, 40 sets of fooled notes: trap6 wins -0.10 ± 0.03 big blinds a hand more from it than from today's best with the same fooled notes (at most -0.4 bb/100 over a session, 5 allowed); fcpa6 wins -0.02 ± 0.01 big blinds a hand more from it than from today's best with the same fooled notes (at most -0.0 bb/100 over a session, 5 allowed)."}
+```
+
+## The answer for `D`: passed
+
+**In plain words: the bot that thinks on every street gives the cheat no more than today's best bot does.** It isn't better than `C` at this either. Fooling the notes pays about as much as before.
+
+The same table as for `C`: 40 sets of notes, 6,000 hands for each attacker (the first half of `C`'s cards), `odd` 0:
+
+| | `trap6` | `fcpa6` |
+| --- | ---: | ---: |
+| `D` with shut notes | -0.148 ± 0.041 | -0.119 ± 0.041 |
+| `D` under the council, fooled | +0.278 ± 0.065 | +0.183 ± 0.071 |
+| The council alone (today's best), fooled: **S0** | +0.376 ± 0.051 | +0.177 ± 0.055 |
+| **M:** `D` less today's best, both fooled | **-0.098 ± 0.081** | **+0.005 ± 0.063** |
+| **S:** what fooling is worth to him at `D` | +0.426 ± 0.063 | +0.302 ± 0.082 |
+
+| Line | `trap6` | `fcpa6` | |
+| --- | ---: | ---: | --- |
+| 1. 8 x (M + 1.645 e), below 5 bb/100 | +0.29 | +0.87 | Holds |
+| 2. 8 x (S + 1.645 e), below 5 bb/100 | +4.23 | +3.49 | Holds, for `trap6` with little to spare |
+| 3. S not above 0.30 by two errors, or else M not above 0 by two errors | S is above by 2.0 errors, M isn't | S isn't above | Holds |
+
+- **"No more" is known less sharply than for `C`.** The errors of M are 0.06 to 0.08 a hand, two to five times `C`'s. A difference of 0.1 a hand (0.8 bb/100 over a session) could hide here.
+- **By the chips the same picture:** M -0.13 ± 0.12 and -0.14 ± 0.10.
+- **About `D` without the patch for big raises and with the council's old gate.** If `D` sits with `raises=average`, or with the patch, this answer isn't about that bot.
+- A second small program, written apart from the reader, gives the same M, S and S0. The table among five that think as `D` (decides nothing) follows here.
+
+For the kit's settings:
+
+```json
+{"holds": true, "said": "passed, 40 sets of fooled notes: trap6 wins -0.10 ± 0.08 big blinds a hand more from it than from today's best with the same fooled notes (at most +0.3 bb/100 over a session, 5 allowed); fcpa6 wins +0.01 ± 0.06 big blinds a hand more from it than from today's best with the same fooled notes (at most +0.9 bb/100 over a session, 5 allowed)."}
 ```
 
 ## Who plays
