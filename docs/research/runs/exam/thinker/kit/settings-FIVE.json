@@ -8,7 +8,7 @@
  "against": "D",
  "rented": null,
  "br6 in its own tree": null,
- "tries before": [],
+ "tries before": ["`C`, our best bot thinking on the river alone, 26 December 2026: passed (RESULTS.md)", "`D`, the same bot thinking on every street after the flop, 26 December 2026: passed, held against `C` (RESULTS_D.md)"],
  "later": ["against", "rented", "br6 in its own tree", "tries before"],
  "patch": null,
  "patch from": 1.6,
