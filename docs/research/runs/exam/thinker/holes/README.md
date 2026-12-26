@@ -181,6 +181,30 @@ Whoever builds a menu on that figure has to say so when he plays `wide-h`.)
 | 7. Over-bets with the right hands | Only somebody very good | A perfect opponent gets 2 to 4 more from it on the river | No |
 | 8. Limp and re-raise | One sentence | No, it loses 9 | |
 
+### The bot that sits the exam: one word, one command (26 December, 09:30 UTC, before any row of it was opened)
+
+The owner said yes to the exam with one candidate, `full`, D or D2, chosen at about 11:15 UTC. **D2** is D for bets and raises alone: search never bets where the file does so less than one time in a hundred, but it folds and calls as it likes. The finder looks at the chosen one alone:
+
+```
+WORD=D2 MACHINE=2/3 FILE=~/bots/big-tree/strategy.bps CARDS=~/bots/k200 bash docs/research/runs/exam/thinker/holes/candidate.sh
+```
+
+| | |
+| --- | --- |
+| **How much** | River 20,000 deals, turn 2,000 deals, every size, as planned below for the two. About 27 core hours for one bot: **7 hours on one machine, 3 and a half on two, 2 and a half on three** |
+| **How sharp** | About ± 1 on the river and ± 5 on the turn, guessed from the lab file. There search takes 30 a hundred away on the river, so that is enough unless the bot is hardly better than its file |
+| **The limit** | The one at the top of this page, river and turn each by itself. Not a word of it changes with the bot |
+| **The gain** | Taken from the exam's own row of copies, when that is open: 125,000 hands instead of 50,000, so sharper and for nothing. The bot there has the council beside it, which says nothing among copies of our file (0 changed moves in 835 on the lab file). `STEPS=gain` still plays it apart (12 core hours), if the finder is wanted before the exam's page |
+| **The right bot?** | Each machine first plays 40 deals of practice (under a minute) and compares a mark. Another engine, file or card group and it stops |
+| **Reading** | `candidate.py D2 --gain MEAN SE`, all parts together, both streets at once; it refuses one that isn't whole. Its last line is what goes into the kit's settings, so that the page of the exam opens with it |
+| **Between** | `MORE=1`: twice the deals, once, as the limit says |
+
+- **The finder still finds.** On the new engine (`only=` comes from e9a48ccc6) `cut2` of `big-tree` gives +2.49 ± 0.15 again, and all 100 rows are the old ones to the last digit. Its 11 tests pass, and the 91 of `search`.
+- **What was played of `full` and D before counts.** Old and new engine give the same digits for both on the practice deals, and the seeds are the same.
+- **What is there so far, unread:** the gain of `full`, part 1 of 3. This machine now plays part 1 of 3 of the river for D2, then `full`, then D, so whichever is chosen has its first part.
+- **What the exact attacker of `claude/anchored-1` has said already** (407 rivers among five of the outside bot, `docs/research/runs/anchored/README.md` there): on the river all three are harder to beat than the file. He wins 14.6 ± 1.7 more from the file than from D, 28 more than
+  from D2 and 37 more than from `full`, in his own count. So for the river I expect "no hole" from all three. **The turn is the open question:** nobody has looked there.
+
 ### `full` and D on `big-tree`: the plan, written before any counted deal
 
 `full` is the searcher of the deciding test, D the same with `known=0.01` (it never makes a move that the file makes less than one time in a hundred). Both go through the finder on the same deals, for $0, on up to three free
@@ -195,7 +219,7 @@ machines: `both.sh`, one command each, seeds 1,319,745 and 746.
 - **Smaller than the plan for ten machines below, on purpose.** A good thinker isn't one or two a hundred harder to beat than its file but about 30 on the lab file, so the limit (figure + 2 errors at or below 0) is reached with far fewer deals.
   If it comes out between, more deals follow as the limit says.
 - **Unread until the deciding test is out (09:00 UTC).** The limit is the one above, for each bot, street by street. D against `full`: the difference on the same deals with its error, told and not judged.
-- **Who plays what:** three machines, all from commit ed036bef7 exactly, part 1 here since 07:52 UTC. `both.py` reads all parts together and refuses a street that isn't whole. It was written before any row was there and
+- **Out of date since 08:55 UTC:** only the chosen bot goes through the finder, see above. Parts 2 and 3 were never started. **Who was to play what:** three machines, all from commit ed036bef7 exactly, part 1 here since 07:52 UTC. `both.py` reads all parts together and refuses a street that isn't whole. It was written before any row was there and
   tried on `cut2`, where it gives the figures above (+2.49 ± 0.15).
 - What I have seen so far of the two on `big-tree`: the first practice spot of each (seed 1,319,760, printed while timing). They count nowhere.
 
