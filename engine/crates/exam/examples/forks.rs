@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
-//!       --table formula|amateur|learned|strong:NAME|strong:same|lone:NAME|lone:same|fcpa6|wide-t
+//!       --table formula|amateur|learned|strong:NAME|strong:same|lone:NAME|lone:same|fcpa6|trap6|wide-t
 //!       [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--whole-from BB] [--threads 4] [--each no]
 //!       [--done FILE] [--minutes M]
@@ -14,7 +14,9 @@
 //! An arm's name may begin with `one-hand:` for a searcher that thinks about its own hand alone (`mfocus=on`), or with `free:` for a
 //! bot that doesn't play as the file before the flop. `player:` seats any agent, also one that can't say its chances. `same` is the file itself. A `council:` keeps its notes for the hands of one table
 //! number, and with `salt=N` it says its chances for every hand it could hold, by the notes it had when the hand began. `both:COUNCIL|SEARCHER` is the
-//! council, and the searcher where the council would play as the file. `--whole-from`: a hand with less in the pot at the flop is looked at less often
+//! council, and the searcher where the council would play as the file. `open:NOTES@SESSION@HANDS:NAME` is one of these two with its notes as they
+//! stood after somebody acted weak, for an attacker who knows them. `--side K`: K hands more beside each one of a session, which nobody remembers
+//! (`exam::forks::Job::side`); small pots are then skipped there alone. `--whole-from`: a hand with less in the pot at the flop is looked at less often
 //! and counts more. `--each no` leaves the single hands out, for long rows. `--players`: whose weak tables (a tuning seed of the exam's). Read with
 //! `docs/research/runs/exam/thinker/read.py`.
 
@@ -23,11 +25,36 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-use exam::forks::{Acts, Arm, Five, Hands, Job, Plays, Remembers, Shared, Sums};
+use exam::forks::{Acts, Arm, Five, Frozen, Hands, Job, Plays, Remembers, Shared, Sums};
 use exam::minds::{Both, Noted};
 use exam::Kind;
 use lbr6::Lbr6Config;
 use serde_json::json;
+
+/// `NOTES@SESSION@HANDS:NAME`: five councils (or bots with a council on top) around the attacker, each with its own notes as they stood after so
+/// many hands of a session of `warm` (`council/examples/warm.rs`), and they stay so. The attacker sits in the first chair.
+fn open_notes(rest: &str) -> Result<Frozen, String> {
+    let bad = || format!("open:{rest}: open:NOTES@SESSION@HANDS:NAME");
+    let (from, name) = rest.split_once(':').ok_or_else(bad)?;
+    let [path, session, hands] = from.split('@').collect::<Vec<_>>()[..] else { return Err(bad()) };
+    let (session, hands) = (session.parse::<u64>().map_err(|_| bad())?, hands.parse::<u32>().map_err(|_| bad())?);
+    let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+    let both = search::agents::both_named(name, 0).transpose()?;
+    let council = match &both {
+        Some(both) => Arc::clone(both.council()),
+        None => search::agents::council_named(name, 0).ok_or_else(bad)??,
+    };
+    let mut out: Frozen = Default::default();
+    for (place, seat) in out.iter_mut().enumerate().skip(1) {
+        let notes = council::strategy::Frozen::of_lines(&text, session, hands, place, &council)?;
+        let alone: Shared = Arc::new(council::strategy::Readable::new(Arc::clone(&council), Some(notes)));
+        *seat = Some(match &both {
+            Some(both) => Arc::new(search::both::Read::by(Arc::clone(both), alone)),
+            None => alone,
+        });
+    }
+    Ok(out)
+}
 
 fn main() -> Result<(), String> {
     let words: Vec<String> = std::env::args().skip(1).collect();
@@ -40,8 +67,12 @@ fn main() -> Result<(), String> {
     let mut arms = vec![];
     // The attackers ask about every hand and know nobody's notes, and the council is a stranger to them: it has no notes either.
     let table = need("--table")?;
-    let stranger = matches!(table, "fcpa6" | "wide-t");
+    let stranger = matches!(table, "fcpa6" | "trap6" | "wide-t");
     for name in &names {
+        if let Some(rest) = name.strip_prefix("open:") {
+            arms.push(Arm { plays: Plays::Seats(open_notes(rest)?), same_before_flop: false });
+            continue;
+        }
         if name.starts_with("council:") || name.starts_with(search::both::PREFIX) {
             if stranger {
                 arms.push(Arm { plays: Plays::Every(open(name)?), same_before_flop: false });
@@ -74,7 +105,7 @@ fn main() -> Result<(), String> {
     }
     let attacker = match table {
         "fcpa6" => Some(Lbr6Config::fcpa6()),
-        "wide-t" => Some(Lbr6Config::wide()),
+        "trap6" | "wide-t" => Lbr6Config::named(table),
         _ => None,
     };
     let lone = table.starts_with("lone:") || attacker.is_some();

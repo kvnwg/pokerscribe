@@ -105,7 +105,9 @@ pub enum Plays {
     Every(Shared),
     /// For the hand it holds alone (a searcher that thinks about its own hand). That hand then stays as it was dealt.
     One(Shared),
-    /// The same, and it remembers. A table number is a session for it.
+    /// It says its chances for every hand, and each seat has a strategy of its own: councils whose notes stay as they are.
+    Seats(Frozen),
+    /// The same as the second, and it remembers. A table number is a session for it.
     Remembers(Arc<dyn Fn() -> Box<dyn Remembers> + Send + Sync>),
 }
 
@@ -117,10 +119,11 @@ pub struct Arm {
 }
 
 impl Arm {
-    /// Its strategy, if other hands can be asked about.
-    fn every(&self) -> Option<&Shared> {
+    /// Its strategy in this seat, if other hands can be asked about.
+    fn every(&self, seat: usize) -> Option<&Shared> {
         match &self.plays {
             Plays::Every(s) => Some(s),
+            Plays::Seats(s) => s[seat].as_ref(),
             _ => None,
         }
     }
@@ -177,7 +180,7 @@ pub struct Job {
 }
 
 /// A bot with its notes as they stood when a hand began, by seat.
-type Frozen = [Option<Shared>; MAX_PLAYERS];
+pub type Frozen = [Option<Shared>; MAX_PLAYERS];
 
 /// What one bot's hands of one table number add up to, in chips.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -436,19 +439,19 @@ impl Job {
         }
         let bot_at = |s: usize| match arm.filter(|_| s < state.num_players() && self.measured(s)) {
             Some(_) if frozen.is_some() => frozen.and_then(|f| f[s].clone()),
-            Some(arm) => arm.every().cloned().or_else(|| minds.get(s)?.as_ref()?.this_hand()),
+            Some(arm) => arm.every(s).cloned().or_else(|| minds.get(s)?.as_ref()?.this_hand()),
             None => None,
         };
         let mut seen = Seen { before: vec![], known: [0; MAX_PLAYERS], weights: std::array::from_fn(|_| vec![]), bots: std::array::from_fn(bot_at) };
         let (mut probs, mut weight, mut flop) = (ActionProbs::new(), 1.0, false);
         let mut attack = match &self.five {
             Five::Attacker(config) => {
-                let knows = |who: &Shared| {
-                    let seats = (0..state.num_players()).map(|s| (s != HERO).then(|| Arc::clone(who))).collect();
+                let knows = |who: Option<&Arm>| {
+                    let bot = |s| who.map_or(&self.plain, |a| a.every(s).expect("an attacker asks about every hand"));
+                    let seats = (0..state.num_players()).map(|s| (s != HERO).then(|| Arc::clone(bot(s)))).collect();
                     Lbr6::new(Arc::clone(config), seats, HERO, state.hole_cards(HERO), mix(own, 98))
                 };
-                let bot = arm.map_or(&self.plain, |a| a.every().expect("an attacker asks about every hand"));
-                Some(Attack { bot: knows(bot), file: knows(&self.plain) })
+                Some(Attack { bot: knows(arm), file: knows(None) })
             }
             _ => None,
         };
@@ -480,6 +483,7 @@ impl Job {
                         let from = Instant::now();
                         match &arm.plays {
                             _ if frozen.is_some() => seen.bots[seat].as_ref().expect("its notes stand").action_probs(&public, hole, &mut probs),
+                            Plays::Seats(s) => s[seat].as_ref().expect("a strategy for every seat of the bot").action_probs(&public, hole, &mut probs),
                             Plays::Every(s) | Plays::One(s) => s.action_probs(&public, hole, &mut probs),
                             Plays::Remembers(_) => {
                                 let mind = minds[seat].as_mut().expect("a mind for every bot that remembers");

@@ -323,6 +323,12 @@ impl Council {
         self.struck.load(Ordering::Relaxed)
     }
 
+    /// Whether it plays as the file whenever somebody it knows nothing about is still in: with `pays=` nobody without an account has paid
+    /// ([`Council::everybody_paid`]). Without it a council may open within one hand, by what is done there.
+    pub fn is_shut_to_strangers(&self) -> bool {
+        self.options.pays.is_some()
+    }
+
     pub fn is_fixed(&self) -> bool {
         self.options.fixed.is_some()
     }

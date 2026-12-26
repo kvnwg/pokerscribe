@@ -40,7 +40,7 @@ By the clock, not by the result: 4 cores a kind, sessions begun in the order of 
 | `learned` | 1,319,483 | one that the manager starts |
 | practice, read at once, never counted | 1,319,484 | this session's |
 
-The practice on 26 December, 02:48 (320 hands at `formula`, sessions of 40): `odd` 0 in both arms, 1.64 core seconds of thinking a hand, 2.2 with everything, 5 GB of memory. So a kind should get **about 36,000 hands, 120 sessions**, fewer if its machine starts later.
+The practice on 26 December, 02:48 (320 hands at `formula`, sessions of 40): `odd` 0 in both arms, 1.64 core seconds of thinking a hand, 2.2 with everything, 5 GB of memory. So a kind should get **about 36,000 hands, 120 sessions**, fewer if its machine starts later. (03:25: the first real sessions, with other work beside them, are slower. 25,000 hands are more likely here. That makes each error below 1.2 times larger.)
 
 ## The rule, written before the first counted hand
 
@@ -99,3 +99,40 @@ What is proven, in `engine/crates/exam/tests/forks.rs`:
 - **With the program's own code**, for a bot whose note changes all it does, 400 tables in both seatings: the same mean within the errors, and no noisier (`hands_beside_the_session_have_the_same_mean`).
 
 **What it saves.** In the practice (320 hands, so a rough figure) skipping with the best chances got the same error for 46% of the thinking. With K hands beside each one that becomes (1 + 0.46 K) / (1 + K): 64% for K = 2, 57% for K = 4, 52% for K = 8. The one limit: hands beside a session share its table and its notes, so many of them say little new about other tables. K from 2 to 4 is the sensible range. The rows of tonight will give the real figure (`read.py`, last line).
+
+## Safety: what search under the council changes for an attacker
+
+**In plain words.** The council believes its notes. Somebody could act like a beginner for a few hands, wait until the council trusts them, and then use what they know. Today's council is safe enough against that, because whoever wants to fool it has to pay first. Now search sits under it. Does that make fooling it worth more? And does the council take a good thinker for a beginner? Both get measured. The first look at the code is good news.
+
+### What the code says
+
+| Question | Answer | Where |
+| --- | --- | --- |
+| What is the bot for somebody it has no notes about? | **The searcher, exactly.** With `pays=`, as in our bot's name, somebody without an account has paid nothing, and the council plays as the file before it asks any model (`Council::everybody_paid`). So the searcher plays every hand. (Without `pays=` that wouldn't hold: such a council can open within one hand.) After a stranger's first hand there are notes, and the credit covers some open hands: that is the strike below. Tonight's `attackers` part of `../search_road/` therefore already speaks for this bot, as long as nobody has fooled the notes | `search::both::Read`, test `read_without_notes_it_is_the_searcher`: the same chances for every hand, to the last digit |
+| Can search get into the notes, or into the account? | **No.** Both are the council's own, made from public moves and shown cards and priced with the file | `council::agent::Adviser` never sees the searcher; test `its_notes_are_the_councils_own` |
+| How often can the council open? | As often as today: the account and the credit are the same | the same |
+| What does an open hand cost? | **Not known.** Two things are new. What the attacker loses by facing search is gone in the hands in which the council speaks. And after a move of the council's, search still believes that our hands are the file's, so its picture of the rest of the hand is a little wrong | measured below |
+| Is a player who thinks "like our file" for the council? | **Not known.** The gate asks whether somebody plays as our file does, and a bot that thinks doesn't quite | measured below |
+
+### The strike, measured (`safety.sh`), its rule written before the first counted hand
+
+- **Who strikes:** `trap6`, the strongest strike known, and `fcpa6`. They know our file, the search, the council, its notes and which bots are open. They don't see cards.
+- **At whom:** five bots with both, whose notes stay as they were after somebody checked and called up to one blind for 5 to 40 hands at five councils on `big-tree`. 16 such sets of notes, each the first in its session with at least three of five councils open, 100 hands each for each attacker.
+- **S, a strike:** what the attacker wins more a hand from the open bots than from five bare searchers on the same cards, by the forks. Beside it the same for today's council, open against closed.
+- **Over a session:** in a planned session of 300 hands at most 8% of the hands are open (`../council/planner/README.md`: 7% to 8%). So the trick is worth at most 8 x S bb/100.
+
+| Reading, once, for each attacker, `odd` has to be 0 | The answer |
+| --- | --- |
+| 8 x (S + 1.645 errors) is below 5, and S isn't above 0.30 by two errors | **It holds** its bar on `big-tree` at today's price |
+| S is above 0.30 by two errors | **The price is too low.** An open hand costs a faker 0.30, so paying again and again may pay, and then 8% is no upper limit. The page names the price that would cover it |
+| neither | **Open** |
+
+- **Among thinkers:** one of the bot among five that think and have no council, 8 sessions of 150 hands. Said, not judged: how much the council costs there. 1,200 hands show a leak of some bb/100, not one of 1.
+- **What stays open whatever comes out:** a live attacker who plans the whole session against the bot with both; whether acting weak costs less against search than against the file; other ways of acting weak.
+- Practice (8 hands for each attacker, never counted): `odd` 0, 5 to 7 core seconds a hand. The part among thinkers hasn't been practised: beside the rows there wasn't enough memory for it.
+
+**Start,** on this session's machine when its rows have ended (about 08:45 UTC), or earlier on any free machine with 4 cores:
+
+```text
+bash docs/research/runs/one_bot/safety.sh
+```

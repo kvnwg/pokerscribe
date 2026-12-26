@@ -403,6 +403,28 @@ fn an_attacker_who_knows_the_bot_too() {
     agrees(&job, 200);
 }
 
+/// Five bots that don't play alike, as councils with notes of their own do: the attacker knows each of them. If they do play alike, nothing changes.
+#[test]
+fn each_seat_may_have_a_strategy_of_its_own() {
+    let seats = |of: &dyn Fn(usize) -> Cards| Arm {
+        plays: Plays::Seats(std::array::from_fn(|s| (s > 0).then(|| Arc::new(of(s)) as Shared))),
+        same_before_flop: true,
+    };
+    // The attacker lives on who gives up too much; a plain player gains from low cards that are liked.
+    for (five, bot) in [(Five::Attacker(Arc::new(Lbr6Config::fcpa6())), Cards { soft: true, ..PLAIN }), (Five::Strong(Arc::new(PLAIN)), OTHER)] {
+        let mut same = job(vec![arm(bot), seats(&|_| bot), seats(&|_| PLAIN)], five.clone(), true);
+        (same.hands, same.pairs, same.ways) = (20, 3, vec![Hands::All]);
+        let arms = same.row(0).unwrap().arms;
+        let figures = |s: &Sums| (s.chips, s.ways, s.noise, s.streets, s.decisions, s.forks, s.odd);
+        assert!(arms[0].forks > 0);
+        assert_eq!(figures(&arms[0]), figures(&arms[1]));
+        assert_eq!((arms[2].chips, arms[2].ways, arms[2].forks), (0.0, [0.0; 3], 0));
+        let mut mixed = job(vec![seats(&|s| if s == 3 { PLAIN } else { bot })], five, true);
+        (mixed.hands, mixed.pairs, mixed.ways) = (10, 3, vec![Hands::All]);
+        agrees(&mixed, 600);
+    }
+}
+
 /// The mean of what `f` reads from a table number, and its error.
 fn read(rows: &[Sums], f: impl Fn(&Sums) -> f64) -> (f64, f64) {
     let x: Vec<f64> = rows.iter().map(f).collect();
