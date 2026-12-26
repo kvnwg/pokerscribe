@@ -28,7 +28,7 @@ Search on the flop stops at the turn card. For "the hand goes on from here" it n
 | (b) Half as many card groups | 76 GB, half precision 38 GB | about 3 hours, $5 (reckoned) | the same | not measured |
 | (b2) Only the starts that training reached | about 107 GB on the lab file's count (35 of 100) | about a third | the same | the same, but the rest is checked down |
 | (c) Solve the turn and river to the end inside the flop | 0 | 0 | hours (reckoned: 48 turn cards times 14 to 31 s, for every end of the flop) | the best there is |
-| **(d) On the spot: play the file out on a few drawn cards** | **0** | **0** | about 1 s on 4 cores, 2 to 3 s on one | **2.3 ± 0.1%** (the file's own flop: 10.3 ± 0.7%) |
+| **(d) On the spot: play the file out on a few drawn cards** | **0** | **0** | 2.7 s on average over 21 flops on 4 busy cores, 8.8 s the longest | **2.3 ± 0.1%** (the file's own flop: 10.3 ± 0.7%) |
 
 ### Which setting, measured on `big-tree` itself
 
