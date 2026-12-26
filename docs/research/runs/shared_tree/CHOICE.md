@@ -1,6 +1,6 @@
 # `five`, `wide` or today's tree: which one would I train at full size today? ($0, for the ONE proposal)
 
-**Final version for the proposal of 11:30, written at 09:41 UTC, 26 December 2026.** No further figure of these trees comes before that. The next one is `five`'s long test, at about 13:15 UTC.
+**Final version for the proposal of 11:30, written at 09:40 UTC, 26 December 2026.** No further figure of these trees comes before that. The next one is `five`'s long test, at about 13:15 UTC.
 
 **My word: buy nothing yet. If one had to be bought today, `wide`.** It is the only one of the two that has passed a long test. Waiting costs no money, and by about 15:15 UTC both open questions are answered. My guess, no more than that: `wide` stays the tree, two chances in three.
 
@@ -60,3 +60,11 @@ No shared tree and no `wide` has ever run on a big machine.
 - **Luck of the choice.** Five shared trees were tried (`mwi-s`, `rich`, `rich2`, `six`, `five`). `five` is the best of them, and the best of several always looks a little better than it is.
 - **Full size.** Lab files are young and coarse. A shared tree may look better in a short training than in a long one: the lead of plain sharing went from 0.24 to 0.10 between 20 and 40 minutes.
 - **The hole for large first raises stays in both trees.** The raise to 6 cost 3.0 ± 0.2 at the weak tables, so it is out (`DECIDE.md`). The patch closes it from outside.
+
+## Being tried while the long test runs: does the free rule `tiny-first` cost `five` anything?
+
+**Written at 09:41 UTC, before a hand.** `tiny-first` reads a tiny bet after the flop as a check. It costs `big-tree` nothing at the weak tables (+0.35 ± 0.04, `../adapting/README.md`). A shared tree with five flop bets has never played with it.
+
+- **Played:** the quick test's `five` of machine 1, plain and with `tiny-first`, at every table of the quick test on the same cards, and against both attackers (`tiny_five.sh`). The plain one plays again too: it must give the old hands digit for digit, or nothing counts.
+- **"It costs nothing"** if it isn't behind by 2 errors among strangers and at the weak tables on average, nor by 3 at any weak kind. **Shown only:** the attackers. fcpa6 has no tiny bets, wide-T has.
+- **What it can't say:** nothing about `five` against `wide`. It changes no rule and no order. If it fails, a `five` file needs another reading rule before its exam.

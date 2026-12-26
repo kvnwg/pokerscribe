@@ -112,6 +112,8 @@ Every figure is `six` minus `wide`, both after 160 minutes, on the same cards. T
 
 ## Which reading of foreign bets decides what
 
+**Overtaken at 09:38 UTC on 26 December:** the 6 is out for good, so the other readings aren't played. The plain reading decides, as written.
+
 **Written on 26 December 2026 at 07:04 UTC, before a row of either test existed.** A file must read a bet that it doesn't know as one that it knows. Every rule on this page stands on **the plain reading**, `read=never-all-in+near-all-in`, for all files alike. It draws lots between the two nearest sizes.
 
 **Two more readings are played beside it, on the same cards, with the same files, without any training** (`readings.sh`):
