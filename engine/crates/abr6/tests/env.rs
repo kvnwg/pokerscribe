@@ -412,6 +412,61 @@ fn a_mixed_grid_is_wide_on_its_side_of_the_flop_and_the_menu_on_the_other() {
     assert!(differ_before > 0 && differ_after > 0);
 }
 
+#[test]
+fn small_bets_are_folded_to_in_proportion_and_nothing_else_changes() {
+    let bp = lab_blueprint();
+    let small = abr6::target::Small(bp.clone());
+    // Hands without a raise before the flop; after it every third move is the least bet or raise that is allowed.
+    let table = nlhe::Config::new(&[2_000; 3], 50, 100, 0, 0).unwrap();
+    let mut dice = nlhe::Rng::new(9);
+    let (mut cut, mut same) = (0, 0);
+    for seed in 0..300 {
+        let mut now = nlhe::State::from_seed(&table, seed);
+        while !now.is_terminal() {
+            {
+                let s = &now;
+                let public = lbr::PublicState::new(s);
+                let hole = s.hole_cards(s.current_player().unwrap());
+                let (mut a, mut b) = (lbr::ActionProbs::new(), lbr::ActionProbs::new());
+                lbr::Strategy::action_probs(&*bp, &public, hole, &mut a);
+                lbr::Strategy::action_probs(&small, &public, hole, &mut b);
+                assert!((a.total() - b.total()).abs() < 1e-9);
+                let fold = (a.prob(Action::Fold), b.prob(Action::Fold));
+                for &(action, p) in a.as_slice() {
+                    let mut one = [0.0];
+                    lbr::Strategy::action_prob_for_range(&small, &public, action, &[hole], &mut one);
+                    assert!((one[0] - b.prob(action)).abs() < 1e-6, "{action:?}");
+                    match action {
+                        Action::Fold => {}
+                        Action::Call => assert!((b.prob(action) - p - (fold.0 - fold.1)).abs() < 1e-9),
+                        _ => assert_eq!(b.prob(action), p),
+                    }
+                }
+                if fold.1 == fold.0 {
+                    same += 1;
+                } else {
+                    cut += 1;
+                    assert_ne!(s.street(), nlhe::Street::Preflop);
+                    // The first bet of a street: its share of the pot before it. The lab's smallest is a third of the pot or more.
+                    if abstract_game::raises_this_street(s) == 1 {
+                        let x = s.max_bet() as f64 / (s.pot() - s.bets().iter().sum::<u32>()) as f64;
+                        let left = fold.1 / fold.0;
+                        assert!(left <= x * 1.32 / (0.32 * (1.0 + x)) + 1e-9 && left >= x / (1.0 + x), "a bet of {x}: {left} of the folds left");
+                    }
+                }
+            }
+            let legal = now.legal_actions();
+            let action = match legal.raise {
+                Some(range) if now.street() != nlhe::Street::Preflop && dice.below(3) == 0 => Action::RaiseTo(range.min_to),
+                _ if legal.check => Action::Check,
+                _ => Action::Call,
+            };
+            now.apply(action).unwrap();
+        }
+    }
+    assert!(cut > 20 && same > 20, "{cut} {same}");
+}
+
 /// A network that always gives column `best` the most weight.
 fn constant_policy(columns: usize, best: usize) -> Mlp {
     let hidden = 4;
