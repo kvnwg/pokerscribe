@@ -44,14 +44,14 @@ large heat gives the file, also after a bet the file doesn't know; with less hea
 
 **1. Where do the +3.13 come from?** `think:` and today's river search on the same hands, counted at the forks (`../exam/thinker/README.md`). New: each fork is written down by itself (`--detail 1`): the players still in, the pot, and which move was played in the place of which.
 
-**2. Is it only this opponent?** The same two at five other tables.
+**2. Is it only this opponent?** The same two at two other tables, and the quick thinker's rows of the exam's own trial for the weak kinds (see "Changed on the way").
 
 | Row | The five others | Seed | Hands |
 | --- | --- | --- | --- |
 | `where` | The outside bot | 1,319,431 | 500,000 |
 | `stranger` | A stranger of our own: `big-tree`'s tree, 60 other card groups, 40 minutes of training (`files.sh other` of `../search_road/programs`) | 1,319,432 | 300,000 |
 | `copies` | `big-tree` itself | 1,319,433 | 300,000 |
-| `formula`, `amateur`, `learned` | The exam's weak kinds, tuning players 1,316,700 | 1,319,434 to 436 | 300,000 each |
+| `formula`, `amateur`, `learned` | The exam's weak kinds | not played here (1,319,434 to 436 stay unopened) | 900,000 each, played by the exam's trial |
 
 `where` is played on fresh hands, not on those of last night, so it also says whether the +3.13 comes again.
 
@@ -87,6 +87,12 @@ an attacker has less to take. Of the two, the one with the higher figure at the 
 **What a yes does:** it goes into the next version's plan. It adopts nothing.
 
 **Before anything is read:** `odd` must be 0 (a bot asked about all its hands at once says the same for the one it holds), and at the outside bot the plain chips must lie within 3 errors of the forks for the chosen one too.
+
+## Changed on the way
+
+- **03:25 UTC, before any of these seeds was opened: the three weak rows of question 2 aren't played here.** The exam's trial measured the same quick thinker on `big-tree` there with three times the hands (branch `claude/exam-thinker-lines-6`, `../exam/thinker/results/part-6/`, seeds
+  1,319,527 to 529; its lines were read again here and give the same figures). Today's river search is measured at these tables by question 3 anyway. The time goes to question 3.
+- For the same reason `amateur` is played first of the five other tables when choosing. It is where the quick thinker lost most. The rule stays as it was.
 
 ## What it can't say
 
