@@ -125,7 +125,9 @@ The outside bot's table, the same 410 rivers, bb/100 with the hands the outside 
 - The softer forms are no way out: even at 10% most of the rule's price stays. At the five tables they lose to the whole rule everywhere too, 0.3 to 1.4 with up to 5% and 0.4 to 2.0 with up to 10%.
 - "Outright" counts the pot he comes for, so only the differences say something about our play.
 
-## Where the last 24% come from (written 08:48 UTC, before a figure)
+## Where the last 24% come from (written 08:48 UTC, before a figure; not played)
+
+**Not played:** `only=raises` is no candidate any more, since the weak tables. The program stands (`programs/sizes.sh`), should somebody want it.
 
 `only=raises` still leaves an attacker 24% of the holes. Two cuts, on the first 100 table numbers of the same seed at the outside bot's table:
 
@@ -137,17 +139,16 @@ over his bet should count for less than a third. By size I expect the usual bets
 
 **It is one thing** if one spot or one size makes up more than half. Then the cheap rule is to leave our rare moves free just there, and I count at the five tables what that costs. If no spot reaches a third, there is no cheap rule and I say so.
 
-## The confirming seed (written 07:50 UTC, widened 08:27 UTC, before any of its hands; it plays after the split)
+## The confirming seed (question A written 07:50 UTC, before any of its hands)
 
-Seed 1,319,221, the same five tables, 9,000 hands each. Three questions, each read once:
+Seed 1,319,221, the same five tables, 9,000 hands each, read once when all five are in:
 
-- **A (as written at 07:50): 5% "any hand" beside `known=0.01`.** It keeps three quarters of what no share at all wins (+0.32 of +0.41) for two thirds of what that gives an attacker. **Yes** if it wins over 20% at the outside bot's
+- **5% "any hand" beside `known=0.01`, against 20%.** It keeps three quarters of what no share at all wins (+0.32 of +0.41) for two thirds of what that gives an attacker. **Yes** if it wins over 20% at the outside bot's
   table by 2 errors and loses more than 0.5 at none of the other four.
-- **B: `only=raises` in the place of the whole `known=0.01`.** **Yes** if it isn't behind the whole rule by more than 2 errors at the outside bot's table, no more than 0.5 behind it at the other four, and at no table behind today's
-  search by more than 2 errors.
-- **C: 5% "any hand" beside `only=raises`.** The same line as A, against 20% beside `only=raises`. No share at all plays beside it, for the page only.
-
-`fcpa6` plays against the same searchers, 8,000 deals each, seed 1,319,238; it is reported, it decides nothing.
+- No share at all plays beside it, for the page only.
+- **What I expect (09:54 UTC):** the same as on the first seed: +0.2 to +0.4 at the outside bot's table, about +0.5 among copies and the amateurs, nothing at the formula's and learned tables. It would change my mind if it lost more than 0.3 anywhere, or won less than 0.1 at the outside bot's table.
+- **Changed at 09:53 UTC, by the manager's word:** two more questions (`only=raises` in the place of the whole rule) are dropped, since the weak tables answered them. 32 table numbers of the outside bot had been played with that rule in the seat; they were deleted unread. The seed's cards are the same, so nothing was seen.
+  Amateur and the outside bot play first, and their figures may be told as a first look, because the exam's candidate is named at about 10:40 UTC. The rule is still read on all five.
 
 ## The ceiling: what would a twin of the stranger win?
 
