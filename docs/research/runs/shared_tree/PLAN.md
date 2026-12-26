@@ -57,10 +57,14 @@ Every figure is an arm minus `mwi`, on the same cards. **Error over several pair
 
 ## When it is read
 
-- **Once, by `read.py read`, over all pairs that are complete.** At least two.
-- **My machine makes pairs 1 and 5, one after the other,** done by about 10:15 UTC on 26 December (estimated).
-- **If other machines have started by 08:00 UTC,** the reading waits until they are through, at the latest 15:00 UTC, and then takes what is complete.
-- **The first figures, by 12:00 UTC,** are my own pairs. If others still run, those figures decide nothing and change no rule.
+**Changed on 26 December at 01:39 UTC, before any row was opened:** three other machines started at 01:20, so four pairs come sooner than two of mine would have.
+
+- **Once, by `read.py read`, over pairs 1 to 4, as soon as all four are complete** (about 06:30 to 07:30 UTC, estimated). Pair 1 is mine.
+- **If a machine fails or is late:** at 10:00 UTC with the pairs that are complete, at least two.
+- I may look at pair 1 before that. That look decides nothing and changes no rule.
+- **There is no pair 5 in the rule any more.** My machine does the long pair instead:
+
+**The long pair (shown, no rule).** The weak spot of this lab is its length: a short training may flatter a shared tree. So after pair 1 my machine trains `mwi` and one richer tree for **120 minutes** each, on the seeds that were pair 5's, and plays them against pair 1's strangers and the weak tables. The richer tree is the one of the two that stands higher among strangers in pair 1. If its lead over `mwi` is smaller after 120 minutes than after 40, a full-size proposal has to answer that. One pair has an error of about 0.25, so only a large change can show.
 
 ## What each machine does
 
@@ -71,13 +75,20 @@ echo 1 > /proc/sys/vm/overcommit_memory
 M=2 nohup bash docs/research/runs/shared_tree/run.sh > ~/shared-tree.txt 2>&1 &
 ```
 
+- **Mended at 01:37 UTC.** Machines that started before take this one command (2 is the machine's number). It keeps everything that is finished (the build, the card tables, the download, trained strangers):
+
+```
+git pull --no-rebase --no-edit origin claude/shared-tree-1 && bash docs/research/runs/shared_tree/again.sh 2
+```
+
+  The download goes on by itself meanwhile. Don't stop it.
 - **It was tried in full on 26 December, 01:13 to 01:34 UTC,** with trainings of a minute and few hands (seeds 1,319,111 to 1,319,120, never counted): every step ran, no illegal move. One fault came out: a training that starts while the last file is still being written to the disk gets its memory three times slower at first. Now each one waits until the disk is quiet.
 - Nothing else may run beside it, the trainings go by the clock. The same command goes on after a stop.
-- Its lines go to the branch `claude/shared-tree-lines-M`. Pairs 1 and 5 are mine.
+- Its lines go to the branch `claude/shared-tree-lines-M`. Pair 1 is mine.
 
 ## What this lab can't say
 
-- **It is short.** 40 minutes on 4 cores. Shared trees get more visits a place, so a short training may flatter them: today's tree has 1.7 times as many places to fill, and at full size it fills them. **The files at 20 minutes show the direction:** if a shared tree's lead shrinks from 20 to 40 minutes, I say so beside any pass, and the full-size proposal has to answer it.
+- **It is short.** 40 minutes on 4 cores. Shared trees get more visits a place, so a short training may flatter them: today's tree has 1.7 times as many places to fill, and at full size it fills them. **The files at 20 minutes and the long pair show the direction:** if a shared tree's lead shrinks from 20 to 40 minutes, I say so beside any pass, and the full-size proposal has to answer it.
 - Its strangers are small files, and one of them has the sizes that were added.
 - 60 card groups, not 200.
 
@@ -91,4 +102,4 @@ M=2 nohup bash docs/research/runs/shared_tree/run.sh > ~/shared-tree.txt 2>&1 &
 
 ## Seeds
 
-Machine M has S = 1,319,041 + 12 (M - 1). Trainings: `lean` S, `third` S+1, `mwi` S+2, `mwi-s` S+3, `rich` S+4, `rich2` S+5. Deals among strong files S+6, cards at weak tables S+7, fcpa6 S+8, wide-T S+9. S+10 and S+11 held. Trial and speed, never counted: 1,319,111 to 1,319,120. The strangers' card tables: 1,317,477, as in the last test.
+Machine M has S = 1,319,041 + 12 (M - 1). M = 5 is the long pair. Trainings: `lean` S, `third` S+1, `mwi` S+2, `mwi-s` S+3, `rich` S+4, `rich2` S+5. Deals among strong files S+6, cards at weak tables S+7, fcpa6 S+8, wide-T S+9. S+10 and S+11 held. Trial and speed, never counted: 1,319,111 to 1,319,120. The strangers' card tables: 1,317,477, as in the last test.
