@@ -1,6 +1,6 @@
 # Question 2 in chips: should our search doubt its guess more?
 
-**Answer, 26 December 2026, 21:32 UTC: NO, for both candidates. 20% stays.** Every row was whole and read once, by the rule below. Only the weak kinds' line is still being played (claude/cheaper-safety-1). It can't change the answer: a yes needs all three lines, and the first two say no.
+**Answer, 26 December 2026, 21:32 UTC: NO, for both candidates. 20% stays.** Every row was whole and read once, by the rule below. The weak kinds' line came in at 22:07 UTC from claude/cheaper-safety-1: held, and it changes nothing. A yes needs all three lines, and the first two say no.
 
 ## In plain words
 
@@ -15,7 +15,7 @@ real cards on the river. But a better guess isn't always more chips. An earlier 
 | --- | ---: | ---: |
 | 1. The two strangers, wanted: 2.5 errors above zero | **-0.17 ± 0.03: no** | **-0.13 ± 0.06: no** |
 | 2. The strangers and the copies, wanted: 2 errors above zero | **-0.28 ± 0.03: no** | **-0.26 ± 0.04: no** |
-| 3. Weak kinds, wanted: not 2 errors behind | still played | still played |
+| 3. Weak kinds, wanted: not 2 errors behind | +0.01 ± 0.01: held | Not played for `D` by itself; the river's row stands for it |
 | The manager's stricter line: not 2 errors behind among copies | -0.49 ± 0.05: not held | -0.52 ± 0.06: not held |
 
 Table by table, 36,000 hands each for `C` and 6,000 for `D`:
@@ -29,6 +29,8 @@ Table by table, 36,000 hands each for `C` and 6,000 for `D`:
 
 - **The straying table, as hard for us to guess as the professionals: doubt doesn't win there either.** 35% is 2 errors behind for `C` and level for `D`. With the strangers' loss that is the last line of the table under "Why the straying one": the better guess doesn't pay. **Case closed for more doubt.**
 - **The harder somebody is to guess, the less doubt costs:** half a big blind among copies, a sixth at the strangers, about nothing at the straying one. But it never turned into a gain.
+- **At weak tables more doubt is worth something, but only with people nobody modelled.** Under the council, river alone, 35% less 20%: `formula` -0.04 ± 0.02, `amateur` -0.02 ± 0.03, `learned` +0.08 ± 0.02, and beside the rule `gut` +0.40 ± 0.05 and `folk` +0.18 ± 0.03. So the right doubt does depend on who sits there. The
+  council's own guess of their cards wins twice as much there (+0.24 ± 0.03 at the mean of the five), and that is the better way to follow the player (`../council_guess/README.md` on claude/cheaper-safety-1).
 - **The turn's 25%** is worth hardly anything: -0.03 (outside bot), -0.01 (small stranger), -0.05 (copies) and +0.01 (straying), each ± 0.02 or less.
 - **5% goes the other way:** clearly ahead at the outside bot and among copies, a little (under 2 errors) at the other two tables. That line decided nothing here. It agrees with `../strong_guess/`, where a lab file showed the same twice. It isn't a new candidate: under the council 5% lost 0.23 ± 0.04 at `learned` (`../council_river/`), and it opens us more to an
   attacker. That is why the bot has 20%.

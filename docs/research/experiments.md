@@ -13276,7 +13276,7 @@ The play table takes the mend by itself if it lies in the folder of the strategy
 | `D`, 20 / 25 / 35 on flop, turn and river | -0.13 ± 0.06 | -0.26 ± 0.04 | +0.02 ± 0.05 |
 
 - **More doubt never won,** not even at the table that is as hard to guess as the five professionals. 5% stood beside it and was ahead at every strong table, as in `runs/strong_guess/`; under the council it lost at a weak one, so it isn't a candidate.
-- **The weak kinds' line is still being played** (with the council's guess, `claude/cheaper-safety-1`) and can't change the answer.
+- **At the three weak kinds 35% is worth nothing** (+0.01 ± 0.01, under the council); at `gut` and `folk` it wins, +0.40 ± 0.05 and +0.18 ± 0.03, and there the council's own guess wins more (`runs/council_guess/`, `claude/cheaper-safety-1`).
 - **New tools:** `blind-turn=` and `blind-river=` in an `over:` name; `exam`'s example `doubt`, which counts the turn in chips over all hands; the table `strays:SHARE:NAME`.
 
 ## Research notes (paraphrased, with sources)
