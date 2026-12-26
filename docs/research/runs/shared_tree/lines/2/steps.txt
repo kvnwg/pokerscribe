@@ -21,3 +21,11 @@
 2026-12-26T05:58:56Z formula-first.jsonl done, 15 s
 2026-12-26T05:59:13Z amateur-first.jsonl done, 17 s
 2026-12-26T05:59:31Z learned-first.jsonl done, 17 s
+2026-12-26T06:01:33Z fcpa6-mwi.csv done
+2026-12-26T06:06:52Z wide-t-mwi.csv done
+2026-12-26T06:09:01Z fcpa6-mwi-s.csv done
+2026-12-26T06:14:36Z wide-t-mwi-s.csv done
+2026-12-26T06:17:04Z fcpa6-rich.csv done
+2026-12-26T06:22:57Z wide-t-rich.csv done
+2026-12-26T06:26:03Z fcpa6-rich2.csv done
+2026-12-26T06:32:50Z wide-t-rich2.csv done
