@@ -7,8 +7,8 @@
 FILES is the folder of engine/crates/exam/README.md, "On a free container", with one file more: ``mwi.bps``, the stand-in for ``big-tree``. **It is made like the real one:** tree
 ``six-mwi`` with merged limps, 128 hands a deal, lean storage (PLAN.md, "The small whole run"). ``one`` stands in for R+ and ``mid`` for R4. The outside bot's file is the real one. ENGINE: another copy of
 ``engine/`` that knows the new council's words, as long as this one doesn't. The new council is the stand-in of PLAN.md. NEW: a file in FILES (``mwi2.bps``)
-that sits as our new plain file, the kit's second switch. ``mwi2.bps:own``: it has card tables of its own, in the folder ``own`` in FILES, as the next file has, so our best
-file is a stranger to it. With ``file`` it sits as in an exam whose page of the next council says no: nobody opens people first, and
+that sits as our new plain file, the kit's second switch. ``mwi2.bps:own``: it has card tables of its own, in the folder ``own`` in FILES, so our best file is
+a stranger to it. With ``file`` it sits as in an exam whose page of the next council says no: nobody opens people first, and
 the job is ``tools.exam.job``, not ``tools.exam.people_first``. So the results say nothing about any full-size file or
 about the next council. Tuning seeds that were used before, only."""
 import importlib.util

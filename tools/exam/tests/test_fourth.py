@@ -614,7 +614,7 @@ def test_the_small_whole_run_with_a_new_file_and_no_next_council(tmp_path):
     assert dry.prepare.new_file(cfg) == "newer"
     with pytest.raises(SystemExit, match="a new file has to sit"):
         dry.config(folder, council=False)
-    # With card tables of its own, as the next file has.
+    # With card tables of its own.
     subprocess.run([sys.executable, dry.__file__, "file", folder, out, "mwi2.bps:own"], check=True, cwd=J.ROOT)
     with open(out, encoding="utf-8") as f:
         own = json.load(f)
@@ -626,7 +626,7 @@ def test_the_small_whole_run_with_a_new_file_and_no_next_council(tmp_path):
 
 
 def test_every_seat_of_a_file_with_card_tables_of_its_own_plays_with_them(tmp_path):
-    """The next file has 1,000 / 550 / 200 card groups (docs/research/runs/next_tree/one_tree/LAUNCH.md, part F). Every command of the exam is looked at: alone, under the council, among five
+    """A new file may have 1,000 / 550 / 200 card groups (docs/research/runs/next_tree/one_tree/LAUNCH.md, part F). Every command of the exam is looked at: alone, under the council, among five
     others and alone among five of it, and against the attackers. The new file always comes with its own tables, and every other file with those it was trained with, in the same command too."""
     cfg, plain = (json.loads(json.dumps(MC.two_councils(file={**FILE, **x}))) for x in ({"cards": "k200-flopturn"}, {}))
     J.check_config(cfg)
@@ -690,5 +690,5 @@ def test_the_chances_page_plays_the_real_exam():
     for n, councils in ((m.sizes(), 2), (MC.THREE_COUNCILS, 3)):
         whole = sum(m.minutes(n, councils=councils).values()) + sum(m.NEW_FILE.values())
         assert whole < 180 and (whole + 15) / 60 * m.PRICE < cap
-        # The new file alone also if the bucket is as slow as it ever was. With the next council beside it 12 minutes of room are left then (PLAN.md).
-        assert (whole + m.FETCH + (15 if councils == 2 else 12)) / 60 * m.PRICE < cap
+        # The new file alone also if the bucket is as slow as it ever was. With the next council beside it 13 minutes of room are left then (PLAN.md).
+        assert (whole + m.FETCH + (15 if councils == 2 else 13)) / 60 * m.PRICE < cap

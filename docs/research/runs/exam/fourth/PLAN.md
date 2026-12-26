@@ -349,7 +349,7 @@ Our best bot reads with `tiny-first` since 26 December (`../../council/FROZEN_TI
 | `version()` in `make_config.py` | Still the old reading for `big-tree` and a new file. This exam doesn't use it |
 | `../after/prepare.py`, the check for holes | The old reading too. Its attacker only bets what the tree knows, so the word shouldn't speak there (not tested) |
 
-**Room for the new file on the machine:** "Card tables of its own", in F's part below.
+**Room for the new file on the machine:** the table under "Card tables of its own, if it has any", in F's part below.
 
 ## The code to be launched plays the councils' very hands
 
@@ -456,34 +456,37 @@ A second switch with a page of its own, `new_file.json` (`sits`: "no"). While it
 | | Minutes | Price | Sessions with a council: strong, weak, other seating | V1 with a true lead of 2.4, 3 or 4 is adopted with a chance of | F with today's council, with the first three leads of the table below |
 | --- | --- | --- | --- | --- | --- |
 | V1 alone (this page) | 146 | $3.72 | 600, 1,800, 450 | 0.88, 0.97, 0.97 | |
-| F, without V1 | 154 to 158 | $3.92 to $4.02 | 600, 1,800, 450 | | 0.80, 0.86, 0.92 |
-| V1 and F | 160 to 164 | $4.07 to $4.17 | 600, 1,200, 300 | 0.62, 0.86, 0.92 | 0.59, 0.63, 0.74 |
+| F, without V1 | 154 to 157 | $3.92 to $4.00 | 600, 1,800, 450 | | 0.80, 0.86, 0.92 |
+| V1 and F | 160 to 163 | $4.07 to $4.15 | 600, 1,200, 300 | 0.62, 0.86, 0.92 | 0.59, 0.63, 0.74 |
 
 **With both, V1 pays for F with its chance,** because a third council sits at every table and the cap stays. If V1's lead is small, F should have an exam of its own.
 
-**The second figure in F's rows** is new since 26 December, 16:15 UTC: up to four minutes to fetch F's 16 GB from the bucket, at 75 MB a second, the slowest that was ever seen here. The page had left that out. F without V1 keeps its quarter of an hour of room under the cap also then. V1 and F would have 12 minutes.
+**The second figure in F's rows** is new since 26 December, 16:15 UTC: up to three minutes to fetch F's 11 GB from the bucket, at 75 MB a second, the slowest that was ever seen here. The page had left that out. F without V1 keeps its quarter of an hour of room under the cap also then. V1 and F would have 13 minutes.
 
-### Card tables of its own
+### Card tables of its own, if it has any
 
-**The next file, `five`, sorts hands into 1,000 / 550 / 200 card groups on the flop, the turn and the river** (`flopturn` in `../../next_tree/one_tree/LAUNCH.md`, part F; the manager, 26 December 2026, 15:57 UTC). `big-tree`, R+ and R4 have 200 on each street. **In this exam every file plays with the tables it was
-trained with.** Written before any judging hand.
+**`five` has none: 200 / 200 / 200 card groups, `k200`, as `big-tree`** (the manager, 26 December 2026, 16:55 UTC; an hour before it was 1,000 / 550 / 200). So `new_file.json` has no line `cards`, and nothing in this part is in use tonight. The kit can do it, and it has been tested for a file after this one:
 
-- **Nothing has to be typed for it.** The training's kit writes the folder's name into `new_file.json` (`cards`), and from there the config, the settings and the upload get it. The Mac needs `~/abstraction/k200-flopturn`, which the training needed too.
+- **Nothing has to be typed.** The training's kit writes the folder's name into `new_file.json` (`cards`), and from there the config, the settings and the upload get it. The folder has to lie on the Mac, as for the training.
 - **Looked at, command by command** (`test_every_seat_of_a_file_with_card_tables_of_its_own_plays_with_them`): F comes with its own tables wherever it sits. Alone, under the council, with one strong file among five of it, and against fcpa6 and wide-T. The council's models play with the tables of the file
   under them, because a council's name has one file and one folder. `big-tree` keeps `k200` in all its seats, the extra one too.
 - **A mix-up can't stay hidden.** A strategy file holds the checksums of its tables, and the engine refuses to open it with others. The job compares every table on the machine with its sha256 before the first hand.
-- **What it means for the reading: `big-tree` is a stranger to F now,** because it sorts hands in another way. So all four strong files are strangers, and "strangers alone" says the same as "all strong files". No bar and no limit changes. The chances below are drawn with it, and to two digits they are the same as with `k200`.
-- **What it means for the time: nearly nothing.** The council asks the file hand by hand, so it doesn't matter how many groups there are (read in the code). Only the file is larger.
+- **`big-tree` would be a stranger to F then,** because it sorts hands in another way, and "strangers alone" would say the same as "all strong files". No bar and no limit changes, and the chances below stay the same.
+- **It costs nearly no time.** The council asks the file hand by hand, so it doesn't matter how many groups there are (read in the code). Only the file is larger: 16 GB with 1,000 / 550 / 200.
 - **One thing to remember for a later council:** its players of kind W keep a card group in one byte, so their own small files can't have more than 256 groups (`engine/crates/council/src/wrong.rs`). Today's council (kinds G, T, D and R) has no such player, and those files aren't F.
+- **Played small, 16:13 to 16:34 UTC, $0:** a stand-in with 1,000 / 550 / 200 groups, in a tree of its own with shared copies. It sat a few sessions at each of the 28 tables without the outside bot, alone and with today's council, and met both attackers for 34 deals each. No error, no illegal move. Our best bot and the
+  small R+ beside it played the same sessions as in noon's run, to the last digit.
 
-| Room on the machine | Without F | With F's 16 GB | There is |
-| --- | --- | --- | --- |
-| Files on the disk, and BR6's three answers | 93 GB | 109 GB | 140 GB |
-| Files in memory, shared by all programs | 74 GB | 90 GB | 137 GB |
-| The programs' own memory, five at a time | up to 18 GB | up to 18 GB | |
-| **In memory together** | **92 GB** | **108 GB** | **137 GB** |
+**Room on the machine** (worked out, not measured at full size):
 
-Worked out, not measured at full size. A program with the councils took 3.5 GB of its own here, on small files in the trees of `five` and `big-tree`. How much that is hangs on the tree, not on the card groups.
+| | Without F | With `five`, 11 GB | With a file of 16 GB | There is |
+| --- | --- | --- | --- | --- |
+| Files on the disk, and BR6's three answers | 93 GB | 104 GB | 109 GB | 140 GB |
+| Files in memory, shared by all programs | 74 GB | 85 GB | 90 GB | 137 GB |
+| The programs' own memory, five at a time | up to 18 GB | up to 18 GB | up to 18 GB | |
+| **In memory together** | **92 GB** | **103 GB** | **108 GB** | **137 GB** |
+
+A program with the councils took 3.5 GB of its own here, on small files in the trees of `five` and `big-tree`. How much that is hangs on the tree, not on the card groups.
 
 ### Three steps: F with today's council against today's best bot
 
@@ -523,7 +526,7 @@ What it takes for granted: the council adds as much to F as to `big-tree`, what 
 | 2,700 | 0.90 | **0.97** | 0.99 | 0.03 | 15 | $0.37 |
 | 3,600 | 0.92 | 0.99 | 1.00 | 0.01 | 29 | $0.75 |
 
-With 2,700 the run would be 169 to 173 minutes and $4.29 to $4.40. That is under the cap of $4.50, but with less than the quarter of an hour of room that the kit asks for, so the cap would have to be $5.00.
+With 2,700 the run would be 169 to 172 minutes and $4.29 to $4.38. That is under the cap of $4.50, but with less than the quarter of an hour of room that the kit asks for, so the cap would have to be $5.00.
 
 ## Trade-offs
 
