@@ -16,11 +16,15 @@ tail -3 ~/one-tree-dry/reports/steps.txt
 
 | Step | What it runs | Passed if `reports/steps.txt` says | And the report says | Time, estimated |
 | --- | --- | --- | --- | --- |
-| 1 | Builds the trainer from the commit, card tables with 5 groups | `BUILT` | `k5.sha256`: flop `d3e35e5e`, turn `a0282e43`, river `f385e105` at the start of the lines | 5 minutes |
+| 1 | Builds the trainer from the commit, card tables with 5 groups | `BUILT` | The script compares the tables with those of the runs before, by sha256 | 5 minutes |
 | 2 | `rehearse.py` with `wide`, a Spot stop, an empty disk, a last file that doesn't get through at first | `WIDE PASSED` | `report-wide.json`: `outcome.end` is `trained`, `points.at` is 60000, 120000, 210000, `share` is null, there is an `outage` | 35 |
 | 3 | `after.sh`: the small form, the exam's tables, BR6 | `AFTER PASSED` | `after-wide.txt` ends with `AFTER: PASSED` | 15 |
 | 4 | `start.py` with `five` on the real trainer | `FIVE-START PASSED` | `start-five.json`: `places` is 425336075, `resumed_at` 40000 | 5 |
 | 5 | `rehearse.py` with `five`, as step 2 | `FIVE PASSED`, then `THE END` | `report-five.json`: as `wide`'s, but `share` is `spr13` | 35 |
+
+**The first try stopped at step 1 (10:47 UTC), and that was the script's fault, not the kit's:** it asked `abstraction-build check` as well, which also tests how finely single hands are told apart. Tables with only 5 groups can't pass that (7 of 20 checks fail, here too). The tables themselves were the right ones. Mended at 10:50 UTC.
+
+**Step 4 has passed here at 10:49 UTC as well,** in 140 seconds: 425,336,075 places, gone on at round 40,000 in a folder with only the bucket's files (`start-five.json`). My first version of `start.py` gave the trainer an empty list of files to write, and it refused; that is mended too.
 
 **The kit closes after step 4.** Step 5 is the whole run that `LAUNCH.md` asks for before a launch with `five`. It was planned for the afternoon here; there it is done sooner.
 

@@ -21,8 +21,14 @@ if ! had "BUILT"; then
   mkdir -p "$D/wide/src" && git archive --format=tar HEAD engine | tar x -C "$D/wide/src" || exit 1
   (cd "$D/wide/src/engine" && cargo build --release --locked --bin trainer -p trainer && cargo build --release --locked --bin abstraction-build -p abstraction) > "$D/build.txt" 2>&1 || stop "build" "$D/build.txt"
   B="$D/wide/src/engine/target/release"; cp "$B/trainer" "$D/wide/engine-bin"; cp "$B/abstraction-build" "$D/abstraction-build"
-  "$D/abstraction-build" build --buckets 5 --seed 1 --threads 4 --out "$D/k5" > "$D/tables.txt" 2>&1 && "$D/abstraction-build" check "$D/k5" >> "$D/tables.txt" 2>&1 || stop "tables" "$D/tables.txt"
+  "$D/abstraction-build" build --buckets 5 --seed 1 --threads 4 --out "$D/k5" > "$D/tables.txt" 2>&1 || stop "tables" "$D/tables.txt"
+  # The very tables of the runs before. `abstraction-build check` also asks how finely single hands are told apart, and 5 groups can't pass that.
   (cd "$D/k5" && sha256sum flop.abs turn.abs river.abs) > "$O/k5.sha256"
+  cmp "$O/k5.sha256" - > "$D/tables.txt" 2>&1 << 'SUMS' || stop "tables, not those of the runs before" "$D/tables.txt"
+d3e35e5e8ffc6b6fe95c1f05439dd48c7c0cd46a1c37d8cfa46285b64542e77e  flop.abs
+a0282e43f2fc404d58c05e046491dadd6aef8caab27a43b3fb72625d600ea40b  turn.abs
+f385e1058722b4be6c857e813fd2eec3636ff364d1b4493ea2f203dc8c21fc3a  river.abs
+SUMS
   log "BUILT"
 fi
 whole() { # name, form, options
