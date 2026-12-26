@@ -49,10 +49,13 @@ fn main() -> Result<(), String> {
             let read = ReadRules::parse("never-all-in+near-all-in")?;
             let bp = TableBlueprint::open(Path::new(file), Some(Path::new(need("--cards")?)), Load::Map).map_err(|e| e.to_string())?.with_read_rules(read);
             let leaf = need("--shares")?.split(',').filter(|f| !f.is_empty()).map(|f| Shares::load(Path::new(f)).map_err(|e| format!("{f}: {e}")));
-            Some(Arc::new(Tables::new(bp, leaf.collect::<Result<Vec<_>, _>>()?)))
+            Some(Arc::new(Tables::new(bp, leaf.collect::<Result<Vec<_>, _>>()?).alike()))
         }
         None => None,
     };
+    if let Some(s) = &starts {
+        eprintln!("{} flops in the file, {} of them stand for all", s.starts()[0], s.starts()[1]);
+    }
     let maker = match &starts {
         Some(s) => maker.with_starts(s.clone()),
         None => maker,

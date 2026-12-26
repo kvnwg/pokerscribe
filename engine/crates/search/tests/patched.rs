@@ -280,6 +280,35 @@ fn a_shared_file_gives_the_same_patch() {
     assert_eq!(patches[0], patches[1]);
 }
 
+/// Starts of a shared file with the same answers and the same chips behind beside the pot are worth the same share of it, so one stands for all.
+#[test]
+fn one_start_stands_for_its_like() {
+    let [a, b] = shared_and_not();
+    let [again, _] = shared_and_not();
+    let (alone, alike, plain) = (Tables::new(a, vec![]), Tables::new(again, vec![]).alike(), Tables::new(b, vec![]).alike());
+    let [all, stand] = alike.starts();
+    assert!(stand < all, "{stand} of {all}");
+    assert_eq!((alone.starts(), plain.starts()), ([all; 2], [all; 2]), "without the word, and in a file that isn't shared, each is a start of its own");
+    // First under the gun and the button after two raises, with 2.5 blinds from a third player who has folded: one or the other of two, so one start stands for both.
+    let mut other = 0;
+    for line in [&[250, 1, 0, 750, 0, 0, 1, 0][..], &[250, 0, 1, 750, 0, 0, 1, 0], &[250, 1, 0, 1075, 0, 0, 1, 0], &[250, 0, 1, 1075, 0, 0, 1, 0], &[600, 0, 0, 0, 0, 1]] {
+        let state = after(line, &[]);
+        let who = (0..6).find(|&s| !state.is_folded(s)).unwrap();
+        let [x, y] = [&alone, &alike].map(|t| t.flop(&state).expect("a flop of the file"));
+        assert_eq!(x.depth, y.depth);
+        other += usize::from(x.readings != y.readings);
+        assert!((x.readings.iter().map(|r| r.1).sum::<f64>() - y.readings.iter().map(|r| r.1).sum::<f64>()).abs() < 1e-9);
+        let mut far = 0.0f32;
+        for dice in 0..20 {
+            let cards: Vec<[Card; 2]> = (0..6).map(|s| [2 * s as Card, 2 * s as Card + 1]).collect();
+            let [p, q] = [(&alone, &x), (&alike, &y)].map(|(t, f)| t.play(f, &t.deal(&cards, who, dice).unwrap(), dice).unwrap());
+            far = p.iter().zip(&q).fold(far, |m, (p, q)| m.max((p - q).abs()));
+        }
+        assert!(far < 1e-4, "{line:?}: {far} pots");
+    }
+    assert_eq!(other, 2, "one line of each pair is read as the other");
+}
+
 #[test]
 fn a_patch_stays_with_the_file_it_was_made_for() {
     let patch = Patch::new(OURS, FOREIGN, HashMap::new()).unwrap();
