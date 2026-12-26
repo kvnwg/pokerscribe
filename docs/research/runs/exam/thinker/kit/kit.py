@@ -122,7 +122,8 @@ def names_of(cfg, part):
     rival = ["rival"] * bool(cfg.get("rival"))
     # The second candidate sits right behind the first: what the first has thought about, it needn't. An attacker is a stranger to the council, so there it would be the first once more.
     more = ["second"] * bool(cfg.get("second")) + ["still"] * (cfg.get("patch") == "candidate")
-    return {"attack": ["both", *rival], "check": ["thinker"]}.get(part["kind"], ["council", "both", *more, *rival, "same"] + ["cut"] * (part["kind"] != "beside"))
+    # An attacker is counted from the plain file, without the patch. Where today's best has the patch, it sits there too: what he wins more from the patch isn't the thinking's fault.
+    return {"attack": ["both", *rival] + ["council"] * (cfg.get("patch") == "everybody"), "check": ["thinker"]}.get(part["kind"], ["council", "both", *more, *rival, "same"] + ["cut"] * (part["kind"] != "beside"))
 
 
 def best_of(cfg):
@@ -179,7 +180,7 @@ def command(cfg, part, first, count, seeds, program, threads):
         return f"both:{rests}{council(has, more)}|over:{search}@" + (f"patched:blueprint:{file}|{patch_name(cfg)}" if has else f"blueprint:{file}")
 
     mine, all_ = cfg["candidate"], who == "everybody"
-    bots = {"council": council(all_), "both": thinks(who, mine), "still": council(who), "same": "same", "cut": f"cut:{council(False)}", "thinker": f"player:think:{file}"}
+    bots = {"council": council(all_), "both": thinks(who, mine), "still": council(who), "same": "same", "cut": f"cut:{council(all_)}", "thinker": f"player:think:{file}"}
     if cfg.get("rival"):
         bots["rival"] = thinks(all_, cfg["rival"])
     if cfg.get("second"):
@@ -477,7 +478,7 @@ def measured(cfg, got, all_, played=None):
             wrong.append(f"{name}: {odd} times a bot said something else about its hand than it played")
         if "same" in bots and any(arm(r, "same")[k] != v for r in rows for k, v in (("chips", 0), ("ways", [0, 0, 0]), ("forks", 0))):
             wrong.append(f"{name}: the file under a second name didn't read exactly 0")
-        if "both" in bots and "council" in bots:
+        if "both" in bots and part["kind"] != "attack":
             figs[name] = of_sessions(rows, lambda r: arm(r, "both")["ways"][w] - arm(r, best)["ways"][w])
             figs[name + " chips"] = of_sessions(rows, lambda r: arm(r, "both")["chips"] - arm(r, best)["chips"])
             less = lambda a, b: of_sessions(rows, lambda r: arm(r, a)["ways"][w] - arm(r, b)["ways"][w])
@@ -495,7 +496,9 @@ def measured(cfg, got, all_, played=None):
                 ten = sum(x * x for x in sorted(whole, key=abs)[-10:])
                 notes.append((name, 100 * ten / total))
         else:
-            figs[name] = of_sessions(rows, lambda r: r["arms"][0]["ways"][w])
+            # Against the fixed file he is counted from the plain file, as what is known is; against today's best from that one, if it isn't the plain file for him.
+            from_ = "council" if "council" in bots and name not in known(cfg) else None
+            figs[name] = of_sessions(rows, lambda r: r["arms"][0]["ways"][w] - (arm(r, from_)["ways"][w] if from_ else 0.0))
             figs[name + " chips"] = of_sessions(rows, lambda r: r["arms"][0]["chips"])
             figs[name + " apart"] = of_sessions(rows, lambda r: r["arms"][0]["ways"][w] - r["arms"][0]["chips"])
             if "rival" in bots:
@@ -759,8 +762,8 @@ def page(cfg, got, first=False):
                 "This page can refuse the bot and can't let it through. Their parts are played whatever it says, and then the whole page is read once: that one alone is the verdict.", ""]
     hands = lambda n: f"{all_[n]['sessions'] * all_[n]['hands']:,}"
     tries = cfg["tries before"]
-    other = [f"Both bots read the others' bets by `{cfg['read']}`. What is known about today's best over the fixed file, and about `cut` and the attackers, was played with `{cfg['known']['read']}`.",
-             ""] if cfg["read"] != cfg["known"]["read"] else []
+    other = [f"Both bots read the others' bets by `{cfg['read']}`. What is known about today's best over the fixed file, and about `cut` and the attackers, was played with `{cfg['known']['read']}`"
+             + (" and without the big-raise patch." if patched(cfg) else "."), ""] if cfg["read"] != cfg["known"]["read"] else []
     from_ = sorted({h["commit"] for hs, _ in got.values() for h in hs if "commit" in h})
     commits = [f"Played from commit {' and '.join(from_)} on every machine, by programs built from it.", ""] if from_ else []
     as_small = sorted(n for n, x in played_with(got).items() if n in cfg["files"] and x != {cfg["files"][n]["sha256"]})

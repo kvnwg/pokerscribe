@@ -1,6 +1,6 @@
 # The next exam: `D`, the bot that thinks on every street but stays near its book
 
-**Status, 26 December 2026, 13:15 UTC: being prepared, no counted hand is played.** The practice is done and the sizes stand; the review and one more look at an attacker's noise are open. `C`'s exam (the river alone) plays now. $0.
+**Status, 26 December 2026, 13:25 UTC: being prepared, no counted hand is played.** The practice is done; the review, one more look at an attacker's noise and the lab stranger's are open. The kit can start with the big-raise patch in every bot or in none. `C`'s exam (the river alone) plays now. $0.
 
 In plain words: `D` thinks on the flop, the turn and the river. But if its book almost never makes a move with a hand, `D` doesn't make it either. Among five of the outside bot it won 3.50 ± 0.37 more than the plain file, about twice what `C` wins there (`runs/anchored/full/README.md`). It also holds at the weak tables with the council on top (read at 12:51 UTC, below), so it sits this exam.
 
@@ -19,9 +19,16 @@ In plain words: `D` thinks on the flop, the turn and the river. But if its book 
 
 Everything else is `C`'s exam: the same tables, checks, reading of the others' bets and rule, by the same program with `EXAM=D` in front (`kit/settings-D.json`, rows in `kit/rows-D/`). The program reads `C`'s page as before: 180 made-up pages came out the same, letter for letter, from this one and from 1bc86c927.
 
-## Two switches: the new gate sits from the first hand, the patch stays off
+## Two switches: the new gate sits from the first hand, the patch in every bot or in none
 
-**The manager's word, 12:16 UTC:** the gate is on, if the clean clock says that it costs the whole exam at most about a tenth more and the reviewer finds nothing against it. The patch is off: its last question is read about 13:50 UTC, and the start doesn't wait. If its answer and the owner's word for the file are there before the first hand, the manager says which setting is right. After the first hand it stays off for this exam.
+**The gate is on** (the manager, 12:16 UTC), if it costs the whole exam at most about a tenth more (it costs 6 parts in 100, below) and the reviewer finds nothing against it.
+
+**The patch passed its last check at 13:10 UTC** (-0.51 ± 0.56, down to -1.64, where -2 was allowed), and the manager passed on the owner's yes, so today's best bot gets it. For this exam (the manager, 13:14 UTC) that means:
+
+- **Its file is on the machines when everything else is ready:** `"patch": "everybody"`, and the file's whole sha256 under `"files"`. Every bot has it: today's best, `D`, `C`, the one with the new gate, and `cut`. Without the sha256 the kit refuses to begin and says so. Without the file on a machine, that machine plays nothing.
+- **It isn't:** `"patch": null`. Nobody has it, and the exam doesn't wait.
+
+The manager writes the last word before the first hand. After that it doesn't change.
 
 Two other pieces may be ready before `D` sits: the patch for big raises (`runs/preflop_search`, part 7) and the new gate for raises in the council (`runs/council/own_plan`, the council's word `raises=average`). Both can now be put in with one line in `kit/settings-D.json`. Every combination was played on the lab file at three tables: all run, and in none did a hand come out otherwise than its decisions say (`odd` is 0). **With both off, `C`'s page comes out the same as from its closed kit, 180 made-up pages, letter for letter.**
 
@@ -32,9 +39,9 @@ If `D` has the patch and today's best hasn't, a win of the pair says nothing abo
 | Setting | When | What the exam then asks |
 | --- | --- | --- |
 | `"candidate"` | Today's best plays without the patch | `D` has it, in the council's file and in the file from which the search takes the others' hands. **One more bot sits beside it: `D` without its thinking, patch and all.** `D` has to win clearly over that one too, and every limit holds against it too |
-| `"everybody"` | The owner has made the patch part of our best bot | `D`, `C` and the bot without search all have it. The exam judges the thinking alone, and no bot more is needed |
+| `"everybody"` | The owner has made the patch part of our best bot | `D`, `C`, the bot without search and `cut` all have it. The exam judges the thinking alone, and no bot more is needed. fcpa6 sits against today's best too, and his limit is counted from there: what he wins more through the patch itself is no fault of the thinking |
 
-The plain file that all are measured with stays without the patch in both. The extra bot thinks about nothing, so it costs little.
+The plain file that all are measured with stays without the patch in both. The extra bot thinks about nothing, so it costs little. **What is known about today's best over the fixed file R+ was played without the patch,** and the page says so. It counts in one place only: the limits over R+ add `D`'s figure over today's best to it. They are far from tight (today's best is 10 to 20 ahead of R+ at the weak kinds and 1.4 among strong files), so today's best's own line is the one that binds.
 
 ### The new gate: clean, and it can sit from the first hand
 
@@ -91,7 +98,7 @@ The manager asked at 11:00 UTC: what does it cost if the strong tables and the w
 
 fcpa6 keeps his 100,000 hands: his noise was 3.6, so a bot from which he wins no more than from today's best passes him 99 times in 100.
 
-**wide-T's 40,000 hands may be too few.** The plan counted with a noise of 10.6 (85 of 100 harmless bots pass him then). Twelve sessions of 20 hands with `D` say 23, but one session alone makes most of it. At 23, luck would refuse two of three harmless bots. More hands make him kinder to a harmless bot and harder on a bad one. **The rule, written at 13:10 UTC before the longer look:** the two practice machines play 200 sessions of him (4,000 hands, practice seeds, only the noise is taken). He gets the first of 40,000, 80,000 and 120,000 hands with which 90 of 100 harmless bots pass him, and 120,000 if none does. Each 40,000 cost 31 core hours, about 35 minutes on 14 machines.
+**wide-T's 40,000 hands may be too few.** The plan counted with a noise of 10.6 (82 of 100 harmless bots pass him then). Twelve sessions of 20 hands with `D` say 23, but one session alone makes most of it. At 23, luck would refuse seven of ten harmless bots. More hands make him kinder to a harmless bot and harder on a bad one. **The rule, written at 13:10 UTC before the longer look:** the two practice machines play 200 sessions of him (4,000 hands, practice seeds, only the noise is taken). He gets the first of 40,000, 80,000 and 120,000 hands with which 90 of 100 harmless bots pass him, and 120,000 if none does. Each 40,000 cost 31 core hours, about 35 minutes on 14 machines.
 
 ```text
 cd ~/thinker-practice-D && export EXAM=D PRACTICE=1 SMALL=200 W=~/thinker-practice-rows-D-wide && mkdir -p $W && ln -sfn ~/thinker-exam/cards $W/cards

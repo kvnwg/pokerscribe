@@ -538,9 +538,10 @@ def test_the_patch_sits_in_the_candidate_and_in_nobody_else_until_todays_best_ha
     assert f"&patch={one}&kinds=" in council and searcher.split("@")[1].startswith("patched:blueprint:") and searcher.endswith("|" + one)
     assert on["still"] == council and searcher.split("@")[0] == off["both"].split("|")[1].split("@")[0]
     everybody = arms({**two, "patch": "everybody"})
-    assert list(everybody) == list(off) and {k for k in everybody if "&patch=" in everybody[k]} == {"council", "both", "rival"}
+    assert list(everybody) == list(off) and {k for k in everybody if "&patch=" in everybody[k]} == {"council", "both", "rival", "cut"}
     assert "patch" in K.needs({**two, "patch": "candidate"}, part) and "patch" not in K.needs({**two, "patch": "candidate"}, K.parts(two)["check-weak"])
     assert list(arms({**two, "patch": "candidate"}, K.parts(two)["wide-t"])) == ["both", "rival"]
+    assert list(arms({**two, "patch": "everybody"}, K.parts(two)["fcpa6"])) == ["both", "rival", "council"]
     with pytest.raises(SystemExit, match='"patch" in the settings'):
         arms({**two, "patch": "yes"})
     # The plain file is the measuring stick and stays as it is.
@@ -560,6 +561,21 @@ def test_without_a_rival_the_same_settings_give_the_first_exams_page(two, tmp_pa
         assert "passes" in LINE(text) and "`C`" not in text
         assert "don't adopt" in LINE(K.page(*rows(cfg, {"strong": 2.0, "amateur": -4.0})))
     K.command(alone, K.parts(alone)["formula-1"], 0, 4, {"deals": 1000, "players": [1, 2], "people": 3}, "forks", 4)
+
+
+def test_the_attackers_are_counted_from_todays_best_with_its_patch(two):
+    """fcpa6's limit stands against today's best. If that one has the patch, what he wins more from the patch itself is no fault of the thinking. wide-T's stands against the fixed file."""
+    cfg = {**two, "against": "council", "patch": "everybody"}
+    whole, got = rows(cfg, {"strong": 2.0, "fcpa6": 7.0})
+    for name in ("fcpa6", "wide-t"):
+        for r in got[name][1].values():
+            r["arms"][2]["ways"] = [6.0 * r["hands"]] * 3
+    figs = K.measured(whole, got, K.parts(whole))[0]
+    assert abs(figs["fcpa6"].mean - 1.0) < 0.5 and abs(figs["wide-t"].mean) < 0.5
+    text = K.page(whole, got)
+    assert "passes" in LINE(text) and "without the big-raise patch" in text and "Both bots have the big-raise patch" in text
+    # The same rows without the patch: there today's best is the plain file for him, and he wins 7 more.
+    assert "fcpa6" in "".join(K.verdict({**two, "against": "council"}, K.measured(*(lambda c, g: (c, g, K.parts(c)))(*rows({**two, "against": "council"}, {"strong": 2.0, "fcpa6": 7.0})))[0])[1])
 
 
 def LINE(text):
