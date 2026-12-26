@@ -58,7 +58,7 @@ Every figure is an arm minus `mwi`, on the same cards. **Error over several pair
 ## When it is read
 
 - **Once, by `read.py read`, over all pairs that are complete.** At least two.
-- **My machine makes pairs 1 and 5, one after the other,** done by about 09:30 UTC on 26 December (estimated).
+- **My machine makes pairs 1 and 5, one after the other,** done by about 10:15 UTC on 26 December (estimated).
 - **If other machines have started by 08:00 UTC,** the reading waits until they are through, at the latest 15:00 UTC, and then takes what is complete.
 - **The first figures, by 12:00 UTC,** are my own pairs. If others still run, those figures decide nothing and change no rule.
 
@@ -71,6 +71,7 @@ echo 1 > /proc/sys/vm/overcommit_memory
 M=2 nohup bash docs/research/runs/shared_tree/run.sh > ~/shared-tree.txt 2>&1 &
 ```
 
+- **It was tried in full on 26 December, 01:13 to 01:34 UTC,** with trainings of a minute and few hands (seeds 1,319,111 to 1,319,120, never counted): every step ran, no illegal move. One fault came out: a training that starts while the last file is still being written to the disk gets its memory three times slower at first. Now each one waits until the disk is quiet.
 - Nothing else may run beside it, the trainings go by the clock. The same command goes on after a stop.
 - Its lines go to the branch `claude/shared-tree-lines-M`. Pairs 1 and 5 are mine.
 
