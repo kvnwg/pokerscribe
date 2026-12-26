@@ -64,7 +64,7 @@ Trained again with the sealed bot's recipe and rounds (795.7 million, about 90 m
 | `no-stretch` | the menu's sizes only | 1,319,563 |
 | `again-2` | nothing changed, another seed: how much is luck of one training | 1,319,564 |
 
-Each: the four weak tables, 3,000 sessions each (the first of question 2's), `fcpa6` with `own` play 50,000 deals and `wide-t` 11,000 (the first of question 1's), and alone among five of the sealed bot, 3,000 sessions. `again` also without the river solver at the weak tables.
+Each: the four weak tables, 3,000 sessions each (the first of question 2's), `fcpa6` with `own` play 50,000 deals and `wide-t` 11,000 (the first of question 1's), and alone among five of the sealed bot, 3,000 sessions. `again` also without the river solver at the weak tables, and, for the rule in question 4, its state after a third of the rounds and its end under attack with no move dropped (50,000 and 11,000 deals each).
 
 **Which rows the file keeps.** The sealed bot's maker left rarely seen situations out, and didn't write down below how many visits. A practice training of 40 million rounds (seed 1,319,613), scaled up, keeps the sealed file's 76,643 rows at about 2,400 visits, and 79,900 at 2,000.
 A small training spreads its visits a little wider, so the round 2,000 is taken for every bot trained here (`programs/cut.txt`, written before any of them had finished). A group seen fewer than 30 times borrows from its neighbours: that 30 is assumed, the sealed file doesn't show it.
@@ -76,6 +76,14 @@ A small training spreads its visits a little wider, so the round 2,000 is taken 
 `long`: the same recipe, six times the rounds (4,774 million, about 9 hours). `long-400`: the same with 400 card groups in place of 200. Tested as in question 3, and among five of `big-tree`, 5,000 sessions beside the sealed bot and `big-tree` on the same cards. The state after a third (twice the sealed bot's rounds) is kept and tested too.
 
 **"It grows"**: `long` wins more than the sealed bot among five of `big-tree` and at the weak tables by 2.5 errors in at least one and loses clearly in neither, and the attackers don't win clearly more from it. Matches among relatives (five of the sealed bot) are reported and never called strength.
+
+**When the two long trainings start** (written 26 December, 03:56 UTC, before any attacker row was opened; I had seen only the practice run named at the end of this plan). They cost two machines for 12 hours, so they have to earn them. `long` starts only if **both** hold:
+
+1. **It can be made safe.** Either (a) from `clean-0`, the bot with no move dropped, the attackers don't win far more than from `big-tree` on the same deals: the difference minus 2.5 errors is at most 10 (`fcpa6`, each file with its own play before the flop) and at most 20 (`wide-t`).
+   Or (b) growing closes the gap: `again` is attacked twice with no move dropped, as it stood after a third of its rounds (`again-third-0`) and at its end (`again-0`). Say the attackers' win falls by d from the first to the second. Six times the rounds is 1.63 such steps. (b) holds if at each setting the gap of `clean-0` minus 1.63 d is within the limit, and d is over 2.5 errors at every setting where (a) failed.
+2. **There is something to grow.** At the four weak tables together `clean-0` is not clearly behind `big-tree`. If it is, what wins there is rule 4, not the training, and our own file can have rule 4 without any training.
+
+`long-400` starts only after `long` has been read and only if it "grows" by the rule above. If `long` doesn't start, its machines go to what our own file can take over.
 
 ### 5. How does it stand among real strangers?
 
@@ -91,8 +99,9 @@ One free machine a part (`PART=... bash docs/research/runs/quick_bot/programs/he
 | `attack-big`, `attack-big-cut` | 1 | yes | 3 hours, 4 hours |
 | `weak-formula`, `weak-amateur`, `weak-learned`, `weak-folk` | 2 | | 70 minutes each |
 | `weak-big` | 2 | yes | 5 hours |
-| `again`, `again-2`, `no-loose`, `no-stretch` | 3 | | 3.7 hours each |
-| `long`, `long-400` | 4 | only for its last table | 12 hours each |
+| `again` | 3, and the rule for `long` | | 5.5 hours |
+| `again-2`, `no-loose`, `no-stretch` | 3 | | 3.7 hours each |
+| `long`, `long-400` | 4, only by the rule there | only for its last table | 12 hours each |
 | `strangers` | 5 | yes | 3 hours |
 
 ### Seeds, block `quick-bot`

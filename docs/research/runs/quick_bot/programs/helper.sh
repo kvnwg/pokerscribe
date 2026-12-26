@@ -1,8 +1,8 @@
 #!/bin/bash
 # One part of ../README.md on a machine of its own. $0, 4 cores, 15 GB of memory, 15 GB of disk. From the repository's root:
 #   PART=again bash docs/research/runs/quick_bot/programs/helper.sh        (the same command goes on after a stop)
-#   again no-loose no-stretch again-2    trains 90 minutes, then plays about 130: attackers, weak tables, five of the sealed bot
-#   long long-400                        trains 9 hours (state saved every 30 minutes; long-400 needs 25 GB of disk), then plays about 3. With big-tree's file there also among five of it
+#   again no-loose no-stretch again-2    trains 90 minutes, then plays about 130 (again 220): attackers, weak tables, five of the sealed bot
+#   long long-400                        ONLY by the rule in ../README.md, question 4. Trains 9 hours (state saved every 30 minutes; long-400 needs 25 GB of disk), then plays about 3. With big-tree's file there also among five of it
 #   weak-formula weak-amateur weak-learned weak-folk    the sealed bot with less of rule 4: one table each, about 70 minutes
 #   attack                               the attackers against the sealed bot: 95 minutes, and 95 more with less of rule 4
 #   weak-big attack-big                  the same rows for big-tree        needs big-tree's file
@@ -82,7 +82,7 @@ among_big() {
   done
 }
 case $PART in
-  again)      made again 200 1319561 795.7 && tests again 200 && for t in $WEAK; do table again-no-river "$t" "$(bot again-river)&river=off" 0 3000 || exit 1; done;;
+  again)      made again 200 1319561 795.7 --snaps 20 && for x in again-third again; do attack $x-0 fcpa6 "$(bot $x)&clean=0" 0 50000 && attack $x-0 wide-t "$(bot $x)&clean=0" 0 11000 || exit 1; done && tests again 200 && for t in $WEAK; do table again-no-river "$t" "$(bot again-river)&river=off" 0 3000 || exit 1; done;;
   no-loose)   made no-loose 200 1319562 795.7 --loose 0 && tests no-loose 200;;
   no-stretch) made no-stretch 200 1319563 795.7 --stretch off && tests no-stretch 200;;
   again-2)    made again-2 200 1319564 795.7 && tests again-2 200;;
