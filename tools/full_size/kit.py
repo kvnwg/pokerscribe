@@ -121,7 +121,8 @@ class Steps:
         return f"wrote {self.kit.say(f)}, the last file after {cfg['training']['at'][-1]:,} rounds"
 
     def settings(self, conf: str = "") -> str:
-        """The bigger tree's step, the form's own cap if it has one (never over the example's), and the form that this launch trains with."""
+        """The bigger tree's step, the lines that hang on the form (another machine, say), the form's own cap if it has one (never over the
+        example's), and the form that this launch trains with."""
         conf = conf or self.b.CONF
         said, f = self.b.settings(conf), self.kit.form()
         if said != "ready":
@@ -129,13 +130,18 @@ class Steps:
         path = os.path.join(conf, self.b.SETTINGS)
         with open(path, encoding="utf-8") as x:
             lines = x.readlines()
+        for k, v in (self.kit.env(f) if hasattr(self.kit, "env") else {}).items():
+            at = [i for i, line in enumerate(lines) if line.startswith(k + "=")]
+            if len(at) != 1:
+                raise SystemExit(f"{self.b.SETTINGS}.example has {len(at)} lines {k}=, not one: stop")
+            lines[at[0]] = f"{k}={v}\n"
         i = next(i for i, line in enumerate(lines) if line.startswith("BUDGET_USD="))
         cap = float(lines[i].split("=")[1])
         if hasattr(self.kit, "cap"):
             cap = min(cap, self.kit.cap(f))
             lines[i] = f"BUDGET_USD={cap:.2f}\n"
-            with open(path, "w", encoding="utf-8") as x:
-                x.writelines(lines)
+        with open(path, "w", encoding="utf-8") as x:
+            x.writelines(lines)
         return f"ready: {self.kit.say(f)}, cap ${cap:.2f}, from {f['reading']}"
 
     def sources(self, conf: str = "") -> str:

@@ -53,7 +53,7 @@
    "spec": {
     "players": 6,
     "stack_bb": 100,
-    "menu": "spec:pre_hu=2.5x+1.5l,6x+1.5l,a/3x,1.25,2,a/2.25x,1.1,a/a pre_mw=2.5x+1.5l,6x+1.5l,a/3x,1.25,2,a/2.25x,1.1,a/a open_sb=3x+1.5l,6x+1.5l,a flop_hu=m,0.33,0.5,0.75,1,1.5,a/0.75,a/a turn_hu=m,0.5,1,1.5,a/0.75,a/a river_hu=m,0.5,1,1.5,a/0.75,a/a flop_mw=0.5,a/1,a/- turn_mw=0.66,a/1,a/- river_mw=0.66,a/1,a/- limp=merged",
+    "menu": "spec:pre_hu=2.5x+1.5l,6x+1.5l,a/3x,1.25,2,a/2.25x,1.1,a/a pre_mw=2.5x+1.5l,6x+1.5l,a/3x,1.25,2,a/2.25x,1.1,a/a open_sb=3x+1.5l,6x+1.5l,a flop_hu=0.33,0.5,0.75,1,1.5,a/0.75,a/a turn_hu=0.5,1,1.5,a/0.75,a/a river_hu=0.5,1,1.5,a/0.75,a/a flop_mw=0.5,a/1,a/- turn_mw=0.66,a/1,a/- river_mw=0.66,a/1,a/- limp=merged",
     "abstraction": "/opt/pscloud/bundle/files/k200",
     "training": {
      "seed": 1319721,
@@ -89,7 +89,7 @@
   "least_seconds": 600,
   "end_by": 164,
   "change": "menu",
-  "places": 7798495715
+  "places": 6012835315
  },
  "matches": {
   "p1a": {

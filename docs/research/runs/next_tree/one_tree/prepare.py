@@ -8,11 +8,11 @@ sys.path.insert(0, os.path.abspath(os.path.join(HERE, *[".."] * 5)))
 
 from tools.full_size import kit, one_tree  # noqa: E402
 
-STEPS = kit.Steps(HERE, one_tree, "one-tree-1", "one-tree-full.json", lambda f: (one_tree.LENGTH["at"][-1], "the planned rounds"))
+STEPS = kit.Steps(HERE, one_tree, "one-tree-1", "one-tree-full.json", lambda f: (one_tree.AT[-1], "the planned rounds"))
 
 
 def form(which: str, reading: str) -> str:
-    """``wide`` or ``raises``. The lab's trees must be in this checkout, with this kit's sharing and menu."""
+    """``six``, ``six2`` or ``wide``. The lab's trees must be in this checkout, with this kit's sharing and menu."""
     f = {"form": which, "reading": reading}
     one_tree.plan(f)        # refuses a word that it doesn't know
     one_tree.known(f)

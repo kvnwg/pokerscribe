@@ -1,5 +1,5 @@
-"""The one tree's full-size training (tools/full_size/one_tree.py): the config is the next tree's but for the sharing, the tree, the seeds and the
-machine, a trainer that doesn't share is stopped before it trains, and the launch's small steps. What it has in common with the other kits is tested
+"""The one tree's full-size training (tools/full_size/one_tree.py): one word chooses the tree and all that hangs on it, the config is else the next
+tree's, a trainer with another tree is stopped before it trains, and the launch's small steps. What it has in common with the other kits is tested
 in test_weak_seats.py and test_next_tree.py."""
 import importlib.util
 import json
@@ -15,13 +15,14 @@ from tools.full_size import one_tree as MC
 from tools.full_size.tests import test_weak_seats as W
 
 FOLDER = os.path.dirname(MC.FORM)
-RICH6 = {"form": "rich6", "reading": "a page"}
-FORMS = [RICH6, {**RICH6, "form": "rich"}]
+SIX = {"form": "six", "reading": "a page"}
+FORMS = [{**SIX, "form": x} for x in ("six", "six2", "wide")]
 AT = N.LENGTH["short"]["at"]
+each = pytest.mark.parametrize("f", FORMS, ids=lambda f: f["form"])
 
 
 class Machine(W.Machine):
-    plan = staticmethod(lambda: MC.plan(RICH6))
+    plan = staticmethod(lambda: MC.plan())          # the tree in form.json
 
     def __init__(self, tmp):
         super().__init__(tmp)
@@ -37,7 +38,7 @@ def chosen(tmp_path, monkeypatch, f):
 
 @pytest.fixture
 def machine(tmp_path, monkeypatch):
-    chosen(tmp_path, monkeypatch, RICH6)
+    chosen(tmp_path, monkeypatch, SIX)
     return Machine(str(tmp_path))
 
 
@@ -45,7 +46,7 @@ def machine(tmp_path, monkeypatch):
 def trees(tmp_path, monkeypatch):
     """The lab's page, as it has to be."""
     path = tmp_path / "trees.txt"
-    path.write_text(f"mwi own six-mwi\nrich spr13 {MC.RICH}\nrich6 spr13 {MC.RICH6}\n")
+    path.write_text(f"mwi own six-mwi\nsix spr13 {MC.SIX}\nsix2 spr13 {MC.SIX2}\nwide own {N.WIDE}\n")
     monkeypatch.setattr(MC, "TREES", str(path))
     return path
 
@@ -59,25 +60,45 @@ def prepare():
 
 # --- the plan ----------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("f", FORMS)
-def test_it_is_the_next_trees_training_but_shared(f):
-    new, old = MC.plan(f), N.plan({"form": "wide", "length": "short", "reading": "a page"})
+@each
+def test_it_is_the_next_trees_training_but_for_the_tree_and_what_hangs_on_it(f):
+    x, new, old = MC.FORMS[f["form"]], MC.plan(f), N.plan({"form": "wide", "length": "short", "reading": "a page"})
     a, b = new["training"]["trainer"], old["training"]["trainer"]
-    assert a["spec"].pop("share") == "spr13" and "share" not in b["spec"]
-    assert a["spec"].pop("menu") == "spec:" + MC.TREE[f["form"]] and b["spec"].pop("menu") == "spec:" + N.WIDE
+    assert a["spec"].pop("share", None) == {"six": "spr13", "six2": "spr13", "wide": None}[f["form"]] and "share" not in b["spec"]
+    assert a["spec"].pop("menu") == "spec:" + x["menu"] and b["spec"].pop("menu") == "spec:" + N.WIDE
     assert a["spec"]["training"].pop("seed") == 1319721 and b["spec"]["training"].pop("seed")
-    assert (a.pop("every_minutes"), b.pop("every_minutes")) == (30.0, 50.0)     # a save is as quick here as big-tree's was
-    assert a == b and new["training"]["at"] == AT and new["training"]["places"] == MC.SLOTS[f["form"]]
+    assert (a.pop("every_minutes"), b.pop("every_minutes")) == (x["every"], 50.0)
+    assert a == b and new["training"]["at"] == AT
     assert (new["stop"], new["attack"]["stop"]) == (old["stop"], old["attack"]["stop"]) and new["tables"] == old["tables"] and new["files"] == old["files"]
-    seeds = [1319721, *(new["matches"][f"p1{x}"]["seed"] for x in "abcd"), new["attack"]["seed"], new["attack"]["last"]["seed"]]
+    seeds = [1319721, *(new["matches"][f"p1{y}"]["seed"] for y in "abcd"), new["attack"]["seed"], new["attack"]["last"]["seed"]]
     assert seeds == list(range(1319721, 1319728))
 
 
-def test_the_trees_differ_in_the_big_raises_and_the_smallest_bet_alone():
-    a, b = (dict(x.split("=", 1) for x in MC.TREE[k].split(" ")) for k in ("rich", "rich6"))
-    assert set(a) == set(b) and {k: (a[k], b[k]) for k in a if a[k] != b[k]} == {
-        **{f"pre_{x}": ("2.5x+1.5l,a/3x,1.25,a/2.25x,1.1,a/a", "2.5x+1.5l,6x+1.5l,a/3x,1.25,2,a/2.25x,1.1,a/a") for x in ("hu", "mw")},
-        "open_sb": ("3x+1.5l,a", "3x+1.5l,6x+1.5l,a"), **{f"{x}_hu": (a[f"{x}_hu"], "m," + a[f"{x}_hu"]) for x in ("flop", "turn", "river")}}
+def test_wide_is_the_next_trees_own_kit_again():
+    """The last fallback: the same menu, places, machine, time and price as in ../full_size, which had its dry run and two readers."""
+    a, b = MC.plan(FORMS[2]), N.plan({"form": "wide", "length": "short", "reading": "a page"})
+    assert {k: v for k, v in a["training"].items() if k != "trainer"} == {k: v for k, v in b["training"].items() if k != "trainer"}
+    assert (a["memory"], a["match_threads"], a["slots"]) == (b["memory"], b["match_threads"], b["slots"]) and MC.cap(FORMS[2]) == N.LENGTH["short"]["cap"]
+    old = cloud.load(os.path.join(MC.K.RUNS, "next_tree", "full_size", "cloud-next-tree-1.env.example"), environ={}, require_file=True)
+    for k, v in MC.env(FORMS[2]).items():
+        assert k in ("BUDGET_USD", "CHECKPOINT_GB") or str(old.values[k]) == str(type(old.values[k])(v)), k
+
+
+def test_the_trees_differ_from_the_labs_and_from_each_other_where_the_page_says():
+    a, b = (dict(x.split("=", 1) for x in y.split(" ")) for y in (MC.SIX, MC.SIX2))
+    raises = "a/3x,1.25,2,a/2.25x,1.1,a/a"
+    assert a == {**a, "pre_hu": "2.5x+1.5l,6x+1.5l," + raises, "pre_mw": "2.5x+1.5l,6x+1.5l," + raises, "open_sb": "3x+1.5l,6x+1.5l,a", "limp": "merged",
+                 "flop_hu": "0.33,0.5,0.75,1,1.5,a/0.75,a/a"}
+    assert {k: v for k, v in b.items() if a[k] != v} == {k: "2x+1l," + a[k] for k in ("pre_hu", "pre_mw", "open_sb")} and set(a) == set(b)
+
+
+def test_the_places_are_the_engines_own_count():
+    """counts.txt is what the engine printed. Each tree of a plan has to have exactly these, and no two of them are near each other."""
+    with open(os.path.join(FOLDER, "counts.txt")) as x:
+        said = {line.split(" ")[0]: json.loads(line[line.index("["):]) for line in x if "[" in line and not line.startswith("#")}
+    assert {k: tuple(v) for k, v in said.items()} == MC.ACTIONS
+    want = {"six": 6012835315, "six2": 9692556931, "wide": 11379723991}
+    assert {f["form"]: MC.plan(f)["training"]["places"] for f in FORMS} == want == {k: MC.places(k) for k in MC.FORMS}
 
 
 def test_the_committed_config_is_the_plan():
@@ -88,44 +109,54 @@ def test_the_committed_config_is_the_plan():
 def test_no_launch_without_a_form_that_a_reading_chose_and_the_labs_own_tree(trees):
     for f in FORMS:
         assert MC.same_plan(MC.launch(f), MC.plan(f))
-    for f in ({"form": None, "reading": None}, {**RICH6, "reading": None}):
+    for f in ({"form": None, "reading": None}, {**SIX, "reading": None}):
         with pytest.raises(SystemExit, match="isn't chosen yet"):
             MC.launch(f)
-    with pytest.raises(SystemExit, match="a form out of rich6, rich"):
-        MC.launch({**RICH6, "form": "lean"})
+    with pytest.raises(SystemExit, match="a form out of six, six2, wide"):
+        MC.launch({**SIX, "form": "lean"})
     whole = trees.read_text()
-    for wrong in (whole.replace("6x+1.5l", "5x+1.5l"), whole.replace("rich6 spr13", "rich6 own")):
+    for wrong in (whole.replace("6x+1.5l", "5x+1.5l"), whole.replace("six spr13", "six own")):
         trees.write_text(wrong)
-        with pytest.raises(SystemExit, match="has no `rich6` with this kit's sharing and menu"):
-            MC.launch(RICH6)
+        with pytest.raises(SystemExit, match="has no `six` with this kit's sharing and menu"):
+            MC.launch(SIX)
     trees.unlink()
     with pytest.raises(SystemExit, match="the lab read another tree"):
-        MC.launch(RICH6)
+        MC.launch(SIX)
 
 
-def test_the_labs_page_has_this_kits_trees_once_it_is_here():
-    if os.path.exists(MC.TREES):
-        MC.known(FORMS[0]), MC.known(FORMS[1])
+def test_a_tree_that_stands_on_the_labs_page_is_this_kits():
+    for f in FORMS:
+        if MC.lab_tree(f["form"]):
+            MC.known(f)
 
 
 # --- the run -----------------------------------------------------------------------------------
 
-def test_the_whole_run(machine):
-    r = machine.run(FAKE_PLACES=MC.SLOTS["rich6"], FAKE_TIES="plain=0.6,p1=0.2,p2=0.5,p3=0.7", FAKE_ATTACK="plain=20,p1=24,p2=23,p3=22", FAKE_LAST="plain=50,p1=99,p2=99,p3=41", FAKE_LBR6_SD=2)
+@each
+def test_the_whole_run(tmp_path, monkeypatch, f):
+    chosen(tmp_path, monkeypatch, f)
+    machine, x = Machine(str(tmp_path)), MC.FORMS[f["form"]]
+    r = machine.run(FAKE_PLACES=MC.places(f["form"]), FAKE_TIES="plain=0.6,p1=0.2,p2=0.5,p3=0.7", FAKE_ATTACK="plain=20,p1=24,p2=23,p3=22", FAKE_LAST="plain=50,p1=99,p2=99,p3=41", FAKE_LBR6_SD=2)
     assert r.returncode == 0, r.err
     s = machine.read("summary")
     assert s["outcome"] == {"end": "trained", "exam": f"one-tree-{AT[-1]}.bps"} and s["kind"] == "one-tree" and s["points"]["at"] == AT
-    for leg in ("start", "p1", "p2", "p3"):     # every start of the trainer is told to share
-        x = machine.leg(leg)
-        assert x["spec"]["menu"] == "spec:" + MC.RICH6 and x["spec"]["share"] == "spr13" and x["stage_prefix"] == "one-tree"
+    for leg in ("start", "p1", "p2", "p3"):     # every start of the trainer is told the tree, and to share or not
+        y = machine.leg(leg)
+        assert y["spec"]["menu"] == "spec:" + x["menu"] and y["spec"].get("share") == x["share"] and y["stage_prefix"] == "one-tree"
     text = prepare().STEPS.result(machine.dir)
     assert f"For the exam: one-tree-{AT[-1]}.bps" in text and "NO EXAM" not in text
 
 
-def test_a_trainer_that_does_not_share_is_stopped_before_it_trains(machine):
-    """Without sharing the same menu has 22.8 billion places, three times as many."""
-    r = machine.run(FAKE_PLACES=22810000000)
-    assert r.returncode == 2 and "isn't the one that was asked for" in r.err and "not 7,798,495,715" in r.err and not machine.calls("train")
+@each
+def test_a_trainer_with_another_tree_is_stopped_before_it_trains(tmp_path, monkeypatch, f):
+    """The other forms, big-tree's tree, and the same menu with a copy for every line: 13.2 billion places for `six`, 25.4 for `six2`."""
+    chosen(tmp_path, monkeypatch, f)
+    others = {MC.places(k) for k in MC.FORMS if k != f["form"]} | {8250834215} | {"six": {13210000000}, "six2": {25350000000}, "wide": {5810000000}}[f["form"]]
+    for i, n in enumerate(sorted(others)):
+        os.mkdir(tmp_path / str(i))
+        machine = Machine(str(tmp_path / str(i)))
+        r = machine.run(FAKE_PLACES=n)
+        assert r.returncode == 2 and "isn't the one that was asked for" in r.err and f"not {MC.places(f['form']):,}" in r.err and not machine.calls("train"), n
 
 
 # --- the launch's small steps ------------------------------------------------------------------
@@ -144,53 +175,92 @@ def steps(tmp_path, monkeypatch, trees):
     return prep
 
 
-def test_the_form_goes_in_once_a_reading_is_named_and_the_settings_pass(steps):
-    assert "NOTHING WRITTEN" in steps.form("rich6", " ") and MC.form()["form"] is None
+@each
+def test_the_form_goes_in_once_a_reading_is_named_and_the_settings_pass(steps, f):
+    name, x = f["form"], MC.FORMS[f["form"]]
+    assert "NOTHING WRITTEN" in steps.form(name, " ") and MC.form()["form"] is None
     with pytest.raises(SystemExit, match="isn't chosen yet"):
         steps.STEPS.settings(steps.conf)
     with pytest.raises(SystemExit, match="a form out of"):
         steps.form("lean", "a page")
-    assert steps.form("rich", "a page") == "wrote the tree `rich`, shared after the flop, the last file after 817,750,000 rounds"
-    assert steps.STEPS.settings(steps.conf) == "ready: the tree `rich`, shared after the flop, cap $6.00, from a page"
+    said = f"the tree `{name}`, {'shared after the flop' if x['share'] else 'every line its own copy'}, on {x['machine']['MACHINE_TYPE']}"
+    assert steps.form(name, "a page") == f"wrote {said}, the last file after 817,750,000 rounds"
+    assert steps.STEPS.settings(steps.conf) == f"ready: {said}, cap ${x['cap']:.2f}, from a page"
     s = cloud.load(os.path.join(steps.conf, "cloud-one-tree-1.env"), environ={}, require_file=True)
-    assert s.problems(for_launch=False) == [] and (s.RUN_NAME, s.BUDGET_USD, s.MACHINE_TYPE) == ("one-tree-1", 6.0, "c4a-highcpu-64")
+    assert s.problems(for_launch=False) == [] and s.RUN_NAME == "one-tree-1"
+    assert {k: str(s.values[k]) for k in MC.env(f)} == {k: str(type(s.values[k])(v)) for k, v in MC.env(f).items()}
     assert s.spot and s.TERMINATION_ACTION == "STOP" and s.DELETE_WHEN_FINISHED is True and s.TRAINER_PYTHON_MODULE == J.main.__module__
     assert (s.TRAINER_CARGO_BIN, s.TRAINER_CARGO_PACKAGE) == ("trainer", "trainer")
-    assert {"log.jsonl", "stages.jsonl", "one-tree-*.bps", "s1b-bp2-*"} == set(s.artifact_patterns)
     cfg = json.load(open(s.TRAINER_CONFIG))
     J.check_config(cfg)
-    assert cfg["training"]["places"] == MC.SLOTS["rich"]
+    assert cfg["training"]["places"] == MC.places(name)
     assert "stop" in steps.STEPS.settings(steps.conf)       # never written over
 
 
-def example():
-    return cloud.load(os.path.join(FOLDER, "cloud-one-tree-1.env.example"), environ={}, require_file=True)
+def test_a_line_that_the_settings_lack_is_no_quiet_loss(steps):
+    path = os.path.join(steps.STEPS.b.HERE, "cloud-one-tree-1.env.example")
+    with open(path) as x:
+        text = x.read()
+    with open(path, "w") as x:
+        x.write(text.replace("\nCHECKPOINT_GB=", "\n#CHECKPOINT_GB="))
+    steps.form("six2", "a page")
+    with pytest.raises(SystemExit, match="has 0 lines CHECKPOINT_GB=, not one"):
+        steps.STEPS.settings(steps.conf)
 
 
-def test_the_disk_and_the_memory_hold_it():
-    s, slots, c = example(), max(MC.SLOTS.values()), MC.plan(RICH6)
-    assert 12 * slots / 1e9 <= s.CHECKPOINT_GB < 12 * slots / 1e9 + 1
-    assert s.disk_needed_gb() <= s.DISK_SIZE_GB == 350 and s.CHECKPOINTS_ON_DISK == 2
+def settings(f, tmp_path):
+    """The form's settings, as `prepare.py settings` fills them."""
+    with open(os.path.join(FOLDER, "cloud-one-tree-1.env.example")) as x:
+        lines = [f"{k}={MC.env(f).get(k, v)}\n" for k, v in (y.rstrip("\n").split("=", 1) for y in x if "=" in y and not y.startswith("#"))]
+    (tmp_path / "s.env").write_text("".join(lines))
+    return cloud.load(str(tmp_path / "s.env"), environ={}, require_file=True)
+
+
+def test_the_committed_settings_are_the_first_forms(tmp_path):
+    s = cloud.load(os.path.join(FOLDER, "cloud-one-tree-1.env.example"), environ={}, require_file=True)
+    assert s.values == {**settings(SIX, tmp_path).values} and MC.FIRST == "six"
+
+
+def test_the_bucket_gets_everything_that_a_new_machine_needs(tmp_path):
+    """The first dry run (26 December 2026): a shared tree's saved state is refused without the trainer's groups.json, and it wasn't uploaded."""
+    assert {"log.jsonl", "stages.jsonl", "groups.json", "one-tree-*.bps", "s1b-bp2-*"} == set(settings(SIX, tmp_path).artifact_patterns)
+
+
+@each
+def test_the_disk_and_the_memory_hold_it(tmp_path, f):
+    s, places, c = settings(f, tmp_path), MC.places(f["form"]), MC.plan(f)
+    holds, copies = MC.HOLDS[s.MACHINE_TYPE], c["slots"] // c["match_threads"]
+    assert 12 * places / 1e9 <= s.CHECKPOINT_GB < 12 * places / 1e9 + 1
+    fetched = (16501669795 + 5881958700) / 1e9
+    assert 3 * 2 * places / 1e9 + fetched <= s.ARTIFACTS_GB < 3 * 2 * places / 1e9 + fetched + 2
+    assert s.disk_needed_gb() <= s.DISK_SIZE_GB <= 500 and s.CHECKPOINTS_ON_DISK == 2
     assert s.CHECKPOINT_GB * 1000 / s.DISK_THROUGHPUT_MBPS < 0.6 * s.PREEMPTION_NOTICE_SECONDS      # a save fits into Google's notice
-    assert s.CHECKPOINT_GB < 99.1                   # big-tree's, which ran on this machine with 110.8 GB at the most
-    # A process takes 4.7 GB with this tree (dry_run/README.md) and gets a quarter to spare (tools/s1b_r0s/job.py). 16 of them use all 64 cores, and
-    # the machine has 134.8 GB as the system counts it.
-    assert c["match_threads"] == 4 and c["slots"] // c["match_threads"] == 16
-    assert 1.25 * c["memory"]["shard_gb"]["arena"] * 16 + c["memory"]["reserve_gb"] < 134.8
-    assert c["memory"]["reserve_gb"] > (2 * slots + 16501669795 + 5881958700) / 1e9         # the three files, mapped
+    assert 12 * places / 1e9 + 14 < s.TRAINER_MEMORY_GB < holds - 10        # big-tree took 11.8 GB beside its numbers
+    assert copies * c["match_threads"] == 64        # all cores, each process with a quarter to spare (tools/s1b_r0s/job.py)
+    assert 1.25 * c["memory"]["shard_gb"]["arena"] * copies + c["memory"]["reserve_gb"] < holds
+    assert c["memory"]["reserve_gb"] > 2 * places / 1e9 + fetched           # the three files, mapped
 
 
-def test_the_time_and_the_price():
+# Of big-tree's rounds a second, one_tree/README.md, "Time and price". `wide` made 0.61 to 0.75 in the longer look's four pairs.
+SPEED = {"six": 0.70, "six2": 0.55, "wide": 0.70}
+DEAREST = {"c4a-highcpu-64": 1.50, "c4a-standard-64": 1.74}         # what LAUNCH.md, step 4, lets through
+# Minutes before the last training is over: the build and the files, four starts of the trainer, two files with their matches and three files' attacks.
+BEFORE = {"six": 19 + 19 + 14 + 11, "six2": 19 + 27 + 14 + 11, "wide": 19 + 27 + 9 + 7.5}
+
+
+@each
+def test_the_time_and_the_price(tmp_path, f):
     """All training ends early enough for the last file, its matches and the uploads, and the speed that is expected trains every round."""
-    s, x = example(), MC.LENGTH
-    hour = 1.50 + s.SPOT_IP_PRICE_PER_HOUR + s.disk_price_per_hour          # the dearest machine that LAUNCH.md, step 4, lets through
-    assert s.SPOT_PRICE_PER_HOUR < 1.50 and x["cap"] == s.BUDGET_USD
-    cap = 60 * x["cap"] / hour
-    # Minutes. After a training that the time cut off: its save, one more start with the file and a save, the matches, fcpa6 and the other attacker.
-    after = 1 + 6 + 7 + 4 + 4
-    assert after <= J.AFTER / 60 and x["end_by"] + J.AFTER / 60 <= cap - s.BUDGET_MARGIN_MINUTES
-    assert x["end_by"] + 1 + (s.CHECKPOINT_GB + 16) * 1000 / 75 / 60 < cap      # the last save and file going up
-    # Before the last training is over: the build and the files, four starts of the trainer, two files, two files' matches, three files' attacks.
-    for_training = 60 * (x["end_by"] - 19 - 19 - 14 - 11)
-    assert x["at"][-1] < 0.70 * 198613 * for_training
-    assert 0.55 < x["slowest"] * for_training / x["at"][-1] < 0.67           # the slowest run that no stop ends: `result` asks about its file (ENOUGH)
+    s, x = settings(f, tmp_path), MC.FORMS[f["form"]]
+    fixed = s.SPOT_IP_PRICE_PER_HOUR + s.disk_price_per_hour
+    today, dearest = (60 * x["cap"] / (price + fixed) for price in (s.SPOT_PRICE_PER_HOUR, DEAREST[s.MACHINE_TYPE]))        # minutes under the cap
+    assert dearest < today and x["cap"] == s.BUDGET_USD < 10        # over 10 dollars a plan needs a review of its own
+    # After a training that the time cut off: its save, one more start with the file and a save, the matches, fcpa6 and the other attacker.
+    after = 1.5 + 9 + 4.5 + 2.5 + 2.5 if x["match"][0] == 2 else 1 + 6 + 7 + 4 + 4
+    assert after <= J.AFTER / 60 and x["end_by"] + J.AFTER / 60 <= today - s.BUDGET_MARGIN_MINUTES and x["end_by"] + after <= dearest - s.BUDGET_MARGIN_MINUTES
+    last = (s.CHECKPOINT_GB + 2 * MC.places(f["form"]) / 1e9) * 1000 / 75 / 60          # the last save and file going up
+    assert x["end_by"] + 1.5 + last < dearest and last < s.BUDGET_MARGIN_MINUTES
+    seconds = 60 * (x["end_by"] - BEFORE[f["form"]])
+    assert AT[-1] < SPEED[f["form"]] * 198613 * seconds
+    assert 0.55 < x["slowest"] * seconds / AT[-1] < 0.67                # the slowest run that no stop ends: `result` asks about its file (ENOUGH)
+    assert 1.1 < x["slowest_start"] / x["slowest"] < 1.16 and x["slowest"] < 0.75 * SPEED[f["form"]] * 198613       # and no stop for a slow hour
