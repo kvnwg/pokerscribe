@@ -67,7 +67,9 @@ Every figure is `six` minus `wide`, both after 160 minutes, on the same cards. T
 - **Machine 4 stops `six`** (its training had begun again at 08:49 after a restart) and trains `five` at once. **Machines 2 and 3** finish training `six`. If the manager sends the second command, they train and play `five` next, and the games of `six` come after that.
 - **`five`'s rule doesn't change:** three machines, the same deals, one reading.
 - **`six` then has two machines, and its rule asks for three. So its long test gets no answer,** its figures are only shown. The quick test has already taken it out.
-- **`six-nearest` has two machines too.** If it holds the four points there, machine 4 trains `six` after all, and then come the fresh cards as written below. It can't step in on two.
+- **`six-nearest` is dropped too** (the manager, 09:38, before a hand of it was played): the first raise to 6 is out for good after the quick test and the learners' look (`GAIN.md`). `readings.sh` isn't played. So nothing is left of `six` but its long rows, which are only shown.
+
+**Point 5 for `five`: who plays it, written at 11:00 UTC before a hand that counts.** `habits_long.sh` on machines 2, 3 and 4, with main's own program (242b9a527 has the habits and the shared trees), 60 table numbers of 500 hands on each file, the same cards for both. Read by `habits_long.py`. Tried on machine 1's young files with 4 table numbers, so the direction there has been seen (re-raises +1.7 from today's tree, -0.6 from `five`). The rule was fixed at 08:16, before that. **All that is needed for the last step stands on [`LAST_WORD.md`](LAST_WORD.md),** still empty.
 
 **Which tree is proposed, in this order:**
 
@@ -91,7 +93,7 @@ Every figure is `six` minus `wide`, both after 160 minutes, on the same cards. T
 
 - **Step 1: `six` is 15 errors behind `five` at the weak tables. The 6 goes out.** Step 2: `five` isn't behind `rich`. **`five` stays.**
 - **So `six` as it stands can't be proposed any more, whatever its long test says.** `five` goes first now (above).
-- **`six` still finishes its training on machines 2 and 3.** `six-nearest` keeps its way in: if the 6 costs so much because ordinary raises to 3 or 4 are read as a 6, that reading may give most of it back. `readings.sh quick` says so in about 25 minutes.
+- **`six` still finishes its training on machines 2 and 3.** Whether another reading of raises to 3 or 4 would give the loss back isn't tried any more (above).
 - **What the 6 is good for is real too:** the attacker who holds the whole file and bets any size wins 64 ± 6 less when the file knows the 6. That is the price of leaving it out, and the hole for a large first raise stays open.
 - **The re-raise of 2 pots costs nothing that shows,** and wide-T wins 41 ± 6 less with it.
 - Shown, no rule: against today's tree `five` holds four of the first test's five points. It is ahead by 3.0 errors among strangers, but at `third` only by 1.1 (2 asked).
@@ -111,6 +113,8 @@ Every figure is `six` minus `wide`, both after 160 minutes, on the same cards. T
 - 40 minutes with 60 card groups are a young file. A bigger tree looks worse there than it will be. So this test may drop the 6 wrongly, but hardly keep it wrongly.
 
 ## Which reading of foreign bets decides what
+
+**Overtaken at 09:38 UTC on 26 December:** the 6 is out for good, so the other readings aren't played. The plain reading decides, as written.
 
 **Written on 26 December 2026 at 07:04 UTC, before a row of either test existed.** A file must read a bet that it doesn't know as one that it knows. Every rule on this page stands on **the plain reading**, `read=never-all-in+near-all-in`, for all files alike. It draws lots between the two nearest sizes.
 
@@ -156,6 +160,7 @@ STOP_SIX=trained M=2 setsid nohup bash docs/research/runs/shared_tree/five_long.
 sleep 30; tail -3 ~/five-long.txt     # says "train five", or what is missing
 ```
 
+- **The way of machines 2 and 3 (`STOP_SIX=trained`) was tried from 09:25 to 09:38 UTC** in the same miniature, from the first line to the last: it waited, stopped `six_long.sh` before its games, trained and played `five`, and then `six_long.sh` played its own games. The way of machine 4 (`STOP_SIX=now`) worked there for real at 09:22.
 - **Tried on 26 December, 08:31 to 08:51 UTC,** in a miniature of the longer lab with the practice seeds: `six_long.sh` with its new tree from the build to the end, then `five_long.sh` with its training, every table, both attackers and the curve. The old hands came out digit for digit, no illegal move.
 
 **The quick test,** on machines 2 and 4 of `PLAN.md` once `run.sh` has said "finished" (mine is number 1), from the checkout of `claude/shared-tree-lines-2` or `-4`. About 2 hours (estimated):
@@ -202,3 +207,4 @@ The trainings: nothing else may run beside them, the trainings go by the clock. 
 - **Quick test:** `PLAN.md`'s S = 1,319,041 + 12 (M - 1): trainings `six` S+10 and `five` S+11, both held until now. Cards as in `PLAN.md`.
 - **Readings:** the cards of the test they stand beside. If the run on fresh cards is needed, machine M (2 to 4) takes S = 1,319,092 + 4 (M - 2): deals S, weak tables S+1, fcpa6 S+2, wide-T S+3.
 - 1,319,089 to 1,319,091 are the learners' (`GAIN.md`), 1,319,104 to 1,319,110 held.
+- Point 5: 1,319,092 to 1,319,094 (machines 2 to 4), practice 1,319,111. They had been kept for `six-nearest`'s fresh cards, which are not played any more.
