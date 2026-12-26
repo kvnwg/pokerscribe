@@ -36,11 +36,12 @@ In plain words: this folder lets ten small free computers sit one exam together.
 | What | Where | Then |
 | --- | --- | --- |
 | Another search, for example with `&known=0.01` | `"candidate"`, `"searcher"` | One word in one line. Then the practice below, for its hours |
-| A mend that today's best doesn't have, for example the reading `never-all-in+near-all-in+tiny-check`, or another council | `"candidate"`, `"read"` or `"council"` | One more bot sits at every table by itself: the candidate without search, called `mended`. The page gets a column that says what of the win is the mend's |
-| The second mend against tiny bets, `small:` (06:26 UTC, `claude/people-kind-1`) | Nowhere yet | It exists only in the program that measured it (`engine/crates/abr6`), not as a reading of the file. To sit here it must first become one, like `tiny-check`, with its test. Then it is a word in `"read"`, as in the line above |
+| A mend that today's best doesn't have, for example the reading `never-all-in+near-all-in+tiny-check` or `...+tiny-bets` (both are in this engine), or another council | `"candidate"`, `"read"` or `"council"` | One more bot sits at every table by itself: the candidate without search, called `mended`. The page gets a column that says what of the win is the mend's |
 | A mend that both have | The same words in `"read"` or `"council"` at the top too | Then today's best is another bot than the one adopted on 25 December, and its known figures over R+ (`"known"`) aren't its own any more. Better not |
 
 **What stays today's best, whatever the candidate has:** the plain file that plays on in every play-out, the attackers' other half and their play before the flop, `cut`, the quick bot of the three checks, and the known figures over R+. The counting doesn't mind if the candidate's file answers otherwise than the plain one: it looks at every decision where the bot's chances differ from the plain file's, whatever the reason. Tested in `test_thinker_kit.py`, and played through once on lab files with `known=0.01` and `tiny-check` together.
+
+**With `tiny-check` or `tiny-bets` only from the commit of 26 December, about 07:45 UTC, or later.** The engine before it had `tiny-check` with a fault, found and mended by `claude/people-kind-1` at 06:41 UTC: when somebody had checked, the next one bet tiny and a third one called, the file lost the thread of the hand. Without one of these words in its name the file plays as before.
 
 **One thing outside the kit changes with it:** the test against somebody who fools the council's notes (`runs/one_bot/safety.sh`) names the bot in its own lines. It has to be played with the candidate that sits here.
 
