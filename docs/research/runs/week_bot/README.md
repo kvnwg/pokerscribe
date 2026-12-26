@@ -7,7 +7,7 @@
 An AI that had seen nothing of how our bot plays built its own poker bot in two hours. Then the two played.
 
 - **One newcomer among five of ours: ours is ahead, by a little.** The newcomer loses 1.7 blinds per 100 hands. That is sure: we played 7 million hands.
-- **One of ours among five newcomers: nobody is ahead.** Ours should win there if it were really better, and it doesn't (it stands at -0.7, which is too small to be sure of either way).
+- **One of ours among five newcomers: nobody is ahead.** Ours should win there if it were really better, and it doesn't (-0.5 in 3.6 million hands, too close to 0 to say who is better).
 - **Weak players at the table: our bare bot is behind.** The newcomer wins more than it at three kinds of weak players out of four. That is bad for us, and it is sure.
 - **Our bot with its helper (the "council", which spots weak players) wins more than the bare one, and that saves us.** Before the house takes its cut, it and the newcomer are about level: each is
   clearly better at one table. After the house's cut ours is ahead, by about 6 blinds per 100 hands on average, because the newcomer plays more hands and pays more. It is still behind at one table.
@@ -17,7 +17,7 @@ An AI that had seen nothing of how our bot plays built its own poker bot in two 
 | Who wins more, in blinds per 100 hands | Newcomer | Ours, bare | Ours with helper | Ahead |
 |---|---:|---:|---:|---|
 | Among five of our bare bot | -1.7 | 0 | not played | **ours**, a little |
-| One of ours among five newcomers | 0 | -0.7 | not played | nobody |
+| One of ours among five newcomers | not measured | -0.5 | not played | nobody |
 | Weak players, average of four kinds | 38.5 | 26.0 | 40.5 | too close to call |
 | The same, after the house's cut | 25.4 | 17.8 | 31.8 | **ours with helper** |
 
@@ -36,7 +36,7 @@ Everything is in bb/100 (big blinds won per 100 hands) with one standard error. 
 | our file, the same cards (a check, must be near 0) | our file | -0.38 ± 0.36 | 7,200,000 | as it must be |
 | the week bot (first, short test) | our file | -0.40 ± 1.17 | 720,000 | too short to tell |
 | the week bot | our file with the council | -1.84 ± 2.53 | 150,000 | too short to tell |
-| **our file (long test, 5 of 6 parts, the last one is running)** | the week bot | **-0.74 ± 0.56** | 3,000,000 | nobody ahead |
+| **our file (long test)** | the week bot | **-0.52 ± 0.51** | 3,600,000 | nobody ahead |
 | our file (first, short test) | the week bot | +1.82 ± 2.35 | 180,000 | too short to tell |
 | our file with the council | the week bot | +2.32 ± 2.34 | 180,000 | too short to tell |
 | the play table's small bot | our file | -6.70 ± 1.07 | 720,000 | clear: much weaker |
@@ -134,6 +134,7 @@ choice before the flop.
   the council's kind of work.
 - **Once both are in, we aren't behind**: with the council our figure in those hands is better at three tables of four, clearly only at the amateur one (9.7 ± 1.9).
 
+- A finer split of these tables by first different move was planned as an extra and not played: the machine was needed for other work.
 - **Why our council folds them**: it imagines us playing on by four simple plans, not by our file. [why/README.md](why/README.md) has the whole answer.
 
 ### Its 20 largest losses to us
@@ -151,6 +152,31 @@ So where it goes wrong, it goes wrong by being too brave with one pair or nothin
 **Yes, I think so, for the tables of strong players.** It was made without knowing ours, sorts its cards in its own way, trained by itself, uses other bet sizes and is strong enough: 1.7 behind, where the small bot is 6.7
 behind. It answers in 2 thousandths of a second on average, never failed, and showed us two things our own relatives can't (the folds, and the answer to larger re-raises). Against it: it needs its own server beside the exam, and it is a
 little weaker than ours, so beating it is less than beating the outside bot (which wins 1.27 ± 0.31 from five of ours). It is a third voice, not a replacement. Whether it goes in is not decided here.
+
+## What is certain, what isn't, and what our bot should take from it
+
+**Certain** (at least 2.5 errors, planned beforehand):
+
+- One week bot among five of ours loses: -1.74 ± 0.37.
+- At three kinds of weak players out of four our file alone wins less than the week bot, by 14 to 30.
+- With the council, the week bot is ahead at the formula table (+11.7 ± 2.1) and we are at the amateur one (20.9 ± 2.8).
+- The trick with the tiny bet turns our file's gain into a loss, and not the week bot's.
+- A table of five of ours tells a much weaker bot (the small one) from a good one.
+
+**Not certain:**
+
+- Who is ahead when one of ours sits among five week bots (-0.52 ± 0.51): no lead of ours can be seen, and none of theirs either.
+- Who is ahead at weak tables as a whole. The averages were not planned and hang on which four kinds we have.
+- Why its larger re-raises from the blinds pay: a better size, or a hole in our answer to it.
+- What it does better after the flop. The sum is clear (+1.22 ± 0.20), the single habits are hints.
+
+**What our bot should take from it**, most useful first. These are proposals; each needs its own test before anything changes:
+
+1. **Let the council imagine us as we are.** It thinks we'd play on by simple plans, and so folds hands that win. The fix is already being tested by the council's author.
+2. **Close the hole for tiny bets.** Two very different bots fall for it, ours the most, so that people find it is likely.
+3. **Learn the larger re-raise from the blinds.** Give our training that size (9 to 10 blinds) in the small and big blind. If it was a hole in our answer, that closes it; if it is the better size, we get it.
+4. **Test among strangers, not only among our own.** We looked better among five of ours than among five of theirs. A lead at our own table alone isn't strength.
+5. **Keep what works**: our folds to re-raises, and staying out behind a raise or a limp. That is where the week bot loses its money to us.
 
 ## What this can't say
 
