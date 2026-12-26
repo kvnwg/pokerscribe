@@ -1183,6 +1183,14 @@
       "date": "2026-12-25"
     },
     {
+      "name": "next-tree-learners",
+      "milestone": "later",
+      "seeds": [1319711, 1319730],
+      "use": "Does the bigger tree close the hole that learners find? At $0 (docs/research/runs/next_tree/learners/README.md): trainings 1,319,711 and 1,319,712, the hands to judge on 1,319,713, the everyday people's cards 1,319,714, practice, never counted, 1,319,729 and 1,319,730, the rest held. The people are the folk's open ones of 1,317,857. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/next_tree/learners/README.md",
+      "date": "2026-12-26"
+    },
+    {
       "name": "adapting",
       "milestone": "later",
       "seeds": [1319241, 1319280],
