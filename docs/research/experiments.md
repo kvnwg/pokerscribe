@@ -13134,6 +13134,58 @@ The play table takes the word at once. An engine module from before today counts
 - **Read in two steps.** A first page without our two older strangers (their files wait for the owner's computer) can refuse the bot and can't pass it. Then the whole page, once: that is the verdict. The two steps were written down at 10:46 UTC, four minutes after the start, before anybody had opened a row.
 - **Next in line: `D`,** the same on every street (`D.md`): deals 1,319,791 to 1,319,820, weak players 1,316,727 and 1,316,728.
 
+## The one-week bot, final answer: our file alone is hardly better (26 Dec 2026, $0)
+
+**`runs/week_bot/README.md` (page closed at 12:02 UTC).** An AI that knew nothing of our bot built one alone in two hours. bb/100, one standard error:
+
+| | |
+| --- | --- |
+| It, among five of our file | **-1.74 ± 0.37** (7.2 million hands) |
+| Our file, among five of it | **-0.52 ± 0.51** (3.6 million): no win, though a truly better bot should win there too |
+| Four weak kinds, less rake: our best bot less it | +6.4 ± 1.3 on average, clearly ahead at two, clearly behind at one (formula, -7.8 ± 2.1) |
+| Four weak kinds: our file alone less it | behind at three of four |
+
+So "ours is better than a quick bot" holds for a table full of ours and for the bot with its council after rake, not in general. What closes the gap is being measured: the two bots that think among five of it (same branch, about 14:30 UTC), and the council's new gate for raises (`runs/council/own_plan/`).
+
+## The bot that sits the exam has no hidden hole on the last two cards, and its notes can't be fooled for more (26 Dec 2026, $0)
+
+**`runs/exam/thinker/holes/README.md` and `runs/one_bot/FOOLED.md`.** Two checks beside the thinker's exam, for `C` (`over:streets=river&blind=0.2&known=0.01`), each by a rule written before its figures.
+
+| Check | Figure | Line | |
+| --- | --- | --- | --- |
+| A perfect opponent from the river on wins from `C`, less from its file | **-13.96 ± 0.36** bb/100 (80,000 deals) | Not above 0, two errors included | Passed |
+| The same from the turn on | **-12.98 ± 0.74** (6,000 deals) | The same | Passed |
+| Somebody who fools the council's notes wins from `C`, less from today's best, `trap6` | **-0.105 ± 0.030** big blinds a hand | At most 5 bb/100 over a session (it is -0.44) | Passed |
+| The same, `fcpa6` | **-0.023 ± 0.013** | The same (-0.02) | Passed |
+
+- **He still wins a lot from it:** 31.5 ± 0.5 from `C` and 42.4 ± 0.6 from the file on the river, 50.1 and 59.9 from the turn on. Nobody at a table knows what he knows.
+- **Not seen by the first check:** holes on the flop and before it, and in pots of three or more. `C` plays as its file there.
+- **Today's best bot itself is a little too cheap to fool:** 0.368 ± 0.037 a hand with `trap6` where the price asks 0.30. That is for the council's next version.
+- `D` gets both checks next.
+
+## A bot by Pluribus's published recipe on our own file: about level with ours among strong players, far behind it at weak tables (26 Dec 2026, $0)
+
+**`runs/pluribus_yardstick/README.md`; first reading, by the rule in its `PLAN.md`.** The yardstick is our best file with the paper's way of thinking on top. It isn't Pluribus. bb/100, one standard error:
+
+| Ours less the yardstick | `full` | `D` |
+| --- | --- | --- |
+| Among five of the outside bot (10,200 hands) | +1.07 ± 1.19 | **+3.34 ± 1.16** |
+| Three weak kinds (8,000 hands), no council | +2.69 ± 1.81 | +3.33 ± 2.20 |
+| Face to face (6,640 hands) | **-3.51 ± 1.11** | Plays now |
+
+- **Face to face `full` is behind,** mostly on the river. All of it lies in the second half of the hands, so chance has a part in it. `D` meets the yardstick next.
+- **Estimate against the real one** (it is +2.40 ± 1.27 above the yardstick, and that is all guesses): with the council about +12 at weak tables (+8 to +16), among strong strangers `full` -1.3 (-4.8 to +2.2), `D` +0.9 (-2.5 to +4.4). So nobody can say yet which side of level.
+- **What the recipe does and ours doesn't brought nothing here:** thinking in pots of three and more -0.80 ± 0.43, before the flop after a strange raise a loss.
+- Its engine part stays on claude/pluribus-yardstick-1 until the second reading.
+
+## The fast trainer takes more than 256 card groups on a street (26 Dec 2026, $0)
+
+**`runs/shared_tree/FINER_FIVE.md`.** Found while a test of finer cards was being prepared: with 1,000 groups on the flop the trainer that the full-size kit uses stops at once. Every page of ours that offered finer cards had only counted the memory.
+
+- **Mended:** with at most 256 hands a deal (the kit deals 128) up to 65,534 groups. With all the hands the limit stays 256. The table of groups by board takes 405 MB instead of 202.
+- **Nothing changes with 200 groups:** the same file to the byte (one thread, 60,000 rounds). 740 groups of which 720 are empty give the same training as 20, to the bit (new test `many_buckets_are_the_same_run`).
+- **In the engine before its test is read,** so that a yes costs no time. Which finer cards the tree `five` should get, if any, is trained and played on four free machines and read once at 17:05 UTC. "None" is a likely answer.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

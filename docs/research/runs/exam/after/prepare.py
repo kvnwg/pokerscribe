@@ -13,7 +13,8 @@ the job in this folder, after-1.
 
 ``steps.json``: the ``steps``, their switches and their commands (tools/exam/steps.py). If a job needs more than ``files()`` and ``agents()`` here know, also ``files`` ({name: ``run``,
 ``file``, ``bytes``, ``sha256``, ``cards``}; or, for a training whose small results are on the Mac, ``run``, ``cards``, ``record`` and ``at``, the place in the record's list of files) and
-``agents`` ({name: the agent with its files as {name}}). ``start``: the minutes before the first step can play. Standard library only."""
+``agents`` ({name: the agent with its files as {name}}). ``start``: the minutes before the first step can play. ``an hour``: dollars, for another machine than the third exam's.
+Standard library only."""
 import importlib.util
 import json
 import os
@@ -132,13 +133,13 @@ def reuse(cfg: dict) -> List[str]:
 
 
 def price() -> str:
-    start = load("steps.json").get("start", START)
+    start, hour = load("steps.json").get("start", START), load("steps.json").get("an hour", PRICE)
     lines, minutes = [], start + END
     for s in load("steps.json")["steps"]:
         minutes += s["expects"] if s["on"] == "yes" else 0
-        lines.append(f"{s['name']}: " + (f"on, about {s['expects']} minutes, ${s['expects'] * PRICE / 60:.2f}" if s["on"] == "yes" else f"off, {s['why off']}"))
-    return "\n".join([*lines, f"the machine itself: {start} minutes before the first step, {END} after the last one, ${(start + END) * PRICE / 60:.2f}",
-                      f"together about {minutes} minutes and ${minutes * PRICE / 60:.2f}, cap ${float(env(os.path.join(JOB, EXAMPLE))['BUDGET_USD']):.2f}"])
+        lines.append(f"{s['name']}: " + (f"on, about {s['expects']} minutes, ${s['expects'] * hour / 60:.2f}" if s["on"] == "yes" else f"off, {s['why off']}"))
+    return "\n".join([*lines, f"the machine itself: {start} minutes before the first step, {END} after the last one, ${(start + END) * hour / 60:.2f}",
+                      f"together about {minutes} minutes and ${minutes * hour / 60:.2f}, cap ${float(env(os.path.join(JOB, EXAMPLE))['BUDGET_USD']):.2f}"])
 
 
 def env(path: str) -> Dict[str, str]:

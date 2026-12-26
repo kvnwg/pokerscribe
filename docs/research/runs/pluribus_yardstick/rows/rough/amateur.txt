@@ -1,0 +1,2 @@
+bot 1: spread 1.98 bb, odd 0, chips 1.0 errors from the forks, 3.87 s of thinking and 0.01 s of play-outs a hand: fine
+PRACTICE PASSED (400 hands)

@@ -1,11 +1,46 @@
 # The full search, faster, with the same answers
 
-**Plan and first profile, 26 December 2026, 10:13 UTC, before any change of code.** $0, one free machine. Seeds 1,319,781 to 1,319,790 (block "search-speed").
+**SAME ANSWERS: 0 of 1,161 decisions differ, 26 December 2026, 12:34 UTC.** 460 hands of the full search, old engine against new, both files, every answer compared byte by byte. On 8 practice hands it is 5 to 6 times faster; the clock over 240 other hands is running.
+
+| Alone on the machine, one core, the repository's own release build | Old engine | New engine | Times faster |
+|---|---:|---:|---:|
+| Lab file, 20 card groups: 5 hands, 12 decisions | 120.4 s | 19.4 s | 6.2 |
+| Outside bot's small file, 200 groups like big-tree: 3 hands, 7 decisions | 70.7 s | 14.3 s | 4.9 |
+
+**Is it the same bot?** Old and new engine asked the same questions, every answer compared byte by byte:
+
+| What | Hands | Decisions | That differ |
+|---|---:|---:|---:|
+| The river alone (`streets=river&blind=0.2&known=0.01`), lab file | 400 | 983, of them 182 river solves | **0** |
+| The river alone, outside bot's file | 400 | 1,037, of them 195 river solves | **0** |
+| New engine with its wide path switched off against itself, lab file | 100 | 252 | **0** |
+| The same, outside bot's file | 60 | 154 | **0** |
+| **Old against new, full search, lab file** | 400 | 1,007 | **0** |
+| **Old against new, full search, outside bot's file** | 60 | 154 | **0** |
+
+The river has its own solver, which this work didn't touch: today's bot that thinks on the river alone gets no faster and doesn't change.
+
+$0, one free machine. Seeds 1,319,781 to 1,319,790 (block "search-speed"). The plan and the first profile below were written at 10:13 UTC, before any change of code.
 
 The bot: `over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01@FILE`. Its exam would take 16 hours on 15 machines. **Goal: half the time, with the same answers.** Anything above
 1.3 times is worth merging.
 
-## Where the time goes
+## What changed
+
+All of it is in `engine/crates/search/src/live.rs` (the values at the ends of a street) and `flop.rs` (the rounds). The bot's name, its options and its random numbers are untouched.
+
+1. **Every sum once.** Two hands of the same card groups play alike, so what such a pair is worth is worked out when it first comes up and then looked up. The pairs are drawn and added in the old order.
+2. **Nobody there, no work.** Ends a hand's groups never get to are left out: their terms are 0.
+3. **Eight numbers at a time** where the processor can (AVX2, asked when the program runs). Any other processor takes the plain path, with the same bits. Nothing is multiplied and added in one step, because that rounds differently.
+4. **The rounds.** Both players read the tables along their rows (each table is kept a second time, turned round), the hands go through it group by group, and only the strategy that changed is worked out again.
+
+**The price is memory:** about 45 MB more a solve at 200 groups, for the tables turned round. On a machine with 30 solves side by side that is 1.4 GB.
+
+**Tried and left out:** registers of 16 numbers (AVX-512) brought nothing; the large tables come from memory, not from the arithmetic.
+
+**The trade-off list (safeguard 1) stays empty:** same answers, so no cost to play.
+
+## Where the time went
 
 Two files: a lab file (20 card groups a street) and the outside bot's small file (200 groups, like big-tree). Practice hands (seed 1,319,790), clocks around each part, one core, on a machine that was busy with something else: read the shares, not the seconds.
 
