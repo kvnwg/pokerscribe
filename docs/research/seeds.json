@@ -1058,6 +1058,17 @@
       "use": "The council with two files on the real files, a plan for one rented job (docs/research/runs/council/next_version/council_3/README.md): what the attackers are booked at the plain files 1,318,741; acting weak 1,318,742, its strikes 1,318,743, who calls everything 1,318,744, what acting weak costs 1,318,745, the payers 1,318,746, one of ours alone 1,318,747; the weak kinds' cards 1,318,748 to 1,318,752; strong strangers 1,318,753 and 1,318,754; mixed tables 1,318,755; the other seating 1,318,756; BR6 1,318,757; practice and the known readings, never counted, 1,318,765 to 1,318,770; the rest held.",
       "registered_in": "docs/research/runs/council/next_version/council_3/README.md",
       "date": "2026-12-25"
+    },
+    {
+      "name": "strong-guess",
+      "milestone": "later",
+      "seeds": [
+        1319201,
+        1319240
+      ],
+      "use": "Which guess of the others' hands makes river search better among strong strangers whose file we don't know (docs/research/runs/strong_guess/ on claude/weak-seats-1, $0). Given out in its own plan before use.",
+      "registered_in": "docs/research/runs/search_next/river/truth/BIG_TREE_RESULTS.md",
+      "date": "2026-12-26"
     }
   ]
 }
