@@ -17,7 +17,7 @@ ABR6, repaired (T3, `../s0/abr6/PREREG_FIX.md`), learns only by playing: it sees
 - **What learning costs:** what it won or lost in all hands of its training, the tries included. That is what our bot earns from such an opponent meanwhile.
 - **What is read:** the curve, the first of the four budgets at which the winnings are over 0 by 2.5 errors, and from which number of hands the learner has won back what it paid. The error is the larger of two: between trainings, or by deal.
 - **Settings of the short budgets:** how many hands an update takes is chosen on practice seeds against the lab file only. For 1 and 10 million it is T3's own (4,096). The rest is T3's.
-  - **Chosen at 03:07 UTC, before any short run against `big-tree`:** 256 hands an update for the budget of 10,000, and 1,024 for 100,000, the best mean of the two sorts of bets. Practice, four trainings each, 5,000 deals, bb/100 from five of the lab file:
+  - **Chosen at 03:06 UTC, before any short run against `big-tree`:** 256 hands an update for the budget of 10,000, and 1,024 for 100,000, the best mean of the two sorts of bets. Practice, four trainings each, 5,000 deals, bb/100 from five of the lab file:
 
     | Budget | Bets | 256 | 512 | 1,024 | 2,048 | 4,096 |
     | --- | --- | --- | --- | --- | --- | --- |
@@ -82,4 +82,4 @@ The folk (invented people made from 1,664 real ones, `engine/crates/folk`), with
 
 ## Seeds
 
-The block 1,319,241 to 1,319,280, `adapting` in `seeds.json`: trainings 1,319,241 to 1,319,248, the evaluation's deals 1,319,249; cards of steps A and B 1,319,250 (A from session 0, its short sessions from 10,000, B from 100,000), C 1,319,251, D 1,319,252, E 1,319,253. Practice, never counted: 1,319,276 to 1,319,280. People: the folk's tuning people of 1,317,857, for practice 1,317,858. The sealed people stay shut.
+The block 1,319,241 to 1,319,280, `adapting` in `seeds.json`: trainings 1,319,241 to 1,319,248, the evaluation's deals 1,319,249; cards of steps A and B 1,319,250 (A from session 0, its short sessions from 10,000, B from 100,000), C 1,319,251, D 1,319,252, E 1,319,253. What a learner does (`engine/crates/abr6/examples/moves.rs`, 100 sessions of 1,000 hands, a description that decides nothing, added at 03:10 UTC): 1,319,254. Practice, never counted: 1,319,276 to 1,319,280. People: the folk's tuning people of 1,317,857, for practice 1,317,858. The sealed people stay shut.
