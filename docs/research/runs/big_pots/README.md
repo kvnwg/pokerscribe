@@ -39,6 +39,8 @@ Then the rounds (524,288), the four points and the programs here can be used as 
 
 **The code** stays on the branch `claude/big-pots-1`, commit 9c9e57b91: rivers of four in `search quality` (`--kinds river4`), the thin rows by the number of players, `--passes`, and the faster judge of big rivers. `programs/points.sh` needs it. The rows of points 3 and 4 and of step 2 were played from the same commit.
 
+Merged with main (242b9a527) as 8a147bb09 on the same branch, the engine passes the tests of `search quality` (24), the unit tests of `search` (93) and all of `exam` (69, two slow ones left to the nightly run). The other tests of `search` weren't run on the merge.
+
 ## The results in detail
 
 **Points 1 to 4 hold, when it thinks 524,288 rounds** (read at 04:02 and 06:25 UTC). With the ban page's 32,768 rounds point 2 fails at all four places. Files: `results/points/`, `results/rows/`.
