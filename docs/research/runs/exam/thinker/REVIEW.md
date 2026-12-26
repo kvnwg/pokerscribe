@@ -1,6 +1,32 @@
 # Review of the exam for a bot that thinks: confirmed, it may go to the owner as written. The counting is right, my seven points are in, and what is still open is named in the plan
 
-**Status: the last look, 26 December 2026, 05:30 UTC, stands in the next section. Under it, unchanged, the review of the third draft that it answers** (verdict there: go, with changes).
+**Status: the kit as it was closed, 26 December 2026, 08:40 UTC, stands in the next section, the last look at the plan (05:30 UTC) after it. Under them, unchanged, the review of the third draft that it answers** (verdict there: go, with changes).
+
+## The closed kit (`dbe2b7b1d`), 26 December 2026, 08:40 UTC: confirmed
+
+**Playing may start from this commit.** I read every line that changed since `e6ef5b2ce`, gave the judge made-up rows with parts missing, and played the old and the new engine against each other. Two sentences of the page's first line have to be mended **before the page is read, not before it is played**: the patch is ready and touches no row.
+
+| Question | Answer | How I know |
+| --- | --- | --- |
+| (a) Are the nine lines still the same? | **Yes,** word for word, but for the one sentence of my third note (line 5: "today's best" always means the plain file under the thinking bot) | Compared with `8cd4a1116` and `e6ef5b2ce`. "The rule" and every limit and size in `settings.json` are unchanged. In "The attackers" one sentence now says where the page shows the answer of the test with the fooled notes |
+| (b) Does "one word" leave nothing else to choose after a hand is seen? | **Yes, nothing.** `full` or `D` is chosen on other seeds before the first hand, and after it nothing can be turned | I changed `candidate`, `read`, `tries before`, `limits`, `known` and `sessions` after the rows were there: each time "No verdict". Only three notes stay open (`cut`, the hole finder, the fooled notes), and the verdict doesn't look at them. A candidate that isn't one of the two words is refused |
+| (c) Can the new engine change how today's best plays under the same name? | **No** | Old and new give the same digits for the council, `cut` and the file under a second name at `formula`, `amateur`, `learned`, `strong`, `lone:same` and `folk:tiny` (238, 90, 106, 0, 0 and 202 changed moves). The new settings are off unless they are named |
+| (d) Can a missing or late part print a verdict that isn't one? | **Not a verdict, but a first line that says too much, in two cases** (below) | A table gone, or one part of it short: "No verdict", at all seven that I tried. `tiny` gone: the verdict stands and the page says that it wasn't read, as planned. A late row can take a "passes" back, never give one |
+
+**To be mended before the page is read** (`review/kit_headline.patch`, the kit's 24 tests pass with it):
+
+1. **The first line says "passes: adopted on the owner's word" also when the hole finder found a hole,** and when the test with the fooled notes failed or wasn't played. The lines under it say so, the headline doesn't, and the headline is what gets passed on. With the patch both answers are yes, no or "not played", and the first line then reads "passes the tables and the attackers, BUT NOT TO BE ADOPTED YET", with the reason.
+2. **The strangers' files.** If they are taken out of the two lists of tables, but their names are forgotten under `full strangers`, the page says "adopted" instead of "ready to adopt, strangers missing". With the patch only strangers that really sat are counted.
+
+**Three things to know, none of them holds anything up:**
+
+- **"The same figures to the last digit" isn't true for the attackers' rows of a bot that thinks.** 2 of 40 hands of fcpa6 differ between the old and the new engine, and **the new one is right.** The old one gave the attackers a wrong picture of the bot: after a bet of an odd size it sometimes let them see the plain file's move where the bot at the table thinks. Why: the file reads an odd size as one of its two neighbours by a draw, and the draw depends on the chair numbers. The old view turned the table round before it asked. So it took a different draw for "the council has something to say". That is 142 of 3,778 spots after the flop, and all 25,937 hands in them are explained by it (`review/who_speaks.rs`). **Practice rows of fcpa6 and wide-T from before `dbe2b7b1d` count for their times only.** The exam's own tables never had this: they don't turn the table, and with strangers who bet odd sizes not one odd answer came in 1,201 decisions.
+- **The same fault still stands in the test against somebody who fools the council's notes** (`open:` in `engine/crates/exam/examples/forks.rs`, used by `runs/one_bot/safety.sh`). There the open bot plays the file at those spots, and at the table it thinks. That test isn't part of this kit, but line 9 of the page waits for it. **Mend it before it is read for a bot that thinks:** don't turn the table (as `ThisHand` in `minds.rs` does), or ask the file with the same turned table before comparing. For a bot without thinking it changes nothing worth naming.
+- **All machines must play from one named commit, with programs built from it.** The rows carry the settings and the engine's fingerprint, but not `kit.py`'s own, and `BIN=` would let an older program play under a new name. The page should name the commit.
+
+**If `full` fails and `D` sits afterwards,** that is a second try by line 8, and `tries before` has to say so before `D`'s first hand.
+
+The thinking bot itself at the table `formula`, old engine against new: the same digits too, but only on 29 changed moves in 40 hands, because it thinks slowly. Programs: `review/probe_kit.py`, `review/same_digits.sh`, `review/who_speaks.rs`.
 
 ## The last look: confirmed
 
