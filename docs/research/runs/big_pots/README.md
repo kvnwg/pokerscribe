@@ -8,6 +8,27 @@ Our bot has a very big book that says what to do. When only one other player is 
 
 An older bot that thought in big pots thought so badly that it lost a lot. So there is a lock on the door. This page checks four things before anybody opens it: does it think long enough, does it think better than the book, does it lose nothing against itself, and can't a clever cheater use it? Then it counts how much more it wins.
 
+## Results so far
+
+**26 December, 04:02 UTC: points 1 and 2 hold on `big-tree` itself, when it thinks 524,288 rounds.** With the ban page's 32,768 rounds point 2 fails at all four places. Points 3 and 4 come next, then what it is worth. Files: `results/points/`.
+
+Like you're five: if it thinks a little, it plays the last card in big pots worse than the book. If it thinks 16 times longer, it plays it better than the book, wherever we looked.
+
+| Point 1: rows learned fewer than 50 times (seed 1,319,323) | 32,768 | **524,288** | Bar |
+| --- | --- | --- | --- |
+| All big pots | 2.8% of 400 | **0.7% of 401** | under 10% |
+| Three players | 1.7% of 230 | **0.0% of 231** | under 10% |
+| Four and more | 4.1% of 170 | **1.8% of 170** | under 10% |
+
+| Point 2: given up, % of the pot (seeds 1,319,324 and 326) | The file | 32,768 | **524,288** | Less than the file by | Bar |
+| --- | --- | --- | --- | --- | --- |
+| 120 rivers of three, stations | 2.4 ± 0.2 | 3.6 ± 0.3, worse than the file | **1.0 ± 0.1** | 1.4 ± 0.2 | 2 errors, and at most 5% |
+| 120 rivers of three, copies | 1.8 ± 0.2 | 2.2 ± 0.1, worse | **0.7 ± 0.1** | 1.1 ± 0.2 | the same |
+| 120 rivers of four, stations | 7.1 ± 1.7 | 3.7 ± 0.4, better, but only by 1.98 errors | **1.3 ± 0.4** | 5.8 ± 1.7 | the same |
+| 107 rivers of four, copies | 1.9 ± 0.3 | 2.5 ± 0.2, worse | **0.7 ± 0.1** | 1.2 ± 0.2 | the same |
+
+A solve takes 3 to 5 seconds on one thread of this machine (32,768 rounds: 0.2 to 0.3).
+
 ## Who plays
 
 | | |
