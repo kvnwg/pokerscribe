@@ -1,0 +1,6 @@
+second16   before told  1,000,000 hands, after  1,000,000, greedy:   +48.6 ±  7.2 (2 seeds: +43, +54); while learning   -77.6 ±  4.3
+second16   before told  1,000,000 hands, after  1,000,000, sample:   +21.3 ±  7.1 (2 seeds: +24, +19); while learning   -77.6 ±  4.3
+second16   wide   told    100,000 hands, after    100,000, greedy:  +193.8 ± 12.3 (8 seeds: +146, +167, +205, +170, +228, +208, +179, +247); while learning   -80.8 ±  6.0
+second16   wide   told    100,000 hands, after    100,000, sample:  +127.2 ± 12.6 (8 seeds: +91, +116, +119, +122, +133, +144, +122, +170); while learning   -80.8 ±  6.0
+second16   wide   told  1,000,000 hands, after  1,000,000, greedy:  +368.9 ±  5.6 (4 seeds: +367, +372, +369, +368); while learning  +115.2 ±  4.3
+second16   wide   told  1,000,000 hands, after  1,000,000, sample:  +339.0 ±  5.7 (4 seeds: +336, +343, +333, +344); while learning  +115.2 ±  4.3

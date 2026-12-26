@@ -3,6 +3,21 @@
 **Written at 12:18 UTC, before the training began and before any number of it.** Is the first patch's result luck of one training? The same recipe again from another seed (1,319,017) on another machine.
 The recipe, its page (part 7) and the scripts are those of `f4ad455db` on `claude/trainer-average-1`; the commands are those of `4e1db66fa`, for the chosen name `from=1.6` alone. No program is changed.
 
+## Result: it agrees (26 Dec 2026, 19:29 UTC)
+
+**The second patch agrees with the first.** The learner with a million hands wins **339 ± 6** bb/100 from the file with the second patch, against 488 ± 9 from the plain file. That is 149 ± 11 less, and **4.6 errors above the 100** that the line asks for (2.5 needed).
+
+| What the learner wins, bb/100 | Plain file | First patch | **Second patch** |
+|---|---|---|---|
+| **A million hands, many sizes everywhere (4 trainings): decides** | 488 ± 9 | 339 ± 6 | **339 ± 6** (336, 343, 333, 344) |
+| 100,000 hands, many sizes everywhere (8 trainings) | 247 ± 19 | 110 ± 13 | 127 ± 13 |
+| A million hands, many sizes only before the flop (2 trainings) | 389 ± 12 | 20 ± 7 | 21 ± 7 |
+
+- The figures of the plain file and the first patch are the first page's; neither was played again. All were judged on the same deals (1,319,249), so the errors by deal are partly shared.
+- Here the error by deal is the larger one in all three rows. No program made an illegal move, and no run failed.
+- **What it doesn't say:** two trainings aren't many, and this is one kind of learner. How the second patch does at the exam's tables wasn't asked here.
+- `reading.txt` is the output of `../../adapting/read.py curve` on this folder; the plays themselves are in `evals/`, and what the learners won on the way in `runs/`.
+
 ## The line
 
 **The second patch agrees with the first if the learner with a million hands wins at least 100 bb/100 less from it than from the plain file, by 2.5 errors.** (The manager's words, 12:20 UTC.)
