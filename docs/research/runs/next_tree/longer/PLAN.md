@@ -58,6 +58,8 @@ One command, once, when both machines have all their rows: `python3 ../one_tree/
 
 - **Tried on the 36-group rows of machines 1 and 3, which were read long ago:** the same figures as then, +1.34 and +1.22, together +1.28 ± 0.16.
 - **If machine 3 isn't ready by 14:40,** I read my machine alone at once and say so. Its error is then about 0.22. When machine 3 comes, both together are the answer, whatever mine said alone.
+- **The rounds stand beside it.** After 21 minutes `wide` has 8.1 million here, about 6,400 a second. If that lasts it ends at about 0.6 of today's tree's 93.5 million, the same share as with 36 groups on this machine (0.61). The usual is 0.76, so that is a handicap for `wide`. The command prints what it would be without it (no rule; with 36 groups it made +0.01).
+- **What ran beside it:** my tests, at the lowest priority, and at 11:18 UTC twice 16 seconds of one core at the usual one.
 - **The error of `five`'s figure** has both errors in it, its own lead's and that of the share that finer cards leave.
 
 ### Equal memory after 160 minutes: level *(read once, 11:10 UTC, 26 December)*

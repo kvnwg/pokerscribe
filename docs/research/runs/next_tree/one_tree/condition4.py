@@ -50,6 +50,12 @@ def main(words: List[str]) -> None:
         print(f"| {k.strip()} | **{L.show(v)}** | " + " | ".join(L.show(p[k]) for p in pairs) + " |")
     lead = both["among strangers"]
     print(f"\nCondition 4: {L.show(lead)} among strangers over {len(outs)} machine{'s' * (len(outs) > 1)}, {LEAST} is asked for: {'HOLDS' if lead[0] >= LEAST else 'FAILS'}.")
+    even = [p["at equal speed (no rule), strangers"] for p in pairs]
+    if None not in even:
+        print(f"No rule: if `wide` had had its usual share of today's rounds ({L.USUAL}), it would be {L.show(together(even))}.")
+    for o in outs:
+        print(o)
+        L.trainings(o)
     if said:
         own = {w.split("=")[0]: w.split("=")[1] for w in said}
         if set(own) != {"five", *C.KINDS}:
