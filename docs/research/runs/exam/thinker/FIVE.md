@@ -1,6 +1,6 @@
 # The next exam: `five` with today's council and `D`'s thinking, the whole bot at once
 
-**Status, 26 December 2026, 18:10 UTC: the plan and the kit stand and have been tried on lab files. The reviewer found five faults in the program that reads it. All five are mended, and the second look says that it holds and may read the exam ([below](#the-review-five-faults-all-mended)). Not closed: four things can't be known yet, and the kit refuses every counted hand until they are in.** $0, sixteen free machines, about 10 to 12 hours. Nobody has opened a row of any exam for this page. **Agreed as a plan with the sizes below (the manager, 17:04 UTC). It starts only by the manager's word,** after `five` is there and `D`'s first page is read.
+**Status, 26 December 2026, 22:45 UTC: the plan and the kit stand and have been tried on lab files. The reviewer found five faults in the program that reads it. All five are mended, and the second look says that it holds and may read the exam ([below](#the-review-five-faults-all-mended)). `five` is trained and `D` has passed, so two of the four open lines are in. Two are left, and the kit refuses every counted hand until they are there: the sha256 of `five`'s small form, and whether its mend for big raises comes in time.** $0, sixteen free machines, about 10 to 12 hours. Nobody has opened a row of any exam for this page. **Agreed as a plan with the sizes below (the manager, 17:04 UTC). It starts only by the manager's word.**
 
 **Like you're five.** We have a new book (`five`). We have a helper that watches weak players (the council). And we have a bot that thinks for itself when a hand gets big (`D`). Put together that could be our best player ever. This exam asks whether all of it together really beats today's best bot, and whether every part pulls its weight.
 
@@ -77,10 +77,10 @@ The halves are written down now, before any row. The average is the same in all 
 | In `kit/settings-FIVE.json` | Who fills it | When |
 | --- | --- | --- |
 | `files.five.sha256`: `five`'s small form | The manager, from the training's machine | Before the first hand |
-| `files.five.made from`: the sha256 of the full file that the small form was made from | The same | Before the first hand. The page looks for it among the files that sat in the rented exam |
-| `candidate`: it says `D` | It stays `D`, unless `D`'s first page says "failed for good". Then it is `C`, one word | After `D`'s first page, about 19:00 UTC, before the first hand |
+| `files.five.made from`: the sha256 of the full file that the small form was made from | **In, 22:45 UTC:** 836d6567... (`one-tree-817750000.bps`, `../fourth/new_file.json`, written by the training's own kit) | The page looks for it among the files that sat in the rented exam |
+| `candidate`: it says `D` | **Settled: `D`.** It passed its last page at 22:03 UTC and is our best bot since 22:44 UTC | |
 | `patch` and `files.patch.sha256`: `five`'s own mend for big raises | claude/trainer-average-1 makes it: ready to start, about 6.5 hours on one machine or 4 on three once `five` is there (532d1bc7b). `"everybody"` if it has passed its checks and both files' patches are on the machines, else `null` for both bots | Before the first hand. If it comes later, the bot sits without it, and the short test "with the patch" follows as for `D` (`WITH_PATCH.md`) |
-| `against` | `D` or `C` if it passed its last page, else `council` | After `D`'s last page, before a row here is opened. A commit of its own |
+| `against` | **In: `D`,** which passed its last page. A commit of its own | |
 | `rented`: the page and the raw rows | The rented exam | The same |
 | `br6 in its own tree` | The rented exam's extra job | The same |
 | `tries before`, `hole finder`, `somebody who fools the notes`, `cut and the attackers` | As in `D`'s exam | The same |

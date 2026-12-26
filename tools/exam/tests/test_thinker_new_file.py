@@ -207,7 +207,8 @@ def test_the_rented_exam_has_to_have_played_the_same_file(cfg, monkeypatch, tmp_
             files = {**cfg["files"], name: {**cfg["files"][name], "made from": full}}
             with pytest.raises(SystemExit, match=f"didn't play the file that `{name}` here was made from"):
                 exam({**copy.deepcopy(cfg), "files": files}, monkeypatch, tmp_path, dict(GOOD))
-    assert "files.five.made from" in K.settings()["open"]        # so no counted hand before it is written down
+    five = json.load(open(os.path.join(os.path.dirname(K.HERE), "..", "fourth", "new_file.json")))        # what the training wrote about its own file, and the rented exam plays
+    assert (K.settings()["files"]["five"]["made from"], five["name"]) == (five["sha256"], "five") and "files.five.sha256" in K.settings()["open"]        # no counted hand before the small form is named
 
 
 def test_the_page_says_what_nobody_has_looked_at_and_where_the_rows_come_from(cfg, monkeypatch, tmp_path):
@@ -312,7 +313,7 @@ def test_the_rules_are_d_s(cfg, monkeypatch, tmp_path):
         K.ready(cfg, "five", "bins")
     monkeypatch.setenv("W", str(tmp_path))
     monkeypatch.setattr(K, "made_by", lambda cfg: {"engine": "abc", "settings": "def"})
-    with pytest.raises(SystemExit, match="this exam isn't closed: files.five.sha256, files.five.made from, candidate, patch can't be known yet"):
+    with pytest.raises(SystemExit, match="this exam isn't closed: files.five.sha256, patch can't be known yet"):
         K.play(cfg, ["best-formula-1"])
 
 
