@@ -8,7 +8,7 @@
 
 **The fast trainer, the one the full-size kit uses, takes at most 256 card groups on a street.** With 1,000 on the flop it stops at once and says so. The older pages that offer finer cards (mine too: `README.md`, "What the saved third could buy") only counted the memory. So as things stand every row below but the first can't be bought.
 
-It's easy to mend. With 128 hands a deal the trainer only works on the few groups those hands fall into, so the limit is just a byte in three places. **`many_groups.patch` lifts it to 65,534 groups.** It is a patch, not a change of the engine: it is applied in a copy, for this test only, and it fits `main` as it is.
+It's easy to mend. With 128 hands a deal the trainer only works on the few groups those hands fall into, so the limit is just a byte in three places. **`many_groups.patch` lifts it to 65,534 groups.** This test applies it in a copy. **Since 12:39 UTC the manager takes the same change into `main`** (commit `ec15d54c0`), so that a yes here costs no time.
 
 | Check of the patch | Result |
 | --- | --- |
@@ -18,7 +18,7 @@ It's easy to mend. With 128 hands a deal the trainer only works on the few group
 | The same on a clean copy of `main` (5b18852cc), with `blueprint`'s | Running (12:30 UTC), the result comes here. A first run of `blueprint`'s had one failure: my copy lacked a page that the test reads |
 | 1,000 groups on the flop: trains, plays, no illegal move | Yes, in a trial of 300,000 rounds |
 
-**If finer cards win here, the patch has to go into `main` and the kit has to run dry with it again** before a full-size training may use them. That is part of their price. Without it, up to 256 groups on every street are possible (6.95 billion places), a much smaller step.
+**If finer cards win here, the kit has to have run dry with them** before a full-size training may use them. That is part of their price. Without it, up to 256 groups on every street are possible (6.95 billion places), a much smaller step.
 
 ## What there is to choose
 
@@ -74,11 +74,22 @@ Every figure is among the strangers, minus `k200`, on the same cards. The error 
 
 None of this is needed for `five` with 200 groups. **About two hours of free work (estimated).**
 
-1. **The engine change into `main`,** with green checks. It is a commit of its own on this branch ("ENGINE: more than 256 card groups"), the same as `many_groups.patch`. **It mustn't go into `main` before this test says yes, so a merge of this branch before that has to leave it out.**
+1. **The engine change into `main`,** with green checks: `ec15d54c0`, the same as `many_groups.patch`. It first stood here that it mustn't go in before this test says yes. The manager changed that at 12:39 UTC: it goes in now, and the last look at both trees runs on it, so the kit with 200 groups can still be launched. The rule and the reading stay as they were.
 2. **The kit's last look at `five`** on that commit, as it stands: `elsewhere.sh ~/one-tree-dry five`, 10 to 25 minutes. It shows that nothing else has changed.
 3. **The same whole run with more than 256 groups on the flop.** The kit's own tables have 5 groups, which never meet the new code. 300 on the flop over those 5 and 5 are enough (0.62 billion places, and 2 minutes to build): `abstraction-build build --flop 300 --streets flop --over k5 --out k300`. `elsewhere.sh` takes only its own tables so far, so it needs a word for others. What it must show: the count of places, a stop and going on from a saved state on an empty disk (**the change touches the place where a saved state is checked**), the small form with `"different": 0`, the exam's tables and BR6.
-4. **The real card tables:** built once on the Mac (`flop` 5 minutes, `flopturn` 20, `flopriver` 15) and sent up beside `k200`. The sums are in `finer_five.txt`.
+4. **The real card tables:** built once on the Mac (`flop` 5 minutes, `flopturn` 20, `flopriver` 15) and sent up beside `k200`. The sums of the files (sha256) are below.
 5. **Where the kit says 200 by hand:** `prepare.py`, in `holes` twice (the size, and the cards' name), the count of places it checks, and the cards of the exam's page and of the home bot. Then the speed and the price once more.
+
+Steps 3 and 5 are being prepared by the kit's author (`claude/next-tree-1`) and played dry by `claude/exam-thinker-lines-5`, before the answer is known.
+
+**The real card tables, sha256 of each file** (built with the default seed; `river.abs`, `turn.abs` and `flop.abs` of a row belong together):
+
+| Row | river.abs | turn.abs | flop.abs |
+| --- | --- | --- | --- |
+| `k200` | `2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325` | `5fca9a892093d47fd4259a2c93bf0d344064f032872753f4cb924900d220254e` | `668e7275c81d5442709820a39a7e9e7d33aab84f4abab1c52d37e99e06ab29cc` |
+| `flop` | as `k200` | as `k200` | `290d46112ce4e6784971cc85a75c737d1d1e9b7d2a7fa55a594e4b31718aeb57` |
+| `flopturn` | as `k200` | about 13:15 UTC | about 13:15 UTC |
+| `flopriver` | about 13:15 UTC | about 13:15 UTC | about 13:15 UTC |
 
 ## How long
 
