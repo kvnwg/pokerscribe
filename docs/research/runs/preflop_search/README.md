@@ -674,7 +674,7 @@ Practice on `big-tree`'s patch: it was saved on the way, and the saved ones play
 
 - **Nothing here gets better after the first minutes.** The largest gap to the finished one is 2 errors (0.12 ± 0.06, the patch of 96 minutes among five of the outside bot), one of 25, so it is chance.
 - **Learners say the same:** against the patches of 24, 48 and 96 minutes they won 106 ± 13, against the finished one 110 ± 13 (practice, 100,000 hands, without `tiny-first`).
-- **The attacker says it too** (LBR6-wide-T, 6,000 practice deals, seed 1,319,040, both sides with `tiny-first`, the same deals for every row; played 19:44 to 20:25 UTC, 26 December):
+- **The attacker says it too** (LBR6-wide-T, 6,000 practice deals, seed 1,319,040, both sides with `tiny-first`, the same deals for every row; played 19:44 to 20:25 UTC, 26 December; rows and scripts in `results/longattack.tar.xz`):
 
 | Minutes | It wins, bb/100 | More than from the finished patch, deal by deal | Less than without a patch |
 | --- | --- | --- | --- |
