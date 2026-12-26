@@ -1210,8 +1210,32 @@
       "name": "watch-page",
       "milestone": "later",
       "seeds": [1319421, 1319430],
-      "use": "Hands of our best bot for the owner to watch, never counted as a result ($0).",
+      "use": "The same page with three bots and two tables, $0 (docs/research/runs/watch_bot/README.md): the cards at five everyday players 1,319,421, the same for every bot (the players are table 0 of the folk's open seed 1,317,860); the cards of the best bot and of the thinking one at five copies of the outside bot's file B 1,319,422; practice and speed, never counted, 1,319,424; the rest held. What the small bot wins from everyday players in the long run is read on the tables of 1,317,844, where the best bot was read. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/watch_bot/README.md",
+      "date": "2026-12-26"
+    },
+    {
+      "name": "anchored",
+      "milestone": "later",
+      "seeds": [1319431, 1319480],
+      "use": "Small steps away from our file on the river: where the quick thinker's gain comes from, and two safe forms of it (claude/anchored-1, $0).",
       "registered_in": "docs/research/MANAGER.md",
+      "date": "2026-12-26"
+    },
+    {
+      "name": "one-bot",
+      "milestone": "later",
+      "seeds": [1319481, 1319520],
+      "use": "The council and full search in one bot at the three weak kinds, on big-tree (claude/one-bot-1, $0).",
+      "registered_in": "docs/research/MANAGER.md",
+      "date": "2026-12-26"
+    },
+    {
+      "name": "exam-thinker-2",
+      "milestone": "later",
+      "seeds": [1319521, 1319550],
+      "use": "The exam for a bot that thinks: a bad bot must be refused, and forks against chips in 24 million hands (claude/exam-thinker-1, parts 5 and 6, $0).",
+      "registered_in": "docs/research/runs/exam/thinker/README.md",
       "date": "2026-12-26"
     }
   ]

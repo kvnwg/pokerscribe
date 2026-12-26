@@ -118,13 +118,25 @@
    "name": "search-and-council",
    "worth": "big",
    "what": "Search and the council in one bot",
-   "figure": "not measured for full search; river search with the council wasn't shown",
+   "figure": "not measured for full search; river search with the council wasn't shown. The exam's reviewer (26 December, 02:21 UTC): only a bot with both can be adopted, because today's best has the council",
    "where": "docs/research/runs/search_next/both/RESULTS.md",
    "state": "running",
    "waits_for": [
     "new-base-file"
    ],
-   "who": "claude/exam-thinker-1, part 4 of its lab trial (both in one bot at the three weak kinds)"
+   "who": "claude/one-bot-1 since 02:25 UTC on 26 December, on big-tree itself"
+  },
+  {
+   "name": "small-steps-from-the-file",
+   "worth": "big",
+   "what": "Move away from the file only a little, and only where it pays, instead of a new solution of the whole river",
+   "figure": "the audit's quick thinker, kept as a bad example, wins 3.13 ± 0.37 on big-tree among five of the outside bot, three times today's river search; against weaker strangers it lost before, and no attacker has met it on this file",
+   "where": "docs/research/runs/exam/thinker/results/ on claude/search-road-1",
+   "state": "running",
+   "waits_for": [
+    "new-base-file"
+   ],
+   "who": "claude/anchored-1 since 02:22 UTC on 26 December"
   },
   {
    "name": "exam-for-a-searcher",
