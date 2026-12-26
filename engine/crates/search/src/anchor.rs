@@ -83,6 +83,7 @@ const FIRST_LOOK: u32 = 24;
 
 /// Plays `game`, the river of `tree`, whose node i is the game's `ids[i]`. `me`: who thinks. At most `most` rounds, or until the gap is
 /// `target` pots.
+#[allow(clippy::too_many_arguments)]
 pub fn play(game: &Game, ids: &[usize], tree: &StreetTree, combos: &[Vec<usize>; 2], me: usize, anchor: &Anchor<'_>, most: u32, target: f64) -> Played {
     let mut file: Vec<Vec<f64>> = vec![Vec::new(); game.tree.nodes.len()];
     for (id, node) in tree.nodes.iter().enumerate() {
