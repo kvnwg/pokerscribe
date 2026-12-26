@@ -61,7 +61,7 @@ The instrument held: `odd` is 0 in every row and the plain chips lie within 1.5 
 - **By the rule it counts:** 3.2 errors where 2.8 were asked. The rule says that line 1 speaks for strangers and line 2 for relatives. The real Pluribus would be a stranger, with another book.
 - **A warning, seen afterwards:** the loss sits in the second half of the hands. In the first half ours was level (+0.4 ± 2.0 and, from the other side, the yardstick +0.4 ± 2.0), in the second -9.0 ± 2.7 and +5.5 ± 2.1. The program didn't change: three table numbers from both halves, played again, came out the same to the last digit. So it is chance, in one half or the other, and chance is larger here than the error alone suggests.
 - **Where it is lost:** mostly on the river (-3.11 ± 1.48 of the -4.03).
-- **A guess at the reason, not tested:** both bots have the same book. The yardstick believes the others play by it, which is nearly true at this table. Ours always keeps 20% for "could be anything", which costs when the others really do play by the book. Against strangers the same caution should help.
+- **A guess at the reason, tested since and wrong:** we thought it was our caution, the 20% we always keep for "could be anything". It isn't. See "Why ours loses to a relative" below.
 
 ### D face to face with the yardstick (26 December, 13:45 UTC)
 
@@ -79,6 +79,28 @@ The rule stood in `PLAN.md` ("D face to face") before the first counted hand. Re
 - **D is probably better than `full` here:** 2.1 ± 1.2 nearer, 1.7 errors, on other hands. So it isn't shown.
 - **The instrument held:** `odd` 0, the chips at most 1.5 errors from the forks.
 - **For the estimate:** face to face as relatives, D minus the real one is -3.8 ± 1.4 (-6.6 to -1.0), behind. The line for strong strangers, which is the one that counts for the real Pluribus, stays at +0.9 ± 1.7 for D: about level.
+
+### Why ours loses to a relative (26 December, 14:25 UTC)
+
+**In very plain words:** our thinker guesses what cards the others hold from how they bet, and it believes that they bet by the book. The yardsticks don't: they think for themselves after the flop. When we told our thinker how they really play, most of the loss was gone, in this small sample. When we only took away its caution, nothing changed that we could see. **So what costs us is most likely the wrong guess about the others, not the caution and not the way we think.**
+
+The same cards as before, one habit changed at a time. The rule stood in `PLAN.md` first: a cause is named from 2.5 errors on.
+
+| At the table | What was changed | bb/100 against the row as it was | The word |
+| --- | --- | --- | --- |
+| `full` among five yardsticks, 3,420 hands (as it was: -4.03 ± 1.69) | Told how the yardsticks really play | +3.48 ± 1.82 | Not named (1.9 errors) |
+| The same | Its 20% "could be anything" taken away | -0.57 ± 1.20 | Nothing |
+| The same | **Told, against without the 20%:** the guess alone, no caution in either | **+4.05 ± 1.59** | 2.5 errors |
+| One yardstick among five of ours, 3,220 hands | It plays the average of its thinking, not the last round | -0.04 ± 0.87 | Nothing |
+| D among five yardsticks, 2,080 hands (as it was: -1.82 ± 1.43) | Told | +2.46 ± 2.14 | Not named |
+| The same | Without its 20% | +0.91 ± 2.12 | Nothing |
+
+- **How sure is that?** Not very. By the written rule, which holds each change against the row as it was, nothing is named. The third line reaches 2.5 errors; it stood in the reading program before any figure was seen, but not in the rule, and it is one of seven comparisons.
+- **It fits what others found:** at the outside bot's table the same wrong guess costs 4.07 ± 0.18 on the river (`../strong_guess/README.md`, a smaller file). So it isn't a weakness against relatives only. It is the same hole, seen from another side.
+- **What it is not good for:** nobody tells us how a stranger plays. "Told" is a measure of the prize, not a bot.
+- **A rule that is right in both places** (trust the book where the others play by it, doubt it elsewhere) would not help here, because the caution costs nothing here that shows (at most about 2). What would help is a better guess of what they do on the flop and the turn, learned from their play. Five ideas for that were tried on 26 December and none won back much (the same page). We have no sixth to offer from these figures.
+
+`results/why.txt` is what the program printed, `rows/why/` holds the rows.
 
 ### From there to the real one: the estimate
 
