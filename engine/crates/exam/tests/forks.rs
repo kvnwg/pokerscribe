@@ -54,8 +54,8 @@ fn walk<G: Game>(game: &G, state: &G::State, seats: &[u64], bots: &[bool], plain
 fn on_small_games_the_forks_add_up_to_the_last_digit() {
     fn check<G: Game>(game: &G, times: u64) {
         let n = game.num_players();
-        // The bot alone, one of the others alone among bots, and a bot with an attacker who changes too.
-        for bots in [vec![true, false, false], vec![false, true, true], vec![true, true, false]] {
+        // The bot alone, one of the others alone among bots, a bot with an attacker who changes too, and a bot in every seat.
+        for bots in [vec![true, false, false], vec![false, true, true], vec![true, true, false], vec![true, true, true]] {
             let bots = &bots[..n];
             for t in 0..times {
                 let old: Vec<u64> = (0..n as u64).map(|s| 100 * t + s).collect();
@@ -234,6 +234,24 @@ fn among_copies_of_a_file_the_forks_give_what_the_chips_give() {
 #[test]
 fn alone_among_five_of_the_bot_too() {
     agrees(&job(vec![arm(OTHER)], Five::Strong(Arc::new(PLAIN)), true), 400);
+}
+
+#[test]
+fn two_bots_against_each_other_too() {
+    let soft = || arm(Cards { soft: true, ..PLAIN });
+    agrees(&job(vec![arm(OTHER)], Five::Bot(soft()), false), 400);
+    // Among five of itself a bot wins nothing.
+    let same = job(vec![soft()], Five::Bot(soft()), false);
+    let rows: Vec<Sums> = (0..200).map(|n| same.row(n).unwrap().arms[0]).collect();
+    for f in [(|s: &Sums| s.ways[0]) as fn(&Sums) -> f64, |s| s.ways[2]] {
+        let (mean, error) = read(&rows, f);
+        assert!(error > 0.0 && mean.abs() < 4.0 * error, "{mean} ± {error}");
+    }
+    // Each alone among five files, and among five of the other bot: another figure.
+    let row = |five| self::job(vec![arm(OTHER)], five, false).row(0).unwrap().arms[0];
+    assert_ne!(row(Five::Bot(soft())).ways, row(Five::Strong(Arc::new(PLAIN))).ways);
+    // Five files that are asked as a bot are five files.
+    assert_eq!(row(Five::Bot(arm(PLAIN))).ways, row(Five::Strong(Arc::new(PLAIN))).ways);
 }
 
 #[test]

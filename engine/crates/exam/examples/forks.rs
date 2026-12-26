@@ -1,12 +1,13 @@
 //! What a bot that thinks wins more than its plain file, by its forks (`exam::forks`): a JSON line for every table number.
 //!
 //! ```text
-//! forks --plain NAME --arms NAME[,NAME...] --table formula|amateur|learned|strong:NAME|strong:same|lone:NAME|lone:same|fcpa6|wide-t --seed N
+//! forks --plain NAME --arms NAME[,NAME...] --table formula|amateur|learned|strong:NAME|strong:same|lone:NAME|lone:same|bot:NAME|fcpa6|wide-t --seed N
 //!       [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200] [--ways dealt,own,all] [--whole-from BB] [--threads 4]
 //! ```
 //!
 //! An arm's name may begin with `one-hand:` for a searcher that thinks about its own hand alone (`mfocus=on`), or with `free:` for a
-//! bot that doesn't play as the file before the flop. `player:` seats any agent, also one that can't say its chances. `same` is the file itself. A `council:` keeps its notes for the hands of one table
+//! bot that doesn't play as the file before the flop. `bot:NAME` as the table: each arm alone among five of that bot, both on the plain file; what the
+//! arm wins from them. `player:` seats any agent, also one that can't say its chances. `same` is the file itself. A `council:` keeps its notes for the hands of one table
 //! number. `--players`: whose weak tables (a tuning seed of the exam's). Read with `docs/research/runs/exam/thinker/read.py`.
 
 use std::collections::HashMap;
@@ -27,6 +28,12 @@ fn main() -> Result<(), String> {
     let open = |name: &str| -> Result<Shared, String> { Ok(search::agents::strategy(name)?.strategy) };
     let plain = open(need("--plain")?)?;
     let names: Vec<&str> = need("--arms")?.split(',').collect();
+    let arm = |name: &str| -> Result<Arm, String> {
+        let (free, name) = name.strip_prefix("free:").map_or((false, name), |x| (true, x));
+        let (one, name) = name.strip_prefix("one-hand:").map_or((false, name), |x| (true, x));
+        let plays = if name == "same" { Arc::clone(&plain) } else { open(name)? };
+        Ok(Arm { plays: if one { Plays::One(plays) } else { Plays::Every(plays) }, same_before_flop: !free })
+    };
     let mut arms = vec![];
     for name in &names {
         // At this table a council keeps its notes. Read as a strategy it would know nobody.
@@ -42,10 +49,7 @@ fn main() -> Result<(), String> {
             arms.push(Arm { plays: Plays::Remembers(Arc::new(new)), same_before_flop: false });
             continue;
         }
-        let (free, name) = name.strip_prefix("free:").map_or((false, *name), |x| (true, x));
-        let (one, name) = name.strip_prefix("one-hand:").map_or((false, name), |x| (true, x));
-        let plays = if name == "same" { Arc::clone(&plain) } else { open(name)? };
-        arms.push(Arm { plays: if one { Plays::One(plays) } else { Plays::Every(plays) }, same_before_flop: !free });
+        arms.push(arm(name)?);
     }
     let table = need("--table")?;
     let attacker = match table {
@@ -58,6 +62,7 @@ fn main() -> Result<(), String> {
         _ if attacker.is_some() => Five::Attacker(Arc::new(attacker.expect("he is"))),
         Some("same") => Five::Strong(Arc::clone(&plain)),
         Some(name) => Five::Strong(open(name)?),
+        None if table.starts_with("bot:") => Five::Bot(arm(&table[4..])?),
         None => Five::Weak(Kind::named(table).ok_or(format!("no kind is called {table}"))?),
     };
     let seed = number("--seed", -1.0)?;
@@ -79,7 +84,7 @@ fn main() -> Result<(), String> {
     let (first, count) = (number("--first", 0.0)? as u64, number("--count", 1.0)? as u64);
     let pool = rayon::ThreadPoolBuilder::new().num_threads(number("--threads", 4.0)? as usize).build().map_err(|e| e.to_string())?;
     let short = |x: f64| (x * 100.0).round() / 100.0;
-    let arm = |s: &Sums| {
+    let line = |s: &Sums| {
         json!({
             "chips": short(s.chips), "ways": s.ways.map(short), "noise": s.noise.map(|x| x.round()), "streets": s.streets.map(short),
             "decisions": s.decisions, "forks": s.forks, "odd": s.odd, "thinking": short(s.thinking), "pricing": short(s.pricing),
@@ -89,7 +94,7 @@ fn main() -> Result<(), String> {
         (first..first + count).collect::<Vec<u64>>().into_par_iter().with_max_len(1).try_for_each(|n| {
             let from = Instant::now();
             let row = job.row(n)?;
-            println!("{}", json!({"number": n, "hands": row.hands, "seconds": short(from.elapsed().as_secs_f64()), "arms": row.arms.iter().map(arm).collect::<Vec<_>>(), "each": row.each.iter().map(|x| x.iter().map(|h| h.map(short)).collect::<Vec<_>>()).collect::<Vec<_>>()}));
+            println!("{}", json!({"number": n, "hands": row.hands, "seconds": short(from.elapsed().as_secs_f64()), "arms": row.arms.iter().map(line).collect::<Vec<_>>(), "each": row.each.iter().map(|x| x.iter().map(|h| h.map(short)).collect::<Vec<_>>()).collect::<Vec<_>>()}));
             Ok::<(), String>(())
         })
     })?;
