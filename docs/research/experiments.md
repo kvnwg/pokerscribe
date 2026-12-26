@@ -12791,7 +12791,16 @@ Files that practised with weak seats, for single hands against players who are s
 ## council-3, the council with two files on the real files: built, not launched, parked (25 Dec 2026, $0)
 
 **`runs/council/next_version/council_3/README.md`.** One rented job of about two hours (about $3.13) that would have measured the lab's winner of "two files" on the full-size files: BR6 against the second file, strikes, the two prices, the bound of somebody who plans a session, weak tables and strong strangers. Seeds 1,318,741 to 1,318,770, all unused.
-Its dry run with small files was in its third round when it was parked; no clean run from start to end is written down. **The lab's one reading chose neither form, so it wasn't launched and is parked.** New and of use elsewhere: `engine/crates/council/examples/account/` works out the planner's bound without numpy, to the sixth decimal of `planner/read.py`.
+It took four dry runs with small files; in the last one all eleven steps went through, with a stop in the middle. **The lab's one reading chose neither form, so it wasn't launched and is parked.** New and of use elsewhere: `engine/crates/council/examples/account/` works out the planner's bound without numpy, to the sixth decimal of `planner/read.py`.
+
+## A bet that isn't all in but is read as all in: the parked repair fails (25 Dec 2026, $0)
+
+**`runs/s0/all_in_reading/README.md`.** Where all in is the only size our tree knows, every bet is heard as all in. The spot bank had left one cheap idea for that: call whenever the real price is right. The test was written before any figure.
+
+- **On the 14 known spots it saves 4% of the loss, one half was asked** (0.728 instead of 0.755 bb/100). With any two cards for the others it is a little worse than today. The loss comes almost all from never raising there, and a rule about prices can't mend that.
+- **How often it happens to today's tree and words:** 0.2 of 1,000 hands against the outside bot, never against another file of ours, 0.8 to 1.8 at the weak kinds.
+- The most that anybody could win there who sees the others' cards: 0.55 ± 0.12 bb/100 at the outside bot, 4.0 ± 0.2 at the weak tables. A rule without their cards, thought of afterwards: about +0.1 and +0.8.
+- **What follows:** no repair now. Whoever plans the next tree should give those places a second size.
 
 ## Two files: a practised strategy for hands against players who are surely unlike us doesn't pay for its own safety (25 Dec 2026, $0)
 
