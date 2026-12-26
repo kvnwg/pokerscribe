@@ -2,7 +2,7 @@
 # Points 1 and 2 of ../README.md on big-tree itself, by `search quality`. $0, 4 cores. From the repository's root:
 #   L=folder of the files  bash docs/research/runs/big_pots/programs/points.sh PART ...
 #   rows SEED N[,N...]            point 1: 400 decisions in big pots
-#   spots KIND TABLE SEED N[,N...]   point 2: KIND river3 or river4, TABLE stations or copies, 60 spots
+#   spots KIND TABLE SEED N[,N...]   point 2: KIND river3 or river4, TABLE stations or copies, 120 spots
 # N: rounds of a river solve in a big pot; several are read on the same spots. PASSES: how long the judge learns. A part that is there is kept.
 set -uo pipefail
 L=${L:?}; T=${T:-4}; BIN=${BIN:-$PWD/engine/target/release}; OUT=${OUT:-$L/points}; mkdir -p "$OUT"
@@ -16,7 +16,7 @@ play() { # name, options
 }
 case $1 in
   rows) play "rows-$2" --agent "$(names "$3")" --checks c --decisions "${DECISIONS:-400}" --seeds "0,0,$2";;
-  spots) play "$2-$3-$4" --agent "$(names "$5")" --checks a --kinds "$2" --table "$3" --spots "${SPOTS:-60}" --passes "${PASSES:-512}" --seeds "$4,0,0";;
+  spots) play "$2-$3-$4" --agent "$(names "$5")" --checks a --kinds "$2" --table "$3" --spots "${SPOTS:-120}" --passes "${PASSES:-512}" --seeds "$4,0,0";;
   *) echo "rows or spots"; exit 1;;
 esac
 echo "$(date -u +%FT%TZ) done: $*" >> "$OUT/steps.txt"

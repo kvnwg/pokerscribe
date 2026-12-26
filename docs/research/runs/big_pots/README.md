@@ -14,7 +14,7 @@ An older bot that thought in big pots thought so badly that it lost a lot. So th
 | --- | --- |
 | **`big-tree`** | Our best file, in its small form (sha256 05a2ae68...): tree `six-mwi`, 200 card groups |
 | **`two`** | `big-tree`, and it thinks on the river when two players are left. Today's river search, with 20% blind guess |
-| **`all`** | The same, and it also thinks on the river when three or more came to it: `streets=river&blind=0.2&multi=average&miters=6976/33984/N&mmin=4096&mkeys=bucket`. N, the rounds of a solve, starts at 32,768 |
+| **`all`** | The same, and it also thinks on the river when three or more came to it: `streets=river&blind=0.2&multi=average&miters=6976/33984/N&mmin=4096&mkeys=bucket`. N, the rounds of a solve, is 524,288 (below) |
 | **`council`** | Our best bot: `big-tree` with the safer council, the options of `../exam/outside/council-pays-first.json` |
 | **`council + two`, `council + all`** | The council plays. Where it would only play its file's move, `two` or `all` plays (`both:` in `forks.rs`) |
 | **O** | A stranger of our own making: `big-tree`'s tree, its own 60 card groups, 40 minutes of training. It is also the lab file of points 3 and 4 |
@@ -26,12 +26,28 @@ An older bot that thought in big pots thought so badly that it lost a lot. So th
 | Point | How | Bar |
 | --- | --- | --- |
 | **1. It thinks long enough** | `search quality --checks c` on `big-tree`, 400 decisions in big pots, at the eight tables of that check | Under 10% of the rows it plays from were learned fewer than 50 times: over all of them, for rivers of three alone, and for rivers of four and more together |
-| **2. It plays better than the file** | `--checks a` on `big-tree`: 60 rivers of three at stations, 60 among copies, 60 rivers of four at stations, and among copies as many rivers of four as 400,000 hands have, at most 60 | At each of the four: it gives up less than the file by 2 errors, and at most 5% of the pot. A place with fewer than 10 spots isn't judged |
+| **2. It plays better than the file** | `--checks a` on `big-tree`: 120 rivers of three at stations, 120 among copies, 120 rivers of four at stations, and among copies as many rivers of four as 400,000 hands have, at most 120 | At each of the four: it gives up less than the file by 2 errors, and at most 5% of the pot. A place with fewer than 10 spots isn't judged |
 | **3. The old fault is gone** | `all` minus `two` among five copies: on the lab file O, and on `big-tree` itself, where the danger is | Both: not behind by more than 2, 2 errors counted. The old fault was 24 |
 | **4. Attackers win no more** | `fcpa6` and `wide-t`, each alone against five of the bot on the lab file O | Each: what he wins more from `all` than from `two`, plus 2 errors, is under 3.5 |
 
-**How N is chosen, before anything is counted:** on practice hands (seed 1,319,351) the ladder is 32,768, then 131,072, then 524,288. The first that passes point 1 there is N, and every row below plays with it. If it then fails the counted point 1, the next one is tried on a fresh seed (1,319,325), once. If the last one fails too, the answer is "not safe on this file" and
-the page ends there. 32,768 stands beside N in points 1 and 2 as the old proposal.
+**N is 524,288 rounds. Chosen on practice hands, before anything was counted.** If it fails the counted point 1, 2,097,152 is tried on a fresh seed (1,319,325), once. If that fails too, the answer is "not safe on this file" and the page ends there. A failed point 2 gets no second try. 32,768, the old proposal, stands beside N in points 1 and 2.
+
+### What practice changed (26 December, 03:13 UTC, before the first counted hand)
+
+**The first plan said: the first N that passes point 1 is it.** That would have been 32,768. But practice rivers showed that it then plays worse than `big-tree` does by itself. Our best file is much better at these rivers than the lab file of the ban page was, so the thinking has to be better too. Practice hands only (seeds 1,319,352 to 1,319,355), in % of the pot given up:
+
+| Practice rivers | The file | 32,768 | 131,072 | **524,288** | 2,097,152 |
+| --- | --- | --- | --- | --- | --- |
+| Three players, stations (52) | 6.5 ± 2.4 | 3.6 ± 0.7 (12 of them; the file there 1.8) | 1.7 ± 0.2 | **1.0 ± 0.2** | 0.7 ± 0.2 (40) |
+| Three players, copies (52) | 1.9 ± 0.2 | 2.8 ± 0.6 (12; the file 1.6) | 1.1 ± 0.1 | **0.7 ± 0.1** | 0.5 ± 0.1 (40) |
+| Four players, stations (36) | 3.0 ± 0.8 | 3.1 ± 0.6 (6; the file 1.5) | 1.4 ± 0.2 | **0.9 ± 0.2** | 0.7 ± 0.2 (30) |
+| Four players, copies (6) | 0.5 ± 0.1 | 2.4 ± 1.4 | 0.7 ± 0.3 | **0.3 ± 0.1** | |
+| A solve, one thread | | 0.2 to 0.4 s | 1 s | **3 to 5 s** | 12 to 18 s |
+
+- **Why not 131,072:** over all practice rivers it beats the file, but on the first 36 of them it was only as good as the file. It lives from a few big mistakes of the file.
+- **Why not 2,097,152:** it takes four times as long and gives up only 0.1 to 0.3% less.
+- **Point 2 plays 120 rivers a place instead of 60.** The file's mistakes are rare and big, so 60 say too little. Among copies the rivers of four stay as many as 400,000 hands have, at most 120.
+- **The judge learns for 512 rounds, not 128.** With 128 it leaves 6 to 9% of the pot unsolved over the three seats together, more than what is measured here. With 512 the judged seat of the judge gives up 0.1 to 0.5% itself. The judge also lets two of the others hold the same card; that costs about 1% of the pot, all seats together (`river_floor`).
 
 **Rivers of four are new in the check.** `search quality` had none. They are off unless named (`--kinds river4`). Their judge deals with everybody's cards as the one for three does, and a test holds it against the exact measure.
 
