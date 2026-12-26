@@ -20,7 +20,7 @@ use council::fixed::{turned, Asked, Clock, Followed};
 use council::seated::seen;
 use council::strategy::Frozen;
 use lbr::{combo_index, ActionProbs, PublicState, Strategy};
-use nlhe::{Action, Card, State};
+use nlhe::{Action, Card, State, Street};
 
 use crate::cards::{blocked, card_mask, combo_cards, NUM_COMBOS};
 use crate::over::{Helper, Over};
@@ -121,18 +121,28 @@ pub struct Word {
     council: Arc<Council>,
     notes: Frozen,
     mix: Mix,
+    /// It is silent before the last card.
+    river_only: bool,
     /// By the moves so far: whether the council is open.
     open: Mutex<HashMap<Vec<Action>, bool>>,
 }
 
 impl Word {
     pub fn new(council: Arc<Council>, notes: Frozen, mix: Mix) -> Word {
-        Word { council, notes, mix, open: Mutex::default() }
+        Word { council, notes, mix, river_only: false, open: Mutex::default() }
+    }
+
+    /// The same word, by what a name says of it.
+    pub fn told(council: Arc<Council>, notes: Frozen, telling: Telling) -> Word {
+        Word { river_only: telling.river_only, ..Word::new(council, notes, telling.mix) }
     }
 }
 
 impl Helper for Word {
     fn knows(&self, at: &PublicState<'_>) -> bool {
+        if self.river_only && at.street() != Street::River {
+            return false;
+        }
         let key: Vec<Action> = at.history().iter().map(|m| m.action).collect();
         if let Some(&open) = self.open.lock().unwrap().get(&key) {
             return open;
@@ -162,6 +172,31 @@ fn row(moves: &mut Vec<(Action, Vec<f64>)>, action: Action, hands: usize) -> &mu
         moves.len() - 1
     });
     &mut moves[at].1
+}
+
+/// How a council tells a searcher what the others hold, and when: what stands behind `hands=` in a name ([`crate::both`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Telling {
+    pub mix: Mix,
+    /// On the last card only. Otherwise on every street that is searched.
+    pub river_only: bool,
+}
+
+impl From<Mix> for Telling {
+    fn from(mix: Mix) -> Telling {
+        Telling { mix, river_only: false }
+    }
+}
+
+impl Telling {
+    /// A [`Mix`], and perhaps `@river`: `posterior@river`.
+    pub fn parse(word: &str) -> Result<Telling, String> {
+        match word.split_once('@') {
+            None => Ok(Mix::parse(word)?.into()),
+            Some((mix, "river")) => Ok(Telling { mix: Mix::parse(mix)?, river_only: true }),
+            Some(_) => Err(format!("{word}: only @river may stand behind it")),
+        }
+    }
 }
 
 /// How the hands that the kinds of models give are put together.

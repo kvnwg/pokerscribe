@@ -97,19 +97,34 @@ For the three old kinds nothing changed: the check sessions of `../council_river
 | With the word and a council that nobody paid, every decision is the same to the last digit | `in_its_chair_it_plays_what_it_says`: 40 hands, turn and river searched |
 | On the river the word is the way that is measured here, to nine digits | `the_word_is_the_way_that_was_measured`: open and shut, first and second decision |
 | In its chair the bot plays what it says when it is laid open | the same test, 60 hands |
+| Heard on the last card only (`posterior@river`), every decision before it is the same to the last digit | the same test, 60 hands more |
 
-**How it will be measured:** `forks` (`engine/crates/exam/examples/forks.rs`): three bots on the same hands, the council alone, `D` under it, and `D` with the word. `every.sh` plays, `every.py` reads.
+**How it will be measured:** `forks` (`engine/crates/exam/examples/forks.rs`) with **two bots in one chair** (`more:A than B`): `D` under the council with the word, and the same without it. `every.sh` plays, `every.py` reads.
 
-- **Who sits there:** the five kinds of the river question, the same people, fresh cards, sessions from 3,200 on. For `gut` the program got a table: each decision is made by a copy as it was when the hand began, as in the river question. **And
-  one table of strong strangers beside them** (five of the outside bot's file): the council's credit lets it open there too, in 4 to 7 of 100 hands of real strong players, and then the guess would be a weak player's.
-- **The rule** is this page's: **yes** if the mean of the five weak kinds is at least 2.5 errors above zero and no table, the strangers' included, is 2 errors behind. **No** otherwise. Read once, when all of it is there.
-- **The size** comes from practice sessions (their spread and their time, never their gain) and is written here before the first counted hand. Until then `every.py rule` refuses. Time per hand: measured when this machine is free of the exam.
+- **One chair.** A coin at the start of each hand says which of the two plays. Both are asked at every decision and both keep notes, so they always know the same. Where they would play alike nothing is counted, and where they wouldn't, the
+  difference is worked out by playing on. The first try had each bot in a chair of its own: one session's figure then went up and down by 32 bb/100 at `gut`, most of it luck with big pots on the last card. In one chair it is 2.
+- **The flop and the turn count, at the five weak kinds.** The last card of two is the first question, and the page above has it from many more hands. So there the hand is played on without a look at the river.
+- **Who sits there:** the five kinds of the river question, the same people, fresh cards, sessions from 3,200 on. **And one table of strong strangers beside them** (five of the outside bot's file), where the river counts too: the council's
+  credit lets it open there as well, in 4 to 7 of 100 hands of real strong players, and then the guess would be a weak player's.
+- **The others' cards are averaged too** (`--ways all`): what a player would have done with every other hand is asked, so the luck of who held what goes. For `gut` that is new: it is asked 64 times with each hand, as it was when the hand began.
+
+**The rule**, written before any row of it. Read once, when all of it is there:
+
+- **Every street stays** if the mean of the five weak kinds is at least 2.5 errors above zero and no table, the strangers' included, is 2 errors behind.
+- **Otherwise the last card alone stays** (`both:hands=posterior@river:COUNCIL|SEARCHER`, the same word, silent before the last card), because the first question said yes to that, unless the strangers are 2 errors behind on the river. Then nothing stays.
+- What stays goes to the safety test below.
+
+**The size**, from practice sessions (their spread and their time; nobody looked at a gain). `every.py rule` refuses before all of it is there:
+
+(comes tonight: sixteen practice sessions a table are being played for it)
 
 | The choice | What it may hide |
 | --- | --- |
 | Play-outs with the plain file, not with `D` | What a move changes later in the hand for a bot that goes on thinking. The same for both |
-| Our own hand averaged (`--ways own`), as the exam does at weak tables | Nothing, it only takes luck away |
+| The river of the weak kinds is left out | Hands that the word plays otherwise on the flop or the turn come to other rivers, with other pots. What the word wins *there* is in neither question. The play-outs count those rivers as the plain file plays them |
+| Our own hand and the others' averaged | Nothing, it only takes luck away. For `gut` a real one keeps one picture of the others from street to street, and the ones who are asked don't (counted in the river question) |
 | Pots under 20 big blinds at the flop are looked at less often and count more | Nothing on average, a little more noise |
+| Eight practice sessions a table for the spread | A few big pots make most of it, so the real errors may be a third larger |
 
 ### 2. Safety, before anybody calls it good
 

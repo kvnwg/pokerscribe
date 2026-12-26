@@ -106,8 +106,15 @@ def rule(folder):
     behind = [k for k, (x, y) in gains.items() if x <= -2 * y and x < 0]
     print(f"1. The mean of the five weak kinds: {m:+.2f} ± {e:.2f}, {m / e if e else 0:.1f} errors (2.5 asked): {'yes' if m >= 2.5 * e and m > 0 else 'no'}.")
     print(f"2. Behind by 2 errors at: {', '.join(behind) or 'none'}, the strong strangers included.")
-    says = "**YES.**" if m >= 2.5 * e and m > 0 and not behind else "**NO.**"
-    print(says + (" Next: somebody who fools the notes (safe.sh)." if says == "**YES.**" else ""))
+    x, y = mean(cells["strangers"][3])
+    river = not (x <= -2 * y and x < 0)
+    print(f"3. The strangers' river alone: {show((x, y))}, {'not ' if river else ''}behind by 2 errors.")
+    if m >= 2.5 * e and m > 0 and not behind:
+        says = "**YES.**"
+        print(says + " Next: somebody who fools the notes (safe.sh).")
+    else:
+        says = "**NO, but the last card stays.**" if river else "**NO.**"
+        print(says + (" Next: somebody who fools the notes, with the guess on the last card alone (HOW=posterior@river safe.sh)." if river else ""))
     return says
 
 

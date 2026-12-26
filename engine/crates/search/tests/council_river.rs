@@ -10,7 +10,7 @@ use council::File;
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Config, EvalRanker, State, Street};
 use search::both::{Both, Read, Seated};
-use search::council_river::{told, Chair, Mix, Reading, Way, Word};
+use search::council_river::{told, Chair, Mix, Reading, Telling, Way, Word};
 use search::over::{Helper, Over};
 use search::quality::rest::{Asked, Hands, Moves};
 use search::solve::Settings;
@@ -318,17 +318,18 @@ fn said(start: &State, seat: usize, hands: &Hands, file: &Shared) -> Vec<f64> {
 }
 
 /// Sessions at which the council says much, with the turn and the river searched: in its chair the bot with the word says what it says when it is laid open
-/// ([`Seated::laid_open`]), and with a council that nobody paid it is the bot without the word, to the last digit, at every decision.
+/// ([`Seated::laid_open`]), and with a council that nobody paid it is the bot without the word, to the last digit, at every decision. So is the bot that hears
+/// the word on the last card only (`@river`), before the last card.
 #[test]
 fn in_its_chair_it_plays_what_it_says() {
     let file: Shared = Arc::new(toy::Toy);
     let settings = Settings { turn_iterations: 20, river_iterations: 30, blind: 0.2, ..Settings::default() };
     let over: Arc<Over<dyn Strategy + Send + Sync>> =
         Arc::new(Over::new(Arc::clone(&file), Arc::new(TableMenus::by_name("six-lean").expect("a menu")), settings, Default::default(), true).expect("settings"));
-    let mix = Mix::parse("posterior").expect("a mix");
-    for (pays, opens) in [(None, true), (Some(1e6), false)] {
+    for (pays, how, opens) in [(None, "posterior", true), (Some(1e6), "posterior", false), (None, "posterior@river", true)] {
+        let how = Telling::parse(how).expect("how");
         let council = council(pays);
-        let mut with = Seated::new(Arc::new(Both::telling(Arc::clone(&council), Arc::clone(&over), mix).expect("a fixed council")));
+        let mut with = Seated::new(Arc::new(Both::telling(Arc::clone(&council), Arc::clone(&over), how).expect("a fixed council")));
         let mut without = Seated::new(Arc::new(Both::new(Arc::clone(&council), Arc::clone(&over) as Shared).expect("a fixed council")));
         [&mut with, &mut without].into_iter().for_each(|x| x.begin_session(0));
         let (mut late, mut apart, mut looked) = (0, 0, 0);
@@ -346,7 +347,7 @@ fn in_its_chair_it_plays_what_it_says() {
                     let mut read = ActionProbs::new();
                     open.action_probs(&PublicState::new(&s), s.hole_cards(0), &mut read);
                     assert!(search::both::same(&a, read.as_slice()), "{a:?} {read:?}");
-                    if !opens {
+                    if !opens || how.river_only && s.street() != Street::River {
                         assert_eq!(a, b);
                     }
                     if two && matches!(s.street(), Street::Turn | Street::River) {
@@ -369,7 +370,7 @@ fn in_its_chair_it_plays_what_it_says() {
             let net = s.payouts(&EvalRanker).expect("it is over")[0];
             [&mut with, &mut without].into_iter().for_each(|x| x.end_hand(&arena::View::finished(&s, 0, n, net).with_ids(&IDS)));
         }
-        println!("{looked} decisions, {late} on the turn or river against one, {apart} of them otherwise with the word");
+        println!("{how:?}: {looked} decisions, {late} on the turn or river against one, {apart} of them otherwise with the word");
         assert!(looked > 30 && late > 3 && (apart > 0) == opens, "{looked} {late} {apart}");
     }
 }

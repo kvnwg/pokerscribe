@@ -88,6 +88,6 @@ def test_the_three_old_lines_are_the_old_readers(m, s):
 def test_the_script_plays_the_arms_in_the_readers_order():
     script = (RUNS / "council_guess/safe.sh").read_text()
     arms = re.search(r'--arms "(.*?)" --table', script)[1].split(",")
-    assert arms[S.SHUT] == "$D" and arms[S.OLD].startswith("$open:both:council:") and arms[S.NEW].startswith("$open:both:hands=posterior:council:") and arms[S.COUNCIL].startswith("$open:council:")
+    assert arms[S.SHUT] == "$D" and arms[S.OLD].startswith("$open:both:council:") and arms[S.NEW].startswith("$open:both:hands=$HOW:council:") and arms[S.COUNCIL].startswith("$open:council:")
     d = re.compile(r'"(over:streets=\S+?)@blueprint')
     assert d.search(script)[1] == d.search((RUNS / "council_guess/every.sh").read_text())[1]

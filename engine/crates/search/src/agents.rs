@@ -579,10 +579,10 @@ pub fn both_over(
     let made = || {
         let (words, council, searcher) = crate::both::split(rest)?;
         let council = council_named(council, ante).ok_or("both:COUNCIL|SEARCHER, the first a council: name")??;
-        if let Some(mix) = words.hands {
+        if let Some(how) = words.hands {
             let (over, trained) = over(searcher)?;
             check_ante(name, trained, ante)?;
-            return Ok(Arc::new(crate::both::Both::telling(council, over, mix)?));
+            return Ok(Arc::new(crate::both::Both::telling(council, over, how)?));
         }
         let (searcher, trained) = open(searcher)?;
         check_ante(name, trained, ante)?;

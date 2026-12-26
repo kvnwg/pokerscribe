@@ -21,25 +21,25 @@ def sized(monkeypatch):
     monkeypatch.setattr(E, "STRANGERS", SIZE)
 
 
-def session(number, gain, odd=0):
+def session(number, gain, odd=0, river=0):
     """The guess adds `gain`, up and down by a half: a quarter of it on the flop and the rest on the turn. What stands at the river counts only among the strangers."""
     gain += 0.5 if number % 2 else -0.5
-    arm = {"chips": 0, "ways": [0, 300 * gain, 300 * gain], "noise": [0, 1, 1], "streets": [0, 75 * gain, 225 * gain, 0], "decisions": 300, "forks": 30, "odd": odd, "thinking": 60.0, "pricing": 30.0}
+    arm = {"chips": 0, "ways": [0, 300 * gain, 300 * gain], "noise": [0, 1, 1], "streets": [0, 75 * gain, 225 * gain, 300 * river], "decisions": 300, "forks": 30, "odd": odd, "thinking": 60.0, "pricing": 30.0}
     return {"number": number, "hands": 300, "seconds": 100.0, "file": 0, "arms": [arm], "each": []}
 
 
-def play(folder, gains, sessions=SIZE, odd=0):
+def play(folder, gains, sessions=SIZE, odd=0, river=0):
     for kind, gain in zip([*E.SIZE, "strangers"], gains):
         with gzip.open(folder / f"{kind}-3200.jsonl.gz", "wt") as f:
-            f.writelines(json.dumps(session(3200 + n, gain, odd)) + "\n" for n in range(sessions))
+            f.writelines(json.dumps(session(3200 + n, gain, odd, river)) + "\n" for n in range(sessions))
 
 
 # With 50 sessions that go up and down by 0.5 a table's error is 0.07, and the mean's 0.03.
 @pytest.mark.parametrize("gains, says", [
     ([0.2, 0.2, 0.1, 0.1, 0.0, 0.0], "**YES.**"),
-    ([0.12, 0.1, 0.05, 0.05, 0.0, 0.0], "**NO.**"),
-    ([0.5, 0.5, 0.5, 0.5, -0.2, 0.0], "**NO.**"),
-    ([0.5, 0.5, 0.5, 0.5, 0.5, -0.2], "**NO.**"),
+    ([0.12, 0.1, 0.05, 0.05, 0.0, 0.0], "**NO, but the last card stays.**"),
+    ([0.5, 0.5, 0.5, 0.5, -0.2, 0.0], "**NO, but the last card stays.**"),
+    ([0.5, 0.5, 0.5, 0.5, 0.5, -0.2], "**NO, but the last card stays.**"),
 ])
 def test_the_rule(tmp_path, capsys, sized, gains, says):
     play(tmp_path, gains)
@@ -47,6 +47,12 @@ def test_the_rule(tmp_path, capsys, sized, gains, says):
     out = capsys.readouterr().out
     assert f"| `formula` | 15,000 | {gains[0]:+.2f} ± 0.07 | {gains[0] / 4:+.2f} ± 0.02 | {gains[0] * 0.75:+.2f} ± 0.05 | the first question |" in out
     assert f"| Mean of the five weak kinds | | {sum(gains[:5]) / 5:+.2f} ± 0.03 |" in out
+
+
+def test_the_last_card_goes_too_if_it_costs_among_strangers(tmp_path, capsys, sized):
+    play(tmp_path, [0.0] * 6, river=-0.1)
+    assert E.rule(tmp_path) == "**NO.**"
+    assert "3. The strangers' river alone: -0.10 ± 0.00, behind by 2 errors." in capsys.readouterr().out
 
 
 def test_nothing_is_read_before_it_is_whole(tmp_path, capsys, sized):

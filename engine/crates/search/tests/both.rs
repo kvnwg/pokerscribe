@@ -8,7 +8,7 @@ use council::File;
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, State, Street};
 use search::agents::Shared;
-use search::council_river::Mix;
+use search::council_river::{Mix, Telling};
 use search::both::{agent, in_rows, same, Both, From, Read, Rests, Seated, Words};
 
 #[path = "../../council/tests/common/toy.rs"]
@@ -354,9 +354,11 @@ fn a_name_has_two_and_they_stand_on_one_file() {
     assert!(split(&format!("rest=now:{council}|{searcher}")).is_err());
     assert_eq!(split(&format!("{council}|{searcher}")), Ok((Words::default(), council, searcher)));
     let hands = |word: &str| split(&format!("hands={word}:{council}|{searcher}")).map(|x| (x.0, x.1.to_string(), x.2.to_string()));
-    let told = |posterior, blind| Ok((Words { rests: Rests::Never, hands: Some(Mix { posterior, blind }) }, council.to_string(), searcher.to_string()));
+    let told = |posterior, blind| Ok((Words { rests: Rests::Never, hands: Some(Telling { mix: Mix { posterior, blind }, river_only: false }) }, council.to_string(), searcher.to_string()));
     assert_eq!((hands("posterior"), hands("equal+0.2")), (told(true, 0.0), told(false, 0.2)));
-    assert!(["", "guess", "posterior+2", "posterior:rest=open"].iter().all(|x| hands(x).is_err()));
+    let late = Telling { mix: Mix { posterior: true, blind: 0.0 }, river_only: true };
+    assert_eq!(hands("posterior@river").map(|x| x.0), Ok(Words { rests: Rests::Never, hands: Some(late) }));
+    assert!(["", "guess", "posterior+2", "posterior@turn", "@river", "posterior:rest=open"].iter().all(|x| hands(x).is_err()));
     let paper: Shared = Arc::new(Paper { thinks: true });
     assert!(Both::new(self::council("file"), paper).is_err(), "a council whose dice come from the deal can't say its chances");
 }

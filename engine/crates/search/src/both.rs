@@ -26,7 +26,7 @@
 //! - `both:hands=posterior:COUNCIL|SEARCHER`: at a decision where the council is open the searcher takes the other player's hands at the round's start from the
 //!   council's models, by its notes as they were when the hand began, not from its own reading with a blind share. On every street it searches. Where
 //!   the council is shut it is the searcher as ever. `equal` in place of `posterior`: every kind of model counts the same; `+0.2` behind either: with that blind
-//!   share. SEARCHER must be an `over:` name. (`docs/research/runs/council_guess/README.md`.)
+//!   share; `@river` behind it all (`posterior@river`): on the last card only. SEARCHER must be an `over:` name. (`docs/research/runs/council_guess/README.md`.)
 
 use std::sync::Arc;
 
@@ -38,7 +38,7 @@ use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Street};
 
 use crate::agents::{visible_state, Shared};
-use crate::council_river::{Mix, Word};
+use crate::council_river::{Telling, Word};
 use crate::over::Over;
 
 pub const PREFIX: &str = "both:";
@@ -71,8 +71,8 @@ impl Rests {
 pub struct Words {
     /// `rest=`.
     pub rests: Rests,
-    /// `hands=`: how the kinds of models are put together.
-    pub hands: Option<Mix>,
+    /// `hands=`: how the kinds of models are put together, and on which streets the searcher hears it.
+    pub hands: Option<Telling>,
 }
 
 /// What follows [`PREFIX`]: the words before the two names, and those.
@@ -84,8 +84,8 @@ pub fn split(rest: &str) -> Result<(Words, &str, &str), String> {
             _ => return Err("both:rest=open:COUNCIL|SEARCHER or both:rest=late:COUNCIL|SEARCHER".into()),
         }
     } else if let Some(x) = rest.strip_prefix("hands=") {
-        let (mix, names) = x.split_once(':').ok_or("both:hands=posterior:COUNCIL|SEARCHER")?;
-        (Words { rests: Rests::Never, hands: Some(Mix::parse(mix)?) }, names)
+        let (how, names) = x.split_once(':').ok_or("both:hands=posterior:COUNCIL|SEARCHER")?;
+        (Words { rests: Rests::Never, hands: Some(Telling::parse(how)?) }, names)
     } else {
         (Words::default(), rest)
     };
@@ -139,7 +139,7 @@ pub struct Both {
     searcher: Shared,
     rests: Rests,
     /// The searcher again, for whoever tells it the others' hands, and how the council does that ([`Both::telling`]).
-    told: Option<(Arc<Searcher>, Mix)>,
+    told: Option<(Arc<Searcher>, Telling)>,
 }
 
 /// A searcher over any strategy.
@@ -154,15 +154,15 @@ impl Both {
         Ok(Both { council, searcher, rests: Rests::Never, told: None })
     }
 
-    /// The bot whose council tells `searcher` what the others hold wherever it is open, by `mix`.
-    pub fn telling(council: Arc<Council>, searcher: Arc<Searcher>, mix: Mix) -> Result<Both, String> {
-        Ok(Both { told: Some((Arc::clone(&searcher), mix)), ..Both::new(council, searcher)? })
+    /// The bot whose council tells `searcher` what the others hold wherever it is open, by `how`.
+    pub fn telling(council: Arc<Council>, searcher: Arc<Searcher>, how: impl Into<Telling>) -> Result<Both, String> {
+        Ok(Both { told: Some((Arc::clone(&searcher), how.into())), ..Both::new(council, searcher)? })
     }
 
     /// The searcher for a hand that begins with these notes: the one for all hands, or one that asks this council.
     fn for_a_hand(&self, notes: Option<Frozen>) -> Shared {
         match (&self.told, notes) {
-            (Some((over, mix)), Some(notes)) => Arc::new(over.helped_by(Arc::new(Word::new(Arc::clone(&self.council), notes, *mix)))),
+            (Some((over, how)), Some(notes)) => Arc::new(over.helped_by(Arc::new(Word::told(Arc::clone(&self.council), notes, *how)))),
             _ => Arc::clone(&self.searcher),
         }
     }
