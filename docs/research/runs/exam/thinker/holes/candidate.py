@@ -4,7 +4,7 @@
     python3 candidate.py full|D|D2 --gain MEAN SE [ROWS_FOLDER]      the gain from the exam's own row of copies: way `all`, bb/100, once that row is open
     python3 candidate.py full|D|D2 [ROWS_FOLDER]                     the gain from STEPS="gain"
 
-With the reading tiny-first: C-tiny, C-open-tiny, C5-tiny, D2-tiny and so on. C-open is C, and C5-open is C5, for somebody whom its council doesn't know, as the finder's opponent: the same rows.
+With the reading tiny-first: C-tiny, C-open-tiny, C5-tiny, D2-tiny and so on. five-D-tiny: D's thinking on the new file `five`, held against `five` itself. C-open is C, and C5-open is C5, for somebody whom its council doesn't know, as the finder's opponent: the same rows.
 
 It says what a perfect opponent wins more in all from the bot than from its file, on the river and on the turn, each by itself, and what the limit in README.md
 says to it. It refuses a street that isn't whole. The last line is what goes into the kit's settings.json under "hole finder".
@@ -20,7 +20,7 @@ import both  # noqa: E402
 
 STREETS = ("river", "turn")
 RIVER_ALONE = ("C", "C5")          # they play as their file before the river
-NEEDS = {w + tag: {"river": 80, "turn": 240} for w in RIVER_ALONE for tag in ("", "-tiny")} | {"D-tiny": {"river": 80, "turn": 240, "gain": 200}}
+NEEDS = {w + tag: {"river": 80, "turn": 240} for w in RIVER_ALONE for tag in ("", "-tiny")} | {w: {"river": 80, "turn": 240, "gain": 200} for w in ("D-tiny", "five-D-tiny")}
 SIZES = ((0, "every size"), (1, "the file's sizes"))
 
 
@@ -63,7 +63,7 @@ def main(args):
         at = args.index("--gain")
         gain, args = tuple(float(x) for x in args[at + 1:at + 3]), args[:at] + args[at + 3:]
     word, folder = args[0], args[1] if len(args) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "rows")
-    assert bot(word).removesuffix("-open") in ("full", "D", "D2", *RIVER_ALONE), word
+    assert bot(word).removesuffix("-open") in ("full", "D", "D2", "five-D", *RIVER_ALONE), word
     rows_of = word.replace("-open", "")
     assert gain is None or bot(rows_of) not in RIVER_ALONE, f"{word} plays as its file before the river: no gain"
     if gain is None and bot(rows_of) not in RIVER_ALONE:

@@ -28,7 +28,7 @@ esac
 [ -z "${C:-}" ] || { NAME=${NAME:-C}; SEARCH="over:streets=river&blind=0.2&known=0.01"; }
 [ -z "${C5:-}" ] || { NAME=${NAME:-C5}; SEARCH="over:streets=river&blind=0.05&known=0.01"; }
 case $STREET:$READ in river:*tiny-first* | turn:*tiny-first*) [ -n "${PLAIN:-}" ] || MORE+=(odd=1bb,1/3,0.6,1.25,2) ;; esac
-[ -z "${CHECK:-}" ] || { NAME=cut2; BOT="cut2:0.1:$(at "$FILE")"; }
+[ -z "${CHECK:-}" ] || { NAME=${NAME:-cut2}; BOT="cut2:0.1:$(at "$FILE")"; }
 [ -z "${PLAIN:-}" ] || { NAME=${NAME:-tiny-check}; BOT=${BOT:-$(at "$FILE" +tiny-check)}; MORE+=(odd=1bb,min,1/4,1/3,1/2,0.6,1,1.25,2,2.5,4,99 each=yes); }
 NAME=${NAME:-thinker}; BOT=${BOT:-$SEARCH@$(at "$FILE")}
 [ -n "${BIN:-}" ] || (cd engine && cargo build --release -p exam --example holes --example forks) || exit 1

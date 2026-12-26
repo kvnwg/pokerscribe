@@ -181,6 +181,40 @@ Whoever builds a menu on that figure has to say so when he plays `wide-h`.)
 | 7. Over-bets with the right hands | Only somebody very good | A perfect opponent gets 2 to 4 more from it on the river | No |
 | 8. Limp and re-raise | One sentence | No, it loses 9 | |
 
+### `five` with D's thinking: the plan (26 December, 23:50 UTC, before any counted deal of it)
+
+**In simple words:** `five` is our newest file, and it is to sit its exam with D's thinking on top. Before that somebody looks for holes that only the thinking opens. This is the same look that D on `big-tree` had, with the same limit and the same sizes, on cards of its own. $0.
+
+The bot is letter for letter the candidate in `kit/settings-FIVE.json` at c931057dc: D's words (the section below), today's reading (`tiny-first`), on the small form of `five` (sha256 `8853ca44...`), without a mend for big raises.
+
+```
+# first the instrument itself on this file, with the known bad bot: minutes
+export MACHINE=1/1 READ=never-all-in+near-all-in+tiny-first FILE=~/bots/five/strategy.bps CARDS=~/bots/k200
+CHECK=1 NAME=five-cut2 SEED=1319949 NUMBERS=100 bash docs/research/runs/exam/thinker/holes/run.sh river
+CHECK=1 NAME=five-cut2 SEED=1319950 bash docs/research/runs/exam/thinker/holes/run.sh gain
+# then the bot: the same command goes on after a stop
+WORD=five-D bash docs/research/runs/exam/thinker/holes/candidate.sh
+python3 docs/research/runs/exam/thinker/holes/candidate.py five-D-tiny
+```
+
+| | |
+| --- | --- |
+| **The limit** | The one at the top of this page, unchanged, river and turn each by itself, every size: figure + 2 errors at or below 0 is no hole; figure - 2 errors above 0 is a hole, and the bot isn't adopted before the reason is known; between: twice the deals, once, then the owner decides |
+| **The figure** | How much more his perfect play brings him against the bot than against `five` itself, less what the bot wins from copies of `five`. **It is held against `five`, not against D on `big-tree`** |
+| **The check before it** | `cut2` made from `five` must be found on the river: figure more than 0 by three errors or more, every size, 100,000 deals and 200,000 hands of its gain. Else the instrument is blind on this file: I stop and say so, and nothing of the bot is played. On `big-tree` it was +2.49 ± 0.15 |
+| **How much, in this order** | As D had: river 40,000 deals (80 table numbers of 500); the gain, 100,000 hands (200 of 500); turn 6,000 deals (240 of 25), 4 and 4 rivers |
+| **Its own cards** | Seed 1,319,947, the gain 1,319,948, the check 1,319,949 and 1,319,950: block "holes-in-five" |
+| **How long** | About 5 hours on one machine of 4 cores, if `five` costs what `big-tree` did. A share of the exam, if I get one, goes first |
+| **How sharp** | D's came out at ± 0.8 on the river and ± 1.3 on the turn. The same is expected |
+| **Reading** | Once, when both streets and the gain are whole. `candidate.py` refuses it before |
+
+- **Engine:** the exam's own, c931057dc (its engine is main's).
+- **Seen before this was written:** on practice cards `five` against itself gives exactly 0, on the river (21 spots) and on the turn (25), as it must. The scripts' new word plays exactly D's calls on the new seeds; every older word's calls are unchanged; the reader gives D's rows under the new name D's figures.
+  No figure of the bot was printed.
+- **Told beside it, deciding nothing:** what his perfect play brings him from `five` alone, next to the +43.7 (river) and +61.5 (turn) from `big-tree`. Those were other cards, so only a big difference says something.
+- **What it can't see**, as with D: a hole that opens and closes on the flop alone, pots of three or more, a council that knows somebody.
+- **If a mend for big raises goes under `five` later, these rows don't count for that bot.**
+
 ### D before its own exam: the plan (26 December, 12:35 UTC, before any counted deal of it)
 
 **Played whole and read once, 26 December, 19:42 UTC: no hole. The result stands right below this plan.**
