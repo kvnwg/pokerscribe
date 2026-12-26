@@ -37,7 +37,7 @@ Opened once, by the rule in `PLAN.md` that was written before the first counted 
 | 2. Face to face, half of the two rows | 3,420 and 3,220 | **-3.51 ± 1.11** | **Behind** |
 | 3. Weak tables, the mean of three kinds, on the same hands | 8,000 | **+2.69 ± 1.81** | Not told apart (-0.9 to +6.3) |
 | 5. Big pots: the yardstick minus itself without them | 10,200 | -0.80 ± 0.43 | Not told apart, and not a gain |
-| 6. The clock, ten times the time | not played | | |
+| 6. The clock, ten times the time | left out | | It failed its practice (section 5) |
 
 Every bot over the plain file `big-tree`, at the same tables:
 
@@ -124,7 +124,7 @@ Four more sums, made after the opening with figures that were measured elsewhere
 
 - **Why 12 and not 13 at the weak tables:** the rule adds the council's gain and the thinker's gain. In one bot they overlap. There the thinker added +0.5 ± 0.5 to the council, not the +1.8 it brings alone.
 - **How much is measured and how much is guessed:** at weak tables nearly all of the lead is measured, and the guesses can take away 2.4 ± 1.3 of it. Among strong players the guesses are larger than what was measured, so more hands alone won't settle it.
-- **What would move the figure most:** the row with ten times the thinking time (it replaces a guess).
+- **What would move the figure most:** a better figure for the real one's bigger book, the largest of the guesses. The row with ten times the thinking time was meant to help too, but it was left out (section 5).
 
 `results/rough.txt`, `results/better.txt` and `results/estimate.txt` are what the programs printed. `rows/rough/` holds the rows.
 
@@ -258,7 +258,7 @@ Never the held-out tables, never the sealed seeds.
 | **Finer card groups for the later rounds**, made for each flop | +0.2 ± 0.2 | More groups hardly showed in our own tests (200 were kept). A guess |
 | **It plays the last round of its thinking in big pots too, and other small differences** | 0 ± 0.3 | Section 2, rows 4 to 11. They push both ways |
 
-**If the row `ten` isn't played yet when the rough figure is made,** the guess for the time is +0.7 ± 0.7, until the row is there. A perfect opponent wins 2.3% of the pot from the yardstick's flop and 11.6% from the book's (section 3), so most of what thinking can mend is mended in the first few seconds. Added at 06:13 UTC, still with no row opened.
+**If the row `ten` isn't played yet when the rough figure is made,** the guess for the time is +0.7 ± 0.7, until the row is there. **It won't be there:** on 26 December, 22:24 UTC, it failed its practice by a hair and was left out, before a counted hand. At its real pace it would have weighed 6% beside the guess (`PLAN.md`). So the guess stays. A perfect opponent wins 2.3% of the pot from the yardstick's flop and 11.6% from the book's (section 3), so most of what thinking can mend is mended in the first few seconds. Added at 06:13 UTC, still with no row opened.
 
 **Which measured half counts where:** among strong players it is the row among strangers (reading rule, line 1), with the face-to-face figure beside it. `programs/estimate.py` adds the steps up and does nothing else.
 

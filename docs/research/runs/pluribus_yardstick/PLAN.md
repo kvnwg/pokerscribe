@@ -170,7 +170,7 @@ D's exam goes first.
 - **By the rule the row doesn't count.** The limit isn't changed, no hand is left out and no more practice is played until it passes.
 - **It is no sign of a fault in the instrument:** the two checks for that hold, and the same usual yardstick spread by 0.95 over 10,200 counted hands at this table. One big pot in the first 80 hands does it.
 - **The row would hardly help the estimate anyway.** Ten times the time costs 8.3 core seconds a hand, not the 4 or so hoped for. So the night has room for 8,000 hands, not for 15,000 to 25,000. Twice the row would then have an error of about ±2.7, and it would weigh 6% beside the guess: the error of the average would be ±0.68 where the guess alone has ±0.70.
-- **What we propose:** leave the row out, keep the guess (+0.7 ± 0.7), and say so on the page. Bending the same limit twice for 6% isn't worth it. The manager decides. **Without an answer the row isn't played.**
+- **Left out, by the manager's word of 22:27 UTC,** as we proposed. The guess stays (+0.7 ± 0.7). Bending the same limit twice for 6% isn't worth it.
 - The longer stretch plays since 22:24 UTC.
 
 ## Why ours loses to a relative (written at 13:47 UTC, before any figure of it was looked at)
