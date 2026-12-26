@@ -26,6 +26,11 @@ An assistant made a poker bot in two hours, without looking at ours. It is about
   from rounding, and by 0.018 for hands that hardly ever come there (one solve answers for all hands; the sealed bot solves for each and gives such a hand a little weight first). The card groups come out byte for byte the same.
 - `programs/helper.sh`: one part on one free machine. `programs/read.py`: every figure and verdict.
 
+## What is checked in the code (26 December, 04:07 UTC)
+
+- Passed: all tests of `quick` and `abr6`'s table tests; `app/tests/test_agents_list.py` and `test_battery.py`, none skipped (the first failed for `quick:` and `cut:` until its list had an example of each).
+- **Not run yet:** the Rust tests of `search`, `lbr6`, `arena`, `exam` and `play` since the two names joined the list, and the rest of the Python tests. They slow the counted attack run to half, so they come after it.
+
 ## The plan
 
 ### 1. Can a smart attacker take it apart?
