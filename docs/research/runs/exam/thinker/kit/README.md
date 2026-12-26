@@ -59,7 +59,7 @@ Ten machines (`python3 kit.py machines 15` prints the table for fifteen):
 
 ## Do the attackers find hidden holes? About an hour on one machine
 
-It needs `big-tree` at `~/bots/big-tree/strategy.bps` and nothing else. From the repository's root:
+**Only from commit a22b549a5 of `claude/exam-thinker-1` or later.** The one before it (466fbf127) leaves fcpa6 out without the fixed file R+. It needs `big-tree` at `~/bots/big-tree/strategy.bps` and nothing else. From the repository's root:
 
 ```text
 (cd engine && cargo build --release -p abstraction -p search)
