@@ -559,15 +559,21 @@ pub fn council_named(name: &str, ante: Chips) -> Option<Result<Arc<council::agen
 
 /// The bot a name `both:COUNCIL|SEARCHER` asks for, with or without `rest=open:` or `rest=late:` before the two names ([`crate::both`]), at a table with this ante. `None` for any other name.
 pub fn both_named(name: &str, ante: Chips) -> Option<Result<Arc<crate::both::Both>, String>> {
+    both_on(name, ante, |searcher| strategy(searcher).map(|x| (x.strategy, x.ante)))
+}
+
+/// [`both_named`] with a searcher that `open` gives, and the ante it was trained with: so several bots may think with one and the same searcher, which
+/// remembers the spots it has solved.
+pub fn both_on(name: &str, ante: Chips, open: impl Fn(&str) -> Result<(Shared, Chips), String>) -> Option<Result<Arc<crate::both::Both>, String>> {
     let rest = name.strip_prefix(crate::both::PREFIX)?;
-    let open = || {
+    let made = || {
         let (rests, council, searcher) = crate::both::split(rest)?;
         let council = council_named(council, ante).ok_or("both:COUNCIL|SEARCHER, the first a council: name")??;
-        let searcher = strategy(searcher)?;
-        check_ante(name, searcher.ante, ante)?;
-        Ok(Arc::new(crate::both::Both::new(council, searcher.strategy)?.resting(rests)))
+        let (searcher, trained) = open(searcher)?;
+        check_ante(name, trained, ante)?;
+        Ok(Arc::new(crate::both::Both::new(council, searcher)?.resting(rests)))
     };
-    Some(open().map_err(|e: String| format!("{name}: {e}")))
+    Some(made().map_err(|e: String| format!("{name}: {e}")))
 }
 
 /// [`both_named`]'s bot at the table.

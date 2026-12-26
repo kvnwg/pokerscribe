@@ -13,7 +13,7 @@
 
 - **Why the first look said no:** it gave the bigger tree 42 card groups against 60, so that both needed equal memory. Coarser cards cost today's tree about 0.7 here. At equal groups the lead was there after 40 minutes already (+0.90 ± 0.14).
 - **So the yes holds for equal card groups, and at full size both have 200.** It costs 1.4 times the memory and a bigger machine. **At equal memory it is no yes.**
-- **The doubt that is left:** does the lead shrink when the cards get finer? 36 groups are far from 200. That is being tested now (next).
+- **The doubt that was left:** does the lead shrink when the cards get finer? 36 groups are far from 200. **Tested with 60 groups on two machines (14:34 UTC): it lasts, +0.97 ± 0.16** (next).
 
 **All figures of the look** (four pairs; `results/reading.txt` has every machine):
 
@@ -62,6 +62,30 @@ One command, once, when both machines have all their rows: `python3 ../one_tree/
 - **What ran beside it:** my tests, at the lowest priority, and at 11:18 UTC twice 16 seconds of one core at the usual one.
 - **The error of `five`'s figure** has both errors in it, its own lead's and that of the share that finer cards leave.
 
+### The answer with 60 card groups *(read once with both machines, 14:34 UTC, 26 December)*
+
+**ANSWER: YES, the lead lasts. With 60 card groups `wide` is +0.97 ± 0.16 bb/100 ahead of today's tree among strangers; 0.5 was asked for.** The two machines say +0.95 and +0.99. All figures: [`results/finer.txt`](results/finer.txt)
+
+| `wide` minus today's tree, 160 minutes each, the same two machines | 36 groups | **60 groups** |
+| --- | --- | --- |
+| **Among strangers** | +1.28 ± 0.16 | **+0.97 ± 0.16** |
+| The outside bot, `third`, `lean` | +1.33, +1.04, +1.47 | +0.94, +0.86, +1.10 (± 0.2) |
+| Weak tables, mean | +0.11 | +0.29 ± 0.18 |
+| Folk, formula, amateur, learned | -0.08, +0.03, **-0.48**, +0.96 | +0.41 ± 0.28, +0.53 ± 0.22, **-0.88 ± 0.24**, +1.10 ± 0.24 |
+
+**Are the 1.26 the bigger tree's, or did 36 groups hurt today's tree more? Mostly the bigger tree's.** (No rule, worked out after the reading.)
+
+- **At equal minutes finer cards bring today's tree more than the bigger one:** +1.09 and +0.82 against +0.70 and +0.59. So the lead gets 0.31 smaller, with an error of about 0.2.
+- **But that is the training, not the cards, as far as two pairs can say.** With 60 groups each group gets fewer rounds in the same minutes, and the bigger tree needs them more. Its lead with 60 groups was still growing fast when the clock ended: +0.02, +0.68, +1.05 after 40, 80 and 160 minutes here, and +0.35, +0.67, +0.91 on machine 3. **At equal training per card group the lead loses nothing: -0.04, with an error of about 0.25** (`equal_training.py`). That is the lead, not the worth of finer cards: those bring both trees about 0.9 there.
+- **At full size each group gets more training, not less:** 818 million rounds for 200 groups are 4.1 million a group. `wide` had 1.2 and 1.5 million here.
+- **What I expect with 200 groups, for `wide` and for `five`: a lead of about 1.0, with an error of about 0.6.** Drawn on in a straight line at equal minutes it would only be about 0.25. I think that is too dark, because it books the missing training as if the cards had taken it. But two pairs can't rule it out, and nobody has trained `five` for 160 minutes with 60 groups.
+- **Rounds:** `wide` made 69.6 million here against today's tree's 93.5 (0.74 of them), and 92.4 against 138.9 on machine 3 (0.66). 0.76 is usual, so that is a small handicap for `wide`. Without it: +0.99.
+
+**Two things that aren't good:**
+
+- **`wide` gets worse at the amateurs, -0.88 ± 0.24.** The exam refuses a loss of 2 at any kind, so there is room. `five` was **ahead** there in the long test (+0.80 ± 0.20 with 36 groups).
+- **With 60 groups the attacker with ordinary bets (fcpa6) wins 3 to 4 more from both trees** (+3.1 ± 1.3 and +4.2 ± 1.4 from today's, +3.1 and +3.4 from the bigger one) at equal minutes. It doesn't touch the choice of the tree. **It may matter for finer cards at full size:** no attacker plays in `../../shared_tree/FINER_FIVE.md`. The exam has room for about 5 more than today, so 3 to 4 alone wouldn't stop a file. It is being measured with the real numbers of card groups since 14:40 UTC (`../finer_attack/README.md`).
+
 ### Equal memory after 160 minutes: level *(read once, 11:10 UTC, 26 December)*
 
 One pair on this machine, `python3 finer.py OUT36 OUT60`. The cards' errors stand behind the figures. Two trainings add about 0.2, so **the first figure is +0.25 ± 0.23 with everything.**
@@ -74,6 +98,7 @@ One pair on this machine, `python3 finer.py OUT36 OUT60`. The cards' errors stan
 - **After 40 minutes the bigger tree lost at equal memory (-0.40 ± 0.15). After 160 it is level.** That was with 42 groups against 60, now it is 36 against 60, so the longer training helps the bigger tree more than its coarser cards cost it. The whole small lead comes from one stranger, `b`.
 - **Finer cards are worth as much to today's tree as the bigger tree is:** +1.09 against +1.34, on this machine. So at equal memory it doesn't matter much on which of the two the memory is spent.
 - **It says nothing about condition 4.** The question there is the lead when both have 60 groups. This row must not be read as a hint: it is known since the first look that finer cards help today's tree. Whether they help the bigger one as much is what the running training shows at 14:40.
+- **Machine 3 says the same (14:34 UTC, `results/finer.txt`): +0.41 ± 0.12.** Both machines together: +0.33, with an error of about 0.16.
 - **For the full size:** there both have 200 groups, and the bigger tree gets more memory. That is what the money buys. `five` needs less memory than today's tree, so this comparison doesn't bind it.
 
 ### The memory: machine 3's `wide` was killed after 30 minutes, and the repair *(09:52 UTC, 26 December)*

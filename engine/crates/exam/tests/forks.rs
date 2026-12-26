@@ -445,6 +445,27 @@ fn councils() -> Job {
     job
 }
 
+/// Bots that come to the same fork share its price. So each has to win to the last digit what it wins when nobody sits beside it, and nothing is shared.
+#[test]
+fn what_a_bot_wins_doesnt_depend_on_who_else_is_asked() {
+    for (five, lone) in [(Five::Weak(Kind::Formula), false), (Five::Weak(Kind::Learned), false), (Five::Strong(Arc::new(PLAIN)), false), (Five::Strong(Arc::new(PLAIN)), true)] {
+        let table = || {
+            let mut job = councils();
+            (job.hands, job.pairs, job.lone, job.five) = (40, 10, lone, five.clone());
+            job
+        };
+        let beside = table().row(1).unwrap();
+        for a in 0..3 {
+            let mut alone = table();
+            alone.arms = vec![alone.arms.swap_remove(a)];
+            let alone = alone.row(1).unwrap();
+            let figures = |s: &Sums| (s.chips, s.ways, s.noise, s.streets, s.decisions, s.forks, s.odd);
+            assert_eq!(figures(&beside.arms[a]), figures(&alone.arms[0]));
+        }
+        assert!(beside.arms.iter().all(|s| s.forks > 0));
+    }
+}
+
 /// Its own hand is averaged too, and what it says about all its hands at once is never at odds with what it said at the table.
 #[test]
 fn a_council_with_notes_and_a_searcher_under_it() {

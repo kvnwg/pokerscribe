@@ -15,5 +15,6 @@
 | Expected | 59 to 73 minutes, and 20 for the start and the end | the same |
 | Ended after | 122 minutes | 122 |
 
+- **With finer card groups** (`../LAUNCH.md`, part F) it needs a larger machine and a higher cap, and that is the owner's word.
 - **A Spot stop costs it all once more:** BR6 can't go on from half. The cap leaves room for one.
 - **What it can't see:** an attacker who plans against the council on top, and big first raises that the file's own tree doesn't have.

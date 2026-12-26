@@ -1,8 +1,8 @@
 # The next exam: `D`, the bot that thinks on every street but stays near its book
 
-**Status, 26 December 2026, 11:00 UTC: being prepared, no hand is played.** `C`'s exam (the river alone) plays now. $0.
+**Status, 26 December 2026, 13:57 UTC: it plays.** Sixteen free machines, commit b0fd914f9, the first ones since 13:48 UTC. All but our own two strangers' parts should be there about 19:00 UTC. Nobody opens a row before the review of the reading says "done". `C`'s first page says "ready to adopt, strangers missing" (`RESULTS.md`). $0.
 
-In plain words: `D` thinks on the flop, the turn and the river. But if its book almost never makes a move with a hand, `D` doesn't make it either. Among five of the outside bot it won 3.50 ± 0.37 more than the plain file, about twice what `C` wins there (`runs/anchored/full/README.md`). If it also holds at the weak tables with the council on top, it sits this exam.
+In plain words: `D` thinks on the flop, the turn and the river. But if its book almost never makes a move with a hand, `D` doesn't make it either. Among five of the outside bot it won 3.50 ± 0.37 more than the plain file, about twice what `C` wins there (`runs/anchored/full/README.md`). It also holds at the weak tables with the council on top (read at 12:51 UTC, below), so it sits this exam.
 
 ## What is different from `C`'s exam
 
@@ -19,12 +19,200 @@ In plain words: `D` thinks on the flop, the turn and the river. But if its book 
 
 Everything else is `C`'s exam: the same tables, checks, reading of the others' bets and rule, by the same program with `EXAM=D` in front (`kit/settings-D.json`, rows in `kit/rows-D/`). The program reads `C`'s page as before: 180 made-up pages came out the same, letter for letter, from this one and from 1bc86c927.
 
+## Two switches: the new gate sits from the first hand, the patch in every bot or in none
+
+**The gate is on** (the manager, 12:16 UTC), if it costs the whole exam at most about a tenth more (it costs 6 parts in 100, below) and the reviewer finds nothing against it.
+
+**The patch is in our best bot since 13:25 UTC** (`runs/council/FROZEN_BIG_RAISES.md`; its last check: -0.51 ± 0.56, down to -1.64, where -2 was allowed). Its file still lies on one machine alone. That machine sends it only on the owner's own word in its chat (13:22 UTC). For this exam (the manager, 13:14 UTC) that means:
+
+- **Its file isn't on the machines when everything else is ready,** which is how it looks: `"patch": null`. Nobody has it, the exam doesn't wait, and the page says so in its first lines.
+- **It is:** `"patch": "everybody"`. Every bot has it: today's best, `D`, `C`, the one with the new gate, and `cut`. The file's whole sha256 is in the settings. A machine without that very file plays nothing and says why.
+
+**What that means for the verdict.** The exam judges the thinking (and the new gate beside it). `D` and today's best both play without the patch, though the patch has passed its own tests and is in our best bot at the owner's table. So one thing has to be shown before `D` plays there with the patch: **that the two together do what each does alone.** `D`'s thinking begins on the flop and the patch speaks before it, so they touch in one place only: the hands that the search believes the others hold after a very big raise.
+
+- **The test, written before any hand of it:** 6,000 hands, `D` with and without the patch on the same cards, 3,000 at `amateur` and 3,000 among five of the outside bot. About half an hour on one free machine. The program has to mark the hands in which somebody raised to 1.6 times our largest size or more before the flop.
+- **It passes** if every other hand comes out the same to the last digit. If 5,000 of them are the same, fewer than 1 in 1,600 can differ (95 in 100). The marked hands are counted, and what `D` wins more or less in them stands beside it.
+- **A first look on the lab file:** among five copies, where nobody ever raises like that, 1,200 hands came out the same to the last digit, with and without the patch.
+
+**The manager's last word (13:39 UTC): off, for everybody.** It doesn't change after the first hand. The patch takes no more than about a tenth of the time more (0.18 against 0.16 core seconds a hand at five copies on the lab, where the same run twice differed by a quarter).
+
+Two other pieces may be ready before `D` sits: the patch for big raises (`runs/preflop_search`, part 7) and the new gate for raises in the council (`runs/council/own_plan`, the council's word `raises=average`). Both can now be put in with one line in `kit/settings-D.json`. Every combination was played on the lab file at three tables: all run, and in none did a hand come out otherwise than its decisions say (`odd` is 0). **With both off, `C`'s page comes out the same as from its closed kit, 180 made-up pages, letter for letter.**
+
+### The patch: clean, if `D` without its thinking sits beside it
+
+If `D` has the patch and today's best hasn't, a win of the pair says nothing about the thinking: bad thinking could hide behind a good patch. So `"patch"` has two settings, and which one is right follows from a fact, not from a choice:
+
+| Setting | When | What the exam then asks |
+| --- | --- | --- |
+| `"candidate"` | Today's best plays without the patch | `D` has it, in the council's file and in the file from which the search takes the others' hands. **One more bot sits beside it: `D` without its thinking, patch and all.** `D` has to win clearly over that one too, and every limit holds against it too |
+| `"everybody"` | The owner has made the patch part of our best bot | `D`, `C`, the bot without search and `cut` all have it. The exam judges the thinking alone, and no bot more is needed. fcpa6 sits against today's best too, and his limit is counted from there: what he wins more through the patch itself is no fault of the thinking |
+
+The plain file that all are measured with stays without the patch in both. The extra bot thinks about nothing, so it costs little. **What is known about today's best over the fixed file R+ was played without the patch,** and the page says so. It counts in one place only: the limits over R+ add `D`'s figure over today's best to it. They are far from tight (today's best is 10 to 20 ahead of R+ at the weak kinds and 1.4 among strong files), so today's best's own line is the one that binds.
+
+### The new gate: clean, and it can sit from the first hand
+
+The question was the order: all tables but the weak ones first, and the weak ones once the gate's own test is read? **Better: let it sit beside `D` at every table from the first hand, and look at it only if three things have happened, in this order:**
+
+1. Its own test (read about 15:15 UTC) said yes. That answer is written into the settings when it is there (`"second's own test"`). It is the only line about it that may be written after the first hand.
+2. `D` without it has passed this exam.
+3. It wins clearly **over `D` itself** at the weak tables, 2.5 errors in both tests, and breaks no limit against anybody.
+
+Then it is the better one and takes `D`'s place. Else the page names the reason, and in the first two cases it shows no figure of it at all.
+
+- **It isn't a second chance.** `D`'s word is given first and stays as it is, whatever the gate does. A bot that is no better can't come in through the gate, because the gate is only asked about after `D` has passed.
+- **Nobody waits, and nothing is switched in the middle.** Playing the weak tables last would make two halves with different bots, and ten machines would stand still until 15:15.
+- **It costs little.** Both are the same thinker under the council. So what `D` has thought about is used again: the second one's thinking fell from 114 to 4 thousandths of a second a hand on the lab, and a decision that both make alike is priced once. First estimate: a fifth more at the weak tables, under a tenth of the whole exam. The clean figure comes with the size. It changes no figure: a test in the engine holds every bot's figures beside others against the same bot alone, where nothing is shared, among weak players and strong ones and in the other seating (`what_a_bot_wins_doesnt_depend_on_who_else_is_asked`), and at `amateur` and `learned` the lab's rows are those of `C`'s engine to the last digit.
+- **What it can't show:** an attacker is a stranger to the council, so there the new gate never opens and the two play alike. Before the gate is adopted it needs the test against somebody who fools the notes (`runs/one_bot/safety.sh`) for itself.
+
+## The size: the strong and the weak tables apart
+
+The manager asked at 11:00 UTC: what does it cost if the strong tables and the weak ones get sizes of their own? **About a quarter less for the same chance to pass.** Fixed in writing here, before any hand:
+
+- **The aim stays the one in `PLAN.md`:** a bot truly 1 better among strong players and level at the weak tables passes 90 times in 100 (95 since 11:19 UTC). New is only that the strong tables, the weak ones and the seating with one strong file among five of ours may get different sizes, never under 50,000 each. The cheapest three that reach the aim are taken (`python3 sizes.py apart`).
+- **It makes nothing easier.** Every win and every limit is counted in the errors of its own table. A bot that is no better, or bad at one weak kind, gets through no more often than before. Fewer hands only make it harder for a good bot.
+- **The aim isn't loosened because `D` looks better than 1.** It won 1.9 more than `C` at one table, the outside bot's. Among the other three strong files nobody knows it yet.
+
+**The three sizes: 75,000 hands a table and test among strong players, 100,000 at the weak tables (`amateur` 200,000), 50,000 in the seating with one strong file among five of ours.** They come from the measured noise by the same two rules, before the first hand. The aim is 95 of 100 now instead of 90 (the manager, 11:19 UTC), because the faster search makes that cheap.
+
+**The strong tables had 50,000 until 13:26 UTC.** That stood on 0.90 for our two strangers, and this page said: if the lab's own stranger comes out louder, the sizes are worked out again. He did, 1.16 over the council and 1.40 over `C`. With the larger one counted for both strangers, 50,000 would let a bot that is truly 1 better through 81 times in 100, and 75,000 is the cheapest that reaches 95. It costs 22 core hours, about 20 minutes on 16 machines.
+
+| Sizes (strong / weak / one among five) | 1 better, level at the weak tables | 1 better, 0.5 worse | 0.5 better at both | 1.9 better, 0.5 worse | No better | 3 better, 2 worse | Core hours at the tables |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 50,000 / 100,000 / 50,000, until 13:26 | 81 | 71 | 12 | 87 | 0 | 0 | 269 |
+| 75,000 / 75,000 / 50,000, the cheapest for 90 | 91 | 73 | 21 | 75 | 0 | 0 | 260 |
+| **75,000 / 100,000 / 50,000, the cheapest for 95** | **96** | **84** | **23** | **87** | **0** | **0** | **291** |
+| 100,000 / 100,000 / 50,000 | 98 | 86 | 36 | 87 | 0 | 0 | 313 |
+
+(How many of 100 such bots pass, in 4,000 made-up exams, the attackers not counted.) **What the small size gives up:** a bot that is only half a point better is mostly missed. That is the aim of `PLAN.md`, and `D` was measured at more than that.
+
+### What the practice said (two machines, 12:27 to 13:05 UTC, big-tree, 12 sessions of 300 hands a part, four at once)
+
+| Table | Core seconds a hand | Of that `D`'s thinking (`full` took) | `D`'s noise over the council / over `C`, big-tree | The same on the lab file | Counted with |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Five copies | 0.38 and 0.36 | 0.18 and 0.16 (0.68 and 0.53) | 0.85 / 0.72 | 0.90 / 0.76 | 0.90 |
+| `formula` | 0.52 and 0.56 | 0.12 and 0.13 (0.47 and 0.32) | 0.93 / 0.85 | 1.20 / 1.24 | 1.24 |
+| `amateur` | 0.49 | 0.10 | 1.77 / 1.61 | 1.86 / 1.89 | 1.89 |
+| `learned` | 0.53 | 0.15 | 1.31 / 1.48 | 2.16 / 1.87 | 2.16 |
+| One copy among five of the bot | 0.89 | 0.19 (0.74) | 0.56 / 0.61 | 1.04 / 0.72 (8 sessions) | 1.4 |
+| fcpa6, wide-T | 0.43, 2.68 | 0.38, 2.34 (0.99, 5.93) | see below | | |
+| People who bet the least | 0.49 | 0.13 (0.56) | 1.29 / 1.18 | | |
+
+- **The two machines gave the same figures to the last digit** in all 24 sessions that both played.
+- **Thinking takes a quarter to two fifths of the time it took,** not a sixth, with four sessions at once. The manager had said so.
+- **The new gate costs little:** 4 parts in 100 among copies, 8 to 10 in 100 at the weak tables, about 6 in 100 of the whole exam. That is inside the manager's tenth. `C` costs about as much, `cut` a little more.
+- **The strangers' tables haven't been played by `D` beside the council on the real files.** Among five of the outside bot, over the plain file, its noise was 0.74, and 0.78 over `C` (40,000 hands, `runs/anchored/full`), so 0.90 is counted there. The lab's own stranger gave 1.16 over the council and 1.40 over `C` (3,600 hands), so 1.40 is counted for both of ours. In the other seating 1.4 is counted for all four, which was `full`'s; the lab's stranger gave 0.87 and 0.92 there (4,800 hands).
+- **The gate over `D`:** noise 2.3 at `formula`, 1.4 at `amateur`, 2.1 at `learned`. At these sizes the mean of the three has an error of 0.35 in one test. So the gate can only take `D`'s place if it is worth about 1 bb/100 or more at the weak tables. If it is worth less, `D` stays as it is.
+
+### The attackers
+
+fcpa6 keeps his 100,000 hands: his noise was 3.6, so a bot from which he wins no more than from today's best passes him 99 times in 100.
+
+**wide-T gets 80,000 hands instead of 40,000.** The rule was written at 13:10 UTC, before the longer look: he gets the first of 40,000, 80,000 and 120,000 hands with which 90 of 100 harmless bots pass him. Two machines then played 200 sessions of him (4,000 hands, practice seeds). Only the noise was taken: **9.9** (the first twelve sessions alone had said 23, because one of them was very large; the plan had counted 10.6). With that, 86 of 100 harmless bots would pass with 40,000 hands and 98 with 80,000. The rows are on `claude/one-bot-lines-amateur` (edb7a3a32) and `claude/search-road-lines-2` (81ffc09e7), in `rows-practice-D/`.
+
+### The hours
+
+378 core hours in all. **With the sixteen machines the manager named, and the five that come later: 5.1 h until all is there but our own two strangers' parts, 6.4 h for everything,** counted from 13:48 UTC.
+
+| Machines, none late | Until all is there but our own two strangers' parts | Everything |
+| --- | ---: | ---: |
+| 14 | 5.6 h | 7.1 h |
+| 15 | 5.2 h | 6.6 h |
+| 16 | 4.9 h | 6.2 h |
+| 17 | 4.6 h | 5.9 h |
+
+- **Any number of machines will do,** as long as every machine is told the same one. The manager names it at the start.
+- **A machine may begin the moment it is free:** which sessions it plays hangs on its number alone.
+- **A machine that comes half an hour late** gives the same command with its own number when it comes. Nobody waits for it. If the manager knows it before the first hand, he writes `LATE="16=0.5"` into the block, the same on every machine. Then number 16 is dealt that much less and all end together. If nobody knew it, it ends half an hour after the others, and a machine that is done can take over the end of its last part (`PART=... SHARE=...`); a session that two machines played counts once and has to come out the same.
+- **`FETCH=0`** says that the first machines have the outside bot's file already, from `C`'s exam. Without it they are dealt 50 minutes less.
+
+**What `D-open` beside it would have cost** (asked at 11:19 UTC, no longer needed, since `D` alone sits): probably about as much time as the gate, because both think with the same searcher. That wasn't measured. The dearer price is the rule's: two equal candidates are two chances, so the chance that a bot which is no better slips in would double.
+
+## Start: one block for each machine
+
+**Sent by the manager and begun at 13:48 UTC, from commit b0fd914f9.** `LATE` got one word more than the closed page had (`14=0.7`), the same on every machine.
+
+**As it was:** the first eight blocks (machines 5 to 12) left the manager's hands at 13:48 UTC. The reviewer's word "nothing stops the playing" was pushed at 13:52:19 UTC (f84b592e3). It is the same commit, the reviewer's tests on it had all ended at 13:44, and the word changed nothing in the kit. If a piece was finished before 13:52:19 it counts all the same and is named on the page of the results. The archives keep each piece's clock, and `kit.py times` names the first one.
+
+ **Every machine stays on that commit to the end:** each row carries it, and rows of two commits aren't read together.
+
+```text
+C=b0fd914f9; export M=3/16 LATE="2=0.4 13=0.5 14=0.7 15=0.6 16=0.6" FETCH=0     # the commit, this machine's number, who comes later by how many hours: the same C, LATE and FETCH on all
+export EXAM=D W=~/thinker-judge-D-rows
+git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/thinker-judge-D $C && cd ~/thinker-judge-D
+mkdir -p ~/thinker-exam/cards $W && ln -sfn ~/thinker-exam/cards $W/cards; [ -d ~/thinker-exam/B ] && ln -sfn ~/thinker-exam/B $W/B
+MACHINE=$M setsid nohup bash docs/research/runs/exam/thinker/kit/kit.sh > ~/thinker-judge-D.txt 2>&1 < /dev/null &
+sleep 60; tail -3 ~/thinker-judge-D.txt
+```
+
+- **Who is which number** (the manager, 13:39 UTC): 1 search-road-1, 2 exam-four-1, 3 better-reading-1, 4 anchored-1 (these four have the outside bot's file from `C`'s exam), 5 one-bot-lines-amateur, 6 search-road-lines-2, 7 search-road-lines-1, 8 shared-tree-lines-4, 9 cheaper-safety-1, 10 quick-bot-1, 11 shared-tree-lines-2, 12 big-pots-1, 13 week-bot-1, 14 pluribus-yardstick-1, 15 people-kind-1, 16 exam-thinker-lines-6.
+- **It needs** what `C`'s exam needed: `big-tree`'s locked copy at `~/bots/big-tree/strategy.bps`, 4 cores, 15 GB of memory, 15 GB of disk. Nothing else runs beside it, `C`'s own last parts neither.
+- **After a stop:** the first two lines, `cd ~/thinker-judge-D`, and the last two lines again, all with the same words. It costs one piece, about ten minutes.
+- **The rows** are packed at the end, unread, in `docs/research/runs/exam/thinker/kit/rows-D/` there. `python3 docs/research/runs/exam/thinker/kit/kit.py pack` packs what is there at any time (after the second line). Copy that folder into the machine's own checkout, commit it on the machine's own branch, push. **Nobody opens a row.**
+- **A word left over from the dry run** (`PRACTICE`, `SMALL` and so on) would play something else. The reviewer asked for an `unset` line. The blocks were sent without it, but each machine starts them in a fresh shell. A row doesn't carry these words, so here is what each would leave behind:
+
+| Word | What it would do | How the reading sees it |
+| --- | --- | --- |
+| `PRACTICE` | Other seeds, few sessions | The kit writes and packs such rows into folders of their own (`practice-D`, `rows-practice-D`), never into `rows-D`. The machine's share would be missing, and then there is no verdict |
+| `SMALL` | Nothing without `PRACTICE` | |
+| `LEFT_OUT` | Another dealing out of the parts | Sessions are missing, and then there is no verdict. One that is there twice has to be the same to the last digit |
+| `SHARE`, `PART` | Nothing: `MACHINE` sets the one and doesn't look at the other | |
+| `BIN` | Other programs | The kit refuses to play |
+| `SETTINGS` | Other settings | Every archive carries the settings' mark. Another mark than c9565dae... is named, and there is no verdict |
+| `T` | Another number of threads | Nothing changes but the time |
+
+- **Our own two strangers' parts** come last on every machine, as in `C`'s exam. Without a file the machine says "WAITS" and goes on.
+
+## The engine
+
+`engine/` on this branch is now main's of 12:11 UTC (`claude/gifted-hypatia-gvgjrh`: the patch, the new gate, the faster search) and one thing more, the shared spots and prices of "Two switches" above: four files, 82 lines. **`C`'s machines don't see it:** they play from their own checkout of 0a654b59c, and `C`'s page is read from there too.
+
+## The practice on `big-tree`: two machines, about half an hour
+
+It gives what the size and the hours hang on: `D`'s seconds with the faster search **with four sessions at once on four cores, as the exam plays**, its noise on the real file against each bot beside it, and whether two machines give the same figures. The manager measured about 2.5 times less thinking that way, the author 5 to 6 times alone on one core: the large tables wait for memory. So no hour below is planned with "a sixth" before this is back. The new gate sits there too, so its price is measured with the same hands. The seeds are the practice's and are never counted; nothing is taken from it but times and noise (`kit.py` prints no figure).
+
+```text
+C=a19d22b92; git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/thinker-practice-D $C && cd ~/thinker-practice-D
+sed -i 's/"second": null/"second": "raises=average"/' docs/research/runs/exam/thinker/kit/settings-D.json
+mkdir -p ~/thinker-exam/cards ~/thinker-practice-rows-D && ln -sfn ~/thinker-exam/cards ~/thinker-practice-rows-D/cards
+export EXAM=D PRACTICE=1 SMALL=12 W=~/thinker-practice-rows-D
+PART="copies-1 formula-1 amateur-1 alone-copies-1" bash docs/research/runs/exam/thinker/kit/kit.sh                       # machine 1
+PART="again-copies-1 again-formula-1 learned-1 fcpa6 wide-t tiny" bash docs/research/runs/exam/thinker/kit/kit.sh        # machine 2
+python3 docs/research/runs/exam/thinker/kit/kit.py times                                                                 # both: seconds and noise
+```
+
+The rows lie in `docs/research/runs/exam/thinker/kit/rows-practice-D/` there. Each machine commits that folder on its own branch. Nothing else may run on it meanwhile, or the clock is worth nothing.
+
+## The whole dry run
+
+Two machines, each one half, on the practice's seeds, two sessions a part: that every command goes through as it will on the day, on the real files. It gets a checkout and rows of its own, so `~/thinker-exam-code` and `~/thinker-exam` of `C` stay as they are for the strangers' parts. The outside bot's and our two strangers' parts are left out: their files, words and card tables are those of `C`'s kit, unchanged, and that bot's file would take an hour to fetch.
+
+```text
+C=4d2150f96; git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/thinker-exam-D $C && cd ~/thinker-exam-D
+mkdir -p ~/thinker-exam/cards ~/thinker-dry-D && ln -sfn ~/thinker-exam/cards ~/thinker-dry-D/cards
+export EXAM=D PRACTICE=1 SMALL=2 W=~/thinker-dry-D LEFT_OUT="small second bot"
+MACHINE=1/2 bash docs/research/runs/exam/thinker/kit/kit.sh        # the other half: MACHINE=2/2
+python3 docs/research/runs/exam/thinker/kit/kit.py times
+```
+
+The fourth command ends with "machine 1/2: ALL DONE". Commit the folder `docs/research/runs/exam/thinker/kit/rows-practice-D/` on the machine's own branch, unread. The page itself was made on the lab's files on this session's machine, where every part is there but the outside bot's and `second`'s (12:41 UTC, two sessions of ten hands a part): both halves went through, what was played twice came out the same, without `"against"` the program refuses to read, and with either answer the page comes out.
+
 ## What is still open
 
 | What | How it is settled |
 | --- | --- |
-| Whether `D` sits at all | The manager: `formula` and `learned` under the council, about 12:30 UTC. Its best figure at each weak kind has to be above -1, and the table of chances has to give it one half or more |
-| **The size** | By the rule in `PLAN.md` from `D`'s own noise. It is measured on the lab file now (spread and time alone, practice seeds), against the bot without search and against `C`. The larger of the two decides, because both may be asked |
-| The hours | At 125,000 hands and with today's speed 16 hours on 15 machines. `claude/weak-seats-1` makes the same search faster; its engine comes in if every answer is the same to the last digit |
-| Seeds | Deals: 1,319,791 to 1,319,820, lent by the manager. **Asked for: two new seeds of weak players from the judging range** (the next free ones). The people of the row `tiny`: 1,317,857 again, the folk's open ones |
-| `"against"` | After `C`'s page and the owner's word, before any row of `D` is opened |
+| Whether `D` sits at all | **Settled, 12:51 UTC: `D` itself sits, not `D-open`.** The manager read its test under the council once, every session there (95, 82 and 100): `D` less the council alone is +0.54 ± 0.49 at `formula`, +1.14 ± 0.96 at `amateur` and +3.34 ± 0.60 at `learned`. No kind is near the limit of -2, the error counted 2.5 times |
+| **The size** | Settled above |
+| The faster search | **In the kit's engine** (`claude/weak-seats-1`, steps 1 to 3, e607d24be). Its answers are the same to the last digit: here at `formula` (11 sessions of 300 hands), `amateur` (4) and `learned` (4), at the manager's at `learned` under the council (4), and at the author's over 1,161 decisions. All 581 tests of the exam, the search and the council pass with it |
+| Seeds | **Settled, 11:00 UTC.** Deals: 1,319,791 to 1,319,820. Weak players: 1,316,727 and 1,316,728, kept for this exam alone. The people of the row `tiny`: 1,317,857 again, the folk's open ones. They stand under `"judging"` in `settings-D.json` |
+| `"against"` | See the next section |
+
+## How it is read
+
+**As `C`'s exam, in two steps** (`kit/README.md`, "How it is read at the end"): a first page when all but our own two strangers' parts are there, which can refuse and can't let through, and the whole page once with every row, which alone is the verdict. New are four things, written here at 13:57 UTC, when the first machines had been playing for ten minutes and nobody had opened a row:
+
+1. **`"against"` and `"second's own test"` go in as a commit of their own each,** one line, before anybody reads a row, and the page names the commit and its time (the reviewer's wish). The program refuses a line that isn't committed or came together with another one. They go into the copy that reads; the machines stay where they are.
+2. **The new gate's bot gets a word of caution on the page:** nobody has tried to fool its notes. It needs that test for itself before it can become our best bot (the reviewer's wish).
+3. **A proposal, for the manager to confirm: whom `D` has to beat is settled by `C`'s last page alone.** `C` if it passes there, the bot without search if it doesn't. The rule above says "if it passed and the owner took it". But by then `D`'s first page may be known, and a yes or no to `C` that is given with an eye on `D`'s figures would choose `D`'s opponent afterwards. `C`'s last page can't do that.
+4. **So the first page is printed whole for both cases,** if `C`'s last page isn't there yet. Nobody chooses between them. The last page is never read before `"against"` is written.
+
+**Which program reads:** `kit.py` of this branch, from the commit that the review names when it is done. The rule for the verdict is that of b0fd914f9, and the engine and the settings are held against every row. The settings' mark is still c9565dae..., because the lines that may come in later aren't in it. `C`'s page comes out as before, letter for letter.

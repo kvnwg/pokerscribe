@@ -1,0 +1,8 @@
+3 machines
+
+| The habit | Among five of `five` | of today's tree | of `wide` (shown) | **`five` less today's** | Machine by machine |
+| --- | --- | --- | --- | --- | --- |
+| re-raises to 5 times | -0.69 ± 0.12 | +2.67 ± 0.12 | +0.37 ± 0.12 | **-3.36 ± 0.12** | -3.39 ± 0.08, -3.20 ± 0.07, -3.49 ± 0.08 |
+| that, and opens to 6 blinds | -2.08 ± 0.13 | -0.83 ± 0.13 | -1.98 ± 0.13 | **-1.25 ± 0.14** | -1.09 ± 0.13, -1.44 ± 0.14, -1.22 ± 0.13 |
+
+POINT 5 (each habit wins less from `five` by 2.5 errors): HOLDS

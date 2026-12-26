@@ -133,9 +133,10 @@ And at the exam's kinds of weak players, 10,000 sessions of 300 hands each, the 
 | Learning less coin | +0.1 ± 0.6 | -1.1 ± 0.4 | **-1.3 ± 0.3** |
 
 - **They do learn something real,** by the rule written before (2.5 errors against the coin's people; it is 4.9). After 3,000 hands they throw away more hands before the flop (a quarter of the way), and they call and bet more after it (a quarter and a fifth of the way).
-- **Half of it is the wrong lesson.** The table below says what each habit is worth when it is turned fully from the first hand: throwing away more hands before the flop pays, calling more after it costs them. They learn from every hand between a habit's two ends, so good calls make them believe in bad ones. Real people do that too. *(Corrected at 13:25 UTC: at 13:17 this page called all they learn right.)*
+- **Half of it is the wrong lesson.** The table below says what each habit is worth when it is turned fully from the first hand: throwing away more hands before the flop pays, calling more after it costs them. They learn from every hand between a habit's two ends, so good calls make them believe in bad ones. Real people do that too. *(Corrected at 13:24 UTC: at 13:17 this page called all they learn right.)*
 - **It is small because a hand teaches little.** Most of what a single hand brings is luck, and 3,000 hands are about 40 hours at one table online.
 - **They only turn what they already do.** None of them comes upon a new trick. Whoever is told the tiny bet takes 30 at once ([below](#ordinary-people-who-are-told)), fifty times as much as 3,000 hands of learning bring.
+- **Ten times as long changes little.** After 30,000 hands with the same five, about 400 hours, the file wins 21.8 ± 0.6 from those who learn and 23.2 ± 0.6 from the same people as they always play: 1.4 ± 0.4 less (200 tables, step D, read at 13:30 UTC).
 - **Not said yet:** the same against the whole best bot (step A).
 
 **What each habit is worth when all five turn it fully** (step C, read at 13:24 UTC, 2,000 tables of 1,000 hands, the file alone, which wins 23.8 ± 0.8 from them as they always play):

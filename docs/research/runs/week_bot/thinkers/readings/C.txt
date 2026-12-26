@@ -1,0 +1,14 @@
+100,000 hands, 2000 table numbers
+C: 0.483 decisions a hand, 0.094 forks, 0.011 s thinking, 0.010 s play-outs, 0 odd
+  chips                           +1.94 ±  1.08  z   +1.8   spread  3.42 bb a hand, ±0.5 takes    467,981 hands       1.4 core hours
+  own hand averaged               +1.31 ±  0.32  z   +4.1   spread  1.02 bb a hand, ±0.5 takes     41,422 hands       0.2 core hours  (play-outs alone 0.15)
+    minus the chips -0.63 ± 1.05
+  all hands averaged              +1.44 ±  0.16  z   +8.9   spread  0.51 bb a hand, ±0.5 takes     10,588 hands       0.1 core hours  (play-outs alone 0.18)
+    minus the chips -0.50 ± 1.07
+    river      +1.44 ± 0.16
+old: 0.483 decisions a hand, 0.000 forks, 0.000 s thinking, 0.000 s play-outs, 0 odd
+  chips                           +0.00 ±  0.00  z   +0.0   spread  0.00 bb a hand, ±0.5 takes          0 hands
+old minus C
+  chips                           -1.94 ±  1.08  z   -1.8   spread  3.42 bb a hand, ±0.5 takes    467,981 hands
+  own hand averaged               -1.31 ±  0.32  z   -4.1   spread  1.02 bb a hand, ±0.5 takes     41,422 hands       0.2 core hours
+  all hands averaged              -1.44 ±  0.16  z   -8.9   spread  0.51 bb a hand, ±0.5 takes     10,588 hands       0.1 core hours

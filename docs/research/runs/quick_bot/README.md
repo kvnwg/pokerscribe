@@ -10,6 +10,17 @@ An assistant made a poker bot in two hours, without looking at ours. It is about
 
 - **The bot** (`../week_bot/`) is ours to take from. The sealed one stays as it is; the changed ones here are other bots with other names.
 - **The catch we look for first:** a thief who has read the bot's whole book and knows what it does with every hand. Our own bot loses about 40 to him with ordinary bets and about 340 with any bets.
+- **What we found:** the catch is real. The thief takes about 100 with ordinary bets, two and a half times as much as from ours, and more practice doesn't help. What it does better against weak players comes mostly from what it learned in its practice, a smaller part from never making a move it would make only rarely. Neither goes into our bot as it is, because both open the door wider for the thief.
+
+## The answer so far (26 December, 13:28 UTC)
+
+| What it has | Should our bot take it? | Why |
+|---|---|---|
+| Rule 4, no rare moves, in our file | **No** | +0.56 ± 0.19 at weak tables, costs 10.93 ± 1.50 against ordinary bets |
+| Rule 4 in the council, against recognised amateurs and folk only | **Worth a try**, a small gain, about 1 over the four kinds | +2.69 ± 0.37 and +1.73 ± 0.46 there; not known whether the council already gets it |
+| The river solver | **No** | Nothing at weak tables (-0.07 ± 0.30) |
+| The whole recipe, trained for longer | **No** | An attacker with ordinary bets wins 48 more, and three times the training takes nothing off |
+| Loose seats and stretched sizes in the training | **Not known yet**, the one question left that matters | They may explain a part of the +7.34 ± 0.57 at weak tables that rule 4 doesn't. (The rest would be how it sees the game: few card groups, a short memory of the hand.) `no-loose` plays on another machine (`claude/many-cores-1`, about 17:20 UTC), `no-stretch` and `again-2` wait for a free one |
 
 ## Should our bot take "drop the rare moves"? (26 December, 08:58 UTC)
 
@@ -51,13 +62,38 @@ An assistant made a poker bot in two hours, without looking at ours. It is about
   LBR6 sees only a part of what a trained attacker would, so the true price of rule 4 is higher.
 - 0 illegal moves on either side in 2.4 million hands.
 
-**2. At the first weak table rule 4 brings nothing (06:10 UTC).** `formula`, 5,000 sessions each, the same people and cards: the sealed bot +58.33 ± 0.95, with nothing dropped +57.84 ± 0.97, with moves under 10% dropped +58.62 ± 0.96. The rule is worth 0.49 ± 0.50 there: nothing to see. The plan reads all four tables together.
+**2. Why it wins more at weak tables: about three fifths is its training and how it sees the game, two fifths is rule 4, and nothing is the river solver (26 December, 13:28 UTC, complete).** 5,000 sessions a table, the same people and cards. Compared is our file alone, without the council.
 
-At `amateur` it brings something, provisional: its machine was called away before the end, for a bigger job and not because of the figures. On the first 3,000 of 5,000 sessions the sealed bot wins 8.66 ± 0.83 more than with nothing dropped, and 3.98 ± 0.61 more than with moves under 10% dropped. The rest of `amateur`, and `learned` and `folk`, still have to be played.
+| More than `big-tree`, bb/100 | formula | amateur | learned | folk | **all four** |
+|---|---:|---:|---:|---:|---:|
+| the two-hour bot, sealed | +28.23 ± 0.93 | -5.40 ± 1.18 | +15.01 ± 1.01 | +11.26 ± 1.35 | **+12.28 ± 0.56** |
+| moves under 10% dropped (`clean-10`) | +28.52 ± 0.93 | -9.47 ± 1.18 | +13.79 ± 1.02 | +8.11 ± 1.35 | **+10.24 ± 0.57** |
+| no move dropped (`clean-0`) | +27.74 ± 0.94 | -14.79 ± 1.19 | +12.66 ± 1.04 | +3.77 ± 1.36 | **+7.34 ± 0.57** |
+| *so rule 4 is worth* | +0.49 ± 0.50 | +9.40 ± 0.65 | +2.35 ± 0.53 | +7.49 ± 0.76 | **+4.93 ± 0.31** |
+
+- **Rule 4 is clear: +4.93 ± 0.31** over all four tables, nearly all of it at `amateur` and with the folk. It helps this bot nine times as much as it helps our file (+0.56 ± 0.19). My reading, not tested: after 90 minutes of training its rare moves are mostly noise, ours less so.
+- **The other 7.34 is what it learned**, above all at `formula` and `learned`: its training, and how it sees the game. Whether the loose seats or the stretched sizes do it is question 3 (`no-loose`, `no-stretch`), not played yet.
+- **The river solver brings nothing at weak tables:** without it the bot trained again wins 0.07 ± 0.30 less, which is nothing (`amateur` -4.14 ± 0.58, folk +2.53 ± 0.78, `learned` +1.41 ± 0.52, `formula` -0.10 ± 0.45), and it plays about fifty times faster.
+- **Our best bot isn't our file alone.** With the council it is already ahead of the two-hour bot over the four kinds, by 6.4 ± 1.3 after rake, and behind only at `formula` (-7.8 ± 2.1) and `learned` (-3.0 ± 2.4) (`../week_bot/README.md`). So what could still be taken is smaller than this table looks.
+
+**3. The recipe repeats (13:28 UTC).** Trained again with another seed (`again`), it wins +0.98 ± 0.66 more than the sealed one at the four weak tables, -0.22 ± 0.95 alone among five of the sealed one, and the attackers win about the same from it (`fcpa6` 5.68 ± 2.28 less, `wide-t` 7.17 ± 8.49 less). The trainings without loose seats and without stretched sizes are still to come.
+
+**4. More training doesn't make it safe, so the long training doesn't start (13:28 UTC).** By the rule written down before any attacker row was opened:
+
+| No move dropped, the attacker wins | ordinary bets (`fcpa6`, 50,000 deals) | any bets (`wide-t`, 11,000) |
+|---|---:|---:|
+| after a third of the training | +80.71 ± 1.97 | +265.21 ± 8.93 |
+| at the end | +80.45 ± 1.97 | +302.88 ± 8.95 |
+| so the last two thirds of the training took off (d) | +0.26 ± 2.20 | **-37.67 ± 8.61: the hole grew** |
+| the sealed bot without dropping, more than `big-tree` | **+48.32 ± 2.62**, limit 10 | -16.63 ± 9.74, limit 20 |
+
+- **(a) fails:** with ordinary bets he wins 48.32 more than from ours; minus 2.5 errors that is 41.8, and 10 is allowed. **(b) fails:** three times the training took nothing off that gap. One of the two had to hold. (The second condition does hold: `clean-0` isn't behind our file at the weak tables.)
+- **So `long` and `long-400` aren't trained, and a paid training of this recipe isn't worth asking for.** Its hole is in how it sees the game or in what it practises, not in too little practice.
+- What this can't say: one training, looked at twice. And `long` could have grown at the weak tables. The rule asks for safety first.
 
 ### Where does rule 4 win at `amateur`? (the manager's question, 07:36 UTC)
 
-Looked at after the fact, on the first 1,000 of the counted sessions, played again: all 1,000 came out the same. There the rule is worth 11.18 ± 1.42, a little more than over the 3,000. Every hand is put down to the first move that the bot makes differently with the rule and without it.
+Looked at after the fact, on the first 1,000 of the counted sessions, played again: all 1,000 came out the same. There the rule is worth 11.18 ± 1.42, a little more than over all 5,000 (9.40 ± 0.65). Every hand is put down to the first move that the bot makes differently with the rule and without it.
 
 | What the bot does with rule 4 | before the flop | after the flop | hands of 300,000 |
 |---|---:|---:|---:|
@@ -80,7 +116,7 @@ Looked at after the fact, on the first 1,000 of the counted sessions, played aga
 | under 3% (3,000) | +0.21 ± 0.14 | +0.41 ± 0.17 | -0.18 ± 0.17 | +0.20 ± 0.22 | **+0.16 ± 0.09** |
 
 - **For everybody at once, rule 4 isn't worth taking.** Clear for 20% and 5% by the plan's rule, but well under one bb/100. At 20% it wins clearly at two tables and loses clearly at `formula`.
-- **Against recognised amateurs and folk it is worth 2 to 3.** So it belongs, if anywhere, to a council that has recognised them, not to the file. What attackers win from it is playing next here, and the trained attacker (`learned-big`) decides whether it is safe.
+- **Against recognised amateurs and folk it is worth 2 to 3.** So it belongs, if anywhere, to a council that has recognised them, not to the file. The simple attackers win 10.93 more from it with ordinary bets (above), and the trained attacker (`learned-big`) decides whether it is safe.
 - `big-tree` alone wins +30.10 ± 0.68, +15.78 ± 0.83, +36.28 ± 0.85 and +23.66 ± 0.96 at the four tables.
 
 ## What is different in it
@@ -102,7 +138,7 @@ Looked at after the fact, on the first 1,000 of the counted sessions, played aga
 
 - Passed: all tests of `quick` and `abr6`'s table tests; `app/tests/test_agents_list.py` and `test_battery.py`, none skipped (the first failed for `quick:` and `cut:` until its list had an example of each).
 - **Not run yet, after the merge with main (10:45 UTC):** the merged code builds, all 246 Rust test programs of it. Three of them had passed, none had failed, when the machine was called to the thinker's exam; the rest and all Python tests are still to be run.
-- **One `cut:` since the merge, main's (`lbr6::cut`).** The rows here were played with this branch's own, which differed in one thing: a move of just the share always stays. That both give the same rows isn't checked yet.
+- **One `cut:` since the merge, main's (`lbr6::cut`).** The rows here were played with this branch's own, which differed in one thing: a move of just the share always stays. Checked after the merge (13:31 UTC): `big-tree` with 20% and with 5% dropped, 10,000 deals each against `fcpa6`, 400 with 20% dropped against `wide-t`, and the sealed bot's first 1,000 against `fcpa6` came out the same to the last digit.
 
 ## The plan
 

@@ -21,6 +21,11 @@ a file's name decides (`place`):
 
 So a new crate or file is in some part by itself: the search crate's in 2, a new crate's in 4 and 5.
 
+Minutes of the parts on 26 December 2026, with nothing cached: 14.9, 10.6, 11.9, 13.7 and 16.6. Most of
+4 and 5 is building, which the cache shortens. Part 1 can't be shorter than its longest file (adapt, 7 to
+12 minutes). The same tests on a slow machine take 1.6 times as long as on a fast one. More parts would
+hardly help: GitHub gives the project 20 machines at once, and one pull request takes 11 to 13 of them.
+
 It can't look green with a test missing. The programs built are compared with the ones cargo knows.
 Each program is first asked for its list of tests; a program that fails, dies, or doesn't account
 for every test on its list fails the run. All the others still run, so one push shows every failure.

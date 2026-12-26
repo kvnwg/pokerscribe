@@ -526,7 +526,7 @@ def new_council_beside(on: str, x: dict) -> List[str]:
 
 def new_file_settings(x: Optional[dict] = None) -> Optional[dict]:
     """A new plain file of our own that sits the same exam (``x``: a made-up page), all in words. None with ``sits`` on "no". Else its ``name``, ``file``, ``bytes`` and ``sha256``,
-    the ``run`` that trained it, and ``owner on memory``, as for the council that sits on it."""
+    the ``run`` that trained it, and ``owner on memory``, as for the council that sits on it. ``cards``, only if it has card tables of its own: their folder (``own_cards``)."""
     if x is None:
         with open(NEW_FILE, encoding="utf-8") as f:
             x = json.load(f)
@@ -536,7 +536,7 @@ def new_file_settings(x: Optional[dict] = None) -> Optional[dict]:
             raise SystemExit(f"{NEW_FILE}: {what}")
 
     words = ("sits", "name", "file", "bytes", "sha256", "run", "owner on memory")
-    need(set(x) == set(words) and all(isinstance(v, str) for v in x.values()), f"it has {', '.join(words)}, each in quotes")
+    need(set(x) - {"cards"} == set(words) and all(isinstance(v, str) for v in x.values()), f"it has {', '.join(words)}, each in quotes")
     need(x["sits"] in ("yes", OUT), f"sits is yes or {OUT}")
     if x["sits"] == OUT:
         return None
@@ -544,7 +544,15 @@ def new_file_settings(x: Optional[dict] = None) -> Optional[dict]:
     need(not blank, f"{', '.join(blank)} still empty, and the file sits")
     need(J.NAME.match(x["name"]) is not None and x["name"] not in our_files(), "name: small letters, digits and dashes, and not a file we have")
     need(re.fullmatch(r"[1-9]\d*", x["bytes"]) is not None and re.fullmatch(r"[0-9a-f]{64}", x["sha256"]) is not None, "bytes and the whole sha256, as its run wrote them down")
+    need("cards" not in x or own_cards(x["cards"]) is not None, "cards: the folder of a row in tools/full_size/finer.py whose sha256s are known, or no such line")
     return x
+
+
+def own_cards(folder: str) -> Optional[dict]:
+    """The card tables of a new file of ours that doesn't sort hands by k200 (tools/full_size/finer.py), as a config names them. None: no such tables, or not known whole."""
+    from tools.full_size import finer       # an exam without such a file never loads it
+    sums = next((x["sums"] for x in finer.ROWS.values() if x["folder"] == folder), None)
+    return {"dir": f"{FILES}/{folder}", "files": dict(sums)} if sums and None not in sums.values() else None
 
 
 def beside_new_file(name: str, x: dict) -> List[str]:
@@ -577,7 +585,7 @@ def two_councils(seed: int = NEW_COUNCIL_SEED, made_up: Optional[dict] = None, f
     have = our_files()
     files = {n: {**have[n], "read": READ_NOW} if n == on else have[n] for n in dict.fromkeys((FIXED, on, KNOWN["agent"]))}
     if new:
-        files[new["name"]] = {"file": new["file"], "bytes": int(new["bytes"]), "sha256": new["sha256"], "cards": "k200", "read": READ_NOW}
+        files[new["name"]] = {"file": new["file"], "bytes": int(new["bytes"]), "sha256": new["sha256"], "cards": new.get("cards", "k200"), "read": READ_NOW}
     sit = [{"name": on}, {"name": NEW, "br6": NOT_A_FILE}] if x else []
     sit += [{"name": new["name"], "br6": NO_OWN_TREE}, {"name": f"{new['name']}-council", "br6": NOT_A_FILE}] if new else []
     cfg = read_by_us(with_strangers(strong("councils", f"The exam of {'; and of '.join(about)}.", seed, files, sit, [on], kept(), best=today, br6=BR6, old_tables=OLD_TABLES), guest=False))
@@ -595,6 +603,9 @@ def two_councils(seed: int = NEW_COUNCIL_SEED, made_up: Optional[dict] = None, f
             f"Its figures are over {on} alone, not over our best bot, which has a council on top. Nothing on this card comes from a council.",
             *([] if files[new["name"]]["read"] == files[FIXED]["read"] else [other_reading(new["name"], on)])])
         cfg["rows"][top].update(group="council", sessions=sizes, through=new["name"], beside=beside_new_file(new["name"], new))
+        if "cards" in new:          # then our own best file is a stranger to it, as every strong file here is
+            cfg["cards"][new["cards"]] = own_cards(new["cards"])
+            cfg["strangers"] = [on] + cfg["strangers"]
     cfg["keep"], cfg["last"] = ["council"], [["council", part] for part in ("strong", "weak", "turned")]
     if x is None or x[PEOPLE_FIRST] == OUT:
         return cfg

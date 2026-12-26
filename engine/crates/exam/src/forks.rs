@@ -23,13 +23,14 @@
 //! file the file. He plays otherwise against the bot, so his own forks count too, and the play-outs go on with the attacker who
 //! knows the file. The sum is what he wins more from the bot than from its file.
 
+use std::cell::RefCell;
 use std::sync::Arc;
 use std::time::Instant;
 
 use arena::{all_in_equity, mix, Agent, Player, View, DEFAULT_MAX_RUNOUTS};
 use lbr::{card_mask, combo_cards, combo_index, ActionProbs, PublicState, Strategy, NUM_COMBOS};
 use lbr6::{Lbr6, Lbr6Config, StreetPolicy};
-use nlhe::{Action, Card, Chips, Config, EvalRanker, Rng, State, Street, MAX_PLAYERS};
+use nlhe::{Action, Card, Chips, Config, EvalRanker, Move, Rng, State, Street, MAX_PLAYERS};
 
 use crate::open_book::{Open, CALL, CHECK, FOLD, RAISE};
 use crate::people::unit;
@@ -294,6 +295,21 @@ pub const HERO: usize = 0;
 struct Table {
     agents: Vec<Agent>,
     open: Vec<Open>,
+    /// The forks of this deal that are priced already, whichever bot stood there.
+    kept: RefCell<Vec<Kept>>,
+}
+
+/// A fork with its price. Two bots that come to the same spot of a deal with the same chances for every hand, and would move alike there, have the
+/// same fork: same cards, same dice, same play-outs. So the second one's price is the first one's to the last bit, and isn't worked out again.
+struct Kept {
+    /// Of the deal and the number of moves so far ([`Here::seed`]).
+    seed: u64,
+    history: Vec<Move>,
+    who: Vec<bool>,
+    moves: Moves,
+    /// Of the seats in `who`, in their order.
+    weights: Vec<Vec<f64>>,
+    priced: Priced,
 }
 
 /// The attacker in his seat: as he plays against the bot, and as he would against the file.
@@ -335,6 +351,7 @@ struct Seen {
 }
 
 /// The chances of one decision: a row for each hand asked, a column for each move.
+#[derive(Clone, PartialEq)]
 struct Moves {
     actions: Vec<Action>,
     /// By hand (a combo index), then move: the bot's chance and the file's. `None` where they are the same.
@@ -449,11 +466,12 @@ impl Job {
             Five::Weak(kind) => Table {
                 agents: table(*kind, self.players, number)?,
                 open: if self.ways.contains(&Hands::All) { Open::table(*kind, self.players, number)? } else { vec![] },
+                kept: Default::default(),
             },
             Five::People(_) if self.ways.contains(&Hands::All) => return Err("nobody knows the chances of these people's hands: leave the way `all` out".into()),
-            Five::People(seats) => Table { agents: seats(number)?, open: vec![] },
+            Five::People(seats) => Table { agents: seats(number)?, open: vec![], kept: Default::default() },
             Five::Attacker(_) if !self.lone => return Err("an attacker sits alone among five of the bot".into()),
-            _ => Table { agents: vec![], open: vec![] },
+            _ => Table { agents: vec![], open: vec![], kept: Default::default() },
         };
         let mut players: Vec<Box<dyn Player>> = table.agents.iter().map(Agent::player).collect();
         if matches!(self.five, Five::People(_)) {
@@ -478,6 +496,7 @@ impl Job {
         for deal in number * self.hands..(number + 1) * self.hands {
             let config = Config::new(&[10_000; OTHERS + 1], 50, 100, 0, deal as usize % (OTHERS + 1)).expect("a table");
             let own = mix(mix(self.seed, 0x666f_726b), deal);
+            table.kept.borrow_mut().clear();
             let start = State::from_seed(&config, own);
             let remember = |s: &usize| matches!(self.five, Five::People(_)) && !self.measured(*s);
             for s in (0..=OTHERS).filter(remember) {
@@ -868,7 +887,7 @@ impl Job {
                     for s in (0..n).filter(|&s| who[s]) {
                         self.catch_up(here, s, seen);
                     }
-                    self.priced(here, &who, moves, seen, players)
+                    self.price(here, who.clone(), moves, seen, players)
                 }
             };
             before = Some((who, priced));
@@ -891,6 +910,23 @@ impl Job {
                 kinds: last.kinds.map(|row| row.map(|x| weight * x)),
             });
         }
+    }
+
+    /// [`Job::priced`], or what it gave another bot in the very same fork ([`Kept`]).
+    fn price(&self, here: &Here, who: Vec<bool>, moves: &Moves, seen: &Seen, players: &mut [Box<dyn Player>]) -> Priced {
+        // An attacker plays each bot as he knows it: there no two forks are the same. One bot has nobody to share with.
+        if here.attack.is_some() || self.arms.len() < 2 {
+            return self.priced(here, &who, moves, seen, players);
+        }
+        let weights = || who.iter().zip(&seen.weights).filter(|x| *x.0).map(|x| x.1);
+        let same = |k: &Kept| k.seed == here.seed && k.who == who && k.history == here.state.history() && k.moves == *moves && k.weights.iter().eq(weights());
+        if let Some(k) = here.table.kept.borrow().iter().find(|k| same(k)) {
+            return k.priced;
+        }
+        let priced = self.priced(here, &who, moves, seen, players);
+        let kept = Kept { seed: here.seed, history: here.state.history().to_vec(), moves: moves.clone(), weights: weights().cloned().collect(), who, priced };
+        here.table.kept.borrow_mut().push(kept);
+        priced
     }
 
     /// The mean over deals of the bot's mix minus the file's, in chips. `who` may hold other hands.

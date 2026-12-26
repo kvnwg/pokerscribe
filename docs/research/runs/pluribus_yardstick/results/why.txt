@@ -1,0 +1,22 @@
+among-yards: 171 table numbers, as it was -4.03 ± 1.69
+  `full` told how the yardsticks play minus as it was   +3.48 ± 1.82   z +1.9   not told apart from nothing
+      flop -0.01 ± 0.34, turn +1.27 ± 0.68, river +2.23 ± 1.55
+  `full` without its 20% minus as it was                -0.57 ± 1.20   z -0.5   not told apart from nothing
+      flop -0.01 ± 0.34, turn -0.56 ± 0.65, river +0.01 ± 1.03
+  the first minus the second                            +4.05 ± 1.59   z +2.5   NAMED
+      flop +0.00 ± 0.00, turn +1.83 ± 0.60, river +2.22 ± 1.44
+  `full` told how the yardsticks play                   -0.55 ± 1.82   odd 0
+  `full` without its 20%                                -4.60 ± 1.57   odd 0
+among-ours: 161 table numbers, as it was +2.99 ± 1.45
+  the yardstick playing its average minus as it was     -0.04 ± 0.87   z -0.0   not told apart from nothing
+      flop +0.01 ± 0.34, turn +0.40 ± 0.52, river -0.46 ± 0.71
+  the yardstick playing its average                     +2.94 ± 1.45   odd 0
+d-among-yards: 104 table numbers, as it was -1.82 ± 1.43
+  D told how the yardsticks play minus as it was        +2.46 ± 2.14   z +1.2   not told apart from nothing
+      flop +0.13 ± 0.46, turn +0.74 ± 0.64, river +1.59 ± 2.02
+  D without its 20% minus as it was                     +0.91 ± 2.12   z +0.4   not told apart from nothing
+      flop +0.13 ± 0.46, turn +0.15 ± 0.70, river +0.63 ± 2.03
+  the first minus the second                            +1.55 ± 2.16   z +0.7   not told apart from nothing
+      flop +0.00 ± 0.00, turn +0.60 ± 0.55, river +0.95 ± 2.11
+  D told how the yardsticks play                        +0.64 ± 2.35   odd 0
+  D without its 20%                                     -0.91 ± 2.20   odd 0
