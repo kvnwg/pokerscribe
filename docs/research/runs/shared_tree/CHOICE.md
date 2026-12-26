@@ -17,7 +17,7 @@ All figures are bb/100 against today's tree at equal training time, lab files. *
 | By kind: folk, formula, amateur, learned | +0.88, +0.56, +0.52, +1.31 (± 0.3 to 0.4) | +0.36, +0.11, -0.36, +1.13 (± 0.2 to 0.3) | 0 |
 | **fcpa6 wins more** | +1.5 ± 1.1 | 0.0 ± 0.6 | 0 |
 | **wide-T wins more** | **-82 ± 7** | **-29 ± 4** | 0 |
-| A learner of a million hands wins | Not judged yet (`GAIN.md`, today) | 369 instead of 526 | 526, 488 from the full-size file |
+| A learner of a million hands wins, files as they stand | 298 ± 4 (40 minutes, 60 groups), 126 ± 6 with `tiny-check` | 369 ± 5 (160 minutes, 36 groups) | 526 ± 6 (as `wide`), 488 from the full-size file |
 | Places at 200 card groups | 5.50 billion | 11.38 billion | 8.25 billion |
 | **Memory at full size** | About 80 GB, today's machine | About 152 GB, the dearer machine | 111 GB |
 | **Price of the training** (from the kit) | About $5, cap $6.50 | About $6.35, cap $7.50 | Paid, the file exists |
