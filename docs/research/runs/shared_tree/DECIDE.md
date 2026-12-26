@@ -55,7 +55,7 @@ Every figure is `six` minus `wide`, both after 160 minutes, on the same cards. T
 
 ## The second main test: `five` after 160 minutes
 
-**ANSWER to points 1 to 4 (read once with machines 2, 3 and 4, 26 December 2026, 13:18 UTC): `five` holds them all.** Point 5, the habits, is read when machines 2 and 3 have played them. All figures: [`results/five_long.txt`](results/five_long.txt)
+**ANSWER (read once with machines 2, 3 and 4, 26 December 2026: points 1 to 4 at 13:18 UTC, point 5 at 13:37): `five` holds all five points. `five` is the tree of the proposal, and `wide` isn't.** All figures: [`results/five_long.txt`](results/five_long.txt), [`results/habits.txt`](results/habits.txt)
 
 | bb/100, 160 minutes, 36 card groups | **`five` minus `wide`: the rule** | `five` minus today's tree | `wide` minus today's tree |
 | --- | --- | --- | --- |
@@ -67,6 +67,18 @@ Every figure is `six` minus `wide`, both after 160 minutes, on the same cards. T
 | **4. fcpa6 wins more** | +0.1 ± 0.7: yes | -0.1 ± 0.7 | -0.2 ± 0.7 |
 | **4. wide-T wins more** | **-61 ± 5**: yes | **-90 ± 5** | -29 ± 4 |
 | `lean` with resized bets (no rule) | +0.11 ± 0.21 | +2.27 ± 0.22 | +2.16 ± 0.22 |
+
+**Point 5, what the big raises are good for.** Somebody sits among five copies of a file and plays as it does, but for one habit. What the habit wins him, bb/100:
+
+| The habit | Among five of `five` | Among five of today's tree | Among five of `wide` (shown) | **`five` less today's** |
+| --- | --- | --- | --- | --- |
+| Re-raises to 5 times instead of 3 | **-0.69 ± 0.12** | +2.67 ± 0.12 | +0.37 ± 0.12 | **-3.36 ± 0.12** (-3.39, -3.20, -3.49): yes |
+| That, and opens to 6 blinds | -2.08 ± 0.13 | -0.83 ± 0.13 | -1.98 ± 0.13 | **-1.25 ± 0.14** (-1.09, -1.44, -1.22): yes |
+
+- **The easy win by large re-raises is gone.** Against today's tree anybody who simply re-raises bigger wins 2.67. Against `five` he loses 0.69.
+- **Opening to 6 is still as foreign to `five` as to today's tree.** That hole stays open, as written before.
+
+**What points 1 to 4 say besides:**
 
 - **"As good as `wide`", not "better":** +0.14 ± 0.13 is one error. But the rule asked only for that, because `five` needs half the memory and the cheaper machine.
 - **My guess was wrong.** At 09:40 I gave `wide` two chances in three (`CHOICE.md`). `five`'s lead over today's tree went from 0.48 after 40 minutes (60 card groups) to 1.36 after 160 (36 groups). Those two didn't run the same race, so how much of that is time and how much is coarser cards can't be told apart.

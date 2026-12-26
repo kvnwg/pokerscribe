@@ -12791,7 +12791,7 @@ A plan with prices for one question: what does full search (flop, turn, river, p
 - **Points 1 to 4 hold.** `five` minus `wide`: among strangers +0.14 ± 0.13, weak tables +0.42 ± 0.27 (folk -0.18 ± 0.57, formula +0.58, amateur +1.03, learned +0.24), fcpa6 +0.1 ± 0.7, wide-T wins 61 ± 5 less.
 - Against today's tree (shown, no rule): `five` +1.36 ± 0.13 among strangers and +0.79 ± 0.20 at weak tables, no kind behind, wide-T wins 90 ± 5 less. `wide` +1.23 ± 0.13 and +0.37 ± 0.15.
 - **"As good as", not "better".** `five` is the best of five shared trees tried, and the lab's cards are coarse.
-- Point 5 (do two easy habits win less among five of `five` than among five of today's tree?) is read when all three machines have played it.
+- **Point 5 holds too (13:37 UTC):** re-raising to 5 times wins 2.67 ± 0.12 among five of today's tree and -0.69 ± 0.12 among five of `five`, 3.36 ± 0.12 less; that and opening to 6 blinds wins 1.25 ± 0.14 less. **So `five` is the tree of the proposal.**
 
 ## Research notes (paraphrased, with sources)
 
