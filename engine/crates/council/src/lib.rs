@@ -12,7 +12,7 @@
 //! - [`population`]: the same models as weak players at the trainer's practice table.
 //! - [`second`] is a second file for hands against players who are surely unlike us (a switch, off).
 //! - [`gaps`]: what it does where the file under it has no stored answer (the outside bot's; ours always has one).
-//! - [`agent`] seats it at a table, by the name `council:FILE`; [`strategy`] lets an attacker read it.
+//! - [`agent`] seats it at a table, by the name `council:FILE`; [`strategy`] lets an attacker read it, [`seated`] exactly as it plays in its chair.
 //!
 //! README.md says what was measured, and `docs/research/runs/council/` holds the plan.
 
@@ -37,6 +37,7 @@ pub mod population;
 pub mod practice;
 pub mod reading;
 pub mod rule;
+pub mod seated;
 pub mod second;
 pub mod shy;
 pub mod spot;

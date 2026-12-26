@@ -261,6 +261,8 @@ $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 - Route L's two checkpoints (88 GB): keep or delete, by 16 Jan 2027 (Kevin).
 - #302 changes engine sources that the searcher check's later configurations pin: they are made again when
   their file is known.
+- `cargo test` without `--release` stops at a debug check in `engine/crates/folknet/src/spot.rs:172` (35 numbers written, 40 expected; five inputs are always 0,
+  as the trained nets know them). Harmless; CI runs with `--release`. Left as it is.
 - Weekly usage: checked at every heartbeat. If it gets near the limit, the trainer and the exam go first.
 
 ## Older notes

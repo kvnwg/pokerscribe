@@ -1,9 +1,10 @@
-//! `plans=file`: when the council tries out a move, we may play on by our own file, a fifth plan beside the four simple ones
+//! `plans=file`: when the council tries out a move, we may play on by our own file, a fifth plan beside the four simple ones; `plans=file-before`: at our
+//! decisions before the flop only
 //! (`docs/research/runs/council/own_plan/README.md`). That a hand is played out rightly by it is tested in `src/deals.rs`.
 
 use std::sync::Arc;
 
-use council::agent::{Council, Known, Named, Trial};
+use council::agent::{ByFile, Council, Known, Named, Trial};
 use council::cards::{mask, Starts, HANDS};
 use council::dice::Dice;
 use council::fixed::{turned, Asked, Clock, Followed};
@@ -64,10 +65,11 @@ fn ours(s: &State) -> [Card; 2] {
 #[test]
 fn it_is_off_unless_the_name_asks_for_it() {
     let trial = |words: &str| Named::parse(&format!("file?salt=1{words}")).map(|x| x.trial);
-    assert!(!Trial::default().by_file);
+    assert_eq!(Trial::default().by_file, ByFile::Never);
     assert_eq!(trial(""), Ok(Trial::default()));
     assert_eq!(trial("&plans=simple"), Ok(Trial::default()));
-    assert_eq!(trial("&plans=file"), Ok(Trial { by_file: true, ..Trial::default() }));
+    assert_eq!(trial("&plans=file"), Ok(Trial { by_file: ByFile::Always, ..Trial::default() }));
+    assert_eq!(trial("&plans=file-before"), Ok(Trial { by_file: ByFile::Before, ..Trial::default() }));
     assert!(trial("&plans=on").is_err() && Named::parse("file?plans=file").is_err(), "a fixed council only");
 }
 
@@ -84,11 +86,28 @@ fn it_changes_moves_before_the_flop_and_after_it() {
     assert!(other[0] > 0 && other[1] > 0, "{other:?}");
 }
 
+/// `plans=file-before`: before the flop the council with the fifth plan, after it today's council, move by move and hand by hand.
+#[test]
+fn before_the_flop_only_is_todays_council_after_it() {
+    let [simple, file, before] = ["", "&plans=file", "&plans=file-before"].map(council);
+    let starts = Starts::get();
+    let (mut other, mut dice) = ([0; 2], Dice::new(7));
+    for s in &spots(40) {
+        let mut hands: Vec<[Card; 2]> = (0..6).map(|_| starts.hands[dice.below(HANDS)]).filter(|h| mask(h) & mask(s.board()) == 0).collect();
+        hands.push(ours(s));
+        let [simple, file, before] = [&simple, &file, &before].map(|c| answers(c, s, &hands));
+        let after = !s.board().is_empty();
+        assert_eq!(before, if after { &simple } else { &file }.clone());
+        other[after as usize] += (simple != file) as usize;
+    }
+    assert!(other[0] > 0 && other[1] > 0, "both differ somewhere, or the test says nothing: {other:?}");
+}
+
 /// An attacker reads the council with every hand at once: that has to be the council that sits at the table.
 #[test]
 fn all_hands_at_once_are_the_same_as_one_by_one() {
     let starts = Starts::get();
-    for words in ["&plans=file", "&plans=file&agree=off&bluffs=agree"] {
+    for words in ["&plans=file", "&plans=file-before", "&plans=file&agree=off&bluffs=agree"] {
         let council = council(words);
         let mut changed = 0;
         for (k, s) in spots(6).iter().enumerate().step_by(3) {

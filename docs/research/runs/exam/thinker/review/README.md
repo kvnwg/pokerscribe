@@ -20,6 +20,11 @@ What they found: `../REVIEW.md`. All $0. Seeds 1,319,401 to 1,319,420 ("exam-thi
 | `exact_rows.sh`, `exact.py` | The council with something under it, on the third draft's program: two bots that must play alike must read alike to the last digit | the variables at its top; `python3 exact.py ROWS` |
 | `attacker_his.patch` | For measuring only: lets the attacker fcpa6 play another file before the flop than the bot's own | `git apply` in a copy |
 | `beliefs.patch` | For measuring only: that, and where the really dealt hand ranks among the hands the program believes in | the same |
+| `probe_kit.py` | The closed kit's judge (`dbe2b7b1d`) with parts missing, half played or late, and with settings changed after the rows were there | copy it to `tools/exam/tests/` of that commit, then `python3 tools/exam/tests/probe_kit.py` from its root |
+| `kit_headline.patch` | The two mends of the page's first line, with their tests | `git apply` on `dbe2b7b1d` |
+| `same_digits.sh` | Old engine against new, digit by digit, at the exam's tables | the variables at its top |
+| `who_speaks.rs` | How often a council that knows nobody says something else than its file, and whether the turned table explains it | copy it to `engine/crates/search/examples/`, then `cargo run --release -p search --example who_speaks -- BOT SEED HANDS` |
+| `seat_and_reader.rs` | The bot in its chair, with notes it took itself, against the reader who has those notes in his hands, at every decision | copy it to `engine/crates/search/examples/` of `3a7d45b9c` or later, then `cargo run --release -p search --example seat_and_reader -- BOT SEED SESSIONS HANDS OLD` |
 
 `big/` holds what the made-up bots gave (`rank-*` with the ranks), `lab/` everything else: `reading.txt` (the bad bots, table by table), `rows.jsonl.gz` (their raw sums by table number, without the single hands), `kit_verdict.txt`, `third.txt`, `spread.txt`, `lean.txt`, `exact.txt`.
 

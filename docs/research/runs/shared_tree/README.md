@@ -8,7 +8,8 @@
 - **Sharing alone costs nothing that we can see among strong players:** +0.10 ± 0.13 bb/100, with 37% less memory. One warning: the attacker with many bet sizes wins a little more from it, 10 ± 5 on top of 327.
 - **With the cheap extra sizes (`rich`) it looks a little better, but not clearly enough:** +0.30 ± 0.14 among strong strangers. The rule, written before, asked for 0.35. On all four machines it was ahead (+0.40, +0.23, +0.28, +0.31). At the weak tables it is ahead by 0.84 ± 0.17, and the attacker with many sizes wins 39 ± 5 less.
 - **With a second opening bet (`rich2`) it is worse:** -0.49 ± 0.15 among strangers and -1.59 ± 0.17 at weak tables. That idea is dropped for trainings of this length.
-- **What comes now:** the test that was planned before this reading (`DECIDE.md`). It holds a shared tree against `wide`, the plain bigger tree that has passed its own test. **Until that is read, `wide` stays the tree to propose.**
+- **What came next (09:10 UTC, `DECIDE.md`): a first raise to 6 blinds doesn't belong in the tree.** Knowing it costs 3.0 ± 0.2 at the weak tables. **`five`** (`rich` and a re-raise of 2 pots) does not have that fault: +0.82 ± 0.20 at weak tables and +0.48 ± 0.16 among strangers against today's tree, and the attacker with many sizes wins 82 ± 7 less.
+- **What comes now:** `five` against `wide`, the plain bigger tree that has passed its own test, 160 minutes each. **Until that is read, `wide` stays the tree to propose.**
 
 | Minus today's tree (`mwi`), 40 minutes each, bb/100 | `mwi-s`: shared, same sizes | **`rich`: shared, more sizes** | `rich2`: and a second open |
 | --- | --- | --- | --- |
@@ -133,7 +134,7 @@ Asked by the manager. Tried on 26 December at 00:55 UTC with the search helper's
 
 Asked by the manager at 05:47 UTC on 26 December, **written before any row of the lab test was opened.** Three findings of the night came in: the bigger tree `wide` is 1.26 ± 0.11 ahead of today's among strangers once it is trained four times as long (`../next_tree/longer/`, branch `claude/next-tree-1`). A learner who may bet any size wins 389 from five of our file with large raises before the flop, and 257 with foreign sizes after it. And ordinary people who bet one big blind whenever they would check turn our file's +22 into -9 (both `../adapting/`, branch `claude/people-kind-1`).
 
-> **Changed at 06:59 UTC on 26 December, after this part was written:** the tree that is tested now is **`six`**: `rich` + a first raise to 6 + a re-raise of 2 pots, **without** the bet of one big blind. **6.01 billion places, 72 GB of numbers** ("Both" in the table). Two free rules for reading small bets close that hole at the table (`small-bets`, branch `claude/people-kind-1`), so the tree needn't pay for it. The second open is out as well, by the reading at the top. `DECIDE.md` has the test. The proposal itself is being written in `../next_tree/one_tree/` (branch `claude/next-tree-1`).
+> **Changed at 06:59 UTC on 26 December, after this part was written:** the tree that is tested now is **`six`**: `rich` + a first raise to 6 + a re-raise of 2 pots, **without** the bet of one big blind. **6.01 billion places, 72 GB of numbers** ("Both" in the table). A free rule for reading tiny bets (`tiny-check`, branch `claude/people-kind-1`) mends most of that hole at the table, so the tree needn't pay for it. The second open is out as well, by the reading at the top. `DECIDE.md` has the test. The proposal itself is being written in `../next_tree/one_tree/` (branch `claude/next-tree-1`).
 
 **What each new size costs on top of `rich`** (5.44 billion places at 200 card groups):
 

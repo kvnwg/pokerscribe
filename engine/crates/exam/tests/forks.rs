@@ -411,6 +411,38 @@ fn a_council_with_notes_and_a_searcher_under_it() {
     assert!(rows.iter().any(|r| r[0].ways[2] != r[1].ways[2]), "the searcher does something");
 }
 
+/// The toy file, but it never folds before the flop. So it comes to flops with hands that the file, and the council, would never hold there.
+struct Strays;
+
+impl Strategy for Strays {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        let mut file = ActionProbs::new();
+        toy::Toy.chances(public, hole, &mut file);
+        let folds = if public.street() == Street::Preflop { file.prob(Action::Fold) } else { 0.0 };
+        for &(action, chance) in file.as_slice() {
+            match action {
+                Action::Fold if folds > 0.0 => {}
+                Action::Call => out.push(action, chance + folds),
+                _ => out.push(action, chance),
+            }
+        }
+    }
+}
+
+/// The searcher may bring a hand to where the council alone would hardly ever hold it. In a chair with its notes, as at the exam's tables, the bot says the same for that
+/// hand when it is asked about all its hands at once as when it plays it. (Read as a strategy with open notes it once didn't: `search/tests/both.rs`.)
+#[test]
+fn a_searcher_goes_where_the_council_never_would() {
+    let council = Council::new(Arc::new(toy::Toy), Options { fixed: Some(Fixed { home: false, ..Fixed::salted(1) }), notes: true, gate: true, ..Options::default() });
+    let both = Arc::new(search::both::Both::new(Arc::new(council), Arc::new(Strays)).unwrap());
+    let chair = move || Box::new(Both::new(Arc::clone(&both))) as Box<dyn Remembers>;
+    let mut job = job(vec![Arm { plays: Plays::Remembers(Arc::new(chair)), same_before_flop: false }], Five::Weak(Kind::Formula), false);
+    (job.plain, job.hands, job.pairs, job.ways) = (Arc::new(toy::Toy), 60, 1, vec![Hands::Own]);
+    let rows: Vec<Sums> = (0..4).map(|n| job.row(n).unwrap().arms[0]).collect();
+    assert_eq!(rows.iter().map(|s| s.odd).sum::<u64>(), 0);
+    assert!(rows.iter().map(|s| s.decisions).sum::<u64>() > 500);
+}
+
 #[test]
 #[ignore = "15 minutes"]
 fn a_council_gives_what_the_chips_give() {

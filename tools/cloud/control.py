@@ -23,7 +23,7 @@ from . import gce
 from .gce import GcloudError
 from .settings import REPO, VM_FILES, Settings, executable_kind, tracked_by_git
 from .supervisor import (ARTIFACTS, BUNDLE, FINAL_STATES, LAUNCH, LOGS, RESTARTS, SESSIONS,
-                         STATE, STATUS, STOP_MARKER, GcsStore, StoreError, read_json,
+                         STATE, STATUS, UNSENT, STOP_MARKER, GcsStore, StoreError, read_json,
                          remote_checkpoints, write_json)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -304,6 +304,45 @@ def run_seconds_left(cost: float, s: Settings) -> int:
 
 # --- a picture of the run ------------------------------------------------------------------------
 
+LAST_FILES = "the finished run's last files"
+
+
+def looked_at(state: dict | None) -> bool:
+    """state.json is a final state of the supervisor's own: it compared its disk with the bucket
+    before it wrote it. recover (a silent machine) and vm/startup.sh (a failed setup, a supervisor
+    that keeps failing) write "failed" without a session: nobody looked at the disk."""
+    return bool(state) and state.get("state") in FINAL_STATES and bool(state.get("session"))
+
+
+def only_there(inst: dict | None, status: dict | None, state: dict | None) -> list[str]:
+    """The files that only this machine's disk has, as far as the bucket tells: from state.json, or
+    else from status.json, which counts from the day the disk was made (a start that never reports
+    leaves the last word of the one before it). Empty: none that anybody wrote down."""
+    if inst is None:
+        return []
+    named = (state or {}).get(UNSENT)
+    if named or looked_at(state):
+        return list(named or [])
+    st = status or {}
+    if float(st.get("updated_at") or 0) < (inst.get("created_at") or 0):
+        return []
+    if st.get(UNSENT):
+        return list(st[UNSENT])
+    return [LAST_FILES] if st.get("stop_reason") == UNSENT or st.get("outcome") == "done" else []
+
+
+def why_kept(snap: dict) -> str | None:
+    """Why recover doesn't delete the machine of a run that is over, or None if it may: only after
+    a final state that the supervisor wrote and that names no file. In doubt the disk stays: a day
+    of it costs cents to a few dollars, the file on it the whole training."""
+    if snap.get("unsent"):
+        return f"Only its disk has {', '.join(snap['unsent'])}"
+    if looked_at(snap.get("state")):
+        return None
+    if snap.get("state"):
+        return "Its last start failed before anything looked at its disk"
+    return "The machine hasn't said how it ended, so its disk may have files that nothing else has"
+
 def snapshot(ctx: Ctx) -> dict:
     s = ctx.s
     now = ctx.clock()
@@ -325,6 +364,7 @@ def snapshot(ctx: Ctx) -> dict:
     return {"now": now, "instance": inst, "status": status, "status_read": status_read,
             "state": state, "stop_requested": stop, "restarts": restarts, "checkpoints": ckpts,
             "preempted_at": preempted_at, "unreported": unreported,
+            "unsent": only_there(inst, status, state),
             "cost": estimate_cost(status, inst, now, s, unreported, status_read)}
 
 
@@ -389,10 +429,16 @@ def decide(snap: dict, s: Settings, failed_starts: int = 0) -> tuple[str, str]:
     if inst is None:
         return "create", "the machine is gone: making a new one (the bucket has the checkpoints)"
     if inst["status"] in gce.STOPPED_STATES:
-        if snap.get("preempted_at") is None and not s.RESTART_ANY_STOP:
+        st = snap.get("status") or {}
+        by_itself = st.get("stop_reason") == UNSENT and \
+            float(st.get("updated_at") or 0) >= (inst.get("last_start_at") or 0)
+        if snap.get("preempted_at") is None and not by_itself and not s.RESTART_ANY_STOP:
             return "give-up", ("the machine stopped, but not by a Spot preemption and not by "
                                "these tools: not restarting it (python -m tools.cloud resume "
                                "starts it; RESTART_ANY_STOP=true restarts any stop)")
+        if snap.get("unsent"):
+            # Never a new machine in its place, however many starts fail: that would delete the disk.
+            return "start", "finished, but its last uploads failed and only its disk has the files"
         if failed_starts >= int(s.RECREATE_AFTER_FAILED_STARTS) and len(s.zones) > 1:
             return "recreate", (f"{failed_starts} starts failed for lack of capacity: a new "
                                 f"machine in another zone")
@@ -1052,6 +1098,13 @@ def recover(ctx: Ctx, once: bool = False) -> int:
             snap, why = confirmed
         try:
             if action == "finished":
+                kept = why_kept(snap) if snap["instance"] is not None else None
+                if kept and (s.DELETE_WHEN_FINISHED or snap["unsent"]):
+                    ctx.out(f"  NOT deleted: {snap['instance']['name']} in {snap['instance']['zone']}. "
+                            f"{kept}. The disk costs money every day. `resume` starts the machine "
+                            f"again and it sends what is missing (recover doesn't, after a stop or "
+                            f"a final state); `cleanup` deletes it with its disk")
+                    return 1
                 if s.DELETE_WHEN_FINISHED and snap["instance"] is not None:
                     # Belt and braces: the machine deletes itself at a final state; one that
                     # couldn't (it powered off instead) still has a disk billing.
@@ -1164,7 +1217,7 @@ def resume(ctx: Ctx) -> int:
             ctx.out(f"  - {p}")
         return 2
     state = read_json(ctx.store, STATE)
-    if state and state.get("state") == "done":
+    if state and state.get("state") == "done" and not state.get(UNSENT):
         ctx.out("the run is done; nothing to resume")
         return 2
     snap = snapshot(ctx)
@@ -1176,7 +1229,7 @@ def resume(ctx: Ctx) -> int:
                 f"changed; run resume again in a minute.")
         return 1
     ctx.store.delete(STOP_MARKER)
-    if state and state.get("state") in ("stopped", "budget", "failed"):
+    if state and state.get("state") in FINAL_STATES:
         ctx.out(f"clearing state {state['state']}")
         ctx.store.delete(STATE)
     if running:
@@ -1204,6 +1257,13 @@ def cleanup(ctx: Ctx, yes: bool = False, ask=input) -> int:
     s = ctx.s
     inst = gce.find_instance(ctx.gcloud, s.instance_name)
     if inst is not None:
+        status, read = load_status(ctx.store)
+        only = only_there(inst, status, read_json(ctx.store, STATE))
+        if only:
+            ctx.out(f"  {inst['name']}'s disk has the ONLY copy of {', '.join(only)}")
+        elif read["state"] in ("unreadable", "unknown"):
+            ctx.out(f"  status.json couldn't be read just now: {inst['name']}'s disk may have the "
+                    f"ONLY copy of a finished file")
         if not yes:
             a = ask(f"Delete machine {inst['name']} ({inst['zone']}) and its disk? The bucket "
                     f"and its checkpoints are kept. [y/N] ")

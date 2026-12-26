@@ -3,6 +3,7 @@
     python3 read.py curve DIR             what the learner wins, by its hands of experience (evals/*.json, runs/*/purse.jsonl)
     python3 read.py whole DIR             the same learners against five of the whole best bot and five of the file (step F, whole/*.csv)
     python3 read.py people CSV [CSV ...]  what the bot wins from people who learn, by hands at the table (rows of folk's example `adapting`)
+    python3 read.py weak DIR              step P: the arms at the weak kinds, beside the first arm on the same cards (KIND.jsonl of folk's example `arms`)
 
 Errors: of the curve by training seed and by deal, whichever is larger; of the people by session.
 """
@@ -100,5 +101,27 @@ def people(paths):
             print(f"  {key[0]:8} {key[1]:6} {h:>6,}: " + ", ".join(f"{mean(v[i] for v in x):+.2f} (±{error(v[i] for v in x) * len(x) ** 0.5:.2f})" for i in range(4)))
 
 
+def weak(folder):
+    """By kind and arm: what it wins, and what it wins more than the first arm. The mean over the kinds has their errors, not their spread."""
+    more = defaultdict(dict)
+    for path in sorted(Path(folder).glob("*.jsonl")):
+        arms = [json.loads(line) for line in path.open()]
+        first = arms[0]
+        assert not any(a["illegal"] for a in arms) and len({len(a["rows"]) for a in arms}) == 1
+        for a in arms:
+            line = f"{path.stem:8} {a['arm']:8} {mean(a['rows']):+7.2f} ± {error(a['rows']):4.2f} ({len(a['rows'])} sessions)"
+            if a is not first:
+                less = [x - y for x, y in zip(a["rows"], first["rows"])]
+                more[a["arm"]][path.stem] = mean(less), error(less)
+                line += f"; more than {first['arm']}: {mean(less):+.2f} ± {error(less):.2f}, other than it in {sum(x != 0 for x in less)} sessions"
+            print(line)
+    for arm, kinds in more.items():
+        values = list(kinds.values())
+        m, e = mean(v for v, _ in values), sum(e * e for _, e in values) ** 0.5 / len(values)
+        behind = [k for k, (v, e) in kinds.items() if v < -2 * e]
+        print(f"{arm}: mean over {', '.join(kinds)} {m:+.2f} ± {e:.2f}; behind by 2 errors at: {', '.join(behind) or 'none'}")
+    return dict(more)
+
+
 if __name__ == "__main__":
-    {"curve": lambda a: curve(a[0]), "whole": lambda a: whole(a[0]), "people": people}[sys.argv[1]](sys.argv[2:])
+    {"curve": lambda a: curve(a[0]), "whole": lambda a: whole(a[0]), "people": people, "weak": lambda a: weak(a[0])}[sys.argv[1]](sys.argv[2:])
