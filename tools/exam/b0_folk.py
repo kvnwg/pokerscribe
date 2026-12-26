@@ -38,12 +38,16 @@ def main() -> None:
     p.add_argument("--first", type=int, default=0)
     p.add_argument("--hands", type=int, default=300)
     p.add_argument("--processes", type=int, default=4)
+    p.add_argument("--rows", help="a file for every session's figure, one JSON line each, as `folk`'s example `seats` prints them")
     a = p.parse_args()
     end = a.first + a.sessions
     todo = [(a.seed, i, min(PIECE, end - i), a.hands) for i in range(a.first, end, PIECE)]
     with multiprocessing.get_context("spawn").Pool(a.processes) as pool:
         done = pool.map(piece, todo, chunksize=1)
     won = [x for d in done for x in d[0]]
+    if a.rows:
+        with open(a.rows, "w", encoding="utf-8") as f:
+            f.writelines(json.dumps({"session": a.first + i, "bb_per_100": [x]}) + "\n" for i, x in enumerate(won))
     mean = sum(won) / len(won)
     error = math.sqrt(sum((x - mean) ** 2 for x in won) / max(len(won) - 1, 1) / len(won))
     print(json.dumps({"agent": "b0", "seed": a.seed, "sessions": len(won), "hands": a.hands, "bb_per_100": mean, "error": error,

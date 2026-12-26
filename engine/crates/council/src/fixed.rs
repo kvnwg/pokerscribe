@@ -10,10 +10,11 @@ use std::time::{Duration, Instant};
 
 use nlhe::{Action, Card, Config, Deal, State};
 
-use crate::cards::{mask, Starts, HANDS};
+use crate::cards::{mask, OnBoard, Starts, HANDS};
 use crate::deals::{dealt, Dealt, Ours, Round, Way};
 use crate::dice::{mix, Dice};
 use crate::models::{Boards, Drawer, Model};
+use crate::people::Moods;
 use crate::playout::{lost, PLANS};
 use crate::reading::AsFile;
 use crate::rule::{moves, pick, Suspects, HEDGE_HANDS, KEPT, LOOKS};
@@ -79,6 +80,8 @@ pub struct Followed {
     as_file: [(usize, AsFile); SEATS],
     /// By seat: whether the council was open against it at one of our decisions.
     pub(crate) open: [bool; SEATS],
+    /// By seat: what each player had been through before the hand, if anybody knows. To be written before the first move is read.
+    pub moods: [Moods; SEATS],
 }
 
 impl Followed {
@@ -90,7 +93,7 @@ impl Followed {
             for (k, m) in s.history().iter().enumerate() {
                 if k >= self.read && m.seat as usize != us {
                     self.boards.see(at.board());
-                    self.seen[m.seat as usize].push((Seen::new(&at, m.action), at.clone()));
+                    self.seen[m.seat as usize].push((Seen::new(&at, m.action).feeling(&self.moods[m.seat as usize]), at.clone()));
                 }
                 at.apply(m.action).expect("a legal move");
             }
@@ -175,6 +178,10 @@ pub struct Others<'a> {
     /// By kind and seat, how well the kind foretold the player, as a logarithm; and by seat the power at which what was seen in this hand counts too
     /// ([`Others::share`]). The logarithms have their power already.
     shares: Option<(Vec<[f64; SEATS]>, [f64; SEATS])>,
+    /// How everybody feels ([`Followed::moods`]).
+    moods: [Moods; SEATS],
+    /// The kind that counts more than the others in an average, and how much, as a logarithm ([`crate::agent::Trial::voice`]).
+    louder: Option<(usize, f64)>,
 }
 
 impl<'a> Others<'a> {
@@ -189,7 +196,19 @@ impl<'a> Others<'a> {
             asked,
             between: None,
             shares: None,
+            moods: Default::default(),
+            louder: None,
         }
+    }
+
+    /// See [`Followed::moods`].
+    pub fn feeling(self, moods: [Moods; SEATS]) -> Others<'a> {
+        Others { moods, ..self }
+    }
+
+    /// See [`Others::louder`]: for a trial.
+    pub(crate) fn louder(self, louder: Option<(usize, f64)>) -> Others<'a> {
+        Others { louder, ..self }
     }
 
     /// See [`Others::between`]: for a trial.
@@ -204,8 +223,10 @@ impl<'a> Others<'a> {
 
     /// How much a kind counts in an average, as a logarithm: 0, or how well it foretold everybody still in, before this hand and in it. It has been asked.
     fn share(&self, kind: usize) -> f64 {
-        let (Some((told, powers)), Some(of_kind)) = (&self.shares, self.kinds[kind].get()) else { return 0.0 };
-        self.live.iter().zip(&of_kind.chances).map(|(&p, chance)| told[kind][p] + if powers[p] > 0.0 { powers[p] * chance.max(1e-30).ln() } else { 0.0 }).sum()
+        let voice = self.louder.filter(|x| x.0 == kind).map_or(0.0, |x| x.1);
+        let (Some((told, powers)), Some(of_kind)) = (&self.shares, self.kinds[kind].get()) else { return voice };
+        let told = |(&p, chance): (&usize, &f64)| told[kind][p] + if powers[p] > 0.0 { powers[p] * chance.max(1e-30).ln() } else { 0.0 };
+        voice + self.live.iter().zip(&of_kind.chances).map(told).sum::<f64>()
     }
 
     fn of_kind(&self, kind: usize, followed: &mut Followed) -> &OfKind<'a> {
@@ -371,13 +392,71 @@ pub struct Weighing {
     pub margin: f64,
     /// How much a move's worth against copies of our file counts.
     pub hedge: f64,
-    /// This many times the usual number of deals, in both looks.
-    pub deals: usize,
+    /// Every kind keeps this part of an equal say in the average, however little it foretold ([`crate::agent::Trial::keep`]).
+    pub keep: f64,
+    /// This many times the usual number of deals, in both looks. 1.5 is allowed, for a fair comparison of two kinds with three.
+    pub deals: f64,
+    pub allowed: Allowed,
 }
 
 impl Weighing {
     pub fn usual(hedge: f64) -> Weighing {
-        Weighing { agree: true, margin: 1.0, hedge, deals: 1 }
+        Weighing { agree: true, margin: 1.0, hedge, keep: 0.0, deals: 1.0, allowed: Allowed::default() }
+    }
+}
+
+/// What the council may do where the file does something else. The frozen councils may do all of it. A size other than the file's is always allowed.
+/// Why some of it may be left out: `docs/research/runs/council/room_safety/README.md`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Allowed {
+    /// Bets and raises with a weak hand where the file checks, calls or folds.
+    pub bluffs: Bluffs,
+    /// Without it the council never folds where the file stays in.
+    pub folds: bool,
+    /// Without it the council never calls where the file folds. A raise there is [`Allowed::bluffs`]' matter.
+    pub calls: bool,
+    /// A hand is weak, for [`Allowed::bluffs`], if it beats less than this share of all hands: on the board as it is, before the flop as
+    /// [`Starts::place`] has it.
+    pub weak: f64,
+}
+
+/// Whether the council may bet or raise with a weak hand where the file does neither.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Bluffs {
+    Yes,
+    /// Only if every kind sees the gain, in both looks, and weighed by the kind that sees the least, as with [`Weighing::agree`]. It matters where the average
+    /// decides: there every other move is weighed by the average.
+    Agreed,
+    No,
+}
+
+impl Default for Allowed {
+    fn default() -> Allowed {
+        Allowed { bluffs: Bluffs::Yes, folds: true, calls: true, weak: 0.6 }
+    }
+}
+
+impl Allowed {
+    /// The hands on the board, where [`Allowed::bluff`] needs them.
+    fn place(&self, board: &[Card]) -> Option<OnBoard> {
+        (self.bluffs != Bluffs::Yes && !board.is_empty()).then(|| OnBoard::new(board))
+    }
+
+    /// Whether move `a` bets or raises with a weak `hand` where the file makes `home`, neither of the two.
+    fn bluff(&self, hand: [Card; 2], place: Option<&OnBoard>, home: Action, a: Action) -> bool {
+        let at = Starts::get().at(hand);
+        let beats = || place.map_or(1.0 - Starts::get().place[at], |x| x.place[at] as f64);
+        matches!(a, Action::RaiseTo(_)) && !matches!(home, Action::RaiseTo(_)) && beats() < self.weak
+    }
+
+    /// Whether move `a` isn't even tried with `hand`, where the file makes `home`.
+    fn leaves_out(&self, hand: [Card; 2], place: Option<&OnBoard>, home: Action, a: Action) -> bool {
+        match (home, a) {
+            (_, Action::RaiseTo(_)) => self.bluffs == Bluffs::No && self.bluff(hand, place, home, a),
+            (_, Action::Fold) => !self.folds,
+            (Action::Fold, _) => !self.calls,
+            _ => false,
+        }
     }
 }
 
@@ -506,6 +585,12 @@ pub fn judge<'a>(
     judge_by(s, others, order, asked, followed, file, &Weighing::usual(hedge), seed, clock)
 }
 
+/// The same shares, of which each now has at least `keep` of an equal one: they add up to 1.
+fn kept(shares: Vec<f64>, keep: f64) -> Vec<f64> {
+    let (whole, least) = (shares.iter().sum::<f64>(), keep / shares.len() as f64);
+    shares.iter().map(|x| least + (1.0 - keep) * x / whole).collect()
+}
+
 /// [`judge`] by any [`Weighing`].
 #[allow(clippy::too_many_arguments)]
 pub fn judge_by<'a>(
@@ -519,11 +604,13 @@ pub fn judge_by<'a>(
     seed: u64,
     clock: &'a Clock,
 ) -> Vec<Vec<Action>> {
-    let &Weighing { agree, margin, hedge, deals } = weighing;
-    let looks = [FIRST * deals, SECOND * deals];
+    let &Weighing { agree, margin, hedge, keep, deals, allowed } = weighing;
+    let times = |n: usize| (n as f64 * deals).round() as usize;
+    let looks = [times(FIRST), times(SECOND)];
     let mut all = moves(s);
     let tried = all.len();
     let mut races: Vec<Vec<Race>> = vec![];
+    let place = allowed.place(s.board());
     for x in asked {
         let mut race = |home: &Action| {
             let known = all.iter().position(|a| a == home);
@@ -531,7 +618,8 @@ pub fn judge_by<'a>(
                 all.push(*home);
                 all.len() - 1
             });
-            Race { home, others: (0..tried).filter(|&a| a != home).map(|a| (a, f64::MAX)).collect() }
+            let others = (0..tried).filter(|&a| a != home && !allowed.leaves_out(x.hand, place.as_ref(), all[home], all[a]));
+            Race { home, others: others.map(|a| (a, f64::MAX)).collect() }
         };
         races.push(x.homes.iter().map(&mut race).collect());
     }
@@ -559,8 +647,9 @@ pub fn judge_by<'a>(
                         let (model, hands) = pick(&suspects[k], dice);
                         (Some(model), hands)
                     })
+                    .feeling(others.moods)
                 };
-                let stream = Stream { deals: vec![], seed: mix(seed, 1 + kind as u64), deal, clock, most: MOST * deals };
+                let stream = Stream { deals: vec![], seed: mix(seed, 1 + kind as u64), deal, clock, most: times(MOST) };
                 kinds.push((stream, vec![0; count], Results::new(count, all.len(), folded, looks)));
             }
             let (stream, from, results) = &mut kinds[turn];
@@ -606,11 +695,20 @@ pub fn judge_by<'a>(
         let shares: Vec<f64> = order.iter().take(kinds.len()).map(|&kind| others.share(kind)).collect();
         let most = shares.iter().copied().fold(f64::MIN, f64::max);
         let shares: Vec<f64> = shares.iter().map(|x| (x - most).exp()).collect();
+        let shares = if keep > 0.0 { kept(shares, keep) } else { shares };
         let whole = shares.iter().sum::<f64>();
         for (hand, races) in races.iter_mut().enumerate() {
             for r in races {
                 r.others.retain_mut(|(a, least)| {
                     let gains = kinds.iter().zip(&shares).map(|((_, _, results), &share)| (share, results.gain(hand, *a, r.home)));
+                    let every = allowed.bluffs == Bluffs::Agreed && allowed.bluff(hands[hand], place.as_ref(), all[r.home], all[*a]);
+                    if every {
+                        let worst = gains.map(|(_, (mean, se))| mean + if first { 1.5 } else { -margin } * se).fold(f64::MAX, f64::min);
+                        if !first {
+                            *least = worst;
+                        }
+                        return counted[hand] && worst > 0.0;
+                    }
                     let (sum, squares) = gains.fold((0.0, 0.0), |(sum, squares), (share, (mean, se))| (sum + share * mean, squares + (share * se).powi(2)));
                     let (mean, se) = (sum / whole, squares.sqrt() / whole);
                     if first {

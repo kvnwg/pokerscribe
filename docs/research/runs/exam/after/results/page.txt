@@ -1,0 +1,61 @@
+# The rented job after the third exam
+
+## folk: done after 9 minutes
+
+Tables of single real people: our best bot, its file alone, R4, and the average at its safe price (not chosen, and not safe-tested on this file).
+
+**At tables of single real people our best bot and the old rule engine can't be told apart:** the difference lies between -8.4 and +0.7 bb/100 with 95% certainty. At the exam's three weak kinds our bot is ahead.
+
+**Our best bot and the outside bot's file with the same council can't be told apart at single real people:** the difference lies between -0.4 and +11.5 bb/100 with 95% certainty. These tables speak for neither. (Over 600 tables: B's other ones aren't in the repo yet.)
+
+| bb/100, ± one error | Tables | All | 0 to 199 | 200 to 399 | 400 to 599 | 600 to 799 | 800 to 999 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Our best bot: `big-tree` with today's safer council** | 1,000 | +41.8 ± 2.2 | +51.2 ± 4.9 | +41.1 ± 5.0 | +35.7 ± 4.5 | +40.9 ± 4.9 | +40.4 ± 5.2 |
+| `big-tree` alone | 1,000 | +24.2 ± 2.0 | +31.6 ± 4.4 | +25.3 ± 4.6 | +17.6 ± 4.1 | +23.5 ± 4.5 | +23.0 ± 4.9 |
+| `big-tree` with the average at 0.24 (not chosen, not safe-tested on this file) | 1,000 | +50.1 ± 2.3 | +57.3 ± 5.3 | +48.3 ± 4.9 | +44.2 ± 5.0 | +50.1 ± 4.9 | +50.6 ± 5.1 |
+| R4 alone | 1,000 | +16.6 ± 2.1 | +27.2 ± 4.9 | +16.8 ± 4.5 | +8.6 ± 4.8 | +15.2 ± 4.6 | +15.2 ± 4.8 |
+| B0, the old rule engine | 1,000 | +45.7 ± 2.2 | +50.8 ± 5.2 | +42.5 ± 5.3 | +42.5 ± 5.0 | +48.7 ± 4.5 | +43.9 ± 5.0 |
+| The outside bot's file with today's council | 600 | +37.1 ± 2.7 | +44.2 ± 4.8 | +34.0 ± 4.8 | +33.1 ± 4.6 |  |  |
+| The outside bot's file alone | 600 | +20.3 ± 2.7 | +27.2 ± 4.9 | +17.6 ± 4.5 | +16.0 ± 4.5 |  |  |
+| The outside bot's file with the average at 0.24 | 600 | +40.5 ± 2.9 | +45.2 ± 5.0 | +41.2 ± 5.2 | +35.1 ± 4.6 |  |  |
+
+| Table by table, on the same cards | Tables | All | 0 to 199 | 200 to 399 | 400 to 599 | 600 to 799 | 800 to 999 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Our best bot minus B0 | 1,000 | -3.8 ± 2.3 | +0.4 ± 5.3 | -1.5 ± 5.3 | -6.8 ± 5.0 | -7.9 ± 5.1 | -3.5 ± 5.3 |
+| Our best bot minus the outside bot's file with the council | 600 | +5.6 ± 3.0 | +7.0 ± 5.3 | +7.1 ± 5.3 | +2.6 ± 5.1 |  |  |
+| What today's council adds to `big-tree` | 1,000 | +17.6 ± 1.2 | +19.6 ± 2.9 | +15.8 ± 2.5 | +18.1 ± 2.8 | +17.4 ± 2.8 | +17.3 ± 2.8 |
+| What it adds to the outside bot's file | 600 | +16.8 ± 1.4 | +16.9 ± 2.6 | +16.4 ± 2.3 | +17.0 ± 2.5 |  |  |
+| The average at 0.24 minus today's council, on `big-tree` | 1,000 | +8.3 ± 1.9 | +6.1 ± 3.9 | +7.2 ± 4.2 | +8.5 ± 4.1 | +9.2 ± 4.2 | +10.2 ± 4.5 |
+| `big-tree` alone minus R4 alone | 1,000 | +7.6 ± 1.8 | +4.4 ± 3.7 | +8.5 ± 3.7 | +9.0 ± 4.3 | +8.3 ± 4.1 | +7.8 ± 4.0 |
+| `big-tree` alone minus the outside bot's file alone | 600 | +4.5 ± 2.9 | +4.3 ± 5.4 | +7.7 ± 5.0 | +1.6 ± 4.9 |  |  |
+
+It decides nothing and adopts nothing. No rake. The people are made of single real ones, and they don't adapt.
+
+
+## br6: done after 35 minutes
+
+BR6 against big-tree in its own tree, exactly as the exam would have done it. It needs the machine alone.
+
+**No hole: BR6 wins +0.48 more from big-tree than from R+, and 5 are allowed.** The check that the exam missed is made, and our best bot stays.
+
+BR6 wins +1.66 ± 0.44 from big-tree in its own tree, and +1.18 ± 0.46 from R+ in R+'s (bb/100 of play money, 5,049,849,407 iterations, 34 minutes, 78 GB at most). The bar is on the figures as they are, errors not counted, as in every exam.
+
+
+## longer: switched off
+
+Does longer training still pay among strangers? big-tree's four stage files at the tables of the small stranger, the second stranger and B, both seatings, the same cards.
+
+Why: its commands come from claude/train-longer-1
+
+## where: switched off
+
+Where B's lead comes from: big-tree borrows B's play for one part of the game at a time (docs/research/runs/outside_bot/WHERE.md).
+
+Why: its programs are on claude/where-b-leads-1, not on main yet
+
+## small: switched off
+
+big-tree's file in a small form, checked number by number, then into storage. If the check finds one difference, nothing is kept.
+
+Why: its programs are on claude/small-own-file-1, not on main yet
+

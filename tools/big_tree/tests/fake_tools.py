@@ -82,4 +82,4 @@ if os.environ.get("FAKE_LOSE_MACHINE"):
     F.open = lose_machine
 
 if __name__ == "__main__":
-    sys.exit(F.blueprint(sys.argv[1:]) or 0)
+    F.T.leave(F.blueprint(sys.argv[1:]))

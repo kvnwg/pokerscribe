@@ -1,0 +1,11 @@
+[package]
+name = "folknet"
+version = "0.1.0"
+edition = "2021"
+description = "The network behind the folk: what a single person sees, holds and has been through, and how likely they fold, call or raise. The folk's tables and the council's models of single people both use it."
+publish = false
+
+[dependencies]
+arena = { path = "../arena" }
+eval = { path = "../eval" }
+nlhe = { path = "../nlhe", features = ["eval"] }

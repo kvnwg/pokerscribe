@@ -5,7 +5,8 @@ use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 
-/// The process's own use, from `getrusage(RUSAGE_SELF)`: every thread, late ones included.
+/// The process's own use, from `getrusage(RUSAGE_SELF)`: every thread, late ones included. All 0
+/// where there is no such call (Windows): not measured there.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize)]
 pub struct Usage {
     /// User plus system CPU seconds.
@@ -18,6 +19,12 @@ pub struct Usage {
     pub peak_rss_bytes: u64,
 }
 
+#[cfg(not(unix))]
+pub fn usage() -> Usage {
+    Usage::default()
+}
+
+#[cfg(unix)]
 pub fn usage() -> Usage {
     // SAFETY: getrusage fills the struct it is given; zeroed is a valid rusage.
     let mut ru: libc::rusage = unsafe { std::mem::zeroed() };

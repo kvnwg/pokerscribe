@@ -1,0 +1,1 @@
+{"command":"small check","different":0,"in":"/var/lib/pscloud/checkpoints/hands-file-1438500000.bps","numbers":8250834215,"out":"/var/lib/pscloud/checkpoints/work/steps/small/scratch/small.bps","peak_resident_bytes":1162461184,"problems":[],"seconds":12.845118194,"the_same":true,"threads":64}

@@ -4,9 +4,9 @@
 
 Kevin's macOS app (Python, PySide6). It reads a poker table from screen captures (cards by template
 matching, amounts by OCR, layout analysis, a hand tracker between reads) and shows one instruction
-per decision. Built and tested on 247 Free Poker (play money, bots). The long-term goal is the
-strongest six-max No-Limit Hold'em engine per dollar, with Pluribus a strength benchmark, not an
-architecture to copy (Kevin, 2 Dec 2026). The plan since 23 Dec 2026 is the engineering audit's
+per decision. Built and tested on 247 Free Poker (play money, bots). **The goal is the best six-max
+No-Limit Hold'em bot in the world** (Kevin, 25 Dec 2026), as strong per dollar as we can make it, with
+Pluribus a strength benchmark, not an architecture to copy (Kevin, 2 Dec 2026). The plan since 23 Dec 2026 is the engineering audit's
 (`docs/research/runs/audit_2026_12_23/`, the report's section E); `docs/research/ROADMAP.md` stays
 the record of the definitions it uses (the heads-up phases before it are in
 `docs/research/README.md`). This repo is the source of truth (it replaced the zip
@@ -51,6 +51,13 @@ Working relationship (Kevin, 3 Dec 2026):
 - Keep the authorization record accurate, including what remains unverified. Leave external
   correspondence to Kevin.
 - Prioritize engineering progress, technical excellence and efficient communication.
+- **Nothing that is ready lies idle** (Kevin, 25 Dec 2026, after search on every street had been free to
+  start for a day and nobody saw it). Whatever is parked, paused or held stands in
+  `docs/research/waiting.json` with the event that frees it; `tools/waiting.py` prints what is ready and
+  has nobody on it. When a result lands, its event is marked in the same pull request, and what it frees
+  starts within the hour: free work at once, paid work by asking Kevin. **A date in a plan is the latest
+  date, never a reason to wait.** The biggest gap between our best bot and the goal always has somebody
+  working on it. Before telling Kevin that something works, failed or is missing, open its page.
 
 Communication expectations (Kevin, 3 Dec 2026):
 - Treat information Kevin provides in good faith. Acknowledge evidence objectively, and
@@ -259,7 +266,7 @@ Rust engine as it does. README.md, "Checks", has the rest.
   somebody else made, running on localhost; `docs/research/runs/outside_bot/`), `council` (the file, and four kinds
   of model of weaker players that must agree before it plays another move),
   `gut` (a fourth kind of weak player, written blind to test the council), `folk` (a fifth, made of single real people, also written
-  blind; its sealed people wait for the manager's word), `py` (Python
+  blind; its sealed people wait for the manager's word), `folknet` (the network both the folk and the council's single people are made of), `py` (Python
   bindings `pokerscribe_engine`).
 - `data/answer_keys/`, `tools/answer_keys/`: 40 spots with TexasSolver's answers (built and run
   outside the repo, `data/answer_keys/README.md`). `data/reference_spots/`: Python solver
@@ -274,11 +281,14 @@ Rust engine as it does. README.md, "Checks", has the rest.
 The old rule-engine plan and what's shelved are under "Previous roadmap" in
 `docs/research/README.md`. Every phase's details are in `docs/research/experiments.md`.
 
+- **25 Dec 2026**: the third exam (`docs/research/runs/exam/next/RESULTS.md`): our own bigger tree's file (`big-tree`) passes alone
+  and with the safer council (+15.21 ± 0.54 over R4 at weak tables, the most so far). **Our best bot is `big-tree` with the safer
+  council** (Kevin, 25 Dec 2026: "Make ours the best bot"), and new files of ours are compared with `big-tree`, no longer with R4.
+  R+ stays the fixed file. BR6 in the new tree finds no hole (it wins 0.48 more than from R+, 5 allowed;
+  `docs/research/runs/exam/after/RESULTS.md`).
 - **24 Dec 2026**: the second exam (`docs/research/runs/exam/outside/RESULTS.md`): the outside bot's file with our safer council
-  passes, far better at weak tables and a little among strong files. It becomes our bot only with Kevin's yes (asked). Our own files
-  are trained and compared as before, with R4. The council without the safety stays out: somebody who holds our file can fool it.
-- **24 Dec 2026**: the first real exam adopted R4 (Mark 3's 4,096M six-max file): the base file now, and today's best in
-  the exams that follow. R+ stays the fixed file. `runs/exam/first/RESULTS.md`.
+  passes, far better at weak tables and a little among strong files. Kevin chose our own bot instead on 25 Dec. The council without the safety stays out: somebody who holds our file can fool it.
+- **24 Dec 2026**: the first real exam adopted R4 (Mark 3's 4,096M six-max file): today's best until 25 Dec 2026. R+ stays the fixed file. `runs/exam/first/RESULTS.md`.
 - **23 Dec 2026**: Kevin approved the engineering audit's plan (all ten decisions; the one about a
   single confirming test was then dropped after an outside review). Three projects at a time: a
   stronger bot (the faster trainer, then a better tree), a better exam, the council. **Paused**, each

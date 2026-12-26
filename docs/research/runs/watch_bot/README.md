@@ -19,7 +19,7 @@ BOT="blueprint:SMALL/strategy.bps?tables=SMALL/tables&read=never-all-in+near-all
 B="plcp:OUTSIDE/weights/B-local-2e10.plcp?tables=OUTSIDE/data/buckets-200"
 engine/target/release/watch-record --bot "$BOT" --others "$B" --hands 200 --seed 1318246 --out PAGE/hands.json
 python tools/watch/check.py PAGE/hands.json                                       # the rules, without our engine
-cp tools/watch/page/index.html PAGE/ && node tools/watch/test_page.js PAGE        # needs Playwright
+cp tools/watch/page/index.html PAGE/
 ```
 
 **Another bot**, the big one for example: give its name as `--bot`, and change the texts between the marks `WHO` and `LONG` in the page. Any name the table
@@ -50,7 +50,7 @@ engine/target/release/outside-match --strategies "$B,SMALL/strategy.bps?read=nev
 | --- | --- |
 | Every move is legal, whose turn it is, what it costs, who wins, every chip | `tools/watch/check.py`, its own small rule book in Python |
 | Every hand's chips add up to zero, and the bot's move had a chance above zero | the same |
-| The bot's move is nowhere on the page before the press, at every state the page shows | `tools/watch/test_page.js`, on a phone's and a computer's size |
+| The bot's move is nowhere on the page before the press, at every state the page shows | a small program that pressed "Next" through all 200 hands in a browser, on a phone's and a computer's size. It isn't in this repository: nothing in here may steer another program (`app/tests/test_interact.py`) |
 | The chips and the score on the page are the engine's | the same |
 
 ## Seeds

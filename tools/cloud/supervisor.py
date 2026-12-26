@@ -955,7 +955,8 @@ class Supervisor:
         self._shutdown = threading.Event()          # SIGTERM: the machine is going down
         self._uploaded: dict[str, tuple] = {}
         self._next_seq = 1
-        self.upload_lock = threading.Lock()         # checkpoints and small artifacts
+        self.upload_lock = threading.Lock()         # checkpoints
+        self.small_lock = threading.Lock()          # small artifacts: no checkpoint holds them up
         self.big_lock = threading.Lock()            # big artifacts, one at a time
         self._next_preempt_poll = 0.0
         self.sup_log_path = os.path.join(self.logdir, "supervisor.log")
@@ -1001,6 +1002,13 @@ class Supervisor:
     def budget_reached(self, now: float | None = None) -> bool:
         margin = self._rates() * float(self.cfg["budget_margin_seconds"]) / 3600.0
         return self.cost(now)["total_usd"] >= float(self.cfg["budget_usd"]) - margin
+
+    def stop_at(self) -> float:
+        """When ``budget_reached`` will be true if the machine goes on running (Unix time). The
+        trainer gets it as ``PSCLOUD_STOP_AT``, so that it starts only what can still end."""
+        now, rate = self.clock(), self._rates()
+        left = float(self.cfg["budget_usd"]) - self.cost(now)["total_usd"]
+        return now + max(0.0, left * 3600.0 / rate - float(self.cfg["budget_margin_seconds"])) if rate > 0 else now + 1e9
 
     def request_stop(self, reason: str) -> None:
         with self.lock:
@@ -1388,7 +1396,7 @@ class Supervisor:
         (_claim). A file that holds a secret is refused and logged as upload_artifact refuses
         it; if the upload fails, none of them counts as uploaded and the next try sends them
         all. False only if the upload failed."""
-        with self.upload_lock:
+        with self.small_lock:
             names = [name for name, _st in items if self._claim(name)]
             if not names:
                 return True
@@ -1590,8 +1598,9 @@ class Supervisor:
         Checkpoints first, then the small artifacts (the big ones are flush_big's, after)."""
         # An upload the checkpoint lane is still making ends first (it may be the version
         # listed as pending here: upload_one and _claim then leave it out).
-        if self.upload_lock.acquire(timeout=max(0.0, deadline - time.time())):
-            self.upload_lock.release()
+        for lock in (self.upload_lock, self.small_lock):
+            if lock.acquire(timeout=max(0.0, deadline - time.time())):
+                lock.release()
         attempt = 0
         while time.time() < deadline:
             self.note_written()
@@ -1605,6 +1614,10 @@ class Supervisor:
         if self.pending_checkpoints(settle=False):
             self.log("final upload not finished before the deadline; the disk keeps it")
             return
+        self.flush_small(deadline)
+
+    def flush_small(self, deadline: float) -> None:
+        """After the trainer exits: the small artifacts, retrying until the deadline."""
         attempt = 0
         while time.time() < deadline:
             pending = self.pending_artifacts(settle=False, big=False)
@@ -1728,7 +1741,8 @@ class Supervisor:
                                              f"trainer-{self.session['session']}.log")
         self.log(f"starting the trainer: {' '.join(cmd)}")
         env = dict(os.environ, PYTHONUNBUFFERED="1", PSCLOUD_RUN=str(self.cfg["run"]),
-                   PSCLOUD_SESSION=str(self.session["session"]))
+                   PSCLOUD_SESSION=str(self.session["session"]),
+                   PSCLOUD_STOP_AT=f"{self.stop_at():.0f}")
         if self.secrets_dir:
             env["PSCLOUD_SECRETS_DIR"] = self.secrets_dir
         with self.lock:
@@ -1926,6 +1940,10 @@ class Supervisor:
         # first: it says why the machine stopped, which the recovery loop needs, and it is
         # small. The reporter goes on reporting until the last upload is done.
         self._quit.set()
+        if outcome == "done":
+            # What a finished run was for, and it takes seconds. A big checkpoint on its way can
+            # take longer than the cap leaves.
+            self.flush_small(time.time() + min(120.0, float(self.cfg["final_upload_seconds"])))
         lane.join(timeout=float(self.cfg["final_upload_seconds"]))
         if self.stop_reason == "shutdown" and self.metadata is not None \
                 and self.metadata.preempted():

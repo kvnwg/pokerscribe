@@ -72,6 +72,7 @@ A run is a spec (JSON) and a directory:
 | `post-process --strategy F --out O --how purify\|threshold:T [--tables DIR]` | A table strategy file for play (`src/post.rs`, Phase 8's check A5): every reached information set thresholded at `T` (actions under it dropped, the rest renormalized, the most likely kept) or purified (the most likely action, ties shared); unreached ones stay uniform. The same bytes on any number of threads; the header's `post` says what was done, and a second post-processing is refused. Prints what changed, overall and by street |
 | `post-process --strategy F --out O --how before-the-flop` | Not for play: `F`'s numbers before the flop and none after it (`src/before_flop.rs`), 28 MB instead of 5.9 GB for `six-lean`. LBR6's fcpa6 needs no more of the file it plays. It needs no card tables, nor does the result. Every seat refuses the result, only `lbr6 --play` takes it |
 | `pack --strategy F --out O`, `unpack --packed P --out O` | Such a cut file as small as it gets, and the same file again, byte for byte (`src/pack.rs`). The checksum of the strategy file is in the packed one. `pack` unpacks it once before it writes it |
+| `small look F`, `small make F O`, `small check F O`, `small undo O F` | A table strategy file in the small form (below, "The small form"): what it holds and how small it gets, without writing; the small file; every number of `F` asked in `O` by the code that plays, a failure if one differs; the ordinary file again, byte for byte. They stream, on every core (`RAYON_NUM_THREADS` for fewer), and write over nothing |
 | `--config F --checkpoint-dir D [--resume] [--threads T]` | The trainer contract of `tools/cloud` (below), for heads-up and table specs |
 
 Every command prints one JSON object per result. Menus by name: `abstract_game`'s
@@ -184,6 +185,10 @@ that reads a strategy file reads these.
   weighting's two numbers are iterations too, so they are chosen again for it.
 - `"hands_per_deal": 32` beside it updates only 32 of the hands in each walk, drawn at random (all of
   them without it). For the lab so far: `docs/research/runs/trainer_hands/`.
+- `"tremble": {"chance": 0.01}` beside it: at each decision of the *others*, the move is drawn evenly from all moves with that chance (the
+  plain form of `cfr::Tremble`; `"corrected": 0.1` in it asks for the corrected one, with that least weight). Off without it, bit for bit.
+  The first line says what a run trembles with, and so does each session in `log.jsonl`. A run keeps its hand: going on with another, or
+  with none, is refused. `speeds` takes it in a leg. `docs/research/runs/trainer_hands/tremble_full/`.
 - Refused: a heads-up spec, a spec without `dense`, pruning, and more than 256 buckets on a street.
 - `train --snapshots N1,N2,...` and the cloud trainer's `"strategies": {"at": [N1, N2, ...]}` write
   the strategy at iterations fixed in advance, without a save first. `--report-minutes R` and
@@ -192,6 +197,28 @@ that reads a strategy file reads these.
   a row taken (`lock_waits`). An every-hand run reports each minute unless told otherwise.
 - With several threads no update is lost (`cfr`'s README); one thread repeats bit for bit.
 - Early work, speeds and the agreement test's tolerances: `docs/research/runs/fast_trainer/README.md`.
+
+- **Weak seats** (`blueprint::WeakSeats`, off, an experiment and not in any spec): at the start of a deal each other seat is, with
+  some chance and for the whole hand, a weak player of a population (`WeakPlayers`; the council's models are one,
+  `council::population`). `src/weak_seats.rs` plays the tree's line out as a real hand for them, and reads their bets as play reads
+  real ones. `docs/research/runs/trainer_hands/weak_seats/`.
+
+### Players who want the wrong thing (`training.goal`)
+
+`"goal": {"curious": 0.3, "scared": 1.0}` in a table spec bends what a hand's result is worth to everybody at the table (`abstract_game::Goal`).
+The file then plays well for a wrong goal. **It makes models of weak players for the council, never a file of ours.** Off unless a spec names it.
+
+| Name | What it bends | From, to |
+| --- | --- | --- |
+| `curious` | this part of a loss doesn't hurt if the cards were shown | 0 to 0.99 |
+| `bored` | every fold hurts by so many big blinds more | 0 to 10 |
+| `stubborn` | what was put in and folded counts for this much more | 0 to 10 |
+| `scared`, `greedy` | every big blind lost (won) beyond ten counts for this much more | 0 to 10 |
+| `proud` | a pot won without a showdown counts for this much more | 0 to 10 |
+| `blind` | a big result counts for less than its size | 0 to 0.99 |
+| `slip` | no goal: how often the others at the table do just anything during the training. Needs `every_hand` | 0 to 0.99 |
+
+A strategy file names the goal it was trained for (`info`). Forty-eight such players: `docs/research/runs/council/kinds/goals.py`.
 
 A strategy file's **fingerprint** (`info`, `train`'s and the stages' lines,
 `StrategyFile::fingerprint`) is a hash of the file without its training time. The file's own checksum
@@ -232,6 +259,11 @@ Every-hand runs only: `"sharing": {"patient": true, "merge_every": 64}` sets how
 rows (`cfr::Sharing`), `"written_first": true` has the arrays take their memory before the first round. Neither
 is part of the run's spec, so a restart may change them. The `started` line says both. For measuring only,
 `"cores": 4` in `sharing` has the run's threads take turns on 4 real ones (`cfr::Mccfr::take_turns`).
+
+`"goes_on_from": {"iterations": N, "compact_scale": S, "regret_floor": F, "linear": [I, U]}` lets a run start from
+another run's last checkpoint with a unit, a floor or discounts of its own: the checkpoint must stand at exactly N with exactly those
+settings, and is then turned into the spec's. Without it, and on every later start, the checkpoint's settings must
+be the spec's (only the threads may differ). `docs/research/runs/trainer_hands/full_size/LONGER.md`.
 
 With `"streamed_export": true` the stage files are written block by block, as `train --streamed-export on`
 writes them: the same files and the same lines, without the file and its weights in memory (for `six-mwi` at 200
@@ -287,6 +319,24 @@ actions` probabilities each, in decision point order, with no keys:
 - Loading checks the magic, version, length and checksum, that the file fits the game, and
   that the tables are the ones it was trained with (their checksums), so a strategy is never
   played with other tables.
+
+### The small form
+
+`src/small.rs` (the layout, byte by byte) and `src/small/make.rs` (making, checking, undoing). The same numbers in a fraction
+of the room: a decision has a record only if training reached it, the record only the card groups that were reached, and of a
+group's numbers only those that can't be worked out from the others. Nothing is rounded.
+`docs/research/runs/small_own_file/RESULTS.md` has the sizes, the proofs and the speed.
+
+- **The same name.** `StrategyFile::open` sees from the first bytes (`PSBLUES`) which form a file has, so `blueprint:FILE`, the
+  matches, the exam, the council, LBR, the search and the play table take both. The header stands in the same place and is the
+  same, and so is `StrategyFile::fingerprint`.
+- **Reading.** A question reads one entry of the index and one record, from memory or from the mapping. Ask by decision and card
+  group: `Probs::row`, or `Probs::rows` for every group at once. `Probs::with`, which asks by place, takes only ordinary files.
+- **Who needs every number in one array.** `respond` (BR6), `respond-value` and `post-process` lay a small file out in memory
+  first (`load_table_file`), and take as much of it as with the ordinary file. The rest (`StrategyFile::load`: `pack`, a response,
+  the stages of a gate) stops with an error that names `small undo`.
+- **What it can't hold** is refused by `make`, with the decision: a row that adds up to neither 65,535 nor 0 (no program here
+  writes one), more than 56 moves, more than 65,536 card groups, a record above 65,535 bytes.
 
 ### Antes and the rake (Phase 10)
 
@@ -625,7 +675,7 @@ preflop classes, then the 9 hand categories), so they need no built tables:
 - `tests/big_tree.rs`: `six-mwi`, the bigger tree of `docs/research/runs/big_tree/PLAN.md`. It is the lab's
   tree, the bot reads each of its lines as itself and a limp never as a raise, and it trains, stops, resumes and
   plays at a table with today's.
-- `tests/every_hand.rs`: runs that update every hand at once. The same seed gives the same file, and
+- `tests/every_hand.rs`: runs that update every hand at once, and a wrong goal named in a spec. The same seed gives the same file, and
   a resume the run in one session, byte for byte; a spec without `hands_per_deal` trains the file and
   the checkpoint that `main` trained before the setting was there (hashes recorded on it, at 2, 3 and 6
   seats); situations never visited or never averaged are

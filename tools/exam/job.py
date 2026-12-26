@@ -76,6 +76,7 @@ ABS = ("river.abs", "turn.abs", "flop.abs")
 OWN_TREE = {"gb": 3.0, "times": 6.7, "seconds": 3600, "tries": 2}
 BEFORE = "before the flop"      # the config's key for the last step
 MORE = "one more attacker"      # and for the step before it: {"setting", "against" (two agents or more), "deals", "seed"}
+BEST_FILE = "best file"         # the plain file under today's best, where that is a file with a council on it
 POTS = ("all", "flops of three or more", "limped pots of three or more")
 
 
@@ -225,10 +226,11 @@ def faulty(agent: str) -> bool:
 
 def tree_of(path: str) -> Optional[str]:
     """The betting tree a strategy file plays, from its own header: the game without its card groups and
-    without how the file stores it. None if it isn't a strategy file."""
+    without how the file stores it. None if it isn't a strategy file. A file in the small form
+    (`blueprint small`) has the same header in the same place."""
     try:
         with open(path, "rb") as f:
-            if f.read(8) != b"PSBLUEP\n":
+            if f.read(8) not in (b"PSBLUEP\n", b"PSBLUES\n"):
                 return None
             game = json.loads(f.read(struct.unpack("<II", f.read(8))[1]))["game"]
     except (OSError, ValueError, KeyError, struct.error):
@@ -264,6 +266,8 @@ def check_config(cfg: dict) -> None:
     need(set(cfg["pool"]) <= set(agents) and set(cfg["strangers"]) <= set(cfg["pool"]), "pool and strangers name agents")
     need({cfg["best"], cfg["fixed"]} <= set(agents), "best and fixed name agents")
     need(cfg.get(BEFORE) is None or cfg[BEFORE] in files, f"{BEFORE}: a file in files")
+    need(cfg.get(BEST_FILE) is None or (cfg[BEST_FILE] in agents and R.plain_file(cfg, cfg[BEST_FILE]) in files and cfg[BEST_FILE] != cfg["best"]
+                                        and re.findall(r"{([^}]*)}", agents[cfg["best"]]) == [R.plain_file(cfg, cfg[BEST_FILE])]), f"{BEST_FILE}: the plain file under today's best")
     need(cfg.get(MORE) is None or (set(cfg[MORE]) == {"setting", "against", "deals", "seed"} and len(cfg[MORE]["against"]) > 1 and cfg[MORE]["deals"] > 1
                                    and all(a in agents and not R.outside(cfg, a) for a in cfg[MORE]["against"])), f"{MORE}: a setting, agents of ours, deals and a seed")
     guests = [n for n in agents if R.outside(cfg, n)]
@@ -287,7 +291,8 @@ def check_config(cfg: dict) -> None:
         need(r["br6"] is not True or (r["plain"] and R.plain_file(cfg, r["fixed"]) is not None), f"rows.{n}: BR6 runs on plain files only")
         need(r["bad"] is not None or (cfg["rows"][n].get("pool", cfg["pool"]) == cfg["pool"] and r["weak"] == list(R.WEAK)),
              f"rows.{n}: a version sits the whole exam")
-        need(not r["version"] or (r["best"], r["fixed"]) == (cfg["best"], cfg["fixed"]),
+        # While today's best is a file with a council on it, a new plain file is measured against that file alone: nothing on top can win for it.
+        need(not r["version"] or r["fixed"] == cfg["fixed"] and r["best"] in (cfg["best"], cfg.get(BEST_FILE) if r["plain"] else None),
              f"rows.{n}: a version is measured against today's best and the fixed file")
         need(all(v >= 2 for v in r["sessions"].values()), f"rows.{n}: sessions")
         g = groups(cfg)[r["group"]]
@@ -329,8 +334,10 @@ def check_config(cfg: dict) -> None:
             need(r["through"] in cfg["rows"] and r["through"] != n, f"through: {n} names another row")
             v = R.row_config(cfg, r["through"])
             shared = [(p, t) for p in ("strong", "weak", "turned", "old") for t in r["pool" if p == "strong" else p] if t in v["pool" if p == "strong" else p]]
+            # A row that only measures, or a new plain file, may stand beside another best: the version's own then sits at the version's own tables, and is read there in one step.
             need((v["version"] or v["measures"]) and r["version"] and v["through"] is None and v["group"] != r["group"] and cfg.get("same cards") is True
-                 and all(r[k] == v[k] for k in ("best", "fixed", "weak", "old")) and set(v["pool"]) <= set(r["pool"]) and r["base"] in (v["agent"], r["best"])
+                 and all(r[k] == v[k] for k in ("fixed", "weak", "old")) and (r["best"] == v["best"] or v["measures"] or v["best"] == cfg.get(BEST_FILE)) and set(v["pool"]) <= set(r["pool"])
+                 and (r["base"] == v["agent"] or r["base"] == r["best"] == v["best"])
                  and all(v["sessions"].get(t, v["sessions"][p]) >= r["sessions"].get(t, r["sessions"][p]) for p, t in shared),
                  f"through: {n} sits wherever {r['through']} does, on the same cards, its base plays there, and {r['through']} plays at least as many sessions")
         else:

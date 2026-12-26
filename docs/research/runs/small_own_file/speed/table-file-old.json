@@ -1,0 +1,31 @@
+{
+ "file": "mwi-2.bps",
+ "lineup": "file",
+ "hands": 100,
+ "seconds to open": 13.8,
+ "a bot's move, ms": {
+  "number": 859,
+  "half": 0.0,
+  "95%": 0.0,
+  "99%": 0.0,
+  "longest": 0.5
+ },
+ "the advice, ms": {
+  "number": 289,
+  "half": 0.0,
+  "95%": 0.0,
+  "99%": 0.0,
+  "longest": 0.2
+ },
+ "memory after opening, MB": {
+  "own": 1020,
+  "files": 11,
+  "most": 1172
+ },
+ "memory at the end, MB": {
+  "own": 1021,
+  "files": 46,
+  "most": 1172
+ },
+ "all moves": "2a26602954c554ac"
+}

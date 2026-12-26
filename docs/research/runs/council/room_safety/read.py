@@ -7,6 +7,7 @@
     python3 read.py caller DIR WHO PRICE     who pays by calling everything, by their chips among five councils
     python3 read.py softer DIR         what five open councils of the softer versions lose, and how much less than the plain average
     python3 read.py second DIR         the second round: what five open councils of each lose, and its safe price
+    python3 read.py agreed DIR         V1b, extra bluffs only if every kind agrees (../planner/), beside V1 on the same eight sessions
     python3 read.py versions DIR       the versions of soft.sh with their words and prices, by the rule of README.md
     python3 read.py paper DIR          the best trick of each version, on paper
     python3 read.py weak DIR           what each version wins at the weak tables
@@ -137,6 +138,18 @@ def second(folder):
         print(f"{SECOND[who]}: " + ", ".join(f"{a} {g:+.3f} ± {e:.3f}" for a, (g, e, _) in zip(ATTACKERS, both)) + f", {len(both[0][2])} sessions; safe price {safe_price(x, its)}")
 
 
+def agreed(folder):
+    told, (base, behind) = P.councils(f"{folder}/odds_small1.txt"), plain(folder)
+    for who, name in (("nobluff", "V1, no extra bluffs"), ("v1b", "V1b, only agreed ones")):
+        both = [loses(folder, who, a, told, base, behind, 8) for a in ATTACKERS]
+        assert all(len(x[2]) == 8 for x in both), f"{who}: strikes are missing"
+        x, its = max((x[:2] for x in both), key=lambda x: x[0] + 2 * x[1])
+        print(f"{name}: " + ", ".join(f"{a} {g:+.3f} ± {e:.3f}" for a, (g, e, _) in zip(ATTACKERS, both)) + f"; safe price {safe_price(x, its)}")
+        for a, (_, _, rows) in zip(ATTACKERS, both): print(f"  {a}, by session: " + " ".join(f"{d:+.2f}" for d, _, _ in rows.values()))
+    more = loses(folder, "v1b", "trap6", told, base, behind, 16)      # eight further sessions, for the better attacker only (../planner/ACCOUNT.md)
+    if len(more[2]) == 16: print(f"V1b, all 16 sessions: trap6 {more[0]:+.3f} ± {more[1]:.3f}; safe price {safe_price(*more[:2])}\n  by session: " + " ".join(f"{more[2][k][0]:+.2f}" for k in sorted(more[2], key=lambda k: int(str(k).split("_")[0]) if isinstance(k, str) else k)))
+
+
 def versions(folder):
     """By key: its name, its words, its price, and what five open councils of it lose. A safe price is a fifth of (that loss and two errors), rounded up to the next cent."""
     g = lost(folder); safe = {who: safe_price(*x) for who, x in g.items()}
@@ -187,13 +200,15 @@ def caller(folder, who, price):
 
 def paper(folder):
     """The best trick of each version. Cheap ways of acting weak by pays.py's arithmetic, who calls everything by their chips."""
-    truly = P.gave(f"{folder}/paper/acts_gave.csv")
+    more = Path(folder, "paper/acts_gave_more.csv"); size = 4000 if more.exists() else 200
+    truly = P.gave(more if more.exists() else f"{folder}/paper/acts_gave.csv")
+    for who, x in truly.items(): print(f"{who}: truly gives " + ", ".join(f"{P.show(mean(g), P.error(g))} in {h} hands" for h in (3, 5, 10, 20) for g in [[sum(s[:h]) for s in x]]))
     for key, (name, _, price, loss) in every_version(folder).items():
         if price is None: continue
         P.PAYS, rows = price, []
         for who, sessions in truly.items():
             if who in ("calls", "stays"): continue
-            told = P.councils(f"{folder}/paper/odds_{price}_{who}.txt"); assert len(sessions) == 200
+            told = P.councils(f"{folder}/paper/odds_{price}_{who}.txt"); assert len(sessions) == size
             for hands in (3, 5, 10, 20):
                 every = [c for (_, h), x in told.items() if h == hands for c in x]; assert len(every) == 300
                 gave = [sum(x[:hands]) for x in sessions]
@@ -214,7 +229,7 @@ def weak(folder):
             else: by.setdefault(r["table"], {}).setdefault(names[words], {})[int(r["session"])] = r
     kinds = ["formula", "amateur", "learned", "gut"]; sessions = {frozenset(x) for t in by.values() for x in t.values()}
     assert sorted(by) == sorted(kinds) and len(sessions) == 1, "every version met the same tables"
-    n = len(next(iter(sessions))); value = lambda t, a, s, what="priced": float(by[t][a][s][what])
+    n = len(next(iter(sessions))); value = lambda t, a, s, what="priced": float(by[t][a][s][what]) * 100 / int(by[t][a][s]["hands"])  # a row has the whole session's blinds
     def line(pick):
         cells = [(mean(x), P.error(x)) for x in ([pick(t, s) for s in range(n)] for t in kinds)]
         cells += [(mean(m for m, _ in part), math.hypot(*(e for _, e in part)) / len(part)) for part in (cells[:4], cells[:3])]
@@ -236,5 +251,5 @@ if __name__ == "__main__":
     elif how == "open10": open10(sys.argv[2])
     elif how == "caller": caller(*sys.argv[2:5])
     elif how == "versions": print("\n".join(f"{key}\t{w}" for key, (_, w, _, _) in versions(sys.argv[2]).items()))
-    elif how in ("softer", "second", "paper", "weak"): {"softer": softer, "second": second, "paper": paper, "weak": weak}[how](sys.argv[2])
+    elif how in ("softer", "second", "agreed", "paper", "weak"): {"softer": softer, "second": second, "agreed": agreed, "paper": paper, "weak": weak}[how](sys.argv[2])
     else: sys.exit(__doc__)

@@ -67,13 +67,14 @@ def test_softer_shows_what_a_ban_saves(read, run, capsys):
 
 
 def weak_tables(run, read, gains, plain_again=5.0):
-    head = ["table", "session", "arm", "priced", "moves", "changed", "illegal"]
+    """`gains` in bb/100. The rows are `room`'s: the big blinds of a whole session of 300 hands."""
+    head = ["table", "session", "hands", "arm", "priced", "moves", "changed", "illegal"]
     versions = read.every_version(run)
     for kind, letters in KINDS.items():
         arm = lambda w: w.replace("home=seat", "home=seat" + letters)
-        row = lambda s, key: [kind, s, arm(versions[key][1]), gains[key] + (1 if s % 2 else -1), 100, 7, 0]
-        table(run / f"weak/{kind}-000.csv", head, [x for s in range(4) for x in ([kind, s, "plain", 5.0, 100, 0, 0], *(row(s, key) for key in versions if key != "todayseven"))])
-        table(run / f"weak/{kind}-seven-000.csv", head, [x for s in range(4) for x in ([kind, s, "plain", plain_again, 100, 0, 0], row(s, "todayseven"))])
+        row = lambda s, key: [kind, s, 300, arm(versions[key][1]), 3 * (gains[key] + (1 if s % 2 else -1)), 100, 7, 0]
+        table(run / f"weak/{kind}-000.csv", head, [x for s in range(4) for x in ([kind, s, 300, "plain", 5.0, 100, 0, 0], *(row(s, key) for key in versions if key != "todayseven"))])
+        table(run / f"weak/{kind}-seven-000.csv", head, [x for s in range(4) for x in ([kind, s, 300, "plain", plain_again, 100, 0, 0], row(s, "todayseven"))])
 
 
 def test_the_weak_tables(read, run, capsys):
@@ -104,12 +105,20 @@ def test_the_best_trick_on_paper(read, run, capsys):
         odds(run / f"paper/odds_calls-{key}.txt", 400, (3, 5, 10), lambda h: 67.5)
         (run / f"paper/chips_calls-{key}.txt").write_text("".join(f"{s} -90 -90 -90\n" for s in range(400)))
     read.paper(run)
-    out = {x.split("  ")[0]: x for x in capsys.readouterr().out.splitlines()}
+    lines = capsys.readouterr().out.splitlines()
+    costs = [x for x in lines if "truly gives" in x]
+    assert len(costs) == 6 and costs[1].split() == "small1: truly gives +0.18 ± 0.00 in 3 hands, +0.30 ± 0.00 in 5 hands, +0.60 ± 0.00 in 10 hands, +1.20 ± 0.00 in 20 hands".split()
+    out = {x.split("  ")[0]: x for x in lines if x not in costs}
     assert set(out) == {x[0] for key, x in versions.items() if key != "rich"}
     # today's: 0.42 a hand. 3 hands of acting give 0.18 away and buy int(7.8 / 0.30) = 26 open hands, the next time int(0.3 / 0.30) = 1, worth 0.42 - 0.18 a round.
     rounds = (300 - 3 - 26) // 4
     assert f"best trick {(0.42 * 26 - 0.18 + rounds * (0.42 - 0.18)) / 3:+6.2f} ± 0.00 (small1, 3 hands: gives 0.2, strikes 26 hands, {1 + rounds} rounds)" in out["today"]
     assert "price 0.09, loses +0.420" in out["today, safe price"]
+    # the larger sample of what acting weak costs takes the place of the first one: at 1 a hand nobody pays a second time
+    table(run / "paper/acts_gave_more.csv", ["who", "session", "hand", "gift"], [["small:1", s, h, 1.0] for s in range(4000) for h in range(20)])
+    read.paper(run)
+    today = next(x for x in capsys.readouterr().out.splitlines() if x.startswith("today  "))
+    assert f"best trick {(0.42 * 26 - 3) / 3:+6.2f} ± 0.00 (small1, 3 hands: gives 3.0, strikes 26 hands, 1 rounds)" in today
 
 
 def test_who_calls_everything_is_counted_by_chips(read, run):
