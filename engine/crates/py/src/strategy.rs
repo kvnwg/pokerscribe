@@ -66,6 +66,7 @@ fn named(name: &str) -> Result<(search::agents::Opened, Option<X>), String> {
             strategy: x.clone() as Shared,
             ante,
             table: None,
+            leaves: None,
         };
         return Ok((opened, Some(x)));
     }

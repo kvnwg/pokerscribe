@@ -1,0 +1,54 @@
+2026-12-25T22:50:52Z build
+2026-12-25T22:51:05Z build, the players and the card tables' program
+2026-12-25T22:51:23Z card tables, 36 groups
+2026-12-25T22:53:12Z train wide
+2026-12-26T01:34:18Z wide trained: {"file":"/root/next-tree-lab/longer/files/wide-time","gb":10.99,"rounds":102004835,"seconds":9600.0,"visited":163202151,"without_average":82960055}
+2026-12-26T01:36:03Z five-b-curve-wide.jsonl done, 83 s
+2026-12-26T01:37:23Z in-b-curve-wide.jsonl done, 81 s
+2026-12-26T01:38:33Z five-third-curve-wide.jsonl done, 70 s
+2026-12-26T01:39:52Z in-third-curve-wide.jsonl done, 79 s
+2026-12-26T01:41:09Z five-lean-curve-wide.jsonl done, 77 s
+2026-12-26T01:42:28Z in-lean-curve-wide.jsonl done, 79 s
+2026-12-26T01:44:24Z folk-curve-wide.jsonl done, 117 s
+2026-12-26T01:44:34Z formula-curve-wide.jsonl done, 10 s
+2026-12-26T01:44:45Z amateur-curve-wide.jsonl done, 11 s
+2026-12-26T01:44:56Z learned-curve-wide.jsonl done, 11 s
+2026-12-26T01:47:06Z five-b-final-wide.jsonl done, 110 s
+2026-12-26T01:48:49Z in-b-final-wide.jsonl done, 103 s
+2026-12-26T01:50:18Z five-third-final-wide.jsonl done, 89 s
+2026-12-26T01:51:57Z in-third-final-wide.jsonl done, 98 s
+2026-12-26T01:53:35Z five-lean-final-wide.jsonl done, 98 s
+2026-12-26T01:55:16Z in-lean-final-wide.jsonl done, 101 s
+2026-12-26T01:55:43Z five-odd-final-wide.jsonl done, 27 s
+2026-12-26T01:58:04Z folk-final-wide.jsonl done, 141 s
+2026-12-26T01:58:16Z formula-final-wide.jsonl done, 12 s
+2026-12-26T01:58:29Z amateur-final-wide.jsonl done, 13 s
+2026-12-26T01:58:42Z learned-final-wide.jsonl done, 14 s
+2026-12-26T01:58:46Z train mwi
+2026-12-26T04:39:38Z mwi trained: {"file":"/root/next-tree-lab/longer/files/mwi-time","gb":7.63,"rounds":136192296,"seconds":9600.0,"visited":104804952,"without_average":53246819}
+2026-12-26T04:41:09Z five-b-curve-mwi.jsonl done, 75 s
+2026-12-26T04:42:19Z in-b-curve-mwi.jsonl done, 70 s
+2026-12-26T04:43:21Z five-third-curve-mwi.jsonl done, 62 s
+2026-12-26T04:44:28Z in-third-curve-mwi.jsonl done, 68 s
+2026-12-26T04:45:34Z five-lean-curve-mwi.jsonl done, 66 s
+2026-12-26T04:46:42Z in-lean-curve-mwi.jsonl done, 68 s
+2026-12-26T04:48:25Z folk-curve-mwi.jsonl done, 103 s
+2026-12-26T04:48:33Z formula-curve-mwi.jsonl done, 8 s
+2026-12-26T04:48:43Z amateur-curve-mwi.jsonl done, 10 s
+2026-12-26T04:48:53Z learned-curve-mwi.jsonl done, 10 s
+2026-12-26T04:50:42Z five-b-final-mwi.jsonl done, 94 s
+2026-12-26T04:52:09Z in-b-final-mwi.jsonl done, 87 s
+2026-12-26T04:53:30Z five-third-final-mwi.jsonl done, 81 s
+2026-12-26T04:54:58Z in-third-final-mwi.jsonl done, 88 s
+2026-12-26T04:56:28Z five-lean-final-mwi.jsonl done, 90 s
+2026-12-26T04:58:02Z in-lean-final-mwi.jsonl done, 94 s
+2026-12-26T04:58:27Z five-odd-final-mwi.jsonl done, 25 s
+2026-12-26T05:00:36Z folk-final-mwi.jsonl done, 128 s
+2026-12-26T05:00:45Z formula-final-mwi.jsonl done, 10 s
+2026-12-26T05:00:56Z amateur-final-mwi.jsonl done, 11 s
+2026-12-26T05:01:08Z learned-final-mwi.jsonl done, 11 s
+2026-12-26T05:04:28Z fcpa6-mwi.csv done
+2026-12-26T05:08:09Z fcpa6-wide.csv done
+2026-12-26T05:18:06Z wide-t-mwi.csv done
+2026-12-26T05:28:18Z wide-t-wide.csv done
+2026-12-26T05:28:28Z machine 2 finished

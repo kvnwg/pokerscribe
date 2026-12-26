@@ -41,6 +41,7 @@
 //!   the Slumbot client).
 //! - [`six`]: Mark 4's agent `search6` (Phase 8b): Mark 3 before the flop, then every
 //!   round searched from its start by the players in the pot then.
+//! - [`both`]: the one bot with both: the council, and a searcher where the council would play as the file.
 //! - [`table`]: the six-max real state for search (Phase 8b): a round's root, its players in
 //!   acting order and dead chips, which subgame a round gets, every seat's range and its
 //!   updates, and the census of streets reached.
@@ -58,7 +59,9 @@ pub mod adapt;
 pub mod adapt_host;
 pub mod agent;
 pub mod agents;
+pub mod anchor;
 pub mod borrow;
+pub mod both;
 pub mod council_river;
 pub mod nearer;
 pub mod cards;
@@ -71,6 +74,7 @@ pub mod flop;
 pub mod leaf;
 pub mod harvest;
 pub mod leaf_job;
+pub mod live;
 pub mod multi;
 pub mod netdata;
 pub mod netleaf;

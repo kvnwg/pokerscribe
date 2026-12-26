@@ -343,11 +343,25 @@ In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a 
 **The players as an open book** (`exam::open_book`): the exact chances of each move with every hand, for the five who sit at a tuning table, for others of the
 same maker, and for a table of the loosest amateurs (no table of the exam). It is a measuring tool for `docs/research/runs/council/room/`. It opens no judging table, and nothing that uses it may sit an exam.
 
+**The forks** (`exam::forks`): what a bot that thinks wins more than its plain file, counted only where the two play differently, with the file playing on. It
+is on average exactly the difference in chips, and takes about 200 times fewer hands. For the bot alone at a table, one of the others alone among five of it,
+an attacker who knows it (LBR6), and bots that remember (the council). The idea, what it can't do and the trial are in
+`docs/research/runs/exam/thinker/README.md`. At weak tables it reads the open books, so it takes tuning seeds only.
+
+```bash
+cargo run --release -p exam --example forks -- --plain blueprint:A.bps --arms search6:A.bps?OPTIONS --table formula --seed N --hands 20 --count 50 --pairs 1000 --ways all
+```
+
+## The hole finder
+
+`src/holes.rs` and `examples/holes.rs`: what a perfect opponent wins from a bot, and from its file, at real rivers and turns of two players. For bots that think, against which BR6 can't be trained.
+It isn't a part of the exam. `docs/research/runs/exam/thinker/holes/README.md` has the method, its own test and how to run it.
+
 ## Tuning seeds used
 
 | Seed | Use |
 | --- | --- |
-| 1,316,601 | The pinned bot decisions (`tools/pin_simbots.py`) |
+| 1,316,601 | The pinned bot decisions (`tools/pin_simbots.py`), and the weak players of the forks' trial, with cards of its own |
 | 1,316,602 | A longer check of the same |
 | 1,316,603 | `exam tables`, while the ranges were chosen, and a test |
 | 1,316,604 to 1,316,606 | Tests |
@@ -397,7 +411,7 @@ same maker, and for a table of the loosest amateurs (no table of the exam). It i
 | 1,316,699 | Trying `free_check` on a tiny file |
 | 1,316,700 | The weak players for versions that borrow the outside bot's play at some decisions (`docs/research/runs/outside_bot/WHERE.md`) |
 | 1,316,632 again | The second file for open hands beside `big-tree` at the three weak kinds, in its rented training and in the lab that chose its length (`docs/research/runs/trainer_hands/second_file_full/`) |
-| 1,316,659 | The next tree's lab files at the three weak kinds (`docs/research/runs/next_tree/PLAN.md`), and files that practised with weak players, tables 20,000 and up (`docs/research/runs/council/two_files/SECOND_LAB.md`); 1,316,700 for its counts of bet sizes, no file of ours at the table |
+| 1,316,659 | The next tree's lab files at the three weak kinds (`docs/research/runs/next_tree/PLAN.md`), and files that practised with weak players, tables 20,000 and up (`docs/research/runs/council/two_files/SECOND_LAB.md`), and the next tree's longer trainings, tables 50,000 and up (`docs/research/runs/next_tree/longer/PLAN.md`); 1,316,700 for its counts of bet sizes, no file of ours at the table |
 | 1,316,654, 1,316,655 | The play table's small bot at the weak tables: three lengths of training, and the council on top (`docs/PLAY_TABLE.md`). The weak players at that table come from the whole tuning range |
 
 ## How they compare with real people

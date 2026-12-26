@@ -1,0 +1,5 @@
+Practice hands, never counted (seed 1,318,800, 25 December 2026, 20:04 to 20:28 UTC), four cores. After each kind: one session's difference V2F less V2, bb/100, and the seconds a session for both councils
+priced: formula 30 (5.2 s), amateur 29 (4.0 s), learned 8 (2.5 s), gut 43 (9.4 s), folk 23 (7.2 s)
+        an error of 1.0 takes 1.2 hours; sessions formula 175, amateur 196, learned 72, gut 188, folk 115
+chips : formula 26 (4.2 s), amateur 28 (4.2 s), learned 22 (2.8 s), gut 70 (7.8 s), folk 32 (7.9 s)
+        an error of 1.0 takes 2.1 hours; sessions formula 219, amateur 239, learned 230, gut 434, folk 196

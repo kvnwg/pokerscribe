@@ -257,6 +257,11 @@ impl TableEnv {
         self.waiting.iter().map(|(e, o)| (*e, o.as_slice()))
     }
 
+    /// The hand of each waiting game, in order, every card in it: for tests and measurements, never for the learner.
+    pub fn waiting_states(&self) -> impl Iterator<Item = &State> {
+        self.waiting.iter().map(|(e, _)| &self.games[*e].state)
+    }
+
     /// One column for each waiting game, in order. Plays them, then the target until each
     /// game is the learner's turn again or over. Returns the hands that ended.
     pub fn step(&mut self, actions: &[u32]) -> Result<Vec<Ended>, String> {

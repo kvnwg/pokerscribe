@@ -393,6 +393,12 @@ impl Council {
         self.struck.load(Ordering::Relaxed)
     }
 
+    /// Whether it plays as the file whenever somebody it knows nothing about is still in: with `pays=` nobody without an account has paid
+    /// ([`Council::everybody_paid`]). Without it a council may open within one hand, by what is done there.
+    pub fn is_shut_to_strangers(&self) -> bool {
+        self.options.pays.is_some()
+    }
+
     pub fn is_fixed(&self) -> bool {
         self.options.fixed.is_some()
     }
@@ -1053,15 +1059,30 @@ impl Adviser {
         seated.home(view, &s);
         let homes: Vec<(Action, f64)> = seated.probs.as_slice().iter().copied().filter(|x| x.1 > 0.0).collect();
         let moves = seated.answers(view, &s, homes.iter().map(|x| x.0).collect());
-        let mut out: Vec<(Action, f64)> = vec![];
-        for (action, (_, chance)) in moves.into_iter().zip(homes) {
-            match out.iter_mut().find(|x| x.0 == action) {
-                Some(x) => x.1 += chance,
-                None => out.push((action, chance)),
-            }
-        }
-        out
+        added(moves, &homes)
     }
+
+    /// The move a council in the chair makes at `view`, with the same dice.
+    pub fn act(&mut self, view: &View<'_>) -> Action {
+        self.0.act(view)
+    }
+
+    /// The council it sits in for.
+    pub fn council(&self) -> &Arc<Council> {
+        &self.0.council
+    }
+}
+
+/// The chance of each move, where `moves` are the answers to `homes`: the same answer to two of them once, with both chances.
+pub fn added(moves: Vec<Action>, homes: &[(Action, f64)]) -> Vec<(Action, f64)> {
+    let mut out: Vec<(Action, f64)> = vec![];
+    for (action, &(_, chance)) in moves.into_iter().zip(homes) {
+        match out.iter_mut().find(|x| x.0 == action) {
+            Some(x) => x.1 += chance,
+            None => out.push((action, chance)),
+        }
+    }
+    out
 }
 
 /// Seats the council.
@@ -1288,8 +1309,8 @@ impl<'a> Named<'a> {
         if spec.players != SEATS {
             return Err(format!("{path}: a file for {} players, the council plays six", spec.players));
         }
-        let file = TableBlueprint::open(self.file, self.tables, self.load).map_err(|e| format!("{path}: {e}"))?;
-        Ok(Arc::new(file.with_read_rules(self.read)))
+        let file = TableBlueprint::shared(self.file, self.tables, self.load, self.read).map_err(|e| format!("{path}: {e}"))?;
+        Ok(file)
     }
 }
 

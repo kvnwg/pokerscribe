@@ -28,6 +28,9 @@ use lbr6::opponents::Opponent;
 use lbr6::player::Shared;
 use lbr6::runner::{run, Lbr6Match};
 
+#[path = "players/seeds.rs"]
+mod seeds;
+
 /// Sits in the chair behind the attacker, plays as it should, and books the attacker's hands.
 struct Clerk {
     seat: Box<dyn Player>,
@@ -59,7 +62,7 @@ fn main() {
     let get = |key: &str, usual: &'static str| args.get(key).copied().unwrap_or(usual);
     let number = |key: &str, usual: &'static str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
     let seed = number("seed", "0");
-    assert!(council::is_ours(seed), "--seed: one of the council's");
+    assert!(seeds::ours(seed), "--seed: one of the council's");
     let (deals, first, count) = (number("deals", "300"), number("first", "0"), number("count", "8"));
     let sep = if get("file", "").contains('?') { '&' } else { '?' };
     let open = |options: &str| {

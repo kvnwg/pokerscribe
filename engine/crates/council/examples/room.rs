@@ -70,6 +70,8 @@ use lbr::ActionProbs;
 use nlhe::{Action, Config, EvalRanker, State};
 use nlhe::Rng;
 
+#[path = "players/seeds.rs"]
+mod seeds;
 #[path = "players/own.rs"]
 mod own;
 #[path = "../tests/common/toy.rs"]
@@ -599,7 +601,7 @@ fn main() {
     let (seed, weak, table) = (number("seed", "0"), number("tables", "0"), get("table", ""));
     // The folk's open tables that others have played with `folk play` are played on its own cards.
     let as_folk = table == "folk" && weak == seed && [1_317_844, 1_317_850].contains(&seed);
-    assert!((1_317_721..=1_317_780).contains(&seed) || own::seed(seed) || council::is_ours(seed) || as_folk, "--seed: one of the council's");
+    assert!((1_317_721..=1_317_780).contains(&seed) || own::seed(seed) || seeds::ours(seed) || as_folk, "--seed: one of the council's");
     let own = own::maker(&table);
     let folk = table == "folk";
     let five: Vec<Agent> = get("five", "").split(';').filter(|x| !x.is_empty()).map(opponent).collect();

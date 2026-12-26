@@ -60,7 +60,13 @@ impl TableEnv {
             abr6::cli::gate_registered(gate, &path).map_err(err)?;
         }
         let g = abr6::Grid::named(grid, held_out).map_err(err)?;
-        let t = abr6::target(against, tables.map(Path::new), Load::Map).map_err(err)?;
+        // `any:NAME`: any agent of `search::agents`.
+        let t = match against.strip_prefix("any:") {
+            Some(name) => abr6::agent_target(
+                search::agents::agent(name, 0, &nlhe::Rake::NONE).map_err(err)?,
+            ),
+            None => abr6::target(against, tables.map(Path::new), Load::Map).map_err(err)?,
+        };
         let env = abr6::TableEnv::new(t, g, players, stack_bb, episodes, seed).map_err(err)?;
         Ok(TableEnv { env, stack_bb })
     }

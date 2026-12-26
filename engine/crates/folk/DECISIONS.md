@@ -144,7 +144,9 @@ half is foretold.
 | 1,317,844 | What simple players win from them, and since then everybody who is set beside them on the same tables: the council, the outside bot, B0, `big-tree` (`docs/research/runs/council/folk/`, `docs/research/runs/exam/after/`) |
 | 1,317,845 | Speed |
 | 1,317,849 | The council with an account that may go below 0, or a higher price: which wins most at weak tables (`docs/research/runs/council/planner/`) |
-| 1,317,844 from table 1,000 on, 1,317,852 | The next tree's lab files (`docs/research/runs/next_tree/PLAN.md`), from table 20,000 on files that practised with weak players (`docs/research/runs/council/two_files/SECOND_LAB.md`); 852 only for counts of bet sizes |
+| 1,317,844 from table 1,000 on, 1,317,852 | The next tree's lab files (`docs/research/runs/next_tree/PLAN.md`), from table 20,000 on files that practised with weak players (`docs/research/runs/council/two_files/SECOND_LAB.md`), from table 50,000 on the next tree's longer trainings (`docs/research/runs/next_tree/longer/PLAN.md`); 852 only for counts of bet sizes |
+| 1,317,860, table 0 | The five everyday players on the page where the owner watches our bots (`docs/research/runs/watch_bot/`) |
+| 1,317,857, for practice 1,317,858 | The same people with habits that they turn while they play (`docs/research/runs/adapting/PLAN.md`) |
 | 1,317,846 to 1,317,860 but for these | Held for whoever uses them; say so here |
 
 ## Changes
