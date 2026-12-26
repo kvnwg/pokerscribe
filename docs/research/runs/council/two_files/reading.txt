@@ -1,0 +1,92 @@
+THE ONE READING
+V2= more than today's bot, no rule: formula +4.71 ± 2.28; amateur -7.04 ± 2.24; learned -2.41 ± 1.03; folk +5.21 ± 2.69; gut +26.14 ± 2.92
+
+T:gr10, today's rule and the switch: c 0.05, P 0.11
+  formula  (RELATED) more than today's bot    +0.77 ± 2.30 (kgx9z +0.8 ± 2.3); the switch +5.39 ± 0.97; second file 29% of the hands, council open 33%, charged for nothing 2%; really won more than today's -2.9 ± 4.5; 60 sessions
+  amateur  (RELATED) more than today's bot    +6.52 ± 3.69 (kgx9z +6.5 ± 3.7); the switch +8.69 ± 1.29; second file 31% of the hands, council open 35%, charged for nothing 2%; really won more than today's +2.4 ± 4.7; 60 sessions
+  learned            more than today's bot    -1.86 ± 0.90 (M4 -0.6 ± 1.2, M5 -3.1 ± 1.9, kgx9z -2.5 ± 1.6); the switch +0.53 ± 0.15; second file 5% of the hands (on paper +0.8), council open 8%, charged for nothing 2%; really won more than today's +0.2 ± 1.4; 180 sessions
+  folk               more than today's bot    +3.84 ± 1.82 (M4 +3.4 ± 2.3, M5 +4.8 ± 3.9, kgx9z +3.3 ± 3.5); the switch +8.16 ± 0.71; second file 40% of the hands (on paper +7.6), council open 44%, charged for nothing 1%; really won more than today's -1.5 ± 3.8; 180 sessions
+  gut                more than today's bot    +8.10 ± 2.88 (M4 +3.2 ± 4.5, M5 +13.2 ± 4.9, kgx9z +10.2 ± 5.8); the switch +13.98 ± 1.30; second file 44% of the hands, council open 49%, charged for nothing 1%; really won more than today's +9.1 ± 6.1; 180 sessions
+  strangers, outside: more than today's bot -0.56 ± 0.27; second file 0.5% of the hands, those hands -0.03 ± 0.03; 200 sessions
+  strangers, ours: more than today's bot -0.07 ± 0.14; second file 0.3% of the hands, those hands +0.11 ± 0.07; 40 sessions
+    yes  everything is played
+    yes  a: more than today's bot at its honest tables: +3.36 ± 1.17, z +2.86; asked +3 and 2.5
+    yes  a: at no kind behind today's bot by 2.5 errors
+    yes  c: as safe as today's bot against somebody who plans a session, by its own strikes
+    yes  d: among strong strangers the second file loses -0.02 ± 0.00; at most 0.4
+    yes  e: alone with weak players it loses more: fcpa6 +0.015 ± 0.018, off6 +0.024 ± 0.018, trap6 -0.032 ± 0.017; at most 0.06
+    f, to ask: chances.py by-kind formula=+2.6±2.3 amateur=+1.6±2.7 learned=-1.0±1.6 strong=-0.48±0.23 strong-apart=5 weak-apart=38
+
+V:gr10, the next council and the switch: c 0.06, P 0.20
+  formula  (RELATED) more than today's bot    +2.85 ± 4.13 (kgx9z +2.8 ± 4.1); than V2= -0.78 ± 2.57; the switch +2.96 ± 0.64; second file 14% of the hands, council open 16%, charged for nothing 8%; really won more than today's +9.1 ± 4.8; 60 sessions
+  amateur  (RELATED) more than today's bot    -5.74 ± 4.48 (kgx9z -5.7 ± 4.5); than V2= -1.15 ± 2.77; the switch +4.62 ± 0.98; second file 18% of the hands, council open 21%, charged for nothing 6%; really won more than today's -6.2 ± 6.2; 60 sessions
+  learned            more than today's bot    -3.47 ± 1.17 (M4 -2.1 ± 1.7, M5 -4.8 ± 2.0, kgx9z -4.4 ± 2.6); than V2= -0.97 ± 0.77; the switch +0.30 ± 0.11; second file 3% of the hands (on paper +0.5), council open 4%, charged for nothing 5%; really won more than today's +0.4 ± 1.9; 180 sessions
+  folk               more than today's bot    +7.62 ± 2.76 (M4 +6.9 ± 4.3, M5 +12.7 ± 5.0, kgx9z +1.4 ± 4.6); than V2= +1.82 ± 2.31; the switch +5.40 ± 0.58; second file 25% of the hands (on paper +4.9), council open 30%, charged for nothing 5%; really won more than today's +9.1 ± 4.4; 180 sessions
+  gut                more than today's bot   +28.36 ± 4.04 (M4 +25.4 ± 6.3, M5 +35.3 ± 7.2, kgx9z +23.8 ± 7.5); than V2= +2.40 ± 3.79; the switch +10.85 ± 1.04; second file 33% of the hands, council open 38%, charged for nothing 4%; really won more than today's +30.2 ± 7.7; 180 sessions
+  strangers, outside: more than today's bot -0.36 ± 0.34; second file 0.3% of the hands, those hands -0.01 ± 0.03; 200 sessions
+  strangers, ours: more than today's bot +0.11 ± 0.21; second file 0.2% of the hands, those hands +0.07 ± 0.05; 40 sessions
+    yes  everything is played
+    yes  a: more than today's bot at its honest tables: +10.83 ± 1.68, z +6.46; asked +3 and 2.5
+    NO   b: more than the same council without the second file at its honest tables: +1.08 ± 1.50, z +0.72; asked +3 and 2.5
+    NO   a: at no kind behind today's bot by 2.5 errors: learned
+    yes  c: as safe as today's bot against somebody who plans a session, by its own strikes
+    yes  d: among strong strangers the second file loses -0.01 ± 0.00; at most 0.4
+    yes  e: alone with weak players it loses more: fcpa6 +0.015 ± 0.018, off6 +0.024 ± 0.018, trap6 -0.032 ± 0.017; at most 0.06
+    f, to ask: chances.py by-kind formula=+11.0±4.7 amateur=-3.8±4.2 learned=+7.5±3.1 strong=-0.28±0.28 strong-apart=8 weak-apart=48
+
+T:td20, today's rule and the switch: c 0.04, P 0.11
+  formula            more than today's bot    -1.04 ± 1.56 (M2 -2.4 ± 2.3, M1 +3.7 ± 2.5, kgx9z -5.4 ± 3.6); the switch +2.89 ± 0.45; second file 27% of the hands (on paper +3.0), council open 31%, charged for nothing 3%; really won more than today's -1.5 ± 2.4; 180 sessions
+  amateur            more than today's bot    +0.71 ± 1.94 (M2 +3.9 ± 3.1, M1 -5.5 ± 3.0, kgx9z +3.6 ± 4.3); the switch +5.72 ± 0.56; second file 34% of the hands (on paper +3.7), council open 37%, charged for nothing 2%; really won more than today's -0.9 ± 3.0; 180 sessions
+  learned  (RELATED) more than today's bot    -2.34 ± 1.77 (kgx9z -2.3 ± 1.8); the switch +1.64 ± 0.38; second file 5% of the hands, council open 7%, charged for nothing 3%; really won more than today's -1.2 ± 2.8; 60 sessions
+  folk     (RELATED) more than today's bot    +0.88 ± 3.27 (kgx9z +0.9 ± 3.3); the switch +9.20 ± 1.51; second file 41% of the hands, council open 45%, charged for nothing 2%; really won more than today's -4.1 ± 6.9; 60 sessions
+  gut                more than today's bot    +4.56 ± 2.77 (M2 +2.2 ± 3.8, M1 +5.1 ± 5.3, kgx9z +8.5 ± 6.1); the switch +13.80 ± 1.11; second file 41% of the hands, council open 47%, charged for nothing 1%; really won more than today's +5.9 ± 5.2; 180 sessions
+  strangers, outside: more than today's bot -0.34 ± 0.23; second file 0.5% of the hands, those hands -0.02 ± 0.04; 200 sessions
+  strangers, ours: more than today's bot +0.18 ± 0.41; second file 0.1% of the hands, those hands +0.00 ± 0.03; 40 sessions
+    yes  everything is played
+    NO   a: more than today's bot at its honest tables: +1.41 ± 1.24, z +1.14; asked +3 and 2.5
+    yes  a: at no kind behind today's bot by 2.5 errors
+    yes  c: as safe as today's bot against somebody who plans a session, by its own strikes
+    yes  d: among strong strangers the second file loses -0.01 ± 0.00; at most 0.4
+    yes  e: alone with weak players it loses more: fcpa6 +0.019 ± 0.018, off6 +0.004 ± 0.018, trap6 +0.023 ± 0.017; at most 0.06
+    f, to ask: chances.py by-kind formula=-0.6±1.9 amateur=-0.1±2.4 learned=+0.9±2.2 strong=-0.25±0.20 strong-apart=5 weak-apart=31
+
+V:td20, the next council and the switch: c 0.04, P 0.20
+  formula            more than today's bot    +3.02 ± 2.52 (M2 +2.0 ± 3.8, M1 +7.3 ± 4.5, kgx9z -1.4 ± 4.9); than V2= -1.86 ± 1.46; the switch +1.32 ± 0.29; second file 14% of the hands (on paper +1.5), council open 15%, charged for nothing 13%; really won more than today's +5.3 ± 2.9; 180 sessions
+  amateur            more than today's bot   -10.37 ± 2.14 (M2 -10.3 ± 3.4, M1 -11.8 ± 3.0, kgx9z -8.3 ± 5.2); than V2= -3.00 ± 1.48; the switch +3.17 ± 0.44; second file 19% of the hands (on paper +2.1), council open 22%, charged for nothing 9%; really won more than today's -10.8 ± 3.3; 180 sessions
+  learned  (RELATED) more than today's bot    -4.18 ± 2.38 (kgx9z -4.2 ± 2.4); than V2= -1.78 ± 1.42; the switch +1.27 ± 0.28; second file 3% of the hands, council open 4%, charged for nothing 9%; really won more than today's +0.9 ± 3.1; 60 sessions
+  folk     (RELATED) more than today's bot    +3.72 ± 4.34 (kgx9z +3.7 ± 4.3); than V2= +0.43 ± 4.00; the switch +5.99 ± 1.17; second file 27% of the hands, council open 30%, charged for nothing 8%; really won more than today's +7.7 ± 7.5; 60 sessions
+  gut                more than today's bot   +24.30 ± 4.30 (M2 +24.1 ± 6.3, M1 +19.8 ± 7.0, kgx9z +31.5 ± 10.6); than V2= -2.63 ± 3.79; the switch +11.05 ± 1.08; second file 30% of the hands, council open 34%, charged for nothing 7%; really won more than today's +24.6 ± 6.7; 180 sessions
+  strangers, outside: more than today's bot -0.49 ± 0.34; second file 0.3% of the hands, those hands -0.03 ± 0.03; 200 sessions
+  strangers, ours: more than today's bot +0.02 ± 0.48; second file 0.1% of the hands, those hands -0.02 ± 0.02; 40 sessions
+    yes  everything is played
+    yes  a: more than today's bot at its honest tables: +5.65 ± 1.81, z +3.12; asked +3 and 2.5
+    NO   b: more than the same council without the second file at its honest tables: -2.50 ± 1.44, z -1.73; asked +3 and 2.5
+    NO   a: at no kind behind today's bot by 2.5 errors: amateur
+    yes  c: as safe as today's bot against somebody who plans a session, by its own strikes
+    yes  d: among strong strangers the second file loses -0.01 ± 0.00; at most 0.4
+    yes  e: alone with weak players it loses more: fcpa6 +0.019 ± 0.018, off6 +0.004 ± 0.018, trap6 +0.023 ± 0.017; at most 0.06
+    f, to ask: chances.py by-kind formula=+10.6±4.0 amateur=-2.6±3.7 learned=+7.0±2.7 strong=-0.41±0.29 strong-apart=8 weak-apart=42
+
+PASS a to e: T:gr10
+
+LINE F (docs/research/runs/exam/fourth/chances.py on claude/exam-four-1), in the same order: T:gr10, V:gr10, T:td20, V:td20
+== chances.py by-kind formula=+2.6±2.3 amateur=+1.6±2.7 learned=-1.0±1.6 strong=-0.48±0.23 strong-apart=5 weak-apart=38
+Among strong files -0.48 ± 0.23. Apart in one session: 5 among strong files, 38 at weak tables.
+Adopted, if the leads are truly formula +2.6, amateur +1.6, learned -1.0: 0.03
+Adopted, with their errors: 0.10
+One half was asked with the errors in it. THE EXAM IS NOT BOUGHT.
+== chances.py by-kind formula=+11.0±4.7 amateur=-3.8±4.2 learned=+7.5±3.1 strong=-0.28±0.28 strong-apart=8 weak-apart=48
+Among strong files -0.28 ± 0.28. Apart in one session: 8 among strong files, 48 at weak tables.
+Adopted, if the leads are truly formula +11.0, amateur -3.8, learned +7.5: 0.00
+Adopted, with their errors: 0.13
+One half was asked with the errors in it. THE EXAM IS NOT BOUGHT.
+== chances.py by-kind formula=-0.6±1.9 amateur=-0.1±2.4 learned=+0.9±2.2 strong=-0.25±0.20 strong-apart=5 weak-apart=31
+Among strong files -0.25 ± 0.2. Apart in one session: 5 among strong files, 31 at weak tables.
+Adopted, if the leads are truly formula -0.6, amateur -0.1, learned +0.9: 0.00
+Adopted, with their errors: 0.12
+One half was asked with the errors in it. THE EXAM IS NOT BOUGHT.
+== chances.py by-kind formula=+10.6±4.0 amateur=-2.6±3.7 learned=+7.0±2.7 strong=-0.41±0.29 strong-apart=8 weak-apart=42
+Among strong files -0.41 ± 0.29. Apart in one session: 8 among strong files, 42 at weak tables.
+Adopted, if the leads are truly formula +10.6, amateur -2.6, learned +7.0: 0.00
+Adopted, with their errors: 0.12
+One half was asked with the errors in it. THE EXAM IS NOT BOUGHT.

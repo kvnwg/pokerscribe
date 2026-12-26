@@ -49,6 +49,7 @@ pub mod buckets;
 pub mod dense;
 pub mod file;
 pub mod gate;
+pub mod held;
 pub mod latency;
 pub mod matches;
 pub mod pack;

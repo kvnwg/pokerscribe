@@ -7,8 +7,10 @@ use council::agent::{Council, Fixed, Known, Named, Options};
 use council::cards::{mask, Starts};
 use council::dice::Dice;
 use council::fixed::{spot, turned, Asked, Clock, Followed};
+use council::models::{Boards, Model};
 use council::notes::Notes;
 use council::reading::Reading;
+use council::spot::Seen;
 use council::File;
 use lbr::{ActionProbs, PublicState};
 use nlhe::{Action, Card, Config, Deal, State};
@@ -222,4 +224,48 @@ fn all_of_it_on_a_strategy_file() {
         nothing_hidden_counts(&council, &notes, &spots);
         all_at_once_count(&council, &notes, &spots.into_iter().step_by(101).collect::<Vec<_>>());
     }
+}
+
+/// What it says somebody holds: for every hand the chance to have done all that was done, each kind's models counted by the notes.
+#[test]
+fn what_the_models_say_of_the_hands() {
+    let fixed = Fixed { asked: 1000, ..Fixed::salted(5) };
+    let council = Council::new(toy(), Options { fixed: Some(fixed), notes: true, gate: true, ..Options::default() });
+    let hands = hands(council.file(), 200);
+    let notes = notes(&council, &hands[..100]);
+    let known: Known = std::array::from_fn(|seat| notes.get(seat));
+    let rivers: Vec<State> = spots(&hands[100..]).into_iter().filter(|s| s.board().len() == 5).step_by(5).collect();
+    let mut looked = 0;
+    for s in &rivers {
+        let us = s.current_player().expect("somebody's turn");
+        let seat = (0..6).find(|&p| p != us && !s.is_folded(p)).expect("another");
+        let (mut at, mut boards, mut seen) = (State::new(&table(0), *s.deal()).expect("the cards"), Boards::default(), vec![]);
+        for m in s.history() {
+            if m.seat as usize == seat {
+                boards.see(at.board());
+                seen.push(Seen::new(&at, m.action));
+            }
+            at.apply(m.action).expect("a legal move");
+        }
+        let board = mask(s.board());
+        let said = council.hands_at(s, us, seat, &known);
+        assert_eq!(said.len(), council.library().len());
+        for (kind, (likely, by_hand)) in said.iter().enumerate() {
+            let counts = notes[seat].weights(kind);
+            let all: f64 = counts.iter().sum();
+            let of = |(model, count): (&Model, &f64)| {
+                let mut chances = vec![count / all; 1326];
+                seen.iter().for_each(|o| model.weigh(&boards, o, &mut chances));
+                chances
+            };
+            let each: Vec<Vec<f64>> = council.library()[kind].iter().zip(&counts).map(of).collect();
+            for (h, hand) in Starts::get().hands.iter().enumerate().step_by(37) {
+                let right: f64 = if board & mask(hand) == 0 { each.iter().map(|x| x[h]).sum() } else { 0.0 };
+                assert!((by_hand[h] - right).abs() < 1e-9 * (1.0 + right), "{hand:?}: {} and {right}", by_hand[h]);
+                looked += 1;
+            }
+            assert!((likely - by_hand.iter().sum::<f64>() / 1081.0).abs() < 1e-12);
+        }
+    }
+    assert!(looked > 500, "too little to say anything: {looked}");
 }

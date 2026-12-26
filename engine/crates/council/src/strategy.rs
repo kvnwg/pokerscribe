@@ -10,6 +10,8 @@
 //! file's chances ([`SELDOM`]): they hardly weigh in anybody's sums. A hand asked about alone, as at the table, is
 //! always judged.
 //!
+//! With a second file ([`crate::second`]) the file's chances are those of the file that plays the hand.
+//!
 //! With notes, the players must be known. An attacker's test freezes them: [`Frozen`] says who sits
 //! where, counted from the attacker.
 
@@ -25,6 +27,7 @@ use crate::agent::{Council, Known, Named};
 use crate::cards::{mask, Starts, HANDS};
 use crate::fixed::{spot, Asked, Clock, Followed};
 use crate::notes::Notes;
+use crate::second::first_decision;
 use crate::spot::SEATS;
 
 /// Notes that stay as they are, for a test in which the attacker has a seat of its own.
@@ -103,6 +106,8 @@ pub struct Readable {
     frozen: Option<Frozen>,
     seldom: f64,
     kept: Mutex<Kept>,
+    /// By the spot of our first decision: whether the second file plays the hand.
+    seconds: Mutex<HashMap<u64, bool>>,
     counts: Counts,
 }
 
@@ -152,7 +157,7 @@ impl Readable {
     /// `frozen`: the notes, for a council that keeps some; without them it knows nobody.
     pub fn new(council: Arc<Council>, frozen: Option<Frozen>) -> Readable {
         assert!(council.is_fixed(), "only a fixed council can be read: give it a salt");
-        Readable { council, frozen, seldom: SELDOM, kept: Mutex::default(), counts: Counts::default() }
+        Readable { council, frozen, seldom: SELDOM, kept: Mutex::default(), seconds: Mutex::default(), counts: Counts::default() }
     }
 
     /// Another bar than [`SELDOM`]; 0 judges every hand.
@@ -160,10 +165,35 @@ impl Readable {
         Readable { seldom, ..self }
     }
 
-    /// The file's moves with `hand` at `s`, and their chances.
-    fn homes(&self, s: &State, spot: u64, hand: [Card; 2], probs: &mut ActionProbs) -> Vec<(Action, f64)> {
+    /// Who sits where, for whoever is to act at `s`: us.
+    fn known(&self, s: &State) -> Known<'_> {
+        let us = s.current_player().expect("our turn");
+        std::array::from_fn(|seat| {
+            let frozen = self.frozen.as_ref()?;
+            let n = s.num_players();
+            frozen.notes.get((seat + frozen.place + n - us) % n)?.as_ref()
+        })
+    }
+
+    /// Whether the second file plays this hand for us. Kept, because every hand we could hold asks it at every spot.
+    fn takes_second(&self, s: &State) -> bool {
+        if self.council.second().is_none() {
+            return false;
+        }
+        let first = first_decision(s);
+        let key = spot(&first);
+        if let Some(&second) = self.seconds.lock().expect("no thread has died").get(&key) {
+            return second;
+        }
+        let second = self.council.takes_second(&first, &self.known(&first));
+        self.seconds.lock().expect("no thread has died").insert(key, second);
+        second
+    }
+
+    /// The home moves with `hand` at `s`, from the file that plays the hand, and their chances.
+    fn homes(&self, s: &State, second: bool, spot: u64, hand: [Card; 2], probs: &mut ActionProbs) -> Vec<(Action, f64)> {
         probs.clear();
-        self.council.file().chances(&PublicState::new(s), hand, probs);
+        self.council.file_of(second).chances(&PublicState::new(s), hand, probs);
         match self.council.drawn(spot, hand, probs) {
             Some(home) => vec![(home, 1.0)],
             None => {
@@ -175,14 +205,9 @@ impl Readable {
 
     /// Our moves with each of `hands` at `s`, and their chances, where `homes` are the file's.
     fn judge(&self, s: &State, hands: &[[Card; 2]], homes: Vec<Vec<(Action, f64)>>) -> Vec<Vec<(Action, f64)>> {
-        let us = s.current_player().expect("our turn");
         let moves = |x: &Vec<(Action, f64)>| x.iter().map(|x| x.0).collect();
         let asked: Vec<Asked> = hands.iter().zip(&homes).map(|(&hand, x)| Asked { hand, homes: moves(x) }).collect();
-        let known: Known = std::array::from_fn(|seat| {
-            let frozen = self.frozen.as_ref()?;
-            let n = s.num_players();
-            frozen.notes.get((seat + frozen.place + n - us) % n)?.as_ref()
-        });
+        let known = self.known(s);
         let mut followed = Followed::default();
         self.council.follow(&mut followed, s, &known);
         let answers = self.council.answer(s, &asked, &mut followed, &known, &Clock::default());
@@ -246,10 +271,10 @@ impl Readable {
                 answers.moves[at].1[hand] += chance;
             }
         };
-        let (board, mut probs) = (mask(s.board()), ActionProbs::new());
+        let (board, second, mut probs) = (mask(s.board()), self.takes_second(s), ActionProbs::new());
         let (mut places, mut hands, mut homes) = (vec![], vec![], vec![]);
         for (i, &hand) in Starts::get().hands.iter().enumerate().filter(|x| board & mask(x.1) == 0) {
-            let home = self.homes(s, spot, hand, &mut probs);
+            let home = self.homes(s, second, spot, hand, &mut probs);
             if answers.judged[i] {
                 places.push(i);
                 hands.push(hand);
@@ -307,7 +332,7 @@ impl Strategy for Readable {
         let mut moves: Vec<(Action, f64)> = match known {
             Some(answers) => answers.moves.iter().map(|x| (x.0, x.1[hand])).filter(|x| x.1 > 0.0).collect(),
             None => {
-                let homes = self.homes(&s, spot, hole, &mut ActionProbs::new());
+                let homes = self.homes(&s, self.takes_second(&s), spot, hole, &mut ActionProbs::new());
                 let mut moves: Vec<(Action, f64)> = vec![];
                 // The same move for two of the file's: once, with both chances.
                 for (action, chance) in self.judge(&s, &[hole], vec![homes]).remove(0) {

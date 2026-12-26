@@ -1,0 +1,18 @@
+== sharp-strong
+12,000,000 hands, 12000 table numbers
+thinker: 1.451 decisions a hand, 0.376 forks, 0.000 s thinking, 0.000 s play-outs, 0 odd
+  chips                          +12.36 ±  0.24  z  +51.8   spread  8.28 bb a hand, ±0.5 takes  2,739,148 hands       0.3 core hours
+  all hands averaged             +12.60 ±  0.08  z +166.9   spread  2.62 bb a hand, ±0.5 takes    273,658 hands       0.1 core hours  (play-outs alone 0.78)
+    minus the chips +0.24 ± 0.23
+    flop       +1.77 ± 0.03
+    turn       +6.45 ± 0.04
+    river      +4.38 ± 0.05
+== sharp-weak
+12,000,000 hands, 40000 table numbers
+thinker: 1.380 decisions a hand, 0.338 forks, 0.000 s thinking, 0.000 s play-outs, 0 odd
+  chips                           +9.58 ±  0.23  z  +41.3   spread  8.03 bb a hand, ±0.5 takes  2,577,653 hands       0.2 core hours
+  all hands averaged              +9.43 ±  0.10  z  +91.1   spread  3.59 bb a hand, ±0.5 takes    514,136 hands       0.1 core hours  (play-outs alone 0.74)
+    minus the chips -0.14 ± 0.21
+    flop       +6.72 ± 0.06
+    turn       +5.23 ± 0.05
+    river      -2.52 ± 0.07

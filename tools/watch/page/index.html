@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Watch my bot play</title>
-<meta name="claude:search" content="A poker table for watching 200 recorded hands of a six-player poker bot against five strong bots. The others move by themselves; the page stops at every decision of the bot, and a Next button shows its move with the chance it gave each choice. A wine-red table with cards, chips, a running score and a list of hands. Also: poker replayer, hand viewer.">
+<meta name="claude:search" content="A poker table for watching 200 recorded hands of a six-player poker bot. Two choices at the top: which of three bots plays, and whether five everyday players or five strong bots sit with it. The others move by themselves; the page stops at every decision of the bot, and a Next button shows its move, the chance it gave each choice and where the move came from. A wine-red table with cards, chips, a running score and a list of hands. Also: poker replayer, hand viewer.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
 <style>
@@ -20,6 +20,9 @@ header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
 h1{font-size:24px;line-height:1.05;margin:0}
 h2{font-size:20px;line-height:1.15;margin:0 0 8px}
 #where{color:var(--soft);font-weight:600;white-space:nowrap}
+.pick{display:grid;gap:6px;padding:4px 16px 0;max-width:1240px;margin:auto}
+.pick label{display:grid;grid-template-columns:7em minmax(0,1fr);align-items:center;gap:8px;font-weight:600}
+select{width:100%;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-weight:600;padding:0 8px;text-overflow:ellipsis}
 main{max-width:1240px;margin:auto;padding:0 16px;display:flex;flex-direction:column}
 
 .table{position:relative;height:clamp(385px,53vh,470px);margin:0 -6px}
@@ -62,6 +65,7 @@ main{max-width:1240px;margin:auto;padding:0 16px;display:flex;flex-direction:col
 .odd span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .odd u{display:block;height:15px;border-radius:3px;background:var(--bar);min-width:2px}
 .odd.did1{font-weight:700}.odd.did1 u{background:var(--go);box-shadow:inset 0 0 0 1.5px var(--goink)}
+.why{margin:4px 0 0;font-weight:600}
 .small{font-size:14px;color:var(--soft);margin:8px 0 0}
 .bar{position:sticky;bottom:0;z-index:5;background:var(--bg);padding:10px 0 max(10px,env(safe-area-inset-bottom));display:flex;gap:8px}
 #next{flex:1;min-height:58px;border:0;border-radius:12px;background:var(--go);color:var(--goink);font-size:20px;font-weight:700;cursor:pointer}
@@ -97,9 +101,9 @@ dt{font-weight:700}dd{margin:0}
 .board{gap:6px;min-height:78px}.board .card{width:55px;height:78px;font-size:31px}.board .card svg{width:25px;height:25px}
 .s1{left:11%;top:67%}.s2{left:11%;top:29%}.s4{left:89%;top:29%}.s5{left:89%;top:67%}
 .b0{top:68%}.b1{left:26%;top:64%}.b2{left:26%;top:32%}.b3{top:26%}.b4{left:74%;top:32%}.b5{left:74%;top:64%}
-.pot{font-size:20px}.more{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}}
+.pick{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.pick label{display:block}.pot{font-size:20px}.more{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}}
 @media(min-width:960px){
-main{display:grid;grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:auto 1fr;column-gap:24px}
+main{padding-top:12px;display:grid;grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:auto 1fr;column-gap:24px}
 .table{grid-row:1/3;height:580px}#panel{margin:0;min-height:330px}.bar{position:static;align-self:start;width:100%}
 .more{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}h1{font-size:32px}}
 </style>
@@ -112,6 +116,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:a
 <symbol id="c" viewBox="0 0 24 24"><path d="M12 1.5a5 5 0 0 0-4.3 7.6 5 5 0 1 0 3 8.1l-1.9 5.3h6.4l-1.9-5.3a5 5 0 1 0 3-8.1A5 5 0 0 0 12 1.5z"/></symbol>
 </defs></svg>
 <header><h1>Watch my bot play</h1><span id="where"></span></header>
+<div class="pick"><label>Who plays<select id="who"></select></label><label>At whose table<select id="table5"></select></label></div>
 <main>
 <section class="table" id="table" aria-label="The poker table"></section>
 <section id="panel" aria-live="polite"><p id="say">Fetching the hands…</p><p id="facts"></p><div id="odds"></div></section>
@@ -119,28 +124,40 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:a
 <div class="more">
 <section><h2 id="scoretitle">Score</h2><p class="big" id="score">0</p>
 <p>In big blinds, the size of the bigger forced bet. Everybody starts every hand with 100 of them.</p>
-<p>Over 200 hands luck decides: it alone easily moves the score by 140 up or down.</p></section>
-<section id="long"><h2>In the long run</h2><!--LONG--><p class="big minus">−7.3</p><p>big blinds per 100 hands: my bot <b>loses</b> at this table. Measured over six million hands, with an error of about 0.3 either way.</p>
-<p>For scale: somebody who always folds loses 25. Our best big bot is only about 1.4 behind these opponents.</p><!--/LONG--></section>
+<p>Over 200 hands luck decides: it alone easily moves the score by 150 up or down.</p></section>
+<section><h2>In the long run</h2><div id="long"></div></section>
 <section><h2>Switches</h2>
 <label class="sw"><input type="checkbox" id="all">Show everybody's cards</label>
 <label class="sw"><input type="checkbox" id="skip"><span>Skip hands my bot folds at once<span id="skipped"></span></span></label>
 <fieldset><legend>Speed</legend><label><input type="radio" name="speed" id="slow" value="1600">Slow</label><label><input type="radio" name="speed" id="normal" value="800" checked>Normal</label><label><input type="radio" name="speed" id="fast" value="300">Fast</label></fieldset></section>
 <section class="wide"><h2>Jump to a hand</h2><p style="margin:0 0 8px">All 200 hands in the order they were dealt, none left out. What my bot won or lost shows once you have seen the hand.</p><div id="list"></div></section>
 <section><h2>This hand so far</h2><ul id="log"></ul></section>
-<section><h2>Who is playing</h2>
-<!--WHO--><p><b>My bot</b> is our small one. It learned in about 12 minutes by playing against itself, and sorts all hands into only 10 groups. It plays alone, without the council.</p>
-<p><b>Bot 1 to Bot 5</b> are five copies of Poker Sharingan, a strong bot that somebody else made. It is a little stronger than our own best big bot.</p><!--/WHO-->
-<p>Every card, move and chance comes from our poker engine, written down while they played. No bot sees the others' cards.</p></section>
+<section><h2>Who is playing</h2><div id="about"></div>
+<p>Every card, move and chance comes from our poker engine, written down while they played. No player sees the others' cards. The 200 hands were played in one go, in this order.</p></section>
 <section><h2>Words</h2><dl><dt>Big blind</dt><dd>The unit here. Raise to 3 means 3 big blinds.</dd><dt>Blinds</dt><dd>Two forced bets, 0.5 and 1, before anybody sees their cards.</dd><dt>D</dt><dd>The dealer button. It moves on one seat every hand. The two seats after it pay the blinds.</dd><dt>Pot</dt><dd>All chips bet in this hand.</dd><dt>Check</dt><dd>Stay in without paying, when nobody has bet.</dd><dt>All in</dt><dd>Bet everything you have.</dd></dl></section>
 </div>
 </main>
 <script>
 {
-const $=i=>document.getElementById(i),KEY='watch-my-bot-1';
-const names=['My bot','Bot 1','Bot 2','Bot 3','Bot 4','Bot 5'],streets=['Before the board','Flop: three cards','Turn: the fourth card','River: the last card'];
+const $=i=>document.getElementById(i),KEY='watch-my-bot-2';
+const streets=['Before the board','Flop: three cards','Turn: the fourth card','River: the last card'];
 const bb=x=>String(+(x/100).toFixed(2)),signed=x=>(x>0?'+':x<0?'−':'')+bb(Math.abs(x)),pct=c=>c<.005?'under 1%':Math.round(c*100)+'%',tone=x=>x>0?'plus':x<0?'minus':'';
-let hands=[],at=0,step=0,plan=[],timer=0,o={all:false,skip:false,speed:800,seen:{}};
+const WHO={
+  best:['My best bot',`<p><b>My bot</b> is our best one. It has a big book of moves, learned by playing against itself, with all hands sorted into 200 groups. It also keeps notes on the other players: when it is sure that somebody plays worse than its book, it may leave the book to win more.</p>`],
+  thinking:['My best bot, thinking ahead (still in its test)',`<p><b>My bot</b> is our best one with something new. When only one other player is left and there are cards on the table, it usually doesn't look into its book: it works its move out on the spot. That takes it a few seconds, which the page doesn't make you wait. If its notes say that somebody plays badly, the notes come first. Whether thinking makes it better is still being tested.</p>`],
+  simple:['The simple bot',`<p><b>My bot</b> is our small one here. It learned in about 12 minutes by playing against itself, and sorts all hands into only 10 groups. It keeps no notes and always plays by its book.</p>`]};
+const TABLE={
+  people:['Five everyday players','Player',`<p><b>Player 1 to Player 5</b> are invented everyday players. How they play was learned from recorded hands of real people, without names. They don't learn while they play.</p>`],
+  bots:['Five good bots','Bot',`<p><b>Bot 1 to Bot 5</b> are five copies of Poker Sharingan, a strong bot that somebody else made.</p>`]};
+// In the long run: big blinds per 100 hands, in one line for the end, and what stands below it.
+const LONG={
+  'best-people':['+41.8','My best bot wins 41.8 big blinds per 100 hands from everyday players, about 31 after the house takes its cut.',`<p>big blinds per 100 hands: my bot <b>wins</b> clearly at such tables. That is before the house takes its cut. After it, about 31 are left.</p><p>Measured over 300,000 hands at 1,000 tables like this one, with an error of about 2.2 either way.</p>`],
+  'best-bots':['−1.3','My best bot is about even with strong bots: it loses 1.3 big blinds per 100 hands to these five.',`<p>big blinds per 100 hands: <b>about even</b> with these strong bots, a touch behind. The error is about 0.3 either way.</p><p>For scale: somebody who always folds loses 25.</p>`],
+  'thinking-people':['','How much thinking adds is still being tested. Without it, my best bot wins 41.8 big blinds per 100 hands from everyday players, about 31 after the house takes its cut.',`<p><b>Not known yet.</b> Thinking ahead is still in its test. Without it, my best bot wins <b>41.8</b> big blinds per 100 hands at such tables, about 31 after the house takes its cut.</p>`],
+  'thinking-bots':['','How much thinking adds is still being tested. Without it, my best bot is about even with strong bots.',`<p><b>Not known yet.</b> Thinking ahead is still in its test. Without it, my best bot is about even with these strong bots: it loses 1.3 big blinds per 100 hands.</p>`],
+  'simple-people':['+10.4','The simple bot wins 10.4 big blinds per 100 hands from everyday players, before the house takes its cut. My best bot wins 41.8.',`<p>big blinds per 100 hands: even the simple bot <b>wins</b> at such tables, before the house takes its cut. My best bot wins 41.8.</p><p>Measured over 300,000 hands at 1,000 tables like this one, with an error of about 2.1 either way.</p>`],
+  'simple-bots':['−7.3','The simple bot loses 7.3 big blinds per 100 hands to these strong bots.',`<p>big blinds per 100 hands: the simple bot <b>loses</b> at this table. Measured over six million hands, with an error of about 0.3 either way.</p><p>For scale: somebody who always folds loses 25.</p>`]};
+let names=[],hands=[],at=0,step=0,plan=[],timer=0,pair='',o={all:false,skip:false,speed:800,who:'best',table:'people',place:{}},seen={};
 
 // A hand as steps: the deal, every move, every new card on the table, the end.
 const steps=h=>{const s=[{t:'deal'}];let st=0;
@@ -154,6 +171,16 @@ const word=(kind,to,bet,high,left,st)=>{ // what a move is called, for the chanc
   if(to-bet===left)return['All in, '+bb(to),'goes all in, '+bb(to)];
   return high===0?['Bet '+bb(to),'bets '+bb(to)]:['Raise to '+bb(to),'raises to '+bb(to)]};
 
+// Where a move came from. The notes sometimes only change a bet by a hair or a chance by less than 1 in 100: that still counts as the book.
+const source=(from,odds,book)=>{
+  if(from!=='noticed')return from||'book';
+  const far=(a,b)=>a[0]!==b[0]||Math.abs(a[1]-b[1])>.05*Math.max(a[1],b[1]);
+  const alone=(x,y)=>x.reduce((sum,a)=>sum+Math.max(0,y.reduce((left,b)=>far(a,b)?left:left-b[2],a[2])),0);
+  return Math.max(alone(odds,book),alone(book,odds))<.01?'book':'noticed'};
+const list=(x)=>x.filter(y=>y.c>=.005||y.did).map(y=>y.text+': '+pct(y.c)).join('; ');
+const why=l=>l.from==='thought'?`Worked out at the table, in ${l.secs<1?'under 1 second':l.secs<1.5?'1 second':Math.round(l.secs)+' seconds'}.`:
+  l.from==='noticed'?`Its book's answer, changed: it has noticed something about how ${l.left.length>1?l.left.slice(0,-1).join(', ')+' and '+l.left.at(-1)+' play':l.left[0]+' plays'}.`:'From its book.';
+
 // The table after step k, worked out from the start of the hand every time.
 const picture=(h,k)=>{
   const g={paid:Array(6).fill(0),bet:Array(6).fill(0),out:Array(6).fill(false),did:Array(6).fill(''),st:0,log:[],last:null,over:false,win:Array(6).fill(0)};
@@ -161,9 +188,10 @@ const picture=(h,k)=>{
   g.did[h.sb]='pays 0.5';g.did[h.bb]='pays 1';g.log.push({st:0});
   for(const s of plan.slice(1,k+1)){
     if(s.t==='street'){g.st=s.st;g.bet.fill(0);g.did=g.did.map((d,i)=>g.out[i]?'folded':g.paid[i]===10000?'all in':'');g.log.push({st:s.st})}
-    if(s.t==='move'){const[p,,kind,added,to,odds]=s.m,high=Math.max(...g.bet),left=10000-g.paid[p],w=(a,b)=>word(a,b,g.bet[p],high,left);
+    if(s.t==='move'){const[p,,kind,added,to,odds,from,secs,book]=s.m,high=Math.max(...g.bet),left=10000-g.paid[p],w=(a,b)=>word(a,b,g.bet[p],high,left);
       const say=w(kind,to)[1];
-      if(p===0)g.last={say,odds:odds.map(([a,b,c])=>({text:w(a,b)[0],c,did:a===kind&&b===to}))};
+      const lines=x=>x.map(([a,b,c])=>({text:w(a,b)[0],c,did:a===kind&&b===to}));
+      if(p===0)g.last={say,odds:lines(odds),from:source(from,odds,book),secs,book:book&&lines(book),left:names.filter((n,i)=>i&&!g.out[i])};
       g.now={p,say};g.log.push({p,say});g.did[p]=say;g.paid[p]+=added;g.bet[p]+=added;if(kind==='f')g.out[p]=true}
     if(s.t==='end'){g.over=true;g.now=null;g.bet.fill(0);
       const top=[...g.paid].sort((a,b)=>b-a),extra=top[0]-top[1],who=g.paid.indexOf(top[0]);
@@ -180,7 +208,7 @@ const foldsAtOnce=h=>h.moves.find(m=>m[0]===0)?.[2]==='f';
 function draw(){
   const h=hands[at],g=picture(h,step),mine=waits(),end=over(),next=plan[step+1];
   const turn=next?.t==='move'?next.m[0]:-1;
-  if(end&&!o.seen[h.n])o.seen[h.n]=1;
+  if(end&&!seen[h.n])seen[h.n]=1;
   const seats=names.map((n,p)=>{
     const show=p===0||o.all||(end&&h.showdown&&!g.out[p]),c=h.cards[p],gone=g.out[p]&&!show;
     const left=end?10000+h.net[p]:10000-g.paid[p];
@@ -198,27 +226,29 @@ function draw(){
     say=w.map(p=>names[p]).join(' and ')+(w.length>1?' share':' wins')+` ${bb(g.win.reduce((a,b)=>a+b,0))}`+(h.showdown&&what?` with ${what==='pair'?'a pair':what==='flush'||what==='straight'||what==='full house'?'a '+what:what}`:'. Everybody else folded');
     facts=`My bot in this hand: <b class="${tone(h.net[0])}">${signed(h.net[0])}</b>`+(g.back?`. ${names[g.back[0]]} got ${bb(g.back[1])} back that nobody called`:'')}
   else say=g.now?`${names[g.now.p]} ${g.now.say}`:step?streets[g.st]:'New hand. The others move first.';
-  if(g.last&&mine)odds=`<p class="small">Its last move: it ${g.last.say}. The chances were: ${g.last.odds.filter(x=>x.c>=.005||x.did).map(x=>x.text+' '+pct(x.c)).join('; ')}.</p>`;
+  if(g.last&&mine)odds=`<p class="small">Its last move: it ${g.last.say}. The chances were: ${list(g.last.odds)}. ${why(g.last)}</p>`;
   if(g.last&&!mine){
     const big=g.last.odds.filter(x=>x.c>=.005||x.did),rest=g.last.odds.length-big.length;
-    odds=`${g.now?.p===0?'':`<p class="small">My bot's last move: it ${g.last.say}.</p>`}<div class="odds">`+big.map(x=>`<div class="odd ${x.did?'did1':''}"><span>${x.text}</span><u style="width:${(x.c*100).toFixed(1)}%"></u><span>${pct(x.c)}</span></div>`).join('')+`</div>`;
+    odds=`${g.now?.p===0?'':`<p class="small">My bot's last move: it ${g.last.say}.</p>`}<p class="why">${why(g.last)}</p><div class="odds">`+big.map(x=>`<div class="odd ${x.did?'did1':''}"><span>${x.text}</span><u style="width:${(x.c*100).toFixed(1)}%"></u><span>${pct(x.c)}</span></div>`).join('')+`</div>`;
+    if(g.last.from!=='book')odds+=`<p class="small">Its book would have said: ${list(g.last.book)}.</p>`;
     if(!end)odds+=`<p class="small">${rest?'Other moves: under 1% each. ':''}${big.length>1?'My bot draws lots with these chances. Yellow is what it drew.':rest?'It was almost sure.':'It was sure.'}</p>`}
-  $('say').textContent=say;$('facts').innerHTML=facts;$('odds').innerHTML=odds;
-
   const last=at===hands.length-1;
+  if(end&&last){const all=hands.reduce((a,x)=>a+x.net[0],0);
+    odds=`<p class="why">All 200 hands: my bot ${all?(all>0?'won ':'lost ')+bb(Math.abs(all))+' big blinds':'came out even'}.</p><p>200 hands are mostly luck, so here is the long run. ${LONG[pair][1]}</p>`+odds}
+  $('say').textContent=say;$('facts').innerHTML=facts;$('odds').innerHTML=odds;
   $('next').disabled=!(mine||end);
   $('next').textContent=mine?'Next: show its move':end?(last?'Back to the first hand':'Next hand'):'The others are playing';
   $('hurry').hidden=mine||end;
   const upto=end?at+1:at,sum=hands.slice(0,upto).reduce((a,x)=>a+x.net[0],0);
   $('scoretitle').textContent=upto?`Score after ${upto} hand${upto>1?'s':''}`:'Score';
   $('score').textContent=signed(sum)||'0';$('score').className='big '+tone(sum);
-  const cut=Object.values(o.seen).filter(x=>x===2).length;
+  const cut=Object.values(seen).filter(x=>x===2).length;
   $('skipped').textContent=o.skip||cut?` (${cut} skipped so far)`:'';
   $('log').innerHTML=g.log.map(x=>x.say?`<li>${names[x.p]} ${x.say}</li>`:`<li class="st">${streets[x.st]}</li>`).join('');
-  [...$('list').children].forEach((b,i)=>{const s=o.seen[i+1],x=hands[i].net[0],e=b.lastChild;
+  [...$('list').children].forEach((b,i)=>{const s=seen[i+1],x=hands[i].net[0],e=b.lastChild;
     i===at?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');
     e.textContent=s?signed(x)||'0':'';e.className=s?tone(x):''});
-  try{localStorage.setItem(KEY,JSON.stringify({at,step:mine||end?step:0,o}))}catch{}
+  try{o.place[pair]={at,step:mine||end?step:0,seen};localStorage.setItem(KEY,JSON.stringify(o))}catch{}
 }
 function run(){ // goes on by itself until my bot's turn or the end of the hand
   clearTimeout(timer);draw();
@@ -227,27 +257,44 @@ function go(n,to=0){at=n;plan=steps(hands[n]);step=Math.min(to,plan.length-1);ru
   const b=$('list').children[n],l=$('list');l.scrollTop=b.offsetTop-l.offsetTop-90}
 function next(){
   if($('next').disabled)return;
+  const y=$('table').offsetTop-6;if(innerWidth<640&&scrollY<y)scrollTo({top:y}); // on a phone the choices make room for the chances
   if(waits()){step++;run();return}
   let n=at+1;
-  while(o.skip&&n<hands.length&&foldsAtOnce(hands[n])){o.seen[hands[n].n]??=2;n++}
+  while(o.skip&&n<hands.length&&foldsAtOnce(hands[n])){seen[hands[n].n]??=2;n++}
   go(n<hands.length?n:0)}
 $('next').onclick=next;
 $('hurry').onclick=()=>{while(!waits()&&!over())step++;run()};
-const keys=e=>(e.key===' '||e.key==='ArrowRight')&&!e.ctrlKey&&!e.metaKey&&!e.altKey;
+const keys=e=>e.target.tagName!=='SELECT'&&(e.key===' '||e.key==='ArrowRight')&&!e.ctrlKey&&!e.metaKey&&!e.altKey;
 addEventListener('keydown',e=>{if(keys(e)&&hands.length){e.preventDefault();if(!e.repeat)next()}});
 addEventListener('keyup',e=>{if(keys(e))e.preventDefault()});
-$('all').onchange=e=>{o.all=e.target.checked;e.target.blur();draw()};
-$('skip').onchange=e=>{o.skip=e.target.checked;e.target.blur();draw()};
-document.querySelectorAll('[name=speed]').forEach(r=>r.onchange=()=>{o.speed=+r.value;r.blur();run()});
-fetch('hands.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(list=>{
-  hands=list;
+$('all').onchange=e=>{o.all=e.target.checked;e.target.blur();if(hands.length)draw()};
+$('skip').onchange=e=>{o.skip=e.target.checked;e.target.blur();if(hands.length)draw()};
+document.querySelectorAll('[name=speed]').forEach(r=>r.onchange=()=>{o.speed=+r.value;r.blur();if(hands.length)run()});
+// One of the three bots at one of the two tables: its 200 hands, from where he left them.
+async function sit(){
+  clearTimeout(timer);const now=pair=o.who+'-'+o.table,[figure,,text]=LONG[pair];hands=[];
+  $('next').disabled=true;$('next').textContent='One moment';$('hurry').hidden=true;$('say').textContent='Fetching the hands…';
+  $('table').innerHTML=$('facts').innerHTML=$('odds').innerHTML=$('list').innerHTML=$('log').innerHTML=$('where').textContent='';
+  $('long').innerHTML=(figure?`<p class="big ${figure[0]==='+'?'plus':'minus'}">${figure}</p>`:'')+text;
+  $('about').innerHTML=WHO[o.who][1]+TABLE[o.table][2];
+  names=['My bot',...[1,2,3,4,5].map(i=>TABLE[o.table][1]+' '+i)];
+  let got;try{const r=await fetch(pair+'.json');if(!r.ok)throw r.status;got=await r.json()}
+  catch{if(now===pair)$('say').textContent='The hands could not be loaded. Please open the page again.';return}
+  if(now!==pair)return; // he has chosen again in the meantime
+  hands=got;const was=o.place[pair]||{};seen=was.seen||{};
   $('list').innerHTML=hands.map(h=>`<button>${h.n}<small></small></button>`).join('');
   [...$('list').children].forEach((b,i)=>b.onclick=()=>{b.blur();go(i);scrollTo({top:0})});
-  let was={};try{was=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
-  Object.assign(o,was.o);$('all').checked=o.all;$('skip').checked=o.skip;
-  document.querySelectorAll('[name=speed]').forEach(r=>r.checked=+r.value===o.speed);
-  go(hands[was.at]?was.at:0,was.step||0);
-}).catch(()=>{$('say').textContent='The hands could not be loaded. Please open the page again.'});
+  go(hands[was.at]?was.at:0,was.step||0)}
+try{const old=JSON.parse(localStorage.getItem('watch-my-bot-1')); // the page before this one: the simple bot among the good bots
+  if(old?.o){const{seen:s,...rest}=old.o;Object.assign(o,rest);o.place['simple-bots']={at:old.at,step:old.step,seen:s}}
+  Object.assign(o,JSON.parse(localStorage.getItem(KEY)))}catch{}
+if(!WHO[o.who])o.who='best';if(!TABLE[o.table])o.table='people';
+for(const[id,all,key]of[['who',WHO,'who'],['table5',TABLE,'table']]){
+  $(id).innerHTML=Object.entries(all).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');$(id).value=o[key];
+  $(id).onchange=e=>{o[key]=e.target.value;e.target.blur();sit()}}
+$('all').checked=o.all;$('skip').checked=o.skip;
+document.querySelectorAll('[name=speed]').forEach(r=>r.checked=+r.value===o.speed);
+sit();
 }
 </script>
 </body>

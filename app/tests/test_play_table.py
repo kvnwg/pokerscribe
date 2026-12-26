@@ -190,6 +190,23 @@ def test_a_strategy_is_named_as_everywhere_in_the_engine(text, council, alone):
     assert str(Path("/x/_"))[:-1] in s.problem()
 
 
+def test_the_bot_that_thinks_is_the_one_that_is_measured():
+    """The same council, the same file read the same way, and the search of docs/research/runs/one_bot/rows.sh."""
+    script = (ROOT / "docs/research/runs/one_bot/rows.sh").read_text(encoding="utf-8")
+    assert f'FULL="over:{bots.SEARCH}@blueprint:$FILE"' in script and '"$COUNCIL,both:$COUNCIL|$FULL"' in script
+    s = bots.Strategy.of("/x/s.bps?tables=/t")
+    assert s.both == f"both:{s.council}|over:{bots.SEARCH}@{s.alone}"
+    assert {c.name for c in bots.table("both", s, random.Random(1))} == {s.both} and bots.adviser("both", s) == s.both
+    whole = "both:council:/x/s.bps?read=exact&salt=1|over:streets=river&iters=100@blueprint:/x/s.bps?read=exact"
+    s = bots.Strategy.of(whole)
+    assert (s.both, s.council) == (whole, "council:/x/s.bps?read=exact&salt=1") and s.alone.endswith("s.bps?read=exact&map=1")
+    outside = bots.Strategy.of("plcp:/x/o.plcp?tables=/t")
+    assert [bots.can_sit("both", x) for x in (outside, s, None)] == [False, True, False] and bots.can_sit("learned", None)
+    assert outside.both == "" and bots.adviser("both", outside) == outside.council
+    with pytest.raises(ValueError, match="ours"):
+        bots.table("both", outside, random.Random(1))
+
+
 def test_the_home_made_bot_is_found_with_its_card_groups(tmp_path, monkeypatch):
     monkeypatch.setenv("POKERSCRIBE_HOME", str(tmp_path / "Application Support"))
     assert bots.find()[0] is None
