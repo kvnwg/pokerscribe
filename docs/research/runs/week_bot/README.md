@@ -144,7 +144,7 @@ choice before the flop.
   those it raised (+7.5 ± 0.8).
 - **It isn't true everywhere**: against the amateurs the same looseness costs 7.3 ± 1.9. Playing more hands would have to depend on who sits there, which is
   the council's kind of work.
-- **Once both are in, we aren't behind**: with the council we do better in those hands at three tables and are level at the fourth.
+- **Once both are in, we aren't behind**: with the council our figure in those hands is better at three tables of four, clearly only at the amateur one (9.7 ± 1.9).
 
 To see which hands and which situations, the same cards are played once more at the four tables with the split by first different move switched
 on (no new result, only the parts), between the two long tests.
