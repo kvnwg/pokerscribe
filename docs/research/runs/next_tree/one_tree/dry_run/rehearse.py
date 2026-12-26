@@ -49,7 +49,8 @@ class Rehearsal(rehearsal.Rehearsal):
         places = {x["game"]["decision_points"] for x in infos}
         assert len(places) == 1 and big["table"]["menu"] == "six-mwi" and not big["table"].get("share"), (places, big)
         groups = finer.ROWS["trial"]["groups"] if OWN else (GROUPS,) * 3
-        assert big["table"]["abstraction"] == self.a.tables and all((x["table"]["abstraction"], tuple(x["game"]["buckets"])) == (spec["abstraction"], groups) for x in infos), (big, infos)
+        cards = [(x["table"]["abstraction"], tuple(x["game"]["buckets"])) for x in [big, *infos]]       # four numbers: the 169 hands before the flop come first
+        assert cards == [(self.a.tables, (169, *(GROUPS,) * 3))] + [(spec["abstraction"], (169, *groups))] * len(infos), cards
         self.report.update(tree=spec["menu"], groups=groups, places=self.PLACES, share=spec.get("share"), written_first_bytes=memory,
                            decision_points={"new": places.pop(), "big-tree": big["game"]["decision_points"]})
 
