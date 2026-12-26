@@ -1,6 +1,6 @@
 # Which finer cards should `five` get at full size?
 
-**ANSWER (look 1, read once with five sets and two known steps, 26 December 2026, 15:47 UTC): `flopturn`. `five` gets 1,000 / 550 / 200 card groups.** All figures: [`results/finer_look1.txt`](results/finer_look1.txt)
+**ANSWER (look 1, read once with five sets and two known steps, 26 December 2026, 15:47 UTC): `flopturn`. `five` gets 1,000 / 550 / 200 card groups.** All figures: [`results/finer_look1.txt`](results/finer_look1.txt) **The second question, only the finer turn, changes nothing (16:38 UTC, section "Turn alone"): `flopturn` stays.**
 
 | bb/100, minus 200 / 200 / 200 | `flop` 1,000 / 200 / 200 | **`flopturn` 1,000 / 550 / 200** | `flopriver` 1,000 / 200 / 300 |
 | --- | --- | --- | --- |
@@ -28,6 +28,23 @@
 - **If it is practice, `five` at full size stands nearer to the files after 7 million rounds in rare spots.** So the folk's line there is the one to look at.
 
 ## Turn alone: would 200 / 550 / 200 be better still? (rule written at 16:01 UTC, before a row or a counted training of it)
+
+**ANSWER (read once with five sets, 16:38 UTC): no, `flopturn` stays, 1,000 / 550 / 200.** All figures: [`results/finer_turn.txt`](results/finer_turn.txt)
+
+| bb/100 | `turn` minus `flopturn` | `turn` minus `k200` | `flopturn` minus `k200`, same five sets |
+| --- | --- | --- | --- |
+| **Among strangers** | **-0.17 ± 0.10** | +0.26 ± 0.10 | +0.43 ± 0.11 |
+| **Weak tables, mean** | **+0.07 ± 0.13** | -0.10 ± 0.13 | -0.17 ± 0.13 |
+| Mean of the two leads (above zero by one error asked) | **-0.05 ± 0.10: no** | | |
+| Folk | +0.69 ± 0.25 | -0.33 ± 0.24 | -1.02 ± 0.26 |
+| Formula, amateur, learned | -0.50, +0.32, -0.23 (± 0.2) | -0.21, +0.06, +0.06 | +0.30, -0.26, +0.29 |
+
+- **Points 1 and 3 hold, point 2 doesn't.** `turn` beats `k200` among strangers by 2.5 errors, but it isn't better than `flopturn`: behind among strangers in all five sets, level at the weak tables.
+- **What `turn` does better is the folk:** two thirds of `flopturn`'s loss there are gone. It pays for that at the formula players and among strangers. So it is close to a draw, and the rule gives a draw to `flopturn`.
+- **The finer flop does bring something once the turn is finer too:** 0.17 ± 0.10 among strangers. Alone it brought 0.13 ± 0.10.
+- **If somebody ever wants the smaller file:** `turn` needs 108 GB instead of 116, so nothing is saved on the machine.
+
+**The question and the rule, as written before:**
 
 **Like you're five.** We gave the bot more drawers for three cards and for four cards, and it got better. But the drawers for three cards alone brought little and cost something against ordinary people. So maybe only the drawers for four cards are good. That was never tried. Now it is.
 

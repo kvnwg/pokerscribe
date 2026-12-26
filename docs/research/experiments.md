@@ -12792,7 +12792,7 @@ A plan with prices for one question: what does full search (flop, turn, river, p
 - Against today's tree (shown, no rule): `five` +1.36 ± 0.13 among strangers and +0.79 ± 0.20 at weak tables, no kind behind, wide-T wins 90 ± 5 less. `wide` +1.23 ± 0.13 and +0.37 ± 0.15.
 - **"As good as", not "better".** `five` is the best of five shared trees tried, and the lab's cards are coarse.
 - **Point 5 holds too (13:37 UTC):** re-raising to 5 times wins 2.67 ± 0.12 among five of today's tree and -0.69 ± 0.12 among five of `five`, 3.36 ± 0.12 less; that and opening to 6 blinds wins 1.25 ± 0.14 less. **So `five` is the tree of the proposal.**
-- **The last word (14:45 UTC, `LAST_WORD.md`, all rules written before): `five` is worth its price.** With 60 card groups `wide`'s lead over today's tree lasts (+0.97 ± 0.16, 0.5 asked), and with a quarter of the lead lost the exam would take `five` with a chance of 0.95, or 0.90 against `big-tree` with its patch for big raises (0.50 asked). Only the card groups are still open (`FINER_FIVE.md`).
+- **The last word (14:45 UTC, `LAST_WORD.md`, all rules written before): `five` is worth its price.** With 60 card groups `wide`'s lead over today's tree lasts (+0.97 ± 0.16, 0.5 asked), and with a quarter of the lead lost the exam would take `five` with a chance of 0.95, or 0.90 against `big-tree` with its patch for big raises (0.50 asked). The card groups: 1,000 / 550 / 200 (next entry).
 
 ## Finer cards for the shared tree `five`: 1,000 / 550 / 200 groups beat 200 / 200 / 200 in a small tree (26 Dec 2026, $0)
 
@@ -12801,7 +12801,8 @@ A plan with prices for one question: what does full search (flop, turn, river, p
 - **Look 1 (15:47 UTC, five sets, read once): `flopturn`, 1,000 / 550 / 200.** Among strangers +0.46 ± 0.11 (4.4 errors), weak tables -0.15 ± 0.13. The finer flop alone +0.13 ± 0.10 and -0.38 ± 0.13, finer flop and river +0.24 ± 0.11 and -0.30 ± 0.13: both no.
 - **Its weak spot:** at the folk, players made of real people, it is 1.01 ± 0.26 behind, and so are the other two rows with 1,000 groups on the flop (1.57 ± 0.27 and 1.36 ± 0.32). It isn't finer cards as such: from 60 to 200 groups on every street the folk's line gained.
 - **Known steps in the same tree:** 60 groups beat 36 by 1.00 ± 0.17, 200 beat 60 by 0.65 ± 0.17.
-- **The attacker fcpa6** wins 2.1 ± 0.9 less from `flopturn` than from 200 groups (one training each, 200,000 deals): no objection.
+- **Only the finer turn, 200 / 550 / 200 (`turn`, its own rule, five sets, read once at 16:38 UTC): no, `flopturn` stays.** `turn` minus `flopturn`: among strangers -0.17 ± 0.10, weak tables +0.07 ± 0.13, the mean of the two -0.05 ± 0.10 where one error above zero was asked. At the folk it is 0.69 ± 0.25 better, at the formula players 0.50 ± 0.16 worse.
+- **The attacker fcpa6** wins 2.1 ± 0.9 less from `flopturn` than from 200 groups (200,000 deals, the kit's author) and 0.5 ± 1.2 less from `turn` (100,000 deals), one training each: no objection to either.
 - **It says which street pays, not how much it pays in `five`:** that is a far larger tree with less practice for each rare spot.
 
 ## Research notes (paraphrased, with sources)
