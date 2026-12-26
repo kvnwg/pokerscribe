@@ -49,7 +49,7 @@ The same script on machine 1, the same seeds and cards, only `G=60`. $0, about 7
 - **Its error is about 0.22:** one pair, cards 0.10 and the trainings' luck 0.2. With three more machines it would be 0.11: `M=2 G=60 W=$LAB/longer-60 setsid nohup bash docs/research/runs/next_tree/longer/longer.sh > ~/night60.txt 2>&1 < /dev/null &` after a `git pull` (M = 2, 3 or 4, 38 GB of disk). **That is the manager's to decide.**
 - **It reads a little low for the bigger tree:** with 60 groups each group gets fewer rounds, and the bigger tree is the one that still gains at the end (+0.20 ± 0.12 from 80 to 160 minutes, today's +0.06 ± 0.12). It also needs about 17 GB, so some of its pages are squeezed.
 - **What I expect:** 0.9 to 1.2.
-- **It is a condition for the launch** (`../one_tree/README.md`): under 0.5, no launch. My tests ran beside its first training from 08:01 to 08:07 UTC and cost it at most 0.6 of about 95 million rounds.
+- **It is a condition for the launch** (`../one_tree/README.md`, 4 and 5): under 0.5, no launch. It is read together with machine 3, which plays the same test (`claude/shared-tree-lines-3`), and the error stands beside the figure. My tests ran beside its first training from 08:01 to 08:07 UTC and cost it at most 0.6 of about 95 million rounds.
 - **It also answers at equal memory:** today's tree with 60 groups against the bigger one with 36, both after 160 minutes, on the same cards. That figure is there at about 11:10 UTC.
 
 ## How the look ran
