@@ -12966,7 +12966,23 @@ bets that ordinary people make small are honest. The narrower `tiny-bets` is jud
 - **By its own line C is a no** (+0.88 where +1 was asked), every other line holds. Two attackers alone among five of it win less than from the file: `fcpa6` -5.49 ± 1.83, `wide-t` -27.91 ± 2.58.
 - **Where the quick thinker's win comes from** (seed 1,319,431, 500,000 hands): the river, big pots, against one other player, by betting less often than the file and by better folds and calls. The bets the file hardly makes cost today's search 0.67 ± 0.04 there, and 0.81 ± 0.05 among our own stranger, where the quick thinker wins too (+2.82 ± 0.42).
 - **What it leaves open:** an attacker who knows our river exactly keeps 61% of what the plain file gives him beyond today's search, 25% if only the rare bets and raises are held back (`only=raises`), 55% if only the rest is.
-- **Not done:** the two other forms, a small step (`step=`) and an anchor (`anchor=`), rest at 750 of 2,000 table numbers, unread. The same rule on all three streets (D, `anchored/full/README.md`) has its own page.
+- **Not done:** the two other forms, a small step (`step=`) and an anchor (`anchor=`), rest at 750 of 2,000 table numbers, unread.
+
+## Full search held to the moves its file knows (D): yes against the outside bot, and ahead of full search there (26 Dec 2026, $0)
+
+`docs/research/runs/anchored/full/README.md`. D is `full` of the deciding lab test with `known=0.01`: on the flop, the turn and the river it never makes a move the file makes less than 1 time in 100 with this hand. The same seeds and hands as `full` (1,318,931 to 1,318,936), plan and rule written first, opened once at 10:09 UTC. bb/100 over `big-tree`'s plain file, one standard error.
+
+| Table | Hands of D | **D** | C, the rule on the river alone | D minus C | D minus `full` (hands of both) |
+| --- | --- | --- | --- | --- | --- |
+| Five of the outside bot (decides) | 40,000 | **+3.50 ± 0.37** | +1.61 ± 0.32 | **+1.90 ± 0.39** | **+1.25 ± 0.47** (40,000) |
+| Five of our own stranger | 5,000 | +3.84 ± 0.82 | +2.20 ± 0.89 | +1.64 ± 0.99 | +1.95 ± 1.26 (5,000) |
+| Formula | 2,000 | -0.82 ± 1.42 | +0.14 ± 1.36 | -0.97 ± 1.10 | -2.32 ± 1.08 (9,000) |
+| Amateur | 2,000 | +2.73 ± 4.45 | -1.05 ± 3.94 | +3.78 ± 2.35 | +4.51 ± 5.54 (2,000) |
+| Learned | 2,000 | +2.60 ± 0.67 | +1.77 ± 0.55 | +0.82 ± 0.72 | -1.32 ± 1.55 (3,000) |
+
+- **A yes about one strong stranger, by the lines of the deciding test**, also at 2.8 errors, the bar for a second try. It adopts nothing.
+- **The weak rows are thin** (2,000 hands each) and rule out no loss. At `formula` D is 2.1 errors behind `full`: there the moves the file hardly makes were worth money, on the flop and the turn.
+- D under the council, which is what sits the exam, isn't part of this. Practice seed 1,319,651.
 
 ## Research notes (paraphrased, with sources)
 
