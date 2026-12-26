@@ -1,0 +1,2 @@
+{"file":"/home/user/lab/finer-attack/files/k200-1-early","gb":2.06,"rounds":7000000,"seconds":649.0,"situations":[56630681,10599425,8286893,2818569,1402220,333560],"visited":23440665,"without_average":10599423}
+{"file":"/home/user/lab/finer-attack/files/k200-1-late","gb":2.21,"rounds":20000000,"seconds":1324.0,"situations":[52002344,11988832,8933288,3716912,2316063,1113909],"visited":28069003,"without_average":11988831}
