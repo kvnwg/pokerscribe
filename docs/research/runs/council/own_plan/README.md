@@ -152,7 +152,7 @@ The others: `PART=amateur`, `PART=learned`, `PART=folk`, `PART=strong`, `PART=tr
 
 **Most useful first:** `trick`, `formula`, `amateur`, then `folk`, `learned`, `strong`, and `live` last.
 
-**Who has what (26 December, 11:09 UTC):** `trick`: slots 0 to 8 on the machine of `claude/cheaper-safety-1`, whole and packed unread (`rows/trick/`); slots 9 to 15 and the ways of paying on `claude/gifted-hypatia-gvgjrh`. `amateur` and `formula` on `claude/shared-tree-1`. `learned`, `folk` and `strong` go to the first machines that are free after the exam of the bot that thinks. The first look is read when `trick`, `amateur` and `formula` are whole, at about 13:00 UTC.
+**Who has what (26 December, 12:34 UTC):** `trick`: slots 0 to 8 on `claude/cheaper-safety-1`, whole and packed unread (`rows/trick/`); slots 9 to 15 on `claude/gifted-hypatia-gvgjrh`; the ways of paying on `claude/anchored-1`. `amateur` and `formula`: `claude/shared-tree-1`. `learned`: 0 to 199 and 320 to 399 on `claude/big-pots-1`, 200 to 319 on `claude/quick-bot-1`. `folk`: 0 to 199 on `claude/big-pots-1`, 200 to 399 on `claude/shared-tree-lines-4`. `strong`: 0 to 99 and 350 to 399 on `claude/search-road-1`, 100 to 199 on `claude/exam-four-1`, 200 to 299 on `claude/anchored-1`, 300 to 349 on `claude/better-reading-1`. The price is read once, from `trick`, before anything else; then the first look, when `trick`, `amateur` and `formula` are whole; then the whole answer.
 
 ## The rule, written before any counted hand
 
