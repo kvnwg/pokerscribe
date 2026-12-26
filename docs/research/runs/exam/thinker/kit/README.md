@@ -177,7 +177,7 @@ One command makes both and checks their sha256s: `CARDS="small second" bash docs
 
 ## How it is read at the end
 
-**In two steps. Written on 26 December 2026, 10:50 UTC, before the first judging hand.** Our own two strangers' files wait for the owner's computer, and nobody knows for how long. So the rest is read once before them. The first page can only say no early, or tell the owner where the exam stands. **It makes nothing easier, and it changes nothing:** not the settings, the sizes, the machines or the candidate.
+**In two steps. Written on 26 December 2026, 10:46 UTC, before the first judging hand.** Our own two strangers' files wait for the owner's computer, and nobody knows for how long. So the rest is read once before them. The first page can only say no early, or tell the owner where the exam stands. **It makes nothing easier, and it changes nothing:** not the settings, the sizes, the machines or the candidate.
 
 **Before both:** all rows lie in `kit/rows/` on `claude/exam-thinker-1`, one archive a part and share, from every machine's branch. `python3 kit.py times` says that every part is whole and that what was played twice came out the same. A row that is missing or came out different means no page at all.
 

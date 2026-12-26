@@ -435,6 +435,36 @@ def test_a_file_may_come_in_its_small_form_and_no_other(cfg, tmp_path, monkeypat
     assert "passes" in K.page(whole, got) and "small form" not in K.page(whole, got)
 
 
+def test_the_first_page_can_say_no_and_never_yes(cfg):
+    """Before our own two strangers have played: written down in the kit's README before the first judging hand."""
+    def pages(better, spread=1.2, change=None):
+        whole, got = rows(cfg, better, spread=spread)
+        change and change(got)
+        few = {n: x for n, x in got.items() if K.parts(whole)[n]["table"] not in K.OURS}
+        assert K.page(whole, few).startswith("**No verdict"), "the verdict waits for every row"
+        assert "have played" in K.page(whole, got, True).split("\n")[0], "with every row there is only the last page"
+        text = K.page(whole, few, True)
+        assert "small" not in text.split("bb/100 that search adds")[-1] and "second (" not in text
+        return text, K.page(whole, got)
+    first = lambda *x, **y: (lambda t: (t.split("\n")[0], t.split("\n")[4]))(pages(*x, **y)[0])
+    late = {"small": 2.0, "second": 2.0}
+    for better, spread, word in (({"strong": 2.0}, 1.2, "ready to adopt, strangers missing"), ({}, 1.2, "still open"), ({"strong": 2.0, "amateur": -5.0}, 1.2, "failed for good"),
+                                 ({"strong": 2.0, "wide-t": 30.0}, 1.2, "failed for good"), ({"strong": 2.0, "fcpa6": 9.0}, 1.2, "failed for good"),
+                                 ({"copies": -4.0, "bot": -4.0, **late}, 1.2, "failed for good"), ({"alone": 4.0, "strong": 2.0}, 1.2, "failed for good"),
+                                 ({"copies": -0.7, "bot": -0.7, **late}, 1.2, "still open")):
+        top, said = first(better, spread)
+        assert top == "# NOT THE LAST WORD: our own two strangers haven't played" and f"): {word}" in said, (better, said)
+        assert "passes" not in said and "adopted on" not in said
+    # What fails for good by a line that has all its rows is refused by the last page too.
+    for better in ({"strong": 2.0, "amateur": -5.0}, {"strong": 2.0, "wide-t": 30.0}, {"strong": 2.0, "fcpa6": 9.0}):
+        assert "): don't adopt" in pages(better)[1]
+    # And one that is ready without them may still fall with them.
+    text, last = pages({"copies": 2.0, "bot": 2.0, "small": -9.0, "second": -9.0})
+    assert "): ready to adopt, strangers missing" in text and "): don't adopt" in last
+    sick = pages({"strong": 2.0}, change=lambda got: [r["arms"][0].update(chips=9e6) for r in got["check-weak"][1].values()])[0]
+    assert "): the exam says nothing" in sick
+
+
 def test_a_part_whose_file_is_missing_waits_and_stops_nobody_else(cfg, tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("W", str(tmp_path))
     monkeypatch.setenv("SHARE", "1/1")
