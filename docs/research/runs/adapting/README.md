@@ -12,6 +12,8 @@ The owner's question of 26 December 2026: "How much does performance decline whe
 
 **It doesn't take a hundred thousand hands if somebody tells you. Five ordinary players who bet one big blind whenever they would have checked after the flop turn our file's +22 bb/100 into -9** ([below](#ordinary-people-who-are-told)).
 
+**The tiny bet can be mended for free, by reading it as a check** ([below](#a-free-mend-for-the-tiny-bets)). After that a learner who may use foreign sizes only after the flop wins 41 instead of 257.
+
 One learner sits against five of `big-tree`'s file, 100 big blinds, no rake, without the council. What the learner wins, in bb/100, when it has stopped learning and is judged:
 
 | Hands of experience | Only our file's bet sizes | Any of many bet sizes | Trainings each |
@@ -43,6 +45,21 @@ The same two learners (many sizes, their play frozen) against five of the whole 
 - **Against the long learner it takes away a quarter.** He still wins 85 bb/100 from each of our five seats.
 - **This is the kind side of the question.** Both learned against the file and had never met a council. Somebody who learns from the whole bot would find what is still open there. How much isn't measured: the council remembers its table, so the learner's fast practice table can't seat it.
 
+## A free mend for the tiny bets
+
+**The file's reading of a tiny bet can be mended without training anything, and that closes most of the hole after the flop.** The rule reads the first bet of a street after the flop as a check if it lies nearer to a check than to the smallest bet that the file knows (about a third of the pot, so the border is about a seventh). The file then calls it where it would have checked, raises where it would have bet, and doesn't fold. In a name: `read=never-all-in+near-all-in+tiny-check` (`ReadRules::tiny_check` in `engine/crates/blueprint/src/table_play.rs`, off unless named, with a test). Whoever only makes bets that the file knows never meets the rule.
+
+New learners, one million hands each against five of the mended file, two trainings, judged on the same 300,000 hands as all others (step M, read at 05:56 UTC), bb/100:
+
+| Foreign sizes allowed | They win from the file as it is | From the file with the rule |
+| --- | --- | --- |
+| Only after the flop | +257 ± 4 | **+41 ± 4** |
+| Everywhere | +488 ± 9 | **+360 ± 19** |
+
+- **What is left is mostly the big raises before the flop.** They need answers that the file doesn't have, so they need training.
+- With its likeliest move only, the learner wins 68 ± 3 and 416 ± 16 from the mended file (281 and 524 from the file as it is).
+- **It is a proposal. Nothing is adopted by this page.** The same rule with ordinary people, and in the whole best bot with its council, is being counted. In practice (100 sessions) ordinary people who were told of the tiny bet cost the mended file 4 ± 3 instead of 30 ± 3, and from people who play as always it won what the file wins (+25.0 and +25.1).
+
 ## Ordinary people who are told
 
 **One sentence is enough: "after the flop, bet one big blind instead of checking". Ordinary people who do nothing else differently take 31 bb/100 from our file, more than it wins from them.** The big raises, told alone, bring them almost nothing.
@@ -61,7 +78,7 @@ The folk (invented people made from 1,664 real ones), 2,000 sessions of 1,000 ha
 | Only one of the five makes tiny bets and big raises | +9.4 ± 0.8 | -12.6 ± 0.5 |
 
 - **Why the tiny bet is worth so much:** our file reads a bet of one big blind as a third of the pot and folds as often as against that. The one who bets pays one blind and wins the pot each time. They need no good cards, no judgement and no knowledge of our file.
-- **It is the first thing to mend.** It costs more against ordinary people than anything else on this page, and it may happen by accident: some people do make such bets. How often real ones do isn't looked at here; the folk's own bets are in the first row.
+- **It is the first thing to mend, and [the mend is free](#a-free-mend-for-the-tiny-bets).** It costs more against ordinary people than anything else on this page, and it may happen by accident: some people do make such bets. How often real ones do isn't looked at here; the folk's own bets are in the first row.
 - **Not said yet:** whether the council notices. The same people play against the whole best bot next.
 
 ## What the learner does
@@ -117,7 +134,7 @@ A frozen play that is cut plays worse than one that learned with the smaller siz
 
 **The largest single piece: tiny bets.** The learner bets the least that is allowed into big pots: on the turn about 20 times in 100 hands, into 94 big blinds on average, and everybody folds at once 26 times in 100. Nobody should fold a quarter of the time to a bet that costs almost nothing. Our file does, because its smallest bet after the flop is about a third of the pot and it reads every smaller one as that (`read_action` in `engine/crates/blueprint/src/table_play.rs`). A quarter is the right share of folds against a third of the pot.
 
-**In practice, on 20,000 hands, that is almost everything this learner has:** with its bets and raises under a tenth of the pot turned into checks and calls, and nothing else changed, it loses 64 ± 38 instead of winning 593 ± 30. It had never learned to do without them, so a new learner would find other ways. Step L of the plan measures what is left when the file answers tiny bets sensibly.
+**In practice, on 20,000 hands, that is almost everything this learner has:** with its bets and raises under a tenth of the pot turned into checks and calls, and nothing else changed, it loses 64 ± 38 instead of winning 593 ± 30. It had never learned to do without them, so a new learner would find other ways. What is left when the file answers tiny bets sensibly: [below](#a-free-mend-for-the-tiny-bets).
 
 ## What this doesn't say yet
 
