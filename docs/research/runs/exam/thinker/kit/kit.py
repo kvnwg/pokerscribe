@@ -798,12 +798,13 @@ def beside_rival(cfg, by=None, first=False):
         return has
     if "case" in (by or {}):
         return has + [f"In this case today's best is {by['case']}.", ""]
+    written = f" ({by['against']})" if "against" in (by or {}) else ""
     if first and best_of(cfg) == "council":
-        return has + [f"On this first page today's best is the bot without search, because `{cfg['rival']}` hasn't passed its own exam yet{f" ({by['against']})" if 'against' in (by or {}) else ''}. The last page of "
+        return has + [f"On this first page today's best is the bot without search, because `{cfg['rival']}` hasn't passed its own exam yet{written}. The last page of "
                       f"`{cfg['rival']}`'s exam is read before the last page of this one, and it alone decides whom that one is held against: `{cfg['rival']}` if it passes there, the bot without search if it "
                       "doesn't, whatever stands here.", ""]
     return has + [f"Today's best is {'`' + cfg['rival'] + '`, the thinker that sat its exam before this one' if best_of(cfg) == 'rival' else 'the bot without search'}. That follows from the last page of `{cfg['rival']}`'s own exam alone, and nothing on a page of this one could change it. Written into the settings before this page was "
-                  f"read{f" ({by['against']})" if 'against' in (by or {}) else ''}.", ""]
+                  f"read{written}.", ""]
 
 
 def against_the_other(cfg, figs):
@@ -837,7 +838,9 @@ def page(cfg, got, first=False, by=None):
         said, why = "don't adopt", [f"the first page refused it for good, and that stays: {w}" for w in before] + [w for w in why if w not in before]
     hands = lambda n: f"{all_[n]['sessions'] * all_[n]['hands']:,}"
     tries = cfg["tries before"]
-    other = [f"Both bots read the others' bets by `{cfg['read']}`. What is known about {'the bot without search' if cfg.get('rival') else "today's best"} over the fixed file, and about `cut` and the attackers, was played with `{cfg['known']['read']}`"
+    whose = "the bot without search" if cfg.get("rival") else "today's best"
+    try_ = (f"Try number {len(tries) + 1} of a bot that thinks" if cfg.get("rival") else f"This bot's try number {len(tries) + 1}") + ". Before it: " + "; ".join(tries) + "." if tries else "This bot's first try."
+    other = [f"Both bots read the others' bets by `{cfg['read']}`. What is known about {whose} over the fixed file, and about `cut` and the attackers, was played with `{cfg['known']['read']}`"
              + (" and without the big-raise patch." if patched(cfg) else "."), ""] if cfg["read"] != cfg["known"]["read"] else []
     from_ = sorted({h["commit"] for hs, _ in got.values() for h in hs if "commit" in h})
     commits = [f"Played from commit {' and '.join(from_)} on every machine, by programs built from it.", ""] if from_ else []
@@ -845,7 +848,7 @@ def page(cfg, got, first=False, by=None):
     commits += [f"{' and '.join(f'`{n}` ({small_forms(n)[0][:8]}...)' for n in as_small)} sat in the small form of the file, named after the exam had begun and before any hand of its own parts.", ""] if as_small else []
     word = headline(cfg, said) if not first else said + (f", but {', and '.join(beside_it(cfg))}" if said.startswith("ready") and beside_it(cfg) else "")
     lines = top + [f"# The exam of our best bot with search (`{cfg['candidate']}`): {word}", "", *commits, *holes(cfg, figs), "", *beside(cfg, figs), "", *other, "Why this verdict:", "", *[f"- {w}" for w in why], "",
-                   "This bot's first try." if not tries else f"{'Try number ' + str(len(tries) + 1) + ' of a bot that thinks' if cfg.get('rival') else f"This bot's try number {len(tries) + 1}"}. Before it: " + "; ".join(tries) + ".", "",
+                   try_, "",
                    *of_the_second(cfg, figs, said, first, by), *beside_rival(cfg, by, first), "bb/100 that search adds to our best bot in the same seat on the same cards, one standard error after the ±." if best_of(cfg) == "council" else
                    "bb/100 that this bot wins more than today's best in the same seat on the same cards, one standard error after the ±.", "",
                    "| Five of | Hands a test | Test 1 | Test 2 | Both | In plain chips, both |", "| --- | --- | --- | --- | --- | --- |"]
