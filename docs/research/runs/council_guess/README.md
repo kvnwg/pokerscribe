@@ -217,6 +217,8 @@ PART=folk FROM=3350 TO=3500 setsid nohup bash ~/council-guess-every/docs/researc
 STRANGER=.../B-small.plcp STRANGER_CARDS=.../buckets-200 PART=strangers FROM=3200 TO=3400 setsid nohup bash ~/council-guess-every/docs/research/runs/council_guess/every.sh > ~/council-guess-every.txt 2>&1 < /dev/null &   # 13
 ```
 
+Taken: 8 by claude/cheaper-safety-1 (since 22:11 UTC). Checked from a fresh checkout of `d2c4cd9fd`: it builds in two minutes and its practice sessions at `learned` and `gut` come out as on the first machine.
+
 `PART=strangers` needs the outside bot's file too (`STRANGER=.../B-small.plcp STRANGER_CARDS=.../buckets-200`), which only a few machines have.
 
 **How long the river question takes, on four cores** (from one practice session a table on a machine that was busy with the exam, so rather too much): `formula` 1.1 hours, `amateur` 1.4, `learned` 1.1, `gut` 1.2, `folk` 1.0. All on one machine: about 6 hours.
