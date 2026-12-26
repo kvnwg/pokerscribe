@@ -2,13 +2,15 @@
 
 **Written on 26 December 2026 at 14:40 UTC, before anything here was trained.** It adopts nothing and stops nothing. The rule that chooses the cards stays the one of [`../../shared_tree/FINER_FIVE.md`](../../shared_tree/FINER_FIVE.md). This page puts one more figure beside its answer.
 
-**So far (16:29 UTC, 26 December): no objection to `flopturn`, and none to `flop`. The attacker wins a little less from both than from 200 groups.** `FINER_FIVE.md` asked besides whether `turn` (200 / 550 / 200) is better still: no (16:38 UTC), `flopturn` stays, and only that row is played on. bb/100 for one seat, 200,000 deals, the same for every file:
+**So far (16:42 UTC, 26 December): no objection to `flopturn`, and none to `flop`. The attacker wins a little less from both than from 200 groups.** `FINER_FIVE.md` asked besides whether `turn` (200 / 550 / 200) is better still: no (16:38 UTC), `flopturn` stays, and only that row is played on. bb/100 for one seat, 200,000 deals, the same for every file:
 
 | After 20 million rounds | fcpa6 wins outright | More than from `k200` |
 | --- | --- | --- |
 | `k200`, 200 groups on every street | 90.96 ± 0.89 | |
 | **`flop`**, 1,000 on the flop | 89.87 ± 0.89 | **-1.10 ± 0.86**, one training each |
 | **`flopturn`**, 1,000 on the flop, 550 on the turn | 88.87 ± 0.88 | **-2.09 ± 0.88**, one training each |
+| `flopturn`, a second machine's pair, 100,000 other deals | on its page | **-3.5 ± 1.2** (16:39 UTC, `../../shared_tree/FINER_FIVE.md`) |
+| **`flopturn`, both pairs together** | | **-2.6 ± 0.7** |
 | `turn`, a second machine's pair, 100,000 other deals | on its page | **-0.5 ± 1.2** (16:36 UTC, `../../shared_tree/FINER_FIVE.md`) |
 
 - **Why less?** Not shown. The likeliest reason is that a file with finer cards is simply the better one here (+0.46 ± 0.11 among strangers).

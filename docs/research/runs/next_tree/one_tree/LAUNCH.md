@@ -387,7 +387,7 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 
 ## Part F. `five` with finer card groups
 
-**Only with the row that `../../shared_tree/FINER_FIVE.md` names** (**`flopturn`**, 15:47 UTC, and it stayed ahead of `turn` at 16:38). The commands below are for `flopturn`. **The copy of this page on the Mac (`cea54d6bd`) still has `flop` in them as an example. Copied from there they would buy the wrong cards.** **The training keeps its machine, its disk and its cap of $6.50. The check for holes doesn't:** it needs a larger machine and a higher cap, and that is the owner's word (the last table here).
+**Only with the row that `../../shared_tree/FINER_FIVE.md` names** (**`flopturn`** or none: its last reading comes by 17:15 UTC. If it says 200 groups, this part is empty paper: parts A to E). The commands below are for `flopturn`. **The copy of this page on the Mac (`cea54d6bd`) still has `flop` in them as an example. Copied from there they would buy the wrong cards.** **The training keeps its machine, its disk and its cap of $6.50. The check for holes doesn't:** it needs a larger machine and a higher cap, and that is the owner's word (the last table here).
 
 | | 200 / 200 / 200 | `flop` | `flopturn` | `flopriver` | `turn` |
 | --- | --- | --- | --- | --- | --- |
