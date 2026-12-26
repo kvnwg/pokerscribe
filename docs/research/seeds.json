@@ -1306,7 +1306,7 @@
       "name": "search-speed",
       "milestone": "later",
       "seeds": [1319781, 1319790],
-      "use": "Making the search on the flop, turn and river faster with the same answers (docs/research/runs/search_speed/README.md, $0): 1,319,781 the hands on which the old and the new engine must answer the same, 1,319,782 the hands of the clock, 1,319,790 practice and the profile, never counted; the rest held. All hands are six copies of the lab's small file; no match is played and no version is judged. Given by the manager on 26 December, before any of them is used.",
+      "use": "Making the search on the flop, turn and river faster with the same answers (docs/research/runs/search_speed/README.md, $0): 1,319,781 the hands on which the old and the new engine must answer the same, 1,319,782 the hands of the clock, 1,319,783 the hands for the river alone, 1,319,790 practice and the profile, never counted; the rest held. All hands are six copies of the lab's small file; no match is played and no version is judged. Given by the manager on 26 December, before any of them is used.",
       "registered_in": "docs/research/runs/search_speed/README.md",
       "date": "2026-12-26"
     },

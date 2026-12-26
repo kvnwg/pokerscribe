@@ -1,0 +1,4 @@
+2000 sessions; illegal 0
+week still +33.3 ± 1.2 tiny +12.2 ± 1.1 change -21.0 ± 0.9
+file still +21.9 ± 0.8 tiny -9.2 ± 0.7 change -31.1 ± 0.7
+week less file: still +11.3 ± 1.2 tiny +21.4 ± 1.1 difference of changes +10.1 ± 1.1
