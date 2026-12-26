@@ -1,0 +1,28 @@
+--- a/engine/crates/council/examples/practise.rs
++++ b/engine/crates/council/examples/practise.rs
+@@ -107,15 +107,24 @@
+     stops.sort();
+     stops.reverse();
+     let mut by_time = until <= 0.0;
++    // FILES_AT=NAME=SECONDS,...: files on the way, by the clock (`docs/research/runs/next_tree/longer/PLAN.md`).
++    let on_the_way = std::env::var("FILES_AT").unwrap_or_default();
++    let mut on_the_way: Vec<(f64, &str)> = on_the_way.split(',').filter_map(|x| x.split_once('=')).map(|(name, at)| (at.parse().expect("FILES_AT"), name)).collect();
++    on_the_way.sort_by(|a, b| b.0.total_cmp(&a.0));
+     while !(stops.is_empty() && by_time) {
+         let t = Instant::now();
+-        let left = if by_time { 60.0 } else { (until - seconds).min(60.0) };
++        let next = on_the_way.last().map_or(until, |x| x.0.min(until));
++        let left = if by_time { 60.0 } else { (next - seconds).clamp(1.0, 60.0) };
+         s.train_for(stops.last().map_or(u64::MAX, |x| x.0), Duration::from_secs_f64(left));
+         seconds += t.elapsed().as_secs_f64();
+         while let Some(&(_, name)) = stops.last().filter(|x| s.iterations() >= x.0) {
+             stops.pop();
+             save(&s, &spec, &buckets, seconds, &format!("{}-{name}", a[7]));
+         }
++        while let Some(&(_, name)) = on_the_way.last().filter(|x| !by_time && seconds >= x.0 - 0.5) {
++            on_the_way.pop();
++            save(&s, &spec, &buckets, seconds, &format!("{}-{name}", a[7]));
++        }
+         // The machine has little room left before the time is up: the file is written with what it has, instead of being killed.
+         let field = |file: &str, name: &str| {
+             let text = std::fs::read_to_string(file).unwrap_or_default();
