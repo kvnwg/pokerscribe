@@ -1,5 +1,8 @@
 SEARCH REVIEW 1: the new leaf values are right and nothing peeks. Four things throw away what search should win: the turn's shortcut, too few draws, the file's stacks after a foreign bet, and stops that are too loose. All four are cheap to mend before the first counted hand. Then the plan needs a reading rule and the attackers
 
+**News, 01:20 UTC, for whoever picks the turn's setting now:** the rule in `programs/settings_rule.md` ("at most 0.5% worse than the full solve on 20 turns, `search quality --checks a`") **can't see what the turn's shortcut costs.** That check plays every setting against one solved opponent who stays as he is. He can't use what a setting leaves open. On the
+first lab turn the finer shortcut is 0.1 behind the full solve there, and 1.4 behind when the opponent may answer. Even the old `48/16/c200` with the loose stop would just pass there (0.49). Section 8 has the table and what to do.
+
 **The full page, 00:59 UTC.** It replaces the warnings of 23:40 and 00:17.
 
 By the independent reviewer, 26 December 2026. State of the branch: `9105f4edc`, 00:29 UTC. $0. ± is one standard error. "Gives up" is what a perfect opponent wins from the play, in % of the pot. My lab file has 20 card groups, the plan's have 60 and 200.
@@ -140,3 +143,22 @@ So the leaf model costs about 1.1 ± 0.2 on the flop, and no number of cards win
 - **"Gives up" is the worst case.** An ordinary stranger wins less from a fault than a perfect one. So these figures say which setting is better, not how many bb/100 it is worth.
 - On the flop the judge lets both players go on in one of the file's four versions after the turn card. It can't see what is wrong with that model itself. The small game can. It has only four flops, and its answers are known to about ± 1.
 - Another file than yours, 20 card groups, copies of itself at the table, and few flops. The order of the settings was the same on nearly every flop. The sizes may differ on 200 groups.
+
+## 8. A second look, 26 December, 01:20 UTC
+
+State: `681bcdecf`, 01:05 UTC. All eight points of section 1 are taken or answered. What I checked again:
+
+- **The real chips are in, and right.** I wrote a stricter test: after a raise the file doesn't know, drawn pairs of hands are played out move by move on the real hand, by the rules alone, and must give the leaf's value. The helper's version passes (`review/real_chips_test.patch`, ready to add to `tests/live.rs`).
+- **The setting on the flop** was judged on 21 flops of `big-tree` itself. The order is the one on my lab file, and the sizes are close: the file 10.3 there and 9.7 here, `98/8/s60` 2.5 and 2.5 (the judges differ a little, see section 3). So my lab file wasn't an odd one out.
+- **The turn's rule asks the wrong judge**, see the news at the top.
+- **Two rules on two pages.** `README.md`, section 3, still says that search must win at **both** strangers. `PLAN.md` says `outside` decides alone. Mend the page before a row is opened, or somebody can pick the rule afterwards.
+
+**The turn's two judges.** First of six lab turns, the rest follow here within the hour:
+
+| On the turn, behind the full solve at 2% | The opponent stays as he is (check A) | The opponent may answer |
+| --- | --- | --- |
+| `48/400/s200`, stop at 0.4% | -0.1 | +0.7 |
+| `48/16/s60`, stop at 0.4% | +0.1 | +1.4 |
+| `48/16/s60`, stop at 2% | +0.4 | +1.9 |
+| `48/16/c200`, stop at 2% | +0.5 | +2.6 |
+| The file | +0.9 | +4.1 |

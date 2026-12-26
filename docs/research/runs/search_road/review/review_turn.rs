@@ -6,6 +6,8 @@
 //! less than in the free game is what the way gives up, in % of the pot. Ways: `48/16/c200` and so on, `end`: solved to the end of the
 //! hand, as the searcher did until now, `file`: the file's own play. `WAY@TARGET`: stopped at this share of the pot instead of the
 //! searcher's own (0.02), 1,000 rounds at most instead of 300. `--exact T`: how fine the judge's own solves are (0.0015).
+//! `--fixed 1`: beside it `against_fixed`, what the page's check A asks (`search quality --checks a`): the same play against the exact solve's other
+//! player, who can't adapt. Two more exact solves a turn.
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::Instant;
@@ -17,7 +19,7 @@ use search::live::How;
 use search::quality::hands::file_probs;
 use search::quality::spots::{collect, SpotKind};
 use search::six::{Search6, SixSettings};
-use search::solve::{solve_street_values, solve_street_with, Extras, Inputs, StreetSolve};
+use search::solve::{solve_street_values, solve_street_with, Extras, Inputs, Score, StreetSolve};
 use search::street::{pot_seats, Kind};
 use search::Load;
 use serde_json::{json, Value};
@@ -63,6 +65,7 @@ fn main() {
         let exact = solve_street_values(menus, &fine, &inputs(Vec::new())).unwrap();
         let (free, exact_s) = (shares(&exact, w), t0.elapsed().as_secs_f64());
         let mut lines = serde_json::Map::new();
+        let mut plays: Vec<(String, Vec<Vec<f32>>)> = Vec::new();
         for way in ["exact".to_string()].iter().chain(&ways) {
             let t0 = Instant::now();
             let (strategy, leaves): (Vec<Vec<f32>>, [usize; 2]) = match way.as_str() {
@@ -108,6 +111,21 @@ fn main() {
             });
             eprintln!("  {way}: gives up {up:.2?} in {way_s:.2} s, {leaves:?} leaves by table and checked down");
             lines.insert(way.clone(), json!({"gives_up": up, "seconds": way_s, "leaves": leaves}));
+            plays.push((way.clone(), strategy));
+        }
+        if get("fixed", 0) == 1 {
+            // A row of the other player's nodes isn't read, and the solve is the exact one again.
+            let all: Vec<Vec<Vec<f32>>> = plays.iter().map(|p| p.1.clone()).collect();
+            let lost = [0, 1].map(|player| {
+                let extras = Extras { score: Some(Score { player, plays: &all }), ..Extras::default() };
+                let s = solve_street_with(&*agent.bp, None, &extras, menus, &fine, &inputs(Vec::new()), None).unwrap().scores.unwrap();
+                s.plays.iter().map(|x| 100.0 * (s.best - x) / pot).collect::<Vec<f64>>()
+            });
+            for (i, (way, _)) in plays.iter().enumerate() {
+                let two = [lost[0][i], lost[1][i]];
+                eprintln!("  {way}: against a fixed opponent {two:.2?}");
+                lines[way]["against_fixed"] = json!(two);
+            }
         }
         let line: Value = json!({"deal": spot.deal, "pot": pot, "searcher": me, "exact_seconds": exact_s, "exact_iterations": exact.iterations,
             "exact_exploitability": exact.exploitability, "shares": free, "ways": lines});
