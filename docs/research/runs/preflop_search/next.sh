@@ -35,15 +35,16 @@ case $STEP in
     esac; done;;
   check)
     [ -s "$PATCH" ] || { echo "no patch at $PATCH"; exit 1; }
-    F="$PATCH?from=1.6"
+    F="$PATCH?from=1.6"; mkdir -p "$OUT/made"; echo "$(date -u +%FT%TZ) $WHAT" >> "$OUT/made/$(sha256sum "$PATCH" | cut -c1-64)" # Which patch it was: `read` wants one and the same
     for w in $WHAT; do case $w in
       copies) L=$HOME_OF WHO=patch FOLDER=weak PATCH=$F PARTS=copies COPIES_SEED=1319856 bash "$D/match.sh";;
       weak) L=$HOME_OF WHO=patch FOLDER=weak PATCH=$F PARTS=weak WEAK_SEED=1319855 W=${W:-1000} bash "$D/match.sh";;
       outside) OUT=$HOME_OF/outside PATCH=$F SEED=1319857 N=${N:-300} bash "$D/judge.sh";;
       learners) learners plain none; learners patched "$F";;
       attack) OUT=$HOME_OF/attack PATCH=$PATCH FORMS=from=1.6 SETTINGS=wide-t WIDE=${WIDE:-22000} WIDE_SEED=1319859 bash "$D/attack.sh";;
-      council) # The hands that the second reading of part 7 needed, by kind.
-        for k in amateur:160 learned:120 formula:60; do OUT=$HOME_OF/council PATCH=$PATCH FROM=1.6 FORKS=$X/forks SEED=1319860 KINDS=${k%:*} COUNT=${COUNCIL:-${k#*:}} MINUTES=600 PAIRS=100 bash "$D/council.sh"; done;;
+      council | council:*) # The hands that the second reading of part 7 needed, by kind. council:amateur is that kind alone.
+        for k in amateur:160 learned:120 formula:60; do case $w in council | "council:${k%:*}") ;; *) continue;; esac
+          OUT=$HOME_OF/council PATCH=$PATCH FROM=1.6 FORKS=$X/forks SEED=1319860 KINDS=${k%:*} COUNT=${COUNCIL:-${k#*:}} MINUTES=600 PAIRS=100 bash "$D/council.sh"; done;;
       *) echo "no question $w"; exit 2;;
     esac; done;;
   read) python3 "$D/read.py" rule "$OUT";;

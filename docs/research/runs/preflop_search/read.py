@@ -191,6 +191,9 @@ def rule(folder):
     if there("match/weak/copies-five.jsonl"):
         rows = load(f"{folder}/match/weak/copies-five.jsonl"); n = sum(p[2] for r in rows for p in r["arms"][0]["piles"])
         says("5. among copies", f"{n:.0f} forks in {sum(r['hands'] for r in rows):,} hands", "none", n == 0, sum(r["hands"] for r in rows), 40_000)
+    made = sorted(os.listdir(os.path.join(folder, "made"))) if os.path.isdir(os.path.join(folder, "made")) else []
+    print(f"the patch: sha256 {', '.join(m[:16] for m in made) or 'not noted'}")
+    if len(made) > 1: said = [None]; print("These rows come from different patches, so they aren't read together.")
     print("THE PATCH " + ("DOES NOT PASS" if False in said else "PASSES" if all(said) else "isn't judged yet"))
 
 
