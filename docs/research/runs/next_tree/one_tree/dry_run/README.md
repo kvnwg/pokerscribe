@@ -1,5 +1,7 @@
 # The dry run of the one tree's training ($0, 26 December 2026, 06:51 to 07:46 UTC)
 
+**This page is `six`'s run, and `six` is out since 09:10 UTC** (`../README.md`, top). `wide` runs at about 10:47 to 11:20 UTC, a short look at `five` on the real trainer follows it (`start.py`), and `five`'s whole run comes at about 14:20, beside the last games of the finer-cards test.
+
 **Passed with `six`, from start to end, on the second try.** The first try found a real fault, which would have cost the whole training after a Spot stop (below). It is mended and tested.
 
 The whole job ran on the real engine (`claude/shared-tree-1`, commit 4354ad421) under the real cloud supervisor, in a container with 4 threads. The program was built from the very bytes that `tools/cloud` uploads, with its command.

@@ -18,8 +18,7 @@ from tools.full_size import one_tree as MC
 from tools.full_size.tests import test_weak_seats as W
 
 FOLDER = os.path.dirname(MC.FORM)
-SIX = {"form": "six", "reading": "a page"}
-FORMS = [{**SIX, "form": x} for x in ("six", "wide")]
+FIVE, SIX, WIDE = FORMS = [{"form": x, "reading": "a page"} for x in ("five", "six", "wide")]
 AT = N.LENGTH["short"]["at"]
 each = pytest.mark.parametrize("f", FORMS, ids=lambda f: f["form"])
 
@@ -41,7 +40,7 @@ def chosen(tmp_path, monkeypatch, f):
 
 @pytest.fixture
 def machine(tmp_path, monkeypatch):
-    chosen(tmp_path, monkeypatch, SIX)
+    chosen(tmp_path, monkeypatch, FIVE)
     return Machine(str(tmp_path))
 
 
@@ -49,7 +48,7 @@ def machine(tmp_path, monkeypatch):
 def trees(tmp_path, monkeypatch):
     """The lab's page, as it has to be."""
     path = tmp_path / "trees.txt"
-    path.write_text(f"mwi own six-mwi\nsix spr13 {MC.SIX}\nwide own {N.WIDE}\n")
+    path.write_text(f"mwi own six-mwi\nsix spr13 {MC.SIX}\nfive spr13 {MC.FIVE}\nwide own {N.WIDE}\n")
     monkeypatch.setattr(MC, "TREES", str(path))
     return path
 
@@ -67,7 +66,7 @@ def prepare():
 def test_it_is_the_next_trees_training_but_for_the_tree_and_what_hangs_on_it(f):
     x, new, old = MC.FORMS[f["form"]], MC.plan(f), N.plan({"form": "wide", "length": "short", "reading": "a page"})
     a, b = new["training"]["trainer"], old["training"]["trainer"]
-    assert a["spec"].pop("share", None) == {"six": "spr13", "wide": None}[f["form"]] and "share" not in b["spec"]
+    assert a["spec"].pop("share", None) == {"five": "spr13", "six": "spr13", "wide": None}[f["form"]] and "share" not in b["spec"]
     assert a["spec"].pop("menu") == "spec:" + x["menu"] and b["spec"].pop("menu") == "spec:" + N.WIDE
     assert a["spec"]["training"].pop("seed") == 1319721 and b["spec"]["training"].pop("seed")
     assert (a.pop("every_minutes"), b.pop("every_minutes")) == (x["every"], 50.0)
@@ -79,11 +78,11 @@ def test_it_is_the_next_trees_training_but_for_the_tree_and_what_hangs_on_it(f):
 
 def test_wide_is_the_next_trees_own_kit_again():
     """The last fallback: the same menu, places, machine, time and price as in ../full_size, which had its dry run and two readers."""
-    a, b = MC.plan(FORMS[1]), N.plan({"form": "wide", "length": "short", "reading": "a page"})
+    a, b = MC.plan(WIDE), N.plan({"form": "wide", "length": "short", "reading": "a page"})
     assert {k: v for k, v in a["training"].items() if k != "trainer"} == {k: v for k, v in b["training"].items() if k != "trainer"}
-    assert (a["memory"], a["match_threads"], a["slots"]) == (b["memory"], b["match_threads"], b["slots"]) and MC.cap(FORMS[1]) == N.LENGTH["short"]["cap"]
+    assert (a["memory"], a["match_threads"], a["slots"]) == (b["memory"], b["match_threads"], b["slots"]) and MC.cap(WIDE) == N.LENGTH["short"]["cap"]
     old = cloud.load(os.path.join(MC.K.RUNS, "next_tree", "full_size", "cloud-next-tree-1.env.example"), environ={}, require_file=True)
-    for k, v in MC.env(FORMS[1]).items():
+    for k, v in MC.env(WIDE).items():
         assert k in ("BUDGET_USD", "CHECKPOINT_GB") or str(old.values[k]) == str(type(old.values[k])(v)), k
 
 
@@ -93,6 +92,11 @@ def test_six_has_the_sizes_that_the_page_says():
     assert set(a) == {x.split("=")[0] for x in N.WIDE.split(" ")}
     assert a == {**a, "pre_hu": "2.5x+1.5l,6x+1.5l," + raises, "pre_mw": "2.5x+1.5l,6x+1.5l," + raises, "open_sb": "3x+1.5l,6x+1.5l,a", "limp": "merged",
                  "flop_hu": "0.33,0.5,0.75,1,1.5,a/0.75,a/a"}
+    # `five` is the same without the first raise to 6, and nothing else.
+    b = dict(x.split("=", 1) for x in MC.FIVE.split(" "))
+    assert b == {**a, "pre_hu": "2.5x+1.5l," + raises, "pre_mw": "2.5x+1.5l," + raises, "open_sb": "3x+1.5l,a"}
+    x, y = ({k: v for k, v in MC.FORMS[z].items() if k not in ("menu", "checkpoint", "files", "memory")} for z in ("five", "six"))
+    assert x == y       # and it has the limits, the machine and the cap that `six` had
 
 
 def test_the_places_are_the_engines_own_count():
@@ -100,9 +104,9 @@ def test_the_places_are_the_engines_own_count():
     with open(os.path.join(FOLDER, "counts.txt")) as x:
         said = {line.split(" ")[0]: json.loads(line[line.index("["):]) for line in x if "[" in line and not line.startswith("#")}
     assert {k: tuple(v) for k, v in said.items()} == MC.ACTIONS
-    want = {"six": 6012835315, "wide": 11379723991}
+    want = {"five": 5496955745, "six": 6012835315, "wide": 11379723991}
     assert {f["form"]: MC.plan(f)["training"]["places"] for f in FORMS} == want == {k: MC.places(k) for k in MC.FORMS}
-    assert {k: MC.places(k, 5) for k in MC.FORMS} == {"six": 604380640, "wide": 487469371}       # the dry runs' trees
+    assert {k: MC.places(k, 5) for k in MC.FORMS} == {"five": 425336075, "six": 604380640, "wide": 487469371}       # the dry runs' trees
 
 
 def test_the_committed_config_is_the_plan():
@@ -116,16 +120,16 @@ def test_no_launch_without_a_form_that_a_reading_chose_and_the_labs_own_tree(tre
     for f in ({"form": None, "reading": None}, {**SIX, "reading": None}):
         with pytest.raises(SystemExit, match="isn't chosen yet"):
             MC.launch(f)
-    with pytest.raises(SystemExit, match="a form out of six, wide"):
+    with pytest.raises(SystemExit, match="a form out of five, six, wide"):
         MC.launch({**SIX, "form": "lean"})
     whole = trees.read_text()
-    for wrong in (whole.replace("6x+1.5l", "5x+1.5l"), whole.replace("six spr13", "six own")):
+    for wrong in (whole.replace("five spr13 pre_hu=2.5x", "five spr13 pre_hu=2x"), whole.replace("five spr13", "five own"), whole.replace("six ", "seven ").replace("five ", "six ")):
         trees.write_text(wrong)
-        with pytest.raises(SystemExit, match="has no `six` with this kit's sharing and menu"):
-            MC.launch(SIX)
+        with pytest.raises(SystemExit, match="has no `five` with this kit's sharing and menu"):
+            MC.launch(FIVE)
     trees.unlink()
     with pytest.raises(SystemExit, match="the lab read another tree"):
-        MC.launch(SIX)
+        MC.launch(FIVE)
 
 
 def test_a_tree_that_stands_on_the_labs_page_is_this_kits():
@@ -168,9 +172,9 @@ def test_the_whole_run(tmp_path, monkeypatch, f):
 
 @each
 def test_a_trainer_with_another_tree_is_stopped_before_it_trains(tmp_path, monkeypatch, f):
-    """The other forms, big-tree's tree, and the same menu with a copy for every line: 13.2 billion places for `six`."""
+    """The other forms, big-tree's tree, and the same menu with a copy for every line: 13.2 billion places for `six`, 11.2 for `five` (12.1 as BR6 trains it)."""
     chosen(tmp_path, monkeypatch, f)
-    others = {MC.places(k) for k in MC.FORMS if k != f["form"]} | {8250834215} | {"six": {13210000000}, "wide": {5810000000}}[f["form"]]
+    others = {MC.places(k) for k in MC.FORMS if k != f["form"]} | {8250834215} | {"five": {11206732145, 12135781745}, "six": {13210000000}, "wide": {5810000000}}[f["form"]]
     for i, n in enumerate(sorted(others)):
         os.mkdir(tmp_path / str(i))
         machine = Machine(str(tmp_path / str(i)))
@@ -237,12 +241,12 @@ def settings(f, tmp_path):
 
 def test_the_committed_settings_are_the_first_forms(tmp_path):
     s = cloud.load(os.path.join(FOLDER, "cloud-one-tree-1.env.example"), environ={}, require_file=True)
-    assert s.values == {**settings(SIX, tmp_path).values} and MC.FIRST == "six"
+    assert s.values == {**settings(FIVE, tmp_path).values} and MC.FIRST == "five"
 
 
 def test_the_bucket_gets_everything_that_a_new_machine_needs(tmp_path):
     """The first dry run (26 December 2026): a shared tree's saved state is refused without the trainer's groups.json, and it wasn't uploaded."""
-    assert {"log.jsonl", "stages.jsonl", "groups.json", "one-tree-*.bps", "s1b-bp2-*"} == set(settings(SIX, tmp_path).artifact_patterns)
+    assert {"log.jsonl", "stages.jsonl", "groups.json", "one-tree-*.bps", "s1b-bp2-*"} == set(settings(FIVE, tmp_path).artifact_patterns)
 
 
 @each
@@ -260,11 +264,11 @@ def test_the_disk_and_the_memory_hold_it(tmp_path, f):
     assert c["memory"]["reserve_gb"] > 2 * places / 1e9 + fetched           # the three files, mapped
 
 
-# Of big-tree's rounds a second, one_tree/README.md, "Time and price". `wide` made 0.61 to 0.75 in the longer look's four pairs.
-SPEED = {"six": 0.69, "wide": 0.70}
+# Of big-tree's rounds a second, one_tree/README.md, "Time and price". `five` made 1.05 times `six`'s rounds on the same three machines. `wide` made 0.61 to 0.75 in the longer look's four pairs.
+SPEED = {"five": 0.72, "six": 0.69, "wide": 0.70}
 DEAREST = {"c4a-highcpu-64": 1.50, "c4a-standard-64": 1.74}         # what LAUNCH.md, step 4, lets through
 # Minutes before the last training is over: the build and the files, four starts of the trainer, two files with their matches and three files' attacks.
-BEFORE = {"six": 19 + 19 + 14 + 11, "wide": 19 + 27 + 9 + 7.5}
+BEFORE = {"five": 19 + 18 + 14 + 11, "six": 19 + 19 + 14 + 11, "wide": 19 + 27 + 9 + 7.5}
 
 
 @each
@@ -288,7 +292,7 @@ def test_the_time_and_the_price(tmp_path, f):
 @pytest.mark.parametrize("how, status", [("saves", 75), ("deaf", -9)])
 def test_a_trainer_that_hangs_is_ended_and_the_next_start_goes_on(machine, how, status):
     machine.cfg["training"]["quiet"] = 1
-    env = {"FAKE_PLACES": MC.places("six"), "FAKE_TIES": W.TIES, "FAKE_HANG": how}
+    env = {"FAKE_PLACES": MC.places("five"), "FAKE_TIES": W.TIES, "FAKE_HANG": how}
     r = machine.run(**env)
     assert r.returncode == 1 and f"the trainer exited with status {status}" in r.err and "SIGTERM" in r.err and ("SIGKILL" in r.err) == (how == "deaf")
     r = machine.run(**env)          # the supervisor's next start
@@ -300,7 +304,7 @@ def test_a_trainer_that_hangs_is_ended_and_the_next_start_goes_on(machine, how, 
 def test_a_trainer_that_waits_for_room_isnt_ended(machine):
     # It says so every minute (train.rs, wait_for_room), and an hour is the longest it waits: more than the quarter of an hour without a word.
     machine.cfg["training"]["quiet"] = 1
-    r = machine.run(FAKE_PLACES=MC.places("six"), FAKE_TIES=W.TIES, FAKE_HANG="waits")
+    r = machine.run(FAKE_PLACES=MC.places("five"), FAKE_TIES=W.TIES, FAKE_HANG="waits")
     assert r.returncode == 0 and "has said nothing" not in r.err, r.err
     assert machine.read("summary")["outcome"]["end"] == "trained"
 
