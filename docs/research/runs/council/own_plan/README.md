@@ -140,14 +140,14 @@ No sealed people, no held-out table, no judging seed. The blind kind `gut` isn't
 On a free machine, from the root of any checkout of this repository. The same command goes on after a stop.
 
 ```
-git fetch origin claude/cheaper-safety-1 && { [ -d ~/own-plan-3 ] || git worktree add --detach ~/own-plan-3 COMMIT; } && PART=formula bash ~/own-plan-3/docs/research/runs/council/own_plan/helper.sh
+git fetch origin claude/cheaper-safety-1 && { [ -d ~/own-plan-3 ] || git worktree add --detach ~/own-plan-3 952ebdcc9676a5f6d98e262374ebc3e490d98df7; } && PART=formula bash ~/own-plan-3/docs/research/runs/council/own_plan/helper.sh
 ```
 
 The others: `PART=amateur`, `PART=learned`, `PART=folk`, `PART=strong`, `PART=trick`, and last, if a machine is idle, `PART=live`. **The older command (`~/own-plan-2`) is out of date: nothing of it counts.** Two machines can share a part: `PART=formula FROM=0 TO=200` and `PART=formula FROM=200 TO=400`, or the attackers' 16 slots, `PART=trick FROM=0 TO=8` and `PART=trick FROM=8 TO=16`.
 
 - It needs `big-tree` at `~/bots/big-tree/strategy.bps` (or `BIG_FILE=`) and checks its fingerprint. The card groups are taken from `~/search-road` if they are there, otherwise made anew (10 minutes). `strong` also needs the outside bot's small file, from there or made anew (about an hour).
 - It has a checkout, a build and a folder of its own (`~/own-plan-3`, `~/own-plan-3-files`). If another count of hands runs on the machine, it waits. `NOWAIT=1` changes that: the results don't hang on the clock.
-- It first plays two practice sessions, never counted, and holds them against the rows of the first machine (`known/`). It says how many are the same and nothing about who won.
+- It first plays two practice sessions, never counted, and holds them against the rows of the first machine (`known/`). It says how many are the same and nothing about who won. (Tried from a clean checkout at `amateur`: 16 of 16.)
 - At the end the rows are packed unread in `docs/research/runs/council/own_plan/rows/PART/` of the checkout where the command was given. **Commit that folder on your own branch, first line "FIFTH PLAN, PART: played".**
 
 **Most useful first:** `trick`, `formula`, `amateur`, then `folk`, `learned`, `strong`, and `live` last.
