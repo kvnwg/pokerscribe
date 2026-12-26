@@ -314,20 +314,40 @@ with open(r.config()) as f:
     cfg = json.load(f)
 spec = r.trainer()["spec"]
 r.plain(spec)
-print(json.dumps([cfg, spec, r.JOB.__name__, r.KIT.__name__]))
+new, few = r.trainer()["spec"], [169, 300, 5, 5] if more else [169, 5, 5, 5]
+
+
+def info(spec, cards, points):      # what the engine's `info` prints of a file, as far as the checks read it: four card groups, the 169 hands before the flop first
+    return {"game": {"buckets": cards, "decision_points": points}, "slots": r.PLACES, "table": {k: spec[k] for k in ("menu", "share", "abstraction") if k in spec}}
+
+
+r.engine = os.path.join(root, "engine")
+with open(r.engine, "w") as f:
+    print("#!/bin/sh", "echo '" + json.dumps(info(spec, [169, 5, 5, 5], 19325402)) + "'", sep=chr(10), file=f)
+os.chmod(r.engine, 0o755)
+first, infos = [{"written_first": {"bytes": 12 * r.PLACES - 1000}}], [info(new, few, 28728732)] * 3
+r.checks(first, first, [], infos)
+for cards, folder in ([169, 6, 5, 5], new["abstraction"]), (few, "/elsewhere"):
+    try:
+        r.checks(first, first, [], infos[:2] + [info({**new, "abstraction": folder}, cards, 28728732)])
+    except AssertionError:
+        continue
+    raise SystemExit("a file with other card groups went through the checks")
+print(json.dumps([cfg, spec, r.JOB.__name__, r.KIT.__name__, r.report]))
 """ % os.path.join(T.FOLDER, "dry_run")
 
 
 @pytest.mark.parametrize("more", [[], ["own"]])
 def test_the_dry_runs_config_is_one_the_job_takes(tmp_path, more):
-    """With 5 card groups as ever, and with 300, 5 and 5 of the new file's own."""
+    """With 5 card groups as ever, and with 300, 5 and 5 of the new file's own. The checks at the run's end take the engine's own four numbers."""
     for x in ("k5", "own"):
         (tmp_path / x).mkdir()
         for t in finer.STREETS:
             (tmp_path / x / t).write_text(t + (x if t == "flop.abs" else ""))
     r = subprocess.run([T.sys.executable, "-c", DRY, str(tmp_path / "root"), str(tmp_path / "k5"), str(tmp_path / "own"), *more], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
-    cfg, plain, job, kit = json.loads(r.stdout)
+    cfg, plain, job, kit, report = json.loads(r.stdout)
+    assert (report["groups"], report["decision_points"]) == ([300, 5, 5] if more else [5, 5, 5], {"new": 28728732, "big-tree": 19325402})
     (FJ if more else J).check_config(cfg)
     assert (job, kit) == (("tools.full_size.finer_job", "tools.full_size.finer") if more else ("tools.full_size.job", "tools.full_size.one_tree"))
     assert cfg["training"]["places"] == (617719735 if more else 425336075) and cfg["training"]["trainer"]["spec"]["abstraction"] == str(tmp_path / ("own" if more else "k5"))
