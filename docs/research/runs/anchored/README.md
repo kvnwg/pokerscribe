@@ -194,6 +194,13 @@ an attacker has less to take. Of the two, the one with the higher figure at the 
   B: out if it is behind the file by 0.5 or more at one of the five other tables; the chosen one is the highest at the outside bot of what is still in; the stop counts it too.
 - For the same reason as the first point `amateur` is played first of the five other tables when choosing. It is where the quick thinker lost most. The rule stays as it was.
 
+- **05:14 UTC, before any confirming seed was opened: C is confirmed first and alone.** The manager asked for it, with an answer by 08:45 UTC, because C may go into the version that sits the exam. A and B were stopped after 750 of their 2,000 table numbers at the outside bot's table; they weren't read, and go on afterwards.
+  - C goes from its +0.88 ± 0.15 on the choosing seed straight to the confirming seeds, without the five other tables of the choosing step: the confirming seeds ask the same question more strictly. **The rule for a yes stays word for word.**
+  - The outside bot's table keeps its 4,000 table numbers (1,319,443). The five others get 1,000 each instead of 2,000 (1,319,444 to 448): in practice C's figure over the file had an error of 0.83 at `amateur` on 40 numbers, so about 0.17 on 1,000, enough for a line at -0.5. "Too short to say" still
+    allows as many again. Order: the outside bot, `amateur`, `formula`, `learned`, copies, the stranger (after its training).
+  - If a form of A or B later does better, it is confirmed on the held seeds 1,319,451 to 458, at 2.8 errors, as a second try.
+- **Said openly:** on 310 practice rivers of another seed (1,319,467) C was no better than today's search (-0.31 ± 0.55). That is 2 errors below the choosing seed's +0.88. The confirming seed decides.
+
 ## Checked on the way
 
 - **C plays in a program run of its own, on the same rivers.** The file's value is the same digit for digit in both runs; today's search differs by a few chips on a third of the rivers. The reason: the test lets the file play every line that comes up less than 2 times in 1,000 (`rare`), counted over all
