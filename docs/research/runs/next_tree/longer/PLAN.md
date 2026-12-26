@@ -169,7 +169,7 @@ sleep 20; tail -3 ~/night.txt      # says "build", or what is missing
 - `LAB=...` if the lab's folder isn't `~/next-tree-lab`.
 - **It checks first** that nothing else of the lab runs, that all files are there, 13 GB of memory and 25 GB of disk. If something is missing it stops within seconds and says what.
 - **If it says "another part of the lab still runs here":** since 22:52 UTC it names the program that it found. Before, a waiting command with a script's name in its own text was enough to stop it (machine 4 at 22:51). `git pull` and start again.
-- **If the disk is short:** it deletes no old file by itself. In the lab's folder these may go once the second lab is over: `files/mwi-*`, `files/wide-*`, `files/between-*` and `two/files/*`. **`files/lean-1.bps`, `files/third-1.bps`, `tables/k60s` and `b/` must stay.**
+- **If the disk is short:** it deletes no old file by itself. **Delete nothing in the lab's folder (taken back on 26 December, 06:40 UTC):** an earlier form of this line said that `files/mwi-*`, `files/wide-*` and others may go. They are needed again: `rich6` meets this look's finished `wide` and `mwi` on machines 2, 3 and 4 (`claude/shared-tree-1`). So `files/`, `longer/files/`, `tables/`, `b/` and every row stay.
 - It builds only the trainer (a small patch, `files_at.patch`, in its own copy) and uses the second lab's other programs.
 - **Detached, with `setsid nohup`, never as a session's own background task:** those are stopped after two hours, and a training that is cut off starts again from zero. A second command that only waits keeps the container awake.
 - Nothing else may run beside it. The same command goes on after a stop.

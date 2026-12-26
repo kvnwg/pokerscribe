@@ -56,6 +56,8 @@ A lab test: it adopts nothing, launches nothing and changes no rule. The plan be
 | The others, if everybody checked from the flop on | -309 ± 3 | -223 ± 15 | +86 ± 14 |
 | Betting on the flop, turn and river | +531 | +215 | **-316** |
 
+- **Which rule this is (noted 06:40 UTC):** `tiny-check` as it stands in commit `474efef0a` of `claude/people-kind-1`. It may have a fault in pots of three and more: if somebody checked before the tiny bet, he has to answer it after our game thinks the street is over, and from then on the file only checks and calls. Its author is looking at it. A mended rule could only do better than part C and B's last two rows, as I read it; the figures here are the unmended one's.
+- **There is a second free rule since** (`47b18a209`, same branch): the file folds less to bets smaller than any it knows, by their price. Against `big-tree` it closes the learner's hole after the flop completely (+257 before, -19 after). It isn't in the figures of this page.
 - **The rule helps the bigger tree more** (-162 against -124): the learner who loses the tiny bet has fewer other foreign bets to fall back on there.
 - **After the flop little is left to take from the bigger tree:** +215 for the bets, less the 223 that the learner pays to see flops with weak hands. As I read it, he keeps about what he wins before the flop. So the next size to learn is the big raise there.
 - **What it means for the full-size training:** `wide`'s sizes after the flop and the reading rule belong together. The tree itself needs no bet of one big blind for this, but that isn't tested against a tree that has one (`../one_tree/README.md`).
