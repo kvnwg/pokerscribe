@@ -1,8 +1,38 @@
 # council-3: the council with two files, on the real files, one rented machine
 
-**PARKED, 25 December 2026, 23:35 UTC. It is built and wasn't launched ($0). Its dry run with small files was in its third round, and what that found was mended at 23:08 UTC; no clean run from start to end is written down.** It would have asked for the lab's winner on the real files, and the lab has none: neither form passed its one reading (`../../two_files/PLAN.md`, `reading.txt` there). If somebody takes it up again, the exam's proof of the code comes first (`../../../exam/fourth/PLAN.md`), then the page `lab.json`.
+## PARKED on 25 December 2026
 
-**Planned and built on 25 December 2026, before any figure of the full-size files existed. Nothing is launched, nothing is adopted, $0 so far.** The dry run with small files comes next. It waits for three things, and all of them go onto one page, `lab.json`: what the lab chooses, the trained second file, and what the attackers win from that one. `prepare.py lab` says what is missing. How to launch it: `LAUNCH.md`.
+**The lab's one reading said no** (23:22 UTC, `../../two_files/README.md` and `reading.txt` there). So this job and the fourth exam aren't bought, and no second file is trained (the manager, 23:27 UTC). Nothing was launched, $0 spent.
+
+**What the lab saw**, in bb/100 at honest weak tables, on small lab files:
+
+| Form | More than today's bot | More than the same council without the second file | Chance that the exam adopts it (one half was asked) |
+| --- | --- | --- | --- |
+| Today's rule, second file `gr10` | +3.36 ± 1.17 | the same figure: that council is today's bot | **0.10** |
+| The next council's rule, `gr10` | +10.83 ± 1.68, but behind at `learned` | **+1.1 ± 1.5** | 0.13 |
+| Today's rule, second file `td20` | **+1.4 ± 1.2** | the same figure | 0.12 |
+| The next council's rule, `td20` | +5.65 ± 1.81, but behind at `amateur` | **-2.5 ± 1.4** | 0.12 |
+
+Only the first form passes everything but the chance. At the exam's own three kinds the lab expects +2.6 ± 2.3, +1.6 ± 2.7 and -1.0 ± 1.6 for it (`formula`, `amateur`, `learned`). That is too little for the exam to see, and it refuses a version that may be behind at one kind. All four were as safe as today's bot at the prices that were played. So safety didn't stop it: the second file wins too little.
+
+**What it is.** A finished kit for one rented machine (122 to 144 minutes, $3.13 to $3.70, cap $5). It takes a big second file, works out how much bad players must have given away before that file may play, checks that nobody who knows us wins more than from today's bot, and says whether an exam is worth its price. Its 64 tests pass. All eleven steps have gone through on a free container, with a stop in the middle.
+
+**What it would need to be used again:**
+
+1. **A second file, or a rule for it, that wins clearly more.** A new reading in the lab has to say yes, on seeds nobody has seen. The page `lab.json` stays at "no" until then, and `prepare.py` refuses every launch.
+2. That second file, trained at full size (`../../../trainer_hands/second_file_full/`, about $4), and `lab.json` filled in: the form, its price, the file, its checksum, what the three attackers win from it.
+3. The lab's guard in the council's `agent.rs` (`e3cd65aa8`) is in the code since the bundle of 26 December. Look once whether the plan below still says the same as the lab's.
+4. Everything on main, then the last code proof (`../../../exam/fourth/same_councils.py`, about 40 minutes on 4 cores) and one new mark. **It wasn't made now, on purpose**: it is made when a version really goes to the exam.
+5. The independent look at this plan by a fresh session. It hasn't happened. The whole way costs more than $10.
+6. New prices, if today's bot is another one by then: the yardstick V0 and the known reading (`prepare.py known BIN`) belong to `big-tree` with today's council.
+
+**What the four dry runs found:** four faults that no test on stand-ins had seen, all repaired (the table is under "The dry runs"). Too many programs at once for the memory. Half-finished folders in the bucket. A line that Python 3.11 can't read. And the worst: after a stop, a second machine would have refused the prices of the first one.
+
+**Everything below is the plan as it stood when it was parked.**
+
+---
+
+**Planned and built on 25 December 2026, before any figure of the full-size files existed. Nothing is launched, nothing is adopted, $0 so far.** The kit is built and has gone through its dry run with small files. It needs three things, and all of them go onto one page, `lab.json`: what the lab chooses, the trained second file, and what the attackers win from that one. `prepare.py lab` says what is missing. How to launch it: `LAUNCH.md`.
 
 **Like you're five.** Our player has two brains: a careful one, and a greedy one that practised with bad players. A referee lets the greedy one out only against people who are surely not like us and have already given money away. This job first looks whether the machine plays right. Then it lets the cleverest cheat we have practise against the greedy brain alone. Then it works out how much bad players must have given away before that brain may come out, so that a cheat who knows everything about us wins no more than he could from today's bot. Then it looks, with the full-size brains, what the pair wins. Only then we pay for an exam, and only one.
 
@@ -234,14 +264,25 @@ The exam's own program takes only the exam's seeds, so its tables here have seed
 | `engine/crates/council/examples/account/` | The bound of somebody who plans a whole session, for two prices and any number of attackers, without numpy. On the same rows it gives `planner/read.py modes`' figures to the sixth decimal |
 | `known.json` | The known reading: 30 sessions of every form there can be, with two small files by formula, so it needs no strategy file |
 | `read.py` | The reader, with the rules above. Its first line is the answer |
-| `dry_run.py` | The whole job with small files, stopped in the middle and taken up by a second machine |
+| `dry_run.py`, `dry-run.json` | The whole job with small files, stopped in the middle and taken up by a second machine, and what it said |
+
+## The dry runs (25 December 2026, $0)
+
+The whole job under the real cloud supervisor, with files of a few minutes' training and the outside bot's real one, on a free container with 4 cores and 15 GB. It is stopped in the middle, and a second machine with an empty disk goes on. The first three broke off, and each found something that no test on stand-ins had seen. In the fourth all eleven steps went through (`dry-run.json`), and its reader broke at the very end, over the fault in the last row of this table. After the repair the reader read that run's own results. The whole job wasn't run a fifth time.
+
+| Found | What would have happened | Repaired |
+| --- | --- | --- |
+| Five programs at once in `trick` and three in `exam-kinds`, with 3 and 5 GB of their own each | Nothing on the rented machine, with 128 GB. The free one ran out of memory, twice | At most one program for every two threads |
+| Folders of half-finished files went into the bucket | A second machine would have got them back, and the owner would have downloaded them | They are temporary folders now |
+| The prices were written down with the second file's path. The next machine had it elsewhere and refused them | After a stop every later step would have failed, if the path is another one there | The results say `FILE2`, and each machine puts in its own path |
+| One line in the exam's older kits (`fourth/prepare.py`, `next/prepare.py`) can be read by Python 3.12 and later only. The reader asks `chances.py`, which loads them | Nothing on the rented machine, where no reader runs. On a Mac with Python 3.10 or 3.11 there would have been no page | The line is written plainly, and a test looks for such lines in all the kits |
 
 ## What comes when
 
 | What | Who | How long |
 | --- | --- | --- |
-| The lab's reading | Others | Tonight |
-| The kit's dry run | This session | Tonight |
+| The lab's reading | Others | Done, 25 December: **no**. Nothing below this line but the kit was done |
+| The kit and its dry run | This session | Done, 25 December |
 | Everything on main, then one proof and one new mark | This session | About 40 minutes on 4 cores |
 | The independent look at this plan | A fresh session | Asked for: with the training ($4) and the exam ($4) the whole way costs more than $10 |
 | Training FILE2 | The manager and the owner | About $4, never more than $5 |
@@ -249,4 +290,4 @@ The exam's own program takes only the exam's seeds, so its tables here have seed
 | This job, BR6 in it | The manager and the owner | 122 minutes, about $3.13, cap $5 |
 | The exam | The manager and the owner | About $3.72 to $4.11, cap $4.50 to $5 |
 
-**The whole way from here: about $11.20.** If the lab says no, nothing of it is spent.
+**The whole way from here: about $11.20.** The lab said no, so nothing of it was spent.
