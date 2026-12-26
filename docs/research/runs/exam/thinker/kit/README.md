@@ -112,9 +112,10 @@ fcpa6 does: he wins 4.68 ± 0.77 more from `cut` than from today's best, over hi
 **With the candidate, from the commit that will play: WANTED.** Two machines that have `big-tree`, about 15 minutes of play each after the building:
 
 ```text
-C=THE_COMMIT; git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/thinker-practice $C && cd ~/thinker-practice
-PRACTICE=1 SMALL=12 W=~/thinker-practice-rows PART="copies-1 formula-1 amateur-1 alone-copies-1" bash docs/research/runs/exam/thinker/kit/kit.sh             # machine 1
-PRACTICE=1 SMALL=12 W=~/thinker-practice-rows PART="again-copies-1 again-formula-1 learned-1 fcpa6 wide-t tiny" bash docs/research/runs/exam/thinker/kit/kit.sh  # machine 2
+C=2e1f8689b; git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/thinker-practice $C && cd ~/thinker-practice
+mkdir -p ~/thinker-exam/cards ~/thinker-practice-rows && ln -sfn ~/thinker-exam/cards ~/thinker-practice-rows/cards && export PRACTICE=1 SMALL=12 W=~/thinker-practice-rows
+PART="copies-1 formula-1 amateur-1 alone-copies-1" bash docs/research/runs/exam/thinker/kit/kit.sh                       # machine 1
+PART="again-copies-1 again-formula-1 learned-1 fcpa6 wide-t tiny" bash docs/research/runs/exam/thinker/kit/kit.sh        # machine 2
 ```
 
 What I want back is the folder `kit/rows-practice/`, committed on any branch. The practice's seeds are never counted, and nothing is taken from it but the times and how noisy the tables are: `PRACTICE=1 python3 kit.py times` prints both and no figure.
