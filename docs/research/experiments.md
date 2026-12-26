@@ -12802,7 +12802,7 @@ A plan with prices for one question: what does full search (flop, turn, river, p
 - **Its weak spot:** at the folk, players made of real people, it is 1.01 ± 0.26 behind, and so are the other two rows with 1,000 groups on the flop (1.57 ± 0.27 and 1.36 ± 0.32). It isn't finer cards as such: from 60 to 200 groups on every street the folk's line gained.
 - **Known steps in the same tree:** 60 groups beat 36 by 1.00 ± 0.17, 200 beat 60 by 0.65 ± 0.17.
 - **Only the finer turn, 200 / 550 / 200 (`turn`, its own rule, five sets, read once at 16:38 UTC): no, `flopturn` stays.** `turn` minus `flopturn`: among strangers -0.17 ± 0.10, weak tables +0.07 ± 0.13, the mean of the two -0.05 ± 0.10 where one error above zero was asked. At the folk it is 0.69 ± 0.25 better, at the formula players 0.50 ± 0.16 worse.
-- **The attacker fcpa6** wins 2.1 ± 0.9 less from `flopturn` than from 200 groups (200,000 deals, the kit's author) and 0.5 ± 1.2 less from `turn` (100,000 deals), one training each: no objection to either.
+- **The attacker fcpa6** wins 2.1 ± 0.9 less from `flopturn` than from 200 groups (200,000 deals, the kit's author; 3.5 ± 1.2 less with a second pair of trainings, 100,000 deals) and 0.5 ± 1.2 less from `turn` (100,000 deals), one training each: no objection to either.
 - **It says which street pays, not how much it pays in `five`:** that is a far larger tree with less practice for each rare spot.
 
 ## Research notes (paraphrased, with sources)
