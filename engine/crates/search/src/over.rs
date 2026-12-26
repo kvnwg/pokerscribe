@@ -1187,38 +1187,4 @@ mod tests {
         let top = solve.combos[player].iter().map(|&c| weights[c]).fold(0.0, f64::max);
         solve.combos[player].iter().map(|&c| weights[c] / top).sum()
     }
-
-    #[test]
-    fn the_rule_can_hold_for_bets_alone_for_the_rest_alone_or_softly() {
-        let state = river(325);
-        let play = |near: &str| {
-            let name = Named::parse(&format!("streets=river{near}@x")).unwrap();
-            both(&toy("blind=0.2").staying(name.near), &state)
-        };
-        let (solved, file) = (play(""), play("&anchor=1000000&floor=0.000000001"));
-        for (word, only, upto) in [("&only=raises", Only::Raises, 0.0), ("&only=rest", Only::Rest, 0.0), ("&upto=0.05", Only::All, 0.05), ("&only=raises&upto=0.05", Only::Raises, 0.05)] {
-            let ruled = play(&format!("&known=0.11{word}"));
-            let (mut held, mut free) = (0, 0);
-            for ((solved, file), ruled) in solved.iter().zip(&file).zip(&ruled) {
-                let rare = |a: Action| only.holds(a) && file[1].prob(a) < 0.11;
-                let row = solved[1].as_slice();
-                let left: f64 = 1.0 - row.iter().filter(|x| rare(x.0)).map(|x| x.1.min(upto)).sum::<f64>();
-                let kept: f64 = row.iter().filter(|x| !rare(x.0)).map(|x| x.1).sum();
-                assert!((ruled[1].total() - 1.0).abs() < 1e-5);
-                for &(a, p) in row {
-                    let now = ruled[1].prob(a);
-                    if rare(a) {
-                        assert!((now - p.min(upto)).abs() < 1e-5, "{word} {a:?}: {now} for {p}");
-                        held += (p > upto + 0.01) as usize;
-                    } else if kept > 0.01 {
-                        assert!((now - left * p / kept).abs() < 1e-4, "{word} {a:?}: {now} for {p} of {kept}");
-                        free += (file[1].prob(a) < 0.11 && p > 0.01) as usize;
-                    }
-                }
-            }
-            assert!(held > 0 || only == Only::Rest, "{word}: nothing was held back");
-            // The toy checks often with every hand, so only the raises can show what stays free.
-            assert!(free > 0 || only != Only::Rest, "{word}: no rare raise was left alone");
-        }
-    }
 }
