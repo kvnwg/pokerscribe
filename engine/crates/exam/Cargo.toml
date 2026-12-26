@@ -29,6 +29,8 @@ subgame = { path = "../subgame" }
 # examples/free_check.rs counts the decisions a file's tree couldn't follow.
 blueprint = { path = "../blueprint" }
 cfr = { path = "../cfr" }
+# Ordinary people at the table (examples/forks.rs, `--table folk:...`).
+folk = { path = "../folk" }
 # tests/forks.rs checks the rule of the forks on small games.
 toygames = { path = "../toygames" }
 

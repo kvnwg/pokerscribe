@@ -790,15 +790,35 @@ impl Adviser {
         council.home(view, &s, &mut seated.probs);
         let homes: Vec<(Action, f64)> = seated.probs.as_slice().iter().copied().filter(|x| x.1 > 0.0).collect();
         let moves = seated.answers(view, &s, homes.iter().map(|x| x.0).collect());
-        let mut out: Vec<(Action, f64)> = vec![];
-        for (action, (_, chance)) in moves.into_iter().zip(homes) {
-            match out.iter_mut().find(|x| x.0 == action) {
-                Some(x) => x.1 += chance,
-                None => out.push((action, chance)),
-            }
-        }
-        out
+        added(moves, &homes)
     }
+
+    /// The move a council in the chair makes at `view`, with the same dice.
+    pub fn act(&mut self, view: &View<'_>) -> Action {
+        self.0.act(view)
+    }
+
+    /// The council it sits in for.
+    pub fn council(&self) -> &Arc<Council> {
+        &self.0.council
+    }
+
+    /// What it knows of the players so far, by [`View::player_id`].
+    pub fn notes(&self) -> &HashMap<u32, Notes> {
+        &self.0.notes
+    }
+}
+
+/// The chance of each move, where `moves` are the answers to `homes`: the same answer to two of them once, with both chances.
+pub fn added(moves: Vec<Action>, homes: &[(Action, f64)]) -> Vec<(Action, f64)> {
+    let mut out: Vec<(Action, f64)> = vec![];
+    for (action, &(_, chance)) in moves.into_iter().zip(homes) {
+        match out.iter_mut().find(|x| x.0 == action) {
+            Some(x) => x.1 += chance,
+            None => out.push((action, chance)),
+        }
+    }
+    out
 }
 
 /// Seats the council.

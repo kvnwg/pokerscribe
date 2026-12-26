@@ -1,0 +1,2 @@
+# numpy for a C4A machine (aarch64, Debian 12, CPython 3.11): the line of tools/valuenet/requirements-cloud.txt, where it says how the sha256 was read.
+numpy==2.4.6 --hash=sha256:0ab0a9c4ffb1a6d95ef519fe4247dba8eb6b18ad93999f76b7f657039acabd47
