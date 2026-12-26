@@ -77,7 +77,7 @@ No sealed people, no held-out table, no judging seed. The blind kind `gut` isn't
 On a free machine, from the root of any checkout of this repository. The same command goes on after a stop.
 
 ```
-git fetch origin claude/cheaper-safety-1 && { [ -d ~/own-plan ] || git worktree add --detach ~/own-plan COMMIT; } && PART=formula bash ~/own-plan/docs/research/runs/council/own_plan/helper.sh
+git fetch origin claude/cheaper-safety-1 && { [ -d ~/own-plan ] || git worktree add --detach ~/own-plan e7702e98754854cec1c37e88db4ad99b2820f04f; } && PART=formula bash ~/own-plan/docs/research/runs/council/own_plan/helper.sh
 ```
 
 The others: `PART=amateur`, `PART=learned`, `PART=folk`, `PART=strong`, `PART=trick`, and last, if a machine is idle, `PART=live`. A weak table can be shared: `PART=formula FROM=0 TO=400` and `PART=formula FROM=400 TO=800`.
