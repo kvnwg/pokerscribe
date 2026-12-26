@@ -505,7 +505,7 @@ was empty until then.
                                                         - (big-tree with the council - big-tree)      the council's few sessions
 
 - **Plain `big-tree` has one more seat in the council's sessions,** strong, weak and turned, read as our best bot reads. It costs under a cent (19,200 sessions of a plain file, seconds on 64 cores).
-- **The average is the same one.** The error comes from the single sessions, with everything that the steps have in common (`in_three` in `tools/exam/read.py`).
+- **Over many exams the average is the same one.** In a single exam the figure is another one than in one step, because far more hands stand behind it. The error comes from the single sessions, with everything that the steps have in common (`in_three` in `tools/exam/read.py`).
 - **No bar, no limit and no number of hands changes.** F alone is read as before, and so is V1. R+ stays in two steps.
 - The kit refuses a config that asks for three steps without that seat. A config from before is read as before, and the pages of the four exams already read come out the same to the last byte (`tools/exam/tests/test_three_steps.py`).
 
@@ -531,6 +531,27 @@ What it takes for granted: the council adds as much to F as to `big-tree`, what 
 | 3,600 | 0.92 | 0.99 | 1.00 | 0.01 | 29 | $0.75 |
 
 With 2,700 the run would be 169 to 172 minutes and $4.29 to $4.38. That is under the cap of $4.50, but with less than the quarter of an hour of room that the kit asks for, so the cap would have to be $5.00.
+
+**Played whole on a small stand-in: 26 December 2026, 19:18 to 20:15 UTC, $0, on commit e3e231c6b.** The stand-in is noon's: a small file in the tree `five` with ten card groups, on the same card tables as `big-tree`'s stand-in, as it will be tonight. All 18 tables of the councils were played anew, with the extra seat, the outside bot's three among them. What the change doesn't touch (the files' own tables, the attackers, BR6,
+the bad files) was taken from noon's run, piece by piece, after a check that seed, sessions and seats are the same.
+
+| What was asked | What came out |
+| --- | --- |
+| The job from start to end | Exit 0, the scorecards and the answer in words. 54 minutes by the clock |
+| The stop | One, in the councils' tables. Exit 75, 117 finished files kept, and it went on from them |
+| Who sat there before | The other four of each session (the new file with the council, the new file, our best bot, the fixed file) played the same hands as at noon, to the last digit, at all 18 tables. No illegal move |
+| The exam's checks on itself | "It is sound", as at noon. The card of the new file alone is the same, letter by letter |
+| B0 | Played the six weak tables of both rows. Its lines stand on both cards |
+
+**The same sessions read both ways,** the new file with the council over our best bot, both tests together (small files, so no lead says anything):
+
+| | In one step, as at noon | In three steps |
+| --- | --- | --- |
+| All strong files | +0.86 ± 5.07 | -0.02 ± 1.78 |
+| All weak tables | -5.84 ± 3.14 | -0.34 ± 2.19 |
+| One strong file among five of it | -8.38 ± 7.30 | +0.89 ± 2.03 |
+
+After it only words were changed, on the cards and in the notes, and tests.
 
 ## Trade-offs
 

@@ -29,7 +29,7 @@ figure is what passes between them over the same five pairs of seats, in bb per 
 sessions. One exception, for a plain file: it is measured against the plain file under today's best (``best file`` in the config), so its
 own row can say that it is the better file, and nothing on top of it can win for it (``docs/research/runs/exam/fourth/PLAN.md``). A new file with
 a council on it plays few sessions, and between two files lies a lot of luck. So its row may be read in three steps (``three_steps``): what the council adds to the new
-file, plus what that file is worth over today's best file in their many sessions, minus what the council adds to today's best file. The average is the same one.
+file, plus what that file is worth over today's best file in their many sessions, minus what the council adds to today's best file. Over many exams the average is that of one step.
 
 **The seven old tables** (the simulator's tuning bots) are played and reported while the new ones settle in. They
 decide nothing: nothing here reads them but the page and the ledger.

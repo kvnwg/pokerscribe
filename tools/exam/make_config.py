@@ -563,8 +563,8 @@ def beside_new_file(name: str, x: dict) -> List[str]:
         f"Both bots here have today's council, option for option. So what lies between them is the file: the council can't win for {name}.",
         *council_beside(name, {**page, "owner on memory": x["owner on memory"]}),
         f"Over today's best its figures are read in three steps, each on this test's own cards: what the council adds to {name}, plus what {name} alone wins over {BEST} alone, minus what the "
-        f"council adds to {BEST}. The council's two steps come from its few sessions, the files' step from their many more. The average is the same as in one step, and the errors count "
-        f"whatever the steps share. Over the fixed file they are read in two: what the council adds to {name}, and how that file alone does."]
+        f"council adds to {BEST}. The council's two steps come from its few sessions, the files' step from their many more. Over many exams the average is the same as in one step, and "
+        f"the errors count whatever the steps share. Over the fixed file they are read in two: what the council adds to {name}, and how that file alone does."]
 
 
 def other_reading(name: str, on: str) -> str:
