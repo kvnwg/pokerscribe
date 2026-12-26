@@ -28,3 +28,5 @@ practice: no illegal move, 16 of 16 rows as on the first machine
 2026-12-26T13:08:20Z folk:80 took 773 s; 0 pieces to go, about 0 minutes
 2026-12-26T13:08:20Z PART folk-from-40 DONE, unread: commit /home/user/pokerscribe/docs/research/runs/council/own_plan/rows/folk-from-40
 2026-12-26T13:08:51Z building
+2026-12-26T13:12:06Z building
+2026-12-26T13:12:11Z stopped for the exam's card tables (k10 and k200-second made, sha256 as on the kit's page), on again until the manager's word
