@@ -317,14 +317,17 @@ dependencies = [
  "abstract_game",
  "arena",
  "blueprint",
+ "cfr",
  "council",
  "eval",
  "lbr",
+ "lbr6",
  "nlhe",
  "outside",
  "rayon",
  "search",
  "serde_json",
+ "toygames",
 ]
 
 [[package]]
@@ -344,6 +347,7 @@ dependencies = [
  "eval",
  "exam",
  "folknet",
+ "format",
  "lbr",
  "nlhe",
  "outside",

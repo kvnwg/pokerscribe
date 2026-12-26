@@ -1,0 +1,13 @@
+sessions: {'formula': 360, 'amateur': 360, 'learned': 210, 'gut': 450, 'folk': 270}; V2F at pays=0.23
+
+bb/100                             |       formula |       amateur |       learned |           gut |          folk |      the five | the exam's 3
+V2 over the plain file, chips      | +16.85 ± 1.92 |  +3.63 ± 2.29 |  +5.47 ± 1.65 | +57.14 ± 4.17 | +25.37 ± 3.69 | +21.69 ± 1.31 |  +8.65 ± 1.14
+V2F over the plain file, chips     | +19.54 ± 2.07 |  +5.79 ± 2.23 |  +5.04 ± 1.59 | +64.16 ± 4.23 | +22.80 ± 3.21 | +23.47 ± 1.26 | +10.12 ± 1.14
+V2F less V2, chips                 |  +2.69 ± 1.58 |  +2.16 ± 1.88 |  -0.43 ± 1.50 |  +7.02 ± 3.53 |  -2.57 ± 2.86 |  +1.77 ± 1.08 |  +1.47 ± 0.96
+V2 over the plain file, priced     | +19.74 ± 1.67 |  +5.61 ± 1.50 |  +5.03 ± 1.00 | +54.44 ± 2.78 | +24.57 ± 2.25 | +21.88 ± 0.87 | +10.12 ± 0.82
+V2F over the plain file, priced    | +20.48 ± 1.75 |  +7.10 ± 1.51 |  +5.07 ± 0.92 | +61.16 ± 2.86 | +25.21 ± 2.00 | +23.80 ± 0.86 | +10.88 ± 0.83
+V2F less V2, priced                |  +0.75 ± 1.41 |  +1.49 ± 1.41 |  +0.04 ± 0.87 |  +6.72 ± 2.43 |  +0.65 ± 1.81 |  +1.93 ± 0.75 |  +0.76 ± 0.73
+
+in errors: +2.59; 95% from +0.5 to +3.4; by kind formula +0.5, amateur +1.1, learned +0.0, gut +2.8, folk +0.4
+
+THE ANSWER: YES: the council's version after the next one starts from V2 with the fitting
