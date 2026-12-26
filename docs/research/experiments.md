@@ -12705,14 +12705,14 @@ Until now every test on the rented 64-core machine needed a program of its own. 
 - It found two faults on the way: after a Spot stop the programs weren't built again, and the page didn't say that it was the cap that had ended a step.
 - **First example, not launched:** the council with a second file on the full-size files, about 76 minutes and $1.92 by the core seconds of a small run here. It waits for that file, which isn't trained.
 
-## Search on the river with our best bot's own file: a gain at all four tables so far (26 Dec 2026, $0)
+## Search on the river with our best bot's own file: a gain at all five tables (26 Dec 2026, $0)
 
-The river's truth test (`truth.rs`) with `big-tree` in the seat, one free machine, 5,000 table numbers of 30 hands, 10,311 rivers of two players. **The answer waits for one more table,** five of the outside bot, because the rule asks for all three. Nothing is adopted.
+The river's truth test (`truth.rs`) with `big-tree` in the seat, two free machines, 7,000 table numbers of 30 hands, 15,402 rivers of two players. **The answer, by the rule: yes, and today's search gets some of it.** A match may be proposed; it plays the same night as one arm of the test of full search. Nothing is adopted.
 Page: `runs/search_next/river/truth/BIG_TREE_RESULTS.md`, bb/100:
 
-- **Today's river search is ahead of the plain file by** +1.35 ± 0.27 at `learned`, +1.36 ± 0.33 at `formula`, +0.99 ± 0.54 at `amateur` and +2.29 ± 0.30 among five of itself.
-- **With the others' true hands it would be** +2.47 ± 0.28, +5.49 ± 0.39, +6.31 ± 0.61 and +3.22 ± 0.33. The first two decide and are far above the bar of 2 errors.
-- **At weak tables the wrong guess about the others' hands costs more than the search wins:** 4.1 ± 0.3 at `formula`, 5.3 ± 0.4 at `amateur`. Next idea for this instrument: hands from the council's models of the players.
+- **Today's river search is ahead of the plain file by** +1.35 ± 0.27 at `learned`, +1.36 ± 0.33 at `formula`, +0.99 ± 0.54 at `amateur`, **+1.04 ± 0.26 among five of the outside bot** and +2.29 ± 0.30 among five of itself.
+- **With the others' true hands it would be** +2.47 ± 0.28, +5.49 ± 0.39, +6.31 ± 0.61, +5.11 ± 0.30 and +3.22 ± 0.33. `learned`, `formula` and the outside bot's table decide, and all three are far above the bar of 2 errors.
+- **The wrong guess about the others' hands costs more than the search wins,** at weak tables and among strong strangers: 4.1 ± 0.3 at `formula`, 5.3 ± 0.4 at `amateur`, 4.1 ± 0.2 among five of the outside bot. Next idea for this instrument: hands from the council's models of the players (weak tables), and from more than one strong file (strangers).
 - On the outside bot's file the same search lost at `learned`. No match with `big-tree` stands beside the instrument yet.
 - Seed 1,318,641, practice 1,318,650.
 
