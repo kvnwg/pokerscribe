@@ -1,4 +1,4 @@
-# D: the full thinker, held to the moves its book knows
+# D and D2: the full thinker, held to the moves its book knows
 
 **The plan, written on 26 December 2026 before any of its hands was played and while every row of the deciding test was still closed.** $0, free machines with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds per 100 hands).
 
@@ -6,6 +6,8 @@
 
 Tonight a big test asks: does our bot play better when it stops and thinks on the flop, the turn and the river? That thinker is called `full`. On the river we saw that a thinker sometimes makes moves that our bot's book never makes, and that those moves lose money. So D is `full` with one more rule: **if the book almost never makes a move with this hand, D doesn't make it either.** D plays exactly the hands that `full` played. Then we
 can say, hand for hand, whether the rule helps.
+
+**D2** (08:51 UTC, at the end of this page) is D with a smaller fence: only the *bets* its book hardly makes are forbidden. Rare folds, calls and checks stay free, because an attacker would live from it if they weren't.
 
 ## Who plays
 
@@ -97,3 +99,36 @@ Block 1,319,651 to 1,319,680, "anchored-full", in `../../../seeds.json`: practic
 ## Checked before anybody else runs it
 
 The helper was tried here with a stand-in that plays no hands (shares, turns, a stop and a second start, packing, refusing without the stranger) and once with the real program on 6 practice hands: `odd` 0. The option `known=` has its tests on all three streets (`engine/crates/search/tests/live.rs`).
+
+## D2: only the bets are held back (written 08:51 UTC, before any of its hands and before any row of `full` or D was opened)
+
+**Why:** `known=0.01` closes the leak of today's search, but it also opens holes. On the river an attacker who knows our play finds 61% of the plain file's holes in `known=0.01` and 25% in `known=0.01&only=raises` (`../README.md`, "How many holes does the rule leave open?"; today's search 0%). The leak was in the bets, the holes are mostly in the folds and calls. So D2 forbids only the bets and raises that the file makes less
+than 1 time in 100 with this hand.
+
+| | |
+| --- | --- |
+| **D2** | `over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01&only=raises@NAME` |
+| **C2** | `over:streets=river&blind=0.2&known=0.01&only=raises@NAME`, beside it on the same hands: cheap, and it explains |
+
+**The hands:** the same as D's, parts `d2-outside`, `d2-weak` (`KIND=`), `d2-strangers`, `d2-look`. No new piece after 14:00 UTC.
+
+```
+git fetch origin claude/anchored-1 && { [ -d ~/anchored-d2 ] || git worktree add --detach ~/anchored-d2 FETCH_HEAD; } && PART=d2-outside FROM=0 TO=700 bash ~/anchored-d2/docs/research/runs/anchored/full/helper.sh
+```
+
+A machine that still plays D may start D2 in its own checkout at once: it waits until D is through. The outside bot's small file and the card groups that D's helper made are used again.
+
+**Practice marks** (80 hands, seed 1,319,651): D2 `outside` 212575dd504d, `formula` 10cb4d2469c5; D `outside` ce0ac6116b03, `formula` 55dd49ff075a. The new engine gives D the same marks as the old one gave on two other machines, so D is the same bot in both. The helper stops if a mark is another one.
+
+**The rule** (the manager's, 08:26 UTC). D2 is the third try on the same hands, so its own bar is higher:
+
+1. At `outside` D2 is at least **2.9 errors** above zero **and** at least +1.
+2. At none of the four brakes is D2 2.5 errors below zero.
+3. At `outside` D2 isn't 2 errors or more behind the better of `full` and D (the one with the higher figure there, on the same table numbers).
+4. At no weak kind is D2 2 errors or more behind that one.
+
+If all four hold, **D2 sits the exam**, in the place of `full` or D, also if neither of them passed its own test. If one fails, D2 is out and the table above decides as it stands. The exam judges the chosen one on hands of its own, so choosing the best of three here fools nobody.
+
+**When:** D2's rows are opened once and together, after D's, when `d2-outside` has its 2,000 numbers and each weak kind has as many as `full` has, or whenever the manager says so without having looked at them.
+
+**What it may cost:** points 3 and 4 don't ask that D2 is better, only that it isn't shown to be worse. With an error of 0.3 a D2 that is truly 0.3 worse than `full` passes point 3 most of the time. That is the price for fewer holes than D and fewer bad bets than `full`. And the holes were counted on the river alone: what the flop and the turn leave open isn't known for any of the three.
