@@ -1,10 +1,10 @@
 #!/bin/bash
-# README.md here: does fcpa6 win more from a file with finer cards? $0, 4 cores, about 2 hours (estimated). Nothing else heavy beside it. The same command goes on after a stop.
+# README.md here: does fcpa6 win more from a file with finer cards? $0, 4 cores, about 3 hours (estimated). Nothing else heavy beside it. The same command goes on after a stop.
 #   LAB=/home/user/lab setsid nohup bash docs/research/runs/next_tree/finer_attack/finer_attack.sh > ~/finer-attack.txt 2>&1 < /dev/null &
 # The small tree, the rounds, the card tables and their sums are finer_five.sh's (../../shared_tree/). TINY=1 is a trial.
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../../.." && pwd); S="$ROOT/docs/research/runs/shared_tree"; LAB=${LAB:-$HOME/next-tree-lab}; W=${W:-$LAB/finer-attack}; T=4
-K="$W/tables"; F="$W/files"; O="$W/out"; mkdir -p "$K" "$F" "$O"; ROUNDS=20000000 DEALS=200000; [ -z "${TINY:-}" ] || ROUNDS=300000 DEALS=400
+K="$W/tables"; F="$W/files"; O="$W/out"; mkdir -p "$K" "$F" "$O"; ROUNDS=20000000 EARLY=7000000 DEALS=200000; [ -z "${TINY:-}" ] || ROUNDS=300000 EARLY=100000 DEALS=400
 SEARCH=${SEARCH:-$LAB/shared-bin/search}; CARDS=${CARDS:-$LAB/longer/target/release/abstraction-build}; AT=753b6d61a78119f1264544e28d94911ac3312317
 R="read=never-all-in+near-all-in&map=1"; LEAN="blueprint:$LAB/files/lean-1.bps?tables=$LAB/tables/k60s&$R"
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
@@ -30,17 +30,25 @@ build() {
   esac
 }
 grep "^small " "$S/finer_five.txt" > "$W/small.txt"
-one() { # arm, set: train, then the attacker on the same deals for every file
-  local n="$1-$2"; [ -s "$O/fcpa6-$n.csv" ] && return; build "$1"
-  if [ ! -s "$F/$n-late.bps" ]; then
+attack() { # file's name (arm-set-when), arm
+  [ -s "$O/fcpa6-$1.csv" ] && return
+  "$SEARCH" lbr6 --against "blueprint:$F/$1.bps?tables=$K/$2&$R" --play "$LEAN" --settings fcpa6 --deals $DEALS --seed 1319717 --players 6 --threads $T --out "$W/report.json" --deal-rows "$W/rows.csv" > "$W/one" 2>&1 \
+    && mv "$W/rows.csv" "$O/fcpa6-$1.csv" && rm -f "$F/$1.bps" && log "fcpa6 against $1 done" || stop "fcpa6 against $1" "$W/one"
+}
+one() { # arm, set: train, then the attacker on the same deals for every file. The file after a third of the rounds (`early`) is kept for later
+  local n="$1-$2"; [ -s "$O/fcpa6-$n-late.csv" ] && return; build "$1"
+  if [ ! -s "$O/train-$n.jsonl" ]; then
     log "train $n"; python3 -I "$S/spec.py" small "$K/$1" "$W/small.txt" $T > "$F/$1.json"
-    "$W/practise" "$F/$1.json" $((1319714 + $2)) GR 0 $ROUNDS "late=$ROUNDS" 0 "$F/$n" > "$W/train.part" 2> "$W/train.err" && [ -s "$F/$n-late.bps" ] || stop "train $n" "$W/train.err"
+    "$W/practise" "$F/$1.json" $((1319714 + $2)) GR 0 $ROUNDS "early=$EARLY,late=$ROUNDS" 0 "$F/$n" > "$W/train.part" 2> "$W/train.err" && [ -s "$F/$n-late.bps" ] || stop "train $n" "$W/train.err"
     rm -f "$F/$n"-*.marks; mv "$W/train.part" "$O/train-$n.jsonl"
   fi
-  "$SEARCH" lbr6 --against "blueprint:$F/$n-late.bps?tables=$K/$1&$R" --play "$LEAN" --settings fcpa6 --deals $DEALS --seed 1319717 --players 6 --threads $T --out "$W/report.json" --deal-rows "$W/rows.csv" > "$W/one" 2>&1 \
-    && mv "$W/rows.csv" "$O/fcpa6-$n.csv" && rm -f "$F/$n-late.bps" && log "fcpa6 against $n done" || stop "fcpa6 against $n" "$W/one"
+  attack "$n-late" "$1"
 }
-for a in k200 flop flopturn flopriver; do one $a 1; done
+early() { attack "$1-$2-early" "$1"; }
+one k200 1; one flop 1; early k200 1; early flop 1
+for a in flopturn flopriver; do one $a 1; done
 log "set 1 is through"
 for a in k200 flop flopturn flopriver; do one $a 2; done
+early k200 2; early flop 2
+for a in flopturn flopriver; do early $a 1; early $a 2; done
 log "finished"
