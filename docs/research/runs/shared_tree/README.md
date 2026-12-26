@@ -63,7 +63,34 @@ Counted by `engine/crates/abstract_game/examples/shared_sizes.rs`. **Places** ar
 - **The smallest re-raise doubles the tree itself** to 110 million decision points before sharing, 123 million in the sharing form. The map of the tree alone would take about 4 GB, and my counter stopped there. Left out for now.
 - **Large opens (3.5, 5, 6) are left out.** Knowing them brought +0.09 among strong files and cost 1.38 at the weak tables (`../outside_bot/FOREIGN_AT_WEAK_TABLES.md`). Sharing doesn't change how the file reads such a bet, so I see no reason why that loss would go away. An own test can ask later.
 
+### What the saved third could buy (asked by the manager, 00:45 UTC)
+
+`rich` at 200 card groups is 5.44 billion places: 0.24 before the flop, **0.13 on the flop**, 1.12 on the turn, **3.95 on the river**. Today's full size has room for 8.25.
+
+| `rich` with | Places | Room left of 8.25 |
+| --- | --- | --- |
+| 200 card groups everywhere | 5.44 | 2.81 |
+| **1,000 on the flop** (what design B wanted) | **5.96** | 2.29 |
+| 1,000 on the flop, 500 on the turn | 7.64 | 0.61 |
+| 1,000 on the flop, 300 on the river | 7.93 | 0.32 |
+| The second open instead (`rich2`), 200 everywhere | 9.15 | None, 0.90 too many |
+
+- **More card groups on the flop are cheap: five times as many cost 0.52 billion places.** Few decisions lie there.
+- **The second open and more card groups don't both fit** on today's machine (128 GB).
+- **What they would bring isn't known.** In our own early tests more card groups didn't show against attackers (Phase 5), and heads-up 200 beat 50 by 3.6. New card tables would be needed, and an own lab test before anybody pays for them.
+
 **What two of these sizes promised before** (measured by letting the outside bot's file answer them): the open to 2 +0.63 among strong files and +0.18 at weak tables, the re-raise of 1.25 pots +0.79 and -0.05.
+
+## 4. Can search walk a shared tree? Yes
+
+Asked by the manager. Tried on 26 December at 00:55 UTC with the search helper's branch (`claude/search-road-1` at 15d156152) merged into this one in a copy: its own tests of the leaf values worked out on the spot (`engine/crates/search/tests/live.rs`), with their small game (4 seats, 20 big blinds) replaced by the same game with limps and a shared tree.
+
+- **What a pair of hands is worth from a turn or river start is what walking the file's own tree gives,** also in the shared tree. So the leaf values are right.
+- **The searcher and the search laid over a file give the same answers, digit for digit,** on the flop, the turn and the river. Both read the players' ranges through the shared file.
+- **Nothing is missing in the code.** Every flop start of a shared tree keeps its own chips and endings. Only the stored answers are shared, and those are looked up by group.
+- One line of the seven tests fails with it: "the search's answer must differ from the file's" at the test's one chosen hand. It fails in the test's own, unshared game too, as soon as that is trained 10 times longer. So it is about the hand, not about sharing.
+- **Not tried yet:** a full search with a six-seat lab file.
+- The two branches merge without a conflict in the code, only in `docs/research/seeds.json`.
 
 ## Limits of this page
 
