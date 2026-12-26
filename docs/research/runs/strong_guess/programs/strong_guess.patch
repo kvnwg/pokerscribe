@@ -1627,15 +1627,16 @@ index 4e4a39043..7bac9f5f4 100644
  fn among_its_copies_the_guess_without_blind_share_is_the_truth() {
      let same = rivers(over(""), Five::Strong(Arc::new(Cards { turned: false })), 4, 1);
 diff --git a/engine/crates/search/README.md b/engine/crates/search/README.md
-index c0461b1b0..f13779451 100644
+index c0461b1b0..aa46f7a47 100644
 --- a/engine/crates/search/README.md
 +++ b/engine/crates/search/README.md
-@@ -1191,6 +1191,9 @@ likely it makes a move with each hand, and it needs no tree, no card groups and
+@@ -1191,6 +1191,10 @@ likely it makes a move with each hand, and it needs no tree, no card groups and
  - **A bet that the strategy never makes** is read as a mix of its two nearest raises (`over::nearest`), or by a reading of its own
    (`Over::read_by`), which our files bring.
  - Options: `streets=` (needed), `iters=T/R`, `blind=SHARE`, `menu=NAME` (the bets of a solve; `six-lean` if the strategy isn't a file of ours).
 +- Near the file (`docs/research/runs/anchored/README.md`; off unless named): `known=0.01` on any searched street doesn't play a move that the
-+  file makes less than 1 time in 100 with the hand, and gives its share to the hand's other moves. On the river alone also `step=HEAT` (the file's
++  file makes less than 1 time in 100 with the hand, and gives its share to the hand's other moves. With `only=raises` that holds for bets and raises
++  alone, with `only=rest` for checks, calls and folds alone; `upto=0.05` leaves a rare move up to 5% of the hand's play. On the river alone also `step=HEAT` (the file's
 +  mix times e^(value / heat)) and `anchor=HEAT` (a solve that pays for leaving the file), both in `anchor.rs`, with `floor=SHARE`.
  - `search lbr6` reads it, one solve for all hands. The exam seats it by name (`arena/agents.json`).
  - Not in it: pots of three or more, the growing blind share, a clock. The flop only on our own files and the outside bot's, whose leaf values `live.rs` can work out (`streets=flop+turn+river&live=...`).
@@ -1655,10 +1656,10 @@ index 6c5fc0f40..7e9d33a9f 100644
              None => over,
 diff --git a/engine/crates/search/src/anchor.rs b/engine/crates/search/src/anchor.rs
 new file mode 100644
-index 000000000..6eaca88a8
+index 000000000..c69fa9b3c
 --- /dev/null
 +++ b/engine/crates/search/src/anchor.rs
-@@ -0,0 +1,582 @@
+@@ -0,0 +1,652 @@
 +//! Play that moves away from the plain file only where that pays (`docs/research/runs/anchored/README.md`). The river, pots of two.
 +//!
 +//! A new solution of the river throws the file's mix away even where nothing is to be won, on the strength of a guess of the other
@@ -1702,6 +1703,44 @@ index 000000000..6eaca88a8
 +    pub heat: f64,
 +    pub of_pot: bool,
 +    pub floor: f64,
++    /// [`Way::Known`] only.
++    pub rule: Rule,
++}
++
++/// Which moves [`Way::Known`] holds back, and how far. The default: every rare move, wholly.
++#[derive(Clone, Copy, Debug, Default, PartialEq)]
++pub struct Rule {
++    pub only: Only,
++    /// How much of a hand's play each rare move may still have.
++    pub upto: f64,
++}
++
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++pub enum Only {
++    #[default]
++    All,
++    /// Bets and raises. Checks, calls and folds are search's own.
++    Raises,
++    /// Checks, calls and folds. Bets and raises are search's own.
++    Rest,
++}
++
++impl Only {
++    pub fn parse(value: &str) -> Result<Only, String> {
++        match value {
++            "raises" => Ok(Only::Raises),
++            "rest" => Ok(Only::Rest),
++            _ => Err(format!("only={value}: raises or rest")),
++        }
++    }
++
++    pub fn holds(self, action: nlhe::Action) -> bool {
++        match self {
++            Only::All => true,
++            Only::Raises => matches!(action, nlhe::Action::RaiseTo(_)),
++            Only::Rest => !matches!(action, nlhe::Action::RaiseTo(_)),
++        }
++    }
 +}
 +
 +/// The least the file's chance of a move counts as, unless `floor=` says otherwise. The quick thinker's.
@@ -1713,13 +1752,13 @@ index 000000000..6eaca88a8
 +        let (number, of_pot) = value.strip_suffix('%').map_or((value, false), |x| (x, true));
 +        let heat = number.parse::<f64>().ok().filter(|h| h.is_finite() && *h > 0.0);
 +        let heat = heat.ok_or(format!("{value}: a heat in big blinds, such as 0.5, or of the pot, such as 5%"))?;
-+        Ok(Near { way, heat: if of_pot { heat / 100.0 } else { heat }, of_pot, floor: FLOOR })
++        Ok(Near { way, heat: if of_pot { heat / 100.0 } else { heat }, of_pot, floor: FLOOR, rule: Rule::default() })
 +    }
 +
 +    /// [`Way::Known`]: `0.01` leaves out what the file plays less than 1 time in 100.
 +    pub fn known(value: &str) -> Result<Near, String> {
 +        let share = value.parse::<f64>().ok().filter(|x| *x > 0.0 && *x < 0.2);
-+        Ok(Near { way: Way::Known, heat: 0.0, of_pot: false, floor: share.ok_or(format!("{value}: a share, such as 0.01"))? })
++        Ok(Near { way: Way::Known, heat: 0.0, of_pot: false, floor: share.ok_or(format!("{value}: a share, such as 0.01"))?, rule: Rule::default() })
 +    }
 +
 +    pub fn chips(&self, pot: f64, big_blind: f64) -> f64 {
@@ -1773,18 +1812,26 @@ index 000000000..6eaca88a8
 +/// with the hand. Their share goes to the hand's other moves as the solve has them, or as the file has them if the solve plays none of
 +/// those. A hand for which the file has no such move at all keeps the solve's.
 +pub fn known(solved: &mut [f32], file: &[f64], k: usize, least: f64) {
++    known_by(solved, file, &vec![true; k], least, 0.0);
++}
++
++/// [`known`] with a [`Rule`]: only the moves that are `held` can be too rare, and one that is keeps up to `upto` of the hand's play.
++pub fn known_by(solved: &mut [f32], file: &[f64], held: &[bool], least: f64, upto: f64) {
++    let k = held.len();
 +    for (row, file) in solved.chunks_exact_mut(k).zip(file.chunks_exact(k)) {
-+        let allowed = |a: usize| file[a] >= least;
++        let allowed = |a: usize| !held[a] || file[a] >= least;
 +        let kept: f64 = (0..k).filter(|&a| allowed(a)).map(|a| row[a] as f64).sum();
 +        let own: f64 = (0..k).filter(|&a| allowed(a)).map(|a| file[a]).sum();
 +        if own <= 0.0 {
 +            continue;
 +        }
++        let rare: Vec<f64> = (0..k).map(|a| if allowed(a) { 0.0 } else { (row[a] as f64).min(upto) }).collect();
++        let left = 1.0 - rare.iter().sum::<f64>().min(1.0);
 +        for a in 0..k {
 +            row[a] = match allowed(a) {
-+                false => 0.0,
-+                true if kept > 1e-6 => (row[a] as f64 / kept) as f32,
-+                true => (file[a] / own) as f32,
++                false => rare[a] as f32,
++                true if kept > 1e-6 => (left * row[a] as f64 / kept) as f32,
++                true => (left * file[a] / own) as f32,
 +            };
 +        }
 +    }
@@ -2094,7 +2141,7 @@ index 000000000..6eaca88a8
 +    #[test]
 +    fn a_heat_is_told_by_its_name() {
 +        let near = |x| Near::parse(Way::Step, x);
-+        assert_eq!(near("0.5").unwrap(), Near { way: Way::Step, heat: 0.5, of_pot: false, floor: FLOOR });
++        assert_eq!(near("0.5").unwrap(), Near { way: Way::Step, heat: 0.5, of_pot: false, floor: FLOOR, rule: Rule::default() });
 +        assert_eq!((near("0.5").unwrap().chips(3000.0, 100.0), near("5%").unwrap().chips(3000.0, 100.0)), (50.0, 150.0));
 +        assert!(["", "0", "-1", "x", "inf", "%"].iter().all(|x| near(x).is_err()));
 +    }
@@ -2107,6 +2154,30 @@ index 000000000..6eaca88a8
 +        known(&mut solved, &file, 3, 0.01);
 +        let want = [0.5, 0.0, 0.5, 0.7, 0.0, 0.3, 0.3, 0.7, 0.0];
 +        assert!(solved.iter().zip(want).all(|(x, y)| (x - y).abs() < 1e-6), "{solved:?}");
++    }
++
++    #[test]
++    fn a_rule_may_hold_for_some_moves_only_and_leave_a_share() {
++        // Fold, call, raise. The file never calls with the first hand and never raises with the second.
++        let file = [0.9, 0.0, 0.1, 0.5, 0.5, 0.0];
++        let solved = [0.2f32, 0.6, 0.2, 0.1, 0.1, 0.8];
++        let play = |only: Only, upto: f64| {
++            let mut out = solved;
++            let held = [nlhe::Action::Fold, nlhe::Action::Call, nlhe::Action::RaiseTo(400)].map(|a| only.holds(a));
++            known_by(&mut out, &file, &held, 0.01, upto);
++            out
++        };
++        for (only, upto, want) in [
++            (Only::All, 0.0, [0.5, 0.0, 0.5, 0.5, 0.5, 0.0]),
++            (Only::Raises, 0.0, [0.2, 0.6, 0.2, 0.5, 0.5, 0.0]),
++            (Only::Rest, 0.0, [0.5, 0.0, 0.5, 0.1, 0.1, 0.8]),
++            (Only::All, 0.1, [0.45, 0.1, 0.45, 0.45, 0.45, 0.1]),
++            (Only::Raises, 0.1, [0.2, 0.6, 0.2, 0.45, 0.45, 0.1]),
++            (Only::All, 1.0, [0.2, 0.6, 0.2, 0.1, 0.1, 0.8]),
++        ] {
++            let out = play(only, upto);
++            assert!(out.iter().zip(want).all(|(x, y)| (x - y).abs() < 1e-6), "{only:?} {upto}: {out:?}");
++        }
 +    }
 +
 +    #[test]
@@ -2254,10 +2325,10 @@ index 52cfd0454..a8d4486f3 100644
  pub mod nearer;
  pub mod cards;
 diff --git a/engine/crates/search/src/over.rs b/engine/crates/search/src/over.rs
-index 7a6f85109..1d9c4199e 100644
+index 7a6f85109..ce02589ab 100644
 --- a/engine/crates/search/src/over.rs
 +++ b/engine/crates/search/src/over.rs
-@@ -30,9 +30,14 @@
+@@ -30,9 +30,16 @@
  //! - `odd=raise`: after an odd raise only that it was a raise is read, not how big ([`AnyRaise`]);
  //! - `safe=SHARE`: the safeguard, in place of a blind share ([`crate::solve::Safe`]): this share of the other player's hands is any
  //!   hand, and each of those may walk away at the river's start with the most it could win against the strategy. River only;
@@ -2266,6 +2337,8 @@ index 7a6f85109..1d9c4199e 100644
 +//!   blinds, or `5%` of the pot. `floor=SHARE`: the least the file's chance of a move counts as (default 0.01). River only;
 +//! - `known=SHARE`: the solve as ever, but a move that the file makes more rarely than this with the hand isn't played, and its share goes
 +//!   to the hand's other moves. On every searched street;
++//! - `only=raises`, `only=rest`: `known=` holds for bets and raises alone, or for checks, calls and folds alone; `upto=SHARE`: a rare move
++//!   isn't left out but keeps up to this share of the hand's play;
  //! - `menu=NAME`: the table menu of a solve's bets (default the file's own for one of our files, else `six-lean`).
  //!
 -//! The last three guess the others' hands in another way (`docs/research/runs/search_next/river/better/PLAN.md`). They are off
@@ -2273,15 +2346,15 @@ index 7a6f85109..1d9c4199e 100644
  //! unless named.
  //!
  //! `over:streets=river&blind=0.2@blueprint:FILE?tables=DIR` is `search6:FILE?tables=DIR&streets=river&blind=0.2`.
-@@ -45,6 +50,7 @@ use abstract_game::Offers;
+@@ -45,6 +52,7 @@ use abstract_game::Offers;
  use lbr::{ActionProbs, PublicState, Strategy};
  use nlhe::{Action, Card, Chips, Street};
  
-+use crate::anchor::{known, Anchor, Near, Way};
++use crate::anchor::{known_by, Anchor, Near, Only, Rule, Way};
  use crate::agent::{extras_for, plan_probs, Bounded, Plan, CACHE_ENTRIES};
  use crate::cards::{blocked, card_mask, combo_cards, combo_index, NUM_COMBOS};
  use crate::floor;
-@@ -53,7 +59,7 @@ use crate::quality::spots::on_tree;
+@@ -53,7 +61,7 @@ use crate::quality::spots::on_tree;
  use crate::real::{board_at, config, rebuild, street_start};
  use crate::six::{previous, table_key, Limit, SixSettings};
  use crate::live::{How, LeafWorker};
@@ -2290,7 +2363,7 @@ index 7a6f85109..1d9c4199e 100644
  use crate::street::{find_action, player_of, pot_seats, Extra, Kind, StreetTree};
  use crate::table::{ActionModel, RoundRoot, TableRanges};
  
-@@ -64,6 +70,8 @@ pub const PREFIX: &str = "over:";
+@@ -64,6 +72,8 @@ pub const PREFIX: &str = "over:";
  pub struct Guess {
      /// After an odd raise only that it was a raise is read ([`AnyRaise`]).
      pub any_raise: bool,
@@ -2299,7 +2372,7 @@ index 7a6f85109..1d9c4199e 100644
      /// The blind share for a player who has made an odd raise, in place of [`Settings::blind`].
      pub blind_odd: Option<f64>,
      /// The safeguard's share ([`Safe`]).
-@@ -99,6 +107,8 @@ pub struct Named {
+@@ -99,6 +109,8 @@ pub struct Named {
      pub turn: bool,
      pub settings: Settings,
      pub guess: Guess,
@@ -2308,16 +2381,16 @@ index 7a6f85109..1d9c4199e 100644
      /// The menu, when one is named.
      pub menu: Option<String>,
      /// The strategy's own name.
-@@ -110,7 +120,7 @@ impl Named {
+@@ -110,7 +122,7 @@ impl Named {
      pub fn parse(rest: &str) -> Result<Named, String> {
          let (options, base) = rest.split_once('@').ok_or("over:OPTIONS@NAME, NAME the strategy to search on")?;
          let (mut streets, mut settings, mut menu, mut seen) = (None, SixSettings::gate().two, None, Vec::new());
 -        let mut guess = Guess::default();
-+        let (mut guess, mut near, mut least) = (Guess::default(), None, None);
++        let (mut guess, mut near, mut least, mut rule) = (Guess::default(), None, None, None::<Rule>);
          for option in options.split('&') {
              let (key, value) = option.split_once('=').ok_or_else(|| format!("{option:?}: an option is KEY=VALUE"))?;
              if seen.contains(&key) {
-@@ -144,25 +154,49 @@ impl Named {
+@@ -144,25 +156,59 @@ impl Named {
                      settings.check_blind()?;
                  }
                  "odd" => {
@@ -2346,12 +2419,17 @@ index 7a6f85109..1d9c4199e 100644
 +                    let share = value.parse::<f64>().ok().filter(|x| *x > 0.0 && *x < 0.2);
 +                    least = Some(share.ok_or(format!("floor={value}: a share, such as 0.01"))?);
 +                }
++                "only" => rule.get_or_insert_default().only = Only::parse(value)?,
++                "upto" => {
++                    let share = value.parse::<f64>().ok().filter(|x| *x > 0.0 && *x < 1.0);
++                    rule.get_or_insert_default().upto = share.ok_or(format!("upto={value}: a share, such as 0.05"))?;
++                }
                  "menu" => menu = Some(value.to_string()),
                  "stop" => settings.read_stops(value)?,
                  "live" => settings.live = Some(How::parse(value).map_err(|e| format!("live={e}"))?),
                  "live-turn" => settings.live_turn = Some(How::parse(value).map_err(|e| format!("live-turn={e}"))?),
 -                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, odd, safe, live, live-turn and menu")),
-+                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, odd, safe, step, anchor, known, floor, live, live-turn and menu")),
++                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, odd, safe, step, anchor, known, floor, only, upto, live, live-turn and menu")),
              }
          }
          let (flop, turn) = streets.ok_or("streets= is needed: river, turn+river, flop+river or flop+turn+river")?;
@@ -2359,6 +2437,11 @@ index 7a6f85109..1d9c4199e 100644
 +        match (&mut near, least) {
 +            (Some(near), Some(least)) if near.way != Way::Known => near.floor = least,
 +            (_, Some(_)) => return Err("floor= goes with step= or anchor=".into()),
++            _ => {}
++        }
++        match (&mut near, rule) {
++            (Some(near), Some(rule)) if near.way == Way::Known => near.rule = rule,
++            (_, Some(_)) => return Err("only= and upto= go with known=".into()),
 +            _ => {}
 +        }
 +        if near.is_some_and(|n| guess.safe.is_some() || n.way != Way::Known && (flop || turn)) {
@@ -2372,7 +2455,7 @@ index 7a6f85109..1d9c4199e 100644
      }
  }
  
-@@ -193,6 +227,7 @@ pub struct Over<S: ?Sized> {
+@@ -193,6 +239,7 @@ pub struct Over<S: ?Sized> {
      menus: Arc<dyn Offers + Send + Sync>,
      settings: Settings,
      guess: Guess,
@@ -2380,7 +2463,7 @@ index 7a6f85109..1d9c4199e 100644
      limit: Limit,
      turn: bool,
      /// Works out what the ends of a flop are worth, and of a turn that stops at the river card ([`Over::looking_on`]).
-@@ -213,7 +248,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
+@@ -213,7 +260,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
              return Err("search over any strategy takes a fixed blind share, no growing one and no floor".into());
          }
          let caches = Caches { ranges: Bounded::new(CACHE_ENTRIES), solves: Bounded::new(SOLVES), short: Bounded::new(CACHE_ENTRIES) };
@@ -2389,7 +2472,7 @@ index 7a6f85109..1d9c4199e 100644
      }
  
      /// The same, with moves read by `reader` instead of [`nearest`].
-@@ -236,6 +271,12 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
+@@ -236,6 +283,12 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
          Ok(self)
      }
  
@@ -2402,7 +2485,7 @@ index 7a6f85109..1d9c4199e 100644
      /// Another searcher on the same strategy, with the same menus and reader, and the settings and the guess of `named`. Its
      /// `base` is not looked at.
      pub fn other(&self, named: &Named) -> Result<Over<S>, String> {
-@@ -243,7 +284,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
+@@ -243,7 +296,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
              return Err("another searcher on the same strategy keeps its menu".into());
          }
          let other = Over::new(Arc::clone(&self.base), Arc::clone(&self.menus), named.settings.clone(), self.limit, named.turn)?;
@@ -2411,7 +2494,7 @@ index 7a6f85109..1d9c4199e 100644
      }
  
      /// The same searcher again, with nothing remembered, for looking at **one** river. With `given` its solves start from
-@@ -257,6 +298,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
+@@ -257,6 +310,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
              settings: self.settings.clone(),
              // Who is given the hands guesses nothing, and needs no safeguard.
              guess: if given.is_some() { Guess::default() } else { self.guess },
@@ -2419,7 +2502,7 @@ index 7a6f85109..1d9c4199e 100644
              limit: self.limit,
              turn: self.turn && given.is_none(),
              leaves: self.leaves.clone().filter(|_| given.is_none()),
-@@ -267,6 +309,24 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
+@@ -267,6 +321,24 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
          }
      }
  
@@ -2444,7 +2527,7 @@ index 7a6f85109..1d9c4199e 100644
      /// The strategy it searches on.
      pub fn base(&self) -> &Arc<S> {
          &self.base
-@@ -311,7 +371,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
+@@ -311,7 +383,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                  None => &Nearest(&*self.base),
              };
              if self.guess.any_raise && m.seat as usize != me {
@@ -2453,7 +2536,7 @@ index 7a6f85109..1d9c4199e 100644
              } else {
                  r.update(&before, m.action, model);
              }
-@@ -366,6 +426,86 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
+@@ -366,6 +438,87 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
          rows
      }
  
@@ -2524,23 +2607,24 @@ index 7a6f85109..1d9c4199e 100644
 +        rows
 +    }
 +
-+    /// `known=`: takes the moves that the strategy makes more rarely than `least` out of the searcher's play ([`known`]). A decision that was
++    /// `known=`: takes the moves that the strategy makes more rarely than `least` out of the searcher's play ([`known_by`]). A decision that was
 +    /// already played stays as it was played.
-+    fn keep_known(&self, solve: &mut StreetSolve, inputs: &Inputs<'_>, least: f64) {
++    fn keep_known(&self, solve: &mut StreetSolve, inputs: &Inputs<'_>, least: f64, rule: Rule) {
 +        for (id, node) in solve.tree.nodes.iter().enumerate() {
 +            let Kind::Decision { player, actions, .. } = &node.kind else { continue };
 +            if *player != inputs.searcher || inputs.frozen.iter().any(|f| f.0 == node.path) || solve.strategy[id].is_empty() {
 +                continue;
 +            }
 +            let file = self.read_rows(&solve.tree, &inputs.extras, id, &solve.combos[*player]);
-+            known(&mut solve.strategy[id], &file, actions.len(), least);
++            let held: Vec<bool> = actions.iter().map(|&a| rule.only.holds(a)).collect();
++            known_by(&mut solve.strategy[id], &file, &held, least, rule.upto);
 +        }
 +    }
 +
      /// The solve that plays the decision at `public` and where in it that is, or `None`: the strategy plays it.
      fn plan(&self, public: &PublicState<'_>) -> Option<Plan> {
          let (me, street, history) = (public.current_player()?, public.street(), public.history());
-@@ -411,16 +551,18 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
+@@ -411,16 +564,18 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                          bounded.safe = Some(Safe { share, file: &file });
                          bounded.keep[1 - player] = Some(&every);
                      }
@@ -2556,8 +2640,8 @@ index 7a6f85109..1d9c4199e 100644
 +                    });
 +                    match self.solve(street, &inputs, bounded) {
 +                        Ok(mut s) => {
-+                            if let Some(Near { floor, .. }) = self.near.filter(|n| n.way == Way::Known) {
-+                                self.keep_known(&mut s, &inputs, floor);
++                            if let Some(Near { floor, rule, .. }) = self.near.filter(|n| n.way == Way::Known) {
++                                self.keep_known(&mut s, &inputs, floor, rule);
 +                            }
 +                            Arc::new(s)
                          }
@@ -2568,7 +2652,7 @@ index 7a6f85109..1d9c4199e 100644
                          Err(e) => {
                              if e.is_bound() {
                                  self.caches.lock().unwrap().short.insert(key, true);
-@@ -488,7 +630,7 @@ impl<S: Strategy + ?Sized> ActionModel for Nearest<'_, S> {
+@@ -488,7 +643,7 @@ impl<S: Strategy + ?Sized> ActionModel for Nearest<'_, S> {
  }
  
  /// The sizes `base` raises to at `before` with any of `hands`, as moves.
@@ -2577,7 +2661,7 @@ index 7a6f85109..1d9c4199e 100644
      let mut sizes: BTreeSet<Chips> = BTreeSet::new();
      let mut probs = ActionProbs::new();
      for hand in hands {
-@@ -525,11 +667,13 @@ fn odd_seats<S: Strategy + ?Sized>(base: &S, public: &PublicState<'_>, to: usize
+@@ -525,11 +680,13 @@ fn odd_seats<S: Strategy + ?Sized>(base: &S, public: &PublicState<'_>, to: usize
  struct AnyRaise<'a, S: ?Sized> {
      base: &'a S,
      known: &'a dyn ActionModel,
@@ -2592,7 +2676,7 @@ index 7a6f85109..1d9c4199e 100644
              let mut probs = ActionProbs::new();
              for (hand, slot) in hands.iter().zip(out.iter_mut()) {
                  probs.clear();
-@@ -657,7 +801,7 @@ mod tests {
+@@ -657,7 +814,7 @@ mod tests {
          assert_eq!((n.turn, n.menu, n.guess), (false, None, Guess::default()));
          assert_eq!((n.settings.turn_iterations, n.settings.river_iterations, n.settings.blind), (gate.turn_iterations, gate.river_iterations, 0.0));
          let n = Named::parse("streets=river&blind=0.1/0.4&odd=raise@call").unwrap();
@@ -2601,7 +2685,7 @@ index 7a6f85109..1d9c4199e 100644
          let n = Named::parse("streets=river&safe=0.5@call").unwrap();
          assert_eq!((n.settings.blind, n.guess), (0.0, Guess { safe: Some(0.5), ..Guess::default() }));
          for bad in ["blind=0.1/2", "blind=0/0.4", "blind=0.1/", "odd=size", "safe=0", "safe=1", "safe=x", "safe=0.5&blind=0.2"] {
-@@ -670,6 +814,24 @@ mod tests {
+@@ -670,6 +827,27 @@ mod tests {
          }
      }
  
@@ -2609,10 +2693,13 @@ index 7a6f85109..1d9c4199e 100644
 +    fn near_the_file_is_told_by_name() {
 +        let near = |x: &str| Named::parse(&format!("streets=river&{x}@call")).map(|n| n.near);
 +        assert_eq!(near("blind=0.2"), Ok(None));
-+        assert_eq!(near("step=0.5&blind=0.2"), Ok(Some(Near { way: Way::Step, heat: 0.5, of_pot: false, floor: 0.01 })));
-+        assert_eq!(near("anchor=5%&floor=0.002"), Ok(Some(Near { way: Way::Solve, heat: 0.05, of_pot: true, floor: 0.002 })));
-+        assert_eq!(near("known=0.01&blind=0.2"), Ok(Some(Near { way: Way::Known, heat: 0.0, of_pot: false, floor: 0.01 })));
-+        for bad in ["known=0", "known=1", "known=0.01&step=1", "known=0.01&floor=0.01", "known=0.01&safe=0.5", "step=0", "step=1&anchor=1", "anchor=x", "floor=0.01", "step=1&floor=0", "step=1&safe=0.5"] {
++        assert_eq!(near("step=0.5&blind=0.2"), Ok(Some(Near { way: Way::Step, heat: 0.5, of_pot: false, floor: 0.01, rule: Rule::default() })));
++        assert_eq!(near("anchor=5%&floor=0.002"), Ok(Some(Near { way: Way::Solve, heat: 0.05, of_pot: true, floor: 0.002, rule: Rule::default() })));
++        assert_eq!(near("known=0.01&blind=0.2"), Ok(Some(Near { way: Way::Known, heat: 0.0, of_pot: false, floor: 0.01, rule: Rule::default() })));
++        let rule = |x: &str| near(x).map(|n| n.unwrap().rule);
++        assert_eq!(rule("known=0.01&only=raises"), Ok(Rule { only: Only::Raises, upto: 0.0 }));
++        assert_eq!(rule("upto=0.05&only=rest&known=0.01"), Ok(Rule { only: Only::Rest, upto: 0.05 }));
++        for bad in ["only=raises", "upto=0.1", "step=1&only=rest", "known=0.01&only=calls", "known=0.01&upto=0", "known=0.01&upto=1", "known=0", "known=1", "known=0.01&step=1", "known=0.01&floor=0.01", "known=0.01&safe=0.5", "step=0", "step=1&anchor=1", "anchor=x", "floor=0.01", "step=1&floor=0", "step=1&safe=0.5"] {
 +            assert!(near(bad).is_err(), "{bad}");
 +        }
 +        assert!(Named::parse("streets=turn+river&step=1@call").is_err());
@@ -2626,7 +2713,7 @@ index 7a6f85109..1d9c4199e 100644
      /// Bets half the pot with low cards and one and a half pots with high ones, up to twice a round, and mixes the rest.
      struct Toy;
  
-@@ -708,7 +870,7 @@ mod tests {
+@@ -708,7 +886,7 @@ mod tests {
      fn toy(options: &str) -> Over<Toy> {
          let named = Named::parse(&format!("streets=river&{options}@x")).unwrap();
          let menus = Arc::new(abstract_game::TableMenus::by_name("six-lean").unwrap());
@@ -2635,7 +2722,7 @@ index 7a6f85109..1d9c4199e 100644
      }
  
      fn start(options: &str, state: &nlhe::State) -> Arc<TableRanges> {
-@@ -735,6 +897,103 @@ mod tests {
+@@ -735,6 +913,137 @@ mod tests {
          assert!(w.iter().all(|x| (x / w[0] - 1.0).abs() < 1e-9), "{:?}", &w[..5]);
      }
  
@@ -2711,6 +2798,40 @@ index 7a6f85109..1d9c4199e 100644
 +            }
 +        }
 +        assert!(left_out > 0, "the solve makes no rare move here: the test says nothing");
++    }
++
++    #[test]
++    fn the_rule_can_hold_for_bets_alone_for_the_rest_alone_or_softly() {
++        let state = river(325);
++        let play = |near: &str| {
++            let name = Named::parse(&format!("streets=river{near}@x")).unwrap();
++            both(&toy("blind=0.2").staying(name.near), &state)
++        };
++        let (solved, file) = (play(""), play("&anchor=1000000&floor=0.000000001"));
++        for (word, only, upto) in [("&only=raises", Only::Raises, 0.0), ("&only=rest", Only::Rest, 0.0), ("&upto=0.05", Only::All, 0.05), ("&only=raises&upto=0.05", Only::Raises, 0.05)] {
++            let ruled = play(&format!("&known=0.11{word}"));
++            let (mut held, mut free) = (0, 0);
++            for ((solved, file), ruled) in solved.iter().zip(&file).zip(&ruled) {
++                let rare = |a: Action| only.holds(a) && file[1].prob(a) < 0.11;
++                let row = solved[1].as_slice();
++                let left: f64 = 1.0 - row.iter().filter(|x| rare(x.0)).map(|x| x.1.min(upto)).sum::<f64>();
++                let kept: f64 = row.iter().filter(|x| !rare(x.0)).map(|x| x.1).sum();
++                assert!((ruled[1].total() - 1.0).abs() < 1e-5);
++                for &(a, p) in row {
++                    let now = ruled[1].prob(a);
++                    if rare(a) {
++                        assert!((now - p.min(upto)).abs() < 1e-5, "{word} {a:?}: {now} for {p}");
++                        held += (p > upto + 0.01) as usize;
++                    } else if kept > 0.01 {
++                        assert!((now - left * p / kept).abs() < 1e-4, "{word} {a:?}: {now} for {p} of {kept}");
++                        free += (file[1].prob(a) < 0.11 && p > 0.01) as usize;
++                    }
++                }
++            }
++            assert!(held > 0 || only == Only::Rest, "{word}: nothing was held back");
++            // The toy checks often with every hand, so only the raises can show what stays free.
++            assert!(free > 0 || only != Only::Rest, "{word}: no rare raise was left alone");
++        }
 +    }
 +
 +    #[test]

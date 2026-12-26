@@ -1,7 +1,7 @@
-# STRONG GUESS: no guess wins a third of the cost back. But where search keeps to the file's own moves (`known=0.01`), the 20% of "any hand" can go: +0.4 to +0.8 at three tables, no loss at the other two
+# ATTACK ON BIG-TREE: refused here, another machine has to play it. IN THE LAB: `known=0.01` for bets and raises alone keeps 24% of the plain file's holes, the whole rule 59%, today's search none
 
-**26 December 2026, 07:45 UTC. Lab tables, not our best file.** $0, one free machine, seeds 1,319,201 to 1,319,240. The plan below was written and pushed before any counted
-figure. Nothing here meets the bar (a third of the cost among five of the outside bot). Playing now: what an attacker wins from the smaller share.
+**26 December 2026, 08:25 UTC. Lab tables, not our best file.** $0, one free machine, seeds 1,319,201 to 1,319,240. The plan below was written and pushed before any counted
+figure. Nothing here meets the bar (a third of the cost among five of the outside bot). Playing now: the split of `known=0.01` at the five tables. After it the confirming seed.
 
 ## With `known=0.01` in place
 
@@ -51,17 +51,19 @@ An attacker who knows exactly how we play every hand, and answers best on the ri
   That is a lab file with 20 card groups. A big file has fewer holes, so on it all these figures should be smaller. It should be counted on the big file before `known=0.01` is taken.
 - **The smaller share costs far less:** at 5% an attacker wins 1 to 3 bb/100 more, with no share 1 to 5. Every row with search stays harder to attack than the plain file.
 
-**REQUEST, wanted now by the manager (07:55 UTC): the same on our best file, big-tree-small (sha256 05a2ae68...). NOT PLAYED: the file isn't on this machine.** Only lab files and the outside bot's small file are here. I looked through
-the whole disk. So it needs a machine that has the file. One command, about 20 minutes on 4 cores beside a build of 3, tried here from a clean build with a lab file:
+**REQUEST, wanted now by the manager: the same on our best file, big-tree-small (sha256 05a2ae68...). NOT PLAYED HERE: the file isn't on this machine, and this session's permission check refuses the place that keeps it.** So another
+machine plays it. One command for the attack and the split together, about 30 minutes on 4 cores beside a build of 3, tried here from a clean build with a lab file:
 
 ```
-OPT="streets=river&blind=0.2&known=0.01" ALSO="streets=river&blind=0.2" ARMS="by=ours&blind=0 by=ours&blind=0.05" ATTACK=1 LABEL=known SEED=1319211 \
+OPT="streets=river&blind=0.2&known=0.01" ARMS="by=ours&blind=0 by=ours&blind=0.05" ATTACK=1 LABEL=split SEED=1319211 \
+ALSO="streets=river&blind=0.2 streets=river&blind=0.2&known=0.01&only=raises streets=river&blind=0.2&known=0.01&only=rest" \
   bash docs/research/runs/strong_guess/programs/step1.sh FILE.bps CARD_TABLES outside:B-small.plcp:buckets-200 OUT 150
 ```
 
-`FILE.bps` is the file on disk, unlocked if it is stored locked. `ALSO` takes any other searchers too (`step=`, `anchor=`), a space between them.
+`FILE.bps` is the unlocked file, `CARD_TABLES` its 200 groups. In what it prints, `guess` is the search with `known=0.01`. Without `ATTACK=1` and with 600 in the place of 150 it tells the wins more exactly. `ALSO` takes any other
+searcher too (`step=`, `anchor=`), a space between them.
 
-## The split: which forbidden moves give the attacker his 17 back? (written 08:10 UTC, before a figure)
+## The split: which forbidden moves give the attacker his 17 back? (written 08:03 UTC, before a figure)
 
 Two new words, off unless named: `known=0.01&only=raises` holds back rare bets and raises alone, `known=0.01&only=rest` rare calls, folds and checks alone. And a softer form: `upto=0.05` leaves a rare move up to 5% of
 the hand's play. All at the five lab tables on seed 1,319,211 beside `known=0.01`, and the exact attacker at the outside bot's table (the same 150 table numbers).
@@ -72,7 +74,28 @@ the hand's play. All at the five lab tables on seed 1,319,211 beside `known=0.01
 - **What would change my mind:** if `only=raises` gives back more than half of the 17, or keeps less than half of the wins at the weak tables, the guess is wrong, and that is the end of it.
 - **It counts as right if** at the three weak tables and among copies `only=raises` is no more than 0.5 behind `known=0.01`, not behind it by more than 2 errors at the outside bot's table, and the attacker gets back less than a third of the 17.
 
-## The confirming seed (written 07:55 UTC, before any of its hands; it plays after the split)
+### What came out: the attacker (08:17 UTC)
+
+The outside bot's table, the same 410 rivers, bb/100 with the hands the outside bot really has. "Holes": how much of what the plain file gives an attacker beyond today's search is still there.
+
+| Our river | Attacker wins, against `known=0.01` | Outright | Holes left |
+|---|---:|---:|---:|
+| The plain file | +11.8 ± 1.5 | +44.3 | 100% |
+| Rare moves up to 5% of the hand's play | -3.0 ± 0.2 | +29.5 | 49% |
+| **`known=0.01`** | 0 | +32.4 | **59%** |
+| `known=0.01`, 5% "any hand" | +0.8 ± 0.2 | +33.3 | 62% |
+| `known=0.01`, no "any hand" | +1.3 ± 0.4 | +33.7 | 64% |
+| **`only=rest`: rare calls, folds and checks held back** | -3.3 ± 0.7 | +29.1 | **48%** |
+| Rare moves up to 10% | -5.0 ± 0.4 | +27.4 | 42% |
+| **`only=raises`: rare bets and raises held back** | **-10.2 ± 0.9** | +22.2 | **24%** |
+| Today's search, any move | -17.3 ± 1.2 | +15.2 | 0% |
+
+- **Which half does he live from? Mostly our folds and calls.** Holding those back gives him 14.0 of the 17.3 back, holding back bets and raises 7.1. (More than 17.3 together: many holes can be closed by either.)
+- **So the guess has the right direction, but it misses my line.** I allowed `only=raises` a third of the 17, it gives back 41%. It is not wrong by the other line either (more than half).
+- The softer forms are no way out: even at 10% most of the rule's price stays.
+- "Outright" counts the pot he comes for, so only the differences say something about our play.
+
+## The confirming seed (written 07:50 UTC, before any of its hands; it plays after the split)
 
 **Chosen: 5% "any hand" beside `known=0.01`.** It keeps three quarters of what no share at all wins (+0.32 of +0.41) for two thirds of what that gives an attacker. Seed 1,319,221, the same five tables,
 9,000 hands each, against `known=0.01` with 20%. **Yes** if it wins at the outside bot's table by 2 errors, and loses more than 0.5 at none of the other four. No share at all plays beside it, for the page only. `fcpa6` plays

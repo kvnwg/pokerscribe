@@ -22,3 +22,5 @@ KOPT="$OPT&known=0.01"
 KNOWN="by=ours&blind=0 by=ours&blind=0.05 by=ours&blind=0.1 by=ours&$D0&blind=0 by=ours&any=alike"
 SOLVER="streets=turn+river&blind=0.2&live-turn=48/16/s60&stop=0.02"
 ATTACKED="by=ours&blind=0 by=ours&blind=0.05 by=ours&blind=0.1"
+# the split of known=0.01: for bets alone, for the rest alone, and softer
+SPLIT="$KOPT&only=raises $KOPT&only=rest $KOPT&upto=0.05 $KOPT&upto=0.1"

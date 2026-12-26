@@ -58,14 +58,17 @@ def main(argv):
           f"{sum(t['failed'] for t in tables)} not worked out; bb/100 against {base}")
     for w, name in enumerate(names):
         bits = 0 if w == 1 else w - 2 - len(also) if name in arms else None
-        off = "" if bits is None else f"{sum(x['bits'][bits] for x in rivers) / len(rivers):6.2f} bits off"
+        off = "" if bits is None or not rivers[0].get("bits") else f"{sum(x['bits'][bits] for x in rivers) / len(rivers):6.2f} bits off"
         print("%-34s %+6.2f ± %4.2f  %s" % (name, *edge(tables, w, names.index(base)), off))
     if any("attack" in x and x["attack"] for x in rivers):
-        print("\nWhat an attacker who knows our play wins on the river, bb/100 more than from", base, "\n%-34s %15s %15s %15s" % ("", "his real hands", "any hand", "unexpected"))
+        print("\nWhat an attacker who knows our play wins on the river, bb/100 more than from", base,
+              "\n%-44s %15s %15s %15s %9s %9s" % ("", "his real hands", "any hand", "unexpected", "outright", "holes"))
+        at = lambda w, b: [mean([sum(x["attack"][w][k] - (x["attack"][b][k] if b is not None else 0) for x in t["rivers"]) / t["hands"] for t in tables]) for k in range(3)]
+        # How much of the plain file's holes is left: 100% the file, 0% the first of the searchers called any-move.
+        best = names.index("any-move") if "any-move" in names else 1
+        whole = at(0, best)[0][0]
         for w, name in enumerate(names):
-            over = lambda x, k: x["attack"][w][k] - x["attack"][names.index(base)][k]
-            cells = [mean([sum(over(x, k) for x in t["rivers"]) / t["hands"] for t in tables]) for k in range(3)]
-            print("%-34s" % name, *["%+7.2f ± %4.2f " % c for c in cells])
+            print("%-44s" % name, *["%+7.2f ± %4.2f " % c for c in at(w, names.index(base))], "%+9.1f %8.0f%%" % (at(w, None)[0][0], 100 * at(w, best)[0][0] / whole))
     seen = {}
     for x in rivers:
         for street, kind in x["moves"]:
