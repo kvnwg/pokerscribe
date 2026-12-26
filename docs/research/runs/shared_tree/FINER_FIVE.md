@@ -1,6 +1,38 @@
 # Which finer cards should `five` get at full size?
 
-**The rule was written on 26 December 2026 at 11:55 UTC, before anything of this test was trained.** One thing was added at 13:30, before a hand of any set was played: an early look ("Two looks instead of one"). (One trial with 300,000 rounds and 6,000 deals ran at 12:10 to try the programs. It isn't counted.) $0. It changes nothing in `DECIDE.md`, `CHOICE.md` or `LAST_WORD.md`: those say whether a tree is bought and which. This page only says which cards `five` would get. If `five` loses its long test (about 13:20 UTC), nobody needs this answer.
+**ANSWER (look 1, read once with five sets and two known steps, 26 December 2026, 15:47 UTC): `flopturn`. `five` gets 1,000 / 550 / 200 card groups.** All figures: [`results/finer_look1.txt`](results/finer_look1.txt)
+
+| bb/100, minus 200 / 200 / 200 | `flop` 1,000 / 200 / 200 | **`flopturn` 1,000 / 550 / 200** | `flopriver` 1,000 / 200 / 300 |
+| --- | --- | --- | --- |
+| **Among strangers** | +0.13 ± 0.10 | **+0.46 ± 0.11** | +0.24 ± 0.11 |
+| In errors (3.28 asked) | 1.3: no | **4.4: yes** | 2.2: no |
+| Set by set | +0.23, +0.11, +0.06, +0.17, +0.09 | +0.44, +0.40, +0.54, +0.46, +0.48 | +0.37, +0.24, +0.12, +0.26, +0.19 |
+| By stranger: b, third, lean | +0.14, +0.13, +0.13 | +0.54, +0.48, +0.37 (± 0.12) | +0.15, +0.38, +0.18 |
+| **Weak tables, mean** (not behind by 2 errors) | -0.38 ± 0.13: no | **-0.15 ± 0.13: yes** | -0.30 ± 0.13: no |
+| **Folk** | -1.57 ± 0.27 | **-1.01 ± 0.26** | -1.36 ± 0.32 |
+| Formula, amateur, learned | +0.30, -0.25, -0.01 | +0.34, -0.26, +0.34 (± 0.2) | +0.28, -0.18, +0.06 |
+
+- **It pays on the turn.** The finer flop alone brings little. With the finer turn on top it is 0.33 ± 0.10 more.
+- **The small tree feels cards:** 60 groups beat 36 by 1.00 ± 0.17, as today's tree did (1.09 ± 0.10).
+- **What isn't good: the folk, players made of real people, win about 1.0 ± 0.3 back.** All three rows with a finer flop are clearly behind there. My rule asked only for the mean of the four weak kinds, so it lets this through. In the long test `five` was +0.24 ± 0.47 against today's tree at the folk. If the loss carries over in full, it would be about -0.8 there.
+- **After a third of the training** (7 million rounds, one set, no rule): +0.20 ± 0.27. That is the fairer look at rare spots, and one set can't say yet whether the lead holds there. **All sets play these files now,** at the weak tables too, and they are read together at 16:45 UTC at the latest (next).
+- **The figure can't be carried over to `five`,** as written below. It says which street pays, not how much.
+- **What the manager asked besides: what would a doubling of all groups bring?** By the curve through 36, 60 and 200 groups +0.07 (0.03 to 0.14), and four times the memory +0.10 (0.04 to 0.23). **I wouldn't trust that curve:** `flopturn` alone brought 0.46, much more than the curve gives to any number of groups. So the gain doesn't die down as fast as it says, or it hangs on the street more than on the number.
+- **What it costs:** 7,978,545,695 places instead of 5,496,955,745, about 116 GB instead of 80, on the same machine. The training's cap stays at $6.50. The check for holes afterwards needs a larger machine, cap $10.50 instead of $5.00 (the kit's page).
+
+**The next step on every machine (15:50 UTC, asked by the manager): no more second sets, the files after 7 million rounds instead.** No rule reads them. They are a warning light: if `flopturn` were clearly behind `k200` there, the manager stops and asks the owner. Pull first. A table that is there isn't played again, and since 15:50 the weak tables are in it (about 5 minutes more).
+
+| Machine | The command, after `git pull origin claude/shared-tree-1` |
+| --- | --- |
+| 2 | `M=2 SETS=1 bash docs/research/runs/shared_tree/finer_five.sh` (only the weak tables are missing) |
+| 3 | `M=3 SETS=1 ...`, once the one that runs has ended |
+| 4 | Stop set 2. Then `M=4 SETS=1 ...` |
+| The fifth | Its own folders and words as before, `SETS=2`. Its second set may end first if its trainings are through |
+| The writer's | Set 1, behind the attacker's first figure (below) |
+
+**Still open: the attacker** (the manager holds the launch if his figure speaks against the row). The kit's author has `flop` (fcpa6 wins 1.1 ± 0.9 less) and expects `flopturn` at about 17:00 UTC (`../next_tree/finer_attack/`). **Since 15:50 UTC my machine plays a second pair of trainings** (`finer_fcpa6.sh`: set 2's `k200` and `flopturn`, 100,000 deals of seed 1,319,839, first after 20 million rounds, then after 7 million), first figure at about 16:25 (estimated). Written before a hand of it: it is read as on that page. 5 or more by 2 errors speaks against the row, under 5 there is no objection. My own second set isn't needed any more, so it was stopped for this.
+
+**The rule was written on 26 December 2026 at 11:55 UTC, before anything of this test was trained.** One thing was added at 13:30, before a hand of any set was played: an early look ("Two looks instead of one"). (One trial with 300,000 rounds and 6,000 deals ran at 12:10 to try the programs. It isn't counted.) $0. It changes nothing in `DECIDE.md`, `CHOICE.md` or `LAST_WORD.md`: those say whether a tree is bought and which. This page only says which cards `five` would get. If `five` loses its long test (about 13:20 UTC), nobody needs this answer. (It didn't.)
 
 **Like you're five.** The bot can't remember every hand, so it puts hands that are alike into one drawer. The new tree is smaller than the machine has room for, so it could have more drawers. More drawers tell hands apart better, but each drawer gets less practice. Where do more drawers help: after three cards, after four, after five, or nowhere?
 

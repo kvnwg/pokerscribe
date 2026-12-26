@@ -2,6 +2,7 @@
 # FINER_FIVE.md's looks, in one command. It fetches the unread rows of all machines, counts the complete sets, and reads each look once (results/finer_look1.txt, finer_answer.txt).
 #   bash finer_look.sh count      how many sets and known steps are in, opens no figure
 #   bash finer_look.sh look1      the early look: 5 sets and a known step at least
+#   bash finer_look.sh early      after look 1: the files after 7 million rounds (results/finer_early.txt)
 #   bash finer_look.sh look2      the last reading: all 8 sets, or from 17:05 UTC on those that are complete
 set -euo pipefail
 D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../.." && pwd); X=${X:-$HOME/finer-look}; R=${R:-$D/results}; MINE=${MINE:-$HOME/shared-lab/fine}; mkdir -p "$X" "$R"; cd "$ROOT"
@@ -15,6 +16,7 @@ read -r sets known <<< "$(python3 -I "$D/finer_five.py" count "${outs[@]}")"; ec
 case $1 in
   count) exit 0;;
   look1) said="$R/finer_look1.txt"; args=(look1);;
+  early) said="$R/finer_early.txt"; args=(early);;
   look2) said="$R/finer_answer.txt"; [ "$sets" = 8 ] || [ "$(date -u +%H%M)" -ge 1705 ] || { echo "too early"; exit 1; }
     before=0; [ ! -s "$R/finer_look1.txt" ] || before=$(head -1 "$R/finer_look1.txt" | cut -d' ' -f1); args=(look2 "$before");;
 esac

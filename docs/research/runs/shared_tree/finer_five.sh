@@ -100,6 +100,7 @@ for s in $SETS; do
 done
 log "machine $M finished, finer cards"; save "played, unread, the end"
 # 4. Shown only: the same files after a third of the training. Does more training help the finer cards?
-for s in $SETS; do [ -s "$O/in-lean-early-$s.jsonl" ] || games "$s" early early $CURVE 0 "$ARMS"; done
+# The weak tables too since 15:50 UTC (the manager). A table that is there isn't played again.
+for s in $SETS; do [ -s "$O/learned-early-$s.jsonl" ] || games "$s" early early $CURVE $SESSIONS "$ARMS"; done
 log "the early files are played too"; save "the early files too, unread"
 [ ! -s "$W/six-waits" ] || exec env M="$M" LAB="$LAB" bash "$D/six_long.sh"
