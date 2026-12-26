@@ -1063,7 +1063,7 @@
       "name": "watch-page",
       "milestone": "later",
       "seeds": [1319421, 1319430],
-      "use": "The same page with three bots and two tables, $0 (docs/research/runs/watch_bot/README.md): the cards at five everyday players 1,319,421, the same for every bot (the players are table 0 of the folk's open seed 1,317,860); the cards of the best bot and of the thinking one at five copies of the outside bot's file B 1,319,422; what the small bot wins from everyday players in the long run 1,319,423; practice and speed, never counted, 1,319,424; the rest held. Registered before any of them is used.",
+      "use": "The same page with three bots and two tables, $0 (docs/research/runs/watch_bot/README.md): the cards at five everyday players 1,319,421, the same for every bot (the players are table 0 of the folk's open seed 1,317,860); the cards of the best bot and of the thinking one at five copies of the outside bot's file B 1,319,422; practice and speed, never counted, 1,319,424; the rest held. What the small bot wins from everyday players in the long run is read on the tables of 1,317,844, where the best bot was read. Registered before any of them is used.",
       "registered_in": "docs/research/runs/watch_bot/README.md",
       "date": "2026-12-26"
     }
