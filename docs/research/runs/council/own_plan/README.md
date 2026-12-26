@@ -1,6 +1,6 @@
 # Two changes to the council, in one test: the fifth plan, and a new gate for raises
 
-**The answer: not played yet.** This page is the plan, written on 26 December 2026 before any counted hand. $0, offline, our own programs only. It adopts nothing, changes no gate of the exam, and no bot plays otherwise unless its name asks for it.
+**The answer (26 December 2026, 14:01 UTC): no, twice. Neither change passes, and today's council stays as it is.** The new gate for raises, at today's price of 0.06, is only **0.35 ± 0.37** bb/100 ahead at the weak tables (2.5 errors asked) and clearly behind at `amateur`, by **2.70 ± 0.93**. The fifth plan stopped at the first look: at 0.09, the price its safety asks for, it loses **1.09 ± 0.46**. The rest of this page is the plan, written on 26 December 2026 before any counted hand. $0, offline, our own programs only. It adopts nothing, changes no gate of the exam, and no bot plays otherwise unless its name asks for it.
 
 **Two forms are judged, each alone against today's council, on the same cards:**
 
@@ -20,6 +20,10 @@ It does so only before the first three cards are on the table, because that is w
 The second change: when our book says "call" and we have a good hand, a raise is sometimes better. Today every single helper has to say yes to that. If one says no, we only call. In old rows we saw that many of those raises would have won. So now it's enough if the helpers say yes on average.
 
 Two questions, for each change: do we win more that way? And can somebody who knows all this fool us more easily?
+
+**What came out for the first change:** our own book in the picture does help a little. But a clever cheat could then fool us a tiny bit more, so our rule says the council must pay more for each hand it plays. Then it plays less often, and we win less than before. So we leave the first change out.
+
+**And for the second:** the extra raises win against some players and lose against others. In the end it's about even, and against one kind of player we clearly win less. So we leave that out too. Our bot stays as it is, and now we know that these two ideas don't make it better.
 
 ## Why
 
@@ -152,7 +156,7 @@ The others: `PART=amateur`, `PART=learned`, `PART=folk`, `PART=strong`, `PART=tr
 
 **Most useful first:** `trick`, `formula`, `amateur`, then `folk`, `learned`, `strong`, and `live` last.
 
-**Who has what (26 December, 10:47 UTC):** `trick` was played on the machine of `claude/cheaper-safety-1` from 08:53 on, with a pause for the river: slots 0 to 8 are whole. Since 10:42 that machine plays the exam of the bot that thinks, about 3 hours. Then it goes on with slots 9 to 15 and the ways of paying, then `formula`. Nothing is read. A free machine can take `PART=trick FROM=9 TO=16`, or any other table.
+**Who has what (26 December, 13:01 UTC):** `trick`: slots 0 to 8 on `claude/cheaper-safety-1`, whole and packed unread (`rows/trick/`); slots 9 to 15 on `claude/gifted-hypatia-gvgjrh`; the ways of paying on `claude/anchored-1`. `amateur`: `claude/shared-tree-1`. `formula`: 0 to 239 on `claude/shared-tree-1`, 240 to 319 on `claude/cheaper-safety-1`, 320 to 399 on `claude/anchored-1`. `learned`: 0 to 199 and 320 to 399 on `claude/big-pots-1`, 200 to 319 on `claude/quick-bot-1`. `folk`: 0 to 39 on `claude/big-pots-1`, 40 to 119 on `claude/search-road-1`, 120 to 199 on `claude/better-reading-1`, 200 to 399 on `claude/shared-tree-lines-4`. `strong`: 0 to 99 and 350 to 399 on `claude/search-road-1`, 100 to 199 on `claude/exam-four-1`, 200 to 299 on `claude/anchored-1`, 300 to 349 on `claude/better-reading-1`. The price is read once, from `trick`, before anything else; then the first look, when `trick`, `amateur` and `formula` are whole; then the whole answer.
 
 ## The rule, written before any counted hand
 
@@ -194,6 +198,100 @@ then the fifth plan is parked with this page. Otherwise everything goes on, and 
 - `live` plays that attacker against five live councils that remember (today's, the fifth plan and the new gate, all at 0.06). Its error is wide (about 4 at 40 sessions), so it decides nothing.
 
 **A known weakness of point 1:** the bounds are wide, because 16 sessions tell a strike only to about 0.07 blinds a hand. So "as safe" means "not shown to be less safe, with errors of the same size". And if two councils are truly equally safe, it is chance whether the price comes out at 0.06 or 0.09. `read.py price` also prints the strikes side by side on the same deals, which is much sharper. If a form loses clearly more there (2.5 errors, either attacker) and point 1 still says 0.06, that stands in the first lines of the page, and 0.06 is out: the price is the next one that is safe.
+
+## 1. The price, read once (26 December 2026, 12:57 UTC)
+
+From `trick` alone, whole: 16 slots of 300 deals, and 400 sessions of paying. No table was opened for it.
+
+An attacker who has read all our programs acts weak until five councils open up to him, and then turns on them. What he wins from five open councils more than from five plain files, in blinds a hand (the better of the two attackers, `trap6` for all three): today's bot +0.267 ± 0.087, the fifth plan +0.271 ± 0.090, the new gate +0.268 ± 0.086. On the same deals neither form loses clearly more than today's council:
+
+| Loses more than today's council, blinds an open hand | `fcpa6` | `trap6` |
+| --- | --- | --- |
+| The fifth plan | +0.004 ± 0.012 | +0.004 ± 0.011 |
+| The new gate | -0.003 ± 0.035 | +0.001 ± 0.009 |
+
+His best plan on paper over 300 hands, in bb/100, with the upper 95% bound that the rule looks at. The bar is today's bot at 0.06: +7.9, bound **13.92**.
+
+| Price | The fifth plan | Bound | | The new gate | Bound | |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.06 | +8.1 | 14.27 | not as safe | +8.0 | 13.85 | as safe |
+| 0.09 | +5.9 | 9.8 | **as safe** | +5.9 | 9.6 | as safe |
+| 0.13 | +4.4 | 7.6 | as safe | +4.4 | 7.4 | as safe |
+
+**So the fifth plan is judged at 0.09 and the new gate at 0.06.**
+
+Both are close calls at 0.06. The bounds lie 0.35 above and 0.07 under the bar, and that is far less than the test can tell apart: all three councils are about equally easy to fool. The rule was fixed before, so it decides, and the closeness is said here so that nobody reads "safer" or "less safe" into it. What the fifth plan's higher price costs it is in its figures at the tables, which are played at 0.09 too.
+
+(Two machines wrote the file of the councils' notes, `odds.txt`, with the same 40,000 lines in another order, because several threads write it. The reader makes the same of both.)
+
+## The first look, read once (26 December 2026, 13:20 UTC): the fifth plan stops here
+
+`formula` and `amateur`, 400 sessions of 300 hands each, all paired. The fifth plan at its price of 0.09 less today's bot at 0.06, priced, bb/100:
+
+| | `formula` | `amateur` | **Mean** | The rule |
+| --- | --- | --- | --- | --- |
+| **The fifth plan at 0.09** | -0.67 ± 0.55 | -1.52 ± 0.74 | **-1.09 ± 0.46** | below 0: **it stops here** |
+
+**It is parked with this page.** Nothing is said here about the new gate: it has no look, and the other tables are still played for it.
+
+**Why it loses: the price, not the plan** (looked at after the answer; it decides nothing). The same form at the other prices, less today's bot at 0.06:
+
+| | `formula` | `amateur` | Mean |
+| --- | --- | --- | --- |
+| at 0.06, today's price | +1.45 ± 0.41 | -0.10 ± 0.64 | +0.68 ± 0.38 |
+| at 0.09 | -0.67 ± 0.55 | -1.52 ± 0.74 | -1.09 ± 0.46 |
+| at 0.13 | -3.01 ± 0.67 | -1.80 ± 0.81 | -2.41 ± 0.52 |
+
+- **The plan does what it was built for.** At today's price it wins 1.45 ± 0.41 at `formula`, the table where the folded hands were found, and nothing at `amateur`. That is as the finding had said.
+- **But a dearer council plays less often,** and that costs 1.8 from 0.06 to 0.09, more than the plan brings.
+- **So its end hung on a close call.** At 0.06 the attacker's bound was 14.27 with the bar at 13.92 (section "1. The price"). At 0.06 it would have come past this look. It would not have been a pass: 1.8 errors on two tables, where 2.5 are asked on four.
+- **A price in between doesn't save it either.** On paper the bound is 14.19 at 0.065 and 12.22 at 0.07, so 0.07 would be as safe as today's bot. No hand was played at 0.07. On a straight line between the two prices that were, the plan would be about 0.1 ahead there: nothing.
+
+What would be a new question, and not this one: a safer way to pay for the fifth plan, or many more deals for the attackers' part. It would need its own rule and fresh cards. Nobody has started it.
+
+## The whole answer, read once (26 December 2026, 14:01 UTC): the new gate for raises doesn't pass
+
+400 sessions of 300 hands at each table, all paired, played on eight machines. Less today's bot, bb/100, the judged line in bold:
+
+| | `formula` | `amateur` | `learned` | `folk` | **Mean of the four** | Copies | Outside bot |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **The new gate at 0.06, priced** | +1.08 ± 0.68 | **-2.70 ± 0.93** | +0.09 ± 0.38 | +2.94 ± 0.82 | **+0.35 ± 0.37** | 0.00 | +0.02 ± 0.08 |
+| the same in chips | -0.24 ± 0.87 | -4.16 ± 1.28 | -0.06 ± 0.68 | +1.82 ± 1.47 | -0.66 ± 0.56 | 0.00 | +0.05 ± 0.19 |
+| at 0.09, priced (not judged) | -0.52 ± 0.74 | -4.17 ± 0.98 | -1.89 ± 0.55 | +2.01 ± 0.84 | -1.14 ± 0.40 | 0.00 | -0.02 ± 0.08 |
+| at 0.13, priced (not judged) | -2.79 ± 0.87 | -4.44 ± 1.04 | -3.27 ± 0.61 | -0.06 ± 0.89 | -2.64 ± 0.43 | 0.00 | -0.07 ± 0.10 |
+| today's bot more than the plain file | +17.21 ± 1.09 | +11.41 ± 1.33 | +8.55 ± 0.84 | +16.64 ± 1.12 | | 0.00 | +0.26 ± 0.13 |
+
+The rule's three points, word for word:
+
+1. **The price: 0.06,** as safe as today's bot (section "1. The price").
+2. **At the weak tables: no.** +0.35 ± 0.37, 0.9 errors above zero where 2.5 are asked. And `amateur` is clearly behind: 2.9 errors below zero, and with two errors more the gap is -4.56, under the -2 that is allowed.
+3. **Among strong players: yes.** Two errors off, nothing is under -0.33.
+
+**So the new gate stops: the raises that won in old rows don't win enough here.** It fails point 2 twice, by the mean and by `amateur`. The exam needs no line for it. Today's council stays as it is.
+
+### Why, looked at after the answer (it decides nothing)
+
+**There are more such raises than in the old rows, but each is worth half as much, and part of the gain is lost elsewhere.** Raises after the flop where the file calls (`read.py bets FOLDER C "gate 0.06"`), bb/100:
+
+| | `formula` | `amateur` | `learned` | `folk` | Mean | Blinds a raise | Raises |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Both councils make them | +1.36 ± 0.39 | +1.39 ± 0.46 | +0.55 ± 0.23 | +2.02 ± 0.32 | +1.33 ± 0.18 | +6.03 ± 0.77 | 1,058 |
+| **Only the new gate makes them** | +2.31 ± 0.57 | **-0.81 ± 0.62** | +0.31 ± 0.28 | +4.59 ± 0.70 | **+1.60 ± 0.28** | **+2.63 ± 0.46** | 2,914 |
+| Only today's council makes them | +0.34 ± 0.18 | +0.53 ± 0.25 | +0.08 ± 0.05 | +0.49 ± 0.16 | +0.36 ± 0.09 | +8.97 ± 2.09 | 193 |
+
+- **In the old rows such a raise won 5.8 ± 1.1 blinds, here 2.6 ± 0.5.** The old rows were where the idea was found, so some of that was luck.
+- **The new raises bring 1.2 net, but the whole council gains only 0.35.** The other 0.9 goes missing at the council's other moves, 0.7 of it where the file folds (`read.py where`). That fits hands that went another way after a raise, so that a later good spot didn't come. It isn't taken apart further here.
+- **It depends on who sits there.** At `folk` (made of single real people) the gate is ahead by 2.94 ± 0.82, at `amateur` behind by 2.70 ± 0.93. The old rows had said the same about `amateur` (-1.0 ± 1.1 blinds a raise). A gate that wins from some players what it loses to others isn't a better bot, because we don't know who comes.
+- **At 0.09 and 0.13 the new gate loses at the weak tables** (-1.14 ± 0.40 and -2.64 ± 0.43), as the fifth plan did at the look: a dearer council plays less often.
+
+**The attacker at five live councils** (`live`, 40 sessions, explains only): from the new gate he wins +1.2 ± 2.1 bb/100 more than from today's bot, from the fifth plan +2.3 ± 2.2 more. No difference can be shown, which agrees with the price step.
+
+**Read it again from this repository:** every share lies in `rows/`. Unpack each into a folder of its own under one folder, all shares of `trick` into `trick`:
+
+```
+cd docs/research/runs/council/own_plan; A=$(mktemp -d); for f in rows/*/rows.tar.xz; do n=$(basename $(dirname $f)); d=$A/${n/#trick*/trick}; mkdir -p $d; tar xJf $f -C $d; done
+python read.py price $A; python read.py look $A 0.09; python read.py rule $A gate 0.06; python read.py live $A
+```
 
 ## What each choice may cost (safeguard 1)
 

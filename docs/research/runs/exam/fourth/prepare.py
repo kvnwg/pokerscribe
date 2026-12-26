@@ -73,6 +73,8 @@ def settings(conf: str = CONF) -> str:
     file = MC.new_file_settings()
     more = f",{SECOND_RUN}:{made['files']['second']['file']},{ours['run']}:{ours['file']}" + (f",{file['run']}:{file['file']}" if file else "") + "\n"
     lines = [line.rstrip() + more if line.startswith("REUSE_ARTIFACTS=") else line for line in lines]
+    if file and "cards" in file:
+        lines = [f"{line.rstrip()},~/abstraction/{file['cards']}\n" if line.startswith("TRAINER_FILES=") else line for line in lines]
     if P.SECTION in made:
         lines = [MODULE + module(made) + "\n" if line.startswith(MODULE) else f"{CAP}{WITH_PEOPLE}\n" if line.startswith(CAP) else line for line in lines]
     for path, text in ((cfg, json.dumps(made, indent=1) + "\n"), (new, "".join(lines))):

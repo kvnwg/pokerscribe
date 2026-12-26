@@ -7,6 +7,10 @@
 
 **NOT BOUGHT** (the manager, 25 December 2026, 23:27 UTC). V1 stood at -2.1 ± 2.1 at the amateurs and would have passed that limit about one time in four. V2 was behind there by 4.4 ± 1.3. The council with two files got a chance of 0.10 in this exam (`../../council/next_version/council_3/README.md`, "PARKED"). The kit waits for a version that passes the lab. The last code proof is made then.
 
+**THE NEXT LAUNCH: `five` ALONE, AND `five` WITH TODAY'S COUNCIL (26 December 2026).** The kit runs for a new file now, without a next council. What this page says about V1 doesn't sit there. What counts for it: "A new file of ours in the same exam", "Three steps" and "The small whole run with a new file and no next council", all below. The table of what really runs is on top of `LAUNCH.md`: `one-tree-....bps` with 200 / 200 / 200 card groups, read with `tiny-first` as `big-tree`, judging seeds 1,316,722 to 1,316,724, cap $4.50.
+
+**THE OWNER'S YES TO THE THREE STEPS: 26 December 2026, 19:30 UTC, "yes to all three", given in the manager's chat.** No judging hand had been played, and `five` was still in its training.
+
 **The question.** Our best bot is the file `big-tree` with today's council on top ("V0": the frozen page `../outside/council-pays-first.json`, option for option). Is the same file with the next council ("V1") better? To beat the plain file isn't
 enough: V0 does that by 12.77 ± 0.53 at the weak tables. So **V1's "today's best" is the bot with V0**, in the same seat, on the same cards, in the same sessions, at every table.
 
@@ -315,7 +319,25 @@ The exam that comes first has no next council: `settings.json` says "no", and on
 
 - **The stand-in for the new file is in a tree of the candidates, not in `big-tree`'s.** The next file is `five` or `wide` (`../../next_tree/one_tree/README.md`). `five` shares copies between lines after the flop, so its file has another format, and its menu is written out as text. No exam has met either.
 - One stop in the middle, among the councils' tables. Then B0, and the page with its answer.
-- **Not played yet.**
+
+**Passed: 26 December 2026, 11:58 to 13:26 UTC, $0,** on commit cf745cdff, with the reading of tiny bets as the exam will have it.
+
+| What was asked | What came out |
+| --- | --- |
+| The job from start to end | Exit 0, every step, the scorecards and the answer in words. 89 minutes by the clock, on a file with shared copies (`five`, ten card groups, 4 million rounds) |
+| The stop | One, 25 seconds into the tables where the councils meet one strong file. Exit 75, 117 finished files kept, and it went on from them. Nothing finished was played again |
+| The exam's checks on itself | "It is sound": the known reading came out the same (-2.95 ± 5.15), `likeliest`, `cut`, `thinker` and `big-pot` were refused, each by its own check, `twin` read exactly 0. No illegal move at any of the 66 tables |
+| Who sits | The new file, `big-tree` and R+ in the same sessions. The new file with today's council, our best bot, the new file alone and R+ in the same sessions |
+| The answer by the plan's rule | "isn't shown to be a better file", and with today's council "not shown to beat our best bot". Right for so few sessions |
+| What the card says about wide-T | The new sentence is there, and it was needed: wide-T won 204 ± 83 less from the stand-in than from the small R+, far under the limit |
+| B0 | Played the six weak tables of each of the two rows in 79 seconds. Its lines stand on both cards |
+
+No lead in it says anything about a real file: the stand-ins are small.
+
+**Two short checks after it (13:28 to 13:46 UTC, $0):**
+
+- **Main's newer engine (5abbccaf2, #428) plays the same.** It has faster search and other trainer code than cf745cdff. `big-pot` at its strong table (120 sessions), `thinker` at `amateur` (1,000 sessions) and wide-T's last 50 deals against the new file came out as in the run: every figure of the tables to the last digit, and every deal. Only clock times differ, and one sum for the record in its 17th digit. Not played again: the councils, whose own code didn't change.
+- **A small file in the tree `wide` sits too:** seven pieces of a few hands each, alone, with today's council, in both seatings, beside the outside bot, and against both attackers. No error, no illegal move. The tree has since been chosen: it is `five`.
 
 ## Who reads tiny bets how (looked through on 26 December 2026)
 
@@ -331,7 +353,7 @@ Our best bot reads with `tiny-first` since 26 December (`../../council/FROZEN_TI
 | `version()` in `make_config.py` | Still the old reading for `big-tree` and a new file. This exam doesn't use it |
 | `../after/prepare.py`, the check for holes | The old reading too. Its attacker only bets what the tree knows, so the word shouldn't speak there (not tested) |
 
-**Room for the new file on the machine:** `five` has 11.0 GB, `wide` 22.8. The page's own sum is 75 GB of 140 on the disk without it, and 46 + 28 GB of 110 in memory. With `wide` that is 98 GB and 97 GB. Both fit (worked out, not measured).
+**Room for the new file on the machine:** the table under "Card tables of its own, if it has any", in F's part below.
 
 ## The code to be launched plays the councils' very hands
 
@@ -417,7 +439,7 @@ If Google takes the Spot machine back after 20:20, step 6 starts it again. That 
 - **What fits into 60 minutes is the sealed people alone:** about 27 minutes, $0.69, with the council's own reader (`tools/council/sealed.py`). This kit has no switch for them alone, because after a win its exam starts by itself.
 - **If time is short, my order is:** first the other seating with 300, then 1,200 at the weak kinds. The people, BR6 and the attackers stay.
 
-## A new file of ours in the same exam ("F"), off
+## A new file of ours in the same exam ("F"): `five` in the next launch, off until its page is filled
 
 **The manager has said that these two comparisons are the right ones** (25 December 2026, 10:45 UTC). F with V1 needs his word first.
 
@@ -426,7 +448,7 @@ A second switch with a page of its own, `new_file.json` (`sits`: "no"). While it
 | Row | What it is | Measured against | What a win says |
 | --- | --- | --- | --- |
 | F alone | The plain file | Plain `big-tree`, and R+ | **Only this row can say that F is the better file.** Then new files are compared with F |
-| F with today's council | F with V0 on it, option for option | Today's best bot (`big-tree` with V0), and R+ in two steps through F's own row | The pair beats our best bot. Both have the same council, so the council can't win it for F |
+| F with today's council | F with V0 on it, option for option | Today's best bot (`big-tree` with V0) in three steps ("Three steps", below), and R+ in two steps through F's own row | The pair beats our best bot. Both have the same council, so the council can't win it for F |
 
 - **The best bot changes only if** F with today's council is adopted, F alone breaks no limit, BR6 was read in F's own tree, and the owner says yes. BR6 there takes 50 minutes, so it is a job of its own, as it is for `big-tree`.
 - **The kit refuses** to measure a bot with a council against a plain file (`job.py`, `check_config`), so nobody can set F's council against plain `big-tree` by mistake.
@@ -435,13 +457,101 @@ A second switch with a page of its own, `new_file.json` (`sits`: "no"). While it
 - **How the others' bets are read (added on 26 December 2026, 11:14 UTC, before any new file existed):** our best bot reads with `tiny-first` since that day (`../../council/FROZEN_TINY_FIRST.md`), so `big-tree` does here too, alone and under the council, and F as well (`READ_NOW` in `tools/exam/make_config.py`). R+, R4 and the strangers read as in every exam before. Nothing else changes: the limits against the attackers stay the ones over R+.
 - **The patch against big raises isn't in this exam.** It is made for one file. If the owner takes it into our best bot, F is judged here without it against `big-tree` without it, and **F can take the place only with a patch of its own** (about three hours on a free machine) that has passed the same checks (`../../preflop_search/README.md`, part 7).
 
-| | Minutes | Price | Sessions with a council: strong, weak, other seating | V1 with a true lead of 2.4, 3 or 4 is adopted with a chance of |
-| --- | --- | --- | --- | --- |
-| V1 alone (this page) | 146 | $3.72 | 600, 1,800, 450 | 0.88, 0.97, 0.97 |
-| F, without V1 | 154 | $3.92 | 600, 1,800, 450 | |
-| V1 and F | 160 | $4.07 | 600, 1,200, 300 | 0.62, 0.86, 0.92 |
+| | Minutes | Price | Sessions with a council: strong, weak, other seating | V1 with a true lead of 2.4, 3 or 4 is adopted with a chance of | F with today's council, with the first three leads of the table below |
+| --- | --- | --- | --- | --- | --- |
+| V1 alone (this page) | 146 | $3.72 | 600, 1,800, 450 | 0.88, 0.97, 0.97 | |
+| F, without V1 | 154 to 157 | $3.92 to $4.00 | 600, 1,800, 450 | | 0.80, 0.86, 0.92 |
+| V1 and F | 160 to 163 | $4.07 to $4.15 | 600, 1,200, 300 | 0.62, 0.86, 0.92 | 0.59, 0.63, 0.74 |
 
 **With both, V1 pays for F with its chance,** because a third council sits at every table and the cap stays. If V1's lead is small, F should have an exam of its own.
+
+**The second figure in F's rows** is new since 26 December, 16:15 UTC: up to three minutes to fetch F's 11 GB from the bucket, at 75 MB a second, the slowest that was ever seen here. The page had left that out. F without V1 keeps its quarter of an hour of room under the cap also then. V1 and F would have 13 minutes.
+
+### Card tables of its own, if it has any
+
+**`five` has none: 200 / 200 / 200 card groups, `k200`, as `big-tree`** (the manager, 26 December 2026, 16:55 UTC; an hour before it was 1,000 / 550 / 200). So `new_file.json` has no line `cards`, and nothing in this part is in use tonight. The kit can do it, and it has been tested for a file after this one:
+
+- **Nothing has to be typed.** The training's kit writes the folder's name into `new_file.json` (`cards`), and from there the config, the settings and the upload get it. The folder has to lie on the Mac, as for the training.
+- **Looked at, command by command** (`test_every_seat_of_a_file_with_card_tables_of_its_own_plays_with_them`): F comes with its own tables wherever it sits. Alone, under the council, with one strong file among five of it, and against fcpa6 and wide-T. The council's models play with the tables of the file
+  under them, because a council's name has one file and one folder. `big-tree` keeps `k200` in all its seats, the extra one too.
+- **A mix-up can't stay hidden.** A strategy file holds the checksums of its tables, and the engine refuses to open it with others. The job compares every table on the machine with its sha256 before the first hand.
+- **`big-tree` would be a stranger to F then,** because it sorts hands in another way, and "strangers alone" would say the same as "all strong files". No bar and no limit changes, and the chances below stay the same.
+- **It costs nearly no time.** The council asks the file hand by hand, so it doesn't matter how many groups there are (read in the code). Only the file is larger: 16 GB with 1,000 / 550 / 200.
+- **One thing to remember for a later council:** its players of kind W keep a card group in one byte, so their own small files can't have more than 256 groups (`engine/crates/council/src/wrong.rs`). Today's council (kinds G, T, D and R) has no such player, and those files aren't F.
+- **Played small, 16:13 to 16:34 UTC, $0:** a stand-in with 1,000 / 550 / 200 groups, in a tree of its own with shared copies. It sat a few sessions at each of the 28 tables without the outside bot, alone and with today's council, and met both attackers for 34 deals each. No error, no illegal move. Our best bot and the
+  small R+ beside it played the same sessions as in noon's run, to the last digit.
+
+**Room on the machine** (worked out, not measured at full size):
+
+| | Without F | With `five`, 11 GB | With a file of 16 GB | There is |
+| --- | --- | --- | --- | --- |
+| Files on the disk, and BR6's three answers | 93 GB | 104 GB | 109 GB | 140 GB |
+| Files in memory, shared by all programs | 74 GB | 85 GB | 90 GB | 137 GB |
+| The programs' own memory, five at a time | up to 18 GB | up to 18 GB | up to 18 GB | |
+| **In memory together** | **92 GB** | **103 GB** | **108 GB** | **137 GB** |
+
+A program with the councils took 3.5 GB of its own here, on small files in the trees of `five` and `big-tree`. How much that is hangs on the tree, not on the card groups.
+
+### Three steps: F with today's council against today's best bot
+
+**Written on 26 December 2026, 15:42 UTC, before any judging hand of this exam and before `five` came out of its training. The owner said yes on 26 December 2026, 19:30 UTC ("yes to all three", given in the manager's chat).** The author of the thinker's exam found the gap (`../thinker/RENTED_FIVE.md` on the branch claude/exam-thinker-1), and the manager ordered this mend at 15:33 UTC. The cell for F in the table above
+was empty until then.
+
+**In plain words.** Only F with today's council can change our best bot. The first kit held it against our best bot in one step, over the few sessions that a council can play. Two councils on the **same** file make nearly the same moves, so for V1 that is enough. Two different
+**files** lie 35 to 49 bb/100 apart in a single session, and all that luck came in with 600 sessions. So a clearly better file would have failed nearly always. Now the exam adds three steps, on the same cards:
+
+    F with the council  -  big-tree with the council  =   (F with the council - F)                    the council's few sessions
+                                                        + (F - big-tree)                              the files' many sessions
+                                                        - (big-tree with the council - big-tree)      the council's few sessions
+
+- **Plain `big-tree` has one more seat in the council's sessions,** strong, weak and turned, read as our best bot reads. It costs under a cent (19,200 sessions of a plain file, seconds on 64 cores).
+- **Over many exams the average is the same one.** In a single exam the figure is another one than in one step, because far more hands stand behind it. The error comes from the single sessions, with everything that the steps have in common (`in_three` in `tools/exam/read.py`).
+- **No bar, no limit and no number of hands changes.** F alone is read as before, and so is V1. R+ stays in two steps.
+- The kit refuses a config that asks for three steps without that seat. A config from before is read as before, and the pages of the four exams already read come out the same to the last byte (`tools/exam/tests/test_three_steps.py`).
+
+| True lead of the file: strong files, weak tables | F alone is adopted | With today's council, in one step (the kit before) | **In three steps** | What stops it then |
+| --- | --- | --- | --- | --- |
+| +0.8, +0.6 | 1.00 | 0.00 | **0.80** | A weak kind's limit stays open 0.14, no clear win 0.07 |
+| +1.0, +0.6 (about what the lab promises) | 1.00 | 0.01 | **0.86** | A weak kind's limit 0.14, no clear win 0.01 |
+| +1.4, +0.8 | 1.00 | 0.03 | **0.92** | A weak kind's limit 0.08 |
+| No better | 0.00 | 0.00 | 0.00 | No clear win |
+| 1.0 worse | 0.00 | 0.00 | 0.00 | The limits |
+
+`chances.py file`: 4,000 made-up readings a cell, the exam's own judge and the row of the real config. The spreads are the third exam's own (`chances.py rows`): two files lie 35 apart in a session among strong files and 39 to 49 at the weak kinds, a council lies 4 and 27 to 31 from its own file.
+The thinker's author has another program and the same picture (0.75, 0.86, 0.92).
+
+What it takes for granted: the council adds as much to F as to `big-tree`, what it adds to the one is luck of its own beside the other, `five` lies as far from `big-tree` as R4 does, and both attackers pass.
+
+**What it can't mend, and what that would cost (the manager's question, nothing is built):** the limit at each weak kind stays open in 14 of 100 exams.
+
+| Sessions at each weak kind, each test | Adopted at +0.8, +0.6 | At +1.0, +0.6 | At +1.4, +0.8 | A weak kind's limit stays open (second lead) | More minutes | More dollars |
+| --- | --- | --- | --- | --- | --- | --- |
+| **1,800 (the kit)** | 0.80 | **0.86** | 0.92 | 0.14 | | |
+| 2,700 | 0.90 | **0.97** | 0.99 | 0.03 | 15 | $0.37 |
+| 3,600 | 0.92 | 0.99 | 1.00 | 0.01 | 29 | $0.75 |
+
+With 2,700 the run would be 169 to 172 minutes and $4.29 to $4.38. That is under the cap of $4.50, but with less than the quarter of an hour of room that the kit asks for, so the cap would have to be $5.00.
+
+**Played whole on a small stand-in: 26 December 2026, 19:18 to 20:15 UTC, $0, on commit e3e231c6b.** The stand-in is noon's: a small file in the tree `five` with ten card groups, on the same card tables as `big-tree`'s stand-in, as it will be tonight. All 18 tables of the councils were played anew, with the extra seat, the outside bot's three among them. What the change doesn't touch (the files' own tables, the attackers, BR6,
+the bad files) was taken from noon's run, piece by piece, after a check that seed, sessions and seats are the same.
+
+| What was asked | What came out |
+| --- | --- |
+| The job from start to end | Exit 0, the scorecards and the answer in words. 54 minutes by the clock |
+| The stop | One, in the councils' tables. Exit 75, 117 finished files kept, and it went on from them |
+| Who sat there before | The other four of each session (the new file with the council, the new file, our best bot, the fixed file) played the same hands as at noon, to the last digit, at all 18 tables. No illegal move |
+| The exam's checks on itself | "It is sound", as at noon. The card of the new file alone is the same, letter by letter |
+| B0 | Played the six weak tables of both rows. Its lines stand on both cards |
+
+**The same sessions read both ways,** the new file with the council over our best bot, both tests together (small files, so no lead says anything):
+
+| | In one step, as at noon | In three steps |
+| --- | --- | --- |
+| All strong files | +0.86 ± 5.07 | -0.02 ± 1.78 |
+| All weak tables | -5.84 ± 3.14 | -0.34 ± 2.19 |
+| One strong file among five of it | -8.38 ± 7.30 | +0.89 ± 2.03 |
+
+After it only words were changed, on the cards and in the notes, and tests.
 
 ## Trade-offs
 

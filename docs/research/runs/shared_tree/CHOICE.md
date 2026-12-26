@@ -1,5 +1,7 @@
 # `five`, `wide` or today's tree: which one would I train at full size today? ($0, for the ONE proposal)
 
+**Since then (13:37 UTC): `five`'s long test is read, and it holds all five points against `wide`** (+0.14 ± 0.13 among strangers, +1.36 ± 0.13 against today's tree). **So the tree is `five`,** and my guess below, that `wide` stays it, was wrong. The figures: `DECIDE.md`. **The last word at 14:45 UTC: buy `five`** (`LAST_WORD.md`). The rest of this page stays as it was.
+
 **Final version for the proposal of 11:30, written at 09:40 UTC, 26 December 2026.** No further figure of these trees comes before that. The next one is `five`'s long test, at about 13:15 UTC.
 
 **My word: buy nothing yet. If one had to be bought today, `wide`.** It is the only one of the two that has passed a long test. Waiting costs no money, and by about 15:15 UTC both open questions are answered. My guess, no more than that: `wide` stays the tree, two chances in three.

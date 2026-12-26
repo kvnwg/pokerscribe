@@ -43,6 +43,7 @@ use exam::tiny::Tiny;
 use exam::tricks::Trick;
 use exam::Kind;
 use lbr6::{Cut, Lbr6Config};
+use nlhe::Chips;
 use serde_json::json;
 
 /// `NOTES@SESSION@HANDS:NAME`: five councils (or bots with a council on top) around the attacker, each with its own notes as they stood after so
@@ -74,17 +75,20 @@ fn main() -> Result<(), String> {
     let args: HashMap<&str, &str> = words.chunks(2).map(|x| (x[0].as_str(), x.get(1).map_or("", |v| v.as_str()))).collect();
     let need = |key: &str| args.get(key).copied().ok_or(format!("{key} is missing"));
     let number = |key: &str, usual: f64| args.get(key).map_or(Ok(usual), |x| x.parse::<f64>().map_err(|_| format!("{key}: a number")));
-    // A file is opened once, however many ask for it: a large one takes half a gigabyte beside its map.
-    let opened: Mutex<HashMap<String, Shared>> = Mutex::new(HashMap::new());
-    let once = |name: &str| -> Result<Shared, String> {
+    // A file is opened once, however many ask for it: a large one takes half a gigabyte beside its map. A searcher too: it remembers the spots it
+    // has solved, so of two bots that think alike only the first one has to.
+    let opened: Mutex<HashMap<String, (Shared, Chips)>> = Mutex::new(HashMap::new());
+    let with_ante = |name: &str| -> Result<(Shared, Chips), String> {
         let mut opened = opened.lock().expect("no other thread died");
         if let Some(had) = opened.get(name) {
             return Ok(had.clone());
         }
-        let new = search::agents::strategy(name)?.strategy;
-        opened.insert(name.into(), Arc::clone(&new));
+        let new = search::agents::strategy(name)?;
+        let new = (new.strategy, new.ante);
+        opened.insert(name.into(), new.clone());
         Ok(new)
     };
+    let once = |name: &str| with_ante(name).map(|x| x.0);
     let open = |name: &str| -> Result<Shared, String> {
         if let Some(trick) = name.strip_prefix("trick:") {
             return Ok(Arc::new(Trick::named(trick, once)?));
@@ -121,7 +125,7 @@ fn main() -> Result<(), String> {
                 continue;
             }
             // Read as a strategy it would know nobody here either. In a chair it keeps its notes.
-            let new: Arc<dyn Fn() -> Box<dyn Remembers> + Send + Sync> = match search::agents::both_named(name, 0) {
+            let new: Arc<dyn Fn() -> Box<dyn Remembers> + Send + Sync> = match search::agents::both_on(name, 0, with_ante) {
                 Some(both) => {
                     let both = both?;
                     Arc::new(move || Box::new(Both::new(Arc::clone(&both))))

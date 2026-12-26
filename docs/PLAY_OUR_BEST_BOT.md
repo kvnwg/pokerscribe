@@ -57,6 +57,8 @@ cd ~/pokerscribe && ./run_mac.sh --play
 
 **You set it up before 26 December 2026?** Since then our bot no longer folds good hands to tiny bets. Do steps 1 and 2 again, that's all: the bot's file stays the same. On a PC: steps 2 to 4 of the next part.
 
+**The mend for very big raises (new, 26 December 2026).** Our bot used to answer a raise to 6 blinds as if it were one to 2 and a half. Now it has learned answers for that, in one small file more: `big-raises.patch`, 15 MB. It has to lie in `bots`, `big-tree`, beside `strategy.bps`. It is a piece of our bot, so it isn't in this public repository: **ask Claude in the chat, and it puts the file there.** Do steps 1 and 2 again first. When it is in, the table says so at the top: "Its mend for very big raises is in." Without it our bot plays as before. For a PC: copy the folder `big-tree` once more, or only this one file.
+
 ## On a PC with Windows
 
 First do step 3 on the Mac. Steps 1, 2 and 4 there aren't needed for the PC.
@@ -119,6 +121,7 @@ To go back to our best bot, use the line from step 4 again, or choose it at the 
 | What you see | What to do |
 | --- | --- |
 | "The strategy file isn't there" | The folder is in the wrong place. In `bots` there must be `big-tree`, and in that `strategy.bps` and the folder `tables` |
+| The table doesn't say "Its mend for very big raises is in" | The file `big-raises.patch` isn't in `big-tree` yet. The bot plays without it, only it answers very big raises before the flop badly |
 | "No space left on device", or the Mac says that its disk is full | Nothing is broken. Make room ("Enough room?", above), then do the step that stopped again |
 | Windows warns about a file from the internet | "More info", then "Run anyway" |
 | "There is no strategy file on this computer yet" | Start once with the long line from step 4 |

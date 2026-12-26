@@ -220,7 +220,10 @@ class PlayWindow(QMainWindow):
         for k, x in enumerate(bots.LINEUPS):
             self.lineup.model().item(k).setEnabled(bots.can_sit(x.key, strategy))
         self.lineup.setCurrentIndex(self.lineup.findData(key))
-        self.about.setText(bots.BY_KEY[key].about)
+        about = bots.BY_KEY[key].about
+        if bots.BY_KEY[key].needs_file and strategy.mend:
+            about += " Its mend for very big raises is in."
+        self.about.setText(about)
         dice = random.Random(self.seed) if self.seed is not None else random.SystemRandom()
         chairs = bots.table(key, strategy, dice)
         self.labels = ["", *(c.label for c in chairs)] if key == "mix" else [""] * 6

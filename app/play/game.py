@@ -17,7 +17,7 @@ SPEEDS = {"at once": 0, "normal": 900, "slow": 2000}  # milliseconds a bot's mov
 
 # What the module has to count itself at least (PLAY_TABLE in engine/crates/py/src/lib.rs): an older one doesn't know every word
 # in our bots' names. The scripts that build it ask for the same (tools/play).
-ENGINE = 2
+ENGINE = 3
 
 
 def engine():

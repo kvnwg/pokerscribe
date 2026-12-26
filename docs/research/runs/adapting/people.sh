@@ -1,6 +1,6 @@
 #!/bin/bash
 # The people who learn: PLAN.md, part 2. $0, offline, four cores. A block of sessions that is there already isn't played again, so the same command goes on after a stop.
-#   bash people.sh OUT A|B|C|D|E|G|H|N|O|Q|R (H: step G's half with the best bot)
+#   bash people.sh OUT A|B|C|D|E|G|H|N|O|Q|R|S (H: step G's half with the best bot)
 # ADAPTING: folk's example `adapting`. FILE: big-tree-small. CARDS: the folder of its 200 card groups. TURNED (step E): the four habits as step C says, for example -1:1:1:-1.
 set -uo pipefail
 O=$1; STEP=$2; T=${CORES:-4}; mkdir -p "$O/people"
@@ -16,6 +16,8 @@ block() { # NAME BOTS WHO CARDS FIRST SESSIONS HANDS ENDS
 case $STEP in
   A) # the long sessions in blocks of 24, the coin's people in the first five of them; then the short ones
     for i in 0 1 2 3 4 5 6 7 8 9; do f=$((24 * i)); w=still,learn; [ $i -lt 5 ] && w=$w,coin; block "a-long-$f" "$file;$best" $w 1319250 $f 24 3000 300,1000,3000; done
+    for i in 0 1 2 3 4 5 6 7; do f=$((10000 + 100 * i)); block "a-short-$f" "$file;$best" still,learn 1319250 $f 100 300 300; done ;;
+  S) # step A's short sessions alone, where the time is short
     for i in 0 1 2 3 4 5 6 7; do f=$((10000 + 100 * i)); block "a-short-$f" "$file;$best" still,learn 1319250 $f 100 300 300; done ;;
   B) for i in 0 1 2 3; do block "b-$((1000 * i))" "$file" still,learn,coin 1319250 $((100000 + 1000 * i)) 1000 3000 300,1000,3000; done ;;
   C) for i in 0 1; do block "c-$((1000 * i))" "$file" still,fixed:1:0:0:0,fixed:-1:0:0:0,fixed:0:1:0:0,fixed:0:-1:0:0,fixed:0:0:1:0,fixed:0:0:-1:0,fixed:0:0:0:1,fixed:0:0:0:-1 1319251 $((1000 * i)) 1000 1000 1000; done ;;

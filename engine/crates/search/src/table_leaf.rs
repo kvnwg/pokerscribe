@@ -57,7 +57,7 @@ use crate::leaf::{
     MAX_EDGES, MAX_LANES,
 };
 use crate::preflop::CLASSES;
-use crate::shares::{Board, Ends, Row};
+use crate::shares::{Board, Ends, Row, Spot};
 use crate::street::pot_seats;
 
 /// An edge's target is an index into the ends, not a decision point.
@@ -381,18 +381,21 @@ impl<'a, B: Bucketer + Sync> TableLeaves<'a, B> {
                 any[a] = true;
             }
         }
-        for (a, e) in self.edges[n.first as usize..n.first as usize + k].iter().enumerate().filter(|x| any[x.0]) {
-            let mut next = *come;
-            next[slot] = chances[a];
-            if e.next & END == 0 {
-                self.ends_from(e.next, board, &next, out);
-                continue;
-            }
+        let edges = &self.edges[n.first as usize..n.first as usize + k];
+        let from = out.lost.len();
+        for (a, e) in edges.iter().enumerate().filter(|x| any[x.0] && x.1.next & END != 0) {
             let [lost, _, won] = self.ends[(e.next & !END) as usize];
-            out.first.push(next[1]);
-            out.second.push(next[0]);
+            out.chances.push(chances[a]);
             out.lost.push(lost as f32);
             out.won.push(won as f32);
+        }
+        if out.lost.len() > from {
+            out.spots.push(Spot { first_acts: slot == 1, other: come[1 - slot], moves: from..out.lost.len() });
+        }
+        for (a, e) in edges.iter().enumerate().filter(|x| any[x.0] && x.1.next & END == 0) {
+            let mut next = *come;
+            next[slot] = chances[a];
+            self.ends_from(e.next, board, &next, out);
         }
     }
 
