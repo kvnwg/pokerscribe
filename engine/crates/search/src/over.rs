@@ -5,7 +5,8 @@
 //!
 //! - **What it needs**: the strategy, for its own play and for the ranges, and a table menu, for the bets a solve
 //!   offers ([`Offers`]). Bets that were really made are added. No tree, no card groups and no leaf tables: a turn or river
-//!   solve goes to the end of the hand with every real card. That is why there is no flop here.
+//!   solve goes to the end of the hand with every real card. The flop needs more: what its ends are worth, worked out on the
+//!   spot by something that knows the strategy from inside ([`Over::looking_on`]).
 //! - **What it does** is Phase 7's search as [`crate::six::Search6`] plays it: the round solved from its start with both
 //!   ranges, solved again when somebody bets what isn't in it, its own earlier decisions of the round frozen. On one of our own
 //!   files, with that file's menu, it plays the same as `Search6` with the same streets, digit for digit
@@ -13,13 +14,17 @@
 //! - **The ranges**: every move of the others is read by the strategy, and so are its own in the rounds that weren't
 //!   searched. A raise that the strategy never makes itself has no chance in it, so it is read as a mix of its two nearest raises
 //!   ([`nearest`]). A strategy with a reading of its own can bring it ([`Over::read_by`]).
-//! - Pots of three or more, the flop and the play before it are the strategy's.
+//! - Pots of three or more and the play before the flop are the strategy's, and the flop unless [`Over::looking_on`].
 //!
 //! By name ([`Named`], `search::agents`): `over:OPTIONS@NAME`, NAME any agent that can say its chances, OPTIONS
 //! `KEY=VALUE` joined by `&`:
 //!
-//! - `streets=river` or `streets=turn+river` (it must be given);
+//! - `streets=river`, `turn+river`, `flop+river` or `flop+turn+river` (it must be given);
+//! - `live=CARDS/PARTNERS/CLASSES`: how the ends of a searched flop get their values ([`crate::live`]), and `live-turn=` the same for a turn
+//!   that stops at the river card, as in a `search6:` name. Only on our own files and the outside bot's;
 //! - `iters=T/R`: the iteration caps of a turn and a river solve (default 300/1000);
+//! - `stop=SHARE`, `stop=FLOP/TURN`: the solves of the flop and the turn stop when a perfect opponent could win no more than this
+//!   share of the pot (default 0.01 and 0.02);
 //! - `blind=SHARE`: the blind share in the others' ranges (default none; the search page's choice is 0.2);
 //!   `blind=X/Y`: X for a player whose raises so far were all of sizes the strategy makes, Y after an odd one ([`oddness`]);
 //! - `odd=raise`: after an odd raise only that it was a raise is read, not how big ([`AnyRaise`]);
@@ -47,7 +52,8 @@ use crate::quality::rest::{by_hand, oddness, Moves};
 use crate::quality::spots::on_tree;
 use crate::real::{board_at, config, rebuild, street_start};
 use crate::six::{previous, table_key, Limit, SixSettings};
-use crate::solve::{solve_late_street, Extras, Inputs, Safe, Settings, StreetSolve};
+use crate::live::{How, LeafWorker};
+use crate::solve::{solve_late_street, solve_street_with, Extras, Inputs, LeafBlueprint, Safe, Settings, StreetSolve};
 use crate::street::{find_action, player_of, pot_seats, Extra, Kind, StreetTree};
 use crate::table::{ActionModel, RoundRoot, TableRanges};
 
@@ -88,6 +94,8 @@ impl Guess {
 /// What a name `over:OPTIONS@NAME` asks for.
 #[derive(Clone, Debug)]
 pub struct Named {
+    /// The flop is searched too, with its leaf values worked out on the spot ([`Settings::live`]).
+    pub flop: bool,
     pub turn: bool,
     pub settings: Settings,
     pub guess: Guess,
@@ -101,7 +109,7 @@ impl Named {
     /// Reads what follows [`PREFIX`].
     pub fn parse(rest: &str) -> Result<Named, String> {
         let (options, base) = rest.split_once('@').ok_or("over:OPTIONS@NAME, NAME the strategy to search on")?;
-        let (mut turn, mut settings, mut menu, mut seen) = (None, SixSettings::gate().two, None, Vec::new());
+        let (mut streets, mut settings, mut menu, mut seen) = (None, SixSettings::gate().two, None, Vec::new());
         let mut guess = Guess::default();
         for option in options.split('&') {
             let (key, value) = option.split_once('=').ok_or_else(|| format!("{option:?}: an option is KEY=VALUE"))?;
@@ -111,16 +119,22 @@ impl Named {
             seen.push(key);
             match key {
                 "streets" => {
-                    turn = Some(match value {
-                        "river" => false,
-                        "turn+river" => true,
-                        _ => return Err(format!("streets={value}: river or turn+river")),
+                    streets = Some(match value {
+                        "river" => (false, false),
+                        "turn+river" => (false, true),
+                        "flop+river" => (true, false),
+                        "flop+turn+river" => (true, true),
+                        _ => return Err(format!("streets={value}: river, turn+river, flop+river or flop+turn+river")),
                     })
                 }
                 "iters" => {
-                    let caps = value.split_once('/').and_then(|(t, r)| Some((t.parse::<u32>().ok()?, r.parse::<u32>().ok()?)));
-                    (settings.turn_iterations, settings.river_iterations) =
-                        caps.filter(|&(t, r)| t > 0 && r > 0).ok_or_else(|| format!("iters={value}: two numbers, TURN/RIVER"))?;
+                    let caps: Option<Vec<u32>> = value.split('/').map(|n| n.parse().ok().filter(|&n| n > 0)).collect();
+                    let flop = settings.flop_iterations;
+                    (settings.flop_iterations, settings.turn_iterations, settings.river_iterations) = match caps.as_deref() {
+                        Some(&[t, r]) => (flop, t, r),
+                        Some(&[f, t, r]) => (f, t, r),
+                        _ => return Err(format!("iters={value}: TURN/RIVER or FLOP/TURN/RIVER, numbers of rounds")),
+                    };
                 }
                 "blind" => {
                     let (known, odd) = value.split_once('/').map_or((value, None), |(x, y)| (x, Some(y)));
@@ -137,12 +151,18 @@ impl Named {
                 }
                 "safe" => guess.safe = Some(value.parse().map_err(|_| format!("safe={value}: a share, such as 0.5"))?),
                 "menu" => menu = Some(value.to_string()),
-                _ => return Err(format!("{key}=: the options are streets, iters, blind, odd, safe and menu")),
+                "stop" => settings.read_stops(value)?,
+                "live" => settings.live = Some(How::parse(value).map_err(|e| format!("live={e}"))?),
+                "live-turn" => settings.live_turn = Some(How::parse(value).map_err(|e| format!("live-turn={e}"))?),
+                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, odd, safe, live, live-turn and menu")),
             }
         }
-        let turn = turn.ok_or("streets= is needed: river or turn+river")?;
+        let (flop, turn) = streets.ok_or("streets= is needed: river, turn+river, flop+river or flop+turn+river")?;
         guess.check(&settings, turn)?;
-        Ok(Named { turn, settings, guess, menu, base: base.to_string() })
+        if flop != settings.live.is_some() || settings.live_turn.is_some() && !turn {
+            return Err("live= goes with a searched flop, which needs it, and live-turn= with a searched turn".into());
+        }
+        Ok(Named { flop, turn, settings, guess, menu, base: base.to_string() })
     }
 }
 
@@ -175,6 +195,8 @@ pub struct Over<S: ?Sized> {
     guess: Guess,
     limit: Limit,
     turn: bool,
+    /// Works out what the ends of a flop are worth, and of a turn that stops at the river card ([`Over::looking_on`]).
+    leaves: Option<Arc<dyn LeafWorker + Send + Sync>>,
     reader: Option<Arc<dyn ActionModel + Send + Sync>>,
     /// The ranges every solve starts from, in place of its own ([`Over::beside`]).
     given: Option<Arc<TableRanges>>,
@@ -191,12 +213,19 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             return Err("search over any strategy takes a fixed blind share, no growing one and no floor".into());
         }
         let caches = Caches { ranges: Bounded::new(CACHE_ENTRIES), solves: Bounded::new(SOLVES), short: Bounded::new(CACHE_ENTRIES) };
-        Ok(Over { base, menus, settings, guess: Guess::default(), limit, turn, reader: None, given: None, caches: Mutex::new(caches), asked: Default::default() })
+        Ok(Over { base, menus, settings, guess: Guess::default(), limit, turn, leaves: None, reader: None, given: None, caches: Mutex::new(caches), asked: Default::default() })
     }
 
     /// The same, with moves read by `reader` instead of [`nearest`].
     pub fn read_by(mut self, reader: Arc<dyn ActionModel + Send + Sync>) -> Over<S> {
         self.reader = Some(reader);
+        self
+    }
+
+    /// The same, with the leaf values that [`Settings::live`] and [`Settings::live_turn`] ask for worked out by `leaves`. Without it the
+    /// flop isn't searched and the turn is solved to the end of the hand.
+    pub fn looking_on(mut self, leaves: Arc<dyn LeafWorker + Send + Sync>) -> Over<S> {
+        self.leaves = Some(leaves);
         self
     }
 
@@ -214,7 +243,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             return Err("another searcher on the same strategy keeps its menu".into());
         }
         let other = Over::new(Arc::clone(&self.base), Arc::clone(&self.menus), named.settings.clone(), self.limit, named.turn)?;
-        Over { reader: self.reader.clone(), ..other }.guessing(named.guess)
+        Over { reader: self.reader.clone(), leaves: self.leaves.clone(), ..other }.guessing(named.guess)
     }
 
     /// The same searcher again, with nothing remembered, for looking at **one** river. With `given` its solves start from
@@ -230,6 +259,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             guess: if given.is_some() { Guess::default() } else { self.guess },
             limit: self.limit,
             turn: self.turn && given.is_none(),
+            leaves: self.leaves.clone().filter(|_| given.is_none()),
             reader: self.reader.clone(),
             given,
             caches: Mutex::new(caches),
@@ -249,7 +279,13 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
 
     /// Whether the round of `street` is searched: two players at its start, one of them still to act for chips.
     fn searches(&self, public: &PublicState<'_>, street: Street) -> bool {
-        (street == Street::River || (self.turn && street == Street::Turn))
+        let on = match street {
+            Street::River => true,
+            Street::Turn => self.turn,
+            Street::Flop => self.settings.live.is_some() && self.leaves.is_some(),
+            Street::Preflop => false,
+        };
+        on
             && RoundRoot::at(public, street).is_some_and(|r| r.heads_up().is_some())
     }
 
@@ -376,7 +412,14 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                         bounded.keep[1 - player] = Some(&every);
                     }
                     self.asked[2].fetch_add(1, Relaxed);
-                    match solve_late_street(&*self.menus, &self.settings, &inputs, &bounded) {
+                    let solved = match &self.leaves {
+                        Some(leaves) if street != Street::River => {
+                            bounded.live = Some(&**leaves);
+                            solve_street_with(&NoTables, None, &bounded, &*self.menus, &self.settings, &inputs, None)
+                        }
+                        _ => solve_late_street(&*self.menus, &self.settings, &inputs, &bounded),
+                    };
+                    match solved {
                         Ok(s) => Arc::new(s),
                         Err(e) => {
                             if e.is_bound() {
@@ -398,6 +441,19 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         let node = solve.tree.walk(&actions).ok()?;
         let mine = matches!(&solve.tree.nodes[node].kind, Kind::Decision { player: p, .. } if *p == player);
         mine.then_some(Plan { solve, node, player })
+    }
+}
+
+/// A solve whose leaf values are worked out on the spot reads no leaf tables, so it asks for no place in them.
+struct NoTables;
+
+impl LeafBlueprint for NoTables {
+    fn leaf_bucket(&self, _: [Card; 2], _: &[Card]) -> u64 {
+        0
+    }
+
+    fn leaf_node(&self, _: &PublicState<'_>) -> Option<u32> {
+        None
     }
 }
 
@@ -593,6 +649,10 @@ mod tests {
         assert_eq!((n.turn, n.menu.as_deref(), n.base.as_str()), (true, Some("six-lean"), "plcp:B?tables=D&x=1"));
         assert_eq!((n.settings.turn_iterations, n.settings.river_iterations, n.settings.blind), (100, 500, 0.2));
         let n = Named::parse("streets=river@call").unwrap();
+        let stops = |x: &str| Named::parse(&format!("streets=flop+turn+river&live=98/16/s60&{x}@call")).map(|n| (n.settings.flop_target, n.settings.turn_target, n.settings.flop_iterations, n.settings.turn_iterations));
+        assert_eq!(stops("stop=0.004&iters=500/600/700"), Ok((0.004, 0.004, 500, 600)));
+        assert_eq!(stops("stop=0.004/0.01"), Ok((0.004, 0.01, 400, 300)));
+        assert!(["stop=0", "stop=1", "stop=x", "stop=0.1/", "iters=1/2/3/4", "iters=0/2/3"].iter().all(|x| stops(x).is_err()));
         let gate = SixSettings::gate().two;
         assert_eq!((n.turn, n.menu, n.guess), (false, None, Guess::default()));
         assert_eq!((n.settings.turn_iterations, n.settings.river_iterations, n.settings.blind), (gate.turn_iterations, gate.river_iterations, 0.0));

@@ -1,6 +1,6 @@
 # Full search on the big machine: what an hour buys
 
-**26 December 2026, $0. The job is ready and tried in miniature. Nothing is launched by this page, and three things that it needs aren't on main yet (section 3).**
+**26 December 2026, $0. The job is ready and tried in miniature. Nothing is launched by this page: the free test comes first (section 3).**
 
 **Like you're five.** Our best file plays from a book. Full search closes the book after the flop and works each move out by itself. That takes seconds instead of microseconds. Does it win more? To find out we can rent a computer with 64 cores by the hour. This page says how sure we are after one hour, and after three.
 
@@ -99,7 +99,7 @@ For three hours only the numbers, minutes and limits of the steps change (`THREE
 
 1. **The free test first.** The search page plays `big-tree` with full search against strangers, the outside bot and the weak kinds tonight, $0. If it loses clearly, this job isn't launched. On the river alone the outside bot's fine file gained nothing (`../../search_road/README.md`, section 2), so a yes isn't sure.
 2. **The leaf setting** that page chooses. It goes into `SEARCH` in `plan.json`. If it is dearer than the example, the errors above grow as the table says.
-3. **Three things on main:** leaf values on the spot (`claude/search-road-1`), the counting program with its reader (`claude/exam-thinker-1`), and this folder. Until then `lab.py` refuses the plan.
+3. **Three things on main:** leaf values on the spot, the counting program with its reader, and this folder. **They are there since the pull request that brought this page.**
 4. **The counting program's own trial**, read by its own rules. It is playing. Its first row agrees with the chips (a bad searcher among copies: +37.65 ± 0.28 by forks, +37.41 ± 0.84 in chips).
 5. **The owner's yes to this very job, with its cap.**
 
@@ -121,4 +121,4 @@ On 4 cores, one table number a core, all four busy, 25 and 26 December.
 - **How busy 64 cores are:** 0.85 is assumed. Played through with the measured times, pieces of 2 to 10 minutes gave 0.85 to 0.98 at the honest tables, 0.89 to 0.94 at `fcpa6` from 5 minutes on, and 0.72 to 0.84 at `wide-T`.
 - **The program needs 16 to 24 seconds before it plays**, so each table is one piece. A Spot stop costs one piece, ten minutes at most.
 - **Leaf values cost the same** with 200 groups in the small form as with 20 in the ordinary one (2.1 s a flop with 49 cards, 6.7 to 7.0 with 100, 15.7 to 16.0 with 245, one core).
-- **Seeds** 1,319,281 to 1,319,320, "lab-search" in `../../../seeds.json`. The rows here were played with 1,319,001 to 1,319,053, before the block moved: two other pages had taken those numbers at the same time. Nothing is lost by that, because these rows measured time and spread only. No judging or held-out seed.
+- **Seeds** 1,319,281 to 1,319,320, "lab-search" in `../../../seeds.json`, for the job and its next try. The rows in `measured/` and the first try used 1,319,001 to 1,319,009 and 1,319,040 to 1,319,053, which belong to two other studies. That was seen only when the branches came together. They measured time and spread, never strength, on other files, so nothing read elsewhere is touched. No judging or held-out seed.
