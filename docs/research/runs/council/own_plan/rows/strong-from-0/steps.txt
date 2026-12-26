@@ -4,3 +4,11 @@ practice: no illegal move, 16 of 16 rows as on the first machine
 2026-12-26T11:48:00Z practice at outside, never counted
 practice: 16 rows, no illegal move; nothing known to hold them against
 2026-12-26T11:54:16Z copies:0 took 333 s; 5 pieces to go, about 27 minutes
+2026-12-26T11:59:51Z outside:0 took 335 s; 4 pieces to go, about 22 minutes
+2026-12-26T12:02:26Z building
+practice: no illegal move, 16 of 16 rows as on the first machine
+practice: 16 rows, no illegal move; nothing known to hold them against
+2026-12-26T12:09:09Z copies:40 took 400 s; 3 pieces to go, about 20 minutes
+2026-12-26T12:16:26Z outside:40 took 437 s; 2 pieces to go, about 14 minutes
+2026-12-26T12:19:57Z copies:80 took 211 s; 1 pieces to go, about 3 minutes
+2026-12-26T12:23:37Z outside:80 took 220 s; 0 pieces to go, about 0 minutes
