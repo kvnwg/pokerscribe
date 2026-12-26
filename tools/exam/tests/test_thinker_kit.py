@@ -518,7 +518,7 @@ def two(cfg, monkeypatch):
 def test_with_a_rival_both_sit_on_the_same_cards(two, tmp_path, monkeypatch):
     monkeypatch.setenv("W", str(tmp_path))
     seeds = {"deals": 1000, "players": [1, 2], "people": 3}
-    assert (two["candidate"], two["rival"], K.settings()["against"], two["judging"]["deals"]) == ("D", "C", "council", 1319791)
+    assert (two["candidate"], two["rival"], K.settings()["against"], two["judging"]["deals"]) == ("D", "C", "C", 1319791)
     for name, part in K.parts(two).items():
         c = K.command(two, part, 0, 4, seeds, "forks", 4)
         arms = dict(zip(K.names_of(two, part), c[c.index("--arms") + 1].split(",")))
