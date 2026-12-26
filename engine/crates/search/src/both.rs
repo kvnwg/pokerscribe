@@ -16,6 +16,8 @@ use std::sync::Arc;
 
 use arena::{Agent, Player, View};
 use council::agent::{Adviser, Council};
+use council::seated::AsSeated;
+use council::strategy::Frozen;
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card};
 
@@ -219,16 +221,25 @@ pub struct Read {
 }
 
 impl Read {
-    /// For somebody who sits at the table as a stranger: it knows nobody. The council is read as [`council::strategy::Readable`] reads it.
+    /// For somebody who sits at the table as a stranger: it knows nobody.
     pub fn new(both: Arc<Both>) -> Read {
         if both.council.is_shut_to_strangers() {
             return Read { both, council: None };
         }
-        let council = Arc::new(council::strategy::Readable::new(Arc::clone(&both.council), None));
+        Read::knowing(both, None)
+    }
+
+    /// With notes that stay as they are, or with none. The council is read as it plays in its chair ([`AsSeated`]), not by the short ways of
+    /// [`council::strategy::Readable`]: that one leaves out hands which its own earlier moves would hardly have brought here, but some of the moves
+    /// were the searcher's. And it asks the file about a table with other chairs, where a bet the file doesn't know is rounded in another way, so
+    /// a silent council would look as if it spoke.
+    pub fn knowing(both: Arc<Both>, notes: Option<Frozen>) -> Read {
+        let council = Arc::new(AsSeated::new(Arc::clone(&both.council), notes));
         Read { both, council: Some(council) }
     }
 
-    /// Where `council` says what its council does with every hand, by notes of its own.
+    /// Where `council` says what its council does with every hand, by notes of its own. It must be read as in
+    /// [`Read::knowing`].
     pub fn by(both: Arc<Both>, council: Shared) -> Read {
         Read { both, council: Some(council) }
     }

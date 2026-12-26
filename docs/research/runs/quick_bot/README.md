@@ -101,7 +101,8 @@ Looked at after the fact, on the first 1,000 of the counted sessions, played aga
 ## What is checked in the code (26 December, 04:07 UTC)
 
 - Passed: all tests of `quick` and `abr6`'s table tests; `app/tests/test_agents_list.py` and `test_battery.py`, none skipped (the first failed for `quick:` and `cut:` until its list had an example of each).
-- **Not run yet:** the Rust tests of `search`, `lbr6`, `arena`, `exam` and `play` since the two names joined the list, and the rest of the Python tests. They slow the counted attack run to half, so they come after it.
+- **Not run yet, after the merge with main (10:45 UTC):** the merged code builds, all 246 Rust test programs of it. Three of them had passed, none had failed, when the machine was called to the thinker's exam; the rest and all Python tests are still to be run.
+- **One `cut:` since the merge, main's (`lbr6::cut`).** The rows here were played with this branch's own, which differed in one thing: a move of just the share always stays. That both give the same rows isn't checked yet.
 
 ## The plan
 

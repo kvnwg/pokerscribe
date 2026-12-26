@@ -36,7 +36,8 @@ ledger line come out.
      BR6 may win at most 5 more. It trains for 1,800M iterations on every file since 24 December 2026, three times as long
      as before: at the old length the known bad file `cut` could slip through (`docs/research/runs/exam/br6_length/`). BR6 runs only on plain files. If the betting tree changes, BR6 can't be
      compared: fcpa6 and wide-T decide, and BR6 is reported in the file's own tree. That is the job's very last step, trained
-     longer in proportion to the file's size. No verdict waits for it, and if it fails, the page says why.
+     longer in proportion to the file's size. A file whose lines share their copies counts with a copy for every line, because BR6 plays each by itself
+     (`br6_bytes` in `tools/exam/job.py`). No verdict waits for it, and if it fails, the page says why.
 
 **Today's best and the fixed file** are two files since 24 December 2026.
 
