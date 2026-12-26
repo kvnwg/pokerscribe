@@ -142,16 +142,21 @@ By the manager's word of 13:46 UTC. The limit stays: a spread of at most 1.5 big
 
 Nothing else of the row's rule changes. It plays after D's exam.
 
-### Asked at 18:19 UTC on 26 December, not decided (no hand of `ten` has been played here, and nobody has looked at who won)
+### More hands, and an average with the guess (decided at 18:22 UTC on 26 December, by the manager's word; asked at 18:19)
 
-**The size and the rule of this row don't fit each other.** `full` minus the yardstick at the same table had an error of ±1.19 on 10,200 hands. If these two spread alike, 2,000 hands give ±2.7. The rule of `README.md`, section 5, then puts **twice** the row in the place of the guess: ±5.4 where the guess has ±0.7. So the row would make the estimate for the real one much blurrier, not better.
+No counted hand of `ten` existed when this was written, and nobody had looked at who won.
 
-**What we propose:**
+**Why:** the size and the rule of this row didn't fit each other. `full` minus the yardstick at the same table had an error of ±1.19 on 10,200 hands. If these two spread alike, 2,000 hands give ±2.7. The rule of `README.md`, section 5, put **twice** the row in the place of the guess: ±5.4 where the guess has ±0.7. So the row would have made the estimate for the real one much blurrier, not better.
 
-1. After its 2,000 hands and after the longer stretch, `ten` plays on, unread, until 06:00 UTC on 27 December. No other stop. With the faster engine that may be 15,000 to 25,000 hands: ±0.8 to ±1.0, twice that ±1.5 to ±2.0. The time is a guess from the old engine's pace.
-2. In the estimate the row doesn't replace the guess. The two are averaged, each weighed by one over its error squared. The figure by the old rule stands beside it.
+**What holds now:**
 
-**Without an answer** the old rule holds: the first 2,000 hands are read and replace the guess, and the page says how blurry that is. The hands after them stay unread.
+1. After its 2,000 hands and after the longer stretch, `ten` plays on, unread, until 06:00 UTC on 27 December. With the faster engine that may be 15,000 to 25,000 hands: about ±0.8 to ±1.0, twice that ±1.5 to ±2.0. The time is a guess from the old engine's pace.
+2. In the estimate the row doesn't replace the guess. Twice the row and the guess (+0.7 ± 0.7) are averaged, each weighed by one over its error squared. Beside it stand the old rule's figure (twice the row on its first 2,000 hands), twice the whole row alone, and the guess alone.
+3. **The end is the clock or the manager's word, never a figure.**
+4. If the manager calls this machine for another exam in the night, that is the end, and the row is read as long as it is then.
+5. It is read once.
+
+D's exam goes first.
 
 ## Why ours loses to a relative (written at 13:47 UTC, before any figure of it was looked at)
 

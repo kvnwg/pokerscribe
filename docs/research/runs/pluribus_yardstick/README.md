@@ -254,11 +254,11 @@ Never the held-out tables, never the sealed seeds.
 | Step | Guess | What it rests on |
 | --- | --- | --- |
 | **Its book is bigger and trained longer** | **+1.5 ± 1.0** | 413 million betting sequences against our 19 million, and about as much computing for each, or more. Two things we measured: four times the training was worth 0.75 ± 0.12 among the outside bot, and the outside bot, whose book learned more bet sizes with about 600 core hours, is 1.23 ± 0.10 ahead of ours. Thinking hides a part of a poorer book, so the two aren't simply added |
-| **It has far more time** | twice what the row `ten` shows, with twice its error | It thought about 20 s a hand on 28 cores, which is over 100 times the work of the yardstick. The row measures the first ten times. The second ten times can hardly bring more than the first |
+| **It has far more time** | twice what the row `ten` shows, with twice its error, averaged with the guess below (changed at 18:22 UTC on 26 December, before a hand of the row: `PLAN.md`) | It thought about 20 s a hand on 28 cores, which is over 100 times the work of the yardstick. The row measures the first ten times. The second ten times can hardly bring more than the first |
 | **Finer card groups for the later rounds**, made for each flop | +0.2 ± 0.2 | More groups hardly showed in our own tests (200 were kept). A guess |
 | **It plays the last round of its thinking in big pots too, and other small differences** | 0 ± 0.3 | Section 2, rows 4 to 11. They push both ways |
 
-**If the row `ten` isn't played yet when the rough figure is made,** the guess for the time is +0.7 ± 0.7, until the row replaces it. A perfect opponent wins 2.3% of the pot from the yardstick's flop and 11.6% from the book's (section 3), so most of what thinking can mend is mended in the first few seconds. Added at 06:13 UTC, still with no row opened.
+**If the row `ten` isn't played yet when the rough figure is made,** the guess for the time is +0.7 ± 0.7, until the row is there. A perfect opponent wins 2.3% of the pot from the yardstick's flop and 11.6% from the book's (section 3), so most of what thinking can mend is mended in the first few seconds. Added at 06:13 UTC, still with no row opened.
 
 **Which measured half counts where:** among strong players it is the row among strangers (reading rule, line 1), with the face-to-face figure beside it. `programs/estimate.py` adds the steps up and does nothing else.
 
