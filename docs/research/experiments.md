@@ -12750,6 +12750,21 @@ A plan with prices for one question: what does full search (flop, turn, river, p
 - **It costs safety:** five open councils lose more to an attacker with the fitting than without, at the worst strike +0.065 ± 0.035 a hand, so it paid 0.23 for an open hand and V2 0.20. On this lab file V2's own 0.20 looks too cheap too (about 0.24 to 0.29 by the planner's bound, 8 to 16 sessions).
 - **What it changes:** the version after the next one starts from V2 with the fitting, at a price from its own strikes on the real file. It doesn't make V2 good enough at the amateurs for the exam, and it adopts nothing.
 
+## One bot with both: full search under the council loses about 3.5 at the amateurs (26 Dec 2026, $0)
+
+**Question:** `big-tree` with the council, and full search wherever the council says nothing: is it behind the council alone at the weak tables? `docs/research/runs/one_bot/`, answer in `RESULTS.md`. Plan and rule before the first counted hand, seeds 1,319,481 to 1,319,520, the exam's tuning players, one bot among five weak ones, 300 hands a table, forks, read once at 09:00 UTC. bb/100:
+
+| Kind | Sessions | `both` minus the council | The answer |
+| --- | --- | --- | --- |
+| `formula` | 95 | +1.23 ± 0.68 | Not behind |
+| `amateur` | 82 | **-3.47 ± 1.03** | **It loses something** |
+| `learned` | 100 | +3.76 ± 0.70 | Ahead |
+
+- **As it stands it would most likely fail the exam at the amateurs:** the bar there is a lower bound above -2.
+- **The loss at the amateurs sits in the hands where search thought and the council knew the players** (it would have changed the move with some hand): -3.12 ± 0.98. Where it would have changed nothing with any hand: -0.21 ± 0.29. That split was looked for afterwards. By street it is the turn and the river; the river is negative at all three kinds.
+- **So a second try is planned:** search rests while the council is open in the hand (`rest=open`, `rest=late`), and two milder searchers. Arms, rule and commands are in `SECOND.md`, written before any of its figures.
+- Adopts nothing.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
