@@ -45,9 +45,9 @@ def bad(agent, check, **more):
             "br6": "not asked", "sessions": {"strong": 2, "weak": 2}, **more}
 
 
-def strategy(text, menu="lean"):
-    """A strategy file's header with this betting menu, and ``text`` for its body."""
-    head = json.dumps({"game": {"menu": menu, "players": 6, "buckets": [169, len(text), 10, 10]}}).encode()
+def strategy(text, menu="lean", **game):
+    """A strategy file's header with this betting menu, and ``text`` for its body. ``game``: more of its game."""
+    head = json.dumps({"game": {"menu": menu, "players": 6, "buckets": [169, len(text), 10, 10], **game}}).encode()
     return b"PSBLUEP\n" + struct.pack("<II", 1, len(head)) + head + text.encode()
 
 

@@ -919,6 +919,70 @@ def test_a_big_artifact_that_never_goes_up_is_named_in_the_final_state(tmp_path,
     assert (mdir / "powered-off").exists()
 
 
+def bucket_that_refuses(tmp_path, monkeypatch, tries=99, **over):
+    """A run whose big file the bucket refuses ``tries`` times, and whose machine deletes itself at the end."""
+    monkeypatch.setattr(sup, "SMALL_ARTIFACT_BYTES", 1000)
+    gone = tmp_path / "deleted"
+    cmd = [sys.executable, "-c", "import sys; open(sys.argv[1], 'a').write('gone\\n')", str(gone)]
+    run_json, store, mdir = make_run(tmp_path, fake=fake_config(tmp_path, iterations=30), artifact_patterns=["new-*"], delete_when_finished=True,
+                                     self_delete=cmd, **over)
+    (mdir / "checkpoints").mkdir(parents=True, exist_ok=True)
+    (mdir / "checkpoints" / "new-30.bps").write_bytes(b"f" * 5000)
+    refused = []
+
+    def boot():
+        """One start of the machine, by the real supervisor."""
+        (mdir / "powered-off").unlink(missing_ok=True)
+        s = sup.Supervisor(sup.load_run_config(run_json))
+        put_file = s.store.inner.put_file
+
+        def put(name, path):
+            if name == sup.ARTIFACTS + "new-30.bps" and len(refused) < tries:
+                refused.append(name)
+                raise sup.StoreError("the network went away")
+            return put_file(name, path)
+        monkeypatch.setattr(s.store.inner, "put_file", put)
+        assert s.run(install_signals=False) == 0
+        return read_json(store, STATE), read_json(store, STATUS), gone.exists(), (mdir / "powered-off").exists()
+    return boot, store, mdir, refused
+
+
+def test_a_finished_file_that_didnt_go_up_isnt_deleted_with_the_machine(tmp_path, monkeypatch):
+    # The one tree's kit, a reader's finding of 26 December 2026: three failed tries, and the machine deleted the disk with the only copy.
+    boot, store, mdir, refused = bucket_that_refuses(tmp_path, monkeypatch, tries=5)
+    state, status, gone, off = boot()
+    assert (state, status["stop_reason"], status["outcome"], gone, off) == (None, "unsent", None, False, True) and len(refused) >= 3
+    for _ in range(2):                                              # recover starts the same machine again until it is up
+        if state is None:
+            state, status, gone, off = boot()
+    assert (state["state"], gone, off) == ("done", True, False) and "unsent" not in state
+    assert store.get_bytes(sup.ARTIFACTS + "new-30.bps") == b"f" * 5000
+
+
+@pytest.mark.parametrize("word", ["stopped", "budget"])
+def test_no_final_state_deletes_the_only_copy(tmp_path, monkeypatch, word):
+    boot, store, mdir, refused = bucket_that_refuses(tmp_path, monkeypatch)
+    assert boot()[0] is None
+    if word == "stopped":
+        store.put_bytes(STOP_MARKER, b"{}")
+    else:
+        monkeypatch.setattr(sup.Supervisor, "budget_reached", lambda self, now=None: True)
+    state, status, gone, off = boot()                               # it ends before it looks at any file
+    assert (state["state"], state["unsent"], gone, off) == (word, ["new-30.bps"], False, True)
+    assert "NOT deleted, only its disk has new-30.bps (5000 bytes)" in state["detail"]
+    # Once the bucket has it at its size, by whatever way, the machine may go.
+    store.put_bytes(sup.ARTIFACTS + "new-30.bps", b"f" * 5000)
+    state, status, gone, off = boot()
+    assert (state["state"], gone) == (word, True) and "unsent" not in state
+
+
+def test_a_file_of_another_run_doesnt_keep_the_machine(tmp_path, monkeypatch):
+    boot, store, mdir, refused = bucket_that_refuses(tmp_path, monkeypatch, reuse_artifacts=[{"run": "other", "pattern": "new-3*.bps"}])
+    store.sibling("other").put_bytes(sup.ARTIFACTS + "new-30.bps", b"f" * 5000)
+    state, status, gone, off = boot()
+    assert (state["state"], gone, refused) == ("done", True, [])
+
+
 def test_a_finished_runs_small_results_dont_wait_for_a_checkpoint(tmp_path, monkeypatch):
     # The first checkpoint's upload lasts until the result is in the bucket, as one of 137 GB
     # that the cap would cut off. The run ends meanwhile, and its result goes up beside it.

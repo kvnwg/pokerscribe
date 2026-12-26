@@ -1,0 +1,10 @@
+# The tree `six` at 200 card groups, counted on 26 December 2026 by
+#   cargo run --release -p abstract_game --example shared_sizes -- FILE 200 120      (engine of claude/shared-tree-1)
+# The last column is ACTIONS in tools/full_size/one_tree.py: before the flop (169 groups each), flop, turn, river (200 each).
+name own_points_M own_slots_B shared_tree_points_M shared_groups_M preflop flop turn river shared_slots_B tree_GB places_per_group actions_by_street
+six 31.3 13.21 34.8 14.168 1275604 330122 2805338 9757162 6.01 1.23 2.5 [2755635, 719825, 6096766, 20919074]
+wide 26.5 11.38 - - 572004 1970848 7088960 16913898 11.38 - - [1231839, 4429386, 15236550, 36191780]
+# `wide` shares nothing: every line has its own copy (exact_sizes.rs, 07:59 UTC). 26,545,710 decision points, 11,379,723,991 places at 200 card groups.
+# exact_places: `six` again with a copy for every line, as BR6 trains it (exact_sizes.rs): 34,838,800 decision points, by street 1275604, 4097798,
+# 9750448, 19714950, with 2755635, 8821492, 20554568 and 41576900 actions: 14,656,294,315 places at 200 card groups. The "own" columns above are
+# another tree, the one that is trained without sharing: some limped lines are one there from the start.

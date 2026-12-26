@@ -103,15 +103,15 @@ A perfect opponent who knows `big-tree`'s whole play wins this much more in a hu
 | --- | --- | --- | --- | --- |
 | The file's own sizes | 35.6 ± 0.4 | 35.6 ± 0.4 | 35.6 ± 0.4 | 0 |
 | These and one big blind | 42.8 ± 0.4 | 36.8 ± 0.4 | 36.8 ± 0.4 | **-5.94 ± 0.13** |
-| These and the least raise | 38.5 ± 0.4 | 37.2 ± 0.4 | 36.3 ± 0.4 | **-1.21 ± 0.02** |
-| Every size | 51.6 ± 0.5 | 47.4 ± 0.4 | 45.4 ± 0.4 | **-4.26 ± 0.09** |
+| These and the least raise | 38.5 ± 0.4 | 37.2 ± 0.4 | 36.5 ± 0.4 | **-1.21 ± 0.02** |
+| Every size | 51.6 ± 0.5 | 47.4 ± 0.4 | 45.6 ± 0.4 | **-4.26 ± 0.09** |
 
 - **The two rules take away what tiny bets bring, and they open nothing new.** With `tiny-check` alone the least raise brings as much as before.
 - **Most of the hole is something else.** With our own sizes a perfect opponent still gets 36. Nobody who plays finds that: a learner with ten million hands and our own sizes loses 16 (`../../../adapting/README.md`). On the lab file search on the river
   took away 27 of 32.
 - **The rules, in plain words.** `tiny-check`: a tiny first bet is answered as if he had checked. `tiny-bets`, the one that is judged now (`claude/people-kind-1` at 12ea6b3ba): that, and the file folds less to tiny bets and raises where it
-  can't be answered as a check. `small-bets`: the same against every bet or raise smaller than the file knows. **It is out,** because it costs 1.9 ± 0.3 against ordinary people, and stands here for comparison, in its form of 06:41 UTC, before the
-  formula for raises was mended.
+  can't be answered as a check. `small-bets`: the same against every bet or raise smaller than the file knows. **It is out,** because it costs 1.9 ± 0.3 against ordinary people (measured before the formula for raises was mended), and stands here for comparison,
+  with the mended formula like `tiny-bets`.
 - **The mended formula for raises** counts the call that a raiser risks. Against perfect play it is as good as the older one (-4.26 against -4.22 with every size), but it leaves the least raise a little money (next table; with the older formula
   -0.36 ± 0.14 instead of a fold and -0.11 ± 0.05 instead of a call).
 
@@ -122,36 +122,47 @@ A perfect opponent who knows `big-tree`'s whole play wins this much more in a hu
 | Habit on the river | From `big-tree` | with `tiny-bets` | with `small-bets` |
 | --- | --- | --- | --- |
 | One big blind instead of every check | **+6.51 ± 0.17** | -3.00 ± 0.10 | -3.01 ± 0.10 |
-| The least raise instead of every fold | **+2.21 ± 0.14** | **+0.76 ± 0.14** | -3.29 ± 0.14 |
-| The least raise instead of every call | **+1.19 ± 0.06** | **+0.46 ± 0.05** | -0.85 ± 0.04 |
-| The least raise instead of every larger raise | -0.15 ± 0.01 | -0.18 ± 0.01 | -0.10 ± 0.01 |
-| A raise of a third of the pot instead of every fold | **+1.64 ± 0.14** | **+1.64 ± 0.14** | -3.28 ± 0.14 |
+| The least raise instead of every fold | **+2.21 ± 0.14** | **+0.76 ± 0.14** | -0.54 ± 0.14 |
+| The least raise instead of every call | **+1.19 ± 0.06** | **+0.46 ± 0.05** | +0.12 ± 0.05 |
+| The least raise instead of every larger raise | -0.15 ± 0.01 | -0.18 ± 0.01 | -0.13 ± 0.01 |
+| A raise of a third of the pot instead of every fold | **+1.64 ± 0.14** | **+1.64 ± 0.14** | -0.79 ± 0.14 |
 | A quarter of the pot instead of every check | +0.22 ± 0.14 | +0.22 ± 0.14 | -1.23 ± 0.12 |
 | Half the pot instead of every check | -6.96 | -6.96 | -6.96 |
 | Two pots, two and a half, four instead of every check | -16, -20, -25 | the same | the same |
 | Two pots, two and a half, four instead of every other bet | -1.3, -1.9, -3.5 | the same | the same |
 
+What the least raise still wins from `tiny-bets` (0.76) comes from raises that are the least there is but don't count as tiny: with `small-bets`, which looks at those too, it wins nothing.
+
 **All of this is against the file.** Our whole best bot has the council beside it, which notices such habits after a while: a learner of 100,000 hands wins 281 from five of the file and 30 ± 16 from five of the best bot (`../../../adapting/README.md`).
 So nobody should read 43 below as what the best bot loses.
 
-**In the whole hand, before the flop and in pots of three too**, he sits among five of our file (forks, seed 1,319,744, 30,000 hands; `habits.sh`):
+**In the whole hand, before the flop and in pots of three too**, he sits among five of our file (forks, seed 1,319,744, 30,000 hands, the same for all three files; `habits.sh`). The first four lines
+are the yardstick for every mend; the last line is all four at once.
+
+| Habit, in one line | From five of `big-tree` | with `tiny-check` | with `tiny-bets` |
+| --- | --- | --- | --- |
+| **One blind:** bets one big blind wherever he would check after the flop | **+16.8 ± 0.7** | -2.5 ± 0.6 | **-10.2 ± 0.4** |
+| **A fifth:** bets a fifth of the pot wherever he would check | **+9.4 ± 0.7** | -5.8 ± 0.8 | **-9.0 ± 0.7** |
+| **Least raise:** makes the least raise wherever he would fold after the flop | +2.6 ± 1.4 | +2.6 ± 1.4 | **-3.7 ± 1.4** |
+| **Five times:** re-raises before the flop to 5 times the bet, where our file makes it 3 | **+2.93 ± 0.07** | **+2.93 ± 0.07** | **+2.93 ± 0.07** |
+| **All together:** one blind, least raise, five times, and opens to 6 big blinds | **+43.5 ± 1.4** | **+12.9 ± 1.5** | **-2.1 ± 1.4** |
+| Of these, one blind only into whoever raised last (a donk bet) | **+1.95 ± 0.26** | -2.80 ± 0.27 | -2.84 ± 0.27 |
+
+- **`tiny-bets` closes all four habits together:** from +43.5 to about nothing. **`tiny-check` alone doesn't:** +12.9 is left, because it does nothing about the least raise.
+- **Five times before the flop stays open with both.** Neither rule touches the play before the flop. That needs training.
+- **The least raise by itself is closed over the whole hand but not on the river:** there `tiny-bets` still loses 1.5 ± 1.0 here and 0.76 ± 0.14 in the table above. On the flop and the turn he loses 2.9 and 2.2 with it.
+- **The habits help each other.** Opening to 6 costs him 2.9 by itself. But it makes the pots larger in which one blind then wins them.
+- He plays as our file otherwise, so he is a good player. What an ordinary person gets from the same sentence stands in `../../../adapting/README.md`.
+
+The other habits, against the plain file alone:
 
 | Habit | From five of `big-tree` |
 | --- | --- |
-| One big blind instead of every check after the flop | **+16.8 ± 0.7** |
-| A fifth of the pot instead of every check | **+9.4 ± 0.7** |
-| Re-raises before the flop to 5 times the bet, not 3 | **+2.93 ± 0.07** |
-| The least raise instead of every fold after the flop | +2.6 ± 1.4 |
-| A donk bet of one big blind (into whoever raised last) | **+1.95 ± 0.26** |
 | Opens to 6 big blinds | -2.89 ± 0.08 |
 | Limps where our file would open | -1.36 ± 0.11 |
 | Limps, and raises to 4 times whoever then raises | -9.3 ± 0.4 |
 | Two and a half pots instead of every other first bet; four pots | -9.1 ± 0.5; -11.7 ± 0.5 |
 | Two and a half pots instead of every check | -19 ± 2 |
-| **One blind, the least raise, opens to 6 and re-raises to 5 times, all together** | **+43.5 ± 1.4** |
-
-- **The habits help each other.** Opening to 6 costs him 2.9 by itself. But it makes the pots larger in which one blind then wins them.
-- He plays as our file otherwise, so he is a good player. What an ordinary person gets from the same sentence stands in `../../../adapting/README.md`.
 
 ### Bets that nobody had made against us, the easiest first
 
@@ -161,10 +172,10 @@ Whoever builds a menu on that figure has to say so when he plays `wide-h`.)
 
 | | How easy for a person | Does it win? | Does `tiny-bets` stop it? |
 | --- | --- | --- | --- |
-| 1. One big blind instead of a check | One sentence, no cards needed | **Yes, by far the most** | Yes, on the river |
+| 1. One big blind instead of a check | One sentence, no cards needed | **Yes, by far the most** | Yes, on every street |
 | 2. Re-raise to 5 times before the flop | One sentence | **Yes, 2.9, with hands that re-raise anyway** | **No. It needs answers that the file doesn't have: training** |
-| 3. The least raise instead of a fold | One sentence, some courage | **Yes, on the river 2.2** | By two thirds, 0.8 is left |
-| 4. The donk bet of one blind | One sentence | Yes, 2, it is a part of the first | Yes, on the river |
+| 3. The least raise instead of a fold | One sentence, some courage | **Yes, on the river 2.2** | Over the whole hand yes. On the river by two thirds, 0.8 is left |
+| 4. The donk bet of one blind | One sentence | Yes, 2, it is a part of the first | Yes |
 | 5. A small raise, a third of the pot, instead of a fold | Needs a look at the pot | **Yes, on the river 1.6** | **No** |
 | 6. Over-bets of two pots and more as a habit | One sentence, expensive | No, it loses a lot | |
 | 7. Over-bets with the right hands | Only somebody very good | A perfect opponent gets 2 to 4 more from it on the river | No |
@@ -184,6 +195,8 @@ machines: `both.sh`, one command each, seeds 1,319,745 and 746.
 - **Smaller than the plan for ten machines below, on purpose.** A good thinker isn't one or two a hundred harder to beat than its file but about 30 on the lab file, so the limit (figure + 2 errors at or below 0) is reached with far fewer deals.
   If it comes out between, more deals follow as the limit says.
 - **Unread until the deciding test is out (09:00 UTC).** The limit is the one above, for each bot, street by street. D against `full`: the difference on the same deals with its error, told and not judged.
+- **Who plays what:** three machines, all from commit ed036bef7 exactly, part 1 here since 07:52 UTC. `both.py` reads all parts together and refuses a street that isn't whole. It was written before any row was there and
+  tried on `cut2`, where it gives the figures above (+2.49 ± 0.15).
 - What I have seen so far of the two on `big-tree`: the first practice spot of each (seed 1,319,760, printed while timing). They count nowhere.
 
 ## The plan for ten free machines

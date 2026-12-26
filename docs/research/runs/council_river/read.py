@@ -4,6 +4,7 @@
     python read.py mixes FOLDER          every way of putting the models' hands together, for the choice on practice sessions
     python read.py rule FOLDER MIX       the rule on README.md, once, with the mix chosen before
     python read.py when FOLDER MIX       the same gain by part of the session, and how often the council was open
+    python read.py under FOLDER          what each form of search costs or wins under the council ("Search under the council"), with the tables that are there
     python read.py check FOLDER OLD      FOLDER/formula.jsonl beside the old truth test's rows (OLD.jsonl.gz) of the same rivers
 
 All figures in big blinds per 100 hands, one standard error after the ±, by session.
@@ -52,7 +53,7 @@ def show(x):
 
 def whole(rows):
     """Rivers, how many couldn't be worked out, and moves that no hand would make."""
-    return sum(len(r["rivers"]) for r in rows), sum(r["failed"] for r in rows), sum(x["silent"] for r in rows for x in r["rivers"])
+    return sum(len(r["rivers"]) for r in rows), sum(r["failed"] for r in rows), sum(x.get("silent", 0) for r in rows for x in r["rivers"])
 
 
 def mixes_of(rows):
@@ -110,6 +111,52 @@ def when(folder, mix):
             print(f"| {kind} | {round(a * hands)} to {round(b * hands)} | {len(some)} | {share:.2f} | {show(worth(r, mix + '-open', 'guess', take))} | {show(worth(r, 'council+' + mix, 'council+guess', take))} |")
 
 
+def of_three(cells):
+    pairs = [mean(x) for x in cells]
+    return sum(x[0] for x in pairs) / len(pairs), sum(x[1] ** 2 for x in pairs) ** 0.5 / len(pairs)
+
+
+# From the simplest on.
+FORMS = {"council+guess": "today's search under the council", "council+rest+guess": "today's search, resting where the council is open",
+         "council+known": "`known`", "council+raises": "`raises`", "council+rest+known": "`known`, resting", "council+rest+raises": "`raises`, resting"}
+
+
+def under(folder):
+    """Each form less the council alone. Returns the one to be tried in a bot, or None; that needs all three tables."""
+    t = {k: r for k, r in tables(folder).items() if k in KINDS}
+    order = [k for k in ("amateur", "formula", "learned") if k in t]
+    for k in order:
+        n, failed, _ = whole(t[k])
+        some = [x for s in t[k] for x in s["rivers"]]
+        print(f"{k}: {len(t[k])} sessions, {n} rivers{f', {failed} FAILED' if failed else ''}; the council open at {sum(x['open'] for x in some) / sum(x['asked'] for x in some):.2f} of the decisions")
+    print("| More than the council alone | " + " | ".join(order) + (" | Mean |" if len(order) == 3 else " |"))
+    print("| --- |" + " --- |" * (len(order) + (len(order) == 3)))
+    line = lambda name, cells: print(f"| {name} | " + " | ".join(show(x) for x in cells) + (" | {:+.2f} ± {:.2f} |".format(*of_three(cells)) if len(order) == 3 else " |"))
+    good = {}
+    for way, name in FORMS.items():
+        cells = [worth(t[k], way, "council") for k in order]
+        line(name, cells)
+        m, e = of_three(cells)
+        if len(order) == 3 and m >= 2.5 * e and m > 0 and all(x > -2.5 * y for x, y in map(mean, cells)):
+            good[way] = m
+    for form in ("guess", "known", "raises"):
+        line(f"{form}: its share where the council is open", [worth(t[k], f"council+{form}", f"council+rest+{form}") for k in order])
+    line("the council alone, more than the file", [worth(t[k], "council", "file") for k in order])
+    for form in ("guess", "known", "raises"):
+        line(f"{form} without a council, more than the file", [worth(t[k], form, "file") for k in order])
+    if len(order) < 3:
+        return print("Not all three tables are there: nothing is chosen.")
+    best = max(good, key=good.get) if good else None
+    for simple in ("council+guess", "council+rest+guess"):
+        if best and simple in good and best != simple:
+            m, e = of_three([worth(t[k], best, simple) for k in order])
+            if m <= e:
+                best = simple
+                break
+    print(f"**To be tried in a bot: {FORMS[best]}.**" if best else "**None is good enough: the river stays with the council alone.**")
+    return best
+
+
 def check(folder, old):
     """How far this program's file, guess and truth are from the old rows, in chips a river."""
     with gzip.open(old, "rt") as f:
@@ -127,4 +174,4 @@ def check(folder, old):
 
 if __name__ == "__main__":
     what, *rest = sys.argv[1:] or ["?"]
-    {"mixes": mixes, "rule": rule, "when": when, "check": check}.get(what, lambda *_: sys.exit(__doc__))(*rest)
+    {"mixes": mixes, "rule": rule, "when": when, "under": under, "check": check}.get(what, lambda *_: sys.exit(__doc__))(*rest)
