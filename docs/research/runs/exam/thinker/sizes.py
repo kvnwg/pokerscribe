@@ -11,7 +11,7 @@ python3 sizes.py apart [STRONG,WEAK ...]: the three sizes chosen apart (the stro
 same bot passes 90 times in 100 (or a bot truly STRONG and WEAK better). Seconds and spreads come from the set, as above. The rule for the verdict doesn't change, so a bad bot gets through no more often.
 "hands": how many hands a table gets for each one of the others, more where it is noisier.
 python3 sizes.py known 125000 formula=1.23:0.68 amateur=-3.47:1.03 ...: how often a bot gets through of which so much is known, each table's figure and its error. All seven tables.
-Another set: --set FILE.json. Standard library only.
+Another set: --set FILE.json. Another aim than 90 of 100: --of 95. Standard library only.
 """
 import json
 import math
@@ -147,6 +147,11 @@ if __name__ == "__main__":
         with open(words[i + 1], encoding="utf-8") as f:
             m = json.load(f)
         del words[i:i + 2]
+    aim = 0.9
+    if "--of" in words:
+        i = words.index("--of")
+        aim = float(words[i + 1]) / 100
+        del words[i:i + 2]
     rng = random.Random(1)
     draws = [[rng.gauss(0, 1) for _ in range(18)] for _ in range(TIMES * (5 if "smallest" in words else 1))]
     if words[:1] == ["known"]:
@@ -156,15 +161,15 @@ if __name__ == "__main__":
     if "smallest" in words:
         m = with_the_real_file(m, {t: float(x) for t, x in (w.split("=") for w in words if w != "smallest")})
         print("spreads: " + ", ".join(f"{t} {x:.2f}" for k, names in TABLES.items() for t, x in zip(names, m[k]["spread"])))
-        for n, c in smallest(m, draws):
+        for n, c in smallest(m, draws, aim):
             print(f"{n:9,} hands: {100 * c:.1f} of 100")
         sys.exit()
     if "apart" in words:
-        one = smallest(m, draws)[-1]
+        one = smallest(m, draws, aim)[-1]
         print(f"one size, 1 better among strong players and level at the weak tables: {one[0]:,} hands, {100 * one[1]:.1f} of 100, {hours(m, one[0]):.0f} core hours")
         for word in [w for w in words if w != "apart"] or ["1,0"]:
             s_, w_ = map(float, word.split(","))
-            got = apart(m, s_, w_, draws)
+            got = apart(m, s_, w_, draws, aim)
             print(f"apart, {s_:g} better among strong players and {w_:g} at the weak tables: "
                   + (f"{got[1]['strong']:,} strong, {got[1]['weak']:,} weak, {got[1]['alone']:,} alone: {100 * got[2]:.1f} of 100, {got[0]:.0f} core hours" if got else "more than 300,000"))
         sys.exit()
