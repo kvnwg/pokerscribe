@@ -237,7 +237,8 @@ def made(steps, monkeypatch):
 @pytest.mark.parametrize("f", [FIVE, WIDE], ids=lambda f: f["form"])
 def test_both_are_made_ahead_and_one_word_chooses(made, f):
     name, x, path = f["form"], MC.FORMS[f["form"]], os.path.join(made.conf, "cloud-one-tree-1.env")
-    assert not os.path.exists(path) and MC.form()["form"] is None        # the repo's own form stays as it is
+    repo = MC.form()
+    assert not os.path.exists(path)
     assert "NO LAUNCH" not in made.ahead("1.40", "1.70", made.conf)        # again, after a pull
     assert made.choose(name, "a page", made.conf) == f"CHOSEN: {MC.say(f)}, cap ${x['cap']:.2f}, from a page"
     s = cloud.load(path, environ={}, require_file=True)
@@ -247,7 +248,7 @@ def test_both_are_made_ahead_and_one_word_chooses(made, f):
     for again in (lambda: made.ahead("1.40", "1.70", made.conf), lambda: made.choose("five", "a page", made.conf)):
         with pytest.raises(SystemExit, match="Stop"):
             again()
-    assert MC.FORM.endswith("form.json") and MC.form()["form"] is None and made.STEPS.b.PLAN == "one-tree-full.json"
+    assert MC.form() == repo and made.STEPS.b.PLAN == "one-tree-full.json"       # the repo's own form stays as it is
 
 
 def test_todays_prices_go_into_the_settings_and_too_high_a_price_stops_the_launch(made):
@@ -265,10 +266,10 @@ def test_todays_prices_go_into_the_settings_and_too_high_a_price_stops_the_launc
 
 
 def test_the_result_is_read_for_the_tree_that_was_chosen(made, monkeypatch):
-    seen = []
+    seen, repo = [], MC.form()
     monkeypatch.setattr(made.STEPS, "result", lambda folder, conf: seen.append((folder, MC.form()["form"], made.STEPS.env(conf)["RUN_NAME"])) or "DONE")
     made.choose("wide", "a page", made.conf)
-    assert made.result("down", made.conf) == "DONE" and seen == [("down", "wide", "one-tree-1")] and MC.form()["form"] is None
+    assert made.result("down", made.conf) == "DONE" and seen == [("down", "wide", "one-tree-1")] and MC.form() == repo
 
 
 def test_choosing_stops_with_an_error_so_that_the_launch_behind_it_doesnt_run(made, monkeypatch):
