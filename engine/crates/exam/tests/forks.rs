@@ -196,6 +196,17 @@ fn a_bot_that_changes_nothing_reads_zero() {
 struct Grudge {
     angry: bool,
     hands: u32,
+    /// It says its chances for hands it doesn't hold.
+    open: bool,
+}
+
+impl Grudge {
+    fn says(&self, view: &View<'_>, hand: [Card; 2]) -> Vec<(Action, f64)> {
+        let mut out = ActionProbs::new();
+        let state = search::agents::visible_state(view);
+        if self.angry { OTHER } else { PLAIN }.action_probs(&PublicState::new(&state), hand, &mut out);
+        out.as_slice().to_vec()
+    }
 }
 
 impl Remembers for Grudge {
@@ -207,10 +218,10 @@ impl Remembers for Grudge {
         self.hands += 1;
     }
     fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)> {
-        let mut out = ActionProbs::new();
-        let state = search::agents::visible_state(view);
-        if self.angry { OTHER } else { PLAIN }.action_probs(&PublicState::new(&state), view.hole(), &mut out);
-        out.as_slice().to_vec()
+        self.says(view, view.hole())
+    }
+    fn every(&mut self, view: &View<'_>, hands: &[[Card; 2]]) -> Option<Vec<Vec<(Action, f64)>>> {
+        self.open.then(|| hands.iter().map(|&h| self.says(view, h)).collect())
     }
     fn end_hand(&mut self, view: &View<'_>) {
         self.angry |= self.hands > 5 && (0..view.num_players()).any(|s| s != view.seat() && view.shown(s).is_some_and(|h| h[0] / 4 + h[1] / 4 < 8));
@@ -219,11 +230,27 @@ impl Remembers for Grudge {
 
 #[test]
 fn a_bot_that_remembers_too() {
-    let new = || Box::new(Grudge { angry: false, hands: 0 }) as Box<dyn Remembers>;
+    let arm = |open| Arm { plays: Plays::Remembers(Arc::new(move || Box::new(Grudge { angry: false, hands: 0, open }) as Box<dyn Remembers>)), same_before_flop: true };
     for (five, lone) in [(Five::Weak(Kind::Learned), false), (Five::Strong(Arc::new(PLAIN)), true)] {
-        let mut job = job(vec![Arm { plays: Plays::Remembers(Arc::new(new)), same_before_flop: true }], five, lone);
+        let mut job = job(vec![arm(false)], five, lone);
         job.pairs = 40;
         agrees(&job, 400);
+    }
+}
+
+/// One that says its chances for every hand is calmer still: its own hand is averaged too. The two play the same hands, so the means lie close.
+#[test]
+fn a_bot_that_remembers_and_says_its_chances_for_every_hand_too() {
+    let arm = |open| Arm { plays: Plays::Remembers(Arc::new(move || Box::new(Grudge { angry: false, hands: 0, open }) as Box<dyn Remembers>)), same_before_flop: true };
+    for (five, lone) in [(Five::Weak(Kind::Learned), false), (Five::Strong(Arc::new(PLAIN)), true)] {
+        let mut job = job(vec![arm(true), arm(false)], five, lone);
+        job.pairs = 40;
+        let rows = agrees(&job, 400);
+        let of = |a: usize| rows.iter().map(|r| r[a]).collect::<Vec<Sums>>();
+        assert!(of(0).iter().zip(&of(1)).all(|(x, y)| x.chips == y.chips && x.decisions == y.decisions), "the same bot");
+        let [(open, by), (_, shut)] = [read(&of(0), |s| s.ways[2]), read(&of(1), |s| s.ways[2])];
+        println!("open {open:.0} ± {by:.0}, shut ± {shut:.0}");
+        assert!(by < shut, "{by} against {shut}");
     }
 }
 
@@ -255,7 +282,7 @@ fn read(rows: &[Sums], f: impl Fn(&Sums) -> f64) -> (f64, f64) {
 }
 
 /// Every way of counting gives what the chips give, and each is calmer than the one before it.
-fn agrees(job: &Job, numbers: u64) {
+fn agrees(job: &Job, numbers: u64) -> Vec<Vec<Sums>> {
     // More hands for a closer look: FORKS_TIMES=10.
     let numbers = numbers * std::env::var("FORKS_TIMES").map_or(1, |x| x.parse().unwrap());
     let rows: Vec<Vec<Sums>> = std::thread::scope(|s| {
@@ -263,8 +290,9 @@ fn agrees(job: &Job, numbers: u64) {
         parts.into_iter().flat_map(|p| p.join().unwrap()).collect()
     });
     assert!(rows.iter().flatten().all(|s| s.odd == 0));
+    let all = rows;
     for a in 0..job.arms.len() {
-        let rows: Vec<Sums> = rows.iter().map(|r| r[a]).collect();
+        let rows: Vec<Sums> = all.iter().map(|r| r[a]).collect();
         let (chips, off) = read(&rows, |s| s.chips);
         let (calm, by) = read(&rows, |s| s.ways[2]);
         assert!(calm.abs() > 5.0 * by, "there is something to see: {calm} ± {by}");
@@ -279,6 +307,7 @@ fn agrees(job: &Job, numbers: u64) {
         }
         assert!((read(&rows, |s| s.streets.iter().sum::<f64>() - s.ways[2]).0).abs() < 1e-6);
     }
+    all
 }
 
 #[test]

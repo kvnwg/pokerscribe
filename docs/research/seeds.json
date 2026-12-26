@@ -1213,6 +1213,14 @@
       "use": "Hands of our best bot for the owner to watch, never counted as a result ($0).",
       "registered_in": "docs/research/MANAGER.md",
       "date": "2026-12-26"
+    },
+    {
+      "name": "one-bot",
+      "milestone": "later",
+      "seeds": [1319481, 1319520],
+      "use": "The one bot with the council and full search (docs/research/runs/one_bot/README.md on claude/one-bot-1, $0). 1,319,481 formula, 1,319,482 amateur, 1,319,483 learned: the first real figures on big-tree; 1,319,484 practice, never counted; 1,319,485 and 1,319,486 tests of the engine. The rest is given out in its page before use. The weak players come from the exam's tuning range alone (1,316,700).",
+      "registered_in": "docs/research/MANAGER.md",
+      "date": "2026-12-26"
     }
   ]
 }

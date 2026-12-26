@@ -29,7 +29,7 @@ use std::time::Instant;
 use arena::{all_in_equity, mix, Agent, Player, View, DEFAULT_MAX_RUNOUTS};
 use lbr::{card_mask, combo_cards, combo_index, ActionProbs, PublicState, Strategy, NUM_COMBOS};
 use lbr6::{Lbr6, Lbr6Config, StreetPolicy};
-use nlhe::{Action, Card, Config, EvalRanker, Rng, State, Street, MAX_PLAYERS};
+use nlhe::{Action, Card, Chips, Config, EvalRanker, Rng, State, Street, MAX_PLAYERS};
 
 use crate::open_book::{Open, CALL, CHECK, FOLD, RAISE};
 use crate::people::unit;
@@ -55,6 +55,11 @@ pub trait Remembers: Send {
     fn begin_hand(&mut self, view: &View<'_>);
     fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)>;
     fn end_hand(&mut self, view: &View<'_>);
+    /// Its chances with each of these hands in place of the one it holds, by what it remembers now. For the hand it holds it must be what `chances`
+    /// says, and asking must change nothing. `None`: it can't say. Then its hand stays as it was dealt, with more noise.
+    fn every(&mut self, _view: &View<'_>, _hands: &[[Card; 2]]) -> Option<Vec<Vec<(Action, f64)>>> {
+        None
+    }
 }
 
 impl Remembers for council::agent::Adviser {
@@ -69,6 +74,27 @@ impl Remembers for council::agent::Adviser {
     }
     fn end_hand(&mut self, view: &View<'_>) {
         Self::end_hand(self, view)
+    }
+    fn every(&mut self, view: &View<'_>, hands: &[[Card; 2]]) -> Option<Vec<Vec<(Action, f64)>>> {
+        self.chances_of(view, hands)
+    }
+}
+
+impl Remembers for search::both::Seated {
+    fn begin_session(&mut self, session: u64) {
+        Self::begin_session(self, session)
+    }
+    fn begin_hand(&mut self, view: &View<'_>) {
+        Self::begin_hand(self, view)
+    }
+    fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)> {
+        Self::chances(self, view).0
+    }
+    fn end_hand(&mut self, view: &View<'_>) {
+        Self::end_hand(self, view)
+    }
+    fn every(&mut self, view: &View<'_>, hands: &[[Card; 2]]) -> Option<Vec<Vec<(Action, f64)>>> {
+        Some(self.chances_of(view, hands))
     }
 }
 
@@ -181,6 +207,8 @@ pub struct Sums {
     pub odd: u64,
     /// The pot at the first decision looked at, of one hand. 0 in a sum of hands.
     pub pot: f64,
+    /// The pot at the flop, of one hand, if there was a decision after it. 0 in a sum of hands.
+    pub flop: f64,
     /// Seconds in the bot's own thinking, and in the play-outs.
     pub thinking: f64,
     pub pricing: f64,
@@ -191,8 +219,8 @@ pub struct Row {
     pub hands: u64,
     pub arms: Vec<Sums>,
     /// By bot, each hand with a decision looked at: the pot at its first one in chips, the seconds of thinking, the sum of its forks
-    /// by the last of the [`Job::ways`], and the chips.
-    pub each: Vec<Vec<[f64; 4]>>,
+    /// by the last of the [`Job::ways`], the chips, and the pot at the flop (0 without a decision after it).
+    pub each: Vec<Vec<[f64; 5]>>,
 }
 
 /// Before two moves are played out, this many deals are drawn, and the play-outs go to those where the moves differ most.
@@ -240,7 +268,17 @@ struct Seen {
     /// How many of the moves each seat's weights know.
     known: [usize; MAX_PLAYERS],
     weights: [Vec<f64>; MAX_PLAYERS],
+    /// By seat of a bot that remembers: whether its hand stays as it was dealt, because it can't say its chances for others, or because it came
+    /// here with a hand that isn't asked about any more ([`SELDOM`]).
+    still: [bool; MAX_PLAYERS],
 }
+
+/// A bot that remembers is asked about the hands it comes to a decision with at least this often, against its likeliest one. Whether the hand
+/// it was dealt is among them hangs on that hand alone: if it is, the average is over them, and if not, over that hand. So the mean stays exact.
+const SELDOM: f64 = 0.001;
+
+/// A bot's chances with every hand it is asked about, at the decision it is at.
+type Rows = (Vec<usize>, Vec<Vec<(Action, f64)>>);
 
 /// The chances of one decision: a row for each hand asked, a column for each move.
 struct Moves {
@@ -374,7 +412,7 @@ impl Job {
                 mine.chips = weight * (bot - plain);
                 if mine.decisions > 0 {
                     let last = Hands::WAYS.iter().rposition(|w| self.ways.contains(w)).map_or(0.0, |w| mine.ways[w]);
-                    each.push([mine.pot, mine.thinking, last, mine.chips]);
+                    each.push([mine.pot, mine.thinking, last, mine.chips, mine.flop]);
                 }
                 sums.add(&mine);
             }
@@ -394,7 +432,7 @@ impl Job {
         for (seat, mind) in minds.iter_mut().enumerate() {
             mind.iter_mut().for_each(|m| m.begin_hand(&sees(&state, seat, own)));
         }
-        let mut seen = Seen { before: vec![], known: [0; MAX_PLAYERS], weights: std::array::from_fn(|_| vec![]) };
+        let mut seen = Seen { before: vec![], known: [0; MAX_PLAYERS], weights: std::array::from_fn(|_| vec![]), still: [false; MAX_PLAYERS] };
         let (mut probs, mut weight, mut flop) = (ActionProbs::new(), 1.0, false);
         let mut attack = match &self.five {
             Five::Attacker(config) => {
@@ -425,6 +463,7 @@ impl Job {
                 let public = PublicState::new(&state);
                 let hole = state.hole_cards(seat);
                 probs.clear();
+                let mut rows: Option<Rows> = None;
                 match arm {
                     None => self.plain.action_probs(&public, hole, &mut probs),
                     Some(arm) => {
@@ -433,7 +472,11 @@ impl Job {
                             Plays::Every(s) | Plays::One(s) => s.action_probs(&public, hole, &mut probs),
                             Plays::Remembers(_) => {
                                 let mind = minds[seat].as_mut().expect("a mind for every bot that remembers");
-                                mind.chances(&sees(&state, seat, own)).into_iter().for_each(|x| probs.push(x.0, x.1));
+                                let view = sees(&state, seat, own);
+                                mind.chances(&view).into_iter().for_each(|x| probs.push(x.0, x.1));
+                                if !state.is_folded(HERO) && self.ways.iter().any(|w| *w != Hands::Dealt) {
+                                    rows = self.rows(&mut **mind, &view, &state, seat, &mut seen);
+                                }
                             }
                         }
                         sums.thinking += from.elapsed().as_secs_f64();
@@ -443,12 +486,21 @@ impl Job {
                             assert_eq!(file.as_slice(), probs.as_slice(), "it plays as the file before the flop");
                         } else if !state.is_folded(HERO) {
                             let from = Instant::now();
-                            self.fork(&here(arm, attack.as_ref()), &probs, &mut seen, players, sums);
+                            self.fork(&here(arm, attack.as_ref()), &probs, rows.as_ref(), &mut seen, players, sums);
                             sums.pricing += from.elapsed().as_secs_f64();
                         }
                     }
                 }
-                probs.sample(u).expect("a play")
+                let action = probs.sample(u).expect("a play");
+                if let Some((hands, rows)) = rows {
+                    // What it did tells what it may hold from here on.
+                    let old = std::mem::replace(&mut seen.weights[seat], vec![0.0; NUM_COMBOS]);
+                    for (h, row) in hands.into_iter().zip(rows) {
+                        let (did, all) = row.iter().fold((0.0, 0.0), |(did, all), x| (did + if x.0 == action { x.1 } else { 0.0 }, all + x.1));
+                        seen.weights[seat][h] = old[h] * did / all;
+                    }
+                }
+                action
             } else if let (Some(attack), Some(arm)) = (&mut attack, arm) {
                 let from = Instant::now();
                 let mut move_of = |who: &mut Lbr6| self.attackers_move(who, &state, u, &mut probs);
@@ -587,6 +639,50 @@ impl Job {
         out
     }
 
+    /// Asks a bot that remembers about every hand it may hold here, and forgets those it hardly ever comes here with ([`SELDOM`]).
+    fn rows(&self, mind: &mut dyn Remembers, view: &View<'_>, state: &State, seat: usize, seen: &mut Seen) -> Option<Rows> {
+        if seen.still[seat] {
+            return None;
+        }
+        let weights = &mut seen.weights[seat];
+        if weights.is_empty() {
+            weights.resize(NUM_COMBOS, 1.0);
+        }
+        let board = card_mask(state.board());
+        (0..NUM_COMBOS).filter(|&h| card_mask(&combo_cards(h)) & board != 0).for_each(|h| weights[h] = 0.0);
+        let least = SELDOM * weights.iter().copied().fold(0.0, f64::max);
+        weights.iter_mut().filter(|w| **w < least).for_each(|w| *w = 0.0);
+        let hole = state.hole_cards(seat);
+        let hands: Vec<usize> = (0..NUM_COMBOS).filter(|&h| weights[h] > 0.0).collect();
+        let rows = if weights[combo_index(hole[0], hole[1])] > 0.0 {
+            mind.every(view, &hands.iter().map(|&h| combo_cards(h)).collect::<Vec<_>>())
+        } else {
+            None
+        };
+        seen.still[seat] = rows.is_none();
+        rows.map(|rows| (hands, rows))
+    }
+
+    /// Those chances beside the file's.
+    fn moves_of_rows(&self, state: &State, (hands, rows): &Rows) -> Moves {
+        let cards: Vec<[Card; 2]> = hands.iter().map(|&h| combo_cards(h)).collect();
+        let file = search::both::in_rows(&*self.plain, &PublicState::new(state), &cards);
+        let mut out = Moves { actions: vec![], rows: vec![None; NUM_COMBOS] };
+        for (&h, both) in hands.iter().zip(rows.iter().zip(&file)) {
+            let mut row = vec![];
+            for (who, chances) in [both.0, both.1].into_iter().enumerate() {
+                let all: f64 = chances.iter().map(|x| x.1).sum();
+                for &(action, p) in chances {
+                    let at = out.column(action);
+                    row.resize(row.len().max(at + 1), [0.0; 2]);
+                    row[at][who] += p / all;
+                }
+            }
+            out.keep(h, row);
+        }
+        out
+    }
+
     /// The same for a bot that has said its chances for the hand it holds.
     fn moves_of_one(&self, said: &ActionProbs, state: &State, hole: [Card; 2]) -> Moves {
         let mut out = Moves { actions: vec![], rows: vec![None; NUM_COMBOS] };
@@ -605,6 +701,9 @@ impl Job {
         let weights = &mut seen.weights[seat];
         if weights.is_empty() {
             weights.resize(NUM_COMBOS, 1.0);
+        }
+        if self.measured(seat) && here.arm.every().is_none() {
+            return; // a bot that remembers: they were brought up to date when it was asked
         }
         for (before, m) in seen.before.iter().zip(state.history()).skip(seen.known[seat]).filter(|x| x.1.seat as usize == seat) {
             let strategy = match &self.five {
@@ -629,20 +728,29 @@ impl Job {
     }
 
     /// One decision of a bot's: what its mix of moves is worth more than the file's.
-    fn fork(&self, here: &Here, said: &ActionProbs, seen: &mut Seen, players: &mut [Box<dyn Player>], sums: &mut Sums) {
+    fn fork(&self, here: &Here, said: &ActionProbs, rows: Option<&Rows>, seen: &mut Seen, players: &mut [Box<dyn Player>], sums: &mut Sums) {
         let &Here { arm, state, seat, .. } = here;
         sums.decisions += 1;
         if sums.pot == 0.0 {
             sums.pot = state.pot() as f64;
         }
-        let moves = match arm.every() {
-            None => self.moves_of_one(said, state, state.hole_cards(seat)),
-            Some(bot) => {
+        if sums.flop == 0.0 && state.street() != Street::Preflop {
+            // Without what was bet since: a seat that is in and can bet has a turn on the flop.
+            sums.flop = (state.pot() - state.bets().iter().sum::<Chips>()) as f64;
+        }
+        let hole = state.hole_cards(seat);
+        let moves = match (arm.every(), rows) {
+            (None, None) => self.moves_of_one(said, state, hole),
+            (None, Some(rows)) => {
+                let moves = self.moves_of_rows(state, rows);
+                sums.odd += !moves.agree(&self.moves_of_one(said, state, hole), combo_index(hole[0], hole[1])) as u64;
+                moves
+            }
+            (Some(bot), _) => {
                 self.catch_up(here, seat, seen);
                 let board = card_mask(state.board());
                 let hands: Vec<usize> = (0..NUM_COMBOS).filter(|&h| seen.weights[seat][h] > 0.0 && card_mask(&combo_cards(h)) & board == 0).collect();
                 let moves = self.moves(bot, state, &hands);
-                let hole = state.hole_cards(seat);
                 let alone = self.moves_of_one(said, state, hole);
                 sums.odd += !moves.agree(&alone, combo_index(hole[0], hole[1])) as u64;
                 moves
@@ -659,8 +767,11 @@ impl Job {
         sums.forks += 1;
         let n = state.num_players();
         // Who may hold something else: nobody but the seats still in. The attacker's moves are for the hand he has.
+        let still = seen.still;
         let turned = |way: Hands, s: usize| match way {
-            _ if state.is_folded(s) || (self.measured(s) && arm.every().is_none()) || (here.attack.is_some() && s == HERO) => false,
+            _ if state.is_folded(s) || (here.attack.is_some() && s == HERO) => false,
+            _ if self.measured(s) && matches!(arm.plays, Plays::One(_)) => false,
+            _ if self.measured(s) && still[s] => false,
             Hands::Dealt => false,
             Hands::Own => s == seat,
             Hands::All => true,

@@ -51,6 +51,7 @@ pub fn agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Result<Agent, String
         .or_else(|| route_agent(name, ante, rake))
         .or_else(|| search6_agent(name, ante))
         .or_else(|| council_agent(name, ante))
+        .or_else(|| both_agent(name, ante))
         .or_else(|| think_agent(name, ante, rake))
         .or_else(|| outside_agent(name, ante))
         .or_else(|| over_agent(name, ante))
@@ -138,6 +139,9 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
     }
     if let Some(read) = council_reader(name, None) {
         return read.map(|council| opened(council, 0));
+    }
+    if let Some(both) = both_named(name, 0) {
+        return both.map(|both| opened(Arc::new(crate::both::Read::new(both)), 0));
     }
     if let Some(over) = over_reader(name) {
         return over.map(|(agent, ante)| opened(agent, ante));
@@ -498,6 +502,24 @@ pub fn council_named(name: &str, ante: Chips) -> Option<Result<Arc<council::agen
         named.open().map(Arc::new).map_err(|e| format!("{name}: {e}"))
     };
     Some(open())
+}
+
+/// The bot a name `both:COUNCIL|SEARCHER` asks for ([`crate::both`]), at a table with this ante. `None` for any other name.
+pub fn both_named(name: &str, ante: Chips) -> Option<Result<Arc<crate::both::Both>, String>> {
+    let rest = name.strip_prefix(crate::both::PREFIX)?;
+    let open = || {
+        let (council, searcher) = crate::both::split(rest)?;
+        let council = council_named(council, ante).ok_or("both:COUNCIL|SEARCHER, the first a council: name")??;
+        let searcher = strategy(searcher)?;
+        check_ante(name, searcher.ante, ante)?;
+        crate::both::Both::new(council, searcher.strategy).map(Arc::new)
+    };
+    Some(open().map_err(|e: String| format!("{name}: {e}")))
+}
+
+/// [`both_named`]'s bot at the table.
+pub fn both_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    Some(both_named(name, ante)?.map(|both| crate::both::agent(name, both)))
 }
 
 /// Whether the file under a council may play at a table with this ante.

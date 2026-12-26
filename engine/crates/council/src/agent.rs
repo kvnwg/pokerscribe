@@ -790,15 +790,62 @@ impl Adviser {
         council.home(view, &s, &mut seated.probs);
         let homes: Vec<(Action, f64)> = seated.probs.as_slice().iter().copied().filter(|x| x.1 > 0.0).collect();
         let moves = seated.answers(view, &s, homes.iter().map(|x| x.0).collect());
-        let mut out: Vec<(Action, f64)> = vec![];
-        for (action, (_, chance)) in moves.into_iter().zip(homes) {
-            match out.iter_mut().find(|x| x.0 == action) {
-                Some(x) => x.1 += chance,
-                None => out.push((action, chance)),
-            }
-        }
-        out
+        added(moves, &homes)
     }
+
+    /// The move a council in the chair makes at `view`, with the same dice.
+    pub fn act(&mut self, view: &View<'_>) -> Action {
+        self.0.act(view)
+    }
+
+    /// The council it sits in for.
+    pub fn council(&self) -> &Arc<Council> {
+        &self.0.council
+    }
+
+    /// [`Adviser::chances`] with each of these hands in place of the one that is held, by the notes as they are. For the hand that is held it is what
+    /// [`Adviser::chances`] says. Only for a fixed council; `None` for another, whose dice come from the deal. Asking changes nothing.
+    pub fn chances_of(&mut self, view: &View<'_>, hands: &[[Card; 2]]) -> Option<Vec<Vec<(Action, f64)>>> {
+        let Seated { council, notes, followed, .. } = &mut self.0;
+        if !council.is_fixed() {
+            return None;
+        }
+        let s = visible_state(view);
+        let at = turned(&s);
+        let (public, number, mut probs) = (PublicState::new(&s), spot(&at), ActionProbs::new());
+        let homes: Vec<Vec<(Action, f64)>> = hands
+            .iter()
+            .map(|&hand| {
+                probs.clear();
+                council.file.chances(&public, hand, &mut probs);
+                match council.drawn(number, hand, &probs) {
+                    Some(home) => vec![(home, 1.0)],
+                    None => probs.as_slice().iter().copied().filter(|x| x.1 > 0.0).collect(),
+                }
+            })
+            .collect();
+        if council.library.is_empty() {
+            return Some(homes);
+        }
+        let (n, button) = (at.num_players(), s.button());
+        let known: Known = std::array::from_fn(|k| if k < n { view.player_id((k + button) % n).and_then(|id| notes.get(&id)) } else { None });
+        council.follow(followed, &at, &known);
+        let asked: Vec<Asked> = hands.iter().zip(&homes).map(|(&hand, x)| Asked { hand, homes: x.iter().map(|x| x.0).collect() }).collect();
+        let answers = council.answer(&at, &asked, followed, &known, &Clock::default());
+        Some(answers.into_iter().zip(&homes).map(|(moves, homes)| added(moves, homes)).collect())
+    }
+}
+
+/// The chance of each move, where `moves` are the answers to `homes`: the same answer to two of them once, with both chances.
+fn added(moves: Vec<Action>, homes: &[(Action, f64)]) -> Vec<(Action, f64)> {
+    let mut out: Vec<(Action, f64)> = vec![];
+    for (action, &(_, chance)) in moves.into_iter().zip(homes) {
+        match out.iter_mut().find(|x| x.0 == action) {
+            Some(x) => x.1 += chance,
+            None => out.push((action, chance)),
+        }
+    }
+    out
 }
 
 /// Seats the council.
