@@ -4,7 +4,7 @@
 #   echo 1 > /proc/sys/vm/overcommit_memory
 #   M=2 bash docs/research/runs/shared_tree/run.sh       from a checkout of claude/shared-tree-1; M is 1 to 5
 # Nothing else may run beside it: the trainings go by the clock. The same command goes on after a stop (a training that was cut off starts again).
-# The lines go to the branch claude/shared-tree-lines-$M. NOPUSH=1 keeps them here; TINY=1 with M=0 is a trial.
+# The lines go to the branch claude/shared-tree-lines-$M. NOPUSH=1 keeps them here; TINY=1 with M=0 is a trial, NOB=1 there lets lean sit for the bot.
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../.." && pwd); M=${M:?}; T=4; W=${W:-$HOME/shared-tree-lab}
 [[ $M =~ ^[0-5]$ ]] || { echo "M is 1 to 5 (0 is the trial)"; exit 1; }
@@ -28,7 +28,7 @@ if [ -z "${NOBUILD:-}" ] && [ ! -s "$W/built" ]; then
   code=$?; rm -f "$X"; [ $code = 0 ] || stop build "$W/build.txt"; date -u > "$W/built"
 fi
 # The outside bot's file, beside the card tables and the strangers: it needs 11 GB of memory, so no other training starts before it is there.
-if [ ! -s "$W/b/B-small.plcp" ] && ! pgrep -f outside_bot/small/get.sh > /dev/null; then rm -f "$W/b.code"; log "B's download"; (BIN="$BIN" bash "$D/../outside_bot/small/get.sh" "$W/b" 1 > "$W/b.txt" 2>&1; echo $? > "$W/b.code") & fi
+if [ -z "${NOB:-}" ] && [ ! -s "$W/b/B-small.plcp" ] && ! pgrep -f outside_bot/small/get.sh > /dev/null; then rm -f "$W/b.code"; log "B's download"; (BIN="$BIN" bash "$D/../outside_bot/small/get.sh" "$W/b" 1 > "$W/b.txt" 2>&1; echo $? > "$W/b.code") & fi
 cards() { # folder, groups, seed
   if [ ! -s "$K/$1/done" ]; then
     log "card tables $1"; rm -rf "${K:?}/$1"
@@ -47,9 +47,11 @@ train() { # name, card tables, seed, rounds expected in 2400 s (they only set th
 }
 # Three threads: B's download takes the fourth core. The trainer's threads wait for each other, so a crowded core stops all of them.
 train lean k60s $S 33500000 $SHORT 1 3; train third k60s $((S + 1)) 36000000 $SHORT 1 3
-while pgrep -f outside_bot/small/get.sh > /dev/null; do sleep 10; done; wait
-[ -s "$W/b/B-small.plcp" ] || stop "B's download" "$W/b.txt"
-log "B is there"
+if [ -z "${NOB:-}" ]; then
+  while pgrep -f outside_bot/small/get.sh > /dev/null; do sleep 10; done; wait
+  [ -s "$W/b/B-small.plcp" ] || stop "B's download" "$W/b.txt"
+  log "B is there"
+fi
 # Every machine begins with another tree, so none of them always gets the quiet hours.
 ours4=(mwi mwi-s rich rich2)
 for i in 0 1 2 3; do
@@ -62,7 +64,7 @@ for i in 0 1 2 3; do
 done
 
 ours() { echo "blueprint:$F/$1.bps?tables=$K/$2&$R&map=1"; }
-B="plcp:$W/b/B-small.plcp?tables=$W/b/buckets-200"
+B="plcp:$W/b/B-small.plcp?tables=$W/b/buckets-200"; [ -z "${NOB:-}" ] || B=$(ours lean-1 k60s)
 FIRST="mwi=$(ours mwi-2 k60);mwi-s=$(ours mwi-s-2 k60);rich=$(ours rich-2 k60);rich2=$(ours rich2-2 k60)"
 SECOND="mwi-half=$(ours mwi-1 k60);mwi-s-half=$(ours mwi-s-1 k60);rich-half=$(ours rich-1 k60);rich2-half=$(ours rich2-1 k60)"
 step() { # name, command: its output is kept only if it ends well

@@ -8,8 +8,11 @@
 mod common;
 
 use std::path::PathBuf;
+use std::sync::Arc;
 
 use abstract_game::{Card, ShareSpec, TableGame, TableRules};
+use arena::{run_match_rows, Agent, MatchConfig};
+use blueprint::seat::answering_agent;
 use blueprint::small::make::{check_with, make_with};
 use blueprint::train::{check_groups, open_groups};
 use blueprint::{with_limp, FileGame, LimpRule, Load, StrategyFile, TableBlueprint};
@@ -233,4 +236,58 @@ fn threads_lose_no_update_where_many_lines_share() {
             added.strategies
         );
     }
+}
+
+/// Files of the shared game by today's trainer and by the fast one play each other level: half of A among
+/// two B minus B among two A, on the same deals, in bb/100. A file from few rounds loses clearly, so the
+/// test can fail.
+#[test]
+fn the_fast_trainer_s_shared_file_plays_as_well_as_the_old_one_s() {
+    const OLD: u64 = 3_000_000;
+    const FAST: u64 = 60_000;
+    let train = |sampling, hands, seed, rounds: u64| {
+        let cfg = MccfrConfig::new(sampling, seed)
+            .compact(100.0)
+            .regret_floor(-3.1e6)
+            .linear(rounds / 200, rounds / 2);
+        let mut s = solver_with(LimpRule::Merged, sampling, hands, cfg);
+        s.run(rounds);
+        file(&s)
+    };
+    let (old, fast, few) = std::thread::scope(|s| {
+        let old = s.spawn(|| train(Sampling::External, None, 1_319_112, OLD));
+        let few = s.spawn(|| train(Sampling::EveryHand, Some(128), 1_319_113, FAST / 100));
+        let fast = train(Sampling::EveryHand, Some(128), 1_319_113, FAST);
+        (old.join().unwrap(), fast, few.join().unwrap())
+    });
+    let seat = |name: &str, file: StrategyFile| {
+        let played = TableBlueprint::new(game(LimpRule::Merged), file).unwrap();
+        answering_agent(name, Arc::new(played))
+    };
+    let (old, fast, few) = (seat("old", old), seat("fast", fast), seat("few", few));
+    let ahead = |a: &Agent, b: &Agent| {
+        // A block is one deal, played from every seat both ways round.
+        let [x, y] = [(a, b), (b, a)].map(|(one, two)| {
+            let mut config = MatchConfig::new(&[0, 1, 1], 60_000, 1_319_114);
+            (config.stack, config.shared_randomness) = (2_000, true);
+            let (_, hands) = run_match_rows(&config, &[one.clone(), two.clone()], 0).unwrap();
+            hands
+        });
+        let deals: Vec<f64> = x
+            .chunks(PLAYERS)
+            .zip(y.chunks(PLAYERS))
+            .map(|(x, y)| x.iter().zip(y).map(|(x, y)| x.main - y.main).sum::<f64>())
+            .map(|sum| sum / (2 * PLAYERS) as f64)
+            .collect();
+        let n = deals.len() as f64;
+        let mean = deals.iter().sum::<f64>() / n;
+        let spread = deals.iter().map(|d| (d - mean).powi(2)).sum::<f64>();
+        (mean, (spread / (n - 1.0) / n).sqrt())
+    };
+    let (gap, error) = ahead(&fast, &old);
+    println!("the fast trainer's file against the old one's: {gap:+.2} +- {error:.2}");
+    let (weak, weak_error) = ahead(&few, &old);
+    println!("a hundredth of its rounds: {weak:+.2} +- {weak_error:.2}");
+    assert!(error < 1.5 && gap.abs() < 5.0, "{gap} +- {error}");
+    assert!(weak < -5.0, "{weak} +- {weak_error}");
 }

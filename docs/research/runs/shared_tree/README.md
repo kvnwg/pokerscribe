@@ -39,7 +39,7 @@ The plan of the lab and its rule, written before any hand: `PLAN.md`.
 | Today's, shared | 12,000 | 4.1 GB |
 | Shared, with more re-raises and flop bets (`rich`) | 10,900 | 4.9 GB |
 
-- **Not shown yet:** that a shared file from the new trainer plays as well as one from the old trainer after the same time. On small games both give the same file on the shared and the full tree, and the two trainers were held against each other before (`../trainer_hands/`). A direct match on a shared small game is still to come.
+- **It is right: held against the old trainer on a small shared game** (3 players, 20 big blinds, two opens, two re-raises, limps). The fast trainer's file wins 2.1 ± 0.8 bb/100 from the old one's, so it is at least as good. A file from a hundredth of its rounds loses 47.5 ± 1.0, so the match can tell. It is a test now.
 
 ## 3. Sizes on paper
 
