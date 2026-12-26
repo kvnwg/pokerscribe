@@ -2,7 +2,7 @@
 
 **A fresh session read the kit at commit 4e624b802 on 26 December 2026, before anything was launched. Its verdict: go with changes.** The nine points and the manager's decision on each came at 07:36 UTC. This page says what was done. The same reader looks a second time once the kit is closed. $0, nothing launched.
 
-**In short:** eight points are done. The ninth thing, the dry run with `wide`, waits for this machine until about 10:30 UTC (point 5). The one that mattered most was point 6: a finished file could have been deleted with its machine.
+**In short:** eight points are done. The ninth thing, the dry run with `wide`, passed on another machine at 11:09 UTC (point 5, `dry_run/README.md`). The one that mattered most was point 6: a finished file could have been deleted with its machine.
 
 | | What the reader found | What was done | Where |
 | --- | --- | --- | --- |

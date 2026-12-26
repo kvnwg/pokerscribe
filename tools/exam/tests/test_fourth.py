@@ -2,6 +2,8 @@
 import importlib.util
 import json
 import os
+import subprocess
+import sys
 
 import pytest
 
@@ -306,6 +308,22 @@ def test_the_new_file_sits_alone_against_the_plain_file_and_with_todays_council_
     assert a["sessions"]["weak"] == 18000 and b["sessions"] == (MC.THREE_COUNCILS if both else MC.TWO_COUNCILS)
     said = " ".join(b["beside"])
     assert "**This card can't say that longer is a better file.**" in said and "yes, for the file too" in said and "None" not in said
+    # wide-T is measured against the fixed file. The card says so if the two read tiny bets differently, and only then.
+    reads = [cfg["files"][n]["read"] for n in ("longer", "r-plus")]
+    assert ("**Passing wide-T says little here.**" in " ".join(a["beside"])) == (reads[0] != reads[1])
+    assert "about 57 less" in MC.other_reading("longer", "big-tree")
+
+
+@pytest.mark.parametrize("both", [False, True])
+def test_our_best_file_and_the_new_one_read_tiny_bets_as_our_best_bot_does(both):
+    cfg = MC.two_councils(made_up=WORDS if both else None, file=FILE)
+    reads = {n: f["read"] for n, f in cfg["files"].items()}
+    assert reads.pop("big-tree") == reads.pop("longer") == MC.READ_NOW == MC.READ + "+tiny-first" and set(reads.values()) == {MC.READ} and set(reads) == {"r-plus", "r4", "second"}
+    assert {t["read"] for t in cfg["trained"].values()} == {MC.READ}
+    # The page of our best bot says the same, and the exams before that day keep their reading.
+    with open(os.path.join(J.ROOT, "docs", "research", "runs", "council", "FROZEN_TINY_FIRST.md"), encoding="utf-8") as f:
+        assert f"&read={MC.READ_NOW}&map=1&" in f.read()
+    assert MC.our_files()["big-tree"]["read"] == MC.READ
 
 
 def test_no_other_version_is_measured_against_the_plain_file():
@@ -538,8 +556,7 @@ def test_the_cloud_settings_are_whole(kit):
     assert (s.RUN_NAME, s.MACHINE_TYPE, s.PROVISIONING) == ("exam-fourth-1", "c4a-highcpu-64", "SPOT") and float(s.BUDGET_USD) <= 5
 
 
-def test_the_small_whole_run_has_the_exams_shape(tmp_path, monkeypatch):
-    """The small run's config, from made-up files: the same rows, arms and reading as the real one, only smaller."""
+def small_files(tmp_path):
     for n in ("one", "half", "mid", "two", "wide", "mwi", "mwi2"):
         (tmp_path / f"{n}.bps").write_text(n)
     for k in ("k10", "k200"):
@@ -547,6 +564,12 @@ def test_the_small_whole_run_has_the_exams_shape(tmp_path, monkeypatch):
         for a in J.ABS:
             (tmp_path / k / a).write_text(k + a)
     (tmp_path / "known.json").write_text(json.dumps({"setting": "fcpa6", "agent": "mid", "fixed": "one", "deals": 4000, "seed": 1316657, "mean": "+0.00", "se": "1.00", "source": "x"}))
+    return str(tmp_path)
+
+
+def test_the_small_whole_run_has_the_exams_shape(tmp_path):
+    """The small run's config, from made-up files: the same rows, arms and reading as the real one, only smaller."""
+    small_files(tmp_path)
     dry = load("dry_run")
     cfg, real = dry.config(str(tmp_path)), MC.two_councils(made_up=WORDS)
     J.check_config(cfg)
@@ -562,6 +585,30 @@ def test_the_small_whole_run_has_the_exams_shape(tmp_path, monkeypatch):
     assert set(cfg["rows"]) == set(real["rows"]) and cfg[J.BEST_FILE] == "big-tree" and cfg["files"]["newer"]["file"] == "mwi2.bps"
     arms = [{n: [a.replace("r-plus", "one") for a in g["arms"]] for n, g in J.groups(c).items() if n != "thinker"} for c in (cfg, real)]
     assert arms[0] == arms[1] and set(J.attacked(cfg)) == set(J.attacked(real))
+
+
+def test_the_small_whole_run_with_a_new_file_and_no_next_council(tmp_path):
+    """The exam whose page of the next council says no: only the new file, alone and with today's council, and nobody opens people first."""
+    dry, out = load("dry_run"), str(tmp_path / "out.json")
+    folder, real = small_files(tmp_path), MC.two_councils(file={**FILE, "name": "newer"})
+    cfg = dry.config(folder, "", "mwi2.bps", council=False)
+    J.check_config(cfg)
+    assert set(cfg["rows"]) == set(real["rows"]) and not {NEW, "big-tree"} & set(cfg["rows"]) and NEW not in cfg["agents"]
+    assert MC.P.SECTION not in cfg and dry.prepare.module(cfg) == dry.prepare.module(real) == "tools.exam.job"
+    assert (cfg["best"], cfg[J.BEST_FILE], cfg["fixed"]) == (TODAY, "big-tree", "one") and all(cfg[k] == real[k] for k in ("last", "keep", "same cards", J.BEST_FILE))
+    arms = [{n: [a.replace("r-plus", "one") for a in g["arms"]] for n, g in J.groups(c).items() if n != "thinker"} for c in (cfg, real)]
+    assert arms[0] == arms[1] and set(J.attacked(cfg)) == set(J.attacked(real))
+    for n in ("newer", "newer-council"):
+        a, b = (R.row_config(c, n) for c in (cfg, real))
+        assert all(a[k] == b[k] for k in ("through", "base", "best", "group", "br6", "attack", "plain", "version"))
+    assert {n: a for n, a in cfg["agents"].items() if "council" in n} == {n: a for n, a in real["agents"].items() if "council" in n}
+    # The same from the command line.
+    subprocess.run([sys.executable, dry.__file__, "file", folder, out, "mwi2.bps"], check=True, cwd=J.ROOT)
+    with open(out, encoding="utf-8") as f:
+        assert json.load(f) == json.loads(json.dumps(cfg))
+    assert dry.prepare.new_file(cfg) == "newer"
+    with pytest.raises(SystemExit, match="a new file has to sit"):
+        dry.config(folder, council=False)
 
 
 def test_the_chances_page_plays_the_real_exam():
