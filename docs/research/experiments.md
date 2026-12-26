@@ -12765,6 +12765,22 @@ A plan with prices for one question: what does full search (flop, turn, river, p
 - **So a second try is planned:** search rests while the council is open in the hand (`rest=open`, `rest=late`), and two milder searchers. Arms, rule and commands are in `SECOND.md`, written before any of its figures.
 - Adopts nothing.
 
+## Fooled notes: the thinker `C` gives a cheat no more than today's best bot does (26 Dec 2026, $0)
+
+**Question:** somebody acts weak until the council trusts its notes, then strikes. Does he win more from `C` (search on the river alone, `known=0.01`) under the council than from the council alone? `docs/research/runs/one_bot/FOOLED.md`: rule, size and seeds (1,319,493 to 1,319,495) before the first counted hand, read once. 40 sets of fooled notes, 300 hands each for each attacker, big blinds a hand more than from five plain files, by the forks:
+
+| | `trap6` | `fcpa6` |
+| --- | ---: | ---: |
+| The council alone, fooled | +0.368 ± 0.037 | +0.177 ± 0.041 |
+| `C` under the council, fooled | +0.264 ± 0.035 | +0.154 ± 0.044 |
+| **The difference** | **-0.105 ± 0.030** | **-0.023 ± 0.013** |
+| What fooling is worth at `C` (less `C` with shut notes) | +0.411 ± 0.034 | +0.230 ± 0.048 |
+
+- **Passed, all three lines for both attackers.** Over a session with 8 of 100 hands open: the difference at most -0.4 and -0.0 bb/100, the whole trick at most +3.7 and +2.5 (5 allowed).
+- **The price of an open hand (0.30) looks a little low for `trap6`:** 0.41 at `C` (clear), 0.37 at today's best (1.8 errors). A matter for the council's next version.
+- Among five that think as `C`, the council with `C` wins +2.68 ± 0.36 bb/100 more than the file.
+- Adopts nothing. It is one of the entries that `C`'s exam asks for.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

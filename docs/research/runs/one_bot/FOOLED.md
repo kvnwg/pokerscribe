@@ -1,10 +1,43 @@
 # Can somebody fool the notes of the bot that sits the exam? (26 December 2026, $0)
 
-**Status: the rule, written before the first counted hand. Nothing here adopts a bot.**
+**Status, 26 December, 12:15 UTC: `C` passed (read once). `D` comes next, by the same rule. Nothing here adopts a bot.** The rule below was written before the first counted hand.
 
 ## In plain words
 
 Our council watches the others and trusts its notes. A clever cheat could play like a beginner for a few hands, until the council believes it, and then hit back. We know what that brings him against today's best bot. Now a thinker, `C`, plays under the council. **Does the cheat get more out of the new bot than out of today's best?** If he doesn't, the thinker opened no new hole.
+
+## The answer for `C`: passed
+
+**In plain words: no. The cheat gets a little less out of the new bot than out of today's best bot.** The thinker opened no new hole. But fooling the notes still pays a little with the stronger of the two strikes, about as it does against today's best.
+
+What the attacker wins more a hand than from five plain files, in big blinds, on hands with open notes. 40 sets of notes, 12,000 hands for each attacker, `odd` 0:
+
+| | `trap6` | `fcpa6` |
+| --- | ---: | ---: |
+| `C` with shut notes | -0.147 ± 0.025 | -0.076 ± 0.016 |
+| `C` under the council, fooled | +0.264 ± 0.035 | +0.154 ± 0.044 |
+| The council alone (today's best), fooled: **S0** | +0.368 ± 0.037 | +0.177 ± 0.041 |
+| **M:** `C` less today's best, both fooled | **-0.105 ± 0.030** | **-0.023 ± 0.013** |
+| **S:** what fooling is worth to him at `C` | +0.411 ± 0.034 | +0.230 ± 0.048 |
+
+| Line | `trap6` | `fcpa6` | |
+| --- | ---: | ---: | --- |
+| 1. 8 x (M + 1.645 e), below 5 bb/100 | -0.44 | -0.02 | Holds |
+| 2. 8 x (S + 1.645 e), below 5 bb/100 | +3.74 | +2.47 | Holds |
+| 3. S not above 0.30 by two errors, or else M not above 0 by two errors | S is above, M isn't | S isn't above | Holds |
+
+- **Line 3 held for `trap6` only by its second half.** Fooling is worth 0.41 a hand there and costs him 0.30. So against `C` it pays about 0.11 a hand on the open hands, some 0.9 bb/100 over a session. The reason is that an honest attacker does worse against `C` than against today's best (-0.147, there 0), so he has more to win back. In all he still takes less from `C`.
+- **Today's best has the same trouble:** S0 is 0.368 ± 0.037 against the price of 0.30, 1.8 errors above it. That isn't clear by our bar, but the price (`pays=0.06`) looks a little too low for `trap6`. That is a matter for the council's next version, not for `C`.
+- **By the chips the same signs:** M -0.14 ± 0.05 and -0.12 ± 0.04.
+- **Among five that think as `C`** (60 sessions, 18,000 hands, decides nothing): the council never opened, so alone it plays as the file (+0.00). With `C` it wins +2.68 ± 0.36 bb/100 more than the file.
+- A second small program, written apart from the reader, gives the same M, S and S0.
+- Rows: `fooled/C/rows.tar.gz`. Engine 2e1f8689b, 10:31 to 12:15 UTC, $0.
+
+For the kit's settings (`"somebody who fools the notes"`):
+
+```json
+{"holds": true, "said": "passed, 40 sets of fooled notes: trap6 wins -0.10 ± 0.03 big blinds a hand more from it than from today's best with the same fooled notes (at most -0.4 bb/100 over a session, 5 allowed); fcpa6 wins -0.02 ± 0.01 big blinds a hand more from it than from today's best with the same fooled notes (at most -0.0 bb/100 over a session, 5 allowed)."}
+```
 
 ## Who plays
 
