@@ -1,0 +1,29 @@
+2026-12-26T07:49:33Z build
+2026-12-26T07:52:02Z the same hands?
+2026-12-26T07:52:19Z five-b-final-wide.jsonl done, 4 s
+2026-12-26T07:52:22Z in-b-final-wide.jsonl done, 2 s
+2026-12-26T07:52:25Z five-third-final-wide.jsonl done, 4 s
+2026-12-26T07:52:29Z in-third-final-wide.jsonl done, 3 s
+2026-12-26T07:52:34Z five-lean-final-wide.jsonl done, 5 s
+2026-12-26T07:52:39Z in-lean-final-wide.jsonl done, 5 s
+2026-12-26T07:52:44Z five-odd-final-wide.jsonl done, 5 s
+2026-12-26T07:52:45Z folk-final-wide.jsonl done, 1 s
+2026-12-26T07:52:45Z formula-final-wide.jsonl done, 0 s
+2026-12-26T07:52:45Z amateur-final-wide.jsonl done, 0 s
+2026-12-26T07:52:45Z learned-final-wide.jsonl done, 0 s
+2026-12-26T07:53:02Z fcpa6-wide.csv done
+2026-12-26T07:53:24Z wide-t-wide.csv done
+2026-12-26T07:53:38Z five-b-final-mwi.jsonl done, 3 s
+2026-12-26T07:53:40Z in-b-final-mwi.jsonl done, 2 s
+2026-12-26T07:53:43Z five-third-final-mwi.jsonl done, 3 s
+2026-12-26T07:53:47Z in-third-final-mwi.jsonl done, 3 s
+2026-12-26T07:53:52Z five-lean-final-mwi.jsonl done, 5 s
+2026-12-26T07:53:56Z in-lean-final-mwi.jsonl done, 5 s
+2026-12-26T07:54:01Z five-odd-final-mwi.jsonl done, 5 s
+2026-12-26T07:54:02Z folk-final-mwi.jsonl done, 1 s
+2026-12-26T07:54:02Z formula-final-mwi.jsonl done, 0 s
+2026-12-26T07:54:02Z amateur-final-mwi.jsonl done, 0 s
+2026-12-26T07:54:02Z learned-final-mwi.jsonl done, 0 s
+2026-12-26T07:54:17Z fcpa6-mwi.csv done
+2026-12-26T07:54:36Z wide-t-mwi.csv done
+2026-12-26T07:54:36Z 26 tables compared: the same hands, digit for digit
