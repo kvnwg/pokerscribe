@@ -302,3 +302,17 @@ def test_the_plan_waits_a_quarter_of_an_hour_for_a_word_of_the_trainer(machine):
         machine.cfg["training"]["quiet"] = x
         with pytest.raises(J.Refused, match="training.quiet"):
             J.check_config(machine.cfg)
+
+
+def test_the_exams_chance_follows_the_lead_that_is_left_and_the_worst_weak_kind():
+    spec = importlib.util.spec_from_file_location("one_tree_chances", os.path.join(FOLDER, "chances.py"))
+    C = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(C)
+    wide = ["strangers=+1.26±0.11", "formula=+0.11±0.15", "amateur=-0.36±0.19", "learned=+1.13±0.17"]
+
+    def chance(words, left):
+        return C.chance(C.figures(words), left, 60, C.random.Random(1))["adopt"]
+    assert chance(wide, 1.0) > 0.95 and 0.4 < chance(wide, 0.5) < 0.95 and chance(wide, 0.0) < 0.15
+    assert chance([wide[0], "formula=-2.4±0.2", *wide[2:]], 1.0) < 0.1        # the exam's limit at one weak kind, however good it is elsewhere
+    with pytest.raises(SystemExit, match="strangers and formula"):
+        C.figures(wide[:3])
