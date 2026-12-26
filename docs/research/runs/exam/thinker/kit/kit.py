@@ -412,6 +412,18 @@ def load():
     return out
 
 
+def first_ready():
+    """The piece that was finished first, by the clock of the machine that played it (the archives keep it): when, and which. Nothing of what is in it."""
+    seen = []
+    for path in glob.glob(os.path.join(HERE, of_exam("rows"), "*.from-*.tar.xz")):
+        with tarfile.open(path) as tar:
+            seen += [(m.mtime, m.name) for m in tar.getmembers() if m.name.endswith(".jsonl")]
+    if not seen:
+        return ""
+    at, name = min(seen)
+    return f"The first piece was finished on {datetime.datetime.fromtimestamp(at, datetime.timezone.utc):%d %B %Y, %H:%M:%S} UTC: {name}"
+
+
 class Fig:
     """bb/100 and its standard error."""
 
@@ -861,6 +873,8 @@ def times(cfg):
             both, other = twice(got, part)
             print(f"    {both} sessions are here from both machines, {other or 'none'} came out different")
     print(f"in all {whole:.1f} core hours")
+    if not practice() and got:
+        print(first_ready())
 
 
 def plan(cfg):

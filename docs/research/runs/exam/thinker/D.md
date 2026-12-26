@@ -129,10 +129,13 @@ fcpa6 keeps his 100,000 hands: his noise was 3.6, so a bot from which he wins no
 
 ## Start: one block for each machine
 
-**Sent by the manager and begun at 13:48 UTC, from commit b0fd914f9.** `LATE` got one word more than the closed page had (`14=0.7`), the same on every machine. The review found nothing against the playing (f84b592e3, 13:52 UTC). **Every machine stays on that commit to the end:** each row carries it, and rows of two commits aren't read together.
+**Sent by the manager and begun at 13:48 UTC, from commit b0fd914f9.** `LATE` got one word more than the closed page had (`14=0.7`), the same on every machine.
+
+**As it was:** the first eight blocks (machines 5 to 12) left the manager's hands at 13:48 UTC. The reviewer's word "nothing stops the playing" was pushed at 13:52:19 UTC (f84b592e3). It is the same commit, the reviewer's tests on it had all ended at 13:44, and the word changed nothing in the kit. If a piece was finished before 13:52:19 it counts all the same and is named on the page of the results. The archives keep each piece's clock, and `kit.py times` names the first one.
+
+ **Every machine stays on that commit to the end:** each row carries it, and rows of two commits aren't read together.
 
 ```text
-unset PRACTICE SMALL LEFT_OUT SHARE PART BIN SETTINGS T          # no word of the dry run may be left in the shell
 C=b0fd914f9; export M=3/16 LATE="2=0.4 13=0.5 14=0.7 15=0.6 16=0.6" FETCH=0     # the commit, this machine's number, who comes later by how many hours: the same C, LATE and FETCH on all
 export EXAM=D W=~/thinker-judge-D-rows
 git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/thinker-judge-D $C && cd ~/thinker-judge-D
@@ -143,8 +146,20 @@ sleep 60; tail -3 ~/thinker-judge-D.txt
 
 - **Who is which number** (the manager, 13:39 UTC): 1 search-road-1, 2 exam-four-1, 3 better-reading-1, 4 anchored-1 (these four have the outside bot's file from `C`'s exam), 5 one-bot-lines-amateur, 6 search-road-lines-2, 7 search-road-lines-1, 8 shared-tree-lines-4, 9 cheaper-safety-1, 10 quick-bot-1, 11 shared-tree-lines-2, 12 big-pots-1, 13 week-bot-1, 14 pluribus-yardstick-1, 15 people-kind-1, 16 exam-thinker-lines-6.
 - **It needs** what `C`'s exam needed: `big-tree`'s locked copy at `~/bots/big-tree/strategy.bps`, 4 cores, 15 GB of memory, 15 GB of disk. Nothing else runs beside it, `C`'s own last parts neither.
-- **After a stop:** the first three lines, `cd ~/thinker-judge-D`, and the last two lines again, all with the same words. It costs one piece, about ten minutes.
-- **The rows** are packed at the end, unread, in `docs/research/runs/exam/thinker/kit/rows-D/` there. `python3 docs/research/runs/exam/thinker/kit/kit.py pack` packs what is there at any time (after the third line). Copy that folder into the machine's own checkout, commit it on the machine's own branch, push. **Nobody opens a row.**
+- **After a stop:** the first two lines, `cd ~/thinker-judge-D`, and the last two lines again, all with the same words. It costs one piece, about ten minutes.
+- **The rows** are packed at the end, unread, in `docs/research/runs/exam/thinker/kit/rows-D/` there. `python3 docs/research/runs/exam/thinker/kit/kit.py pack` packs what is there at any time (after the second line). Copy that folder into the machine's own checkout, commit it on the machine's own branch, push. **Nobody opens a row.**
+- **A word left over from the dry run** (`PRACTICE`, `SMALL` and so on) would play something else. The reviewer asked for an `unset` line. The blocks were sent without it, but each machine starts them in a fresh shell. A row doesn't carry these words, so here is what each would leave behind:
+
+| Word | What it would do | How the reading sees it |
+| --- | --- | --- |
+| `PRACTICE` | Other seeds, few sessions | The kit writes and packs such rows into folders of their own (`practice-D`, `rows-practice-D`), never into `rows-D`. The machine's share would be missing, and then there is no verdict |
+| `SMALL` | Nothing without `PRACTICE` | |
+| `LEFT_OUT` | Another dealing out of the parts | Sessions are missing, and then there is no verdict. One that is there twice has to be the same to the last digit |
+| `SHARE`, `PART` | Nothing: `MACHINE` sets the one and doesn't look at the other | |
+| `BIN` | Other programs | The kit refuses to play |
+| `SETTINGS` | Other settings | Every archive carries the settings' mark. Another mark than c9565dae... is named, and there is no verdict |
+| `T` | Another number of threads | Nothing changes but the time |
+
 - **Our own two strangers' parts** come last on every machine, as in `C`'s exam. Without a file the machine says "WAITS" and goes on.
 
 ## The engine
