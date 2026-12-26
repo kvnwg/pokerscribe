@@ -101,6 +101,29 @@ One pair on this machine, `python3 finer.py OUT36 OUT60`. The cards' errors stan
 - **Machine 3 says the same (14:34 UTC, `results/finer.txt`): +0.41 ± 0.12.** Both machines together: +0.33, with an error of about 0.16.
 - **For the full size:** there both have 200 groups, and the bigger tree gets more memory. That is what the money buys. `five` needs less memory than today's tree, so this comparison doesn't bind it.
 
+### `five` itself with 60 card groups *(plan, 16:56 UTC, 26 December, before it was trained)*
+
+**Why:** the exam's chance of 0.95 for `five` rests on a stand-in. `five` had its long training only with 36 card groups. How much of its lead finer cards leave was read off `wide`. This closes that gap: `five` is trained here for 160 minutes with 60 groups, on the same card tables, and plays the same cards as `wide` and today's tree did. $0, one training, about 3 and a half hours, done at about 20:45 UTC (estimated).
+
+**It changes nothing about the launch.** The tree, its 200 groups and the kit are settled, whatever comes out here.
+
+**What it can change: the order of the steps after the training.** Written before anything was trained:
+
+| The exam's chance by `../one_tree/chances.py`, in the row that counts (a quarter of the lead is lost), with `five`'s own figures from here | What I say |
+| --- | --- |
+| 0.50 or more | Nothing changes: training, then the exam |
+| Under 0.50 | The exam isn't a good bet by its own rule. I advise to let the finished file play against `big-tree` on free machines first. The manager and the owner decide |
+
+- **How it is read:** once, when `five60.sh` says "finished", with `python3 five60.py OUT`. It was tried with `wide`'s rows in `five`'s place and gave the figures known since 14:34 UTC.
+- **Its error is about 0.22 among strangers:** cards 0.10, the luck of a pair's trainings 0.2. It is one machine and one training. The estimate it stands beside is +1.05 ± 0.20.
+- **What I expect:** 0.9 to 1.3 among strangers, and at the weak tables level or a little ahead. `five` holds fewer numbers than today's tree, so each gets more training than `wide`'s.
+- **What could go wrong:** the machine is slower or faster than on the night when `wide` and today's tree were trained. The rounds of all three stand in the reading.
+- **The same hands:** the programs are those that played `five` with 36 groups. Before the training they play some of `wide`'s and today's hands again, and if one digit differs the script stops.
+- **It gives way:** if the manager needs this machine, it is stopped.
+- **Trade-offs:** none is new. The training goes by the clock and the bets are the tree's own.
+
+`LAB=/home/user/lab bash docs/research/runs/next_tree/longer/five60.sh`. The training's seed is 1,318,808, which machine 1's block holds for `five`. The deals are 1,318,803 to 1,318,806, as for the two files beside it.
+
 ### The memory: machine 3's `wide` was killed after 30 minutes, and the repair *(09:52 UTC, 26 December)*
 
 **What happened** (`lines/60-3/wide-first-try-kernel.txt` on `claude/shared-tree-lines-3`). `wide` with 60 card groups is larger than its limit of 12 GB, as planned, and the rest goes into compressed swap. It stood at the limit for 7 minutes, and then the kernel killed it, with 1.2 of 28 GB of the swap in use. Every page counted as "just used" at that moment, four threads asked for room at once, and the kernel found nothing to move out and gave up. Huge pages have no part in it: there were none.
