@@ -1,6 +1,6 @@
 # The exam for a bot that thinks (25 and 26 December 2026, $0)
 
-**Status: the trial is playing, 10 of its 23 rows are in (26 December, 02:05 UTC).** Nothing here is a verdict about a bot, and no rule of the exam changes by this page. At its end stands a proposal for the owner.
+**Status: the trial is playing, 10 of its 23 rows are in (26 December, 02:01 UTC).** Nothing here is a verdict about a bot, and no rule of the exam changes by this page. The proposal for the owner is `PLAN.md`.
 
 ## In plain words
 
@@ -94,31 +94,9 @@ The hands count every hand dealt to the bot; about half of the thinking in them 
 
 That is **one** question, the win alone. The limits ("no kind clearly worse"), the other seating and the attackers need more than the win does, so they set the size of the whole exam (`sizes.py`; the proposal at the end).
 
-## The proposal, a draft (the attackers' sizes follow when their rows are read)
+## The proposal
 
-**For the owner to decide. Until then the exam's rules stay as they are.**
-
-1. **The file first.** The file under the thinking bot sits today's exam as a plain file, or has sat it already.
-2. **Then the thinking alone.** The same tables, the same two tests on other cards, counted by forks: thinking bot minus its file. Set against today's best or against R+, the two parts are added, errors included.
-3. **The same bars as for a plain file.** 2.5 errors in test 1 and again in test 2, strangers at 2, at no kind of weak player below -2, among strong files not below -0.75. Today a searcher gets wider limits (-3 everywhere), only because a narrow one couldn't be paid.
-4. **The known bad bots sit in every time.** The plain file must read exactly 0, the bot that only beats its copies and the one broken on purpose must be refused, `odd` must be 0, and a quick searcher must agree with its chips. Otherwise the exam says nothing.
-
-Sizes (`sizes.py`, with the trial's spreads; the attackers and the file's own exam come on top):
-
-| Hands a table and test | Core hours | Price | Passes if truly better by 2 everywhere | 2 among strong files, 0 at weak tables | 1 among strong files, 0 at weak tables | No better at all |
-| --- | --- | --- | --- | --- | --- | --- |
-| 24,000 | 48 to 126 | $1.76 to $4.63 | 56% | 41% | 7% | 0% |
-| **50,000** | **100 to 263** | **$3.66 to $9.64** | **87%** | **86%** | 43% | 0% |
-| 100,000 | 200 to 527 | $7.32 to $19.27 | 99% | 99% | 79% | 0% |
-
-The tables with five of the bot against one strong file get a quarter of the hands, because five seats think there. Their spread is worked out, not measured yet (part 3 of the trial).
-
-**What needs the owner's word:**
-
-- That forks may decide for a bot that thinks. Today only chips may.
-- That the measuring program may look at the weak players' chances on the judging seeds. The bot never sees them, only the counting does. Without that, "own hand averaged" does it with about 1.9 times the hands at the weak tables.
-
-**What this exam can't see:** an opponent who remembers (see above), a bot whose thinking is cut off by a clock (it plays other moves on a slower machine, so it must think a fixed number of rounds), a fault that the file and the bot share (the file's own exam is for that), and everything today's exam doesn't see either: real people, and an attacker cleverer than our two.
+`PLAN.md`, in plain words for the owner: what one exam costs, which rules it would change, how attackers are judged, and what could still be wrong. `sizes.py` works its sizes out.
 
 ## The trial: what is played, and how it is read
 
@@ -146,7 +124,7 @@ Rules:
 
 8. **Added on 26 December, 01:36 UTC, after the rows of `search` among strangers and copies and the helper's part 2 had been read, and before either new row was played.** The chips say too little in the short rows of `search`, and two of the five are apart by 2 errors. So the same search code is held against chips in numbers, with settings that are quick: `quick` thinks a twentieth of the rounds, `river` only thinks on the last card. They are worse bots, which doesn't matter here. Rule 2 counts for both: apart by 3 errors or more, and the instrument has failed.
 
-9. **Added on 26 December, 02:05 UTC, before it is played.** `thinker` on our real best file, `big-tree`, among five of the outside bot, where a machine has both. The exam knows this answer in kind: on R+ it lost -10.62 ± 0.68 against the stranger. It must come out **below 0 by 2.5 errors or more**, and agree with its chips by rule 2. If it wins clearly there, forks don't catch this bad bot, and the proposal falls.
+9. **Added on 26 December, 02:01 UTC, before it is played.** `thinker` on our real best file, `big-tree`, among five of the outside bot, where a machine has both. The exam knows this answer in kind: on R+ it lost -10.62 ± 0.68 against the stranger. It must come out **below 0 by 2.5 errors or more**, and agree with its chips by rule 2. If it wins clearly there, forks don't catch this bad bot, and the proposal falls.
 
 | Seed | Table | Bots | Hands a number | Numbers | Pairs of play-outs |
 | --- | --- | --- | --- | --- | --- |
