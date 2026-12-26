@@ -1074,6 +1074,14 @@
       "use": "How the exam's three questions can be answered for a bot that searches (docs/research/runs/exam/thinker/README.md, $0). Lab files: card tables 1,318,961 (the base's) and 1,318,962 (the stranger's), trainings 1,318,963 (the base) and 1,318,964 (the stranger), leaf tables 1,318,965. Practice, never counted: 1,318,966 to 1,318,969. The rest is given out on that page before it is used. Weak players come from the exam's tuning range: 1,316,601 for practice.",
       "registered_in": "docs/research/runs/exam/thinker/README.md",
       "date": "2026-12-25"
+    },
+    {
+      "name": "pluribus-yardstick",
+      "milestone": "later",
+      "seeds": [1319121, 1319160],
+      "use": "A bot by Pluribus's published recipe on our own best file, and how much ours is ahead of it (docs/research/runs/pluribus_yardstick/README.md, $0). Which seed plays which row is given out on that page before it is used. Weak players come from the exam's tuning range alone (1,316,601 and 1,316,700).",
+      "registered_in": "docs/research/runs/pluribus_yardstick/README.md",
+      "date": "2026-12-26"
     }
   ]
 }
