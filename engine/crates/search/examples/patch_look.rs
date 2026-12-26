@@ -1,5 +1,5 @@
 //! What strategies answer at one line before the flop, side by side: `patch_look --names 'NAME;NAME' --line 0,0,200 [--hands 1]`.
-//! A line: 0 fold, 1 check or call, otherwise what a raise is to. `--hands 1`: every starting hand too.
+//! A NAME may be `foreign:FILE|PATCH`, the trainer's own foreign players. A line: 0 fold, 1 check or call, otherwise what a raise is to. `--hands 1`: every starting hand too.
 
 use std::collections::HashMap;
 
@@ -11,7 +11,10 @@ use search::real::rebuild_actions;
 fn main() -> Result<(), String> {
     let words: Vec<String> = std::env::args().skip(1).collect();
     let args: HashMap<&str, &str> = words.chunks(2).map(|x| (x[0].as_str(), x.get(1).map_or("", |v| v.as_str()))).collect();
-    let who = args["--names"].split(';').map(|n| Ok(search::agents::strategy(n)?.strategy)).collect::<Result<Vec<_>, String>>()?;
+    let who = args["--names"].split(';').map(|n| match search::patch::Foreign::open(n) {
+        Some(f) => Ok(std::sync::Arc::new(f?) as search::agents::Shared),
+        None => Ok(search::agents::strategy(n)?.strategy),
+    }).collect::<Result<Vec<_>, String>>()?;
     let config = Config::new(&[10_000; 6], 50, 100, 0, 0).expect("a table");
     for line in args["--line"].split('/') {
         let mut actions = vec![];

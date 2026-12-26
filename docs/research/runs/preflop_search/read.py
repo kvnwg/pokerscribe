@@ -3,6 +3,7 @@
                                              one stranger among five of ours (there: how much less the stranger wins)
   read.py sum FILE...                        every arm's whole gain a file: by its forks, and in chips
   read.py match FOLDER ARM,ARM,...           the match (match.sh): each arm at each table, both seatings together, bb/100
+  read.py judge FOLDER ARM,ARM,...           the judge (judge.sh): first cards, fresh cards and both, each arm and the last arm less the first
 Errors are over table numbers."""
 import json, math, sys
 
@@ -82,7 +83,28 @@ def match(folder, arms):
     if weak: line("the weak kinds, TOGETHER", [None if None in x else (sum(y[0] for y in x) / len(x), math.sqrt(sum(y[1] ** 2 for y in x)) / len(x)) for x in zip(*weak)])
 
 
+def judge(folder, arms):
+    """Each arm's gain, and the last arm's less the first's (the same cards)."""
+    arms = arms.split(",")
+    print(f"{'':28}" + "".join(f"{a:>20}" for a in arms + ([f"{arms[-1]} - {arms[0]}"] if len(arms) > 1 else [])))
+    def of(name, sign):
+        rows = [[sign * sum(p[3] for p in a["piles"]) / r["hands"] for a in r["arms"]] for r in load(f"{folder}/{name}.jsonl")]
+        return [r + [r[-1] - r[0]] * (len(arms) > 1) for r in rows]
+    every = []
+    for part, name in (("", "first cards"), ("2", "fresh cards")):
+        tables = [of("five" + part, 1), of("lone" + part, -1)]; every.append(tables)
+        report(name, tables)
+    report("all of them", [every[0][i] + every[1][i] for i in range(2)])
+
+
+def report(name, tables):
+    cells = [[mean(x) for x in zip(*t)] for t in tables]
+    for seating, row in zip(("ours among five", "one among ours"), cells): print(f"{name + ', ' + seating:28}" + "".join(f"{show(x):>20}" for x in row))
+    print(f"{name + ', TOGETHER':28}" + "".join(f"{show(((a[0] + b[0]) / 2, math.hypot(a[1], b[1]) / 2)):>20}" for a, b in zip(*cells)))
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "piles": piles(int(sys.argv[2]), *sys.argv[3:5])
     elif sys.argv[1] == "match": match(*sys.argv[2:4])
+    elif sys.argv[1] == "judge": judge(*sys.argv[2:4])
     else: total(sys.argv[2:])

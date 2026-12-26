@@ -1,6 +1,6 @@
 # Does a search before the flop close the hole at foreign bet sizes? ($0)
 
-**Status (04:16 UTC, 26 December): the patch for the real best file passes at the outside bot's tables, twice: +0.22 ± 0.08 and +0.27 ± 0.08 bb/100. That is a fifth of what there is to win (1.26), and all of it comes from pots of two after a big re-raise (part 5). The weak players, G and the attackers are being played. The search itself doesn't close the hole in the lab (-0.08 ± 0.06).** Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
+**Status (04:55 UTC, 26 December): the patch for the real best file, cut down to pots of two after a big re-raise, passes at the outside bot's tables twice: +0.27 ± 0.06 and +0.31 ± 0.06 bb/100, in both seatings. That is a quarter of what there is to win (1.26). The full patch passed there too, but loses 0.10 ± 0.03 at the weak tables, so it is out. G, F and the attackers are being played (part 6). The search itself doesn't close the hole in the lab (-0.08 ± 0.06).** Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
 
 **For a five-year-old:** our robot has learned answers to a few raises. If somebody raises by another amount, it takes the answer to the nearest one it knows, and that is often wrong. Can it work out a better answer while it sits there?
 
@@ -281,6 +281,33 @@ Step 2 is new. The search's own tables deal one pair of hands and one board at a
 - **If both pass everything, the cut one goes on,** because it changes less.
 - **What was seen before this was written:** the full patch's totals at the weak tables, among copies and with ours among five of F (its queue was stopped at 04:21 for the cut patch's sake). At the weak kinds it was **0.10 ± 0.03 behind on average, three errors, so the full patch fails question 4.** Nobody looked where that loss sits. The cut patch plays on the same cards there.
 - **The luck of one training.** A second patch from another seed (1,319,008), as many rounds, sits at the same tables of the outside bot in both forms. The luck counts as small if the two cut patches are less than 0.14 apart (a third of 0.42) or within 2 errors of each other; both figures are given.
+
+### The cut patch's judge, question 1: yes, clearly (read once, 04:42 UTC)
+
+600,000 hands each time, priced at the forks, bb/100 more than the plain `big-tree`:
+
+| Among the outside bot | Five of it | One of it | **Together** | Errors ahead (the bar: 2.5) | The full patch beside it |
+| --- | --- | --- | --- | --- | --- |
+| First cards (1,319,013) | +0.27 ± 0.09 | +0.26 ± 0.08 | **+0.27 ± 0.06** | 4.6 | +0.21 ± 0.08 |
+| Fresh cards (1,319,014) | +0.31 ± 0.08 | +0.30 ± 0.08 | **+0.31 ± 0.06** | 5.4 | +0.16 ± 0.09 |
+| All 1.2 million hands | +0.29 ± 0.06 | +0.28 ± 0.06 | **+0.29 ± 0.04** | | +0.19 ± 0.06 |
+
+- **It wins in both seatings,** where the full patch won in one of them only.
+- **It is 0.29, not the 0.42 seen before.** The first figure was the best place of a table that had already been looked at, so it was partly luck. That is why it got cards of its own.
+- **It changes one answer in 100 hands** (the full patch 7), and it is asked in 3.
+- **The full patch loses outside this place again,** 0.15 on these cards, mostly at small opens with three or more still in.
+
+### Under the thinker and the council (point 5)
+
+| Name | Before | Now |
+| --- | --- | --- |
+| `over:...@patched:FILE\|PATCH` | It opened, but as if the file were a stranger's: another menu of bets (`six-lean`) and a coarser way to read odd sizes | **Works.** It takes the file's own menu. It reads moves, the others' and its own, by the patched answers where the patch answers, and as the file elsewhere |
+| `council:FILE?patch=PATCH&...` | Refused | **Works.** The council stands on the patched file: it plays it when it has nothing to say, and it reads the others as copies of it |
+| `both:COUNCIL\|SEARCHER` (branch `claude/one-bot-1`) | It took the searcher, but could not give the council the patch, and its check that both stand on one file was skipped | **Works in a trial merge of the two branches** with the small change in `for_one_bot.diff` (the check now asks for the same file, reading and patch). That branch isn't mine, so nothing is changed there |
+
+- **Tests:** `engine/crates/search/tests/patched.rs` (three: how moves are read; the river is solved against the hands that the patched answers leave, and a patch that says what the file says changes nothing; the council stands on it), `tests/council_name.rs` (by name), and in `for_one_bot.diff` one more for `both:`. In the trial merge its own four tests pass too.
+- **Tried with the real file:** `both:council:...|over:streets=river...@patched:...` opened and played 60 hands. It played the same hands as the searcher alone, as it should while the council has seen nobody pay.
+- **When the branches are merged:** both add a field to `search::agents::Opened` (`patched`, `leaves`); keep both, and let `patched_file` hand on the file's `leaves`. The flop search reads them, and the patch changes nothing after the flop.
 
 ## Seeds
 
