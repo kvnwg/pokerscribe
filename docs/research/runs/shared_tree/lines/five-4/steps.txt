@@ -1,0 +1,2 @@
+2026-12-26T09:22:34Z six_long.sh was stopped here on purpose, by the word STOP_SIX=now: no file of six from this machine
+2026-12-26T09:22:35Z six_long.sh's proof: 26 tables compared: the same hands, digit for digit
