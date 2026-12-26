@@ -38,7 +38,7 @@
 
 ## The test that is left: 60 card groups for both *(plan, 05:49 UTC, 26 December, before it started)*
 
-The same script on machine 1, the same seeds and cards, only `G=60`. $0, about 7 hours. **It runs since 07:49 UTC and is done at about 14:30 UTC** (two hours later than planned: the kit's dry run needed the same four cores, and this training goes by the clock). It has no rule and closes nothing. It says how far tonight's yes can be trusted at full size:
+The same script on machine 1, the same seeds and cards, only `G=60`. $0, about 7 hours. **It runs since 07:49 UTC and is done at about 15:15 UTC** (more than two hours later than planned: the kit's dry run needed the same four cores, and this training goes by the clock. Between its two trainings the dry run with `wide` gets the machine for about 45 minutes). It has no rule and closes nothing. It says how far tonight's yes can be trusted at full size:
 
 | The lead among strangers at 60 groups | What it means |
 | --- | --- |
@@ -49,7 +49,8 @@ The same script on machine 1, the same seeds and cards, only `G=60`. $0, about 7
 - **Its error is about 0.22:** one pair, cards 0.10 and the trainings' luck 0.2. With three more machines it would be 0.11: `M=2 G=60 W=$LAB/longer-60 setsid nohup bash docs/research/runs/next_tree/longer/longer.sh > ~/night60.txt 2>&1 < /dev/null &` after a `git pull` (M = 2, 3 or 4, 38 GB of disk). **That is the manager's to decide.**
 - **It reads a little low for the bigger tree:** with 60 groups each group gets fewer rounds, and the bigger tree is the one that still gains at the end (+0.20 ± 0.12 from 80 to 160 minutes, today's +0.06 ± 0.12). It also needs about 17 GB, so some of its pages are squeezed.
 - **What I expect:** 0.9 to 1.2.
-- **It also answers at equal memory:** today's tree with 60 groups against the bigger one with 36, both after 160 minutes, on the same cards. That figure is there at about 11:00 UTC.
+- **It is a condition for the launch** (`../one_tree/README.md`): under 0.5, no launch. My tests ran beside its first training from 08:01 to 08:07 UTC and cost it at most 0.6 of about 95 million rounds.
+- **It also answers at equal memory:** today's tree with 60 groups against the bigger one with 36, both after 160 minutes, on the same cards. That figure is there at about 11:10 UTC.
 
 ## How the look ran
 

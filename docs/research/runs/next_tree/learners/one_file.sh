@@ -5,10 +5,10 @@
 # one that is asked about. It builds its programs in $W by itself. The same command goes on after a stop. Nothing is pushed, nothing outside $W is written.
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../../.." && pwd); W=${W:-$HOME/learners-of-a-file}; mkdir -p "$W/out"; O="$W/out"
-PEOPLE=c57637a0b            # claude/people-kind-1: the learner, and the two reading rules mended (small-bets is both)
+PEOPLE=c57637a0b            # claude/people-kind-1: the learner, and the reading rules mended (tiny-check is the one that stays, small-bets is out)
 SHARED=affdc3680            # claude/shared-tree-1: trees whose lines share their copies
 HANDS=${HANDS:-1000000}; SESSIONS=${SESSIONS:-300}; TRAIN=${TRAIN:-1319711 1319712}; JUDGE=${JUDGE:-1319713}    # as in README.md, parts A and C: the same cards
-RULES=${RULES:-small-bets plain}
+RULES=${RULES:-tiny-check plain}
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 stop() { log "$1 FAILED: $(tail -c 300 "$2" 2>/dev/null)"; exit 1; }
 for x in ${FILES:?} "tables=${CARDS:?}/river.abs"; do [ -s "${x#*=}" ] || { log "missing: $x"; exit 1; }; done

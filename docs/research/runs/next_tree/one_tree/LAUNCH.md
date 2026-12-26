@@ -1,6 +1,6 @@
 # Launch brief: the one tree at full size (818 million rounds)
 
-**DON'T LAUNCH THIS YET.** `form.json` is empty, so no step below runs. `README.md`, part 7, says what has to happen first.
+**DON'T LAUNCH THIS YET.** `form.json` is empty, so no step below runs. The six conditions at the top of `README.md` come first.
 
 What it is for, what it costs and what it risks is in `README.md`. The manager launches from the Mac, in this order. Stop at anything unexpected. Never raise `BUDGET_USD`.
 
@@ -20,11 +20,17 @@ What it is for, what it costs and what it risks is in `README.md`. The manager l
 
 **Before step 0:**
 
-- **The last free test has said which one:** `six` against `wide` (`../../shared_tree/DECIDE.md`, "The rule").
-- **The owner has said yes** to the cap, after hearing two things. **The price of the whole answer:** this run, the exam about $4, and BR6 about $2.40 to $3 if the exam says yes. **And the risk:** *"The new bot knows more bets, with `six` big raises among them. It should do better against strong players and against somebody who learns. Against weak players who raise big it may win less, because it folds more, and only the lab and the exam look at that, not this run."*
+- **All six conditions of `README.md` (top of the page) hold, each with its bar and its page.** Copy the four figures into the launch's note:
+  1. **The long test,** `six` against `wide` (`../../shared_tree/DECIDE.md`, "The rule", points 1 to 4). If one point fails, the tree is `wide`.
+  2. **The easy habits** (the same page, point 5): re-raising to 5 times, and that together with opening to 6, each win less from `six` than from today's tree by 2.5 errors. If not, the tree is `wide`.
+  3. **The quick test of the raise to 6** (the same page, "Beside it"): `six` isn't 2 errors behind the same tree without the 6, neither at the weak tables nor among strangers. If it is, **no launch:** the smaller tree would first have to meet `wide` after a long training.
+  4. **The finer cards** (`../longer/PLAN.md`): with 60 card groups `wide` is at least 0.5 ahead of today's tree among strangers. Under 0.5, **no launch,** whichever tree it is. Read at about 15:15 UTC on 26 December.
+  5. **The exam's chance** is one half or more, by `chances.py` with the figures of 1 and 4 (`README.md`, "What the whole answer costs"). For `six` above all: no weak kind near 2 behind today's tree.
+  6. **The kit:** the dry run with the chosen form has passed (`dry_run/README.md`), and the reader's second look says go (`REVIEW.md`).
+- **The owner has said yes** after hearing four things. **That this is a second full-size training,** beyond the one in the plan. **The cap.** **The price of the whole answer:** this run, the exam about $2 to $4, which uses up the exam's money, and BR6 about $2.40 to $3 if the exam says yes. **And the risk:** *"The new bot knows more bets, with `six` big raises among them. It should do better against strong players and against somebody who learns. Against weak players who raise big it may win less, because it folds more: another bot lost 1.4 by it on average, and 2.4 at one kind. Only the lab and the exam look at that, not this run. And the lead may shrink at full size: at equal memory the bigger tree lost in the lab."*
 - **This kit, the shared tree's engine and its folder of pages are on main, with all checks green.** Step 0 compares this kit's menu with `docs/research/runs/shared_tree/trees.txt` there. Without the engine the trainer refuses the tree.
 - Nothing else over 8 vCPUs runs in the project: this run takes 64 of its 72 cores and 350 GB or all of its 500 GB of disk. So **not at the same time as an exam or another rented job**.
-- **The dry run has passed** (`dry_run/README.md`), with the engine that is on main now.
+- **The dry run has passed with the engine that is on main now.** If the engine or the job's code has changed since, one more.
 - Nobody has cleaned the folders of `six-lean-1` (R4's file) and `hands-file-2` (big-tree's).
 - **On the Mac, Git's clean-up stays off** for every pull while something runs there: `git -c gc.auto=0 -c maintenance.auto=false pull --ff-only`. The step below does it.
 - On the Mac: the card tables in `~/abstraction/k200`, fast64's settings in `~/.config/pokerscribe/cloud-fast64.env`, and 1 GB of free disk.
@@ -93,6 +99,9 @@ cd ~/pokerscribe && mkdir -p ~/one-tree-1 && caffeinate -i python3 -m tools.clou
 | It ends "stopped early" with a seat, or with what fcpa6 wins | A file is clearly over a limit of `README.md`, part 3. The files stay, and there is no exam |
 | The trainer's log says `a save is put off` | Nothing is wrong: the state before is still going up to the bucket, and there is no room for a third. It is tried again every two minutes |
 | Google takes the machine away | The disk stays. `recover` starts the same machine again and it goes on from its last checkpoint: 6 to 60 minutes lost. **After 30 failed starts it takes a new machine with an empty disk. That costs more:** the state in the bucket can be 50 minutes old, and up to 180 GB have to come down first. The last file may then get fewer rounds than planned. Under 90% `result` asks |
+| **`recover` says `finished, but its last uploads failed`** | Leave it running. The machine went off instead of deleting itself, because only its disk has a file. `recover` starts it again, it sends the file, trains nothing and deletes itself. About 15 minutes, $0.40 (estimated) |
+| **`recover` ends with `NOT deleted`, or `result` says `TRAINED, BUT NOT DONE`** | Only the machine's disk has the file it names. **No `cleanup`: that deletes it.** Start `recover` again. If the cap is reached, it won't start the machine: leave the disk (about $4 to $5.40 a day) and ask the same day |
+| The trainer says nothing for 15 minutes | It hangs. The job tells it to save, kills it three minutes later if it doesn't, and starts again from the last saved state, three times at most. The log says `the trainer has said nothing for`. Nothing to do. If it happens twice, tell the kit's session |
 | Hours pass before the machine is back, or the machine is dearer than planned | The job asks the cloud program when the cap comes, and ends its training 22 minutes before. The last file gets fewer rounds, and nothing else is lost |
 | `result` says that the attacker with other bets didn't get through | The run is whole, only this one report is missing. The manager decides whether the exam needs it first |
 | It ends "stopped early" with minutes left | Spot stops took so much time that the next file didn't fit under the cap. The files so far stay |
@@ -111,10 +120,10 @@ cd ~/pokerscribe && python3 docs/research/runs/next_tree/one_tree/prepare.py res
 
 It names the file for the exam with its bytes and its sha256. It can say that nothing is broken, never that the file is better. **If it says `NOT FINISHED`, the last results may still be only on the machine's disk: don't clean up.** Start `recover` again. If that says `the budget is spent`, it won't start the machine any more: leave the disk and ask. Starting it once more only to fetch the files costs money past the cap, so it needs its own yes. If it says `NO EXAM before the manager has seen this`, the line says why.
 
-**The same day, `leftovers` must find nothing.** A run that ended any other way than by itself can leave a stopped machine with its disk, about $4 to $5.40 a day. Once `result` has said `DONE` or `STOPPED EARLY`, this deletes both and keeps the bucket: `python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-one-tree-1.env cleanup`.
+**The same day, `leftovers` must find nothing.** A run that ended any other way than by itself can leave a stopped machine with its disk, about $4 to $5.40 a day. Once `result` has said `DONE` or `STOPPED EARLY`, and only then, this deletes both and keeps the bucket: `python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-one-tree-1.env cleanup`.
 
 ```bash
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-one-tree-1.env leftovers
 ```
 
-**8. The exam** is a job of its own, with its own yes, its own cap and judging seeds that only the manager hands out (`README.md`, "The exam afterwards"). The strategy files stay in the bucket until it is read. The manager writes the result and the actual cost into `docs/research/experiments.md` and `MANAGER.md`, "Spend".
+**8. The exam** is a job of its own, with its own yes, its own cap and judging seeds that only the manager hands out (`README.md`, part 6: what it costs, and why BR6 needs the larger machine). The strategy files stay in the bucket until it is read. The manager writes the result and the actual cost into `docs/research/experiments.md` and `MANAGER.md`, "Spend".
