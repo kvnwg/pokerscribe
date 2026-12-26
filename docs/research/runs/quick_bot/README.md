@@ -45,7 +45,7 @@ Complete for every question but one side of the first: a **trained** attacker ag
 - **Not known:** whether the council already gets this money with the moves it makes today. That needs the council with and without it on the same cards, then a new freeze and the exam's three questions.
 - **The mild form, 5%,** costs 1.96 ± 0.77 against ordinary bets and brings 0.31 ± 0.11. Not worth it either. Its any-bet row and the 3% form are playing (until about 23:40 UTC).
 
-**What the trained attacker's result will mean** (written 26 December, 22:05 UTC, before one of its rows exists; "clear" is the plan's 2.5 errors with the distance between the two trainings in it):
+**What the trained attacker's result will mean** (written 26 December, 22:00 UTC, before one of its rows exists; "clear" is the plan's 2.5 errors with the distance between the two trainings in it):
 
 - **He wins clearly more with 20% dropped:** the council may not use the rule before a test in which somebody plays like an amateur on purpose and then attacks. Without that test the line in `waiting.json` stays shut.
 - **Not clearly more:** no proof of safety. The page says how much could still be hidden, and the council's idea goes on as it stands, with its freeze and the exam's three questions.
