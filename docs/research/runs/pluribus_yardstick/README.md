@@ -145,6 +145,10 @@ Never the held-out tables, never the sealed seeds.
 | **Finer card groups for the later rounds**, made for each flop | +0.2 ± 0.2 | More groups hardly showed in our own tests (200 were kept). A guess |
 | **It plays the last round of its thinking in big pots too, and other small differences** | 0 ± 0.3 | Section 2, rows 4 to 11. They push both ways |
 
+**If the row `ten` isn't played yet when the rough figure is made,** the guess for the time is +0.7 ± 0.7, until the row replaces it. A perfect opponent wins 2.3% of the pot from the yardstick's flop and 11.6% from the book's (section 3), so most of what thinking can mend is mended in the first few seconds. Added at 06:13 UTC, still with no row opened.
+
+**Which measured half counts where:** among strong players it is the row among strangers (reading rule, line 1), with the face-to-face figure beside it. `programs/estimate.py` adds the steps up and does nothing else.
+
 **At tables of weaker players** the same steps count, and one thing on our side is added: the council. On `big-tree` without thinking it brings +12.77 ± 0.53 at our three weak tables (`../exam/next/RESULTS.md`). The real one has nothing like it. Whether that much is left when the council and the thinking work in one bot isn't known until row (d). Our weak tables are programs, and most of them are weaker than people who play for money, so for real people the figure would be smaller. How much smaller nobody has measured.
 
 **What this can't settle:** the real one was measured against professionals, ours never was. Both halves are measured among programs. If the estimate comes out within two of its errors from zero, the page says "about level", whichever sign it has.

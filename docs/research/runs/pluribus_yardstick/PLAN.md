@@ -53,7 +53,7 @@ Never the held-out tables, never the sealed seeds.
 
 **The practice, 04:07 UTC: passed.** Both engines give the same `full` at the outside bot's table too (40 hands of the search match's practice seed). 80 practice hands a row: `odd` 0 everywhere; the plain chips lie 1.4 and 0.8 errors from the forks at `outside`, 3.0 at `among-yards` (just inside the limit) and 1.3 at `among-ours`; a hand spreads by 0.2, 0.4 and 0.8 big blinds. On a quiet machine a practice hand at `outside` took 2.3 s for both yardsticks together. Nobody looked at who won.
 
-**The pace, corrected at 06:20 UTC:** a counted hand at `outside` takes about 5 core seconds, not 2.3. By noon that is about 9,000 to 15,000 hands on the main machine, depending on what else it plays, and not the 25,000 that a commit of 04:08 said. Played so far, unread: `outside` 4,000 hands, `among-yards` 1,800, `among-ours` 1,600.
+**The pace, corrected at 06:12 UTC:** a counted hand at `outside` takes about 5 core seconds, not 2.3. By noon that is about 9,000 to 15,000 hands on the main machine, depending on what else it plays, and not the 25,000 that a commit of 04:08 said. Played so far, unread: `outside` 4,000 hands, `among-yards` 1,800, `among-ours` 1,600.
 
 ## How it is read (written before any counted hand)
 
@@ -71,4 +71,4 @@ The rows are opened **once for the rough figure, at 12:15 UTC**, with the table 
 
 ## Machines
 
-The main one plays the direct rows until the outside bot's file is made, then `outside` and the direct rows in turn. **If nobody plays the weak tables by 07:00 UTC, it takes them in as well, from number 0,** with fewer numbers of `outside` a turn, so that no question stays without rows at 12:15. Written at 06:20 UTC, nothing opened: the mix of rows follows the errors that the practice hands promised, never a figure. Each helper plays table numbers of its own, so nothing is played twice: `programs/helper.sh 1` the direct rows, `2` the weak tables (from number 0, because of the pairs), `3` `ten`. No new piece starts after 12:00 UTC. `programs/read.py`, written before the first counted hand, opens the rows and prints the lines below in their order.
+The main one plays the direct rows until the outside bot's file is made, then `outside` and the direct rows in turn. **If nobody plays the weak tables by 07:00 UTC, it takes them in as well, from number 0,** with fewer numbers of `outside` a turn, so that no question stays without rows at 12:15. Written at 06:12 UTC, nothing opened: the mix of rows follows the errors that the practice hands promised, never a figure. Each helper plays table numbers of its own, so nothing is played twice: `programs/helper.sh 1` the direct rows, `2` the weak tables (from number 0, because of the pairs), `3` `ten`. No new piece starts after 12:00 UTC. `programs/read.py`, written before the first counted hand, opens the rows and prints the lines below in their order.
