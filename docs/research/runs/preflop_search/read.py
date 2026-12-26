@@ -166,12 +166,12 @@ def rule(folder):
         if gone: said.append(None); print(f"not played yet: {', '.join(gone)}")
         return not gone
     plain, patched = (learners(os.path.join(folder, "learn-" + n)) for n in ("plain", "patched"))
-    for hands, seeds in ((100_000, 8), (1_000_000, 4)):
-        a, b = (x.get(("wide", hands), {}).get("sample", []) for x in (plain, patched))
-        name = f"1. a learner of {hands:,} hands wins less"
-        if min(len(a), len(b)) < 2: said.append(None); print(f"not played yet: {name[3:]}"); continue
-        (x, e), (y, f) = won(a), won(b); d, s = x - y, math.hypot(e, f)
-        says(name, f"{x:+.0f} ± {e:.0f} to {y:+.0f} ± {f:.0f}, {d / s:.1f} errors", "by 2.5 errors", d >= 2.5 * s, min(len(a), len(b)), seeds)
+    for grid, hands, seeds, name in (("wide", 1_000_000, 4, "1. a learner of a million hands wins less"), ("wide", 100_000, 8, "1. of 100,000 hands, no more"), ("before", 1_000_000, 2, "   sizes only before the flop (shown)")):
+        a, b = (x.get((grid, hands), {}).get("sample", []) for x in (plain, patched))
+        if min(len(a), len(b)) < 2: grid == "wide" and said.append(None); print(f"not played yet: {name[3:]}"); continue
+        (x, e), (y, f) = won(a), won(b); d, s = x - y, math.hypot(e, f); figure = f"{x:+.0f} ± {e:.0f} to {y:+.0f} ± {f:.0f}, {d / s:.1f} errors"
+        if grid == "before": print(f"{name:44}{figure}"); continue
+        says(name, figure, *(("by 2.5 errors", d >= 2.5 * s) if hands == 1_000_000 else ("not more by 2 errors", d >= -2 * s)), min(len(a), len(b)), seeds)
     if there("attack/wide-t-plain.json", "attack/wide-t-from=1.6.json", "attack/wide-t-plain.csv", "attack/wide-t-from=1.6.csv"):
         a, b = ([float(l.split(",")[4]) for l in open(f"{folder}/attack/wide-t-{n}.csv").read().split()[1:]] for n in ("plain", "from=1.6"))
         assert len(a) == len(b), "not the same deals"

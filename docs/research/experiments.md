@@ -13270,6 +13270,15 @@ Page: `runs/council/own_plan/README.md`. Each form alone against today's council
 - **Before a row is opened** two lines are written down, each as a commit of its own: whom `D` has to beat (on the first page the bot without search, on the last one whatever `C`'s own page says), and that the council's new gate for raises has failed its test, so the bot with it isn't looked at.
 - Both bots play without the mend for very big raises. That the mend and the thinking don't touch each other is tested beside it on 6,000 hands.
 
+## The big-raise patch for the next file, `five`: ready to start, and it works on a lab file (26 Dec 2026, $0)
+
+`runs/preflop_search/README.md`, part 8: the rule, one command (`next.sh`), the times, and how to share the work. Practice only, nothing here is counted or adopted.
+
+- **The patch maker runs on `five`** as it is, also with 1,000 card groups on the flop. A patch is now refused on a file with other sizes than the one it was made for.
+- **On a lab file with `five`'s sizes** a learner with many sizes only before the flop wins 120 ± 8 bb/100 after a million hands, and 22 ± 5 from the same file with a patch of 20 minutes.
+- **How long it must train:** `big-tree`'s patch as it was after 6, 12, 24, 48 and 96 minutes wins as much at the weak tables and among the outside bot as the finished one (150 minutes), within 2 errors.
+- **One thread makes the same patch to the bit,** so several machines can each make it.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
