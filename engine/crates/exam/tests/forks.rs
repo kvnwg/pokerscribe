@@ -3,11 +3,12 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
-use arena::View;
+use arena::{Agent, Player, View};
 use cfr::{Game, Node};
 use council::agent::{Council, Fixed, Options};
 use exam::forks::{Arm, Five, Hands, Job, Plays, Remembers, Sums, HERO};
 use exam::minds::{Both, Noted};
+use exam::tiny::Tiny;
 use exam::Kind;
 use lbr::{ActionProbs, PublicState, Strategy};
 use lbr6::{Cut, Lbr6Config};
@@ -451,7 +452,8 @@ fn agrees(job: &Job, numbers: u64) {
     for a in 0..job.arms.len() {
         let rows: Vec<Sums> = rows.iter().map(|r| r[a]).collect();
         let (chips, off) = read(&rows, |s| s.chips);
-        let (calm, by) = read(&rows, |s| s.ways[2]);
+        let last = Hands::WAYS.iter().rposition(|w| job.ways.contains(w)).unwrap();
+        let (calm, by) = read(&rows, |s| s.ways[last]);
         assert!(calm.abs() > 5.0 * by, "there is something to see: {calm} ± {by}");
         let mut before = off;
         for w in (0..3).filter(|&w| job.ways.contains(&Hands::WAYS[w])) {
@@ -462,7 +464,7 @@ fn agrees(job: &Job, numbers: u64) {
             assert!(error <= before * 1.02, "way {w}: {error} after {before}");
             before = error;
         }
-        assert!((read(&rows, |s| s.streets.iter().sum::<f64>() - s.ways[2]).0).abs() < 1e-6);
+        assert!((read(&rows, |s| s.streets.iter().sum::<f64>() - s.ways[last]).0).abs() < 1e-6);
     }
 }
 
@@ -481,6 +483,77 @@ fn among_weak_players_of_every_kind_too() {
     for kind in [Kind::Formula, Kind::Amateur, Kind::Learned] {
         agrees(&job(vec![arm(OTHER)], Five::Weak(kind), false), 400);
     }
+}
+
+/// The folk's open people for practice, five for a table number, as they are or with the trick of the tiny bet.
+fn people(tiny: bool) -> Five {
+    Five::People(Arc::new(move |number| {
+        let seat = |p: folk::Person| if tiny { Agent::new("tiny", move || Box::new(Tiny(Box::new(p.clone())))) } else { Agent::of("still", p) };
+        Ok(folk::persons(1_317_858, number, 5)?.into_iter().map(seat).collect())
+    }))
+}
+
+/// People whose mood goes up and down with what happens to them.
+#[test]
+fn among_people_who_remember_too() {
+    for tiny in [false, true] {
+        let mut job = job(vec![Arm { plays: Plays::Every(Arc::new(Cards { turned: true, always: true, soft: false })), same_before_flop: false }], people(tiny), false);
+        assert!(job.row(0).is_err_and(|e| e.contains("leave the way `all` out")));
+        job.ways = vec![Hands::Dealt, Hands::Own];
+        agrees(&job, 200);
+    }
+}
+
+/// Every bot meets the same people in the same moods: what one bot did to them changes nothing for the next, and the file under a second name reads 0.
+#[test]
+fn the_people_live_through_the_files_hands_alone() {
+    let mut job = job(vec![arm(OTHER), arm(PLAIN), arm(OTHER)], people(true), false);
+    job.ways = vec![Hands::Own];
+    let row = job.row(0).unwrap();
+    assert_eq!((row.arms[1].chips, row.arms[1].ways, row.arms[1].forks), (0.0, [0.0; 3], 0));
+    assert!(row.arms[0].forks > 0);
+    assert_eq!((row.arms[0].chips, row.arms[0].ways), (row.arms[2].chips, row.arms[2].ways));
+
+    // And the moods are there: people who forget every hand play the same cards otherwise.
+    struct Forgets(Box<dyn Player>);
+    impl Player for Forgets {
+        fn act(&mut self, view: &View<'_>) -> Action {
+            self.0.act(view)
+        }
+    }
+    let Five::People(seats) = people(true) else { unreachable!() };
+    job.five = Five::People(Arc::new(move |number| Ok(seats(number)?.into_iter().map(|a| Agent::new("forgets", move || Box::new(Forgets(a.player())))).collect())));
+    assert_ne!(job.row(0).unwrap().file, row.file);
+}
+
+/// Told the trick, they bet one big blind exactly where they would have checked after the flop, and do everything else as before.
+#[test]
+fn the_trick_of_the_tiny_bet() {
+    struct Beside {
+        as_ever: Box<dyn Player>,
+        told: Tiny,
+    }
+    static BETS: AtomicUsize = AtomicUsize::new(0);
+    impl Player for Beside {
+        fn act(&mut self, view: &View<'_>) -> Action {
+            let (a, b) = (self.as_ever.act(view), self.told.act(view));
+            if a == Action::Check && view.street() != Street::Preflop {
+                assert_eq!(b, Action::RaiseTo(view.big_blind()));
+                BETS.fetch_add(1, Ordering::Relaxed);
+            } else {
+                assert_eq!(a, b);
+            }
+            b
+        }
+    }
+    let Five::People(seats) = people(false) else { unreachable!() };
+    let five = Five::People(Arc::new(move |number| {
+        Ok(seats(number)?.into_iter().map(|a| Agent::new("beside", move || Box::new(Beside { as_ever: a.player(), told: Tiny(a.player()) }))).collect())
+    }));
+    let mut job = job(vec![], five, false);
+    job.ways = vec![Hands::Own];
+    job.row(0).unwrap();
+    assert!(BETS.load(Ordering::Relaxed) > 20);
 }
 
 /// On a judging seed nobody looks into the weak players' books. The bot's own hand can be averaged without that.

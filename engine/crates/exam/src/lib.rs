@@ -10,6 +10,7 @@
 //! - [`truth`]: what a wrong guess of the others' hands costs search on the river.
 //! - [`forks`]: what a bot that thinks wins more than its plain file, counted where the two play differently.
 //! - [`open_book`]: the weak players' exact chances for every hand. A measuring tool, never a bot.
+//! - [`tiny`]: anybody who bets the least there is instead of checking.
 //! - [`shares`]: how often players fold, call and raise, beside real people.
 //!
 //! See README.md.
@@ -26,6 +27,7 @@ pub mod play;
 pub mod shares;
 pub mod spot;
 pub mod tables;
+pub mod tiny;
 pub mod truth;
 
 pub use tables::{table, Kind, Range};

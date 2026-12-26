@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
-//!       --table formula|amateur|learned|strong:NAME|strong:same|lone:NAME|lone:same|fcpa6|wide-t
+//!       --table formula|amateur|learned|strong:NAME|strong:same|lone:NAME|lone:same|fcpa6|wide-t|folk:still|folk:tiny
 //!       [--his NAME] [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--whole-from BB] [--threads 4] [--each no]
 //!       [--done FILE] [--minutes M]
@@ -17,7 +17,9 @@
 //! council, and the searcher where the council would play as the file. `cut:COUNCIL` is that council with a bad thinker under it: the file without
 //! its moves under 10%, the exam's known bad file. `--his`: what fcpa6 plays before the flop, a whole file or one cut down to that play
 //! (as `search lbr6 --play`; without it, the plain file). `--whole-from`: a hand with less in the pot at the flop is looked at less often
-//! and counts more. `--each no` leaves the single hands out, for long rows. `--players`: whose weak tables (a tuning seed of the exam's). Read with
+//! and counts more. `--each no` leaves the single hands out, for long rows. `--players`: whose weak tables (a tuning seed of the exam's). `folk:still`: five of the folk's
+//! open people, `folk:tiny`: the same who bet one big blind after the flop instead of checking. There `--players` is a tuning seed of the folk's, a table number is a session in
+//! which their mood goes up and down with the plain file at the table, and the way `all` can't be had. `file` in a row: what the plain file wins there. Read with
 //! `docs/research/runs/exam/thinker/read.py`.
 
 use std::collections::HashMap;
@@ -25,8 +27,10 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
+use arena::Agent;
 use exam::forks::{Acts, Arm, Five, Hands, Job, Plays, Remembers, Shared, Sums};
 use exam::minds::{Both, Noted};
+use exam::tiny::Tiny;
 use exam::Kind;
 use lbr6::{Cut, Lbr6Config};
 use serde_json::json;
@@ -100,6 +104,18 @@ fn main() -> Result<(), String> {
         _ if attacker.is_some() => Five::Attacker(Arc::new(attacker.expect("he is"))),
         Some("same") => Five::Strong(Arc::clone(&plain)),
         Some(name) => Five::Strong(open(name)?),
+        None if table.starts_with("folk:") => {
+            let tiny = match table {
+                "folk:still" => false,
+                "folk:tiny" => true,
+                _ => return Err(format!("{table}: folk:still or folk:tiny")),
+            };
+            let seed = need("--players")?.parse().map_err(|_| "--players: a seed of the folk's")?;
+            Five::People(Arc::new(move |number| {
+                let seat = |p: folk::Person| if tiny { Agent::new("tiny", move || Box::new(Tiny(Box::new(p.clone())))) } else { Agent::of("still", p) };
+                Ok(folk::persons(seed, number, 5)?.into_iter().map(seat).collect())
+            }))
+        }
         None => Five::Weak(Kind::named(table).ok_or(format!("no kind is called {table}"))?),
     };
     let seed = number("--seed", -1.0)?;
@@ -153,7 +169,7 @@ fn main() -> Result<(), String> {
             };
             let arms: Vec<_> = row.arms.iter().map(arm).collect();
             let each: Vec<Vec<_>> = row.each.iter().filter(|_| single).map(|x| x.iter().map(|h| h.map(short)).collect()).collect();
-            println!("{}", json!({"number": n, "hands": row.hands, "seconds": short(from.elapsed().as_secs_f64()), "arms": arms, "each": each}));
+            println!("{}", json!({"number": n, "hands": row.hands, "seconds": short(from.elapsed().as_secs_f64()), "file": short(row.file), "arms": arms, "each": each}));
         }
     });
     if let Some(e) = wrong.into_inner().expect("no panic") {

@@ -121,3 +121,11 @@ quick: 0.403 decisions a hand, 0.333 forks, 0.249 s thinking, 0.002 s play-outs,
     flop       -1.74 ± 0.13
     turn       -0.70 ± 0.24
     river      +1.74 ± 0.24
+
+== river (read once on 26 December, 05:46 UTC)
+500,000 hands, 250 table numbers
+river: 0.433 decisions a hand, 0.065 forks, 0.005 s thinking, 0.000 s play-outs, 0 odd
+  chips                           +1.20 ±  0.58  z   +2.1   spread  4.10 bb a hand, ±0.5 takes    672,355 hands       0.9 core hours
+  all hands averaged              +0.54 ±  0.15  z   +3.5   spread  1.09 bb a hand, ±0.5 takes     47,366 hands       0.1 core hours  (play-outs alone 0.15)
+    minus the chips -0.66 ± 0.56
+    river      +0.54 ± 0.15

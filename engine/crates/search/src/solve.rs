@@ -833,6 +833,8 @@ pub struct Extras<'a> {
     pub score: Option<Score<'a>>,
     /// The safeguard of a guessed range ([`Safe`]). The river only.
     pub safe: Option<Safe<'a>>,
+    /// The river is played near the plain file ([`crate::anchor`]). The river only, and nothing else of these beside it but the bound.
+    pub anchor: Option<crate::anchor::Anchor<'a>>,
     /// What works the flop's leaf values out when [`Settings::live`] asks for it. The flop only.
     pub live: Option<&'a dyn crate::live::LeafWorker>,
 }
@@ -1130,6 +1132,22 @@ fn solve_late(
     }
     let unit = game.tree.nodes.len() as u64 * (out.combos[0].len() + out.combos[1].len()) as u64;
     let (iterations, capped) = extras.bound.iterations(unit, iterations)?;
+    if let Some(anchor) = &extras.anchor {
+        if out.street != Street::River || extras.safe.is_some() || extras.restrict.is_some() || !settings.rake.is_none() {
+            return Err(SolveError("play near the file is for the river, without a safeguard, a restriction or a rake".into()));
+        }
+        let played = crate::anchor::play(&game, &converted.ids, tree, &out.combos, inputs.searcher, anchor, iterations, target);
+        out.strategy = (0..tree.nodes.len())
+            .map(|id| match tree.nodes[id].kind {
+                Kind::Decision { .. } => played.strategy.probs[converted.ids[id]].iter().map(|&p| p as f32).collect(),
+                _ => Vec::new(),
+            })
+            .collect();
+        (out.iterations, out.exploitability) = (played.iterations, played.gap);
+        out.solver_nodes = game.tree.nodes.len();
+        (out.work, out.work_capped) = (played.iterations as u64 * unit, capped);
+        return Ok(());
+    }
     let solution = subgame::solve_as(
         &game,
         &subgame::SolveConfig {
