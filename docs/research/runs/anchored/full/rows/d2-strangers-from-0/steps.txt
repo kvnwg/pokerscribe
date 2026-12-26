@@ -1,0 +1,12 @@
+2026-12-26T07:47:26Z building
+2026-12-26T07:48:54Z practice, never counted: strangers, 4 table numbers
+practice: 80 hands, odd 0 and 0, 1.3 and 0.0 core seconds a hand, mark 59b3b2582cb9
+2026-12-26T08:05:15Z strangers:0:50 took 884 s; 19 pieces to go, about 279 minutes
+2026-12-26T08:20:06Z strangers:50:50 took 891 s; 18 pieces to go, about 267 minutes
+2026-12-26T08:34:18Z strangers:100:50 took 852 s; 17 pieces to go, about 241 minutes
+2026-12-26T08:47:50Z strangers:150:50 took 812 s; 16 pieces to go, about 216 minutes
+2026-12-26T09:09:25Z strangers:200:50 took 1295 s; 15 pieces to go, about 323 minutes
+2026-12-26T09:09:39Z building
+2026-12-26T09:11:21Z practice, never counted: strangers, 4 table numbers
+practice: 80 hands, odd 0 and 0, 2.2 and 0.0 core seconds a hand, mark e2f76e4cc97b
+2026-12-26T09:32:27Z strangers:0:50 took 1157 s; 19 pieces to go, about 366 minutes
