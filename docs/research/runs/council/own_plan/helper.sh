@@ -1,17 +1,17 @@
 #!/bin/bash
 # The hands of README.md on a free machine: $0, 4 cores, 15 GB of memory. The one command stands on README.md; the same command goes on after a stop. PART:
-#   formula, amateur, learned, folk    the weak tables: today's council and the one with the fifth plan at three prices, on the same cards     needs nothing more
+#   formula, amateur, learned, folk    the weak tables: today's council and both forms of the fifth plan at three prices, on the same cards      needs nothing more
 #   strong                             the same among five copies of big-tree and among five of the outside bot                                needs the outside bot's small file
 #   trick                              what an attacker who has read everything wins from five open councils of either kind, and what paying costs
 #   live                               the attacker who plans a session at five live councils; explains, decides nothing
-# FROM and TO: a share of a table's sessions (0 to SESSIONS), to share one part between machines.
+# FROM and TO: a share of a table's sessions (0 to SESSIONS), or of the attackers' 16 slots, to share one part between machines.
 # SEED: other cards for a dry run, never for what counts.
-# It builds in the checkout it stands in and writes in ~/own-plan-files. While another count of hands runs on this machine, it waits (NOWAIT=1: it doesn't).
+# It builds in the checkout it stands in and writes in ~/own-plan-2-files. While another count of hands runs on this machine, it waits (NOWAIT=1: it doesn't).
 # The rows are packed UNREAD into docs/research/runs/council/own_plan/rows/ of the checkout where the command was given: commit that folder.
 set -uo pipefail
 PART=${PART:?formula, amateur, learned, folk, strong, trick or live}; HOME_REPO=$(git rev-parse --show-toplevel) || exit 1
-HERE=$(cd "$(dirname "$0")" && pwd); C=$(cd "$HERE/.." && pwd); ROOT=$(cd "$HERE/../../../../.." && pwd); S=${S:-$HOME/search-road}; L=${L:-$HOME/own-plan-files}; T=${T:-4}; mkdir -p "$L"
-SESSIONS=${SESSIONS:-800} STRONG=${STRONG:-400} EACH=${EACH:-40} HANDS=${HANDS:-300} FIRST=${FIRST:-2000}
+HERE=$(cd "$(dirname "$0")" && pwd); C=$(cd "$HERE/.." && pwd); ROOT=$(cd "$HERE/../../../../.." && pwd); S=${S:-$HOME/search-road}; L=${L:-$HOME/own-plan-2-files}; T=${T:-4}; mkdir -p "$L"
+SESSIONS=${SESSIONS:-400} STRONG=${STRONG:-400} EACH=${EACH:-40} HANDS=${HANDS:-300} FIRST=${FIRST:-2000}
 UNTIL=${UNTIL:-2027-01-01T00:00:00Z}            # no new piece after this
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$L/steps.txt"; }
 case $PART in formula|amateur|learned|folk|copies|strong|trick|live) ;; *) echo "PART: formula, amateur, learned, folk, strong, trick or live"; exit 1;; esac
@@ -33,8 +33,8 @@ if [ "$PART" = strong ]; then
   BF=$S/B; [ -s "$BF/B-small.plcp" ] || { BF=$L/B; log "the outside bot's small file, about an hour"; bash "$ROOT/docs/research/runs/outside_bot/small/get.sh" "$BF" "$T" || exit 1; }
 fi
 FILE="$BIG_FILE?tables=$K&read=never-all-in+near-all-in&map=1"
-V0='salt=1&home=seat&pays=0.06&credit=7.5'; OWN="$V0&plans=file"
-arms() { local k=${1:+&kinds=$1}; echo "$V0$k,$OWN$k,${OWN/0.06/0.09}$k,${OWN/0.06/0.13}$k"; }
+V0='salt=1&home=seat&pays=0.06&credit=7.5'; OWN="$V0&plans=file-before" ALL="$V0&plans=file"      # OWN is judged; ALL stands beside it and explains
+arms() { local k=${1:+&kinds=$1} x a; a=$V0$k; for x in "$OWN" "$ALL"; do a="$a,$x$k,${x/0.06/0.09}$k,${x/0.06/0.13}$k"; done; echo "$a"; }
 
 play() { # table, first session, how many, file; SEED for practice
   case $1 in
@@ -54,10 +54,11 @@ trick)
   [ -s notes.txt ] || { "$X/warm" --file "$FILE" --council "$V0" --weak small:1 --tables 1316627 --seed "${SEED:-1319688}" --sessions 40 --hands 5,10,20,40 --write 40 --odds odds.txt --threads "$T" --out notes.part > warm.log 2>&1 && mv notes.part notes.txt && log "acted weak"; } || { log "acting weak FAILED: $(tail -c 300 warm.log)"; exit 1; }
   python3 "$C/room_safety/read.py" choose odds.txt 16 > slots.txt
   strike() { "$X/strike" --file "$FILE" --council "$2" "${@:4}" --settings trap6,fcpa6 --seed "${SEED:-1319689}" --deals "${DEALS:-300}" --first "$3" --count 1 --threads "$T" --to "strikes/$1" >> strikes.log 2>&1 && log "slot $3, $1" || { log "slot $3, $1 FAILED: $(tail -c 300 strikes.log)"; exit 1; }; }
-  for slot in $(seq 0 $((${SLOTS:-16} - 1))); do
+  for slot in $(seq ${FROM:-0} $((${TO:-${SLOTS:-16}} - 1))); do
     strike plain plain "$slot"; strike today "$V0" "$slot" --notes notes.txt --slots slots.txt; strike own "$OWN" "$slot" --notes notes.txt --slots slots.txt
   done
-  for ((n = 0; n < ${PAYERS:-400}; n += 100)); do [ -s "payers/$n/books_trap6_1.csv" ] && continue; rm -rf "payers/$n.new"; mkdir -p "payers/$n.new"
+  # The ways of paying: by whoever has slot 0.
+  [ "${FROM:-0}" = 0 ] && for ((n = 0; n < ${PAYERS:-400}; n += 100)); do [ -s "payers/$n/books_trap6_1.csv" ] && continue; rm -rf "payers/$n.new"; mkdir -p "payers/$n.new"
     "$X/planner" --file "$FILE" --books 0 --who trap6,books:trap6:0.5,books:trap6:1 --seed "${SEED:-1319690}" --first "$n" --sessions $((${PAYERS:-400} < 100 ? ${PAYERS:-400} : 100)) --hands "$HANDS" --threads "$T" --to "payers/$n.new" > payers.log 2>&1 && mv "payers/$n.new" "payers/$n" && log "ways of paying, sessions from $n" || { log "ways of paying FAILED: $(tail -c 300 payers.log)"; exit 1; }
   done;;
 live)

@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Reads the rows of README.md. FOLDER: the parts, unpacked beside each other (FOLDER/formula, FOLDER/strong, FOLDER/trick, ..., a shared part as FOLDER/formula-from-400).
+"""Reads the rows of README.md. FOLDER: the parts, unpacked beside each other (FOLDER/formula, FOLDER/strong, ..., a shared table as FOLDER/formula-from-400; all shares of `trick` together in FOLDER/trick).
 
     python read.py price FOLDER              point 1 of the rule: the price at which the fifth plan is as safe as today's bot
     python read.py rule FOLDER PRICE         points 2 and 3, once, at that price
     python read.py where FOLDER              what the changes bring by street and by kind of change; explains only
+    python read.py bets FOLDER               bets after the flop where the file checks: those that a form of the fifth plan drops, keeps and adds; explains only
     python read.py live FOLDER               the attacker who plans a session, at live councils; explains only
     python read.py practice ROWS KNOWN       a helper's practice beside the known rows; says nothing about who won
 
+Judged is the fifth plan before the flop only (`plans=file-before`). The one on every street (`plans=file`, "every street" below) stands beside it.
 Everything in big blinds per 100 hands, one standard error after the ±, by session.
 """
 import csv
@@ -18,6 +20,7 @@ from statistics import mean, stdev
 HERE = Path(__file__).resolve().parent
 KINDS, STRONG, PRICES = ["formula", "amateur", "learned", "folk"], ["copies", "outside"], ["0.06", "0.09", "0.13"]
 TODAY, STREETS = "today", ["before the flop", "flop", "turn", "river"]
+BESIDE = [f"{p}, every street" for p in PRICES]
 
 
 def another(name):
@@ -29,11 +32,11 @@ def another(name):
 
 
 def arm(words):
-    """An arm's short name: the plain file, today's council, or the price of the one with the fifth plan."""
+    """An arm's short name: the plain file, today's council, the price of the one with the fifth plan before the flop only, or that with "every street"."""
     if words == "plain":
         return words
     of = dict(w.split("=") for w in words.split("&"))
-    return of["pays"] if of.get("plans") == "file" else TODAY
+    return {None: TODAY, "file-before": of["pays"], "file": f"{of['pays']}, every street"}[of.get("plans")]
 
 
 def rows(folder, table):
@@ -111,6 +114,8 @@ def price(folder):
     chosen = pick(bounds, bar, worse)
     if worse:
         print(f"**On the same deals it loses clearly more to an attacker, so {PRICES[0]} is out.**")
+    if (there := min(len(by) for x in of.values() for by in x[3].values())) < 16:
+        raise SystemExit(f"Only {there} of 16 slots are there: this is not the answer. Unpack every share of the part into one folder, {folder}.")
     print(f"**1. The price is {chosen}.**" if chosen else "**1. At none of the three prices is it as safe as today's bot: it stops here.**")
     return chosen
 
@@ -124,7 +129,7 @@ def rule(folder, P):
     head = ["Less today's bot, priced", *KINDS, "mean of the four", *STRONG]
     print("| " + " | ".join(head) + " |\n|" + " --- |" * len(head))
     print("| Sessions | " + " | ".join(str(len(all_of[t][TODAY])) for t in KINDS) + " | | " + " | ".join(str(len(all_of[t][TODAY])) for t in STRONG) + " |")
-    for a, what in [(p, "priced") for p in PRICES] + [(p, "played") for p in PRICES]:
+    for a, what in [(p, w) for ps in (PRICES, BESIDE) for w in ("priced", "played") for p in ps]:
         cells = {t: less(x, a, TODAY, what) for t, x in all_of.items()}
         m, e = together([cells[k] for k in KINDS])
         print(f"| {'**' if a == P else ''}fifth plan at {a}{', in chips' if what == 'played' else ''}{'**' if a == P else ''} | " + " | ".join(show(cells[k]) for k in KINDS) + f" | {m:+.2f} ± {e:.2f} | " + " | ".join(show(cells[t]) for t in STRONG) + " |")
@@ -160,9 +165,37 @@ def where(folder):
                     for key in (("street", int(r[3])), ("file", r[8][0])):
                         x = sums.setdefault((int(r[0]), *key), {})
                         x[int(r[1])] = x.get(int(r[1]), 0.0) + float(r[-1])
-        for i, name in enumerate([TODAY] + PRICES, 1):
+        for i, name in enumerate([TODAY] + PRICES + BESIDE, 1):
             cell = lambda *key: show([sums.get((i, *key), {}).get(s, 0.0) * 100 / hands for s in sessions])
             print(f"| {t} | {name if name == TODAY else 'fifth plan at ' + name} | " + " | ".join(cell("street", k) for k in range(4)) + " | " + " | ".join(cell("file", k) for k in said) + " |")
+
+
+def bets(folder):
+    """The bets and raises after the flop where the file checks: today's council against each form at the lowest price. Hands that went another way before count as dropped or new."""
+    print("| Bets where the file checks, after the flop | " + " | ".join(KINDS) + " | mean of the four, bb/100 | blinds a bet | bets |\n|" + " --- |" * 8)
+    for other in (PRICES[0], BESIDE[0]):
+        number = 1 + ([TODAY] + PRICES + BESIDE).index(other)
+        cells = {"today makes them, it doesn't": [], "both": [], "only it": []}
+        for t in KINDS:
+            table = rows(folder, t)
+            if not table:
+                raise SystemExit(f"not there: {t}")
+            hands, mine = int(next(iter(table[TODAY].values()))["hands"]), {1: {}, number: {}}
+            for path in sorted(Path(folder).glob(f"*/{t}-[0-9]*.csv.moves")):
+                with open(path, newline="") as f:
+                    for r in csv.reader(f):
+                        if r[0].isdigit() and int(r[0]) in mine and r[3] != "0" and r[8][0] == "X" and r[9][0] == "R":
+                            mine[int(r[0])][tuple(r[1:8])] = float(r[-1])
+            old, new = mine[1], mine[number]
+            for name, of in zip(cells, ({k: v for k, v in old.items() if k not in new}, {k: v for k, v in old.items() if k in new}, {k: v for k, v in new.items() if k not in old})):
+                by = dict.fromkeys(table[TODAY], 0.0)
+                for k, v in of.items():
+                    by[int(k[0])] += v * 100 / hands
+                cells[name].append((list(by.values()), list(of.values())))
+        for name, x in cells.items():
+            m, e = together([a for a, _ in x])
+            each = [v for _, y in x for v in y]
+            print(f"| {other}: {name} | " + " | ".join(show(a) for a, _ in x) + f" | {m:+.2f} ± {e:.2f} | {show(each) if len(each) > 1 else ''} | {len(each)} |")
 
 
 def live(folder):
@@ -197,4 +230,4 @@ def practice(path, known):
 
 if __name__ == "__main__":
     what, *rest = sys.argv[1:] or ["?"]
-    {"price": price, "rule": rule, "where": where, "live": live, "practice": practice}.get(what, lambda *_: sys.exit(__doc__))(*rest)
+    {"price": price, "rule": rule, "where": where, "bets": bets, "live": live, "practice": practice}.get(what, lambda *_: sys.exit(__doc__))(*rest)
