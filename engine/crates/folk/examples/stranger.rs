@@ -3,14 +3,17 @@
 //!
 //! ```text
 //! stranger --arms NAME[;NAME...] --at formula|amateur|learned|folk|five:NAME [--players N] --seed N
-//!          --sessions N [--first 0] [--hands 300] [--threads 4] [--out FILE] [--worst N]
+//!          --sessions N [--first 0] [--hands 300] [--threads 4] [--out FILE] [--rows FILE] [--split FILE] [--worst N]
 //! ```
 //!
 //! `--seed` deals the cards. `--players` names the weak people: the exam's tuning seeds and the folk's open ones only.
 //! NAME is an agent of `search::agents` or `outside:127.0.0.1:PORT`. `--out` writes a row a hand and arm:
 //! session, hand, arm, seat after the button, chips won (all-in equity), street of its last move (0: none), whether it put chips in
-//! by choice before the flop, whether it raised there. `--worst` prints the hands in which the first arm lost most.
+//! by choice before the flop, whether it raised there. `--split FILE`, for two arms: what the first wins more than the second, by the first move
+//! that they make differently (a hand they play alike adds nothing): street, situation, the first's move, the second's; hands, sum and sum of squares in
+//! big blinds. `--rows`: a row a session, every arm's bb/100. The split is exact only where nobody remembers earlier hands. `--worst` prints the hands in which the first arm lost most.
 
+use std::collections::{BTreeMap, HashMap};
 use std::io::Write;
 use std::sync::Mutex;
 
@@ -61,6 +64,104 @@ fn told(s: &SessionSeen<'_>, us: usize) -> String {
     out + &format!("; board {}", cards(&state.deal().board))
 }
 
+/// A bet as a part of the pot, or an amount before the flop, in words.
+fn size(street: Street, to: f64, pot: f64, call: f64, all_in: bool) -> String {
+    let words = |x: f64, edges: &[f64]| match edges.iter().position(|&e| x < e) {
+        Some(0) => format!("<{}", edges[0]),
+        Some(i) => format!("{}-{}", edges[i - 1], edges[i]),
+        None => format!(">{}", edges[edges.len() - 1]),
+    };
+    if all_in {
+        return "raise all-in".into();
+    }
+    match street {
+        Street::Preflop => format!("raise to {} bb", words(to / 100.0, &[2.2, 2.8, 3.6, 5.5, 8.5, 12.0, 20.0, 40.0])),
+        _ => format!("raise {} pot", words((to - call) / pot, &[0.2, 0.3, 0.4, 0.55, 0.7, 0.9, 1.2, 1.7, 2.5])),
+    }
+}
+
+/// The first move that the seat `us` makes differently in two hands with the same cards: where, and the two moves.
+fn first_difference(game: &nlhe::Config, a: &nlhe::State, b: &nlhe::State, us: usize) -> Option<[String; 4]> {
+    let k = a.history().iter().zip(b.history()).position(|(x, y)| x.action != y.action)?;
+    let (x, y) = (a.history()[k], b.history()[k]);
+    if x.seat as usize != us {
+        return Some(["another seat first".into(), String::new(), String::new(), String::new()]);
+    }
+    let mut at = nlhe::State::new(game, *a.deal()).expect("the same cards");
+    let (mut street, mut raises, mut last) = (Street::Preflop, 0, String::new());
+    // The pot and the bets of this street, by the moves so far.
+    let (mut pot, mut bets) = (0.0, [0.0f64; 6]);
+    bets[(at.button() + 1) % 6] = 50.0;
+    bets[(at.button() + 2) % 6] = 100.0;
+    let mut spent = [0.0f64; 6];
+    let mut limps = 0;
+    let mut out = 0;
+    let name = |m: &nlhe::Move, street: Street, pot: f64, bets: &[f64; 6], spent: &[f64; 6]| {
+        let top = bets.iter().fold(0.0f64, |a, &b| a.max(b));
+        let seat = m.seat as usize;
+        match m.action {
+            Action::Fold => "fold".to_string(),
+            Action::Check => "check".into(),
+            Action::Call => "call".into(),
+            Action::RaiseTo(to) => {
+                let all = pot + bets.iter().sum::<f64>() + (top - bets[seat]);
+                size(street, to as f64, all, top, to as f64 + spent[seat] >= 9_999.0)
+            }
+        }
+    };
+    for m in &a.history()[..k] {
+        if m.street != street {
+            street = m.street;
+            for s in 0..6 {
+                spent[s] += bets[s];
+            }
+            pot += bets.iter().sum::<f64>();
+            bets = [0.0; 6];
+            raises = 0;
+            last = String::new();
+        }
+        let top = bets.iter().fold(0.0f64, |a, &b| a.max(b));
+        let seat = m.seat as usize;
+        match m.action {
+            Action::RaiseTo(to) => {
+                last = name(m, street, pot, &bets, &spent);
+                raises += 1;
+                bets[seat] = to as f64;
+            }
+            Action::Call => {
+                if street == Street::Preflop && raises == 0 {
+                    limps += 1;
+                }
+                bets[seat] = top.min(10_000.0 - spent[seat]);
+            }
+            Action::Fold => out += 1,
+            Action::Check => {}
+        }
+        at.apply(m.action).expect("a legal move");
+    }
+    if x.street != street {
+        street = x.street;
+        for s in 0..6 {
+            spent[s] += bets[s];
+        }
+        pot += bets.iter().sum::<f64>();
+        bets = [0.0; 6];
+        raises = 0;
+    }
+    let place = PLACES[(us + 6 - at.button()) % 6];
+    let spot = match (street, raises) {
+        (Street::Preflop, 0) if limps == 0 => format!("{place}, nobody in yet"),
+        (Street::Preflop, 0) => format!("{place}, after a limp"),
+        (Street::Preflop, 1) => format!("{place}, facing one raise"),
+        (Street::Preflop, _) => format!("{place}, facing a re-raise"),
+        (_, n) => {
+            let many = if 6 - out == 2 { "two players" } else { "three or more" };
+            if n == 0 { format!("{many}, no bet yet") } else { format!("{many}, facing {}{last}", if n > 1 { "a raise: " } else { "" }) }
+        }
+    };
+    Some([format!("{street:?}"), spot, name(&x, street, pot, &bets, &spent), name(&y, street, pot, &bets, &spent)])
+}
+
 fn main() -> Result<(), String> {
     let flags = blueprint::table_match::parse_flags(&std::env::args().skip(1).collect::<Vec<_>>())?;
     let get = |k: &str| flags.get(k).cloned().ok_or_else(|| format!("--{k} is needed"));
@@ -106,7 +207,29 @@ fn main() -> Result<(), String> {
     let keep = num("worst", Some(0))? as usize;
     let worst: Mutex<Vec<(f64, String)>> = Mutex::default();
     let hands: Mutex<Vec<[i64; 8]>> = Mutex::default();
+    let split = flags.get("split");
+    if split.is_some() && arms.len() != 2 {
+        return Err("--split compares two arms".into());
+    }
+    let game = nlhe::Config::new(&[config.stack; 6], config.small_blind, config.big_blind, 0, 0).map_err(|e| e.to_string())?;
+    let waiting: Mutex<HashMap<(u64, u64), (nlhe::State, f64)>> = Mutex::default();
+    let parts: Mutex<BTreeMap<[String; 4], (u64, f64, f64)>> = Mutex::default();
     let seen = |s: SessionSeen<'_>| {
+        if split.is_some() {
+            let key = (s.session, s.number);
+            if s.arm == 0 {
+                waiting.lock().expect("no panics").insert(key, (s.hand.state.clone(), s.won));
+            } else {
+                let (first, won) = waiting.lock().expect("no panics").remove(&key).expect("the first arm has played it");
+                let us = s.ids.iter().position(|&id| id == 0).expect("the arm sits somewhere");
+                if let Some(what) = first_difference(&game, &first, &s.hand.state, us) {
+                    let d = (won - s.won) / 100.0;
+                    let mut parts = parts.lock().expect("no panics");
+                    let part = parts.entry(what).or_default();
+                    *part = (part.0 + 1, part.1 + d, part.2 + d * d);
+                }
+            }
+        }
         let us = s.ids.iter().position(|&id| id == 0).expect("the arm sits somewhere");
         let state = &s.hand.state;
         let mine: Vec<_> = state.history().iter().filter(|m| m.seat as usize == us).collect();
@@ -116,7 +239,9 @@ fn main() -> Result<(), String> {
         let last = mine.last().map_or(0, |m| m.street as i64 + 1);
         let place = (us + 6 - state.button()) % 6;
         let row = [s.session as i64, s.number as i64, s.arm as i64, place as i64, s.won.round() as i64, last, entered as i64, raised as i64];
-        hands.lock().expect("no panics").push(row);
+        if flags.contains_key("out") {
+            hands.lock().expect("no panics").push(row);
+        }
         if keep > 0 && s.arm == 0 {
             let mut w = worst.lock().expect("no panics");
             if w.len() < keep || s.won < w[keep - 1].0 {
@@ -145,6 +270,17 @@ fn main() -> Result<(), String> {
     }
     for (_, line) in worst.into_inner().expect("no panics") {
         println!("{line}");
+    }
+    if let Some(path) = split {
+        let mut text = format!("hands {}\n", rows.len() as u64 * config.hands as u64);
+        for ([street, spot, first, second], (n, sum, squares)) in parts.into_inner().expect("no panics") {
+            text += &format!("{street};{spot};{first};{second};{n};{sum:.3};{squares:.3}\n");
+        }
+        std::fs::write(path, text).map_err(|e| e.to_string())?;
+    }
+    if let Some(path) = flags.get("rows") {
+        let text: String = rows.iter().map(|r| format!("{}{}\n", r.session, r.bb_per_100.iter().map(|x| format!(",{x:.4}")).collect::<String>())).collect();
+        std::fs::write(path, text).map_err(|e| e.to_string())?;
     }
     if let Some(out) = flags.get("out") {
         let mut file = std::io::BufWriter::new(std::fs::File::create(out).map_err(|e| e.to_string())?);

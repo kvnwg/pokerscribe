@@ -83,4 +83,20 @@ first counted hand. Sessions of 300 hands, in this order:
 **Read once.** What counts as clear: 2.5 standard errors. Every refused question, unusable answer and illegal move is counted;
 more than a handful would mean a bug in the seat, to be found first. Then the 20 hands in which the week bot loses most to ours are looked at.
 
+### Two long tests more, written down at 00:52 UTC, before their first hand
+
+a1's error of 1.2 can't say who is ahead when both are this close. So, on fresh cards and behind everything above (the manager's request):
+
+| | The seat | The five others | Sessions | Hands | Expected error | Cards |
+|---|---|---|---:|---:|---:|---|
+| a1-long | the week bot; and our file alone on the same cards | our file | 24,000 | 7.2 million each | 0.37 | 1,318,888 |
+| b-long | our file alone | the week bot | 12,000 | 3.6 million | 0.5 | 1,318,889 |
+
+- **What counts** in a1-long is the week bot's own figure. Our file among five copies of itself wins exactly 0 in the long run, so it is there for the
+  next point, and as a check that must come out near 0. a1 and b are not added to the long tests: each is read by itself.
+- **Where the week bot wins and loses against us** comes from a1-long: every hand that the week bot and our file play differently in the same
+  seat with the same cards is put down to their first different move (street, situation, both moves). The parts add up to the difference
+  between the two. There are hundreds of parts, so a single one that stands out is a hint, not a proof: only whole streets and the largest
+  groups, named with their errors, are talked about, and what is found there is checked on b's cards or said to be unchecked.
+
 This adopts nothing and changes no gate.

@@ -1063,7 +1063,7 @@
       "name": "week-bot",
       "milestone": "later",
       "seeds": [1318881, 1318910],
-      "use": "Is our bot better than one an AI assistant makes blind in two hours (docs/research/runs/week_bot/README.md, $0, a lab file). Cards: the week bot among five of ours 1,318,881; ours among five week bots 1,318,882; the same seat at weak tables: formula 1,318,883, amateur 1,318,884, learned 1,318,885, the folk's open people 1,318,886; the play table's small bot among five of ours 1,318,887; practice and speed, never counted, 1,318,901 to 1,318,910; the rest held. Weak players: 1,316,671 of the exam's tuning range, the folk's open tables 1,317,849. It adopts nothing. Registered before any of them is used.",
+      "use": "Is our bot better than one an AI assistant makes blind in two hours (docs/research/runs/week_bot/README.md, $0, a lab file). Cards: the week bot among five of ours 1,318,881; ours among five week bots 1,318,882; the same seat at weak tables: formula 1,318,883, amateur 1,318,884, learned 1,318,885, the folk's open people 1,318,886; the play table's small bot among five of ours 1,318,887; the long tests added on 26 December 2026 before any use: the week bot among five of ours 1,318,888, ours among five week bots 1,318,889; practice and speed, never counted, 1,318,901 to 1,318,910; the rest held. Weak players: 1,316,671 of the exam's tuning range, the folk's open tables 1,317,849. It adopts nothing. Registered before any of them is used.",
       "registered_in": "docs/research/runs/week_bot/README.md",
       "date": "2026-12-25"
     }
