@@ -1,6 +1,6 @@
 # The plan: an exam for our best bot when it thinks (26 December 2026, a proposal for the owner)
 
-**Status: fourth draft, not for a decision yet.** The review is whole (`REVIEW.md` on `claude/exam-thinker-review-1`): **go, with changes.** Its points are in below, each with its answer at the end. The small lean of the program is ruled out now (rule 12 in `README.md`, read once on 26 December, 04:42 UTC, and met), and the kit has practised on `big-tree` without an error. Still open, all named there: the noise on `big-tree` itself (after 09:00 UTC), and what others deliver or play. No rule of the exam has changed. How the counting works and what the trial showed: `README.md`.
+**Status: fourth draft, not for a decision yet.** The review is whole (`REVIEW.md` on `claude/exam-thinker-review-1`): **go, with changes.** Its points are in below, each with its answer at the end, fcpa6's line as the manager settled it (05:20 UTC). The small lean of the program is ruled out now (rule 12 in `README.md`, read once on 26 December, 04:42 UTC, and met), and the kit has practised on `big-tree` without an error. Still open, all named there: the noise on `big-tree` itself (after 09:00 UTC), and what others deliver or play. No rule of the exam has changed. How the counting works and what the trial showed: `README.md`.
 
 ## In plain words
 
@@ -8,7 +8,7 @@ Our best bot is a file with a council on top. We want to know if it gets better 
 
 The way out: wherever the thinking bot does something else than its file, we play both moves out many times with the quick file and add up the differences. On average that is exactly what the thinking wins, and most of the luck is gone.
 
-**What it takes:** about 590 core hours. That is $0 on free machines: **about 15 hours on ten of them, 10 on fifteen, 8 on twenty**, or about $22 on a rented one. Such an exam lets a bot through 99 times in 100 if thinking truly makes it 1 bb/100 better everywhere, 92 times if it is 1 better among strong players only, and about once in 10,000 if thinking adds nothing.
+**What it takes:** about 640 core hours. That is $0 on free machines: **about 17 hours on ten of them, 11 on fifteen, 9 on twenty**, or about $23 on a rented one. Such an exam lets a bot through 99 times in 100 if thinking truly makes it 1 bb/100 better everywhere, 92 times if it is 1 better among strong players only, and about once in 10,000 if thinking adds nothing. These are the tables alone. The two attackers can still refuse it, by bad luck 4 times in 100 (fcpa6) and 18 times (wide-T) if they win just as much from it as from today's best. In the lab both won far less ("The attackers").
 
 **What it can't see: hidden holes.** Our hole finder (BR6) trains against a file and can't play against a bot that thinks. The review took a book with some lines crossed out, called it "a thinker", and by these rules it won its prize. So the page of every such exam says it in its first lines, and the owner decides with open eyes.
 
@@ -61,13 +61,13 @@ Measured on a lab file, not guessed: council with search minus council, 6,000 ha
 
 ### The hours
 
-From one command on each machine to the last row, with building and fetching files, and with the attackers (46 core hours):
+From one command on each machine to the last row, with building and fetching files, and with the attackers (95 core hours):
 
 | Free machines | Everything | Without our own two strangers' files, then their parts |
 | --- | --- | --- |
-| 10 | 15.3 hours | 10.4, then 4.9 |
-| 15 | 10.4 | 7.2, then 3.2 |
-| 20 | 8.0 | 5.5, then 2.5 |
+| 10 | 16.5 hours | 11.7, then 4.8 |
+| 15 | 11.2 | 7.9, then 3.3 |
+| 20 | 8.6 | 6.1, then 2.5 |
 
 All machines end together, and what needs our own strangers' files comes last on each, so the exam can begin without them. Who plays what: `kit/README.md`, or `python3 kit/kit.py machines 15`. The attackers sit before those parts, so they are never what falls off if the time runs out.
 
@@ -83,7 +83,8 @@ As strict as for a plain file today, and nothing is softer:
 | No weak kind clearly worse than | 3 | **2**, as for a plain file |
 | Strong files, and the strangers alone, not worse than | 3 | **0.75**, as for a plain file |
 | One strong file alone among five of it wins no more than | 3 | **0.75**, as for a plain file |
-| fcpa6 and wide-T win no more than from the fixed file R+ plus | 10 and 20 | The same |
+| wide-T wins no more than from the fixed file R+ plus | 20 | The same |
+| fcpa6 wins no more than | 10 more than from the fixed file R+ | **5 more than from today's best.** Stricter, see "The attackers" |
 
 All of it with the error counted against the bot, against today's best and against R+. What today's best wins more than R+ is known from the exam of 25 December and is added with its error (`kit/settings.json`, "known"), so R+ needn't play again.
 
@@ -97,15 +98,14 @@ All of it with the error counted against the bot, against today's best and again
 
 fcpa6 and wide-T sit alone against five of the bot, as today. On the lab file both win clearly less from a searching bot than from the plain file: fcpa6 34.7 ± 6.2 less, wide-T 172 ± 27 less.
 
-| | Hands | Error that search adds | He passes his limit half the time if he truly wins this much more than from the file | Core hours |
-| --- | --- | --- | --- | --- |
-| fcpa6 | 40,000 | 2.1 | 3.9 | 7 |
-| wide-T | 20,000 | 7.5 | 1.1 | 39 |
+| | Hands | Error that search adds | A bot from which he wins as much as from today's best passes | From which he wins 10 less | 20 less | Core hours |
+| --- | --- | --- | --- | --- | --- | --- |
+| fcpa6 | 100,000 | 1.3 | 96 times in 100 | 100 | 100 | 17 |
+| wide-T | 40,000 | 5.3 | 82 | 100 | 100 | 78 |
 
-- **wide-T is dear and rough.** 20,000 hands are enough only because I expect him to win *less* from a bot that searches, as he did on this lab file and on a practice file of `claude/many-cores-1` (308 ± 48 less in 480 hands). If the first figures on `big-tree` don't show that, he needs 40,000, and the exam 39 core hours more. This is fixed before the first judging hand.
-
-- **fcpa6 plays the fixed file's first round, in both halves of his figure.** Before the flop he plays a file, in today's exam R+. The instrument had let him play `big-tree`'s, so the two figures that are added were of two different men (the review found it). It can be told now (`--his`), with tests. It needs R+ cut down to its first round, 28 MB, which the manager has to deliver. On the review's lab file the two men were 2.0 ± 1.7 apart.
-- **His figure for today's best without search is played again, whole.** The exam of 25 December stopped him early, after a quarter of his deals, because he was so far under his limit. A figure that is read when it looks good leans to the good side (the review: up to 4 too friendly). So before the first judging hand he plays all 100,000 deals against `big-tree`, on deals on which R+ has sat and `big-tree` never has, and that figure takes the old one's place, whatever it says (rule 15 in `README.md`, `kit/attackers.py`, about an hour on one machine).
+- **wide-T is dear and rough, so he gets 40,000 hands.** With 20,000, a bot from which he wins exactly as much as from today's best would fall 44 times in 100 by bad luck. The first drafts left 20,000 and a promise to double them if he didn't win *less* on `big-tree`. That is settled now, before anything is played: he costs 6.7 core seconds a hand, not the 12 I had guessed. That he wins less from search is so on this lab file and on a practice file of `claude/many-cores-1` (308 ± 48 less in 480 hands); on `big-tree` nobody knows.
+- **fcpa6 is held against today's best, at 5 instead of 10.** Today's rule asks how much more he wins than from R+. For that we would have to add what he won more from today's best than from R+ on 25 December (-1.21 ± 2.88), and the review found two faults in that figure. He played another first round there (R+'s, while here he plays `big-tree`'s), and he was read early, after a quarter of his deals, because he looked harmless: such a figure can be up to 4.4 too friendly. R+ itself isn't on any free machine. So the figure isn't used. The bot passes him only if he wins **at most 5 more from it than from today's best**, the error counted against the bot as before. That is 10, less the 5 by which the old figure may be wrong. In both halves he plays the same first round.
+- **He gets 100,000 hands instead of 40,000,** because the line is closer now. With 40,000, a bot from which he wins exactly as much as from today's best would fall 38 times in 100 by bad luck, with 100,000 four times. It costs 10 core hours more.
 - He knows the bot's chances with every hand, its thinking included, so he plays otherwise than against the file. Both kinds of changes are counted, the bot's and his.
 - He meets the council without notes, as today. "Passed the attackers" stays a sentence about these two attackers and the file with search.
 - **Somebody who fools the council's notes is a test of its own,** for today's council too. With search under it, that test has to be played again before this bot can be adopted. `claude/one-bot-1` has it ready with a rule of its own (`runs/one_bot/README.md`, "Safety"), and a free machine plays it. Its answer stands beside the exam's page. It isn't in the hours above.
@@ -120,7 +120,7 @@ Each line needs the owner's yes. **All of it is for bots that think. Nothing cha
 | **2. The limits** | 3 everywhere for a searcher | A plain file's: 2 and 0.75. Stricter |
 | **3. The size** | An error of 1.25 a test is enough for a searcher | Fixed beforehand, by the table above |
 | **4. Small pots** | Every hand counts once | A hand with less than 20 big blinds in the pot at the flop is looked at less often and then counts more. The average stays the same |
-| **5. R+** | Plays along | Its distance to today's best is taken from the exam of 25 December |
+| **5. R+** | Plays along | Its distance to today's best is taken from the exam of 25 December. **fcpa6's isn't, it can't be trusted: his limit is 5 more than from today's best, instead of 10 more than from R+.** Stricter |
 | **6. A bot with a clock** | Not said | Refused: it must think a fixed number of rounds, or the same exam gives other moves on another machine. **And the bot that plays is the bot that was judged:** no way out "after so many seconds", at the table neither. With one it is another bot, and sits again |
 | **7. Who sits here** | Not said | A bot whose play can be written down as a file sits as a file, with BR6 |
 | **8. A second try** | Not said | Only if the bot was changed or a fault was found, on fresh cards. The page names every try |
@@ -128,7 +128,7 @@ Each line needs the owner's yes. **All of it is for bots that think. Nothing cha
 
 **One change of the first draft is taken back:** the exam needn't look into the weak players' own chances (the first draft asked for that). The judging players stay as closed as today. The price is more noise at the weak tables, and it's in the sizes above. With their books open, `formula` and `learned` would need a third of the hands, `amateur` two thirds.
 
-**What stays:** the strong files, strangers among them; the three kinds of weak players, new ones every 300 hands; the attackers' limits; each judging seed used once; BR6 not for a searcher; adoption only on the owner's word.
+**What stays:** the strong files, strangers among them; the three kinds of weak players, new ones every 300 hands; wide-T's limit; each judging seed used once; BR6 not for a searcher; adoption only on the owner's word.
 
 **The exam checks itself every time, and says nothing if one of these fails:**
 
@@ -159,9 +159,9 @@ Each line needs the owner's yes. **All of it is for bots that think. Nothing cha
 | --- | --- |
 | 1. Hidden holes: three lines, and `cut` among the checks | In: lines 7 and 9 of the rules, `cut` at every table of the kit, and the page's first lines come from what became of it (`holes` in `kit/kit.py`, tested) |
 | 2. The column "strong players only", and the rule for the size before `big-tree`'s noise is read | In, above. The size goes from 100,000 to 125,000 |
-| 3. fcpa6 with R+'s first round in both halves, with a test | In: `--his`, two tests, and the kit asks for the file. **Open: R+'s first round itself** |
-| 3b. (04:30 UTC) fcpa6's known figure was read early: play it once more, whole | The program and its rule are in (rule 15, `kit/attackers.py`). It asks both attackers about `cut` on the way. **Open: an hour on a machine with `big-tree`** |
-| (04:45 UTC, its correction) wide-T can catch `cut`: don't shorten him, don't leave him for last | In: his 20,000 hands stay, and he plays before the strangers' parts |
+| 3. fcpa6's known figure: another first round, and read early (the review's finding 3, rewritten 04:23 UTC) | Its cure needs R+, which no free machine has. So the figure is out, and the line is stricter: at most 5 more than from today's best, the same first round in both halves ("The attackers"). `--his` stays in the program as an option, with two tests |
+| 1b. Do the attackers find hidden holes? | Program and rule are in (rule 15, `kit/attackers.py`). **Open: an hour on a machine with `big-tree`** |
+| (04:45 UTC, its correction) wide-T can catch `cut`: don't shorten him, don't leave him for last | In: he gets 40,000 hands instead of 20,000, and he plays before the strangers' parts |
 | 4. A line about a second try | In: line 8 |
 | 5. Rule 12's rows and `big-tree`'s own noise | Rule 12 is played and met: +0.24 ± 0.23 and -0.14 ± 0.21 apart. **Open: the noise, after 09:00 UTC** |
 | 6. `thinker` among copies of `big-tree`, one short row | Played by `claude/anchored-1` in 300,000 hands, by forks: **+25.16 ± 0.44**. The same bot loses 3.54 ± 0.27 among strangers with coarser cards and 10.81 ± 0.42 at `amateur`. So the exam does refuse a bot that shines among its copies |

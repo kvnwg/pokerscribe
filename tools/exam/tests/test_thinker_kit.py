@@ -79,7 +79,8 @@ def test_the_rule_is_the_exams(cfg):
     assert (K.CLEAR, K.STRANGER, K.Z95, K.ATTACK) == (R.WIN, R.STRANGER, R.Z95, R.LOOKS[-1][1])
     file, lim = R.KINDS["file"], cfg["limits"]
     assert (lim["weak"], lim["strong"], lim["alone"]) == (file["weak"], file["strong"], -file["strong"])
-    assert (lim["fcpa6"], lim["wide-t"]) == (R.LIMITS["fcpa6"], R.LIMITS["wide-t"])
+    # fcpa6: half of the exam's limit over the fixed file, but over today's best (the owner's line 5 in PLAN.md).
+    assert (lim["fcpa6"], lim["wide-t"]) == (R.LIMITS["fcpa6"] / 2, R.LIMITS["wide-t"])
     assert tuple(cfg["weak"]) == R.WEAK and len(cfg["full strangers"]) >= R.FULL_STRANGERS
     with open(MC.TODAYS_COUNCIL, encoding="utf-8") as f:
         assert cfg["council"] == json.load(f)["options"]
@@ -105,7 +106,7 @@ def test_who_passes(cfg):
 def test_the_other_seating_and_the_attackers_can_only_refuse(cfg):
     assert said(cfg, {"strong": 2.0, "alone": 1.5})[0] == "don't adopt"
     assert said(cfg, {"alone": -5.0, "fcpa6": -5.0, "wide-t": -9.0})[0] == "don't adopt"
-    for a, much in (("fcpa6", 9.0), ("wide-t", 15.0)):
+    for a, much in (("fcpa6", 5.1), ("wide-t", 15.0)):
         verdict = said(cfg, {"strong": 2.0, a: much})
         assert verdict[0] == "don't adopt" and any(w.startswith(a) for w in verdict[1])
 
@@ -154,9 +155,9 @@ def test_the_first_lines_say_what_the_attackers_made_of_the_file_with_holes(cfg)
         return K.page(whole, rows(whole, {"strong": 2.0})[1]).split("\n")
 
     assert "Not both attackers have been asked" in first()[2] and "Not both attackers have been asked" in first(wide_t=[1.0, 4.0])[2]
-    text = first(fcpa6=[1.0, 2.0], wide_t=[2.0, 4.0])
-    assert text[2].startswith("**Nobody has looked") and "let it pass too (fcpa6 +1.00 ± 2.00, wide-t +2.00 ± 4.00" in text[2]
-    text = first(fcpa6=[1.0, 2.0], wide_t=[12.5, 4.0])
+    text = first(fcpa6=[0.5, 2.0], wide_t=[2.0, 4.0])
+    assert text[2].startswith("**Nobody has looked") and "let it pass too (fcpa6 wins +0.50 ± 2.00 more than from today's best, wide-t wins +2.00 ± 4.00 more than from the fixed file)." in text[2]
+    text = first(fcpa6=[0.5, 2.0], wide_t=[12.5, 4.0])
     assert "no table refused it, but wide-t did" in text[2] and text[4].startswith("- wide-t: he wins +12.50 ± 4.00 more from it") and not text[5].startswith("- fcpa6")
 
 
@@ -176,15 +177,15 @@ def test_what_is_played_twice_comes_out_the_same(cfg):
     assert "No verdict" in text and "formula-1: 1 of" in text and "different on another machine" in text
 
 
-def test_fcpa6_plays_the_fixed_files_first_round(cfg, tmp_path, monkeypatch):
+def test_fcpa6_plays_the_same_first_round_in_both_halves(cfg, tmp_path, monkeypatch):
+    """The plain file's, unless the settings name another file. His limit then stands against the plain file, never against a figure of another first round."""
     monkeypatch.setenv("W", str(tmp_path))
     seeds, all_ = {"deals": 1000, "players": [1, 2]}, K.parts(cfg)
-    if not cfg["files"][cfg["his"]]["sha256"]:
-        with pytest.raises(SystemExit, match="its sha256 isn't in the settings yet"):
-            K.ready(cfg, cfg["his"], "")
-    cfg["files"][cfg["his"]]["sha256"] = "0" * 64
-    his = {name for name, p in all_.items() if "--his" in K.command(cfg, p, 0, 4, seeds, "forks", 4)}
-    assert his == {"fcpa6"} and cfg["his"] in K.needs(cfg, all_["fcpa6"])
+    his = lambda: {name for name, p in all_.items() if "--his" in K.command(cfg, p, 0, 4, seeds, "forks", 4)}
+    assert cfg["his"] is None and his() == set() and K.needs(cfg, all_["fcpa6"]) == [cfg["file"]]
+    assert "fcpa6" not in cfg["known"] and (K.whom(cfg, "fcpa6"), K.whom(cfg, "wide-t")) == ("today's best", "the fixed file")
+    cfg["his"] = "small"
+    assert his() == {"fcpa6"} and "small" in K.needs(cfg, all_["fcpa6"])
 
 
 def test_no_short_exam(cfg):
@@ -247,35 +248,37 @@ def test_a_file_may_come_in_its_small_form_and_no_other(cfg, tmp_path, monkeypat
 
 def test_the_attackers_play_the_exams_own_deals(cfg, tmp_path, monkeypatch):
     monkeypatch.setenv("W", str(tmp_path))
-    assert A.rows_of(cfg) == (list(A.ROWS) if cfg["files"][cfg["his"]]["sha256"] else ["repeat-wide-t", "wide-t-cut"])
-    cfg["files"][cfg["his"]]["sha256"] = "0" * 64
-    assert A.rows_of(cfg) == list(A.ROWS)
     commands = {name: A.command(cfg, name, 7, 9, "search", 4, "out") for name in A.ROWS}
     of = lambda name, key: commands[name][commands[name].index(key) + 1]
     for name, (who, against, seed, deals, _) in A.ROWS.items():
-        assert of(name, "--settings") == who and int(of(name, "--seed")) == seed and ("--play" in commands[name]) == (who == "fcpa6")
+        assert of(name, "--settings") == who and int(of(name, "--seed")) == seed
         assert of(name, "--against").startswith("cut:0.1:blueprint:" if against == "cut" else "blueprint:")
         assert (of(name, "--first-deal"), of(name, "--deals")) == ("7", "9")
+        assert ("--play" in commands[name]) == (who == "fcpa6") and (who != "fcpa6" or of(name, "--play") == of("fcpa6-file", "--against")), "the plain file's first round"
         if name in A.AGAIN:
             then = A.stored([A.AGAIN[name]])
             assert then[0] == seed and len(then[1]) >= deals
         else:
             assert deals == R.DEALS[who], "the exam's own size"
-            assert A.stored(A.FIXED[who])[0] == seed and len(A.stored(A.FIXED[who])[1]) == deals, "the fixed file sat on the same deals"
+    seed, fixed = A.stored(A.FIXED)
+    assert (seed, len(fixed)) == A.ROWS["wide-t-cut"][2:4], "the fixed file sat on the same deals"
+    assert A.ROWS["fcpa6-cut"][2:] == A.ROWS["fcpa6-file"][2:]
 
 
-def test_the_attackers_are_read_whole_and_against_the_fixed_file(cfg, tmp_path):
+def test_the_attackers_are_read_whole_and_against_the_right_file(cfg, tmp_path):
     then = A.stored([A.AGAIN["repeat-wide-t"]])[1]
     assert A.others("repeat-wide-t", then[:80]) == 0 and A.others("repeat-wide-t", [then[0] + 1e-9] + then[1:80]) == 1
-    made = {}
-    for name, more in (("fcpa6-file", 2.0), ("fcpa6-cut", 30.0), ("wide-t-cut", 3.0)):
-        made[name] = [x + more + 400 * (-1) ** k for k, x in enumerate(A.stored(A.FIXED[A.ROWS[name][0]])[1])]
-        (tmp_path / (name + ".json")).write_text(json.dumps(made[name]))
+    made = {"fcpa6-file": [50.0 * (k % 7) for k in range(R.DEALS["fcpa6"])]}
+    for name, more, over in (("fcpa6-cut", 7.0, made["fcpa6-file"]), ("wide-t-cut", 3.0, A.stored(A.FIXED)[1])):
+        made[name] = [x + more + 400 * (-1) ** k for k, x in enumerate(over)]
+    for name, deals in made.items():
+        (tmp_path / (name + ".json")).write_text(json.dumps(deals))
     page = lambda: A.pack(cfg, str(tmp_path), str(tmp_path / "rows.tar.xz")) or A.read(cfg, str(tmp_path / "rows.tar.xz"))
     text = page()
-    assert "- fcpa6 refuses `cut`: +30.00 ± 1.26" in text and "- wide-t lets pass `cut`: +3.00 ± 2.70" in text and "- fcpa6 lets pass today's best without search: +2.00 ± 1.26" in text
-    settings = json.loads(text.split("For settings.json: ")[1])
-    assert set(settings["cut and the attackers"]) == {"fcpa6", "wide-t"} and set(settings["known"]) == {"fcpa6"}
-    (tmp_path / "fcpa6-cut.json").write_text(json.dumps(made["fcpa6-cut"][:-1]))
+    assert "| fcpa6 | 100,000 | today's best | +7.00 ± 1.26 | 5 | refuses it |" in text
+    assert "| wide-t | 22,000 | the fixed file | +3.00 ± 2.70 | 20 | lets it pass |" in text
+    cfg["cut and the attackers"] = json.loads(text.split("For settings.json: ")[1])["cut and the attackers"]
+    assert cfg["cut and the attackers"] == {"fcpa6": [7.0, 1.26], "wide-t": [3.0, 2.7]}
+    (tmp_path / "fcpa6-file.json").write_text(json.dumps(made["fcpa6-file"][:-1]))
     text = page()
-    assert "not whole, not read" in text and "- fcpa6 refuses" not in text
+    assert "not whole, not read" in text and "refuses" not in text and "lets it pass" in text

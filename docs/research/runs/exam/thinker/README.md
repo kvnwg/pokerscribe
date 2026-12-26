@@ -15,7 +15,7 @@
 - A bot that is bad gets refused. The first one that we took for bad wasn't: it won among some strangers, in both ways of counting. So we first looked for one that loses in plain chips, and the new way refused it on fresh cards (rules 10 and 11).
 - Real search needs 20 to 50 times fewer hands than plain play for the same certainty, and about half of the thinking can be saved on top.
 
-**What it costs.** For one table and a certainty of ± 0.5 big blinds per 100 hands: about 8 to 24 core hours, **$0.30 to $0.90**, where plain play needs about $37. A whole exam as strict as today's, for a bot that may win among strong players only, takes about 590 core hours: **about 15 hours on ten free machines, or $22 rented** (`PLAN.md`). For $10, about 50,000 hands a table, a bot that is 1 better everywhere would get through every second time, and one that is 1 better among strong players only one time in five.
+**What it costs.** For one table and a certainty of ± 0.5 big blinds per 100 hands: about 8 to 24 core hours, **$0.30 to $0.90**, where plain play needs about $37. A whole exam as strict as today's, for a bot that may win among strong players only, takes about 640 core hours: **about 17 hours on ten free machines, 11 on fifteen, or $23 rented** (`PLAN.md`). For $10, about 50,000 hands a table, a bot that is 1 better everywhere would get through every second time, and one that is 1 better among strong players only one time in five.
 
 **What it can't do.** It compares the thinking bot with its own file, so the file itself still sits today's exam. And the other players must be ones that forget a hand when it ends, as all of today's do.
 
@@ -96,7 +96,7 @@ python3 read.py council,both,same FILE       # the lines under "both minus counc
 - **`--whole-from 20` works for it too.** In a hand that isn't looked at it plays as the council alone, without thinking, because its notes need the hand's end. So some notes come from hands played without search. That is the one thing here which isn't exact; search changes few moves, and the notes are about the others. **Since 26 December, 04:00 UTC, the same holds where one stranger sits alone among five of the bot and has folded:** nothing counts there any more, and the five had gone on thinking to the end of the hand. In the kit's dry run that was more than nine tenths of the thinking at those tables, and the figures came out the same without it. With every hand looked at (no `--whole-from`) they still think to the end.
 - **On an attacker's table the council has no notes**, as in the exam.
 - **`cut:COUNCIL`** is the council with a bad thinker under it: the file without its moves under 10% (`lbr6::Cut`; the attackers' tool takes it as `cut:0.1:SPEC`). The review showed that no table of this exam refuses such a file, though BR6 finds its holes; of the attackers, wide-T caught it on the review's lab file and missed it in the exam's trial. So it sits beside the bot in every exam, and the page's first lines say what became of it.
-- **`--his FILE`** is what fcpa6 plays before the flop, a whole file or one cut down to that play, as `search lbr6 --play`. Without it he plays the plain file, as in all rows below. (The review: in today's exam he plays R+, and the kit adds the two figures.)
+- **`--his FILE`** is what fcpa6 plays before the flop, a whole file or one cut down to that play, as `search lbr6 --play`. Without it he plays the plain file, as in all rows below. The exam's kit doesn't use it: R+ isn't on any free machine, so there fcpa6 is held against today's best alone (`PLAN.md`, "The attackers").
 - **Chips of a hand left before the flop.** With `--whole-from`, a bot with notes that folded before the flop still had its chips multiplied as if it were in a small pot. Mended on 26 December, 04:30 UTC, with a test. Only the chips' column had it, and only its noise.
 - **Memory:** every name opens the file for itself. With `map=1` they share it on the disk's cache.
 
@@ -155,11 +155,13 @@ Rules:
 13. **The quick thinker on `big-tree` at the three weak tables**, 900,000 hands each, against the plan's limit there (the lower 97.5% bound above -2). Together with the attackers (`claude/anchored-1`) and the row of rule 9 this says whether something in the exam refuses it, or whether it is a candidate. It is a small exam on tuning seeds, so it adopts nobody.
 14. **Added on 26 December, 04:36 UTC, before it is played** (a smaller point of the review). With small pots looked at less often, the council's notes come partly from hands in which nobody thinks, the one thing here that isn't exact. How much does it change? `cut` under the council (the file without its moves under 10%, called a thinker) minus the council, at the three weak tables, 12,000 hands each, **on the same cards twice: once with every hand looked at, once with `--whole-from 20`.** The bot's own hand averaged. At each table the two must be apart by less than 3 errors of their difference. Over the three together, the gap plus 2 errors of it should be below 0.5. If only that fails, the page names what isn't ruled out. `cut` stands in for search because it is quick; it changes other moves than search does.
 
-15. **Added on 26 December, 05:05 UTC, before it is played** (the review's point about fcpa6's known figure, and its question about hidden holes). The attackers' other halves at full length, by `kit/attackers.py`, on one machine with `big-tree`:
-    - **First it repeats what is known.** 600 deals of fcpa6 and 80 of wide-T against `big-tree`, on the deals of the exam of 25 December. Every deal must come out the same in every digit, or nothing else is played.
-    - **fcpa6 against `big-tree`,** 100,000 deals (600,000 hands, seed 1,316,495, on which every exam repeats what is known: R+ has sat there, `big-tree` never), minus R+'s stored deals. **This figure replaces -1.21 ± 2.88 in `kit/settings.json`, whatever it says.** If he wins more than his limit of 10 allows, error included (2.06 errors), today's best has a hole that the early look missed. That goes to the owner at once, and this exam waits.
-    - **fcpa6 and wide-T against `cut`** (`big-tree` without its moves under 10%), 100,000 deals on the same seed, and 22,000 on the seed of wide-T's own exam rows (1,316,715), minus R+'s stored deals. Read against the exam's limits, 10 and 20 with 2.06 errors. The two figures go into `kit/settings.json` ("cut and the attackers"), and the page of every exam says in its first lines whether an attacker found the holes. They decide nothing about a bot.
+15. **Added on 26 December, 05:05 UTC, changed at 05:20, both before anything of it was played** (the review's question about hidden holes). Do the two attackers find the holes of `cut`, which no table sees? By `kit/attackers.py`, about an hour on one machine with `big-tree`:
+    - **First it repeats what is known.** 80 deals of wide-T against `big-tree`, on the deals of the exam of 25 December. Every deal must come out the same in every digit, or nothing else is played.
+    - **wide-T against `cut`** (`big-tree` without its moves under 10%), 22,000 deals on the seed of his own exam rows (1,316,715), minus R+'s stored deals. Limit 20.
+    - **fcpa6 against `cut` and against `big-tree`,** 100,000 deals each, the same ones (seed 1,316,495), the same first round in both, `cut` minus `big-tree`. Limit 5.
+    - The limits are the ones for a thinking bot in `PLAN.md`, with 2.06 errors against the bot. The two figures go into `kit/settings.json` ("cut and the attackers"), and the first lines of every exam's page say whether an attacker found the holes. They decide nothing about a bot.
     - Each row is read once, when it is whole. What it can't say: one file's `cut` is one kind of hidden hole.
+    - The change: the first wording also let fcpa6 play `big-tree` against R+ once more, for his known figure. That needs R+'s first round, which won't come, and his limit doesn't use that figure any more.
 
 | Seed | Table | Bots | Hands a number | Numbers | Pairs of play-outs |
 | --- | --- | --- | --- | --- | --- |
@@ -292,7 +294,7 @@ The block 1,318,961 to 1,319,000, "exam-thinker" in `../../../seeds.json`. Weak 
 | 1,319,530 to 1,319,533 | `both` minus `council`: how noisy it is |
 | 1,319,535 to 1,319,540 | Lab files of parts 5 and 6 |
 | 1,319,541 to 1,319,543 | The council's notes from hands without thinking (rule 14) |
-| 1,316,495 and 1,316,715 | Not ours: the exam's own seeds for its attackers, already read there. Rule 15 plays `big-tree` and its `cut` on the same deals as the fixed file |
+| 1,316,495 and 1,316,715 | Not ours: the exam's own seeds for its attackers, already read there. Rule 15 plays `big-tree`'s `cut` on the same deals |
 | The rest | Held |
 
 ## The lab files

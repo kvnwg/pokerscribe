@@ -74,7 +74,7 @@ def names_of(part):
 
 def needs(cfg, part):
     t = part["table"]
-    return [cfg["file"]] + ([t] if t in cfg["files"] else []) + ([cfg["his"]] if t == "fcpa6" else [])
+    return [cfg["file"]] + ([t] if t in cfg["files"] else []) + ([cfg["his"]] if t == "fcpa6" and cfg["his"] else [])
 
 
 def place_of(cfg, name):
@@ -102,8 +102,8 @@ def command(cfg, part, first, count, seeds, program, threads):
     ways = cfg["ways"].get("weak" if t in cfg["weak"] else "strong" if part["kind"] == "check" else part["kind"])
     whole = [] if part["kind"] == "check" else ["--whole-from", cfg["whole_from"]]
     each = ["--each", "no"] if part["kind"] == "check" else []
-    # What fcpa6 plays before the flop: the fixed file's play, as in the exam whose figure his is added to ("known").
-    his = ["--his", "blueprint:{}?read={}&map=1".format(place_of(cfg, cfg["his"])[0], cfg["read"])] if t == "fcpa6" and cfg["files"][cfg["his"]]["sha256"] else []
+    # What fcpa6 plays before the flop: today's best file's play, in both halves of his figure, unless "his" names another file.
+    his = ["--his", "blueprint:{}?read={}&map=1".format(place_of(cfg, cfg["his"])[0], cfg["read"])] if t == "fcpa6" and cfg["his"] else []
     pairs = 100 if part["kind"] in ("check", "attack") else cfg["pairs"]
     return [str(x) for x in [program, "--plain", "blueprint:" + file, "--arms", ",".join(bots[n] for n in names_of(part)), "--table", table,
                              "--players", seeds["players"][part["test"] - 1], "--seed", seeds["deals"] + (part["place"] % 4 if practice() else part["place"]), "--hands", part["hands"],
@@ -139,8 +139,6 @@ def ready(cfg, name, bins):
     """Makes sure that a file and its card tables are here and are the right ones."""
     f, (at, cards) = cfg["files"][name], place_of(cfg, name)
     if not f["sha256"]:
-        if practice():
-            return say(f"{name}: not known yet. This practice goes on without it")
         sys.exit(f"{name}: its sha256 isn't in the settings yet: {f['how']}")
     if at.endswith(".plcp") and not os.path.exists(at) and "get.sh" in f["how"]:
         say(f"{name}: fetching and making it, about 50 minutes")
@@ -359,8 +357,13 @@ def known(cfg):
     return {k: Fig(*v) for k, v in cfg["known"].items() if k != "about"}
 
 
+def whom(cfg, attacker):
+    """Against whom an attacker's limit stands: the fixed file, where it is known how today's best stands to it, or today's best."""
+    return "the fixed file" if attacker in cfg["known"] else "today's best"
+
+
 def too_much(cfg, attacker, f):
-    """An attacker's limit against the fixed file, error included."""
+    """An attacker's limit, error included."""
     return cfg["limits"][attacker] - f.mean < ATTACK * f.se
 
 
@@ -399,9 +402,9 @@ def verdict(cfg, figs):
             sick.append(f"{c}: the changed moves and the chips are {figs[c + ' apart']} apart")
     fails = broken(cfg, out)
     for a in ("fcpa6", "wide-t"):
-        out[a] = figs[a] + base[a]
+        out[a] = figs[a] + base[a] if a in base else figs[a]
         if too_much(cfg, a, out[a]):
-            fails.append(f"{a}: he wins {out[a]} more than from the fixed file, the limit is {lim[a]:g}, error included")
+            fails.append(f"{a}: he wins {out[a]} more than from {whom(cfg, a)}, the limit is {lim[a]:g}, error included")
     wins = clear_wins(cfg, out)
     if sick:
         said = "the exam says nothing"
@@ -419,19 +422,20 @@ CUT = "our best file without its rare moves (`cut`), which BR6 refuses in every 
 
 def holes(cfg, figs):
     """The first lines of every page: whether anything here can see a hidden hole. ``cut``, a file with known holes, was put in as if it were a thinker. The attackers
-    were asked about it once, beside the exam (attackers.py), and their figures over the fixed file stand in the settings."""
+    were asked about it once, beside the exam (attackers.py), and what they won more stands in the settings, against the same file as their limit."""
     out = pooled(cfg, figs, "cut ")
     asked = {a: Fig(*f) for a, f in (cfg["cut and the attackers"] or {}).items()}
     caught = [a for a, f in asked.items() if too_much(cfg, a, f)]
     tables, wins = broken(cfg, out), clear_wins(cfg, out)
-    seen = tables + [f"{a}: he wins {asked[a]} more from it than from the fixed file, the limit is {cfg['limits'][a]:g}, error included" for a in caught]
+    seen = tables + [f"{a}: he wins {asked[a]} more from it than from {whom(cfg, a)}, the limit is {cfg['limits'][a]:g}, error included" for a in caught]
+    won = ", ".join(f"{a} wins {f} more than from {whom(cfg, a)}" for a, f in asked.items())
     figures = f"{out['strong']} among strong files, {out['weak']} at the weak tables"
     if seen:
         return [f"**Our hole finder (BR6) can't play against a bot that thinks.** As a check {CUT}, sat this exam as if it were a thinker, and "
                 + ("the exam refused it" if tables else f"no table refused it, but {' and '.join(caught)} did") + f" ({figures}):", "", *[f"- {x}" for x in seen]]
     return [f"**Nobody has looked for hidden holes in this bot.** Our hole finder (BR6) can't play against a bot that thinks, and the tables of this exam don't see such holes: {CUT}, sat it as if it were a thinker, "
             f"and no table refused it ({figures}). " + (f"It even won clearly against {' and '.join(wins)}. " if wins else "")
-            + (f"The attackers let it pass too ({', '.join(f'{a} {f}' for a, f in asked.items())}, over the fixed file)." if len(asked) == 2 else "Not both attackers have been asked about it.")]
+            + (f"The attackers let it pass too ({won})." if len(asked) == 2 else "Not both attackers have been asked about it.")]
 
 
 def page(cfg, got):
@@ -454,11 +458,11 @@ def page(cfg, got):
         lines.append(f"| **{words}** | | {out[q + '-1']} | {out[q + '-2']} | **{out[q]}** | |")
         if q == "strong":
             lines.append(f"| **The strangers alone** | | | | **{out['strangers']}** | |")
-    lines += ["", "What one strong file wins more when it sits alone among five of the thinking bot (less is better), and what each attacker wins more from it than from the fixed file:", "",
+    lines += ["", "What one strong file wins more when it sits alone among five of the thinking bot (less is better), and what each attacker wins more from it than from a plain file:", "",
               "| | Figure | Limit, error included |", "| --- | --- | --- |"]
     lines += [f"| {x} | {out['alone-' + x]} | |" for x in cfg["strong"]]
     lines += [f"| **All of them** | **{out['alone']}** | {cfg['limits']['alone']:g} |", f"| **The strangers alone** | **{out['alone strangers']}** | {cfg['limits']['alone']:g} |"]
-    lines += [f"| {a} ({hands(a)} hands) | {out[a]} | {cfg['limits'][a]:g} |" for a in ("fcpa6", "wide-t")]
+    lines += [f"| {a}, more than from {whom(cfg, a)} ({hands(a)} hands) | {out[a]} | {cfg['limits'][a]:g} |" for a in ("fcpa6", "wide-t")]
     lines += ["", "The exam's look at itself:", "", "| | Changed moves | Plain chips | Apart |", "| --- | --- | --- | --- |"]
     lines += [f"| {c} | {figs[c]} | {figs[c + ' chips']} | {figs[c + ' apart']} |" for c in ("check-bad", "check-strong", "check-weak")]
     if notes:

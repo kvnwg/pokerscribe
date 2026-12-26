@@ -19,7 +19,7 @@ MEASURED = {
     "strong": {"spread": [1.7, 1.3, 1.3, 1.3], "seconds": 0.6},                         # five of the file itself, then the three strangers
     "weak": {"spread": [2.6, 3.7, 2.1], "hands": [1, 2, 1], "seconds": 0.54},            # formula, amateur, learned. The bot's own hand averaged, not theirs
     "alone": {"spread": [1.4, 1.4, 1.4, 1.4], "seconds": 0.8},                          # one of the strong files among five of the bot
-    "fcpa6": {"spread": 4.2, "seconds": 0.6, "known": [-1.21, 2.88], "limit": 10.0},
+    "fcpa6": {"spread": 4.2, "seconds": 0.6, "known": [0.0, 0.0], "limit": 5.0},
     "wide-t": {"spread": 10.6, "seconds": 7.0, "known": [1.20, 4.19], "limit": 20.0},
 }
 TABLES = {"strong": ["copies", "small", "second", "bot"], "weak": ["formula", "amateur", "learned"],
@@ -114,6 +114,6 @@ if __name__ == "__main__":
               + " | ".join(f"{100 * chance(m, s, w, n, draws):3.0f}" for s, w in CASES))
     for name in ("fcpa6", "wide-t"):
         print(f"{name}: hands | he may win so much more than from the file and it still passes half the time | core hours")
-        for n in (20_000, 40_000, 80_000, 160_000):
+        for n in (20_000, 40_000, 80_000, 100_000):
             r, h = room(m[name], n)
             print(f"{n:9,} | {r:+.1f} | {h:.0f}")

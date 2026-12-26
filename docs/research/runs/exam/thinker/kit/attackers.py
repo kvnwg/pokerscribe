@@ -1,11 +1,12 @@
-"""The attackers' other halves, at full length: what fcpa6 and wide-T win from today's best without search, and from `cut`, over the fixed file R+.
-../README.md, rule 15. Standard library only. About an hour on one machine with the best file; it isn't part of an exam and is played once.
+"""Do the two attackers find hidden holes? What fcpa6 and wide-T win more from `cut`, our best file without its rare moves, against the limits they have in the exam of a
+bot that thinks: fcpa6 over the best file itself, wide-T over the fixed file R+. ../README.md, rule 15. Standard library only. About an hour on one machine with the
+best file; it isn't part of an exam and is played once.
 
     BIN=engine/target/release python3 attackers.py play     # builds nothing: cargo build --release -p abstraction -p search first
     python3 attackers.py read                               # the page, once every row is there
 
-The fixed file's rows aren't played again: they lie in the exam of 25 December (`next/results/raw.tar.xz`), deal by deal. So the first step
-plays a few hundred of that exam's own deals against the best file again, and stops if one comes out different in one digit.
+R+'s rows for wide-T aren't played again: they lie in the exam of 25 December (`next/results/raw.tar.xz`), deal by deal. So the first step
+plays 80 of that exam's own deals against the best file again, and stops if one comes out different in one digit.
 W, SETTINGS, T: as in kit.py. DEALS=100: a dry run with that many deals a row, never packed.
 """
 import csv
@@ -21,17 +22,16 @@ import kit
 
 STORED = os.path.join(kit.HERE, "../../next/results/raw.tar.xz")
 OUT = os.path.join(kit.HERE, "rows", "attackers.tar.xz")
-# A row: the attacker, against whom, the seed, the deals and how many go at once. fcpa6's deals are the ones on which every exam repeats what is known:
-# R+ was read there, the best file never. wide-T's are the exam's own.
+# A row: the attacker, against whom, the seed, the deals and how many go at once. fcpa6's deals are the ones on which every exam repeats what is known
+# about R+; neither of these two was read there. wide-T's are the exam's own.
 ROWS = {
-    "repeat-fcpa6": ("fcpa6", "file", 1316715, 600, 600),
     "repeat-wide-t": ("wide-t", "file", 1316715, 80, 80),
     "wide-t-cut": ("wide-t", "cut", 1316715, 22000, 1000),
     "fcpa6-file": ("fcpa6", "file", 1316495, 100000, 20000),
     "fcpa6-cut": ("fcpa6", "cut", 1316495, 100000, 20000),
 }
-AGAIN = {"repeat-fcpa6": "exam-attack-fcpa6-big-tree-0.json", "repeat-wide-t": "exam-attack-wide-t-big-tree-0.json"}
-FIXED = {"fcpa6": ["exam-known-fcpa6-r-plus-0.json"], "wide-t": [f"exam-attack-wide-t-r-plus-{k}.json" for k in range(5)]}
+AGAIN = {"repeat-wide-t": "exam-attack-wide-t-big-tree-0.json"}
+FIXED = [f"exam-attack-wide-t-r-plus-{k}.json" for k in range(5)]
 
 
 def few():
@@ -42,15 +42,10 @@ def deals_of(name):
     return min(few() or ROWS[name][3], ROWS[name][3])
 
 
-def rows_of(cfg):
-    """The rows that can be played: fcpa6's need the fixed file's play before the flop."""
-    return [n for n, x in ROWS.items() if x[0] != "fcpa6" or cfg["files"][cfg["his"]]["sha256"]]
-
-
 def command(cfg, name, first, count, program, threads, out):
     who, against, seed = ROWS[name][:3]
     file = "blueprint:{}?tables={}&read={}&map=1".format(*kit.place_of(cfg, cfg["file"]), cfg["read"])
-    his = ["--play", "blueprint:{}?read={}".format(kit.place_of(cfg, cfg["his"])[0], cfg["read"])] if who == "fcpa6" else []
+    his = ["--play", file] if who == "fcpa6" else []        # his first round, the same one against both
     return [str(x) for x in [program, "lbr6", "--against", ("cut:0.1:" if against == "cut" else "") + file, "--settings", who, *his, "--load", "map",
                              "--deals", count, "--first-deal", first, "--seed", seed, "--threads", threads, "--a6", "off", "--deal-rows", out + ".csv", "--out", out + ".out"]]
 
@@ -86,11 +81,7 @@ def play(cfg):
     dir_ = os.path.join(kit.work(), f"attackers-{few()}" if few() else "attackers")
     os.makedirs(dir_, exist_ok=True)
     kit.ready(cfg, cfg["file"], bins)
-    if cfg["files"][cfg["his"]]["sha256"]:
-        kit.ready(cfg, cfg["his"], bins)
-    else:
-        kit.say(f"fcpa6 isn't asked: {cfg['files'][cfg['his']]['how']}")
-    for name in rows_of(cfg):
+    for name in ROWS:
         got, want, at_once = played(name, dir_), deals_of(name), ROWS[name][4]
         while len(got) < want:
             first, count = len(got), min(at_once, want - len(got))
@@ -122,7 +113,7 @@ def pack(cfg, dir_, path=OUT):
     with tarfile.open(path, "w:xz") as t:
         for name in ROWS:
             if got := played(name, dir_):
-                data = json.dumps({"row": ROWS[name], "file": cfg["files"][cfg["file"]]["sha256"], "his": cfg["files"][cfg["his"]]["sha256"], "deals": got}).encode()
+                data = json.dumps({"row": ROWS[name], "file": cfg["files"][cfg["file"]]["sha256"], "deals": got}).encode()
                 info = tarfile.TarInfo(name + ".json")
                 info.size = len(data)
                 t.addfile(info, io.BytesIO(data))
@@ -135,37 +126,24 @@ def paired(a, b):
 
 
 def read(cfg, path=OUT, tar=None):
-    """The page. An attacker's row is read when it is whole, and only then."""
+    """The page. A row is read when it is whole, and only then."""
     with tarfile.open(path, "r:xz") as t:
         got = {m.name[:-5]: json.load(t.extractfile(m)) for m in t.getmembers()}
-    lines, known, cut = ["What the two attackers win more than from the fixed file R+, on the same deals (bb/100, one standard error):", "",
-                         "| Attacker | Deals | From today's best without search | From `cut` | Limit |", "| --- | --- | --- | --- | --- |"], {}, {}
-    for who in ("fcpa6", "wide-t"):
-        seed, fixed = stored(FIXED[who], tar)
-        figs = {}
-        for against in ("file", "cut"):
-            name = f"{who}-{against}"
-            if name not in ROWS:
-                continue
-            row = got.get(name)
-            if row is None or len(row["deals"]) != ROWS[name][3] or list(row["row"]) != list(ROWS[name]) or seed != ROWS[name][2] or len(fixed) != ROWS[name][3]:
-                figs[against] = None
-            else:
-                figs[against] = paired(row["deals"], fixed)
-        if figs.get("file"):
-            known[who] = figs["file"]
-        if figs.get("cut"):
-            cut[who] = figs["cut"]
-        said = lambda a: ("not whole, not read" if figs[a] is None else str(figs[a])) if a in figs else f"{kit.Fig(*cfg['known'][who])} (the exam's, whole)"
-        lines.append(f"| {who} | {ROWS[who + '-cut'][3]:,} | {said('file')} | {said('cut')} | {cfg['limits'][who]:g}, error included |")
-    lines.append("")
-    for a, f in cut.items():
-        lines.append(f"- {a} {'refuses' if kit.too_much(cfg, a, f) else 'lets pass'} `cut`: {f}.")
-    for a, f in known.items():
-        lines.append(f"- {a} {'refuses' if kit.too_much(cfg, a, f) else 'lets pass'} today's best without search: {f}.")
-    lines += ["", "For settings.json: " + json.dumps({"known": {a: [round(f.mean, 2), round(f.se, 2)] for a, f in known.items()},
-                                                      "cut and the attackers": {a: [round(f.mean, 2), round(f.se, 2)] for a, f in cut.items()}})]
-    return "\n".join(lines)
+
+    def row(name):
+        x = got.get(name)
+        return x["deals"] if x and len(x["deals"]) == ROWS[name][3] and list(x["row"]) == list(ROWS[name]) else None
+
+    lines = ["What the two attackers win more from `cut`, our best file without its rare moves, on the same deals (bb/100, one standard error):", "",
+             "| Attacker | Deals | More than from | Figure | Limit, error included | |", "| --- | --- | --- | --- | --- | --- |"]
+    figs = {}
+    for who, other in (("fcpa6", row("fcpa6-file")), ("wide-t", stored(FIXED, tar)[1])):
+        mine = row(who + "-cut")
+        if mine and other:
+            figs[who] = paired(mine, other)
+        said = f"{figs[who]} | {cfg['limits'][who]:g} | {'refuses it' if kit.too_much(cfg, who, figs[who]) else 'lets it pass'}" if who in figs else f"not whole, not read | {cfg['limits'][who]:g} | "
+        lines.append(f"| {who} | {ROWS[who + '-cut'][3]:,} | {kit.whom(cfg, who)} | {said} |")
+    return "\n".join(lines + ["", "For settings.json: " + json.dumps({"cut and the attackers": {a: [round(f.mean, 2), round(f.se, 2)] for a, f in figs.items()}})])
 
 
 if __name__ == "__main__":
