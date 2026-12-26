@@ -45,7 +45,7 @@ So of the gap that the order wants to close, safety closes at most 0.3 of 4.89 a
 - The attacker against `safe`.
 - `safe` together with `known=0.01`. A name couldn't say both; that was one line. `known=` takes rare moves out of a finished solve, so it can break the promise. The attacker's row will show how much.
 
-## 5. The exact test holds (14:20 UTC, before any figure of the test below)
+## 5. The exact test holds (14:15 UTC, before any figure of the test below)
 
 A perfect opponent, hand for hand, against the new play and against the file: how much more does the luckiest of his 1,326 hands win? On 12 drawn rivers, with drawn guesses (one hand in up to nine guessed at all, by any weight), in pots:
 
@@ -82,3 +82,24 @@ Five forms are tried on one seed, so a form that passes must do it again on fres
 **What would prove me wrong:** a form without `known` that is level with it at the weak tables. That would be worth more than the rest of this page.
 
 **What it can't show:** pots of three, the turn, big-tree itself.
+
+
+## 7. Results so far (14:50 UTC): the attacker and the outside bot's table
+
+bb/100 more than `known=0.01` with 20% "any hand", 9,000 hands, 777 rivers. Attacker: what he wins outright with his real hands, 410 rivers.
+
+| Form | Outside bot | Against today's search | The attacker wins | More than from `known=0.01` |
+|---|---:|---:|---:|---:|
+| Our plain file | -1.87 ± 0.55 | -2.34 ± 0.68 | 44.3 | +11.82 ± 1.50 |
+| `known=0.01`, 20% | 0 | -0.47 ± 0.37 | 32.4 | 0 |
+| Today's search, 20% | +0.47 ± 0.37 | 0 | 15.2 | -17.29 ± 1.17 |
+| `safe=0.05` | +0.91 ± 0.40 | **+0.44 ± 0.12** | 15.5 | -16.92 ± 1.21 |
+| `safe=0.2` | +0.75 ± 0.38 | **+0.29 ± 0.10** | 15.0 | -17.43 ± 1.19 |
+| `safe=0.9` | +0.07 ± 0.35 | -0.40 ± 0.25 | 15.2 | -17.24 ± 1.15 |
+| **`safe=0.2&known=0.01`** | **+0.25 ± 0.09** | -0.21 ± 0.38 | 32.3 | -0.16 ± 0.22 |
+| `safe=0.9&known=0.01` | -0.11 ± 0.18 | -0.58 ± 0.42 | 30.8 | -1.66 ± 0.47 |
+| Told his real hands | +2.43 ± 0.30 | +1.96 ± 0.51 | 29.9 | -2.57 ± 0.66 |
+
+- **`safe=0.2&known=0.01` passes the first and the third condition** (+0.25 is 2.8 errors). The four other tables decide. I expected no form to get this far.
+- **Two of my expectations are wrong already.** `safe=0.9` gives the attacker no more than today's search does. And without `known=`, the safeguard with 5% or 20% beats today's 20% "any hand" (3.6 and 2.9 errors), for the same attacker. It is small: 0.3 to 0.4 of the 2 that the real hands are worth.
+- **Digit for digit?** The old call gives the old rows, every field (24 numbers, 67 rivers). With other forms beside them, 32 of the 410 attacked rivers and 84 of the 777 differ a little in the table's values, never in the attacker's: a line that comes up in less than 0.2% of play is played on by the file, and that share counts over all forms together. The earlier rows differ from each other in the same way.
