@@ -281,7 +281,7 @@ The first three run on Linux. The Python check installs what the tests need ther
 The checks run the same tests as those commands, spread over several machines and processes (24 Dec 2026). Each check named above is green only if all its parts are, and each part fails unless every test it lists ran.
 
 - Python runs in three parts (`tools/ci/pytest_parts.py`). In each, `python -m pytest -n 4 -m "not alone"` runs most tests on 4 processes, then `python -m pytest -m alone` the rest one after another. Mark a test `@pytest.mark.alone` if it measures time. `tools/ci/check_pytest.py` compares what ran with the list, name by name.
-- Rust runs in three parts, three test programs side by side (`tools/ci/cargo_tests.py`). A program that measures time goes on its `ALONE` list.
+- Rust runs in five parts, three test programs side by side (`tools/ci/cargo_tests.py`): the search crate in two, the council and the exam, the unit tests with the examples, and everything else (26 Dec 2026). A new crate or test file is in one of them by itself. A program that measures time goes on its `ALONE` list.
 - `tools/ci/cargo_freshness.py` lets cargo reuse `main`'s cached build for the files that haven't changed, so a pull request rebuilds only the crates it touches and the ones that use them.
 
 A red check means a test failed. Fix the cause: never skip, disable or loosen a test to turn a check green.
