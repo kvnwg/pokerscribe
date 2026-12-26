@@ -30,3 +30,5 @@
 {"full":false,"gb":11.91,"room_gb":3.68,"rounds":17896408,"seconds":1740.0,"squeezed_gb":1.18}
 {"full":false,"gb":11.91,"room_gb":3.66,"rounds":18520956,"seconds":1800.0,"squeezed_gb":1.23}
 2026-12-26T09:45:18Z train wide
+2026-12-26T12:27:01Z wide trained: {"file":"/root/next-tree-lab/longer-60/files/wide-time","gb":12.48,"rounds":92355703,"seconds":9600.0,"visited":242856049,"without_average":121818143}
+2026-12-26T12:28:26Z five-b-curve-wide.jsonl done, 69 s

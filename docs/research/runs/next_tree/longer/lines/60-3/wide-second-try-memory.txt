@@ -21,3 +21,23 @@ second  GB in memory  GB squeezed  rounds a second since the line before
 2026-12-26T10:21:49Z used 12740694016, moved out 5 times, waited 0 times
 2026-12-26T10:27:11Z used 12722438144, moved out 13 times, waited 0 times
 2026-12-26T10:32:15Z used 12643749888, moved out 15 times, waited 0 times
+
+The whole training (written after it ended, 12:27 UTC): never killed; hold.sh moved pages out 45 times, the training waited 0 times.
+
+second  GB in memory  GB squeezed  rounds a second since the line before
+600 11.34 0.0 10792
+1200 12.53 0.0 10396
+1800 12.65 0.52 9837
+2400 12.11 1.51 9681
+3000 12.53 1.41 9844
+3600 12.53 1.67 10304
+4200 12.42 1.99 9788
+4800 12.12 2.48 9175
+5400 12.43 2.32 9154
+6000 12.58 2.3 9309
+6600 12.55 2.45 9266
+7201 12.4 2.7 9478
+7801 12.44 2.77 9243
+8401 12.44 2.86 9251
+9001 12.41 2.98 9378
+9600 12.62 2.85 9030

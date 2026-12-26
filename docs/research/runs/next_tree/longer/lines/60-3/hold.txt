@@ -1,0 +1,32 @@
+2026-12-26T09:51:32Z holds /sys/fs/cgroup/memory/process_api/01a2b0f6-590c-7188-b98a-36c0760146e2/claude-code-bash/training at 13000000000 bytes, moves out from 12740000000 on
+2026-12-26T09:56:33Z used 11588210688, moved out 0 times, waited 0 times
+2026-12-26T10:01:35Z used 12221816832, moved out 0 times, waited 0 times
+2026-12-26T10:06:37Z used 12713738240, moved out 0 times, waited 0 times
+2026-12-26T10:11:42Z used 12523347968, moved out 2 times, waited 0 times
+2026-12-26T10:16:45Z used 12539916288, moved out 3 times, waited 0 times
+2026-12-26T10:21:49Z used 12740694016, moved out 5 times, waited 0 times
+2026-12-26T10:27:11Z used 12722438144, moved out 13 times, waited 0 times
+2026-12-26T10:32:15Z used 12643749888, moved out 15 times, waited 0 times
+2026-12-26T10:37:18Z used 12695838720, moved out 16 times, waited 0 times
+2026-12-26T10:42:22Z used 12705239040, moved out 17 times, waited 0 times
+2026-12-26T10:47:25Z used 12683812864, moved out 18 times, waited 0 times
+2026-12-26T10:52:28Z used 12637163520, moved out 19 times, waited 0 times
+2026-12-26T10:57:31Z used 12556247040, moved out 20 times, waited 0 times
+2026-12-26T11:02:34Z used 12722364416, moved out 20 times, waited 0 times
+2026-12-26T11:08:07Z used 12694794240, moved out 30 times, waited 0 times
+2026-12-26T11:13:12Z used 12727525376, moved out 33 times, waited 0 times
+2026-12-26T11:18:17Z used 12665294848, moved out 35 times, waited 0 times
+2026-12-26T11:23:20Z used 12731650048, moved out 36 times, waited 0 times
+2026-12-26T11:28:24Z used 12512890880, moved out 38 times, waited 0 times
+2026-12-26T11:33:27Z used 12503228416, moved out 39 times, waited 0 times
+2026-12-26T11:38:29Z used 12723867648, moved out 39 times, waited 0 times
+2026-12-26T11:43:32Z used 12653592576, moved out 40 times, waited 0 times
+2026-12-26T11:48:35Z used 12556300288, moved out 41 times, waited 0 times
+2026-12-26T11:53:37Z used 12707463168, moved out 41 times, waited 0 times
+2026-12-26T11:58:40Z used 12583403520, moved out 42 times, waited 0 times
+2026-12-26T12:03:42Z used 12712550400, moved out 42 times, waited 0 times
+2026-12-26T12:08:45Z used 12581269504, moved out 43 times, waited 0 times
+2026-12-26T12:13:47Z used 12692058112, moved out 43 times, waited 0 times
+2026-12-26T12:18:50Z used 12546244608, moved out 44 times, waited 0 times
+2026-12-26T12:23:53Z used 12652589056, moved out 44 times, waited 0 times
+2026-12-26T12:28:01Z end: 45 times pages were moved out early, 0 times the training had to wait
