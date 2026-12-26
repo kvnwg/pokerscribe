@@ -179,6 +179,8 @@ pub struct Job {
     /// Other searchers on the same file, played on the same rivers. Their values come after the three [`WAYS`], and the difference of
     /// each to today's search after the three [`PAIRS`].
     pub others: Vec<Over<dyn Strategy + Send + Sync>>,
+    /// And others that are given the other player's real chances of every hand, as the third way is. They come last.
+    pub told: Vec<Over<dyn Strategy + Send + Sync>>,
     pub five: Five,
     /// Who the weak players are: a seed of the exam's own ranges.
     pub players: u64,
@@ -278,7 +280,7 @@ impl Job {
         let (mine, _) = said(start, HERO, &hands, file);
         // The hands that search is told and those it is scored on come from two sets of draws.
         let asked = |set: u64| Weak::new(agent.clone(), self.draws, mix(mix(self.seed, 0x7472_7574 + set), deal));
-        let (told, real) = (asked(0), asked(1));
+        let (first, real) = (asked(0), asked(1));
         let ((theirs_told, a), (theirs, b)) = match &self.five {
             Five::Strong(s) => {
                 let x = said(start, other, &hands, s);
@@ -286,7 +288,7 @@ impl Job {
             }
             Five::Weak(_) => {
                 let of = |w: &Weak| reach(start, other, &hands, &|before, action, now| w.chances(before, action, &hands.list, now));
-                (of(&told), of(&real))
+                (of(&first), of(&real))
             }
         };
         let mut given = TableRanges::uniform(start.num_players());
@@ -295,7 +297,8 @@ impl Job {
             all.fill(0.0);
             hands.combos.iter().zip(weights).for_each(|(&c, &w)| all[c] = w);
         }
-        let (guess, truth) = (self.over.beside(None), self.over.beside(Some(Arc::new(given))));
+        let given = Arc::new(given);
+        let (guess, truth) = (self.over.beside(None), self.over.beside(Some(Arc::clone(&given))));
         let plain = Asked(&**file);
         let strong;
         let them: &dyn Moves = match &self.five {
@@ -305,7 +308,8 @@ impl Job {
             }
             Five::Weak(_) => &real,
         };
-        let others: Vec<_> = self.others.iter().map(|o| o.beside(None)).collect();
+        let told = self.told.iter().map(|o| o.beside(Some(Arc::clone(&given))));
+        let others: Vec<_> = self.others.iter().map(|o| o.beside(None)).chain(told).collect();
         let mut ways: Vec<&dyn Moves> = vec![&plain, &guess, &truth];
         ways.extend(others.iter().map(|o| o as &dyn Moves));
         let pairs: Vec<(usize, usize)> = PAIRS.into_iter().chain((WAYS.len()..ways.len()).map(|w| (w, 1))).collect();

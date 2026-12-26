@@ -57,9 +57,27 @@ fn rivers(over: Arc<Over<dyn Strategy + Send + Sync>>, five: Five, numbers: u64,
 
 /// The same with other searchers on the same rivers, by their options.
 fn beside(over: Arc<Over<dyn Strategy + Send + Sync>>, others: &[&str], five: Five, numbers: u64, draws: u64) -> Vec<River> {
-    let others = others.iter().map(|o| over.other(&Named::parse(&format!("streets=river&iters=100/200&{o}@")).unwrap()).unwrap()).collect();
-    let job = Job { over, others, five, players: 1_316_660, seed: 1_316_660, hands: 20, draws, rare: 0.002 };
+    beside_and_told(over, others, &[], five, numbers, draws)
+}
+
+/// And with others that know the real chances of the other player's hands.
+fn beside_and_told(over: Arc<Over<dyn Strategy + Send + Sync>>, others: &[&str], told: &[&str], five: Five, numbers: u64, draws: u64) -> Vec<River> {
+    let all = |x: &[&str]| x.iter().map(|o| over.other(&Named::parse(&format!("streets=river&iters=100/200&{o}@")).unwrap()).unwrap()).collect();
+    let (others, told) = (all(others), all(told));
+    let job = Job { over, others, told, five, players: 1_316_660, seed: 1_316_660, hands: 20, draws, rare: 0.002 };
     (0..numbers).flat_map(|n| job.row(n).unwrap().rivers).collect()
+}
+
+#[test]
+fn a_searcher_that_is_told_the_hands_is_the_third_way() {
+    let five = Five::Strong(Arc::new(Cards { turned: true }));
+    let all = beside_and_told(over("&blind=0.2"), &["blind=0.2"], &["blind=0.2", "anchor=1&blind=0.2"], five, 3, 1);
+    assert!(all.len() >= 3, "{}", all.len());
+    for r in &all {
+        let v = &r.worked.values;
+        assert_eq!((v.len(), v[3], v[4]), (6, v[1], v[2]));
+    }
+    assert!(all.iter().any(|r| r.worked.values[1] != r.worked.values[2] && r.worked.values[5] != r.worked.values[2]));
 }
 
 #[test]
