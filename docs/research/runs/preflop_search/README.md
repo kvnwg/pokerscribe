@@ -529,6 +529,8 @@ Every row of what follows is in `results/big.tar.xz` (the learners' own files an
 
 ## Part 8. The same patch for the next file, `five`
 
+**READY TO START (26 December 2026, 17:21 UTC).** The command is under "The command" below, the bars under "The rule". Nothing is counted yet.
+
 **Why.** The next full-size file has the tree `five` (`../shared_tree/`): two more re-raises before the flop, and one set of answers after the flop for all lines with the same players, last raiser and money. The patch of part 7 is for `big-tree` only. This part gets the patch maker ready, so that it can start the minute the file is there.
 
 **It runs, on two lab files (26 December, 14:20 UTC).** `five` with 20 card groups on every street, and with 1,000 on the flop, each trained for 6 minutes here (`../shared_tree/spec.py`). List, tables of the flops, training, and the patched file at a weak table all went through without a change to the maker.
@@ -574,13 +576,13 @@ That makes 3 x 1 x 2 = 6 worlds, as before.
 
 **Does it work on a `five`? Yes, on a lab file** (practice, 16:55 UTC). The file has `five`'s sizes before the flop, a small tree after it, 60 card groups and 25 minutes of training. The patch was trained for 20 minutes with the sizes above. Learners with many sizes only before the flop, a million hands, 2 trainings, `tiny-first` on both sides, bb/100:
 
-| How they play | From the plain file | From the patched file |
-| --- | --- | --- |
-| As learned | 120 ± 8 (+114, +126) | **22 ± 5** (+17, +27) |
+| How they play | From the plain file | From the patched file | With `big-tree`'s foreign sizes in the training instead |
+| --- | --- | --- | --- |
+| As learned | 120 ± 8 (+114, +126) | **22 ± 5** (+17, +27) | 25 ± 5 |
 
 - **About four fifths of the hole before the flop is gone,** with a short training. On `big-tree` it was 389 to 20.
 - **With many sizes everywhere this lab file says nothing about the patch:** after a million hands the learner wins 497 ± 7 from it, because its tree after the flop is so small. That is the lab file's fault, not `five`'s.
-- With `big-tree`'s foreign sizes the training is slower here (42 instead of 56 million rounds in the same 20 minutes) and less settled (regret 5.2 instead of 3.2).
+- **The two lists of foreign sizes do equally well against him.** The new one was chosen by reason, before this figure: `big-tree`'s sizes are never met in a re-raise here. It also trains faster (56 instead of 42 million rounds in the same 20 minutes) and settles sooner (regret 3.2 instead of 5.2).
 
 ### The rule for a patch of a new file
 
@@ -614,7 +616,7 @@ setsid nohup bash docs/research/runs/preflop_search/next.sh all > "$OUT.txt" 2>&
 
 - **It builds, makes the patch, plays every question and reads the rule.** What is there isn't done again, so the same command goes on after a stop. The last line says `THE PATCH PASSES`, `DOES NOT PASS`, or `isn't judged yet`.
 - **The patch is a piece of our bot.** It lies in `OUT/patch` and never goes into the repository. The rows of the checks may.
-- **Tried from end to end in miniature** on the lab file (15:23 to 15:38 UTC): every step ran, and the reading refused a yes from so few hands. The trial found one mistake, now mended: the plain file had a name that the learner's program can't read.
+- **Tried from end to end in miniature** on the lab file, twice, the second time from one start with the building in it (16:57 to 17:20 UTC): every step ran, and the reading refused a yes from so few hands. The first trial found one mistake, now mended: the plain file had a name that the learner's program can't read. What was not tried: the real file, and more than 256 card groups on the turn (they are read by the same lines of code as the 1,000 on the flop, which were).
 
 **Times on 4 cores.** Part 7's own, measured on `big-tree`; for `five` they are estimates. Its training rounds take about 1.4 times as long.
 
