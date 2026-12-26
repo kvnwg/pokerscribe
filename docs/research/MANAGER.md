@@ -2,7 +2,7 @@
 
 The manager session's working notes: who does what, the standing rules, and what is open. A
 new manager session starts here instead of from the old session's history. Keep it short:
-history belongs in `experiments.md`, not here. Updated 26 Dec 2026, 11:05 UTC.
+history belongs in `experiments.md`, not here. Updated 26 Dec 2026, 11:36 UTC.
 
 ## Standing rules (Kevin)
 
@@ -70,6 +70,10 @@ history belongs in `experiments.md`, not here. Updated 26 Dec 2026, 11:05 UTC.
 - **Branches that carry the same code drift apart** (added 25 Dec 2026). Two helpers' branches had taken a new rule of the council before its last
   repair, and played an older variant for half a day (3 of 20 sessions differ). So whoever starts a counted run says which commit it
   was built from, and the manager's message about a change in `engine/` goes to everybody who plays it.
+
+- **What the manager needs lies in the repository** (added 26 Dec 2026). At 11:19 UTC its container was replaced in the middle of a turn, and everything outside the
+  repository was gone: watchers, merger, notes, a finished edit that waited for a merge, and 20 minutes of a test. The helpers' machines went on. So the watchers and the merger
+  are in `tools/manager/` now, an edit is pushed as soon as it is made, and a test that plays here writes its rows to the branch like everybody's.
 
 ## Using tokens well
 

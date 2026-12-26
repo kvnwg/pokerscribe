@@ -228,8 +228,8 @@ def made(steps, monkeypatch):
     steps.dirty = ""
     monkeypatch.setattr(steps.STEPS.b, "subprocess", SimpleNamespace(run=lambda *_, **__: SimpleNamespace(stdout=steps.dirty)))
     monkeypatch.setattr(type(steps.STEPS), "holds", staticmethod(lambda env, run, file, size: size in (16501669795, 5881958700)))
-    said = steps.ahead(steps.conf)
-    assert said.count("sources match; the bucket has R4 and big-tree") == 2 and said.endswith("Nothing is chosen and nothing is launched")
+    said = steps.ahead("1.40", "1.70", steps.conf)       # today's prices, under the plan's: the plan's stay
+    assert said.count("sources match; the bucket has R4 and big-tree; reckoned at $1.") == 2 and said.endswith("Nothing is chosen and nothing is launched")
     assert "tree `five`" in said and "cap $6.50" in said and "tree `wide`" in said and "cap $7.50" in said
     return steps
 
@@ -237,17 +237,39 @@ def made(steps, monkeypatch):
 @pytest.mark.parametrize("f", [FIVE, WIDE], ids=lambda f: f["form"])
 def test_both_are_made_ahead_and_one_word_chooses(made, f):
     name, x, path = f["form"], MC.FORMS[f["form"]], os.path.join(made.conf, "cloud-one-tree-1.env")
-    assert not os.path.exists(path) and MC.form()["form"] is None        # the repo's own form stays as it is
-    assert made.ahead(made.conf)            # again, after a pull
+    repo = MC.form()
+    assert not os.path.exists(path)
+    assert "NO LAUNCH" not in made.ahead("1.40", "1.70", made.conf)        # again, after a pull
     assert made.choose(name, "a page", made.conf) == f"CHOSEN: {MC.say(f)}, cap ${x['cap']:.2f}, from a page"
     s = cloud.load(path, environ={}, require_file=True)
     assert s.problems(for_launch=False) == [] and (s.RUN_NAME, s.PROJECT, s.BUCKET, float(s.BUDGET_USD)) == ("one-tree-1", "p", "bucket-b", x["cap"])
     assert {k: str(s.values[k]) for k in MC.env(f)} == {k: str(type(s.values[k])(v)) for k, v in MC.env(f).items()}
     assert s.TRAINER_CONFIG == os.path.join(made.conf, "one-tree-1-launch.json") and json.load(open(s.TRAINER_CONFIG)) == MC.launch(f)
-    for again in (lambda: made.ahead(made.conf), lambda: made.choose("five", "a page", made.conf)):
+    for again in (lambda: made.ahead("1.40", "1.70", made.conf), lambda: made.choose("five", "a page", made.conf)):
         with pytest.raises(SystemExit, match="Stop"):
             again()
-    assert MC.FORM.endswith("form.json") and MC.form()["form"] is None and made.STEPS.b.PLAN == "one-tree-full.json"
+    assert MC.form() == repo and made.STEPS.b.PLAN == "one-tree-full.json"       # the repo's own form stays as it is
+
+
+def test_todays_prices_go_into_the_settings_and_too_high_a_price_stops_the_launch(made):
+    said = made.ahead("1.47", "1.80", made.conf).splitlines()
+    assert said[0].endswith("reckoned at $1.470 an hour") and "NO LAUNCH" in said[1] and "more than $1.74" in said[1]
+    env = {x: made.STEPS.env(os.path.join(made.conf, f"one-tree-1-{x}")) for x in ("five", "wide")}
+    assert (float(env["five"]["SPOT_PRICE_PER_HOUR"]), float(env["wide"]["SPOT_PRICE_PER_HOUR"])) == (1.47, 1.80)
+    with pytest.raises(SystemExit, match="more than .1.74"):
+        made.choose("wide", "a page", made.conf)
+    for two in (("0", "1.7"), ("145", "171")):
+        with pytest.raises(SystemExit, match="two prices"):
+            made.ahead(*two, made.conf)
+    made.choose("five", "a page", made.conf)
+    assert made.STEPS.env(made.conf)["SPOT_PRICE_PER_HOUR"] == "1.470000"
+
+
+def test_the_result_is_read_for_the_tree_that_was_chosen(made, monkeypatch):
+    seen, repo = [], MC.form()
+    monkeypatch.setattr(made.STEPS, "result", lambda folder, conf: seen.append((folder, MC.form()["form"], made.STEPS.env(conf)["RUN_NAME"])) or "DONE")
+    made.choose("wide", "a page", made.conf)
+    assert made.result("down", made.conf) == "DONE" and seen == [("down", "wide", "one-tree-1")] and MC.form() == repo
 
 
 def test_choosing_stops_with_an_error_so_that_the_launch_behind_it_doesnt_run(made, monkeypatch):
@@ -282,7 +304,7 @@ def test_without_the_bucket_or_the_trees_nothing_is_ready(steps, monkeypatch):
         steps.choose("five", "a page", steps.conf)
     monkeypatch.setattr(type(steps.STEPS), "holds", staticmethod(lambda *_: False))
     with pytest.raises(SystemExit, match="five: NOT READY.*ISN'T IN THE BUCKET"):
-        steps.ahead(steps.conf)
+        steps.ahead("1.40", "1.70", steps.conf)
 
 
 def test_a_line_that_the_settings_lack_is_no_quiet_loss(steps):
@@ -405,6 +427,42 @@ def test_the_exams_chance_follows_the_lead_that_is_left_and_the_worst_weak_kind(
     assert "FAILS" in capsys.readouterr().out
 
 
+def test_the_finer_cards_are_read_over_both_machines_and_five_gets_the_share_that_is_left(tmp_path, monkeypatch, capsys):
+    spec = importlib.util.spec_from_file_location("one_tree_condition4", os.path.join(FOLDER, "condition4.py"))
+    R = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(R)
+    assert (R.LEAST, R.BEFORE) == (0.5, 1.26)
+    # `five`: its own lead times what finer cards leave of `wide`'s, never more than all of it, never under nothing.
+    assert R.for_five((0.9, 0.12), (0.63, 0.16)) == pytest.approx((0.45, 0.129), abs=1e-3)
+    assert R.for_five((0.9, 0.12), (1.5, 0.16)) == (0.9, 0.12) and R.for_five((0.9, 0.12), (-0.2, 0.16))[0] == 0
+
+    def machine(name, lead):
+        out = tmp_path / name
+        out.mkdir()
+        for table in (*R.L.BOTH, *R.L.WEAK):
+            for tree, more in (("wide", lead), ("mwi", 0.0)):
+                rows = [more + (0.1 if i % 2 and tree == "wide" else 0.0) for i in range(40)]
+                (out / f"{table}-final-{tree}.jsonl").write_text(json.dumps({"arm": "160", "illegal": 0, "seed": 1, "rows": rows}) + "\n")
+        return str(out)
+    a, b, low = machine("a", 1.0), machine("b", 0.6), machine("low", 0.1)
+    monkeypatch.setattr(R.C, "chance", lambda figs, left, repeats, rng: R.C.Counter(adopt=0.9 if figs["strangers"][0] * left > 0.3 else 0.2))
+    R.main([a, b])
+    said = capsys.readouterr().out
+    assert "| among strangers | **+0.85 ± 0.20** | +1.05 ± 0.01 | +0.65 ± 0.01 |" in said and "over 2 machines, 0.5 is asked for: HOLDS" in said
+    assert "Condition 5, `wide`: chances.py strangers=+0.85±0.20 formula=+0.85±0.20" in said and "HOLDS. It means" in said
+    R.main([low])       # one machine alone: the luck of its trainings is in the error
+    said = capsys.readouterr().out
+    assert "+0.15 ± 0.20 among strangers over 1 machine, 0.5 is asked for: FAILS" in said and "FAILS. It means" in said
+    five = ["five=+0.90±0.12", "formula=+0.10±0.20", "amateur=-0.30±0.20", "learned=+0.50±0.20"]
+    R.main([a, b, *five])
+    assert "Condition 5, `five`: chances.py strangers=+0.61±0.16 formula=+0.10±0.20 amateur=-0.30±0.20" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="five and formula"):
+        R.main([a, b, five[0]])
+    os.remove(os.path.join(b, "folk-final-wide.jsonl"))
+    with pytest.raises(SystemExit, match="NOT READ: rows are missing for weak tables, folk"):
+        R.main([a, b])
+
+
 def test_a_rehearsal_that_fails_takes_its_programs_with_it():
     """On 26 December 2026 the trainer of a failed dry run went on beside the next try, on a machine with room for one."""
     code = """
@@ -431,3 +489,86 @@ sys.exit(1)
             return
         time.sleep(0.1)
     raise AssertionError("the trainer's stand-in is still running")
+
+
+# --- the exam and the check for holes: two pages from the training's record ------------------------------------------
+
+BYTES = {"five": 10_996_000_000, "wide": 22_760_000_000}
+
+
+@pytest.fixture
+def trained(made, tmp_path, monkeypatch):
+    """A training that has ended, its small results on the Mac, and pages of their own for what is written."""
+    def of(name, words="DONE. For the exam: x"):
+        made.choose(name, "a page", made.conf)
+        files = [{"file": f"one-tree-{n}.bps", "bytes": BYTES[name] + n, "sha256": f"{n % 10}" * 64} for n in MC.AT]
+        down = tmp_path / "down"
+        down.mkdir(exist_ok=True)
+        (down / "s1b-bp2-summary.json").write_text(json.dumps({"complete": True, "training": {"files": files}}))
+        monkeypatch.setattr(made.STEPS, "result", lambda *_: words)
+        return str(down), files[-1]
+    (tmp_path / "holes").mkdir()
+    monkeypatch.setattr(made.exams, "NEW_FILE", str(tmp_path / "new_file.json"))
+    monkeypatch.setattr(made, "HOLES", str(tmp_path / "holes" / "steps.json"))
+    made.of = of
+    return made
+
+
+@pytest.mark.parametrize("name", ["five", "wide"])
+def test_the_exam_and_the_check_for_holes_get_the_file_from_the_record(trained, tmp_path, monkeypatch, name):
+    down, last = trained.of(name)
+    assert f"{last['bytes']:,} bytes" in trained.pages(down, conf=trained.conf)
+    cfg = trained.exams.two_councils()          # as the exam's own kit makes it, from the page
+    assert cfg["files"][name] == {**last, "cards": "k200", "read": "never-all-in+near-all-in+tiny-first"} and trained.exams.READ_NOW == cfg["files"][name]["read"]     # as our best bot reads since 26 December
+    assert {name, f"{name}-council"} <= set(cfg["rows"]) and cfg["rows"][name]["best"] == trained.exams.BEST and cfg["rows"][f"{name}-council"]["through"] == name
+    # The check for holes asks what the exam asks, on a machine where it fits.
+    job = trained.exam.Job(json.loads(json.dumps(cfg)), str(tmp_path / "job"), text="", blueprint="/bin/blueprint")
+    job.threads, said = 64, {}
+    monkeypatch.setattr(job, "run_one", lambda what, cmd, **more: said.update(cmd=[str(c) for c in cmd]) or (_ for _ in ()).throw(trained.exam.Failed("enough")))
+    w, fixed = job.where(name), job.where("r-plus")
+    game = {"buckets": [200, 200, 200], "actions": 60949741, "groups": 1} if name == "five" else None
+    monkeypatch.setattr(trained.exam, "game_of", lambda path: game if path == w["path"] else {})
+    monkeypatch.setattr(trained.exam.os.path, "getsize", lambda path: {w["path"]: last["bytes"], fixed["path"]: 5881958696}[path])
+    needs = trained.exam.own_tree_needs(w["path"], fixed["path"])
+    monkeypatch.undo()
+    with open(tmp_path / "holes" / "steps.json") as f:
+        s = json.load(f)["steps"][0]
+    job.run_one = lambda what, cmd, **more: said.update(cmd=[str(c) for c in cmd]) or (_ for _ in ()).throw(trained.exam.Failed("enough"))
+    with pytest.raises(trained.exam.Failed):
+        job.respond(name, needs["times"])
+    fill = {"{program:blueprint}": "/bin/blueprint", "{file:%s}" % name: w["path"], "{cards:%s}" % name: w["cards"], "{scratch}/answer.bps": os.path.join(job.work, "answer.bps"), "{threads}": "64"}
+    assert [fill.get(x, x) for x in s["runs"][0]["cmd"]] == said["cmd"] and abs(s["gb"] - needs["gb"]) < 0.1
+    assert s["limit"] * 60 >= needs["seconds"] - 10 and s["expects"] < s["minutes"] < s["limit"]
+
+
+def test_the_check_for_holes_is_a_whole_job(trained, tmp_path, monkeypatch):
+    down, last = trained.of("five")
+    trained.pages(down, conf=trained.conf)
+    for x in ("cloud-one-tree-holes.env.example", "readers.py"):
+        shutil.copy(os.path.join(FOLDER, "holes", x), tmp_path / "holes")
+    spec = importlib.util.spec_from_file_location("holes_prepare", os.path.join(kit.RUNS, "exam", "after", "prepare.py"))
+    P = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(P)
+    P.job(str(tmp_path / "holes"))
+    (tmp_path / "mac").mkdir()
+    (tmp_path / "mac" / P.OLD).write_text("PROJECT=p\nBUCKET=bucket-b\nSERVICE_ACCOUNT=a@b\n")
+    assert P.settings(str(tmp_path / "mac")) == "ready: br6" and "together about 93 minutes and $2.71, cap $5.00" in P.price()
+    s = cloud.load(str(tmp_path / "mac" / "cloud-one-tree-holes.env"), environ={}, require_file=True)
+    assert s.problems(for_launch=False) == [] and (s.RUN_NAME, s.MACHINE_TYPE, float(s.BUDGET_USD)) == ("one-tree-holes", "c4a-standard-64", 5.0)
+    assert s.values["REUSE_ARTIFACTS"] == [f"one-tree-1:{last['file']}"] and s.values["TRAINER_FILES"] == ["~/abstraction/k200"]
+    assert float(s.TRAINER_MEMORY_GB) >= json.load(open(tmp_path / "holes" / "steps.json"))["steps"][0]["gb"] and s.disk_needed_gb() <= int(s.DISK_SIZE_GB)
+    (tmp_path / "after-br6.json").write_text(json.dumps({"state": "done", "tries": 1, "seconds": 4000}))
+    for won, word in ((6.1, "No hole"), (6.3, "A HOLE")):
+        (tmp_path / "after-br6--answer.jsonl").write_text(json.dumps({"iterations": 7460000000, "train_seconds": 4000.0, "value": {"bb_per_100": won, "std_err": 0.4}}))
+        assert word in P.result(str(tmp_path))
+
+
+def test_no_page_without_a_training_that_is_done_or_against_a_doubt(trained):
+    down, _ = trained.of("five", "NOT FINISHED")
+    with pytest.raises(SystemExit, match="the training isn't done"):
+        trained.pages(down, conf=trained.conf)
+    trained.STEPS.result = lambda *_: "DONE. For the exam: x\nNO EXAM before the manager has seen this: why"
+    with pytest.raises(SystemExit, match="the manager looks at that first"):
+        trained.pages(down, conf=trained.conf)
+    assert not os.path.exists(trained.HOLES) and not os.path.exists(trained.exams.NEW_FILE)
+    assert trained.pages(down, "the manager, 18:10 UTC: go on", trained.conf).startswith("wrote")

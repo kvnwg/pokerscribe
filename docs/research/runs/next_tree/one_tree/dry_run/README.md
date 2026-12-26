@@ -1,6 +1,22 @@
-# The dry run of the one tree's training ($0, 26 December 2026, 06:51 to 07:46 UTC)
+# The dry runs of the one tree's training ($0, 26 December 2026)
 
-**This page is `six`'s run, and `six` is out since 09:10 UTC** (`../README.md`, top). The runs with `wide` and with `five` are done on another machine since 10:45 UTC, so that the finer-cards test here goes on without a break:
+| Tree | Where | Result |
+| --- | --- | --- |
+| **`wide`, from start to end** | The other machine, commit `3766daaef42a57dc97c97ec8dbf9d365e6841ff1`, 10:59 to 11:09 UTC | **Passed** |
+| **What comes after `wide`'s training** (small form, the exam's tables, BR6) | There, 11:09 to 11:12 | **Passed** |
+| **`five`, the short start** | Here at 10:49 and there at 11:13 | **Passed, both** |
+| `five`, from start to end | There, since 11:13 | Running. Only a launch with `five` needs it |
+| `six`, from start to end | Here, 06:51 to 07:46 | Passed. That tree is out since 09:10 (`../README.md`, top) |
+
+I have looked over the other machine's reports myself (11:15 UTC); they lie on its branch, `claude/exam-thinker-lines-5`, in `dry_run/reports/`, and `wide`'s is in `report.json` here too. What they show:
+
+- **`wide`:** the tree that was asked for, no line shared, 26,545,710 decision points, the same as in `../counts.txt`. The first machine was stopped as Google stops a Spot machine, at round 174,246. The second one had an empty disk and went on at that very round. Files after 160,000, 300,000 and 440,000 rounds, each with its matches and fcpa6. The last file didn't get through at first and went up at the next start. The outcome is `trained`.
+- **After it:** the small form gives the same file back byte for byte (974,940,372 bytes, small 115,634,660), both forms play the same hands, and the exam's three tables and BR6 run with it.
+- **`five`:** 425,336,075 places with the small card tables, as reckoned, and it goes on at round 40,000 in a folder that has only the bucket's files.
+
+**None of this says how strong or how fast the real run is.** The files had minutes of training and 5 card groups.
+
+**Since that commit nothing has changed that is built or run on the rented machine.** `../LAUNCH.md`, part B, point 6, has the command that shows it. #424 changed only the home bot and the Python door.
 
 ## The dry runs on another machine: the commands
 
@@ -24,15 +40,23 @@ tail -3 ~/one-tree-dry/reports/steps.txt
 
 **The first try stopped at step 1 (10:47 UTC), and that was the script's fault, not the kit's:** it asked `abstraction-build check` as well, which also tests how finely single hands are told apart. Tables with only 5 groups can't pass that (7 of 20 checks fail, here too). The tables themselves were the right ones. Mended at 10:49 UTC.
 
-**The second try stopped in step 2 (10:53 UTC), and that was the rehearsal's numbers, not the kit:** the other machine trains 5,617 rounds a second with these small tables, about three times as many as this one, so the 20 seconds in which the speed is read ended behind the first file (74,003 rounds, the file stood at 60,000). Now the three files stand at 160,000, 300,000 and 440,000, for `wide` and for `five`. The same report found that a rehearsal that fails left its trainer running. It now takes its programs with it, with a test. Mended at 10:57 UTC. **Step 1 isn't done again:** the same command goes on with step 2.
+**The second try stopped in step 2 (10:53 UTC), and that was the rehearsal's numbers, not the kit:** the other machine trains 5,617 rounds a second with these small tables, about three times as many as this one, so the 20 seconds in which the speed is read ended behind the first file (74,003 rounds, the file stood at 60,000). Now the three files stand at 160,000, 300,000 and 440,000, for `wide` and for `five`. The same report found that a rehearsal that fails left its trainer running. It now takes its programs with it, with a test. Mended at 10:57 UTC. The same command went on. It built the program again first, because #423 had come in with the merge.
 
 **Step 4 has passed here at 10:49 UTC as well,** in 140 seconds: 425,336,075 places, gone on at round 40,000 in a folder with only the bucket's files (`start-five.json`). My first version of `start.py` gave the trainer an empty list of files to write, and it refused; that is mended too.
 
-**The kit closes after step 4.** Step 5 is the whole run that `LAUNCH.md` asks for before a launch with `five`. It was planned for the afternoon here; there it is done sooner.
+**The kit has closed after step 4** (11:15 UTC). Step 5 is the whole run that `LAUNCH.md` asks for before a launch with `five`.
+
+**The last look, only if the engine or the job's code changes before the launch.** A checkout of the commit that will be launched, the same folder, and the tree's name behind it. It builds the program again if anything under `engine` has changed, runs that tree from start to end, and ends with `THE LAST LOOK HAS PASSED`, the tree and the commit. About 15 minutes (`wide`'s whole run took 10 there, a build 2):
+
+```
+setsid nohup bash docs/research/runs/next_tree/one_tree/dry_run/elsewhere.sh ~/one-tree-dry five > ~/one-tree-dry-last.txt 2>&1 < /dev/null &
+```
 
 **Where the reports go:** the folder `~/one-tree-dry/reports` (small texts), into `docs/research/runs/next_tree/one_tree/dry_run/reports/` of your own branch, please once after step 4 and once at the end. After a `FAILED` right away. Then `~/one-tree-dry` can go.
 
-**Passed with `six`, from start to end, on the second try.** The first try found a real fault, which would have cost the whole training after a Spot stop (below). It is mended and tested.
+## The run with `six`, here, 06:51 to 07:46 UTC
+
+**Passed from start to end, on the second try.** The first try found a real fault, which would have cost the whole training after a Spot stop (below). It is mended and tested.
 
 The whole job ran on the real engine (`claude/shared-tree-1`, commit 4354ad421) under the real cloud supervisor, in a container with 4 threads. The program was built from the very bytes that `tools/cloud` uploads, with its command.
 
@@ -43,7 +67,7 @@ python3 docs/research/runs/next_tree/one_tree/dry_run/rehearse.py --root DIR --t
 bash docs/research/runs/next_tree/one_tree/dry_run/after.sh DIR K5
 ```
 
-## The training
+### The training
 
 | Step | What happened |
 | --- | --- |
@@ -56,7 +80,7 @@ bash docs/research/runs/next_tree/one_tree/dry_run/after.sh DIR K5
 
 `report.json` has all of it.
 
-## What comes after the training
+### What comes after the training
 
 | Step | What happened |
 | --- | --- |
@@ -65,7 +89,7 @@ bash docs/research/runs/next_tree/one_tree/dry_run/after.sh DIR K5
 | The exam's tables | `formula`, `amateur` and a strong one, with the file alone and with today's safer council on top, each in both forms. The same results in both forms, no illegal move |
 | BR6 | 400,000 rounds against the last file. It trained every line by itself: 383,393,056 situations, exactly those of the tree without sharing (`exact_places` in `../counts.txt`), not the 280,040,186 of the file |
 
-## Memory, measured here
+### Memory, measured here
 
 | | Measured | What the plan reckons with |
 | --- | --- | --- |
@@ -73,7 +97,7 @@ bash docs/research/runs/next_tree/one_tree/dry_run/after.sh DIR K5
 | One process of the matches, four threads | 2.97 GB with a 1.2 GB file | 4.7 GB |
 | fcpa6 and off6 | 2.39 GB | |
 
-## The first try: failed at 06:41 UTC, and rightly
+### The first try: failed at 06:41 UTC, and rightly
 
 It ran with `rich6`, which was then the first choice. Machine 2 started with an empty disk and refused to go on:
 
@@ -81,9 +105,8 @@ It ran with `rich6`, which was then the first choice. Machine 2 started with an 
 
 A saved state of a shared tree is worth nothing without this small file, and it wasn't on the list of what goes to the bucket. The real machine keeps its disk after most Spot stops, but not after all of them. **Now it is on the list** (`ARTIFACT_PATTERNS` in `../cloud-one-tree-1.env.example`, tested), and the rehearsal takes its list from that same file.
 
-## What this dry run doesn't show
+## What these dry runs don't show
 
-- **`wide` hasn't had a run of its own with this kit.** The next tree's kit had one with `wide` (`../../full_size/dry_run/`), and the tests say that this kit asks for the same training.
 - **The cut at the cap and the kept disk weren't tried again.** That code hasn't changed since the next tree's dry run, which tried both.
 - **The caps and limits of time** were set out of reach, as in every rehearsal. Tests hold them against the plan.
-- **Since this run began (06:51 UTC) the kit's texts have changed, and one number:** for `six` the limits and the cap (slowest speeds 85,000 and 75,000, the end by minute 182, $6.50). `six2` is gone. The tree, the sharing, the machine, the upload list and the job's code are those that ran.
+- **Since `six`'s run began (06:51 UTC) the kit's texts have changed, and one number:** for `six` the limits and the cap (slowest speeds 85,000 and 75,000, the end by minute 182, $6.50). `six2` is gone. The tree, the sharing, the machine, the upload list and the job's code are those that ran.

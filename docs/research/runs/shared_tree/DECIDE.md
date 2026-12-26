@@ -69,6 +69,8 @@ Every figure is `six` minus `wide`, both after 160 minutes, on the same cards. T
 - **`six` then has two machines, and its rule asks for three. So its long test gets no answer,** its figures are only shown. The quick test has already taken it out.
 - **`six-nearest` is dropped too** (the manager, 09:38, before a hand of it was played): the first raise to 6 is out for good after the quick test and the learners' look (`GAIN.md`). `readings.sh` isn't played. So nothing is left of `six` but its long rows, which are only shown.
 
+**Point 5 for `five`: who plays it, written at 11:00 UTC before a hand that counts.** `habits_long.sh` on machines 2, 3 and 4, with main's own program (242b9a527 has the habits and the shared trees), 60 table numbers of 500 hands on each file, the same cards for both. Read by `habits_long.py`. Tried on machine 1's young files with 4 table numbers, so the direction there has been seen (re-raises +1.7 from today's tree, -0.6 from `five`). The rule was fixed at 08:16, before that. **All that is needed for the last step stands on [`LAST_WORD.md`](LAST_WORD.md),** still empty.
+
 **Which tree is proposed, in this order:**
 
 1. **`six`,** if it holds all five points, has no weak kind under -1 against today's tree, and the quick test doesn't take the 6 out.
@@ -205,3 +207,4 @@ The trainings: nothing else may run beside them, the trainings go by the clock. 
 - **Quick test:** `PLAN.md`'s S = 1,319,041 + 12 (M - 1): trainings `six` S+10 and `five` S+11, both held until now. Cards as in `PLAN.md`.
 - **Readings:** the cards of the test they stand beside. If the run on fresh cards is needed, machine M (2 to 4) takes S = 1,319,092 + 4 (M - 2): deals S, weak tables S+1, fcpa6 S+2, wide-T S+3.
 - 1,319,089 to 1,319,091 are the learners' (`GAIN.md`), 1,319,104 to 1,319,110 held.
+- Point 5: 1,319,092 to 1,319,094 (machines 2 to 4), practice 1,319,111. They had been kept for `six-nearest`'s fresh cards, which are not played any more.
