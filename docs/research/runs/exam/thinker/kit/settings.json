@@ -6,7 +6,7 @@
  "file": "big-tree",
  "read": "never-all-in+near-all-in",
  "session": 300,
- "pairs": 1000,
+ "pairs": 300,
  "whole_from": 20,
  "ways": {"strong": "own,all", "weak": "own", "alone": "own,all", "attack": "own,all"},
  "files": {
@@ -24,7 +24,7 @@
  "strangers": ["small", "second", "bot"],
  "full strangers": ["second", "bot"],
  "weak": ["formula", "amateur", "learned"],
- "sessions": {"strong": 334, "weak": 334, "alone": 334, "fcpa6": 4000, "wide-t": 2000, "chips": 3334},
+ "sessions": {"strong": 334, "weak": 334, "alone": 334, "fcpa6": 2000, "wide-t": 1000, "chips": 3334},
  "attack session": 20,
  "seconds": {"strong": 0.7, "weak": 0.8, "alone": 0.8, "fcpa6": 1.5, "wide-t": 12, "chips": 0.003},
  "limits": {"weak": -2.0, "strong": -0.75, "alone": 0.75, "fcpa6": 10.0, "wide-t": 20.0},

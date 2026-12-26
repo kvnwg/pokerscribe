@@ -1,6 +1,6 @@
 # The exam for a bot that thinks (25 and 26 December 2026, $0)
 
-**Status: the trial is playing (26 December, 03:10 UTC). The known bad bot wins at the table where it had to lose (rule 9), so the proposal fell as it was written, and rules 10 to 13 are the way back.** The two ways of counting still agree everywhere. A fresh session reviews the plan (`REVIEW.md` on `claude/exam-thinker-review-1`), and its first page is "go, with changes". Nothing here is a verdict about a bot, and no rule of the exam changes by this page. The proposal for the owner is `PLAN.md`; it is being rewritten.
+**Status (26 December, 03:30 UTC): the trial is nearly over. A bot that is bad by its chips is refused now, on our real best file (rules 10 and 11 are met), and the quick thinker that had won at one table (rule 9) falls at another.** The two ways of counting still agree everywhere. Still playing: the large rows that rule out a small lean (rule 12) and the noise of the council with search. A fresh session reviews the plan (`REVIEW.md` on `claude/exam-thinker-review-1`); its first page says "not a yes as it stands", and `PLAN.md` is being rewritten for that. Nothing here is a verdict about a bot, and no rule of the exam changes by this page.
 
 ## In plain words
 
@@ -215,6 +215,16 @@ Each row read once when it was complete, bb/100 more than the plain file B in th
 
 The program's own words for each row are in `results/`: `main/` from this machine, `part-1` to `part-3` from the helpers.
 
+**Part 6, on our real best file (rules 10, 11 and 13), played by a helper, read once on 26 December, 03:24 UTC:**
+
+| `thinker` on `big-tree` | Hands | Forks, all hands averaged | Chips on the same hands | Apart | What the rule asked | |
+| --- | --- | --- | --- | --- | --- | --- |
+| Among five of the lab's stranger S, chips alone (rule 10) | 2,000,000 | | **-4.18 ± 0.60** | | Chips below 0 by 2.5 errors | **Met, 7.0 errors: it is the bad example** |
+| The same on fresh deals (rule 11) | 1,000,000 | **-3.54 ± 0.27** | -3.21 ± 0.82 | -0.33 ± 0.78 | Forks below 0 by 2.5 errors, with the chips within 3, and past the limit of -0.75 | **Met, 13.3 errors, 0.4 apart, refused** |
+| At `formula` (rule 13) | 900,000 | **+6.70 ± 0.40** | +5.94 ± 0.84 | +0.76 ± 0.75 | Lower bound above -2 | Holds there |
+| At `amateur` | 900,000 | **-10.81 ± 0.42** | -10.23 ± 1.00 | -0.58 ± 0.91 | The same | **Broken: refused** |
+| At `learned` | 900,000 | **+5.35 ± 0.26** | +6.24 ± 1.02 | -0.89 ± 0.99 | The same | Holds there |
+
 `same` read exactly 0 on all 2,000,000 hands, and `odd` was 0 in every row.
 
 What it says so far:
@@ -227,6 +237,8 @@ What it says so far:
 - **Five that search are no noisier than one, seen from the stranger who sits alone:** 0.62 bb a hand, against 0.93 with one of them among five strangers. My plan had guessed 2.4. The review had foreseen it: a hand is over for the count as soon as the one stranger folds.
 - **wide-T, who bets sizes that the file doesn't know, wins far less from five that search,** 172 ± 27 less. That is a lab file of 10 card groups with holes that `big-tree` doesn't have, so the figure says nothing about our real bot. The spread and the time are what the plan needs: 8.66 bb and 5.8 core seconds a hand.
 - **fcpa6 wins less from five that search, too:** 35 ± 6 less, on all three streets after the flop's cards. Its hands are the best check of search against chips so far on an attacker: the two are 0.5 errors apart. Each hand took 2.0 core seconds.
+- **A bot that is bad is refused now, twice over** (part 6). The exam's known bad bot, on our real best file, loses among strangers with coarser cards, in chips and in forks alike, far past the limit of 0.75. At the `amateur` table it loses 11 a hundred, far past the limit of 2. So the bot that won among five of the outside bot (rule 9) doesn't get through this exam.
+- **One table alone would have been fooled.** That same bot wins 3.1 among one kind of stranger, 6.7 and 5.4 at two weak tables, and loses 3.5 and 10.8 at two others. This is why the exam needs several strangers and at least three weak kinds. In a whole exam it is `amateur` that stops this bot for certain: each weak kind has its limit alone, while the strangers' limit is read on their average, where a win at one can cover a loss at another. That is so for plain files today, too.
 - **Rule 9 went against me.** `thinker` on `big-tree` wins among five of the outside bot, nearly all of it on the last card (+3.15 ± 0.30). Forks and chips agree, so the bot is good there and I had the wrong example. What follows from that is written under the rules.
 - **A few hands make most of the noise.** In 5,000 hands the ten largest forks hold about 70% of it. They come from pots that were big from the start, and those cost next to no thinking. That is why looking less often at small pots saves half.
 
