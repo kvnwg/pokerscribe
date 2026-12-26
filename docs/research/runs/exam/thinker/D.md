@@ -1,6 +1,6 @@
 # The next exam: `D`, the bot that thinks on every street but stays near its book
 
-**Status, 26 December 2026, 19:55 UTC: the first page says "ready to adopt, strangers missing" (`RESULTS_D.md`).** Strong files +4.85 ± 0.21, the outside bot alone +3.85 ± 0.30, weak tables +1.33 ± 0.33, no limit broken. No pass yet: our own two strangers still have to play. Who plays what for that stands in `LAST_PAGES.md`. Sixteen free machines, commit b0fd914f9, the first ones since 13:48 UTC. $0.
+**Status, 26 December 2026, 22:10 UTC: `D` has passed, held against `C` (`RESULTS_D.md`).** Strong files +2.11 ± 0.16 over `C`, the three strangers alone +1.94 ± 0.18, weak tables +0.73 ± 0.28, no limit broken. Sixteen free machines and three helpers, commit b0fd914f9, from 13:48 to 22:03 UTC. $0.
 
 In plain words: `D` thinks on the flop, the turn and the river. But if its book almost never makes a move with a hand, `D` doesn't make it either. Among five of the outside bot it won 3.50 ± 0.37 more than the plain file, about twice what `C` wins there (`runs/anchored/full/README.md`). It also holds at the weak tables with the council on top (read at 12:51 UTC, below), so it sits this exam.
 

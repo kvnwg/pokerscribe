@@ -1,6 +1,6 @@
 # The exam of `C`, our best bot thinking on the river: passed
 
-**Status, 26 December 2026, 21:35 UTC: `C` passes.** The whole page was read once at 21:30 UTC, with every row there: by the manager, and here from rows gathered apart from theirs. Both got the same page. Its first line: "passes: adopted on the owner's word". Whether it becomes our best bot is the owner's own decision. $0, 97 core hours on free machines, played from commit 0a654b59c.
+**Status, 26 December 2026, 22:10 UTC: `C` passes, and `D` has beaten it since (`RESULTS_D.md`).** The whole page was read once at 21:30 UTC, with every row there: by the manager, and here from rows gathered apart from theirs. Both got the same page. Its first line: "passes: adopted on the owner's word". Whether it becomes our best bot is the owner's own decision. $0, 97 core hours on free machines, played from commit 0a654b59c.
 
 **In plain words:** our best bot looks its moves up in a book. `C` does the same, but on the last card it stops and thinks. On the same cards it wins clearly more than the bot that doesn't think when strong players sit around it, about 2 big blinds per 100 hands, and about the same among weak ones. Nobody found a way to take more from it.
 
@@ -24,7 +24,7 @@
 
 **What to know:**
 
-- **`D` is read next, and against `C`.** `D` is the same bot, thinking from the flop on. Its last page comes tonight, and because `C` passed, `D` has to win clearly over `C`, not only over the bot that doesn't think (`D.md`).
+- **`D`, the same bot thinking from the flop on, passed half an hour later, held against `C`** (`RESULTS_D.md`): +2.11 ± 0.16 more among strong files.
 - **The bot played without the mend for very big raises,** which came into our best bot at 13:25 UTC, after this exam had begun. Both bots here lack it, so the comparison is fair. The pair was tested with `D` on 26 December: the two do together what each does alone (`D.md`, "`D` with the patch"). With `C` nobody has played the pair.
 - **One thing here isn't exact:** the council's notes come partly from hands in which nobody thinks, because small pots are looked at less often. Measured twice, it can't be seen, but a lean of up to 1.0 bb/100 at the weak tables isn't ruled out (`README.md`, rules 14 and 14b). With such a lean on top `C`'s worst weak table would stand at -1.5, and the limit is -2. A finer count (rule 14c) is running.
 - **The bigger stranger sat in the small form of its file,** as the page says: every number the same, in fewer bytes (`LAST_PAGES.md`).
