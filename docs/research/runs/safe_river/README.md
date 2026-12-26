@@ -141,3 +141,4 @@ bb/100 more than `known=0.01` with 20% "any hand", 9,000 hands, 777 rivers. Atta
 - **Seed 1,319,853**, the same six runs, the same rule word for word. On it stand `known=0.01`, today's search, every form that passed on the first seed, and one new form: **`safe=0.05&known=0.01`**.
 - Why the new one: without `known=`, 5% did a little better than 20% on the first seed. So it is picked after a look, and the first seed can't judge it. If it passes on the fresh seed, that counts as its first pass, not its second: it needs another seed of the block (1,319,854).
 - If no form passes on the first seed, the repeat isn't run.
+- **Added at 16:00 UTC, before any figure of the fresh seed was read:** 5% "any hand" beside `known=0.01` plays on the same fresh cards, only to compare. It isn't up for the rule. My guess: at the tables the two are level again, the learned table a little worse for the safeguard, and the attacker wins about 1 less from it.
