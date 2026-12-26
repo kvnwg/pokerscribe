@@ -503,6 +503,18 @@ Every row of what follows is in `results/big.tar.xz` (the learners' own files an
 - By street, looked at afterwards: +0.05 ± 0.09 before the flop, -0.27 ± 0.16 on the flop, -0.03 ± 0.14 on the turn, -0.26 ± 0.44 on the river. The loss on the river in the first reading (-0.82 ± 0.45) didn't come back at that size.
 - The council itself wins 14.9 ± 1.0 more than the file at these tables, on the plain file.
 
+**A look beside the bars, read at 13:44 UTC: the patch and `tiny-first` together, under the council.** The best bot of today reads with `tiny-first`, and the two readings above were played without it. So all three kinds once more, on fresh tables (from number 300, seed 1,319,024, 8 minutes a kind), with that reading on both sides. It decides nothing. bb/100:
+
+| Kind | Hands | The council more than the file | With `from=1.6` more than the council without it | Less 2 errors |
+| --- | --- | --- | --- | --- |
+| `formula` | 11,400 | +15.4 ± 1.5 | -0.13 ± 0.24 | -0.61 |
+| `amateur` | 11,700 | +18.5 ± 3.0 | -0.06 ± 0.57 | -1.19 |
+| `learned` | 14,400 | +11.1 ± 0.8 | -0.62 ± 0.47 | -1.55 |
+| The three | 37,500 | +15.0 ± 1.1 | -0.27 ± 0.26 | -0.78 |
+
+- **The two mends go together:** no kind reaches down to -2, and the council wins as much as it did without them.
+- Every reading under the council but one lies a little below zero, none of them by 2 errors. So a cost of a few tenths under the council is likely, a cost of 2 is not.
+
 **The last row of question 1, read at 13:17 UTC: the half before the flop is closed.** Learners with many sizes only before the flop, a million hands, 2 trainings, against five of the patched file (`from=1.6`, the file alone, without `tiny-first`), bb/100:
 
 | How they play | From the plain file | From the patched file | Less by |
