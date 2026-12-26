@@ -47,7 +47,11 @@ impl Default for How {
     }
 }
 
-/// One player's hands in the subgame.
+/// A hand's cards in the sweeps: 0 to 51, and two more numbers for the blank hand at the end of every list.
+const CARDS: usize = 54;
+
+/// One player's hands in the subgame. The last one is blank: never held, always blocked. Whoever looks for a hand that isn't in the
+/// list finds it, so that no loop has to ask.
 #[derive(Clone, Debug)]
 pub struct Holder {
     pub seat: usize,
@@ -81,17 +85,17 @@ impl Holder {
         }
         let list: Vec<usize> = (0..NUM_COMBOS).filter(free).filter(|&c| range[c] > 0.0 && range[c] >= prune * top).collect();
         let all: f64 = list.iter().map(|&c| range[c]).sum();
-        let cards: Vec<[Card; 2]> = list.iter().map(|&c| combo_cards(c)).collect();
+        let cards: Vec<[Card; 2]> = list.iter().map(|&c| combo_cards(c)).chain([[52, 53]]).collect();
         let mut place = vec![NONE; NUM_COMBOS];
         list.iter().enumerate().for_each(|(i, &c)| place[c] = i as u16);
         let (key, keys) = match board.len() {
-            0 => (cards.iter().map(|&h| starting_hand(h)).collect(), 169),
-            _ => ((0..list.len() as u16).collect(), list.len()),
+            0 => (list.iter().map(|&c| starting_hand(combo_cards(c))).chain([0]).collect(), 169),
+            _ => ((0..=list.len() as u16).collect(), list.len() + 1),
         };
         Some(Holder {
             seat,
-            weight: list.iter().map(|&c| (range[c] / all) as f32).collect(),
-            combos: list.iter().map(|&c| c as u16).collect(),
+            weight: list.iter().map(|&c| (range[c] / all) as f32).chain([0.0]).collect(),
+            combos: list.iter().map(|&c| c as u16).chain([NONE]).collect(),
             cards,
             key,
             keys,
@@ -99,12 +103,26 @@ impl Holder {
         })
     }
 
+    /// Its hands, the blank one with them.
     pub fn len(&self) -> usize {
         self.combos.len()
     }
 
     pub fn is_empty(&self) -> bool {
-        self.combos.is_empty()
+        self.combos.len() < 2
+    }
+}
+
+/// Where each hand of one holder stands in another's list, [by the first][by the second]: the blank hand if it isn't there.
+pub struct Same(Vec<Vec<Vec<u16>>>);
+
+impl Same {
+    pub fn new(holders: &[Holder]) -> Same {
+        let find = |a: &Holder, b: &Holder| -> Vec<u16> {
+            let blank = b.len() as u16 - 1;
+            a.combos.iter().map(|&c| if c == NONE { blank } else { b.place[c as usize].min(blank) }).collect()
+        };
+        Same(holders.iter().map(|a| holders.iter().map(|b| find(a, b)).collect()).collect())
     }
 }
 
@@ -142,14 +160,22 @@ impl End {
     }
 }
 
+/// A hand in the order of strength.
+#[derive(Clone, Copy, Debug)]
+pub struct Hand {
+    pub strength: u16,
+    /// Its place in the holder's list.
+    pub at: u16,
+    pub cards: [Card; 2],
+}
+
 /// One drawn board as the solver needs it: who is blocked, the order of strength, the later rounds' groups.
 pub struct Table {
     /// By holder: 1, or 0 when a drawn card is in the hand.
     pub free: Vec<Vec<f32>>,
-    /// By holder: the hands that aren't blocked, weakest first.
-    pub order: Vec<Vec<u16>>,
-    pub strength: Vec<Vec<u16>>,
-    /// By holder and street: each hand's card group ([`NONE`] when blocked). Empty where nobody asks.
+    /// By holder: the hands that aren't blocked, weakest first, with their strength and cards.
+    pub order: Vec<Vec<Hand>>,
+    /// By holder and street: each hand's card group, the number after the last one for a blocked hand. Empty where nobody asks.
     pub groups: Vec<[Vec<u16>; 4]>,
 }
 
@@ -159,30 +185,54 @@ impl Table {
     pub fn new(holders: &[Holder], groups: Groups<'_>, board: &[Card; 5], known: usize, streets: [bool; 4]) -> Table {
         let drawn = card_mask(&board[known..]);
         let on = eval::Hand::from_cards(&board.map(eval_card));
-        let mut t = Table { free: vec![], order: vec![], strength: vec![], groups: vec![] };
+        let mut t = Table { free: vec![], order: vec![], groups: vec![] };
         for h in holders {
-            let free: Vec<f32> = h.cards.iter().map(|c| if card_mask(c) & drawn == 0 { 1.0 } else { 0.0 }).collect();
-            let strength: Vec<u16> = h
-                .cards
-                .iter()
-                .zip(&free)
-                .map(|(c, &f)| if f > 0.0 { on.add(eval_card(c[0])).add(eval_card(c[1])).eval7().value() } else { 0 })
+            let blank = h.len() - 1;
+            let free: Vec<f32> = h.cards[..blank].iter().map(|c| if card_mask(c) & drawn == 0 { 1.0 } else { 0.0 }).chain([0.0]).collect();
+            let mut order: Vec<Hand> = (0..blank)
+                .filter(|&i| free[i] > 0.0)
+                .map(|i| {
+                    let cards = h.cards[i];
+                    Hand { strength: on.add(eval_card(cards[0])).add(eval_card(cards[1])).eval7().value(), at: i as u16, cards }
+                })
                 .collect();
-            let mut order: Vec<u16> = (0..h.len() as u16).filter(|&i| free[i as usize] > 0.0).collect();
-            order.sort_unstable_by_key(|&i| (strength[i as usize], i));
+            order.sort_unstable_by_key(|h| (h.strength as u32) << 16 | h.at as u32);
             let mut by = [vec![], vec![], vec![], vec![]];
             for street in [Street::Flop, Street::Turn, Street::River] {
                 if streets[street.index()] {
                     let seen = &board[..street.board_len()];
-                    by[street.index()] = h.cards.iter().zip(&free).map(|(&c, &f)| if f > 0.0 { groups.bucket(c, seen) as u16 } else { NONE }).collect();
+                    let none = groups.num_buckets(street) as u16;
+                    by[street.index()] = h.cards.iter().zip(&free).map(|(&c, &f)| if f > 0.0 { groups.bucket(c, seen) as u16 } else { none }).collect();
                 }
             }
             t.free.push(free);
             t.order.push(order);
-            t.strength.push(strength);
             t.groups.push(by);
         }
         t
+    }
+}
+
+/// Chances summed up: by card held, and all of them.
+struct Held {
+    card: [f32; CARDS],
+    all: f32,
+}
+
+impl Held {
+    const NOBODY: Held = Held { card: [0.0; CARDS], all: 0.0 };
+
+    #[inline(always)]
+    fn add(&mut self, cards: [Card; 2], r: f32) {
+        self.all += r;
+        self.card[cards[0] as usize] += r;
+        self.card[cards[1] as usize] += r;
+    }
+
+    /// Without those who hold one of these cards. A hand with both was taken out twice.
+    #[inline(always)]
+    fn without(&self, cards: [Card; 2]) -> f32 {
+        self.all - self.card[cards[0] as usize] - self.card[cards[1] as usize]
     }
 }
 
@@ -190,78 +240,104 @@ impl Table {
 pub struct Against<'a> {
     pub mine: &'a Holder,
     pub other: &'a Holder,
+    /// Where the player's hands stand in the other's list.
+    same: &'a [u16],
     /// Indices of the two into the [`Table`].
-    pub who: [usize; 2],
+    who: [usize; 2],
 }
 
-impl Against<'_> {
+impl<'a> Against<'a> {
+    pub fn new(holders: &'a [Holder], same: &'a Same, me: usize, other: usize) -> Against<'a> {
+        Against { mine: &holders[me], other: &holders[other], same: &same.0[me][other], who: [me, other] }
+    }
+
+    fn whole(&self, reach: &[f32]) -> Held {
+        let mut held = Held::NOBODY;
+        self.other.cards.iter().zip(reach).for_each(|(&c, &r)| held.add(c, r));
+        held
+    }
+
     /// The other's chances that the player's hand allows, multiplied into `out`.
     pub fn mass(&self, reach: &[f32], out: &mut [f32]) {
-        let mut card = [0f32; 52];
-        let mut all = 0f32;
-        for (c, &r) in self.other.cards.iter().zip(reach) {
-            all += r;
-            card[c[0] as usize] += r;
-            card[c[1] as usize] += r;
-        }
-        for ((c, &combo), o) in self.mine.cards.iter().zip(&self.mine.combos).zip(out) {
-            let same = match self.other.place[combo as usize] {
-                NONE => 0.0,
-                at => reach[at as usize],
-            };
-            *o *= (all - card[c[0] as usize] - card[c[1] as usize] + same).max(0.0);
+        let held = self.whole(reach);
+        for ((&c, &same), o) in self.mine.cards.iter().zip(self.same).zip(out) {
+            *o *= (held.without(c) + reach[same as usize]).max(0.0);
         }
     }
 
-    /// For each of the player's hands that isn't blocked: the other's chances with a weaker hand, with an equal one, and with any.
-    pub fn sweep(&self, table: &Table, reach: &[f32], out: &mut [[f32; 3]]) {
+    /// Two hands are shown for one pot of `chips`, of which `put` came from each since the subgame's start: what the player's hands win,
+    /// multiplied into `out`.
+    fn show(&self, table: &Table, reach: &[f32], chips: f32, put: f32, out: &mut [f32], rows: &mut Rows) {
         let [me, you] = self.who;
-        let (theirs, strong) = (&table.order[you], &table.strength[you]);
-        // The other's chances so far, by the card held: strictly weaker, and up to equal.
-        let (mut under, mut upto) = ([0f32; 53], [0f32; 53]);
-        let mut whole = [0f32; 53];
-        for &h in theirs {
-            let (c, r) = (self.other.cards[h as usize], reach[h as usize]);
-            whole[52] += r;
-            whole[c[0] as usize] += r;
-            whole[c[1] as usize] += r;
-        }
+        let theirs = &table.order[you];
+        // The other's weaker hands twice and his equal ones once.
+        let mut held = Held::NOBODY;
         let (mut a, mut b) = (0, 0);
-        let add = |to: &mut [f32; 53], h: u16| {
-            let (c, r) = (self.other.cards[h as usize], reach[h as usize]);
-            to[52] += r;
-            to[c[0] as usize] += r;
-            to[c[1] as usize] += r;
-        };
-        let mine = &table.strength[me];
-        for &h in &table.order[me] {
-            let h = h as usize;
-            let s = mine[h];
-            while a < theirs.len() && strong[theirs[a] as usize] < s {
-                add(&mut under, theirs[a]);
+        let mut won = rows.take(out.len());
+        for h in &table.order[me] {
+            while a < b && theirs[a].strength < h.strength {
+                held.add(theirs[a].cards, reach[theirs[a].at as usize]);
                 a += 1;
             }
-            while b < theirs.len() && strong[theirs[b] as usize] <= s {
-                add(&mut upto, theirs[b]);
+            if a == b {
+                while b < theirs.len() && theirs[b].strength < h.strength {
+                    held.add(theirs[b].cards, 2.0 * reach[theirs[b].at as usize]);
+                    b += 1;
+                }
+                a = b;
+                while b < theirs.len() && theirs[b].strength == h.strength {
+                    held.add(theirs[b].cards, reach[theirs[b].at as usize]);
+                    b += 1;
+                }
+            }
+            won[h.at as usize] = held.without(h.cards) + reach[self.same[h.at as usize] as usize];
+        }
+        let held = self.whole(reach);
+        let half = 0.5 * chips;
+        for (((&c, &same), &w), o) in self.mine.cards.iter().zip(self.same).zip(&won).zip(out) {
+            *o *= half * w - put * (held.without(c) + reach[same as usize]);
+        }
+        rows.give(won);
+    }
+
+    /// For each of the player's hands that isn't blocked: the other's chances with a weaker hand, with an equal one, and with any.
+    fn sweep(&self, table: &Table, reach: &[f32], out: &mut [[f32; 3]]) {
+        let [me, you] = self.who;
+        let theirs = &table.order[you];
+        let (mut under, mut upto) = (Held::NOBODY, Held::NOBODY);
+        let (mut a, mut b) = (0, 0);
+        for h in &table.order[me] {
+            while a < theirs.len() && theirs[a].strength < h.strength {
+                under.add(theirs[a].cards, reach[theirs[a].at as usize]);
+                a += 1;
+            }
+            while b < theirs.len() && theirs[b].strength <= h.strength {
+                upto.add(theirs[b].cards, reach[theirs[b].at as usize]);
                 b += 1;
             }
-            let [x, y] = self.mine.cards[h];
-            let same = match self.other.place[self.mine.combos[h] as usize] {
-                NONE => 0.0,
-                at => reach[at as usize],
-            };
-            let of = |v: &[f32; 53]| v[52] - v[x as usize] - v[y as usize];
-            let (w, e, m) = (of(&under), of(&upto) + same, of(&whole) + same);
-            out[h] = [w.max(0.0), (e - w).max(0.0), m.max(0.0)];
+            let (w, e) = (under.without(h.cards), upto.without(h.cards) + reach[self.same[h.at as usize] as usize]);
+            out[h.at as usize] = [w.max(0.0), (e - w).max(0.0), 0.0];
+        }
+        let held = self.whole(reach);
+        for ((&c, &same), o) in self.mine.cards.iter().zip(self.same).zip(out) {
+            o[2] = (held.without(c) + reach[same as usize]).max(0.0);
         }
     }
 }
 
 /// Rows of numbers that are used again and again.
 #[derive(Default)]
-pub struct Rows(Vec<Vec<f32>>);
+pub struct Rows(Vec<Vec<f32>>, Vec<Vec<[f32; 3]>>);
 
 impl Rows {
+    fn take3(&mut self, len: usize) -> Vec<[f32; 3]> {
+        let mut v = self.1.pop().unwrap_or_default();
+        v.clear();
+        v.resize(len, [0.0; 3]);
+        v
+    }
+
+    /// `len` zeros.
     pub fn take(&mut self, len: usize) -> Vec<f32> {
         let mut v = self.0.pop().unwrap_or_default();
         v.clear();
@@ -276,11 +352,12 @@ impl Rows {
 
 /// What the player's hands win at an ending, in chips times the others' chances: `reach` by holder (nothing for the player), `scale`
 /// what the opponents who are out leave of it.
-pub fn worth(holders: &[Holder], table: &Table, me: usize, end: &End, reach: &[Vec<f32>], scale: &[f32], out: &mut [f32], rows: &mut Rows) {
+#[allow(clippy::too_many_arguments)]
+pub fn worth(holders: &[Holder], same: &Same, table: &Table, me: usize, end: &End, reach: &[Vec<f32>], scale: &[f32], out: &mut [f32], rows: &mut Rows) {
     let put = end.put[me];
     let others = || (0..holders.len()).filter(|&k| k != me && end.in_hand >> k & 1 == 1);
     out.copy_from_slice(scale);
-    let against = |k: usize| Against { mine: &holders[me], other: &holders[k], who: [me, k] };
+    let against = |k: usize| Against::new(holders, same, me, k);
     if end.in_hand >> me & 1 == 0 {
         others().for_each(|k| against(k).mass(&reach[k], out));
         out.iter_mut().for_each(|x| *x *= -put);
@@ -291,12 +368,15 @@ pub fn worth(holders: &[Holder], table: &Table, me: usize, end: &End, reach: &[V
         out.iter_mut().for_each(|x| *x *= win);
         return;
     }
+    if let ([(chips, _)], 2) = (&end.pots[..], end.in_hand.count_ones()) {
+        let k = others().next().expect("the other one");
+        return against(k).show(table, &reach[k], *chips, put, out, rows);
+    }
     let mut met = [const { Vec::new() }; MAX_PLAYERS];
     for k in others() {
-        met[k] = vec![[0f32; 3]; holders[me].len()];
+        met[k] = rows.take3(holders[me].len());
         against(k).sweep(table, &reach[k], &mut met[k]);
     }
-    let _ = rows;
     for (h, x) in out.iter_mut().enumerate() {
         if *x == 0.0 {
             continue;
@@ -328,6 +408,7 @@ pub fn worth(holders: &[Holder], table: &Table, me: usize, end: &End, reach: &[V
         }
         *x *= won - put * all;
     }
+    met.into_iter().filter(|m| !m.is_empty()).for_each(|m| rows.1.push(m));
 }
 
 /// A node, as the walk reads it.
@@ -349,6 +430,7 @@ struct Spot {
 pub struct Solver<'a> {
     pub tree: &'a MultiTree,
     pub holders: Vec<Holder>,
+    same: Same,
     groups: Groups<'a>,
     board: Vec<Card>,
     beyond: Option<Beyond<'a>>,
@@ -373,23 +455,30 @@ pub struct Solver<'a> {
     pub held: Option<(usize, usize, Vec<(u32, Vec<f32>)>)>,
 }
 
-/// Regret matching in rows: `out` [by move][by key], from the regrets in the same form.
-fn matched(regret: &[f32], keys: usize, out: &mut [f32]) {
+/// Regret matching in rows: `out` [by move][by key], from the regrets in the same form. Each row of `out` is `stride` long, at least the
+/// keys, and what is over stays as it is.
+fn matched(regret: &[f32], keys: usize, out: &mut [f32], stride: usize) {
     let n = regret.len() / keys;
-    let mut sum = vec![0f32; keys];
-    for (o, r) in out.chunks_exact_mut(keys).zip(regret.chunks_exact(keys)) {
-        for ((o, &r), s) in o.iter_mut().zip(r).zip(&mut sum) {
+    let mut sum = [0f32; MOST_KEYS];
+    let sum = &mut sum[..keys];
+    for (o, r) in out.chunks_exact_mut(stride).zip(regret.chunks_exact(keys)) {
+        for ((o, &r), s) in o.iter_mut().zip(r).zip(&mut *sum) {
             *o = r.max(0.0);
             *s += *o;
         }
     }
+    // Nothing to be sorry for: every move alike.
     let even = 1.0 / n as f32;
-    for o in out.chunks_exact_mut(keys) {
-        for (o, &s) in o.iter_mut().zip(&sum) {
-            *o = if s > 0.0 { *o / s } else { even };
+    sum.iter_mut().for_each(|s| *s = if *s > 0.0 { 1.0 / *s } else { 0.0 });
+    for o in out.chunks_exact_mut(stride) {
+        for (o, &s) in o[..keys].iter_mut().zip(&*sum) {
+            *o = if s > 0.0 { *o * s } else { even };
         }
     }
 }
+
+/// The most hands or groups an information set's row can have.
+const MOST_KEYS: usize = 1 << 14;
 
 impl<'a> Solver<'a> {
     /// A solve of `tree` (from its root's round, `board` the cards on the table there), `ranges` a weight a combo by seat. `None` when
@@ -442,6 +531,7 @@ impl<'a> Solver<'a> {
         let deciders = (0..seats.len()).filter(|&k| tree.deciders() >> seats[k] & 1 == 1).collect();
         Some(Solver {
             tree,
+            same: Same::new(&holders),
             holders,
             groups,
             board: board.to_vec(),
@@ -535,18 +625,20 @@ impl<'a> Solver<'a> {
         let (n, hands) = (spot.next.len(), self.holders[spot.who].len());
         let numbers = if average { &self.sum } else { &self.regret };
         let from = &numbers[spot.at..spot.at + n * spot.keys];
-        let mut by_key = self.rows.take(n * spot.keys);
-        matched(from, spot.keys, &mut by_key);
         let first = spot.street == self.tree.node(0).street.index();
         let mut out = if first && !self.board.is_empty() {
+            let mut by_key = self.rows.take(n * spot.keys);
+            matched(from, spot.keys, &mut by_key, spot.keys);
             by_key
         } else {
+            // One number more in every row: 0, for the blocked hands.
+            let stride = spot.keys + 1;
+            let mut by_key = self.rows.take(n * stride);
+            matched(from, spot.keys, &mut by_key, stride);
             let mut out = self.rows.take(n * hands);
             let keys = self.keys(table, spot, &self.holders[spot.who].key);
-            for (o, k) in out.chunks_exact_mut(hands).zip(by_key.chunks_exact(spot.keys)) {
-                for (o, &key) in o.iter_mut().zip(keys) {
-                    *o = if key == NONE { 0.0 } else { k[key as usize] };
-                }
+            for (o, k) in out.chunks_exact_mut(hands).zip(by_key.chunks_exact(stride)) {
+                o.iter_mut().zip(keys).for_each(|(o, &key)| *o = k[key as usize]);
             }
             self.rows.give(by_key);
             out
@@ -569,7 +661,7 @@ impl<'a> Solver<'a> {
         match kind {
             Kind::Terminal => {
                 let end = spot.end.as_ref().expect("an ending");
-                worth(&self.holders, table, me, end, reach, scale, out, &mut self.rows);
+                worth(&self.holders, &self.same, table, me, end, reach, scale, out, &mut self.rows);
             }
             Kind::Chance => {
                 let next = spot.next[0];
@@ -653,7 +745,7 @@ impl<'a> Solver<'a> {
                     if folds {
                         let mut left = self.rows.take(scale.len());
                         left.copy_from_slice(scale);
-                        Against { mine: &self.holders[me], other: &self.holders[who], who: [me, who] }.mass(&row, &mut left);
+                        Against::new(&self.holders, &self.same, me, who).mass(&row, &mut left);
                         std::mem::swap(scale, &mut left);
                         // He is out: nobody asks for his hands any more.
                         self.walk(table, me, next, own, reach, scale, &mut value);
@@ -679,8 +771,8 @@ impl<'a> Solver<'a> {
         let state = self.tree.state(next);
         let put = (state.committed()[seat] - self.tree.root_committed()[seat]) as f32;
         out.copy_from_slice(scale);
-        for (k, h) in self.holders.iter().enumerate().filter(|(k, h)| *k != me && !state.is_folded(h.seat)) {
-            Against { mine: &self.holders[me], other: h, who: [me, k] }.mass(&reach[k], out);
+        for k in (0..self.holders.len()).filter(|&k| k != me && !state.is_folded(self.holders[k].seat)) {
+            Against::new(&self.holders, &self.same, me, k).mass(&reach[k], out);
         }
         out.iter_mut().for_each(|x| *x *= -put);
     }
@@ -700,7 +792,7 @@ impl<'a> Solver<'a> {
                     return vec![];
                 }
                 let mut by_key = vec![0.0; LANES * h.keys];
-                matched(&self.leaf_regret[at[k]..at[k] + LANES * h.keys], h.keys, &mut by_key);
+                matched(&self.leaf_regret[at[k]..at[k] + LANES * h.keys], h.keys, &mut by_key, h.keys);
                 if !first_groups {
                     return by_key;
                 }
@@ -709,7 +801,7 @@ impl<'a> Solver<'a> {
             .collect();
         let beyond = self.beyond.as_mut().expect("a book to play on with");
         let state = self.tree.state(id);
-        let values = beyond.play_on(&self.holders, table, me, id, state, reach, &picks, scale, &mut self.rng, &mut self.rows);
+        let values = beyond.play_on(&self.holders, &self.same, table, me, id, state, reach, &picks, scale, &mut self.rng, &mut self.rows);
         let hands = own.len();
         if at[me] == usize::MAX || values.len() == hands {
             // All in, or the ways are all the same.
@@ -755,7 +847,7 @@ impl<'a> Solver<'a> {
                 let n = s.next.len();
                 let from = &numbers[s.at..s.at + n * s.keys];
                 let mut by_key = vec![0.0; n * s.keys];
-                matched(from, s.keys, &mut by_key);
+                matched(from, s.keys, &mut by_key, s.keys);
                 // Never looked at: no answer.
                 for key in 0..s.keys {
                     if (0..n).all(|a| from[a * s.keys + key] == 0.0) {
@@ -785,8 +877,8 @@ impl<'a> Solver<'a> {
         let mut all = 0f64;
         for (t, table) in tables.iter().enumerate() {
             let mut mass = scales[t].clone();
-            for (k, h) in self.holders.iter().enumerate().filter(|(k, _)| *k != me) {
-                Against { mine: &self.holders[me], other: h, who: [me, k] }.mass(&start[t][k], &mut mass);
+            for k in (0..self.holders.len()).filter(|&k| k != me) {
+                Against::new(&self.holders, &self.same, me, k).mass(&start[t][k], &mut mass);
             }
             all += mass.iter().zip(weight).map(|(m, w)| (m * w) as f64).sum::<f64>();
             let _ = table;
@@ -806,7 +898,7 @@ impl<'a> Solver<'a> {
                 let mut v = vec![0f32; hands];
                 for (i, &t) in at.iter().enumerate() {
                     let end = self.spots[id as usize].end.clone().expect("an ending");
-                    worth(&self.holders, &tables[t], me, &end, &reach[i], &scale[i], &mut v, &mut self.rows);
+                    worth(&self.holders, &self.same, &tables[t], me, &end, &reach[i], &scale[i], &mut v, &mut self.rows);
                     out.iter_mut().zip(&v).for_each(|(o, v)| *o += v);
                 }
             }
@@ -846,7 +938,7 @@ impl<'a> Solver<'a> {
                     for (i, p) in p.iter().enumerate() {
                         reach[i][who].iter_mut().zip(&p[a * theirs..]).for_each(|(r, p)| *r *= p);
                         if folds {
-                            Against { mine: &self.holders[me], other: &self.holders[who], who: [me, who] }.mass(&reach[i][who], &mut scale[i]);
+                            Against::new(&self.holders, &self.same, me, who).mass(&reach[i][who], &mut scale[i]);
                         }
                     }
                     let v = self.best_from(tables, boards, at, me, n, seen, &reach, &scale, average);

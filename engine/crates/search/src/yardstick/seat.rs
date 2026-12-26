@@ -246,7 +246,8 @@ impl<B: Bucketer + Sync + Send + 'static> Yardstick<B> {
         Some(out)
     }
 
-    fn tree(&self, start: &State, players: usize, extras: &[Extra]) -> MultiTree {
+    /// The tree a round is thought through on.
+    pub fn tree(&self, start: &State, players: usize, extras: &[Extra]) -> MultiTree {
         let street = start.street();
         let menus = self.file.game().menus();
         let cut = DepthRule { next_card: true, raises: None };

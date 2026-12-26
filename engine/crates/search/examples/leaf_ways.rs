@@ -12,7 +12,10 @@
 //! A way: `equity` (checked down), `table:DEALS` (today's tables, DEALS a cell of two flop groups), `cells:DIR:DEALS` (the
 //! same with other flop groups), `live:RUNOUTS:PARTNERS` (on the spot, the file's flop groups; `:s60` or `:c60` after it makes 60
 //! groups for the one flop, by spread or by cards), and with `:one` or
-//! `:opp` at the end nobody, or only the other player, picks a version. `file` is the file's own flop.
+//! `:opp` at the end nobody, or only the other player, picks a version. `file` is the file's own flop. `:final` after a `live` way
+//! plays the last iteration instead of the average. `yard:end|cut:MS:last|average`: the yardstick's own solver
+//! (`search::yardstick`, `docs/research/runs/pluribus_yardstick/`) for that long, to the end of the hand or to the turn card; the
+//! versions after its flop are then the best ones for it, since its own play goes on otherwise.
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -257,7 +260,7 @@ fn compare(agent: &Search6<Arc<Buckets>>, bp: &File, o: &HashMap<String, String>
             Some(rest.table(&cards, [&own[0], &own[1]], sizes, &draw, 0))
         });
         let count = leaves.iter().filter(|l| matches!(l, Leaf::Table(_))).count();
-        let judge = f.problem(leaves, own, sizes, [4, 4]);
+        let mut judge = f.problem(leaves, own, sizes, [4, 4]);
         let truth_s = t0.elapsed().as_secs_f64();
         let mut lines = BTreeMap::new();
         let mut plays: BTreeMap<&str, Sigma> = BTreeMap::new();
@@ -270,6 +273,18 @@ fn compare(agent: &Search6<Arc<Buckets>>, bp: &File, o: &HashMap<String, String>
             let mut leaf_s = 0.0;
             let sigma = if parts[0] == "file" {
                 file_play(bp, f)
+            } else if parts[0] == "yard" {
+                let node = yard_play(bp, f, parts[1] == "end", parts[2].parse().unwrap(), parts[3] == "average", *deal);
+                leaf_s = t0.elapsed().as_secs_f64();
+                // The judge's own tables, with this flop held fast.
+                judge.frozen = node.iter().map(|r| (!r.is_empty()).then(|| r.clone())).collect();
+                let mut s = Solver::new(&judge);
+                s.parallel = true;
+                (0..40).for_each(|_| s.iterate());
+                let leaf = s.average().leaf;
+                drop(s);
+                judge.frozen = vec![None; f.tree.nodes.len()];
+                Sigma { node, leaf }
             } else {
                 let (leaves, classes, sizes) = match parts[0] {
                     "equity" => (f.ends(|_, _, _| None), f.combos.clone().map(|c| vec![0; c.len()]), [1, 1]),
@@ -321,7 +336,8 @@ fn compare(agent: &Search6<Arc<Buckets>>, bp: &File, o: &HashMap<String, String>
                 };
                 leaf_s = t0.elapsed().as_secs_f64();
                 let p = f.problem(leaves, classes, sizes, c);
-                let s = solve_until(&p, stop, 2000, true, Play::Average, None, None);
+                let play = if parts.contains(&"final") { Play::Final } else { Play::Average };
+                let s = solve_until(&p, stop, 2000, true, play, None, None);
                 let own = [0, 1].map(|p| s.picks[p].clone());
                 let leaf = [0, 1].map(|p| {
                     own[p].iter().enumerate().map(|(id, v)| {
@@ -360,6 +376,40 @@ fn compare(agent: &Search6<Arc<Buckets>>, bp: &File, o: &HashMap<String, String>
 
 fn mix(x: u64) -> u64 {
     search::cards::mix(x)
+}
+
+/// The flop by the yardstick's solver, on the judge's ranges.
+fn yard_play(bp: &File, f: &Flop, to_end: bool, ms: f64, average: bool, seed: u64) -> Vec<Vec<f64>> {
+    use search::yardstick::{beyond::Beyond, seat::{Settings, Yardstick}, solver::{How, Solver}};
+    let start = &f.tree.nodes[0].state;
+    let seats = pot_seats(start);
+    let bot = Yardstick::new(Arc::clone(bp), Settings { flop_to_end: to_end, ..Settings::default() });
+    let tree = bot.tree(start, 2, &[]);
+    let mut by_seat = vec![vec![0.0; 1326]; start.num_players()];
+    for p in 0..2 {
+        f.combos[p].iter().zip(&f.weights[p]).for_each(|(&c, &w)| by_seat[seats[p]][c] = w);
+    }
+    let beyond = (tree.leaves() > 0).then(|| Beyond::new(&**bp, start.committed(), seats.to_vec()));
+    let how = How { iterations: 1, prune: 0.0, draw_later: false, seed };
+    let mut s = Solver::new(&tree, &f.board, &by_seat, bp.game().bucketer(), beyond, how).unwrap();
+    let t0 = Instant::now();
+    while t0.elapsed().as_secs_f64() * 1000.0 < ms {
+        s.iterate();
+    }
+    let play = s.strategy(average);
+    let mut out = vec![vec![]; f.tree.nodes.len()];
+    let mut todo = vec![(0usize, 0u32)];
+    while let Some((id, at)) = todo.pop() {
+        let Kind::Decision { player, actions, children, .. } = &f.tree.nodes[id].kind else { continue };
+        let mine: Vec<_> = tree.actions(at).collect();
+        let place: Vec<usize> = actions.iter().map(|a| mine.iter().position(|b| a == b).expect("the same bets")).collect();
+        out[id] = f.combos[*player].iter().flat_map(|&c| {
+            let row = play.row(at, seats[*player], c).unwrap_or_else(|| vec![1.0 / mine.len() as f64; mine.len()]);
+            place.iter().map(move |&i| row[i]).collect::<Vec<f64>>()
+        }).collect();
+        todo.extend(children.iter().zip(&place).map(|(&c, &i)| (c, tree.child(at, i))));
+    }
+    out
 }
 
 /// The file's own play on the flop, and its own version after it.

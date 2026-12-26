@@ -14,7 +14,7 @@ use cfr::Rng;
 use lbr::PublicState;
 use nlhe::{Action, State, MAX_PLAYERS};
 
-use super::solver::{worth, Against, End, Holder, Rows, Table, NONE};
+use super::solver::{worth, Against, End, Holder, Rows, Same, Table};
 use crate::leaf::{kind, BIAS, MAX_EDGES};
 use crate::multi::rollout::CONTINUATIONS;
 
@@ -80,7 +80,7 @@ struct Point {
     to: [To; MAX_EDGES],
     book: Box<State>,
     real: Box<State>,
-    /// The file's chances, [by move][by group].
+    /// The file's chances, [by move][by group], and 0 after the last group for a blocked hand.
     chances: Option<Rc<Vec<f32>>>,
 }
 
@@ -100,6 +100,7 @@ pub struct Beyond<'a> {
 /// What stays the same during one walk.
 struct Walk<'t> {
     holders: &'t [Holder],
+    same: &'t Same,
     table: &'t Table,
     me: usize,
 }
@@ -214,11 +215,11 @@ impl<'a> Beyond<'a> {
             return Rc::clone(c);
         }
         let (n, groups) = (p.moves.len(), self.book.groups(p.street));
-        let mut out = vec![0f32; n * groups];
+        let mut out = vec![0f32; n * (groups + 1)];
         let mut row = [0f64; MAX_EDGES];
         for g in 0..groups {
             self.book.chances(p.node, g as u64, &mut row[..n]);
-            (0..n).for_each(|a| out[a * groups + g] = row[a] as f32);
+            (0..n).for_each(|a| out[a * (groups + 1) + g] = row[a] as f32);
         }
         let out = Rc::new(out);
         p.chances = Some(Rc::clone(&out));
@@ -229,7 +230,7 @@ impl<'a> Beyond<'a> {
     /// chances: [by way][by hand], or [by hand] alone when his way makes no difference. `picks`: each holder's chances of the four ways,
     /// [by way][by hand], nothing for one who is all in.
     #[allow(clippy::too_many_arguments)]
-    pub fn play_on(&mut self, holders: &[Holder], table: &Table, me: usize, id: u32, state: &State, reach: &[Vec<f32>], picks: &[Vec<f32>], scale: &[f32], rng: &mut Rng, rows: &mut Rows) -> Vec<f32> {
+    pub fn play_on(&mut self, holders: &[Holder], same: &Same, table: &Table, me: usize, id: u32, state: &State, reach: &[Vec<f32>], picks: &[Vec<f32>], scale: &[f32], rng: &mut Rng, rows: &mut Rows) -> Vec<f32> {
         let to = match self.from.get(&id) {
             Some(&to) => to,
             None => {
@@ -255,7 +256,7 @@ impl<'a> Beyond<'a> {
                 picks[k].chunks_exact(reach[k].len()).flat_map(|p| p.iter().zip(&reach[k]).map(|(p, r)| p * r)).collect()
             })
             .collect();
-        self.rest(&Walk { holders, table, me }, to, &mut ways, scale, rng, rows)
+        self.rest(&Walk { holders, same, table, me }, to, &mut ways, scale, rng, rows)
     }
 
     fn rest(&mut self, w: &Walk<'_>, to: To, ways: &mut [Vec<f32>], scale: &[f32], rng: &mut Rng, rows: &mut Rows) -> Vec<f32> {
@@ -271,7 +272,7 @@ impl<'a> Beyond<'a> {
                     reach[k] = together(&ways[k], w.holders[k].len(), rows);
                 }
                 let mut out = rows.take(hands);
-                worth(w.holders, w.table, me, end, &reach[..w.holders.len()], scale, &mut out, rows);
+                worth(w.holders, w.same, w.table, me, end, &reach[..w.holders.len()], scale, &mut out, rows);
                 reach.into_iter().filter(|r| !r.is_empty()).for_each(|r| rows.give(r));
                 return out;
             }
@@ -296,7 +297,7 @@ impl<'a> Beyond<'a> {
                     let put = (real.committed()[self.seats[me]] - self.start[self.seats[me]]) as f32;
                     for k in (0..w.holders.len()).filter(|&k| k != me && !real.is_folded(self.seats[k])) {
                         let sum = together(&ways[k], w.holders[k].len(), rows);
-                        Against { mine: &w.holders[me], other: &w.holders[k], who: [me, k] }.mass(&sum, &mut v);
+                        Against::new(w.holders, w.same, me, k).mass(&sum, &mut v);
                         rows.give(sum);
                     }
                     v.iter_mut().for_each(|x| *x *= -put);
@@ -309,9 +310,7 @@ impl<'a> Beyond<'a> {
                     let p = row(way, a);
                     let v = if v.len() == hands { &v[..] } else { &v[way * hands..(way + 1) * hands] };
                     for ((o, v), &g) in out[way * hands..(way + 1) * hands].iter_mut().zip(v).zip(group) {
-                        if g != NONE {
-                            *o += p[g as usize] * v;
-                        }
+                        *o += p[g as usize] * v;
                     }
                 }
                 rows.give(v);
@@ -325,11 +324,7 @@ impl<'a> Beyond<'a> {
         let mut by_group = rows.take(LANES * groups);
         for (way, r) in ways[who].chunks_exact(theirs).enumerate() {
             let to = &mut by_group[way * groups..(way + 1) * groups];
-            for (r, &g) in r.iter().zip(group) {
-                if g != NONE {
-                    to[g as usize] += r;
-                }
-            }
+            r.iter().zip(group).for_each(|(r, &g)| to[g as usize] += r);
             for (a, m) in mass[..n].iter_mut().enumerate() {
                 *m += to.iter().zip(row(way, a)).map(|(r, p)| r * p).sum::<f32>();
             }
@@ -352,7 +347,7 @@ impl<'a> Beyond<'a> {
         for (way, (to, from)) in then.chunks_exact_mut(theirs).zip(ways[who].chunks_exact(theirs)).enumerate() {
             let p = row(way, a);
             for ((t, f), &g) in to.iter_mut().zip(from).zip(group) {
-                *t = if g == NONE { 0.0 } else { f * p[g as usize] * more };
+                *t = f * p[g as usize] * more;
             }
         }
         rows.give(lean);
@@ -360,7 +355,7 @@ impl<'a> Beyond<'a> {
         let out = if kinds[a] == 0 {
             let sum = together(&then, theirs, rows);
             let mut scale = scale.to_vec();
-            Against { mine: &w.holders[me], other: &w.holders[who], who: [me, who] }.mass(&sum, &mut scale);
+            Against::new(w.holders, w.same, me, who).mass(&sum, &mut scale);
             rows.give(sum);
             self.rest(w, next, ways, &scale, rng, rows)
         } else {
