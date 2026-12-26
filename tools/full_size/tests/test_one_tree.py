@@ -228,8 +228,8 @@ def made(steps, monkeypatch):
     steps.dirty = ""
     monkeypatch.setattr(steps.STEPS.b, "subprocess", SimpleNamespace(run=lambda *_, **__: SimpleNamespace(stdout=steps.dirty)))
     monkeypatch.setattr(type(steps.STEPS), "holds", staticmethod(lambda env, run, file, size: size in (16501669795, 5881958700)))
-    said = steps.ahead(steps.conf)
-    assert said.count("sources match; the bucket has R4 and big-tree") == 2 and said.endswith("Nothing is chosen and nothing is launched")
+    said = steps.ahead("1.40", "1.70", steps.conf)       # today's prices, under the plan's: the plan's stay
+    assert said.count("sources match; the bucket has R4 and big-tree; reckoned at $1.") == 2 and said.endswith("Nothing is chosen and nothing is launched")
     assert "tree `five`" in said and "cap $6.50" in said and "tree `wide`" in said and "cap $7.50" in said
     return steps
 
@@ -238,16 +238,37 @@ def made(steps, monkeypatch):
 def test_both_are_made_ahead_and_one_word_chooses(made, f):
     name, x, path = f["form"], MC.FORMS[f["form"]], os.path.join(made.conf, "cloud-one-tree-1.env")
     assert not os.path.exists(path) and MC.form()["form"] is None        # the repo's own form stays as it is
-    assert made.ahead(made.conf)            # again, after a pull
+    assert "NO LAUNCH" not in made.ahead("1.40", "1.70", made.conf)        # again, after a pull
     assert made.choose(name, "a page", made.conf) == f"CHOSEN: {MC.say(f)}, cap ${x['cap']:.2f}, from a page"
     s = cloud.load(path, environ={}, require_file=True)
     assert s.problems(for_launch=False) == [] and (s.RUN_NAME, s.PROJECT, s.BUCKET, float(s.BUDGET_USD)) == ("one-tree-1", "p", "bucket-b", x["cap"])
     assert {k: str(s.values[k]) for k in MC.env(f)} == {k: str(type(s.values[k])(v)) for k, v in MC.env(f).items()}
     assert s.TRAINER_CONFIG == os.path.join(made.conf, "one-tree-1-launch.json") and json.load(open(s.TRAINER_CONFIG)) == MC.launch(f)
-    for again in (lambda: made.ahead(made.conf), lambda: made.choose("five", "a page", made.conf)):
+    for again in (lambda: made.ahead("1.40", "1.70", made.conf), lambda: made.choose("five", "a page", made.conf)):
         with pytest.raises(SystemExit, match="Stop"):
             again()
     assert MC.FORM.endswith("form.json") and MC.form()["form"] is None and made.STEPS.b.PLAN == "one-tree-full.json"
+
+
+def test_todays_prices_go_into_the_settings_and_too_high_a_price_stops_the_launch(made):
+    said = made.ahead("1.47", "1.80", made.conf).splitlines()
+    assert said[0].endswith("reckoned at $1.470 an hour") and "NO LAUNCH" in said[1] and "more than $1.74" in said[1]
+    env = {x: made.STEPS.env(os.path.join(made.conf, f"one-tree-1-{x}")) for x in ("five", "wide")}
+    assert (float(env["five"]["SPOT_PRICE_PER_HOUR"]), float(env["wide"]["SPOT_PRICE_PER_HOUR"])) == (1.47, 1.80)
+    with pytest.raises(SystemExit, match="more than .1.74"):
+        made.choose("wide", "a page", made.conf)
+    for two in (("0", "1.7"), ("145", "171")):
+        with pytest.raises(SystemExit, match="two prices"):
+            made.ahead(*two, made.conf)
+    made.choose("five", "a page", made.conf)
+    assert made.STEPS.env(made.conf)["SPOT_PRICE_PER_HOUR"] == "1.470000"
+
+
+def test_the_result_is_read_for_the_tree_that_was_chosen(made, monkeypatch):
+    seen = []
+    monkeypatch.setattr(made.STEPS, "result", lambda folder, conf: seen.append((folder, MC.form()["form"], made.STEPS.env(conf)["RUN_NAME"])) or "DONE")
+    made.choose("wide", "a page", made.conf)
+    assert made.result("down", made.conf) == "DONE" and seen == [("down", "wide", "one-tree-1")] and MC.form()["form"] is None
 
 
 def test_choosing_stops_with_an_error_so_that_the_launch_behind_it_doesnt_run(made, monkeypatch):
@@ -282,7 +303,7 @@ def test_without_the_bucket_or_the_trees_nothing_is_ready(steps, monkeypatch):
         steps.choose("five", "a page", steps.conf)
     monkeypatch.setattr(type(steps.STEPS), "holds", staticmethod(lambda *_: False))
     with pytest.raises(SystemExit, match="five: NOT READY.*ISN'T IN THE BUCKET"):
-        steps.ahead(steps.conf)
+        steps.ahead("1.40", "1.70", steps.conf)
 
 
 def test_a_line_that_the_settings_lack_is_no_quiet_loss(steps):
