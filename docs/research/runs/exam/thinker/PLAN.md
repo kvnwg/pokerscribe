@@ -8,7 +8,7 @@ Our best bot is a file with a council on top. We want to know if it gets better 
 
 The way out: wherever the thinking bot does something else than its file, we play both moves out many times with the quick file and add up the differences. On average that is exactly what the thinking wins, and most of the luck is gone.
 
-**What it takes:** about 500 core hours. That is **13 hours on ten free machines and $0**, or about $18 on a rented one. Such an exam lets a bot through 96 times in 100 if thinking truly makes it 1 bb/100 better everywhere, and about once in 10,000 if thinking adds nothing. A half-sized one for about $11 finds a win of 2 as surely, and a win of 1 every second time.
+**What it takes:** about 500 core hours. That is $0 on ten free machines, **14 hours from the start to the last row** (11.5 without the two attackers), or about $18 on a rented one. Such an exam lets a bot through 96 times in 100 if thinking truly makes it 1 bb/100 better everywhere, and about once in 10,000 if thinking adds nothing. A half-sized one for about $11 finds a win of 2 as surely, and a win of 1 every second time.
 
 **What went wrong on the way.** The first draft said: a bot we know to be bad must lose at one table, or the plan falls. It was played and **it won** there, in plain chips too. So the counting told the truth and my example was wrong. The draft fell by its own words. Then I asked for an example that is bad in plain chips first, and only after that for the exam to refuse it. That was played too: it lost 4.2 ± 0.6 in chips, and on fresh cards the new way refused it, at -3.5 ± 0.3. At one of the weak tables it loses 10.8 ± 0.4, so it can't get through a whole exam.
 
@@ -46,7 +46,7 @@ Measured on a lab file, not guessed: council with search minus council, 6,000 ha
 | **100,000 (my choice)** | 0.22, 0.45 | 422 | 11 hours | $15 | 0 | **96** | 100 | 93 | 98 |
 | 150,000 | 0.18, 0.37 | 633 | 16 hours | $23 | 0 | 100 | 100 | 99 | 100 |
 
-The attackers come on top: 84 core hours, 2 hours on ten machines, or $3.
+The attackers come on top: 84 core hours, 2 hours on ten machines, or $3. With building, fetching files and dealing out the parts, ten machines need 14 hours for all of it (`kit/README.md`). These hours are provisional until the kit has practised on `big-tree`.
 
 In plain chips each strong table would need about 3.8 million hands for the same error instead of 100,000, and the bot would have to think in all of them.
 

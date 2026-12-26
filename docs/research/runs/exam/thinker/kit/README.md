@@ -23,8 +23,21 @@ In plain words: this folder lets ten small free computers sit one exam together.
 | --- | --- | --- |
 | The owner's yes to `../PLAN.md` | The owner | Nothing plays as judging. `kit.py` refuses while `"judging"` is empty |
 | A practice of a few minutes on `big-tree` itself (`PRACTICE=1`) | A machine that has the file | The hours are guessed from lab files and from `../../../one_bot/` |
-| Our two strangers' files on the machines that play `small-...`, `second-...`, `alone-small-...`, `alone-second-...`: `ae30338d` (0.4 GB) and `d6ae6db9` (5.9 GB, or a small form with its own sha256) | The manager, they lie in the bucket | All other parts can play first. If they never come, the names go out of `settings.json` before the first hand, and the best verdict is "ready to adopt, strangers missing" |
+| Our two strangers' files on the machines that play `small-...`, `second-...`, `alone-small-...`, `alone-second-...`: `ae30338d` (0.4 GB) and `d6ae6db9` (5.9 GB). As small forms they have other sha256s, which go into `settings.json` before the first hand | The manager: 26 December, 13:00 to 16:00 UTC at the earliest | All other parts can play first. If they never come, the names go out of `settings.json` before the first hand, and the best verdict is "ready to adopt, strangers missing" |
 | Seeds: a block of 30 for the deals, one for each part, and two seeds of weak players from the judging range, the next free ones (1,316,725 and 1,316,726) | The manager registers them on the owner's yes | Nothing plays as judging |
+
+## How long on ten free machines
+
+From the start to the last row, by `python3 kit.py machines 10`, which also prints each machine's own command. Provisional: the practice below replaces the guessed seconds a hand.
+
+| What plays | Hours |
+| --- | --- |
+| **Everything** | **14** |
+| Without the two attackers | 11.5 |
+| Without our two strangers' files, if they come later | 10, and then about 4 for their eight parts |
+| Without both | 8 |
+
+`python3 kit.py machines 10 small second` deals out what can start before the strangers' files are here. The outside bot's parts sit on two machines, because its file takes about 50 minutes to fetch.
 
 ## The practice on `big-tree`, about 40 minutes on one machine
 
@@ -35,7 +48,7 @@ PRACTICE=1 SMALL=4 PART="copies-1 formula-1 amateur-1 learned-1 alone-copies-1 f
 python3 docs/research/runs/exam/thinker/kit/kit.py times
 ```
 
-Then commit `kit/rows-practice/`. Its times set the hours of each part, and nothing else is taken from it.
+**What I want back:** the folder `kit/rows-practice/`, committed on any branch. Its times set the hours of each part, and nothing else is taken from it.
 
 ## One machine, step by step
 

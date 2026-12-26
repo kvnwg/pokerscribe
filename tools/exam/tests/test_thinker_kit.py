@@ -141,3 +141,16 @@ def test_shares_and_pieces_cover_everything_once():
         for of in (1, 2, 3):
             got = [i for k in range(1, of + 1) for first, count in K.pieces(n, 12, f"{k}/{of}") for i in range(first, first + count)]
             assert got == list(range(n))
+
+
+def test_the_machines_play_every_session_once(cfg):
+    for n, left_out in ((1, ()), (3, ("attackers",)), (10, ()), (10, ("small", "second")), (25, ("bot",))):
+        dealt = K.machines(cfg, n, left_out)
+        want = [name for name, p in K.parts(cfg).items() if not set(K.needs(cfg, p)) & set(left_out) and not ("attackers" in left_out and p["kind"] == "attack")]
+        got = {}
+        for _, jobs in dealt:
+            for name, share in jobs:
+                got.setdefault(name, []).extend(i for first, count in K.pieces(K.parts(cfg)[name]["sessions"], 16, share) for i in range(first, first + count))
+        assert sorted(got) == sorted(want)
+        assert all(sorted(x) == list(range(K.parts(cfg)[name]["sessions"])) for name, x in got.items())
+        assert len(dealt) == n and max(h for h, _ in dealt) < 1.4 * min(h for h, _ in dealt)

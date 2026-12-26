@@ -1,6 +1,7 @@
 """The exam of a bot that thinks, on free machines: README.md. Standard library only.
 
     python3 kit.py plan                 # the parts, their hands and how long each takes
+    python3 kit.py machines 10 [LEFT OUT ..]  # who plays what on ten machines, and how long it takes. LEFT OUT: attackers, or a file's name (small, second, bot)
     python3 kit.py play PART [PART ..]  # plays them (kit.sh builds the engine first). SHARE=1/3: the first third of each part
     python3 kit.py pack                 # the rows so far into rows/, unread. Also in the middle of a part
     python3 kit.py times                # what is there and how long it took, never a result
@@ -399,11 +400,52 @@ def plan(cfg):
     whole = 0.0
     print("part | hands | core hours | hours on a machine with 4 cores | files")
     for name, p in parts(cfg, small()).items():
-        s = cfg["seconds"][{"attack": p["table"], "check": "chips"}.get(p["kind"], p["kind"])]
-        h = p["sessions"] * p["hands"] * s / 3600
+        h = hours_of(cfg, p)
         whole += h
-        print(f"{name} | {p['sessions'] * p['hands']:,} | {h:.1f} | {h / 4:.1f} | {', '.join(needs(cfg, p))}")
-    print(f"in all {whole:.0f} core hours: {whole / 4:.0f} machine hours")
+        print(f"{name} | {p['sessions'] * p['hands']:,} | {4 * h:.1f} | {h:.1f} | {', '.join(needs(cfg, p))}")
+    print(f"in all {4 * whole:.0f} core hours: {whole:.0f} machine hours")
+
+
+def hours_of(cfg, p):
+    """How long a part takes on one machine with 4 cores."""
+    return p["sessions"] * p["hands"] * cfg["seconds"][{"attack": p["table"], "check": "chips"}.get(p["kind"], p["kind"])] / 3600 / 4
+
+
+SETUP, FETCH = 0.3, 0.9        # hours: the engine and the card tables; the outside bot's file
+
+
+def machines(cfg, n, left_out=()):
+    """The parts dealt out to n machines, long ones in shares: for each machine its hours and its (part, share)s. The outside bot's parts sit on as few machines as they fill,
+    because its file takes long to fetch, and what needs our own two strangers comes last on each machine."""
+    all_ = {k: p for k, p in parts(cfg, small()).items() if not ("attackers" in left_out and p["kind"] == "attack") and not set(needs(cfg, p)) & set(left_out)}
+    even = sum(hours_of(cfg, p) for p in all_.values()) / n
+    load, work_ = [SETUP] * n, [[] for _ in range(n)]
+    of_bot = lambda p: "bot" in needs(cfg, p)
+    few = min(n, math.ceil(sum(hours_of(cfg, p) for p in all_.values() if of_bot(p)) / even))
+    for i in range(few):
+        load[i] += FETCH
+    jobs = []
+    for name, p in all_.items():
+        k = max(1, math.ceil(hours_of(cfg, p) / (even / 4)))
+        jobs += [(hours_of(cfg, p) / k, name, f"{i}/{k}") for i in range(1, k + 1)]
+    for h, name, share in sorted(jobs, key=lambda x: (not of_bot(all_[x[1]]), -x[0])):
+        i = min(range(few) if of_bot(all_[name]) else range(n), key=lambda i: load[i])
+        load[i] += h
+        work_[i].append((name, share))
+    for w in work_:
+        w.sort(key=lambda x: bool({"small", "second"} & set(needs(cfg, all_[x[0]]))))
+    return list(zip(load, work_))
+
+
+def commands(jobs):
+    """One line a run of parts with the same share."""
+    out = []
+    for name, share in jobs:
+        if out and out[-1][0] == share:
+            out[-1][1].append(name)
+        else:
+            out.append((share, [name]))
+    return "; ".join(("" if s == "1/1" else f"SHARE={s} ") + f'PART="{" ".join(names)}" bash docs/research/runs/exam/thinker/kit/kit.sh' for s, names in out)
 
 
 if __name__ == "__main__":
@@ -411,6 +453,11 @@ if __name__ == "__main__":
     os.makedirs(work(), exist_ok=True)
     if what == "play" and rest:
         play(settings(), rest)
+    elif what == "machines" and rest:
+        dealt = machines(settings(), int(rest[0]), rest[1:])
+        for i, (h, jobs) in enumerate(dealt, 1):
+            print(f"machine {i}, {h:.1f} hours: {commands(jobs)}")
+        print(f"from the start to the last row: {max(h for h, _ in dealt):.1f} hours")
     elif what == "pack":
         pack()
     elif what in ("plan", "times"):
