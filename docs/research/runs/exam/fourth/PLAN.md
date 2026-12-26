@@ -309,6 +309,30 @@ lean storage, ten card groups.
 
 `amateur` was the one kind where V1 stood behind again (-4.0 ± 4.5, one error). That fits the manager's look.
 
+## The small whole run with a new file and no next council
+
+The exam that comes first has no next council: `settings.json` says "no", and only the new file sits, alone and with today's council. That is another job than the one that passed above: nobody opens people first, `big-tree` alone is the best file, and the answer is another text. `dry_run.py file FILES OUT.json NEW` makes it small.
+
+- **The stand-in for the new file is in a tree of the candidates, not in `big-tree`'s.** The next file is `five` or `wide` (`../../next_tree/one_tree/README.md`). `five` shares copies between lines after the flop, so its file has another format, and its menu is written out as text. No exam has met either.
+- One stop in the middle, among the councils' tables. Then B0, and the page with its answer.
+- **Not played yet.**
+
+## Who reads tiny bets how (looked through on 26 December 2026)
+
+Our best bot reads with `tiny-first` since 26 December (`../../council/FROZEN_TINY_FIRST.md`). `big-tree` and the new file get that word here, alone and under the council. R+, R4 and the strangers keep the old reading.
+
+| Part of the kit | What it does with a file's reading |
+| --- | --- |
+| `prepare.py`, `b0.py` | Nothing to change. The first takes everything from the config. B0 has no file |
+| The options of today's council | The same ones. The word belongs to the file under it |
+| The mark of the council's code | Out of date since 25 December, and not asked while no next council sits. Before one sits: the proof again (`same_councils.py`), then the new mark. The build of 97198bb2 doesn't know the word, so the proof compares with one from dca0ab2f6 or later |
+| fcpa6 | No difference: it never bets so small |
+| **wide-T** | **The limit says little for the new file.** R+ doesn't have the word, and the word alone was worth 57.9 ± 3.3 on `big-tree`, which stood 1.2 ± 4.2 over R+ before. So `big-tree` is about 57 under R+ now, and a file up to about 70 worse than it would still pass. The rule stays as it is. The new file's card says this, so its figure is read beside -57 |
+| `version()` in `make_config.py` | Still the old reading for `big-tree` and a new file. This exam doesn't use it |
+| `../after/prepare.py`, the check for holes | The old reading too. Its attacker only bets what the tree knows, so the word shouldn't speak there (not tested) |
+
+**Room for the new file on the machine:** `five` has 11.0 GB, `wide` 22.8. The page's own sum is 75 GB of 140 on the disk without it, and 46 + 28 GB of 110 in memory. With `wide` that is 98 GB and 97 GB. Both fit (worked out, not measured).
+
 ## The code to be launched plays the councils' very hands
 
 **Read on 25 December 2026, 13:30 to 14:29 UTC, $0.** The small whole run was played by the code that V1 had at noon. Council-1 (pull request #395) then changed the council's code: V1b came in. So main's engine played the councils again, each alone in the seat, at the small whole run's own tables on the same cards (`same_councils.py`; 14 tables a council, 448 sessions of
