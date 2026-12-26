@@ -72,10 +72,11 @@ impl Job {
         let (mut rivers, mut failed) = (vec![], 0);
         for deal in number * self.hands..(number + 1) * self.hands {
             let table = Config::new(&[10_000; 6], 50, 100, 0, deal as usize % 6).expect("a table");
-            let own = mix(mix(self.seed, 0x7269_7665), deal);
+            // The deals and dice of `exam::truth`, so that the two can be held against each other on the same rivers.
+            let own = mix(mix(self.seed, 0x6465_616c), deal);
             let mut state = State::from_seed(&table, own);
             let mut draws = Rng::new(mix(own, 1));
-            let sees = |state: &State, seat: usize| mix(mix(own, 2 + seat as u64), state.history().len() as u64);
+            let sees = |seat: usize| mix(own, 2 + seat as u64);
             adviser.begin_hand(&View::new(&state, HERO, own).with_ids(&IDS));
             let mut looked = false;
             while let Some(seat) = state.current_player() {
@@ -91,7 +92,7 @@ impl Job {
                     }
                 }
                 let action = if seat == HERO {
-                    let view = View::new(&state, seat, sees(&state, seat)).with_ids(&IDS);
+                    let view = View::new(&state, seat, sees(seat)).with_ids(&IDS);
                     // What it finds here counts for its accounts; the file plays.
                     adviser.chances(&view);
                     let mut probs = ActionProbs::new();
@@ -99,7 +100,7 @@ impl Job {
                     let u = (draws.next_u64() >> 11) as f64 / (1u64 << 53) as f64;
                     probs.sample(u).expect("a play")
                 } else {
-                    let view = View::new(&state, seat, sees(&state, seat)).with_ids(&IDS);
+                    let view = View::new(&state, seat, sees(seat)).with_ids(&IDS);
                     let action = players[seat - 1].act(&view);
                     if state.clone().apply(action).is_ok() { action } else { view.check_or_fold() }
                 };

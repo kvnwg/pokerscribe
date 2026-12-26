@@ -53,7 +53,9 @@ The truth test's instrument, with the council behind the chair (`engine/crates/e
 
 **The council** is today's (`pays=0.06`, credit 7.5). The kinds of model that are related to the table's players sit out, as in all our honest tests: G at `formula`, R at `amateur`, T and D at `learned`.
 
-**The file in the seat** is the lab file with `big-tree`'s tree (60 card groups). My machine doesn't have `big-tree`'s small form. With it the same command runs again.
+**The file in the seat** is our best bot's own, `big-tree` (small form, sha256 `05a2ae68...`, all numbers the same), with its 200 card groups. (Until 01:55 UTC this page said "the lab file": `big-tree` came to this machine at 01:58, before any row.)
+
+**Checked first, with no new figure:** the program plays the old test's first rivers again (`formula`, cards 1,318,641, 30 hands a table number, players of 1,316,700), and `file`, `guess` and `truth` have to come out as in the old rows (`../search_next/river/truth/lines/big-tree-formula.jsonl.gz`). A small difference is allowed in one place: lines rarer than 2 in 1,000 are played on by the file in every way, and with more ways fewer lines are that rare.
 
 ### The rule, read once
 
@@ -74,10 +76,9 @@ One way of putting the kinds together is chosen on practice sessions, which don'
 
 ### If it passes
 
-1. The same test once more with `big-tree` in the seat, if it wasn't there the first time.
-2. A bot that really sits at a table with it, and a match against the council with today's search. The instrument knows no memory effects and only rivers of two.
-3. What somebody wins who acts weak and then strikes, with this in the seat, against today's price. It may cost more than 0.06.
-4. The turn and the flop, where the same hands could be used.
+1. A bot that really sits at a table with it, and a match against the council with today's search. The instrument knows no memory effects and only rivers of two.
+2. What somebody wins who acts weak and then strikes, with this in the seat, against today's price. It may cost more than 0.06.
+3. The turn and the flop, where the same hands could be used.
 
 ## What it can't say
 
@@ -87,7 +88,7 @@ One way of putting the kinds together is chosen on practice sessions, which don'
 
 ## Seeds
 
-`council-river`, 1,319,161 to 1,319,200 (`docs/research/seeds.json`): cards with the lab file 1,319,161 (`formula`), 1,319,162 (`amateur`), 1,319,163 (`learned`), 1,319,164 (five of the file itself, explains only); with `big-tree` in the seat 1,319,171 to 1,319,174 in the same order; practice and speed, never counted, 1,319,199 and 1,319,200; the rest held. The weak players are the exam's tuning people of 1,316,671, sessions from 700 on for what counts, from 900 on for practice. No held-out table, no sealed people, no judging seed.
+`council-river`, 1,319,161 to 1,319,200 (`docs/research/seeds.json`): cards with `big-tree` in the seat 1,319,171 (`formula`), 1,319,172 (`amateur`), 1,319,173 (`learned`), 1,319,174 (five of the file itself, explains only); 1,319,161 to 1,319,164, in the same order, were meant for the lab file and are held; practice and speed, never counted, 1,319,199 and 1,319,200; the rest held. The weak players are the exam's tuning people of 1,316,671, sessions from 700 on for what counts, from 900 on for practice. No held-out table, no sealed people, no judging seed.
 
 ## Beside another run
 
