@@ -82,6 +82,21 @@ The choosing seed at the outside bot's table (1,319,437, 60,000 hands, 5,174 riv
 
 So one line of code doubles today's river search at this table. A yes needs +1, and the five other tables aren't played yet.
 
+## If the guess gets better one day: which form can use it?
+
+All three can take it in without new code: the guess of the others' hands goes into the solve at one place, and A, B and C begin only after it. They differ in what they do with it. Practice hands only (310 rivers among five of the outside bot, seed 1,319,467, never counted), with a perfect guess, the others' true hands:
+
+| With the others' true hands | More than today's search | More than the same without the form |
+| --- | --- | --- |
+| Today's search | +3.57 ± 0.88 | |
+| A, step, heat 1 | +6.04 ± 1.97 | +2.48 ± 1.94 |
+| B, anchor, heat 1 | +4.00 ± 0.91 | +0.44 ± 0.27 |
+| C, known | +2.16 ± 0.98 | **-1.41 ± 0.59** |
+
+- **C is a brake for a bad guess.** With a perfect guess the moves the file hardly makes begin to pay, and C forbids them. So C has to be measured again whenever the guess is changed, and loosened (a smaller share than 1 in 100) or dropped if the guess becomes good.
+- **B gives way by itself:** it leaves the file when that pays more than it costs. By this little practice it is the form that would keep the most of a better guess at the least risk.
+- **A trusts the file twice,** for the others' hands and for their next moves. A better guess of the hands mends only the first. That is why it wins the most here and loses at `amateur`.
+
 ## What is known
 
 `big-tree` (our best file) in the seat, among five of the outside bot (somebody else's strong file):
