@@ -46,7 +46,7 @@ Then it is the better one and takes `D`'s place. Else the page names the reason,
 
 - **It isn't a second chance.** `D`'s word is given first and stays as it is, whatever the gate does. A bot that is no better can't come in through the gate, because the gate is only asked about after `D` has passed.
 - **Nobody waits, and nothing is switched in the middle.** Playing the weak tables last would make two halves with different bots, and ten machines would stand still until 15:15.
-- **It costs little.** Both are the same thinker under the council. So what `D` has thought about is used again: the second one's thinking fell from 114 to 4 thousandths of a second a hand on the lab, and a decision that both make alike is priced once. First estimate: a fifth more at the weak tables, under a tenth of the whole exam. The clean figure comes with the size. With and without this saving, two sessions with five bots came out the same to the last digit; the other tables follow before it goes into the kit.
+- **It costs little.** Both are the same thinker under the council. So what `D` has thought about is used again: the second one's thinking fell from 114 to 4 thousandths of a second a hand on the lab, and a decision that both make alike is priced once. First estimate: a fifth more at the weak tables, under a tenth of the whole exam. The clean figure comes with the size. It changes no figure: a test in the engine holds every bot's figures beside others against the same bot alone, where nothing is shared, among weak players and strong ones and in the other seating (`what_a_bot_wins_doesnt_depend_on_who_else_is_asked`), and at `amateur` and `learned` the lab's rows are those of `C`'s engine to the last digit.
 - **What it can't show:** an attacker is a stranger to the council, so there the new gate never opens and the two play alike. Before the gate is adopted it needs the test against somebody who fools the notes (`runs/one_bot/safety.sh`) for itself.
 
 ## The size: the strong and the weak tables apart
@@ -71,12 +71,32 @@ A bot that is no better, or 3 better among strong players and 2 worse at every w
 
 The last line isn't proposed. The final three sizes come from `D`'s own noise against both bots beside it, the larger one, by the same two rules, before the first hand.
 
+## The engine
+
+`engine/` on this branch is now main's of 12:11 UTC (`claude/gifted-hypatia-gvgjrh`: the patch, the new gate, the faster search) and one thing more, the shared spots and prices of "Two switches" above: four files, 82 lines. **`C`'s machines don't see it:** they play from their own checkout of 0a654b59c, and `C`'s page is read from there too.
+
+## The practice on `big-tree`: two machines, about half an hour
+
+It gives what the size and the hours hang on: `D`'s seconds with the faster search **with four sessions at once on four cores, as the exam plays**, its noise on the real file against each bot beside it, and whether two machines give the same figures. The manager measured about 2.5 times less thinking that way, the author 5 to 6 times alone on one core: the large tables wait for memory. So no hour below is planned with "a sixth" before this is back. The new gate sits there too, so its price is measured with the same hands. The seeds are the practice's and are never counted; nothing is taken from it but times and noise (`kit.py` prints no figure).
+
+```text
+C=COMMIT_OF_THE_HEADLINE; git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/thinker-practice-D $C && cd ~/thinker-practice-D
+sed -i 's/"second": null/"second": "raises=average"/' docs/research/runs/exam/thinker/kit/settings-D.json
+mkdir -p ~/thinker-exam/cards ~/thinker-practice-rows-D && ln -sfn ~/thinker-exam/cards ~/thinker-practice-rows-D/cards
+export EXAM=D PRACTICE=1 SMALL=12 W=~/thinker-practice-rows-D
+PART="copies-1 formula-1 amateur-1 alone-copies-1" bash docs/research/runs/exam/thinker/kit/kit.sh                       # machine 1
+PART="again-copies-1 again-formula-1 learned-1 fcpa6 wide-t tiny" bash docs/research/runs/exam/thinker/kit/kit.sh        # machine 2
+python3 docs/research/runs/exam/thinker/kit/kit.py times                                                                 # both: seconds and noise
+```
+
+The rows lie in `docs/research/runs/exam/thinker/kit/rows-practice-D/` there. Each machine commits that folder on its own branch. Nothing else may run on it meanwhile, or the clock is worth nothing.
+
 ## What is still open
 
 | What | How it is settled |
 | --- | --- |
 | Whether `D` sits at all | The manager: `formula` and `learned` under the council, about 12:30 UTC. Its best figure at each weak kind has to be above -1, and the table of chances has to give it one half or more |
 | **The size** | By the rule above from `D`'s own noise. It is measured on the lab file now (spread and time alone, practice seeds), against the bot without search and against `C`. The larger of the two decides, because both may be asked |
-| The hours | At today's speed as in the table above. **The faster search of `claude/weak-seats-1` (steps 1 to 3, e607d24be) gives the same answers here too:** at `formula`, 11 sessions of 300 hands with three bots each, every number the same to the last digit but the clocks. Thinking alone fell from 1,528 to 265 seconds (the first figure is a little too high, other work ran beside it), so the exam should take well under half the hours; a figure follows from the clean clocks. The other six tables are being compared now. The kit takes it in when all of them agree |
+| The hours | At today's speed as in the table above. **The faster search of `claude/weak-seats-1` (steps 1 to 3, e607d24be) is in the kit's engine now.** Its answers are the same to the last digit: here at `formula` (11 sessions of 300 hands), `amateur` (4) and `learned` (4), at the manager's at `learned` under the council (4), and over the author's own hands. What it saves with four sessions at once, the practice says |
 | Seeds | **Settled, 11:00 UTC.** Deals: 1,319,791 to 1,319,820. Weak players: 1,316,727 and 1,316,728, kept for this exam alone. The people of the row `tiny`: 1,317,857 again, the folk's open ones. They stand under `"lent"` in `settings-D.json` and move into `"judging"` when the kit is closed |
 | `"against"` | After `C`'s page and the owner's word, before any row of `D` is opened |

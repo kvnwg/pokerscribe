@@ -5,7 +5,7 @@
 //!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|fcpa6|trap6|wide-t|folk:still|folk:tiny
 //!       [--his NAME] [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--whole-from BB] [--threads 4] [--each no]
-//!       [--done FILE] [--minutes M]
+//!       [--done FILE] [--minutes M] [--detail 1]
 //! ```
 //!
 //! The numbers are begun in their order. `--done`: what an earlier run wrote, its numbers aren't played again. `--minutes`: no number is begun
@@ -16,7 +16,8 @@
 //! number, and with `salt=N` it says its chances for every hand it could hold, by the notes it had when the hand began. `both:COUNCIL|SEARCHER` is the
 //! council, and the searcher where the council would play as the file. `cut:COUNCIL` is that council with a bad thinker under it: the file without
 //! its moves under 10%, the exam's known bad file. `open:NOTES@SESSION@HANDS:NAME` is a council, or one with a searcher, with its notes as they
-//! stood after somebody acted weak, for an attacker who knows them. `--his`: what fcpa6 plays before the flop, a whole file or one cut down to that play
+//! stood after somebody acted weak, for an attacker who knows them. `cut2:SHARE:NAME` is NAME without its moves under SHARE after the flop in pots of two
+//! alone (`exam::holes`). `trick:RULES:NAME` is NAME with a habit that anybody can have, such as `bet=1bb` (`exam::tricks`). `--his`: what fcpa6 plays before the flop, a whole file or one cut down to that play
 //! (as `search lbr6 --play`; without it, the plain file). `--side K`: K hands more beside each one of a session, which nobody remembers
 //! (`exam::forks::Job::side`); small pots are then skipped there alone. `--whole-from`: a hand with less in the pot at the flop is looked at less often
 //! and counts more. `think:NAME` seats five that take seconds for a move: in the play-outs they play on as the file does, so its figures are near the
@@ -25,6 +26,9 @@
 //! is a tuning seed of the folk's, a table number is a session in which their mood goes up and down with the plain file at the table, and the way `all`
 //! can't be had. `file` in a row: what the plain file wins there. Read with
 //! `docs/research/runs/exam/thinker/read.py`.
+//!
+//! `--detail 1`: a further line `{"number", "detail"}` with every fork by itself: deal, street, players, pot, call, value, how far apart, and what each of
+//! the bot's kinds of move wins in the place of each of the file's (`exam::forks::KINDS`). Read with `docs/research/runs/anchored/programs/where.py`.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -32,11 +36,14 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use arena::Agent;
-use exam::forks::{Acts, Arm, Five, Frozen, Hands, Job, Plays, Remembers, Shared, Sums};
+use exam::forks::{Acts, Arm, Five, Fork, Frozen, Hands, Job, Plays, Remembers, Shared, Sums};
+use exam::holes::Cut2;
 use exam::minds::{Both, Noted};
 use exam::tiny::Tiny;
+use exam::tricks::Trick;
 use exam::Kind;
 use lbr6::{Cut, Lbr6Config};
+use nlhe::Chips;
 use serde_json::json;
 
 /// `NOTES@SESSION@HANDS:NAME`: five councils (or bots with a council on top) around the attacker, each with its own notes as they stood after so
@@ -68,7 +75,28 @@ fn main() -> Result<(), String> {
     let args: HashMap<&str, &str> = words.chunks(2).map(|x| (x[0].as_str(), x.get(1).map_or("", |v| v.as_str()))).collect();
     let need = |key: &str| args.get(key).copied().ok_or(format!("{key} is missing"));
     let number = |key: &str, usual: f64| args.get(key).map_or(Ok(usual), |x| x.parse::<f64>().map_err(|_| format!("{key}: a number")));
-    let open = |name: &str| -> Result<Shared, String> { Ok(search::agents::strategy(name)?.strategy) };
+    // A file is opened once, however many ask for it: a large one takes half a gigabyte beside its map. A searcher too: it remembers the spots it
+    // has solved, so of two bots that think alike only the first one has to.
+    let opened: Mutex<HashMap<String, (Shared, Chips)>> = Mutex::new(HashMap::new());
+    let with_ante = |name: &str| -> Result<(Shared, Chips), String> {
+        let mut opened = opened.lock().expect("no other thread died");
+        if let Some(had) = opened.get(name) {
+            return Ok(had.clone());
+        }
+        let new = search::agents::strategy(name)?;
+        let new = (new.strategy, new.ante);
+        opened.insert(name.into(), new.clone());
+        Ok(new)
+    };
+    let once = |name: &str| with_ante(name).map(|x| x.0);
+    let open = |name: &str| -> Result<Shared, String> {
+        if let Some(trick) = name.strip_prefix("trick:") {
+            return Ok(Arc::new(Trick::named(trick, once)?));
+        }
+        let Some(cut) = name.strip_prefix("cut2:") else { return once(name) };
+        let (under, name) = cut.split_once(':').ok_or("cut2:SHARE:NAME")?;
+        Ok(Arc::new(Cut2 { file: once(name)?, under: under.parse().map_err(|_| "cut2:SHARE:NAME")? }))
+    };
     let plain = open(need("--plain")?)?;
     let names: Vec<&str> = need("--arms")?.split(',').collect();
     let mut arms = vec![];
@@ -97,7 +125,7 @@ fn main() -> Result<(), String> {
                 continue;
             }
             // Read as a strategy it would know nobody here either. In a chair it keeps its notes.
-            let new: Arc<dyn Fn() -> Box<dyn Remembers> + Send + Sync> = match search::agents::both_named(name, 0) {
+            let new: Arc<dyn Fn() -> Box<dyn Remembers> + Send + Sync> = match search::agents::both_on(name, 0, with_ante) {
                 Some(both) => {
                     let both = both?;
                     Arc::new(move || Box::new(Both::new(Arc::clone(&both))))
@@ -169,11 +197,16 @@ fn main() -> Result<(), String> {
         ways: (0..3).filter(|&w| args.get("--ways").is_none_or(|x| x.split(',').any(|y| y == ["dealt", "own", "all"][w]))).map(|w| Hands::WAYS[w]).collect(),
         whole_from: number("--whole-from", 0.0)?,
         side: number("--side", 0.0)? as u64,
+        pile: None,
     };
     let (first, count) = (number("--first", 0.0)? as u64, number("--count", 1.0)? as u64);
     let pool = rayon::ThreadPoolBuilder::new().num_threads(number("--threads", 4.0)? as usize).build().map_err(|e| e.to_string())?;
     let short = |x: f64| (x * 100.0).round() / 100.0;
-    let single = args.get("--each") != Some(&"no");
+    let (single, detail) = (args.get("--each") != Some(&"no"), args.contains_key("--detail"));
+    let fork = |f: &Fork| {
+        let kinds: Vec<_> = (0..25).filter(|i| f.kinds[i / 5][i % 5] != 0.0).map(|i| json!([i / 5, i % 5, short(f.kinds[i / 5][i % 5])])).collect();
+        json!([f.deal, f.street, f.players, f.pot, f.call, short(f.value), (f.apart * 1e4).round() / 1e4, kinds])
+    };
     let arm = |s: &Sums| {
         json!({
             "chips": short(s.chips), "ways": s.ways.map(short), "noise": s.noise.map(|x| x.round()), "streets": s.streets.map(short),
@@ -205,6 +238,9 @@ fn main() -> Result<(), String> {
             let arms: Vec<_> = row.arms.iter().map(arm).collect();
             let each: Vec<Vec<_>> = row.each.iter().filter(|_| single).map(|x| x.iter().map(|h| h.map(short)).collect()).collect();
             println!("{}", json!({"number": n, "hands": row.hands, "seconds": short(from.elapsed().as_secs_f64()), "file": short(row.file), "arms": arms, "each": each}));
+            if detail {
+                println!("{}", json!({"number": n, "detail": row.forks.iter().map(|x| x.iter().map(fork).collect::<Vec<_>>()).collect::<Vec<_>>()}));
+            }
         }
     });
     if let Some(e) = wrong.into_inner().expect("no panic") {

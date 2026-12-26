@@ -6,7 +6,7 @@ use std::sync::Arc;
 use arena::{Agent, Player, View};
 use cfr::{Game, Node};
 use council::agent::{Council, Fixed, Options};
-use exam::forks::{Arm, Five, Hands, Job, Plays, Remembers, Shared, Sums, HERO};
+use exam::forks::{Arm, Five, Hands, Job, Pile, Plays, Remembers, Row, Shared, Sums, HERO};
 use exam::minds::{Both, Noted};
 use exam::tiny::Tiny;
 use exam::Kind;
@@ -278,11 +278,29 @@ fn job(arms: Vec<Arm>, five: Five, lone: bool) -> Job {
         ways: Hands::WAYS.to_vec(),
         whole_from: 0.0,
         side: 0,
+        pile: None,
     }
 }
 
 fn arm(plays: Cards) -> Arm {
     Arm { plays: Plays::Every(Arc::new(plays)), same_before_flop: true }
+}
+
+/// Added up by the kind of decision (here the street), nothing is lost and nothing counts twice.
+#[test]
+fn the_piles_add_up_to_the_whole() {
+    let by_street = || -> Option<Pile> { Some(Box::new(|p| p.street().index())) };
+    let mut job = job(vec![Arm { same_before_flop: false, ..arm(OTHER) }], Five::Weak(Kind::Formula), false);
+    let plain = job.row(0).unwrap().arms[0];
+    job.pile = by_street();
+    let s = job.row(0).unwrap().arms[0];
+    assert_eq!((s.chips, s.ways, s.streets), (plain.chips, plain.ways, plain.streets));
+    assert_eq!(s.piles.iter().map(|h| [h.decisions, h.forks]).fold([0, 0], |a, b| [a[0] + b[0], a[1] + b[1]]), [s.decisions, s.forks]);
+    assert!(s.forks > 0);
+    for (h, street) in s.piles.iter().zip(s.streets) {
+        assert!((h.value - street).abs() < 1e-6, "{} {street}", h.value);
+        assert!(h.apart >= 0.0 && h.apart <= h.forks as f64 + 1e-9 && (h.apart > 0.0) == (h.forks > 0));
+    }
 }
 
 #[test]
@@ -320,6 +338,30 @@ impl Remembers for Grudge {
     }
     fn end_hand(&mut self, view: &View<'_>) {
         self.angry |= self.hands > 5 && (0..view.num_players()).any(|s| s != view.seat() && view.shown(s).is_some_and(|h| h[0] / 4 + h[1] / 4 < 8));
+    }
+}
+
+#[test]
+fn the_forks_one_by_one_add_up_to_their_sum_and_say_what_was_played_for_what() {
+    for side in [0, 2] {
+        let mut job = job(vec![arm(OTHER)], Five::Strong(Arc::new(PLAIN)), false);
+        job.side = side;
+        one_by_one(&job.row(3).unwrap());
+    }
+}
+
+fn one_by_one(row: &Row) {
+    let (sums, forks) = (&row.arms[0], &row.forks[0]);
+    assert_eq!(sums.forks as usize, forks.len());
+    assert!(forks.len() > 10);
+    let all: f64 = forks.iter().map(|f| f.value).sum();
+    assert!((all - sums.ways[2]).abs() < 1e-6, "{all} {}", sums.ways[2]);
+    for f in forks {
+        let parts: f64 = f.kinds.iter().flatten().sum();
+        assert!((parts - f.value).abs() < 1e-6 && f.apart > 0.0 && f.players >= 2 && f.pot > 0.0 && f.deal / row.hands == 3, "{f:?}");
+        // Nobody folds or calls when a check is free, and nobody checks a bet.
+        let used = |k: usize| f.kinds.iter().enumerate().any(|(i, row)| row.iter().enumerate().any(|(j, x)| *x != 0.0 && (i == k || j == k)));
+        assert!(if f.call == 0.0 { !used(0) && !used(2) } else { !used(1) }, "{f:?}");
     }
 }
 
@@ -401,6 +443,27 @@ fn councils() -> Job {
     let mut job = job(vec![mind(Arc::new(noted)), mind(Arc::new(under)), mind(Arc::new(resting))], Five::Weak(Kind::Formula), false);
     job.plain = Arc::new(toy::Toy);
     job
+}
+
+/// Bots that come to the same fork share its price. So each has to win to the last digit what it wins when nobody sits beside it, and nothing is shared.
+#[test]
+fn what_a_bot_wins_doesnt_depend_on_who_else_is_asked() {
+    for (five, lone) in [(Five::Weak(Kind::Formula), false), (Five::Weak(Kind::Learned), false), (Five::Strong(Arc::new(PLAIN)), false), (Five::Strong(Arc::new(PLAIN)), true)] {
+        let table = || {
+            let mut job = councils();
+            (job.hands, job.pairs, job.lone, job.five) = (40, 10, lone, five.clone());
+            job
+        };
+        let beside = table().row(1).unwrap();
+        for a in 0..3 {
+            let mut alone = table();
+            alone.arms = vec![alone.arms.swap_remove(a)];
+            let alone = alone.row(1).unwrap();
+            let figures = |s: &Sums| (s.chips, s.ways, s.noise, s.streets, s.decisions, s.forks, s.odd);
+            assert_eq!(figures(&beside.arms[a]), figures(&alone.arms[0]));
+        }
+        assert!(beside.arms.iter().all(|s| s.forks > 0));
+    }
 }
 
 /// Its own hand is averaged too, and what it says about all its hands at once is never at odds with what it said at the table.
@@ -532,6 +595,8 @@ fn the_file_without_its_rare_moves() {
     let (fold, call, raise) = (Action::Fold, Action::Call, Action::RaiseTo(300));
     assert!(near(cut(0.1, &[(fold, 0.05), (call, 0.6), (raise, 0.35)]), &[(call, 0.6 / 0.95), (raise, 0.35 / 0.95)]));
     assert!(near(cut(0.1, &[(fold, 0.1), (call, 0.9)]), &[(fold, 0.1), (call, 0.9)]), "10% itself stays");
+    let short = [(fold, 0.1f32 as f64), (call, 0.9000001f32 as f64)];
+    assert_eq!(cut(0.1, &short).len(), 2, "10% itself stays, also when the chances are short numbers that add up to a hair more than 1");
     assert!(near(cut(0.1, &[(call, 0.06), (fold, 0.88), (call, 0.06)]), &[(call, 0.06), (fold, 0.88), (call, 0.06)]), "one move that is named twice");
     assert!(near(cut(0.5, &[(fold, 0.3), (call, 0.4), (raise, 0.3)]), &[(call, 1.0)]), "the likeliest stays");
 }

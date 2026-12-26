@@ -265,7 +265,7 @@ fn groups_follow_the_rule_at_six_seats() {
 }
 
 #[test]
-fn a_shared_game_has_its_groups_and_merged_trees_are_refused() {
+fn a_shared_game_has_its_groups_and_a_tree_that_forgets_the_raiser_is_refused() {
     let (g, _) = lean(3, 20);
     let n = g.tree().len();
     let shared = g.shared(&ShareSpec::spr13()).unwrap();
@@ -273,13 +273,18 @@ fn a_shared_game_has_its_groups_and_merged_trees_are_refused() {
     let map = shared.group_map().unwrap().clone();
     assert_eq!(shared.groups(), map.len());
     assert_eq!(shared.stored_size(), map.size());
-    let mut menus = TableMenus::by_name("six-lean").unwrap();
+    // The merged limp lines of an unshared game meet whoever raised last, which the groups must
+    // know, so its tree has no map. Asked for sharing, a game makes the tree that has one
+    // (`shared_limps.rs`).
+    let mut menus = TableMenus::by_name("six-mwi").unwrap();
     menus.limp = Limp::Merged;
-    let merged = TableGame::new(3, 20, &menus, One, 1 << 30).unwrap();
+    let merged = TableGame::new(4, 30, &menus, One, 1 << 30).unwrap();
+    let root = table_root(4, 30).unwrap();
     assert_eq!(
-        merged.shared(&ShareSpec::spr13()).err(),
+        GroupMap::build(merged.tree(), &root, &menus, &ShareSpec::spr13()).err(),
         Some(ShareError::Merged)
     );
+    assert!(merged.shared(&ShareSpec::spr13()).is_ok());
 }
 
 #[test]

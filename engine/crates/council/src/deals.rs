@@ -17,7 +17,7 @@ use crate::cards::{mask, Starts, HANDS};
 use crate::dice::{mix, Dice};
 use crate::models::{Drawer, Held, Model};
 use crate::people::Moods;
-use crate::playout::{counted, lost, PLANS};
+use crate::playout::{counted, lost, BY_FILE, PLANS};
 use crate::spot::{Facts, SEATS};
 use crate::File;
 
@@ -104,7 +104,7 @@ pub fn dealt<'a, 'd>(
 pub struct Way {
     /// Which of the hands asked about.
     pub hand: u32,
-    /// How we play on, one of [`PLANS`].
+    /// How we play on, one of [`PLANS`] or [`BY_FILE`].
     pub plan: u8,
     /// Where the result goes.
     pub to: u32,
@@ -169,12 +169,14 @@ impl HandRanker for Known {
 }
 
 /// Plays `ways` of the player `us` down one dealt hand. Everybody else is a model, and we play on by
-/// the plans; or, with `file`, everybody plays on by our file.
+/// the plans, one of which may be our own file; or, with `file`, everybody plays on by our file.
 pub struct Round<'t, 'a> {
     pub us: usize,
     pub deal: &'t mut Dealt<'a>,
     pub ours: &'t mut Ours<'a>,
     pub file: Option<&'t dyn File>,
+    /// Our file for the ways with the plan [`BY_FILE`], where the others are models.
+    pub own: Option<&'t dyn File>,
     /// Our chips at the end, by [`Way::to`].
     pub results: &'t mut [i32],
     pub probs: &'t mut ActionProbs,
@@ -265,13 +267,26 @@ impl Round<'_, '_> {
             }
             return;
         }
-        let (f, luck) = (Facts::of(s), (dice.unit(), dice.unit()));
+        let luck = (dice.unit(), dice.unit());
+        // Our own file among the plans, by the same dice: the other plans play as they would without it.
+        if ways.iter().any(|w| w.plan == BY_FILE) {
+            let own = self.own.expect("our file, for the ways that play on by it");
+            let mut by_it: Vec<&mut Way> = ways.iter_mut().filter(|w| w.plan == BY_FILE).collect();
+            let hands: Vec<[Card; 2]> = by_it.iter().map(|w| self.ours.hands[w.hand as usize]).collect();
+            own.chances_of_each(&PublicState::new(s), &hands, self.probs, &mut |i, probs| {
+                by_it[i].next = probs.sample(luck.0).expect("the file has a move");
+            });
+            if ways.iter().all(|w| w.plan == BY_FILE) {
+                return;
+            }
+        }
+        let f = Facts::of(s);
         if let [w] = ways {
             w.next = PLANS[w.plan as usize].act(s, &f, self.ours.worth(s, w.hand as usize), luck);
             return;
         }
         let moves = PLANS.each_ref().map(|plan| plan.moves(s, &f, luck));
-        for w in ways {
+        for w in ways.iter_mut().filter(|w| w.plan != BY_FILE) {
             w.next = moves[w.plan as usize].with(self.ours.worth(s, w.hand as usize));
         }
     }
@@ -302,5 +317,119 @@ impl Round<'_, '_> {
             }
             self.results[w.to as usize] = *chips;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::models::{library_with, Kind};
+    use lbr::Strategy;
+    use nlhe::Config;
+
+    /// Plays by the hand's strength, mixes, and raises to a size that no plan knows.
+    struct Ladder;
+
+    impl Strategy for Ladder {
+        fn action_probs(&self, public: &PublicState<'_>, hand: [Card; 2], out: &mut ActionProbs) {
+            let (legal, starts) = (public.legal_actions(), Starts::get());
+            let x = if public.board().is_empty() { 1.0 - starts.place[starts.at(hand)] } else { counted(hand, public.board()) };
+            let raise = if legal.raise.is_some() { x * x * 0.6 } else { 0.0 };
+            if legal.check {
+                out.push(Action::Check, 1.0 - raise);
+            } else {
+                out.push(Action::Fold, (1.0 - raise) * (1.0 - x));
+                out.push(Action::Call, (1.0 - raise) * x);
+            }
+            if let Some(r) = legal.raise {
+                out.push(Action::RaiseTo((r.min_to + 137).min(r.max_to)), raise);
+            }
+        }
+    }
+
+    impl File for Ladder {}
+
+    /// The same hand played out alone, move by move, where we play on by the file.
+    fn alone(deal: &Dealt<'_>, us: usize, hand: [Card; 2], first: Action) -> i32 {
+        let mut cards = *deal.at.deal();
+        cards.hole[us] = hand;
+        let mut spare = (0..52 as Card).filter(|c| (deal.cards | mask(&hand)) & 1 << c == 0);
+        for seat in (0..SEATS).filter(|&p| p != us && deal.them[p].is_none()) {
+            cards.hole[seat] = [spare.next().unwrap(), spare.next().unwrap()];
+        }
+        let mut s = deal.at.with_deal(cards).expect("different cards");
+        s.apply(first).expect("a legal move");
+        let mut turns = [0u64; SEATS];
+        while let Some(p) = s.current_player() {
+            turns[p] += 1;
+            let mut dice = Dice::new(mix(deal.seed, (p as u64) << 8 | turns[p]));
+            let action = if p == us {
+                let mut probs = ActionProbs::new();
+                Ladder.chances(&PublicState::new(&s), hand, &mut probs);
+                probs.sample(dice.unit()).unwrap()
+            } else {
+                let street = s.street().index() as u64;
+                let model = deal.them[p].unwrap();
+                let held = model.hold(s.hole_cards(p), s.board(), &mut Dice::new(mix(deal.seed ^ 0x4E1D, (p as u64) << 8 | street)));
+                model.act_feeling(&s, &held, &deal.moods[p], &mut dice)
+            };
+            if p == us && action == Action::Fold {
+                return lost(&s, us) as i32;
+            }
+            s.apply(action).unwrap();
+        }
+        s.payouts(&EvalRanker).unwrap()[us] as i32
+    }
+
+    /// Our own file as a fifth plan: it plays a hand out as if it were alone, and the four beside it play as they do without it.
+    #[test]
+    fn our_file_plays_on_as_it_would_alone_and_disturbs_no_plan() {
+        let library = library_with(&[Kind::Learned, Kind::Invented], 1, None, None);
+        let game = Config::new(&[10_000; 6], 50, 100, 0, 0).unwrap();
+        let anything = Drawer::new([1.0; HANDS].into_iter());
+        let (mut counted_ways, mut after_the_flop, mut parted) = (0, 0, 0);
+        for number in 0..40u64 {
+            let mut s = State::from_seed(&game, 1_318_841_000 + number);
+            let mut dice = Dice::new(number);
+            while let Some(us) = s.current_player() {
+                let live: Vec<usize> = (0..6).filter(|&p| p != us && !s.is_folded(p)).collect();
+                let hands: Vec<[Card; 2]> = (0..6).map(|_| Starts::get().hands[dice.below(HANDS)]).filter(|h| mask(h) & mask(s.board()) == 0).collect();
+                let deal = || {
+                    dealt(&s, &live, mix(number, 77), |k, dice| (Some(&library[k % 2][dice.below(library[k % 2].len())]), &anything))
+                };
+                let with = deal();
+                let hands: Vec<[Card; 2]> = hands.into_iter().filter(|h| !with.clashes(mask(h))).collect();
+                let moves: Vec<Action> = crate::rule::moves(&s).into_iter().filter(|a| *a != Action::Fold).collect();
+                let lines = PLANS.len() + 1;
+                let all: Vec<Way> = (0..hands.len() * moves.len() * lines)
+                    .map(|to| Way { hand: (to / lines / moves.len()) as u32, plan: (to % lines) as u8, to: to as u32, next: moves[to / lines % moves.len()] })
+                    .collect();
+                let play = |mut ways: Vec<Way>, own: Option<&dyn File>| {
+                    let mut deal = deal();
+                    let mut results = vec![i32::MIN; all.len()];
+                    let (mut ours, mut probs) = (Ours::new(&hands), ActionProbs::new());
+                    Round { us, deal: &mut deal, ours: &mut ours, file: None, own, results: &mut results, probs: &mut probs }.play(&mut ways);
+                    results
+                };
+                let five = play(all.clone(), Some(&Ladder));
+                let four = play(all.iter().copied().filter(|w| w.plan != BY_FILE).collect(), None);
+                for w in &all {
+                    let to = w.to as usize;
+                    if w.plan == BY_FILE {
+                        assert_eq!(five[to], alone(&with, us, hands[w.hand as usize], w.next), "{:?} at {}", w, s.board().len());
+                        counted_ways += 1;
+                        after_the_flop += !s.board().is_empty() as usize;
+                        parted += (0..PLANS.len()).all(|k| five[to - 1 - k] != five[to]) as usize;
+                    } else {
+                        assert_eq!(five[to], four[to], "a plan beside our file");
+                    }
+                }
+                // On with the hand: everybody stays in more often than not, so that there are flops.
+                let next = crate::rule::moves(&s);
+                let stay: Vec<Action> = next.iter().copied().filter(|a| *a != Action::Fold).collect();
+                s.apply(if dice.unit() < 0.25 && next.contains(&Action::Fold) { Action::Fold } else { stay[dice.below(stay.len()).min(1)] }).unwrap();
+            }
+        }
+        assert!(counted_ways > 500 && after_the_flop > 100 && parted > 50, "{counted_ways} {after_the_flop} {parted}");
     }
 }
