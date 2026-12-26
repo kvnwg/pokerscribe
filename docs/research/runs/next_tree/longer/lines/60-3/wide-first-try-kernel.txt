@@ -1,0 +1,82 @@
+wide, first try, 26 December 2026: started 09:13:16 UTC, killed after 30 minutes by the kernel (out of memory in the training's own group).
+The group's limit is longer.sh's 12 GB. At the kill: 11.9 GB in memory, 1.2 GB squeezed. 28 GB of zram swap were almost empty, and the machine had 3.7 GB of room.
+So the kernel gave up on moving pages out, the swap wasn't full. mwi stood at 10.9 GB after 160 minutes and never met the limit.
+
+[12964.796531] practise invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+[12964.796542] CPU: 3 UID: 0 PID: 16561 Comm: practise Not tainted 6.18.44-fc-v5705 #1 PREEMPT(none) 
+[12964.796545] Call Trace:
+[12964.796594]  <TASK>
+[12964.796607]  dump_stack_lvl+0x59/0x90
+[12964.796616]  dump_header+0x43/0x1c0
+[12964.796619]  oom_kill_process.cold+0x8/0x94
+[12964.796621]  out_of_memory+0x12c/0x360
+[12964.796626]  mem_cgroup_out_of_memory+0xe8/0x130
+[12964.796632]  try_charge_memcg+0x5ea/0x8a0
+[12964.796636]  charge_memcg+0x2e/0x90
+[12964.796637]  mem_cgroup_swapin_charge_folio+0x71/0x170
+[12964.796640]  do_swap_page+0x5ee/0x1530
+[12964.796644]  ? __pfx_default_wake_function+0x10/0x10
+[12964.796648]  __handle_mm_fault+0x9b5/0xe40
+[12964.796653]  handle_mm_fault+0x11e/0x2d0
+[12964.796655]  exc_page_fault+0x210/0xa80
+[12964.796662]  asm_exc_page_fault+0x22/0x30
+[12964.796665] RIP: 0033:0x5615e610d38d
+[12964.796669] Code: Unable to access opcode bytes at 0x5615e610d363.
+[12964.796670] RSP: 002b:00007f39506bcd30 EFLAGS: 00010287
+[12964.796671] RAX: 00007f336e490000 RBX: 00007fff645be248 RCX: 00007f336e5e9010
+[12964.796672] RDX: 0000000000000000 RSI: 00007fff645be298 RDI: 00007fff645be248
+[12964.796673] RBP: 0000000000000001 R08: 00007f39040008e0 R09: 00007f3904000038
+[12964.796673] R10: 0000000000020022 R11: 0000000000000011 R12: 00007f336dde9010
+[12964.796674] R13: 0000000000100000 R14: 7fffffffffffffff R15: 00007f3951127150
+[12964.796680]  </TASK>
+[12964.796680] memory: usage 11718748kB, limit 11718748kB, failcnt 440230
+[12964.796684] memory+swap: usage 12936812kB, limit 9007199254740988kB, failcnt 0
+[12964.796685] kmem: usage 86324kB, limit 9007199254740988kB, failcnt 0
+[12964.796686] Memory cgroup stats for /process_api/01a2b0f6-590c-7188-b98a-36c0760146e2/claude-code-bash/training:
+[12964.796703] cache 0
+[12964.796704] rss 11911602176
+[12964.796705] rss_huge 0
+[12964.796705] shmem 0
+[12964.796706] mapped_file 0
+[12964.796706] dirty 0
+[12964.796707] writeback 0
+[12964.796707] workingset_refault_anon 553681
+[12964.796708] workingset_refault_file 692
+[12964.796708] swap 1247297536
+[12964.796709] swapcached 8192
+[12964.796709] pgpgin 6114634
+[12964.796710] pgpgout 3346940
+[12964.796710] pgfault 23987368
+[12964.796711] pgmajfault 522616
+[12964.796711] inactive_anon 0
+[12964.796712] active_anon 11911479296
+[12964.796712] inactive_file 0
+[12964.796713] active_file 0
+[12964.796713] unevictable 0
+[12964.796714] hierarchical_memory_limit 11999997952
+[12964.796714] hierarchical_memsw_limit 9223372036854771712
+[12964.796715] total_cache 0
+[12964.796715] total_rss 11911602176
+[12964.796716] total_rss_huge 0
+[12964.796716] total_shmem 0
+[12964.796717] total_mapped_file 0
+[12964.796717] total_dirty 0
+[12964.796718] total_writeback 0
+[12964.796718] total_workingset_refault_anon 553681
+[12964.796719] total_workingset_refault_file 692
+[12964.796720] total_swap 1247297536
+[12964.796720] total_swapcached 8192
+[12964.796720] total_pgpgin 6114634
+[12964.796721] total_pgpgout 3346940
+[12964.796722] total_pgfault 23987368
+[12964.796722] total_pgmajfault 522616
+[12964.796723] total_inactive_anon 0
+[12964.796723] total_active_anon 11911479296
+[12964.796724] total_inactive_file 0
+[12964.796724] total_active_file 0
+[12964.796725] total_unevictable 0
+[12964.796725] Tasks state (memory values in pages):
+[12964.796726] [  pid  ]   uid  tgid total_vm      rss rss_anon rss_file rss_shmem pgtables_bytes swapents oom_score_adj name
+[12964.796727] [  15965]     0 15965 13297807  2908647  2908046      601         0 87564288   304597             0 practise
+[12964.796730] oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=/,mems_allowed=0,oom_memcg=/process_api/01a2b0f6-590c-7188-b98a-36c0760146e2/claude-code-bash/training,task_memcg=/process_ap
+[12964.796776] Memory cgroup out of memory: Killed process 15965 (practise) total-vm:53191228kB, anon-rss:11632184kB, file-rss:2404kB, shmem-rss:0kB, UID:0 pgtables:85512kB oom_score_adj:0
