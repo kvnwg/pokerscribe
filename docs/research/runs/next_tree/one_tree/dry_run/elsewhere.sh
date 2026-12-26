@@ -19,7 +19,8 @@ cd "$ROOT" && [ -z "$(git status --porcelain -- engine tools)" ] || { log "FAILE
 [ "$(awk '/^MemAvailable/ {printf "%d", $2 / 976563}' /proc/meminfo)" -ge 12 ] || { log "FAILED: 12 GB of free memory are needed"; exit 1; }
 if [ "$ONLY" = finer ]; then
   grep -q MAX_BUCKETS engine/crates/cfr/src/hands.rs || { log "FAILED: this engine takes at most 256 card groups. First the change that lifts it (ec15d54c0, or main with it)"; exit 1; }
-  for x in five wide finer; do rm -rf "${D:?}/$x/one-tree-dry" "${D:?}/$x/bucket" "${D:?}/$x/base" "${D:?}/$x/plain" "${D:?}/$x/after"; done
+  SAME=$(git rev-parse HEAD:engine HEAD:tools | tr -d '\n'); [ "$(cat "$D/finer/passed" 2> /dev/null)" = "$SAME" ] && ONCE=yes LEAST=10 || ONCE=     # the whole run has passed on this very code, and only what comes after it is missing
+  for x in five wide ${ONCE:-finer}; do rm -rf "${D:?}/$x/one-tree-dry" "${D:?}/$x/bucket" "${D:?}/$x/base" "${D:?}/$x/plain" "${D:?}/$x/after"; done
 fi
 [ "$(df --output=avail -B1000000000 "$D" | tail -1 | tr -d ' ')" -ge $LEAST ] || { [ "$ONLY" != finer ] && had "WIDE PASSED"; } || { log "FAILED: $LEAST GB of free disk are needed"; exit 1; }
 log "begin, commit $(git rev-parse HEAD)"
@@ -60,9 +61,9 @@ if [ "$ONLY" = finer ]; then
     "$D/abstraction-build" build --flop 300 --streets flop --over "$D/k5" --threads 4 --out "$D/k300.part" > "$D/tables.txt" 2>&1 && mv "$D/k300.part" "$D/k300" || stop "tables" "$D/tables.txt"
   fi
   (cd "$D/k300" && sha256sum flop.abs turn.abs river.abs) > "$O/k300.sha256"
-  whole finer five --own "$D/k300" --groups 300,5,5 --outage
+  [ -n "$ONCE" ] || { whole finer five --own "$D/k300" --groups 300,5,5 --outage; echo "$SAME" > "$D/finer/passed"; }
   log "after the training"; bash "$H/after.sh" "$D/finer" "$D/k5" "$D/k300" > "$O/after-finer.txt" 2>&1 && grep -q "AFTER: PASSED" "$O/after-finer.txt" || stop "AFTER" "$O/after-finer.txt"
-  rm -rf "${D:?}/finer/after" "${D:?}/finer/bucket" "${D:?}/finer/one-tree-dry"
+  rm -rf "${D:?}/finer/after" "${D:?}/finer/bucket" "${D:?}/finer/one-tree-dry" "${D:?}/finer/passed"
   log "THE LAST LOOK HAS PASSED: finer, commit $(git rev-parse HEAD)"; exit 0
 fi
 if [ -n "$ONLY" ]; then whole "$ONLY" "$ONLY" --outage; log "THE LAST LOOK HAS PASSED: $ONLY, commit $(git rev-parse HEAD)"; exit 0; fi

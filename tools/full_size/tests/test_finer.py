@@ -298,6 +298,42 @@ def _holes(tmp_path):
     return P
 
 
+DRY = """
+import json, os, sys, types
+root, k5, own, *more = sys.argv[1:]
+sys.argv = ["rehearse.py", "--form", "five", "--at", "160000,300000,440000"] + (["--own", own, "--groups", "300,5,5"] if more else [])
+sys.path.insert(0, %r)
+import rehearse as D
+r = D.Rehearsal(types.SimpleNamespace(root=root, tables=k5, menu="six-mwi", threads=4))
+assert len(sys.argv) == 1
+os.makedirs(r.src)
+r.report["commit"], r.r4, r.beside = "0" * 40, os.path.join(root, "r4"), os.path.join(root, "plain")
+for x in (r.r4, r.beside):
+    open(x, "w").write(x)
+with open(r.config()) as f:
+    cfg = json.load(f)
+spec = r.trainer()["spec"]
+r.plain(spec)
+print(json.dumps([cfg, spec, r.JOB.__name__, r.KIT.__name__]))
+""" % os.path.join(T.FOLDER, "dry_run")
+
+
+@pytest.mark.parametrize("more", [[], ["own"]])
+def test_the_dry_runs_config_is_one_the_job_takes(tmp_path, more):
+    """With 5 card groups as ever, and with 300, 5 and 5 of the new file's own."""
+    for x in ("k5", "own"):
+        (tmp_path / x).mkdir()
+        for t in finer.STREETS:
+            (tmp_path / x / t).write_text(t + (x if t == "flop.abs" else ""))
+    r = subprocess.run([T.sys.executable, "-c", DRY, str(tmp_path / "root"), str(tmp_path / "k5"), str(tmp_path / "own"), *more], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    cfg, plain, job, kit = json.loads(r.stdout)
+    (FJ if more else J).check_config(cfg)
+    assert (job, kit) == (("tools.full_size.finer_job", "tools.full_size.finer") if more else ("tools.full_size.job", "tools.full_size.one_tree"))
+    assert cfg["training"]["places"] == (617719735 if more else 425336075) and cfg["training"]["trainer"]["spec"]["abstraction"] == str(tmp_path / ("own" if more else "k5"))
+    assert cfg["tables"]["dir"] == plain["abstraction"] == str(tmp_path / "k5") and "share" not in plain and ("own_tables" in cfg) == bool(more)
+
+
 def test_the_last_look_at_todays_kit_doesnt_ask_about_the_finer_one():
     """dry_run/changed.sh leaves these files out: a launch with 200 groups never loads them on the machine."""
     assert not set(J.PYTHON_FILES) & {"tools/full_size/finer.py", "tools/full_size/finer_job.py"} and set(FJ.PYTHON_FILES) - set(J.PYTHON_FILES) == {"tools/full_size/finer_job.py"}

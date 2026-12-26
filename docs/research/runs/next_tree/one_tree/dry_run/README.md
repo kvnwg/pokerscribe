@@ -8,7 +8,8 @@
 | **`five`, from start to end** | There, commit `3766daae`, 11:13 to 11:36 | **Passed** |
 | **The last look at `five`, without the small form** | There, `cf745cdff` (main's engine after #425), 11:39 to 12:02 | **Passed** |
 | **The last look at `wide`, with the small form** | There, `01f82df7` (the manager's next package), 12:14 to 12:26 | **Passed** |
-| **The last look at `five`, with the small form** | There, the same commit, since 12:26 | Running |
+| **The last look at `five`, with the small form** | There, the same commit, 12:26 to 12:50 | **Passed** |
+| **`five` with finer card groups** (below) | There | Not yet |
 
 I have looked over the other machine's reports myself (11:15 UTC); they lie on its branch, `claude/exam-thinker-lines-5`, in `dry_run/reports/`, and both whole runs are in `report.json` here too. What they show:
 
@@ -20,6 +21,29 @@ I have looked over the other machine's reports myself (11:15 UTC); they lie on i
 **None of this says how strong or how fast the real run is.** The files had minutes of training and 5 card groups.
 
 **Since that commit two things have changed:** new engine code from main (#425), and in the job's code one addition, the small form (11:35 UTC, `../README.md`, the kit, 13), which is off unless the settings ask for it. The last look tries both, below. `changed.sh` shows what has changed since the newest last look. #424 changed only the home bot and the Python door.
+
+## With finer card groups
+
+**Only for a launch with finer cards** (`../LAUNCH.md`, part F). The cards of all runs above have 5 groups, so they never meet the engine's new code for more than 256. This one has **300 on the flop, over the same 5 and 5: 617,719,735 places.**
+
+```
+setsid nohup bash docs/research/runs/next_tree/one_tree/dry_run/elsewhere.sh ~/one-tree-dry finer > ~/one-tree-dry-finer.txt 2>&1 < /dev/null &
+```
+
+- **It needs:** a checkout with this branch and the engine change (`ec15d54c0`, or main with it), 36 GB of free disk, 12 GB of free memory, and no other `elsewhere.sh` on that machine. It first clears away what the runs with `five` and `wide` have left in that folder. Their reports stay.
+- **How long:** a build if the engine is new, 2 minutes for the tables, about 30 for the run, 10 for what comes after (all estimated from `five`'s 24).
+- **It has passed** if `steps.txt` says `FINER PASSED` and then `THE LAST LOOK HAS PASSED: finer,` with the commit. `changed.sh finer` reads that line before a launch.
+
+| What must be seen | Where |
+| --- | --- |
+| The trainer counts 617,719,735 places at every start, and its files have 300, 5 and 5 groups, trained with the new tables. `big-tree`'s stand-in has 5, 5 and 5 with the old ones | The rehearsal checks it. `report-finer.json`: `places`, `groups` |
+| **A saved state with more than 256 groups comes back:** the first machine is stopped as Google does it, the second has an empty disk and goes on at that very round | `machine_1.saved_at` is in `machine_2.resumed_at` |
+| In the matches and the attack each file plays with its own cards | The job writes the commands so (tested), and they run |
+| The small form: `"different": 0` with 617,719,735 numbers, and the same hands with it | `small_form`, and `after-finer.txt` |
+| The exam's tables: the new file with its own cards beside `big-tree`'s stand-in with the old ones, alone, small and with the council on top | `after-finer.txt` |
+| BR6 with more than 256 groups | `after-finer.txt`. **It answers a file of a much smaller tree here,** trained in a minute with the same 300 / 5 / 5 cards and shared lines: with a copy for every line the big one would need 37 GB |
+
+**What it can't show:** the speed and the memory with the real rows on 64 cores, and 1,000 groups instead of 300. The engine's code is the same for both, and the test of `FINER_FIVE.md` trains with 1,000.
 
 ## The dry runs on another machine: the commands
 
