@@ -13249,7 +13249,7 @@ The play table takes the mend by itself if it lies in the folder of the strategy
 | What fooling is worth to him at `D` | +0.426 ± 0.063 | +0.302 ± 0.082 | The same (+4.23 and +3.49) |
 
 - **Blunter than for `C`:** half the hands and a noisier bot. A tenth of a big blind a hand more could hide here.
-- **It is about `D` without the patch for big raises and with the council's old gate.** The new gate `raises=average` has no such test yet.
+- **It is about `D` without the patch for big raises and with the council's old gate.** The new gate `raises=average` met attackers only without a thinker (`runs/council/own_plan/`, `trick`).
 
 ## Research notes (paraphrased, with sources)
 

@@ -61,7 +61,7 @@ The same table as for `C`: 40 sets of notes, 6,000 hands for each attacker (the 
 
 - **"No more" is known less sharply than for `C`.** The errors of M are 0.06 to 0.08 a hand, two to five times `C`'s. A difference of 0.1 a hand (0.8 bb/100 over a session) could hide here.
 - **By the chips the same picture:** M -0.13 ± 0.12 and -0.14 ± 0.10.
-- **About `D` without the patch for big raises and with the council's old gate.** If `D` sits with `raises=average`, or with the patch, this answer isn't about that bot.
+- **About `D` without the patch for big raises and with the council's old gate.** If `D` sits with `raises=average`, or with the patch, this answer isn't about that bot. The new gate met attackers only without a thinker (`../council/own_plan/`, `trick`).
 - A second small program, written apart from the reader, gives the same M, S and S0. The table among five that think as `D` (decides nothing) follows here.
 
 For the kit's settings:
