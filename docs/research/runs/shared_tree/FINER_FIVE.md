@@ -15,7 +15,7 @@ It's easy to mend. With 128 hands a deal the trainer only works on the few group
 | 200 groups, one thread, 60,000 rounds: the old trainer and the patched one | The same file to the byte, but for the noted training time and the checksum over it |
 | 740 groups of which 720 are empty, against 20 groups (new test `many_buckets_are_the_same_run`) | The same training to the bit |
 | The engine's tests of the changed parts (`cfr`, `toygames`, `abstract_game`) | 266 passed, none failed, 4 left out (they are always left out) |
-| The tests of `blueprint`, where two lines changed | Running (12:20 UTC), the result comes here |
+| The same on a clean copy of `main` (5b18852cc), with `blueprint`'s | Running (12:30 UTC), the result comes here. A first run of `blueprint`'s had one failure: my copy lacked a page that the test reads |
 | 1,000 groups on the flop: trains, plays, no illegal move | Yes, in a trial of 300,000 rounds |
 
 **If finer cards win here, the patch has to go into `main` and the kit has to run dry with it again** before a full-size training may use them. That is part of their price. Without it, up to 256 groups on every street are possible (6.95 billion places), a much smaller step.
@@ -65,6 +65,20 @@ Every figure is among the strangers, minus `k200`, on the same cards. The error 
 - **From the small tree to `five` is a step of faith.** The cards and the practice are like the real thing, the bets aren't: `five` has more sizes after the flop, so telling hands apart may be worth more there. The size of the gain can't be carried over, only which street pays.
 - **No attacker plays.** Whether finer cards give a learner more is left to the exam of the full-size file.
 - **The full-size price and memory** of a row with finer cards have to be tried by the kit's dry run again.
+
+## One more figure, which decides nothing (asked by the manager, 12:29 UTC)
+
+36, 60 and 200 groups on the same small tree are three points of one curve. The reader draws it (the loss falls like a power of the number of groups) and says what more groups on every street would bring beyond 200: one doubling, today's machine filled up (305 groups in `five`), twice the memory (623) and four times (1,257), each with the range that holds two thirds of the chances. It assumes that every group keeps getting enough practice, and it's the small tree's curve, not `five`'s.
+
+## If a row passes: what has to happen before a full-size training with it
+
+None of this is needed for `five` with 200 groups. **About two hours of free work (estimated).**
+
+1. **The engine change into `main`,** with green checks. It is a commit of its own on this branch ("ENGINE: more than 256 card groups"), the same as `many_groups.patch`. **It mustn't go into `main` before this test says yes, so a merge of this branch before that has to leave it out.**
+2. **The kit's last look at `five`** on that commit, as it stands: `elsewhere.sh ~/one-tree-dry five`, 10 to 25 minutes. It shows that nothing else has changed.
+3. **The same whole run with more than 256 groups on the flop.** The kit's own tables have 5 groups, which never meet the new code. 300 on the flop over those 5 and 5 are enough (0.62 billion places, and 2 minutes to build): `abstraction-build build --flop 300 --streets flop --over k5 --out k300`. `elsewhere.sh` takes only its own tables so far, so it needs a word for others. What it must show: the count of places, a stop and going on from a saved state on an empty disk (**the change touches the place where a saved state is checked**), the small form with `"different": 0`, the exam's tables and BR6.
+4. **The real card tables:** built once on the Mac (`flop` 5 minutes, `flopturn` 20, `flopriver` 15) and sent up beside `k200`. The sums are in `finer_five.txt`.
+5. **Where the kit says 200 by hand:** `prepare.py`, in `holes` twice (the size, and the cards' name), the count of places it checks, and the cards of the exam's page and of the home bot. Then the speed and the price once more.
 
 ## How long
 

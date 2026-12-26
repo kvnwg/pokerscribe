@@ -2,7 +2,7 @@
   finer_five.py read OUT OUT ...     the reading, over all sets of all machines, once (OUT is finer_five.sh's folder of results)
   finer_five.py count OUT            how many sets are complete, opens no figure
 Every figure is bb/100, the first file minus the second on the same cards, ± one error."""
-import glob, json, math, os, sys
+import glob, json, math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from read import BOTH, PEOPLE, STRONG, WEAK, mean, over, show        # `over`: the pairs together, with 0.2 for the luck of one pair's trainings
 
@@ -51,6 +51,29 @@ def answer(lead, mild, than_flop):
     return "flop" if best != "flop" and "flop" in good and than_flop[best][0] < than_flop[best][1] else best
 
 
+def law(first, second):
+    """The loss to endless cards as c / k^p, from the gains 36 to 60 and 60 to 200: (c, p). p is kept between 0.05 (a doubling is always worth the same) and 3."""
+    part = lambda p: (60 ** -p - 200 ** -p) / (36 ** -p - 60 ** -p)      # falls as p grows
+    low, high = 0.05, 3.0; ratio = second / first if first > 0 else math.inf
+    for _ in range(60):
+        p = (low + high) / 2; low, high = (p, high) if part(p) > ratio else (low, p)
+    return first / (36 ** -p - 60 ** -p), p
+
+
+ROOM = {"200 to 400 (one doubling)": 400, "today's machine, all of its room (305)": 305, "twice the memory (623)": 623, "four times the memory (1,257)": 1257}
+
+
+def curve(first, second, draws=20000):
+    """What more groups than 200 are worth by that law, the middle and the range that holds two thirds. The three files' lucks are drawn anew each time. Decides nothing."""
+    rng = random.Random(1); out = {n: [] for n in ROOM}; each = [x[1] / math.sqrt(2) for x in (first, second)]
+    while len(out[next(iter(ROOM))]) < draws:
+        a, b, c = (rng.gauss(0, e) for e in (each[0], math.sqrt(each[0] * each[1]), each[1])); g, h = first[0] + b - a, second[0] + c - b
+        if g <= 0 or h <= 0: continue       # more groups never hurt a law of this form
+        c, p = law(g, h)
+        for n, k in ROOM.items(): out[n].append(c * (200 ** -p - k ** -p))
+    return {n: [sorted(v)[int(len(v) * q)] for q in (0.5, 1 / 6, 5 / 6)] for n, v in out.items()}
+
+
 def read(outs):
     have = sets(outs); print(f"{len(have)} sets of trainings\n")
     if len(have) < LEAST: sys.exit(f"fewer than {LEAST} sets: not read")
@@ -64,6 +87,9 @@ def read(outs):
         x = over([gap(o, BOTH, "known", s, "k60", "k36") for o, s in known]); y = over([gap(o, BOTH, "known", s, "k200", "k60") for o, s in known]); feels = x[0] >= 2 * x[1]
         print(f"\nThe known step, {len(known)} sets, among strangers: 60 less 36 groups {show(x)} (today's tree in the lab: +1.09 ± 0.10); 200 less 60 groups {show(y)}")
     print("The small tree feels the known step by 2 errors: " + {None: "NOT PLAYED", True: "yes", False: "NO, so the test says nothing"}[feels])
+    if known and x[0] > 0 and y[0] > 0:
+        print("What more groups on every street are worth beyond 200, by the curve through the three points (decides nothing; the small tree's figures; two thirds of the chances):")
+        for n, v in curve(x, y).items(): print(f"  {n}: {v[0]:+.2f} ({v[1]:+.2f} to {v[2]:+.2f})")
     early = sets(outs, "early", "in-lean")
     if early:
         print(f"\nAfter a third of the training, {len(early)} sets, among strangers (shown, no rule):")
