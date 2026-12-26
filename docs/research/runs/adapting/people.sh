@@ -24,7 +24,8 @@ case $STEP in
   G) block g-file "$file" still,big:0:0:0:0,big:1:1:0:0,tiny:0:0:0:0,both:0:0:0:0,both:1:1:0:0,one-tiny:0:0:0:0,one-both:0:0:0:0 1319256 1000 2000 1000 1000 ;;
   H) # the same against the best bot, the tiny bets first; then the best bot with step N's reading rules, on the same cards
     for i in 0 1 2 3; do block "g-tiny-$((25 * i))" "$file;$best" still,tiny:0:0:0:0,both:0:0:0:0 1319256 $((25 * i)) 25 1000 1000; done
-    for i in 0 1 2 3; do block "g-mended-$((25 * i))" "$mended" still,tiny:0:0:0:0,both:0:0:0:0 1319256 $((25 * i)) 25 1000 1000; done
+    for i in 0 1 2 3; do block "g-mended-$((25 * i))" "$mended" still,tiny:0:0:0:0 1319256 $((25 * i)) 25 1000 1000; done
+    for i in 0 1 2 3; do block "g-mended-both-$((25 * i))" "$mended" both:0:0:0:0 1319256 $((25 * i)) 25 1000 1000; done
     for i in 0 1 2 3; do block "g-big-$((25 * i))" "$file;$best" big:0:0:0:0,big:1:1:0:0,one-both:0:0:0:0 1319256 $((25 * i)) 25 1000 1000; done ;;
   N) # step N: the mends of the small bets, on step G's cards
     plain="blueprint:$FILE?tables=$CARDS&read=never-all-in+near-all-in"
