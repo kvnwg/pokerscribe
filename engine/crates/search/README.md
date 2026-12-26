@@ -1132,12 +1132,12 @@ compares with the first.
   itself starts from. Pots of two: the same solver, run on until it is within 0.1% of the pot (river)
   or 0.25% (turn, flop). Rivers of three: `quality/vector.rs`, a solver that updates every hand at
   once. The bar: less than the plain file gives up, by 2 standard errors, and at most 5% of the pot.
-  There is no cheap reference for rivers of four or more and for turns and flops of three or more, and
-  the page says so.
+  The same solver judges rivers of four, only when they are named (`--kinds river4`). There is no cheap reference for rivers of
+  five or more and for turns and flops of three or more, and the page says so. `--passes N` lets that solver learn longer than its 128 passes.
 - **B, how well it guesses the others' cards** (`quality/reading.rs`). The weight on the real hand
   against a blind guess, in bits, at the start of the flop, the turn and the river.
 - **C, thin rows and all-ins** (`quality/decisions.rs`). Over its own decisions: the share of rows with
-  under 50 updates, and how often it goes all in, against the file.
+  under 50 updates (also by the number of players), and how often it goes all in, against the file.
 
 `--checks`, `--kinds`, `--spots`, `--hands F/T/R` and `--decisions` choose what to check and how much of
 it. `--table NAME` takes check A's spots from one table, every one its hands have from the first deal on, so that a street's
