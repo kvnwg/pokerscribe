@@ -1317,6 +1317,14 @@
       "use": "THE SECOND EXAM OF A BOT THAT THINKS, judging (docs/research/runs/exam/thinker/D.md, $0): the deals, one seed for each part. Its weak players are 1,316,727 (test 1) and 1,316,728 (test 2) of the range exam-judging, the next free ones. Nobody opens them before. The row beside the exam meets the folk's open people of 1,317,857 again.",
       "registered_in": "docs/research/runs/exam/thinker/D.md",
       "date": "2026-12-26"
+    },
+    {
+      "name": "five-finer-cards",
+      "milestone": "later",
+      "seeds": [1319821, 1319840],
+      "use": "Which finer cards the shared tree five should get at full size, tried on a small tree with the real card groups (claude/shared-tree-1, $0): 1,319,821 to 828 the trainings, 831 to 838 their games, 840 trials, never counted.",
+      "registered_in": "docs/research/runs/shared_tree/FINER_FIVE.md",
+      "date": "2026-12-26"
     }
   ]
 }

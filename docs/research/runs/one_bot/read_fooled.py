@@ -37,7 +37,7 @@ def verdict(m, s):
 def main(words):
     practice = "--practice" in words
     bot, folder, *other = [x for x in words if not x.startswith("--")]
-    sets, count = 40, {"C": 12, "D": 2}[bot]
+    sets, count = 40, {"C": 12, "D": 6}[bot]
     say, good, bad, whole = [], [], [], True
     for who in ("trap6", "fcpa6"):
         rows = load(folder, who)

@@ -132,7 +132,7 @@
    "name": "search-and-council",
    "worth": "big",
    "what": "Search and the council in one bot",
-   "figure": "the cure, read on 26 December: a thinker that never makes a move which the file makes under 1% of the time. On the river alone (`C`) it is +0.67 ± 0.14 at amateur, +0.47 ± 0.14 at formula and +1.11 ± 0.14 at learned over our best bot; it sits the exam. On every street (`D`) +1.59 ± 0.97 at amateur, where full search was 3.47 behind; formula and learned are being played, until about 13:00 UTC",
+   "figure": "the cure, read on 26 December: a thinker that never makes a move which the file makes under 1% of the time. On the river alone (`C`) it is +0.67 ± 0.14 at amateur, +0.47 ± 0.14 at formula and +1.11 ± 0.14 at learned over our best bot; it sits the exam. On every street (`D`) +1.59 ± 0.97 at amateur in a first look at 63 of 82 sessions, where full search was 3.47 behind; formula and learned are played whole, all three are read together when amateur is whole (about 13:00 UTC)",
    "where": "docs/research/runs/council_river/README.md and docs/research/runs/one_bot/SECOND.md",
    "state": "running",
    "waits_for": [
@@ -156,7 +156,7 @@
    "name": "exam-for-a-searcher",
    "worth": "big",
    "what": "An exam that can judge a bot that thinks: few hands, so less luck per hand",
-   "figure": "RUNNING since 10:42 UTC on 26 December, ten free machines, $0: our best bot with `C` (over:streets=river&blind=0.2&known=0.01) against our best bot. Kit closed at 0a654b59c, confirmed by a second reader. Everything but our two older strangers' tables about 13:20 UTC; those wait for the owner's Mac. Nobody opens a row before",
+   "figure": "RUNNING since 10:42 UTC on 26 December, ten free machines, $0: our best bot with `C` (over:streets=river&blind=0.2&known=0.01) against our best bot. Kit closed at 0a654b59c, confirmed by a second reader. Both checks beside it are passed (no hidden hole, its notes can't be fooled for more). Everything but our two older strangers' tables about 12:50 UTC; those wait for the owner's Mac. Nobody opens a row before",
    "where": "docs/research/runs/exam/thinker/PLAN.md and kit/README.md",
    "state": "running",
    "waits_for": [
@@ -191,8 +191,8 @@
    "name": "pluribus-yardstick",
    "worth": "big",
    "what": "A bot by Pluribus's method at our size, to be beaten",
-   "figure": "the only way to show that level: Pluribus itself was never released",
-   "where": "docs/research/ROADMAP.md, section 2",
+   "figure": "first reading, 26 December, 12:15 UTC: among the outside bot `full` is +1.07 ± 1.19 and `D` +3.34 ± 1.16 ahead of the yardstick, face to face `full` is 3.51 ± 1.11 behind. `D` face to face is being played, second reading about 13:45 UTC",
+   "where": "docs/research/runs/pluribus_yardstick/README.md",
    "state": "running",
    "waits_for": [
     "leaf-values"
@@ -344,6 +344,16 @@
    "look_again": "2026-12-30"
   },
   {
+   "name": "safe-thinking",
+   "worth": "big",
+   "what": "Search that doesn't need to guess the others' hands: safe re-solving (the gadget of CFR-D, max-margin, Libratus), never built here",
+   "figure": "the wrong guess eats 5.68 ± 0.89 of the 8.69 bb/100 that are there among five of the outside bot, and nine ideas for a better guess brought 0.2 to 0.4. The river first, pots of two, on the lab file: rule before the first figure, an exact test that no hand of the opponent gets more than from the file",
+   "where": "docs/research/runs/strong_guess/README.md, docs/research/STATE_OF_THE_ART.md (item 10)",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/weak-seats-1"
+  },
+  {
    "name": "council-river",
    "worth": "big",
    "what": "River search that asks the council what weaker players hold",
@@ -399,7 +409,7 @@
    "name": "hidden-holes",
    "worth": "big",
    "what": "Look for rare big holes in a bot that thinks: BR6 can't play against one",
-   "figure": "the finder works: it finds a hole made on purpose with 17 errors (+2.49 ± 0.15 on the river). It looks at the exam's bot since 09:51 UTC on 26 December, answer about 11:50; then at `D`",
+   "figure": "none in the exam's bot `C`: a perfect opponent wins 13.96 ± 0.36 bb/100 less from it than from its file on the river, 12.98 ± 0.74 less from the turn on. The finder itself finds a hole made on purpose with 17 errors. The same search in `D` runs since 12:31 UTC on 26 December, about five hours",
    "where": "docs/research/runs/exam/thinker/holes/README.md",
    "state": "running",
    "waits_for": [],
@@ -555,13 +565,13 @@
    "name": "card-groups-again",
    "worth": "middle",
    "what": "Other recipes for the card groups, or more of them, with the fast trainer",
-   "figure": "how many card groups the next tree gets is part of its last test: 60 groups instead of 36, `wide`'s lead must be at least 0.5 (about 14:40 UTC on 26 December). Another recipe at full size was 0.73 ± 0.13 worse, one seed",
+   "figure": "two tests: 60 groups instead of 36 in the lab (`wide`'s lead must be at least 0.5, about 14:40 UTC on 26 December), and which finer cards `five` should get at full size, with the real numbers of groups on a small tree (`shared_tree/FINER_FIVE.md`, read once at 17:05 UTC). The trainer takes more than 256 groups now. Another recipe at full size was 0.73 ± 0.13 worse, one seed",
    "where": "docs/research/runs/next_tree/one_tree/",
    "state": "running",
    "waits_for": [
     "night-look-read"
    ],
-   "who": "claude/next-tree-1 and claude/shared-tree-lines-3"
+   "who": "claude/next-tree-1, claude/shared-tree-lines-3, claude/shared-tree-1 and claude/next-tree-lines-2 to -4"
   },
   {
    "name": "trainer-more-per-round",

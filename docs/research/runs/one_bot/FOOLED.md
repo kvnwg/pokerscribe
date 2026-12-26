@@ -1,10 +1,43 @@
 # Can somebody fool the notes of the bot that sits the exam? (26 December 2026, $0)
 
-**Status: the rule, written before the first counted hand. Nothing here adopts a bot.**
+**Status, 26 December, 12:15 UTC: `C` passed (read once). `D` comes next, by the same rule. Nothing here adopts a bot.** The rule below was written before the first counted hand.
 
 ## In plain words
 
 Our council watches the others and trusts its notes. A clever cheat could play like a beginner for a few hands, until the council believes it, and then hit back. We know what that brings him against today's best bot. Now a thinker, `C`, plays under the council. **Does the cheat get more out of the new bot than out of today's best?** If he doesn't, the thinker opened no new hole.
+
+## The answer for `C`: passed
+
+**In plain words: no. The cheat gets a little less out of the new bot than out of today's best bot.** The thinker opened no new hole. But fooling the notes still pays a little with the stronger of the two strikes, about as it does against today's best.
+
+What the attacker wins more a hand than from five plain files, in big blinds, on hands with open notes. 40 sets of notes, 12,000 hands for each attacker, `odd` 0:
+
+| | `trap6` | `fcpa6` |
+| --- | ---: | ---: |
+| `C` with shut notes | -0.147 ± 0.025 | -0.076 ± 0.016 |
+| `C` under the council, fooled | +0.264 ± 0.035 | +0.154 ± 0.044 |
+| The council alone (today's best), fooled: **S0** | +0.368 ± 0.037 | +0.177 ± 0.041 |
+| **M:** `C` less today's best, both fooled | **-0.105 ± 0.030** | **-0.023 ± 0.013** |
+| **S:** what fooling is worth to him at `C` | +0.411 ± 0.034 | +0.230 ± 0.048 |
+
+| Line | `trap6` | `fcpa6` | |
+| --- | ---: | ---: | --- |
+| 1. 8 x (M + 1.645 e), below 5 bb/100 | -0.44 | -0.02 | Holds |
+| 2. 8 x (S + 1.645 e), below 5 bb/100 | +3.74 | +2.47 | Holds |
+| 3. S not above 0.30 by two errors, or else M not above 0 by two errors | S is above, M isn't | S isn't above | Holds |
+
+- **Line 3 held for `trap6` only by its second half.** Fooling is worth 0.41 a hand there and costs him 0.30. So against `C` it pays about 0.11 a hand on the open hands, some 0.9 bb/100 over a session. The reason is that an honest attacker does worse against `C` than against today's best (-0.147, there 0), so he has more to win back. In all he still takes less from `C`.
+- **Today's best has the same trouble:** S0 is 0.368 ± 0.037 against the price of 0.30, 1.8 errors above it. That isn't clear by our bar, but the price (`pays=0.06`) looks a little too low for `trap6`. That is a matter for the council's next version, not for `C`.
+- **By the chips the same signs:** M -0.14 ± 0.05 and -0.12 ± 0.04.
+- **Among five that think as `C`** (60 sessions, 18,000 hands, decides nothing): the council never opened, so alone it plays as the file (+0.00). With `C` it wins +2.68 ± 0.36 bb/100 more than the file.
+- A second small program, written apart from the reader, gives the same M, S and S0.
+- Rows: `fooled/C/rows.tar.gz`. Engine 2e1f8689b, 10:31 to 12:15 UTC, $0.
+
+For the kit's settings (`"somebody who fools the notes"`):
+
+```json
+{"holds": true, "said": "passed, 40 sets of fooled notes: trap6 wins -0.10 ± 0.03 big blinds a hand more from it than from today's best with the same fooled notes (at most -0.4 bb/100 over a session, 5 allowed); fcpa6 wins -0.02 ± 0.01 big blinds a hand more from it than from today's best with the same fooled notes (at most -0.0 bb/100 over a session, 5 allowed)."}
+```
 
 ## Who plays
 
@@ -44,7 +77,19 @@ In big blinds a hand, by the forks. e is one error over the 40 sets of notes.
 
 - Somebody who plans a whole session against exactly this bot, and other ways of acting weak.
 - Whether acting weak costs him less against a bot that thinks. The council's account is the same and books by the file.
-- Another candidate. `D` gets the same test afterwards, by the same three lines, with 50 hands for each set of notes on the same cards (it thinks for much longer) and 8 sessions of 150 hands among thinkers.
+- Another candidate. `D` gets the same test afterwards, by the same three lines, on the same cards. Its size is in the next section.
+
+## The size for `D`, changed before its first counted hand (12:26 UTC)
+
+| | First plan | Now |
+| --- | ---: | ---: |
+| Hands for each set of notes and attacker | 50 | **150** (the first half of `C`'s cards) |
+| Sessions of 150 hands among five that think as `D` | 8 | **12** |
+
+- **Why:** `C`'s rows show the noise. With 50 hands a set, the error of S would be about 0.11, and then line 2 could hardly come out for a bot like `C` (S 0.41, the most that passes 0.44). With 150 it is about 0.05 to 0.06.
+- **What makes it possible:** the faster search of `claude/weak-seats-1`. The engine is 2e1f8689b, as before, with the two files `flop.rs` and `live.rs` as commits 3ada7d042 and e607d24be change them, nothing else. On practice cards it has to give the old engine's figures to the last digit before a counted hand is played.
+- **The rule stays**, all three lines and every number in it. The council alone is taken from `C`'s rows on the same hands.
+- `D` is `streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01`, without the patch for big raises and without the council's new gate for raises. If one of them is switched on in `D`'s exam, this answer isn't about that bot.
 
 ## `full` won't sit, so its test stopped
 
@@ -55,4 +100,5 @@ At the manager's word (26 December, 10:28 UTC) the replay for `full` was stopped
 ```text
 BOT=C BIN=~/thinker-practice/engine/target/release/examples bash docs/research/runs/one_bot/fooled.sh      # BIN: the engine at commit 2e1f8689b, examples forks (crate exam) and warm (council)
 python3 docs/research/runs/one_bot/read_fooled.py C ~/one-bot/fooled/C
+BOT=D BIN=(the engine with the faster search) bash docs/research/runs/one_bot/fooled.sh && python3 docs/research/runs/one_bot/read_fooled.py D ~/one-bot/fooled/D ~/one-bot/fooled/C
 ```

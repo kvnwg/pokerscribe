@@ -1,13 +1,13 @@
 #!/bin/bash
 # Can somebody who fools the notes get more out of the bot that sits the exam than out of today's best? FOOLED.md has the rule. $0, 4 cores, 6 GB of memory, C about 1.5 hours (E).
 #   BOT=C BIN=.../examples bash docs/research/runs/one_bot/fooled.sh      from the repository's root; the same command goes on after a stop and plays nothing twice
-# BOT=D: the same cards, fewer hands; the council alone is taken from C's rows. PRACTICE=1: two sets of notes on practice cards, never counted.
+# BOT=D: the same cards, half the hands, about 2.3 hours (E) with the faster search (FOOLED.md, "The size for `D`"); the council alone is taken from C's rows. PRACTICE=1: two sets of notes on practice cards, never counted.
 set -uo pipefail
 HERE=$PWD/docs/research/runs/one_bot; L=${L:-$HOME/one-bot}; K200=${K200:-$L/k200}; BIG_FILE=${BIG_FILE:-$HOME/bots/big-tree/strategy.bps}; BOT=${BOT:?C or D}; BIN=${BIN:?the examples folder of the engine that plays the exam}
 SEED=1319493 THINK=1319494 SETS=40 T=${T:-4}
 case $BOT in
   C) SEARCH="streets=river&blind=0.2&known=0.01" COUNT=12 SESSIONS=60 LONG=300;;
-  D) SEARCH="streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01" COUNT=2 SESSIONS=8 LONG=150;;
+  D) SEARCH="streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01" COUNT=6 SESSIONS=12 LONG=150;;
   *) echo "BOT=C or D"; exit 1;;
 esac
 W=$L/fooled/$BOT; [ -z "${PRACTICE:-}" ] || { W=$L/fooled/practice-$BOT; SEED=1319495 THINK=1319495 SETS=2 COUNT=2 SESSIONS=4 LONG=20; }
