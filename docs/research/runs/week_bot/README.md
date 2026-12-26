@@ -4,7 +4,11 @@
 
 **First number (00:35 UTC, 26 December): one week bot among five of our real file alone wins -0.40 ± 1.17 bb/100 over 720,000 hands:
 level. No lead of ours can be seen there.** (One of our own files in that seat would win exactly 0 in the long run.) No question refused, no
-unusable answer, no illegal move in 1,114,282 decisions. Still to come: the council, the weak tables, and checks that nothing is wrong with the seats. $0, offline.
+unusable answer, no illegal move in 1,114,282 decisions. 
+
+**Second (01:16 UTC): the other way round, one of ours among five week bots**: our file alone +1.82 ± 2.35, with the council +2.32 ± 2.34
+(180,000 hands each, the same cards; the council adds +0.49 ± 0.25). No clear lead either. Still to come: the council five times, the weak
+tables, the small bot, and the two long tests.
 
 ## Part 1: how the week bot is made
 
@@ -83,7 +87,7 @@ first counted hand. Sessions of 300 hands, in this order:
 **Read once.** What counts as clear: 2.5 standard errors. Every refused question, unusable answer and illegal move is counted;
 more than a handful would mean a bug in the seat, to be found first. Then the 20 hands in which the week bot loses most to ours are looked at.
 
-### Two long tests more, written down at 00:52 UTC, before their first hand
+### Two long tests more, written down at 00:47 UTC, before their first hand
 
 a1's error of 1.2 can't say who is ahead when both are this close. So, on fresh cards and behind everything above (the manager's request):
 
