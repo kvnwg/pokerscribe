@@ -183,7 +183,7 @@ Whoever builds a menu on that figure has to say so when he plays `wide-h`.)
 
 ### D before its own exam: the plan (26 December, 12:35 UTC, before any counted deal of it)
 
-**How far it is, 26 December, 18:08 UTC, nothing read:** the river (80 of 80) and the gain among copies (200 of 200) are there. The turn is playing now on all four cores, 130 of 240, about 1.4 numbers a minute, so everything is there at about 19:30 UTC, and the page is read right after.
+**Played whole and read once, 26 December, 19:42 UTC: no hole. The result stands right below this plan.**
 
 **D** thinks on the flop, the turn and the river, and never makes a move that its file makes less than one time in a hundred (`streets=flop+turn+river`, `live=98/16/s60`, `live-turn=48/400/s200`, `stop=0.004`, 1,000 rounds a street, `blind=0.2`, `known=0.01`): letter for letter the
 candidate in `kit/settings-D.json` at dd11e4233, with today's reading (`tiny-first`), on `big-tree`. $0.
@@ -208,6 +208,43 @@ python3 docs/research/runs/exam/thinker/holes/candidate.py D-tiny
 - **The patch for big raises would change it.** With `"patch"` on, D has another file under it, and these rows don't count for that bot. They would have to be played again.
 - **What it can't see:** the flop. D thinks there, C didn't. A hole that opens and closes on the flop alone stays hidden; what D's flop play changes for the turn and the river is seen. Pots of three or more aren't looked at either.
 - D's rows with the old reading (none is there) and `full`'s and D2's keep the older plan below.
+
+### D: NO HOLE, on the river and on the turn (26 December, read once at 19:42 UTC, both streets and the gain whole)
+
+**A perfect opponent wins less from D than from its file: 14.9 ± 0.8 less on the river, 16.6 ± 1.3 less on the turn.** By the limit at the top of this page that is "no hole" on both. D is the bot that sits the exam: the same words, file and reading as in `../kit/settings-D.json`
+at b0fd914f9, without the patch for big raises. bb/100 with one standard error:
+
+| | River | Turn |
+| --- | --- | --- |
+| Deals, spots | 40,000 and 3,594 | 6,000 and 724 |
+| **Wins more in all from D than from its file, every size** | **-14.89 ± 0.81** (two errors: -16.52 to -13.27) | **-16.62 ± 1.29** (two errors: -19.19 to -14.05) |
+| The same with the file's sizes alone | -13.46 ± 0.76 | -12.74 ± 1.08 |
+| **By the limit** | **No hole** | **No hole** |
+| What his perfect play brings him from the file, every size: more than our file would win in his place | +43.7 ± 1.0 | +61.5 ± 2.5 |
+| What it brings him from D | +34.7 ± 0.8 | +50.8 ± 2.2 |
+
+- **How the figure is made up:** his perfect play brings him 9.0 ± 0.8 less against D on the river and 10.7 ± 1.3 less on the turn. The other 5.9 ± 0.3 is what D wins from copies of its file. That is a win among relatives and **isn't called strength**; the exam's own rows decide about that, and I have
+  opened none of them.
+- **It doesn't hang on that second part.** Without it the answer is the same: -9.0 ± 0.8 and -10.7 ± 1.3.
+- **D is harder to beat, but far from unbeatable.** Four fifths of what perfect play brings are still there, on both streets.
+- **Not every spot is better.** In 1,225 of the 3,594 river spots and 198 of the 724 turn spots he wins more from D than from its file. The limit asks for the sum.
+- **D and C can't be held against each other here:** they were played on different cards, on purpose.
+
+**What this doesn't say:**
+
+- **Nothing about a hole that opens and closes on the flop.** D thinks there and C didn't. What D's flop play changes for the turn and the river is in the figures.
+- Nothing about pots of three or more, nor about a council that knows somebody.
+- **Nothing about D with the patch for big raises, and nothing about D on `five`.** Both have another file under them and need rows of their own.
+
+**Checks:** no table number is missing or double, and no hand is odd. The figures counted a second time without `candidate.py`, with the error taken from whole table numbers: -14.89 ± 0.74 and -16.62 ± 1.30, the gain +5.91 ± 0.30. The gain in plain chips, with all the luck in it, is +6.7 ± 3.1.
+The exam's engine (`b0fd914f9`) is newer than the one that played here: five counted table numbers (1 river, 3 turn, 1 of the gain) played again on it give the same digits.
+The program was stopped and started again on the way with the same command, and no table number was played twice.
+
+**For the exam's settings**, tried with the kit of 7e641e3fc, which takes it. It can only take a yes back, never give one:
+
+```
+"hole finder": {"holds": true, "said": "On the river he wins 14.9 ± 0.8 bb/100 less from D than from its file, on the turn 16.6 ± 1.3 less, so there is no hole by his limit. D isn't unbeatable: his perfect play still brings him 34.7 on the river, against 43.7 from the file. He can't see a hole that opens and closes on the flop."}
+```
 
 ### C: NO HOLE, on the river and on the turn (26 December, read once at 12:03 UTC, both streets whole)
 
