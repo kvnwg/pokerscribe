@@ -1,20 +1,24 @@
 # One tree, trained once at full size: the proposal ($0 so far, nothing launched)
 
-**THE FULL-SIZE TRAINING OF `five` RUNS SINCE 19:39 UTC (26 December), AND ALL ITS FIRST FIGURES ARE AS THEY SHOULD BE (looked at 20:15 UTC; the figures are the manager's report). Nothing to stop, nothing to watch.**
+**`five` IS TRAINED AT FULL SIZE, AND ITS TWO PAGES HOLD (looked at 21:59 UTC, 26 December). Nothing here speaks against starting the exam.** The training ended at 21:48 UTC after 817,750,000 rounds, for about $3.46 of $6.50 (the manager's report). I looked at the pages on `addc3188a`:
 
-| | Seen | Asked for |
-| --- | --- | --- |
-| Minute 19, `written_first` | 65,900,904,448 bytes | 65.3 to 66.0 billion. The tree has 65.96, less the ends that fill no whole page |
-| Decision points before cards | 12,886,378, shared `spr13` | 12.886 million (`counts.txt`) |
-| "Advised" memory | 103 GB | Not on the page before. It is room set aside in blocks that double in size, not memory in use: only the 65.9 are written. Even all of it would fit into the 134.8 |
-| The speed's reading | 157,291 rounds a second | About 163,000 expected, 85,000 is the least |
-| A save | 38.4 and 39.9 seconds | Under 100 |
-| The first file | 204,250,000 rounds, 140,071 a second with the start in it | 204 million |
-| Cost so far | $0.94 | $6.50 at the most |
+| Looked at | Found |
+| --- | --- |
+| The file's size | 10,993,913,278 bytes: two for each of the 5,496,955,745 places, and 1,788 for the header. So it is the whole tree that was asked for |
+| The rounds | 817,750,000, all that were planned |
+| The exam's page (`new_file.json`) | The exam's own maker of settings takes it, and its check passes. `five` sits alone against `big-tree` alone, and with today's council, both with the same words and the same card tables |
+| The way both read bets they don't know | The same for both, with `tiny-first` |
+| The seeds | 1,316,722 and 1,316,723, the attackers 1,316,724 |
+| The page of the check for holes | Word for word what the kit writes from these three figures. 93 minutes, about $2.71, cap $5.00 |
+| The first matches, against the kit's own four limits | None is touched: +1.31 ± 0.21 alone among five `big-tree`, one `big-tree` among five of it loses 1.75 ± 0.22, fcpa6 wins 0.43 ± 0.63 more, with other bets 0.35 ± 0.87 |
 
-At this speed the rounds that were left then take about 65 minutes, without the pauses. **When it is done I look at the result files before the exam starts,** as the manager asks: `prepare.py result` must say `DONE. For the exam:`.
+- **What these matches say:** that nothing is broken. All these files sort cards the same way, and `big-tree` has to guess at the new sizes. Only the exam says whether `five` is better.
+- **What I haven't seen:** the training's own small result files. They lie on the Mac. The figures of the matches, the rounds and the cost are the manager's words. The size, the pages and the seeds I looked at myself.
+- **The small form of the file** is there too: 749,941,327 bytes, about what was expected (0.7 GB).
 
-**THIS MACHINE IS FREE SINCE 20:33 UTC (4 cores, 15 GB).** The next step here is the look at the full-size run's result files, about 22:00 to 22:40 UTC. Until then it can take any free job that you name on your page. It has a practised `five` (60 card groups, 160 minutes, 3.7 GB) that can stand in for the new file in a trial.
+**Its first minutes were as they should be** (20:15 UTC): 65,900,904,448 bytes written first (65.3 to 66.0 billion were asked for), 157,291 rounds a second (85,000 is the least), 38 to 40 seconds for a save.
+
+**THIS MACHINE IS FREE SINCE 20:33 UTC (4 cores, 15 GB)** and takes any free job that you name on your page.
 
 **`five` ITSELF WITH 60 CARD GROUPS: +1.19 ± 0.22 AMONG STRANGERS, AND THE EXAM'S CHANCE IS 0.96 (read once, 20:33 UTC, 26 December, $0). Nothing changes: training, then the exam.** Until now that chance (0.95) rested on `wide` as a stand-in. 0.50 was asked for, the rule was written before the training.
 
