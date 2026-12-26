@@ -64,8 +64,8 @@ def main(argv):
         print("\nWhat an attacker who knows our play wins on the river, bb/100 more than from", base,
               "\n%-44s %15s %15s %15s %9s %9s" % ("", "his real hands", "any hand", "unexpected", "outright", "holes"))
         at = lambda w, b: [mean([sum(x["attack"][w][k] - (x["attack"][b][k] if b is not None else 0) for x in t["rivers"]) / t["hands"] for t in tables]) for k in range(3)]
-        # How much of the plain file's holes is left: 100% the file, 0% the first of the searchers called any-move.
-        best = names.index("any-move") if "any-move" in names else 1
+        # How much of the plain file's holes is left: 100% the file, 0% the searcher from whom he wins least (nobody who is told the real hands).
+        best = min([1] + [w for w, n in enumerate(names) if n in also and not n.startswith("truth,")], key=lambda w: at(w, None)[0][0])
         whole = at(0, best)[0][0]
         for w, name in enumerate(names):
             print("%-44s" % name, *["%+7.2f ± %4.2f " % c for c in at(w, names.index(base))], "%+9.1f %8.0f%%" % (at(w, None)[0][0], 100 * at(w, best)[0][0] / whole))
