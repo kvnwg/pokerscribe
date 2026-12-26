@@ -11,6 +11,20 @@ An assistant made a poker bot in two hours, without looking at ours. It is about
 - **The bot** (`../week_bot/`) is ours to take from. The sealed one stays as it is; the changed ones here are other bots with other names.
 - **The catch we look for first:** a thief who has read the bot's whole book and knows what it does with every hand. Our own bot loses about 40 to him with ordinary bets and about 340 with any bets.
 
+## Results so far
+
+**1. The catch is real (26 December, 04:34 UTC).** The thief who bets ordinary sizes wins about two and a half times as much from the two-hour bot as from ours.
+
+| Five of this bot against the attacker | He wins with ordinary bets (`fcpa6`) | with any bets (`wide-t`) |
+|---|---:|---:|
+| the two-hour bot, sealed | **+102.26 ± 1.40** (100,000 deals, his play before the flop is the bot's own) | about 05:15 UTC |
+| `big-tree`, from the exam: other deals, and he plays R+'s way before the flop | +39.65 ± 2.67 | +338.5 ± 5.3 |
+
+- The gap is about 63 ± 3, and the exam allows 10. **It isn't the plan's own verdict yet:** that needs `big-tree` on the same deals with the same play before the flop (`attack-big`, next on this machine).
+- **Where he gets it:** 86 of the 102 in pots of two, 15 in pots of three. By his own estimate, pushing all-in on the flop is worth more to him than anything else he does; he did it in 25,161 of 600,000 hands. So the bot folds too much, or calls with the wrong hands, against a very big flop bet. Looked at after the fact, not planned: a hint for what to test, not a finding.
+- **What it doesn't say yet:** how much of it is rule 4 (moves under a fifth dropped) and how much the short training. `clean-0` and `clean-10` are played for that after `wide-t`. And LBR6 sees only a part of what a trained attacker would.
+- 0 illegal moves on either side in 600,000 hands.
+
 ## What is different in it
 
 1. It forgets most of the hand: a short description of the situation, not the whole betting line.
