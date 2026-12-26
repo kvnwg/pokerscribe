@@ -1,6 +1,6 @@
 # ANCHORED: how far should the bot move away from its book?
 
-**Under way (26 December 2026, 02:35 UTC). This page is the plan, written before the first counted hand.** $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
+**Under way (26 December 2026). Question 1 is answered (04:06 UTC), 2 to 4 are being played. The plan below was written before the first counted hand; what changed since stands under "Changed on the way".** $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
 per 100 hands).
 
 ## In very plain words
@@ -10,6 +10,65 @@ Our bot has a very big book that says what to do. At the last card it can also s
 - **Today's thinker** throws the book away and works everything out anew. If the guess is wrong, it leaves the book for nothing.
 - **A quick thinker** we kept as a bad example only leans away from the book a little, toward what seems to win. Last night it won three times as much as today's thinker against a strong stranger.
 - **The question:** is leaning a little better than throwing the book away? And if so, how much is a little?
+
+## Answer 1: where the win comes from
+
+In very plain words: the quick thinker wins on the last card, in big pots, against one other player. It wins by holding back: it bets less often than the book, and it finds better folds and better calls. It doesn't win with clever new bets. Today's thinker does the same things but smaller, and it also makes many bets the
+book would never make, and those lose.
+
+Fresh hands: 500,000 among five of the outside bot (seed 1,319,431), both bots on the same hands, bb/100 more than the plain file. Every figure below is a part of the first line.
+
+| | Quick thinker | Today's river search |
+| --- | --- | --- |
+| **Everything** | **+3.29 ± 0.35** (chips +4.21 ± 1.20) | **+0.77 ± 0.13** (chips +0.66 ± 0.67) |
+| Flop, turn | +0.14 ± 0.11, +0.11 ± 0.16 | it doesn't think there |
+| River, two players in | **+3.10 ± 0.29** | +0.77 ± 0.13 |
+| River, three and more | -0.06 ± 0.03 | it doesn't think there |
+
+The river of two, by the pot and by the question:
+
+| | Quick thinker | Today's river search |
+| --- | --- | --- |
+| Pot under 20 bb | +0.28 ± 0.06 | +0.03 ± 0.02 |
+| 20 to 40 bb | +0.60 ± 0.10 | +0.24 ± 0.03 |
+| 40 to 80 bb | +0.82 ± 0.15 | +0.11 ± 0.05 |
+| 80 bb and more (1 hand in 200) | +1.41 ± 0.22 | +0.40 ± 0.11 |
+| Facing a bet | +2.00 ± 0.25 | +0.78 ± 0.12 |
+| No bet yet | +1.10 ± 0.16 | -0.01 ± 0.06 |
+
+What the bot does in the place of what the file does, same hands:
+
+| | Quick thinker | Today's river search |
+| --- | --- | --- |
+| Bets or raises less | +1.21 ± 0.09 | +0.73 ± 0.06 |
+| Calls more | +0.84 ± 0.18 | +0.17 ± 0.08 |
+| Folds more | +0.78 ± 0.11 | +0.43 ± 0.09 |
+| Another size | +0.25 ± 0.06 | +0.12 ± 0.01 |
+| Bets or raises more | +0.19 ± 0.12 | -0.01 ± 0.02 |
+| A bet the file hardly makes (under 1% with that hand) | -0.17 ± 0.12 | **-0.67 ± 0.04** |
+
+- **The find holds** on fresh hands: +3.29 beside last night's +3.13, and it is the river of two alone. So nothing is lost by leaving out pots of three.
+- **How much of it does today's search find?** A quarter: +0.77 of +3.10. Of the quick thinker's win, +2.56 lies in hands where today's search changes something and wins too, -0.04 where it changes something and loses, +0.58 where it does nothing. (Sorted by how the hands came out, so this is a rough cut.) Mostly they see
+  the same spots, and the quick thinker gets more out of them.
+- **Today's search has a leak of its own:** almost all it gives away are bets the file hardly makes. If it played the file's own moves in their place, it would stand near +1.4 (a sum, not a measurement; the anchor in question 3 measures it).
+
+## Answer 2, so far: is it only this opponent?
+
+On the river, mostly yes. The quick thinker's river (all pots) at each table:
+
+| The five others | Everything | The river alone | Played by |
+| --- | --- | --- | --- |
+| The outside bot | +3.29 ± 0.35 | +3.04 ± 0.29 | here |
+| `big-tree` itself | +25.16 ± 0.44 | +16.77 ± 0.36 | here, 300,000 hands |
+| `formula` | +6.70 ± 0.40 | **-3.44 ± 0.29** | the exam's trial, 900,000 hands |
+| `learned` | +5.35 ± 0.26 | **-1.17 ± 0.17** | the same |
+| `amateur` | -10.81 ± 0.42 | **-4.89 ± 0.31** | the same |
+| The exam's own weak stranger | -3.54 ± 0.27 | **-2.15 ± 0.22** | the same, 1,000,000 hands |
+| Our own stranger | | | being trained |
+
+How we read it (not measured by itself): the quick thinker takes the file's word for what the others do next. Where that is true (copies) it wins enormously, where it is roughly true (a strong bot) it wins, and where it is wrong it loses.
+
+Files: `results/where.txt` and `results/copies.txt` are the full splits, the `.jsonl.gz` beside them have a line for every table number. The list of every single fork (45 MB) isn't kept; `programs/forks.sh` makes it again from the seeds.
 
 ## What is known
 
