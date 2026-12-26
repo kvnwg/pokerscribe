@@ -11,3 +11,12 @@ stopped after judge490 (23:49:35), order changed (chain2.sh): more settings and 
 23:56:06 turn
 stopped after 2 turns (00:06:07): too slow, and the full solve at the searcher's own stop was missing. chain3.sh starts the turn again from the same first turn, with it and with finer stops
 00:06:07 turn2
+00:17:55 chain4.sh takes over after the six turns: a finer stop on the six flops goes before the rest; no row of money, fall1 or full had been seen
+00:17:55 fine
+00:24:03 money
+00:34:43 full
+00:46:49 fall1
+00:46:50: meant to stop full after 3 of 4 flops for lack of time, but its fourth had just come and fall1 was stopped instead, before its first row
+00:46:51 full1
+00:55:28 full1 stopped without a row: after 100 rounds its answers were known to 3 to 7% of the pot only, too coarse. fall1 again, judge 490 instead of 980 for lack of time
+00:59:50 all counted runs done
