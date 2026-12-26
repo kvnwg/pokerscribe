@@ -344,17 +344,20 @@ impl Strategy for Stays {
     }
 }
 
-/// The council at the table of weak players it is made for, with its notes and its gate, alone and with a searcher under it.
+/// The council at the table of weak players it is made for, with its notes and its gate, alone, with a searcher under it, and with one that rests where the council
+/// is open.
 fn councils() -> Job {
     // The file's own move is drawn at the table, as in the exam.
     let fixed = Fixed { home: false, ..Fixed::salted(1) };
     let council = Arc::new(Council::new(Arc::new(toy::Toy), Options { fixed: Some(fixed), notes: true, gate: true, ..Options::default() }));
     let both = Arc::new(search::both::Both::new(Arc::clone(&council), Arc::new(Stays)).unwrap());
+    let rests = Arc::new(search::both::Both::new(Arc::clone(&council), Arc::new(Stays)).unwrap().resting(search::both::Rests::Open));
     let alone = Arc::clone(&council);
     let noted = move || Box::new(Noted::new(Arc::clone(&alone))) as Box<dyn Remembers>;
     let under = move || Box::new(Both::new(Arc::clone(&both))) as Box<dyn Remembers>;
     let mind = |new: Arc<dyn Fn() -> Box<dyn Remembers> + Send + Sync>| Arm { plays: Plays::Remembers(new), same_before_flop: false };
-    let mut job = job(vec![mind(Arc::new(noted)), mind(Arc::new(under))], Five::Weak(Kind::Formula), false);
+    let resting = move || Box::new(Both::new(Arc::clone(&rests))) as Box<dyn Remembers>;
+    let mut job = job(vec![mind(Arc::new(noted)), mind(Arc::new(under)), mind(Arc::new(resting))], Five::Weak(Kind::Formula), false);
     job.plain = Arc::new(toy::Toy);
     job
 }
@@ -368,6 +371,8 @@ fn a_council_with_notes_and_a_searcher_under_it() {
     assert!(rows.iter().flatten().all(|s| s.odd == 0 && s.decisions > 0));
     assert!(rows.iter().any(|r| r[0].ways[0] != r[0].ways[2]), "another figure than with the hand it was dealt");
     assert!(rows.iter().any(|r| r[0].ways[2] != r[1].ways[2]), "the searcher does something");
+    assert!(rows.iter().any(|r| r[1].ways[2] != r[2].ways[2]), "and less if it rests");
+    assert!(rows.iter().any(|r| r[0].ways[2] != r[2].ways[2]), "but not nothing");
 }
 
 #[test]

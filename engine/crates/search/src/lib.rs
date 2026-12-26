@@ -58,6 +58,7 @@ pub mod adapt;
 pub mod adapt_host;
 pub mod agent;
 pub mod agents;
+pub mod anchor;
 pub mod borrow;
 pub mod both;
 pub mod nearer;
