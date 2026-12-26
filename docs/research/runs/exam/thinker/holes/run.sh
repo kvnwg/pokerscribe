@@ -5,7 +5,7 @@
 #   MACHINE=3/10 SEED=... FILE=~/bots/big-tree/strategy.bps CARDS=~/bots/k200 bash docs/research/runs/exam/thinker/holes/run.sh river
 #
 # river: 80,000 deals in 80 table numbers; turn: 24,000 deals in 240 table numbers, after the river. gain: what the bot wins more than its file among five copies
-# of the file, 60,000 hands in 200 table numbers (the forks), for read.py's --gain. Each machine plays its own table numbers
+# of the file, 200,000 hands in 400 table numbers (the forks), for read.py's --gain. Each machine plays its own table numbers
 # and writes one file; the same command goes on after a stop. Commit rows/ unread; read them all together with read.py. SEED: a fresh one, from a registered block.
 # BOT=... another bot (default: the searcher of kit/settings.json). NUMBERS, DEALS: other sizes. BIN: programs that are built already. CHECK=1: the known bad bot instead, `cut2` (made here from FILE).
 set -uo pipefail
@@ -16,7 +16,7 @@ SEARCH="over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0
 case $STREET in
   river) N=${NUMBERS:-80}; D=${DEALS:-1000}; FROM=0; MORE=(rare=0.01) ;;
   turn) N=${NUMBERS:-240}; D=${DEALS:-100}; FROM=1000; MORE=(rivers=4 rare=0.01) ;;
-  gain) N=${NUMBERS:-200}; D=${DEALS:-300}; FROM=2000 ;;
+  gain) N=${NUMBERS:-400}; D=${DEALS:-500}; FROM=2000 ;;
   *) echo "river, turn or gain"; exit 1 ;;
 esac
 NAME=${NAME:-thinker}; BOT=${BOT:-$SEARCH@$(at "$FILE")}
@@ -30,7 +30,7 @@ fi
 if [ $STREET = gain ]; then
   # Two or more machines: each its own stretch of table numbers. A stop costs the stretch.
   FIRST=$(((K - 1) * N / M)); COUNT=$((K * N / M - FIRST)); OUT=$HERE/rows/$NAME-gain-$K-of-$M.jsonl
-  "$BIN/forks" --plain "$(at "$FILE")" --arms "${CHECK:+free:}$BOT" --table strong:same --seed $((SEED + 1)) --hands $D --first $((FROM + FIRST)) --count $COUNT --pairs 300 --ways own --whole-from 20 \
+  "$BIN/forks" --plain "$(at "$FILE")" --arms "${CHECK:+free:}$BOT" --table strong:same --seed $((SEED + 1)) --hands $D --first $((FROM + FIRST)) --count $COUNT --pairs 300 --ways own,all --whole-from 20 \
     --threads "${THREADS:-4}" > "$OUT.part" && mv "$OUT.part" "$OUT" && echo "$OUT"
   exit
 fi

@@ -89,17 +89,20 @@ Timed on the lab file, with the searcher that the exam would judge, on one machi
 
 | What | Deals | Core seconds a deal | Ten machines, lab file | Reckon with |
 | --- | --- | --- | --- | --- |
-| `run.sh river` | 80,000 | 1.9 | 1.1 hours | **1 to 2 hours** |
-| `run.sh turn` (4 and 4 rivers) | 24,000 | being timed (about 7 with the file's sizes, about three times that with every size) | | **about 3 to 6 hours** |
-| `run.sh gain` (what the thinker wins among copies of its file, for `--gain`) | 60,000 hands | 0.3 | 10 minutes | **a quarter of an hour** |
+| `run.sh river` (every size) | 80,000 | 1.9 | 1.1 hours | **1 to 2 hours** |
+| `run.sh turn` (4 and 4 rivers, every size) | 24,000 | 22 | 3.7 hours | **4 to 7 hours** |
+| `run.sh gain` (what the thinker wins among copies of its file, for `--gain`) | 200,000 hands | 0.25 a hand | 0.4 hours | **half an hour to an hour** |
 
 **In this order:** `CHECK=1 run.sh river` and `CHECK=1 run.sh gain` first (`cut2` made from `big-tree`, minutes): if its holes aren't found there, stop and say so. Then `gain`, `river`, `turn` for the thinker.
-Nobody reads before a street is whole. The river alone already gives an answer by the limit above.
+Nobody reads before a street is whole. The river alone already gives an answer by the limit above. **What it will see:** on the lab file 80,000 river deals give an error of about 0.6, the
+turn about 1, the gain 0.3. `big-tree` should have smaller holes and so a smaller error. With the lab's error a hole of 2 a hundred on the river is found 9 times in 10, one of 1 only 3 times in 10. If the hours are short, the turn with the file's sizes alone (`odd=none` in `run.sh`) takes a third of the time,
+and then the page has to say that nobody asked about odd sizes on the turn.
 
 ## How to run it
 
 ```
 MACHINE=3/10 SEED=... FILE=~/bots/big-tree/strategy.bps CARDS=~/bots/k200 bash docs/research/runs/exam/thinker/holes/run.sh river
+python3 docs/research/runs/exam/thinker/read.py thinker docs/research/runs/exam/thinker/holes/rows/thinker-gain-*.jsonl      # MEAN and SE: the line "all hands averaged"
 python3 docs/research/runs/exam/thinker/holes/read.py thinker docs/research/runs/exam/thinker/holes/rows/thinker-river-*.jsonl --gain MEAN SE
 ```
 

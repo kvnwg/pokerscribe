@@ -27,9 +27,10 @@
 3. **Line 5 says "today's best".** If a thinker is adopted one day, that must go on meaning the plain file under it, or the limit does creep. One word more is enough.
 4. **"Nothing stands in for BR6" may be out of date soon.** The hole finder of `holes/README.md` plays a perfect opponent against a bot that thinks. If it has passed its own test and has looked at this bot, the page's first line has to say that instead.
 
-### 05:58 UTC: the kit went further than the plan (`e6ef5b2ce`, 05:52 UTC)
+### 05:55 UTC: the kit went further than the plan (`e6ef5b2ce`, 05:52 UTC)
 
-**My word stands for the plan as written, and for the kit as it is set: the judged bot is today's best with search, and nothing else.** My four notes are in the page now, with tests, and all 20 tests of the kit pass.
+**My word stands for the plan as written, and for the kit as it is set: the judged bot is today's best with search, and nothing else.** My four notes are in the page now, with tests, and all 20 tests of the kit pass. The engine
+of that commit plays the judged bot exactly as before: `formula`, five copies and fcpa6 on my lab file, 279 changed moves, not one different digit.
 
 **But don't use the new switch yet.** The kit can now also seat a candidate with a mend of its own (another reading of small bets, say) beside the thinking. The plan doesn't mention that, and it opens again
 what the third draft had closed: **bad thinking gets through on somebody else's back.** The judge looks at mend and thinking together. I gave it made-up bots:
