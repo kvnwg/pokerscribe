@@ -1,6 +1,6 @@
 # Does a search before the flop close the hole at foreign bet sizes? ($0)
 
-**Status (01:59 UTC, 26 December): the search doesn't close the hole in the lab (-0.08 ± 0.06 among strangers), and could not have: it reaches 7% of the decisions. The patch for the real best file is training (part 5).** Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
+**Status (03:00 UTC, 26 December): the search doesn't close the hole in the lab (-0.08 ± 0.06 among strangers), and could not have: it reaches 7% of the decisions. The patch for the real best file wins a little on practice cards (+0.33 ± 0.08). Its trainer had two weak spots. They are mended, and it trains again (part 5).** Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
 
 **For a five-year-old:** our robot has learned answers to a few raises. If somebody raises by another amount, it takes the answer to the nearest one it knows, and that is often wrong. Can it work out a better answer while it sits there?
 
@@ -184,13 +184,32 @@ The first one's mistake was again luck: 241,000 kinds of flop with about 112 han
 
 **How long it trains** is read on practice cards only (1,319,031 to 1,319,040): the patch is saved on the way, and it is long enough when twice the time brings nothing that the instrument sees.
 
+**The first try, on practice cards (none of it counts), 300,000 hands among five of F and as many with one F among ours:**
+
+| bb/100 more than the plain file | 6 minutes | 24 minutes |
+| --- | --- | --- |
+| Everything, both seatings | +0.05 ± 0.08 | **+0.33 ± 0.08** |
+| Facing the first raise | +0.38 ± 0.05 | +0.54 ± 0.05 |
+| Facing a re-raise | -0.38 ± 0.07 | **-0.28 ± 0.07** |
+| Facing a third raise or later | +0.06 ± 0.02 | +0.07 ± 0.02 |
+
+- **24 minutes beat 6 by 0.28 ± 0.11.** So 6 are too short.
+- **It loses after a re-raise.** To see whether F or our trainer is to blame, the patch then played among the very players it was trained with (24 minutes, 300,000 hands a seating). A good trainer never loses there. After a re-raise it didn't (+0.06 ± 0.06), but facing a first raise with four or more still in it lost 0.18 ± 0.03.
+
+**Two weak spots, both mended (02:50 UTC):**
+
+| Weak spot | Now |
+| --- | --- |
+| **Flops with three or more players.** The hand that was dealt was played out once, and what the other 168 hands are worth there was guessed from flops of the same kind | The file's play is walked with all 169 hands at once, on the same board, against the same drawn moves of the others. A test holds it against hands dealt one at a time. The luck in one deal is 5.6 times less |
+| **How deep the pot is.** After a re-raise to 4.3 times a pot of two is bigger than the one the file takes it for, and less is left behind (4.0 pots instead of 6.0). The tables counted with 6.0 | Every start has its real depth: 600 starts, 97% of what the training asks for |
+
 **How it is made** (measured on this container's 4 cores):
 
 | Step | Program | Time | Result |
 | --- | --- | --- | --- |
-| 1. Which flops with two players the training reads | `patch_make --missing` | 3 minutes | 400 of 8,887 starts hold 98% of the questions |
-| 2. What these are worth, all 169 x 169 pairs of hands at once on each of 600 boards, corrected by the exact chances all in | `flop_starts shares` (`engine/crates/search/src/shares.rs`) | 10 minutes, with other work beside it | 46 MB |
-| 3. The patch | `patch_make` | 24 minutes, 200,000 rounds a second and more, 169 hands a round | Read below |
+| 1. Which flops with two players the training reads, and how deep | `patch_make --missing` | 1.5 minutes | 600 starts hold 97% of the questions |
+| 2. What these are worth, all 169 x 169 pairs of hands at once on each of 600 boards, corrected by the exact chances all in | `flop_starts shares` (`engine/crates/search/src/shares.rs`) | 5 minutes | 69 MB |
+| 3. The patch | `patch_make` | 48 minutes, 135,000 rounds a second, 169 hands a round | Read below |
 
 Step 2 is new. The search's own tables deal one pair of hands and one board at a time: for these 400 flops that would have taken more than an hour. On 40 flops the two agree: 0.0005 of a pot apart on average.
 
