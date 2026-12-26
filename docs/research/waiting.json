@@ -315,11 +315,19 @@
    "name": "quick-bot",
    "worth": "big",
    "what": "What the one-week bot does better than ours, and whether its way of describing a hand gives a better file with more training",
-   "figure": "should our file take what it has? No (13:28 UTC, 26 December): of its lead of 12.28 ± 0.56 at the four weak tables 4.93 comes from dropping rare moves and 7.34 ± 0.57 from its practice, and both let the attacker with ordinary bets win far more (10.9 and 48.3). In the council, against recognised amateurs and folk alone, dropping rare moves would bring about 1: worth a try. Open: do loose seats or stretched bet sizes in its practice bring the 7.34?",
+   "figure": "should our file take what it has? No (21:05 UTC, 26 December). Its whole lead at the four weak tables comes from loose players in its practice (without them 13.46 ± 0.50 less, level with our file alone), and they let the attacker with ordinary bets win 22.33 ± 1.60 more. Our own trainer has tried that at a better price and it failed its rule. Stretched bet sizes bring nothing, more training doesn't make it safer. In the council, against recognised amateurs and folk alone, dropping rare moves would bring about 1: worth a try, not built",
    "where": "docs/research/runs/quick_bot/README.md",
-   "state": "running",
-   "waits_for": [],
-   "who": "claude/many-cores-1 plays `no-loose` until about 17:20 UTC; claude/quick-bot-1 reads it"
+   "state": "done",
+   "waits_for": []
+  },
+  {
+   "name": "council-without-rare-raises",
+   "worth": "small",
+   "what": "The council drops moves that the file makes under 20% of the time (after the flop: rare raises of a bet), only against recognised amateurs and folk",
+   "figure": "about 1 over the four weak kinds with the file alone (+2.69 ± 0.37 at amateur, +1.73 ± 0.46 at the folk); not known whether the council already gets it. Never for the whole file: fcpa6 wins 10.93 ± 1.50 more",
+   "where": "docs/research/runs/quick_bot/README.md",
+   "state": "waiting",
+   "waits_for": ["search-passes"]
   },
   {
    "name": "big-lab",

@@ -13134,7 +13134,9 @@ The play table takes the word at once. An engine module from before today counts
 - **The two-hour bot itself is easy to take apart:** fcpa6 wins 102.3 ± 1.4 from five of it and 40.3 ± 1.3 from five of ours on the same deals, wide-T 332 ± 6 and 324 ± 5. Dropping rare moves is a part of that hole, its training the bigger one.
 - **`cut:SHARE:NAME` is one rule for both bots now** (`lbr6::cut`). Making it one had left an edge: a move with exactly the limit's share fell or stayed by rounding. It stays, as in the bot and as written; a test holds it.
 - **Where its lead at weak tables comes from (13:28 UTC):** it wins 12.28 ± 0.56 more than our file alone over the four. No rare moves bring 4.93 ± 0.31 of it, its river solver nothing (-0.07 ± 0.30), and what it learned 7.34 ± 0.57. **None of it goes into our file:** with no move dropped the attacker with ordinary bets still wins 48.32 ± 2.62 more from it than from ours, and three times the training takes nothing off that. So the long training of its recipe isn't done.
-- **One question is left:** do loose seats or stretched bet sizes in its practice bring the 7.34? `no-loose` is being played, `no-stretch` follows. Seeds: block `quick-bot`.
+- **The last question, read once at 21:05 UTC: the loose seats bring all of it.** Trained again without them (each other seat plays loosely with a chance of 7%), it wins 13.46 ± 0.50 less at the four weak tables and is level with our file alone there (+0.21 ± 0.60). The attacker with ordinary bets then wins 22.33 ± 1.60 less from it, still 35.42 ± 2.48 more than from ours.
+- **Stretched bet sizes don't help:** without them +1.96 ± 0.50 at the weak tables, and the attacker with any bets wins the same (+1.51 ± 6.71).
+- **So there is nothing new in it for our file.** Our own trainer has tried weak players in the seats (`runs/trainer_hands/weak_seats/`): about 14 more at the same four kinds for 7.5 ± 1.4 more to fcpa6, and that failed its rule. Seeds: block `quick-bot`.
 
 ## The exam of a bot that thinks has begun: the river alone, without rare moves (26 Dec 2026, $0)
 
