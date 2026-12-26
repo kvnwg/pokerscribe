@@ -42,3 +42,14 @@
 2026-12-26T16:11:42Z learned-final-six.jsonl done, 14 s
 2026-12-26T16:50:09Z fcpa6-six.csv done
 2026-12-26T17:00:57Z wide-t-six.csv done
+2026-12-26T17:03:46Z five-b-curve-six.jsonl done, 72 s
+2026-12-26T17:04:51Z in-b-curve-six.jsonl done, 65 s
+2026-12-26T17:05:59Z five-third-curve-six.jsonl done, 68 s
+2026-12-26T17:07:12Z in-third-curve-six.jsonl done, 73 s
+2026-12-26T17:08:28Z five-lean-curve-six.jsonl done, 77 s
+2026-12-26T17:09:41Z in-lean-curve-six.jsonl done, 73 s
+2026-12-26T17:11:17Z folk-curve-six.jsonl done, 96 s
+2026-12-26T17:11:24Z formula-curve-six.jsonl done, 7 s
+2026-12-26T17:11:32Z amateur-curve-six.jsonl done, 8 s
+2026-12-26T17:11:41Z learned-curve-six.jsonl done, 9 s
+2026-12-26T17:11:41Z machine 3 finished, six long
