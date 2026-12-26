@@ -1,0 +1,31 @@
+2026-12-26T05:50:24Z building
+2026-12-26T05:50:24Z practice, never counted: outside, 4 table numbers
+practice: 80 hands, odd 0 and 0, 3.0 and 0.0 core seconds a hand, mark ce0ac6116b03
+2026-12-26T06:03:26Z outside:0:50 took 679 s; 13 pieces to go, about 147 minutes
+2026-12-26T06:12:04Z outside:50:50 took 518 s; 12 pieces to go, about 103 minutes
+2026-12-26T06:21:23Z outside:100:50 took 559 s; 11 pieces to go, about 102 minutes
+2026-12-26T06:32:19Z outside:150:50 took 656 s; 10 pieces to go, about 109 minutes
+2026-12-26T06:41:05Z outside:200:50 took 526 s; 9 pieces to go, about 78 minutes
+2026-12-26T06:50:25Z outside:250:50 took 560 s; 8 pieces to go, about 74 minutes
+2026-12-26T06:59:28Z outside:300:50 took 543 s; 7 pieces to go, about 63 minutes
+2026-12-26T07:08:36Z outside:350:50 took 548 s; 6 pieces to go, about 54 minutes
+2026-12-26T07:18:51Z outside:400:50 took 615 s; 5 pieces to go, about 51 minutes
+2026-12-26T07:29:26Z outside:450:50 took 635 s; 4 pieces to go, about 42 minutes
+2026-12-26T07:29:40Z another test runs here (process 17373 ): waiting
+2026-12-26T07:30:00Z building
+practice: 80 hands, odd 0 and 0, 3.0 and 0.0 core seconds a hand, mark ce0ac6116b03
+2026-12-26T07:38:22Z outside:500:50 took 502 s; 3 pieces to go, about 25 minutes
+2026-12-26T07:51:35Z outside:550:50 took 793 s; 2 pieces to go, about 26 minutes
+2026-12-26T08:01:56Z outside:600:50 took 621 s; 1 pieces to go, about 10 minutes
+2026-12-26T08:10:33Z outside:650:50 took 517 s; 0 pieces to go, about 0 minutes
+2026-12-26T08:10:33Z PART d-outside-from-0 DONE, unread: commit /home/user/pokerscribe/docs/research/runs/anchored/full/rows/d-outside-from-0
+2026-12-26T08:22:28Z building
+2026-12-26T08:22:28Z practice, never counted: look, 4 table numbers
+practice: 80 hands, odd 0 and 0, 1.8 and 1.7 core seconds a hand, mark 4669d0697b66
+2026-12-26T08:45:30Z look:0:50 took 1266 s; 1 pieces to go, about 21 minutes
+2026-12-26T08:53:12Z building
+2026-12-26T08:54:24Z practice, never counted: outside, 4 table numbers
+practice: 80 hands, odd 0 and 0, 2.1 and 0.0 core seconds a hand, mark 212575dd504d
+2026-12-26T09:07:22Z outside:600:50 took 696 s; 9 pieces to go, about 104 minutes
+2026-12-26T09:16:30Z outside:650:50 took 548 s; 8 pieces to go, about 73 minutes
+2026-12-26T09:29:16Z outside:700:50 took 766 s; 7 pieces to go, about 89 minutes
