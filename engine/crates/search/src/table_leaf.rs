@@ -353,21 +353,19 @@ impl<'a, B: Bucketer + Sync> TableLeaves<'a, B> {
         &self.leaves[i]
     }
 
-    /// The first player's chips in, and the pot, at the leaf `node`.
-    pub(crate) fn paid_and_pot(&self, node: u32) -> (f64, f64) {
-        let l = self.leaf(node);
-        (l.committed, l.pot)
-    }
-
     pub(crate) fn blueprint_bucketer(&self) -> &B {
         self.deal.blueprint
     }
 
     /// Every end of the betting from the leaf `node` on one board, with both players' chances to come there with each of their hands
-    /// ([`crate::shares`]).
+    /// ([`crate::shares`]), and what the first player takes home in pots of the leaf.
     pub(crate) fn ends_on(&self, node: u32, board: &Board, out: &mut Ends) {
         let all = [0, 1].map(|p: usize| board.ways[p].map(|w| if w > 0.0 { 1.0 } else { 0.0 }));
-        self.ends_from(self.leaf(node).root, board, &all, out);
+        let leaf = self.leaf(node);
+        self.ends_from(leaf.root, board, &all, out);
+        for x in out.lost.iter_mut().chain(&mut out.won) {
+            *x = ((f64::from(*x) + leaf.committed) / leaf.pot) as f32;
+        }
     }
 
     fn ends_from(&self, local: u32, board: &Board, come: &[Row; 2], out: &mut Ends) {
@@ -393,8 +391,8 @@ impl<'a, B: Bucketer + Sync> TableLeaves<'a, B> {
             let [lost, _, won] = self.ends[(e.next & !END) as usize];
             out.first.push(next[1]);
             out.second.push(next[0]);
-            out.level.push(((won + lost) / 2.0) as f32);
-            out.half.push(((won - lost) / 2.0) as f32);
+            out.lost.push(lost as f32);
+            out.won.push(won as f32);
         }
     }
 

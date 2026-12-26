@@ -9,7 +9,8 @@
 //! ```
 //!
 //! `need`: the file at one seat among five of each NAME, and one of them among five of the file. At every decision where the search
-//! would start (its trigger in big blinds), each flop start its solve reads. LIST: "node count" lines, the most asked first.
+//! would start (its trigger in big blinds), each flop start its solve reads. LIST: "node count" lines, the most asked first. With a depth
+//! between them (`patch_make --missing`), `shares` makes that start with so many hundredths of the pot behind instead of the file's own.
 //! `build`: tables for the first nodes of LIST that hold `--cover` of what was asked, as `search leaf` builds them.
 //! `shares`: for the patch, only what the flop is worth when both play on by the file ([`search::shares`]); `--first`: at most so many starts;
 //! `--beside`: how far they are from the same starts in leaf tables.
@@ -49,27 +50,40 @@ fn main() -> Result<(), String> {
         }
         "build" | "shares" => pool.install(|| {
             let text = std::fs::read_to_string(need("--list")?).map_err(|e| e.to_string())?;
-            let all: Vec<(u32, u64)> = text.lines().filter_map(|l| l.split_once(' ')).map(|(n, c)| (n.parse().unwrap(), c.trim().parse().unwrap())).collect();
+            let leaves = TableLeaves::new(&bp, Start::Flop);
+            let own = |node: u32| leaves.leaf_at(node).map_or(0, |l| search::shares::depth(l.behind, l.pot));
+            let line = |l: &str| {
+                let words: Vec<u64> = l.split(' ').map(|w| w.trim().parse().expect("node [depth] count")).collect();
+                let node = words[0] as u32;
+                ((node, if words.len() == 3 { words[1] as u32 } else { own(node) }), words[words.len() - 1])
+            };
+            let all: Vec<((u32, u32), u64)> = text.lines().map(line).collect();
             let goal = number("--cover", "1")? * all.iter().map(|x| x.1 as f64).sum::<f64>();
-            let (mut have, mut nodes) = (0.0, vec![]);
-            for (n, c) in all {
-                if have < goal {
+            let (mut have, mut starts) = (0.0, vec![]);
+            for (at, c) in all {
+                // A table is read for depths up to a twentieth away.
+                let near = |s: &&(u32, u32)| s.0 == at.0 && (f64::from(s.1) / f64::from(at.1)).ln().abs() < 0.04;
+                if starts.iter().find(near).is_some() {
                     have += c as f64;
-                    nodes.push(n);
+                } else if have < goal && starts.len() < number("--first", "1e9")? as usize {
+                    have += c as f64;
+                    starts.push(at);
                 }
             }
-            nodes.truncate(number("--first", "1e9")? as usize);
+            eprintln!("{} flop starts hold {:.1}% of what was asked", starts.len(), 100.0 * have * number("--cover", "1")? / goal);
+            let mut nodes: Vec<u32> = starts.iter().map(|s| s.0).collect();
             nodes.sort_unstable();
+            nodes.dedup();
             if job == "shares" {
-                let (leaves, from) = (TableLeaves::new(&bp, Start::Flop), std::time::Instant::now());
-                eprintln!("{} flop starts of {} in pots of two", nodes.len(), leaves.leaves().len());
+                let from = std::time::Instant::now();
+                eprintln!("{} of {} in pots of two", nodes.len(), leaves.leaves().len());
                 let boards = number("--boards", "500")? as u64;
-                let made = search::shares::shares(&leaves, &nodes, boards, need("--seed")?.parse().map_err(|_| "--seed: a number")?, |n| {
+                let made = search::shares::shares(&leaves, &starts, boards, need("--seed")?.parse().map_err(|_| "--seed: a number")?, |n| {
                     if n % (boards / 10).max(1) == 0 {
                         eprintln!("{n} boards, {:.0} s", from.elapsed().as_secs_f64());
                     }
                 });
-                println!("{} flop starts, {boards} boards, {:.0} s", made.nodes.len(), from.elapsed().as_secs_f64());
+                println!("{} flop starts, {boards} boards, {:.0} s", made.starts.len(), from.elapsed().as_secs_f64());
                 if let Some(other) = args.get("--beside") {
                     beside(&made, &LeafTables::load(Path::new(other)).map_err(|e| e.to_string())?);
                 }
@@ -92,8 +106,8 @@ fn main() -> Result<(), String> {
 fn beside(made: &search::shares::Shares, tables: &LeafTables) {
     let pairs = &search::preflop::class_tables().pairs;
     let (mut all, mut n) = ([0.0f64; 3], 0.0);
-    for &node in &made.nodes {
-        let (Some(a), Some(b)) = (made.node(node), tables.node(node)) else { continue };
+    for &at in &made.starts {
+        let (Some(a), Some(b)) = (made.at(at), tables.node(at.0)) else { continue };
         let (mut one, mut weight) = ([0.0f64; 3], 0.0);
         let mut rows = vec![(0.0, 0.0); 169];
         for (cell, w) in pairs.iter().enumerate() {

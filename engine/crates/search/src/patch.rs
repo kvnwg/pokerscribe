@@ -29,14 +29,15 @@ use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant};
 
-use abstract_game::{preflop_class, Bucketer, Offers, TableMenus};
+use abstract_game::{preflop_class, Bucketer, Offers, TableMenus, TableNext};
 use blueprint::TableBlueprint;
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, EvalRanker, State, Street};
 
+use crate::cards::eval_card;
 use crate::preflop::{class_tables, CLASSES};
 use crate::real::{config, rebuild};
-use crate::shares::Shares;
+use crate::shares::{depth, At, Behind, Shares};
 use crate::street::pot_seats;
 
 /// Names of a file with a patch: `patched:FILE|PATCH`.
@@ -247,6 +248,42 @@ impl Strategy for Patched {
     }
 }
 
+/// The trainer's own foreign players (`patch_make --foreign-out`): what they learned before the flop, the file elsewhere.
+pub struct Foreign {
+    pub file: Arc<dyn Strategy + Send + Sync>,
+    pub patch: Patch,
+}
+
+impl Foreign {
+    /// Opens `foreign:FILE|PATCH`, a name for the programs of `docs/research/runs/preflop_search` only. `None` for any other name.
+    pub fn open(name: &str) -> Option<Result<Foreign, String>> {
+        let rest = name.strip_prefix("foreign:")?;
+        let open = || {
+            let (file, patch) = rest.rsplit_once('|').ok_or("foreign:FILE|PATCH")?;
+            let patch = Patch::load(Path::new(patch)).map_err(|e| format!("{patch}: {e}"))?;
+            Ok(Foreign { file: crate::agents::strategy(file)?.strategy, patch })
+        };
+        Some(open().map_err(|e: String| format!("{name}: {e}")))
+    }
+}
+
+impl Strategy for Foreign {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        let line: Line = public.history().iter().map(|m| word(m.action)).collect();
+        if let (Street::Preflop, Some(a)) = (public.street(), self.patch.lines.get(&line)) {
+            if let Some(row) = a.row(hole) {
+                let all: f32 = row.iter().sum();
+                for (&x, &p) in a.actions.iter().zip(row).filter(|x| *x.1 > 0.0) {
+                    let x = if x == Action::Call && public.legal_actions().check { Action::Check } else { x };
+                    out.push(x, f64::from(p / all));
+                }
+                return;
+            }
+        }
+        self.file.action_probs(public, hole, out)
+    }
+}
+
 /// With which hands a foreign player makes the first foreign raise.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Ranges {
@@ -272,8 +309,8 @@ pub struct Maker {
     frozen: RwLock<HashMap<Line, Arc<Answers>>>,
     /// The ends by line and seat.
     ends: RwLock<HashMap<(Line, usize), Arc<End>>>,
-    /// What flops were worth, by the file's flop and the seat, and what the classes are worth in each kind of flop.
-    seen: Mutex<HashMap<(u32, usize), Arc<Mutex<Seen>>>>,
+    /// What flops were worth, by the file's flop with a rough depth (steps of a tenth) and the seat, and what the classes are worth in each kind of flop.
+    seen: Mutex<HashMap<(At, usize), Arc<Mutex<Seen>>>>,
     kinds: Vec<Mutex<Offs>>,
     pub tried: AtomicU64,
     pub played: AtomicU64,
@@ -281,45 +318,165 @@ pub struct Maker {
     learned_for: Mutex<[f64; 2]>,
 }
 
-/// What a pot of two is worth where the flop starts.
+/// Which of its own flops the file takes a real one for.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Flop {
+    /// Its decision points, each with its chance.
+    pub readings: Vec<(u32, f64)>,
+    /// The chips behind, in hundredths of the pot, as in [`At`].
+    pub depth: u32,
+}
+
+/// The cards of one deal after the flop, for the seat that learns: a hand of every class beside the others' hands and the board.
+pub struct Dealt {
+    who: usize,
+    /// How many hands of the class are left once the board is there, as a share of those before it. 0: none.
+    pub left: Row,
+    /// By street and class.
+    buckets: [[u64; CLASSES]; 3],
+    strength: Row16,
+    others: [[u64; 3]; SEATS],
+    other_strength: [u16; SEATS],
+}
+
+type Row16 = [u16; CLASSES];
+
+/// What flops are worth.
 pub trait Starts: Send + Sync {
-    /// `[mine][theirs]`, by class: `seat`'s share of the pot when the file plays on for both. `None`: not known.
+    /// `[mine][theirs]`, by class: `seat`'s share of a pot of two when the file plays on for both. `None`: not known.
     fn shares(&self, state: &State, seat: usize) -> Option<Arc<Vec<f32>>>;
 
-    /// Which of its own flops the file takes this one for, whatever the number of players. `None`: none, or nobody knows.
-    fn flop(&self, _state: &State) -> Option<u32> {
+    /// `None`: nobody knows.
+    fn flop(&self, _state: &State) -> Option<Flop> {
+        None
+    }
+
+    /// The board, and a hand of every class for `who` beside these hands of the others.
+    fn deal(&self, _cards: &[[Card; 2]], _who: usize, _dice: u64) -> Option<Dealt> {
+        None
+    }
+
+    /// What each class of the seat takes home from there, in pots, when the file plays on for everybody: its own moves by their chances,
+    /// the others' drawn.
+    fn play(&self, _flop: &Flop, _dealt: &Dealt, _dice: u64) -> Option<Row> {
         None
     }
 }
 
-/// [`Starts`] from tables made beforehand ([`crate::shares`]), a flop start read as the search before the flop reads it.
+/// [`Starts`] from tables made beforehand ([`crate::shares`]), a flop start read as the search before the flop reads it; and the file itself
+/// for all others.
 pub struct Tables<B> {
     pub bp: TableBlueprint<B>,
     pub tables: Vec<Shares>,
     /// The starts that no table has, and how often one was asked for.
-    pub missing: Mutex<HashMap<u32, u64>>,
+    pub missing: Mutex<HashMap<At, u64>>,
     known: Mutex<HashMap<Vec<(u32, u64)>, Arc<Vec<f32>>>>,
+    /// The file's flops: the pot, and what each seat has put in.
+    flops: HashMap<u32, (f32, [f32; SEATS])>,
+    hands: Vec<Vec<[Card; 2]>>,
+}
+
+fn behind(state: &State) -> u32 {
+    let most = (0..state.num_players()).filter(|&s| !state.is_folded(s)).map(|s| state.stacks()[s]).max().unwrap_or(0);
+    depth(f64::from(most), f64::from(state.pot()))
 }
 
 impl<B: Bucketer + Send + Sync> Tables<B> {
     pub fn new(bp: TableBlueprint<B>, tables: Vec<Shares>) -> Tables<B> {
-        Tables { bp, tables, missing: Mutex::default(), known: Mutex::default() }
+        let mut hands = vec![vec![]; CLASSES];
+        (0..lbr::NUM_COMBOS).map(lbr::combo_cards).for_each(|c| hands[preflop_class(c) as usize].push(c));
+        let (tree, mut flops) = (bp.game().tree(), HashMap::new());
+        let mut left = vec![(0, abstract_game::table_root(bp.game().players(), bp.game().stack_bb()).expect("the file's table"))];
+        let mut seen = std::collections::HashSet::new();
+        while let Some((id, state)) = left.pop() {
+            if !seen.insert(id) {
+                continue;
+            }
+            if tree.node(id).street == Street::Flop {
+                flops.insert(id, (state.pot() as f32, std::array::from_fn(|s| state.committed().get(s).map_or(0.0, |&x| x as f32))));
+                continue;
+            }
+            for (i, action) in tree.actions(id).enumerate() {
+                if let TableNext::Node(next) = tree.next(id, i) {
+                    let mut s = state.clone();
+                    s.apply(action).expect("the tree holds legal lines");
+                    left.push((next, s));
+                }
+            }
+        }
+        Tables { bp, tables, missing: Mutex::default(), known: Mutex::default(), flops, hands }
     }
+
+    fn go(&self, id: u32, come: &Row, t: &Walk<'_>, moves: usize, out: &mut Row) {
+        let tree = self.bp.game().tree();
+        let node = tree.node(id);
+        let (k, street) = (node.num_actions(), node.street as usize - Street::Flop as usize);
+        let mut probs = [0f64; 16];
+        if node.player as usize != t.dealt.who {
+            self.bp.strategy_into(id, t.dealt.others[node.player as usize][street], &mut probs[..k]);
+            let chances: [f32; 16] = probs.map(|p| p as f32);
+            return self.on(tree.next(id, drawn(&chances[..k], die(t.dice, node.player as usize, moves))), come, t, moves + 1, out);
+        }
+        let mut next = [[0f32; CLASSES]; 16];
+        let mut any = [false; 16];
+        for c in (0..CLASSES).filter(|&c| come[c] > 0.0) {
+            self.bp.strategy_into(id, t.dealt.buckets[street][c], &mut probs[..k]);
+            for i in (0..k).filter(|&i| probs[i] > 0.0) {
+                next[i][c] = come[c] * probs[i] as f32;
+                any[i] = true;
+            }
+        }
+        for i in (0..k).filter(|&i| any[i]) {
+            self.on(tree.next(id, i), &next[i], t, moves + 1, out);
+        }
+    }
+
+    fn on(&self, next: TableNext, come: &Row, t: &Walk<'_>, moves: usize, out: &mut Row) {
+        let e = match next {
+            TableNext::Node(id) => return self.go(id, come, t, moves, out),
+            TableNext::End(e) => &self.bp.game().tree().endings()[e as usize],
+        };
+        let bets: [f32; SEATS] = std::array::from_fn(|s| t.behind.bet((e.committed[s] as f32 - t.paid[s]) / t.pot));
+        let (who, all) = (t.dealt.who, 1.0 + bets.iter().sum::<f32>());
+        let lost = -bets[who];
+        if e.contenders >> who & 1 == 0 {
+            return out.iter_mut().zip(come).for_each(|(o, c)| *o += c * lost);
+        }
+        let others = (0..SEATS).filter(|&s| s != who && e.contenders >> s & 1 == 1).map(|s| t.dealt.other_strength[s]);
+        let best = others.clone().max().unwrap_or(0);
+        let split = lost + all / (1 + others.filter(|&s| s == best).count()) as f32;
+        for ((o, c), mine) in out.iter_mut().zip(come).zip(&t.dealt.strength) {
+            *o += c * match mine.cmp(&best) {
+                std::cmp::Ordering::Less => lost,
+                std::cmp::Ordering::Equal => split,
+                std::cmp::Ordering::Greater => lost + all,
+            };
+        }
+    }
+}
+
+/// A way through the file's play after a flop.
+struct Walk<'a> {
+    dealt: &'a Dealt,
+    dice: u64,
+    pot: f32,
+    paid: [f32; SEATS],
+    behind: Behind,
 }
 
 impl<B: Bucketer + Send + Sync> Starts for Tables<B> {
     fn shares(&self, state: &State, seat: usize) -> Option<Arc<Vec<f32>>> {
-        let readings = self.bp.decision_points_mapped(&PublicState::new(state));
-        let find = |node: u32| self.tables.iter().find_map(|t| t.node(node));
+        let (readings, depth) = (self.bp.decision_points_mapped(&PublicState::new(state)), behind(state));
+        let find = |node: u32| self.tables.iter().find_map(|t| t.at((node, depth)));
         let absent: Vec<u32> = readings.iter().map(|r| r.0).filter(|&n| find(n).is_none()).collect();
         if readings.is_empty() || !absent.is_empty() {
             let mut missing = self.missing.lock().unwrap();
-            absent.into_iter().for_each(|n| *missing.entry(n).or_default() += 1);
+            absent.into_iter().for_each(|n| *missing.entry((n, depth)).or_default() += 1);
             return None;
         }
         let first = pot_seats(state)[0] == seat;
         let mut key: Vec<(u32, u64)> = readings.iter().map(|r| (r.0, r.1.to_bits())).collect();
-        key.push((u32::from(first), 0));
+        key.push((u32::from(first), u64::from(depth)));
         if let Some(m) = self.known.lock().unwrap().get(&key) {
             return Some(Arc::clone(m));
         }
@@ -339,9 +496,59 @@ impl<B: Bucketer + Send + Sync> Starts for Tables<B> {
         Some(out)
     }
 
-    fn flop(&self, state: &State) -> Option<u32> {
+    fn flop(&self, state: &State) -> Option<Flop> {
         let readings = self.bp.decision_points_mapped(&PublicState::new(state));
-        readings.into_iter().max_by(|a, b| a.1.total_cmp(&b.1)).map(|r| r.0)
+        // The file's seats are counted from the button.
+        (state.button() == 0 && !readings.is_empty() && readings.iter().all(|r| self.flops.contains_key(&r.0))).then(|| Flop { readings, depth: behind(state) })
+    }
+
+    fn deal(&self, cards: &[[Card; 2]], who: usize, dice: u64) -> Option<Dealt> {
+        let mut rng = nlhe::Rng::new(dice);
+        let mut draw = |n: usize| (rng.next_u64() % n as u64) as usize;
+        let mut out = [false; 52];
+        (0..cards.len()).filter(|&s| s != who).flat_map(|s| cards[s]).for_each(|c| out[c as usize] = true);
+        let mut deck: Vec<Card> = (0..52).filter(|&c| !out[c as usize]).collect();
+        for i in 0..5 {
+            let j = i + draw(deck.len() - i);
+            deck.swap(i, j);
+        }
+        let board = &deck[..5];
+        let full = eval::Hand::from_cards(&[0, 1, 2, 3, 4].map(|i| eval_card(board[i])));
+        let strength = |h: [Card; 2]| full.add(eval_card(h[0])).add(eval_card(h[1])).eval7().value();
+        let bucketer = self.bp.game().bucketer();
+        let bucket = |h: [Card; 2]| [3, 4, 5].map(|n| bucketer.bucket(h, &board[..n]));
+        let mut d = Dealt { who, left: [0.0; CLASSES], buckets: [[0; CLASSES]; 3], strength: [0; CLASSES], others: [[0; 3]; SEATS], other_strength: [0; SEATS] };
+        for s in (0..cards.len()).filter(|&s| s != who) {
+            (d.others[s], d.other_strength[s]) = (bucket(cards[s]), strength(cards[s]));
+        }
+        for (class, all) in self.hands.iter().enumerate() {
+            let before = |h: &&[Card; 2]| !out[h[0] as usize] && !out[h[1] as usize];
+            let had = all.iter().filter(before).count();
+            let left: Vec<[Card; 2]> = all.iter().filter(before).filter(|h| !board.contains(&h[0]) && !board.contains(&h[1])).copied().collect();
+            if left.is_empty() {
+                continue;
+            }
+            let hand = left[draw(left.len())];
+            d.left[class] = left.len() as f32 / had as f32;
+            d.strength[class] = strength(hand);
+            for (street, b) in bucket(hand).into_iter().enumerate() {
+                d.buckets[street][class] = b;
+            }
+        }
+        Some(d)
+    }
+
+    fn play(&self, flop: &Flop, dealt: &Dealt, dice: u64) -> Option<Row> {
+        let chances: Vec<f32> = flop.readings.iter().map(|r| r.1 as f32).collect();
+        let id = flop.readings[drawn(&chances, die(dice, 60, 0))].0;
+        let (pot, paid) = self.flops[&id];
+        // Whoever is still in has put in the most.
+        let own = ((BIG * self.bp.game().stack_bb()) as f32 - paid.iter().fold(0f32, |a, &b| a.max(b))) / pot;
+        let t = Walk { dealt, dice, pot, paid, behind: Behind { own, real: flop.depth as f32 / 100.0 } };
+        let come = dealt.left.map(|l| if l > 0.0 { 1.0 } else { 0.0 });
+        let mut out = [0f32; CLASSES];
+        self.go(id, &come, &t, 0, &mut out);
+        Some(out)
     }
 }
 
@@ -350,8 +557,8 @@ enum End {
     /// Its share against each hand of the one other player.
     Share(Arc<Vec<f32>>),
     /// Learned on the way from hands that the file plays out, together with every line that the file takes for the same flop. And which
-    /// of the [`Maker::kinds`] it is.
-    Seen(Arc<Mutex<Seen>>, usize),
+    /// of the [`Maker::kinds`] it is, and that flop.
+    Seen(Arc<Mutex<Seen>>, usize, Option<Flop>),
 }
 
 /// What a flop turned out to be worth to a seat, as a share of the pot: a straight line over a hand's chance ([`chance`]), and each
@@ -361,6 +568,8 @@ struct Seen {
     fit: [f64; 5],
     /// By class: how far it is from the line, over what its kind says.
     off: Offs,
+    /// How often it was played with every hand.
+    plays: u32,
 }
 
 /// By class: weights and weighted distances.
@@ -371,6 +580,11 @@ struct Offs(Vec<[f64; 2]>);
 const FIT: f64 = 100.0;
 const KIND: f64 = 300.0;
 const OWN: f64 = 1000.0;
+/// A hand of every class against the same cards, the seat's own moves not drawn: so many hands of one class, for each class.
+const EVERY: f64 = 4.0;
+/// A flop played so often with every hand is played one time in [`THIN`] from then on, and that time counts as many.
+const ENOUGH: u32 = 2_000;
+const THIN: f64 = 4.0;
 
 impl Offs {
     fn new() -> Offs {
@@ -392,7 +606,7 @@ impl Seen {
     fn new(weight: f64) -> Seen {
         let at = |x: f64| [1.0, x, x, x * x, x * x].map(|v| v * FIT / 2.0 * weight);
         let (a, b) = (at(0.15), at(0.6));
-        Seen { fit: std::array::from_fn(|i| a[i] + b[i]), off: Offs::new() }
+        Seen { fit: std::array::from_fn(|i| a[i] + b[i]), off: Offs::new(), plays: 0 }
     }
 
     fn line(&self) -> (f64, f64) {
@@ -407,6 +621,25 @@ impl Seen {
         let off = y - level - slope * x;
         self.off.add(class, off - kind.at(class, KIND * weight), weight);
         kind.add(class, off, weight);
+    }
+
+    /// The same for a hand of every class at once, `left` of each.
+    fn add_all(&mut self, kind: &mut Offs, chances: &[f64], shares: &Row, left: &Row, weight: f64) {
+        self.plays += 1;
+        let weight = EVERY * weight;
+        let mut sums = [0.0; 5];
+        for (class, (&x, &y)) in chances.iter().zip(shares).enumerate() {
+            let (w, y) = (f64::from(left[class]) * class_tables().combos[class], f64::from(y));
+            [1.0, x, y, x * x, x * y].iter().zip(&mut sums).for_each(|(v, s)| *s += w * v);
+        }
+        let all = sums[0];
+        self.fit.iter_mut().zip(sums).for_each(|(f, s)| *f += weight * s / all);
+        let (level, slope) = self.line();
+        for (class, (&x, &y)) in chances.iter().zip(shares).enumerate() {
+            let (off, w) = (f64::from(y) - level - slope * x, weight * f64::from(left[class]));
+            self.off.add(class, off - kind.at(class, KIND / EVERY * weight), w);
+            kind.add(class, off, w);
+        }
     }
 
     /// Each class's share, `weight` being that of a hand seen now.
@@ -465,6 +698,8 @@ struct Round {
     ways: Row,
     dice: u64,
     weight: f32,
+    /// Its cards after the flop, once they are asked for.
+    dealt: std::cell::OnceCell<Option<Dealt>>,
 }
 
 /// A number in [0, 1) for a seat's move, the same whatever was tried before.
@@ -562,6 +797,7 @@ impl Maker {
             ways,
             dice,
             weight: ((round + 1) as f64 / 1e6) as f32,
+            dealt: std::cell::OnceCell::new(),
         };
         self.learned_for.lock().unwrap()[usize::from(r.foreign[who])] += f64::from(r.weight);
         self.walk(&r, &state, &mut Line::new(), false, None);
@@ -741,13 +977,18 @@ impl Maker {
             let end = known.map(End::Share).unwrap_or_else(|| {
                 let new = || Arc::new(Mutex::new(Seen::new(f64::from(r.weight))));
                 let flop = self.starts.as_ref().and_then(|s| s.flop(state));
-                End::Seen(flop.map_or_else(new, |f| Arc::clone(self.seen.lock().unwrap().entry((f, who)).or_insert_with(new))), kind_of(state, who))
+                let seen = flop.as_ref().map_or_else(new, |f| {
+                    let most = f.readings.iter().max_by(|a, b| a.1.total_cmp(&b.1)).expect("a reading").0;
+                    let rough = (10.0 * f64::from(f.depth.max(1)).ln()).round() as u32;
+                    Arc::clone(self.seen.lock().unwrap().entry(((most, rough), who)).or_insert_with(new))
+                });
+                End::Seen(seen, kind_of(state, who), flop)
             });
             Arc::clone(self.ends.write().unwrap().entry(key).or_insert(Arc::new(end)))
         });
         match &*end {
             End::Share(s) => std::array::from_fn(|c| s[c * CLASSES + r.classes[others[0]]] * pot - paid),
-            End::Seen(seen, kind) => {
+            End::Seen(seen, kind, flop) => {
                 if let (1, Some(s)) = (others.len(), &self.starts) {
                     s.shares(state, who); // Only to count what is missing.
                 }
@@ -755,9 +996,25 @@ impl Maker {
                 let chances = chance(&hands);
                 let weight = f64::from(r.weight);
                 let kind = &self.kinds[*kind];
-                let shares = seen.lock().unwrap().shares(&kind.lock().unwrap(), &chances, weight);
-                let share = f64::from((self.play_out(r, state) / BIG as f32 + paid) / pot);
-                seen.lock().unwrap().add(&mut kind.lock().unwrap(), r.classes[who], chances[r.classes[who]], share, weight);
+                let (shares, plays) = {
+                    let seen = seen.lock().unwrap();
+                    (seen.shares(&kind.lock().unwrap(), &chances, weight), seen.plays)
+                };
+                let thin = if plays < ENOUGH { 1.0 } else { THIN };
+                if thin > 1.0 && die(r.dice, 70, line.len()) * thin >= 1.0 {
+                    return std::array::from_fn(|c| shares[c] * pot - paid);
+                }
+                let every = self.starts.as_ref().zip(flop.as_ref()).and_then(|(s, f)| {
+                    let dealt = r.dealt.get_or_init(|| s.deal(&std::array::from_fn::<_, SEATS, _>(|i| state.hole_cards(i)), who, arena::mix(r.dice, 200))).as_ref()?;
+                    Some((s.play(f, dealt, arena::mix(r.dice, 201))?, dealt))
+                });
+                if let Some((row, dealt)) = every {
+                    self.played.fetch_add(1, Relaxed);
+                    seen.lock().unwrap().add_all(&mut kind.lock().unwrap(), &chances, &row, &dealt.left, thin * weight);
+                } else {
+                    let share = f64::from((self.play_out(r, state) / BIG as f32 + paid) / pot);
+                    seen.lock().unwrap().add(&mut kind.lock().unwrap(), r.classes[who], chances[r.classes[who]], share, weight);
+                }
                 std::array::from_fn(|c| shares[c] * pot - paid)
             }
         }

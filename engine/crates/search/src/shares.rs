@@ -21,29 +21,71 @@ use crate::cards::eval_card;
 use crate::preflop::{class_tables, CLASSES};
 use crate::table_leaf::TableLeaves;
 
-const MAGIC: &[u8; 8] = b"PSSHARE1";
+const MAGIC: &[u8; 8] = b"PSSHARE2";
 const CELLS: usize = CLASSES * CLASSES;
 /// A figure for each class.
 pub(crate) type Row = [f32; CLASSES];
 
+/// A flop start: a decision point of the file's tree, and how many hundredths of the pot each player still has behind. A pot after a foreign
+/// raise is played by the file as one of its own, but with other chips behind: it bets the same shares of the pot, until the chips are in.
+pub type At = (u32, u32);
+
+/// The depth of a flop start, as in [`At`].
+pub fn depth(behind: f64, pot: f64) -> u32 {
+    (100.0 * behind / pot).round() as u32
+}
+
+/// What a player puts in or takes home, in pots, at a flop where `real` pots are behind, when it is `share` where the file has `own` behind.
+#[derive(Clone, Copy)]
+pub(crate) struct Behind {
+    pub own: f32,
+    pub real: f32,
+}
+
+impl Behind {
+    /// Chips put in after the flop: the same share of the pot, and all of them where the file is all in.
+    pub fn bet(self, x: f32) -> f32 {
+        if x >= 0.999 * self.own {
+            self.real
+        } else {
+            x.min(self.real)
+        }
+    }
+
+    /// What a player takes home: less than nothing is a bet lost, more than the pot a bet won.
+    pub fn share(self, x: f32) -> f32 {
+        if x < 0.0 {
+            -self.bet(-x)
+        } else if x > 1.0 {
+            1.0 + self.bet(x - 1.0)
+        } else {
+            x
+        }
+    }
+}
+
 /// The share of the pot of the player who acts first, `[first][second]` by class, at some flop starts of a file.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Shares {
-    /// Decision points of the file's tree, in order.
-    pub nodes: Vec<u32>,
+    /// In order.
+    pub starts: Vec<At>,
     pub values: Vec<f32>,
 }
 
 impl Shares {
-    pub fn node(&self, node: u32) -> Option<&[f32]> {
-        self.nodes.binary_search(&node).ok().map(|i| &self.values[i * CELLS..][..CELLS])
+    /// The table at this start with the nearest depth, if one is within a twentieth.
+    pub fn at(&self, (node, depth): At) -> Option<&[f32]> {
+        let from = self.starts.partition_point(|s| s.0 < node);
+        let far = |s: &At| (f64::from(s.1.max(1)) / f64::from(depth.max(1))).ln().abs();
+        let near = self.starts[from..].iter().enumerate().take_while(|s| s.1 .0 == node).min_by(|a, b| far(a.1).total_cmp(&far(b.1)))?;
+        (far(near.1) < 0.05).then(|| &self.values[(from + near.0) * CELLS..][..CELLS])
     }
 
     pub fn save(&self, path: &Path) -> std::io::Result<()> {
         let mut out = std::io::BufWriter::new(std::fs::File::create(path)?);
         out.write_all(MAGIC)?;
-        out.write_all(&(self.nodes.len() as u32).to_le_bytes())?;
-        self.nodes.iter().try_for_each(|n| out.write_all(&n.to_le_bytes()))?;
+        out.write_all(&(self.starts.len() as u32).to_le_bytes())?;
+        self.starts.iter().flat_map(|s| [s.0, s.1]).try_for_each(|n| out.write_all(&n.to_le_bytes()))?;
         self.values.iter().try_for_each(|v| out.write_all(&v.to_le_bytes()))?;
         out.flush()
     }
@@ -57,12 +99,13 @@ impl Shares {
             return Err(bad());
         }
         let n = u32::from_le_bytes(word(0)?) as usize;
-        if bytes.len() != 12 + 4 * n * (1 + CELLS) {
+        if bytes.len() != 12 + 4 * n * (2 + CELLS) {
             return Err(bad());
         }
-        let nodes = (1..=n).map(|i| Ok(u32::from_le_bytes(word(i)?))).collect::<std::io::Result<Vec<_>>>()?;
-        let values = (n + 1..n + 1 + n * CELLS).map(|i| Ok(f32::from_le_bytes(word(i)?))).collect::<std::io::Result<Vec<_>>>()?;
-        nodes.is_sorted().then_some(Shares { nodes, values }).ok_or_else(bad)
+        let number = |i: usize| word(i).map(u32::from_le_bytes);
+        let starts = (0..n).map(|i| Ok((number(1 + 2 * i)?, number(2 + 2 * i)?))).collect::<std::io::Result<Vec<_>>>()?;
+        let values = (2 * n + 1..2 * n + 1 + n * CELLS).map(|i| Ok(f32::from_le_bytes(word(i)?))).collect::<std::io::Result<Vec<_>>>()?;
+        starts.is_sorted().then_some(Shares { starts, values }).ok_or_else(bad)
     }
 }
 
@@ -74,29 +117,29 @@ pub(crate) struct Board {
     pub ways: [Row; 2],
 }
 
-/// The ends of a flop's betting on one board: the chances of both to come there, and what the first player wins there on average over a
-/// won and a lost showdown, and half the difference.
+/// The ends of a flop's betting on one board: the chances of both to come there, and what the first player takes home there after a lost and
+/// after a won showdown.
 #[derive(Default)]
 pub(crate) struct Ends {
     pub first: Vec<Row>,
     pub second: Vec<Row>,
-    pub level: Vec<f32>,
-    pub half: Vec<f32>,
+    pub lost: Vec<f32>,
+    pub won: Vec<f32>,
 }
 
 /// The sums of some boards.
 struct Sums {
-    /// By node, then cell: weight x what the first player wins.
+    /// By start, then cell: weight x what the first player wins.
     won: Vec<f32>,
-    /// By node, player and class: weight x what the first player wins x their share of the showdown.
+    /// By start, player and class: weight x what the first player wins x their share of the showdown.
     both: Vec<[[f64; CLASSES]; 2]>,
     /// By cell: weights, weight x share of the showdown, and x its square.
     count: Vec<[f32; 3]>,
 }
 
 impl Sums {
-    fn new(nodes: usize) -> Sums {
-        Sums { won: vec![0.0; nodes * CELLS], both: vec![[[0.0; CLASSES]; 2]; nodes], count: vec![[0.0; 3]; CELLS] }
+    fn new(starts: usize) -> Sums {
+        Sums { won: vec![0.0; starts * CELLS], both: vec![[[0.0; CLASSES]; 2]; starts], count: vec![[0.0; 3]; CELLS] }
     }
 
     fn add(mut self, other: Sums) -> Sums {
@@ -107,34 +150,34 @@ impl Sums {
     }
 }
 
-/// The shares at `nodes` (flop starts in pots of two), from `boards` boards.
-pub fn shares<B: Bucketer + Sync>(leaves: &TableLeaves<'_, B>, nodes: &[u32], boards: u64, seed: u64, progress: impl Fn(u64) + Sync) -> Shares {
-    let mut nodes = nodes.to_vec();
-    nodes.sort_unstable();
-    nodes.dedup();
+/// The shares at `starts` (in pots of two), from `boards` boards.
+pub fn shares<B: Bucketer + Sync>(leaves: &TableLeaves<'_, B>, starts: &[At], boards: u64, seed: u64, progress: impl Fn(u64) + Sync) -> Shares {
+    let mut starts = starts.to_vec();
+    starts.sort_unstable();
+    starts.dedup();
     let mut hands = vec![vec![]; CLASSES];
     for c in (0..NUM_COMBOS).map(combo_cards) {
         hands[preflop_class(c) as usize].push(c);
     }
     let done = std::sync::atomic::AtomicU64::new(0);
-    // Few big pieces: each holds sums for every node.
+    // Few big pieces: each holds sums for every start.
     let pieces = (2 * rayon::current_num_threads() as u64).min(boards.max(1));
     let sums = (0..pieces)
         .collect::<Vec<u64>>()
         .into_par_iter()
         .with_max_len(1)
         .map(|p| {
-            let mut sums = Sums::new(nodes.len());
+            let mut sums = Sums::new(starts.len());
             let mut ends = Ends::default();
             for b in (p * boards / pieces)..((p + 1) * boards / pieces) {
-                one(leaves, &nodes, &hands, arena::mix(seed, b), &mut ends, &mut sums);
+                one(leaves, &starts, &hands, arena::mix(seed, b), &mut ends, &mut sums);
                 progress(done.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1);
             }
             sums
         })
-        .reduce(|| Sums::new(nodes.len()), Sums::add);
+        .reduce(|| Sums::new(starts.len()), Sums::add);
     let equity = &class_tables().equity;
-    let mut values = vec![0f32; nodes.len() * CELLS];
+    let mut values = vec![0f32; starts.len() * CELLS];
     for (n, out) in values.chunks_exact_mut(CELLS).enumerate() {
         let won = &sums.won[n * CELLS..][..CELLS];
         // What a won showdown is worth to each class of each player: the slope within the cells.
@@ -153,23 +196,22 @@ pub fn shares<B: Bucketer + Sync>(leaves: &TableLeaves<'_, B>, nodes: &[u32], bo
                 *s = if below > 0.0 { top / below } else { 0.0 };
             }
         }
-        let (paid, pot) = leaves.paid_and_pot(nodes[n]);
         for (cell, v) in out.iter_mut().enumerate() {
             let (first, second) = (cell / CLASSES, cell % CLASSES);
             let [w, x, _] = sums.count[cell].map(f64::from);
             // A pair that no board left: its chance at the showdown.
             *v = if w > 0.0 {
                 let worth = 0.5 * (slope[1][first] + slope[0][second]);
-                ((f64::from(won[cell]) / w - worth * (x / w - equity[cell]) + paid) / pot) as f32
+                (f64::from(won[cell]) / w - worth * (x / w - equity[cell])) as f32
             } else {
                 equity[cell] as f32
             };
         }
     }
-    Shares { nodes, values }
+    Shares { starts, values }
 }
 
-fn one<B: Bucketer + Sync>(leaves: &TableLeaves<'_, B>, nodes: &[u32], hands: &[Vec<[Card; 2]>], seed: u64, ends: &mut Ends, sums: &mut Sums) {
+fn one<B: Bucketer + Sync>(leaves: &TableLeaves<'_, B>, starts: &[At], hands: &[Vec<[Card; 2]>], seed: u64, ends: &mut Ends, sums: &mut Sums) {
     let mut rng = nlhe::Rng::new(seed);
     let mut draw = |n: usize| (rng.next_u64() % n as u64) as usize;
     let mut deck: [Card; 52] = std::array::from_fn(|i| i as Card);
@@ -218,12 +260,24 @@ fn one<B: Bucketer + Sync>(leaves: &TableLeaves<'_, B>, nodes: &[u32], hands: &[
             sums.count[cell].iter_mut().zip([w, w * s, w * s * s]).for_each(|(c, x)| *c += x);
         }
     }
-    for (n, &node) in nodes.iter().enumerate() {
-        ends.first.clear();
-        ends.second.clear();
-        ends.level.clear();
-        ends.half.clear();
-        leaves.ends_on(node, &board, ends);
+    let (mut levels, mut halves) = (vec![], vec![]);
+    for (n, &(node, depth)) in starts.iter().enumerate() {
+        if n == 0 || starts[n - 1].0 != node {
+            ends.first.clear();
+            ends.second.clear();
+            ends.lost.clear();
+            ends.won.clear();
+            leaves.ends_on(node, &board, ends);
+        }
+        let leaf = leaves.leaf_at(node).expect("a flop start in a pot of two");
+        let behind = Behind { own: (leaf.behind / leaf.pot) as f32, real: depth as f32 / 100.0 };
+        levels.clear();
+        halves.clear();
+        for (&lost, &won) in ends.lost.iter().zip(&ends.won) {
+            let (lost, won) = (behind.share(lost), behind.share(won));
+            levels.push((won + lost) / 2.0);
+            halves.push((won - lost) / 2.0);
+        }
         let out = &mut sums.won[n * CELLS..][..CELLS];
         for first in (0..CLASSES).filter(|&c| board.ways[1][c] > 0.0) {
             let (mut level, mut half) = ([0f32; CLASSES], [0f32; CLASSES]);
@@ -232,7 +286,7 @@ fn one<B: Bucketer + Sync>(leaves: &TableLeaves<'_, B>, nodes: &[u32], hands: &[
                 if come == 0.0 {
                     continue;
                 }
-                let (a, b) = (come * ends.level[t], come * ends.half[t]);
+                let (a, b) = (come * levels[t], come * halves[t]);
                 for j in 0..CLASSES {
                     level[j] += a * second[j];
                     half[j] += b * second[j];

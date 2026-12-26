@@ -13,6 +13,8 @@
 //! - players: 0, 1 or 2: two are still in, three, or more.
 //!
 //! 18: nobody has raised by a foreign size. 19: after the flop.
+//!
+//! A name may also be `foreign:FILE|PATCH`: the foreign players with whom a patch was trained (`patch_make --foreign-out`).
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -64,7 +66,12 @@ fn main() -> Result<(), String> {
         Some(x) => x.replace('_', "").parse::<u64>().map_err(|_| format!("{key}: a number")),
         None => usual.ok_or(format!("{key} is missing")),
     };
-    let open = |name: &str| -> Result<Shared, String> { Ok(search::agents::strategy(name)?.strategy) };
+    let open = |name: &str| -> Result<Shared, String> {
+        match search::patch::Foreign::open(name) {
+            Some(foreign) => Ok(Arc::new(foreign?)),
+            None => Ok(search::agents::strategy(name)?.strategy),
+        }
+    };
     let plain = open(need("--plain")?)?;
     let same = |name: &str| if name == "same" { Ok(Arc::clone(&plain)) } else { open(name) };
     let arms = need("--arms")?.split(';').map(|n| Ok(Arm { plays: same(n)?, one_hand: false })).collect::<Result<Vec<_>, String>>()?;

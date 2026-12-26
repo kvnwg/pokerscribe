@@ -9,40 +9,12 @@ use std::sync::Arc;
 
 use abstract_game::{class_name, preflop_class};
 use lbr::{ActionProbs, PublicState, Strategy};
-use nlhe::{Action, Card, Config, EvalRanker, State, Street};
+use nlhe::{Action, Config, EvalRanker, State};
 use rayon::prelude::*;
-use search::patch::Patch;
-
-struct Foreign {
-    file: Arc<dyn Strategy + Send + Sync>,
-    patch: Patch,
-}
-
-impl Strategy for Foreign {
-    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
-        let line: Vec<u16> = public.history().iter().map(|m| match m.action { Action::Fold => 0, Action::RaiseTo(x) => x as u16, _ => 1 }).collect();
-        if let (Street::Preflop, Some(a)) = (public.street(), self.patch.lines.get(&line)) {
-            let n = a.actions.len();
-            let row = &a.chances[preflop_class(hole) as usize * n..][..n];
-            if row.iter().any(|&p| p > 0.0) {
-                let all: f32 = row.iter().sum();
-                for (&x, &p) in a.actions.iter().zip(row).filter(|x| *x.1 > 0.0) {
-                    let x = if x == Action::Call && public.legal_actions().check { Action::Check } else { x };
-                    out.push(x, f64::from(p / all));
-                }
-                return;
-            }
-        }
-        self.file.action_probs(public, hole, out)
-    }
-}
 
 fn open(name: &str) -> Result<Arc<dyn Strategy + Send + Sync>, String> {
-    match name.strip_prefix("foreign:") {
-        Some(rest) => {
-            let (file, patch) = rest.rsplit_once('|').ok_or("foreign:FILE|PATCH")?;
-            Ok(Arc::new(Foreign { file: search::agents::strategy(file)?.strategy, patch: Patch::load(patch.as_ref()).map_err(|e| e.to_string())? }))
-        }
+    match search::patch::Foreign::open(name) {
+        Some(foreign) => Ok(Arc::new(foreign?)),
         None => Ok(search::agents::strategy(name)?.strategy),
     }
 }

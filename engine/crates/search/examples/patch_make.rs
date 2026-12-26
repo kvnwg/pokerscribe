@@ -64,9 +64,9 @@ fn main() -> Result<(), String> {
             maker.patch(least, true).save(Path::new(out)).map_err(|e| e.to_string())?;
         }
         if let (Some(s), Some(out)) = (&starts, args.get("--missing")) {
-            let mut all: Vec<(u32, u64)> = s.missing.lock().unwrap().drain().collect();
+            let mut all: Vec<_> = s.missing.lock().unwrap().drain().collect();
             all.sort_unstable_by_key(|x| (std::cmp::Reverse(x.1), x.0));
-            std::fs::write(out, all.iter().map(|(n, c)| format!("{n} {c}\n")).collect::<String>()).map_err(|e| e.to_string())?;
+            std::fs::write(out, all.iter().map(|((n, d), c)| format!("{n} {d} {c}\n")).collect::<String>()).map_err(|e| e.to_string())?;
         }
         let ([ours, foreign], [tables, seen, flops]) = (maker.lines(), maker.ends());
         println!(

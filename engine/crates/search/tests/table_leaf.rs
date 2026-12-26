@@ -13,6 +13,7 @@ use blueprint::{StrategyFile, TableBlueprint};
 use cfr::{Mccfr, MccfrConfig, Rng, Sampling, Solver};
 use lbr::PublicState;
 use nlhe::{Action, Config, Deal as Cards, Rake, State};
+use rayon::prelude::*;
 use search::cards::{combo_cards, NUM_COMBOS};
 use search::leaf::{
     biased, build_part, build_reference, lane_choices, BuildConfig, Deal, Header, LeafGame,
@@ -435,15 +436,17 @@ fn shares_of_all_hands_at_once_are_those_of_single_deals() {
     let all = leaves.leaf_nodes(Start::Flop);
     let nodes = [all[0], all[all.len() / 2], all[all.len() - 1]];
     let (boards, deals) = if cfg!(debug_assertions) { (100, 20_000) } else { (8_000, 4_000_000) };
-    let made = search::shares::shares(&leaves, &nodes, boards, 3, |_| ());
-    assert_eq!(made.nodes, nodes);
-    let again = search::shares::shares(&leaves, &nodes, boards, 3, |_| ());
+    let own = |&node: &u32| leaves.leaf_at(node).map(|l| (node, search::shares::depth(l.behind, l.pot))).unwrap();
+    let starts: Vec<_> = nodes.iter().map(own).collect();
+    let made = search::shares::shares(&leaves, &starts, boards, 3, |_| ());
+    assert_eq!(made.starts, starts);
+    let again = search::shares::shares(&leaves, &starts, boards, 3, |_| ());
     assert!(made.values.iter().zip(&again.values).all(|(a, b)| (a - b).abs() < 1e-4), "the same boards, the same shares");
     let config = BuildConfig { deals, seed: 4, start: Start::Flop, ..Default::default() };
     let part = build_part(&leaves, &nodes, &config, &|| false, |_| ()).unwrap();
     let pairs = &search::preflop::class_tables().pairs;
     for (n, &node) in nodes.iter().enumerate() {
-        let ours = made.node(node).unwrap();
+        let ours = made.at(starts[n]).unwrap();
         let theirs = &part.q[n * part.node_values..][..169 * 169];
         // Over all pairs, and over those where one player holds a pair, or two suited cards.
         type Kind = fn(usize) -> bool;
@@ -465,7 +468,70 @@ fn shares_of_all_hands_at_once_are_those_of_single_deals() {
     let path = std::env::temp_dir().join(format!("shares-{}", std::process::id()));
     made.save(&path).unwrap();
     assert_eq!(search::shares::Shares::load(&path).unwrap(), made);
-    std::fs::write(&path, b"PSSHARE1 and nothing").unwrap();
+    std::fs::write(&path, b"PSSHARE2 and nothing").unwrap();
     assert!(search::shares::Shares::load(&path).is_err());
     std::fs::remove_file(&path).unwrap();
+}
+
+/// [`search::patch::Tables::play`]: a hand of every class at once, walked through the file's own tree, takes home what hands dealt one at a
+/// time do when the file plays them at a real table.
+#[test]
+fn a_flop_played_with_every_hand_is_worth_what_single_hands_win() {
+    use search::patch::{Starts, Tables};
+    let (tables, rounds) = (Tables::new(blueprint(), vec![]), if cfg!(debug_assertions) { 2_000 } else { 400_000 });
+    let config = Config::new(&[100 * STACK_BB; PLAYERS], 50, 100, 0, 0).unwrap();
+    // Everybody limps, and three see the flop after a raise.
+    let lines = [vec![Action::Call, Action::Call, Action::Call, Action::Check], vec![Action::RaiseTo(300), Action::Call, Action::Fold, Action::Call]];
+    for (l, line) in lines.iter().enumerate() {
+        let at_flop = |seed: u64| {
+            let mut state = State::from_seed(&config, seed);
+            line.iter().for_each(|&a| state.apply(a).unwrap());
+            assert_eq!(state.street(), Street::Flop);
+            state
+        };
+        for who in (0..PLAYERS).filter(|&s| !at_flop(1).is_folded(s)) {
+            // All hands, and pairs: what a hand takes home in pots, every one at once and dealt one at a time.
+            let one = |d: u64| {
+                let mut sums = [[0.0f64; 3]; 4];
+                let mut state = at_flop(arena::mix(9 + l as u64, d));
+                let flop = tables.flop(&state).expect("the file's own flop");
+                assert_eq!(flop.readings.len(), 1);
+                let (cards, pot, paid) = ((0..PLAYERS).map(|s| state.hole_cards(s)).collect::<Vec<_>>(), f64::from(state.pot()), f64::from(state.committed()[who]));
+                let dealt = tables.deal(&cards, who, arena::mix(d, 7)).unwrap();
+                let row = tables.play(&flop, &dealt, arena::mix(d, 8)).unwrap();
+                for hand in (0..NUM_COMBOS).map(combo_cards).filter(|h| (0..PLAYERS).all(|s| s == who || cards[s].iter().all(|c| !h.contains(c)))) {
+                    let class = preflop_class(hand) as usize;
+                    let w = f64::from(dealt.left[class]);
+                    for k in [0, 1].into_iter().filter(|&k| k == 0 || hand[0] / 4 == hand[1] / 4) {
+                        sums[k][0] += w * f64::from(row[class]);
+                        sums[k][1] += w;
+                    }
+                }
+                let mut rng = Rng::new(arena::mix(d, 11));
+                while let Some(seat) = state.current_player() {
+                    let mut probs = lbr::ActionProbs::new();
+                    lbr::Strategy::action_probs(&tables.bp, &PublicState::new(&state), state.hole_cards(seat), &mut probs);
+                    state.apply(probs.sample(rng.next_f64()).unwrap()).unwrap();
+                }
+                let won = if state.is_folded(who) { -f64::from(state.committed()[who]) } else { state.payouts(&EvalRanker).unwrap()[who] as f64 };
+                for k in [0, 1].into_iter().filter(|&k| k == 0 || cards[who][0] / 4 == cards[who][1] / 4) {
+                    sums[2 + k] = [(won + paid) / pot, 1.0, 0.0];
+                }
+                sums.iter_mut().filter(|s| s[1] > 0.0).for_each(|s| s[2] = s[0] * s[0] / s[1]);
+                sums
+            };
+            let add = |mut a: [[f64; 3]; 4], b: [[f64; 3]; 4]| {
+                a.iter_mut().flatten().zip(b.iter().flatten()).for_each(|(a, b)| *a += b);
+                a
+            };
+            let sums = (0..rounds).into_par_iter().map(one).reduce(|| [[0.0; 3]; 4], add);
+            // Within four errors, over all hands and over pairs.
+            for k in [0, 1] {
+                let [every, single] = [sums[k], sums[2 + k]].map(|s| (s[0] / s[1], (s[2] / s[1] - (s[0] / s[1]).powi(2)) / s[1].min(rounds as f64)));
+                let error = (every.1 + single.1).sqrt();
+                assert!((every.0 - single.0).abs() < 4.0 * error, "line {l}, seat {who}, pairs {k}: {} {}, error {error}", every.0, single.0);
+                assert!(cfg!(debug_assertions) || error < [0.01, 0.05][k], "a sharp enough look: {error}");
+            }
+        }
+    }
 }
