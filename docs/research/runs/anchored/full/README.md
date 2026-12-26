@@ -51,6 +51,8 @@ The others: `PART=d-outside FROM=700 TO=1400`, `PART=d-outside FROM=1400 TO=2000
 
 **When.** All rows of D are opened once and together, after the deciding test's verdict is out. Which moment: when `d-outside` has its 2,000 numbers and each weak kind has as many as `full` has, or whenever the manager says so, but without having looked at any of D's rows. 11:00 UTC on 26 December at the latest, with the numbers there are.
 
+**The program:** `read.py` here does all of this and refuses before 09:00 UTC: `python3 read.py --full (the deciding test's packed rows) --d (d-outside, d-weak, d-strangers) --look (d-look)`. Its tests are `app/tests/test_full_known.py`, on made-up rows. `verdict.py` beside it is `main`'s, unchanged.
+
 **First the instrument.** `odd` is 0 everywhere, the plain chips lie within 3 errors of the forks (as in the deciding test), and `full` in `d-look`, played by this engine, gives the same figures as `full` in the deciding rows on the same table numbers. If the last one fails, "D minus `full`" isn't read before it is explained.
 
 **D's own figure** is read by the five points of the deciding test, word for word, by the same program (`../../search_road/programs/verdict.py`), with C in the place of the river searcher. So its point 3 asks more here: thinking on the flop and the turn has to earn something beside a river that is already mended.
@@ -71,7 +73,7 @@ The others: `PART=d-outside FROM=700 TO=1400`, `PART=d-outside FROM=1400 TO=2000
 
 **A second look:** if the deciding test plays fresh table numbers, D plays the same ones, so that the two stay side by side. If it doesn't, D plays as many again on its own seeds (1,319,652 `outside`, 653 to 655 the weak kinds, 656 `strangers`). Both halves together are read at 2.8 errors, the floor of +1 holds, and there is no third time.
 
-**What else the page prints:** D, `full` and D minus `full` for each street, at every table. From `d-look`: how often `full` makes a move the file hardly ever makes, on which street, and what those moves win or lose. It explains and decides nothing.
+**What else the page prints:** D, `full` and D minus `full` for each street, at every table. From `d-look`: how often `full` bets or raises where the file hardly ever does, on which street, and what that wins or loses. It explains and decides nothing.
 
 ## What it can't say
 

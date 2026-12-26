@@ -200,7 +200,7 @@ an attacker has less to take. Of the two, the one with the higher figure at the 
     allows as many again. Order: the outside bot, `amateur`, `formula`, `learned`, copies, the stranger (after its training).
   - If a form of A or B later does better, it is confirmed on the held seeds 1,319,451 to 458, at 2.8 errors, as a second try.
 - **05:19 UTC, before the attackers' seeds were opened: their sizes.** `fcpa6` 600 table numbers of 20 hands (12,000 hands, 1,319,449), `wide-t` 800 of 10 (8,000 hands, 1,319,450), 100 pairs of play-outs. In practice (seed 1,319,470) 160 and 80 hands had errors of 4.5 and 5.0, so about 0.5 each at these sizes.
-- **05:35 UTC, a plan beside this one: D (`full/README.md`).** The manager asked for it: `full`, the searcher of the deciding test on `claude/search-road-1`, with C's rule on the flop, turn and river, on the same hands as that test. Other machines play it; nothing here changes.
+- **05:31 UTC, a plan beside this one: D (`full/README.md`).** The manager asked for it: `full`, the searcher of the deciding test on `claude/search-road-1`, with C's rule on the flop, turn and river, on the same hands as that test. Other machines play it; nothing here changes.
   The figure is what the attacker wins more from five of the bot than from five of the file.
 - **Said openly:** on 310 practice rivers of another seed (1,319,467) C was no better than today's search (-0.31 ± 0.55). That is 2 errors below the choosing seed's +0.88. The confirming seed decides.
 
