@@ -1,6 +1,6 @@
 # ATTACK ON BIG-TREE: refused here, another machine has to play it. IN THE LAB: `known=0.01` for bets and raises alone keeps 24% of the plain file's holes, the whole rule 59%, today's search none
 
-**26 December 2026, 08:25 UTC. Lab tables, not our best file.** $0, one free machine, seeds 1,319,201 to 1,319,240. The plan below was written and pushed before any counted
+**26 December 2026, 08:30 UTC. Lab tables, not our best file: the file in the seat was trained for 12 minutes and has 20 card groups after the flop, big-tree has 200. On big-tree the shares can be others.** $0, one free machine, seeds 1,319,201 to 1,319,240. The plan below was written and pushed before any counted
 figure. Nothing here meets the bar (a third of the cost among five of the outside bot). Playing now: the split of `known=0.01` at the five tables. After it the confirming seed.
 
 ## With `known=0.01` in place
@@ -95,11 +95,17 @@ The outside bot's table, the same 410 rivers, bb/100 with the hands the outside 
 - The softer forms are no way out: even at 10% most of the rule's price stays.
 - "Outright" counts the pot he comes for, so only the differences say something about our play.
 
-## The confirming seed (written 07:50 UTC, before any of its hands; it plays after the split)
+## The confirming seed (written 07:50 UTC, widened 08:30 UTC, before any of its hands; it plays after the split)
 
-**Chosen: 5% "any hand" beside `known=0.01`.** It keeps three quarters of what no share at all wins (+0.32 of +0.41) for two thirds of what that gives an attacker. Seed 1,319,221, the same five tables,
-9,000 hands each, against `known=0.01` with 20%. **Yes** if it wins at the outside bot's table by 2 errors, and loses more than 0.5 at none of the other four. No share at all plays beside it, for the page only. `fcpa6` plays
-against the same searchers, 8,000 deals each, seed 1,319,238; it is reported, it decides nothing.
+Seed 1,319,221, the same five tables, 9,000 hands each. Three questions, each read once:
+
+- **A (as written at 07:50): 5% "any hand" beside `known=0.01`.** It keeps three quarters of what no share at all wins (+0.32 of +0.41) for two thirds of what that gives an attacker. **Yes** if it wins over 20% at the outside bot's
+  table by 2 errors and loses more than 0.5 at none of the other four.
+- **B: `only=raises` in the place of the whole `known=0.01`.** **Yes** if it isn't behind the whole rule by more than 2 errors at the outside bot's table, no more than 0.5 behind it at the other four, and at no table behind today's
+  search by more than 2 errors.
+- **C: 5% "any hand" beside `only=raises`.** The same line as A, against 20% beside `only=raises`. No share at all plays beside it, for the page only.
+
+`fcpa6` plays against the same searchers, 8,000 deals each, seed 1,319,238; it is reported, it decides nothing.
 
 ## The ceiling: what would a twin of the stranger win?
 
