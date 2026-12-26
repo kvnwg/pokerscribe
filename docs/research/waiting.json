@@ -265,13 +265,44 @@
    "name": "river-truth",
    "worth": "middle",
    "what": "The river's truth test on big-tree: the written stop of river search",
-   "figure": "+1.4 ± 0.3 at two of the three deciding tables with today's search, +2.5 and +5.5 with the others' true hands; +1.3 ± 0.3 at most on the outside bot's file",
-   "where": "docs/research/runs/search_next/river/truth/BIG_TREE.md",
-   "state": "running",
+   "figure": "Yes: today's river search is 1.0 to 2.3 ahead of the plain file at all five tables, +1.04 ± 0.26 among five of the outside bot; with the others' true hands it would be +2.5 to +6.3",
+   "where": "docs/research/runs/search_next/river/truth/BIG_TREE_RESULTS.md",
+   "state": "done",
    "waits_for": [
     "real-file-free"
    ],
-   "who": "four of its tables are read (river/truth/BIG_TREE_RESULTS.md); the last one that decides, five of the outside bot, is played on claude/exam-four-1 since 01:11 UTC on 26 December"
+   "who": "read on 26 December, 01:48 UTC"
+  },
+  {
+   "name": "strong-guess",
+   "worth": "big",
+   "what": "A better guess of the others' hands among strong strangers, for search",
+   "figure": "The wrong guess costs river search 4.07 ± 0.18 among five of the outside bot; the bar is a third of it",
+   "where": "docs/research/runs/search_next/river/truth/BIG_TREE_RESULTS.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/weak-seats-1 since 01:53 UTC on 26 December"
+  },
+  {
+   "name": "council-river",
+   "worth": "big",
+   "what": "River search that asks the council what weaker players hold",
+   "figure": "The wrong guess costs 4.1 ± 0.3 at formula and 5.3 ± 0.4 at amateur; the bar is a third of it",
+   "where": "docs/research/runs/search_next/river/truth/BIG_TREE_RESULTS.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/cheaper-safety-1 since 01:27 UTC on 26 December"
+  },
+  {
+   "name": "opponents-who-adapt",
+   "worth": "big",
+   "what": "Players who learn our bot's habits during a session: no test of ours has any",
+   "figure": "unknown; an attacker who holds our whole file wins 40 from five of it with known bet sizes, 339 with any",
+   "where": "docs/research/runs/exam/after/RESULTS.md",
+   "state": "waiting",
+   "waits_for": [
+    "fitting-read"
+   ]
   },
   {
    "name": "speed-report",
