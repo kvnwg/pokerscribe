@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import shutil
 import subprocess
 from typing import Dict, List, Optional
 
@@ -32,11 +33,13 @@ ABOUT = O.ABOUT.replace("tools/full_size/one_tree.py", "tools/full_size/finer.py
 # doesn't change the program that has had its dry run.
 with open(os.path.join(K.RUNS, "next_tree", "one_tree", "finer_tables.json"), encoding="utf-8") as _f:
     SUMS = json.load(_f)
-# ``build``: what `abstraction-build build` is told, {k200} the folder of those tables.
+# ``build``: what `abstraction-build build` is told, {k200} the folder of those tables. ``kept``: tables that are k200's own again afterwards. The builder makes no turn
+# without a flop on top of it, and `turn` has k200's flop.
 ROWS: Dict[str, dict] = {
     "flop": {"groups": (1000, 200, 200), "folder": "k200-flop", "build": "--flop 1000 --streets flop --over {k200}", "sums": SUMS["flop"]},
     "flopturn": {"groups": (1000, 550, 200), "folder": "k200-flopturn", "build": "--flop 1000 --turn 550 --streets turn,flop --over {k200}", "sums": SUMS["flopturn"]},
     "flopriver": {"groups": (1000, 200, 300), "folder": "k200-flopriver", "build": "--flop 1000 --turn 200 --river 300", "sums": SUMS["flopriver"]},
+    "turn": {"groups": (200, 550, 200), "folder": "k200-turn", "build": "--flop 200 --turn 550 --streets turn,flop --over {k200}", "kept": ("flop.abs",), "sums": SUMS["turn"]},
 }
 CHECKPOINT, MORE_MEMORY = 12, 18        # bytes a number in the training, and the GB that one_tree's `five` counts beside them
 FILES = 23                              # GB: R4 and big-tree, 5.9 and 16.5
@@ -98,6 +101,8 @@ def build(name: str) -> str:
         if not os.path.exists(PROGRAM):
             raise SystemExit(f"{PROGRAM} isn't built: stop")
         subprocess.run([PROGRAM, "build", *x["build"].format(k200=k200).split(), "--out", here + ".part"], check=True)
+        for t in x.get("kept", ()):
+            shutil.copyfile(os.path.join(k200, t), os.path.join(here + ".part", t))
         os.rename(here + ".part", here)
     tables(f)
     return f"{name}: card tables match, in {here}"
