@@ -12,7 +12,7 @@
 | **The last look at `five` on today's main** (#428, more than 256 card groups) | There, `ab13bf46e`, 12:52 to 13:16 | **Passed** |
 | **The last look at `wide` on today's main** | There, the same commit, 13:16 to 13:27 | **Passed** |
 | **`five` with finer card groups** (below), first try, `05ddef0e` | There, 13:27 to 13:53 | **Failed at the end, by my own new check:** it compared the engine's four numbers of card groups (169, 300, 5, 5) with three. The run itself went through: 617,719,735 places, on from 171,235 rounds on an empty disk, the late last file, the small form `"different": 0` |
-| The same, second try, `b848f95d6` | There | Asked for at 13:58 |
+| The same, second try, `b848f95d6` | There | Asked for at 13:57 |
 
 I have looked over the other machine's reports myself (11:15 UTC); they lie on its branch, `claude/exam-thinker-lines-5`, in `dry_run/reports/`, and `report.json` here has the newest last look at each of the two trees (both on `ab13bf46e`). What the first round showed:
 
