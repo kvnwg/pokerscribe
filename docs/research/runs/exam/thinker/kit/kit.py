@@ -16,12 +16,14 @@ PRACTICE=1: a dry run on practice seeds, SMALL=4 sessions a part, whose page say
 SETTINGS: another settings.json (a dry run on lab files). T: threads. LATE="15=0.5", FETCH=0: a machine that begins later, the outside bot's file is there already
 (before machine and machines, the same on every machine).
 """
+import datetime
 import glob
 import hashlib
 import io
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 import tarfile
@@ -664,20 +666,54 @@ def headline(cfg, said):
 CUT = "our best file without its rare moves (`cut`), which BR6 refuses in every exam when it is made from the fixed file"
 
 
-def of_the_second(cfg, figs, said, first):
+def wrote(cfg):
+    """For every line of the settings that may come in after the first hand and is there: the commit that wrote it, and when. Such a line goes in as a commit of its own, before
+    anybody reads a row, and the page names it. One that isn't committed, or came together with another line, is refused."""
+    path, out = os.path.relpath(os.path.join(HERE, of_exam("settings") + ".json"), ROOT), {}
+    if practice() or os.environ.get("SETTINGS"):
+        return out
+    if git("status", "--porcelain", "--", path):
+        sys.exit(f"{path} isn't as it was committed. What comes in after the first hand goes in as a commit of its own, before anybody reads a row")
+    for key in cfg.get("later", ()):
+        if cfg[key]:
+            at = git("log", "-1", "--format=%h %cI", f'-G^ *"{key}": ', "--", path)
+            if git("show", "--numstat", "--format=", at.split()[0]).split() != ["1", "1", path]:
+                sys.exit(f'"{key}" came in with commit {at.split()[0]} together with something else. It goes in as a commit of its own, one line, before anybody reads a row')
+            when = datetime.datetime.fromisoformat(at.split()[1]).astimezone(datetime.timezone.utc)
+            out[key] = f"commit {at.split()[0]}, {when.day} {when:%B %Y, %H:%M} UTC"
+    return out
+
+
+def both_cases(cfg, got, by):
+    """The first page while it isn't settled which of the two is today's best: whole, once for each case. Which one counts is settled by the other bot's own last page and by
+    nothing that stands here. The last page is never read this way."""
+    rival = cfg["rival"]
+    top = ["# TWO CASES, AND NOBODY CHOOSES BETWEEN THEM", "", f"Whom this bot has to beat is settled by the last page of `{rival}`'s own exam alone: `{rival}` if it passes there, the bot without search if it "
+           "doesn't. That page isn't there yet, so here is the first page for each case. `\"against\"` is written into the settings, as a commit of its own, before the last page is read.", ""]
+    for case, who, words in ((rival, f"`{rival}`", f"`{rival}` passes its own exam"), ("council", "the bot without search", f"`{rival}` doesn't pass its own exam")):
+        top += [f"# CASE: {words}", "", re.sub(r"^#", "##", page({**cfg, "against": case}, got, True, {**by, "case": who}), flags=re.M), ""]
+    return "\n".join(top)
+
+
+CAUTION = ("**A word of caution about this one:** nobody has tried to fool its notes. The test against somebody who fools the council's notes was played with bots without this word, and a new rule about "
+           "when the council speaks is just what such a cheat would look for. It needs that test for itself before it can become our best bot.")
+
+
+def of_the_second(cfg, figs, said, first, by=None):
     """What the page says about the second candidate, the first one with a word more for its council. In this order, all written down before the first hand: its own test elsewhere has to
     say yes, the first candidate has to pass, and it has to win clearly over the first one, in both tests, at the weak tables, where it plays otherwise, and to break no limit. So
     a no for it can't pull the first one down, and two candidates aren't two chances: the second is only asked about once the first has passed."""
     if not cfg.get("second"):
         return []
     top = f"**The second candidate, the same bot with `{second(cfg)}` for its council:** "
-    holds, what = found(cfg, "second's own test")
+    holds, what = found(cfg, own := "second's own test")
+    from_ = f" ({by[own]})" if own in (by or {}) else ""
     if first:
         return [top + "it is read on the last page alone.", ""]
     if holds is None:
         return [top + "its own test elsewhere isn't read yet, so nothing is said about it here.", ""]
     if not holds:
-        return [top + f"its own test elsewhere says no, so it isn't judged. {what}", ""]
+        return [top + f"its own test elsewhere says no, so it isn't judged. {what}{from_}", ""]
     if not said.startswith("passes"):
         return [top + "it isn't judged, because the first one hasn't passed.", ""]
     over, out = pooled(cfg, figs, "second first "), pooled(cfg, figs, "second ")
@@ -686,7 +722,7 @@ def of_the_second(cfg, figs, said, first):
     each = ", ".join(f"{x} {over[x]}" for x in cfg["weak"])
     return [top + ("it passes too, and is the better one." if clear and not fails else "it doesn't take the first one's place.")
             + f" It wins {over['weak-1']} and {over['weak-2']} more than the first one at the weak tables ({each}), {over['strong']} among strong files."
-            + ("" if clear else " That is no clear win in both tests."), "", *[f"- {w}" for w in fails], *[""] * bool(fails)]
+            + ("" if clear else " That is no clear win in both tests.") + f" Its own test elsewhere said yes{from_}: {what}", "", *[f"- {w}" for w in fails], *[""] * bool(fails), CAUTION, ""]
 
 
 def holes(cfg, figs):
@@ -724,7 +760,7 @@ def beside(cfg, figs):
                     f"today's best {then}, the plain file {file}. On the same cards this bot wins **{more}** more than today's best."]
 
 
-def beside_rival(cfg):
+def beside_rival(cfg, by=None):
     """Whom this exam holds the bot against, where there are two that it may be. And who has the patch."""
     has = {"candidate": ["This bot has the big-raise patch and today's best hasn't. So its thinking has to win by itself too: a clear win over the same bot without thinking, and no limit "
                          "broken against it.", ""],
@@ -732,7 +768,9 @@ def beside_rival(cfg):
            None: ["No bot here has the big-raise patch, which is in our best bot since 26 December 2026: its file wasn't on the machines. This exam judges the thinking alone.", ""] if "patch" in cfg else []}[patched(cfg)]
     if not cfg.get("rival"):
         return has
-    return has + [f"Today's best is {'`' + cfg['rival'] + '`, the thinker that sat its exam before this one' if best_of(cfg) == 'rival' else 'the bot without search'}. That was written down before any row was opened.", ""]
+    if "case" in (by or {}):
+        return has + [f"In this case today's best is {by['case']}.", ""]
+    return has + [f"Today's best is {'`' + cfg['rival'] + '`, the thinker that sat its exam before this one' if best_of(cfg) == 'rival' else 'the bot without search'}. That was written down before any row was opened{f" ({by['against']})" if 'against' in (by or {}) else ''}.", ""]
 
 
 def against_the_other(cfg, figs):
@@ -746,8 +784,8 @@ def against_the_other(cfg, figs):
             *[f"| {a} wins more from this bot than from `{cfg['rival']}` | {figs['rival ' + a]} |" for a in ("fcpa6", "wide-t")]]
 
 
-def page(cfg, got, first=False):
-    """The page with the verdict. ``first``: the one without our own two strangers, which is never the last word."""
+def page(cfg, got, first=False, by=None):
+    """The page with the verdict. ``first``: the one without our own two strangers, which is never the last word. ``by``: which commits wrote what came in after the first hand."""
     searcher(cfg)
     played, cfg = cfg, without_ours(cfg) if first else cfg
     all_ = parts(cfg, small())
@@ -773,7 +811,7 @@ def page(cfg, got, first=False):
     word = headline(cfg, said) if not first else said + (f", but {', and '.join(beside_it(cfg))}" if said.startswith("ready") and beside_it(cfg) else "")
     lines = top + [f"# The exam of our best bot with search (`{cfg['candidate']}`): {word}", "", *commits, *holes(cfg, figs), "", *beside(cfg, figs), "", *other, "Why this verdict:", "", *[f"- {w}" for w in why], "",
                    "This bot's first try." if not tries else f"This bot's try number {len(tries) + 1}. Before it: " + "; ".join(tries) + ".", "",
-                   *of_the_second(cfg, figs, said, first), *beside_rival(cfg), "bb/100 that search adds to our best bot in the same seat on the same cards, one standard error after the ±." if best_of(cfg) == "council" else
+                   *of_the_second(cfg, figs, said, first, by), *beside_rival(cfg, by), "bb/100 that search adds to our best bot in the same seat on the same cards, one standard error after the ±." if best_of(cfg) == "council" else
                    "bb/100 that this bot wins more than today's best in the same seat on the same cards, one standard error after the ±.", "",
                    "| Five of | Hands a test | Test 1 | Test 2 | Both | In plain chips, both |", "| --- | --- | --- | --- | --- | --- |"]
     for q, words in (("strong", "All strong files"), ("weak", "All weak tables")):
@@ -951,6 +989,7 @@ if __name__ == "__main__":
         if rest not in ([], ["--strangers-missing"]):
             sys.exit("read, or read --strangers-missing")
         cfg = settings()
-        print(page(cfg, load(), bool(rest)))
+        by = wrote(cfg)
+        print(both_cases(cfg, load(), by) if rest and cfg.get("rival") and cfg["against"] is None else page(cfg, load(), bool(rest), by))
     else:
         sys.exit(__doc__)

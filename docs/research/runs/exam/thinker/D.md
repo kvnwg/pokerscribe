@@ -1,6 +1,6 @@
 # The next exam: `D`, the bot that thinks on every street but stays near its book
 
-**Status, 26 December 2026, 13:45 UTC: the kit is closed and no counted hand is played.** It waits for one thing, the review's last word. `C`'s first page says "ready to adopt, strangers missing" (`RESULTS.md`). $0.
+**Status, 26 December 2026, 14:05 UTC: it plays.** Sixteen free machines, commit b0fd914f9, the first ones since 13:48 UTC. All but our own two strangers' parts should be there about 19:00 UTC. Nobody opens a row before the review of the reading says "done". `C`'s first page says "ready to adopt, strangers missing" (`RESULTS.md`). $0.
 
 In plain words: `D` thinks on the flop, the turn and the river. But if its book almost never makes a move with a hand, `D` doesn't make it either. Among five of the outside bot it won 3.50 ± 0.37 more than the plain file, about twice what `C` wins there (`runs/anchored/full/README.md`). It also holds at the weak tables with the council on top (read at 12:51 UTC, below), so it sits this exam.
 
@@ -28,7 +28,11 @@ Everything else is `C`'s exam: the same tables, checks, reading of the others' b
 - **Its file isn't on the machines when everything else is ready,** which is how it looks: `"patch": null`. Nobody has it, the exam doesn't wait, and the page says so in its first lines.
 - **It is:** `"patch": "everybody"`. Every bot has it: today's best, `D`, `C`, the one with the new gate, and `cut`. The file's whole sha256 is in the settings. A machine without that very file plays nothing and says why.
 
-**What a yes without the patch is worth:** `D`'s thinking begins on the flop and the patch speaks before it, so they touch in one place only: the hands that the search believes the others hold after a very big raise. Among the exam's players such raises are rare (the patch moves nothing at `formula` and 0.1 to 0.25 at the other weak kinds, `runs/preflop_search`). So the verdict carries over to the pair with the patch, and a short look at the two together, thinking and patch, before it becomes the best bot closes the rest.
+**What that means for the verdict.** The exam judges the thinking (and the new gate beside it). `D` and today's best both play without the patch, though the patch has passed its own tests and is in our best bot at the owner's table. So one thing has to be shown before `D` plays there with the patch: **that the two together do what each does alone.** `D`'s thinking begins on the flop and the patch speaks before it, so they touch in one place only: the hands that the search believes the others hold after a very big raise.
+
+- **The test, written before any hand of it:** 6,000 hands, `D` with and without the patch on the same cards, 3,000 at `amateur` and 3,000 among five of the outside bot. About half an hour on one free machine. The program has to mark the hands in which somebody raised to 1.6 times our largest size or more before the flop.
+- **It passes** if every other hand comes out the same to the last digit. If 5,000 of them are the same, fewer than 1 in 1,600 can differ (95 in 100). The marked hands are counted, and what `D` wins more or less in them stands beside it.
+- **A first look on the lab file:** among five copies, where nobody ever raises like that, 1,200 hands came out the same to the last digit, with and without the patch.
 
 **The manager's last word (13:39 UTC): off, for everybody.** It doesn't change after the first hand. The patch takes no more than about a tenth of the time more (0.18 against 0.16 core seconds a hand at five copies on the lab, where the same run twice differed by a quarter).
 
@@ -107,7 +111,7 @@ fcpa6 keeps his 100,000 hands: his noise was 3.6, so a bot from which he wins no
 
 ### The hours
 
-378 core hours in all. **With the sixteen machines the manager named, and the four that come later: 5.0 h until all is there but our own two strangers' parts, 6.4 h for everything.**
+378 core hours in all. **With the sixteen machines the manager named, and the five that come later: 5.1 h until all is there but our own two strangers' parts, 6.4 h for everything,** counted from 13:48 UTC.
 
 | Machines, none late | Until all is there but our own two strangers' parts | Everything |
 | --- | ---: | ---: |
@@ -125,10 +129,11 @@ fcpa6 keeps his 100,000 hands: his noise was 3.6, so a bot from which he wins no
 
 ## Start: one block for each machine
 
-**Not yet: the manager sends the word when the review says that nothing stops it.** The commit: **b0fd914f9**.
+**Sent by the manager and begun at 13:48 UTC, from commit b0fd914f9.** `LATE` got one word more than the closed page had (`14=0.7`), the same on every machine. The review found nothing against the playing (f84b592e3, 13:55 UTC). **Every machine stays on that commit to the end:** each row carries it, and rows of two commits aren't read together.
 
 ```text
-C=b0fd914f9; export M=3/16 LATE="2=0.4 13=0.5 15=0.6 16=0.6" FETCH=0     # the commit, this machine's number, who comes later by how many hours: the same C, LATE and FETCH on all
+unset PRACTICE SMALL LEFT_OUT SHARE PART BIN SETTINGS T          # no word of the dry run may be left in the shell
+C=b0fd914f9; export M=3/16 LATE="2=0.4 13=0.5 14=0.7 15=0.6 16=0.6" FETCH=0     # the commit, this machine's number, who comes later by how many hours: the same C, LATE and FETCH on all
 export EXAM=D W=~/thinker-judge-D-rows
 git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/thinker-judge-D $C && cd ~/thinker-judge-D
 mkdir -p ~/thinker-exam/cards $W && ln -sfn ~/thinker-exam/cards $W/cards; [ -d ~/thinker-exam/B ] && ln -sfn ~/thinker-exam/B $W/B
@@ -138,8 +143,8 @@ sleep 60; tail -3 ~/thinker-judge-D.txt
 
 - **Who is which number** (the manager, 13:39 UTC): 1 search-road-1, 2 exam-four-1, 3 better-reading-1, 4 anchored-1 (these four have the outside bot's file from `C`'s exam), 5 one-bot-lines-amateur, 6 search-road-lines-2, 7 search-road-lines-1, 8 shared-tree-lines-4, 9 cheaper-safety-1, 10 quick-bot-1, 11 shared-tree-lines-2, 12 big-pots-1, 13 week-bot-1, 14 pluribus-yardstick-1, 15 people-kind-1, 16 exam-thinker-lines-6.
 - **It needs** what `C`'s exam needed: `big-tree`'s locked copy at `~/bots/big-tree/strategy.bps`, 4 cores, 15 GB of memory, 15 GB of disk. Nothing else runs beside it, `C`'s own last parts neither.
-- **After a stop:** the first two lines, `cd ~/thinker-judge-D`, and the last two lines again, all with the same words. It costs one piece, about ten minutes.
-- **The rows** are packed at the end, unread, in `docs/research/runs/exam/thinker/kit/rows-D/` there. `python3 docs/research/runs/exam/thinker/kit/kit.py pack` packs what is there at any time (after the second line). Copy that folder into the machine's own checkout, commit it on the machine's own branch, push. **Nobody opens a row.**
+- **After a stop:** the first three lines, `cd ~/thinker-judge-D`, and the last two lines again, all with the same words. It costs one piece, about ten minutes.
+- **The rows** are packed at the end, unread, in `docs/research/runs/exam/thinker/kit/rows-D/` there. `python3 docs/research/runs/exam/thinker/kit/kit.py pack` packs what is there at any time (after the third line). Copy that folder into the machine's own checkout, commit it on the machine's own branch, push. **Nobody opens a row.**
 - **Our own two strangers' parts** come last on every machine, as in `C`'s exam. Without a file the machine says "WAITS" and goes on.
 
 ## The engine
@@ -184,4 +189,15 @@ The fourth command ends with "machine 1/2: ALL DONE". Commit the folder `docs/re
 | **The size** | Settled above |
 | The faster search | **In the kit's engine** (`claude/weak-seats-1`, steps 1 to 3, e607d24be). Its answers are the same to the last digit: here at `formula` (11 sessions of 300 hands), `amateur` (4) and `learned` (4), at the manager's at `learned` under the council (4), and at the author's over 1,161 decisions. All 581 tests of the exam, the search and the council pass with it |
 | Seeds | **Settled, 11:00 UTC.** Deals: 1,319,791 to 1,319,820. Weak players: 1,316,727 and 1,316,728, kept for this exam alone. The people of the row `tiny`: 1,317,857 again, the folk's open ones. They stand under `"judging"` in `settings-D.json` |
-| `"against"` | After `C`'s page and the owner's word, before any row of `D` is opened |
+| `"against"` | See the next section |
+
+## How it is read
+
+**As `C`'s exam, in two steps** (`kit/README.md`, "How it is read at the end"): a first page when all but our own two strangers' parts are there, which can refuse and can't let through, and the whole page once with every row, which alone is the verdict. New are four things, written here at 14:05 UTC, when the machines had been playing for a quarter of an hour and nobody had opened a row:
+
+1. **`"against"` and `"second's own test"` go in as a commit of their own each,** one line, before anybody reads a row, and the page names the commit and its time (the reviewer's wish). The program refuses a line that isn't committed or came together with another one. They go into the copy that reads; the machines stay where they are.
+2. **The new gate's bot gets a word of caution on the page:** nobody has tried to fool its notes. It needs that test for itself before it can become our best bot (the reviewer's wish).
+3. **A proposal, for the manager to confirm: whom `D` has to beat is settled by `C`'s last page alone.** `C` if it passes there, the bot without search if it doesn't. The rule above says "if it passed and the owner took it". But by then `D`'s first page may be known, and a yes or no to `C` that is given with an eye on `D`'s figures would choose `D`'s opponent afterwards. `C`'s last page can't do that.
+4. **So the first page is printed whole for both cases,** if `C`'s last page isn't there yet. Nobody chooses between them. The last page is never read before `"against"` is written.
+
+**Which program reads:** `kit.py` of this branch, from the commit that the review names when it is done. The rule for the verdict is that of b0fd914f9, and the engine and the settings are held against every row. The settings' mark is still c9565dae..., because the lines that may come in later aren't in it. `C`'s page comes out as before, letter for letter.

@@ -665,6 +665,56 @@ def test_the_second_candidate_is_asked_about_only_once_the_first_has_passed(two,
         assert list(arms)[1:3] == ["both", "second"] and arms["second"] == arms["both"].replace("|over:", "&raises=average|over:")
 
 
+def test_what_comes_in_after_the_first_hand_is_a_commit_of_its_own_and_the_page_names_it(two, tmp_path, monkeypatch):
+    run = lambda *what: K.subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=a", "-c", "user.email=a@b", *what], check=True, capture_output=True, text=True).stdout.strip()
+    at = tmp_path / "settings-D.json"
+    lines = {"candidate": "D", "against": None, "tries before": [], "second's own test": None, "session": 300}
+
+    def write(**more):
+        lines.update({k.replace("_", " "): v for k, v in more.items()})
+        at.write_text("{\n" + ",\n".join(f' "{k}": {json.dumps(v)}' for k, v in lines.items()) + "\n}\n")
+        return {**two, **lines}
+    monkeypatch.setattr(K, "HERE", str(tmp_path))
+    monkeypatch.setattr(K, "ROOT", str(tmp_path))
+    run("init", "-q")
+    cfg = write()
+    run("add", "-A")
+    run("commit", "-qm", "closed")
+    assert K.wrote(cfg) == {}
+    cfg = write(against="C")
+    with pytest.raises(SystemExit, match="a commit of its own"):
+        K.wrote(cfg)
+    run("commit", "-qam", "against")
+    first = run("rev-parse", "--short", "HEAD")
+    said = K.wrote(cfg)
+    assert list(said) == ["against"] and said["against"].startswith(f"commit {first}, ") and said["against"].endswith(" UTC")
+    cfg = write(**{"second's own test": {"holds": True, "said": "yes"}})
+    run("commit", "-qam", "own test")
+    assert K.wrote(cfg)["against"] == said["against"] and run("rev-parse", "--short", "HEAD") in K.wrote(cfg)["second's own test"]
+    cfg = write(against="council", session=301)
+    run("commit", "-qam", "two things")
+    with pytest.raises(SystemExit, match="together with something else"):
+        K.wrote(cfg)
+    monkeypatch.undo()
+    monkeypatch.setenv("EXAM", "D")
+    whole, got = rows({**two, "against": "C", "second": "raises=average", "second's own test": {"holds": True, "said": "It won there."}}, {"strong": 3.0, "second more": 2.0})
+    text = K.page(whole, got, by=said)
+    assert f"before any row was opened ({said['against']})" in text and "nobody has tried to fool its notes" in text and "said yes: It won there." in text
+
+
+def test_before_its_settled_who_todays_best_is_the_first_page_is_whole_for_each_case(two):
+    whole, got = rows({**two, "second": "raises=average"}, {"strong": 3.0, "weak": 3.0, "alone": -3.0, "rival": 3.0, "second more": 2.0})
+    for name in [n for n in got if "small" in n or "second" in n]:
+        del got[name]
+    text = K.both_cases(whole, got, {})
+    one, other = text.split("# CASE: ")[1:]
+    assert one.startswith("`C` passes") and other.startswith("`C` doesn't pass")
+    assert "still open" in one and "ready to adopt, strangers missing" in other and "NOT THE LAST WORD" in one and "NOT THE LAST WORD" in other
+    assert "In this case today's best is `C`." in one and "In this case today's best is the bot without search." in other and "written down before any row" not in text and text.count("it is read on the last page alone") == 2
+    with pytest.raises(SystemExit, match='"against" in the settings'):
+        K.page(whole, got)
+
+
 def test_a_part_whose_file_is_missing_waits_and_stops_nobody_else(cfg, tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("W", str(tmp_path))
     monkeypatch.setenv("SHARE", "1/1")
