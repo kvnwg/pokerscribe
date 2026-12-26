@@ -27,3 +27,5 @@
 2026-12-26T07:20:42Z fcpa6-mwi.csv done
 2026-12-26T07:21:01Z wide-t-mwi.csv done
 2026-12-26T07:21:02Z 26 tables compared: the same hands, digit for digit
+2026-12-26T07:21:12Z train six
+2026-12-26T10:02:27Z six trained: {"file":"/root/next-tree-lab/longer/six/files/six-time","gb":9.09,"rounds":76228832,"seconds":9600.0,"visited":119183631,"without_average":74548220}
