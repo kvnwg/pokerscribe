@@ -1,10 +1,11 @@
 //! Makes a patch: answers to foreign raises before the flop, learned beside a finished file (`search::patch`).
 //!
 //! ```text
-//! patch_make --file NAME --foreign MENU --seed N --out FILE [--ours six-mwi] [--ranges learned|ours] [--minutes 60] [--rounds N]
+//! patch_make --file NAME --foreign MENU --seed N --out FILE [--ours MENU] [--ranges learned|ours] [--minutes 60] [--rounds N]
 //!       [--threads 4] [--least 100] [--report 5] [--foreign-out FILE] [--starts FILE --cards DIR --shares FILE[,FILE...] [--missing LIST]]
 //!       [--keep 1] [--lone 0.5]
 //! ```
+//! `--ours`: the file's own menu, if `--starts` doesn't name the file, whose header says it.
 //! A JSON line every `--report` minutes, where it also saves the patch as it stands. A line where the moves were tried fewer than `--least` times isn't in it.
 //! `--keep 1`: also as FILE.1, FILE.2, FILE.4, ... at the first, second, fourth, ... report.
 //! `--lone`: the share of hands with one foreign player among five of ours. MENU may have several sizes for a raise: each hand has one of them.
@@ -35,17 +36,26 @@ fn main() -> Result<(), String> {
         x => return Err(format!("--ranges {x}: learned or ours")),
     };
     let file = search::agents::strategy(need("--file")?)?.strategy;
-    let mut maker = Maker::new(file, args.get("--ours").copied().unwrap_or("six-mwi"), need("--foreign")?, ranges, number("--seed", None)? as u64)?;
+    // The file's own menu, as its header says it.
+    let own = match args.get("--starts") {
+        Some(f) => TableBlueprint::spec_of(Path::new(f)).map_err(|e| format!("{f}: {e}"))?.map(|s| s.menu),
+        None => None,
+    };
+    let ours = args.get("--ours").map(|m| m.to_string()).or(own).ok_or("--ours is missing: the file's own menu, or --starts to read it there")?;
+    let mut maker = Maker::new(file, &ours, need("--foreign")?, ranges, number("--seed", None)? as u64)?;
     maker.lone = number("--lone", Some(0.5))?;
     let starts = match args.get("--starts") {
         Some(file) => {
             let read = ReadRules::parse("never-all-in+near-all-in")?;
             let bp = TableBlueprint::open(Path::new(file), Some(Path::new(need("--cards")?)), Load::Map).map_err(|e| e.to_string())?.with_read_rules(read);
             let leaf = need("--shares")?.split(',').filter(|f| !f.is_empty()).map(|f| Shares::load(Path::new(f)).map_err(|e| format!("{f}: {e}")));
-            Some(Arc::new(Tables::new(bp, leaf.collect::<Result<Vec<_>, _>>()?)))
+            Some(Arc::new(Tables::new(bp, leaf.collect::<Result<Vec<_>, _>>()?).alike()))
         }
         None => None,
     };
+    if let Some(s) = &starts {
+        eprintln!("{} flops in the file, {} of them stand for all", s.starts()[0], s.starts()[1]);
+    }
     let maker = match &starts {
         Some(s) => maker.with_starts(s.clone()),
         None => maker,

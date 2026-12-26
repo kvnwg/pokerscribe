@@ -258,7 +258,7 @@ It must say `wrote docs/research/runs/exam/fourth/new_file.json and` ... `holes/
 **E2. Both pages to main,** by a pull request with green checks. No other change to `engine` or `tools` between this and E9.
 
 ```bash
-cd ~/pokerscribe && git add docs/research/runs/exam/fourth/new_file.json docs/research/runs/next_tree/one_tree/holes/steps.json && git commit -m "The one tree's file sits the exam: its page, and the page of the check for holes" && git push -u origin one-tree-pages
+cd ~/pokerscribe && git add docs/research/runs/exam/fourth/new_file.json docs/research/runs/next_tree/one_tree/holes/steps.json && git -c gc.auto=0 -c maintenance.auto=false commit -m "The one tree's file sits the exam: its page, and the page of the check for holes" && git push -u origin one-tree-pages
 ```
 
 After the merge:

@@ -133,3 +133,26 @@ Asked for by the manager at 12:23 UTC, after the first look. $0, three free mach
 - **400 hands a row, played because of that, as at the weak tables this morning: both pass.** Spread 1.01 and 1.05, `odd` 0, the chips 1.1 and 0.0 errors from the forks. The limit wasn't changed. One larger pot weighs a lot in 80 hands. That a second, longer practice decided is a choice made after seeing the first one miss, so it is written down here.
 
 **What it can't see:** the two are relatives with the same book. It says nothing about strangers, and nothing about the real Pluribus by itself. In the estimate it takes the place of `full`'s figure in the line "face to face" for D, by the same steps as before.
+
+## The row with ten times the time: 400 practice hands (written at 13:47 UTC on 26 December, before a counted hand of `ten` exists)
+
+By the manager's word of 13:46 UTC. The limit stays: a spread of at most 1.5 big blinds, `odd` 0, the plain chips within 3 errors. It is read on **400 practice hands instead of 80**, as at D's rows.
+
+**Why:** at 12:39 UTC the row stopped on 80 practice hands. The usual yardstick spread by 3.08 there, the one with ten times the time by 1.39; `odd` 0, the chips 0.5 and 0.3 errors from the forks. The same usual yardstick at the same table spread by 0.95 over 10,200 counted hands. So one big pot made the 3.08. In 80 hands one pot weighs too much.
+
+Nothing else of the row's rule changes. It plays after D's exam.
+
+## Why ours loses to a relative (written at 13:47 UTC, before any figure of it was looked at)
+
+`programs/why.sh` and `programs/why_d.sh` play table numbers again that have been read already, with one habit changed at a time. The seats and the cards are the same, so each change is paired with the row that was read.
+
+| Who | What is changed | It prices |
+| --- | --- | --- |
+| `full` among five yardsticks (171 numbers) | It is told how the yardsticks really play | The whole wrong guess about the others' hands |
+| The same | Its 20% "could be anything" is taken away | The caution alone |
+| One yardstick among five of ours (161 numbers) | It plays the average of its thinking everywhere, not the last round | The last round |
+| D among five yardsticks (up to 468 numbers, as many as fit before 14:26 UTC) | Told, and without its 20% | The same two for D |
+
+- **How it is read:** the difference to the row as it was, on the same numbers. A habit is named as a cause only from 2.5 errors on. It explains and judges nothing.
+- **What it can hardly see:** a difference under about 2. The 20% cost 0.5 on the river among copies (`../strong_guess/README.md`), so a figure for D with 5% would drown here. It isn't played before the exam.
+- **What we expect,** said before looking: "told" wins something, because the yardsticks really do think on the flop and turn and our guess reads them by the book. The other two win little.

@@ -1,0 +1,24 @@
+2026-12-26T12:02:55Z building
+2026-12-26T12:04:18Z practice at copies, never counted
+practice: no illegal move, 16 of 16 rows as on the first machine
+2026-12-26T12:05:22Z practice at outside, never counted
+practice: 16 rows, no illegal move; nothing known to hold them against
+2026-12-26T12:13:42Z copies:300 took 453 s; 3 pieces to go, about 22 minutes
+2026-12-26T12:21:19Z outside:300 took 457 s; 2 pieces to go, about 15 minutes
+2026-12-26T12:23:40Z copies:340 took 141 s; 1 pieces to go, about 2 minutes
+2026-12-26T12:26:18Z outside:340 took 158 s; 0 pieces to go, about 0 minutes
+2026-12-26T12:26:19Z PART strong-from-300 DONE, unread: commit /home/user/pokerscribe/docs/research/runs/council/own_plan/rows/strong-from-300
+2026-12-26T12:42:35Z building
+2026-12-26T12:42:36Z practice at folk, never counted
+practice: no illegal move, 16 of 16 rows as on the first machine
+2026-12-26T12:45:05Z another count of hands runs here (process 12783 ): waiting
+2026-12-26T13:08:11Z building
+practice: no illegal move, 16 of 16 rows as on the first machine
+2026-12-26T13:22:09Z folk:120 took 837 s; 1 pieces to go, about 13 minutes
+2026-12-26T13:35:31Z folk:160 took 802 s; 0 pieces to go, about 0 minutes
+2026-12-26T13:35:31Z PART folk-from-120 DONE, unread: commit /home/user/pokerscribe/docs/research/runs/council/own_plan/rows/folk-from-120
+2026-12-26T13:42:31Z building
+practice: no illegal move, 16 of 16 rows as on the first machine
+practice: 16 rows, no illegal move; nothing known to hold them against
+2026-12-26T13:50:59Z copies:135 took 508 s; 1 pieces to go, about 8 minutes
+2026-12-26T13:59:00Z outside:135 took 481 s; 0 pieces to go, about 0 minutes

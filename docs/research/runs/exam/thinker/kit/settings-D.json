@@ -1,13 +1,18 @@
 {
- "about": "The exam of D, the bot that thinks on every street and makes no move that its file hardly makes. BEING PREPARED: nothing plays as judging until \"judging\" is filled in. It is kit.py's with EXAM=D, by the same rule as C's (settings.json). Two bots sit beside it on the same cards, because nobody knows yet which of them is today's best when this is read: the bot without search, and C. Which one it is held against (\"against\": council or C) is written down before any row is opened; the limits hold against the bot without search in any case.",
+ "about": "The exam of D, the bot that thinks on every street and makes no move that its file hardly makes. Closed on 26 December 2026, before the first hand (../D.md). It is kit.py's with EXAM=D, by the same rule as C's (settings.json). Two bots sit beside it on the same cards, because nobody knows yet which of them is today's best when this is read: the bot without search, and C. Which one it is held against (\"against\": council or C) is written down before any row is opened; the limits hold against the bot without search in any case.",
  "council": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5",
  "candidate": "D",
  "rival": "C",
  "against": null,
- "later": ["against", "tries before"],
+ "later": ["against", "tries before", "second's own test"],
+ "patch": null,
+ "patch from": 1.6,
+ "second": "raises=average",
+ "second's own test": null,
+ "switches": "\"patch\": the big-raise patch (runs/preflop_search, part 7). null: nobody has it. \"candidate\": D has it, in the council's file and in the file its search takes the hands from, and D without its thinking sits beside it. \"everybody\": today's best has it too. It is in our best bot since 26 December, but its file isn't on the machines. So it is off, unless the file comes before the first hand and the manager writes \"everybody\" (13:14 UTC). \"second\": \"raises=average\", D with the new gate for raises (runs/council/own_plan), beside D on the same cards from the first hand (the manager, 12:16 UTC). It is judged only if \"second's own test\" says yes (that may come in after the first hand) and D has passed.",
  "searchers": {
   "about": "The candidate is one of these words, chosen before the first hand: search under today's council. File, reading and council are today's best's, so this exam judges the thinking alone. A new word is one new line here: search, when it rests (\"rest\": open means that it isn't asked where the council is open), the hands a table and test gets (amateur gets twice as many, the attackers have their own sizes below), and the core seconds a hand on the slower of the two practice machines, rounded up, `cut` included.",
-  "D": {"search": "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01", "hands": 125000, "seconds": {"strong": 0.85, "formula": 0.8, "amateur": 0.6, "learned": 0.85, "alone": 1.25, "fcpa6": 1.05, "wide-t": 8, "chips": 0.003, "beside": 0.85}},
+  "D": {"search": "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01", "hands": {"strong": 75000, "weak": 100000, "alone": 50000}, "seconds": {"strong": 0.4, "formula": 0.58, "amateur": 0.5, "learned": 0.55, "alone": 0.9, "fcpa6": 0.45, "wide-t": 2.8, "chips": 0.003, "beside": 0.5}},
   "C": {"search": "streets=river&blind=0.2&known=0.01", "hands": 50000, "seconds": {"strong": 0.14, "formula": 0.22, "amateur": 0.2, "learned": 0.2, "alone": 0.42, "fcpa6": 0.01, "wide-t": 0.18, "chips": 0.003, "beside": 0.17}}
  },
  "bad": "amateur",
@@ -25,6 +30,7 @@
   "big-tree": {"at": "~/bots/big-tree/strategy.bps", "sha256": "05a2ae6814f43a49e8a1cc17c04909ca39b1ba1e10170a34ea6a7f74404d154c", "cards": "k200", "how": "the locked copy, the manager knows how"},
   "small": {"at": "~/bots/stranger/strategy.bps", "sha256": "ae30338d2e5a2024665da76999a0db507550ec75b3290d8b05065c96c1bf67fd", "cards": "k10", "how": "lies in the bucket with the exam's files, the manager has to deliver it"},
   "second": {"at": "~/bots/second/strategy.bps", "sha256": "d6ae6db9a0b06fe8acaa91ba3a00c025c59d599c670110aced88b9ac23f49287", "cards": "k200-second", "how": "lies in the bucket with the exam's files, the manager has to deliver it. A small form has another sha256: small_forms.json"},
+  "patch": {"at": "~/bots/big-tree/big-1319016.patch", "sha256": "22933d05c84d43b05dc46999e1b02b3f5c3b882da717163e674111d3388295ed", "how": "a piece of our bot, so it lies in no repository that anybody can read: 14,931,946 bytes, comes from the machine that made it, through the manager. Needed only if \"patch\" is on"},
   "bot": {"at": "{W}/B/B-small.plcp", "sha256": "5f436fba238fcd84893b41e909980fb197d62d8677d02884c137bac1eea61b03", "cards": "{W}/B/buckets-200", "how": "fetched and made by docs/research/runs/outside_bot/small/get.sh (28.3 GB twice, 50 minutes, 11 GB of memory)"}
  },
  "cards": {
@@ -36,7 +42,7 @@
  "strangers": ["small", "second", "bot"],
  "full strangers": ["second", "bot"],
  "weak": ["formula", "amateur", "learned"],
- "sessions": {"about": "What no candidate changes. The tables' own follow from the candidate's hands", "fcpa6": 5000, "wide-t": 2000, "chips": 3334, "again": 16},
+ "sessions": {"about": "What no candidate changes. The tables' own follow from the candidate's hands", "fcpa6": 5000, "wide-t": 4000, "chips": 3334, "again": 16},
  "attack session": 20,
  "limits": {"weak": -2.0, "strong": -0.75, "alone": 0.75, "fcpa6": 5.0, "wide-t": 20.0},
  "known": {
@@ -50,5 +56,5 @@
  "hole finder": null,
  "somebody who fools the notes": null,
  "practice": {"about": "1,318,966 to 1,318,969, never counted, and the tuning range's weak players and practice people", "deals": 1318966, "players": [1316601, 1316602], "people": 1317858},
- "judging": null
+ "judging": {"deals": 1319791, "players": [1316727, 1316728], "people": 1317857}
 }

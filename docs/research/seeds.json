@@ -1333,6 +1333,14 @@
       "use": "Whether our two bots that think (C on the river, D on every street) get ahead among five of the week bot (docs/research/runs/week_bot/thinkers/README.md, $0): the seat among five week bots 1,319,841; the week bot among five of C 1,319,842; practice, never counted, 1,319,850; the rest held. It adopts nothing. Registered before the first counted hand.",
       "registered_in": "docs/research/runs/week_bot/thinkers/README.md",
       "date": "2026-12-26"
+    },
+    {
+      "name": "safe-river",
+      "milestone": "later",
+      "seeds": [1319853, 1319872],
+      "use": "Is a river search that gives no hand more than the file does worth anything (docs/research/runs/safe_river/README.md, $0)? 1,319,853 fresh cards for a form that passes the first test, which plays the hands of strong-guess (1,319,211) again. The rest held. Weak players come from the exam's tuning range (1,316,699).",
+      "registered_in": "docs/research/runs/safe_river/README.md",
+      "date": "2026-12-26"
     }
   ]
 }
