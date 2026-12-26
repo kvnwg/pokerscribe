@@ -29,3 +29,4 @@
 2026-12-26T15:55:51Z five-lean-early-1.jsonl done, 108 s
 2026-12-26T15:57:42Z in-lean-early-1.jsonl done, 111 s
 2026-12-26T15:57:42Z the early files are played too
+2026-12-26T16:15:28Z waits for five's games and the habits
