@@ -2,3 +2,11 @@
 11:09:54 small-check: done
 11:09:55 small-undo: done
 the small form gives the same file back: 974940372 bytes, small 115634660
+11:10:13 match-whole: done
+11:10:31 match-small: done
+the same hands with both forms
+11:11:04 exam-formula: done
+11:11:36 exam-amateur: done
+11:12:14 exam-strong: done
+11:12:29 br6: done
+AFTER: PASSED
