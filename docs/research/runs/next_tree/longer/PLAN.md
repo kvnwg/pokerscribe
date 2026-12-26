@@ -4,12 +4,14 @@
 
 | Machine | First file | Second file |
 | --- | --- | --- |
-| 1 | `mwi`, done 01:41: 129.8 million rounds, 3.61 million a card group (expected: about 2.8), 7.3 GB | `wide`, from about 02:05 |
+| 1 (restarted by its host at 01:45, went on at 01:49) | `mwi`, done 01:41: 129.8 million rounds, 3.61 million a card group (expected: about 2.8), 7.3 GB | `wide`, from about 02:12 |
 | 2 | `wide`, done 01:34: 102.0 million rounds, 2.83 million a card group (expected: about 2.2), 11 GB | `mwi`, from about 02:00 |
 | 3 | `mwi`, done 23:42: 100.85 million rounds, 2.80 million a card group (expected: about 2.8), 7.5 GB | `wide`, since 00:07 |
 | 4 | `wide`, done 01:39: 101.5 million rounds, 2.82 million a card group, 10.9 GB | `mwi`, from about 02:05 |
 
 The machines aren't equally fast: `mwi` got 100.85 million rounds on machine 3 and 129.8 million on machine 1. That is why every difference is taken inside one machine, whose two files get the same minutes.
+
+**Machine 1's container was restarted at 01:45 UTC,** four minutes after its first training. Nothing of a training is lost. The files are whole: the last table played before the restart, played again after it, gives the same 3,000 figures. **If this happens to another machine, start the same command again.** It keeps what is finished, and only a training that was cut off starts from zero. If the disk check stops it, `ROOM=14` in front is enough after a first `mwi`, `ROOM=10` after a first `wide`: that is the size of the files still to come.
 
 Written on 25 December 2026, 20:00 UTC, before any file of it was trained. The manager's order of 19:58 UTC. A lab test: $0, it adopts nothing, launches nothing and changes no rule.
 
