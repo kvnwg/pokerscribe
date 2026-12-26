@@ -20,7 +20,7 @@ cmp <(tail -n +2 "$A/match-whole.rows") <(tail -n +2 "$A/match-small.rows") && e
 # The exam's tables: the file, its small form, and today's safer council on top of either. Weak players of tuning seed 1,316,699 (trying things out).
 F="tables=$K&$READ&map=1"
 for t in formula amateur "strong:blueprint:$BIG?$F"; do n=$(echo "${t%%:*}")
-  step "exam-$n" "$E" exam play --seed 1316699 --table "$t" --arms "blueprint:$NEW?$F,blueprint:$SMALL?$F,council:$NEW?$F&$OPTIONS,council:$SMALL?$F&$OPTIONS" --sessions "${SESSIONS:-24}" --threads 4
+  step "exam-$n" "$E" exam play --seed 1316699 --table "$t" --arms "blueprint:$NEW?$F,blueprint:$SMALL?$F,council:$NEW?$F&$OPTIONS,council:$SMALL?$F&$OPTIONS" --sessions "${SESSIONS:-4}" --threads 4
 done
 # BR6 learns every line by itself, also against a file whose lines share their copies.
 step br6 "$E" respond --strategy "$NEW" --tables "$K" --out "$A/answer.bps" --iterations "${ROUNDS:-400000}" --linear 4000,160000 --threads 4 --seed 1319729 --value-hands 200000 --value-seed 1319729

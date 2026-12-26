@@ -1,10 +1,16 @@
 # One tree, trained once at full size: the proposal ($0 so far, nothing launched)
 
-**For the owner, in plain words (06:55 UTC, 26 December 2026). Draft: two readings are still to come, each marked below. It is due at 11:00 UTC.**
+**The dry run with `six` has passed from start to end** (`dry_run/README.md`). Nothing is launched, nothing rented.
 
-**Like you're five.** Our best bot knows only a few bet sizes. Whoever bets something else takes its money. Since yesterday we know: a bigger book of bets plays better, and we know which bets are missing. For the small foreign bets there are two free reading rules. For the big raises there isn't, so the bot has to learn them. So: write one book with the big raises in it, once.
+**For the owner, in plain words (07:46 UTC, 26 December 2026). Draft: one free test is still to come, at about 11:00 to 11:20 UTC. The five lines you need for a yes or no:**
 
-**What I propose:** one training at full size, of one of two trees. The same free test decides which.
+1. **What it is:** one training at full size of a new bot that knows more bets, above all the big raises that players who learn use against ours. About three hours on one rented machine.
+2. **What it costs:** about $5, **$6.50 at the most** (`wide`: $7.50). Then come two more jobs, each with its own cap and its own question to you: the exam (about $4) and the check for holes (about $3). All of it about $12.
+3. **What you get:** a file that is probably better than `big-tree` against strong players, and harder to milk for somebody who learns. In the lab `wide` is 1.26 ± 0.11 bb/100 ahead of today's tree among strong strangers, and a learner wins 369 from it instead of 526. `six` is still being tested. Today's bot stays the best until the exam says otherwise.
+4. **What could go wrong:** the lead shrinks at full size, and the exam says no: then the money is gone and nothing else has changed. Or it folds too much against weak players who raise big: the exam looks at that too.
+5. **When:** as soon as the last free test is in, you have said yes and a fresh reader has checked the kit. Today, if you like. No launch without your yes.
+
+**Which tree the money buys is decided by that free test, not by me:** `six`, or `wide` if `six` fails.
 
 | | **`six`, if it holds in the last free test** | **`wide`, if it doesn't** |
 | --- | --- | --- |
@@ -12,8 +18,6 @@
 | With the exam and the check for holes | about $12 | about $13 |
 | What speaks for it | It knows the big raises, on today's machine | **It has passed its lab test:** 1.26 ± 0.11 ahead of today's tree among strangers |
 | What speaks against it | **No tree of its kind has passed a test yet.** Its smaller sister was 0.30 ± 0.14 ahead, and the rule asked for 0.35 | It doesn't know a first raise above 2.5 blinds, where half of the learner's winnings begin |
-
-**It needs your yes, and the free test first.** If you want none of it, nothing is lost: everything up to here cost $0.
 
 | | `big-tree` today | **`six`** | `wide` |
 | --- | --- | --- | --- |
@@ -95,7 +99,17 @@ Spent so far of the audit's $170: about $23. Of the $30 in it for the faster tra
 9. **New limits for `six`:** the slowest speeds 85,000 and 75,000, all training over by minute 182, cap $6.50. `wide`'s are the old ones, tested to be the same.
 10. **The dry run** starts from the settings' own upload list and checks the count of the places with 5 card groups (`dry_run/rehearse.py`), and a second part tries what comes after the training (`dry_run/after.sh`).
 
-**The dry run found a real fault, on its first try (06:41 UTC).** A saved state of a shared tree is worth nothing without a small file beside it, `groups.json`, and that file didn't go to the bucket. If Google had taken the machine away for good, the training would have been lost. It goes up now. **The second dry run is under way; it hasn't passed yet** (`dry_run/README.md`).
+**The dry run found a real fault, on its first try (06:41 UTC).** A saved state of a shared tree is worth nothing without a small file beside it, `groups.json`, and that file didn't go to the bucket. If Google had taken the machine away for good, the training would have been lost. It goes up now, and the second dry run passed: machine 2 started with an empty disk, took everything back and went on (`dry_run/README.md`).
+
+**What a reader can't check from here,** so don't lose time on it:
+
+- Google's prices (Spot and standard, machine and disk). Read on its pages on 24 and 25 December 2026, and `check` and step 4 of `LAUNCH.md` look again before a launch.
+- Google's limits for this project: 72 vCPUs at a time, 500 GB of this disk, the disk's highest speed for its size. And whether a machine is free on the day.
+- What lies in the bucket: R4's and `big-tree`'s files. Step 3 looks.
+- What the owner's Mac holds: the card tables, the account lines and the settings of an earlier run. Step 2 looks.
+- Figures measured on earlier rented machines: `big-tree`'s speed and memory, 134.8 GB of memory as the system counts it, 75 MB a second to the bucket. They stand in `../../big_tree/` and `../../trainer_hands/full_size/`.
+- **The speed of `six` at full size** is reckoned from the lab's pairs. The job measures it in its first minutes and stops if it is under the limit.
+- **Reading 2,** which isn't in yet, and whether the shared tree's engine is on main.
 
 ## 1. Does it fit?
 
@@ -173,7 +187,7 @@ Spent so far of the audit's $170: about $23. Of the $30 in it for the faster tra
 
 1. Reading 2, and the form chosen by its rule.
 2. The shared tree's engine on main (`claude/shared-tree-1`): without it the trainer refuses `six`, because it has limps. `wide` doesn't need it.
-3. The dry run (`dry_run/README.md`).
+3. ~~The dry run~~ Passed with `six` at 07:45 UTC (`dry_run/README.md`). Once more, about an hour and $0, if the engine or the job's code changes before the launch.
 4. `six` on the lab's page `trees.txt` with exactly this kit's menu: step 0 compares them.
 5. The owner's yes to the cap, and to the whole price above.
 
@@ -185,7 +199,7 @@ Spent so far of the audit's $170: about $23. Of the $30 in it for the faster tra
 | --- | --- |
 | `tools/full_size/one_tree.py`, `tests/test_one_tree.py` | The config: the trees as text, the limits, the seeds |
 | `form.json`, `one-tree-full.json` | The choice (empty until step 0), and the plan |
-| `counts.txt` | The engine's count of the places |
+| `counts.txt`, `exact_sizes.rs` | The engine's count of the places, and the program for the tree that BR6 trains |
 | `prepare.py`, `cloud-one-tree-1.env.example`, `LAUNCH.md` | The launch steps |
 | `dry_run/` | The dry run and its report |
 
