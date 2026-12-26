@@ -1,5 +1,7 @@
 # The lab test of the shared tree: the plan and its rule
 
+**READ on 26 December 2026 at 06:47 UTC, once, over all four pairs: no richer tree passes** (`README.md`, on top). `rich` fails points 1 and 2 narrowly, `rich2` points 1 to 4.
+
 **Written on 26 December 2026 before any file of this test was trained or played.** (The time is this page's first commit.) $0. A lab test: nothing is adopted by it, no gate changes, and nothing is bought.
 
 **The question:** does a file that knows more bet sizes before the flop, with one shared tree after it, beat today's tree at equal training time? Among strong strangers with foreign sizes, without losing at the weak tables, and without giving attackers more.
@@ -60,9 +62,10 @@ Every figure is an arm minus `mwi`, on the same cards. **Error over several pair
 **Changed on 26 December at 01:39 UTC, before any row was opened:** three other machines started at 01:20, so four pairs come sooner than two of mine would have.
 
 - **Once, by `read.py read`, over pairs 1 to 4, as soon as all four are complete** (about 06:30 to 07:30 UTC, estimated). Pair 1 is mine.
+- **Pair 1's `mwi-s` is trained twice** (04:25 UTC, before any row was opened). A fault in `run.sh`: `mwi`'s training first cleared away `mwi-*`, and that took the finished `mwi-s` files too. Only pair 1 trains the two in that order, so no other pair can lose anything. The second training has the same seed, time and machine, and runs alone. The first one's file never played a hand.
 - **If a machine fails or is late:** at 10:00 UTC with the pairs that are complete, at least two.
 - I may look at pair 1 before that. That look decides nothing and changes no rule.
-- **There is no pair 5 in the rule any more.** My machine does the long pair instead:
+- **There is no pair 5 in the rule any more.** ~~My machine does the long pair instead.~~ **Changed at 06:20 UTC, before any row was opened: the long pair isn't played.** The bigger tree's look with four times the training (`../next_tree/longer/`) has answered what it was for, and its seeds go to `DECIDE.md`: which tree a full-size training would take. The old text stays:
 
 **The long pair (shown, no rule).** The weak spot of this lab is its length: a short training may flatter a shared tree. So after pair 1 my machine trains `mwi` and one richer tree for **120 minutes** each, on the seeds that were pair 5's, and plays them against pair 1's strangers and the weak tables (`long.sh`, no attackers). The richer tree is the one of the two that stands higher among strangers in pair 1. If its lead over `mwi` is smaller after 120 minutes than after 40, a full-size proposal has to answer that. One pair has an error of about 0.25, so only a large change can show.
 

@@ -42,7 +42,7 @@ train() { # name, card tables, seed, rounds expected in 2400 s (they only set th
   [ -s "$O/train-$1.jsonl" ] && return
   # The last file must be on the disk first: while gigabytes of it wait to be written, a new training gets its memory three times slower.
   sync; echo 3 2> /dev/null > /proc/sys/vm/drop_caches || true
-  log "train $1"; rm -f "$F/$1"-*; touch "$F/$1-1.go"
+  log "train $1"; rm -f "${F:?}/${1:?}"-[0-9]*; touch "$F/$1-1.go"
   python3 -I "$D/spec.py" "$1" "$K/$2" "$D/trees.txt" "${7:-$T}" > "$F/$1.json"
   "$BIN/examples/hands_lab" train "$F/$1.json" 128 "$3" "$(($4 * $5 / 2400))" "$5" "$6" "$F/$1.bps" > "$W/train-$1.part" 2> "$W/train-$1.err" && [ -s "$F/$1-$6.bps" ] || stop "train $1" "$W/train-$1.err"
   mv "$W/train-$1.part" "$O/train-$1.jsonl"; save "$1 trained"
