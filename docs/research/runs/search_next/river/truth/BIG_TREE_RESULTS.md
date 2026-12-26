@@ -21,6 +21,8 @@ bb/100 of play money, ± one standard error. The first three tables decide, by "
 
 Every river could be worked out, and no move was without an explanation. All five tables are whole. `python3 docs/research/runs/search_next/river/truth/big_tree_read.py DIR` prints the table again from the rows in `lines/big-tree-*.jsonl.gz` (unpacked as `after-river-truth--NAME.jsonl`, the one of B as `after-river-truth-b--b.jsonl`).
 
+**One thing to know about these rows (added 26 December, 03:55 UTC; found while the same program was checked for `council-river`):** `big-tree` sat here with the plain way of reading bets that its tree doesn't know, not with the way our best bot has (`read=never-all-in+near-all-in`, `tools/exam/make_config.py`). The file, today's search and the search with true hands all had the same way, so every comparison above is fair, but it is about the file with the plain reading. On 600 hands at `formula` the bot's own way reaches 39 rivers instead of 36 and changes 10 of the 36 values, most by less than 2 chips and one by 670 (today's search in a pot of 18,702). Tonight's test of full search (`../../../search_road/`) has the bot's own way.
+
 ## What it says
 
 1. **All three deciding tables are far above the bar** of 2 errors: 8.8, 14 and 17 errors.

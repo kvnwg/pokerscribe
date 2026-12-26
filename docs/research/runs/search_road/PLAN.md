@@ -66,7 +66,7 @@ of the deciding rows stays untouched while they play.
 
 ## How it is read (written before any counted hand)
 
-Only `full` is judged. The rows are opened once, when `outside` has its full length, or at 09:00 UTC with the table numbers it has by then.
+Only `full` is judged. The rows are opened once, when `outside` has its full length, or at 09:00 UTC with the table numbers it has by then. (Added at 04:27 UTC, before any was opened: all five together at 09:00 UTC, also when `outside` is full earlier. `programs/verdict.py` refuses before that.)
 
 1. **Yes, search wins against strangers:** at `outside`, `full` is at least 2.5 errors above zero **and** at least +1, and none of the four brakes (`strangers` and the three weak kinds) is 2.5 errors below zero.
 2. **No, stop this form of the road:** `outside` is 2.5 errors below zero, or `outside` plus 2 errors is under +1. Less than +1 isn't worth a searcher.

@@ -106,8 +106,8 @@
    "name": "search-before-the-flop",
    "worth": "big",
    "what": "Answer bet sizes that ours never learned by search before the flop",
-   "figure": "the outside bot's whole lead over big-tree, 1.23 ± 0.10, comes from such bets, nearly all before the flop; the search for it is built since 2 December and was never judged at a table",
-   "where": "docs/research/runs/exam/after2/RESULTS.md",
+   "figure": "a patch of learned answers beside big-tree wins +0.24 ± 0.06 among the outside bot (twice over 2.5 errors, 04:16 UTC on 26 December), a fifth of what there is to win (1.26); all of it in pots of two after a big re-raise (+0.42 ± 0.04). The search at the table won nothing in the lab",
+   "where": "docs/research/runs/preflop_search/README.md on claude/trainer-average-1",
    "state": "running",
    "waits_for": [
     "new-base-file"
@@ -142,7 +142,7 @@
    "name": "exam-for-a-searcher",
    "worth": "big",
    "what": "An exam that can judge a bot that thinks: few hands, so less luck per hand",
-   "figure": "The way is found: 20 to 50 times fewer hands, $4 to $10 an exam without attackers, or $0 on ten free machines overnight. The plan for the owner is written and under review",
+   "figure": "Reviewed whole at 04:14 UTC on 26 December: go, with seven changes; the counting is right over 12 million hands. About 13 hours on ten free machines at $0. The owner has been asked",
    "where": "docs/research/runs/exam/thinker/PLAN.md",
    "state": "running",
    "waits_for": [
@@ -318,13 +318,33 @@
    "name": "opponents-who-adapt",
    "worth": "big",
    "what": "Players who learn our bot's habits during a session: no test of ours has any",
-   "figure": "unknown; an attacker who holds our whole file wins 40 from five of it with known bet sizes, 339 with any",
+   "figure": "Read in part (04:22 UTC, 26 December): somebody who learns only by playing against five of the file alone wins 247 ± 19 bb/100 after 100,000 hands and 568 ± 10 after ten million with any bet size, and never gets ahead with the file's own sizes. The whole bot with its council, and ordinary people who learn, are next",
    "where": "docs/research/runs/adapting/README.md on claude/people-kind-1",
    "state": "running",
    "waits_for": [
     "fitting-read"
    ],
    "who": "claude/people-kind-1 since 02:05 UTC on 26 December"
+  },
+  {
+   "name": "big-raises",
+   "worth": "big",
+   "what": "Raises before the flop that are much bigger than ours: the file answers a raise to 6 blinds as if it were 2.5",
+   "figure": "nearly all of the learner's +568 bb/100 (114 from each seat) begins with such a raise; no gate sees it, because the attackers are compared with R+, which has the same hole. Knowing raises to 3 or 4 cost 1.38 ± 0.09 at weak tables, so only the big ones are learned",
+   "where": "docs/research/runs/adapting/README.md on claude/people-kind-1",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/trainer-average-1 (the patch), claude/people-kind-1 (the learner as its judge) since 04:25 UTC on 26 December"
+  },
+  {
+   "name": "hidden-holes",
+   "worth": "big",
+   "what": "Look for rare big holes in a bot that thinks: BR6 can't play against one",
+   "figure": "the exam's reviewer had a file with holes, called a thinker, passed by the exam's own judge. First a perfect opponent at spots that the bot really reached, then ABR6 against a copy",
+   "where": "docs/research/runs/exam/thinker/REVIEW.md on claude/exam-thinker-review-1",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/exam-thinker-review-1 since 04:26 UTC on 26 December"
   },
   {
    "name": "speed-report",

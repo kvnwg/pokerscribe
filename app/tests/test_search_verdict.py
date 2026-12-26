@@ -82,15 +82,23 @@ def test_a_broken_instrument_shows_no_figure(tmp_path, capsys, wrong, words):
     assert "+2.00" not in out and "YES" not in out
 
 
-def test_nothing_is_opened_before_its_time(tmp_path, capsys, monkeypatch):
+@pytest.mark.parametrize("numbers", [100, 2000])  # its full length doesn't open it earlier
+def test_nothing_is_opened_before_its_time(tmp_path, capsys, monkeypatch, numbers):
     monkeypatch.setattr(verdict, "parse", lambda *a: pytest.fail("a row was opened"))
-    code, out = said(capsys, folder(tmp_path), now=EARLY)
-    assert code == 2 and "NOT YET" in out
+    code, out = said(capsys, folder(tmp_path, outside=lines(2.0, 1.0, 0.35, n=numbers)), now=EARLY)
+    assert code == 2 and "NOT YET" in out and f"outside {numbers:,}" in out
 
 
-def test_the_full_length_opens_it_early(tmp_path, capsys):
-    code, out = said(capsys, folder(tmp_path, outside=lines(2.0, 1.0, 0.35, n=2000)), now=EARLY)
-    assert code == 0 and "40,000" in out and "\nYES: " in out
+@pytest.mark.parametrize(
+    "rows, words",
+    [
+        ({}, "strangers +0.00, formula -1.00, amateur -1.00, learned -1.00. Nowhere is that"),
+        ({"amateur": lines(0, 0, 1.2), "strangers": lines(0.1, 0, 0.5)}, "isn't ruled out at strangers (0.75), amateur (2)."),
+    ],
+)
+def test_it_says_how_large_a_loss_the_brakes_still_allow(tmp_path, capsys, rows, words):
+    code, out = said(capsys, folder(tmp_path, **rows))
+    assert code == 0 and "\nYES: " in out and words in out  # and it changes no verdict
 
 
 def test_packed_rows_the_cut_and_the_rows_that_explain(tmp_path, capsys):
