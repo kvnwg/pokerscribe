@@ -24,6 +24,7 @@
 //! - `before=N`: iterations before the flop; 0: it never thinks there;
 //! - `play=last/average`: what is played with two players after the flop is dealt, and everywhere else;
 //! - `prune=SHARE`: hands under this share of a range's likeliest hand are left out;
+//! - `rare=SHARE`: in solves with three and more, lines the others play less often are followed only now and then, 0.1 by default ([`solver::How::rare`]);
 //! - `trigger=BB`: how far from every known size a raise before the flop must be, in big blinds (1).
 
 pub mod beyond;

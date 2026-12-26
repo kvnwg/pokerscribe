@@ -13,7 +13,7 @@ Started on 26 December 2026, 01:08 UTC. $0, free machines. Nothing here adopts a
 - **Where will the yardstick be weaker than the real one?** The real one learned its book for 12,400 hours of computing, ours for about 130. It thought for about 20 seconds a hand on 28 processor cores, ours gets a few seconds on one.
 - **Where may ours be ahead?** The real one never looked at who it was playing. It played strong and weak players the same way. Our bot has a council that notices weak players and takes more from them. At weak tables that is worth more than anything else we have built.
 - **Where may the yardstick beat us?** In pots of three and more, and before the flop after a strange bet size. It thinks there, and our thinking bot doesn't yet. If that shows, it goes on the page like everything else.
-- **What do we know now?** Nothing has been played. The first rough figure is due on 26 December at about 13:00 UTC.
+- **What do we know now?** The yardstick is built and thinks as long as our bot does. In pots of two it uses our own searcher, because that left a perfect opponent less than the recipe's way did in the same time. So the two bots are closer relatives than first planned, and a small gap is the likeliest answer. Nothing that counts has been played yet. The first rough figure is due on 26 December at about 13:00 UTC.
 
 ## 1. Pluribus's way beside ours
 
@@ -32,14 +32,14 @@ The left column is from the paper and its supplement as our own pages quote them
 | **A bet it doesn't know:** added to the tree, and the round is thought through again. Only the hand it really holds keeps its earlier moves | Added and thought through again. All its hands keep their earlier moves | Freezing one hand only | Probably tiny: one hand in about a thousand. We measure it |
 | **What it plays:** the last round of the thinking | The average of all rounds. The last one exists as a switch | The last round for the move and the average for the guess about hands, in one bot | Heads-up the last round was -6.37 ± 8.66 against the average: not told apart |
 | **What it believes about others' hands:** the book before the first thinking, after that the average of its last thinking | In pots of two always the book, plus 20% "could be anything" | The guess from the last thinking | Unknown. Our own river tests lost 0.6 to 5.2 to wrong guesses |
-| **Time:** 1 to 33 s a decision, about 20 s a hand, two processors with 14 cores each | About 1.3 s a decision on one core | An arm with ten times the time | The match with ten times the time shows it |
+| **Time:** 1 to 33 s a decision, about 20 s a hand, two processors with 14 cores each | About 4 s for a round it thinks through, on one core | An arm with ten times the time | The match with ten times the time shows it |
 | **Learning about opponents:** none, "a fixed strategy that does not adapt" | The council | Nothing: the yardstick has no council | The council is worth +10 to +13 at weak tables, almost nothing among strong ones |
 
 **What Pluribus won**, so that nobody mixes it with our figures: +48 with an error of 25 thousandths of a big blind a hand against five professionals (that is 4.8 ± 2.5 bb/100), and +32 ± 15 (3.2 ± 1.5 bb/100) when one professional sat with five copies of it. Those are wins over people. Ours are wins over programs. They can't be compared number against number.
 
-## 2. The recipe we build (PIR-1.1)
+## 2. The recipe we built (PIR-1.1)
 
-`PIR-1.0` stands in `../../ROADMAP.md`, section 6. This brings it up to date. It is one seat with a name of its own, `yardstick:`.
+`PIR-1.0` stands in `../../ROADMAP.md`, section 6. This brings it up to date. It is one seat with a name of its own, `yardstick:` (`engine/crates/search/src/yardstick/`). The table says what was built, as of 26 December, 02:55 UTC; the last part of this section says where that differs from what this page planned at 01:16.
 
 | Part | PIR-1.1 |
 | --- | --- |
@@ -48,15 +48,15 @@ The left column is from the paper and its supplement as our own pages quote them
 | When it thinks | At every decision after the flop, with any number of players. Before the flop only after another player's raise more than one big blind from every size on the menu, once four or fewer are left |
 | Else before the flop | The book. A strange size is read as one of its two neighbours, by the pseudo-harmonic rule, by lot |
 | Start | The beginning of the betting round. Before the flop: the first moment at which such a raise has been made and four or fewer are left |
-| End | Two players: flop, turn and river to the end of the hand, if our clock allows it on the flop (section 3). Three and more: the flop to the turn card or right after the second raise, turn and river to the end. Before the flop: to the flop |
+| End | Two players: the flop to the turn card, the turn to the river card, the river to its end, as in our `full` (section 3 says why). Three and more: the flop to the turn card or right after the second raise, the river to its end, and the turn to its end with up to four players, to the river card with five or six. Before the flop: to the flop |
 | At the cut | Every player still in picks one of the four ways to play on, the same for all ends he can't tell apart. The rest is played out on drawn cards with the book, in the real chips |
-| The solver | Linear CFR on drawn boards, every hand of a player carried at once. The round it starts in: every hand by itself. Later rounds: the book's 200 groups |
+| The solver | Pots of two: the same engine and settings as our `full` (every card, exactly, stop at 0.4% of the pot). Three and more, and before the flop: a new one, linear CFR on drawn boards that carries all hands of a player at once. The round it starts in: every hand by itself. Later rounds: the book's 200 groups. Lines that the others play together less than one time in ten are followed only now and then and then count more, which is right on average and much quicker |
 | Bet sizes | In pots of two the same as our `full`. In bigger pots the fixed ladder of `../phase8b/README.md`, 1.4, at most 2,000 decision points |
-| A bet that isn't in the tree | Added, and the round is solved again from its start. Of its own earlier moves only those of the hand it holds are kept |
-| What it plays | The last iteration |
+| A bet that isn't in the tree | Added, and the round is solved again from its start. None of its own earlier moves are kept |
+| What it plays | Pots of two: the last iteration, like the real one. Three and more, and before the flop: the average |
 | What it believes | Bayes' rule. The book's moves before the first solve, after that the average strategy of the round's last solve. No blind share |
 | Opponents | It learns nothing about anybody |
-| Clock | A fixed number of iterations, so that a match repeats digit for digit. The time is reported |
+| Clock | Pots of two: until 0.4% of the pot, at most 1,000 iterations. Bigger pots 300, before the flop 200. No clock, so a match repeats digit for digit. The time is reported |
 
 ### Where it differs from the real one
 
@@ -69,15 +69,53 @@ The left column is from the paper and its supplement as our own pages quote them
 | 5 | Its solver for big trees draws every player's cards | Ours draws the board and carries all hands. With three and more players it overlooks that two opponents can't hold the same card | Fewer iterations needed; a small error in bigger pots |
 | 6 | The ways to play on are stored as one drawn move each | The book's true shares | Less noise |
 | 7 | Stops by the clock | Stops after a fixed number of iterations | None |
+| 8 | Thinks to the end of the hand on the flop and turn with two players | To the next card, with values worked out on the spot | At equal time ours is the stronger (section 3). With 28 cores the real one goes deeper |
+| 9 | Plays the last iteration everywhere | Only in pots of two. In bigger pots our solver draws cards, and one last iteration there is mostly luck: on small three-player rivers a perfect opponent took between 1 and 13% of the pot from it, 1% from the average | Yardstick stronger than the recipe at our few iterations |
+| 10 | Keeps the earlier moves of the hand it holds | Keeps nothing. One hand in about a thousand | None that we could measure |
+| 11 | Turn with five or six players: to the end | To the river card | A little weaker, in very rare pots |
 
-## 3. What gets decided by a rule before the matches
+### What changed since the first page (01:16 UTC)
 
-- **The flop with two players: to the end, or to the turn card?** Both are tried on practice flops with the same time. The one that leaves less to a perfect opponent plays. The rule goes into `PLAN.md` before the flops are drawn.
-- **How many iterations:** as many as fit the time our `full` takes, and ten times as many for the second arm.
+- **Pots of two use our own searcher.** The plan was a solver of its own for all pots. On four real flops, with four seconds each, it left a perfect opponent more than twice as much as ours. A yardstick that is weak only because we built it badly would flatter our bot.
+- **Big pots play the average**, not the last iteration (row 9 above).
+- **Nothing is frozen** (row 10).
+- **So what is left between the two bots** is the five habits in `PLAN.md`, "Who plays". In short: the yardstick also thinks in big pots and before the flop; ours guesses more carefully.
+
+## 3. What was decided before the matches
+
+**The flop with two players: to the end, or to the turn card?** To the turn card, with our own searcher. Four real flops from `big-tree` (seed 1,319,123), about four seconds each on one core. The figure is what a perfect opponent wins, in % of the pot, judged on 98 drawn turn and river cards; less is better.
+
+| Way | The average | The last iteration |
+| --- | --- | --- |
+| The book alone | 11.55 | |
+| **Our searcher, to the turn card** (`98/16/s60`) | 2.33 | **2.26** |
+| The recipe's solver, to the turn card | 4.10 | 16.94 |
+| The recipe's solver, to the end of the hand | 9.76 | 9.92 |
+
+Four flops are few. But the gap between the ways is far larger than the gap between flops, and only the first way fits our clock. In our searcher the last iteration costs nothing, so the yardstick plays it, as the real one does.
+
+**How many iterations in bigger pots:** as many as take the time that our `full` takes for a decision. That is 300 after the flop and 200 before it. How long a solve takes on one core (16 practice hands with strange raises, seed 1,319,125):
+
+| Where | Players | Solves | Mean time |
+| --- | --- | --- | --- |
+| Before the flop | 2 / 3 / 4 | 3 / 2 / 9 | 0.9 s / 2.7 s / 3.9 s |
+| Flop | 2 / 3 | 5 / 1 | 3.9 s / 5.8 s |
+| Turn | 2 / 3 | 5 / 1 | 4.7 s / 1.3 s |
+| River | 2 | 2 | 0.05 s |
+
+**Is a big pot thought through well enough in that time?** One spot of each kind, against a much longer solve. The figure is how much of a decision's chances lies elsewhere. Two equally long solves differ by about the same, because they draw different cards.
+
+| Spot | A few seconds, as it plays | Two long solves from each other |
+| --- | --- | --- |
+| Before the flop, three left | 0.19 | 0.18 (400 iterations) |
+| Before the flop, four left | 0.17 to 0.21 | 0.18 (150 iterations) |
+| Flop, three players | 0.25 | 0.22 (400 iterations) |
+
+So with its few seconds it comes about as near to a long solve as a second long solve does. That is still far from settled: where two moves are worth nearly the same, the shares wander. Three spots only.
 
 ## 4. The matches
 
-The plan with its reading rule will be `PLAN.md`, written before the first counted hand.
+The plan with its sizes and its reading rule is `PLAN.md`, written before the first counted hand.
 
 | Row | What it asks |
 | --- | --- |
@@ -95,3 +133,12 @@ Block 1,319,121 to 1,319,160, "pluribus-yardstick", in `docs/research/seeds.json
 | Seed | What for |
 | --- | --- |
 | 1,319,121 | Training of the small practice file (`programs/lab.sh`) |
+| 1,319,122 | Clock practice |
+| 1,319,123 | The flops of section 3 |
+| 1,319,124 | Practice of the matches: spread, `odd`, time |
+| 1,319,125 | Clock practice with strange raises, and the three spots of section 3 |
+| 1,319,126 | Practice at `outside` |
+| 1,319,131 to 1,319,137 | The counted rows, one each (`PLAN.md`) |
+| 1,319,138 to 1,319,140 | Kept for the whole bot, row (d) |
+
+A clock practice also used a thousand times its seed plus a small number (1,319,122,000 and on, 1,319,125,000 and on). No counted hand comes from there.

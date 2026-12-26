@@ -1,0 +1,68 @@
+# The matches: our thinking bot and the yardstick
+
+**Written 26 December 2026, 03:03 UTC, before the first counted hand.** $0, free machines with 4 cores. It adopts nothing, changes no gate and starts nothing paid. ± is one standard error, bb/100.
+
+**In one sentence:** two bots with the same book think in two ways, ours and the way Pluribus's makers described; which way wins more, by how much, and what is only the clock?
+
+## Who plays
+
+| | |
+| --- | --- |
+| **The file** | `big-tree` in its small form (sha256 05a2ae68...). It lies beneath both bots and is the zero that both are counted from |
+| **`full`** | Our thinking bot, exactly as in `../search_road/PLAN.md`: pots of two on the flop, turn and river, leaf values `98/16/s60` and `48/400/s200`, stop at 0.4% of the pot, 20% blind guess, plays the average |
+| **`yard`** | The yardstick (`README.md`, section 2) |
+| **`yard, small pots`** | The same, but the file plays pots of three and more. It explains what the thinking in big pots brings |
+| **`yard x10`** | The yardstick with about ten times the time: 490 drawn cards with 32 partners and 200 classes on the flop, the turn to the end of the hand, stop at 0.1%, ten times the rounds in big pots (3,000) and before the flop (2,000) |
+
+**What the two share and what not.** In pots of two they use the same solver with the same settings. They differ in five habits:
+
+| Habit | `full` | `yard` |
+| --- | --- | --- |
+| Plays | the average of the thinking | its last round |
+| Guess about the others' hands | the book, plus 20% "could be anything" | the book until the first thinking, then the average of its own thinking. Nothing blind |
+| After a strange bet | its own earlier moves of the round stay as played | everything is thought through again |
+| Pots of three and more | the book | thinks |
+| Before the flop | the book | thinks after a strange raise with four or fewer left |
+
+So a small gap is the likeliest answer. That is said here before anybody has looked.
+
+## The rows
+
+Counted by `../exam/thinker/README.md`: a bot plays its hands, and wherever its mix of moves differs from the file's, both are played out 1,000 times with the file in the seat. The figure is "all hands averaged"; the plain chips stand beside it as a check. A table number is 20 hands and is the unit of the error.
+
+| Row | Who sits where | Seed | Asks | Hands wanted | What it can't see |
+| --- | --- | --- | --- | --- | --- |
+| `outside` | `full`, `yard`, `yard, small pots` in turn, on the same hands, among five of the outside bot | 1,319,131 | Which way wins more from strong strangers? | 8,000 | Only one kind of strong stranger. It gives strange bet sizes, which is where the two differ most |
+| `among-yards` | one `full` among five `yard` | 1,319,135 | Who wins when they meet? | 8,000 | Relatives: the same book, so the guess about hands is nearly right. Nothing about strangers |
+| `among-ours` | one `yard` among five `full` | 1,319,136 | The same from the other side | 8,000 | The same |
+| `formula`, `amateur`, `learned` | `full` and `yard` in turn among five weak players of the open tables (tuning seed 1,316,700) | 1,319,132 to 134 | Which way wins more from weaker players? | 4,000 each | Neither learns about them. The council isn't here |
+| `ten` | `yard` and `yard x10` in turn, among five of the outside bot | 1,319,137 | How much is only the clock? | 2,000 | 2,000 hands see a gap of 3, not one of 1 |
+| `whole`, later | our whole bot (council and thinking) beside `yard` at the weak tables | 1,319,138 to 140 | What does it bring that ours adapts? | set when that bot exists | |
+
+**Where two bots meet** (`among-yards`, `among-ours`) every seat that differs from the file has forks, and all are counted in the chips of the one who sits alone. Six files win nothing from each other, so the sum is what the one wins from the five (`engine/crates/exam/src/forks.rs`, "Two bots against each other"; checked on small games to the last digit).
+
+Never the held-out tables, never the sealed seeds.
+
+**The size:** practice hands (seed 1,319,124, 70 to 80 a row) spread by 0.6 to 0.7 big blinds a hand at the direct rows. 8,000 hands then give ±0.7 to ±0.8, and the two direct rows together ±0.5. At a weak table the difference of the two bots spreads by about 1.2, so 4,000 hands give about ±1.9 a kind and ±1.1 for the three together. That tells a gap of 3 there, not one of 1.
+
+**The cost:** a hand takes 3 to 5 core seconds of thinking a bot. `outside` is about 27 core hours, the two direct rows 15, the three weak tables 27, `ten` 25: about 95, and one machine has 35 until noon. So helpers are asked for. Without them the main machine plays what it can in the order of the table and the errors are as much larger.
+
+**Before the first counted hand of a row:** 80 practice hands (seed 1,319,124; `outside` 1,319,126), read by `programs/check.py`, which doesn't print who wins. `odd` must be 0, the plain chips must lie within 3 errors of the forks, and the spread must be under 1.5 big blinds. Else the row waits and the reason goes on the page.
+
+## How it is read (written before any counted hand)
+
+The rows are opened **once for the rough figure, at 12:15 UTC**, with the table numbers they have by then, and **once more when they have their full length**. Nobody looks in between. Because there are two looks, "clearly" is 2.8 errors.
+
+1. **Among strong strangers:** `full` minus `yard` at `outside`.
+2. **Face to face:** half of (what `full` wins at `among-yards` minus what `yard` wins at `among-ours`).
+3. **At weak tables:** the mean of `full` minus `yard` over the three kinds, each counted alike, and each kind beside it.
+4. **The words:** "ahead" or "behind" only from 2.8 errors on. Under that the page says "not told apart" and gives the range of two errors to either side. If (1) and (2) point different ways, both are told, and (1) counts for strangers and (2) for relatives.
+5. **The big pots:** `yard` minus `yard, small pots` at `outside`. If it is clearly above zero, that is a thing our bot lacks, and the page says so first.
+6. **The clock:** `yard x10` minus `yard`.
+7. **`odd`** must be 0 in every row, and the plain chips within 3 errors of the forks. If not, the instrument is looked at first.
+
+**What comes out of it for the real Pluribus** is an estimate, not a result of these rows: section 5 of `README.md`, with every step and its error named.
+
+## Machines
+
+The main one plays the direct rows until the outside bot's file is made, then `outside`, then the others in turn. Each helper plays table numbers of its own, so nothing is played twice: `programs/helper.sh 1` the direct rows, `2` the weak tables, `3` `ten`. No new piece starts after 12:00 UTC. `programs/read.py`, written before the first counted hand, opens the rows and prints the lines below in their order.

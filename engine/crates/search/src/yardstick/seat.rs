@@ -42,6 +42,8 @@ pub struct Settings {
     /// The last iteration is played, or the average: with two players after the flop, and everywhere else.
     pub last: [bool; 2],
     pub prune: f64,
+    /// [`How::rare`].
+    pub rare: f64,
     pub trigger: f64,
 }
 
@@ -54,7 +56,7 @@ impl Default for Settings {
 impl Settings {
     /// Reads the options of a name (what stands between [`PREFIX`] and `@`).
     pub fn parse(text: &str) -> Result<Settings, String> {
-        let (mut many, mut before, mut last, mut prune, mut trigger) = ([300; 3], 200, [true, false], 0.001, 1.0);
+        let (mut many, mut before, mut last, mut prune, mut rare, mut trigger) = ([300; 3], 200, [true, false], 0.001, 0.1, 1.0);
         let mut two = TWO.map(|(k, v)| (k, v.to_string()));
         let mut seen = vec![];
         for option in text.split('&').filter(|o| !o.is_empty()) {
@@ -82,8 +84,9 @@ impl Settings {
                     last = [one(a)?, one(b)?];
                 }
                 "prune" => prune = number(|x| (0.0..1.0).contains(&x))?,
+                "rare" => rare = number(|x| (0.0..1.0).contains(&x))?,
                 "trigger" => trigger = number(|x| x >= 0.0)?,
-                _ => return Err(format!("{key}=: the options are live, live-turn, stop, iters, many, before, play, prune, trigger")),
+                _ => return Err(format!("{key}=: the options are live, live-turn, stop, iters, many, before, play, prune, rare, trigger")),
             }
         }
         // `live-turn=end`: the turn is solved to the end of the hand.
@@ -92,7 +95,7 @@ impl Settings {
         two.play = if last[0] { solve::Play::Final } else { solve::Play::Average };
         two.leaf_choice = LeafChoice::Both;
         two.prune = prune;
-        Ok(Settings { two, many, before, last, prune, trigger })
+        Ok(Settings { two, many, before, last, prune, rare, trigger })
     }
 }
 
@@ -339,6 +342,7 @@ impl<B: Bucketer + Sync + Send + 'static> Yardstick<B> {
         let how = How {
             iterations: if street == Street::Preflop { self.settings.before } else { self.settings.many[street.index() - 1] },
             prune: self.settings.prune,
+            rare: self.settings.rare as f32,
             seed: key.bytes().fold(0x7961_7264, |h, b| mix(h ^ b as u64)),
         };
         let mut solver = Solver::new(&tree, board, &by_seat, self.file.game().bucketer(), beyond, how)?;

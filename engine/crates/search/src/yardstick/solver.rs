@@ -36,12 +36,15 @@ pub struct How {
     pub iterations: u32,
     /// Hands under this share of a range's largest weight are left out.
     pub prune: f64,
+    /// A line that the others play together less often than this is followed only now and then, by how rare it is, and then counts as many
+    /// times more: the same mean for less work. 0: every line, every time.
+    pub rare: f32,
     pub seed: u64,
 }
 
 impl Default for How {
     fn default() -> How {
-        How { iterations: 500, prune: 0.001, seed: 1 }
+        How { iterations: 500, prune: 0.001, rare: 0.0, seed: 1 }
     }
 }
 
@@ -429,6 +432,8 @@ pub struct Solver<'a> {
     pub tree: &'a MultiTree,
     pub holders: Vec<Holder>,
     same: Same,
+    /// How often the others play the line that is being walked, never less than [`How::rare`].
+    path: f32,
     groups: Groups<'a>,
     board: Vec<Card>,
     beyond: Option<Beyond<'a>>,
@@ -530,6 +535,7 @@ impl<'a> Solver<'a> {
         Some(Solver {
             tree,
             same: Same::new(&holders),
+            path: 1.0,
             holders,
             groups,
             board: board.to_vec(),
@@ -608,6 +614,7 @@ impl<'a> Solver<'a> {
         let own = std::mem::take(&mut reach[me]);
         let mut scale = table.free[me].clone();
         let mut out = self.rows.take(own.len());
+        self.path = 1.0;
         self.walk(table, me, 0, &own, &mut reach, &mut scale, &mut out);
         self.rows.give(out);
     }
@@ -732,9 +739,20 @@ impl<'a> Solver<'a> {
                     if mass[a] <= 0.0 {
                         continue;
                     }
+                    let before = self.path;
+                    self.path *= mass[a] / all;
+                    let mut more = 1.0;
+                    if self.path < self.how.rare {
+                        let chance = self.path / self.how.rare;
+                        if self.rng.next_f64() as f32 >= chance {
+                            self.path = before;
+                            continue;
+                        }
+                        (more, self.path) = (1.0 / chance, self.how.rare);
+                    }
                     let (next, folds) = (self.spots[id as usize].next[a], self.spots[id as usize].fold == Some(a));
                     let mut row = self.rows.take(hands);
-                    row.iter_mut().zip(&reach[who]).zip(&p[a * hands..]).for_each(|((x, r), p)| *x = r * p);
+                    row.iter_mut().zip(&reach[who]).zip(&p[a * hands..]).for_each(|((x, r), p)| *x = r * p * more);
                     if folds {
                         let mut left = self.rows.take(scale.len());
                         left.copy_from_slice(scale);
@@ -749,6 +767,7 @@ impl<'a> Solver<'a> {
                         self.walk(table, me, next, own, reach, scale, &mut value);
                         std::mem::swap(&mut reach[who], &mut row);
                     }
+                    self.path = before;
                     self.rows.give(row);
                     out.iter_mut().zip(&value).for_each(|(o, v)| *o += v);
                 }

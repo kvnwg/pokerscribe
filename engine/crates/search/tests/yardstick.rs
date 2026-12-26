@@ -146,8 +146,8 @@ fn an_ending_pays_what_the_table_pays() {
     }
 }
 
-fn solved(tree: &MultiTree, board: &[Card], ranges: &[Vec<f64>], iterations: u32) -> (search::yardstick::solver::Strategy, search::yardstick::solver::Strategy, f64) {
-    let how = How { iterations, prune: 0.0, ..How::default() };
+fn solved(tree: &MultiTree, board: &[Card], ranges: &[Vec<f64>], iterations: u32, rare: f32) -> (search::yardstick::solver::Strategy, search::yardstick::solver::Strategy, f64) {
+    let how = How { iterations, prune: 0.0, rare, ..How::default() };
     let mut s = Solver::new(tree, board, ranges, &Alone, None, how).unwrap();
     s.run();
     let best: f64 = (0..s.holders.len()).map(|k| s.best(k, &[board.to_vec().try_into().unwrap()], true)).sum();
@@ -158,11 +158,12 @@ fn solved(tree: &MultiTree, board: &[Card], ranges: &[Vec<f64>], iterations: u32
 #[test]
 fn a_river_leaves_a_perfect_opponent_nothing() {
     let board: Vec<Card> = vec![2, 17, 24, 35, 45];
-    for (n, bar) in [(2, 0.004), (3, 0.02)] {
+    // The last with rare lines followed only now and then.
+    for (n, bar, rare) in [(2, 0.004, 0.0), (3, 0.02, 0.0), (3, 0.02, 0.05)] {
         let start = all_in_to(&vec![2_000; n], Street::River);
         let tree = MultiTree::build(&start, &small_menus(), &[], DepthRule::END);
         let ranges: Vec<Vec<f64>> = (0..n).map(|k| hands(20 + k as u64, 50, &board, 1, 0)).collect();
-        let (average, last, best) = solved(&tree, &board, &ranges, 1_500);
+        let (average, last, best) = solved(&tree, &board, &ranges, 1_500, rare);
         let refs: Vec<Option<&[f64]>> = ranges.iter().map(|r| Some(&r[..])).collect();
         let game = MultiGame::new(tree.clone(), &board, &refs, 0.0, ExactHands).unwrap();
         let share = |s: &search::yardstick::solver::Strategy| {
@@ -178,8 +179,9 @@ fn a_river_leaves_a_perfect_opponent_nothing() {
         let (l, _) = share(&last);
         println!("{n} players: average {a:.5}, last {l:.5} of the pot; best {best:.2}, by the exact walk {exact_best:.2}");
         assert!(a < bar, "{n} players: {a}");
-        // One last iteration jumps between 1 and 13% of the pot, so a single one says nothing. Not worse than that is all it promises.
-        assert!(l < 0.25, "{n} players, the last iteration: {l}");
+        // One last iteration jumps between 1 and 13% of the pot, so a single one says nothing. Not worse than that is all it promises, and
+        // only where every line is followed every time: with rare lines left out now and then the seat plays the average.
+        assert!(rare > 0.0 || l < 0.25, "{n} players, the last iteration: {l}");
         if n == 2 {
             assert!((best - exact_best).abs() < 0.05, "{best} and {exact_best}");
         }
