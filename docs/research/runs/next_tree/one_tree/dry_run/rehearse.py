@@ -1,7 +1,7 @@
 """The dry run of the one tree's full-size training, against a small file of big-tree's tree (tools/full_size/rehearsal.py says what it does)::
 
     python3 docs/research/runs/next_tree/one_tree/dry_run/rehearse.py --root DIR --tables K5 [--form six] [--at 80000,160000,282000]
-        [--room 1000] [--cap 14] [--same-disk]
+        [--room 1000] [--cap 14] [--same-disk] [--outage]
 """
 import json
 import os
@@ -24,7 +24,7 @@ class Rehearsal(rehearsal.Rehearsal):
     FORM = {"form": FORM, "reading": "none: a dry run"}
 
     def plain(self, spec: dict) -> None:
-        spec.pop("share")
+        spec.pop("share", None)         # `wide` has none
         spec.update(menu="six-mwi", limp="merged")
 
     def checks(self, first: list, second: list, log: list, infos: list) -> None:
@@ -33,11 +33,11 @@ class Rehearsal(rehearsal.Rehearsal):
         spec, memory = self.trainer()["spec"], [x["written_first"]["bytes"] for x in first + second]
         # 12 bytes a slot. Only whole huge pages (2 MB) are written first, and how many fit depends on where the system puts the arrays.
         assert all(0.99 < x / (12 * self.PLACES) <= 1 for x in memory), (memory, self.PLACES)
-        assert all(x["table"]["menu"] == spec["menu"] and x["table"]["share"] == spec["share"] and x["slots"] == self.PLACES for x in infos), infos
+        assert all(x["table"]["menu"] == spec["menu"] and x["table"].get("share") == spec.get("share") and x["slots"] == self.PLACES for x in infos), infos
         big = json.loads(subprocess.run([self.engine, "info", self.beside], check=True, capture_output=True).stdout)
         places = {x["game"]["decision_points"] for x in infos}
         assert len(places) == 1 and big["table"]["menu"] == "six-mwi" and not big["table"].get("share"), (places, big)
-        self.report.update(tree=spec["menu"], share=spec["share"], written_first_bytes=memory,
+        self.report.update(tree=spec["menu"], share=spec.get("share"), written_first_bytes=memory,
                            decision_points={"new": places.pop(), "big-tree": big["game"]["decision_points"]})
 
 

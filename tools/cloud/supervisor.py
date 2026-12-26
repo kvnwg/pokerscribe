@@ -87,6 +87,7 @@ RESTORE_BATCH_BYTES = 64 * 1000 ** 3
 TRANSFER_FLOOR_BYTES_PER_SECOND = 10 * 1000 * 1000
 
 FINAL_STATES = ("done", "failed", "budget", "stopped")
+UNSENT = "unsent"       # the stop reason, and state.json's list, when big files are on the machine's disk alone
 
 # A run whose artifacts hold this file is a benchmark (tools/gtowizard/job.py writes it): its
 # hands and results are an exam's, never training or tuning data, so no other run may reuse
@@ -1131,9 +1132,10 @@ class Supervisor:
             except (OSError, StoreError) as e:
                 self.log(f"log not uploaded: {e}")
 
-    def write_state(self, state: str, detail: str) -> None:
+    def write_state(self, state: str, detail: str, left: list[str] | None = None) -> None:
+        """``left``: the files that only this machine's disk has, so that recover keeps it."""
         obj = {"state": state, "at": self.clock(), "detail": detail,
-               "session": self.session.get("session")}
+               "session": self.session.get("session"), **({UNSENT: left} if left else {})}
         try:
             write_json(self.store, STATE, obj)
         except StoreError as e:
@@ -1962,6 +1964,11 @@ class Supervisor:
             # sends them; at the cap, the disk keeps them.
             self.stop_reason = "preempted" if self.preempted else "shutdown"
             outcome = self.outcome = None
+        elif left and outcome == "done" and self.cfg.get("delete_when_finished"):
+            # Its uploads failed. A final state would delete the disk, and with it the only copy
+            # of what the run was for. So the machine goes off, and recover starts it again.
+            self.stop_reason = UNSENT
+            outcome = self.outcome = None
         note = (f"; {len(left)} big artifact(s) ({sum(b for _n, b in left) / 1e9:.1f} GB) not "
                 f"uploaded: the disk keeps them") if left else ""
         if outcome is not None:
@@ -1973,8 +1980,10 @@ class Supervisor:
                                           f"cap ${c['budget_usd']:.2f}{note}")
         if reason == "stopped":
             return self._finish("stopped", "stop requested" + note)
-        # shutdown or preempted: not a final state. The next start resumes.
+        # shutdown, preempted or unsent: not a final state. The next start resumes.
         self._close()
+        if reason == UNSENT:
+            self.power_off(f"finished{note}, and the next start sends them")
         if reason == "preempted" and self.cfg.get("power_off_after_preemption"):
             self.power_off("preempted: saved, powering off before Google does")
         return 0
@@ -1983,17 +1992,43 @@ class Supervisor:
         self.write_status()
         self.upload_logs()
 
+    def unsent(self) -> list[tuple[str, int]]:
+        """The big artifacts on this disk that the bucket doesn't hold, (name, bytes): deleting
+        the machine would lose them. By name and size from the bucket's own list, so it is right
+        too at a boot that ends before anything was compared. If the list can't be read, each one
+        that this boot didn't send counts. Files taken from another run never go up."""
+        with self.lock:
+            sent = dict(self._art_uploaded)
+        reused = [r["pattern"] for r in self.cfg.get("reuse_artifacts") or []]
+        mine = [(n, st.st_size) for n, st in local_artifacts(
+            self.ckdir, self.cfg.get("artifact_patterns") or [], self.cfg["checkpoint_pattern"])
+            if st.st_size >= SMALL_ARTIFACT_BYTES and sent.get(n) != file_key(st)
+            and not any(fnmatch.fnmatch(n, p) for p in reused)]
+        if not mine:
+            return []
+        try:
+            there = dict(self.store.list(ARTIFACTS))
+        except StoreError as e:
+            self.log(f"the bucket's list can't be read: {e}")
+            there = {}
+        return [(n, size) for n, size in mine if there.get(ARTIFACTS + n) != size]
+
     def _finish(self, state: str, detail: str) -> int:
+        # A disk with the only copy of a big file is never deleted, whatever the state.
+        left = self.unsent() if self.cfg.get("delete_when_finished") else []
+        if left:
+            detail += "; the machine is off but NOT deleted, only its disk has " \
+                      + ", ".join(f"{n} ({size} bytes)" for n, size in left)
         self.outcome = state
         self.detail = detail
         self.log(f"run {state}: {detail}")
-        self.write_state(state, detail)
+        self.write_state(state, detail, [n for n, _size in left])
         self._close()
-        if self.cfg.get("delete_when_finished") and self.delete_self(f"run {state}"):
+        if self.cfg.get("delete_when_finished") and not left and self.delete_self(f"run {state}"):
             return 0
         flag = {"done": "power_off_when_done", "failed": "power_off_on_failure",
                 "budget": "power_off_on_budget", "stopped": "power_off_on_stop"}[state]
-        if self.cfg.get(flag):
+        if left or self.cfg.get(flag):
             self.power_off(f"run {state}")
         return 0
 

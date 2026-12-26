@@ -422,6 +422,13 @@ settings close that (S1b Route L's plan, `docs/research/runs/s1b/blueprint2/PLAN
   `storage-rw`, and its service account needs the right to delete it. If the delete fails, the
   machine powers off as before, and `recover`, which deletes a finished run's machine with this
   setting, removes it.
+  **It never deletes the only copy of a big file** (64 MB and more; since 26 December 2026). Before
+  it deletes, the supervisor compares names and sizes with the bucket's list. If a run is done and
+  a file's uploads have failed, the machine powers off without a final state (`stop_reason`
+  `unsent` in `status.json`), and `recover` starts it again: it sends the file, and a trainer that
+  has nothing left to do ends at once. If a run ends stopped, failed or at its cap with such a file,
+  `state.json` names it (`unsent`), the disk stays and bills, and `recover` says `NOT deleted` and
+  exits with 1. `cleanup` deletes it all the same: fetch the file first.
 
 With `PREEMPTION_NOTICE_SECONDS=120` it is also created with
 `gcloud beta compute instances create ... --preemption-notice-duration=120s`. As Google documents

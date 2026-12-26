@@ -27,6 +27,9 @@ tools/full_size/weak_seats.py, ``docs/research/runs/trainer_hands/weak_seats_ful
 - A process of a match or an attack runs on ``match_threads`` threads, with the same result: two files of this size take 2 GB a process beside the
   mapped ones, and 64 processes don't fit.
 
+A trainer that says nothing for ``training.quiet`` seconds (``QUIET``) hangs: it is told to save and stop, and killed three minutes later if it doesn't.
+The job then fails, and the machine's supervisor starts it again from the last saved state, three times at most.
+
 A run that has ended well deletes its last checkpoint: nobody trains on from it, and an upload that hasn't begun would cost half an hour.
 
 Nothing is adopted: the longest file sits the exam (``tools/exam``), a job of its own. Standard library only.
@@ -55,6 +58,7 @@ PYTHON_FILES = tuple(sorted({*G.PYTHON_FILES, "tools/full_size/job.py"}))
 SEATS = {"alone": "c", "plain_alone": "d"}
 ATTACK = ("settings", "deals", "shard_deals", "seed")
 EARLY = set(LABELS[:-1])
+QUIET = 15 * 60     # seconds without a line of the trainer, which says something every two minutes. Loading or saving the largest state takes under four
 AFTER = 22 * 60     # seconds that a training which was cut off still needs: two saves, one more start, the file, its matches and two attackers
 
 
@@ -88,6 +92,7 @@ def check_training(cfg: dict, form: str, python: Sequence[str], matches: Sequenc
     need(cfg.get("match_threads") in (1, 2, 4), "the threads of a match")
     need(t["max_iterations"] >= at[-1] and t["end_by"] > 0, "the most rounds, and the machine's minute by which all training is over")
     need(cfg.get("play") in cfg["files"], "play: the file whose play before the flop the attacker takes")
+    need(type(t.get("quiet", QUIET)) in (int, float) and t.get("quiet", QUIET) > 0, "training.quiet: the seconds without a word after which the trainer hangs")
     need(t.get("places") is None or type(t["places"]) is int and t["places"] > 0, "training.places: how many numbers the tree has")
 
 
@@ -133,6 +138,7 @@ class Job(G.Job):
         return B.Job.measure(self)      # nothing has to be there before it
 
     def heard(self, x: dict) -> None:
+        self.heard_at = time.monotonic()
         want = asked(self.cfg)
         said = {k: x.get(k) for k in want}
         if x.get("event") in ("started", "resumed") and said != want:
@@ -144,11 +150,27 @@ class Job(G.Job):
             self.trainer.kill()
 
     def run_trainer(self, name: str, calibrate: bool) -> tuple:
-        self.wrong = None
-        got = super().run_trainer(name, calibrate)
+        self.wrong, self.heard_at, over = None, time.monotonic(), threading.Event()
+        threading.Thread(target=self.listen, args=(over,), daemon=True).start()
+        try:
+            got = super().run_trainer(name, calibrate)
+        finally:
+            over.set()
         if self.wrong:
             raise Refused(self.wrong)
         return got
+
+    def listen(self, over: threading.Event) -> None:
+        """Ends a trainer that hangs: without this it would cost money until the cap."""
+        quiet = self.cfg["training"].get("quiet", QUIET)
+        for wait, how in ((quiet, signal.SIGTERM), (quiet + min(quiet, 180), signal.SIGKILL)):
+            while time.monotonic() - self.heard_at < wait:
+                if over.wait(min(1.0, quiet / 4)):
+                    return
+            p = self.trainer
+            if p is not None and p.poll() is None:
+                self.log(f"the trainer has said nothing for {time.monotonic() - self.heard_at:.0f} s: {how.name}")
+                os.kill(p.pid, how)
 
     def shard_task(self, name: str):
         task, n = super().shard_task(name), self.cfg["match_threads"]

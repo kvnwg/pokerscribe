@@ -5,11 +5,13 @@ import importlib.util
 import json
 import os
 import shutil
+import subprocess
 
 import pytest
 
 from tools.cloud import settings as cloud
 from tools.full_size import job as J
+from tools.full_size import kit
 from tools.full_size import next_tree as N
 from tools.full_size import one_tree as MC
 from tools.full_size.tests import test_weak_seats as W
@@ -99,6 +101,7 @@ def test_the_places_are_the_engines_own_count():
     assert {k: tuple(v) for k, v in said.items()} == MC.ACTIONS
     want = {"six": 6012835315, "wide": 11379723991}
     assert {f["form"]: MC.plan(f)["training"]["places"] for f in FORMS} == want == {k: MC.places(k) for k in MC.FORMS}
+    assert {k: MC.places(k, 5) for k in MC.FORMS} == {"six": 604380640, "wide": 487469371}       # the dry runs' trees
 
 
 def test_the_committed_config_is_the_plan():
@@ -143,8 +146,23 @@ def test_the_whole_run(tmp_path, monkeypatch, f):
     for leg in ("start", "p1", "p2", "p3"):     # every start of the trainer is told the tree, and to share or not
         y = machine.leg(leg)
         assert y["spec"]["menu"] == "spec:" + x["menu"] and y["spec"].get("share") == x["share"] and y["stage_prefix"] == "one-tree"
-    text = prepare().STEPS.result(machine.dir)
-    assert f"For the exam: one-tree-{AT[-1]}.bps" in text and "NO EXAM" not in text
+    steps, there = prepare().STEPS, {x["file"]: x["bytes"] for x in s["training"]["files"]}
+    (tmp_path / "cloud-one-tree-1.env").write_text("BUCKET=b\nRUN_NAME=one-tree-1\n")
+
+    def gcloud(cmd, **_):       # the bucket's own list
+        file = cmd[-1].split("/")[-1]
+        assert cmd[:-1] == ["gcloud", "storage", "ls", "-l"] and cmd[-1] == f"gs://b/runs/one-tree-1/artifacts/{file}"
+        return subprocess.CompletedProcess(cmd, 0, f"{there[file]}  2026-12-26T20:00:00Z  {cmd[-1]}\nTOTAL: 1 objects\n".encode() if file in there else b"")
+    monkeypatch.setattr(kit.subprocess, "run", gcloud)
+    text = steps.result(machine.dir, str(tmp_path))
+    assert f"DONE. For the exam: one-tree-{AT[-1]}.bps" in text and "NO EXAM" not in text and "NOT DONE" not in text
+    # A file that isn't there, or not whole, may be on the machine's disk alone: then it isn't done, and nobody may clean up.
+    last = f"one-tree-{AT[-1]}.bps"
+    for size in (there.pop(last) - 1, None):
+        there.update({} if size is None else {last: size})
+        text = steps.result(machine.dir, str(tmp_path))
+        assert f"NOT DONE: {last} can't be seen" in text and "NO `cleanup`" in text and "DONE. For" not in text
+        there.pop(last, None)
 
 
 @each
@@ -264,3 +282,23 @@ def test_the_time_and_the_price(tmp_path, f):
     assert AT[-1] < SPEED[f["form"]] * 198613 * seconds
     assert 0.55 < x["slowest"] * seconds / AT[-1] < 0.67                # the slowest run that no stop ends: `result` asks about its file (ENOUGH)
     assert 1.1 < x["slowest_start"] / x["slowest"] < 1.16 and x["slowest"] < 0.75 * SPEED[f["form"]] * 198613       # and no stop for a slow hour
+
+
+@pytest.mark.parametrize("how, status", [("saves", 75), ("deaf", -9)])
+def test_a_trainer_that_hangs_is_ended_and_the_next_start_goes_on(machine, how, status):
+    machine.cfg["training"]["quiet"] = 1
+    env = {"FAKE_PLACES": MC.places("six"), "FAKE_TIES": W.TIES, "FAKE_HANG": how}
+    r = machine.run(**env)
+    assert r.returncode == 1 and f"the trainer exited with status {status}" in r.err and "SIGTERM" in r.err and ("SIGKILL" in r.err) == (how == "deaf")
+    r = machine.run(**env)          # the supervisor's next start
+    assert r.returncode == 0, r.err
+    s = machine.read("summary")
+    assert s["complete"] and s["outcome"]["end"] == "trained" and s["points"]["at"] == AT and s["points"]["cut"] == []
+
+
+def test_the_plan_waits_a_quarter_of_an_hour_for_a_word_of_the_trainer(machine):
+    assert "quiet" not in machine.cfg["training"] and J.QUIET == 900
+    for x in (0, -1, "900"):
+        machine.cfg["training"]["quiet"] = x
+        with pytest.raises(J.Refused, match="training.quiet"):
+            J.check_config(machine.cfg)

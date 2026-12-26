@@ -30,7 +30,7 @@ RAISES = "a/3x,1.25,2,a/2.25x,1.1,a/a"        # re-raises of 3 times, 1.25 and 2
 SIX = f"pre_hu=2.5x+1.5l,6x+1.5l,{RAISES} pre_mw=2.5x+1.5l,6x+1.5l,{RAISES} open_sb=3x+1.5l,6x+1.5l,a {AFTER}"
 # Before the flop, on the flop, turn and river: how many bets, calls and folds have a number for each card group there. Counted by
 # engine/crates/abstract_game/examples/shared_sizes.rs, one_tree/counts.txt. Before the flop there are always 169 groups.
-ACTIONS = {"six": (2755635, 719825, 6096766, 20919074)}
+ACTIONS = {"six": (2755635, 719825, 6096766, 20919074), "wide": (1231839, 4429386, 15236550, 36191780)}
 # The two machines of Google's that a form can train on, us-central1, Spot, page read 24 and 25 December 2026, and what goes with each.
 SMALL = {"MACHINE_TYPE": "c4a-highcpu-64", "SPOT_PRICE_PER_HOUR": "1.445888", "STANDARD_PRICE_PER_HOUR": "2.42432", "DISK_SIZE_GB": "350",
          "DISK_IOPS": "7200", "DISK_THROUGHPUT_MBPS": "1800", "BUDGET_MARGIN_MINUTES": "30", "FINAL_UPLOAD_SECONDS": "1800"}
@@ -64,8 +64,6 @@ def of(f: dict) -> dict:
 
 def places(name: str, groups: int = 200) -> int:
     """How many numbers the tree has with so many card groups after the flop. big-tree has 8,250,834,215."""
-    if name == "wide":
-        return N.SLOTS["wide"]      # counted with 200
     before, *after = ACTIONS[name]
     return 169 * before + groups * sum(after)
 
