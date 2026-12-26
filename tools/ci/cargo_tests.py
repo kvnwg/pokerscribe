@@ -13,9 +13,9 @@ Building is as much work as testing: every program is linked with the whole engi
 it, about 15 seconds of one core each. Cargo chooses tests by name alone, whatever their crate, so
 a file's name decides (`place`):
 
-    1  the longest of the search crate's tests/NAME.rs, those in HEAVY
+    1  the longest files, those in HEAVY: four of the search crate's and one of the council's
     2  the search crate's others
-    3  the council's and the exam's
+    3  the council's others and the exam's
     4  every crate's unit tests, the documentation's, the cfr crate's files, and the examples
     5  every other file, and every name that several crates have
 
@@ -51,14 +51,15 @@ ALONE = {
 PARTS = 5                   # as many as rust.yml's matrix has; a test compares the two
 UNITS = 4                   # the part with the unit tests, the documentation's tests and the examples
 
-# Part 1's files of the search crate.
-HEAVY = {"adapt", "agent", "hidden_info", "preflop"}
+# Part 1's files.
+HEAVY = {("search", "adapt"), ("search", "agent"), ("search", "hidden_info"), ("search", "preflop"),
+         ("council", "strategy")}
 
 # Started first, the longest first, so none is left running by itself at the end. Only the order
 # depends on this list: a program that isn't on it runs too.
 LONGEST = [
-    ("search", "adapt"), ("search", "agent"), ("search", "preflop"), ("search", "hidden_info"),
-    ("council", "strategy"), ("council", "paper"), ("exam", "reads"), ("exam", "forks"),
+    ("search", "adapt"), ("council", "strategy"), ("search", "agent"), ("search", "preflop"),
+    ("search", "hidden_info"), ("council", "paper"), ("exam", "reads"), ("exam", "forks"),
     ("council", "second"), ("exam", "holes"), ("council", "pays"), ("council", "people"),
     ("search", "both"), ("search", "six_preflop"), ("search", "table_leaf"), ("search", "valuedata"),
     ("search", "phase9"), ("search", "quality"), ("search", "multi_resolve"), ("search", "multi_turn"),
@@ -109,7 +110,7 @@ def place(kind, name, crates):
     """The part of a test program, by its name and the crates that have a test file of that name."""
     if kind != "test":
         return UNITS
-    if name in HEAVY:
+    if HEAVY & {(crate, name) for crate in crates}:
         return 1
     if crates == {"search"}:
         return 2
@@ -264,7 +265,7 @@ def main():
                                          cwd=ENGINE, stdout=subprocess.PIPE, check=True).stdout)
     expected = known(metadata, a.part)
     everything = known(metadata, None)
-    lost = (ALONE | set(LONGEST) | {("search", name) for name in HEAVY}) - set(everything)
+    lost = (ALONE | set(LONGEST) | HEAVY) - set(everything)
     if lost:  # a renamed program would otherwise quietly lose its place, ALONE's above all
         sys.exit(f"No such test program, correct the lists in tools/ci/cargo_tests.py: {sorted(lost)}")
     programs = built(build(a.part, expected))
