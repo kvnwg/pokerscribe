@@ -211,13 +211,13 @@ The fourth command ends with "machine 1/2: ALL DONE". Commit the folder `docs/re
 1. **`"against"` and `"second's own test"` go in as a commit of their own each,** one line, before anybody reads a row, and the page names the commit and its time (the reviewer's wish). The program refuses a line that isn't committed or came together with another one. They go into the copy that reads; the machines stay where they are.
 2. **The new gate's bot gets a word of caution on the page:** nobody has tried to fool its notes. It needs that test for itself before it can become our best bot (the reviewer's wish).
 3. **Whom `D` has to beat is settled by `C`'s last page alone** (the manager, 14:00 UTC): `C` if it passes there, the bot without search if it doesn't. It isn't a new rule, only one open place less. The owner gave the word in advance, at 12:53 UTC, before any row of `D` existed: the thinking bot becomes the best bot if it passes its exam. So nobody's yes is left that could be given with an eye on `D`'s figures.
-4. **So the first page is printed whole for both cases,** if `C`'s last page isn't there yet. Nobody chooses between them. The last page is never read before `"against"` is written.
+4. **The first page is read against the bot without search** if `C`'s last page isn't there yet (the manager, 14:49 UTC, as the reviewer asks; before that I had planned to print it for both cases). What `D` wins more than `C` stands on it as a table beside the exam and decides nothing. The last page is never read before `"against"` has been written anew, after `C`'s last page.
 
 **The review of the reading is done** (`REVIEW.md`, 14:10 UTC): nothing lets a bad bot through, and the rows may be opened once three lines are written and pushed. They are, before anybody has opened a row:
 
 | The reviewer asks for | Where it stands |
 | --- | --- |
-| Whom `D` has to beat when its page is read in two steps: the bot without search on the first page, because `C` hasn't passed; `C`'s last page is read before `D`'s last one and decides, whatever `D`'s first page looked like | Here, and at the top of the page that the program prints. **The first page still shows both cases, and its word is the first case's, against the bot without search.** "Failed for good" against `C` counts only if `C` passes |
+| Whom `D` has to beat when its page is read in two steps: the bot without search on the first page, because `C` hasn't passed; `C`'s last page is read before `D`'s last one and decides, whatever `D`'s first page looked like | Here, in the settings since commit 2f9601660, and on the page that the program prints |
 | `"against"` and the gate's own test as commits of their own, named on the page | The program refuses anything else |
 | `C`'s sitting in `"tries before"` | A commit of its own, right before this one |
 

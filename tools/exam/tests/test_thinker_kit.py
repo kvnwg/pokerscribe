@@ -509,15 +509,15 @@ def test_the_first_page_can_say_no_and_never_yes(cfg):
 
 @pytest.fixture
 def two(cfg, monkeypatch):
-    """The settings of the exam with a rival, D's, with both switches off."""
+    """The settings of the exam with a rival, D's, with both switches off, and what came in after the first hand as it was before."""
     monkeypatch.setenv("EXAM", "D")
-    return {**K.settings(), **dict.fromkeys(K.BESIDE), "patch": None, "second": None}
+    return {**K.settings(), **dict.fromkeys(K.BESIDE), "patch": None, "second": None, "against": None, "tries before": [], "second's own test": None}
 
 
 def test_with_a_rival_both_sit_on_the_same_cards(two, tmp_path, monkeypatch):
     monkeypatch.setenv("W", str(tmp_path))
     seeds = {"deals": 1000, "players": [1, 2], "people": 3}
-    assert (two["candidate"], two["rival"], two["against"], two["judging"]["deals"]) == ("D", "C", None, 1319791)
+    assert (two["candidate"], two["rival"], K.settings()["against"], two["judging"]["deals"]) == ("D", "C", "council", 1319791)
     for name, part in K.parts(two).items():
         c = K.command(two, part, 0, 4, seeds, "forks", 4)
         arms = dict(zip(K.names_of(two, part), c[c.index("--arms") + 1].split(",")))
@@ -587,7 +587,7 @@ def test_the_patch_sits_in_the_candidate_and_in_nobody_else_until_todays_best_ha
 def test_without_a_rival_the_same_settings_give_the_first_exams_page(two, tmp_path, monkeypatch):
     """If C's own page refuses it, C doesn't sit: the bot without search is today's best then, and nothing has to be written down."""
     monkeypatch.setenv("W", str(tmp_path))
-    alone = {**two, "rival": None, "tries before": []}
+    alone = {**two, "rival": None}
     for more in ({}, {"second": "raises=average"}, {"patch": "candidate"}):
         cfg = {**alone, **more}
         assert K.names_of(cfg, K.parts(cfg)["formula-1"]) == ["council", "both", *["second"] * ("second" in more), *["still"] * ("patch" in more), "same", "cut"]
@@ -713,6 +713,10 @@ def test_before_its_settled_who_todays_best_is_the_first_page_is_whole_for_each_
     assert "In this case today's best is `C`." in one and "In this case today's best is the bot without search." in other and "Written into the settings" not in text and text.count("it is read on the last page alone") == 2
     with pytest.raises(SystemExit, match='"against" in the settings'):
         K.page(whole, got)
+    # Written down for the first page, it says until when.
+    text = K.page({**whole, "against": "council"}, got, True, {"against": "commit abc"})
+    assert "On this first page today's best is the bot without search, because `C` hasn't passed its own exam yet (commit abc)" in text and "it alone decides whom that one is held against" in text
+    assert "ready to adopt, strangers missing" in text and "Beside the exam, what this bot wins more than `C`" in text
 
 
 def test_failed_for_good_against_the_bot_without_search_is_final(two):
