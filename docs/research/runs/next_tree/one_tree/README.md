@@ -148,7 +148,7 @@ Spent so far of the audit's $170: about $23. Of the $30 in it for the faster tra
 
 **How the small form can't hurt the run** (each point has a test):
 
-- **It comes last.** It starts only when the run has ended as `done` and the supervisor has seen every checkpoint and every big file in the bucket. If one is missing, it doesn't start.
+- **It comes last.** It starts only when the run has ended as `done`, after the last saved state has had its turn (10 minutes at the most, as before), and when the supervisor has seen every strategy file in the bucket. If one is missing, it doesn't start.
 - **It ends in time.** 15 minutes at the most, and never the last ten before the cap. With less than five minutes of room it doesn't start. The caps stay 6.50 and 7.50.
 - **It changes nothing if it fails.** The run ends as `done` in every case, the state's detail says why there is none, and its big files are deleted, so none of them keeps the machine or its disk.
 - **Not one different number.** `blueprint small check` asks every number of the file in the small form, and there must be as many as the tree has. Else nothing is kept.

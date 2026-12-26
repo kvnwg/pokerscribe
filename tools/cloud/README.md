@@ -206,8 +206,8 @@ How the trainer gets to the machine:
 - `TRAINER_CONFIG` is copied and passed as `--config`. `TRAINER_ARGS` adds arguments, such as
   `--threads 64`.
 - `TRAINER_LAST_ARGS` (optional): a last step, for something that is only nice to have, such as the
-  small form of a finished strategy file. Once the run is done and every checkpoint and file is in
-  the bucket, and before `state.json` says so, the trainer's program runs once more with these words
+  small form of a finished strategy file. Once the run is done, its checkpoints have had their
+  turn and every big file is in the bucket, and before `state.json` says so, the trainer's program runs once more with these words
   behind its command. It gets `TRAINER_LAST_MINUTES` (15) and never the last ten minutes before the
   cap; with less than five minutes of room it isn't started. What it writes goes to the bucket as the
   other files do. If it fails, is late, or a file doesn't get through, its big files are deleted, and

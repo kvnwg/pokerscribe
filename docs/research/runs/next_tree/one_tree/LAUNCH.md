@@ -89,10 +89,10 @@ caffeinate -i -t 36000
 6. **The kit:** `ONE TREE KIT: CLOSED`, and `five`'s whole dry run if the word is `five`. If the engine or the job's code has changed since the dry run's commit, first one more dry run (`dry_run/README.md`, "The last look"). This command shows it, and must print nothing. **Now it still names the first dry run and prints what came after it; the new run's commit comes in as soon as that has passed** (asked for at 11:42 UTC):
 
 ```bash
-cd ~/pokerscribe && git fetch -q origin && git diff --stat 3766daaef42a57dc97c97ec8dbf9d365e6841ff1 HEAD -- engine tools/{big_tree,cloud,fast_trainer,full_size,going_on,hands_file,multiway_guard.py,s1b_b,s1b_bp2,s1b_r0s} ':!engine/crates/play/*' ':!engine/crates/py/*' ':!tools/*/tests/*'
+cd ~/pokerscribe && git fetch -q origin && git diff --stat 3766daaef42a57dc97c97ec8dbf9d365e6841ff1 HEAD -- engine tools/{big_tree,cloud,fast_trainer,full_size,going_on,hands_file,multiway_guard.py,s1b_b,s1b_bp2,s1b_r0s} ':!engine/crates/play/*' ':!engine/crates/py/*' ':!tools/*/tests/*' ':!*.md'
 ```
 
-`bad object` means that git doesn't have the dry run's commit: `git fetch origin claude/next-tree-1`, then again. What the command leaves out (the home bot, the Python door, the kit's tests) isn't built or run on the rented machine.
+`bad object` means that git doesn't have the dry run's commit: `git fetch origin claude/next-tree-1`, then again. What the command leaves out (the home bot, the Python door, the kit's tests, texts) isn't built or run on the rented machine.
 
 **B1. Launch. This spends the money.** For `five`:
 
