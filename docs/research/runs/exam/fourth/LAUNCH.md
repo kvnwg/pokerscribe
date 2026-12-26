@@ -40,7 +40,7 @@ cd ~/pokerscribe && python3 docs/research/runs/exam/fourth/prepare.py people "th
 **C. The check and the pull request.** The tests take about a minute. They stay green with the page filled, with and without the sealed people.
 
 ```bash
-cd ~/pokerscribe && .venv/bin/python -m pytest tools/exam/tests/test_fourth.py tools/exam/tests/test_people_first.py && git add docs/research/runs/exam/fourth/settings.json && git commit -m "The fourth exam's settings: the council that its own job chose" && git push -u origin fourth-exam-settings
+cd ~/pokerscribe && .venv/bin/python -m pytest tools/exam/tests/test_fourth.py tools/exam/tests/test_people_first.py && git add docs/research/runs/exam/fourth/settings.json && git -c gc.auto=0 -c maintenance.auto=false commit -m "The fourth exam's settings: the council that its own job chose" && git push -u origin fourth-exam-settings
 ```
 
 On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second`, `~/.config/pokerscribe/cloud-s1b-bp2-a0.env`.

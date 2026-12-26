@@ -1,11 +1,15 @@
 # The full search, faster, with the same answers
 
-**SAME ANSWERS: 0 of 1,161 decisions differ, 26 December 2026, 12:34 UTC.** 460 hands of the full search, old engine against new, both files, every answer compared byte by byte. On 8 practice hands it is 5 to 6 times faster; the clock over 240 other hands is running.
+**SAME ANSWERS, 4.5 TIMES FASTER. 0 of 1,760 decisions of the full search differ, 26 December 2026, 13:42 UTC.** Old engine against new, two files, every answer compared byte by byte. An exam that would take 12.6 hours takes 2.8.
 
-| Alone on the machine, one core, the repository's own release build | Old engine | New engine | Times faster |
+| Every core busy with its own hands, as in an exam; the repository's own release build | Old engine | New engine | Times faster |
 |---|---:|---:|---:|
-| Lab file, 20 card groups: 5 hands, 12 decisions | 120.4 s | 19.4 s | 6.2 |
-| Outside bot's small file, 200 groups like big-tree: 3 hands, 7 decisions | 70.7 s | 14.3 s | 4.9 |
+| **Lab file, 20 card groups: 200 hands**, core seconds a hand in which it thinks | 20.6 | 4.6 | **4.5** |
+| A decision it solves (415): middle, 95 of 100, 99 of 100, longest | 7.5, 28.4, 32.2, 47.0 s | 1.8, 6.1, 9.6, 11.9 s | |
+| **Outside bot's small file, 200 groups like big-tree: 38 hands**, core seconds a hand in which it thinks | 18.7 | 4.1 | **4.6** |
+| A decision it solves (88): middle, 95 of 100, 99 of 100, longest | 6.6, 25.1, 32.6, 32.6 s | 1.4, 5.6, 9.9, 9.9 s | |
+
+By street: the flop 4.3 to 4.4 times, the turn 4.6 to 5.0 times, the river the same (0.1 s). No flop or turn decision got less than 1.3 times faster. Alone on the machine, one core, the 8 practice hands: 120.4 s to 19.4 s (6.2 times) and 70.7 s to 14.3 s (4.9 times).
 
 **Is it the same bot?** Old and new engine asked the same questions, every answer compared byte by byte:
 
@@ -17,6 +21,8 @@
 | The same, outside bot's file | 60 | 154 | **0** |
 | **Old against new, full search, lab file** | 400 | 1,007 | **0** |
 | **Old against new, full search, outside bot's file** | 60 | 154 | **0** |
+| The hands of the clock, full search, lab file | 200 | 508 | **0** |
+| The hands of the clock, full search, outside bot's file | 38 | 91 | **0** |
 
 The river has its own solver, which this work didn't touch: today's bot that thinks on the river alone gets no faster and doesn't change.
 
@@ -86,7 +92,15 @@ Each step is measured alone, and must answer the same as the engine before it.
 
 - **Same answers.** 400 hands of six copies of the lab file (seed 1,319,781; 1,007 decisions) and 60 of the outside bot's file: the old and the new engine are asked at every decision of the seat, and every hand's chances are compared bit by bit (`think_clock play`, then `compare`). A step that promises the last bit must have
   **0 differences**. Beside it stays the old loop as the reference in the crate's own tests.
-- **The clock.** 200 other hands (seed 1,319,782), old and new one after the other on one core, with nothing else running. Reported: core seconds a hand, p50, p95 and p99 of a decision, for both files.
+- **The clock.** 200 other hands (seed 1,319,782), old and new one after the other on one core, with nothing else running (changed, see "What changed in the plan"). Reported: core seconds a hand, p50, p95 and p99 of a decision, for both files.
 - Where a step may move an answer inside the stop: the same test, with the farthest a hand's play moved, and how much a best reply wins from both.
 
 **Listed trade-off (safeguard 1):** none for steps 1 to 3, the answers are the same. Step 4 would need its own line here first.
+
+## What changed in the plan
+
+- **The clock ran on all four cores**, each with its own hands and one thread, the two engines one after the other, nothing else running. On one core the old engine alone would have needed hours, and an exam's machines are full too. The one-core figures are those of the 8 practice hands.
+- **38 hands of the outside bot's file in the clock, not 200.** The first run hung at two of 40 hands and was started again without them, for both engines.
+- **Why they hung, an old bug, repaired here:** in the test hands our seat's moves come from the file. When its own bet has a size that the solve doesn't have, and a raise comes back, the second solve of that street fails ("a frozen strategy does not fit its node") and the file plays on. That failure was
+  remembered nowhere, so every hand asked there solved again. The clock program asks all 1,326 hands. In play it cost one solve too many. Now a failed solve is remembered like one that was cut short. The answers are the same. **When it bites:** only if somebody other than the searcher
+  made our move, with a size the solve lacks: the council, for example. It didn't happen once in 600 hands with the lab file, where all sizes are known to the solve. The search is then off for the rest of that street, as before; that part isn't changed.

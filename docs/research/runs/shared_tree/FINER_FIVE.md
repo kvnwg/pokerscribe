@@ -103,7 +103,7 @@ Sets, seeds, sizes, the rule and the one reading stay as they are. Only the plac
 - **The error will be about 0.10 (estimated).** A true gain of 0.3 then passes seven times in ten, one of 0.2 three times in ten. From the known step, the finer cards should be worth between 0.03 and 0.4, depending on how fast the gain dies down. **So "none" is a likely answer, and it would mean "probably less than 0.3", not "worth nothing".**
 - **Three rows are asked at once.** If finer cards are worth nothing, the chance that one passes by luck is under 2%.
 - **From the small tree to `five` is a step of faith.** The cards and the practice are like the real thing, the bets aren't: `five` has more sizes after the flop, so telling hands apart may be worth more there. The size of the gain can't be carried over, only which street pays.
-- **No attacker plays.** Whether finer cards give a learner more is left to the exam of the full-size file.
+- **No attacker plays.** Whether finer cards give a learner more is left to the exam of the full-size file. (Since 14:40 UTC the kit's author measures it for fcpa6 with the same small tree and cards, `../next_tree/finer_attack/` on `claude/next-tree-1`. Lab files with 60 groups gave him 3 to 4 more than those with 36. It is one more figure beside this answer and doesn't change the rule.)
 - **The full-size price and memory** of a row with finer cards have to be tried by the kit's dry run again.
 
 ## One more figure, which decides nothing (asked by the manager, 12:29 UTC)
@@ -167,6 +167,13 @@ On machine 2, with the known step:
 M=2 SETS=1 KNOWN=1 setsid nohup bash docs/research/runs/shared_tree/finer_five.sh > ~/finer-five.txt 2>&1 < /dev/null &
 ```
 
- On machines 2 and 3 the leftover games of `six`, which no rule reads, are stopped for this and go on at the very end. The rows go unread to `claude/next-tree-lines-$M`, folder `shared_tree/lines/fine-$M`.
+- **If machine 2 already runs without `KNOWN=1`** (it started at 13:10:49, a minute before this line was pushed): let it go on. When its branch says "set 1 of 1 played", stop the program there, pull, and start the line above. It skips what is done and adds the known step.
+- **The card tables of `flopturn` and `flopriver`** couldn't be compared on machines 2 and 4, because my sums came later than their build. This says it afterwards, at any time, and must print nothing (pull first):
+
+```
+cat ~/next-tree-lab/fine/tables/flop{turn,river}/sums | grep -vxFf docs/research/runs/shared_tree/finer_five.txt
+```
+
+On machines 2 and 3 the leftover games of `six`, which no rule reads, are stopped for this and go on at the very end. The rows go unread to `claude/next-tree-lines-$M`, folder `shared_tree/lines/fine-$M`.
 
 Seeds: 1,319,821 to 1,319,840, "five-finer-cards" in `docs/research/seeds.json`. 821 to 828 are the trainings (two a machine), 831 to 838 their games, 840 trials, which are never counted.

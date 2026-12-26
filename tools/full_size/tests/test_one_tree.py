@@ -4,6 +4,7 @@ in test_weak_seats.py and test_next_tree.py."""
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -621,3 +622,29 @@ def test_the_check_before_the_launch_starts_from_the_newest_last_look(tmp_path):
     (here / "engine/crates/cfr/a.rs").write_text("not committed")
     assert asked()[0] == 1
     assert asked("six")[0] == 1
+    git("checkout", "-q", "--", ".")
+    look(f"T THE LAST LOOK HAS PASSED: five, commit {new}\nT THE LAST LOOK HAS PASSED: finer, commit {new}\n")
+    assert asked("finer") == (0, f"finer: NOTHING HAS CHANGED since the last look on {new}")
+    commit("tools/full_size/finer.py", "only finer cards load it")
+    assert asked()[0] == 0 and asked("finer")[0] == 1
+
+
+def test_no_git_command_for_the_mac_starts_gits_own_tidying():
+    """26 December 2026: two fetches in changed.sh had no switches. Git began to write 3.6 GB of packs anew, twice at once, and filled the Mac's disk
+    in a minute. Every command in these pages and scripts that can start it (fetch, pull, merge, commit) carries both switches."""
+    root = os.path.join(os.path.dirname(__file__), "..", "..", "..")
+    pages = ["docs/PLAY_OUR_BEST_BOT.md", "docs/research/runs/exam/fourth/LAUNCH.md", "docs/research/runs/next_tree/one_tree/LAUNCH.md",
+             "docs/research/runs/next_tree/one_tree/dry_run/changed.sh"]
+    for page in pages:
+        with open(os.path.join(root, page)) as f:
+            text = f.read()
+        found = [m.group(0) for m in re.finditer(r"\bgit(?: +-[cC] +\S+)* +(?:fetch|pull|merge|commit|rebase|gc)\b", text)]
+        assert found, page
+        assert all("-c gc.auto=0 -c maintenance.auto=false " in words for words in found), (page, found)
+
+
+def test_the_check_before_the_launch_runs_in_a_macs_old_bash():
+    """A Mac's bash is 3.2: with `set -u` it takes "${NAME[@]}" of an empty list for an unset name and stops. So no list in changed.sh is ever empty."""
+    with open(os.path.join(FOLDER, "dry_run", "changed.sh")) as f:
+        text = f.read()
+    assert "set -uo pipefail" in text and "OWN=()" not in text and text.count("OWN=(':!") == 2
