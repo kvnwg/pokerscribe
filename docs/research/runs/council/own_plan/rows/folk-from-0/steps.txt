@@ -1,0 +1,3 @@
+2026-12-26T12:02:29Z building
+2026-12-26T12:03:44Z practice at folk, never counted
+practice: no illegal move, 16 of 16 rows as on the first machine
