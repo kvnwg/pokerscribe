@@ -11,7 +11,7 @@
 - **The hole is still there: +207 is 41 bb/100 from each of our five seats.** What is left is before the flop: neither tree knows a first raise above 2.5 big blinds.
 - **The trick of betting one big blind instead of checking works against the bigger tree exactly as before.** The reading rule mends four fifths of it for both, for free.
 
-**To ask the same about another file, `six` above all: one command, [`FILES.md`](FILES.md).**
+**To ask the same about another file, `five` above all: one command, [`FILES.md`](FILES.md).**
 
 A lab test: it adopts nothing, launches nothing and changes no rule. The plan below was written at 05:53, before anything ran.
 
