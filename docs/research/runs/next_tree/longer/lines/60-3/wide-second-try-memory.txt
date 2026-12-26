@@ -1,0 +1,23 @@
+wide, second try, started 26 December 2026, 09:45:18 UTC (longer.sh of 6901c86b, G=60).
+09:47 to 09:51 UTC: limit 13.5 GB, huge pages off (they stay off), and a loop of mine that never had to move a page. From 09:51:32 UTC: hold.sh of 0e5167e0, 13 GB.
+
+second  GB in memory  GB squeezed  rounds a second since the line before
+360 10.47 0.0 10829
+660 11.5 0.0 10285
+960 12.13 0.0 10213
+1260 12.62 0.0 10724
+1560 12.43 0.53 9847
+1860 12.44 0.78 9592
+2161 12.64 0.82 9736
+2460 12.58 1.07 9572
+2760 12.54 1.28 9774
+
+2026-12-26T09:51:32Z holds /sys/fs/cgroup/memory/process_api/01a2b0f6-590c-7188-b98a-36c0760146e2/claude-code-bash/training at 13000000000 bytes, moves out from 12740000000 on
+2026-12-26T09:56:33Z used 11588210688, moved out 0 times, waited 0 times
+2026-12-26T10:01:35Z used 12221816832, moved out 0 times, waited 0 times
+2026-12-26T10:06:37Z used 12713738240, moved out 0 times, waited 0 times
+2026-12-26T10:11:42Z used 12523347968, moved out 2 times, waited 0 times
+2026-12-26T10:16:45Z used 12539916288, moved out 3 times, waited 0 times
+2026-12-26T10:21:49Z used 12740694016, moved out 5 times, waited 0 times
+2026-12-26T10:27:11Z used 12722438144, moved out 13 times, waited 0 times
+2026-12-26T10:32:15Z used 12643749888, moved out 15 times, waited 0 times

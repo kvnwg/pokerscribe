@@ -29,3 +29,4 @@
 {"full":false,"gb":11.91,"room_gb":3.69,"rounds":17258487,"seconds":1680.0,"squeezed_gb":1.12}
 {"full":false,"gb":11.91,"room_gb":3.68,"rounds":17896408,"seconds":1740.0,"squeezed_gb":1.18}
 {"full":false,"gb":11.91,"room_gb":3.66,"rounds":18520956,"seconds":1800.0,"squeezed_gb":1.23}
+2026-12-26T09:45:18Z train wide
