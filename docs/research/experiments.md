@@ -12972,6 +12972,7 @@ bets that ordinary people make small are honest. The narrower `tiny-bets` is jud
 | A learner, 100,000 hands, wins | 247 ± 19 | **110 ± 13** |
 | A learner, a million hands, wins | 488 ± 9 | **339 ± 6** |
 | The same with the reading rule `tiny-first` too | 372 ± 12 | **+11 ± 11** |
+| A learner with many sizes only before the flop, a million hands, wins | 389 ± 12 | **+20 ± 7** |
 | LBR6-wide-T, 22,000 deals, wins | 311.2 ± 4.4 | **176.7 ± 4.6** |
 | Three weak tables, 900,000 hands, against the plain file | | +0.10 ± 0.04 |
 | Among the outside bot, 1.2 million hands, against the plain file | | +0.11 ± 0.03 |
