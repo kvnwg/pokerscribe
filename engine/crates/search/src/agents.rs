@@ -239,6 +239,10 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
             Some(file) => over.read_by(file),
             None => over,
         };
+        let over = match &named.told {
+            Some(them) => over.told(strategy(them)?.strategy),
+            None => over,
+        };
         let over = match (live, base.leaves) {
             (false, _) => over,
             (true, Some(leaves)) => over.looking_on(leaves),

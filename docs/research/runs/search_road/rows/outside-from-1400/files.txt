@@ -1,0 +1,10 @@
+2026-12-25T22:45:21Z dev: card groups
+2026-12-25T22:50:35Z dev: trained
+2026-12-25T22:52:56Z base: card groups
+2026-12-25T22:53:08Z base: training FAILED
+2026-12-25T22:58:50Z base: card groups
+2026-12-25T23:32:05Z base: training FAILED
+2026-12-25T23:33:21Z base: card groups
+2026-12-26T00:14:07Z base: trained
+2026-12-26T00:14:07Z files.sh ended: base
+2026-12-26T01:50:20Z B: here

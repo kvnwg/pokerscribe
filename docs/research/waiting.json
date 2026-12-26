@@ -39,7 +39,7 @@
   },
   "night-look-read": {
    "what": "The long lab run on more bet sizes is read",
-   "happened": null
+   "happened": "2026-12-26"
   },
   "search-lab-read": {
    "what": "Full search on today's tree is read among strangers, in the lab",
@@ -106,13 +106,13 @@
    "name": "search-before-the-flop",
    "worth": "big",
    "what": "Answer bet sizes that ours never learned by search before the flop",
-   "figure": "a patch of learned answers beside big-tree wins +0.24 ± 0.06 among the outside bot (twice over 2.5 errors, 04:16 UTC on 26 December), a fifth of what there is to win (1.26); all of it in pots of two after a big re-raise (+0.42 ± 0.04). The search at the table won nothing in the lab",
+   "figure": "No. The patch of learned answers wins +0.29 ± 0.04 among the outside bot, but loses 0.22 ± 0.06 at one weak kind and 0.14 ± 0.06 among another strong stranger: most of the win was knowing one player. Search at the table won nothing in the lab. Only answers to very big raises go on (big-raises)",
    "where": "docs/research/runs/preflop_search/README.md on claude/trainer-average-1",
-   "state": "running",
+   "state": "done",
    "waits_for": [
     "new-base-file"
    ],
-   "who": "claude/trainer-average-1"
+   "who": "read on 26 December, 05:08 UTC"
   },
   {
    "name": "search-and-council",
@@ -130,8 +130,8 @@
    "name": "small-steps-from-the-file",
    "worth": "big",
    "what": "Move away from the file only a little, and only where it pays, instead of a new solution of the whole river",
-   "figure": "the audit's quick thinker, kept as a bad example, wins 3.13 ± 0.37 on big-tree among five of the outside bot, three times today's river search; against weaker strangers it lost before, and no attacker has met it on this file",
-   "where": "docs/research/runs/exam/thinker/results/ on claude/search-road-1",
+   "figure": "read in part (06:03 UTC, 26 December): today's river search without the moves that the file makes under 1% of the time (known=0.01) wins 1.80 ± 0.12 instead of 0.92 ± 0.16 among five of the outside bot, on fresh cards. No by its own line (+0.88 ± 0.10 more, +1 was asked), but worth having wherever search plays. The same rule on all three streets plays the deciding test's hands; the weak tables and the attackers are open",
+   "where": "docs/research/runs/anchored/README.md on claude/anchored-1",
    "state": "running",
    "waits_for": [
     "new-base-file"
@@ -142,7 +142,7 @@
    "name": "exam-for-a-searcher",
    "worth": "big",
    "what": "An exam that can judge a bot that thinks: few hands, so less luck per hand",
-   "figure": "Reviewed whole at 04:14 UTC on 26 December: go, with seven changes; the counting is right over 12 million hands. About 13 hours on ten free machines at $0. The owner has been asked",
+   "figure": "all seven points of the review are in (05:15 UTC, 26 December), the counting is checked over 24 million hands. About 11 hours on fifteen free machines at $0. The owner has been asked",
    "where": "docs/research/runs/exam/thinker/PLAN.md",
    "state": "running",
    "waits_for": [
@@ -165,12 +165,12 @@
   {
    "name": "wider-tree",
    "worth": "big",
-   "what": "A file that knows more bet sizes, with four times the training",
-   "figure": "-0.40 ± 0.15 at equal short training; the outside bot's lead is 1.23 ± 0.10",
-   "where": "docs/research/runs/next_tree/longer/PLAN.md",
+   "what": "A file that knows more bet sizes, trained once at full size",
+   "figure": "yes on all four lines (05:37 UTC, 26 December): after 160 minutes at equal card groups the bigger tree is +1.26 ± 0.11 ahead of today's among strangers, +0.31 ± 0.12 at weak tables, and wide-T wins 29.1 ± 3.7 less from it. The outside bot's lead over big-tree is 1.23 ± 0.10. A full-size training costs about $6 and needs the owner's yes; its plan is being written",
+   "where": "docs/research/runs/next_tree/longer/PLAN.md on claude/next-tree-1",
    "state": "running",
    "waits_for": [],
-   "who": "claude/next-tree-1"
+   "who": "claude/next-tree-1: the check of the result, learners against it, and the proposal, by 11:00 UTC on 26 December"
   },
   {
    "name": "two-files",
@@ -257,7 +257,7 @@
    "name": "one-week-bot",
    "worth": "middle",
    "what": "A bot that an AI builds alone in a few hours, against ours",
-   "figure": "sealed at 23:48 UTC on 25 December. So far (02:40 UTC, 26 December) level head to head (one of it among five of our file -0.40 ± 1.17), and at the learned weak table it wins 49.59 ± 2.32 against 43.74 ± 1.91 for our best bot; three more weak kinds and the long matches are being played",
+   "figure": "level head to head (-0.40 ± 1.17). After rake (5%, at most 3 blinds) our best bot is 6.4 ± 1.3 ahead over four weak kinds: +10.9 ± 3.1 at the folk, +25.5 ± 2.8 at amateur, -7.8 ± 2.1 at formula, -3.0 ± 2.4 at learned (05:59 UTC, 26 December). fcpa6 wins 102.3 ± 1.4 from it and 39.7 ± 2.7 from ours. The long tests are being played",
    "where": "docs/research/runs/week_bot/README.md",
    "state": "running",
    "waits_for": [],
@@ -267,7 +267,7 @@
    "name": "quick-bot",
    "worth": "big",
    "what": "What the one-week bot does better than ours, and whether its way of describing a hand gives a better file with more training",
-   "figure": "it learned for 90 minutes on 4 cores, ours for about 130 core hours, and they are level head to head. Not known yet: what an attacker wins from it",
+   "figure": "fcpa6 wins 102.3 ± 1.4 from five of it and 39.7 ± 2.7 from ours, wide-T 332 ± 6 and 339 ± 5 (05:15 UTC, 26 December). Its lead at formula is hands that our council folds before the flop (council-own-plan)",
    "where": "docs/research/runs/week_bot/README.md",
    "state": "running",
    "waits_for": [],
@@ -315,10 +315,20 @@
    "who": "claude/cheaper-safety-1 since 01:27 UTC on 26 December"
   },
   {
+   "name": "council-own-plan",
+   "worth": "big",
+   "what": "The council imagines us playing on by four simple plans; let our own file be a fifth",
+   "figure": "the hands before the flop that it folds and the one-week bot plays bring us 13.8 ± 3.1 per 100 hands at formula if our bot plays them, the council thinks -7.6 (05:34 UTC, 26 December); at amateur they bring nothing (+0.6 ± 4.1)",
+   "where": "docs/research/runs/week_bot/why/README.md on claude/week-bot-1",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/cheaper-safety-1 since 05:40 UTC on 26 December"
+  },
+  {
    "name": "opponents-who-adapt",
    "worth": "big",
    "what": "Players who learn our bot's habits during a session: no test of ours has any",
-   "figure": "Read in part (04:22 UTC, 26 December): somebody who learns only by playing against five of the file alone wins 247 ± 19 bb/100 after 100,000 hands and 568 ± 10 after ten million with any bet size, and never gets ahead with the file's own sizes. The whole bot with its council, and ordinary people who learn, are next",
+   "figure": "against five of the whole best bot somebody who learned from the file for 100,000 hands wins 30 ± 16 bb/100 (from the file alone 281 ± 15), and after ten million hands 427 ± 19 (588 ± 19) (05:07 UTC, 26 December). With the file's own sizes nobody gets ahead. Learning against the whole bot, five that think, and ordinary people who learn are next",
    "where": "docs/research/runs/adapting/README.md on claude/people-kind-1",
    "state": "running",
    "waits_for": [
@@ -327,10 +337,20 @@
    "who": "claude/people-kind-1 since 02:05 UTC on 26 December"
   },
   {
+   "name": "tiny-bets",
+   "worth": "big",
+   "what": "Bets much smaller than ours: the file reads the least bet as a third of the pot and folds a quarter of the time",
+   "figure": "ordinary people who bet one big blind instead of checking after the flop turn the file's +21.9 ± 0.8 bb/100 into -9.2 ± 0.7 (05:26 UTC, 26 December). A reading rule, tiny-check, exists since 05:33 UTC: in 100 practice sessions the trick then costs 4 ± 3 instead of 30 ± 3. 2,000 sessions, fresh learners, strangers and attackers are next",
+   "where": "docs/research/runs/adapting/README.md on claude/people-kind-1",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/people-kind-1 since 05:12 UTC on 26 December"
+  },
+  {
    "name": "big-raises",
    "worth": "big",
    "what": "Raises before the flop that are much bigger than ours: the file answers a raise to 6 blinds as if it were 2.5",
-   "figure": "nearly all of the learner's +568 bb/100 (114 from each seat) begins with such a raise; no gate sees it, because the attackers are compared with R+, which has the same hole. Knowing raises to 3 or 4 cost 1.38 ± 0.09 at weak tables, so only the big ones are learned",
+   "figure": "foreign sizes before the flop alone win 389 ± 12 bb/100 from five of the file, after it alone 257 ± 4, both 488 ± 9 (a million hands of learning). No gate sees it, because the attackers are compared with R+, which has the same hole. Knowing raises to 3 or 4 cost 1.38 ± 0.09 at weak tables, so only the big ones are learned",
    "where": "docs/research/runs/adapting/README.md on claude/people-kind-1",
    "state": "running",
    "waits_for": [],
@@ -504,10 +524,11 @@
    "what": "Other recipes for the card groups, or more of them, with the fast trainer",
    "figure": "under 1 by the audit; another recipe at full size was 0.73 ± 0.13 worse, one seed",
    "where": "docs/research/runs/exam/after2/RESULTS.md, line 71; docs/research/runs/outside_bot/WHY_AND_WHAT_NOW.md",
-   "state": "waiting",
+   "state": "running",
    "waits_for": [
     "night-look-read"
-   ]
+   ],
+   "who": "claude/next-tree-1, first part: what the number of card groups does to today's tree (since 05:44 UTC on 26 December)"
   },
   {
    "name": "trainer-more-per-round",
@@ -515,10 +536,11 @@
    "what": "Several boards or opposing hands a round in the trainer",
    "figure": "not measured; the fast trainer's speed-up shrinks from 23 times to about 4 with 200 card groups",
    "where": "docs/research/runs/trainer_average/RESULTS.md, lines 63 to 65",
-   "state": "waiting",
+   "state": "running",
    "waits_for": [
     "night-look-read"
-   ]
+   ],
+   "who": "claude/trainer-average-1 since 05:48 UTC on 26 December"
   },
   {
    "name": "credit-that-grows",

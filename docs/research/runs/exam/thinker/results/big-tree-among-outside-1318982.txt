@@ -1,0 +1,18 @@
+# Rule 9: `thinker` with big-tree-small (sha256 05a2ae68...) in the seat among five of the outside bot (small file, sha256 5f436fba...).
+# Seed 1,318,982, table numbers 0 to 499, 1,000 hands each, 300 pairs. Programs: claude/exam-thinker-1 at aa28c576c, match.sh of claude/search-road-1. 2026-12-26T02:06:19Z outside:0:500 2026-12-26T02:18:37Z done: outside:0:500 
+# python3 docs/research/runs/exam/thinker/read.py thinker,same FILE
+500,000 hands, 500 table numbers
+thinker: 1.515 decisions a hand, 0.402 forks, 0.001 s thinking, 0.005 s play-outs, 0 odd
+  chips                           +3.39 ±  1.24  z   +2.7   spread  8.80 bb a hand, ±0.5 takes  3,099,520 hands       0.7 core hours
+  own hand averaged               +2.96 ±  0.73  z   +4.1   spread  5.14 bb a hand, ±0.5 takes  1,058,612 hands       1.6 core hours  (play-outs alone 0.38)
+    minus the chips -0.43 ± 1.03
+  all hands averaged              +3.13 ±  0.37  z   +8.5   spread  2.60 bb a hand, ±0.5 takes    270,026 hands       0.4 core hours  (play-outs alone 0.46)
+    minus the chips -0.25 ± 1.18
+    flop       -0.20 ± 0.12
+    turn       +0.18 ± 0.18
+    river      +3.15 ± 0.30
+same: 0.499 decisions a hand, 0.000 forks, 0.000 s thinking, 0.000 s play-outs, 0 odd
+  chips                           +0.00 ±  0.00  z   +0.0   spread  0.00 bb a hand, ±0.5 takes          0 hands       0.0 core hours
+same minus thinker
+  chips                           -3.39 ±  1.24  z   -2.7   spread  8.80 bb a hand, ±0.5 takes  3,099,520 hands
+  all hands averaged              -3.13 ±  0.37  z   -8.5   spread  2.60 bb a hand, ±0.5 takes    270,026 hands
