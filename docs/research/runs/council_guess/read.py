@@ -5,7 +5,7 @@
     python read.py rule FOLDER           the rule on README.md, once, when all of it is there
     python read.py when FOLDER           the same gain by part of the session, and how often the council was open
     python read.py speed FOLDER          how long it took and how much the figures spread, for the plan; no average is shown
-    python read.py same A B              whether two files of rows hold the same rivers with the same values
+    python same.py A B                   whether two files of rows hold the same rivers with the same values
 
 All figures in big blinds per 100 hands, one standard error after the ±, by session.
 """
@@ -99,14 +99,6 @@ def speed(folder):
         print(line)
 
 
-def same(a, b):
-    a, b = ([json.loads(line) for line in open(p) if line.strip()] for p in (a, b))
-    keep = lambda rows: [(r["number"], r["ways"], [(x["deal"], x["pot"], x["values"]) for x in r["rivers"]]) for r in rows]
-    good = bool(a) and keep(a) == keep(b)
-    print(f"{sum(len(r['rivers']) for r in a)} rivers, " + ("all as on the first machine" if good else "OTHER THAN ON THE FIRST MACHINE: stop and tell the manager"))
-    sys.exit(not good)
-
-
 if __name__ == "__main__":
     what, *rest = sys.argv[1:] or ["?"]
-    {"whole": whole, "rule": rule, "when": when, "speed": speed, "same": same}.get(what, lambda *_: sys.exit(__doc__))(*rest)
+    {"whole": whole, "rule": rule, "when": when, "speed": speed}.get(what, lambda *_: sys.exit(__doc__))(*rest)

@@ -115,6 +115,13 @@ PART=gut FROM=3000 TO=3100 bash docs/research/runs/council_guess/helper.sh      
 python3 docs/research/runs/council_guess/read.py rule docs/research/runs/council_guess/rows
 ```
 
+On another machine, from your own checkout (the rows land there, in `docs/research/runs/council_guess/rows/`):
+
+```text
+git fetch origin claude/cheaper-safety-1 && git worktree add --detach ~/council-guess origin/claude/cheaper-safety-1
+PART=formula setsid nohup bash ~/council-guess/docs/research/runs/council_guess/helper.sh > ~/council-guess.txt 2>&1 < /dev/null &
+```
+
 `PART` is `formula`, `amateur`, `learned`, `gut` or `folk`. The first start needs the bot's file in `~/bots/big-tree/`, 10 minutes to build and one practice session. The same command goes on after a stop. **Commit `rows/` unread.**
 
 **How long, on four cores** (from one practice session a table on a machine that was busy with the exam, so rather too much): `formula` 1.1 hours, `amateur` 1.4, `learned` 1.1, `gut` 1.2, `folk` 1.0. All on one machine: about 6 hours.

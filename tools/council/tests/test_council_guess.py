@@ -9,6 +9,9 @@ HERE = Path(__file__).resolve().parents[3] / "docs/research/runs/council_guess"
 spec = importlib.util.spec_from_file_location("council_guess_read", HERE / "read.py")
 G = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(G)
+spec = importlib.util.spec_from_file_location("council_guess_same", HERE / "same.py")
+S = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(S)
 
 WAYS = ["file", "guess", "truth", "posterior", "posterior+0.2", "council", "council+guess", "council+truth", "truth-open", "council+posterior", "posterior-open", "council+posterior+0.2",
         "posterior+0.2-open"]
@@ -58,8 +61,8 @@ def test_two_machines_are_held_against_each_other(tmp_path):
     a.write_text(json.dumps(session(3000, 0.1)))
     b.write_text(json.dumps(session(3000, 0.1) | {"seconds": 1.0}))
     with pytest.raises(SystemExit) as good:
-        G.same(a, b)
+        S.same(a, b)
     b.write_text(json.dumps(session(3000, 0.2)))
     with pytest.raises(SystemExit) as bad:
-        G.same(a, b)
+        S.same(a, b)
     assert (good.value.code, bad.value.code) == (False, True)

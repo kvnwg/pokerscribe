@@ -19,7 +19,7 @@ K=${K:-}; for k in "$HOME"/*/k200 "$HOME"/*/cards/k200 "$L/k200"; do [ -z "$K" ]
 export TABLES=$K
 # One practice session, never counted, against the first machine's.
 [ -s "$L/practice/$PART.jsonl" ] || { log "practice at $PART, never counted"; SEED=${PRACTICE:-1319200} bash "$HERE/run.sh" "$L/practice" 2990 1 0 "$PART" || exit 1; }
-python3 "$HERE/read.py" same "$L/practice/$PART.jsonl" "$HERE/known/$PART.jsonl" 2>&1 | tee -a "$L/steps.txt"; [ "${PIPESTATUS[0]}" = 0 ] || exit 1
+python3 "$HERE/same.py" "$L/practice/$PART.jsonl" "$HERE/known/$PART.jsonl" 2>&1 | tee -a "$L/steps.txt"; [ "${PIPESTATUS[0]}" = 0 ] || exit 1
 to=$HOME_REPO/docs/research/runs/council_guess/rows; mkdir -p "$to"
 for ((n = ${FROM:-3000}; n < ${TO:-3200}; n += 10)); do
   bash "$HERE/run.sh" "$L/rows/$n" "$n" 10 "${CARDS:-1319883}" "$PART" > "$L/run.log" 2>&1 || { log "$PART $n FAILED: $(tail -c 300 "$L/run.log")"; exit 1; }
