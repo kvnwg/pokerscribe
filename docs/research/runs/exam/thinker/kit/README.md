@@ -26,6 +26,17 @@ In plain words: this folder lets ten small free computers sit one exam together.
 | Our two strangers' files on the machines that play `small-...`, `second-...`, `alone-small-...`, `alone-second-...`: `ae30338d` (0.4 GB) and `d6ae6db9` (5.9 GB, or a small form with its own sha256) | The manager, they lie in the bucket | All other parts can play first. If they never come, the names go out of `settings.json` before the first hand, and the best verdict is "ready to adopt, strangers missing" |
 | Seeds: a block of 30 for the deals, one for each part, and two seeds of weak players from the judging range, the next free ones (1,316,725 and 1,316,726) | The manager registers them on the owner's yes | Nothing plays as judging |
 
+## The practice on `big-tree`, about 40 minutes on one machine
+
+It needs `big-tree`'s file and nothing else. Practice seeds, never counted. From the repository's root:
+
+```text
+PRACTICE=1 SMALL=4 PART="copies-1 formula-1 amateur-1 learned-1 alone-copies-1 fcpa6 wide-t check-bad check-weak" bash docs/research/runs/exam/thinker/kit/kit.sh
+python3 docs/research/runs/exam/thinker/kit/kit.py times
+```
+
+Then commit `kit/rows-practice/`. Its times set the hours of each part, and nothing else is taken from it.
+
 ## One machine, step by step
 
 1. `big-tree`'s locked copy at `~/bots/big-tree/strategy.bps`, and what else `kit.py plan` names for the part.
