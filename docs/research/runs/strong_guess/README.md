@@ -95,7 +95,19 @@ The outside bot's table, the same 410 rivers, bb/100 with the hands the outside 
 - The softer forms are no way out: even at 10% most of the rule's price stays.
 - "Outright" counts the pot he comes for, so only the differences say something about our play.
 
-## The confirming seed (written 07:50 UTC, widened 08:30 UTC, before any of its hands; it plays after the split)
+## Where the last 24% come from (written 08:55 UTC, before a figure)
+
+`only=raises` still leaves an attacker 24% of the holes. Two cuts, on the first 100 table numbers of the same seed at the outside bot's table:
+
+- **By our spot:** the rule put on at one spot alone (`at=`): we are first to act, we were checked to, we face a bet of up to a third of the pot, of about the pot, of more, or we were raised. How much of the 24% comes back with each?
+- **By his bet:** he may use only one kind of bet size (up to a third of the pot, up to 1.1 pots, more). He also gets bets of 0.2, 0.33 and 2 pots that our file doesn't know.
+
+What I expect: more than half comes from the two spots where nobody has bet yet. There the file has many hands that it never bets, so he knows that our check holds them and that he may check or bet behind for free. Rare raises
+over his bet should count for less than a third. By size I expect the usual bets first and the tiny ones second, since a tiny bet can only be punished by a raise.
+
+**It is one thing** if one spot or one size makes up more than half. Then the cheap rule is to leave our rare moves free just there, and I count at the five tables what that costs. If no spot reaches a third, there is no cheap rule and I say so.
+
+## The confirming seed (written 07:50 UTC, widened 08:27 UTC, before any of its hands; it plays after the split)
 
 Seed 1,319,221, the same five tables, 9,000 hands each. Three questions, each read once:
 
@@ -172,7 +184,7 @@ this small table is a fair stand-in. Figures: bb/100 won over today's guess.
 | Only raises of a size it doesn't know | +0.36 ± 0.23 | (there are none) |
 | No move, but the 20% taken away | +0.08 ± 0.38 | +0.10 ± 0.25 |
 
-One bot in all five other seats; one standard error. The outside bot's table is half done: it waits while the library's files are trained, then goes on to its full length.
+One bot in all five other seats; one standard error. The outside bot's table was stopped at half its length: its answer was clear, and the machine was needed.
 
 **What it says:**
 
