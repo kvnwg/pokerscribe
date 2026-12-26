@@ -304,10 +304,13 @@ def test_the_new_file_sits_alone_against_the_plain_file_and_with_todays_council_
     assert cfg["agents"][TOP] == cfg["agents"][TODAY].replace("{big-tree}", "{longer}") and MC.todays_council()["options"] in cfg["agents"][TOP]
     groups = {n: g["arms"] for n, g in J.groups(cfg).items() if n in ("file", "council")}
     assert groups == ({"file": ["big-tree", "longer", "r-plus"], "council": [NEW, TOP, "big-tree", TODAY, "r-plus", "longer"]} if both else
-                      {"file": ["longer", "big-tree", "r-plus"], "council": [TOP, "longer", TODAY, "r-plus"]})
+                      {"file": ["longer", "big-tree", "r-plus"], "council": [TOP, "longer", TODAY, "r-plus", "big-tree"]})
+    # Against today's best it is read in three steps, through both plain files, and nobody else is.
+    assert {n: (r["three_steps"], r["seats"]) for n, r in rows.items() if r["three_steps"] or r["seats"]} == {TOP: ("big-tree", ["big-tree"])}
     assert a["sessions"]["weak"] == 18000 and b["sessions"] == (MC.THREE_COUNCILS if both else MC.TWO_COUNCILS)
     said = " ".join(b["beside"])
     assert "**This card can't say that longer is a better file.**" in said and "yes, for the file too" in said and "None" not in said
+    assert "read in three steps" in said and "plus what longer alone wins over big-tree alone, minus what the council adds to big-tree" in said
     # wide-T is measured against the fixed file. The card says so if the two read tiny bets differently, and only then.
     reads = [cfg["files"][n]["read"] for n in ("longer", "r-plus")]
     assert ("**Passing wide-T says little here.**" in " ".join(a["beside"])) == (reads[0] != reads[1])
@@ -364,7 +367,8 @@ def whole(levels, *, both=True, se=0.3, attacks={}):
         got[J.result_name(x)] = {
             "names": x["arms"], "sessions": x["sessions"], "hands": 300, "seed": cfg["seeds"]["test"][x["test"] - 1], "stream": x["stream"], "illegal": [0] * len(at),
             "arms": [M.sums(v, 0.4, x["sessions"]) for v in at],
-            "minus": [{"a": i, "b": k, "sums": M.sums(at[i] - at[k], 0.0 if same[i] == same[k] else se, x["sessions"])} for i in range(len(at)) for k in range(i + 1, len(at))]}
+            "minus": [{"a": i, "b": k, "sums": M.sums(at[i] - at[k], 0.0 if same[i] == same[k] else se, x["sessions"])} for i in range(len(at)) for k in range(i + 1, len(at))],
+            **({"kept": M.kept(at, se, x["sessions"])} if x["group"] in cfg["keep"] else {})}
     for a in J.attacked(cfg):
         for s in R.LIMITS:
             M.attacked(cfg, s, a, attacks.get(a, 0.0), 40.0, got)

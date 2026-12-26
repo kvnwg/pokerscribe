@@ -27,7 +27,9 @@ figure is what passes between them over the same five pairs of seats, in bb per 
 
 **Today's best may be a file with a council on it.** Then it is that whole bot which every version is measured against, in the same
 sessions. One exception, for a plain file: it is measured against the plain file under today's best (``best file`` in the config), so its
-own row can say that it is the better file, and nothing on top of it can win for it (``docs/research/runs/exam/fourth/PLAN.md``).
+own row can say that it is the better file, and nothing on top of it can win for it (``docs/research/runs/exam/fourth/PLAN.md``). A new file with
+a council on it plays few sessions, and between two files lies a lot of luck. So its row may be read in three steps (``three_steps``): what the council adds to the new
+file, plus what that file is worth over today's best file in their many sessions, minus what the council adds to today's best file. The average is the same one.
 
 **The seven old tables** (the simulator's tuning bots) are played and reported while the new ones settle in. They
 decide nothing: nothing here reads them but the page and the ledger.
@@ -153,6 +155,15 @@ def in_two(few: Sequence[float], beside: Sequence[float], rest: Fig, many: int) 
     step, a, b = figure(n, sum(few), sum(x * x for x in few)), sum(few) / n, sum(beside) / n
     shared = 2 * sum((x - a) * (y - b) for x, y in zip(few, beside)) / (n - 1)
     return Fig(step.mean + rest.mean, math.sqrt(max(0.0, step.se ** 2 + rest.se ** 2 + shared / many)))
+
+
+def in_three(line: dict, other: dict, a: str, b: str, c: str, d: str) -> Fig:
+    """Agent a minus agent c in three steps: a minus b and c minus d over the few sessions of ``line``, and b minus d over the many of ``other``, whose first
+    sessions are those same ones: (a - b) + (b - d) - (c - d). It has the same average as a minus c straight from ``line``. Its error comes from the single sessions
+    of ``line`` (``kept``), so it counts whatever the three have in common."""
+    one, two, three, four = (line["kept"][line["names"].index(x)] for x in (a, b, c, d))
+    few = [(p - q) - (r - s) for p, q, r, s in zip(one, two, three, four)]
+    return in_two(few, [q - s for q, s in zip(two, four)], minus(other, b, d), other["sessions"])
 
 
 # --- what was measured ---------------------------------------------------------------------------
@@ -312,12 +323,13 @@ def row_config(cfg: dict, name: str) -> dict:
     file doesn't sit among copies of itself: a version that plays it leaves that table out of its ``pool``. ``turned``: the
     strong files that sit alone among five of it. In an exam with both seatings that is every one of them for a
     version and for the file under a second name; a known bad version names its own, if any. ``old``: the old
-    tables, in an exam that still reports them. ``through`` and ``base``: see ``measured``. ``measures``: no version, it only sits here
+    tables, in an exam that still reports them. ``through`` and ``base``: see ``measured``. ``three_steps``: the plain file under today's best, if the row is read against that one in
+    three steps (``in_three``), and ``seats``: files that take a seat in this row's sessions for that alone. ``measures``: no version, it only sits here
     so that others can be read through it. ``strict``: a searcher
     that may lose no more than a plain file (it can only tighten the rule). ``searches``: it is a searcher, though its name doesn't begin with one. ``deals``: see ``deals_of``. ``look``: see ``sits``.
     ``called``: what the page calls its ``best``, where that isn't today's best itself (``best_called``)."""
     r = {**{"best": cfg["best"], "fixed": cfg["fixed"], "pool": cfg["pool"], "weak": list(WEAK), "bad": None, "same": None,
-            "group": name, "turned": [], "beside": [], "through": None, "base": None, "measures": None, "strict": None, "look": None, "deals": None, "searches": None, "called": None}, **cfg["rows"][name], "name": name}
+            "group": name, "turned": [], "beside": [], "through": None, "base": None, "three_steps": None, "seats": [], "measures": None, "strict": None, "look": None, "deals": None, "searches": None, "called": None}, **cfg["rows"][name], "name": name}
     if r["through"] and r["base"] is None:
         r["base"] = cfg["rows"][r["through"]]["agent"]
     searches = r["searches"] or cfg["agents"][r["agent"]].startswith(("search:", "search6:", "over:"))
@@ -370,13 +382,18 @@ def measured(cfg: dict, got: Dict[str, dict], name: str) -> dict:
     test (``through``): what it adds to its ``base`` on its own sessions, and how that one does on the other row's many more. The base is that row's own
     agent, or a file that plays there too: today's best, for a version that is built on it. A table where the other row doesn't sit is read in one step, and so is
     everything over a today's best that sits only beside the version itself: a bot that thinks as slowly as it does (``check_config`` allows it for a row that
-    only ``measures``)."""
+    only ``measures``). With ``three_steps`` that one is read in three (``in_three``): the file under it plays in the other row's many sessions, and has a seat in these few."""
     r = row_config(cfg, name)
     via = row_config(cfg, r["through"]) if r["through"] else None
 
     def over(line: dict, other: Optional[dict]) -> Dict[str, Fig]:
-        return {who: minus(line, r["agent"], r[who]) if other is None or who == "best" and r["best"] not in other["names"] else
+        return {who: in_three(line, other, r["agent"], r["base"], r["best"], r["three_steps"]) if other and who == "best" and r["three_steps"] else
+                minus(line, r["agent"], r[who]) if other is None or who == "best" and r["best"] not in other["names"] else
                 through(line, other, r["agent"], r["base"], r[who]) for who in ("best", "fixed")}
+
+    def whole(line: dict) -> bool:
+        """Whether the row sat there, with what its reading needs: in three steps the file under today's best too, and every session by itself."""
+        return r["agent"] in line["names"] and (r["three_steps"] is None or r["three_steps"] in line["names"] and [len(x) for x in line.get("kept", ())] == [line["sessions"]] * len(line["names"]))
 
     out: dict = {"tables": {}, "turned": {}, "old": {}, "b0": {}, "attacks": {}, "br6": None, "same tree": same_tree(cfg, got, r["agent"], r["fixed"]),
                  "illegal": 0, "missing": []}
@@ -385,7 +402,7 @@ def measured(cfg: dict, got: Dict[str, dict], name: str) -> dict:
             cell, name_of, two = {}, turned_name if part == "turned" else play_name, via and t in via["pool" if part == "strong" else part]
             for test in (1, 2):
                 line, other = got.get(name_of(r["group"], test, t)), got.get(name_of(via["group"], test, t)) if two else None
-                if line is None or r["agent"] not in line["names"] or two and (other is None or cards(line) != cards(other)):
+                if line is None or not whole(line) or two and (other is None or cards(line) != cards(other)):
                     out["missing"].append(f"{t}{' alone' if part == 'turned' else ''}, test {test}")
                     continue
                 cell[test] = over(line, other)
@@ -394,7 +411,7 @@ def measured(cfg: dict, got: Dict[str, dict], name: str) -> dict:
             # Turned: what the one strong file wins more from five of the version, so more is worse.
             out["turned" if part == "turned" else "tables"][t] = {"part": part, "stranger": t in r["strangers"], "tests": cell}
     for t in r["old"]:          # reported only: neither missing nor an illegal move there says anything about the exam
-        lines = {k: x for k in (1, 2) if (x := got.get(old_name(r["group"], k, t))) and r["agent"] in x["names"]}
+        lines = {k: x for k in (1, 2) if (x := got.get(old_name(r["group"], k, t))) and whole(x)}
         two = via and t in via["old"]
         many = {k: got.get(old_name(via["group"], k, t)) if two else None for k in lines}
         out["old"][t] = {"part": "old", "stranger": False, "tests": {

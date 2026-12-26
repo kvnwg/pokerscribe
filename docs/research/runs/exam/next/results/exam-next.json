@@ -1,0 +1,328 @@
+{
+ "format": "exam/1",
+ "name": "big-tree",
+ "about": "The exam of big-tree, alone and with the council on top, against r4. Written by tools/exam/make_config.py; never changed once launched.",
+ "engine": {
+  "path": "/opt/pscloud/src/engine",
+  "digest": "403475e5b2ff8f017ca5cc1745ba738760b678c3c8d07d4314ce8f5ffb16b06c"
+ },
+ "python": {
+  "tools/exam/job.py": "5625384c662fa1cb939c039d07061b6efb92c1cadfa0331a411a46d9817a50db",
+  "tools/exam/read.py": "e6fd82f8774827782d7bf273b4c82291aec011d4319b4bcf015627692a705f19",
+  "tools/multiway_guard.py": "7a72af71b95fed6bff06b6d8c735fc39b4598ba47cfa000a59b5cbdbfc73dc74",
+  "tools/s1b_b/job.py": "382dfcd770cce92cb7a9646d8beea8cb405b2faa4d2ef32d13332c1dfc411a03",
+  "tools/outside_bot/bot.py": "06ca64375860866726566f97b21daab8ab8bb219f560e2a159ce64731f066826",
+  "tools/outside_bot/job.py": "65dfee44f3a317dd84163f483c270e0e47b8af392fb1582e344ea6ea56d80df9",
+  "tools/outside_bot/read.py": "acb66a426d9a8e710c1ee5221ad7d33d2e65b67dd134a25caa3f83bae1b36662"
+ },
+ "trainer": {
+  "dir": "/opt/pscloud/bundle/files/vec",
+  "files": {
+   "spec-k10.json": "a647c0a2833f6b731c0bc82e5d9d278b62e6e206dfb88b11d2dccf2311305c90",
+   "vec_lab.rs": "677b4c17c6dc353f3634cc09dad20fd3509e09ca6a9a0aa23f5bb0baf3599b15"
+  }
+ },
+ "cargo": {
+  "path": "/opt/pscloud/rust/cargo/bin/cargo",
+  "env": {
+   "CARGO_HOME": "/opt/pscloud/rust/cargo",
+   "RUSTUP_HOME": "/opt/pscloud/rust/rustup"
+  }
+ },
+ "threads": 0,
+ "at_once": 5,
+ "seeds": {
+  "test": [
+   1316713,
+   1316714
+  ],
+  "attack": 1316715
+ },
+ "faulty": [
+  "big-pot"
+ ],
+ "cards": {
+  "k200": {
+   "dir": "/opt/pscloud/bundle/files/k200",
+   "files": {
+    "flop.abs": "668e7275c81d5442709820a39a7e9e7d33aab84f4abab1c52d37e99e06ab29cc",
+    "turn.abs": "5fca9a892093d47fd4259a2c93bf0d344064f032872753f4cb924900d220254e",
+    "river.abs": "2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325"
+   }
+  },
+  "second": {
+   "dir": "/opt/pscloud/bundle/files/k200-second",
+   "files": {
+    "flop.abs": "b3538008788a1b661cec5438af5bff525c88e0490824d61a6fbc5418893cbea3",
+    "river.abs": "c1935a365f254a5bb190029fccbc8aad6472d7d6d56ec793fdab0b7548c89eb8",
+    "turn.abs": "488db7f84bf9bbe866ee4dd636582d4c447b1382033425cdf043aa9c7c222064"
+   }
+  }
+ },
+ "files": {
+  "r-plus": {
+   "file": "strategy-1024000000.bps",
+   "bytes": 5881958696,
+   "cards": "k200",
+   "read": "never-all-in+near-all-in",
+   "sha256": "0b20bc0bfff93e8ed8d4398bd6ba47b2c8aa19495aac84e30f483fdb75817445"
+  },
+  "r4": {
+   "file": "strategy-4096000000.bps",
+   "bytes": 5881958700,
+   "cards": "k200",
+   "read": "never-all-in+near-all-in",
+   "sha256": "6941478ef58a3e9b5c624afaf9f0d3ad5a217e98c2eca12b8a8d5e1542aaecf8"
+  },
+  "big-tree": {
+   "file": "hands-file-1438500000.bps",
+   "bytes": 16501669795,
+   "sha256": "d2c49afacccda34b3ae6cf01220e5281f91aefc70e32f725885a843911489ddd",
+   "cards": "k200",
+   "read": "never-all-in+near-all-in"
+  },
+  "second": {
+   "file": "stranger-2048000000.bps",
+   "bytes": 5881958721,
+   "sha256": "d6ae6db9a0b06fe8acaa91ba3a00c025c59d599c670110aced88b9ac23f49287",
+   "cards": "second",
+   "read": "never-all-in+near-all-in"
+  }
+ },
+ "trained": {
+  "stranger": {
+   "groups": 10,
+   "cards_seed": 1,
+   "seed": 1,
+   "seconds": 240,
+   "threads": 32,
+   "linear": "20000,800000",
+   "read": "never-all-in+near-all-in",
+   "sha256": "ae30338d2e5a2024665da76999a0db507550ec75b3290d8b05065c96c1bf67fd",
+   "cards": {
+    "flop.abs": "222620ba24c6e719331befb06dc16c9780ba1cf60aa1f822f6e3dffbae2c2565",
+    "river.abs": "db7e624305f6e3dd7af233d4268e27119a67c625f185b2af6e9e8c7cfad8ce36",
+    "turn.abs": "3e4caf6920def81ad38b736f77d91d614e4b8e0105fd8ee20d762b1b8574e333"
+   }
+  },
+  "small": {
+   "groups": 10,
+   "cards_seed": 2,
+   "seed": 2,
+   "seconds": 60,
+   "threads": 32,
+   "linear": "20000,800000",
+   "read": "never-all-in+near-all-in",
+   "leaf": {
+    "deals": 20000,
+    "lanes": 16,
+    "seed": 1
+   },
+   "sha256": "c97ba2ca5585e3874b116812ff60d3c7f8dc16a597a612c4da3997792d552f20",
+   "cards": {
+    "flop.abs": "c3cb349a411f571c6d2c24c79b992dff3b5ee26ba758c20218b0694d62bbcb6b",
+    "river.abs": "2b26d223453183f6509785e86aa28b3636ebd73615c14333caefe93a7af0f64d",
+    "turn.abs": "6d3f2a4facf4723f84374721c1d03c045f809f90ac82eb2c5af5939073aeeab1"
+   }
+  }
+ },
+ "processed": {
+  "likeliest": {
+   "of": "r-plus",
+   "how": "purify"
+  },
+  "cut": {
+   "of": "r-plus",
+   "how": "threshold:0.1"
+  }
+ },
+ "agents": {
+  "r-plus": "blueprint:{r-plus}&map=1",
+  "r4": "blueprint:{r4}&map=1",
+  "big-tree": "blueprint:{big-tree}&map=1",
+  "stranger": "blueprint:{stranger}&map=1",
+  "small": "blueprint:{small}&map=1",
+  "likeliest": "blueprint:{likeliest}&map=1",
+  "cut": "blueprint:{cut}&map=1",
+  "twin": "blueprint:{r-plus}&map=1",
+  "thinker": "think:{r-plus}&map=1",
+  "big-pot": "search6:{small}&iters=400/300/1000&min=32&work=1/1/1&multi=average&miters=6976/33984/4096&mmin=4096&mcache=32&leaf={small.path}.leaf&map=1",
+  "second": "blueprint:{second}&map=1",
+  "bot": "plcp:{b}",
+  "big-tree-council": "council:{big-tree}&map=1&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5"
+ },
+ "best": "r4",
+ "fixed": "r-plus",
+ "pool": [
+  "r4",
+  "stranger",
+  "second",
+  "bot"
+ ],
+ "strangers": [
+  "stranger",
+  "second",
+  "bot"
+ ],
+ "both_seatings": true,
+ "old_tables": false,
+ "b0": {
+  "sessions": 1000
+ },
+ "rows": {
+  "big-tree": {
+   "agent": "big-tree",
+   "group": "versions",
+   "attack": true,
+   "br6": true,
+   "sessions": {
+    "strong": 15000,
+    "weak": 18000,
+    "turned": 15000,
+    "old": 3000
+   }
+  },
+  "likeliest": {
+   "agent": "likeliest",
+   "bad": "br6",
+   "attack": true,
+   "br6": true,
+   "best": "r-plus",
+   "pool": [],
+   "weak": [],
+   "sessions": {
+    "strong": 2,
+    "weak": 2
+   },
+   "about": "The fixed file, playing only its likeliest move."
+  },
+  "cut": {
+   "agent": "cut",
+   "bad": "br6",
+   "attack": true,
+   "br6": true,
+   "best": "r-plus",
+   "pool": [],
+   "weak": [],
+   "sessions": {
+    "strong": 2,
+    "weak": 2
+   },
+   "about": "The fixed file without its rare moves (under 10%): a hole of middle size."
+  },
+  "thinker": {
+   "agent": "thinker",
+   "bad": "strangers",
+   "best": "r-plus",
+   "pool": [
+    "r-plus",
+    "stranger"
+   ],
+   "sessions": {
+    "strong": 3000,
+    "weak": 3000
+   },
+   "attack": "this row doesn't need it",
+   "br6": "this row doesn't need it",
+   "about": "The audit's quick thinking step on the fixed file: it takes everyone for a copy of itself."
+  },
+  "big-pot": {
+   "agent": "big-pot",
+   "bad": "strong",
+   "best": "small",
+   "fixed": "small",
+   "pool": [
+    "small"
+   ],
+   "weak": [],
+   "sessions": {
+    "strong": 400,
+    "weak": 2
+   },
+   "attack": "this row doesn't need it",
+   "br6": "this row doesn't need it",
+   "about": "The searcher with the big-pot fault, on a small file, among copies of that file."
+  },
+  "twin": {
+   "agent": "twin",
+   "same": "r-plus",
+   "best": "r-plus",
+   "sessions": {
+    "strong": 300,
+    "weak": 300,
+    "turned": 300
+   },
+   "attack": "this row doesn't need it",
+   "br6": "this row doesn't need it",
+   "about": "The fixed file under a second name, really played: exactly 0 everywhere."
+  },
+  "big-tree-council": {
+   "agent": "big-tree-council",
+   "group": "council",
+   "attack": true,
+   "br6": "it runs on plain files only (the owner's rule), so fcpa6 and wide-T decide",
+   "sessions": {
+    "strong": 900,
+    "weak": 500,
+    "turned": 300
+   },
+   "through": "big-tree",
+   "beside": [
+    "Its label, in its makers' words from before this exam: \"Wins about 2.4 bb/100 from each weak player within 300 hands, 1 less than the version without the account. Somebody who has our file, knows this rule and fakes weakness takes about 1.6 from five of ours over a session, about 0.5 from one alone among weak players. If they keep leaving and come back under a new name: about 2 per 100 hands from one alone, 7 to 11 from five.\"",
+    "**Somebody who has our file, knows the council and fakes weakness doesn't sit here.** In the lab such a player won +1.6 \u00b1 0.9 bb/100 more over a session from five councils than from five plain files (it limped until the councils opened, struck for as long as the credit of 7.5 big blinds lasted, and then played our file; paying for more hands loses (-5.4 \u00b1 1.7 at best)). That is about 0.3 from each council. The figures at the weak tables are for five opponents together too: about a fifth of them is what the council wins more from each truly weak player.",
+    "The two attackers are strangers to it in every hand, so its notes begin empty and they nearly always meet the file underneath. **What they say is about big-tree and not about the council.** The owner on this: \"Launch the exam\" (24 December 2026, 19:30 UTC), said to the second exam, to a question that named this: the attackers in this exam test the file under the council, not the council itself.",
+    "The two free tests on lab files of the same tree, before this exam: Somebody who holds the file, knows the council's rule and fakes weakness: the best trick is worth +0.8 \u00b1 0.5 bb/100 over a session (upper 95% bound +1.7, 5 allowed). Among strong files the council minus the plain file is +0.11 \u00b1 0.12 in chips and -0.02 \u00b1 0.06 priced over 1,200 sessions, and at the real stranger alone +0.22 \u00b1 0.24 and -0.06 \u00b1 0.13 (more than -1 after two errors wanted). Each was read once, on 25 December 2026, on one pair of lab files (docs/research/runs/trainer_hands/council_tricks/README.md).",
+    "Its figures are read in two steps, each on this test's own cards: what the council adds to big-tree, on its own few sessions, and how that file alone does, on its many more. The first sessions are the same ones, and the errors count that. The owner on this: \"Launch the exam\" (24 December 2026, 19:30 UTC), said to the second exam, to a question that named this: results are read in two steps, which is more exact, and no limit gets softer."
+   ]
+  }
+ },
+ "attack": {
+  "fcpa6": 100000,
+  "wide-t": 22000
+ },
+ "br6": {
+  "iterations": 1800000000,
+  "linear": "60000000,900000000",
+  "value_hands": 6000000
+ },
+ "known": {
+  "setting": "fcpa6",
+  "agent": "r4",
+  "fixed": "r-plus",
+  "deals": 100000,
+  "seed": 1316495,
+  "mean": "+0.00",
+  "se": "1.27",
+  "source": "docs/research/runs/s1b/blueprint2/m4r"
+ },
+ "fetched": [
+  "b"
+ ],
+ "same cards": true,
+ "keep": [
+  "council"
+ ],
+ "last": [
+  [
+   "council",
+   "strong"
+  ],
+  [
+   "council",
+   "weak"
+  ],
+  [
+   "council",
+   "turned"
+  ]
+ ],
+ "one more attacker": {
+  "setting": "off6",
+  "against": [
+   "big-tree",
+   "r4"
+  ],
+  "deals": 100000,
+  "seed": 1317254
+ }
+}

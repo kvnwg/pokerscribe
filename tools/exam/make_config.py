@@ -562,8 +562,9 @@ def beside_new_file(name: str, x: dict) -> List[str]:
         f"**This card can't say that {name} is a better file.** Only the card of {name} alone can.",
         f"Both bots here have today's council, option for option. So what lies between them is the file: the council can't win for {name}.",
         *council_beside(name, {**page, "owner on memory": x["owner on memory"]}),
-        f"Over today's best its figures come straight from the sessions that both bots played. Over the fixed file they are read in two steps: what the council adds to {name}, on its few "
-        "sessions, and how that file alone does, on its many more."]
+        f"Over today's best its figures are read in three steps, each on this test's own cards: what the council adds to {name}, plus what {name} alone wins over {BEST} alone, minus what the "
+        f"council adds to {BEST}. The council's two steps come from its few sessions, the files' step from their many more. The average is the same as in one step, and the errors count "
+        f"whatever the steps share. Over the fixed file they are read in two: what the council adds to {name}, and how that file alone does."]
 
 
 def other_reading(name: str, on: str) -> str:
@@ -576,7 +577,7 @@ def two_councils(seed: int = NEW_COUNCIL_SEED, made_up: Optional[dict] = None, f
     """The exam of the next council on ``BEST``, against today's council on the same file. Today's best is that whole bot, so it sits in the new one's seat at every table, in the same sessions
     on the same cards. The plain file only ``measures``: against the fixed file the new council is read through it.
     With a second page (``new_file_settings``, off) a new plain file sits too: alone against ``BEST`` alone, and with today's council on it against today's best bot. Then
-    the first page may say no."""
+    the first page may say no. That pair plays as few sessions as every council, so ``BEST`` alone has a seat in them, and it is read in three steps (``read.py``, ``in_three``)."""
     on, today = BEST, f"{BEST}-council"
     new = new_file_settings(file) if file or not made_up else None
     x = None if new and not made_up and (file or says_no(NEW_COUNCIL)) else new_council_settings(made_up)
@@ -602,7 +603,7 @@ def two_councils(seed: int = NEW_COUNCIL_SEED, made_up: Optional[dict] = None, f
         cfg["rows"][new["name"]].update(group="file", best=on, called="today's best file", beside=[
             f"Its figures are over {on} alone, not over our best bot, which has a council on top. Nothing on this card comes from a council.",
             *([] if files[new["name"]]["read"] == files[FIXED]["read"] else [other_reading(new["name"], on)])])
-        cfg["rows"][top].update(group="council", sessions=sizes, through=new["name"], beside=beside_new_file(new["name"], new))
+        cfg["rows"][top].update(group="council", sessions=sizes, through=new["name"], three_steps=on, seats=[on], beside=beside_new_file(new["name"], new))
         if "cards" in new:          # then our own best file is a stranger to it, as every strong file here is
             cfg["cards"][new["cards"]] = own_cards(new["cards"])
             cfg["strangers"] = [on] + cfg["strangers"]
