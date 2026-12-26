@@ -12794,6 +12794,16 @@ A plan with prices for one question: what does full search (flop, turn, river, p
 - **Point 5 holds too (13:37 UTC):** re-raising to 5 times wins 2.67 ± 0.12 among five of today's tree and -0.69 ± 0.12 among five of `five`, 3.36 ± 0.12 less; that and opening to 6 blinds wins 1.25 ± 0.14 less. **So `five` is the tree of the proposal.**
 - **The last word (14:45 UTC, `LAST_WORD.md`, all rules written before): `five` is worth its price.** With 60 card groups `wide`'s lead over today's tree lasts (+0.97 ± 0.16, 0.5 asked), and with a quarter of the lead lost the exam would take `five` with a chance of 0.95, or 0.90 against `big-tree` with its patch for big raises (0.50 asked). Only the card groups are still open (`FINER_FIVE.md`).
 
+## Finer cards for the shared tree `five`: 1,000 / 550 / 200 groups beat 200 / 200 / 200 in a small tree (26 Dec 2026, $0)
+
+**Question:** `five` leaves memory free, so which streets should get more card groups at full size? `docs/research/runs/shared_tree/FINER_FIVE.md`, rule before any training. The real numbers of card groups on a much smaller tree of bets (0.40 million decisions against `five`'s 12.9 million), 20 million rounds a file, sets of trainings on five machines, the same deals, an early look at five sets with its own bar (3.28 errors).
+
+- **Look 1 (15:47 UTC, five sets, read once): `flopturn`, 1,000 / 550 / 200.** Among strangers +0.46 ± 0.11 (4.4 errors), weak tables -0.15 ± 0.13. The finer flop alone +0.13 ± 0.10 and -0.38 ± 0.13, finer flop and river +0.24 ± 0.11 and -0.30 ± 0.13: both no.
+- **Its weak spot:** at the folk, players made of real people, it is 1.01 ± 0.26 behind, and so are the other two rows with 1,000 groups on the flop (1.57 ± 0.27 and 1.36 ± 0.32). It isn't finer cards as such: from 60 to 200 groups on every street the folk's line gained.
+- **Known steps in the same tree:** 60 groups beat 36 by 1.00 ± 0.17, 200 beat 60 by 0.65 ± 0.17.
+- **The attacker fcpa6** wins 2.1 ± 0.9 less from `flopturn` than from 200 groups (one training each, 200,000 deals): no objection.
+- **It says which street pays, not how much it pays in `five`:** that is a far larger tree with less practice for each rare spot.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
