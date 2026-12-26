@@ -64,7 +64,7 @@ Every figure is an arm minus `mwi`, on the same cards. **Error over several pair
 
 ## What each machine does
 
-`run.sh`: one pair, 4 cores, 15 GB of memory, 40 GB of disk, two downloads of 28 GB, about 4 and a half hours (estimated). For helpers, from a checkout of `claude/shared-tree-1`, M = 2, 3 or 4:
+`run.sh`: one pair, 4 cores, 15 GB of memory, 45 GB of disk, two downloads of 28 GB, about 4 and a half hours (estimated). For helpers, from a checkout of `claude/shared-tree-1`, M = 2, 3 or 4:
 
 ```
 echo 1 > /proc/sys/vm/overcommit_memory

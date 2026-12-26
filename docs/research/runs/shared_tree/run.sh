@@ -1,6 +1,6 @@
 #!/bin/bash
 # One free machine's pair for the shared tree's test (PLAN.md here): today's tree, the same one shared, and two richer shared trees, trained here,
-# then all of them on the same cards. $0, 4 cores, 15 GB of memory, 40 GB of disk, about 4 and a half hours.
+# then all of them on the same cards. $0, 4 cores, 15 GB of memory, 45 GB of disk, about 4 and a half hours.
 #   echo 1 > /proc/sys/vm/overcommit_memory
 #   M=2 bash docs/research/runs/shared_tree/run.sh       from a checkout of claude/shared-tree-1; M is 1 to 5
 # Nothing else may run beside it: the trainings go by the clock. The same command goes on after a stop (a training that was cut off starts again).
