@@ -1,6 +1,6 @@
 # A second file for open hands: the kit
 
-**READY FOR THE PR: the second file's kit** (25 December 2026, 19:50 UTC). Nothing is launched, $0 spent. The form stays empty until the lab has chosen it. Two more readings at $0 are coming, and nothing waits for them: whether off6 and trap6 win more from a longer training (end of part 1; fcpa6 doesn't).
+**READY FOR THE PR: the second file's kit** (25 December 2026, 19:50 UTC). Nothing is launched, $0 spent. The form stays empty until the lab has chosen it. The last two readings at $0 are in (23:13 UTC): no attacker wins clearly more from a longer training (end of part 1).
 
 **Like you're five.** Our best bot, `big-tree`, plays well against everybody. A bot that practised with bad players takes much more from bad players, but clever ones take much more from it. So it can't be our bot. The new idea is to keep both: the good one plays, and only when everybody still in the hand is surely a bad player, the practised one plays that one hand. This kit makes the practised one at full size.
 
@@ -64,8 +64,13 @@ It is the kit of the training with weak seats (`../weak_seats_full/`, parked) fo
 | --- | --- | --- | --- |
 | fcpa6, chance 0.2 | +11.0 ± 2.3 | +13.7 ± 2.3 | +2.7 ± 2.9 |
 | fcpa6, chance 0.4 | +30.0 ± 2.5 | +29.6 ± 2.5 | -0.4 ± 3.0 |
+| off6, chance 0.2 | +18.0 ± 2.3 | +23.1 ± 2.3 | +5.1 ± 2.9 |
+| off6, chance 0.4 | +35.3 ± 2.6 | +37.9 ± 2.6 | +2.6 ± 3.1 |
+| trap6, chance 0.2 | +21.6 ± 2.3 | +18.6 ± 2.2 | -3.0 ± 2.8 |
+| trap6, chance 0.4 | +48.8 ± 2.6 | +36.4 ± 2.4 | -12.3 ± 3.0 |
 
-  The gain at the weak tables grew by 5.3 and 7.7 over the same steps. off6 and trap6 are still playing (20:30 UTC). In the first lab off6 won the most from four of five files, 1.3 to 1.8 times what fcpa6 won.
+  The gain at the weak tables grew by 5.3 and 7.7 over the same steps. All of trap6 and off6 was read at 23:13 UTC. Only trap6's -12.3 is clear, and it is good news. off6's +5.1 is 1.8 errors, so a small growth isn't ruled out.
+  In the first lab off6 won the most from four of five files, 1.3 to 1.8 times what fcpa6 won.
 
 ## 2. The stops, and what is measured instead
 

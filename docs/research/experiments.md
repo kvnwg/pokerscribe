@@ -12716,6 +12716,40 @@ Page: `runs/search_next/river/truth/BIG_TREE_RESULTS.md`, bb/100:
 - On the outside bot's file the same search lost at `learned`. No match with `big-tree` stands beside the instrument yet.
 - Seed 1,318,641, practice 1,318,650.
 
+## Full search on the big machine: what an hour buys (26 Dec 2026, $0)
+
+A plan with prices for one question: what does full search (flop, turn, river, pots of two) win more than `big-tree`'s plain file? Only the moves where it leaves the file are counted. Times and spreads were measured on 4 free cores and scaled; nothing was launched (`runs/lab_machine/search/README.md`).
+
+- **One hour, $1.49:** the three strangers together to ± 0.21, the three weak kinds together to ± 0.50, the attacker `fcpa6` to ± 1.47. A gain of 0.5 among strangers is clear.
+- **Under three hours, about $4.20:** ± 0.13, ± 0.30 and ± 1.04, and `wide-T` to ± 4.69. One hour is too short for `wide-T`.
+- **That is the quick setting.** With the turn solved to its end, as the reviewer advises, a hand took 3.7 times as long, so the errors are 1.9 times as large for the same money.
+- No leaf tables are needed (304 GB for this tree). The job wants about 5 to 8 GB of memory of its own.
+- **Money buys time, not a better answer:** one rented hour is 10 hours of a free machine with 4 cores, and `big-tree` may sit on those now.
+- The job (`plan.json`, `search.sh`) ran in miniature. It waits for the free lab test of search, the leaf setting chosen there, two other branches on main, and the owner's yes.
+- What search won in these rows was on a coarse lab file. It isn't reported and says nothing about `big-tree`.
+
+## The council's version after the next one: neither single people nor single people with fitted models passed (25 Dec 2026, $0)
+
+**`runs/council/after_next/README.md`.** V1b (`agree=off&bluffs=agree`) against X1 (the same with 200 single real people as a fifth kind) and X2 (X1 with `pull=1:1:0.03`, models fitted to each player). Rule, sizes and seeds (1,318,461 to 1,318,520) written first, each candidate at its own safe price, 680 fresh sessions of 300 hands, read once. bb/100, priced. The figure that chooses is half the folk, half the mean of the four other places; the bar was 2.5 errors over V1b.
+
+| | Price | Less V1b | In errors |
+| --- | --- | --- | --- |
+| X1 | 0.16 | +1.8 ± 1.2 | 1.5: no |
+| X2 | 0.17 | +3.4 ± 1.5 | 2.3: no |
+
+- **X1's no is a real one:** a true lead of +5 would have passed with a chance of about 0.95.
+- **X2's no is a narrow one.** What it adds over X1 is the fitting (+1.6 ± 1.5 over all, +4.1 ± 1.3 over V1b at the learned players, where single people sit out). That split was looked for afterwards, so it is asked again alone on fresh cards: `runs/council/fitting/`.
+- **V1b here weighs an agreed bluff the first way** (by the average of the kinds). Main weighs it by the kind that sees the least since commit 5903579d0. So these prices aren't carried over.
+
+## Models fitted to each player win a little more, just enough for a yes, mostly from one kind (26 Dec 2026, $0)
+
+**Question:** is the next council (V2) worth more if each of its models is corrected towards what the player really does (`pull=1:1:0.03`)? `docs/research/runs/council/fitting/`. Plan, rule, sizes and seeds (1,318,771 to 1,318,800) before the first counted hand. Lab file, offline.
+
+- **The answer is yes by 2.59 errors, 2.5 asked: +1.9 ± 0.75 bb/100** over the five kinds, each counted once, on 1,650 fresh sessions of 300 hands (priced: every changed move played out 60 times). In chips +1.8 ± 1.1. Behind at no kind.
+- **Most of it is one kind:** `gut` +6.7 ± 2.4. Formula +0.8 ± 1.4, amateur +1.5 ± 1.4, learned +0.0 ± 0.9, folk +0.7 ± 1.8. At the exam's three kinds +0.8 ± 0.7.
+- **It costs safety:** five open councils lose more to an attacker with the fitting than without, at the worst strike +0.065 ± 0.035 a hand, so it paid 0.23 for an open hand and V2 0.20. On this lab file V2's own 0.20 looks too cheap too (about 0.24 to 0.29 by the planner's bound, 8 to 16 sessions).
+- **What it changes:** the version after the next one starts from V2 with the fitting, at a price from its own strikes on the real file. It doesn't make V2 good enough at the amateurs for the exam, and it adopts nothing.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

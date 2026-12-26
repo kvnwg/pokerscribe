@@ -35,7 +35,7 @@
   },
   "fitting-read": {
    "what": "The lab test of models fitted to each player is read",
-   "happened": null
+   "happened": "2026-12-26"
   },
   "night-look-read": {
    "what": "The long lab run on more bet sizes is read",
@@ -96,10 +96,11 @@
    "what": "Search in pots of three and more",
    "figure": "+2.3 ± 1.0 on top of pots of two, on R+; under a ban until four points are shown",
    "where": "docs/research/runs/search_next/river/BAN.md",
-   "state": "waiting",
+   "state": "running",
    "waits_for": [
-    "search-lab-read"
-   ]
+    "real-file-free"
+   ],
+   "who": "claude/big-pots-1 since 02:06 UTC on 26 December"
   },
   {
    "name": "search-before-the-flop",
@@ -129,13 +130,13 @@
    "name": "exam-for-a-searcher",
    "worth": "big",
    "what": "An exam that can judge a bot that thinks: few hands, so less luck per hand",
-   "figure": "a version that is 3 better passes only about half the time; it has to stand before search is paid for",
-   "where": "docs/research/runs/exam/thinker/README.md",
+   "figure": "The way is found: 20 to 50 times fewer hands, $4 to $10 an exam without attackers, or $0 on ten free machines overnight. The plan for the owner is written and under review",
+   "where": "docs/research/runs/exam/thinker/PLAN.md",
    "state": "running",
    "waits_for": [
     "exam-in-force"
    ],
-   "who": "claude/exam-thinker-1"
+   "who": "claude/exam-thinker-1, the review on claude/exam-thinker-review-1"
   },
   {
    "name": "pluribus-yardstick",
@@ -224,9 +225,9 @@
    "name": "fitted-models",
    "worth": "middle",
    "what": "Models that adjust to each player",
-   "figure": "+3.4 ± 1.5 together with single real people, a no by a little",
-   "where": "docs/research/runs/council/fitting/PLAN.md",
-   "state": "running",
+   "figure": "+1.9 ± 0.75 over five kinds of weak player on fresh cards (2.59 errors, 2.5 asked), +0.8 ± 0.7 at the exam's three: yes by a little. The council's version after the next one starts from it",
+   "where": "docs/research/runs/council/fitting/README.md on claude/people-kind-1",
+   "state": "done",
    "waits_for": [],
    "who": "claude/people-kind-1"
   },
@@ -236,11 +237,9 @@
    "what": "A fifth kind of model, made of single real people",
    "figure": "+7.5 ± 2.1 over four weak kinds, +2.6 ± 3.2 at real people",
    "where": "docs/research/runs/council/people/README.md",
-   "state": "waiting",
-   "waits_for": [
-    "two-files-read",
-    "fitting-read"
-   ]
+   "state": "dropped",
+   "waits_for": [],
+   "why": "Asked again on fresh cards on 25 December (X1 on claude/people-kind-1): +1.8 ± 1.2 where 2.5 errors were asked, and about nothing at the four kinds where it had looked best"
   },
   {
    "name": "one-week-bot",
@@ -298,11 +297,12 @@
    "worth": "big",
    "what": "Players who learn our bot's habits during a session: no test of ours has any",
    "figure": "unknown; an attacker who holds our whole file wins 40 from five of it with known bet sizes, 339 with any",
-   "where": "docs/research/runs/exam/after/RESULTS.md",
-   "state": "waiting",
+   "where": "docs/research/runs/adapting/README.md on claude/people-kind-1",
+   "state": "running",
    "waits_for": [
     "fitting-read"
-   ]
+   ],
+   "who": "claude/people-kind-1 since 02:05 UTC on 26 December"
   },
   {
    "name": "speed-report",
@@ -430,11 +430,11 @@
    "name": "learned-reader",
    "worth": "middle",
    "what": "A network that reads a player, for the council",
-   "figure": "20 to 30 more is a guess from two points; the ceiling at weak tables is 259 ± 5",
+   "figure": "20 to 30 more at invented players is a guess from two points. At copies of real people even the network that made them brings only +6.3 ± 3.6 (council/people/README.md), so it can't be much there",
    "where": "docs/research/runs/council/reading/README.md, line 115",
    "state": "waiting",
    "waits_for": [
-    "fitting-read"
+    "search-passes"
    ]
   },
   {
@@ -526,11 +526,11 @@
    "name": "learned-attacker-on-full-files",
    "worth": "small",
    "what": "The learned attacker ABR6 against our full-size files",
-   "figure": "a better test, no strength; about $1.60, cap $4, the owner's yes first",
+   "figure": "a better test, no strength; $0 instead of $1.60",
    "where": "docs/research/runs/s0/abr6/README.md",
-   "state": "waiting",
+   "state": "running",
    "waits_for": [],
-   "look_again": "2027-01-05"
+   "who": "claude/people-kind-1, as the first part of opponents-who-adapt: free, because big-tree may sit on the free machines now"
   },
   {
    "name": "other-stack-depths",
