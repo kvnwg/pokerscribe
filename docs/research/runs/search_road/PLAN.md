@@ -2,6 +2,8 @@
 
 **Final, 26 December 2026, 01:42 UTC, before the first counted hand.** The independent reviewer read it (`REVIEW_2_PLAN.md` on `claude/weak-seats-1`); the three lines asked for there are in. $0, free machines with 4 cores. It adopts nothing and changes no gate. ± is one standard error, bb/100.
 
+**Read on 26 December 2026 at 09:00:02 UTC: YES.** `outside` +2.25 ± 0.47, `full` minus `river` +1.07 ± 0.52, no brake tripped. The results stand in `README.md`, what the programs printed in `results/`. The weak rows ended at 500, 450 and 450 table numbers and were cut to 450. Below, the plan as it was.
+
 **In one sentence:** our best file plays its hands, and on the flop, turn and river of a pot of two it works its move out anew; how much more does it win than the file alone, against players who learned with other card groups?
 
 `big-tree` itself plays here, in its small form: 0.99 GB, every number the same. The manager passed on the owner's yes to a locked copy for the test machines (26 December, 00:07 UTC; the fingerprint is in `../lab_machine/files.json`). The council isn't in this test.

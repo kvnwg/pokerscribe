@@ -41,6 +41,44 @@ pub struct Near {
     pub heat: f64,
     pub of_pot: bool,
     pub floor: f64,
+    /// [`Way::Known`] only.
+    pub rule: Rule,
+}
+
+/// Which moves [`Way::Known`] holds back, and how far. The default: every rare move, wholly.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Rule {
+    pub only: Only,
+    /// How much of a hand's play each rare move may still have.
+    pub upto: f64,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Only {
+    #[default]
+    All,
+    /// Bets and raises. Checks, calls and folds are search's own.
+    Raises,
+    /// Checks, calls and folds. Bets and raises are search's own.
+    Rest,
+}
+
+impl Only {
+    pub fn parse(value: &str) -> Result<Only, String> {
+        match value {
+            "raises" => Ok(Only::Raises),
+            "rest" => Ok(Only::Rest),
+            _ => Err(format!("only={value}: raises or rest")),
+        }
+    }
+
+    pub fn holds(self, action: nlhe::Action) -> bool {
+        match self {
+            Only::All => true,
+            Only::Raises => matches!(action, nlhe::Action::RaiseTo(_)),
+            Only::Rest => !matches!(action, nlhe::Action::RaiseTo(_)),
+        }
+    }
 }
 
 /// The least the file's chance of a move counts as, unless `floor=` says otherwise. The quick thinker's.
@@ -52,13 +90,13 @@ impl Near {
         let (number, of_pot) = value.strip_suffix('%').map_or((value, false), |x| (x, true));
         let heat = number.parse::<f64>().ok().filter(|h| h.is_finite() && *h > 0.0);
         let heat = heat.ok_or(format!("{value}: a heat in big blinds, such as 0.5, or of the pot, such as 5%"))?;
-        Ok(Near { way, heat: if of_pot { heat / 100.0 } else { heat }, of_pot, floor: FLOOR })
+        Ok(Near { way, heat: if of_pot { heat / 100.0 } else { heat }, of_pot, floor: FLOOR, rule: Rule::default() })
     }
 
     /// [`Way::Known`]: `0.01` leaves out what the file plays less than 1 time in 100.
     pub fn known(value: &str) -> Result<Near, String> {
         let share = value.parse::<f64>().ok().filter(|x| *x > 0.0 && *x < 0.2);
-        Ok(Near { way: Way::Known, heat: 0.0, of_pot: false, floor: share.ok_or(format!("{value}: a share, such as 0.01"))? })
+        Ok(Near { way: Way::Known, heat: 0.0, of_pot: false, floor: share.ok_or(format!("{value}: a share, such as 0.01"))?, rule: Rule::default() })
     }
 
     pub fn chips(&self, pot: f64, big_blind: f64) -> f64 {
@@ -112,18 +150,26 @@ pub fn play(game: &Game, ids: &[usize], tree: &StreetTree, combos: &[Vec<usize>;
 /// with the hand. Their share goes to the hand's other moves as the solve has them, or as the file has them if the solve plays none of
 /// those. A hand for which the file has no such move at all keeps the solve's.
 pub fn known(solved: &mut [f32], file: &[f64], k: usize, least: f64) {
+    known_by(solved, file, &vec![true; k], least, 0.0);
+}
+
+/// [`known`] with a [`Rule`]: only the moves that are `held` can be too rare, and one that is keeps up to `upto` of the hand's play.
+pub fn known_by(solved: &mut [f32], file: &[f64], held: &[bool], least: f64, upto: f64) {
+    let k = held.len();
     for (row, file) in solved.chunks_exact_mut(k).zip(file.chunks_exact(k)) {
-        let allowed = |a: usize| file[a] >= least;
+        let allowed = |a: usize| !held[a] || file[a] >= least;
         let kept: f64 = (0..k).filter(|&a| allowed(a)).map(|a| row[a] as f64).sum();
         let own: f64 = (0..k).filter(|&a| allowed(a)).map(|a| file[a]).sum();
         if own <= 0.0 {
             continue;
         }
+        let rare: Vec<f64> = (0..k).map(|a| if allowed(a) { 0.0 } else { (row[a] as f64).min(upto) }).collect();
+        let left = 1.0 - rare.iter().sum::<f64>().min(1.0);
         for a in 0..k {
             row[a] = match allowed(a) {
-                false => 0.0,
-                true if kept > 1e-6 => (row[a] as f64 / kept) as f32,
-                true => (file[a] / own) as f32,
+                false => rare[a] as f32,
+                true if kept > 1e-6 => (left * row[a] as f64 / kept) as f32,
+                true => (left * file[a] / own) as f32,
             };
         }
     }
@@ -433,7 +479,7 @@ mod tests {
     #[test]
     fn a_heat_is_told_by_its_name() {
         let near = |x| Near::parse(Way::Step, x);
-        assert_eq!(near("0.5").unwrap(), Near { way: Way::Step, heat: 0.5, of_pot: false, floor: FLOOR });
+        assert_eq!(near("0.5").unwrap(), Near { way: Way::Step, heat: 0.5, of_pot: false, floor: FLOOR, rule: Rule::default() });
         assert_eq!((near("0.5").unwrap().chips(3000.0, 100.0), near("5%").unwrap().chips(3000.0, 100.0)), (50.0, 150.0));
         assert!(["", "0", "-1", "x", "inf", "%"].iter().all(|x| near(x).is_err()));
     }
@@ -446,6 +492,30 @@ mod tests {
         known(&mut solved, &file, 3, 0.01);
         let want = [0.5, 0.0, 0.5, 0.7, 0.0, 0.3, 0.3, 0.7, 0.0];
         assert!(solved.iter().zip(want).all(|(x, y)| (x - y).abs() < 1e-6), "{solved:?}");
+    }
+
+    #[test]
+    fn a_rule_may_hold_for_some_moves_only_and_leave_a_share() {
+        // Fold, call, raise. The file never calls with the first hand and never raises with the second.
+        let file = [0.9, 0.0, 0.1, 0.5, 0.5, 0.0];
+        let solved = [0.2f32, 0.6, 0.2, 0.1, 0.1, 0.8];
+        let play = |only: Only, upto: f64| {
+            let mut out = solved;
+            let held = [nlhe::Action::Fold, nlhe::Action::Call, nlhe::Action::RaiseTo(400)].map(|a| only.holds(a));
+            known_by(&mut out, &file, &held, 0.01, upto);
+            out
+        };
+        for (only, upto, want) in [
+            (Only::All, 0.0, [0.5, 0.0, 0.5, 0.5, 0.5, 0.0]),
+            (Only::Raises, 0.0, [0.2, 0.6, 0.2, 0.5, 0.5, 0.0]),
+            (Only::Rest, 0.0, [0.5, 0.0, 0.5, 0.1, 0.1, 0.8]),
+            (Only::All, 0.1, [0.45, 0.1, 0.45, 0.45, 0.45, 0.1]),
+            (Only::Raises, 0.1, [0.2, 0.6, 0.2, 0.45, 0.45, 0.1]),
+            (Only::All, 1.0, [0.2, 0.6, 0.2, 0.1, 0.1, 0.8]),
+        ] {
+            let out = play(only, upto);
+            assert!(out.iter().zip(want).all(|(x, y)| (x - y).abs() < 1e-6), "{only:?} {upto}: {out:?}");
+        }
     }
 
     #[test]

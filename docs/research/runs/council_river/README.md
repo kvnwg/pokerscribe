@@ -1,12 +1,75 @@
 # River search that asks the council what the others hold
 
-**The answer: not played yet.** This page is the plan, written on 26 December 2026 before any counted row. $0, offline, our own programs only. It adopts nothing and changes no bot.
+**The answer (26 December 2026, 08:53 UTC, read once): half a yes, so it stops short of a bot.** The council's guess at the other player's cards is better than today's, and the bot with the council wins **+0.41 ± 0.06 bb/100** more when its river search thinks with it (6.5 errors, 2.5 asked). But the old bar, a third of what the wrong guess costs, is reached at `amateur` only by a little and at `formula` not at all.
+
+**And the more useful finding, beside the rule:** today's river search doesn't help a bot that has the council. It costs 0.39 ± 0.15, at `amateur` 1.65 ± 0.26. With the council's guess that loss is gone (+0.03 ± 0.15), and no more. So on rivers of two our best bot, the council alone, is as good as either.
+
+$0, offline, our own programs only. It adopts nothing and changes no bot.
 
 ## Like you're five
 
 On the last card, our bot can stop and think the hand through anew. To do that it has to guess which cards the other player has. Today it guesses: "you play like me, or maybe you have just anything". Weak players don't play like us, so the guess is wrong, and a wrong guess spoils the thinking.
 
 But our bot has a second helper, the council. It has watched this player all evening and knows how several kinds of weak players play. So we ask the council what the other one is likely to hold, and think with that. Only against somebody the council is sure about. Against everybody else nothing changes.
+
+**What came out:** the helper does guess better, and the thinking gets better with it. But the helper already knew what to do against weak players. So thinking on top of its advice adds nothing that we could see.
+
+## The result
+
+200 sessions of 300 hands at each table (700 to 899), 12,353 rivers of two, none that couldn't be worked out. `posterior`, chosen on practice. bb/100, ± one standard error (`read.py rule rows posterior`):
+
+| Table | Rivers | Search with the true hands, more than today's search | A third of it, the bar | Search with the council's guess where the council is open, more than today's search | More than the bar | **With the council on top, more than the council with today's search** |
+| --- | --- | --- | --- | --- | --- | --- |
+| `formula` | 4,354 | +3.39 ± 0.34 | +1.13 | +0.72 ± 0.18 | **-0.41 ± 0.17** | **+0.41 ± 0.11** |
+| `amateur` | 3,743 | +5.84 ± 0.32 | +1.95 | +2.21 ± 0.22 | **+0.27 ± 0.16** | **+0.86 ± 0.15** |
+| `learned` | 4,256 | +1.33 ± 0.13 | +0.44 | +0.08 ± 0.10 | (not asked) -0.37 ± 0.09 | **-0.02 ± 0.05** |
+| Mean | | | | | | **+0.41 ± 0.06** |
+
+- **Point 1, no:** 2 errors above the bar were asked at `formula` and at `amateur`. It is 2.4 errors below at one and 1.7 above at the other.
+- **Point 2, yes:** 6.5 errors, 2.5 asked, and behind at no table.
+- So the rule's third line holds: "Only 2. It helps less than hoped for. The manager decides whether that is worth the next step."
+
+**What stands beside the rule** (from the same rows, not asked for before, so no more than a hint, but the errors are small):
+
+| More than the council alone, our best bot | `formula` | `amateur` | `learned` | Mean |
+| --- | --- | --- | --- | --- |
+| The council with today's river search | +0.12 ± 0.30 | **-1.65 ± 0.26** | +0.37 ± 0.23 | **-0.39 ± 0.15** |
+| The council with search and its own guess | +0.52 ± 0.29 | -0.80 ± 0.23 | +0.35 ± 0.23 | **+0.03 ± 0.15** |
+| The council with search that knows the true hands | +1.90 ± 0.31 | +0.48 ± 0.25 | +0.64 ± 0.23 | +1.01 ± 0.15 |
+
+- **Where the council is open but plays as the file, today's search plays something else, and against weak players that is worse than the file.** Search thinks that they play the river well. Even with their true hands it wins only 1.0 more than the council alone.
+- Without a council today's search was a little ahead of the plain file at two tables (+0.75 ± 0.33, +0.63 ± 0.27) and not at `amateur` (-0.47 ± 0.39).
+- The council's guess is best early and stays so: at `formula` +0.30, +0.14 and +0.28 in the three thirds of a session, at `amateur` +0.75, +0.69 and +0.78 (`read.py when`). At `learned` the council is open in only a third to a little over half of the rivers.
+
+**What I would do with it** (the manager decides):
+
+1. **Not the steps under "If it passes".** The gain is over a bot that we don't have. Over the one we have it is nothing.
+2. **Any bot with the council and river search needs a look at `amateur` first.** That goes for `../one_bot/` too: there today's search under the council may cost 1 to 2 bb/100 on rivers of two.
+3. **One cheap question is left:** the plainest form of search, the one that never makes a move that the file makes under 1% of the time (`runs/anchored/` on `claude/anchored-1`), was far better at `amateur` (+2.71 ± 0.36 over the file, where today's was at 0). With the council's guess in it, does it beat the council alone? Same instrument, fresh sessions, about 4 hours of one free machine.
+
+## Search under the council: which form costs nothing?
+
+**Not read yet.** Written on 26 December at 09:11 UTC, after the run had started and before any of its rows was opened.
+
+**Why now:** the bot with full thinking under the council was opened at 09:00 UTC (`../one_bot/`). At the amateurs' table it is 3.47 ± 1.03 behind the council alone, 2.06 ± 0.71 of it on the river. The hint above says the same of the river (1.65 ± 0.26). So the manager asks: what does river search cost or win under today's council, in these forms?
+
+| | Where the council plays another move than the file | Where the council is open and plays as the file | Where the council is shut |
+| --- | --- | --- | --- |
+| The council alone, our best bot | the council | the file | the file |
+| Today's search under it | the council | search | search |
+| `known` (`known=0.01`: never a move that the file makes under 1% of the time with that hand) | the council | that search | that search |
+| `raises` (`known=0.01&only=raises`: the same for bets and raises alone) | the council | that search | that search |
+| **Resting**, for each of the three | the council | **the file** | that search |
+
+**Why resting may be the point:** the council has looked at a weak player with its models and found that no move beats the file's. Then a searcher who believes that everybody plays like us overrules it.
+
+**The same rivers as above:** sessions 700 to 899 at each table, the same cards, `amateur` first, then `formula` and `learned`. The file, the council, today's search and both together are worked out once more, and on four sessions they came out the same to 4 chips a river. So everything is paired. The true hands and the models' hands are left out, which makes it twice as fast.
+
+**How it is read** (`read.py under FOLDER`): each form less the council alone, by session. `amateur` is opened as soon as it is there, because the bot is stuck on it. **A form is good enough to be tried in a bot** if the mean of the three tables is at least 2.5 errors above zero and no table is 2.5 errors below. If several are, the one with the largest mean, unless a simpler one (today's search, resting) is within one error of it. If none is, the river stays with the council alone. It adopts nothing: the bot that gets the form is tested on fresh hands by `../one_bot/`.
+
+**What it can't say:** nothing about the turn and the flop, and nothing about strong tables, where the council is hardly ever open.
+
+The run: `FORMS='known:known=0.01,raises:known=0.01&only=raises' run.sh TO 700 200 1319171 amateur formula learned`. The forms are `claude/anchored-1`'s, taken over from its commit a14356f70.
 
 ## Why
 

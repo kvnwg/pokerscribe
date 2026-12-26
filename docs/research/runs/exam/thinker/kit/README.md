@@ -1,6 +1,6 @@
 # The kit: the exam of a bot that thinks, on free machines
 
-**Status, 26 December 2026, 07:15 UTC: ready to play but for the seeds, which wait for the owner's yes.** The rule is tested on made-up rows, whole dry runs on lab files went through to the page, and the practice on `big-tree` itself went through without an error (04:20 to 04:45 UTC, `claude/exam-four-1`, at commit adea43cc1). **No judging seed is registered or played.** What changed since that practice: 125,000 hands a table, `cut` at every table, two short parts played twice, fcpa6 against today's best at 5 with 100,000 hands, wide-T with 40,000, and at 06:00 UTC the row of people who bet the least and a candidate that may differ from today's best in more than search.
+**Status, 26 December 2026, 09:05 UTC: closed for the third time. The owner said yes at 08:46 UTC, if all checks pass, and the judging seeds are registered (`../../../../seeds.json`, "exam-thinker-judging"). `"judging"` stays empty on purpose until the last three things are settled: which searcher, which reading, how many hands. So nobody can start too early with the wrong bot, and no judging hand is played.** The rule is tested on made-up rows, whole dry runs on lab files went through to the page, and the practice on `big-tree` itself went through without an error (04:20 to 04:45 UTC, `claude/exam-four-1`, at commit adea43cc1). What changed since that practice: 125,000 hands a table, `cut` at every table, two short parts played twice, fcpa6 against today's best at 5 with 100,000 hands, wide-T with 40,000, the row of people who bet the least, half the memory, and the candidate is one word. The second closing (598cfae05) took in the engine's mend of the odd ones. The third takes in two words that were not there before, the candidate `D2` and the reading `tiny-first`; whoever names neither plays as before, to the last digit. `kit.py` hasn't changed since dbe2b7b1d. Nothing more changes here without the reviewer's look.
 
 In plain words: this folder lets ten small free computers sit one exam together. Each takes a few parts, plays them, and sends back its rows without looking at them. When every part is there, one program reads them all and writes the page: passed or not, and why.
 
@@ -12,7 +12,7 @@ In plain words: this folder lets ten small free computers sit one exam together.
 | `attackers.py` | Once, beside the exam: whether the two attackers find the holes of `cut` (`../README.md`, rule 15) |
 | `../../../../../../tools/exam/tests/test_thinker_kit.py` | The rule on made-up rows |
 
-- **The bot:** `big-tree` with today's council and search under it, `"candidate"` in `settings.json`. **Against:** today's best, the same bot without search, on the same cards.
+- **The bot:** `big-tree` with today's council and search under it (`"candidate"` in `settings.json` says which search). **Against:** today's best, the same bot without search, on the same cards.
 - **The parts:** each table twice (`-1` and `-2`, on cards of their own), each strong file alone among five of the bot (`alone-...`), the two attackers, and three checks of the exam itself.
 - **A stop costs one piece,** about ten minutes. The same command goes on (tried on 26 December: a part was cut off in the middle, and only that piece was played again). `kit.py pack` packs what is there at any time, so that it can be committed.
 - **Nobody reads early.** `kit.py times` shows hours and never a result. `kit.py read` gives no figure until every session of every part is there, made with the same settings and the same engine.
@@ -26,26 +26,42 @@ In plain words: this folder lets ten small free computers sit one exam together.
 
 | What | From whom | Without it |
 | --- | --- | --- |
-| The owner's yes to `../PLAN.md` | The owner | Nothing plays as judging. `kit.py` refuses while `"judging"` is empty |
+| The owner's yes to `../PLAN.md` | **There: 26 December, 08:46 UTC, if all checks pass** | |
+| The searcher (`"candidate"`), the reading (`"read"`) and the size, each fixed once | The deciding test; the owner for the reading; the noise on `big-tree` for the size (`python3 ../sizes.py smallest ...`) | `"judging"` stays empty, and `kit.py` refuses |
 | The practice once more, on two machines (below) | Two machines that have `big-tree`, about 25 and 15 minutes | The hours are those of an older commit, and that two machines come to the same figures is shown on one machine only. The exam checks it anyway, but only at its end |
 | Our two strangers' files on the machines that play `small-...`, `second-...`, `alone-small-...`, `alone-second-...`: `ae30338d` (0.4 GB) and `d6ae6db9` (5.9 GB). As small forms they have other sha256s. Those go into `settings.json` as `"small forms": ["..."]` beside the old one, before the first hand, because the settings may not change after it | The manager: 26 December, 13:00 to 16:00 UTC at the earliest | All other parts can play first. If they never come, the names go out of `settings.json` before the first hand, and the best verdict is "ready to adopt, strangers missing" |
-| Seeds: a block of 30 for the deals, one for each part (1,319,621 to 1,319,650), two seeds of weak players from the judging range, the next free ones (1,316,725 and 1,316,726), and for the row `tiny` the folk's open people of 1,317,857, the same who met the plain file in `runs/adapting`. In `settings.json`: `"judging": {"deals": 1319621, "players": [1316725, 1316726], "people": 1317857}` | The manager registers them on the owner's yes | Nothing plays as judging |
+| Seeds: a block of 30 for the deals, one for each part (1,319,621 to 1,319,650), two seeds of weak players from the judging range, the next free ones (1,316,725 and 1,316,726), and for the row `tiny` the folk's open people of 1,317,857, the same who met the plain file in `runs/adapting`. In `settings.json`: `"judging": {"deals": 1319621, "players": [1316725, 1316726], "people": 1317857}` | **Registered at 08:48 UTC.** They are filled in last, with the three choices above | Nothing plays as judging |
 
-## If the candidate changes before it sits
+## Is it worth starting? Not with `full` as it is (26 December, 09:05 UTC)
 
-| What | Where | Then |
+**A bot sits once. With what was read at 09:00 UTC, `full` would get through about 2 times in 100, because of one table: the amateurs.** `claude/one-bot-1` found that full thinking under the council loses 3.47 ± 1.03 there (`runs/one_bot/RESULTS.md`), and the exam allows 2, error included.
+
+The exam's own rules on the measured figures, 125,000 hands a table (`python3 ../sizes.py known 125000 TABLE=FIGURE:ERROR ...`). The attackers aren't in it, so each figure is an upper bound:
+
+| What is taken as known at `amateur` | Gets through |
+| --- | --- |
+| -3.47 ± 1.03, council with `full` minus council | 1.5 of 100 (with 200,000 hands 2.1) |
+| -2.50 ± 0.85, that one and search alone in the deciding test (-0.45 ± 1.50) weighed together, though they are not quite the same question | 5.9 |
+| A mended bot at -1.5 ± 0.3 | 19 |
+| At -1 ± 0.3 | 48 |
+| At 0 ± 0.3 | 94 |
+
+The other tables in every row: copies 0 ± 0.5 (a guess, nothing is measured), our two strangers +1.70 ± 0.60 each, the outside bot +2.25 ± 0.47, `formula` +1.23 ± 0.68, `learned` +3.76 ± 0.70. So everything else is good enough, and **more hands don't help: the bot has to stop losing at that table.** The project asks for a chance of one half before the next exam starts (`docs/research/MANAGER.md`); that means about -1 or better at the amateurs, known to 0.3.
+
+**`D` and `D2` have not been measured there with the council yet.** That row should come before the exam: each of them with the council at `amateur`, by the forks, as `claude/one-bot-1` played `full`.
+
+## What may still be chosen, before the first hand and never after it
+
+**This exam judges the thinking alone.** The candidate and today's best always have the same file, the same reading of the others' bets and the same council. The one difference is search. The review found why it has to be so (`REVIEW.md` on `claude/exam-thinker-review-1`, 05:55 UTC): with a mend of its own a bot could win 2 by the mend, lose 1 by its thinking, and pass. So the kit refuses a candidate with a reading or a council of its own and says why.
+
+| In `settings.json` | Today | What it does |
 | --- | --- | --- |
-| Another search, for example with `&known=0.01` | `"candidate"`, `"searcher"` | One word in one line. Then the practice below, for its hours |
-| A mend that today's best doesn't have, for example the reading `never-all-in+near-all-in+tiny-check` or `...+tiny-bets` (both are in this engine), or another council | `"candidate"`, `"read"` or `"council"` | One more bot sits at every table by itself: the candidate without search, called `mended`. The page gets a column that says what of the win is the mend's |
-| A mend that both have | The same words in `"read"` or `"council"` at the top too | Then today's best is another bot than the one adopted on 25 December, and its known figures over R+ (`"known"`) aren't its own any more. Better not |
+| `"candidate"` | `"full"` | One word. `"full"` is the searcher of the deciding test. `"D"` is the same held to the moves that the file knows (`known=0.01`, `runs/anchored/full/README.md`). `"D2"` holds back only the bets and raises that the file hardly ever makes (`known=0.01&only=raises`, the same page, last part). All three are written out under `"searchers"`. **Which one sits here follows from the deciding test by the rules on that page, not from anything in this folder** |
+| `"read"` | `"never-all-in+near-all-in"` | One switch for **both** bots. If the owner says yes to a mend against tiny bets, its word is added here, and both bots sit mended. The proposal is `tiny-first` (`runs/adapting/README.md`, 08:35 UTC): `"never-all-in+near-all-in+tiny-first"`. Strangers keep their own reading (`"strangers read"`). The page then says that what is known over R+ and about `cut` was played with the reading before |
 
-**What stays today's best, whatever the candidate has:** the plain file that plays on in every play-out, the attackers' other half and their play before the flop, `cut`, the quick bot of the three checks, and the known figures over R+. The counting doesn't mind if the candidate's file answers otherwise than the plain one: it looks at every decision where the bot's chances differ from the plain file's, whatever the reason. Tested in `test_thinker_kit.py`, and played through once on lab files with `known=0.01` and `tiny-check` together.
-
-**With `tiny-check` or `tiny-bets` only from the commit of 26 December, about 07:45 UTC, or later.** The engine before it had `tiny-check` with a fault, found and mended by `claude/people-kind-1` at 06:41 UTC: when somebody had checked, the next one bet tiny and a third one called, the file lost the thread of the hand. Without one of these words in its name the file plays as before.
-
-**One thing outside the kit changes with it:** the test against somebody who fools the council's notes (`runs/one_bot/safety.sh`) names the bot in its own lines. It has to be played with the candidate that sits here.
-
-**After the first judging hand nothing of this may change.** Rows of two candidates are never mixed: the program refuses.
+- **The engine knows all these words already.** It has the readings `tiny-first`, `tiny-check`, `tiny-first-folds`, `tiny-folds`, `tiny-bets`, `small-folds` and `small-bets` as they stand on `claude/people-kind-1` at bca03ef2d (08:37 UTC). Without one of them in its name the file plays as before, to the last digit. The commits before 5ed935d30 had `tiny-check` with a fault: don't use them with it.
+- **One thing outside the kit goes with the choice:** the test against somebody who fools the council's notes (`runs/one_bot/safety.sh`) names the bot in its own lines. It has to be played with the candidate that sits here.
+- **After the first judging hand nothing of this may change.** Rows of two candidates are never mixed: the program refuses.
 
 ## How long, and who plays what
 
@@ -91,9 +107,9 @@ python3 docs/research/runs/exam/thinker/kit/kit.py times
 
 **What I want back:** the folder `kit/rows-practice/`, committed on any branch. Its times set the hours of each part, and nothing else is taken from it. The first one's rows lie on `claude/exam-four-1` (d0a55a41f).
 
-## Wanted: the same once more, on two machines from one commit, about 25 and 15 minutes
+## Wanted: the same once more, on two machines from one commit, about 25 and 15 minutes (planned for 09:00 UTC)
 
-Since that practice the engine has changed: one copy of the file in memory for everybody (on the lab files 2.4 GB instead of 5.2, the same figures to the last digit), search's new switch, the new reading, and the row `tiny`. So before the exam, and again if the candidate changes, both of these from the commit that will play:
+Since that practice the engine has changed: one copy of the file in memory for everybody (on the lab files 2.4 GB instead of 5.2, the same figures to the last digit), search's new switch, the new readings, and the row `tiny`. So before the exam, and again if `"candidate"` or `"read"` changes, both of these from the commit that will play:
 
 ```text
 PRACTICE=1 SMALL=4 PART="copies-1 formula-1 alone-copies-1 fcpa6 tiny" bash docs/research/runs/exam/thinker/kit/kit.sh          # machine 1

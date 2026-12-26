@@ -2,7 +2,7 @@
 
 The manager session's working notes: who does what, the standing rules, and what is open. A
 new manager session starts here instead of from the old session's history. Keep it short:
-history belongs in `experiments.md`, not here. Updated 26 Dec 2026, 07:12 UTC.
+history belongs in `experiments.md`, not here. Updated 26 Dec 2026, 09:07 UTC.
 
 ## Standing rules (Kevin)
 
@@ -131,9 +131,12 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
   weak tables, no attacker wins clearly more from it. It is 0.51 ± 0.20 behind R+ at the tables learned from recorded hands. R+ (1,024M) stays the
   exam's fixed file. **L4096** (Route L's tree with limps) is refused: fcpa6 wins 8.04 ± 1.51 more from it. It is far better against weaker players
   (+4.09 ± 0.15 over R+) and a little worse than R4 among strong ones (-0.25 ± 0.12).
-- **Search.** S_off gains on R+: +4.82 ± 0.75 at the seven tuning tables, +8.04 ± 2.00 among five copies of R+
-  (`runs/s1b/searcher_check/RESULTS_RPLUS.md`). In the lab it also beats strangers, +4.33 ± 1.69 (X32). The setting
-  judged on 13 December is faulty in pots of three or more and must not launch.
+- **Thinking ahead on every street on `big-tree`: yes** (26 December, 09:00 UTC, `runs/search_road/`, 40,000 hands, read by two people apart). +2.25 ± 0.47 bb/100 over the
+  plain file among five of the outside bot, where +1 was asked, 1.07 ± 0.52 more than river search alone, and behind at none of four other tables. fcpa6 wins 45 ± 4 less from five that think.
+  **With the council on top it isn't ready yet** (09:00 UTC, `runs/one_bot/` on `claude/one-bot-1`): +1.23 ± 0.68 at formula players, +3.76 ± 0.70 at learned ones, but -3.47 ± 1.03 at the
+  hand-written amateurs, where the exam allows 2. Under test since 09:06 UTC: the thinker that holds back unpractised bets and raises, and one that rests where the council has spoken.
+- **Search on older files.** S_off on R+: +4.82 ± 0.75 at the seven tuning tables, +8.04 ± 2.00 among five copies of R+
+  (`runs/s1b/searcher_check/RESULTS_RPLUS.md`). The setting judged on 13 December is faulty in pots of three or more and must not launch.
 - **Council** on R4 (paid lab test): +7 to +42 at all 12 kinds of weaker tables (average +22.3 ± 0.8), nothing lost at strong opponents.
   In the real code, frozen: +16.4 ± 0.5 at the exam's three weak kinds, +32.3 ± 2.8 at a kind it had never seen. It can be fooled: somebody who holds our file and limps on
   purpose for five hands wins 18.4 ± 4.3 more from five of it, about 1 from one alone. The safer version, "pays first", holds (1.6 ± 1.0) and keeps three quarters of the gain. Neither is fielded.
@@ -146,6 +149,9 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
   Its files are openly licensed. Building on them is a choice for the owner.
 
 ## Approved and waiting
+
+**The owner's yes of 26 December, 08:46 UTC ("lets do it"):** (1) the exam for a bot that thinks, on free machines at $0, with its nine rule lines, if all checks pass; if one fails the manager stops and tells him, and whether the winner becomes the best bot
+stays his own decision; (2) locked copies of the exam's two older strangers in his private repository, about 75 cents to fetch, his Mac awake for half an hour. It hasn't started: see "With the council on top" above.
 
 **The owner's word of 25 December, 10:23 UTC: paid runs that need to run in the next ten hours may start without asking, $40 estimated for all of them together.** As the manager told him: until 20:20 UTC, only what is really worth it, each one after its practice run and its free checks. Two runs used it ($3.40 together). The four quality safeguards, the review above $10, a short plan for each,
 the spend log and the audit's total of $170 stay. After 20:20 UTC every paid run is asked for again. The yes of 03:29 UTC ("Start all three") is used up.
@@ -255,6 +261,8 @@ $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 - Route L's two checkpoints (88 GB): keep or delete, by 16 Jan 2027 (Kevin).
 - #302 changes engine sources that the searcher check's later configurations pin: they are made again when
   their file is known.
+- `cargo test` without `--release` stops at a debug check in `engine/crates/folknet/src/spot.rs:172` (35 numbers written, 40 expected; five inputs are always 0,
+  as the trained nets know them). Harmless; CI runs with `--release`. Left as it is.
 - Weekly usage: checked at every heartbeat. If it gets near the limit, the trainer and the exam go first.
 
 ## Older notes

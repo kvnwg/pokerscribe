@@ -1,6 +1,6 @@
 # The plan: an exam for our best bot when it thinks (26 December 2026, a proposal for the owner)
 
-**Status, 26 December, 07:15 UTC: the fourth draft, confirmed by the review, may go to the owner as written** (`REVIEW.md` on `claude/exam-thinker-review-1`, "The last look"). None of the nine lines has changed since; line 5 says one word more plainly. The programs have practised on `big-tree` without an error, a small lean of the counting is ruled out, search's own code agrees with plain chips, and one of the two attackers finds hidden holes in `big-tree` at the limit proposed here. **Still open, all named below:** the noise on `big-tree` itself (after 09:00 UTC, the rule for it stands), the test against somebody who fools the council's notes, a longer row about those notes (rule 14b), and what others deliver. No rule of the exam has changed yet. How the counting works and what the trial showed: `README.md`.
+**Status, 26 December, 09:05 UTC: the owner said yes at 08:46 UTC** ("lets do it", to the question whether this exam may start if all checks pass; recorded by the manager in 9b9aba998, together with the judging seeds). **What was asked is the fourth draft below, confirmed by the review** (`REVIEW.md` on `claude/exam-thinker-review-1`, "The last look"). None of the nine lines has changed since; line 5 says one word more plainly. The programs have practised on `big-tree` without an error, a small lean of the counting is ruled out, search's own code agrees with plain chips, and one of the two attackers finds hidden holes in `big-tree` at the limit proposed here. **Still open, all named below:** the noise on `big-tree` itself (after 09:00 UTC, the rule for it stands), the searcher that the deciding test names, the reading of tiny bets (its own yes or no), the test against somebody who fools the council's notes, a longer row about those notes (rule 14b), and what others deliver. No judging hand is played. `kit/README.md` says what still has to be filled in before the first one. How the counting works and what the trial showed: `README.md`.
 
 ## In plain words
 
@@ -21,7 +21,6 @@ The way out: wherever the thinking bot does something else than its file, we pla
 - **The win is the thinking's alone.** Both bots have the same file and the same council, so nothing that the file has won can count for the thinking.
 - **If search sits on the plain file, without the council,** it can't be adopted at all: today's best has the council, and that alone is worth 12.77 ± 0.53 at the weak tables. Such a run answers another question, "does thinking help the file?". It may choose a setting, never a bot.
 - **A bot with a new file and search at once** isn't asked here either. The new file sits today's exam first, by itself.
-- **If something small is mended in the thinking bot alone** (a better answer to tiny bets, for example), the exam asks about both together, and everything the bot is held against stays today's best. Then the bot also sits once more without thinking, and the page says how much of the win is the mend's. If the mend did it all, the thinking isn't what we want: the mend costs no time at the table, and it can sit today's exam as a file, BR6 included.
 
 ## How noisy it is, and what it takes
 
@@ -143,7 +142,7 @@ Each line needs the owner's yes. **All of it is for bots that think. Nothing cha
 
 **Two looks decide nothing, but stand at the top of the page. The first is `cut`.** `big-tree` without its moves under 10%, under the council, on the bot's own cards at every table, held against the bot's own limits. It costs less than a tenth of the time. The two attackers were asked about it once, on `big-tree` and at full length (rule 15 in `README.md`, read at 07:11 UTC). **fcpa6 finds the holes: he wins 4.68 ± 0.77 more from `cut` than from today's best, and his limit of 5, error included, refuses it.** The limit he has today, 10, would have let it pass. wide-T finds nothing in it, +1.48 ± 4.20 more than from R+, as from the whole file (+1.20 ± 4.19). An attacker counts as having found the holes only if he wins more by two errors, not if his figure is merely rough.
 
-**The second: people who bet the least** (added on 26 December, 06:00 UTC, on the manager's word). `claude/people-kind-1` found that five ordinary people who bet one big blind after the flop, whenever they would have checked, turn our file's +21.9 bb/100 into -9.2. No table of any exam of ours has such a player. So they sit beside this one: the folk's open people with that one habit, this bot and today's best on the same cards. **It decides nothing until the owner says otherwise.** It plays 125,000 hands, for an error of about 1.6. What it looks for is 20 to 30 big. An error of 0.3, as first asked, would take 3.4 million hands, more than twice the time of the whole exam, because one hand spreads far wider at this table (rule 16 in `README.md`). It comes last on every machine, nothing waits for it, and it takes about 60 core hours.
+**The second: people who bet the least** (added on 26 December, 06:00 UTC, on the manager's word). `claude/people-kind-1` found that five ordinary people who bet one big blind after the flop, whenever they would have checked, turn our file's +21.9 bb/100 into -9.2. No table of any exam of ours has such a player. So they sit beside this one: the folk's open people with that one habit, this bot and today's best on the same cards. **It decides nothing until the owner says otherwise.** It plays 125,000 hands, for an error of about 1 between the two bots. That shows whether thinking closes the hole, about 30 big, or widens it. An error of 0.3, as first asked, would take 1.5 million hands, longer than the whole exam, because one hand spreads far wider at this table (rule 16 in `README.md`). It comes last on every machine, nothing waits for it, and it takes about 60 core hours.
 
 ## What could still be wrong
 
@@ -179,6 +178,6 @@ Each line needs the owner's yes. **All of it is for bots that think. Nothing cha
 
 Its first page (02:22 and 02:40 UTC) was about the first draft. All its points were right, and the third draft closed them: both bots have the same file, the win is the difference, there is no choice between A and B, and hands and thinking time come from the same rows.
 
-## What I need
+## What was needed
 
-A yes or no to the nine lines, a word on who plays it (free machines or a rented one), and the judging seeds. Nothing paid starts from here.
+A yes or no to the nine lines (yes, 26 December, 08:46 UTC), the judging seeds (registered at 08:48 UTC), and a word on who plays it: free machines, unless the owner says otherwise. Nothing paid starts from here.

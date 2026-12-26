@@ -43,7 +43,7 @@
   },
   "search-lab-read": {
    "what": "Full search on today's tree is read among strangers, in the lab",
-   "happened": null
+   "happened": "2026-12-26"
   },
   "leaf-values": {
    "what": "Search has leaf values for big-tree",
@@ -51,6 +51,10 @@
   },
   "search-passes": {
    "what": "big-tree with full search passed the exam",
+   "happened": null
+  },
+  "next-file-trained": {
+   "what": "The next full-size file (`six`, `five` or `wide`) is trained",
    "happened": null
   },
   "big-lab-ready": {
@@ -71,9 +75,9 @@
    "name": "full-search",
    "worth": "big",
    "what": "Search on the flop, turn and river, in pots of two, on big-tree",
-   "figure": "+4.8 ± 0.8 at seven tables and +8.0 ± 2.0 among copies on R+, +4.3 ± 1.7 among strangers in the lab",
-   "where": "docs/research/runs/s1b/searcher_check/RESULTS_RPLUS.md",
-   "state": "running",
+   "figure": "Yes, read on 26 December, 09:00 UTC: +2.25 ± 0.47 over the plain file among five of the outside bot (40,000 hands; at least +1 was asked), behind at none of four other tables; fcpa6 wins 45 ± 4 less from five that think",
+   "where": "docs/research/runs/search_road/README.md",
+   "state": "done",
    "waits_for": [
     "new-base-file"
    ],
@@ -83,12 +87,11 @@
    "name": "search-paid",
    "worth": "big",
    "what": "Leaf values for big-tree at full size, the match among strangers and the attackers",
-   "figure": "$20 to $45 in the audit's plan; every paid step needs the owner's yes",
+   "figure": "$0: the values at the end of the look ahead are worked out on the spot, the match is read, the attackers are in the exam for a bot that thinks",
    "where": "docs/research/runs/audit_2026_12_23/REPORT.md, section E, phase 6",
-   "state": "waiting",
-   "waits_for": [
-    "search-lab-read"
-   ]
+   "state": "done",
+   "waits_for": [],
+   "who": "claude/search-road-1"
   },
   {
    "name": "search-big-pots",
@@ -118,13 +121,13 @@
    "name": "search-and-council",
    "worth": "big",
    "what": "Search and the council in one bot",
-   "figure": "not measured for full search; river search with the council wasn't shown. The exam's reviewer (26 December, 02:21 UTC): only a bot with both can be adopted, because today's best has the council",
+   "figure": "Read on 26 December, 09:00 UTC: with full search under it the council is +1.23 ± 0.68 at formula, +3.76 ± 0.70 at learned and -3.47 ± 1.03 at amateur, so it does not sit the exam as it is. Second try since 09:06: the thinker that holds back unpractised raises, and one that rests where the council has spoken",
    "where": "docs/research/runs/search_next/both/RESULTS.md",
    "state": "running",
    "waits_for": [
     "new-base-file"
    ],
-   "who": "claude/one-bot-1 since 02:25 UTC on 26 December, on big-tree itself"
+   "who": "claude/one-bot-1 and five machines"
   },
   {
    "name": "small-steps-from-the-file",
@@ -142,7 +145,7 @@
    "name": "exam-for-a-searcher",
    "worth": "big",
    "what": "An exam that can judge a bot that thinks: few hands, so less luck per hand",
-   "figure": "all seven points of the review are in (05:15 UTC, 26 December), the counting is checked over 24 million hands. About 11 hours on fifteen free machines at $0. The owner has been asked",
+   "figure": "The owner said yes on 26 December, 08:46 UTC. Reviewed and closed; about 11 hours on fifteen free machines at $0. It starts as soon as a version with the council on top holds at all three weak kinds (`full` as it is would pass about 2 times in 100, because of the amateurs)",
    "where": "docs/research/runs/exam/thinker/PLAN.md",
    "state": "running",
    "waits_for": [
@@ -210,7 +213,7 @@
    "where": "docs/research/runs/exam/fourth/README.md",
    "state": "waiting",
    "waits_for": [
-    "search-lab-read"
+    "next-file-trained"
    ]
   },
   {
@@ -308,9 +311,9 @@
    "name": "council-river",
    "worth": "big",
    "what": "River search that asks the council what weaker players hold",
-   "figure": "The wrong guess costs 4.1 ± 0.3 at formula and 5.3 ± 0.4 at amateur; the bar is a third of it",
+   "figure": "Half a yes, so no (26 December, 08:54 UTC): +0.41 ± 0.06 over the council with today's river search, +0.03 ± 0.15 over the council alone. Today's river search costs the council 1.65 ± 0.26 at amateurs",
    "where": "docs/research/runs/search_next/river/truth/BIG_TREE_RESULTS.md",
-   "state": "running",
+   "state": "done",
    "waits_for": [],
    "who": "claude/cheaper-safety-1 since 01:27 UTC on 26 December"
   },
@@ -374,7 +377,7 @@
    "where": "docs/research/README.md, Decision speed",
    "state": "waiting",
    "waits_for": [
-    "search-lab-read"
+    "search-passes"
    ]
   },
   {
@@ -401,13 +404,10 @@
    "name": "leaf-tables-of-r-plus",
    "worth": "small",
    "what": "R+'s leaf tables (119 GB) are deleted on 12 January 2027. Another tree's file can't use them (search_next/old_tables/PLAN.md, line 19); keep them only if search on R+ is still asked",
-   "figure": "search_next/old_tables asks whether another file can use them: answer that before they go",
+   "figure": "not needed: search works its values out on the spot. The tables (119 GB) go by themselves on 12 January 2027",
    "where": "docs/research/runs/search_next/HANDOVER.md, question 4",
-   "state": "waiting",
-   "waits_for": [
-    "search-lab-read"
-   ],
-   "look_again": "2027-01-08"
+   "state": "done",
+   "waits_for": []
   },
   {
    "name": "route-l-checkpoints",
@@ -485,7 +485,7 @@
    "where": "docs/research/runs/audit_2026_12_23/APPENDIX.md, line 463",
    "state": "waiting",
    "waits_for": [
-    "search-lab-read"
+    "search-passes"
    ]
   },
   {
@@ -549,7 +549,7 @@
    "where": "docs/research/runs/council/HANDOVER.md, line 16",
    "state": "waiting",
    "waits_for": [
-    "search-lab-read"
+    "search-passes"
    ]
   },
   {
@@ -558,10 +558,9 @@
    "what": "The council's versions that leave out more, for a lower price; an account that books more of what weak players lose",
    "figure": "at most 6 ± 2",
    "where": "docs/research/runs/council/room_safety/README.md, line 66; ACCOUNT.md",
-   "state": "waiting",
-   "waits_for": [
-    "search-lab-read"
-   ]
+   "state": "dropped",
+   "waits_for": [],
+   "why": "Small, and the council's line now goes by braver raises (council-own-plan) and by letting the thinker rest where the council has spoken"
   },
   {
    "name": "value-networks",
@@ -569,10 +568,9 @@
    "what": "Value networks instead of leaf tables, for search",
    "figure": "unknown; may not be needed if the values can be worked out on the spot",
    "where": "docs/research/ROADMAP.md, Phase 9, Stage 2",
-   "state": "waiting",
-   "waits_for": [
-    "search-lab-read"
-   ]
+   "state": "dropped",
+   "waits_for": [],
+   "why": "Not needed: since 26 December search works its end values out on the spot"
   },
   {
    "name": "faster-search-solver",
@@ -582,7 +580,7 @@
    "where": "docs/research/runs/a3_solver/README.md",
    "state": "waiting",
    "waits_for": [
-    "search-lab-read"
+    "search-passes"
    ]
   },
   {

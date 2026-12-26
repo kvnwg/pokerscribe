@@ -161,6 +161,107 @@ fn read_without_notes_it_is_the_searcher() {
     assert!(spots > 300, "{spots}");
 }
 
+/// Asked about all its hands at once, it says for the hand it holds what it plays with it, also after moves that only the searcher makes. A council
+/// that is read by itself doesn't: it leaves out the hands that it would not have come with (26 of 12,295 decisions in the one bot's first
+/// safety rows, `docs/research/runs/one_bot/README.md`).
+#[test]
+fn all_its_hands_at_once_and_the_one_it_holds() {
+    let bot = both("file?salt=1&home=seat", true);
+    let new = || (Read::new(bot.clone()), Read::by(bot.clone(), Arc::new(council::strategy::Readable::new(bot.council().clone(), None))));
+    let (mut spots, mut wrong) = (0, 0);
+    for number in 0..150u64 {
+        // For each hand anew, so that nothing is known from another.
+        let (read, short) = new();
+        let config = Config::new(&[10_000; 6], 50, 100, 0, number as usize % 6).expect("a table");
+        let mut s = State::from_seed(&config, 1_319_487_000 + number);
+        for turn in 0.. {
+            let Some(seat) = s.current_player() else { break };
+            let public = PublicState::new(&s);
+            let hole = s.hole_cards(seat);
+            let mut probs = ActionProbs::new();
+            bot_alone(&bot, &public, hole, &mut probs);
+            if s.street() != Street::Preflop {
+                let mut hands: Vec<[Card; 2]> = council::cards::Starts::get().hands.iter().copied().filter(|h| h.iter().all(|c| !s.board().contains(c))).step_by(40).collect();
+                hands.push(hole);
+                let rows = in_rows(&read, &public, &hands);
+                assert!(same(rows.last().expect("its own"), probs.as_slice()), "{:?} {hole:?}", s.history());
+                for (hand, row) in hands.iter().zip(&rows) {
+                    let mut alone = ActionProbs::new();
+                    bot_alone(&bot, &public, *hand, &mut alone);
+                    assert!(same(row, alone.as_slice()), "{:?} {hand:?}", s.history());
+                }
+                wrong += !same(in_rows(&short, &public, &hands).last().expect("its own"), probs.as_slice()) as usize;
+                spots += 1;
+            }
+            s.apply(probs.sample((arena::mix(number, turn) >> 11) as f64 / (1u64 << 53) as f64).expect("a move")).expect("a legal move");
+        }
+    }
+    println!("{spots} decisions after the flop, {wrong} of them wrong the short way");
+    assert!(spots > 100 && wrong > 0, "{spots} {wrong}");
+}
+
+/// Its chances with one hand, by a reader that was never asked about any other.
+fn bot_alone(bot: &Arc<Both>, public: &PublicState<'_>, hand: [Card; 2], out: &mut ActionProbs) {
+    Read::by(bot.clone(), Arc::new(council::strategy::Readable::new(bot.council().clone(), None))).action_probs(public, hand, out)
+}
+
+/// The file as it is with a bet that it doesn't know: the chair of whoever bet decides how it is read.
+struct ByChair {
+    thinks: bool,
+}
+
+impl Strategy for ByChair {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        Paper { thinks: self.thinks }.action_probs(public, hole, out);
+        let bets = public.history().iter().filter(|m| matches!(m.action, Action::RaiseTo(_)));
+        let other_way = bets.map(|m| m.seat as usize).sum::<usize>() % 3 == 1;
+        if other_way {
+            let read: Vec<(Action, f64)> = out.as_slice().to_vec();
+            out.clear();
+            read.iter().enumerate().for_each(|(i, x)| out.push(x.0, 0.9 * x.1 + if i == 0 { 0.1 } else { 0.0 }));
+        }
+    }
+}
+
+impl File for ByChair {}
+
+/// Where the council says nothing the searcher is asked, wherever the button is. A council read with the button in the first chair gives the file's
+/// chances for another table, so it looks as if it spoke.
+#[test]
+fn a_silent_council_leaves_every_spot_to_the_searcher() {
+    let silent = Council::new(Arc::new(ByChair { thinks: false }), Named::parse("file?salt=1&home=seat&kinds=none").expect("options").options);
+    let searcher = ByChair { thinks: true };
+    let bot = Arc::new(Both::new(Arc::new(silent), Arc::new(ByChair { thinks: true })).expect("a fixed council"));
+    let turned = Read::by(bot.clone(), Arc::new(council::strategy::Readable::new(bot.council().clone(), None)));
+    let read = Read::knowing(bot, None);
+    let (mut spots, mut wrong) = (0, 0);
+    for number in 0..60u64 {
+        let config = Config::new(&[10_000; 6], 50, 100, 0, number as usize % 6).expect("a table");
+        let mut s = State::from_seed(&config, 1_319_487_500 + number);
+        for turn in 0.. {
+            let Some(seat) = s.current_player() else { break };
+            let public = PublicState::new(&s);
+            let free: Vec<[Card; 2]> = council::cards::Starts::get().hands.iter().copied().filter(|h| h.iter().all(|c| !s.board().contains(c))).step_by(29).collect();
+            let of = |x: &(dyn Strategy + Send + Sync)| in_rows(x, &public, &free);
+            let right = of(&searcher);
+            let as_the_searcher = |rows: Vec<Vec<(Action, f64)>>| rows.iter().zip(&right).all(|(a, b)| same(a, b));
+            assert!(as_the_searcher(of(&read)), "{:?}", s.history());
+            wrong += !as_the_searcher(of(&turned)) as usize;
+            spots += 1;
+            let mut probs = ActionProbs::new();
+            read.action_probs(&public, s.hole_cards(seat), &mut probs);
+            let mut alone = ActionProbs::new();
+            searcher.action_probs(&public, s.hole_cards(seat), &mut alone);
+            assert!(same(probs.as_slice(), alone.as_slice()));
+            let passive = if s.legal_actions().check { Action::Check } else { Action::Call };
+            let u = arena::mix(number, turn) % 100;
+            s.apply(if u < 55 { passive } else { probs.sample((u as f64 - 55.0) / 45.0).expect("a move") }).expect("a legal move");
+        }
+    }
+    println!("{spots} decisions, {wrong} with another answer by the turned table");
+    assert!(spots > 300 && wrong > 50, "{spots} {wrong}");
+}
+
 #[test]
 fn a_name_has_two_and_they_stand_on_one_file() {
     use search::both::split;

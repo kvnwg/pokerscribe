@@ -87,3 +87,37 @@ def test_the_old_rows_beside_the_new(tmp_path, capsys):
     R.check(tmp_path, tmp_path / "old.jsonl.gz")
     out = capsys.readouterr().out
     assert "8 rivers in both, 0 in one only" in out and "truth: the same (within 0.001 chips) at 7, the largest difference 0.5000 chips, the mean -0.0625" in out
+
+
+def under(folder, **gains):
+    """The three tables with forms of search under the council; `gains`: by form, more than the council alone at each table, in bb/100."""
+    ways = ["file", "council", "guess", "known", "raises", *R.FORMS]
+    for i, kind in enumerate(R.KINDS):
+        sessions = []
+        for n, wobble in enumerate([-0.1, 0.1, -0.1, 0.1]):
+            values = [300 * (gains[w.replace("+", "_")][i] + wobble) if w.replace("+", "_") in gains else 0.0 for w in ways]
+            river = lambda deal, v: {"deal": 300 * n + deal, "values": v, "asked": 4, "open": 2}
+            sessions.append({"number": n, "hands": 300, "failed": 0, "ways": ways, "rivers": [river(1, [0.0] * len(ways)), river(2, values)]})
+        write(folder, kind, sessions)
+
+
+@pytest.mark.parametrize("gains, best", [
+    ({}, None),
+    ({"council_known": [1.0, 1.0, 1.0]}, "council+known"),
+    ({"council_known": [3.0, -1.0, 1.0]}, None),                                                          # behind at one table
+    ({"council_known": [1.0, 1.0, 1.0], "council_rest_known": [1.5, 1.5, 1.5]}, "council+rest+known"),
+    ({"council_known": [1.0, 1.0, 1.0], "council_rest_guess": [1.0, 1.0, 1.0]}, "council+rest+guess"),    # as good and simpler
+    ({"council_guess": [-1.0, -1.0, -1.0], "council_raises": [0.5, 0.5, 0.5]}, "council+raises"),
+])
+def test_the_form_of_search_under_the_council(tmp_path, capsys, gains, best):
+    under(tmp_path, **gains)
+    assert R.under(tmp_path) == best
+    said = capsys.readouterr().out
+    assert ("None is good enough" in said) == (best is None)
+
+
+def test_one_table_alone_chooses_nothing(tmp_path, capsys):
+    under(tmp_path, council_known=[1.0, 1.0, 1.0])
+    for kind in ("formula", "learned"):
+        (tmp_path / f"{kind}.jsonl").unlink()
+    assert R.under(tmp_path) is None and "| `known` | +1.00 ± " in capsys.readouterr().out

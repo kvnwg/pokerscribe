@@ -1,0 +1,115 @@
+docs/research/runs/exam/thinker/holes/rows/habits+tiny-check.jsonl
+30,000 hands, 60 table numbers
+bet=1bb: 1.488 decisions a hand, 0.338 forks, 0.000 s thinking, 0.004 s play-outs, 0 odd
+  chips                           -1.34 ±  4.09  z   -0.3   spread  7.08 bb a hand, ±0.5 takes  2,007,518 hands
+  own hand averaged               -2.86 ±  0.99  z   -2.9   spread  1.71 bb a hand, ±0.5 takes    117,561 hands       0.1 core hours  (play-outs alone 0.37)
+    minus the chips -1.52 ± 4.10
+  all hands averaged              -2.50 ±  0.60  z   -4.2   spread  1.04 bb a hand, ±0.5 takes     42,884 hands       0.0 core hours  (play-outs alone 0.38)
+    minus the chips -1.16 ± 4.16
+    flop       -1.65 ± 0.20
+    turn       -1.44 ± 0.28
+    river      +0.59 ± 0.41
+donk=1bb: 1.525 decisions a hand, 0.074 forks, 0.000 s thinking, 0.002 s play-outs, 0 odd
+  chips                           -6.63 ±  2.59  z   -2.6   spread  4.49 bb a hand, ±0.5 takes    805,286 hands
+  own hand averaged               -1.88 ±  0.53  z   -3.5   spread  0.92 bb a hand, ±0.5 takes     33,996 hands       0.0 core hours  (play-outs alone 0.27)
+    minus the chips +4.75 ± 2.56
+  all hands averaged              -2.80 ±  0.27  z  -10.5   spread  0.46 bb a hand, ±0.5 takes      8,533 hands       0.0 core hours  (play-outs alone 0.28)
+    minus the chips +3.83 ± 2.57
+    flop       -1.81 ± 0.18
+    turn       -0.67 ± 0.13
+    river      -0.32 ± 0.18
+bet=0.2: 1.482 decisions a hand, 0.342 forks, 0.000 s thinking, 0.004 s play-outs, 0 odd
+  chips                           -5.16 ±  4.34  z   -1.2   spread  7.52 bb a hand, ±0.5 takes  2,264,183 hands
+  own hand averaged               -6.95 ±  1.22  z   -5.7   spread  2.12 bb a hand, ±0.5 takes    179,132 hands       0.2 core hours  (play-outs alone 0.39)
+    minus the chips -1.79 ± 4.17
+  all hands averaged              -5.75 ±  0.76  z   -7.5   spread  1.32 bb a hand, ±0.5 takes     70,171 hands       0.1 core hours  (play-outs alone 0.41)
+    minus the chips -0.59 ± 4.32
+    flop       -1.59 ± 0.23
+    turn       -3.93 ± 0.31
+    river      -0.24 ± 0.55
+raise=min: 1.595 decisions a hand, 0.145 forks, 0.000 s thinking, 0.002 s play-outs, 0 odd
+  chips                           +6.91 ±  4.36  z   +1.6   spread  7.56 bb a hand, ±0.5 takes  2,285,567 hands
+  own hand averaged               +2.32 ±  2.74  z   +0.8   spread  4.75 bb a hand, ±0.5 takes    903,538 hands       0.5 core hours  (play-outs alone 0.25)
+    minus the chips -4.59 ± 3.23
+  all hands averaged              +2.55 ±  1.42  z   +1.8   spread  2.45 bb a hand, ±0.5 takes    240,662 hands       0.1 core hours  (play-outs alone 0.35)
+    minus the chips -4.36 ± 4.00
+    flop       +2.86 ± 0.42
+    turn       -2.91 ± 0.98
+    river      +2.60 ± 0.98
+three=5: 1.552 decisions a hand, 0.474 forks, 0.000 s thinking, 0.006 s play-outs, 0 odd
+  chips                           +4.42 ±  2.27  z   +1.9   spread  3.94 bb a hand, ±0.5 takes    620,634 hands
+  own hand averaged               +2.79 ±  0.14  z  +20.4   spread  0.24 bb a hand, ±0.5 takes      2,235 hands       0.0 core hours  (play-outs alone 0.07)
+    minus the chips -1.63 ± 2.27
+  all hands averaged              +2.93 ±  0.07  z  +44.8   spread  0.11 bb a hand, ±0.5 takes        513 hands       0.0 core hours  (play-outs alone 0.07)
+    minus the chips -1.49 ± 2.29
+    preflop    +2.93 ± 0.07
+bet=1bb+raise=min+open=6+three=5: 1.499 decisions a hand, 1.408 forks, 0.000 s thinking, 0.014 s play-outs, 0 odd
+  chips                           +6.68 ±  6.99  z   +1.0   spread 12.10 bb a hand, ±0.5 takes  5,857,183 hands
+  own hand averaged              +12.85 ±  3.13  z   +4.1   spread  5.42 bb a hand, ±0.5 takes  1,174,064 hands       4.6 core hours  (play-outs alone 0.50)
+    minus the chips +6.17 ± 6.29
+  all hands averaged             +12.91 ±  1.45  z   +8.9   spread  2.51 bb a hand, ±0.5 takes    252,265 hands       1.0 core hours  (play-outs alone 0.55)
+    minus the chips +6.23 ± 6.97
+    preflop    -0.97 ± 0.10
+    flop       +2.75 ± 0.52
+    turn       +6.00 ± 0.88
+    river      +5.14 ± 0.91
+donk=1bb minus bet=1bb
+  chips                           -5.29 ±  3.24  z   -1.6   spread  5.62 bb a hand, ±0.5 takes  1,262,603 hands
+  own hand averaged               +0.98 ±  0.93  z   +1.1   spread  1.61 bb a hand, ±0.5 takes    103,796 hands       0.2 core hours
+  all hands averaged              -0.30 ±  0.59  z   -0.5   spread  1.01 bb a hand, ±0.5 takes     41,200 hands       0.1 core hours
+bet=0.2 minus bet=1bb
+  chips                           -3.82 ±  2.36  z   -1.6   spread  4.09 bb a hand, ±0.5 takes    668,462 hands
+  own hand averaged               -4.09 ±  0.77  z   -5.3   spread  1.33 bb a hand, ±0.5 takes     70,300 hands       0.1 core hours
+  all hands averaged              -3.26 ±  0.45  z   -7.2   spread  0.78 bb a hand, ±0.5 takes     24,541 hands       0.1 core hours
+bet=0.2 minus donk=1bb
+  chips                           +1.47 ±  4.21  z   +0.3   spread  7.29 bb a hand, ±0.5 takes  2,127,231 hands
+  own hand averaged               -5.07 ±  1.23  z   -4.1   spread  2.14 bb a hand, ±0.5 takes    182,612 hands       0.3 core hours
+  all hands averaged              -2.95 ±  0.76  z   -3.9   spread  1.31 bb a hand, ±0.5 takes     68,655 hands       0.1 core hours
+raise=min minus bet=1bb
+  chips                           +8.25 ±  6.04  z   +1.4   spread 10.45 bb a hand, ±0.5 takes  4,371,285 hands
+  own hand averaged               +5.18 ±  2.96  z   +1.7   spread  5.13 bb a hand, ±0.5 takes  1,053,890 hands       1.7 core hours
+  all hands averaged              +5.04 ±  1.47  z   +3.4   spread  2.55 bb a hand, ±0.5 takes    260,662 hands       0.4 core hours
+raise=min minus donk=1bb
+  chips                          +13.54 ±  5.18  z   +2.6   spread  8.98 bb a hand, ±0.5 takes  3,225,064 hands
+  own hand averaged               +4.20 ±  2.74  z   +1.5   spread  4.74 bb a hand, ±0.5 takes    899,464 hands       1.0 core hours
+  all hands averaged              +5.35 ±  1.43  z   +3.7   spread  2.48 bb a hand, ±0.5 takes    245,648 hands       0.3 core hours
+raise=min minus bet=0.2
+  chips                          +12.07 ±  6.27  z   +1.9   spread 10.85 bb a hand, ±0.5 takes  4,711,319 hands
+  own hand averaged               +9.27 ±  3.20  z   +2.9   spread  5.54 bb a hand, ±0.5 takes  1,227,178 hands       2.0 core hours
+  all hands averaged              +8.30 ±  1.59  z   +5.2   spread  2.75 bb a hand, ±0.5 takes    303,138 hands       0.5 core hours
+three=5 minus bet=1bb
+  chips                           +5.76 ±  4.82  z   +1.2   spread  8.35 bb a hand, ±0.5 takes  2,786,292 hands
+  own hand averaged               +5.65 ±  0.99  z   +5.7   spread  1.71 bb a hand, ±0.5 takes    117,520 hands       0.3 core hours
+  all hands averaged              +5.43 ±  0.62  z   +8.8   spread  1.07 bb a hand, ±0.5 takes     45,469 hands       0.1 core hours
+three=5 minus donk=1bb
+  chips                          +11.05 ±  3.38  z   +3.3   spread  5.86 bb a hand, ±0.5 takes  1,372,624 hands
+  own hand averaged               +4.67 ±  0.54  z   +8.6   spread  0.94 bb a hand, ±0.5 takes     35,245 hands       0.1 core hours
+  all hands averaged              +5.73 ±  0.28  z  +20.5   spread  0.48 bb a hand, ±0.5 takes      9,394 hands       0.0 core hours
+three=5 minus bet=0.2
+  chips                           +9.58 ±  5.12  z   +1.9   spread  8.86 bb a hand, ±0.5 takes  3,141,945 hands
+  own hand averaged               +9.73 ±  1.23  z   +7.9   spread  2.13 bb a hand, ±0.5 takes    181,988 hands       0.5 core hours
+  all hands averaged              +8.68 ±  0.78  z  +11.1   spread  1.35 bb a hand, ±0.5 takes     73,030 hands       0.2 core hours
+three=5 minus raise=min
+  chips                           -2.49 ±  4.73  z   -0.5   spread  8.20 bb a hand, ±0.5 takes  2,689,381 hands
+  own hand averaged               +0.47 ±  2.71  z   +0.2   spread  4.69 bb a hand, ±0.5 takes    878,121 hands       2.0 core hours
+  all hands averaged              +0.38 ±  1.42  z   +0.3   spread  2.46 bb a hand, ±0.5 takes    242,009 hands       0.6 core hours
+bet=1bb+raise=min+open=6+three=5 minus bet=1bb
+  chips                           +8.02 ±  5.23  z   +1.5   spread  9.06 bb a hand, ±0.5 takes  3,284,491 hands
+  own hand averaged              +15.71 ±  2.85  z   +5.5   spread  4.93 bb a hand, ±0.5 takes    971,540 hands       4.9 core hours
+  all hands averaged             +15.41 ±  1.23  z  +12.5   spread  2.14 bb a hand, ±0.5 takes    182,858 hands       0.9 core hours
+bet=1bb+raise=min+open=6+three=5 minus donk=1bb
+  chips                          +13.31 ±  6.24  z   +2.1   spread 10.82 bb a hand, ±0.5 takes  4,679,418 hands
+  own hand averaged              +14.73 ±  3.01  z   +4.9   spread  5.21 bb a hand, ±0.5 takes  1,084,621 hands       4.9 core hours
+  all hands averaged             +15.71 ±  1.46  z  +10.8   spread  2.53 bb a hand, ±0.5 takes    255,566 hands       1.2 core hours
+bet=1bb+raise=min+open=6+three=5 minus bet=0.2
+  chips                          +11.84 ±  5.93  z   +2.0   spread 10.27 bb a hand, ±0.5 takes  4,218,356 hands
+  own hand averaged              +19.80 ±  3.03  z   +6.5   spread  5.24 bb a hand, ±0.5 takes  1,098,858 hands       5.5 core hours
+  all hands averaged             +18.66 ±  1.25  z  +14.9   spread  2.17 bb a hand, ±0.5 takes    188,775 hands       0.9 core hours
+bet=1bb+raise=min+open=6+three=5 minus raise=min
+  chips                           -0.23 ±  7.23  z   -0.0   spread 12.52 bb a hand, ±0.5 takes  6,271,054 hands
+  own hand averaged              +10.53 ±  3.35  z   +3.1   spread  5.81 bb a hand, ±0.5 takes  1,349,928 hands       6.1 core hours
+  all hands averaged             +10.36 ±  1.82  z   +5.7   spread  3.15 bb a hand, ±0.5 takes    395,667 hands       1.8 core hours
+bet=1bb+raise=min+open=6+three=5 minus three=5
+  chips                           +2.26 ±  7.14  z   +0.3   spread 12.36 bb a hand, ±0.5 takes  6,112,563 hands
+  own hand averaged              +10.06 ±  3.10  z   +3.2   spread  5.37 bb a hand, ±0.5 takes  1,152,417 hands       6.6 core hours
+  all hands averaged              +9.98 ±  1.46  z   +6.8   spread  2.54 bb a hand, ±0.5 takes    257,205 hands       1.5 core hours
