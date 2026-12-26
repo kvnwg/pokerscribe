@@ -146,7 +146,7 @@ The folk (invented people made from 1,664 real ones), 2,000 sessions of 1,000 ha
 | **Whoever would check after the flop bets one big blind** | -11.1 ± 3.6 | **+13.7 ± 3.3** | **+37.9 ± 3.9** |
 | Tiny bets and big raises | -25.0 ± 3.6 | **0.0 ± 3.9** | being played |
 
-- **The trick costs the best bot nearly as much as the file:** 22.7 ± 3.5 against 28.1 ± 3.3. The council still adds its 19 to 25, but it doesn't see that the tiny bets are the reason. Two thirds of what the best bot wins from ordinary people are gone, all of it with the big raises.
+- **The trick costs the best bot nearly as much as the file:** 22.7 ± 3.5 against 28.1 ± 3.3. The council still adds its 19 to 25, but it doesn't see that the tiny bets are the reason. More than half of what the best bot wins from ordinary people is gone, all of it with the big raises.
 - **With the word it is all back:** people who know the trick lose 1.4 ± 3.1 more than those who don't. The word brings 24.2 ± 2.6 against them and costs nothing against the others (+0.1 ± 0.9).
 
 ## What the learner does
