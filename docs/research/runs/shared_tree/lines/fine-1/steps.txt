@@ -37,3 +37,17 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 2026-12-26T15:21:46Z amateur-known-1.jsonl done, 8 s
 2026-12-26T15:21:56Z learned-known-1.jsonl done, 9 s
 2026-12-26T15:21:56Z train k200, set 2
+2026-12-26T15:36:23Z train flop, set 2
+2026-12-26T15:47:55Z machine 1 finished, finer cards
+2026-12-26T16:04:27Z card tables turn
+2026-12-26T16:04:27Z train turn, set 1
+2026-12-26T16:21:16Z five-b-turn-1.jsonl done, 101 s
+2026-12-26T16:22:12Z in-b-turn-1.jsonl done, 56 s
+2026-12-26T16:23:05Z five-third-turn-1.jsonl done, 53 s
+2026-12-26T16:24:06Z in-third-turn-1.jsonl done, 61 s
+2026-12-26T16:25:05Z five-lean-turn-1.jsonl done, 58 s
+2026-12-26T16:25:57Z in-lean-turn-1.jsonl done, 53 s
+2026-12-26T16:26:44Z folk-turn-1.jsonl done, 47 s
+2026-12-26T16:26:48Z formula-turn-1.jsonl done, 4 s
+2026-12-26T16:26:53Z amateur-turn-1.jsonl done, 5 s
+2026-12-26T16:26:59Z learned-turn-1.jsonl done, 6 s
