@@ -108,7 +108,7 @@ an attacker has less to take. Of the two, the one with the higher figure at the 
   1,319,527 to 529; its lines were read again here and give the same figures). Today's river search is measured at these tables by question 3 anyway. The time goes to question 3.
 - **03:43 UTC, before the choosing seeds were opened: a stop that can only say no.** A yes needs at least 1 more than today's search among five of the outside bot. If on the choosing seed no setting that is still in reaches 1 even with 2 of its (paired) errors added, the answer is no and the confirming
   seeds and the attackers aren't played. It can't make a yes easier. The outside bot's table is played first, because it decides this.
-- **03:54 UTC, before the choosing seeds were opened: B's floor is 0.0001, not 0.01.** The floor is the chance that a move the file never makes is given, so that it isn't forbidden. The first 100,000 hands of the row `where` say that today's river search loses 0.62 ± 0.08 on bets the file hardly makes
+- **03:52 UTC, before the choosing seeds were opened: B's floor is 0.0001, not 0.01.** The floor is the chance that a move the file never makes is given, so that it isn't forbidden. The first 100,000 hands of the row `where` say that today's river search loses 0.62 ± 0.08 on bets the file hardly makes
   (less than 1 time in 100 with that hand) and wins everything elsewhere. A low floor makes such a bet dearer. On practice hands (the outside bot, the same 244 rivers) B wins this much more than today's search:
 
   | B's heat | Floor 1% | Floor 0.0001 |
