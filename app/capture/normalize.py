@@ -306,24 +306,52 @@ def apply_tone_table(img: np.ndarray, lut: np.ndarray) -> np.ndarray:
     return out
 
 
+# The calibration file's schema. Bumped when a saved calibration can no longer be trusted by
+# older or newer code (a field changes meaning, the corner convention moves). `validate` treats a
+# different version as a reason to recalibrate, so a stale file is never read silently.
+CALIBRATION_SCHEMA = 2
+# How old a saved calibration may be before `validate` calls it stale, in days. A rig on a stand
+# drifts (the mount settles, the room's light changes); past this it is re-measured. Chosen as a
+# plain default on the camera_sim development seeds, where a rig is fixed for a run and age never
+# matters; it is documented and frozen in the Stage E pre-registration
+# (docs/research/runs/capture_bench/2026-12-03_calibration/README.md).
+CALIBRATION_MAX_AGE_DAYS = 30.0
+CALIBRATION_MAX_RESIDUAL = 2.0  # px; a saved fit worse than this is not trusted (criterion: QualityGate.max_residual + margin)
+
+
 @dataclass
 class Calibration:
     """What is learned once per rig: where the screen is in the frame, its size in pixels, and
-    the camera's tone table. Saved in Settings as `to_json()`."""
+    the camera's tone table. Saved in Settings as `to_json()`.
+
+    Besides the geometry and tone table, a saved calibration carries metadata so a later frame can
+    be checked against it (`validate`): the schema version, when it was measured (wall-clock
+    seconds), the desktop/screen resolution it was measured against, and an optional rig and table
+    id (the calibration store, app/capture/calibration_store.py, keys by these). None of the
+    metadata changes the warp; it only decides whether the calibration still applies."""
     corners: np.ndarray  # 4 x 2 in frame pixels, corner order
     size: Size  # the screen's own size in pixels: the flat picture's size
     tone: Optional[np.ndarray] = None  # 3 x 256, or None: no exposure normalisation
     residual: float = 0.0  # the corner fit's residual when it was found (px)
     frame_size: Optional[Size] = None  # the frame it was found in
+    # metadata (none of it affects the warp; it is for validate() and the store)
+    schema_version: int = CALIBRATION_SCHEMA
+    created_at: Optional[float] = None  # time.time() (wall clock, epoch seconds) when saved
+    desktop_size: Optional[Size] = None  # the whole desktop/screen resolution it was measured against
+    rig_id: Optional[str] = None  # the capture rig (camera and mount)
+    table_id: Optional[str] = None  # the table/screen this calibration is for (the store's key)
 
     @classmethod
-    def from_chart(cls, frame: np.ndarray, size: Size, tone: bool = True) -> "Calibration":
+    def from_chart(cls, frame: np.ndarray, size: Size, tone: bool = True, rig_id: Optional[str] = None,
+                   table_id: Optional[str] = None, created_at: Optional[float] = None) -> "Calibration":
         """Calibrate from a frame of `calibration_chart(size)` shown full screen."""
         fit = find_screen_quad(frame)
         if fit is None:
             raise ValueError("The calibration chart wasn't found in the frame.")
         cal = cls(corners=fit.corners, size=tuple(size), residual=fit.residual,
-                  frame_size=(frame.shape[1], frame.shape[0]))
+                  frame_size=(frame.shape[1], frame.shape[0]), desktop_size=tuple(size),
+                  rig_id=rig_id, table_id=table_id,
+                  created_at=time.time() if created_at is None else float(created_at))
         if tone:
             flat = warp_to_screen(frame, fit.corners, size)
             _, patches = calibration_chart(size)
@@ -331,23 +359,128 @@ class Calibration:
         return cal
 
     @classmethod
-    def from_corners(cls, corners: Sequence[Sequence[float]], size: Size) -> "Calibration":
-        return cls(corners=order_corners(np.asarray(corners, dtype=np.float64)), size=tuple(size))
+    def from_corners(cls, corners: Sequence[Sequence[float]], size: Size, **meta) -> "Calibration":
+        return cls(corners=order_corners(np.asarray(corners, dtype=np.float64)), size=tuple(size), **meta)
 
     def to_json(self) -> dict:
         return {"corners": np.round(self.corners, 3).tolist(), "size": list(self.size),
                 "tone": None if self.tone is None else self.tone.tolist(), "residual": round(self.residual, 4),
-                "frame_size": None if self.frame_size is None else list(self.frame_size)}
+                "frame_size": None if self.frame_size is None else list(self.frame_size),
+                "schema_version": int(self.schema_version),
+                "created_at": None if self.created_at is None else float(self.created_at),
+                "desktop_size": None if self.desktop_size is None else list(self.desktop_size),
+                "rig_id": self.rig_id, "table_id": self.table_id}
 
     @classmethod
     def from_json(cls, data: dict) -> "Calibration":
         tone = data.get("tone")
         fs = data.get("frame_size")
+        ds = data.get("desktop_size")
+        # backward compatible: a file written before the metadata was added (no schema_version key)
+        # is read as schema 1, so validate() flags it stale and asks for a recalibration.
         return cls(corners=np.asarray(data["corners"], dtype=np.float64).reshape(4, 2),
                    size=(int(data["size"][0]), int(data["size"][1])),
                    tone=None if tone is None else np.asarray(tone, dtype=np.uint8).reshape(3, 256),
                    residual=float(data.get("residual", 0.0)),
-                   frame_size=None if fs is None else (int(fs[0]), int(fs[1])))
+                   frame_size=None if fs is None else (int(fs[0]), int(fs[1])),
+                   schema_version=int(data.get("schema_version", 1)),
+                   created_at=None if data.get("created_at") is None else float(data["created_at"]),
+                   desktop_size=None if ds is None else (int(ds[0]), int(ds[1])),
+                   rig_id=data.get("rig_id"), table_id=data.get("table_id"))
+
+    def validate(self, frame: Optional[np.ndarray] = None, *, max_residual: float = CALIBRATION_MAX_RESIDUAL,
+                 max_age_days: Optional[float] = CALIBRATION_MAX_AGE_DAYS,
+                 schema_version: int = CALIBRATION_SCHEMA, now: Optional[float] = None) -> List[str]:
+        """Why this saved calibration can't be trusted for `frame` (empty: it may be used).
+
+        Checked: the frame's size against the one the calibration was measured in; the saved
+        corner fit's residual against `max_residual`; and staleness, both a schema version that
+        no longer matches and an age past `max_age_days` (when `created_at` is known). This does
+        not re-find the screen or decide the camera moved: `check_camera_moved` does that."""
+        out: List[str] = []
+        if frame is not None and self.frame_size is not None:
+            fh, fw = frame.shape[:2]
+            if (fw, fh) != tuple(self.frame_size):
+                out.append(f"frame is {fw}x{fh}, the calibration was measured on "
+                           f"{self.frame_size[0]}x{self.frame_size[1]}")
+        if self.residual > max_residual:
+            out.append(f"corner fit residual {self.residual:.2f} px is over the {max_residual:.2f} px tolerance")
+        if int(self.schema_version) != int(schema_version):
+            out.append(f"calibration schema {self.schema_version}, this build expects {schema_version} "
+                       "(recalibrate)")
+        if max_age_days is not None and self.created_at is not None:
+            age_days = max(0.0, ((time.time() if now is None else now) - self.created_at) / 86400.0)
+            if age_days > max_age_days:
+                out.append(f"calibration is {age_days:.1f} days old (over {max_age_days:.0f}); recalibrate")
+        return out
+
+    def save(self, path=None):
+        """Write the calibration to `path` (default: camera_calibration_path()). The one place
+        that persists a calibration; the app only loaded one before. Returns the path written."""
+        import json as _json
+        from pathlib import Path as _Path
+
+        if path is None:
+            from app.config.settings import camera_calibration_path
+            path = camera_calibration_path()
+        path = _Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(_json.dumps(self.to_json()), encoding="utf-8")
+        return path
+
+    @classmethod
+    def load(cls, path=None) -> Optional["Calibration"]:
+        """Read a saved calibration, or None if there is none (or it can't be parsed)."""
+        import json as _json
+        from pathlib import Path as _Path
+
+        if path is None:
+            from app.config.settings import camera_calibration_path
+            path = camera_calibration_path()
+        try:
+            data = _json.loads(_Path(path).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        return cls.from_json(data) if isinstance(data, dict) else None
+
+
+# ------------------------------------------------------------------ did the camera move?
+# The largest a screen corner may shift, in frame pixels, before the saved calibration is called
+# stale and a recalibration is asked for. Chosen on the camera_sim development seeds (a steady rig
+# re-fits its own corners to well under a pixel; a nudge of a degree or a few millimetres moves a
+# corner by tens of pixels), with a margin over the fit's own noise; documented and frozen in the
+# Stage E pre-registration (docs/research/runs/capture_bench/2026-12-03_calibration/README.md).
+CAMERA_MOVED_TOLERANCE = 6.0
+
+
+@dataclass
+class MoveCheck:
+    """Whether a live frame's screen still sits where the calibration says."""
+    moved: bool
+    displacement: Optional[float]  # the largest corner shift (px), or None if the screen wasn't found
+    reason: Optional[str]  # why (moved, or screen not found); None when the camera is steady
+    corners: Optional[np.ndarray] = None  # the corners re-fitted in this frame, if found
+
+
+def check_camera_moved(frame: np.ndarray, calibration: Calibration, tol: float = CAMERA_MOVED_TOLERANCE,
+                       search: float = 8.0) -> MoveCheck:
+    """Re-find the screen in a live/incoming frame and compare it to the saved corners: if the
+    largest corner displacement is over `tol`, the camera moved and must be recalibrated.
+
+    A helper, not wired to any live capture (CAPTURE_REQUIREMENTS.md, Stage B): the app may call
+    it on an occasional frame, but the normal read path (FrameNormalizer) is untouched. The screen
+    is found the same way the calibration chart is (`find_screen_quad`), so it needs a frame whose
+    lit screen stands out from its bezel; on a frame where it can't be found, the check says so
+    rather than guessing the camera moved."""
+    fit = find_screen_quad(frame, search=search)
+    if fit is None:
+        return MoveCheck(False, None, "the screen wasn't found in this frame, so a move can't be judged "
+                         "(show the calibration chart to recheck)")
+    disp = float(np.linalg.norm(np.asarray(fit.corners) - np.asarray(calibration.corners), axis=1).max())
+    if disp > tol:
+        return MoveCheck(True, disp, f"camera moved, recalibrate (a screen corner shifted {disp:.1f} px, "
+                         f"over the {tol:.1f} px tolerance)", fit.corners)
+    return MoveCheck(False, disp, None, fit.corners)
 
 
 # ------------------------------------------------------------------ quality
