@@ -1,5 +1,9 @@
 # `known=0.01` for bets and raises alone (`only=raises`): the attacker's holes go down to 24% (big-tree: 25%), BUT AT ALL THREE WEAK TABLES IT LOSES MOST OF WHAT THE WHOLE RULE WINS
 
+**BUNDLE READY: 5a45471a8** (09:55 UTC): main at d873d2fbb, this folder and its engine words, nothing else. All tests of `search` and `exam` pass (462, 0 failed, 14 ignored as on main), the whole engine compiles, `step1.sh` was tried from it, and the joined engine plays 31 rivers of
+this page digit for digit as before. Every new word is off unless named: `only=`, `at=`, `upto=` beside `known=`, and in the truth program `attack`, `sizes`, `told`, `reads`, `library`, `solver`. The reviews of the search road (`../search_road/REVIEW_*.md`, `review/`) aren't in it; they came back
+onto this branch one commit later. `experiments.md` isn't touched.
+
 **26 December 2026, 09:42 UTC. Lab tables, not our best file: the file in the seat was trained for 12 minutes and has 20 card groups after the flop, big-tree has 200.** $0, one free machine, seeds 1,319,201 to 1,319,240. The
 plans below were written and pushed before their figures. Nothing here meets the bar (a third of the cost among five of the outside bot).
 
