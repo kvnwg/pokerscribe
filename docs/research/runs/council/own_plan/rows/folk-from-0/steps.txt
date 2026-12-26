@@ -1,0 +1,22 @@
+2026-12-26T11:48:06Z building
+2026-12-26T11:49:22Z practice at learned, never counted
+practice: no illegal move, 16 of 16 rows as on the first machine
+2026-12-26T11:54:04Z learned:0 took 248 s; 4 pieces to go, about 16 minutes
+2026-12-26T11:58:06Z learned:40 took 242 s; 3 pieces to go, about 12 minutes
+2026-12-26T12:02:28Z learned:80 took 262 s; 2 pieces to go, about 8 minutes
+2026-12-26T12:06:16Z learned:120 took 228 s; 1 pieces to go, about 3 minutes
+2026-12-26T12:10:08Z learned:160 took 232 s; 0 pieces to go, about 0 minutes
+2026-12-26T12:10:08Z PART learned-from-0 DONE, unread: commit /home/user/pokerscribe/docs/research/runs/council/own_plan/rows/learned-from-0
+2026-12-26T12:10:09Z building
+practice: no illegal move, 16 of 16 rows as on the first machine
+2026-12-26T12:14:28Z learned:360 took 258 s; 0 pieces to go, about 0 minutes
+2026-12-26T12:14:28Z PART learned-from-360 DONE, unread: commit /home/user/pokerscribe/docs/research/runs/council/own_plan/rows/learned-from-360
+2026-12-26T12:14:29Z building
+practice: no illegal move, 16 of 16 rows as on the first machine
+2026-12-26T12:18:36Z learned:320 took 247 s; 0 pieces to go, about 0 minutes
+2026-12-26T12:18:36Z PART learned-from-320 DONE, unread: commit /home/user/pokerscribe/docs/research/runs/council/own_plan/rows/learned-from-320
+2026-12-26T12:19:17Z another count of hands runs here (process 21600 ): waiting
+2026-12-26T12:19:37Z building
+2026-12-26T12:19:37Z practice at folk, never counted
+practice: no illegal move, 16 of 16 rows as on the first machine
+2026-12-26T12:31:38Z folk:0 took 631 s; 4 pieces to go, about 42 minutes
