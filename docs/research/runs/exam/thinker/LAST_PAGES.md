@@ -89,6 +89,6 @@ python3 $K/kit.py read           # once: the verdict
 ```
 
 2. **`C`'s answer goes into `D`'s settings,** `"against"`, one line and one commit: `"C"` if `C` passes, and it stays `"council"` if it doesn't. It is written before `D`'s last rows are gathered. `"tries before"` then names `C`'s last page, a commit of its own too. The hole finder's line for `D` is in since 345e8527e.
-3. **`D`'s last page,** once, when every row is there, with the kit of the commit that `D.md` names then.
+3. **`D`'s last page,** once, when every row is there, with the kit of the commit that `D.md` names then. **It is 2adbfcd76** (21:32 UTC), and `D` is held against `C`, which passed at 21:30 UTC.
 
 **If a yes comes:** it says that the bot passes this exam. Whether it becomes our best bot is the owner's own decision.
