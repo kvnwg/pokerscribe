@@ -1,8 +1,8 @@
 # The next exam: `D`, the bot that thinks on every street but stays near its book
 
-**Status, 26 December 2026, 12:40 UTC: being prepared, no counted hand is played.** The practice runs on two machines. `C`'s exam (the river alone) plays now. $0.
+**Status, 26 December 2026, 13:15 UTC: being prepared, no counted hand is played.** The practice is done and the sizes stand; the review and one more look at an attacker's noise are open. `C`'s exam (the river alone) plays now. $0.
 
-In plain words: `D` thinks on the flop, the turn and the river. But if its book almost never makes a move with a hand, `D` doesn't make it either. Among five of the outside bot it won 3.50 ± 0.37 more than the plain file, about twice what `C` wins there (`runs/anchored/full/README.md`). If it also holds at the weak tables with the council on top, it sits this exam.
+In plain words: `D` thinks on the flop, the turn and the river. But if its book almost never makes a move with a hand, `D` doesn't make it either. Among five of the outside bot it won 3.50 ± 0.37 more than the plain file, about twice what `C` wins there (`runs/anchored/full/README.md`). It also holds at the weak tables with the council on top (read at 12:51 UTC, below), so it sits this exam.
 
 ## What is different from `C`'s exam
 
@@ -55,23 +55,60 @@ Then it is the better one and takes `D`'s place. Else the page names the reason,
 
 The manager asked at 11:00 UTC: what does it cost if the strong tables and the weak ones get sizes of their own? **About a quarter less for the same chance to pass.** Fixed in writing here, before any hand:
 
-- **The aim stays the one in `PLAN.md`:** a bot truly 1 better among strong players and level at the weak tables passes 90 times in 100. New is only that the strong tables, the weak ones and the seating with one strong file among five of ours may get different sizes, never under 50,000 each. The cheapest three that reach the aim are taken (`python3 sizes.py apart`).
+- **The aim stays the one in `PLAN.md`:** a bot truly 1 better among strong players and level at the weak tables passes 90 times in 100 (95 since 11:19 UTC). New is only that the strong tables, the weak ones and the seating with one strong file among five of ours may get different sizes, never under 50,000 each. The cheapest three that reach the aim are taken (`python3 sizes.py apart`).
 - **It makes nothing easier.** Every win and every limit is counted in the errors of its own table. A bot that is no better, or bad at one weak kind, gets through no more often than before. Fewer hands only make it harder for a good bot.
 - **The aim isn't loosened because `D` looks better than 1.** It won 1.9 more than `C` at one table, the outside bot's. Among the other three strong files nobody knows it yet.
 
-With the noise of full search on the practice file, and today's speed (`D`'s own noise is being measured):
+**The three sizes: 50,000 hands a table and test among strong players, 100,000 at the weak tables (`amateur` 200,000), 50,000 in the seating with one strong file among five of ours.** They come from the measured noise by the same two rules, before the first hand. The aim is 95 of 100 now instead of 90 (the manager, 11:19 UTC), because the faster search makes that cheap.
 
-| Sizes (strong / weak / one among five) | Passes if 1 better, level at the weak tables | If 2 better, level | If 1.9 better, 0.5 worse | If 0.5 better at both | Core hours with the attackers and checks | 10 machines | 15 machines |
+| Sizes (strong / weak / one among five) | 1 better, level at the weak tables | 1 better, 0.5 worse | 0.5 better at both | 1.9 better, 0.5 worse | No better | 3 better, 2 worse | Core hours at the tables |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| One size for all, as for `C`: 125,000 | 93 of 100 | 94 | 63 | 26 | 934 | 24.0 h | 16.1 h |
-| **Apart: 100,000 / 150,000 / 50,000** | **93** | **97** | **76** | **18** | **724** | **18.6 h** | **12.6 h** |
-| 50,000 / 125,000 / 50,000, only if we trusted that `D` is 2 better | 53 | 94 | 63 | 4 | 584 | 15.1 h | 10.3 h |
+| 50,000 / 75,000 / 50,000, the cheapest for 90 | 93 | 74 | 27 | 75 | 0 | 0 | 238 |
+| **50,000 / 100,000 / 50,000, the cheapest for 95** | **97** | **86** | **28** | **87** | **0** | **0** | **269** |
+| 100,000 / 100,000 / 50,000 | 99 | 87 | 73 | 87 | 0 | 0 | 313 |
 
-A bot that is no better, or 3 better among strong players and 2 worse at every weak kind, passed 0 times in 20,000 made-up exams with each of the three.
+(How many of 100 such bots pass, in 4,000 made-up exams, the attackers not counted.) **What the small size gives up:** a bot that is only half a point better is mostly missed. That is the aim of `PLAN.md`, and `D` was measured at more than that.
 
-**So yes: the strong tables need fewer hands than the weak ones, and they are three quarters of the cost.** At a weak table a level bot has to show that it isn't 2 worse, and that takes the hands. `amateur` gets twice the weak tables' number, as always.
+### What the practice said (two machines, 12:27 to 13:05 UTC, big-tree, 12 sessions of 300 hands a part, four at once)
 
-The last line isn't proposed. The final three sizes come from `D`'s own noise against both bots beside it, the larger one, by the same two rules, before the first hand.
+| Table | Core seconds a hand | Of that `D`'s thinking (`full` took) | `D`'s noise over the council / over `C`, big-tree | The same on the lab file | Counted with |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Five copies | 0.38 and 0.36 | 0.18 and 0.16 (0.68 and 0.53) | 0.85 / 0.72 | 0.90 / 0.76 | 0.90 |
+| `formula` | 0.52 and 0.56 | 0.12 and 0.13 (0.47 and 0.32) | 0.93 / 0.85 | 1.20 / 1.24 | 1.24 |
+| `amateur` | 0.49 | 0.10 | 1.77 / 1.61 | 1.86 / 1.89 | 1.89 |
+| `learned` | 0.53 | 0.15 | 1.31 / 1.48 | 2.16 / 1.87 | 2.16 |
+| One copy among five of the bot | 0.89 | 0.19 (0.74) | 0.56 / 0.61 | 1.04 / 0.72 (8 sessions) | 1.4 |
+| fcpa6, wide-T | 0.43, 2.68 | 0.38, 2.34 (0.99, 5.93) | see below | | |
+| People who bet the least | 0.49 | 0.13 (0.56) | 1.29 / 1.18 | | |
+
+- **The two machines gave the same figures to the last digit** in all 24 sessions that both played.
+- **Thinking takes a quarter to two fifths of the time it took,** not a sixth, with four sessions at once. The manager had said so.
+- **The new gate costs little:** 4 parts in 100 among copies, 8 to 10 in 100 at the weak tables, about 6 in 100 of the whole exam. That is inside the manager's tenth. `C` costs about as much, `cut` a little more.
+- **The strangers' tables haven't been played by `D` beside the council.** Among five of the outside bot, over the plain file, its noise was 0.74, and 0.78 over `C` (40,000 hands, `runs/anchored/full`). So 0.90 is counted there. In the other seating 1.4 is counted for all four, which was `full`'s. The lab's own stranger is being measured at both tables now. If it comes out louder than that, the sizes are worked out again before the first hand.
+- **The gate over `D`:** noise 2.3 at `formula`, 1.4 at `amateur`, 2.1 at `learned`. At these sizes the mean of the three has an error of 0.35 in one test. So the gate can only take `D`'s place if it is worth about 1 bb/100 or more at the weak tables. If it is worth less, `D` stays as it is.
+
+### The attackers
+
+fcpa6 keeps his 100,000 hands: his noise was 3.6, so a bot from which he wins no more than from today's best passes him 99 times in 100.
+
+**wide-T's 40,000 hands may be too few.** The plan counted with a noise of 10.6 (85 of 100 harmless bots pass him then). Twelve sessions of 20 hands with `D` say 23, but one session alone makes most of it. At 23, luck would refuse two of three harmless bots. More hands make him kinder to a harmless bot and harder on a bad one. **The rule, written at 13:10 UTC before the longer look:** the two practice machines play 200 sessions of him (4,000 hands, practice seeds, only the noise is taken). He gets the first of 40,000, 80,000 and 120,000 hands with which 90 of 100 harmless bots pass him, and 120,000 if none does. Each 40,000 cost 31 core hours, about 35 minutes on 14 machines.
+
+```text
+cd ~/thinker-practice-D && export EXAM=D PRACTICE=1 SMALL=200 W=~/thinker-practice-rows-D-wide && mkdir -p $W && ln -sfn ~/thinker-exam/cards $W/cards
+SHARE=1/2 PART=wide-t bash docs/research/runs/exam/thinker/kit/kit.sh         # the other machine: SHARE=2/2
+```
+
+### The hours
+
+| Machines | Until all is there but our own two strangers' parts | Everything |
+| --- | ---: | ---: |
+| 13 | 5.4 h | 6.8 h |
+| 14 | 5.0 h | 6.3 h |
+| 15 | 4.7 h | 5.9 h |
+
+325 core hours in all, 40,000 hands of wide-T in them. A machine may begin the moment it is free: which sessions it plays hangs on its number alone.
+
+**What `D-open` beside it would have cost** (asked at 11:19 UTC, no longer needed, since `D` alone sits): probably about as much time as the gate, because both think with the same searcher. That wasn't measured. The dearer price is the rule's: two equal candidates are two chances, so the chance that a bot which is no better slips in would double.
 
 ## The engine
 
@@ -111,8 +148,8 @@ The fourth command ends with "machine 1/2: ALL DONE". Commit the folder `docs/re
 
 | What | How it is settled |
 | --- | --- |
-| Whether `D` sits at all | The manager: `formula` and `learned` under the council, about 12:30 UTC. Its best figure at each weak kind has to be above -1, and the table of chances has to give it one half or more |
-| **The size** | By the rule above from `D`'s own noise. It is measured on the lab file now (spread and time alone, practice seeds), against the bot without search and against `C`. The larger of the two decides, because both may be asked |
-| The hours | At today's speed as in the table above. **The faster search of `claude/weak-seats-1` (steps 1 to 3, e607d24be) is in the kit's engine now.** Its answers are the same to the last digit: here at `formula` (11 sessions of 300 hands), `amateur` (4) and `learned` (4), at the manager's at `learned` under the council (4), and over the author's own hands. What it saves with four sessions at once, the practice says |
+| Whether `D` sits at all | **Settled, 12:51 UTC: `D` itself sits, not `D-open`.** The manager read its test under the council once, every session there (95, 82 and 100): `D` less the council alone is +0.54 ± 0.49 at `formula`, +1.14 ± 0.96 at `amateur` and +3.34 ± 0.60 at `learned`. No kind is near the limit of -2, the error counted 2.5 times |
+| **The size** | Settled above, but for wide-T's hands and the lab stranger's noise |
+| The faster search | **In the kit's engine** (`claude/weak-seats-1`, steps 1 to 3, e607d24be). Its answers are the same to the last digit: here at `formula` (11 sessions of 300 hands), `amateur` (4) and `learned` (4), at the manager's at `learned` under the council (4), and at the author's over 1,161 decisions. All 581 tests of the exam, the search and the council pass with it |
 | Seeds | **Settled, 11:00 UTC.** Deals: 1,319,791 to 1,319,820. Weak players: 1,316,727 and 1,316,728, kept for this exam alone. The people of the row `tiny`: 1,317,857 again, the folk's open ones. They stand under `"lent"` in `settings-D.json` and move into `"judging"` when the kit is closed |
 | `"against"` | After `C`'s page and the owner's word, before any row of `D` is opened |
