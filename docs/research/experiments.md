@@ -12681,6 +12681,15 @@ read once at 18:53 UTC. It adopts nothing. **`runs/council/next_version/EXAM_KIN
 - Today's council wins 19.3 ± 0.6 more than its file at these tables.
 - **What follows:** the council with a second file is tried with today's rule too.
 
+## Models fitted to each player win a little more, just enough for a yes, mostly from one kind (26 Dec 2026, $0)
+
+**Question:** is the next council (V2) worth more if each of its models is corrected towards what the player really does (`pull=1:1:0.03`)? `docs/research/runs/council/fitting/`. Plan, rule, sizes and seeds (1,318,771 to 1,318,800) before the first counted hand. Lab file, offline.
+
+- **The answer is yes by 2.59 errors, 2.5 asked: +1.9 ± 0.75 bb/100** over the five kinds, each counted once, on 1,650 fresh sessions of 300 hands (priced: every changed move played out 60 times). In chips +1.8 ± 1.1. Behind at no kind.
+- **Most of it is one kind:** `gut` +6.7 ± 2.4. Formula +0.8 ± 1.4, amateur +1.5 ± 1.4, learned +0.0 ± 0.9, folk +0.7 ± 1.8. At the exam's three kinds +0.8 ± 0.7.
+- **It costs safety:** five open councils lose more to an attacker with the fitting than without, at the worst strike +0.065 ± 0.035 a hand, so it paid 0.23 for an open hand and V2 0.20. On this lab file V2's own 0.20 looks too cheap too (about 0.24 to 0.29 by the planner's bound, 8 to 16 sessions).
+- **What it changes:** the version after the next one starts from V2 with the fitting, at a price from its own strikes on the real file. It doesn't make V2 good enough at the amateurs for the exam, and it adopts nothing.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

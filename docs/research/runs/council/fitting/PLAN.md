@@ -1,5 +1,7 @@
 # Does fitting the models to each player help the next council? The plan ($0, on lab files)
 
+**Read: yes, by 2.59 errors. The answer is in `README.md`.**
+
 **One question, one pair of councils, read once.** The manager asked it on 25 December 2026, 19:56 UTC. The last page (`../after_next/README.md`) gave the hint: the council with single real people and fitted models was 2.3 errors ahead, and the part that looked alive was the fitting. That was seen afterwards, so it is asked here alone, on fresh cards. **It adopts nothing.** It decides what the council's version after the next one starts from.
 
 **Fitting** (`pull=1:1:0.03`): every model we ask about a player is corrected a little, so that it folds, calls and raises as often as this player really did at this kind of spot. "1:1" is how strongly before and after the flop, and 0.03 is how close to never or always a move may get.
