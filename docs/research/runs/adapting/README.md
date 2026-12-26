@@ -95,10 +95,10 @@ And at the exam's kinds of weak players, 10,000 sessions of 300 hands each, the 
 | With `tiny-check` | +18 ± 9 | +353 ± 14 |
 | With `tiny-bets` | -20 ± 2 | +358 ± 18 |
 | With `small-bets` | -16 ± 1 | +374 ± 11 |
-| **With `tiny-first`** | being played | being played |
+| **With `tiny-first`** | **-24 ± 3** | +372 ± 12 |
 | For comparison: only the file's own sizes, the file as it is | -19 ± 1 | |
 
-- **So the hole after the flop is a matter of tiny bets, and nothing else.** What is left is the big raises before the flop, all of it (+389 ± 12 for a learner who may use foreign sizes only there). They need answers that the file doesn't have, so they need training.
+- **So the hole after the flop is a matter of tiny bets, and nothing else. With `tiny-first` it is closed:** a learner with foreign sizes after the flop loses as much as one who only has the file's own. With its likeliest move only it does a little better, -4 ± 7. What is left is the big raises before the flop, all of it (+389 ± 12 for a learner who may use foreign sizes only there). They need answers that the file doesn't have, so they need training.
 - **A learner with 100,000 hands and any size** wins 247 ± 19 from the file as it is, and 17 ± 20 with `small-bets`.
 - **Two corrections on the way** (the manager found both by reading the code). Until 06:41 UTC `tiny-check` lost the thread of a hand when somebody had checked, the next one bet tiny and a third one called; the rows from before were played again, and a test over random hands now holds the rules to the tree. Until 07:20 UTC the folds to a raise were cut without the call that the raiser risks too; that touches only `small-bets` in these tables.
 - **Still to come:** the whole best bot with the word and without it, copies and the two attackers.
