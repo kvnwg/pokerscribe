@@ -1,6 +1,6 @@
 # The full search, faster, with the same answers
 
-**SAME ANSWERS, 4.5 TIMES FASTER. 0 of 1,760 decisions of the full search differ, 26 December 2026, 13:42 UTC.** Old engine against new, two files, every answer compared byte by byte. An exam that would take 12.6 hours takes 2.8.
+**SAME ANSWERS, 4.5 TIMES FASTER. 0 of 1,760 decisions of the full search differ. SEARCH SPEED READY FOR MAIN, 26 December 2026, 14:52 UTC.** Old engine against new, two files, every answer compared byte by byte. An exam that would take 12.6 hours takes 2.8.
 
 | Every core busy with its own hands, as in an exam; the repository's own release build | Old engine | New engine | Times faster |
 |---|---:|---:|---:|
@@ -39,6 +39,8 @@ All of it is in `engine/crates/search/src/live.rs` (the values at the ends of a 
 2. **Nobody there, no work.** Ends a hand's groups never get to are left out: their terms are 0.
 3. **Eight numbers at a time** where the processor can (AVX2, asked when the program runs). Any other processor takes the plain path, with the same bits. Nothing is multiplied and added in one step, because that rounds differently.
 4. **The rounds.** Both players read the tables along their rows (each table is kept a second time, turned round), the hands go through it group by group, and only the strategy that changed is worked out again.
+
+**Tests:** all of `search` and `exam` on the code joined with main: 488 passed, none failed, 14 only run at night (`#[ignore]`). Steps 1 to 3 are in main since pull/427. Still to come over from this branch: the failed solve that is remembered (`search/src/over.rs`), this page.
 
 **The price is memory:** about 45 MB more a solve at 200 groups, for the tables turned round. On a machine with 30 solves side by side that is 1.4 GB.
 
