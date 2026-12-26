@@ -204,6 +204,18 @@ The first one's mistake was again luck: 241,000 kinds of flop with about 112 han
 | **Flops with three or more players.** The hand that was dealt was played out once, and what the other 168 hands are worth there was guessed from flops of the same kind | The file's play is walked with all 169 hands at once, on the same board, against the same drawn moves of the others. A test holds it against hands dealt one at a time. The luck in one deal is 5.6 times less |
 | **How deep the pot is.** After a re-raise to 4.3 times a pot of two is bigger than the one the file takes it for, and less is left behind (4.0 pots instead of 6.0). The tables counted with 6.0 | Every start has its real depth: 600 starts, 97% of what the training asks for |
 
+**The second try, 48 minutes, on the same practice cards (read 03:57 UTC):**
+
+| bb/100 more than the plain file, among F, both seatings | |
+| --- | --- |
+| The first try, 24 minutes | +0.33 ± 0.08 |
+| The second: 12, 24 and 48 minutes | -0.04 ± 0.08, -0.08 ± 0.08, **+0.06 ± 0.08** |
+| Among its own players, five of them (48 minutes) | **+0.66 ± 0.13** (the first try among its own: +0.24 ± 0.13) |
+
+- **How long: 48 minutes (395 million rounds) are enough.** Twice the time brought 0.13 ± 0.10, which the instrument doesn't see as a gain.
+- **The mended trainer does what it should among its own players, but wins 0.27 ± 0.11 less against F.** Where the two differ at the first raise, they are level in the second one's world (-0.003 ± 0.005 and -0.002 ± 0.005 big blinds each time): close hands, such as calling with small pairs. F is weak after the flop, so looser calls pay there.
+- **Which of the two goes to the judge, written before looking (04:04 UTC):** both play among the outside bot on practice cards (1,319,039, 300,000 hands a seating). The better one goes; if they are less than one error apart, the second. The judge's cards are fresh, so this choice can't help it there.
+
 **How it is made** (measured on this container's 4 cores):
 
 | Step | Program | Time | Result |
