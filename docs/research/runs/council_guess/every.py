@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Reads the rows of every.sh for README.md, "Every street": a line for every session of one table, FOLDER/TABLE-FIRST.jsonl.gz.
+
+    python every.py whole FOLDER         what is there, no figure of it
+    python every.py rule FOLDER          the rule on README.md, once, when all of it is there
+    python every.py speed FOLDER         how long it took and how much the figures spread, for the plan; no average of a gain is shown
+    python every.py same A B             whether two files hold the same sessions with the same values
+
+All figures in big blinds per 100 hands (a chip a hand), one standard error after the ±, by session. Standard library only.
+"""
+import glob
+import gzip
+import json
+import math
+import os
+import re
+import sys
+
+#: The arms of every.sh in their order.
+COUNCIL, NOW, NEW = 0, 1, 2
+#: Every kind's first session and how many of them count. None: the size isn't written yet, so nothing can be read.
+SIZE = {"formula": None, "amateur": None, "learned": None, "gut": None, "folk": None}
+STRANGERS = None
+FIRST = 3200
+OWN = 1  # the way "own hand averaged"
+CLOCKS = ("thinking", "pricing")
+
+
+def lines(path):
+    with (gzip.open if str(path).endswith(".gz") else open)(path, "rt") as f:
+        return [json.loads(x) for x in f]
+
+
+def bare(row):
+    """A row without its clocks."""
+    return {k: v for k, v in row.items() if k not in ("seconds", "arms")} | {"arms": [{k: v for k, v in a.items() if k not in CLOCKS} for a in row["arms"]]}
+
+
+def tables(folder):
+    """Each table's sessions by number. A session that two machines played has to be the same."""
+    out = {}
+    for path in sorted(glob.glob(os.path.join(folder, "*.jsonl*"))):
+        if not (found := re.fullmatch(r"([a-z]+)-\d+\.jsonl(\.gz)?", os.path.basename(path))):
+            continue
+        for r in lines(path):
+            old = out.setdefault(found[1], {}).setdefault(r["number"], r)
+            if bare(old) != bare(r):
+                raise SystemExit(f"{path}: session {r['number']} twice, and not the same")
+    return out
+
+
+def mean(x):
+    m = sum(x) / len(x)
+    return m, math.sqrt(sum((y - m) ** 2 for y in x) / (len(x) - 1) / len(x)) if len(x) > 1 else math.nan
+
+
+def worth(rows, arm, than=None):
+    """By session, what an arm wins more than another, or than the plain file."""
+    return [(r["arms"][arm]["ways"][OWN] - (0 if than is None else r["arms"][than]["ways"][OWN])) / r["hands"] for r in rows]
+
+
+def sizes():
+    return {**SIZE, "strangers": STRANGERS}
+
+
+def missing(folder):
+    t = tables(folder)
+    return {k: n and len(set(range(FIRST, FIRST + n)) - set(t.get(k, ()))) for k, n in sizes().items()}
+
+
+def whole(folder):
+    t = tables(folder)
+    for k, n in sizes().items():
+        rows = t.get(k, {}).values()
+        print(f"{k}: {len(rows)} sessions there, {'size not written yet' if n is None else f'{missing(folder)[k]} of {n} missing'}, odd {sum(a['odd'] for r in rows for a in r['arms'])}")
+
+
+def show(x):
+    return "{:+.2f} ± {:.2f}".format(*mean(x) if isinstance(x, list) else x)
+
+
+def rule(folder):
+    if None in sizes().values():
+        raise SystemExit("the size isn't written yet: README.md, \"Every street\"")
+    lacks = [f"{k} lacks {n} sessions" for k, n in missing(folder).items() if n]
+    if lacks:
+        raise SystemExit("not whole, so nothing is read: " + ", ".join(lacks))
+    t = {k: [rows[n] for n in range(FIRST, FIRST + sizes()[k])] for k, rows in tables(folder).items() if k in sizes()}
+    if any(a["odd"] for rows in t.values() for r in rows for a in r["arms"]):
+        raise SystemExit("odd isn't 0: find out why first")
+    print("| Five of | Hands | **With the council's guess, more than without** | What thinking wins over the council alone, without it | With it |")
+    print("| --- | ---: | ---: | ---: | ---: |")
+    cells = {}
+    for k in sizes():
+        cells[k] = [worth(t[k], NEW, NOW), worth(t[k], NOW, COUNCIL), worth(t[k], NEW, COUNCIL)]
+        print(f"| `{k}` | {sum(r['hands'] for r in t[k]):,} | " + " | ".join(show(x) for x in cells[k]) + " |")
+    weak = [[mean(cells[k][i]) for k in SIZE] for i in range(3)]
+    overall = [(sum(m for m, _ in x) / len(x), math.sqrt(sum(e * e for _, e in x)) / len(x)) for x in weak]
+    print("| Mean of the five weak kinds | | " + " | ".join(show(x) for x in overall) + " |\n")
+    m, e = overall[0]
+    gains = {k: mean(cells[k][0]) for k in sizes()}
+    behind = [k for k, (x, y) in gains.items() if x <= -2 * y and x < 0]
+    print(f"1. The mean of the five weak kinds: {m:+.2f} ± {e:.2f}, {m / e:.1f} errors (2.5 asked): {'yes' if m >= 2.5 * e else 'no'}.")
+    print(f"2. Behind by 2 errors at: {', '.join(behind) or 'none'}, the strong strangers included.")
+    says = "**YES.**" if m >= 2.5 * e and not behind else "**NO.**"
+    print(says + (" Next: somebody who fools the notes (safe.sh)." if says == "**YES.**" else ""))
+    return says
+
+
+def speed(folder):
+    print("| Five of | Sessions | Core seconds a hand, all three arms | Thinking: without the guess | More for the guess | Its gain spreads by, a session | So 100 sessions give an error of |")
+    print("| --- | ---: | ---: | ---: | ---: | ---: | ---: |")
+    for k, by in tables(folder).items():
+        rows = list(by.values())
+        hands = sum(r["hands"] for r in rows)
+        thinking = [sum(r["arms"][a]["thinking"] for r in rows) / hands for a in (NOW, NEW)]
+        spread = mean(worth(rows, NEW, NOW))[1] * math.sqrt(len(rows))
+        still = sum(x == 0 for x in worth(rows, NEW, NOW))
+        print(f"| `{k}` | {len(rows)}{f' ({still} without any difference)' if still else ''} | {sum(r['seconds'] for r in rows) / hands:.2f} | {thinking[0]:.2f} | {thinking[1]:.2f} | {spread:.2f} | {spread / 10:.2f} |")
+
+
+def same(a, b):
+    a, b = ({r["number"]: bare(r) for r in lines(x)} for x in (a, b))
+    good = a == b
+    print(f"{'the same' if good else 'DIFFERENT'}: {len(a)} and {len(b)} sessions")
+    sys.exit(not good)
+
+
+if __name__ == "__main__":
+    what, *rest = sys.argv[1:] or ["?"]
+    {"whole": whole, "rule": rule, "speed": speed, "same": same}.get(what, lambda *_: sys.exit(__doc__))(*rest)
