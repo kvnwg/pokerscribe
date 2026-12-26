@@ -427,6 +427,42 @@ def test_the_exams_chance_follows_the_lead_that_is_left_and_the_worst_weak_kind(
     assert "FAILS" in capsys.readouterr().out
 
 
+def test_the_finer_cards_are_read_over_both_machines_and_five_gets_the_share_that_is_left(tmp_path, monkeypatch, capsys):
+    spec = importlib.util.spec_from_file_location("one_tree_condition4", os.path.join(FOLDER, "condition4.py"))
+    R = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(R)
+    assert (R.LEAST, R.BEFORE) == (0.5, 1.26)
+    # `five`: its own lead times what finer cards leave of `wide`'s, never more than all of it, never under nothing.
+    assert R.for_five((0.9, 0.12), (0.63, 0.16)) == pytest.approx((0.45, 0.129), abs=1e-3)
+    assert R.for_five((0.9, 0.12), (1.5, 0.16)) == (0.9, 0.12) and R.for_five((0.9, 0.12), (-0.2, 0.16))[0] == 0
+
+    def machine(name, lead):
+        out = tmp_path / name
+        out.mkdir()
+        for table in (*R.L.BOTH, *R.L.WEAK):
+            for tree, more in (("wide", lead), ("mwi", 0.0)):
+                rows = [more + (0.1 if i % 2 and tree == "wide" else 0.0) for i in range(40)]
+                (out / f"{table}-final-{tree}.jsonl").write_text(json.dumps({"arm": "160", "illegal": 0, "seed": 1, "rows": rows}) + "\n")
+        return str(out)
+    a, b, low = machine("a", 1.0), machine("b", 0.6), machine("low", 0.1)
+    monkeypatch.setattr(R.C, "chance", lambda figs, left, repeats, rng: R.C.Counter(adopt=0.9 if figs["strangers"][0] * left > 0.3 else 0.2))
+    R.main([a, b])
+    said = capsys.readouterr().out
+    assert "| among strangers | **+0.85 ± 0.20** | +1.05 ± 0.01 | +0.65 ± 0.01 |" in said and "over 2 machines, 0.5 is asked for: HOLDS" in said
+    assert "Condition 5, `wide`: chances.py strangers=+0.85±0.20 formula=+0.85±0.20" in said and "HOLDS. It means" in said
+    R.main([low])       # one machine alone: the luck of its trainings is in the error
+    said = capsys.readouterr().out
+    assert "+0.15 ± 0.20 among strangers over 1 machine, 0.5 is asked for: FAILS" in said and "FAILS. It means" in said
+    five = ["five=+0.90±0.12", "formula=+0.10±0.20", "amateur=-0.30±0.20", "learned=+0.50±0.20"]
+    R.main([a, b, *five])
+    assert "Condition 5, `five`: chances.py strangers=+0.61±0.16 formula=+0.10±0.20 amateur=-0.30±0.20" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="five and formula"):
+        R.main([a, b, five[0]])
+    os.remove(os.path.join(b, "folk-final-wide.jsonl"))
+    with pytest.raises(SystemExit, match="NOT READ: rows are missing for weak tables, folk"):
+        R.main([a, b])
+
+
 def test_a_rehearsal_that_fails_takes_its_programs_with_it():
     """On 26 December 2026 the trainer of a failed dry run went on beside the next try, on a machine with room for one."""
     code = """

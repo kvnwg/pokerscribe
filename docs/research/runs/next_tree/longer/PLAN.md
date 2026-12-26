@@ -52,6 +52,14 @@ The same script on machine 1, the same seeds and cards, only `G=60`. $0, about 7
 - **It is a condition for the launch** (`../one_tree/README.md`, 4 and 5): under 0.5, no launch. It is read together with machine 3, which plays the same test (`claude/shared-tree-lines-3`), and the error stands beside the figure. My tests ran beside its first training from 08:01 to 08:07 and from 08:36 to 08:43 UTC, and the count of `five` at 09:26 for a minute. Together that cost it at most 1.3 of about 95 million rounds, with the tries of the memory's repair 1.9. That speaks for `wide`, by about 2%.
 - **It also answers at equal memory:** today's tree with 60 groups against the bigger one with 36, both after 160 minutes, on the same cards. **READ at 11:10 UTC: level, no longer a loss.** The next section.
 
+### How it is read at about 14:40 UTC *(written at 11:20 UTC, before `wide` had played a hand with 60 card groups)*
+
+One command, once, when both machines have all their rows: `python3 ../one_tree/condition4.py OUT OUT` (mine, and `lines/60-3/out.tar.xz` of `claude/shared-tree-lines-3` unpacked). It prints the lead over both machines, whether condition 4 holds, and condition 5 for `wide`. With `five`'s figures from the long test behind it, condition 5 for `five`.
+
+- **Tried on the 36-group rows of machines 1 and 3, which were read long ago:** the same figures as then, +1.34 and +1.22, together +1.28 ± 0.16.
+- **If machine 3 isn't ready by 14:40,** I read my machine alone at once and say so. Its error is then about 0.22. When machine 3 comes, both together are the answer, whatever mine said alone.
+- **The error of `five`'s figure** has both errors in it, its own lead's and that of the share that finer cards leave.
+
 ### Equal memory after 160 minutes: level *(read once, 11:10 UTC, 26 December)*
 
 One pair on this machine, `python3 finer.py OUT36 OUT60`. The cards' errors stand behind the figures. Two trainings add about 0.2, so **the first figure is +0.25 ± 0.23 with everything.**
