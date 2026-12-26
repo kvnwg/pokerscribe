@@ -21,7 +21,7 @@
 **The last form is out too (18:03 UTC).** `safe=0.05&known=0.01` passed the whole rule on the fresh cards and fails on its second seed, at two conditions: outside bot +0.13 ± 0.13 (0.9 errors, 2.5 asked), learned -0.12 ± 0.05 (2.4 errors behind, 2 allowed). It plays like 5% "any hand" (section 10).
 **No form goes on.**
 
-**My advice:** don't take it to big-tree, and don't build it for the turn. The promise changes the attacker's 28 to 32 by 1, and nothing else. What makes our river play easy to attack is `known=0.01` itself (12 to 16 without it, 28 to 32 with it).
+**My advice:** don't take it to big-tree, and don't build it for the turn. The promise takes about 1 from the attacker's 28 to 32, and costs 0.14 among copies and at the learned table. What makes our river play easy to attack is `known=0.01` itself (12 to 16 without it, 28 to 32 with it).
 
 *Below: the page as it grew, each part written before the next figure.*
 
