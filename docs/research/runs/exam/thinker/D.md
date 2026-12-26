@@ -1,6 +1,6 @@
 # The next exam: `D`, the bot that thinks on every street but stays near its book
 
-**Status, 26 December 2026, 14:05 UTC: it plays.** Sixteen free machines, commit b0fd914f9, the first ones since 13:48 UTC. All but our own two strangers' parts should be there about 19:00 UTC. Nobody opens a row before the review of the reading says "done". `C`'s first page says "ready to adopt, strangers missing" (`RESULTS.md`). $0.
+**Status, 26 December 2026, 13:57 UTC: it plays.** Sixteen free machines, commit b0fd914f9, the first ones since 13:48 UTC. All but our own two strangers' parts should be there about 19:00 UTC. Nobody opens a row before the review of the reading says "done". `C`'s first page says "ready to adopt, strangers missing" (`RESULTS.md`). $0.
 
 In plain words: `D` thinks on the flop, the turn and the river. But if its book almost never makes a move with a hand, `D` doesn't make it either. Among five of the outside bot it won 3.50 ± 0.37 more than the plain file, about twice what `C` wins there (`runs/anchored/full/README.md`). It also holds at the weak tables with the council on top (read at 12:51 UTC, below), so it sits this exam.
 
@@ -129,7 +129,7 @@ fcpa6 keeps his 100,000 hands: his noise was 3.6, so a bot from which he wins no
 
 ## Start: one block for each machine
 
-**Sent by the manager and begun at 13:48 UTC, from commit b0fd914f9.** `LATE` got one word more than the closed page had (`14=0.7`), the same on every machine. The review found nothing against the playing (f84b592e3, 13:55 UTC). **Every machine stays on that commit to the end:** each row carries it, and rows of two commits aren't read together.
+**Sent by the manager and begun at 13:48 UTC, from commit b0fd914f9.** `LATE` got one word more than the closed page had (`14=0.7`), the same on every machine. The review found nothing against the playing (f84b592e3, 13:52 UTC). **Every machine stays on that commit to the end:** each row carries it, and rows of two commits aren't read together.
 
 ```text
 unset PRACTICE SMALL LEFT_OUT SHARE PART BIN SETTINGS T          # no word of the dry run may be left in the shell
@@ -193,7 +193,7 @@ The fourth command ends with "machine 1/2: ALL DONE". Commit the folder `docs/re
 
 ## How it is read
 
-**As `C`'s exam, in two steps** (`kit/README.md`, "How it is read at the end"): a first page when all but our own two strangers' parts are there, which can refuse and can't let through, and the whole page once with every row, which alone is the verdict. New are four things, written here at 14:05 UTC, when the machines had been playing for a quarter of an hour and nobody had opened a row:
+**As `C`'s exam, in two steps** (`kit/README.md`, "How it is read at the end"): a first page when all but our own two strangers' parts are there, which can refuse and can't let through, and the whole page once with every row, which alone is the verdict. New are four things, written here at 13:57 UTC, when the first machines had been playing for ten minutes and nobody had opened a row:
 
 1. **`"against"` and `"second's own test"` go in as a commit of their own each,** one line, before anybody reads a row, and the page names the commit and its time (the reviewer's wish). The program refuses a line that isn't committed or came together with another one. They go into the copy that reads; the machines stay where they are.
 2. **The new gate's bot gets a word of caution on the page:** nobody has tried to fool its notes. It needs that test for itself before it can become our best bot (the reviewer's wish).
