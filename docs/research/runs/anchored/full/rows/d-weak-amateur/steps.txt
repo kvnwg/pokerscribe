@@ -1,0 +1,8 @@
+2026-12-26T08:39:26Z building
+2026-12-26T08:40:57Z practice, never counted: amateur, 4 table numbers
+practice: 80 hands, odd 0 and 0, 3.3 and 0.0 core seconds a hand, mark 30cd51627380
+2026-12-26T08:54:03Z amateur:0:50 took 684 s; 9 pieces to go, about 102 minutes
+2026-12-26T09:06:31Z amateur:50:50 took 748 s; 8 pieces to go, about 99 minutes
+2026-12-26T09:06:34Z building
+practice: 80 hands, odd 0 and 0, 3.3 and 0.0 core seconds a hand, mark 30cd51627380
+2026-12-26T09:06:34Z stopped by the clock before amateur:100:50
