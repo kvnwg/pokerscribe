@@ -134,7 +134,10 @@ fn its_notes_are_the_councils_own() {
 /// For an attacker, who reads it as a strategy that knows nobody, it is the searcher.
 #[test]
 fn read_without_notes_it_is_the_searcher() {
-    let read = Read::new(both(SEAT, true));
+    let bot = both(SEAT, true);
+    // The short way, which doesn't ask the council, and the council itself, asked about every hand.
+    let (read, asked) = (Read::new(bot.clone()), Read::by(bot.clone(), Arc::new(council::strategy::Readable::new(bot.council().clone(), None))));
+    assert!(bot.council().is_shut_to_strangers() && !council("file?salt=1&home=seat").is_shut_to_strangers());
     let searcher = Paper { thinks: true };
     let mut spots = 0;
     for number in 0..60u64 {
@@ -146,6 +149,7 @@ fn read_without_notes_it_is_the_searcher() {
             let free: Vec<[Card; 2]> = council::cards::Starts::get().hands.iter().copied().filter(|h| h.iter().all(|c| !s.board().contains(c))).step_by(7).collect();
             let (a, b) = (in_rows(&read, &public, &free), in_rows(&searcher, &public, &free));
             assert!(a.iter().zip(&b).all(|(a, b)| same(a, b)));
+            assert!(in_rows(&asked, &public, &free).iter().zip(&b).all(|(a, b)| same(a, b)));
             spots += 1;
             let mut probs = ActionProbs::new();
             read.action_probs(&public, s.hole_cards(seat), &mut probs);

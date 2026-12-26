@@ -116,11 +116,7 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
             return Err(format!("{name}: read= is for table strategy files"));
         }
         if table {
-            let b: Table = Arc::new(
-                blueprint::TableBlueprint::open(path, tables, load)
-                    .map_err(|e| format!("{name}: {e}"))?
-                    .with_read_rules(read),
-            );
+            let b: Table = blueprint::TableBlueprint::shared(path, tables, load, read).map_err(|e| format!("{name}: {e}"))?;
             return Ok(Opened {
                 table: Some(b.clone()),
                 leaves: Some(b.clone()),
@@ -197,8 +193,8 @@ pub fn blueprint_agent(
         return Some(Err(format!("{name}: read= is for table strategy files")));
     }
     Some(if table {
-        blueprint::TableBlueprint::open(path, tables, load)
-            .map(|b| answering_strategy_agent(name, b.with_read_rules(read)))
+        blueprint::TableBlueprint::shared(path, tables, load, read)
+            .map(|b| shared_agent(name, b, true))
             .map_err(|e| format!("{name}: {e}"))
     } else {
         blueprint::Blueprint::open(path, tables, load)

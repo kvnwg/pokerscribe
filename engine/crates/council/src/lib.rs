@@ -50,7 +50,7 @@ use nlhe::{Action, Card};
 /// `council-planner`. They refuse every other one.
 pub fn is_ours(seed: u64) -> bool {
     matches!(seed, 1_317_111..=1_317_200 | 1_317_781..=1_317_800 | 1_317_881..=1_317_980 | 1_317_986..=1_318_045 | 1_318_106..=1_318_165 | 1_318_256..=1_318_275
-        | 1_318_461..=1_318_640)
+        | 1_318_461..=1_318_640 | 1_319_481..=1_319_520)
 }
 
 /// A strategy the council can stand on. `chances` is asked millions of times, so a strategy that
