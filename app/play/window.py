@@ -207,7 +207,7 @@ class PlayWindow(QMainWindow):
             self.bar.shut("No table yet")
             return
         strategy, problem = bots.find(self.prefs.strategy)
-        key = self.prefs.lineup if self.prefs.lineup in bots.BY_KEY else "council"
+        key = self.prefs.lineup if self.prefs.lineup in bots.BY_KEY else "both"
         if strategy is None:
             if bots.BY_KEY[key].needs_file:
                 key = "learned"

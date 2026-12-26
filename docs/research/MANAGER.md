@@ -132,7 +132,10 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 
 ## Where the bot stands
 
-- **Our best bot is `big-tree` with the safer council** (the owner's word, 25 December): our own bigger tree's file, +15.21 ± 0.54 over R4 at the weak tables and +0.56 ± 0.12 among strong files (third exam). The outside bot's file with the
+- **Our best bot thinks on every street after the flop (`D`), since 26 December 2026** (its exam was read at 22:05 UTC, the owner's yes is of 12:53 UTC: if it passes its exam). It is `big-tree` with the safer council and two mends, and where the council is silent it works the hand out on the flop, the turn
+  and the river before it moves (`runs/exam/thinker/FROZEN_EVERY_STREET.md`, the full name). **Over the bot that doesn't think +4.06 ± 0.15 bb/100 among four kinds of strong files, three of them strangers, and +1.33 ± 0.33 at the weak tables,** both attackers win less from it, and a perfect opponent finds no hole. Mostly half a second to a second a move after the flop, 4.4 at the longest, up to 1.9 GB of memory, four cores.
+- **The bot that thinks on the river alone (`C`) passed the same evening** (21:30 UTC, `FROZEN_RIVER.md`): +2.04 ± 0.15 among strong files, +1.74 ± 0.17 at the three strangers alone, +0.33 ± 0.19 at the weak tables. `D` was held against it.
+- **What it is built on: `big-tree` with the safer council** (the owner's word, 25 December): our own bigger tree's file, +15.21 ± 0.54 over R4 at the weak tables and +0.56 ± 0.12 among strong files (third exam). The outside bot's file with the
   council passed too (second exam, +9.57 ± 0.32 and +0.85 ± 0.15) and stays a stranger at the exam's tables. The council brings +12.8 and +10.1 of the first figures.
 - **Two mends are in it since 26 December, both with the owner's yes.** `tiny-first` (10:54 UTC, `runs/council/FROZEN_TINY_FIRST.md`): it no longer folds to a bet far smaller than any it learned. `big-raises.patch` (`runs/council/FROZEN_BIG_RAISES.md`, passed at 13:10 UTC):
   learned answers to raises before the flop of 1.6 times our largest size and more, a small file beside the strategy file. With both, a learner of a million hands and any size wins 11 ± 11 from five of the file instead of 488 ± 9. The mend's file lies on one helper's machine (`claude/trainer-average-1`) until the owner lets it be sent.
@@ -142,11 +145,8 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
   weak tables, no attacker wins clearly more from it. It is 0.51 ± 0.20 behind R+ at the tables learned from recorded hands. R+ (1,024M) stays the
   exam's fixed file. **L4096** (Route L's tree with limps) is refused: fcpa6 wins 8.04 ± 1.51 more from it. It is far better against weaker players
   (+4.09 ± 0.15 over R+) and a little worse than R4 among strong ones (-0.25 ± 0.12).
-- **Thinking ahead on every street on `big-tree`: yes** (26 December, 09:00 UTC, `runs/search_road/`, 40,000 hands, read by two people apart). +2.25 ± 0.47 bb/100 over the
-  plain file among five of the outside bot, where +1 was asked, 1.07 ± 0.52 more than river search alone, and behind at none of four other tables. fcpa6 wins 45 ± 4 less from five that think.
-  **With the council on top it needed a cure** (`runs/one_bot/`): as it is it lost 3.47 ± 1.03 at the hand-written amateurs. **The cure is a thinker that never makes a move which the file makes under 1% of the time.** On the river alone
-  (`C`) it wins 0.75 ± 0.08 more than our best bot over the three weak kinds, ahead at each (`runs/council_river/`). **Its exam's first page is read (26 December, 13:33 UTC, two readers, `runs/exam/thinker/RESULTS.md`):** +2.33 ± 0.22 among strong files, +0.33 ± 0.19 at the weak tables, no kind behind, both attackers win less. No pass yet: our two older strangers still have to play. On every street (`D`) it wins 3.50 ± 0.37 among five of the outside bot with the
-  file alone (`runs/anchored/full/`) and, with the council, holds at all three weak kinds (12:51 UTC, `runs/one_bot/SECOND.md`): formula +0.54 ± 0.49, amateur +1.14 ± 0.96, learned +3.34 ± 0.60, on average +1.67 ± 0.41. It sits its own exam next (`runs/exam/thinker/D.md`), against whichever is today's best then.
+- **The way to the thinking:** the plain file with full search was +2.25 ± 0.47 bb/100 ahead among five of the outside bot (09:00 UTC, `runs/search_road/`), but with the council on top it lost 3.47 ± 1.03 at the hand-written amateurs. **The cure is a thinker that never makes a move which the file makes under 1% of the time**
+  (`runs/anchored/`, `runs/one_bot/`, `runs/council_river/`).
 - **Search on older files.** S_off on R+: +4.82 ± 0.75 at the seven tuning tables, +8.04 ± 2.00 among five copies of R+
   (`runs/s1b/searcher_check/RESULTS_RPLUS.md`). The setting judged on 13 December is faulty in pots of three or more and must not launch.
 - **Council** on R4 (paid lab test): +7 to +42 at all 12 kinds of weaker tables (average +22.3 ± 0.8), nothing lost at strong opponents.

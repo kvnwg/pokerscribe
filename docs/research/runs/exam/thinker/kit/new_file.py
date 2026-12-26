@@ -34,13 +34,15 @@ def fig(cell):
 
 
 def card(text, name):
-    """What the rented exam's page says about one bot: its verdict, and its tables: {part: {table: [test 1, test 2, both, over the fixed file]}}, and the attackers over the fixed file."""
+    """What the rented exam's page says about one bot: its verdict, the limits that it breaks or that aren't settled ("breaks"), its tables: {part: {table: [test 1, test 2, both, over the
+    fixed file]}}, and the attackers over the fixed file."""
     found = re.search(rf"^# {re.escape(name)}: (.+)$", text, re.M)
     if not found:
         sys.exit(f"the rented exam's page has no card for {name}")
-    body, out, part = text[found.end():], {"verdict": found[1].strip(), "strong": {}, "weak": {}, "alone": {}, "attackers": {}}, None
+    body, out, part, limits = text[found.end():], {"verdict": found[1].strip(), "strong": {}, "weak": {}, "alone": {}, "attackers": {}, "breaks": []}, None, 0
     end = re.search(r"^# ", body, re.M)
-    for line in (body[:end.start()] if end else body).splitlines():
+    body = body[:end.start()] if end else body
+    for line in body.splitlines():
         if line.startswith("## "):
             part = "strong" if "strong players" in line else "weak" if "weaker players" in line else "alone" if "other seating" in line else None
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
@@ -49,6 +51,15 @@ def card(text, name):
             out[part][{"All strong files": "strong", "Strangers only": "strangers", "All weak tables": "weak"}.get(who, CALLED.get(who, who))] = [fig(c) for c in cells[2:6]]
         if m := re.match(r"attacker (fcpa6|wide-t)$", cells[0]):
             out["attackers"][m[1]] = fig(cells[1])
+        if len(cells) == 4 and cells[3] in ("holds", "**fails**", "not settled"):
+            limits += 1
+            if cells[3] == "**fails**" or cells[3] == "not settled" and not cells[0].startswith("attacker BR6"):      # BR6 has a line of its own in our settings
+                out["breaks"].append(f"{cells[0]}: {cells[1] or 'no figure'}, {'the limit is broken' if cells[3] == '**fails**' else 'not settled'}")
+    fails = re.search(r"^Fails: (nothing|\d+)\. ", body, re.M)
+    if not fails or not limits:
+        sys.exit(f"the rented exam's page doesn't say which limits {name} breaks")
+    if fails[1] != "nothing" and not out["breaks"]:
+        out["breaks"].append(f"it fails {fails[1]}")
     return out
 
 
@@ -59,7 +70,7 @@ def rented(cfg):
         text = f.read()
     alone, both = card(text, x["file"]), card(text, x["bot"])
     lacks = [t for q, part in (("strong", "strong"), ("weak", "weak"), ("strong", "alone")) for t in cfg[q] if t not in both[part]]
-    if lacks or not {"strong", "strangers"} <= set(both["strong"]) & set(both["alone"]) or alone["attackers"].get("wide-t") is None:
+    if lacks or not ("strong" in both["strong"] and "strong" in both["alone"]) or alone["attackers"].get("wide-t") is None:
         sys.exit(f"the rented exam's page lacks figures that are needed here: {', '.join(lacks) or 'the pooled lines, or wide-t against the file alone'}")
     return alone, both
 
@@ -68,6 +79,15 @@ def raw(path):
     """The rented exam's result files, from its raw.tar.xz."""
     with tarfile.open(path) as t:
         return {n: json.load(t.extractfile(x)) for x in t if (n := os.path.basename(x.name)).startswith(R.PREFIX) and n.endswith(".json")}
+
+
+def same_files(cfg, rows):
+    """The rented exam plays the full files, these machines their small forms, and the name alone says nothing: the full file that each small form was made from has to be among those that sat."""
+    sat = set(rows.get(R.PREFIX + "sources.json", {}).get("sha256", {}).values())
+    for name in (cfg["file"], cfg["best"]["file"]):
+        full = cfg["files"][name].get("made from")
+        if not full or full not in sat:
+            sys.exit(f"the rented exam didn't play the file that `{name}` here was made from ({(full or 'nobody has written down which one')[:40]}): its raw rows name every file that sat, by sha256")
 
 
 def lead(cfg, rows, kind, table, test, share):
@@ -88,8 +108,9 @@ def lead(cfg, rows, kind, table, test, share):
 
 
 def leads(cfg, both):
-    """Every table's lead as this exam counts it, and the raw rows held against the rented exam's page."""
+    """Every table's lead as this exam counts it, once the raw rows are held against the files here and against the rented exam's page."""
     rows, out, part_of = raw(os.path.join(K.ROOT, cfg["rented"]["raw"])), {}, {"strong": "strong", "weak": "weak", "alone": "strong"}
+    same_files(cfg, rows)
     for kind, q in part_of.items():
         for t in cfg[q]:
             for k in (1, 2):
@@ -100,11 +121,13 @@ def leads(cfg, both):
     return out
 
 
-def over_fixed(alone, both):
-    """What is known over the fixed file, as kit.py wants it: the file with the council, and wide-T against the file alone."""
+def over_fixed(cfg, alone, both):
+    """What is known over the fixed file, as kit.py wants it: the file with the council, and wide-T against the file alone. The strangers are ours: to a file with card tables of its own
+    `big-tree` is one too, so the page's own line for them may hold four files."""
     pair = lambda f: [f.mean, f.se]
-    return {**{t: pair(x[3]) for t, x in both["weak"].items() if t != "weak"}, "strong": pair(both["strong"]["strong"][3]), "strangers": pair(both["strong"]["strangers"][3]),
-            "alone": pair(both["alone"]["strong"][3]), "alone strangers": pair(both["alone"]["strangers"][3]), "wide-t": pair(alone["attackers"]["wide-t"])}
+    strangers = {k: K.average([both[part][t][3] for t in cfg["strangers"]]) for k, part in (("strangers", "strong"), ("alone strangers", "alone"))}
+    return {**{t: pair(x[3]) for t, x in both["weak"].items() if t != "weak"}, "strong": pair(both["strong"]["strong"][3]), "alone": pair(both["alone"]["strong"][3]),
+            **{k: pair(f) for k, f in strangers.items()}, "wide-t": pair(alone["attackers"]["wide-t"])}
 
 
 # --- the pieces ----------------------------------------------------------------------------------
@@ -126,13 +149,17 @@ def together(first, adds, beside, before):
 
 
 def old_rows():
-    """D's exam: its settings, its rows, and what is wrong with them."""
+    """D's exam: its settings, its rows, and what is wrong with them. Its look at itself counts too: if its known bad bot wasn't refused there, its rows say nothing here either."""
     now = os.environ.get("EXAM")
     os.environ["EXAM"] = OLD
     try:
         cfg = K.settings(os.path.join(K.HERE, f"settings-{OLD}.json"))
-        got, all_ = K.load(), K.parts(cfg, K.small())
-        return cfg, got, all_, K.measured({**cfg, "against": "council"}, got, all_)[1]
+        got, all_, plain = K.load(), K.parts(cfg, K.small()), {**cfg, "against": "council"}
+        figs, wrong, _ = K.measured(plain, got, all_)
+        if not wrong:
+            said, why, _ = K.verdict(plain, figs)
+            wrong = [f"it says nothing: {why[0]}"] if said == "the exam says nothing" else []
+        return cfg, got, all_, wrong
     finally:
         os.environ.pop("EXAM") if now is None else os.environ.update(EXAM=now)
 
@@ -163,11 +190,24 @@ def pieces(cfg, got, all_, old, lead_of):
     return out
 
 
+def from_thinking(cfg, got, all_, attacker):
+    """What an attacker wins more from this bot than from the same bot without its thinking: the plain file, or where every bot has the mend for big raises the file with it. (The council says
+    nothing against an attacker.)"""
+    part = all_[attacker]
+    w, bots = K.best_way(cfg, part), K.names_of(cfg, part)
+    return K.of_sessions(got[attacker][1].values(), lambda r: r["arms"][0]["ways"][w] - (r["arms"][bots.index("council")]["ways"][w] if "council" in bots else 0.0))
+
+
 # --- the verdict ---------------------------------------------------------------------------------
 
 def judged(cfg, figs, both, file_alone):
-    """The rule of ../FIVE.md: four questions, all of them yes. Gives the verdict, the reasons for each question, and the pooled figures."""
+    """The rule of ../FIVE.md: three questions, all of them yes. Gives the verdict, the reasons for each question, and the pooled figures."""
     said, own, thinks = K.verdict(cfg, figs)                                     # 2. the thinking by itself, with every limit of D's exam
+    # Against the fixed file wide-T's limit has no teeth here: the new file reads tiny bets and the fixed one doesn't, so it stands about 50 under it before anybody thinks. So the same
+    # limit holds against the same bot without its thinking too, as fcpa6's does (the reviewer's finding, ../REVIEW.md).
+    if K.too_much(cfg, "wide-t", figs["wide-t thinking"]):
+        said = said if said == "the exam says nothing" else "don't adopt"
+        own = [f"wide-t: he wins {figs['wide-t thinking']} more than from the same bot without its thinking, the limit is {cfg['limits']['wide-t']:g}, error included", *own]
     own = [w.replace("today's best", "the same bot without its thinking") for w in own]      # kit.py calls it so, where no other file is in the exam
     whole, bare = K.pooled(cfg, figs, "whole "), K.pooled(cfg, figs, "bare ")
     # Against today's best, and against today's file without search, so that the limits can't creep from thinker to thinker. Against the fixed file they hold in the second question.
@@ -175,8 +215,10 @@ def judged(cfg, figs, both, file_alone):
     fails = K.broken(cfg, figs, whole, each=lambda x: [("today's best", whole[x]), *[(words, bare[x]) for words in plain]])
     wins = K.clear_wins(cfg, whole)
     hole, looked = K.found(cfg, "br6 in its own tree")
-    first = [f"{cfg['rented'][k]}: \"{x['verdict']}\" in its own exam" for k, x in (("file", file_alone), ("bot", both))]
-    good = both["verdict"].startswith("adopt") and hole is True
+    # The rented exam's own rule (../../fourth/PLAN.md): the file with the council is adopted, AND the file alone breaks no limit. Its card may still say "not yet", because it waits for BR6.
+    first = [f"{cfg['rented']['bot']}: \"{both['verdict']}\" in its own exam"]
+    first += [f"{cfg['rented']['file']} alone, {w}" for w in file_alone["breaks"]] or [f"{cfg['rented']['file']} alone breaks no limit there (its card says \"{file_alone['verdict']}\")"]
+    good = both["verdict"].startswith("adopt") and not file_alone["breaks"] and hole is True
     first += [f"BR6 in the new file's own tree: {looked or 'not read yet'}"]
     third = fails + ([f"a clear win against {x}, in both tests" for x in wins] or ["no clear win over today's best"])
     if said == "the exam says nothing":
@@ -188,44 +230,59 @@ def judged(cfg, figs, both, file_alone):
     return word, [("1. The file by itself (the rented exam)", good, first), ("2. The thinking by itself, on the new file", said.startswith("passes"), own), ("3. The whole bot against today's best", bool(wins) and not fails, third)], thinks, whole, bare
 
 
+def not_yet(cfg):
+    """What still stands against adopting a bot that has passed: what others found beside the exam, or haven't looked for yet, of this very bot and not of D on the old file. And a new file
+    takes the place only with a mend of its own for very big raises (../../fourth/PLAN.md)."""
+    return ["nobody has looked for hidden holes in this bot"] * (K.found(cfg, "hole finder")[0] is None) + K.beside_it(cfg) + \
+        ["it has no mend of its own for very big raises, and today's best has one"] * (K.patched(cfg) is None)
+
+
 def read(cfg, got, old, by):
     """The page."""
     all_ = K.parts(cfg, K.small())
     top = ["# DRY RUN on practice seeds: no figure here means anything", ""] if K.practice() else []
     old_cfg, old_got, old_parts, wrong = old
-    figs, bad, notes = K.measured(cfg, got, all_)
-    missing = [k for k in ("against", "rented", "br6 in its own tree") if not cfg[k]]
+    figs, bad, notes = K.measured({**cfg, "known": {**cfg["known"], "wide-t": [0.0, 0.0]}}, got, all_, cfg)       # he is counted from the plain file, as the rented exam's figure for him is
+    missing = [k for k in cfg["later"] if not cfg[k]]
     wrong = bad + [f"{OLD}'s exam: {w}" for w in wrong] + [f'"{k}" isn\'t in the settings yet' for k in missing]
     if wrong:
         return "\n".join(top + ["**No verdict. Nothing is read until this is right:**", "", *[f"- {w}" for w in wrong]])
     if cfg["against"] not in ("council", *cfg["best"]["words"]):
         sys.exit('"against" in the settings: "council", or ' + " or ".join(cfg["best"]["words"]))
     file_alone, both = rented(cfg)
-    cfg = {**cfg, "known": {**cfg["known"], **over_fixed(file_alone, both)}}
+    cfg = {**cfg, "known": {**cfg["known"], **over_fixed(cfg, file_alone, both)}}
     lead_of = leads(cfg, both)
     figs.update(pieces(cfg, got, all_, (old_cfg, old_got, old_parts), lead_of))
+    figs["wide-t thinking"] = from_thinking(cfg, got, all_, "wide-t")
     word, questions, thinks, whole, bare = judged(cfg, figs, both, file_alone)
     best, against = cfg["best"]["file"], cfg["against"]
-    stands = K.beside_it(cfg) if word.startswith("passes") else []
+    stands = not_yet(cfg) if word.startswith("passes") else []
     if stands:
         word = f"passes the tables and the attackers, BUT NOT TO BE ADOPTED YET: {', and '.join(stands)}"
     lines = top + [f"# The exam of `{cfg['file']}` with today's council and `{cfg['candidate']}`'s thinking: {word}", "",
                    f"Today's best is `{best}` with the council and " + ("without search" if against == "council" else f"`{against}`'s thinking") + ".", ""]
+    lines += [*K.played_from(cfg, got), *[f"The rows of {OLD}'s exam: {x[0].lower()}{x[1:]}" if x else x for x in K.played_from(old_cfg, old_got)]]
     lines += [f"Written into the settings after the first hand: \"{k}\" ({x})." for k, x in by.items()] + ([""] if by else [])
+    lines += [f"Try number {len(cfg['tries before']) + 1} of a bot that thinks. Before it: {'; '.join(cfg['tries before'])}.", ""]
+    lines += [f"Every bot here has its own file's mend for very big raises. The rented rows and those of {OLD}'s exam were played without it. On `{best}` it was worth between -0.02 and +0.25 at these tables "
+              "(../../../council/FROZEN_BIG_RAISES.md), so the sum can be off by about that much." if K.patched(cfg) else
+              "No bot here has the mend for very big raises, which is in our best bot since 26 December 2026.", ""]
     for q, yes, why in questions:
         lines += [f"**{q}: {'yes' if yes else 'NO'}**", "", *[f"- {w}" for w in why], ""]
-    lines += [*K.holes(cfg, figs), "", "bb/100 in the same seat on the same cards, one standard error after the ±. The whole bot against today's best is the sum of the file's lead (the rented exam) and of what thinking adds to "
-              "it, minus what thinking adds to today's best.", "",
-              "| Five of | The file's lead, both | Thinking adds, both | The whole bot, test 1 | Test 2 | Both | Over today's file without search, both |", "| --- " * 7 + "|"]
+    lines += [*[x.replace("our best file without", "the new file without") for x in K.holes(cfg, figs)], "", *[x.replace("today's best", "the same bot without its thinking") for x in K.beside(cfg, figs)], "", "bb/100 in the same seat on the same cards, one standard error after the ±. The whole bot against today's best is a sum of three pieces: the new file against today's best file, "
+              "both without council and thinking (the rented exam's many sessions), plus what council and thinking add to the new file, minus what they add to today's best file. What the council alone adds comes "
+              "from these rows at the strong tables, and half from these and half from the rented rows at the weak ones. The first column is the rented page's own figure, with the council on both.", "",
+              "| Five of | The file's lead with the council, both | Thinking adds, both | The whole bot, test 1 | Test 2 | Both | Over today's file without search, both |", "| --- " * 7 + "|"]
     for q, words in (("strong", "All strong files"), ("weak", "All weak tables")):
         for x in cfg[q]:
             lines.append(f"| {x}{' (stranger)' if x in cfg['strangers'] else ''} | {both[q][x][2]} | {thinks[x]} | {figs[f'whole {x}-1']} | {figs[f'whole {x}-2']} | {whole[x]} | {bare[x]} |")
         lines.append(f"| **{words}** | {both[q][q][2]} | {thinks[q]} | {whole[q + '-1']} | {whole[q + '-2']} | **{whole[q]}** | {bare[q]} |")
         if q == "strong":
-            lines.append(f"| **The strangers alone** | {both[q]['strangers'][2]} | {thinks['strangers']} | | | **{whole['strangers']}** | {bare['strangers']} |")
+            lines.append(f"| **The strangers alone** | {K.average([both[q][x][2] for x in cfg['strangers']])} | {thinks['strangers']} | | | **{whole['strangers']}** | {bare['strangers']} |")
     lines += ["", "One strong file alone among five of it, what he wins more (less is better, the limit is " + f"{cfg['limits']['alone']:g}, error included), and the attackers:", "", "| | From the thinking on the new file | From the whole bot than from today's best |", "| --- | --- | --- |"]
     lines += [f"| {x} | {thinks['alone-' + x]} | {whole['alone-' + x]} |" for x in cfg["strong"]] + [f"| **{w}** | **{thinks[k]}** | **{whole[k]}** |" for k, w in (("alone", "All of them"), ("alone strangers", "The strangers alone"))]
-    lines += [f"| {a}, more than from {K.whom({**cfg, 'rival': True}, a)}, the limit is {cfg['limits'][a]:g} | {thinks[a]} | |" for a in ("fcpa6", "wide-t")]
+    lines += [f"| {a}, more than from {who}, the limit is {cfg['limits'][a]:g} | {f} | |" for a, who, f in (("fcpa6", "the same bot without its thinking", thinks["fcpa6"]),
+              ("wide-t", "the same bot without its thinking", figs["wide-t thinking"]), ("wide-t", "the fixed file", thinks["wide-t"]))]
     lines += ["", "The exam's look at itself: " + ", ".join(f"{c} {figs[c]} (chips {figs[c + ' chips']})" for c in ("check-bad", "check-strong", "check-weak")) + "."]
     if notes:
         name, share = max(notes, key=lambda x: x[1])
