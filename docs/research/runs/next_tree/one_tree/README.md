@@ -1,5 +1,15 @@
 # One tree, trained once at full size: the proposal ($0 so far, nothing launched)
 
+**ONE TREE KIT: LAST LOOK, PLEASE, on main 61e67522d (15:44 UTC, 26 December): first `five`, then `finer`.** #431 changed parts of the engine that the training's machine builds in (`search` and `exam`: the seats of its matches), so `changed.sh` says `CHANGED` on today's main, for every form. The training's own code (`cfr`, `abstract_game`, `blueprint`, `trainer`) and the kit are the same as before, and #431 says that no default changes, but the rule is that a launch needs a last look on its own code. About 25 minutes for `five`, about 32 more for `finer`, $0, on the machine that has done them all:
+
+```
+git fetch -q origin main && git checkout -q 61e67522d
+bash docs/research/runs/next_tree/one_tree/dry_run/elsewhere.sh ~/one-tree-dry five && bash docs/research/runs/next_tree/one_tree/dry_run/elsewhere.sh ~/one-tree-dry finer
+```
+
+- **Launchable without waiting: `cea54d6bd` (#430).** There all three forms say `NOTHING HAS CHANGED` (tried at 15:43 UTC). Its own `changed.sh finer` stops on a Mac's old bash, which #431 mended, so on the Mac I would rather wait for the last look.
+- **Please don't take another engine change into main between that last look and the launch.**
+
 **FINER ATTACK, `flop`: no figure yet, it comes at about 15:55 UTC (estimated at 15:05), one training. That is after look 1.** Does fcpa6 win more from files with finer cards? `../finer_attack/README.md`. There too: how much practice a flop group gets at full size. With 1,000 groups 0.82 million rounds, 40 times the small tree's, so that alone doesn't speak against finer cards. **But in rare spots the full run is like the small tree after 7 million rounds, not 20: please look at those files too before finer cards are bought.** And the full run has 818 million rounds, not 2 billion.
 
 **ALL SIX CONDITIONS HOLD, AND THE TREE IS `five` (14:38 UTC, 26 December).** The last two were read once at 14:34 UTC, over both machines and by the rules that stood before:
@@ -17,7 +27,7 @@ Nothing is launched and nothing rented. Figures: `../longer/results/finer.txt`, 
 
 - **What passed, on the other machine and on the engine of today's main:** 617,719,735 places with 300, 5 and 5 card groups, a stop at round 173,971 and on from that very round on an empty disk, the last file held up once and then sent. The small form (81 MB instead of 1,235) gives the same file back byte for byte, and the same hands at the tables. The exam's three tables ran with the new file on its own cards and `big-tree`'s stand-in on the old ones, and BR6 ran with more than 256 groups. I have read both reports (`dry_run/finer/`).
 - **The first try had failed at 13:53 UTC by a fault of my own new check,** which compared the engine's four numbers of card groups with three. The kit wasn't at fault, and the check has a test now.
-- **`changed.sh` says `NOTHING HAS CHANGED` for `finer`, for `five` and for `wide`.** **Since #430 (15:03 UTC) the programs for finer cards are on main too,** the same as here, so the Mac can launch `five` from main with 200 groups or with any of the three words. What main lacks is only the mended check of the dry run (`dry_run/rehearse.py`) and its test: **before anybody plays another dry run from main, take this branch in,** or it fails at its end as the first try did.
+- **`changed.sh` said `NOTHING HAS CHANGED` for `finer`, for `five` and for `wide` until #431** (the top of this page). **Since #430 (15:03 UTC) the programs for finer cards are on main too,** the same as here. The mended check of the dry run is there since #431.
 - **The training keeps its machine and its cap of $6.50** with every row, about $4.90 expected. **The check for holes doesn't:** it needs a larger machine, and a cap of $8.50 (`flop`), $10.50 (`flopturn`) or $9.60 (`flopriver`) instead of $5.00. That is the owner's word, and it's only needed after an exam that says yes (`LAUNCH.md`, part F).
 - **The card tables are built once on the Mac** (5 to 20 minutes, $0), compared there with the sha256 of the tables that the test plays with, and go up with the launch.
 - **The sha256 of all three rows' card tables are in** (`finer_tables.json`, 13:20 UTC, from `FINER_FIVE.md`). They need no new dry run.
