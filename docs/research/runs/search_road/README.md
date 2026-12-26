@@ -23,7 +23,7 @@ Search on the flop stops at the turn card. For "the hand goes on from here" it n
 
 | Way | On the disk | Making it, once | One flop, thinking time | What a perfect opponent wins from the flop's play |
 | --- | --- | --- | --- | --- |
-| **(a) Today's tables, all of them** | 304 GB | 10 to 13 hours, $17 to $20 (reckoned) | being measured on a lab file | being measured on a lab file |
+| **(a) Today's tables, all of them** | 304 GB | 10 to 13 hours, $17 to $20 (reckoned) | 1.1 s on 4 busy cores | On a lab file 4.3 ± 0.5%, where the values on the spot give 2.1 ± 0.1% (below) |
 | (a2) The same in half precision | 152 GB | the same | the same | +0.35 ± 0.77 worse in an old match, so not seen |
 | (b) Half as many card groups | 76 GB, half precision 38 GB | about 3 hours, $5 (reckoned) | the same | not measured |
 | (b2) Only the starts that training reached | about 107 GB on the lab file's count (35 of 100) | about a third | the same | the same, but the rest is checked down |
@@ -56,7 +56,20 @@ Search on the flop stops at the turn card. For "the hand goes on from here" it n
 
 ### Against the tables' own answers
 
-The big tables were never made for `big-tree`. On a lab file (60 card groups) both ways are being solved on the same six flops tonight; the table comes here.
+The big tables were never made for `big-tree`. So both ways were tried on the lab file `base.bps` (60 card groups, 40 minutes of training), on the same six real flops (seed 1,318,921), with the same judge:
+
+| Way | A perfect opponent wins, % of the pot | A flop, on 4 busy cores |
+| --- | --- | --- |
+| The file's own flop | 14.94 ± 1.89 | none |
+| Today's tables, 400 deals a cell | 4.28 ± 0.45 | 1.1 s, after building the tables |
+| The same, but nobody may lean (one way of going on instead of four) | 8.12 ± 0.84 | 0.9 s |
+| On the spot, `98/8/s60` | 2.29 ± 0.13 | 3.3 s |
+| **On the spot, `98/16/s60` (plays the test)** | **2.14 ± 0.12** | 5.6 s |
+| On the spot, `490/8/s60` | 1.79 ± 0.16 | 12.7 s |
+
+**The values on the spot aren't a cheap copy of the tables, they are better:** 2.1 ± 0.4 points of the pot, on each of the six flops. A table cell is an average over every board of the game, and all hands of a card group share it. On the spot the values are made for this one flop. What it costs is a few seconds more a flop.
+
+What this can't say: the file has 60 card groups, `big-tree` 200, and finer groups should make the tables better. Six flops are few, though all six point the same way.
 
 - **Does the trainer's six-fold speed-up of 24 December help the tables?** By reading the code, no. That speed-up came from threads that no longer fight over the same rows. The table job never shared rows: each piece adds up its own sums. Not measured.
 - **Where the prices in (a) come from:** R4's job was measured in a dry run and reckoned at 45,999 starts, 249 core hours, 5.0 hours, $7.64. `big-tree` has 118,590 starts of the turn with two players (counted, `leaf_ways count`) and more decisions behind each.

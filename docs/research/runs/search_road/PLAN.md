@@ -53,7 +53,10 @@ No new piece starts after 08:50 UTC. Rows that take turns are cut to the same nu
 
 **Before the first counted hand:** 320 practice hands at `outside` (seed 1,318,952; the same hands on every machine, `helper.sh` plays them by itself). The spread of a hand must be under 1.0 big blind, `odd` must be 0, and the plain chips must lie within 3 errors of the forks. If one of the three fails, the start waits.
 
-**The size of `outside`:** in practice hands among copies the win of a hand spreads by 0.4 to 1.2 big blinds. At 0.7 an error of 0.35 needs 40,000 hands. That is about 20 core hours, under two hours on three machines.
+**The practice, 01:58 UTC: passed.** 320 hands: spread 0.68, `odd` 0 for both searchers, the forks 1.7 errors from the plain chips (river search 1.0). The program that checks doesn't print what search won, and nobody looked. A hand took 4.4 s of thinking and a decision 8.7 s, on a machine that ran the engine's tests at the same time; the longest fork took 86 s.
+So a third of this table takes 2.5 to 4 hours, not two.
+
+**The size of `outside`:** in practice hands among copies the win of a hand spreads by 0.4 to 1.2 big blinds. At 0.7 an error of 0.35 needs 40,000 hands. By the times among copies that is about 20 core hours; by the practice among the outside bot it is 30 to 50, 2.5 to 4 hours on three machines.
 
 ## How it is read (written before any counted hand)
 
