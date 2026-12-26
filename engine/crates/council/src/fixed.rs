@@ -80,6 +80,8 @@ pub struct Followed {
     as_file: [(usize, AsFile); SEATS],
     /// By seat: whether the council was open against it at one of our decisions.
     pub(crate) open: [bool; SEATS],
+    /// Whether the council was open at the decision asked about last: it judged the moves, whatever it said then.
+    pub judged: bool,
     /// By seat: what each player had been through before the hand, if anybody knows. To be written before the first move is read.
     pub moods: [Moods; SEATS],
 }

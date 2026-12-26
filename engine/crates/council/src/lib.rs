@@ -11,7 +11,7 @@
 //! - [`account`] counts what each player has given away in hands with shown cards (a switch, off).
 //! - [`population`]: the same models as weak players at the trainer's practice table.
 //! - [`gaps`]: what it does where the file under it has no stored answer (the outside bot's; ours always has one).
-//! - [`agent`] seats it at a table, by the name `council:FILE`; [`strategy`] lets an attacker read it.
+//! - [`agent`] seats it at a table, by the name `council:FILE`; [`strategy`] lets an attacker read it, [`seated`] exactly as it plays in its chair.
 //!
 //! README.md says what was measured, and `docs/research/runs/council/` holds the plan.
 
@@ -35,6 +35,7 @@ pub mod population;
 pub mod practice;
 pub mod reading;
 pub mod rule;
+pub mod seated;
 pub mod shy;
 pub mod spot;
 pub mod strategy;

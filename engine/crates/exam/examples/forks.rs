@@ -60,7 +60,7 @@ fn open_notes(rest: &str) -> Result<Frozen, String> {
         let notes = council::strategy::Frozen::of_lines(&text, session, hands, place, &council)?;
         *seat = Some(match &both {
             Some(both) => Arc::new(search::both::Read::knowing(Arc::clone(both), Some(notes))) as Shared,
-            None => Arc::new(council::strategy::Readable::new(Arc::clone(&council), Some(notes))),
+            None => Arc::new(council::seated::AsSeated::new(Arc::clone(&council), Some(notes))),
         });
     }
     Ok(out)

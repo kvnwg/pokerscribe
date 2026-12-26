@@ -466,6 +466,7 @@ impl Council {
         clock: &Clock,
     ) -> Vec<Vec<Action>> {
         let fixed = self.options.fixed.as_ref().expect("a fixed council");
+        followed.judged = false;
         if self.library.is_empty() {
             return asked.iter().map(|x| x.homes.clone()).collect();
         }
@@ -491,6 +492,7 @@ impl Council {
             }
         }
         others.live().iter().for_each(|&seat| followed.open[seat] = true);
+        followed.judged = true;
         let unstored = unstored(file, s, &asked.iter().map(|x| x.hand).collect::<Vec<_>>());
         if unstored.iter().all(|gap| *gap) {
             return asked.iter().map(|x| x.homes.clone()).collect();
@@ -802,6 +804,12 @@ impl Adviser {
     /// The move a council in the chair makes at `view`, with the same dice.
     pub fn act(&mut self, view: &View<'_>) -> Action {
         self.0.act(view)
+    }
+
+    /// Whether the council was open at the decision that [`Adviser::chances`] was asked about last: everybody still in had paid and the gate let it
+    /// through. It may have said the file's move all the same. For a fixed council.
+    pub fn judged(&self) -> bool {
+        self.0.followed.judged
     }
 
     /// The council it sits in for.

@@ -1,6 +1,21 @@
 # Review of the exam for a bot that thinks: confirmed, it may go to the owner as written. The counting is right, my seven points are in, and what is still open is named in the plan
 
-**Status: the kit as it was closed, 26 December 2026, 08:40 UTC, stands in the next section, the last look at the plan (05:30 UTC) after it. Under them, unchanged, the review of the third draft that it answers** (verdict there: go, with changes).
+**Status: the kit for C stands in the next section, the kit as it was first closed (08:40 UTC) after it, then the last look at the plan (05:30 UTC) after it. Under them, unchanged, the review of the third draft that it answers** (verdict there: go, with changes).
+
+## The kit for C, 26 December 2026: what changed since `84fc6b452`, looked at up to `2e1f8689b` (10:05 UTC)
+
+**Nothing wrong found. The word "confirmed" waits for the commit that closes it.** I read every changed line, and played C and C-open on `big-tree` beside the counted runs.
+
+| What changed | Right? | How I know |
+| --- | --- | --- |
+| **The candidate's words** (`C`, `C-open`, one entry each with its size and seconds) | **Yes** | The kit's command for `C-open` is `C`'s with `rest=open:` before the two names and nothing else. A word that brings a reading, a council or an unknown rest is refused. The candidate, its size and its seconds are part of the settings' mark, so nothing of them can be turned after the first hand |
+| **The engine for `rest=open`** | **Yes** | It is `claude/one-bot-1`'s at 46f7aa266, line for line. The council's notes are still its own, and the reader for all hands and the seat at the table decide by the same question whether the council is open. **`odd` is 0** in 2,400 hands a bot at `formula` and `amateur` (council, C and C-open; about 2,750 decisions each) |
+| **Without the new word** | **The same digits as before** | Council and C at `amateur`, 200 hands, the engine of e1b3d2bfa against this one: every row the same |
+| **The attackers and `C-open`** | **They meet C itself** | fcpa6, 400 hands: C and C-open the same to the last digit. So the row says nothing about somebody who makes the council open on purpose. That is the job of the test with the fooled notes, as the kit says |
+| **The reading in both bots** (`never-all-in+near-all-in+tiny-first`) | **Yes** | One switch for council, searcher and plain file, and the play-outs are played with it too. The strangers keep theirs. The page says that the figures over R+ and about `cut` come from the older reading |
+| **The size** (50,000 a table and test, amateurs 100,000) | **Yes, by the plan's own rule** | It is never under 50,000 there. The attackers and the checks keep their own sizes |
+| **What a machine writes down** (the commit in every row, no `BIN=` in a counted run) | **Yes** | Rows of two commits aren't read together. A commit that changes only a page keeps the first one's name on a machine that has begun, so **the commit that is named must stay the only one that machines start from** |
+| **The practice's new figure** (`spread`) | **Shows nothing it shouldn't** | How noisy a table is, never which way it leans, and only for practice rows |
 
 ## The closed kit (`dbe2b7b1d`), 26 December 2026, 08:40 UTC: confirmed
 
