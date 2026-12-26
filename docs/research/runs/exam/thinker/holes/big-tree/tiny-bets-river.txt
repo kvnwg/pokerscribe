@@ -2,8 +2,8 @@ tiny-bets: 200000 deals, 17764 spots. Perfect with the file's own sizes: from th
 | Size | Adds to perfect play: file | tiny-bets | Instead of every check: file | tiny-bets | A donk bet instead of every check there: file | tiny-bets | Instead of every fold: file | tiny-bets | Instead of every call: file | tiny-bets | Instead of every other bet or raise: file | tiny-bets |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | one big blind | +7.17 ± 0.13 | +1.23 ± 0.02 | +6.51 ± 0.17 | -3.00 ± 0.10 | +1.56 ± 0.10 | -0.77 ± 0.07 |  |  |  |  | -1.40 ± 0.11 | -4.37 ± 0.13 |
-| the least raise | +2.83 ± 0.04 | +1.46 ± 0.02 |  |  |  |  | +2.21 ± 0.14 | -0.36 ± 0.14 | +1.19 ± 0.06 | -0.11 ± 0.05 | -0.15 ± 0.01 | -0.20 ± 0.01 |
-| a quarter of the pot | +4.66 ± 0.06 | +3.33 ± 0.05 | +0.22 ± 0.14 | +0.22 ± 0.14 | -0.71 ± 0.09 | -0.71 ± 0.09 | +2.21 ± 0.14 | -0.36 ± 0.14 | +1.19 ± 0.06 | -0.11 ± 0.05 | -0.97 ± 0.07 | -1.01 ± 0.07 |
+| the least raise | +2.83 ± 0.04 | +1.63 ± 0.03 |  |  |  |  | +2.21 ± 0.14 | +0.76 ± 0.14 | +1.19 ± 0.06 | +0.46 ± 0.05 | -0.15 ± 0.01 | -0.18 ± 0.01 |
+| a quarter of the pot | +4.66 ± 0.06 | +3.49 ± 0.05 | +0.22 ± 0.14 | +0.22 ± 0.14 | -0.71 ± 0.09 | -0.71 ± 0.09 | +2.21 ± 0.14 | +0.76 ± 0.14 | +1.19 ± 0.06 | +0.46 ± 0.05 | -0.97 ± 0.07 | -0.99 ± 0.07 |
 | a third of the pot | +3.24 ± 0.04 | +3.24 ± 0.04 | -2.26 ± 0.15 | -2.26 ± 0.15 | -1.61 ± 0.10 | -1.61 ± 0.10 | +1.64 ± 0.14 | +1.64 ± 0.14 | +0.74 ± 0.06 | +0.74 ± 0.06 | -0.75 ± 0.06 | -0.75 ± 0.06 |
 | half the pot | +0.98 ± 0.02 | +0.98 ± 0.02 | -6.96 ± 0.18 | -6.96 ± 0.18 | -3.34 ± 0.12 | -3.34 ± 0.12 | -0.99 ± 0.15 | -0.99 ± 0.15 | -0.79 ± 0.06 | -0.79 ± 0.06 | -0.31 ± 0.05 | -0.31 ± 0.05 |
 | 0.6 pots | +1.66 ± 0.03 | +1.66 ± 0.03 | -6.75 ± 0.20 | -6.75 ± 0.20 | -3.47 ± 0.14 | -3.47 ± 0.14 | -2.53 ± 0.15 | -2.53 ± 0.15 | -1.67 ± 0.06 | -1.67 ± 0.06 | -0.07 ± 0.04 | -0.07 ± 0.04 |
@@ -14,11 +14,11 @@ tiny-bets: 200000 deals, 17764 spots. Perfect with the file's own sizes: from th
 | 4 pots | +3.88 ± 0.05 | +3.88 ± 0.05 | -24.83 ± 0.38 | -24.83 ± 0.38 | -12.12 ± 0.29 | -12.12 ± 0.29 | -7.67 ± 0.19 | -7.67 ± 0.19 | -5.32 ± 0.10 | -5.32 ± 0.10 | -3.47 ± 0.08 | -3.47 ± 0.08 |
 | all in |  |  | -21.84 ± 0.39 | -21.84 ± 0.39 | -10.41 ± 0.30 | -10.41 ± 0.30 | -5.68 ± 0.19 | -5.68 ± 0.19 | -3.85 ± 0.09 | -3.85 ± 0.09 | -7.37 ± 0.11 | -7.37 ± 0.11 |
 
-tiny-bets: 200000 deals, 17764 spots, 0.32 core hours, 0.07 s a spot
+tiny-bets: 200000 deals, 17764 spots, 0.39 core hours, 0.08 s a spot
   spots in 100 hands: file 8.88, bot 8.88
   he plays perfectly from here on, every size:
-    wins more than the file would in his place: from the file   +51.64 ± 0.47, from the bot   +47.42 ± 0.43, apart    -4.22 ± 0.09
-    IN ALL HE WINS MORE FROM THE BOT THAN FROM THE FILE:    -4.22 ± 0.09   (two errors: -4.40 to -4.03)
+    wins more than the file would in his place: from the file   +51.64 ± 0.47, from the bot   +47.37 ± 0.43, apart    -4.26 ± 0.09
+    IN ALL HE WINS MORE FROM THE BOT THAN FROM THE FILE:    -4.26 ± 0.09   (two errors: -4.45 to -4.08)
   he plays perfectly from here on, the file's sizes:
     wins more than the file would in his place: from the file   +35.61 ± 0.36, from the bot   +35.61 ± 0.36, apart    +0.00 ± 0.00
     IN ALL HE WINS MORE FROM THE BOT THAN FROM THE FILE:    +0.00 ± 0.00   (two errors: +0.00 to +0.00)
@@ -26,11 +26,11 @@ tiny-bets: 200000 deals, 17764 spots, 0.32 core hours, 0.07 s a spot
     wins more than the file would in his place: from the file   +42.78 ± 0.43, from the bot   +36.84 ± 0.37, apart    -5.94 ± 0.13
     IN ALL HE WINS MORE FROM THE BOT THAN FROM THE FILE:    -5.94 ± 0.13   (two errors: -6.20 to -5.68)
   he plays perfectly from here on, the file's sizes and the least raise:
-    wins more than the file would in his place: from the file   +38.45 ± 0.37, from the bot   +37.07 ± 0.37, apart    -1.38 ± 0.03
-    IN ALL HE WINS MORE FROM THE BOT THAN FROM THE FILE:    -1.38 ± 0.03   (two errors: -1.43 to -1.32)
+    wins more than the file would in his place: from the file   +38.45 ± 0.37, from the bot   +37.24 ± 0.37, apart    -1.21 ± 0.02
+    IN ALL HE WINS MORE FROM THE BOT THAN FROM THE FILE:    -1.21 ± 0.02   (two errors: -1.25 to -1.16)
   he plays perfectly from here on, the file's sizes and a quarter of the pot:
-    wins more than the file would in his place: from the file   +40.27 ± 0.39, from the bot   +38.94 ± 0.38, apart    -1.33 ± 0.03
-    IN ALL HE WINS MORE FROM THE BOT THAN FROM THE FILE:    -1.33 ± 0.03   (two errors: -1.38 to -1.27)
+    wins more than the file would in his place: from the file   +40.27 ± 0.39, from the bot   +39.11 ± 0.38, apart    -1.16 ± 0.02
+    IN ALL HE WINS MORE FROM THE BOT THAN FROM THE FILE:    -1.16 ± 0.02   (two errors: -1.21 to -1.12)
   he plays perfectly from here on, the file's sizes and a third of the pot:
     wins more than the file would in his place: from the file   +38.85 ± 0.38, from the bot   +38.85 ± 0.38, apart    +0.00 ± 0.00
     IN ALL HE WINS MORE FROM THE BOT THAN FROM THE FILE:    +0.00 ± 0.00   (two errors: +0.00 to +0.00)

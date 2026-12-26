@@ -7,8 +7,7 @@
 //!
 //! `look`: COUNT table numbers from FIRST on, DEALS deals each, a JSON line per number. FILE: `blueprint:...`. BOT: anybody who can say his chances for a
 //! hand, `over:...` among them, or `shy:SHARE`: the file, folding SHARE of its calls against sizes that aren't on its menu (a hole made on purpose), or
-//! `cut2:SHARE:NAME`: NAME without its moves under SHARE after the flop in pots of two, decided at the table (the bot that `cut` makes as a file), or
-//! `fair:NAME`: NAME, folding less to bets smaller than any it knows, and `even:NAME` with the bluff's break-even for raises too (`exam::tricks::Fair`).
+//! `cut2:SHARE:NAME`: NAME without its moves under SHARE after the flop in pots of two, decided at the table (the bot that `cut` makes as a file).
 //! `odd`: sizes on nobody's menu, in shares of the pot; `1bb` is a bet of one big blind, `min` the least raise after a bet. `odd=none`: the menu's sizes alone.
 //! `each=yes`: also what each of them wins alone, beside the menu's; a row's figures then go on in the order of its `odd`: each
 //! beside the menu's, then as tricks, betting it instead of checking, folding, calling and betting otherwise (`exam::holes::HOW`).
@@ -26,8 +25,7 @@ use std::time::Instant;
 use abstract_game::{Street as At, TableNext};
 use blueprint::PostProcess;
 use exam::holes::{Bot, Cut2, Job, Seen, Shy, Size, ODD};
-use exam::forks::Shared;
-use exam::tricks::{size, Fair};
+use exam::tricks::size;
 use nlhe::{Action, Street};
 use rayon::prelude::*;
 use serde_json::{json, Value};
@@ -67,12 +65,6 @@ fn look(args: &[String]) -> Result<(), String> {
         "river" => Street::River,
         _ => return Err("turn or river".into()),
     };
-    let named = |name: &str| -> Result<Shared, String> {
-        let even = name.starts_with("even:");
-        let Some(name) = name.strip_prefix("fair:").or(name.strip_prefix("even:")) else { return Ok(search::agents::strategy(name)?.strategy) };
-        let of = search::agents::strategy(name)?;
-        Ok(Arc::new(Fair { file: of.strategy, even, menu: Arc::new(of.table.ok_or("fair:blueprint:FILE")?.game().menus().clone()) }))
-    };
     let opened = search::agents::strategy(file)?;
     let menu = Arc::new(opened.table.ok_or("FILE is a table strategy file, blueprint:FILE")?.game().menus().clone());
     let plain = opened.strategy;
@@ -91,7 +83,7 @@ fn look(args: &[String]) -> Result<(), String> {
             Bot { strategy: one.clone(), moves: one }
         })
     } else {
-        let s = named(bot)?;
+        let s = search::agents::strategy(bot)?.strategy;
         Box::new(move || Bot::plain(Arc::clone(&s)))
     };
     let job = Job { file: plain, bot, menu, street, odd: odd.clone(), each, rivers, rare, seed };

@@ -5,7 +5,7 @@ use std::sync::Arc;
 use abstract_game::{Offers, TableMenus};
 use exam::forks::Shared;
 use exam::holes::{left, meets, AtOnce, Bot, Cut2, Job, Look, Shy, Size, BOT, GIVES};
-use exam::tricks::{rules, Fair, Trick};
+use exam::tricks::{rules, Trick};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, State, Street};
 use search::quality::rest::{Asked, Moves};
@@ -369,68 +369,6 @@ fn some_rivers_promise_no_more_than_all() {
     let mean = |i: usize| some.iter().map(|s| s[i]).sum::<f64>() / 6.0;
     assert!((mean(2) - whole[2]).abs() < 1e-9 * whole[2].abs().max(1.0), "{} and {}", mean(2), whole[2]);
     assert!(mean(0) <= whole[0] && mean(0) > whole[2], "{} of {}, the file {}", mean(0), whole[0], whole[2]);
-}
-
-/// Folds less to a bet under its smallest, in the proportion of the two bets, and calls instead. Nothing else moves.
-#[test]
-fn a_fair_file_folds_less_to_small_bets_alone() {
-    let (file, fair) = (toy(0.8), Fair { file: toy(0.8), even: false, menu: menu() });
-    let mut state = start(Street::River, 9, 700);
-    let pot = state.pot() as f64;
-    let mut offers = Vec::new();
-    menu().offer(&state, &mut offers);
-    let least = offers.iter().filter_map(|a| if let Action::RaiseTo(x) = a { Some(*x as f64 / pot) } else { None }).fold(f64::INFINITY, f64::min);
-    let list = left(state.board());
-    for bet in [100u32, (least * pot) as u32 + 1, 4_000] {
-        let before = state.clone();
-        state.apply(Action::RaiseTo(bet)).unwrap();
-        let x = bet as f64 / pot;
-        let stays = if x < least { x / (1.0 + x) * (1.0 + least) / least } else { 1.0 };
-        assert_eq!(stays < 1.0, bet == 100);
-        let public = PublicState::new(&state);
-        for &hole in list.iter().step_by(11) {
-            let (mut was, mut is) = (ActionProbs::new(), ActionProbs::new());
-            file.action_probs(&public, hole, &mut was);
-            fair.action_probs(&public, hole, &mut is);
-            assert!((is.prob(Action::Fold) - stays * was.prob(Action::Fold)).abs() < 1e-12 && (is.total() - 1.0).abs() < 1e-9);
-            for &(a, p) in is.as_slice() {
-                let mut all = [0.0];
-                fair.action_prob_for_range(&public, a, &[hole], &mut all);
-                assert!((all[0] - p).abs() < 1e-12, "{a:?}");
-                assert!(matches!(a, Action::Fold | Action::Call) || p == was.prob(a));
-            }
-        }
-        state = before;
-    }
-}
-
-/// For a raise the break-even counts the call that the raiser puts in. The manager's example: over half the pot the least raise, where the menu's smallest is a
-/// pot-size raise, keeps 0.64 of the folds, and 0.40 by the size of the raise alone.
-#[test]
-fn a_raise_has_a_break_even_of_its_own() {
-    struct Pots(f64);
-    impl Offers for Pots {
-        fn offer(&self, state: &State, out: &mut Vec<Action>) {
-            let call = state.max_bet() - state.bets()[state.current_player().unwrap()];
-            out.push(Action::Fold);
-            out.push(Action::RaiseTo(state.max_bet() + (self.0 * (state.pot() + call) as f64).round() as u32));
-        }
-    }
-    let mut state = start(Street::River, 9, 975);
-    let pot = state.pot();
-    assert_eq!(pot, 2_050);
-    state.apply(Action::RaiseTo(pot / 2)).unwrap();
-    state.apply(Action::RaiseTo(pot)).unwrap();
-    let hole = left(state.board())[40];
-    let folds = |s: &dyn Strategy| {
-        let mut out = ActionProbs::new();
-        s.action_probs(&PublicState::new(&state), hole, &mut out);
-        out.prob(Action::Fold)
-    };
-    let fair = |even: bool, pots: f64| folds(&Fair { file: toy(0.8), even, menu: Arc::new(Pots(pots)) }) / folds(&*toy(0.8));
-    for (even, pots, stays) in [(true, 1.0, 0.64), (false, 1.0, 0.40), (true, 0.4, 0.86), (false, 0.4, 0.70)] {
-        assert!((fair(even, pots) - stays).abs() < 0.005, "{even} {pots}: {}", fair(even, pots));
-    }
 }
 
 /// Every habit moves the chances it names and no other, at states made for it.

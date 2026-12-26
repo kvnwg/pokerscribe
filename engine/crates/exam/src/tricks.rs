@@ -12,9 +12,6 @@
 //!
 //! SIZE: `1bb` (one big blind, only where nobody has bet), `min` (the least there is), or a share of the pot after a call.
 
-use std::sync::Arc;
-
-use abstract_game::{pot_fraction, Offers};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Chips, State, Street};
 use search::quality::rest::Moves;
@@ -146,68 +143,6 @@ impl Strategy for Trick {
         out.fill(0.0);
         if let Some((_, p)) = self.moves(public, hands, &vec![1.0; hands.len()]).into_iter().find(|m| m.0 == action) {
             out.copy_from_slice(&p);
-        }
-    }
-}
-
-/// The file, folding less to a bet or raise that is smaller than the smallest it knows there, after the flop. It reads such a bet as its smallest one, s of the
-/// pot, and folds as often as against that. The folds are cut to what the bet x deserves, x / (1 + x) against s / (1 + s), and what is cut is called. The
-/// second rule of `docs/research/runs/adapting/README.md` (`small:` there), written again here from its description, so the hole finder can look at it.
-///
-/// For a raise that proportion isn't the bluff's break-even, as whoever raises also has to put in the call. With `even` x and s are what the raiser puts in, as
-/// shares of the pot before he does, so the folds are cut to the bluff's break-even there too. A first bet is the same either way.
-pub struct Fair {
-    pub file: Shared,
-    pub even: bool,
-    pub menu: Arc<dyn Offers + Send + Sync>,
-}
-
-impl Fair {
-    /// The share of the folds that stays.
-    fn stays(&self, public: &PublicState<'_>) -> f64 {
-        let history = public.history();
-        let Some(at) = history.iter().rposition(|m| matches!(m.action, Action::RaiseTo(_))) else { return 1.0 };
-        let (last, street) = (history[at], public.street());
-        let Action::RaiseTo(to) = last.action else { unreachable!("a raise") };
-        if street == Street::Preflop || last.street != street || public.is_all_in(last.seat as usize) {
-            return 1.0;
-        }
-        let before = rebuild(&config(public), &history[..at], public.board());
-        let mut menu = Vec::new();
-        self.menu.offer(&before, &mut menu);
-        let paid = before.bets()[last.seat as usize];
-        let size = |to: Chips| if self.even { (to - paid) as f64 / before.pot() as f64 } else { pot_fraction(&before, to) };
-        let least = menu.iter().filter_map(|a| if let Action::RaiseTo(y) = a { Some(size(*y)) } else { None }).fold(f64::INFINITY, f64::min);
-        let bet = size(to);
-        if least.is_finite() && bet < least { bet * (1.0 + least) / (least * (1.0 + bet)) } else { 1.0 }
-    }
-}
-
-impl Strategy for Fair {
-    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
-        self.file.action_probs(public, hole, out);
-        let (folds, stays) = (out.prob(Action::Fold), self.stays(public));
-        if folds > 0.0 && stays < 1.0 {
-            let (calls, rest) = (out.prob(Action::Call), out.as_slice().iter().copied().filter(|x| !matches!(x.0, Action::Call | Action::Fold)).collect::<Vec<_>>());
-            out.clear();
-            out.push(Action::Fold, folds * stays);
-            out.push(Action::Call, calls + folds * (1.0 - stays));
-            rest.into_iter().for_each(|(a, p)| out.push(a, p));
-        }
-    }
-
-    fn action_prob_for_range(&self, public: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
-        self.file.action_prob_for_range(public, action, hands, out);
-        if !matches!(action, Action::Fold | Action::Call) || !public.legal_actions().fold {
-            return;
-        }
-        let stays = self.stays(public);
-        if action == Action::Fold {
-            out.iter_mut().for_each(|p| *p *= stays);
-        } else if stays < 1.0 {
-            let mut folds = vec![0.0; hands.len()];
-            self.file.action_prob_for_range(public, Action::Fold, hands, &mut folds);
-            out.iter_mut().zip(folds).for_each(|(p, f)| *p += f * (1.0 - stays));
         }
     }
 }

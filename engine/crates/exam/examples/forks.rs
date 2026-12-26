@@ -16,8 +16,7 @@
 //! number, and with `salt=N` it says its chances for every hand it could hold, by the notes it had when the hand began. `both:COUNCIL|SEARCHER` is the
 //! council, and the searcher where the council would play as the file. `cut:COUNCIL` is that council with a bad thinker under it: the file without
 //! its moves under 10%, the exam's known bad file. `cut2:SHARE:NAME` is NAME without its moves under SHARE after the flop in pots of two alone (`exam::holes`). `trick:RULES:NAME`
-//! is NAME with a habit that anybody can have, such as `bet=1bb` (`exam::tricks`). `fair:NAME` folds less to
-//! bets smaller than any it knows, `even:NAME` too, by the bluff's break-even for raises as well. `--his`: what fcpa6 plays before the flop, a whole file or one cut down to that play
+//! is NAME with a habit that anybody can have, such as `bet=1bb` (`exam::tricks`). `--his`: what fcpa6 plays before the flop, a whole file or one cut down to that play
 //! (as `search lbr6 --play`; without it, the plain file). `--whole-from`: a hand with less in the pot at the flop is looked at less often
 //! and counts more. `--each no` leaves the single hands out, for long rows. `--players`: whose weak tables (a tuning seed of the exam's). `folk:still`: five of the folk's
 //! open people, `folk:tiny`: the same who bet one big blind after the flop instead of checking. There `--players` is a tuning seed of the folk's, a table number is a session in
@@ -34,7 +33,7 @@ use exam::forks::{Acts, Arm, Five, Hands, Job, Plays, Remembers, Shared, Sums};
 use exam::holes::Cut2;
 use exam::minds::{Both, Noted};
 use exam::tiny::Tiny;
-use exam::tricks::{Fair, Trick};
+use exam::tricks::Trick;
 use exam::Kind;
 use lbr6::{Cut, Lbr6Config};
 use serde_json::json;
@@ -45,29 +44,23 @@ fn main() -> Result<(), String> {
     let need = |key: &str| args.get(key).copied().ok_or(format!("{key} is missing"));
     let number = |key: &str, usual: f64| args.get(key).map_or(Ok(usual), |x| x.parse::<f64>().map_err(|_| format!("{key}: a number")));
     // A file is opened once, however many ask for it: a large one takes half a gigabyte beside its map.
-    type Opened = (Shared, Option<Arc<abstract_game::TableMenus>>);
-    let opened: Mutex<HashMap<String, Opened>> = Mutex::new(HashMap::new());
-    let once = |name: &str| -> Result<Opened, String> {
+    let opened: Mutex<HashMap<String, Shared>> = Mutex::new(HashMap::new());
+    let once = |name: &str| -> Result<Shared, String> {
         let mut opened = opened.lock().expect("no other thread died");
         if let Some(had) = opened.get(name) {
             return Ok(had.clone());
         }
-        let new = search::agents::strategy(name)?;
-        let menu = new.table.as_ref().map(|t| Arc::new(t.game().menus().clone()));
-        opened.insert(name.into(), (Arc::clone(&new.strategy), menu.clone()));
-        Ok((new.strategy, menu))
+        let new = search::agents::strategy(name)?.strategy;
+        opened.insert(name.into(), Arc::clone(&new));
+        Ok(new)
     };
     let open = |name: &str| -> Result<Shared, String> {
         if let Some(trick) = name.strip_prefix("trick:") {
-            return Ok(Arc::new(Trick::named(trick, |name| Ok(once(name)?.0))?));
+            return Ok(Arc::new(Trick::named(trick, once)?));
         }
-        if let Some(rest) = name.strip_prefix("fair:").or(name.strip_prefix("even:")) {
-            let (file, menu) = once(rest)?;
-            return Ok(Arc::new(Fair { file, even: name.starts_with("even:"), menu: menu.ok_or("fair:blueprint:FILE")? }));
-        }
-        let Some(cut) = name.strip_prefix("cut2:") else { return Ok(once(name)?.0) };
+        let Some(cut) = name.strip_prefix("cut2:") else { return once(name) };
         let (under, name) = cut.split_once(':').ok_or("cut2:SHARE:NAME")?;
-        Ok(Arc::new(Cut2 { file: once(name)?.0, under: under.parse().map_err(|_| "cut2:SHARE:NAME")? }))
+        Ok(Arc::new(Cut2 { file: once(name)?, under: under.parse().map_err(|_| "cut2:SHARE:NAME")? }))
     };
     let plain = open(need("--plain")?)?;
     let names: Vec<&str> = need("--arms")?.split(',').collect();
