@@ -1,6 +1,6 @@
 # One tree, trained once at full size: the proposal ($0 so far, nothing launched)
 
-**ONE TREE KIT: LAST LOOK, PLEASE, on main 61e67522d (15:44 UTC, 26 December): first `five`, then `finer`.** #431 changed parts of the engine that the training's machine builds in (`search` and `exam`: the seats of its matches), so `changed.sh` says `CHANGED` on today's main, for every form. The training's own code (`cfr`, `abstract_game`, `blueprint`, `trainer`) and the kit are the same as before, and #431 says that no default changes, but the rule is that a launch needs a last look on its own code. About 25 minutes for `five`, about 32 more for `finer`, $0, on the machine that has done them all:
+**ONE TREE KIT: LAST LOOK, PLEASE, on main 61e67522d (15:43 UTC, 26 December): first `five`, then `finer`.** #431 changed parts of the engine that the training's machine builds in (`search` and `exam`: the seats of its matches), so `changed.sh` says `CHANGED` on today's main, for every form. The training's own code (`cfr`, `abstract_game`, `blueprint`, `trainer`) and the kit are the same as before, and #431 says that no default changes, but the rule is that a launch needs a last look on its own code. About 25 minutes for `five`, about 32 more for `finer`, $0, on the machine that has done them all:
 
 ```
 git fetch -q origin main && git checkout -q 61e67522d
@@ -19,7 +19,7 @@ bash docs/research/runs/next_tree/one_tree/dry_run/elsewhere.sh ~/one-tree-dry f
 - **What I expect myself:** a lead of about 1.0 at full size with an error of about 0.6, and the weak tables keeping three quarters of theirs. The same program then says 0.92. That is a guess, not a measurement.
 - **The last word says `five` too** (`claude/shared-tree-1`, `../../shared_tree/LAST_WORD.md`, 14:44 UTC): all rules hold, also the stricter one, 0.90 against today's best bot with its mend for big raises.
 - **Still open, and not mine:** whether `five` gets finer cards than 200 groups (first look about 15:35 UTC, last about 17:05). The launch waits for the first look, as the manager decided at 13:28.
-- **My advice: wait for that answer.** The training costs the same with finer cards, and it is paid only once. In the lab, going from 36 to 60 groups brought today's tree 0.8 to 1.1 bb/100, almost as much as the bigger tree. The kit with 200 groups can be launched from main at any minute if you don't want to wait.
+- **My advice: wait for that answer.** The training costs the same with finer cards, and it is paid only once. In the lab, going from 36 to 60 groups brought today's tree 0.8 to 1.1 bb/100, almost as much as the bigger tree. The kit with 200 groups is ready if you don't want to wait.
 
 Nothing is launched and nothing rented. Figures: `../longer/results/finer.txt`, and what they mean: `../longer/PLAN.md`, "The answer with 60 card groups".
 
@@ -37,7 +37,7 @@ Nothing is launched and nothing rented. Figures: `../longer/results/finer.txt`, 
 **ONE TREE KIT WITH 200 GROUPS: CLOSED, and on main since #427 (`91683c0d6`).** Nothing is launched, nothing rented.
 
 - **All dry runs have passed, and both last looks with the small form** (`wide` 12:26, `five` 12:50 UTC, both on `01f82df7`). I have read the reports. `five`: 28,728,732 decision points, stopped at round 173,732 and gone on at that very round on an empty disk, the last file held up once and then sent, its small form 69 MB instead of 851 with not one of 425,336,075 numbers different.
-- **Both trees can be launched from main as it is now (#428):** their last looks have passed on that engine (`five` 13:16, `wide` 13:27 UTC, both on `ab13bf46e`; I have read the reports), and `changed.sh` says `NOTHING HAS CHANGED` for both.
+- **Both trees could be launched from main from #428 to #430** (since #431 one more last look is needed, top of this page): their last looks have passed on that engine (`five` 13:16, `wide` 13:27 UTC, both on `ab13bf46e`; I have read the reports).
 
 **Since #429 our best bot has a mend for big raises (`../../council/FROZEN_BIG_RAISES.md`), and the exam plays without it on both sides,** as its plan says (`../../exam/fourth/PLAN.md`, "The patch against big raises isn't in this exam"). The row that decides, file alone against file alone, is fair that way. But the row with the council on top then compares with our best bot as it was this morning. The new file can take its place only with a mend of its own, about three hours on a free machine, which has to pass the same checks.
 
