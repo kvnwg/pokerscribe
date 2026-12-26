@@ -1,10 +1,10 @@
 # `known=0.01` for bets and raises alone (`only=raises`): the attacker's holes go down to 24% (big-tree: 25%), BUT AT ALL THREE WEAK TABLES IT LOSES MOST OF WHAT THE WHOLE RULE WINS
 
-**BUNDLE READY: 5a45471a8** (09:55 UTC): main at d873d2fbb, this folder and its engine words, nothing else. All tests of `search` and `exam` pass (462, 0 failed, 14 ignored as on main), the whole engine compiles, `step1.sh` was tried from it, and the joined engine plays 31 rivers of
+**BUNDLE READY: 5a45471a8** (09:43 UTC): main at d873d2fbb, this folder and its engine words, nothing else. All tests of `search` and `exam` pass (462, 0 failed, 14 ignored as on main), the whole engine compiles, `step1.sh` was tried from it, and the joined engine plays 31 rivers of
 this page digit for digit as before. Every new word is off unless named: `only=`, `at=`, `upto=` beside `known=`, and in the truth program `attack`, `sizes`, `told`, `reads`, `library`, `solver`. The reviews of the search road (`../search_road/REVIEW_*.md`, `review/`) aren't in it; they came back
 onto this branch one commit later. `experiments.md` isn't touched.
 
-**26 December 2026, 09:42 UTC. Lab tables, not our best file: the file in the seat was trained for 12 minutes and has 20 card groups after the flop, big-tree has 200.** $0, one free machine, seeds 1,319,201 to 1,319,240. The
+**26 December 2026, 09:53 UTC. Lab tables, not our best file: the file in the seat was trained for 12 minutes and has 20 card groups after the flop, big-tree has 200.** $0, one free machine, seeds 1,319,201 to 1,319,240. The
 plans below were written and pushed before their figures. Nothing here meets the bar (a third of the cost among five of the outside bot).
 
 A lab file in the seat, 9,000 hands a table, seed 1,319,211, bb/100, one standard error. "Rest" is the other half of the rule: rare checks, calls and folds held back, rare bets free.
@@ -15,13 +15,14 @@ A lab file in the seat, 9,000 hands a table, seed 1,319,211, bb/100, one standar
 | Amateur | **-2.63 ± 0.86** | -1.53 ± 0.39 | +2.99 ± 0.67 | +0.36 ± 0.75 | +1.46 ± 0.54 |
 | Learned | **-1.68 ± 0.30** | +0.28 ± 0.24 | +1.13 ± 0.35 | -0.54 ± 0.25 | +1.41 ± 0.28 |
 | Copies | +0.28 ± 0.37 | -0.94 ± 0.23 | +0.32 ± 0.41 | +0.59 ± 0.19 | -0.63 ± 0.40 |
-| The outside bot | playing, done about 10:05 UTC | | | | |
+| The outside bot | **+0.68 ± 0.33** | -0.41 ± 0.23 | -0.47 ± 0.37 | +0.21 ± 0.27 | -0.88 ± 0.31 |
 
-- **My written line (no more than 0.5 behind at the weak tables) is missed at all three.** At the learned players `only=raises` is even a little behind today's search.
-- **So the guess we both had is wrong for weak players.** What loses money there is above all search's rare calls, folds and checks, not its rare bets. Search believes that they hold what our file would hold, and folds or calls by that.
-- **It is a real trade, not a free win:** the moves an attacker can use when we give them up (rare folds and calls) are the ones that lose to weak players when we keep them.
-- At the outside bot's table the first 4,500 hands said the other way round: `only=raises` +0.87 ± 0.43 over the whole rule. The whole table comes next.
-- What this can't say: how large it is on big-tree. The lab file has good moves under 1% that a fine file doesn't have. The weak rows of D2 beside D show it on big-tree.
+- **By the lines I wrote before the first figure: no.** `only=raises` had to stay within 0.5 of the whole rule at the weak tables. It misses that at all three. It keeps 39%, 12% and nothing of what the whole rule wins there, and under half was my line for "the guess is wrong, and that is the end of it".
+- **Among strong players it is the better half:** +0.68 ± 0.33 at the outside bot's table, +0.28 ± 0.37 among copies, and an attacker finds 24% of the holes instead of 59%.
+- **Why the two sides differ.** Against weak players search's rare calls, folds and checks lose the money: it believes that they hold what our file would hold, and folds or calls by that. Against somebody who knows our play these same moves are what
+  protects us: a hand that never folds, or never calls, is easy to attack. So it is a trade, not a free win.
+- **What follows for D2, if big-tree says the same:** it should be better than D against the attackers and the outside bot, and worse at the weak tables. So its weak rows are the ones to look at, beside D's on the same hands. Its own written rule stays as it is.
+- **What this can't say:** how large it is on big-tree. The lab file has good moves under 1% that a fine file doesn't have. The attacker's shares were the same on both files; the wins were not (at the outside bot's table the whole rule loses 0.47 ± 0.37 here and wins 0.88 ± 0.10 on big-tree).
 
 ## With `known=0.01` in place
 
@@ -121,7 +122,7 @@ The outside bot's table, the same 410 rivers, bb/100 with the hands the outside 
 
 - **Which half does he live from? Mostly our folds and calls.** Holding those back gives him 14.0 of the 17.3 back, holding back bets and raises 7.1. (More than 17.3 together: many holes can be closed by either.)
 - **So the guess has the right direction, but it misses my line.** I allowed `only=raises` a third of the 17, it gives back 41%. It is not wrong by the other line either (more than half).
-- The softer forms are no way out: even at 10% most of the rule's price stays.
+- The softer forms are no way out: even at 10% most of the rule's price stays. At the five tables they lose to the whole rule everywhere too, 0.3 to 1.4 with up to 5% and 0.4 to 2.0 with up to 10%.
 - "Outright" counts the pot he comes for, so only the differences say something about our play.
 
 ## Where the last 24% come from (written 08:48 UTC, before a figure)
