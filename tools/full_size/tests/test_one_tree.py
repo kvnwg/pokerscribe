@@ -173,7 +173,11 @@ def test_the_disk_and_the_memory_hold_it():
     assert s.disk_needed_gb() <= s.DISK_SIZE_GB == 350 and s.CHECKPOINTS_ON_DISK == 2
     assert s.CHECKPOINT_GB * 1000 / s.DISK_THROUGHPUT_MBPS < 0.6 * s.PREEMPTION_NOTICE_SECONDS      # a save fits into Google's notice
     assert s.CHECKPOINT_GB < 99.1                   # big-tree's, which ran on this machine with 110.8 GB at the most
-    assert 1.25 * c["memory"]["shard_gb"]["arena"] * 16 + c["memory"]["reserve_gb"] < 128       # at least 16 matches at a time, on 32 of the 64 cores
+    # A process takes 4.7 GB with this tree (dry_run/README.md) and gets a quarter to spare (tools/s1b_r0s/job.py). 16 of them use all 64 cores, and
+    # the machine has 134.8 GB as the system counts it.
+    assert c["match_threads"] == 4 and c["slots"] // c["match_threads"] == 16
+    assert 1.25 * c["memory"]["shard_gb"]["arena"] * 16 + c["memory"]["reserve_gb"] < 134.8
+    assert c["memory"]["reserve_gb"] > (2 * slots + 16501669795 + 5881958700) / 1e9         # the three files, mapped
 
 
 def test_the_time_and_the_price():

@@ -193,8 +193,8 @@
   "reserve_gb": 40,
   "sample_seconds": 10,
   "shard_gb": {
-   "arena": 3.6,
-   "lbr6": 3.6
+   "arena": 4.7,
+   "lbr6": 4.7
   }
  },
  "shard_env": {
@@ -205,7 +205,7 @@
   "p1": 3.0,
   "p2": 1.5
  },
- "match_threads": 2,
+ "match_threads": 4,
  "play": "R4",
  "attack": {
   "settings": "fcpa6",

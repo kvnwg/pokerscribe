@@ -87,6 +87,7 @@ Everything but the tree is as in the next tree's kit, which has had its dry run 
 | Disk needed, of 350 GB | | 288 GB | less |
 
 - **All of the memory is taken and written before the first round,** so it can't run out in the middle.
+- **A match process needs 4.7 GB** (measured in the dry run; `big-tree`'s needed about half), so only 16 fit beside the three mapped files. Each gets four threads, and all 64 cores work.
 - **A trainer that forgot the sharing is stopped at its first line.** The same menu without sharing has 22.8 billion places, 274 GB. The job knows the right number and compares it (tested).
 
 ## 2. Time and price

@@ -74,7 +74,8 @@ def plan(f: Optional[dict] = None) -> dict:
     cfg = K.plan(KIND, "menu", ABOUT, SEED, list(at), {p: N.BEHIND[n] for p, n in early.items()},
                  {"settings": "fcpa6", "deals": 600000, "shard_deals": 18750, "seed": ATTACKER, "stop": {p: N.MORE[n] for p, n in early.items()},
                   "last": {"settings": "off6", "deals": 300000, "shard_deals": 9375, "seed": OTHER}},
-                 LENGTH["slowest"], LENGTH["slowest_start"], LENGTH["end_by"], {"reserve_gb": 40, "shard_gb": {"arena": 3.6, "lbr6": 3.6}})
+                 LENGTH["slowest"], LENGTH["slowest_start"], LENGTH["end_by"], {"reserve_gb": 40, "shard_gb": {"arena": 4.7, "lbr6": 4.7}})
+    cfg["match_threads"] = 4        # a process takes 4.7 GB with this tree (dry_run/README.md), so only 16 fit beside the mapped files
     t = cfg["training"]["trainer"]
     t["spec"].pop("limp")           # the menu says it itself
     t["spec"].update(menu="spec:" + TREE[name], share=SHARE)

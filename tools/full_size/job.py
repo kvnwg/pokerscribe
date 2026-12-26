@@ -85,7 +85,7 @@ def check_training(cfg: dict, form: str, python: Sequence[str], matches: Sequenc
     need(t["trainer"]["written_first"] is True, "all of the training's memory is taken at its start: then no number of rounds can use it up")
     need(t["trainer"]["spec"]["training"]["linear"][1] <= at[1], "the discounts have ended at the second file")
     need(t["slowest_start"] >= t["slowest"], "the first stretch has no saves in it, so its floor is no lower")
-    need(cfg.get("match_threads") in (1, 2), "the threads of a match")
+    need(cfg.get("match_threads") in (1, 2, 4), "the threads of a match")
     need(t["max_iterations"] >= at[-1] and t["end_by"] > 0, "the most rounds, and the machine's minute by which all training is over")
     need(cfg.get("play") in cfg["files"], "play: the file whose play before the flop the attacker takes")
     need(t.get("places") is None or type(t["places"]) is int and t["places"] > 0, "training.places: how many numbers the tree has")
