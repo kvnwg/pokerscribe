@@ -1,0 +1,9 @@
+2026-12-26T08:37:55Z building
+2026-12-26T08:39:08Z practice, never counted: learned, 4 table numbers
+practice: 80 hands, odd 0 and 0, 2.0 and 0.0 core seconds a hand, mark a26dc1a9d887
+2026-12-26T08:51:47Z learned:0:50 took 675 s; 9 pieces to go, about 101 minutes
+2026-12-26T09:01:45Z learned:50:50 took 598 s; 8 pieces to go, about 79 minutes
+2026-12-26T09:11:20Z learned:100:50 took 575 s; 7 pieces to go, about 67 minutes
+2026-12-26T09:11:25Z building
+practice: 80 hands, odd 0 and 0, 2.0 and 0.0 core seconds a hand, mark a26dc1a9d887
+2026-12-26T09:11:25Z stopped by the clock before learned:150:50
