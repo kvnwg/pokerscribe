@@ -117,6 +117,22 @@ So wherever a river search plays anyway, it should play with `known=0.01`. By th
 
 He gets something from C's extra folds (+7.75 and +9.86) and loses more to its checks, calls and raises. `odd` is 0. Today's search wasn't played here, so this doesn't say that C is better than today's search against attackers, only that a river search with this rule opens no hole that these two find.
 
+## How many holes does the rule leave open? (big-tree, 08:41 UTC)
+
+The request of `claude/weak-seats-1` (`../strong_guess/README.md`, "The split"), played here word for word because this machine has the file: an attacker who knows our play exactly and answers best with every hand, on the river, among five of the outside bot (seed 1,319,211, 4,500 hands, 407 rivers). "Holes": how much of what the plain file gives him beyond today's search is still there.
+
+| Our river | He wins more than from `known=0.01` | Holes left | In the lab, on a small file |
+| --- | --- | --- | --- |
+| The plain file | +14.6 ± 1.7 | 100% | 100% |
+| **C**, `known=0.01` | 0 | **61%** | 59% |
+| `known=0.01&only=rest`: rare folds, calls and checks held back | -2.1 ± 0.7 | 55% | 48% |
+| **`known=0.01&only=raises`: rare bets and raises held back** | **-13.5 ± 2.4** | **25%** | 24% |
+| Today's search | -22.6 ± 1.7 | 0% | 0% |
+
+So big-tree says the same as the lab file: this attacker lives mostly from the folds and calls that C forbids, and the leak of today's search is in the bets. Holding back only the bets closes three quarters of the holes. On the same rivers `only=raises` wins as much from the outside bot as C does (-0.02 ± 0.55; so few rivers can't say more). `results/attack-big-tree.txt` has everything the program printed.
+
+Beside `fcpa6` and `wide-t` (above), who find nothing in C: they know the bot too, but they try few moves and look only a little ahead. This one is stricter, on the river alone.
+
 ## If the guess gets better one day: which form can use it?
 
 All three can take it in without new code: the guess of the others' hands goes into the solve at one place, and A, B and C begin only after it. They differ in what they do with it. Practice hands only (310 rivers among five of the outside bot, seed 1,319,467, never counted), with a perfect guess, the others' true hands:

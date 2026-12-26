@@ -1,0 +1,21 @@
+4500 hands, 407 rivers, pot 21.3 bb, 0 not worked out; bb/100 against guess
+file                                -1.69 ± 0.51  
+guess                               +0.00 ± 0.00    2.12 bits off
+truth                               +2.28 ± 0.33  
+streets=river&blind=0.2             -0.98 ± 0.58  
+streets=river&blind=0.2&known=0.01&only=raises  -0.02 ± 0.55  
+streets=river&blind=0.2&known=0.01&only=rest  -1.18 ± 0.27  
+by=ours&blind=0                     +0.35 ± 0.16    4.58 bits off
+by=ours&blind=0.05                  +0.26 ± 0.10    2.41 bits off
+
+What an attacker who knows our play wins on the river, bb/100 more than from guess 
+                                              his real hands        any hand      unexpected  outright     holes
+file                                          +14.59 ± 1.74   +11.08 ± 1.57   +10.57 ± 1.61      +51.4      100%
+guess                                          +0.00 ± 0.00    +0.00 ± 0.00    +0.00 ± 0.00      +36.9       61%
+truth                                          +0.20 ± 0.60    +7.10 ± 1.19    +7.71 ± 1.27      +37.0       61%
+streets=river&blind=0.2                       -22.61 ± 1.71   -24.71 ± 1.98   -25.03 ± 2.03      +14.2        0%
+streets=river&blind=0.2&known=0.01&only=raises  -13.47 ± 2.38   -16.62 ± 2.38   -17.14 ± 2.42      +23.4       25%
+streets=river&blind=0.2&known=0.01&only=rest   -2.13 ± 0.72    -2.68 ± 0.77    -2.73 ± 0.78      +34.7       55%
+by=ours&blind=0                                +1.81 ± 0.42    +4.78 ± 0.61    +5.34 ± 0.67      +38.7       66%
+by=ours&blind=0.05                             +1.03 ± 0.26    +2.97 ± 0.40    +3.25 ± 0.43      +37.9       64%
+moves a river: pre check 0.06, pre call 0.51, pre raise 0.10, pre odd 0.44, flop check 0.67, flop call 0.29, flop raise 0.06, flop odd 0.19, turn check 0.70, turn call 0.20, turn raise 0.17, turn odd 0.04
