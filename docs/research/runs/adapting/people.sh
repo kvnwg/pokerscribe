@@ -1,6 +1,6 @@
 #!/bin/bash
 # The people who learn: PLAN.md, part 2. $0, offline, four cores. A block of sessions that is there already isn't played again, so the same command goes on after a stop.
-#   bash people.sh OUT A|B|C|D|E|G|H|N|O|Q (H: step G's half with the best bot)
+#   bash people.sh OUT A|B|C|D|E|G|H|N|O|Q|R (H: step G's half with the best bot)
 # ADAPTING: folk's example `adapting`. FILE: big-tree-small. CARDS: the folder of its 200 card groups. TURNED (step E): the four habits as step C says, for example -1:1:1:-1.
 set -uo pipefail
 O=$1; STEP=$2; T=${CORES:-4}; mkdir -p "$O/people"
@@ -37,5 +37,8 @@ case $STEP in
   Q) # step Q: the last form, on fresh cards with other people
     plain="blueprint:$FILE?tables=$CARDS&read=never-all-in+near-all-in"
     block q "file=$plain&map=1;check=$plain+tiny-check&map=1;first=$plain+tiny-first&map=1;tinybets=$plain+tiny-bets&map=1" still,tiny:0:0:0:0,both:0:0:0:0,one-tiny:0:0:0:0 1319260 10000 2000 1000 1000 ;;
+  R) # step R: calls cut against raises before the flop that are bigger than the file knows
+    first="blueprint:$FILE?tables=$CARDS&read=never-all-in+near-all-in+tiny-first&map=1"
+    block r "first=$first;big=big:$first" still,big:0:0:0:0,big:1:1:0:0,both:0:0:0:0 1319260 20000 2000 1000 1000 ;;
   *) echo "no step $STEP"; exit 1 ;;
 esac
