@@ -13,21 +13,22 @@
 //!   (`docs/research/runs/fast_trainer/README.md`). The slow test is ignored, with a fast one
 //!   beside it.
 //! - With built tables (`BLUEPRINT_TABLES`, ignored without): the trainer itself, the cloud
-//!   trainer's contract, and the commands on its files.
+//!   trainer's contract, and the commands on its files; a trembling hand (`training.tremble`) stays
+//!   a run's own through every stop.
 
 mod common;
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use abstract_game::{BoardRows, TableGame};
+use abstract_game::{BoardRows, Goal, TableGame};
 use blueprint::seat::answering_agent;
 use blueprint::table_match::{run, OtherSeat, TableMatch};
 use blueprint::{
-    response_value, DenseSettings, FileGame, FreeOpponentsSettings, Load, PruneSettings, RegretSummary, ResponseGame,
-    StrategyFile, TableBlueprint, TableSpec, Training, WeakSeatsSettings,
+    build_table_game, response_value, DenseSettings, FileGame, Load, PruneSettings, RegretSummary, ResponseGame,
+    StrategyFile, TableBlueprint, TableSpec, Training, TrembleSettings,
 };
-use cfr::{FreeOpponents, Mccfr, MccfrConfig, Sampling, Solver};
+use cfr::{Mccfr, MccfrConfig, Sampling, Solver};
 use common::{table, Category};
 
 /// A folder of the test's own, removed at the end.
@@ -355,37 +356,33 @@ fn the_spec_is_as_before_without_it_and_checked_with_it() {
     assert!(t.check(true).unwrap_err().contains("pruning"));
 }
 
-/// Weak seats and free opponents: left out of the JSON when there are none, so that every spec and
-/// file is as before; refused where they mean nothing.
+/// A wrong goal in a spec: by name, out of the JSON when not set, for tables only, and the game built from it has it.
 #[test]
-fn weak_seats_and_free_opponents_stand_in_the_spec() {
-    let mut t = spec(Path::new("")).training;
-    let before = serde_json::to_string(&t).unwrap();
-    assert!(!before.contains("weak") && !before.contains("free"));
-    let plain = t.mccfr_config();
-    assert_eq!((plain.visitors, plain.free_opponents), (None, None));
-    let weak = |kinds: &str, chance| WeakSeatsSettings { kinds: kinds.into(), chance, seed: 3 };
-    let free = |turns| FreeOpponentsSettings { turns, alone: true };
-    (t.weak_seats, t.free_opponents) = (Some(weak("GTDR", 0.1)), Some(free([1, 1])));
-    t.check(true).unwrap();
+fn a_goal_is_named_in_the_spec() {
+    let mut t = Training::default();
+    assert!(!serde_json::to_string(&t).unwrap().contains("goal"));
+    t.goal = Some(Goal { curious: 0.3, bored: 0.25, ..Goal::default() });
     let text = serde_json::to_string(&t).unwrap();
-    let ends = r#","weak_seats":{"kinds":"GTDR","chance":0.1,"seed":3},"free_opponents":{"turns":[1,1],"alone":true}}"#;
-    assert_eq!(text, before.replace('}', "").replace(r#""dense":{"#, r#""dense":{}"#) + ends);
+    assert!(text.contains(r#""goal":{"bored":0.25,"curious":0.3}"#), "{text}");
     assert_eq!(serde_json::from_str::<Training>(&text).unwrap(), t);
-    let cfg = t.mccfr_config();
-    assert_eq!((cfg.visitors, cfg.free_opponents), (Some(weak("GTDR", 0.1).mark()), Some(FreeOpponents::ALONE)));
-    for bad in [weak("", 0.1), weak("G", 0.0), weak("G", 1.1), weak("G", f64::NAN)] {
-        let t = Training { weak_seats: Some(bad), ..t.clone() };
-        assert!(t.check(true).unwrap_err().contains("weak_seats"));
-    }
-    for bad in [[0, 1], [1, 0]] {
-        let t = Training { free_opponents: Some(free(bad)), ..t.clone() };
-        assert!(t.check(true).unwrap_err().contains("free_opponents"));
-    }
-    let one_hand = Training { every_hand: false, hands_per_deal: None, ..t.clone() };
-    assert!(one_hand.check(true).unwrap_err().contains("weak_seats"));
-    let one_hand = Training { weak_seats: None, ..one_hand };
-    assert!(one_hand.check(true).unwrap_err().contains("free_opponents"));
+    t.check(true).unwrap();
+    assert!(t.check(false).unwrap_err().contains("table runs only"));
+    let wrong = text.replace("bored", "tired");
+    assert!(serde_json::from_str::<Training>(&wrong).unwrap_err().to_string().contains("tired"));
+    let mut bent = spec(Path::new(""));
+    bent.training.goal = t.goal;
+    assert_eq!(build_table_game(&bent, Category).unwrap().goal(), t.goal.as_ref());
+    assert_eq!(build_table_game(&spec(Path::new("")), Category).unwrap().goal(), None);
+    t.goal = Some(Goal { blind: 1.0, ..Goal::default() });
+    assert!(t.check(true).unwrap_err().contains("blind"));
+    t.goal = Some(Goal { slip: 0.1, ..Goal::default() });
+    assert!(t.check(true).unwrap_err().contains("every_hand"));
+    // Nobody has tried it beside hands that tremble.
+    t.every_hand = true;
+    t.dense = Some(DenseSettings::default());
+    t.check(true).unwrap();
+    t.tremble = Some(TrembleSettings { chance: 0.1, corrected: None });
+    assert!(t.check(true).unwrap_err().contains("nobody has tried"));
 }
 
 /// A blueprint's seat at the arena's table.
@@ -641,6 +638,84 @@ fn the_trainer_runs_it_on_built_tables() {
     assert!(open("c").is_err());
 }
 
+/// A disk with no room for a second checkpoint: a save that is due is put off while training goes on,
+/// the last one waits for its room, and the run is the one with room. What a killed save left behind goes.
+#[test]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn a_save_waits_for_room_on_the_disk() {
+    use blueprint::{free_bytes, Buckets, TableRun, Watch};
+    use std::sync::atomic::{AtomicU64, Ordering::SeqCst};
+    use std::time::{Duration, Instant};
+    static FREE: AtomicU64 = AtomicU64::new(u64::MAX);
+
+    let Some(tables) = built() else { return };
+    let buckets = Arc::new(Buckets::load(&tables).unwrap());
+    let base = Scratch::new("room");
+    assert!(free_bytes(&base.path(".")).unwrap() > 1 << 20);
+    let open = |name: &str| TableRun::open_with(spec(&tables), &base.path(name), buckets.clone()).unwrap();
+    let mut plain = open("a");
+    plain.train(3_000, None).unwrap();
+    let mut run = open("b");
+    run.set_free(|_| Some(FREE.load(SeqCst)));
+    let path = TableRun::checkpoint_path(&base.path("b"));
+    let half = cfr::unfinished(&path);
+    let (mut reports, mut saved) = (0, Vec::new());
+    let full_since = std::cell::Cell::new(0);
+    run.train_watched(
+        3_000,
+        Watch {
+            save_every: Duration::from_millis(50),
+            report_every: Duration::from_millis(20),
+            snapshots: &[],
+            report: &mut |p| {
+                reports += 1;
+                if full_since.get() > 0 && p.iterations < 3_000 {
+                    assert!(p.iterations > full_since.get(), "training goes on");
+                }
+                if p.iterations == 3_000 {
+                    // The last save waits for its own room, and for no more than that.
+                    let save = std::fs::metadata(&path).unwrap().len();
+                    FREE.store(save, SeqCst);
+                    std::thread::spawn(move || {
+                        std::thread::sleep(Duration::from_millis(1_500));
+                        FREE.store(save + save / 100, SeqCst);
+                    });
+                }
+                Ok(())
+            },
+            snapshot: &mut |_| Ok(()),
+            saved: &mut |s| {
+                saved.push((s.to, Instant::now()));
+                if full_since.get() == 0 {
+                    full_since.set(s.to);
+                    std::fs::write(&half, b"half a save").unwrap();
+                    FREE.store(std::fs::metadata(&path).unwrap().len() * 5 / 4, SeqCst);       // room for a save, but not for a strategy file too
+                }
+                Ok(())
+            },
+        },
+    )
+    .unwrap();
+    let full_since = full_since.get();
+    assert!(reports > 5, "{reports}");
+    assert_eq!(saved.iter().map(|s| s.0).collect::<Vec<_>>(), [full_since, 3_000]);
+    assert!(full_since < 3_000 && !half.exists());
+    assert!(run.sessions().last().unwrap().seconds < (saved[1].1 - saved[0].1).as_secs_f64() - 1.0, "the wait isn't training time");
+    let bytes = |name: &str| std::fs::read(TableRun::checkpoint_path(&base.path(name))).unwrap();
+    assert!(bytes("a") == bytes("b"));
+
+    // Anything else that is written waits in the same way, and not for more than it needs.
+    FREE.store(1_000, SeqCst);
+    run.wait_for_room("a file", 1_000).unwrap();
+    let start = Instant::now();
+    std::thread::spawn(|| {
+        std::thread::sleep(Duration::from_millis(1_500));
+        FREE.store(1_001, SeqCst);
+    });
+    run.wait_for_room("a file", 1_001).unwrap();
+    assert!(start.elapsed() > Duration::from_millis(1_400));
+}
+
 /// The cloud trainer's contract and the commands on its files, on built tables: a run stopped
 /// by SIGTERM exits 75 with its state saved and goes on from there; strategies at iterations
 /// listed in advance; `export` of the checkpoint, `table-match` and `respond`.
@@ -836,6 +911,136 @@ fn the_cloud_trainer_and_the_commands_take_it() {
     );
 }
 
+/// A run goes on from another's last checkpoint, in another unit and with other discounts, as
+/// the cloud trainer: only from the one it names, whole after a stop, and not under the old name.
+#[test]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn a_run_goes_on_from_another_ones_checkpoint() {
+    use serde_json::{json, Value};
+    use std::process::{Command, Output};
+
+    let Some(tables) = built() else { return };
+    let base = Scratch::new("going-on");
+    let train = |dir: &str, spec: &TableSpec, until: u64, more: Value| -> Output {
+        let (config, dir) = (base.path("config.json"), base.path(dir));
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut c = json!({"spec": spec, "until": until, "strategies": {"at": [1_000]},
+                           "stage_prefix": dir.file_name().unwrap().to_str().unwrap()});
+        for (k, v) in more.as_object().unwrap() {
+            c[k] = v.clone();
+        }
+        std::fs::write(&config, c.to_string()).unwrap();
+        let mut c = Command::new(env!("CARGO_BIN_EXE_blueprint"));
+        c.arg("--config").arg(&config).arg("--checkpoint-dir").arg(&dir).output().unwrap()
+    };
+    let lines = |out: &Output| -> Vec<Value> {
+        assert!(out.status.success(), "{out:?}");
+        let text = String::from_utf8_lossy(&out.stdout).into_owned();
+        text.lines().map(|l| serde_json::from_str(l).unwrap()).collect()
+    };
+    let refused = |out: Output, why: &str| {
+        let err = String::from_utf8_lossy(&out.stderr).into_owned();
+        assert!(!out.status.success() && err.contains(why), "{err}");
+    };
+    let hand_over = |to: &str| {
+        std::fs::create_dir_all(base.path(to)).unwrap();
+        std::fs::copy(base.path("old/checkpoint.ckpt"), base.path(to).join("checkpoint.ckpt")).unwrap();
+    };
+
+    let old = spec(&tables);
+    let linear = old.training.linear;
+    lines(&train("old", &old, 4_000, json!({})));
+    let mut new = old.clone();
+    new.training.compact_scale = Some(25.0);
+    new.training.regret_floor = Some(-8e7);
+    new.training.linear = Some([500, 6_000]);
+    let from = json!({"goes_on_from": {"iterations": 4_000, "compact_scale": 100.0,
+                                       "regret_floor": old.training.regret_floor, "linear": linear}});
+
+    refused(train("new", &new, 8_000, from.clone()), "is not there");
+    hand_over("new");
+    refused(train("new", &new, 8_000, json!({})), "not the spec's settings");
+    let mut wrong = from.clone();
+    wrong["goes_on_from"]["iterations"] = json!(3_999);
+    refused(train("new", &new, 8_000, wrong), "not the one to go on from");
+    let mut other = new.clone();
+    other.training.seed += 1;
+    std::fs::remove_file(base.path("new/spec.json")).unwrap();
+    refused(train("new", &other, 8_000, from.clone()), "not the one to go on from");
+    std::fs::remove_file(base.path("new/spec.json")).unwrap();
+    refused(train("old", &new, 8_000, from.clone()), "holds another run");
+
+    // In one go, and with a stop in the middle: the same file.
+    let first = lines(&train("new", &new, 8_000, from.clone()));
+    assert_eq!((&first[0]["event"], &first[0]["iterations"]), (&json!("resumed"), &json!(4_000)));
+    assert_eq!(first[0]["goes_on_from"], from["goes_on_from"]);
+    hand_over("half");
+    lines(&train("half", &new, 6_000, from.clone()));
+    let rest = lines(&train("half", &new, 8_000, from.clone()));
+    assert_eq!(rest[0]["iterations"], 6_000);
+    let last = |lines: &[Value]| {
+        let stages = lines.iter().filter(|l| l["event"] == "stage");
+        stages.last().unwrap()["fingerprint"].clone()
+    };
+    assert_eq!(last(&first), last(&rest));
+    // The room above is four times as large, and nothing was cut off.
+    let stage = first.iter().rfind(|l| l["event"] == "stage").unwrap();
+    assert_eq!(stage["regrets"]["ceiling"], i32::MAX as f64 / 25.0);
+}
+
+/// A trembling hand is part of the run: the file's header has it, a run stopped and opened again
+/// trembles on as if it had never stopped, and one that is opened with another hand, or none, is
+/// refused, also on a new machine that has only the checkpoint and the log.
+#[test]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn a_trembling_hand_is_the_runs_own() {
+    use blueprint::{Buckets, TableRun};
+
+    let Some(tables) = built() else { return };
+    let buckets = Arc::new(Buckets::load(&tables).unwrap());
+    let base = Scratch::new("tremble");
+    let spec_with = |tremble| {
+        let mut spec = spec(&tables);
+        spec.training.tremble = tremble;
+        spec
+    };
+    let hand = |chance, corrected| Some(TrembleSettings { chance, corrected });
+    let open = |spec: &TableSpec, name: &str| TableRun::open_with(spec.clone(), &base.path(name), buckets.clone());
+    let probs = |name: &str, tremble, stops: &[u64]| {
+        let spec = spec_with(tremble);
+        for &until in stops {
+            open(&spec, name).unwrap().train(until, None).unwrap();
+        }
+        let file = open(&spec, name).unwrap().export().unwrap().file;
+        assert_eq!(file.header.table.as_ref(), Some(&spec));
+        let text = serde_json::to_string(&file.header).unwrap();
+        assert_eq!(text.contains("tremble"), tremble.is_some());
+        file.probs
+    };
+    let without = probs("without", None, &[2_000]);
+    for (name, tremble) in [("plain", hand(0.05, None)), ("corrected", hand(0.05, Some(0.1)))] {
+        let whole = probs(name, tremble, &[2_000]);
+        assert!(whole != without, "{name}");
+        let stopped = format!("{name}-stopped");
+        assert!(whole == probs(&stopped, tremble, &[700, 2_000]), "{name}");
+
+        for other in [None, hand(0.02, None), hand(0.05, Some(0.2))] {
+            let why = open(&spec_with(other), &stopped).err().unwrap().to_string();
+            assert!(why.contains("holds another run"), "{why}");
+        }
+        // The new machine: no spec.json came from the bucket.
+        for other in [None, hand(0.02, None), hand(0.05, Some(0.2))] {
+            let _ = std::fs::remove_file(base.path(&stopped).join("spec.json"));
+            let why = open(&spec_with(other), &stopped).err().unwrap().to_string();
+            assert!(why.contains("keeps its trembling hand"), "{why}");
+        }
+        std::fs::remove_file(base.path(&stopped).join("spec.json")).unwrap();
+        assert_eq!(open(&spec_with(tremble), &stopped).unwrap().solver.iterations(), 2_000);
+    }
+    let why = open(&spec_with(hand(0.05, None)), "without").err().unwrap().to_string();
+    assert!(why.contains("holds another run"), "{why}");
+}
+
 /// The ways of `cfr::Sharing` and memory written first, on built tables: the cloud trainer takes
 /// them, stops on SIGTERM and goes on, also without them, and its files come as before; a run
 /// that isn't every-hand refuses them. `speeds` times the ways and finds every update again.
@@ -899,6 +1104,14 @@ fn the_ways_to_share_rows_reach_the_cloud_trainer_and_speeds() {
     let at = first.last().unwrap()["iterations"].as_u64().unwrap();
     assert!(at < 60_000);
 
+    // A trembling hand is part of it, and the first line says so.
+    assert!(first[0].get("tremble").is_none());
+    let mut trembling = spec.clone();
+    trembling.training.tremble = Some(TrembleSettings { chance: 0.02, corrected: None });
+    let out = trainer(&trembling, new.clone()).output().unwrap();
+    let why = String::from_utf8_lossy(&out.stderr).into_owned();
+    assert!(!out.status.success() && why.contains("holds another run"), "{why}");
+
     // On in today's way: how the threads share rows isn't part of the run.
     let out = trainer(&spec, json!({})).output().unwrap();
     assert!(out.status.success(), "{out:?}");
@@ -910,8 +1123,17 @@ fn the_ways_to_share_rows_reach_the_cloud_trainer_and_speeds() {
         StrategyFile::load(&dir.join(name)).unwrap();
     }
 
+    // From the start with a trembling hand, in one go.
+    std::fs::remove_dir_all(&dir).unwrap();
+    let out = trainer(&trembling, new).output().unwrap();
+    assert!(out.status.success(), "{out:?}");
+    assert_eq!(lines(&out.stdout)[0]["tremble"], json!({"chance": 0.02}));
+    let file = StrategyFile::load(&dir.join("strategy.bps")).unwrap();
+    assert_eq!(file.header.table.unwrap().training.tremble, trembling.training.tremble);
+
     let leg = |name: &str, threads: usize, every: u32| {
         json!({"name": name, "threads": threads, "patient": every > 0, "merge_every": every,
+               "tremble": (name == "two").then_some(json!({"chance": 0.1, "corrected": 0.1})),
                "pieces": [0.2, 0.2]})
     };
     (spec.training.linear, spec.training.compact_scale) = (None, Some(100.0));
@@ -934,6 +1156,7 @@ fn the_ways_to_share_rows_reach_the_cloud_trainer_and_speeds() {
         assert!(x["rounds_per_second"].as_f64().unwrap() > 0.0, "{x}");
         assert_eq!(x["by_piece"].as_array().unwrap().len(), 2);
         assert_eq!(x["copied_points"].as_u64().unwrap() > 0, x["leg"] != "today");
+        assert_eq!(x.get("tremble").is_some(), x["leg"] == "two");
     }
     let updates = got.last().unwrap();
     assert!(updates["added"]["strategies"].as_u64().unwrap() > 0);

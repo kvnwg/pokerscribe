@@ -17,6 +17,10 @@ nlhe = { path = "../nlhe", features = ["eval"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
+[dev-dependencies]
+# examples/moves.rs seats any agent by name (search::agents), the council too.
+search = { path = "../search" }
+
 [[bin]]
 name = "abr6"
 path = "src/bin/abr6.rs"

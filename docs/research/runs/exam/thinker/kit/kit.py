@@ -1,0 +1,615 @@
+"""The exam of a bot that thinks, on free machines: README.md. Standard library only.
+
+    python3 kit.py plan                 # the parts, their hands and how long each takes
+    python3 kit.py machines 10 [LEFT OUT ..]  # who plays what on ten machines, and how long it takes. LEFT OUT: attackers, or a file's name (small, second, bot)
+    python3 kit.py machine 3/10 [LEFT OUT ..] # plays what the third of ten machines has to (kit.sh does it with MACHINE=3/10)
+    python3 kit.py play PART [PART ..]  # plays them (kit.sh builds the engine first). SHARE=1/3: the first third of each part, SHARE=40-79: those sessions
+    python3 kit.py pack                 # the rows so far into rows/, unread. Also in the middle of a part
+    python3 kit.py times                # what is there and how long it took, never a result
+    python3 kit.py read                 # the page with the verdict. It says nothing until every row is there
+
+PRACTICE=1: a dry run on practice seeds, SMALL=4 sessions a part, whose page says so. W: the folder for files and rows (~/thinker-exam).
+SETTINGS: another settings.json (a dry run on lab files). T: threads.
+"""
+import glob
+import hashlib
+import io
+import json
+import math
+import os
+import subprocess
+import sys
+import tarfile
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "../../../../../.."))
+CLEAR, STRANGER, Z95, ATTACK = 2.5, 2.0, 1.96, 2.06     # tools/exam/read.py: WIN, STRANGER, Z95, and the z of the attackers' last look
+WAYS = ["dealt", "own", "all"]
+
+
+def settings(path=None):
+    with open(path or os.environ.get("SETTINGS") or os.path.join(HERE, "settings.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+# --- the parts -----------------------------------------------------------------------------------
+
+def parts(cfg, small=None):
+    """Every part by its name: the table it plays, the test, who sits there, how many sessions of how many hands, its place among the seeds."""
+    out, place = {}, 0
+
+    def add(name, **x):
+        nonlocal place
+        out[name] = {"name": name, "place": place, "hands": cfg["session"], "test": 1, "first": True, **x}
+        if small:
+            out[name]["sessions"] = min(small, out[name]["sessions"])
+        place += 1
+
+    for test in (1, 2):
+        for t in cfg["strong"]:
+            add(f"{t}-{test}", kind="strong", table=t, test=test, sessions=cfg["sessions"]["strong"])
+        for t in cfg["weak"]:
+            add(f"{t}-{test}", kind="weak", table=t, test=test, sessions=cfg["sessions"].get(t, cfg["sessions"]["weak"]))
+        for t in cfg["strong"]:
+            add(f"alone-{t}-{test}", kind="alone", table=t, test=test, sessions=cfg["sessions"]["alone"])
+    for a in ("fcpa6", "wide-t"):
+        add(a, kind="attack", table=a, sessions=cfg["sessions"][a], hands=cfg["attack session"])
+    # The exam's look at itself, with a quick bot whose chips can be played in numbers. At `cfg["bad"]` it is bad for certain (../README.md, part 6).
+    checked = cfg["full strangers"][-1] if cfg["full strangers"] else cfg["strong"][-1]
+    add("check-bad", kind="check", table=cfg["bad"], sessions=cfg["sessions"]["chips"])
+    add("check-strong", kind="check", table=checked, sessions=cfg["sessions"]["chips"])
+    add("check-weak", kind="check", table=cfg["weak"][0], sessions=cfg["sessions"]["chips"])
+    # Beside the exam: ordinary people who bet one big blind after the flop instead of checking. The verdict doesn't look at it.
+    add("tiny", kind="beside", table="folk:tiny", sessions=cfg["sessions"]["tiny"])
+    # The first sessions of two parts once more, on another machine: every figure must come out the same, digit for digit.
+    for name in cfg["again"]:
+        sessions = cfg["sessions"]["again"]
+        out["again-" + name] = {**out[name], "name": "again-" + name, "again": name, "sessions": min(small or sessions, sessions)}
+    return out
+
+
+def mended(cfg):
+    """Whether the candidate has more than search that today's best hasn't: another council, or another reading of the others' bets."""
+    return any(cfg["candidate"][k] != cfg[k] for k in ("council", "read"))
+
+
+def names_of(cfg, part):
+    """The bots of a part, in the order of the rows. ``council`` is today's best and ``both`` the candidate. ``mended``, the candidate without search, sits there only
+    if that is another bot than today's best: then the page can say what of the win is the thinking's."""
+    return {"attack": ["both"], "check": ["thinker"]}.get(part["kind"], ["council", "both", "same"] + ["cut"] * (part["kind"] != "beside") + ["mended"] * mended(cfg))
+
+
+def needs(cfg, part):
+    t = part["table"]
+    return [cfg["file"]] + ([t] if t in cfg["files"] else []) + ([cfg["his"]] if t == "fcpa6" and cfg["his"] else [])
+
+
+def place_of(cfg, name):
+    """A file's path and that of its card tables."""
+    w = work()
+    f = cfg["files"][name]
+    at = os.path.expanduser(f["at"].replace("{W}", w))
+    cards = f["cards"].replace("{W}", w)
+    return at, cards if os.path.isabs(cards) else os.path.join(w, "cards", cards)
+
+
+def work():
+    return os.environ.get("W") or os.path.expanduser("~/thinker-exam")
+
+
+def command(cfg, part, first, count, seeds, program, threads):
+    at = lambda name, read=cfg["read"]: "{}?tables={}&read={}&map=1".format(*place_of(cfg, name), read)
+    # The plain file is today's best's, whatever the candidate reads otherwise: it plays on in every play-out, and it is the attackers' other half.
+    file, t, new = at(cfg["file"]), part["table"], cfg["candidate"]
+    its = at(cfg["file"], new["read"])
+    council, its_council = f"council:{file}&{cfg['council']}", f"council:{its}&{new['council']}"
+    bots = {"council": council, "both": f"both:{its_council}|over:{new['searcher']}@blueprint:{its}", "same": "same",
+            "cut": f"cut:{council}", "mended": its_council, "thinker": f"player:think:{file}"}
+    given = t in cfg["weak"] or part["kind"] in ("attack", "beside")
+    who = t if given else "same" if t == "copies" else \
+        "plcp:{}?tables={}".format(*place_of(cfg, t)) if place_of(cfg, t)[0].endswith(".plcp") else "blueprint:" + at(t)
+    table = who if given else ("lone:" if part["kind"] == "alone" else "strong:") + who
+    ways = cfg["ways"].get("weak" if t in cfg["weak"] else "strong" if part["kind"] == "check" else part["kind"])
+    whole = [] if part["kind"] == "check" else ["--whole-from", cfg["whole_from"]]
+    each = ["--each", "no"] if part["kind"] == "check" else []
+    # What fcpa6 plays before the flop: today's best file's play, in both halves of his figure, unless "his" names another file.
+    his = ["--his", "blueprint:{}?read={}&map=1".format(place_of(cfg, cfg["his"])[0], cfg["read"])] if t == "fcpa6" and cfg["his"] else []
+    pairs = 100 if part["kind"] in ("check", "attack") else cfg["pairs"]
+    players = seeds["people"] if part["kind"] == "beside" else seeds["players"][part["test"] - 1]
+    return [str(x) for x in [program, "--plain", "blueprint:" + file, "--arms", ",".join(bots[n] for n in names_of(cfg, part)), "--table", table,
+                             "--players", players, "--seed", seeds["deals"] + (part["place"] % 4 if practice() else part["place"]), "--hands", part["hands"],
+                             "--first", first, "--count", count, "--pairs", pairs, "--ways", ways, "--threads", threads, *whole, *each, *his]]
+
+
+def practice():
+    return bool(os.environ.get("PRACTICE"))
+
+
+def small():
+    return int(os.environ.get("SMALL", 4)) if practice() else None
+
+
+# --- playing -------------------------------------------------------------------------------------
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while block := f.read(1 << 24):
+            h.update(block)
+    return h.hexdigest()
+
+
+def say(text):
+    line = time.strftime("%Y-%m-%dT%H:%M:%SZ ", time.gmtime()) + text
+    print(line, flush=True)
+    with open(os.path.join(work(), "steps.txt"), "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+
+
+def ready(cfg, name, bins):
+    """Makes sure that a file and its card tables are here and are the right ones."""
+    f, (at, cards) = cfg["files"][name], place_of(cfg, name)
+    if not f["sha256"]:
+        sys.exit(f"{name}: its sha256 isn't in the settings yet: {f['how']}")
+    if at.endswith(".plcp") and not os.path.exists(at) and "get.sh" in f["how"]:
+        say(f"{name}: fetching and making it, about 50 minutes")
+        subprocess.run(["bash", os.path.join(ROOT, "docs/research/runs/outside_bot/small/get.sh"), os.path.dirname(at), "4"], check=True, env={**os.environ, "BIN": bins})
+    if not os.path.exists(at):
+        sys.exit(f"{name}'s file isn't at {at}: {f['how']}")
+    seen = os.path.join(work(), "seen.json")
+    known = json.load(open(seen)) if os.path.exists(seen) else {}
+    mark = f"{at} {os.path.getsize(at)} {os.stat(at).st_mtime_ns}"
+    right = [f["sha256"]] + f.get("small forms", [])
+    if known.get(mark) not in right:
+        known[mark] = sha256(at)
+        if known[mark] not in right:
+            sys.exit(f"{at} is another file: its sha256 isn't {' or '.join(x[:8] for x in right)}...")
+        json.dump(known, open(seen, "w"))
+    how = cfg["cards"].get(f["cards"])
+    if how and not os.path.exists(os.path.join(cards, "right")):
+        if not os.path.exists(os.path.join(cards, "flop.abs")):
+            say(f"card tables {f['cards']}")
+            subprocess.run([os.path.join(bins, "abstraction-build"), "build", "--out", cards, *how["build"], "--threads", os.environ.get("T", "4")], check=True, stdout=subprocess.DEVNULL)
+        for x, want in how["sha256"].items():
+            if want and sha256(os.path.join(cards, x)) != want:
+                sys.exit(f"{cards}/{x} came out another: its sha256 isn't {want[:8]}...")
+        open(os.path.join(cards, "right"), "w").close()
+
+
+# What stands beside the verdict on the page and may come in after the rows were played.
+BESIDE = ("cut and the attackers", "hole finder", "somebody who fools the notes")
+
+
+def made_by(cfg):
+    """What two rows must have in common to be read together: the settings and the engine's code."""
+    cfg = {k: v for k, v in cfg.items() if k not in BESIDE}
+    engine = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD:engine"], capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "engine"], capture_output=True, text=True).stdout.strip()
+    return {"settings": hashlib.sha256(json.dumps(cfg, sort_keys=True).encode()).hexdigest()[:16], "engine": engine + ("+" if dirty else "")}
+
+
+def pieces(n, size, share):
+    """A share of the sessions 0 to n-1, cut into pieces: "2/3" is the second third, "40-79" are those sessions."""
+    if "-" in share:
+        from_, to = map(int, share.split("-"))
+        to = min(n, to + 1)
+    else:
+        k, of = map(int, share.split("/"))
+        from_, to = n * (k - 1) // of, n * k // of
+    return [(i, min(size, to - i)) for i in range(from_, to, size)]
+
+
+def play(cfg, which):
+    seeds = cfg["practice"] if practice() else cfg["judging"]
+    if not seeds:
+        sys.exit("no judging seeds yet: they are filled in after the owner's yes. PRACTICE=1 plays a dry run")
+    all_, bins = parts(cfg, small()), os.environ.get("BIN") or os.path.join(ROOT, "engine/target/release")
+    if wrong := [p for p in which if p not in all_]:
+        sys.exit(f"no part is called {', '.join(wrong)}. There are: {', '.join(all_)}")
+    rows, threads = os.path.join(work(), "practice" if practice() else "rows"), int(os.environ.get("T", 4))
+    os.makedirs(rows, exist_ok=True)
+    mine = made_by(cfg)
+    for name in which:
+        part = all_[name]
+        for f in needs(cfg, part):
+            ready(cfg, f, bins)
+        head = os.path.join(rows, name + ".json")
+        if os.path.exists(head) and json.load(open(head)) != mine:
+            sys.exit(f"{name} was begun with other settings or another engine: {head}. Nothing is mixed")
+        json.dump(mine, open(head, "w"))
+        # A piece takes about ten minutes. A stop costs one.
+        a_session = hours_of(cfg, part) * 3600 * 4 / part["sessions"]
+        size = threads * math.ceil(600 / a_session)
+        for first, count in pieces(part["sessions"], size, os.environ.get("SHARE", "1/1")):
+            to = os.path.join(rows, f"{name}.{first}-{count}.jsonl")
+            if os.path.exists(to):
+                continue
+            say(f"{name}: sessions {first} to {first + count - 1}")
+            with open(to + ".new", "w") as out, open(os.path.join(rows, name + ".err"), "w") as err:
+                code = subprocess.run(command(cfg, part, first, count, seeds, os.path.join(bins, "examples/forks"), threads), stdout=out, stderr=err).returncode
+            if code:
+                sys.exit(f"{name} FAILED: {open(os.path.join(rows, name + '.err')).read()[-500:]}")
+            os.replace(to + ".new", to)
+        os.path.exists(os.path.join(rows, name + ".err")) and os.remove(os.path.join(rows, name + ".err"))
+        say(f"{name}: done")
+    pack()
+
+
+def pack():
+    """One archive a part and share, unread. Packing twice gives the same names, so a commit in between is no harm."""
+    rows, to = os.path.join(work(), "practice" if practice() else "rows"), os.path.join(HERE, "rows" + ("-practice" if practice() else ""))
+    os.makedirs(to, exist_ok=True)
+    for head in sorted(glob.glob(os.path.join(rows, "*.json"))):
+        name = os.path.basename(head)[:-5]
+        got = sorted(glob.glob(os.path.join(rows, name + ".*.jsonl")))
+        if not got:
+            continue
+        first = min(int(os.path.basename(g)[len(name) + 1:].split("-")[0]) for g in got)
+        path = os.path.join(to, f"{name}.from-{first}.tar.xz")
+        with tarfile.open(path, "w:xz") as tar:
+            for g in [head, *got]:
+                tar.add(g, os.path.basename(g))
+        print(f"packed {len(got)} pieces: {os.path.relpath(path, ROOT)}")
+
+
+# --- reading -------------------------------------------------------------------------------------
+
+def told(row):
+    """A row without its times: what must come out the same on every machine, to the last digit."""
+    arms = [{k: v for k, v in a.items() if k not in ("thinking", "pricing")} for a in row["arms"]]
+    return row["number"], row["hands"], arms, [[[x for i, x in enumerate(h) if i != 1] for h in arm] for arm in row["each"]]
+
+
+def twice(got, part):
+    """Of a part that is played again: how many sessions are here from both, and how many of them came out different."""
+    first, again = got.get(part["again"], ([], {}))[1], got.get(part["name"], ([], {}))[1]
+    both = [n for n in again if n in first]
+    return len(both), sum(told(again[n]) != told(first[n]) for n in both)
+
+
+def load():
+    """Everything packed, by part: what made it, and its rows by session number. The attackers' rows (attackers.py) lie in the same folder and aren't the exam's."""
+    folder, out = os.path.join(HERE, "rows" + ("-practice" if practice() else "")), {}
+    for path in sorted(glob.glob(os.path.join(folder, "*.from-*.tar.xz"))):
+        name = os.path.basename(path).split(".from-")[0]
+        heads, rows = out.setdefault(name, ([], {}))
+        with tarfile.open(path) as tar:
+            for m in tar.getmembers():
+                text = io.TextIOWrapper(tar.extractfile(m), encoding="utf-8").read()
+                if m.name.endswith(".json"):
+                    heads.append(json.loads(text))
+                    continue
+                for line in text.splitlines():
+                    r = json.loads(line)
+                    if r["number"] in rows and told(rows[r["number"]]) != told(r):
+                        sys.exit(f"{name}: session {r['number']} was played twice and came out different")
+                    rows[r["number"]] = r
+    return out
+
+
+class Fig:
+    """bb/100 and its standard error."""
+
+    def __init__(self, mean, se):
+        self.mean, self.se = mean, se
+
+    z = property(lambda s: s.mean / s.se if s.se > 0 else 0.0 if s.mean == 0 else math.copysign(math.inf, s.mean))
+    low = property(lambda s: s.mean - Z95 * s.se)
+    high = property(lambda s: s.mean + Z95 * s.se)
+    __add__ = lambda s, o: Fig(s.mean + o.mean, math.hypot(s.se, o.se))
+    __str__ = lambda s: f"{s.mean:+.2f} ± {s.se:.2f}"
+
+
+def average(figs):
+    return Fig(sum(f.mean for f in figs) / len(figs), math.sqrt(sum(f.se ** 2 for f in figs)) / len(figs))
+
+
+def of_sessions(rows, get):
+    """A chip a hand is one bb/100. The session is the unit."""
+    x = [get(r) / r["hands"] for r in rows]
+    n, m = len(x), sum(x) / len(x)
+    return Fig(m, math.sqrt(sum((y - m) ** 2 for y in x) / (n - 1) / n) if n > 1 else math.inf)
+
+
+def best_way(cfg, part):
+    """The calmest way of averaging that the part has worked out."""
+    kind = "weak" if part["table"] in cfg["weak"] else "strong" if part["kind"] == "check" else part["kind"]
+    return max(WAYS.index(w) for w in cfg["ways"][kind].split(","))
+
+
+def measured(cfg, got, all_):
+    """The figures, and what is wrong with the rows. The figures are of both minus council, of the attackers what they win more from both than from the file."""
+    figs, wrong, notes = {}, [], []
+    heads = [h for hs, _ in got.values() for h in hs]
+    if any(h != heads[0] for h in heads):
+        wrong.append("the rows were made with different settings or engines")
+    if heads and heads[0]["settings"] != made_by(cfg)["settings"]:
+        wrong.append("the rows were made with other settings than these")
+    for name, part in all_.items():
+        rows = got.get(name, ([], {}))[1]
+        if part["kind"] == "beside" and sorted(rows) != list(range(part["sessions"])):
+            continue        # It decides nothing, so nothing waits for it. The page says that it isn't whole.
+        if sorted(rows) != list(range(part["sessions"])):
+            wrong.append(f"{name}: {len(rows)} of {part['sessions']} sessions are here")
+            continue
+        if "again" in part:
+            both, other = twice(got, part)
+            if other:
+                wrong.append(f"{part['again']}: {other} of {both} sessions came out different on another machine")
+            continue
+        rows, bots, w = [rows[n] for n in sorted(rows)], names_of(cfg, part), best_way(cfg, part)
+        arm = lambda r, bot: r["arms"][bots.index(bot)]
+        if odd := sum(a["odd"] for r in rows for a in r["arms"]):
+            wrong.append(f"{name}: {odd} times a bot said something else about its hand than it played")
+        if "same" in bots and any(arm(r, "same")[k] != v for r in rows for k, v in (("chips", 0), ("ways", [0, 0, 0]), ("forks", 0))):
+            wrong.append(f"{name}: the file under a second name didn't read exactly 0")
+        if "both" in bots and "council" in bots:
+            figs[name] = of_sessions(rows, lambda r: arm(r, "both")["ways"][w] - arm(r, "council")["ways"][w])
+            figs[name + " chips"] = of_sessions(rows, lambda r: arm(r, "both")["chips"] - arm(r, "council")["chips"])
+            figs[name + " council"] = of_sessions(rows, lambda r: arm(r, "council")["ways"][w])
+            for other in ("cut", "mended"):
+                if other in bots:
+                    figs[f"{other} {name}"] = of_sessions(rows, lambda r: arm(r, other)["ways"][w] - arm(r, "council")["ways"][w])
+            if part["kind"] == "beside":
+                figs[name + " file"] = of_sessions(rows, lambda r: r["file"])
+                figs.update({f"{name} {bot} whole": of_sessions(rows, lambda r: r["file"] + arm(r, bot)["ways"][w]) for bot in ("council", "both")})
+            whole = [h[2] for r in rows for h in r["each"][1]]
+            if whole and (total := sum(x * x for x in whole)):
+                ten = sum(x * x for x in sorted(whole, key=abs)[-10:])
+                notes.append((name, 100 * ten / total))
+        else:
+            figs[name] = of_sessions(rows, lambda r: r["arms"][0]["ways"][w])
+            figs[name + " chips"] = of_sessions(rows, lambda r: r["arms"][0]["chips"])
+            figs[name + " apart"] = of_sessions(rows, lambda r: r["arms"][0]["ways"][w] - r["arms"][0]["chips"])
+    return figs, wrong, notes
+
+
+def pooled(cfg, figs, whose=""):
+    """The figures of a bot, both tests together and over the tables that are read together. ``whose``: "cut " for the known bad file under the council, "mended " for
+    the candidate without search."""
+    both = lambda name: average([figs[f"{whose}{name}-1"], figs[f"{whose}{name}-2"]])
+    out = {f"{q}-{t}": average([figs[f"{whose}{x}-{t}"] for x in cfg[q]]) for q in ("strong", "weak") for t in (1, 2)}
+    out.update({x: both(x) for x in cfg["strong"] + cfg["weak"]})
+    out.update({f"alone-{x}": both(f"alone-{x}") for x in cfg["strong"]})
+    out["strong"], out["weak"] = average([out["strong-1"], out["strong-2"]]), average([out["weak-1"], out["weak-2"]])
+    out["strangers"] = average([out[x] for x in cfg["strangers"]])
+    out["alone"], out["alone strangers"] = average([out[f"alone-{x}"] for x in cfg["strong"]]), average([out[f"alone-{x}"] for x in cfg["strangers"]])
+    return out
+
+
+def known(cfg):
+    return {k: Fig(*v) for k, v in cfg["known"].items() if k != "about"}
+
+
+def whom(cfg, attacker):
+    """Against whom an attacker's limit stands: the fixed file, where it is known how today's best stands to it, or today's best."""
+    return "the fixed file" if attacker in cfg["known"] else "today's best"
+
+
+def too_much(cfg, attacker, f):
+    """An attacker's limit, error included."""
+    return cfg["limits"][attacker] - f.mean < ATTACK * f.se
+
+
+def broken(cfg, out):
+    """The limits that a bot with these figures breaks at the tables."""
+    fails, lim, base = [], cfg["limits"], known(cfg)
+    for x in cfg["weak"]:
+        for against, f in (("today's best", out[x]), ("the fixed file", out[x] + base[x])):
+            if f.low <= lim["weak"]:
+                fails.append(f"{x}: {f} against {against}, the limit is {lim['weak']:g}, error included")
+    for x, words in (("strong", "all strong files"), ("strangers", "the strangers alone")):
+        for against, f in (("today's best", out[x]), ("the fixed file", out[x] + base[x])):
+            if f.low <= lim["strong"]:
+                fails.append(f"{words}: {f} against {against}, the limit is {lim['strong']:g}, error included")
+    for x, words in (("alone", "one strong file among five of it"), ("alone strangers", "one stranger among five of it")):
+        for against, f in (("today's best", out[x]), ("the fixed file", out[x] + base[x])):
+            if f.high >= lim["alone"]:
+                fails.append(f"{words}: he wins {f} more than from {against}, the limit is {lim['alone']:g}, error included")
+    return fails
+
+
+def clear_wins(cfg, out):
+    return [words for q, words in (("strong", "strong players"), ("weak", "weaker players"))
+            if all(out[f"{q}-{t}"].z >= CLEAR for t in (1, 2)) and (q == "weak" or out["strangers"].z >= STRANGER)]
+
+
+def verdict(cfg, figs):
+    """The rule, on whole figures: tools/exam/read.py's for a plain file, the second question of ../PLAN.md. Gives the verdict, the reasons and the pooled figures."""
+    base, lim, out = known(cfg), cfg["limits"], pooled(cfg, figs)
+    # The exam's look at itself.
+    sick, bad = [], figs["check-bad"]
+    if not (bad.z <= -CLEAR and bad.low <= lim["weak"]):
+        sick.append(f"the bot that is bad for certain wasn't refused ({bad})")
+    for c in ("check-bad", "check-strong", "check-weak"):
+        if abs(figs[c + " apart"].z) >= 3:
+            sick.append(f"{c}: the changed moves and the chips are {figs[c + ' apart']} apart")
+    fails = broken(cfg, out)
+    for a in ("fcpa6", "wide-t"):
+        out[a] = figs[a] + base[a] if a in base else figs[a]
+        if too_much(cfg, a, out[a]):
+            fails.append(f"{a}: he wins {out[a]} more than from {whom(cfg, a)}, the limit is {lim[a]:g}, error included")
+    wins = clear_wins(cfg, out)
+    if sick:
+        said = "the exam says nothing"
+    elif fails or not wins:
+        said = "don't adopt"
+    elif len(cfg["full strangers"]) < 2:
+        said = "ready to adopt, strangers missing"
+    else:
+        said = "passes: adopted on the owner's word"
+    return said, sick + fails + ([f"a clear win against {w}, in both tests" for w in wins] or ["no clear win"]), out
+
+
+CUT = "our best file without its rare moves (`cut`), which BR6 refuses in every exam when it is made from the fixed file"
+
+
+def holes(cfg, figs):
+    """The first lines of every page: whether anything has looked for hidden holes, and whether anything here can see one. ``cut``, a file with known holes, was put in as if it were a thinker. The attackers
+    were asked about it once, beside the exam (attackers.py), and what they won more stands in the settings, against the same file as their limit."""
+    out = pooled(cfg, figs, "cut ")
+    asked = {a: Fig(*f) for a, f in (cfg["cut and the attackers"] or {}).items()}
+    # He has found the holes if he wins more by two errors. A figure that is only rough breaks his limit too, and has found nothing.
+    caught = [a for a, f in asked.items() if too_much(cfg, a, f) and f.z >= STRANGER]
+    tables, wins = broken(cfg, out), clear_wins(cfg, out)
+    seen = tables + [f"{a}: he wins {asked[a]} more from it than from {whom(cfg, a)}, the limit is {cfg['limits'][a]:g}, error included" for a in caught]
+    won = ", ".join(f"{a} wins {f} more than from {whom(cfg, a)}" for a, f in asked.items())
+    figures = f"{out['strong']} among strong files, {out['weak']} at the weak tables"
+    looked = cfg["hole finder"]
+    if looked:
+        return [f"**A perfect opponent has looked for hidden holes in this bot:** {looked} The tables of this exam "
+                + (f"see some of them: they or the attackers refused {CUT}, sat as if it were a thinker" if seen else f"don't see such holes: no table refused {CUT}, sat as if it were a thinker") + f" ({figures})."]
+    if seen:
+        return [f"**Our hole finder (BR6) can't play against a bot that thinks.** As a check {CUT}, sat this exam as if it were a thinker, and "
+                + ("the exam refused it" if tables else f"no table refused it, but {' and '.join(caught)} did") + f" ({figures}):", "", *[f"- {x}" for x in seen]]
+    return [f"**Nobody has looked for hidden holes in this bot.** Our hole finder (BR6) can't play against a bot that thinks, and the tables of this exam don't see such holes: {CUT}, sat it as if it were a thinker, "
+            f"and no table refused it ({figures}). " + (f"It even won clearly against {' and '.join(wins)}. " if wins else "")
+            + (f"The attackers let it pass too ({won})." if len(asked) == 2 else "Not both attackers have been asked about it.")]
+
+
+def beside(cfg, figs):
+    """What stands under the first lines and decides nothing: the test that isn't this exam's, and the people who bet the least."""
+    fooled = cfg["somebody who fools the notes"]
+    lines = ["**Not played yet: somebody who knows this bot and fools the council's notes** (`runs/one_bot/README.md`, \"Safety\"). It has to be played before this bot is adopted." if not fooled
+             else f"**Somebody who knows this bot and fools the council's notes:** {fooled}", ""]
+    if "tiny" not in figs:
+        return lines + ["**People who bet the least, beside the exam: not played whole, so not read.** They decide nothing."]
+    now, then, more, file = figs["tiny both whole"], figs["tiny council whole"], figs["tiny"], figs["tiny file"]
+    return lines + [f"**People who bet the least, beside the exam; it decides nothing.** Five ordinary people who bet one big blind after the flop whenever they would have checked. This bot wins {now} from them, "
+                    f"today's best {then}, the plain file {file}. On the same cards this bot wins **{more}** more than today's best"
+                    + (f", {figs['mended tiny']} of it without thinking" if "mended tiny" in figs else "") + "."]
+
+
+def page(cfg, got):
+    all_ = parts(cfg, small())
+    figs, wrong, notes = measured(cfg, got, all_)
+    top = ["# DRY RUN on practice seeds: no figure here means anything", ""] if practice() else []
+    if wrong:
+        return "\n".join(top + ["**No verdict. Nothing is read until this is right:**", ""] + [f"- {w}" for w in wrong])
+    said, why, out = verdict(cfg, figs)
+    hands = lambda n: f"{all_[n]['sessions'] * all_[n]['hands']:,}"
+    tries = cfg["tries before"]
+    lines = top + [f"# The exam of our best bot with search: {said}", "", *holes(cfg, figs), "", *beside(cfg, figs), "", "Why this verdict:", "", *[f"- {w}" for w in why], "",
+                   "This bot's first try." if not tries else f"This bot's try number {len(tries) + 1}. Before it: " + "; ".join(tries) + ".", "",
+                   "bb/100 that " + ("search and the mend that comes with it add" if mended(cfg) else "search adds") + " to our best bot in the same seat on the same cards, one standard error after the ±."
+                   + (" The last column: the same bot without search. What it wins, the mend wins, and the rest is the thinking's." if mended(cfg) else ""), "",
+                   "| Five of | Hands a test | Test 1 | Test 2 | Both | In plain chips, both |" + " Without search |" * mended(cfg), "| --- | --- | --- | --- | --- | --- |" + " --- |" * mended(cfg)]
+    alone = pooled(cfg, figs, "mended ") if mended(cfg) else {}
+    last = lambda x: f" {alone[x]} |" if alone else ""
+    for q, words in (("strong", "All strong files"), ("weak", "All weak tables")):
+        for x in cfg[q]:
+            chips = average([figs[f"{x}-{t} chips"] for t in (1, 2)])
+            lines.append(f"| {x}{' (stranger)' if x in cfg['strangers'] else ''} | {hands(x + '-1')} | {figs[x + '-1']} | {figs[x + '-2']} | {out[x]} | {chips} |" + last(x))
+        lines.append(f"| **{words}** | | {out[q + '-1']} | {out[q + '-2']} | **{out[q]}** | |" + last(q))
+        if q == "strong":
+            lines.append(f"| **The strangers alone** | | | | **{out['strangers']}** | |" + last("strangers"))
+    lines += ["", "What one strong file wins more when it sits alone among five of the thinking bot (less is better), and what each attacker wins more from it than from a plain file:", "",
+              "| | Figure | Limit, error included |", "| --- | --- | --- |"]
+    lines += [f"| {x} | {out['alone-' + x]} | |" for x in cfg["strong"]]
+    lines += [f"| **All of them** | **{out['alone']}** | {cfg['limits']['alone']:g} |", f"| **The strangers alone** | **{out['alone strangers']}** | {cfg['limits']['alone']:g} |"]
+    lines += [f"| {a}, more than from {whom(cfg, a)} ({hands(a)} hands) | {out[a]} | {cfg['limits'][a]:g} |" for a in ("fcpa6", "wide-t")]
+    lines += ["", "The exam's look at itself:", "", "| | Changed moves | Plain chips | Apart |", "| --- | --- | --- | --- |"]
+    lines += [f"| {c} | {figs[c]} | {figs[c + ' chips']} | {figs[c + ' apart']} |" for c in ("check-bad", "check-strong", "check-weak")]
+    if notes:
+        name, share = max(notes, key=lambda x: x[1])
+        lines += ["", f"The ten largest hands of a table hold at most {share:.0f}% of its noise ({name})."]
+    return "\n".join(lines)
+
+
+def times(cfg):
+    all_, got, whole = parts(cfg, small()), load(), 0.0
+    for name, part in all_.items():
+        rows = got.get(name, ([], {}))[1].values()
+        n, s = sum(r["hands"] for r in rows), sum(r["seconds"] for r in rows)
+        whole += s / 3600
+        print(f"{name:16} {len(rows):6} of {part['sessions']:6} sessions" + (f"  {s / n:7.3f} core seconds a hand  {s / 3600:6.1f} core hours" if n else ""))
+        if "again" in part and n:
+            both, other = twice(got, part)
+            print(f"    {both} sessions are here from both machines, {other or 'none'} came out different")
+    print(f"in all {whole:.1f} core hours")
+
+
+def plan(cfg):
+    whole = 0.0
+    print("part | hands | core hours | hours on a machine with 4 cores | files")
+    for name, p in parts(cfg, small()).items():
+        h = hours_of(cfg, p)
+        whole += h
+        print(f"{name} | {p['sessions'] * p['hands']:,} | {4 * h:.1f} | {h:.1f} | {', '.join(needs(cfg, p))}")
+    print(f"in all {4 * whole:.0f} core hours: {whole:.0f} machine hours")
+
+
+def hours_of(cfg, p):
+    """How long a part takes on one machine with 4 cores."""
+    each = cfg["seconds"]
+    return p["sessions"] * p["hands"] * each["chips" if p["kind"] == "check" else p["kind"] if p["kind"] in each else p["table"]] / 3600 / 4
+
+
+SETUP, FETCH = 0.3, 0.9        # hours: the engine and the card tables; the outside bot's file
+
+
+def dealt(cfg, all_, n, start):
+    """Lays the parts end to end and cuts the line into n equal lengths, at every fourth session. ``start``: each machine's hours so far. Each machine takes its share of what
+    is still left, or what the rounding leaves over would all end on the last one."""
+    each = {name: hours_of(cfg, p) / p["sessions"] for name, p in all_.items()}
+    load, work_, i, left = list(start), [[] for _ in range(n)], 0, sum(each[name] * p["sessions"] for name, p in all_.items())
+    until = (sum(start) + left) / n
+    for name, p in all_.items():
+        first = 0
+        while first < p["sessions"]:
+            fits = p["sessions"] - first if i == n - 1 else min(p["sessions"] - first, 4 * round((until - load[i]) / each[name] / 4))
+            if fits > 0:
+                load[i] += fits * each[name]
+                work_[i].append((name, "1/1" if fits == p["sessions"] else f"{first}-{first + fits - 1}"))
+                first += fits
+                left -= fits * each[name]
+            if first < p["sessions"]:
+                i += 1
+                until = (sum(start[i:]) + left) / (n - i)
+    return load, work_
+
+
+def machines(cfg, n, left_out=()):
+    """The parts dealt out to n machines so that all end together: for each its hours and its (part, share)s. The outside bot's parts sit on the first machines, because its
+    file takes long to fetch. What needs our own two strangers is dealt out by itself and comes after that on each machine, and what decides nothing comes last."""
+    all_ = {k: p for k, p in parts(cfg, small()).items() if not ("attackers" in left_out and p["kind"] == "attack") and not set(needs(cfg, p)) & set(left_out)}
+    beside_ = {k: all_.pop(k) for k in list(all_) if all_[k]["kind"] == "beside"}
+    ours = {k: p for k, p in all_.items() if {"small", "second"} & set(needs(cfg, p))}
+    of_bot = {k: p for k, p in all_.items() if "bot" in needs(cfg, p)}
+    first = {**of_bot, **{k: p for k, p in all_.items() if k not in ours}}
+    for few in range(n + 1):
+        load, work_ = dealt(cfg, first, n, [SETUP + FETCH * (i < few) for i in range(n)])
+        if sum(any(name in of_bot for name, _ in w) for w in work_) <= few:
+            break
+    load, last = dealt(cfg, dict(sorted(ours.items(), key=lambda x: x[1]["table"])), n, load)
+    load, end = dealt(cfg, beside_, n, load)
+    return list(zip(load, [a + b + c for a, b, c in zip(work_, last, end)]))
+
+
+if __name__ == "__main__":
+    what, rest = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
+    os.makedirs(work(), exist_ok=True)
+    if what == "play" and rest:
+        play(settings(), rest)
+    elif what == "machines" and rest:
+        out = machines(settings(), int(rest[0]), rest[1:])
+        print("| Machine | Hours | Parts, and which of their sessions |\n| --- | --- | --- |")
+        for i, (h, jobs) in enumerate(out, 1):
+            print(f"| {i} | {h:.1f} | " + ", ".join(f"`{name}`" + ("" if share == "1/1" else " " + share.replace("-", " to ")) for name, share in jobs) + " |")
+        print(f"\nFrom the start to the last row: {max(h for h, _ in out):.1f} hours")
+    elif what == "machine" and rest:
+        i, n = map(int, rest[0].split("/"))
+        cfg = settings()
+        for name, share in machines(cfg, n, rest[1:])[i - 1][1]:
+            os.environ["SHARE"] = share
+            play(cfg, [name])
+    elif what == "pack":
+        pack()
+    elif what in ("plan", "times"):
+        globals()[what](settings())
+    elif what == "read":
+        cfg = settings()
+        print(page(cfg, load()))
+    else:
+        sys.exit(__doc__)

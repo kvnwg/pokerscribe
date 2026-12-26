@@ -1,8 +1,0 @@
-{"by_25":0.0,"by_50":0.0,"depth_off_by_10":0.0,"flops":100.0,"flops_with_a_leaf_off_by_10":0.0,"leaves":1298.0,"no_line":0.0,"table":"copies"}
-{"by_25":0.07286821705426356,"by_50":0.04573643410852713,"depth_off_by_10":0.08139534883720931,"flops":100.0,"flops_with_a_leaf_off_by_10":0.09,"leaves":1290.0,"no_line":0.0015503875968992248,"table":"fish247"}
-{"by_25":0.3392857142857143,"by_50":0.1314935064935065,"depth_off_by_10":0.3977272727272727,"flops":100.0,"flops_with_a_leaf_off_by_10":0.43,"leaves":1232.0,"no_line":0.005681818181818182,"table":"lags"}
-{"by_25":0.6464737793851718,"by_50":0.28661844484629295,"depth_off_by_10":0.7215189873417721,"flops":100.0,"flops_with_a_leaf_off_by_10":0.7,"leaves":1106.0,"no_line":0.013562386980108499,"table":"maniacs"}
-{"by_25":0.3716442953020134,"by_50":0.17785234899328858,"depth_off_by_10":0.412751677852349,"flops":100.0,"flops_with_a_leaf_off_by_10":0.48,"leaves":1192.0,"no_line":0.008389261744966443,"table":"mixed"}
-{"by_25":0.22335423197492163,"by_50":0.07758620689655173,"depth_off_by_10":0.27507836990595613,"flops":100.0,"flops_with_a_leaf_off_by_10":0.29,"leaves":1276.0,"no_line":0.001567398119122257,"table":"nits"}
-{"by_25":0.09937402190923318,"by_50":0.03755868544600939,"depth_off_by_10":0.11658841940532082,"flops":100.0,"flops_with_a_leaf_off_by_10":0.13,"leaves":1278.0,"no_line":0.001564945226917058,"table":"stations"}
-{"by_25":0.5286415711947627,"by_50":0.23404255319148937,"depth_off_by_10":0.6505728314238952,"flops":100.0,"flops_with_a_leaf_off_by_10":0.68,"leaves":1222.0,"no_line":0.004091653027823241,"table":"tags"}

@@ -17,7 +17,7 @@ import sys
 
 import numpy as np
 
-KINDS = "GTDR"
+KINDS = "GTDR"  # about["letters"] says if there are more (../kinds)
 RELATED = {"formula": "G", "amateur": "R", "learned": "TD", "G": "G", "R": "R", "T": "TD", "D": "TD"}
 ASKED = 12
 # With the cards known, no single move says more than this against anybody: the council's own floor (council::notes). Some players and some models
@@ -57,7 +57,7 @@ class Session:
         self.told, self.truth = told[:, :-1], told[:, -1:]
         self.notes = np.fromfile(f"{folder}/{maker}-{number}.notes", dtype="<f4").reshape(len(about["at"]), 5, models - 1).astype(float)
         edges = np.cumsum([0] + kinds + [crowd, 1])
-        self.groups = {k: slice(edges[i], edges[i + 1]) for i, k in enumerate(list(KINDS) + ["maker", "file"])}
+        self.groups = {k: slice(edges[i], edges[i + 1]) for i, k in enumerate(list(about.get("letters", KINDS)) + ["maker", "file"])}
 
 
 def load(folder, maker):
@@ -94,7 +94,8 @@ def lse(x, axis):
 def asked(session, about, group, at, count=ASKED):
     """Which models of a group are asked about each player, and their notes: [5, asked]."""
     notes = session.notes[at][:, session.groups[group]]
-    order = np.array(about["order"][KINDS.index(group)]) if group in KINDS else np.arange(notes.shape[1])
+    letters = about.get("letters", KINDS)
+    order = np.array(about["order"][letters.index(group)]) if group in letters else np.arange(notes.shape[1])
     if about["at"][at] == 0:
         chosen = np.tile(order[:count], (5, 1))
     else:
@@ -107,14 +108,20 @@ def power_after(p, hands):
     return p if p <= 1 else p / (p + hands)
 
 
-def says(session, about, groups, at, power=1.0, between=0.0, count=ASKED, played=False):
+def says(session, about, groups, at, power=1.0, between=0.0, count=ASKED, played=False, keep=0.0):
     """What a mixture says about each decision, as logarithms: the move, the move with the cards known, the cards.
 
     Within a group a model counts by its fit to `power`; between groups a group counts by its fit to `between`, in the notes and, at the same
     power, in the hand being played. Two groups are two readers with a say each if `between` is 0. `played`: a group's fit counts only the models
-    that are asked, as in the pot that the room played (`Council::pooled`): the big kinds then count for little while there are few notes."""
+    that are asked, as in the pot that the room played (`Council::pooled`): the big kinds then count for little while there are few notes.
+    `keep`: every group keeps this part of an equal say (`keep=` in the council)."""
+    return weighed(session, heard(session, about, groups, at, power, count, played), power_after(between, about["at"][at]), keep)
+
+
+def heard(session, about, groups, at, power=1.0, count=ASKED, played=False):
+    """What each group says before the groups are weighed: the four numbers, the models' weights and the group's fit, [decision, group] each."""
     who = session.who
-    power, between = (power_after(p, about["at"][at]) for p in (power, between))
+    power = power_after(power, about["at"][at])
     parts, fits = [], []
     for g in groups:
         if isinstance(session, Fitted):
@@ -130,11 +137,18 @@ def says(session, about, groups, at, power=1.0, between=0.0, count=ASKED, played
         b, a, cb, ca = (lse(w + told[:, :, k], 1) for k in range(4))
         parts.append((b, a, cb, ca, lse(w, 1)))
         fits.append(fit[who])
-    b, a, cb, ca, w0 = (np.stack([p[k] for p in parts], 1) for k in range(5))
-    share = between * (np.stack(fits, 1) + b - w0)  # the hand so far counts too
+    return [np.stack([p[k] for p in parts], 1) for k in range(5)] + [np.stack(fits, 1)]
+
+
+def weighed(session, heard, between, keep=0.0):
+    """[`says`] from [`heard`], with the power `between` as it is after these hands."""
+    b, a, cb, ca, w0, fits = heard
+    share = between * (fits + b - w0)  # the hand so far counts too
     # A kind that called the hand so far impossible has no say in the rest of it, whether by what everybody saw or with the cards known.
     share = np.where(b < OUT / 2, OUT, share)
     share = share - lse(share, 1)[:, None]
+    if keep:
+        share = np.log(keep / share.shape[1] + (1 - keep) * np.exp(share))
     a, cb, ca = (np.where(x < OUT / 2, OUT, x - b) for x in (a, cb, ca))
     move = lse(share + a, 1)
     cards = lse(share + cb, 1)

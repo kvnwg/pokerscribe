@@ -4,6 +4,7 @@ use nlhe::{Action, Card, State};
 
 use crate::cards::{mask, Starts, HANDS};
 use crate::models::{range, Boards, Drawer, Model};
+use crate::people::{self, Moods};
 use crate::rule::{Suspects, Table};
 use crate::spot::{Did, Facts, Seen, SEATS};
 use crate::File;
@@ -110,6 +111,11 @@ pub struct Reading {
 }
 
 impl Reading {
+    /// What `seat` had been through before the hand, for the moves read so far.
+    pub fn feel(&mut self, seat: usize, moods: &Moods) {
+        self.seen[seat].iter_mut().for_each(|o| people::feel(&mut o.sight, o.street, moods));
+    }
+
     /// Reads the moves of `s` it hasn't read yet. Only the board and the moves are looked at.
     pub fn follow(&mut self, s: &State, us: usize, file: &dyn File) {
         let config = nlhe::Config::new(s.starting_stacks(), s.small_blind(), s.big_blind(), s.ante(), s.button());
@@ -139,6 +145,11 @@ impl Reading {
         let free = hands.filter(|(_, h)| dead & mask(&h[..]) == 0).map(|(i, _)| self.as_file[seat].most(i));
         let (sum, count) = free.fold((0.0, 0.0), |(sum, n), w| (sum + w.unwrap_or(1.0) as f64, n + 1.0));
         sum / count
+    }
+
+    /// The chance our file had of acting as this seat did: with hand `shown` if its cards were turned up, else over all hands without a card of `dead`.
+    pub(crate) fn as_copy(&self, shown: Option<usize>, seat: usize, dead: u64) -> f64 {
+        shown.and_then(|i| self.as_file[seat].most(i)).map_or_else(|| self.chance_of_file(seat, dead), |x| x as f64)
     }
 
     /// How much of what a seat could hold met a gap in our file at one of its moves ([`crate::gaps`]).

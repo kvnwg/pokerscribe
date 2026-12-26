@@ -17,11 +17,6 @@
 //! nothing beyond the address space (by page: 4 KiB, or 2 MiB where huge pages back the
 //! arrays). A group never straddles two segments; the few slots skipped to keep it so are
 //! zeros.
-//!
-//! [`DenseLayout::with_free`] lays out a second set of regrets behind the first, for free
-//! opponents ([`crate::MccfrConfig::free_opponents`]): group `g`'s are those of group
-//! `groups + g`, for whoever asks for it by number. They have no strategy sums, no keys, and no
-//! part in any count of information sets.
 
 use crate::game::InfoKey;
 use crate::store::fit;
@@ -64,10 +59,7 @@ pub(crate) struct DensePlace {
 /// The dense layout of a game's information sets: see the module documentation.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DenseLayout {
-    /// The groups, and behind them the free opponents' in the same order, if there are any.
     groups: Vec<Group>,
-    /// The groups themselves.
-    own: usize,
     info_sets: u64,
     /// Slots that belong to an information set, regrets and sums.
     slots: u64,
@@ -115,7 +107,6 @@ impl DenseLayout {
             });
         }
         DenseLayout {
-            own: out.len(),
             groups: out,
             info_sets,
             slots,
@@ -125,36 +116,12 @@ impl DenseLayout {
         }
     }
 
-    /// This layout with a second set of regrets for free opponents, laid out behind the first
-    /// as if its groups were given again.
-    pub(crate) fn with_free(mut self) -> DenseLayout {
-        assert!(!self.has_free(), "one set for free opponents is enough");
-        assert!(self.own <= u32::MAX as usize / 2, "group numbers are 32-bit");
-        for g in 0..self.own {
-            let x = self.groups[g];
-            let n = x.sets as usize * x.actions as usize;
-            let first = fit(self.used, n);
-            self.used = first + n;
-            self.groups.push(Group {
-                first: first as u64,
-                first_sum: NO_SUMS,
-                ..x
-            });
-        }
-        self
-    }
-
-    /// Whether free opponents have regrets of their own here.
-    pub fn has_free(&self) -> bool {
-        self.groups.len() > self.own
-    }
-
-    /// Groups, not counting the free opponents'.
+    /// Groups.
     pub fn groups(&self) -> usize {
-        self.own
+        self.groups.len()
     }
 
-    /// Group `g` as it was given (from [`DenseLayout::groups`] on: the free opponents').
+    /// Group `g` as it was given.
     pub fn group(&self, g: usize) -> DenseGroup {
         let x = &self.groups[g];
         DenseGroup {
@@ -170,7 +137,7 @@ impl DenseLayout {
         self.info_sets
     }
 
-    /// Regret slots of all information sets, not counting the free opponents'.
+    /// Regret slots of all information sets.
     pub fn slots(&self) -> u64 {
         self.slots
     }
@@ -180,8 +147,7 @@ impl DenseLayout {
         self.sum_slots
     }
 
-    /// One past the last regret slot, slots skipped between segments and the free opponents'
-    /// included.
+    /// One past the last regret slot, slots skipped between segments included.
     pub fn used_slots(&self) -> usize {
         self.used
     }
@@ -199,7 +165,7 @@ impl DenseLayout {
     /// The key of member `member` of group `g`.
     #[inline]
     pub fn key(&self, g: usize, member: u64) -> InfoKey {
-        member * self.own as u64 + g as u64
+        member * self.groups.len() as u64 + g as u64
     }
 
     /// A number that changes with any group's shape: a checkpoint records it, so a run is
@@ -210,7 +176,7 @@ impl DenseLayout {
             h = (h ^ w).wrapping_mul(0x9E37_79B9_7F4A_7C15);
             h ^= h >> 29;
         };
-        word(self.own as u64);
+        word(self.groups.len() as u64);
         for g in &self.groups {
             word(g.sets as u64);
             word(
@@ -225,7 +191,7 @@ impl DenseLayout {
     /// Where the information set with `key` is, for a set of `num_actions` actions.
     #[inline]
     pub(crate) fn place(&self, key: InfoKey, num_actions: usize) -> DensePlace {
-        let n = self.own as u64;
+        let n = self.groups.len() as u64;
         let (g, member) = ((key % n) as usize, key / n);
         let x = &self.groups[g];
         assert!(
@@ -247,7 +213,7 @@ impl DenseLayout {
     }
 
     /// Where member `member` of group `group` is: [`DenseLayout::place`] for its key,
-    /// without the division. A group number past the groups is a free opponent's.
+    /// without the division.
     #[inline]
     pub(crate) fn member(&self, group: u32, member: usize, num_actions: usize) -> DensePlace {
         let x = &self.groups[group as usize];
@@ -335,28 +301,6 @@ mod tests {
         ]);
         assert_ne!(layout.fingerprint(), other.fingerprint());
         assert_eq!(layout.fingerprint(), layout.clone().fingerprint());
-    }
-
-    #[test]
-    fn free_opponents_come_behind_and_change_nothing_before_them() {
-        let given = [group(1_000, 3, true), group(400, 3, false), group(5, 2, true)];
-        let plain = DenseLayout::new(given);
-        let both = plain.clone().with_free();
-        assert!(both.has_free() && !plain.has_free());
-        assert_eq!((both.groups(), both.info_sets(), both.slots()), (3, 1_405, plain.slots()));
-        assert_eq!(both.used_sum_slots(), plain.used_sum_slots());
-        assert!(both.sets_in(0, 3).eq(plain.sets_in(0, 3)));
-        assert_ne!(both.fingerprint(), plain.fingerprint());
-        // Theirs start where ours end, don't overlap, keep no sums and straddle no segment.
-        let mut at = plain.used_slots();
-        for (g, of) in given.iter().enumerate() {
-            let first = both.member(3 + g as u32, 0, of.actions);
-            let last = both.member(3 + g as u32, of.sets as usize - 1, of.actions);
-            assert!(first.offset >= at && first.sum.is_none());
-            at = last.offset + of.actions;
-            assert!(crate::store::Cursor::fits(first.offset, at - first.offset));
-        }
-        assert_eq!(both.used_slots(), at);
     }
 
     #[test]

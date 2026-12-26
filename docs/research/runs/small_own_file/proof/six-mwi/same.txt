@@ -1,0 +1,12 @@
+council-amateur.json: 40 sessions, 907 characters of figures, the same
+council-formula.json: 40 sessions, 877 characters of figures, the same
+council-learned.json: 40 sessions, 901 characters of figures, the same
+council-strong.json: 40 sessions, 903 characters of figures, the same
+fcpa6.csv: 2000 deals, one by one, the same
+fcpa6.json: 2000 deals, 4474 characters of figures, the same
+strong.json: 400 sessions, 3429 characters of figures, the same
+strong-turned.json: 400 sessions, 3446 characters of figures, the same
+wide-t.csv: 100 deals, one by one, the same
+wide-t.json: 100 deals, 6643 characters of figures, the same
+every number: 2548872495 asked, 0 different
+everything is the same

@@ -26,7 +26,8 @@
 
 pub mod bucket;
 pub mod game;
-pub mod hands;
+pub mod goal;
+mod hands;
 pub mod mapping;
 pub mod menu;
 pub mod menu_spec;
@@ -45,6 +46,7 @@ pub use game::{
     encode, raise_amount, raise_to, AbstractGame, BuildError, GameConfig, HandState, Translation,
     CALL, CHIPS_PER_BIG_BLIND, DEFAULT_MAX_DECISIONS, FOLD,
 };
+pub use goal::{Goal, Way};
 pub use hands::{BoardRows, HandDeal};
 pub use mapping::{map_size, pseudo_harmonic, Mapping};
 pub use menu::{isolated_limpers, pot_fraction, raises_this_street, MenuError, Menus, Size};
@@ -55,7 +57,7 @@ pub use share::{
 };
 pub use size::TreeSize;
 pub use table::{
-    count_table, table_root, table_root_with_ante, uniform_traversal, Limp, Offers, TableMenus,
+    count_table, count_table_for_sharing, table_root, table_root_with_ante, uniform_traversal, Limp, Offers, TableMenus,
     TableSize, TABLE_MENU_NAMES,
 };
 pub use table_game::{

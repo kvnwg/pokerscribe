@@ -21,7 +21,7 @@ A lab file in the seat, 9,000 hands a table, seed 1,319,211, bb/100, one standar
 
 ## With `known=0.01` in place
 
-`known=0.01` is the find of claude/anchored-1: search makes no move that the file makes less than 1% of the time with that hand. Its engine is merged into this page's patch, and all guesses below are held against it. A lab
+`known=0.01` is the find of claude/anchored-1: search makes no move that the file makes less than 1% of the time with that hand. All guesses below are held against it. A lab
 file in the seat, 9,000 hands a table, seed 1,319,211, bb/100, one standard error.
 
 | Wins over the search with `known=0.01` and 20% "any hand" | Outside bot | Copies | Formula | Amateur | Learned |
@@ -261,7 +261,7 @@ So four fifths of the cost come after a size that our file doesn't know. But tho
 
 ## The plan for step 1
 
-`exam::reads` ([`programs/strong_guess.patch`](programs/strong_guess.patch), on commit 0818f0ca8; since 06:00 UTC with the engine of claude/anchored-1 at f44487efb in it, for `known=`) puts the player's real chances in for some of the moves only. The rest
+`exam::reads` (`engine/crates/exam/src/reads.rs`) puts the player's real chances in for some of the moves only. The rest
 is read by our file as today, and the 20% of "any hand" stay. Then today's search plays the same river with that guess, and its play is worked out exactly over all hands, as in the truth test.
 
 - By street: before the flop, flop, turn. By kind: check, call, a raise of a size our file knows, a raise more than 10% off (`odd`).

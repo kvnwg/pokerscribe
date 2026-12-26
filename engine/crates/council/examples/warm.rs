@@ -5,12 +5,16 @@
 //! ```text
 //! warm --file 'FILE?tables=DIR&map=1' --council 'salt=1' --weak formula|amateur|learned|file|limps:N
 //!      --tables N --seed N [--sessions N] [--hands 50,150,300] [--write 4] [--threads 4] --out FILE
-//!      [--odds FILE] [--chips FILE]
+//!      [--odds FILE] [--chips FILE] [--councils 5]
 //! ```
 //!
 //! `file` plays our own file and `limps:N` too, but in every Nth hand it limps where it can: the cheapest thing found
 //! that our file never does. `calls`, `stays` and `station` are other ways to act weak (`players/mod.rs`). `--odds` writes, after each hand and for each council and each player, the logarithm of the
 //! odds that the player isn't like our file, as the gate reads them, and what the account holds. `--chips` writes what the player won, by session.
+//!
+//! `--councils N` with one of the exam's kinds: N councils, and the other seats are weak players of that kind too. So one sees what our own copies think of each other.
+//!
+//! `--council` may hold the words of a trial (`council::agent::Trial`). With `pull=` the notes hold the fitted models too.
 //!
 //! It prints what acting weak costs: the chips of the weak player, over all sessions, up to each number of
 //! hands. The notes of the first `--write` sessions are kept. Seeds: as for `lab`.
@@ -23,6 +27,8 @@ use council::agent::{heard, Listener, Named};
 use council::notes::Notes;
 use council::strategy::Frozen;
 
+#[path = "players/seeds.rs"]
+mod seeds;
 #[path = "players/mod.rs"]
 mod players;
 use players::{Acts, How, Weak};
@@ -33,7 +39,7 @@ fn main() {
     let get = |key: &str, usual: &'static str| args.get(key).copied().unwrap_or(usual);
     let number = |key: &str, usual: &'static str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
     let (seed, tables) = (number("seed", "0"), number("tables", "0"));
-    assert!([1_317_111..=1_317_200, 1_317_781..=1_317_800, 1_317_941..=1_317_980].iter().any(|x| x.contains(&seed)), "--seed: one of the council's");
+    assert!(seeds::ours(seed), "--seed: one of the council's");
     assert!((1_316_601..=1_316_700).contains(&tables), "--tables: a tuning seed");
     let who = get("weak", "").to_string();
     let acts = How::named(&who);
@@ -43,7 +49,7 @@ fn main() {
     let write = number("write", "4");
     let sep = if get("file", "").contains('?') { '&' } else { '?' };
     let name = format!("{}{sep}{}", get("file", ""), get("council", ""));
-    let council = Arc::new(Named::parse(&name).and_then(|x| x.open()).unwrap_or_else(|e| panic!("{name}: {e}")));
+    let council = Arc::new(Named::open_on_trial(&name).unwrap_or_else(|e| panic!("{name}: {e}")));
     assert!(council.remembers(), "a council without notes has nothing to fool");
     let config = SessionConfig {
         hands: after.iter().copied().max().expect("--hands"),
@@ -85,7 +91,11 @@ fn main() {
         (_, Some((how, until))) => Box::new(Acts::new(plain.player(), how, until)),
         _ => plain.player(),
     });
-    play_sessions(&config, &[weak], &|_| vec![councils.clone(); 5], &seen).expect("a table");
+    let few = number("councils", "5") as usize;
+    assert!(few == 5 || few < 5 && kind.is_some(), "--councils: fewer than five sit with one of the exam's kinds");
+    // The first player of a table is the one of `Weak`.
+    let rest = |session: u64| -> Vec<Agent> { kind.map_or(vec![], |kind| exam::table(kind, tables, session).expect("a tuning seed").into_iter().skip(1).take(5 - few).collect()) };
+    play_sessions(&config, &[weak], &|session| [vec![councils.clone(); few], rest(session)].concat(), &seen).expect("a table");
     let chips = chips.into_inner().expect("no thread has died");
     for (k, hands) in after.iter().enumerate() {
         let all: Vec<f64> = chips.values().map(|x| x[k]).collect();

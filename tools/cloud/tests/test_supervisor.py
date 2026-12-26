@@ -195,6 +195,18 @@ def test_budget_spent_before_the_trainer_starts(tmp_path):
     assert (mdir / "powered-off").exists()
 
 
+def test_the_trainer_hears_when_the_cap_would_stop_it(tmp_path):
+    # $3.6 an hour with everything, $1.80 spent by an earlier machine (half an hour, its last minute without a report), a cap of $5.40: an hour is left, less the margin of 10 minutes.
+    trainer = tmp_path / "says.py"
+    trainer.write_text("import json, os, time; print(json.dumps({'iterations': 1, 'left': float(os.environ['PSCLOUD_STOP_AT']) - time.time()}), flush=True)")
+    run_json, store, mdir = make_run(tmp_path, trainer=[sys.executable, str(trainer)], machine_per_hour=3.0, ip_per_hour=0.6, disk_per_hour=0,
+                                     budget_usd=5.4, budget_margin_seconds=600)
+    write_json(store, "sessions/old.json", {"session": "old", "started_at": 0.0, "last_seen_at": 1740.0, "machine_per_hour": 3.0, "ip_per_hour": 0.6})
+    rc, err = run_supervisor(run_json)
+    assert rc == 0, err
+    assert abs([e["left"] for e in events(mdir) if "left" in e][0] - 3000) < 15
+
+
 # --- stop requests -------------------------------------------------------------------------------
 
 def test_stop_marker_during_the_run(tmp_path):
@@ -505,6 +517,9 @@ def test_the_bucket_takes_many_files_in_one_gcloud_call(tmp_path):
         cps = [c for c in (root / "calls.log").read_text().splitlines()
                if c.startswith("storage cp")]
         assert cps == ["storage cp " + " ".join(paths) + " gs://b/runs/r/artifacts/"]
+        # One file by itself goes into the folder in the same way.
+        (src / "s1b-r0s-one.json").write_bytes(b"z")
+        assert dict(store.put_files(sup.ARTIFACTS, [str(src / "s1b-r0s-one.json")])) == {**listing, "artifacts/s1b-r0s-one.json": 1}
         # A size the listing doesn't confirm is an error too (the caller sends them all again).
         real_list = store.list
         store.list = lambda prefix: [(n, s + 1 if n.endswith("-03.json") else s)
@@ -902,6 +917,36 @@ def test_a_big_artifact_that_never_goes_up_is_named_in_the_final_state(tmp_path,
     assert tries.count("artifacts/r0s-kept-x.bps.leaf") >= 3      # the lane's, then three more
     assert remote_checkpoints(store)
     assert (mdir / "powered-off").exists()
+
+
+def test_a_finished_runs_small_results_dont_wait_for_a_checkpoint(tmp_path, monkeypatch):
+    # The first checkpoint's upload lasts until the result is in the bucket, as one of 137 GB
+    # that the cap would cut off. The run ends meanwhile, and its result goes up beside it.
+    fake = fake_config(tmp_path, iterations=60, checkpoint_seconds=0.1)
+    run_json, store, mdir = make_run(tmp_path, fake=fake, artifact_patterns=["s1b-*"])
+    s = sup.Supervisor(sup.load_run_config(run_json))
+    result, trainer, put_file = "s1b-r0s-summary.json", s.run_trainer, s.store.inner.put_file
+    waited = []
+
+    def finished(resume):
+        rc = trainer(resume)
+        (mdir / "checkpoints" / result).write_text('{"complete": true}')
+        return rc
+
+    def slow(name, path):
+        if name.startswith(sup.CHECKPOINTS) and not waited:
+            end = time.time() + 20
+            while store.get_bytes(sup.ARTIFACTS + result) is None and time.time() < end:
+                time.sleep(0.01)
+            waited.append(time.time() < end)
+        put_file(name, path)
+
+    monkeypatch.setattr(s, "run_trainer", finished)
+    monkeypatch.setattr(s.store.inner, "put_file", slow)
+    assert s.run(install_signals=False) == 0
+    assert waited == [True] and read_json(store, STATE)["state"] == "done"
+    newest = remote_checkpoints(store)[-1]
+    assert ckpt_iteration(store.url(newest.object)) == 60           # and the checkpoints after it
 
 
 @pytest.mark.parametrize("works", [True, False])

@@ -132,7 +132,8 @@ class Rehearsal:
             json.dump(cfg, f, indent=1)
         return path
 
-    def machine(self, name: str, config: str) -> subprocess.Popen:
+    def machine(self, name: str, config: str, fresh: bool = True) -> subprocess.Popen:
+        """``fresh``: with an empty disk."""
         trainer = os.path.join(self.root, "trainer.sh")
         with open(trainer, "w") as f:       # as startup.sh writes it for TRAINER_PYTHON_MODULE
             f.write(f"#!/bin/sh\nexport PYTHONPATH={REPO}\n"
@@ -140,7 +141,8 @@ class Rehearsal:
                     f"exec {sys.executable} -m {MODULE} \"$@\"\n")
         os.chmod(trainer, 0o755)
         run = os.path.join(self.root, RUN)
-        shutil.rmtree(os.path.join(run, name), ignore_errors=True)
+        if fresh:
+            shutil.rmtree(os.path.join(run, name), ignore_errors=True)
         path = run_config(
             run, name, os.path.join(self.bucket, RUN), config, trainer=[trainer],
             trainer_args=["--cores", str(self.a.threads)], checkpoint_pattern="*.ckpt",

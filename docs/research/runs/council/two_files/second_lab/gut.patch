@@ -1,0 +1,27 @@
+--- a/engine/crates/folk/Cargo.toml
++++ b/engine/crates/folk/Cargo.toml
+@@ -24,6 +24,7 @@
+ council = { path = "../council" }
+ # examples/exam_eyes.rs shows the recorded hands to the exam's learned types.
+ exam = { path = "../exam" }
++gut = { path = "../gut" }
+ 
+ [[bin]]
+ name = "folk"
+--- a/engine/crates/folk/examples/arms.rs
++++ b/engine/crates/folk/examples/arms.rs
+@@ -129,11 +129,12 @@
+     let (kind, players, sessions) = (exam::Kind::named(&at), num("players", None)?, num("sessions", None)?);
+     match kind {
+         Some(_) if !matches!(exam::Range::of(players), Ok(exam::Range::Tuning)) => return Err(format!("--players {players}: a tuning seed only")),
+-        None if at != "folk" => return Err(format!("--at {at}: five, in, formula, amateur, learned or folk")),
++        None if at != "folk" && at != "gut" => return Err(format!("--at {at}: five, in, formula, amateur, learned, folk or gut")),
+         _ => {}
+     }
+     // `folk::table` refuses the sealed people.
+-    let table = |s: u64| kind.map_or_else(|| folk::table(players, s), |k| exam::table(k, players, s));
++    let other = |s: u64| if at == "gut" { Ok(gut::table(players, s)) } else { folk::table(players, s) };
++    let table = |s: u64| kind.map_or_else(|| other(s), |k| exam::table(k, players, s));
+     table(0)?;
+     let (clock, before) = (Instant::now(), arms.iter().map(|a| a.asked().unwrap_or_default()).collect::<Vec<_>>());
+     let config = SessionConfig { threads, first: num("first", Some(0))?, ..SessionConfig::new(seed, sessions) };

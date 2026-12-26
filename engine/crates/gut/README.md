@@ -13,7 +13,8 @@ cd engine && cargo run --release -p gut -- play --agent tag --seed 1317349 --ses
 `--agent` takes any name of the project's list, or several with commas between them. Each then meets the same
 players with the same cards. A session is 300 hands, then five new players come. The answer is what the
 agent wins in bb/100, with its error. In code: `gut::table(seed, number)` gives the five players for
-`arena::play_sessions`. Seeds 1,317,349 to 1,317,360 are still unused.
+`arena::play_sessions`. Seed 1,317,349 is used by
+`docs/research/runs/council/two_files/SECOND_LAB.md`, 1,317,350 to 1,317,360 are still unused.
 
 ## How they think
 

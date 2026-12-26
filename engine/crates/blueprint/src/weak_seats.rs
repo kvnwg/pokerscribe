@@ -6,8 +6,7 @@
 //! mixture of itself and of them, and nobody tells it who is weak. It is not the restricted Nash
 //! response of Johanson, Zinkevich and Bowling (2007): there a free opponent does nothing but punish
 //! our strategy, and here nobody has that job. So attackers win more from what comes out
-//! (`docs/research/runs/trainer_hands/weak_seats/REVIEW.md`). With free opponents
-//! ([`cfr::MccfrConfig::free_opponents`]) somebody has it, and with two players it is that response.
+//! (`docs/research/runs/trainer_hands/weak_seats_full/README.md`).
 //!
 //! **From the tree to a hand.** A decision point of the tree is a betting line whose bets are real
 //! chips. So the line is played out as an `nlhe` hand with the deal's own cards, and the weak player
@@ -19,14 +18,37 @@
 //! ([`crate::ReadRules`], the rules the gates use): a bet between two of its sizes is one of the two
 //! by the pseudo-harmonic mapping, all in or nearly all in is its all-in, and a raise where it has
 //! none is a call or a check.
+//!
+//! **Who they are** isn't this crate's to know. A program that has weak players ([`bring`], the `trainer` crate) hands
+//! them over before anything else, and then a training may ask for them (`training.weak_seats`). In any other
+//! program such a training is an error.
 
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use abstract_game::{table_root_with_ante, Bucketer, HandDeal, TableGame, TableNext};
 use cfr::{HandGame, Rng, Visiting, Visitors};
 use nlhe::{Action, Deal, State, MAX_PLAYERS};
 
+use crate::spec::WeakSeatsSettings;
 use crate::table_play::{read_action, Read, ReadRules};
+use crate::train::TableBlueprintGame;
+
+/// The weak seats at a table run's practice table.
+pub type AtTheTable = Arc<dyn Visitors<TableBlueprintGame>>;
+
+static BROUGHT: OnceLock<fn(&WeakSeatsSettings) -> Result<AtTheTable, String>> = OnceLock::new();
+
+/// This program's weak players: how to make those that a spec asks for. Called once, first of all.
+pub fn bring(make: fn(&WeakSeatsSettings) -> Result<AtTheTable, String>) {
+    BROUGHT.set(make).expect("weak players are brought once");
+}
+
+/// The weak seats that a spec asks for.
+pub(crate) fn asked_for(settings: &WeakSeatsSettings) -> Result<AtTheTable, String> {
+    settings.check()?;
+    let make = BROUGHT.get().ok_or("`training.weak_seats`: this program has no weak players, the `trainer` crate's has")?;
+    make(settings)
+}
 
 /// Players somebody can seat at the practice table.
 pub trait WeakPlayers: Send + Sync + 'static {
@@ -46,20 +68,12 @@ pub trait WeakPlayers: Send + Sync + 'static {
 pub struct WeakSeats<P> {
     players: Arc<P>,
     chance: f64,
-    mark: u64,
 }
 
 impl<P: WeakPlayers> WeakSeats<P> {
     pub fn new(players: Arc<P>, chance: f64) -> WeakSeats<P> {
         assert!((0.0..=1.0).contains(&chance), "a chance of {chance}");
-        WeakSeats { players, chance, mark: 0 }
-    }
-
-    /// The number a checkpoint knows them by: [`crate::WeakSeatsSettings::mark`] of the settings
-    /// they were made from.
-    pub fn marked(mut self, mark: u64) -> WeakSeats<P> {
-        self.mark = mark;
-        self
+        WeakSeats { players, chance }
     }
 
     /// One thread's seats at `game`'s table.
@@ -78,10 +92,6 @@ impl<B: Bucketer + Sync + 'static, P: WeakPlayers> Visitors<TableGame<B>> for We
     fn visiting(&self) -> Box<dyn Visiting<TableGame<B>>> {
         Box::new(self.seats())
     }
-
-    fn mark(&self) -> u64 {
-        self.mark
-    }
 }
 
 /// How the tree reads a weak player's bet.
@@ -91,6 +101,10 @@ const RULES: ReadRules = ReadRules {
     limp_hu: false,
     near_all_in: true,
     multiway_raise_all_in: false,
+    nearest: false,
+    tiny_check: false,
+    small_folds: false,
+    tiny_folds: false,
 };
 
 struct Seats<P: WeakPlayers> {
@@ -181,6 +195,24 @@ fn on_the_tree<B: Bucketer>(game: &TableGame<B>, at: u32, hand: &State, action: 
         None => {
             let along = |a: Action| matches!(a, Action::Check | Action::Call);
             game.tree().actions(at).position(along).expect("staying in is on every menu")
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// This crate's own programs have nobody to seat, and a training that asks for weak seats is an error in them.
+    #[test]
+    fn a_program_without_weak_players_says_so() {
+        let ask = |chance, kinds: &str| {
+            let settings = WeakSeatsSettings { chance, kinds: kinds.into(), people: 1 };
+            asked_for(&settings).err().expect("nobody was brought")
+        };
+        assert!(ask(0.1, "GTDR").contains("has no weak players"));
+        for (chance, kinds) in [(0.0, "G"), (0.6, "G"), (f64::NAN, "G"), (0.1, ""), (0.1, "g")] {
+            assert!(ask(chance, kinds).contains("`training.weak_seats`: a c"), "{chance} {kinds}");
         }
     }
 }

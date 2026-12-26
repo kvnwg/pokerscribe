@@ -1,5 +1,7 @@
 # Weak seats: does it help to practise with real kinds of weak players? ($0)
 
+**What is on main and what isn't:** the weak seats are (`engine/crates/blueprint/src/weak_seats.rs`, `council/examples/practise.rs`). The free opponent of `PILOT2.md` isn't, nor are its tests: that code is on the branches `claude/trainer-average-1` and `claude/weak-seats-1`. `programs/lab.sh`, `programs/pair.sh` and `review/` were written for a checkout of `claude/weak-seats-1` and weren't tried on main.
+
 Started on 25 December 2026, 10:39 UTC. The question is the manager's. **VERDICT (13:35 UTC): none. No form passes the pilot's rule, so there is no reading and no big training with weak seats.** The other attackers are read too (15:11 UTC) and say the same. A second hundred of the council's sessions was never played; it could not have changed that. Nothing is launched and nothing is adopted by this. **One more try, with the cure that the review names, has its own page: `PILOT2.md`.**
 
 **Like you're five.** Our bot learns by playing against itself. Everybody at that table plays well, so it never learns what to do with somebody who plays badly. Now we sit down some bad players at the practice table. We don't tell the bot who they are. It has to notice.

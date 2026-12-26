@@ -4,10 +4,10 @@
 use std::path::PathBuf;
 
 use abstract_game::{
-    parse_table_menus, GameConfig, Limp, Menus, ShareSpec, Size, TableMenus, TableRules,
+    parse_table_menus, GameConfig, Goal, Limp, Menus, ShareSpec, Size, TableMenus, TableRules,
     TABLE_MENU_NAMES,
 };
-use cfr::{FreeOpponents, MccfrConfig, Sampling};
+use cfr::{MccfrConfig, Sampling};
 use serde::{Deserialize, Serialize};
 
 /// Blinds are 50 and 100 chips in every blueprint.
@@ -177,36 +177,67 @@ impl DenseSettings {
     }
 }
 
-/// Weak players at the practice table ([`crate::WeakSeats`]): each other seat is one with chance
-/// `chance` for a whole deal, of the council's `kinds` by their letters (`GTDR`), `seed` drawing
-/// the players.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+/// `training.tremble`: the others' hands tremble while the blueprint is trained ([`cfr::Tremble`]).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct WeakSeatsSettings {
-    pub kinds: String,
+pub struct TrembleSettings {
+    /// The chance that one of the others' moves is drawn evenly from all moves. Above 0, at most 0.5.
     pub chance: f64,
-    pub seed: u64,
+    /// Left out: the others really err. A number from 0 to 1: the game itself, nearly
+    /// ([`cfr::Tremble::corrected`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub corrected: Option<f64>,
 }
 
-impl WeakSeatsSettings {
-    /// A number that names these settings, for the checkpoint ([`cfr::Visitors::mark`]): FNV-1a
-    /// over all of them.
-    pub fn mark(&self) -> u64 {
-        let numbers = self.chance.to_bits().to_le_bytes().into_iter().chain(self.seed.to_le_bytes());
-        let eat = |h: u64, b: u8| (h ^ b as u64).wrapping_mul(0x100_0000_01b3);
-        self.kinds.bytes().chain(numbers).fold(0xcbf2_9ce4_8422_2325, eat)
+impl TrembleSettings {
+    pub fn check(&self) -> Result<(), String> {
+        if !(self.chance > 0.0 && self.chance <= 0.5) {
+            return Err(format!(
+                "`training.tremble`: a chance above 0 and at most 0.5, not {} (left out: no trembling)",
+                self.chance
+            ));
+        }
+        if self.corrected.is_some_and(|x| !(0.0..=1.0).contains(&x)) {
+            return Err("`training.tremble`: `corrected` is from 0 to 1".into());
+        }
+        Ok(())
     }
 }
 
-/// Free opponents with regrets of their own (`cfr::FreeOpponents`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+impl From<TrembleSettings> for cfr::Tremble {
+    fn from(t: TrembleSettings) -> cfr::Tremble {
+        cfr::Tremble {
+            chance: t.chance,
+            corrected: t.corrected,
+        }
+    }
+}
+
+/// `training.weak_seats`: some of the others are weak players while the blueprint is trained ([`crate::weak_seats`]).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct FreeOpponentsSettings {
-    /// Rounds of ours and of theirs a turn: `[1, 1]` for half and half.
-    pub turns: [u32; 2],
-    /// One of them at the table in a round of ours and copies of ours in the other seats, or
-    /// (`false`) one in every seat without a weak player.
-    pub alone: bool,
+pub struct WeakSeatsSettings {
+    /// The chance that one of the others is a weak player for a whole deal. Above 0, at most 0.5.
+    pub chance: f64,
+    /// Their kinds, a letter each (the council's `GTDR`).
+    pub kinds: String,
+    /// The seed that draws those who aren't in a file.
+    pub people: u64,
+}
+
+impl WeakSeatsSettings {
+    pub fn check(&self) -> Result<(), String> {
+        if !(self.chance > 0.0 && self.chance <= 0.5) {
+            return Err(format!(
+                "`training.weak_seats`: a chance above 0 and at most 0.5, not {} (left out: nobody is weak)",
+                self.chance
+            ));
+        }
+        if self.kinds.is_empty() || !self.kinds.bytes().all(|c| c.is_ascii_uppercase()) {
+            return Err(format!("`training.weak_seats`: a capital letter for each kind, not {:?}", self.kinds));
+        }
+        Ok(())
+    }
 }
 
 /// How the blueprint is trained: external-sampling MCCFR from the cfr crate, on the one hand
@@ -241,15 +272,43 @@ pub struct Training {
     /// when `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hands_per_deal: Option<u32>,
-    /// With `every_hand`: weak players at the practice table. Only a program that can seat them
-    /// trains such a run (`council`'s `practise`); `blueprint train` refuses it. Left out of the
-    /// JSON when `None`.
+    /// With `every_hand`: the others' hands tremble. A checkpoint doesn't record it, so a run's
+    /// `spec.json` and every line of its `log.jsonl` do, and a restart that says otherwise is
+    /// refused. Left out of the JSON when `None`: then nothing trembles, as before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tremble: Option<TrembleSettings>,
+    /// With `every_hand`: some of the others are weak players. As with `tremble`, a run keeps them and its records name
+    /// them. Left out of the JSON when `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub weak_seats: Option<WeakSeatsSettings>,
-    /// With `every_hand`: free opponents with regrets of their own. As much memory for regrets
-    /// again. Left out of the JSON when `None`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub free_opponents: Option<FreeOpponentsSettings>,
+    /// Everybody trains for this instead of for chips ([`abstract_game::Goal`]): a model of players who want the wrong
+    /// thing, never a strong file. Table runs only. Left out of the JSON when not set.
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "goal")]
+    pub goal: Option<Goal>,
+}
+
+/// A goal in a spec: its strengths by name, those of 0 left out (`{"curious": 0.3, "bored": 0.2}`).
+mod goal {
+    use std::collections::BTreeMap;
+
+    use abstract_game::Goal;
+    use serde::de::Error;
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    pub fn serialize<S: Serializer>(goal: &Option<Goal>, to: S) -> Result<S::Ok, S::Error> {
+        let named = goal.map(|g| Goal::NAMES.into_iter().zip(g.numbers()).filter(|x| x.1 != 0.0).collect::<BTreeMap<_, _>>());
+        named.serialize(to)
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(from: D) -> Result<Option<Goal>, D::Error> {
+        let Some(named) = Option::<BTreeMap<String, f64>>::deserialize(from)? else { return Ok(None) };
+        let mut x = [0.0; 8];
+        for (name, strength) in named {
+            let i = Goal::NAMES.iter().position(|n| *n == name);
+            x[i.ok_or_else(|| D::Error::custom(format!("goal: {name:?} is none of {}", Goal::NAMES.join(", "))))?] = strength;
+        }
+        Ok(Some(Goal::of_numbers(x)))
+    }
 }
 
 impl Default for Training {
@@ -266,8 +325,9 @@ impl Default for Training {
             dense: None,
             every_hand: false,
             hands_per_deal: None,
+            goal: None,
+            tremble: None,
             weak_seats: None,
-            free_opponents: None,
         }
     }
 }
@@ -302,23 +362,48 @@ impl Training {
                 return Err("`training.hands_per_deal` is at least 1".into());
             }
         }
-        if let Some(weak) = &self.weak_seats {
+        if let Some(tremble) = self.tremble {
             if !self.every_hand {
-                return Err("`training.weak_seats` needs `\"every_hand\": true`".into());
+                return Err("`training.tremble` needs `\"every_hand\": true`".into());
             }
-            if weak.kinds.is_empty() || !(weak.chance > 0.0 && weak.chance <= 1.0) {
-                return Err("`training.weak_seats` needs kinds, and a chance above 0 and at most 1".into());
-            }
+            tremble.check()?;
         }
-        if let Some(FreeOpponentsSettings { turns: [ours, theirs], .. }) = self.free_opponents {
-            if !self.every_hand {
-                return Err("`training.free_opponents` needs `\"every_hand\": true`".into());
+        if let Some(weak) = &self.weak_seats {
+            if !self.every_hand || self.tremble.is_some() {
+                return Err("`training.weak_seats` needs `\"every_hand\": true`, and nobody has tried it with `tremble`".into());
             }
-            if ours == 0 || theirs == 0 {
-                return Err("`training.free_opponents`: ours and theirs each have a turn".into());
+            weak.check()?;
+        }
+        if let Some(goal) = &self.goal {
+            if !table {
+                return Err("`training.goal` is for table runs only".into());
+            }
+            goal.check()?;
+            if goal.slip > 0.0 && !self.every_hand {
+                return Err("`training.goal`'s `slip` needs `\"every_hand\": true`".into());
+            }
+            if self.tremble.is_some() || self.weak_seats.is_some() {
+                return Err("nobody has tried `training.goal` with `tremble` or `weak_seats`".into());
             }
         }
         Ok(())
+    }
+
+    /// The settings of a best response to a file that was trained with these: the same regrets and
+    /// floor, no weighting or pruning yet. A response deals its one seat one hand, whichever way
+    /// the file was trained, so nothing of `every_hand` stays.
+    pub fn of_a_response(&self, seed: u64, threads: usize) -> Training {
+        Training {
+            seed,
+            threads,
+            linear: None,
+            pruning: None,
+            every_hand: false,
+            hands_per_deal: None,
+            tremble: None,
+            weak_seats: None,
+            ..self.clone()
+        }
     }
 
     /// The cfr crate's settings for this training.
@@ -332,10 +417,6 @@ impl Training {
         if let Some(hands) = self.hands_per_deal {
             cfg = cfg.hands_per_deal(hands);
         }
-        if let Some(FreeOpponentsSettings { turns: [ours, theirs], alone }) = self.free_opponents {
-            cfg = cfg.free_opponents(FreeOpponents { ours, theirs, alone });
-        }
-        cfg.visitors = self.weak_seats.as_ref().map(|w| w.mark());
         if let Some(scale) = self.compact_scale {
             cfg = cfg.compact(scale);
         }
@@ -855,11 +936,65 @@ mod tests {
         assert_eq!(serde_json::from_str::<Training>(&text).unwrap(), some);
         let none = read(r#", "hands_per_deal": 0"#).unwrap();
         assert!(none.check(true).unwrap_err().contains("at least 1"));
+        let response = some.of_a_response(7, 2);
+        response.check(true).unwrap();
+        assert_eq!((response.seed, response.threads), (7, 2));
+        assert_eq!(response.mccfr_config().hands_per_deal, None);
         let today = Training {
             every_hand: false,
             ..some
         };
         assert!(today.check(true).unwrap_err().contains("every_hand"));
+    }
+
+    #[test]
+    fn a_trembling_hand_is_in_the_json_only_when_asked_for_and_checked() {
+        let dense = r#"{"seed": 1, "threads": 4, "compact_scale": 100.0, "regret_floor": -3.1e6,
+            "linear": null, "pruning": null, "dense": {}, "every_hand": true"#;
+        let read = |rest: &str| serde_json::from_str::<Training>(&format!("{dense}{rest}}}"));
+        let without = read("").unwrap();
+        assert_eq!(without.tremble, None);
+        assert!(!serde_json::to_string(&without).unwrap().contains("tremble"));
+        for (text, corrected) in [
+            (r#", "tremble": {"chance": 0.02}"#, None),
+            (r#", "tremble": {"chance": 0.02, "corrected": 0.1}"#, Some(0.1)),
+        ] {
+            let with = read(text).unwrap();
+            with.check(true).unwrap();
+            let tremble = TrembleSettings { chance: 0.02, corrected };
+            assert_eq!(with.tremble, Some(tremble));
+            assert_eq!(cfr::Tremble::from(tremble), cfr::Tremble { chance: 0.02, corrected });
+            let back = serde_json::to_string(&with).unwrap();
+            assert_eq!(serde_json::from_str::<Training>(&back).unwrap(), with);
+            assert_eq!(back.contains("corrected"), corrected.is_some());
+            // The cfr crate's settings, which a checkpoint holds, don't know of it.
+            assert_eq!(with.mccfr_config(), without.mccfr_config());
+            // A best response to the file doesn't tremble.
+            assert_eq!(with.of_a_response(7, 2), without.of_a_response(7, 2));
+            let today = Training { every_hand: false, hands_per_deal: None, ..with };
+            assert!(today.check(true).unwrap_err().contains("every_hand"));
+        }
+        for bad in ["0.0", "0.51", "-0.1"] {
+            let t = read(&format!(r#", "tremble": {{"chance": {bad}}}"#)).unwrap();
+            assert!(t.check(true).unwrap_err().contains("above 0"), "{bad}");
+        }
+        let t = read(r#", "tremble": {"chance": 0.1, "corrected": 1.5}"#).unwrap();
+        assert!(t.check(true).unwrap_err().contains("from 0 to 1"));
+        // Words it doesn't know are refused: they would train another file than the one asked for.
+        assert!(read(r#", "tremble": {"chance": 0.1, "least": 0.1}"#).is_err());
+        assert!(read(r#", "tremble": 0.1"#).is_err());
+
+        // Weak seats, in the same way.
+        let weak = WeakSeatsSettings { chance: 0.1, kinds: "GTDR".into(), people: 7 };
+        let with = read(r#", "weak_seats": {"chance": 0.1, "kinds": "GTDR", "people": 7}"#).unwrap();
+        assert_eq!((&with.weak_seats, with.check(true)), (&Some(weak), Ok(())));
+        assert_eq!(with.of_a_response(1, 1).weak_seats, None);
+        assert!(!serde_json::to_string(&without).unwrap().contains("weak"));
+        let both = Training { tremble: Some(TrembleSettings { chance: 0.02, corrected: None }), ..with.clone() };
+        assert!(both.check(true).unwrap_err().contains("weak_seats"));
+        let bad = read(r#", "weak_seats": {"chance": 0, "kinds": "G", "people": 7}"#).unwrap();
+        assert!(bad.check(true).unwrap_err().contains("nobody is weak"));
+        assert!(read(r#", "weak_seats": {"chance": 0.1}"#).is_err());
     }
 
     /// Phase 10: antes and the rake. Without them a spec's JSON has neither field, so every

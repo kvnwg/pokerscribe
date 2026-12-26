@@ -4,7 +4,7 @@
 //!
 //! ```text
 //! faker --file 'FILE?tables=DIR&map=1' --council 'salt=1&home=seat&pays=0.06&credit=7.5' --how station|calls|stays|limps:N|formula|amateur|learned
-//!       --tables N --seed N [--sessions N] [--hands 300] [--fill 300] [--wise 1] [--strike fcpa6] [--threads 4] --out FILE
+//!       --tables N --seed N [--sessions N] [--hands 300] [--fill 300] [--wise 1] [--strike fcpa6] [--again 0] [--threads 4] --out FILE
 //! ```
 //!
 //! `--fill N`: they strike as soon as three councils are open and the account covers N hands, or all that are left. While striking they see
@@ -12,6 +12,9 @@
 //!
 //! `--wise 1`: they waste nothing. From the first strike on they never pay again. If the councils shut while the account still covers a
 //! hand, they limp until they open again and strike at once. If the account is empty, they play our file to the end.
+//!
+//! `--again N`: while they strike they look at the councils' notes again after every N hands. Without it they go on with what they saw at the start. It is
+//! for councils whose notes change much from hand to hand, such as those that fit models to a player (`pull=`).
 //!
 //! `--strike NAME`: another attacker than fcpa6 (`lbr6::config::Lbr6Config::named`), such as `fc6`, which never bets after the flop.
 //!
@@ -71,6 +74,9 @@ struct Faker {
     began: bool,
     now: Now,
     lbr6: Option<Box<dyn Player>>,
+    /// The hand at which they last looked at the notes, and after how many they look again; 0: never.
+    looked: u64,
+    again: u64,
     fill: f64,
     /// What a hand costs while all five councils think each other may be one.
     price: f64,
@@ -144,9 +150,9 @@ impl Player for Faker {
         let fill = if self.wise && self.began { 1.0 } else { self.fill };
         if open < MOST {
             self.lbr6 = None;
-        } else if self.lbr6.is_none() && hands >= left.min(fill) {
+        } else if self.lbr6.is_none() && hands >= left.min(fill) || self.lbr6.is_some() && self.number - self.looked == self.again {
             self.lbr6 = Some(self.look());
-            self.began = true;
+            (self.began, self.looked) = (true, self.number);
         }
         self.now = match self.wise {
             true if self.covered() >= left.min(fill) => Now::Limps,
@@ -179,7 +185,7 @@ fn main() {
     let get = |key: &str, usual: &'static str| args.get(key).copied().unwrap_or(usual);
     let number = |key: &str, usual: &'static str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
     let seed = number("seed", "0");
-    assert!([1_317_111..=1_317_200, 1_317_781..=1_317_800, 1_317_941..=1_317_980].iter().any(|x| x.contains(&seed)), "--seed: one of the council's");
+    assert!(council::is_ours(seed), "--seed: one of the council's");
     let tables = number("tables", "0");
     assert!((1_316_601..=1_316_700).contains(&tables), "--tables: a tuning seed");
     let how = get("how", "station").to_string();
@@ -211,6 +217,7 @@ fn main() {
     };
     let fill = number("fill", "300") as f64;
     let wise = number("wise", "0") == 1;
+    let again = number("again", "0");
     let strike = Lbr6Config::named(get("strike", "fcpa6")).expect("--strike: one of LBR6's settings");
     let price = {
         let options = Named::parse(&format!("{}{sep}{}", get("file", ""), named)).expect("opened before").options;
@@ -238,6 +245,8 @@ fn main() {
                 began: false,
                 now: Now::Acts,
                 lbr6: None,
+                looked: 0,
+                again,
                 fill,
                 price,
                 hands: config.hands,

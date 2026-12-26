@@ -1,0 +1,18 @@
+{"street":"preflop","question":"one group","microseconds":2.02,"questions":3000,"sum":196605000}
+{"street":"preflop","question":"all groups","microseconds":1.00,"questions":3000,"sum":16000173645}
+{"street":"flop","question":"one group","microseconds":2.02,"questions":3000,"sum":196605000}
+{"street":"flop","question":"all groups","microseconds":1.15,"questions":3000,"sum":5194959450}
+{"street":"turn","question":"one group","microseconds":1.33,"questions":3000,"sum":196605000}
+{"street":"turn","question":"all groups","microseconds":0.98,"questions":3000,"sum":5354668245}
+{"street":"river","question":"one group","microseconds":0.86,"questions":3000,"sum":196605000}
+{"street":"river","question":"all groups","microseconds":0.86,"questions":3000,"sum":5626572960}
+
+{"street":"preflop","question":"one group","microseconds":1.77,"questions":3000,"sum":196605000}
+{"street":"preflop","question":"all groups","microseconds":1.13,"questions":3000,"sum":16000173645}
+{"street":"flop","question":"one group","microseconds":1.96,"questions":3000,"sum":196605000}
+{"street":"flop","question":"all groups","microseconds":1.11,"questions":3000,"sum":5194959450}
+{"street":"turn","question":"one group","microseconds":1.27,"questions":3000,"sum":196605000}
+{"street":"turn","question":"all groups","microseconds":0.96,"questions":3000,"sum":5354668245}
+{"street":"river","question":"one group","microseconds":0.81,"questions":3000,"sum":196605000}
+{"street":"river","question":"all groups","microseconds":0.79,"questions":3000,"sum":5626572960}
+

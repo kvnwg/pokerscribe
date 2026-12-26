@@ -1,0 +1,15 @@
+off-tree-t2-1316402-23063-15: raises ['r4409', 'r4866']; a raise is best with 100% of the hands; loss today 2.45, fold or call 2.42, and all in 0.00, and every raise 0.00
+off-tree-t2-1316405-41635-21: raises ['r850']; a raise is best with 87% of the hands; loss today 0.24, fold or call 0.20, and all in 0.00, and every raise 0.00
+all-in-read-t2-1316405-116962-14: raises ['r4048', 'r5000', 'r6400', 'r7800', 'r9400']; a raise is best with 62% of the hands; loss today 0.98, fold or call 0.81, and all in 0.10, and every raise 0.00
+off-tree-r2-1316402-138998-15: raises ['r3142']; a raise is best with 50% of the hands; loss today 3.35, fold or call 3.34, and all in 0.00, and every raise 0.00
+all-in-read-r3-1316403-192964-15: raises ['r1684', 'r2100', 'r2713', 'r3325', 'r4550', 'r5775', 'r9900']; a raise is best with 1% of the hands; loss today 0.00, fold or call 0.00, and all in 0.00, and every raise 0.00
+off-tree-r2-1316405-13417-18: raises ['r2066']; a raise is best with 30% of the hands; loss today 0.92, fold or call 0.92, and all in 0.00, and every raise 0.00
+all-in-read-r2-1316402-137312-17: raises ['r3775', 'r4641', 'r5914', 'r7187', 'r9715']; a raise is best with 20% of the hands; loss today 2.22, fold or call 1.13, and all in 0.00, and every raise 0.00
+off-tree-r2-1316402-38912-15: raises ['r4763']; a raise is best with 81% of the hands; loss today 5.03, fold or call 4.87, and all in 0.00, and every raise 0.00
+off-tree-r3-1316405-150468-16: raises ['r3950']; a raise is best with 69% of the hands; loss today 3.71, fold or call 3.71, and all in 0.00, and every raise 0.00
+all-in-read-r3-1316402-156087-16: raises ['r9031']; a raise is best with 87% of the hands; loss today 6.89, fold or call 6.33, and all in 0.00, and every raise 0.00
+off-tree-r2-1316405-119729-16: raises ['r4146', 'r4306']; a raise is best with 49% of the hands; loss today 2.19, fold or call 2.19, and all in 0.00, and every raise 0.00
+off-tree-r2-1316405-140314-15: raises ['r4633', 'r4939']; a raise is best with 46% of the hands; loss today 4.23, fold or call 4.17, and all in 0.00, and every raise 0.00
+all-in-read-r3-1316402-28813-17: raises ['r6398', 'r7980', 'r9264']; a raise is best with 0% of the hands; loss today 0.02, fold or call 0.02, and all in 0.00, and every raise 0.00
+off-tree-r3-1316405-25076-20: raises ['r8057']; a raise is best with 9% of the hands; loss today 0.55, fold or call 0.50, and all in 0.00, and every raise 0.00
+bb/100: today 0.755 (0% less), fold or call 0.711 (6% less), and all in 0.008 (99% less), and every raise 0.000 (100% less)

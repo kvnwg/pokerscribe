@@ -4,11 +4,18 @@
 
 use std::sync::Arc;
 
-use blueprint::{WeakPlayers, WeakSeats, WeakSeatsSettings};
+use blueprint::{AtTheTable, WeakPlayers, WeakSeats, WeakSeatsSettings};
 use nlhe::{Action, State};
 
 use crate::dice::Dice;
 use crate::models::{library, Kind, Memo, Model};
+
+/// The council's weak players for a training that asks for them (`training.weak_seats`): a program's
+/// [`blueprint::weak_seats::bring`].
+pub fn weak_seats(settings: &WeakSeatsSettings) -> Result<AtTheTable, String> {
+    let people = Population::parse(&settings.kinds, settings.people)?;
+    Ok(Arc::new(WeakSeats::new(Arc::new(people), settings.chance)))
+}
 
 /// Weak players of some kinds.
 pub struct Population {
@@ -20,10 +27,10 @@ pub struct Population {
 const EACH: u32 = 1 << 16;
 
 impl Population {
-    /// The players of these kinds. `seed` draws the invented ones and the amateurs.
+    /// The players of these kinds, each one of [`Kind::ALL`]. `seed` draws the invented ones and the amateurs.
     pub fn new(kinds: &[Kind], seed: u64) -> Population {
         assert!(!kinds.is_empty(), "a population of nobody");
-        let models = library(kinds, seed);
+        let models = library(kinds, seed, None);
         assert!(models.iter().all(|m| !m.is_empty() && m.len() < EACH as usize));
         Population { kinds: kinds.to_vec(), models }
     }
@@ -32,7 +39,8 @@ impl Population {
     pub fn parse(letters: &str, seed: u64) -> Result<Population, String> {
         let mut kinds = Vec::new();
         for letter in letters.chars() {
-            let kind = Kind::of_letter(letter).ok_or(format!("{letter}: a kind is G, T, D or R"))?;
+            let known = Kind::of_letter(letter).filter(|k| Kind::ALL.contains(k)); // the single people and those with a wrong goal need files of their own
+            let kind = known.ok_or(format!("{letter}: a kind is G, T, D or R"))?;
             if kinds.contains(&kind) {
                 return Err(format!("{letters}: {letter} twice"));
             }
@@ -52,13 +60,6 @@ impl Population {
     pub fn model(&self, who: u32) -> &Model {
         &self.models[(who / EACH) as usize][(who % EACH) as usize]
     }
-}
-
-/// The weak seats of a spec (`training.weak_seats`), to be set on its solver
-/// (`cfr::Mccfr::set_visitors`).
-pub fn seats(of: &WeakSeatsSettings) -> Result<WeakSeats<Population>, String> {
-    let people = Population::parse(&of.kinds, of.seed)?;
-    Ok(WeakSeats::new(Arc::new(people), of.chance).marked(of.mark()))
 }
 
 impl WeakPlayers for Population {

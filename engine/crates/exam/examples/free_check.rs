@@ -5,14 +5,12 @@
 //!
 //! ```text
 //! cargo run --release -p exam --example free_check -- --files a=A.bps,b=B.bps --tables DIR \
-//!     --at TABLE --seed N --sessions N [--first 0] [--hands 300] [--threads 4]
+//!     --at TABLE --seed N --sessions N [--hands 300] [--threads 4]
 //! ```
 //!
 //! TABLE is one of
 //! - a tuning table of the simulator (`mixed`, `stations`, ...; a held-out one is refused);
 //! - `formula`, `amateur` or `learned`: the exam's weak kinds, on a tuning seed only;
-//! - `folk`: invented people made of single real ones (`engine/crates/folk`), on one of their open seeds;
-//! - `gut`: the weak players who go by feeling (`engine/crates/gut`), on a tuning seed of the exam's;
 //! - `odd:FILE.bps`: five copies of a file whose bets and raises are resized to 0.4 to 2.3 times
 //!   what it meant, so nearly all of them are off everybody's menu;
 //! - `bots:NAME`: five copies of a built-in test bot (`minraise`, `raise`, `jam`, ...).
@@ -85,7 +83,6 @@ fn main() -> Result<(), String> {
     let config = SessionConfig {
         hands: number("--hands", 300)? as u32,
         threads: number("--threads", 4)? as usize,
-        first: number("--first", 0)?,
         ..SessionConfig::new(seed, number("--sessions", 1)?)
     };
 
@@ -121,14 +118,8 @@ fn main() -> Result<(), String> {
         None
     };
     let kind = exam::Kind::named(&at);
-    let (folk, gut) = (at == "folk", at == "gut");
-    if folk && !matches!(folk::Range::of(seed), Ok(folk::Range::Tuning)) {
-        return Err(format!("seed {seed}: a free check meets the folk on their open seeds only"));
-    }
-    if fixed.is_none() && !folk {
-        if !gut {
-            kind.ok_or(format!("no table is called {at}"))?;
-        }
+    if fixed.is_none() {
+        kind.ok_or(format!("no table is called {at}"))?;
         if !matches!(exam::Range::of(seed), Ok(exam::Range::Tuning)) {
             return Err(format!(
                 "seed {seed}: a free check plays the exam's kinds on tuning seeds only"
@@ -137,8 +128,6 @@ fn main() -> Result<(), String> {
     }
     let others = |s: u64| match &fixed {
         Some(table) => table.clone(),
-        None if folk => folk::table(seed, s).expect("the seed was checked"),
-        None if gut => gut::table(seed, s),
         None => exam::table(kind.expect("checked"), seed, s).expect("the seed was checked"),
     };
 

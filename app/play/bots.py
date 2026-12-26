@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import random
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional, Tuple
@@ -12,6 +13,9 @@ from app.config.settings import app_data_dir
 READ = "read=never-all-in+near-all-in"
 # The safer council, as it was frozen (docs/research/runs/council/FROZEN_PAYS.md). A test holds the two together.
 COUNCIL = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5"
+# How the bot that thinks looks ahead: `full` of docs/research/runs/search_road/PLAN.md. A test holds it and the one the measurements use together.
+SEARCH = "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2"
+BOTH = "both:"
 OUTSIDE = "plcp:"
 
 # The weak players come from the exam's tuning tables. The others are held out: nobody may get to know them.
@@ -24,7 +28,12 @@ WEAK = {
 
 # Chairs around the table besides the person's.
 OTHERS = 5
-MAKE = "./tools/play/make_bot.sh"
+# What a person types in PokerScribe's folder: where, for the engine part, for a small bot, and to start. On Windows one
+# script does all of it, whatever is still missing.
+if sys.platform.startswith("win"):
+    TERMINAL, ENGINE, MAKE, START = "PowerShell", r".\play_windows.cmd", r".\play_windows.cmd -NewBot", r".\play_windows.cmd"
+else:
+    TERMINAL, ENGINE, MAKE, START = "the Terminal", "./tools/play/setup_engine.sh", "./tools/play/make_bot.sh", "./run_mac.sh --play"
 
 
 @dataclass(frozen=True)
@@ -38,6 +47,8 @@ class Lineup:
 LINEUPS = [
     Lineup("council", "Our bot with the council",
            "Our strategy file, and on top of it the council. It watches how you play and uses it.", True),
+    Lineup("both", "Our bot, council and thinking",
+           "The council, and where it has nothing to say the bot thinks the hand through. Slower, and still being tested.", True),
     Lineup("file", "Our bot alone", "Only the strategy file. It plays the same against everybody.", True),
     *(Lineup(kind, title, about, False) for kind, (title, about) in WEAK.items()),
     Lineup("mix", "A mix", "Two of our bots with the council, and one weak player of each kind.", True),
@@ -52,12 +63,15 @@ class Strategy:
     council: str
     alone: str
     label: str
+    both: str = ""  # with the council on top and thinking below it; empty for a file that isn't ours
 
     @classmethod
     def of(cls, text: str) -> "Strategy":
         """From what a person gives: a file, FILE.bps?tables=DIR, plcp:FILE?tables=DIR, blueprint:FILE?..., or a whole
-        name council:FILE?... (then that very council plays)."""
+        name council:FILE?... (then that very council plays), or both:council:FILE?...|... (then that very bot thinks)."""
         text = text.strip()
+        thinks = text if text.startswith(BOTH) else None
+        text = text.removeprefix(BOTH).partition("|")[0]
         whole = text if text.startswith("council:") else None
         rest = text.removeprefix("council:").removeprefix("blueprint:")
         path, _, options = rest.partition("?")
@@ -76,7 +90,8 @@ class Strategy:
         read = [] if outside else [f"read={given['read']}" if "read" in given else READ]
         alone = name() if outside else "blueprint:" + name(*read, "map=1")
         council = whole or "council:" + name(*read, "map=1", COUNCIL)
-        return cls(council, alone, file.name)
+        both = thinks or ("" if outside else f"{BOTH}{council}|over:{SEARCH}@{alone}")
+        return cls(council, alone, file.name, both)
 
     @property
     def file(self) -> Path:
@@ -126,6 +141,10 @@ def table(key: str, strategy: Optional[Strategy], dice: random.Random) -> List[C
         return [Chair(f"{key}:{seed}/{number}#{k}", WEAK[key][0].split(", ")[1]) for k in range(OTHERS)]
     if strategy is None:
         raise ValueError("this table needs a strategy file")
+    if key == "both":
+        if not strategy.both:
+            raise ValueError("this strategy file isn't one of ours: only ours can be played by the bot that thinks")
+        return [Chair(strategy.both, "our bot, thinking")] * OTHERS
     council, alone = Chair(strategy.council, "our bot, council"), Chair(strategy.alone, "our bot")
     if key == "mix":
         five = [council, council, *(weak(kind, k) for k, kind in enumerate(WEAK))]
@@ -134,8 +153,13 @@ def table(key: str, strategy: Optional[Strategy], dice: random.Random) -> List[C
     return [council if key == "council" else alone] * OTHERS
 
 
+def can_sit(key: str, strategy: Optional[Strategy]) -> bool:
+    """Whether this table can be played with this file. Only one of ours can be thought through."""
+    return not BY_KEY[key].needs_file or (strategy is not None and (key != "both" or bool(strategy.both)))
+
+
 def adviser(key: str, strategy: Optional[Strategy]) -> Optional[str]:
     """Who answers "What would our bot do here?": the bot at the table, and the council at a table of weak players."""
     if strategy is None:
         return None
-    return strategy.alone if key == "file" else strategy.council
+    return {"file": strategy.alone, "both": strategy.both}.get(key) or strategy.council

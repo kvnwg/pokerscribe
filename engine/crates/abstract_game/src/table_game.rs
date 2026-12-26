@@ -16,12 +16,13 @@ use cfr::{Action, Game, InfoKey, Node, Rng};
 use nlhe::{Action as Play, Card, Chips, HandRanker, Rake, State, Street, MAX_PLAYERS};
 
 use crate::bucket::Bucketer;
+use crate::goal::{Goal, Way};
 use crate::hands::BoardRows;
 use crate::ranker::EvalRanker;
 use crate::share::{GroupMap, GroupShape, ShareError, ShareSpec};
 use crate::size::TreeSize;
 use crate::table::{
-    count_table, start_key, table_root_with_ante, Line, Offers, StartKey, TableMenus, TableSize,
+    count_meeting, table_root_with_ante, Line, Meeting, MeetingKey, Offers, TableMenus, TableSize,
 };
 
 /// Flag in an edge's target: the action ends the hand.
@@ -72,6 +73,17 @@ pub struct Ending {
     pub rake: Chips,
 }
 
+impl Ending {
+    /// How the hand ended for `player`.
+    pub fn way(&self, player: usize) -> Way {
+        match (self.contenders >> player & 1, self.contenders.count_ones()) {
+            (0, _) => Way::Folded,
+            (_, 1) => Way::Alone,
+            _ => Way::Shown,
+        }
+    }
+}
+
 /// What a table game adds to the bets: antes and the rake (Phase 10). The default is
 /// neither, today's game.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -99,19 +111,38 @@ impl TableTree {
     /// [`TableTree::build`] with the house taking `rake` at every ending: the same decision
     /// points and actions, numbered the same. With [`Rake::NONE`] it is `build`.
     pub fn build_raked(root: &State, menus: &impl Offers, rake: &Rake) -> TableTree {
+        TableTree::build_meeting(root, menus, rake, Meeting::of(menus, false))
+    }
+
+    /// The tree of a game that shares its storage after the flop ([`crate::GroupMap::build`]).
+    /// Without [`crate::Limp::Merged`] it is [`TableTree::build_raked`]'s. With it, that tree
+    /// lets limp lines meet at the flop whoever raised last, which the groups must keep apart;
+    /// here all lines, limped or not, meet that reach the same state with the same last raiser.
+    pub fn build_for_sharing(root: &State, menus: &impl Offers, rake: &Rake) -> TableTree {
+        TableTree::build_meeting(root, menus, rake, Meeting::of(menus, true))
+    }
+
+    fn build_meeting(
+        root: &State,
+        menus: &impl Offers,
+        rake: &Rake,
+        meeting: Meeting,
+    ) -> TableTree {
         let mut tree = TableTree::default();
         let mut known = HashMap::new();
-        let mut merged = HashMap::new();
+        let mut met = HashMap::new();
         if !root.is_terminal() {
-            tree.grow(root, menus, rake, &mut known, Line::default(), &mut merged);
+            let line = Line::default();
+            tree.grow(root, menus, rake, &mut known, line, meeting, &mut met);
         }
         tree
     }
 
-    /// Builds the tree below `state`. With [`crate::Limp::Merged`], `merged` holds the first
-    /// decision point of each limp line's flop start built so far, and a limp line reaching
-    /// the same start again leads there (the tree is then a graph, numbered depth first
-    /// along the first line to reach each node).
+    /// Builds the tree below `state`. Where lines meet ([`Meeting`]), `met` holds the first
+    /// decision point of each such flop start built so far, and a line reaching the same start
+    /// again leads there (the tree is then a graph, numbered depth first along the first line
+    /// to reach each node).
+    #[allow(clippy::too_many_arguments)]
     fn grow(
         &mut self,
         state: &State,
@@ -119,7 +150,8 @@ impl TableTree {
         rake: &Rake,
         known: &mut HashMap<Ending, u32>,
         line: Line,
-        merged: &mut HashMap<StartKey, u32>,
+        meeting: Meeting,
+        met: &mut HashMap<MeetingKey, u32>,
     ) -> u32 {
         let Some(player) = state.current_player() else {
             let n = state.num_players();
@@ -157,24 +189,21 @@ impl TableTree {
                 .iter()
                 .map(|&action| TableEdge { action, target: 0 }),
         );
-        let merge = menus.merges_limp_lines();
         for (i, &action) in actions.iter().enumerate() {
             let mut next = state.clone();
             next.apply(action)
                 .expect("the menus only offer legal actions");
             let next_line = line.after(state, action);
-            self.edges[first + i].target = if merge && Line::merges_at(next_line, state, &next) {
-                let key = start_key(&next);
-                match merged.get(&key) {
-                    Some(&shared) => shared,
-                    None => {
-                        let fresh = self.grow(&next, menus, rake, known, next_line, merged);
-                        merged.insert(key, fresh);
-                        fresh
+            let key = Line::meets_at(next_line, meeting, state, &next);
+            self.edges[first + i].target = match key.and_then(|key| met.get(&key)) {
+                Some(&there) => there,
+                None => {
+                    let fresh = self.grow(&next, menus, rake, known, next_line, meeting, met);
+                    if let Some(key) = key {
+                        met.insert(key, fresh);
                     }
+                    fresh
                 }
-            } else {
-                self.grow(&next, menus, rake, known, next_line, merged)
             };
         }
         id
@@ -498,8 +527,12 @@ pub struct TableGame<B> {
     /// Shared storage ([`crate::share`]): `None` is the unshared game, every decision point its
     /// own group with the group id its node id.
     groups: Option<Arc<GroupMap>>,
+    /// How lines meet in `tree`.
+    meeting: Meeting,
     /// Every hand's bucket on every board, for the every-hand trainer ([`crate::hands`]).
     rows: Option<Arc<BoardRows>>,
+    /// What the players want instead of chips ([`crate::goal`]); `None`: chips.
+    goal: Option<Goal>,
 }
 
 impl<B: Bucketer> TableGame<B> {
@@ -531,6 +564,49 @@ impl<B: Bucketer> TableGame<B> {
         bucketer: B,
         max_decisions: usize,
     ) -> Result<Self, TableError> {
+        let meeting = Meeting::of(menus, false);
+        Self::with_meeting(
+            players,
+            stack_bb,
+            rules,
+            menus,
+            bucketer,
+            max_decisions,
+            meeting,
+        )
+    }
+
+    /// [`TableGame::with_rules`] for a game that [`TableGame::shared`] is asked of next: the
+    /// tree is the one it needs from the start ([`TableTree::build_for_sharing`]).
+    pub fn for_sharing(
+        players: usize,
+        stack_bb: u32,
+        rules: TableRules,
+        menus: &TableMenus,
+        bucketer: B,
+        max_decisions: usize,
+    ) -> Result<Self, TableError> {
+        let meeting = Meeting::of(menus, true);
+        Self::with_meeting(
+            players,
+            stack_bb,
+            rules,
+            menus,
+            bucketer,
+            max_decisions,
+            meeting,
+        )
+    }
+
+    fn with_meeting(
+        players: usize,
+        stack_bb: u32,
+        rules: TableRules,
+        menus: &TableMenus,
+        bucketer: B,
+        max_decisions: usize,
+        meeting: Meeting,
+    ) -> Result<Self, TableError> {
         if !(2..=MAX_PLAYERS).contains(&players) || !rules.rake.is_valid() {
             return Err(TableError::Table);
         }
@@ -539,7 +615,7 @@ impl<B: Bucketer> TableGame<B> {
         if root.is_terminal() {
             return Err(TableError::Table);
         }
-        let size = count_table(&root, menus);
+        let size = count_meeting(&root, menus, meeting);
         let decisions = size.tree.decision_points();
         if decisions > max_decisions.min(END as usize) as u128 {
             return Err(TableError::TooLarge {
@@ -547,7 +623,7 @@ impl<B: Bucketer> TableGame<B> {
                 limit: max_decisions,
             });
         }
-        let tree = TableTree::build_raked(&root, menus, &rules.rake);
+        let tree = TableTree::build_meeting(&root, menus, &rules.rake, meeting);
         debug_assert_eq!(tree.len() as u128, decisions);
         let streets = size.tree.last_street().map_or(0, |s| s.index() + 1);
         Ok(TableGame {
@@ -560,7 +636,9 @@ impl<B: Bucketer> TableGame<B> {
             bucketer,
             streets,
             groups: None,
+            meeting,
             rows: None,
+            goal: None,
         })
     }
 
@@ -575,11 +653,30 @@ impl<B: Bucketer> TableGame<B> {
         self.rows.as_ref()
     }
 
+    /// The same game with everybody trained for `goal` instead of for chips: only what an
+    /// ending pays changes, in both ways of training ([`crate::hands`] too).
+    pub fn with_goal(mut self, goal: Goal) -> Self {
+        self.goal = Some(goal);
+        self
+    }
+
+    pub fn goal(&self) -> Option<&Goal> {
+        self.goal.as_ref()
+    }
+
     /// The game with its postflop decision points shared by `spec` (design B's E4a; part 2
-    /// builds the map, [`GroupMap::build`]). Refused for [`crate::Limp::Merged`].
-    pub fn shared(self, spec: &ShareSpec) -> Result<Self, ShareError> {
+    /// builds the map, [`GroupMap::build`]). With [`crate::Limp::Merged`] the tree becomes
+    /// [`TableTree::build_for_sharing`]'s, if it isn't yet ([`TableGame::for_sharing`]).
+    pub fn shared(mut self, spec: &ShareSpec) -> Result<Self, ShareError> {
         let root = table_root_with_ante(self.players, self.stack_bb, self.rules.ante)
             .expect("the game's table was checked when it was built");
+        let meeting = Meeting::of(&self.menus, true);
+        if self.meeting != meeting {
+            self.tree = TableTree::default();
+            self.tree = TableTree::build_meeting(&root, &self.menus, &self.rules.rake, meeting);
+            self.size = count_meeting(&root, &self.menus, meeting);
+            self.meeting = meeting;
+        }
         let map = GroupMap::build(&self.tree, &root, &self.menus, spec)?;
         self.with_group_map(map)
     }
@@ -948,7 +1045,11 @@ impl<B: Bucketer> Game for TableGame<B> {
             _ => self.ranks_of(state),
         };
         let won = winnings_of(ending, self.players, &ranks, player);
-        (won as f64 - ending.committed[player] as f64) / 100.0
+        let won = (won as f64 - ending.committed[player] as f64) / 100.0;
+        match &self.goal {
+            None => won,
+            Some(goal) => goal.feels(won, ending.way(player)),
+        }
     }
 
     fn prune_exempt(&self, state: &TableState) -> bool {

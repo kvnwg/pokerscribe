@@ -9,6 +9,10 @@ publish = false
 name = "small-bot"
 path = "src/bin/small_bot.rs"
 
+[[bin]]
+name = "watch-record"
+path = "src/bin/watch_record.rs"
+
 [dependencies]
 abstraction = { path = "../abstraction" }
 arena = { path = "../arena" }
@@ -17,6 +21,7 @@ cfr = { path = "../cfr" }
 council = { path = "../council" }
 eval = { path = "../eval" }
 exam = { path = "../exam" }
+folk = { path = "../folk" }
 lbr = { path = "../lbr" }
 nlhe = { path = "../nlhe", features = ["eval"] }
 outside = { path = "../outside" }

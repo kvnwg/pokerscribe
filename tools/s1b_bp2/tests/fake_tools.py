@@ -274,7 +274,7 @@ def lbr6(argv):
                                + 0.5 * unit("own", seed, dl, settings, target))
             w.writerow([dl, 6, 6 * per, 6 * per, 6 * per, 3])
     report = {"settings": {"name": settings, "streets": [], "equity": "all-in"},
-              "against": [o["against"]], "plays": o.get("play"), "players": int(o["players"]),
+              "against": [o["against"]], "plays": o.get("play", None if settings == "wide-t" else o["against"]), "players": int(o["players"]),
               "deals": deals, "hands": 6 * deals, "replays_per_deal": 6, "stack_bb": 100.0,
               "rake": None, "seed": seed, "threads": int(o["threads"]),
               "illegal_lbr6": illegal("lbr6", seed, first), "illegal_opponents": 0}
@@ -436,7 +436,15 @@ def cargo(argv):
     return 0
 
 
+def leave(status):
+    """Ends the program at once. The real trainer hears a stop to its last moment. Python lets go of SIGTERM while it shuts
+    down, and a stop that came just then ended a stand-in with -15 instead of its status."""
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(status or 0)
+
+
 if __name__ == "__main__":
     name = os.path.basename(sys.argv[0])
-    sys.exit({"blueprint": blueprint, "lbr6": lbr6, "compare.py": compare, "search": search,
-              "cargo": cargo}[name](sys.argv[1:]) or 0)
+    leave({"blueprint": blueprint, "lbr6": lbr6, "compare.py": compare, "search": search,
+           "cargo": cargo}[name](sys.argv[1:]))

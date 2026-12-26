@@ -10,9 +10,9 @@
 | --- | --- | --- |
 | `claude/council-room-1` | 10174e0f, finished | How much is left at weak tables, and which step leaves it. The four kinds may vote instead of agree, as a trial only |
 | `claude/outside-small-1` | 47a63c14, finished | The outside bot's file in 4.2 GB instead of 28.3, every answer the same |
-| `claude/outside-base-1` | 9aa5ac05, still running | Can the new council be milked? `strike`, and `trap6`, an attacker who waits |
-| `claude/better-reading-1` | 28a8f0d3, still running | Models that are corrected to a player during a session, as a trial only. The repeat on fresh cards did not pass |
-| `claude/trainer-average-1` | ceca9215, still running | Can a training go on from a strategy file alone? |
+| `claude/outside-base-1` | 1f0fab3b, still running | Can the new council be milked? `strike`, and `trap6`, an attacker who waits |
+| `claude/better-reading-1` | 2d518eee, still running | Models that are corrected to a player during a session, as a trial only. Without caution the repeat on fresh cards didn't pass; with today's caution the lead was repeated |
+| `claude/trainer-average-1` | a7f4f2f4, still running | Can a training go on from a strategy file alone? |
 | `claude/trap-on-b-1` | 96ef298c, read | `trap6` against the safer council on the outside bot's file: exactly on the line. Pages only |
 
 ## The frozen council still plays its very hands
@@ -45,6 +45,7 @@ Read as somebody who hadn't seen the code: what could change play with the new w
 4. **`exam_play` takes a table called "loose".** It is no table of the exam and takes tuning seeds only.
 5. **Two new style hints of clippy,** in a test of `small.rs` and in `bits.rs`. Main has many of that kind.
 6. **Older than these branches:** the tests in `tools/big_tree`, `tools/hands_file` and `tools/many_cores` aren't in `pytest.ini`, so GitHub never runs them.
+7. **The lab build of `runs/council/room_safety/` can't be made from the merged code.** Its patch `softer.diff` changes the same lines as `claude/better-reading-1`. It works from its own branch at 1f0fab3b, so its running tests aren't touched. Whoever repeats them later must start there.
 
 **Read and found right:** the frozen way of weighing is the same arithmetic (`margin` 1, the usual number of deals). The new step in `models.rs` rolls its dice in the same order. The exam's weak players are drawn from the same dice. The reader of the outside bot asks the same keys.
 
@@ -55,9 +56,9 @@ Read as somebody who hadn't seen the code: what could change play with the new w
 | All Rust tests that `rust.yml` runs | 1,365 passed, none failed. 51 slow ones left out, as there |
 | All Python tests that `python.yml` runs | 2,966 ran and passed, none skipped (Python 3.13) |
 | The 14 tables again | the same to the last digit |
-| Seeds | 9,729 uses, none outside its allocation |
+| Seeds | 9,712 uses, none outside its allocation |
 | clippy | two new style hints, nothing else (see above) |
 
-- **Both test runs are from 25 December, 06:17 to 06:52 UTC,** with everything in the table above except the last push of `claude/better-reading-1`. That push changes pages, one reading program and its test, and no engine code. Its tests ran again afterwards and the mark is the same.
+- **Both test runs are from 25 December, 06:17 to 06:52 UTC,** with every branch as it stood then. Later pushes (`claude/better-reading-1` twice, `claude/outside-base-1` and `claude/trainer-average-1` once) changed pages, two reading programs and their tests, and no engine code. The tests in `tools/council` and those of the seeds ran again afterwards, and the mark is the same.
 - **Not run here:** the slow Rust tests and Python 3.12. GitHub runs 3.12 on the pull request, and the slow ones at night.
 - **Formatting:** main isn't formatted by `rustfmt` throughout, and GitHub's checks run neither `rustfmt` nor clippy. Nothing was reformatted.

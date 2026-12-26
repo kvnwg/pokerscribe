@@ -1,0 +1,26 @@
+
+== F by the pot, bits a decision, formula: 24, amateur: 24, learned: 24 sessions
+the strangers  | formula  0.614 ± 0.026 | amateur  0.452 ± 0.016 | learned  0.458 ± 0.025 | together  0.508 ± 0.013
+G alone        | formula                  | amateur  0.491 ± 0.031 | learned  0.433 ± 0.028
+T alone        | formula  0.825 ± 0.031 | amateur  0.620 ± 0.021 | learned                 
+D alone        | formula  0.739 ± 0.045 | amateur  0.607 ± 0.036 | learned                 
+R alone        | formula  0.784 ± 0.053 | amateur                  | learned  0.516 ± 0.033
+W alone        | formula  1.349 ± 0.060 | amateur  1.078 ± 0.059 | learned  0.717 ± 0.054 | together  1.048 ± 0.034
++W             | formula +0.0301 ± 0.0080 | amateur +0.0279 ± 0.0060 | learned -0.0802 ± 0.0273 | together -0.0074 ± 0.0097
++G             | formula                  | amateur -0.0836 ± 0.0092 | learned -0.0581 ± 0.0322
++T             | formula -0.0266 ± 0.0175 | amateur -0.0049 ± 0.0146 | learned                 
++D             | formula -0.0964 ± 0.0196 | amateur -0.0073 ± 0.0063 | learned                 
++R             | formula -0.0677 ± 0.0144 | amateur                  | learned +0.0242 ± 0.0088
+
+== P in the hand, bits a decision, formula: 24, amateur: 24, learned: 24 sessions
+the strangers  | formula  0.589 ± 0.031 | amateur  0.447 ± 0.014 | learned  0.434 ± 0.045 | together  0.490 ± 0.019
+G alone        | formula                  | amateur  0.460 ± 0.025 | learned  0.415 ± 0.043
+T alone        | formula  0.809 ± 0.037 | amateur  0.656 ± 0.024 | learned                 
+D alone        | formula  0.733 ± 0.046 | amateur  0.529 ± 0.025 | learned                 
+R alone        | formula  0.773 ± 0.065 | amateur                  | learned  0.542 ± 0.052
+W alone        | formula  1.396 ± 0.064 | amateur  1.010 ± 0.071 | learned  0.613 ± 0.052 | together  1.006 ± 0.036
++W             | formula +0.0437 ± 0.0073 | amateur +0.0341 ± 0.0082 | learned -0.0995 ± 0.0389 | together -0.0072 ± 0.0135
++G             | formula                  | amateur -0.0694 ± 0.0083 | learned -0.1087 ± 0.0410
++T             | formula -0.0298 ± 0.0199 | amateur +0.0256 ± 0.0063 | learned                 
++D             | formula -0.0768 ± 0.0190 | amateur -0.0290 ± 0.0092 | learned                 
++R             | formula -0.0780 ± 0.0156 | amateur                  | learned +0.0183 ± 0.0109

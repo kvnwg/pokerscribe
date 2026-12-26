@@ -7,14 +7,13 @@
 # Other questions by the same command: OPT (the searcher everything is held against), ALSO and TOLD (other searchers; TOLD know the others' real hands), ARMS
 # (the guesses, all with OPT), LIBRARY, SOLVER, ATTACK=1 (what an attacker wins, worked out exactly), SEED, LABEL.
 set -euo pipefail
-D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../../.." && pwd); BASE=0818f0ca8; SEED=${SEED:-1319202}
+D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../../.." && pwd); SEED=${SEED:-1319202}
 FILE=$(realpath "$1") TABLES=$(realpath "$2") OTHERS=$3; mkdir -p "$4"; OUT=$(cd "$4" && pwd) COUNT=${5:-600} FIRST=${6:-0} T=${T:-$(nproc)}
 READ="read=never-all-in+near-all-in"; NAME="blueprint:$FILE?tables=$TABLES&$READ&map=1"
 case $OTHERS in outside:*) IFS=: read -r _ b g <<< "$OTHERS"; OTHERS="strong:plcp:$(realpath "$b")?tables=$(realpath "$g")"; TAG=outside;; *) TAG=$(echo "$OTHERS" | tr -c 'a-z0-9\n' -);; esac
-SUM=$(sha256sum "$D/strong_guess.patch" | cut -c1-8); BIN=$OUT/truth-$SUM
-[ -x "$BIN" ] || { S=$OUT/src; rm -rf "$S"; mkdir -p "$S"; git -C "$ROOT" cat-file -e $BASE 2> /dev/null || git -C "$ROOT" fetch -q origin claude/search-road-1
-  git -C "$ROOT" archive $BASE engine data | tar x -C "$S"; patch -s -p1 -d "$S" < "$D/strong_guess.patch"
-  (cd "$S/engine" && CARGO_TARGET_DIR=$OUT/target cargo build --release -p exam --example truth); cp "$OUT/target/release/examples/truth" "$BIN"; }
+# The engine of the checkout this script stands in, built once for each state of it.
+SUM=$(git -C "$ROOT" rev-parse HEAD:engine | cut -c1-8); BIN=$OUT/truth-$SUM
+[ -x "$BIN" ] || { (cd "$ROOT/engine" && CARGO_TARGET_DIR=$OUT/target cargo build --release -p exam --example truth); cp "$OUT/target/release/examples/truth" "$BIN"; }
 ARMS=${ARMS:-$(python3 "$D/read.py" arms)}
 read -ra LIST <<< "$ARMS"; OPT=${OPT:-"streets=river&blind=0.2"} ALSO=${ALSO:-} TOLD=${TOLD:-}
 read -ra MORE <<< "${ALSO:+also $ALSO} ${TOLD:+told $TOLD} ${LIBRARY:+library $LIBRARY} ${SOLVER:+solver $SOLVER}"; FIRSTLY=(${ATTACK:+attack})

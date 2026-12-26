@@ -32,4 +32,4 @@ HOLDS  3. a stranger among five of it below +0.4 (rounds)
 THE FORM FAILS
 
 Without a trembling hand, the four pairs: fcpa6 wins +41.73 ± 0.79, off6 wins +61.41 ± 0.83
-With the council on both, 4 pairs: gap +2.94 ± 0.61; the council adds +0.57 ± 0.59 more to it
+With the council on both, 2 pairs: gap +3.14 ± 0.94; the council adds +0.53 ± 0.91 more to it

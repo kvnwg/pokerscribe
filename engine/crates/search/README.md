@@ -337,6 +337,22 @@ instead of reading them into memory (`blueprint::Load`, `LeafTables::open_as`,
   split into private memory and mapped pages) to their reports.
 - From Python: `search:<file>?map=1` (the py crate's README).
 
+### Leaf values on the spot, without tables (`live.rs`, off by default)
+
+`live=98/8/s60` in a `search6:` name works the flop's leaf values out while the searcher thinks, and opens no leaf tables. It draws 98 turn and river cards for the real flop, lets every hand of
+the one player meet 8 hands of the other on each, and plays the file's own strategy to the end of the hand in all 16 pairs of versions, as the leaf tables do. The values are kept by up to 60
+classes of hands a player, made for this one flop by k-means over how the hands do on the drawn cards (`c` by cards, `s` by spread, `file` the file's own flop groups).
+
+- **More classes need more draws:** with 98 cards, 2 partners and 200 classes a cell gets about 4 draws, and the solver then plays against their luck (the reviewer's finding, `docs/research/runs/search_road/`).
+- **`live-turn=48/16/s60`** does the same for a turn that stops at the river card, instead of solving turn and river to the end: about a tenth of the time. By a strict judge
+  it gives up 0.8% of the pot more than the full solve; `48/400/s200` 0.5% more, and the lab test plays that one. `CARDS/all/CLASSES` lets every hand meet every other.
+- **A bet the file doesn't know** before the searched street: the leaf plays on with the stacks and the pot of the real table (`Rest::with_real_chips`). An end whose betting the file can't follow at all
+  is checked down, and `live::worked()` counts both.
+- **The cards are drawn by the board alone**, so the same decision gives the same answer, and nobody's real cards go in.
+- `Rest` is the rest of the hand from one start of a street: each player's chance to reach every end is a product of a turn factor and a river factor, so a pair of hands costs one pass over
+  the ends. `Rest::of_walk` builds it in the outside bot's own game.
+- Tests: `tests/live.rs`. What it is worth: `docs/research/runs/search_road/README.md`. A strategy change, off until judged.
+
 ### Building the leaf tables in parts (`leaf.rs`, `leaf_job.rs`)
 
 The 200 big blind game's tables are 9.7 GB at 7 lanes (8,669 turn starts, 200 x 200 cells,
@@ -1169,7 +1185,7 @@ Four more settings in a searcher's name (`docs/research/runs/search_next/MATCH.m
 
 ### Search over any strategy (`over.rs`)
 
-`over:streets=river&blind=0.2@NAME` searches the river (or `turn+river`) of pots of two on top of any agent that can say its chances: our
+`over:streets=river&blind=0.2@NAME` searches the river (or `turn+river`, or `flop+turn+river` with `live=`) of pots of two on top of any agent that can say its chances: our
 own files, and a file of another program once it has a reader. It asks two things of it, how it plays a hand and how
 likely it makes a move with each hand, and it needs no tree, no card groups and no leaf tables.
 
@@ -1177,9 +1193,15 @@ likely it makes a move with each hand, and it needs no tree, no card groups and 
   `search_over_a_strategy_plays_as_the_files_own_searcher_does`). Use `search6:` there: it does more.
 - **A bet that the strategy never makes** is read as a mix of its two nearest raises (`over::nearest`), or by a reading of its own
   (`Over::read_by`), which our files bring.
-- Options: `streets=` (needed), `iters=T/R`, `blind=SHARE`, `menu=NAME` (the bets of a solve; `six-lean` if the strategy isn't a file of ours).
+- Options: `streets=` (needed), `iters=T/R` or `F/T/R`, `stop=SHARE` or `FLOP/TURN` (a solve stops when a perfect opponent wins less than this share of the pot), `blind=SHARE` or `X/Y` (Y after an
+  odd size), `menu=NAME` (the bets of a solve; `six-lean` if the strategy isn't a file of ours), `live=` and `live-turn=` (above).
+- `told=NAME` reads the others' moves by NAME's own chances instead of the file's, with no blind share: what search would win if it knew who sits there. Only for measuring what the guess costs.
+- Near the file (`docs/research/runs/anchored/README.md`; off unless named): `known=0.01` on any searched street doesn't play a move that the
+  file makes less than 1 time in 100 with the hand, and gives its share to the hand's other moves. With `only=raises` that holds for bets and raises
+  alone, with `only=rest` for checks, calls and folds alone; `at=lead+checked` only at these spots (`over.rs` names them all); `upto=0.05` leaves a rare move up to 5% of the hand's play. On the river alone also `step=HEAT` (the file's
+  mix times e^(value / heat)) and `anchor=HEAT` (a solve that pays for leaving the file), both in `anchor.rs`, with `floor=SHARE`.
 - `search lbr6` reads it, one solve for all hands. The exam seats it by name (`arena/agents.json`).
-- Not in it: the flop (it would need leaf tables), pots of three or more, the growing blind share, a clock.
+- Not in it: pots of three or more, the growing blind share, a clock. The flop only on our own files and the outside bot's, whose leaf values `live.rs` can work out (`streets=flop+turn+river&live=...`).
 
 ### L3's X, opponent adaptation (`adapt.rs`)
 
@@ -1893,7 +1915,8 @@ method.
   item 2c), off by default.
 - `examples/widen_leaf.rs`: a stand-in 16-lane table file from a 7-lane one (the 9 lanes where
   both players are biased made up), for measuring memory and speed only (A4).
-- `src/over.rs`: search over any strategy, on the turn and the river (`over:OPTIONS@NAME`).
+- `src/over.rs`: search over any strategy, on the turn and the river, and on the flop with leaf values on the spot (`over:OPTIONS@NAME`).
+- `src/live.rs`: leaf values worked out on the spot (`live=`, `live-turn=`).
 - `src/plan_job.rs`: the Phase 7 plan as one `tools/cloud` job.
 - `src/quality/`: `search quality`, the checks of a searcher without a match (`spots.rs`, `reading.rs`,
   `decisions.rs`), their hands (`hands.rs`), the reference for rivers of three (`vector.rs`) and the

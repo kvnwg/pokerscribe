@@ -28,6 +28,10 @@
 //! A table game's file (Phase 8, [`StrategyFile::from_table_solver`]) is the same format:
 //! its header's game records the seats (`players`) and a table menu, and `table` holds its
 //! [`TableSpec`]. A heads-up header has neither, so heads-up files are as they were.
+//!
+//! The same strategy can also lie in a small form ([`crate::small`]), which begins with other bytes.
+//! [`StrategyFile::open`], [`StrategyFile::read_header`] and [`StrategyFile::fingerprint`] take both.
+//! [`StrategyFile::load`] and [`StrategyFile::from_bytes`], which hold every number in one array, refuse it.
 
 use std::fs;
 use std::io::{self, BufReader, BufWriter, Read, Seek, SeekFrom, Write};
@@ -38,12 +42,12 @@ use std::sync::Arc;
 use abstract_game::{AbstractGame, BettingTree, Bucketer, Rake, TableGame};
 use abstraction::xxh64::Xxh64;
 use cfr::{DenseLayout, Game, Mccfr};
-use memmap2::Advice;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::buckets::TablesInfo;
-use crate::probs::{map_file, open_uncached, Load, Probs};
+use crate::probs::{map_file, open_uncached, Advice, Load, Probs};
+use crate::small::{self, Small};
 use crate::spec::{describe_menu, describe_table_menus, ShareRule, Spec, TableSpec};
 
 pub const MAGIC: &[u8; 8] = b"PSBLUEP\n";
@@ -807,6 +811,9 @@ impl StrategyFile {
         let mut f = fs::File::open(path)?;
         let mut start = [0u8; 16];
         f.read_exact(&mut start)?;
+        if small::is_small(&start) {
+            return Ok(small::header_after(&start, &mut f)?.0);
+        }
         if &start[..8] != MAGIC {
             return Err(bad("not a blueprint strategy file".into()));
         }
@@ -823,10 +830,23 @@ impl StrategyFile {
     /// A file's fingerprint: the XXH64 of its bytes with the header's training time set to 0,
     /// and without the checksum. Two runs that made the same strategy from the same spec have
     /// the same fingerprint, however long each took, where the files' own checksums differ.
-    /// It reads the file once and checks its header only.
+    /// It reads the file once and checks its header only. A file in the small form has the fingerprint
+    /// of the ordinary file it was made from: it is the same strategy.
     pub fn fingerprint(path: &Path) -> io::Result<u64> {
         let mut header = StrategyFile::read_header(path)?;
         header.train_seconds = 0.0;
+        if small::is_small_file(path)? {
+            let (_, small) = Small::open(path, Load::Map)?;
+            let mut hash = Xxh64::new(0);
+            hash.update(MAGIC);
+            hash.update(&header.format.to_le_bytes());
+            hash.update(&serde_json::to_vec(&header).expect("a header is always valid JSON"));
+            small.expand(|bytes| {
+                hash.update(bytes);
+                Ok(())
+            })?;
+            return Ok(hash.finish());
+        }
         let mut f = fs::File::open(path)?;
         let mut start = [0u8; 16];
         f.read_exact(&mut start)?;
@@ -853,7 +873,13 @@ impl StrategyFile {
     /// probabilities are decoded as they are read, so loading takes the strategy's memory
     /// and no copy of the file. A file is refused for the same reasons, in the same order,
     /// as by [`StrategyFile::from_bytes`].
+    ///
+    /// A file in the small form is refused, with what to do about it: the callers work on the whole
+    /// array. To play one, [`StrategyFile::open`].
     pub fn load(path: &Path) -> io::Result<StrategyFile> {
+        if small::is_small_file(path)? {
+            return Err(small::whole_needed(Some(path)));
+        }
         let f = fs::File::open(path)?;
         let (header, probs, _) = read_checked(&f, true)?;
         Ok(StrategyFile { header, probs })
@@ -863,8 +889,13 @@ impl StrategyFile {
     /// or memory-mapped ([`Load::Map`]). A mapped file is checked as a loaded one is, for
     /// the same reasons in the same order (its bytes are read once for the checksum, without
     /// keeping them), and then its probabilities are read from the mapping as decisions
-    /// need them: the same numbers, bit for bit.
+    /// need them: the same numbers, bit for bit. A file in the small form ([`crate::small`]) opens the
+    /// same way, seen from its first bytes, and gives the same numbers again.
     pub fn open(path: &Path, load: Load) -> io::Result<OpenFile> {
+        if small::is_small_file(path)? {
+            let (header, small) = Small::open(path, load)?;
+            return Ok(OpenFile { header, probs: Probs::from(small) });
+        }
         match load {
             Load::Read => Ok(StrategyFile::load(path)?.into()),
             Load::Map => {
@@ -889,6 +920,9 @@ impl StrategyFile {
 
     pub fn from_bytes(bytes: &[u8]) -> io::Result<StrategyFile> {
         let bad = |m: String| io::Error::new(io::ErrorKind::InvalidData, m);
+        if small::is_small(bytes) {
+            return Err(small::whole_needed(None));
+        }
         if bytes.len() < 24 || &bytes[..8] != MAGIC {
             return Err(bad("not a blueprint strategy file".into()));
         }
@@ -1016,9 +1050,19 @@ impl From<StrategyFile> for OpenFile {
 }
 
 impl OpenFile {
-    /// Checks the strategy is for `game`, as [`StrategyFile::check_game`].
+    /// Every number in one array in memory, as in the ordinary file, whichever kind it is.
+    pub fn into_whole(self) -> StrategyFile {
+        StrategyFile { header: self.header, probs: self.probs.into_vec() }
+    }
+
+    /// Checks the strategy is for `game`, as [`StrategyFile::check_game`]. A small file's own list of
+    /// decisions must be the game's too.
     pub fn check_game<G: FileGame>(&self, game: &G) -> Result<Layout, String> {
-        check_layout(&self.header, self.probs.len() as u64, game)
+        let layout = check_layout(&self.header, self.probs.len() as u64, game)?;
+        if let Some(small) = self.probs.small() {
+            small.fits(&layout)?;
+        }
+        Ok(layout)
     }
 }
 
@@ -1061,7 +1105,7 @@ fn check_against(
 
 /// Fails unless `a` and `b` are the same file (Unix: the same device and inode), so a file
 /// checked through one and mapped through the other is one file.
-fn same_file(a: &fs::File, b: &fs::File) -> io::Result<()> {
+pub(crate) fn same_file(a: &fs::File, b: &fs::File) -> io::Result<()> {
     #[cfg(unix)]
     {
         use std::os::unix::fs::MetadataExt;
@@ -1082,7 +1126,7 @@ fn same_file(a: &fs::File, b: &fs::File) -> io::Result<()> {
 /// groups (a format 1 file that records them, as files written before format 2 existed did,
 /// is half made), format 2 has them, and no other format exists. `header_format` is the
 /// header's own `format`, which must be the file's.
-fn check_format(version: u32, header_format: u32, groups: bool) -> Result<(), String> {
+pub(crate) fn check_format(version: u32, header_format: u32, groups: bool) -> Result<(), String> {
     match (version, groups) {
         (FORMAT_VERSION, false) | (FORMAT_VERSION_SHARED, true) if header_format == version => {
             Ok(())
@@ -1106,7 +1150,7 @@ fn check_format(version: u32, header_format: u32, groups: bool) -> Result<(), St
 }
 
 /// Refuses a format number this code doesn't read, before the rest of the file is read.
-fn known_format(version: u32) -> Result<(), String> {
+pub(crate) fn known_format(version: u32) -> Result<(), String> {
     if version == FORMAT_VERSION || version == FORMAT_VERSION_SHARED {
         Ok(())
     } else {

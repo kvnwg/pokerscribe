@@ -6,10 +6,18 @@ description = "The exam every new version sits: three kinds of weak tables (the 
 publish = false
 
 [dependencies]
+# The menu a perfect opponent chooses from (exam::holes).
+abstract_game = { path = "../abstract_game" }
+# Card groups (exam::reads).
+abstraction = { path = "../abstraction" }
 arena = { path = "../arena" }
 blueprint = { path = "../blueprint" }
+# A bot that remembers its players (exam::forks).
+council = { path = "../council" }
 eval = { path = "../eval" }
 lbr = { path = "../lbr" }
+# The attackers (exam::forks).
+lbr6 = { path = "../lbr6" }
 nlhe = { path = "../nlhe", features = ["eval"] }
 # A bot somebody else made, running as its own program.
 outside = { path = "../outside" }
@@ -19,13 +27,14 @@ search = { path = "../search" }
 serde_json = "1"
 
 [dev-dependencies]
-abstract_game = { path = "../abstract_game" }
+subgame = { path = "../subgame" }
 # examples/free_check.rs counts the decisions a file's tree couldn't follow.
 blueprint = { path = "../blueprint" }
-council = { path = "../council" }
-# examples/free_check.rs seats them.
+cfr = { path = "../cfr" }
+# Ordinary people at the table (examples/forks.rs, `--table folk:...`).
 folk = { path = "../folk" }
-gut = { path = "../gut" }
+# tests/forks.rs checks the rule of the forks on small games.
+toygames = { path = "../toygames" }
 
 [[bin]]
 name = "exam"

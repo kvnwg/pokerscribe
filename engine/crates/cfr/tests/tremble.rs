@@ -1,6 +1,7 @@
 //! A trembling hand (`cfr::Tremble`): off, a run is bit for bit the one it was. On, it trains
 //! places that no strategy ever plays to. Corrected, it still reaches the game's own known
-//! answers; plain, another game's.
+//! answers; plain, another game's. On many threads with copies of the busiest rows it loses no
+//! update, and a stopped run goes on as the unbroken one.
 
 mod common;
 
@@ -145,6 +146,86 @@ fn corrected_trembles_reach_the_known_values() {
         // A fifth of all moves at random is a different game: its answer is far off in this one.
         assert!(plain.0 > 2.0 * c, "plain {} against corrected {c}", plain.0);
     }
+}
+
+/// The numbers of a full-size run, and its threads, more than there are cores. They take turns, so
+/// that a run is the same bit for bit.
+fn in_turns(tremble: Option<Tremble>, merge_every: u32) -> Mccfr<Toy<Leduc>> {
+    let real = config(9).compact(1_000.0).regret_floor(-300.0).linear(500, 5_000);
+    let mut s = solver(Leduc::new(3), real.hands_per_deal(2).threads(10), tremble);
+    s.set_sharing(Sharing { patient: true, merge_every });
+    s.take_turns(1);
+    s
+}
+
+/// Off, a run whose threads keep copies is the one of the trainer before there was a trembling
+/// hand: the number is that trainer's (main at a4288bdb).
+#[test]
+fn without_it_threads_with_copies_train_as_before() {
+    let mut s = in_turns(None, 4);
+    s.run(6_000);
+    assert!(s.copies().1 > 0);
+    let state = format!("{:?}", run_state(&s));
+    let hash = state.bytes().fold(0xcbf2_9ce4_8422_2325, |h: u64, b| (h ^ b as u64).wrapping_mul(0x100_0000_01b3));
+    assert_eq!(hash, 0x986d_85f9_a9a9_7140);
+}
+
+/// Every whole number that any thread added to a regret is there at every stop, and every strategy:
+/// on 64 threads that share rows under the locks and that keep copies.
+#[test]
+fn no_update_is_lost_on_many_threads() {
+    let scale = 1_000.0;
+    for merge_every in [0, 1, 7, 64] {
+        for tremble in [hand(0.02, false), hand(0.3, false), hand(0.3, true)] {
+            for hands in [None, Some(2)] {
+                let mut cfg = config(8).compact(scale).threads(64);
+                cfg.hands_per_deal = hands;
+                let mut s = solver(Leduc::new(3), cfg, tremble);
+                s.set_sharing(Sharing { patient: true, merge_every });
+                s.count_updates();
+                for rounds in [1, 100, 9_000] {
+                    s.run(rounds);
+                    let (mut regrets, mut sums) = (0i64, 0.0);
+                    s.for_each_set(|_, r, q| {
+                        regrets += r.iter().map(|x| (x * scale).round() as i64).sum::<i64>();
+                        sums += q.iter().sum::<f64>();
+                    });
+                    let added = s.added();
+                    let what = format!("{merge_every}, {tremble:?}, {hands:?}, {rounds} rounds");
+                    assert_eq!(regrets, added.regrets, "{what}");
+                    assert!((sums - added.strategies as f64).abs() < 1e-3, "{what}");
+                }
+                assert_eq!(s.copies().1 > 0, merge_every > 0);
+            }
+        }
+    }
+}
+
+/// A checkpoint holds everything but the trembling hand itself. Set again, the run goes on as if it
+/// had never stopped; forgotten, it is another run.
+#[test]
+fn a_resumed_run_trembles_on() {
+    let path = std::env::temp_dir().join(format!("tremble-{}.ckpt", std::process::id()));
+    let cfg = config(6).compact(1_000.0).regret_floor(-300.0).linear(500, 5_000).hands_per_deal(2);
+    for tremble in [hand(0.05, false), hand(0.05, true)] {
+        let mut whole = solver(Leduc::new(3), cfg, tremble);
+        whole.run(9_000);
+        let mut first = solver(Leduc::new(3), cfg, tremble);
+        first.run(3_700);
+        first.save(&path).unwrap();
+        let rest = |tremble| {
+            let game = Toy::new(Leduc::new(3));
+            let layout = game.layout();
+            let mut rest = Mccfr::resume_every_hand(game, layout, &path).unwrap();
+            assert_eq!(rest.config(), first.config());
+            rest.set_tremble(tremble);
+            rest.run(5_300);
+            run_state(&rest)
+        };
+        assert!(rest(tremble) == run_state(&whole), "{tremble:?}");
+        assert!(rest(None) != run_state(&whole), "{tremble:?}");
+    }
+    std::fs::remove_file(&path).unwrap();
 }
 
 #[test]

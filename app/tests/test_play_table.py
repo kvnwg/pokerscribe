@@ -1,6 +1,7 @@
 """The table against our bots (app/play). The window itself is driven in processes of its own (play_window_probe.py):
 the engine refuses the table beside the app's screen reader, and other tests here load it."""
 import json
+import os
 import random
 import re
 import subprocess
@@ -10,10 +11,11 @@ from pathlib import Path
 
 import pytest
 
-from app.play import bots, hands, words
+from app.play import bots, hands, screen, words
 from app.play.score import Score, error, per_100, signed, with_error
 
 ROOT = Path(__file__).resolve().parents[2]
+WINDOWS = sys.platform.startswith("win")
 MISSING = "the Rust engine module isn't built (engine/crates/py/README.md)"
 
 
@@ -55,7 +57,7 @@ def read_back(path, count, marked):
         assert set(raw.data["players"]) == {"You", "Bot 1", "Bot 2", "Bot 3", "Bot 4", "Bot 5"}
 
 
-@pytest.mark.parametrize("font", [None, "DejaVu Sans", "DejaVu Sans Mono"])
+@pytest.mark.parametrize("font", [None, *(("Verdana", "Courier New") if WINDOWS else ("DejaVu Sans", "DejaVu Sans Mono"))])
 def test_nothing_is_cut_off_and_nothing_overlaps(font):
     """With this computer's own letters and with two much wider ones: every computer draws with others."""
     pytest.importorskip("pokerscribe_engine", reason=MISSING)
@@ -63,20 +65,33 @@ def test_nothing_is_cut_off_and_nothing_overlaps(font):
     assert out["checked"] > 1000 and out["font"] == (font or out["font"])
 
 
+def test_the_window_fits_the_screen():
+    """On Windows the smallest table can be higher than the screen; then everything is drawn smaller. Elsewhere it opens as ever."""
+    assert screen.smaller(1920, 1032, 96) is None and screen.smaller(2560, 1392, 144) is None
+    assert screen.smaller(1920, 1032, 144) == 0.9  # a laptop at 150%
+    assert screen.smaller(1366, 728, 96) == 0.95   # a small one at 100%
+    pytest.importorskip("pokerscribe_engine", reason=MISSING)
+    out = probe("screen")
+    if WINDOWS:
+        (left, top, right, bottom), room = out["window"], out["room"]
+        assert room[0] - 10 <= left and room[1] <= top and right <= room[2] + 10 and bottom <= room[3] + 10, out  # its frame has unseen edges
+    else:
+        assert out["size"] == [1280, 800] and out["scale"] is None
+
+
 def test_without_a_strategy_file_the_window_says_how_to_get_one():
     pytest.importorskip("pokerscribe_engine", reason=MISSING)
     out = probe("no-file")
     assert out["lineup"] in bots.WEAK and out["shown"] and not out["problems"]
     assert out["enabled"] == [not x.needs_file for x in bots.LINEUPS]
-    assert bots.MAKE in out["says"] and "/nowhere/x.bps" in out["wrong file"] and bots.MAKE in out["wrong file"]
-    assert (ROOT / bots.MAKE).is_file()
+    assert bots.MAKE in out["says"] and str(Path("/nowhere/x.bps")) in out["wrong file"] and bots.MAKE in out["wrong file"]
+    assert (ROOT / bots.MAKE.split()[0]).is_file()
 
 
 def test_without_the_engine_the_window_says_how_to_build_it():
     out = probe("no-engine")
     assert out["game"] and not out["button"]
-    script = re.search(r"\./tools/\S+", out["says"]).group()
-    assert (ROOT / script).is_file()
+    assert out["says"].endswith("  " + bots.ENGINE) and (ROOT / bots.ENGINE).is_file()
 
 
 def test_the_table_never_runs_beside_the_screen_reader():
@@ -120,6 +135,31 @@ def test_play_starts_without_the_rest_of_the_app():
     assert run.returncode == 0 and "--against" in run.stdout, run.stderr
 
 
+def test_what_the_start_line_names_is_remembered_even_if_the_window_is_never_closed(tmp_path):
+    code = ("import os, sys\n"
+            "from PySide6.QtWidgets import QApplication\n"
+            "QApplication.exec = staticmethod(lambda *a: os._exit(0))\n"  # as if the Terminal were ended
+            "from app.play.__main__ import main\n"
+            "main(sys.argv[1:])")
+    env = {**os.environ, "POKERSCRIBE_HOME": str(tmp_path)}
+    for line, now in ((["--against", "amateur", "--bot", "/x/s.bps", "--speed", "at-once"], ("amateur", "/x/s.bps", "at once")),
+                      ([], ("amateur", "/x/s.bps", "at once")), (["--bot", ""], ("amateur", "", "at once"))):
+        run = subprocess.run([sys.executable, "-c", code, *line], cwd=ROOT, env=env, capture_output=True, text=True, timeout=120)
+        assert run.returncode == 0, run.stderr
+        kept = json.loads((tmp_path / "play_table.json").read_text(encoding="utf-8"))
+        assert (kept["lineup"], kept["strategy"], kept["speed"]) == now
+
+
+def test_the_windows_scripts_drive_no_other_program():
+    """Rule 4. The guard over the whole repository (test_interact.py) reads no .ps1 and no .cmd, so its list is asked here."""
+    from app.tests.test_interact import DRIVES_OTHER_PROGRAMS
+
+    for path in (ROOT / "play_windows.cmd", ROOT / "tools" / "play" / "windows.ps1"):
+        text = path.read_text(encoding="ascii")
+        assert not [x for x in (*DRIVES_OTHER_PROGRAMS, "(?i)SendKeys|WScript|AppActivate|UIAutomation") if re.search(x, text)]
+        assert re.findall(r"extern \w+ (\w+)", text) in ([], ["SetThreadExecutionState"])  # keeps the PC awake while the bot is made
+
+
 def test_the_tables_code_reaches_for_no_network_and_no_other_window():
     for path in (ROOT / "app" / "play").glob("*.py"):
         text = path.read_text(encoding="utf-8")
@@ -143,8 +183,28 @@ def test_the_council_is_the_frozen_one():
 ])
 def test_a_strategy_is_named_as_everywhere_in_the_engine(text, council, alone):
     s = bots.Strategy.of(text)
+    if WINDOWS:  # the same names, with the paths as Windows writes them; a whole council's name stays as it was given
+        slashes = lambda name: re.sub(r"/(x/[so]\.\w+|t\b)", lambda m: str(Path(m[0])), name)
+        council, alone = council if text.startswith("council:") else slashes(council), slashes(alone)
     assert (s.council, s.alone) == (council, alone)
-    assert "/x/" in s.problem()
+    assert str(Path("/x/_"))[:-1] in s.problem()
+
+
+def test_the_bot_that_thinks_is_the_one_that_is_measured():
+    """The same council, the same file read the same way, and the search of docs/research/runs/one_bot/rows.sh."""
+    script = (ROOT / "docs/research/runs/one_bot/rows.sh").read_text(encoding="utf-8")
+    assert f'FULL="over:{bots.SEARCH}@blueprint:$FILE"' in script and '"$COUNCIL,both:$COUNCIL|$FULL"' in script
+    s = bots.Strategy.of("/x/s.bps?tables=/t")
+    assert s.both == f"both:{s.council}|over:{bots.SEARCH}@{s.alone}"
+    assert {c.name for c in bots.table("both", s, random.Random(1))} == {s.both} and bots.adviser("both", s) == s.both
+    whole = "both:council:/x/s.bps?read=exact&salt=1|over:streets=river&iters=100@blueprint:/x/s.bps?read=exact"
+    s = bots.Strategy.of(whole)
+    assert (s.both, s.council) == (whole, "council:/x/s.bps?read=exact&salt=1") and s.alone.endswith("s.bps?read=exact&map=1")
+    outside = bots.Strategy.of("plcp:/x/o.plcp?tables=/t")
+    assert [bots.can_sit("both", x) for x in (outside, s, None)] == [False, True, False] and bots.can_sit("learned", None)
+    assert outside.both == "" and bots.adviser("both", outside) == outside.council
+    with pytest.raises(ValueError, match="ours"):
+        bots.table("both", outside, random.Random(1))
 
 
 def test_the_home_made_bot_is_found_with_its_card_groups(tmp_path, monkeypatch):
@@ -154,7 +214,7 @@ def test_the_home_made_bot_is_found_with_its_card_groups(tmp_path, monkeypatch):
     (home / "tables").mkdir(parents=True)
     bots.home_made().write_bytes(b"")
     strategy, problem = bots.find()
-    assert problem == "" and strategy.alone.startswith(f"blueprint:{home}/strategy.bps?tables={home}/tables&")
+    assert problem == "" and strategy.alone.startswith(f"blueprint:{home / 'strategy.bps'}?tables={home / 'tables'}&")
     assert bots.find(str(tmp_path / "other.bps"))[0] is None
 
 

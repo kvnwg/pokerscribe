@@ -1,0 +1,916 @@
+diff --git a/engine/crates/abstract_game/src/hands.rs b/engine/crates/abstract_game/src/hands.rs
+index 53792acba..c0e43df37 100644
+--- a/engine/crates/abstract_game/src/hands.rs
++++ b/engine/crates/abstract_game/src/hands.rs
+@@ -19,6 +19,7 @@ use std::collections::HashMap;
+ use std::hash::{BuildHasherDefault, Hasher};
+ use std::sync::atomic::{AtomicUsize, Ordering};
+ 
++use cfr::hands::MAX_RUN_OUTS;
+ use cfr::{draw_hands, After, HandGame, Payoff, Point, Rng};
+ use nlhe::{Card, HandRanker, Street, MAX_PLAYERS};
+ 
+@@ -246,6 +247,25 @@ pub struct HandDeal {
+     ids: Vec<u16>,
+     /// The others' ranks by seat, 0 until a showdown asks.
+     ranks: Vec<u32>,
++    /// The others' cards and the board, a bit a card.
++    out: u64,
++    /// For all-ins before the flop, on it and on the turn: the boards dealt once more ([`HandGame::run_out`]), and the cards out by then.
++    runs: [[Run; MAX_RUN_OUTS]; 3],
++    out_by_run: [u64; 3],
++}
++
++/// A board dealt once more, and the others' ranks on it.
++#[derive(Clone, Copy, Default)]
++struct Run {
++    board: [Card; 5],
++    ranks: [u32; MAX_PLAYERS],
++}
++
++impl HandDeal {
++    /// The board of run `run` for who is all in in betting round `round`, once [`HandGame::run_out`] has dealt it.
++    pub fn run_board(&self, round: usize, run: usize) -> [Card; 5] {
++        self.runs[round][run].board
++    }
+ }
+ 
+ impl Default for HandDeal {
+@@ -256,6 +276,9 @@ impl Default for HandDeal {
+             hands: Vec::with_capacity(MOST_HANDS),
+             ids: Vec::with_capacity(MOST_HANDS),
+             ranks: Vec::with_capacity(MAX_PLAYERS),
++            out: 0,
++            runs: Default::default(),
++            out_by_run: [0; 3],
+         }
+     }
+ }
+@@ -362,6 +385,7 @@ impl<B: Bucketer + Sync> HandGame for TableGame<B> {
+             });
+         }
+         deal.board = [(); 5].map(|()| draw());
++        deal.out = out;
+         deal.ranks.clear();
+         deal.ranks.resize(self.players(), 0);
+         deal.hands.clear();
+@@ -444,4 +468,43 @@ impl<B: Bucketer + Sync> HandGame for TableGame<B> {
+             },
+         )
+     }
++
++    /// Before the river. Everybody who is all in has put in the same, so a showdown before it is one of players who have no more to bet.
++    fn cards_to_come(&self, round: usize) -> bool {
++        round < 3
++    }
++
++    fn run_out(&self, deal: &mut HandDeal, round: usize, run: usize, rng: &mut Rng, ranks: &mut [u32]) {
++        let lie = Street::ALL[round].board_len();
++        if run == 0 {
++            deal.out_by_run[round] = deal.out;
++        }
++        let out = &mut deal.out_by_run[round];
++        let (mut board, mut new) = (deal.board, 0u64);
++        for card in &mut board[lie..] {
++            *card = loop {
++                let card = rng.below(52) as Card;
++                if (*out | new) >> card & 1 == 0 {
++                    break card;
++                }
++            };
++            new |= 1 << *card;
++        }
++        *out |= new;
++        for (r, &hand) in ranks.iter_mut().zip(&deal.hands) {
++            let holds_one = (1u64 << hand[0] | 1 << hand[1]) & new != 0;
++            *r = if holds_one { 0 } else { rank(hand, &board) };
++        }
++        deal.runs[round][run] = Run { board, ranks: [0; MAX_PLAYERS] };
++    }
++
++    fn payoff_on(&self, deal: &mut HandDeal, ending: u32, player: usize, round: usize, run: usize) -> Payoff {
++        let (hole, Run { board, ranks }) = (&deal.hole, &mut deal.runs[round][run]);
++        payoff(&self.tree().endings()[ending as usize], self.goal(), self.players(), player, |seat| {
++            if ranks[seat] == 0 {
++                ranks[seat] = rank(hole[seat], board);
++            }
++            ranks[seat]
++        })
++    }
+ }
+diff --git a/engine/crates/abstract_game/tests/hands.rs b/engine/crates/abstract_game/tests/hands.rs
+index b5a5e931c..51fe23e66 100644
+--- a/engine/crates/abstract_game/tests/hands.rs
++++ b/engine/crates/abstract_game/tests/hands.rs
+@@ -210,6 +210,19 @@ impl Dealt for TableGame<Made> {
+     fn public(&self, _: &HandDeal) -> u32 {
+         unreachable!("a table game deals every card first")
+     }
++    fn pays_on(&self, deal: &HandDeal, ending: u32, player: usize, hand: usize, round: usize, run: usize) -> Option<f64> {
++        let (b, mine) = (deal.run_board(round, run), deal.hands[hand]);
++        if b.iter().any(|c| mine.contains(c)) {
++            return None;
++        }
++        let mut ranks = [0; 6];
++        for (seat, r) in ranks.iter_mut().enumerate().take(self.players()) {
++            let hole = if seat == player { mine } else { deal.hole[seat] };
++            *r = abstract_game::EvalRanker.rank7(&[hole[0], hole[1], b[0], b[1], b[2], b[3], b[4]]);
++        }
++        let e = &self.tree().endings()[ending as usize];
++        Some((winnings(e, self.players(), &ranks)[player] as f64 - e.committed[player] as f64) / 100.0)
++    }
+ }
+ 
+ fn train(game: TableGame<Made>, cfg: MccfrConfig) -> Mccfr<TableGame<Made>> {
+@@ -294,6 +307,131 @@ fn an_update_is_the_sum_over_the_hands() {
+     }
+ }
+ 
++/// The same with several boards for who is all in: every hand gets the mean over the boards that it can stand on, each paid by the
++/// game's own rules, odd chips and a rake included, and everything else is as it was.
++#[test]
++fn an_update_with_more_boards_is_the_sum_over_the_hands() {
++    for (players, stack_bb, rules, rounds, keep, boards) in [
++        (2, 12, rules(false, 0), 6, None, 2),
++        (3, 8, rules(true, 10), 4, None, 6),
++        (6, 4, rules(false, 0), 3, None, 3),
++        (2, 30, rules(false, 0), 12, Some(300), 1),
++        (3, 8, rules(true, 10), 20, Some(32), 4),
++        (6, 4, rules(false, 0), 20, Some(8), 6),
++    ] {
++        let slow_game = game(players, stack_bb, rules);
++        let mut slow = Slow::new(&slow_game, slow_game.groups(), 5);
++        slow.keep = keep.map(|k| k as usize);
++        slow.run_outs = boards;
++        let mut cfg = MccfrConfig::new(Sampling::EveryHand, 5);
++        cfg.hands_per_deal = keep;
++        let mut fast = train(game(players, stack_bb, rules), cfg);
++        let mut plain = train(game(players, stack_bb, rules), cfg);
++        fast.set_run_outs(boards);
++        for _ in 0..rounds {
++            slow.iterate();
++            fast.run(1);
++            plain.run(1);
++            slow.check(&format!("{players} seats, {keep:?} hands, {boards} boards more"), &fast, 0.02);
++        }
++        assert!(bits(&fast) != bits(&plain), "the boards change something");
++    }
++}
++
++/// No board more is the run as it was, bit for bit, also after some were asked for and taken back; and the same boards twice
++/// are the same run twice.
++#[test]
++fn no_board_more_is_the_run_as_it_was() {
++    let run = |boards: &[usize]| {
++        let mut cfg = MccfrConfig::new(Sampling::EveryHand, 9).compact(100.0);
++        cfg.hands_per_deal = Some(32);
++        let mut s = train(game(4, 10, rules(false, 0)), cfg);
++        boards.iter().for_each(|&n| s.set_run_outs(n));
++        s.run(100);
++        bits(&s)
++    };
++    assert_eq!(run(&[]), run(&[3, 0]));
++    assert_eq!(run(&[3]), run(&[3]));
++    assert!(run(&[]) != run(&[3]));
++}
++
++/// A board dealt again has the cards that lie and new ones that nobody else holds, and is worth to every hand what the deal's own is
++/// on average: the mean over all boards that a hand can stand on, less the pay on the deal's own, is 0 within its error for each
++/// kind of hand (those that hold more of the missing cards would show a fault first). And it swings much less.
++#[test]
++fn boards_dealt_again_are_as_good_as_the_first() {
++    const BOARDS: usize = 4;
++    const DEALS: usize = 200_000;
++    let game = game(3, 20, rules(false, 0));
++    let e = game.tree().endings().iter().position(|e| e.committed == [2000, 2000, 2000, 0, 0, 0]);
++    let e = e.expect("all three all in") as u32;
++    let (mut deal, mut rng) = (HandDeal::default(), Rng::new(21));
++    let pay = |rank: u32, p: &Payoff| match *p {
++        Payoff::Same(x) => x as f64,
++        Payoff::Showdown { best, win, tie, lose } => (match rank.cmp(&best) {
++            std::cmp::Ordering::Greater => win,
++            std::cmp::Ordering::Equal => tie,
++            std::cmp::Ordering::Less => lose,
++        }) as f64,
++    };
++    for round in 0..3 {
++        // By kind of hand: sum and squares of a deal's difference. Then the squares of what a hand gets, on one board and on all.
++        let mut kinds = [(0.0f64, 0.0f64); 6];
++        let (mut own_square, mut mean_square, mut n) = (0.0, 0.0, 0.0);
++        for _ in 0..DEALS {
++            let player = rng.below(3);
++            let dealt = game.deal_others(&mut deal, player, &mut rng);
++            game.keep_hands(&mut deal, dealt, 24, &mut rng);
++            let mut own = [0; 24];
++            game.hand_ranks(&deal, &mut own);
++            let first = game.payoff(&mut deal, e, player);
++            let lie = [0, 3, 4][round];
++            let (mut met, mut ranks, mut pays) = (deal.board.to_vec(), [[0; 24]; BOARDS], Vec::new());
++            met.extend((0..3).filter(|&s| s != player).flat_map(|s| deal.hole[s]));
++            for (run, ranks) in ranks.iter_mut().enumerate() {
++                game.run_out(&mut deal, round, run, &mut rng, ranks);
++                pays.push(game.payoff_on(&mut deal, e, player, round, run));
++                let board = deal.run_board(round, run);
++                assert_eq!(board[..lie], deal.board[..lie]);
++                for card in &board[lie..] {
++                    assert!(!met.contains(card), "{card} is out already");
++                    met.push(*card);
++                }
++                for (hand, &rank) in deal.hands.iter().zip(ranks.iter()) {
++                    assert_eq!(rank == 0, board[lie..].iter().any(|c| hand.contains(c)));
++                }
++            }
++            // Sums over the deal's hands, never their mean: how many hands of a kind there are depends on the deal's own board.
++            let mut sums = [0.0; 6];
++            for (h, hand) in deal.hands.iter().enumerate() {
++                let one = pay(own[h], &first);
++                let stands: Vec<f64> = (0..BOARDS).filter(|&r| ranks[r][h] != 0).map(|r| pay(ranks[r][h], &pays[r])).collect();
++                let mean = (one + stands.iter().sum::<f64>()) / (1 + stands.len()) as f64;
++                let (a, b) = (hand[0].max(hand[1]) >> 2, hand[0].min(hand[1]) >> 2);
++                let kind = match (a == b, hand[0] % 4 == hand[1] % 4, a >= 9) {
++                    (true, _, high) => high as usize,
++                    (_, suited, high) => 2 + 2 * suited as usize + high as usize,
++                };
++                sums[kind] += mean - one;
++                own_square += one * one;
++                mean_square += mean * mean;
++                n += 1.0;
++            }
++            for ((sum, squares), x) in kinds.iter_mut().zip(sums) {
++                *sum += x / 24.0;
++                *squares += x * x / 576.0;
++            }
++        }
++        for (kind, (sum, squares)) in kinds.into_iter().enumerate() {
++            let (mean, error) = (sum / DEALS as f64, squares.sqrt() / DEALS as f64);
++            println!("round {round}, kind {kind}: {mean:+.4} ± {error:.4} bb");
++            assert!(mean.abs() < 4.0 * error && error < 0.05, "round {round}, kind {kind}: {mean} ± {error}");
++        }
++        println!("round {round}: a pay's square {:.0}, with {BOARDS} boards more {:.0}", own_square / n, mean_square / n);
++        assert!(mean_square < 0.8 * own_square, "round {round}");
++    }
++}
++
+ /// Decision points that share their numbers (design B's groups) add up in the same place.
+ #[test]
+ fn shared_storage_adds_up_too() {
+@@ -347,11 +485,22 @@ fn board_rows_change_nothing_but_the_speed() {
+ /// iterations for them.
+ #[test]
+ fn push_or_fold_is_the_exact_solution() {
++    push_or_fold(0, 400_000);
++}
++
++/// Four boards more for each all-in, and the same solution in half the rounds.
++#[test]
++fn push_or_fold_with_more_boards_is_the_exact_solution() {
++    push_or_fold(4, 200_000);
++}
++
++fn push_or_fold(boards: usize, rounds: u64) {
+     let game = jam_game();
+     assert_eq!(game.tree().len(), 2);
+     let groups = jam_layout(&game);
+     let mut s = Mccfr::every_hand(game, MccfrConfig::new(Sampling::EveryHand, 1), groups);
+-    s.run(400_000);
++    s.set_run_outs(boards);
++    s.run(rounds);
+     let mut chance = [[0.0; PREFLOP_CLASSES]; 2];
+     s.for_each_set(|key, _, sums| {
+         // Fold, then all in or call.
+diff --git a/engine/crates/blueprint/src/program.rs b/engine/crates/blueprint/src/program.rs
+index 33433299a..1d75f1b26 100644
+--- a/engine/crates/blueprint/src/program.rs
++++ b/engine/crates/blueprint/src/program.rs
+@@ -1413,6 +1413,9 @@ fn cloud_with<S: RunSpec + 'static>(
+     if let Some(weak) = &run.spec.training().weak_seats {
+         event["weak_seats"] = json!(weak);
+     }
++    if let Some(boards) = run.spec.training().run_outs {
++        event["run_outs"] = json!(boards);
++    }
+     // Shared storage only (the progress lines' information sets are then the groups'), so
+     // the line is as before without it.
+     if let Some(groups) = run.solver.game().game_info().groups {
+diff --git a/engine/crates/blueprint/src/spec.rs b/engine/crates/blueprint/src/spec.rs
+index 2d5a3fe86..1b712e420 100644
+--- a/engine/crates/blueprint/src/spec.rs
++++ b/engine/crates/blueprint/src/spec.rs
+@@ -281,6 +281,11 @@ pub struct Training {
+     /// them. Left out of the JSON when `None`.
+     #[serde(default, skip_serializing_if = "Option::is_none")]
+     pub weak_seats: Option<WeakSeatsSettings>,
++    /// With `every_hand`: all who are all in before the last card are paid by the mean over the deal's board and this many more
++    /// ([`cfr::hands`], "Several boards for who is all in"). The same on average, with less luck in it. As with `tremble`, a run
++    /// keeps it and its records name it. Left out of the JSON when `None`: then one board pays, as before.
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub run_outs: Option<u32>,
+     /// Everybody trains for this instead of for chips ([`abstract_game::Goal`]): a model of players who want the wrong
+     /// thing, never a strong file. Table runs only. Left out of the JSON when not set.
+     #[serde(default, skip_serializing_if = "Option::is_none", with = "goal")]
+@@ -328,6 +333,7 @@ impl Default for Training {
+             goal: None,
+             tremble: None,
+             weak_seats: None,
++            run_outs: None,
+         }
+     }
+ }
+@@ -374,6 +380,15 @@ impl Training {
+             }
+             weak.check()?;
+         }
++        if let Some(boards) = self.run_outs {
++            if !self.every_hand {
++                return Err("`training.run_outs` needs `\"every_hand\": true`".into());
++            }
++            let most = cfr::hands::MAX_RUN_OUTS;
++            if boards == 0 || boards as usize > most {
++                return Err(format!("`training.run_outs` is from 1 to {most} boards more, not {boards} (left out: one board pays)"));
++            }
++        }
+         if let Some(goal) = &self.goal {
+             if !table {
+                 return Err("`training.goal` is for table runs only".into());
+@@ -402,6 +417,7 @@ impl Training {
+             hands_per_deal: None,
+             tremble: None,
+             weak_seats: None,
++            run_outs: None,
+             ..self.clone()
+         }
+     }
+@@ -997,6 +1013,26 @@ mod tests {
+         assert!(read(r#", "weak_seats": {"chance": 0.1}"#).is_err());
+     }
+ 
++    #[test]
++    fn more_boards_for_all_ins_are_in_the_json_only_when_asked_for_and_checked() {
++        let dense = r#"{"seed": 1, "threads": 4, "compact_scale": 100.0, "regret_floor": -3.1e6,
++            "linear": null, "pruning": null, "dense": {}, "every_hand": true"#;
++        let read = |rest: &str| serde_json::from_str::<Training>(&format!("{dense}{rest}}}"));
++        let (without, with) = (read("").unwrap(), read(r#", "run_outs": 4"#).unwrap());
++        assert!(!serde_json::to_string(&without).unwrap().contains("run_outs"));
++        assert_eq!((without.run_outs, with.run_outs, with.check(true)), (None, Some(4), Ok(())));
++        assert_eq!(serde_json::from_str::<Training>(&serde_json::to_string(&with).unwrap()).unwrap(), with);
++        // Neither the cfr crate's settings, which a checkpoint holds, nor a best response know of it.
++        assert_eq!(with.mccfr_config(), without.mccfr_config());
++        assert_eq!(with.of_a_response(7, 2), without.of_a_response(7, 2));
++        let today = Training { every_hand: false, ..with };
++        assert!(today.check(true).unwrap_err().contains("every_hand"));
++        for bad in [0, cfr::hands::MAX_RUN_OUTS + 1] {
++            let t = read(&format!(r#", "run_outs": {bad}"#)).unwrap();
++            assert!(t.check(true).unwrap_err().contains("from 1 to 6"), "{bad}");
++        }
++    }
++
+     /// Phase 10: antes and the rake. Without them a spec's JSON has neither field, so every
+     /// spec and file written before reads and writes the same; with them the game has them.
+     #[test]
+diff --git a/engine/crates/blueprint/src/speeds.rs b/engine/crates/blueprint/src/speeds.rs
+index 6503eee6b..449bb692f 100644
+--- a/engine/crates/blueprint/src/speeds.rs
++++ b/engine/crates/blueprint/src/speeds.rs
+@@ -66,6 +66,9 @@ pub struct Leg {
+     /// Some of the others are weak players in this leg ([`crate::weak_seats`]).
+     #[serde(default)]
+     pub weak_seats: Option<WeakSeatsSettings>,
++    /// Boards more for all-ins in this leg (`cfr::Mccfr::set_run_outs`).
++    #[serde(default)]
++    pub run_outs: u32,
+     /// The leg is trained in pieces, each with a speed of its own in the line, so that a jam
+     /// that comes or goes shows.
+     pub pieces: Vec<f64>,
+@@ -148,12 +151,15 @@ pub fn run(plan: &Plan, mut line: impl FnMut(&Value) -> Result<(), String>) -> R
+     if !spec.training.every_hand || spec.training.linear.is_some() {
+         return Err("speeds takes an `every_hand` spec without `linear`".into());
+     }
+-    if spec.training.tremble.is_some() || spec.training.weak_seats.is_some() {
+-        return Err("speeds: `tremble` and `weak_seats` are each leg's to say, not the spec's".into());
++    if spec.training.tremble.is_some() || spec.training.weak_seats.is_some() || spec.training.run_outs.is_some() {
++        return Err("speeds: `tremble`, `weak_seats` and `run_outs` are each leg's to say, not the spec's".into());
+     }
+     for tremble in plan.starts.iter().flat_map(|s| &s.legs).filter_map(|l| l.tremble) {
+         tremble.check()?;
+     }
++    if plan.starts.iter().flat_map(|s| &s.legs).any(|l| l.run_outs as usize > cfr::hands::MAX_RUN_OUTS) {
++        return Err(format!("speeds: `run_outs` is at most {}", cfr::hands::MAX_RUN_OUTS));
++    }
+     let scale = spec.training.compact_scale;
+     if scale.is_none() && plan.starts.iter().any(|s| s.count_updates) {
+         return Err("count_updates needs whole numbers: `compact_scale`".into());
+@@ -203,6 +209,7 @@ pub fn run(plan: &Plan, mut line: impl FnMut(&Value) -> Result<(), String>) -> R
+             });
+             solver.set_tremble(leg.tremble.map(Into::into));
+             solver.set_visitors(leg.weak_seats.as_ref().map(weak_seats::asked_for).transpose()?);
++            solver.set_run_outs(leg.run_outs as usize);
+             line(
+                 &json!({"event": "leg", "start": start.name, "leg": leg.name,
+                          "pid": std::process::id()}),
+@@ -271,5 +278,8 @@ fn run_leg(solver: &mut TableSolver, start: &Start, leg: &Leg) -> Result<Value,
+     if let Some(weak) = &leg.weak_seats {
+         line["weak_seats"] = json!(weak);
+     }
++    if leg.run_outs > 0 {
++        line["run_outs"] = json!(leg.run_outs);
++    }
+     Ok(line)
+ }
+diff --git a/engine/crates/blueprint/src/train.rs b/engine/crates/blueprint/src/train.rs
+index 12fe44faf..3ce54cf66 100644
+--- a/engine/crates/blueprint/src/train.rs
++++ b/engine/crates/blueprint/src/train.rs
+@@ -173,6 +173,7 @@ impl RunSpec for TableSpec {
+                 // Also after a resume: the checkpoint doesn't know of it.
+                 solver.set_tremble(self.training.tremble.map(Into::into));
+                 solver.set_visitors(weak);
++                solver.set_run_outs(self.training.run_outs.unwrap_or(0) as usize);
+                 Ok(solver)
+             }
+             (Some(layout), Some(path)) => Mccfr::resume_dense(game, layout, path),
+@@ -241,6 +242,9 @@ pub struct Session {
+     /// The spec's `training.weak_seats`, likewise.
+     #[serde(default, skip_serializing_if = "Option::is_none")]
+     pub weak_seats: Option<WeakSeatsSettings>,
++    /// The spec's `training.run_outs`, likewise.
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub run_outs: Option<u32>,
+ }
+ 
+ /// A run: its spec, its tables and the solver.
+@@ -691,7 +695,15 @@ impl<S: RunSpec> Trainer<S> {
+             Err(e) if e.kind() == io::ErrorKind::NotFound => Vec::new(),
+             Err(e) => return Err(e),
+         };
+-        let Training { tremble, weak_seats, .. } = spec.training();
++        let Training { tremble, weak_seats, run_outs, .. } = spec.training();
++        if let Some(s) = sessions.iter().find(|s| s.run_outs != *run_outs) {
++            return Err(bad(format!(
++                "{} was trained with `run_outs` {:?} up to round {}, and the spec says {run_outs:?}: a run keeps its boards for all-ins",
++                dir.display(),
++                s.run_outs,
++                s.to
++            )));
++        }
+         if let Some(s) = sessions.iter().find(|s| (&s.tremble, &s.weak_seats) != (tremble, weak_seats)) {
+             return Err(bad(format!(
+                 "{} was trained with {:?} and {:?} up to round {}, and the spec says {tremble:?} and \
+@@ -935,6 +947,7 @@ impl<S: RunSpec> Trainer<S> {
+             groups,
+             tremble: self.spec.training().tremble,
+             weak_seats: self.spec.training().weak_seats.clone(),
++            run_outs: self.spec.training().run_outs,
+         };
+         let mut log = fs::OpenOptions::new()
+             .create(true)
+diff --git a/engine/crates/blueprint/tests/every_hand.rs b/engine/crates/blueprint/tests/every_hand.rs
+index dbd9cf0bc..b8be0c502 100644
+--- a/engine/crates/blueprint/tests/every_hand.rs
++++ b/engine/crates/blueprint/tests/every_hand.rs
+@@ -13,8 +13,8 @@
+ //!   (`docs/research/runs/fast_trainer/README.md`). The slow test is ignored, with a fast one
+ //!   beside it.
+ //! - With built tables (`BLUEPRINT_TABLES`, ignored without): the trainer itself, the cloud
+-//!   trainer's contract, and the commands on its files; a trembling hand (`training.tremble`) stays
+-//!   a run's own through every stop.
++//!   trainer's contract, and the commands on its files; a trembling hand (`training.tremble`) and
++//!   more boards for all-ins (`training.run_outs`) stay a run's own through every stop.
+ 
+ mod common;
+ 
+@@ -1041,6 +1041,47 @@ fn a_trembling_hand_is_the_runs_own() {
+     assert!(why.contains("holds another run"), "{why}");
+ }
+ 
++/// More boards for all-ins are part of the run in the same way: in the file's header, the same after a stop, and refused when the
++/// spec says something else.
++#[test]
++#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
++fn more_boards_for_all_ins_are_the_runs_own() {
++    use blueprint::{Buckets, TableRun};
++
++    let Some(tables) = built() else { return };
++    let buckets = Arc::new(Buckets::load(&tables).unwrap());
++    let base = Scratch::new("run-outs");
++    let spec_with = |boards| {
++        let mut spec = spec(&tables);
++        spec.training.run_outs = boards;
++        spec
++    };
++    let open = |boards, name: &str| TableRun::open_with(spec_with(boards), &base.path(name), buckets.clone());
++    let probs = |name: &str, boards, stops: &[u64]| {
++        for &until in stops {
++            open(boards, name).unwrap().train(until, None).unwrap();
++        }
++        let file = open(boards, name).unwrap().export().unwrap().file;
++        assert_eq!(file.header.table.as_ref(), Some(&spec_with(boards)));
++        file.probs
++    };
++    let with = probs("with", Some(4), &[2_000]);
++    assert!(with != probs("without", None, &[2_000]));
++    assert!(with == probs("stopped", Some(4), &[700, 2_000]));
++    for other in [None, Some(2)] {
++        let why = open(other, "stopped").err().unwrap().to_string();
++        assert!(why.contains("holds another run"), "{why}");
++    }
++    // The new machine: no spec.json came from the bucket.
++    for other in [None, Some(2)] {
++        let _ = std::fs::remove_file(base.path("stopped").join("spec.json"));
++        let why = open(other, "stopped").err().unwrap().to_string();
++        assert!(why.contains("keeps its boards"), "{why}");
++    }
++    std::fs::remove_file(base.path("stopped").join("spec.json")).unwrap();
++    assert_eq!(open(Some(4), "stopped").unwrap().solver.iterations(), 2_000);
++}
++
+ /// The ways of `cfr::Sharing` and memory written first, on built tables: the cloud trainer takes
+ /// them, stops on SIGTERM and goes on, also without them, and its files come as before; a run
+ /// that isn't every-hand refuses them. `speeds` times the ways and finds every update again.
+@@ -1134,6 +1175,7 @@ fn the_ways_to_share_rows_reach_the_cloud_trainer_and_speeds() {
+     let leg = |name: &str, threads: usize, every: u32| {
+         json!({"name": name, "threads": threads, "patient": every > 0, "merge_every": every,
+                "tremble": (name == "two").then_some(json!({"chance": 0.1, "corrected": 0.1})),
++               "run_outs": if name == "today" { 0 } else { 3 },
+                "pieces": [0.2, 0.2]})
+     };
+     (spec.training.linear, spec.training.compact_scale) = (None, Some(100.0));
+@@ -1157,6 +1199,7 @@ fn the_ways_to_share_rows_reach_the_cloud_trainer_and_speeds() {
+         assert_eq!(x["by_piece"].as_array().unwrap().len(), 2);
+         assert_eq!(x["copied_points"].as_u64().unwrap() > 0, x["leg"] != "today");
+         assert_eq!(x.get("tremble").is_some(), x["leg"] == "two");
++        assert_eq!(x.get("run_outs").is_some(), x["leg"] != "today");
+     }
+     let updates = got.last().unwrap();
+     assert!(updates["added"]["strategies"].as_u64().unwrap() > 0);
+diff --git a/engine/crates/cfr/src/hands.rs b/engine/crates/cfr/src/hands.rs
+index 524c53ad3..e83cc5ee8 100644
+--- a/engine/crates/cfr/src/hands.rs
++++ b/engine/crates/cfr/src/hands.rs
+@@ -17,6 +17,12 @@
+ //! regret matching doesn't see. A betting round's rows then hold only the buckets that the drawn
+ //! hands fall into, so a deal costs less and more of them fit in the same time.
+ //!
++//! **Several boards for who is all in** ([`Mccfr::set_run_outs`](crate::Mccfr::set_run_outs)): when
++//! all who are still in are all in before the last card, one board decides a pot of two whole stacks, for all
++//! hands at once. That is the loudest luck of a traversal and the cheapest to calm: nothing is
++//! played on these boards, so a few more of them cost a look at the ranks each. A hand gets the
++//! mean over the boards it can stand on, which is the same on average.
++//!
+ //! It needs three things from a game ([`HandGame`]): a public betting tree that doesn't
+ //! depend on the cards, information sets that are a decision point and a *bucket* (at most
+ //! [`ROW`] a decision point), and endings that pay by fold or by comparing ranks. All hands
+@@ -55,6 +61,9 @@ pub const MAX_ROUNDS: usize = 4;
+ pub const MAX_SEATS: usize = 9;
+ /// Actions a decision point can have.
+ pub const MAX_ACTIONS: usize = 16;
++/// Boards more than the deal's own that a showdown can be paid by ([`HandGame::run_out`]): in hold'em
++/// with nine players they leave a card over.
++pub const MAX_RUN_OUTS: usize = 6;
+ 
+ /// Rows of scratch a thread has (4 MB; what is never used takes no memory). A decision point
+ /// of the traversing player takes `2 x actions + 1`, a betting round about 30.
+@@ -134,6 +143,23 @@ pub trait HandGame: Game + Sync {
+     /// What ending `ending` pays `player`.
+     fn payoff(&self, deal: &mut Self::Deal, ending: u32, player: usize) -> Payoff;
+ 
++    /// Whether cards come after betting round `round` that [`HandGame::run_out`] can deal again. No, unless a game says so.
++    fn cards_to_come(&self, _round: usize) -> bool {
++        false
++    }
++
++    /// For those who are all in in `round`: deals the cards that come after it once more, the `run`th time from 0 on. None is a
++    /// card of the others, of the deal's board or of an earlier run of this deal and round, but the player may hold one: `ranks[h]`
++    /// is the rank of hand `h` on the new board, or 0 if it does. Runs come in order, before [`HandGame::payoff_on`] asks for them.
++    fn run_out(&self, _deal: &mut Self::Deal, _round: usize, _run: usize, _rng: &mut Rng, _ranks: &mut [u32]) {
++        unreachable!("no cards to come")
++    }
++
++    /// [`HandGame::payoff`] of a showdown on the board of `run`.
++    fn payoff_on(&self, _deal: &mut Self::Deal, _ending: u32, _player: usize, _round: usize, _run: usize) -> Payoff {
++        unreachable!("no cards to come")
++    }
++
+     /// How often the *other* players do any of their actions, each as likely, instead of what they meant to: the trained
+     /// player then learns to answer moves that nobody at its table would choose. Their averages keep what they meant.
+     /// 0, and no random number spent on it, unless a game says so.
+@@ -350,6 +376,17 @@ struct Cut {
+     count: [[Row; 3]; MAX_ROUNDS],
+ }
+ 
++/// The boards that the all-ins of one betting round are paid by, beside the deal's own.
++struct RunOuts {
++    ready: bool,
++    /// Each hand's rank on each of them, 0 where it holds one of the cards.
++    ranks: [[u32; MAX_HANDS]; MAX_RUN_OUTS],
++    /// One over the number of boards each hand can stand on, the deal's own among them.
++    share: [f32; MAX_HANDS],
++    /// What the ending being paid gives each hand.
++    pays: [f32; MAX_HANDS],
++}
++
+ /// What a thread keeps between traversals: memory only, nothing a run depends on.
+ struct Scratch<D> {
+     deal: D,
+@@ -357,6 +394,8 @@ struct Scratch<D> {
+     rounds: Vec<Round>,
+     ranks: Vec<u32>,
+     cuts: Vec<Cut>,
++    /// By betting round; none without [`EveryHand::run_outs`].
++    run_outs: Vec<RunOuts>,
+     path: Vec<u8>,
+ }
+ 
+@@ -384,6 +423,7 @@ impl<D: Default> Scratch<D> {
+                     count: [[[0.0; ROW]; 3]; MAX_ROUNDS],
+                 })
+                 .collect(),
++            run_outs: Vec::new(),
+             path: Vec::with_capacity(64),
+         }
+     }
+@@ -400,6 +440,8 @@ pub(crate) struct EveryHand<G: Game> {
+     /// [`Sharing::merge_every`].
+     pub merge_every: u32,
+     pub tremble: Option<Tremble>,
++    /// Boards more for each all-in before the last card. 0: only the deal's own.
++    pub run_outs: usize,
+     /// An `Arc<dyn Visitors<G>>`, seen by [`iteration_with_visitors`] only.
+     pub visitors: Option<Box<dyn Any + Send + Sync>>,
+ }
+@@ -411,6 +453,7 @@ impl<G: HandGame> EveryHand<G> {
+             locks: Locks::new(false),
+             merge_every: 0,
+             tremble: None,
++            run_outs: 0,
+             visitors: None,
+         }
+     }
+@@ -507,6 +550,16 @@ fn round<G: HandGame>(core: &Core<G>, w: &mut Worker, mut visiting: Option<&mut
+             unreachable!("every-hand runs have the dense layout");
+         };
+         let every = core.every_hand.as_ref().expect("an every-hand run");
++        if every.run_outs > 0 && s.run_outs.is_empty() {
++            let none = || RunOuts {
++                ready: false,
++                ranks: [[0; MAX_HANDS]; MAX_RUN_OUTS],
++                share: [0.0; MAX_HANDS],
++                pays: [0.0; MAX_HANDS],
++            };
++            s.run_outs.extend((0..MAX_ROUNDS).map(|_| none()));
++        }
++        s.run_outs.iter_mut().for_each(|r| r.ready = false);
+         let together = core.cfg.threads > 1;
+         let mut t = Traversal {
+             game: &core.game,
+@@ -531,6 +584,8 @@ fn round<G: HandGame>(core: &Core<G>, w: &mut Worker, mut visiting: Option<&mut
+             ranked: false,
+             cuts: &mut s.cuts,
+             cuts_used: 0,
++            boards: every.run_outs,
++            run_outs: &mut s.run_outs,
+             others: [[u16::MAX; MAX_ROUNDS]; MAX_SEATS],
+             rng: &mut w.rng,
+             nodes: 0,
+@@ -576,6 +631,9 @@ struct Traversal<'a, G: HandGame> {
+     ranked: bool,
+     cuts: &'a mut [Cut],
+     cuts_used: usize,
++    /// [`EveryHand::run_outs`].
++    boards: usize,
++    run_outs: &'a mut [RunOuts],
+     /// The others' buckets, `u16::MAX` where not looked up yet.
+     others: [[u16; MAX_ROUNDS]; MAX_SEATS],
+     rng: &'a mut Rng,
+@@ -1031,6 +1089,9 @@ impl<G: HandGame> Traversal<'_, G> {
+                 tie,
+                 lose,
+             } => {
++                if self.boards > 0 && self.game.cards_to_come(e.round) {
++                    return self.all_in(ending, (best, [win, tie, lose]), e, likely, out);
++                }
+                 let k = self.need_cut(best, e.round);
+                 let [wins, ties, losses] = &self.cuts[k].count[e.round];
+                 for b in 0..buckets {
+@@ -1049,4 +1110,52 @@ impl<G: HandGame> Traversal<'_, G> {
+             }
+         }
+     }
++
++    /// [`Traversal::end`] for those who are all in with cards to come: every hand gets the mean over the deal's board, which pays `own`,
++    /// and those of [`HandGame::run_out`] that it holds no card of. Given the others' hands and the cards that lie, all the cards
++    /// to come of these boards are as likely one way as another, so each of them is worth the same on average.
++    #[inline(never)]
++    fn all_in(&mut self, ending: u32, own: (u32, [f32; 3]), e: &mut Entry, likely: &Row, out: &mut Row) {
++        if !self.ranked {
++            self.ranked = true;
++            self.game.hand_ranks(self.deal, self.ranks);
++        }
++        let (hands, runs) = (self.hands, &mut self.run_outs[e.round]);
++        if !runs.ready {
++            runs.ready = true;
++            let boards = &mut runs.share[..hands];
++            boards.fill(1.0);
++            for (run, ranks) in runs.ranks[..self.boards].iter_mut().enumerate() {
++                self.game.run_out(self.deal, e.round, run, self.rng, &mut ranks[..hands]);
++                boards.iter_mut().zip(ranks.iter()).for_each(|(n, &rank)| *n += (rank != 0) as u32 as f32);
++            }
++            boards.iter_mut().for_each(|n| *n = 1.0 / *n);
++        }
++        let pays = &mut runs.pays[..hands];
++        let gets = |rank: u32, best: u32, [win, tie, lose]: [f32; 3]| {
++            let x = if rank > best { win } else { lose };
++            if rank == best { tie } else { x }
++        };
++        for (x, &rank) in pays.iter_mut().zip(self.ranks.iter()) {
++            *x = gets(rank, own.0, own.1);
++        }
++        for (run, ranks) in runs.ranks[..self.boards].iter().enumerate() {
++            let Payoff::Showdown { best, win, tie, lose } = self.game.payoff_on(self.deal, ending, self.player, e.round, run) else {
++                unreachable!("the same players are in")
++            };
++            for (x, &rank) in pays.iter_mut().zip(ranks) {
++                *x += if rank == 0 { 0.0 } else { gets(rank, best, [win, tie, lose]) };
++            }
++        }
++        pays.iter_mut().zip(&runs.share).for_each(|(x, share)| *x *= share);
++        let bucket = &self.rounds[e.round].bucket[..hands];
++        if self.some {
++            gather_some(e.buckets, bucket, pays, out);
++        } else {
++            gather(e.buckets, bucket, pays, out);
++        }
++        for ((v, x), &b) in e.value.iter_mut().zip(pays.iter()).zip(bucket) {
++            *v += likely[b as usize] * x;
++        }
++    }
+ }
+diff --git a/engine/crates/cfr/src/mccfr.rs b/engine/crates/cfr/src/mccfr.rs
+index 0508cf211..65792a0ba 100644
+--- a/engine/crates/cfr/src/mccfr.rs
++++ b/engine/crates/cfr/src/mccfr.rs
+@@ -896,6 +896,15 @@ impl<G: Game> Mccfr<G> {
+         self.new_copies();
+     }
+ 
++    /// In an every-hand run from now on: all who are all in before the last card are paid by the mean over the deal's own board and
++    /// `boards` more ([`crate::hands`], at most [`crate::hands::MAX_RUN_OUTS`]). 0, the default, is the run as it was, bit for bit.
++    /// No checkpoint records it. On average nothing changes, so it may be turned on or off on the way.
++    pub fn set_run_outs(&mut self, boards: usize) {
++        assert!(boards <= crate::hands::MAX_RUN_OUTS, "at most {} more boards", crate::hands::MAX_RUN_OUTS);
++        let every = self.core.every_hand.as_mut();
++        every.expect("only every-hand runs can deal more boards").run_outs = boards;
++    }
++
+     /// Whether the others' hands tremble in an every-hand run from now on; `None`, the default,
+     /// also after a resume, is the run without it, bit for bit. A checkpoint doesn't record it.
+     pub fn set_tremble(&mut self, tremble: Option<Tremble>) {
+diff --git a/engine/crates/cfr/tests/common/slow_hands.rs b/engine/crates/cfr/tests/common/slow_hands.rs
+index f30163908..3ca723a7d 100644
+--- a/engine/crates/cfr/tests/common/slow_hands.rs
++++ b/engine/crates/cfr/tests/common/slow_hands.rs
+@@ -4,7 +4,7 @@
+ 
+ use std::collections::{HashMap, HashSet};
+ 
+-use cfr::{After, HandGame, Mccfr, Node, Rng, Solver};
++use cfr::{After, HandGame, Mccfr, Node, Payoff, Rng, Solver};
+ 
+ /// A decision point's group and a bucket.
+ type Set = (u32, usize);
+@@ -16,6 +16,11 @@ pub trait Dealt: HandGame {
+     fn state(&self, deal: &Self::Deal, player: usize, hand: usize) -> Self::State;
+     /// The outcome of a chance node met after the first decision.
+     fn public(&self, deal: &Self::Deal) -> u32;
++    /// What ending `ending`, reached in `round`, pays hand `hand` of `player` on the board dealt once more as run `run`; nothing if
++    /// the hand holds one of its cards.
++    fn pays_on(&self, _deal: &Self::Deal, _ending: u32, _player: usize, _hand: usize, _round: usize, _run: usize) -> Option<f64> {
++        unreachable!("this game deals no board again")
++    }
+ }
+ 
+ pub struct Slow<'a, G: Dealt> {
+@@ -25,6 +30,8 @@ pub struct Slow<'a, G: Dealt> {
+     pub sums: HashMap<Set, Vec<f64>>,
+     /// Update only this many of the hands of each deal (`MccfrConfig::hands_per_deal`).
+     pub keep: Option<usize>,
++    /// Boards more for each all-in with cards to come (`Mccfr::set_run_outs`).
++    pub run_outs: usize,
+     rng: Rng,
+ }
+ 
+@@ -36,6 +43,7 @@ impl<'a, G: Dealt> Slow<'a, G> {
+             regrets: HashMap::new(),
+             sums: HashMap::new(),
+             keep: None,
++            run_outs: 0,
+             rng: Rng::new(seed),
+         }
+     }
+@@ -56,8 +64,9 @@ impl<'a, G: Dealt> Slow<'a, G> {
+             .collect()
+     }
+ 
+-    /// The others' sampled actions, in the order the traversal draws them.
+-    fn draw(&mut self, id: u32, player: usize, deal: &G::Deal, drawn: &mut HashMap<u32, usize>) {
++    /// The others' sampled actions, in the order the traversal draws them; and the boards of the all-ins (`dealt`: the betting rounds
++    /// that have them), at the first such ending of a betting round.
++    fn draw(&mut self, id: u32, player: usize, deal: &mut G::Deal, drawn: &mut HashMap<u32, usize>, dealt: &mut HashSet<usize>) {
+         let p = self.game.point(id);
+         let mut actions = 0..p.actions as usize;
+         if p.seat as usize != player {
+@@ -75,36 +84,62 @@ impl<'a, G: Dealt> Slow<'a, G> {
+             actions = a..a + 1;
+         }
+         for a in actions {
+-            if let After::Point(m) = self.game.after(id, a) {
+-                self.draw(m, player, deal, drawn);
++            match self.game.after(id, a) {
++                After::Point(m) => self.draw(m, player, deal, drawn, dealt),
++                After::End(e) => {
++                    let round = p.round as usize;
++                    let shown = matches!(self.game.payoff(deal, e, player), Payoff::Showdown { .. });
++                    if self.run_outs > 0 && shown && self.game.cards_to_come(round) && dealt.insert(round) {
++                        for run in 0..self.run_outs {
++                            // The ranks are asked for again, hand by hand, from the game's own rules.
++                            self.game.run_out(deal, round, run, &mut self.rng, &mut [0; 1326]);
++                        }
++                    }
++                }
+             }
+         }
+     }
+ 
++    /// What an ending pays: by the game's own rules, or the mean over all boards that the hand can stand on.
++    fn paid(&self, own: f64, (ending, round, hand): (u32, usize, usize), player: usize, deal: &G::Deal, dealt: &HashSet<usize>, shown: bool) -> f64 {
++        if !shown || !dealt.contains(&round) {
++            return own;
++        }
++        let runs = (0..self.run_outs).filter_map(|run| self.game.pays_on(deal, ending, player, hand, round, run));
++        let all: Vec<f64> = std::iter::once(own).chain(runs).collect();
++        all.iter().sum::<f64>() / all.len() as f64
++    }
++
+     /// One hand's value from `s`, and its share of the regret updates.
++    #[allow(clippy::too_many_arguments)]
+     fn hand(
+         &self,
+         s: G::State,
+         at: After,
+-        player: usize,
+-        deal: &G::Deal,
++        (player, hand, round): (usize, usize, usize),
++        deal: &mut G::Deal,
+         drawn: &HashMap<u32, usize>,
++        dealt: &HashSet<usize>,
+         steps: &mut Vec<(Set, Vec<f64>)>,
+     ) -> f64 {
+         let g = self.game;
+         match (g.node(&s), at) {
+             (Node::Chance, _) => {
+                 let s = cfr::child(g, &s, g.public(deal));
+-                self.hand(s, at, player, deal, drawn, steps)
++                self.hand(s, at, (player, hand, round), deal, drawn, dealt, steps)
++            }
++            (Node::Terminal, After::End(e)) => {
++                let shown = matches!(g.payoff(deal, e, player), Payoff::Showdown { .. });
++                self.paid(g.utility(&s, player), (e, round, hand), player, deal, dealt, shown)
+             }
+-            (Node::Terminal, After::End(_)) => g.utility(&s, player),
+             (Node::Player(p), After::Point(id)) => {
++                let who = (player, hand, g.point(id).round as usize);
+                 let mut actions = Vec::new();
+                 g.legal_actions(&s, &mut actions);
+                 if p != player {
+                     let a = drawn[&id];
+                     let next = cfr::child(g, &s, actions[a]);
+-                    return self.hand(next, g.after(id, a), player, deal, drawn, steps);
++                    return self.hand(next, g.after(id, a), who, deal, drawn, dealt, steps);
+                 }
+                 let key = g.info_key(&s);
+                 let set = ((key % self.groups) as u32, (key / self.groups) as usize);
+@@ -113,7 +148,7 @@ impl<'a, G: Dealt> Slow<'a, G> {
+                 let values: Vec<f64> = (0..actions.len())
+                     .map(|a| {
+                         let next = cfr::child(g, &s, actions[a]);
+-                        self.hand(next, g.after(id, a), player, deal, drawn, steps)
++                        self.hand(next, g.after(id, a), who, deal, drawn, dealt, steps)
+                     })
+                     .collect();
+                 let v: f64 = probs.iter().zip(&values).map(|(p, x)| p * x).sum();
+@@ -132,13 +167,13 @@ impl<'a, G: Dealt> Slow<'a, G> {
+                 self.game.keep_hands(&mut deal, hands, keep, &mut self.rng);
+                 hands = keep;
+             }
+-            let mut drawn = HashMap::new();
+-            self.draw(self.game.first(), player, &deal, &mut drawn);
++            let (mut drawn, mut dealt) = (HashMap::new(), HashSet::new());
++            self.draw(self.game.first(), player, &mut deal, &mut drawn, &mut dealt);
+             let mut steps = Vec::new();
+             for hand in 0..hands {
+                 let s = self.game.state(&deal, player, hand);
+                 let first = After::Point(self.game.first());
+-                self.hand(s, first, player, &deal, &drawn, &mut steps);
++                self.hand(s, first, (player, hand, 0), &mut deal, &drawn, &dealt, &mut steps);
+             }
+             for (set, step) in steps {
+                 let n = step.len();

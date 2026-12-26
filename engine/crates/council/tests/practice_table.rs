@@ -4,16 +4,13 @@
 use std::sync::{Arc, OnceLock};
 
 use abstract_game::{map_size, pot_fraction, preflop_class, Bucketer, HandDeal, Limp, Street, TableGame, TableNext};
-use blueprint::{
-    export_streamed, DenseSettings, FileGame, FreeOpponentsSettings, StrategyFile, TableSpec, Training, WeakPlayers,
-    WeakSeats, WeakSeatsSettings,
-};
-use cfr::{HandGame, Mccfr, Rng, Solver, Visitors};
+use blueprint::{WeakPlayers, WeakSeats};
+use cfr::{HandGame, Rng, Visitors};
 use council::cards::Starts;
 use council::dice::Dice;
 use council::invented::LEAST;
 use council::models::{Boards, Kind, Memo, Model};
-use council::population::{seats, Population};
+use council::population::Population;
 use council::spot::Seen;
 use nlhe::{Action, Card, Config, Deal, State, MAX_PLAYERS};
 
@@ -254,128 +251,7 @@ fn who_sits_down() {
 #[test]
 fn kinds_by_their_letters() {
     assert_eq!(Population::parse("GR", 1).unwrap().kinds(), [Kind::Invented, Kind::Amateurs]);
-    for bad in ["", "X", "GG", "G T"] {
+    for bad in ["", "X", "GG", "G T", "P", "GTDRP", "W"] {
         assert!(Population::parse(bad, 1).is_err(), "{bad}");
     }
-}
-
-/// A small real table: three players, 10 big blinds.
-fn small() -> TableGame<One> {
-    TableGame::new(3, 10, &blueprint::table_menus("minimal").unwrap(), One, 1 << 20).unwrap()
-}
-
-fn small_spec(weak: Option<WeakSeatsSettings>, free: Option<FreeOpponentsSettings>) -> TableSpec {
-    TableSpec {
-        players: 3,
-        stack_bb: 10,
-        menu: "minimal".into(),
-        abstraction: "".into(),
-        training: Training {
-            seed: 5,
-            threads: 1,
-            linear: Some([100, 800]),
-            dense: Some(DenseSettings::default()),
-            every_hand: true,
-            hands_per_deal: Some(128),
-            weak_seats: weak,
-            free_opponents: free,
-            ..Training::default()
-        },
-        ante: 0,
-        rake: Default::default(),
-        limp: None,
-        share: None,
-    }
-}
-
-type Small = Mccfr<TableGame<One>>;
-
-fn held(s: &Small) -> (Vec<u64>, Vec<u64>) {
-    let bits = |x: Vec<f64>| x.into_iter().map(f64::to_bits).collect();
-    (bits(s.regrets()), bits(s.strategy_sums()))
-}
-
-/// With the council's players at the table and free opponents, on real cards: a run that was
-/// stopped, saved and resumed is the unbroken one, bit for bit, and so is its file. The file's
-/// header holds both settings, and it has the size of one without free opponents.
-#[test]
-fn a_stopped_run_goes_on_as_if_it_had_not() {
-    let path = std::env::temp_dir().join(format!("practice-table-{}.ckpt", std::process::id()));
-    let weak = WeakSeatsSettings { kinds: "GTDR".into(), chance: 0.2, seed: 5 };
-    let file = |s: &Small, spec: &TableSpec| {
-        let file = StrategyFile::from_table_solver(s, Some(spec.clone()), None, 0.0).file;
-        let bytes = file.to_bytes();
-        (file, bytes)
-    };
-    let mut sizes = Vec::new();
-    let free = |alone| Some(FreeOpponentsSettings { turns: [1, 1], alone });
-    for free in [None, free(true), free(false)] {
-        let spec = small_spec(Some(weak.clone()), free);
-        spec.training.check(true).unwrap();
-        let start = || {
-            let game = small();
-            let layout = game.dense_layout().unwrap();
-            Mccfr::every_hand(game, spec.training.mccfr_config(), layout)
-        };
-        // Nobody sits there yet, and it says so.
-        let mut whole = start();
-        assert!(whole.visitors_are_missing());
-        whole.set_visitors(Some(Arc::new(seats(&weak).unwrap())));
-        whole.run(1_500);
-        let mut first = start();
-        first.set_visitors(Some(Arc::new(seats(&weak).unwrap())));
-        first.run(701);
-        first.save(&path).unwrap();
-        let game = small();
-        let layout = game.dense_layout().unwrap();
-        let mut rest = Mccfr::resume_every_hand(game, layout, &path).unwrap();
-        assert_eq!(rest.config(), first.config());
-        assert!(rest.visitors_are_missing());
-        rest.set_visitors(Some(Arc::new(seats(&weak).unwrap())));
-        rest.run(799);
-        assert_eq!(held(&rest), held(&whole));
-        let ((read, one), (_, two)) = (file(&rest, &spec), file(&whole, &spec));
-        assert_eq!(one, two);
-        let training = read.header.table.unwrap().training;
-        assert_eq!((training.weak_seats, training.free_opponents), (Some(weak.clone()), free));
-        sizes.push(read.header.info_sets);
-
-        // Nothing of the free opponents reaches a file: with ours' numbers alone, moved into a
-        // solver that has none, it is the same byte for byte, written from memory or in blocks.
-        let game = small();
-        let layout = game.dense_layout().unwrap();
-        let mut alone = Mccfr::every_hand(game, small_spec(None, None).training.mccfr_config(), layout);
-        let groups = alone.dense_layout().unwrap().groups();
-        let mut numbers = std::collections::HashMap::new();
-        rest.for_each_dense_set(0..groups, |key, r, x| {
-            numbers.insert(key, (r.to_vec(), x.to_vec()));
-        });
-        alone.edit_dense_sets(0..groups, |key, r, x| {
-            r.copy_from_slice(&numbers[&key].0);
-            x.copy_from_slice(&numbers[&key].1);
-        });
-        let without = file(&alone, &spec).0;
-        let strip = |mut f: StrategyFile| {
-            f.header.iterations = 0;
-            f.to_bytes()
-        };
-        assert_eq!(strip(without), strip(file(&rest, &spec).0));
-        export_streamed(&rest, None, Some(spec.clone()), None, 0.0, &path, None).unwrap();
-        assert_eq!(std::fs::read(&path).unwrap(), two);
-    }
-    std::fs::remove_file(&path).unwrap();
-    assert!(sizes[1..].iter().all(|&n| n == sizes[0]));
-}
-
-/// The number a checkpoint knows weak seats by is another for every other setting.
-#[test]
-fn every_setting_has_its_own_mark() {
-    let of = |kinds: &str, chance, seed| WeakSeatsSettings { kinds: kinds.into(), chance, seed }.mark();
-    let all = [of("GTDR", 0.1, 1), of("GTD", 0.1, 1), of("GTDR", 0.05, 1), of("GTDR", 0.1, 2)];
-    for (i, a) in all.iter().enumerate() {
-        assert!(all[..i].iter().all(|b| a != b));
-    }
-    let weak = WeakSeatsSettings { kinds: "GTDR".into(), chance: 0.1, seed: 1 };
-    let sitting = seats(&weak).unwrap();
-    assert_eq!(Visitors::<TableGame<One>>::mark(&sitting), all[0]);
 }

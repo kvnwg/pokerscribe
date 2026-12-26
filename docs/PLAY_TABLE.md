@@ -3,9 +3,13 @@
 A window with a poker table. You sit in one seat, our bots sit in the other five. It is play chips only, on your own computer,
 without the internet.
 
+**Only want to play against our best bot?** [PLAY_OUR_BEST_BOT.md](PLAY_OUR_BEST_BOT.md) is the short way, step by step.
+
 ![Your turn, dark](play_table_dark.png)
 
 ## Start it
+
+On a Mac or on Linux. For Windows see [below](#on-a-windows-pc).
 
 In the Terminal, in PokerScribe's folder. The first two steps are done once.
 
@@ -43,6 +47,51 @@ Have about 1 GB of free disk for a while: the setup needs it while it works.
 These were measured on a Linux machine with 4 processor cores, not on a Mac. Making the bot took 1.7 GB of memory there. At the
 table the program took about 0.5 GB, and most of that is the file, which the computer can put aside when it needs the room.
 
+## On a Windows PC
+
+One script does everything. It needs Python and Rust, which are free. If one is missing, it says so and prints the line that installs it.
+
+**1. Get PokerScribe.** On its GitHub page: the green button **Code**, then **Download ZIP**. Right-click the file, **Extract All**. Open the folder that has
+`play_windows.cmd` in it.
+
+**2. Open PowerShell there.** Click into the address bar of the folder's window, type `powershell`, press Enter.
+
+**3. Type this:**
+
+```
+.\play_windows.cmd
+```
+
+The first time it will most likely ask for these two. Press any key, so that the blinking cursor comes back. Then copy each line, press Enter, wait for it to end, then type `.\play_windows.cmd` again:
+
+```
+winget install -e --id Python.Python.3.13
+winget install -e --id Rustlang.Rustup --override "-y --profile minimal --default-host x86_64-pc-windows-gnu"
+```
+
+Then it works by itself for 15 to 30 minutes, longer on an old PC: it builds the engine part, makes a small bot, and opens the table. From then on the
+same line opens the table at once. A double-click on `play_windows.cmd` does the same.
+
+| Step | How long | On the disk afterwards |
+| --- | --- | --- |
+| Python and Rust | 1 to 2 minutes with a fast connection | 0.9 GB for Rust, a little more for Python |
+| The table's own Python packages | under a minute | 0.3 GB |
+| The engine part | 1.5 to 2 minutes | almost nothing |
+| The small bot | 10 to 15 minutes, and 1 to 1.5 to build the program that makes it | 0.5 GB |
+
+Measured on two rented Windows machines with 4 processor threads, not on a PC at home. Have about 3 GB of free disk before the first time. About 2 GB of it stay
+in use, PokerScribe itself included.
+
+| Want | Type |
+| --- | --- |
+| Play with another file | `.\play_windows.cmd -Bot "FILE"` |
+| Build the engine part again, after an update of PokerScribe | `.\play_windows.cmd -Again` |
+| Make the small bot again | `.\play_windows.cmd -NewBot` |
+
+- **No Visual Studio.** If Rust's installer says it needs Microsoft's build tools, ignore it: the script uses a kind of Rust that doesn't.
+- **After a double-click Windows may warn about a file from the internet:** "More info", then "Run anyway". The script is a text file, so you can read it first.
+- Your hands are kept in `Documents\PokerScribe hands` in your user folder, the small bot in `%APPDATA%\PokerScribe\bot`.
+
 ## Play
 
 Everybody has 100 big blinds, 10,000 chips, full again every hand. The blinds are 50 and 100.
@@ -61,6 +110,7 @@ The green button always says what it will do: "Raise to 850". While checking is 
 | Choice | Who sits there | Needs a file |
 | --- | --- | --- |
 | Our bot with the council | Five of our bots. Each watches how you play for the whole session and uses it | yes |
+| Our bot, council and thinking | The same five, and where the council has nothing to say they think the hand through. Slower, and still being tested (`research/runs/one_bot/README.md`) | yes, one of ours |
 | Our bot alone | Five of our bots that play the same against everybody | yes |
 | Weak players, simple | Five made-up players with fixed habits | no |
 | Weak players, amateurs | Five typical beginners | no |
@@ -98,26 +148,67 @@ So it is level with R4 at one table and about 6 behind at the other two. R4's fi
 **Against strong players it is surely weaker than that**: it sorts hands into 10 groups a street where R4 has 200, and R4 was
 trained for much longer. Among five of B0, our old rule engine, it lost
 5.1 ± 6.0, where a file of the big size once won 2.5 ± 3.2 and 8.4 ± 3.2. That is a rough sign and no more.
+Among five of the strong outside bot it loses 7.3 ± 0.3 (`docs/research/runs/watch_bot/README.md`).
 
 Longer training would help a little against the amateurs (2.5 million rounds: +2.4, 6 million: +6.8) and nothing that could
 be seen at the other two tables. That is why the script stops at six million.
 
 ## Another file
 
-Settings, Choose. Or on the command line, with the same names as everywhere in the engine:
+### Where a big file goes
+
+Anywhere you like, on any disk of the computer. **One rule: the folder `tables` with its card groups lies beside the file.** Then the table finds it by itself:
+
+```
+bots
+  big-tree
+    strategy.bps
+    tables
+      flop.abs
+      turn.abs
+      river.abs
+```
+
+In the table's window: **Settings, Choose,** and pick `strategy.bps`. The table remembers it. A good place is a folder `bots` in your user folder. On the inside disk
+it opens and plays faster than from a USB stick.
+
+### By name
+
+On the command line, with the same names as everywhere in the engine:
 
 ```
 ./run_mac.sh --play --against council --bot "FILE.bps?tables=FOLDER"
 ```
 
 `FILE.bps?tables=FOLDER` is one of our files with its card groups, `plcp:FILE?tables=FOLDER` the outside bot's, and a whole `council:...` name
-is taken as it is. The council put on top is the safer one, as frozen in `docs/research/runs/council/FROZEN_PAYS.md`. A file is read from the
+is taken as it is, and so is a whole `both:COUNCIL|SEARCHER` name with `--against both`. The council put on top is the safer one, as frozen in `docs/research/runs/council/FROZEN_PAYS.md`. A file is read from the
 disk piece by piece, never loaded whole, so its size matters for the disk and not for the memory.
+
+### Our full-size bot, in the small form
+
+Our best bot's file has 16.5 GB. **In the small form it has 0.99 GB, and not one answer changed** (`docs/research/runs/exam/after2/RESULTS.md`). It was made on 25 December 2026 and lies in
+the project's storage. The table plays either form.
+
+**How to get it and play, step by step, on a Mac and on a PC: [PLAY_OUR_BEST_BOT.md](PLAY_OUR_BEST_BOT.md).**
+
+- **The engine part must be from 25 December 2026 or later:** an older one doesn't know the small form. Again: `./tools/play/setup_engine.sh --again`, on Windows `.\play_windows.cmd -Again`.
+- **Without the Mac:** Google's own program gets the file too (on Windows `winget install -e --id Google.CloudSDK`, then `gcloud.cmd auth login` with the project's account). But then you need the name of the storage,
+  which isn't in this repository, and the three card files, which don't lie beside the bot's file there. So the copy from the Mac is simpler.
+- **Back to the small bot:** Settings, and empty the field with the file.
+
+**What to expect,** measured on Linux with 4 cores and a lab file of the same tree, with fewer card groups. Nobody has tried it on a Mac or a real PC:
+
+| | |
+| --- | --- |
+| The window opens with it in | about 10 seconds. The small bot needs about 3 |
+| Memory | about 1.1 GB. More is used only while it is free |
+| A bot with the council thinks | mostly a few thousandths of a second, half a second at the longest |
+| Disk | 1.13 GB for the folder: the file and its card groups |
 
 ## What it can't do yet
 
-- **Our full-size files don't fit on your Mac yet: soon.** The small bot is a stand-in.
-- Nobody has tried it on a Mac yet. It was built and tested on Linux.
+- **Nobody has sat at the table with our full-size bot yet.** Its file was made and checked, and lab files of the same tree were played here. Until you have it the small bot stands in.
+- Nobody has tried it on a Mac or on a PC at home yet. It was built and tested on Linux, and a robot plays it on a Windows machine at GitHub.
 - B0, the old rule engine, can't sit at the table. It is a Python program and the table's players live in the engine.
 - Only this one game: six players, 100 big blinds, no ante, no rake. No tournaments, no smaller tables.
 - With equal chips for everybody there are no side pots. The engine would split them right.

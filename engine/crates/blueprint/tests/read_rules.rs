@@ -38,7 +38,11 @@ fn rules_are_named_and_split_from_a_file_name() {
             last_node: false,
             limp_hu: false,
             near_all_in: false,
-            multiway_raise_all_in: false
+            multiway_raise_all_in: false,
+            nearest: false,
+            tiny_check: false,
+            small_folds: false,
+            tiny_folds: false,
         }
     );
     let near = ReadRules {
@@ -846,4 +850,249 @@ fn multiway_raise_all_in_misreads_only_others_raises_of_a_bet_in_pots_of_three()
         off.reading(&PublicState::new(&real)),
         on.reading(&PublicState::new(&real))
     );
+}
+
+/// `nearest`: a raise between two of the menu's is always the likelier reading, whatever the draws; the rest of the reading is the
+/// default's.
+#[test]
+fn nearest_reads_a_raise_as_the_likelier_of_the_two_whatever_the_draw() {
+    let n = 3;
+    let solver = table_trained(n, 40, if cfg!(debug_assertions) { 300 } else { 3_000 });
+    let rules = ReadRules { nearest: true, ..ReadRules::default() };
+    assert_eq!((ReadRules::parse("nearest").unwrap(), rules.name()), (rules, "nearest".to_string()));
+    let default = table_play(&solver);
+    let mut rng = Rng::new(29);
+    let (mut by_lot, mut exact) = (0, 0);
+    for hand in 0..300 {
+        let cards = deal(&mut rng, 2 * n + 5);
+        let hole: Vec<[Card; 2]> = (0..n).map(|k| [cards[2 * k], cards[2 * k + 1]]).collect();
+        let mut real = real_table(4_000, hand % n, &hole, cards[2 * n..].try_into().unwrap());
+        // One raise of any size, then what the next player's decision is read as.
+        let raise = real.legal_actions().raise.unwrap();
+        real.apply(Action::RaiseTo(raise.min_to + rng.below((raise.max_to - raise.min_to + 1) as usize) as u32)).unwrap();
+        let public = PublicState::new(&real);
+        let readings = default.decision_points_mapped(&public);
+        let likelier = readings.iter().copied().reduce(|a, b| if b.1 > a.1 { b } else { a }).unwrap();
+        for seed in 0..8 {
+            let nearest = table_play(&solver).with_read_rules(rules).with_translation_seed(seed);
+            assert_eq!(nearest.decision_point(&public), Some(likelier.0));
+            assert_eq!(nearest.decision_points_mapped(&public), vec![(likelier.0, 1.0)]);
+        }
+        if readings.len() == 2 { by_lot += 1 } else { exact += 1 }
+    }
+    assert!(by_lot > 100, "{by_lot} raises read by lot, {exact} not");
+}
+
+/// `tiny_check`: a tiny first bet after the flop is answered as a check would be, a raise where a bet was, a call where a check was, never a
+/// fold; it is the menu's smallest bet as ever where a check would end the street and once somebody has folded to it; and a hand
+/// without such a bet is read as without the rule.
+#[test]
+fn tiny_check_answers_a_tiny_bet_as_a_check() {
+    let n = 3;
+    let solver = table_trained(n, 40, if cfg!(debug_assertions) { 300 } else { 3_000 });
+    let rules = ReadRules { tiny_check: true, ..ReadRules::default() };
+    assert_eq!((ReadRules::parse("tiny-check").unwrap(), rules.name()), (rules, "tiny-check".to_string()));
+    let (off, on) = (table_play(&solver), table_play(&solver).with_read_rules(rules));
+    let mut rng = Rng::new(31);
+    let (mut answered, mut raised, mut last_to_act, mut after_a_fold, mut others) = (0, 0, 0, 0, 0);
+    for hand in 0..400 {
+        let cards = deal(&mut rng, 2 * n + 5);
+        let hole: Vec<[Card; 2]> = (0..n).map(|k| [cards[2 * k], cards[2 * k + 1]]).collect();
+        let mut flop = real_table(4_000, hand % n, &hole, cards[2 * n..].try_into().unwrap());
+        // Everybody in for a raise, so that the least bet is tiny.
+        let raise = flop.legal_actions().raise.unwrap();
+        for action in [Action::RaiseTo(raise.min_to + 100), Action::Call, Action::Call] {
+            flop.apply(action).unwrap();
+        }
+        let same = |state: &State| {
+            let public = PublicState::new(state);
+            assert_eq!(off.reading(&public), on.reading(&public));
+            assert_eq!(off.decision_points_mapped(&public), on.decision_points_mapped(&public));
+        };
+        let and = |state: &State, action: Action| {
+            let mut then = state.clone();
+            then.apply(action).unwrap();
+            then
+        };
+        same(&flop);
+        let least = Action::RaiseTo(flop.legal_actions().raise.unwrap().min_to);
+        let (checked, bet) = (and(&flop, Action::Check), and(&flop, least));
+        let public = PublicState::new(&bet);
+        assert_eq!(on.reading(&public), on.reading(&PublicState::new(&checked)));
+        assert_ne!(on.reading(&public), off.reading(&public));
+        let at = on.decision_point(&public).unwrap();
+        assert_eq!(on.decision_points_mapped(&public), vec![(at, 1.0)]);
+        let hole = bet.hole_cards(bet.current_player().unwrap());
+        let (after_check, after_bet) = (probs_of(&on, &checked, hole), probs_of(&on, &bet, hole));
+        assert_eq!(after_bet.prob(Action::Fold), 0.0);
+        assert!((after_bet.prob(Action::Call) - after_check.prob(Action::Check)).abs() < 1e-12);
+        answered += 1;
+        // The next one raises: a bet after a check, for everybody who comes after.
+        let bets = |s: &State, share: f64| {
+            let to = s.max_bet() as f64 + share * (s.pot() + s.max_bet() - s.bets()[s.current_player().unwrap()]) as f64;
+            Action::RaiseTo(to.round() as u32)
+        };
+        let half = |s: &State| and(s, bets(s, 0.5));
+        if half(&bet).current_player() == half(&checked).current_player() {
+            let (a, b) = (on.reading(&PublicState::new(&half(&bet))).1, on.reading(&PublicState::new(&half(&checked))).1);
+            assert_eq!(a.last().unwrap().0, b.last().unwrap().0);
+            assert_eq!(a[..a.len() - 1], b[..b.len() - 1]);
+            assert!(on.decision_point(&PublicState::new(&half(&bet))).is_some());
+            raised += 1;
+        }
+        // Checked to the last one: a check would end the street, so their tiny bet is a bet.
+        let last = and(&checked, Action::Check);
+        same(&and(&last, least));
+        last_to_act += 1;
+        // Somebody has folded to it.
+        same(&and(&bet, Action::Fold));
+        after_a_fold += 1;
+        // A bet of half the pot isn't tiny.
+        same(&half(&flop));
+        others += 1;
+    }
+    assert!([answered, raised, last_to_act, after_a_fold, others].iter().all(|&n| n > 100));
+}
+
+/// `tiny_check` never leaves the tree where the hand stays on it without the rule: random hands with tiny bets in every position, checks
+/// before them, and calls, folds and raises behind them. A tiny bet that everybody called is a street that was checked, whoever made
+/// it. `small_folds` and `tiny_folds` change no reading, and in the answers only folds to small bets, for one hand as for a range.
+#[test]
+fn the_small_bet_rules_keep_the_hand_on_the_tree_and_change_only_what_they_say() {
+    for n in [2, 3] {
+        let solver = table_trained(n, 40, if cfg!(debug_assertions) { 300 } else { 3_000 });
+        let with = |words: &str| table_play(&solver).with_read_rules(ReadRules::parse(words).unwrap());
+        let (off, check, both, folds) = (table_play(&solver), with("tiny-check"), with("small-bets"), with("small-folds"));
+        let (tiny, tiny_only) = (with("tiny-bets"), with("tiny-folds"));
+        let mut rng = Rng::new(37 + n as u64);
+        let (mut otherwise, mut called_around, mut cut, mut not_tiny) = (0, 0, 0, 0);
+        for hand in 0..3_000 {
+            let cards = deal(&mut rng, 2 * n + 5);
+            let hole: Vec<[Card; 2]> = (0..n).map(|k| [cards[2 * k], cards[2 * k + 1]]).collect();
+            let mut real = real_table(4_000, hand % n, &hole, cards[2 * n..].try_into().unwrap());
+            // The same hand with every tiny bet of a finished street that was only called played as a check.
+            let mut quiet = Some(real.clone());
+            let mut street: Vec<Action> = Vec::new();
+            while !real.is_terminal() {
+                let public = PublicState::new(&real);
+                assert_eq!(folds.reading(&public), off.reading(&public));
+                assert_eq!(both.reading(&public), check.reading(&public));
+                assert_eq!(tiny.reading(&public), check.reading(&public));
+                if off.decision_point(&public).is_some() {
+                    let at = check.decision_point(&public);
+                    assert!(at.is_some(), "left the tree: {:?}", public.history());
+                    assert!(check.decision_points_mapped(&public).iter().any(|r| Some(r.0) == at));
+                    otherwise += (check.reading(&public) != off.reading(&public)) as usize;
+                }
+                if let (true, Some(quiet)) = (street.is_empty(), &quiet) {
+                    if quiet.history() != real.history() && real.street() != nlhe::Street::Preflop {
+                        assert_eq!(check.reading(&public), off.reading(&PublicState::new(quiet)));
+                        called_around += 1;
+                    }
+                }
+                // The answers with fewer folds.
+                let hole = real.hole_cards(real.current_player().unwrap());
+                let left = |rule: &TableBlueprint<Category>| probs_of(rule, &real, hole).prob(Action::Fold);
+                // Only tiny ones: the same cut as for all small bets, or none.
+                assert!(left(&tiny_only) == left(&folds) || left(&tiny_only) == left(&off));
+                not_tiny += (left(&tiny_only) != left(&folds)) as usize;
+                for (rule, base) in [(&folds, &off), (&both, &check), (&tiny, &check), (&tiny_only, &off)] {
+                    let (a, b) = (probs_of(base, &real, hole), probs_of(rule, &real, hole));
+                    let moved = a.prob(Action::Fold) - b.prob(Action::Fold);
+                    assert!((-1e-12..).contains(&moved));
+                    cut += (moved > 0.0) as usize;
+                    for &(action, p) in a.as_slice() {
+                        let expected = p + if action == Action::Fold { -moved } else if action == Action::Call { moved } else { 0.0 };
+                        assert!((b.prob(action) - expected).abs() < 1e-9, "{action:?}");
+                        let (mut one, mut mapped) = ([0.0], [0.0]);
+                        rule.action_prob_for_range(&public, action, &[hole], &mut one);
+                        rule.mapped_action_prob_for_range(&public, action, &[hole], &mut mapped);
+                        assert!((one[0] - b.prob(action)).abs() < 1e-3 && (mapped[0] - one[0]).abs() < 1e-9, "{action:?}: {one:?} {mapped:?} {}", b.prob(action));
+                    }
+                }
+                let legal = real.legal_actions();
+                let passive = if legal.check { Action::Check } else { Action::Call };
+                let action = match (legal.raise, rng.below(12)) {
+                    // Large pots, so that the least bet is tiny.
+                    (Some(r), 0..=5) if real.street() == nlhe::Street::Preflop && real.max_bet() == 100 => Action::RaiseTo(r.min_to + 400),
+                    (Some(r), 0..=2) if real.street() != nlhe::Street::Preflop => Action::RaiseTo(r.min_to),
+                    (Some(r), 3) => Action::RaiseTo((r.min_to + real.pot()).min(r.max_to)),
+                    (_, 4) if legal.fold => Action::Fold,
+                    _ => passive,
+                };
+                let before = (real.street(), real.pot());
+                real.apply(action).unwrap();
+                street.push(action);
+                if real.is_terminal() || real.street() != before.0 {
+                    let bets = street.iter().filter(|a| matches!(a, Action::RaiseTo(_))).count();
+                    let plain = bets == 0 || before.0 == nlhe::Street::Preflop;
+                    let first = street.iter().position(|a| matches!(a, Action::RaiseTo(_))).unwrap_or(0);
+                    // A tenth of the pot before the bet is surely tiny.
+                    let tiny = bets == 1 && !street.contains(&Action::Fold) && matches!(street[first], Action::RaiseTo(to) if to * 10 <= before.1 - to * (street.len() - first - 1) as u32);
+                    let moves: Vec<Action> = match (plain, tiny) {
+                        (true, _) => street.clone(),
+                        (false, true) => vec![Action::Check; first + 1 + street[first + 1..].len() - first],
+                        _ => Vec::new(),
+                    };
+                    quiet = quiet.filter(|_| !moves.is_empty()).and_then(|mut q| moves.iter().all(|&a| q.apply(a).is_ok()).then_some(q));
+                    street.clear();
+                }
+            }
+        }
+        assert!([otherwise, called_around, cut, not_tiny].iter().all(|&k| k > 300), "{otherwise} {called_around} {cut} {not_tiny}");
+    }
+}
+
+#[test]
+fn the_small_bet_rules_have_names() {
+    for words in ["tiny-check", "tiny-folds", "small-folds", "tiny-bets", "small-bets", "small-folds+tiny-folds", "small-bets+tiny-folds", "never-all-in+near-all-in+tiny-bets"] {
+        assert_eq!(ReadRules::parse(words).unwrap().name(), words);
+    }
+    assert_eq!(ReadRules::parse("tiny-check+tiny-folds").unwrap().name(), "tiny-bets");
+    assert_eq!(ReadRules::parse("tiny-check+small-folds").unwrap().name(), "small-bets");
+}
+
+/// How much of the folds is left: what a bettor or raiser needs to break even against the menu's smallest, over what the least bet
+/// needs. A raiser risks the call too.
+#[test]
+fn the_folds_are_cut_to_what_the_price_of_the_bet_deserves() {
+    let solver = table_trained(2, 40, if cfg!(debug_assertions) { 300 } else { 3_000 });
+    let (off, on) = (table_play(&solver), table_play(&solver).with_read_rules(ReadRules::parse("small-folds").unwrap()));
+    let mut rng = Rng::new(41);
+    let (mut bets, mut raises) = (0, 0);
+    for hand in 0..400 {
+        let cards = deal(&mut rng, 9);
+        let hole: Vec<[Card; 2]> = (0..2).map(|k| [cards[2 * k], cards[2 * k + 1]]).collect();
+        let mut real = real_table(4_000, hand % 2, &hole, cards[4..].try_into().unwrap());
+        for action in [Action::RaiseTo(500), Action::Call] {
+            real.apply(action).unwrap();
+        }
+        // The least bet, and over a bet of half the pot the least raise. What the bettor risks, and what lies there before it.
+        for (first, risk, there) in [(None, 100.0, 1_000.0), (Some(Action::RaiseTo(500)), 1_000.0, 1_500.0)] {
+            let mut before = real.clone();
+            first.map(|a| before.apply(a).unwrap());
+            let legal = before.legal_actions().raise.unwrap();
+            // The menu's smallest as a share of the pot in the tree; it may have none there. In this small tree the only raise is all in.
+            let (at, abs, _) = off.walk(&PublicState::new(&before));
+            // The hand may be over in the tree: a raise before the flop was read as all in.
+            let Some(at) = at else { continue };
+            let sizes = off.game().tree().actions(at).filter_map(|a| if let Action::RaiseTo(to) = a { Some(pot_fraction(&abs, to)) } else { None });
+            let smallest = sizes.fold(f64::INFINITY, f64::min);
+            assert_eq!(legal.min_to as f64, risk);
+            let mut then = before.clone();
+            then.apply(Action::RaiseTo(legal.min_to)).unwrap();
+            let hole = then.hole_cards(then.current_player().unwrap());
+            let (a, b) = (probs_of(&off, &then, hole).prob(Action::Fold), probs_of(&on, &then, hole).prob(Action::Fold));
+            if a == 0.0 || !smallest.is_finite() {
+                continue;
+            }
+            let even = |risk: f64| risk / (risk + there);
+            // What the bettor would risk with the menu's smallest: the call and that share of the pot after it.
+            let call = before.max_bet() as f64;
+            let left = even(risk) / even(call + smallest * (there + call));
+            assert!((b / a - left).abs() < 2e-3, "{first:?}: {} left, not {left}", b / a);
+            if first.is_some() { raises += 1 } else { bets += 1 }
+        }
+    }
+    assert!(bets > 50 && raises > 50, "{bets} {raises}");
 }

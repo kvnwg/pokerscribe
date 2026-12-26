@@ -1,55 +1,17 @@
 //! `exam::truth`: what a wrong guess of the others' hands costs search on the river.
 
+mod strangers;
+
 use std::sync::Arc;
 
 use arena::{mix, Agent, Player, View};
 use exam::truth::{grouped, Five, Job, River, Shared, Weak, PAIRS};
 use exam::{table, Kind};
 use lbr::{ActionProbs, PublicState, Strategy};
-use nlhe::{Action, Card, Config, State, Street};
+use nlhe::{Action, Config, State, Street};
 use search::over::{Named, Over};
 use search::quality::rest::{Hands, Moves};
-use search::six::Limit;
-
-/// Bets and calls by how high its two cards are. `turned`: it likes low cards instead.
-#[derive(Clone, Copy)]
-struct Cards {
-    turned: bool,
-}
-
-impl Cards {
-    fn likes(self, hole: [Card; 2]) -> f64 {
-        let high = (hole[0] / 4 + hole[1] / 4) as f64 / 24.0;
-        if self.turned { 1.0 - high } else { high }
-    }
-}
-
-impl Strategy for Cards {
-    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
-        let (legal, likes) = (public.legal_actions(), self.likes(hole));
-        let mut left = 1.0;
-        let bets = public.history().iter().filter(|m| m.street == public.street() && matches!(m.action, Action::RaiseTo(_))).count();
-        if let (Some(raise), true) = (legal.raise, bets < 2) {
-            let to = public.max_bet() + public.pot().max(200) / 2;
-            let p = 0.6 * likes * likes;
-            out.push(Action::RaiseTo(to.max(raise.min_to).min(raise.max_to)), p);
-            left -= p;
-        }
-        if legal.check {
-            return out.push(Action::Check, left);
-        }
-        let call = left * likes.powi(if public.street() == Street::Preflop { 4 } else { 1 });
-        out.push(Action::Call, call);
-        out.push(Action::Fold, left - call);
-    }
-}
-
-fn over(blind: &str) -> Arc<Over<dyn Strategy + Send + Sync>> {
-    let named = Named::parse(&format!("streets=river&iters=100/200{blind}@x")).unwrap();
-    let menus = Arc::new(abstract_game::TableMenus::by_name("six-lean").unwrap());
-    let base: Shared = Arc::new(Cards { turned: false });
-    Arc::new(Over::new(base, menus, named.settings, Limit::default(), false).unwrap())
-}
+use strangers::{over, Cards};
 
 fn rivers(over: Arc<Over<dyn Strategy + Send + Sync>>, five: Five, numbers: u64, draws: u64) -> Vec<River> {
     beside(over, &[], five, numbers, draws)
@@ -57,9 +19,27 @@ fn rivers(over: Arc<Over<dyn Strategy + Send + Sync>>, five: Five, numbers: u64,
 
 /// The same with other searchers on the same rivers, by their options.
 fn beside(over: Arc<Over<dyn Strategy + Send + Sync>>, others: &[&str], five: Five, numbers: u64, draws: u64) -> Vec<River> {
-    let others = others.iter().map(|o| over.other(&Named::parse(&format!("streets=river&iters=100/200&{o}@")).unwrap()).unwrap()).collect();
-    let job = Job { over, others, five, seed: 1_316_660, hands: 20, draws, rare: 0.002 };
+    beside_and_told(over, others, &[], five, numbers, draws)
+}
+
+/// And with others that know the real chances of the other player's hands.
+fn beside_and_told(over: Arc<Over<dyn Strategy + Send + Sync>>, others: &[&str], told: &[&str], five: Five, numbers: u64, draws: u64) -> Vec<River> {
+    let all = |x: &[&str]| x.iter().map(|o| over.other(&Named::parse(&format!("streets=river&iters=100/200&{o}@")).unwrap()).unwrap()).collect();
+    let (others, told) = (all(others), all(told));
+    let job = Job { over, others, told, reads: Vec::new(), library: Vec::new(), solver: None, five, players: 1_316_660, seed: 1_316_660, hands: 20, draws, rare: 0.002, attack: false, sizes: false };
     (0..numbers).flat_map(|n| job.row(n).unwrap().rivers).collect()
+}
+
+#[test]
+fn a_searcher_that_is_told_the_hands_is_the_third_way() {
+    let five = Five::Strong(Arc::new(Cards { turned: true }));
+    let all = beside_and_told(over("&blind=0.2"), &["blind=0.2"], &["blind=0.2", "anchor=1&blind=0.2"], five, 3, 1);
+    assert!(all.len() >= 3, "{}", all.len());
+    for r in &all {
+        let v = &r.worked.values;
+        assert_eq!((v.len(), v[3], v[4]), (6, v[1], v[2]));
+    }
+    assert!(all.iter().any(|r| r.worked.values[1] != r.worked.values[2] && r.worked.values[5] != r.worked.values[2]));
 }
 
 #[test]

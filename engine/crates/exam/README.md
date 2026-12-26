@@ -51,6 +51,9 @@ ledger line come out.
   for strong files with real strangers among them. It doesn't name R+. R4 is the stronger one. With both, two of five
   tables would be files of the version's own kind, so a win among its own kind would weigh more, and the exam would cost more. The limits and the
   sizes are the same.
+- **Today's best may be a whole bot,** a file with a council on top, as our best bot is since 25 December 2026. A new council is measured against that bot, not against its plain file: the old council sits in
+  the new one's seat at every table of its, on the same cards (`councils` in `make_config.py`, `docs/research/runs/exam/fourth/PLAN.md`). New plain files are still compared with the plain file `BEST`.
+  In the same exam the config names that one as `best file`. Only a plain file may be measured against it: a bot with a council is refused there, so a council can't win for the file under it.
 - **What this costs:** at that one table a version's figure isn't the same question as in the first exam. The other tables' figures over R+
   still are.
 
@@ -300,7 +303,7 @@ wildcard's ranges, so they were not taken over.
 
 A seed belongs to one range, and each range has learned players from files the others never saw.
 
-**Judging seeds that are spoken for:** 1,316,719 to 1,316,721 for the four versions of `docs/research/runs/exam/outside/`, and 1,316,722 to 1,316,724 for the version after them, with the same kit.
+**Judging seeds that are used up:** 1,316,719 to 1,316,721 by the second exam (`docs/research/runs/exam/outside/`) and 1,316,713 to 1,316,715 by the third (`docs/research/runs/exam/next/`). **Kept for the fourth exam, two councils on one file** (`docs/research/runs/exam/fourth/`): 1,316,722 to 1,316,724. Nobody touches them before it. 1,316,716 to 1,316,718 were kept for the council on R4, which isn't needed any more, and nobody played them.
 
 **1,316,800 and 1,316,801 are left out for good.** On 24 December 2026 a check of the outside bot's file reader dealt random hands on them by mistake. No version played.
 
@@ -316,7 +319,7 @@ How often each table folds, calls and raises, beside real people:
 cargo run --release -p exam -- tables --seed 1316603
 ```
 
-One table, several versions on the same cards (the job runs this; one JSON line comes out):
+One table, several versions on the same cards (the job runs this; one JSON line comes out). `trainer exam play ...` is the same program inside the one that trains (`crates/trainer`):
 
 ```bash
 cargo run --release -p exam -- play --seed 1316612 --table learned --arms tag,lbr-call --sessions 100
@@ -340,11 +343,25 @@ In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a 
 **The players as an open book** (`exam::open_book`): the exact chances of each move with every hand, for the five who sit at a tuning table, for others of the
 same maker, and for a table of the loosest amateurs (no table of the exam). It is a measuring tool for `docs/research/runs/council/room/`. It opens no judging table, and nothing that uses it may sit an exam.
 
+**The forks** (`exam::forks`): what a bot that thinks wins more than its plain file, counted only where the two play differently, with the file playing on. It
+is on average exactly the difference in chips, and takes about 200 times fewer hands. For the bot alone at a table, one of the others alone among five of it,
+an attacker who knows it (LBR6), and bots that remember (the council). The idea, what it can't do and the trial are in
+`docs/research/runs/exam/thinker/README.md`. At weak tables it reads the open books, so it takes tuning seeds only.
+
+```bash
+cargo run --release -p exam --example forks -- --plain blueprint:A.bps --arms search6:A.bps?OPTIONS --table formula --seed N --hands 20 --count 50 --pairs 1000 --ways all
+```
+
+## The hole finder
+
+`src/holes.rs` and `examples/holes.rs`: what a perfect opponent wins from a bot, and from its file, at real rivers and turns of two players. For bots that think, against which BR6 can't be trained.
+It isn't a part of the exam. `docs/research/runs/exam/thinker/holes/README.md` has the method, its own test and how to run it.
+
 ## Tuning seeds used
 
 | Seed | Use |
 | --- | --- |
-| 1,316,601 | The pinned bot decisions (`tools/pin_simbots.py`) |
+| 1,316,601 | The pinned bot decisions (`tools/pin_simbots.py`), and the weak players of the forks' trial, with cards of its own |
 | 1,316,602 | A longer check of the same |
 | 1,316,603 | `exam tables`, while the ranges were chosen, and a test |
 | 1,316,604 to 1,316,606 | Tests |
@@ -368,21 +385,33 @@ same maker, and for a table of the loosest amateurs (no table of the exam). It i
 | 1,316,640 | The outside bot at the exam's table: speed, and the spread of a session (`exam/strangers/outside_bot/`) |
 | 1,316,640, 1,316,641, 1,316,643 | A small whole run with the real outside bot: test 1, test 2, the known reading |
 | 1,316,650 to 1,316,653 | The whole run on a free container: the known reading, test 1, test 2, the attackers |
+| 1,316,654 to 1,316,657 again | The fourth exam (`exam/fourth/`): 1,316,655 its pilot, how far two councils lie apart in a session; its small whole run 1,316,654 (test 1), 1,316,655 (test 2), 1,316,656 (the attackers), 1,316,657 (its known reading) |
 | 1,316,654 to 1,316,656 | The next exam's small whole run, with and without the council's version (`exam/next/dry_run.py`): test 1, test 2, the attackers and `off6` |
 | 1,316,657 | Its known reading, and two builds of the engine at the council's tables (`exam/next/same_council.py`) |
+| 1,316,658, and 1,316,680 only for a repeat | Did the bigger tree's file still get better after its first hour? Its four files among the strangers and at the weak tables (`docs/research/runs/trainer_hands/full_size/longer/four_files.py`) |
+| 1,316,656 again | A small BR6 on a lab file, in the dry run of the rented job after the third exam (`exam/after/dry_run.py`) |
+| 1,316,658, and 1,316,680 only for a repeat | Did the bigger tree's file still get better after its first hour? Its four files among the strangers and at the weak tables (`docs/research/runs/trainer_hands/full_size/longer/four_files.py`) |
 | 1,316,660 to 1,316,662 | The bigger tree's free check: `formula`, `amateur`, `learned` (`docs/research/runs/big_tree/free_check/`) |
 | 1,316,663 to 1,316,665 | The same check with #302's files at 256 million iterations (`AT_256M.md` there) |
 | 1,316,669, 1,316,678, 1,316,683, 1,316,685 | Search on the river, lab tests in `docs/research/runs/search_next/`: 678 the match, 669 the same among five of the outside bot, 683 with the council in one bot, 685 the truth test. Pilots on 1,316,660 |
-| 1,316,672 to 1,316,675 | Where the outside bot's file has nothing stored, and other answers there (`runs/outside_bot/GAPS.md`): 672 the look, 673 trying answers, 674 and 675 fresh, for the answer chosen before. 672 again for the small copy of the file: does it play every hand as the original (`SMALL.md` there)? |
+| 1,316,672 to 1,316,675 | Where the outside bot's file has nothing stored, and other answers there (`runs/outside_bot/GAPS.md`): 672 the look, 673 trying answers, 674 and 675 fresh, for the answer chosen before. 672 again for the small copy of the file: does it play every hand as the original (`SMALL.md` there)? And again for the small form of our own files (`runs/small_own_file/`) |
 | 1,316,676, 1,316,677 | The first look at the attackers on the outside bot's file (`runs/outside_bot/ATTACKERS.md`) |
+| 1,316,680 | The next council against today's at the three weak kinds as the exam plays them, all four kinds of model in both (`docs/research/runs/council/next_version/EXAM_KINDS.md`) |
+| 1,316,679 | What the exam's three weak kinds would see of the next council on the real file, the step `exam-kinds` of the rented job `council-1` (`docs/research/runs/council/next_version/council_1/`) |
+| 1,316,674 again; 1,316,682 again | The same for V2, the step `exam-kinds` of the rented job `council-2` (`docs/research/runs/council/next_version/council_2/`): 674. Its other weak tables: 682. No council has met either's players before |
 | 1,316,681, 1,316,682 | The outside bot's file with search on the river against the plain file (`docs/research/runs/outside_bot/river/PLAN.md`): the match; its look and its pilot |
 | 1,316,684 | The safer council on the outside bot's file among five of our lab file (`docs/research/runs/outside_bot/council_on_b/STRONG.md`) |
+| 1,316,684 again, now for its weak players | What the exam would see of the better council (`docs/research/runs/council/next_version/EXAM_KINDS_2.md`), with `council`'s program `room` |
 | 1,316,686 to 1,316,691 | The bigger tree with 128 hands a deal, six pairs of trainings: the three weak kinds, one seed a machine (`docs/research/runs/trainer_hands/pairs/`) |
 | 1,316,692 to 1,316,695 | A better guess of the others' hands for river search (`docs/research/runs/search_next/river/better/PLAN.md`): 692 choosing settings, 695 pilots; 693 and 694, for the test itself, weren't used there |
-| 1,316,605, 1,316,608 again, 1,316,693, 1,316,694 | Reading weak players better (`docs/research/runs/council/reading/`): trials, the known ones, bits of the candidates, their chips |
+| 1,316,605, 1,316,608 again, 1,316,693, 1,316,694 | Reading weak players better (`docs/research/runs/council/reading/`): trials, the known ones, bits of the candidates, their chips. 693 and 694 again for more kinds of model (`docs/research/runs/council/kinds/`) |
+| 1,316,671 | The council with an account that may go below 0, or a higher price: which wins most at weak tables (`docs/research/runs/council/planner/`) |
 | 1,316,696, 1,316,697 | Weak tables for softer versions of the new council, if a strike pays for itself (`docs/research/runs/council/room_safety/`) |
+| 1,316,670; 1,316,655 and 1,316,693 again | Whether a kind of model should have the more say the better it has foretold a player (`docs/research/runs/council/say/`): chips on fresh players; bits |
 | 1,316,699 | Trying `free_check` on a tiny file |
-| 1,316,699 again, 1,316,666 | Weak players at the practice table (`docs/research/runs/trainer_hands/weak_seats/`): 699 for the pilot, the trembling hand's number, so that the tables are the same; 666 for a later reading |
+| 1,316,700 | The weak players for versions that borrow the outside bot's play at some decisions (`docs/research/runs/outside_bot/WHERE.md`) |
+| 1,316,632 again | The second file for open hands beside `big-tree` at the three weak kinds, in its rented training and in the lab that chose its length (`docs/research/runs/trainer_hands/second_file_full/`) |
+| 1,316,659 | The next tree's lab files at the three weak kinds (`docs/research/runs/next_tree/PLAN.md`), and files that practised with weak players, tables 20,000 and up (`docs/research/runs/council/two_files/SECOND_LAB.md`), and the next tree's longer trainings, tables 50,000 and up (`docs/research/runs/next_tree/longer/PLAN.md`); 1,316,700 for its counts of bet sizes, no file of ours at the table |
 | 1,316,654, 1,316,655 | The play table's small bot at the weak tables: three lengths of training, and the council on top (`docs/PLAY_TABLE.md`). The weak players at that table come from the whole tuning range |
 
 ## How they compare with real people

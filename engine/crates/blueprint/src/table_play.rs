@@ -40,10 +40,13 @@
 //! called is read as the menu's all-in, as a real all-in is. `multiway_raise_all_in` is a
 //! diagnostic, not a way to play.
 
+use std::fs;
 use std::io;
-use std::path::Path;
+use std::ops::Range;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
+use std::time::SystemTime;
 
 use abstract_game::{
     map_size, pot_fraction, table_root_with_ante, Bucketer, Limp, Mapping, TableGame, TableNext,
@@ -54,6 +57,7 @@ use nlhe::{Action, Card, Config, LegalActions, State, Street};
 
 use crate::buckets::Buckets;
 use crate::file::{decode, Layout, OpenFile, StrategyFile};
+use crate::held::Held;
 use crate::play::{action_code, mix, passive, MAX_READINGS};
 use crate::probs::{Load, Probs};
 use crate::spec::TableSpec;
@@ -61,6 +65,9 @@ use crate::train::open_table_file;
 
 /// Up to this many actions at a decision point (fold, call and the menu's 64 sizes).
 const MAX_ACTIONS: usize = 66;
+
+/// Below this many hands a question reads each hand's own numbers, not the whole decision's.
+const FEW_HANDS: usize = 32;
 
 /// Play-time rules for reading real raises (ROADMAP 4.1 item 2). Each is off by default, so
 /// `ReadRules::default()` reads as Phase 8 did; play and the range reading follow the same
@@ -107,6 +114,29 @@ pub struct ReadRules {
     /// only raise there is all in reads it. A first bet and the seat's own raises are read as
     /// without it.
     pub multiway_raise_all_in: bool,
+    /// A raise between two of the menu's is read as the likelier of the two, always, instead of being drawn by the mapping's
+    /// chances (`docs/research/runs/next_tree/PLAN.md`: does another reading win back what foreign sizes cost?).
+    pub nearest: bool,
+    /// A tiny first bet after the flop is read as a check, not as the menu's smallest bet, as `abstract_game::map_size` says the
+    /// mapping's paper allows (`docs/research/runs/adapting/README.md`): where the pseudo-harmonic mapping between a check (0) and
+    /// the menu's smallest bet gives the check at least half (under about a seventh of the pot, for a smallest bet of a third).
+    /// The seats after it answer as after a check: they call it where they would have checked, raise it where they would have bet,
+    /// and never fold to it. A street on which it was only called is a street that was checked, so the pot stays right.
+    /// **Where a check can't be answered so, it is the menu's smallest bet as ever:** for a seat that had acted on this street before it,
+    /// once such a seat has raised it, and once somebody has folded to it or is all in by calling it. The rule never leaves the
+    /// tree where the hand stays on it without the rule.
+    pub tiny_check: bool,
+    /// After the flop, against a bet or raise that is smaller than any the menu has there, the file folds less: its folds are cut in
+    /// the proportion in which the two should be folded to, and what is cut is called. A bet of x should be folded to x / (1 + x) of the
+    /// time (x as a share of the pot, as [`pot_fraction`] counts). For a raise it is (c + x) / (1 + x), c the call in it as a share of the same
+    /// pot, because the raiser risks the call as well. Not against an all-in, which is the menu's all-in. In play and in the
+    /// range questions ([`Strategy`], [`TableBlueprint::mapped_action_prob_for_range`]), not in what the file stores
+    /// ([`TableBlueprint::stored_by_group`], [`TableBlueprint::mapped_readings_of`]).
+    pub small_folds: bool,
+    /// The same only against tiny bets and raises, those that [`ReadRules::tiny_check`] would read as a check (a raise: as a call) if it
+    /// could. Ordinary people's small bets are honest, and folding less to all of them costs
+    /// (`docs/research/runs/adapting/README.md`); hardly anybody makes tiny ones.
+    pub tiny_folds: bool,
 }
 
 /// [`ReadRules::near_all_in`]: a raise commits the raiser when what it leaves behind is at
@@ -117,8 +147,9 @@ pub const NEAR_ALL_IN_BEHIND: f64 = 0.25;
 
 impl ReadRules {
     /// Rules as a name writes them: `none`, or `never-all-in`, `last-node`, `limp-hu`,
-    /// `near-all-in` and `multiway-raise-all-in` joined by `+` (not a comma, which separates
-    /// the files of a list such as `table-match --strategies`).
+    /// `near-all-in`, `multiway-raise-all-in`, `nearest`, `tiny-check`, `tiny-folds` and `small-folds` joined by `+` (not a comma, which separates
+    /// the files of a list such as `table-match --strategies`). `tiny-bets` is `tiny-check` and `tiny-folds` together, `small-bets`
+    /// `tiny-check` and `small-folds`.
     pub fn parse(text: &str) -> Result<ReadRules, String> {
         let mut rules = ReadRules::default();
         if text == "none" {
@@ -131,10 +162,16 @@ impl ReadRules {
                 "limp-hu" => rules.limp_hu = true,
                 "near-all-in" => rules.near_all_in = true,
                 "multiway-raise-all-in" => rules.multiway_raise_all_in = true,
+                "nearest" => rules.nearest = true,
+                "tiny-check" => rules.tiny_check = true,
+                "small-folds" => rules.small_folds = true,
+                "tiny-folds" => rules.tiny_folds = true,
+                "tiny-bets" => (rules.tiny_check, rules.tiny_folds) = (true, true),
+                "small-bets" => (rules.tiny_check, rules.small_folds) = (true, true),
                 _ => {
                     return Err(format!(
                         "read={text}: none, or a list of never-all-in, last-node, limp-hu, \
-                         near-all-in and multiway-raise-all-in"
+                         near-all-in, multiway-raise-all-in, nearest, tiny-check, tiny-folds, tiny-bets, small-folds and small-bets"
                     ))
                 }
             }
@@ -159,6 +196,17 @@ impl ReadRules {
         }
         if self.multiway_raise_all_in {
             words.push("multiway-raise-all-in");
+        }
+        if self.nearest {
+            words.push("nearest");
+        }
+        match (self.tiny_check, self.small_folds, self.tiny_folds) {
+            (true, true, tiny) => words.extend(["small-bets"].into_iter().chain(tiny.then_some("tiny-folds"))),
+            (true, false, true) => words.push("tiny-bets"),
+            (check, small, tiny) => {
+                let each = [(check, "tiny-check"), (small, "small-folds"), (tiny, "tiny-folds")];
+                words.extend(each.into_iter().filter(|e| e.0).map(|e| e.1));
+            }
         }
         if words.is_empty() {
             "none".into()
@@ -196,6 +244,10 @@ pub struct TableBlueprint<B> {
     off_tree: AtomicU64,
 }
 
+/// The numbers of another strategy file for a blueprint's game, trained otherwise ([`TableBlueprint::beside`]): with the
+/// tree and the card tables of the first, dozens of them fit into memory.
+pub struct Beside(Probs);
+
 /// Where a public state falls in the abstract game.
 struct Place {
     /// The decision point, or `None` once the abstract game can't follow the hand.
@@ -207,6 +259,15 @@ struct Place {
     /// With [`ReadRules::last_node`], where `node` is `None`: the last decision point where
     /// the seat to act acted on the tree, and the abstract line there.
     fallback: Option<(u32, State)>,
+    /// With [`ReadRules::small_folds`] or [`ReadRules::tiny_folds`], what is left of the file's folds here; 1 where nothing changes.
+    left: f64,
+}
+
+/// How [`ReadRules::tiny_check`] reads a tiny bet: as this check, and the calls of the seats in `skip` (bits), who had acted before it, as
+/// nothing at all, because the check has ended the street.
+struct AsCheck {
+    edge: usize,
+    skip: u16,
 }
 
 /// Where [`ReadRules::limp_hu`] starts reading a hand: the decision point at the flop of the
@@ -314,8 +375,8 @@ pub(crate) fn read_action(
                     sizes[k] = pot_fraction(abs, y);
                 }
                 let m = map_size(&sizes[..raises.len()], pot_fraction(real, to));
-                if m.lower == m.upper {
-                    Read::Edge(raises[m.lower].0)
+                if m.lower == m.upper || rules.nearest {
+                    Read::Edge(raises[m.nearest()].0)
                 } else {
                     Read::Between(Mapping {
                         lower: raises[m.lower].0,
@@ -331,10 +392,10 @@ pub(crate) fn read_action(
 /// Whether every read of a stored strategy by node id goes through [`Layout::node_start`] and
 /// [`Layout::node_actions`], so that shared files play. Set by part 5 of
 /// `docs/research/runs/s1b/blueprint2/INTERFACES.md` once each read was checked: the stored
-/// numbers are read only by [`TableBlueprint::strategy`], [`TableBlueprint::strategy_into`]
-/// and `with_stored` (behind `probs_of`, [`Strategy::action_prob_for_range`] and
-/// [`TableBlueprint::mapped_action_prob_for_range`]), each at `node_start` of the decision
-/// point; every count of a decision point's actions (those three, `menu_at`, `probs_of` and
+/// numbers are read only by `with_stored` (behind [`TableBlueprint::strategy`],
+/// [`TableBlueprint::strategy_into`] and `probs_of`) and `for_hands` (behind
+/// [`Strategy::action_prob_for_range`] and [`TableBlueprint::mapped_action_prob_for_range`]),
+/// each at the `block_of` the decision point; every count of a decision point's actions (those three, `menu_at`, `probs_of` and
 /// the two range readings) is `node_actions`, which a group shares with each member's own
 /// edges (`GroupMap::check`, run by `TableGame::with_group_map`). Everything else walks the
 /// full tree by decision point, as for an unshared file. `tests/bp2_p5_play.rs` holds it.
@@ -405,20 +466,15 @@ impl<B: Bucketer> TableBlueprint<B> {
     /// The stored strategy at decision point `node` for a hand in `bucket`, one probability
     /// per action in the tree's order; uniform where training never reached it.
     pub fn strategy(&self, node: u32, bucket: u64) -> Vec<f64> {
-        let n = self.layout.node_actions(node);
-        let start = self.layout.node_start(node, bucket);
-        let mut out = vec![0.0; n];
-        self.probs.with(start, n, |stored| decode(stored, &mut out));
+        let mut out = vec![0.0; self.layout.node_actions(node)];
+        self.with_stored(node, bucket, |stored| decode(stored, &mut out));
         out
     }
 
     /// [`TableBlueprint::strategy`] into `out` (one slot per action of the node), without
     /// allocating: the leaf tables' walk (Phase 8b).
     pub fn strategy_into(&self, node: u32, bucket: u64, out: &mut [f64]) {
-        let n = self.layout.node_actions(node);
-        let start = self.layout.node_start(node, bucket);
-        self.probs
-            .with(start, n, |stored| decode(stored, &mut out[..n]));
+        self.with_stored(node, bucket, |stored| decode(stored, &mut out[..stored.len()]));
     }
 
     /// Decisions answered through [`Strategy::action_probs`] so far.
@@ -535,22 +591,36 @@ impl<B: Bucketer> TableBlueprint<B> {
         // length of the abstract line there.
         let mut last = [None::<(u32, usize)>; nlhe::MAX_PLAYERS];
         let to_act = public.current_player().map(seat_of);
+        let (mut skip, mut left) = (0u16, 1.0);
         for (i, m) in public.history().iter().enumerate() {
             if i < from {
                 real.apply(m.action)
                     .expect("the public history is legal in its own table");
                 continue;
             }
-            if let Some(at) = node {
+            if skip & 1 << m.seat != 0 {
+                skip &= !(1 << m.seat);
+            } else if let Some(at) = node {
                 let seat = seat_of(m.seat as usize);
+                if (self.rules.small_folds || self.rules.tiny_folds) && matches!(m.action, Action::RaiseTo(_)) {
+                    left = self.folds_left(at, &abs, &real, m.action);
+                }
                 node = if tree.node(at).player as usize != seat {
                     None
                 } else {
                     if self.rules.last_node {
                         last[seat] = Some((at, abs.history().len()));
                     }
-                    let own = to_act == Some(seat);
-                    self.step(at, &mut abs, &real, m.action, own, || self.draw(public, i))
+                    match self.check_for(public, i, at, &abs, &real) {
+                        Some(check) => {
+                            (skip, left) = (check.skip, 1.0);
+                            self.follow(at, &mut abs, check.edge)
+                        }
+                        None => {
+                            let own = to_act == Some(seat);
+                            self.step(at, &mut abs, &real, m.action, own, || self.draw(public, i))
+                        }
+                    }
                 };
             }
             real.apply(m.action)
@@ -576,11 +646,16 @@ impl<B: Bucketer> TableBlueprint<B> {
                 }),
             _ => None,
         };
+        // Only a bet that stands on this street counts.
+        if public.history().last().is_none_or(|m| m.street != public.street()) {
+            left = 1.0;
+        }
         Place {
             node,
             abs,
             real,
             fallback,
+            left,
         }
     }
 
@@ -720,6 +795,77 @@ impl<B: Bucketer> TableBlueprint<B> {
         read_action(self.game.tree(), &self.rules, at, abs, real, action, own)
     }
 
+    /// The smallest raise of the menu at `at`, as a share of the pot there; infinite where it has none.
+    fn smallest(&self, at: u32, abs: &State) -> f64 {
+        let raises = self.game.tree().actions(at).filter_map(|a| if let Action::RaiseTo(y) = a { Some(pot_fraction(abs, y)) } else { None });
+        raises.fold(f64::INFINITY, f64::min)
+    }
+
+    /// With [`ReadRules::small_folds`] or [`ReadRules::tiny_folds`]: what is left of the folds to the bet `action`, made at decision point `at`.
+    fn folds_left(&self, at: u32, abs: &State, real: &State, action: Action) -> f64 {
+        let Action::RaiseTo(to) = action else {
+            return 1.0;
+        };
+        let (x, s) = (pot_fraction(real, to), self.smallest(at, abs));
+        let all_in = real.legal_actions().raise.map(|r| r.max_to) == Some(to);
+        if real.street() == Street::Preflop || all_in || !s.is_finite() || x >= s {
+            return 1.0;
+        }
+        let tiny = map_size(&[0.0, s], x).nearest() == 0;
+        // The call that is in a raise, as a share of the pot after it; 0 for a first bet.
+        let to_call = real.max_bet() - real.current_player().map_or(0, |seat| real.bets()[seat]);
+        let call = to_call as f64 / (real.pot() + to_call) as f64;
+        if self.rules.small_folds || tiny { (call + x) * (1.0 + s) / ((call + s) * (1.0 + x)) } else { 1.0 }
+    }
+
+    /// With [`ReadRules::tiny_check`]: how move `i` of the hand is read if it is a tiny bet that may be read as a check, by all that has
+    /// happened since. `real` and `abs` stand before that move, `abs` at decision point `at`.
+    fn check_for(&self, public: &PublicState<'_>, i: usize, at: u32, abs: &State, real: &State) -> Option<AsCheck> {
+        let history = public.history();
+        let (street, Action::RaiseTo(to)) = (history[i].street, history[i].action) else {
+            return None;
+        };
+        if !self.rules.tiny_check || street == Street::Preflop || real.max_bet() > 0 || abs.max_bet() > 0 {
+            return None;
+        }
+        let smallest = self.smallest(at, abs);
+        if real.legal_actions().raise.map(|r| r.max_to) == Some(to) || !smallest.is_finite() || map_size(&[0.0, smallest], pot_fraction(real, to)).nearest() != 0 {
+            return None;
+        }
+        let edge = self.game.tree().actions(at).position(|a| a == Action::Check)?;
+        // Who has answered it, and how. A seat that acted on this street before it can't answer a check on the same street.
+        let acted = |seat: usize| history[..i].iter().any(|m| m.street == street && m.seat as usize == seat);
+        let (mut skip, mut raised) = (0u16, false);
+        for m in history[i + 1..].iter().take_while(|m| m.street == street) {
+            let seat = m.seat as usize;
+            match m.action {
+                Action::Fold => return None,
+                Action::RaiseTo(_) if skip != 0 || acted(seat) => return None,
+                Action::RaiseTo(_) => {
+                    raised = true;
+                    break;
+                }
+                _ if real.stacks()[seat] <= to => return None,
+                _ if acted(seat) => skip |= 1 << seat,
+                _ => {}
+            }
+        }
+        let open = !raised && public.street() == street;
+        if open && (skip != 0 || public.current_player().is_some_and(acted)) {
+            return None;
+        }
+        Some(AsCheck { edge, skip })
+    }
+
+    /// With [`ReadRules::small_folds`]: the weights of a node's actions in a question about the stored strategy, so that the same question
+    /// about the strategy with fewer folds is answered: what is cut from the folds is called.
+    fn weigh(left: f64, actions: &[Action], weight: &mut [f64]) {
+        let at = |a: Action| actions.iter().position(|&x| x == a);
+        if let (true, Some(fold), Some(call)) = (left < 1.0, at(Action::Fold), at(Action::Call)) {
+            weight[fold] = left * weight[fold] + (1.0 - left) * weight[call];
+        }
+    }
+
     /// The edge taken at decision point `at` for a real action; `abs` moves along it.
     /// Returns the next decision point, or `None` when the abstract game can't follow.
     fn step(
@@ -853,9 +999,9 @@ impl<B: Bucketer> TableBlueprint<B> {
             Some(map) => map[real] as usize,
             None => (real + n - button) % n,
         };
-        let mut branches: Vec<(u32, State, f64)> = match hu {
-            Some(h) => vec![(h.node, h.abs, 1.0)],
-            None => vec![(0, self.root.clone(), 1.0)],
+        let mut branches: Vec<(u32, State, f64, u16)> = match hu {
+            Some(h) => vec![(h.node, h.abs, 1.0, 0)],
+            None => vec![(0, self.root.clone(), 1.0, 0)],
         };
         let to_act = public.current_player().map(seat_of);
         for (i, m) in public.history().iter().enumerate() {
@@ -866,24 +1012,32 @@ impl<B: Bucketer> TableBlueprint<B> {
             }
             let seat = seat_of(m.seat as usize);
             let mut next = Vec::with_capacity(branches.len() * 2);
-            for (at, abs, p) in branches {
+            for (at, abs, p, skip) in branches {
+                if skip & 1 << m.seat != 0 {
+                    next.push((at, abs, p, skip & !(1 << m.seat)));
+                    continue;
+                }
                 if tree.node(at).player as usize != seat {
                     continue;
                 }
-                let mut go = |mut abs: State, index: usize, p: f64| {
+                let mut go = |mut abs: State, index: usize, p: f64, skip: u16| {
                     if let Some(to) = self.follow(at, &mut abs, index) {
-                        next.push((to, abs, p));
+                        next.push((to, abs, p, skip));
                     }
                 };
+                if let Some(check) = self.check_for(public, i, at, &abs, &real) {
+                    go(abs, check.edge, p, check.skip);
+                    continue;
+                }
                 match self.read(at, &abs, &real, m.action, to_act == Some(seat)) {
                     None => {}
-                    Some(Read::Edge(i)) => go(abs, i, p),
+                    Some(Read::Edge(i)) => go(abs, i, p, skip),
                     Some(Read::Between(map)) => {
                         if map.p_lower > 0.0 {
-                            go(abs.clone(), map.lower, p * map.p_lower);
+                            go(abs.clone(), map.lower, p * map.p_lower, skip);
                         }
                         if map.p_lower < 1.0 {
-                            go(abs, map.upper, p * (1.0 - map.p_lower));
+                            go(abs, map.upper, p * (1.0 - map.p_lower), skip);
                         }
                     }
                 }
@@ -896,10 +1050,11 @@ impl<B: Bucketer> TableBlueprint<B> {
             real.apply(m.action)
                 .expect("the public history is legal in its own table");
         }
-        branches.retain(|(at, _, _)| {
+        branches.retain(|(at, ..)| {
             let node = tree.node(*at);
             node.street == public.street() && to_act == Some(node.player as usize)
         });
+        let branches: Vec<(u32, State, f64)> = branches.into_iter().map(|(at, abs, p, _)| (at, abs, p)).collect();
         (branches, Some(real))
     }
 
@@ -977,27 +1132,62 @@ impl<B: Bucketer> TableBlueprint<B> {
                 }
             }
         }
+        Self::weigh(place.left, &actions[..n], &mut weight[..n]);
         let uniform = weight[..n].iter().sum::<f64>() / n as f64;
         let board = &public.board()[..shown];
-        for (hand, slot) in hands.iter().zip(out.iter_mut()) {
-            let bucket = self.game.bucketer().bucket(*hand, board);
-            let (hit, sum) = self.with_stored(at, bucket, |stored| {
-                let (mut hit, mut sum) = (0f64, 0u32);
-                for i in 0..n {
-                    sum += stored[i] as u32;
-                    hit += weight[i] * stored[i] as f64;
-                }
-                (hit, sum)
-            });
-            *slot = if sum == 0 { uniform } else { hit / sum as f64 };
-        }
+        self.for_hands(at, hands, board, out, |stored| {
+            let (mut hit, mut sum) = (0f64, 0u32);
+            for i in 0..n {
+                sum += stored[i] as u32;
+                hit += weight[i] * stored[i] as f64;
+            }
+            if sum == 0 { uniform } else { hit / sum as f64 }
+        });
+    }
+
+    /// What the file stores at `public` for the card groups `groups` of the street: the real actions of the menu there, and
+    /// for each group its chance of each, `None` for a group with nothing stored (never met in training). `None` where the
+    /// abstract game can't follow the hand. Two actions may be the same real one. `other`: what that file stores instead.
+    pub fn stored_by_group(&self, other: Option<&Beside>, public: &PublicState<'_>, groups: Range<u64>) -> Option<(Vec<Action>, Vec<Option<Vec<f64>>>)> {
+        let place = self.place(public);
+        let (at, abs, _) = self.answering(&place, public)?;
+        let mut actions = vec![Action::Fold; self.layout.node_actions(at)];
+        self.real_actions(at, abs, &place.real, &mut actions);
+        let probs = other.map_or(&self.probs, |other| &other.0);
+        let of_group = |group| {
+            probs.with(self.layout.node_start(at, group), actions.len(), |stored| {
+                let sum = stored.iter().map(|&x| x as f64).sum::<f64>();
+                (sum > 0.0).then(|| stored.iter().map(|&x| x as f64 / sum).collect())
+            })
+        };
+        let chances = groups.map(of_group).collect();
+        Some((actions, chances))
     }
 
     /// Calls `f` with the stored numbers at `at` for a hand in `bucket`.
     #[inline]
     fn with_stored<R>(&self, at: u32, bucket: u64, f: impl FnOnce(&[u16]) -> R) -> R {
-        let start = self.layout.node_start(at, bucket);
-        self.probs.with(start, self.layout.node_actions(at), f)
+        self.probs.row(&self.layout, self.layout.block_of(at), bucket, f)
+    }
+
+    /// Answers `f` of the stored numbers at `at` for each of `hands` on `board`. For many hands the
+    /// whole decision is read at once, for a few each hand's own numbers: the same answers.
+    #[inline]
+    fn for_hands(&self, at: u32, hands: &[[Card; 2]], board: &[Card], out: &mut [f64], f: impl Fn(&[u16]) -> f64) {
+        let bucket = |hand: &[Card; 2]| self.game.bucketer().bucket(*hand, board);
+        if hands.len() < FEW_HANDS {
+            for (hand, slot) in hands.iter().zip(out.iter_mut()) {
+                *slot = self.with_stored(at, bucket(hand), &f);
+            }
+            return;
+        }
+        let n = self.layout.node_actions(at);
+        self.probs.rows(&self.layout, self.layout.block_of(at), |all| {
+            for (hand, slot) in hands.iter().zip(out.iter_mut()) {
+                let first = bucket(hand) as usize * n;
+                *slot = f(&all[first..first + n]);
+            }
+        });
     }
 }
 
@@ -1018,6 +1208,29 @@ impl TableBlueprint<Arc<Buckets>> {
         let (_, game, file) = open_table_file(path, tables, load)?;
         TableBlueprint::from_open(game, file)
             .map_err(|m| io::Error::new(io::ErrorKind::InvalidData, m))
+    }
+
+    /// [`TableBlueprint::open`], read by `rules`, in one copy for everybody in this program who asks for the same while somebody
+    /// holds it. Its counts ([`TableBlueprint::decisions`]) are everybody's together: whoever wants their own opens the file.
+    pub fn shared(path: &Path, tables: Option<&Path>, load: Load, rules: ReadRules) -> io::Result<Arc<TableBlueprint<Arc<Buckets>>>> {
+        /// The file, with its length and age: one that was written anew is another file.
+        type Key = (PathBuf, u64, SystemTime, Option<PathBuf>, Load, ReadRules);
+        static HELD: Held<Key, TableBlueprint<Arc<Buckets>>> = Held::new();
+        let about = fs::metadata(path)?;
+        let tables_at = tables.map(fs::canonicalize).transpose()?;
+        let key = (fs::canonicalize(path)?, about.len(), about.modified()?, tables_at, load, rules);
+        HELD.get(key, || Ok(TableBlueprint::open(path, tables, load)?.with_read_rules(rules)))
+    }
+
+    /// Another strategy file for the same game, for [`TableBlueprint::stored_by_group`].
+    pub fn beside(&self, path: &Path, load: Load) -> io::Result<Beside> {
+        let bad = |m: String| io::Error::new(io::ErrorKind::InvalidData, format!("{}: {m}", path.display()));
+        let file = StrategyFile::open(path, load)?;
+        if file.header.tables.as_ref().is_some_and(|info| info != self.game.bucketer().info()) {
+            return Err(bad("trained with other card tables".into()));
+        }
+        file.check_game(&self.game).map_err(bad)?;
+        Ok(Beside(file.probs))
     }
 
     /// The spec a table strategy file records, read from its header alone.
@@ -1057,6 +1270,17 @@ impl<B: Bucketer + Sync> TableBlueprint<B> {
         self.probs_of(public, hole, out, false)
     }
 
+    /// [`TableBlueprint::action_probs_uncounted`] for each of `holes` at one spot, whose place in the tree is looked up once. `each` gets the number of the
+    /// hand and its chances.
+    pub fn probs_of_each(&self, public: &PublicState<'_>, holes: &[[Card; 2]], out: &mut ActionProbs, mut each: impl FnMut(usize, &ActionProbs)) {
+        let place = self.place(public);
+        for (i, &hole) in holes.iter().enumerate() {
+            out.clear();
+            self.probs_at(&place, public, hole, out);
+            each(i, out);
+        }
+    }
+
     /// [`Strategy::action_probs`], counted when `count`.
     fn probs_of(
         &self,
@@ -1066,14 +1290,19 @@ impl<B: Bucketer + Sync> TableBlueprint<B> {
         count: bool,
     ) {
         let place = self.place(public);
-        let legal = place.real.legal_actions();
         if count {
             self.decisions.fetch_add(1, Ordering::Relaxed);
             if place.node.is_none() {
                 self.off_tree.fetch_add(1, Ordering::Relaxed);
             }
         }
-        let Some((at, abs, shown)) = self.answering(&place, public) else {
+        self.probs_at(&place, public, hole, out)
+    }
+
+    /// The chances of one hand at `public`, which is at `place`.
+    fn probs_at(&self, place: &Place, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        let legal = place.real.legal_actions();
+        let Some((at, abs, shown)) = self.answering(place, public) else {
             out.push(passive(&legal), 1.0);
             return;
         };
@@ -1083,6 +1312,13 @@ impl<B: Bucketer + Sync> TableBlueprint<B> {
         let bucket = self.game.bucketer().bucket(hole, &public.board()[..shown]);
         let mut probs = [0f64; MAX_ACTIONS];
         self.with_stored(at, bucket, |stored| decode(stored, &mut probs[..n]));
+        if place.left < 1.0 {
+            let find = |a: Action| actions[..n].iter().position(|&x| x == a);
+            if let (Some(fold), Some(call)) = (find(Action::Fold), find(Action::Call)) {
+                probs[call] += probs[fold] * (1.0 - place.left);
+                probs[fold] *= place.left;
+            }
+        }
         // Merge actions that became the same real action.
         for i in 0..n {
             if probs[i] == 0.0 {
@@ -1134,24 +1370,31 @@ impl<B: Bucketer + Sync> Strategy for TableBlueprint<B> {
         }
         let uniform = mask[..n].iter().filter(|&&m| m).count() as f64 / n as f64;
         let board = &public.board()[..shown];
-        for (hand, slot) in hands.iter().zip(out.iter_mut()) {
-            let bucket = self.game.bucketer().bucket(*hand, board);
-            let (hit, sum) = self.with_stored(at, bucket, |stored| {
-                let (mut hit, mut sum) = (0u32, 0u32);
-                for i in 0..n {
-                    let q = stored[i] as u32;
-                    sum += q;
-                    if mask[i] {
-                        hit += q;
-                    }
-                }
-                (hit, sum)
+        if place.left < 1.0 {
+            let mut weight = [0f64; MAX_ACTIONS];
+            (0..n).filter(|&i| mask[i]).for_each(|i| weight[i] = 1.0);
+            Self::weigh(place.left, &actions[..n], &mut weight[..n]);
+            let uniform = weight[..n].iter().sum::<f64>() / n as f64;
+            return self.for_hands(at, hands, board, out, |stored| {
+                let sum = stored[..n].iter().map(|&q| q as u32).sum::<u32>();
+                let hit = (0..n).map(|i| weight[i] * stored[i] as f64).sum::<f64>();
+                if sum == 0 { uniform } else { hit / sum as f64 }
             });
-            *slot = if sum == 0 {
+        }
+        self.for_hands(at, hands, board, out, |stored| {
+            let (mut hit, mut sum) = (0u32, 0u32);
+            for i in 0..n {
+                let q = stored[i] as u32;
+                sum += q;
+                if mask[i] {
+                    hit += q;
+                }
+            }
+            if sum == 0 {
                 uniform
             } else {
                 hit as f64 / sum as f64
-            };
-        }
+            }
+        });
     }
 }
