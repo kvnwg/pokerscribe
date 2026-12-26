@@ -1,6 +1,27 @@
 # Which finer cards should `five` get at full size?
 
-**ANSWER (look 1, read once with five sets and two known steps, 26 December 2026, 15:47 UTC): `flopturn`. `five` gets 1,000 / 550 / 200 card groups.** All figures: [`results/finer_look1.txt`](results/finer_look1.txt) **The second question, only the finer turn, changes nothing (16:38 UTC, section "Turn alone"): `flopturn` stays.**
+**ANSWER (26 December 2026, 16:49 UTC): the simple version. `five` gets 200 / 200 / 200 card groups.** The finer cards pay only with a lot of practice, and in rare spots `five` won't have it. All figures of the last reading: [`results/finer_light.txt`](results/finer_light.txt)
+
+**In plain words:** more drawers help the small bot when it has practised a lot. With a third of the practice the help among strong players is gone, and against ordinary people it loses twice as much. The big bot has far more spots to learn, so in many of them it's the one with little practice. So we keep the 200 drawers. They are also cheaper, and they are the version already checked on the Mac.
+
+| `flopturn` (1,000 / 550 / 200) less `k200` (200 / 200 / 200), bb/100, six sets | After 20 million rounds | After 7 million | 7 less 20 million |
+| --- | --- | --- | --- |
+| **Among strangers** | **+0.45 ± 0.10** | **+0.06 ± 0.11** | -0.39 ± 0.12 |
+| **Weak tables, mean** | **-0.17 ± 0.12** | **-0.66 ± 0.13** | -0.49 ± 0.16 |
+| Folk | -1.02 ± 0.23 | -1.93 ± 0.25 | -0.91 ± 0.33 |
+| Formula | +0.27 ± 0.15 | +0.18 ± 0.16 | -0.09 ± 0.23 |
+| Amateur | -0.20 ± 0.19 | -1.07 ± 0.24 | -0.87 ± 0.27 |
+| Learned | +0.26 ± 0.19 | +0.18 ± 0.27 | -0.08 ± 0.26 |
+
+- **M, the plain mean of the four figures in bold, is -0.08 ± 0.08. Above zero was asked** (the manager's rule, written before this reading, section "The files after 7 million rounds").
+- **It's a close answer, one error from zero.** It doesn't show that finer cards are worse. It shows no gain that would be worth the extra $3.50 and the larger machine.
+- **My suspicion about the folk holds.** I had written before: if the loss there comes from too little practice, it is larger after 7 million rounds than after 20. It is, by 0.91 ± 0.33. The amateurs show the same. The formula players, who take the usual lines, don't.
+- **What this means for later:** the finer cards were still gaining. If `five` is ever trained several times longer, this question is open again.
+- **Not read:** `turn` (200 / 550 / 200) after 7 million rounds. A few sets lie there because the machines had already begun. Nobody needs them for the launch.
+
+## Look 1, after 20 million rounds: `flopturn` was ahead
+
+**The answer of that look (read once with five sets and two known steps, 15:47 UTC): `flopturn`, 1,000 / 550 / 200.** It holds for files with that much practice. The reading above has replaced it for `five`. All figures: [`results/finer_look1.txt`](results/finer_look1.txt) **The second question, only the finer turn (16:38 UTC, section "Turn alone"), changed nothing.**
 
 | bb/100, minus 200 / 200 / 200 | `flop` 1,000 / 200 / 200 | **`flopturn` 1,000 / 550 / 200** | `flopriver` 1,000 / 200 / 300 |
 | --- | --- | --- | --- |
@@ -24,12 +45,12 @@
 
 - **It isn't finer cards as such.** From 60 to 200 groups on every street the small tree gained at the folk, +0.92 ± 0.52 and +0.72 ± 0.53. From 36 to 60 nothing changed (-0.16 and -0.23). Only the three rows with 1,000 on the flop lose, and the finer turn gives a part back (`flopturn` minus `flop` +0.55 ± 0.26).
 - **It isn't a few big pots or a few people.** Without the largest 1% of the tables each way, or even 25%, `flopturn`'s loss is the same (-0.97, -0.96). The same people sit at the same table number in all five sets, and no table loses more than luck explains. So it is a small, even loss everywhere: 50.9% of the tables are behind instead of half.
-- **What I suspect, not shown:** too little practice. With 1,000 groups each flop group gets a fifth of the rounds, and real people often take lines that the file rarely met in training. The formula players take the usual ones. **Written before the early files are read: if that is it, the loss at the folk is larger after 7 million rounds than after 20.** If it's the same or smaller, my suspicion is wrong.
+- **What I suspect (and the files after 7 million rounds bear it out, see the top):** too little practice. With 1,000 groups each flop group gets a fifth of the rounds, and real people often take lines that the file rarely met in training. The formula players take the usual ones. **Written before the early files are read: if that is it, the loss at the folk is larger after 7 million rounds than after 20.** If it's the same or smaller, my suspicion is wrong.
 - **If it is practice, `five` at full size stands nearer to the files after 7 million rounds in rare spots.** So the folk's line there is the one to look at.
 
 ## Turn alone: would 200 / 550 / 200 be better still? (rule written at 16:01 UTC, before a row or a counted training of it)
 
-**ANSWER (read once with five sets, 16:38 UTC): no, `flopturn` stays, 1,000 / 550 / 200.** All figures: [`results/finer_turn.txt`](results/finer_turn.txt)
+**ANSWER (read once with five sets, 16:38 UTC): no, `turn` isn't better than `flopturn`.** (`five` got neither in the end, see the top.) All figures: [`results/finer_turn.txt`](results/finer_turn.txt)
 
 | bb/100 | `turn` minus `flopturn` | `turn` minus `k200` | `flopturn` minus `k200`, same five sets |
 | --- | --- | --- | --- |
@@ -83,6 +104,10 @@ It trains one file (13 to 18 minutes), plays it (about 7), pushes ("turn alone, 
 
 ## The files after 7 million rounds: the light gets a rule (the manager's, 16:42 UTC by their clock, written here at 16:41 UTC before the reading)
 
+**ANSWER (read once with six complete sets, 16:49 UTC): M = -0.08 ± 0.08, so `five` gets 200 / 200 / 200.** The table is at the top of the page. The error is the cautious one: it takes the luck after 7 and after 20 million rounds as the same luck.
+
+**The rule and the table of sets, as written before:**
+
 **Like you're five.** Will the big bot get much practice or little? In common spots much, in rare ones little. So we look at the small bot after much practice and after little, and take the middle. If more drawers still help there, we buy them. If not, we keep the simple version.
 
 **The rule, as the manager gave it:**
@@ -106,7 +131,7 @@ It trains one file (13 to 18 minutes), plays it (about 7), pushes ("turn alone, 
 | 1,319,826 (the fifth machine) | Playing, if its command went on by itself | 16:44 |
 | 1,319,824 (the fifth machine) | Lacks one stranger table (`in-lean`) and the four weak ones. Nobody plays them now | Not needed for the five |
 
-My set 1,319,822 also plays its two files after 20 million rounds afterwards. They count if they are in at the reading. The reader is `finer_five.py light` (`finer_look.sh light`). It was tried on made-up rows with known gains on both sides of zero and gave the right answer both times. For M it takes only sets that have all ten tables.
+My set 1,319,822 also plays its two files after 20 million rounds afterwards. They count if they are in at the reading. (Neither was in: five sets had come without it, so it was stopped at 16:50.) The reader is `finer_five.py light` (`finer_look.sh light`). It was tried on made-up rows with known gains on both sides of zero and gave the right answer both times. For M it takes only sets that have all ten tables.
 
 ## Found on the way: the trainer refuses more than 256 card groups
 

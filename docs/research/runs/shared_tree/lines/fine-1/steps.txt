@@ -51,3 +51,15 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 2026-12-26T16:26:48Z formula-turn-1.jsonl done, 4 s
 2026-12-26T16:26:53Z amateur-turn-1.jsonl done, 5 s
 2026-12-26T16:26:59Z learned-turn-1.jsonl done, 6 s
+2026-12-26T16:40:42Z five-b-early-1.jsonl done, 59 s
+2026-12-26T16:41:42Z in-b-early-1.jsonl done, 60 s
+2026-12-26T16:42:35Z five-third-early-1.jsonl done, 53 s
+2026-12-26T16:43:38Z in-third-early-1.jsonl done, 62 s
+2026-12-26T16:44:38Z five-lean-early-1.jsonl done, 60 s
+2026-12-26T16:45:39Z in-lean-early-1.jsonl done, 61 s
+2026-12-26T16:47:13Z folk-early-1.jsonl done, 94 s
+2026-12-26T16:47:20Z formula-early-1.jsonl done, 8 s
+2026-12-26T16:47:29Z amateur-early-1.jsonl done, 9 s
+2026-12-26T16:47:41Z learned-early-1.jsonl done, 11 s
+2026-12-26T16:47:43Z early files, set 1, k200 and flopturn: done
+2026-12-26T16:49:53Z order 3 stopped: the answer is read, set 2's early files aren't needed
