@@ -1,0 +1,75 @@
+# How much do opponents win who learn while they play? The plan ($0, offline)
+
+**Asked by the owner on 26 December 2026:** "How much does performance decline when the opponents play closer to equilibrium or ADAPT to the bot?" The first half is measured (`../exam/after/RESULTS.md`, section 4 on main). This is the second half. Until now nobody at any of our tables has learned while playing.
+
+It adopts nothing, changes no gate and gives no version a pass. Written before the first counted hand (26 December 2026, 02:35 UTC).
+
+**Our best bot** is `big-tree` with today's council (`kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5`). The file here is the small form, `big-tree-small`, sha256 `05a2ae68...`, with the 200 card groups, built here and the same as Mark 3's to the last bit.
+
+## Part 1: somebody who starts with nothing
+
+ABR6, repaired (T3, `../s0/abr6/PREREG_FIX.md`), learns only by playing: it sees its own cards, the public moves and what it wins. It never sees the file. It begins with almost random moves. It sits alone against five of the same file, 100 big blinds, no rake.
+
+- **How many hands it gets:** 10,000 (8 trainings), 100,000 (8), 1 million (4) and 10 million (2). Each training knows beforehand how many hands it has, so its steps get smaller towards the end. That is the best use of so many hands, and it is **the curve**. What the 10-million training could do on the way, after 10,000, 100,000 and 1 million hands, stands beside it: somebody who doesn't know when he will be judged.
+- **Which bets:** once with the file's own bet sizes (`menu`), once with many sizes (`wide-t`).
+- **Against whom:** `big-tree`, and beside it my lab file (the same tree, 60 card groups, 40 minutes of training on 4 cores), to compare the curve with.
+- **How it is judged:** its play is frozen and plays 50,000 deals from all six seats (300,000 hands), the same deals for every point. The two short budgets play the first 10,000 of them, because they are far from zero. All-in equity. It plays as it learned, with its mix of moves (sampled); the end of each run also with its likeliest move only (greedy).
+- **What learning costs:** what it won or lost in all hands of its training, the tries included. That is what our bot earns from such an opponent meanwhile.
+- **What is read:** the curve, the first of the four budgets at which the winnings are over 0 by 2.5 errors, and from which number of hands the learner has won back what it paid. The error is the larger of two: between trainings, or by deal.
+- **Settings of the short budgets:** how many hands an update takes is chosen on practice seeds against the lab file only. For 1 and 10 million it is T3's own (4,096). The rest is T3's.
+
+**What it can't tell.** The file alone sits there, without the council. The council only leaves the file against players who look weak and have paid for it, but what a trained learner wins from the whole bot is not measured by this. A figure is a floor: a better learner wins more. Nobody human starts from random moves, so the first thousands of hands say more about the program than about people.
+
+## Part 2: ordinary people who learn
+
+The folk (invented people made from 1,664 real ones, `engine/crates/folk`), with four habits that each person can turn while sitting there. `engine/crates/folk/examples/adapting.rs`.
+
+| Habit | More of it | Less of it |
+| --- | --- | --- |
+| Before the flop, facing a bet | Plays on (looser) | Folds (tighter) |
+| Before the flop | Raises | Calls or checks |
+| After the flop, facing a bet | Calls or raises (folds less) | Folds |
+| After the flop, nobody has bet | Bets (bluffs more) | Checks |
+
+**What I assumed**
+
+- **How far a habit can turn:** its odds times or by e, from what the person always does. That is about two spreads of how real people differ in these things. So an ordinary person can become as loose as the loosest one in forty, and no further.
+- **What teaches them:** close decisions only, those that the habit's two ends would have decided differently. They see what the hand brought from there on, against folding there. Who folds learns nothing. Bets and checks, raises and calls are compared with each other. They don't study us, they don't look at our cards, and they don't talk.
+- **How fast:** as far as they are sure (the difference over its error, half of that, at most all the way), and slowly at first: after 20 close decisions at most half way. That is a patient and honest learner. Real people are mostly swayed by the last big pot.
+- **Everybody learns at once,** from the same bot and from each other, and they begin anew at every table.
+
+**The control:** the same people, but a coin says what each hand has taught. They change as much by luck and learn nothing.
+
+| Step | Who sits in the seat | Others | Sessions |
+| --- | --- | --- | --- |
+| **A. The main one** | Best bot, and the file alone, on the same cards | still, learning | 240 of 3,000 hands |
+| | The same | coin | 120 of them |
+| | The same | still, learning | 800 more of 300 hands |
+| B. Finer, the file alone | The file | still, learning, coin | 4,000 of 3,000 hands |
+| C. What each habit is worth to them | The file | each habit fully turned from the first hand, one way and the other | 2,000 of 1,000 hands each |
+| D. Very long sittings | The file | still, learning, coin | 200 of 30,000 hands |
+| E. The worst that these habits can do | Best bot, and the file | all four turned the way that C says costs the file most | 100 of 1,000 hands, new cards |
+
+- **What is read:** what the bot wins from still people and from learning ones after 300, 1,000 and 3,000 hands with the same five, and the difference on the same cards. By session. The +41.8 of the rented job is the still figure at 300 hands with other people; here everything is compared with the still people of the same table.
+- **"They cost us something"** is said if the best bot wins less from learning people than from still ones by 2.5 errors at 3,000 hands. **"They have learned it"** only if also less than from the coin's people by 2.5 errors, on the file's 4,000 sessions, where the error is small. If neither, the page says how large a loss is still possible (95%).
+- With 240 sessions the error of the main difference is about 1.2 bb/100 (practice: a spread of 12 to 18 a session of 3,000 hands), so a loss of 3 to 4 is seen. At 300 hands it is about 2.
+
+**What it can't tell.** These people turn four simple habits. A good player who studies our bot does more: other bet sizes, reads on single spots, tricks against the council. Part 1 and the attackers are the far end for that. The folk come from sittings of a few hundred hands; how they play in the 3,000th hand is stretched.
+
+## Guesses, written before
+
+- Part 1: 10,000 and 100,000 hands lose clearly. A million is about even with our sizes. Ten million wins, more with many sizes, and far less than the 339 of an attacker who holds the file.
+- Part 2: the loss is small, under 5 bb/100 at 3,000 hands, because what a hand teaches is mostly luck.
+
+## What it may cost, and what would show it
+
+| Choice | What it may cost | What shows it |
+| --- | --- | --- |
+| Two trainings for 10 million hands | The error between trainings is itself unsure | Both values are printed |
+| Our file without the council in part 1 | The whole bot might lose a little more or less | Said on the page |
+| Four habits, one way of learning | The loss from cleverer people is larger | Step E, part 1 and the attackers |
+| All five learn at once | One learner alone might get further | Not measured |
+
+## Seeds
+
+The block 1,319,241 to 1,319,280, `adapting` in `seeds.json`: trainings 1,319,241 to 1,319,248, the evaluation's deals 1,319,249; cards of steps A and B 1,319,250 (A from session 0, its short sessions from 10,000, B from 100,000), C 1,319,251, D 1,319,252, E 1,319,253. Practice, never counted: 1,319,276 to 1,319,280. People: the folk's tuning people of 1,317,857, for practice 1,317,858. The sealed people stay shut.
