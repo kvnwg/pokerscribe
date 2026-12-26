@@ -88,7 +88,7 @@ def test_the_turn_alone_gets_k200s_own_flop_back(monkeypatch, tables, flop):
     (tables / "k200" / "flop.abs").write_text(flop)
 
     def run(cmd, check):
-        assert cmd == [finer.PROGRAM, "build", *"--flop 200 --turn 550 --streets turn,flop --over".split(), str(tables / "k200"), "--out", str(tables / x["folder"]) + ".part"] and check
+        assert cmd == [finer.PROGRAM, "build", *"--flop 1000 --turn 550 --streets turn,flop --over".split(), str(tables / "k200"), "--out", str(tables / x["folder"]) + ".part"] and check
         os.mkdir(cmd[-1])
         for t in finer.STREETS:
             with open(os.path.join(cmd[-1], t), "w") as f:
