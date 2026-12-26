@@ -11,12 +11,14 @@
 | **The last look at `five`, with the small form** | There, the same commit, 12:26 to 12:50 | **Passed** |
 | **`five` with finer card groups** (below) | There | Not yet |
 
-I have looked over the other machine's reports myself (11:15 UTC); they lie on its branch, `claude/exam-thinker-lines-5`, in `dry_run/reports/`, and both whole runs are in `report.json` here too. What they show:
+I have looked over the other machine's reports myself (11:15 UTC); they lie on its branch, `claude/exam-thinker-lines-5`, in `dry_run/reports/`, and `report.json` here has the last look at each of the two trees (`01f82df7`, with the small form). What the first round showed:
 
 - **`wide`:** the tree that was asked for, no line shared, 26,545,710 decision points, the same as in `../counts.txt`. The first machine was stopped as Google stops a Spot machine, at round 174,246. The second one had an empty disk and went on at that very round. Files after 160,000, 300,000 and 440,000 rounds, each with its matches and fcpa6. The last file didn't get through at first and went up at the next start. The outcome is `trained`.
 - **After it:** the small form gives the same file back byte for byte (974,940,372 bytes, small 115,634,660), both forms play the same hands, and the exam's three tables and BR6 run with it.
 - **`five`, the short start:** 425,336,075 places with the small card tables, as reckoned, and it goes on at round 40,000 in a folder that has only the bucket's files.
 - **`five`, from start to end** (read 11:40 UTC): the tree that was asked for, its lines shared as `spr13`, 28,728,732 decision points. Stopped at round 176,986, gone on at that very round on an empty disk. Files after 160,000, 300,000 and 440,000 rounds with their matches and fcpa6, the last one held up once and then sent. The outcome is `trained`.
+
+- **Both last looks** (read 12:55 UTC): the same trees, stopped and gone on at that very round (`wide` 174,968, `five` 173,732), the three files with their matches, the last one held up once and then sent, and small forms with not one number different.
 
 **None of this says how strong or how fast the real run is.** The files had minutes of training and 5 card groups.
 

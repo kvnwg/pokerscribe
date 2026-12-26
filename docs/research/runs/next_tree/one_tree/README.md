@@ -11,7 +11,7 @@ setsid nohup bash docs/research/runs/next_tree/one_tree/dry_run/elsewhere.sh ~/o
 - **The training keeps its machine and its cap of $6.50** with every row, about $4.90 expected. **The check for holes doesn't:** it needs a larger machine, and a cap of $8.50 (`flop`), $10.50 (`flopturn`) or $9.60 (`flopriver`) instead of $5.00. That is the owner's word, and it's only needed after an exam that says yes (`LAUNCH.md`, part F).
 - **The card tables are built once on the Mac** (5 to 20 minutes, $0), compared there with the sha256 of the tables that the test plays with, and go up with the launch.
 - **Still missing:** the sha256 of the card tables of `flopturn` and `flopriver` (about 13:15 UTC on `FINER_FIVE.md`). Until they stand in `finer.py`, the kit refuses these two rows. The dry run doesn't need them.
-- **Nothing closed was touched.** Two new files, `tools/full_size/finer.py` and `finer_job.py`, and `prepare.py` around the closed programs. Without the new word the settings and the config are the same to the byte (tested), and `changed.sh` still says `NOTHING HAS CHANGED` for `five` and for `wide`.
+- **Nothing closed was touched.** Two new files, `tools/full_size/finer.py` and `finer_job.py`, and `prepare.py` around the closed programs. The exam's and the check's makers of settings (`tools/exam/make_config.py`, `../../exam/fourth/` and `after/prepare.py`) now take a new file with card tables of its own, and do what they did for every other file. Without the new word the settings and the config are the same to the byte (tested), and `changed.sh` still says `NOTHING HAS CHANGED` for `five` and for `wide`.
 
 **ONE TREE KIT WITH 200 GROUPS: CLOSED, and on main since #427 (`91683c0d6`).** Nothing is launched, nothing rented.
 
