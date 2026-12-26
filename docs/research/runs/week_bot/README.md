@@ -40,10 +40,10 @@ Its river solver takes 25 to 30 ms on an idle core; every other answer less than
 
 ## Part 2: the matches (plan, written after the seal and before the first counted hand)
 
-**Our side** is a lab file of the same tree as our real ones: `docs/research/runs/council/planner/weak.sh train`, from branch
-`claude/outside-base-1` at 92ca0800 (60 card groups, 40 minutes on 4 cores; the real ones have 200 groups and far more training).
-If the lab file is ahead of the week bot, the real one is too; if it is behind, that is said plainly.
-"With the council" means today's: `salt=1&home=seat&pays=0.06&credit=7.5`.
+**Our side** is our real best bot: `big-tree` with today's council (`salt=1&home=seat&pays=0.06&credit=7.5`), and `big-tree`
+alone. The file is used in its small form (0.99 GB, every number the same as in the big one), with the 200 card groups built here.
+*Changed at 00:08 UTC on 26 December, before any hand was played*: the plan had a lab file trained in 40 minutes, because the real
+one wasn't to be had on this machine. Its training was stopped.
 
 **The unit** is a session of 300 hands; the error is the standard error over sessions. All-ins before the river count by their
 chances, as in the exam. Everybody has 100 big blinds in every hand, no rake. The program is
