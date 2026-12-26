@@ -182,6 +182,11 @@ an attacker has less to take. Of the two, the one with the higher figure at the 
   B: out if it is behind the file by 0.5 or more at one of the five other tables; the chosen one is the highest at the outside bot of what is still in; the stop counts it too.
 - For the same reason as the first point `amateur` is played first of the five other tables when choosing. It is where the quick thinker lost most. The rule stays as it was.
 
+## Checked on the way
+
+- **C plays in a program run of its own, on the same rivers.** The file's value is the same digit for digit in both runs; today's search differs by a few chips on a third of the rivers. The reason: the test lets the file play every line that comes up less than 2 times in 1,000 (`rare`), counted over all
+  settings that play together, so with more settings beside it a few more lines are solved. On the first 338 rivers that moves today's search by +0.006 ± 0.003 bb/100. Each setting is compared with today's search of its own run, and nothing here is read that finely.
+
 ## What it can't say
 
 - Pots of three and more are the file's in both candidates. Row 1 says how much lies there.
