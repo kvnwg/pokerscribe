@@ -1,7 +1,7 @@
 //! Real strong players through our eyes (`exam::recorded`, `docs/research/runs/real_strong/README.md`).
 //!
 //! ```text
-//! real_strong look --hands FILE --over NAME [--council NAME] [--foresee NAME[,NAME...]] [--chairs all|0] [--mixes posterior,posterior+0.2]
+//! real_strong look --hands FILE [--over NAME] [--council NAME] [--foresee NAME[,NAME...]] [--chairs all|0] [--mixes posterior,posterior+0.2]
 //!       [--threads 4] [--done FILE]                                                          a JSON line for every session of the file of hands
 //! real_strong deal --file NAME --table same|strong:NAME|formula|amateur|learned --lengths N[,N...] --seed N [--players SEED] [--threads 4]
 //!                                                                                             the same kind of file from a table of ours
@@ -48,7 +48,7 @@ fn main() -> Result<(), String> {
             });
             let council = args.get("--council").map(|name| search::agents::council_named(name, 0).ok_or("--council council:FILE...")?).transpose()?;
             let look = Look {
-                over: search::agents::over_reader(need("--over")?).ok_or("--over over:...@NAME")??.0,
+                over: args.get("--over").map(|name| search::agents::over_reader(name).ok_or("--over over:...@NAME")?.map(|x| x.0)).transpose()?,
                 council,
                 files: args.get("--foresee").map_or(Ok(vec![]), |x| x.split(',').map(open).collect::<Result<_, _>>())?,
                 chairs: if args.get("--chairs").copied().unwrap_or("all") == "all" { (0..SEATS).collect() } else { vec![0] },

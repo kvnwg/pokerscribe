@@ -424,9 +424,9 @@ pub fn foresee(hand: &Played, files: &[Shared]) -> Vec<Foreseen> {
     out
 }
 
-/// Everything about one session, as a line for the reader. `chairs`: behind whom the council looks on.
+/// Everything about one session, as a line for the reader. `chairs`: behind whom the council looks on. Without a searcher nobody's cards are guessed.
 pub struct Look {
-    pub over: Arc<Searcher>,
+    pub over: Option<Arc<Searcher>>,
     pub council: Option<Arc<Council>>,
     pub files: Vec<Shared>,
     pub chairs: Vec<usize>,
@@ -438,7 +438,7 @@ impl Look {
         let short = |x: &f64| (x * 1e5).round() / 1e5;
         let row = |g: &Guess, who: &Played| json!([g.place, g.street, g.me, g.other, side(who.ids[g.me]), side(who.ids[g.other]), g.pot, g.hands, g.told.iter().map(short).collect::<Vec<_>>(), g.believed.iter().map(short).collect::<Vec<_>>()]);
         let rows = |all: &[Guess]| all.iter().map(|g| row(g, hands.iter().find(|h| h.place == g.place).expect("one of these hands"))).collect::<Vec<_>>();
-        let guessed: Vec<Guess> = hands.iter().flat_map(|h| guesses(h, &self.over)).collect();
+        let guessed: Vec<Guess> = self.over.iter().flat_map(|over| hands.iter().flat_map(|h| guesses(h, over))).collect();
         let moves: Vec<Value> = hands.iter().flat_map(|h| foresee(h, &self.files)).map(|f| json!([f.place, f.street, f.side, f.kind, f.by.iter().map(|x| x.each_ref().map(short)).collect::<Vec<_>>()])).collect();
         let shown = hands.iter().filter(|h| h.showdown() != 0).fold([0u32; 4], |x, h| {
             let (live, up) = (h.showdown(), h.up);
