@@ -40,8 +40,8 @@ def rows(cfg, better, spread=1.2, sessions=40):
     beside the rule, and its mean is exactly 0."""
     cfg = copy.deepcopy(cfg)
     cfg["sessions"] = dict.fromkeys(cfg["sessions"], sessions)
-    got, rng = {}, random.Random(1)
-    usual = {"rival": 0.0, "cut": 0.5, "beside": 25.0, "strong": 0.0, "weak": 0.0, "alone": 0.0, "fcpa6": 0.0, "wide-t": 0.0, "check-bad": -9.0, "check-strong": 3.0, "check-weak": 8.0}
+    got, rng, own = {}, random.Random(1), random.Random(2)
+    usual = {"rival": 0.0, "still": 0.0, "second more": 0.0, "cut": 0.5, "beside": 25.0, "strong": 0.0, "weak": 0.0, "alone": 0.0, "fcpa6": 0.0, "wide-t": 0.0, "check-bad": -9.0, "check-strong": 3.0, "check-weak": 8.0}
     for name, part in K.parts(cfg).items():
         if "again" in part:
             got[name] = ([K.made_by(cfg)], {k: {**copy.deepcopy(got[part["again"]][1][k]), "seconds": 9.0} for k in range(part["sessions"])})
@@ -64,7 +64,12 @@ def rows(cfg, better, spread=1.2, sessions=40):
             cut = {**cut, "ways": [w + 100.0 for w in cut["ways"]]}
             rival = arm({**usual, **better}["rival"] * (-1 if kind == "alone" else 1))
             rival = {**rival, "ways": [w + 100.0 for w in rival["ways"]]} if part["kind"] != "attack" else arm(0.0)
-            by_name = {"council": council, "both": both, "same": zero, "cut": cut, "rival": rival}
+            # ``still``: what the candidate wins without its thinking. ``second more``: what the second candidate wins more than the first, at the weak tables.
+            still = arm({**usual, **better}["still"] * (-1 if kind == "alone" else 1))
+            apart = own.gauss(0, spread) * part["hands"]        # or a tenth of a chip would be a clear win over it
+            still = {**still, "ways": [w + 100.0 + apart for w in still["ways"]]}
+            more = ({**usual, **better}["second more"] + own.gauss(0, 0.3)) * part["hands"] if kind in ("weak", "beside") else 0.0
+            by_name = {"council": council, "both": both, "same": zero, "cut": cut, "rival": rival, "still": still, "second": {**both, "ways": [w + more for w in both["ways"]]}}
             arms = [by_name.get(name, arm(x, loud)) for name in K.names_of(cfg, part)] if part["kind"] not in ("attack", "check") else [arm(x, loud)] + [rival] * (len(K.names_of(cfg, part)) - 1)
             out[k] = {"number": k, "hands": part["hands"], "seconds": 1.0, "file": -9.0 * part["hands"], "arms": arms, "each": [[] for _ in arms]}
         got[name] = ([K.made_by(cfg)], out)
@@ -516,6 +521,80 @@ def test_with_a_rival_the_bot_is_held_against_todays_best(two):
     whole, got = rows(two, {"strong": 2.0, "rival": 0.0})
     few = {n: x for n, x in got.items() if K.parts(whole)[n]["table"] not in K.OURS}
     assert "): ready to adopt, strangers missing" in line(K.page({**whole, "against": "C"}, few, True))
+
+
+def test_the_patch_sits_in_the_candidate_and_in_nobody_else_until_todays_best_has_it(two, tmp_path, monkeypatch):
+    monkeypatch.setenv("W", str(tmp_path))
+    seeds, part = {"deals": 1000, "players": [1, 2], "people": 3}, K.parts(two)["formula-1"]
+    arms = lambda c, p=part: dict(zip(K.names_of(c, p), (lambda x: x[x.index("--arms") + 1].split(","))(K.command(c, p, 0, 4, seeds, "forks", 4))))
+    off = arms(two)
+    assert not any("&patch=" in x or "patched:" in x for x in off.values()) and "patch" not in K.needs(two, part)
+    on = arms({**two, "patch": "candidate"})
+    assert list(on) == ["council", "both", "still", "rival", "same", "cut"] and {k for k in on if "&patch=" in on[k]} == {"both", "still"}
+    assert all(on[k] == off[k] for k in ("council", "rival", "same", "cut"))
+    # In the council's file and in the one that the search takes the others' hands from: one patch, one line above which it answers.
+    one = os.path.expanduser(two["files"]["patch"]["at"]) + "?from=1.6"
+    council, searcher = on["both"][len("both:"):].split("|", 1)
+    assert f"&patch={one}&kinds=" in council and searcher.split("@")[1].startswith("patched:blueprint:") and searcher.endswith("|" + one)
+    assert on["still"] == council and searcher.split("@")[0] == off["both"].split("|")[1].split("@")[0]
+    everybody = arms({**two, "patch": "everybody"})
+    assert list(everybody) == list(off) and {k for k in everybody if "&patch=" in everybody[k]} == {"council", "both", "rival"}
+    assert "patch" in K.needs({**two, "patch": "candidate"}, part) and "patch" not in K.needs({**two, "patch": "candidate"}, K.parts(two)["check-weak"])
+    assert list(arms({**two, "patch": "candidate"}, K.parts(two)["wide-t"])) == ["both", "rival"]
+    with pytest.raises(SystemExit, match='"patch" in the settings'):
+        arms({**two, "patch": "yes"})
+    # The plain file is the measuring stick and stays as it is.
+    x = K.command({**two, "patch": "everybody"}, part, 0, 4, seeds, "forks", 4)
+    assert "&patch=" not in x[x.index("--plain") + 1] and "patched:" not in x[x.index("--plain") + 1]
+
+
+def LINE(text):
+    """The page's headline."""
+    return next(x for x in text.split("\n") if x.startswith("# The exam"))
+
+
+def test_bad_thinking_cant_hide_behind_the_patch(two):
+    page = lambda better, **more: (lambda c, g: K.page(c, g))(*rows({**two, "against": "council", "patch": "candidate", **more}, better, spread=1.2))
+    assert "passes" in LINE(page({"strong": 2.0}))
+    # It wins 2, and without its thinking the same bot wins 1.9 of it: the win is the patch's.
+    text = page({"strong": 2.0, "still": 1.9})
+    assert "): don't adopt" in LINE(text) and "it may be the patch's" in text
+    # The thinking loses 2.5 at a weak table, and the patch gives it back.
+    text = page({"strong": 5.0, "still": 2.5, "amateur": 0.0})
+    assert "): don't adopt" in LINE(text) and "against itself without its thinking" in text
+    # Where today's best has the patch too, there is nothing to tell apart.
+    assert "passes" in LINE(page({"strong": 2.0}, patch="everybody"))
+
+
+def test_the_second_candidate_is_asked_about_only_once_the_first_has_passed(two, tmp_path, monkeypatch):
+    on = {**two, "against": "council", "second": "raises=average"}
+    yes, no = ({"holds": x, "said": "Its test, 15:15 UTC."} for x in (True, False))
+
+    def page(better, own=yes, first=False, **more):
+        whole, got = rows({**on, **more}, better, spread=1.2)
+        got = {n: x for n, x in got.items() if not first or K.parts(whole)[n]["table"] not in K.OURS}
+        return K.page({**whole, "second's own test": own}, got, first)
+    second = lambda text: next(x for x in text.split("\n") if "The second candidate" in x)
+    text = page({"strong": 2.0, "second more": 3.0})
+    assert "passes" in LINE(text) and "it passes too, and is the better one" in second(text)
+    assert "it doesn't take the first one's place" in second(page({"strong": 2.0, "second more": 0.0}))
+    # Its own test first, then the first candidate: whatever else it wins.
+    assert "isn't read yet" in second(page({"strong": 2.0, "second more": 3.0}, own=None)) and "says no" in second(page({"strong": 2.0, "second more": 3.0}, own=no))
+    text = page({"strong": 0.0, "second more": 9.0})
+    assert "don't adopt" in LINE(text) and "the first one hasn't passed" in second(text) and "9.0" not in second(text)
+    assert "the last page alone" in second(page({"strong": 2.0, "second more": 3.0}, first=True))
+    # A no for it leaves the first one's word as it is, and so does its sitting there.
+    plain = page({"strong": 2.0, "second more": -9.0}, own=no)
+    assert "passes" in LINE(plain)
+    # Its own test may be written down after the first hand; that it sits there may not.
+    assert K.made_by({**on, "second's own test": yes}) == K.made_by(on) != K.made_by({**on, "second": None})
+    monkeypatch.setenv("W", str(tmp_path))
+    seeds = {"deals": 1000, "players": [1, 2], "people": 3}
+    for more in ({}, {"patch": "candidate"}):
+        c = {**on, **more}
+        x = K.command(c, K.parts(c)["formula-1"], 0, 4, seeds, "forks", 4)
+        arms = dict(zip(K.names_of(c, K.parts(c)["formula-1"]), x[x.index("--arms") + 1].split(",")))
+        assert list(arms)[1:3] == ["both", "second"] and arms["second"] == arms["both"].replace("|over:", "&raises=average|over:")
 
 
 def test_a_part_whose_file_is_missing_waits_and_stops_nobody_else(cfg, tmp_path, monkeypatch, capsys):

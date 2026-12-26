@@ -1,6 +1,6 @@
 # The next exam: `D`, the bot that thinks on every street but stays near its book
 
-**Status, 26 December 2026, 11:25 UTC: being prepared, no hand is played.** `C`'s exam (the river alone) plays now. $0.
+**Status, 26 December 2026, 12:05 UTC: being prepared, no hand is played.** `C`'s exam (the river alone) plays now. $0.
 
 In plain words: `D` thinks on the flop, the turn and the river. But if its book almost never makes a move with a hand, `D` doesn't make it either. Among five of the outside bot it won 3.50 ± 0.37 more than the plain file, about twice what `C` wins there (`runs/anchored/full/README.md`). If it also holds at the weak tables with the council on top, it sits this exam.
 
@@ -18,6 +18,36 @@ In plain words: `D` thinks on the flop, the turn and the river. But if its book 
 | **Earlier tries** | `C`'s sitting is named on the page (`"tries before"`) |
 
 Everything else is `C`'s exam: the same tables, checks, reading of the others' bets and rule, by the same program with `EXAM=D` in front (`kit/settings-D.json`, rows in `kit/rows-D/`). The program reads `C`'s page as before: 180 made-up pages came out the same, letter for letter, from this one and from 1bc86c927.
+
+## Two switches, off until their own tests have said yes
+
+Two other pieces may be ready before `D` sits: the patch for big raises (`runs/preflop_search`, part 7) and the new gate for raises in the council (`runs/council/own_plan`, the council's word `raises=average`). Both can now be put in with one line in `kit/settings-D.json`. Every combination was played on the lab file at three tables: all run, and in none did a hand come out otherwise than its decisions say (`odd` is 0). **With both off, `C`'s page comes out the same as from its closed kit, 180 made-up pages, letter for letter.**
+
+### The patch: clean, if `D` without its thinking sits beside it
+
+If `D` has the patch and today's best hasn't, a win of the pair says nothing about the thinking: bad thinking could hide behind a good patch. So `"patch"` has two settings, and which one is right follows from a fact, not from a choice:
+
+| Setting | When | What the exam then asks |
+| --- | --- | --- |
+| `"candidate"` | Today's best plays without the patch | `D` has it, in the council's file and in the file from which the search takes the others' hands. **One more bot sits beside it: `D` without its thinking, patch and all.** `D` has to win clearly over that one too, and every limit holds against it too |
+| `"everybody"` | The owner has made the patch part of our best bot | `D`, `C` and the bot without search all have it. The exam judges the thinking alone, and no bot more is needed |
+
+The plain file that all are measured with stays without the patch in both. The extra bot thinks about nothing, so it costs little.
+
+### The new gate: clean, and it can sit from the first hand
+
+The question was the order: all tables but the weak ones first, and the weak ones once the gate's own test is read? **Better: let it sit beside `D` at every table from the first hand, and look at it only if three things have happened, in this order:**
+
+1. Its own test (read about 15:15 UTC) said yes. That answer is written into the settings when it is there (`"second's own test"`). It is the only line about it that may be written after the first hand.
+2. `D` without it has passed this exam.
+3. It wins clearly **over `D` itself** at the weak tables, 2.5 errors in both tests, and breaks no limit against anybody.
+
+Then it is the better one and takes `D`'s place. Else the page names the reason, and in the first two cases it shows no figure of it at all.
+
+- **It isn't a second chance.** `D`'s word is given first and stays as it is, whatever the gate does. A bot that is no better can't come in through the gate, because the gate is only asked about after `D` has passed.
+- **Nobody waits, and nothing is switched in the middle.** Playing the weak tables last would make two halves with different bots, and ten machines would stand still until 15:15.
+- **It costs little.** Both are the same thinker under the council. So what `D` has thought about is used again: the second one's thinking fell from 114 to 4 thousandths of a second a hand on the lab, and a decision that both make alike is priced once. First estimate: a fifth more at the weak tables, under a tenth of the whole exam. The clean figure comes with the size. With and without this saving, two sessions with five bots came out the same to the last digit; the other tables follow before it goes into the kit.
+- **What it can't show:** an attacker is a stranger to the council, so there the new gate never opens and the two play alike. Before the gate is adopted it needs the test against somebody who fools the notes (`runs/one_bot/safety.sh`) for itself.
 
 ## The size: the strong and the weak tables apart
 
