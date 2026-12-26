@@ -2,6 +2,8 @@
 
 **The plan, written on 25 December 2026, 18:32 UTC, before the switch was built. The rule was changed at 19:20 and at 20:32 UTC, both times after an outside review and before any figure** (list at the end). Nothing is launched and nothing is adopted by this.
 
+> **THE ANSWER, 23:22 UTC: NO.** [`README.md`](README.md)
+
 > **TWO FILES, ONE READING, 21:20 UTC.** The owner asks for speed. So there is one reading instead of two, with two files fixed in advance: `gr10` and `td20`. This was decided at 21:06 UTC, **before anybody had seen a figure of the switch.** 
 >
 > **One command a machine.** It builds, plays today's bot, waits for the prices, plays the rest on the same cards and packs the rows. Machines 2 and 4 can start now.
@@ -208,7 +210,7 @@ All of it before the first figure. The reviews are in `../planner/TWO_FILES_REVI
 | 21:06 | `trap6` strikes in line e too. Beside it, no rule: one account alone, and new names | Somebody who sits with one of ours alone pays once, not five times |
 | 22:10 | The figures on new names come from `../planner/EQUAL_SAFETY.md` on `claude/outside-base-1` (40 councils), not from my reader (10). For one account alone a strike is worth what `claude/cheaper-safety-1` measured there, not a fifth of five | Both stand beside the result and are no rule. No figure of the reading was seen |
 | 22:51 | Line c, read for `gr10` alone, so that a replay could start at once: both forms are as safe as today's bot at the played prices. T: `trap6` +7.2 (+10.3), `off6` +7.1 (+16.2). V: +4.8 (+7.7), +4.7 (+6.6). Today's bot: +8.1 (+14.5), +5.1 (+23.8). `td20` follows | Nobody has to play `gr10` again. No row of the tables was opened |
-| 23:06 | Every table is here and complete, 180 sessions a file at each honest kind. ...KidQF's strangers are 120 sessions instead of the 160 agreed; 40 more would only make the errors smaller, so the reading doesn't wait for them. If they come before it, they count | Nothing was opened; only sessions, prices and illegal moves (none) were counted |
+| 23:06 | Every table is here and complete (machine 1 on `claude/next-tree-1`, 2 on `claude/next-tree-lines-2`, 4 on `claude/next-tree-lines-4`, 5 on `claude/trainer-average-1`, ...kgx9z on `claude/weak-seats-1`, ...KidQF on `claude/outside-base-1`), 180 sessions a file at each honest kind. ...KidQF's strangers are 120 sessions instead of the 160 agreed; 40 more would only make the errors smaller, so the reading doesn't wait for them. If they come before it, they count | Nothing was opened; only sessions, prices and illegal moves (none) were counted |
 | 23:10 | **When the rows may be opened:** as soon as line c is decided for all four candidates. Line e may still be playing then and is added when it comes. Nobody passes without it | Line c can ask for a replay, so it has to come first. In line e nothing is left to choose: the files, the 24,000 deals, the seeds and the limit of 0.06 stand here, and no table can move them |
 | 23:22 | **Read, once (`reading.txt`): nobody passes.** Line c held for all four at the played prices, so nobody was played again (`own.txt`). T:gr10 passes a to e (+3.36 ± 1.17 more than today's bot at its honest tables) and fails f: chance 0.10, one half asked. The other three fail a or b | |
 | 21:55 | **As safe as today's bot in the middle too, and earlier measurements count** *(my choice)* | Few strikes made today's bot look worse than it is, and the candidates too cheap |
