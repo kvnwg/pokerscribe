@@ -22,7 +22,18 @@
 | Attacker `fcpa6` | 1.47 | 1.04 |
 | Attacker `wide-T` | left out | 4.69 |
 
-**Clear twice, on fresh hands:** split the three hours in halves. A gain that is truly 0.7 among strangers, or 1.6 over the weak kinds, then comes out clear in both halves four times in five.
+**These are the figures of the quick setting. The likely one is dearer** (added 01:35 UTC). The reviewer found that the turn's shortcut (`live-turn=48/16/...`) gives away much of what search repairs there, and advises solving the turn to its end (`REVIEW_1.md` on `claude/weak-seats-1`). On the same 160 hands here that took 3.7 times as long. The errors for the same money are then 1.9 times as large:
+
+| With the turn solved to its end | One hour, $1.49 | Under three hours, about $4.20 |
+| --- | --- | --- |
+| **The three strangers together** | **0.40: clear from 1.0** | **0.25: clear from 0.6** |
+| **The three weak kinds together** | **0.96: clear from 2.4** | **0.58: clear from 1.4** |
+| Attacker `fcpa6` | 2.83 | 2.00 |
+| Attacker `wide-T` | left out | 9.02, too much to pass its limit |
+
+So what the quick setting shows in one hour takes this one about 160 minutes, $4.05. A finer stop costs a little more on top and wasn't timed here. The search page picks the setting; the sizes in `plan.json` are then set anew.
+
+**Clear twice, on fresh hands** (the quick setting)**:** split the three hours in halves. A gain that is truly 0.7 among strangers, or 1.6 over the weak kinds, then comes out clear in both halves four times in five.
 
 **Beside the exam's own rules for a bot that searches** (`tools/exam/read.py`; the counting by forks isn't one of its rules yet):
 

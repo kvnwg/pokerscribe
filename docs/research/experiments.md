@@ -12711,6 +12711,7 @@ A plan with prices for one question: what does full search (flop, turn, river, p
 
 - **One hour, $1.49:** the three strangers together to ± 0.21, the three weak kinds together to ± 0.50, the attacker `fcpa6` to ± 1.47. A gain of 0.5 among strangers is clear.
 - **Under three hours, about $4.20:** ± 0.13, ± 0.30 and ± 1.04, and `wide-T` to ± 4.69. One hour is too short for `wide-T`.
+- **That is the quick setting.** With the turn solved to its end, as the reviewer advises, a hand took 3.7 times as long, so the errors are 1.9 times as large for the same money.
 - No leaf tables are needed (304 GB for this tree). The job wants about 5 to 8 GB of memory of its own.
 - **Money buys time, not a better answer:** one rented hour is 10 hours of a free machine with 4 cores, and `big-tree` may sit on those now.
 - The job (`plan.json`, `search.sh`) ran in miniature. It waits for the free lab test of search, the leaf setting chosen there, two other branches on main, and the owner's yes.
