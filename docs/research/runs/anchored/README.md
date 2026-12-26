@@ -3,6 +3,8 @@
 **Under way (26 December 2026). Question 1 is answered (04:06 UTC). Of question 3, C is judged at the table that decides (06:03 UTC): no by its own line, though twice today's search; it holds every other line, attackers included (08:09 UTC). Question 2 is answered (08:25 UTC). The same rule on all three streets, D, won its own test (10:09 UTC, `full/README.md`): +3.50 ± 0.37 among five of the outside bot, 1.90 ± 0.39 more than C. A and B rest since 08:26 UTC, 750 of 2,000 table numbers played and unread: their turn comes when a machine is free. The plan below was written before the first counted hand; what changed since stands under "Changed on the way".** $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
 per 100 hands).
 
+*This branch stands on main (242b9a527) since 10:24 UTC: main's engine as it is, and on top only two measuring tools, `forks --detail 1` and `truth ... told`. The bots play the same with it (practice mark ce0ac6116b03), but the folder `engine/` has another number (ab839baf0), so rows of the exam must all come from one commit, before or after this one is taken in. All rows of C and D were played with commit 6f799905d or its forerunners.*
+
 ## In very plain words
 
 Our bot has a very big book that says what to do. At the last card it can also stop and think. When it thinks, it has to guess what cards the other one has, and that guess is often wrong.
