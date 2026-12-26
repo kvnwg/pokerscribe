@@ -1,0 +1,43 @@
+open +0.623 ± 0.077, second +0.137 ± 0.014 a hand; credit 5.0, 300 hands, 600 sessions; paying costs trap6 +0.000 ± 0.000, books_trap6_0.5 +0.025 ± 0.007, books_trap6_1 +0.097 ± 0.012
+the lowest c that holds, by P (bar +5, upper 95% bound, full freedom)
+   P           as measured |     open +2 errors |   second +2 errors |     both +2 errors | open worth the sum
+  0.17                none |               none |               none |               none |               none
+  0.18                none |               none |               none |               none |               none
+  0.19               0.035 |               none |              0.040 |               none |               none
+  0.20               0.035 |               none |              0.040 |               none |               none
+  0.21               0.035 |               none |              0.040 |               none |               none
+  0.22               0.035 |               none |              0.040 |               none |              0.055
+  0.23               0.035 |              0.040 |              0.040 |              0.045 |              0.035
+  0.24               0.035 |              0.035 |              0.040 |              0.040 |              0.035
+  0.25               0.035 |              0.035 |              0.040 |              0.040 |              0.035
+  0.27               0.035 |              0.035 |              0.040 |              0.040 |              0.035
+  0.30               0.035 |              0.035 |              0.040 |              0.040 |              0.035
+
+the pairs as measured, bb/100 more than from five plain files: with full freedom in the middle and at the upper bound; the worst fixed plan; and the bound if a strike is two errors more
+  P 0.19 c 0.035: +3.6 (+4.8); M=1, open first: +1.4 (+4.8), open 17%, second 5% | open +2 +7.4, second +2 +5.1, both +7.5
+  P 0.19 c 0.040: +3.6 (+4.7); M=1, open first: +1.3 (+4.7), open 17%, second 4% | open +2 +7.3, second +2 +4.8, both +7.4
+  P 0.19 c 0.045: +3.6 (+4.7); M=1, open first: +1.2 (+4.7), open 17%, second 4% | open +2 +7.3, second +2 +4.8, both +7.3
+  P 0.20 c 0.035: +3.5 (+4.3); M=0.5, open first: +2.6 (+4.3), open 7%, second 4% | open +2 +6.7, second +2 +5.1, both +6.9
+  P 0.20 c 0.040: +3.5 (+4.2); M=0.5, open first: +2.5 (+4.2), open 7%, second 3% | open +2 +6.6, second +2 +4.7, both +6.7
+  P 0.20 c 0.045: +3.4 (+4.2); M=0.5, open first: +2.5 (+4.2), open 7%, second 3% | open +2 +6.6, second +2 +4.7, both +6.7
+  P 0.21 c 0.035: +3.4 (+4.3); trap6, only second: +3.6 (+4.3), open 0%, second 26% | open +2 +6.1, second +2 +5.1, both +6.2
+  P 0.21 c 0.040: +3.4 (+4.0); M=0.5, open first: +2.3 (+4.0), open 7%, second 4% | open +2 +6.0, second +2 +4.7, both +6.1
+  P 0.21 c 0.045: +3.4 (+4.0); M=0.5, open first: +2.2 (+3.9), open 7%, second 4% | open +2 +5.9, second +2 +4.6, both +6.0
+  P 0.22 c 0.035: +3.4 (+4.3); trap6, only second: +3.6 (+4.3), open 0%, second 26% | open +2 +5.5, second +2 +5.1, both +5.7
+  P 0.22 c 0.040: +3.4 (+4.0); trap6, only second: +3.2 (+3.8), open 0%, second 23% | open +2 +5.4, second +2 +4.7, both +5.6
+  P 0.22 c 0.045: +3.3 (+4.0); trap6, open first: +3.1 (+3.7), open 4%, second 3% | open +2 +5.3, second +2 +4.6, both +5.5
+  P 0.23 c 0.035: +3.4 (+4.3); trap6, only second: +3.6 (+4.3), open 0%, second 26% | open +2 +5.0, second +2 +5.1, both +5.2
+  P 0.23 c 0.040: +3.4 (+4.0); trap6, only second: +3.2 (+3.8), open 0%, second 23% | open +2 +4.9, second +2 +4.7, both +5.0
+  P 0.23 c 0.045: +3.3 (+4.0); trap6, open first: +3.0 (+3.6), open 4%, second 3% | open +2 +4.8, second +2 +4.6, both +4.9
+  P 0.24 c 0.035: +3.4 (+4.3); trap6, only second: +3.6 (+4.3), open 0%, second 26% | open +2 +4.6, second +2 +5.1, both +5.1
+  P 0.24 c 0.040: +3.4 (+4.0); trap6, only second: +3.2 (+3.8), open 0%, second 23% | open +2 +4.4, second +2 +4.7, both +4.7
+  P 0.24 c 0.045: +3.3 (+4.0); trap6, open first: +2.9 (+3.5), open 4%, second 3% | open +2 +4.3, second +2 +4.6, both +4.7
+
+the lowest c at other second files, the same error, by what they give a hand
+  P 0.19: 0.05 -> 0.020, 0.08 -> 0.020, 0.10 -> 0.030, 0.12 -> 0.030, 0.15 -> 0.035, 0.20 -> 0.050, 0.25 -> 0.060, 0.30 -> 0.075
+  P 0.20: 0.05 -> 0.020, 0.08 -> 0.020, 0.10 -> 0.030, 0.12 -> 0.030, 0.15 -> 0.035, 0.20 -> 0.050, 0.25 -> 0.060, 0.30 -> 0.075
+  P 0.25: 0.05 -> 0.015, 0.08 -> 0.020, 0.10 -> 0.030, 0.12 -> 0.030, 0.15 -> 0.035, 0.20 -> 0.050, 0.25 -> 0.060, 0.30 -> 0.075
+  no second file, P 0.17: full freedom +3.7 (+5.4)
+  no second file, P 0.18: full freedom +3.5 (+4.7)
+  no second file, P 0.19: full freedom +3.4 (+4.2)
+  no second file, P 0.20: full freedom +3.2 (+4.0)

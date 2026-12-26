@@ -92,7 +92,7 @@ impl Hands {
     }
 
     /// For each hand, how much of `reach` it beats and how much it splits with.
-    fn against(&self, reach: &[f64]) -> (Vec<f64>, Vec<f64>) {
+    pub fn against(&self, reach: &[f64]) -> (Vec<f64>, Vec<f64>) {
         let (mut wins, mut ties) = (vec![0.0; self.list.len()], vec![0.0; self.list.len()]);
         let (mut below, mut below_card) = (0.0, [0.0; 52]);
         let mut from = 0;

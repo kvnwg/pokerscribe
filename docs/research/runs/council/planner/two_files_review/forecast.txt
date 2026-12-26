@@ -1,0 +1,13 @@
+['formula', 'amateur', 'learned', 'folk', 'gut']
+V0 .06  44%  48%  10%  53%  59% mean 43
+V0 .12  22%  31%   6%  39%  44% mean 28
+V1b .15  16%  26%   5%  34%  39% mean 24
+V1b .20  11%  20%   4%  27%  34% mean 19
+V2 .19  11%  20%   4%  26%  33% mean 19
+V2= .12        FILE2   0%   0%   0%   0%   0% | council +29.3  +1.0  +6.3 +29.7 +67.5 | FILE2 adds  +0.0  +0.0  +0.0  +0.0  +0.0 | less today's bot +10.3  -6.1  -1.1 +13.3 +36.1 | four +4.1 five +10.5; FILE2 alone, four: +0.0
+T .09/.12      FILE2  29%  38%   5%  38%  43% | council +16.6  +6.6  +6.2 +14.7 +28.4 | FILE2 adds  +3.2  +4.2  +1.8 +10.4  +0.0 | less today's bot  +0.8  +3.7  +0.5  +8.7  -3.0 | four +3.4 five +2.1; FILE2 alone, four: +4.9
+V .15/.18      FILE2  15%  25%   4%  27%  34% | council +26.4  +1.0  +5.5 +26.8 +62.9 | FILE2 adds  +1.6  +2.7  +1.2  +7.3  +0.0 | less today's bot  +9.0  -3.4  -0.7 +17.7 +31.5 | four +5.7 five +10.8; FILE2 alone, four: +3.2
+T .12 all      FILE2  22%  31%   5%  39%  44% | council +14.8  +6.1  +6.2 +14.7 +28.4 | FILE2 adds  +2.3  +3.5  +1.8 +10.5  +0.0 | less today's bot  -1.9  +2.5  +0.5  +8.8  -3.0 | four +2.5 five +1.4; FILE2 alone, four: +4.5
+V .20 all      FILE2  11%  20%   4%  26%  33% | council +23.4  +0.9  +5.3 +25.9 +61.8 | FILE2 adds  +1.2  +2.2  +1.2  +7.0  +0.0 | less today's bot  +5.6  -4.0  -0.9 +16.6 +30.4 | four +4.3 five +9.5; FILE2 alone, four: +2.9
+T10 .07/.09    FILE2  37%  43%   6%  45%  51% | council +18.0  +6.9  +6.6 +15.5 +29.9 | FILE2 adds  +2.3  +2.8  +1.0  +8.6  +0.0 | less today's bot  +1.3  +2.6  +0.3  +7.7  -1.5 | four +3.0 five +2.1; FILE2 alone, four: +3.7
+V10 .13/.15    FILE2  18%  28%   4%  32%  37% | council +28.2  +1.0  +5.9 +28.2 +65.0 | FILE2 adds  +1.1  +1.8  +0.7  +6.1  +0.0 | less today's bot +10.3  -4.3  -0.9 +17.9 +33.6 | four +5.7 five +11.3; FILE2 alone, four: +2.4

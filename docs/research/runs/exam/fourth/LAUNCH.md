@@ -52,7 +52,7 @@ On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second`, `~/.config/pokers
 - the sealed seed (1,317,861) is used up then, whatever it said.
 
 **The mark `council's code`** says which code of the engine was seen to play both councils' very hands. `same_councils.py` checks that on lab files, on a free container, and `prepare.py code` prints it. If the engine changes afterwards,
-step 2 refuses the launch.
+step 2 refuses the launch. **It has changed (25 December 2026, #408 and the council's bundle), so the mark in `settings.json` has to be proved again first:** `PLAN.md`, "It isn't the last one".
 
 **1. The code.** After the pull nothing may be listed. Until step 5 don't pull anything else.
 

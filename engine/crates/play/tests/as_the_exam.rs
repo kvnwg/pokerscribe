@@ -125,3 +125,60 @@ fn the_adviser_is_the_council_that_would_sit_there() {
         assert!(n > 200);
     }
 }
+
+/// The toy after a little thought: it folds less often after the flop.
+struct Stays;
+
+impl lbr::Strategy for Stays {
+    fn action_probs(&self, public: &lbr::PublicState<'_>, hole: [nlhe::Card; 2], out: &mut lbr::ActionProbs) {
+        let mut file = lbr::ActionProbs::new();
+        toy::Toy.chances(public, hole, &mut file);
+        let folds = if public.street() == nlhe::Street::Preflop { 0.0 } else { 0.4 * file.prob(Action::Fold) };
+        for &(action, p) in file.as_slice() {
+            out.push(action, p + folds * (f64::from(action == Action::Call) - f64::from(action == Action::Fold)));
+        }
+    }
+}
+
+/// The council with a searcher under it (`search::both`): in a chair as in the exam's arena, and as the adviser in the person's. An adviser that
+/// is heard at every third decision only gives the same answers there as one that is heard at all: what it knows doesn't depend on being heard.
+#[test]
+fn the_bot_that_thinks_too_sits_and_advises_as_in_the_exam() {
+    let both = Arc::new(search::both::Both::new(council(false), Arc::new(Stays)).unwrap());
+    let bot = search::both::agent("both", both.clone());
+    let played = in_the_arena(&bot, &Others::Weak(Kind::Learned), 300);
+    for other in [agent("council", council(false)), search::agents::shared_agent("searcher", Arc::new(Stays), false)] {
+        let other = in_the_arena(&other, &Others::Weak(Kind::Learned), 300);
+        assert!(played.iter().zip(&other).any(|(a, b)| a.0 != b.0), "each of the two does something of its own, or this says nothing");
+    }
+    let mut seats: Vec<Seat> = table(Kind::Learned, SEED, 0).unwrap().into_iter().map(Seat::Bot).collect();
+    seats[0] = Seat::Person;
+    seats.insert(0, Seat::Bot(bot));
+    again(&mut Table::new(seats.clone(), None, settings()).unwrap(), &played, |_, _| {});
+
+    seats[0] = Seat::Person;
+    seats[1] = Seat::Bot(table(Kind::Learned, SEED, 0).unwrap().swap_remove(0));
+    let answers = |every: usize| {
+        let adviser = Adviser::Both(Box::new(search::both::Seated::new(both.clone())));
+        let mut said = vec![];
+        again(&mut Table::new(seats.clone(), Some(adviser), settings()).unwrap(), &played, |table, action| {
+            let heard = (said.len() % every == 0).then(|| table.advice().unwrap().to_vec());
+            assert!(heard.iter().all(|x| x.iter().any(|x| x.0 == action && x.1 > 0.0)), "{action} from {heard:?}");
+            said.push(heard);
+        });
+        said
+    };
+    let (all, some) = (answers(1), answers(3));
+    assert!(all.len() > 200 && all.iter().zip(&some).all(|(a, b)| b.is_none() || a == b));
+}
+
+/// The app and the measurements write the council's name differently, one with every option and one with the defaults left out. It is one council.
+#[test]
+fn the_council_of_the_app_is_the_one_that_is_measured() {
+    let page = include_str!("../../../../docs/research/runs/council/FROZEN_PAYS.md");
+    let frozen = page.lines().find_map(|x| x.strip_prefix("council:")).expect("the frozen name");
+    let rows = include_str!("../../../../docs/research/runs/one_bot/rows.sh");
+    let measured = rows.lines().find_map(|x| x.strip_prefix("COUNCIL=\"council:$FILE&")).expect("the name in rows.sh").trim_end_matches('"');
+    let options = |name: &str| format!("{:?}", Named::parse(name).unwrap().options);
+    assert_eq!(options(frozen), options(&format!("FILE?tables=DIR&read=never-all-in+near-all-in&map=1&{measured}")));
+}

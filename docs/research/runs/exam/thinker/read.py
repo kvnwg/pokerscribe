@@ -67,4 +67,7 @@ if __name__ == "__main__":
         for b in range(a):
             print(f"{names[a]} minus {names[b]}")
             print(line("chips", *read(rows, lambda r: r["arms"][a]["chips"] - r["arms"][b]["chips"])))
-            print(line(WAYS[2], *read(rows, lambda r: r["arms"][a]["ways"][2] - r["arms"][b]["ways"][2])))
+            both = sum(r["arms"][x][k] for r in rows for x in (a, b) for k in ("thinking", "pricing")) / n
+            for w, way in enumerate(WAYS):
+                if any(r["arms"][x]["ways"][w] for r in rows for x in (a, b)):
+                    print(line(way, *read(rows, lambda r: r["arms"][a]["ways"][w] - r["arms"][b]["ways"][w]), both))

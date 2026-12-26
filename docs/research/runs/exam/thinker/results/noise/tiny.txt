@@ -1,0 +1,10 @@
+odd 0 hands 6000
+candidate minus today's best: error 7.11, one hand spreads 550, hands for 0.3: 3,366,657, for 0.5: 1,211,996
+candidate minus mended: error 4.74, one hand spreads 367, hands for 0.3: 1,495,181, for 0.5: 538,265
+mended minus today's best: error 5.95, one hand spreads 461, hands for 0.3: 2,362,038, for 0.5: 850,334
+today's best minus same: error 5.09, one hand spreads 394, hands for 0.3: 1,726,753, for 0.5: 621,631
+today's best seconds a hand: thinking 0.004 play-outs 0.042
+candidate seconds a hand: thinking 0.6 play-outs 0.289
+same seconds a hand: thinking 0.0 play-outs 0.0
+mended seconds a hand: thinking 0.005 play-outs 0.06
+all seconds a hand (wall of one thread) 1.12
