@@ -47,7 +47,7 @@ for f in "$STRANGERS/lean-1.bps" "$STRANGERS/third-1.bps" "$LAB/tables/k60s/flop
 CARDS=${CARDS:-}; for c in "$LAB/two/target/release" "$L/target/release" "$LAB/bin" "$W/target/release"; do [ -n "$CARDS" ] || { [ -x "$c/abstraction-build" ] && CARDS="$c/abstraction-build"; }; done
 [ -n "$CARDS" ] || { log "build the card tables' program"; (cd "$ROOT/engine" && CARGO_TARGET_DIR="$W/target" cargo build --release -p abstraction --bin abstraction-build) > "$W/build.txt" 2>&1 || stop build "$W/build.txt"; CARDS="$W/target/release/abstraction-build"; }
 cards() { # name, how it's built
-  local name=$1; shift; [ -s "$K/$name/done" ] && return; log "card tables $name"; rm -rf "${K:?}/$name"
+  local name=$1 s; shift; [ -s "$K/$name/done" ] && return; log "card tables $name"; rm -rf "${K:?}/$name"
   "$CARDS" build "$@" --threads $T --out "$K/$name" > "$W/cards-$name.txt" 2>&1 || stop "card tables $name" "$W/cards-$name.txt"
   for s in river turn flop; do echo "sum $name $s $(sha256sum < "$K/$name/$s.abs" | cut -c1-16)"; done > "$K/$name/sums"
   if grep -q "^sum $name " "$SMALL"; then diff <(grep "^sum $name " "$SMALL") "$K/$name/sums" > "$W/sums.txt" || stop "card tables $name, the sums" "$W/sums.txt"; else log "$name has no sums to compare with"; fi
