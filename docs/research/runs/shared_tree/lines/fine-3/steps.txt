@@ -42,3 +42,17 @@
 2026-12-26T16:39:00Z formula-turn-1.jsonl done, 4 s
 2026-12-26T16:39:04Z amateur-turn-1.jsonl done, 5 s
 2026-12-26T16:39:09Z learned-turn-1.jsonl done, 4 s
+2026-12-26T16:41:13Z folk-early-1.jsonl done, 117 s
+2026-12-26T16:41:20Z formula-early-1.jsonl done, 7 s
+2026-12-26T16:41:29Z amateur-early-1.jsonl done, 9 s
+2026-12-26T16:41:39Z learned-early-1.jsonl done, 10 s
+2026-12-26T16:42:08Z five-b-turnearly-1.jsonl done, 28 s
+2026-12-26T16:42:33Z in-b-turnearly-1.jsonl done, 26 s
+2026-12-26T16:43:00Z five-third-turnearly-1.jsonl done, 26 s
+2026-12-26T16:43:28Z in-third-turnearly-1.jsonl done, 28 s
+2026-12-26T16:43:57Z five-lean-turnearly-1.jsonl done, 29 s
+2026-12-26T16:44:27Z in-lean-turnearly-1.jsonl done, 30 s
+2026-12-26T16:45:25Z folk-turnearly-1.jsonl done, 58 s
+2026-12-26T16:45:29Z formula-turnearly-1.jsonl done, 4 s
+2026-12-26T16:45:34Z amateur-turnearly-1.jsonl done, 5 s
+2026-12-26T16:45:40Z learned-turnearly-1.jsonl done, 6 s
