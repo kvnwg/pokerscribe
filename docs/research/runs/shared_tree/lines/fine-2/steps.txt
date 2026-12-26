@@ -65,3 +65,17 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 2026-12-26T16:31:38Z formula-turn-1.jsonl done, 3 s
 2026-12-26T16:31:42Z amateur-turn-1.jsonl done, 3 s
 2026-12-26T16:31:46Z learned-turn-1.jsonl done, 4 s
+2026-12-26T16:33:02Z folk-early-1.jsonl done, 71 s
+2026-12-26T16:33:08Z formula-early-1.jsonl done, 6 s
+2026-12-26T16:33:15Z amateur-early-1.jsonl done, 7 s
+2026-12-26T16:33:23Z learned-early-1.jsonl done, 8 s
+2026-12-26T16:33:44Z five-b-turnearly-1.jsonl done, 21 s
+2026-12-26T16:34:06Z in-b-turnearly-1.jsonl done, 21 s
+2026-12-26T16:34:26Z five-third-turnearly-1.jsonl done, 20 s
+2026-12-26T16:34:48Z in-third-turnearly-1.jsonl done, 22 s
+2026-12-26T16:35:11Z five-lean-turnearly-1.jsonl done, 23 s
+2026-12-26T16:35:34Z in-lean-turnearly-1.jsonl done, 23 s
+2026-12-26T16:36:09Z folk-turnearly-1.jsonl done, 35 s
+2026-12-26T16:36:12Z formula-turnearly-1.jsonl done, 3 s
+2026-12-26T16:36:16Z amateur-turnearly-1.jsonl done, 3 s
+2026-12-26T16:36:20Z learned-turnearly-1.jsonl done, 4 s
