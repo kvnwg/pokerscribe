@@ -90,3 +90,15 @@ The rows are opened **once for the rough figure, at 12:15 UTC**, with the table 
 The main one plays the direct rows until the outside bot's file is made, then `outside` and the direct rows in turn. **Since 06:13 UTC it plays the weak tables too, from number 0,** because no helper is free for them before 07:30, with fewer numbers of `outside` a turn, so that no question stays without rows at 12:15. A turn is 10 numbers of `outside`, 5 of each weak table and 3 of each direct row: the manager's order of worth. Written at 06:12 UTC, nothing opened: the mix of rows follows the errors that the practice hands promised, never a figure. Each helper plays table numbers of its own, so nothing is played twice: `programs/helper.sh 1` the direct rows, `2` the weak tables (numbers 150 to 499: 0 to 149 are the main machine's, and the search match has no pairs from 500 on), `3` `ten`. No new piece starts after 12:00 UTC. `programs/read.py`, written before the first counted hand, opens the rows and prints the lines below in their order.
 
 **At 10:08 UTC, nothing of ours opened.** 8,600 hands at `outside`, 1,600 to 1,800 at each weak table, 2,880 and 2,680 in the direct rows. The search match was read at 09:00 UTC by its own rule, so its rows of `full` are unpacked here for the pairing: 700 table numbers at `outside`, 500 at `formula`, 450 at `amateur` and at `learned`, more than the yardstick will reach by 12:00 at any table. What `full` wins there over the file is known since then (+2.25 ± 0.47 at `outside`); the yardstick's side isn't, and no rule below changed after 09:00. **Nobody plays `ten`:** the machine that was to take it plays something else. Unless one takes it, the rough figure uses the guess written in `README.md`, section 5 (+0.7 ± 0.7 for the clock), and says so.
+
+## The second look (written at 12:21 UTC on 26 December, after the first)
+
+The first look was at 12:15 UTC (`README.md`, "The first rough answer"). The plan always had two looks, and "clearly" stays 2.8 errors. The same rows play on since 12:15 UTC with the same frozen seat, unread, up to these lengths:
+
+| Row | Table numbers at the first look | At the second |
+| --- | --- | --- |
+| `outside` | 510 | 1,000 (20,000 hands) |
+| `among-yards`, `among-ours` | 171 and 161 | 400 each (8,000 hands, as planned) |
+| `formula`, `amateur`, `learned` | 140, 125, 135 | 500, 450, 450: all that the search match has |
+
+They are read once, with everything from the first look in them, when all are full or at 06:00 UTC on 27 December, whichever comes first. The reading rule doesn't change.

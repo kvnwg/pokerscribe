@@ -12705,6 +12705,22 @@ Until now every test on the rented 64-core machine needed a program of its own. 
 - It found two faults on the way: after a Spot stop the programs weren't built again, and the page didn't say that it was the cap that had ended a step.
 - **First example, not launched:** the council with a second file on the full-size files, about 76 minutes and $1.92 by the core seconds of a small run here. It waits for that file, which isn't trained.
 
+## Our thinking bot beside a bot by Pluribus's published recipe, first look: level among strangers, behind face to face (26 Dec 2026, $0)
+
+**`runs/pluribus_yardstick/README.md`.** The yardstick is not Pluribus: it is `big-tree` with the documented way of thinking on top. `full` is our full search on the same file. Plan and rule first, "clearly" is 2.8 errors, opened at 12:15 UTC, a second and last look follows by 06:00 UTC on 27 December. bb/100:
+
+| Question | Hands | `full` minus the yardstick |
+| --- | --- | --- |
+| Among five of the outside bot, the same hands | 10,200 | +1.07 ± 1.19, not told apart |
+| Face to face, half of the two rows | 6,640 | **-3.51 ± 1.11, behind** |
+| `formula`, `amateur`, `learned`, the same hands | 8,000 | +2.69 ± 1.81, not told apart |
+
+- **The recipe's thinking in pots of three and more brings nothing there** (-0.80 ± 0.43), and its thinking before the flop after a strange raise loses 1.08 ± 0.24 at the outside bot's table (seen afterwards).
+- **The face-to-face loss comes all from the second half of the hands.** Three table numbers played again gave the same digits, so it is chance in one half or the other.
+- D (`full` held to moves its file knows) minus the yardstick: +3.34 ± 1.16 among the outside bot. Face to face not played.
+- **An estimate for the real Pluribus,** most of it guesses among strong players: ours -1.3 ± 1.7 there (D +0.9 ± 1.7), about level; at weak tables with the council +13.1 ± 2.3 by the rule, +11.8 ± 2.1 with council and search as measured in one bot. Our weak players are programs.
+- Seeds 1,319,135 and 1,319,136, practice 1,319,124; the paired rows play the search match's 1,318,932 and 1,318,934 to 1,318,936.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

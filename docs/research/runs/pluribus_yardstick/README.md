@@ -15,7 +15,79 @@ Started on 26 December 2026, 01:08 UTC. $0, free machines. Nothing here adopts a
 - **Where will the yardstick be weaker than the real one?** The real one learned its book for 12,400 hours of computing, ours for about 130. It thought for about 20 seconds a hand on 28 processor cores, ours gets a few seconds on one.
 - **Where may ours be ahead?** The real one never looked at who it was playing. It played strong and weak players the same way. Our bot has a council that notices weak players and takes more from them. At weak tables that is worth more than anything else we have built.
 - **Where may the yardstick beat us?** In pots of three and more, and before the flop after a strange bet size. It thinks there, and our thinking bot doesn't yet. If that shows, it goes on the page like everything else.
-- **What do we know now?** The yardstick is built and thinks as long as our bot does. In pots of two it uses our own searcher, because that left a perfect opponent less than the recipe's way did in the same time. So the two bots are closer relatives than first planned, and a small gap is the likeliest answer. Nothing that counts has been played yet. The first rough figure is due on 26 December at about 13:00 UTC.
+- **What do we know now?** The first rough answer is in, right below. In one line: **against weaker players our bot should be far ahead of the real one, among the best about level, and nobody can say yet which side of level.**
+
+## The first rough answer (26 December, 12:15 UTC)
+
+Opened once, by the rule in `PLAN.md` that was written before the first counted hand. The longer stretch is playing now and is read once more. Figures in bb/100, "two errors to either side" in brackets.
+
+### In very plain words
+
+- **Our bot against the real Pluribus, at a table of weaker players: about 12 more for ours** (roughly 8 to 16). That is almost all the council's work: it sees who plays badly and takes more. The real one never looked at who it was playing. Our weak players are programs, so for real people the lead is likely smaller.
+- **Among strong players: about level** (from 5 behind to 2 ahead for the thinker we asked about, from 2 or 3 behind to 4 ahead for the newer one, D). We can't say that we are stronger than Pluribus there, and we don't say it.
+- **Our thinker beside the yardstick, against strangers:** not told apart. Ours won 1.1 ± 1.2 more.
+- **Our thinker beside the yardstick, face to face: ours is behind,** by 3.5 ± 1.1 for each seat. That is the bad news, and it goes on the page like everything else. It is a small sample with a warning on it (below).
+- **What the recipe does and ours doesn't, brought nothing here:** thinking in pots of three and more (-0.8 ± 0.4) and before the flop after a strange raise (it lost there). So that isn't what we lack. But it may also mean that we built those two parts less well than the real one's makers did.
+
+### What was measured: ours against the yardstick
+
+| Reading rule | Hands | `full` minus the yardstick | The word |
+| --- | --- | --- | --- |
+| 1. Among five of the outside bot, on the same hands | 10,200 | **+1.07 ± 1.19** | Not told apart (-1.3 to +3.4) |
+| 2. Face to face, half of the two rows | 3,420 and 3,220 | **-3.51 ± 1.11** | **Behind** |
+| 3. Weak tables, the mean of three kinds, on the same hands | 8,000 | **+2.69 ± 1.81** | Not told apart (-0.9 to +6.3) |
+| 5. Big pots: the yardstick minus itself without them | 10,200 | -0.80 ± 0.43 | Not told apart, and not a gain |
+| 6. The clock, ten times the time | not played | | |
+
+Every bot over the plain file `big-tree`, at the same tables:
+
+| Table | `full` | The yardstick | `full` minus the yardstick |
+| --- | --- | --- | --- |
+| Outside bot | +1.21 ± 0.85 | +0.14 ± 0.94 | +1.07 ± 1.19 |
+| `formula` | +2.77 ± 1.53 | +4.50 ± 2.67 | -1.73 ± 2.60 |
+| `amateur` | -1.41 ± 3.29 | -7.61 ± 2.66 | +6.20 ± 3.68 |
+| `learned` | +3.97 ± 1.81 | +0.36 ± 2.55 | +3.61 ± 3.01 |
+| Alone among five yardsticks | -4.03 ± 1.69 | | |
+| Alone among five of ours | | +2.99 ± 1.45 | |
+
+The instrument held: `odd` is 0 in every row and the plain chips lie within 1.5 errors of the forks.
+
+**The better thinker, D** (`full` held to the moves its book knows, `../anchored/full/README.md`), on the same hands. This line was added to the plan at 11:56 UTC, before the rows were opened, but D's own good result was known then. D minus the yardstick: **+3.34 ± 1.16 among the outside bot** (2.9 errors), at the weak tables +3.33 ± 2.20 (`formula` -5.29 ± 2.53, `amateur` +12.98 ± 5.47, `learned` +2.29 ± 2.70). D hasn't met the yardstick face to face.
+
+**A weak spot of the yardstick, seen afterwards:** at the outside bot's table its thinking before the flop loses 1.08 ± 0.24 (4.5 errors), and at `formula` and `amateur` more than 3 (at `learned` it wins 3.5 ± 1.9). Without that it would stand at about +1.2 over the file there, level with `full`. Why it loses isn't known. Either the belief that a stranger raises like our own book is wrong, which would hurt the real one too, or our quick solver for these spots is too rough, which wouldn't. In the second case line 1 flatters ours by about 1, and the estimate below for strong players with it.
+
+### What to think of the face-to-face result
+
+- **By the rule it counts:** 3.2 errors where 2.8 were asked. The rule says that line 1 speaks for strangers and line 2 for relatives. The real Pluribus would be a stranger, with another book.
+- **A warning, seen afterwards:** the loss sits in the second half of the hands. In the first half ours was level (+0.4 ± 2.0 and, from the other side, the yardstick +0.4 ± 2.0), in the second -9.0 ± 2.7 and +5.5 ± 2.1. The program didn't change: three table numbers from both halves, played again, came out the same to the last digit. So it is chance, in one half or the other, and chance is larger here than the error alone suggests.
+- **Where it is lost:** mostly on the river (-3.11 ± 1.48 of the -4.03).
+- **A guess at the reason, not tested:** both bots have the same book. The yardstick believes the others play by it, which is nearly true at this table. Ours always keeps 20% for "could be anything", which costs when the others really do play by the book. Against strangers the same caution should help.
+
+### From there to the real one: the estimate
+
+By section 5, with nothing changed. The real one minus the yardstick: +2.40 ± 1.27, all of it guesses (its longer training +1.5 ± 1.0, its far longer thinking +0.7 ± 0.7, finer cards +0.2 ± 0.2, the rest 0 ± 0.3).
+
+| Ours minus the real one | Figure | Two errors to either side | The word |
+| --- | --- | --- | --- |
+| Among strong strangers, `full` | -1.33 ± 1.74 | -4.8 to +2.2 | **About level** |
+| Face to face as relatives, `full` | -5.91 ± 1.69 | -9.3 to -2.5 | Behind |
+| Weak tables, `full` alone | +0.29 ± 2.21 | -4.1 to +4.7 | About level |
+| **Weak tables, with the council added** | **+13.06 ± 2.28** | +8.5 to +17.6 | **Ours ahead** |
+
+Four more sums, made after the opening with figures that were measured elsewhere. They aren't part of the rule:
+
+| Ours minus the real one | Figure | Two errors to either side |
+| --- | --- | --- |
+| Among strong strangers, today's best bot (council, no thinking) | -2.5 ± 1.6 | -5.7 to +0.6 |
+| Among strong strangers, D | +0.9 ± 1.7 | -2.5 to +4.4 |
+| Weak tables, today's best bot | +11.3 ± 2.1 | +7.2 to +15.4 |
+| Weak tables, council and `full` as measured together (`../one_bot/RESULTS.md`) | +11.8 ± 2.1 | +7.6 to +16.0 |
+
+- **Why 12 and not 13 at the weak tables:** the rule adds the council's gain and the thinker's gain. In one bot they overlap. There the thinker added +0.5 ± 0.5 to the council, not the +1.8 it brings alone.
+- **How much is measured and how much is guessed:** at weak tables nearly all of the lead is measured, and the guesses can take away 2.4 ± 1.3 of it. Among strong players the guesses are larger than what was measured, so more hands alone won't settle it.
+- **What would move the figure most:** the row with ten times the thinking time (it replaces a guess), and D face to face.
+
+`results/rough.txt`, `results/better.txt` and `results/estimate.txt` are what the programs printed. `rows/rough/` holds the rows.
 
 ## 1. Pluribus's way beside ours
 
