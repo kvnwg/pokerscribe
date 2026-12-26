@@ -6,8 +6,9 @@
 | **What comes after `wide`'s training** (small form, the exam's tables, BR6) | There, 11:09 to 11:12 | **Passed** |
 | **`five`, the short start** | Here at 10:49 and there at 11:13 | **Passed, both** |
 | **`five`, from start to end** | There, commit `3766daae`, 11:13 to 11:36 | **Passed** |
-| **The last look: both again,** on the commit of main that will be launched, now with the small form | There | **Still to come**, below |
-| `six`, from start to end | Here, 06:51 to 07:46 | Passed. That tree is out since 09:10 (`../README.md`, top) |
+| **The last look at `five`, without the small form** | There, `cf745cdff` (main's engine after #425), 11:39 to 12:02 | **Passed** |
+| **The last look at `wide`, with the small form** | There, `01f82df7` (the manager's next package), 12:14 to 12:26 | **Passed** |
+| **The last look at `five`, with the small form** | There, the same commit, since 12:26 | Running |
 
 I have looked over the other machine's reports myself (11:15 UTC); they lie on its branch, `claude/exam-thinker-lines-5`, in `dry_run/reports/`, and both whole runs are in `report.json` here too. What they show:
 

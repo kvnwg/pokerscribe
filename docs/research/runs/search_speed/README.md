@@ -1,6 +1,6 @@
 # The full search, faster, with the same answers
 
-**First reading, 26 December 2026, 11:17 UTC: 5 to 6 times faster, and the answers are the same to the last bit** on the 8 practice hands. The comparison over 460 hands and the clock over 240 others are running; their numbers come here.
+**SAME ANSWERS: 0 of 1,161 decisions differ, 26 December 2026, 12:34 UTC.** 460 hands of the full search, old engine against new, both files, every answer compared byte by byte. On 8 practice hands it is 5 to 6 times faster; the clock over 240 other hands is running.
 
 | Alone on the machine, one core, the repository's own release build | Old engine | New engine | Times faster |
 |---|---:|---:|---:|
@@ -15,8 +15,8 @@
 | The river alone, outside bot's file | 400 | 1,037, of them 195 river solves | **0** |
 | New engine with its wide path switched off against itself, lab file | 100 | 252 | **0** |
 | The same, outside bot's file | 60 | 154 | **0** |
-| Old against new, full search, lab file | 400 | 1,007 | running |
-| Old against new, full search, outside bot's file | 60 | 154 | running |
+| **Old against new, full search, lab file** | 400 | 1,007 | **0** |
+| **Old against new, full search, outside bot's file** | 60 | 154 | **0** |
 
 The river has its own solver, which this work didn't touch: today's bot that thinks on the river alone gets no faster and doesn't change.
 
