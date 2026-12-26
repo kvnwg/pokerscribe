@@ -3,7 +3,7 @@
  "council": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5",
  "candidate": "D",
  "rival": "C",
- "against": null,
+ "against": "council",
  "later": ["against", "tries before", "second's own test"],
  "patch": null,
  "patch from": 1.6,
