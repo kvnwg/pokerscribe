@@ -12765,6 +12765,15 @@ A plan with prices for one question: what does full search (flop, turn, river, p
 - **It costs safety:** five open councils lose more to an attacker with the fitting than without, at the worst strike +0.065 ± 0.035 a hand, so it paid 0.23 for an open hand and V2 0.20. On this lab file V2's own 0.20 looks too cheap too (about 0.24 to 0.29 by the planner's bound, 8 to 16 sessions).
 - **What it changes:** the version after the next one starts from V2 with the fitting, at a price from its own strikes on the real file. It doesn't make V2 good enough at the amateurs for the exam, and it adopts nothing.
 
+## Many bet sizes with one shared tree after the flop: a near miss, no pass (26 Dec 2026, $0)
+
+**Question:** does a file that knows more bet sizes, with one tree after the flop shared by the lines that reach it alike (design B, now with limps), beat today's tree at equal training time? `docs/research/runs/shared_tree/`. Plan, five-point rule, sizes and seeds (1,319,041 to 1,319,120) before the first hand. Four machines, 40 minutes a file, 60 card groups, read once.
+
+- **No tree passes.** `rich` (a second re-raise, a second fourth bet, two more flop bets, shared) is +0.30 ± 0.14 among strangers, 2.1 errors where 2.5 were asked, and +0.33 ± 0.17 at the stranger whose sizes nobody knows (2 asked). It passes the rest: weak tables +0.84 ± 0.17, wide-T wins 39 ± 5 less, fcpa6 +0.7 ± 0.9.
+- **`rich2` (and a second open, to 2) is worse:** -0.49 ± 0.15 among strangers, -1.59 ± 0.17 at weak tables (folk -5.90 ± 0.63).
+- **Sharing alone (today's sizes) costs nothing visible among strangers:** +0.10 ± 0.13, weak tables +0.16 ± 0.16, with 37% less memory. But wide-T wins 10 ± 5 more, and the lead shrank from +0.24 after 20 minutes to +0.10 after 40.
+- **What it changes:** nothing is proposed from this test. A shared tree with still more sizes meets the plain bigger tree `wide` after 160 minutes next (`DECIDE.md`, rule written before this reading). Until then `wide` is the tree to propose.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
