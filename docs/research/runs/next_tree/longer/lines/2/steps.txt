@@ -3,3 +3,13 @@
 2026-12-25T22:51:23Z card tables, 36 groups
 2026-12-25T22:53:12Z train wide
 2026-12-26T01:34:18Z wide trained: {"file":"/root/next-tree-lab/longer/files/wide-time","gb":10.99,"rounds":102004835,"seconds":9600.0,"visited":163202151,"without_average":82960055}
+2026-12-26T01:36:03Z five-b-curve-wide.jsonl done, 83 s
+2026-12-26T01:37:23Z in-b-curve-wide.jsonl done, 81 s
+2026-12-26T01:38:33Z five-third-curve-wide.jsonl done, 70 s
+2026-12-26T01:39:52Z in-third-curve-wide.jsonl done, 79 s
+2026-12-26T01:41:09Z five-lean-curve-wide.jsonl done, 77 s
+2026-12-26T01:42:28Z in-lean-curve-wide.jsonl done, 79 s
+2026-12-26T01:44:24Z folk-curve-wide.jsonl done, 117 s
+2026-12-26T01:44:34Z formula-curve-wide.jsonl done, 10 s
+2026-12-26T01:44:45Z amateur-curve-wide.jsonl done, 11 s
+2026-12-26T01:44:56Z learned-curve-wide.jsonl done, 11 s
