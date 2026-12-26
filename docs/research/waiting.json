@@ -343,9 +343,9 @@
    "name": "tiny-bets",
    "worth": "big",
    "what": "Bets much smaller than ours: the file reads the least bet as a third of the pot and folds a quarter of the time",
-   "figure": "two free rules close the hole after the flop completely (06:26 UTC, 26 December): a learner of a million hands wins 257 ± 4 bb/100 there with foreign sizes from five of the file, 41 ± 4 if a tiny bet is read as a check, -19 ± 2 if folds to small bets are cut by their price, -15 ± 3 with both. Ordinary people who bet one big blind instead of checking turn +21.9 ± 0.8 into -9.2 ± 0.7; in practice both rules together win all of it back. The first rule's code is being checked for pots of three and more. Then the people's rows, and the owner is asked",
-   "where": "docs/research/runs/adapting/README.md on claude/people-kind-1",
-   "state": "running",
+   "figure": "built into our best bot on 26 December with the owner's yes: `tiny-first`, no loss at copies, weak kinds and both attackers (docs/research/runs/council/FROZEN_TINY_FIRST.md). two free rules close the hole after the flop completely (06:26 UTC, 26 December): a learner of a million hands wins 257 ± 4 bb/100 there with foreign sizes from five of the file, 41 ± 4 if a tiny bet is read as a check, -19 ± 2 if folds to small bets are cut by their price, -15 ± 3 with both. Ordinary people who bet one big blind instead of checking turn +21.9 ± 0.8 into -9.2 ± 0.7; in practice both rules together win all of it back. The first rule's code is being checked for pots of three and more. Then the people's rows, and the owner is asked",
+   "where": "docs/research/runs/council/FROZEN_TINY_FIRST.md",
+   "state": "done",
    "waits_for": [],
    "who": "claude/people-kind-1 since 05:12 UTC on 26 December"
   },

@@ -88,10 +88,22 @@ def test_without_a_strategy_file_the_window_says_how_to_get_one():
     assert (ROOT / bots.MAKE.split()[0]).is_file()
 
 
-def test_without_the_engine_the_window_says_how_to_build_it():
-    out = probe("no-engine")
+@pytest.mark.parametrize("engine", ["no-engine", "old-engine"])
+def test_without_the_engine_the_window_says_how_to_build_it(engine):
+    """An engine from before the last word in our bots' names is as good as none."""
+    out = probe(engine)
     assert out["game"] and not out["button"]
     assert out["says"].endswith("  " + bots.ENGINE) and (ROOT / bots.ENGINE).is_file()
+
+
+def test_everybody_asks_for_the_same_engine():
+    """The table, the module and the two scripts that build it: else an old module is taken for good and the table never opens."""
+    needed = int(re.search(r"^ENGINE = (\d+)$", (ROOT / "app/play/game.py").read_text(encoding="utf-8"), re.M)[1])
+    module = (ROOT / "engine/crates/py/src/lib.rs").read_text(encoding="utf-8")
+    assert f"const PLAY_TABLE: u32 = {needed};" in module
+    for script, places in (("setup_engine.sh", 2), ("windows.ps1", 3)):
+        text = (ROOT / "tools/play" / script).read_text(encoding="utf-8")
+        assert text.count(f"import pokerscribe_engine as p; assert p.PLAY_TABLE >= {needed}") == places, script
 
 
 def test_the_table_never_runs_beside_the_screen_reader():
@@ -171,8 +183,11 @@ def test_the_tables_code_reaches_for_no_network_and_no_other_window():
 # ----- who sits there -----
 
 def test_the_council_is_the_frozen_one():
-    frozen = (ROOT / "docs/research/runs/council/FROZEN_PAYS.md").read_text(encoding="utf-8")
-    assert f"council:FILE?tables=DIR&{bots.READ}&map=1&{bots.COUNCIL}\n" in frozen
+    """The council itself is the one of 24 December; since the 26th its file reads tiny bets as the owner decided."""
+    page = lambda name: (ROOT / "docs/research/runs/council" / name).read_text(encoding="utf-8")
+    ours = f"council:FILE?tables=DIR&{bots.READ}&map=1&{bots.COUNCIL}\n"
+    assert ours in page("FROZEN_TINY_FIRST.md")
+    assert "+tiny-first" in ours and ours.replace("+tiny-first", "") in page("FROZEN_PAYS.md")
 
 
 @pytest.mark.parametrize("text, council, alone", [
