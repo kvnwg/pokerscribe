@@ -47,8 +47,20 @@ Looked at after the fact, on the first 1,000 of the counted sessions, played aga
 
 - **So nearly two thirds is won after the flop, and most of that by one habit: against these players, don't raise a bet when your own plan would do it only rarely.** My guess at the reason, not checked: such a raise is mostly a bluff, and these players call too much. Not betting first, or choosing another size, matters little.
 - It is a small rule: 1,696 of 300,000 hands after the flop. That fits the idea of giving it to the council, only against players it has recognised as weak.
-- **This is the quick bot, not ours.** Our own file raises differently. The same split for `big-tree` is playing now, on cards that no counted test uses (seed 1,319,570).
-- Program: `programs/split.py`; the split itself: `split/sealed-amateur.txt`.
+- **Our own file shows the same, a quarter as big** (07:36 UTC; 2,000 sessions on cards that no counted test uses, seed 1,319,570). With rule 4 `big-tree` wins 2.53 ± 0.59 more at `amateur`: 0.04 ± 0.34 before the flop, **2.49 ± 0.49 after it, 1.39 ± 0.25 of that by not raising a bet** (1,505 of 600,000 hands).
+- Program: `programs/split.py`; the splits themselves: `split/sealed-amateur.txt`, `split/big-tree-amateur.txt`.
+
+### Our own file with rare moves dropped, at all four weak tables (07:49 UTC, complete)
+
+| More than `big-tree` as it is, bb/100 | formula | amateur | learned | folk | **all four** |
+|---|---:|---:|---:|---:|---:|
+| moves under 20% dropped (5,000 sessions a table) | -1.35 ± 0.31 | +2.69 ± 0.37 | -0.82 ± 0.36 | +1.73 ± 0.46 | **+0.56 ± 0.19** |
+| under 5% (3,000) | +0.20 ± 0.17 | +0.88 ± 0.22 | -0.22 ± 0.22 | +0.40 ± 0.28 | **+0.31 ± 0.11** |
+| under 3% (3,000) | +0.21 ± 0.14 | +0.41 ± 0.17 | -0.18 ± 0.17 | +0.20 ± 0.22 | **+0.16 ± 0.09** |
+
+- **For everybody at once, rule 4 isn't worth taking.** Clear for 20% and 5% by the plan's rule, but well under one bb/100. At 20% it wins clearly at two tables and loses clearly at `formula`.
+- **Against recognised amateurs and folk it is worth 2 to 3.** So it belongs, if anywhere, to a council that has recognised them, not to the file. What attackers win from it is playing next here, and the trained attacker (`learned-big`) decides whether it is safe.
+- `big-tree` alone wins +30.10 ± 0.68, +15.78 ± 0.83, +36.28 ± 0.85 and +23.66 ± 0.96 at the four tables.
 
 ## What is different in it
 
@@ -149,7 +161,7 @@ One free machine a part (`PART=... bash docs/research/runs/quick_bot/programs/he
 | `attack-big`, `attack-big-cut` | 1, both on this session's own machine (attacking our file goes 15 times faster than attacking the quick bot) | yes | 1.5 hours, 1 hour |
 | `learned-big`, `learned-again` | 1, the trained attacker | `learned-big` only | 3.5 hours; 2 hours, on the machine of `again`, after it |
 | `weak-formula`, `weak-amateur`, `weak-learned`, `weak-folk` | 2 | | 70 minutes each |
-| `weak-big` | 2 | yes | 5 hours |
+| `weak-big` | 2, played on this session's own machine | yes | 10 minutes |
 | `again` | 3, and the rule for `long` | | 5.5 hours |
 | `again-2`, `no-loose`, `no-stretch` | 3 | | 3.7 hours each |
 | `long`, `long-400` | 4, only by the rule there | only for its last table | 12 hours each |
