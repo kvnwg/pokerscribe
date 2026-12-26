@@ -669,7 +669,7 @@ def tables(folder):
         if (a, b) == (("G" if "G" in arms else "F"), "V2"):
             print(f"  THE RULE: ahead in the mean by {z:+.2f} errors (2.5 asked), at the worst kind {min(each.values()):+.2f} (not below -2.5): {'passes' if z >= 2.5 and min(each.values()) > -2.5 else 'does not pass'}")
     print("in chips:")
-    for a, b in [("F", "V2"), ("F", "today's bot (V0)")]: line(f"{a} more than {b}", a, b, "played")
+    for a, b in [(a, b) for a in ("F", "G") if a in arms for b in ("V2", "today's bot (V0)")]: line(f"{a} more than {b}", a, b, "played")
     for a in arms: print(f"{a + ': part of the moves that it changed':42} | " + " | ".join(f"{sum(x['changed'] for x in rows[k, a].values()) / sum(x['moves'] for x in rows[k, a].values()):14.1%}" for k in kinds))
 
 
