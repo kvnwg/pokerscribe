@@ -238,7 +238,7 @@ pub struct Counts {
 struct Caches {
     ranges: Bounded<Arc<TableRanges>>,
     solves: Bounded<Arc<StreetSolve>>,
-    /// Decisions whose solve was cut short: the rest of the round is the strategy's.
+    /// Decisions whose solve was cut short or failed: the rest of the round is the strategy's.
     short: Bounded<bool>,
 }
 
@@ -603,10 +603,10 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                             }
                             Arc::new(s)
                         }
-                        Err(e) => {
-                            if e.is_bound() {
-                                self.caches.lock().unwrap().short.insert(key, true);
-                            }
+                        // Cut short, or a round that can't be solved (after a move of ours of a size the solve doesn't have, its earlier play no
+                        // longer fits the tree). The strategy plays the rest of the round, and nobody tries again for the next hand asked.
+                        Err(_) => {
+                            self.caches.lock().unwrap().short.insert(key, true);
                             return None;
                         }
                     }
@@ -980,6 +980,21 @@ mod tests {
     fn apart(both: &[[ActionProbs; 2]]) -> f64 {
         let one = |x: &[ActionProbs; 2]| [Action::Fold, Action::Check, Action::Call].map(|a| (x[0].prob(a) - x[1].prob(a)).abs());
         both.iter().flat_map(one).fold(0.0, f64::max)
+    }
+
+    #[test]
+    fn a_round_that_cant_be_solved_again_is_tried_once_for_all_hands() {
+        // Our own bet had a size the solve hasn't, so the play of that decision doesn't fit the tree that has it.
+        let (mut state, over) = (river(325), toy("blind=0.2"));
+        let me = state.current_player();
+        for a in [Action::RaiseTo(437), Action::RaiseTo(1_500)] {
+            state.apply(a).unwrap();
+        }
+        assert_eq!(state.current_player(), me);
+        let asked = both(&over, &state);
+        assert!(asked.len() > 100 && apart(&asked) == 0.0, "the strategy plays");
+        // The solve of the first decision, and one try at this one.
+        assert_eq!((over.counts().solves, over.counts().searched), (2, 0));
     }
 
     #[test]
