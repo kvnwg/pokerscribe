@@ -41,7 +41,8 @@ Its river solver takes 25 to 30 ms on an idle core; every other answer less than
 ## Part 2: the matches (plan, written after the seal and before the first counted hand)
 
 **Our side** is our real best bot: `big-tree` with today's council (`salt=1&home=seat&pays=0.06&credit=7.5`), and `big-tree`
-alone. The file is used in its small form (0.99 GB, every number the same as in the big one), with the 200 card groups built here.
+alone. The file is its small form, `big-tree-small`, sha256 `05a2ae6814f43a49e8a1cc17c04909ca39b1ba1e10170a34ea6a7f74404d154c` (0.99 GB, every
+number the same as in the big one), with the 200 card groups built here.
 *Changed at 00:06 UTC on 26 December, before any hand was played*: the plan had a lab file trained in 40 minutes, because the real
 one wasn't to be had on this machine. Its training was stopped.
 
