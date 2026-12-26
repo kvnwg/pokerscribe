@@ -12,11 +12,11 @@ step small-make "$E" small make "$NEW" "$SMALL"
 step small-check "$E" small check "$NEW" "$SMALL"
 step small-undo "$E" small undo "$SMALL" "$A/undone.bps"
 cmp "$NEW" "$A/undone.bps" && rm "$A/undone.bps" && echo "the small form gives the same file back: $(stat -c %s "$NEW") bytes, small $(stat -c %s "$SMALL")" || exit 1
-# The same deals with the whole file and with the small one, against big-tree's stand-in: every figure must be the same.
+# The same deals with the whole file and with the small one, against big-tree's stand-in: every hand must be the same (the first line of the rows names the file).
 for x in whole:"$NEW" small:"$SMALL"; do
-  step "match-${x%%:*}" "$E" table-match --strategies "${x#*:}?$READ,$BIG?$READ" --map on --deals 2000 --seed 1319729 --tables "$K" --threads 4 --rows "$A/match-${x%%:*}.csv"
+  step "match-${x%%:*}" "$E" table-match --strategies "${x#*:}?$READ,$BIG?$READ" --map on --deals 2000 --seed 1319729 --tables "$K" --threads 4 --rows "$A/match-${x%%:*}.rows"
 done
-cmp "$A/match-whole.csv" "$A/match-small.csv" && echo "the same hands with both forms" || exit 1
+cmp <(tail -n +2 "$A/match-whole.rows") <(tail -n +2 "$A/match-small.rows") && echo "the same hands with both forms" || exit 1
 # The exam's tables: the file, its small form, and today's safer council on top of either. Weak players of tuning seed 1,316,699 (trying things out).
 F="tables=$K&$READ&map=1"
 for t in formula amateur "strong:blueprint:$BIG?$F"; do n=$(echo "${t%%:*}")
