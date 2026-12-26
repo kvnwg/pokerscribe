@@ -2,6 +2,41 @@
 
 **Status: the kit for C stands in the next section, the kit as it was first closed (08:40 UTC) after it, then the last look at the plan (05:30 UTC) after it. Under them, unchanged, the review of the third draft that it answers** (verdict there: go, with changes).
 
+## D's kit, the playing (`b0fd914f9`), 26 December 2026, 13:55 UTC: nothing stops it, the machines may start
+
+I read the kit at 4d2150f96, then the last difference up to b0fd914f9, and played both. **Nothing in what the machines play would make the hands worthless.** The reading follows in a section of its own; nobody opens a row before it says "done".
+
+| What the machines play | What I found |
+| --- | --- |
+| **Who does what** | The start block's own words (`16` machines, `LATE="2=0.4 13=0.5 15=0.6 16=0.6"`, `FETCH=0`): every session of all 30 parts exactly once, all end between 6.32 and 6.35 hours. The outside bot's parts fall on machines 1, 2 and 3, which have its file. What is played twice for the check falls on two different machines (3 and 16) |
+| **Seeds** | Deals 1,319,791 to 1,319,818, one for each part, players 1,316,727 and 728, people 1,317,857: registered on main, used by nothing before |
+| **Names of the bots** | The council on `big-tree`, D, D with the gate, C, the file under a second name, and `cut`. All on the same file, reading and council. D's and C's words are letter for letter those of the hole finder's plan and of C's exam. The patch is in none |
+| **Sizes** | 75,000 / 100,000 (`amateur` 200,000) / 50,000, fcpa6 100,000, wide-T 80,000: as `D.md` says, by the rules written before |
+| **The engine** | Unchanged since 4d2150f96, and it plays as the one of C's exam: next table |
+| **The gate beside D** | It changes no figure of D's: D alone and D beside all others gave the same digits at five tables, and so did the gate's bot |
+| **Memory** | All six bots at one table: 1.4 GB of their own and the file's 0.8 |
+
+**The engine, played.** The kit's own commands on `big-tree`, cards of my own block, sessions of 300 hands (the attackers' of 20). Compared is everything but the clocks: chips, every way of averaging, forks, `odd`, and the list of single hands. "Each alone" means that nobody sits beside the bot, so nothing is shared.
+
+| Table | Sessions | Engine of C's exam against D's | Each alone against all together | `odd` |
+| --- | ---: | --- | --- | ---: |
+| `formula` | 4 | Same digits | Same digits, all five bots | 0 |
+| `amateur` | 4 | Same digits | Same digits, D and the gate's bot | 0 |
+| `learned` | 4 | Same digits | Same digits, D and the gate's bot | 0 |
+| People who bet the least | 2 | Same digits | Same digits, all four bots | 0 |
+| Five copies | 2 | Same digits | Same digits, D and the gate's bot | 0 |
+| One copy among five of the bot | 2 | Same digits | Same digits, all five bots | 0 |
+| fcpa6, wide-T | 4 and 4 | Same digits | Same digits, D | 0 |
+
+The gate's bot really plays otherwise where it should (in all 4 sessions at `amateur` and `learned`, in 3 of 4 at `formula`) and nowhere else (copies: never). This table matters because the engine changed in 128 files since C's kit, not only in the four that the headline names; the rest came from main.
+
+**Two things to do right on the machines:**
+
+1. **They stay on b0fd914f9 to the end,** late ones and the strangers' parts too. Each row carries its commit. A machine that has pulled a later one, even with nothing but `"against"` filled in, writes the new commit, and then the page says "No verdict" to everything. `"against"` and `"second's own test"` belong into the copy that reads.
+2. **No word left over from the dry run.** `PRACTICE`, `SMALL`, `LEFT_OUT`, `SHARE`, `PART`, `BIN` or `SETTINGS` still set in the same shell would play something else. `unset PRACTICE SMALL LEFT_OUT SHARE PART BIN SETTINGS T` as the block's first line costs nothing and changes no commit.
+
+**Not played by me:** the outside bot's table and our two strangers' (their files aren't here). They are the same code with another file at the other seats.
+
 ## The kit for C (`0a654b59c`), 26 December 2026, 10:45 UTC: confirmed
 
 **The machines may start from 0a654b59c.** I read every line that changed since `84fc6b452`, in two looks: up to `2e1f8689b` (first table) and from there to the closing (second table).
