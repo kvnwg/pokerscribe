@@ -198,6 +198,10 @@ def test_rented_rows_that_lack_something_or_belong_to_another_page_are_refused(c
         exam(copy.deepcopy(cfg), monkeypatch, tmp_path, dict(GOOD))
 
 
+def test_the_new_file_and_today_s_best_share_their_card_tables(cfg):
+    assert cfg["files"]["five"]["cards"] == cfg["files"]["big-tree"]["cards"] == "k200" and set(cfg["cards"]) == {"k200", "k10", "k200-second"}
+
+
 def test_what_is_played(cfg):
     parts, seeds = K.parts(cfg), {"deals": 5, "players": [1, 2], "people": 3}
     made = {n: K.command({**cfg, "files": {**cfg["files"], "five": {**cfg["files"]["five"], "sha256": "0" * 64}}}, p, 0, 4, seeds, "forks", 4) for n, p in parts.items()}
@@ -235,8 +239,14 @@ def test_the_rules_are_d_s(cfg, monkeypatch, tmp_path):
         K.play(cfg, ["best-formula-1"])
 
 
+# `five` was to have finer cards for an afternoon (docs/research/runs/shared_tree/FINER_FIVE.md). A later file may, so the kit can still make such tables, from recipes like these.
+FINER = {"flopturn": {"build": ["--flop", "1000", "--turn", "550", "--streets", "turn,flop"], "over": "k200", "sha256": {"turn.abs": "1c093a82"}},
+         "turn": {"copy": {"flop.abs": "k200", "turn.abs": "flopturn", "river.abs": "k200"}, "sha256": {"turn.abs": "1c093a82"}}}
+
+
 def test_finer_card_tables_are_built_over_the_old_ones_or_copied(cfg, monkeypatch, tmp_path):
     asked = []
+    cfg = {**cfg, "cards": {**cfg["cards"], **FINER}, "files": {**cfg["files"], "five": {**cfg["files"]["five"], "cards": "flopturn"}}}
 
     def build(cmd, **more):
         at = cmd[cmd.index("--out") + 1]

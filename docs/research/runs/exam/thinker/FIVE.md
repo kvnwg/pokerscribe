@@ -1,6 +1,6 @@
 # The next exam: `five` with today's council and `D`'s thinking, the whole bot at once
 
-**Status, 26 December 2026, 16:55 UTC: the plan and the kit stand (6a1930e6f) and have been tried on lab files. Not closed: three things can't be known yet, and the kit refuses every counted hand until they are in.** $0, sixteen free machines, about 10 to 12 hours. Nobody has opened a row of any exam for this page.
+**Status, 26 December 2026, 17:05 UTC: the plan and the kit stand and have been tried on lab files. Not closed: three things can't be known yet, and the kit refuses every counted hand until they are in.** $0, sixteen free machines, about 10 to 12 hours. Nobody has opened a row of any exam for this page.
 
 **Like you're five.** We have a new book (`five`). We have a helper that watches weak players (the council). And we have a bot that thinks for itself when a hand gets big (`D`). Put together that could be our best player ever. This exam asks whether all of it together really beats today's best bot, and whether every part pulls its weight.
 
@@ -17,9 +17,9 @@
 | **Can the reading against R+ come from the rented exam?** | **Yes, 0 hours here.** That exam plays `five` with the council and R+ on the same cards. This page takes that figure and adds what the thinking adds. Rows of its own would cost about an hour on 16 machines (estimated), and R+ would have to be brought to all of them |
 | **One go, or step by step?** | **One go, three questions from the same rows** (next section) |
 | **The same rules, limits and sizes as `D`'s?** | **Rules and limits: yes, all of them.** Sizes: `D`'s don't work here. No size is smaller, most are larger (below) |
-| **Card tables for each file** | `five`: 1,000 / 550 / 200 groups (`flopturn`, settled 16:38 UTC). `big-tree`: 200 on each street. Each file is named with its own folder everywhere: at the table, under the thinking, under the council and its players, and in `patched:`. The kit builds `flopturn` over `k200` (about 20 minutes) and holds every table against its sha256. The engine refuses a file with somebody else's tables |
+| **Card tables for each file** | **One folder for both:** `five` gets 200 groups on each street after all, `big-tree`'s own tables (the manager, 16:55 UTC). The kit holds them against their sha256s, and the engine refuses a file with somebody else's. If a later file gets finer cards: the kit can build such tables, and a lab file of 300 / 20 / 10 groups played at one table with one of 10 without a fault |
 | **Memory on a 15 GB machine** | **No problem.** Lab: 3.3 GB at the most, with a file of 300 / 20 / 10 groups and one of 10 / 10 / 10 at one table. The real small forms are about 1 GB each (`big-tree` 0.99 GB; `five` estimated) |
-| **Seconds a move** | The number of groups changes nothing that I could measure: 0.12 to 0.18 s a hand of thinking with 300 flop groups, 0.16 to 0.20 with 10. On the real file I count with `D`'s own times: 0.33 s a hand at strong tables, 0.41 to 0.49 at weak ones |
+| **Seconds a move** | On the real file I count with `D`'s own times: 0.33 s a hand at strong tables, 0.41 to 0.49 at weak ones. More card groups changed nothing that I could measure: 0.12 to 0.18 s a hand of thinking with 300 on the flop, 0.16 to 0.20 with 10 |
 
 ## What is asked
 
@@ -66,7 +66,7 @@ The halves are written down now, before any row. The average is the same in all 
 
 - **A no here isn't a no for good.** If the file is only +0.8 better, two exams in three end with "no clear win" though the bot is better. Then it stays the second best, and nothing is broken.
 - **Why it is so hard against `D`:** both bots think, so all that is left to see is the file's lead of about 1, through the noise of two thinking bots.
-- **The hours:** 10.3 with the times of `D`'s machines. The kit itself says 12.4, because it rounds every time up. With 20 machines 10.1, with 24 it is 8.6 (`EXAM=FIVE python3 kit/kit.py machines 24`).
+- **The hours:** 10.3 with the times of `D`'s machines. The kit itself says 12.0, because it rounds every time up. With 20 machines it says 9.7, with 24 it says 8.2 (`EXAM=FIVE python3 kit/kit.py machines 24`).
 - **If neither `D` nor `C` passes before the start,** the fresh rows of today's best can go (`"hands"` to 0): 7.3 hours, 84 in 100.
 - `tiny` and the attackers are as in `D`'s exam.
 
@@ -84,7 +84,7 @@ The halves are written down now, before any row. The average is the same in all 
 
 **Seeds:** deals 1,319,913 to 1,319,940, weak players 1,316,729 and 1,316,730. Registered as "exam-five-thinking". Nothing of them has been played.
 
-**The engine is today's main** (faster in other places, and it knows card tables of more than 256 groups). `D`'s rows come from the older one, so both have to be the same bot: see the trial.
+**The engine is today's main.** `D`'s rows come from the older one, so both have to be the same bot: see the trial.
 
 ## How it is read
 
@@ -101,7 +101,6 @@ If all three questions say yes, it still isn't adopted by itself: **who becomes 
 | The rented rows are played without the mend. If both bots carry it here, what it adds to the one file more than to the other isn't counted | Small, not measured. It moves only after raises of 1.6 times ours or more | The mend's own checks |
 | `D`'s rows count again here, and `D` may have become today's best with their help | It makes today's best look a little too good. So it can only cost a yes | |
 | A true loss of up to about 1 at one weak kind can pass | That much there | The limit of 2 with the error in it |
-| **`five` and real people:** finer flop cards lost 1.0 ± 0.3 to the folk in the lab | About that | **Not this exam.** The folk don't decide here, `tiny` only stands beside |
 
 **What each part meets:** strong files with four other ways of betting or sorting cards, one of them somebody else's bot; three kinds of weak players, new ones every 300 hands; two attackers with bets off the menu. No real people, and nobody who knows this bot's thinking.
 
@@ -109,15 +108,15 @@ If all three questions say yes, it still isn't adopted by itself: **who becomes 
 
 - **Every kind of part was played** (60 sessions, 15 parts, both files, 16:00 to 16:37 UTC): no odd hand, and what was played twice came out the same.
 - **A file with 300 flop groups** (made here for this, main's trainer) sat at a table with one of 10: 4 sessions with `D`, no odd hand.
-- **Planning and trial found four mistakes before the real file could:** `D`'s sizes, the way the council's part was measured, card tables that the kit couldn't build over others, and lines that Python 3.11 can't read.
+- **Planning and trial found three mistakes before the real file could:** `D`'s sizes, the way the council's part was measured, and a line that Python 3.11 can't read.
 - **Main's engine is the same bot as the one `D`'s machines play with:** 16 sessions of four parts (five of `big-tree`'s stand-in, the formula players, the other seating, fcpa6) came out the same to the last digit. So `D`'s rows can count here.
 - **Both bots share a little luck on the same cards** (0.07 to 0.32 in the thinking, 0.6 in the council's own part at the weak table; 1,200 hands each). The chances above don't count it, so they are a little too low.
-- **Not tried: the real `five`.** Before it is closed, two machines play 12 sessions of every kind on it and have to agree to the last digit. That takes about an hour, with 20 minutes for the finer card tables.
+- **Not tried: the real `five`.** Before it is closed, two machines play 12 sessions of every kind on it and have to agree to the last digit. That takes about half an hour.
 
 ## What has to happen, in order
 
 1. About 19:00 UTC: `D`'s first page. `five` comes out of its training, and its small form is made and checked.
-2. Two machines practise with it, about an hour. The three empty lines go in. The headline "READY" names one commit.
+2. Two machines practise with it, about half an hour. The three empty lines go in. The headline "READY" names one commit.
 3. Sixteen machines play from one commit of main, after this kit has been merged there: `EXAM=FIVE MACHINE=n/16 bash docs/research/runs/exam/thinker/kit/kit.sh`. They needn't wait for the rented exam. If `five` fails there, stop them.
 4. `D`'s last page, the rented page, BR6 in `five`'s tree, the fooled notes and the hole finder on this bot.
 5. One reading.
