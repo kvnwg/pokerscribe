@@ -732,11 +732,12 @@ impl<G: Game> Mccfr<G> {
             "`Mccfr::every_hand` runs `Sampling::EveryHand`"
         );
         Self::check(&cfg);
-        if let Err(e) = crate::hands::fits(&game, &layout) {
+        if let Err(e) = crate::hands::fits(&game, &layout, cfg.hands_per_deal) {
             panic!("{e}");
         }
+        let wide = crate::hands::wide(&layout);
         let mut solver = Self::from_parts(game, cfg, Places::Dense(layout));
-        solver.core.every_hand = Some(EveryHand::new());
+        solver.core.every_hand = Some(EveryHand::new(wide));
         solver
     }
 
