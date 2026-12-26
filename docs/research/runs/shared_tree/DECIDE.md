@@ -72,6 +72,26 @@ Every figure is `six` minus `wide`, both after 160 minutes, on the same cards. T
 
 ## Beside it, the quick test: what does the first raise to 6 cost?
 
+**ANSWER (read once with machines 1, 2 and 4, 26 December 2026, 09:10 UTC): it costs 3.0 ± 0.2 bb/100 at the weak tables, so `five` takes the place of `six`.** All figures: [`results/quick.txt`](results/quick.txt)
+
+| bb/100, 40 minutes, 60 card groups | `six` minus `five`: what the 6 does | `five` minus `rich`: the 2-pot re-raise | `five` minus today's tree |
+| --- | --- | --- | --- |
+| **Weak tables, mean** | **-3.02 ± 0.20** (-2.82, -2.96, -3.29) | -0.13 ± 0.19 | +0.82 ± 0.20 |
+| Folk, formula, amateur, learned | -4.26, -2.72, -3.60, -1.51 (± 0.3 to 0.7) | +0.61, -0.50, -0.44, -0.19 (± 0.3 to 0.4) | +0.88, +0.56, +0.52, +1.31 (± 0.3 to 0.4) |
+| **Among strangers** | -0.16 ± 0.16 | +0.17 ± 0.15 | +0.48 ± 0.16 |
+| fcpa6 wins more | -1.7 ± 1.0 | +0.3 ± 1.0 | +1.5 ± 1.1 |
+| wide-T wins more | **-64 ± 6** | **-41 ± 6** | -82 ± 7 |
+
+- **Step 1: `six` is 15 errors behind `five` at the weak tables. The 6 goes out.** Step 2: `five` isn't behind `rich`. **`five` stays.**
+- **So `six` as it stands can't be proposed any more, whatever its long test says.** `five_long.sh` starts on every machine as soon as `six_long.sh` is through there.
+- **The long test of `six` should still finish,** it has under 90 minutes left. `six-nearest` keeps its way in: if the 6 costs so much because ordinary raises to 3 or 4 are read as a 6, that reading may give most of it back. `readings.sh quick` says so in about 25 minutes.
+- **What the 6 is good for is real too:** the attacker who holds the whole file and bets any size wins 64 ± 6 less when the file knows the 6. That is the price of leaving it out, and the hole for a large first raise stays open.
+- **The re-raise of 2 pots costs nothing that shows,** and wide-T wins 41 ± 6 less with it.
+- Shown, no rule: against today's tree `five` holds four of the first test's five points. It is ahead by 3.0 errors among strangers, but at `third` only by 1.1 (2 asked).
+- Million rounds, machines 1, 2, 4: `six` 23.5, 19.0, 22.9, `five` 23.9, 20.1, 24.5. `five` had 5% more, which can't explain 3 bb/100.
+
+### The rule, as it was written before
+
 `six.sh` on machines 1, 2 and 4 of `PLAN.md`: `six` and `five`, 40 minutes, 60 card groups, on the same deals as `mwi`, `rich` and the others there. `five` is there because the 6 is the doubtful piece at the weak tables.
 
 **It can only make the tree smaller, in this order** (read once by `six.py read`, over the machines that are complete, at least two; the error as above):
