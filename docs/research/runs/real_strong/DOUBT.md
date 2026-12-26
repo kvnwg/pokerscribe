@@ -54,6 +54,9 @@ x is the candidate less today's 20%, in bb/100, e its error by table numbers of 
 2. **All strong tables:** the mean over those two **and the copies** is above zero by 2 errors.
 3. **Weak kinds:** the mean over the three kinds isn't below zero by 2 errors (claude/cheaper-safety-1's rows).
 
+**How the error of a mean over tables is counted** (mended on 26 December, 20:48 UTC, before anybody read a row): a table number has the same cards at every table. So each number is averaged over the tables first, and the error is that of these averages. The reader had added the tables' errors as
+if each had its own cards.
+
 **Where this differs from what the manager suggested:** there the second line was "not behind among copies by 2 errors". Among copies the moves tell the truth, so more doubt has to cost something there, and this way of counting sees even a tenth of a big blind. That line would say no before a card is
 dealt. Mine asks that doubt wins more at the strangers than it costs among copies. Whether the stricter line holds is written beside it. The manager has agreed (17:46 UTC).
 

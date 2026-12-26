@@ -28,10 +28,19 @@ def mean(x):
     return m, math.sqrt(sum((v - m) ** 2 for v in x) / (len(x) - 1) / len(x))
 
 
+def by_number(rows, arm, part=None, against=0):
+    """bb/100 of one searcher over another at each table number. 100 chips are a big blind, so chips a hand are bb/100."""
+    return [sum(p["share"] * (p["gains"][arm] - p["gains"][against]) for k in ("turns", "rivers") if part in (None, k) for p in r[k]) / HANDS for r in rows]
+
+
 def edge(rows, arm, part=None, against=0):
-    """bb/100 of one searcher over another, by table number. 100 chips are a big blind, so chips a hand are bb/100."""
-    of = lambda r: sum(p["share"] * (p["gains"][arm] - p["gains"][against]) for k in ("turns", "rivers") if part in (None, k) for p in r[k])
-    return mean([of(r) / HANDS for r in rows])
+    return mean(by_number(rows, arm, part, against))
+
+
+def together(tables, arm):
+    """The mean over several tables. A table number has the same cards at every table, so the numbers are averaged over the tables first, and the error is that of these averages."""
+    assert all([r["number"] for r in rows] == [r["number"] for r in tables[0]] for rows in tables), "the rows aren't whole: they hold different table numbers"
+    return mean([sum(x) / len(x) for x in zip(*(by_number(rows, arm) for rows in tables))])
 
 
 def over_file(rows, arm, part):
@@ -62,12 +71,11 @@ def show(name, rows):
 
 def rule(all_rows):
     for bot, number in (("C", 1), ("D", 2)):
-        got = {t: edge(all_rows[f"{bot}-{t}"], 1) for t in ("outside", "small", "same") if f"{bot}-{t}" in all_rows}
+        got = {t: all_rows[f"{bot}-{t}"] for t in ("outside", "small", "same") if f"{bot}-{t}" in all_rows}
         if len(got) < 3:
             print(f"candidate {number}: {3 - len(got)} of its three rows not there yet")
             continue
-        many = lambda names: (sum(got[n][0] for n in names) / len(names), math.sqrt(sum(got[n][1] ** 2 for n in names)) / len(names))
-        a, b, c = many(["outside", "small"]), many(["outside", "small", "same"]), got["same"]
+        a, b, c = (together([got[t] for t in names], 1) for names in (["outside", "small"], ["outside", "small", "same"], ["same"]))
         yes = a[0] >= 2.5 * a[1], b[0] >= 2 * b[1]
         print(f"candidate {number} ({bot}, {ARMS[bot][1]}): strangers {a[0]:+.2f} ± {a[1]:.2f} ({'yes' if yes[0] else 'no'}, 2.5 errors wanted), "
               f"the three strong tables {b[0]:+.2f} ± {b[1]:.2f} ({'yes' if yes[1] else 'no'}, 2 errors wanted): {'YES, if the weak kinds say so too' if all(yes) else 'NO'}. "
