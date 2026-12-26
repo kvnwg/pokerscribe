@@ -1,0 +1,33 @@
+copies-1              0 of     12 sessions
+small-1               0 of     12 sessions
+second-1              0 of     12 sessions
+bot-1                 0 of     12 sessions
+formula-1             0 of     12 sessions
+amateur-1             0 of     12 sessions
+learned-1            12 of     12 sessions    0.530 core seconds a hand     0.5 core hours  spread 1.31, over rival 1.48, second over it 2.13
+alone-copies-1        0 of     12 sessions
+alone-small-1         0 of     12 sessions
+alone-second-1        0 of     12 sessions
+alone-bot-1           0 of     12 sessions
+copies-2              0 of     12 sessions
+small-2               0 of     12 sessions
+second-2              0 of     12 sessions
+bot-2                 0 of     12 sessions
+formula-2             0 of     12 sessions
+amateur-2             0 of     12 sessions
+learned-2             0 of     12 sessions
+alone-copies-2        0 of     12 sessions
+alone-small-2         0 of     12 sessions
+alone-second-2        0 of     12 sessions
+alone-bot-2           0 of     12 sessions
+fcpa6                12 of     12 sessions    0.430 core seconds a hand     0.0 core hours
+wide-t               12 of     12 sessions    2.682 core seconds a hand     0.2 core hours
+check-bad             0 of     12 sessions
+check-strong          0 of     12 sessions
+check-weak            0 of     12 sessions
+tiny                 12 of     12 sessions    0.491 core seconds a hand     0.5 core hours  spread 1.29, over rival 1.18, second over it 1.43
+again-copies-1       12 of     12 sessions    0.357 core seconds a hand     0.4 core hours  spread 0.85, over rival 0.72, second over it 0.00
+    0 sessions are here from both machines, none came out different
+again-formula-1      12 of     12 sessions    0.563 core seconds a hand     0.6 core hours  spread 0.93, over rival 0.85, second over it 2.32
+    0 sessions are here from both machines, none came out different
+in all 2.1 core hours

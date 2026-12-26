@@ -1,0 +1,12 @@
+2026-12-26T12:27:20Z again-copies-1: sessions 0 to 11
+2026-12-26T12:33:04Z again-copies-1: done
+2026-12-26T12:33:04Z again-formula-1: sessions 0 to 11
+2026-12-26T12:42:00Z again-formula-1: done
+2026-12-26T12:42:00Z learned-1: sessions 0 to 11
+2026-12-26T12:51:25Z learned-1: done
+2026-12-26T12:51:25Z fcpa6: sessions 0 to 11
+2026-12-26T12:52:08Z fcpa6: done
+2026-12-26T12:52:08Z wide-t: sessions 0 to 11
+2026-12-26T12:55:29Z wide-t: done
+2026-12-26T12:55:29Z tiny: sessions 0 to 11
+2026-12-26T13:03:39Z tiny: done
