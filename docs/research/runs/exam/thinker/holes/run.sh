@@ -23,7 +23,7 @@ case $STREET in
 esac
 [ -z "${D:-}" ] || { NAME=${NAME:-D}; SEARCH="$SEARCH&known=0.01"; }
 [ -z "${CHECK:-}" ] || { NAME=cut2; BOT="cut2:0.1:$(at "$FILE")"; }
-[ -z "${PLAIN:-}" ] || { NAME=tiny-check; BOT=$(at "$FILE" +tiny-check); MORE+=(odd=1bb,min,1/3,0.6,1.25,2,3 each=yes); }
+[ -z "${PLAIN:-}" ] || { NAME=tiny-check; BOT=$(at "$FILE" +tiny-check); MORE+=(odd=1bb,min,1/4,1/3,1/2,0.6,1,1.25,2,2.5,4,99 each=yes); }
 NAME=${NAME:-thinker}; BOT=${BOT:-$SEARCH@$(at "$FILE")}
 [ -n "${BIN:-}" ] || (cd engine && cargo build --release -p exam --example holes --example forks) || exit 1
 BIN=${BIN:-engine/target/release/examples}; P=$BIN/holes; mkdir -p $HERE/rows

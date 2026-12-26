@@ -83,6 +83,17 @@ On the river and on the turn, each by itself, with every size:
   (20,000 deals). So a searcher may leave out 1%, which saves solves.
 - **All hands at once.** The file is asked for all hands in one go, 16 times faster than hand by hand, and gives the same figures to the last digit.
 
+## On the best bot's file
+
+**The known hole is found in `big-tree` too** (26 December, 06:33 UTC, seeds 1,319,741 and 742). `cut2` is made at the table there (`cut2:0.1:NAME`), as the file is too large to rewrite. On the lab file that is the
+same bot as the cut file wherever the file's own sizes are played, up to rounding; after a size that the file doesn't know the two differ a little.
+
+| `cut2` of `big-tree`, river, 100,000 deals | Every size | The file's sizes |
+| --- | --- | --- |
+| His perfect play brings him more against `cut2` than against the file | +2.87 ± 0.14 | +3.16 ± 0.14 |
+| Less what `cut2` wins among copies of the file (200,000 hands) | 0.38 ± 0.03 | 0.38 ± 0.03 |
+| **Wins more in all** | **+2.49 ± 0.15** | **+2.78 ± 0.15** |
+
 ## The plan for ten free machines
 
 Timed on the lab file, with the searcher that the exam would judge, on one machine with 4 cores. `big-tree`'s file is bigger, so I reckon with up to twice as long there. The first machine's first table number will tell.

@@ -229,19 +229,71 @@ fn a_size_alone_wins_what_it_wins_alone() {
         });
         let work = |odd: &[Size], each: bool| Look { bot_seat: BOT, bot: &ask_bot, file: &ask_file, menu: &*menus, odd, each, rivers: rivers.clone(), rare: 0.0 }.work(&state, &mine);
         let all = work(&odd, true);
-        assert_eq!(all.len(), 6);
+        assert_eq!(all.len(), 3 + 3 * odd.len());
         assert_eq!(all[..3], work(&odd, false)[..]);
         for (i, size) in odd.iter().enumerate() {
             assert_eq!(all[3 + i], work(&[*size], false)[0], "{size:?}");
         }
         let sum = |v: &[f64]| v.iter().sum::<f64>();
-        assert!(all[3..].iter().any(|v| sum(v) > sum(&all[1])), "no odd size wins anything: the test shows nothing");
+        assert!(all[3..6].iter().any(|v| sum(v) > sum(&all[1])), "no odd size wins anything: the test shows nothing");
         // Where nobody has bet, the blind alone is the bet of 100 chips; as a share of the pot it is the same move.
         let share = Size::Pot(100.0 / state.pot() as f64);
         assert_eq!(state.pot(), 900);
         if street == Street::River && state.current_player() != Some(BOT) {
             assert!(sum(&work(&[share], false)[0]) >= sum(&all[3]) - 1e-9);
         }
+    }
+}
+
+/// The file, but where `gives` stands in its play on `street` and it hasn't bet there yet, it bets or raises so many pots instead.
+struct Tricky {
+    file: Shared,
+    street: Street,
+    gives: Action,
+    pots: f64,
+}
+
+impl Strategy for Tricky {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        self.file.action_probs(public, hole, out);
+        let state = search::real::rebuild(&search::real::config(public), public.history(), public.board());
+        let seat = state.current_player().unwrap();
+        let bet = public.history().iter().any(|m| m.street == self.street && m.seat as usize == seat && matches!(m.action, Action::RaiseTo(_)));
+        let (Some(legal), false) = (state.legal_actions().raise, bet || public.street() != self.street) else { return };
+        let to = state.max_bet() + (self.pots * (state.pot() + state.max_bet() - state.bets()[seat]) as f64).round() as u32;
+        let moves = out.as_slice().to_vec();
+        out.clear();
+        for (a, p) in moves {
+            out.push(if a == self.gives { Action::RaiseTo(to.clamp(legal.min_to, legal.max_to)) } else { a }, p);
+        }
+    }
+}
+
+/// A trick wins what the file wins that plays the trick, on the river and on a turn with all its rivers.
+#[test]
+fn a_trick_wins_what_somebody_wins_who_plays_it() {
+    let (bot, menus) = (toy(1.7), menu());
+    let ask_bot = AtOnce(&*bot);
+    for (street, seed) in [(Street::River, 11), (Street::River, 12), (Street::Turn, 13)] {
+        let state = start(street, seed, 400);
+        let mine: Vec<f64> = (0..left(&state.board()[..street.board_len()]).len()).map(|h| ((h * 31) % 97) as f64 / 96.0).collect();
+        let odd = [Size::Pot(0.2), Size::Pot(2.0)];
+        // The turn goes with four rivers a half, once as the first half and once as the second: nobody chooses in a trick.
+        let rivers = (street == Street::Turn).then(|| {
+            let deck: Vec<Card> = (0..52).filter(|c| !state.board()[..4].contains(c)).collect();
+            [deck.iter().copied().step_by(12).collect::<Vec<_>>(), deck.iter().copied().skip(5).step_by(12).collect()]
+        });
+        let work = |file: &Shared, each: bool| Look { bot_seat: BOT, bot: &ask_bot, file: &AtOnce(&**file), menu: &*menus, odd: &odd, each, rivers: rivers.clone(), rare: 0.0 }.work(&state, &mine);
+        let plain = toy(0.8);
+        let all = work(&plain, true);
+        let mut other = 0;
+        for (t, (gives, pots)) in [(Action::Check, 0.2), (Action::Check, 2.0), (Action::Fold, 0.2), (Action::Fold, 2.0)].into_iter().enumerate() {
+            let tricky: Shared = Arc::new(Tricky { file: plain.clone(), street, gives, pots });
+            let wins = &work(&tricky, false)[2];
+            assert!(wins.iter().zip(&all[5 + t]).all(|(a, b)| (a - b).abs() < 1e-7 * (1.0 + a.abs())), "{street:?} {gives:?} {pots}");
+            other += all[2].iter().zip(wins).any(|(a, b)| (a - b).abs() > 1.0) as usize;
+        }
+        assert_eq!(other, 4, "a trick that changes nothing shows nothing");
     }
 }
 

@@ -1,7 +1,8 @@
 """Reads the hole finder's rows (`engine/crates/exam/examples/holes.rs`): python3 read.py NAME FILE... [--gain MEAN SE]
 
 All figures are bb/100 of the seat that is looked at, with one standard error over deals. ``--gain``: what the bot wins more than its file among five
-copies of the file (`tools/exam`'s forks, way ``own``), needed for a bot that plays otherwise before the street looked at.
+copies of the file (`tools/exam`'s forks, way ``own``), needed for a bot that plays otherwise before the street looked at. ``--sizes``: a table of every
+size by itself and of the simple tricks, for rows with ``each=yes`` (``PLAIN=1`` in run.sh).
 """
 import gzip
 import json
@@ -42,10 +43,31 @@ def look(paths):
     return deals, spots, seconds, odd
 
 
+def size(x):
+    said = {"0.25": "a quarter of the pot", "0.33": "a third of the pot", "0.50": "half the pot", "1.00": "the pot", "1bb": "one big blind", "min": "the least raise", "99.00": "all in"}
+    return said.get(x) or x.rstrip("0").rstrip(".") + " pots"
+
+
+def table(name, deals, spots, odd):
+    """Every size by itself, bb/100, from the file and from the bot: what it adds to perfect play with the file's sizes, and what it brings somebody who
+    plays as the file but for one trick: he bets the size wherever he would check, or raises by it wherever he would fold."""
+    n = len(odd)
+    own = Mean(deals, [s[4][0][1] - s[4][0][2] for s in spots]), Mean(deals, [s[4][1][1] - s[4][1][2] for s in spots])
+    print(f"{name}: {deals} deals, {len(spots)} spots. Perfect with the file's own sizes: from the file {own[0]}, from {name} {own[1]}")
+    print("| Size | Adds to perfect play: file | " + name + " | Instead of a check: file | " + name + " | A donk bet instead of a check: file | " + name + " | Instead of a fold: file | " + name + " |")
+    print("| --- |" + " --- |" * 8)
+    for i, x in enumerate(odd):
+        cells = []
+        for col, base, only in ((3 + i, 1, None), (3 + n + i, 2, None), (3 + n + i, 2, 1), (3 + 2 * n + i, 2, None)):
+            for who in (0, 1):
+                v = [s[4][who][col] - s[4][who][base] if only is None or s[5] == only else 0.0 for s in spots]
+                cells.append(str(Mean(deals, v)).strip() if any(v) else "")
+        print(f"| {size(x)} | " + " | ".join(cells) + " |")
+
+
 def ways(spots, odd):
     """The columns of a row that he chooses in, and their names: 2 is the file's play."""
-    said = {"0.33": "a third of the pot", "1bb": "one big blind", "min": "the least raise"}
-    single = [(3 + i, f"the file's sizes and {said.get(x) or x + ' pots'}") for i, x in enumerate(odd or [])] if spots and len(spots[0][4][0]) > 3 else []
+    single = [(3 + i, f"the file's sizes and {size(x)}") for i, x in enumerate(odd or [])] if spots and len(spots[0][4][0]) > 3 else []
     return [(0, "every size"), (1, "the file's sizes"), *single]
 
 
@@ -74,8 +96,12 @@ def main(args):
     if "--gain" in args:
         at = args.index("--gain")
         gain, args = (float(args[at + 1]), float(args[at + 2])), args[:at] + args[at + 3:]
+    sizes = "--sizes" in args
+    args = [a for a in args if a != "--sizes"]
     name, paths = args[0], args[1:]
     deals, spots, seconds, odd = look(paths)
+    if sizes:
+        return table(name, deals, spots, odd)
     f = figures(deals, spots, gain, odd)
     print(f"{name}: {deals} deals, {len(spots)} spots, {seconds / 3600:.2f} core hours, {seconds / max(len(spots), 1):.2f} s a spot")
     print(f"  spots in 100 hands: file {f['as_often'][0].mean:.2f}, bot {f['as_often'][1].mean:.2f}")

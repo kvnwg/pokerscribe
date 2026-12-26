@@ -9,7 +9,8 @@
 //! hand, `over:...` among them, or `shy:SHARE`: the file, folding SHARE of its calls against sizes that aren't on its menu (a hole made on purpose), or
 //! `cut2:SHARE:NAME`: NAME without its moves under SHARE after the flop in pots of two, decided at the table (the bot that `cut` makes as a file).
 //! `odd`: sizes on nobody's menu, in shares of the pot; `1bb` is a bet of one big blind, `min` the least raise after a bet. `odd=none`: the menu's sizes alone.
-//! `each=yes`: also what each of them wins alone, beside the menu's; a row's figures then go on in the order of its `odd`.
+//! `each=yes`: also what each of them wins alone, beside the menu's; a row's figures then go on in the order of its `odd`: each
+//! beside the menu's, then as a trick, betting it instead of checking, then raising by it instead of folding (`exam::holes::HOW`).
 //! `rivers=N`: from a turn on, only two times N rivers of the 48 are played; on the one half he makes up his mind, on the other he is paid. `rare=X`:
 //! places the bot gets to more rarely are played on by the file.
 //!
@@ -30,7 +31,7 @@ use serde_json::{json, Value};
 
 fn seen(s: &Seen) -> Value {
     let short = |x: f64| (x * 1e3).round() / 1e3;
-    json!([s.deal, s.by_bot as u8, s.pot, s.share.map(|x| (x * 1e5).round() / 1e5), s.wins.each_ref().map(|w| w.iter().copied().map(short).collect::<Vec<_>>())])
+    json!([s.deal, s.by_bot as u8, s.pot, s.share.map(|x| (x * 1e5).round() / 1e5), s.wins.each_ref().map(|w| w.iter().copied().map(short).collect::<Vec<_>>()), s.place])
 }
 
 fn look(args: &[String]) -> Result<(), String> {
