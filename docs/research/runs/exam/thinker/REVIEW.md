@@ -1,6 +1,35 @@
-# Review of the exam for a bot that thinks: go, with changes. The counting is right. Still open: a bot with a hidden hole can pass, a good one passes less often than the table says, and fcpa6's known figure over R+ can't simply be added
+# Review of the exam for a bot that thinks: confirmed, it may go to the owner as written. The counting is right, my seven points are in, and what is still open is named in the plan
 
-**Status: the whole review, 26 December 2026, 04:20 UTC, with two answers for the manager added at 04:30** (hidden holes with ten machines, and tonight's deciding test; both near the end), **and one correction at 04:45: wide-T is measured now, and on my lab file he alone refuses `cut`** (finding 1). By a fresh session that saw only the plan, the code and the repository. $0. ± is one standard error, wins are bb/100. My programs, raw results and how to run them: `review/README.md`.
+**Status: the last look, 26 December 2026, 05:30 UTC, stands in the next section. Under it, unchanged, the review of the third draft that it answers** (verdict there: go, with changes).
+
+## The last look: confirmed
+
+**The fourth draft (`claude/exam-thinker-1` at `8cd4a1116`) may go to the owner as written.** I read every changed line of the plan, the kit, the programs and the tests, ran the tests, and worked the new figures out again.
+
+| My point | What became of it | How I checked |
+| --- | --- | --- |
+| 1. Hidden holes: three lines, `cut` among the checks | **In.** Lines 7 and 9, `cut` at every table, the page's first lines | I gave the kit's new judge my lab figures of `cut`. As a bot it is refused (by wide-T, and by fcpa6 for his error alone). As the check, the page opens with "Nobody has looked for hidden holes in this bot" and says that `cut` even won clearly |
+| 2. The column "strong players only", and the rule for the size | **In,** written before `big-tree`'s noise was read | All 30 chances come out of `sizes.py` as printed. The rule gives 125,000 hands, and 225,000 with a third more noise, as the plan says |
+| 3. fcpa6's known figure | **Solved another way, and stricter.** It isn't used any more: at most 5 more than from today's best, the same first round in both halves, 100,000 hands | By the old way he could win 4.7 more from the thinker and it still passed, by the new one 2.3. A bot equal to today's best falls 4 times in 100, by wide-T 18 times: both right. **It can't creep up from bot to bot,** because each thinker is held against its own plain file, and that file sits today's exam against R+ |
+| 4. A second try | **In,** line 8, and the page names every try | Test and page read |
+| 5. Rule 12, and `big-tree`'s noise | **Rule 12 is met.** The noise comes after 09:00 UTC, and what follows from it is fixed already | I worked both rows out again from the raw table numbers: +0.24 ± 0.23 and -0.14 ± 0.21 apart. All rows with chips together, mine and the author's: **-0.08 ± 0.10.** A lean of more than 0.12 in the bot's favour is ruled out, if it is the same at every table |
+| 6. `thinker` among copies of `big-tree`. One part played twice | **Both in.** +25.16 ± 0.44 among copies, and refused at `amateur` and among strangers. Two short parts sit on two machines in every exam, and one different digit stops the reading | The figure stands on `claude/anchored-1`. The comparison leaves out nothing but the times |
+| 7. Somebody who fools the council's notes | **Open, and named.** It has to be played before such a bot is adopted | |
+
+- **Tests:** all of the kit's 17 pass, and all of `exam` and `lbr6` (the two marked "10 minutes" and "15 minutes" not run here). The hole finder below builds and passes on that commit too.
+- **The switch `cut:0.1:` is the real `cut`.** On my lab file I sat both attackers against it and against a file that really was cut, by another program: 300 deals of fcpa6 and 60 of wide-T, not one different digit. So `attackers.py` asks about the right bot.
+- **The practice on `big-tree`:** I opened its rows. Not one odd answer, the file under a second name reads exactly 0, and the times are the ones that the plan's hours stand on.
+
+**Four small things. None changes one of the nine lines, and none has to wait for the owner:**
+
+1. **The page should name the open test.** With everything in order it says "passes: adopted on the owner's word". As long as the test against somebody who fools the notes isn't played, one more line should say so.
+2. **An attacker can refuse `cut` out of bad luck alone.** With my lab's fcpa6 (+1.3 ± 2.4) the page drops the words "nobody has looked" and says "fcpa6 did". Count him as having found holes only if his figure is above 0 by two errors. Otherwise the words stay.
+3. **Line 5 says "today's best".** If a thinker is adopted one day, that must go on meaning the plain file under it, or the limit does creep. One word more is enough.
+4. **"Nothing stands in for BR6" may be out of date soon.** The hole finder of `holes/README.md` plays a perfect opponent against a bot that thinks. If it has passed its own test and has looked at this bot, the page's first line has to say that instead.
+
+## The review of the third draft
+
+**Written 26 December 2026, 04:20 UTC, with two answers for the manager added at 04:30** (hidden holes with ten machines, and tonight's deciding test; both near the end), **and one correction at 04:45: wide-T is measured now, and on my lab file he alone refuses `cut`** (finding 1). By a fresh session that saw only the plan, the code and the repository. $0. ± is one standard error, wins are bb/100. My programs, raw results and how to run them: `review/README.md`.
 
 **What I reviewed.** The plan of 02:05 UTC (`a80fb802`), and then its third draft with the code beside it (`claude/exam-thinker-1`, `3107756a`, 04:00 UTC), which answers my first page. The verdict is about the third draft. What I had against the first one is near the end, in one table.
 
