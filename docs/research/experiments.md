@@ -12565,6 +12565,9 @@ A reading, not a gate, made for the page on which the owner watches it play (`do
 (10 card groups, 6 million rounds, no council) among five of the outside bot's file B, 6 million hands on seed 1,318,247, search off: **-7.30 ± 0.30**
 bb/100 with all-in luck removed, -7.43 ± 0.32 in plain chips. No illegal move. Our best big file was 1.41 ± 0.15 behind B.
 
+**Among everyday players the same small bot wins 10.4 ± 2.1** (26 December, $0): the folk's 1,000 tables of seed 1,317,844, 300 hands each, no rake, plain
+chips, where our best bot was read at +41.8 ± 2.2 on the same cards. A reading for the page, nothing is decided on it.
+
 ## Our best bot at tables of single real people: level with the old rule engine, and the last attacker (25 Dec 2026, $1.22)
 
 A rented job after the third exam, planned and with its bars written before the launch. It adopts and drops nothing. **`runs/exam/after/RESULTS.md`**, bb/100:
