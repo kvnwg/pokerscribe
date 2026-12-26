@@ -12807,6 +12807,8 @@ A plan with prices for one question: what does full search (flop, turn, river, p
 - **The attacker fcpa6** wins 2.1 ± 0.9 less from `flopturn` than from 200 groups (200,000 deals, the kit's author; 3.5 ± 1.2 less with a second pair of trainings, 100,000 deals) and 0.5 ± 1.2 less from `turn` (100,000 deals), one training each: no objection to either.
 - **It says which street pays, not how much it pays in `five`:** that is a far larger tree with less practice for each rare spot.
 
+**The free rule `tiny-first` costs `five` nothing** (17:09 UTC, `docs/research/runs/shared_tree/CHOICE.md`, last section, rule written at 09:41 before a hand; the quick test's file, 60 card groups, seeds 1,319,047 to 1,319,050). With the rule less without: among strangers no hand differs, weak tables +0.23 ± 0.04 (folk +0.71 ± 0.14), wide-T wins 32 ± 6 less, fcpa6 the same. So `five` can go to its exam with the reading rule of `big-tree`.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
