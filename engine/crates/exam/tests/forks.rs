@@ -72,6 +72,61 @@ fn on_small_games_the_forks_add_up_to_the_last_digit() {
     check(&Leduc::new(2), 5);
 }
 
+/// How likely each note about a hand is: what the others write down when it ends.
+fn notes<G: Game>(game: &G, state: &G::State, seats: &[u64], p: f64, out: &mut [f64]) {
+    let mut next = |a: u32, q: f64| {
+        let mut s = state.clone();
+        game.apply(&mut s, a);
+        notes(game, &s, seats, p * q, out);
+    };
+    let mut moves = vec![];
+    match game.node(state) {
+        Node::Terminal => out[if game.utility(state, 0) > 0.0 { 0 } else if game.utility(state, 0) < -1.0 { 1 } else { 2 }] += p,
+        Node::Chance => {
+            game.chance_outcomes(state, &mut moves);
+            moves.iter().for_each(|&(a, q)| next(a, q));
+        }
+        Node::Player(seat) => {
+            let mut legal = vec![];
+            game.legal_actions(state, &mut legal);
+            let mine = mix_of(seats[seat], game.info_key(state), legal.len());
+            legal.iter().zip(mine).for_each(|(&a, q)| next(a, q));
+        }
+    }
+}
+
+#[test]
+fn against_others_who_remember_one_term_is_missing_and_it_needs_the_file_alone() {
+    fn check<G: Game>(game: &G) {
+        let n = game.num_players();
+        let root = game.root();
+        for t in 0..10u64 {
+            let old: Vec<u64> = (0..n as u64).map(|s| 100 * t + s).collect();
+            let with = |first: u64, note: Option<usize>| -> Vec<u64> { (0..n).map(|s| if s == 0 { first } else { old[s] + note.map_or(0, |k| 10 * (k as u64 + 1)) }).collect() };
+            let (file, bot) = (old[0], old[0] + 50);
+            let mut bots = vec![false; n];
+            bots[0] = true;
+            let written = |first: u64| {
+                let mut out = [0.0; 3];
+                notes(game, &root, &with(first, None), 1.0, &mut out);
+                out
+            };
+            let wins = |first: u64, note| walk(game, &root, &with(first, note), &bots, None);
+            let forks = |note| walk(game, &root, &with(bot, note), &bots, Some(&with(file, note)));
+            // Two hands, the others play the second by what they noted in the first.
+            let both = |first: u64| wins(first, None) + (0..3).map(|k| written(first)[k] * wins(first, Some(k))).sum::<f64>();
+            let inside = forks(None) + (0..3).map(|k| written(bot)[k] * forks(Some(k))).sum::<f64>();
+            let term: f64 = (0..3).map(|k| (written(bot)[k] - written(file)[k]) * wins(file, Some(k))).sum();
+            let gain = both(bot) - both(file);
+            assert!((gain - inside - term).abs() < 1e-11, "{gain} {inside} {term}");
+            assert!(term.abs() > 1e-6, "the notes do matter");
+        }
+    }
+    check(&Kuhn::new(2));
+    check(&Kuhn::new(3));
+    check(&Leduc::new(2));
+}
+
 /// Bets and calls by how high its cards are; after the flop it may like low cards instead.
 #[derive(Clone, Copy)]
 struct Cards {
