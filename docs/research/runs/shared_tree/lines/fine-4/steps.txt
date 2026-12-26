@@ -27,3 +27,15 @@
 2026-12-26T15:43:14Z train flopturn, set 2
 2026-12-26T16:00:43Z train flopriver, set 2
 2026-12-26T16:15:34Z waits for five's games and the habits
+2026-12-26T16:15:37Z card tables turn
+2026-12-26T16:15:39Z train turn, set 1
+2026-12-26T16:33:23Z five-b-turn-1.jsonl done, 99 s
+2026-12-26T16:34:10Z in-b-turn-1.jsonl done, 47 s
+2026-12-26T16:34:56Z five-third-turn-1.jsonl done, 46 s
+2026-12-26T16:35:43Z in-third-turn-1.jsonl done, 46 s
+2026-12-26T16:36:25Z five-lean-turn-1.jsonl done, 43 s
+2026-12-26T16:37:12Z in-lean-turn-1.jsonl done, 47 s
+2026-12-26T16:37:52Z folk-turn-1.jsonl done, 40 s
+2026-12-26T16:37:56Z formula-turn-1.jsonl done, 4 s
+2026-12-26T16:37:59Z amateur-turn-1.jsonl done, 4 s
+2026-12-26T16:38:04Z learned-turn-1.jsonl done, 4 s
