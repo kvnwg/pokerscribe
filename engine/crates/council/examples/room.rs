@@ -53,7 +53,7 @@ use std::time::Instant;
 
 use arena::{mix, play_sessions, Agent, Player, SessionConfig, SessionSeen, View};
 use blueprint::seat::visible_state;
-use council::agent::{agent, Council, Named, Options, Trial};
+use council::agent::{agent, ByFile, Council, Named, Options, Trial};
 use council::cards::{mask, OnBoard, Starts, HANDS};
 use council::diary;
 use council::dice::Dice;
@@ -70,6 +70,8 @@ use lbr::ActionProbs;
 use nlhe::{Action, Config, EvalRanker, State};
 use nlhe::Rng;
 
+#[path = "players/seeds.rs"]
+mod seeds;
 #[path = "players/own.rs"]
 mod own;
 #[path = "../tests/common/toy.rs"]
@@ -254,6 +256,7 @@ struct Seer {
     /// Empty: it knows the five themselves.
     crowd: Arc<Vec<Model>>,
     weighing: Weighing,
+    by_file: ByFile,
 }
 
 struct SeerSeated {
@@ -319,7 +322,7 @@ impl Player for SeerSeated {
             let asked = [Asked { hand, homes: vec![home] }];
             let clock = Clock::default();
             let seed = council::dice::mix(SALT, spot(&s));
-            let answers = judge_by(&s, &others, &[0], &asked, &mut followed, seer.plain.file(), &seer.weighing, seed, &clock);
+            let answers = judge_by(&s, &others, &[0], &asked, &mut followed, seer.plain.file(), &Weighing { by_file: seer.by_file.at(&s), ..seer.weighing }, seed, &clock);
             answers[0][0]
         };
         self.followed = followed;
@@ -441,9 +444,9 @@ fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed
         "maker" => tables.crowd(crowd_seed),
         _ => panic!("see=truth or see=maker"),
     };
-    let weighing = Weighing { agree: true, margin: trial.margin, hedge, keep: 0.0, deals: trial.deals, allowed: trial.allowed };
+    let weighing = Weighing { agree: true, margin: trial.margin, hedge, keep: 0.0, deals: trial.deals, allowed: trial.allowed, by_file: false, raises: trial.raises };
     let plain = Arc::new(alone(Arc::clone(file)));
-    let seer = Arc::new(Seer { plain, tables, crowd: Arc::new(crowd), weighing });
+    let seer = Arc::new(Seer { plain, tables, crowd: Arc::new(crowd), weighing, by_file: trial.by_file });
     let agent = Agent::new(words, move || {
         let seer = Arc::clone(&seer);
         Box::new(SeerSeated { seer, five: vec![], notes: HashMap::new(), pasts: HashMap::new(), followed: Followed::default(), probs: ActionProbs::new() })
@@ -598,7 +601,7 @@ fn main() {
     let (seed, weak, table) = (number("seed", "0"), number("tables", "0"), get("table", ""));
     // The folk's open tables that others have played with `folk play` are played on its own cards.
     let as_folk = table == "folk" && weak == seed && [1_317_844, 1_317_850].contains(&seed);
-    assert!((1_317_721..=1_317_780).contains(&seed) || own::seed(seed) || council::is_ours(seed) || as_folk, "--seed: one of the council's");
+    assert!((1_317_721..=1_317_780).contains(&seed) || own::seed(seed) || seeds::ours(seed) || as_folk, "--seed: one of the council's");
     let own = own::maker(&table);
     let folk = table == "folk";
     let five: Vec<Agent> = get("five", "").split(';').filter(|x| !x.is_empty()).map(opponent).collect();

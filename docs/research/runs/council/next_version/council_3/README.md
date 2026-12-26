@@ -2,7 +2,7 @@
 
 ## PARKED on 25 December 2026
 
-**The lab's one reading said no** (23:22 UTC, `7f95de08e` on the branch `claude/better-reading-1`, `docs/research/runs/council/two_files/reading.txt` there). So this job and the fourth exam aren't bought, and no second file is trained (the manager, 23:27 UTC). Nothing was launched, $0 spent.
+**The lab's one reading said no** (23:22 UTC, `../../two_files/README.md` and `reading.txt` there). So this job and the fourth exam aren't bought, and no second file is trained (the manager, 23:27 UTC). Nothing was launched, $0 spent.
 
 **What the lab saw**, in bb/100 at honest weak tables, on small lab files:
 
@@ -21,7 +21,7 @@ Only the first form passes everything but the chance. At the exam's own three ki
 
 1. **A second file, or a rule for it, that wins clearly more.** A new reading in the lab has to say yes, on seeds nobody has seen. The page `lab.json` stays at "no" until then, and `prepare.py` refuses every launch.
 2. That second file, trained at full size (`../../../trainer_hands/second_file_full/`, about $4), and `lab.json` filled in: the form, its price, the file, its checksum, what the three attackers win from it.
-3. The lab's guard from its branch (`e3cd65aa8`, in the council's `agent.rs`), if the lab has merged it by then. It isn't in here.
+3. The lab's guard in the council's `agent.rs` (`e3cd65aa8`) is in the code since the bundle of 26 December. Look once whether the plan below still says the same as the lab's.
 4. Everything on main, then the last code proof (`../../../exam/fourth/same_councils.py`, about 40 minutes on 4 cores) and one new mark. **It wasn't made now, on purpose**: it is made when a version really goes to the exam.
 5. The independent look at this plan by a fresh session. It hasn't happened. The whole way costs more than $10.
 6. New prices, if today's bot is another one by then: the yardstick V0 and the known reading (`prepare.py known BIN`) belong to `big-tree` with today's council.

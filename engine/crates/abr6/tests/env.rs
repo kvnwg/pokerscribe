@@ -377,6 +377,163 @@ fn the_menu_grid_offers_the_targets_own_raises() {
     }
 }
 
+#[test]
+fn a_mixed_grid_is_wide_on_its_side_of_the_flop_and_the_menu_on_the_other() {
+    let bp = lab_blueprint();
+    let [wide, menu, before, after] =
+        ["wide-t", "menu", "wide-t-before", "wide-t-after"].map(|n| Grid::named(n, false).unwrap());
+    let raises = |grid: &Grid, s: &nlhe::State| {
+        let mut opts = Vec::new();
+        grid.options(s, &*bp, &mut opts);
+        assert_eq!(opts.len(), grid.columns());
+        opts.into_iter().flatten().collect::<Vec<Action>>()
+    };
+    for grid in [&before, &after] {
+        assert!(grid.columns() <= MAX_COLUMNS);
+        assert_eq!(grid.column_names().len(), grid.columns());
+    }
+    let (mut differ_before, mut differ_after) = (0, 0);
+    let mut env = TableEnv::new(bp.clone(), wide.clone(), 3, 20, 64, 9).unwrap();
+    for _ in 0..4 {
+        env.reset();
+        while env.num_waiting() > 0 {
+            let states: Vec<nlhe::State> = env.waiting_states().cloned().collect();
+            for s in &states {
+                let (all, own) = (raises(&wide, s), raises(&menu, s));
+                let first = s.street() == nlhe::Street::Preflop;
+                assert_eq!(raises(&before, s), if first { all.clone() } else { own.clone() });
+                assert_eq!(raises(&after, s), if first { own.clone() } else { all.clone() });
+                *(if first { &mut differ_before } else { &mut differ_after }) += usize::from(all != own);
+            }
+            // Checks and calls, so that hands reach the later streets.
+            env.step(&vec![1; states.len()]).unwrap();
+        }
+    }
+    assert!(differ_before > 0 && differ_after > 0);
+}
+
+#[test]
+fn small_bets_are_folded_to_in_proportion_and_nothing_else_changes() {
+    let bp = lab_blueprint();
+    let small = abr6::target::Small(bp.clone());
+    // Hands without a raise before the flop; after it every third move is the least bet or raise that is allowed.
+    let table = nlhe::Config::new(&[2_000; 3], 50, 100, 0, 0).unwrap();
+    let mut dice = nlhe::Rng::new(9);
+    let (mut cut, mut same) = (0, 0);
+    for seed in 0..300 {
+        let mut now = nlhe::State::from_seed(&table, seed);
+        while !now.is_terminal() {
+            {
+                let s = &now;
+                let public = lbr::PublicState::new(s);
+                let hole = s.hole_cards(s.current_player().unwrap());
+                let (mut a, mut b) = (lbr::ActionProbs::new(), lbr::ActionProbs::new());
+                lbr::Strategy::action_probs(&*bp, &public, hole, &mut a);
+                lbr::Strategy::action_probs(&small, &public, hole, &mut b);
+                assert!((a.total() - b.total()).abs() < 1e-9);
+                let fold = (a.prob(Action::Fold), b.prob(Action::Fold));
+                for &(action, p) in a.as_slice() {
+                    let mut one = [0.0];
+                    lbr::Strategy::action_prob_for_range(&small, &public, action, &[hole], &mut one);
+                    assert!((one[0] - b.prob(action)).abs() < 1e-6, "{action:?}");
+                    match action {
+                        Action::Fold => {}
+                        Action::Call => assert!((b.prob(action) - p - (fold.0 - fold.1)).abs() < 1e-9),
+                        _ => assert_eq!(b.prob(action), p),
+                    }
+                }
+                if fold.1 == fold.0 {
+                    same += 1;
+                } else {
+                    cut += 1;
+                    assert_ne!(s.street(), nlhe::Street::Preflop);
+                    // The first bet of a street: its share of the pot before it. The lab's smallest is a third of the pot or more.
+                    if abstract_game::raises_this_street(s) == 1 {
+                        let x = s.max_bet() as f64 / (s.pot() - s.bets().iter().sum::<u32>()) as f64;
+                        let left = fold.1 / fold.0;
+                        assert!(left <= x * 1.32 / (0.32 * (1.0 + x)) + 1e-9 && left >= x / (1.0 + x), "a bet of {x}: {left} of the folds left");
+                    }
+                }
+            }
+            let legal = now.legal_actions();
+            let action = match legal.raise {
+                Some(range) if now.street() != nlhe::Street::Preflop && dice.below(3) == 0 => Action::RaiseTo(range.min_to),
+                _ if legal.check => Action::Check,
+                _ => Action::Call,
+            };
+            now.apply(action).unwrap();
+        }
+    }
+    assert!(cut > 20 && same > 20, "{cut} {same}");
+}
+
+#[test]
+fn big_raises_before_the_flop_are_called_less_in_proportion_and_nothing_else_changes() {
+    let bp = lab_blueprint();
+    let big = abr6::target::Big(bp.clone());
+    // Before the flop every third move or so is a raise to 2 to 7 times what stands; after it everybody checks.
+    let table = nlhe::Config::new(&[20_000; 3], 50, 100, 0, 0).unwrap();
+    let mut dice = nlhe::Rng::new(11);
+    let (mut cut, mut same) = (0, 0);
+    for seed in 0..300 {
+        let mut now = nlhe::State::from_seed(&table, seed);
+        // The last raise's size, the biggest of the menu there and whether it may be cut at all.
+        let mut faced: Option<(f64, f64)> = None;
+        while !now.is_terminal() {
+            {
+                let s = &now;
+                let public = lbr::PublicState::new(s);
+                let hole = s.hole_cards(s.current_player().unwrap());
+                let (mut a, mut b) = (lbr::ActionProbs::new(), lbr::ActionProbs::new());
+                lbr::Strategy::action_probs(&*bp, &public, hole, &mut a);
+                lbr::Strategy::action_probs(&big, &public, hole, &mut b);
+                assert!((a.total() - b.total()).abs() < 1e-9);
+                for action in a.as_slice().iter().map(|x| x.0).chain([Action::Fold]) {
+                    let mut one = [0.0];
+                    lbr::Strategy::action_prob_for_range(&big, &public, action, &[hole], &mut one);
+                    assert!((one[0] - b.prob(action)).abs() < 1e-6, "{action:?}");
+                    if matches!(action, Action::RaiseTo(_) | Action::Check) {
+                        assert_eq!(b.prob(action), a.prob(action));
+                    }
+                }
+                let raise = a.as_slice().iter().filter(|x| matches!(x.0, Action::RaiseTo(_))).map(|x| x.1).sum::<f64>();
+                let (was, is) = (a.prob(Action::Call), b.prob(Action::Call));
+                match faced.filter(|_| s.street() == nlhe::Street::Preflop) {
+                    Some((x, most)) if x > most => {
+                        let kept = (1.0 + most) / (1.0 + x);
+                        assert!((is - ((was + raise) * kept - raise).max(0.0).min(was)).abs() < 1e-9, "{was} {raise} {kept} {is}");
+                        cut += usize::from(is < was);
+                    }
+                    _ => {
+                        assert_eq!(was, is);
+                        same += 1;
+                    }
+                }
+            }
+            let legal = now.legal_actions();
+            let action = match legal.raise {
+                Some(range) if now.street() == nlhe::Street::Preflop && dice.below(3) == 0 => {
+                    let to = (now.max_bet() * (2 + dice.below(6) as u32)).clamp(range.min_to, range.max_to);
+                    let public = lbr::PublicState::new(&now);
+                    let known = abr6::Target::menu(&*bp, &public).unwrap_or_default();
+                    let known = known.iter().filter_map(|a| match a {
+                        Action::RaiseTo(y) if *y < range.max_to => Some(abstract_game::pot_fraction(&now, *y)),
+                        _ => None,
+                    });
+                    let most = known.fold(f64::NEG_INFINITY, f64::max);
+                    let small = blueprint::commits(&now, to) || most == f64::NEG_INFINITY;
+                    faced = (!small).then(|| (abstract_game::pot_fraction(&now, to), most));
+                    Action::RaiseTo(to)
+                }
+                _ if legal.check => Action::Check,
+                _ => Action::Call,
+            };
+            now.apply(action).unwrap();
+        }
+    }
+    assert!(cut > 20 && same > 20, "{cut} {same}");
+}
+
 /// A network that always gives column `best` the most weight.
 fn constant_policy(columns: usize, best: usize) -> Mlp {
     let hidden = 4;

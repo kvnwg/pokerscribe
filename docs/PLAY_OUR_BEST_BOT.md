@@ -55,6 +55,8 @@ cd ~/pokerscribe && ./run_mac.sh --play --against council --bot ~/bots/big-tree/
 cd ~/pokerscribe && ./run_mac.sh --play
 ```
 
+**You set it up before 26 December 2026?** Since then our bot no longer folds good hands to tiny bets. Do steps 1 and 2 again, that's all: the bot's file stays the same. On a PC: steps 2 to 4 of the next part.
+
 ## On a PC with Windows
 
 First do step 3 on the Mac. Steps 1, 2 and 4 there aren't needed for the PC.
@@ -87,6 +89,30 @@ Then copy the line from step 4 again and press Enter. It works for some minutes 
 | Next hand | Enter |
 
 Everything has a button too. **What would our bot do here?** shows how our bot would play your cards. All the rest is in [PLAY_TABLE.md](PLAY_TABLE.md).
+
+## The bot that thinks too (new, still being tested)
+
+The same bot, but where it has nothing special to say about you, it thinks the hand through before it moves. **Whether that makes it stronger isn't known yet:** it is being measured (`research/runs/one_bot/README.md`). The bot from step 4 stays our best one until then.
+
+| | |
+| --- | --- |
+| What you need | The same file as above, nothing more to download. The newest PokerScribe (steps 1 and 2 on the Mac, step 2 on the PC) |
+| Memory it uses | 1.2 GB |
+| How long it thinks | Before the flop not at all. On the flop and the turn about 4 seconds a move, on the river less than one. That is a first look at 13 moves on a rented computer with 4 cores that was busy with other work; proper times come later on 26 December |
+
+On the Mac:
+
+```
+cd ~/pokerscribe && ./run_mac.sh --play --against both --bot ~/bots/big-tree/strategy.bps
+```
+
+On the PC, in the window from step 3 there:
+
+```
+.\play_windows.cmd -Against both -Bot "$HOME\bots\big-tree\strategy.bps"
+```
+
+To go back to our best bot, use the line from step 4 again, or choose it at the table in the list of who sits there. **What would our bot do here?** also thinks here, so its answer takes a few seconds.
 
 ## If something goes wrong
 

@@ -335,6 +335,8 @@ lean storage, ten card groups.
 
 - **The mark of this code is `37a69baa593ba117`.** It stands in `settings.json` as `council's code`. If somebody changes the council or anything it is built from, step 2 of the launch refuses.
 - **It isn't the last one, so don't launch with it** (the manager, 19:36 UTC). Three more changes to the folders that it covers are on their way to main: the next tree's study (#406), the second file's kit, and perhaps the switch of two files. **When all of them are in, there is one more proof (`same_councils.py`) and one new mark,** just before council-3 or this exam. Until then step 2 of the launch refuses by itself.
+- **25 December 2026, 23:35 UTC: the code has changed again, and the mark in `settings.json` is out of date on purpose.** The second file's kit (#408) and the council's bundle (a second file, `counts=now`, a diary; all off unless they are named) are in. The council's own tests
+  hold that old names play the same hands on the test file, and 40 rows on the lab file say the same, but **that isn't this proof.** Before this exam or council-3 is launched, `same_councils.py` has to be run on the code as it then is, whatever the tests allow, and only then does `prepare.py code` give the new mark.
 
 ## The sealed people first, off
 

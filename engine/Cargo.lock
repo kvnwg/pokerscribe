@@ -14,6 +14,7 @@ dependencies = [
  "lbr",
  "lbr6",
  "nlhe",
+ "search",
  "serde",
  "serde_json",
 ]
@@ -317,14 +318,19 @@ dependencies = [
  "abstract_game",
  "arena",
  "blueprint",
+ "cfr",
  "council",
  "eval",
+ "folk",
  "lbr",
+ "lbr6",
  "nlhe",
  "outside",
  "rayon",
  "search",
  "serde_json",
+ "subgame",
+ "toygames",
 ]
 
 [[package]]
@@ -337,6 +343,7 @@ checksum = "3e44f110d1777dc6559a51e7d45083945ded4f1bf3305494350f693b6d20b9c8"
 name = "folk"
 version = "0.1.0"
 dependencies = [
+ "abr6",
  "abstract_game",
  "arena",
  "blueprint",
@@ -344,7 +351,9 @@ dependencies = [
  "eval",
  "exam",
  "folknet",
+ "format",
  "lbr",
+ "lbr6",
  "nlhe",
  "outside",
  "rayon",
@@ -601,6 +610,7 @@ dependencies = [
  "council",
  "eval",
  "exam",
+ "folk",
  "lbr",
  "nlhe",
  "outside",

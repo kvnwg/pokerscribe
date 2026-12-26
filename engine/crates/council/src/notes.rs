@@ -19,6 +19,8 @@ const LEAST_HAND: f64 = 1e-3;
 const LEAST_SHOWN: f64 = 0.02;
 /// Between the numbers of a line and the models fitted to the player.
 const FITTED: &str = " fitted=";
+/// Before the blinds of price that were used, if a trial keeps them apart.
+const USED: &str = " used=";
 /// Before what our second file says of it.
 const ALSO: &str = " also=";
 /// Before what the player has been through at the table.
@@ -39,6 +41,9 @@ pub struct Notes {
     pub(crate) sure: f64,
     /// What it has paid and we haven't used yet, in big blinds ([`crate::account`]); 0 without `pays=`.
     pub(crate) paid: f64,
+    /// With [`crate::agent::Trial::now`]: the blinds of price used on the player, each counted once and not once for every possible council, and not yet
+    /// taken off `paid` ([`Notes::left`]). Otherwise 0.
+    pub(crate) used: f64,
     /// Models fitted to the player, if a trial asks for them ([`crate::fitted`]).
     pub(crate) tailor: Option<Box<Tailor>>,
     /// Hands of the session, if a trial counts them. Not in [`Notes::line`]: a line of a file says the hands itself ([`crate::strategy::Frozen::line`]).
@@ -55,6 +60,7 @@ impl Notes {
             also: None,
             sure: 0.0,
             paid: 0.0,
+            used: 0.0,
             tailor: None,
             hands: 0,
             past: Past::default(),
@@ -76,7 +82,8 @@ impl Notes {
         let also = self.also.map_or(String::new(), |x| format!("{ALSO}{:?},{:?}", x[0], x[1]));
         let past = if self.past == Past::default() { String::new() } else { format!("{PAST}{}", self.past.words()) };
         let fitted = self.tailor.as_ref().map_or(String::new(), |x| format!("{FITTED}{}", x.words()));
-        numbers + &also + &past + &fitted
+        let used = if self.used == 0.0 { String::new() } else { format!("{USED}{:?}", self.used) };
+        numbers + &used + &also + &past + &fitted
     }
 
     /// What the line says. The notes that a council would have at the table are [`crate::agent::Council::recall`]'s.
@@ -84,6 +91,7 @@ impl Notes {
         let (line, fitted) = line.split_once(FITTED).map_or((line, None), |(line, x)| (line, Some(x)));
         let (line, past) = line.split_once(PAST).map_or((line, None), |(line, x)| (line, Some(x)));
         let (line, also) = line.split_once(ALSO).map_or((line, None), |(line, x)| (line, Some(x)));
+        let (line, used) = line.split_once(USED).map_or((line, None), |(line, x)| (line, Some(x)));
         let numbers: Result<Vec<f64>, _> = line.split_whitespace().map(str::parse).collect();
         let numbers = numbers.map_err(|e| format!("notes: {e}"))?;
         let mut notes = Notes::new(library);
@@ -94,6 +102,7 @@ impl Notes {
         (notes.sure, notes.file) = (numbers[0], numbers[1]);
         notes.models.iter_mut().flatten().zip(&numbers[2..]).for_each(|(x, &n)| *x = n);
         notes.paid = numbers.get(places).copied().unwrap_or(0.0);
+        notes.used = used.map_or(Ok(0.0), |x| x.trim().parse()).map_err(|e| format!("notes: used: {e}"))?;
         let two = |x: &str| x.split_once(',').and_then(|(a, b)| Some([a.trim().parse().ok()?, b.trim().parse().ok()?]));
         notes.also = also.map(|x| two(x).ok_or("notes: not what a second file says")).transpose()?;
         notes.past = past.map_or(Some(Past::default()), Past::of_words).ok_or("notes: not what somebody has been through")?;
@@ -109,6 +118,11 @@ impl Notes {
     /// What the player has paid and we haven't used yet, in big blinds.
     pub fn paid(&self) -> f64 {
         self.paid
+    }
+
+    /// The same where the price used is kept apart, if `many` councils may share what the player gives.
+    pub fn left(&self, many: usize) -> f64 {
+        self.paid - many as f64 * self.used
     }
 
     /// Whether the account covers a hand at `price`.
@@ -130,6 +144,16 @@ impl Notes {
     /// The same for an account that may go below 0 ([`crate::agent::Trial::debts`]): then bad luck in what is booked isn't forgotten either.
     pub fn settle_with_debts(&mut self, cost: f64, gave: f64) {
         self.paid += gave - cost;
+    }
+
+    /// The same with the price kept apart ([`crate::agent::Trial::now`]): `price` was used on the player, and as far as we know now what was used counts
+    /// `times`: once for every council that may share what the player gives, or [`crate::agent::Trial::own`]. Bad luck in what is booked takes the account no
+    /// lower than 0, or even that with `debts`. An account that is below 0 because there turned out to be more possible councils than we had counted isn't
+    /// lifted.
+    pub fn settle_apart(&mut self, price: f64, gave: f64, times: f64, debts: bool) {
+        self.used += price;
+        let after = self.paid + gave;
+        self.paid = if gave >= 0.0 || debts { after } else { after.max(self.paid.min(times * self.used)) };
     }
 
     /// How much each model of a kind counts: 1 for the one that fits best.

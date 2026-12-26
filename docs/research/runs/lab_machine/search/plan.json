@@ -1,0 +1,28 @@
+{
+ "name": "search-lab-1",
+ "about": "What full search (flop, turn, river, pots of two) wins more than big-tree's plain file, priced at its forks: strangers, three weak kinds, one strong file among five of it. The attackers are in attackers.json",
+ "cap": 3.75, "start": 10, "disk": 100,
+ "script": "docs/research/runs/lab_machine/search/search.sh",
+ "brings": ["docs/research/runs/exam/thinker/read.py"],
+ "files": ["big-tree-small", "second", "stranger", "b"],
+ "env": {
+  "FILE": "{names}/big-tree-small.bps", "CARDS": "{names}/big-tree-small.cards",
+  "second_FILE": "{names}/second.bps", "second_CARDS": "{names}/second.cards", "stranger_FILE": "{names}/stranger.bps", "stranger_CARDS": "{names}/stranger.cards",
+  "SEARCH": "over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2",
+  "HANDS": "10", "WHOLE_FROM": "20", "SEED": "1319281", "PLAYERS": "1316601"
+ },
+ "keep": ["rows/*.jsonl", "steps.txt", "page.txt", "!*.log"],
+ "page": ["steps.txt", "page.txt"],
+ "steps": [
+  {"name": "build", "about": "The counting program", "run": "build", "files": [], "expects": 3, "limit": 10, "each machine": true, "if it fails": "stops the job"},
+  {"name": "strangers", "about": "Alone among five of each of our two strangers, and one stranger among five of it", "run": "play second:8192 stranger:8192 lone-second:4096", "files": ["big-tree-small", "second", "stranger"], "expects": 40, "limit": 60, "if it fails": "goes on"},
+  {"name": "weak", "about": "Alone at the three weak kinds, a new table every ten hands", "run": "play formula:8192 amateur:12288 learned:4096", "files": ["big-tree-small"], "expects": 42, "limit": 63, "if it fails": "goes on"},
+  {"name": "outside", "about": "Alone among five of the outside bot", "run": "play b:8192", "env": {"BOT": "{agent:b}"}, "expects": 17, "limit": 26, "if it fails": "goes on"},
+  {"name": "read", "about": "The page, by the thinker's reader", "run": "read", "files": [], "expects": 1, "limit": 5, "if it fails": "goes on"}
+ ],
+ "here": {
+  "files": {"big-tree-small": ["~/lab/s200.bps", "~/lab/k200"], "second": ["~/lab/S10.bps", "~/lab/k10"], "stranger": ["~/lab/td.bps", "~/lab/k20"]},
+  "env": {"SMALL": "4", "PAIRS": "200", "SEED": "1319301", "BOT": ""},
+  "slower": 4
+ }
+}

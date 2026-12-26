@@ -55,9 +55,9 @@ pub fn at_once(s: &State, us: usize) -> i32 {
 }
 
 /// `moves` with `hand` at `s`, as [`crate::fixed::judge_by`] reckons them on the average of the kinds in `order`: with its own `seed` and `times` 1 on the
-/// very deals on which it chose. `None` if a kind has too few deals that leave us our cards.
+/// very deals on which it chose. `own` is our file if it is one of the plans ([`crate::fixed::Weighing::by_file`]). `None` if a kind has too few deals that leave us our cards.
 #[allow(clippy::too_many_arguments)]
-pub fn reckon(s: &State, others: &Others<'_>, order: &[usize], hand: [Card; 2], moves: [Action; 2], followed: &mut Followed, seed: u64, times: f64) -> Option<Reckoned> {
+pub fn reckon(s: &State, others: &Others<'_>, order: &[usize], hand: [Card; 2], moves: [Action; 2], own: Option<&dyn crate::File>, followed: &mut Followed, seed: u64, times: f64) -> Option<Reckoned> {
     let us = s.current_player().expect("our turn");
     let looks = LOOKS.map(|n| (n as f64 * times).round() as usize);
     let (hands, masks) = ([hand], [mask(&hand)]);
@@ -76,7 +76,7 @@ pub fn reckon(s: &State, others: &Others<'_>, order: &[usize], hand: [Card; 2], 
             .feeling(others.moods())
         };
         let mut stream = Stream { deals: vec![], seed: mix(seed, 1 + kind as u64), deal, clock: &clock, most: (MOST as f64 * times).round() as usize };
-        let mut results = Results::new(1, 2, folded, looks);
+        let mut results = Results::new(1, 2, crate::playout::PLANS.len() + own.is_some() as usize, folded, looks);
         let (mut from, mut open) = ([0], [true]);
         for (second, look) in looks.into_iter().enumerate() {
             if second == 1 {
@@ -87,7 +87,7 @@ pub fn reckon(s: &State, others: &Others<'_>, order: &[usize], hand: [Card; 2], 
                 for (slot, &next) in moves.iter().enumerate().filter(|x| *x.1 != Action::Fold) {
                     ways.extend(results.places(slot).map(|(plan, place)| Way { hand: 0, plan, to: (place + with[0].1) as u32, next }));
                 }
-                Round { us, deal, ours: &mut ours, file: None, results: &mut results.chips, probs: &mut probs }.play(&mut ways);
+                Round { us, deal, ours: &mut ours, file: None, own, results: &mut results.chips, probs: &mut probs }.play(&mut ways);
             });
         }
         if !open[0] {
