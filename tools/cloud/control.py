@@ -23,7 +23,7 @@ from . import gce
 from .gce import GcloudError
 from .settings import REPO, VM_FILES, Settings, executable_kind, tracked_by_git
 from .supervisor import (ARTIFACTS, BUNDLE, FINAL_STATES, LAUNCH, LOGS, RESTARTS, SESSIONS,
-                         STATE, STATUS, STOP_MARKER, GcsStore, StoreError, read_json,
+                         STATE, STATUS, UNSENT, STOP_MARKER, GcsStore, StoreError, read_json,
                          remote_checkpoints, write_json)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -325,6 +325,9 @@ def snapshot(ctx: Ctx) -> dict:
     return {"now": now, "instance": inst, "status": status, "status_read": status_read,
             "state": state, "stop_requested": stop, "restarts": restarts, "checkpoints": ckpts,
             "preempted_at": preempted_at, "unreported": unreported,
+            # Its uploads failed at the end and it went off: only its disk has the files.
+            "unsent": bool(inst and status and status.get("stop_reason") == UNSENT and
+                           float(status.get("updated_at") or 0) >= (inst.get("last_start_at") or 0)),
             "cost": estimate_cost(status, inst, now, s, unreported, status_read)}
 
 
@@ -389,6 +392,9 @@ def decide(snap: dict, s: Settings, failed_starts: int = 0) -> tuple[str, str]:
     if inst is None:
         return "create", "the machine is gone: making a new one (the bucket has the checkpoints)"
     if inst["status"] in gce.STOPPED_STATES:
+        if snap.get("unsent"):
+            # Never a new machine in its place: that would delete the disk.
+            return "start", "finished, but its last uploads failed and only its disk has the files"
         if snap.get("preempted_at") is None and not s.RESTART_ANY_STOP:
             return "give-up", ("the machine stopped, but not by a Spot preemption and not by "
                                "these tools: not restarting it (python -m tools.cloud resume "
@@ -1052,6 +1058,12 @@ def recover(ctx: Ctx, once: bool = False) -> int:
             snap, why = confirmed
         try:
             if action == "finished":
+                only = (snap.get("state") or {}).get(UNSENT)
+                if only and snap["instance"] is not None:
+                    ctx.out(f"  NOT deleted: {snap['instance']['name']} in {snap['instance']['zone']}. "
+                            f"Only its disk has {', '.join(only)}. It costs money every day, and "
+                            f"cleanup would delete it")
+                    return 1
                 if s.DELETE_WHEN_FINISHED and snap["instance"] is not None:
                     # Belt and braces: the machine deletes itself at a final state; one that
                     # couldn't (it powered off instead) still has a disk billing.
@@ -1204,6 +1216,9 @@ def cleanup(ctx: Ctx, yes: bool = False, ask=input) -> int:
     s = ctx.s
     inst = gce.find_instance(ctx.gcloud, s.instance_name)
     if inst is not None:
+        only = (read_json(ctx.store, STATE) or {}).get(UNSENT)
+        if only:
+            ctx.out(f"  {inst['name']}'s disk has the ONLY copy of {', '.join(only)}")
         if not yes:
             a = ask(f"Delete machine {inst['name']} ({inst['zone']}) and its disk? The bucket "
                     f"and its checkpoints are kept. [y/N] ")
