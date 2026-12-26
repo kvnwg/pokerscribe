@@ -158,7 +158,7 @@ Points 1 to 4 are text and a small patch. With them, and with 5 and 6 coming out
 
 BR6 can't sit against a bot that thinks. But one thing helps a lot: **the thinker is the file before the flop and in pots of three. New holes can only be where it thinks,** after the flop in pots of two. In this order:
 
-1. **The perfect opponent at real spots. This first, about ten hours.**
+1. **The perfect opponent at real spots. This first, about ten hours.** *(Built since, and it has passed its own test: `holes/README.md`, with measured times in place of the guesses below.)*
    - Take spots that the bot really reached. Ask it at every place of the rest of the hand what it does with every hand it could hold. Then its play there is written down completely, and the best answer to it can be worked out **exactly**. The engine has that part (`subgame::exploit`).
    - Do the same with the plain file at the same spots. The figure is: how much more does a perfect opponent win from the thinker than from the file?
    - My guess of the price, to be timed first: half a minute a river spot, ten minutes a turn spot. That makes 10,000 river spots in 2 hours and 2,000 turn spots in 8 hours, on ten machines.

@@ -52,7 +52,27 @@ On the river and on the turn, each by itself, with every size:
 
 ## What the test gave
 
-The test is still playing (05:10 UTC).
+**Passed, all four bots as written, on the river at 05:18 UTC and on the turn at 05:36 UTC, 26 December 2026.** bb/100 with one standard error:
+
+| Bot | Street | Deals | Wins more in all, every size | With the file's sizes alone | As written? |
+| --- | --- | --- | --- | --- | --- |
+| `cut2` | River | 100,000 | **+2.71 ± 0.16** | +2.94 ± 0.16 | **Found, at 17 errors** |
+| `shy` | River | 100,000 | **+19.92 ± 0.36** | exactly 0 | **Found, and only by the odd sizes** |
+| `river search` | River | 40,000 | **-30.62 ± 0.78** | -25.58 ± 0.70 | **Not found: far harder to beat than its file** |
+| the file itself | River | 5,000 | exactly 0 | exactly 0 | Yes |
+| `cut2` | Turn, all 48 rivers | 3,000 | **+3.91 ± 0.42** | +4.30 ± 0.43 | Found, at 9 errors |
+| `cut2` | Turn, 8 of the 48 rivers | the same 3,000 | not asked | **+4.46 ± 0.45** | Found, in a twentieth of the time |
+
+- **What it finds on the turn is more than on the river** (3.9 against 2.7), because a hole on the river is still there when he begins on the turn.
+- **For `cut2` the sum has two parts**, because it plays otherwise before the river: his perfect play brings him 3.42 ± 0.15 more on the river, less the 0.71 ± 0.07 that `cut2` wins from copies of its
+  file (forks, 200,000 hands, seed 1,319,415). In the thinker's exam `cut` looks good for exactly that 0.7, and here is what it costs.
+- **Eight rivers instead of 48.** He makes up his mind on four and is paid on four others, and the other way round. So he is never paid for luck he has seen, only a little less than somebody who knows
+  all 48. That holds for bot and file alike, and the difference came out the same here (+4.46 against +4.30 on the same deals).
+- **Smaller than planned:** `river search` got 40,000 deals and the turn 3,000. Both sizes were set for time before anything of those rows was read.
+- **How big this file's holes are:** a perfect opponent on the river wins 33 a hundred more from the lab file than the file itself would in his place, on the turn 48. It is a file of ten card groups a street and
+  short training. `big-tree` should be far better. Search on the river takes nearly all of it away (4.3 are left of 32.2).
+
+**BR6 beside it** (it decides nothing): trained for 60 million hands against the lab file it still loses 7.5 a hundred, so it is nowhere near these holes. Against `cut2`, trained alike, it is still training here.
 
 ### Checks of the arithmetic
 
@@ -65,7 +85,16 @@ The test is still playing (05:10 UTC).
 
 ## The plan for ten free machines
 
-Comes with the times that are being measured.
+Timed on the lab file, with the searcher that the exam would judge, on one machine with 4 cores. `big-tree`'s file is bigger, so I reckon with up to twice as long there. The first machine's first table number will tell.
+
+| What | Deals | Core seconds a deal | Ten machines, lab file | Reckon with |
+| --- | --- | --- | --- | --- |
+| `run.sh river` | 80,000 | 1.9 | 1.1 hours | **1 to 2 hours** |
+| `run.sh turn` (4 and 4 rivers) | 24,000 | being timed (about 7 with the file's sizes, about three times that with every size) | | **about 3 to 6 hours** |
+| `run.sh gain` (what the thinker wins among copies of its file, for `--gain`) | 60,000 hands | 0.3 | 10 minutes | **a quarter of an hour** |
+
+**In this order:** `CHECK=1 run.sh river` and `CHECK=1 run.sh gain` first (`cut2` made from `big-tree`, minutes): if its holes aren't found there, stop and say so. Then `gain`, `river`, `turn` for the thinker.
+Nobody reads before a street is whole. The river alone already gives an answer by the limit above.
 
 ## How to run it
 
@@ -74,4 +103,6 @@ MACHINE=3/10 SEED=... FILE=~/bots/big-tree/strategy.bps CARDS=~/bots/k200 bash d
 python3 docs/research/runs/exam/thinker/holes/read.py thinker docs/research/runs/exam/thinker/holes/rows/thinker-river-*.jsonl --gain MEAN SE
 ```
 
-The searcher under judgement needs the program of `claude/exam-thinker-1` (its options `live` and `streets=flop`). The hole finder builds and runs there unchanged; tried at `adea43cc1`.
+`SEED` and the next number are both used (the second for `gain`): two fresh ones from a registered block.
+
+The searcher under judgement needs the program of `claude/exam-thinker-1` (its options `live` and `streets=flop`). The hole finder builds and runs there unchanged; tried at `adea43cc1` and `8cd4a1116`.
