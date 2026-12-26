@@ -5,11 +5,14 @@
 //! ```text
 //! flop_starts need  --file FILE --tables DIR --who 'NAME[;NAME...]' --hands N --seed N [--read RULES] [--trigger 1] --out LIST
 //! flop_starts build --file FILE --tables DIR --list LIST --deals N --seed N [--cover 1.0] [--threads 4] --out FILE.pfleaf
+//! flop_starts shares --file FILE --tables DIR --list LIST --boards N --seed N [--cover 1.0] [--first N] [--threads 4] --out FILE [--beside FILE.pfleaf]
 //! ```
 //!
 //! `need`: the file at one seat among five of each NAME, and one of them among five of the file. At every decision where the search
 //! would start (its trigger in big blinds), each flop start its solve reads. LIST: "node count" lines, the most asked first.
 //! `build`: tables for the first nodes of LIST that hold `--cover` of what was asked, as `search leaf` builds them.
+//! `shares`: for the patch, only what the flop is worth when both play on by the file ([`search::shares`]); `--first`: at most so many starts;
+//! `--beside`: how far they are from the same starts in leaf tables.
 
 use std::collections::HashMap;
 use std::io;
@@ -44,7 +47,7 @@ fn main() -> Result<(), String> {
             let who = need("--who")?.split(';').map(|n| Ok(search::agents::strategy(n)?.strategy)).collect::<Result<Vec<_>, String>>()?;
             pool.install(|| asked(bp, settings, &who, number("--hands", "100000")? as u64, need("--seed")?.parse().map_err(|_| "--seed: a number")?, out))
         }
-        "build" => pool.install(|| {
+        "build" | "shares" => pool.install(|| {
             let text = std::fs::read_to_string(need("--list")?).map_err(|e| e.to_string())?;
             let all: Vec<(u32, u64)> = text.lines().filter_map(|l| l.split_once(' ')).map(|(n, c)| (n.parse().unwrap(), c.trim().parse().unwrap())).collect();
             let goal = number("--cover", "1")? * all.iter().map(|x| x.1 as f64).sum::<f64>();
@@ -55,7 +58,23 @@ fn main() -> Result<(), String> {
                     nodes.push(n);
                 }
             }
+            nodes.truncate(number("--first", "1e9")? as usize);
             nodes.sort_unstable();
+            if job == "shares" {
+                let (leaves, from) = (TableLeaves::new(&bp, Start::Flop), std::time::Instant::now());
+                eprintln!("{} flop starts of {} in pots of two", nodes.len(), leaves.leaves().len());
+                let boards = number("--boards", "500")? as u64;
+                let made = search::shares::shares(&leaves, &nodes, boards, need("--seed")?.parse().map_err(|_| "--seed: a number")?, |n| {
+                    if n % (boards / 10).max(1) == 0 {
+                        eprintln!("{n} boards, {:.0} s", from.elapsed().as_secs_f64());
+                    }
+                });
+                println!("{} flop starts, {boards} boards, {:.0} s", made.nodes.len(), from.elapsed().as_secs_f64());
+                if let Some(other) = args.get("--beside") {
+                    beside(&made, &LeafTables::load(Path::new(other)).map_err(|e| e.to_string())?);
+                }
+                return made.save(out).map_err(|e| e.to_string());
+            }
             let game = Some_ { all: TableLeaves::new(&bp, Start::Flop), nodes };
             eprintln!("{} flop starts of {} in pots of two", game.nodes.len(), game.all.leaves().len());
             let config = BuildConfig { deals: number("--deals", "1000000")? as u64, seed: need("--seed")?.parse().map_err(|_| "--seed: a number")?, start: Start::Flop, ..Default::default() };
@@ -67,6 +86,30 @@ fn main() -> Result<(), String> {
         }),
         _ => Err("need or build".into()),
     }
+}
+
+/// How far apart two tables of the same start are, over all cells by how often they are dealt.
+fn beside(made: &search::shares::Shares, tables: &LeafTables) {
+    let pairs = &search::preflop::class_tables().pairs;
+    let (mut all, mut n) = ([0.0f64; 3], 0.0);
+    for &node in &made.nodes {
+        let (Some(a), Some(b)) = (made.node(node), tables.node(node)) else { continue };
+        let (mut one, mut weight) = ([0.0f64; 3], 0.0);
+        let mut rows = vec![(0.0, 0.0); 169];
+        for (cell, w) in pairs.iter().enumerate() {
+            let d = f64::from(a[cell] - b.get(cell / 169, cell % 169, 0));
+            (one[0], one[1], weight) = (one[0] + w * d, one[1] + w * d * d, weight + w);
+            rows[cell / 169].0 += w * d;
+            rows[cell / 169].1 += w;
+        }
+        one[2] = rows.iter().map(|r| r.1 * (r.0 / r.1) * (r.0 / r.1)).sum::<f64>();
+        all.iter_mut().zip(one).for_each(|(s, x)| *s += x / weight);
+        n += 1.0;
+    }
+    println!(
+        "beside {n} leaf tables, in pots: mean {:+.4}, a pair of hands {:.4}, a hand against any other {:.4} (roots of mean squares)",
+        all[0] / n, (all[1] / n).sqrt(), (all[2] / n).sqrt()
+    );
 }
 
 /// Some of the flop starts.

@@ -12,7 +12,7 @@
 //! hands have one of ours among five foreign ones, half have one foreign one among five of ours.
 //!
 //! **How.** Counterfactual regret minimization with sampled deals: for one seat every move is tried, with all 169 starting hands at once,
-//! for the others one move is drawn. A flop with two players is worth what the leaf tables say ([`Tables`], hand against hand, the file
+//! for the others one move is drawn. A flop with two players is worth what tables made beforehand say ([`Tables`], hand against hand, the file
 //! playing on). A flop with more players, or one without a table, is worth what such flops were worth so far ([`Seen`]): the file plays
 //! each of them out once. Later rounds count for more, in proportion.
 //!
@@ -34,10 +34,9 @@ use blueprint::TableBlueprint;
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, EvalRanker, State, Street};
 
-use crate::leaf::LeafTables;
 use crate::preflop::{class_tables, CLASSES};
 use crate::real::{config, rebuild};
-use crate::solve::leaf_table_key;
+use crate::shares::Shares;
 use crate::street::pot_seats;
 
 /// Names of a file with a patch: `patched:FILE|PATCH`.
@@ -291,17 +290,17 @@ pub trait Starts: Send + Sync {
     }
 }
 
-/// [`Starts`] from leaf tables ([`crate::table_leaf`]), a flop start read as the search before the flop reads it.
+/// [`Starts`] from tables made beforehand ([`crate::shares`]), a flop start read as the search before the flop reads it.
 pub struct Tables<B> {
     pub bp: TableBlueprint<B>,
-    pub tables: Vec<LeafTables>,
+    pub tables: Vec<Shares>,
     /// The starts that no table has, and how often one was asked for.
     pub missing: Mutex<HashMap<u32, u64>>,
     known: Mutex<HashMap<Vec<(u32, u64)>, Arc<Vec<f32>>>>,
 }
 
 impl<B: Bucketer + Send + Sync> Tables<B> {
-    pub fn new(bp: TableBlueprint<B>, tables: Vec<LeafTables>) -> Tables<B> {
+    pub fn new(bp: TableBlueprint<B>, tables: Vec<Shares>) -> Tables<B> {
         Tables { bp, tables, missing: Mutex::default(), known: Mutex::default() }
     }
 }
@@ -309,7 +308,7 @@ impl<B: Bucketer + Send + Sync> Tables<B> {
 impl<B: Bucketer + Send + Sync> Starts for Tables<B> {
     fn shares(&self, state: &State, seat: usize) -> Option<Arc<Vec<f32>>> {
         let readings = self.bp.decision_points_mapped(&PublicState::new(state));
-        let find = |node: u32| self.tables.iter().find_map(|t| t.node(leaf_table_key(&self.bp, t, node)));
+        let find = |node: u32| self.tables.iter().find_map(|t| t.node(node));
         let absent: Vec<u32> = readings.iter().map(|r| r.0).filter(|&n| find(n).is_none()).collect();
         if readings.is_empty() || !absent.is_empty() {
             let mut missing = self.missing.lock().unwrap();
@@ -329,7 +328,7 @@ impl<B: Bucketer + Send + Sync> Starts for Tables<B> {
             for (i, x) in out.iter_mut().enumerate() {
                 let (mine, theirs) = (i / CLASSES, i % CLASSES);
                 // The tables hold the share of the seat that acts first.
-                let share = if first { table.get(mine, theirs, 0) } else { 1.0 - table.get(theirs, mine, 0) };
+                let share = if first { table[mine * CLASSES + theirs] } else { 1.0 - table[theirs * CLASSES + mine] };
                 *x += (p / all) as f32 * share;
             }
         }

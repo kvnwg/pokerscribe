@@ -86,6 +86,7 @@ pub mod runs;
 pub mod seat6;
 pub mod serve;
 pub mod six;
+pub mod shares;
 pub mod solve;
 pub mod street;
 pub mod table;

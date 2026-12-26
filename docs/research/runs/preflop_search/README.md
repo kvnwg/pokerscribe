@@ -145,6 +145,21 @@ The search before the flop needs the value of every flop start it can reach. Two
 
 The first one's mistake was again luck: 241,000 kinds of flop with about 112 hands each, and a learner that picks the best of many shaky figures picks the lucky ones. It called too much, and each added call cost 0.9 big blinds.
 
+## Part 5. The real file
+
+**What changes, written before any counted hand with it (26 December 2026, 01:49 UTC).** The manager's word of 00:46: the census makes the patch the candidate, the search stays as an arm that explains, and the file is now our real best one, `big-tree` in its small form (sha256 `05a2ae68...`, 0.99 GB, not one number changed), with the 200 card groups it was trained on. The rule of part 3 stays as it is, but for this:
+
+| | Part 3, the lab | Now |
+| --- | --- | --- |
+| The file, and the plain player | `mwi-1` | **`big-tree`** |
+| The candidate | The search and the patch | **The patch alone.** The search is read among F with the lab file, to explain |
+| The sizes it knows | | An open to 2 (one more for each limper), a re-raise to 4.3 times, a third raise to 3 times: the outside bot's usual ones are 2, about 4.4 times and about 3.2 times (`../outside_bot/WHERE.md`: 67%, 89% and 94% of its raises there). **Large opens stay out** |
+| What there is to win | What `knows` wins among F | What the outside bot's own answers win: +1.26 ± 0.07 for all of its play before the flop, +1.19 ± 0.23 among five of it for the part after a foreign size |
+| The judge for question 1 | F | **The outside bot's file,** five of it and one of it, on a machine that has it. F first, as a check here: not behind by 2 errors |
+| Its seeds | | The flop's worth 1,319,009, the patch 1,319,010; the tables' seeds as before, for `big-tree` has played none of them |
+
+**How long it trains** is read on practice cards only (1,319,031 to 1,319,040): the patch is saved on the way, and it is long enough when twice the time brings nothing that the instrument sees.
+
 ## Seeds
 
 Block 1,319,001 to 1,319,040, "preflop-search", in `docs/research/seeds.json`, registered before the first counted hand.
@@ -155,6 +170,7 @@ Block 1,319,001 to 1,319,040, "preflop-search", in `docs/research/seeds.json`, r
 | 1,319,003 and 1,319,004 | a second stranger, if there is time |
 | 1,319,005 and 1,319,006 | the leaf tables, and which of them are needed |
 | 1,319,007 and 1,319,008 | the patches |
+| 1,319,009 and 1,319,010 | `big-tree`: the flop's worth, and its patch |
 | 1,319,011 and 1,319,012 | the census |
 | 1,319,021 and 1,319,022 | the match among F, and again |
 | 1,319,023 | among copies |

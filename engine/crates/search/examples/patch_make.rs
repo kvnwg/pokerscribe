@@ -2,11 +2,11 @@
 //!
 //! ```text
 //! patch_make --file NAME --foreign MENU --seed N --out FILE [--ours six-mwi] [--ranges learned|ours] [--minutes 60] [--rounds N]
-//!       [--threads 4] [--least 100] [--report 5] [--foreign-out FILE] [--starts FILE --cards DIR --leaf FILE[,FILE...] [--missing LIST]]
+//!       [--threads 4] [--least 100] [--report 5] [--foreign-out FILE] [--starts FILE --cards DIR --shares FILE[,FILE...] [--missing LIST]]
 //! ```
 //! A JSON line every `--report` minutes, where it also saves the patch as it stands. A line where the moves were tried fewer than `--least` times isn't in it.
-//! `--starts`: the strategy file itself, with its card tables and its preflop leaf tables, for flops with two players. `--missing`: the starts that
-//! no table has and how often one was asked for since the last report, as `flop_starts build --list` reads them.
+//! `--starts`: the strategy file itself, with its card tables and its tables of what a flop is worth (`flop_starts shares`), for flops with two players. `--missing`: the starts that
+//! no table has and how often one was asked for since the last report, as `flop_starts shares --list` reads them.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -14,8 +14,8 @@ use std::sync::{atomic::Ordering::Relaxed, Arc};
 use std::time::{Duration, Instant};
 
 use blueprint::{Load, ReadRules, TableBlueprint};
-use search::leaf::LeafTables;
 use search::patch::{Maker, Ranges, Tables};
+use search::shares::Shares;
 use serde_json::json;
 
 fn main() -> Result<(), String> {
@@ -37,7 +37,7 @@ fn main() -> Result<(), String> {
         Some(file) => {
             let read = ReadRules::parse("never-all-in+near-all-in")?;
             let bp = TableBlueprint::open(Path::new(file), Some(Path::new(need("--cards")?)), Load::Map).map_err(|e| e.to_string())?.with_read_rules(read);
-            let leaf = need("--leaf")?.split(',').filter(|f| !f.is_empty()).map(|f| LeafTables::load(Path::new(f)).map_err(|e| format!("{f}: {e}")));
+            let leaf = need("--shares")?.split(',').filter(|f| !f.is_empty()).map(|f| Shares::load(Path::new(f)).map_err(|e| format!("{f}: {e}")));
             Some(Arc::new(Tables::new(bp, leaf.collect::<Result<Vec<_>, _>>()?)))
         }
         None => None,
