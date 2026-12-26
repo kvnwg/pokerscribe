@@ -45,8 +45,10 @@ use crate::game::Game;
 use crate::mccfr::{Core, Places, Worker};
 use crate::rng::Rng;
 
-/// Buckets a decision point can have: a bucket is a byte.
+/// Places in a row, each a byte: a round's buckets with all the hands, the buckets the hands fall into with some of them.
 pub const ROW: usize = 256;
+/// Buckets a round can have when at most [`ROW`] hands play a deal. With all the hands it is [`ROW`].
+pub const MAX_BUCKETS: usize = u16::MAX as usize;
 /// Hands a player can hold in one deal: 990 in hold'em with two players.
 pub const MAX_HANDS: usize = 4 * ROW;
 /// Betting rounds a game can have.
@@ -101,7 +103,7 @@ pub trait HandGame: Game + Sync {
     /// traversing player.
     type Deal: Default + Send + Sync + 'static;
 
-    /// Buckets in a betting round, at most [`ROW`].
+    /// Buckets in a betting round, at most [`ROW`], or [`MAX_BUCKETS`] with few hands a deal ([`fits`]).
     fn buckets(&self, round: usize) -> usize;
 
     /// The first decision point.
@@ -122,7 +124,7 @@ pub trait HandGame: Game + Sync {
 
     /// The bucket of each of `player`'s hands in `round`, `out` being as long as there are
     /// hands. Called at most once a round for each deal.
-    fn hand_buckets(&self, deal: &Self::Deal, round: usize, out: &mut [u8]);
+    fn hand_buckets(&self, deal: &Self::Deal, round: usize, out: &mut [u16]);
 
     /// The bucket of another player's hand in `round`.
     fn other_bucket(&self, deal: &Self::Deal, seat: usize, round: usize) -> usize;
@@ -150,26 +152,32 @@ pub fn draw_hands(hands: usize, keep: usize, rng: &mut Rng, mut swap: impl FnMut
     }
 }
 
-/// Whether the traversal can run `game` with `layout`: rows of at most [`ROW`] buckets, and
-/// no more actions, players or rounds than it has room for.
-pub fn fits<G: HandGame>(game: &G, layout: &DenseLayout) -> Result<(), String> {
+/// Whether the traversal can run `game` with `layout` and `hands` hands a deal (`None`: all): rows of at most [`ROW`] places,
+/// and no more actions, players or rounds than it has room for.
+pub fn fits<G: HandGame>(game: &G, layout: &DenseLayout, hands: Option<u32>) -> Result<(), String> {
     let seats = game.num_players();
     if seats > MAX_SEATS {
         return Err(format!(
             "{seats} players, and the every-hand traversal takes {MAX_SEATS}"
         ));
     }
+    let most = if hands.is_some_and(|k| k as usize <= ROW) { MAX_BUCKETS } else { ROW };
     for g in 0..layout.groups() {
         let group = layout.group(g);
-        if group.sets > ROW as u64 || group.actions > MAX_ACTIONS {
+        if group.sets > most as u64 || group.actions > MAX_ACTIONS {
             return Err(format!(
                 "decision point {g} has {} buckets and {} actions: the every-hand traversal \
-                 takes at most {ROW} and {MAX_ACTIONS}",
+                 takes at most {most} and {MAX_ACTIONS} with {hands:?} hands a deal",
                 group.sets, group.actions
             ));
         }
     }
     Ok(())
+}
+
+/// Whether a round of `layout` has more buckets than a row has places.
+pub(crate) fn wide(layout: &DenseLayout) -> bool {
+    (0..layout.groups()).any(|g| layout.group(g).sets > ROW as u64)
 }
 
 /// How the threads of an every-hand run share the rows that all of them want. One thread alone
@@ -337,8 +345,14 @@ struct Round {
     /// Places in use.
     places: usize,
     /// With some of the hands: the bucket at each place.
-    of: [u8; ROW],
+    of: [u16; ROW],
+    /// Each hand's bucket, and each bucket's place while they are sorted ([`NONE`] otherwise).
+    wide: [u16; MAX_HANDS],
+    place: Vec<u16>,
 }
+
+/// No place yet.
+const NONE: u16 = u16::MAX;
 
 /// The hands against one rank to beat.
 struct Cut {
@@ -372,6 +386,8 @@ impl<D: Default> Scratch<D> {
                     count: [0.0; ROW],
                     places: 0,
                     of: [0; ROW],
+                    wide: [0; MAX_HANDS],
+                    place: Vec::new(),
                 })
                 .collect(),
             ranks: vec![0; MAX_HANDS],
@@ -399,17 +415,20 @@ pub(crate) struct EveryHand<G: Game> {
     pub locks: Locks,
     /// [`Sharing::merge_every`].
     pub merge_every: u32,
+    /// Some round has more buckets than a row has places.
+    pub wide: bool,
     pub tremble: Option<Tremble>,
     /// An `Arc<dyn Visitors<G>>`, seen by [`iteration_with_visitors`] only.
     pub visitors: Option<Box<dyn Any + Send + Sync>>,
 }
 
 impl<G: HandGame> EveryHand<G> {
-    pub fn new() -> Self {
+    pub fn new(wide: bool) -> Self {
         EveryHand {
             iteration: iteration::<G>,
             locks: Locks::new(false),
             merge_every: 0,
+            wide,
             tremble: None,
             visitors: None,
         }
@@ -492,12 +511,15 @@ fn round<G: HandGame>(core: &Core<G>, w: &mut Worker, mut visiting: Option<&mut 
         let s = &mut *scratch;
         let mut hands = core.game.deal_others(&mut s.deal, player, &mut w.rng);
         assert!(hands <= MAX_HANDS, "at most {MAX_HANDS} hands");
+        let every = core.every_hand.as_ref().expect("an every-hand run");
         let keep = core.cfg.hands_per_deal.map_or(hands, |k| k as usize);
         let some = keep < hands;
         if some {
             core.game.keep_hands(&mut s.deal, hands, keep, &mut w.rng);
             hands = keep;
         }
+        // More buckets than a row has places: the few hands there are take the places, all of them or not.
+        let some = some || every.wide;
         s.rounds.iter_mut().for_each(|r| r.ready = false);
         let visitors = match &mut visiting {
             None => 0,
@@ -506,7 +528,6 @@ fn round<G: HandGame>(core: &Core<G>, w: &mut Worker, mut visiting: Option<&mut 
         let Places::Dense(layout) = &core.places else {
             unreachable!("every-hand runs have the dense layout");
         };
-        let every = core.every_hand.as_ref().expect("an every-hand run");
         let together = core.cfg.threads > 1;
         let mut t = Traversal {
             game: &core.game,
@@ -654,24 +675,29 @@ impl<G: HandGame> Traversal<'_, G> {
             return;
         }
         r.ready = true;
-        let bucket = &mut r.bucket[..self.hands];
-        self.game.hand_buckets(self.deal, round, bucket);
+        let (bucket, wide) = (&mut r.bucket[..self.hands], &mut r.wide[..self.hands]);
+        self.game.hand_buckets(self.deal, round, wide);
         if self.some {
-            const NONE: u16 = u16::MAX;
-            let mut place = [NONE; ROW];
+            r.place.resize(self.game.buckets(round), NONE);
             r.places = 0;
-            for b in bucket {
-                let p = &mut place[*b as usize];
+            for (b, &wide) in bucket.iter_mut().zip(wide.iter()) {
+                let p = &mut r.place[wide as usize];
                 if *p == NONE {
                     *p = r.places as u16;
-                    r.of[r.places] = *b;
+                    r.of[r.places] = wide;
                     r.count[r.places] = 0.0;
                     r.places += 1;
                 }
                 *b = *p as u8;
                 r.count[*b as usize] += 1.0;
             }
+            for &wide in &r.of[..r.places] {
+                r.place[wide as usize] = NONE;
+            }
             return;
+        }
+        for (b, &wide) in bucket.iter_mut().zip(wide.iter()) {
+            *b = wide as u8;
         }
         r.places = self.game.buckets(round);
         let ones = [1.0; MAX_HANDS];

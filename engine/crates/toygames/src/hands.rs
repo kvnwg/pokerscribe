@@ -227,9 +227,9 @@ impl<G: ToyCards> HandGame for Toy<G> {
         deal.hands.truncate(keep);
     }
 
-    fn hand_buckets(&self, deal: &ToyDeal, round: usize, out: &mut [u8]) {
+    fn hand_buckets(&self, deal: &ToyDeal, round: usize, out: &mut [u16]) {
         for (b, &card) in out.iter_mut().zip(&deal.hands) {
-            *b = self.bucket(card, deal.public, round) as u8;
+            *b = self.bucket(card, deal.public, round) as u16;
         }
     }
 
