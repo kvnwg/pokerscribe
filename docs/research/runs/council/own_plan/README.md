@@ -152,7 +152,7 @@ The others: `PART=amateur`, `PART=learned`, `PART=folk`, `PART=strong`, `PART=tr
 
 **Most useful first:** `trick`, `formula`, `amateur`, then `folk`, `learned`, `strong`, and `live` last.
 
-**Who has what (26 December, 10:47 UTC):** `trick` was played on the machine of `claude/cheaper-safety-1` from 08:53 on, with a pause for the river: slots 0 to 8 are whole. Since 10:42 that machine plays the exam of the bot that thinks, about 3 hours. Then it goes on with slots 9 to 15 and the ways of paying, then `formula`. Nothing is read. A free machine can take `PART=trick FROM=9 TO=16`, or any other table.
+**Who has what (26 December, 11:09 UTC):** `trick`: slots 0 to 8 on the machine of `claude/cheaper-safety-1`, whole and packed unread (`rows/trick/`); slots 9 to 15 and the ways of paying on `claude/gifted-hypatia-gvgjrh`. `amateur` and `formula` on `claude/shared-tree-1`. `learned`, `folk` and `strong` go to the first machines that are free after the exam of the bot that thinks. The first look is read when `trick`, `amateur` and `formula` are whole, at about 13:00 UTC.
 
 ## The rule, written before any counted hand
 
