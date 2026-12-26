@@ -1,5 +1,7 @@
 # The yardstick: a bot by Pluribus's published recipe, on our own best file
 
+**This is not Pluribus.** The yardstick is our own best file with Pluribus's published recipe of thinking on top. Nobody outside its makers can play against the real one, so what these pages say about it is an estimate with a wide error.
+
 Started on 26 December 2026, 01:08 UTC. $0, free machines. Nothing here adopts a version, changes a gate or starts anything paid. ± is one standard error, wins are bb/100 (big blinds per 100 hands).
 
 **The questions:** how much stronger is our thinking bot, and later the whole bot, than a bot that thinks by Pluribus's published recipe on the same file? And what separates that bot from the real Pluribus?
