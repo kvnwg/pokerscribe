@@ -361,6 +361,7 @@ fn patched_file(name: &str) -> Option<Result<(Arc<crate::patch::Patched>, Option
         let (file, patch) = rest.rsplit_once('|').ok_or("patched:FILE|PATCH")?;
         let patch = crate::patch::Patch::open(patch)?;
         let file = strategy(file)?;
+        file.table.as_ref().map_or(Ok(()), |f| patch.fits(f.game().menus()))?;
         Ok((Arc::new(crate::patch::Patched { file: file.strategy, patch }), file.table, file.ante))
     };
     Some(open().map_err(|e: String| format!("{name}: {e}")))
@@ -585,6 +586,10 @@ pub(crate) fn without_patch(rest: &str) -> (String, Option<&str>) {
 fn council_on(named: &council::agent::Named<'_>, patch: Option<&str>) -> Result<council::agent::Council, String> {
     let Some(patch) = patch else { return named.open() };
     let patch = crate::patch::Patch::open(patch)?;
+    // The outside bot's file has no such header.
+    if let Some(spec) = blueprint::TableBlueprint::spec_of(named.file).ok().flatten() {
+        patch.fits(&spec.menus()?)?;
+    }
     named.open_on(Arc::new(crate::patch::Patched::<dyn council::File> { file: named.open_file()?, patch }))
 }
 

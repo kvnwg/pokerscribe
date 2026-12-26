@@ -188,6 +188,16 @@ impl Patch {
         Ok(patch)
     }
 
+    /// Whether a file with these menus bets the sizes before the flop that the patch was made for. On another file its answers would be read at the wrong
+    /// places, and nothing would show it.
+    pub fn fits(&self, file: &TableMenus) -> Result<(), String> {
+        let before = |m: &TableMenus| (m.heads_up[0].clone(), m.multiway[0].clone(), m.opens.clone());
+        if before(&self.menus[0]) == before(file) {
+            return Ok(());
+        }
+        Err(format!("the patch was made for another file: its own sizes before the flop are those of {}", self.ours))
+    }
+
     /// The patch for big raises only: it answers once another seat has raised to at least `times` the largest size of ours there, all in left out.
     pub fn from(mut self, times: f64) -> Patch {
         self.from = Some(times);
