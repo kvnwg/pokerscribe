@@ -367,11 +367,11 @@
    "name": "council-own-plan",
    "worth": "big",
    "what": "The council imagines us playing on by four simple plans; let our own file be a fifth",
-   "figure": "The fifth plan (our own file in the council's picture) stopped at the first look on 26 December, 13:20 UTC: at the price its safety asks for, 0.09, it loses 1.09 ± 0.46 to today's bot. The new gate for raises after the flop, about 2.3 per 100 hands in the lab, keeps today's price of 0.06; the last tables (learned, folk, strong) are being played for it",
+   "figure": "No, twice (26 December, 14:01 UTC). The new gate for raises after the flop: +0.35 ± 0.37 at the weak tables where 2.5 errors are asked, and 2.70 ± 0.93 behind at amateurs. The fifth plan: 1.09 ± 0.46 behind at the price its safety asks for. Today's council stays",
    "where": "docs/research/runs/council/own_plan/README.md",
-   "state": "running",
+   "state": "done",
    "waits_for": [],
-   "who": "claude/cheaper-safety-1 reads it; six machines play the last shares"
+   "who": "read on 26 December, 14:01 UTC, by claude/cheaper-safety-1"
   },
   {
    "name": "opponents-who-adapt",

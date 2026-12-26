@@ -21,7 +21,9 @@ The second change: when our book says "call" and we have a good hand, a raise is
 
 Two questions, for each change: do we win more that way? And can somebody who knows all this fool us more easily?
 
-**What came out for the first change:** our own book in the picture does help a little. But a clever cheat could then fool us a tiny bit more, so our rule says the council must pay more for each hand it plays. Then it plays less often, and we win less than before. So we leave the first change out. The second one is still being played.
+**What came out for the first change:** our own book in the picture does help a little. But a clever cheat could then fool us a tiny bit more, so our rule says the council must pay more for each hand it plays. Then it plays less often, and we win less than before. So we leave the first change out.
+
+**And for the second:** the extra raises win against some players and lose against others. In the end it's about even, and against one kind of player we clearly win less. So we leave that out too. Our bot stays as it is, and now we know that these two ideas don't make it better.
 
 ## Why
 
@@ -249,7 +251,7 @@ What would be a new question, and not this one: a safer way to pay for the fifth
 
 ## The whole answer, read once (26 December 2026, 14:01 UTC): the new gate for raises doesn't pass
 
-400 sessions of 300 hands at each table, all paired, played on ten machines. Less today's bot, bb/100, the judged line in bold:
+400 sessions of 300 hands at each table, all paired, played on eight machines. Less today's bot, bb/100, the judged line in bold:
 
 | | `formula` | `amateur` | `learned` | `folk` | **Mean of the four** | Copies | Outside bot |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -266,6 +268,30 @@ The rule's three points, word for word:
 3. **Among strong players: yes.** Two errors off, nothing is under -0.33.
 
 **So the new gate stops: the raises that won in old rows don't win enough here.** It fails point 2 twice, by the mean and by `amateur`. The exam needs no line for it. Today's council stays as it is.
+
+### Why, looked at after the answer (it decides nothing)
+
+**There are more such raises than in the old rows, but each is worth half as much, and part of the gain is lost elsewhere.** Raises after the flop where the file calls (`read.py bets FOLDER C "gate 0.06"`), bb/100:
+
+| | `formula` | `amateur` | `learned` | `folk` | Mean | Blinds a raise | Raises |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Both councils make them | +1.36 ± 0.39 | +1.39 ± 0.46 | +0.55 ± 0.23 | +2.02 ± 0.32 | +1.33 ± 0.18 | +6.03 ± 0.77 | 1,058 |
+| **Only the new gate makes them** | +2.31 ± 0.57 | **-0.81 ± 0.62** | +0.31 ± 0.28 | +4.59 ± 0.70 | **+1.60 ± 0.28** | **+2.63 ± 0.46** | 2,914 |
+| Only today's council makes them | +0.34 ± 0.18 | +0.53 ± 0.25 | +0.08 ± 0.05 | +0.49 ± 0.16 | +0.36 ± 0.09 | +8.97 ± 2.09 | 193 |
+
+- **In the old rows such a raise won 5.8 ± 1.1 blinds, here 2.6 ± 0.5.** The old rows were where the idea was found, so some of that was luck.
+- **The new raises bring 1.2 net, but the whole council gains only 0.35.** The other 0.9 goes missing at the council's other moves, 0.7 of it where the file folds (`read.py where`). That fits hands that went another way after a raise, so that a later good spot didn't come. It isn't taken apart further here.
+- **It depends on who sits there.** At `folk` (made of single real people) the gate is ahead by 2.94 ± 0.82, at `amateur` behind by 2.70 ± 0.93. The old rows had said the same about `amateur` (-1.0 ± 1.1 blinds a raise). A gate that wins from some players what it loses to others isn't a better bot, because we don't know who comes.
+- **At 0.09 and 0.13 the new gate loses at the weak tables** (-1.14 ± 0.40 and -2.64 ± 0.43), as the fifth plan did at the look: a dearer council plays less often.
+
+**The attacker at five live councils** (`live`, 40 sessions, explains only): from the new gate he wins +1.2 ± 2.1 bb/100 more than from today's bot, from the fifth plan +2.3 ± 2.2 more. No difference can be shown, which agrees with the price step.
+
+**Read it again from this repository:** every share lies in `rows/`. Unpack each into a folder of its own under one folder, all shares of `trick` into `trick`:
+
+```
+cd docs/research/runs/council/own_plan; A=$(mktemp -d); for f in rows/*/rows.tar.xz; do n=$(basename $(dirname $f)); d=$A/${n/#trick*/trick}; mkdir -p $d; tar xJf $f -C $d; done
+python read.py price $A; python read.py look $A 0.09; python read.py rule $A gate 0.06; python read.py live $A
+```
 
 ## What each choice may cost (safeguard 1)
 
