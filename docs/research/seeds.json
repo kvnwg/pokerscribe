@@ -1306,7 +1306,7 @@
       "name": "search-speed",
       "milestone": "later",
       "seeds": [1319781, 1319790],
-      "use": "Making the search on the flop, turn and river faster with the same answers (docs/research/runs/search_speed/README.md, $0): 1,319,781 the hands on which the old and the new engine must answer the same, 1,319,782 the hands of the clock, 1,319,790 practice and the profile, never counted; the rest held. All hands are six copies of the lab's small file; no match is played and no version is judged. Given by the manager on 26 December, before any of them is used.",
+      "use": "Making the search on the flop, turn and river faster with the same answers (docs/research/runs/search_speed/README.md, $0): 1,319,781 the hands on which the old and the new engine must answer the same, 1,319,782 the hands of the clock, 1,319,783 the hands for the river alone, 1,319,790 practice and the profile, never counted; the rest held. All hands are six copies of the lab's small file; no match is played and no version is judged. Given by the manager on 26 December, before any of them is used.",
       "registered_in": "docs/research/runs/search_speed/README.md",
       "date": "2026-12-26"
     },
@@ -1316,6 +1316,14 @@
       "seeds": [1319791, 1319820],
       "use": "THE SECOND EXAM OF A BOT THAT THINKS, judging (docs/research/runs/exam/thinker/D.md, $0): the deals, one seed for each part. Its weak players are 1,316,727 (test 1) and 1,316,728 (test 2) of the range exam-judging, the next free ones. Nobody opens them before. The row beside the exam meets the folk's open people of 1,317,857 again.",
       "registered_in": "docs/research/runs/exam/thinker/D.md",
+      "date": "2026-12-26"
+    },
+    {
+      "name": "five-finer-cards",
+      "milestone": "later",
+      "seeds": [1319821, 1319840],
+      "use": "Which finer cards the shared tree five should get at full size, tried on a small tree with the real card groups (claude/shared-tree-1, $0): 1,319,821 to 828 the trainings, 831 to 838 their games, 840 trials, never counted.",
+      "registered_in": "docs/research/runs/shared_tree/FINER_FIVE.md",
       "date": "2026-12-26"
     }
   ]

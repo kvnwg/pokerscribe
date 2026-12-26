@@ -57,6 +57,8 @@ pub struct Runouts {
     keys: [Vec<[Keys; 2]>; 2],
     /// Each combo's two cards, a bit a card.
     masks: [Vec<u64>; 2],
+    /// By combo of the first player, those of the second one that share a card with it.
+    apart: Vec<Vec<u32>>,
 }
 
 /// The hands of one player on one runout by their groups: hands with the same ones play alike.
@@ -124,8 +126,10 @@ impl Runouts {
             cards.par_iter().map(one).collect()
         });
         let keys = [0, 1].map(|p: usize| hands[p].par_iter().map(|h| [Keys::new(h, false), Keys::new(h, true)]).collect());
-        let masks = combos.map(|list| list.iter().map(|&c| card_mask(&combo_cards(c))).collect());
-        Runouts { combos: combos.map(|c| c.to_vec()), cards, hands, keys, masks }
+        let masks: [Vec<u64>; 2] = combos.map(|list| list.iter().map(|&c| card_mask(&combo_cards(c))).collect());
+        let shares = |&a: &u64| masks[1].iter().enumerate().filter(|(_, &b)| a & b != 0).map(|(j, _)| j as u32).collect();
+        let apart = masks[0].par_iter().map(shares).collect();
+        Runouts { combos: combos.map(|c| c.to_vec()), cards, hands, keys, masks, apart }
     }
 
     pub fn len(&self) -> usize {
@@ -538,7 +542,12 @@ impl Rest {
         let n = on.hands[1].first().map_or(0, Vec::len);
         let (mut out, mut inn, mut paid) = (Vec::new(), Vec::new(), Vec::new());
         let mut held: Vec<Held> = Vec::with_capacity(n);
-        let mut met = vec![(0u32, 0u32); if draw.partners == 0 { n } else { draw.partners }];
+        let (mut strengths, mut codes, mut drawn) = (Vec::with_capacity(n), Vec::with_capacity(n), vec![0u32; draw.partners]);
+        // Many partners: what a hand meets in each of them is looked up in a row made for it.
+        let by_row = draw.partners == 0 || draw.partners >= n / 16;
+        let mut row = vec![APART; n];
+        // One place more than there are partners: a pair that shares a card is written there and forgotten.
+        let mut met = vec![0u32; if draw.partners == 0 { n } else { draw.partners } + 1];
         let (mut place, mut values, mut new) = (Vec::new(), Vec::new(), Vec::new());
         let mut lines = Lines::default();
         for k in first..(first + PIECE).min(on.len()) {
@@ -558,53 +567,71 @@ impl Rest {
             held.extend(on.hands[1][k].iter().zip(&on.masks[1]).zip(&keys[1].of).zip(classes[1]).map(|(((h, &mask), &key), &class)| Held {
                 // Blocked by the board: as if it held every card.
                 mask: if h.0 == NONE { u64::MAX } else { mask },
-                strength: h.2,
-                key: 3 * key,
-                class,
+                strength: h.2 as u32,
+                code: class << 16 | 3 * key,
             }));
+            strengths.clear();
+            strengths.extend(held.iter().map(|g| g.strength));
+            codes.clear();
+            codes.extend(held.iter().map(|g| if g.mask == u64::MAX { APART } else { g.code }));
             let wide = 3 * keys[1].groups.len();
             place.clear();
             place.resize(keys[0].groups.len() * wide, u32::MAX);
             values.clear();
             lines.clear(keys[0].groups.len());
             for (i, h) in on.hands[0][k].iter().enumerate().filter(|(_, h)| h.0 != NONE) {
-                let mask = on.masks[0][i];
+                let (mask, strength) = (on.masks[0][i], h.2 as u32);
+                // Which of the pairs of keys and results it is, and the partner's class.
+                let code = |g: &Held| g.code + (strength >= g.strength) as u32 + (strength > g.strength) as u32;
                 let mut many = 0;
-                let mut meet = |g: &Held| {
-                    met[many] = (g.key + (h.2 >= g.strength) as u32 + (h.2 > g.strength) as u32, g.class);
-                    many += (mask & g.mask == 0) as usize;
-                };
-                if draw.partners == 0 {
-                    for g in &held {
-                        meet(g);
+                partners(&mut rng, n, &mut drawn);
+                if by_row {
+                    for ((to, &code), &other) in row.iter_mut().zip(&codes).zip(&strengths) {
+                        *to = code + (strength >= other) as u32 + (strength > other) as u32;
                     }
-                }
-                for _ in 0..draw.partners {
-                    meet(&held[(rng.next_f64() * n as f64) as usize]);
+                    for &j in &on.apart[i] {
+                        row[j as usize] = APART;
+                    }
+                    let mut meet = |code: u32| {
+                        met[many] = code;
+                        many += (code < APART) as usize;
+                    };
+                    if draw.partners == 0 {
+                        row.iter().for_each(|&code| meet(code));
+                    }
+                    for &j in &drawn {
+                        meet(row[j as usize]);
+                    }
+                } else {
+                    for &j in &drawn {
+                        let g = &held[j as usize];
+                        met[many] = code(g);
+                        many += (mask & g.mask == 0) as usize;
+                    }
                 }
                 let met = &mut met[..many];
                 // Pairs that didn't come up before on these cards.
                 let key = keys[0].of[i] as usize;
                 let places = &mut place[key * wide..][..wide];
                 new.clear();
-                for (pair, _) in met.iter_mut() {
-                    let at = &mut places[*pair as usize];
+                for code in met.iter() {
+                    let at = &mut places[(code & 0xffff) as usize];
                     if *at == u32::MAX {
                         *at = (values.len() + new.len()) as u32;
-                        new.push(*pair);
+                        new.push(code & 0xffff);
                     }
-                    *pair = *at;
                 }
                 if !new.is_empty() {
                     lines.values(key, &out[key * width..][..width], &paid, &new, &mut values);
                 }
-                let row = classes[0][i] as usize * sizes[1];
-                let (sums, counts) = (&mut sum[row * LANES..][..sizes[1] * LANES], &mut count[row..][..sizes[1]]);
-                for &(at, class) in met.iter() {
-                    counts[class as usize] += 1.0;
-                    let to: &mut [f32; LANES] = (&mut sums[class as usize * LANES..][..LANES]).try_into().unwrap();
+                let cells = classes[0][i] as usize * sizes[1];
+                let (sums, counts) = (&mut sum[cells * LANES..][..sizes[1] * LANES], &mut count[cells..][..sizes[1]]);
+                for &code in met.iter() {
+                    let class = (code >> 16) as usize;
+                    counts[class] += 1.0;
+                    let to: &mut [f32; LANES] = (&mut sums[class * LANES..][..LANES]).try_into().unwrap();
                     // Whole, not number by number in place: that keeps it eight at a time.
-                    let (mut s, v) = (*to, &values[at as usize]);
+                    let (mut s, v) = (*to, &values[places[(code & 0xffff) as usize] as usize]);
                     for l in 0..LANES {
                         s[l] += v[l];
                     }
@@ -664,10 +691,30 @@ fn added(on: &Runouts, sizes: [usize; 2], piece: impl Fn(usize) -> (Vec<f32>, Ve
 /// A hand in position on one runout.
 struct Held {
     mask: u64,
-    strength: u16,
-    /// Three times its place among the [`Keys`].
-    key: u32,
-    class: u32,
+    strength: u32,
+    /// Its class, and in the lower half three times its place among the [`Keys`]: both are under 2,000.
+    code: u32,
+}
+
+/// Codes from here on: the two hands can't be there together.
+const APART: u32 = u32::MAX - 2;
+
+/// Draws of `0..n`, each `(rng.next_f64() * n) as usize`.
+#[inline(always)]
+fn partners(rng: &mut Rng, n: usize, out: &mut [u32]) {
+    let mut own = rng.clone();
+    let mut raw = [0u64; 64];
+    for out in out.chunks_mut(64) {
+        for x in &mut raw[..out.len()] {
+            *x = own.next_u64();
+        }
+        for (to, x) in out.iter_mut().zip(&raw) {
+            let x = (x >> 11) as f64 * (1.0 / (1u64 << 53) as f64) * n as f64;
+            // SAFETY: from 0 to `n`, which is at most 1,326.
+            *to = unsafe { x.to_int_unchecked::<i32>() } as u32;
+        }
+    }
+    *rng = own;
 }
 
 /// The chances of the player out of position without the ends it never gets to, for each of its [`Keys`] that was asked for.

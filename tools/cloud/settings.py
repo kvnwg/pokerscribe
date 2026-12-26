@@ -95,6 +95,12 @@ SPEC = {
     "ENGINE_DIR": ("str", os.path.join(REPO, "engine"), "build mode: the Cargo workspace"),
     "TRAINER_CONFIG": ("str", None, "the trainer's --config file (a local path)"),
     "TRAINER_ARGS": ("str", "", "extra trainer arguments, shell-quoted (optional)"),
+    "TRAINER_LAST_ARGS": ("str", "", "once a run is done and all its files are in the bucket, the "
+                                     "trainer runs once more with these arguments behind the "
+                                     "others, for something that is only nice to have: whatever "
+                                     "comes of it, the run ends as done (optional)"),
+    "TRAINER_LAST_MINUTES": ("int", 15, "how long that may take; it never takes the last ten "
+                                        "minutes before the cap"),
     "TRAINER_FILES": ("list", None, "local files or folders the trainer needs (bucket tables, "
                                     "say), put in the bundle and installed on the machine at "
                                     "/opt/pscloud/bundle/files/<name> (optional)"),
@@ -380,6 +386,10 @@ class Settings:
     @property
     def trainer_args(self) -> list[str]:
         return shlex.split(self.values.get("TRAINER_ARGS") or "")
+
+    @property
+    def trainer_last_args(self) -> list[str]:
+        return shlex.split(self.values.get("TRAINER_LAST_ARGS") or "")
 
     def vcpus(self) -> int | None:
         m = re.search(r"-(\d+)(?:-lssd)?$", self.values.get("MACHINE_TYPE") or "")

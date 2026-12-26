@@ -1,0 +1,16 @@
+the real one minus the yardstick (guesses):
+  its book is bigger and trained longer                        +1.50 ±  1.00
+  far more time (a guess, `ten` isn't played)                  +0.70 ±  0.70
+  finer card groups later in the hand                          +0.20 ±  0.20
+  other small differences                                      +0.00 ±  0.30
+  together                                                     +2.40 ±  1.27
+
+ours minus the real one:
+  among strong strangers                                       -1.33 ±  1.74
+      about level; two errors to either side: -4.8 to +2.2
+  face to face                                                 -5.91 ±  1.69
+      ours behind; two errors to either side: -9.3 to -2.5
+  weak tables, thinking alone                                  +0.29 ±  2.21
+      about level; two errors to either side: -4.1 to +4.7
+  weak tables, with the council                               +13.06 ±  2.28
+      ours ahead; two errors to either side: +8.5 to +17.6

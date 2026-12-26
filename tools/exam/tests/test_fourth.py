@@ -314,6 +314,18 @@ def test_the_new_file_sits_alone_against_the_plain_file_and_with_todays_council_
     assert "about 57 less" in MC.other_reading("longer", "big-tree")
 
 
+@pytest.mark.parametrize("both", [False, True])
+def test_our_best_file_and_the_new_one_read_tiny_bets_as_our_best_bot_does(both):
+    cfg = MC.two_councils(made_up=WORDS if both else None, file=FILE)
+    reads = {n: f["read"] for n, f in cfg["files"].items()}
+    assert reads.pop("big-tree") == reads.pop("longer") == MC.READ_NOW == MC.READ + "+tiny-first" and set(reads.values()) == {MC.READ} and set(reads) == {"r-plus", "r4", "second"}
+    assert {t["read"] for t in cfg["trained"].values()} == {MC.READ}
+    # The page of our best bot says the same, and the exams before that day keep their reading.
+    with open(os.path.join(J.ROOT, "docs", "research", "runs", "council", "FROZEN_TINY_FIRST.md"), encoding="utf-8") as f:
+        assert f"&read={MC.READ_NOW}&map=1&" in f.read()
+    assert MC.our_files()["big-tree"]["read"] == MC.READ
+
+
 def test_no_other_version_is_measured_against_the_plain_file():
     def refused(change, words):
         cfg = json.loads(json.dumps(MC.two_councils(made_up=WORDS, file=FILE)))

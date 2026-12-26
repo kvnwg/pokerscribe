@@ -1,0 +1,365 @@
+diff --git a/engine/crates/council/src/agent.rs b/engine/crates/council/src/agent.rs
+index 8a5176432..d339407ba 100644
+--- a/engine/crates/council/src/agent.rs
++++ b/engine/crates/council/src/agent.rs
+@@ -451,7 +451,35 @@ impl Council {
+         followed.follow(s, s.current_player().expect("our turn"));
+     }
+ 
+-    fn answer_each(
++    /// Measurement: [`Council::answered`], and beside it, if [`WANT`] names a move, a [`Note`] on why we fold.
++    fn answer_each(&self, s: &State, asked: &[Asked], followed: &mut Followed, known: &Known<'_>, clock: &Clock) -> Vec<Vec<Action>> {
++        let answers = self.answered(s, asked, followed, known, clock);
++        let Some((theirs, n)) = WANT.take() else { return answers };
++        let fixed = self.options.fixed.as_ref().expect("a fixed council");
++        if answers != [vec![Action::Fold]] {
++            return answers;
++        }
++        let file = &*self.file;
++        let others = Others::at(s, self.asked_of_all(fixed, s, known)).feeling(followed.moods);
++        let prices = self.options.pays.map(|pays| self.prices(pays, s.num_players(), s.current_player().expect("our turn"), known));
++        let unpaid = others.live().iter().filter(|&&p| prices.is_some_and(|x| !known[p].is_some_and(|notes| notes.covers(x[p])))).count();
++        let alike = (0..others.live().len()).filter(|&k| {
++            let (chances, by_file) = others.chances(k, followed, file);
++            !self.unlike_us(known[others.live()[k]], chances.into_iter(), by_file)
++        }).count();
++        let seed = mix(fixed.salt, spot(s));
++        crate::fixed::SAID.with_borrow_mut(|x| x.clear());
++        let free = judge_by(s, &others, &self.say, asked, followed, file, &Weighing::usual(self.options.hedge), seed, clock)[0][0];
++        let said = crate::fixed::SAID.take();
++        let mut tried: Vec<Action> = crate::rule::moves(s).into_iter().filter(|a| *a != Action::Fold).collect();
++        tried.retain(|a| *a != theirs);
++        tried.insert(0, theirs);
++        let worth = crate::fixed::worths(s, &others, self.library.len(), asked[0].hand, &tried, followed, file, mix(seed, 0x3E45), n);
++        NOTE.set(Some(Note { home: asked[0].homes[0], live: others.live().len(), unpaid, alike, free, said, tried, worth }));
++        answers
++    }
++
++    fn answered(
+         &self,
+         s: &State,
+         asked: &[Asked],
+@@ -1032,3 +1060,27 @@ mod tests {
+         }
+     }
+ }
++
++/// Measurement: why we fold at one decision.
++#[derive(Clone, Debug)]
++pub struct Note {
++    /// The file's move.
++    pub home: Action,
++    /// How many are still in; how many of them haven't paid for the hand; how many aren't surely unlike us.
++    pub live: usize,
++    pub unpaid: usize,
++    pub alike: usize,
++    /// What the rule would make with every gate open.
++    pub free: Action,
++    /// Who said no to which move ([`crate::fixed::SAID`]).
++    pub said: Vec<(Action, usize, usize)>,
++    /// The other bot's move first, then the council's own; and [`crate::fixed::worths`] of each.
++    pub tried: Vec<Action>,
++    pub worth: Vec<Vec<[f64; 2]>>,
++}
++
++thread_local! {
++    /// Set before a decision: the move somebody else makes there, and the number of deals.
++    pub static WANT: std::cell::Cell<Option<(Action, usize)>> = const { std::cell::Cell::new(None) };
++    pub static NOTE: std::cell::Cell<Option<Note>> = const { std::cell::Cell::new(None) };
++}
+diff --git a/engine/crates/council/src/deals.rs b/engine/crates/council/src/deals.rs
+index 805210e1d..45c6a6b79 100644
+--- a/engine/crates/council/src/deals.rs
++++ b/engine/crates/council/src/deals.rs
+@@ -175,6 +175,8 @@ pub struct Round<'t, 'a> {
+     pub deal: &'t mut Dealt<'a>,
+     pub ours: &'t mut Ours<'a>,
+     pub file: Option<&'t dyn File>,
++    /// Only we play on by this file; the others are models.
++    pub we: Option<&'t dyn File>,
+     /// Our chips at the end, by [`Way::to`].
+     pub results: &'t mut [i32],
+     pub probs: &'t mut ActionProbs,
+@@ -256,7 +258,7 @@ impl Round<'_, '_> {
+ 
+     /// Fills in what each of `ways` does at `s`.
+     fn next(&mut self, s: &State, ways: &mut [Way], dice: &mut Dice) {
+-        if let Some(file) = self.file {
++        if let Some(file) = self.file.or(self.we) {
+             let u = dice.unit();
+             for w in ways {
+                 self.probs.clear();
+diff --git a/engine/crates/council/src/fixed.rs b/engine/crates/council/src/fixed.rs
+index ae7501e28..6f28f5b4b 100644
+--- a/engine/crates/council/src/fixed.rs
++++ b/engine/crates/council/src/fixed.rs
+@@ -669,7 +669,7 @@ pub fn judge_by<'a>(
+                     }
+                 }
+                 let results = &mut results.chips;
+-                Round { us, deal, ours: &mut ours, file: None, results, probs: &mut probs }.play(&mut ways);
++                Round { us, deal, ours: &mut ours, file: None, we: None, results, probs: &mut probs }.play(&mut ways);
+             });
+             if !agree {
+                 counted.iter_mut().zip(open).for_each(|(all, open)| *all &= open);
+@@ -679,11 +679,14 @@ pub fn judge_by<'a>(
+                 for r in races {
+                     r.others.retain_mut(|(a, least)| {
+                         let (mean, se) = if open[hand] { results.gain(hand, *a, r.home) } else { (f64::MIN, 0.0) };
+-                        if first {
+-                            return mean + 1.5 * se > 0.0;
++                        if !first {
++                            *least = least.min(mean - margin * se);
++                        }
++                        let stays = if first { mean + 1.5 * se > 0.0 } else { *least > 0.0 };
++                        if !stays && hand == 0 {
++                            SAID.with_borrow_mut(|x| x.push((all[*a], second, kind)));
+                         }
+-                        *least = least.min(mean - margin * se);
+-                        *least > 0.0
++                        stays
+                     });
+                 }
+             }
+@@ -740,7 +743,7 @@ pub fn judge_by<'a>(
+                 chips.push(folded);
+             }
+             let results = &mut chips;
+-            Round { us, deal, ours: &mut ours, file: Some(file), results, probs: &mut probs }.play(&mut ways);
++            Round { us, deal, ours: &mut ours, file: Some(file), we: None, results, probs: &mut probs }.play(&mut ways);
+             moves().zip(&chips).for_each(|((hand, a), &x)| safe[hand * all.len() + a] += x as i64);
+         });
+     }
+@@ -752,6 +755,8 @@ pub fn judge_by<'a>(
+                 let worth = (1.0 - hedge) * least + hedge * (value(a) - value(r.home));
+                 if worth > best.0 {
+                     best = (worth, a);
++                } else if hand == 0 && worth <= 0.0 {
++                    SAID.with_borrow_mut(|x| x.push((all[a], 2, 9)));
+                 }
+             }
+             all[best.1]
+@@ -760,3 +765,49 @@ pub fn judge_by<'a>(
+     };
+     (0..count).map(chosen).collect()
+ }
++
++thread_local! {
++    /// Measurement: every move that left the race for the first hand asked about: the move, the look (2: the price of safety), the kind that said no.
++    pub static SAID: std::cell::RefCell<Vec<(Action, usize, usize)>> = const { std::cell::RefCell::new(vec![]) };
++}
++
++/// Measurement: what each of `tried` wins more than folding with `hand`, in chips, by move and kind: if we play on by the best plan (chosen on one half of
++/// the deals and counted on the other), and if we play on by our file. The others are the models.
++#[allow(clippy::too_many_arguments)]
++pub fn worths<'a>(s: &State, others: &'a Others<'a>, kinds: usize, hand: [Card; 2], tried: &[Action], followed: &mut Followed, file: &dyn File, seed: u64, n: usize) -> Vec<Vec<[f64; 2]>> {
++    let (us, clock, folded) = (others.us, Clock::default(), lost(s, others.us) as i32);
++    let (hands, masks) = ([hand], [mask(&hand)]);
++    let mut ours = Ours::new(&hands);
++    let mut probs = lbr::ActionProbs::new();
++    let lines = PLANS.len() + 1;
++    let mut out = vec![vec![]; tried.len()];
++    for kind in 0..kinds {
++        let suspects = &others.of_kind(kind, followed).suspects;
++        let deal = |seed| {
++            dealt(s, &others.live, seed, |k, dice| {
++                let (model, hands) = pick(&suspects[k], dice);
++                (Some(model), hands)
++            })
++            .feeling(others.moods)
++        };
++        let mut stream = Stream { deals: vec![], seed: mix(seed, 1 + kind as u64), deal, clock: &clock, most: 4 * n + MOST };
++        let mut chips = vec![folded; tried.len() * lines * n];
++        each(&mut stream, &masks, &mut [true], &mut [0], n, |deal, with| {
++            let had = with[0].1;
++            let way = |a: usize, plan: usize| Way { hand: 0, plan: plan.min(PLANS.len() - 1) as u8, to: ((a * lines + plan) * n + had) as u32, next: tried[a] };
++            let mut ways: Vec<Way> = (0..tried.len()).flat_map(|a| (0..PLANS.len()).map(move |plan| (a, plan))).map(|(a, plan)| way(a, plan)).collect();
++            Round { us, deal, ours: &mut ours, file: None, we: None, results: &mut chips, probs: &mut probs }.play(&mut ways);
++            let mut ways: Vec<Way> = (0..tried.len()).map(|a| way(a, PLANS.len())).collect();
++            Round { us, deal, ours: &mut ours, file: None, we: Some(file), results: &mut chips, probs: &mut probs }.play(&mut ways);
++        });
++        for (a, out) in out.iter_mut().enumerate() {
++            let half = |line: usize, odd: usize| chips[(a * lines + line) * n..][..n].iter().skip(odd).step_by(2).map(|&x| (x - folded) as f64).sum::<f64>();
++            let fair = |odd: usize| {
++                let best = (0..PLANS.len()).max_by(|&x, &y| half(x, odd).total_cmp(&half(y, odd))).expect("a plan");
++                half(best, 1 - odd)
++            };
++            out.push([(fair(0) + fair(1)) / n as f64, (half(PLANS.len(), 0) + half(PLANS.len(), 1)) / n as f64]);
++        }
++    }
++    out
++}
+diff --git a/engine/crates/folk/examples/why.rs b/engine/crates/folk/examples/why.rs
+new file mode 100644
+index 000000000..55a865038
+--- /dev/null
++++ b/engine/crates/folk/examples/why.rs
+@@ -0,0 +1,168 @@
++//! Measurement: why the council folds hands that another bot plays. `why --at KIND --players N --seed N --sessions N [--first 0] [--deals 400] --week NAME
++//! --ours NAME [--more NAME;NAME...] --out FILE`. Seats, on the same cards: the other bot; ours (watched); ours that enters wherever the other bot does and plays on itself;
++//! then `--more`. FILE gets a row for every fold of ours where the other bot, with the same moves before, plays: see `Row`.
++
++use std::collections::HashMap;
++use std::io::Write;
++use std::sync::{Arc, Mutex};
++
++use arena::{play_sessions, Agent, Player, SessionConfig, SessionSeen, View};
++use blueprint::seat::visible_state;
++use council::agent::{Note, NOTE, WANT};
++use nlhe::{Action, Move, Street};
++
++type Key = (u64, u64);
++
++#[derive(Default)]
++struct Books {
++    theirs: Mutex<HashMap<Key, Vec<Move>>>,
++    notes: Mutex<HashMap<Key, (Note, String)>>,
++    won: Mutex<HashMap<Key, Vec<f64>>>,
++}
++
++/// Ours, watched.
++struct Watched {
++    inner: Box<dyn Player>,
++    books: Arc<Books>,
++    at: Key,
++    deals: usize,
++}
++
++const PLACES: [&str; 6] = ["BTN", "SB", "BB", "UTG", "HJ", "CO"];
++
++impl Player for Watched {
++    fn begin_session(&mut self, session: u64) {
++        self.at = (session, u64::MAX);
++        self.inner.begin_session(session);
++    }
++    fn begin_hand(&mut self, view: &View<'_>) {
++        self.at.1 = self.at.1.wrapping_add(1);
++        self.inner.begin_hand(view);
++    }
++    fn act(&mut self, view: &View<'_>) -> Action {
++        let s = visible_state(view);
++        let past = s.history();
++        let theirs = self.books.theirs.lock().unwrap().get(&self.at).and_then(|h| {
++            let same = h.len() > past.len() && h.iter().zip(past).all(|(a, b)| a.action == b.action);
++            Some(h[..].get(past.len())?).filter(|m| same && m.street == Street::Preflop && m.action != Action::Fold).map(|m| m.action)
++        });
++        WANT.set(theirs.map(|x| (x, self.deals)));
++        let action = self.inner.act(view);
++        WANT.set(None);
++        if let Some(note) = NOTE.take() {
++            let raises = past.iter().filter(|m| matches!(m.action, Action::RaiseTo(_))).count();
++            let calls = past.iter().filter(|m| m.action == Action::Call).count();
++            let place = PLACES[(view.seat() + 6 - s.button()) % 6];
++            let cards: String = view.hole().iter().map(|&c| nlhe::card_string(c)).collect();
++            let before = past.iter().any(|m| m.seat as usize == view.seat());
++            self.books.notes.lock().unwrap().insert(self.at, (note, format!("{place},{raises},{calls},{},{cards}", before as u8)));
++        }
++        action
++    }
++    fn end_hand(&mut self, view: &View<'_>) {
++        self.inner.end_hand(view);
++    }
++}
++
++/// Ours, but where it folds before the flop and the other bot doesn't, the other bot's move is made. Everything after is ours.
++struct Mixed(Box<dyn Player>, Box<dyn Player>);
++
++impl Player for Mixed {
++    fn begin_session(&mut self, session: u64) {
++        self.0.begin_session(session);
++        self.1.begin_session(session);
++    }
++    fn begin_hand(&mut self, view: &View<'_>) {
++        self.0.begin_hand(view);
++        self.1.begin_hand(view);
++    }
++    fn act(&mut self, view: &View<'_>) -> Action {
++        let ours = self.0.act(view);
++        if ours == Action::Fold && visible_state(view).street() == Street::Preflop { self.1.act(view) } else { ours }
++    }
++    fn end_hand(&mut self, view: &View<'_>) {
++        self.0.end_hand(view);
++        self.1.end_hand(view);
++    }
++}
++
++fn word(a: Action) -> String {
++    match a {
++        Action::Fold => "f".into(),
++        Action::Check => "x".into(),
++        Action::Call => "c".into(),
++        Action::RaiseTo(x) => format!("r{x}"),
++    }
++}
++
++fn main() -> Result<(), String> {
++    let flags = blueprint::table_match::parse_flags(&std::env::args().skip(1).collect::<Vec<_>>())?;
++    let get = |k: &str| flags.get(k).cloned().ok_or_else(|| format!("--{k} is needed"));
++    let num = |k: &str, d: Option<u64>| match flags.get(k) {
++        Some(v) => v.parse::<u64>().map_err(|_| format!("--{k} {v}: a number")),
++        None => d.ok_or_else(|| format!("--{k} is needed")),
++    };
++    let books = Arc::new(Books::default());
++    let deals = num("deals", Some(400))? as usize;
++    let week = get("week")?;
++    let bot = outside::seat(week.strip_prefix("outside:").ok_or("--week outside:ADDRESS")?, false)?;
++    let theirs = (bot.make)("the week bot");
++    let ours = search::agents::agent(&get("ours")?, 0, &nlhe::Rake::NONE)?;
++    let watched = {
++        let (ours, books) = (ours.clone(), Arc::clone(&books));
++        Agent::new("ours, watched", move || Box::new(Watched { inner: ours.player(), books: Arc::clone(&books), at: (0, 0), deals }))
++    };
++    let mixed = {
++        let (ours, theirs) = (ours.clone(), theirs.clone());
++        Agent::new("ours, entering with the other", move || Box::new(Mixed(ours.player(), theirs.player())))
++    };
++    let mut arms = vec![theirs, watched, mixed];
++    let more = flags.get("more").cloned().unwrap_or_default();
++    for name in more.split(';').filter(|x| !x.is_empty()) {
++        arms.push(search::agents::agent(name, 0, &nlhe::Rake::NONE)?);
++    }
++    let (at, players) = (get("at")?, num("players", None)?);
++    let kind = exam::Kind::named(&at);
++    if kind.is_some() && !matches!(exam::Range::of(players), Ok(exam::Range::Tuning)) {
++        return Err("a tuning seed only".into());
++    }
++    let table = |s: u64| match kind {
++        Some(kind) => exam::table(kind, players, s),
++        None => folk::table(players, s),
++    };
++    table(0)?;
++    let config = SessionConfig { first: num("first", Some(0))?, threads: num("threads", Some(4))? as usize, ..SessionConfig::new(num("seed", None)?, num("sessions", None)?) };
++    let seen = |s: SessionSeen<'_>| {
++        let key = (s.session, s.number);
++        if s.arm == 0 {
++            books.theirs.lock().unwrap().insert(key, s.hand.state.history().to_vec());
++        }
++        books.won.lock().unwrap().entry(key).or_default().push(s.won / 100.0);
++    };
++    let rows = play_sessions(&config, &arms, &|s| table(s).expect("the seed was checked"), &seen).map_err(|e| e.to_string())?;
++    let mean = |v: Vec<f64>| {
++        let (n, m) = (v.len() as f64, v.iter().sum::<f64>() / v.len() as f64);
++        (m, (v.iter().map(|x| (x - m).powi(2)).sum::<f64>() / (n - 1.0).max(1.0) / n).sqrt())
++    };
++    for (a, name) in ["the week bot", "ours", "ours, entering with the week bot"].into_iter().chain(more.split(';')).enumerate().take(arms.len()) {
++        let (m, e) = mean(rows.iter().map(|r| r.bb_per_100[a]).collect());
++        let (d, f) = mean(rows.iter().map(|r| r.bb_per_100[a] - r.bb_per_100[1]).collect());
++        println!("{at}: {m:+8.2} ± {e:5.2} bb/100, more than ours {d:+7.2} ± {f:5.2}, illegal {}  {}", rows.iter().map(|r| r.illegal[a]).sum::<u64>(), name.rsplit('/').next().unwrap());
++    }
++    println!("{}", (bot.report)());
++    // Row: session, hand, place, raises before, calls before, whether we had moved, cards; home, live, unpaid, alike, free; the other's move; won by arm;
++    // then said (move:look:kind ...), then worth (move=plan/file by kind ...), in big blinds.
++    let mut out = std::io::BufWriter::new(std::fs::File::create(get("out")?).map_err(|e| e.to_string())?);
++    let (notes, won) = (books.notes.lock().unwrap(), books.won.lock().unwrap());
++    let mut keys: Vec<_> = notes.keys().collect();
++    keys.sort();
++    for key in keys {
++        let (n, spot) = &notes[key];
++        let said: Vec<String> = n.said.iter().map(|x| format!("{}:{}:{}", word(x.0), x.1, x.2)).collect();
++        let worth: Vec<String> = n.tried.iter().zip(&n.worth).map(|(a, w)| format!("{}={}", word(*a), w.iter().map(|x| format!("{:.3}/{:.3}", x[0] / 100.0, x[1] / 100.0)).collect::<Vec<_>>().join("|"))).collect();
++        let won: Vec<String> = won[key].iter().map(|x| format!("{x:.3}")).collect();
++        writeln!(out, "{},{},{spot},{},{},{},{},{},{},{},{},{}", key.0, key.1, word(n.home), n.live, n.unpaid, n.alike, word(n.free), word(n.tried[0]), won.join(" "), said.join(" "), worth.join(" ")).map_err(|e| e.to_string())?;
++    }
++    let text: String = rows.iter().map(|r| format!("{}{}\n", r.session, r.bb_per_100.iter().map(|x| format!(",{x:.4}")).collect::<String>())).collect();
++    std::fs::write(get("out")? + ".rows", text).map_err(|e| e.to_string())
++}

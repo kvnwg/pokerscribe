@@ -44,6 +44,9 @@ SECOND = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "strangers", "
 VM = "/opt/pscloud"
 FILES = VM + "/bundle/files"
 READ = "never-all-in+near-all-in"
+# How our best bot reads the others' bets since 26 December 2026, on the owner's yes (docs/research/runs/council/FROZEN_TINY_FIRST.md): the first tiny bet after the
+# flop is taken for a check. A new file of ours would play that way too. Every other file, and every exam before that day, keeps ``READ``.
+READ_NOW = READ + "+tiny-first"
 FILE = "blueprint:{%s}&map=1"
 # Today's best. It plays a new version's seat on the same cards, and it is the file of ours at the strong tables. **The
 # next adoption changes this line and nothing else.** big-tree since 25 December 2026, on the owner's word (docs/research/runs/exam/next/RESULTS.md); R4 before it.
@@ -572,9 +575,9 @@ def two_councils(seed: int = NEW_COUNCIL_SEED, made_up: Optional[dict] = None, f
     about = [f"the next council on {on} (frozen in {x['frozen in']}), against today's council on {on}"] if x else []
     about += [f"{new['name']}, alone against {on} alone, and with today's council on it against today's council on {on}"] if new else []
     have = our_files()
-    files = {n: have[n] for n in dict.fromkeys((FIXED, on, KNOWN["agent"]))}
+    files = {n: {**have[n], "read": READ_NOW} if n == on else have[n] for n in dict.fromkeys((FIXED, on, KNOWN["agent"]))}
     if new:
-        files[new["name"]] = {"file": new["file"], "bytes": int(new["bytes"]), "sha256": new["sha256"], "cards": "k200", "read": READ}
+        files[new["name"]] = {"file": new["file"], "bytes": int(new["bytes"]), "sha256": new["sha256"], "cards": "k200", "read": READ_NOW}
     sit = [{"name": on}, {"name": NEW, "br6": NOT_A_FILE}] if x else []
     sit += [{"name": new["name"], "br6": NO_OWN_TREE}, {"name": f"{new['name']}-council", "br6": NOT_A_FILE}] if new else []
     cfg = read_by_us(with_strangers(strong("councils", f"The exam of {'; and of '.join(about)}.", seed, files, sit, [on], kept(), best=today, br6=BR6, old_tables=OLD_TABLES), guest=False))

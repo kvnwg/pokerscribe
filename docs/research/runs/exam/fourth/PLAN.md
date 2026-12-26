@@ -315,7 +315,20 @@ The exam that comes first has no next council: `settings.json` says "no", and on
 
 - **The stand-in for the new file is in a tree of the candidates, not in `big-tree`'s.** The next file is `five` or `wide` (`../../next_tree/one_tree/README.md`). `five` shares copies between lines after the flop, so its file has another format, and its menu is written out as text. No exam has met either.
 - One stop in the middle, among the councils' tables. Then B0, and the page with its answer.
-- **Not played yet.**
+
+**Passed: 26 December 2026, 11:58 to 13:26 UTC, $0,** on commit cf745cdff, with the reading of tiny bets as the exam will have it.
+
+| What was asked | What came out |
+| --- | --- |
+| The job from start to end | Exit 0, every step, the scorecards and the answer in words. 89 minutes by the clock, on a file with shared copies (`five`, ten card groups, 4 million rounds) |
+| The stop | One, 25 seconds into the tables where the councils meet one strong file. Exit 75, 117 finished files kept, and it went on from them. Nothing finished was played again |
+| The exam's checks on itself | "It is sound": the known reading came out the same (-2.95 ± 5.15), `likeliest`, `cut`, `thinker` and `big-pot` were refused, each by its own check, `twin` read exactly 0. No illegal move at any of the 66 tables |
+| Who sits | The new file, `big-tree` and R+ in the same sessions. The new file with today's council, our best bot, the new file alone and R+ in the same sessions |
+| The answer by the plan's rule | "isn't shown to be a better file", and with today's council "not shown to beat our best bot". Right for so few sessions |
+| What the card says about wide-T | The new sentence is there, and it was needed: wide-T won 204 ± 83 less from the stand-in than from the small R+, far under the limit |
+| B0 | Played the six weak tables of each of the two rows in 79 seconds. Its lines stand on both cards |
+
+No lead in it says anything about a real file: the stand-ins are small.
 
 ## Who reads tiny bets how (looked through on 26 December 2026)
 
@@ -432,6 +445,8 @@ A second switch with a page of its own, `new_file.json` (`sits`: "no"). While it
 - **The kit refuses** to measure a bot with a council against a plain file (`job.py`, `check_config`), so nobody can set F's council against plain `big-tree` by mistake.
 - **F with V1 isn't there.** That pair was never played together. If V1 and F are both adopted, the page says that nobody knows which is better, and the manager asks the owner.
 - V1's own page may say "no" while F sits.
+- **How the others' bets are read (added on 26 December 2026, 11:14 UTC, before any new file existed):** our best bot reads with `tiny-first` since that day (`../../council/FROZEN_TINY_FIRST.md`), so `big-tree` does here too, alone and under the council, and F as well (`READ_NOW` in `tools/exam/make_config.py`). R+, R4 and the strangers read as in every exam before. Nothing else changes: the limits against the attackers stay the ones over R+.
+- **The patch against big raises isn't in this exam.** It is made for one file. If the owner takes it into our best bot, F is judged here without it against `big-tree` without it, and **F can take the place only with a patch of its own** (about three hours on a free machine) that has passed the same checks (`../../preflop_search/README.md`, part 7).
 
 | | Minutes | Price | Sessions with a council: strong, weak, other seating | V1 with a true lead of 2.4, 3 or 4 is adopted with a chance of |
 | --- | --- | --- | --- | --- |

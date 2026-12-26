@@ -147,7 +147,7 @@ impl RunSpec for TableSpec {
             return Ok(game);
         }
         if let Some(layout) = dense_layout(self, &game)? {
-            cfr::hands::fits(&game, &layout).map_err(bad)?;
+            cfr::hands::fits(&game, &layout, self.training.hands_per_deal).map_err(bad)?;
         }
         let rows = BoardRows::build(buckets, rayon::current_num_threads());
         Ok(game.with_board_rows(Arc::new(rows)))
@@ -166,7 +166,7 @@ impl RunSpec for TableSpec {
                 let mut solver = match saved {
                     Some(path) => Mccfr::resume_every_hand(game, layout, path)?,
                     None => {
-                        cfr::hands::fits(&game, &layout).map_err(bad)?;
+                        cfr::hands::fits(&game, &layout, self.training.hands_per_deal).map_err(bad)?;
                         Mccfr::every_hand(game, cfg, layout)
                     }
                 };

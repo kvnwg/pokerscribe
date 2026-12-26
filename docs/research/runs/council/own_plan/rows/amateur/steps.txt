@@ -1,7 +1,14 @@
-2026-12-26T10:11:59Z building
-2026-12-26T10:11:59Z practice at amateur, never counted
+2026-12-26T09:49:39Z building
+2026-12-26T09:51:09Z the 200 card groups, 10 minutes
+2026-12-26T10:01:05Z practice at amateur, never counted
 practice: no illegal move, 16 of 16 rows as on the first machine
-2026-12-26T10:19:40Z amateur:0 took 414 s; 9 pieces to go, about 62 minutes
-2026-12-26T10:26:23Z amateur:40 took 403 s; 8 pieces to go, about 53 minutes
-2026-12-26T10:32:48Z amateur:80 took 385 s; 7 pieces to go, about 44 minutes
-2026-12-26T10:39:40Z amateur:120 took 412 s; 6 pieces to go, about 41 minutes
+2026-12-26T10:13:20Z amateur:0 took 666 s; 9 pieces to go, about 99 minutes
+2026-12-26T10:21:52Z amateur:40 took 512 s; 8 pieces to go, about 68 minutes
+2026-12-26T10:30:10Z amateur:80 took 498 s; 7 pieces to go, about 58 minutes
+2026-12-26T10:40:32Z amateur:120 took 622 s; 6 pieces to go, about 62 minutes
+2026-12-26T10:49:03Z amateur:160 took 511 s; 5 pieces to go, about 42 minutes
+2026-12-26T10:58:51Z amateur:200 took 588 s; 4 pieces to go, about 39 minutes
+2026-12-26T11:08:05Z amateur:240 took 554 s; 3 pieces to go, about 27 minutes
+2026-12-26T11:16:37Z amateur:280 took 512 s; 2 pieces to go, about 17 minutes
+2026-12-26T11:25:09Z amateur:320 took 512 s; 1 pieces to go, about 8 minutes
+2026-12-26T11:33:45Z amateur:360 took 516 s; 0 pieces to go, about 0 minutes

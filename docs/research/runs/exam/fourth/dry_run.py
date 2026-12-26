@@ -43,7 +43,7 @@ def config(folder: str, engine: str = "", newer: str = "", council: bool = True)
     del cfg["files"]["half"], cfg["files"]["two"]
     for n, f in {on: "mwi.bps", **({"newer": newer} if newer else {})}.items():
         path = os.path.join(folder, f)
-        cfg["files"][n] = {"file": f, "bytes": os.path.getsize(path), "sha256": MC.sha256_of(path), "cards": "k10", "read": MC.READ}
+        cfg["files"][n] = {"file": f, "bytes": os.path.getsize(path), "sha256": MC.sha256_of(path), "cards": "k10", "read": MC.READ_NOW}
     sizes = {**(SESSIONS if council else {}), **({"newer": SESSIONS[on], "newer-council": SESSIONS[MC.NEW]} if newer else {})}
     cfg["agents"].update({n: real["agents"][n] for n in (*sizes, on, today, "bot")})
     cfg["rows"]["twin"]["sessions"] = {**cfg["rows"]["twin"]["sessions"], "bot": 10}
