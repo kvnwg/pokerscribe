@@ -1,9 +1,9 @@
 #!/bin/bash
 # The match of README.md, part 3. L=folder of lab.sh, X=folder of the programs, OURS and TABLES: our file and its card tables, LEAF: its leaf
 # tables, PATCH: its patch. A table that is there is kept. WHO: "search" (search, search near, and knows where strangers sit) or "patch"; both sit
-# at the same tables with the same cards, so it doesn't matter that they are played apart.
+# at the same tables with the same cards, so it doesn't matter that they are played apart. FOLDER: where the rows go (by itself WHO).
 set -uo pipefail
-L=${L:?}; X=${X:?}; T=${T:-4}; WHO=${WHO:?}; OUT=$L/match/$WHO; mkdir -p "$OUT"
+L=${L:?}; X=${X:?}; T=${T:-4}; WHO=${WHO:?}; OUT=$L/match/${FOLDER:-$WHO}; mkdir -p "$OUT"
 R="read=never-all-in+near-all-in&map=1"
 O="blueprint:${OURS:?}?tables=${TABLES:?}&$R"
 F="blueprint:$L/F.bps?tables=$L/k60f&$R"; G="blueprint:$L/G.bps?tables=$L/k60g&$R"

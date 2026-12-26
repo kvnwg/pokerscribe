@@ -158,6 +158,17 @@ The search before the flop needs the value of every flop start it can reach. Two
 
 The first one's mistake was again luck: 241,000 kinds of flop with about 112 hands each, and a learner that picks the best of many shaky figures picks the lucky ones. It called too much, and each added call cost 0.9 big blinds.
 
+**What could go wrong with a patch, and what would show it:**
+
+| Danger | Why | What shows it |
+| --- | --- | --- |
+| **It expects the wrong hands behind a size** | It learned from a raiser who picks its hands well for that size. A careless player who always raises to 2 holds other hands, and some answers that are right against the first are wrong against the second | The weak tables, and G |
+| **Large opens** | At weak tables, knowing them cost 1.38 ± 0.09 | They stay out: the file goes on answering as if they were its own open |
+| **Hands that the file never brings to the flop** | The patch calls with hands that the file would have folded. After the flop the file has hardly practised with these, and it takes the others for having other hands than they have | The training counts this in, because the file itself plays the flops there. An attacker could find more: LBR6-wide-T |
+| **Picking a size between two known ones** | An attacker can choose the size that is misread most. That was so before. The patch makes the gaps smaller, not zero | LBR6-wide-T |
+| **Luck of one training** | One patch, one seed. Its luck is not in any error here | Before anything is adopted: a second patch from another seed at the same tables |
+| **Other stacks** | It knows 100 big blinds only, like the file | Nothing here. Not to be used elsewhere |
+
 ## Part 5. The real file
 
 **What changes, written before any counted hand with it (26 December 2026, 01:49 UTC).** The manager's word of 00:46: the census makes the patch the candidate, the search stays as an arm that explains, and the file is now our real best one, `big-tree` in its small form (sha256 `05a2ae68...`, 0.99 GB, not one number changed), with the 200 card groups it was trained on. The rule of part 3 stays as it is, but for this:
@@ -200,5 +211,6 @@ Block 1,319,001 to 1,319,040, "preflop-search", in `docs/research/seeds.json`, r
 | 1,319,024 | the weak tables |
 | 1,319,025 and 1,319,026 | among G, and again |
 | 1,319,027 and 1,319,028 | the attackers |
+| 1,319,029 and 1,319,030 | the judge: among the outside bot, and again (`judge.sh`) |
 | 1,319,031 to 1,319,040 | practice and speed, never counted |
 | the rest | held |

@@ -447,6 +447,10 @@ fn lbr6_with_counts(args: &[String]) -> ExitCode {
         if let Some(r) = search::agents::nearer_reader(spec) {
             return Some(r.map(|(nearer, _)| lbr6::Opponent::new(spec, nearer)));
         }
+        // Our file with learned answers to foreign raises before the flop.
+        if let Some(r) = search::agents::patched_reader(spec) {
+            return Some(r.map(|(patched, _)| lbr6::Opponent::new(spec, patched)));
+        }
         // Search over any strategy: its base opens by its own name.
         if let Some(r) = search::agents::over_reader(spec) {
             return Some(r.map(|(over, _)| {
