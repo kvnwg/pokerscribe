@@ -20,3 +20,7 @@
 2026-12-26T14:53:18Z formula-late-1.jsonl done, 14 s
 2026-12-26T14:53:34Z amateur-late-1.jsonl done, 16 s
 2026-12-26T14:53:51Z learned-late-1.jsonl done, 17 s
+2026-12-26T14:53:55Z train k200, set 2
+2026-12-26T15:11:16Z train flop, set 2
+2026-12-26T15:27:58Z train flopturn, set 2
+2026-12-26T15:42:57Z waits for five's games and the habits
