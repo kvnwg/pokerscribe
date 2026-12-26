@@ -2,7 +2,7 @@
 
 **Written on 26 December 2026 at 14:40 UTC, before anything here was trained.** It adopts nothing and stops nothing. The rule that chooses the cards stays the one of [`../../shared_tree/FINER_FIVE.md`](../../shared_tree/FINER_FIVE.md). This page puts one more figure beside its answer.
 
-**So far (15:51 UTC, 26 December): no objection to `flop`. Look 1 of `FINER_FIVE.md` has named `flopturn` (15:47 UTC), so from now on only that row is played, first figure at about 16:35 UTC (estimated).** bb/100 for one seat, 200,000 deals, the same for every file:
+**So far (15:50 UTC, 26 December): no objection to `flop`. Look 1 of `FINER_FIVE.md` has named `flopturn` (15:47 UTC), so from now on only that row is played, first figure at about 16:35 UTC (estimated).** bb/100 for one seat, 200,000 deals, the same for every file:
 
 | After 20 million rounds | fcpa6 wins outright | More than from `k200` |
 | --- | --- | --- |
@@ -48,6 +48,7 @@
 
 - **The figure:** what fcpa6 wins more from a row than from `k200`, bb/100 for one seat. Its error is the larger of the deals' and how far the two sets lie apart. **Set 1 alone doesn't show the luck of the trainings.**
 - **It is an estimate, not a gate, so it may be looked at more than once:** when `flop` is there (about 15:55, estimated), when set 1 is through, and at the end.
+- **A second machine plays a pair of its own since 15:50 UTC** (`../../shared_tree/finer_fcpa6.sh`: other trainings, 100,000 other deals, first figure at about 16:25, estimated). **How the pairs are put together, written before any of them is seen:** the mean over the pairs, each weighted by its deals. The error is the larger of the deals' and the trainings' (how far the pairs lie apart, divided by the root of their number). The rule below is the same for one pair and for all together.
 - **What I say then:** 5 or more, by 2 errors: I advise against that row. Under 5: no objection, and the figure stands beside the row. The manager holds the launch if my figures speak against the row that look 1 names, and takes the best row left (14:46 UTC).
 
 ## What it can't see
