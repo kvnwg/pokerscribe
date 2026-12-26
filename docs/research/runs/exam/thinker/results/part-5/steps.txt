@@ -7,3 +7,7 @@
 2026-12-26T03:38:19Z file S ready
 2026-12-26T03:38:19Z finished
 2026-12-26T03:38:19Z sharp-strong
+2026-12-26T04:14:48Z 12000 of 12000 numbers
+2026-12-26T04:14:48Z sharp-weak
+2026-12-26T04:38:06Z 40000 of 40000 numbers
+2026-12-26T04:38:06Z trial finished
