@@ -37,7 +37,8 @@ whole() { # name, form, options
   # Half a try leaves its folders: they go, all of it made by this script.
   rm -rf "${W:?}/one-tree-dry" "${W:?}/bucket" "${W:?}/base" "${W:?}/plain"
   log "$1: the whole run"
-  run rehearse.py --root "$W" --tables "$D/k5" --form "$2" --at 60000,120000,210000 --shard-deals 2000 "${@:3}" > "$O/rehearse-$1.txt" 2>&1 || stop "${1^^}" "$O/rehearse-$1.txt"
+  # The first file must come well after the 20 seconds in which the speed is read, also on a machine with 6,000 rounds a second.
+  run rehearse.py --root "$W" --tables "$D/k5" --form "$2" --at 160000,300000,440000 --shard-deals 2000 "${@:3}" > "$O/rehearse-$1.txt" 2>&1 || stop "${1^^}" "$O/rehearse-$1.txt"
   cp "$W/report.json" "$O/report-$1.json"; log "${1^^} PASSED"
 }
 # 2. `wide`, from start to end: a Spot stop, a new machine with an empty disk, and a last file that doesn't get through at first.
