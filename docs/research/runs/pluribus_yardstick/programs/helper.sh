@@ -42,6 +42,7 @@ for r in $ROWS; do
   grep -q "PRACTICE PASSED" "$L/practice/$r.txt" || exit 1
 done
 [ "$M" = 2 ] && { FROM=${FROM:-150}; TO=500; } || { FROM=$((1000 * M)); TO=$((FROM + 1000)); }       # number 2 is paired with 500 numbers a kind of the search match; the main machine plays 0 to 149
-PIECES=; for ((i = FROM; i < TO; i += 20)); do for r in $ROWS; do PIECES="$PIECES $r:$i:20"; done; done
+SIZE=20; [ "$M" = 3 ] && SIZE=8       # `ten` is slow: short pieces, so that the clock is kept
+PIECES=; for ((i = FROM; i < TO; i += SIZE)); do for r in $ROWS; do PIECES="$PIECES $r:$i:$SIZE"; done; done
 bash "$HERE/programs/match.sh" $PIECES || exit 1
 to=$HERE/rows/$M; mkdir -p "$to"; tar czf "$to/rows.tar.gz" -C "$OUT" . && cp "$L"/practice/*.txt "$to/" && echo "MACHINE $M DONE, unread: commit $to"
