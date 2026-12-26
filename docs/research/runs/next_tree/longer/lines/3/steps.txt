@@ -25,3 +25,13 @@
 2026-12-26T00:06:58Z learned-final-mwi.jsonl done, 13 s
 2026-12-26T00:07:02Z train wide
 2026-12-26T02:48:23Z wide trained: {"file":"/root/next-tree-lab/longer/files/wide-time","gb":10.7,"rounds":74731702,"seconds":9600.0,"visited":155676678,"without_average":79617568}
+2026-12-26T02:50:17Z five-b-curve-wide.jsonl done, 89 s
+2026-12-26T02:51:44Z in-b-curve-wide.jsonl done, 87 s
+2026-12-26T02:52:59Z five-third-curve-wide.jsonl done, 75 s
+2026-12-26T02:54:24Z in-third-curve-wide.jsonl done, 85 s
+2026-12-26T02:55:47Z five-lean-curve-wide.jsonl done, 82 s
+2026-12-26T02:57:08Z in-lean-curve-wide.jsonl done, 82 s
+2026-12-26T02:59:18Z folk-curve-wide.jsonl done, 130 s
+2026-12-26T02:59:28Z formula-curve-wide.jsonl done, 10 s
+2026-12-26T02:59:39Z amateur-curve-wide.jsonl done, 11 s
+2026-12-26T02:59:50Z learned-curve-wide.jsonl done, 11 s
