@@ -1,5 +1,7 @@
 # The lab test of the shared tree: the plan and its rule
 
+**READ on 26 December 2026 at 06:47 UTC, once, over all four pairs: no richer tree passes** (`README.md`, on top). `rich` fails points 1 and 2 narrowly, `rich2` points 1 to 4.
+
 **Written on 26 December 2026 before any file of this test was trained or played.** (The time is this page's first commit.) $0. A lab test: nothing is adopted by it, no gate changes, and nothing is bought.
 
 **The question:** does a file that knows more bet sizes before the flop, with one shared tree after it, beat today's tree at equal training time? Among strong strangers with foreign sizes, without losing at the weak tables, and without giving attackers more.

@@ -1,5 +1,5 @@
 #!/bin/bash
-# The main test of DECIDE.md: the shared tree `rich6`, trained 160 minutes with 36 card groups, against `wide` and today's tree, which the longer look
+# The main test of DECIDE.md: the shared tree `six`, trained 160 minutes with 36 card groups, against `wide` and today's tree, which the longer look
 # (next_tree/longer/) trained just as long on this machine. ONE training, then the same deals, strangers, people and attackers. $0, 4 cores, about 3 and a half hours.
 #   M=3 bash docs/research/runs/shared_tree/six_long.sh       as root, from the checkout of claude/next-tree-lines-3 after a pull of claude/shared-tree-1; M is 2, 3 or 4
 # It needs that machine's folder of the longer look ($LAB/longer, LAB is ~/next-tree-lab). It deletes nothing there and writes only into $LAB/longer/six.
@@ -33,7 +33,7 @@ for x in wide mwi; do for t in $TABLES; do need="$need $OLD/$t-final-$x.jsonl"; 
 for f in $need; do [ -s "$f" ] || no "the files it needs" "missing: $f"; done
 [ "$(cat "$K"/{flop,river,turn}.abs | sha256sum | cut -d" " -f1)" = "$(cat "$OLD/k36.sha256")" ] || no "the card tables" "$K isn't what the longer look trained with"
 space=$(df --output=avail -B1000000000 "$W" | tail -1 | tr -d ' ')
-if [ ! -s "$O/train-rich6.jsonl" ]; then
+if [ ! -s "$O/train-six.jsonl" ]; then
   [ "$space" -ge 6 ] || no "the disk" "$space GB free, 6 needed, 13 with the files on the way. Nothing reads these any more: $L/files/{mwi,wide}-{40,80}.bps"
   [ "$space" -ge 13 ] && export FILES_AT="40=$((LONG / 4)),80=$((LONG / 2))" || log "only $space GB of disk: no files on the way, so no curve"
   left=$(awk '/^MemAvailable/ {printf "%d", $2 / 976563}' /proc/meminfo); [ "$left" -ge 13 ] || [ -n "${TINY:-}" ] || no "the memory" "$left GB free, 13 needed: something else runs"
@@ -59,7 +59,7 @@ fi
 # 3. Do these programs play the longer look's hands, card for card? Some tables of `wide` and `mwi` again, against the rows that are there.
 ours() { echo "blueprint:$1?tables=$2&$R&map=1"; }
 B="plcp:$LAB/b/B-small.plcp?tables=$LAB/b/buckets-200"; LEAN=$(ours "$LAB/files/lean-1.bps" "$LAB/tables/k60s"); THIRD=$(ours "$LAB/files/third-1.bps" "$LAB/tables/k60s")
-file() { case $1 in rich6) echo "$F/rich6-$2.bps";; *) echo "$L/files/$1-$2.bps";; esac; }
+file() { case $1 in six) echo "$F/six-$2.bps";; *) echo "$L/files/$1-$2.bps";; esac; }
 tables() { # folder, group, deals, deals of the resized bets (0: none), tables of the weak kinds, the first of them, the arms
   local j="$W/jobs" w who at; : > "$j"; mkdir -p "$1"
   for w in b third lean; do case $w in b) who=$B;; third) who=$THIRD;; lean) who=$LEAN;; esac
@@ -89,24 +89,24 @@ if [ ! -s "$O/check.txt" ]; then
 fi
 
 # 4. The training, 160 minutes by the clock. The rounds expected only set the discounts, and they are `wide`'s.
-if [ ! -s "$O/train-rich6.jsonl" ]; then
+if [ ! -s "$O/train-six.jsonl" ]; then
   sync; echo 3 2> /dev/null > /proc/sys/vm/drop_caches || true
-  log "train rich6"
-  python3 -I "$D/spec.py" rich6 "$K" "$D/trees.txt" $T > "$F/rich6.json"
-  (echo $BASHPID > "$C/cgroup.procs"; exec "$W/target/release/examples/practise" "$F/rich6.json" $((S + 6)) GR 0 "$((84000000 * LONG / 9600))" 0 $LONG "$F/rich6") > "$W/train.part" 2> "$W/train.err" && [ -s "$F/rich6-time.bps" ] || stop "train rich6" "$W/train.err"
-  mv "$F/rich6-time.bps" "$F/rich6-160.bps"; cp "$W/train.err" "$O/minutes-rich6.jsonl"; mv "$W/train.part" "$O/train-rich6.jsonl"; log "rich6 trained: $(tail -1 "$O/train-rich6.jsonl" | cut -c1-250)"; save "rich6 trained"
+  log "train six"
+  python3 -I "$D/spec.py" six "$K" "$D/trees.txt" $T > "$F/six.json"
+  (echo $BASHPID > "$C/cgroup.procs"; exec "$W/target/release/examples/practise" "$F/six.json" $((S + 6)) GR 0 "$((84000000 * LONG / 9600))" 0 $LONG "$F/six") > "$W/train.part" 2> "$W/train.err" && [ -s "$F/six-time.bps" ] || stop "train six" "$W/train.err"
+  mv "$F/six-time.bps" "$F/six-160.bps"; cp "$W/train.err" "$O/minutes-six.jsonl"; mv "$W/train.part" "$O/train-six.jsonl"; log "six trained: $(tail -1 "$O/train-six.jsonl" | cut -c1-250)"; save "six trained"
 fi
 
 # 5. Its games, the last file's first. A file whose rows are there already doesn't play again.
-for x in rich6 wide mwi; do
+for x in six wide mwi; do
   a="$(ours "$(file $x 160)" "$K")"
   [ -s "$O/learned-final-$x.jsonl" ] || { tables "$O" "final-$x" $FINAL $ODD $MANY 60000 "160=$a"; save "$x played"; }
   [ -s "$O/fcpa6-$x.csv" ] || attack "$O/fcpa6-$x.csv" "$a" fcpa6 $FCPA
   [ -s "$O/wide-t-$x.csv" ] || attack "$O/wide-t-$x.csv" "$a" wide-t $WIDE
   save "$x attacked"
 done
-if [ -s "$F/rich6-40.bps" ] && [ ! -s "$O/learned-curve-rich6.jsonl" ]; then
-  arms=; for n in 40 80 160; do arms="$arms;$n=$(ours "$F/rich6-$n.bps" "$K")"; done
-  tables "$O" curve-rich6 $CURVE 0 $SESSIONS 50000 "${arms#;}"
+if [ -s "$F/six-40.bps" ] && [ ! -s "$O/learned-curve-six.jsonl" ]; then
+  arms=; for n in 40 80 160; do arms="$arms;$n=$(ours "$F/six-$n.bps" "$K")"; done
+  tables "$O" curve-six $CURVE 0 $SESSIONS 50000 "${arms#;}"
 fi
-log "machine $M finished, rich6 long"; save "rich6 long, the end"
+log "machine $M finished, six long"; save "six long, the end"

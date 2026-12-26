@@ -49,11 +49,18 @@ impl Limp {
             Limp::SmallBlind => seat == state.small_blind_seat(),
             Limp::Everyone => true,
             Limp::Limited { seats, most } => {
-                seats >> seat & 1 == 1 && limpers(state) < most as usize
+                seats >> place(state, seat) & 1 == 1 && limpers(state) < most as usize
             }
             Limp::Merged => true,
         }
     }
+}
+
+/// How many places after the button `seat` sits: its seat number in the abstract game, where the button is seat 0. At a real table the
+/// button moves.
+fn place(state: &State, seat: usize) -> usize {
+    let n = state.num_players();
+    (seat + n - state.button()) % n
 }
 
 /// Which lines meet at the flop, so that one tree after it serves them all.
@@ -486,7 +493,7 @@ impl TableMenus {
         let street = state.street();
         let raises = raises_this_street(state);
         let in_hand = in_hand(state);
-        let sizes = match &self.opens[seat] {
+        let sizes = match &self.opens[place(state, seat)] {
             Some(opens) if street == Street::Preflop && raises == 0 => opens.as_slice(),
             _ => self.sizes(street, raises, in_hand),
         };
@@ -777,6 +784,38 @@ impl<M: Offers> Traversal<'_, M> {
 mod tests {
     use super::*;
     use crate::size::count;
+
+    /// A seat's own opening sizes and its limp go by its place from the button, wherever the button is.
+    #[test]
+    fn a_menu_moves_with_the_button() {
+        let mut some = TableMenus::by_name("six-mwi").unwrap();
+        some.limp = Limp::Limited { seats: 0b101001, most: 2 };
+        for menus in [TableMenus::by_name("six-mwi").unwrap(), TableMenus::by_name("six-lean").unwrap(), some] {
+            // Everybody folds up to the opener; then the same with one limp before.
+            for limps in [0, 1] {
+                for folds in 0..5 - limps {
+                    let offered = |button: usize| {
+                        let config = Config::new(&[10_000; 6], 50, 100, 0, button).unwrap();
+                        let mut state = State::from_seed(&config, 9);
+                        for _ in 0..limps {
+                            state.apply(Action::Call).unwrap();
+                        }
+                        for _ in 0..folds {
+                            state.apply(Action::Fold).unwrap();
+                        }
+                        let mut out = Vec::new();
+                        menus.actions(&state, &mut out);
+                        out
+                    };
+                    let first = offered(0);
+                    assert!(first.len() > 1);
+                    for button in 1..6 {
+                        assert_eq!(offered(button), first, "button {button}, {limps} limps, {folds} folds");
+                    }
+                }
+            }
+        }
+    }
 
     /// Every line walked one by one, nothing reused: what the memo must reproduce.
     fn brute(state: &State, menus: &impl Offers) -> TableSize {
