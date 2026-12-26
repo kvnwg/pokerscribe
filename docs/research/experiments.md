@@ -12996,7 +12996,7 @@ bets that ordinary people make small are honest. The narrower `tiny-bets` is jud
 
 - **The recipe's thinking in pots of three and more brings nothing there** (-0.80 ± 0.43), and its thinking before the flop after a strange raise loses 1.08 ± 0.24 at the outside bot's table (seen afterwards).
 - **The face-to-face loss comes all from the second half of the hands.** Three table numbers played again gave the same digits, so it is chance in one half or the other.
-- D (`full` held to moves its file knows) minus the yardstick: +3.34 ± 1.16 among the outside bot. Face to face not played.
+- D (`full` held to moves its file knows) minus the yardstick: +3.34 ± 1.16 among the outside bot. **Face to face -1.40 ± 0.57** (30,100 hands, 1,319,141 and 1,319,142, rule first, read once at 13:45 UTC): not told apart by the bar of 2.8 errors, leaning to the yardstick on all three machines.
 - **An estimate for the real Pluribus,** most of it guesses among strong players: ours -1.3 ± 1.7 there (D +0.9 ± 1.7), about level; at weak tables with the council +13.1 ± 2.3 by the rule, +11.8 ± 2.1 with council and search as measured in one bot. Our weak players are programs.
 - Seeds 1,319,135 and 1,319,136, practice 1,319,124; the paired rows play the search match's 1,318,932 and 1,318,934 to 1,318,936.
 
