@@ -1,6 +1,6 @@
 # The exam for a bot that thinks (25 and 26 December 2026, $0)
 
-**Status (26 December, 03:30 UTC): the trial is nearly over. A bot that is bad by its chips is refused now, on our real best file (rules 10 and 11 are met), and the quick thinker that had won at one table (rule 9) falls at another.** The two ways of counting still agree everywhere. Still playing: the large rows that rule out a small lean (rule 12) and the noise of the council with search. A fresh session reviews the plan (`REVIEW.md` on `claude/exam-thinker-review-1`); its first page says "not a yes as it stands", and `PLAN.md` is being rewritten for that. Nothing here is a verdict about a bot, and no rule of the exam changes by this page.
+**Status (26 December, 03:25 UTC): the trial is nearly over. A bot that is bad by its chips is refused now, on our real best file (rules 10 and 11 are met), and the quick thinker that had won at one table (rule 9) falls at another.** The two ways of counting still agree everywhere. Still playing: the large rows that rule out a small lean (rule 12) and the noise of the council with search. A fresh session reviews the plan (`REVIEW.md` on `claude/exam-thinker-review-1`); its first page says "not a yes as it stands", and `PLAN.md` is being rewritten for that. Nothing here is a verdict about a bot, and no rule of the exam changes by this page.
 
 ## In plain words
 

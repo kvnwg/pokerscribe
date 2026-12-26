@@ -48,14 +48,14 @@ def parts(cfg, small=None):
         for t in cfg["strong"]:
             add(f"{t}-{test}", kind="strong", table=t, test=test, sessions=cfg["sessions"]["strong"])
         for t in cfg["weak"]:
-            add(f"{t}-{test}", kind="weak", table=t, test=test, sessions=cfg["sessions"]["weak"])
+            add(f"{t}-{test}", kind="weak", table=t, test=test, sessions=cfg["sessions"].get(t, cfg["sessions"]["weak"]))
         for t in cfg["strong"]:
             add(f"alone-{t}-{test}", kind="alone", table=t, test=test, sessions=cfg["sessions"]["alone"])
     for a in ("fcpa6", "wide-t"):
         add(a, kind="attack", table=a, sessions=cfg["sessions"][a], hands=cfg["attack session"])
-    # The exam's look at itself: a bot that is bad for certain, and a quick one whose chips can be played in numbers.
+    # The exam's look at itself, with a quick bot whose chips can be played in numbers. At `cfg["bad"]` it is bad for certain (../README.md, part 6).
     checked = cfg["full strangers"][-1] if cfg["full strangers"] else cfg["strong"][-1]
-    add("check-bad", kind="check", table=checked, sessions=cfg["sessions"]["chips"])
+    add("check-bad", kind="check", table=cfg["bad"], sessions=cfg["sessions"]["chips"])
     add("check-strong", kind="check", table=checked, sessions=cfg["sessions"]["chips"])
     add("check-weak", kind="check", table=cfg["weak"][0], sessions=cfg["sessions"]["chips"])
     return out
@@ -89,7 +89,7 @@ def command(cfg, part, first, count, seeds, program, threads):
     file, t = at(cfg["file"]), part["table"]
     council = f"council:{file}&{cfg['council']}"
     bots = {"council": council, "both": f"both:{council}|over:{cfg['searcher']}@blueprint:{file}", "same": "same",
-            "thinker": f"player:think:{file}" + (f"&{cfg['bad']}" if part["name"] == "check-bad" else "")}
+            "thinker": f"player:think:{file}"}
     who = t if t in cfg["weak"] or part["kind"] == "attack" else "same" if t == "copies" else \
         "plcp:{}?tables={}".format(*place_of(cfg, t)) if place_of(cfg, t)[0].endswith(".plcp") else "blueprint:" + at(t)
     table = who if t in cfg["weak"] or part["kind"] == "attack" else ("lone:" if part["kind"] == "alone" else "strong:") + who
@@ -319,7 +319,7 @@ def verdict(cfg, figs):
     out["alone"], out["alone strangers"] = average([out[f"alone-{x}"] for x in cfg["strong"]]), average([out[f"alone-{x}"] for x in strangers])
     # The exam's look at itself.
     sick, bad = [], figs["check-bad"]
-    if not (bad.z <= -CLEAR and bad.low <= lim["strong"]):
+    if not (bad.z <= -CLEAR and bad.low <= lim["weak"]):
         sick.append(f"the bot that is bad for certain wasn't refused ({bad})")
     for c in ("check-bad", "check-strong", "check-weak"):
         if abs(figs[c + " apart"].z) >= 3:

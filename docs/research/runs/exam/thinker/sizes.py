@@ -3,6 +3,7 @@
 The question is council with search, minus the council (README.md). The rule is the one a plain file has today (tools/exam/read.py): 2.5 errors in test 1
 and again in test 2, strangers at 2 with both tests together, and no limit broken: 2 at each weak kind, 0.75 among strong files, in both seatings.
 MEASURED holds everything that was measured: a table's spread of one dealt hand in big blinds, with small pots looked at less often, and its core seconds.
+"hands": how many hands a table gets for each one of the others, more where it is noisier.
 Another set: --set FILE.json. Standard library only.
 """
 import json
@@ -22,29 +23,35 @@ DOLLARS = 2.342 / 64            # one core for an hour on the rented machine
 CASES = ((0, 0), (0.5, 0.5), (1, 1), (2, 2), (3, 3), (1, 0), (2, 0), (0, 2), (0, 3), (0, 5), (3, -3), (-1, 5))
 
 
-def mean_error(spreads, n):
-    return 100 * math.sqrt(sum(s * s for s in spreads) / n) / len(spreads)
+def errors(k, n):
+    """The error of each table of a kind in one test, bb/100, with n hands at a table that gets the usual number."""
+    return [100 * s / math.sqrt(n * h) for s, h in zip(k["spread"], k.get("hands", [1] * len(k["spread"])))]
+
+
+def mean_error(e):
+    return math.sqrt(sum(x * x for x in e)) / len(e)
 
 
 def chance(m, strong, weak, n, draws):
     """How often a bot truly this much better than today's best gets through, with n hands at each table and test."""
-    f, k, a, good = m["strong"]["spread"], m["weak"]["spread"], m["alone"]["spread"], 0
+    f, k, a, good = errors(m["strong"], n), errors(m["weak"], n), errors(m["alone"], 2 * n), 0
+    both = lambda e: mean_error(e) / math.sqrt(2)
     for z in draws:
-        s = [[strong + 100 * x / math.sqrt(n) * z[4 * t + i] for i, x in enumerate(f)] for t in (0, 1)]
-        w = [[weak + 100 * x / math.sqrt(n) * z[8 + 3 * t + i] for i, x in enumerate(k)] for t in (0, 1)]
-        o = [-strong + 100 * x / math.sqrt(2 * n) * z[14 + i] for i, x in enumerate(a)]
+        s = [[strong + x * z[4 * t + i] for i, x in enumerate(f)] for t in (0, 1)]
+        w = [[weak + x * z[8 + 3 * t + i] for i, x in enumerate(k)] for t in (0, 1)]
+        o = [-strong + x * z[14 + i] for i, x in enumerate(a)]
         strangers = (sum(s[0][1:]) + sum(s[1][1:])) / 6
-        first = all(sum(x) / 4 >= 2.5 * mean_error(f, n) for x in s) and strangers >= 2 * mean_error(f[1:], 2 * n)
-        second = all(sum(x) / 3 >= 2.5 * mean_error(k, n) for x in w)
-        holds = (all((w[0][i] + w[1][i]) / 2 - 1.96 * 100 * x / math.sqrt(2 * n) > WEAK for i, x in enumerate(k))
-                 and (sum(s[0]) + sum(s[1])) / 8 - 1.96 * mean_error(f, 2 * n) > STRONG and strangers - 1.96 * mean_error(f[1:], 2 * n) > STRONG
-                 and sum(o) / 4 + 1.96 * mean_error(a, 2 * n) < ALONE and sum(o[1:]) / 3 + 1.96 * mean_error(a[1:], 2 * n) < ALONE)
+        first = all(sum(x) / 4 >= 2.5 * mean_error(f) for x in s) and strangers >= 2 * both(f[1:])
+        second = all(sum(x) / 3 >= 2.5 * mean_error(k) for x in w)
+        holds = (all((w[0][i] + w[1][i]) / 2 - 1.96 * x / math.sqrt(2) > WEAK for i, x in enumerate(k))
+                 and (sum(s[0]) + sum(s[1])) / 8 - 1.96 * both(f) > STRONG and strangers - 1.96 * both(f[1:]) > STRONG
+                 and sum(o) / 4 + 1.96 * mean_error(a) < ALONE and sum(o[1:]) / 3 + 1.96 * mean_error(a[1:]) < ALONE)
         good += holds and (first or second)
     return good / len(draws)
 
 
 def hours(m, n):
-    return 2 * n * sum(len(m[k]["spread"]) * m[k]["seconds"] for k in ("strong", "weak", "alone")) / 3600
+    return 2 * n * sum(sum(m[k].get("hands", [1] * len(m[k]["spread"]))) * m[k]["seconds"] for k in ("strong", "weak", "alone")) / 3600
 
 
 def room(a, n):
@@ -67,7 +74,7 @@ if __name__ == "__main__":
     print(" | ".join(f"{s:g}, {w:g}" for s, w in CASES))
     for n in map(int, words or ["50000", "100000", "150000", "200000", "300000"]):
         h = hours(m, n)
-        print(f"{n:9,} | {mean_error(m['strong']['spread'], n):.2f}, {mean_error(m['weak']['spread'], n):.2f} | {h:5.0f}, {h / 40:5.1f}, {h * DOLLARS:6.2f} | "
+        print(f"{n:9,} | {mean_error(errors(m['strong'], n)):.2f}, {mean_error(errors(m['weak'], n)):.2f} | {h:5.0f}, {h / 40:5.1f}, {h * DOLLARS:6.2f} | "
               + " | ".join(f"{100 * chance(m, s, w, n, draws):3.0f}" for s, w in CASES))
     for name in ("fcpa6", "wide-t"):
         print(f"{name}: hands | he may win so much more than from the file and it still passes half the time | core hours")
