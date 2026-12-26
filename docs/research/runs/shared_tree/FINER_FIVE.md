@@ -16,6 +16,9 @@ It's easy to mend. With 128 hands a deal the trainer only works on the few group
 | 740 groups of which 720 are empty, against 20 groups (new test `many_buckets_are_the_same_run`) | The same training to the bit |
 | The engine's tests of the changed parts (`cfr`, `toygames`, `abstract_game`) | 266 passed, none failed, 4 left out (they are always left out) |
 | All tests of `cfr`, `toygames`, `abstract_game` and `blueprint` on a clean copy of `main` (5b18852cc) with the change, 12:43 UTC | 448 passed, none failed. 27 weren't run: 21 need built card tables, the others are slow ones that are always left out |
+| The 7 of `blueprint`'s tests that train every hand on real card tables, 200 groups | 7 passed |
+| The same with 1,000 groups on the flop, as they are | 6 refused to start, as they should: they train with all the hands of a deal, and there the limit stays 256 |
+| The same with 1,000 groups on the flop and 128 hands a deal, as in the kit (a throwaway edit of the tests) | 6 passed. The seventh passed all but its last step, which asks the old trainer to start, and that one doesn't take 128 hands. **A run that is stopped and goes on ends in the same state to the byte as one that wasn't stopped,** and the cloud trainer takes it |
 | 1,000 groups on the flop: trains, plays, no illegal move | Yes, in a trial of 300,000 rounds |
 
 **If finer cards win here, the kit has to have run dry with them** before a full-size training may use them. That is part of their price. Without it, up to 256 groups on every street are possible (6.95 billion places), a much smaller step.
@@ -40,7 +43,7 @@ The lab can't hold `five` with 200 groups. With 36 it can, but there a step from
 - Four trainings a set, one for each row above, with the same seed and the same 20 million rounds. By rounds, not by the clock, because at full size every file would get the same rounds too.
 - Then each plays 2 million deals at each of the six seatings among the three strangers, and 10,000 tables of each of the four weak kinds, all four files on the same cards.
 - **Two sets on each of four machines** (2, 3, 4 and the writer's own), so 8 sets.
-- **Does the small tree feel cards at all?** On the writer's machine it is also trained with 36 and with 60 groups, for both sets. Today's tree gained 1.09 ± 0.10 from that step in the lab.
+- **Does the small tree feel cards at all?** On the writer's machine it is also trained with 36 and with 60 groups, for both sets. (Since 13:12 UTC the second time is on machine 2, see below.) Today's tree gained 1.09 ± 0.10 from that step in the lab.
 
 **Is 20 million rounds the right amount?** There's no single answer, so here are both.
 
@@ -57,6 +60,22 @@ Every figure is among the strangers, minus `k200`, on the same cards. The error 
 1. **A row passes** if it is ahead of `k200` by 2.5 errors, and isn't behind `k200` at the weak tables by 2 errors.
 2. **None passes:** `five` stays at 200 / 200 / 200.
 3. **Otherwise the row that is furthest ahead is taken.** The one exception: if `flop` passes too, and the furthest is ahead of `flop` by less than one error, `flop` is taken, because it needs 28 GB less.
+
+## Who plays which set: a fifth machine helps (13:12 UTC, before any training that counts had begun)
+
+Sets, seeds, sizes, the rule and the one reading stay as they are. Only the places change. The manager lent the machine at 13:10.
+
+| Set (training seed, games' seed) | Played by | Its rows |
+| --- | --- | --- |
+| 1,319,821 and 822 (831, 832) | the writer's machine | `shared_tree/lines/fine-1`, branch `claude/shared-tree-1` |
+| 1,319,823 (833) | machine 2 | `lines/fine-2`, `claude/next-tree-lines-2` |
+| **1,319,824 (834)** | **the fifth machine** | **`lines/fine-2-set-2`, `claude/shared-tree-lines-3`** |
+| 1,319,825 (835) | machine 3 | `lines/fine-3`, `claude/next-tree-lines-3` |
+| **1,319,826 (836)** | **the fifth machine** | **`lines/fine-3-set-2`, `claude/shared-tree-lines-3`** |
+| 1,319,827 and 828 (837, 838) | machine 4 | `lines/fine-4`, `claude/next-tree-lines-4` |
+
+- **If machine 2 or 3 has begun its own second set all the same, that copy isn't read,** even if the fifth machine's isn't there in time. The reader leaves it out by the folder's name, and it stops if a set appears twice.
+- **The known step (36 and 60 groups) is played after two sets, as before, but no longer both on the writer's machine:** after its set 1 (821), and after machine 2's set 1 (823). On the writer's machine the second one would have ended at about 17:15, last of all and past the reading.
 
 ## What it can see, and what it can't
 
@@ -88,16 +107,18 @@ Steps 3 and 5 are being prepared by the kit's author (`claude/next-tree-1`) and 
 | --- | --- | --- | --- |
 | `k200` | `2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325` | `5fca9a892093d47fd4259a2c93bf0d344064f032872753f4cb924900d220254e` | `668e7275c81d5442709820a39a7e9e7d33aab84f4abab1c52d37e99e06ab29cc` |
 | `flop` | as `k200` | as `k200` | `290d46112ce4e6784971cc85a75c737d1d1e9b7d2a7fa55a594e4b31718aeb57` |
-| `flopturn` | as `k200` | about 13:15 UTC | about 13:15 UTC |
-| `flopriver` | about 13:15 UTC | about 13:15 UTC | about 13:15 UTC |
+| `flopturn` | as `k200` | `1c093a82c1292434bc9b9d042c8188e2970d9be6166c1a9e551b9eb33130d7e3` | `bdfcbdc2bd837cf3a97747e4e876e8a25e60a00c1527b8a06a92bba2557d1545` |
+| `flopriver` | `64d2929fc72d0cfaa7b42e07e8a27ff5bce888712b7a34fe194469ea490249c1` | `1cddce536083144b11d4c29bd8926fe3a0a7dd7e32ae0b6a0b8bf6d75f1c1e9f` | `b1d3a9c288276857050a61a4ada8841ea7b0a7c75b17636cc1aa7a8e04507ec9` |
 
 ## How long
 
-| Machine | Free from | Card tables | Two sets | Through |
+| Machine | Free from | Card tables | What it plays | Through |
 | --- | --- | --- | --- | --- |
-| 4 | 13:05 | 43 minutes with the trainer's build | 2 hours 30 | about 16:20 |
-| 2 and 3 | 13:35 | 43 minutes with the trainer's build | 2 hours 30 | about 16:50 |
-| the writer's | 12:45 | 30 minutes | 2 hours 30, and 36 and 60 groups after each set | about 16:55 |
+| 4 | 13:05 | 43 minutes with the trainer's build | two sets, 2 hours 30 | about 16:20 |
+| the fifth | 13:15 | the same | two sets | about 16:30 |
+| 2 | 13:35 | the same | one set, then 36 and 60 groups | about 16:15 |
+| 3 | 13:35 | the same | one set | about 15:35 |
+| the writer's | 12:52 | 35 minutes | two sets, and 36 and 60 groups after the first | about 16:40 |
 
 A training takes 13 minutes (25,000 rounds a second, measured; 1,000 groups on the flop aren't slower), a set's games about 22 (estimated). Memory: under 5 GB a training. Disk: 7 GB.
 
@@ -113,6 +134,18 @@ git pull origin claude/shared-tree-1
 M=4 setsid nohup bash docs/research/runs/shared_tree/finer_five.sh > ~/finer-five.txt 2>&1 < /dev/null &
 ```
 
-(`M=2`, `M=3` on the others.) On machines 2 and 3 the leftover games of `six`, which no rule reads, are stopped for this and go on at the very end. The rows go unread to `claude/next-tree-lines-$M`, folder `shared_tree/lines/fine-$M`.
+On machine 3 (since 13:12 UTC; if the older command waits there, stop it first, nothing is lost):
+
+```
+M=3 SETS=1 setsid nohup bash docs/research/runs/shared_tree/finer_five.sh > ~/finer-five.txt 2>&1 < /dev/null &
+```
+
+On machine 2, with the known step:
+
+```
+M=2 SETS=1 KNOWN=1 setsid nohup bash docs/research/runs/shared_tree/finer_five.sh > ~/finer-five.txt 2>&1 < /dev/null &
+```
+
+ On machines 2 and 3 the leftover games of `six`, which no rule reads, are stopped for this and go on at the very end. The rows go unread to `claude/next-tree-lines-$M`, folder `shared_tree/lines/fine-$M`.
 
 Seeds: 1,319,821 to 1,319,840, "five-finer-cards" in `docs/research/seeds.json`. 821 to 828 are the trainings (two a machine), 831 to 838 their games, 840 trials, which are never counted.
