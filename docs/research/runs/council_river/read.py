@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reads the rows of `council_river` (README.md): a line for every session of one table, FOLDER/TABLE.jsonl or .jsonl.gz.
+"""Reads the rows of `council_river` (README.md): a line for every session of one table, FOLDER/TABLE.jsonl or .jsonl.gz, or shares of it, TABLE-700.jsonl.gz and so on.
 
     python read.py mixes FOLDER          every way of putting the models' hands together, for the choice on practice sessions
     python read.py rule FOLDER MIX       the rule on README.md, once, with the mix chosen before
@@ -23,11 +23,13 @@ BB = 100
 
 def rows(folder, table):
     """The sessions of one table, each once."""
-    found = [p for p in (Path(folder, f"{table}.jsonl"), Path(folder, f"{table}.jsonl.gz")) if p.exists()]
+    found = [p for p in (Path(folder, f"{table}.jsonl"), Path(folder, f"{table}.jsonl.gz")) if p.exists()][:1] or sorted(Path(folder).glob(f"{table}-*.jsonl.gz"))
     if not found:
         return []
-    with (gzip.open if found[0].suffix == ".gz" else open)(found[0], "rt") as f:
-        out = [json.loads(line) for line in f if line.strip()]
+    out = []
+    for path in found:
+        with (gzip.open if path.suffix == ".gz" else open)(path, "rt") as f:
+            out += [json.loads(line) for line in f if line.strip()]
     numbers = [r["number"] for r in out]
     if len(set(numbers)) != len(numbers):
         raise SystemExit(f"{found[0]}: a session twice")

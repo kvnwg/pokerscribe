@@ -2,6 +2,7 @@
 import gzip
 import importlib.util
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -121,3 +122,22 @@ def test_one_table_alone_chooses_nothing(tmp_path, capsys):
     for kind in ("formula", "learned"):
         (tmp_path / f"{kind}.jsonl").unlink()
     assert R.under(tmp_path) is None and "| `known` | +1.00 ± " in capsys.readouterr().out
+
+
+def test_shares_of_a_table_are_one_table(tmp_path):
+    play(tmp_path)
+    whole = R.rows(tmp_path, "amateur")
+    for n, one in enumerate(whole):
+        with gzip.open(tmp_path / f"learned-{n}0.jsonl.gz", "wt") as f:
+            f.write(json.dumps(one) + "\n")
+    (tmp_path / "learned.jsonl").unlink()
+    assert R.rows(tmp_path, "learned") == whole
+
+
+def test_the_helper_and_its_known_rows():
+    subprocess.run(["bash", "-n", str(HERE / "helper.sh")], check=True)
+    helper, page = (HERE / "helper.sh").read_text(), (HERE / "README.md").read_text()
+    assert "FORMS='known:known=0.01,raises:known=0.01&only=raises'" in helper and "FORMS='known:known=0.01,raises:known=0.01&only=raises'" in page
+    for kind in R.KINDS:
+        one = json.loads((HERE / "known" / f"under-{kind}.jsonl").read_text())
+        assert one["number"] == 990 and one["failed"] == 0 and one["ways"][5:] == list(R.FORMS)[:1] + ["council+rest+guess", "council+known", "council+rest+known", "council+raises", "council+rest+raises"]

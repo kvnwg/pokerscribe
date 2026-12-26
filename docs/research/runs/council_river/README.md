@@ -69,7 +69,18 @@ But our bot has a second helper, the council. It has watched this player all eve
 
 **What it can't say:** nothing about the turn and the flop, and nothing about strong tables, where the council is hardly ever open.
 
-The run: `FORMS='known:known=0.01,raises:known=0.01&only=raises' run.sh TO 700 200 1319171 amateur formula learned`. The forms are `claude/anchored-1`'s, taken over from its commit a14356f70.
+**The command for another machine** (from the root of any checkout of this repository, on a free one; the same command goes on after a stop):
+
+```
+git fetch origin claude/cheaper-safety-1 && { [ -d ~/river-under ] || git worktree add --detach ~/river-under COMMIT; } && PART=learned bash ~/river-under/docs/research/runs/council_river/helper.sh
+```
+
+- `PART=learned` first. Then `PART=formula DOWN=1`: from session 899 downwards, because the machine of `claude/cheaper-safety-1` plays `amateur` and then `formula` from 700 upwards. FROM and TO share a table: `PART=learned FROM=700 TO=800` and `PART=learned FROM=800 TO=900`. About 2.5 minutes for ten sessions.
+- It builds (`cargo build --release -p exam --example council_river`), checks the bot's file and the card groups by their fingerprints, and plays one practice session that never counts: every river has to come out as on the first machine (`known/`). Then ten sessions at a time.
+- After every ten sessions the rows are packed unread in `docs/research/runs/council_river/under/` of the checkout where the command was given. **Commit that folder on your own branch, first line "RIVER UNDER THE COUNCIL, PART: played FROM to TO".** It may be stopped at any time.
+- What it sets by itself: `FORMS='known:known=0.01,raises:known=0.01&only=raises'`, `CARDS` 1,319,171 (so `formula` is on 1,319,171 and `learned` on 1,319,173), 300 hands a session, today's council with its price of 0.06. `MIXES` isn't used here.
+
+The forms are `claude/anchored-1`'s, taken over from its commit a14356f70.
 
 ## Why
 
