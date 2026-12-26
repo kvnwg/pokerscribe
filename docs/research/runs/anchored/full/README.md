@@ -2,6 +2,29 @@
 
 **The plan, written on 26 December 2026 before any of its hands was played and while every row of the deciding test was still closed.** $0, free machines with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds per 100 hands).
 
+## D's answer (opened 26 December, 10:09 UTC)
+
+**In very plain words:** D is the thinker that may not make a move its book never makes. Against the strong stranger it wins more than the free thinker `full`, and twice as much as the same rule on the last card alone. So thinking pays most when it stays near the book. At one weak table (`formula`) the free thinker was better, because against those players its wild moves were good ones.
+
+**D is a YES by its rule** (at least +1 and 2.5 errors at `outside`, no brake tripped; also at 2.8 errors, the bar for a second try). bb/100 more than the plain file, one standard error:
+
+| Table | Hands of D | **D** | C, the river alone | **D minus C** | **D minus `full`** (hands of both) |
+| --- | --- | --- | --- | --- | --- |
+| **`outside`** (decides) | 40,000 | **+3.50 ± 0.37** | +1.61 ± 0.32 | **+1.90 ± 0.39** | **+1.25 ± 0.47** (40,000) |
+| `strangers` | 5,000 | +3.84 ± 0.82 | +2.20 ± 0.89 | +1.64 ± 0.99 | +1.95 ± 1.26 (5,000) |
+| `formula` | 2,000 | -0.82 ± 1.42 | +0.14 ± 1.36 | -0.97 ± 1.10 | **-2.32 ± 1.08** (9,000) |
+| `amateur` | 2,000 | +2.73 ± 4.45 | -1.05 ± 3.94 | +3.78 ± 2.35 | +4.51 ± 5.54 (2,000) |
+| `learned` | 2,000 | +2.60 ± 0.67 | +1.77 ± 0.55 | +0.82 ± 0.72 | -1.32 ± 1.55 (3,000) |
+
+- **Where D gains on `full` at `outside`:** on every street. Flop +0.28 ± 0.10, turn +0.57 ± 0.20, river +0.40 ± 0.42. D itself wins +0.67 there on the flop, +1.55 on the turn, +1.28 on the river.
+- **Where it loses:** at `formula` on the flop (-2.44 ± 0.58) and the turn (-1.41 ± 0.74), not on the river (+1.53 ± 0.53). There the moves the book hardly makes were worth money.
+- **The weak rows are thin.** The three kinds are cut to the same 100 table numbers, 2,000 hands each, because `amateur` had no more. They can't rule out a loss: two errors below, D is at -3.66 (`formula`) and -6.17 (`amateur`).
+- **The table "Who goes to the exam" below, as written before, says `full`:** D is 2.1 errors behind it at `formula`, and the line was 2. The manager's rule of 09:08 UTC takes its place: D sits the exam if it is a yes at `outside` (**it is**) and its best figure with the council on top is above -1 at each weak kind (**not played here, open**).
+- **D minus C** says what is second best: thinking on all three streets under the rule beats thinking on the river alone by 1.90 ± 0.39, 4.9 errors.
+- **The instrument:** `odd` is 0 everywhere, and `full` played by D's engine is the same bot as in the deciding test (50 table numbers, 0 differ).
+
+`results/d.txt` is everything the program printed, `results/d-rows.tar.gz` holds the rows. Again: `python3 docs/research/runs/anchored/full/read.py --full FULLS_ROWS --d docs/research/runs/anchored/full/results/d-rows.tar.gz --look docs/research/runs/anchored/full/rows/d-look`.
+
 ## In very plain words
 
 Tonight a big test asks: does our bot play better when it stops and thinks on the flop, the turn and the river? That thinker is called `full`. On the river we saw that a thinker sometimes makes moves that our bot's book never makes, and that those moves lose money. So D is `full` with one more rule: **if the book almost never makes a move with this hand, D doesn't make it either.** D plays exactly the hands that `full` played. Then we
@@ -156,5 +179,3 @@ are a guess from the river: the same solve and the same fence, so I expect the s
 
 **The order of reading, changed by the manager at 09:08 UTC, before anybody had seen a row of D or D2:** D is opened as soon as its `outside` rows are whole (about 10:00 UTC), with the weak rows it has by then, by the rule above. D2 stays as planned. **And who sits the exam is decided anew, because the bot that sits it has the council on top:** with the council, `full` loses 3.47 ± 1.03 at `amateur` (`claude/one-bot-1`), so it doesn't sit the exam as it is. D sits it if D is a yes at `outside` by the rule above **and** its best figure with the council on top is above -1 at each of the three weak kinds.
 The table "Who goes to the exam" above is read all the same and printed, but the manager's rule decides. Those rows with the council aren't played here.
-
-**10:08 UTC, D's last rows at `outside`:** 1,800 of 2,000 numbers are here, unread. Missing: 1,200 to 1,399. My machine is free and plays them from the top down since 10:00: 1,350 to 1,399, then 1,300 to 1,349. The machine of `claude/exam-four-1` comes up from 1,200 and can stop at 1,299 and push. A number that both played is the same row twice, so it does no harm.
