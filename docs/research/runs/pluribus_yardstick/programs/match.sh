@@ -12,7 +12,7 @@ TEN="free:yardstick:live=490/32/s200&live-turn=end&stop=0.001&iters=3000/3000/30
 row() {
   more=
   case $1 in
-    outside)      TABLE="strong:${B:?}"; S=1319131; ARMS="$FULL,$YARD,$SMALL";;
+    outside)      TABLE="strong:${B:?}"; S=1318932; ARMS="$YARD,$SMALL";;     # the hands of the search match, which plays $FULL on them
     formula)      TABLE=formula; S=1319132; ARMS="$FULL,$YARD"; more="--players 1316700";;
     amateur)      TABLE=amateur; S=1319133; ARMS="$FULL,$YARD"; more="--players 1316700";;
     learned)      TABLE=learned; S=1319134; ARMS="$FULL,$YARD"; more="--players 1316700";;
