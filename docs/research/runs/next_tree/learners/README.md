@@ -1,8 +1,40 @@
 # Does the bigger tree close the hole that learners find? ($0)
 
-**PLAN, 05:53 UTC, 26 December 2026, written before anything of it ran.** The manager's order of 05:46 UTC. A lab test: it adopts nothing, launches nothing and changes no rule.
+**ANSWER, 06:13 UTC, 26 December 2026: a part, not the hole. Somebody who learns only by playing still wins 369 bb/100 from five of the bigger tree, against 526 from five of today's (-157 ± 5, 30% less).** Betting one big blind instead of checking works against it exactly as before. The free reading rule `tiny-check` mends that trick for both trees. The plan below was written at 05:53, before anything ran. A lab test: it adopts nothing, launches nothing and changes no rule.
 
 **Like you're five.** Tonight somebody who starts with nothing learned to beat our best bot badly, by betting sizes that it doesn't know. The bigger tree knows more sizes. Does the same trick still work against it?
+
+## What came out
+
+**A. Learners with one million hands, many bet sizes, five of the same file against them** (bb/100, 300,000 hands, the same cards):
+
+| | Today's tree | The bigger tree | Difference |
+| --- | --- | --- | --- |
+| Training 1 | +530 ± 6 | +370 ± 5 | -160 ± 5 |
+| Training 2 | +521 ± 6 | +368 ± 6 | -153 ± 6 |
+| **Both** | **+526 ± 6** | **+369 ± 5** | **-157 ± 5** |
+| Of it: hands that are over before the flop | +183 ± 2 | +230 ± 17 | +47 ± 15 |
+| The others, if everybody checked from the flop on | -307 ± 7 | -262 ± 9 | +45 ± 16 |
+| Betting on the flop, turn and river | +649 | +400 | **-249** |
+
+- **By the plan's words this is "a part".** "Closes" would be under half.
+- **All of the gain is after the flop.** There the bigger tree knows more bets and raises. Before the flop it gives away as much as today's tree or more: it doesn't know a first raise above 2.5 big blinds.
+- **More than I expected** (I had written 5 to 20% less).
+- The full-size `big-tree` lost 488 ± 9 to the same kind of learner. So a small file of today's tree is a fair stand-in for it here.
+
+**B. Ordinary people who are told the trick** (1,000 sessions of 1,000 hands, the same people and cards; what the file wins, bb/100):
+
+| File | People as they are | Told: one big blind instead of checking | What the trick costs | Told that and to raise big | What both cost |
+| --- | --- | --- | --- | --- | --- |
+| Today's tree | +20.2 ± 1.2 | -7.6 ± 1.1 | **-27.8 ± 1.0** | -15.3 ± 1.2 | -35.5 ± 1.1 |
+| The bigger tree | +21.2 ± 1.1 | -7.7 ± 1.1 | **-28.9 ± 0.9** | -13.6 ± 1.1 | -34.8 ± 1.0 |
+| Today's, `tiny-check` | +20.8 ± 1.2 | +15.3 ± 1.2 | -5.5 ± 0.9 | +12.0 ± 1.3 | -8.8 ± 1.1 |
+| The bigger, `tiny-check` | +21.8 ± 1.1 | +15.2 ± 1.2 | -6.6 ± 0.9 | +12.0 ± 1.3 | -9.7 ± 1.0 |
+
+- **The bigger tree changes nothing about the trick,** as expected: its smallest bet after the flop is a third of the pot, as today's.
+- **The rule wins back four fifths of it, with either file,** and costs nothing against people as they are (+0.6 ± 0.3).
+
+**C. The learners against both files with `tiny-check`:** running, done by about 06:25 UTC.
 
 ## What is played
 
