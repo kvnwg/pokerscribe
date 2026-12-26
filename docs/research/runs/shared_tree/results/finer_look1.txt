@@ -1,0 +1,39 @@
+5 sets of trainings, look 1
+
+| | flop minus k200 | flopturn minus k200 | flopriver minus k200 | flopturn minus flop | flopriver minus flop |
+| --- | --- | --- | --- | --- | --- |
+| among strangers | +0.13 ± 0.10 | +0.46 ± 0.11 | +0.24 ± 0.11 | +0.33 ± 0.10 | +0.10 ± 0.10 |
+| &nbsp;&nbsp;b, both seatings | +0.14 ± 0.12 | +0.54 ± 0.12 | +0.15 ± 0.12 | +0.39 ± 0.12 | +0.01 ± 0.12 |
+| &nbsp;&nbsp;third, both seatings | +0.13 ± 0.12 | +0.48 ± 0.12 | +0.38 ± 0.12 | +0.36 ± 0.12 | +0.25 ± 0.12 |
+| &nbsp;&nbsp;lean, both seatings | +0.13 ± 0.12 | +0.37 ± 0.12 | +0.18 ± 0.12 | +0.25 ± 0.12 | +0.05 ± 0.12 |
+| weak tables | -0.38 ± 0.13 | -0.15 ± 0.13 | -0.30 ± 0.13 | +0.23 ± 0.16 | +0.08 ± 0.13 |
+| &nbsp;&nbsp;folk | -1.57 ± 0.27 | -1.01 ± 0.26 | -1.36 ± 0.32 | +0.55 ± 0.26 | +0.20 ± 0.42 |
+| &nbsp;&nbsp;formula | +0.30 ± 0.16 | +0.34 ± 0.17 | +0.28 ± 0.17 | +0.04 ± 0.17 | -0.02 ± 0.17 |
+| &nbsp;&nbsp;amateur | -0.25 ± 0.20 | -0.26 ± 0.21 | -0.18 ± 0.21 | -0.01 ± 0.21 | +0.07 ± 0.21 |
+| &nbsp;&nbsp;learned | -0.01 ± 0.28 | +0.34 ± 0.21 | +0.06 ± 0.25 | +0.35 ± 0.28 | +0.07 ± 0.25 |
+
+Set by set, among strangers:
+  flop minus k200: +0.23 ± 0.12, +0.11 ± 0.12, +0.06 ± 0.12, +0.17 ± 0.12, +0.09 ± 0.12
+  flopturn minus k200: +0.44 ± 0.12, +0.40 ± 0.12, +0.54 ± 0.12, +0.46 ± 0.13, +0.48 ± 0.12
+  flopriver minus k200: +0.37 ± 0.12, +0.24 ± 0.12, +0.12 ± 0.12, +0.26 ± 0.13, +0.19 ± 0.13
+  flopturn minus flop: +0.21 ± 0.12, +0.29 ± 0.12, +0.48 ± 0.13, +0.29 ± 0.12, +0.40 ± 0.12
+  flopriver minus flop: +0.14 ± 0.12, +0.13 ± 0.12, +0.06 ± 0.12, +0.09 ± 0.12, +0.10 ± 0.12
+
+The known step, 2 sets, among strangers: 60 less 36 groups +1.00 ± 0.17 (today's tree in the lab: +1.09 ± 0.10); 200 less 60 groups +0.65 ± 0.17
+The small tree feels the known step by 2 errors: yes
+What more groups on every street are worth beyond 200, by the curve through the three points (decides nothing; the small tree's figures; two thirds of the chances):
+  200 to 400 (one doubling): +0.07 (+0.03 to +0.14)
+  today's machine, all of its room (305): +0.05 (+0.02 to +0.10)
+  twice the memory (623): +0.09 (+0.03 to +0.19)
+  four times the memory (1,257): +0.10 (+0.04 to +0.23)
+
+After a third of the training, 1 sets, among strangers (shown, no rule):
+  flop minus k200: +0.01 ± 0.26
+  flopturn minus k200: +0.20 ± 0.27
+  flopriver minus k200: +0.01 ± 0.28
+  flopturn minus flop: +0.18 ± 0.27
+  flopriver minus flop: -0.00 ± 0.27
+
+The bar at this look: 3.28 errors. flop +1.28, flopturn +4.41, flopriver +2.24
+
+LOOK 1: flopturn: `five` gets 1,000 / 550 / 200 groups on the flop, turn and river
