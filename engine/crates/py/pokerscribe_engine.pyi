@@ -4,6 +4,8 @@ from typing import Any, Dict, Iterable, List, Optional, Protocol, Sequence, Tupl
 __version__: str
 MAX_PLAYERS: int
 MAX_RANK: int
+# What the play table of this build knows; the app asks for the newest (app/play/game.py, ENGINE).
+PLAY_TABLE: int
 
 # "Ah", or the engine's number for the card: rank * 4 + suit (suits c, d, h, s).
 Card = Union[str, int]
