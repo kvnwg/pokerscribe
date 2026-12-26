@@ -225,18 +225,26 @@ fn the_models_are_nearer_to_a_loose_player() {
 }
 
 /// The bot with the word `hands=` (`search::both`) plays a river as the way that was measured on rivers does, wherever the council is open, and as the bot
-/// without the word where it is shut. And the bot in its chair plays what it says when it is read.
+/// without the word where it is shut.
 #[test]
 fn the_word_is_the_way_that_was_measured() {
-    let council = council(None);
+    // Nobody ever pays the second council, so it is shut.
+    let [(open, _, later, others), (none, shut, _, same)] = [None, Some(1e6)].map(|pays| the_word_beside_the_way(council(pays), 6));
+    assert!(open >= 4 && later >= 2 && others > 50, "too little to say anything: {open} {later} {others}");
+    assert!((none, same) == (0, 0) && shut >= 6, "{none} {shut} {same}");
+}
+
+/// At how many rivers of a session `council` was open and at how many shut, how many of them were our second decision, and how many hands play otherwise with
+/// the word than without. At each of them the word is held against the way.
+fn the_word_beside_the_way(council: Arc<Council>, rivers: usize) -> (usize, usize, usize, usize) {
     let file: Shared = Arc::new(toy::Toy);
     let over = Arc::new(over(&file));
     let mix = Mix::parse("posterior").expect("a mix");
     let told_ = Arc::new(Both::telling(Arc::clone(&council), Arc::clone(&over), mix).expect("a fixed council"));
     let plain = Arc::new(Both::new(Arc::clone(&council), Arc::clone(&over) as Shared).expect("a fixed council"));
-    let (mut open, mut shut, mut other_moves) = (0, 0, 0);
+    let (mut open, mut shut, mut other_moves, mut later) = (0, 0, 0, 0);
     session(&council, 260, |s, other, adviser, n| {
-        if n < 100 || open >= 6 && shut >= 2 {
+        if n < 100 || open + shut >= rivers && later >= 2 {
             return;
         }
         let hands = Hands::on(s.board());
@@ -249,17 +257,31 @@ fn the_word_is_the_way_that_was_measured() {
             probs
         };
         let chair = Chair::new(&council, known(adviser, s), &*file);
-        let (mine, _) = said(s, 0, &hands, &file);
-        let weights = mix.weights(&chair.reads(s, 0, other), &hands.list);
+        // What was done on the river itself is for the search to read, from the hands with which both came there.
+        let start = at_the_river(s);
+        // A search leaves out our own hands that are less than a thousandth as likely as the likeliest. Whoever is given the hands leaves out none.
+        let mut mine = said(&start, 0, &hands, &file);
+        let least = Settings::default().prune * mine.iter().copied().fold(0.0, f64::max);
+        mine.iter_mut().filter(|w| **w < least).for_each(|w| *w = 0.0);
+        let weights = mix.weights(&chair.reads(&start, 0, other), &hands.list);
         let (by_models, guess) = (told(&over, 6, &hands.list, [(0, &mine), (other, &weights)]), over.beside(None));
         let way = Way { chair: &chair, council: true, open: &by_models, shut: &guess }.moves(&public, &hands.list, &mine);
         let is_open = chair.answer(&public, &hands.list, &mine).open;
         let word = Word::new(Arc::clone(&council), adviser.frozen(&view), mix);
         assert_eq!(word.knows(&public), is_open);
-        for (h, &hand) in hands.list.iter().enumerate().step_by(9).filter(|x| mine[x.0] > 1e-3) {
+        // Did it open on the way, the bot knows that its first move here came from the other search. The way that was measured takes it for one of this search.
+        let (mut at, mut changed) = (start.clone(), false);
+        for m in &s.history()[start.history().len()..] {
+            changed |= m.seat == 0 && word.knows(&PublicState::new(&at)) != is_open;
+            at.apply(m.action).expect("a legal move");
+        }
+        if changed {
+            return;
+        }
+        for (h, &hand) in hands.list.iter().enumerate().step_by(9).filter(|x| mine[x.0] > 0.0) {
             let (now, was) = (ask(&read, hand), ask(&without, hand));
             for (action, _) in way.iter() {
-                assert!((now.prob(*action) - chance(&way, *action, h)).abs() < 1e-6, "{action:?} {hand:?}: {} {}", now.prob(*action), chance(&way, *action, h));
+                assert!((now.prob(*action) - chance(&way, *action, h)).abs() < 1e-9, "{action:?} {hand:?}: {} {}", now.prob(*action), chance(&way, *action, h));
             }
             if !is_open {
                 assert_eq!(now.as_slice(), was.as_slice());
@@ -267,13 +289,21 @@ fn the_word_is_the_way_that_was_measured() {
             other_moves += now.as_slice().iter().any(|x| (x.1 - was.prob(x.0)).abs() > 0.01) as usize;
         }
         *(if is_open { &mut open } else { &mut shut }) += 1;
+        later += s.history().iter().any(|m| m.street == Street::River && m.seat == 0) as usize;
     });
-    println!("open at {open}, shut at {shut}, {other_moves} hands play otherwise with the word");
-    assert!(open >= 4 && other_moves > 50, "too little to say anything: {open} {shut} {other_moves}");
+    println!("open at {open}, shut at {shut}, {later} of them our second decision, {other_moves} hands play otherwise with the word");
+    (open, shut, later, other_moves)
+}
+
+/// `s` when its river had just been dealt.
+fn at_the_river(s: &State) -> State {
+    let mut at = State::new(&Config::new(&[10_000; 6], 50, 100, 0, s.button()).expect("a table"), *s.deal()).expect("the cards");
+    s.history().iter().take_while(|m| m.street != Street::River).for_each(|m| at.apply(m.action).expect("a legal move"));
+    at
 }
 
 /// The chances of each hand to make all the moves of `seat` up to `start`, by the file.
-fn said(start: &State, seat: usize, hands: &Hands, file: &Shared) -> (Vec<f64>, u32) {
+fn said(start: &State, seat: usize, hands: &Hands, file: &Shared) -> Vec<f64> {
     let mut at = State::new(&Config::new(&[10_000; 6], 50, 100, 0, start.button()).expect("a table"), *start.deal()).expect("the cards");
     let mut out = vec![1.0; hands.list.len()];
     for m in start.history() {
@@ -284,7 +314,7 @@ fn said(start: &State, seat: usize, hands: &Hands, file: &Shared) -> (Vec<f64>, 
         }
         at.apply(m.action).expect("a legal move");
     }
-    (out, 0)
+    out
 }
 
 /// Sessions at which the council says much, with the turn and the river searched: in its chair the bot with the word says what it says when it is laid open
