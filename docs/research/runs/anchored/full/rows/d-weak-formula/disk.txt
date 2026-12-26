@@ -1,0 +1,12 @@
+Machine 4, 26 December 2026, 06:20 UTC. Question before the `rich6` training.
+
+14 GB of disk are free, 25 are needed. Nothing was deleted. What could go, outside ~/next-tree-lab/longer:
+
+  4.8 GB  ~/next-tree-lab/two/files/gr10-time.bps   the second lab's file; its tables are played and pushed
+  4.8 GB  ~/next-tree-lab/files/mwi-1.bps           the 20-minute mwi file of the first lab, first half
+  4.8 GB  ~/next-tree-lab/files/mwi-2.bps           the 20-minute mwi file of the first lab, the whole
+
+All three give about 28 GB free, two of them about 23. The word was "delete nothing: files/mwi-*". The longer lab's own files are
+longer/files/mwi-40, -80, -160.bps, so it may mean only those. Which of the three may go?
+
+`learned` won't start after `formula` here, as asked.
