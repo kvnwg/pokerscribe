@@ -1,14 +1,6 @@
 # One tree, trained once at full size: the proposal ($0 so far, nothing launched)
 
-**ONE TREE KIT: LAST LOOK, PLEASE, on main 61e67522d (15:43 UTC, 26 December): first `five`, then `finer`.** #431 changed parts of the engine that the training's machine builds in (`search` and `exam`: the seats of its matches), so `changed.sh` says `CHANGED` on today's main, for every form. The training's own code (`cfr`, `abstract_game`, `blueprint`, `trainer`) and the kit are the same as before, and #431 says that no default changes, but the rule is that a launch needs a last look on its own code. About 25 minutes for `five`, about 32 more for `finer`, $0, on the machine that has done them all:
-
-```
-git fetch -q origin main && git checkout -q 61e67522d
-bash docs/research/runs/next_tree/one_tree/dry_run/elsewhere.sh ~/one-tree-dry five && bash docs/research/runs/next_tree/one_tree/dry_run/elsewhere.sh ~/one-tree-dry finer
-```
-
-- **Launchable without waiting: `cea54d6bd` (#430).** There all three forms say `NOTHING HAS CHANGED` (tried at 15:43 UTC). Its own `changed.sh finer` stops on a Mac's old bash, which #431 mended, so on the Mac I would rather wait for the last look.
-- **Please don't take another engine change into main between that last look and the launch.**
+**ONE TREE KIT: NO LAST LOOK IS NEEDED (15:46 UTC, 26 December; I had asked for one at 15:43, nobody starts it).** The launch goes from the owner's Mac, whose checkout stays at `cea54d6bd` (#430) until the machine is created. On that commit `changed.sh` says `NOTHING HAS CHANGED` for `five` and for `finer`, there (the manager) and here. **Only if the launch slips past today and moves to a newer main** is one more last look needed first, because #431 changed engine code that the training's machine builds in (`search`, `exam`).
 
 **FINER ATTACK, `flop`: no figure yet, it comes at about 15:55 UTC (estimated at 15:05), one training. That is after look 1.** Does fcpa6 win more from files with finer cards? `../finer_attack/README.md`. There too: how much practice a flop group gets at full size. With 1,000 groups 0.82 million rounds, 40 times the small tree's, so that alone doesn't speak against finer cards. **But in rare spots the full run is like the small tree after 7 million rounds, not 20: please look at those files too before finer cards are bought.** And the full run has 818 million rounds, not 2 billion.
 
@@ -37,7 +29,7 @@ Nothing is launched and nothing rented. Figures: `../longer/results/finer.txt`, 
 **ONE TREE KIT WITH 200 GROUPS: CLOSED, and on main since #427 (`91683c0d6`).** Nothing is launched, nothing rented.
 
 - **All dry runs have passed, and both last looks with the small form** (`wide` 12:26, `five` 12:50 UTC, both on `01f82df7`). I have read the reports. `five`: 28,728,732 decision points, stopped at round 173,732 and gone on at that very round on an empty disk, the last file held up once and then sent, its small form 69 MB instead of 851 with not one of 425,336,075 numbers different.
-- **Both trees could be launched from main from #428 to #430** (since #431 one more last look is needed, top of this page): their last looks have passed on that engine (`five` 13:16, `wide` 13:27 UTC, both on `ab13bf46e`; I have read the reports).
+- **Both trees could be launched from main from #428 to #430** (a launch from #431 or later needs one more last look, top of this page): their last looks have passed on that engine (`five` 13:16, `wide` 13:27 UTC, both on `ab13bf46e`; I have read the reports).
 
 **Since #429 our best bot has a mend for big raises (`../../council/FROZEN_BIG_RAISES.md`), and the exam plays without it on both sides,** as its plan says (`../../exam/fourth/PLAN.md`, "The patch against big raises isn't in this exam"). The row that decides, file alone against file alone, is fair that way. But the row with the council on top then compares with our best bot as it was this morning. The new file can take its place only with a mend of its own, about three hours on a free machine, which has to pass the same checks.
 
