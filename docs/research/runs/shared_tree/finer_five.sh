@@ -11,6 +11,7 @@ LAB=${LAB:-$HOME/next-tree-lab}; L="$LAB/longer"; W=${W:-$LAB/fine}; K="$W/table
 [[ $M =~ ^[1-4]$ ]] || { [ "$M" = 0 ] && [ -n "${TINY:-}" ] && NOPUSH=1; } || { echo "M is 1 to 4 (0 with TINY=1 is a trial)"; exit 1; }
 [ "$M" -gt 1 ] || NOPUSH=1
 STRANGERS=${STRANGERS:-$LAB/files}; BIN=${BIN:-$L/six/target/release}; SMALL="$D/finer_five.txt"; ARMS=${ARMS:-k200 flop flopturn flopriver}; SETS=${SETS:-1 2}
+KNOWN=${KNOWN-$([ "$M" -gt 1 ] || echo "$SETS")}      # after which sets 36 and 60 groups are trained too
 ROUNDS=20000000 EARLY=7000000 DEALS=2000000 SESSIONS=10000 CURVE=1000000
 [ -z "${TINY:-}" ] || ROUNDS=300000 EARLY=100000 DEALS=6000 SESSIONS=40 CURVE=3000
 export LEAST_GB=0.7; unset FILES_AT
@@ -46,7 +47,7 @@ for f in "$STRANGERS/lean-1.bps" "$STRANGERS/third-1.bps" "$LAB/tables/k60s/flop
 CARDS=${CARDS:-}; for c in "$LAB/two/target/release" "$L/target/release" "$LAB/bin" "$W/target/release"; do [ -n "$CARDS" ] || { [ -x "$c/abstraction-build" ] && CARDS="$c/abstraction-build"; }; done
 [ -n "$CARDS" ] || { log "build the card tables' program"; (cd "$ROOT/engine" && CARGO_TARGET_DIR="$W/target" cargo build --release -p abstraction --bin abstraction-build) > "$W/build.txt" 2>&1 || stop build "$W/build.txt"; CARDS="$W/target/release/abstraction-build"; }
 cards() { # name, how it's built
-  local name=$1; shift; [ -s "$K/$name/done" ] && return; log "card tables $name"; rm -rf "${K:?}/$name"
+  local name=$1 s; shift; [ -s "$K/$name/done" ] && return; log "card tables $name"; rm -rf "${K:?}/$name"
   "$CARDS" build "$@" --threads $T --out "$K/$name" > "$W/cards-$name.txt" 2>&1 || stop "card tables $name" "$W/cards-$name.txt"
   for s in river turn flop; do echo "sum $name $s $(sha256sum < "$K/$name/$s.abs" | cut -c1-16)"; done > "$K/$name/sums"
   if grep -q "^sum $name " "$SMALL"; then diff <(grep "^sum $name " "$SMALL") "$K/$name/sums" > "$W/sums.txt" || stop "card tables $name, the sums" "$W/sums.txt"; else log "$name has no sums to compare with"; fi
@@ -59,6 +60,9 @@ build() {
     flopturn) build k200; cards flopturn --flop 1000 --turn 550 --streets turn,flop --over "$K/k200";;
     flopriver) cards flopriver --flop 1000 --turn 200 --river 300;;
     k60|k36) cards "$1" --buckets "${1#k}";;
+    turn) [ -s "$K/turn/done" ] || { build flopturn; log "card tables turn"; rm -rf "${K:?}/turn"; mkdir -p "$K/turn"      # flopturn's turn, and the flop and river of k200
+      cp -L "$K/k200/river.abs" "$K/k200/flop.abs" "$K/flopturn/turn.abs" "$K/turn/" && for x in river turn flop; do echo "sum turn $x $(sha256sum < "$K/turn/$x.abs" | cut -c1-16)"; done > "$K/turn/sums"
+      diff <(grep "^sum turn " "$SMALL") "$K/turn/sums" > "$W/sums.txt" || stop "card tables turn, the sums" "$W/sums.txt"; date -u > "$K/turn/done"; };;
   esac
 }
 for a in $ARMS; do build "$a"; done
@@ -85,13 +89,27 @@ train() { # arm, set
   "$TRAINER" "$F/$1.json" "$(seed "$2")" GR 0 $ROUNDS "early=$EARLY,late=$ROUNDS" 0 "$F/$1-$2" > "$W/train.part" 2> "$W/train.err" && [ -s "$F/$1-$2-late.bps" ] || stop "train $1, set $2" "$W/train.err"
   rm -f "$F/$1-$2"-*.marks; mv "$W/train.part" "$O/train-$1-$2.jsonl"
 }
+# FINER_FIVE.md, "Turn alone": TURN=1 trains and plays only the new row of each set in SETS, then the files after 7 million rounds of k200, flopturn and turn.
+if [ -n "${TURN:-}" ]; then
+  build turn
+  for s in $SETS; do
+    [ -s "$O/learned-turn-$s.jsonl" ] || { train turn "$s"; games "$s" turn late $DEALS $SESSIONS turn; rm -f "$F/turn-$s-late.bps"; }
+    save "turn alone, set $s played, unread"
+  done
+  for s in $SETS; do
+    [ -s "$O/learned-early-$s.jsonl" ] || games "$s" early early $CURVE $SESSIONS "k200 flopturn"
+    [ -s "$O/learned-turnearly-$s.jsonl" ] || games "$s" turnearly early $CURVE $SESSIONS turn
+    save "turn alone, set $s: the early files too, unread"
+  done
+  log "turn alone is through"; [ ! -s "$W/six-waits" ] || exec env -u TURN M="$M" LAB="$LAB" bash "$D/six_long.sh"; exit 0
+fi
 for s in $SETS; do
   if [ ! -s "$O/learned-late-$s.jsonl" ]; then
     for a in $ARMS; do train "$a" "$s"; done
     games "$s" late late $DEALS $SESSIONS "$ARMS"; rm -f "$F"/*-"$s"-late.bps
   fi
-  # Only on the writer's machine: the step we know, 36 against 60 groups on every street. Does the small tree feel it as today's tree did (+1.09)?
-  if [ "$M" -le 1 ] && [ ! -s "$O/learned-known-$s.jsonl" ]; then
+  # After the sets in KNOWN: the step we know, 36 against 60 groups on every street. Does the small tree feel it as today's tree did (+1.09)?
+  if [[ " $KNOWN " = *" $s "* ]] && [ ! -s "$O/learned-known-$s.jsonl" ]; then
     for a in k60 k36; do build "$a"; train "$a" "$s"; done
     games "$s" known late $DEALS $SESSIONS "k60 k36"; rm -f "$F"/k60-"$s"-late.bps "$F"/k36-"$s"-late.bps
   fi
@@ -99,6 +117,7 @@ for s in $SETS; do
 done
 log "machine $M finished, finer cards"; save "played, unread, the end"
 # 4. Shown only: the same files after a third of the training. Does more training help the finer cards?
-for s in $SETS; do [ -s "$O/in-lean-early-$s.jsonl" ] || games "$s" early early $CURVE 0 "$ARMS"; done
+# The weak tables too since 15:50 UTC (the manager). A table that is there isn't played again.
+for s in $SETS; do [ -s "$O/learned-early-$s.jsonl" ] || games "$s" early early $CURVE $SESSIONS "$ARMS"; done
 log "the early files are played too"; save "the early files too, unread"
 [ ! -s "$W/six-waits" ] || exec env M="$M" LAB="$LAB" bash "$D/six_long.sh"
