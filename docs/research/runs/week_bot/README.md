@@ -7,8 +7,11 @@ level. No lead of ours can be seen there.** (One of our own files in that seat w
 unusable answer, no illegal move in 1,114,282 decisions. 
 
 **Second (01:16 UTC): the other way round, one of ours among five week bots**: our file alone +1.82 ± 2.35, with the council +2.32 ± 2.34
-(180,000 hands each, the same cards; the council adds +0.49 ± 0.25). No clear lead either. Still to come: the council five times, the weak
-tables, the small bot, and the two long tests.
+(180,000 hands each, the same cards; the council adds +0.49 ± 0.25). No clear lead either.
+
+**Third (02:20 UTC): one week bot among five of ours with the council**: -1.84 ± 2.53 (150,000 hands). On the same cards it won
+-1.53 ± 2.52 from our file alone, so the council takes 0.30 ± 0.32 more from it: not a clear difference. No refused question, no unusable
+answer and no illegal move in 232,036 decisions. Still to come: the weak tables, the small bot, and the two long tests.
 
 ## Part 1: how the week bot is made
 
