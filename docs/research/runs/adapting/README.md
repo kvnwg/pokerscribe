@@ -101,7 +101,8 @@ And at the exam's kinds of weak players, 10,000 sessions of 300 hands each, the 
 - **So the hole after the flop is a matter of tiny bets, and nothing else. With `tiny-first` it is closed:** a learner with foreign sizes after the flop loses as much as one who only has the file's own. With its likeliest move only it does a little better, -4 ± 7. What is left is the big raises before the flop, all of it (+389 ± 12 for a learner who may use foreign sizes only there). They need answers that the file doesn't have, so they need training.
 - **A learner with 100,000 hands and any size** wins 247 ± 19 from the file as it is, and 17 ± 20 with `small-bets`.
 - **Two corrections on the way** (the manager found both by reading the code). Until 06:41 UTC `tiny-check` lost the thread of a hand when somebody had checked, the next one bet tiny and a third one called; the rows from before were played again, and a test over random hands now holds the rules to the tree. Until 07:20 UTC the folds to a raise were cut without the call that the raiser risks too; that touches only `small-bets` in these tables.
-- **Still to come:** the whole best bot with the word and without it, copies and the two attackers.
+- **Together with the big-raise patch** (`../preflop_search/README.md`, part 7, on claude/trainer-average-1): the two work in one name today, `patched:blueprint:FILE?tables=CARDS&read=never-all-in+near-all-in+tiny-first&map=1|PATCH?from=1.6`. The patch answers the big raises before the flop, the word the tiny bets after it. Tried at 09:10 UTC in a copy of both branches joined (one conflict, in a comment), with a made-up patch; [the test](with_the_patch.diff) belongs beside theirs once both are in one place.
+- **Still to come:** the whole best bot with the word and without it (being played here), copies and the two attackers (on another machine, claude/quick-bot-1).
 
 ## Ordinary people who are told
 
