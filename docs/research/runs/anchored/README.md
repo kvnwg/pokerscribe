@@ -83,7 +83,18 @@ Among five of the outside bot, rivers of two worked out exactly, the same rivers
 | **C more than today's search** | +0.88 ± 0.15 | **+0.88 ± 0.10** |
 | Today's search, told the others' true hands | +5.30 ± 0.28 | +5.18 ± 0.19 |
 
-What it means: forbidding the moves the file hardly makes is worth having wherever a river search plays anyway, but by this rule it isn't reason enough for a version of its own. Whether it does harm elsewhere is still open: the five other tables and the attackers are playing. A and B stand at 750 of their 2,000 table numbers, unread.
+**Does it do harm elsewhere? So far no, it helps most at the weak tables** (read at 06:52 UTC, 30,000 hands each, about 2,000 rivers each; the line was "not more than 0.5 behind the plain file, 2 errors counted"):
+
+| The five others | Today's search over the file | **C over the file** | C more than today's search | Line held |
+| --- | --- | --- | --- | --- |
+| `amateur` | -0.01 ± 0.51 | **+2.71 ± 0.36** | +2.72 ± 0.36 | yes |
+| `formula` | +0.21 ± 0.42 | **+1.36 ± 0.29** | +1.15 ± 0.29 | yes |
+| `learned` | +1.61 ± 0.35 | **+2.03 ± 0.21** | +0.42 ± 0.21 | yes |
+| `big-tree` itself (copies) | +3.09 ± 0.34 | +2.76 ± 0.23 | -0.33 ± 0.30 | yes |
+| Our own stranger | | | | being trained |
+
+What it means: where the guess of the others' hands is wrong (weak players, a stranger), the moves the file hardly makes cost money, and forbidding them turns today's search from "nothing" into a clear win. Where the guess is right (copies), it costs at most a little. The quick thinker is the opposite: it lost the river at all three weak tables.
+So wherever a river search plays anyway, it should play with `known=0.01`. By the rule here C still isn't reason enough for a version of its own: the table that decides said +0.88, not +1. Still open: our own stranger and the attackers. A and B stand at 750 of their 2,000 table numbers, unread.
 
 ## If the guess gets better one day: which form can use it?
 
