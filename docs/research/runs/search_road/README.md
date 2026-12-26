@@ -81,6 +81,9 @@ What this can't say: the file has 60 card groups, `big-tree` 200, and finer grou
 **Which guess it uses.** Everybody starts with every hand. At each move of another player, each hand is weighted by how often **our own file** makes that move with it. A strange bet size is read as a mix of the two nearest sizes our file knows. In the rounds that search played itself, our own hand is
 weighted by what the search really played. Then the others' hands are mixed with 20% "could be anything".
 
+**After a street that search solved itself** the others' hands are still weighted by our file's own play, for an odd size by its mix of the two nearest sizes. The solve's answer for the size that was really bet is used for our own hand only (`Over::ranges` in `engine/crates/search/src/over.rs`). Inside one street the question doesn't come up: the street is solved again from its start,
+with the real size in the tree. Weighting the others by the solve would be another guess ("he plays well against us" in place of "he plays our file"). It isn't built and nobody has tried it.
+
 **So a stranger is read as if he played our file.** Among copies that is right, among strangers it is wrong.
 
 | What is known | Figure | Where |
@@ -95,7 +98,9 @@ weighted by what the search really played. Then the others' hands are mixed with
 - X32's file had 10 card groups and a short training. It plays badly after the flop, so search had much to repair, more than the wrong guess costs. River search on such a file wins among strangers too (+1.8 ± 0.3), and among five of the outside bot (+2.2 ± 0.5).
 - The outside bot's file has 200 groups and a long training. On its river little is left to repair (0.2 to 1.3 at the very most), and the wrong guess eats it.
 - **`big-tree` lies between the two, nearer the good end.** At first I expected it to be like the outside bot's file, because it is trained as long. The river's truth test read tonight says otherwise (`../search_next/river/truth/BIG_TREE_RESULTS.md`, on the manager's branch): today's river search wins 1.35 ± 0.27 at `learned`, 1.36 ± 0.33 at `formula`,
-  0.99 ± 0.54 at `amateur` and 2.29 ± 0.30 among copies. With the others' true hands it would be 2.47, 5.49, 6.31 and 3.22. **So the wrong guess costs about 1 among strong players and 4 to 5 at `formula` and `amateur`.** Its table among five of the outside bot, the one that matters here, isn't read yet.
+  0.99 ± 0.54 at `amateur` and 2.29 ± 0.30 among copies. With the others' true hands it would be 2.47, 5.49, 6.31 and 3.22. So the wrong guess costs about 1 among copies and at `learned`, and 4 to 5 at `formula` and `amateur`.
+- **At the table that matters here, five of the outside bot, it costs the most of all strong tables:** today's river search wins 1.04 ± 0.26 there, with their true hands it would win 5.11 ± 0.30. **The wrong guess costs 4.07 ± 0.18.** Two things follow. There is a lot to win from strangers on this file, unlike on the outside bot's own. And a better guess may be worth more
+  than a better search. The row `told` of the lab test asks the same for the flop and the turn.
 - **The flop and the turn come on top.** On paper they hold 63% of what search repairs. The guess is younger there, and nobody has measured them on a fine file. That is what the lab test below asks.
 
 **Is X32's +4.33 ± 1.69 worth believing?** As "search helps a coarse file among strangers", yes: 2.6 errors, and river search has shown the same with a much smaller error. Its size, no: with its 16 pairs of trainings as the unit the error is 1.9, two of its four strangers gave nothing (0.0 ± 4.2 and -1.1 ± 3.5), the file was
