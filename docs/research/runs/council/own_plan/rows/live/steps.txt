@@ -30,3 +30,18 @@ practice: no illegal move, 16 of 16 rows as on the first machine
 2026-12-26T13:08:51Z building
 2026-12-26T13:12:06Z building
 2026-12-26T13:12:11Z stopped for the exam's card tables (k10 and k200-second made, sha256 as on the kit's page), on again until the manager's word
+2026-12-26T13:13:42Z live, today, sessions from 0
+2026-12-26T13:15:15Z live, own, sessions from 0
+2026-12-26T13:16:45Z live, gate, sessions from 0
+2026-12-26T13:18:15Z live, today, sessions from 8
+2026-12-26T13:19:44Z live, own, sessions from 8
+2026-12-26T13:21:10Z live, gate, sessions from 8
+2026-12-26T13:22:44Z live, today, sessions from 16
+2026-12-26T13:24:13Z live, own, sessions from 16
+2026-12-26T13:25:48Z live, gate, sessions from 16
+2026-12-26T13:27:18Z live, today, sessions from 24
+2026-12-26T13:28:52Z live, own, sessions from 24
+2026-12-26T13:30:30Z live, gate, sessions from 24
+2026-12-26T13:31:59Z live, today, sessions from 32
+2026-12-26T13:33:23Z live, own, sessions from 32
+2026-12-26T13:34:49Z live, gate, sessions from 32
