@@ -1325,6 +1325,14 @@
       "use": "Which finer cards the shared tree five should get at full size, tried on a small tree with the real card groups (claude/shared-tree-1, $0): 1,319,821 to 828 the trainings, 831 to 838 their games, 840 trials, never counted.",
       "registered_in": "docs/research/runs/shared_tree/FINER_FIVE.md",
       "date": "2026-12-26"
+    },
+    {
+      "name": "week-bot-thinkers",
+      "milestone": "later",
+      "seeds": [1319841, 1319850],
+      "use": "Whether our two bots that think (C on the river, D on every street) get ahead among five of the week bot (docs/research/runs/week_bot/thinkers/README.md, $0): the seat among five week bots 1,319,841; the week bot among five of C 1,319,842; practice, never counted, 1,319,850; the rest held. It adopts nothing. Registered before the first counted hand.",
+      "registered_in": "docs/research/runs/week_bot/thinkers/README.md",
+      "date": "2026-12-26"
     }
   ]
 }
