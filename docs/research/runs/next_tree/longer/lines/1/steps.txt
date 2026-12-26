@@ -4,3 +4,25 @@
 2026-12-25T22:58:15Z card tables, 36 groups
 2026-12-25T23:00:24Z train mwi
 2026-12-26T01:41:21Z mwi trained: {"file":"/home/user/lab/longer/files/mwi-time","gb":7.3,"rounds":129811015,"seconds":9600.0,"visited":103745844,"without_average":52799547}
+2026-12-26T01:43:05Z five-b-curve-mwi.jsonl done, 87 s
+2026-12-26T01:44:22Z in-b-curve-mwi.jsonl done, 77 s
+2026-12-26T01:50:50Z five-third-curve-mwi.jsonl done, 64 s
+2026-12-26T01:51:52Z in-third-curve-mwi.jsonl done, 61 s
+2026-12-26T01:52:56Z five-lean-curve-mwi.jsonl done, 64 s
+2026-12-26T01:54:01Z in-lean-curve-mwi.jsonl done, 64 s
+2026-12-26T01:55:48Z folk-curve-mwi.jsonl done, 107 s
+2026-12-26T01:55:56Z formula-curve-mwi.jsonl done, 8 s
+2026-12-26T01:56:05Z amateur-curve-mwi.jsonl done, 10 s
+2026-12-26T01:56:15Z learned-curve-mwi.jsonl done, 10 s
+2026-12-26T01:58:11Z five-b-final-mwi.jsonl done, 107 s
+2026-12-26T01:59:46Z in-b-final-mwi.jsonl done, 95 s
+2026-12-26T02:01:17Z five-third-final-mwi.jsonl done, 91 s
+2026-12-26T02:02:55Z in-third-final-mwi.jsonl done, 97 s
+2026-12-26T02:04:37Z five-lean-final-mwi.jsonl done, 102 s
+2026-12-26T02:06:21Z in-lean-final-mwi.jsonl done, 104 s
+2026-12-26T02:06:47Z five-odd-final-mwi.jsonl done, 27 s
+2026-12-26T02:08:56Z folk-final-mwi.jsonl done, 128 s
+2026-12-26T02:09:07Z formula-final-mwi.jsonl done, 11 s
+2026-12-26T02:09:20Z amateur-final-mwi.jsonl done, 14 s
+2026-12-26T02:09:33Z learned-final-mwi.jsonl done, 13 s
+2026-12-26T02:09:33Z train wide

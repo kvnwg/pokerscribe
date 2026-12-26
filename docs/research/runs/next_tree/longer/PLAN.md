@@ -4,10 +4,10 @@
 
 | Machine | First file | Second file |
 | --- | --- | --- |
-| 1 (restarted by its host at 01:45, went on at 01:49) | `mwi`, done 01:41: 129.8 million rounds, 3.61 million a card group (expected: about 2.8), 7.3 GB | `wide`, from about 02:12 |
-| 2 | `wide`, done 01:34: 102.0 million rounds, 2.83 million a card group (expected: about 2.2), 11 GB | `mwi`, from about 02:00 |
+| 1 (restarted by its host at 01:45, went on at 01:49) | `mwi`, done 01:41: 129.8 million rounds, 3.61 million a card group (expected: about 2.8), 7.3 GB | `wide`, since 02:09 |
+| 2 | `wide`, done 01:34: 102.0 million rounds, 2.83 million a card group (expected: about 2.2), 11 GB | `mwi`, since 01:59 |
 | 3 | `mwi`, done 23:42: 100.85 million rounds, 2.80 million a card group (expected: about 2.8), 7.5 GB | `wide`, since 00:07 |
-| 4 | `wide`, done 01:39: 101.5 million rounds, 2.82 million a card group, 10.9 GB | `mwi`, from about 02:05 |
+| 4 | `wide`, done 01:39: 101.5 million rounds, 2.82 million a card group, 10.9 GB | `mwi`, since 02:01 |
 
 The machines aren't equally fast: `mwi` got 100.85 million rounds on machine 3 and 129.8 million on machine 1. That is why every difference is taken inside one machine, whose two files get the same minutes.
 
