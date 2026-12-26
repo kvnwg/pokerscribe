@@ -139,7 +139,17 @@ sleep 30; tail -3 ~/six.txt           # says "train ...", or what is missing
 
 - **Tried on 26 December, 06:48 to 06:55 UTC,** with trainings of a minute and few hands (seeds 1,319,111 to 1,319,120, never counted): both trainings, every table, the first attacker and the reader ran, no illegal move.
 
-Both: nothing else may run beside them, the trainings go by the clock. The same command goes on after a stop. Start them detached as above, and keep one waiting command open so that the container stays awake.
+**The other readings** (no training, so they may wait for a free machine, but never beside a training). The same checkout, after the test there has said "finished":
+
+```
+M=2 setsid nohup bash docs/research/runs/shared_tree/readings.sh quick > ~/readings.txt 2>&1 < /dev/null &     # quick test's machines, about 25 minutes (estimated)
+M=3 setsid nohup bash docs/research/runs/shared_tree/readings.sh long > ~/readings.txt 2>&1 < /dev/null &      # main test's machines, about 45 minutes (estimated)
+```
+
+- **Tried on 26 December, 08:51 to 09:06 UTC,** both ways, practice seeds, no illegal move. With the plain reading the programs with the new rule play the test's own hands digit for digit; the script proves that again on every machine before it counts anything.
+- Read by `readings.py quick` or `readings.py long`, after `six.py` or `decide.py`.
+
+The trainings: nothing else may run beside them, the trainings go by the clock. The same command goes on after a stop. Start them detached as above, and keep one waiting command open so that the container stays awake.
 
 ## Limits
 
