@@ -27,3 +27,5 @@
 2026-12-26T07:54:17Z fcpa6-mwi.csv done
 2026-12-26T07:54:36Z wide-t-mwi.csv done
 2026-12-26T07:54:36Z 26 tables compared: the same hands, digit for digit
+2026-12-26T07:54:45Z train six
+2026-12-26T08:49:08Z train six
