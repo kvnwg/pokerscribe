@@ -18,13 +18,17 @@ An assistant made a poker bot in two hours, without looking at ours. It is about
 | Five of this bot against the attacker | He wins with ordinary bets (`fcpa6`) | with any bets (`wide-t`) |
 |---|---:|---:|
 | the two-hour bot, sealed | **+102.26 ± 1.40** (100,000 deals, his play before the flop is the bot's own) | **+332.38 ± 6.23** (22,000 deals) |
+| the same bot with no move dropped (`clean-0`), the first half of the same deals | +86.58 ± 2.00 (50,000 deals) | +307.94 ± 9.05 (11,000 deals) |
 | `big-tree`, from the exam: other deals, and he plays R+'s way before the flop | +39.65 ± 2.67 | +338.5 ± 5.3 |
 
-- **Ordinary bets:** the gap is about 63 ± 3, and the exam allows 10. **Any bets:** about -6 ± 8, and the exam allows 20. **Neither is the plan's own verdict yet:** that needs `big-tree` on the same deals, for ordinary bets also with the same play before the flop (`attack-big`, about 06:00 to 08:30 UTC on this machine).
+- **Ordinary bets:** the gap is about 63 ± 3, and the exam allows 10. **Any bets:** about -6 ± 8, and the exam allows 20. **Neither is the plan's own verdict yet:** that needs `big-tree` on the same deals, for ordinary bets also with the same play before the flop (`attack-big`, playing on this machine since 06:09 UTC).
 - **Practising with stretched bet sizes has not closed the big hole.** That was the hope for this part of the recipe: a bot that has seen every size should lose less to odd ones. It loses about as much as ours. Whether it would lose even more without the stretching is question 3 (`no-stretch`).
 - **Where he gets it:** 86 of the 102 in pots of two, 15 in pots of three. By his own estimate, pushing all-in on the flop is worth more to him than anything else he does; he did it in 25,161 of 600,000 hands. So the bot folds too much, or calls with the wrong hands, against a very big flop bet. Looked at after the fact, not planned: a hint for what to test, not a finding.
-- **What it doesn't say yet:** how much of it is rule 4 (moves under a fifth dropped) and how much the short training. `clean-0` is playing now, `clean-10` comes after `attack-big`. And LBR6 sees only a part of what a trained attacker would.
-- 0 illegal moves on either side in 732,000 hands.
+- **Rule 4 is a part of the hole, not the main one** (06:09 UTC). On the same deals the attacker wins 15.27 ± 1.66 less with ordinary bets and 37.32 ± 6.32 less with any bets when the bot drops nothing. That still leaves about 87 with ordinary bets, against about 40 from ours. The rest comes from the training itself: its length, what it forgets, or its loose seats.
+  LBR6 sees only a part of what a trained attacker would, so the true price of rule 4 is higher.
+- 0 illegal moves on either side in more than a million hands.
+
+**2. At the first weak table rule 4 brings nothing (06:10 UTC).** `formula`, 5,000 sessions each, the same people and cards: the sealed bot +58.33 ± 0.95, with nothing dropped +57.84 ± 0.97, with moves under 10% dropped +58.62 ± 0.96. The rule is worth 0.49 ± 0.50 there: nothing to see. The other three tables are playing; the plan reads all four together.
 
 ## What is different in it
 
