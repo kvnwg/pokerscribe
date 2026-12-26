@@ -49,7 +49,7 @@ A clear win over four strong tables needs 2.5 errors in each test. With one step
 
 ## Checked: the kit does it now, and the sum is right
 
-**claude/exam-four-1 built it (5fca73cde). I checked it from outside, at cdbff6f02 and again at e819b1992 (26 December 2026, 17:54 UTC): it holds.** That branch hasn't said "READY" yet. When it does, only what has changed since then is left to look at.
+**claude/exam-four-1 built it (5fca73cde). I checked it from outside, at cdbff6f02 and again at e819b1992 (26 December 2026, 17:54 UTC): it holds.** That branch said "READY" at 20:17 UTC (f5700a289), **and it holds there too (20:32 UTC).** Since e819b1992 only words have changed on the cards and in the notes, the page of what the next launch really runs has come, and the kit's tests no longer hang on who sits in the exam that day. Everything below played again at f5700a289: the same sums, the same four old pages byte for byte, all of the exam's tests, and the reader for `five` (`kit/new_file.py`) takes the pages that its reader prints.
 
 | What I looked at | |
 | --- | --- |
