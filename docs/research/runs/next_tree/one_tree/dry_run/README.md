@@ -32,7 +32,7 @@ I have looked over the other machine's reports myself (11:15 UTC); they lie on i
 setsid nohup bash docs/research/runs/next_tree/one_tree/dry_run/elsewhere.sh ~/one-tree-dry finer > ~/one-tree-dry-finer.txt 2>&1 < /dev/null &
 ```
 
-- **It needs:** a checkout with this branch and the engine change (`ec15d54c0`, or main with it), 36 GB of free disk, 12 GB of free memory, and no other `elsewhere.sh` on that machine. It first clears away what the runs with `five` and `wide` have left in that folder. Their reports stay.
+- **It needs:** a checkout with this branch (since 13:07 UTC it has the engine for more than 256 groups), 36 GB of free disk, 12 GB of free memory, and no other `elsewhere.sh` on that machine. It first clears away what the runs with `five` and `wide` have left in that folder. Their reports stay.
 - **How long:** a build if the engine is new, 2 minutes for the tables, about 30 for the run, 10 for what comes after (all estimated from `five`'s 24).
 - **It has passed** if `steps.txt` says `FINER PASSED` and then `THE LAST LOOK HAS PASSED: finer,` with the commit. `changed.sh finer` reads that line before a launch.
 
