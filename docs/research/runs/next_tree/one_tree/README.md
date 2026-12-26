@@ -1,6 +1,6 @@
 # One tree, trained once at full size: the proposal ($0 so far, nothing launched)
 
-**ONE TREE KIT, FINER CARDS: DRY RUN, PLEASE 5b3441b48 (13:06 UTC, 26 December).** The engine of the manager's next package (`ab13bf46e`, #428) is in it, so one merge is enough. `five` can be launched with finer card groups by one word more, `--cards flop`, `flopturn` or `flopriver`. **It isn't tried yet: the dry run is the next step,** on the other machine, 45 minutes (estimated).
+**ONE TREE KIT, FINER CARDS: DRY RUN, PLEASE e694c0d33 (13:10 UTC, 26 December).** The engine of the manager's next package (`ab13bf46e`, #428) is in it, so one merge is enough. `five` can be launched with finer card groups by one word more, `--cards flop`, `flopturn` or `flopriver`. **It isn't tried yet: the dry run is the next step,** on the other machine, 45 minutes (estimated).
 
 ```
 git fetch -q origin claude/next-tree-1 && git merge --no-edit FETCH_HEAD
@@ -11,6 +11,7 @@ setsid nohup bash docs/research/runs/next_tree/one_tree/dry_run/elsewhere.sh ~/o
 - **The training keeps its machine and its cap of $6.50** with every row, about $4.90 expected. **The check for holes doesn't:** it needs a larger machine, and a cap of $8.50 (`flop`), $10.50 (`flopturn`) or $9.60 (`flopriver`) instead of $5.00. That is the owner's word, and it's only needed after an exam that says yes (`LAUNCH.md`, part F).
 - **The card tables are built once on the Mac** (5 to 20 minutes, $0), compared there with the sha256 of the tables that the test plays with, and go up with the launch.
 - **Still missing:** the sha256 of the card tables of `flopriver` (about 13:30 UTC on `FINER_FIVE.md`; `flop` and `flopturn` are in). Until they stand in `finer_tables.json`, the kit refuses that row. The dry run doesn't need them, and they don't make a new one necessary.
+- **All tests of both kits, the exam's and the check's settings and the cloud program pass here** (13:10 UTC), the new ones for finer cards among them.
 - **Nothing closed was touched.** Two new programs, `tools/full_size/finer.py` and `finer_job.py`, and `prepare.py` around the closed programs. The exam's and the check's makers of settings (`tools/exam/make_config.py`, `../../exam/fourth/` and `after/prepare.py`) now take a new file with card tables of its own, and do what they did for every other file. Without the new word the settings and the config are the same to the byte (tested), and `changed.sh` still says `NOTHING HAS CHANGED` for `five` and for `wide`.
 
 **ONE TREE KIT WITH 200 GROUPS: CLOSED, and on main since #427 (`91683c0d6`).** Nothing is launched, nothing rented.
