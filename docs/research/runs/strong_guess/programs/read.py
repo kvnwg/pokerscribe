@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Reads the rows of the truth program with other guesses of the others' hands.
 
-read.py FILE.jsonl... [--arms "READS READS..."] [--to NUMBER]     what each way wins over today's guess, bb/100 with one standard error
+read.py FILE.jsonl... [--arms "READS READS..."] [--also "NAME NAME..."] [--against NAME] [--to NUMBER]
+    what each way wins over today's guess (or over NAME), bb/100 with one standard error. --also: names for the other searchers (`also`, then `told`)
 read.py arms                                                      the ways of step 1
 """
 import json, math, sys
@@ -36,25 +37,29 @@ def edge(tables, way, against=1, keep=lambda river: True):
 def main(argv):
     if argv == ["arms"]:
         return print(ARMS)
-    arms, to, files = ARMS.split(), None, []
+    arms, also, base, to, files = ARMS.split(), [], "guess", None, []
     while argv:
         a = argv.pop(0)
         if a == "--arms":
             arms = argv.pop(0).split()
+        elif a == "--also":
+            also = argv.pop(0).split()
+        elif a == "--against":
+            base = argv.pop(0)
         elif a == "--to":
             to = int(argv.pop(0))
         else:
             files.append(a)
     tables = rows(files, to)
     rivers = [x for t in tables for x in t["rivers"]]
-    names = ["file", "guess", "truth"] + arms
+    names = ["file", "guess", "truth"] + also + arms
     assert all(len(x["values"]) == len(names) for x in rivers), "other ways than these were played"
     print(f"{sum(t['hands'] for t in tables)} hands, {len(rivers)} rivers, pot {sum(x['pot'] for x in rivers) / len(rivers) / 100:.1f} bb, "
-          f"{sum(t['failed'] for t in tables)} not worked out; bb/100 against today's guess")
+          f"{sum(t['failed'] for t in tables)} not worked out; bb/100 against {base}")
     for w, name in enumerate(names):
-        bits = {0: None, 1: 0, 2: None}.get(w, w - 2)
+        bits = 0 if w == 1 else w - 2 - len(also) if name in arms else None
         off = "" if bits is None else f"{sum(x['bits'][bits] for x in rivers) / len(rivers):6.2f} bits off"
-        print("%-34s %+6.2f ± %4.2f  %s" % (name, *edge(tables, w), off))
+        print("%-34s %+6.2f ± %4.2f  %s" % (name, *edge(tables, w, names.index(base)), off))
     seen = {}
     for x in rivers:
         for street, kind in x["moves"]:

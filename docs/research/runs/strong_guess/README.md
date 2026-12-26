@@ -1,24 +1,43 @@
-# STRONG GUESS: doubt about each move loses money, dropping the 20% of "any hand" wins +0.5 of 4.6. Nothing yet comes near a third
+# STRONG GUESS: a twin of the stranger wins 60% of the cost back, our file with two more 47% among lab strangers, but only a tenth among five of the outside bot
 
-**26 December 2026, 05:15 UTC. Lab tables, not yet our best file.** $0, one free machine, seeds 1,319,201 to 1,319,240. The plan below was written and pushed before any counted
-figure.
+**26 December 2026, 06:30 UTC. Lab tables, not our best file.** $0, one free machine, seeds 1,319,201 to 1,319,240. The plan below was written and pushed before any counted
+figure. Nothing here meets the bar (a third of the cost among five of the outside bot). Playing now: the same guesses beside the search that keeps to moves the file makes (`known=0.01`).
+
+## The ceiling: what would a twin of the stranger win?
+
+A twin is the stranger's own recipe (card groups, bet sizes), trained a second time with other random numbers. No guess that doesn't know the stranger's hands can hope for much more. We can't make a twin of the outside
+bot, so this is a lab table: a lab stranger in our seat, five of another lab file in the others. 9,000 hands, 749 rivers, seed 1,319,211, no "any hand" in any row.
+
+| The others' moves read by | Wins over today's guess | Of the cost | Wins over our own file |
+|---|---:|---:|---:|
+| Their own file (the real hands) | +2.68 ± 0.26 | all | +2.11 ± 0.22 |
+| **A twin of it** | **+1.62 ± 0.24** | **60%** | +1.05 ± 0.21 |
+| Our file and two others of the lab, no twin | **+1.27 ± 0.21** | **47%** | **+0.70 ± 0.15** |
+| The same and the twin | +1.48 ± 0.21 | 55% | +0.91 ± 0.16 |
+| One other file of the lab | +1.09 ± 0.28 | 41% | +0.53 ± 0.23 |
+| Our own file | +0.57 ± 0.15 | 21% | |
+
+- **Even a twin leaves 40% on the table.** Two files of one recipe don't play the same hands the same way.
+- **A library works among lab strangers, and not among five of the outside bot** (+0.38 ± 0.15 there, no better than our file alone with +0.46 ± 0.14). All lab files sort cards by one method, with other random numbers and
+  other bet sizes. So a library helps as far as it holds files *like* the stranger, and the lab's table flatters it. The outside bot's table is the one that counts.
 
 ## Step 2, first ideas
 
-A lab file in the seat, 9,000 hands a table (777 and 765 rivers), seed 1,319,211. bb/100 won over today's guess, one standard error. "Doubt": this share of the time a move says nothing
+A lab file in the seat, 9,000 hands a table (551 to 777 rivers), seed 1,319,211. bb/100 won over today's guess, one standard error. "Doubt": this share of the time a move says nothing
 about the hand, before the flop / on the flop / on the turn.
 
-| Guess of the others' hands | Five of the outside bot | Five copies |
-|---|---:|---:|
-| The real hands (what is there to win) | +4.61 ± 0.48 | +1.10 ± 0.15 |
-| **Our file, no "any hand"** | **+0.46 ± 0.14** | **+1.09 ± 0.15** |
-| Our file, 5% "any hand" | +0.38 ± 0.10 | +0.84 ± 0.13 |
-| Our file, 10% "any hand" | +0.23 ± 0.07 | +0.60 ± 0.08 |
-| Doubt 0.05 / 0.2 / 0.22, no "any hand" | +0.28 ± 0.08 | +0.25 ± 0.07 |
-| Doubt 0.1 / 0.4 / 0.45, no "any hand" | -0.15 ± 0.13 | **-0.87 ± 0.11** |
-| Doubt 0.1 / 0.4 / 0.45, 5% "any hand" | -0.25 ± 0.15 | -1.07 ± 0.12 |
-| A library of four files, 20% "any hand" | -0.04 ± 0.16 | |
-| A library of four files, no "any hand" | +0.38 ± 0.15 | |
+| Guess of the others' hands | Five of the outside bot | Five copies | Formula | Amateur | Learned |
+|---|---:|---:|---:|---:|---:|
+| The real hands (what is there to win) | +4.61 ± 0.48 | +1.10 ± 0.15 | +6.47 ± 0.86 | +6.29 ± 0.80 | +0.98 ± 0.23 |
+| **Our file, no "any hand"** | **+0.46 ± 0.14** | **+1.09 ± 0.15** | **-0.76 ± 0.33** | +0.19 ± 0.25 | **-0.52 ± 0.12** |
+| Our file, 5% "any hand" | +0.38 ± 0.10 | +0.84 ± 0.13 | -0.50 ± 0.24 | +0.17 ± 0.18 | -0.29 ± 0.09 |
+| Our file, 10% "any hand" | +0.23 ± 0.07 | +0.60 ± 0.08 | -0.26 ± 0.14 | +0.20 ± 0.13 | -0.15 ± 0.06 |
+| Doubt 0.05 / 0.2 / 0.22, no "any hand" | +0.28 ± 0.08 | +0.25 ± 0.07 | -0.02 ± 0.16 | +0.32 ± 0.14 | -0.18 ± 0.06 |
+| The same, 5% "any hand" | +0.15 ± 0.07 | -0.03 ± 0.05 | +0.02 ± 0.18 | +0.22 ± 0.13 | -0.17 ± 0.05 |
+| Doubt 0.1 / 0.4 / 0.45, no "any hand" | -0.15 ± 0.13 | **-0.87 ± 0.11** | -0.07 ± 0.23 | +0.20 ± 0.18 | -0.28 ± 0.10 |
+| Doubt 0.1 / 0.4 / 0.45, 5% "any hand" | -0.25 ± 0.15 | -1.07 ± 0.12 | -0.04 ± 0.22 | +0.14 ± 0.18 | -0.23 ± 0.10 |
+| A library of four files, 20% "any hand" | -0.04 ± 0.16 | | | | |
+| A library of four files, no "any hand" | +0.38 ± 0.15 | | | | |
 
 1. **Doubt by street: no.** It brings the guess nearer to the real hands in bits (2.0 to 1.8), and it loses money. The reason: "the move says nothing" adds weak hands. The others' average hand at the river beats 68% of
    all hands. Our file's own guess says 68%, today's guess with 20% "any hand" says 65%, and doubt says 65% too. Money hangs on how strong the others are, more than on which cards they hold.
@@ -26,14 +45,10 @@ about the hand, before the flop / on the flop / on the turn.
 2. **A library of four files: no gain in money**, though it is the nearest guess of all (1.6 bits).
 3. **Our file's guess has no lean.** Without "any hand" it is right on average after every line of play I looked at (checks, calls and bets on each street, small and big pots). So there is no simple correction to learn.
 4. **Dropping "any hand" wins a little here.** On our best file the tries of 24 December already found at most +0.13 ± 0.08 for a smaller share. It is there for safety, so its price is known, not its worth.
+5. **At the weak tables "any hand" earns its keep.** Taken away whole, it costs -0.76 ± 0.33 at the formula's table and -0.52 ± 0.12 at the learned one, both past the 0.5 we allow. With 10% nothing is
+   lost past 0.26. So the share would have to depend on who sits there: little against players our file foretells well, today's 20% against the others. Not built.
 
-The weak tables are playing now. After them: a solve of the turn beside the file, and what a twin of the stranger would win, which is the ceiling for any guess.
-
-**REQUEST (under way on another machine): our best file (big-tree) and the outside bot.** One command, about 70 minutes on 4 cores (`outside:` takes what `outside_bot/small/get.sh` made):
-
-```
-bash docs/research/runs/strong_guess/programs/step1.sh FILE.bps CARD_TABLES outside:B-small.plcp:buckets-200 OUT
-```
+`step1.sh` can still run on our best file in one command. That run is off since 05:15 UTC: its answer would change nothing now.
 
 ## Step 1: where the guess is wrong
 
@@ -105,7 +120,7 @@ So four fifths of the cost come after a size that our file doesn't know. But tho
 
 ## The plan for step 1
 
-`exam::reads` ([`programs/strong_guess.patch`](programs/strong_guess.patch), on commit 0818f0ca8) puts the player's real chances in for some of the moves only. The rest
+`exam::reads` ([`programs/strong_guess.patch`](programs/strong_guess.patch), on commit 0818f0ca8; since 06:00 UTC with the engine of claude/anchored-1 at f44487efb in it, for `known=`) puts the player's real chances in for some of the moves only. The rest
 is read by our file as today, and the 20% of "any hand" stay. Then today's search plays the same river with that guess, and its play is worked out exactly over all hands, as in the truth test.
 
 - By street: before the flop, flop, turn. By kind: check, call, a raise of a size our file knows, a raise more than 10% off (`odd`).

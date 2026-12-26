@@ -23,6 +23,54 @@ index ecbbb4898..682364a16 100644
  arena = { path = "../arena" }
  blueprint = { path = "../blueprint" }
  # A bot that remembers its players (exam::forks).
+diff --git a/engine/crates/exam/examples/forks.rs b/engine/crates/exam/examples/forks.rs
+index 601b3fda7..751274723 100644
+--- a/engine/crates/exam/examples/forks.rs
++++ b/engine/crates/exam/examples/forks.rs
+@@ -3,17 +3,19 @@
+ //! ```text
+ //! forks --plain NAME --arms NAME[,NAME...] --table formula|amateur|learned|strong:NAME|strong:same|lone:NAME|lone:same|fcpa6|wide-t --seed N
+ //!       [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200] [--ways dealt,own,all] [--whole-from BB] [--threads 4]
++//!       [--detail 1]
+ //! ```
+ //!
+ //! An arm's name may begin with `one-hand:` for a searcher that thinks about its own hand alone (`mfocus=on`), or with `free:` for a
+ //! bot that doesn't play as the file before the flop. `player:` seats any agent, also one that can't say its chances. `same` is the file itself. A `council:` keeps its notes for the hands of one table
+-//! number. `--players`: whose weak tables (a tuning seed of the exam's). Read with `docs/research/runs/exam/thinker/read.py`.
++//! number. `--detail 1`: a further line `{"number", "detail"}` with every fork by itself: deal, street, players, pot, call, value, how far apart, and
++//! what each of the bot's kinds of move wins in the place of each of the file's (`exam::forks::KINDS`). `--players`: whose weak tables (a tuning seed of the exam's). Read with `docs/research/runs/exam/thinker/read.py`.
+ 
+ use std::collections::HashMap;
+ use std::sync::Arc;
+ use std::time::Instant;
+ 
+-use exam::forks::{Acts, Arm, Five, Hands, Job, Plays, Remembers, Shared, Sums};
++use exam::forks::{Acts, Arm, Five, Fork, Hands, Job, Plays, Remembers, Shared, Sums};
+ use exam::Kind;
+ use lbr6::Lbr6Config;
+ use rayon::prelude::*;
+@@ -79,6 +81,11 @@ fn main() -> Result<(), String> {
+     let (first, count) = (number("--first", 0.0)? as u64, number("--count", 1.0)? as u64);
+     let pool = rayon::ThreadPoolBuilder::new().num_threads(number("--threads", 4.0)? as usize).build().map_err(|e| e.to_string())?;
+     let short = |x: f64| (x * 100.0).round() / 100.0;
++    let detail = args.contains_key("--detail");
++    let fork = |f: &Fork| {
++        let kinds: Vec<_> = (0..25).filter(|i| f.kinds[i / 5][i % 5] != 0.0).map(|i| json!([i / 5, i % 5, short(f.kinds[i / 5][i % 5])])).collect();
++        json!([f.deal, f.street, f.players, f.pot, f.call, short(f.value), (f.apart * 1e4).round() / 1e4, kinds])
++    };
+     let arm = |s: &Sums| {
+         json!({
+             "chips": short(s.chips), "ways": s.ways.map(short), "noise": s.noise.map(|x| x.round()), "streets": s.streets.map(short),
+@@ -90,6 +97,9 @@ fn main() -> Result<(), String> {
+             let from = Instant::now();
+             let row = job.row(n)?;
+             println!("{}", json!({"number": n, "hands": row.hands, "seconds": short(from.elapsed().as_secs_f64()), "arms": row.arms.iter().map(arm).collect::<Vec<_>>(), "each": row.each.iter().map(|x| x.iter().map(|h| h.map(short)).collect::<Vec<_>>()).collect::<Vec<_>>()}));
++            if detail {
++                println!("{}", json!({"number": n, "detail": row.forks.iter().map(|x| x.iter().map(fork).collect::<Vec<_>>()).collect::<Vec<_>>()}));
++            }
+             Ok::<(), String>(())
+         })
+     })?;
 diff --git a/engine/crates/exam/examples/readings.rs b/engine/crates/exam/examples/readings.rs
 new file mode 100644
 index 000000000..b50f9bf65
@@ -165,7 +213,7 @@ index 000000000..b50f9bf65
 +    })
 +}
 diff --git a/engine/crates/exam/examples/truth.rs b/engine/crates/exam/examples/truth.rs
-index 25eaa0fc9..b56b58836 100644
+index 25eaa0fc9..d362c7856 100644
 --- a/engine/crates/exam/examples/truth.rs
 +++ b/engine/crates/exam/examples/truth.rs
 @@ -1,16 +1,17 @@
@@ -173,13 +221,13 @@ index 25eaa0fc9..b56b58836 100644
  //!
  //! ```text
 -//! truth OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE] [also OPTIONS...]
-+//! truth OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE] [also OPTIONS...] [library FILE...] [solver OPTIONS] [reads READS...]
++//! truth OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE] [also OPTIONS...] [told OPTIONS...] [library FILE...] [solver OPTIONS] [reads READS...]
  //! ```
  //!
  //! OVER_NAME: `over:OPTIONS@NAME`, the seat's searcher and its file. TABLE: a weak kind (`learned:1316700`: its players by that seed, not by SEED), or `strong:NAME`, `strong:same` for the
  //! seat's own file. OPTIONS: other searchers on the same file, played on the same rivers, each by what an `over:` name has before the
 -//! `@` (`streets=river&safe=0.5`). Read with `docs/research/runs/search_next/river/truth.py`.
-+//! `@` (`streets=river&safe=0.5`). READS: today's search with other guesses of the others' hands, `exam::reads::Reads` (`truth=flop+raise`), which may use the FILEs of the library and a solver of the flop and the turn (OPTIONS as above). Read with `docs/research/runs/search_next/river/truth.py`.
++//! `@` (`streets=river&safe=0.5`). Those after `told` are given the other player's real chances of every hand. READS: today's search with other guesses of the others' hands, `exam::reads::Reads` (`truth=flop+raise`), which may use the FILEs of the library and a solver of the flop and the turn (OPTIONS as above). Read with `docs/research/runs/search_next/river/truth.py`.
  
  use std::sync::Arc;
  use std::time::Instant;
@@ -201,26 +249,253 @@ index 25eaa0fc9..b56b58836 100644
      let mut args: Vec<String> = std::env::args().skip(1).collect();
 -    let also = args.iter().position(|a| a == "also").map_or(Vec::new(), |at| args.split_off(at).split_off(1));
 +    let mut after = |word: &str| args.iter().position(|a| a == word).map_or(Vec::new(), |at| args.split_off(at).split_off(1));
-+    let [reads, solver, library, also] = ["reads", "solver", "library", "also"].map(&mut after);
++    let [reads, solver, library, told, also] = ["reads", "solver", "library", "told", "also"].map(&mut after);
 +    let reads = reads.iter().map(|r| Reads::parse(r, library.len())).collect::<Result<Vec<_>, String>>()?;
 +    let open = |name: &String| search::agents::over_reader(name).ok_or(format!("{name}: not a searcher's name"))?.map(|o| o.0);
 +    let library = library.iter().map(|f| open(&format!("over:streets=river@{f}")).map(|o| o.beside(None))).collect::<Result<Vec<_>, String>>()?;
      let [name, table, numbers @ ..] = args.as_slice() else {
 -        return Err("truth OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE] [also OPTIONS...]".into());
-+        return Err("truth OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE] [also OPTIONS...] [library FILE...] [solver OPTIONS] [reads READS...]".into());
++        return Err("truth OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE] [also OPTIONS...] [told OPTIONS...] [library FILE...] [solver OPTIONS] [reads READS...]".into());
      };
      let number = |i: usize| -> Result<u64, String> {
          numbers.get(i).ok_or("too few arguments")?.parse().map_err(|_| "not a number".to_string())
-@@ -50,7 +57,8 @@ fn main() -> Result<(), String> {
+@@ -49,8 +56,10 @@ fn main() -> Result<(), String> {
+         None => Five::Weak(Kind::named(kind).ok_or(format!("no kind is called {kind}"))?),
      };
      let other = |o: &String| over.other(&search::over::Named::parse(&format!("{o}@"))?).map_err(|e| format!("{o}: {e}"));
-     let others = also.iter().map(other).collect::<Result<Vec<_>, String>>()?;
+-    let others = also.iter().map(other).collect::<Result<Vec<_>, String>>()?;
 -    let job = Job { over, others, five, players, seed, hands, draws: 64, rare };
++    let all = |x: &[String]| x.iter().map(other).collect::<Result<Vec<_>, String>>();
++    let (others, told) = (all(&also)?, all(&told)?);
 +    let solver = solver.first().map(|o| open(&format!("over:{o}@{}", name.split_once('@').expect("a searcher's name has a file").1))).transpose()?.map(|o| o.beside(None));
-+    let job = Job { over, others, reads, library, solver, five, players, seed, hands, draws: 64, rare };
++    let job = Job { over, others, told, reads, library, solver, five, players, seed, hands, draws: 64, rare };
      let pool = rayon::ThreadPoolBuilder::new().num_threads(threads as usize).build().map_err(|e| e.to_string())?;
      pool.install(|| {
          (first..first + count).collect::<Vec<u64>>().into_par_iter().with_max_len(1).try_for_each(|n| {
+diff --git a/engine/crates/exam/src/forks.rs b/engine/crates/exam/src/forks.rs
+index f5e362473..7cb6b5c6d 100644
+--- a/engine/crates/exam/src/forks.rs
++++ b/engine/crates/exam/src/forks.rs
+@@ -186,6 +186,36 @@ pub struct Sums {
+     pub pricing: f64,
+ }
+ 
++/// What moves are called in [`Fork::kinds`]. A raise is new if the file plays it with less than 1% of this hand.
++pub const KINDS: [&str; 5] = ["fold", "check", "call", "raise", "new raise"];
++
++/// One fork, by the last of the [`Job::ways`]: where it was, and which moves the bot put in the place of which.
++#[derive(Clone, Copy, Debug, Default, PartialEq)]
++pub struct Fork {
++    pub deal: u64,
++    pub street: usize,
++    /// Players still in, the seat that decides among them.
++    pub players: usize,
++    /// The pot, and what a call costs, in chips.
++    pub pot: f64,
++    pub call: f64,
++    /// What the bot's mix is worth more than the file's, in chips, times the weight of the hand.
++    pub value: f64,
++    /// How far the mixes are apart, over the hands the seat may hold: 0 the same, 1 never the same move.
++    pub apart: f64,
++    /// The value by [`KINDS`]: the bot's move, then the file's in its place.
++    pub kinds: [[f64; 5]; 5],
++}
++
++/// What pricing a fork gives: the mean in chips, the variance of that mean, and the last two of [`Fork`].
++#[derive(Clone, Copy, Default)]
++struct Priced {
++    mean: f64,
++    noise: f64,
++    apart: f64,
++    kinds: [[f64; 5]; 5],
++}
++
+ pub struct Row {
+     pub number: u64,
+     pub hands: u64,
+@@ -193,6 +223,8 @@ pub struct Row {
+     /// By bot, each hand with a decision looked at: the pot at its first one in chips, the seconds of thinking, the sum of its forks
+     /// by the last of the [`Job::ways`], and the chips.
+     pub each: Vec<Vec<[f64; 4]>>,
++    /// By bot, its forks one by one.
++    pub forks: Vec<Vec<Fork>>,
+ }
+ 
+ /// Before two moves are played out, this many deals are drawn, and the play-outs go to those where the moves differ most.
+@@ -227,6 +259,8 @@ struct Seen {
+     /// How many of the moves each seat's weights know.
+     known: [usize; MAX_PLAYERS],
+     weights: [Vec<f64>; MAX_PLAYERS],
++    /// The hand's forks so far.
++    forks: Vec<Fork>,
+ }
+ 
+ /// The chances of one decision: a row for each hand asked, a column for each move.
+@@ -276,6 +310,20 @@ impl Moves {
+         self.rows[hand].as_ref().map_or(0.0, |r| 0.5 * r.iter().map(|x| (x[0] - x[1]).abs()).sum::<f64>())
+     }
+ 
++    /// What a move of this hand is called, a place in [`KINDS`].
++    fn kind(&self, hand: usize, action: Action) -> usize {
++        match action {
++            Action::Fold => 0,
++            Action::Check => 1,
++            Action::Call => 2,
++            Action::RaiseTo(_) => {
++                let at = self.actions.iter().position(|a| *a == action);
++                let file = self.rows[hand].as_ref().zip(at).and_then(|(r, k)| r.get(k)).map_or(0.0, |x| x[1]);
++                if file < 0.01 { 4 } else { 3 }
++            }
++        }
++    }
++
+     /// Two moves of a hand whose mixes differ: one that the bot plays more often, one that the file does, each by how much more.
+     fn two(&self, hand: usize, u: f64) -> [Action; 2] {
+         let row = self.rows[hand].as_ref().expect("its mixes differ");
+@@ -349,30 +397,31 @@ impl Job {
+                 (0..OTHERS + 1).map(seat).collect()
+             })
+             .collect();
+-        let mut out = Row { number, hands: self.hands, arms: vec![Sums::default(); self.arms.len()], each: vec![vec![]; self.arms.len()] };
++        let mut out = Row { number, hands: self.hands, arms: vec![Sums::default(); self.arms.len()], each: vec![vec![]; self.arms.len()], forks: vec![vec![]; self.arms.len()] };
+         for deal in number * self.hands..(number + 1) * self.hands {
+             let config = Config::new(&[10_000; OTHERS + 1], 50, 100, 0, deal as usize % (OTHERS + 1)).expect("a table");
+             let own = mix(mix(self.seed, 0x666f_726b), deal);
+             let start = State::from_seed(&config, own);
+-            let (plain, _) = self.play(None, &start, own, &table, &mut players, &mut vec![], &mut Sums::default());
+-            for (((arm, minds), sums), each) in self.arms.iter().zip(&mut minds).zip(&mut out.arms).zip(&mut out.each) {
++            let (plain, ..) = self.play(None, &start, own, &table, &mut players, &mut vec![], &mut Sums::default());
++            for ((((arm, minds), sums), each), forks) in self.arms.iter().zip(&mut minds).zip(&mut out.arms).zip(&mut out.each).zip(&mut out.forks) {
+                 let mut mine = Sums::default();
+-                let (bot, weight) = self.play(Some(arm), &start, own, &table, &mut players, minds, &mut mine);
++                let (bot, weight, new) = self.play(Some(arm), &start, own, &table, &mut players, minds, &mut mine);
+                 mine.chips = weight * (bot - plain);
+                 if mine.decisions > 0 {
+                     let last = Hands::WAYS.iter().rposition(|w| self.ways.contains(w)).map_or(0.0, |w| mine.ways[w]);
+                     each.push([mine.pot, mine.thinking, last, mine.chips]);
+                 }
+                 sums.add(&mine);
++                forks.extend(new.into_iter().map(|f| Fork { deal, ..f }));
+             }
+         }
+         Ok(out)
+     }
+ 
+-    /// One hand with a bot in its seats, its forks added to `sums`: the chips that count, and how many times the hand does. Without a
+-    /// bot the file sits there.
++    /// One hand with a bot in its seats, its forks added to `sums`: the chips that count, how many times the hand does, and the forks
++    /// one by one. Without a bot the file sits there.
+     #[allow(clippy::too_many_arguments)]
+-    fn play(&self, arm: Option<&Arm>, start: &State, own: u64, table: &Table, players: &mut [Box<dyn Player>], minds: &mut Minds, sums: &mut Sums) -> (f64, f64) {
++    fn play(&self, arm: Option<&Arm>, start: &State, own: u64, table: &Table, players: &mut [Box<dyn Player>], minds: &mut Minds, sums: &mut Sums) -> (f64, f64, Vec<Fork>) {
+         let mut state = start.clone();
+         fn sees(state: &State, seat: usize, own: u64) -> View<'_> {
+             View::new(state, seat, mix(own, 40 + seat as u64)).with_ids(&IDS)
+@@ -381,7 +430,7 @@ impl Job {
+         for (seat, mind) in minds.iter_mut().enumerate() {
+             mind.iter_mut().for_each(|m| m.begin_hand(&sees(&state, seat, own)));
+         }
+-        let mut seen = Seen { before: vec![], known: [0; MAX_PLAYERS], weights: std::array::from_fn(|_| vec![]) };
++        let mut seen = Seen { before: vec![], known: [0; MAX_PLAYERS], weights: std::array::from_fn(|_| vec![]), forks: vec![] };
+         let (mut probs, mut weight, mut flop) = (ActionProbs::new(), 1.0, false);
+         let mut attack = match &self.five {
+             Five::Attacker(config) => {
+@@ -402,7 +451,7 @@ impl Job {
+                 flop = true;
+                 let share = (state.pot() as f64 / (self.whole_from * state.big_blind() as f64)).min(1.0);
+                 if die(own, 50, 0) >= share {
+-                    return (0.0, 0.0);
++                    return (0.0, 0.0, vec![]);
+                 }
+                 weight = 1.0 / share;
+             }
+@@ -473,7 +522,7 @@ impl Job {
+                 mind.end_hand(&View::finished(&state, seat, mix(own, 40 + seat as u64), net).with_ids(&IDS));
+             }
+         }
+-        (chips(&state, mix(own, 99)), weight)
++        (chips(&state, mix(own, 99)), weight, seen.forks)
+     }
+ 
+     /// The attacker's move. On a street that isn't his own he plays by the file.
+@@ -650,12 +699,12 @@ impl Job {
+             Hands::Own => s == seat,
+             Hands::All => true,
+         };
+-        let mut before: Option<(Vec<bool>, f64, f64)> = None;
++        let mut before: Option<(Vec<bool>, Priced)> = None;
+         for (w, way) in Hands::WAYS.into_iter().enumerate().filter(|x| self.ways.contains(&x.1)) {
+             let who: Vec<bool> = (0..n).map(|s| turned(way, s)).collect();
+             // The same way as the one before it: the same figure.
+-            let (value, noise) = match &before {
+-                Some((same, v, x)) if *same == who => (*v, *x),
++            let priced = match &before {
++                Some((same, p)) if *same == who => *p,
+                 _ => {
+                     for s in (0..n).filter(|&s| who[s]) {
+                         self.catch_up(arm, state, s, table, seen);
+@@ -663,18 +712,31 @@ impl Job {
+                     self.priced(state, seat, &who, moves, seed, seen, players, attack)
+                 }
+             };
+-            before = Some((who, value, noise));
++            before = Some((who, priced));
++            let Priced { mean: value, noise, .. } = priced;
+             sums.ways[w] += weight * value;
+             sums.noise[w] += weight * weight * noise;
+             if way == Hands::All {
+                 sums.streets[state.street().index()] += weight * value;
+             }
+         }
++        if let Some((_, last)) = before {
++            seen.forks.push(Fork {
++                deal: 0,
++                street: state.street().index(),
++                players: (0..n).filter(|&s| !state.is_folded(s)).count(),
++                pot: state.pot() as f64,
++                call: (state.max_bet() - state.bets()[seat]) as f64,
++                value: weight * last.mean,
++                apart: last.apart,
++                kinds: last.kinds.map(|row| row.map(|x| weight * x)),
++            });
++        }
+     }
+ 
+-    /// The mean over deals of the bot's mix minus the file's, in chips, and the variance of that mean. `who` may hold other hands.
++    /// The mean over deals of the bot's mix minus the file's, in chips. `who` may hold other hands.
+     #[allow(clippy::too_many_arguments)]
+-    fn priced(&self, state: &State, seat: usize, who: &[bool], moves: &Moves, seed: u64, seen: &Seen, players: &mut [Box<dyn Player>], attack: Option<&Attack>) -> (f64, f64) {
++    fn priced(&self, state: &State, seat: usize, who: &[bool], moves: &Moves, seed: u64, seen: &Seen, players: &mut [Box<dyn Player>], attack: Option<&Attack>) -> Priced {
+         let n = state.num_players();
+         let mut rng = Rng::new(mix(seed, 1));
+         let still: u64 = (0..n).filter(|&s| !who[s]).fold(card_mask(state.board()), |m, s| m | card_mask(&state.hole_cards(s)));
+@@ -709,10 +771,10 @@ impl Job {
+             }
+         }
+         if all == 0.0 {
+-            return (0.0, 0.0);
++            return Priced::default();
+         }
+         let mut probs = ActionProbs::new();
+-        let (mut sum, mut squares) = (0.0, 0.0);
++        let (mut sum, mut squares, mut kinds) = (0.0, 0.0, [[0.0; 5]; 5]);
+         let turn = unit(&mut rng);
+         for k in 0..self.pairs {
+             // Evenly spread over the deals, each as often as its two mixes differ.
+@@ -737,10 +799,12 @@ impl Job {
+             let d = end(a) - end(b);
+             sum += d;
+             squares += d * d;
++            kinds[moves.kind(own, a)][moves.kind(own, b)] += d;
+         }
+         let (n, apart) = (self.pairs as f64, all / drawn as f64);
+         let mean = sum / n;
+-        (apart * mean, apart * apart * (squares / n - mean * mean).max(0.0) / (n - 1.0).max(1.0))
++        let noise = apart * apart * (squares / n - mean * mean).max(0.0) / (n - 1.0).max(1.0);
++        Priced { mean: apart * mean, noise, apart, kinds: kinds.map(|row| row.map(|x| apart * x / n)) }
+     }
+ }
+ 
 diff --git a/engine/crates/exam/src/lib.rs b/engine/crates/exam/src/lib.rs
 index fe2cf9b6a..d709230a7 100644
 --- a/engine/crates/exam/src/lib.rs
@@ -243,10 +518,10 @@ index fe2cf9b6a..d709230a7 100644
  pub mod tables;
 diff --git a/engine/crates/exam/src/reads.rs b/engine/crates/exam/src/reads.rs
 new file mode 100644
-index 000000000..082106f05
+index 000000000..d42341803
 --- /dev/null
 +++ b/engine/crates/exam/src/reads.rs
-@@ -0,0 +1,383 @@
+@@ -0,0 +1,416 @@
 +//! Other guesses of the others' hands, on the rivers of [`crate::truth`] (`docs/research/runs/strong_guess/README.md`).
 +//!
 +//! Before the river the other player made some moves. Today every one of them is read by the seat's own file: how often it would make this
@@ -293,7 +568,8 @@ index 000000000..082106f05
 +/// - `power=A`: the chances to the power A;
 +/// - `doubt=L`: every move is read with doubt: this share of the time the player makes it with any hand alike. `doubt=PRE/FLOP/TURN` by street, and each of those
 +///   may be CHECK+CALL+RAISE;
-+/// - `blind=SHARE`: another blind share than the searcher's own, 0 for none.
++/// - `blind=SHARE`: another blind share than the searcher's own, 0 for none;
++/// - `any=alike`: the blind share isn't any hand but any hand of like strength ([`alike`]): it makes the player neither weaker nor stronger.
 +#[derive(Clone, Debug, PartialEq)]
 +pub struct Reads {
 +    /// The moves with these places in [`NAMES`] by the first, the rest by the second.
@@ -304,12 +580,13 @@ index 000000000..082106f05
 +    /// By street, and there for a check, a call and a raise.
 +    pub doubt: [[f64; 3]; 3],
 +    pub blind: Option<f64>,
++    pub alike: bool,
 +}
 +
 +impl Reads {
 +    /// Every move by our file: today's guess.
 +    pub fn today() -> Reads {
-+        Reads { part: None, by: vec![By::Ours], learn: None, power: 1.0, doubt: [[0.0; 3]; 3], blind: None }
++        Reads { part: None, by: vec![By::Ours], learn: None, power: 1.0, doubt: [[0.0; 3]; 3], blind: None, alike: false }
 +    }
 +
 +    /// `files`: how many files the library has.
@@ -345,7 +622,8 @@ index 000000000..082106f05
 +                "power" => out.power = number(0.0, 10.0)?,
 +                "doubt" => out.doubt = doubts(value).ok_or(format!("{option}: a share under 1, or PRE/FLOP/TURN, each one share or CHECK+CALL+RAISE"))?,
 +                "blind" => out.blind = Some(number(0.0, 1.0)?),
-+                _ => return Err(format!("{key}=: truth=, ours=, by=, learn=, power=, doubt= or blind=")),
++                "any" if value == "alike" => out.alike = true,
++                _ => return Err(format!("{option}: truth=, ours=, by=, learn=, power=, doubt=, blind= or any=alike")),
 +            }
 +        }
 +        if who != 1 {
@@ -501,9 +779,39 @@ index 000000000..082106f05
 +        }
 +        out.remove_cards(start.board());
 +        out.seat_mut(mine.0).copy_from_slice(mine.1);
-+        floor(&mut out, start.board(), mine.0, self.seat, reads.blind.unwrap_or(over.settings().blind), over.settings().prune);
++        let (blind, prune) = (reads.blind.unwrap_or(over.settings().blind), over.settings().prune);
++        if reads.alike && blind > 0.0 {
++            floor(&mut out, start.board(), mine.0, self.seat, 0.0, prune);
++            let any = alike(out.seat(self.seat), start.board());
++            floor::apply(out.seat_mut(self.seat), &any, card_mask(start.board()), blind);
++        } else {
++            floor(&mut out, start.board(), mine.0, self.seat, blind, prune);
++        }
 +        out
 +    }
++}
++
++/// How many parts of like strength [`alike`] sees.
++const PARTS: usize = 20;
++
++/// Every hand on the river's `board`, each counting as much as the hands of like strength do on average in `weights`: the hands are put in order by what they
++/// beat and cut into [`PARTS`] parts of the same number, and each part keeps its share.
++pub fn alike(weights: &[f64], board: &[Card]) -> Vec<f64> {
++    let mask = card_mask(board);
++    let rank = |c: usize| {
++        let hand = combo_cards(c).into_iter().chain(board.iter().copied()).fold(eval::Hand::new(), |h, x| h.add(eval::Card::from_index(x).expect("a card")));
++        hand.eval()
++    };
++    let mut order: Vec<(eval::HandRank, usize)> = (0..NUM_COMBOS).filter(|&c| card_mask(&combo_cards(c)) & mask == 0).map(|c| (rank(c), c)).collect();
++    order.sort_unstable();
++    let mut out = vec![0.0; NUM_COMBOS];
++    let n = order.len();
++    for part in 0..PARTS {
++        let part = &order[part * n / PARTS..(part + 1) * n / PARTS];
++        let mean = part.iter().map(|x| weights[x.1]).sum::<f64>() / part.len() as f64;
++        part.iter().for_each(|x| out[x.1] = mean);
++    }
++    out
 +}
 +
 +/// The chances `p` of one move, each hand's the mean over the hands that `groups`, a card table, puts together with it on `board`. A file plays all hands of
@@ -631,7 +939,7 @@ index 000000000..082106f05
 +    truth.iter().zip(guess).map(one).sum()
 +}
 diff --git a/engine/crates/exam/src/truth.rs b/engine/crates/exam/src/truth.rs
-index 7a2d3cfb2..347d0b8d1 100644
+index 7a2d3cfb2..93590dddb 100644
 --- a/engine/crates/exam/src/truth.rs
 +++ b/engine/crates/exam/src/truth.rs
 @@ -16,6 +16,7 @@ use search::real::{config, rebuild, rebuild_seen};
@@ -679,10 +987,12 @@ index 7a2d3cfb2..347d0b8d1 100644
  }
  
  pub struct Job {
-@@ -179,6 +181,12 @@ pub struct Job {
+@@ -179,6 +181,14 @@ pub struct Job {
      /// Other searchers on the same file, played on the same rivers. Their values come after the three [`WAYS`], and the difference of
      /// each to today's search after the three [`PAIRS`].
      pub others: Vec<Over<dyn Strategy + Send + Sync>>,
++    /// And others that are given the other player's real chances of every hand, as the third way is. They come after those.
++    pub told: Vec<Over<dyn Strategy + Send + Sync>>,
 +    /// Today's search with other guesses of the others' hands ([`crate::reads`]). Their values come last.
 +    pub reads: Vec<Reads>,
 +    /// Files that those may read moves with, each as the searcher on it would.
@@ -692,7 +1002,7 @@ index 7a2d3cfb2..347d0b8d1 100644
      pub five: Five,
      /// Who the weak players are: a seed of the exam's own ranges.
      pub players: u64,
-@@ -207,6 +215,14 @@ pub struct River {
+@@ -207,6 +217,14 @@ pub struct River {
      pub solves: u64,
      /// Moves that no hand would make by the draws, and so say nothing.
      pub silent: u32,
@@ -707,7 +1017,7 @@ index 7a2d3cfb2..347d0b8d1 100644
  }
  
  /// What came up at one table number.
-@@ -260,20 +276,34 @@ impl Job {
+@@ -260,25 +278,39 @@ impl Job {
              Five::Strong(s) => vec![search::play::strategy_agent("strong", Arc::clone(s)); OTHERS],
          };
          let mut row = Row { number, hands: self.hands, rivers: Vec::new(), failed: 0 };
@@ -750,7 +1060,22 @@ index 7a2d3cfb2..347d0b8d1 100644
          let hands = Hands::on(start.board());
          let (mine, _) = said(start, HERO, &hands, file);
          // The hands that search is told and those it is scored on come from two sets of draws.
-@@ -295,7 +325,8 @@ impl Job {
+         let asked = |set: u64| Weak::new(agent.clone(), self.draws, mix(mix(self.seed, 0x7472_7574 + set), deal));
+-        let (told, real) = (asked(0), asked(1));
++        let (first, real) = (asked(0), asked(1));
+         let ((theirs_told, a), (theirs, b)) = match &self.five {
+             Five::Strong(s) => {
+                 let x = said(start, other, &hands, s);
+@@ -286,7 +318,7 @@ impl Job {
+             }
+             Five::Weak(_) => {
+                 let of = |w: &Weak| reach(start, other, &hands, &|before, action, now| w.chances(before, action, &hands.list, now));
+-                (of(&told), of(&real))
++                (of(&first), of(&real))
+             }
+         };
+         let mut given = TableRanges::uniform(start.num_players());
+@@ -295,7 +327,8 @@ impl Job {
              all.fill(0.0);
              hands.combos.iter().zip(weights).for_each(|(&c, &w)| all[c] = w);
          }
@@ -760,16 +1085,19 @@ index 7a2d3cfb2..347d0b8d1 100644
          let plain = Asked(&**file);
          let strong;
          let them: &dyn Moves = match &self.five {
-@@ -306,8 +337,33 @@ impl Job {
+@@ -305,9 +338,35 @@ impl Job {
+             }
              Five::Weak(_) => &real,
          };
-         let others: Vec<_> = self.others.iter().map(|o| o.beside(None)).collect();
+-        let others: Vec<_> = self.others.iter().map(|o| o.beside(None)).collect();
++        let told = self.told.iter().map(|o| o.beside(Some(Arc::clone(&given))));
++        let others: Vec<_> = self.others.iter().map(|o| o.beside(None)).chain(told).collect();
 +        let mut read = Vec::new();
 +        let (mut moves, mut bits, mut streets) = (Vec::new(), Vec::new(), 0);
 +        if !self.reads.is_empty() {
 +            let own = |before: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]| match &self.five {
 +                Five::Strong(s) => s.action_prob_for_range(before, action, hands, out),
-+                Five::Weak(_) => out.copy_from_slice(&told.chances(before, action, hands, &vec![1.0; hands.len()])),
++                Five::Weak(_) => out.copy_from_slice(&first.chances(before, action, hands, &vec![1.0; hands.len()])),
 +            };
 +            let mut theirs = reads::Moves::of(start, other, &self.over, &own, &self.library);
 +            if let Some(solver) = self.solver.as_ref().filter(|_| self.reads.iter().any(|r| r.needs(By::Solve))) {
@@ -795,7 +1123,7 @@ index 7a2d3cfb2..347d0b8d1 100644
          let pairs: Vec<(usize, usize)> = PAIRS.into_iter().chain((WAYS.len()..ways.len()).map(|w| (w, 1))).collect();
          let rest = Rest { hands: &hands, me: HERO, ways: &ways, them, pairs: &pairs, rare: self.rare };
          let worked = rest.work(start, &mine, &theirs)?;
-@@ -316,8 +372,12 @@ impl Job {
+@@ -316,8 +375,12 @@ impl Job {
              pot: start.pot(),
              before: odd_before(start, HERO, &plain, &hands),
              worked,
@@ -809,19 +1137,47 @@ index 7a2d3cfb2..347d0b8d1 100644
          })
      }
  }
+diff --git a/engine/crates/exam/tests/forks.rs b/engine/crates/exam/tests/forks.rs
+index 255d2cfa7..c6633f546 100644
+--- a/engine/crates/exam/tests/forks.rs
++++ b/engine/crates/exam/tests/forks.rs
+@@ -162,6 +162,23 @@ impl Remembers for Grudge {
+     }
+ }
+ 
++#[test]
++fn the_forks_one_by_one_add_up_to_their_sum_and_say_what_was_played_for_what() {
++    let row = job(vec![arm(OTHER)], Five::Strong(Arc::new(PLAIN)), false).row(3).unwrap();
++    let (sums, forks) = (&row.arms[0], &row.forks[0]);
++    assert_eq!(sums.forks as usize, forks.len());
++    assert!(forks.len() > 10);
++    let all: f64 = forks.iter().map(|f| f.value).sum();
++    assert!((all - sums.ways[2]).abs() < 1e-6, "{all} {}", sums.ways[2]);
++    for f in forks {
++        let parts: f64 = f.kinds.iter().flatten().sum();
++        assert!((parts - f.value).abs() < 1e-6 && f.apart > 0.0 && f.players >= 2 && f.pot > 0.0 && f.deal / row.hands == 3, "{f:?}");
++        // Nobody folds or calls when a check is free, and nobody checks a bet.
++        let used = |k: usize| f.kinds.iter().enumerate().any(|(i, row)| row.iter().enumerate().any(|(j, x)| *x != 0.0 && (i == k || j == k)));
++        assert!(if f.call == 0.0 { !used(0) && !used(2) } else { !used(1) }, "{f:?}");
++    }
++}
++
+ #[test]
+ fn a_bot_that_remembers_too() {
+     let new = || Box::new(Grudge { angry: false, hands: 0 }) as Box<dyn Remembers>;
 diff --git a/engine/crates/exam/tests/reads.rs b/engine/crates/exam/tests/reads.rs
 new file mode 100644
-index 000000000..15be660bc
+index 000000000..7b33a4daa
 --- /dev/null
 +++ b/engine/crates/exam/tests/reads.rs
-@@ -0,0 +1,226 @@
+@@ -0,0 +1,248 @@
 +//! `exam::reads`: only some of the others' moves read truly.
 +
 +mod strangers;
 +
 +use std::sync::Arc;
 +
-+use exam::reads::{bits, foretold, weights, By, Moves, Reader, Reads, Searcher, LEAST, NAMES};
++use exam::reads::{alike, bits, foretold, weights, By, Moves, Reader, Reads, Searcher, LEAST, NAMES};
 +use exam::truth::{whole, Five, Job, River, HERO};
 +use exam::Kind;
 +use lbr::{combo_cards, ActionProbs, PublicState, Strategy};
@@ -832,7 +1188,7 @@ index 000000000..15be660bc
 +
 +fn job(blind: &str, five: Five, library: Vec<Searcher>, reads: &[&str]) -> Job {
 +    let reads = reads.iter().map(|r| Reads::parse(r, library.len()).unwrap()).collect();
-+    Job { over: over(blind), others: Vec::new(), reads, library, solver: None, five, players: 1_316_660, seed: 1_316_660, hands: 20, draws: 8, rare: 0.002 }
++    Job { over: over(blind), others: Vec::new(), told: Vec::new(), reads, library, solver: None, five, players: 1_316_660, seed: 1_316_660, hands: 20, draws: 8, rare: 0.002 }
 +}
 +
 +fn rivers(blind: &str, five: Five, numbers: u64, reads: &[&str]) -> Vec<River> {
@@ -858,7 +1214,7 @@ index 000000000..15be660bc
 +    assert_eq!(r, Reads { by: vec![By::Ours, By::Solve, By::Library(1)], learn: Some(0.5), power: 0.7, doubt: [[0.1; 3]; 3], ..Reads::today() });
 +    let r = Reads::parse("by=ours&doubt=0.1/0.6+0.2+0.5/0.4", 0).unwrap();
 +    assert_eq!(r.doubt, [[0.1; 3], [0.6, 0.2, 0.5], [0.4; 3]]);
-+    for bad in ["", "flop", "truth=river", "truth=flop&ours=turn", "blind=0.2", "truth=all&blind=1", "by=3", "by=0", "by=ours&truth=all", "by=ours&doubt=1", "by=ours&doubt=0.1/0.2", "by=ours&doubt=0.1+0.2", "by=ours&no=1"] {
++    for bad in ["", "flop", "truth=river", "truth=flop&ours=turn", "blind=0.2", "truth=all&blind=1", "by=3", "by=0", "by=ours&truth=all", "by=ours&doubt=1", "by=ours&doubt=0.1/0.2", "by=ours&doubt=0.1+0.2", "by=ours&no=1", "by=ours&any=hand"] {
 +        assert!(Reads::parse(bad, 2).is_err(), "{bad}");
 +    }
 +}
@@ -1036,6 +1392,28 @@ index 000000000..15be660bc
 +}
 +
 +#[test]
++fn any_hand_of_like_strength_keeps_the_players_strength() {
++    let board = [0u8, 5, 22, 35, 50];
++    let blocked = |c: usize| combo_cards(c).iter().any(|x| board.contains(x));
++    // A player that holds the higher combos more often.
++    let weights: Vec<f64> = (0..1326).map(|c| if blocked(c) { 0.0 } else { (c % 7) as f64 * f64::from(combo_cards(c)[1] / 4) }).collect();
++    let any = alike(&weights, &board);
++    let sum = |w: &[f64]| w.iter().sum::<f64>();
++    assert!((sum(&any) - sum(&weights)).abs() < 1e-6 * sum(&weights), "the whole stays");
++    assert!((0..1326).all(|c| (any[c] == 0.0) == blocked(c)), "every hand that is possible may be there");
++    // The two halves by strength keep their shares.
++    let rank = |c: usize| combo_cards(c).into_iter().chain(board).fold(eval::Hand::new(), |h, x| h.add(eval::Card::from_index(x).unwrap())).eval();
++    let mut order: Vec<_> = (0..1326).filter(|&c| !blocked(c)).map(|c| (rank(c), c)).collect();
++    order.sort_unstable();
++    let low = |w: &[f64]| order[..order.len() / 2].iter().map(|x| w[x.1]).sum::<f64>();
++    assert!((low(&any) - low(&weights)).abs() < 1e-6 * sum(&weights));
++    // And in a search it is another guess than any hand at all.
++    let job = job("&blind=0.2", stranger(), Vec::new(), &["by=ours", "by=ours&any=alike", "by=ours&blind=0", "by=ours&blind=0&any=alike"]);
++    let rows = job.row(0).unwrap().rivers;
++    assert!(rows.iter().any(|r| r.bits[1] != r.bits[2]) && rows.iter().all(|r| r.bits[3] == r.bits[4]));
++}
++
++#[test]
 +fn bits_count_how_far_a_guess_is_off() {
 +    assert_eq!(bits(&[1.0, 1.0], &[2.0, 2.0]), 0.0);
 +    assert!((bits(&[1.0, 0.0], &[1.0, 1.0]) - 1.0).abs() < 1e-12);
@@ -1102,7 +1480,7 @@ index 000000000..84885ee95
 +    Arc::new(Over::new(base, menus(), named.settings, Limit::default(), false).unwrap())
 +}
 diff --git a/engine/crates/exam/tests/truth.rs b/engine/crates/exam/tests/truth.rs
-index 4e4a39043..ec65e43db 100644
+index 4e4a39043..8f3e1b386 100644
 --- a/engine/crates/exam/tests/truth.rs
 +++ b/engine/crates/exam/tests/truth.rs
 @@ -1,55 +1,17 @@
@@ -1165,20 +1543,694 @@ index 4e4a39043..ec65e43db 100644
  
  fn rivers(over: Arc<Over<dyn Strategy + Send + Sync>>, five: Five, numbers: u64, draws: u64) -> Vec<River> {
      beside(over, &[], five, numbers, draws)
-@@ -58,7 +20,7 @@ fn rivers(over: Arc<Over<dyn Strategy + Send + Sync>>, five: Five, numbers: u64,
+@@ -57,11 +19,29 @@ fn rivers(over: Arc<Over<dyn Strategy + Send + Sync>>, five: Five, numbers: u64,
+ 
  /// The same with other searchers on the same rivers, by their options.
  fn beside(over: Arc<Over<dyn Strategy + Send + Sync>>, others: &[&str], five: Five, numbers: u64, draws: u64) -> Vec<River> {
-     let others = others.iter().map(|o| over.other(&Named::parse(&format!("streets=river&iters=100/200&{o}@")).unwrap()).unwrap()).collect();
+-    let others = others.iter().map(|o| over.other(&Named::parse(&format!("streets=river&iters=100/200&{o}@")).unwrap()).unwrap()).collect();
 -    let job = Job { over, others, five, players: 1_316_660, seed: 1_316_660, hands: 20, draws, rare: 0.002 };
-+    let job = Job { over, others, reads: Vec::new(), library: Vec::new(), solver: None, five, players: 1_316_660, seed: 1_316_660, hands: 20, draws, rare: 0.002 };
++    beside_and_told(over, others, &[], five, numbers, draws)
++}
++
++/// And with others that know the real chances of the other player's hands.
++fn beside_and_told(over: Arc<Over<dyn Strategy + Send + Sync>>, others: &[&str], told: &[&str], five: Five, numbers: u64, draws: u64) -> Vec<River> {
++    let all = |x: &[&str]| x.iter().map(|o| over.other(&Named::parse(&format!("streets=river&iters=100/200&{o}@")).unwrap()).unwrap()).collect();
++    let (others, told) = (all(others), all(told));
++    let job = Job { over, others, told, reads: Vec::new(), library: Vec::new(), solver: None, five, players: 1_316_660, seed: 1_316_660, hands: 20, draws, rare: 0.002 };
      (0..numbers).flat_map(|n| job.row(n).unwrap().rivers).collect()
  }
  
++#[test]
++fn a_searcher_that_is_told_the_hands_is_the_third_way() {
++    let five = Five::Strong(Arc::new(Cards { turned: true }));
++    let all = beside_and_told(over("&blind=0.2"), &["blind=0.2"], &["blind=0.2", "anchor=1&blind=0.2"], five, 3, 1);
++    assert!(all.len() >= 3, "{}", all.len());
++    for r in &all {
++        let v = &r.worked.values;
++        assert_eq!((v.len(), v[3], v[4]), (6, v[1], v[2]));
++    }
++    assert!(all.iter().any(|r| r.worked.values[1] != r.worked.values[2] && r.worked.values[5] != r.worked.values[2]));
++}
++
+ #[test]
+ fn among_its_copies_the_guess_without_blind_share_is_the_truth() {
+     let same = rivers(over(""), Five::Strong(Arc::new(Cards { turned: false })), 4, 1);
+diff --git a/engine/crates/search/README.md b/engine/crates/search/README.md
+index c0461b1b0..f13779451 100644
+--- a/engine/crates/search/README.md
++++ b/engine/crates/search/README.md
+@@ -1191,6 +1191,9 @@ likely it makes a move with each hand, and it needs no tree, no card groups and
+ - **A bet that the strategy never makes** is read as a mix of its two nearest raises (`over::nearest`), or by a reading of its own
+   (`Over::read_by`), which our files bring.
+ - Options: `streets=` (needed), `iters=T/R`, `blind=SHARE`, `menu=NAME` (the bets of a solve; `six-lean` if the strategy isn't a file of ours).
++- Near the file (`docs/research/runs/anchored/README.md`; off unless named): `known=0.01` on any searched street doesn't play a move that the
++  file makes less than 1 time in 100 with the hand, and gives its share to the hand's other moves. On the river alone also `step=HEAT` (the file's
++  mix times e^(value / heat)) and `anchor=HEAT` (a solve that pays for leaving the file), both in `anchor.rs`, with `floor=SHARE`.
+ - `search lbr6` reads it, one solve for all hands. The exam seats it by name (`arena/agents.json`).
+ - Not in it: pots of three or more, the growing blind share, a clock. The flop only on our own files and the outside bot's, whose leaf values `live.rs` can work out (`streets=flop+turn+river&live=...`).
+ 
+diff --git a/engine/crates/search/src/agents.rs b/engine/crates/search/src/agents.rs
+index 6c5fc0f40..7e9d33a9f 100644
+--- a/engine/crates/search/src/agents.rs
++++ b/engine/crates/search/src/agents.rs
+@@ -234,7 +234,7 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send +
+                 abstract_game::TableMenus::by_name(menu).ok_or_else(|| format!("menu={menu}: no such menu"))?
+             }
+         };
+-        let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?.guessing(named.guess)?;
++        let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?.guessing(named.guess)?.staying(named.near);
+         let over = match base.table {
+             Some(file) => over.read_by(file),
+             None => over,
+diff --git a/engine/crates/search/src/anchor.rs b/engine/crates/search/src/anchor.rs
+new file mode 100644
+index 000000000..6eaca88a8
+--- /dev/null
++++ b/engine/crates/search/src/anchor.rs
+@@ -0,0 +1,582 @@
++//! Play that moves away from the plain file only where that pays (`docs/research/runs/anchored/README.md`). The river, pots of two.
++//!
++//! A new solution of the river throws the file's mix away even where nothing is to be won, on the strength of a guess of the other
++//! player's hands that may be wrong. Here leaving the file costs something, and `heat` (in chips) says how little: a move that is worth
++//! `heat` more than another is played e times as often, measured from how often the file plays the two. Two ways:
++//!
++//! - [`Way::Step`], the audit's quick thinker ([`crate::think`]) without dice. At each decision, for every hand: what is each move worth
++//!   if everybody plays the file afterwards? The file's chances times e to the power of (value / heat). The other player's hands are
++//!   the guess, his moves on this river read by the file. One pass over the tree.
++//! - [`Way::Solve`]: the river solved with a price on leaving the file. At each of its decisions a player pays `heat` times the distance
++//!   (Kullback and Leibler) of its mix from the file's, and both know that both do. As in piKL (Jacob and others 2022; Bakhtin and
++//!   others 2022). Heat near 0 is the ordinary solve, a large heat the file.
++//!
++//! A move that the file plays more rarely than [`Anchor::floor`] with a hand counts as played that often, so that it can be found at all.
++//!
++//! And the plainest of all, [`Way::Known`]: the ordinary solve, but a move that the file plays more rarely than `floor` with a hand isn't
++//! played ([`known`]). It doesn't need the river: [`crate::over::Over`] does it on every street it searches, after the solve.
++//!
++//! **The solve.** At a decision the best mix against fixed values Q is known: file x e^(Q / heat). Each round plays that against the mean
++//! of the values so far (later rounds count more), one player after the other, and the answer is the mean of the rounds, as in CFR.
++//! It stops when nobody could win more than `target` pots by another way of playing, his price counted ([`gap`]).
++
++use subgame::tree::NodeKind;
++use subgame::Game;
++
++use crate::solve::FileRows;
++use crate::street::{Kind, StreetTree};
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum Way {
++    Step,
++    Solve,
++    Known,
++}
++
++/// What `step=`, `anchor=` and `known=` in an `over:` name ask for.
++#[derive(Clone, Copy, Debug, PartialEq)]
++pub struct Near {
++    pub way: Way,
++    /// In big blinds, or as a share of the pot at the river's start.
++    pub heat: f64,
++    pub of_pot: bool,
++    pub floor: f64,
++}
++
++/// The least the file's chance of a move counts as, unless `floor=` says otherwise. The quick thinker's.
++pub const FLOOR: f64 = 0.01;
++
++impl Near {
++    /// `0.5` (big blinds) or `5%` (of the pot).
++    pub fn parse(way: Way, value: &str) -> Result<Near, String> {
++        let (number, of_pot) = value.strip_suffix('%').map_or((value, false), |x| (x, true));
++        let heat = number.parse::<f64>().ok().filter(|h| h.is_finite() && *h > 0.0);
++        let heat = heat.ok_or(format!("{value}: a heat in big blinds, such as 0.5, or of the pot, such as 5%"))?;
++        Ok(Near { way, heat: if of_pot { heat / 100.0 } else { heat }, of_pot, floor: FLOOR })
++    }
++
++    /// [`Way::Known`]: `0.01` leaves out what the file plays less than 1 time in 100.
++    pub fn known(value: &str) -> Result<Near, String> {
++        let share = value.parse::<f64>().ok().filter(|x| *x > 0.0 && *x < 0.2);
++        Ok(Near { way: Way::Known, heat: 0.0, of_pot: false, floor: share.ok_or(format!("{value}: a share, such as 0.01"))? })
++    }
++
++    pub fn chips(&self, pot: f64, big_blind: f64) -> f64 {
++        self.heat * if self.of_pot { pot } else { big_blind }
++    }
++}
++
++/// What a river solve needs to stay near the file ([`crate::solve::Extras::anchor`]).
++#[derive(Clone, Copy)]
++pub struct Anchor<'a> {
++    pub way: Way,
++    /// In chips.
++    pub heat: f64,
++    pub floor: f64,
++    /// The file's play at a decision node, both players': `[combo][action]` rows for these combos.
++    pub file: &'a FileRows<'a>,
++}
++
++/// How the river is played, by the game's nodes: `[combo][action]` rows at the decisions.
++pub struct Played {
++    pub strategy: subgame::Strategy,
++    pub iterations: u32,
++    /// [`gap`] as a share of the pot. A step has none.
++    pub gap: f64,
++}
++
++/// The least chance of a move of the other player in a step. It keeps a hand alive only where every hand's chance was 0.
++const HARDLY: f64 = 1e-6;
++
++/// The first round after which the gap is looked at.
++const FIRST_LOOK: u32 = 24;
++
++/// Plays `game`, the river of `tree`, whose node i is the game's `ids[i]`. `me`: who thinks. At most `most` rounds, or until the gap is
++/// `target` pots.
++#[allow(clippy::too_many_arguments)]
++pub fn play(game: &Game, ids: &[usize], tree: &StreetTree, combos: &[Vec<usize>; 2], me: usize, anchor: &Anchor<'_>, most: u32, target: f64) -> Played {
++    let mut file: Vec<Vec<f64>> = vec![Vec::new(); game.tree.nodes.len()];
++    for (id, node) in tree.nodes.iter().enumerate() {
++        if let Kind::Decision { player, .. } = &node.kind {
++            file[ids[id]] = (anchor.file)(tree, id, &combos[*player]);
++        }
++    }
++    match anchor.way {
++        Way::Step => step(game, file, me, anchor.heat, anchor.floor),
++        Way::Solve => solve(game, file, anchor.heat, anchor.floor, most, target),
++        Way::Known => unreachable!("an ordinary solve, and `known` afterwards"),
++    }
++}
++
++/// [`Way::Known`]: what a solve plays (`[hand][move]` rows of `k` moves) without the moves that the file plays more rarely than `least`
++/// with the hand. Their share goes to the hand's other moves as the solve has them, or as the file has them if the solve plays none of
++/// those. A hand for which the file has no such move at all keeps the solve's.
++pub fn known(solved: &mut [f32], file: &[f64], k: usize, least: f64) {
++    for (row, file) in solved.chunks_exact_mut(k).zip(file.chunks_exact(k)) {
++        let allowed = |a: usize| file[a] >= least;
++        let kept: f64 = (0..k).filter(|&a| allowed(a)).map(|a| row[a] as f64).sum();
++        let own: f64 = (0..k).filter(|&a| allowed(a)).map(|a| file[a]).sum();
++        if own <= 0.0 {
++            continue;
++        }
++        for a in 0..k {
++            row[a] = match allowed(a) {
++                false => 0.0,
++                true if kept > 1e-6 => (row[a] as f64 / kept) as f32,
++                true => (file[a] / own) as f32,
++            };
++        }
++    }
++}
++
++/// [`Way::Step`] with the file's rows given, by the game's nodes. Only `me`'s decisions are thought about.
++pub fn step(game: &Game, mut file: Vec<Vec<f64>>, me: usize, heat: f64, floor: f64) -> Played {
++    for (node, rows) in game.tree.nodes.iter().zip(&mut file).filter(|x| x.0.player() == Some(1 - me)) {
++        rows.chunks_exact_mut(node.actions().len()).for_each(|r| raise_to(r, HARDLY));
++    }
++    let mut out = file.clone();
++    look_on(game, &file, me, heat, floor, 0, &game.weights[1 - me], &mut out);
++    for (id, rows) in out.iter_mut().enumerate() {
++        if let Some(frozen) = game.frozen_at(id) {
++            rows.copy_from_slice(frozen);
++        }
++    }
++    Played { strategy: subgame::Strategy { probs: out }, iterations: 1, gap: 0.0 }
++}
++
++/// [`Way::Solve`] with the file's rows given, by the game's nodes.
++pub fn solve(game: &Game, mut file: Vec<Vec<f64>>, heat: f64, floor: f64, most: u32, target: f64) -> Played {
++    for (node, rows) in game.tree.nodes.iter().zip(&mut file).filter(|x| x.0.player().is_some()) {
++        rows.chunks_exact_mut(node.actions().len()).for_each(|r| raise_to(r, floor));
++    }
++    let mut solver = Solver::new(game, file, heat);
++    let mut look = FIRST_LOOK;
++    loop {
++        solver.iterate();
++        let last = solver.rounds >= most.max(1);
++        if last || solver.rounds >= look {
++            look = solver.rounds + (solver.rounds / 4).max(8);
++            let strategy = solver.average();
++            let gap = gap(game, &solver.file, &strategy, heat) / game.spot.pot;
++            if last || gap <= target {
++                return Played { strategy, iterations: solver.rounds, gap };
++            }
++        }
++    }
++}
++
++/// A row with every chance at least `least`, adding up to 1 again.
++fn raise_to(row: &mut [f64], least: f64) {
++    let mut total = 0.0;
++    row.iter_mut().for_each(|p| {
++        *p = p.max(least);
++        total += *p;
++    });
++    row.iter_mut().for_each(|p| *p /= total);
++}
++
++/// What `me`'s hands win from node `id` on if both play `file`, against the hands `reach`. At each of `me`'s decisions the thinker's
++/// mix goes into `out`.
++#[allow(clippy::too_many_arguments)]
++fn look_on(game: &Game, file: &[Vec<f64>], me: usize, heat: f64, floor: f64, id: usize, reach: &[f64], out: &mut [Vec<f64>]) -> Vec<f64> {
++    let (node, n) = (&game.tree.nodes[id], game.n(me));
++    let mut sum = vec![0.0; n];
++    let NodeKind::Decision { player, children, .. } = &node.kind else {
++        game.terminal_values(node, me, reach, &mut sum);
++        return sum;
++    };
++    let k = children.len();
++    if *player != me {
++        for (a, &child) in children.iter().enumerate() {
++            let next: Vec<f64> = reach.iter().zip(file[id].chunks_exact(k)).map(|(r, row)| r * row[a]).collect();
++            let values = look_on(game, file, me, heat, floor, child, &next, out);
++            sum.iter_mut().zip(values).for_each(|(s, v)| *s += v);
++        }
++        return sum;
++    }
++    let values: Vec<Vec<f64>> = children.iter().map(|&child| look_on(game, file, me, heat, floor, child, reach, out)).collect();
++    let mut meets = vec![0.0; n];
++    game.meets(me, reach, &mut meets);
++    for h in 0..n {
++        let row = &file[id][h * k..(h + 1) * k];
++        sum[h] = (0..k).map(|a| row[a] * values[a][h]).sum();
++        if meets[h] > 0.0 {
++            let top = values.iter().map(|v| v[h]).fold(f64::MIN, f64::max);
++            let mix = &mut out[id][h * k..(h + 1) * k];
++            (0..k).for_each(|a| mix[a] = row[a].max(floor) * ((values[a][h] - top) / (meets[h] * heat)).exp());
++            let total: f64 = mix.iter().sum();
++            mix.iter_mut().for_each(|p| *p /= total);
++        }
++    }
++    sum
++}
++
++/// e to the power of every number of `x`, none above 0 by more than a little. Written so that the compiler does several at once;
++/// right to about 1 part in 10^10, and 0 below -700.
++fn exps(x: &mut [f64]) {
++    const SHIFT: f64 = 6_755_399_441_055_744.0;
++    const HI: f64 = 0.693_147_180_369_123_8;
++    const LO: f64 = 1.908_214_929_270_587_7e-10;
++    for v in x {
++        let y = if *v < -700.0 { -700.0 } else { *v };
++        let k = y * std::f64::consts::LOG2_E + SHIFT;
++        let n = k - SHIFT;
++        let r = (y - n * HI) - n * LO;
++        // 1 + r + ... + r^9 / 9!
++        let p = 1.0 + r * (1.0 + r * (0.5 + r * (1.0 / 6.0 + r * (1.0 / 24.0 + r * (1.0 / 120.0 + r * (1.0 / 720.0 + r * (1.0 / 5040.0 + r * (1.0 / 40320.0 + r / 362880.0))))))));
++        let e = p * f64::from_bits(k.to_bits().wrapping_add(1023) << 52);
++        *v = if *v < -700.0 { 0.0 } else { e };
++    }
++}
++
++/// One decision of a solve. Everything is by move, then hand.
++#[derive(Default)]
++struct Point {
++    file: Vec<f64>,
++    /// The values of the moves so far, and how many of the other player's hands they were counted against.
++    values: Vec<f64>,
++    met: Vec<f64>,
++    /// The rounds' mixes, by how often the player came here.
++    mixes: Vec<f64>,
++}
++
++struct Solver<'a> {
++    game: &'a Game,
++    heat: f64,
++    file: Vec<Vec<f64>>,
++    points: Vec<Point>,
++    rounds: u32,
++}
++
++/// The mix at a decision, by move, then hand, and for each hand its distance from the file's in e-folds.
++struct Mix {
++    chance: Vec<f64>,
++    far: Vec<f64>,
++}
++
++impl<'a> Solver<'a> {
++    fn new(game: &'a Game, file: Vec<Vec<f64>>, heat: f64) -> Solver<'a> {
++        let point = |(id, node): (usize, &subgame::Node)| match &node.kind {
++            NodeKind::Decision { player, children, .. } => {
++                let (n, k) = (game.n(*player), children.len());
++                let rows = game.frozen_at(id).unwrap_or(&file[id]);
++                let turned = (0..n * k).map(|i| rows[(i % n) * k + i / n]).collect();
++                Point { file: turned, values: vec![0.0; n * k], met: vec![0.0; n], mixes: vec![0.0; n * k] }
++            }
++            _ => Point::default(),
++        };
++        let points = game.tree.nodes.iter().enumerate().map(point).collect();
++        Solver { game, heat, file, points, rounds: 0 }
++    }
++
++    /// The best mix against the mean of the values so far. Before there is one, the file.
++    fn mix(&self, id: usize) -> Mix {
++        let point = &self.points[id];
++        let n = point.met.len();
++        if self.game.frozen_at(id).is_some() {
++            return Mix { chance: point.file.clone(), far: vec![0.0; n] };
++        }
++        let mut top = vec![f64::MIN; n];
++        for row in point.values.chunks_exact(n) {
++            top.iter_mut().zip(row).for_each(|(t, &v)| *t = if v > *t { v } else { *t });
++        }
++        let per: Vec<f64> = point.met.iter().map(|&m| if m > 0.0 { 1.0 / (m * self.heat) } else { 0.0 }).collect();
++        let mut chance = vec![0.0; point.values.len()];
++        let (mut total, mut far) = (vec![0.0; n], vec![0.0; n]);
++        for ((row, values), file) in chance.chunks_exact_mut(n).zip(point.values.chunks_exact(n)).zip(point.file.chunks_exact(n)) {
++            for h in 0..n {
++                row[h] = (values[h] - top[h]) * per[h];
++            }
++            let up = row.to_vec();
++            exps(row);
++            for h in 0..n {
++                row[h] *= file[h];
++                total[h] += row[h];
++                far[h] += row[h] * up[h];
++            }
++        }
++        for row in chance.chunks_exact_mut(n) {
++            row.iter_mut().zip(&total).for_each(|(p, t)| *p /= t);
++        }
++        far.iter_mut().zip(&total).for_each(|(f, t)| *f = *f / t - t.ln());
++        Mix { chance, far }
++    }
++
++    fn iterate(&mut self) {
++        self.rounds += 1;
++        for p in 0..2 {
++            let (mine, theirs) = (self.game.weights[p].clone(), self.game.weights[1 - p].clone());
++            self.walk(0, p, &mine, &theirs);
++        }
++    }
++
++    /// What each hand of `p` wins from here on in this round, its price taken off, against the hands `theirs`; learns on the way.
++    fn walk(&mut self, id: usize, p: usize, mine: &[f64], theirs: &[f64]) -> Vec<f64> {
++        let game = self.game;
++        let (node, n) = (&game.tree.nodes[id], game.n(p));
++        let mut sum = vec![0.0; n];
++        let NodeKind::Decision { player, children, .. } = &node.kind else {
++            game.terminal_values(node, p, theirs, &mut sum);
++            return sum;
++        };
++        let mix = self.mix(id);
++        if *player != p {
++            for (chance, &child) in mix.chance.chunks_exact(theirs.len()).zip(children) {
++                let next: Vec<f64> = theirs.iter().zip(chance).map(|(r, c)| r * c).collect();
++                let values = self.walk(child, p, mine, &next);
++                sum.iter_mut().zip(values).for_each(|(s, v)| *s += v);
++            }
++            return sum;
++        }
++        let weight = self.rounds as f64;
++        let learns = game.frozen_at(id).is_none();
++        let mut met = vec![0.0; n];
++        if learns {
++            game.meets(p, theirs, &mut met);
++        }
++        for (a, (chance, &child)) in mix.chance.chunks_exact(n).zip(children).enumerate() {
++            let next: Vec<f64> = mine.iter().zip(chance).map(|(r, c)| r * c).collect();
++            let values = self.walk(child, p, &next, theirs);
++            let point = &mut self.points[id];
++            for h in 0..n {
++                sum[h] += chance[h] * values[h];
++                point.values[a * n + h] += weight * values[h];
++                point.mixes[a * n + h] += weight * next[h];
++            }
++        }
++        if learns {
++            let point = &mut self.points[id];
++            for h in 0..n {
++                sum[h] -= self.heat * met[h] * mix.far[h];
++                point.met[h] += weight * met[h];
++            }
++        }
++        sum
++    }
++
++    /// The mean of the rounds, as rows. A hand that never came to a decision plays the file there.
++    fn average(&self) -> subgame::Strategy {
++        let rows = |(id, point): (usize, &Point)| {
++            if let Some(frozen) = self.game.frozen_at(id) {
++                return frozen.to_vec();
++            }
++            let n = point.met.len();
++            let k = point.values.len() / n.max(1);
++            let mut out = vec![0.0; n * k];
++            for (h, row) in out.chunks_exact_mut(k.max(1)).enumerate() {
++                let total: f64 = (0..k).map(|a| point.mixes[a * n + h]).sum();
++                (0..k).for_each(|a| row[a] = if total > 0.0 { point.mixes[a * n + h] / total } else { point.file[a * n + h] });
++            }
++            out
++        };
++        subgame::Strategy { probs: self.points.iter().enumerate().map(rows).collect() }
++    }
++}
++
++/// How much more the two players could win together, in chips a deal, if each found the best way to play against `played`, the price of
++/// leaving `file` counted on both sides. 0 when both play as well as they can.
++pub fn gap(game: &Game, file: &[Vec<f64>], played: &subgame::Strategy, heat: f64) -> f64 {
++    let both = [0, 1].map(|p| {
++        let [best, now] = worth(game, file, played, heat, p, 0, &game.weights[1 - p]);
++        best.iter().zip(&now).zip(&game.weights[p]).map(|((b, v), w)| w * (b - v)).sum::<f64>()
++    });
++    (both[0] + both[1]) / game.total
++}
++
++/// For each hand of `p`: what the best way to play from here on wins against `played`, and what `played` itself wins, both after the price.
++fn worth(game: &Game, file: &[Vec<f64>], played: &subgame::Strategy, heat: f64, p: usize, id: usize, theirs: &[f64]) -> [Vec<f64>; 2] {
++    let (node, n) = (&game.tree.nodes[id], game.n(p));
++    let mut out = [vec![0.0; n], vec![0.0; n]];
++    let NodeKind::Decision { player, children, .. } = &node.kind else {
++        game.terminal_values(node, p, theirs, &mut out[0]);
++        out[1] = out[0].clone();
++        return out;
++    };
++    let (k, rows) = (children.len(), &played.probs[id]);
++    if *player != p {
++        for (a, &child) in children.iter().enumerate() {
++            let next: Vec<f64> = theirs.iter().zip(rows.chunks_exact(k)).map(|(r, row)| r * row[a]).collect();
++            let values = worth(game, file, played, heat, p, child, &next);
++            out.iter_mut().zip(values).for_each(|(s, v)| s.iter_mut().zip(v).for_each(|(s, v)| *s += v));
++        }
++        return out;
++    }
++    let values: Vec<[Vec<f64>; 2]> = children.iter().map(|&child| worth(game, file, played, heat, p, child, theirs)).collect();
++    let mut met = vec![0.0; n];
++    game.meets(p, theirs, &mut met);
++    for h in 0..n {
++        let (row, file) = (&rows[h * k..(h + 1) * k], file[id].get(h * k..(h + 1) * k));
++        let price = heat * met[h];
++        let follow = |w: usize| (0..k).map(|a| row[a] * values[a][w][h]).sum::<f64>();
++        if game.frozen_at(id).is_some() || met[h] <= 0.0 {
++            [out[0][h], out[1][h]] = [follow(0), follow(1)];
++            continue;
++        }
++        let file = file.expect("the file's row");
++        let far: f64 = (0..k).filter(|&a| row[a] > 0.0).map(|a| row[a] * (row[a] / file[a]).ln()).sum();
++        out[1][h] = follow(1) - price * far;
++        let top = values.iter().map(|v| v[0][h]).fold(f64::MIN, f64::max);
++        let sum: f64 = (0..k).map(|a| file[a] * ((values[a][0][h] - top) / price).exp()).sum();
++        out[0][h] = top + price * sum.ln();
++    }
++    out
++}
++
++#[cfg(test)]
++mod tests {
++    use nlhe::Rng;
++    use subgame::spot::BetSizes;
++    use subgame::{Combo, Spot, SolveConfig, Strategy};
++
++    use super::*;
++
++    #[test]
++    fn a_heat_is_told_by_its_name() {
++        let near = |x| Near::parse(Way::Step, x);
++        assert_eq!(near("0.5").unwrap(), Near { way: Way::Step, heat: 0.5, of_pot: false, floor: FLOOR });
++        assert_eq!((near("0.5").unwrap().chips(3000.0, 100.0), near("5%").unwrap().chips(3000.0, 100.0)), (50.0, 150.0));
++        assert!(["", "0", "-1", "x", "inf", "%"].iter().all(|x| near(x).is_err()));
++    }
++
++    #[test]
++    fn the_share_of_a_rare_move_goes_to_the_others() {
++        // Hands: the solve mixes, it plays only what is left out, and the file has nothing that may be played.
++        let mut solved = [0.2f32, 0.6, 0.2, 0.0, 1.0, 0.0, 0.3, 0.7, 0.0];
++        let file = [0.5, 0.005, 0.495, 0.7, 0.0, 0.3, 0.0, 0.0, 0.0];
++        known(&mut solved, &file, 3, 0.01);
++        let want = [0.5, 0.0, 0.5, 0.7, 0.0, 0.3, 0.3, 0.7, 0.0];
++        assert!(solved.iter().zip(want).all(|(x, y)| (x - y).abs() < 1e-6), "{solved:?}");
++    }
++
++    #[test]
++    fn the_quick_exponents_are_right() {
++        let x: Vec<f64> = (0..4000).map(|i| -0.17 * i as f64).chain([0.0, -1e-9, -699.9, -800.0, f64::NEG_INFINITY]).collect();
++        let mut y = x.clone();
++        exps(&mut y);
++        for (x, y) in x.iter().zip(y) {
++            let want = if *x < -700.0 { 0.0 } else { x.exp() };
++            assert!((y - want).abs() <= 1e-9 * want, "e^{x}: {y} for {want}");
++        }
++    }
++
++    /// A river with a pot of 100 and 150 behind, about every `every`th hand for each player, and a made-up file for it.
++    fn river(every: usize) -> (Game, Vec<Vec<f64>>) {
++        let cards = |x: &str| x.split(' ').map(|c| subgame::cards::parse_card(c).unwrap()).collect::<Vec<_>>();
++        let board = cards("Ks 9h 6d 4c 2s");
++        let deck = subgame::cards::deck_left(&board);
++        let mut dice = Rng::new(7);
++        let mut unit = || (dice.next_u64() >> 11) as f64 / (1u64 << 53) as f64;
++        let ranges = [0, 1].map(|p| {
++            let pairs = (0..deck.len()).flat_map(|a| (0..a).map(move |b| (a, b)));
++            let some: Vec<Combo> = pairs.map(|(a, b)| Combo::new(deck[a], deck[b]).unwrap()).skip(p).step_by(every).collect();
++            some.into_iter().map(|c| (c, 0.1 + 0.9 * unit())).collect()
++        });
++        let sizes = || BetSizes { bets: vec![0.5, 1.0], raises: vec![1.0], allin: true };
++        let spot = Spot {
++            id: "test".into(),
++            street: subgame::Street::River,
++            board,
++            pot: 100.0,
++            stacks: [150.0, 150.0],
++            max_raises: 2,
++            sizes: std::array::from_fn(|_| sizes()),
++            river_sizes: None,
++            ranges,
++            expected: vec![],
++            sha256: String::new(),
++        };
++        let game = Game::new(spot).unwrap();
++        let rows = |node: &subgame::Node| {
++            let k = node.actions().len();
++            let mut rows: Vec<f64> = (0..node.player().map_or(0, |p| game.n(p) * k)).map(|_| unit().powi(3)).collect();
++            rows.chunks_exact_mut(k.max(1)).for_each(|r| raise_to(r, 0.0));
++            rows
++        };
++        let file = game.tree.nodes.iter().map(rows).collect();
++        (game, file)
++    }
++
++    /// What player `me` wins with one hand against one other from a node on if both play `file`.
++    fn one(game: &Game, file: &[Vec<f64>], me: usize, id: usize, hands: [usize; 2]) -> f64 {
++        let node = &game.tree.nodes[id];
++        let NodeKind::Decision { player, children, .. } = &node.kind else {
++            let mut reach = vec![0.0; game.n(1 - me)];
++            reach[hands[1 - me]] = 1.0;
++            return game.terminal_values_naive(node, me, &reach)[hands[me]];
++        };
++        let k = children.len();
++        children.iter().enumerate().map(|(a, &child)| file[id][hands[*player] * k + a] * one(game, file, me, child, hands)).sum()
++    }
++
++    #[test]
++    fn a_step_weighs_each_move_by_what_it_wins_against_the_file() {
++        let (game, file) = river(97);
++        for me in [0, 1] {
++            let played = step(&game, file.clone(), me, 20.0, 0.01).strategy.probs;
++            for (id, node) in game.tree.nodes.iter().enumerate().filter(|x| x.1.player() == Some(me)) {
++                // The other player's chance to have come here with each hand.
++                let mut reach = game.weights[1 - me].clone();
++                let mut at = 0;
++                while at != id {
++                    let up = &game.tree.nodes[at];
++                    let a = up.children().iter().rposition(|&c| c <= id).unwrap();
++                    if up.player() == Some(1 - me) {
++                        reach.iter_mut().enumerate().for_each(|(h, r)| *r *= file[at][h * up.actions().len() + a]);
++                    }
++                    at = up.children()[a];
++                }
++                let k = node.actions().len();
++                for h in 0..game.n(me) {
++                    let free = |o: usize| !game.combos[me][h].indices().iter().any(|c| game.combos[1 - me][o].indices().contains(c));
++                    let all: f64 = (0..reach.len()).filter(|&o| free(o)).map(|o| reach[o]).sum();
++                    let worth = |child: usize| {
++                        let of = |o: usize| reach[o] * one(&game, &file, me, child, if me == 0 { [h, o] } else { [o, h] });
++                        (0..reach.len()).filter(|&o| free(o)).map(of).sum::<f64>() / all
++                    };
++                    let weights: Vec<f64> = (0..k).map(|a| file[id][h * k + a].max(0.01) * (worth(node.children()[a]) / 20.0).exp()).collect();
++                    let sum: f64 = weights.iter().sum();
++                    for a in 0..k {
++                        assert!((played[id][h * k + a] - weights[a] / sum).abs() < 1e-3, "node {id}, hand {h}, move {a}");
++                    }
++                }
++            }
++        }
++    }
++
++    fn far(a: &Strategy, b: &Strategy) -> f64 {
++        a.probs.iter().flatten().zip(b.probs.iter().flatten()).map(|(x, y)| (x - y).abs()).fold(0.0, f64::max)
++    }
++
++    #[test]
++    fn a_large_heat_is_the_file_and_a_small_one_the_solve() {
++        let (game, file) = river(5);
++        let floored = Solver::new(&game, file.clone(), 1.0).average();
++        for played in [step(&game, file.clone(), 0, 1e9, 1e-9), solve(&game, file.clone(), 1e9, 1e-9, 50, 1e-6)] {
++            assert!(far(&played.strategy, &floored) < 1e-4);
++        }
++        // A perfect opponent, no prices counted, in shares of the pot. The less leaving the file costs, the less he wins.
++        let lost = |s: &Strategy| subgame::exploit::exploitability_share(&game, s, false);
++        let solved: Vec<Played> = [50.0, 10.0, 2.0, 0.4].map(|heat| solve(&game, file.clone(), heat, 0.01, 4000, 0.001)).into();
++        assert!(solved.iter().all(|p| p.gap <= 0.001), "{:?}", solved.iter().map(|p| (p.iterations, p.gap)).collect::<Vec<_>>());
++        let line: Vec<f64> = std::iter::once(&floored).chain(solved.iter().map(|p| &p.strategy)).map(lost).collect();
++        assert!(line.windows(2).all(|w| w[1] < w[0]) && line[4] < 0.004, "{line:?}");
++        let plain = subgame::solve(&game, &SolveConfig::default());
++        assert!(lost(&plain.strategy) <= 0.002);
++    }
++
++    /// Two players who can only win by changing nothing: no gap. And one who plays badly has one.
++    #[test]
++    fn the_gap_counts_the_price() {
++        let (game, file) = river(11);
++        let solved = solve(&game, file.clone(), 5.0, 0.01, 3000, 1e-4);
++        assert!(solved.gap <= 1e-4, "{} after {}", solved.gap, solved.iterations);
++        let mut floored = file;
++        for (node, rows) in game.tree.nodes.iter().zip(&mut floored).filter(|x| x.0.player().is_some()) {
++            rows.chunks_exact_mut(node.actions().len()).for_each(|r| raise_to(r, 0.01));
++        }
++        let at = |s: &Strategy, heat: f64| gap(&game, &floored, s, heat) / 100.0;
++        assert!(at(&Strategy::uniform(&game), 5.0) > 0.05);
++        let same = Strategy { probs: floored.clone() };
++        assert!(at(&same, 5.0) > 0.05 && at(&same, 1e6) < 1e-4, "leaving is dear, so staying is best");
++    }
++}
+diff --git a/engine/crates/search/src/lib.rs b/engine/crates/search/src/lib.rs
+index 52cfd0454..a8d4486f3 100644
+--- a/engine/crates/search/src/lib.rs
++++ b/engine/crates/search/src/lib.rs
+@@ -57,6 +57,7 @@ pub mod adapt;
+ pub mod adapt_host;
+ pub mod agent;
+ pub mod agents;
++pub mod anchor;
+ pub mod borrow;
+ pub mod nearer;
+ pub mod cards;
 diff --git a/engine/crates/search/src/over.rs b/engine/crates/search/src/over.rs
-index 7a6f85109..b4628f501 100644
+index 7a6f85109..1d9c4199e 100644
 --- a/engine/crates/search/src/over.rs
 +++ b/engine/crates/search/src/over.rs
-@@ -53,7 +53,7 @@ use crate::quality::spots::on_tree;
+@@ -30,9 +30,14 @@
+ //! - `odd=raise`: after an odd raise only that it was a raise is read, not how big ([`AnyRaise`]);
+ //! - `safe=SHARE`: the safeguard, in place of a blind share ([`crate::solve::Safe`]): this share of the other player's hands is any
+ //!   hand, and each of those may walk away at the river's start with the most it could win against the strategy. River only;
++//! - `odd=all`: after any raise of the others only that it was a raise is read;
++//! - `step=HEAT`, `anchor=HEAT`: near the file ([`crate::anchor`]), a step from it or a solve that pays for leaving it. HEAT in big
++//!   blinds, or `5%` of the pot. `floor=SHARE`: the least the file's chance of a move counts as (default 0.01). River only;
++//! - `known=SHARE`: the solve as ever, but a move that the file makes more rarely than this with the hand isn't played, and its share goes
++//!   to the hand's other moves. On every searched street;
+ //! - `menu=NAME`: the table menu of a solve's bets (default the file's own for one of our files, else `six-lean`).
+ //!
+-//! The last three guess the others' hands in another way (`docs/research/runs/search_next/river/better/PLAN.md`). They are off
++//! `blind=X/Y`, `odd=` and `safe=` guess the others' hands in another way (`docs/research/runs/search_next/river/better/PLAN.md`). They are off
+ //! unless named.
+ //!
+ //! `over:streets=river&blind=0.2@blueprint:FILE?tables=DIR` is `search6:FILE?tables=DIR&streets=river&blind=0.2`.
+@@ -45,6 +50,7 @@ use abstract_game::Offers;
+ use lbr::{ActionProbs, PublicState, Strategy};
+ use nlhe::{Action, Card, Chips, Street};
+ 
++use crate::anchor::{known, Anchor, Near, Way};
+ use crate::agent::{extras_for, plan_probs, Bounded, Plan, CACHE_ENTRIES};
+ use crate::cards::{blocked, card_mask, combo_cards, combo_index, NUM_COMBOS};
+ use crate::floor;
+@@ -53,7 +59,7 @@ use crate::quality::spots::on_tree;
  use crate::real::{board_at, config, rebuild, street_start};
  use crate::six::{previous, table_key, Limit, SixSettings};
  use crate::live::{How, LeafWorker};
@@ -1187,7 +2239,136 @@ index 7a6f85109..b4628f501 100644
  use crate::street::{find_action, player_of, pot_seats, Extra, Kind, StreetTree};
  use crate::table::{ActionModel, RoundRoot, TableRanges};
  
-@@ -267,6 +267,24 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
+@@ -64,6 +70,8 @@ pub const PREFIX: &str = "over:";
+ pub struct Guess {
+     /// After an odd raise only that it was a raise is read ([`AnyRaise`]).
+     pub any_raise: bool,
++    /// So is every other raise. Only beside `any_raise`.
++    pub every_raise: bool,
+     /// The blind share for a player who has made an odd raise, in place of [`Settings::blind`].
+     pub blind_odd: Option<f64>,
+     /// The safeguard's share ([`Safe`]).
+@@ -99,6 +107,8 @@ pub struct Named {
+     pub turn: bool,
+     pub settings: Settings,
+     pub guess: Guess,
++    /// Play near the file, when it is asked for ([`crate::anchor`]).
++    pub near: Option<Near>,
+     /// The menu, when one is named.
+     pub menu: Option<String>,
+     /// The strategy's own name.
+@@ -110,7 +120,7 @@ impl Named {
+     pub fn parse(rest: &str) -> Result<Named, String> {
+         let (options, base) = rest.split_once('@').ok_or("over:OPTIONS@NAME, NAME the strategy to search on")?;
+         let (mut streets, mut settings, mut menu, mut seen) = (None, SixSettings::gate().two, None, Vec::new());
+-        let mut guess = Guess::default();
++        let (mut guess, mut near, mut least) = (Guess::default(), None, None);
+         for option in options.split('&') {
+             let (key, value) = option.split_once('=').ok_or_else(|| format!("{option:?}: an option is KEY=VALUE"))?;
+             if seen.contains(&key) {
+@@ -144,25 +154,49 @@ impl Named {
+                     settings.check_blind()?;
+                 }
+                 "odd" => {
+-                    guess.any_raise = match value {
+-                        "raise" => true,
+-                        _ => return Err(format!("odd={value}: raise")),
++                    (guess.any_raise, guess.every_raise) = match value {
++                        "raise" => (true, false),
++                        "all" => (true, true),
++                        _ => return Err(format!("odd={value}: raise or all")),
+                     }
+                 }
+                 "safe" => guess.safe = Some(value.parse().map_err(|_| format!("safe={value}: a share, such as 0.5"))?),
++                "step" | "anchor" => {
++                    let way = if key == "step" { Way::Step } else { Way::Solve };
++                    if near.replace(Near::parse(way, value).map_err(|e| format!("{key}={e}"))?).is_some() {
++                        return Err("step=, anchor= or known=, one of them".into());
++                    }
++                }
++                "known" => {
++                    if near.replace(Near::known(value).map_err(|e| format!("known={e}"))?).is_some() {
++                        return Err("step=, anchor= or known=, one of them".into());
++                    }
++                }
++                "floor" => {
++                    let share = value.parse::<f64>().ok().filter(|x| *x > 0.0 && *x < 0.2);
++                    least = Some(share.ok_or(format!("floor={value}: a share, such as 0.01"))?);
++                }
+                 "menu" => menu = Some(value.to_string()),
+                 "stop" => settings.read_stops(value)?,
+                 "live" => settings.live = Some(How::parse(value).map_err(|e| format!("live={e}"))?),
+                 "live-turn" => settings.live_turn = Some(How::parse(value).map_err(|e| format!("live-turn={e}"))?),
+-                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, odd, safe, live, live-turn and menu")),
++                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, odd, safe, step, anchor, known, floor, live, live-turn and menu")),
+             }
+         }
+         let (flop, turn) = streets.ok_or("streets= is needed: river, turn+river, flop+river or flop+turn+river")?;
+         guess.check(&settings, turn)?;
++        match (&mut near, least) {
++            (Some(near), Some(least)) if near.way != Way::Known => near.floor = least,
++            (_, Some(_)) => return Err("floor= goes with step= or anchor=".into()),
++            _ => {}
++        }
++        if near.is_some_and(|n| guess.safe.is_some() || n.way != Way::Known && (flop || turn)) {
++            return Err("step= and anchor= are for streets=river, and none of step=, anchor= and known= goes with safe=".into());
++        }
+         if flop != settings.live.is_some() || settings.live_turn.is_some() && !turn {
+             return Err("live= goes with a searched flop, which needs it, and live-turn= with a searched turn".into());
+         }
+-        Ok(Named { flop, turn, settings, guess, menu, base: base.to_string() })
++        Ok(Named { flop, turn, settings, guess, near, menu, base: base.to_string() })
+     }
+ }
+ 
+@@ -193,6 +227,7 @@ pub struct Over<S: ?Sized> {
+     menus: Arc<dyn Offers + Send + Sync>,
+     settings: Settings,
+     guess: Guess,
++    near: Option<Near>,
+     limit: Limit,
+     turn: bool,
+     /// Works out what the ends of a flop are worth, and of a turn that stops at the river card ([`Over::looking_on`]).
+@@ -213,7 +248,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
+             return Err("search over any strategy takes a fixed blind share, no growing one and no floor".into());
+         }
+         let caches = Caches { ranges: Bounded::new(CACHE_ENTRIES), solves: Bounded::new(SOLVES), short: Bounded::new(CACHE_ENTRIES) };
+-        Ok(Over { base, menus, settings, guess: Guess::default(), limit, turn, leaves: None, reader: None, given: None, caches: Mutex::new(caches), asked: Default::default() })
++        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, limit, turn, leaves: None, reader: None, given: None, caches: Mutex::new(caches), asked: Default::default() })
+     }
+ 
+     /// The same, with moves read by `reader` instead of [`nearest`].
+@@ -236,6 +271,12 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
+         Ok(self)
+     }
+ 
++    /// The same, playing near the strategy ([`crate::anchor`]), if `near` says so.
++    pub fn staying(mut self, near: Option<Near>) -> Over<S> {
++        self.near = near;
++        self
++    }
++
+     /// Another searcher on the same strategy, with the same menus and reader, and the settings and the guess of `named`. Its
+     /// `base` is not looked at.
+     pub fn other(&self, named: &Named) -> Result<Over<S>, String> {
+@@ -243,7 +284,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
+             return Err("another searcher on the same strategy keeps its menu".into());
+         }
+         let other = Over::new(Arc::clone(&self.base), Arc::clone(&self.menus), named.settings.clone(), self.limit, named.turn)?;
+-        Over { reader: self.reader.clone(), leaves: self.leaves.clone(), ..other }.guessing(named.guess)
++        Over { reader: self.reader.clone(), leaves: self.leaves.clone(), near: named.near, ..other }.guessing(named.guess)
+     }
+ 
+     /// The same searcher again, with nothing remembered, for looking at **one** river. With `given` its solves start from
+@@ -257,6 +298,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
+             settings: self.settings.clone(),
+             // Who is given the hands guesses nothing, and needs no safeguard.
+             guess: if given.is_some() { Guess::default() } else { self.guess },
++            near: self.near,
+             limit: self.limit,
+             turn: self.turn && given.is_none(),
+             leaves: self.leaves.clone().filter(|_| given.is_none()),
+@@ -267,6 +309,24 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
          }
      }
  
@@ -1212,7 +2393,16 @@ index 7a6f85109..b4628f501 100644
      /// The strategy it searches on.
      pub fn base(&self) -> &Arc<S> {
          &self.base
-@@ -366,6 +384,48 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
+@@ -311,7 +371,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
+                 None => &Nearest(&*self.base),
+             };
+             if self.guess.any_raise && m.seat as usize != me {
+-                r.update(&before, m.action, &AnyRaise { base: &*self.base, known: model });
++                r.update(&before, m.action, &AnyRaise { base: &*self.base, known: model, every: self.guess.every_raise });
+             } else {
+                 r.update(&before, m.action, model);
+             }
+@@ -366,6 +426,86 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
          rows
      }
  
@@ -1258,10 +2448,48 @@ index 7a6f85109..b4628f501 100644
 +        (0..actions.len()).map(read).collect()
 +    }
 +
++    /// [`Over::file_rows`], but a raise in the tree that was really made and that the strategy doesn't make has the chance by which it
++    /// is read ([`Over::read_by`]), taken evenly from the hand's other moves.
++    fn read_rows(&self, tree: &StreetTree, extras: &[Extra], id: usize, combos: &[usize]) -> Vec<f64> {
++        let mut rows = self.file_rows(tree, id, combos);
++        let node = &tree.nodes[id];
++        let Kind::Decision { actions, .. } = &node.kind else { unreachable!("asked at a decision") };
++        let hands: Vec<[Card; 2]> = combos.iter().map(|&c| combo_cards(c)).collect();
++        let (public, mut chance) = (PublicState::new(&node.state), vec![0.0; combos.len()]);
++        for extra in extras.iter().filter(|e| e.path == node.path) {
++            let Some(at) = actions.iter().position(|a| *a == extra.action) else { continue };
++            if rows.iter().skip(at).step_by(actions.len()).any(|&p| p > 0.0) {
++                continue;
++            }
++            match &self.reader {
++                Some(reader) => reader.probs(&public, extra.action, &hands, &mut chance),
++                None => nearest(&*self.base, &public, extra.action, &hands, &mut chance),
++            }
++            for (row, &p) in rows.chunks_exact_mut(actions.len()).zip(&chance) {
++                row.iter_mut().for_each(|x| *x *= 1.0 - p);
++                row[at] = p;
++            }
++        }
++        rows
++    }
++
++    /// `known=`: takes the moves that the strategy makes more rarely than `least` out of the searcher's play ([`known`]). A decision that was
++    /// already played stays as it was played.
++    fn keep_known(&self, solve: &mut StreetSolve, inputs: &Inputs<'_>, least: f64) {
++        for (id, node) in solve.tree.nodes.iter().enumerate() {
++            let Kind::Decision { player, actions, .. } = &node.kind else { continue };
++            if *player != inputs.searcher || inputs.frozen.iter().any(|f| f.0 == node.path) || solve.strategy[id].is_empty() {
++                continue;
++            }
++            let file = self.read_rows(&solve.tree, &inputs.extras, id, &solve.combos[*player]);
++            known(&mut solve.strategy[id], &file, actions.len(), least);
++        }
++    }
++
      /// The solve that plays the decision at `public` and where in it that is, or `None`: the strategy plays it.
      fn plan(&self, public: &PublicState<'_>) -> Option<Plan> {
          let (me, street, history) = (public.current_player()?, public.street(), public.history());
-@@ -411,15 +471,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
+@@ -411,16 +551,18 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                          bounded.safe = Some(Safe { share, file: &file });
                          bounded.keep[1 - player] = Some(&every);
                      }
@@ -1270,15 +2498,26 @@ index 7a6f85109..b4628f501 100644
 -                        Some(leaves) if street != Street::River => {
 -                            bounded.live = Some(&**leaves);
 -                            solve_street_with(&NoTables, None, &bounded, &*self.menus, &self.settings, &inputs, None)
--                        }
++                    let read = |t: &StreetTree, id: usize, c: &[usize]| self.read_rows(t, &inputs.extras, id, c);
++                    bounded.anchor = self.near.filter(|n| n.way != Way::Known).map(|near| {
++                        let heat = near.chips(start_state.pot() as f64, start_state.big_blind() as f64);
++                        Anchor { way: near.way, heat, floor: near.floor, file: &read }
++                    });
++                    match self.solve(street, &inputs, bounded) {
++                        Ok(mut s) => {
++                            if let Some(Near { floor, .. }) = self.near.filter(|n| n.way == Way::Known) {
++                                self.keep_known(&mut s, &inputs, floor);
++                            }
++                            Arc::new(s)
+                         }
 -                        _ => solve_late_street(&*self.menus, &self.settings, &inputs, &bounded),
 -                    };
 -                    match solved {
-+                    match self.solve(street, &inputs, bounded) {
-                         Ok(s) => Arc::new(s),
+-                        Ok(s) => Arc::new(s),
                          Err(e) => {
                              if e.is_bound() {
-@@ -488,7 +540,7 @@ impl<S: Strategy + ?Sized> ActionModel for Nearest<'_, S> {
+                                 self.caches.lock().unwrap().short.insert(key, true);
+@@ -488,7 +630,7 @@ impl<S: Strategy + ?Sized> ActionModel for Nearest<'_, S> {
  }
  
  /// The sizes `base` raises to at `before` with any of `hands`, as moves.
@@ -1287,3 +2526,261 @@ index 7a6f85109..b4628f501 100644
      let mut sizes: BTreeSet<Chips> = BTreeSet::new();
      let mut probs = ActionProbs::new();
      for hand in hands {
+@@ -525,11 +667,13 @@ fn odd_seats<S: Strategy + ?Sized>(base: &S, public: &PublicState<'_>, to: usize
+ struct AnyRaise<'a, S: ?Sized> {
+     base: &'a S,
+     known: &'a dyn ActionModel,
++    /// A raise of a size it does make is read as only a raise too.
++    every: bool,
+ }
+ 
+ impl<S: Strategy + ?Sized> ActionModel for AnyRaise<'_, S> {
+     fn probs(&self, before: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
+-        if matches!(action, Action::RaiseTo(_)) && oddness(before, action, raises(self.base, before, hands).into_iter()) > 0 {
++        if matches!(action, Action::RaiseTo(_)) && (self.every || oddness(before, action, raises(self.base, before, hands).into_iter()) > 0) {
+             let mut probs = ActionProbs::new();
+             for (hand, slot) in hands.iter().zip(out.iter_mut()) {
+                 probs.clear();
+@@ -657,7 +801,7 @@ mod tests {
+         assert_eq!((n.turn, n.menu, n.guess), (false, None, Guess::default()));
+         assert_eq!((n.settings.turn_iterations, n.settings.river_iterations, n.settings.blind), (gate.turn_iterations, gate.river_iterations, 0.0));
+         let n = Named::parse("streets=river&blind=0.1/0.4&odd=raise@call").unwrap();
+-        assert_eq!((n.settings.blind, n.guess), (0.1, Guess { any_raise: true, blind_odd: Some(0.4), safe: None }));
++        assert_eq!((n.settings.blind, n.guess), (0.1, Guess { any_raise: true, blind_odd: Some(0.4), ..Guess::default() }));
+         let n = Named::parse("streets=river&safe=0.5@call").unwrap();
+         assert_eq!((n.settings.blind, n.guess), (0.0, Guess { safe: Some(0.5), ..Guess::default() }));
+         for bad in ["blind=0.1/2", "blind=0/0.4", "blind=0.1/", "odd=size", "safe=0", "safe=1", "safe=x", "safe=0.5&blind=0.2"] {
+@@ -670,6 +814,24 @@ mod tests {
+         }
+     }
+ 
++    #[test]
++    fn near_the_file_is_told_by_name() {
++        let near = |x: &str| Named::parse(&format!("streets=river&{x}@call")).map(|n| n.near);
++        assert_eq!(near("blind=0.2"), Ok(None));
++        assert_eq!(near("step=0.5&blind=0.2"), Ok(Some(Near { way: Way::Step, heat: 0.5, of_pot: false, floor: 0.01 })));
++        assert_eq!(near("anchor=5%&floor=0.002"), Ok(Some(Near { way: Way::Solve, heat: 0.05, of_pot: true, floor: 0.002 })));
++        assert_eq!(near("known=0.01&blind=0.2"), Ok(Some(Near { way: Way::Known, heat: 0.0, of_pot: false, floor: 0.01 })));
++        for bad in ["known=0", "known=1", "known=0.01&step=1", "known=0.01&floor=0.01", "known=0.01&safe=0.5", "step=0", "step=1&anchor=1", "anchor=x", "floor=0.01", "step=1&floor=0", "step=1&safe=0.5"] {
++            assert!(near(bad).is_err(), "{bad}");
++        }
++        assert!(Named::parse("streets=turn+river&step=1@call").is_err());
++        assert!(Named::parse("streets=turn+river&anchor=1@call").is_err());
++        let all = Named::parse("streets=flop+turn+river&live=98/16/s60&blind=0.2&known=0.01@call").unwrap();
++        assert_eq!((all.flop, all.turn, all.near.unwrap().way), (true, true, Way::Known));
++        let all = Named::parse("streets=river&odd=all@call").unwrap().guess;
++        assert_eq!(all, Guess { any_raise: true, every_raise: true, ..Guess::default() });
++    }
++
+     /// Bets half the pot with low cards and one and a half pots with high ones, up to twice a round, and mixes the rest.
+     struct Toy;
+ 
+@@ -708,7 +870,7 @@ mod tests {
+     fn toy(options: &str) -> Over<Toy> {
+         let named = Named::parse(&format!("streets=river&{options}@x")).unwrap();
+         let menus = Arc::new(abstract_game::TableMenus::by_name("six-lean").unwrap());
+-        Over::new(Arc::new(Toy), menus, named.settings, Limit::default(), false).unwrap().guessing(named.guess).unwrap()
++        Over::new(Arc::new(Toy), menus, named.settings, Limit::default(), false).unwrap().guessing(named.guess).unwrap().staying(named.near)
+     }
+ 
+     fn start(options: &str, state: &nlhe::State) -> Arc<TableRanges> {
+@@ -735,6 +897,103 @@ mod tests {
+         assert!(w.iter().all(|x| (x / w[0] - 1.0).abs() < 1e-9), "{:?}", &w[..5]);
+     }
+ 
++    #[test]
++    fn any_raise_can_be_read_as_only_a_raise() {
++        // The toy raises with every hand equally often, only to other sizes.
++        let known = river(325);
++        let board = card_mask(known.board());
++        let r = start("odd=all", &known);
++        let w: Vec<f64> = (0..NUM_COMBOS).filter(|&c| !blocked(c, board)).map(|c| r.seat(0)[c]).collect();
++        assert!(w.iter().all(|x| (x / w[0] - 1.0).abs() < 1e-9));
++        assert_ne!(r, start("odd=raise", &known));
++        assert_eq!(start("odd=all", &river(240)), start("odd=raise", &river(240)));
++    }
++
++    /// The toy's chances with every live hand of the seat to act, and the searcher's.
++    fn both(over: &Over<Toy>, state: &nlhe::State) -> Vec<[ActionProbs; 2]> {
++        let public = PublicState::new(state);
++        let board = card_mask(state.board());
++        let ask = |c: usize| {
++            let mut out = [ActionProbs::new(), ActionProbs::new()];
++            Toy.action_probs(&public, combo_cards(c), &mut out[0]);
++            over.action_probs(&public, combo_cards(c), &mut out[1]);
++            out
++        };
++        (0..NUM_COMBOS).step_by(7).filter(|&c| !blocked(c, board)).map(ask).collect()
++    }
++
++    /// The largest difference in the chance to fold, check or call.
++    fn apart(both: &[[ActionProbs; 2]]) -> f64 {
++        let one = |x: &[ActionProbs; 2]| [Action::Fold, Action::Check, Action::Call].map(|a| (x[0].prob(a) - x[1].prob(a)).abs());
++        both.iter().flat_map(one).fold(0.0, f64::max)
++    }
++
++    #[test]
++    fn a_large_heat_plays_the_file_also_over_a_bet_nobody_knows() {
++        let first = river(325);
++        let mut later = first.clone();
++        for a in [Action::Check, Action::RaiseTo(410)] {
++            later.apply(a).unwrap();
++        }
++        for way in ["step", "anchor"] {
++            let near = |heat: &str| toy(&format!("{way}={heat}&blind=0.2")).staying(Named::parse(&format!("streets=river&{way}={heat}&floor=0.000001@x")).unwrap().near);
++            for state in [&first, &later] {
++                let (cold, hot) = (apart(&both(&near("1000000"), state)), apart(&both(&near("0.5"), state)));
++                assert!(cold < 1e-3 && hot > 0.1, "{way}: {cold} {hot}");
++            }
++        }
++    }
++
++    #[test]
++    fn moves_the_file_hardly_makes_are_left_out_and_nothing_else_changes() {
++        let state = river(325);
++        let play = |near: &str| {
++            let name = Named::parse(&format!("streets=river{near}@x")).unwrap();
++            both(&toy("blind=0.2").staying(name.near), &state)
++        };
++        // A large heat plays the file, on the moves of the solve's tree. The toy makes some moves with exactly 0.1, so the line is drawn beside that.
++        let (solved, file, known) = (play(""), play("&anchor=1000000&floor=0.000000001"), play("&known=0.11"));
++        let mut left_out = 0;
++        for ((solved, file), known) in solved.iter().zip(&file).zip(&known) {
++            let rare = |a: Action| file[1].prob(a) < 0.11;
++            let kept: f64 = solved[1].as_slice().iter().filter(|x| !rare(x.0)).map(|x| x.1).sum();
++            assert!((known[1].total() - 1.0).abs() < 1e-5);
++            for &(a, p) in solved[1].as_slice() {
++                let now = known[1].prob(a);
++                if rare(a) {
++                    assert_eq!(now, 0.0, "{a:?}");
++                    left_out += (p > 0.01) as usize;
++                } else if kept > 0.01 {
++                    assert!((now - p / kept).abs() < 1e-4, "{a:?}: {now} for {p} of {kept}");
++                }
++            }
++        }
++        assert!(left_out > 0, "the solve makes no rare move here: the test says nothing");
++    }
++
++    #[test]
++    fn a_bet_nobody_knows_is_read_as_before_and_the_rows_stay_whole() {
++        let mut state = river(325);
++        let start = state.clone();
++        state.apply(Action::Check).unwrap();
++        let over = toy("step=1");
++        let bet = Action::RaiseTo(410);
++        let extras = extras_for(&start, &*over.menus, Vec::new(), &[Action::Check, bet]).unwrap();
++        let tree = StreetTree::build(&start, &*over.menus, &extras);
++        let id = tree.walk(&[Action::Check]).unwrap();
++        let Kind::Decision { actions, .. } = &tree.nodes[id].kind else { panic!() };
++        let at = actions.iter().position(|a| *a == bet).unwrap();
++        let combos: Vec<usize> = (0..NUM_COMBOS).filter(|&c| !blocked(c, card_mask(start.board()))).collect();
++        let hands: Vec<[Card; 2]> = combos.iter().map(|&c| combo_cards(c)).collect();
++        let mut chance = vec![0.0; hands.len()];
++        nearest(&Toy, &PublicState::new(&state), bet, &hands, &mut chance);
++        let rows = over.read_rows(&tree, &extras, id, &combos);
++        for (row, p) in rows.chunks_exact(actions.len()).zip(chance) {
++            assert!((row.iter().sum::<f64>() - 1.0).abs() < 1e-9 && row[at] == p && p > 0.0);
++        }
++        assert_ne!(rows, over.file_rows(&tree, id, &combos));
++    }
++
+     #[test]
+     fn the_blind_share_goes_by_the_size_of_the_raise() {
+         let (known, odd) = (river(325), river(240));
+diff --git a/engine/crates/search/src/solve.rs b/engine/crates/search/src/solve.rs
+index 1743620f6..c45dd73a6 100644
+--- a/engine/crates/search/src/solve.rs
++++ b/engine/crates/search/src/solve.rs
+@@ -833,6 +833,8 @@ pub struct Extras<'a> {
+     pub score: Option<Score<'a>>,
+     /// The safeguard of a guessed range ([`Safe`]). The river only.
+     pub safe: Option<Safe<'a>>,
++    /// The river is played near the plain file ([`crate::anchor`]). The river only, and nothing else of these beside it but the bound.
++    pub anchor: Option<crate::anchor::Anchor<'a>>,
+     /// What works the flop's leaf values out when [`Settings::live`] asks for it. The flop only.
+     pub live: Option<&'a dyn crate::live::LeafWorker>,
+ }
+@@ -1130,6 +1132,22 @@ fn solve_late(
+     }
+     let unit = game.tree.nodes.len() as u64 * (out.combos[0].len() + out.combos[1].len()) as u64;
+     let (iterations, capped) = extras.bound.iterations(unit, iterations)?;
++    if let Some(anchor) = &extras.anchor {
++        if out.street != Street::River || extras.safe.is_some() || extras.restrict.is_some() || !settings.rake.is_none() {
++            return Err(SolveError("play near the file is for the river, without a safeguard, a restriction or a rake".into()));
++        }
++        let played = crate::anchor::play(&game, &converted.ids, tree, &out.combos, inputs.searcher, anchor, iterations, target);
++        out.strategy = (0..tree.nodes.len())
++            .map(|id| match tree.nodes[id].kind {
++                Kind::Decision { .. } => played.strategy.probs[converted.ids[id]].iter().map(|&p| p as f32).collect(),
++                _ => Vec::new(),
++            })
++            .collect();
++        (out.iterations, out.exploitability) = (played.iterations, played.gap);
++        out.solver_nodes = game.tree.nodes.len();
++        (out.work, out.work_capped) = (played.iterations as u64 * unit, capped);
++        return Ok(());
++    }
+     let solution = subgame::solve_as(
+         &game,
+         &subgame::SolveConfig {
+diff --git a/engine/crates/search/tests/live.rs b/engine/crates/search/tests/live.rs
+index 3b6c4fda0..0b772f9a5 100644
+--- a/engine/crates/search/tests/live.rs
++++ b/engine/crates/search/tests/live.rs
+@@ -422,6 +422,55 @@ fn on_the_outside_bots_file_a_pair_of_hands_is_worth_what_playing_it_out_gives()
+ }
+ 
+ /// Search over any strategy with the flop and a turn that stops at the river card is the file's own searcher, digit for digit.
++/// `known=` on the flop, the turn and the river: no move that the file makes more rarely than that with the hand, and the others keep
++/// their shares. The shares are compared on the flop alone: later the two searchers come with other hands, as each reads its own play.
++#[test]
++fn moves_the_file_hardly_makes_are_left_out_on_every_street() {
++    let bp = Arc::new(blueprint());
++    let play = |known: &str| {
++        let named = Named::parse(&format!("streets=flop+turn+river&blind=0.2&live=98/2/c40&live-turn=48/8/c40&iters=300/1000{known}@x")).unwrap();
++        let menus = Arc::new(bp.game().menus().clone());
++        Over::new(Arc::clone(&bp), menus, named.settings, Limit::default(), named.turn).unwrap().read_by(bp.clone()).looking_on(bp.clone()).staying(named.near)
++    };
++    let (every, known) = (play(""), play("&known=0.19"));
++    for cards in [3, 4, 5] {
++        let state = deal(cards);
++        let public = PublicState::new(&state);
++        let (mut left_out, mut compared) = (0, 0);
++        for c in (0..1326).step_by(11) {
++            let hole = search::cards::combo_cards(c);
++            if state.board().iter().any(|b| hole.contains(b)) {
++                continue;
++            }
++            let mut said = [lbr::ActionProbs::new(), lbr::ActionProbs::new(), lbr::ActionProbs::new()];
++            lbr::Strategy::action_probs(&*bp, &public, hole, &mut said[0]);
++            lbr::Strategy::action_probs(&every, &public, hole, &mut said[1]);
++            lbr::Strategy::action_probs(&known, &public, hole, &mut said[2]);
++            let [file, every, known] = &said;
++            // A hand that can't be here isn't in the solve: the file plays it. Later that can be one that `known` alone never brings here.
++            if known.as_slice() == file.as_slice() || every.as_slice() == file.as_slice() {
++                assert!(cards > 3 || known.as_slice() == every.as_slice());
++                continue;
++            }
++            compared += 1;
++            let rare = |a: Action| file.prob(a) < 0.19;
++            let kept: f64 = every.as_slice().iter().filter(|x| !rare(x.0)).map(|x| x.1).sum();
++            assert!((known.total() - 1.0).abs() < 1e-5);
++            for &(a, p) in every.as_slice() {
++                if rare(a) {
++                    assert_eq!(known.prob(a), 0.0, "{cards} cards, {a:?}");
++                    left_out += (p > 0.01) as usize;
++                } else if cards == 3 && kept > 0.01 {
++                    assert!((known.prob(a) - p / kept).abs() < 1e-4, "{cards} cards, {a:?}: {} for {p} of {kept}", known.prob(a));
++                }
++            }
++        }
++        assert!(compared > 40, "{cards} cards: only {compared} hands are in both solves");
++        // The river has a test of its own in `search::over`, where the solve does make such moves.
++        assert!(left_out > 0 || cards == 5, "{cards} cards: the solve makes no rare move here, the test says nothing");
++    }
++}
++
+ #[test]
+ fn search_over_a_strategy_works_its_leaf_values_out_as_the_files_own_searcher_does() {
+     let bp = Arc::new(blueprint());
