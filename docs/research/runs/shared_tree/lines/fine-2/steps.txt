@@ -1,0 +1,10 @@
+2026-12-26T12:25:00Z waits for five's games and the habits
+2026-12-26T13:10:49Z waits for five's games and the habits
+2026-12-26T13:19:49Z build the trainer
+2026-12-26T13:20:53Z card tables k200
+2026-12-26T13:21:14Z six_long.sh had started just after the look for it: stopped by hand, it goes on at the very end
+2026-12-26T13:27:47Z card tables flop
+2026-12-26T13:29:49Z card tables flopturn
+2026-12-26T13:37:36Z flopturn has no sums to compare with
+2026-12-26T13:37:36Z card tables flopriver
+2026-12-26T13:47:49Z flopriver has no sums to compare with
