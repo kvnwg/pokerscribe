@@ -22,3 +22,10 @@
 2026-12-26T15:46:35Z amateur-late-1.jsonl done, 17 s
 2026-12-26T15:46:55Z learned-late-1.jsonl done, 20 s
 2026-12-26T15:46:59Z machine 3 finished, finer cards
+2026-12-26T15:48:50Z five-b-early-1.jsonl done, 108 s
+2026-12-26T15:50:38Z in-b-early-1.jsonl done, 108 s
+2026-12-26T15:52:16Z five-third-early-1.jsonl done, 98 s
+2026-12-26T15:54:03Z in-third-early-1.jsonl done, 107 s
+2026-12-26T15:55:51Z five-lean-early-1.jsonl done, 108 s
+2026-12-26T15:57:42Z in-lean-early-1.jsonl done, 111 s
+2026-12-26T15:57:42Z the early files are played too
