@@ -35,10 +35,12 @@ use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, EvalRanker, State, Street};
 
 use crate::cards::eval_card;
+use crate::over::nearest;
 use crate::preflop::{class_tables, CLASSES};
 use crate::real::{config, rebuild};
 use crate::shares::{depth, At, Behind, Shares};
 use crate::street::pot_seats;
+use crate::table::ActionModel;
 use crate::table_preflop::off_menu_by;
 
 /// Names of a file with a patch: `patched:FILE|PATCH`, or `patched:FILE|PATCH?only=two-far` for the patch cut down ([`Patch::cut`]).
@@ -249,16 +251,17 @@ impl Patch {
 }
 
 /// A file with a patch.
-pub struct Patched {
-    pub file: Arc<dyn Strategy + Send + Sync>,
+pub struct Patched<S: ?Sized = dyn Strategy + Send + Sync> {
+    pub file: Arc<S>,
     pub patch: Patch,
 }
 
-impl Strategy for Patched {
-    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+impl<S: ?Sized> Patched<S> {
+    /// The patch's own answer for this hand. `false`: it has none, and the file answers.
+    fn patch_says(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) -> bool {
         let found = self.patch.answers(public);
         let Some((actions, row)) = found.as_ref().and_then(|(actions, answers)| Some((actions, answers.row(hole)?))) else {
-            return self.file.action_probs(public, hole, out);
+            return false;
         };
         let mut moves: Vec<(Action, f64)> = Vec::new();
         for (a, p) in actions.iter().zip(row) {
@@ -269,6 +272,15 @@ impl Strategy for Patched {
         }
         let all: f64 = moves.iter().map(|m| m.1).sum();
         moves.into_iter().filter(|m| m.1 > 0.0).for_each(|(a, p)| out.push(a, p / all));
+        true
+    }
+}
+
+impl<S: Strategy + Send + Sync + ?Sized> Strategy for Patched<S> {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        if !self.patch_says(public, hole, out) {
+            self.file.action_probs(public, hole, out);
+        }
     }
 
     fn action_prob_for_range(&self, public: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
@@ -283,6 +295,46 @@ impl Strategy for Patched {
                 let all: f64 = row.iter().map(|&p| f64::from(p)).sum();
                 *slot = actions.iter().zip(row).filter(|x| *x.0 == action).map(|x| f64::from(*x.1)).sum::<f64>() / all;
             }
+        }
+    }
+}
+
+/// So the council ([`council::agent::Council`]) can stand on it: `council:FILE?patch=PATCH&...`.
+impl council::File for Patched<dyn council::File> {
+    fn chances(&self, public: &PublicState<'_>, hand: [Card; 2], out: &mut ActionProbs) {
+        if !self.patch_says(public, hand, out) {
+            self.file.chances(public, hand, out);
+        }
+    }
+
+    fn draw(&self, view: &arena::View<'_>, probs: &ActionProbs) -> Action {
+        self.file.draw(view, probs)
+    }
+
+    fn has_gaps(&self) -> bool {
+        self.file.has_gaps()
+    }
+
+    fn unstored(&self, public: &PublicState<'_>, hands: &[[Card; 2]], out: &mut [bool]) {
+        self.file.unstored(public, hands, out);
+        if let Some((_, answers)) = self.patch.answers(public) {
+            hands.iter().zip(out).filter(|x| answers.row(*x.0).is_some()).for_each(|x| *x.1 = false);
+        }
+    }
+}
+
+/// How a searcher on a patched file reads the moves of a hand ([`crate::over::Over::read_by`]): where the patch answers, by its answers
+/// ([`nearest`] for a size that it doesn't raise to), elsewhere as the file alone is read.
+pub struct Reader {
+    pub patched: Arc<Patched>,
+    pub file: Arc<dyn ActionModel + Send + Sync>,
+}
+
+impl ActionModel for Reader {
+    fn probs(&self, before: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
+        match self.patched.patch.answers(before) {
+            Some(_) => nearest(&*self.patched, before, action, hands, out),
+            None => self.file.probs(before, action, hands, out),
         }
     }
 }
@@ -1151,6 +1203,10 @@ mod tests {
         crate::real::rebuild_actions(&config, actions, &[])
     }
 
+    fn with(patch: Patch) -> Patched {
+        Patched { file: plain(), patch }
+    }
+
     /// The button has opened, the small blind has folded: the big blind always raises, whatever it holds.
     fn small() -> Patched {
         let actions = vec![Action::Fold, Action::Call, Action::RaiseTo(600), Action::RaiseTo(STACK)];
@@ -1213,7 +1269,7 @@ mod tests {
         let sizes = raises(&blueprint::table_menus(OURS).unwrap(), &after(3, STACK, &[Action::Fold, Action::Fold, Action::Fold, Action::RaiseTo(250), Action::Fold, Action::RaiseTo(1075)]));
         let own = vec![0, 0, 0, 250, 0, 1075, sizes[0] as u16];
         let lines = [near.clone(), two.clone(), many.clone(), three.clone(), folded.clone(), own.clone()];
-        let (full, cut) = (Patched { file: plain(), patch: patch(&lines) }, Patched { file: plain(), patch: patch(&lines).cut() });
+        let (full, cut) = (with(patch(&lines)), with(patch(&lines).cut()));
         for (line, answered) in [(near, false), (two, true), (many, false), (three, false), (folded, true), (own, false)] {
             let moves: Vec<Action> = line.iter().map(|&w| match w { 0 => Action::Fold, 1 => Action::Call, to => Action::RaiseTo(to as u32) }).collect();
             let state = after(3, STACK, &moves);
