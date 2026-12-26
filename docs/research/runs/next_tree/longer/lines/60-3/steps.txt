@@ -32,3 +32,28 @@
 2026-12-26T09:45:18Z train wide
 2026-12-26T12:27:01Z wide trained: {"file":"/root/next-tree-lab/longer-60/files/wide-time","gb":12.48,"rounds":92355703,"seconds":9600.0,"visited":242856049,"without_average":121818143}
 2026-12-26T12:28:26Z five-b-curve-wide.jsonl done, 69 s
+2026-12-26T12:29:31Z in-b-curve-wide.jsonl done, 64 s
+2026-12-26T12:30:25Z five-third-curve-wide.jsonl done, 54 s
+2026-12-26T12:31:25Z in-third-curve-wide.jsonl done, 60 s
+2026-12-26T12:32:24Z five-lean-curve-wide.jsonl done, 59 s
+2026-12-26T12:33:26Z in-lean-curve-wide.jsonl done, 62 s
+2026-12-26T12:34:51Z folk-curve-wide.jsonl done, 84 s
+2026-12-26T12:34:58Z formula-curve-wide.jsonl done, 7 s
+2026-12-26T12:35:06Z amateur-curve-wide.jsonl done, 8 s
+2026-12-26T12:35:15Z learned-curve-wide.jsonl done, 8 s
+2026-12-26T12:36:51Z five-b-final-wide.jsonl done, 84 s
+2026-12-26T12:38:12Z in-b-final-wide.jsonl done, 80 s
+2026-12-26T12:39:24Z five-third-final-wide.jsonl done, 72 s
+2026-12-26T12:40:42Z in-third-final-wide.jsonl done, 78 s
+2026-12-26T12:41:59Z five-lean-final-wide.jsonl done, 77 s
+2026-12-26T12:43:19Z in-lean-final-wide.jsonl done, 79 s
+2026-12-26T12:43:41Z five-odd-final-wide.jsonl done, 22 s
+2026-12-26T12:45:24Z folk-final-wide.jsonl done, 103 s
+2026-12-26T12:45:33Z formula-final-wide.jsonl done, 9 s
+2026-12-26T12:45:43Z amateur-final-wide.jsonl done, 10 s
+2026-12-26T12:45:53Z learned-final-wide.jsonl done, 10 s
+2026-12-26T12:48:36Z fcpa6-mwi.csv done
+2026-12-26T12:51:35Z fcpa6-wide.csv done
+2026-12-26T12:59:05Z wide-t-mwi.csv done
+2026-12-26T13:07:09Z wide-t-wide.csv done
+2026-12-26T13:07:09Z machine 3 finished
