@@ -55,6 +55,20 @@ Never the held-out tables, never the sealed seeds.
 
 **The pace, corrected at 06:12 UTC:** a counted hand at `outside` takes about 5 core seconds, not 2.3. By noon that is about 9,000 to 15,000 hands on the main machine, depending on what else it plays, and not the 25,000 that a commit of 04:08 said. Played so far, unread: `outside` 4,000 hands, `among-yards` 1,800, `among-ours` 1,600.
 
+**The practice at the weak tables, 06:38 UTC: `learned` passed, `amateur` and `formula` wait.** Nobody looked at who won.
+
+| Table | Practice hands | A hand spreads by | `odd` | Plain chips from the forks |
+| --- | --- | --- | --- | --- |
+| `learned` | 80 | 0.57 | 0 | 0.4 errors |
+| `amateur` | 80, then 400 | 2.98, then **1.98** | 0 | 0.2, then 1.0 errors |
+| `formula` | 80, then 400 | 0.84, then **1.73** | 0 | 0.3, then 1.1 errors |
+
+- **What failed:** only the limit on the spread, 1.5 big blinds. `formula` had passed on 80 hands and started (10 numbers, 200 hands, unread). On 400 it fails too, so it was stopped again.
+- **Why:** now and then a whole stack goes in at these tables. One practice hand at `amateur` swung by 28.8 big blinds, and the forks and the plain chips agree on it (2,881 and 2,905 chips).
+- **The limit was set wrong, not the instrument.** It came from the rows among strong bots. Another page had planned the same count for our own thinking bot with 3.0 at `amateur`, 2.4 at `formula` and 1.0 at `learned` (`../lab_machine/search/README.md`, 03:55 UTC).
+- **What is proposed:** a limit of 4 big blinds for these two tables. `odd` 0 and the chips within 3 errors stay as they are. It isn't changed without the manager's word, because the limit was written before the practice and the practice failed it.
+- **What it costs:** a wider error. About 2,500 hands a kind give perhaps ±2 for the three weak kinds together, not the ±1.5 hoped for.
+
 ## How it is read (written before any counted hand)
 
 The rows are opened **once for the rough figure, at 12:15 UTC**, with the table numbers they have by then, and **once more when they have their full length**. Nobody looks in between. Because there are two looks, "clearly" is 2.8 errors.
