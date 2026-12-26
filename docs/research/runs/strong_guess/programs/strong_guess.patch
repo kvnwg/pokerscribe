@@ -1,5 +1,166 @@
+diff --git a/engine/Cargo.lock b/engine/Cargo.lock
+index cb2e1b3d3..c257d2e8f 100644
+--- a/engine/Cargo.lock
++++ b/engine/Cargo.lock
+@@ -315,6 +315,7 @@ name = "exam"
+ version = "0.1.0"
+ dependencies = [
+  "abstract_game",
++ "abstraction",
+  "arena",
+  "blueprint",
+  "cfr",
+diff --git a/engine/crates/exam/Cargo.toml b/engine/crates/exam/Cargo.toml
+index ecbbb4898..682364a16 100644
+--- a/engine/crates/exam/Cargo.toml
++++ b/engine/crates/exam/Cargo.toml
+@@ -6,6 +6,8 @@ description = "The exam every new version sits: three kinds of weak tables (the
+ publish = false
+ 
+ [dependencies]
++# Card groups (exam::reads).
++abstraction = { path = "../abstraction" }
+ arena = { path = "../arena" }
+ blueprint = { path = "../blueprint" }
+ # A bot that remembers its players (exam::forks).
+diff --git a/engine/crates/exam/examples/readings.rs b/engine/crates/exam/examples/readings.rs
+new file mode 100644
+index 000000000..074462543
+--- /dev/null
++++ b/engine/crates/exam/examples/readings.rs
+@@ -0,0 +1,130 @@
++//! How several files read the others' moves, beside the player's real chances: raw numbers to try guesses on, without any search.
++//!
++//! ```text
++//! readings OUT TABLE SEED FIRST COUNT HANDS THREADS FILE [FILE...] [like:CARD_TABLES...] [solver:OPTIONS]
++//! ```
++//!
++//! The first FILE sits in the seat and is played plain, as in the example `truth`: the same SEED, numbers and HANDS give the same rivers. TABLE as there.
++//! Standard output: a JSON line for each table number, with what the others did in every hand and how well each file foretold it, and an entry for each
++//! river of two. OUT/NUMBER.f32 holds, river by river and move by move, the chance of each of the 1,081 hands to make the move: by the player itself, by each FILE, by the first
++//! FILE blurred over the groups of each of the CARD_TABLES, and by a solve of
++//! the flop and the turn with these OPTIONS (as in an `over:` name) on the seat's file.
++
++use std::io::Write;
++use std::path::Path;
++use std::sync::Arc;
++
++use arena::Agent;
++use abstraction::Abstraction;
++use exam::reads::{foretold, regroup, Moves, Reader, Searcher, NAMES};
++use exam::truth::{whole, Five, Shared, Weak, HERO};
++use exam::{table, Kind};
++use lbr::PublicState;
++use nlhe::{Action, Card, State, Street};
++use rayon::prelude::*;
++use search::quality::rest::Hands;
++use search::table::RoundRoot;
++use serde_json::{json, Value};
++
++struct Job {
++    out: String,
++    /// The seat's file.
++    seat: Shared,
++    /// What reads the moves: each FILE as the searcher on it would.
++    files: Vec<Searcher>,
++    /// Card tables: our file's reading blurred over their groups.
++    like: Vec<Abstraction>,
++    /// Reads the flop and the turn by a solve.
++    solver: Option<Searcher>,
++    five: Five,
++    players: u64,
++    seed: u64,
++    hands: u64,
++}
++
++impl Job {
++    /// The moves of `seat` before the river that starts at `start`: their names, and the chances by the player and by each file, and by the solve. A move that the solve can't read our file reads.
++    fn river(&self, start: &State, seat: usize, agent: &Agent, deal: u64) -> (Vec<Value>, u32, Vec<f32>) {
++        let hands = Hands::on(start.board());
++        let told = Weak::new(agent.clone(), 64, arena::mix(self.seed, deal));
++        let own = |before: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]| match &self.five {
++            Five::Strong(s) => s.action_prob_for_range(before, action, hands, out),
++            Five::Weak(_) => out.copy_from_slice(&told.chances(before, action, hands, &vec![1.0; hands.len()])),
++        };
++        let mut theirs = Moves::of(start, seat, &self.files[0], &own, &self.files[1..]);
++        let solved = self.solver.as_ref().map_or(0, |s| theirs.solve(&s.beside(None), HERO));
++        let mut rows = Vec::new();
++        for m in &theirs.list {
++            let like: Vec<Vec<f64>> = self.like.iter().map(|g| regroup(&m.ours, &start.board()[..m.board], g)).collect();
++            let solve = self.solver.as_ref().map(|_| m.solve.as_ref().unwrap_or(&m.ours));
++            for p in [&m.truth, &m.ours].into_iter().chain(&m.library).chain(&like).chain(solve) {
++                rows.extend(hands.combos.iter().map(|&c| p[c] as f32));
++            }
++        }
++        (theirs.list.iter().map(|m| json!(m.names.map(|n| NAMES[n]))).collect(), solved, rows)
++    }
++
++    fn row(&self, number: u64) -> Result<Value, String> {
++        let agents = match &self.five {
++            Five::Weak(kind) => table(*kind, self.players, number)?,
++            Five::Strong(s) => vec![search::play::strategy_agent("strong", Arc::clone(s)); 5],
++        };
++        let files: Vec<_> = self.files.iter().map(|f| |b: &PublicState<'_>, a: Action, h: &[[Card; 2]], out: &mut [f64]| f.read(b, a, h, out)).collect();
++        let files: Vec<&Reader<'_>> = files.iter().map(|f| f as &Reader<'_>).collect();
++        let (mut rivers, mut others, mut all) = (Vec::new(), Vec::new(), Vec::new());
++        for deal in number * self.hands..(number + 1) * self.hands {
++            let (start, end) = whole(&self.seat, &agents, self.seed, deal, false);
++            for seat in (0..end.num_players()).filter(|&s| s != HERO) {
++                for (names, logs) in foretold(&end, seat, &self.seat, &files) {
++                    let logs: Vec<f64> = logs.iter().map(|x| (x * 1e3).round() / 1e3).collect();
++                    others.push(json!([deal, seat, names[0], names[1], logs]));
++                }
++            }
++            let Some(start) = start else { continue };
++            let Some(two) = RoundRoot::at(&PublicState::new(&start), Street::River).and_then(|r| r.heads_up()) else { continue };
++            let other = two[(two[0] == HERO) as usize];
++            let (moves, solved, rows) = self.river(&start, other, &agents[other - 1], deal);
++            rivers.push(json!({"deal": deal, "seat": other, "pot": start.pot(), "board": start.board(), "moves": moves, "solved": solved, "at": all.len()}));
++            all.extend(rows);
++        }
++        let bytes: Vec<u8> = all.iter().flat_map(|x| x.to_le_bytes()).collect();
++        std::fs::File::create(Path::new(&self.out).join(format!("{number}.f32"))).and_then(|mut f| f.write_all(&bytes)).map_err(|e| e.to_string())?;
++        Ok(json!({"number": number, "hands": self.hands, "rivers": rivers, "others": others}))
++    }
++}
++
++fn main() -> Result<(), String> {
++    let args: Vec<String> = std::env::args().skip(1).collect();
++    let [out, table, seed, first, count, hands, threads, files @ ..] = args.as_slice() else {
++        return Err("readings OUT TABLE SEED FIRST COUNT HANDS THREADS FILE [FILE...] [like:CARD_TABLES...] [solver:OPTIONS]".into());
++    };
++    let number = |x: &String| x.parse::<u64>().map_err(|_| format!("{x}: not a number"));
++    let open = |options: &str, f: &String| Ok::<_, String>(search::agents::over_reader(&format!("over:{options}@{f}")).ok_or("no searcher")??.0.beside(None));
++    let (solver, files) = match files {
++        [files @ .., last] if last.starts_with("solver:") => (Some(open(&last["solver:".len()..], files.first().ok_or("at least the seat's file")?)?), files),
++        _ => (None, files),
++    };
++    let (like, files): (Vec<&String>, Vec<&String>) = files.iter().partition(|f| f.starts_with("like:"));
++    let like = like.iter().map(|f| Abstraction::load(Path::new(&f["like:".len()..])).map_err(|e| format!("{f}: {e}"))).collect::<Result<Vec<_>, String>>()?;
++    let files = files.iter().map(|f| open("streets=river", f)).collect::<Result<Vec<_>, String>>()?;
++    let mine = Arc::clone(files.first().ok_or("at least the seat's file")?.base());
++    let (kind, players) = match table.split_once(':') {
++        Some((kind, players)) if kind != "strong" => (kind, number(&players.to_string())?),
++        _ => (table.as_str(), number(seed)?),
++    };
++    let five = match table.strip_prefix("strong:") {
++        Some("same") => Five::Strong(Arc::clone(&mine)),
++        Some(name) => Five::Strong(search::agents::strategy(name)?.strategy),
++        None => Five::Weak(Kind::named(kind).ok_or(format!("no kind is called {kind}"))?),
++    };
++    std::fs::create_dir_all(out).map_err(|e| e.to_string())?;
++    let job = Job { out: out.clone(), seat: mine, files, like, solver, five, players, seed: number(seed)?, hands: number(hands)? };
++    let (first, count) = (number(first)?, number(count)?);
++    let pool = rayon::ThreadPoolBuilder::new().num_threads(number(threads)? as usize).build().map_err(|e| e.to_string())?;
++    pool.install(|| {
++        (first..first + count).collect::<Vec<u64>>().into_par_iter().with_max_len(1).try_for_each(|n| {
++            println!("{}", job.row(n)?);
++            Ok(())
++        })
++    })
++}
 diff --git a/engine/crates/exam/examples/truth.rs b/engine/crates/exam/examples/truth.rs
-index 25eaa0fc9..f48e36c5a 100644
+index 25eaa0fc9..b56b58836 100644
 --- a/engine/crates/exam/examples/truth.rs
 +++ b/engine/crates/exam/examples/truth.rs
 @@ -1,16 +1,17 @@
@@ -7,13 +168,13 @@ index 25eaa0fc9..f48e36c5a 100644
  //!
  //! ```text
 -//! truth OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE] [also OPTIONS...]
-+//! truth OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE] [also OPTIONS...] [reads READS...]
++//! truth OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE] [also OPTIONS...] [library FILE...] [solver OPTIONS] [reads READS...]
  //! ```
  //!
  //! OVER_NAME: `over:OPTIONS@NAME`, the seat's searcher and its file. TABLE: a weak kind (`learned:1316700`: its players by that seed, not by SEED), or `strong:NAME`, `strong:same` for the
  //! seat's own file. OPTIONS: other searchers on the same file, played on the same rivers, each by what an `over:` name has before the
 -//! `@` (`streets=river&safe=0.5`). Read with `docs/research/runs/search_next/river/truth.py`.
-+//! `@` (`streets=river&safe=0.5`). READS: today's search with some of the others' moves read truly, `exam::reads::Reads` (`truth=flop+raise`). Read with `docs/research/runs/search_next/river/truth.py`.
++//! `@` (`streets=river&safe=0.5`). READS: today's search with other guesses of the others' hands, `exam::reads::Reads` (`truth=flop+raise`), which may use the FILEs of the library and a solver of the flop and the turn (OPTIONS as above). Read with `docs/research/runs/search_next/river/truth.py`.
  
  use std::sync::Arc;
  use std::time::Instant;
@@ -22,31 +183,36 @@ index 25eaa0fc9..f48e36c5a 100644
  use exam::truth::{Five, Job, River, Row};
  use exam::Kind;
  use rayon::prelude::*;
-@@ -24,14 +25,17 @@ fn river(r: &River) -> Value {
+@@ -24,14 +25,20 @@ fn river(r: &River) -> Value {
      json!({
          "deal": r.deal, "pot": r.pot, "before": r.before, "values": r.worked.values.iter().map(|&x| short(x)).collect::<Vec<_>>(),
          "parts": rows(&r.worked.parts), "odd": rows(&r.worked.odd), "rare": short(r.worked.rare), "solves": r.solves, "silent": r.silent,
 +        "moves": r.moves.iter().map(|m| m.map(|n| NAMES[n])).collect::<Vec<_>>(), "bits": r.bits.iter().map(|&x| short(x)).collect::<Vec<_>>(),
++        "sums": r.sums.iter().map(|&x| short(x)).collect::<Vec<_>>(), "streets": r.streets,
      })
  }
  
  fn main() -> Result<(), String> {
      let mut args: Vec<String> = std::env::args().skip(1).collect();
-+    let reads = args.iter().position(|a| a == "reads").map_or(Vec::new(), |at| args.split_off(at).split_off(1));
-+    let reads = reads.iter().map(|r| Reads::parse(r)).collect::<Result<Vec<_>, String>>()?;
-     let also = args.iter().position(|a| a == "also").map_or(Vec::new(), |at| args.split_off(at).split_off(1));
+-    let also = args.iter().position(|a| a == "also").map_or(Vec::new(), |at| args.split_off(at).split_off(1));
++    let mut after = |word: &str| args.iter().position(|a| a == word).map_or(Vec::new(), |at| args.split_off(at).split_off(1));
++    let [reads, solver, library, also] = ["reads", "solver", "library", "also"].map(&mut after);
++    let reads = reads.iter().map(|r| Reads::parse(r, library.len())).collect::<Result<Vec<_>, String>>()?;
++    let open = |name: &String| search::agents::over_reader(name).ok_or(format!("{name}: not a searcher's name"))?.map(|o| o.0);
++    let library = library.iter().map(|f| open(&format!("over:streets=river@{f}")).map(|o| o.beside(None))).collect::<Result<Vec<_>, String>>()?;
      let [name, table, numbers @ ..] = args.as_slice() else {
 -        return Err("truth OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE] [also OPTIONS...]".into());
-+        return Err("truth OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE] [also OPTIONS...] [reads READS...]".into());
++        return Err("truth OVER_NAME TABLE SEED FIRST COUNT HANDS THREADS [RARE] [also OPTIONS...] [library FILE...] [solver OPTIONS] [reads READS...]".into());
      };
      let number = |i: usize| -> Result<u64, String> {
          numbers.get(i).ok_or("too few arguments")?.parse().map_err(|_| "not a number".to_string())
-@@ -50,7 +54,7 @@ fn main() -> Result<(), String> {
+@@ -50,7 +57,8 @@ fn main() -> Result<(), String> {
      };
      let other = |o: &String| over.other(&search::over::Named::parse(&format!("{o}@"))?).map_err(|e| format!("{o}: {e}"));
      let others = also.iter().map(other).collect::<Result<Vec<_>, String>>()?;
 -    let job = Job { over, others, five, players, seed, hands, draws: 64, rare };
-+    let job = Job { over, others, reads, five, players, seed, hands, draws: 64, rare };
++    let solver = solver.first().map(|o| open(&format!("over:{o}@{}", name.split_once('@').expect("a searcher's name has a file").1))).transpose()?.map(|o| o.beside(None));
++    let job = Job { over, others, reads, library, solver, five, players, seed, hands, draws: 64, rare };
      let pool = rayon::ThreadPoolBuilder::new().num_threads(threads as usize).build().map_err(|e| e.to_string())?;
      pool.install(|| {
          (first..first + count).collect::<Vec<u64>>().into_par_iter().with_max_len(1).try_for_each(|n| {
@@ -72,93 +238,143 @@ index fe2cf9b6a..d709230a7 100644
  pub mod tables;
 diff --git a/engine/crates/exam/src/reads.rs b/engine/crates/exam/src/reads.rs
 new file mode 100644
-index 000000000..825eb3ce2
+index 000000000..082106f05
 --- /dev/null
 +++ b/engine/crates/exam/src/reads.rs
-@@ -0,0 +1,171 @@
-+//! Taking the guess of the others' hands apart (`docs/research/runs/strong_guess/README.md`).
+@@ -0,0 +1,383 @@
++//! Other guesses of the others' hands, on the rivers of [`crate::truth`] (`docs/research/runs/strong_guess/README.md`).
 +//!
 +//! Before the river the other player made some moves. Today every one of them is read by the seat's own file: how often it would make this
-+//! move with each hand. [`crate::truth`] can put the player's real chances in their place, all at once. Here they are put in for some of the
-+//! moves only, by [`Reads`]: those of one street, or of one kind. What the river search wins with such a range says where the guess is wrong.
++//! move with each hand. [`Reads`] names other ways: the player's real chances for some of the moves only, which says where the guess is wrong, or
++//! other files, or a solve of the street. What the river search then wins is worked out as for today's guess.
 +
-+use lbr::{card_mask, combo_cards, PublicState, NUM_COMBOS};
-+use nlhe::{Action, Card, State};
++use abstraction::Abstraction;
++use lbr::{card_mask, combo_cards, PublicState, Strategy, NUM_COMBOS};
++use nlhe::{Action, Card, State, Street};
 +use search::floor;
-+use search::over::{raises, Nearest};
++use search::over::{raises, Over};
 +use search::quality::rest::oddness;
 +use search::real::{config, rebuild};
 +use search::table::{ActionModel, TableRanges};
 +
 +use crate::truth::Shared;
 +
++/// The seat's searcher, or another file that reads moves as a searcher on it would.
++pub type Searcher = Over<dyn Strategy + Send + Sync>;
++
 +/// What a move of the other player is called: its street, and what it was. A raise is odd if it is more than 10% off every size the
 +/// seat's file makes there.
 +pub const NAMES: [&str; 7] = ["pre", "flop", "turn", "check", "call", "raise", "odd"];
 +
-+/// Who reads the moves.
++/// Who reads a move.
 +#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 +pub enum By {
 +    /// The seat's own file, as today.
 +    Ours,
 +    /// The player's own chances.
 +    Truth,
++    /// A solve of the street ([`Over::read_by_solve`]). Before the flop, and with more than two players, nobody.
++    Solve,
++    /// Another file, by its place in the library.
++    Library(usize),
 +}
 +
-+/// One way to read the others' moves: `truth=NAME+NAME`, those moves by the player's real chances and the rest by our file, or
-+/// `ours=NAME+NAME` the other way round. A move is meant if its street or its kind is named; `truth=all`, `ours=all`. With `&blind=SHARE` another blind share than
-+/// the searcher's own, 0 for none.
++/// One way to read the others' moves, `KEY=VALUE` joined by `&`:
++///
++/// - `truth=NAME+NAME`: the moves with these [`NAMES`] by the player's real chances and the rest by our file; `ours=NAME+NAME` the other way round. `all` for all;
++/// - `by=ours+solve+1+2`: every move by the mean of our file, a solve and the library's first two files. Who can't read a move is left out of its mean, and what
++///   nobody reads our file reads;
++/// - `learn=RATE`: the library's files and ours count by how well they foretold this player's moves in the hands before, the logarithm times RATE;
++/// - `power=A`: the chances to the power A;
++/// - `doubt=L`: every move is read with doubt: this share of the time the player makes it with any hand alike. `doubt=PRE/FLOP/TURN` by street, and each of those
++///   may be CHECK+CALL+RAISE;
++/// - `blind=SHARE`: another blind share than the searcher's own, 0 for none.
 +#[derive(Clone, Debug, PartialEq)]
 +pub struct Reads {
-+    pub named: By,
-+    /// Places in [`NAMES`].
-+    pub names: Vec<usize>,
-+    pub all: bool,
++    /// The moves with these places in [`NAMES`] by the first, the rest by the second.
++    pub part: Option<(By, Vec<usize>, By)>,
++    pub by: Vec<By>,
++    pub learn: Option<f64>,
++    pub power: f64,
++    /// By street, and there for a check, a call and a raise.
++    pub doubt: [[f64; 3]; 3],
 +    pub blind: Option<f64>,
 +}
 +
 +impl Reads {
-+    pub fn parse(text: &str) -> Result<Reads, String> {
-+        let mut out = None;
-+        let mut blind = None;
-+        for part in text.split('&') {
-+            let (key, value) = part.split_once('=').ok_or(format!("{part}: KEY=VALUE"))?;
-+            let named = match key {
-+                "truth" => By::Truth,
-+                "ours" => By::Ours,
-+                "blind" => {
-+                    let share = value.parse().ok().filter(|x| (0.0..1.0).contains(x));
-+                    blind = Some(share.ok_or(format!("blind={value}: a share under 1"))?);
-+                    continue;
-+                }
-+                _ => return Err(format!("{key}=: truth=, ours= or blind=")),
-+            };
-+            let place = |n: &str| NAMES.iter().position(|&x| x == n).ok_or(format!("{n}: one of {}, or all", NAMES.join(", ")));
-+            let all = value == "all";
-+            let names = if all { Vec::new() } else { value.split('+').map(place).collect::<Result<_, _>>()? };
-+            if out.replace((named, names, all)).is_some() {
-+                return Err(format!("{text}: truth= or ours= once"));
-+            }
-+        }
-+        let (named, names, all) = out.ok_or(format!("{text}: truth= or ours= is needed"))?;
-+        Ok(Reads { named, names, all, blind })
++    /// Every move by our file: today's guess.
++    pub fn today() -> Reads {
++        Reads { part: None, by: vec![By::Ours], learn: None, power: 1.0, doubt: [[0.0; 3]; 3], blind: None }
 +    }
 +
-+    /// Who reads a move with these names.
-+    fn by(&self, move_names: [usize; 2]) -> By {
-+        let meant = self.all || move_names.iter().any(|n| self.names.contains(n));
-+        match (meant, self.named) {
-+            (true, by) => by,
-+            (false, By::Truth) => By::Ours,
-+            (false, By::Ours) => By::Truth,
++    /// `files`: how many files the library has.
++    pub fn parse(text: &str, files: usize) -> Result<Reads, String> {
++        let mut out = Reads::today();
++        let mut who = 0;
++        for option in text.split('&') {
++            let (key, value) = option.split_once('=').ok_or(format!("{option}: KEY=VALUE"))?;
++            let number = |low: f64, high: f64| {
++                let x: Option<f64> = value.parse().ok().filter(|x| (low..high).contains(x));
++                x.ok_or(format!("{option}: a number from {low} to under {high}"))
++            };
++            match key {
++                "truth" | "ours" => {
++                    let place = |n: &str| NAMES.iter().position(|&x| x == n).ok_or(format!("{n}: one of {}, or all", NAMES.join(", ")));
++                    let names = if value == "all" { (0..NAMES.len()).collect() } else { value.split('+').map(place).collect::<Result<_, _>>()? };
++                    let (named, rest) = if key == "truth" { (By::Truth, By::Ours) } else { (By::Ours, By::Truth) };
++                    out.part = Some((named, names, rest));
++                    who += 1;
++                }
++                "by" => {
++                    let one = |n: &str| match (n, n.parse::<usize>()) {
++                        ("ours", _) => Ok(By::Ours),
++                        ("truth", _) => Ok(By::Truth),
++                        ("solve", _) => Ok(By::Solve),
++                        (_, Ok(k)) if (1..=files).contains(&k) => Ok(By::Library(k - 1)),
++                        _ => Err(format!("{n}: ours, truth, solve, or one of the library's {files} files")),
++                    };
++                    out.by = value.split('+').map(one).collect::<Result<_, _>>()?;
++                    who += 1;
++                }
++                "learn" => out.learn = Some(number(0.0, 100.0)?),
++                "power" => out.power = number(0.0, 10.0)?,
++                "doubt" => out.doubt = doubts(value).ok_or(format!("{option}: a share under 1, or PRE/FLOP/TURN, each one share or CHECK+CALL+RAISE"))?,
++                "blind" => out.blind = Some(number(0.0, 1.0)?),
++                _ => return Err(format!("{key}=: truth=, ours=, by=, learn=, power=, doubt= or blind=")),
++            }
 +        }
++        if who != 1 {
++            return Err(format!("{text}: one of truth=, ours= and by="));
++        }
++        Ok(out)
++    }
++
++    pub fn needs(&self, by: By) -> bool {
++        self.by.contains(&by)
 +    }
 +}
 +
-+/// A player's chance of each of the 1,326 hands to make one move.
-+pub struct Said(pub Vec<f64>);
++/// One value, or three with `between` them.
++fn three<T: Copy>(text: &str, between: char, one: impl Fn(&str) -> Option<T>) -> Option<[T; 3]> {
++    let all: Vec<T> = text.split(between).map(one).collect::<Option<_>>()?;
++    match all[..] {
++        [x] => Some([x; 3]),
++        [x, y, z] => Some([x, y, z]),
++        _ => None,
++    }
++}
 +
-+impl ActionModel for Said {
++fn doubts(text: &str) -> Option<[[f64; 3]; 3]> {
++    three(text, '/', |street| three(street, '+', |x| x.parse().ok().filter(|x| (0.0..1.0).contains(x))))
++}
++
++/// Reads a move by one of our files, or by any strategy: with each hand, how often it would make it.
++pub type Reader<'a> = dyn Fn(&PublicState<'_>, Action, &[[Card; 2]], &mut [f64]) + Sync + 'a;
++
++/// A chance of each of the 1,326 hands to make one move.
++struct Said<'a>(&'a [f64]);
++
++impl ActionModel for Said<'_> {
 +    fn probs(&self, _: &PublicState<'_>, _: Action, hands: &[[Card; 2]], out: &mut [f64]) {
 +        for (hand, slot) in hands.iter().zip(out) {
 +            *slot = self.0[lbr::combo_index(hand[0], hand[1])];
@@ -180,37 +396,92 @@ index 000000000..825eb3ce2
 +    [before.street().index().min(2), kind]
 +}
 +
-+/// The moves of one player before `start`, each with its names and with what the player's own chances of it were.
-+pub struct Moves {
-+    pub seat: usize,
-+    pub list: Vec<([usize; 2], Said)>,
++/// One move of the other player and everybody's reading of it, over the 1,326 hands. Hands that hold a card on the board at that time are at 0.
++pub struct Move {
++    pub names: [usize; 2],
++    /// The cards on the board.
++    pub board: usize,
++    pub ours: Vec<f64>,
++    pub truth: Vec<f64>,
++    pub library: Vec<Vec<f64>>,
++    pub solve: Option<Vec<f64>>,
 +}
 +
-+impl Moves {
-+    /// `chance`: with each of the hands given, the player's own chance to make this move there.
-+    pub fn of(start: &State, seat: usize, file: &Shared, chance: &dyn Fn(&PublicState<'_>, Action, &[[Card; 2]]) -> Vec<f64>) -> Moves {
++/// The moves of one player before the river that starts at `start`.
++pub struct Moves<'a> {
++    pub start: &'a State,
++    pub seat: usize,
++    pub list: Vec<Move>,
++}
++
++impl<'a> Moves<'a> {
++    /// `truth`: the player's own chances.
++    pub fn of(start: &'a State, seat: usize, over: &Searcher, truth: &Reader<'_>, library: &[Searcher]) -> Moves<'a> {
 +        let public = PublicState::new(start);
 +        let mut state = rebuild(&config(&public), &[], start.board());
 +        let mut list = Vec::new();
 +        for m in start.history() {
 +            if m.seat as usize == seat {
 +                let before = PublicState::new(&state);
-+                // Hands with a card that comes later can't be there at the river.
-+                let mask = card_mask(start.board());
++                let mask = card_mask(before.board());
 +                let combos: Vec<usize> = (0..NUM_COMBOS).filter(|&c| card_mask(&combo_cards(c)) & mask == 0).collect();
 +                let hands: Vec<[Card; 2]> = combos.iter().map(|&c| combo_cards(c)).collect();
-+                let mut said = vec![0.0; NUM_COMBOS];
-+                combos.iter().zip(chance(&before, m.action, &hands)).for_each(|(&c, p)| said[c] = p);
-+                list.push((names(file, &before, m.action), Said(said)));
++                let all = |read: &Reader<'_>| {
++                    let (mut some, mut all) = (vec![0.0; hands.len()], vec![0.0; NUM_COMBOS]);
++                    read(&before, m.action, &hands, &mut some);
++                    combos.iter().zip(some).for_each(|(&c, p)| all[c] = p);
++                    all
++                };
++                list.push(Move {
++                    names: names(over.base(), &before, m.action),
++                    board: before.board().len(),
++                    ours: all(&|b, a, h, out| over.read(b, a, h, out)),
++                    truth: all(truth),
++                    library: library.iter().map(|o| all(&|b, a, h, out| o.read(b, a, h, out))).collect(),
++                    solve: None,
++                });
 +            }
 +            state.apply(m.action).expect("it was played");
 +        }
-+        Moves { seat, list }
++        Moves { start, seat, list }
++    }
++
++    /// Has the flop and the turn read by `solver`, a searcher of those streets on the seat's file. Each street starts from the hands that the moves before it
++    /// left: before the flop by our file, and the flop's by its solve. `mine`: the seat and its hands at the river.
++    pub fn solve(&mut self, solver: &Searcher, me: usize) -> u32 {
++        let public = PublicState::new(self.start);
++        let mut solved = 0;
++        for street in [Street::Flop, Street::Turn] {
++            let mut ranges = TableRanges::uniform(self.start.num_players());
++            let mut state = rebuild(&config(&public), &[], self.start.board());
++            let mut moves = self.list.iter();
++            for m in self.start.history().iter().take_while(|m| m.street < street) {
++                let before = PublicState::new(&state);
++                let theirs = (m.seat as usize == self.seat).then(|| moves.next().expect("as many moves"));
++                match theirs.map(|t| t.solve.as_ref().unwrap_or(&t.ours)) {
++                    Some(p) => ranges.update(&before, m.action, &Said(p)),
++                    None if m.seat as usize == me => ranges.update(&before, m.action, &File(solver)),
++                    None => search::table::Update::Kept,
++                };
++                state.apply(m.action).expect("it was played");
++            }
++            let board = &self.start.board()[..if street == Street::Flop { 3 } else { 4 }];
++            ranges.remove_cards(board);
++            floor(&mut ranges, board, me, self.seat, solver.settings().blind, solver.settings().prune);
++            let Some(read) = solver.read_by_solve(&public, street, &ranges, me) else { continue };
++            solved += 1;
++            let theirs = self.start.history().iter().filter(|m| m.street == street).zip(read).filter(|(m, _)| m.seat as usize == self.seat);
++            let first = self.start.history().iter().filter(|m| m.street < street && m.seat as usize == self.seat).count();
++            let theirs: Vec<Vec<f64>> = theirs.map(|(_, p)| p).collect();
++            self.list[first..].iter_mut().zip(theirs).for_each(|(m, p)| m.solve = Some(p));
++        }
++        solved
 +    }
 +
 +    /// The ranges a river search starts from when the moves are read as `reads` says: `mine` in the seat's place, small weights cut, and
-+    /// the blind share in the other's, as [`search::over::Over`] does it. `blind` and `prune` are the searcher's own.
-+    pub fn ranges(&self, start: &State, file: &Shared, mine: (usize, &[f64]), reads: &Reads, blind: f64, prune: f64) -> TableRanges {
++    /// the blind share in the other's, as `over` does it. `weights`: how much our file and each of the library's count, for `learn=`.
++    pub fn ranges(&self, over: &Searcher, mine: (usize, &[f64]), reads: &Reads, weights: &[f64]) -> TableRanges {
++        let start = self.start;
 +        let public = PublicState::new(start);
 +        let mut state = rebuild(&config(&public), &[], start.board());
 +        let mut out = TableRanges::uniform(start.num_players());
@@ -218,61 +489,205 @@ index 000000000..825eb3ce2
 +        for m in start.history() {
 +            out.remove_cards(state.board());
 +            if m.seat as usize == self.seat {
-+                let (names, said) = moves.next().expect("as many moves");
-+                let model: &dyn ActionModel = match reads.by(*names) {
-+                    By::Ours => &Nearest(&**file),
-+                    By::Truth => said,
-+                };
-+                out.update(&PublicState::new(&state), m.action, model);
++                let read = moves.next().expect("as many moves").read(reads, weights, out.seat(self.seat));
++                out.update(&PublicState::new(&state), m.action, &Said(&read));
 +            }
 +            state.apply(m.action).expect("it was played");
 +        }
 +        out.remove_cards(start.board());
 +        out.seat_mut(mine.0).copy_from_slice(mine.1);
-+        let (board, blind) = (card_mask(start.board()), reads.blind.unwrap_or(blind));
-+        for seat in [mine.0, self.seat] {
-+            floor::prune(out.seat_mut(seat), board, prune);
++        floor(&mut out, start.board(), mine.0, self.seat, reads.blind.unwrap_or(over.settings().blind), over.settings().prune);
++        out
++    }
++}
++
++/// The chances `p` of one move, each hand's the mean over the hands that `groups`, a card table, puts together with it on `board`. A file plays all hands of
++/// one of its own groups alike, and a stranger has other groups: over other groups the file's own edges get blurred. Before the flop every hand is its own group.
++pub fn regroup(p: &[f64], board: &[Card], groups: &Abstraction) -> Vec<f64> {
++    if board.is_empty() {
++        return p.to_vec();
++    }
++    let mask = card_mask(board);
++    let live: Vec<(usize, usize)> = (0..NUM_COMBOS).filter(|&c| card_mask(&combo_cards(c)) & mask == 0).map(|c| (c, groups.bucket(&combo_cards(c), board) as usize)).collect();
++    let mut sums = vec![(0.0, 0u32); live.iter().map(|x| x.1).max().unwrap_or(0) + 1];
++    for &(c, g) in &live {
++        sums[g].0 += p[c];
++        sums[g].1 += 1;
++    }
++    let mut out = vec![0.0; NUM_COMBOS];
++    live.iter().for_each(|&(c, g)| out[c] = sums[g].0 / sums[g].1 as f64);
++    out
++}
++
++/// Moves read as the searcher on a file does.
++struct File<'a>(&'a Searcher);
++
++impl ActionModel for File<'_> {
++    fn probs(&self, before: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
++        self.0.read(before, action, hands, out)
++    }
++}
++
++/// Cuts the small weights of both, and mixes the blind share into the other's.
++fn floor(ranges: &mut TableRanges, board: &[Card], me: usize, other: usize, blind: f64, prune: f64) {
++    let board = card_mask(board);
++    for seat in [me, other] {
++        floor::prune(ranges.seat_mut(seat), board, prune);
++    }
++    if blind > 0.0 {
++        floor::apply(ranges.seat_mut(other), &floor::uniform(), board, blind);
++    }
++}
++
++impl Move {
++    /// `weights`: our file's and each of the library's. `now`: the weights of the player's hands before the move.
++    fn read(&self, reads: &Reads, weights: &[f64], now: &[f64]) -> Vec<f64> {
++        let of = |by: By| match by {
++            By::Ours => Some(&self.ours),
++            By::Truth => Some(&self.truth),
++            By::Solve => self.solve.as_ref(),
++            By::Library(k) => Some(&self.library[k]),
++        };
++        if let Some((named, names, rest)) = &reads.part {
++            let by = if self.names.iter().any(|n| names.contains(n)) { *named } else { *rest };
++            return of(by).expect("both read every move").clone();
 +        }
-+        if blind > 0.0 {
-+            floor::apply(out.seat_mut(self.seat), &floor::uniform(), board, blind);
++        let weight = |by: By| match (reads.learn, by) {
++            (None, _) | (_, By::Truth | By::Solve) => 1.0,
++            (_, By::Ours) => weights[0],
++            (_, By::Library(k)) => weights[k + 1],
++        };
++        let read: Vec<(f64, &Vec<f64>)> = reads.by.iter().filter_map(|&by| of(by).map(|p| (weight(by), p))).collect();
++        let all: f64 = read.iter().map(|r| r.0).sum();
++        let mut out = match read[..] {
++            [] => self.ours.clone(),
++            [(_, one)] => one.clone(),
++            _ => (0..NUM_COMBOS).map(|c| read.iter().map(|(w, p)| w * p[c]).sum::<f64>() / all).collect(),
++        };
++        if reads.power != 1.0 {
++            out.iter_mut().filter(|p| **p > 0.0).for_each(|p| *p = p.powf(reads.power));
++        }
++        let doubt = reads.doubt[self.names[0]][(self.names[1] - 3).min(2)];
++        if doubt > 0.0 {
++            let mass: f64 = now.iter().sum();
++            let mean = out.iter().zip(now).map(|(p, w)| p * w).sum::<f64>() / mass;
++            out.iter_mut().for_each(|p| *p = (1.0 - doubt) * *p + doubt * mean);
 +        }
 +        out
 +    }
++}
++
++/// How well each of `files` foretold the moves of `seat` in this hand, whose cards nobody has seen: for every move its names by `seats`, the file in the seat,
++/// and, by each file, the chance (natural logarithm, at least [`LEAST`]) that the player makes it with any of the hands it may still have by that file.
++pub fn foretold(end: &State, seat: usize, seats: &Shared, files: &[&Reader<'_>]) -> Vec<([usize; 2], Vec<f64>)> {
++    let public = PublicState::new(end);
++    let mut state = rebuild(&config(&public), &[], end.board());
++    let mask = card_mask(end.board());
++    let hands: Vec<[Card; 2]> = (0..NUM_COMBOS).map(combo_cards).filter(|h| card_mask(h) & mask == 0).collect();
++    let mut left = vec![vec![1.0; hands.len()]; files.len()];
++    let mut out = Vec::new();
++    for m in end.history() {
++        if m.seat as usize == seat {
++            let before = PublicState::new(&state);
++            let mut logs = Vec::with_capacity(files.len());
++            for (file, left) in files.iter().zip(&mut left) {
++                let mut p = vec![0.0; hands.len()];
++                file(&before, m.action, &hands, &mut p);
++                let next: Vec<f64> = left.iter().zip(p).map(|(w, p)| w * p).collect();
++                let (all, now): (f64, f64) = (left.iter().sum(), next.iter().sum());
++                logs.push((now / all).ln().max(LEAST));
++                if now > 0.0 {
++                    *left = next.iter().map(|x| x / now).collect();
++                }
++            }
++            out.push((names(seats, &before, m.action), logs));
++        }
++        state.apply(m.action).expect("it was played");
++    }
++    out
++}
++
++/// A move that a file never makes counts as one in a thousand.
++pub const LEAST: f64 = -6.907755278982137;
++
++/// How much each file counts after it foretold a player's moves this well (the sums of [`foretold`]): e to the power of `rate` times the sum, adding up to 1.
++pub fn weights(sums: &[f64], rate: f64) -> Vec<f64> {
++    let best = sums.iter().copied().fold(f64::NEG_INFINITY, f64::max);
++    let w: Vec<f64> = sums.iter().map(|s| (rate * (s - best)).exp()).collect();
++    let all: f64 = w.iter().sum();
++    w.into_iter().map(|x| x / all).collect()
 +}
 +
 +/// How far the chances `guess` are from the true ones, in bits: what somebody who believes `guess` is surprised by more, on average, than
 +/// somebody who knows `truth`. A hand that `guess` rules out counts as one in a million.
 +pub fn bits(truth: &[f64], guess: &[f64]) -> f64 {
 +    let (t, g): (f64, f64) = (truth.iter().sum(), guess.iter().sum());
-+    let one = |(&x, &y): (&f64, &f64)| if x > 0.0 { x / t * ((x / t) / (y / g).max(1e-6)).log2() } else { 0.0 };
++    let one = |(&x, &y): (&f64, &f64)| if x > 0.0 { x / t * ((x / t) / (y / g).max(1e-6 * x / t)).log2() } else { 0.0 };
 +    truth.iter().zip(guess).map(one).sum()
 +}
 diff --git a/engine/crates/exam/src/truth.rs b/engine/crates/exam/src/truth.rs
-index 7a2d3cfb2..64d4b08dd 100644
+index 7a2d3cfb2..347d0b8d1 100644
 --- a/engine/crates/exam/src/truth.rs
 +++ b/engine/crates/exam/src/truth.rs
-@@ -13,9 +13,11 @@ use nlhe::{Action, Card, Chips, Config, Rng, State, Street};
- use search::over::Over;
- use search::quality::rest::{odd_before, Asked, Hands, Moves, Rest, Worked};
- use search::real::{config, rebuild, rebuild_seen};
-+use search::solve::Settings;
+@@ -16,6 +16,7 @@ use search::real::{config, rebuild, rebuild_seen};
  use search::table::{RoundRoot, TableRanges};
  
  use crate::people::unit;
-+use crate::reads::{self, By, Reads};
++use crate::reads::{self, By, Reader, Reads, Searcher};
  use crate::tables::{table, Kind, OTHERS};
  
  /// Any strategy of ours or somebody else's.
-@@ -179,6 +181,8 @@ pub struct Job {
+@@ -144,20 +145,21 @@ pub enum Five {
+ pub const HERO: usize = 0;
+ 
+ /// Deal `deal` of `seed` with `file` in the seat and `others` in the others: the state at the river's start, if the
+-/// seat is still in and somebody has a move there.
+-fn played(file: &Shared, others: &[Agent], seed: u64, deal: u64) -> Option<State> {
++/// seat is still in and somebody has a move there, and the hand's end. `short`: the hand isn't played on after the river's start, or once the seat is out.
++pub fn whole(file: &Shared, others: &[Agent], seed: u64, deal: u64, short: bool) -> (Option<State>, State) {
+     let players = others.len() + 1;
+     let table = Config::new(&vec![100 * 100; players], 50, 100, 0, deal as usize % players).expect("a table");
+     let own = mix(mix(seed, 0x6465_616c), deal);
+     let mut state = State::from_seed(&table, own);
+     let mut draws = Rng::new(mix(own, 1));
+     let mut bots: Vec<Box<dyn Player>> = others.iter().map(|a| a.player()).collect();
++    let mut river = None;
+     while let Some(seat) = state.current_player() {
+-        if state.is_folded(HERO) {
+-            return None;
++        if river.is_none() && !state.is_folded(HERO) && state.street() == Street::River {
++            river = Some(state.clone());
+         }
+-        if state.street() == Street::River {
+-            return Some(state);
++        if short && (river.is_some() || state.is_folded(HERO)) {
++            break;
+         }
+         let action = if seat == HERO {
+             let mut probs = ActionProbs::new();
+@@ -170,7 +172,7 @@ fn played(file: &Shared, others: &[Agent], seed: u64, deal: u64) -> Option<State
+         };
+         state.apply(action).expect("a legal move");
+     }
+-    None
++    (river, state)
+ }
+ 
+ pub struct Job {
+@@ -179,6 +181,12 @@ pub struct Job {
      /// Other searchers on the same file, played on the same rivers. Their values come after the three [`WAYS`], and the difference of
      /// each to today's search after the three [`PAIRS`].
      pub others: Vec<Over<dyn Strategy + Send + Sync>>,
-+    /// Today's search with some of the others' moves read truly ([`crate::reads`]). Their values come last.
++    /// Today's search with other guesses of the others' hands ([`crate::reads`]). Their values come last.
 +    pub reads: Vec<Reads>,
++    /// Files that those may read moves with, each as the searcher on it would.
++    pub library: Vec<Searcher>,
++    /// A searcher of the flop and the turn on the seat's file, for those that read moves by a solve.
++    pub solver: Option<Searcher>,
      pub five: Five,
      /// Who the weak players are: a seed of the exam's own ranges.
      pub players: u64,
-@@ -207,6 +211,10 @@ pub struct River {
+@@ -207,6 +215,14 @@ pub struct River {
      pub solves: u64,
      /// Moves that no hand would make by the draws, and so say nothing.
      pub silent: u32,
@@ -280,10 +695,57 @@ index 7a2d3cfb2..64d4b08dd 100644
 +    pub moves: Vec<[usize; 2]>,
 +    /// How far today's guess and that of each of [`Job::reads`] are from the player's real chances ([`crate::reads::bits`]).
 +    pub bits: Vec<f64>,
++    /// How well the seat's file and each of the library's foretold this player in the table number's hands before ([`crate::reads::foretold`], summed up).
++    pub sums: Vec<f64>,
++    /// Streets of it that were read by a solve.
++    pub streets: u32,
  }
  
  /// What came up at one table number.
-@@ -295,7 +303,8 @@ impl Job {
+@@ -260,20 +276,34 @@ impl Job {
+             Five::Strong(s) => vec![search::play::strategy_agent("strong", Arc::clone(s)); OTHERS],
+         };
+         let mut row = Row { number, hands: self.hands, rivers: Vec::new(), failed: 0 };
++        let learns = self.reads.iter().any(|r| r.learn.is_some());
++        let readers: Vec<_> = std::iter::once(&*self.over).chain(&self.library).map(|o| |b: &PublicState<'_>, a: Action, h: &[[Card; 2]], out: &mut [f64]| o.read(b, a, h, out)).collect();
++        let readers: Vec<&Reader<'_>> = readers.iter().map(|r| r as &Reader<'_>).collect();
++        let mut sums = vec![vec![0.0; readers.len()]; agents.len() + 1];
+         for deal in number * self.hands..(number + 1) * self.hands {
+-            let Some(start) = played(file, &agents, self.seed, deal) else { continue };
+-            let two = RoundRoot::at(&PublicState::new(&start), Street::River).and_then(|r| r.heads_up());
+-            let Some(two) = two else { continue };
+-            let other = two[(two[0] == HERO) as usize];
+-            match self.river(file, &start, other, &agents[other - 1], deal) {
+-                Some(river) => row.rivers.push(river),
+-                None => row.failed += 1,
++            let (start, end) = whole(file, &agents, self.seed, deal, !learns);
++            if let Some(start) = start {
++                let two = RoundRoot::at(&PublicState::new(&start), Street::River).and_then(|r| r.heads_up());
++                if let Some(two) = two {
++                    let other = two[(two[0] == HERO) as usize];
++                    match self.river(file, &start, other, &agents[other - 1], deal, &sums[other]) {
++                        Some(river) => row.rivers.push(river),
++                        None => row.failed += 1,
++                    }
++                }
++            }
++            if learns {
++                for (seat, sums) in sums.iter_mut().enumerate().filter(|s| s.0 != HERO) {
++                    for (_, logs) in reads::foretold(&end, seat, file, &readers) {
++                        sums.iter_mut().zip(logs).for_each(|(s, x)| *s += x);
++                    }
++                }
+             }
+         }
+         Ok(row)
+     }
+ 
+-    fn river(&self, file: &Shared, start: &State, other: usize, agent: &Agent, deal: u64) -> Option<River> {
++    fn river(&self, file: &Shared, start: &State, other: usize, agent: &Agent, deal: u64, sums: &[f64]) -> Option<River> {
+         let hands = Hands::on(start.board());
+         let (mine, _) = said(start, HERO, &hands, file);
+         // The hands that search is told and those it is scored on come from two sets of draws.
+@@ -295,7 +325,8 @@ impl Job {
              all.fill(0.0);
              hands.combos.iter().zip(weights).for_each(|(&c, &w)| all[c] = w);
          }
@@ -293,30 +755,34 @@ index 7a2d3cfb2..64d4b08dd 100644
          let plain = Asked(&**file);
          let strong;
          let them: &dyn Moves = match &self.five {
-@@ -306,8 +315,29 @@ impl Job {
+@@ -306,8 +337,33 @@ impl Job {
              Five::Weak(_) => &real,
          };
          let others: Vec<_> = self.others.iter().map(|o| o.beside(None)).collect();
 +        let mut read = Vec::new();
-+        let (mut moves, mut bits) = (Vec::new(), Vec::new());
++        let (mut moves, mut bits, mut streets) = (Vec::new(), Vec::new(), 0);
 +        if !self.reads.is_empty() {
-+            let Settings { blind, prune, .. } = *self.over.settings();
-+            let theirs = reads::Moves::of(start, other, file, &|before, action, hands| match &self.five {
-+                Five::Strong(s) => {
-+                    let mut out = vec![0.0; hands.len()];
-+                    s.action_prob_for_range(before, action, hands, &mut out);
-+                    out
-+                }
-+                Five::Weak(_) => told.chances(before, action, hands, &vec![1.0; hands.len()]),
-+            });
-+            let today = Reads { named: By::Ours, names: Vec::new(), all: true, blind: None };
-+            for r in std::iter::once(&today).chain(&self.reads) {
-+                let ranges = theirs.ranges(start, file, (HERO, given.seat(HERO)), r, blind, prune);
-+                bits.push(reads::bits(given.seat(other), ranges.seat(other)));
-+                read.push(self.over.beside(Some(Arc::new(ranges))));
++            let own = |before: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]| match &self.five {
++                Five::Strong(s) => s.action_prob_for_range(before, action, hands, out),
++                Five::Weak(_) => out.copy_from_slice(&told.chances(before, action, hands, &vec![1.0; hands.len()])),
++            };
++            let mut theirs = reads::Moves::of(start, other, &self.over, &own, &self.library);
++            if let Some(solver) = self.solver.as_ref().filter(|_| self.reads.iter().any(|r| r.needs(By::Solve))) {
++                streets = theirs.solve(&solver.beside(None), HERO);
 +            }
-+            read.remove(0);
-+            moves = theirs.list.iter().map(|m| m.0).collect();
++            let mut ranges = |r: &Reads| {
++                let out = theirs.ranges(&self.over, (HERO, given.seat(HERO)), r, &reads::weights(sums, r.learn.unwrap_or(0.0)));
++                bits.push(reads::bits(given.seat(other), out.seat(other)));
++                out
++            };
++            let today = ranges(&Reads::today());
++            if self.over.settings().blind > 0.0 {
++                let theirs = guess.guess_at(&PublicState::new(start), Street::River, HERO);
++                let same = |s: usize| theirs.seat(s).iter().zip(today.seat(s)).all(|(x, y)| (x - y).abs() <= 1e-9 * x.abs().max(1e-12));
++                assert!(same(HERO) && same(other), "deal {deal}: the moves read by our file aren't today's guess");
++            }
++            read = self.reads.iter().map(|r| self.over.beside(Some(Arc::new(ranges(r))))).collect();
++            moves = theirs.list.iter().map(|m| m.names).collect();
 +        }
          let mut ways: Vec<&dyn Moves> = vec![&plain, &guess, &truth];
 -        ways.extend(others.iter().map(|o| o as &dyn Moves));
@@ -324,7 +790,7 @@ index 7a2d3cfb2..64d4b08dd 100644
          let pairs: Vec<(usize, usize)> = PAIRS.into_iter().chain((WAYS.len()..ways.len()).map(|w| (w, 1))).collect();
          let rest = Rest { hands: &hands, me: HERO, ways: &ways, them, pairs: &pairs, rare: self.rare };
          let worked = rest.work(start, &mine, &theirs)?;
-@@ -316,8 +346,10 @@ impl Job {
+@@ -316,8 +372,12 @@ impl Job {
              pot: start.pot(),
              before: odd_before(start, HERO, &plain, &hands),
              worked,
@@ -333,30 +799,46 @@ index 7a2d3cfb2..64d4b08dd 100644
              silent: a + b,
 +            moves,
 +            bits,
++            sums: sums.to_vec(),
++            streets,
          })
      }
  }
 diff --git a/engine/crates/exam/tests/reads.rs b/engine/crates/exam/tests/reads.rs
 new file mode 100644
-index 000000000..43e770794
+index 000000000..15be660bc
 --- /dev/null
 +++ b/engine/crates/exam/tests/reads.rs
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,226 @@
 +//! `exam::reads`: only some of the others' moves read truly.
 +
 +mod strangers;
 +
 +use std::sync::Arc;
 +
-+use exam::reads::{bits, By, Reads, NAMES};
-+use exam::truth::{Five, Job, River};
++use exam::reads::{bits, foretold, weights, By, Moves, Reader, Reads, Searcher, LEAST, NAMES};
++use exam::truth::{whole, Five, Job, River, HERO};
 +use exam::Kind;
-+use strangers::{over, Cards};
++use lbr::{combo_cards, ActionProbs, PublicState, Strategy};
++use nlhe::{Action, Street};
++use search::over::{Named, Over};
++use search::six::Limit;
++use strangers::{menus, over, Cards};
++
++fn job(blind: &str, five: Five, library: Vec<Searcher>, reads: &[&str]) -> Job {
++    let reads = reads.iter().map(|r| Reads::parse(r, library.len()).unwrap()).collect();
++    Job { over: over(blind), others: Vec::new(), reads, library, solver: None, five, players: 1_316_660, seed: 1_316_660, hands: 20, draws: 8, rare: 0.002 }
++}
 +
 +fn rivers(blind: &str, five: Five, numbers: u64, reads: &[&str]) -> Vec<River> {
-+    let reads = reads.iter().map(|r| Reads::parse(r).unwrap()).collect();
-+    let job = Job { over: over(blind), others: Vec::new(), reads, five, players: 1_316_660, seed: 1_316_660, hands: 20, draws: 8, rare: 0.002 };
++    let job = job(blind, five, Vec::new(), reads);
 +    (0..numbers).flat_map(|n| job.row(n).unwrap().rivers).collect()
++}
++
++/// A file of the library.
++fn reader(file: Arc<dyn Strategy + Send + Sync>) -> Searcher {
++    let named = Named::parse("streets=river@x").unwrap();
++    Over::new(file, menus(), named.settings, Limit::default(), false).unwrap()
 +}
 +
 +fn stranger() -> Five {
@@ -365,11 +847,14 @@ index 000000000..43e770794
 +
 +#[test]
 +fn a_reading_is_told_by_its_name() {
-+    let r = Reads::parse("truth=flop+odd&blind=0").unwrap();
-+    assert_eq!(r, Reads { named: By::Truth, names: vec![1, 6], all: false, blind: Some(0.0) });
-+    assert!(Reads::parse("ours=all").unwrap().all);
-+    for bad in ["", "flop", "truth=river", "truth=flop&ours=turn", "blind=0.2", "truth=all&blind=1"] {
-+        assert!(Reads::parse(bad).is_err(), "{bad}");
++    let r = Reads::parse("truth=flop+odd&blind=0", 0).unwrap();
++    assert_eq!(r, Reads { part: Some((By::Truth, vec![1, 6], By::Ours)), blind: Some(0.0), ..Reads::today() });
++    let r = Reads::parse("by=ours+solve+2&learn=0.5&power=0.7&doubt=0.1", 2).unwrap();
++    assert_eq!(r, Reads { by: vec![By::Ours, By::Solve, By::Library(1)], learn: Some(0.5), power: 0.7, doubt: [[0.1; 3]; 3], ..Reads::today() });
++    let r = Reads::parse("by=ours&doubt=0.1/0.6+0.2+0.5/0.4", 0).unwrap();
++    assert_eq!(r.doubt, [[0.1; 3], [0.6, 0.2, 0.5], [0.4; 3]]);
++    for bad in ["", "flop", "truth=river", "truth=flop&ours=turn", "blind=0.2", "truth=all&blind=1", "by=3", "by=0", "by=ours&truth=all", "by=ours&doubt=1", "by=ours&doubt=0.1/0.2", "by=ours&doubt=0.1+0.2", "by=ours&no=1"] {
++        assert!(Reads::parse(bad, 2).is_err(), "{bad}");
 +    }
 +}
 +
@@ -426,6 +911,125 @@ index 000000000..43e770794
 +    }
 +}
 +
++/// Raises half the time with any hand, and never folds: nobody at these tables plays like it.
++struct Wild;
++
++impl Strategy for Wild {
++    fn action_probs(&self, public: &PublicState<'_>, _: [u8; 2], out: &mut ActionProbs) {
++        let legal = public.legal_actions();
++        let raise = legal.raise.map_or(0.0, |r| {
++            out.push(Action::RaiseTo((public.max_bet() + public.pot().max(200) / 2).max(r.min_to).min(r.max_to)), 0.5);
++            0.5
++        });
++        out.push(if legal.check { Action::Check } else { Action::Call }, 1.0 - raise);
++    }
++}
++
++#[test]
++fn a_library_with_the_stranger_in_it_finds_the_truth() {
++    let library = || vec![reader(Arc::new(Cards { turned: false })), reader(Arc::new(Cards { turned: true })), reader(Arc::new(Wild))];
++    let reads = ["by=2&blind=0", "truth=all&blind=0", "by=1", "by=ours+2&learn=0", "by=ours+2", "by=2+3&learn=1", "by=2", "by=solve"];
++    let job = Job { hands: 60, ..job("&blind=0.2", stranger(), library(), &reads) };
++    let rows = job.row(0).unwrap().rivers;
++    assert!(rows.len() >= 5, "{}", rows.len());
++    for r in &rows {
++        let (v, b) = (&r.worked.values[3..], &r.bits[1..]);
++        assert_eq!((v[0], b[0]), (v[1], b[1]), "the stranger's own file");
++        assert_eq!(v[2], r.worked.values[1], "a copy of our file");
++        assert!((b[3] - b[4]).abs() < 1e-9, "equal shares: {b:?}");
++        assert_eq!(v[7], r.worked.values[1], "nobody solves here");
++        assert_eq!(r.streets, 0);
++    }
++    // It learns who the player is from the hands before: in the end the file that is the player's counts alone.
++    let last = &rows[rows.len() - 1];
++    assert_eq!(last.sums.len(), 4);
++    assert_eq!(last.sums[0], last.sums[1]);
++    assert!(last.sums[2] > last.sums[3] + 5.0, "{:?}", last.sums);
++    assert!((last.bits[6] - last.bits[7]).abs() < 0.01, "{:?}", last.bits);
++}
++
++#[test]
++fn power_and_doubt_flatten_a_guess() {
++    let reads = ["by=ours&blind=0", "by=ours&power=1&doubt=0&blind=0", "by=ours&power=0.5&blind=0", "by=ours&doubt=0.999999&blind=0", "by=ours&blind=0.999999", "by=ours&doubt=0/0.4/0&blind=0", "by=ours&doubt=0/0.4+0+0/0&blind=0"];
++    let job = job("&blind=0.2", stranger(), Vec::new(), &reads);
++    let rows = job.row(0).unwrap().rivers;
++    assert!(!rows.is_empty());
++    for r in &rows {
++        assert_eq!(r.bits[1], r.bits[2]);
++        assert!(r.bits[3] < r.bits[1], "against a player of the opposite kind any doubt helps: {:?}", r.bits);
++        assert!((r.bits[4] - r.bits[5]).abs() < 0.01, "in the end every hand is as likely: {:?}", r.bits);
++        // Doubt about the flop alone changes something if the player moved there, and about its checks alone if it checked there.
++        let flop = |kind: &str| r.moves.iter().any(|m| NAMES[m[0]] == "flop" && NAMES[m[1]].contains(kind));
++        assert_eq!(r.bits[6] != r.bits[1], flop(""), "{:?} {:?}", r.bits, r.moves);
++        assert_eq!(r.bits[7] != r.bits[1], flop("check"), "{:?} {:?}", r.bits, r.moves);
++    }
++}
++
++#[test]
++fn a_move_is_foretold_by_all_the_hands_that_may_make_it() {
++    let cards = Cards { turned: false };
++    let agent = search::play::strategy_agent("x", Arc::new(cards) as Arc<dyn Strategy + Send + Sync>);
++    let file: Arc<dyn Strategy + Send + Sync> = Arc::new(cards);
++    let (ours, theirs) = (reader(Arc::new(cards)), reader(Arc::new(Wild)));
++    let read = [&ours, &theirs].map(|o| |b: &PublicState<'_>, a, h: &[[u8; 2]], out: &mut [f64]| o.read(b, a, h, out));
++    let read: Vec<&Reader<'_>> = read.iter().map(|r| r as &Reader<'_>).collect();
++    let mut sums = [0.0; 2];
++    for deal in 0..40 {
++        let (_, end) = whole(&file, &vec![agent.clone(); 5], 1_316_660, deal, false);
++        assert!(end.current_player().is_none(), "the hand is played to its end");
++        for seat in 1..6 {
++            let told = foretold(&end, seat, &file, &read);
++            assert_eq!(told.len(), end.history().iter().filter(|m| m.seat as usize == seat).count());
++            for (names, logs) in told {
++                assert!(names[0] < 3 && names[1] >= 3 && logs.iter().all(|x| (LEAST..=0.0).contains(x)), "{logs:?}");
++                sums[0] += logs[0];
++                sums[1] += logs[1];
++            }
++        }
++    }
++    assert!(sums[0] > sums[1] + 5.0, "their own file foretells them better: {sums:?}");
++    assert_eq!(weights(&[-3.0, -3.0], 1.0), [0.5, 0.5]);
++    assert_eq!(weights(&[-1000.0, -3.0], 0.0), [0.5, 0.5]);
++    assert!(weights(&[-1000.0, -3.0], 1.0)[1] > 0.999);
++}
++
++/// The turn solved to the end of the hand, which needs no leaf values.
++#[test]
++fn a_solve_of_the_street_reads_the_moves_that_were_made() {
++    let named = Named::parse("streets=turn+river&iters=60/60&blind=0.2@x").unwrap();
++    let file: Arc<dyn Strategy + Send + Sync> = Arc::new(Cards { turned: false });
++    let solver = Over::new(Arc::clone(&file), menus(), named.settings, Limit::default(), true).unwrap();
++    let agent = search::play::strategy_agent("x", Arc::new(Cards { turned: true }) as Arc<dyn Strategy + Send + Sync>);
++    let today = over("&blind=0.2");
++    let truth = |b: &PublicState<'_>, a, h: &[[u8; 2]], out: &mut [f64]| Cards { turned: true }.action_prob_for_range(b, a, h, out);
++    let mut seen = 0;
++    for deal in 0..400 {
++        let (Some(start), _) = whole(&file, &vec![agent.clone(); 5], 1_316_661, deal, true) else { continue };
++        let left: Vec<usize> = (1..6).filter(|&s| !start.is_folded(s)).collect();
++        let [seat] = left[..] else { continue };
++        if !start.history().iter().any(|m| m.street == Street::Turn) {
++            continue;
++        }
++        let mut moves = Moves::of(&start, seat, &today, &truth, &[]);
++        let solved = moves.solve(&solver, HERO);
++        for m in &moves.list {
++            let Some(p) = &m.solve else { continue };
++            assert_eq!(NAMES[m.names[0]], "turn", "the flop isn't solved here");
++            assert_eq!(solved, 1);
++            // A chance for each hand, none for a hand with a card on the board, and not our file's.
++            assert!(p.iter().all(|x| (0.0..=1.0).contains(x)) && p.iter().any(|&x| x > 0.0));
++            let turn = &start.board()[..4];
++            assert!((0..p.len()).filter(|&c| combo_cards(c).iter().any(|x| turn.contains(x))).all(|c| p[c] == 0.0));
++            assert_ne!(p, &m.ours);
++            seen += 1;
++        }
++        if seen >= 4 {
++            return;
++        }
++    }
++    panic!("only {seen} moves on a turn of two");
++}
++
 +#[test]
 +fn bits_count_how_far_a_guess_is_off() {
 +    assert_eq!(bits(&[1.0, 1.0], &[2.0, 2.0]), 0.0);
@@ -434,10 +1038,10 @@ index 000000000..43e770794
 +}
 diff --git a/engine/crates/exam/tests/strangers/mod.rs b/engine/crates/exam/tests/strangers/mod.rs
 new file mode 100644
-index 000000000..a17f3b348
+index 000000000..84885ee95
 --- /dev/null
 +++ b/engine/crates/exam/tests/strangers/mod.rs
-@@ -0,0 +1,50 @@
+@@ -0,0 +1,54 @@
 +//! Players for the tests of [`exam::truth`] and [`exam::reads`].
 +
 +use std::sync::Arc;
@@ -481,15 +1085,19 @@ index 000000000..a17f3b348
 +    }
 +}
 +
++/// The bets that a solve offers.
++pub fn menus() -> Arc<abstract_game::TableMenus> {
++    Arc::new(abstract_game::TableMenus::by_name("six-lean").unwrap())
++}
++
 +/// Today's search on [`Cards`], with this blind share.
 +pub fn over(blind: &str) -> Arc<Over<dyn Strategy + Send + Sync>> {
 +    let named = Named::parse(&format!("streets=river&iters=100/200{blind}@x")).unwrap();
-+    let menus = Arc::new(abstract_game::TableMenus::by_name("six-lean").unwrap());
 +    let base: Shared = Arc::new(Cards { turned: false });
-+    Arc::new(Over::new(base, menus, named.settings, Limit::default(), false).unwrap())
++    Arc::new(Over::new(base, menus(), named.settings, Limit::default(), false).unwrap())
 +}
 diff --git a/engine/crates/exam/tests/truth.rs b/engine/crates/exam/tests/truth.rs
-index 4e4a39043..38c475c3f 100644
+index 4e4a39043..ec65e43db 100644
 --- a/engine/crates/exam/tests/truth.rs
 +++ b/engine/crates/exam/tests/truth.rs
 @@ -1,55 +1,17 @@
@@ -557,18 +1165,40 @@ index 4e4a39043..38c475c3f 100644
  fn beside(over: Arc<Over<dyn Strategy + Send + Sync>>, others: &[&str], five: Five, numbers: u64, draws: u64) -> Vec<River> {
      let others = others.iter().map(|o| over.other(&Named::parse(&format!("streets=river&iters=100/200&{o}@")).unwrap()).unwrap()).collect();
 -    let job = Job { over, others, five, players: 1_316_660, seed: 1_316_660, hands: 20, draws, rare: 0.002 };
-+    let job = Job { over, others, reads: Vec::new(), five, players: 1_316_660, seed: 1_316_660, hands: 20, draws, rare: 0.002 };
++    let job = Job { over, others, reads: Vec::new(), library: Vec::new(), solver: None, five, players: 1_316_660, seed: 1_316_660, hands: 20, draws, rare: 0.002 };
      (0..numbers).flat_map(|n| job.row(n).unwrap().rivers).collect()
  }
  
 diff --git a/engine/crates/search/src/over.rs b/engine/crates/search/src/over.rs
-index 7a6f85109..9a556ad58 100644
+index 7a6f85109..b4628f501 100644
 --- a/engine/crates/search/src/over.rs
 +++ b/engine/crates/search/src/over.rs
-@@ -267,6 +267,11 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
+@@ -53,7 +53,7 @@ use crate::quality::spots::on_tree;
+ use crate::real::{board_at, config, rebuild, street_start};
+ use crate::six::{previous, table_key, Limit, SixSettings};
+ use crate::live::{How, LeafWorker};
+-use crate::solve::{solve_late_street, solve_street_with, Extras, Inputs, LeafBlueprint, Safe, Settings, StreetSolve};
++use crate::solve::{solve_late_street, solve_street_with, Extras, Inputs, LeafBlueprint, Safe, Settings, SolveError, StreetSolve};
+ use crate::street::{find_action, player_of, pot_seats, Extra, Kind, StreetTree};
+ use crate::table::{ActionModel, RoundRoot, TableRanges};
+ 
+@@ -267,6 +267,24 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
          }
      }
  
++    /// Reads a move of somebody else as the searcher does: by its reader, or else by [`nearest`].
++    pub fn read(&self, before: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
++        match &self.reader {
++            Some(reader) => reader.probs(before, action, hands, out),
++            None => nearest(&*self.base, before, action, hands, out),
++        }
++    }
++
++    /// Every seat's hands as a solve of `street` for the searcher in seat `me` starts from them, the blind share included.
++    pub fn guess_at(&self, public: &PublicState<'_>, street: Street, me: usize) -> Arc<TableRanges> {
++        self.start_ranges(public, street, me)
++    }
++
 +    /// Its settings, the blind share among them.
 +    pub fn settings(&self) -> &Settings {
 +        &self.settings
@@ -577,16 +1207,73 @@ index 7a6f85109..9a556ad58 100644
      /// The strategy it searches on.
      pub fn base(&self) -> &Arc<S> {
          &self.base
-@@ -479,7 +484,7 @@ impl<S: Strategy + Send + Sync + ?Sized> ActionModel for Own<'_, S> {
- }
+@@ -366,6 +384,48 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
+         rows
+     }
  
- /// Moves read by [`nearest`].
--struct Nearest<'a, S: ?Sized>(&'a S);
-+pub struct Nearest<'a, S: ?Sized>(pub &'a S);
- 
- impl<S: Strategy + ?Sized> ActionModel for Nearest<'_, S> {
-     fn probs(&self, before: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
-@@ -488,7 +493,7 @@ impl<S: Strategy + ?Sized> ActionModel for Nearest<'_, S> {
++    fn solve<'a>(&'a self, street: Street, inputs: &Inputs<'a>, mut extras: Extras<'a>) -> Result<StreetSolve, SolveError> {
++        self.asked[2].fetch_add(1, Relaxed);
++        match &self.leaves {
++            Some(leaves) if street != Street::River => {
++                extras.live = Some(&**leaves);
++                solve_street_with(&NoTables, None, &extras, &*self.menus, &self.settings, inputs, None)
++            }
++            _ => solve_late_street(&*self.menus, &self.settings, inputs, &extras),
++        }
++    }
++
++    /// Pluribus's way to read the others: the moves of a round this searcher searches, by one solve of the round with every size that was
++    /// really bet in its tree. `ranges` are the hands at the round's start and `me` the searcher's seat. For each move of the round, with each of the
++    /// 1,326 combos, how often the solve makes it; `None` for a round that isn't searched or can't be solved, or that isn't over.
++    pub fn read_by_solve(&self, public: &PublicState<'_>, street: Street, ranges: &TableRanges, me: usize) -> Option<Vec<Vec<f64>>> {
++        if !self.searches(public, street) || street.index() >= public.street().index() {
++            return None;
++        }
++        let (start, end) = (street_start(public.history(), street), public.history().iter().take_while(|m| m.street <= street).count());
++        let actions: Vec<Action> = public.history()[start..end].iter().map(|m| m.action).collect();
++        let start_state = rebuild(&config(public), &public.history()[..start], public.board());
++        let seats = pot_seats(&start_state);
++        let inputs = Inputs {
++            start: &start_state,
++            board: board_at(public.board(), street),
++            weights: [ranges.seat(seats[0]), ranges.seat(seats[1])],
++            extras: extras_for(&start_state, &*self.menus, Vec::new(), &actions)?,
++            frozen: Vec::new(),
++            searcher: player_of(&start_state, me),
++        };
++        let solve = self.solve(street, &inputs, Extras { bound: self.limit.bound(street, None), ..Extras::default() }).ok()?;
++        let read = |k: usize| {
++            let at = solve.tree.walk(&actions[..k]).ok()?;
++            let node = &solve.tree.nodes[at];
++            let Kind::Decision { actions: offered, player, .. } = &node.kind else { return None };
++            let a = find_action(&node.state, offered, actions[k])?;
++            let by_combo = |c: usize| solve.position(*player, c).map_or(0.0, |pos| solve.row(at, pos)[a] as f64);
++            Some((0..NUM_COMBOS).map(by_combo).collect())
++        };
++        (0..actions.len()).map(read).collect()
++    }
++
+     /// The solve that plays the decision at `public` and where in it that is, or `None`: the strategy plays it.
+     fn plan(&self, public: &PublicState<'_>) -> Option<Plan> {
+         let (me, street, history) = (public.current_player()?, public.street(), public.history());
+@@ -411,15 +471,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
+                         bounded.safe = Some(Safe { share, file: &file });
+                         bounded.keep[1 - player] = Some(&every);
+                     }
+-                    self.asked[2].fetch_add(1, Relaxed);
+-                    let solved = match &self.leaves {
+-                        Some(leaves) if street != Street::River => {
+-                            bounded.live = Some(&**leaves);
+-                            solve_street_with(&NoTables, None, &bounded, &*self.menus, &self.settings, &inputs, None)
+-                        }
+-                        _ => solve_late_street(&*self.menus, &self.settings, &inputs, &bounded),
+-                    };
+-                    match solved {
++                    match self.solve(street, &inputs, bounded) {
+                         Ok(s) => Arc::new(s),
+                         Err(e) => {
+                             if e.is_bound() {
+@@ -488,7 +540,7 @@ impl<S: Strategy + ?Sized> ActionModel for Nearest<'_, S> {
  }
  
  /// The sizes `base` raises to at `before` with any of `hands`, as moves.
