@@ -527,6 +527,18 @@ Every row of what follows is in `results/big.tar.xz` (the learners' own files an
 - **This is the half that the patch was made for.** What a learner still wins from the file with the patch alone (339) comes with foreign sizes after the flop, and those are what `tiny-first` is for (question 7: +11 ± 11 with both).
 - A learner who only has our own sizes loses 19 ± 1, so about 40 are still there for foreign sizes before the flop.
 
+**The patch and the bots that think (26 December, 18:56 UTC): the two together do what each does alone.** The exam's bots `C` (thinks on the river) and `D` (thinks on the flop, turn and river) play their exam without the patch. The test and its two lines were written by the exam's author before a hand was played (`../exam/thinker/D.md`, on `claude/exam-thinker-1`). 3,000 hands at `amateur` and 3,000 among five of the outside bot, the same cards with and without the patch:
+
+| | `C` | `D` |
+| --- | --- | --- |
+| 1. The thinking alone: hands without a very big raise that come out differently | **0 of 5,692** | **0 of 5,692** |
+| Of those hands, ones in which it plays otherwise than the file | 128 | 299 |
+| 2. The whole bot: sessions whose first difference is neither at a very big raise nor one of the council's own | **0 of 20** | **0 of 20** |
+| Hands with a very big raise: what thinking adds there with the patch more than without, bb per 100 of them, `amateur` (287) / outside bot (21) | -8.8 ± 7.3 / +1.2 ± 1.2 | -8.9 ± 10.4 / +41.3 ± 17.2 |
+
+- **Both lines hold for both bots.** The last row decides nothing, and it is far too few hands to say anything.
+- The printed pages: `../exam/thinker/results/C/with-patch.txt` and `results/D/with-patch.txt`, the rows beside them. It adopts nothing.
+
 ## Part 8. The same patch for the next file, `five`
 
 **READY TO START (26 December 2026, 17:21 UTC).** The command is under "The command" below, the bars under "The rule". Nothing is counted yet.
