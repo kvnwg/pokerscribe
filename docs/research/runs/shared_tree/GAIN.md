@@ -1,6 +1,6 @@
 # What do the new sizes before the flop bring? A learner against `six` and `five` ($0)
 
-**Written on 26 December 2026 at 07:10 UTC, before a learner or one of the two files existed.** A lab look: it adopts nothing, launches nothing, and changes no rule of `DECIDE.md`. That page asks only whether `six` loses anything. This one asks what it wins.
+**Written on 26 December 2026 at 07:03 UTC, before a learner or one of the two files existed.** A lab look: it adopts nothing, launches nothing, and changes no rule of `DECIDE.md`. That page asks only whether `six` loses anything. This one asks what it wins.
 
 **Like you're five.** Last night somebody who starts with nothing learned to beat our bot by betting sizes that it doesn't know. After the flop two free rules have stopped him. Before the flop he still wins. Our new book has the big raises in it. Does he still win as much?
 
