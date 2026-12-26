@@ -1,6 +1,6 @@
 # The next exam: `five` with today's council and `D`'s thinking, the whole bot at once
 
-**Status, 26 December 2026, 23:35 UTC: `five` is here, all four open lines are decided, and two machines practise with it now ([below](#the-practice-on-the-real-five)).** The kit refuses every counted hand until they agree to the last digit. The plan and the kit have been tried on lab files, and the reviewer's second look says that the program holds and may read the exam ([below](#the-review-five-faults-all-mended)). $0, sixteen free machines, about 10 to 12 hours. Nobody has opened a row of any exam for this page. **Agreed as a plan with the sizes below (the manager, 17:04 UTC). It starts only by the manager's word.**
+**Status, 26 December 2026, 23:30 UTC: `five` is here, all four open lines are decided, and two machines practise with it now ([below](#the-practice-on-the-real-five)).** The kit refuses every counted hand until they agree to the last digit. The plan and the kit have been tried on lab files, and the reviewer's second look says that the program holds and may read the exam ([below](#the-review-five-faults-all-mended)). $0, sixteen free machines, about 10 to 12 hours. Nobody has opened a row of any exam for this page. **Agreed as a plan with the sizes below (the manager, 17:04 UTC). It starts only by the manager's word.**
 
 **Like you're five.** We have a new book (`five`). We have a helper that watches weak players (the council). And we have a bot that thinks for itself when a hand gets big (`D`). Put together that could be our best player ever. This exam asks whether all of it together really beats today's best bot, and whether every part pulls its weight.
 
@@ -76,7 +76,7 @@ The halves are written down now, before any row. The average is the same in all 
 
 | In `kit/settings-FIVE.json` | Who fills it | When |
 | --- | --- | --- |
-| `files.five.sha256`: `five`'s small form | **In, 23:32 UTC:** 8853ca44..., 749,941,327 bytes, unlocked and checked here | |
+| `files.five.sha256`: `five`'s small form | **In, 23:30 UTC:** 8853ca44..., 749,941,327 bytes, unlocked and checked here | |
 | `files.five.made from`: the sha256 of the full file that the small form was made from | **In, 22:45 UTC:** 836d6567... (`one-tree-817750000.bps`, `../fourth/new_file.json`, written by the training's own kit) | The page looks for it among the files that sat in the rented exam |
 | `candidate`: it says `D` | **Settled: `D`.** It passed its last page at 22:03 UTC and is our best bot since 22:44 UTC | |
 | `patch` and `files.patch.sha256`: `five`'s own mend for big raises | **Decided: `null` for both bots** (the manager, 23:28 UTC). The mend is still being learned, and the exam doesn't wait for it. The short test "with the patch" follows as for `D` (`WITH_PATCH.md`) | |

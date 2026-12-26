@@ -1,0 +1,18 @@
+[
+ {"n": 1, "machine": "exam-thinker-1", "files": ["five"], "after": 0, "hours": 12.5, "plays": [["wide-t", 0, 3647]]},
+ {"n": 2, "machine": "exam-thinker-review-1", "files": ["five", "big-tree"], "after": 0.8, "hours": 11.6, "plays": [["alone-big-tree-1", 0, 166], ["alone-big-tree-2", 0, 166], ["best-learned-1", 0, 333], ["wide-t", 3648, 3999], ["fcpa6", 4552, 4999], ["check-weak", 0, 3333]]},
+ {"n": 3, "machine": "exam-four-1", "files": ["five", "big-tree", "bot"], "after": 0, "hours": 12.5, "plays": [["best-bot-1", 0, 499], ["best-bot-2", 0, 499], ["alone-bot-1", 0, 166], ["formula-1", 284, 495]]},
+ {"n": 4, "machine": "better-reading-1", "files": ["five", "big-tree", "second", "bot"], "after": 0, "hours": 12.4, "plays": [["alone-bot-2", 0, 166], ["second-2", 0, 666], ["best-second-1", 0, 499], ["again-big-tree-1", 0, 15], ["formula-1", 496, 499], ["check-bad", 0, 3333]]},
+ {"n": 5, "machine": "exam-thinker-lines-6", "files": ["five", "big-tree"], "after": 0, "hours": 12.5, "plays": [["best-learned-2", 0, 333], ["best-formula-1", 0, 333], ["best-formula-2", 0, 333], ["learned-2", 0, 359]]},
+ {"n": 6, "machine": "next-tree-lines-2", "files": ["five"], "after": 0, "hours": 12.5, "plays": [["amateur-1", 0, 999], ["fcpa6", 2280, 3415]]},
+ {"n": 7, "machine": "next-tree-lines-4", "files": ["five"], "after": 0, "hours": 12.5, "plays": [["amateur-2", 0, 999], ["fcpa6", 3416, 4551]]},
+ {"n": 8, "machine": "shared-tree-1", "files": ["five"], "after": 0, "hours": 12.4, "plays": [["learned-1", 0, 499], ["learned-2", 360, 499], ["formula-2", 460, 499], ["again-formula-1", 0, 15], ["tiny", 0, 499]]},
+ {"n": 9, "machine": "search-road-1", "files": ["five", "bot"], "after": 1.2, "hours": 11.3, "plays": [["bot-1", 0, 666], ["bot-2", 0, 666], ["check-strong", 0, 3333], ["formula-2", 380, 459]]},
+ {"n": 10, "machine": "one-bot-lines-amateur", "files": ["five", "big-tree", "second"], "after": 1.2, "hours": 11.2, "plays": [["best-second-2", 0, 499], ["alone-second-1", 0, 166], ["alone-second-2", 0, 166], ["formula-2", 200, 295]]},
+ {"n": 11, "machine": "search-road-lines-2", "files": ["five", "big-tree"], "after": 1.2, "hours": 11.3, "plays": [["best-amateur-1", 0, 667], ["best-big-tree-1", 0, 499], ["fcpa6", 0, 1139]]},
+ {"n": 12, "machine": "search-road-lines-1", "files": ["five", "small"], "after": 1.2, "hours": 11.2, "plays": [["small-1", 0, 666], ["small-2", 0, 666], ["formula-2", 0, 99]]},
+ {"n": 13, "machine": "shared-tree-lines-4", "files": ["five", "big-tree", "small"], "after": 1.2, "hours": 11.3, "plays": [["best-small-1", 0, 499], ["best-small-2", 0, 499], ["alone-small-1", 0, 166], ["formula-2", 296, 379]]},
+ {"n": 14, "machine": "shared-tree-lines-2", "files": ["five", "small", "second"], "after": 1.2, "hours": 11.3, "plays": [["alone-small-2", 0, 166], ["second-1", 0, 666], ["formula-1", 0, 283]]},
+ {"n": 15, "machine": "big-pots-1", "files": ["five", "big-tree"], "after": 1.2, "hours": 11.3, "plays": [["best-amateur-2", 0, 667], ["best-big-tree-2", 0, 499], ["fcpa6", 1140, 2279]]},
+ {"n": 16, "machine": "week-bot-1", "files": ["five", "big-tree"], "after": 1.2, "hours": 11.2, "plays": [["big-tree-1", 0, 666], ["big-tree-2", 0, 666], ["formula-2", 100, 199]]}
+]
